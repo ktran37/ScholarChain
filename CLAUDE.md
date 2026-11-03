@@ -19,14 +19,16 @@ core                       (depends on nothing in the project)
 hadoop              -> core
 entity-resolution   -> core
 spark               -> core
-storage             -> core
-rag                 -> core, storage (interfaces)
+storageApi          -> core             (directory modules/storage-api; the only storage interface module)
+storage             -> core, storageApi
+rag                 -> core, storageApi
 services            -> core, rag
 ```
 
 - `core` holds domain records, stable identifiers, serialization and configuration contracts. It has no Hadoop, Spark, or AWS SDK types.
 - `hadoop`, `entity-resolution`, and `spark` do not depend on each other. They exchange data through contracts in `core` and curated files in S3, not through code.
 - Only `storage` talks to S3, Neptune, DynamoDB, S3 Vectors, or OpenSearch from application code.
+- `storageApi` (directory `modules/storage-api/`) is the only storage interface module and depends only on `core`. `rag` depends on `storageApi` and must not depend on `storage`. `storage` depends on `storageApi`.
 - Only `services` exposes HTTP. Only `rag` plans, retrieves, synthesizes, and verifies.
 - A change to this graph is a `build-engineer` change and needs human review.
 

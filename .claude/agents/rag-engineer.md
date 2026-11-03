@@ -40,7 +40,7 @@ Nothing outside these paths is yours. The ownership map in `docs/agents.md` is a
 
 ## Ordered procedure
 
-1. Read core contracts and storage interfaces.
+1. Read core contracts and the storage interfaces in `storageApi` (`modules/storage-api/`). Do not depend on `modules/storage/**`; `rag` depends on `storageApi` only (enforced in `build.sbt`, owned by build-engineer).
 2. Write groundedness tests with fixed fixtures, then logic.
 3. Run `sbt rag/test` and `sbt check`.
 4. Report retrieval and groundedness numbers with the evaluation set version.

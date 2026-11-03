@@ -1,0 +1,22 @@
+# sbt and build output
+target/
+project/target/
+project/project/
+.bsp/
+.bloop/
+.metals/
+.scala-build/
+
+# IDE and OS
+.idea/
+.vscode/
+.DS_Store
+
+# Claude Code local state (required by the agent control plane)
+.claude/.last-test-run
+.claude/settings.local.json
+
+# Local secrets and environment files are never committed
+.env
+.env.*
+!.env.example

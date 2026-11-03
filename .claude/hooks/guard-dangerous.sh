@@ -14,7 +14,9 @@
 #      code-reviewer (read-only inspection only, family 4b).
 #
 # SCHOLARCHAIN_HUMAN_OVERRIDE=1 (set by a human when launching the session)
-# relaxes ONLY family 3. Families 1, 2, 4, and 4b have no override.
+# relaxes family 3 path-ownership fences EXCEPT the unowned dependency-ledger
+# block (3A), which applies even when the override is set. Families 1, 2, 4,
+# and 4b have no override.
 # Families 3, 4, and 4b need `agent_type` in the hook input. If the harness does
 # not supply it, those rules cannot identify the caller (see docs/agents.md).
 set -u
@@ -224,13 +226,13 @@ check_bash() {
 # ------------------------------------------------- path-bearing tools
 allowed_write_re() {
   case "$1" in
-    build-engineer)            echo '^(build\.sbt|project/(?!dependency-ledger).*|\.scalafmt\.conf|\.gitignore|docker-compose[^/]*\.ya?ml|compose[^/]*\.ya?ml|packaging/.*|docker/.*)$' ;;
+    build-engineer)            echo '^(build\.sbt|project/(?!Versions\.scala)(?!.*dependency-ledger).*|\.scalafmt\.conf|\.gitignore|docker-compose[^/]*\.ya?ml|compose[^/]*\.ya?ml|packaging/.*|docker/.*)$' ;;
     domain-engineer)           echo '^modules/core/' ;;
     dataset-engineer)          echo '^datasets/' ;;
     hadoop-engineer)           echo '^modules/hadoop/' ;;
     entity-resolution-engineer) echo '^modules/entity-resolution/' ;;
     spark-engineer)            echo '^modules/spark/' ;;
-    storage-engineer)          echo '^modules/storage/' ;;
+    storage-engineer)          echo '^modules/(storage|storage-api)/' ;;
     rag-engineer)              echo '^(modules/rag/|prompts/)' ;;
     service-engineer)          echo '^modules/services/' ;;
     test-engineer)             echo '^tests/' ;;
@@ -239,7 +241,7 @@ allowed_write_re() {
     experiment-engineer)       echo '^(experiments/|load-tests/)' ;;
     documentation-engineer)    echo '^(README\.md|docs/(?!agents\.md$|agent-runs/|incidents/)|reports/final/)' ;;
     incident-responder)        echo '^docs/incidents/' ;;
-    dependency-updater)        echo '^(project/dependency-ledger[^/]*|reports/dependency-updates/)' ;;
+    dependency-updater)        echo '^(project/Versions\.scala$|reports/dependency-updates/)' ;;
     *) echo '' ;;
   esac
 }
@@ -264,6 +266,15 @@ check_path_tool() {
   if grep -Eq -- "$MARKER_RE" <<<"$r"; then
     block "write to the test marker $r" 'Only verify-tests-ran.sh records a passing sbt check.' 'Run `sbt check`.'
   fi
+  # 3A: project/dependency-ledger* is unowned. No agent may write it, including
+  # factory-engineer and the orchestrator (empty agent_type). Applies to every caller,
+  # including SCHOLARCHAIN_HUMAN_OVERRIDE=1 (this block sits above the override return).
+  if grep -Eq -- 'dependency-ledger' <<<"$r"; then
+    block "write to the unowned dependency ledger $r by '${agent:-orchestrator/unknown}'" \
+      'project/dependency-ledger* has no owning agent (decision 3A). No agent may write it, including factory-engineer and the orchestrator.' \
+      'Return BLOCKED-ON OWNER: UNASSIGNED with the path. The human assigns an owner or amends the matrix via factory-engineer.'
+  fi
+
   [ "${SCHOLARCHAIN_HUMAN_OVERRIDE:-0}" = "1" ] && return 0
 
   if grep -Eq -- "$EVIDENCE_RE" <<<"$r"; then

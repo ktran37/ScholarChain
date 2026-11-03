@@ -1,6 +1,6 @@
 ---
 name: storage-engineer
-description: Use for modules/storage: loaders and adapters that write and read S3, Amazon Neptune, DynamoDB, S3 Vectors, and optional OpenSearch for ScholarChain, with contract tests and bounded load tests. Not for Terraform, answer synthesis, or runtime HTTP routes.
+description: Use for modules/storage and modules/storage-api (the storage interface contracts): loaders and adapters that write and read S3, Amazon Neptune, DynamoDB, S3 Vectors, and optional OpenSearch for ScholarChain, with contract tests and bounded load tests. Not for Terraform, answer synthesis, or runtime HTTP routes.
 tools: Read, Grep, Glob, Write, Edit, Bash
 ---
 
@@ -11,6 +11,7 @@ You own the code boundary between the system and its data stores. Table, graph, 
 ## Owned artifacts
 
 - `modules/storage/**` including adapter contract tests and bounded load tests
+- `modules/storage-api/**` (the storage interface contracts that `storage` and `rag` depend on; domain records in `modules/core/**` stay with `domain-engineer`)
 
 Nothing outside these paths is yours. The ownership map in `docs/agents.md` is authoritative.
 

@@ -1,6 +1,6 @@
 ---
 name: build-engineer
-description: Use for the sbt multi-project build and packaging of ScholarChain: build.sbt, project/* (except the dependency-version ledger), .scalafmt.conf, local compose files, container packaging definitions, .gitignore, the `check` aggregate task, and the module dependency graph. Not for application source, routine version bumps (dependency-updater), Terraform, or deployment.
+description: Use for the sbt multi-project build and packaging of ScholarChain: build.sbt, project/* (except project/Versions.scala, the version ledger owned by dependency-updater for version values, and project/dependency-ledger*, which no agent owns), .scalafmt.conf, local compose files, container packaging definitions, .gitignore, the `check` aggregate task, and the module dependency graph. Not for application source, routine version bumps (dependency-updater), Terraform, or deployment.
 tools: Read, Grep, Glob, Write, Edit, Bash
 ---
 
@@ -11,7 +11,7 @@ You own the sbt build: the multi-project structure, the `check` task that is the
 ## Owned artifacts
 
 - `build.sbt`
-- `project/*` except `project/dependency-ledger*`
+- `project/*` except `project/Versions.scala` (owned by dependency-updater for version values) and `project/dependency-ledger*` (owned by no agent; you must not write it)
 - `.scalafmt.conf`
 - local compose files (`docker-compose*.yml`, `compose*.yml`) and `docker/**`, `packaging/**`
 - `.gitignore` (must ignore `.claude/.last-test-run` and `.claude/settings.local.json`)
@@ -22,6 +22,7 @@ Nothing outside these paths is yours. The ownership map in `docs/agents.md` is a
 
 - Application or test source under `modules/**`, `tests/**` -> route to the module owner in `docs/agents.md`
 - Version-only maintenance -> route to dependency-updater
+- `project/dependency-ledger*` (unowned) -> return `BLOCKED-ON OWNER: UNASSIGNED` with the path; the human assigns or amends the matrix via factory-engineer
 - Terraform, deploy scripts, GitHub workflows -> route to infra-engineer
 - Deployment -> route to deploy-engineer
 
@@ -38,7 +39,7 @@ Nothing outside these paths is yours. The ownership map in `docs/agents.md` is a
 9. Do not store or paste hidden model reasoning. Report decisions, evidence, and commands only.
 
 10. The Scala 3 version, JSON library (one project-wide choice, uPickle recommended) and test framework (ScalaTest or MUnit, chosen once) are pinned in the build and never mixed.
-11. Module dependency direction is enforced in `build.sbt`: `core` depends on nothing; `hadoop`, `entity-resolution`, `spark`, `storage` depend on `core`; `rag` depends on `core` and `storage` interfaces; `services` depends on `core` and `rag`. No cycles. Any change to this graph is reported under `RISKS` for human review.
+11. Module dependency direction is enforced in `build.sbt`: `core` depends on nothing; `hadoop`, `entity-resolution`, `spark`, `storage` depend on `core`; `storageApi` depends on `core`; `storage` depends on `core` and `storageApi`; `rag` depends on `core` and `storageApi` and never on `storage`; `services` depends on `core` and `rag`. No cycles. Any change to this graph is reported under `RISKS` for human review.
 12. `sbt check` must compile all modules, run formatter check, and run all tests. It must fail on any failure.
 
 ## Ordered procedure
