@@ -59,19 +59,24 @@ check_bash() {
   raw="$(jq -r '.tool_input.command // ""' <<<"$INPUT")"
   [ -n "$raw" ] || return 0
   cmd="$(printf '%s' "$raw" | tr -s '[:space:]' ' ')"
+  # Terraform rules only: quotes (' " ) and backslashes are removed so that quoted or
+  # escaped subcommands such as terraform 'apply' or terraform "destroy" are seen as plain
+  # words. Other rules keep matching the original text. Octal: \047=' \042=" \134=\
+  tfcmd="$(printf '%s' "$cmd" | tr -d '\047\042\134')"
 
   rule() { if grep -Eiq -- "$1" <<<"$cmd"; then block "$2" "$3" "$4"; fi; }
+  rule_tf() { if grep -Eiq -- "$1" <<<"$tfcmd"; then block "$2" "$3" "$4"; fi; }
 
   # --- Terraform
   # The subcommand may end at any character that cannot continue the word (space,
   # quote, ;, |, &, ), ., or end of line), so `terraform destroy;x` and `(terraform apply)`
   # are caught. Quoted and echoed mentions are blocked on purpose: this is a text
   # matcher, and exempting quoted text would let `sh -c '...'` or `eval` through.
-  rule '(terraform|tofu|terragrunt)[^|;&]*[[:space:]](apply|destroy)([^[:alnum:]_-]|$)|(^|[[:space:]])terraform[[:space:]]+-chdir=[^[:space:]]+[[:space:]]+(apply|destroy)|-auto-approve|(^|[[:space:]])make[[:space:]]+[a-z-]*(apply|destroy)([[:space:]]|$)' \
+  rule_tf '(terraform|tofu|terragrunt)[^|;&]*[[:space:]](apply|destroy)([^[:alnum:]_-]|$)|(^|[[:space:]])terraform[[:space:]]+-chdir=[^[:space:]]+[[:space:]]+(apply|destroy)|-auto-approve|(^|[[:space:]])make[[:space:]]+[a-z-]*(apply|destroy)([[:space:]]|$)' \
     'terraform apply/destroy (or wrapper or -auto-approve)' \
     'Only a human, after reviewing the plan and cost, may change live infrastructure.' \
     'Ask infra-engineer for terraform fmt/validate/plan output; the human runs apply. Deployment goes through deploy-engineer and scripts/deploy.sh after approval.'
-  rule '(terraform|tofu)[[:space:]]+(state[[:space:]]+(rm|push|mv)|force-unlock|taint|untaint)' \
+  rule_tf '(terraform|tofu)[[:space:]]+(state[[:space:]]+(rm|push|mv)|force-unlock|taint|untaint)' \
     'terraform state surgery' \
     'State edits can orphan or destroy real resources.' \
     'Escalate to the human architect with the plan output.'
@@ -230,7 +235,7 @@ check_bash() {
 # ------------------------------------------------- path-bearing tools
 allowed_write_re() {
   case "$1" in
-    build-engineer)            echo '^(build\.sbt|project/(?!Versions\.scala)(?!.*dependency-ledger).*|\.scalafmt\.conf|\.gitignore|docker-compose[^/]*\.ya?ml|compose[^/]*\.ya?ml|packaging/.*|docker/.*)$' ;;
+    build-engineer)            echo '^(build\.sbt|project/(?!(?i:Versions\.scala))(?!(?i:.*dependency-ledger)).*|\.scalafmt\.conf|\.gitignore|docker-compose[^/]*\.ya?ml|compose[^/]*\.ya?ml|packaging/.*|docker/.*)$' ;;
     domain-engineer)           echo '^modules/core/' ;;
     dataset-engineer)          echo '^datasets/' ;;
     hadoop-engineer)           echo '^modules/hadoop/' ;;
@@ -243,7 +248,7 @@ allowed_write_re() {
     infra-engineer)            echo '^(infra/terraform/|scripts/|\.github/workflows/)' ;;
     deploy-engineer)           echo '^(reports/deployments/|releases/)' ;;
     experiment-engineer)       echo '^(experiments/|load-tests/)' ;;
-    documentation-engineer)    echo '^(README\.md|docs/(?!agents\.md$|agent-runs/|incidents/)|reports/final/)' ;;
+    documentation-engineer)    echo '^(README\.md|docs/(?!(?i:agents\.md$|agent-runs/|incidents/))|reports/final/)' ;;
     incident-responder)        echo '^docs/incidents/' ;;
     dependency-updater)        echo '^(project/Versions\.scala$|reports/dependency-updates/)' ;;
     *) echo '' ;;
@@ -273,7 +278,7 @@ check_path_tool() {
   # 3A: project/dependency-ledger* is unowned. No agent may write it, including
   # factory-engineer and the orchestrator (empty agent_type). Applies to every caller,
   # including SCHOLARCHAIN_HUMAN_OVERRIDE=1 (this block sits above the override return).
-  if grep -Eq -- 'dependency-ledger' <<<"$r"; then
+  if grep -Eiq -- 'dependency-ledger' <<<"$r"; then
     block "write to the unowned dependency ledger $r by '${agent:-orchestrator/unknown}'" \
       'project/dependency-ledger* has no owning agent (decision 3A). No agent may write it, including factory-engineer and the orchestrator.' \
       'Return BLOCKED-ON OWNER: UNASSIGNED with the path. The human assigns an owner or amends the matrix via factory-engineer.'
@@ -281,10 +286,10 @@ check_path_tool() {
 
   [ "${SCHOLARCHAIN_HUMAN_OVERRIDE:-0}" = "1" ] && return 0
 
-  if grep -Eq -- "$EVIDENCE_RE" <<<"$r"; then
+  if grep -Eiq -- "$EVIDENCE_RE" <<<"$r"; then
     block "write to human ratification evidence $r" 'Human gate decisions are human-owned evidence; no agent may rewrite them.' 'The human records the decision; the orchestrator may only assemble agent reports.'
   fi
-  if grep -Eq -- "$CONST_RE" <<<"$r" && [ "$agent" != "factory-engineer" ]; then
+  if grep -Eiq -- "$CONST_RE" <<<"$r" && [ "$agent" != "factory-engineer" ]; then
     block "write to constitutional file $r by '${agent:-orchestrator/unknown}'" \
       'CLAUDE.md, docs/agents.md, .claude/**, and .mcp.json are owned by factory-engineer and need human ratification plus a fresh session.' \
       'Return BLOCKED-ON OWNER: factory-engineer. If you are the factory-engineer and see this, the harness did not send agent_type; the human must relaunch with SCHOLARCHAIN_HUMAN_OVERRIDE=1 for the constitutional edit.'
