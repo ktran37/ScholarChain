@@ -63,7 +63,11 @@ check_bash() {
   rule() { if grep -Eiq -- "$1" <<<"$cmd"; then block "$2" "$3" "$4"; fi; }
 
   # --- Terraform
-  rule '(terraform|tofu|terragrunt)[^|;&]*[[:space:]](apply|destroy)([[:space:]]|$)|(^|[[:space:]])terraform[[:space:]]+-chdir=[^[:space:]]+[[:space:]]+(apply|destroy)|-auto-approve|(^|[[:space:]])make[[:space:]]+[a-z-]*(apply|destroy)([[:space:]]|$)' \
+  # The subcommand may end at any character that cannot continue the word (space,
+  # quote, ;, |, &, ), ., or end of line), so `terraform destroy;x` and `(terraform apply)`
+  # are caught. Quoted and echoed mentions are blocked on purpose: this is a text
+  # matcher, and exempting quoted text would let `sh -c '...'` or `eval` through.
+  rule '(terraform|tofu|terragrunt)[^|;&]*[[:space:]](apply|destroy)([^[:alnum:]_-]|$)|(^|[[:space:]])terraform[[:space:]]+-chdir=[^[:space:]]+[[:space:]]+(apply|destroy)|-auto-approve|(^|[[:space:]])make[[:space:]]+[a-z-]*(apply|destroy)([[:space:]]|$)' \
     'terraform apply/destroy (or wrapper or -auto-approve)' \
     'Only a human, after reviewing the plan and cost, may change live infrastructure.' \
     'Ask infra-engineer for terraform fmt/validate/plan output; the human runs apply. Deployment goes through deploy-engineer and scripts/deploy.sh after approval.'
