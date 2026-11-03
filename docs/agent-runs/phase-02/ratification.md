@@ -8,6 +8,7 @@ I ratify:
 - The CLAUDE.md and docs/agents.md drafts: module graph with storageApi; project/Versions.scala owned by dependency-updater for version values; modules/storage-api/** owned by storage-engineer.
 - The hook and role-file drafts in .claude/hooks/guard-dangerous.sh and .claude/agents/*, including the 3A block on project/dependency-ledger* for every agent, including under the human override.
 - The README ownership matrix rows, as committed in this commit.
+- The Terraform guard fix in .claude/hooks/guard-dangerous.sh line 66, blocking quoted and echoed terraform apply/destroy mentions, as committed in be9a2de.
 
 Decisions:
 - Bash write gap: recorded as a known gap (1A), not fixed.
