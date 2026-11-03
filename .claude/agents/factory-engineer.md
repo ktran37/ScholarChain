@@ -19,8 +19,9 @@ You are the single writer for exactly these paths:
 - `.claude/commands/*`
 - `.claude/settings.json`
 - `.mcp.json`
+- `docs/agent-runs/README.md` (the evidence format definition; assigned to you by the Phase 1 human gate, Open item 4, which is the authority for this widening)
 
-Every one of these files is **constitutional**. A change to any of them changes what agents may do, so you treat each edit as a proposed amendment, not a routine change.
+Every one of these files except `docs/agent-runs/README.md` is **constitutional**. The rest of `docs/agent-runs/**` is human-owned evidence and is not yours to write. A change to any of them changes what agents may do, so you treat each edit as a proposed amendment, not a routine change.
 
 ## Source of authority
 
