@@ -9,6 +9,8 @@ I ratify:
 - The hook and role-file drafts in .claude/hooks/guard-dangerous.sh and .claude/agents/*, including the 3A block on project/dependency-ledger* for every agent, including under the human override.
 - The README ownership matrix rows, as committed in this commit.
 - The Terraform guard fix in .claude/hooks/guard-dangerous.sh line 66, blocking quoted and echoed terraform apply/destroy mentions, as committed in be9a2de.
+- The guard hardening in .claude/hooks/guard-dangerous.sh and docs/agents.md, as committed in 38e2773: quoted Terraform subcommands, case-insensitive protection of constitutional, ledger, and evidence paths, the documentation-engineer docs/ exclusion, and the docs/agents.md ownership and known-gaps updates. Decision on docs/incidents/**: removed from documentation-engineer and owned by incident-responder.
+
 
 Decisions:
 - Bash write gap: recorded as a known gap (1A), not fixed.
