@@ -1,0 +1,18 @@
+COMMAND: sbt scalafmtSbtCheck   (cwd /Users/ktran/Documents/GitHub/ScholarChain1; ANSI color codes stripped from the output below)
+SHA256_BEFORE: 77575b4d7dd795e42a52a236c164f6afa29211391fb9b4df8be7baec28a4b0ae  project/ImageReference.scala
+MISFORMAT: line "object ImageReference {" changed to "object   ImageReference{" in project/ImageReference.scala (sha256 after misformat: 88251f67e69b11e9e0266e55bb1e0c0a769d0e4231cf7b1f1d6ee0ce5346d02e)
+----- sbt output -----
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] scalafmt: Checking 3 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1)...
+[warn] scalafmt: /Users/ktran/Documents/GitHub/ScholarChain1/project/ImageReference.scala isn't formatted properly!
+[error] scalafmt: 1 files must be formatted (/Users/ktran/Documents/GitHub/ScholarChain1)
+[error] (Compile / scalafmtSbtCheck) scalafmt: 1 files must be formatted (/Users/ktran/Documents/GitHub/ScholarChain1)
+[error] Total time: 1 s, completed Nov 3, 2026, 10:23:13 PM
+----- end sbt output -----
+EXIT=1
+SHA256_AFTER: 77575b4d7dd795e42a52a236c164f6afa29211391fb9b4df8be7baec28a4b0ae  project/ImageReference.scala
+RESTORED_IDENTICAL=yes

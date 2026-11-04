@@ -9,7 +9,13 @@
 # "Source" = *.scala, *.sc, *.sbt, *.java, build.properties, and anything under
 # modules/, tests/, project/, prompts/. Changes only under .claude/, docs/, README.md,
 # infra/, datasets/ do not require sbt check.
-# The marker is not forgeable through tool calls: guard-dangerous.sh blocks direct writes.
+# Marker protection is LIMITED, not absolute. guard-dangerous.sh blocks only: Write/Edit to the
+# exact lowercase path, and Bash commands that name the marker together with one of
+# > touch tee cp mv rm install truncate, sed -i, or date -s (case-insensitive verbs; the
+# marker path itself is case-sensitive). Interpreter writes are NOT matched (for example
+# node or ruby file writes, awk piped to dd, and python -c writes whose text has no .claude/
+# path), and a case-variant path is not matched. A forged marker lets the Stop hook pass
+# without a real sbt check. See docs/agents.md Known gaps, F2 and F2b.
 set -u
 
 INPUT="$(cat)"

@@ -1,0 +1,2 @@
+COMMAND: awk 'length($0) > 100' over build.sbt project/ImageReference.scala project/src/test/scala/VersionLedgerSpec.scala (maxColumn = 100 in .scalafmt.conf)
+LINES_OVER_100: none if no lines are listed above

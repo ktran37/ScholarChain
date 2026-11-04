@@ -2,7 +2,7 @@
 
 Commit: e745c6b877a503d5b0916131dc49fe591aed79e5
 Decided by: Kim Ngan Tran
-Date: 3 Nove 2026
+Date: 3 November 2026
 
 I ratify:
 - The CLAUDE.md and docs/agents.md drafts: module graph with storageApi; project/Versions.scala owned by dependency-updater for version values; modules/storage-api/** owned by storage-engineer.

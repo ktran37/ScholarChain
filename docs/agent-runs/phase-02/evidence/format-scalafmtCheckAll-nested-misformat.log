@@ -1,0 +1,16 @@
+COMMAND: sbt scalafmtCheckAll   (cwd /Users/ktran/Documents/GitHub/ScholarChain1; ANSI color codes stripped from the output below)
+SHA256_BEFORE: eb45791c03ca858332fa6900375b2c37914e9348363d9d276593cc5c93c0cd85  project/src/test/scala/VersionLedgerSpec.scala
+MISFORMAT: line "class VersionLedgerSpec extends FunSuite {" changed to "class   VersionLedgerSpec extends FunSuite{" in project/src/test/scala/VersionLedgerSpec.scala (sha256 after misformat: e4450c5baad2899dcde83f67471a20193a7f0d88d57a95956a5fdfb6986c15df)
+----- sbt output -----
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] compiling 1 Scala source to /Users/ktran/Documents/GitHub/ScholarChain1/project/target/scala-2.12/sbt-1.0/classes ...
+[info] done compiling
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[success] Total time: 0 s, completed Nov 3, 2026, 10:23:17 PM
+----- end sbt output -----
+EXIT=0
+SHA256_AFTER: eb45791c03ca858332fa6900375b2c37914e9348363d9d276593cc5c93c0cd85  project/src/test/scala/VersionLedgerSpec.scala
+RESTORED_IDENTICAL=yes

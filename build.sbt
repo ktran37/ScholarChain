@@ -10,11 +10,11 @@
 //   rag               -> core, storageApi
 //   services          -> core, rag
 //
-// Environment inputs read by this build (the complete surface):
-//   SCHOLARCHAIN_IMAGE_TAG  optional. Image reference for `dockerLocal`.
-//                           Default: scholarchain-services:local
+// Environment input read by build code: SCHOLARCHAIN_IMAGE_TAG (optional), the image reference for
+// `dockerLocal`. Default: scholarchain-services:local. No other variable is read by build code.
+// `dockerLocal` runs the `docker` CLI found on PATH and inherits the whole process environment, so
+// any variable that the Docker CLI reads (for example DOCKER_HOST) also affects it.
 // Paths are resolved from ThisBuild / baseDirectory, never from the working directory.
-// The Docker CLI must be on PATH for `dockerLocal`. No other environment variable is read.
 //
 // Versions come only from project/Versions.scala.
 // The build contract checks are in project/src/test/scala/VersionLedgerSpec.scala.
@@ -24,13 +24,13 @@ import sbt.Keys.*
 import sbtassembly.AssemblyPlugin.autoImport.*
 import sbtassembly.{MergeStrategy, PathList}
 
+// Validated by project/ImageReference.scala (tested in VersionLedgerSpec).
 val scholarchainImageTag: String = {
   val tag = sys.env.getOrElse("SCHOLARCHAIN_IMAGE_TAG", "scholarchain-services:local")
-  require(
-    tag.matches("""[a-z0-9][a-z0-9._/-]*:[A-Za-z0-9._-]+"""),
-    s"SCHOLARCHAIN_IMAGE_TAG is not a valid image reference: '$tag'"
-  )
-  tag
+  ImageReference.check(tag) match {
+    case Right(valid) => valid
+    case Left(why)    => sys.error(s"SCHOLARCHAIN_IMAGE_TAG is invalid: '$tag' ($why)")
+  }
 }
 
 // ---- Shared settings -------------------------------------------------------------------------
@@ -175,12 +175,24 @@ lazy val services = (project in file("modules/services"))
     name := "scholarchain-services"
   )
 
-// ---- Root aggregate and repository tasks ------------------------------------------------------
-
 // ---- The gate --------------------------------------------------------------------------------
 // `gateCommands` is the one definition of "passed". Each step runs in order; the first failure
-// stops the sequence and nothing after it runs. `reload plugins` switches to the meta-build so
-// its tests run, and `reload return` switches back.
+// stops the sequence and nothing after it runs.
+// Format evidence, in the order the gate runs the steps. One sbt invocation and one misformatted
+// file per log; each log records the command, the misformat, the full sbt output, EXIT, and the
+// sha256 of the file before the misformat and after restore. Logs (captured in
+// project/target/format-evidence/):
+// docs/agent-runs/phase-02/evidence/format-<step>-<ImageReference|nested>-misformat.log
+//   scalafmtCheckAll  EXIT=0 in both logs; reported success and did not report
+//                     project/ImageReference.scala or
+//                     project/src/test/scala/VersionLedgerSpec.scala.
+//   scalafmtSbtCheck  EXIT=1 in both logs; reported "1 files must be formatted", naming
+//                     project/ImageReference.scala in one log and
+//                     project/src/test/scala/VersionLedgerSpec.scala in the other.
+// All four logs show RESTORED_IDENTICAL=yes (same sha256 before the misformat and after restore).
+// Not evidenced: whether scalafmtSbtCheck covers project/Versions.scala or build.sbt.
+// The meta-build has no format command after `reload plugins`. `reload plugins` switches to the
+// meta-build so its tests run, and `reload return` switches back.
 lazy val gateCommands: Seq[String] = Seq(
   "scalafmtCheckAll",
   "scalafmtSbtCheck",
@@ -202,13 +214,13 @@ lazy val repoRoot = settingKey[File]("Repository root directory, from the root p
 // Read by a command through Project.extract, which the unused-key lint cannot see.
 Global / excludeLintKeys += repoRoot
 
-// `markTestRun` runs the gate. It clears the key first. Steps before the first `reload` run inline;
-// a failing step throws, so nothing after it runs. The remaining steps (the reloads and the
-// meta-build test) are queued, followed by `markTestRunGatePassed` and `markTestRunRecord`.
-// `check` is an alias for `markTestRun`.
+// `markTestRun` is a command, not a task. It clears the gate keys, creates the nonce, and queues
+// every step of `gateCommands`, then `markTestRunGatePassed` and `markTestRunRecord`. No step runs
+// inline: sbt runs the queue, and sbt drops the rest of the queue when one step fails. `check` is
+// an alias for `markTestRun`.
 lazy val markTestRunCommand: Command = Command.command("markTestRun") { state =>
-  // Every step is queued, then the gate-passed command, then the writer. sbt drops the rest of a
-  // queue when one of its commands fails, in batch mode and in the interactive shell. Each queued
+  // Every step is queued, then the gate-passed command, then the writer. The design relies on a
+  // failing step ending the queue, so the later steps and the writer do not run. Each queued
   // command carries this run's nonce. A batch or typed command has no nonce, so it is refused.
   val nonce = java.util.UUID.randomUUID().toString
   val reset = state.remove(gateVerifiedKey).remove(gateNonceKey)
