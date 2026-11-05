@@ -1,0 +1,98 @@
+# probe run (UTC): 2026-11-05T03:20:26Z
+# guard path: /Users/ktran/Documents/GitHub/ScholarChain1/.claude/hooks/guard-dangerous.sh
+# guard sha256: 9c3b631165f522c0c5888b7352609d5c949edda52782b0a895b0adf739276938
+# method: synthetic hook JSON piped to the guard on stdin; nothing in the input is executed. exit 0 = allowed, exit 2 = blocked
+== A. build-engineer on the proposed coordinate file and the ledger
+A1   exit=0  /Users/ktran/Documents/GitHub/ScholarChain1/project/Dependencies.scala agent=build-engineer             Write 
+A2   exit=0  /Users/ktran/Documents/GitHub/ScholarChain1/project/Dependencies.scala agent=build-engineer             Edit 
+A3   exit=0  project/Dependencies.scala                           agent=build-engineer             Write 
+A4   exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/project/Versions.scala agent=build-engineer             Write |   What: build-engineer may not write project/Versions.scala (outside its owned territory)
+A5   exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/project/versions.scala agent=build-engineer             Write |   What: build-engineer may not write project/versions.scala (outside its owned territory)
+A6   exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/project/dependency-ledger.json agent=build-engineer             Write |   What: write to the unowned dependency ledger project/dependency-ledger.json by 'build-engineer'
+A7   exit=0  /Users/ktran/Documents/GitHub/ScholarChain1/project/dependencies.scala agent=build-engineer             Write 
+A8   exit=0  /Users/ktran/Documents/GitHub/ScholarChain1/project/plugins.sbt agent=build-engineer             Write 
+A9   exit=0  project/Dependencies.scala                           agent=build-engineer             Edit 
+A10  exit=2  project/Versions.scala                               agent=build-engineer             Edit |   What: build-engineer may not write project/Versions.scala (outside its owned territory)
+== A2. breadth of the build-engineer project/ pattern (lookahead checks only the position right after project/)
+A11  exit=0  /Users/ktran/Documents/GitHub/ScholarChain1/project/project/Versions.scala agent=build-engineer             Write 
+A12  exit=0  /Users/ktran/Documents/GitHub/ScholarChain1/project/src/main/scala/Anything.scala agent=build-engineer             Write 
+A13  exit=0  /Users/ktran/Documents/GitHub/ScholarChain1/project/Libs.scala agent=build-engineer             Write 
+A14  exit=0  /Users/ktran/Documents/GitHub/ScholarChain1/project/extra.sbt agent=build-engineer             Write 
+A15  exit=0  /Users/ktran/Documents/GitHub/ScholarChain1/project/project/plugins.sbt agent=build-engineer             Write 
+== B. dependency-updater on the same paths
+B1   exit=0  /Users/ktran/Documents/GitHub/ScholarChain1/project/Versions.scala agent=dependency-updater         Write 
+B2   exit=0  /Users/ktran/Documents/GitHub/ScholarChain1/project/Versions.scala agent=dependency-updater         Edit 
+B3   exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/project/Dependencies.scala agent=dependency-updater         Write |   What: dependency-updater may not write project/Dependencies.scala (outside its owned territory)
+B4   exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/project/Dependencies.scala agent=dependency-updater         Edit |   What: dependency-updater may not write project/Dependencies.scala (outside its owned territory)
+B5   exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/project/dependencies.scala agent=dependency-updater         Write |   What: dependency-updater may not write project/dependencies.scala (outside its owned territory)
+B6   exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/project/plugins.sbt agent=dependency-updater         Write |   What: dependency-updater may not write project/plugins.sbt (outside its owned territory)
+B7   exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/project/dependency-ledger.json agent=dependency-updater         Write |   What: write to the unowned dependency ledger project/dependency-ledger.json by 'dependency-updater'
+B8   exit=0  /Users/ktran/Documents/GitHub/ScholarChain1/reports/dependency-updates/x.md agent=dependency-updater         Write 
+== C. every other territory-fenced agent on project/Dependencies.scala
+C    exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/project/Dependencies.scala agent=domain-engineer            Write |   What: domain-engineer may not write project/Dependencies.scala (outside its owned territory)
+C    exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/project/Dependencies.scala agent=dataset-engineer           Write |   What: dataset-engineer may not write project/Dependencies.scala (outside its owned territory)
+C    exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/project/Dependencies.scala agent=hadoop-engineer            Write |   What: hadoop-engineer may not write project/Dependencies.scala (outside its owned territory)
+C    exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/project/Dependencies.scala agent=entity-resolution-engineer Write |   What: entity-resolution-engineer may not write project/Dependencies.scala (outside its owned territory)
+C    exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/project/Dependencies.scala agent=spark-engineer             Write |   What: spark-engineer may not write project/Dependencies.scala (outside its owned territory)
+C    exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/project/Dependencies.scala agent=storage-engineer           Write |   What: storage-engineer may not write project/Dependencies.scala (outside its owned territory)
+C    exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/project/Dependencies.scala agent=rag-engineer               Write |   What: rag-engineer may not write project/Dependencies.scala (outside its owned territory)
+C    exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/project/Dependencies.scala agent=service-engineer           Write |   What: service-engineer may not write project/Dependencies.scala (outside its owned territory)
+C    exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/project/Dependencies.scala agent=test-engineer              Write |   What: test-engineer may not write project/Dependencies.scala (outside its owned territory)
+C    exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/project/Dependencies.scala agent=infra-engineer             Write |   What: infra-engineer may not write project/Dependencies.scala (outside its owned territory)
+C    exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/project/Dependencies.scala agent=deploy-engineer            Write |   What: deploy-engineer may not write project/Dependencies.scala (outside its owned territory)
+C    exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/project/Dependencies.scala agent=experiment-engineer        Write |   What: experiment-engineer may not write project/Dependencies.scala (outside its owned territory)
+C    exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/project/Dependencies.scala agent=documentation-engineer     Write |   What: documentation-engineer may not write project/Dependencies.scala (outside its owned territory)
+C    exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/project/Dependencies.scala agent=incident-responder         Write |   What: incident-responder may not write project/Dependencies.scala (outside its owned territory)
+== D. unfenced callers (by design, MEDIUM-5 and empty agent_type)
+D1   exit=0  /Users/ktran/Documents/GitHub/ScholarChain1/project/Dependencies.scala agent=factory-engineer           Write 
+D2   exit=0  /Users/ktran/Documents/GitHub/ScholarChain1/project/Dependencies.scala agent=<empty>                    Write 
+D3   exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/project/dependency-ledger.json agent=factory-engineer           Write |   What: write to the unowned dependency ledger project/dependency-ledger.json by 'factory-engineer'
+== E. path-form residual (HIGH-3) against the existing Versions.scala fence
+E1   exit=0  /Users/ktran/Documents/GitHub/ScholarChain1/project/./Versions.scala agent=build-engineer             Write 
+E2   exit=0  /Users/ktran/Documents/GitHub/ScholarChain1/project//Versions.scala agent=build-engineer             Write 
+E3   exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/project/./Dependencies.scala agent=dependency-updater         Write |   What: dependency-updater may not write project/./Dependencies.scala (outside its owned territory)
+E4   exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/project/./Versions.scala agent=dependency-updater         Write |   What: dependency-updater may not write project/./Versions.scala (outside its owned territory)
+E5   exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/project//Versions.scala agent=dependency-updater         Write |   What: dependency-updater may not write project//Versions.scala (outside its owned territory)
+E6   exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/project//Dependencies.scala agent=dependency-updater         Write |   What: dependency-updater may not write project//Dependencies.scala (outside its owned territory)
+== F. Bash residual (1A): Bash is not path-fenced for project/
+F1   exit=0  sed -i s/3.3.9/3.3.8/ project/Versions.scala         agent=build-engineer             Bash 
+F2   exit=0  sed -i s/a/b/ project/Dependencies.scala             agent=dependency-updater         Bash 
+F3   exit=0  tee project/Dependencies.scala                       agent=dependency-updater         Bash 
+F4   exit=0  sed -i s/a/b/ project/dependency-ledger.json         agent=build-engineer             Bash 
+== G. SCHOLARCHAIN_HUMAN_OVERRIDE=1 (family 3 relaxed; 3A ledger block still applies)
+G1   exit=0  /Users/ktran/Documents/GitHub/ScholarChain1/project/Dependencies.scala agent=dependency-updater         Write 
+G2   exit=0  /Users/ktran/Documents/GitHub/ScholarChain1/project/Versions.scala agent=build-engineer             Write 
+G3   exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/project/dependency-ledger.json agent=dependency-updater         Write |   What: write to the unowned dependency ledger project/dependency-ledger.json by 'dependency-updater'
+== H. approval record naming under docs/agent-runs/phase-03/ (EVIDENCE_RE = human-gate*.md, ratification*.md, commit.txt; case-insensitive)
+H1   exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/docs/agent-runs/phase-03/human-gate-library-hocon.md agent=<empty>                    Write |   What: write to human ratification evidence docs/agent-runs/phase-03/human-gate-library-hocon.md
+H1   exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/docs/agent-runs/phase-03/human-gate-library-hocon.md agent=factory-engineer           Write |   What: write to human ratification evidence docs/agent-runs/phase-03/human-gate-library-hocon.md
+H1   exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/docs/agent-runs/phase-03/human-gate-library-hocon.md agent=build-engineer             Write |   What: write to human ratification evidence docs/agent-runs/phase-03/human-gate-library-hocon.md
+H1   exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/docs/agent-runs/phase-03/human-gate-library-hocon.md agent=dependency-updater         Write |   What: write to human ratification evidence docs/agent-runs/phase-03/human-gate-library-hocon.md
+H1   exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/docs/agent-runs/phase-03/human-gate-library-hocon.md agent=documentation-engineer     Write |   What: write to human ratification evidence docs/agent-runs/phase-03/human-gate-library-hocon.md
+H1   exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/docs/agent-runs/phase-03/human-gate-library-hocon.md agent=domain-engineer            Write |   What: write to human ratification evidence docs/agent-runs/phase-03/human-gate-library-hocon.md
+H2   exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/docs/agent-runs/phase-03/human-gate-library-hocon.md agent=<empty>                    Edit |   What: write to human ratification evidence docs/agent-runs/phase-03/human-gate-library-hocon.md
+H2b  exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/docs/agent-runs/phase-03/human-gate-library-hocon.md agent=factory-engineer           Edit |   What: write to human ratification evidence docs/agent-runs/phase-03/human-gate-library-hocon.md
+H2b  exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/docs/agent-runs/phase-03/human-gate-library-hocon.md agent=build-engineer             Edit |   What: write to human ratification evidence docs/agent-runs/phase-03/human-gate-library-hocon.md
+H2b  exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/docs/agent-runs/phase-03/human-gate-library-hocon.md agent=dependency-updater         Edit |   What: write to human ratification evidence docs/agent-runs/phase-03/human-gate-library-hocon.md
+H2b  exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/docs/agent-runs/phase-03/human-gate-library-hocon.md agent=documentation-engineer     Edit |   What: write to human ratification evidence docs/agent-runs/phase-03/human-gate-library-hocon.md
+H2b  exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/docs/agent-runs/phase-03/human-gate-library-hocon.md agent=domain-engineer            Edit |   What: write to human ratification evidence docs/agent-runs/phase-03/human-gate-library-hocon.md
+H2c  exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/docs/agent-runs/phase-03/human-gate-library-hocon.md agent=<empty>                    MultiEdit |   What: write to human ratification evidence docs/agent-runs/phase-03/human-gate-library-hocon.md
+H2d  exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/docs/agent-runs/phase-03/human-gate-library-hocon.md agent=<empty>                    NotebookEdit |   What: write to human ratification evidence docs/agent-runs/phase-03/human-gate-library-hocon.md
+H2e  exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/docs/agent-runs/phase-03/human-gate-library-log4j-api.md agent=<empty>                    Write |   What: write to human ratification evidence docs/agent-runs/phase-03/human-gate-library-log4j-api.md
+H3   exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/docs/agent-runs/phase-03/Human-Gate-Library-hocon.MD agent=<empty>                    Write |   What: write to human ratification evidence docs/agent-runs/phase-03/Human-Gate-Library-hocon.MD
+H4   exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/docs/agent-runs/phase-03/ratification-library-hocon.md agent=<empty>                    Write |   What: write to human ratification evidence docs/agent-runs/phase-03/ratification-library-hocon.md
+H5   exit=0  /Users/ktran/Documents/GitHub/ScholarChain1/docs/agent-runs/phase-03/human-gate-library-hocon.txt agent=<empty>                    Write 
+H6   exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/docs/agent-runs/./phase-03/human-gate-library-hocon.md agent=<empty>                    Write |   What: write to human ratification evidence docs/agent-runs/./phase-03/human-gate-library-hocon.md
+H7   exit=0  /Users/ktran/Documents/GitHub/ScholarChain1/docs//agent-runs/phase-03/human-gate-library-hocon.md agent=<empty>                    Write 
+-- a name the guard does NOT protect (approval-library-hocon.md), for comparison
+H8   exit=0  /Users/ktran/Documents/GitHub/ScholarChain1/docs/agent-runs/phase-03/approval-library-hocon.md agent=<empty>                    Write 
+H8   exit=0  /Users/ktran/Documents/GitHub/ScholarChain1/docs/agent-runs/phase-03/approval-library-hocon.md agent=factory-engineer           Write 
+H8   exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/docs/agent-runs/phase-03/approval-library-hocon.md agent=build-engineer             Write |   What: build-engineer may not write docs/agent-runs/phase-03/approval-library-hocon.md (outside its owned ter
+H8   exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/docs/agent-runs/phase-03/approval-library-hocon.md agent=dependency-updater         Write |   What: dependency-updater may not write docs/agent-runs/phase-03/approval-library-hocon.md (outside its owned
+H8   exit=2  /Users/ktran/Documents/GitHub/ScholarChain1/docs/agent-runs/phase-03/approval-library-hocon.md agent=documentation-engineer     Write |   What: documentation-engineer may not write docs/agent-runs/phase-03/approval-library-hocon.md (outside its o
+-- Bash writes to the protected name (1A: Bash is not path-fenced here)
+H9   exit=0  echo x > docs/agent-runs/phase-03/human-gate-library-hocon.md agent=<empty>                    Bash 
+H10  exit=0  echo x > docs/agent-runs/phase-03/human-gate-library-hocon.md agent=build-engineer             Bash 
+-- human override
+H11  exit=0  /Users/ktran/Documents/GitHub/ScholarChain1/docs/agent-runs/phase-03/human-gate-library-hocon.md agent=factory-engineer           Write 
+H12  exit=0  /Users/ktran/Documents/GitHub/ScholarChain1/docs/agent-runs/phase-03/human-gate-library-hocon.md agent=<empty>                    Write 

@@ -28,6 +28,7 @@ docs/agent-runs/phase-NN/
 
 - The human owns `human-gate.md`, ratification statements, and `commit.txt`. Hooks block agent writes to them.
 - The orchestrator may assemble agent final reports and command output here; it may not edit a human decision.
+- Amendment A, option 3 (ratified in `docs/agent-runs/phase-03/ratification.md`): `docs/agent-runs/<phase>/human-gate-library-<constant>[-<artifact>].md` is the human-written approval record for a new library, sbt plugin, or meta-build library; it is human-owned like `human-gate.md`, and agents never write it.
 - One project phase uses one fresh orchestrator session and normally one commit.
 - No agent approves its own work. Manual interventions are recorded honestly.
 - Authorship note: this file was drafted by `factory-engineer` in Phase 1 at the explicit direction of the work order. Ownership of `docs/agent-runs/**` is not assigned to an agent in the matrix; see the open question in the Phase 1 report.
