@@ -1,0 +1,82 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 1 Scala source to /Users/ktran/Documents/GitHub/ScholarChain1/modules/core/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.core.RorIdSpec[0m started
+[91m==> X [0m[91morg.scholarchain.core.RorIdSpec[0m.[91mthe leading character must be 0[0m [90m0.008s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/RorIdSpec.scala:58 assertion failed
+57:  test("the leading character must be 0") {
+[7m58:    assert(!ror("146rm7j60"))[0m
+59:    assert(!ror("a46rm7j60"))
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.RorIdSpec.$init$$$anonfun$5[0m[1m([0m[1mRorIdSpec.scala[0m:[1m58[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.RorIdSpec[0m.[91mi, l, o, u are rejected in every body position, even with a matching checksum[0m [90m0.002s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/RorIdSpec.scala:67 i at 0
+66:      // checksum-valid if the alphabet were widened to base 36; must still be rejected
+[7m67:      assert(!ror("0" + body + refChecksum(body, base36)), s"$letter at $pos")[0m
+68:      assert(!ror("0" + body + "94"), s"$letter at $pos")
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.RorIdSpec.$init$$$anonfun$6$$anonfun$1$$anonfun$1[0m[1m([0m[1mRorIdSpec.scala[0m:[1m67[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Range.foreach[0m[90m([0m[90mRange.scala[0m:[90m256[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.RorIdSpec.$init$$$anonfun$6$$anonfun$1[0m[1m([0m[1mRorIdSpec.scala[0m:[1m64[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.RorIdSpec.$init$$$anonfun$6$$anonfun$adapted$1[0m[1m([0m[1mRorIdSpec.scala[0m:[1m64[0m[1m)[0m
+[90m    at [0m[90mscala.collection.StringOps$.foreach$extension[0m[90m([0m[90mStringOps.scala[0m:[90m1038[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.RorIdSpec.$init$$$anonfun$6[0m[1m([0m[1mRorIdSpec.scala[0m:[1m64[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.RorIdSpec[0m.[91mupper-case input is rejected[0m [90m0.0s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/RorIdSpec.scala:73 assertion failed
+72:  test("upper-case input is rejected") {
+[7m73:    assert(!ror("02MHBDP94"))[0m
+74:    assert(!ror("02mhbDp94"))
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.RorIdSpec.$init$$$anonfun$7[0m[1m([0m[1mRorIdSpec.scala[0m:[1m73[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.RorIdSpec[0m.[91ma pipe and other non-alphanumeric characters are rejected[0m [90m0.001s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/RorIdSpec.scala:79 assertion failed
+78:  test("a pipe and other non-alphanumeric characters are rejected") {
+[7m79:    assert(!ror("02mh|dp94"))[0m
+80:    assert(!ror("0|mhbdp94"))
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.RorIdSpec.$init$$$anonfun$8[0m[1m([0m[1mRorIdSpec.scala[0m:[1m79[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.RorIdSpec[0m.[91mchecksum format: non-digit, single-digit and letter checksum characters are rejected[0m [90m0.0s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/RorIdSpec.scala:90 assertion failed
+89:  test("checksum format: non-digit, single-digit and letter checksum characters are rejected") {
+[7m90:    assert(!ror("02mhbdp9a"))[0m
+91:    assert(!ror("02mhbdpa4"))
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.RorIdSpec.$init$$$anonfun$9[0m[1m([0m[1mRorIdSpec.scala[0m:[1m90[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.RorIdSpec[0m.[91man incorrect checksum is rejected[0m [90m0.0s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/RorIdSpec.scala:98 assertion failed
+97:  test("an incorrect checksum is rejected") {
+[7m98:    assert(!ror("02mhbdp95"))[0m
+99:    assert(!ror("02mhbdp93"))
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.RorIdSpec.$init$$$anonfun$10[0m[1m([0m[1mRorIdSpec.scala[0m:[1m98[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.RorIdSpec[0m.[91mswapping two body characters breaks the checksum[0m [90m0.0s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/RorIdSpec.scala:105 assertion failed
+104:  test("swapping two body characters breaks the checksum") {
+[7m105:    assert(!ror("02mhdbp94"))[0m
+106:    assert(!ror("02hmbdp94"))
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.RorIdSpec.$init$$$anonfun$11[0m[1m([0m[1mRorIdSpec.scala[0m:[1m105[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.RorIdSpec[0m.[91mchecksums 00, 01 and 99 never occur: such IDs are rejected[0m [90m0.0s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/RorIdSpec.scala:111 assertion failed
+110:  test("checksums 00, 01 and 99 never occur: such IDs are rejected") {
+[7m111:    assert(!ror("0abcdef00"))[0m
+112:    assert(!ror("0abcdef01"))
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.RorIdSpec.$init$$$anonfun$12[0m[1m([0m[1mRorIdSpec.scala[0m:[1m111[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.RorIdSpec[0m.[91msurrogate pairs, non-BMP and lone surrogates are rejected without throwing[0m [90m0.001s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/RorIdSpec.scala:174 0😀hbdp94
+173:    cases.foreach { v =>
+[7m174:      assert(!IdFormat.isInstitutionId("ror:" + v), v)[0m
+175:      assert(!IdFormat.isNodeId(GraphNodeType.Institution, "ror:" + v), v)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.RorIdSpec.$init$$$anonfun$16$$anonfun$3[0m[1m([0m[1mRorIdSpec.scala[0m:[1m174[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.RorIdSpec.$init$$$anonfun$16[0m[1m([0m[1mRorIdSpec.scala[0m:[1m173[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.RorIdSpec[0m.[91mfull-width and Arabic-Indic digits are rejected in the checksum position[0m [90m0.001s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/RorIdSpec.scala:180 assertion failed
+179:  test("full-width and Arabic-Indic digits are rejected in the checksum position") {
+[7m180:    assert(!ror("02mhbdp９４")) // full-width 94[0m
+181:    assert(!ror("02mhbdp9４"))
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.RorIdSpec.$init$$$anonfun$17[0m[1m([0m[1mRorIdSpec.scala[0m:[1m180[0m[1m)[0m
+[32morg.scholarchain.core.RorIdSpec[0m: finished [90m0.052s[0m
+Test run [36morg.scholarchain.core.RorIdSpec[0m finished: [91m10 failed[0m, 0 ignored, 18 total [90m0.06s[0m
+[error] Failed: Total 18, Failed 10, Errors 0, Passed 8
+[error] Failed tests:
+[error] 	org.scholarchain.core.RorIdSpec
+[error] (core / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 2 s, completed Nov 5, 2026, 3:11:28 PM

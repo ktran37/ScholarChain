@@ -119,7 +119,7 @@ lazy val core = (project in file("modules/core"))
   .settings(
     commonSettings,
     name := "scholarchain-core",
-    libraryDependencies += upickle
+    libraryDependencies ++= Seq(upickle, Dependencies.typesafeConfig)
   )
 
 lazy val hadoop = (project in file("modules/hadoop"))

@@ -1,0 +1,31 @@
+PASS [parse] dataset-manifest.yaml parsed (4 dataset entries)
+PASS [fields] dblp: all required fields present
+PASS [fields] openalex: all required fields present
+PASS [fields] orcid: all required fields present
+PASS [fields] crossref: all required fields present
+PASS [selection] dblp + 3 enrichment datasets selected and implemented: ['dblp', 'openalex', 'orcid', 'crossref']
+PASS [not-observed] 35 NOT-OBSERVED markers, each with a reason
+PASS [samples] dblp: 2 sample files verified, 38768 bytes (bound 150000)
+PASS [samples] openalex: 2 sample files verified, 807239 bytes (bound 1200000)
+PASS [samples] orcid: 4 sample files verified, 31608 bytes (bound 100000)
+PASS [samples] crossref: 1 sample files verified, 204832 bytes (bound 900000)
+PASS [samples] all dataset samples total 1082447 bytes (repository bound 3000000)
+PASS [schema] dblp: schema notes, observed fields and 1 reference files verified
+PASS [schema] openalex: schema notes, observed fields and 0 reference files verified
+PASS [schema] orcid: schema notes, observed fields and 1 reference files verified
+PASS [schema] crossref: schema notes, observed fields and 0 reference files verified
+PASS [evidence] 13 evidence entries verified (sha256, bytes, URL, UTC time); 13 manifest citations resolve; evidence files total 27605 bytes (bound 100000)
+PASS [tree] every file under datasets/ outside .cache is accounted for (0 generated or OS files ignored)
+PASS [commands] dblp: 8 commands reference existing scripts and defined flags
+PASS [commands] openalex: 7 commands reference existing scripts and defined flags
+PASS [commands] orcid: 7 commands reference existing scripts and defined flags
+PASS [commands] crossref: 6 commands reference existing scripts and defined flags
+PASS [bounds] 10 python scripts checked statically: every http_get has max_bytes, 7 network scripts have --dry-run, every --max-* default is within bounds, no downloader call in shell, no full_corpus_default
+PASS [contact-address] contact address: read only in sc_common.contact_email, used only by with_polite_mailto and redact; user_agent, log, fail and http_get error text are clean; no other script builds a mailto value
+PASS [contact-address] contact address: never in the User-Agent; added only for https://api.crossref.org (10 lookalike or other hosts unchanged); redacted from error text; a real request to a loopback host carried none
+PASS [linkage] OpenAlex and Crossref provenance reference the committed DBLP DOI order file by sha256
+PASS [xml] DBLP sample is valid against dblp-2023-06-28.dtd
+PASS [xml] orcid-synthetic-9999-0000-0000-0000.xml validates against the pinned ORCID record-3.0 XSD
+PASS [xml] orcid-synthetic-9999-0000-0000-0019.xml validates against the pinned ORCID record-3.0 XSD
+PASS [xml] orcid-synthetic-9999-0000-0000-0027.xml validates against the pinned ORCID record-3.0 XSD
+summary: 29 passed, 0 failed, 0 skipped, 0 not run, 35 NOT-OBSERVED values recorded

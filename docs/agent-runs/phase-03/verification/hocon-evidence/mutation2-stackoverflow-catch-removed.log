@@ -1,0 +1,20 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 1 Scala source to /Users/ktran/Documents/GitHub/ScholarChain1/modules/core/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.core.config.HoconDocumentParserSpec[0m started
+[91m==> X [0m[91morg.scholarchain.core.config.HoconDocumentParserSpec[0m.[91ma StackOverflowError from parse or convert is contained and reported without echo[0m [90m0.002s[0m java.lang.StackOverflowError: leak-marker-xyz
+[1m    at [0m[1morg.scholarchain.core.config.HoconDocumentParserSpec.$anonfun$2[0m[1m([0m[1mHoconDocumentParserSpec.scala[0m:[1m388[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.config.HoconDocumentParser$.guarded[0m[1m([0m[1mHoconDocumentParser.scala[0m:[1m215[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.config.HoconDocumentParser$.parseWith[0m[1m([0m[1mHoconDocumentParser.scala[0m:[1m199[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.config.HoconDocumentParserSpec.$init$$$anonfun$34[0m[1m([0m[1mHoconDocumentParserSpec.scala[0m:[1m388[0m[1m)[0m
+[32morg.scholarchain.core.config.HoconDocumentParserSpec[0m: finished [90m0.2s[0m
+Test run [36morg.scholarchain.core.config.HoconDocumentParserSpec[0m finished: [91m1 failed[0m, 0 ignored, 44 total [90m0.208s[0m
+[error] Failed: Total 44, Failed 1, Errors 0, Passed 43
+[error] Failed tests:
+[error] 	org.scholarchain.core.config.HoconDocumentParserSpec
+[error] (core / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 2 s, completed Nov 5, 2026, 2:09:54 PM

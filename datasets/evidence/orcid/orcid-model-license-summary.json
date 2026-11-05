@@ -1,0 +1,17 @@
+{
+  "default_branch": "main",
+  "derived_from": {
+    "bytes": 6114,
+    "reason_not_stored": "bulky and not needed",
+    "sha256": "01c3ba6c0231bc1bbc2d6a599a7d6f77af30913702d877d471d123da040253f2",
+    "stored_in_repository": false,
+    "url": "https://api.github.com/repos/ORCID/orcid-model"
+  },
+  "full_name": "ORCID/orcid-model",
+  "license": {
+    "key": "other",
+    "name": "Other",
+    "spdx_id": "NOASSERTION"
+  },
+  "pushed_at": "2026-10-12T23:47:59Z"
+}

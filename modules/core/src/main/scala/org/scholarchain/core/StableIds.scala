@@ -1,0 +1,348 @@
+package org.scholarchain.core
+
+import java.util.Locale
+
+import ViolationCode.*
+
+/** Stable identifier functions. Each is pure and deterministic: the result depends only on the
+  * arguments, never on a clock, a random source, or process state. Each returns a `Violation` (code
+  * `MALFORMED_ID`, or `INVALID_PAIR_ORDER` for a self pair) instead of throwing, so jobs can count
+  * rejects. Hashed IDs use `Hashing.hash32` with the tag shown.
+  *
+  * {{{
+  * work          <ns>:<percent-encoded source ID>        (doi values lower-cased)
+  *               fallback  scw-v1:hash32("work-fallback/v1", normalizedTitle, year|"-", firstAuthorKey)
+  * researcher    orcid:<validated iD> | openalex:A<n> | s2author:<n>      (validated external ID)
+  *               scid-v1:hash32("scid/v1", anchorKey)                      (ScholarChain identity)
+  * mention       am-v1:hash32("mention/v1", workId, ordinal)
+  * coauthor edge coedge-v1:hash32("coauthor-edge/v1", a, b, window.label, policyVersion)
+  *               with (a, b) the canonical order of the two researcher IDs
+  * graph edge    ge-v1:hash32("graph-edge/v1", edgeType, from, to, policyVersion, n, e1..en)
+  *               undirected types use the canonical endpoint order; e1..en are the sorted,
+  *               de-duplicated source-evidence keys
+  * evidence      ev-<type slug>-hash32("evidence/v1", type, dataset id, sourceRecordId, snapshot, textHash)
+  * chunk/profile chunk-v1:hash32("chunk/v1", entityId, sourceVersion, documentType, ordinal|"-", textHash)
+  * bundle        eb-hash32("bundle/v1", queryId, n, e1..en)             (sorted, de-duplicated evidence IDs)
+  * run           run-hash32("run/v1", jobName, codeVersion, inputDigest, configDigest, attempt)
+  * venue/institution/topic fallback  <kind>-v1:hash32("synthetic-entity/v1", kind, normalizedName)
+  * snapshot      snapshot:<dataset id>@<percent-encoded version>
+  * }}}
+  *
+  * A run ID names the run manifest key (job, code, inputs, configuration, attempt); it carries no
+  * timestamp. A second run of the same key is a new `attempt`.
+  */
+object StableIds {
+
+  private val MaxPart = 512
+  private val NamespaceOk = "^[a-z][a-z0-9-]{0,31}$".r
+  private val OpenAlexUrl = "(?i)^https?://openalex\\.org/".r
+
+  private def bad[A](path: String, msg: String): Either[Violation, A] =
+    Left(Violation(MALFORMED_ID, path, msg))
+
+  private def nonBlank(path: String, s: String): Either[Violation, String] =
+    if (s == null || s.trim.isEmpty) bad(path, "must not be blank")
+    else if (s.length > MaxPart) bad(path, s"must not exceed $MaxPart characters")
+    else if (!Percent.isWellFormed(s)) bad(path, "must not contain an unpaired surrogate")
+    else Right(s)
+
+  private def allOf(checks: Either[Violation, Any]*): Either[Violation, Unit] =
+    checks.collectFirst { case Left(v) => v }.toLeft(())
+
+  // ---- work and researcher IDs -----------------------------------------------------------------
+
+  /** Work ID: `namespace` plus the authoritative source ID.
+    *   - `doi`: the source ID goes through `Doi.canonical` (a `doi.org` or `dx.doi.org` URL prefix,
+    *     or a leading `doi:` scheme in any case, is stripped once; then percent-decoded once and
+    *     lower-cased), so every spelling of a DOI gives one ID;
+    *   - `openalex`: an `https://openalex.org/` or `http://openalex.org/` prefix is stripped;
+    *   - any other namespace: the trimmed source ID.
+    * The value is then percent-encoded for the ID alphabet.
+    */
+  def workId(namespace: String, sourceId: String): Either[Violation, String] =
+    for {
+      ns <- Either.cond(
+        namespace != null && NamespaceOk.matches(namespace),
+        namespace,
+        Violation(MALFORMED_ID, "namespace", "must match [a-z][a-z0-9-]{0,31}")
+      )
+      raw <- nonBlank("sourceId", sourceId)
+      value <- ns match {
+        case "doi"      => Doi.canonical(raw).left.map(_.copy(path = "sourceId"))
+        case "openalex" => Right(OpenAlexUrl.replaceFirstIn(raw.trim, ""))
+        case _          => Right(raw.trim)
+      }
+      id = s"$ns:${Percent.encode(value)}"
+      checked <- Either.cond(
+        IdFormat.isWorkId(id),
+        id,
+        Violation(MALFORMED_ID, "workId", s"'$id' is not a valid work ID")
+      )
+    } yield checked
+
+  /** The work ID of an already canonical DOI (no URL stripping or decoding). */
+  private[core] def workIdOfCanonicalDoi(doi: String): String = "doi:" + Percent.encode(doi)
+
+  /** Work ID for a work with no authoritative source ID. */
+  def workIdFromTitle(
+      normalizedTitle: String,
+      year: Option[Int],
+      firstAuthorKey: String
+  ): Either[Violation, String] =
+    for {
+      title <- nonBlank("normalizedTitle", normalizedTitle)
+      author <- nonBlank("firstAuthorKey", firstAuthorKey)
+    } yield "scw-v1:" + Hashing.hash32(
+      "work-fallback/v1",
+      title,
+      year.fold("-")(_.toString),
+      author
+    )
+
+  /** The canonical form of an ORCID iD: bare `NNNN-NNNN-NNNN-NNNX` with an upper-case `X` and a
+    * valid check digit (ISO 7064 mod 11-2). Accepts surrounding whitespace, a lower-case `x`, and
+    * the `https://orcid.org/` or `http://orcid.org/` prefix; all of them give the same result. This
+    * is the one function that normalises an ORCID iD, and the form every record stores.
+    */
+  def canonicalOrcid(orcid: String): Either[Violation, String] = {
+    val bare = Option(orcid).map(
+      _.trim
+        .stripPrefix("https://orcid.org/")
+        .stripPrefix("http://orcid.org/")
+        .toUpperCase(Locale.ROOT)
+    )
+    bare match {
+      case Some(id) if IdFormat.isResearcherId("orcid:" + id) => Right(id)
+      case _ => bad("orcid", "not a valid ORCID iD (NNNN-NNNN-NNNN-NNNX with a valid check digit)")
+    }
+  }
+
+  /** `orcid:` plus the canonical ORCID iD (see `canonicalOrcid`). */
+  def orcidId(orcid: String): Either[Violation, String] = canonicalOrcid(orcid).map("orcid:" + _)
+
+  /** `openalex:` plus an OpenAlex author ID (`A` and digits). */
+  def openAlexResearcherId(authorId: String): Either[Violation, String] = {
+    val bare = Option(authorId).map(a => OpenAlexUrl.replaceFirstIn(a.trim, ""))
+    bare.map("openalex:" + _) match {
+      case Some(id) if IdFormat.isResearcherId(id) => Right(id)
+      case _ => bad("authorId", "not an OpenAlex author ID (A followed by digits)")
+    }
+  }
+
+  /** `openalex:` plus an OpenAlex topic ID (`T<digits>`) or a topic hierarchy level
+    * (`subfields/<digits>`, `fields/<digits>`, `domains/<digits>`), with an `openalex.org` URL
+    * prefix stripped. Concepts, keywords and publishers are not topic IDs (see `IdFormat`).
+    */
+  def openAlexTopicId(raw: String): Either[Violation, String] = {
+    val bare = Option(raw).map(r => OpenAlexUrl.replaceFirstIn(r.trim, ""))
+    bare.map("openalex:" + _) match {
+      case Some(id) if IdFormat.isTopicId(id) => Right(id)
+      case _                                  =>
+        bad("topic", "not an OpenAlex topic ID (T<digits>, subfields/<n>, fields/<n>, domains/<n>)")
+    }
+  }
+
+  /** `s2author:` plus a Semantic Scholar author ID (digits). */
+  def semanticScholarResearcherId(authorId: String): Either[Violation, String] = {
+    val id = "s2author:" + Option(authorId).map(_.trim).getOrElse("")
+    if (IdFormat.isResearcherId(id)) Right(id)
+    else bad("authorId", "not a Semantic Scholar author ID (digits)")
+  }
+
+  /** Versioned ScholarChain identity ID, for a researcher with no validated external identifier.
+    * `anchorKey` must be chosen deterministically by the entity-resolution policy (for example the
+    * smallest mention ID in the cluster).
+    */
+  def identityId(anchorKey: String): Either[Violation, String] =
+    nonBlank("anchorKey", anchorKey).map(k => "scid-v1:" + Hashing.hash32("scid/v1", k))
+
+  def mentionId(workId: String, ordinal: Int): Either[Violation, String] =
+    for {
+      _ <- Either.cond(
+        IdFormat.isWorkId(workId),
+        (),
+        Violation(MALFORMED_ID, "workId", "not a valid work ID")
+      )
+      _ <- Either.cond(
+        ordinal >= 0,
+        (),
+        Violation(MALFORMED_ID, "ordinal", "must not be negative")
+      )
+    } yield "am-v1:" + Hashing.hash32("mention/v1", workId, ordinal.toString)
+
+  // ---- edge IDs --------------------------------------------------------------------------------
+
+  /** Coauthor edge ID. The two researcher IDs may be given in either order; the hash uses the
+    * canonical order, so one logical pair has one ID per window and policy version.
+    */
+  def coauthorEdgeId(
+      x: String,
+      y: String,
+      window: TimeWindow,
+      policyVersion: String
+  ): Either[Violation, String] =
+    for {
+      _ <- allOf(
+        Either.cond(
+          IdFormat.isResearcherId(x),
+          (),
+          Violation(MALFORMED_ID, "researcherA", "not a valid researcher ID")
+        ),
+        Either.cond(
+          IdFormat.isResearcherId(y),
+          (),
+          Violation(MALFORMED_ID, "researcherB", "not a valid researcher ID")
+        )
+      )
+      policy <- nonBlank("policyVersion", policyVersion)
+      pair <- PairOrder.canonical(x, y)
+    } yield "coedge-v1:" + Hashing.hash32(
+      "coauthor-edge/v1",
+      pair._1,
+      pair._2,
+      window.label,
+      policy
+    )
+
+  /** Graph edge ID. `sourceEvidence` keys (work IDs, evidence IDs, or other pointers) are sorted
+    * and de-duplicated before hashing.
+    */
+  def graphEdgeId(
+      edgeType: GraphEdgeType,
+      fromId: String,
+      toId: String,
+      policyVersion: String,
+      sourceEvidence: Seq[String]
+  ): Either[Violation, String] =
+    for {
+      from <- nonBlank("fromId", fromId)
+      to <- nonBlank("toId", toId)
+      policy <- nonBlank("policyVersion", policyVersion)
+      evidence = sourceEvidence.distinct.sorted
+      _ <- evidence.map(nonBlank("sourceEvidence", _)).collectFirst { case Left(v) => v }.toLeft(())
+      ends <- if (edgeType.undirected) PairOrder.canonical(from, to) else Right((from, to))
+    } yield {
+      val head = Seq(edgeType.toString, ends._1, ends._2, policy, evidence.size.toString)
+      "ge-v1:" + Hashing.hash32("graph-edge/v1", (head ++ evidence)*)
+    }
+
+  // ---- evidence, chunk, bundle, run, entity, snapshot IDs --------------------------------------
+
+  def evidenceId(
+      evidenceType: EvidenceType,
+      sourceDataset: SourceType,
+      sourceRecordId: String,
+      snapshot: String,
+      textHash: String
+  ): Either[Violation, String] =
+    for {
+      record <- nonBlank("sourceRecordId", sourceRecordId)
+      snap <- nonBlank("snapshot", snapshot)
+      hash <- Either.cond(
+        IdFormat.isTextHash(textHash),
+        textHash,
+        Violation(
+          MALFORMED_ID,
+          "textHash",
+          "must be sha256: followed by 64 lowercase hex characters"
+        )
+      )
+    } yield s"ev-${evidenceType.slug}-" + Hashing.hash32(
+      "evidence/v1",
+      evidenceType.toString,
+      sourceDataset.id,
+      record,
+      snap,
+      hash
+    )
+
+  /** Chunk or profile ID. */
+  def chunkId(
+      entityId: String,
+      sourceVersion: String,
+      documentType: String,
+      ordinal: Option[Int],
+      textHash: String
+  ): Either[Violation, String] =
+    for {
+      entity <- nonBlank("entityId", entityId)
+      version <- nonBlank("sourceVersion", sourceVersion)
+      docType <- nonBlank("documentType", documentType)
+      _ <- Either.cond(
+        ordinal.forall(_ >= 0),
+        (),
+        Violation(MALFORMED_ID, "ordinal", "must not be negative")
+      )
+      hash <- Either.cond(
+        IdFormat.isTextHash(textHash),
+        textHash,
+        Violation(
+          MALFORMED_ID,
+          "textHash",
+          "must be sha256: followed by 64 lowercase hex characters"
+        )
+      )
+    } yield "chunk-v1:" + Hashing.hash32(
+      "chunk/v1",
+      entity,
+      version,
+      docType,
+      ordinal.fold("-")(_.toString),
+      hash
+    )
+
+  def bundleId(queryId: String, evidenceIds: Seq[String]): Either[Violation, String] =
+    for {
+      _ <- Either.cond(
+        IdFormat.isQueryId(queryId),
+        (),
+        Violation(MALFORMED_ID, "queryId", "not a valid query ID")
+      )
+      ids = evidenceIds.distinct.sorted
+      _ <- ids
+        .find(!IdFormat.isEvidenceId(_))
+        .map(e => Violation(MALFORMED_ID, "evidenceIds", s"'$e' is not a valid evidence ID"))
+        .toLeft(())
+    } yield "eb-" + Hashing.hash32("bundle/v1", (Seq(queryId, ids.size.toString) ++ ids)*)
+
+  /** Run ID for a run manifest key. `attempt` starts at 1 and distinguishes reruns of the same job,
+    * code, inputs, and configuration.
+    */
+  def runId(
+      jobName: String,
+      codeVersion: String,
+      inputDigest: String,
+      configDigest: String,
+      attempt: Int
+  ): Either[Violation, String] =
+    for {
+      job <- nonBlank("jobName", jobName)
+      code <- nonBlank("codeVersion", codeVersion)
+      input <- nonBlank("inputDigest", inputDigest)
+      config <- nonBlank("configDigest", configDigest)
+      _ <- Either.cond(attempt >= 1, (), Violation(MALFORMED_ID, "attempt", "must be at least 1"))
+    } yield "run-" + Hashing.hash32("run/v1", job, code, input, config, attempt.toString)
+
+  /** ID for a venue, institution, or topic that has no external identifier. */
+  def syntheticEntityId(kind: GraphNodeType, normalizedName: String): Either[Violation, String] =
+    for {
+      _ <- Either.cond(
+        kind == GraphNodeType.Venue || kind == GraphNodeType.Institution || kind == GraphNodeType.Topic,
+        (),
+        Violation(MALFORMED_ID, "kind", "must be Venue, Institution, or Topic")
+      )
+      name <- nonBlank("normalizedName", normalizedName)
+      k = kind.toString.toLowerCase(Locale.ROOT)
+    } yield s"$k-v1:" + Hashing.hash32("synthetic-entity/v1", k, name)
+
+  /** Node ID for a dataset snapshot: `snapshot:<dataset id>@<version>`. */
+  def snapshotId(dataset: SourceType, version: String): Either[Violation, String] =
+    nonBlank("version", version).flatMap { v =>
+      val id = s"snapshot:${dataset.id}@${Percent.encode(v.trim)}"
+      Either.cond(
+        IdFormat.isSnapshotId(id),
+        id,
+        Violation(MALFORMED_ID, "version", "not usable in a snapshot ID")
+      )
+    }
+}

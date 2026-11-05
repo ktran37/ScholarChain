@@ -1,0 +1,39 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 1 Scala source to /Users/ktran/Documents/GitHub/ScholarChain1/modules/core/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.core.RorIdSpec[0m started
+[91m==> X [0m[91morg.scholarchain.core.RorIdSpec[0m.[91man incorrect checksum is rejected[0m [90m0.006s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/RorIdSpec.scala:101 assertion failed
+100:  test("an incorrect checksum is rejected") {
+[7m101:    assert(!ror("02mhbdp95"))[0m
+102:    assert(!ror("02mhbdp93"))
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.RorIdSpec.$init$$$anonfun$10[0m[1m([0m[1mRorIdSpec.scala[0m:[1m101[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.RorIdSpec[0m.[91mswapping two body characters breaks the checksum[0m [90m0.0s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/RorIdSpec.scala:108 assertion failed
+107:  test("swapping two body characters breaks the checksum") {
+[7m108:    assert(!ror("02mhdbp94"))[0m
+109:    assert(!ror("02hmbdp94"))
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.RorIdSpec.$init$$$anonfun$11[0m[1m([0m[1mRorIdSpec.scala[0m:[1m108[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.RorIdSpec[0m.[91mchecksums 00, 01 and 99 never occur: such IDs are rejected[0m [90m0.0s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/RorIdSpec.scala:114 assertion failed
+113:  test("checksums 00, 01 and 99 never occur: such IDs are rejected") {
+[7m114:    assert(!ror("0abcdef00"))[0m
+115:    assert(!ror("0abcdef01"))
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.RorIdSpec.$init$$$anonfun$12[0m[1m([0m[1mRorIdSpec.scala[0m:[1m114[0m[1m)[0m
+[32morg.scholarchain.core.RorIdSpec[0m: finished [90m0.046s[0m
+Test run [36morg.scholarchain.core.RorIdSpec[0m finished: [91m3 failed[0m, 0 ignored, 15 total [90m0.054s[0m
+Test run [36morg.scholarchain.core.NodeIdSpec[0m started
+[32morg.scholarchain.core.NodeIdSpec[0m: finished [90m0.03s[0m
+Test run [36morg.scholarchain.core.NodeIdSpec[0m finished: 0 failed, 0 ignored, 21 total [90m0.031s[0m
+Test run [36morg.scholarchain.core.StableIdsSpec[0m started
+[32morg.scholarchain.core.StableIdsSpec[0m: finished [90m0.026s[0m
+Test run [36morg.scholarchain.core.StableIdsSpec[0m finished: 0 failed, 0 ignored, 44 total [90m0.026s[0m
+[error] Failed: Total 80, Failed 3, Errors 0, Passed 77
+[error] Failed tests:
+[error] 	org.scholarchain.core.RorIdSpec
+[error] (core / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 2 s, completed Nov 5, 2026, 2:56:08 PM

@@ -1,0 +1,12 @@
+{
+  "commit_sha": "cc7e9f18b72307a7861c8e0e6f641d83aaa01a63",
+  "committer_date": "2025-08-26T12:20:01Z",
+  "derived_from": {
+    "bytes": 3439,
+    "reason_not_stored": "raw JSON contains committer e-mail addresses",
+    "sha256": "047457aad31bece9c6d7efc864948697b8110176956aff86b95fbfa99c0c14be",
+    "stored_in_repository": false,
+    "url": "https://api.github.com/repos/ORCID/orcid-model/commits?path=src/main/resources/record_3.0&per_page=1"
+  },
+  "message_first_line": "${PD_1932} Org no longer mandatory in common3.0 xsd"
+}

@@ -1,0 +1,136 @@
+{
+  "artifact": "ORCID record 3.0 XSD closure (reference schema, not committed)",
+  "files": [
+    {
+      "bytes": 37063,
+      "path": "common_3.0/common-3.0.xsd",
+      "sha256": "6541f009a9b2df244bc65ee02db22a663b5bc639c5c794e49413f673f6a495c3"
+    },
+    {
+      "bytes": 16388,
+      "path": "record_3.0/activities-3.0.xsd",
+      "sha256": "32eadc32a0dbb9237a2484f130bca26ce3b9d6e55264479a3acbb2d2ffdbc750"
+    },
+    {
+      "bytes": 2321,
+      "path": "record_3.0/address-3.0.xsd",
+      "sha256": "dce5b971fd00756a22a2fb99571fab448ce90a30c062088f6431e5e958468906"
+    },
+    {
+      "bytes": 1958,
+      "path": "record_3.0/distinction-3.0.xsd",
+      "sha256": "add3626b628c210f88eea8b0f9a200f92485aecdff2500ee6f134bfc41b9e777"
+    },
+    {
+      "bytes": 1930,
+      "path": "record_3.0/education-3.0.xsd",
+      "sha256": "57d90a55adb29b9014d7fe6e82d27b69575ff2952ac946e6d308ead0df5483e2"
+    },
+    {
+      "bytes": 2384,
+      "path": "record_3.0/email-3.0.xsd",
+      "sha256": "7573bfd8ad3f19068d4c9ac886da678e1f04ccefdafd1bc3a68b1a22862f477c"
+    },
+    {
+      "bytes": 1904,
+      "path": "record_3.0/employment-3.0.xsd",
+      "sha256": "f346bc1fcc97646e634e761f5d41ef6e6766c914721baf40eaea8c55317d988d"
+    },
+    {
+      "bytes": 2892,
+      "path": "record_3.0/error-3.0.xsd",
+      "sha256": "05e5b0b3387bf0b25ec6c8a737220a6bc78be1dfde18daab5ce6a97c484e8c0b"
+    },
+    {
+      "bytes": 7569,
+      "path": "record_3.0/funding-3.0.xsd",
+      "sha256": "72837553a2a3cebfc99daa70360070cb642774d6ac4d05a9ba30ad0d10e2faa7"
+    },
+    {
+      "bytes": 6315,
+      "path": "record_3.0/history-3.0.xsd",
+      "sha256": "9c82545593ec258e1964a1ec3b96f4e4ec89f9a3aaa754caaee14938e25d3f26"
+    },
+    {
+      "bytes": 2020,
+      "path": "record_3.0/invited-position-3.0.xsd",
+      "sha256": "eeac561124754a28ebbf1e38955ff487f7995546f0e1a24450708150c414573e"
+    },
+    {
+      "bytes": 2295,
+      "path": "record_3.0/keyword-3.0.xsd",
+      "sha256": "e79fdde13cef262d46483dbab90f4df4286590811ad16f60af906ff1ba31f288"
+    },
+    {
+      "bytes": 1944,
+      "path": "record_3.0/membership-3.0.xsd",
+      "sha256": "30c24b5ddbfc9dade14c821910dacbc184823de17ea3c33e0ba9ab18ccfcb26c"
+    },
+    {
+      "bytes": 2572,
+      "path": "record_3.0/other-name-3.0.xsd",
+      "sha256": "57da739d07fdde696ebe21bfb6afbcd1b86fa49c4529539055a7dc46722dddfa"
+    },
+    {
+      "bytes": 12614,
+      "path": "record_3.0/peer-review-3.0.xsd",
+      "sha256": "9900c557c79286a1e84d6c179f9a2d54ed646efdad88a127977f9abb4b69f5e6"
+    },
+    {
+      "bytes": 3593,
+      "path": "record_3.0/person-3.0.xsd",
+      "sha256": "d1fd227f58f571ba40dd90d14912afa42ed8118429a49bf748d162622c9080a1"
+    },
+    {
+      "bytes": 2183,
+      "path": "record_3.0/person-external-identifier-3.0.xsd",
+      "sha256": "b557165a614cb599e9dbbd4d100350e1309671ae280076e93f0d83880ff546ac"
+    },
+    {
+      "bytes": 5638,
+      "path": "record_3.0/personal-details-3.0.xsd",
+      "sha256": "2a5e8fda0e76d5258f8dc3abf5ed760a4382f745ea9e92123845fb20605c551a"
+    },
+    {
+      "bytes": 1740,
+      "path": "record_3.0/preferences-3.0.xsd",
+      "sha256": "a013dddda8329ffab66ff10ef877600bea1e566a516f8dcdca2e5a95e69c1d3e"
+    },
+    {
+      "bytes": 1954,
+      "path": "record_3.0/qualification-3.0.xsd",
+      "sha256": "0bc89516fbb6bf3b0ef27c286e7d439394a8e2a944d174d6edc32dbeb5fef48b"
+    },
+    {
+      "bytes": 3951,
+      "path": "record_3.0/record-3.0.xsd",
+      "sha256": "3943b7b2a39ab006a5721d168186f814e1689c95218d495055b94ab3af631153"
+    },
+    {
+      "bytes": 5980,
+      "path": "record_3.0/research-resource-3.0.xsd",
+      "sha256": "9939d18bbf795c23536a2a07be2bc9301da8f51b174798532f2934a0459cf1f2"
+    },
+    {
+      "bytes": 2982,
+      "path": "record_3.0/researcher-url-3.0.xsd",
+      "sha256": "79c59811bcbfb1ed3d8e9b0a00555fd31f254edcc346243e12ac1060f0719399"
+    },
+    {
+      "bytes": 1846,
+      "path": "record_3.0/service-3.0.xsd",
+      "sha256": "d570334986a9c45d1cfca117720e4550eb2209dbd2412abdca2bd268890f3917"
+    },
+    {
+      "bytes": 10402,
+      "path": "record_3.0/work-3.0.xsd",
+      "sha256": "a13a38738032b32fb79f50d4c3c031e397bd352afec79313f7e20cb34a4e8fdd"
+    }
+  ],
+  "license_note": "Each XSD carries an 'MIT-Style License (MIT)' header; the GitHub API reports license 'other' (NOASSERTION) for the repository.",
+  "root_schema": "record_3.0/record-3.0.xsd",
+  "source_dataset": "orcid",
+  "upstream_commit": "cc7e9f18b72307a7861c8e0e6f641d83aaa01a63",
+  "upstream_path_prefix": "src/main/resources",
+  "upstream_repository": "https://github.com/ORCID/orcid-model"
+}

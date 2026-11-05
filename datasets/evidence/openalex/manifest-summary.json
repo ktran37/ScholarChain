@@ -1,0 +1,146 @@
+{
+  "date": "2026-10-14",
+  "derived_from": {
+    "bytes": 671964,
+    "matches_cited_sha256": true,
+    "sha256": "2b3d611b3ec93912b7b655ee139310936048a689c0f3508052a73af03a6c453f",
+    "sha256_cited_in_manifest": "2b3d611b3ec93912b7b655ee139310936048a689c0f3508052a73af03a6c453f",
+    "stored_in_repository": false,
+    "url": "https://openalex.s3.amazonaws.com/data/jsonl/manifest.json"
+  },
+  "entities": [
+    {
+      "content_length": 74121890690,
+      "entity": "authors",
+      "files": 517,
+      "record_count": 101066311
+    },
+    {
+      "content_length": 5104043189,
+      "entity": "awards",
+      "files": 230,
+      "record_count": 17927707
+    },
+    {
+      "content_length": 6774336,
+      "entity": "concepts",
+      "files": 5,
+      "record_count": 65026
+    },
+    {
+      "content_length": 3131,
+      "entity": "continents",
+      "files": 1,
+      "record_count": 7
+    },
+    {
+      "content_length": 29357,
+      "entity": "countries",
+      "files": 6,
+      "record_count": 247
+    },
+    {
+      "content_length": 1174,
+      "entity": "domains",
+      "files": 1,
+      "record_count": 4
+    },
+    {
+      "content_length": 7197,
+      "entity": "fields",
+      "files": 1,
+      "record_count": 26
+    },
+    {
+      "content_length": 11155921,
+      "entity": "funders",
+      "files": 89,
+      "record_count": 41799
+    },
+    {
+      "content_length": 446,
+      "entity": "institution-types",
+      "files": 1,
+      "record_count": 8
+    },
+    {
+      "content_length": 200441980,
+      "entity": "institutions",
+      "files": 83,
+      "record_count": 143455
+    },
+    {
+      "content_length": 397315416,
+      "entity": "keywords",
+      "files": 9,
+      "record_count": 1881723
+    },
+    {
+      "content_length": 7981,
+      "entity": "languages",
+      "files": 22,
+      "record_count": 182
+    },
+    {
+      "content_length": 1488,
+      "entity": "licenses",
+      "files": 3,
+      "record_count": 10
+    },
+    {
+      "content_length": 2040650,
+      "entity": "publishers",
+      "files": 94,
+      "record_count": 10713
+    },
+    {
+      "content_length": 2136,
+      "entity": "sdgs",
+      "files": 1,
+      "record_count": 17
+    },
+    {
+      "content_length": 381,
+      "entity": "source-types",
+      "files": 1,
+      "record_count": 6
+    },
+    {
+      "content_length": 364324898,
+      "entity": "sources",
+      "files": 136,
+      "record_count": 268629
+    },
+    {
+      "content_length": 215373,
+      "entity": "subfields",
+      "files": 2,
+      "record_count": 252
+    },
+    {
+      "content_length": 7130725,
+      "entity": "topics",
+      "files": 6,
+      "record_count": 4516
+    },
+    {
+      "content_length": 2839,
+      "entity": "work-types",
+      "files": 2,
+      "record_count": 25
+    },
+    {
+      "content_length": 675298563638,
+      "entity": "works",
+      "files": 1898,
+      "record_count": 464765485
+    }
+  ],
+  "format": "jsonl",
+  "meta": {
+    "content_length": 755513952946,
+    "record_count": 586176148
+  },
+  "note": "The source file is not stored. OpenAlex may replace it when it publishes a newer snapshot, in which case the refetched hash differs and this summary preserves the figures that were used.",
+  "refetch_command": "curl -sS https://openalex.s3.amazonaws.com/data/jsonl/manifest.json | shasum -a 256"
+}

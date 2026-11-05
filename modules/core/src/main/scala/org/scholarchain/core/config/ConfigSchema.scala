@@ -1,0 +1,145 @@
+package org.scholarchain.core.config
+
+/** How a configuration value is typed in documents and parsed from an environment variable. */
+enum FieldKind {
+
+  /** A string. */
+  case Text
+
+  /** A 32-bit integer; a numeric string is accepted. */
+  case Integer
+
+  /** A 64-bit integer within +/- 2^53; a numeric string is accepted. */
+  case Long
+
+  /** A finite decimal number; a numeric string is accepted. */
+  case Decimal
+
+  /** A list of year windows: a list of `{startYear, endYear}` objects, or the text form
+    * `2000-2005,2006-2010`.
+    */
+  case Windows
+}
+
+/** One configuration value: where it lives in a document, how it is typed, whether a document or
+  * the environment must supply it, and whether `SCHOLARCHAIN_<PATH>` may override it.
+  */
+final case class FieldSpec(
+    path: Vector[String],
+    kind: FieldKind,
+    required: Boolean = true,
+    envOverridable: Boolean = true
+) {
+  def dotted: String = path.mkString(".")
+  def envName: String = ConfigSchema.envName(path)
+}
+
+/** The one list of configuration fields. It drives unknown-key detection, required-field checks,
+  * type coercion, and the environment overlay, so a field cannot exist in one and not the others. A
+  * test asserts that it matches the typed `ScholarChainConfig` exactly.
+  */
+object ConfigSchema {
+
+  val EnvPrefix: String = "SCHOLARCHAIN_"
+
+  /** Variable names, besides `SCHOLARCHAIN_*`, that a `${NAME}` placeholder may read: the names the
+    * README configuration example uses. Every other variable is invisible to placeholders, so a
+    * configuration document cannot copy an arbitrary process variable into a value.
+    */
+  val placeholderAllowlist: Set[String] = Set(
+    "RAW_BUCKET",
+    "CURATED_BUCKET",
+    "GRAPH_BUCKET",
+    "RAG_BUCKET",
+    "NEPTUNE_ENDPOINT",
+    "VECTOR_BUCKET",
+    "EMBEDDING_MODEL_ID",
+    "SYNTHESIS_MODEL_ID",
+    "VERIFICATION_MODEL_ID"
+  )
+
+  /** True if a placeholder `${name}` may read the environment variable `name`. */
+  def placeholderAllowed(name: String): Boolean =
+    name.startsWith(EnvPrefix) || placeholderAllowlist.contains(name)
+
+  /** Precedence of configuration sources, highest first. */
+  val precedence: Vector[String] = Vector(
+    "Environment variable SCHOLARCHAIN_<FIELD_PATH>, per field (a non-empty value; an empty value counts as unset)",
+    "A later configuration document over an earlier one (for example application-<environment> over application)",
+    "An earlier configuration document (for example application)",
+    "No built-in default: a required field that none of the above sets is a MISSING_FIELD violation"
+  )
+
+  /** `neptune.queryTimeoutMs` becomes `SCHOLARCHAIN_NEPTUNE_QUERY_TIMEOUT_MS`. */
+  def envName(path: Vector[String]): String = EnvPrefix + path.map(upperSnake).mkString("_")
+
+  private def upperSnake(name: String): String = {
+    val sb = new StringBuilder
+    name.zipWithIndex.foreach { (c, i) =>
+      if (i > 0 && c.isUpper && (name(i - 1).isLower || name(i - 1).isDigit)) sb.append('_')
+      sb.append(c.toUpper)
+    }
+    sb.toString
+  }
+
+  private def field(
+      dotted: String,
+      kind: FieldKind,
+      required: Boolean = true,
+      envOverridable: Boolean = true
+  ): FieldSpec = FieldSpec(dotted.split('.').toVector, kind, required, envOverridable)
+
+  import FieldKind.*
+
+  val fields: Vector[FieldSpec] = Vector(
+    field("schemaVersion", Text, envOverridable = false),
+    field("application.environment", Text),
+    field("application.region", Text),
+    field("application.awsAccountId", Text),
+    field("storage.rawBucket", Text),
+    field("storage.curatedBucket", Text),
+    field("storage.graphBucket", Text),
+    field("storage.ragBucket", Text),
+    field("neptune.endpoint", Text),
+    field("neptune.port", Integer),
+    field("neptune.queryTimeoutMs", Integer),
+    field("s3Vectors.vectorBucket", Text),
+    field("s3Vectors.indexes.researchers", Text),
+    field("s3Vectors.indexes.communities", Text),
+    field("s3Vectors.indexes.abstracts", Text),
+    field("s3Vectors.indexes.paths", Text),
+    field("s3Vectors.indexes.topicInstitutions", Text),
+    field("entityResolution.policyVersion", Text),
+    field("entityResolution.acceptThreshold", Decimal),
+    field("entityResolution.rejectThreshold", Decimal),
+    field("entityResolution.llmBandMin", Decimal),
+    field("entityResolution.llmBandMax", Decimal),
+    field("graph.policyVersion", Text),
+    field("graph.windows", Windows),
+    field("bridge.algorithm", Text),
+    field("bridge.sampleSize", Integer),
+    field("bridge.maxIterations", Integer),
+    field("bridge.randomSeed", Long),
+    field("retrieval.graphLimit", Integer),
+    field("retrieval.vectorLimit", Integer),
+    field("retrieval.contextTokenBudget", Integer),
+    field("retrieval.fusionPolicyVersion", Text),
+    field("models.embeddingModel", Text),
+    field("models.synthesisModel", Text),
+    field("models.verificationModel", Text),
+    field("operations.synchronousDeadlineMs", Integer),
+    field("operations.maxWorkflowRetries", Integer),
+    field("operations.maxConcurrentLlmCalls", Integer),
+    field("secrets.modelEndpointSecretId", Text, required = false),
+    field("secrets.openSearchSecretId", Text, required = false)
+  )
+
+  /** True if `path` is a value (not a section) in the schema. */
+  def isLeaf(path: Vector[String]): Boolean = fields.exists(_.path == path)
+
+  /** True if `path` is a section: a proper prefix of some field path. */
+  def isSection(path: Vector[String]): Boolean =
+    fields.exists(f => f.path.length > path.length && f.path.startsWith(path))
+
+  def spec(path: Vector[String]): Option[FieldSpec] = fields.find(_.path == path)
+}

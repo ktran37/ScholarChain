@@ -20,3 +20,9 @@ project/project/
 .env
 .env.*
 !.env.example
+
+# Local, untracked dataset fetch cache and extract output; never commit
+datasets/.cache/
+
+# Python bytecode produced by the dataset scripts (python3 -I datasets/scripts/...)
+__pycache__/

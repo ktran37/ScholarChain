@@ -1,0 +1,141 @@
+
+#### crossref-public-data-file.html  (visible text chars: 6171)
+  - Documentation Status page API Learning Hub Community forum Join Contact Jobs Blog The content of this site is licensed under a Creative Commons Attribution 4.0 International License Accessibility Privacy 
+  - tus page API Learning Hub Community forum Join Contact Jobs Blog The content of this site is licensed under a Creative Commons Attribution 4.0 International License Accessibility Privacy 
+  - Contact Jobs Blog The content of this site is licensed under a Creative Commons Attribution 4.0 International License Accessibility Privacy 
+  - content of this site is licensed under a Creative Commons Attribution 4.0 International License Accessibility Privacy 
+
+#### crossref-retrieve-metadata.html  (visible text chars: 17602)
+  - s Metadata principles and practices Metadata best practices Abstracts Bibliographic metadata Funding metadata License metadata Multi-language material and translations References Relationship metadata Version control, corrections, and retractions Books and chapters Conference proceedings and papers Datasets Dissertations Grants 
+  - d software citation deposit guide Face markup Resource and full-text URLs Funding information ISSNs and ISBNs License information MathML Translated and multi-language materials References Relationships Titles Markup guides for record types Books and chapters markup guide Components Conference proceedings markup guide Datasets ma
+  - her research outputs, people, and organisations, such as authors, references, data sets, and clinical trials. License information and links to the full text are also deposited, including how to access and use content for text and data mining. Enrichments by Crossref We hold information that is useful to the community, and by com
+  - old is reusable without restriction, with the exception of abstracts which are subject to publisher or author copyright. The majority of metadata is considered to be ‘facts’ which are not copyrightable and are thus in the public domain (CC0). The agreement we have with our members permits us to distribute abstracts, but they ret
+  -  subject to publisher or author copyright. The majority of metadata is considered to be ‘facts’ which are not copyrightable and are thus in the public domain (CC0). The agreement we have with our members permits us to distribute abstracts, but they retain the license under which they were published. We release any Crossref-gener
+
+#### dblp-dagstuhl-artifact-2026-11-01.html  (visible text chars: 6292)
+  - ection: dblp computer science bibliography – Monthly Snapshot XML Release Part of: Collection: dblp Artifacts License: Creative Commons Zero v1.0 Universal Publication Date: 2026-11-01 Document Identifiers DOI: 10.4230/dblp.xml.2026-11-01 URN: urn:nbn:de:0030-drops-282829 Author Details dblp Team Creator Schloss Dagstuhl – Leibn
+  - blp computer science bibliography – Monthly Snapshot XML Release Part of: Collection: dblp Artifacts License: Creative Commons Zero v1.0 Universal Publication Date: 2026-11-01 Document Identifiers DOI: 10.4230/dblp.xml.2026-11-01 URN: urn:nbn:de:0030-drops-282829 Author Details dblp Team Creator Schloss Dagstuhl – Leibniz Center
+  - ph Data and Knowledge © 2023-2026 Schloss Dagstuhl – LZI GmbH Schloss Dagstuhl – LZI GmbH About DROPS Imprint Privacy Contact 
+
+#### dblp-dagstuhl-collection.html  (visible text chars: 19553)
+  - uter science bibliography – Monthly Snapshot XML Release Author dblp Team Part of: Collection: dblp Artifacts License: Creative Commons Zero v1.0 Universal Publication Date: 2026-09-14 Document Identifiers DOI: 10.4230/dblp.xml URN: urn:nbn:de:0030-drops-222720 Author Details dblp Team Creator Schloss Dagstuhl – Leibniz Center f
+  - nce bibliography – Monthly Snapshot XML Release Author dblp Team Part of: Collection: dblp Artifacts License: Creative Commons Zero v1.0 Universal Publication Date: 2026-09-14 Document Identifiers DOI: 10.4230/dblp.xml URN: urn:nbn:de:0030-drops-222720 Author Details dblp Team Creator Schloss Dagstuhl – Leibniz Center for Inform
+  - ph Data and Knowledge © 2023-2026 Schloss Dagstuhl – LZI GmbH Schloss Dagstuhl – LZI GmbH About DROPS Imprint Privacy Contact 
+
+#### doi-10.13003-nggf-vt1j.html  (visible text chars: 2861)
+  - ywords= {'bibliographic metadata', ' journals', ' conference proceedings', ' books', ' Crossref'}, terms= {}, license= {}, superseded= {} } Citation: Crossref. (2026). March 2026 Public Data File from Crossref [Data set]. Academic Torrents. https://academictorrents.com/details/b5ee0e102689b3e67023dd024694c0f5f124646f Compute dow
+
+#### openalex-LICENSE.txt  (visible text chars: 6886)
+  - Creative Commons Legal Code CC0 1.0 Universal CREATIVE COMMONS CORPORATION IS NOT A LAW FIRM AND DOES NOT PROVIDE LEGAL SERVICES. DISTRIBUTION OF THIS DOCUMENT DOES NOT CREATE AN ATTORNEY-CLIENT RELATIONSHIP. CREATIVE CO
+  - ES NOT PROVIDE LEGAL SERVICES. DISTRIBUTION OF THIS DOCUMENT DOES NOT CREATE AN ATTORNEY-CLIENT RELATIONSHIP. CREATIVE COMMONS PROVIDES THIS INFORMATION ON AN "AS-IS" BASIS. CREATIVE COMMONS MAKES NO WARRANTIES REGARDING THE USE OF THIS DOCUMENT OR THE INFORMATION OR WORKS PROVIDED HEREUNDER, AND DISCLAIMS LIABILITY FOR DAMAGES 
+  - S NOT CREATE AN ATTORNEY-CLIENT RELATIONSHIP. CREATIVE COMMONS PROVIDES THIS INFORMATION ON AN "AS-IS" BASIS. CREATIVE COMMONS MAKES NO WARRANTIES REGARDING THE USE OF THIS DOCUMENT OR THE INFORMATION OR WORKS PROVIDED HEREUNDER, AND DISCLAIMS LIABILITY FOR DAMAGES RESULTING FROM THE USE OF THIS DOCUMENT OR THE INFORMATION OR WO
+  - NDER. Statement of Purpose The laws of most jurisdictions throughout the world automatically confer exclusive Copyright and Related Rights (defined below) upon the creator and subsequent owner(s) (each and all, an "owner") of an original work of authorship and/or a database (each, a "Work"). Certain owners wish to permanently re
+  -  motivations, and without any expectation of additional consideration or compensation, the person associating CC0 with a Work (the "Affirmer"), to the extent that he or she is an owner of Copyright and Related Rights in the Work, voluntarily elects to apply CC0 to the Work and publicly distribute the Work under its terms, with k
+
+#### openalex-api-overview.html  (visible text chars: 4848)
+  - artled when corpus=all adds roughly 60% more works to your counts. Everything is snake_case , and all data is CC0 — no license worries, ever. Pointing an AI agent at the API? Hand it the LLM Quick Reference ; there’s a machine-readable OpenAPI spec too. If the agent is Claude, the free connector skips the API altogether. For the
+  - en corpus=all adds roughly 60% more works to your counts. Everything is snake_case , and all data is CC0 — no license worries, ever. Pointing an AI agent at the API? Hand it the LLM Quick Reference ; there’s a machine-readable OpenAPI spec too. If the agent is Claude, the free connector skips the API altogether. For the complete
+
+#### orcid-figshare-article-34697766.json  (visible text chars: 3000)
+{
+ "title": "ORCID Public Data File 2026",
+ "version": 1,
+ "published_date": "2026-10-22T08:03:59Z",
+ "modified_date": "2026-10-27T19:39:02Z",
+ "license": {
+  "value": 2,
+  "name": "CC0",
+  "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+ },
+ "size": 290958772512,
+ "doi": "10.23640/07243.34697766.v1",
+ "files": [
+  {
+   "id": 70335732,
+   "name": "ORCID_2026_10_activities_0.tar.gz",
+   "size": 22873370376,
+   "is_link_only": false,
+   "download_url": "https://ndownloader.figshare.com/files/70335732",
+   "supplied_md5": "b4408eaed823afbd42d6a800b01c821c",
+   "computed_md5": "b4408eaed823afbd42d6a800b01c821c",
+   "mimetype": "undefined"
+  },
+  {
+   "id": 70342284,
+   "name": "ORCID_2026_10_activities_1.tar.gz",
+   "size": 20750970476,
+   "is_link_only": false,
+   "download_url": "https://ndownloader.figshare.com/files/70342284",
+   "supplied_md5": "17fd95ff1cd557902e219e6e5e1c3f9c",
+   "computed_md5": "17fd95ff1cd557902e219e6e5e1c3f9c",
+   "mimetype": "undefined"
+  },
+  {
+   "id": 70342578,
+   "name": "ORCID_2026_10_activities_2.tar.gz",
+   "size": 20472804989,
+   "is_link_only": false,
+   "download_url": "https://ndownloader.figshare.com/files/70342578",
+   "supplied_md5": "21c7be85e944d8a0a9580e29c617cdaa",
+   "computed_md5": "21c7be85e944d8a0a9580e29c617cdaa",
+   "mimetype": "undefined"
+  },
+  {
+   "id": 70335711,
+   "name": "ORCID_2026_10_activities_3.tar.gz",
+   "size": 21754893809,
+   "is_link_only": false,
+   "download_url": "https://ndownloader.figshare.com/files/70335711",
+   "supplied_md5": "c350088e3653d51ff7f39467bf338bb1",
+   "computed_md5": "c350088e3653d51ff7f39467bf338bb1",
+   "mimetype": "undefined"
+  },
+  {
+   "id": 70335720,
+   "name": "ORCID_2026_10_activities_4.tar.gz",
+   "size": 22288197758,
+   "is_link_only": false,
+   "download_url": "https://ndownloader.figshare.com/files/70335720",
+   "supplied_md5": "483d5a5c63bc5ec8f8bf88d0d92e41bd",
+   "computed_md5": "483d5a5c63bc5ec8f8bf88d0d92e41bd",
+   "mimetype": "undefined"
+  },
+  {
+   "id": 70346007,
+   "name": "ORCID_2026_10_activities_5.tar.gz",
+   "size": 21736843783,
+   "is_link_only": false,
+   "download_url": "https://ndownloader.figshare.com/files/70346007",
+   "supplied_md5": "99ebd6b33c5d6ed39cbd62fae7550c89",
+   "computed_md5": "99ebd6b33c5d6ed39cbd62fae7550c89",
+   "mimetype": "undefined"
+  },
+  {
+   "id": 70335660,
+   "name": "ORCID_2026_10_activities_6.tar.gz",
+   "size": 20123581975,
+   "is_link_only": false,
+   "download_url": "https://ndownloader.figshare.com/files/70335660",
+   "supplied_md5": "87a4b05d567436110b01b916a8c119fa",
+   "computed_md5": "87a4b05d567436110b01b916a8c119fa",
+   "mimetype": "undefined"
+  },
+  {
+   "id": 70342662,
+   "name": "ORCID_2026_10_activities_7.tar.gz",
+   "size": 21116685124,
+   "is_link_only": false,
+   "download_url": "https://ndownloader.figshare.com/files/70342662",
+   "supplied_md5": "378338721f5d913cb231a0fee0bb114e",
+   "computed_md5": "378338721f5d913cb231a0fee0bb114e",
+   "mimetype": "undefined"
+  },
+  {
+   "i
+
+#### orcid-public-data-file-use-policy.html  (visible text chars: 7135)
+  -  Public Data File Use Policy - ORCID We’ve recently updated ORCID’S Privacy Policy and Terms of Use. Please read our blog post for further information. ✕ Skip to primary navigation Skip to main content Connecting research and researchers Sign in to ORCID Don't have an ORCID Record yet? R
+  - cies API Version Policy Brand Guidelines Contract and Invoicing Policy Dispute Procedures Open Source Project License ORCID Guidance on Publishing Service Providers ORCID Policy on Mergers and Acquisitions of Member Organizations ORCID Privacy Policy Public APIs Terms of Service Public Data File Use Policy Schrems II FAQ Terms o
+  - idance on Publishing Service Providers ORCID Policy on Mergers and Acquisitions of Member Organizations ORCID Privacy Policy Public APIs Terms of Service Public Data File Use Policy Schrems II FAQ Terms of Use Whistleblower Policy For Researchers ORCID for Researchers Researcher FAQ Video Tutorials Your ORCID Record Get Help Mem
+  - ers to him or her and has decided who should manage the information in the corresponding ORCID record and its privacy settings.) License and Use Guidelines The Public Data File is available under a Creative Commons CC0 1.0 Universal public domain dedication. This means that ORCID makes no copyright, related or neighboring rights
+  - nd has decided who should manage the information in the corresponding ORCID record and its privacy settings.) License and Use Guidelines The Public Data File is available under a Creative Commons CC0 1.0 Universal public domain dedication. This means that ORCID makes no copyright, related or neighboring rights claims to the aggr

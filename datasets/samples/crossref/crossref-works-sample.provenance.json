@@ -1,0 +1,30 @@
+{
+  "counters": {
+    "api_records_received": 40,
+    "bytes_written": 204832,
+    "dois_not_found_http_404": 0,
+    "dois_requested": 40,
+    "records_dropped_by_byte_cap": 0,
+    "records_redacted": 0,
+    "records_written": 40
+  },
+  "input_order_file": "datasets/samples/dblp/dblp-2026-11-01-sample-dois.txt",
+  "input_order_file_sha256": "f3c50256bda67870b976c36266ac3b31daf09267dc284e17456611aef9a62be3",
+  "input_path": "https://api.crossref.org/works/{doi} for each of the first 40 DOIs in datasets/samples/dblp/dblp-2026-11-01-sample-dois.txt",
+  "output_paths": [
+    "datasets/samples/crossref/crossref-works-sample.jsonl"
+  ],
+  "output_sha256": {
+    "datasets/samples/crossref/crossref-works-sample.jsonl": "fff0caf73f83d782535f968a281277b46264e73ccdbe228726720ffe2b035db6"
+  },
+  "redactions": [
+    "abstract"
+  ],
+  "retrieval_date": "2026-11-04",
+  "retrieved_at_utc": "2026-11-05T05:00:41Z",
+  "rule_version": "crossref-api-by-dblp-doi/1",
+  "script": "datasets/scripts/fetch_crossref_sample.py",
+  "selection_rule": "message object for each DOI in DBLP order-file order, deduplicated, one compact JSON object per line, keys sorted, capped at 900000 bytes; removed fields: ['abstract']",
+  "source_dataset": "crossref",
+  "source_version": "Crossref REST API, live data as retrieved on the retrieval date (not the March 2026 public data file)"
+}

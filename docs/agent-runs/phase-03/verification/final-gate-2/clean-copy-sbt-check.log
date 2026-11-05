@@ -1,0 +1,84 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project repo-copy-build from plugins.sbt...
+[info] loading project definition from /private/tmp/claude-501/-Users-ktran-Documents-GitHub-ScholarChain1/32c09674-d6ff-4246-8d57-c5ce6798f628/scratchpad/repo-copy/project
+[info] compiling 3 Scala sources to /private/tmp/claude-501/-Users-ktran-Documents-GitHub-ScholarChain1/32c09674-d6ff-4246-8d57-c5ce6798f628/scratchpad/repo-copy/project/target/scala-2.12/sbt-1.0/classes ...
+[info] done compiling
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/private/tmp/claude-501/-Users-ktran-Documents-GitHub-ScholarChain1/32c09674-d6ff-4246-8d57-c5ce6798f628/scratchpad/repo-copy/)
+[info] scalafmt: Checking 19 Scala sources (/private/tmp/claude-501/-Users-ktran-Documents-GitHub-ScholarChain1/32c09674-d6ff-4246-8d57-c5ce6798f628/scratchpad/repo-copy/modules/core)...
+[info] scalafmt: Checking 24 Scala sources (/private/tmp/claude-501/-Users-ktran-Documents-GitHub-ScholarChain1/32c09674-d6ff-4246-8d57-c5ce6798f628/scratchpad/repo-copy/modules/core)...
+[success] Total time: 2 s, completed Nov 5, 2026, 3:36:22 PM
+[info] scalafmt: Checking 4 Scala sources (/private/tmp/claude-501/-Users-ktran-Documents-GitHub-ScholarChain1/32c09674-d6ff-4246-8d57-c5ce6798f628/scratchpad/repo-copy)...
+[info] scalafmt: Checking 2 Scala sources (/private/tmp/claude-501/-Users-ktran-Documents-GitHub-ScholarChain1/32c09674-d6ff-4246-8d57-c5ce6798f628/scratchpad/repo-copy)...
+[success] Total time: 0 s, completed Nov 5, 2026, 3:36:22 PM
+[info] compiling 24 Scala sources to /private/tmp/claude-501/-Users-ktran-Documents-GitHub-ScholarChain1/32c09674-d6ff-4246-8d57-c5ce6798f628/scratchpad/repo-copy/modules/core/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 19 Scala sources to /private/tmp/claude-501/-Users-ktran-Documents-GitHub-ScholarChain1/32c09674-d6ff-4246-8d57-c5ce6798f628/scratchpad/repo-copy/modules/core/target/scala-3.3.9/test-classes ...
+[info] done compiling
+[success] Total time: 11 s, completed Nov 5, 2026, 3:36:33 PM
+Test run [36morg.scholarchain.core.StableIdsSpec[0m started
+[32morg.scholarchain.core.StableIdsSpec[0m: finished [90m0.074s[0m
+Test run [36morg.scholarchain.core.StableIdsSpec[0m finished: 0 failed, 0 ignored, 44 total [90m0.08s[0m
+Test run [36morg.scholarchain.core.LocaleSpec[0m started
+[32morg.scholarchain.core.LocaleSpec[0m: finished [90m0.017s[0m
+Test run [36morg.scholarchain.core.LocaleSpec[0m finished: 0 failed, 0 ignored, 5 total [90m0.017s[0m
+Test run [36morg.scholarchain.core.config.ConfigSchemaSpec[0m started
+[32morg.scholarchain.core.config.ConfigSchemaSpec[0m: finished [90m0.01s[0m
+Test run [36morg.scholarchain.core.config.ConfigSchemaSpec[0m finished: 0 failed, 0 ignored, 7 total [90m0.01s[0m
+Test run [36morg.scholarchain.core.config.ConfigLoaderSpec[0m started
+[32morg.scholarchain.core.config.ConfigLoaderSpec[0m: finished [90m0.07s[0m
+Test run [36morg.scholarchain.core.config.ConfigLoaderSpec[0m finished: 0 failed, 0 ignored, 13 total [90m0.07s[0m
+Test run [36morg.scholarchain.core.TimeWindowSpec[0m started
+[32morg.scholarchain.core.TimeWindowSpec[0m: finished [90m0.002s[0m
+Test run [36morg.scholarchain.core.TimeWindowSpec[0m finished: 0 failed, 0 ignored, 9 total [90m0.002s[0m
+Test run [36morg.scholarchain.core.ValidationSpec[0m started
+[32morg.scholarchain.core.ValidationSpec[0m: finished [90m0.126s[0m
+Test run [36morg.scholarchain.core.ValidationSpec[0m finished: 0 failed, 0 ignored, 206 total [90m0.126s[0m
+Test run [36morg.scholarchain.core.NullPrimitiveSpec[0m started
+[32morg.scholarchain.core.NullPrimitiveSpec[0m: finished [90m0.076s[0m
+Test run [36morg.scholarchain.core.NullPrimitiveSpec[0m finished: 0 failed, 0 ignored, 12 total [90m0.076s[0m
+Test run [36morg.scholarchain.core.PercentSpec[0m started
+[32morg.scholarchain.core.PercentSpec[0m: finished [90m0.003s[0m
+Test run [36morg.scholarchain.core.PercentSpec[0m finished: 0 failed, 0 ignored, 10 total [90m0.003s[0m
+Test run [36morg.scholarchain.core.NodeIdSpec[0m started
+[32morg.scholarchain.core.NodeIdSpec[0m: finished [90m0.008s[0m
+Test run [36morg.scholarchain.core.NodeIdSpec[0m finished: 0 failed, 0 ignored, 21 total [90m0.008s[0m
+Test run [36morg.scholarchain.core.PairOrderSpec[0m started
+[32morg.scholarchain.core.PairOrderSpec[0m: finished [90m0.001s[0m
+Test run [36morg.scholarchain.core.PairOrderSpec[0m finished: 0 failed, 0 ignored, 7 total [90m0.001s[0m
+Test run [36morg.scholarchain.core.CodecSpec[0m started
+[32morg.scholarchain.core.CodecSpec[0m: finished [90m0.013s[0m
+Test run [36morg.scholarchain.core.CodecSpec[0m finished: 0 failed, 0 ignored, 53 total [90m0.013s[0m
+Test run [36morg.scholarchain.core.RorIdSpec[0m started
+[32morg.scholarchain.core.RorIdSpec[0m: finished [90m0.113s[0m
+Test run [36morg.scholarchain.core.RorIdSpec[0m finished: 0 failed, 0 ignored, 18 total [90m0.113s[0m
+Test run [36morg.scholarchain.core.config.HoconDocumentParserSpec[0m started
+[32morg.scholarchain.core.config.HoconDocumentParserSpec[0m: finished [90m0.138s[0m
+Test run [36morg.scholarchain.core.config.HoconDocumentParserSpec[0m finished: 0 failed, 0 ignored, 44 total [90m0.138s[0m
+Test run [36morg.scholarchain.core.DoiSpec[0m started
+[32morg.scholarchain.core.DoiSpec[0m: finished [90m0.002s[0m
+Test run [36morg.scholarchain.core.DoiSpec[0m finished: 0 failed, 0 ignored, 8 total [90m0.002s[0m
+Test run [36morg.scholarchain.core.config.ConfigResolverSpec[0m started
+[32morg.scholarchain.core.config.ConfigResolverSpec[0m: finished [90m0.05s[0m
+Test run [36morg.scholarchain.core.config.ConfigResolverSpec[0m finished: 0 failed, 0 ignored, 48 total [90m0.05s[0m
+Test run [36morg.scholarchain.core.ContractWireSpec[0m started
+[32morg.scholarchain.core.ContractWireSpec[0m: finished [90m0.004s[0m
+Test run [36morg.scholarchain.core.ContractWireSpec[0m finished: 0 failed, 0 ignored, 21 total [90m0.004s[0m
+[info] Passed: Total 526, Failed 0, Errors 0, Passed 526
+[success] Total time: 1 s, completed Nov 5, 2026, 3:36:34 PM
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project project from plugins.sbt...
+[info] loading project definition from /private/tmp/claude-501/-Users-ktran-Documents-GitHub-ScholarChain1/32c09674-d6ff-4246-8d57-c5ce6798f628/scratchpad/repo-copy/project
+[info] compiling 4 Scala sources to /private/tmp/claude-501/-Users-ktran-Documents-GitHub-ScholarChain1/32c09674-d6ff-4246-8d57-c5ce6798f628/scratchpad/repo-copy/project/target/scala-2.12/sbt-1.0/test-classes ...
+[info] done compiling
+Test run [36mVersionLedgerSpec[0m started
+[32mVersionLedgerSpec[0m: finished [90m0.125s[0m
+Test run [36mVersionLedgerSpec[0m finished: 0 failed, 0 ignored, 81 total [90m0.133s[0m
+[info] Passed: Total 81, Failed 0, Errors 0, Passed 81
+[success] Total time: 3 s, completed Nov 5, 2026, 3:36:37 PM
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project repo-copy-build from plugins.sbt...
+[info] loading project definition from /private/tmp/claude-501/-Users-ktran-Documents-GitHub-ScholarChain1/32c09674-d6ff-4246-8d57-c5ce6798f628/scratchpad/repo-copy/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/private/tmp/claude-501/-Users-ktran-Documents-GitHub-ScholarChain1/32c09674-d6ff-4246-8d57-c5ce6798f628/scratchpad/repo-copy/)
+[info] Recorded passing gate: /private/tmp/claude-501/-Users-ktran-Documents-GitHub-ScholarChain1/32c09674-d6ff-4246-8d57-c5ce6798f628/scratchpad/repo-copy/.claude/.last-test-run

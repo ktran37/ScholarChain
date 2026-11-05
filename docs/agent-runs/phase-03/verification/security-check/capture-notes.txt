@@ -1,0 +1,23 @@
+captured 2026-11-05T21:25:50Z (UTC) by the orchestrator
+44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a  osv-query-com.typesafe-config-1.4.9.json
+c19fb035bf6e545651b567c72feb0108cc4e57100791473a0498a9689468126e  config-1.4.9.pom
+8e21c0333876f8fb75db779e547ae73842a395993a84f87cd64c763c05a85be9  maven-metadata.xml
+
+OSV response body:
+{}
+
+POM dependencies and scopes:
+            <artifactId>config-test-lib_2.12</artifactId>
+            <scope>test</scope>
+            <artifactId>lift-json_2.12</artifactId>
+            <scope>test</scope>
+            <artifactId>junit-interface</artifactId>
+            <scope>test</scope>
+
+POM license:
+            <name>Apache-2.0</name>
+            <url>https://www.apache.org/licenses/LICENSE-2.0</url>
+
+metadata latest/release:
+    <latest>1.4.9</latest>
+    <release>1.4.9</release>

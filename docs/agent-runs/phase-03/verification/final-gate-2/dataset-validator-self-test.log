@@ -1,0 +1,57 @@
+PASS [parse] dataset-manifest.yaml parsed (4 dataset entries)
+self-test: each mutation must make the validator report an error containing the keyword
+  OK   missing license block: 4 error(s), keyword 'license.name' found
+  OK   missing linkage fields: 1 error(s), keyword 'linkage_fields' found
+  OK   wrong sample sha256: 2 error(s), keyword 'sha256 mismatch' found
+  OK   NOT-OBSERVED as sample sha256: 2 error(s), keyword '64 hex' found
+  OK   wrong record count: 1 error(s), keyword 'record count mismatch' found
+  OK   wrong byte size: 1 error(s), keyword 'bytes mismatch' found
+  OK   sample over per-file bound: 2 error(s), keyword 'exceeds max_file_bytes' found
+  OK   dataset total over bound: 1 error(s), keyword 'exceed max_total_bytes' found
+  OK   repository bound exceeded: 1 error(s), keyword 'repository bound' found
+  OK   missing sample file: 4 error(s), keyword 'sample file missing' found
+  OK   NOT-OBSERVED without reason: 1 error(s), keyword 'without a reason' found
+  OK   too few enrichment datasets: 3 error(s), keyword 'need at least 3' found
+  OK   full corpus default enabled: 2 error(s), keyword 'full_corpus_default' found
+  OK   bucket name in S3 prefix: 1 error(s), keyword 'raw_prefix' found
+  OK   real sample under synthetic-only license: 1 error(s), keyword 'synthetic-only' found
+  OK   command with undefined flag: 1 error(s), keyword 'does not define --download-everything' found
+  OK   reference file hash wrong: 1 error(s), keyword 'reference file sha256 mismatch' found
+  OK   unmutated manifest: 0 error(s)
+  OK   static bound check flags: without an explicit max_bytes
+  OK   static bound check flags: exceeds
+  OK   static bound check flags: --dry-run
+  OK   static bound check flags: --refresh
+  OK   static bound check flags: downloader
+  OK   static bound check flags: imports subprocess
+  OK   xmllint missing + --xml-checks: two SKIP lines: 2 skips
+  OK   xmllint missing + --xml-checks: validator FAILS (skipped)
+  OK   xmllint missing: no PASS line claims XML validity
+  OK   xmllint missing + --allow-skip: no error but the skips are still counted: 0 errors, 2 skips
+  OK   XSD cache absent + --xml-checks: SKIP for the XSD check
+  OK   XSD cache absent + --xml-checks: validator FAILS (skipped)
+  OK   XSD cache absent + --allow-skip: no error: 0 errors
+  OK   default run states plainly that XML validation was NOT performed
+  OK   unlisted file in a new top-level folder: 1 error(s)
+  OK   unlisted file directly under datasets/: 1 error(s)
+  OK   unlisted file under schemas/: 1 error(s)
+  OK   unlisted file under evidence/: 1 error(s)
+  OK   data file under scripts/: 1 error(s)
+  OK   unlisted file under samples/: 1 error(s)
+  OK   .cache and .DS_Store are ignored (no false positive): 0 error(s)
+  OK   evidence file changed after capture: 2 error(s)
+  OK   cited evidence file deleted: 1 error(s)
+  OK   non-stored evidence without a refetch command: 1 error(s)
+  OK   manifest cites an unknown evidence id: 3 error(s)
+  OK   dataset lists another dataset's evidence: 2 error(s)
+  OK   dataset has no evidence block: 8 error(s)
+  OK   evidence file over its bound: 10 error(s)
+  OK   evidence total over its bound: 1 error(s)
+  OK   static: script calls contact_email(): 1 error(s)
+  OK   static: script reads the variable itself: 1 error(s)
+  OK   static: script builds a mailto value: 1 error(s)
+  OK   behavior: user_agent carries the address: 2 error(s)
+  OK   static: user_agent carries the address: 2 error(s)
+  OK   behavior: with_polite_mailto skips the host check: 9 error(s)
+  OK   static: with_polite_mailto skips the host check: 1 error(s)
+self-test result: PASS (0 expectation(s) missed)

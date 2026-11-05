@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SYNTHETIC ORCID record for ScholarChain tests. Not a real person, iD, organization, or DOI. -->
+<record:record path="/9999-0000-0000-0019" xmlns:record="http://www.orcid.org/ns/record" xmlns:common="http://www.orcid.org/ns/common" xmlns:person="http://www.orcid.org/ns/person" xmlns:personal-details="http://www.orcid.org/ns/personal-details" xmlns:other-name="http://www.orcid.org/ns/other-name" xmlns:activities="http://www.orcid.org/ns/activities" xmlns:employment="http://www.orcid.org/ns/employment" xmlns:work="http://www.orcid.org/ns/work" xmlns:email="http://www.orcid.org/ns/email">
+  <common:orcid-identifier>
+    <common:uri>https://orcid.org/9999-0000-0000-0019</common:uri>
+    <common:path>9999-0000-0000-0019</common:path>
+    <common:host>orcid.org</common:host>
+  </common:orcid-identifier>
+  <person:person path="/9999-0000-0000-0019/person">
+    <common:last-modified-date>2026-01-01T00:00:00.000Z</common:last-modified-date>
+    <person:name visibility="public" path="/9999-0000-0000-0019/personal-details">
+      <common:created-date>2026-01-01T00:00:00.000Z</common:created-date>
+      <common:last-modified-date>2026-01-01T00:00:00.000Z</common:last-modified-date>
+      <personal-details:given-names>Bao</personal-details:given-names>
+      <personal-details:family-name>Placeholder</personal-details:family-name>
+    </person:name>
+    <other-name:other-names path="/9999-0000-0000-0019/other-names">
+    </other-name:other-names>
+    <email:emails path="/9999-0000-0000-0019/email"/>
+  </person:person>
+  <activities:activities-summary path="/9999-0000-0000-0019/activities">
+    <activities:employments path="/9999-0000-0000-0019/employments">
+      <activities:affiliation-group>
+        <common:external-ids/>
+        <employment:employment-summary put-code="101" visibility="public" display-index="1">
+          <common:created-date>2026-01-01T00:00:00.000Z</common:created-date>
+          <common:last-modified-date>2026-01-01T00:00:00.000Z</common:last-modified-date>
+          <common:source>
+            <common:source-orcid>
+              <common:uri>https://orcid.org/9999-0000-0000-0019</common:uri>
+              <common:path>9999-0000-0000-0019</common:path>
+              <common:host>orcid.org</common:host>
+            </common:source-orcid>
+            <common:source-name>SYNTHETIC</common:source-name>
+          </common:source>
+          <common:role-title>Research Scientist</common:role-title>
+          <common:start-date><common:year>2018</common:year></common:start-date>
+          <common:end-date><common:year>2023</common:year></common:end-date>
+          <common:organization>
+            <common:name>Synthetic Institute B</common:name>
+            <common:address>
+              <common:city>Berlin</common:city>
+              <common:country>DE</common:country>
+            </common:address>
+          </common:organization>
+        </employment:employment-summary>
+      </activities:affiliation-group>
+      <activities:affiliation-group>
+        <common:external-ids/>
+        <employment:employment-summary put-code="102" visibility="public" display-index="2">
+          <common:created-date>2026-01-01T00:00:00.000Z</common:created-date>
+          <common:last-modified-date>2026-01-01T00:00:00.000Z</common:last-modified-date>
+          <common:source>
+            <common:source-orcid>
+              <common:uri>https://orcid.org/9999-0000-0000-0019</common:uri>
+              <common:path>9999-0000-0000-0019</common:path>
+              <common:host>orcid.org</common:host>
+            </common:source-orcid>
+            <common:source-name>SYNTHETIC</common:source-name>
+          </common:source>
+          <common:department-name>Department of Computer Science</common:department-name>
+          <common:role-title>Assistant Professor</common:role-title>
+          <common:start-date><common:year>2023</common:year></common:start-date>
+          <common:organization>
+            <common:name>Synthetic University A</common:name>
+            <common:address>
+              <common:city>Chicago</common:city>
+              <common:region>IL</common:region>
+              <common:country>US</common:country>
+            </common:address>
+          </common:organization>
+        </employment:employment-summary>
+      </activities:affiliation-group>
+    </activities:employments>
+    <activities:works path="/9999-0000-0000-0019/works">
+      <activities:group>
+        <common:external-ids>
+          <common:external-id>
+            <common:external-id-type>doi</common:external-id-type>
+            <common:external-id-value>10.SYNTHETIC/scholarchain-orcid-0002</common:external-id-value>
+            <common:external-id-relationship>self</common:external-id-relationship>
+          </common:external-id>
+        </common:external-ids>
+        <work:work-summary put-code="201" path="/9999-0000-0000-0019/work/201" visibility="public" display-index="1">
+          <common:created-date>2026-01-01T00:00:00.000Z</common:created-date>
+          <common:last-modified-date>2026-01-01T00:00:00.000Z</common:last-modified-date>
+          <common:source>
+            <common:source-orcid>
+              <common:uri>https://orcid.org/9999-0000-0000-0019</common:uri>
+              <common:path>9999-0000-0000-0019</common:path>
+              <common:host>orcid.org</common:host>
+            </common:source-orcid>
+            <common:source-name>SYNTHETIC</common:source-name>
+          </common:source>
+          <work:title><common:title>A Synthetic Study of Coauthorship Windows</common:title></work:title>
+          <common:external-ids>
+            <common:external-id>
+              <common:external-id-type>doi</common:external-id-type>
+              <common:external-id-value>10.SYNTHETIC/scholarchain-orcid-0002</common:external-id-value>
+              <common:external-id-relationship>self</common:external-id-relationship>
+            </common:external-id>
+          </common:external-ids>
+          <work:type>journal-article</work:type>
+          <common:publication-date><common:year>2022</common:year></common:publication-date>
+          <work:journal-title>Journal of Synthetic Examples</work:journal-title>
+        </work:work-summary>
+      </activities:group>
+    </activities:works>
+  </activities:activities-summary>
+</record:record>

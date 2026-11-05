@@ -2315,7 +2315,7 @@ Example vector metadata:
   "windowStartYear": 2015,
   "windowEndYear": 2026,
   "topicId": "openalex:T123",
-  "institutionId": "ror:example",
+  "institutionId": "ror:02mhbdp94",
   "textS3Uri": "s3://scholarchain-rag/profiles/researcher/A123.json",
   "textHash": "sha256:...",
   "embeddingModel": "model-id-and-version",
@@ -2425,6 +2425,8 @@ Request:
 
 Synchronous response:
 
+_Illustrative only: this example does not conform to the frozen wire contract (the response and each claim lack the required `provenance` object, and `queryId` is a placeholder that fails the `qry-` ID format). The conforming, byte-exact examples are the goldens in modules/core/src/test/scala/org/scholarchain/core/ContractWireSpec.scala._
+
 ```json
 {
   "queryId": "qry-01J...",
@@ -2496,6 +2498,8 @@ Response:
 ## GET /v1/evidence/{evidenceId}
 
 Response:
+
+_Illustrative only: this example does not conform to the frozen wire contract (`evidenceId` does not follow the `StableIds.evidenceId` formula, `provenance` omits required fields such as `sourceDataset`, `sourceVersion`, `sourceRecordId`, `inputPath`, and `ruleVersion`, and `textHash` is a placeholder). The conforming, byte-exact examples are the goldens in modules/core/src/test/scala/org/scholarchain/core/ContractWireSpec.scala._
 
 ```json
 {

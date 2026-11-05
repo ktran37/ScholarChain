@@ -37,6 +37,7 @@ class VersionLedgerSpec extends FunSuite {
     "upickle" -> Versions.upickle,
     "munit" -> Versions.munit,
     "log4j" -> Versions.log4j,
+    "typesafeConfig" -> Versions.typesafeConfig,
     "sbtAssembly" -> Versions.sbtAssembly,
     "sbtScalafmt" -> Versions.sbtScalafmt,
     "scalafmtCore" -> Versions.scalafmtCore,
@@ -803,30 +804,47 @@ class VersionLedgerSpec extends FunSuite {
     "log4j-core" -> "Runtime",
     "log4j-slf4j2-impl" -> "Runtime",
     "munit" -> "Test",
-    "upickle" -> "Compile"
+    "upickle" -> "Compile",
+    "config" -> "Compile"
   )
 
+  /** project/Dependencies.scala, the second coordinate file. Its declarations are checked together
+    * with build.sbt by the scope, version, and family checks below.
+    */
+  private lazy val dependenciesText: String = read("project/Dependencies.scala")
+
+  // A YAML artifact (for example jackson-dataformat-yaml) is not a second JSON library.
   private val jsonPattern: scala.util.matching.Regex = "(?i)json|pickle|circe|jackson|gson".r
+  private def isJsonLibrary(artifact: String): Boolean =
+    jsonPattern.findFirstIn(artifact).isDefined && !artifact.toLowerCase.contains("yaml")
   private val testFrameworkPattern: scala.util.matching.Regex =
     "(?i)scalatest|scalacheck|specs2|junit|munit|utest|weaver|minitest|zio-test".r
 
   /** The JSON library artifacts and the test framework artifacts declared in build.sbt. */
-  private def families(text: String): (Set[String], Set[String]) = {
-    val names = dependencies(text).map(_.artifact)
+  private def families(
+      text: String,
+      depsFile: String = dependenciesText
+  ): (Set[String], Set[String]) = {
+    val names = dependencies(text + "\n" + depsFile).map(_.artifact)
     (
-      names.filter(n => jsonPattern.findFirstIn(n).isDefined).toSet,
+      names.filter(isJsonLibrary).toSet,
       names.filter(n => testFrameworkPattern.findFirstIn(n).isDefined).toSet
     )
   }
 
-  private def dependencyProblems(text: String): List[String] = {
+  /** Problems over the declarations in build.sbt text plus the Dependencies.scala text. */
+  private def dependencyProblems(
+      buildSbt: String,
+      depsFile: String = dependenciesText
+  ): List[String] = {
+    val text = buildSbt + "\n" + depsFile
     val deps = dependencies(text)
     val pairs = pairPattern.findAllIn(liveText(text)).size
     // Every declaration of an expected artifact must carry the expected scope, and each expected
     // artifact is declared exactly once, so a later declaration cannot shadow an earlier one.
     val scopeProblems = expectedScopes.toList.flatMap { case (artifact, scope) =>
       val declared = deps.filter(_.artifact == artifact)
-      if (declared.isEmpty) List(s"$artifact is not declared in build.sbt")
+      if (declared.isEmpty) List(s"$artifact is not declared in build.sbt or Dependencies.scala")
       else
         problemsWhen(
           Seq(
@@ -953,6 +971,61 @@ class VersionLedgerSpec extends FunSuite {
 
   test("the module graph matches the expected edges") {
     assertEquals(checkEdges(buildText), Nil)
+  }
+
+  // ---- project/Dependencies.scala (library coordinates only, Versions.* only) -----------------
+
+  /** Problems in Dependencies.scala: no quoted version literal, no plugin, no floating marker. */
+  private def dependenciesFileProblems(text: String): List[String] = {
+    val live = liveText(text)
+    problemsWhen(
+      Seq(
+        """"\d[^"\s]*"""".r.findFirstIn(live).isDefined ->
+          "Dependencies.scala has a quoted version literal; use a Versions.* reference",
+        live.contains("addSbtPlugin") -> "Dependencies.scala holds library coordinates only",
+        live.contains("latest") -> "Dependencies.scala mentions latest",
+        (dependencies(live).isEmpty) -> "Dependencies.scala declares no coordinate"
+      )
+    ) ++ dependencies(live)
+      .filterNot(_.version.startsWith("Versions."))
+      .map(d => s"${d.artifact} has version ${d.version}, not a Versions.* reference")
+  }
+
+  test("Dependencies.scala has only Versions.* references and no quoted version literal") {
+    assertEquals(dependenciesFileProblems(dependenciesText), Nil)
+  }
+
+  test("negative: a quoted version literal in Dependencies.scala is rejected") {
+    val text = mutate(dependenciesText, "Versions.typesafeConfig", "\"1.4.9\"")
+    assert(dependenciesFileProblems(text).nonEmpty, "a literal version was accepted")
+    assert(dependencyProblems(buildText, text).nonEmpty, "the dependency check missed a literal")
+    val range = mutate(dependenciesText, "Versions.typesafeConfig", "\"1.4.+\"")
+    assert(dependenciesFileProblems(range).nonEmpty, "a floating literal was accepted")
+  }
+
+  test("negative: a plugin coordinate in Dependencies.scala is rejected") {
+    val text = dependenciesText + "\naddSbtPlugin(\"a\" % \"b\" % Versions.sbtAssembly)\n"
+    assert(dependenciesFileProblems(text).nonEmpty, "a plugin in Dependencies.scala was accepted")
+  }
+
+  test("typesafe config is declared once, Compile scope, wired only into core") {
+    val live = liveText(buildText)
+    assertEquals("Dependencies\\.typesafeConfig".r.findAllIn(live).size, 1)
+    val coreBlock = live.split("lazy val ").toList.filter(_.startsWith("core ")).mkString
+    assert(coreBlock.contains("Dependencies.typesafeConfig"), "core does not use typesafeConfig")
+    val declared = dependencies(dependenciesText).filter(_.artifact == "config")
+    assertEquals(
+      declared.map(d => (d.org, d.version, d.scope)),
+      List(("com.typesafe", "Versions.typesafeConfig", "Compile"))
+    )
+  }
+
+  test("negative: a YAML artifact is not counted as a second JSON library") {
+    val yaml = dependenciesText +
+      "\nval y = \"com.fasterxml.jackson.dataformat\" % \"jackson-dataformat-yaml\" % Versions.log4j\n"
+    assertEquals(families(buildText, yaml)._1, Set("upickle"))
+    val json = dependenciesText + "\nval j = \"io.circe\" %% \"circe-core\" % Versions.log4j\n"
+    assert(families(buildText, json)._1 != Set("upickle"), "circe was not counted")
   }
 
   test("negative: rag depending on storage is rejected") {

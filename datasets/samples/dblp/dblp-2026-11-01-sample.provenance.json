@@ -1,0 +1,31 @@
+{
+  "counters": {
+    "complete_records_scanned": 85720,
+    "compressed_bytes_read": 8388608,
+    "dois_written": 40,
+    "groups": 13,
+    "linked_conf_records_selected": 40,
+    "records_selected": 76,
+    "stream_decompress_error": false
+  },
+  "input_byte_range": "0-8388607",
+  "input_official_md5": "18ad5db59592406ec74289975c4b44cb",
+  "input_path": "https://drops.dagstuhl.de/storage/artifacts/dblp/xml/2026/dblp-2026-11-01.xml.gz",
+  "input_range_sha256": "8227bd6ea9a25c9776eda3e53a118a55b72a458e03820bbb9dcbf1986c05def9",
+  "input_total_bytes": 1116142729,
+  "output_paths": [
+    "datasets/samples/dblp/dblp-2026-11-01-sample.xml",
+    "datasets/samples/dblp/dblp-2026-11-01-sample-dois.txt"
+  ],
+  "output_sha256": {
+    "datasets/samples/dblp/dblp-2026-11-01-sample-dois.txt": "f3c50256bda67870b976c36266ac3b31daf09267dc284e17456611aef9a62be3",
+    "datasets/samples/dblp/dblp-2026-11-01-sample.xml": "7c74327ae5b507746a8ce5cb5a5cb0795540ce21228063bc68aa50f1cc4a27e8"
+  },
+  "retrieval_date": "2026-11-04",
+  "retrieved_at_utc": "2026-11-05T04:58:09Z",
+  "rule_version": "dblp-head-sample/1",
+  "script": "datasets/scripts/fetch_dblp_sample.py",
+  "selection_rule": "Within the first 8388608 compressed bytes of the pinned release file: keep the first 3 complete records of every (record element, first key segment) group, plus the first 40 complete 'inproceedings' records whose key starts with 'conf/' that have at least two <author> elements and an <ee> link starting with 'https://doi.org/'. Records are kept in stream order with their content unmodified; the only normalisation is that the source writes '</rec><nextrec ...>' on one physical line and the sample puts each record's closing tag and the next opening tag on separate lines. The DOI list holds the DOI of each of those 40 conf records, in order.",
+  "source_dataset": "dblp",
+  "source_version": "2026-11-01"
+}

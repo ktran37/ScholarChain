@@ -1,0 +1,146 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 1 Scala source to /Users/ktran/Documents/GitHub/ScholarChain1/modules/core/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.core.RorIdSpec[0m started
+[91m==> X [0m[91morg.scholarchain.core.RorIdSpec[0m.[91mdocumented and real ROR IDs are valid institution IDs[0m [90m0.021s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/RorIdSpec.scala:38 02mhbdp94
+37:  test("documented and real ROR IDs are valid institution IDs") {
+[7m38:    real.foreach((id, _) => assert(ror(id), id))[0m
+39:  }
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.RorIdSpec.$init$$$anonfun$1$$anonfun$1[0m[1m([0m[1mRorIdSpec.scala[0m:[1m38[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.RorIdSpec.$init$$$anonfun$1[0m[1m([0m[1mRorIdSpec.scala[0m:[1m38[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.RorIdSpec[0m.[91mhard-coded checksums match the helper and the last two characters of each real ID[0m [90m0.006s[0m munit.ComparisonFailException: modules/core/src/test/scala/org/scholarchain/core/RorIdSpec.scala:44
+43:      assertEquals(id.takeRight(2), checksum)
+[7m44:      assertEquals(IdFormat.rorChecksum(id.substring(1, 7)), Some(checksum), id)[0m
+45:      assert(IdFormat.rorChecksumOk(id), id)
+02mhbdp94
+[1m=> Obtained[0m
+Some(
+  value = "04"
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+ Some(
+[91m-  value = "94"[0m
+[92m+  value = "04"[0m
+ )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.RorIdSpec.$init$$$anonfun$2$$anonfun$1[0m[1m([0m[1mRorIdSpec.scala[0m:[1m44[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.RorIdSpec.$init$$$anonfun$2[0m[1m([0m[1mRorIdSpec.scala[0m:[1m42[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.RorIdSpec[0m.[91mhand-derived checksum of 02mhbdp94[0m [90m0.001s[0m munit.ComparisonFailException: modules/core/src/test/scala/org/scholarchain/core/RorIdSpec.scala:50
+49:  test("hand-derived checksum of 02mhbdp94") {
+[7m50:    assertEquals(IdFormat.rorChecksum("2mhbdp"), Some("94"))[0m
+51:  }
+values are not the same
+[1m=> Obtained[0m
+Some(
+  value = "04"
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+ Some(
+[91m-  value = "94"[0m
+[92m+  value = "04"[0m
+ )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.RorIdSpec.$init$$$anonfun$3[0m[1m([0m[1mRorIdSpec.scala[0m:[1m50[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.RorIdSpec[0m.[91mi, l, o, u are rejected in every body position, even with a matching checksum[0m [90m0.002s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/RorIdSpec.scala:70 i at 0
+69:      // checksum-valid if the alphabet were widened to base 36; must still be rejected
+[7m70:      assert(!ror("0" + body + refChecksum(body, base36)), s"$letter at $pos")[0m
+71:      assert(!ror("0" + body + "94"), s"$letter at $pos")
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.RorIdSpec.$init$$$anonfun$6$$anonfun$1$$anonfun$1[0m[1m([0m[1mRorIdSpec.scala[0m:[1m70[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Range.foreach[0m[90m([0m[90mRange.scala[0m:[90m256[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.RorIdSpec.$init$$$anonfun$6$$anonfun$1[0m[1m([0m[1mRorIdSpec.scala[0m:[1m67[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.RorIdSpec.$init$$$anonfun$6$$anonfun$adapted$1[0m[1m([0m[1mRorIdSpec.scala[0m:[1m67[0m[1m)[0m
+[90m    at [0m[90mscala.collection.StringOps$.foreach$extension[0m[90m([0m[90mStringOps.scala[0m:[90m1038[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.RorIdSpec.$init$$$anonfun$6[0m[1m([0m[1mRorIdSpec.scala[0m:[1m67[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.RorIdSpec[0m.[91man incorrect checksum is rejected[0m [90m0.001s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/RorIdSpec.scala:103 assertion failed
+102:    assert(!ror("02mhbdp93"))
+[7m103:    assert(!ror("02mhbdp04"))[0m
+104:    assert(!ror("046rm7j61"))
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.RorIdSpec.$init$$$anonfun$10[0m[1m([0m[1mRorIdSpec.scala[0m:[1m103[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.RorIdSpec[0m.[91mthe ror: prefix is required; a bare unique string is not an institution node ID[0m [90m0.002s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/RorIdSpec.scala:131 assertion failed
+130:    assert(!inst("ror::02mhbdp94"))
+[7m131:    assert(inst("ror:02mhbdp94"))[0m
+132:  }
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.RorIdSpec.$init$$$anonfun$13[0m[1m([0m[1mRorIdSpec.scala[0m:[1m131[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.RorIdSpec[0m.[91mROR IDs are institution IDs only[0m [90m0.0s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/RorIdSpec.scala:137 ror:02mhbdp94
+136:      val full = "ror:" + id
+[7m137:      assert(IdFormat.isInstitutionId(full), full)[0m
+138:      assert(!IdFormat.isWorkId(full), full)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.RorIdSpec.$init$$$anonfun$14$$anonfun$1[0m[1m([0m[1mRorIdSpec.scala[0m:[1m137[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.RorIdSpec.$init$$$anonfun$14[0m[1m([0m[1mRorIdSpec.scala[0m:[1m135[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.RorIdSpec[0m.[91mrorChecksum rejects a bad body and null[0m [90m0.001s[0m munit.ComparisonFailException: modules/core/src/test/scala/org/scholarchain/core/RorIdSpec.scala:148
+147:    assertEquals(IdFormat.rorChecksum("2mhbd"), None)
+[7m148:    assertEquals(IdFormat.rorChecksum("2mhbdl"), None)[0m
+149:    assertEquals(IdFormat.rorChecksum("2MHBDP"), None)
+values are not the same
+[1m=> Obtained[0m
+Some(
+  value = "16"
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-None[0m
+[92m+Some([0m
+[92m+  value = "16"[0m
+[92m+)[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.RorIdSpec.$init$$$anonfun$15[0m[1m([0m[1mRorIdSpec.scala[0m:[1m148[0m[1m)[0m
+[32morg.scholarchain.core.RorIdSpec[0m: finished [90m0.127s[0m
+Test run [36morg.scholarchain.core.RorIdSpec[0m finished: [91m8 failed[0m, 0 ignored, 15 total [90m0.136s[0m
+Test run [36morg.scholarchain.core.NodeIdSpec[0m started
+[91m==> X [0m[91morg.scholarchain.core.NodeIdSpec[0m.[91mInstitution accepts exactly its own kind of ID and no other kind's[0m [90m0.001s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/NodeIdSpec.scala:74 Institution should accept ror:02mhbdp94
+73:      accepted.foreach(id =>
+[7m74:        assert(IdFormat.isNodeId(nodeType, id), s"$nodeType should accept $id")[0m
+75:      )
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.NodeIdSpec.$init$$$anonfun$2$$anonfun$1$$anonfun$1[0m[1m([0m[1mNodeIdSpec.scala[0m:[1m74[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.NodeIdSpec.$init$$$anonfun$2$$anonfun$1[0m[1m([0m[1mNodeIdSpec.scala[0m:[1m73[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.NodeIdSpec[0m.[91mevery sample ID is a node ID of exactly one type, and edge IDs are of none[0m [90m0.002s[0m munit.ComparisonFailException: modules/core/src/test/scala/org/scholarchain/core/NodeIdSpec.scala:86
+85:      val types = GraphNodeType.values.filter(IdFormat.isNodeId(_, id))
+[7m86:      assertEquals(types.length, 1, s"$id matches $types")[0m
+87:    }
+ror:02mhbdp94 matches [Lorg.scholarchain.core.GraphNodeType;@1ad0e2d5
+[1m=> Obtained[0m
+0
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-1[0m
+[92m+0[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.NodeIdSpec.$init$$$anonfun$3$$anonfun$1[0m[1m([0m[1mNodeIdSpec.scala[0m:[1m86[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.NodeIdSpec.$init$$$anonfun$3[0m[1m([0m[1mNodeIdSpec.scala[0m:[1m84[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.NodeIdSpec[0m.[91mshape rules inside the shared namespaces[0m [90m0.002s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/NodeIdSpec.scala:110 assertion failed
+109:    assert(!IdFormat.isNodeId(GraphNodeType.Topic, "openalex:T1x"))
+[7m110:    assert(IdFormat.isNodeId(GraphNodeType.Institution, "ror:05gq02987"))[0m
+111:  }
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.NodeIdSpec.$init$$$anonfun$5[0m[1m([0m[1mNodeIdSpec.scala[0m:[1m110[0m[1m)[0m
+[32morg.scholarchain.core.NodeIdSpec[0m: finished [90m0.03s[0m
+Test run [36morg.scholarchain.core.NodeIdSpec[0m finished: [91m3 failed[0m, 0 ignored, 21 total [90m0.03s[0m
+Test run [36morg.scholarchain.core.StableIdsSpec[0m started
+[91m==> X [0m[91morg.scholarchain.core.StableIdsSpec[0m.[91mnode ID format is checked per node type[0m [90m0.002s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/StableIdsSpec.scala:327 assertion failed
+326:    assert(IdFormat.isNodeId(GraphNodeType.Venue, "venue-v1:746379fc8572fa505d56e5d71d63f106"))
+[7m327:    assert(IdFormat.isNodeId(GraphNodeType.Institution, "ror:02mhbdp94"))[0m
+328:    assert(IdFormat.isNodeId(GraphNodeType.DatasetSnapshot, "snapshot:dblp@2026-08-01"))
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.StableIdsSpec.$init$$$anonfun$32[0m[1m([0m[1mStableIdsSpec.scala[0m:[1m327[0m[1m)[0m
+[32morg.scholarchain.core.StableIdsSpec[0m: finished [90m0.024s[0m
+Test run [36morg.scholarchain.core.StableIdsSpec[0m finished: [91m1 failed[0m, 0 ignored, 44 total [90m0.024s[0m
+[error] Failed: Total 80, Failed 12, Errors 0, Passed 68
+[error] Failed tests:
+[error] 	org.scholarchain.core.RorIdSpec
+[error] 	org.scholarchain.core.NodeIdSpec
+[error] 	org.scholarchain.core.StableIdsSpec
+[error] (core / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 2 s, completed Nov 5, 2026, 2:55:15 PM

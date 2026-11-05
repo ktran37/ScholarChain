@@ -1,0 +1,1625 @@
+{
+  "dataset": "openalex",
+  "inventory": {
+    "authors": {
+      "input": "datasets/samples/openalex/openalex-authors-sample.jsonl",
+      "input_sha256": "b13000b6cc6b73b900c3a4bdd9cf2dfd0d8c41b33855f680f95f00e721d4df83",
+      "max_depth": 3,
+      "paths": {
+        "affiliations": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 30
+        },
+        "affiliations[]": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 28
+        },
+        "affiliations[].institution": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 28
+        },
+        "affiliations[].years": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 28
+        },
+        "block_key": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 30
+        },
+        "cited_by_count": {
+          "json_types": [
+            "integer"
+          ],
+          "records_with_path": 30
+        },
+        "counts_by_year": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 30
+        },
+        "counts_by_year[]": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 30
+        },
+        "counts_by_year[].cited_by_count": {
+          "json_types": [
+            "integer"
+          ],
+          "records_with_path": 30
+        },
+        "counts_by_year[].oa_works_count": {
+          "json_types": [
+            "integer"
+          ],
+          "records_with_path": 30
+        },
+        "counts_by_year[].works_count": {
+          "json_types": [
+            "integer"
+          ],
+          "records_with_path": 30
+        },
+        "counts_by_year[].year": {
+          "json_types": [
+            "integer"
+          ],
+          "records_with_path": 30
+        },
+        "created_date": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 30
+        },
+        "display_name": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 30
+        },
+        "display_name_alternatives": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 30
+        },
+        "display_name_alternatives[]": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 30
+        },
+        "full_name": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 30
+        },
+        "id": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 30
+        },
+        "ids": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 30
+        },
+        "ids.observed_orcids": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 30
+        },
+        "ids.observed_orcids[]": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 22
+        },
+        "ids.openalex": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 30
+        },
+        "ids.orcid": {
+          "json_types": [
+            "null",
+            "string"
+          ],
+          "records_with_path": 30
+        },
+        "last_known_institutions": {
+          "json_types": [
+            "array",
+            "null"
+          ],
+          "records_with_path": 30
+        },
+        "last_known_institutions[]": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 25
+        },
+        "last_known_institutions[].country_code": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 25
+        },
+        "last_known_institutions[].display_name": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 25
+        },
+        "last_known_institutions[].id": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 25
+        },
+        "last_known_institutions[].lineage": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 25
+        },
+        "last_known_institutions[].ror": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 25
+        },
+        "last_known_institutions[].type": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 25
+        },
+        "observed_orcids": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 30
+        },
+        "observed_orcids[]": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 22
+        },
+        "orcid": {
+          "json_types": [
+            "null",
+            "string"
+          ],
+          "records_with_path": 30
+        },
+        "raw_author_names": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 30
+        },
+        "raw_author_names[]": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 30
+        },
+        "summary_stats": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 30
+        },
+        "summary_stats.2yr_mean_citedness": {
+          "json_types": [
+            "number"
+          ],
+          "records_with_path": 30
+        },
+        "summary_stats.h_index": {
+          "json_types": [
+            "integer"
+          ],
+          "records_with_path": 30
+        },
+        "summary_stats.i10_index": {
+          "json_types": [
+            "integer"
+          ],
+          "records_with_path": 30
+        },
+        "topic_share": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 30
+        },
+        "topic_share[]": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 30
+        },
+        "topic_share[].display_name": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 30
+        },
+        "topic_share[].domain": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 30
+        },
+        "topic_share[].field": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 30
+        },
+        "topic_share[].id": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 30
+        },
+        "topic_share[].subfield": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 30
+        },
+        "topic_share[].value": {
+          "json_types": [
+            "number"
+          ],
+          "records_with_path": 30
+        },
+        "topics": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 30
+        },
+        "topics[]": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 30
+        },
+        "topics[].count": {
+          "json_types": [
+            "integer"
+          ],
+          "records_with_path": 30
+        },
+        "topics[].display_name": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 30
+        },
+        "topics[].domain": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 30
+        },
+        "topics[].field": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 30
+        },
+        "topics[].id": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 30
+        },
+        "topics[].subfield": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 30
+        },
+        "updated_date": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 30
+        },
+        "works_api_url": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 30
+        },
+        "works_count": {
+          "json_types": [
+            "integer"
+          ],
+          "records_with_path": 30
+        },
+        "x_concepts": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 30
+        },
+        "x_concepts[]": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 30
+        },
+        "x_concepts[].display_name": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 30
+        },
+        "x_concepts[].id": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 30
+        },
+        "x_concepts[].score": {
+          "json_types": [
+            "number"
+          ],
+          "records_with_path": 30
+        },
+        "x_concepts[].wikidata": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 30
+        }
+      },
+      "records": 30
+    },
+    "works": {
+      "input": "datasets/samples/openalex/openalex-works-sample.jsonl",
+      "input_sha256": "85000b9d01ab4acd4debf793ef480c6746e9c13550d31a72c2d9cd8c04830f75",
+      "max_depth": 3,
+      "paths": {
+        "abstract_inverted_index": {
+          "json_types": [
+            "null"
+          ],
+          "records_with_path": 40
+        },
+        "apc_list": {
+          "json_types": [
+            "null"
+          ],
+          "records_with_path": 40
+        },
+        "apc_paid": {
+          "json_types": [
+            "null"
+          ],
+          "records_with_path": 40
+        },
+        "authorships": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 40
+        },
+        "authorships[]": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 40
+        },
+        "authorships[].affiliations": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 40
+        },
+        "authorships[].author": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 40
+        },
+        "authorships[].author_position": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "authorships[].countries": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 40
+        },
+        "authorships[].institutions": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 40
+        },
+        "authorships[].is_corresponding": {
+          "json_types": [
+            "boolean"
+          ],
+          "records_with_path": 40
+        },
+        "authorships[].raw_affiliation_strings": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 40
+        },
+        "authorships[].raw_author_name": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "authorships[].raw_orcid": {
+          "json_types": [
+            "null",
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "awards": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 40
+        },
+        "awards[]": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 6
+        },
+        "awards[].display_name": {
+          "json_types": [
+            "null",
+            "string"
+          ],
+          "records_with_path": 6
+        },
+        "awards[].funder_award_id": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 6
+        },
+        "awards[].funder_display_name": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 6
+        },
+        "awards[].funder_id": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 6
+        },
+        "awards[].id": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 6
+        },
+        "best_oa_location": {
+          "json_types": [
+            "null",
+            "object"
+          ],
+          "records_with_path": 40
+        },
+        "best_oa_location.doi": {
+          "json_types": [
+            "null",
+            "string"
+          ],
+          "records_with_path": 12
+        },
+        "best_oa_location.id": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 12
+        },
+        "best_oa_location.is_accepted": {
+          "json_types": [
+            "boolean"
+          ],
+          "records_with_path": 12
+        },
+        "best_oa_location.is_oa": {
+          "json_types": [
+            "boolean"
+          ],
+          "records_with_path": 12
+        },
+        "best_oa_location.is_published": {
+          "json_types": [
+            "boolean"
+          ],
+          "records_with_path": 12
+        },
+        "best_oa_location.landing_page_url": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 12
+        },
+        "best_oa_location.license": {
+          "json_types": [
+            "null",
+            "string"
+          ],
+          "records_with_path": 12
+        },
+        "best_oa_location.license_id": {
+          "json_types": [
+            "null",
+            "string"
+          ],
+          "records_with_path": 12
+        },
+        "best_oa_location.pdf_url": {
+          "json_types": [
+            "null",
+            "string"
+          ],
+          "records_with_path": 12
+        },
+        "best_oa_location.raw_source_name": {
+          "json_types": [
+            "null",
+            "string"
+          ],
+          "records_with_path": 12
+        },
+        "best_oa_location.raw_type": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 12
+        },
+        "best_oa_location.source": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 12
+        },
+        "best_oa_location.source.display_name": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 12
+        },
+        "best_oa_location.source.host_organization": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 12
+        },
+        "best_oa_location.source.host_organization_lineage": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 12
+        },
+        "best_oa_location.source.host_organization_lineage_names": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 12
+        },
+        "best_oa_location.source.host_organization_name": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 12
+        },
+        "best_oa_location.source.id": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 12
+        },
+        "best_oa_location.source.is_core": {
+          "json_types": [
+            "boolean"
+          ],
+          "records_with_path": 12
+        },
+        "best_oa_location.source.is_in_doaj": {
+          "json_types": [
+            "boolean"
+          ],
+          "records_with_path": 12
+        },
+        "best_oa_location.source.is_oa": {
+          "json_types": [
+            "boolean"
+          ],
+          "records_with_path": 12
+        },
+        "best_oa_location.source.issn": {
+          "json_types": [
+            "array",
+            "null"
+          ],
+          "records_with_path": 12
+        },
+        "best_oa_location.source.issn_l": {
+          "json_types": [
+            "null",
+            "string"
+          ],
+          "records_with_path": 12
+        },
+        "best_oa_location.source.listed_in": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 12
+        },
+        "best_oa_location.source.type": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 12
+        },
+        "best_oa_location.version": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 12
+        },
+        "biblio": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 40
+        },
+        "biblio.first_page": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "biblio.issue": {
+          "json_types": [
+            "null"
+          ],
+          "records_with_path": 40
+        },
+        "biblio.last_page": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "biblio.volume": {
+          "json_types": [
+            "null",
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "citation_normalized_percentile": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 40
+        },
+        "citation_normalized_percentile.is_in_top_10_percent": {
+          "json_types": [
+            "boolean"
+          ],
+          "records_with_path": 40
+        },
+        "citation_normalized_percentile.is_in_top_1_percent": {
+          "json_types": [
+            "boolean"
+          ],
+          "records_with_path": 40
+        },
+        "citation_normalized_percentile.value": {
+          "json_types": [
+            "number"
+          ],
+          "records_with_path": 40
+        },
+        "cited_by_count": {
+          "json_types": [
+            "integer"
+          ],
+          "records_with_path": 40
+        },
+        "cited_by_percentile_year": {
+          "json_types": [
+            "null",
+            "object"
+          ],
+          "records_with_path": 40
+        },
+        "cited_by_percentile_year.max": {
+          "json_types": [
+            "integer"
+          ],
+          "records_with_path": 29
+        },
+        "cited_by_percentile_year.min": {
+          "json_types": [
+            "integer"
+          ],
+          "records_with_path": 29
+        },
+        "concepts": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 40
+        },
+        "concepts[]": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 40
+        },
+        "concepts[].display_name": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "concepts[].id": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "concepts[].level": {
+          "json_types": [
+            "integer"
+          ],
+          "records_with_path": 40
+        },
+        "concepts[].score": {
+          "json_types": [
+            "number"
+          ],
+          "records_with_path": 40
+        },
+        "concepts[].wikidata": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "content_urls": {
+          "json_types": [
+            "null",
+            "object"
+          ],
+          "records_with_path": 40
+        },
+        "content_urls.grobid_xml": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 9
+        },
+        "content_urls.pdf": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 9
+        },
+        "corresponding_author_ids": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 40
+        },
+        "corresponding_institution_ids": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 40
+        },
+        "corresponding_institution_ids[]": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 15
+        },
+        "countries_distinct_count": {
+          "json_types": [
+            "integer"
+          ],
+          "records_with_path": 40
+        },
+        "counts_by_year": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 40
+        },
+        "counts_by_year[]": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 29
+        },
+        "counts_by_year[].cited_by_count": {
+          "json_types": [
+            "integer"
+          ],
+          "records_with_path": 29
+        },
+        "counts_by_year[].year": {
+          "json_types": [
+            "integer"
+          ],
+          "records_with_path": 29
+        },
+        "created_date": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "display_name": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "doi": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "funders": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 40
+        },
+        "funders[]": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 12
+        },
+        "funders[].display_name": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 12
+        },
+        "funders[].id": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 12
+        },
+        "funders[].ror": {
+          "json_types": [
+            "null",
+            "string"
+          ],
+          "records_with_path": 12
+        },
+        "fwci": {
+          "json_types": [
+            "number"
+          ],
+          "records_with_path": 40
+        },
+        "has_content": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 40
+        },
+        "has_content.grobid_xml": {
+          "json_types": [
+            "boolean"
+          ],
+          "records_with_path": 40
+        },
+        "has_content.pdf": {
+          "json_types": [
+            "boolean"
+          ],
+          "records_with_path": 40
+        },
+        "has_fulltext": {
+          "json_types": [
+            "boolean"
+          ],
+          "records_with_path": 40
+        },
+        "id": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "ids": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 40
+        },
+        "ids.doi": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "ids.mag": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 27
+        },
+        "ids.openalex": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "indexed_in": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 40
+        },
+        "indexed_in[]": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "institutions": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 40
+        },
+        "institutions_distinct_count": {
+          "json_types": [
+            "integer"
+          ],
+          "records_with_path": 40
+        },
+        "is_paratext": {
+          "json_types": [
+            "boolean"
+          ],
+          "records_with_path": 40
+        },
+        "is_retracted": {
+          "json_types": [
+            "boolean"
+          ],
+          "records_with_path": 40
+        },
+        "is_xpac": {
+          "json_types": [
+            "boolean"
+          ],
+          "records_with_path": 40
+        },
+        "keywords": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 40
+        },
+        "keywords[]": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 40
+        },
+        "keywords[].display_name": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "keywords[].id": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "keywords[].score": {
+          "json_types": [
+            "number"
+          ],
+          "records_with_path": 40
+        },
+        "language": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "locations": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 40
+        },
+        "locations[]": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 40
+        },
+        "locations[].doi": {
+          "json_types": [
+            "null",
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "locations[].id": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "locations[].is_accepted": {
+          "json_types": [
+            "boolean"
+          ],
+          "records_with_path": 40
+        },
+        "locations[].is_oa": {
+          "json_types": [
+            "boolean"
+          ],
+          "records_with_path": 40
+        },
+        "locations[].is_published": {
+          "json_types": [
+            "boolean"
+          ],
+          "records_with_path": 40
+        },
+        "locations[].landing_page_url": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "locations[].license": {
+          "json_types": [
+            "null",
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "locations[].license_id": {
+          "json_types": [
+            "null",
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "locations[].pdf_url": {
+          "json_types": [
+            "null",
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "locations[].raw_source_name": {
+          "json_types": [
+            "null",
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "locations[].raw_type": {
+          "json_types": [
+            "null",
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "locations[].source": {
+          "json_types": [
+            "null",
+            "object"
+          ],
+          "records_with_path": 40
+        },
+        "locations[].version": {
+          "json_types": [
+            "null",
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "locations_count": {
+          "json_types": [
+            "integer"
+          ],
+          "records_with_path": 40
+        },
+        "mesh": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 40
+        },
+        "open_access": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 40
+        },
+        "open_access.any_repository_has_fulltext": {
+          "json_types": [
+            "boolean"
+          ],
+          "records_with_path": 40
+        },
+        "open_access.is_oa": {
+          "json_types": [
+            "boolean"
+          ],
+          "records_with_path": 40
+        },
+        "open_access.oa_status": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "open_access.oa_url": {
+          "json_types": [
+            "null",
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "primary_location": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 40
+        },
+        "primary_location.doi": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "primary_location.id": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "primary_location.is_accepted": {
+          "json_types": [
+            "boolean"
+          ],
+          "records_with_path": 40
+        },
+        "primary_location.is_oa": {
+          "json_types": [
+            "boolean"
+          ],
+          "records_with_path": 40
+        },
+        "primary_location.is_published": {
+          "json_types": [
+            "boolean"
+          ],
+          "records_with_path": 40
+        },
+        "primary_location.landing_page_url": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "primary_location.license": {
+          "json_types": [
+            "null",
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "primary_location.license_id": {
+          "json_types": [
+            "null",
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "primary_location.pdf_url": {
+          "json_types": [
+            "null",
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "primary_location.raw_source_name": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "primary_location.raw_type": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "primary_location.source": {
+          "json_types": [
+            "null",
+            "object"
+          ],
+          "records_with_path": 40
+        },
+        "primary_location.source.display_name": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 39
+        },
+        "primary_location.source.host_organization": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 39
+        },
+        "primary_location.source.host_organization_lineage": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 39
+        },
+        "primary_location.source.host_organization_lineage_names": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 39
+        },
+        "primary_location.source.host_organization_name": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 39
+        },
+        "primary_location.source.id": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 39
+        },
+        "primary_location.source.is_core": {
+          "json_types": [
+            "boolean"
+          ],
+          "records_with_path": 39
+        },
+        "primary_location.source.is_in_doaj": {
+          "json_types": [
+            "boolean"
+          ],
+          "records_with_path": 39
+        },
+        "primary_location.source.is_oa": {
+          "json_types": [
+            "boolean"
+          ],
+          "records_with_path": 39
+        },
+        "primary_location.source.issn": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 39
+        },
+        "primary_location.source.issn_l": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 39
+        },
+        "primary_location.source.listed_in": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 39
+        },
+        "primary_location.source.type": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 39
+        },
+        "primary_location.version": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "primary_topic": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 40
+        },
+        "primary_topic.display_name": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "primary_topic.domain": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 40
+        },
+        "primary_topic.domain.display_name": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "primary_topic.domain.id": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "primary_topic.field": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 40
+        },
+        "primary_topic.field.display_name": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "primary_topic.field.id": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "primary_topic.id": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "primary_topic.score": {
+          "json_types": [
+            "number"
+          ],
+          "records_with_path": 40
+        },
+        "primary_topic.subfield": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 40
+        },
+        "primary_topic.subfield.display_name": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "primary_topic.subfield.id": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "publication_date": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "publication_year": {
+          "json_types": [
+            "integer"
+          ],
+          "records_with_path": 40
+        },
+        "referenced_works": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 40
+        },
+        "referenced_works[]": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 36
+        },
+        "referenced_works_count": {
+          "json_types": [
+            "integer"
+          ],
+          "records_with_path": 40
+        },
+        "related_works": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 40
+        },
+        "related_works[]": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "study_designs": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 40
+        },
+        "sustainable_development_goals": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 40
+        },
+        "sustainable_development_goals[]": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 10
+        },
+        "sustainable_development_goals[].display_name": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 10
+        },
+        "sustainable_development_goals[].id": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 10
+        },
+        "sustainable_development_goals[].score": {
+          "json_types": [
+            "number"
+          ],
+          "records_with_path": 10
+        },
+        "title": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "topics": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 40
+        },
+        "topics[]": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 40
+        },
+        "topics[].display_name": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "topics[].domain": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 40
+        },
+        "topics[].field": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 40
+        },
+        "topics[].id": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "topics[].score": {
+          "json_types": [
+            "number"
+          ],
+          "records_with_path": 40
+        },
+        "topics[].subfield": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 40
+        },
+        "type": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "updated_date": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "volume": {
+          "json_types": [
+            "null"
+          ],
+          "records_with_path": 40
+        }
+      },
+      "records": 40
+    }
+  },
+  "rule_version": "observed-fields/1",
+  "scope": "fields observed in the committed SAMPLE only; not dataset-wide statistics"
+}

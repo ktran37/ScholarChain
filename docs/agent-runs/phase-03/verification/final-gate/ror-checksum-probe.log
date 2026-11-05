@@ -1,0 +1,5 @@
+046rm7j60  [datasets/samples] -> valid
+03bea9k73  [datasets/samples] -> valid
+035gt5s03  [datasets/samples] -> valid
+05gq02987  [NodeIdSpec.scala:110 accepts] -> valid
+0exmpl000  [NodeIdSpec.scala:50, StableIdsSpec.scala:327 accept] -> INVALID: characters outside the Crockford alphabet: l

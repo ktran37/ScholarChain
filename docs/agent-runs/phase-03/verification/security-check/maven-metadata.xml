@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<metadata>
+  <groupId>com.typesafe</groupId>
+  <artifactId>config</artifactId>
+  <versioning>
+    <latest>1.4.9</latest>
+    <release>1.4.9</release>
+    <versions>
+      <version>0.3.1</version>
+      <version>0.4.0</version>
+      <version>0.4.1</version>
+      <version>0.5.0</version>
+      <version>0.5.2</version>
+      <version>0.6.0</version>
+      <version>1.0.0</version>
+      <version>1.0.1</version>
+      <version>1.0.2</version>
+      <version>1.1.0-4dd6c85cab1ef1a4415abb74704d60e57497b7b8</version>
+      <version>1.1.0-9f31d6308e7ebbc3d7904b64ebb9f61f7e22a968</version>
+      <version>1.2.0</version>
+      <version>1.2.1</version>
+      <version>1.3.0-M1</version>
+      <version>1.3.0-M2</version>
+      <version>1.3.0-M3</version>
+      <version>1.3.0</version>
+      <version>1.3.1</version>
+      <version>1.3.2</version>
+      <version>1.3.3</version>
+      <version>1.3.4</version>
+      <version>1.3.5-RC1</version>
+      <version>1.4.0</version>
+      <version>1.4.1</version>
+      <version>1.4.2</version>
+      <version>1.4.3</version>
+      <version>1.4.4</version>
+      <version>1.4.5</version>
+      <version>1.4.6</version>
+      <version>1.4.7</version>
+      <version>1.4.8</version>
+      <version>1.4.9</version>
+    </versions>
+    <lastUpdated>20260603152425</lastUpdated>
+  </versioning>
+</metadata>

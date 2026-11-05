@@ -1,0 +1,21 @@
+{
+  "counters": {
+    "bytes_written": 11393,
+    "files_listed": 12,
+    "total_bytes_listed": 290958772512
+  },
+  "input_path": "https://api.figshare.com/v2/articles/34697766",
+  "output_paths": [
+    "datasets/samples/orcid/source-record/figshare-article-34697766.json"
+  ],
+  "output_sha256": {
+    "datasets/samples/orcid/source-record/figshare-article-34697766.json": "ea541de46f19b9b341aba157c367f9bdfc54d3858f3e3989232942795d3c0773"
+  },
+  "retrieval_date": "2026-11-04",
+  "retrieved_at_utc": "2026-11-05T05:03:52Z",
+  "rule_version": "figshare-article-metadata/1",
+  "script": "datasets/scripts/fetch_orcid_source_metadata.py",
+  "selection_rule": "Figshare article record stored byte-for-byte as received.",
+  "source_dataset": "orcid",
+  "source_version": "ORCID Public Data File 2026 (Figshare article 34697766 v1, published 2026-10-22T08:03:59Z)"
+}

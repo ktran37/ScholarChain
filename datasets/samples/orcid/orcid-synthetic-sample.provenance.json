@@ -1,0 +1,27 @@
+{
+  "counters": {
+    "employments_written": 3,
+    "records_written": 3,
+    "works_with_doi": 4,
+    "works_without_external_id": 1,
+    "works_written": 5
+  },
+  "input_path": "none (generated offline by datasets/scripts/gen_orcid_synthetic.py)",
+  "output_paths": [
+    "datasets/samples/orcid/orcid-synthetic-9999-0000-0000-0000.xml",
+    "datasets/samples/orcid/orcid-synthetic-9999-0000-0000-0019.xml",
+    "datasets/samples/orcid/orcid-synthetic-9999-0000-0000-0027.xml"
+  ],
+  "output_sha256": {
+    "datasets/samples/orcid/orcid-synthetic-9999-0000-0000-0000.xml": "39e0da7102eabb86e3ad05d54a9866ea90a575f7019662b05c95b9d35d510900",
+    "datasets/samples/orcid/orcid-synthetic-9999-0000-0000-0019.xml": "16a4dd3a305351918b755b2ebed68770480d8720d30b2596df4a7815ddec2419",
+    "datasets/samples/orcid/orcid-synthetic-9999-0000-0000-0027.xml": "7fccf08c04cf15f445735e332f23bab035c83a062a3e3d6b5e417447f101f28e"
+  },
+  "rule_version": "orcid-synthetic/2",
+  "script": "datasets/scripts/gen_orcid_synthetic.py",
+  "selection_rule": "Fixed list of 3 invented researchers; deterministic output; iDs 9999-0000-0000-0000/-0019/-0027 with valid ISO 7064 11,2 check digits.",
+  "source_dataset": "orcid",
+  "source_version": "SYNTHETIC (no real ORCID data); shape follows ORCID record 3.0 XSDs pinned in datasets/schemas/orcid/xsd-pins.json",
+  "synthetic": true,
+  "synthetic_reason": "The ORCID Public Data File Use Policy keeps the privacy and publicity rights of individuals outside the CC0 waiver; no real record is committed."
+}

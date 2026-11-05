@@ -1,0 +1,26 @@
+== caller search for rorChecksum / rorChecksumOk (orchestrator, read-only grep, 2026-11-05T21:13:51Z) ==
+modules/core/src/test/scala/org/scholarchain/core/RorIdSpec.scala:41:      assertEquals(IdFormat.rorChecksum(id.substring(1, 7)), Some(checksum), id)
+modules/core/src/test/scala/org/scholarchain/core/RorIdSpec.scala:42:      assert(IdFormat.rorChecksumOk(id), id)
+modules/core/src/test/scala/org/scholarchain/core/RorIdSpec.scala:47:    assertEquals(IdFormat.rorChecksum("2mhbdp"), Some("94"))
+modules/core/src/test/scala/org/scholarchain/core/RorIdSpec.scala:119:      val cs = IdFormat.rorChecksum(body).getOrElse("xx")
+modules/core/src/test/scala/org/scholarchain/core/RorIdSpec.scala:189:  test("rorChecksum rejects a bad body and null") {
+modules/core/src/test/scala/org/scholarchain/core/RorIdSpec.scala:190:    assertEquals(IdFormat.rorChecksum("2mhbd"), None)
+modules/core/src/test/scala/org/scholarchain/core/RorIdSpec.scala:191:    assertEquals(IdFormat.rorChecksum("2mhbdl"), None)
+modules/core/src/test/scala/org/scholarchain/core/RorIdSpec.scala:192:    assertEquals(IdFormat.rorChecksum("2MHBDP"), None)
+modules/core/src/test/scala/org/scholarchain/core/RorIdSpec.scala:193:    assertEquals(IdFormat.rorChecksum(null), None)
+modules/core/src/test/scala/org/scholarchain/core/RorIdSpec.scala:194:    assert(!IdFormat.rorChecksumOk(null))
+modules/core/src/test/scala/org/scholarchain/core/RorIdSpec.scala:195:    assert(!IdFormat.rorChecksumOk("02mhbdp9"))
+modules/core/src/main/scala/org/scholarchain/core/IdFormat.scala:172:    * `0`, has 6 Crockford base32 characters, then 2 checksum digits (see `rorChe
+modules/core/src/main/scala/org/scholarchain/core/IdFormat.scala:178:        case "ror"            => matches(RorRe, v) && rorChecksumOk(v)
+modules/core/src/main/scala/org/scholarchain/core/IdFormat.scala:254:  private[core] def rorChecksum(body: String): Option[String] =
+modules/core/src/main/scala/org/scholarchain/core/IdFormat.scala:268:  private[core] def rorChecksumOk(value: String): Boolean =
+modules/core/src/main/scala/org/scholarchain/core/IdFormat.scala:270:    else rorChecksum(value.substring(1, 7)).contains(value.substring(7))
+== other modules' sources that mention ror (excluding core) ==
+(end)
+
+== datasets: files modified since 2026-11-05 14:00 local (ROR work started after this) ==
+(end)
+
+== observed-fields.json ==
+-rw-r--r--@ 1 ktran  staff  37850 Nov  4 23:04 datasets/schemas/openalex/observed-fields.json
+b26cfbc42fd7a5c66b395a7c54ef2bec7cba48f5a3205b6ba5ec6706d9b7e695  datasets/schemas/openalex/observed-fields.json

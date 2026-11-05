@@ -1,0 +1,4 @@
+capture started 2026-11-05T21:09:07Z
+https://ror.readme.io/docs/identifier -> ror-docs-identifier.html HTTP 200 bytes=  132394 sha256=357344d583c515c1ecf9fff7b27203dc46200afe1291a55cba128eec695d537c
+https://ror.readme.io/v2/docs/identifier -> ror-docs-v2-identifier.html HTTP 200 bytes=  132394 sha256=eacebecceb208e0ee6e8df291849f3a2d38a2274045f2e0a5e6eb25e65bc7d60
+https://raw.githubusercontent.com/ror-community/ror-api/bd040a0d2558a478c06a89118a29eeb9b6142710/rorapi/management/commands/generaterorid.py -> generaterorid.py HTTP 200 bytes=    1127 sha256=89962cf1f00d25684c5c0a58da49d20c09afba2abc4385fe42796e3ecc54ee94

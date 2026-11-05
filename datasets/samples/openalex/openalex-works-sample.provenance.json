@@ -1,0 +1,33 @@
+{
+  "counters": {
+    "api_meta_count": 40,
+    "api_records_received": 40,
+    "bytes_written": 528307,
+    "dois_requested": 40,
+    "records_dropped_by_byte_cap": 0,
+    "records_redacted": 40,
+    "records_written": 40,
+    "requested_dois_matched_by_alias_in_locations": 8,
+    "requested_dois_matched_by_primary_doi": 32,
+    "requested_dois_unmatched": 0
+  },
+  "input_order_file": "datasets/samples/dblp/dblp-2026-11-01-sample-dois.txt",
+  "input_order_file_sha256": "f3c50256bda67870b976c36266ac3b31daf09267dc284e17456611aef9a62be3",
+  "input_path": "https://api.openalex.org/works?filter=doi:<DOIs from the DBLP DOI order file>&per_page=100",
+  "output_paths": [
+    "datasets/samples/openalex/openalex-works-sample.jsonl"
+  ],
+  "output_sha256": {
+    "datasets/samples/openalex/openalex-works-sample.jsonl": "85000b9d01ab4acd4debf793ef480c6746e9c13550d31a72c2d9cd8c04830f75"
+  },
+  "redactions": [
+    "abstract_inverted_index"
+  ],
+  "retrieval_date": "2026-11-04",
+  "retrieved_at_utc": "2026-11-05T04:59:41Z",
+  "rule_version": "openalex-api-by-dblp-doi/1",
+  "script": "datasets/scripts/fetch_openalex_sample.py",
+  "selection_rule": "works: first 40 DOIs of the DBLP order file, emitted in file order; authors: first 30 distinct author IDs by first appearance in the works sample; one compact JSON object per line, keys sorted, capped at 900000 bytes; redacted fields set to null: ['abstract_inverted_index']",
+  "source_dataset": "openalex",
+  "source_version": "OpenAlex REST API, live data as retrieved on the retrieval date (not a frozen snapshot; the quarterly S3 snapshot is not used for samples)"
+}

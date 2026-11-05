@@ -1,0 +1,71 @@
+pins keys: ['artifact', 'files', 'license_note', 'root_schema', 'source_dataset', 'upstream_commit', 'upstream_path_prefix', 'upstream_repository'] | upstream_commit: cc7e9f18 | root_schema: record_3.0/record-3.0.xsd
+    204832  fff0caf73f83d782  crossref/crossref-works-sample.jsonl  -> byte-identical to committed datasets/samples/crossref/crossref-works-sample.jsonl
+       921  c74446e6914732e9  crossref/crossref-works-sample.provenance.json  -> same name as committed file but DIFFERENT bytes: datasets/samples/crossref/crossref-works-sample.provenance.json
+     13134  2d864498f9eef929  dblp/dblp-2023-06-28.dtd  -> same name as committed file but DIFFERENT bytes: datasets/schemas/dblp/dblp-2023-06-28.dtd
+       959  f3c50256bda67870  dblp/dblp-2026-11-01-sample-dois.txt  -> byte-identical to committed datasets/samples/dblp/dblp-2026-11-01-sample-dois.txt
+      1209  8f2b980c370b30c5  dblp/dblp-2026-11-01-sample.provenance.json  -> same name as committed file but DIFFERENT bytes: datasets/samples/dblp/dblp-2026-11-01-sample.provenance.json
+     37809  7c74327ae5b50774  dblp/dblp-2026-11-01-sample.xml  -> byte-identical to committed datasets/samples/dblp/dblp-2026-11-01-sample.xml
+     13134  2d864498f9eef929  dblp/dblp.dtd  -> no committed counterpart
+      1639  d0ae70f47ad17e5a  dblp/extract/dblp-2026-11-01-head-8388608.provenance.json  -> no committed counterpart
+  44654124  fd4f32d7a64cdcde  dblp/extract/dblp-2026-11-01-head-8388608.xml  -> regenerable large real-data extract (fetch_dblp_sample.py --extract); not used by the validator
+    271031  8f3a89b5b15a1622  openalex/openalex-authors-sample.jsonl  -> same name as committed file but DIFFERENT bytes: datasets/samples/openalex/openalex-authors-sample.jsonl
+       930  2579a0db9f245e5c  openalex/openalex-authors-sample.provenance.json  -> same name as committed file but DIFFERENT bytes: datasets/samples/openalex/openalex-authors-sample.provenance.json
+    528307  10c104ab344f3159  openalex/openalex-works-sample.jsonl  -> same name as committed file but DIFFERENT bytes: datasets/samples/openalex/openalex-works-sample.jsonl
+       968  b1432428090b13a4  openalex/openalex-works-sample.provenance.json  -> same name as committed file but DIFFERENT bytes: datasets/samples/openalex/openalex-works-sample.provenance.json
+     11393  ea541de46f19b9b3  orcid/figshare-article.json  -> no committed counterpart
+      8264  b0e33e0851efd729  orcid/orcid-synthetic-9999-0000-0000-0000.xml  -> same name as committed file but DIFFERENT bytes: datasets/samples/orcid/orcid-synthetic-9999-0000-0000-0000.xml
+      6645  39025ce70e6bbabf  orcid/orcid-synthetic-9999-0000-0000-0019.xml  -> same name as committed file but DIFFERENT bytes: datasets/samples/orcid/orcid-synthetic-9999-0000-0000-0019.xml
+      4691  3beeda1aeba97b99  orcid/orcid-synthetic-9999-0000-0000-0027.xml  -> same name as committed file but DIFFERENT bytes: datasets/samples/orcid/orcid-synthetic-9999-0000-0000-0027.xml
+      1358  80198610be950cce  orcid/orcid-synthetic-sample.provenance.json  -> same name as committed file but DIFFERENT bytes: datasets/samples/orcid/orcid-synthetic-sample.provenance.json
+     37063  6541f009a9b2df24  orcid/xsd-cc7e9f18/common_3.0/common-3.0.xsd  -> NEEDED: pinned ORCID XSD used by validate_manifest --xml-checks and gen_orcid_synthetic.py
+     16388  32eadc32a0dbb923  orcid/xsd-cc7e9f18/record_3.0/activities-3.0.xsd  -> NEEDED: pinned ORCID XSD used by validate_manifest --xml-checks and gen_orcid_synthetic.py
+      2321  dce5b971fd00756a  orcid/xsd-cc7e9f18/record_3.0/address-3.0.xsd  -> NEEDED: pinned ORCID XSD used by validate_manifest --xml-checks and gen_orcid_synthetic.py
+      1958  add3626b628c210f  orcid/xsd-cc7e9f18/record_3.0/distinction-3.0.xsd  -> NEEDED: pinned ORCID XSD used by validate_manifest --xml-checks and gen_orcid_synthetic.py
+      1930  57d90a55adb29b90  orcid/xsd-cc7e9f18/record_3.0/education-3.0.xsd  -> NEEDED: pinned ORCID XSD used by validate_manifest --xml-checks and gen_orcid_synthetic.py
+      2384  7573bfd8ad3f1906  orcid/xsd-cc7e9f18/record_3.0/email-3.0.xsd  -> NEEDED: pinned ORCID XSD used by validate_manifest --xml-checks and gen_orcid_synthetic.py
+      1904  f346bc1fcc97646e  orcid/xsd-cc7e9f18/record_3.0/employment-3.0.xsd  -> NEEDED: pinned ORCID XSD used by validate_manifest --xml-checks and gen_orcid_synthetic.py
+      2892  05e5b0b3387bf0b2  orcid/xsd-cc7e9f18/record_3.0/error-3.0.xsd  -> NEEDED: pinned ORCID XSD used by validate_manifest --xml-checks and gen_orcid_synthetic.py
+      7569  72837553a2a3cebf  orcid/xsd-cc7e9f18/record_3.0/funding-3.0.xsd  -> NEEDED: pinned ORCID XSD used by validate_manifest --xml-checks and gen_orcid_synthetic.py
+      6315  9c82545593ec258e  orcid/xsd-cc7e9f18/record_3.0/history-3.0.xsd  -> NEEDED: pinned ORCID XSD used by validate_manifest --xml-checks and gen_orcid_synthetic.py
+      2020  eeac561124754a28  orcid/xsd-cc7e9f18/record_3.0/invited-position-3.0.xsd  -> NEEDED: pinned ORCID XSD used by validate_manifest --xml-checks and gen_orcid_synthetic.py
+      2295  e79fdde13cef262d  orcid/xsd-cc7e9f18/record_3.0/keyword-3.0.xsd  -> NEEDED: pinned ORCID XSD used by validate_manifest --xml-checks and gen_orcid_synthetic.py
+      1944  30c24b5ddbfc9dad  orcid/xsd-cc7e9f18/record_3.0/membership-3.0.xsd  -> NEEDED: pinned ORCID XSD used by validate_manifest --xml-checks and gen_orcid_synthetic.py
+      2572  57da739d07fdde69  orcid/xsd-cc7e9f18/record_3.0/other-name-3.0.xsd  -> NEEDED: pinned ORCID XSD used by validate_manifest --xml-checks and gen_orcid_synthetic.py
+     12614  9900c557c79286a1  orcid/xsd-cc7e9f18/record_3.0/peer-review-3.0.xsd  -> NEEDED: pinned ORCID XSD used by validate_manifest --xml-checks and gen_orcid_synthetic.py
+      3593  d1fd227f58f571ba  orcid/xsd-cc7e9f18/record_3.0/person-3.0.xsd  -> NEEDED: pinned ORCID XSD used by validate_manifest --xml-checks and gen_orcid_synthetic.py
+      2183  b557165a614cb599  orcid/xsd-cc7e9f18/record_3.0/person-external-identifier-3.0.xsd  -> NEEDED: pinned ORCID XSD used by validate_manifest --xml-checks and gen_orcid_synthetic.py
+      5638  2a5e8fda0e76d525  orcid/xsd-cc7e9f18/record_3.0/personal-details-3.0.xsd  -> NEEDED: pinned ORCID XSD used by validate_manifest --xml-checks and gen_orcid_synthetic.py
+      1740  a013dddda8329ffa  orcid/xsd-cc7e9f18/record_3.0/preferences-3.0.xsd  -> NEEDED: pinned ORCID XSD used by validate_manifest --xml-checks and gen_orcid_synthetic.py
+      1954  0bc89516fbb6bf3b  orcid/xsd-cc7e9f18/record_3.0/qualification-3.0.xsd  -> NEEDED: pinned ORCID XSD used by validate_manifest --xml-checks and gen_orcid_synthetic.py
+      3951  3943b7b2a39ab006  orcid/xsd-cc7e9f18/record_3.0/record-3.0.xsd  -> NEEDED: pinned ORCID XSD used by validate_manifest --xml-checks and gen_orcid_synthetic.py
+      5980  9939d18bbf795c23  orcid/xsd-cc7e9f18/record_3.0/research-resource-3.0.xsd  -> NEEDED: pinned ORCID XSD used by validate_manifest --xml-checks and gen_orcid_synthetic.py
+      2982  79c59811bcbfb1ed  orcid/xsd-cc7e9f18/record_3.0/researcher-url-3.0.xsd  -> NEEDED: pinned ORCID XSD used by validate_manifest --xml-checks and gen_orcid_synthetic.py
+      1846  d570334986a9c45d  orcid/xsd-cc7e9f18/record_3.0/service-3.0.xsd  -> NEEDED: pinned ORCID XSD used by validate_manifest --xml-checks and gen_orcid_synthetic.py
+     10402  a13a38738032b32f  orcid/xsd-cc7e9f18/record_3.0/work-3.0.xsd  -> NEEDED: pinned ORCID XSD used by validate_manifest --xml-checks and gen_orcid_synthetic.py
+     37064  4b197ae31d2fb96a  orcid/xsd/common_3.0/common-3.0.xsd  -> unused older XSD copy (scripts use xsd-<commit8>)
+     16388  32eadc32a0dbb923  orcid/xsd/record_3.0/activities-3.0.xsd  -> unused older XSD copy (scripts use xsd-<commit8>)
+      2321  dce5b971fd00756a  orcid/xsd/record_3.0/address-3.0.xsd  -> unused older XSD copy (scripts use xsd-<commit8>)
+      1958  add3626b628c210f  orcid/xsd/record_3.0/distinction-3.0.xsd  -> unused older XSD copy (scripts use xsd-<commit8>)
+      1930  57d90a55adb29b90  orcid/xsd/record_3.0/education-3.0.xsd  -> unused older XSD copy (scripts use xsd-<commit8>)
+      2384  7573bfd8ad3f1906  orcid/xsd/record_3.0/email-3.0.xsd  -> unused older XSD copy (scripts use xsd-<commit8>)
+      1904  f346bc1fcc97646e  orcid/xsd/record_3.0/employment-3.0.xsd  -> unused older XSD copy (scripts use xsd-<commit8>)
+      2892  05e5b0b3387bf0b2  orcid/xsd/record_3.0/error-3.0.xsd  -> unused older XSD copy (scripts use xsd-<commit8>)
+      7569  72837553a2a3cebf  orcid/xsd/record_3.0/funding-3.0.xsd  -> unused older XSD copy (scripts use xsd-<commit8>)
+      6315  9c82545593ec258e  orcid/xsd/record_3.0/history-3.0.xsd  -> unused older XSD copy (scripts use xsd-<commit8>)
+      2020  eeac561124754a28  orcid/xsd/record_3.0/invited-position-3.0.xsd  -> unused older XSD copy (scripts use xsd-<commit8>)
+      2295  e79fdde13cef262d  orcid/xsd/record_3.0/keyword-3.0.xsd  -> unused older XSD copy (scripts use xsd-<commit8>)
+      1944  30c24b5ddbfc9dad  orcid/xsd/record_3.0/membership-3.0.xsd  -> unused older XSD copy (scripts use xsd-<commit8>)
+      2572  57da739d07fdde69  orcid/xsd/record_3.0/other-name-3.0.xsd  -> unused older XSD copy (scripts use xsd-<commit8>)
+     12614  9900c557c79286a1  orcid/xsd/record_3.0/peer-review-3.0.xsd  -> unused older XSD copy (scripts use xsd-<commit8>)
+      3593  d1fd227f58f571ba  orcid/xsd/record_3.0/person-3.0.xsd  -> unused older XSD copy (scripts use xsd-<commit8>)
+      2183  b557165a614cb599  orcid/xsd/record_3.0/person-external-identifier-3.0.xsd  -> unused older XSD copy (scripts use xsd-<commit8>)
+      5638  2a5e8fda0e76d525  orcid/xsd/record_3.0/personal-details-3.0.xsd  -> unused older XSD copy (scripts use xsd-<commit8>)
+      1740  a013dddda8329ffa  orcid/xsd/record_3.0/preferences-3.0.xsd  -> unused older XSD copy (scripts use xsd-<commit8>)
+      1954  0bc89516fbb6bf3b  orcid/xsd/record_3.0/qualification-3.0.xsd  -> unused older XSD copy (scripts use xsd-<commit8>)
+      3951  3943b7b2a39ab006  orcid/xsd/record_3.0/record-3.0.xsd  -> unused older XSD copy (scripts use xsd-<commit8>)
+      5980  9939d18bbf795c23  orcid/xsd/record_3.0/research-resource-3.0.xsd  -> unused older XSD copy (scripts use xsd-<commit8>)
+      2982  79c59811bcbfb1ed  orcid/xsd/record_3.0/researcher-url-3.0.xsd  -> unused older XSD copy (scripts use xsd-<commit8>)
+      1846  d570334986a9c45d  orcid/xsd/record_3.0/service-3.0.xsd  -> unused older XSD copy (scripts use xsd-<commit8>)
+     10402  a13a38738032b32f  orcid/xsd/record_3.0/work-3.0.xsd  -> unused older XSD copy (scripts use xsd-<commit8>)
+files: 68 bytes: 46046225
+Counter({'NEEDED': 25, 'unused older XSD copy': 25, 'same name as committed file but DIFFERENT bytes': 11, 'no committed counterpart': 3, 'byte-identical to committed datasets/samples/crossref/crossref-works-sample.jsonl': 1, 'byte-identical to committed datasets/samples/dblp/dblp-2026-11-01-sample-dois.txt': 1, 'byte-identical to committed datasets/samples/dblp/dblp-2026-11-01-sample.xml': 1, 'regenerable large real-data extract': 1})

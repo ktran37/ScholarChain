@@ -1,0 +1,430 @@
+{
+  "dataset": "dblp",
+  "inventory": {
+    "input": "datasets/samples/dblp/dblp-2026-11-01-sample.xml",
+    "input_sha256": "7c74327ae5b507746a8ce5cb5a5cb0795540ce21228063bc68aa50f1cc4a27e8",
+    "record_elements": {
+      "article": {
+        "attributes": {
+          "key": 3,
+          "mdate": 3,
+          "publtype": 3
+        },
+        "children": {
+          "title": {
+            "attributes_seen": {},
+            "occurrences": 3,
+            "records_with": 3
+          }
+        },
+        "records": 3
+      },
+      "book": {
+        "attributes": {
+          "key": 6,
+          "mdate": 6
+        },
+        "children": {
+          "author": {
+            "attributes_seen": {
+              "orcid": 1
+            },
+            "occurrences": 5,
+            "records_with": 2
+          },
+          "booktitle": {
+            "attributes_seen": {},
+            "occurrences": 2,
+            "records_with": 2
+          },
+          "editor": {
+            "attributes_seen": {},
+            "occurrences": 8,
+            "records_with": 4
+          },
+          "ee": {
+            "attributes_seen": {},
+            "occurrences": 9,
+            "records_with": 6
+          },
+          "isbn": {
+            "attributes_seen": {},
+            "occurrences": 8,
+            "records_with": 5
+          },
+          "publisher": {
+            "attributes_seen": {},
+            "occurrences": 6,
+            "records_with": 6
+          },
+          "series": {
+            "attributes_seen": {
+              "href": 3
+            },
+            "occurrences": 3,
+            "records_with": 3
+          },
+          "title": {
+            "attributes_seen": {},
+            "occurrences": 6,
+            "records_with": 6
+          },
+          "url": {
+            "attributes_seen": {},
+            "occurrences": 4,
+            "records_with": 4
+          },
+          "volume": {
+            "attributes_seen": {},
+            "occurrences": 1,
+            "records_with": 1
+          },
+          "year": {
+            "attributes_seen": {},
+            "occurrences": 6,
+            "records_with": 6
+          }
+        },
+        "records": 6
+      },
+      "data": {
+        "attributes": {
+          "key": 3,
+          "mdate": 3,
+          "publtype": 2
+        },
+        "children": {
+          "author": {
+            "attributes_seen": {
+              "orcid": 9
+            },
+            "occurrences": 9,
+            "records_with": 3
+          },
+          "ee": {
+            "attributes_seen": {
+              "type": 3
+            },
+            "occurrences": 3,
+            "records_with": 3
+          },
+          "month": {
+            "attributes_seen": {},
+            "occurrences": 3,
+            "records_with": 3
+          },
+          "publisher": {
+            "attributes_seen": {},
+            "occurrences": 3,
+            "records_with": 3
+          },
+          "rel": {
+            "attributes_seen": {
+              "label": 3,
+              "sort": 3,
+              "type": 3,
+              "uri": 3
+            },
+            "occurrences": 3,
+            "records_with": 3
+          },
+          "stream": {
+            "attributes_seen": {},
+            "occurrences": 3,
+            "records_with": 3
+          },
+          "title": {
+            "attributes_seen": {},
+            "occurrences": 3,
+            "records_with": 3
+          },
+          "year": {
+            "attributes_seen": {},
+            "occurrences": 3,
+            "records_with": 3
+          }
+        },
+        "records": 3
+      },
+      "incollection": {
+        "attributes": {
+          "key": 6,
+          "mdate": 6,
+          "publtype": 3
+        },
+        "children": {
+          "author": {
+            "attributes_seen": {
+              "orcid": 3
+            },
+            "occurrences": 8,
+            "records_with": 4
+          },
+          "booktitle": {
+            "attributes_seen": {},
+            "occurrences": 6,
+            "records_with": 6
+          },
+          "crossref": {
+            "attributes_seen": {},
+            "occurrences": 3,
+            "records_with": 3
+          },
+          "ee": {
+            "attributes_seen": {},
+            "occurrences": 6,
+            "records_with": 6
+          },
+          "pages": {
+            "attributes_seen": {},
+            "occurrences": 6,
+            "records_with": 6
+          },
+          "title": {
+            "attributes_seen": {},
+            "occurrences": 6,
+            "records_with": 6
+          },
+          "url": {
+            "attributes_seen": {},
+            "occurrences": 6,
+            "records_with": 6
+          },
+          "year": {
+            "attributes_seen": {},
+            "occurrences": 6,
+            "records_with": 6
+          }
+        },
+        "records": 6
+      },
+      "inproceedings": {
+        "attributes": {
+          "key": 44,
+          "mdate": 44
+        },
+        "children": {
+          "author": {
+            "attributes_seen": {
+              "orcid": 32
+            },
+            "occurrences": 159,
+            "records_with": 44
+          },
+          "booktitle": {
+            "attributes_seen": {},
+            "occurrences": 44,
+            "records_with": 44
+          },
+          "crossref": {
+            "attributes_seen": {},
+            "occurrences": 44,
+            "records_with": 44
+          },
+          "ee": {
+            "attributes_seen": {},
+            "occurrences": 51,
+            "records_with": 44
+          },
+          "pages": {
+            "attributes_seen": {},
+            "occurrences": 43,
+            "records_with": 43
+          },
+          "stream": {
+            "attributes_seen": {},
+            "occurrences": 2,
+            "records_with": 2
+          },
+          "title": {
+            "attributes_seen": {},
+            "occurrences": 44,
+            "records_with": 44
+          },
+          "url": {
+            "attributes_seen": {},
+            "occurrences": 44,
+            "records_with": 44
+          },
+          "year": {
+            "attributes_seen": {},
+            "occurrences": 44,
+            "records_with": 44
+          }
+        },
+        "records": 44
+      },
+      "mastersthesis": {
+        "attributes": {
+          "key": 3,
+          "mdate": 3
+        },
+        "children": {
+          "author": {
+            "attributes_seen": {},
+            "occurrences": 3,
+            "records_with": 3
+          },
+          "ee": {
+            "attributes_seen": {
+              "type": 2
+            },
+            "occurrences": 2,
+            "records_with": 2
+          },
+          "school": {
+            "attributes_seen": {},
+            "occurrences": 3,
+            "records_with": 3
+          },
+          "title": {
+            "attributes_seen": {},
+            "occurrences": 3,
+            "records_with": 3
+          },
+          "year": {
+            "attributes_seen": {},
+            "occurrences": 3,
+            "records_with": 3
+          }
+        },
+        "records": 3
+      },
+      "phdthesis": {
+        "attributes": {
+          "key": 3,
+          "mdate": 3
+        },
+        "children": {
+          "author": {
+            "attributes_seen": {
+              "orcid": 1
+            },
+            "occurrences": 3,
+            "records_with": 3
+          },
+          "ee": {
+            "attributes_seen": {},
+            "occurrences": 11,
+            "records_with": 3
+          },
+          "isbn": {
+            "attributes_seen": {},
+            "occurrences": 5,
+            "records_with": 3
+          },
+          "note": {
+            "attributes_seen": {
+              "type": 1
+            },
+            "occurrences": 1,
+            "records_with": 1
+          },
+          "pages": {
+            "attributes_seen": {},
+            "occurrences": 3,
+            "records_with": 3
+          },
+          "publisher": {
+            "attributes_seen": {},
+            "occurrences": 3,
+            "records_with": 3
+          },
+          "school": {
+            "attributes_seen": {},
+            "occurrences": 3,
+            "records_with": 3
+          },
+          "series": {
+            "attributes_seen": {
+              "href": 3
+            },
+            "occurrences": 3,
+            "records_with": 3
+          },
+          "title": {
+            "attributes_seen": {},
+            "occurrences": 3,
+            "records_with": 3
+          },
+          "volume": {
+            "attributes_seen": {},
+            "occurrences": 3,
+            "records_with": 3
+          },
+          "year": {
+            "attributes_seen": {},
+            "occurrences": 3,
+            "records_with": 3
+          }
+        },
+        "records": 3
+      },
+      "proceedings": {
+        "attributes": {
+          "key": 8,
+          "mdate": 8
+        },
+        "children": {
+          "booktitle": {
+            "attributes_seen": {},
+            "occurrences": 4,
+            "records_with": 4
+          },
+          "editor": {
+            "attributes_seen": {
+              "orcid": 8
+            },
+            "occurrences": 17,
+            "records_with": 8
+          },
+          "ee": {
+            "attributes_seen": {},
+            "occurrences": 8,
+            "records_with": 8
+          },
+          "isbn": {
+            "attributes_seen": {},
+            "occurrences": 10,
+            "records_with": 8
+          },
+          "publisher": {
+            "attributes_seen": {},
+            "occurrences": 8,
+            "records_with": 8
+          },
+          "series": {
+            "attributes_seen": {
+              "href": 3
+            },
+            "occurrences": 3,
+            "records_with": 3
+          },
+          "title": {
+            "attributes_seen": {},
+            "occurrences": 8,
+            "records_with": 8
+          },
+          "url": {
+            "attributes_seen": {},
+            "occurrences": 8,
+            "records_with": 8
+          },
+          "volume": {
+            "attributes_seen": {},
+            "occurrences": 3,
+            "records_with": 3
+          },
+          "year": {
+            "attributes_seen": {},
+            "occurrences": 8,
+            "records_with": 8
+          }
+        },
+        "records": 8
+      }
+    }
+  },
+  "rule_version": "observed-fields/1",
+  "scope": "fields observed in the committed SAMPLE only; not dataset-wide statistics"
+}

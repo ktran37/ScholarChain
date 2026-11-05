@@ -1,0 +1,813 @@
+{
+  "dataset": "crossref",
+  "inventory": {
+    "works": {
+      "input": "datasets/samples/crossref/crossref-works-sample.jsonl",
+      "input_sha256": "fff0caf73f83d782535f968a281277b46264e73ccdbe228726720ffe2b035db6",
+      "max_depth": 3,
+      "paths": {
+        "DOI": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "URL": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "aliases": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 1
+        },
+        "aliases[]": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 1
+        },
+        "alternative-id": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 20
+        },
+        "alternative-id[]": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 20
+        },
+        "assertion": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 20
+        },
+        "assertion[]": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 20
+        },
+        "assertion[].group": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 20
+        },
+        "assertion[].label": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 20
+        },
+        "assertion[].name": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 20
+        },
+        "assertion[].order": {
+          "json_types": [
+            "integer"
+          ],
+          "records_with_path": 20
+        },
+        "assertion[].value": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 20
+        },
+        "author": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 40
+        },
+        "author[]": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 40
+        },
+        "author[].ORCID": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 4
+        },
+        "author[].affiliation": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 40
+        },
+        "author[].authenticated-orcid": {
+          "json_types": [
+            "boolean"
+          ],
+          "records_with_path": 4
+        },
+        "author[].family": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "author[].given": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "author[].role": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 40
+        },
+        "author[].sequence": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "chair": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 1
+        },
+        "chair[]": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 1
+        },
+        "chair[].affiliation": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 1
+        },
+        "chair[].family": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 1
+        },
+        "chair[].given": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 1
+        },
+        "chair[].role": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 1
+        },
+        "chair[].sequence": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 1
+        },
+        "container-title": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 40
+        },
+        "container-title[]": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "content-domain": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 40
+        },
+        "content-domain.crossmark-restriction": {
+          "json_types": [
+            "boolean"
+          ],
+          "records_with_path": 40
+        },
+        "content-domain.domain": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 40
+        },
+        "content-domain.domain[]": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 20
+        },
+        "created": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 40
+        },
+        "created.date-parts": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 40
+        },
+        "created.date-parts[]": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 40
+        },
+        "created.date-time": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "created.timestamp": {
+          "json_types": [
+            "integer"
+          ],
+          "records_with_path": 40
+        },
+        "deposited": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 40
+        },
+        "deposited.date-parts": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 40
+        },
+        "deposited.date-parts[]": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 40
+        },
+        "deposited.date-time": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "deposited.timestamp": {
+          "json_types": [
+            "integer"
+          ],
+          "records_with_path": 40
+        },
+        "event": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 40
+        },
+        "event.acronym": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 34
+        },
+        "event.end": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 17
+        },
+        "event.end.date-parts": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 17
+        },
+        "event.location": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "event.name": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "event.number": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 10
+        },
+        "event.sponsor": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 34
+        },
+        "event.sponsor[]": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 34
+        },
+        "event.start": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 20
+        },
+        "event.start.date-parts": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 20
+        },
+        "funder": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 8
+        },
+        "funder[]": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 8
+        },
+        "funder[].DOI": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 6
+        },
+        "funder[].award": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 5
+        },
+        "funder[].award-info": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 5
+        },
+        "funder[].doi-asserted-by": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 6
+        },
+        "funder[].id": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 6
+        },
+        "funder[].name": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 8
+        },
+        "indexed": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 40
+        },
+        "indexed.date-parts": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 40
+        },
+        "indexed.date-parts[]": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 40
+        },
+        "indexed.date-time": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "indexed.timestamp": {
+          "json_types": [
+            "integer"
+          ],
+          "records_with_path": 40
+        },
+        "indexed.version": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 37
+        },
+        "is-referenced-by-count": {
+          "json_types": [
+            "integer"
+          ],
+          "records_with_path": 40
+        },
+        "issued": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 40
+        },
+        "issued.date-parts": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 40
+        },
+        "issued.date-parts[]": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 40
+        },
+        "license": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 37
+        },
+        "license[]": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 37
+        },
+        "license[].URL": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 37
+        },
+        "license[].content-version": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 37
+        },
+        "license[].delay-in-days": {
+          "json_types": [
+            "integer"
+          ],
+          "records_with_path": 37
+        },
+        "license[].start": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 37
+        },
+        "link": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 40
+        },
+        "link[]": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 40
+        },
+        "link[].URL": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "link[].content-type": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "link[].content-version": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "link[].intended-application": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "member": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "original-title": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 40
+        },
+        "page": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "prefix": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "proceedings-subject": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 12
+        },
+        "published": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 40
+        },
+        "published-online": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 20
+        },
+        "published-online.date-parts": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 20
+        },
+        "published-online.date-parts[]": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 20
+        },
+        "published-print": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 40
+        },
+        "published-print.date-parts": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 40
+        },
+        "published-print.date-parts[]": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 40
+        },
+        "published.date-parts": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 40
+        },
+        "published.date-parts[]": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 40
+        },
+        "publisher": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "publisher-location": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 34
+        },
+        "reference": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 26
+        },
+        "reference-count": {
+          "json_types": [
+            "integer"
+          ],
+          "records_with_path": 40
+        },
+        "reference[]": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 26
+        },
+        "reference[].DOI": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 26
+        },
+        "reference[].article-title": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 10
+        },
+        "reference[].author": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 25
+        },
+        "reference[].doi-asserted-by": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 26
+        },
+        "reference[].first-page": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 14
+        },
+        "reference[].issue": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 3
+        },
+        "reference[].journal-title": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 10
+        },
+        "reference[].key": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 26
+        },
+        "reference[].unstructured": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 17
+        },
+        "reference[].volume": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 9
+        },
+        "reference[].volume-title": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 22
+        },
+        "reference[].year": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 24
+        },
+        "references-count": {
+          "json_types": [
+            "integer"
+          ],
+          "records_with_path": 40
+        },
+        "relation": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 40
+        },
+        "resource": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 40
+        },
+        "resource.primary": {
+          "json_types": [
+            "object"
+          ],
+          "records_with_path": 40
+        },
+        "resource.primary.URL": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "score": {
+          "json_types": [
+            "integer"
+          ],
+          "records_with_path": 40
+        },
+        "short-container-title": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 40
+        },
+        "short-title": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 40
+        },
+        "source": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "subject": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 40
+        },
+        "subtitle": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 40
+        },
+        "subtitle[]": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 6
+        },
+        "title": {
+          "json_types": [
+            "array"
+          ],
+          "records_with_path": 40
+        },
+        "title[]": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "type": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 40
+        },
+        "update-policy": {
+          "json_types": [
+            "string"
+          ],
+          "records_with_path": 20
+        }
+      },
+      "records": 40
+    }
+  },
+  "rule_version": "observed-fields/1",
+  "scope": "fields observed in the committed SAMPLE only; not dataset-wide statistics"
+}

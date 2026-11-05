@@ -30,6 +30,9 @@ object Versions {
   /** Logging implementation (Log4j 2 with the SLF4J 2 binding). Runtime scope only. */
   val log4j = "2.25.5"
 
+  /** HOCON configuration parser (Typesafe Config). Library only; Compile scope, `modules/core`. */
+  val typesafeConfig = "1.4.9"
+
   /** Build plugins. */
   val sbtAssembly = "2.5.0"
   val sbtScalafmt = "2.6.2"

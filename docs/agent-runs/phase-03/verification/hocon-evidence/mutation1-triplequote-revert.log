@@ -1,0 +1,23 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 1 Scala source to /Users/ktran/Documents/GitHub/ScholarChain1/modules/core/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.core.config.HoconDocumentParserSpec[0m started
+[91m==> X [0m[91morg.scholarchain.core.config.HoconDocumentParserSpec[0m.[91mtriple-quoted strings are rejected by the pre-scan, including the nesting bypass forms[0m [90m0.008s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/config/HoconDocumentParserSpec.scala:329 is not a readable HOCON document
+328:      assertEquals(vs.head.path, "t.conf")
+[7m329:      assert(vs.head.message.contains(tripleQuoteMessage), vs.head.message)[0m
+330:      assertNoLeak(vs, "leak-marker-xyz")
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.config.HoconDocumentParserSpec.$init$$$anonfun$29$$anonfun$1[0m[1m([0m[1mHoconDocumentParserSpec.scala[0m:[1m329[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.List.foreach[0m[90m([0m[90mList.scala[0m:[90m323[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.config.HoconDocumentParserSpec.$init$$$anonfun$29[0m[1m([0m[1mHoconDocumentParserSpec.scala[0m:[1m317[0m[1m)[0m
+[32morg.scholarchain.core.config.HoconDocumentParserSpec[0m: finished [90m0.224s[0m
+Test run [36morg.scholarchain.core.config.HoconDocumentParserSpec[0m finished: [91m1 failed[0m, 0 ignored, 44 total [90m0.233s[0m
+[error] Failed: Total 44, Failed 1, Errors 0, Passed 43
+[error] Failed tests:
+[error] 	org.scholarchain.core.config.HoconDocumentParserSpec
+[error] (core / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 2 s, completed Nov 5, 2026, 2:09:40 PM
