@@ -1,0 +1,71 @@
+## sha256 of the human's signed files (sizes)
+49a3df420c835190980796ac3676e27377cdec8cbe90c3468b735fea18d79a84  docs/agent-runs/phase-04/human-gate.md
+2b1eff5757bc86e940ff6725b860125aebd73b95754e1db6c4b61f23830ea7a9  docs/agent-runs/phase-04/human-gate-library-hadoop-hadoop-mapreduce-client-common.md
+    7701 docs/agent-runs/phase-04/human-gate.md
+    3146 docs/agent-runs/phase-04/human-gate-library-hadoop-hadoop-mapreduce-client-common.md
+   10847 total
+
+## empty files untouched
+       0 docs/agent-runs/phase-04/ratification.md
+       0 docs/agent-runs/phase-04/commit.txt
+       0 total
+
+## git diff build.sbt project/Dependencies.scala (library scope)
++//   adversarial       -> core, hadoop (test-only project, including their test helpers)
++lazy val adversarial = (project in file("tests/adversarial"))
++    name := "scholarchain-adversarial",
++  "test", // aggregated module tests, including the adversarial project
++        "storageApi, storage, rag, services, adversarial\n" +
++    adversarial
++    * docs/agent-runs/phase-04/human-gate-library-hadoop-hadoop-mapreduce-client-common.md. Scope:
++    * modules/hadoop, Provided (also available to Test; excluded from assembly).
++    "org.apache.hadoop" % "hadoop-mapreduce-client-common" % Versions.hadoop % Provided
+
+## trim uses in modules/hadoop/src/main
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/DblpRecordParser.scala:47:        (n: XNode) => DblpPerson(n.textTrimmed, n.attr("orcid").map(_.trim).filter(_.nonEmpty))
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/DblpRecordParser.scala:51:          key = root.attr("key").map(_.trim).getOrElse(""),
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/DblpRecordParser.scala:53:          title = root.child("title").map(_.text.trim.replaceAll("\\s+", " ")).getOrElse(""),
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/SourceNormalizeJob.scala:190:        if (line.trim.isEmpty) () // a blank line is not a record
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/RunConfig.scala:71:      Option.when(datasetSnapshot.trim.isEmpty || datasetSnapshot.contains("/"))(
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/RunConfig.scala:74:      Option.when(codeVersion.trim.isEmpty)("codeVersion must not be blank"),
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/RunConfig.scala:75:      Option.when(outputRoot.trim.isEmpty)("outputRoot must not be blank"),
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/SourceNormalizers.scala:37:  def bareOpenAlex(raw: String): String = OpenAlexBase.replaceFirstIn(raw.trim, "")
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/SourceNormalizers.scala:68:    val name = J.str(inst, "display_name").map(_.trim).getOrElse("")
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/SourceNormalizers.scala:70:    val rorRaw = J.str(inst, "ror").map(_.trim).filter(_.nonEmpty)
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/SourceNormalizers.scala:117:          val country = J.str(inst, "country_code").map(_.trim).filter(_.matches("^[A-Z]{2}$"))
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/SourceNormalizers.scala:143:    val named = J.str(inst, "display_name").exists(_.trim.nonEmpty)
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/SourceNormalizers.scala:146:      .map(_.trim)
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/SourceNormalizers.scala:158:      _ <- J.str(t, "display_name").map(_.trim).filter(_.nonEmpty)
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/SourceNormalizers.scala:169:    (idRaw, label.map(_.trim).filter(_.nonEmpty)) match {
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/SourceNormalizers.scala:210:          val rec = Venue(id, name.trim, norm, Map.empty, ctx.prov(SchemaVersions.Venue, id))
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/SourceNormalizers.scala:251:      val aff = (J.arr(a, "raw_affiliation_strings").collect { case ujson.Str(s) => s.trim } ++
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/SourceNormalizers.scala:252:        J.arr(a, "affiliations").flatMap(x => J.str(x, "raw_affiliation_string").map(_.trim)))
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/SourceNormalizers.scala:266:      val name = J.str(s, "display_name").map(_.trim).filter(_.nonEmpty)
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/SourceNormalizers.scala:432:    def nonBlank(s: Option[String]): Option[String] = s.map(_.trim).filter(_.nonEmpty)
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/SourceNormalizers.scala:474:            .collect { case ujson.Str(s) => s.trim }
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/SourceNormalizers.scala:534:        // not String.trim: it would drop an edge NUL/control char before core Doi.canonical
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/SourceNormalizers.scala:544:                .map(_.trim)
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/SourceNormalizers.scala:550:                .flatMap(x => J.str(x, "name").map(_.trim))
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/SourceNormalizers.scala:615:            val ownerName = credit.getOrElse(s"$givenNames $family".trim)
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/XmlRecordInputFormat.scala:93:      .map(_.split(",").map(_.trim).filter(_.nonEmpty).toSet)
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/DblpMapLogic.scala:63:      val yearRaw = rec.year.map(_.trim).filter(_.nonEmpty)
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/DblpMapLogic.scala:80:        name <- rec.venue.filter(_.trim.nonEmpty)
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/DblpMapLogic.scala:85:            if (folded.trim.isEmpty) None
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/BlockingLogic.scala:224:      val aff = a.affiliationRaw.map(_.split(';').head.trim).map(TextNorm.fold).getOrElse("")
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/Records.scala:165:    val title = in.title.trim
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/Records.scala:276:    val raw = m.rawName.trim
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/Records.scala:330:            m.affiliationRaw.map(_.trim).filter(_.nonEmpty),
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/TextNorm.scala:80:      sb.toString.trim
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/TextNorm.scala:90:    if (raw == null) "" else HomonymSuffix.replaceFirstIn(raw.trim, "")
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/TextNorm.scala:98:      case Array(family, givenNames) if family.trim.nonEmpty && givenNames.trim.nonEmpty =>
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/TextNorm.scala:99:        givenNames.trim + " " + family.trim
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/JobSupport.scala:213:  def splitPaths(value: String): Seq[String] = value.split(',').toSeq.map(_.trim).filter(_.nonEmpty)
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/Identifiers.scala:19:      val bare = Prefix.replaceFirstIn(raw.trim, "").toLowerCase(Locale.ROOT)
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/Identifiers.scala:43:    raw.map(_.trim).filter(_.nonEmpty) match {
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/Identifiers.scala:61:    Option(url).map(_.trim).collect { case Url(id) => id }.filter(valid)
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/Identifiers.scala:86:    * Unlike `String.trim`, a NUL or other control char makes the value non-blank, so it reaches
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/Identifiers.scala:100:    s != null && s.trim.toLowerCase(Locale.ROOT).matches("^(?:https?://(?:dx\\.)?doi\\.org/).+")
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/SecureXml.scala:67:  def textTrimmed: String = text.trim
+
+## staged
+       0

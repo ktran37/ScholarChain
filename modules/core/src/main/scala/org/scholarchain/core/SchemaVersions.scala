@@ -33,12 +33,15 @@ object SchemaVersions {
   val CanonicalResearcher: SchemaVersion = only("researcher-v1")
   val AuthorshipRecord: SchemaVersion = only("authorship-v1")
   val PublicationTeam: SchemaVersion = only("publication-team-v1")
-  val CoauthorPairCandidate: SchemaVersion = only("coauthor-pair-candidate-v1")
+  val CoauthorPairCandidate: SchemaVersion = only("coauthor-pair-candidate-v2")
   val CoauthorEdge: SchemaVersion = only("coauthor-edge-v1")
   val ResearcherMetrics: SchemaVersion = only("researcher-metrics-v1")
   val Venue: SchemaVersion = only("venue-v1")
   val Institution: SchemaVersion = only("institution-v1")
   val Topic: SchemaVersion = only("topic-v1")
+  val MatchCandidate: SchemaVersion = only("match-candidate-v1")
+  val WorkTopicLink: SchemaVersion = only("work-topic-link-v1")
+  val AuthorEnrichment: SchemaVersion = only("author-enrichment-v1")
   val MatchDecision: SchemaVersion = only("match-decision-v1")
   val GraphNode: SchemaVersion = only("graph-node-v1")
   val GraphEdge: SchemaVersion = only("graph-edge-v1")
@@ -63,6 +66,9 @@ object SchemaVersions {
     Venue,
     Institution,
     Topic,
+    MatchCandidate,
+    WorkTopicLink,
+    AuthorEnrichment,
     MatchDecision,
     GraphNode,
     GraphEdge,

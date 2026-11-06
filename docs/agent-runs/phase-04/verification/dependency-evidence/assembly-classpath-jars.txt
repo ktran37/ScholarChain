@@ -1,0 +1,13 @@
+config-1.4.9.jar
+geny_3-1.1.1.jar
+log4j-api-2.25.5.jar
+log4j-core-2.25.5.jar
+log4j-slf4j2-impl-2.25.5.jar
+scala-library-2.13.18.jar
+scala3-library_3-3.3.9.jar
+slf4j-api-2.0.17.jar
+ujson_3-4.4.3.jar
+upack_3-4.4.3.jar
+upickle-core_3-4.4.3.jar
+upickle-implicits_3-4.4.3.jar
+upickle_3-4.4.3.jar

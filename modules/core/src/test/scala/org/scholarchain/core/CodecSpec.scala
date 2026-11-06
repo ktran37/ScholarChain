@@ -398,6 +398,12 @@ class CodecSpec extends FunSuite with TestSupport {
       SchemaVersions.CoauthorPairCandidate.current
     )
     assertEquals(coauthorEdge.provenance.schemaVersion, SchemaVersions.CoauthorEdge.current)
+    assertEquals(matchCandidate.provenance.schemaVersion, SchemaVersions.MatchCandidate.current)
+    assertEquals(workTopicLink.provenance.schemaVersion, SchemaVersions.WorkTopicLink.current)
+    assertEquals(
+      authorEnrichment.provenance.schemaVersion,
+      SchemaVersions.AuthorEnrichment.current
+    )
     assertEquals(metrics.provenance.schemaVersion, SchemaVersions.ResearcherMetrics.current)
     assertEquals(venue.provenance.schemaVersion, SchemaVersions.Venue.current)
     assertEquals(institution.provenance.schemaVersion, SchemaVersions.Institution.current)

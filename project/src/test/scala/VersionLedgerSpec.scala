@@ -434,7 +434,8 @@ class VersionLedgerSpec extends FunSuite {
     "storageApi",
     "storage",
     "rag",
-    "services"
+    "services",
+    "adversarial"
   )
 
   /** The module graph from CLAUDE.md. rag depends on storageApi only, never on storage. */
@@ -446,7 +447,8 @@ class VersionLedgerSpec extends FunSuite {
     "storageApi" -> Set("core"),
     "storage" -> Set("core", "storageApi"),
     "rag" -> Set("core", "storageApi"),
-    "services" -> Set("core", "rag")
+    "services" -> Set("core", "rag"),
+    "adversarial" -> Set("core", "hadoop")
   )
 
   /** Each module's `lazy val` block, as (name, every `.dependsOn(...)` argument list in it). */
@@ -456,7 +458,8 @@ class VersionLedgerSpec extends FunSuite {
       .toList
       .drop(1)
       .flatMap { chunk =>
-        val header = """^(\w+)\s*=\s*\(project in file\("modules/[^"]+"\)\)""".r
+        val header =
+          """^(\w+)\s*=\s*\(project in file\("(?:modules/[^"]+|tests/adversarial)"\)\)""".r
         header.findFirstMatchIn(chunk).map { h =>
           val calls = """\.dependsOn\(([^)]*)\)""".r
             .findAllMatchIn(chunk)
@@ -469,7 +472,7 @@ class VersionLedgerSpec extends FunSuite {
   /** Each module's dependsOn set: the union of every `.dependsOn(...)` in its block. */
   private def projectEdges(text: String): Map[String, Set[String]] =
     moduleBlocks(text).map { case (name, calls) =>
-      name -> calls.flatMap(_.split(",").map(_.trim).filter(_.nonEmpty)).toSet
+      name -> calls.flatMap(_.split(",").map(_.split("%")(0).trim).filter(_.nonEmpty)).toSet
     }.toMap
 
   private def checkEdges(text: String): List[String] = {
@@ -764,12 +767,20 @@ class VersionLedgerSpec extends FunSuite {
         problemsWhen(
           Seq(
             (names.sorted != moduleNames.sorted) ->
-              s"root .aggregate must list exactly the eight modules, found $names"
+              s"root .aggregate must list exactly the nine projects, found $names"
           )
         )
       case other =>
         List(s"expected exactly one root .aggregate(...), found ${other.size}")
     }
+  }
+
+  private def aggregateText(text: String): String =
+    """\.aggregate\([^)]*\)""".r.findFirstIn(text).get
+
+  private def mutateAggregate(from: String, to: String): String = {
+    val aggregate = aggregateText(buildText)
+    mutate(buildText, aggregate, mutate(aggregate, from, to))
   }
 
   // ---- Dependency scopes and the single JSON library and test framework -------------------------
@@ -799,6 +810,7 @@ class VersionLedgerSpec extends FunSuite {
   private val expectedScopes: Map[String, String] = Map(
     "hadoop-common" -> "Provided",
     "hadoop-mapreduce-client-core" -> "Provided",
+    "hadoop-mapreduce-client-common" -> "Provided",
     "spark-core" -> "Provided",
     "spark-sql" -> "Provided",
     "log4j-core" -> "Runtime",
@@ -973,6 +985,32 @@ class VersionLedgerSpec extends FunSuite {
     assertEquals(checkEdges(buildText), Nil)
   }
 
+  test("adversarial tests are aggregated with test helpers, Hadoop APIs and bounded heap") {
+    val block = liveText(buildText).split("lazy val ").find(_.startsWith("adversarial ")).get
+    assert(block.contains("core % \"compile->compile;test->test\""))
+    assert(block.contains("hadoop % \"compile->compile;test->test\""))
+    assert(block.contains("libraryDependencies ++= Seq(hadoopCommon, hadoopMapReduce)"))
+    assert(block.contains("Test / javaOptions += \"-Xmx3g\""))
+    assert(block.contains("Test / parallelExecution := false"))
+    val removed = mutateAggregate("adversarial", "")
+    assert(checkAggregate(removed).nonEmpty, "adversarial missing from aggregate was accepted")
+  }
+
+  test("the approved local runner uses the Hadoop version and is wired only into hadoop") {
+    val declared =
+      dependencies(dependenciesText).filter(_.artifact == "hadoop-mapreduce-client-common")
+    assertEquals(
+      declared.map(d => (d.org, d.version, d.scope)),
+      List(("org.apache.hadoop", "Versions.hadoop", "Provided"))
+    )
+    val live = liveText(buildText)
+    assertEquals("Dependencies\\.hadoopMapReduceClientCommon".r.findAllIn(live).size, 1)
+    val block = live.split("lazy val ").find(_.startsWith("hadoop ")).get
+    assert(block.contains("Dependencies.hadoopMapReduceClientCommon"))
+    val removedScope = mutate(dependenciesText, "Versions.hadoop % Provided", "Versions.hadoop")
+    assert(dependencyProblems(buildText, removedScope).nonEmpty)
+  }
+
   // ---- project/Dependencies.scala (library coordinates only, Versions.* only) -----------------
 
   /** Problems in Dependencies.scala: no quoted version literal, no plugin, no floating marker. */
@@ -1061,9 +1099,7 @@ class VersionLedgerSpec extends FunSuite {
   }
 
   test("negative: a dependsOn inserted into the root block is rejected") {
-    val aggregate =
-      "  .aggregate(core, hadoop, entityResolution, sparkAnalytics, storageApi, storage, rag, " +
-        "services)"
+    val aggregate = aggregateText(buildText)
     val inRoot = mutate(
       buildText,
       aggregate,
@@ -1073,7 +1109,7 @@ class VersionLedgerSpec extends FunSuite {
   }
 
   test("negative: a module missing from the aggregate is rejected") {
-    val noStorageApi = mutate(buildText, "storageApi, storage, rag", "storage, rag")
+    val noStorageApi = mutateAggregate("storageApi,", "")
     assert(checkAggregate(noStorageApi).nonEmpty, "storageApi missing from aggregate was accepted")
   }
 
@@ -1115,7 +1151,7 @@ class VersionLedgerSpec extends FunSuite {
     assertEquals(checkRegistration(buildText), Nil)
   }
 
-  test("the root aggregates exactly the eight modules, by identifier") {
+  test("the root aggregates exactly the nine projects, by identifier") {
     assertEquals(checkAggregate(buildText), Nil)
   }
 
@@ -1186,9 +1222,9 @@ class VersionLedgerSpec extends FunSuite {
   }
 
   test("negative: aggregate rejects a missing module and a near-miss identifier") {
-    val missingRag = mutate(buildText, "storage, rag, services)", "storage, services)")
+    val missingRag = mutateAggregate("rag,", "")
     assert(checkAggregate(missingRag).nonEmpty, "missing module was accepted")
-    val nearMiss = mutate(buildText, "storage, rag, services)", "storage, ragx, services)")
+    val nearMiss = mutateAggregate("rag,", "ragx,")
     assert(checkAggregate(nearMiss).nonEmpty, "near-miss identifier was accepted")
   }
 }

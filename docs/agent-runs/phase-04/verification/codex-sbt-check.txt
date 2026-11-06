@@ -1,0 +1,195 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] scalafmt: Formatting 3 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1/modules/core)...
+[info] scalafmt: Reformatted 1 Scala sources
+[success] Total time: 1 s, completed Nov 5, 2026, 11:08:36 PM
+[info] scalafmt: Formatting 4 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1/modules/core)...
+[info] scalafmt: Reformatted 2 Scala sources
+[success] Total time: 0 s, completed Nov 5, 2026, 11:08:36 PM
+[info] scalafmt: Formatting 1 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1/modules/hadoop)...
+[success] Total time: 0 s, completed Nov 5, 2026, 11:08:36 PM
+[info] scalafmt: Formatting 4 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1/modules/hadoop)...
+[info] scalafmt: Reformatted 2 Scala sources
+[success] Total time: 0 s, completed Nov 5, 2026, 11:08:36 PM
+[info] scalafmt: Formatting 9 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1/tests/adversarial)...
+[info] scalafmt: Reformatted 3 Scala sources
+[success] Total time: 0 s, completed Nov 5, 2026, 11:08:37 PM
+[success] Total time: 0 s, completed Nov 5, 2026, 11:08:37 PM
+[info] scalafmt: Checking 4 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1)...
+[info] scalafmt: Checking 2 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1)...
+[success] Total time: 0 s, completed Nov 5, 2026, 11:08:37 PM
+[info] compiling 1 Scala source to /Users/ktran/Documents/GitHub/ScholarChain1/modules/core/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 6 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/modules/core/target/scala-3.3.9/test-classes ...
+[info] compiling 4 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/modules/hadoop/target/scala-3.3.9/test-classes ...
+[info] done compiling
+[info] done compiling
+[info] compiling 9 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/tests/adversarial/target/scala-3.3.9/test-classes ...
+[info] done compiling
+[success] Total time: 8 s, completed Nov 5, 2026, 11:08:45 PM
+Test run org.scholarchain.core.PairPositionSpec started
+org.scholarchain.core.PairPositionSpec: finished 0.102s
+Test run org.scholarchain.core.PairPositionSpec finished: 0 failed, 0 ignored, 3 total 0.109s
+Test run org.scholarchain.core.MatchCandidateSpec started
+org.scholarchain.core.MatchCandidateSpec: finished 0.035s
+Test run org.scholarchain.core.MatchCandidateSpec finished: 0 failed, 0 ignored, 26 total 0.036s
+Test run org.scholarchain.core.StableIdsSpec started
+org.scholarchain.core.StableIdsSpec: finished 0.037s
+Test run org.scholarchain.core.StableIdsSpec finished: 0 failed, 0 ignored, 44 total 0.037s
+Test run org.scholarchain.core.LocaleSpec started
+org.scholarchain.core.LocaleSpec: finished 0.007s
+Test run org.scholarchain.core.LocaleSpec finished: 0 failed, 0 ignored, 5 total 0.008s
+Test run org.scholarchain.core.config.ConfigSchemaSpec started
+org.scholarchain.core.config.ConfigSchemaSpec: finished 0.008s
+Test run org.scholarchain.core.config.ConfigSchemaSpec finished: 0 failed, 0 ignored, 7 total 0.009s
+Test run org.scholarchain.core.config.ConfigLoaderSpec started
+org.scholarchain.core.config.ConfigLoaderSpec: finished 0.051s
+Test run org.scholarchain.core.config.ConfigLoaderSpec finished: 0 failed, 0 ignored, 13 total 0.051s
+Test run org.scholarchain.core.TimeWindowSpec started
+org.scholarchain.core.TimeWindowSpec: finished 0.002s
+Test run org.scholarchain.core.TimeWindowSpec finished: 0 failed, 0 ignored, 9 total 0.002s
+Test run org.scholarchain.core.ValidationSpec started
+org.scholarchain.core.ValidationSpec: finished 0.117s
+Test run org.scholarchain.core.ValidationSpec finished: 0 failed, 0 ignored, 227 total 0.117s
+Test run org.scholarchain.core.NullPrimitiveSpec started
+org.scholarchain.core.NullPrimitiveSpec: finished 0.082s
+Test run org.scholarchain.core.NullPrimitiveSpec finished: 0 failed, 0 ignored, 12 total 0.082s
+Test run org.scholarchain.core.PercentSpec started
+org.scholarchain.core.PercentSpec: finished 0.003s
+Test run org.scholarchain.core.PercentSpec finished: 0 failed, 0 ignored, 10 total 0.003s
+Test run org.scholarchain.core.NodeIdSpec started
+org.scholarchain.core.NodeIdSpec: finished 0.011s
+Test run org.scholarchain.core.NodeIdSpec finished: 0 failed, 0 ignored, 21 total 0.011s
+Test run org.scholarchain.core.PairOrderSpec started
+org.scholarchain.core.PairOrderSpec: finished 0.001s
+Test run org.scholarchain.core.PairOrderSpec finished: 0 failed, 0 ignored, 7 total 0.001s
+Test run org.scholarchain.core.CodecSpec started
+org.scholarchain.core.CodecSpec: finished 0.013s
+Test run org.scholarchain.core.CodecSpec finished: 0 failed, 0 ignored, 53 total 0.013s
+Test run org.scholarchain.core.RorIdSpec started
+org.scholarchain.core.RorIdSpec: finished 0.098s
+Test run org.scholarchain.core.RorIdSpec finished: 0 failed, 0 ignored, 18 total 0.098s
+Test run org.scholarchain.core.config.HoconDocumentParserSpec started
+org.scholarchain.core.config.HoconDocumentParserSpec: finished 0.124s
+Test run org.scholarchain.core.config.HoconDocumentParserSpec finished: 0 failed, 0 ignored, 44 total 0.124s
+Test run org.scholarchain.core.NewContractsSpec started
+org.scholarchain.core.NewContractsSpec: finished 0.006s
+Test run org.scholarchain.core.NewContractsSpec finished: 0 failed, 0 ignored, 16 total 0.006s
+Test run org.scholarchain.core.DoiSpec started
+org.scholarchain.core.DoiSpec: finished 0.004s
+Test run org.scholarchain.core.DoiSpec finished: 0 failed, 0 ignored, 10 total 0.004s
+Test run org.scholarchain.core.config.ConfigResolverSpec started
+org.scholarchain.core.config.ConfigResolverSpec: finished 0.056s
+Test run org.scholarchain.core.config.ConfigResolverSpec finished: 0 failed, 0 ignored, 48 total 0.056s
+Test run org.scholarchain.core.ContractWireSpec started
+org.scholarchain.core.ContractWireSpec: finished 0.005s
+Test run org.scholarchain.core.ContractWireSpec finished: 0 failed, 0 ignored, 24 total 0.005s
+Test run org.scholarchain.hadoop.RepairPassSpec started
+org.scholarchain.hadoop.RepairPassSpec: finished 1.299s
+Test run org.scholarchain.hadoop.RepairPassSpec finished: 0 failed, 0 ignored, 30 total 1.304s
+Test run org.scholarchain.hadoop.SamplesLogicSpec started
+org.scholarchain.hadoop.SamplesLogicSpec: finished 0.204s
+Test run org.scholarchain.hadoop.SamplesLogicSpec finished: 0 failed, 0 ignored, 9 total 0.204s
+Test run org.scholarchain.hadoop.EdgeCasesSpec started
+org.scholarchain.hadoop.EdgeCasesSpec: finished 0.075s
+Test run org.scholarchain.hadoop.EdgeCasesSpec finished: 0 failed, 0 ignored, 12 total 0.075s
+Test run org.scholarchain.hadoop.IdentifierJoinLogicSpec started
+org.scholarchain.hadoop.IdentifierJoinLogicSpec: finished 0.018s
+Test run org.scholarchain.hadoop.IdentifierJoinLogicSpec finished: 0 failed, 0 ignored, 11 total 0.018s
+Test run org.scholarchain.hadoop.BoundedInputSpec started
+org.scholarchain.hadoop.BoundedInputSpec: finished 0.592s
+Test run org.scholarchain.hadoop.BoundedInputSpec finished: 0 failed, 0 ignored, 8 total 0.593s
+Test run org.scholarchain.hadoop.BlockingLogicSpec started
+org.scholarchain.hadoop.BlockingLogicSpec: finished 2.712s
+Test run org.scholarchain.hadoop.BlockingLogicSpec finished: 0 failed, 0 ignored, 16 total 2.712s
+Test run org.scholarchain.hadoop.PairExpansionSpec started
+org.scholarchain.hadoop.PairExpansionSpec: finished 0.006s
+Test run org.scholarchain.hadoop.PairExpansionSpec finished: 0 failed, 0 ignored, 7 total 0.006s
+SAMPLE-RUN observed: {"maxTeamSize":9,"largestPairExpansion":36,"largestEmittedPairsForOneWork":36,"largestBlockingGroup":{"size":4,"blockType":"NAME_INITIALS","blockKey":"borriello|g"},"oversizedBlocks":0,"peakBufferedMembersInOneReducer":4}
+SAMPLE-RUN conflicts by kind: (SAME_MENTION_DIFFERENT_IDS,2), (same-id-different-content:teams,40), (same-id-different-content:venues,1)
+SAMPLE-RUN identifier conflicts: 
+SAMPLE-RUN counters: {"dblp-extract":{"ACCEPTED":73,"CONFLICT":1,"DBLPNOTE_STUB":3,"DUPLICATE":49,"EDITORS_NOT_AUTHORS":25,"EVIDENCE_EMITTED":2,"INPUT_RECORDS":76,"MENTIONS_EMITTED":187,"REJECTED":3,"VENUES_EMITTED":5,"WORKS_EMITTED":73},"source-normalize":{"ACCEPTED":115,"AUTHOR_ENRICHMENT_EMITTED":30,"DOI_INVALID":4,"DUPLICATE":1218,"EVIDENCE_EMITTED":452,"INPUT_RECORDS":113,"INSTITUTIONS_EMITTED":239,"MENTIONS_EMITTED":313,"ROR_NORMALIZED":448,"TOPICS_EMITTED":101,"VENUES_EMITTED":28,"WORKS_EMITTED":85,"WORK_TOPIC_LINKS_EMITTED":120},"identifier-join":{"ACCEPTED":427,"CONFLICT":2,"IDENTIFIER_KEYS_SEEN":710,"IDENTIFIER_KEYS_SINGLETON":742,"IDENTIFIER_LINKS_EMITTED":121,"INPUT_RECORDS":427},"team-pair":{"AUTHOR_PAPERS_EMITTED":220,"CROSS_SOURCE_WORK":40,"EMITTED_PAIRS":370,"EMPTY_TEAM":14,"INPUT_RECORDS":158,"SELECTED_WORKS_EMITTED":86,"TEAMS_EMITTED":72},"blocking":{"ACCEPTED":86,"BLOCKING_KEYS_EMITTED":1446,"BLOCKS_SEEN":1278,"BLOCK_MEMBERS":1446,"BLOCK_SINGLETON":1124,"INPUT_RECORDS":86,"MATCH_CANDIDATES_EMITTED":133,"PAIR_DEDUP_SKIPPED":52}}
+Test run org.scholarchain.hadoop.PipelineSpec started
+org.scholarchain.hadoop.PipelineSpec: finished 12.469s
+Test run org.scholarchain.hadoop.PipelineSpec finished: 0 failed, 0 ignored, 12 total 12.47s
+Test run org.scholarchain.hadoop.GroupResolverSpec started
+org.scholarchain.hadoop.GroupResolverSpec: finished 0.02s
+Test run org.scholarchain.hadoop.GroupResolverSpec finished: 0 failed, 0 ignored, 9 total 0.02s
+Test run org.scholarchain.hadoop.RunConfigSpec started
+org.scholarchain.hadoop.RunConfigSpec: finished 0.004s
+Test run org.scholarchain.hadoop.RunConfigSpec finished: 0 failed, 0 ignored, 8 total 0.004s
+Test run org.scholarchain.hadoop.EnrichmentLinksSpec started
+org.scholarchain.hadoop.EnrichmentLinksSpec: finished 0.035s
+Test run org.scholarchain.hadoop.EnrichmentLinksSpec finished: 0 failed, 0 ignored, 8 total 0.035s
+Test run org.scholarchain.hadoop.TextNormSpec started
+org.scholarchain.hadoop.TextNormSpec: finished 0.004s
+Test run org.scholarchain.hadoop.TextNormSpec finished: 0 failed, 0 ignored, 9 total 0.004s
+Test run org.scholarchain.hadoop.XmlRecordInputFormatSpec started
+org.scholarchain.hadoop.XmlRecordInputFormatSpec: finished 0.614s
+Test run org.scholarchain.hadoop.XmlRecordInputFormatSpec finished: 0 failed, 0 ignored, 6 total 0.614s
+Test run org.scholarchain.hadoop.MapReduceHarnessSpec started
+org.scholarchain.hadoop.MapReduceHarnessSpec: finished 3.177s
+Test run org.scholarchain.hadoop.MapReduceHarnessSpec finished: 0 failed, 0 ignored, 12 total 3.177s
+Test run org.scholarchain.hadoop.StageBJobsSpec started
+org.scholarchain.hadoop.StageBJobsSpec: finished 0.009s
+Test run org.scholarchain.hadoop.StageBJobsSpec finished: 0 failed, 0 ignored, 5 total 0.009s
+Test run org.scholarchain.hadoop.LocalJobRunnerSpec started
+org.scholarchain.hadoop.LocalJobRunnerSpec: finished 20.185s
+Test run org.scholarchain.hadoop.LocalJobRunnerSpec finished: 0 failed, 0 ignored, 3 total 20.185s
+Test run org.scholarchain.hadoop.IdentifiersSpec started
+org.scholarchain.hadoop.IdentifiersSpec: finished 0.004s
+Test run org.scholarchain.hadoop.IdentifiersSpec finished: 0 failed, 0 ignored, 7 total 0.004s
+Test run org.scholarchain.hadoop.XmlRecordScannerSpec started
+org.scholarchain.hadoop.XmlRecordScannerSpec: finished 0.256s
+Test run org.scholarchain.hadoop.XmlRecordScannerSpec finished: 0 failed, 0 ignored, 16 total 0.256s
+Test run org.scholarchain.hadoop.DblpRecordParserSpec started
+org.scholarchain.hadoop.DblpRecordParserSpec: finished 0.008s
+Test run org.scholarchain.hadoop.DblpRecordParserSpec finished: 0 failed, 0 ignored, 9 total 0.008s
+Test run org.scholarchain.hadoop.TeamLogicSpec started
+org.scholarchain.hadoop.TeamLogicSpec: finished 0.144s
+Test run org.scholarchain.hadoop.TeamLogicSpec finished: 0 failed, 0 ignored, 18 total 0.144s
+Test run org.scholarchain.hadoop.adversarial.GiantTeamSpec started
+org.scholarchain.hadoop.adversarial.GiantTeamSpec: finished 3.884s
+Test run org.scholarchain.hadoop.adversarial.GiantTeamSpec finished: 0 failed, 0 ignored, 22 total 3.888s
+Test run org.scholarchain.hadoop.adversarial.MissingFieldSpec started
+org.scholarchain.hadoop.adversarial.MissingFieldSpec: finished 0.095s
+Test run org.scholarchain.hadoop.adversarial.MissingFieldSpec finished: 0 failed, 0 ignored, 74 total 0.095s
+Test run org.scholarchain.hadoop.adversarial.XmlAdversarialSpec started
+org.scholarchain.hadoop.adversarial.XmlAdversarialSpec: finished 136.912s
+Test run org.scholarchain.hadoop.adversarial.XmlAdversarialSpec finished: 0 failed, 0 ignored, 49 total 136.912s
+Test run org.scholarchain.hadoop.adversarial.CrossModuleSpec started
+org.scholarchain.hadoop.adversarial.CrossModuleSpec: finished 10.601s
+Test run org.scholarchain.hadoop.adversarial.CrossModuleSpec finished: 0 failed, 0 ignored, 10 total 10.601s
+Test run org.scholarchain.hadoop.adversarial.UnicodeAdversarialSpec started
+org.scholarchain.hadoop.adversarial.UnicodeAdversarialSpec: finished 0.02s
+Test run org.scholarchain.hadoop.adversarial.UnicodeAdversarialSpec finished: 0 failed, 0 ignored, 20 total 0.02s
+Test run org.scholarchain.hadoop.adversarial.CommonNameSpec started
+org.scholarchain.hadoop.adversarial.CommonNameSpec: finished 7.729s
+Test run org.scholarchain.hadoop.adversarial.CommonNameSpec finished: 0 failed, 0 ignored, 7 total 7.729s
+Test run org.scholarchain.hadoop.adversarial.DuplicateIdSpec started
+org.scholarchain.hadoop.adversarial.DuplicateIdSpec: finished 2.245s
+Test run org.scholarchain.hadoop.adversarial.DuplicateIdSpec finished: 0 failed, 0 ignored, 14 total 2.245s
+Test run org.scholarchain.hadoop.adversarial.DefectsSpec started
+org.scholarchain.hadoop.adversarial.DefectsSpec: finished 52.416s
+Test run org.scholarchain.hadoop.adversarial.DefectsSpec finished: 0 failed, 0 ignored, 9 total 52.416s
+[info] Passed: Total 597, Failed 0, Errors 0, Passed 597
+[info] Passed: Total 205, Failed 0, Errors 0, Passed 205
+[info] Passed: Total 215, Failed 0, Errors 0, Passed 215
+[success] Total time: 258 s (0:04:18.0), completed Nov 5, 2026, 11:13:02 PM
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project project from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+Test run VersionLedgerSpec started
+VersionLedgerSpec: finished 0.13s
+Test run VersionLedgerSpec finished: 0 failed, 0 ignored, 83 total 0.137s
+[info] Passed: Total 83, Failed 0, Errors 0, Passed 83
+[success] Total time: 1 s, completed Nov 5, 2026, 11:13:03 PM
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] Recorded passing gate: /Users/ktran/Documents/GitHub/ScholarChain1/.claude/.last-test-run

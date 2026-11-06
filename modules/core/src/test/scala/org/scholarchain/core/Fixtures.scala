@@ -138,6 +138,8 @@ object Fixtures {
     workId = W,
     year = Some(2024),
     teamSize = 2,
+    authorPositionA = 1,
+    authorPositionB = 2,
     provenance = derivedProv(SchemaVersions.CoauthorPairCandidate, "pairs/1")
   )
 
@@ -195,6 +197,58 @@ object Fixtures {
     label = "Distributed Systems",
     normalizedLabel = "distributed systems",
     provenance = derivedProv(SchemaVersions.Topic, "topics/1")
+  )
+
+  /** Provenance of a record read from OpenAlex. */
+  def openAlexProv(schema: SchemaVersion, recordId: String): Provenance = Provenance(
+    schemaVersion = schema.current,
+    sourceDataset = SourceType.OPENALEX,
+    sourceVersion = Snapshot,
+    sourceRecordId = recordId,
+    inputPath = "s3://example-raw/openalex/snapshot_date=2026-08-01/",
+    ruleVersion = "normalize-v1",
+    runId = RunId,
+    outputPath = Some("s3://example-curated/openalex/run_id=" + RunId + "/"),
+    counters = Map("recordsIn" -> 10L, "recordsOut" -> 9L),
+    textHash = None
+  )
+
+  val workTopicLink: WorkTopicLink = WorkTopicLink(
+    workId = "openalex:W123",
+    topicId = "openalex:T789",
+    score = Some(0.9995),
+    rank = Some(0),
+    provenance = openAlexProv(SchemaVersions.WorkTopicLink, "W123")
+  )
+
+  val authorEnrichment: AuthorEnrichment = AuthorEnrichment(
+    source = SourceType.OPENALEX,
+    sourceAuthorId = "A123",
+    displayName = "Example Author One",
+    nameAlternatives = Vector("E. Author", "Example A. One"),
+    orcid = Some("0000-0002-1825-0097"),
+    institutionIds = Vector("ror:02mhbdp94"),
+    topicIds = Vector("openalex:T789"),
+    affiliations = Vector(AuthorAffiliation("openalex:I456", Vector(2018, 2019))),
+    worksCount = Some(33L),
+    citedByCount = Some(214L),
+    provenance = openAlexProv(SchemaVersions.AuthorEnrichment, "A123")
+  )
+
+  val MatchCandidateId = "mc-v1:6915a6c333eaf1c8edb9a920dd4b9bcc"
+
+  /** Mention pair (M1 sorts before M0) found by the NAME_INITIALS block. */
+  val matchCandidate: MatchCandidate = MatchCandidate(
+    candidateId = MatchCandidateId,
+    kind = MatchCandidateKind.RESEARCHER_MENTION,
+    leftId = M1,
+    rightId = M0,
+    blockKey = "e|author",
+    blockType = "NAME_INITIALS",
+    blockSize = 2,
+    features = Map("jaroWinkler" -> 0.5, "sharedInitials" -> 1.0),
+    featureVersion = "features-v1",
+    provenance = derivedProv(SchemaVersions.MatchCandidate, "blocking/1")
   )
 
   val decision: MatchDecision = MatchDecision(

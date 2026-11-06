@@ -1,0 +1,117 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] scalafmt: Checking 1 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1/modules/hadoop)...
+[success] Total time: 1 s, completed Nov 5, 2026, 4:42:55 PM
+[info] scalafmt: Checking 4 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1)...
+[info] scalafmt: Checking 2 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1)...
+[success] Total time: 0 s, completed Nov 5, 2026, 4:42:56 PM
+[success] Total time: 1 s, completed Nov 5, 2026, 4:42:56 PM
+Test run [36morg.scholarchain.core.MatchCandidateSpec[0m started
+[32morg.scholarchain.core.MatchCandidateSpec[0m: finished [90m0.113s[0m
+Test run [36morg.scholarchain.core.MatchCandidateSpec[0m finished: 0 failed, 0 ignored, 26 total [90m0.119s[0m
+Test run [36morg.scholarchain.core.StableIdsSpec[0m started
+[32morg.scholarchain.core.StableIdsSpec[0m: finished [90m0.035s[0m
+Test run [36morg.scholarchain.core.StableIdsSpec[0m finished: 0 failed, 0 ignored, 44 total [90m0.035s[0m
+Test run [36morg.scholarchain.core.LocaleSpec[0m started
+[32morg.scholarchain.core.LocaleSpec[0m: finished [90m0.006s[0m
+Test run [36morg.scholarchain.core.LocaleSpec[0m finished: 0 failed, 0 ignored, 5 total [90m0.006s[0m
+Test run [36morg.scholarchain.core.config.ConfigSchemaSpec[0m started
+[32morg.scholarchain.core.config.ConfigSchemaSpec[0m: finished [90m0.008s[0m
+Test run [36morg.scholarchain.core.config.ConfigSchemaSpec[0m finished: 0 failed, 0 ignored, 7 total [90m0.008s[0m
+Test run [36morg.scholarchain.core.config.ConfigLoaderSpec[0m started
+[32morg.scholarchain.core.config.ConfigLoaderSpec[0m: finished [90m0.031s[0m
+Test run [36morg.scholarchain.core.config.ConfigLoaderSpec[0m finished: 0 failed, 0 ignored, 13 total [90m0.031s[0m
+Test run [36morg.scholarchain.core.TimeWindowSpec[0m started
+[32morg.scholarchain.core.TimeWindowSpec[0m: finished [90m0.002s[0m
+Test run [36morg.scholarchain.core.TimeWindowSpec[0m finished: 0 failed, 0 ignored, 9 total [90m0.002s[0m
+Test run [36morg.scholarchain.core.ValidationSpec[0m started
+[32morg.scholarchain.core.ValidationSpec[0m: finished [90m0.108s[0m
+Test run [36morg.scholarchain.core.ValidationSpec[0m finished: 0 failed, 0 ignored, 213 total [90m0.108s[0m
+Test run [36morg.scholarchain.core.NullPrimitiveSpec[0m started
+[32morg.scholarchain.core.NullPrimitiveSpec[0m: finished [90m0.091s[0m
+Test run [36morg.scholarchain.core.NullPrimitiveSpec[0m finished: 0 failed, 0 ignored, 12 total [90m0.091s[0m
+Test run [36morg.scholarchain.core.PercentSpec[0m started
+[32morg.scholarchain.core.PercentSpec[0m: finished [90m0.003s[0m
+Test run [36morg.scholarchain.core.PercentSpec[0m finished: 0 failed, 0 ignored, 10 total [90m0.003s[0m
+Test run [36morg.scholarchain.core.NodeIdSpec[0m started
+[32morg.scholarchain.core.NodeIdSpec[0m: finished [90m0.007s[0m
+Test run [36morg.scholarchain.core.NodeIdSpec[0m finished: 0 failed, 0 ignored, 21 total [90m0.007s[0m
+Test run [36morg.scholarchain.core.PairOrderSpec[0m started
+[32morg.scholarchain.core.PairOrderSpec[0m: finished [90m0.001s[0m
+Test run [36morg.scholarchain.core.PairOrderSpec[0m finished: 0 failed, 0 ignored, 7 total [90m0.001s[0m
+Test run [36morg.scholarchain.core.CodecSpec[0m started
+[32morg.scholarchain.core.CodecSpec[0m: finished [90m0.014s[0m
+Test run [36morg.scholarchain.core.CodecSpec[0m finished: 0 failed, 0 ignored, 53 total [90m0.014s[0m
+Test run [36morg.scholarchain.core.RorIdSpec[0m started
+[32morg.scholarchain.core.RorIdSpec[0m: finished [90m0.104s[0m
+Test run [36morg.scholarchain.core.RorIdSpec[0m finished: 0 failed, 0 ignored, 18 total [90m0.104s[0m
+Test run [36morg.scholarchain.core.config.HoconDocumentParserSpec[0m started
+[32morg.scholarchain.core.config.HoconDocumentParserSpec[0m: finished [90m0.114s[0m
+Test run [36morg.scholarchain.core.config.HoconDocumentParserSpec[0m finished: 0 failed, 0 ignored, 44 total [90m0.114s[0m
+Test run [36morg.scholarchain.core.DoiSpec[0m started
+[32morg.scholarchain.core.DoiSpec[0m: finished [90m0.002s[0m
+Test run [36morg.scholarchain.core.DoiSpec[0m finished: 0 failed, 0 ignored, 8 total [90m0.002s[0m
+Test run [36morg.scholarchain.core.config.ConfigResolverSpec[0m started
+[32morg.scholarchain.core.config.ConfigResolverSpec[0m: finished [90m0.051s[0m
+Test run [36morg.scholarchain.core.config.ConfigResolverSpec[0m finished: 0 failed, 0 ignored, 48 total [90m0.051s[0m
+Test run [36morg.scholarchain.core.ContractWireSpec[0m started
+[32morg.scholarchain.core.ContractWireSpec[0m: finished [90m0.004s[0m
+Test run [36morg.scholarchain.core.ContractWireSpec[0m finished: 0 failed, 0 ignored, 22 total [90m0.004s[0m
+Test run [36morg.scholarchain.hadoop.SamplesLogicSpec[0m started
+[32morg.scholarchain.hadoop.SamplesLogicSpec[0m: finished [90m0.363s[0m
+Test run [36morg.scholarchain.hadoop.SamplesLogicSpec[0m finished: 0 failed, 0 ignored, 9 total [90m0.369s[0m
+Test run [36morg.scholarchain.hadoop.EdgeCasesSpec[0m started
+[32morg.scholarchain.hadoop.EdgeCasesSpec[0m: finished [90m0.075s[0m
+Test run [36morg.scholarchain.hadoop.EdgeCasesSpec[0m finished: 0 failed, 0 ignored, 12 total [90m0.075s[0m
+Test run [36morg.scholarchain.hadoop.PairExpansionSpec[0m started
+[32morg.scholarchain.hadoop.PairExpansionSpec[0m: finished [90m0.009s[0m
+Test run [36morg.scholarchain.hadoop.PairExpansionSpec[0m finished: 0 failed, 0 ignored, 7 total [90m0.009s[0m
+Test run [36morg.scholarchain.hadoop.GroupResolverSpec[0m started
+[32morg.scholarchain.hadoop.GroupResolverSpec[0m: finished [90m0.021s[0m
+Test run [36morg.scholarchain.hadoop.GroupResolverSpec[0m finished: 0 failed, 0 ignored, 8 total [90m0.021s[0m
+Test run [36morg.scholarchain.hadoop.RunConfigSpec[0m started
+[32morg.scholarchain.hadoop.RunConfigSpec[0m: finished [90m0.171s[0m
+Test run [36morg.scholarchain.hadoop.RunConfigSpec[0m finished: 0 failed, 0 ignored, 7 total [90m0.171s[0m
+Test run [36morg.scholarchain.hadoop.TextNormSpec[0m started
+[32morg.scholarchain.hadoop.TextNormSpec[0m: finished [90m0.004s[0m
+Test run [36morg.scholarchain.hadoop.TextNormSpec[0m finished: 0 failed, 0 ignored, 8 total [90m0.004s[0m
+Test run [36morg.scholarchain.hadoop.XmlRecordInputFormatSpec[0m started
+[32morg.scholarchain.hadoop.XmlRecordInputFormatSpec[0m: finished [90m0.847s[0m
+Test run [36morg.scholarchain.hadoop.XmlRecordInputFormatSpec[0m finished: 0 failed, 0 ignored, 6 total [90m0.847s[0m
+Test run [36morg.scholarchain.hadoop.MapReduceHarnessSpec[0m started
+[32morg.scholarchain.hadoop.MapReduceHarnessSpec[0m: finished [90m3.236s[0m
+Test run [36morg.scholarchain.hadoop.MapReduceHarnessSpec[0m finished: 0 failed, 0 ignored, 12 total [90m3.236s[0m
+Test run [36morg.scholarchain.hadoop.LocalJobRunnerSpec[0m started
+[33m==> s [0m[33morg.scholarchain.hadoop.LocalJobRunnerSpec[0m.[33mDblpExtractJob.run through the local job runner equals the harness result[0m[33m skipped[0m [90m0.003s[0m
+[33m==> s [0m[33morg.scholarchain.hadoop.LocalJobRunnerSpec[0m.[33mSourceNormalizeJob.run through the local job runner equals the harness result[0m[33m skipped[0m [90m0.0s[0m
+[32morg.scholarchain.hadoop.LocalJobRunnerSpec[0m: finished [90m0.003s[0m
+Test run [36morg.scholarchain.hadoop.LocalJobRunnerSpec[0m finished: 0 failed, 0 ignored, 2 total [90m0.003s[0m
+Test run [36morg.scholarchain.hadoop.IdentifiersSpec[0m started
+[32morg.scholarchain.hadoop.IdentifiersSpec[0m: finished [90m0.005s[0m
+Test run [36morg.scholarchain.hadoop.IdentifiersSpec[0m finished: 0 failed, 0 ignored, 7 total [90m0.005s[0m
+Test run [36morg.scholarchain.hadoop.XmlRecordScannerSpec[0m started
+[32morg.scholarchain.hadoop.XmlRecordScannerSpec[0m: finished [90m0.246s[0m
+Test run [36morg.scholarchain.hadoop.XmlRecordScannerSpec[0m finished: 0 failed, 0 ignored, 12 total [90m0.246s[0m
+Test run [36morg.scholarchain.hadoop.DblpRecordParserSpec[0m started
+[32morg.scholarchain.hadoop.DblpRecordParserSpec[0m: finished [90m0.008s[0m
+Test run [36morg.scholarchain.hadoop.DblpRecordParserSpec[0m finished: 0 failed, 0 ignored, 9 total [90m0.009s[0m
+[info] Passed: Total 99, Failed 0, Errors 0, Passed 97, Skipped 2
+[info] Passed: Total 560, Failed 0, Errors 0, Passed 560
+[success] Total time: 6 s, completed Nov 5, 2026, 4:43:03 PM
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project project from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+Test run [36mVersionLedgerSpec[0m started
+[32mVersionLedgerSpec[0m: finished [90m0.118s[0m
+Test run [36mVersionLedgerSpec[0m finished: 0 failed, 0 ignored, 81 total [90m0.126s[0m
+[info] Passed: Total 81, Failed 0, Errors 0, Passed 81
+[success] Total time: 1 s, completed Nov 5, 2026, 4:43:03 PM
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] Recorded passing gate: /Users/ktran/Documents/GitHub/ScholarChain1/.claude/.last-test-run

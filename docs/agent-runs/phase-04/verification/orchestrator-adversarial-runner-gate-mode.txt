@@ -1,0 +1,18 @@
+# Orchestrator run 2026-11-05 (after round-2 fixes): bash tests/adversarial/run-adversarial.sh (gate mode, cwd = repo root)
+JUnit version 4.13.2
+.............................................................................................................................................................................................................
+Time: 216.786
+
+OK (205 tests)
+
+exit=0
+
+# Marker scan: grep -rnE "expectedFail|\.fail|EXPECTED-FAIL|\.ignore|assume\(" tests/adversarial
+tests/adversarial/run-adversarial.sh:8:#         STRICT=1 bash tests/adversarial/run-adversarial.sh   # EXPECTED-FAIL tests run as plain tests
+tests/adversarial/src/test/scala/org/scholarchain/hadoop/adversarial/UnicodeAdversarialSpec.scala:111:  expectedFail(
+tests/adversarial/src/test/scala/org/scholarchain/hadoop/adversarial/Kit.scala:17:  * `expectedFail` registers a test that asserts the CORRECT behaviour of a documented defect. In
+tests/adversarial/src/test/scala/org/scholarchain/hadoop/adversarial/Kit.scala:18:  * the normal (gate) run it is registered with munit's `.fail` flag, so the suite is green while
+tests/adversarial/src/test/scala/org/scholarchain/hadoop/adversarial/Kit.scala:27:  def expectedFail(name: String)(body: => Any)(using munit.Location): Unit =
+tests/adversarial/src/test/scala/org/scholarchain/hadoop/adversarial/Kit.scala:28:    if (strict) test(s"EXPECTED-FAIL: $name")(body)
+tests/adversarial/src/test/scala/org/scholarchain/hadoop/adversarial/Kit.scala:29:    else test(munit.TestOptions(s"EXPECTED-FAIL: $name").fail)(body)
+tests/adversarial/src/test/scala/org/scholarchain/hadoop/adversarial/DefectsSpec.scala:6:/** Category 8: probes beyond the listed cases. Tests named EXPECTED-FAIL assert the correct

@@ -1,0 +1,15 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+SAMPLE-RUN observed: {"maxTeamSize":9,"largestPairExpansion":36,"largestEmittedPairsForOneWork":36,"largestBlockingGroup":{"size":4,"blockType":"NAME_INITIALS","blockKey":"borriello|g"},"oversizedBlocks":0,"peakBufferedMembersInOneReducer":4}
+SAMPLE-RUN conflicts by kind: (SAME_MENTION_DIFFERENT_IDS,2), (same-id-different-content:teams,40), (same-id-different-content:venues,1)
+SAMPLE-RUN identifier conflicts: 
+SAMPLE-RUN counters: {"dblp-extract":{"ACCEPTED":73,"CONFLICT":1,"DBLPNOTE_STUB":3,"DUPLICATE":49,"EDITORS_NOT_AUTHORS":25,"EVIDENCE_EMITTED":2,"INPUT_RECORDS":76,"MENTIONS_EMITTED":187,"REJECTED":3,"VENUES_EMITTED":5,"WORKS_EMITTED":73},"source-normalize":{"ACCEPTED":115,"AUTHOR_ENRICHMENT_EMITTED":30,"DOI_INVALID":4,"DUPLICATE":1218,"EVIDENCE_EMITTED":452,"INPUT_RECORDS":113,"INSTITUTIONS_EMITTED":239,"MENTIONS_EMITTED":313,"ROR_NORMALIZED":448,"TOPICS_EMITTED":101,"VENUES_EMITTED":28,"WORKS_EMITTED":85,"WORK_TOPIC_LINKS_EMITTED":120},"identifier-join":{"ACCEPTED":427,"CONFLICT":2,"IDENTIFIER_KEYS_SEEN":710,"IDENTIFIER_KEYS_SINGLETON":742,"IDENTIFIER_LINKS_EMITTED":121,"INPUT_RECORDS":427},"team-pair":{"AUTHOR_PAPERS_EMITTED":220,"CROSS_SOURCE_WORK":40,"EMITTED_PAIRS":370,"EMPTY_TEAM":14,"INPUT_RECORDS":158,"SELECTED_WORKS_EMITTED":86,"TEAMS_EMITTED":72},"blocking":{"ACCEPTED":86,"BLOCKING_KEYS_EMITTED":1446,"BLOCKS_SEEN":1278,"BLOCK_MEMBERS":1446,"BLOCK_SINGLETON":1124,"INPUT_RECORDS":86,"MATCH_CANDIDATES_EMITTED":133,"PAIR_DEDUP_SKIPPED":52}}
+Test run [36morg.scholarchain.hadoop.PipelineSpec[0m started
+[32morg.scholarchain.hadoop.PipelineSpec[0m: finished [90m12.518s[0m
+Test run [36morg.scholarchain.hadoop.PipelineSpec[0m finished: 0 failed, 0 ignored, 12 total [90m12.522s[0m
+[info] Passed: Total 12, Failed 0, Errors 0, Passed 12
+[success] Total time: 13 s, completed Nov 5, 2026, 10:51:05 PM
+exit=0

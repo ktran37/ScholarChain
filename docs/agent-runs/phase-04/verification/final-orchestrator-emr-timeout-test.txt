@@ -1,0 +1,3 @@
+# Orchestrator run: env -i PATH=/usr/bin:/bin /bin/bash scripts/emr/test-timeout-cleanup.sh (no aws binary on PATH; the script stubs aws as a shell function)
+PASS: failed waiter retries cleanup without claiming termination; successful waiter confirms termination
+exit=0

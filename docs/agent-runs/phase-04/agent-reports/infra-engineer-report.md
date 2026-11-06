@@ -1,0 +1,15 @@
+# infra-engineer report, bounded EMR smoke-run script
+
+Assembled by the orchestrator from the agent's final message. CONDENSED. Nothing was executed against AWS. Orchestrator has not re-run the static checks.
+
+STATUS: PARTIAL (script authored and statically checked; Terraform prerequisites do not exist and were not authored).
+
+Files created: `scripts/run-bounded-pipeline.sh` (executable), `scripts/emr/fetch-dtd.sh` (EMR bootstrap action, executable). `infra/terraform/` does not exist in the repo.
+
+Design (agent's account): dry-run by default (no AWS call before the `--execute` branch); `set -euo pipefail`; `--env` allowlist (dev, staging); hard caps 3 instances and 60 minutes, defaults 2 instances, 30 minutes, m5.xlarge; instance allowlist m5.xlarge, m5.2xlarge, c5.xlarge; `--execute` requires `--approval-record` (a file under `docs/agent-runs/` named `human-gate*.md` with lines `approval: bounded-pipeline-run`, `environment`, `max-instances`, `max-minutes`, `instance-type`, `estimated-cost-usd`; the record format is the agent's proposal and needs human confirmation); names come from env vars (`SC_ARTIFACT_BUCKET`, `SC_EMR_SERVICE_ROLE`, `SC_EMR_INSTANCE_PROFILE`, `SC_EMR_SUBNET_ID`, `SC_EMR_LOG_URI`, `SC_AWS_REGION`); one auto-terminating EMR cluster with one CUSTOM_JAR step (`org.scholarchain.hadoop.PipelineDriver`, `ActionOnFailure=TERMINATE_CLUSTER`); refuses a non-empty `out/attempt-N/`; polls every 30 s and terminates the cluster it created on timeout or trap; requires `_SUCCESS`, `_run-manifest.json`, `executor == hadoop-job-runner`; copies manifests and counters to a local report dir; no S3 delete, no `--force`, no terraform.
+
+Static checks (agent-executed, no AWS call): `bash -n` on both scripts exit 0; `shellcheck` exit 0 no findings; dry-run with `env -i PATH=/usr/bin:/bin` exit 0 printing the plan and creating no files; refusals exit 1 for `--env prod`, `--max-instances 10`, `--instance-type p3.2xlarge`, and `--execute` without env vars. The `--execute` path is unexecuted and its EMR cluster/step JSON is not validated against the live API.
+
+Assumptions and risks: `PipelineDriver` accepts `s3://` paths (code reading only); the DTD is read as a local file so a bootstrap action copies it to each node; EMR release default emr-7.5.0 ships Hadoop 3.4.0 against a 3.4.1 compile version (build-engineer / human to confirm); runtime bound is enforced by the script's polling loop and trap, not by EMR (a killed script leaves the cluster until its step ends); the bootstrap script is fetched from S3, so write access to that prefix must be controlled; no cost estimate or Terraform plan exists.
+
+Missing prerequisites (human): KMS-encrypted S3 bucket with log location, EMR service role and instance profile (least privilege), subnet and security configuration, Terraform outputs mapping to the `SC_*` names (a separate infra work order with security review); `sbt hadoop/assembly` jar and its Main-Class (build-engineer); upload of jar, bootstrap script, DTD and samples to S3; human cost-approval record; then `deploy-engineer` may run `--execute`.

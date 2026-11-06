@@ -25,6 +25,19 @@ enum MatchOutcome {
   case ACCEPTED, REJECTED, UNRESOLVED, CONFLICT
 }
 
+/** What a `MatchCandidate` pairs: two author mentions (ids `am-v1:...`) or two works. Wire value:
+  * the case name.
+  */
+enum MatchCandidateKind {
+  case RESEARCHER_MENTION, WORK
+
+  /** True if `id` has the format of this kind's entity ID (mention ID or work ID). */
+  def isValidId(id: String): Boolean = this match {
+    case RESEARCHER_MENTION => IdFormat.isMentionId(id)
+    case WORK               => IdFormat.isWorkId(id)
+  }
+}
+
 /** Kind of an evidence item. Wire value: the case name. Graph facts are deterministic outputs of
   * the graph and metric stores; semantic context is descriptive text that never proves a count,
   * path, or metric (README "EvidenceBuilderAgent").
@@ -112,6 +125,11 @@ object SourceType {
 object MatchOutcome {
   given rw: ScholarPickler.ReadWriter[MatchOutcome] =
     ScholarPickler.enumRW("MatchOutcome", values.toSeq)(_.toString)
+}
+
+object MatchCandidateKind {
+  given rw: ScholarPickler.ReadWriter[MatchCandidateKind] =
+    ScholarPickler.enumRW("MatchCandidateKind", values.toSeq)(_.toString)
 }
 
 object EvidenceType {

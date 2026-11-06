@@ -1,0 +1,2 @@
+PASS: failed waiter retries cleanup without claiming termination; successful waiter confirms termination
+exit=0

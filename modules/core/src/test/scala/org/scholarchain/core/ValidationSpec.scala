@@ -57,6 +57,9 @@ class ValidationSpec extends FunSuite with TestSupport {
     contract("Venue", venue, venue.copy(provenance = null)),
     contract("Institution", institution, institution.copy(provenance = null)),
     contract("Topic", topic, topic.copy(provenance = null)),
+    contract("MatchCandidate", matchCandidate, matchCandidate.copy(provenance = null)),
+    contract("WorkTopicLink", workTopicLink, workTopicLink.copy(provenance = null)),
+    contract("AuthorEnrichment", authorEnrichment, authorEnrichment.copy(provenance = null)),
     contract("MatchDecision", decision, decision.copy(provenance = null)),
     contract("GraphNode", node, node.copy(provenance = null)),
     contract("GraphEdge", edge, edge.copy(provenance = null)),
@@ -461,10 +464,11 @@ class ValidationSpec extends FunSuite with TestSupport {
   }
 
   test("canonical factories order the pair; the edge builder computes the edge ID") {
-    val c = ok(CoauthorPairCandidate.canonical(B, A, W, Some(2024), 2, pairCandidate.provenance))
+    val c =
+      ok(CoauthorPairCandidate.canonical(B, A, W, Some(2024), 2, 2, 1, pairCandidate.provenance))
     assertEquals(c, pairCandidate)
     assertEquals(
-      codeOf(CoauthorPairCandidate.canonical(A, A, W, None, 2, pairCandidate.provenance)),
+      codeOf(CoauthorPairCandidate.canonical(A, A, W, None, 2, 1, 2, pairCandidate.provenance)),
       INVALID_PAIR_ORDER
     )
     val built = ok(

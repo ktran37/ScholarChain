@@ -20,6 +20,7 @@ import java.util.regex.Pattern
   *              | openalex:subfields/<digits> | openalex:fields/<digits>
   *              | openalex:domains/<digits> | <name>-topic:<value>
   * mention      am-v1:<32 hex>          coauthor edge  coedge-v1:<32 hex>
+  * match candidate  mc-v1:<32 hex>
   * graph edge   ge-v1:<32 hex>          chunk/profile  chunk-v1:<32 hex>
   * evidence     ev-<type slug>-<32 hex> bundle         eb-<32 hex>
   * run          run-<32 hex>            query          qry-<8..64 alphanumeric>
@@ -85,6 +86,7 @@ object IdFormat {
     "scid-v1",
     "am-v1",
     "coedge-v1",
+    "mc-v1",
     "ge-v1",
     "chunk-v1",
     "venue-v1",
@@ -95,7 +97,7 @@ object IdFormat {
 
   /** Synthetic entity namespaces: value is 32 hex. */
   private val HashedNamespaces: Set[String] =
-    Set("scid-v1", "scw-v1", "am-v1", "coedge-v1", "ge-v1", "chunk-v1") ++ Set(
+    Set("scid-v1", "scw-v1", "am-v1", "coedge-v1", "mc-v1", "ge-v1", "chunk-v1") ++ Set(
       "venue-v1",
       "institution-v1",
       "topic-v1"
@@ -154,6 +156,7 @@ object IdFormat {
 
   def isMentionId(id: String): Boolean = hashed("am-v1", id)
   def isCoauthorEdgeId(id: String): Boolean = hashed("coedge-v1", id)
+  def isMatchCandidateId(id: String): Boolean = hashed("mc-v1", id)
   def isGraphEdgeId(id: String): Boolean = hashed("ge-v1", id)
   def isChunkId(id: String): Boolean = hashed("chunk-v1", id)
 

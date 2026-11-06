@@ -1,0 +1,45 @@
+## aws on restricted PATH?
+aws: not found (good)
+## bash -n
+run-bounded-pipeline.sh: syntax OK
+scripts/emr/fetch-dtd.sh: syntax OK
+scripts/emr/test-timeout-cleanup.sh: syntax OK
+## shellcheck
+shellcheck clean
+## dry-run (env -i, no credentials, no aws on PATH)
+== run-bounded-pipeline: DRY RUN (no AWS call made; pass --execute with --approval-record to run) ==
+environment      : dev
+dataset snapshot : snapshot-2026-11-05
+attempt          : 1
+bounds           : instances<=2 (hard cap 3), minutes<=30 (hard cap 60), type=m5.xlarge
+emr release      : emr-7.12.0
+region           : <unset: SC_AWS_REGION>
+jar              : s3://<SC_ARTIFACT_BUCKET>/bounded-run/dev/inputs/jars/scholarchain-hadoop-assembly.jar
+main class       : org.scholarchain.hadoop.PipelineDriver
+output root      : s3://<SC_ARTIFACT_BUCKET>/bounded-run/dev/out/attempt-1 (driver appends /snapshot-2026-11-05/<runId>/)
+report dir       : build/bounded-run-report/dev-20261106T060745Z
+approval record  : <none>
+env var names    : required SC_ARTIFACT_BUCKET SC_EMR_SERVICE_ROLE SC_EMR_INSTANCE_PROFILE SC_EMR_SUBNET_ID SC_EMR_LOG_URI SC_AWS_REGION (or AWS_REGION)
+unset now        : SC_ARTIFACT_BUCKET SC_EMR_SERVICE_ROLE SC_EMR_INSTANCE_PROFILE SC_EMR_SUBNET_ID SC_EMR_LOG_URI SC_AWS_REGION
+driver arguments : --output-root s3://<SC_ARTIFACT_BUCKET>/bounded-run/dev/out/attempt-1 --snapshot snapshot-2026-11-05 --dtd /home/hadoop/dblp-2023-06-28.dtd --dblp s3://<SC_ARTIFACT_BUCKET>/bounded-run/dev/inputs/dblp/dblp-2026-11-01-sample.xml --openalex-works s3://<SC_ARTIFACT_BUCKET>/bounded-run/dev/inputs/openalex/openalex-works-sample.jsonl --openalex-authors s3://<SC_ARTIFACT_BUCKET>/bounded-run/dev/inputs/openalex/openalex-authors-sample.jsonl --crossref-works s3://<SC_ARTIFACT_BUCKET>/bounded-run/dev/inputs/crossref/crossref-works-sample.jsonl --orcid-xml s3://<SC_ARTIFACT_BUCKET>/bounded-run/dev/inputs/orcid/orcid-synthetic-9999-0000-0000-00*.xml --sv dblp=2026-11-01 --sv openalex=2026-11-04 --sv crossref=2026-11-04 --sv orcid=SYNTHETIC --reducers 2 --max-team-size 100 --max-block-size 500 --attempt 1
+
+Planned actions (in order):
+  1. check approval record covers env/instances/minutes/type (local file read only)
+  2. read-only S3 checks: head-object for jar, bootstrap script, DTD and each input file; list orcid inputs
+  3. refuse if s3://<SC_ARTIFACT_BUCKET>/bounded-run/dev/out/attempt-1/ already has any object (no delete, no overwrite)
+  4. aws emr create-cluster: 1 master + 1 core of m5.xlarge, --auto-terminate,
+     bootstrap action fetch-dtd.sh (s3://<SC_ARTIFACT_BUCKET>/bounded-run/dev/inputs/dtd/dblp-2023-06-28.dtd -> /home/hadoop/dblp-2023-06-28.dtd on every node),
+     ONE step (ActionOnFailure=TERMINATE_CLUSTER) running org.scholarchain.hadoop.PipelineDriver
+  5. poll every 30s; at 30 min or on interrupt: aws emr terminate-clusters (the created cluster only)
+  6. read-only: find the single run directory under s3://<SC_ARTIFACT_BUCKET>/bounded-run/dev/out/attempt-1/snapshot-2026-11-05/; require _SUCCESS and _run-manifest.json
+  7. require executor == hadoop-job-runner and datasetSnapshot == snapshot-2026-11-05
+  8. copy manifest, counters and a run summary to build/bounded-run-report/dev-20261106T060745Z/
+  9. verify the cluster is TERMINATED; print cleanup status
+Not done by this script: building the jar (sbt hadoop/assembly), uploading jar/samples/DTD/bootstrap script,
+creating roles/bucket/log bucket (Terraform), any S3 deletion.
+dry-run exit=0
+## dry-run with explicit release label
+emr release      : emr-7.12.0
+## invalid label rejected
+ERROR: SC_EMR_RELEASE must look like emr-7.12.0
+exit=1

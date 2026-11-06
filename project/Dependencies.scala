@@ -8,6 +8,13 @@ import sbt.*
   */
 object Dependencies {
 
+  /** Local Hadoop job runner. Approval:
+    * docs/agent-runs/phase-04/human-gate-library-hadoop-hadoop-mapreduce-client-common.md. Scope:
+    * modules/hadoop, Provided (also available to Test; excluded from assembly).
+    */
+  val hadoopMapReduceClientCommon =
+    "org.apache.hadoop" % "hadoop-mapreduce-client-common" % Versions.hadoop % Provided
+
   /** HOCON parser. Approval: docs/agent-runs/phase-03/human-gate-library-typesafeConfig.md. Scope:
     * modules/core, Compile.
     */

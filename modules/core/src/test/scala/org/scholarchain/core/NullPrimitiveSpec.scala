@@ -41,6 +41,9 @@ class NullPrimitiveSpec extends FunSuite with TestSupport {
     subject("Venue", venue),
     subject("Institution", institution),
     subject("Topic", topic),
+    subject("MatchCandidate", matchCandidate),
+    subject("WorkTopicLink", workTopicLink),
+    subject("AuthorEnrichment", authorEnrichment),
     subject("MatchDecision", decision),
     subject("GraphNode", node),
     subject("GraphEdge", edge),
@@ -146,7 +149,11 @@ class NullPrimitiveSpec extends FunSuite with TestSupport {
         "CoauthorPairCandidate.year",
         "ResearcherMetrics.coreness",
         "QueryPlan.constraints.yearFrom",
-        "QueryPlan.constraints.yearTo"
+        "QueryPlan.constraints.yearTo",
+        "WorkTopicLink.score",
+        "WorkTopicLink.rank",
+        "AuthorEnrichment.worksCount",
+        "AuthorEnrichment.citedByCount"
       )
     )
   }
@@ -165,7 +172,7 @@ class NullPrimitiveSpec extends FunSuite with TestSupport {
     val result = survey(numberOrBoolean)
     val rejected = result.getOrElse(Outcome.NullRejected, Set.empty)
     val total = result.values.map(_.size).sum
-    assertEquals(rejected.size + 8, total)
+    assertEquals(rejected.size + 12, total)
     // Spot checks named by the review: previously read as 0 or false and accepted.
     Seq(
       "MatchDecision.confidence",

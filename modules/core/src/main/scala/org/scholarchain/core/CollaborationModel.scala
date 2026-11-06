@@ -14,6 +14,12 @@ package org.scholarchain.core
   *
   * @param teamSize
   *   number of authors on the work (at least 2)
+  * @param authorPositionA
+  *   ONE-BASED position of researcherA in the original author list, in [1, teamSize]. It equals
+  *   `AuthorMention.ordinal + 1` (zero-based); convert with `AuthorPosition.fromOrdinal`, never
+  *   join on the raw ordinal.
+  * @param authorPositionB
+  *   ONE-BASED position of researcherB, same convention as `authorPositionA` (see `AuthorPosition`)
   */
 final case class CoauthorPairCandidate(
     researcherA: String,
@@ -21,6 +27,8 @@ final case class CoauthorPairCandidate(
     workId: String,
     year: Option[Int] = None,
     teamSize: Int,
+    authorPositionA: Int,
+    authorPositionB: Int,
     provenance: Provenance
 ) {
   PairOrder.check("researcherA", researcherA, researcherB) match {
@@ -32,17 +40,42 @@ final case class CoauthorPairCandidate(
 object CoauthorPairCandidate {
   given rw: ScholarPickler.ReadWriter[CoauthorPairCandidate] = ScholarPickler.macroRW
 
-  /** The candidate with the two IDs in canonical order; a self pair is a violation. */
+  private[core] def positionViolations(a: Int, b: Int, teamSize: Int): Vector[Violation] = {
+    def inRange(path: String, position: Int): Vector[Violation] =
+      if (position < 1 || position > teamSize)
+        Vector(Violation(ViolationCode.INVALID_VALUE, path, "must be within [1, teamSize]"))
+      else Vector.empty
+    inRange("authorPositionA", a) ++ inRange("authorPositionB", b) ++
+      (if (a == b)
+         Vector(
+           Violation(
+             ViolationCode.INVALID_VALUE,
+             "authorPositionB",
+             "must differ from authorPositionA"
+           )
+         )
+       else Vector.empty)
+  }
+
+  /** Orders the IDs and their respective one-based positions together. A self pair or invalid
+    * position returns a violation.
+    */
   def canonical(
       x: String,
       y: String,
       workId: String,
       year: Option[Int],
       teamSize: Int,
+      xPosition: Int,
+      yPosition: Int,
       provenance: Provenance
   ): Either[Violation, CoauthorPairCandidate] =
-    PairOrder.canonical(x, y).map { (a, b) =>
-      CoauthorPairCandidate(a, b, workId, year, teamSize, provenance)
+    PairOrder.canonical(x, y).flatMap { (a, b) =>
+      val (pa, pb) = if (a == x) (xPosition, yPosition) else (yPosition, xPosition)
+      positionViolations(pa, pb, teamSize).headOption match {
+        case Some(violation) => Left(violation)
+        case None => Right(CoauthorPairCandidate(a, b, workId, year, teamSize, pa, pb, provenance))
+      }
     }
 }
 

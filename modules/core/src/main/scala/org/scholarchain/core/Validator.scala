@@ -341,6 +341,7 @@ object Validator {
       PairOrder.check("researcherA", c.researcherA, c.researcherB) ++
       id("workId", c.workId, IdFormat.isWorkId, "work ID") ++ year("year", c.year) ++
       atLeast("teamSize", c.teamSize.toLong, 2L) ++
+      CoauthorPairCandidate.positionViolations(c.authorPositionA, c.authorPositionB, c.teamSize) ++
       Check.provenance(c.provenance, SchemaVersions.CoauthorPairCandidate)
 
   given coauthorEdgeValidator: Validator[CoauthorEdge] = e => {
@@ -464,7 +465,120 @@ object Validator {
       idOpt("parentTopicId", x.parentTopicId, IdFormat.isTopicId, "topic ID") ++
       entries("externalIds", x.externalIds) ++ Check.provenance(x.provenance, SchemaVersions.Topic)
 
-  // ---- match decision ----------------------------------------------------------------------------
+  // ---- match candidate and decision --------------------------------------------------------------
+
+  given candidateValidator: Validator[MatchCandidate] = c => {
+    val kindOk = c.kind != null
+    def end(path: String, value: String): Vector[Violation] =
+      if (!kindOk) Vector.empty
+      else id(path, value, c.kind.isValidId, s"${c.kind} ID")
+    val candidateId =
+      if (!IdFormat.isMatchCandidateId(c.candidateId))
+        v(MALFORMED_ID, "candidateId", "is not a valid match candidate ID")
+      else if (
+        kindOk && StableIds
+          .matchCandidateId(c.kind, c.leftId, c.rightId, c.blockType)
+          .exists(_ != c.candidateId)
+      )
+        v(
+          MALFORMED_ID,
+          "candidateId",
+          "does not equal the hash of kind, the pair, and blockType"
+        )
+      else Vector.empty
+    val blockKey =
+      nonBlank("blockKey", c.blockKey) ++
+        (if (c.blockKey != null && c.blockKey.length > MatchCandidate.MaxBlockKeyLength)
+           v(
+             INVALID_VALUE,
+             "blockKey",
+             s"must not exceed ${MatchCandidate.MaxBlockKeyLength} characters"
+           )
+         else Vector.empty)
+    val blockType =
+      if (MatchCandidate.isValidBlockType(c.blockType)) Vector.empty
+      else v(INVALID_VALUE, "blockType", "must match [A-Z][A-Z0-9_]{0,63}")
+    val features =
+      c.features.toVector.sortBy(_._1).flatMap { (k, x) =>
+        (if (k == null || k.trim.isEmpty) v(INVALID_VALUE, "features", "keys must not be blank")
+         else Vector.empty) ++ finite(s"features.$k", x)
+      }
+    (if (kindOk) Vector.empty else v(MISSING_FIELD, "kind", "is required")) ++
+      end("leftId", c.leftId) ++ end("rightId", c.rightId) ++
+      (if (c.leftId != null && c.rightId != null)
+         PairOrder.check("leftId", c.leftId, c.rightId)
+       else Vector.empty) ++ candidateId ++ blockKey ++ blockType ++
+      atLeast("blockSize", c.blockSize.toLong, 2L) ++ features ++
+      nonBlank("featureVersion", c.featureVersion) ++
+      Check.provenance(c.provenance, SchemaVersions.MatchCandidate)
+  }
+
+  // ---- work-topic link and author enrichment ---------------------------------------------------
+
+  given workTopicLinkValidator: Validator[WorkTopicLink] = l =>
+    id("workId", l.workId, IdFormat.isWorkId, "work ID") ++
+      id("topicId", l.topicId, IdFormat.isTopicId, "topic ID") ++
+      l.score.toVector.flatMap(s =>
+        if (s.isNaN || s.isInfinite) v(INVALID_VALUE, "score", "must be a finite number")
+        else confidence("score", s)
+      ) ++
+      l.rank.toVector.flatMap(r => atLeast("rank", r.toLong, 0L)) ++
+      Check.provenance(l.provenance, SchemaVersions.WorkTopicLink)
+
+  private def affiliationValidator(a: AuthorAffiliation): Vector[Violation] =
+    id("institutionId", a.institutionId, IdFormat.isInstitutionId, "institution ID") ++
+      a.years.zipWithIndex.flatMap((y, i) => TimeWindow.yearRange(s"years[$i]", y)) ++
+      (if (a.years.sliding(2).forall(p => p.size < 2 || p(0) < p(1))) Vector.empty
+       else v(INCONSISTENT_RECORD, "years", "must be strictly ascending"))
+
+  given authorEnrichmentValidator: Validator[AuthorEnrichment] = e => {
+    val sourceId =
+      if (e.source == null) Vector.empty
+      else if (e.source == SourceType.OPENALEX)
+        id(
+          "sourceAuthorId",
+          e.sourceAuthorId,
+          IdFormat.isBareOpenAlexAuthor,
+          "bare OpenAlex author ID (A and digits)"
+        )
+      else nonBlank("sourceAuthorId", e.sourceAuthorId)
+    val agreement =
+      if (e.provenance == null) Vector.empty
+      else
+        (if (e.source != null && e.provenance.sourceDataset != e.source)
+           v(INCONSISTENT_RECORD, "provenance.sourceDataset", "must equal source")
+         else Vector.empty) ++
+          (if (e.provenance.sourceRecordId != e.sourceAuthorId)
+             v(INCONSISTENT_RECORD, "provenance.sourceRecordId", "must equal sourceAuthorId")
+           else Vector.empty)
+    val affiliations = e.affiliations.zipWithIndex.flatMap { (a, i) =>
+      if (a == null) v(MISSING_FIELD, s"affiliations[$i]", "is required")
+      else at(s"affiliations[$i]", affiliationValidator(a))
+    }
+    (if (e.source == null) v(MISSING_FIELD, "source", "is required") else Vector.empty) ++
+      sourceId ++ nonBlank("displayName", e.displayName) ++
+      nonBlankAll("nameAlternatives", e.nameAlternatives) ++
+      e.orcid.toVector.flatMap(o =>
+        if (StableIds.canonicalOrcid(o) == Right(o)) Vector.empty
+        else
+          v(
+            MALFORMED_ID,
+            "orcid",
+            "must be a bare ORCID iD NNNN-NNNN-NNNN-NNNX with upper-case X and a valid check digit (see StableIds.canonicalOrcid)"
+          )
+      ) ++
+      ids("institutionIds", e.institutionIds, IdFormat.isInstitutionId, "institution ID") ++
+      distinct("institutionIds", e.institutionIds) ++
+      ids("topicIds", e.topicIds, IdFormat.isTopicId, "topic ID") ++
+      distinct("topicIds", e.topicIds) ++ affiliations ++
+      distinct(
+        "affiliations",
+        e.affiliations.filter(_ != null).map(_.institutionId).filter(_ != null)
+      ) ++
+      e.worksCount.toVector.flatMap(n => nonNegative("worksCount", n)) ++
+      e.citedByCount.toVector.flatMap(n => nonNegative("citedByCount", n)) ++
+      Check.provenance(e.provenance, SchemaVersions.AuthorEnrichment) ++ agreement
+  }
 
   /** A match-decision end: blank is a missing value, anything else must be a known node ID. */
   private def nodeEnd(path: String, value: String): Vector[Violation] =

@@ -9,6 +9,7 @@
 //   storage           -> core, storageApi
 //   rag               -> core, storageApi
 //   services          -> core, rag
+//   adversarial       -> core, hadoop (test-only project, including their test helpers)
 //
 // Environment input read by build code: SCHOLARCHAIN_IMAGE_TAG (optional), the image reference for
 // `dockerLocal`. Default: scholarchain-services:local. No other variable is read by build code.
@@ -127,7 +128,11 @@ lazy val hadoop = (project in file("modules/hadoop"))
   .settings(
     commonSettings,
     name := "scholarchain-hadoop",
-    libraryDependencies ++= Seq(hadoopCommon, hadoopMapReduce),
+    libraryDependencies ++= Seq(
+      hadoopCommon,
+      hadoopMapReduce,
+      Dependencies.hadoopMapReduceClientCommon
+    ),
     jobAssemblyExclusions
   )
 
@@ -136,6 +141,17 @@ lazy val entityResolution = (project in file("modules/entity-resolution"))
   .settings(
     commonSettings,
     name := "scholarchain-entity-resolution"
+  )
+
+lazy val adversarial = (project in file("tests/adversarial"))
+  .dependsOn(core % "compile->compile;test->test", hadoop % "compile->compile;test->test")
+  .settings(
+    commonSettings,
+    name := "scholarchain-adversarial",
+    publish / skip := true,
+    libraryDependencies ++= Seq(hadoopCommon, hadoopMapReduce),
+    Test / javaOptions += "-Xmx3g",
+    Test / parallelExecution := false
   )
 
 lazy val sparkAnalytics = (project in file("modules/spark"))
@@ -197,7 +213,7 @@ lazy val gateCommands: Seq[String] = Seq(
   "scalafmtCheckAll",
   "scalafmtSbtCheck",
   "Test/compile",
-  "test", // aggregated module tests (the root aggregates all eight modules)
+  "test", // aggregated module tests, including the adversarial project
   "reload plugins",
   "test", // meta-build tests (project/src/test)
   "reload return"
@@ -258,7 +274,7 @@ lazy val markTestRunRecordCommand: Command =
       s"sbt gate passed at ${java.time.Instant.now()} (scala ${Versions.scala3})\n" +
         s"  steps: ${gateCommands.mkString(" ; ")}\n" +
         "  module tests: aggregated over core, hadoop, entityResolution, sparkAnalytics, " +
-        "storageApi, storage, rag, services\n" +
+        "storageApi, storage, rag, services, adversarial\n" +
         "  meta-build tests: project/src/test (VersionLedgerSpec)\n"
     )
     cleared.log.info(s"Recorded passing gate: $marker")
@@ -270,7 +286,17 @@ lazy val dockerLocalBuild = taskKey[Unit](
 )
 
 lazy val root = (project in file("."))
-  .aggregate(core, hadoop, entityResolution, sparkAnalytics, storageApi, storage, rag, services)
+  .aggregate(
+    core,
+    hadoop,
+    entityResolution,
+    sparkAnalytics,
+    storageApi,
+    storage,
+    rag,
+    services,
+    adversarial
+  )
   .settings(
     name := "scholarchain",
     publish / skip := true,

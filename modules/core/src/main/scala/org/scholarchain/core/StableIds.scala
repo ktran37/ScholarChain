@@ -17,6 +17,8 @@ import ViolationCode.*
   * mention       am-v1:hash32("mention/v1", workId, ordinal)
   * coauthor edge coedge-v1:hash32("coauthor-edge/v1", a, b, window.label, policyVersion)
   *               with (a, b) the canonical order of the two researcher IDs
+  * match candidate  mc-v1:hash32("match-candidate/v1", kind, a, b, blockType)
+  *               with (a, b) the canonical order of the two mention or work IDs
   * graph edge    ge-v1:hash32("graph-edge/v1", edgeType, from, to, policyVersion, n, e1..en)
   *               undirected types use the canonical endpoint order; e1..en are the sorted,
   *               de-duplicated source-evidence keys
@@ -203,6 +205,44 @@ object StableIds {
       window.label,
       policy
     )
+
+  /** Match candidate ID: `mc-v1:hash32("match-candidate/v1", kind, a, b, blockType)` with `(a, b)`
+    * the canonical order of the two IDs. The IDs may be given in either order; each must be a valid
+    * ID of `kind` (mention ID for `RESEARCHER_MENTION`, work ID for `WORK`). `blockType` must be a
+    * valid block type (`MatchCandidate.isValidBlockType`). One logical pair has one ID per block
+    * type; the same pair found by two block types has two candidates.
+    */
+  def matchCandidateId(
+      kind: MatchCandidateKind,
+      x: String,
+      y: String,
+      blockType: String
+  ): Either[Violation, String] =
+    for {
+      k <- Either.cond(
+        kind != null,
+        kind,
+        Violation(MALFORMED_ID, "kind", "is required")
+      )
+      _ <- allOf(
+        Either.cond(
+          k.isValidId(x),
+          (),
+          Violation(MALFORMED_ID, "leftId", s"not a valid ${k} ID")
+        ),
+        Either.cond(
+          k.isValidId(y),
+          (),
+          Violation(MALFORMED_ID, "rightId", s"not a valid ${k} ID")
+        ),
+        Either.cond(
+          MatchCandidate.isValidBlockType(blockType),
+          (),
+          Violation(MALFORMED_ID, "blockType", "not a valid block type")
+        )
+      )
+      pair <- PairOrder.canonical(x, y)
+    } yield "mc-v1:" + Hashing.hash32("match-candidate/v1", k.toString, pair._1, pair._2, blockType)
 
   /** Graph edge ID. `sourceEvidence` keys (work IDs, evidence IDs, or other pointers) are sorted
     * and de-duplicated before hashing.

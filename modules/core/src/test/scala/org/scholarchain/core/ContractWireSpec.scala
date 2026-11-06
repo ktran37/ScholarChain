@@ -57,8 +57,8 @@ class ContractWireSpec extends FunSuite with TestSupport {
         "teams/1"
       )}}"""
   private val pairJson: String =
-    s"""{"researcherA":"openalex:A123","researcherB":"orcid:0000-0002-1825-0097","workId":"dblp:conf/example/Example2024","year":2024,"teamSize":2,"provenance":${provDer(
-        "coauthor-pair-candidate-v1",
+    s"""{"researcherA":"openalex:A123","researcherB":"orcid:0000-0002-1825-0097","workId":"dblp:conf/example/Example2024","year":2024,"teamSize":2,"authorPositionA":1,"authorPositionB":2,"provenance":${provDer(
+        "coauthor-pair-candidate-v2",
         "pairs/1"
       )}}"""
   private val coauthorEdgeJson: String =
@@ -84,6 +84,23 @@ class ContractWireSpec extends FunSuite with TestSupport {
     s"""{"topicId":"openalex:T789","label":"Distributed Systems","normalizedLabel":"distributed systems","parentTopicId":null,"externalIds":{},"provenance":${provDer(
         "topic-v1",
         "topics/1"
+      )}}"""
+  private val matchCandidateJson: String =
+    s"""{"candidateId":"mc-v1:6915a6c333eaf1c8edb9a920dd4b9bcc","kind":"RESEARCHER_MENTION","leftId":"am-v1:67b6447164b6248c71bda1c4fcbff566","rightId":"am-v1:e3907d1510507de34b4425081a97c17c","blockKey":"e|author","blockType":"NAME_INITIALS","blockSize":2,"features":{"jaroWinkler":0.5,"sharedInitials":1},"featureVersion":"features-v1","provenance":${provDer(
+        "match-candidate-v1",
+        "blocking/1"
+      )}}"""
+  private def provOa(schema: String, recordId: String): String =
+    s"""{"schemaVersion":"$schema","sourceDataset":"openalex","sourceVersion":"2026-08-01","sourceRecordId":"$recordId","inputPath":"s3://example-raw/openalex/snapshot_date=2026-08-01/","ruleVersion":"normalize-v1","runId":"$Run","outputPath":"s3://example-curated/openalex/run_id=$Run/","counters":{"recordsIn":10,"recordsOut":9},"textHash":null}"""
+  private val workTopicLinkJson: String =
+    s"""{"workId":"openalex:W123","topicId":"openalex:T789","score":0.9995,"rank":0,"provenance":${provOa(
+        "work-topic-link-v1",
+        "W123"
+      )}}"""
+  private val authorEnrichmentJson: String =
+    s"""{"source":"openalex","sourceAuthorId":"A123","displayName":"Example Author One","nameAlternatives":["E. Author","Example A. One"],"orcid":"0000-0002-1825-0097","institutionIds":["ror:02mhbdp94"],"topicIds":["openalex:T789"],"affiliations":[{"institutionId":"openalex:I456","years":[2018,2019]}],"worksCount":33,"citedByCount":214,"provenance":${provOa(
+        "author-enrichment-v1",
+        "A123"
       )}}"""
   private val decisionJson: String =
     s"""{"sourceId":"am-v1:67b6447164b6248c71bda1c4fcbff566","targetId":"orcid:0000-0002-1825-0097","features":{"orcidExact":1},"rulesFired":["exact-orcid"],"decision":"ACCEPTED","confidence":0.99,"reasonCodes":["EXACT_ORCID_MATCH"],"policyVersion":"er-v1","modelVersion":null,"promptVersion":null,"decidedAt":"2026-08-02T00:00:00Z","runId":"run-085ea38cc16fcc8aa08f3268dfdf6c92","provenance":${provDer(
@@ -144,12 +161,15 @@ class ContractWireSpec extends FunSuite with TestSupport {
   frozen("CanonicalResearcher (researcher-v1)", researcher, researcherJson)
   frozen("AuthorshipRecord (authorship-v1)", authorship, authorshipJson)
   frozen("PublicationTeam (publication-team-v1)", team, teamJson)
-  frozen("CoauthorPairCandidate (coauthor-pair-candidate-v1)", pairCandidate, pairJson)
+  frozen("CoauthorPairCandidate (coauthor-pair-candidate-v2)", pairCandidate, pairJson)
   frozen("CoauthorEdge (coauthor-edge-v1)", coauthorEdge, coauthorEdgeJson)
   frozen("ResearcherMetrics (researcher-metrics-v1)", metrics, metricsJson)
   frozen("Venue (venue-v1)", venue, venueJson)
   frozen("Institution (institution-v1)", institution, institutionJson)
   frozen("Topic (topic-v1)", topic, topicJson)
+  frozen("MatchCandidate (match-candidate-v1)", matchCandidate, matchCandidateJson)
+  frozen("WorkTopicLink (work-topic-link-v1)", workTopicLink, workTopicLinkJson)
+  frozen("AuthorEnrichment (author-enrichment-v1)", authorEnrichment, authorEnrichmentJson)
   frozen("MatchDecision (match-decision-v1)", decision, decisionJson)
   frozen("GraphNode (graph-node-v1)", node, nodeJson)
   frozen("GraphEdge (graph-edge-v1)", edge, edgeJson)

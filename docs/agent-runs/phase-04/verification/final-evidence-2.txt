@@ -1,0 +1,39 @@
+## DoiSpec non-ASCII check (expect no matches)
+none: DoiSpec.scala is pure ASCII
+test( blocks in DoiSpec: 15
+
+## final8 log tail (sbt check)
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+Test run VersionLedgerSpec started
+VersionLedgerSpec: finished 0.149s
+Test run VersionLedgerSpec finished: 0 failed, 0 ignored, 83 total 0.157s
+[info] Passed: Total 83, Failed 0, Errors 0, Passed 83
+[success] Total time: 1 s, completed Nov 6, 2026, 1:41:26 AM
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] Recorded passing gate: /Users/ktran/Documents/GitHub/ScholarChain1/.claude/.last-test-run
+
+## regenerated .trim audit, record-level blank skips in modules/hadoop/src/main (isEmpty/nonEmpty after trim)
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/SourceNormalizers.scala:143:    val named = J.str(inst, "display_name").exists(_.trim.nonEmpty)
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/DblpMapLogic.scala:80:        name <- rec.venue.filter(_.trim.nonEmpty)
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/DblpMapLogic.scala:85:            if (folded.trim.isEmpty) None
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/RunConfig.scala:71:      Option.when(datasetSnapshot.trim.isEmpty || datasetSnapshot.contains("/"))(
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/RunConfig.scala:74:      Option.when(codeVersion.trim.isEmpty)("codeVersion must not be blank"),
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/RunConfig.scala:75:      Option.when(outputRoot.trim.isEmpty)("outputRoot must not be blank"),
+modules/hadoop/src/main/scala/org/scholarchain/hadoop/TextNorm.scala:98:      case Array(family, givenNames) if family.trim.nonEmpty && givenNames.trim.nonEmpty =>
+
+## SourceNormalizeJob blank skip now
+192:        if (DoiResult.isAsciiBlank(line)) () // a blank line is not a record
+
+## signed files and empty files
+    7701 docs/agent-runs/phase-04/human-gate.md
+    3146 docs/agent-runs/phase-04/human-gate-library-hadoop-hadoop-mapreduce-client-common.md
+       0 docs/agent-runs/phase-04/ratification.md
+       0 docs/agent-runs/phase-04/commit.txt
+   10847 total
+49a3df420c835190
+2b1eff5757bc86e9
+staged:        0
