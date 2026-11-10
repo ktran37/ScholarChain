@@ -1,0 +1,16 @@
+# round 22 ORCH-RAN sbt check; 2026-11-07T19:21:02Z; HEAD d8d3bff; after P5-WO-29 repair edits to Split.scala and SplitBridgeSpec.scala; triggered by stop hook
+# command: sbt check  (exit captured by direct assignment, no pipe)
+tree-before fbb30ebdb60fa83da10cf0cd6aa27a2ced2c5e5a2b94528c0f90801c12eb551c
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] scalafmt: Checking 1 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1/modules/entity-resolution)...
+[info] scalafmt: Checking 1 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1/modules/entity-resolution)...
+[warn] scalafmt: /Users/ktran/Documents/GitHub/ScholarChain1/modules/entity-resolution/src/main/scala/org/scholarchain/entityresolution/review/Split.scala isn't formatted properly!
+[error] scalafmt: 1 files must be formatted (/Users/ktran/Documents/GitHub/ScholarChain1/modules/entity-resolution)
+[error] (entityResolution / Compile / scalafmtCheck) scalafmt: 1 files must be formatted (/Users/ktran/Documents/GitHub/ScholarChain1/modules/entity-resolution)
+[error] Total time: 1 s, completed Nov 7, 2026, 1:21:06 PM
+SBT_EXIT_STATUS=1
+tree-after d8599328a706c23e91fe4eed1e843cf84fb98af0b0863df1aa395cda852e16b6

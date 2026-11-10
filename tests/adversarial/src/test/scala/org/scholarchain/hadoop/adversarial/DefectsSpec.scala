@@ -3,9 +3,8 @@ package org.scholarchain.hadoop.adversarial
 import org.scholarchain.core.*
 import org.scholarchain.hadoop.*
 
-/** Category 8: probes beyond the listed cases. Tests named EXPECTED-FAIL assert the correct
-  * behaviour of a defect found while testing (see the report); the others document behaviour that
-  * is accepted but worth pinning.
+/** Category 8: probes beyond the listed cases. They pin behaviour that is accepted but worth
+  * pinning; every test is an ordinary passing test.
   */
 class DefectsSpec extends AdvSuite {
   import Kit.*
@@ -40,7 +39,7 @@ class DefectsSpec extends AdvSuite {
     val titles = p.seq(Streams.Works).map(r => ujson.read(r._2)("title").str)
     assert(titles.contains("Fine one") && titles.contains("Fine two"))
     assert(
-      !titles.exists(_.contains('�')),
+      !titles.exists(_.contains('\uFFFD')),
       s"accepted a title with a replacement character: $titles"
     )
     assertEquals(p.seq(Streams.Works).map(_._1).sorted, Vector("openalex:W1", "openalex:W2"))
@@ -129,7 +128,7 @@ class DefectsSpec extends AdvSuite {
         |</record>""".stripMargin
     val o = logic.map(c, x, x.length.toLong)
     assertEquals(o.counts.get(INPUT_RECORDS), 1L)
-    assert(o.emissions.count(_.stream == Streams.Works) + o.rejects.size >= 3)
+    assertEquals(o.emissions.count(_.stream == Streams.Works), 1); assertEquals(o.rejects.size, 2)
   }
 
   // ---- UTF-16 truncation of long keys ------------------------------------------------------------------

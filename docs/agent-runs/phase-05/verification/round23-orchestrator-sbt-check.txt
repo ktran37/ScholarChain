@@ -1,0 +1,20 @@
+# round 23 ORCH-RAN sbt check; 2026-11-07T19:22:21Z; HEAD d8d3bff; after P5-WO-29 Split.scala and SplitBridgeSpec.scala edits; triggered by stop hook
+# command: sbt check  (exit captured by direct assignment, no pipe)
+tree-before 8eb1da6ab21db1044cdbeca6529498cd7d26d5c8cd5a7913512f16a90fb6e197
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[warn] scalafmt: /Users/ktran/Documents/GitHub/ScholarChain1/modules/entity-resolution: 1 files aren't formatted properly:
+[warn] src/main/scala/org/scholarchain/entityresolution/review/Split.scala
+[info] scalafmt: Checking 1 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1/modules/entity-resolution)...
+[info] scalafmt: Checking 1 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1/modules/entity-resolution)...
+[warn] scalafmt: /Users/ktran/Documents/GitHub/ScholarChain1/modules/entity-resolution/src/test/scala/org/scholarchain/entityresolution/review/CandidateRecallToolSpec.scala isn't formatted properly!
+[error] scalafmt: 1 files must be formatted (/Users/ktran/Documents/GitHub/ScholarChain1/modules/entity-resolution)
+[error] scalafmt: 1 files must be formatted (/Users/ktran/Documents/GitHub/ScholarChain1/modules/entity-resolution)
+[error] (entityResolution / Compile / scalafmtCheck) scalafmt: 1 files must be formatted (/Users/ktran/Documents/GitHub/ScholarChain1/modules/entity-resolution)
+[error] (entityResolution / Test / scalafmtCheck) scalafmt: 1 files must be formatted (/Users/ktran/Documents/GitHub/ScholarChain1/modules/entity-resolution)
+[error] Total time: 1 s, completed Nov 7, 2026, 1:22:25 PM
+SBT_EXIT_STATUS=1
+tree-after 8eb1da6ab21db1044cdbeca6529498cd7d26d5c8cd5a7913512f16a90fb6e197

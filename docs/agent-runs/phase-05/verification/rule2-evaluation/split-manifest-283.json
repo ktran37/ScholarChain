@@ -1,0 +1,2554 @@
+{
+  "splitSchemaVersion": "split-manifest-v1",
+  "splitVersion": "entity-work-grouped-split/6",
+  "seed": "scholarchain-er-split-seed/v1",
+  "calibrationPercent": 60,
+  "bucketFunction": "unsigned first 8 bytes of SHA-256(seed + NUL + componentKey) mod 100",
+  "queueSha256": "33532e28d658b3068037e0a90242784e4ded067a187518283c2a02124366bc2e",
+  "labelsSha256": "b02dc5e4cca0688aa16cd0fa0b190fe683acb61fd3f9e819d29e86fb24d21d16",
+  "labelValidatorVersion": "review-label-validator/1",
+  "labelledPairsUsed": 283,
+  "reviewedPairs": 283,
+  "decisivePairs": 283,
+  "unsureExcluded": [],
+  "unsurePolicy": "UNSURE pairs are human-reviewed and assigned with the same grouping (no entity or work leak) but are excluded from calibration and metrics",
+  "countsByTaskAndSplit": [
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "pairs": 214,
+      "reviewed": 214,
+      "decisive": 214,
+      "MATCH": 141,
+      "NON_MATCH": 73,
+      "UNSURE": 0
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "pairs": 18,
+      "reviewed": 18,
+      "decisive": 18,
+      "MATCH": 18,
+      "NON_MATCH": 0,
+      "UNSURE": 0
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "pairs": 46,
+      "reviewed": 46,
+      "decisive": 46,
+      "MATCH": 24,
+      "NON_MATCH": 22,
+      "UNSURE": 0
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "split": "HELD_OUT",
+      "pairs": 5,
+      "reviewed": 5,
+      "decisive": 5,
+      "MATCH": 4,
+      "NON_MATCH": 1,
+      "UNSURE": 0
+    }
+  ],
+  "countsByAdjudicationStatus": {
+    "ADJUDICATED": 0,
+    "DISPUTED": 0,
+    "SINGLE_REVIEWER": 283
+  },
+  "countsByTaskStratumSplit": [
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "CONFLICTING_IDS",
+      "split": "CALIBRATION",
+      "reviewed": 7,
+      "decisive": 7,
+      "UNSURE": 0
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "CONFLICTING_IDS",
+      "split": "HELD_OUT",
+      "reviewed": 0,
+      "decisive": 0,
+      "UNSURE": 0
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "CJK",
+      "split": "CALIBRATION",
+      "reviewed": 0,
+      "decisive": 0,
+      "UNSURE": 0
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "CJK",
+      "split": "HELD_OUT",
+      "reviewed": 0,
+      "decisive": 0,
+      "UNSURE": 0
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "HARD_NEGATIVE",
+      "split": "CALIBRATION",
+      "reviewed": 93,
+      "decisive": 93,
+      "UNSURE": 0
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "HARD_NEGATIVE",
+      "split": "HELD_OUT",
+      "reviewed": 2,
+      "decisive": 2,
+      "UNSURE": 0
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "split": "CALIBRATION",
+      "reviewed": 44,
+      "decisive": 44,
+      "UNSURE": 0
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "split": "HELD_OUT",
+      "reviewed": 4,
+      "decisive": 4,
+      "UNSURE": 0
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "split": "CALIBRATION",
+      "reviewed": 35,
+      "decisive": 35,
+      "UNSURE": 0
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "split": "HELD_OUT",
+      "reviewed": 5,
+      "decisive": 5,
+      "UNSURE": 0
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "split": "CALIBRATION",
+      "reviewed": 27,
+      "decisive": 27,
+      "UNSURE": 0
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "split": "HELD_OUT",
+      "reviewed": 5,
+      "decisive": 5,
+      "UNSURE": 0
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "TRIVIAL_CONTROL",
+      "split": "CALIBRATION",
+      "reviewed": 8,
+      "decisive": 8,
+      "UNSURE": 0
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "TRIVIAL_CONTROL",
+      "split": "HELD_OUT",
+      "reviewed": 2,
+      "decisive": 2,
+      "UNSURE": 0
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "CONFLICTING_IDS",
+      "split": "CALIBRATION",
+      "reviewed": 13,
+      "decisive": 13,
+      "UNSURE": 0
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "CONFLICTING_IDS",
+      "split": "HELD_OUT",
+      "reviewed": 2,
+      "decisive": 2,
+      "UNSURE": 0
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "CJK",
+      "split": "CALIBRATION",
+      "reviewed": 0,
+      "decisive": 0,
+      "UNSURE": 0
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "CJK",
+      "split": "HELD_OUT",
+      "reviewed": 0,
+      "decisive": 0,
+      "UNSURE": 0
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "HARD_NEGATIVE",
+      "split": "CALIBRATION",
+      "reviewed": 23,
+      "decisive": 23,
+      "UNSURE": 0
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "HARD_NEGATIVE",
+      "split": "HELD_OUT",
+      "reviewed": 1,
+      "decisive": 1,
+      "UNSURE": 0
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "COMMON_NAME",
+      "split": "CALIBRATION",
+      "reviewed": 0,
+      "decisive": 0,
+      "UNSURE": 0
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "COMMON_NAME",
+      "split": "HELD_OUT",
+      "reviewed": 0,
+      "decisive": 0,
+      "UNSURE": 0
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "AMBIGUITY",
+      "split": "CALIBRATION",
+      "reviewed": 2,
+      "decisive": 2,
+      "UNSURE": 0
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "AMBIGUITY",
+      "split": "HELD_OUT",
+      "reviewed": 0,
+      "decisive": 0,
+      "UNSURE": 0
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "split": "CALIBRATION",
+      "reviewed": 0,
+      "decisive": 0,
+      "UNSURE": 0
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "split": "HELD_OUT",
+      "reviewed": 0,
+      "decisive": 0,
+      "UNSURE": 0
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "TRIVIAL_CONTROL",
+      "split": "CALIBRATION",
+      "reviewed": 8,
+      "decisive": 8,
+      "UNSURE": 0
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "TRIVIAL_CONTROL",
+      "split": "HELD_OUT",
+      "reviewed": 2,
+      "decisive": 2,
+      "UNSURE": 0
+    }
+  ],
+  "labelCoverage": [
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "CONFLICTING_IDS",
+      "population": 7,
+      "reviewed": {
+        "value": 1,
+        "numerator": 7,
+        "denominator": 7
+      },
+      "decisive": {
+        "value": 1,
+        "numerator": 7,
+        "denominator": 7
+      },
+      "unsure": {
+        "value": 0,
+        "numerator": 0,
+        "denominator": 7
+      }
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "CJK",
+      "population": 0,
+      "reviewed": {
+        "value": null,
+        "numerator": 0,
+        "denominator": 0
+      },
+      "decisive": {
+        "value": null,
+        "numerator": 0,
+        "denominator": 0
+      },
+      "unsure": {
+        "value": null,
+        "numerator": 0,
+        "denominator": 0
+      }
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "HARD_NEGATIVE",
+      "population": 110,
+      "reviewed": {
+        "value": 0.863636,
+        "numerator": 95,
+        "denominator": 110
+      },
+      "decisive": {
+        "value": 0.863636,
+        "numerator": 95,
+        "denominator": 110
+      },
+      "unsure": {
+        "value": 0,
+        "numerator": 0,
+        "denominator": 110
+      }
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "population": 100,
+      "reviewed": {
+        "value": 0.48,
+        "numerator": 48,
+        "denominator": 100
+      },
+      "decisive": {
+        "value": 0.48,
+        "numerator": 48,
+        "denominator": 100
+      },
+      "unsure": {
+        "value": 0,
+        "numerator": 0,
+        "denominator": 100
+      }
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "population": 40,
+      "reviewed": {
+        "value": 1,
+        "numerator": 40,
+        "denominator": 40
+      },
+      "decisive": {
+        "value": 1,
+        "numerator": 40,
+        "denominator": 40
+      },
+      "unsure": {
+        "value": 0,
+        "numerator": 0,
+        "denominator": 40
+      }
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "population": 32,
+      "reviewed": {
+        "value": 1,
+        "numerator": 32,
+        "denominator": 32
+      },
+      "decisive": {
+        "value": 1,
+        "numerator": 32,
+        "denominator": 32
+      },
+      "unsure": {
+        "value": 0,
+        "numerator": 0,
+        "denominator": 32
+      }
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "TRIVIAL_CONTROL",
+      "population": 227,
+      "reviewed": {
+        "value": 0.044053,
+        "numerator": 10,
+        "denominator": 227
+      },
+      "decisive": {
+        "value": 0.044053,
+        "numerator": 10,
+        "denominator": 227
+      },
+      "unsure": {
+        "value": 0,
+        "numerator": 0,
+        "denominator": 227
+      }
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "CONFLICTING_IDS",
+      "population": 15,
+      "reviewed": {
+        "value": 1,
+        "numerator": 15,
+        "denominator": 15
+      },
+      "decisive": {
+        "value": 1,
+        "numerator": 15,
+        "denominator": 15
+      },
+      "unsure": {
+        "value": 0,
+        "numerator": 0,
+        "denominator": 15
+      }
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "CJK",
+      "population": 0,
+      "reviewed": {
+        "value": null,
+        "numerator": 0,
+        "denominator": 0
+      },
+      "decisive": {
+        "value": null,
+        "numerator": 0,
+        "denominator": 0
+      },
+      "unsure": {
+        "value": null,
+        "numerator": 0,
+        "denominator": 0
+      }
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "HARD_NEGATIVE",
+      "population": 24,
+      "reviewed": {
+        "value": 1,
+        "numerator": 24,
+        "denominator": 24
+      },
+      "decisive": {
+        "value": 1,
+        "numerator": 24,
+        "denominator": 24
+      },
+      "unsure": {
+        "value": 0,
+        "numerator": 0,
+        "denominator": 24
+      }
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "COMMON_NAME",
+      "population": 0,
+      "reviewed": {
+        "value": null,
+        "numerator": 0,
+        "denominator": 0
+      },
+      "decisive": {
+        "value": null,
+        "numerator": 0,
+        "denominator": 0
+      },
+      "unsure": {
+        "value": null,
+        "numerator": 0,
+        "denominator": 0
+      }
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "AMBIGUITY",
+      "population": 2,
+      "reviewed": {
+        "value": 1,
+        "numerator": 2,
+        "denominator": 2
+      },
+      "decisive": {
+        "value": 1,
+        "numerator": 2,
+        "denominator": 2
+      },
+      "unsure": {
+        "value": 0,
+        "numerator": 0,
+        "denominator": 2
+      }
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "population": 0,
+      "reviewed": {
+        "value": null,
+        "numerator": 0,
+        "denominator": 0
+      },
+      "decisive": {
+        "value": null,
+        "numerator": 0,
+        "denominator": 0
+      },
+      "unsure": {
+        "value": null,
+        "numerator": 0,
+        "denominator": 0
+      }
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "TRIVIAL_CONTROL",
+      "population": 94,
+      "reviewed": {
+        "value": 0.106383,
+        "numerator": 10,
+        "denominator": 94
+      },
+      "decisive": {
+        "value": 0.106383,
+        "numerator": 10,
+        "denominator": 94
+      },
+      "unsure": {
+        "value": 0,
+        "numerator": 0,
+        "denominator": 94
+      }
+    }
+  ],
+  "assignments": [
+    {
+      "pairId": "pair-002d9c128f063ff059444a364429672f",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-012a78f6cd27e42f958e1c461e0225e8",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-026acc37f6e8b8630823b4fbe13483a3",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:a sangiovanni vincentelli"
+    },
+    {
+      "pairId": "pair-035fd164a9bf05accbbf64d7b424cc15",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:h de man"
+    },
+    {
+      "pairId": "pair-04abeb3cc8a125df32d990f4619cb9f2",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-06005598ecb69c798968aee52e2846b3",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-08e3a1c5825b2095b775bf7d98d84dcc",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andreas olofsson"
+    },
+    {
+      "pairId": "pair-09044e20c3586d82f9be04d7d264d48c",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-0c72eda645405d29ad83603e24330565",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:h de man"
+    },
+    {
+      "pairId": "pair-0cce9ca9e9d709a970a4a1273e704dd2",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:stephen y h su"
+    },
+    {
+      "pairId": "pair-0de1830df91a77d9fd2d43aa7474bdee",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-0e43ba859d8449b2d8cd281dc8bc0817",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-0e9a5ab9917aa504afb7f3c4cdecdb6f",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:hsuan hsiao"
+    },
+    {
+      "pairId": "pair-11253ca056e7a67aadd5f37ddb35afab",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-119a3caf37bb6d802bdf625b8c325b87",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:h de man"
+    },
+    {
+      "pairId": "pair-1269dae160cd2717f05d8b085c8123d3",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "pairId": "pair-1422fcc2595d4f7aa366eb81bf98ded7",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-14346269bf4a6e9bab9d6f305cfc69b6",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "pairId": "pair-14947e7fba03c0c5f3d61a35ed25023b",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-1508367fdb778f81ad147c36badaa906",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "pairId": "pair-189f4ad0cc94663809c207bf3a679835",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:a kolbl"
+    },
+    {
+      "pairId": "pair-1b0ab7b4459f3b88ae759180b40ffc88",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-1b5ed9bc71aaa1faed992798b7190992",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-1def04230067ff943fe6426b6c096d7e",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:arun balakrishnan"
+    },
+    {
+      "pairId": "pair-1e45af8e7b008e30a71d4a9a1fbf4e8b",
+      "task": "WORK_RESOLUTION",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:jaskirat singh"
+    },
+    {
+      "pairId": "pair-1e5244cd55dca20389341db230d64613",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-1eec030ecb3db87af61924c7240e02db",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:jaydeep p kulkarni"
+    },
+    {
+      "pairId": "pair-1f6ab8bd8ac536117a4d592b3815bae0",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andreas olofsson"
+    },
+    {
+      "pairId": "pair-2031ab0149aaa9e40428ce5cb160a97d",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:a sangiovanni vincentelli"
+    },
+    {
+      "pairId": "pair-2069528a92af84c86e1e503b620fc78c",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-21e23d88abdfc0d1484be66c1df36ae4",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-21f744489398052614f9839f4bc10a92",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-229ecb62747a09f51e234a492bc12273",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-237264b9bd3bdc45c09cac936a853469",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:d lacy"
+    },
+    {
+      "pairId": "pair-24272a8d5748d3e825152e6b73cb76f9",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-26110f629d9d85e576941f74a5eac7be",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:a sangiovanni vincentelli"
+    },
+    {
+      "pairId": "pair-26f82b45fb22b793b8a86d6eb6269084",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:a kolbl"
+    },
+    {
+      "pairId": "pair-2b20870c1ce7eb7e04964952ccbc2e5c",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-2b35757372512ffad075b96f20d4eb69",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andreas olofsson"
+    },
+    {
+      "pairId": "pair-2bc1a5fd42363f2310513462d3cee04b",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "pairId": "pair-2be0ba19706c505806a0459636c8c311",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-2c9a7c717ee255a08c91d45467f855fb",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "pairId": "pair-2cf13ef6bc222de07480af6da7204fe2",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-2d37de8f70f316e2118273db7c2249bc",
+      "task": "WORK_RESOLUTION",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:jaskirat singh"
+    },
+    {
+      "pairId": "pair-2deb74f88ef1904c5a65774a80f259d3",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-2e02f1798ec979efac91782e17d3b2e5",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-2e2d6eff5de22462c3b253e649457ce1",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:a sangiovanni vincentelli"
+    },
+    {
+      "pairId": "pair-2eec415c9f55b0f863426f4cc9b82ba7",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-301427f0d61dd5d1a50730cbd64eb470",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-30aa96fc2ff86ad3661631e979a30cf1",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-30c3f325f70a8510dde68f70439f9c5c",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-32140378f89d09df51d0e619c58ea253",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "pairId": "pair-325650ba6cc34c72fd4960c377a60b73",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-327bdadc5e3b31fe523e9fdb716151a4",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:h de man"
+    },
+    {
+      "pairId": "pair-335e7103bb4a6d194ba7b641cfcfa464",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:derek chiou"
+    },
+    {
+      "pairId": "pair-395f6088e8486102f9042d267ce8b6f2",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "work:doi:10.2200/s00656ed1v01y201507hlt029"
+    },
+    {
+      "pairId": "pair-3bfc42fcced1e0e64875e8e439f015fc",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-3dd0f43db58bbe180687454cf2b59f1d",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-3ed7ea225d7bdf89df2f46108f3f8d88",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-3eedee75b3fa65dd488dfae8bf28928a",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-3f0c378e338c4c0ffeab374372497c3a",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-3f92db81bf8011557722245e01f02e96",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:arun balakrishnan"
+    },
+    {
+      "pairId": "pair-3fd10f3a1805451a4e0d34071bd8d3aa",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:a sangiovanni vincentelli"
+    },
+    {
+      "pairId": "pair-40bfe20f803a669433701c2e8e1dae7f",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:derek chiou"
+    },
+    {
+      "pairId": "pair-41cdffd2af4ea00d076fea2b8e9f0e52",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:d lacy"
+    },
+    {
+      "pairId": "pair-420a2c32b0d09cf52730160770ba8292",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andreas olofsson"
+    },
+    {
+      "pairId": "pair-4214b32b7a6a7fa75533814d746ec621",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-4372abf79ed8a1b95339337fd9ab3c58",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:hsuan hsiao"
+    },
+    {
+      "pairId": "pair-4372e910cff25bfd71f82385e1aa2ebb",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:d p bossie"
+    },
+    {
+      "pairId": "pair-4559aee798e0aac9d6d75f1859ba7f56",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-456cc0390525875adacd410bca8fd2c1",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:a sangiovanni vincentelli"
+    },
+    {
+      "pairId": "pair-4689527d6a1b2f96b37f282d95a3f238",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:a sangiovanni vincentelli"
+    },
+    {
+      "pairId": "pair-479afdeec2d245512967baa86245b732",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-48e2d35839017e6a100867329477948e",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-49a6f0bd18e6777be2a485de4ecb65f5",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:a sangiovanni vincentelli"
+    },
+    {
+      "pairId": "pair-4b3db105538be5f5ce9ddb59adf36a11",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-4e156878234aacafd6a02328ef3d7420",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-4f508f797725ec47f270b6a5ea6241f5",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:h de man"
+    },
+    {
+      "pairId": "pair-4f595776eb73237b1b8337981f82f952",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:jaskirat singh"
+    },
+    {
+      "pairId": "pair-4ffc0a205ecbd94430d54fd102556b29",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-508a65522f9bc2a0f3c1acfe835121c5",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-537bda5a7b0da0bfce41f9a47b4ee06a",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-53cd912d41ab023501fd2906f0980f30",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-570bab643b191f59fbdf1666d2e32725",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-571e67eef12551f06507fe4336f26fc8",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:jaskirat singh"
+    },
+    {
+      "pairId": "pair-5742d7a7506b7b2ef7cd8f370d3140dc",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-57cdd386f61a96446506fbfc219b6594",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-588dfe856dff4e8efe8374df612b3b94",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:a kolbl"
+    },
+    {
+      "pairId": "pair-59f95d9e46ea759fd9727e5f22e69782",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-5a3f98168bf4568454ec0d4e38ad14ae",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-5a644ac8f3eddcfb842506bd02f47ca5",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-5b6c275ce893b1656a5e3e4208ff0d23",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:jaydeep p kulkarni"
+    },
+    {
+      "pairId": "pair-5cc51651aa104e6897a59f769118f664",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:burhan ahmad mudassar"
+    },
+    {
+      "pairId": "pair-5d393dc0f31d28e1d532c758459ac9e3",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-5d8a2f67bb4770379bf58d8ef81b93dc",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-5dc440679a2965913264c1981a977ac8",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-5e050ffeac348c81fdc3f4017f1c870e",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-5e0e04186bf3fbb19b890a9c721ee7a2",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-5f4a04b3980889fc110368b4800c31d0",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-5ff29bff938a73c81132d4371ce5a9cd",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-5ff9137ee914f1a3fa7e02a02aa6be27",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-5ffa945d002091c62613dc33c87e2e1f",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-60eaac81ee555b4625dc705fc976167a",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andreas olofsson"
+    },
+    {
+      "pairId": "pair-61c15470da82abde67b69db05fed2636",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-61d3d1d4a5d7054808db19cdead2d0b3",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-62c0f8674a387cf4cd3d167815496ec9",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-6546e8bbc74b25632ca1634a76bdaba3",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:jaskirat singh"
+    },
+    {
+      "pairId": "pair-666382607715f82a35aadf9ae4175bfd",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-6693e360cc3aaa8fb07ecb65ea813df7",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-66ac7879859f5a9461f10a05d5d74ed6",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:jaskirat singh"
+    },
+    {
+      "pairId": "pair-673d2c8f773c7a72822e758d2f58c8cf",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-680a12d3b9124b3ac1434d7f36a481c4",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-68ef4ae4f28c43eb8ab84651549cb58c",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-6930ae1835876510a79843e93f7010c5",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-695f7a60ca538c0055b48dc04be14c8d",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "pairId": "pair-69664dfa046c39427ddfe97c9fef55b4",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andreas olofsson"
+    },
+    {
+      "pairId": "pair-6a20eb0093c55cea67c2eba266a62a2f",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-6aad32f5f5b0b01ccbf954bc1ab2d903",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-6b0c9776a98fdb3284e98c435c4fb4e9",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-6d9fda0c705952858cee306ca3866af5",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-6e3c6071fa8f015d73ad6377b9d8ee1e",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-6f5cb36f8d8da9535e5732822c7fee8c",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:jackson woodruff"
+    },
+    {
+      "pairId": "pair-705a8fca2b9d83d4c19aab07c6f118ea",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-70c0db9b4bc7ddb5177c47ba2cf3973b",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-73aeb4edf0e9d973fcccc54b1e3e7578",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:d lacy"
+    },
+    {
+      "pairId": "pair-74aa3678200754457cd975802e4e1d5a",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:derek chiou"
+    },
+    {
+      "pairId": "pair-7579efdd6c96a383d877d4235cd8b6d2",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:a sangiovanni vincentelli"
+    },
+    {
+      "pairId": "pair-773ce8df0df98283069cea43cde02f00",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andreas olofsson"
+    },
+    {
+      "pairId": "pair-797fa8330c5bed277a59fec8179228bf",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "pairId": "pair-79a29eb1bf28d0880c2bdd40a8a0665f",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:a sangiovanni vincentelli"
+    },
+    {
+      "pairId": "pair-7a35e15239629ce3e5a385e9a7d9638f",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-7a49f759fc508b5ba2817341bafe2ec4",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andreas olofsson"
+    },
+    {
+      "pairId": "pair-7b0aca1538a73853ccd75689c1b83fe0",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-7b901c5794d57b312ace07368de66120",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:jaskirat singh"
+    },
+    {
+      "pairId": "pair-7c895f3c35cc3c50cc83dfbcedc6ed56",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-7ca972cd9f645ad4644a20aa188ecf2c",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-7d8165098853d37ef0381a78b715c7d2",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-815ec3ea8759bf435cb94f2b80f70c79",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-828a166e071c83d3a03e9699803199d6",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andreas olofsson"
+    },
+    {
+      "pairId": "pair-8578c9ffd7ce2aeaa7417a294767ae7c",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:h de man"
+    },
+    {
+      "pairId": "pair-85ca414a514061daf3ab8d4e45f51351",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-85eb075a19d1e58e35de834a4cf7fa81",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-86bfd02754ccf9bfcf66c35031a6cf5f",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-87528e1ed2ff169e08e9d74d1ed7bbdb",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-87e82bc85f90d8808a025b71f3c3d10b",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-890e99758fb64a2ff955837899884488",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-89aa1413ba4ac44d74c70a174c39b295",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-8aa5bf75ebe007fa1a6be0c2f228057e",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:a sangiovanni vincentelli"
+    },
+    {
+      "pairId": "pair-8e5e2d8768910941869308f3f3bd21ec",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-8e858beabb8a8e6e25ad53ef6ebe2552",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:d lacy"
+    },
+    {
+      "pairId": "pair-8f0ce31cb8e6c1b105219cd30139790d",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-8f903c522323c05b0d573bbea9d6d81d",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-8f951ddf72231dee687f7ff391c686a3",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:a sangiovanni vincentelli"
+    },
+    {
+      "pairId": "pair-905e78ad195638c9553034dfb541e13a",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-91d5117c19ae30ff118c929dc3a8f519",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-94cce49006158d2c1873d889389a9e0e",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-95fc484b599634b0f396ba42bc2be10c",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-9849e89d73276db114a4bc0bc45f1f41",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-990fe71315e16fea2868ad3c41ecd68f",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "work:doi:10.1007/978-1-4614-8495-0"
+    },
+    {
+      "pairId": "pair-9b18c5036058118a9e39a2e3bc118519",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:burhan ahmad mudassar"
+    },
+    {
+      "pairId": "pair-9b4c5cbd1b6c876870155fa826d01c79",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-9b9e6dbfc030ea5033b0e091ed638250",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-9c3a32993b3e3b418d0fa787bd3452ec",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-9cd5aace6477995f3f77bbdb763f1010",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-9d3ef3c08fb3648e1916e28e1b22253c",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-9d8da5d526502adca3efd629bbe79ad0",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-9ead563173e3fde3587bfd5bff31eebc",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-9f6897c77c3a35e91e8e95535d0d1397",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-a1da4aef47c8f918c337b13ce335ce63",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-a2d93039714a62472e3a42f4a0d21953",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andreas olofsson"
+    },
+    {
+      "pairId": "pair-a4a8f2e9c00ede01c386f1989b588f52",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-a57964a5469e1d1670deed0e0eedb942",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-a593443c31d4da3a17ebcefaf76a24f2",
+      "task": "WORK_RESOLUTION",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:a kolbl"
+    },
+    {
+      "pairId": "pair-a67e513b1769c3600b6c2250ae82d4a5",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-a6c63dcf3fc565cb68379aae7450777e",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-a76269c0d99663a379a2b2e24d9e8beb",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-a77283549a3d4777143144e40a870f40",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-a835ccfdc8bcbbe6def404cf390422eb",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-a885a3d747f3df63b7c07d9cc9aa9506",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-a8ea6f0c4451fa1d0f1a5e8b6c512057",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:hsuan hsiao"
+    },
+    {
+      "pairId": "pair-a912de84cdc27f74dda78af952e872f3",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-a9678504a6e64b75073ec09837b586d7",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:a sangiovanni vincentelli"
+    },
+    {
+      "pairId": "pair-a98430333f00ea89693bf8fc5802eaea",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-ab5dc85a28108bb0518b24c96ba448e8",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-abd061db5593c3732a47b41d98e2867a",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-ac9b34d902e2779367a767658e09995c",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "pairId": "pair-aeebe8614df31e67bd486cc5dd494d7d",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-af876276253d819eb3d0c1fa359127f2",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-b05c2fbb703d1aa1f529f391c738c134",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-b100c0f7a08b3e92962e6447248e7bea",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-b16cc84180bcafeac9052e0119cb961e",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-b20d5e6828c90e207315e167111ed741",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "pairId": "pair-b37d83a3cd5e7f18a2c5ecd7d008c6be",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-b43f86481e43736c232b34d8017254c1",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-b484d053a35190b45a1663ab758037a5",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-b4b404f591bcd4387ef5dfc74a53302f",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "pairId": "pair-b4d67691363a2b43b9438a1fa7391ad0",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-b6c0ea71577617e33c55dd8efd301e04",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:a sangiovanni vincentelli"
+    },
+    {
+      "pairId": "pair-b7a957690f4a5dee1c22c871cdf1f205",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-b8231a7611d60c0026896434f75ab86a",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-b86d9b8f667ab5bddb39c185f9b03a0d",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-b96403e4b96cd508aaccb191caac6543",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "pairId": "pair-b97aa856a1056b8795cb69d4d81b83cb",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-b989e0a6e5f9785ec849e17573b4ab82",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-b9bfefa5c24c4f0bfc8e63fb64b4d3ea",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-ba96e21e1bb801236bb64495672bd45c",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:jaskirat singh"
+    },
+    {
+      "pairId": "pair-bccdb5260e13ff07675202fb40892ffa",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-be1c029e68dd1c69b852d1b0f22693f1",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "pairId": "pair-be2ea1fec3d9f2da4644d6368c5c83fe",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-be46099d422cd549d14eb802c769c8f9",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andreas olofsson"
+    },
+    {
+      "pairId": "pair-bf8eaa4fd0f5cf887edef0d4bdc6c45d",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-bfff6b72a3bbc1a82bc3956ab575070a",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "pairId": "pair-c13e7303b4a129e37c909d858129d80d",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-c22992b0000ed9b18b7a55fd09f40789",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-c2ea8b8ec1b970968c8bbc22e681ffa5",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-c31cec9e81de6c33c2e35707670c4563",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-c3fa34162989cca9e538fce7f493af55",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-c4b3937aa6604960238cd553ff02fec3",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-c56757a495f37b180f2afec1beda110c",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-c56cb52325b5e95fefdc1686de70c920",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-c70f49fdf71c4411bda76489bf5aba32",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-c7a3533dabf3f54ff9f11864ff84ae27",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-c7c1b00821f4c425f180834a9a817215",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-c7ce3901c72488f1022c72449a000221",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-c8384396a2d7eb30848ec3f7547126d2",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:arthur oratorio"
+    },
+    {
+      "pairId": "pair-c9d804168fdb28e10ba525e392e3fb34",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-c9e5cb967850e9b3621becb6aebace44",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:a sangiovanni vincentelli"
+    },
+    {
+      "pairId": "pair-caf8e203471a435c1b993db2ce566bd4",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-cc75c9ccd5f5099dd0aae414ad84c8f1",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-cddb60c7fb6fcc3af8488d528dcfc0a6",
+      "task": "WORK_RESOLUTION",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:jaydeep p kulkarni"
+    },
+    {
+      "pairId": "pair-cdde48fa19b8d938a548ccc43b6a0e56",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andreas olofsson"
+    },
+    {
+      "pairId": "pair-cf2a469fdcfbc8071d48c058fe2f7f0c",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-cf66e5c76b95de12f14484b2c4dcaed8",
+      "task": "WORK_RESOLUTION",
+      "split": "HELD_OUT",
+      "label": "NON_MATCH",
+      "componentKey": "work:doi:10.1007/978-1-4419-5906-5"
+    },
+    {
+      "pairId": "pair-cfc76471ef924137c06979a9a1f2abd7",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-d020f86388f5e52f1618fc9497e3d40d",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-d1b9bdf7b5de9a512b3d267e445f3ab6",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-d34d25327b2c7f5d228fc2e0627767aa",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-d35c990ab4153dfe1e1510641754f264",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-d3a7a0709da4371a9d591b13ff1888b4",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-d5ca4396c9a696d80019c1260f239ded",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:jaskirat singh"
+    },
+    {
+      "pairId": "pair-d6611c98ca8a4a4b2b9ad26453d1c0ac",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:d lacy"
+    },
+    {
+      "pairId": "pair-d6b926826513eb3dcefbf5a1b8314278",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-d70c1bebfb1154005a34d2e2821d1efa",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-d7a695e5ff10c5199718c114ff77b962",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:derek chiou"
+    },
+    {
+      "pairId": "pair-d95863d13036c3fdf731e85de25a1917",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-d9bc0751fe7df40b8aac823be2d5b00e",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-da3f21865b4b55c993b64021b1809641",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:a sangiovanni vincentelli"
+    },
+    {
+      "pairId": "pair-dad8bb71fd7b53762b3d6f41d2bfdbdc",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-dae4f91a78a4e037f3596762b95e5715",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-db10ed23e9d453880d96e45d6a421885",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-db83f086c52891d9df80d41eca8886fd",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-de6f8a784625530bf7ae19dd4802dec8",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-e0b454d27fe034f5e79736bfb2485ff5",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-e110fd6d317b4eef3285b698054c23c3",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-e161e77af0d196fcf6233cc56c3438b6",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-e18d9c0c2f6348baf80487a8c34b3144",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andreas olofsson"
+    },
+    {
+      "pairId": "pair-e2641d76ca2e0cc2b19186f2ae6c0116",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "pairId": "pair-e2bdb3542b346e0be572dc74a43c5d53",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-e35e8d329f3f5e681ca7352889ce86c3",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-e36bdd5c649f80d0edd17ae55704af31",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-e3971a27d95d6e2442cf59d0c7b027a6",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "pairId": "pair-e46283706cf245964c3c590b3ee043ae",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:a sangiovanni vincentelli"
+    },
+    {
+      "pairId": "pair-e4de53ef7bd92714f0495ca66ff3d597",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-e5413784f29a0ac33659b69a8af4cbd4",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-e581bf7b1496ace8daf43f32917d941c",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-e5eb1c5fa4a292d7e9a9cf692c75858b",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-e9dc86a0323b3de721befbc7edd58a2a",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "pairId": "pair-eac500f473d9d04038bd101e46ec9891",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "pairId": "pair-ecb20967422aa55c53e112dc7a6de028",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-eeaf9fec9fbbbff281844f6776dd0279",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:hsuan hsiao"
+    },
+    {
+      "pairId": "pair-f134cfd84b0f742453e8bb8254e8e441",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:h de man"
+    },
+    {
+      "pairId": "pair-f1a98b418c3376e6a23c06a8126439ef",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-f346b3dd1ca474cf0daa7dcfc5c7bc9b",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-f3948944958301bf64a431ab6e65c424",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-f4b5f5f82d90ca0c59a7a183c76309b3",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-f66132d2757a6d9dc3ece86574405272",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-f71392c132d991539c64a6a1096ce959",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:h de man"
+    },
+    {
+      "pairId": "pair-f7cc280e2ebef4570df2f0a9b69c8dd8",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:h de man"
+    },
+    {
+      "pairId": "pair-f9a63488dfecc63adcdd8cf49a8c6f12",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-fb2b53cb7d1118a328998d8b3186b61e",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-fc804a3103a3cb706b618fc9362339bf",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:arthur oratorio"
+    },
+    {
+      "pairId": "pair-fcdf799a119b64c548fbd7580215cd91",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-ff105908a89b99e71f3cdd30fe857ad3",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:a richard newton"
+    }
+  ],
+  "manifestSha256": "0e4ea72939e2829a83482e973c06cff9fde3591c6da19a178dfeeacf23776175"
+}

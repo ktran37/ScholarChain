@@ -12,22 +12,11 @@ import org.apache.hadoop.mapreduce.lib.input.FileInputFormat
 import org.apache.hadoop.mapreduce.task.TaskAttemptContextImpl
 import org.scholarchain.hadoop.*
 
-/** Base class of the adversarial suites.
-  *
-  * `expectedFail` registers a test that asserts the CORRECT behaviour of a documented defect. In
-  * the normal (gate) run it is registered with munit's `.fail` flag, so the suite is green while
-  * the defect exists and turns red as soon as the defect is fixed (the marker must then be removed
-  * by the test owner). With `-Dadversarial.strict=true` the test is registered as an ordinary test,
-  * so the defect shows up as a real failure with its real assertion message.
+/** Base class of the adversarial suites. Every test registered through it is an ordinary munit
+  * test: a documented defect is reported as `BLOCKED-ON OWNER` and its test is added only when the
+  * defect is fixed (there is no expected-fail mode).
   */
-abstract class AdvSuite extends munit.FunSuite {
-
-  private val strict: Boolean = sys.props.get("adversarial.strict").contains("true")
-
-  def expectedFail(name: String)(body: => Any)(using munit.Location): Unit =
-    if (strict) test(s"EXPECTED-FAIL: $name")(body)
-    else test(munit.TestOptions(s"EXPECTED-FAIL: $name").fail)(body)
-}
+abstract class AdvSuite extends munit.FunSuite
 
 /** Shared fixtures and runners. Everything here goes through the real hadoop module classes. The
   * jobs run through `MrHarness` (real input format, mapper, partitioner, reducer, committer and

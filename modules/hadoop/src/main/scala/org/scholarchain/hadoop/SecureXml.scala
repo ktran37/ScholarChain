@@ -87,6 +87,16 @@ final case class XmlFailure(reasonCode: String, detail: String)
   * (for DBLP) the table from `DblpEntityTable`, which are substituted as numeric references before
   * parsing. Node count and depth are bounded.
   *
+  * Failure types (P5-WO-24 L2): only `XMLStreamException` is converted to a reject. The 53-case
+  * hostile battery in `SecureXmlHostileSpec` (character references out of range or overflowing,
+  * NUL, surrogates and noncharacters, huge attribute values, names and text, tens of thousands of
+  * attributes and namespace declarations, 100000-deep nesting, 400000 elements, unterminated
+  * constructs, bad XML declarations, undeclared and reserved prefixes) made the JDK 17 parser (44
+  * of the 53 inputs fail in it) throw nothing but `XMLStreamException` (the test asserts this);
+  * depth and node count are checked here as events arrive, so a deep or huge document is cut off
+  * with a reject. No wider catch is added: a different exception would indicate a bug or a JDK
+  * change, and that test fails loudly instead of the record being silently rejected.
+  *
   * Instances hold an `XMLInputFactory` and are not shared between threads.
   */
 final class SecureXml(

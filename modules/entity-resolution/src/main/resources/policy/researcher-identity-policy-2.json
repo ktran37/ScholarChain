@@ -1,0 +1,49 @@
+{
+  "policyVersion": "researcher-identity-policy/2",
+  "featureVersion": "features/1",
+  "idRulesVersion": "id-rules/2",
+  "task": "RESEARCHER_IDENTITY",
+  "calibration": {
+    "status": "UNCALIBRATED",
+    "note": "INITIAL DEFAULTS chosen by hand before any human label existed. They are not calibrated and not validated. Calibration happens only on the labelled CALIBRATION partition; the HELD_OUT partition is never used to tune."
+  },
+  "thresholds": { "accept": 0.80, "reject": 0.30 },
+  "neutralScore": 0.5,
+  "weights": {
+    "name.similarity": 3.0,
+    "name.exact": 0.5,
+    "name.initials": 1.5,
+    "author.order": 0.5,
+    "coauthor.overlap": 2.5,
+    "affiliation.compatibility": 1.0,
+    "external.ids": 3.0,
+    "title.similarity": 0.5,
+    "year.distance": 0.5,
+    "venue.similarity": 0.5,
+    "citation.neighbourhood": 1.0,
+    "source.reliability": 0.0
+  },
+  "params": {
+    "yearWindow": 10,
+    "orderPenalty": 0.9,
+    "nameHardRejectBelow": 0.75,
+    "minSharedCoauthors": 2,
+    "minSharedCoauthorsCommonSurname": 4
+  },
+  "sourceReliability": {
+    "dblp": 0.9,
+    "crossref": 0.9,
+    "openalex": 0.8,
+    "semantic-scholar": 0.8,
+    "arxiv": 0.7
+  },
+  "reliabilityShrink": 0.5,
+  "commonSurnames": [
+    "wang", "li", "zhang", "liu", "chen", "yang", "huang", "zhao", "wu", "zhou", "xu", "sun", "ma",
+    "zhu", "hu", "guo", "he", "lin", "gao", "luo", "zheng", "liang", "xie", "tang", "han", "kim",
+    "lee", "park", "choi", "jung", "kang", "cho", "yoon", "singh", "kumar", "sharma", "patel",
+    "khan", "smith", "johnson", "brown", "garcia", "martinez", "nguyen", "tran", "le"
+  ],
+  "bounds": { "maxPairs": 100000, "maxItems": 200000, "maxPairsPerItem": 200, "maxClusterSize": 500 },
+  "llm": { "enabled": false, "maxCalls": 100, "maxFieldChars": 200, "maxPromptChars": 6000, "timeoutMillis": 10000 }
+}

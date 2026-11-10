@@ -1,0 +1,342 @@
+{
+  "manifestSchemaVersion": "review-queue-manifest-v1",
+  "toolVersion": "er-review-tooling/1",
+  "pairRuleVersion": "review-queue-rules/1",
+  "textNormVersion": "review-text-norm/1",
+  "commonSurnamesVersion": "common-surnames/1",
+  "withSuggestions": false,
+  "command": "sbt \"entityResolution/runMain org.scholarchain.entityresolution.review.ReviewCli queue --include-crossref-expansion\"",
+  "inputs": [
+    {
+      "path": "datasets/samples/dblp/dblp-2026-11-01-sample.xml",
+      "sha256": "7c74327ae5b507746a8ce5cb5a5cb0795540ce21228063bc68aa50f1cc4a27e8",
+      "bytes": 37809,
+      "records": 76,
+      "sourceVersion": "2026-11-01"
+    },
+    {
+      "path": "datasets/schemas/dblp/dblp-2023-06-28.dtd",
+      "sha256": "03ec35cb34a4227572a0e89da407b06b6e44a6cc23e19cabc3b49b702a5f897d",
+      "bytes": 13134,
+      "records": 0
+    },
+    {
+      "path": "datasets/samples/crossref/crossref-works-sample.jsonl",
+      "sha256": "fff0caf73f83d782535f968a281277b46264e73ccdbe228726720ffe2b035db6",
+      "bytes": 204832,
+      "records": 40,
+      "sourceVersion": "Crossref REST API, live data as retrieved on the retrieval date (not the March 2026 public data file)"
+    },
+    {
+      "path": "datasets/samples/openalex/openalex-works-sample.jsonl",
+      "sha256": "85000b9d01ab4acd4debf793ef480c6746e9c13550d31a72c2d9cd8c04830f75",
+      "bytes": 528307,
+      "records": 40,
+      "sourceVersion": "OpenAlex REST API, live data as retrieved on the retrieval date (not a frozen snapshot; the quarterly S3 snapshot is not used for samples)"
+    },
+    {
+      "path": "datasets/samples/openalex/openalex-authors-sample.jsonl",
+      "sha256": "b13000b6cc6b73b900c3a4bdd9cf2dfd0d8c41b33855f680f95f00e721d4df83",
+      "bytes": 278932,
+      "records": 30,
+      "use": "inventory only; not used for pairing"
+    },
+    {
+      "path": "datasets/samples/orcid/orcid-synthetic-9999-0000-0000-0000.xml",
+      "sha256": "39e0da7102eabb86e3ad05d54a9866ea90a575f7019662b05c95b9d35d510900",
+      "bytes": 7696,
+      "records": 2,
+      "synthetic": true
+    },
+    {
+      "path": "datasets/samples/orcid/orcid-synthetic-9999-0000-0000-0019.xml",
+      "sha256": "16a4dd3a305351918b755b2ebed68770480d8720d30b2596df4a7815ddec2419",
+      "bytes": 6361,
+      "records": 1,
+      "synthetic": true
+    },
+    {
+      "path": "datasets/samples/orcid/orcid-synthetic-9999-0000-0000-0027.xml",
+      "sha256": "7fccf08c04cf15f445735e332f23bab035c83a062a3e3d6b5e417447f101f28e",
+      "bytes": 6158,
+      "records": 2,
+      "synthetic": true
+    },
+    {
+      "path": "datasets/samples/expansion/crossref-works-expansion.jsonl",
+      "sha256": "c09dec1bd8ee5f13477b6e903cac856b936215eae4b49874299da296c048dd59",
+      "bytes": 160669,
+      "records": 30,
+      "sourceVersion": "Crossref REST API (api.crossref.org), live data as retrieved; anonymous public pool; generic User-Agent; no contact-address parameter",
+      "optIn": "--include-crossref-expansion",
+      "duplicatesRemoved": 0,
+      "provenance": {
+        "counters": {
+          "bytes_written": 160669,
+          "candidates_examined": 18,
+          "list_pages_requested": 2,
+          "pool_notices_with_update_to": 100,
+          "records_written": 30,
+          "rejections_by_reason": {
+            "title similarity below threshold": 2,
+            "venue differs or empty": 1
+          },
+          "stratum_B_pairs_selected": 15,
+          "stratum_B_pairs_target": 15,
+          "stratum_B_works_committed": 30
+        },
+        "input_path": "https://api.crossref.org/works?filter=update-type:correction,type:journal-article (cursor pages) and https://api.crossref.org/works/{doi} for each pair member",
+        "output_paths": [
+          "datasets/samples/expansion/crossref-works-expansion.jsonl"
+        ],
+        "output_sha256": {
+          "datasets/samples/expansion/crossref-works-expansion.jsonl": "c09dec1bd8ee5f13477b6e903cac856b936215eae4b49874299da296c048dd59"
+        },
+        "redactions": [
+          "abstract"
+        ],
+        "request_ledger": "datasets/.cache/expansion/request-ledger.jsonl",
+        "retrieval_date": "2026-11-08",
+        "retrieval_date_derivation": "UTC calendar date of the latest retrieved_at_utc within the retrieval window basis (the list-page and committed-record ledger rows; the maximum is retrieval_window_utc[1]) (datasets/scripts/fetch_expansion_sample.py)",
+        "retrieval_date_timezone": "UTC",
+        "retrieval_time_source": "request ledger retrieved_at_utc (machine clock; not externally verified)",
+        "retrieval_window_basis": {
+          "committed_record_ledger_seqs": [
+            14,
+            15,
+            16,
+            17,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47
+          ],
+          "list_page_ledger_seqs": [
+            10,
+            11
+          ],
+          "rule": "min and max retrieved_at_utc over the request-ledger rows of the two candidate-pool list pages and of the committed records; each row is checked against the cached meta on retrieved_at_utc, raw sha256, raw bytes and request URL before any write"
+        },
+        "retrieval_window_utc": [
+          "2026-11-08T00:07:07Z",
+          "2026-11-08T00:07:54Z"
+        ],
+        "rule_version": "phase5-expansion-B-crossref-update-to/1",
+        "script": "datasets/scripts/fetch_expansion_sample.py",
+        "seed": "scholarchain-phase5-expansion/2026-11-07",
+        "selection_log": "datasets/.cache/expansion/selection-log.json",
+        "selection_log_sha256": "dea000b20f11a9464a844d269e89e1fe5722f69adf50b07f29fb212daaa09350",
+        "selection_rule": "Stratum B (work hard negatives). Notices from the Crossref update-to relation; candidates ordered by sha256(seed|notice DOI) with seed 'scholarchain-phase5-expansion/2026-11-07'; a pair is accepted when the DOIs differ, both records return HTTP 200, the container-title is equal and non-empty, and the normalised title token Jaccard similarity is >= 0.5 with >= 3 tokens each. The first pairs that pass are taken until the target is met.",
+        "source_dataset": "crossref",
+        "source_version": "Crossref REST API (api.crossref.org), live data as retrieved; anonymous public pool; generic User-Agent; no contact-address parameter",
+        "records_in_provenance": 30,
+        "provenance_path": "datasets/samples/expansion/crossref-works-expansion.provenance.json",
+        "provenance_sha256": "089837a533bee8a42f51c3dbcfd2035f5aa69e48841d16a964ae002e45c2f9ef"
+      }
+    }
+  ],
+  "loaderCounters": {
+    "crossref": {},
+    "dblp": {
+      "DBLP_EXTRA_EE_DOI_IGNORED": 2,
+      "DBLP_RECORDS_SEEN": 76
+    },
+    "openalex": {},
+    "crossref_expansion": {}
+  },
+  "inventory": {
+    "bySource": {
+      "DBLP": {
+        "workRecords": 76,
+        "withCanonicalDoi": 64,
+        "doiPresentButInvalid": 0,
+        "workRecordsWithAuthors": 59,
+        "authorMentions": 187,
+        "mentionsWithCanonicalOrcid": 46,
+        "mentionsWithCjkName": 0,
+        "mentionsWithDblpSuffix": 24,
+        "titlesWithCjk": 0
+      },
+      "OPENALEX": {
+        "workRecords": 40,
+        "withCanonicalDoi": 40,
+        "doiPresentButInvalid": 0,
+        "workRecordsWithAuthors": 40,
+        "authorMentions": 154,
+        "mentionsWithCanonicalOrcid": 111,
+        "mentionsWithCjkName": 0,
+        "mentionsWithDblpSuffix": 0,
+        "titlesWithCjk": 0
+      },
+      "CROSSREF": {
+        "workRecords": 70,
+        "withCanonicalDoi": 70,
+        "doiPresentButInvalid": 0,
+        "workRecordsWithAuthors": 70,
+        "authorMentions": 300,
+        "mentionsWithCanonicalOrcid": 26,
+        "mentionsWithCjkName": 0,
+        "mentionsWithDblpSuffix": 0,
+        "titlesWithCjk": 0
+      },
+      "ORCID_SYNTHETIC": {
+        "workRecords": 5,
+        "withCanonicalDoi": 0,
+        "doiPresentButInvalid": 4,
+        "workRecordsWithAuthors": 5,
+        "authorMentions": 5,
+        "mentionsWithCanonicalOrcid": 5,
+        "mentionsWithCjkName": 0,
+        "mentionsWithDblpSuffix": 0,
+        "titlesWithCjk": 0
+      }
+    },
+    "crossSourceDoiOverlap": {
+      "DBLP_CROSSREF": 40,
+      "DBLP_OPENALEX": 32,
+      "CROSSREF_OPENALEX": 32,
+      "ALL_THREE": 32,
+      "UNION_DISTINCT_DOIS": 102
+    },
+    "distinctWorkKeys": 114
+  },
+  "counts": {
+    "targetHumanReviewedPairs": 200,
+    "countingRule": "distinct pair IDs in review-queue.jsonl; synthetic pairs excluded; a pair is counted once whatever number of rules produced it",
+    "mainQueueTotal": 666,
+    "syntheticExcluded": 3,
+    "RESEARCHER_IDENTITY": {
+      "distinctPairs": 541,
+      "byCategory": {
+        "POSITIVE_CANDIDATE": 400,
+        "HARD_NEGATIVE": 55,
+        "AMBIGUITY": 137,
+        "COMMON_NAME": 140,
+        "CJK": 0,
+        "CONFLICTING_IDS": 6,
+        "CROSS_SOURCE_DUPLICATE": 414,
+        "INITIALS_ONLY_COMPATIBLE": 51,
+        "EXACT_ID_AGREEMENT": 67,
+        "SAME_SURNAME_DIFFERENT_WORK": 127,
+        "DBLP_HOMONYM_SUFFIX": 42,
+        "AUTHOR_COUNT_MISMATCH": 16,
+        "NAME_DISAGREES_AT_POSITION": 14,
+        "NAME_ORDER_VARIANT": 2,
+        "SOURCE_ASSERTED_AUTHOR_ID_MATCH": 2
+      },
+      "byRule": {
+        "R1B_SAME_WORK_NAME_AT_OTHER_POSITION": 8,
+        "R1_SAME_WORK_SAME_POSITION": 406,
+        "R2_CROSS_WORK_SURNAME_BLOCK": 126,
+        "R3_CROSS_WORK_SAME_ORCID": 1,
+        "R4_CROSS_WORK_SAME_OPENALEX_AUTHOR_ID": 2
+      },
+      "independentUnitsConnectedComponents": 48,
+      "largestComponentPairs": 105,
+      "componentSizeDistribution": {
+        "1": 4,
+        "2": 2,
+        "3": 4,
+        "4": 3,
+        "6": 14,
+        "8": 1,
+        "9": 6,
+        "10": 2,
+        "12": 3,
+        "15": 2,
+        "18": 2,
+        "20": 1,
+        "21": 1,
+        "45": 1,
+        "50": 1,
+        "105": 1
+      },
+      "pairsWithRequiredCategoryZero": [
+        "CJK"
+      ]
+    },
+    "WORK_RESOLUTION": {
+      "distinctPairs": 125,
+      "byCategory": {
+        "POSITIVE_CANDIDATE": 96,
+        "HARD_NEGATIVE": 12,
+        "AMBIGUITY": 19,
+        "COMMON_NAME": 0,
+        "CJK": 0,
+        "CONFLICTING_IDS": 17,
+        "CROSS_SOURCE_DUPLICATE": 104,
+        "TITLE_DISAGREES_WITH_DOI": 8,
+        "AUTHOR_COUNT_MISMATCH": 2
+      },
+      "byRule": {
+        "W1_DOI_EXACT": 104,
+        "W2_TITLE_YEAR_SIMILAR": 21
+      },
+      "independentUnitsConnectedComponents": 47,
+      "largestComponentPairs": 15,
+      "componentSizeDistribution": {
+        "1": 13,
+        "2": 6,
+        "3": 26,
+        "7": 1,
+        "15": 1
+      },
+      "pairsWithRequiredCategoryZero": [
+        "COMMON_NAME",
+        "CJK"
+      ]
+    },
+    "independentUnitsAllTasks": 48
+  },
+  "outputs": {
+    "labels-template.csv": {
+      "sha256": "2a89a7e8ace9f611b6693f0df6a74accb73006bbc188a70fed17ebcdfa469324",
+      "lines": 667
+    },
+    "review-queue-synthetic-excluded.jsonl": {
+      "sha256": "72e66961464c9b86f2888a116255c7e7b6e246e1dedbc41ed12b4e80d37a80db",
+      "lines": 3
+    },
+    "review-queue.jsonl": {
+      "sha256": "47b5a131ef247d8f8f21adc8dd308d6237ca794a1f24ad7ac4166e606db38bb7",
+      "lines": 666
+    },
+    "review-sheet.csv": {
+      "sha256": "060fb44cc7a5fb54ce1530b916efcae5f6a91bf5319f36c8e8cdb27a68d30f8e",
+      "lines": 904
+    }
+  },
+  "expansion": {
+    "optIn": true,
+    "dataPath": "datasets/samples/expansion/crossref-works-expansion.jsonl",
+    "sha256": "c09dec1bd8ee5f13477b6e903cac856b936215eae4b49874299da296c048dd59",
+    "bytes": 160669,
+    "recordsLoaded": 30,
+    "duplicatesRemoved": 0,
+    "worksAppended": 30,
+    "duplicateRule": "an expansion work whose canonical DOI equals a DOI of a non-synthetic DBLP, Crossref or OpenAlex work, or of an earlier expansion record, is not appended; the count is recorded here",
+    "outputDir": "modules/entity-resolution/review-queue-expanded-v1"
+  }
+}

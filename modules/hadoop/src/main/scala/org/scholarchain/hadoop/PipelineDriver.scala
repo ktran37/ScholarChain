@@ -497,7 +497,44 @@ object PipelineDriver {
 
   private val Flags = Set("local")
 
-  /** `--name value` pairs (and the flag `--local`); `--sv dataset=version` may repeat. */
+  /** Every value-taking flag; with `local` this is the complete set of accepted flags. */
+  private val ValueFlags = Set(
+    "output-root",
+    "snapshot",
+    "dtd",
+    "dblp",
+    "openalex-works",
+    "openalex-authors",
+    "crossref-works",
+    "orcid-xml",
+    "sv",
+    "reducers",
+    "max-team-size",
+    "max-block-size",
+    "max-link-members",
+    "code-version",
+    "attempt"
+  )
+
+  private val Usage =
+    "usage: PipelineDriver [--local] --output-root <dir> --snapshot <id> [--dtd <file>] " +
+      "[--dblp <path>] [--openalex-works <path>] [--openalex-authors <path>] " +
+      "[--crossref-works <path>] [--orcid-xml <path-or-glob>] [--sv <dataset>=<version> ...] " +
+      "[--reducers N] [--max-team-size N] [--max-block-size N] [--max-link-members N] " +
+      "[--code-version <v>] [--attempt N]  (each flag at most once; only --sv for different " +
+      "datasets repeats)"
+
+  private def parseSv(s: String): Either[String, (String, String)] =
+    s.split("=", 2) match {
+      case Array(k, v) if k.nonEmpty && v.nonEmpty => Right(k -> v)
+      case _ => Left(s"malformed --sv '$s' (expected <dataset>=<version>)")
+    }
+
+  /** Strict parser (as `Phase4JsonlExport.parseArgs`): `--local` and the `ValueFlags`, each at most
+    * once; `--sv <dataset>=<version>` may repeat for different datasets. An unknown flag (also the
+    * `--name=value` form), a stray argument, a flag without a value (last, or followed by another
+    * `--` flag), a malformed `--sv` and a repeated flag (or repeated `--sv` dataset) are errors.
+    */
   def parseArgs(args: Seq[String]): Either[String, Map[String, Seq[String]]] = {
     @annotation.tailrec
     def go(
@@ -507,10 +544,27 @@ object PipelineDriver {
       rest match {
         case Seq()                                                   => Right(acc)
         case Seq(k, tail*) if k.startsWith("--") && Flags(k.drop(2)) =>
-          go(tail, acc.updated(k.drop(2), acc.getOrElse(k.drop(2), Seq.empty) :+ "true"))
-        case Seq(k, v, tail*) if k.startsWith("--") =>
-          go(tail, acc.updated(k.drop(2), acc.getOrElse(k.drop(2), Seq.empty) :+ v))
-        case Seq(other, _*) => Left(s"unexpected argument '$other'")
+          if (acc.contains(k.drop(2))) Left(s"$k given more than once")
+          else go(tail, acc.updated(k.drop(2), Seq("true")))
+        case Seq(k, tail*) if k.startsWith("--") && ValueFlags(k.drop(2)) =>
+          tail match {
+            case Seq()                            => Left(s"$k needs a value")
+            case Seq(v, _*) if v.startsWith("--") => Left(s"$k needs a value")
+            case Seq(v, more*)                    =>
+              val name = k.drop(2)
+              if (name == "sv") {
+                parseSv(v) match {
+                  case Left(why)      => Left(why)
+                  case Right((ds, _)) =>
+                    if (acc.getOrElse("sv", Seq.empty).exists(_.startsWith(ds + "=")))
+                      Left(s"--sv $ds given more than once")
+                    else go(more, acc.updated(name, acc.getOrElse(name, Seq.empty) :+ v))
+                }
+              } else if (acc.contains(name)) Left(s"$k given more than once")
+              else go(more, acc.updated(name, Seq(v)))
+          }
+        case Seq(k, _*) if k.startsWith("--") => Left(s"unknown argument '$k'")
+        case Seq(other, _*)                   => Left(s"unexpected argument '$other'")
       }
     go(args, Map.empty)
   }
@@ -527,16 +581,10 @@ object PipelineDriver {
     val inputs = Seq("dblp", "openalex-works", "openalex-authors", "crossref-works", "orcid-xml")
       .flatMap(k => one(k).map(k -> _))
       .toMap
-    val sv = a
-      .getOrElse("sv", Seq.empty)
-      .flatMap(s =>
-        s.split("=", 2) match {
-          case Array(k, v) => Some(k -> v)
-          case _           => None
-        }
-      )
-      .toMap
+    val sv0 = a.getOrElse("sv", Seq.empty).map(parseSv)
+    val sv = sv0.collect { case Right(kv) => kv }.toMap
     for {
+      _ <- sv0.collectFirst { case Left(why) => why }.toLeft(())
       root <- one("output-root").toRight("--output-root is required")
       snap <- one("snapshot").toRight("--snapshot is required")
       attempt <- int("attempt", 1)
@@ -568,8 +616,14 @@ object PipelineDriver {
 
   def main(args: Array[String]): Unit = {
     val conf = new Configuration()
+    val parsedArgs = parseArgs(args.toIndexedSeq)
+    parsedArgs.left.foreach { why =>
+      System.err.println(s"usage error: $why")
+      System.err.println(Usage)
+      sys.exit(2)
+    }
     val outcome = for {
-      parsed <- parseArgs(args.toIndexedSeq)
+      parsed <- parsedArgs
       _ = if (parsed.contains("local")) {
         conf.set("mapreduce.framework.name", "local")
         conf.set("fs.defaultFS", "file:///")

@@ -228,8 +228,8 @@ class MissingFieldSpec extends AdvSuite {
       "0000-0002-1825-00977",
       "ORCID 0000-0002-1825-0097",
       "https://orcid.org/0000-0002-1825-0097/",
-      "0000-0002-1825-0097​",
-      "٠٠٠٠-٠٠٠٢-١٨٢٥-٠٠٩٧",
+      "0000-0002-1825-0097\u200B",
+      "\u0660\u0660\u0660\u0660-\u0660\u0660\u0660\u0662-\u0661\u0668\u0662\u0665-\u0660\u0660\u0669\u0667",
       "0000-0002-1825-009X",
       "https://orcid.org.evil.com/0000-0002-1825-0097"
     ).foreach { raw =>
@@ -268,8 +268,8 @@ class MissingFieldSpec extends AdvSuite {
       s"https://evil.example/ror.org/$good",
       s"ror:ror:$good",
       s"https://ror.org/$good?x=1",
-      s"${good}​",
-      good.replace('q', 'Q').replace('0', '０')
+      s"${good}\u200B",
+      good.replace('q', 'Q').replace('0', '\uFF10')
     ).foreach(raw => assert(Ror.normalize(raw).isLeft, s"accepted '$raw'"))
     assert(Ror.normalize(null).isLeft)
     assert(Ror.isCanonical("ror:" + good))

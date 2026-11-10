@@ -57,13 +57,20 @@ object S3VectorsConfig {
 
 /** Entity-resolution policy. Thresholds are confidences within [0, 1] with
   * `rejectThreshold <= llmBandMin <= llmBandMax <= acceptThreshold`.
+  *
+  * `maxEvidencePerDecision` is the largest number of evidence entries one `ResolutionDecision` may
+  * carry (at least 1). A larger decision is rejected with `EVIDENCE_LIMIT_EXCEEDED`, never
+  * truncated. It is a required field like every other bound, with no built-in default: the
+  * documented recommended value is `ResolutionDecision.DefaultMaxEvidence` (64), and the value a
+  * deployment uses is applied with `ResolutionDecision.evidenceLimitValidator`.
   */
 final case class EntityResolutionConfig(
     policyVersion: String,
     acceptThreshold: Double,
     rejectThreshold: Double,
     llmBandMin: Double,
-    llmBandMax: Double
+    llmBandMax: Double,
+    maxEvidencePerDecision: Int
 )
 
 object EntityResolutionConfig {

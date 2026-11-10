@@ -448,7 +448,7 @@ class VersionLedgerSpec extends FunSuite {
     "storage" -> Set("core", "storageApi"),
     "rag" -> Set("core", "storageApi"),
     "services" -> Set("core", "rag"),
-    "adversarial" -> Set("core", "hadoop")
+    "adversarial" -> Set("core", "hadoop", "entityResolution")
   )
 
   /** Each module's `lazy val` block, as (name, every `.dependsOn(...)` argument list in it). */

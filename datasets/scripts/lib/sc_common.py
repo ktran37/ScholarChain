@@ -216,6 +216,41 @@ def http_range_probe(url: str, start: int, end: int, *, timeout: int = DEFAULT_T
         raise DatasetScriptError(redact(f"GET {url} (Range) failed: {err}"))
 
 
+def ledgered_request_with_headers(url: str, *, cap_bytes: int, timeout: int = DEFAULT_TIMEOUT_SECONDS):
+    """One GET with NO retries and an explicit byte cap. Returns (status, lower-cased headers,
+    body, error_text, truncated). Same contract as ledgered_request, plus the response headers
+    (needed to record Retry-After). Reads at most cap_bytes bytes. Used only by expansion_ledger.py
+    (through ledgered_request) and openalex_retry_attempt.py, which own the byte ledger and the
+    stop rules (HTTP 429 and 403 stop the run)."""
+    if cap_bytes <= 0 or cap_bytes > ABSOLUTE_MAX_RESPONSE_BYTES:
+        raise DatasetScriptError(f"cap_bytes {cap_bytes} outside 1..{ABSOLUTE_MAX_RESPONSE_BYTES}")
+    req = urllib.request.Request(
+        url,
+        headers={"User-Agent": user_agent(), "Accept": "application/json", "Accept-Encoding": "identity"},
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            body = resp.read(cap_bytes + 1)
+            hdrs = {k.lower(): v for k, v in resp.headers.items()}
+            return resp.status, hdrs, body[:cap_bytes], None, len(body) > cap_bytes
+    except urllib.error.HTTPError as err:
+        body = err.read(cap_bytes + 1)
+        hdrs = {k.lower(): v for k, v in err.headers.items()} if err.headers else {}
+        return err.code, hdrs, body[:cap_bytes], str(err.reason), len(body) > cap_bytes
+    except (urllib.error.URLError, TimeoutError, ConnectionError) as err:
+        return None, {}, b"", type(err).__name__, False
+
+
+def ledgered_request(url: str, *, cap_bytes: int, timeout: int = DEFAULT_TIMEOUT_SECONDS):
+    """One GET with NO retries and an explicit byte cap. Returns (status, body, error_text,
+    truncated). Reads at most cap_bytes bytes: the body of a success, an error response or a
+    cut-off response is returned as read, so the caller can count every byte it received.
+    truncated is True when the server had more bytes than cap_bytes. Used only by
+    expansion_ledger.py, which owns the byte ledger and the stop rules (HTTP 429 and 403 stop the run)."""
+    status, _hdrs, body, err, truncated = ledgered_request_with_headers(url, cap_bytes=cap_bytes, timeout=timeout)
+    return status, body, err, truncated
+
+
 def write_bytes_if_changed(path: Path, data: bytes) -> bool:
     """Atomically write `data`; return True only if the file content changed."""
     path.parent.mkdir(parents=True, exist_ok=True)

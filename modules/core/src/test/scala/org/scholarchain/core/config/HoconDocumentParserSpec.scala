@@ -27,7 +27,7 @@ class HoconDocumentParserSpec extends FunSuite {
       |  }
       |}
       |entityResolution { policyVersion = er-v1, acceptThreshold = 0.93, rejectThreshold = 0.35,
-      |  llmBandMin = 0.65, llmBandMax = 0.93 }
+      |  llmBandMin = 0.65, llmBandMax = 0.93, maxEvidencePerDecision = 64 }
       |graph {
       |  policyVersion = coauthor-v1
       |  windows = [ { startYear = 2000, endYear = 2005 }, { startYear = 2006, endYear = 2010 }, ]

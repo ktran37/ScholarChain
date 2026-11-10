@@ -151,7 +151,13 @@ final case class BlockStats(
   * key), with the features documented on `features`. `blockSize` is the member count.
   */
 object BlockingLogic {
-  val RuleVersion = "hadoop-blocking/1"
+
+  /** `/2` (Phase 5, human decision 2026-11-06): the CJK name keys (`NAME_CJK_*`) and the changed
+    * `MENTIONS_WITHOUT_NAME_KEY` meaning changed the output, so the rule version changed. It is
+    * part of the run-id digest, so every run ID and provenance `ruleVersion` of the blocking output
+    * changed with it. `FeatureVersion` is unchanged: the feature set and record shape are the same.
+    */
+  val RuleVersion = "hadoop-blocking/2"
   val FeatureVersion = "blocking-features-v1"
   val Stage = "blocking"
   val ShuffleStream = "block"
@@ -161,6 +167,9 @@ object BlockingLogic {
   val CoauthorContext = "COAUTHOR_CONTEXT"
   val TitleYear = "TITLE_YEAR"
   val VenueYear = "VENUE_YEAR"
+
+  /** Reason of the block-overflow summary row of a dropped coarse CJK block. */
+  val CoarseDroppedReason = "COARSE_BLOCK_DROPPED"
 
   /** `reasonCode` of the block-overflow row for a work whose COAUTHOR_CONTEXT blocks were skipped.
     */
@@ -238,7 +247,6 @@ object BlockingLogic {
         n,
         keys
       )
-      // counting only (H2 visibility): the keys below are unchanged
       val keysBefore = out.counts.get(ScholarChainCounters.BLOCKING_KEYS_EMITTED)
       val initialsKey = BlockingKeys.surnameInitial(a.normalizedName).map(capKey).filter(usable)
       val tokenKey = BlockingKeys.nameToken(a.normalizedName).map(capKey).filter(usable)
@@ -257,7 +265,23 @@ object BlockingLogic {
             .sorted
           keys.foreach(k => add(CoauthorContext, k, member(keys)))
         }
-      if (initialsKey.isEmpty && tokenKey.isEmpty)
+      // H2: CJK keys from the RAW name; the Latin keys above are unchanged
+      var cjkKeys = 0
+      if (CjkNameKeys.hasCjk(a.rawName)) {
+        val r = CjkNameKeys.keys(a.rawName)
+        r.reason match {
+          case Some(CjkNameKeys.NameTooLong) =>
+            out = out.count(ScholarChainCounters.NAME_CJK_NAME_TOO_LONG)
+          case Some(_) => out = out.count(ScholarChainCounters.NAME_CJK_INVALID_TEXT)
+          case None    => ()
+        }
+        r.keys.filter(ck => usable(ck.key)).foreach { ck =>
+          add(ck.blockType, ck.key, member(Vector(ck.key)))
+          out = out.count(ScholarChainCounters.NAME_KEYS_CJK_EMITTED)
+          cjkKeys += 1
+        }
+      }
+      if (initialsKey.isEmpty && tokenKey.isEmpty && cjkKeys == 0)
         out = out.count(ScholarChainCounters.MENTIONS_WITHOUT_NAME_KEY)
       if (out.counts.get(ScholarChainCounters.BLOCKING_KEYS_EMITTED) == keysBefore)
         out = out.count(ScholarChainCounters.MENTIONS_WITHOUT_ANY_KEY)
@@ -354,7 +378,10 @@ object BlockingLogic {
     val parts = groupKey.split('\u0001')
     val (blockType, blockKey) =
       if (parts.length >= 3) (parts(1), parts(2)) else ("UNKNOWN", groupKey)
-    val max = p.maxBlockSize
+    val coarse = blockType == CjkNameKeys.First1Len
+    // a coarse block is dropped above CoarseBlockSizeCap members (the buffer never grows past it)
+    val max =
+      if (coarse) math.min(p.maxBlockSize, CjkNameKeys.CoarseBlockSizeCap) else p.maxBlockSize
     val buffer = ArrayBuffer.empty[Member]
     var peak = 0
     var size = 0L
@@ -418,16 +445,38 @@ object BlockingLogic {
             size += 1
             if (buffer.size >= max) { // bound reached: this block is oversized
               overflowed = true
-              flushChunk()
+              if (coarse) buffer.clear() else flushChunk()
             }
-            buffer += m
+            if (!(coarse && overflowed)) buffer += m
             peak = math.max(peak, buffer.size)
           }
       }
     }
     sink.count(ScholarChainCounters.BLOCK_MEMBERS, size)
 
-    if (overflowed) {
+    if (overflowed && coarse) {
+      sink.count(ScholarChainCounters.NAME_CJK_COARSE_BLOCKS_DROPPED)
+      sink.emit(
+        Streams.BlockOverflow,
+        blockKey,
+        ujson.write(
+          ujson.Obj(
+            "overflowSchemaVersion" -> TeamLogic.OverflowSchema,
+            "kind" -> "BLOCK_SUMMARY",
+            "reasonCode" -> CoarseDroppedReason,
+            "blockType" -> blockType,
+            "blockKey" -> blockKey,
+            "memberKind" -> "RESEARCHER_MENTION",
+            "size" -> ujson.Num(size.toDouble),
+            "maxBlockSize" -> max,
+            "chunks" -> 0,
+            "candidatesEmitted" -> 0,
+            "fallback" -> "none: coarse last-resort key; the WHOLE/PREFIX2/SUFFIX2 blocks stand",
+            "runId" -> p.runId
+          )
+        )
+      )
+    } else if (overflowed) {
       flushChunk()
       sink.count(ScholarChainCounters.OVERSIZED_BLOCK)
       sink.emit(
@@ -466,7 +515,7 @@ object BlockingLogic {
       }
       expandPairs(blockType, blockKey, members, p, sink)
     }
-    BlockStats(1L, if (overflowed) 1L else 0L, size, blockType, blockKey, peak)
+    BlockStats(1L, if (overflowed && !coarse) 1L else 0L, size, blockType, blockKey, peak)
   }
 
   private def expandPairs(

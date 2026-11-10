@@ -153,7 +153,7 @@ class CrossModuleSpec extends AdvSuite {
       w.obj
         .get("doi")
         .collect { case ujson.Str(d) => d }
-        .foreach(d => assert(Doi.canonical(d).isRight || d.contains('%'), d))
+        .foreach(d => assert(Doi.canonical(d).isRight, d))
       w("authorships").arr.foreach { a =>
         a("author").obj
           .get("id")
@@ -190,7 +190,7 @@ class CrossModuleSpec extends AdvSuite {
     assert(badCrossref.isEmpty, s"Crossref sample DOIs rejected by core: $badCrossref")
     // the sibling list the dataset-engineer committed next to the DBLP sample
     lines("samples/dblp/dblp-2026-11-01-sample-dois.txt").foreach { d =>
-      assert(Doi.canonical(d).isRight || d.contains('%'), d)
+      assert(Doi.canonical(d).isRight, d)
     }
     assert(oaw.nonEmpty && oaa.nonEmpty && cr.nonEmpty)
   }

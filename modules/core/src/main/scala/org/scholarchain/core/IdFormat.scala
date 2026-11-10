@@ -20,7 +20,8 @@ import java.util.regex.Pattern
   *              | openalex:subfields/<digits> | openalex:fields/<digits>
   *              | openalex:domains/<digits> | <name>-topic:<value>
   * mention      am-v1:<32 hex>          coauthor edge  coedge-v1:<32 hex>
-  * match candidate  mc-v1:<32 hex>
+  * match candidate  mc-v1:<32 hex>     resolution decision  rd-v1:<32 hex>
+  * canonical link   cl-v1:<32 hex>
   * graph edge   ge-v1:<32 hex>          chunk/profile  chunk-v1:<32 hex>
   * evidence     ev-<type slug>-<32 hex> bundle         eb-<32 hex>
   * run          run-<32 hex>            query          qry-<8..64 alphanumeric>
@@ -92,6 +93,8 @@ object IdFormat {
     "venue-v1",
     "institution-v1",
     "topic-v1",
+    "rd-v1",
+    "cl-v1",
     "snapshot"
   )
 
@@ -100,7 +103,9 @@ object IdFormat {
     Set("scid-v1", "scw-v1", "am-v1", "coedge-v1", "mc-v1", "ge-v1", "chunk-v1") ++ Set(
       "venue-v1",
       "institution-v1",
-      "topic-v1"
+      "topic-v1",
+      "rd-v1",
+      "cl-v1"
     )
 
   private def matches(p: Pattern, s: String): Boolean = p.matcher(s).matches()
@@ -157,6 +162,8 @@ object IdFormat {
   def isMentionId(id: String): Boolean = hashed("am-v1", id)
   def isCoauthorEdgeId(id: String): Boolean = hashed("coedge-v1", id)
   def isMatchCandidateId(id: String): Boolean = hashed("mc-v1", id)
+  def isResolutionDecisionId(id: String): Boolean = hashed("rd-v1", id)
+  def isCanonicalLinkId(id: String): Boolean = hashed("cl-v1", id)
   def isGraphEdgeId(id: String): Boolean = hashed("ge-v1", id)
   def isChunkId(id: String): Boolean = hashed("chunk-v1", id)
 

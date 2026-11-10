@@ -43,7 +43,7 @@ that is a core contract is written by `Contracts.write` and reads back with `Con
 
 | Stream | Format | Record | Key |
 |---|---|---|---|
-| `works` | SequenceFile | core `WorkRecord` (authors and their mentions inside, in order) | workId |
+| `works` | SequenceFile | core `WorkRecord` (authors and their mentions inside, in order); ALL-SOURCE: one record per (source, work ID), so a cross-source work appears once per source | workId |
 | `mentions` | SequenceFile | core `AuthorMention` | mentionId |
 | `venues`, `topics`, `institutions` | SequenceFile | core `Venue`, `Topic`, `Institution` | their id |
 | `enrichment` | SequenceFile | core `AuthorEnrichment` (OpenAlex authors) | `A<digits>` |
@@ -118,7 +118,8 @@ One group, enum `ScholarChainCounters` (Hadoop group name is the enum class name
 `MATCH_CANDIDATES_EMITTED`, `PAIR_DEDUP_SKIPPED`, `BLOCK_OVERFLOW_MEMBERS`,
 `BLOCKING_KEYS_EMITTED`, `OVERSIZED_TEAM_CONTEXT_SKIPPED`, `IDENTIFIER_LINKS_EMITTED`,
 `IDENTIFIER_KEYS_SINGLETON`, `IDENTIFIER_KEYS_SEEN`, `VENUE_UNUSABLE`, `MENTIONS_WITHOUT_NAME_KEY`,
-`MENTIONS_WITHOUT_ANY_KEY`. The `*_EMITTED` counters of reducer-written streams equal the number of
+`MENTIONS_WITHOUT_ANY_KEY`, `NAME_KEYS_CJK_EMITTED`, `NAME_CJK_NAME_TOO_LONG`,
+`NAME_CJK_INVALID_TEXT`, `NAME_CJK_COARSE_BLOCKS_DROPPED`. The `*_EMITTED` counters of reducer-written streams equal the number of
 rows in the stream. Per-job counters are in `<job>/_job-manifest.json` and in
 `_run-manifest.json`.
 
@@ -218,6 +219,88 @@ Features (`featureVersion` `blocking-features-v1`, all finite in [0, 1], symmetr
   `author_count_ratio` (smaller / larger), `same_source`.
 
 A candidate says two members share a block. It is not a decision.
+
+### CJK name keys (H2, `name-keys-cjk/1`)
+
+Semantics copied from the entity-resolution reference (`CjkNameKeys`); there is no code dependency
+(`CjkNameKeys.scala` in this module). For every mention whose RAW name (`rawName`, not the
+NFKD-folded `normalizedName`, which decomposes Hangul and strips kana voicing marks) contains a CJK
+code point (Han, Hiragana, Katakana, Hangul, U+30FC the prolonged sound mark, and U+FF70 the halfwidth
+prolonged sound mark, which `isCjkCp` in `CjkNameKeys.scala` also accepts): NFKC; keep only CJK letters (interpuncts
+U+30FB, U+00B7, U+FF65, whitespace, controls, format and Latin text are dropped); n = code points
+kept.
+
+| blockType | key | when |
+|---|---|---|
+| `NAME_CJK_WHOLE` | the whole kept string | 1 <= n <= 16 |
+| `NAME_CJK_PREFIX2` | first 2 code points | n >= 3 |
+| `NAME_CJK_SUFFIX2` | last 2 code points | n >= 3 |
+| `NAME_CJK_FIRST1_LEN` | `<first code point>:<n>` | n >= 2, COARSE |
+
+At most 4 keys per name, each at most 64 UTF-16 units (a valid core `MatchCandidate` block type,
+uppercase and at most 64; key far below 512). n > 16 emits no key; a raw name above 512 UTF-16 units
+is refused before normalization (bounds the work); an unpaired surrogate is refused. These run in
+addition to the Latin keys of the same mention (a mixed name `Wang 王小明` gets both). A spaced and
+a spaceless spelling of one name share the WHOLE key. Each member of a CJK block carries its single
+key, so the pair-dedup rule (smallest common key within a block type) is unchanged.
+
+Coarse block: the reducer buffers at most `min(maxBlockSize, 200)` members of a
+`NAME_CJK_FIRST1_LEN` block. A block of more than 200 members is DROPPED, not chunked: no candidate
+is emitted, `NAME_CJK_COARSE_BLOCKS_DROPPED` is counted (not `OVERSIZED_BLOCK`), and one
+`BLOCK_SUMMARY` row with `reasonCode` `COARSE_BLOCK_DROPPED`, the size and `candidatesEmitted: 0` is
+written to `block-overflow`. Nothing is lost: the same names remain in the WHOLE/PREFIX2/SUFFIX2
+blocks. A block of exactly 200 is kept.
+
+Counters: `NAME_KEYS_CJK_EMITTED` (CJK keys emitted at map side, also included in
+`BLOCKING_KEYS_EMITTED`), `NAME_CJK_NAME_TOO_LONG` (n > 16 or raw > 512 units),
+`NAME_CJK_INVALID_TEXT` (unpaired surrogate), `NAME_CJK_COARSE_BLOCKS_DROPPED`.
+`MENTIONS_WITHOUT_NAME_KEY` now means no `NAME_INITIALS`, `NAME_TOKEN` or CJK key (a keyed CJK
+mention is not counted); `MENTIONS_WITHOUT_ANY_KEY` is unchanged in meaning.
+
+Known limits: simplified and traditional forms (王伟 / 王偉), romanised spellings and kana
+spellings of a kanji name are different keys; names above 16 code points get no key; recall on real
+data is unmeasured (the committed samples contain no CJK author names, so the committed-sample
+outputs are byte-identical to before).
+
+Downstream impact: `match-candidates` (`MatchCandidate` v unchanged, `featureVersion`
+`blocking-features-v1` unchanged, features unchanged) gain new `blockType` values; consumers that
+switch on `blockType` must accept the four new ones. The H4 pair contract (`coauthor-pair-candidate-v2`)
+is untouched.
+
+### Rule version `hadoop-blocking/2` (F7, human decision 2026-11-06)
+
+`BlockingLogic.RuleVersion` is `hadoop-blocking/2` (was `hadoop-blocking/1`). Why: the CJK name keys
+add `NAME_CJK_*` block types and change the meaning of `MENTIONS_WITHOUT_NAME_KEY`, so the same rule
+version would have named two different behaviours (provenance rule 3). The review finding F7 asked
+for a bump or a written acceptance; the human decided to bump.
+
+- `FeatureVersion` stays `blocking-features-v1`: the feature set, the feature names, their order and
+  the `MatchCandidate` record shape are unchanged; only the set of `blockType` values grew. The
+  version names the feature vector, not the blocking rule.
+- Effect on run IDs: the rule version is a line of the run-id configuration digest
+  (`producer.rule.blocking=hadoop-blocking/N`, `PipelineDriver.ProducerVersions`), so EVERY run ID
+  changes, not only runs over CJK data, and the provenance `ruleVersion` of every `match-candidates`
+  record changes. The input digest (sha256 of each input file) is unchanged.
+- Committed samples (snapshot `snapshot-2026-11-05`, `--attempt 1`, reducers 2, max-team-size 100,
+  max-block-size 500):
+
+  | | rule | run ID |
+  |---|---|---|
+  | before | `hadoop-blocking/1` | `run-c9388290e8065f09adda6c98c98a9af5` |
+  | after | `hadoop-blocking/2` | `run-b0a79192d40ed5333bdd078e11be8650` |
+
+  Both were produced by the local job runner on 2026-11-06 with the commands in "Local run". After
+  masking the run ID, the input path and the rule version string, the exported `selected-works`,
+  `match-candidates` and `pair-candidates` are byte-identical before and after (86, 133 and 370
+  lines; the samples have no CJK author names). What differs: `provenance.runId` and
+  `provenance.inputPath` of every record, and `provenance.ruleVersion` `hadoop-blocking/1` -> `/2` in
+  all 133 `match-candidates` records.
+- Superseded: every Phase 4 output made by `hadoop-blocking/1` (including run
+  `run-c9388290e8065f09adda6c98c98a9af5` and anything derived from it, such as fixtures that carry
+  its run ID or `hadoop-blocking/1` in provenance) is superseded by a run of `hadoop-blocking/2`.
+  Regenerate; do not mix the two in one downstream evaluation.
+- `PipelineSpec` ("F7: blocking rule version ...") pins the version strings and that the old version
+  derives a different run ID.
 
 ## Pre-resolution identity (read this before Phase 5 and 6)
 
@@ -325,23 +408,145 @@ absence fails the integration tests. The local-runner repeat test also checks pa
 the emitted author-paper rows.
 
 Command line (Hadoop is `Provided`, so use the test classpath; needs the local job runner
-dependency; EMR runs go through approved scripts, not this README):
+dependency; EMR runs go through approved scripts, not this README). Run it from the repository
+root. sbt forks the job with `modules/hadoop` as its working directory, so every relative input
+path starts with `../../`; sbt keeps quotes, so the `--orcid-xml` glob is passed UNQUOTED (a quoted
+glob reaches the job with the quote characters and matches 0 files). `--output-root` must be a new
+scratch directory outside committed data (`/tmp/scholarchain-out` here). Replayed 2026-11-06 with
+this exact form: `complete: .../snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650/_run-manifest.json`,
+exit 0. The previous form (paths without `../../`, quoted glob) failed with
+`InvalidInputException: Input path does not exist: file:/.../modules/hadoop/datasets/samples/dblp/...`
+(exit 2).
 
 ```text
 sbt "hadoop/Test/runMain org.scholarchain.hadoop.PipelineDriver --local \
   --output-root /tmp/scholarchain-out --snapshot snapshot-2026-11-05 \
-  --dtd datasets/schemas/dblp/dblp-2023-06-28.dtd \
-  --dblp datasets/samples/dblp/dblp-2026-11-01-sample.xml \
-  --openalex-works datasets/samples/openalex/openalex-works-sample.jsonl \
-  --openalex-authors datasets/samples/openalex/openalex-authors-sample.jsonl \
-  --crossref-works datasets/samples/crossref/crossref-works-sample.jsonl \
-  --orcid-xml 'datasets/samples/orcid/orcid-synthetic-9999-0000-0000-00*.xml' \
+  --dtd ../../datasets/schemas/dblp/dblp-2023-06-28.dtd \
+  --dblp ../../datasets/samples/dblp/dblp-2026-11-01-sample.xml \
+  --openalex-works ../../datasets/samples/openalex/openalex-works-sample.jsonl \
+  --openalex-authors ../../datasets/samples/openalex/openalex-authors-sample.jsonl \
+  --crossref-works ../../datasets/samples/crossref/crossref-works-sample.jsonl \
+  --orcid-xml ../../datasets/samples/orcid/orcid-synthetic-9999-0000-0000-00*.xml \
   --sv dblp=2026-11-01 --sv openalex=2026-11-04 --sv crossref=2026-11-04 --sv orcid=SYNTHETIC \
   --reducers 2 --max-team-size 100 --max-block-size 500 --attempt 1"
 ```
 
-Options: `--max-link-members`, `--code-version`, `--attempt`. Exit code 0 on success (also when the
-run was already complete), 2 on failure.
+Options: `--max-link-members`, `--code-version`, `--attempt`. Arguments are parsed strictly (as
+`Phase4JsonlExport`): the accepted flags are `--local`, `--output-root`, `--snapshot`, `--dtd`,
+`--dblp`, `--openalex-works`, `--openalex-authors`, `--crossref-works`, `--orcid-xml`, `--sv`,
+`--reducers`, `--max-team-size`, `--max-block-size`, `--max-link-members`, `--code-version`,
+`--attempt`. An unknown flag (also the `--name=value` form), a stray argument, a flag without a
+value (last, or followed by another `--` flag), a malformed `--sv` (not `<dataset>=<version>`, empty
+part), a repeated flag, or an `--sv` dataset given twice is a usage error: `usage error: <why>` and
+the usage line on stderr, exit 2, nothing written. Exit code 0 on success (also when the
+run was already complete), 2 on failure. On success the last line printed is
+`complete: <outputRoot>/<snapshot>/<runId>/_run-manifest.json`; the run directory is the parent of
+that file.
+
+### JSON-lines export (`Phase4JsonlExport`)
+
+`SequenceFile` parts are not read by the entity-resolution intake (`Phase4Intake` reads JSON lines).
+This command turns the finished run into bare JSON lines, one core-contract object per line (no
+`key<TAB>` prefix), locally, with no cluster, no new library and only Hadoop client classes already on
+the classpath:
+
+```text
+sbt "hadoop/Test/runMain org.scholarchain.hadoop.Phase4JsonlExport \
+  --run-dir /tmp/scholarchain-out/snapshot-2026-11-05/<runId> --output /tmp/scholarchain-jsonl"
+```
+
+Empty streams (L3): a stream that is valid but has zero records (every part file is a valid
+`SequenceFile<Text,Text>` with no rows, for example zero match-candidates; tested with a
+hand-written zero-row SequenceFile, not with a pipeline run that really produces none) is exported as an EMPTY `.jsonl` file (0 lines, sha256
+of the empty string) and the run succeeds. A stream directory with no part files at all is still
+refused (`<dir>: no part files`, exit 2, nothing written): Hadoop's output format is expected to
+write one part file per reducer even with no rows (not verified here), so zero part files is read as
+a damaged or foreign run, and treating it as empty would hide the damage. Both cases are tested (`Phase4JsonlExportSpec`).
+
+End to end (the two commands in order; `<runId>` is printed by the first one):
+
+1. `PipelineDriver --local ...` as above, writing `/tmp/scholarchain-out/snapshot-2026-11-05/<runId>`.
+2. `Phase4JsonlExport --run-dir <that directory> --output <new or empty directory>`.
+
+Output directory:
+
+| File | From export stream | Contract | Sorted by |
+|---|---|---|---|
+| `selected-works.jsonl` | `selected-works` | `WorkRecord` | workId |
+| `match-candidates.jsonl` | `match-candidates` | `MatchCandidate` | candidateId |
+| `pair-candidates.jsonl` | `pair-candidates` | `CoauthorPairCandidate` v2 | `researcherA\|researcherB\|workId` |
+| `works.jsonl` | `works` | `WorkRecord`, ALL-SOURCE (one per (source, work ID)) | workId, then the JSON text |
+| `export-manifest.json` | | `jsonl-export-v1` (export `hadoop-jsonl-export/2`) | written last |
+
+`works.jsonl` (added by P5-WO-P3-EXPORT) is the ALL-SOURCE works stream, the fourth exported file.
+`selected-works.jsonl` keeps ONE winner per work ID, so for a cross-source work (a DBLP record and
+an OpenAlex or Crossref record for the same DOI) only one side survives there and the other endpoint
+is absent. A consumer that needs an endpoint lookup covering every source - entity-resolution's
+`CandidateRecallTool --all-source-works` - reads `works.jsonl`. Consequence of the all-source
+semantics: two or more lines of `works.jsonl` may share a `workId` (on the committed samples 158
+lines against 86 winners); they are ordered by the SequenceFile key (the work ID) and then by the
+JSON text, so the order is still deterministic. Every line is validated with `Contracts.read` like
+the other streams, and one invalid value fails the whole export before anything is written.
+
+Version decision for the added file (P5-WO-P3-EXPORT): the manifest SCHEMA stays `jsonl-export-v1`
+and the exporter version is bumped to `hadoop-jsonl-export/2`. The manifest's field names, types and
+meanings are unchanged; `files` gains one entry, appended last, and the three earlier entries keep
+their order and content. A consumer that reads the three earlier files, or looks a file up in
+`files` by name, is unaffected, which is why this is an additive change and not a schema break; the
+output SET did change, which is what the bumped `exportVersion` records. An export made before this
+change is recognisable by `exportVersion` `hadoop-jsonl-export/1` and by having three files.
+
+Sort order is the SequenceFile key (`String.compareTo`), then the JSON text; each line is the stored
+value unchanged. The manifest holds `inputRunId`, `inputRunDirectory`, `inputRunManifestSha256`,
+`datasetSnapshot`, `pipelineExecutor`, all `ruleVersions`, `blockingRuleVersion`, `featureVersion`,
+the sort rule and, per file, `lines` and `sha256`. There is no clock, host name or random value: the same
+run directory at the same absolute path always gives the same bytes.
+
+Known limitation: the manifest's `inputRunDirectory` is the local absolute path of the run directory
+(`toAbsolutePath.normalize`), and the exported records carry `provenance.inputPath` as written by the
+pipeline run, also a local absolute path. So `export-manifest.json` and the four `.jsonl` files are
+byte-identical only for the same run directory under the same root; the same run copied or generated
+under another root gives different bytes and different `sha256` values (and a different manifest
+hash). The manifest FORMAT is deliberately unchanged (entity-resolution fixtures and documented
+hashes depend on it): adding `works.jsonl` added one entry at the end of `files` and left the three
+earlier files byte-identical and the three earlier `files` entries unchanged (pinned by
+`Phase4JsonlExportSpec`, "works.jsonl is additive"). (Two different pipeline runs differ in `provenance.runId`
+and `provenance.inputPath` inside the records, because those are run-specific.)
+
+Rules: the run directory needs `_SUCCESS` and a `_run-manifest.json` (`run-manifest-v1`) whose
+`runId` equals the directory name; every value is parsed with `Contracts.read` and one invalid value
+fails the whole export before anything is written; the output directory must not exist or be empty
+(nothing is overwritten or deleted). Exit code 0 on success, 2 on failure with a message.
+Arguments are strict: exactly `--run-dir <v>` and `--output <v>`, each once, space-separated. An unknown flag
+(including `--output=<v>`), a stray argument, a flag without a value or a repeated flag prints
+`usage error: ...` plus the usage line on stderr, exits 2 and writes nothing. If a write fails after this run
+created the output, only the files and directories this run created are removed (a directory that existed
+before is kept; nothing else is touched) and the message ends `partial output created by this run was removed`;
+if a removal itself fails the message says `PARTIAL OUTPUT REMAINS at <dir> (could not remove: ...)` and
+the leftovers stay for a human. Failure messages:
+(`not a directory`, `no _SUCCESS`, `no _run-manifest.json`, `foreign manifest`, `does not match the
+directory name`, `exists and is not empty`, `exists and is not a directory` (a regular file as `--output`), `has a parent that is not a directory`, `cannot read or write` (unreadable input or other I/O failure), `write failed`, `invalid <contract>`). `Phase4JsonlExportSpec` is the
+golden test (86 / 133 / 370 / 158 lines and key digests over the committed samples, byte-identical
+twice, manifest checks, the all-source and additive checks for `works.jsonl`, failure cases).
+
+Result for the committed samples (run `run-b0a79192d40ed5333bdd078e11be8650`, `hadoop-blocking/2`,
+local job runner; 2026-11-06):
+
+```text
+selected-works.jsonl   86 lines  sha256=864958fb720ad124241be1f768c2ce4a4c6c22e96f936c236700acadcc4abc86
+match-candidates.jsonl 133 lines sha256=7355cddd71a7fae6132aebdc9f007ebb767b5fc2851e25c3d6daa2273eca33b5
+pair-candidates.jsonl  370 lines sha256=088fedd9a7be1c85eb9e4da329f45699190b393a9caf19a8eb211cb8f195fdf7
+```
+
+That run predates `works.jsonl`; no sha256 for it is recorded here. Its line count on the committed
+samples is 158 (harness run, `Phase4JsonlExportSpec`), and its path-independent key digest
+(`workId|source` per line) is
+`6f07e9489b94ee708ccb3755009be8dedc39f948f5a19b0133a790239a6ab70c`. The local sha256 of the file
+comes from the Phase 5 pipeline run evidence, not from this module's tests.
+
+These hashes include the local `provenance.inputPath` of the run that produced them, so they match
+only a run made under the same output root; the line counts and the key digests in the spec do not
+depend on the path.
 
 ## Known limits
 
@@ -354,9 +559,12 @@ run was already complete), 2 on failure.
   mentions/authorship and pair candidates should convert with `AuthorPosition` (core); this is a
   convention no core validator enforces. v1 -> v2 is a breaking change: v1 records are refused
   with `UNSUPPORTED_SCHEMA_VERSION` and positions are not invented. The repo contains no stored v1
-  pair output (no committed pair-candidates data); the only in-repo producers and consumers are
-  `modules/core`, `modules/hadoop` and the adversarial tests (spark, storage, rag and services are
-  stubs). External consumers: none known to the repo; not verified outside it.
+  pair output. The committed pair-candidates data is v2 only:
+  `modules/entity-resolution/src/test/resources/phase4-sample/pair-candidates.jsonl` (370 lines),
+  a copy of this module's export of run `run-b0a79192d40ed5333bdd078e11be8650`, which
+  entity-resolution's `Phase4Intake` (`ResolveCli --phase4-pair-candidates`) reads. The in-repo
+  producers and consumers are `modules/core`, `modules/hadoop`, `modules/entity-resolution`
+  (`Phase4Intake`) and the adversarial tests (spark, storage, rag and services are stubs). External consumers: none known to the repo; not verified outside it.
 - Researcher IDs in `teams`, `author-papers` and `pair-candidates` are provisional singleton
   identities (`scid-v1:` of the mention ID), which pass `IdFormat`; they are not resolved
   researchers (F14, by design for Phase 4).
@@ -374,9 +582,9 @@ run was already complete), 2 on failure.
   needs the coauthors' keys and so on). The count is now visible in the blocking job:
   `MENTIONS_WITHOUT_NAME_KEY` (one per mention with neither key, single-token Latin names
   included) and `MENTIONS_WITHOUT_ANY_KEY` (one per mention with no block key of any type).
-  Counting only: no key and no candidate changed. The key policy remains a DESIGN DECISION for
-  `entity-resolution-engineer` (Phase 5): whether to split native-script names into surname and
-  given name (script-aware rule), key on the whole token, or add a character n-gram key.
+  Superseded by P5-WO-04: spaceless CJK names now get the `NAME_CJK_*` keys (see "CJK name keys"),
+  so such a mention is no longer counted in `MENTIONS_WITHOUT_NAME_KEY`; single-token Latin names
+  still are.
 - Venues: a work gets a `venueId` (`dblp-venue:<key prefix>`) only when the record has a venue name
   (`journal` / `booktitle`) and the Venue row passes the core contract; that Venue row is exported
   with it. Records without a name (book series, reference works, data: 10 works in the committed

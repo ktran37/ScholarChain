@@ -48,6 +48,13 @@ enum ViolationCode {
 
   /** No HOCON or YAML parser is installed for the configuration file seam. */
   case CONFIG_PARSER_UNAVAILABLE
+
+  /** A list holds more entries than its documented bound (for example the evidence of a
+    * `ResolutionDecision`, bound `ResolutionDecision.DefaultMaxEvidence` or the configured
+    * `entityResolution.maxEvidencePerDecision`). The record is rejected; its entries are never
+    * truncated.
+    */
+  case EVIDENCE_LIMIT_EXCEEDED
 }
 
 /** One reason a value is rejected. `path` locates the offending field (`$` is the root). */

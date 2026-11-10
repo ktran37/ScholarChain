@@ -1,0 +1,2180 @@
+{
+  "splitSchemaVersion": "split-manifest-v1",
+  "splitVersion": "entity-work-grouped-split/6",
+  "seed": "scholarchain-er-split-seed/v1",
+  "calibrationPercent": 60,
+  "bucketFunction": "unsigned first 8 bytes of SHA-256(seed + NUL + componentKey) mod 100",
+  "queueSha256": "47b5a131ef247d8f8f21adc8dd308d6237ca794a1f24ad7ac4166e606db38bb7",
+  "labelsSha256": "39c5c2946997f21e1354cc55baf1e4cb179f522494e2bb9c291089dcc518ac7a",
+  "labelValidatorVersion": "review-label-validator/1",
+  "labelledPairsUsed": 226,
+  "reviewedPairs": 229,
+  "decisivePairs": 226,
+  "unsureExcluded": [
+    "pair-0464925daee81bcf69006367d86e069f",
+    "pair-10a7bc2be7d16fdcacdee86c9876c014",
+    "pair-596002d8c64bd34da6d6264b5d2e1738"
+  ],
+  "unsurePolicy": "UNSURE pairs are human-reviewed and assigned with the same grouping (no entity or work leak) but are excluded from calibration and metrics",
+  "countsByTaskAndSplit": [
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "pairs": 143,
+      "reviewed": 143,
+      "decisive": 140,
+      "MATCH": 126,
+      "NON_MATCH": 14,
+      "UNSURE": 3
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "pairs": 45,
+      "reviewed": 45,
+      "decisive": 45,
+      "MATCH": 45,
+      "NON_MATCH": 0,
+      "UNSURE": 0
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "pairs": 33,
+      "reviewed": 33,
+      "decisive": 33,
+      "MATCH": 21,
+      "NON_MATCH": 12,
+      "UNSURE": 0
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "split": "HELD_OUT",
+      "pairs": 8,
+      "reviewed": 8,
+      "decisive": 8,
+      "MATCH": 6,
+      "NON_MATCH": 2,
+      "UNSURE": 0
+    }
+  ],
+  "countsByAdjudicationStatus": {
+    "ADJUDICATED": 0,
+    "DISPUTED": 0,
+    "SINGLE_REVIEWER": 229
+  },
+  "countsByTaskStratumSplit": [
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "CONFLICTING_IDS",
+      "split": "CALIBRATION",
+      "reviewed": 6,
+      "decisive": 6,
+      "UNSURE": 0
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "CONFLICTING_IDS",
+      "split": "HELD_OUT",
+      "reviewed": 0,
+      "decisive": 0,
+      "UNSURE": 0
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "CJK",
+      "split": "CALIBRATION",
+      "reviewed": 0,
+      "decisive": 0,
+      "UNSURE": 0
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "CJK",
+      "split": "HELD_OUT",
+      "reviewed": 0,
+      "decisive": 0,
+      "UNSURE": 0
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "HARD_NEGATIVE",
+      "split": "CALIBRATION",
+      "reviewed": 46,
+      "decisive": 43,
+      "UNSURE": 3
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "HARD_NEGATIVE",
+      "split": "HELD_OUT",
+      "reviewed": 6,
+      "decisive": 6,
+      "UNSURE": 0
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "split": "CALIBRATION",
+      "reviewed": 28,
+      "decisive": 28,
+      "UNSURE": 0
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "split": "HELD_OUT",
+      "reviewed": 20,
+      "decisive": 20,
+      "UNSURE": 0
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "split": "CALIBRATION",
+      "reviewed": 35,
+      "decisive": 35,
+      "UNSURE": 0
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "split": "HELD_OUT",
+      "reviewed": 5,
+      "decisive": 5,
+      "UNSURE": 0
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "split": "CALIBRATION",
+      "reviewed": 21,
+      "decisive": 21,
+      "UNSURE": 0
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "split": "HELD_OUT",
+      "reviewed": 11,
+      "decisive": 11,
+      "UNSURE": 0
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "TRIVIAL_CONTROL",
+      "split": "CALIBRATION",
+      "reviewed": 7,
+      "decisive": 7,
+      "UNSURE": 0
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "TRIVIAL_CONTROL",
+      "split": "HELD_OUT",
+      "reviewed": 3,
+      "decisive": 3,
+      "UNSURE": 0
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "CONFLICTING_IDS",
+      "split": "CALIBRATION",
+      "reviewed": 14,
+      "decisive": 14,
+      "UNSURE": 0
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "CONFLICTING_IDS",
+      "split": "HELD_OUT",
+      "reviewed": 3,
+      "decisive": 3,
+      "UNSURE": 0
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "CJK",
+      "split": "CALIBRATION",
+      "reviewed": 0,
+      "decisive": 0,
+      "UNSURE": 0
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "CJK",
+      "split": "HELD_OUT",
+      "reviewed": 0,
+      "decisive": 0,
+      "UNSURE": 0
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "HARD_NEGATIVE",
+      "split": "CALIBRATION",
+      "reviewed": 11,
+      "decisive": 11,
+      "UNSURE": 0
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "HARD_NEGATIVE",
+      "split": "HELD_OUT",
+      "reviewed": 1,
+      "decisive": 1,
+      "UNSURE": 0
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "COMMON_NAME",
+      "split": "CALIBRATION",
+      "reviewed": 0,
+      "decisive": 0,
+      "UNSURE": 0
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "COMMON_NAME",
+      "split": "HELD_OUT",
+      "reviewed": 0,
+      "decisive": 0,
+      "UNSURE": 0
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "AMBIGUITY",
+      "split": "CALIBRATION",
+      "reviewed": 2,
+      "decisive": 2,
+      "UNSURE": 0
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "AMBIGUITY",
+      "split": "HELD_OUT",
+      "reviewed": 0,
+      "decisive": 0,
+      "UNSURE": 0
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "split": "CALIBRATION",
+      "reviewed": 0,
+      "decisive": 0,
+      "UNSURE": 0
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "split": "HELD_OUT",
+      "reviewed": 0,
+      "decisive": 0,
+      "UNSURE": 0
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "TRIVIAL_CONTROL",
+      "split": "CALIBRATION",
+      "reviewed": 6,
+      "decisive": 6,
+      "UNSURE": 0
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "TRIVIAL_CONTROL",
+      "split": "HELD_OUT",
+      "reviewed": 4,
+      "decisive": 4,
+      "UNSURE": 0
+    }
+  ],
+  "labelCoverage": [
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "CONFLICTING_IDS",
+      "population": 6,
+      "reviewed": {
+        "value": 1,
+        "numerator": 6,
+        "denominator": 6
+      },
+      "decisive": {
+        "value": 1,
+        "numerator": 6,
+        "denominator": 6
+      },
+      "unsure": {
+        "value": 0,
+        "numerator": 0,
+        "denominator": 6
+      }
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "CJK",
+      "population": 0,
+      "reviewed": {
+        "value": null,
+        "numerator": 0,
+        "denominator": 0
+      },
+      "decisive": {
+        "value": null,
+        "numerator": 0,
+        "denominator": 0
+      },
+      "unsure": {
+        "value": null,
+        "numerator": 0,
+        "denominator": 0
+      }
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "HARD_NEGATIVE",
+      "population": 52,
+      "reviewed": {
+        "value": 1,
+        "numerator": 52,
+        "denominator": 52
+      },
+      "decisive": {
+        "value": 0.942308,
+        "numerator": 49,
+        "denominator": 52
+      },
+      "unsure": {
+        "value": 0.057692,
+        "numerator": 3,
+        "denominator": 52
+      }
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "population": 103,
+      "reviewed": {
+        "value": 0.466019,
+        "numerator": 48,
+        "denominator": 103
+      },
+      "decisive": {
+        "value": 0.466019,
+        "numerator": 48,
+        "denominator": 103
+      },
+      "unsure": {
+        "value": 0,
+        "numerator": 0,
+        "denominator": 103
+      }
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "population": 121,
+      "reviewed": {
+        "value": 0.330579,
+        "numerator": 40,
+        "denominator": 121
+      },
+      "decisive": {
+        "value": 0.330579,
+        "numerator": 40,
+        "denominator": 121
+      },
+      "unsure": {
+        "value": 0,
+        "numerator": 0,
+        "denominator": 121
+      }
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "population": 32,
+      "reviewed": {
+        "value": 1,
+        "numerator": 32,
+        "denominator": 32
+      },
+      "decisive": {
+        "value": 1,
+        "numerator": 32,
+        "denominator": 32
+      },
+      "unsure": {
+        "value": 0,
+        "numerator": 0,
+        "denominator": 32
+      }
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "TRIVIAL_CONTROL",
+      "population": 227,
+      "reviewed": {
+        "value": 0.044053,
+        "numerator": 10,
+        "denominator": 227
+      },
+      "decisive": {
+        "value": 0.044053,
+        "numerator": 10,
+        "denominator": 227
+      },
+      "unsure": {
+        "value": 0,
+        "numerator": 0,
+        "denominator": 227
+      }
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "CONFLICTING_IDS",
+      "population": 17,
+      "reviewed": {
+        "value": 1,
+        "numerator": 17,
+        "denominator": 17
+      },
+      "decisive": {
+        "value": 1,
+        "numerator": 17,
+        "denominator": 17
+      },
+      "unsure": {
+        "value": 0,
+        "numerator": 0,
+        "denominator": 17
+      }
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "CJK",
+      "population": 0,
+      "reviewed": {
+        "value": null,
+        "numerator": 0,
+        "denominator": 0
+      },
+      "decisive": {
+        "value": null,
+        "numerator": 0,
+        "denominator": 0
+      },
+      "unsure": {
+        "value": null,
+        "numerator": 0,
+        "denominator": 0
+      }
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "HARD_NEGATIVE",
+      "population": 12,
+      "reviewed": {
+        "value": 1,
+        "numerator": 12,
+        "denominator": 12
+      },
+      "decisive": {
+        "value": 1,
+        "numerator": 12,
+        "denominator": 12
+      },
+      "unsure": {
+        "value": 0,
+        "numerator": 0,
+        "denominator": 12
+      }
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "COMMON_NAME",
+      "population": 0,
+      "reviewed": {
+        "value": null,
+        "numerator": 0,
+        "denominator": 0
+      },
+      "decisive": {
+        "value": null,
+        "numerator": 0,
+        "denominator": 0
+      },
+      "unsure": {
+        "value": null,
+        "numerator": 0,
+        "denominator": 0
+      }
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "AMBIGUITY",
+      "population": 2,
+      "reviewed": {
+        "value": 1,
+        "numerator": 2,
+        "denominator": 2
+      },
+      "decisive": {
+        "value": 1,
+        "numerator": 2,
+        "denominator": 2
+      },
+      "unsure": {
+        "value": 0,
+        "numerator": 0,
+        "denominator": 2
+      }
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "population": 0,
+      "reviewed": {
+        "value": null,
+        "numerator": 0,
+        "denominator": 0
+      },
+      "decisive": {
+        "value": null,
+        "numerator": 0,
+        "denominator": 0
+      },
+      "unsure": {
+        "value": null,
+        "numerator": 0,
+        "denominator": 0
+      }
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "TRIVIAL_CONTROL",
+      "population": 94,
+      "reviewed": {
+        "value": 0.106383,
+        "numerator": 10,
+        "denominator": 94
+      },
+      "decisive": {
+        "value": 0.106383,
+        "numerator": 10,
+        "denominator": 94
+      },
+      "unsure": {
+        "value": 0,
+        "numerator": 0,
+        "denominator": 94
+      }
+    }
+  ],
+  "assignments": [
+    {
+      "pairId": "pair-002d9c128f063ff059444a364429672f",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:randal e bryant"
+    },
+    {
+      "pairId": "pair-035fd164a9bf05accbbf64d7b424cc15",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:h de man"
+    },
+    {
+      "pairId": "pair-0464925daee81bcf69006367d86e069f",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "UNSURE",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "pairId": "pair-06005598ecb69c798968aee52e2846b3",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "pairId": "pair-0622bbf775734a3252f9847557b0d5df",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:glenn bateman"
+    },
+    {
+      "pairId": "pair-08e3a1c5825b2095b775bf7d98d84dcc",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:prabhakar kudva"
+    },
+    {
+      "pairId": "pair-09044e20c3586d82f9be04d7d264d48c",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:chuan shi"
+    },
+    {
+      "pairId": "pair-0c72eda645405d29ad83603e24330565",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:h de man"
+    },
+    {
+      "pairId": "pair-0cce9ca9e9d709a970a4a1273e704dd2",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:stephen y h su"
+    },
+    {
+      "pairId": "pair-0de1830df91a77d9fd2d43aa7474bdee",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "pairId": "pair-0de63b7c85aeb50ed8af8df99198388e",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "pairId": "pair-0e43ba859d8449b2d8cd281dc8bc0817",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:chengmo yang"
+    },
+    {
+      "pairId": "pair-0e9a5ab9917aa504afb7f3c4cdecdb6f",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:hsuan hsiao"
+    },
+    {
+      "pairId": "pair-10a7bc2be7d16fdcacdee86c9876c014",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "UNSURE",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "pairId": "pair-11253ca056e7a67aadd5f37ddb35afab",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:chengmo yang"
+    },
+    {
+      "pairId": "pair-119a3caf37bb6d802bdf625b8c325b87",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:h de man"
+    },
+    {
+      "pairId": "pair-1269dae160cd2717f05d8b085c8123d3",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "pairId": "pair-14346269bf4a6e9bab9d6f305cfc69b6",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "pairId": "pair-1508367fdb778f81ad147c36badaa906",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "pairId": "pair-15d0373695803149f25adb63dbe3ec92",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:a sciarrino"
+    },
+    {
+      "pairId": "pair-189f4ad0cc94663809c207bf3a679835",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:a kolbl"
+    },
+    {
+      "pairId": "pair-1b0ab7b4459f3b88ae759180b40ffc88",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "pairId": "pair-1b5ed9bc71aaa1faed992798b7190992",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:chuan shi"
+    },
+    {
+      "pairId": "pair-1def04230067ff943fe6426b6c096d7e",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:arun balakrishnan"
+    },
+    {
+      "pairId": "pair-1e45af8e7b008e30a71d4a9a1fbf4e8b",
+      "task": "WORK_RESOLUTION",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:jaskirat singh"
+    },
+    {
+      "pairId": "pair-1eec030ecb3db87af61924c7240e02db",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:jaydeep p kulkarni"
+    },
+    {
+      "pairId": "pair-2031ab0149aaa9e40428ce5cb160a97d",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:a sangiovanni vincentelli"
+    },
+    {
+      "pairId": "pair-2069528a92af84c86e1e503b620fc78c",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:chanwoo park"
+    },
+    {
+      "pairId": "pair-21f744489398052614f9839f4bc10a92",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "pairId": "pair-2286e61878f60639dd34f3486e81a4bd",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:david b thiessen"
+    },
+    {
+      "pairId": "pair-237264b9bd3bdc45c09cac936a853469",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:d lacy"
+    },
+    {
+      "pairId": "pair-26110f629d9d85e576941f74a5eac7be",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:cyrus bamji"
+    },
+    {
+      "pairId": "pair-26b289cdad400061b665aae791933b4a",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:cheol gi kim"
+    },
+    {
+      "pairId": "pair-26f82b45fb22b793b8a86d6eb6269084",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:a kolbl"
+    },
+    {
+      "pairId": "pair-2b20870c1ce7eb7e04964952ccbc2e5c",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:cong jiang"
+    },
+    {
+      "pairId": "pair-2b35757372512ffad075b96f20d4eb69",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:prabhakar kudva"
+    },
+    {
+      "pairId": "pair-2bc1a5fd42363f2310513462d3cee04b",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "pairId": "pair-2c9a7c717ee255a08c91d45467f855fb",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "pairId": "pair-2d37de8f70f316e2118273db7c2249bc",
+      "task": "WORK_RESOLUTION",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:jaskirat singh"
+    },
+    {
+      "pairId": "pair-2e02f1798ec979efac91782e17d3b2e5",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:chuan shi"
+    },
+    {
+      "pairId": "pair-2e2d6eff5de22462c3b253e649457ce1",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:cyrus bamji"
+    },
+    {
+      "pairId": "pair-2eec415c9f55b0f863426f4cc9b82ba7",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:chuan shi"
+    },
+    {
+      "pairId": "pair-2f5bf65c09229b6a3efbb1e2b3d85aa9",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:chuan shi"
+    },
+    {
+      "pairId": "pair-301427f0d61dd5d1a50730cbd64eb470",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:cong jiang"
+    },
+    {
+      "pairId": "pair-30aa96fc2ff86ad3661631e979a30cf1",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:cong jiang"
+    },
+    {
+      "pairId": "pair-30c3f325f70a8510dde68f70439f9c5c",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-32140378f89d09df51d0e619c58ea253",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "pairId": "pair-327bdadc5e3b31fe523e9fdb716151a4",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:h de man"
+    },
+    {
+      "pairId": "pair-3bfc42fcced1e0e64875e8e439f015fc",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:chuan shi"
+    },
+    {
+      "pairId": "pair-3ed7ea225d7bdf89df2f46108f3f8d88",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:insu choi"
+    },
+    {
+      "pairId": "pair-3eedee75b3fa65dd488dfae8bf28928a",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:chuan shi"
+    },
+    {
+      "pairId": "pair-3f0c378e338c4c0ffeab374372497c3a",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "pairId": "pair-3f92db81bf8011557722245e01f02e96",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:arun balakrishnan"
+    },
+    {
+      "pairId": "pair-3fd10f3a1805451a4e0d34071bd8d3aa",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:a sangiovanni vincentelli"
+    },
+    {
+      "pairId": "pair-40bfe20f803a669433701c2e8e1dae7f",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:malgorzata marek sadowska"
+    },
+    {
+      "pairId": "pair-420a2c32b0d09cf52730160770ba8292",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:l macchiarulo"
+    },
+    {
+      "pairId": "pair-4214b32b7a6a7fa75533814d746ec621",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "pairId": "pair-4372abf79ed8a1b95339337fd9ab3c58",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:hsuan hsiao"
+    },
+    {
+      "pairId": "pair-4372e910cff25bfd71f82385e1aa2ebb",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:d p bossie"
+    },
+    {
+      "pairId": "pair-4559aee798e0aac9d6d75f1859ba7f56",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:chuan shi"
+    },
+    {
+      "pairId": "pair-456cc0390525875adacd410bca8fd2c1",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:cyrus bamji"
+    },
+    {
+      "pairId": "pair-4689527d6a1b2f96b37f282d95a3f238",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:a sangiovanni vincentelli"
+    },
+    {
+      "pairId": "pair-479afdeec2d245512967baa86245b732",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-4f508f797725ec47f270b6a5ea6241f5",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:h de man"
+    },
+    {
+      "pairId": "pair-4f595776eb73237b1b8337981f82f952",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:jaskirat singh"
+    },
+    {
+      "pairId": "pair-4ffc0a205ecbd94430d54fd102556b29",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:cong jiang"
+    },
+    {
+      "pairId": "pair-508a65522f9bc2a0f3c1acfe835121c5",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:bonan zhang"
+    },
+    {
+      "pairId": "pair-53cd912d41ab023501fd2906f0980f30",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:insu choi"
+    },
+    {
+      "pairId": "pair-570bab643b191f59fbdf1666d2e32725",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:chengmo yang"
+    },
+    {
+      "pairId": "pair-571e67eef12551f06507fe4336f26fc8",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:jaskirat singh"
+    },
+    {
+      "pairId": "pair-588dfe856dff4e8efe8374df612b3b94",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:a kolbl"
+    },
+    {
+      "pairId": "pair-596002d8c64bd34da6d6264b5d2e1738",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "UNSURE",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "pairId": "pair-5a3f98168bf4568454ec0d4e38ad14ae",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "pairId": "pair-5a644ac8f3eddcfb842506bd02f47ca5",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "pairId": "pair-5b6c275ce893b1656a5e3e4208ff0d23",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:jaydeep p kulkarni"
+    },
+    {
+      "pairId": "pair-5cc51651aa104e6897a59f769118f664",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:burhan ahmad mudassar"
+    },
+    {
+      "pairId": "pair-5cf0c427a9919ec970c7b9c258207303",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:k n raghavan"
+    },
+    {
+      "pairId": "pair-5d393dc0f31d28e1d532c758459ac9e3",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:giyeol kim"
+    },
+    {
+      "pairId": "pair-5dc440679a2965913264c1981a977ac8",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "pairId": "pair-5e050ffeac348c81fdc3f4017f1c870e",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:chanwoo park"
+    },
+    {
+      "pairId": "pair-5e0e04186bf3fbb19b890a9c721ee7a2",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:insu choi"
+    },
+    {
+      "pairId": "pair-5f4a04b3980889fc110368b4800c31d0",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:giyeol kim"
+    },
+    {
+      "pairId": "pair-5ff29bff938a73c81132d4371ce5a9cd",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:giyeol kim"
+    },
+    {
+      "pairId": "pair-5ff9137ee914f1a3fa7e02a02aa6be27",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "pairId": "pair-5ffa945d002091c62613dc33c87e2e1f",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:chuan shi"
+    },
+    {
+      "pairId": "pair-61d3d1d4a5d7054808db19cdead2d0b3",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "pairId": "pair-62c0f8674a387cf4cd3d167815496ec9",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:chengmo yang"
+    },
+    {
+      "pairId": "pair-6546e8bbc74b25632ca1634a76bdaba3",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:jaskirat singh"
+    },
+    {
+      "pairId": "pair-666382607715f82a35aadf9ae4175bfd",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:chengmo yang"
+    },
+    {
+      "pairId": "pair-6693e360cc3aaa8fb07ecb65ea813df7",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "pairId": "pair-66ac7879859f5a9461f10a05d5d74ed6",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:jaskirat singh"
+    },
+    {
+      "pairId": "pair-673d2c8f773c7a72822e758d2f58c8cf",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-67b78d1b7762f4b52b0506989f2fd17b",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:b w rice"
+    },
+    {
+      "pairId": "pair-6930ae1835876510a79843e93f7010c5",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "pairId": "pair-695f7a60ca538c0055b48dc04be14c8d",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "pairId": "pair-69664dfa046c39427ddfe97c9fef55b4",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:prabhakar kudva"
+    },
+    {
+      "pairId": "pair-6d9fda0c705952858cee306ca3866af5",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:cong jiang"
+    },
+    {
+      "pairId": "pair-6e3c6071fa8f015d73ad6377b9d8ee1e",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-6f5cb36f8d8da9535e5732822c7fee8c",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:jackson woodruff"
+    },
+    {
+      "pairId": "pair-705a8fca2b9d83d4c19aab07c6f118ea",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:chuan shi"
+    },
+    {
+      "pairId": "pair-70c0db9b4bc7ddb5177c47ba2cf3973b",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "pairId": "pair-73aeb4edf0e9d973fcccc54b1e3e7578",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:d lacy"
+    },
+    {
+      "pairId": "pair-74aa3678200754457cd975802e4e1d5a",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:derek chiou"
+    },
+    {
+      "pairId": "pair-7579efdd6c96a383d877d4235cd8b6d2",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:cyrus bamji"
+    },
+    {
+      "pairId": "pair-773ce8df0df98283069cea43cde02f00",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andreas olofsson"
+    },
+    {
+      "pairId": "pair-784fb6f59d45d42210e3f9d6102aa2d6",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:yuji ohta"
+    },
+    {
+      "pairId": "pair-797fa8330c5bed277a59fec8179228bf",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "pairId": "pair-79a29eb1bf28d0880c2bdd40a8a0665f",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:a sangiovanni vincentelli"
+    },
+    {
+      "pairId": "pair-7a49f759fc508b5ba2817341bafe2ec4",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:prabhakar kudva"
+    },
+    {
+      "pairId": "pair-7b0aca1538a73853ccd75689c1b83fe0",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:insu choi"
+    },
+    {
+      "pairId": "pair-7b901c5794d57b312ace07368de66120",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:jaskirat singh"
+    },
+    {
+      "pairId": "pair-7c895f3c35cc3c50cc83dfbcedc6ed56",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:randal e bryant"
+    },
+    {
+      "pairId": "pair-7d59cb2fab0a9a297c8d58aa0e68e338",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "pairId": "pair-7d8165098853d37ef0381a78b715c7d2",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:angeliki kritikakou"
+    },
+    {
+      "pairId": "pair-7ff23b13f362ba186a593fe609ed49c2",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "pairId": "pair-815ec3ea8759bf435cb94f2b80f70c79",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:insu choi"
+    },
+    {
+      "pairId": "pair-8578c9ffd7ce2aeaa7417a294767ae7c",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:h de man"
+    },
+    {
+      "pairId": "pair-85eb075a19d1e58e35de834a4cf7fa81",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:chengmo yang"
+    },
+    {
+      "pairId": "pair-890e99758fb64a2ff955837899884488",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:chuan shi"
+    },
+    {
+      "pairId": "pair-89aa1413ba4ac44d74c70a174c39b295",
+      "task": "WORK_RESOLUTION",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:graig godwin"
+    },
+    {
+      "pairId": "pair-8a6d8907762d4277068fb2b7ae27571b",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "pairId": "pair-8aa5bf75ebe007fa1a6be0c2f228057e",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:a sangiovanni vincentelli"
+    },
+    {
+      "pairId": "pair-8e5e2d8768910941869308f3f3bd21ec",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:cong jiang"
+    },
+    {
+      "pairId": "pair-8e858beabb8a8e6e25ad53ef6ebe2552",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:d lacy"
+    },
+    {
+      "pairId": "pair-8f0ce31cb8e6c1b105219cd30139790d",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:chanwoo park"
+    },
+    {
+      "pairId": "pair-8f903c522323c05b0d573bbea9d6d81d",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:cong jiang"
+    },
+    {
+      "pairId": "pair-8f951ddf72231dee687f7ff391c686a3",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:cyrus bamji"
+    },
+    {
+      "pairId": "pair-91d5117c19ae30ff118c929dc3a8f519",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:chengmo yang"
+    },
+    {
+      "pairId": "pair-94d363c26dd1bc3eff309b16735a7be1",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "pairId": "pair-9849e89d73276db114a4bc0bc45f1f41",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:bonan zhang"
+    },
+    {
+      "pairId": "pair-9b18c5036058118a9e39a2e3bc118519",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:burhan ahmad mudassar"
+    },
+    {
+      "pairId": "pair-9b4c5cbd1b6c876870155fa826d01c79",
+      "task": "WORK_RESOLUTION",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:graig godwin"
+    },
+    {
+      "pairId": "pair-9c3a32993b3e3b418d0fa787bd3452ec",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:chengmo yang"
+    },
+    {
+      "pairId": "pair-9cd5aace6477995f3f77bbdb763f1010",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:chengmo yang"
+    },
+    {
+      "pairId": "pair-9d8da5d526502adca3efd629bbe79ad0",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:cong jiang"
+    },
+    {
+      "pairId": "pair-9ead563173e3fde3587bfd5bff31eebc",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "pairId": "pair-9f6897c77c3a35e91e8e95535d0d1397",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:insu choi"
+    },
+    {
+      "pairId": "pair-a1da4aef47c8f918c337b13ce335ce63",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:chanwoo park"
+    },
+    {
+      "pairId": "pair-a3070f1f07ee43785c3d5e5fcb58bf89",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "pairId": "pair-a4a8f2e9c00ede01c386f1989b588f52",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "pairId": "pair-a593443c31d4da3a17ebcefaf76a24f2",
+      "task": "WORK_RESOLUTION",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:a kolbl"
+    },
+    {
+      "pairId": "pair-a67e513b1769c3600b6c2250ae82d4a5",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "pairId": "pair-a6c63dcf3fc565cb68379aae7450777e",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:chuan shi"
+    },
+    {
+      "pairId": "pair-a76269c0d99663a379a2b2e24d9e8beb",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:chanwoo park"
+    },
+    {
+      "pairId": "pair-a77283549a3d4777143144e40a870f40",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "pairId": "pair-a7793f10fbf3bf45680e072ced8e9763",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:ch roche"
+    },
+    {
+      "pairId": "pair-a835ccfdc8bcbbe6def404cf390422eb",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "pairId": "pair-a885a3d747f3df63b7c07d9cc9aa9506",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:chuan shi"
+    },
+    {
+      "pairId": "pair-a8c6ae6b2bf26e8eeec83ef766ced38c",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:b w rice"
+    },
+    {
+      "pairId": "pair-a8ea6f0c4451fa1d0f1a5e8b6c512057",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:hsuan hsiao"
+    },
+    {
+      "pairId": "pair-a912de84cdc27f74dda78af952e872f3",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:chuan shi"
+    },
+    {
+      "pairId": "pair-a9678504a6e64b75073ec09837b586d7",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:a sangiovanni vincentelli"
+    },
+    {
+      "pairId": "pair-a98430333f00ea89693bf8fc5802eaea",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:insu choi"
+    },
+    {
+      "pairId": "pair-ab5dc85a28108bb0518b24c96ba448e8",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:irith pomeranz"
+    },
+    {
+      "pairId": "pair-ac9b34d902e2779367a767658e09995c",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "pairId": "pair-b05c2fbb703d1aa1f529f391c738c134",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "pairId": "pair-b100c0f7a08b3e92962e6447248e7bea",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "pairId": "pair-b126e1cdb0830c73244fbc6599f023b0",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:m a tipple"
+    },
+    {
+      "pairId": "pair-b16cc84180bcafeac9052e0119cb961e",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:chengmo yang"
+    },
+    {
+      "pairId": "pair-b20d5e6828c90e207315e167111ed741",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "pairId": "pair-b484d053a35190b45a1663ab758037a5",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:chanwoo park"
+    },
+    {
+      "pairId": "pair-b4b404f591bcd4387ef5dfc74a53302f",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "pairId": "pair-b4d67691363a2b43b9438a1fa7391ad0",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:chengmo yang"
+    },
+    {
+      "pairId": "pair-b5e99245b2ba4f325932cb446f6ba4e1",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "pairId": "pair-b6c0ea71577617e33c55dd8efd301e04",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:a sangiovanni vincentelli"
+    },
+    {
+      "pairId": "pair-b7a957690f4a5dee1c22c871cdf1f205",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:angeliki kritikakou"
+    },
+    {
+      "pairId": "pair-b86d9b8f667ab5bddb39c185f9b03a0d",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:chuan shi"
+    },
+    {
+      "pairId": "pair-b96403e4b96cd508aaccb191caac6543",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "pairId": "pair-b97aa856a1056b8795cb69d4d81b83cb",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:cong jiang"
+    },
+    {
+      "pairId": "pair-b989e0a6e5f9785ec849e17573b4ab82",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:chuan shi"
+    },
+    {
+      "pairId": "pair-ba96e21e1bb801236bb64495672bd45c",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:jaskirat singh"
+    },
+    {
+      "pairId": "pair-bccdb5260e13ff07675202fb40892ffa",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:cong jiang"
+    },
+    {
+      "pairId": "pair-bddc6223cc8086a341697681558e264d",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "pairId": "pair-be1c029e68dd1c69b852d1b0f22693f1",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "pairId": "pair-be2ea1fec3d9f2da4644d6368c5c83fe",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:chengmo yang"
+    },
+    {
+      "pairId": "pair-bfff6b72a3bbc1a82bc3956ab575070a",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "pairId": "pair-c1a1adca1edf08e89d40615f754db978",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:l fatibene"
+    },
+    {
+      "pairId": "pair-c22992b0000ed9b18b7a55fd09f40789",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:chuan shi"
+    },
+    {
+      "pairId": "pair-c2ea8b8ec1b970968c8bbc22e681ffa5",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:cong jiang"
+    },
+    {
+      "pairId": "pair-c3fa34162989cca9e538fce7f493af55",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:graig godwin"
+    },
+    {
+      "pairId": "pair-c56757a495f37b180f2afec1beda110c",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:chanwoo park"
+    },
+    {
+      "pairId": "pair-c56cb52325b5e95fefdc1686de70c920",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:bonan zhang"
+    },
+    {
+      "pairId": "pair-c70f49fdf71c4411bda76489bf5aba32",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:bonan zhang"
+    },
+    {
+      "pairId": "pair-c7c1b00821f4c425f180834a9a817215",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:chuan shi"
+    },
+    {
+      "pairId": "pair-c7ce3901c72488f1022c72449a000221",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:chuan shi"
+    },
+    {
+      "pairId": "pair-c8384396a2d7eb30848ec3f7547126d2",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:arthur oratorio"
+    },
+    {
+      "pairId": "pair-c9e5cb967850e9b3621becb6aebace44",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:cyrus bamji"
+    },
+    {
+      "pairId": "pair-cb273badad06d4a70d5ed1badf8dff3c",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "pairId": "pair-cba94c3163517788fbf7965a7e74890e",
+      "task": "WORK_RESOLUTION",
+      "split": "HELD_OUT",
+      "label": "NON_MATCH",
+      "componentKey": "name:andrew czernik"
+    },
+    {
+      "pairId": "pair-cc75c9ccd5f5099dd0aae414ad84c8f1",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:irith pomeranz"
+    },
+    {
+      "pairId": "pair-cddb60c7fb6fcc3af8488d528dcfc0a6",
+      "task": "WORK_RESOLUTION",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:jaydeep p kulkarni"
+    },
+    {
+      "pairId": "pair-cf2a469fdcfbc8071d48c058fe2f7f0c",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:chanwoo park"
+    },
+    {
+      "pairId": "pair-d021969bdd96ad515ef413ec336929bd",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "pairId": "pair-d34d25327b2c7f5d228fc2e0627767aa",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:chanwoo park"
+    },
+    {
+      "pairId": "pair-d35c990ab4153dfe1e1510641754f264",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:giyeol kim"
+    },
+    {
+      "pairId": "pair-d5ca4396c9a696d80019c1260f239ded",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:jaskirat singh"
+    },
+    {
+      "pairId": "pair-d6611c98ca8a4a4b2b9ad26453d1c0ac",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:george m koppelman"
+    },
+    {
+      "pairId": "pair-d7a695e5ff10c5199718c114ff77b962",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:malgorzata marek sadowska"
+    },
+    {
+      "pairId": "pair-d7e9f7e55e26168e2572c6993bc819cd",
+      "task": "WORK_RESOLUTION",
+      "split": "HELD_OUT",
+      "label": "NON_MATCH",
+      "componentKey": "name:robert h gowdy"
+    },
+    {
+      "pairId": "pair-d95863d13036c3fdf731e85de25a1917",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:giyeol kim"
+    },
+    {
+      "pairId": "pair-d9bc0751fe7df40b8aac823be2d5b00e",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "pairId": "pair-da3f21865b4b55c993b64021b1809641",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:cyrus bamji"
+    },
+    {
+      "pairId": "pair-dae4f91a78a4e037f3596762b95e5715",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:chuan shi"
+    },
+    {
+      "pairId": "pair-db10ed23e9d453880d96e45d6a421885",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "pairId": "pair-db83f086c52891d9df80d41eca8886fd",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:bonan zhang"
+    },
+    {
+      "pairId": "pair-e110fd6d317b4eef3285b698054c23c3",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:cong jiang"
+    },
+    {
+      "pairId": "pair-e114a6b9f14fe74aec9e44e10b3dd974",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "pairId": "pair-e161e77af0d196fcf6233cc56c3438b6",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:giyeol kim"
+    },
+    {
+      "pairId": "pair-e18d9c0c2f6348baf80487a8c34b3144",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:l macchiarulo"
+    },
+    {
+      "pairId": "pair-e2641d76ca2e0cc2b19186f2ae6c0116",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "pairId": "pair-e35e8d329f3f5e681ca7352889ce86c3",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:insu choi"
+    },
+    {
+      "pairId": "pair-e36bdd5c649f80d0edd17ae55704af31",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "pairId": "pair-e3971a27d95d6e2442cf59d0c7b027a6",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "pairId": "pair-e46283706cf245964c3c590b3ee043ae",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:a sangiovanni vincentelli"
+    },
+    {
+      "pairId": "pair-e581bf7b1496ace8daf43f32917d941c",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:cong jiang"
+    },
+    {
+      "pairId": "pair-e5eb1c5fa4a292d7e9a9cf692c75858b",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "pairId": "pair-e9dc86a0323b3de721befbc7edd58a2a",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "pairId": "pair-eac500f473d9d04038bd101e46ec9891",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "pairId": "pair-ec1999d3d296bfb89b252ddae44d4701",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "NON_MATCH",
+      "componentKey": "name:k demys"
+    },
+    {
+      "pairId": "pair-ecb20967422aa55c53e112dc7a6de028",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "HELD_OUT",
+      "label": "MATCH",
+      "componentKey": "name:insu choi"
+    },
+    {
+      "pairId": "pair-eeaf9fec9fbbbff281844f6776dd0279",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:hsuan hsiao"
+    },
+    {
+      "pairId": "pair-f134cfd84b0f742453e8bb8254e8e441",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:h de man"
+    },
+    {
+      "pairId": "pair-f71392c132d991539c64a6a1096ce959",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:h de man"
+    },
+    {
+      "pairId": "pair-f7cc280e2ebef4570df2f0a9b69c8dd8",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:h de man"
+    },
+    {
+      "pairId": "pair-f9a63488dfecc63adcdd8cf49a8c6f12",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:chuan shi"
+    },
+    {
+      "pairId": "pair-fb2b53cb7d1118a328998d8b3186b61e",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:irith pomeranz"
+    },
+    {
+      "pairId": "pair-fc804a3103a3cb706b618fc9362339bf",
+      "task": "WORK_RESOLUTION",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:arthur oratorio"
+    },
+    {
+      "pairId": "pair-fcdf799a119b64c548fbd7580215cd91",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:chengmo yang"
+    },
+    {
+      "pairId": "pair-ff105908a89b99e71f3cdd30fe857ad3",
+      "task": "RESEARCHER_IDENTITY",
+      "split": "CALIBRATION",
+      "label": "MATCH",
+      "componentKey": "name:a richard newton"
+    }
+  ],
+  "manifestSha256": "b029638dfe32d84fe2f971efc586d4b288f003712fe1afee8985b5e94c9d33cd"
+}

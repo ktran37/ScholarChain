@@ -1,0 +1,39 @@
+{
+  "policyVersion": "work-policy/2",
+  "featureVersion": "features/1",
+  "idRulesVersion": "id-rules/2",
+  "task": "WORK",
+  "calibration": {
+    "status": "UNCALIBRATED",
+    "note": "INITIAL DEFAULTS chosen by hand before any human label existed. They are not calibrated and not validated. Calibration happens only on the labelled CALIBRATION partition; the HELD_OUT partition is never used to tune."
+  },
+  "thresholds": { "accept": 0.80, "reject": 0.30 },
+  "neutralScore": 0.5,
+  "weights": {
+    "title.similarity": 4.0,
+    "year.distance": 1.0,
+    "venue.similarity": 0.5,
+    "author.overlap": 2.5,
+    "author.count": 0.5,
+    "external.ids": 3.0,
+    "citation.neighbourhood": 1.0,
+    "source.reliability": 0.0
+  },
+  "params": {
+    "yearWindow": 3,
+    "orderPenalty": 0.9,
+    "titleAcceptYearGap": 1,
+    "titleHardRejectBelow": 0.30
+  },
+  "sourceReliability": {
+    "dblp": 0.9,
+    "crossref": 0.9,
+    "openalex": 0.8,
+    "semantic-scholar": 0.8,
+    "arxiv": 0.7
+  },
+  "reliabilityShrink": 0.5,
+  "commonSurnames": [],
+  "bounds": { "maxPairs": 100000, "maxItems": 200000, "maxPairsPerItem": 200, "maxClusterSize": 500 },
+  "llm": { "enabled": false, "maxCalls": 100, "maxFieldChars": 200, "maxPromptChars": 6000, "timeoutMillis": 10000 }
+}

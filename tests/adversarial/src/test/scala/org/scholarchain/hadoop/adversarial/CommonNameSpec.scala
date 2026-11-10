@@ -131,8 +131,8 @@ class CommonNameSpec extends AdvSuite {
     assertEquals(candidatesOf(100, "smith|j"), (4950L, 0L, 0L))
     val (c101, over101, members101) = candidatesOf(101, "smith|j")
     assertEquals(c101, 0L)
-    assert(over101 >= 2L) // NAME_INITIALS and NAME_TOKEN both hold the 101 mentions
-    assert(members101 >= 202L)
+    assertEquals(over101, 2L) // NAME_INITIALS and NAME_TOKEN both hold the 101 mentions
+    assertEquals(members101, 202L)
   }
 
   test(

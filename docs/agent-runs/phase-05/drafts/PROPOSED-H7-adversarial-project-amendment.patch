@@ -1,0 +1,29 @@
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -25,8 +25,15 @@
+ services            -> core, rag
+ ```
+ 
++One test-only project sits outside this graph and is not a module (directory `tests/adversarial`, sbt project `adversarial`, owned by `test-engineer`):
++
++```text
++adversarial         -> core, hadoop, entity-resolution   (each as compile->compile;test->test)
++```
++
+ - `core` holds domain records, stable identifiers, serialization and configuration contracts. It has no Hadoop, Spark, or AWS SDK types.
+ - `hadoop`, `entity-resolution`, and `spark` do not depend on each other. They exchange data through contracts in `core` and curated files in S3, not through code.
++- `adversarial` is test-only and publishes nothing. It is aggregated into the root project, so `sbt check` compiles and runs its tests. It is the only project that depends on production modules that are otherwise independent of each other (`hadoop` and `entity-resolution`), and it is test-only. The `hadoop`/`entity-resolution`/`spark` independence rule above covers production modules; it does not cover `adversarial`, whose purpose is cross-module tests. No production module may depend on `adversarial`, and no project may depend on it at all. It adds no dependency on `spark`, `storage`, `storageApi`, `rag`, or `services` unless this section is amended.
+ - Only `storage` talks to S3, Neptune, DynamoDB, S3 Vectors, or OpenSearch from application code.
+ - `storageApi` (directory `modules/storage-api/`) is the only storage interface module and depends only on `core`. `rag` depends on `storageApi` and must not depend on `storage`. `storage` depends on `storageApi`.
+ - Only `services` exposes HTTP. Only `rag` plans, retrieves, synthesizes, and verifies.
+--- a/docs/agents.md
++++ b/docs/agents.md
+@@ -74,7 +74,7 @@
+ 
+ Human-owned evidence: `docs/agent-runs/**` holds human decisions and assembled reports. The orchestrator may assemble agent final reports there; `human-gate*.md`, `ratification*.md`, and `commit.txt` are human-written and guarded against agent writes. `docs/agent-runs/README.md` is the evidence format definition and is owned by `factory-engineer` **(refinement, Phase 1 human gate Open item 4)**. Matrix entries affected: the `factory-engineer` and `documentation-engineer` rows of the "Agent authority and ownership matrix" in `README.md`. The `README.md` text itself is not changed by this refinement; the human must carry it into the matrix text so the matrix and this map agree.
+ 
+-Module-local tests (`modules/<m>/src/test/**`) belong to the module owner as part of `modules/<m>/**`. `test-engineer` writes only under `tests/**` unless the human designates additional test trees here.
++Module-local tests (`modules/<m>/src/test/**`) belong to the module owner as part of `modules/<m>/**`. `test-engineer` writes only under `tests/**` unless the human designates additional test trees here. The sbt project `adversarial` (directory `tests/adversarial`) is test-only and is owned by `test-engineer`; its `build.sbt` definition stays with `build-engineer`. Its edges are `core`, `hadoop`, and `entityResolution`, each `compile->compile;test->test`, and it is aggregated into the root project, so `sbt check` runs its tests. No production module may depend on it. See "Module dependency boundaries" in `CLAUDE.md`.
+ 
+ Unassigned paths (need a human decision or a matrix amendment before use): `reports/` other than the subtrees above, `scripts/` is `infra-engineer`'s and must not be edited by `deploy-engineer`.
+ 

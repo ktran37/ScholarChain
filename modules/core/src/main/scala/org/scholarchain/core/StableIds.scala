@@ -19,6 +19,9 @@ import ViolationCode.*
   *               with (a, b) the canonical order of the two researcher IDs
   * match candidate  mc-v1:hash32("match-candidate/v1", kind, a, b, blockType)
   *               with (a, b) the canonical order of the two mention or work IDs
+  * resolution decision  rd-v1:hash32("resolution-decision/v1", task, a, b, policyVersion)
+  *               with (a, b) the canonical order of the two endpoint IDs
+  * canonical link  cl-v1:hash32("canonical-link/v1", task, canonicalId, memberId, policyVersion)
   * graph edge    ge-v1:hash32("graph-edge/v1", edgeType, from, to, policyVersion, n, e1..en)
   *               undirected types use the canonical endpoint order; e1..en are the sorted,
   *               de-duplicated source-evidence keys
@@ -243,6 +246,77 @@ object StableIds {
       )
       pair <- PairOrder.canonical(x, y)
     } yield "mc-v1:" + Hashing.hash32("match-candidate/v1", k.toString, pair._1, pair._2, blockType)
+
+  /** Resolution decision ID: `rd-v1:hash32("resolution-decision/v1", task, a, b, policyVersion)`
+    * with `(a, b)` the canonical order of the two endpoint IDs. Each must be a valid endpoint of
+    * `task` (`ResolutionTask.isValidEndpoint`). One logical pair has one decision ID per task and
+    * policy version.
+    */
+  def resolutionDecisionId(
+      task: ResolutionTask,
+      x: String,
+      y: String,
+      policyVersion: String
+  ): Either[Violation, String] =
+    for {
+      t <- Either.cond(task != null, task, Violation(MALFORMED_ID, "task", "is required"))
+      _ <- allOf(
+        Either.cond(
+          t.isValidEndpoint(x),
+          (),
+          Violation(MALFORMED_ID, "leftId", s"not a valid $t endpoint ID")
+        ),
+        Either.cond(
+          t.isValidEndpoint(y),
+          (),
+          Violation(MALFORMED_ID, "rightId", s"not a valid $t endpoint ID")
+        )
+      )
+      policy <- nonBlank("policyVersion", policyVersion)
+      pair <- PairOrder.canonical(x, y)
+    } yield "rd-v1:" + Hashing.hash32(
+      "resolution-decision/v1",
+      t.toString,
+      pair._1,
+      pair._2,
+      policy
+    )
+
+  /** Canonical link ID: `cl-v1:hash32("canonical-link/v1", task, canonicalId, memberId,
+    * policyVersion)`. The canonical ID must be a canonical entity ID of `task` and the member a
+    * mention ID (`RESEARCHER_IDENTITY`) or work ID (`WORK`).
+    */
+  def canonicalLinkId(
+      task: ResolutionTask,
+      canonicalId: String,
+      memberId: String,
+      policyVersion: String
+  ): Either[Violation, String] =
+    for {
+      t <- Either.cond(task != null, task, Violation(MALFORMED_ID, "task", "is required"))
+      _ <- allOf(
+        Either.cond(
+          t.isValidCanonicalId(canonicalId),
+          (),
+          Violation(MALFORMED_ID, "canonicalId", s"not a valid $t canonical ID")
+        ),
+        Either.cond(
+          t match {
+            case ResolutionTask.RESEARCHER_IDENTITY => IdFormat.isMentionId(memberId)
+            case ResolutionTask.WORK                => IdFormat.isWorkId(memberId)
+          },
+          (),
+          Violation(MALFORMED_ID, "memberId", s"not a valid $t member ID")
+        )
+      )
+      policy <- nonBlank("policyVersion", policyVersion)
+    } yield "cl-v1:" + Hashing.hash32(
+      "canonical-link/v1",
+      t.toString,
+      canonicalId,
+      memberId,
+      policy
+    )
 
   /** Graph edge ID. `sourceEvidence` keys (work IDs, evidence IDs, or other pointers) are sorted
     * and de-duplicated before hashing.

@@ -1,0 +1,233 @@
+{
+  "manifestSchemaVersion": "review-queue-manifest-v1",
+  "toolVersion": "er-review-tooling/1",
+  "pairRuleVersion": "review-queue-rules/1",
+  "textNormVersion": "review-text-norm/1",
+  "commonSurnamesVersion": "common-surnames/1",
+  "withSuggestions": false,
+  "command": "sbt \"entityResolution/runMain org.scholarchain.entityresolution.review.ReviewCli queue\"",
+  "inputs": [
+    {
+      "path": "datasets/samples/dblp/dblp-2026-11-01-sample.xml",
+      "sha256": "7c74327ae5b507746a8ce5cb5a5cb0795540ce21228063bc68aa50f1cc4a27e8",
+      "bytes": 37809,
+      "records": 76,
+      "sourceVersion": "2026-11-01"
+    },
+    {
+      "path": "datasets/schemas/dblp/dblp-2023-06-28.dtd",
+      "sha256": "03ec35cb34a4227572a0e89da407b06b6e44a6cc23e19cabc3b49b702a5f897d",
+      "bytes": 13134,
+      "records": 0
+    },
+    {
+      "path": "datasets/samples/crossref/crossref-works-sample.jsonl",
+      "sha256": "fff0caf73f83d782535f968a281277b46264e73ccdbe228726720ffe2b035db6",
+      "bytes": 204832,
+      "records": 40,
+      "sourceVersion": "Crossref REST API, live data as retrieved on the retrieval date (not the March 2026 public data file)"
+    },
+    {
+      "path": "datasets/samples/openalex/openalex-works-sample.jsonl",
+      "sha256": "85000b9d01ab4acd4debf793ef480c6746e9c13550d31a72c2d9cd8c04830f75",
+      "bytes": 528307,
+      "records": 40,
+      "sourceVersion": "OpenAlex REST API, live data as retrieved on the retrieval date (not a frozen snapshot; the quarterly S3 snapshot is not used for samples)"
+    },
+    {
+      "path": "datasets/samples/openalex/openalex-authors-sample.jsonl",
+      "sha256": "b13000b6cc6b73b900c3a4bdd9cf2dfd0d8c41b33855f680f95f00e721d4df83",
+      "bytes": 278932,
+      "records": 30,
+      "use": "inventory only; not used for pairing"
+    },
+    {
+      "path": "datasets/samples/orcid/orcid-synthetic-9999-0000-0000-0000.xml",
+      "sha256": "39e0da7102eabb86e3ad05d54a9866ea90a575f7019662b05c95b9d35d510900",
+      "bytes": 7696,
+      "records": 2,
+      "synthetic": true
+    },
+    {
+      "path": "datasets/samples/orcid/orcid-synthetic-9999-0000-0000-0019.xml",
+      "sha256": "16a4dd3a305351918b755b2ebed68770480d8720d30b2596df4a7815ddec2419",
+      "bytes": 6361,
+      "records": 1,
+      "synthetic": true
+    },
+    {
+      "path": "datasets/samples/orcid/orcid-synthetic-9999-0000-0000-0027.xml",
+      "sha256": "7fccf08c04cf15f445735e332f23bab035c83a062a3e3d6b5e417447f101f28e",
+      "bytes": 6158,
+      "records": 2,
+      "synthetic": true
+    }
+  ],
+  "loaderCounters": {
+    "crossref": {},
+    "dblp": {
+      "DBLP_EXTRA_EE_DOI_IGNORED": 2,
+      "DBLP_RECORDS_SEEN": 76
+    },
+    "openalex": {}
+  },
+  "inventory": {
+    "bySource": {
+      "DBLP": {
+        "workRecords": 76,
+        "withCanonicalDoi": 64,
+        "doiPresentButInvalid": 0,
+        "workRecordsWithAuthors": 59,
+        "authorMentions": 187,
+        "mentionsWithCanonicalOrcid": 46,
+        "mentionsWithCjkName": 0,
+        "mentionsWithDblpSuffix": 24,
+        "titlesWithCjk": 0
+      },
+      "OPENALEX": {
+        "workRecords": 40,
+        "withCanonicalDoi": 40,
+        "doiPresentButInvalid": 0,
+        "workRecordsWithAuthors": 40,
+        "authorMentions": 154,
+        "mentionsWithCanonicalOrcid": 111,
+        "mentionsWithCjkName": 0,
+        "mentionsWithDblpSuffix": 0,
+        "titlesWithCjk": 0
+      },
+      "CROSSREF": {
+        "workRecords": 40,
+        "withCanonicalDoi": 40,
+        "doiPresentButInvalid": 0,
+        "workRecordsWithAuthors": 40,
+        "authorMentions": 154,
+        "mentionsWithCanonicalOrcid": 26,
+        "mentionsWithCjkName": 0,
+        "mentionsWithDblpSuffix": 0,
+        "titlesWithCjk": 0
+      },
+      "ORCID_SYNTHETIC": {
+        "workRecords": 5,
+        "withCanonicalDoi": 0,
+        "doiPresentButInvalid": 4,
+        "workRecordsWithAuthors": 5,
+        "authorMentions": 5,
+        "mentionsWithCanonicalOrcid": 5,
+        "mentionsWithCjkName": 0,
+        "mentionsWithDblpSuffix": 0,
+        "titlesWithCjk": 0
+      }
+    },
+    "crossSourceDoiOverlap": {
+      "DBLP_CROSSREF": 40,
+      "DBLP_OPENALEX": 32,
+      "CROSSREF_OPENALEX": 32,
+      "ALL_THREE": 32,
+      "UNION_DISTINCT_DOIS": 72
+    },
+    "distinctWorkKeys": 84
+  },
+  "counts": {
+    "targetHumanReviewedPairs": 200,
+    "countingRule": "distinct pair IDs in review-queue.jsonl; synthetic pairs excluded; a pair is counted once whatever number of rules produced it",
+    "mainQueueTotal": 568,
+    "syntheticExcluded": 3,
+    "RESEARCHER_IDENTITY": {
+      "distinctPairs": 457,
+      "byCategory": {
+        "POSITIVE_CANDIDATE": 400,
+        "HARD_NEGATIVE": 55,
+        "AMBIGUITY": 53,
+        "COMMON_NAME": 137,
+        "CJK": 0,
+        "CONFLICTING_IDS": 6,
+        "CROSS_SOURCE_DUPLICATE": 414,
+        "INITIALS_ONLY_COMPATIBLE": 36,
+        "EXACT_ID_AGREEMENT": 67,
+        "SAME_SURNAME_DIFFERENT_WORK": 43,
+        "DBLP_HOMONYM_SUFFIX": 42,
+        "AUTHOR_COUNT_MISMATCH": 16,
+        "NAME_DISAGREES_AT_POSITION": 14,
+        "NAME_ORDER_VARIANT": 2,
+        "SOURCE_ASSERTED_AUTHOR_ID_MATCH": 2
+      },
+      "byRule": {
+        "R1B_SAME_WORK_NAME_AT_OTHER_POSITION": 8,
+        "R1_SAME_WORK_SAME_POSITION": 406,
+        "R2_CROSS_WORK_SURNAME_BLOCK": 42,
+        "R3_CROSS_WORK_SAME_ORCID": 1,
+        "R4_CROSS_WORK_SAME_OPENALEX_AUTHOR_ID": 2
+      },
+      "independentUnitsConnectedComponents": 34,
+      "largestComponentPairs": 105,
+      "componentSizeDistribution": {
+        "4": 1,
+        "6": 13,
+        "8": 1,
+        "9": 6,
+        "10": 2,
+        "12": 3,
+        "15": 2,
+        "18": 2,
+        "20": 1,
+        "21": 1,
+        "45": 1,
+        "105": 1
+      },
+      "pairsWithRequiredCategoryZero": [
+        "CJK"
+      ]
+    },
+    "WORK_RESOLUTION": {
+      "distinctPairs": 111,
+      "byCategory": {
+        "POSITIVE_CANDIDATE": 96,
+        "HARD_NEGATIVE": 0,
+        "AMBIGUITY": 17,
+        "COMMON_NAME": 0,
+        "CJK": 0,
+        "CONFLICTING_IDS": 15,
+        "CROSS_SOURCE_DUPLICATE": 104,
+        "TITLE_DISAGREES_WITH_DOI": 8,
+        "AUTHOR_COUNT_MISMATCH": 2
+      },
+      "byRule": {
+        "W1_DOI_EXACT": 104,
+        "W2_TITLE_YEAR_SIMILAR": 7
+      },
+      "independentUnitsConnectedComponents": 34,
+      "largestComponentPairs": 15,
+      "componentSizeDistribution": {
+        "1": 1,
+        "2": 5,
+        "3": 26,
+        "7": 1,
+        "15": 1
+      },
+      "pairsWithRequiredCategoryZero": [
+        "HARD_NEGATIVE",
+        "COMMON_NAME",
+        "CJK"
+      ]
+    },
+    "independentUnitsAllTasks": 34
+  },
+  "outputs": {
+    "labels-template.csv": {
+      "sha256": "5b4352d27b9d0ce98810fe1bdc75767be888f8be59c6bbdd40f5e896aa6cd6f8",
+      "lines": 569
+    },
+    "review-queue-synthetic-excluded.jsonl": {
+      "sha256": "72e66961464c9b86f2888a116255c7e7b6e246e1dedbc41ed12b4e80d37a80db",
+      "lines": 3
+    },
+    "review-queue.jsonl": {
+      "sha256": "07c893309520da22e7dfc93063daba3edea7fd0ee96bd1788c68906a352836b3",
+      "lines": 568
+    },
+    "review-sheet.csv": {
+      "sha256": "ab81f1539c27a846e751aa21733e4f9c55c9ce1e0962076f482b5b1df57e006f",
+      "lines": 569
+    }
+  }
+}

@@ -1,0 +1,16 @@
+# round 30 ORCH-RAN sbt check; 2026-11-07T20:34:31Z; HEAD d8d3bff; after review-round-15 test F4 (test-engineer); module F1-F9 repairs may still be in progress (see run-status); triggered by stop hook
+# command: sbt check  (exit captured by direct assignment, no pipe)
+tree-before d65a770beb1f14aebd66320583d32a38911c46732cfbdfc3fa6dd59537a3e28e
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] scalafmt: Checking 1 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1/tests/adversarial)...
+[info] scalafmt: Checking 2 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1/modules/entity-resolution)...
+[warn] scalafmt: /Users/ktran/Documents/GitHub/ScholarChain1/modules/entity-resolution/src/main/scala/org/scholarchain/entityresolution/run/Intake.scala isn't formatted properly!
+[error] scalafmt: 1 files must be formatted (/Users/ktran/Documents/GitHub/ScholarChain1/modules/entity-resolution)
+[error] (entityResolution / Compile / scalafmtCheck) scalafmt: 1 files must be formatted (/Users/ktran/Documents/GitHub/ScholarChain1/modules/entity-resolution)
+[error] Total time: 1 s, completed Nov 7, 2026, 2:34:34 PM
+SBT_EXIT_STATUS=1
+tree-after 94757a0b07fefc6266b38a099ad18561123e598e04cedb2d6d4144361d9d6ecd

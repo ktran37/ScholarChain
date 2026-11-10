@@ -1,0 +1,7 @@
+# Build edge `adversarial -> entityResolution`, build-engineer (CONDENSED by the orchestrator; AGENT-RAN claims)
+
+STATUS: DONE (agent claim). Human approval of the edge: session message of 2026-11-06 (not a written record file; CLAUDE.md requires human review of module graph changes, and the human gave it in the session).
+
+Modified: `build.sbt` (`adversarial` now `dependsOn(core, hadoop, entityResolution)`, each `"compile->compile;test->test"`; graph comment updated to `adversarial -> core, hadoop, entityResolution`; argument list wrapped for scalafmt) and `project/src/test/scala/VersionLedgerSpec.scala` (one line: `expectedEdges` for `adversarial` now `Set("core","hadoop","entityResolution")`; the spec compares the edges parsed from `build.sbt`, so `sbt check` would have failed otherwise; the spec's `\.dependsOn\(([^)]*)\)` regex handles the multi-line list). No cycle: entityResolution -> core only; hadoop and entityResolution do not depend on each other; nothing depends on `adversarial`. No library or version change.
+Agent-run `sbt check` exit 0 (entityResolution 344, core 632, hadoop 261, adversarial 257, build 83), run on a tree that other agents were editing concurrently; the orchestrator's final `sbt check` is the evidence of record.
+Risk for human review: `CLAUDE.md` "Module dependency boundaries" and `docs/agents.md` do not list the `adversarial` project at all (accepted Phase 4 exception); both are constitutional files, so recording the project and this edge there is a separate `factory-engineer` change needing ratification, not done.

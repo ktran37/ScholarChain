@@ -9,7 +9,7 @@
 //   storage           -> core, storageApi
 //   rag               -> core, storageApi
 //   services          -> core, rag
-//   adversarial       -> core, hadoop (test-only project, including their test helpers)
+//   adversarial       -> core, hadoop, entityResolution (test-only project, including their test helpers)
 //
 // Environment input read by build code: SCHOLARCHAIN_IMAGE_TAG (optional), the image reference for
 // `dockerLocal`. Default: scholarchain-services:local. No other variable is read by build code.
@@ -144,7 +144,11 @@ lazy val entityResolution = (project in file("modules/entity-resolution"))
   )
 
 lazy val adversarial = (project in file("tests/adversarial"))
-  .dependsOn(core % "compile->compile;test->test", hadoop % "compile->compile;test->test")
+  .dependsOn(
+    core % "compile->compile;test->test",
+    hadoop % "compile->compile;test->test",
+    entityResolution % "compile->compile;test->test"
+  )
   .settings(
     commonSettings,
     name := "scholarchain-adversarial",

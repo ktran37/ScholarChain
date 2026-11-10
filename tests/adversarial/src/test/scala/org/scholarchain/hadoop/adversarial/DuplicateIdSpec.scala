@@ -34,7 +34,8 @@ class DuplicateIdSpec extends AdvSuite {
     assertEquals(run.seq(Streams.Mentions).size, 3)
     assertEquals(run.counter("WORKS_EMITTED"), 2L)
     assertEquals(run.counter("MENTIONS_EMITTED"), 3L)
-    assert(run.counter("DUPLICATE") >= 1L)
+    // the repeated copy of `rec` is one dropped work plus its two dropped mentions
+    assertEquals(run.counter("DUPLICATE"), 3L)
     assertEquals(run.counter("CONFLICT"), 0L)
     assertEquals(run.lines(Streams.Conflicts), Vector.empty)
   }
@@ -378,11 +379,26 @@ class DuplicateIdSpec extends AdvSuite {
   }
 
   test(
-    "a missing input file or a directory as the DBLP input is a Left, never a partial _SUCCESS run"
+    "a missing DBLP input file is a Left with no _SUCCESS; a directory input is read as its files, an empty directory is a complete empty run"
   ) {
     val out = tmp("adv-missing")
     val missing =
       runPipeline(Map("dblp" -> out.resolve("nope.xml").toString), out = Some(out.resolve("o1")))
-    assert(missing.isLeft || missing.toOption.get.seq(Streams.Works).isEmpty)
+    assert(missing.isLeft, s"a missing input file produced a run: ${missing.map(_.dir)}")
+    // a directory input is read as its files (Hadoop semantics): the run holds exactly that file's
+    // work, and an EMPTY directory is a complete run with no works, not a partial one
+    val dir = tmp("adv-dir-input")
+    write(dir, "dblp.xml", utf8(dblpFile(article("a/b/1", "T", Seq("Ann Lee")))))
+    val asDir = runPipeline(Map("dblp" -> dir.toString), out = Some(out.resolve("o2")))
+    assert(asDir.isRight, s"$asDir")
+    assertEquals(asDir.toOption.get.seq(Streams.Works).size, 1)
+    val empty = tmp("adv-empty-dir")
+    val asEmpty = runPipeline(Map("dblp" -> empty.toString), out = Some(out.resolve("o3")))
+    assert(asEmpty.isRight, s"$asEmpty")
+    assertEquals(asEmpty.toOption.get.seq(Streams.Works), Vector.empty)
+    assert(
+      !java.nio.file.Files.exists(out.resolve("o1").resolve("_SUCCESS")),
+      "partial _SUCCESS for a missing input"
+    )
   }
 }

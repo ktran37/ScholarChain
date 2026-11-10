@@ -1,0 +1,39 @@
+# Phase 5 flagged-label supporting evidence
+
+This note records corroboration found in the local samples for selected flagged rows. Row numbers are physical CSV lines, counting the header as line 1. The reviewed labels file is `modules/entity-resolution/review-queue/batch-labels-reviewed.csv`, SHA-256 `14bd319cd2ec448e48267e9b8fc7062b62419b755e8cf067f0a32977e71c1c9c`.
+
+Source locators below refer to [the Crossref sample](../../../../datasets/samples/crossref/crossref-works-sample.jsonl), [the OpenAlex sample](../../../../datasets/samples/openalex/openalex-works-sample.jsonl), [the DBLP sample](../../../../datasets/samples/dblp/dblp-2026-11-01-sample.xml), and [the frozen labeling sheet](../../../../modules/entity-resolution/review-queue/batch-labeling-sheet.csv). For researcher pairs, the corroborating records were linked to the labeled sides by paper and author position.
+
+| CSV row | Label | Local corroboration | Source locators |
+|---|---|---|---|
+| 26 | MATCH | Junghwan Park and Jong-Seong Park have the same ORCID, `0009-0004-4602-9877`, and occupy the same author position on the same DOI. | Frozen labeling sheet, pair `pair-a76269c0d99663a379a2b2e24d9e8beb` |
+| 28, 65, 69, 178 | MATCH | The 1997 *Symbolic Timing Verification* and 1995 *Interval Scheduling* DBLP records both list Gaetano Borriello second. The corresponding OpenAlex records match their respective titles and years, give the second author the same ID, `A5104065501`, and record University of Washington affiliations. This supports the identity link across the papers. | DBLP lines 709 and 798. OpenAlex lines 29 and 36. |
+| 60 | MATCH | The ACM DOI `10.1145/266021.266071` in Crossref and the IEEE DOI `10.1109/dac.1997.597148` in OpenAlex have the same normalized title, 1997 DAC venue, pages 226–231, and the same four authors in order (Tod Amon is listed as Tod Tracy Amon in OpenAlex). DBLP independently records the ACM DOI, matching pages and author order. Together this supports the same-work label. The local records do not document a formal relationship between the registrations. | DBLP line 709. OpenAlex line 29. Crossref line 29. |
+| 95 | MATCH | Lawrence T. Pileggi and Larry Pileggi have the same ORCID, `0000-0002-8605-8240`. | Frozen labeling sheet, pair `pair-30c3f325f70a8510dde68f70439f9c5c` |
+| 96 | NON_MATCH | Zongwu Wang has ORCID `0009-0003-2157-4927` and a Shanghai Jiao Tong University affiliation. Zeke Wang has ORCID `0000-0001-8550-9241` and a Zhejiang University affiliation. | OpenAlex lines 12 and 40. |
+| 111 | NON_MATCH | Fangxin Liu and Fangzhou Liu have distinct ORCIDs, `0000-0002-8769-293X` and `0009-0008-9370-4504`, distinct OpenAlex author IDs, and different recorded affiliations. | OpenAlex lines 12 and 17. |
+| 125 | NON_MATCH | Zeke Wang and Zhi-Wei Wang have distinct ORCIDs, `0000-0001-8550-9241` and `0000-0003-0847-1029`. Their records cover different research topics. | OpenAlex line 40. DBLP line 102. |
+| 168 | NON_MATCH | Crossref and OpenAlex agree that Jiawei Liu is the fourth author of the 2026 paper, has ORCID `0000-0003-2437-0455`, and lists Beijing University of Posts and Telecommunications. DBLP, Crossref and OpenAlex agree that Jiwen Liu is the fourth author of the 1997 paper. OpenAlex lists Southwest Texas State University for Jiwen Liu. The names, coauthors, and affiliations differ. No comparable identifier for Jiwen was found in the local records, so support is weaker than for the other flagged non-matches. | OpenAlex and Crossref lines 2 and 29. DBLP lines 360 and 709. |
+| 195 | NON_MATCH | Zhezhi He and Zhuolun He have distinct ORCIDs, `0000-0002-6357-236X` and `0009-0009-4909-6588`, distinct OpenAlex author IDs, and different recorded affiliations. | OpenAlex lines 12 and 17. |
+
+The [39-row worksheet](flagged-label-evidence-worksheet.csv) captures the frozen-sheet evidence and source locators for the full set of flagged rows. The table above records additional checks for selected rows. The signed labels remain unchanged. This note covers the rows listed above. Reviewer authenticity and the Phase 5 gate remain separate human decisions.
+
+## Row-specific clarifications (added 2026-11-09, at the labeler's direction)
+
+These clarifications apply the OpenAlex location rule to the flagged rows. They do not change any label. The labeler directed that the OpenAlex location evidence be accepted for this batch where it is corroborated: both DOIs appearing as locations of one OpenAlex work supports a same-work judgment when the bibliographic details agree. For researcher-identity rows, the records must also point to the same author.
+
+| CSV line | Clarification |
+|---|---|
+| 60 | Cite directly: OpenAlex line 29 lists both DOI 10.1145/266021.266071 (ACM) and the IEEE DOI as locations of one work. The DBLP record (line 709) and the OpenAlex record agree on title, year, venue and four authors. Crossref line 29 corroborates the ACM side with the same author order. |
+| 65 | MATCH is retained and cited through the author-ID bridge. The two papers are DBLP line 798 (1995) and DBLP line 709 (1997), both listing "Gaetano Borriello" second. OpenAlex line 36 corresponds to DBLP line 798 (1995). OpenAlex line 29 corresponds to DBLP line 709 (1997). Both OpenAlex records assign the second author the same author ID, `A5104065501`, and record University of Washington affiliation. The bridge is row 69 (pair-c7ce3901c72488f1022c72449a000221), which the labeler cites as the basis for row 65. Without the bridge, the DBLP name match alone would be insufficient. |
+| 84 | The author order differs between sources. DBLP line 646 lists Otten as #4, and OpenAlex line 24 lists Otten as #5; the two sources order the same five authors differently (Sangiovanni-Vincentelli is #5 in DBLP and #4 in OpenAlex). The change in author order is disclosed here. Identity across positions rests on the initial-compatible name ("Otten") and on the shared coauthors (Sangiovanni-Vincentelli and the remaining three authors present on both records), not on position. |
+
+Rows that rely on the OpenAlex location rule without further change: 22, 24, 31, 37, 45, 47, 50, 71, 73, 77, 80, 83, 86, 91, 92, 97, 105, 132, 151, 152, 154, 161, 174, 175, 186, 189. Each of these is supported by an OpenAlex work whose locations include both DOIs, and by matching bibliographic details, as recorded in the worksheet.
+
+## Follow-up on the evidence re-check
+
+- Rows 22 and 174 have matching names and author positions on the paired 1998 DAC records, with the same coauthor roster after accounting for Lawrence and Larry Pileggi. See DBLP line 405 and OpenAlex line 5. Rows 28 and 178 are supported by the Gaetano Borriello bridge described above. Row 69 supplies the shared OpenAlex author ID for that bridge. These checks address the requests for more evidence in the original notes for rows 22, 28, 174 and 178.
+- Row 45 has concordant title, year, venue and author order. OpenAlex line 9 lists both DOI locations and records pages 315–315. Crossref line 9 records page 315 for the ACM DOI, and DBLP line 451 gives 315–320. The local evidence supports the same work, with a likely difference in how pagination was recorded. The cause of the discrepancy is unverified.
+- Row 95 is supported by the shared ORCID.
+- For row 158, the frozen OpenAlex record on line 40 assigns ORCID `0000-0001-5832-0347` to Quan Chen at position 7. The DBLP record at line 852 also lists Quan Chen at position 7 for the same DOI. The captured OpenAlex record agrees with the signed note. Any conflicting record should be identified by work and author ID for comparison.
+- The human labeler confirmed retaining `NON_MATCH` for row 168 (`pair-4559aee798e0aac9d6d75f1859ba7f56`). The differing names, coauthors, and affiliations support the distinction. The local records lack a comparable identifier for Jiwen Liu, so this decision has weaker support than the other flagged non-matches.

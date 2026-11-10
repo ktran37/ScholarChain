@@ -1,0 +1,4815 @@
+{
+  "reportSchemaVersion": "evaluation-report-v1",
+  "tool": "er-evaluation/5",
+  "status": "VALID",
+  "invalidReasons": [],
+  "statusNote": "VALID: the HELD_OUT binding checks passed (recorded metadata only; see PolicyBinding limits). INVALID: the report is a diagnostic only and must never satisfy a gate; `passesGate` treats INVALID, a missing status and heldOutValid=false as failing. CALIBRATION numbers of a CALIBRATED policy are in-sample.",
+  "metricScope": "PAIRWISE DECISION METRICS: every number scores one pairwise decision against one pair label. They are NOT cluster metrics (no B-cubed, cluster precision/recall or link-level evaluation of the final canonical entities), and transitive merges, cannot-link or size refusals and canonical IDs are not evaluated here.",
+  "labelCounts": {
+    "definition": "reviewed = decisive (MATCH + NON_MATCH) + UNSURE; UNSURE is human-reviewed but excluded from calibration and metrics",
+    "totalReviewed": 229,
+    "decisive": 226,
+    "unsure": 3,
+    "perAdjudicationStatus": {
+      "ADJUDICATED": 0,
+      "DISPUTED": 0,
+      "SINGLE_REVIEWER": 229
+    },
+    "perAdjudicationStatusDecisive": {
+      "ADJUDICATED": 0,
+      "DISPUTED": 0,
+      "SINGLE_REVIEWER": 226
+    },
+    "disputedExcluded": 0,
+    "decisiveForMetrics": 226,
+    "adjudicationNote": "DISPUTED rows with a decisive label (MATCH / NON_MATCH) are EXCLUDED from every decisive metric (precision, recall, F1, confusion, coverage, threshold sensitivity, candidate-recall gold) and are counted in disputedExcluded. They are scored only when their label row carries a final status (for example ADJUDICATED, set by a human); no agent resolves a DISPUTED row. decisive counts the labels in the file, DISPUTED ones included; decisiveForMetrics is decisive minus disputedExcluded.",
+    "perTaskPartition": [
+      {
+        "task": "RESEARCHER_IDENTITY",
+        "partition": "CALIBRATION",
+        "reviewed": 143,
+        "decisive": 140,
+        "disputedExcluded": 0,
+        "unsure": 3
+      },
+      {
+        "task": "RESEARCHER_IDENTITY",
+        "partition": "HELD_OUT",
+        "reviewed": 45,
+        "decisive": 45,
+        "disputedExcluded": 0,
+        "unsure": 0
+      },
+      {
+        "task": "WORK",
+        "partition": "CALIBRATION",
+        "reviewed": 33,
+        "decisive": 33,
+        "disputedExcluded": 0,
+        "unsure": 0
+      },
+      {
+        "task": "WORK",
+        "partition": "HELD_OUT",
+        "reviewed": 8,
+        "decisive": 8,
+        "disputedExcluded": 0,
+        "unsure": 0
+      }
+    ],
+    "perStratumPartition": [
+      {
+        "task": "RESEARCHER_IDENTITY",
+        "stratum": "CONFLICTING_IDS",
+        "split": "CALIBRATION",
+        "reviewed": 6,
+        "decisive": 6,
+        "UNSURE": 0
+      },
+      {
+        "task": "RESEARCHER_IDENTITY",
+        "stratum": "CONFLICTING_IDS",
+        "split": "HELD_OUT",
+        "reviewed": 0,
+        "decisive": 0,
+        "UNSURE": 0
+      },
+      {
+        "task": "RESEARCHER_IDENTITY",
+        "stratum": "CJK",
+        "split": "CALIBRATION",
+        "reviewed": 0,
+        "decisive": 0,
+        "UNSURE": 0
+      },
+      {
+        "task": "RESEARCHER_IDENTITY",
+        "stratum": "CJK",
+        "split": "HELD_OUT",
+        "reviewed": 0,
+        "decisive": 0,
+        "UNSURE": 0
+      },
+      {
+        "task": "RESEARCHER_IDENTITY",
+        "stratum": "HARD_NEGATIVE",
+        "split": "CALIBRATION",
+        "reviewed": 46,
+        "decisive": 43,
+        "UNSURE": 3
+      },
+      {
+        "task": "RESEARCHER_IDENTITY",
+        "stratum": "HARD_NEGATIVE",
+        "split": "HELD_OUT",
+        "reviewed": 6,
+        "decisive": 6,
+        "UNSURE": 0
+      },
+      {
+        "task": "RESEARCHER_IDENTITY",
+        "stratum": "COMMON_NAME",
+        "split": "CALIBRATION",
+        "reviewed": 28,
+        "decisive": 28,
+        "UNSURE": 0
+      },
+      {
+        "task": "RESEARCHER_IDENTITY",
+        "stratum": "COMMON_NAME",
+        "split": "HELD_OUT",
+        "reviewed": 20,
+        "decisive": 20,
+        "UNSURE": 0
+      },
+      {
+        "task": "RESEARCHER_IDENTITY",
+        "stratum": "AMBIGUITY",
+        "split": "CALIBRATION",
+        "reviewed": 35,
+        "decisive": 35,
+        "UNSURE": 0
+      },
+      {
+        "task": "RESEARCHER_IDENTITY",
+        "stratum": "AMBIGUITY",
+        "split": "HELD_OUT",
+        "reviewed": 5,
+        "decisive": 5,
+        "UNSURE": 0
+      },
+      {
+        "task": "RESEARCHER_IDENTITY",
+        "stratum": "OTHER_NON_TRIVIAL",
+        "split": "CALIBRATION",
+        "reviewed": 21,
+        "decisive": 21,
+        "UNSURE": 0
+      },
+      {
+        "task": "RESEARCHER_IDENTITY",
+        "stratum": "OTHER_NON_TRIVIAL",
+        "split": "HELD_OUT",
+        "reviewed": 11,
+        "decisive": 11,
+        "UNSURE": 0
+      },
+      {
+        "task": "RESEARCHER_IDENTITY",
+        "stratum": "TRIVIAL_CONTROL",
+        "split": "CALIBRATION",
+        "reviewed": 7,
+        "decisive": 7,
+        "UNSURE": 0
+      },
+      {
+        "task": "RESEARCHER_IDENTITY",
+        "stratum": "TRIVIAL_CONTROL",
+        "split": "HELD_OUT",
+        "reviewed": 3,
+        "decisive": 3,
+        "UNSURE": 0
+      },
+      {
+        "task": "WORK_RESOLUTION",
+        "stratum": "CONFLICTING_IDS",
+        "split": "CALIBRATION",
+        "reviewed": 14,
+        "decisive": 14,
+        "UNSURE": 0
+      },
+      {
+        "task": "WORK_RESOLUTION",
+        "stratum": "CONFLICTING_IDS",
+        "split": "HELD_OUT",
+        "reviewed": 3,
+        "decisive": 3,
+        "UNSURE": 0
+      },
+      {
+        "task": "WORK_RESOLUTION",
+        "stratum": "CJK",
+        "split": "CALIBRATION",
+        "reviewed": 0,
+        "decisive": 0,
+        "UNSURE": 0
+      },
+      {
+        "task": "WORK_RESOLUTION",
+        "stratum": "CJK",
+        "split": "HELD_OUT",
+        "reviewed": 0,
+        "decisive": 0,
+        "UNSURE": 0
+      },
+      {
+        "task": "WORK_RESOLUTION",
+        "stratum": "HARD_NEGATIVE",
+        "split": "CALIBRATION",
+        "reviewed": 11,
+        "decisive": 11,
+        "UNSURE": 0
+      },
+      {
+        "task": "WORK_RESOLUTION",
+        "stratum": "HARD_NEGATIVE",
+        "split": "HELD_OUT",
+        "reviewed": 1,
+        "decisive": 1,
+        "UNSURE": 0
+      },
+      {
+        "task": "WORK_RESOLUTION",
+        "stratum": "COMMON_NAME",
+        "split": "CALIBRATION",
+        "reviewed": 0,
+        "decisive": 0,
+        "UNSURE": 0
+      },
+      {
+        "task": "WORK_RESOLUTION",
+        "stratum": "COMMON_NAME",
+        "split": "HELD_OUT",
+        "reviewed": 0,
+        "decisive": 0,
+        "UNSURE": 0
+      },
+      {
+        "task": "WORK_RESOLUTION",
+        "stratum": "AMBIGUITY",
+        "split": "CALIBRATION",
+        "reviewed": 2,
+        "decisive": 2,
+        "UNSURE": 0
+      },
+      {
+        "task": "WORK_RESOLUTION",
+        "stratum": "AMBIGUITY",
+        "split": "HELD_OUT",
+        "reviewed": 0,
+        "decisive": 0,
+        "UNSURE": 0
+      },
+      {
+        "task": "WORK_RESOLUTION",
+        "stratum": "OTHER_NON_TRIVIAL",
+        "split": "CALIBRATION",
+        "reviewed": 0,
+        "decisive": 0,
+        "UNSURE": 0
+      },
+      {
+        "task": "WORK_RESOLUTION",
+        "stratum": "OTHER_NON_TRIVIAL",
+        "split": "HELD_OUT",
+        "reviewed": 0,
+        "decisive": 0,
+        "UNSURE": 0
+      },
+      {
+        "task": "WORK_RESOLUTION",
+        "stratum": "TRIVIAL_CONTROL",
+        "split": "CALIBRATION",
+        "reviewed": 6,
+        "decisive": 6,
+        "UNSURE": 0
+      },
+      {
+        "task": "WORK_RESOLUTION",
+        "stratum": "TRIVIAL_CONTROL",
+        "split": "HELD_OUT",
+        "reviewed": 4,
+        "decisive": 4,
+        "UNSURE": 0
+      }
+    ]
+  },
+  "labelCoverage": [
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "CONFLICTING_IDS",
+      "population": 6,
+      "reviewed": {
+        "value": 1,
+        "numerator": 6,
+        "denominator": 6
+      },
+      "decisive": {
+        "value": 1,
+        "numerator": 6,
+        "denominator": 6
+      },
+      "unsure": {
+        "value": 0,
+        "numerator": 0,
+        "denominator": 6
+      }
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "CJK",
+      "population": 0,
+      "reviewed": {
+        "value": null,
+        "numerator": 0,
+        "denominator": 0
+      },
+      "decisive": {
+        "value": null,
+        "numerator": 0,
+        "denominator": 0
+      },
+      "unsure": {
+        "value": null,
+        "numerator": 0,
+        "denominator": 0
+      }
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "HARD_NEGATIVE",
+      "population": 52,
+      "reviewed": {
+        "value": 1,
+        "numerator": 52,
+        "denominator": 52
+      },
+      "decisive": {
+        "value": 0.942308,
+        "numerator": 49,
+        "denominator": 52
+      },
+      "unsure": {
+        "value": 0.057692,
+        "numerator": 3,
+        "denominator": 52
+      }
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "population": 103,
+      "reviewed": {
+        "value": 0.466019,
+        "numerator": 48,
+        "denominator": 103
+      },
+      "decisive": {
+        "value": 0.466019,
+        "numerator": 48,
+        "denominator": 103
+      },
+      "unsure": {
+        "value": 0,
+        "numerator": 0,
+        "denominator": 103
+      }
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "population": 121,
+      "reviewed": {
+        "value": 0.330579,
+        "numerator": 40,
+        "denominator": 121
+      },
+      "decisive": {
+        "value": 0.330579,
+        "numerator": 40,
+        "denominator": 121
+      },
+      "unsure": {
+        "value": 0,
+        "numerator": 0,
+        "denominator": 121
+      }
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "population": 32,
+      "reviewed": {
+        "value": 1,
+        "numerator": 32,
+        "denominator": 32
+      },
+      "decisive": {
+        "value": 1,
+        "numerator": 32,
+        "denominator": 32
+      },
+      "unsure": {
+        "value": 0,
+        "numerator": 0,
+        "denominator": 32
+      }
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "TRIVIAL_CONTROL",
+      "population": 227,
+      "reviewed": {
+        "value": 0.044053,
+        "numerator": 10,
+        "denominator": 227
+      },
+      "decisive": {
+        "value": 0.044053,
+        "numerator": 10,
+        "denominator": 227
+      },
+      "unsure": {
+        "value": 0,
+        "numerator": 0,
+        "denominator": 227
+      }
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "CONFLICTING_IDS",
+      "population": 17,
+      "reviewed": {
+        "value": 1,
+        "numerator": 17,
+        "denominator": 17
+      },
+      "decisive": {
+        "value": 1,
+        "numerator": 17,
+        "denominator": 17
+      },
+      "unsure": {
+        "value": 0,
+        "numerator": 0,
+        "denominator": 17
+      }
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "CJK",
+      "population": 0,
+      "reviewed": {
+        "value": null,
+        "numerator": 0,
+        "denominator": 0
+      },
+      "decisive": {
+        "value": null,
+        "numerator": 0,
+        "denominator": 0
+      },
+      "unsure": {
+        "value": null,
+        "numerator": 0,
+        "denominator": 0
+      }
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "HARD_NEGATIVE",
+      "population": 12,
+      "reviewed": {
+        "value": 1,
+        "numerator": 12,
+        "denominator": 12
+      },
+      "decisive": {
+        "value": 1,
+        "numerator": 12,
+        "denominator": 12
+      },
+      "unsure": {
+        "value": 0,
+        "numerator": 0,
+        "denominator": 12
+      }
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "COMMON_NAME",
+      "population": 0,
+      "reviewed": {
+        "value": null,
+        "numerator": 0,
+        "denominator": 0
+      },
+      "decisive": {
+        "value": null,
+        "numerator": 0,
+        "denominator": 0
+      },
+      "unsure": {
+        "value": null,
+        "numerator": 0,
+        "denominator": 0
+      }
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "AMBIGUITY",
+      "population": 2,
+      "reviewed": {
+        "value": 1,
+        "numerator": 2,
+        "denominator": 2
+      },
+      "decisive": {
+        "value": 1,
+        "numerator": 2,
+        "denominator": 2
+      },
+      "unsure": {
+        "value": 0,
+        "numerator": 0,
+        "denominator": 2
+      }
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "population": 0,
+      "reviewed": {
+        "value": null,
+        "numerator": 0,
+        "denominator": 0
+      },
+      "decisive": {
+        "value": null,
+        "numerator": 0,
+        "denominator": 0
+      },
+      "unsure": {
+        "value": null,
+        "numerator": 0,
+        "denominator": 0
+      }
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "TRIVIAL_CONTROL",
+      "population": 94,
+      "reviewed": {
+        "value": 0.106383,
+        "numerator": 10,
+        "denominator": 94
+      },
+      "decisive": {
+        "value": 0.106383,
+        "numerator": 10,
+        "denominator": 94
+      },
+      "unsure": {
+        "value": 0,
+        "numerator": 0,
+        "denominator": 94
+      }
+    }
+  ],
+  "reviewers": [
+    {
+      "reviewer": "Kim Ngan Tran",
+      "pairs": 229
+    }
+  ],
+  "reviewersNote": "distinct reviewer values with pair counts; reviewer authenticity is a manual human check",
+  "joinKey": "decision.provenance.sourceRecordId == queue pairId == label pairId",
+  "inputs": {
+    "queueSha256": "47b5a131ef247d8f8f21adc8dd308d6237ca794a1f24ad7ac4166e606db38bb7",
+    "labelsSha256": "39c5c2946997f21e1354cc55baf1e4cb179f522494e2bb9c291089dcc518ac7a",
+    "splitManifestSha256": "b029638dfe32d84fe2f971efc586d4b288f003712fe1afee8985b5e94c9d33cd",
+    "splitVersion": "entity-work-grouped-split/6",
+    "runId": "run-d94fd54f3908ab7246f61656dffe6cff",
+    "runManifestSha256": "sha256:b57585a2dbffccbddd0d27e2e47388c4dad215d18058573c9ef8df3e81978031",
+    "policyHashes": {
+      "RESEARCHER_IDENTITY": "sha256:aa734903d4e0701c0cfd032ecb30aa1ee0214f2c0017dcfdf93b9cfeadefe73b",
+      "WORK": "sha256:94a7f09704c140bbaa49f0b4ea843fb54da6f6edd96385aef975e23eac51b635"
+    }
+  },
+  "predictionsSha256": "sha256:6487d5328ed1362fbcf8983099ecfa8e719194b1d20fd2a36d15a670723865d5",
+  "counts": {
+    "labelsAccepted": 229,
+    "unsureExcluded": 3,
+    "pairsInSplit": 229,
+    "decisivePairsInSplit": 226,
+    "pairsWithDecision": 226,
+    "pairsWithoutDecision": 0,
+    "decisionsInRun": 666,
+    "decisionsNotInQueue": 0,
+    "ambiguousJoinKeys": 0
+  },
+  "denominators": {
+    "precision": "tp / (tp + fp)",
+    "recall": "tp / (labelled MATCH pairs with a decision); UNRESOLVED and CONFLICT count as misses",
+    "recallAmongDecided": "tp / (tp + fn)",
+    "f1": "2PR / (P + R) with P = precision and R = recall (tp / labelled MATCH pairs WITH a decision); pairs with no decision (overflow, invalid, absent) are NOT in R's denominator, so f1 is not an end-to-end figure (recallEndToEnd includes them); null when P or R is null or both are 0. Each stratum lists both denominators in f1Denominators",
+    "recallEndToEnd": "tp / (labelled MATCH pairs with a decision + labelled MATCH pairs with no decision)",
+    "coverage": "(ACCEPTED + REJECTED) / all labelled pairs of the stratum; in `overall` that includes pairs with no decision (overflow, invalid, absent); in `byPath` only pairs with a decision on that path (a pair with no decision has no path)",
+    "unresolvedRate, conflictRate": "UNRESOLVED (CONFLICT) / the same denominator as coverage",
+    "emptyStratum": "a ratio with denominator 0 is null, never 0"
+  },
+  "heldOutPolicy": "HELD_OUT results are reported with the policy as run; no threshold, rule or weight is tuned on them",
+  "policyCalibration": {
+    "RESEARCHER_IDENTITY": {
+      "status": "UNCALIBRATED",
+      "policyHash": "sha256:aa734903d4e0701c0cfd032ecb30aa1ee0214f2c0017dcfdf93b9cfeadefe73b",
+      "recordedLabelsSha256": null,
+      "recordedSplitManifestSha256": null,
+      "recordedPartition": null,
+      "bundledPolicyHash": "sha256:aa734903d4e0701c0cfd032ecb30aa1ee0214f2c0017dcfdf93b9cfeadefe73b",
+      "policyHashMatchesBundled": true,
+      "evaluatedLabelsSha256": "39c5c2946997f21e1354cc55baf1e4cb179f522494e2bb9c291089dcc518ac7a",
+      "evaluatedSplitManifestSha256": "b029638dfe32d84fe2f971efc586d4b288f003712fe1afee8985b5e94c9d33cd",
+      "bindingMatchesInputs": true,
+      "invalidReason": null
+    },
+    "WORK": {
+      "status": "UNCALIBRATED",
+      "policyHash": "sha256:94a7f09704c140bbaa49f0b4ea843fb54da6f6edd96385aef975e23eac51b635",
+      "recordedLabelsSha256": null,
+      "recordedSplitManifestSha256": null,
+      "recordedPartition": null,
+      "bundledPolicyHash": "sha256:94a7f09704c140bbaa49f0b4ea843fb54da6f6edd96385aef975e23eac51b635",
+      "policyHashMatchesBundled": true,
+      "evaluatedLabelsSha256": "39c5c2946997f21e1354cc55baf1e4cb179f522494e2bb9c291089dcc518ac7a",
+      "evaluatedSplitManifestSha256": "b029638dfe32d84fe2f971efc586d4b288f003712fe1afee8985b5e94c9d33cd",
+      "bindingMatchesInputs": true,
+      "invalidReason": null
+    }
+  },
+  "heldOutValid": true,
+  "warnings": [],
+  "batchBinding": {
+    "recordedBatchManifestSha256": null,
+    "batchManifestSupplied": false,
+    "suppliedBatchManifestMatches": null,
+    "suppliedBatchQueueMatchesQueue": null,
+    "labelledPairsOutsideBatch": null,
+    "outsideBatchPairIds": null,
+    "note": "report only: labelled pairs outside the frozen batch are not refused (the human chooses the label template); without --batch-manifest the count cannot be computed"
+  },
+  "results": {
+    "CALIBRATION": {
+      "RESEARCHER_IDENTITY": {
+        "labelledPairs": 140,
+        "pairsWithDecision": 140,
+        "overall": {
+          "n": 140,
+          "empty": false,
+          "confusion": {
+            "tp": 89,
+            "fp": 0,
+            "tn": 8,
+            "fn": 0,
+            "unresolvedMatch": 35,
+            "unresolvedNonMatch": 6,
+            "conflictMatch": 2,
+            "conflictNonMatch": 0
+          },
+          "precision": {
+            "value": 1,
+            "numerator": 89,
+            "denominator": 89
+          },
+          "recall": {
+            "value": 0.706349,
+            "numerator": 89,
+            "denominator": 126
+          },
+          "recallAmongDecided": {
+            "value": 1,
+            "numerator": 89,
+            "denominator": 89
+          },
+          "recallEndToEnd": {
+            "value": 0.706349,
+            "numerator": 89,
+            "denominator": 126
+          },
+          "f1": 0.827907,
+          "f1Denominators": {
+            "precision": 89,
+            "recall": 126
+          },
+          "coverage": {
+            "value": 0.692857,
+            "numerator": 97,
+            "denominator": 140
+          },
+          "unresolvedRate": {
+            "value": 0.292857,
+            "numerator": 41,
+            "denominator": 140
+          },
+          "conflictRate": {
+            "value": 0.014286,
+            "numerator": 2,
+            "denominator": 140
+          }
+        },
+        "byPath": {
+          "EXACT_IDENTIFIER": {
+            "n": 27,
+            "empty": false,
+            "confusion": {
+              "tp": 25,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 0,
+              "unresolvedNonMatch": 0,
+              "conflictMatch": 2,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": 1,
+              "numerator": 25,
+              "denominator": 25
+            },
+            "recall": {
+              "value": 0.925926,
+              "numerator": 25,
+              "denominator": 27
+            },
+            "recallAmongDecided": {
+              "value": 1,
+              "numerator": 25,
+              "denominator": 25
+            },
+            "recallEndToEnd": {
+              "value": 0.925926,
+              "numerator": 25,
+              "denominator": 27
+            },
+            "f1": 0.961538,
+            "f1Denominators": {
+              "precision": 25,
+              "recall": 27
+            },
+            "coverage": {
+              "value": 0.925926,
+              "numerator": 25,
+              "denominator": 27
+            },
+            "unresolvedRate": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 27
+            },
+            "conflictRate": {
+              "value": 0.074074,
+              "numerator": 2,
+              "denominator": 27
+            }
+          },
+          "DETERMINISTIC_BIBLIOGRAPHIC": {
+            "n": 72,
+            "empty": false,
+            "confusion": {
+              "tp": 64,
+              "fp": 0,
+              "tn": 8,
+              "fn": 0,
+              "unresolvedMatch": 0,
+              "unresolvedNonMatch": 0,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": 1,
+              "numerator": 64,
+              "denominator": 64
+            },
+            "recall": {
+              "value": 1,
+              "numerator": 64,
+              "denominator": 64
+            },
+            "recallAmongDecided": {
+              "value": 1,
+              "numerator": 64,
+              "denominator": 64
+            },
+            "recallEndToEnd": {
+              "value": 1,
+              "numerator": 64,
+              "denominator": 64
+            },
+            "f1": 1,
+            "f1Denominators": {
+              "precision": 64,
+              "recall": 64
+            },
+            "coverage": {
+              "value": 1,
+              "numerator": 72,
+              "denominator": 72
+            },
+            "unresolvedRate": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 72
+            },
+            "conflictRate": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 72
+            }
+          },
+          "PROBABILISTIC": {
+            "n": 41,
+            "empty": false,
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 35,
+              "unresolvedNonMatch": 6,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recall": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 35
+            },
+            "recallAmongDecided": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallEndToEnd": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 35
+            },
+            "f1": null,
+            "f1Denominators": {
+              "precision": 0,
+              "recall": 35
+            },
+            "coverage": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 41
+            },
+            "unresolvedRate": {
+              "value": 1,
+              "numerator": 41,
+              "denominator": 41
+            },
+            "conflictRate": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 41
+            }
+          },
+          "LLM_ADJUDICATED": {
+            "n": 0,
+            "empty": true,
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 0,
+              "unresolvedNonMatch": 0,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recall": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallAmongDecided": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallEndToEnd": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "f1": null,
+            "f1Denominators": {
+              "precision": 0,
+              "recall": 0
+            },
+            "coverage": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "unresolvedRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "conflictRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            }
+          }
+        },
+        "crossScriptGuardHeld": {
+          "n": 0,
+          "empty": true,
+          "confusion": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "unresolvedMatch": 0,
+            "unresolvedNonMatch": 0,
+            "conflictMatch": 0,
+            "conflictNonMatch": 0
+          },
+          "precision": {
+            "value": null,
+            "numerator": 0,
+            "denominator": 0
+          },
+          "recall": {
+            "value": null,
+            "numerator": 0,
+            "denominator": 0
+          },
+          "recallAmongDecided": {
+            "value": null,
+            "numerator": 0,
+            "denominator": 0
+          },
+          "recallEndToEnd": {
+            "value": null,
+            "numerator": 0,
+            "denominator": 0
+          },
+          "f1": null,
+          "f1Denominators": {
+            "precision": 0,
+            "recall": 0
+          },
+          "coverage": {
+            "value": null,
+            "numerator": 0,
+            "denominator": 0
+          },
+          "unresolvedRate": {
+            "value": null,
+            "numerator": 0,
+            "denominator": 0
+          },
+          "conflictRate": {
+            "value": null,
+            "numerator": 0,
+            "denominator": 0
+          },
+          "note": "decisions held UNRESOLVED by RI-GUARD-CROSS-SCRIPT (cross-script names, no independent evidence). They are recorded on the DETERMINISTIC_BIBLIOGRAPHIC path (core contract) and are counted in byPath for that path; byPathExcludingCrossScriptGuard shows the path view without them"
+        },
+        "byPathExcludingCrossScriptGuard": {
+          "EXACT_IDENTIFIER": {
+            "n": 27,
+            "empty": false,
+            "confusion": {
+              "tp": 25,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 0,
+              "unresolvedNonMatch": 0,
+              "conflictMatch": 2,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": 1,
+              "numerator": 25,
+              "denominator": 25
+            },
+            "recall": {
+              "value": 0.925926,
+              "numerator": 25,
+              "denominator": 27
+            },
+            "recallAmongDecided": {
+              "value": 1,
+              "numerator": 25,
+              "denominator": 25
+            },
+            "recallEndToEnd": {
+              "value": 0.925926,
+              "numerator": 25,
+              "denominator": 27
+            },
+            "f1": 0.961538,
+            "f1Denominators": {
+              "precision": 25,
+              "recall": 27
+            },
+            "coverage": {
+              "value": 0.925926,
+              "numerator": 25,
+              "denominator": 27
+            },
+            "unresolvedRate": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 27
+            },
+            "conflictRate": {
+              "value": 0.074074,
+              "numerator": 2,
+              "denominator": 27
+            }
+          },
+          "DETERMINISTIC_BIBLIOGRAPHIC": {
+            "n": 72,
+            "empty": false,
+            "confusion": {
+              "tp": 64,
+              "fp": 0,
+              "tn": 8,
+              "fn": 0,
+              "unresolvedMatch": 0,
+              "unresolvedNonMatch": 0,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": 1,
+              "numerator": 64,
+              "denominator": 64
+            },
+            "recall": {
+              "value": 1,
+              "numerator": 64,
+              "denominator": 64
+            },
+            "recallAmongDecided": {
+              "value": 1,
+              "numerator": 64,
+              "denominator": 64
+            },
+            "recallEndToEnd": {
+              "value": 1,
+              "numerator": 64,
+              "denominator": 64
+            },
+            "f1": 1,
+            "f1Denominators": {
+              "precision": 64,
+              "recall": 64
+            },
+            "coverage": {
+              "value": 1,
+              "numerator": 72,
+              "denominator": 72
+            },
+            "unresolvedRate": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 72
+            },
+            "conflictRate": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 72
+            }
+          },
+          "PROBABILISTIC": {
+            "n": 41,
+            "empty": false,
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 35,
+              "unresolvedNonMatch": 6,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recall": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 35
+            },
+            "recallAmongDecided": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallEndToEnd": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 35
+            },
+            "f1": null,
+            "f1Denominators": {
+              "precision": 0,
+              "recall": 35
+            },
+            "coverage": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 41
+            },
+            "unresolvedRate": {
+              "value": 1,
+              "numerator": 41,
+              "denominator": 41
+            },
+            "conflictRate": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 41
+            }
+          },
+          "LLM_ADJUDICATED": {
+            "n": 0,
+            "empty": true,
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 0,
+              "unresolvedNonMatch": 0,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recall": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallAmongDecided": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallEndToEnd": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "f1": null,
+            "f1Denominators": {
+              "precision": 0,
+              "recall": 0
+            },
+            "coverage": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "unresolvedRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "conflictRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            }
+          }
+        },
+        "candidateGeneration": {
+          "definition": "labelled MATCH pairs that reached the classifier (have a decision); NOT blocking recall",
+          "labelledMatches": 126,
+          "reachedClassifier": 126,
+          "recall": {
+            "value": 1,
+            "numerator": 126,
+            "denominator": 126
+          },
+          "noDecision": {
+            "total": 0,
+            "overflow": 0,
+            "invalid": 0,
+            "absent": 0
+          },
+          "note": "queue pairs come from the review-queue generation rules, so this cannot measure real candidate-generation recall; run the candidate-recall command against Hadoop match-candidates output"
+        },
+        "chainConvertedConflicts": 0,
+        "falsePositives": {
+          "count": 0,
+          "listed": 0,
+          "truncated": false,
+          "items": []
+        },
+        "abstainOrConflictMisses": {
+          "definition": "labelled MATCH, decided UNRESOLVED or CONFLICT (not false negatives: no REJECT was issued)",
+          "count": 37,
+          "listed": 37,
+          "truncated": false,
+          "items": [
+            {
+              "pairId": "pair-035fd164a9bf05accbbf64d7b424cc15",
+              "decisionId": "rd-v1:e7483ece604e9b338bfc805aa7442770",
+              "path": "PROBABILISTIC",
+              "outcome": "UNRESOLVED",
+              "score": 0.568138,
+              "chainConverted": false
+            },
+            {
+              "pairId": "pair-09044e20c3586d82f9be04d7d264d48c",
+              "decisionId": "rd-v1:dd61d511169b20afc3bac2c22be79087",
+              "path": "PROBABILISTIC",
+              "outcome": "UNRESOLVED",
+              "score": 0.706453,
+              "chainConverted": false
+            },
+            {
+              "pairId": "pair-119a3caf37bb6d802bdf625b8c325b87",
+              "decisionId": "rd-v1:ef49f49f32f175e2404a67090c78c8ca",
+              "path": "PROBABILISTIC",
+              "outcome": "UNRESOLVED",
+              "score": 0.572155,
+              "chainConverted": false
+            },
+            {
+              "pairId": "pair-14346269bf4a6e9bab9d6f305cfc69b6",
+              "decisionId": "rd-v1:4aee12753cc77a6a204b78b4c34534f0",
+              "path": "PROBABILISTIC",
+              "outcome": "UNRESOLVED",
+              "score": 0.639655,
+              "chainConverted": false
+            },
+            {
+              "pairId": "pair-2031ab0149aaa9e40428ce5cb160a97d",
+              "decisionId": "rd-v1:8ac589d665cc84140678b8130816a010",
+              "path": "PROBABILISTIC",
+              "outcome": "UNRESOLVED",
+              "score": 0.658421,
+              "chainConverted": false
+            },
+            {
+              "pairId": "pair-2c9a7c717ee255a08c91d45467f855fb",
+              "decisionId": "rd-v1:da53af527e1da2a9bc90394ddc7e9579",
+              "path": "PROBABILISTIC",
+              "outcome": "UNRESOLVED",
+              "score": 0.647414,
+              "chainConverted": false
+            },
+            {
+              "pairId": "pair-327bdadc5e3b31fe523e9fdb716151a4",
+              "decisionId": "rd-v1:6e9c9fb8d0e2ce2ecff7650ea51e9b16",
+              "path": "PROBABILISTIC",
+              "outcome": "UNRESOLVED",
+              "score": 0.560194,
+              "chainConverted": false
+            },
+            {
+              "pairId": "pair-3eedee75b3fa65dd488dfae8bf28928a",
+              "decisionId": "rd-v1:ca61133c0bc4c7c14790c51d47940168",
+              "path": "PROBABILISTIC",
+              "outcome": "UNRESOLVED",
+              "score": 0.562361,
+              "chainConverted": false
+            },
+            {
+              "pairId": "pair-4f508f797725ec47f270b6a5ea6241f5",
+              "decisionId": "rd-v1:a33ffd4ab311dad049860d85ef105dfa",
+              "path": "PROBABILISTIC",
+              "outcome": "UNRESOLVED",
+              "score": 0.582194,
+              "chainConverted": false
+            },
+            {
+              "pairId": "pair-5ffa945d002091c62613dc33c87e2e1f",
+              "decisionId": "rd-v1:6fb1c5665d8f9156f566d389ea9837e6",
+              "path": "EXACT_IDENTIFIER",
+              "outcome": "CONFLICT",
+              "score": null,
+              "chainConverted": false
+            },
+            {
+              "pairId": "pair-695f7a60ca538c0055b48dc04be14c8d",
+              "decisionId": "rd-v1:a59ab476006a3a8ff055b8622ddc6f93",
+              "path": "PROBABILISTIC",
+              "outcome": "UNRESOLVED",
+              "score": 0.647414,
+              "chainConverted": false
+            },
+            {
+              "pairId": "pair-69664dfa046c39427ddfe97c9fef55b4",
+              "decisionId": "rd-v1:c121c2f3f74e0b8088ffbc9d9059b4eb",
+              "path": "PROBABILISTIC",
+              "outcome": "UNRESOLVED",
+              "score": 0.473621,
+              "chainConverted": false
+            },
+            {
+              "pairId": "pair-73aeb4edf0e9d973fcccc54b1e3e7578",
+              "decisionId": "rd-v1:11a71010b0150e0da52983f7d581d5bc",
+              "path": "PROBABILISTIC",
+              "outcome": "UNRESOLVED",
+              "score": 0.558264,
+              "chainConverted": false
+            },
+            {
+              "pairId": "pair-7579efdd6c96a383d877d4235cd8b6d2",
+              "decisionId": "rd-v1:12cbbd95bf8b64d794b3645d6555d060",
+              "path": "PROBABILISTIC",
+              "outcome": "UNRESOLVED",
+              "score": 0.716684,
+              "chainConverted": false
+            },
+            {
+              "pairId": "pair-797fa8330c5bed277a59fec8179228bf",
+              "decisionId": "rd-v1:baa1d6825532bb8b77fb0a829727a6ef",
+              "path": "PROBABILISTIC",
+              "outcome": "UNRESOLVED",
+              "score": 0.616379,
+              "chainConverted": false
+            },
+            {
+              "pairId": "pair-8578c9ffd7ce2aeaa7417a294767ae7c",
+              "decisionId": "rd-v1:71863f210cae0ac86b09ddba353025bf",
+              "path": "PROBABILISTIC",
+              "outcome": "UNRESOLVED",
+              "score": 0.57674,
+              "chainConverted": false
+            },
+            {
+              "pairId": "pair-890e99758fb64a2ff955837899884488",
+              "decisionId": "rd-v1:a31f8e6354bde363946ff05222af82ed",
+              "path": "PROBABILISTIC",
+              "outcome": "UNRESOLVED",
+              "score": 0.730172,
+              "chainConverted": false
+            },
+            {
+              "pairId": "pair-8aa5bf75ebe007fa1a6be0c2f228057e",
+              "decisionId": "rd-v1:0680d8796d2069375a98e3811227d4c4",
+              "path": "PROBABILISTIC",
+              "outcome": "UNRESOLVED",
+              "score": 0.717448,
+              "chainConverted": false
+            },
+            {
+              "pairId": "pair-8e858beabb8a8e6e25ad53ef6ebe2552",
+              "decisionId": "rd-v1:2564feda11b1e0dba1b546d0f9e2ec24",
+              "path": "PROBABILISTIC",
+              "outcome": "UNRESOLVED",
+              "score": 0.555197,
+              "chainConverted": false
+            },
+            {
+              "pairId": "pair-a835ccfdc8bcbbe6def404cf390422eb",
+              "decisionId": "rd-v1:e610b9e0631843fa2ce02ba9cd2fbace",
+              "path": "PROBABILISTIC",
+              "outcome": "UNRESOLVED",
+              "score": 0.723883,
+              "chainConverted": false
+            },
+            {
+              "pairId": "pair-a912de84cdc27f74dda78af952e872f3",
+              "decisionId": "rd-v1:6bbd2f498aaac35fc6a3d6b0b3dc4b01",
+              "path": "PROBABILISTIC",
+              "outcome": "UNRESOLVED",
+              "score": 0.753448,
+              "chainConverted": false
+            },
+            {
+              "pairId": "pair-a9678504a6e64b75073ec09837b586d7",
+              "decisionId": "rd-v1:9ec86168e7a4a80fad6d7383c2bc76a3",
+              "path": "PROBABILISTIC",
+              "outcome": "UNRESOLVED",
+              "score": 0.537819,
+              "chainConverted": false
+            },
+            {
+              "pairId": "pair-ab5dc85a28108bb0518b24c96ba448e8",
+              "decisionId": "rd-v1:d4482488992b5856d88f50918702ca34",
+              "path": "PROBABILISTIC",
+              "outcome": "UNRESOLVED",
+              "score": 0.753448,
+              "chainConverted": false
+            },
+            {
+              "pairId": "pair-c7c1b00821f4c425f180834a9a817215",
+              "decisionId": "rd-v1:239d5c6cdbbce61c0d2308fbae2380e6",
+              "path": "PROBABILISTIC",
+              "outcome": "UNRESOLVED",
+              "score": 0.593124,
+              "chainConverted": false
+            },
+            {
+              "pairId": "pair-cc75c9ccd5f5099dd0aae414ad84c8f1",
+              "decisionId": "rd-v1:352c3d77ec22476add01394772a8ee07",
+              "path": "PROBABILISTIC",
+              "outcome": "UNRESOLVED",
+              "score": 0.730172,
+              "chainConverted": false
+            },
+            {
+              "pairId": "pair-db10ed23e9d453880d96e45d6a421885",
+              "decisionId": "rd-v1:0f5fa77cf2644d237d9e026ce0a199b6",
+              "path": "PROBABILISTIC",
+              "outcome": "UNRESOLVED",
+              "score": 0.56946,
+              "chainConverted": false
+            },
+            {
+              "pairId": "pair-e18d9c0c2f6348baf80487a8c34b3144",
+              "decisionId": "rd-v1:90fe3793c3886318d4f4aaa976ea8296",
+              "path": "PROBABILISTIC",
+              "outcome": "UNRESOLVED",
+              "score": 0.596475,
+              "chainConverted": false
+            },
+            {
+              "pairId": "pair-e3971a27d95d6e2442cf59d0c7b027a6",
+              "decisionId": "rd-v1:434e2054098aa925711c7aff4f2320ff",
+              "path": "PROBABILISTIC",
+              "outcome": "UNRESOLVED",
+              "score": 0.622845,
+              "chainConverted": false
+            },
+            {
+              "pairId": "pair-e46283706cf245964c3c590b3ee043ae",
+              "decisionId": "rd-v1:7f43495db4d27f843442ef064c0f972d",
+              "path": "PROBABILISTIC",
+              "outcome": "UNRESOLVED",
+              "score": 0.639975,
+              "chainConverted": false
+            },
+            {
+              "pairId": "pair-e5eb1c5fa4a292d7e9a9cf692c75858b",
+              "decisionId": "rd-v1:d09c0831bd6be35d386b45bf27bb388a",
+              "path": "EXACT_IDENTIFIER",
+              "outcome": "CONFLICT",
+              "score": null,
+              "chainConverted": false
+            },
+            {
+              "pairId": "pair-e9dc86a0323b3de721befbc7edd58a2a",
+              "decisionId": "rd-v1:f1a04431b782405b85833eeb868da77a",
+              "path": "PROBABILISTIC",
+              "outcome": "UNRESOLVED",
+              "score": 0.639655,
+              "chainConverted": false
+            },
+            {
+              "pairId": "pair-eac500f473d9d04038bd101e46ec9891",
+              "decisionId": "rd-v1:dde9ed9d9594e96b7cbd9a5371162f39",
+              "path": "PROBABILISTIC",
+              "outcome": "UNRESOLVED",
+              "score": 0.647414,
+              "chainConverted": false
+            },
+            {
+              "pairId": "pair-f134cfd84b0f742453e8bb8254e8e441",
+              "decisionId": "rd-v1:e4a895727f7807a7198ea3c14d8a52ec",
+              "path": "PROBABILISTIC",
+              "outcome": "UNRESOLVED",
+              "score": 0.576164,
+              "chainConverted": false
+            },
+            {
+              "pairId": "pair-f71392c132d991539c64a6a1096ce959",
+              "decisionId": "rd-v1:689da7b87d55abc3f8610b2043ea19ac",
+              "path": "PROBABILISTIC",
+              "outcome": "UNRESOLVED",
+              "score": 0.577868,
+              "chainConverted": false
+            },
+            {
+              "pairId": "pair-f7cc280e2ebef4570df2f0a9b69c8dd8",
+              "decisionId": "rd-v1:1e3f14ea4227cb7f20cf55e45336fd7b",
+              "path": "PROBABILISTIC",
+              "outcome": "UNRESOLVED",
+              "score": 0.557026,
+              "chainConverted": false
+            },
+            {
+              "pairId": "pair-f9a63488dfecc63adcdd8cf49a8c6f12",
+              "decisionId": "rd-v1:6cd0ef934b50f6ff65bec15aa2c180be",
+              "path": "PROBABILISTIC",
+              "outcome": "UNRESOLVED",
+              "score": 0.562361,
+              "chainConverted": false
+            },
+            {
+              "pairId": "pair-ff105908a89b99e71f3cdd30fe857ad3",
+              "decisionId": "rd-v1:efc67c3eecc3aeb013ae2ae0e2a1b7ea",
+              "path": "PROBABILISTIC",
+              "outcome": "UNRESOLVED",
+              "score": 0.639655,
+              "chainConverted": false
+            }
+          ]
+        },
+        "falseNegatives": {
+          "definition": "labelled MATCH, decided REJECTED (abstentions and conflicts are in the confusion, not here)",
+          "count": 0,
+          "listed": 0,
+          "truncated": false,
+          "items": []
+        }
+      },
+      "WORK": {
+        "labelledPairs": 33,
+        "pairsWithDecision": 33,
+        "overall": {
+          "n": 33,
+          "empty": false,
+          "confusion": {
+            "tp": 16,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "unresolvedMatch": 0,
+            "unresolvedNonMatch": 0,
+            "conflictMatch": 5,
+            "conflictNonMatch": 12
+          },
+          "precision": {
+            "value": 1,
+            "numerator": 16,
+            "denominator": 16
+          },
+          "recall": {
+            "value": 0.761905,
+            "numerator": 16,
+            "denominator": 21
+          },
+          "recallAmongDecided": {
+            "value": 1,
+            "numerator": 16,
+            "denominator": 16
+          },
+          "recallEndToEnd": {
+            "value": 0.761905,
+            "numerator": 16,
+            "denominator": 21
+          },
+          "f1": 0.864865,
+          "f1Denominators": {
+            "precision": 16,
+            "recall": 21
+          },
+          "coverage": {
+            "value": 0.484848,
+            "numerator": 16,
+            "denominator": 33
+          },
+          "unresolvedRate": {
+            "value": 0,
+            "numerator": 0,
+            "denominator": 33
+          },
+          "conflictRate": {
+            "value": 0.515152,
+            "numerator": 17,
+            "denominator": 33
+          }
+        },
+        "byPath": {
+          "EXACT_IDENTIFIER": {
+            "n": 33,
+            "empty": false,
+            "confusion": {
+              "tp": 16,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 0,
+              "unresolvedNonMatch": 0,
+              "conflictMatch": 5,
+              "conflictNonMatch": 12
+            },
+            "precision": {
+              "value": 1,
+              "numerator": 16,
+              "denominator": 16
+            },
+            "recall": {
+              "value": 0.761905,
+              "numerator": 16,
+              "denominator": 21
+            },
+            "recallAmongDecided": {
+              "value": 1,
+              "numerator": 16,
+              "denominator": 16
+            },
+            "recallEndToEnd": {
+              "value": 0.761905,
+              "numerator": 16,
+              "denominator": 21
+            },
+            "f1": 0.864865,
+            "f1Denominators": {
+              "precision": 16,
+              "recall": 21
+            },
+            "coverage": {
+              "value": 0.484848,
+              "numerator": 16,
+              "denominator": 33
+            },
+            "unresolvedRate": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 33
+            },
+            "conflictRate": {
+              "value": 0.515152,
+              "numerator": 17,
+              "denominator": 33
+            }
+          },
+          "DETERMINISTIC_BIBLIOGRAPHIC": {
+            "n": 0,
+            "empty": true,
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 0,
+              "unresolvedNonMatch": 0,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recall": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallAmongDecided": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallEndToEnd": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "f1": null,
+            "f1Denominators": {
+              "precision": 0,
+              "recall": 0
+            },
+            "coverage": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "unresolvedRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "conflictRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            }
+          },
+          "PROBABILISTIC": {
+            "n": 0,
+            "empty": true,
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 0,
+              "unresolvedNonMatch": 0,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recall": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallAmongDecided": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallEndToEnd": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "f1": null,
+            "f1Denominators": {
+              "precision": 0,
+              "recall": 0
+            },
+            "coverage": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "unresolvedRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "conflictRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            }
+          },
+          "LLM_ADJUDICATED": {
+            "n": 0,
+            "empty": true,
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 0,
+              "unresolvedNonMatch": 0,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recall": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallAmongDecided": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallEndToEnd": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "f1": null,
+            "f1Denominators": {
+              "precision": 0,
+              "recall": 0
+            },
+            "coverage": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "unresolvedRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "conflictRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            }
+          }
+        },
+        "crossScriptGuardHeld": {
+          "n": 0,
+          "empty": true,
+          "confusion": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "unresolvedMatch": 0,
+            "unresolvedNonMatch": 0,
+            "conflictMatch": 0,
+            "conflictNonMatch": 0
+          },
+          "precision": {
+            "value": null,
+            "numerator": 0,
+            "denominator": 0
+          },
+          "recall": {
+            "value": null,
+            "numerator": 0,
+            "denominator": 0
+          },
+          "recallAmongDecided": {
+            "value": null,
+            "numerator": 0,
+            "denominator": 0
+          },
+          "recallEndToEnd": {
+            "value": null,
+            "numerator": 0,
+            "denominator": 0
+          },
+          "f1": null,
+          "f1Denominators": {
+            "precision": 0,
+            "recall": 0
+          },
+          "coverage": {
+            "value": null,
+            "numerator": 0,
+            "denominator": 0
+          },
+          "unresolvedRate": {
+            "value": null,
+            "numerator": 0,
+            "denominator": 0
+          },
+          "conflictRate": {
+            "value": null,
+            "numerator": 0,
+            "denominator": 0
+          },
+          "note": "decisions held UNRESOLVED by RI-GUARD-CROSS-SCRIPT (cross-script names, no independent evidence). They are recorded on the DETERMINISTIC_BIBLIOGRAPHIC path (core contract) and are counted in byPath for that path; byPathExcludingCrossScriptGuard shows the path view without them"
+        },
+        "byPathExcludingCrossScriptGuard": {
+          "EXACT_IDENTIFIER": {
+            "n": 33,
+            "empty": false,
+            "confusion": {
+              "tp": 16,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 0,
+              "unresolvedNonMatch": 0,
+              "conflictMatch": 5,
+              "conflictNonMatch": 12
+            },
+            "precision": {
+              "value": 1,
+              "numerator": 16,
+              "denominator": 16
+            },
+            "recall": {
+              "value": 0.761905,
+              "numerator": 16,
+              "denominator": 21
+            },
+            "recallAmongDecided": {
+              "value": 1,
+              "numerator": 16,
+              "denominator": 16
+            },
+            "recallEndToEnd": {
+              "value": 0.761905,
+              "numerator": 16,
+              "denominator": 21
+            },
+            "f1": 0.864865,
+            "f1Denominators": {
+              "precision": 16,
+              "recall": 21
+            },
+            "coverage": {
+              "value": 0.484848,
+              "numerator": 16,
+              "denominator": 33
+            },
+            "unresolvedRate": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 33
+            },
+            "conflictRate": {
+              "value": 0.515152,
+              "numerator": 17,
+              "denominator": 33
+            }
+          },
+          "DETERMINISTIC_BIBLIOGRAPHIC": {
+            "n": 0,
+            "empty": true,
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 0,
+              "unresolvedNonMatch": 0,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recall": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallAmongDecided": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallEndToEnd": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "f1": null,
+            "f1Denominators": {
+              "precision": 0,
+              "recall": 0
+            },
+            "coverage": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "unresolvedRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "conflictRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            }
+          },
+          "PROBABILISTIC": {
+            "n": 0,
+            "empty": true,
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 0,
+              "unresolvedNonMatch": 0,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recall": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallAmongDecided": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallEndToEnd": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "f1": null,
+            "f1Denominators": {
+              "precision": 0,
+              "recall": 0
+            },
+            "coverage": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "unresolvedRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "conflictRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            }
+          },
+          "LLM_ADJUDICATED": {
+            "n": 0,
+            "empty": true,
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 0,
+              "unresolvedNonMatch": 0,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recall": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallAmongDecided": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallEndToEnd": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "f1": null,
+            "f1Denominators": {
+              "precision": 0,
+              "recall": 0
+            },
+            "coverage": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "unresolvedRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "conflictRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            }
+          }
+        },
+        "candidateGeneration": {
+          "definition": "labelled MATCH pairs that reached the classifier (have a decision); NOT blocking recall",
+          "labelledMatches": 21,
+          "reachedClassifier": 21,
+          "recall": {
+            "value": 1,
+            "numerator": 21,
+            "denominator": 21
+          },
+          "noDecision": {
+            "total": 0,
+            "overflow": 0,
+            "invalid": 0,
+            "absent": 0
+          },
+          "note": "queue pairs come from the review-queue generation rules, so this cannot measure real candidate-generation recall; run the candidate-recall command against Hadoop match-candidates output"
+        },
+        "chainConvertedConflicts": 0,
+        "falsePositives": {
+          "count": 0,
+          "listed": 0,
+          "truncated": false,
+          "items": []
+        },
+        "abstainOrConflictMisses": {
+          "definition": "labelled MATCH, decided UNRESOLVED or CONFLICT (not false negatives: no REJECT was issued)",
+          "count": 5,
+          "listed": 5,
+          "truncated": false,
+          "items": [
+            {
+              "pairId": "pair-2e2d6eff5de22462c3b253e649457ce1",
+              "decisionId": "rd-v1:34e279461437247b1cf63d12044a8162",
+              "path": "EXACT_IDENTIFIER",
+              "outcome": "CONFLICT",
+              "score": null,
+              "chainConverted": false
+            },
+            {
+              "pairId": "pair-2eec415c9f55b0f863426f4cc9b82ba7",
+              "decisionId": "rd-v1:465eea793dd03e1e7a712596fc966f68",
+              "path": "EXACT_IDENTIFIER",
+              "outcome": "CONFLICT",
+              "score": null,
+              "chainConverted": false
+            },
+            {
+              "pairId": "pair-b6c0ea71577617e33c55dd8efd301e04",
+              "decisionId": "rd-v1:447af6468724d85c069c3c849f11e7d6",
+              "path": "EXACT_IDENTIFIER",
+              "outcome": "CONFLICT",
+              "score": null,
+              "chainConverted": false
+            },
+            {
+              "pairId": "pair-b86d9b8f667ab5bddb39c185f9b03a0d",
+              "decisionId": "rd-v1:e18502ad04692695982f7ec4e2adca14",
+              "path": "EXACT_IDENTIFIER",
+              "outcome": "CONFLICT",
+              "score": null,
+              "chainConverted": false
+            },
+            {
+              "pairId": "pair-fb2b53cb7d1118a328998d8b3186b61e",
+              "decisionId": "rd-v1:e4a84e9a1cf21788aa8aa713746a4eb3",
+              "path": "EXACT_IDENTIFIER",
+              "outcome": "CONFLICT",
+              "score": null,
+              "chainConverted": false
+            }
+          ]
+        },
+        "falseNegatives": {
+          "definition": "labelled MATCH, decided REJECTED (abstentions and conflicts are in the confusion, not here)",
+          "count": 0,
+          "listed": 0,
+          "truncated": false,
+          "items": []
+        }
+      }
+    },
+    "HELD_OUT": {
+      "RESEARCHER_IDENTITY": {
+        "labelledPairs": 45,
+        "pairsWithDecision": 45,
+        "overall": {
+          "n": 45,
+          "empty": false,
+          "confusion": {
+            "tp": 40,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "unresolvedMatch": 5,
+            "unresolvedNonMatch": 0,
+            "conflictMatch": 0,
+            "conflictNonMatch": 0
+          },
+          "precision": {
+            "value": 1,
+            "numerator": 40,
+            "denominator": 40
+          },
+          "recall": {
+            "value": 0.888889,
+            "numerator": 40,
+            "denominator": 45
+          },
+          "recallAmongDecided": {
+            "value": 1,
+            "numerator": 40,
+            "denominator": 40
+          },
+          "recallEndToEnd": {
+            "value": 0.888889,
+            "numerator": 40,
+            "denominator": 45
+          },
+          "f1": 0.941176,
+          "f1Denominators": {
+            "precision": 40,
+            "recall": 45
+          },
+          "coverage": {
+            "value": 0.888889,
+            "numerator": 40,
+            "denominator": 45
+          },
+          "unresolvedRate": {
+            "value": 0.111111,
+            "numerator": 5,
+            "denominator": 45
+          },
+          "conflictRate": {
+            "value": 0,
+            "numerator": 0,
+            "denominator": 45
+          }
+        },
+        "byPath": {
+          "EXACT_IDENTIFIER": {
+            "n": 3,
+            "empty": false,
+            "confusion": {
+              "tp": 3,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 0,
+              "unresolvedNonMatch": 0,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": 1,
+              "numerator": 3,
+              "denominator": 3
+            },
+            "recall": {
+              "value": 1,
+              "numerator": 3,
+              "denominator": 3
+            },
+            "recallAmongDecided": {
+              "value": 1,
+              "numerator": 3,
+              "denominator": 3
+            },
+            "recallEndToEnd": {
+              "value": 1,
+              "numerator": 3,
+              "denominator": 3
+            },
+            "f1": 1,
+            "f1Denominators": {
+              "precision": 3,
+              "recall": 3
+            },
+            "coverage": {
+              "value": 1,
+              "numerator": 3,
+              "denominator": 3
+            },
+            "unresolvedRate": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 3
+            },
+            "conflictRate": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 3
+            }
+          },
+          "DETERMINISTIC_BIBLIOGRAPHIC": {
+            "n": 37,
+            "empty": false,
+            "confusion": {
+              "tp": 37,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 0,
+              "unresolvedNonMatch": 0,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": 1,
+              "numerator": 37,
+              "denominator": 37
+            },
+            "recall": {
+              "value": 1,
+              "numerator": 37,
+              "denominator": 37
+            },
+            "recallAmongDecided": {
+              "value": 1,
+              "numerator": 37,
+              "denominator": 37
+            },
+            "recallEndToEnd": {
+              "value": 1,
+              "numerator": 37,
+              "denominator": 37
+            },
+            "f1": 1,
+            "f1Denominators": {
+              "precision": 37,
+              "recall": 37
+            },
+            "coverage": {
+              "value": 1,
+              "numerator": 37,
+              "denominator": 37
+            },
+            "unresolvedRate": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 37
+            },
+            "conflictRate": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 37
+            }
+          },
+          "PROBABILISTIC": {
+            "n": 5,
+            "empty": false,
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 5,
+              "unresolvedNonMatch": 0,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recall": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 5
+            },
+            "recallAmongDecided": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallEndToEnd": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 5
+            },
+            "f1": null,
+            "f1Denominators": {
+              "precision": 0,
+              "recall": 5
+            },
+            "coverage": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 5
+            },
+            "unresolvedRate": {
+              "value": 1,
+              "numerator": 5,
+              "denominator": 5
+            },
+            "conflictRate": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 5
+            }
+          },
+          "LLM_ADJUDICATED": {
+            "n": 0,
+            "empty": true,
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 0,
+              "unresolvedNonMatch": 0,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recall": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallAmongDecided": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallEndToEnd": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "f1": null,
+            "f1Denominators": {
+              "precision": 0,
+              "recall": 0
+            },
+            "coverage": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "unresolvedRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "conflictRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            }
+          }
+        },
+        "crossScriptGuardHeld": {
+          "n": 0,
+          "empty": true,
+          "confusion": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "unresolvedMatch": 0,
+            "unresolvedNonMatch": 0,
+            "conflictMatch": 0,
+            "conflictNonMatch": 0
+          },
+          "precision": {
+            "value": null,
+            "numerator": 0,
+            "denominator": 0
+          },
+          "recall": {
+            "value": null,
+            "numerator": 0,
+            "denominator": 0
+          },
+          "recallAmongDecided": {
+            "value": null,
+            "numerator": 0,
+            "denominator": 0
+          },
+          "recallEndToEnd": {
+            "value": null,
+            "numerator": 0,
+            "denominator": 0
+          },
+          "f1": null,
+          "f1Denominators": {
+            "precision": 0,
+            "recall": 0
+          },
+          "coverage": {
+            "value": null,
+            "numerator": 0,
+            "denominator": 0
+          },
+          "unresolvedRate": {
+            "value": null,
+            "numerator": 0,
+            "denominator": 0
+          },
+          "conflictRate": {
+            "value": null,
+            "numerator": 0,
+            "denominator": 0
+          },
+          "note": "decisions held UNRESOLVED by RI-GUARD-CROSS-SCRIPT (cross-script names, no independent evidence). They are recorded on the DETERMINISTIC_BIBLIOGRAPHIC path (core contract) and are counted in byPath for that path; byPathExcludingCrossScriptGuard shows the path view without them"
+        },
+        "byPathExcludingCrossScriptGuard": {
+          "EXACT_IDENTIFIER": {
+            "n": 3,
+            "empty": false,
+            "confusion": {
+              "tp": 3,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 0,
+              "unresolvedNonMatch": 0,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": 1,
+              "numerator": 3,
+              "denominator": 3
+            },
+            "recall": {
+              "value": 1,
+              "numerator": 3,
+              "denominator": 3
+            },
+            "recallAmongDecided": {
+              "value": 1,
+              "numerator": 3,
+              "denominator": 3
+            },
+            "recallEndToEnd": {
+              "value": 1,
+              "numerator": 3,
+              "denominator": 3
+            },
+            "f1": 1,
+            "f1Denominators": {
+              "precision": 3,
+              "recall": 3
+            },
+            "coverage": {
+              "value": 1,
+              "numerator": 3,
+              "denominator": 3
+            },
+            "unresolvedRate": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 3
+            },
+            "conflictRate": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 3
+            }
+          },
+          "DETERMINISTIC_BIBLIOGRAPHIC": {
+            "n": 37,
+            "empty": false,
+            "confusion": {
+              "tp": 37,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 0,
+              "unresolvedNonMatch": 0,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": 1,
+              "numerator": 37,
+              "denominator": 37
+            },
+            "recall": {
+              "value": 1,
+              "numerator": 37,
+              "denominator": 37
+            },
+            "recallAmongDecided": {
+              "value": 1,
+              "numerator": 37,
+              "denominator": 37
+            },
+            "recallEndToEnd": {
+              "value": 1,
+              "numerator": 37,
+              "denominator": 37
+            },
+            "f1": 1,
+            "f1Denominators": {
+              "precision": 37,
+              "recall": 37
+            },
+            "coverage": {
+              "value": 1,
+              "numerator": 37,
+              "denominator": 37
+            },
+            "unresolvedRate": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 37
+            },
+            "conflictRate": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 37
+            }
+          },
+          "PROBABILISTIC": {
+            "n": 5,
+            "empty": false,
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 5,
+              "unresolvedNonMatch": 0,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recall": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 5
+            },
+            "recallAmongDecided": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallEndToEnd": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 5
+            },
+            "f1": null,
+            "f1Denominators": {
+              "precision": 0,
+              "recall": 5
+            },
+            "coverage": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 5
+            },
+            "unresolvedRate": {
+              "value": 1,
+              "numerator": 5,
+              "denominator": 5
+            },
+            "conflictRate": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 5
+            }
+          },
+          "LLM_ADJUDICATED": {
+            "n": 0,
+            "empty": true,
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 0,
+              "unresolvedNonMatch": 0,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recall": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallAmongDecided": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallEndToEnd": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "f1": null,
+            "f1Denominators": {
+              "precision": 0,
+              "recall": 0
+            },
+            "coverage": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "unresolvedRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "conflictRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            }
+          }
+        },
+        "candidateGeneration": {
+          "definition": "labelled MATCH pairs that reached the classifier (have a decision); NOT blocking recall",
+          "labelledMatches": 45,
+          "reachedClassifier": 45,
+          "recall": {
+            "value": 1,
+            "numerator": 45,
+            "denominator": 45
+          },
+          "noDecision": {
+            "total": 0,
+            "overflow": 0,
+            "invalid": 0,
+            "absent": 0
+          },
+          "note": "queue pairs come from the review-queue generation rules, so this cannot measure real candidate-generation recall; run the candidate-recall command against Hadoop match-candidates output"
+        },
+        "chainConvertedConflicts": 0,
+        "falsePositives": {
+          "count": 0,
+          "listed": 0,
+          "truncated": false,
+          "items": []
+        },
+        "abstainOrConflictMisses": {
+          "definition": "labelled MATCH, decided UNRESOLVED or CONFLICT (not false negatives: no REJECT was issued)",
+          "count": 5,
+          "listed": 5,
+          "truncated": false,
+          "items": [
+            {
+              "pairId": "pair-4372e910cff25bfd71f82385e1aa2ebb",
+              "decisionId": "rd-v1:a01cf9b02566e013fa91b0e248462e27",
+              "path": "PROBABILISTIC",
+              "outcome": "UNRESOLVED",
+              "score": 0.624138,
+              "chainConverted": false
+            },
+            {
+              "pairId": "pair-4f595776eb73237b1b8337981f82f952",
+              "decisionId": "rd-v1:bf6d95dd3f27b74fa2d7823ffade03a2",
+              "path": "PROBABILISTIC",
+              "outcome": "UNRESOLVED",
+              "score": 0.708448,
+              "chainConverted": false
+            },
+            {
+              "pairId": "pair-4ffc0a205ecbd94430d54fd102556b29",
+              "decisionId": "rd-v1:37f0ab58963b7358f765e7ae2c8e3759",
+              "path": "PROBABILISTIC",
+              "outcome": "UNRESOLVED",
+              "score": 0.558966,
+              "chainConverted": false
+            },
+            {
+              "pairId": "pair-588dfe856dff4e8efe8374df612b3b94",
+              "decisionId": "rd-v1:da3ac37400bc7759e4aefbf3d42af0ca",
+              "path": "PROBABILISTIC",
+              "outcome": "UNRESOLVED",
+              "score": 0.628645,
+              "chainConverted": false
+            },
+            {
+              "pairId": "pair-ba96e21e1bb801236bb64495672bd45c",
+              "decisionId": "rd-v1:343ac3b8967515fa6fb5f03837a5bb02",
+              "path": "PROBABILISTIC",
+              "outcome": "UNRESOLVED",
+              "score": 0.753448,
+              "chainConverted": false
+            }
+          ]
+        },
+        "falseNegatives": {
+          "definition": "labelled MATCH, decided REJECTED (abstentions and conflicts are in the confusion, not here)",
+          "count": 0,
+          "listed": 0,
+          "truncated": false,
+          "items": []
+        },
+        "valid": true,
+        "invalidReason": null
+      },
+      "WORK": {
+        "labelledPairs": 8,
+        "pairsWithDecision": 8,
+        "overall": {
+          "n": 8,
+          "empty": false,
+          "confusion": {
+            "tp": 4,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "unresolvedMatch": 0,
+            "unresolvedNonMatch": 0,
+            "conflictMatch": 2,
+            "conflictNonMatch": 2
+          },
+          "precision": {
+            "value": 1,
+            "numerator": 4,
+            "denominator": 4
+          },
+          "recall": {
+            "value": 0.666667,
+            "numerator": 4,
+            "denominator": 6
+          },
+          "recallAmongDecided": {
+            "value": 1,
+            "numerator": 4,
+            "denominator": 4
+          },
+          "recallEndToEnd": {
+            "value": 0.666667,
+            "numerator": 4,
+            "denominator": 6
+          },
+          "f1": 0.8,
+          "f1Denominators": {
+            "precision": 4,
+            "recall": 6
+          },
+          "coverage": {
+            "value": 0.5,
+            "numerator": 4,
+            "denominator": 8
+          },
+          "unresolvedRate": {
+            "value": 0,
+            "numerator": 0,
+            "denominator": 8
+          },
+          "conflictRate": {
+            "value": 0.5,
+            "numerator": 4,
+            "denominator": 8
+          }
+        },
+        "byPath": {
+          "EXACT_IDENTIFIER": {
+            "n": 8,
+            "empty": false,
+            "confusion": {
+              "tp": 4,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 0,
+              "unresolvedNonMatch": 0,
+              "conflictMatch": 2,
+              "conflictNonMatch": 2
+            },
+            "precision": {
+              "value": 1,
+              "numerator": 4,
+              "denominator": 4
+            },
+            "recall": {
+              "value": 0.666667,
+              "numerator": 4,
+              "denominator": 6
+            },
+            "recallAmongDecided": {
+              "value": 1,
+              "numerator": 4,
+              "denominator": 4
+            },
+            "recallEndToEnd": {
+              "value": 0.666667,
+              "numerator": 4,
+              "denominator": 6
+            },
+            "f1": 0.8,
+            "f1Denominators": {
+              "precision": 4,
+              "recall": 6
+            },
+            "coverage": {
+              "value": 0.5,
+              "numerator": 4,
+              "denominator": 8
+            },
+            "unresolvedRate": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 8
+            },
+            "conflictRate": {
+              "value": 0.5,
+              "numerator": 4,
+              "denominator": 8
+            }
+          },
+          "DETERMINISTIC_BIBLIOGRAPHIC": {
+            "n": 0,
+            "empty": true,
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 0,
+              "unresolvedNonMatch": 0,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recall": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallAmongDecided": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallEndToEnd": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "f1": null,
+            "f1Denominators": {
+              "precision": 0,
+              "recall": 0
+            },
+            "coverage": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "unresolvedRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "conflictRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            }
+          },
+          "PROBABILISTIC": {
+            "n": 0,
+            "empty": true,
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 0,
+              "unresolvedNonMatch": 0,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recall": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallAmongDecided": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallEndToEnd": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "f1": null,
+            "f1Denominators": {
+              "precision": 0,
+              "recall": 0
+            },
+            "coverage": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "unresolvedRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "conflictRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            }
+          },
+          "LLM_ADJUDICATED": {
+            "n": 0,
+            "empty": true,
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 0,
+              "unresolvedNonMatch": 0,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recall": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallAmongDecided": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallEndToEnd": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "f1": null,
+            "f1Denominators": {
+              "precision": 0,
+              "recall": 0
+            },
+            "coverage": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "unresolvedRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "conflictRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            }
+          }
+        },
+        "crossScriptGuardHeld": {
+          "n": 0,
+          "empty": true,
+          "confusion": {
+            "tp": 0,
+            "fp": 0,
+            "tn": 0,
+            "fn": 0,
+            "unresolvedMatch": 0,
+            "unresolvedNonMatch": 0,
+            "conflictMatch": 0,
+            "conflictNonMatch": 0
+          },
+          "precision": {
+            "value": null,
+            "numerator": 0,
+            "denominator": 0
+          },
+          "recall": {
+            "value": null,
+            "numerator": 0,
+            "denominator": 0
+          },
+          "recallAmongDecided": {
+            "value": null,
+            "numerator": 0,
+            "denominator": 0
+          },
+          "recallEndToEnd": {
+            "value": null,
+            "numerator": 0,
+            "denominator": 0
+          },
+          "f1": null,
+          "f1Denominators": {
+            "precision": 0,
+            "recall": 0
+          },
+          "coverage": {
+            "value": null,
+            "numerator": 0,
+            "denominator": 0
+          },
+          "unresolvedRate": {
+            "value": null,
+            "numerator": 0,
+            "denominator": 0
+          },
+          "conflictRate": {
+            "value": null,
+            "numerator": 0,
+            "denominator": 0
+          },
+          "note": "decisions held UNRESOLVED by RI-GUARD-CROSS-SCRIPT (cross-script names, no independent evidence). They are recorded on the DETERMINISTIC_BIBLIOGRAPHIC path (core contract) and are counted in byPath for that path; byPathExcludingCrossScriptGuard shows the path view without them"
+        },
+        "byPathExcludingCrossScriptGuard": {
+          "EXACT_IDENTIFIER": {
+            "n": 8,
+            "empty": false,
+            "confusion": {
+              "tp": 4,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 0,
+              "unresolvedNonMatch": 0,
+              "conflictMatch": 2,
+              "conflictNonMatch": 2
+            },
+            "precision": {
+              "value": 1,
+              "numerator": 4,
+              "denominator": 4
+            },
+            "recall": {
+              "value": 0.666667,
+              "numerator": 4,
+              "denominator": 6
+            },
+            "recallAmongDecided": {
+              "value": 1,
+              "numerator": 4,
+              "denominator": 4
+            },
+            "recallEndToEnd": {
+              "value": 0.666667,
+              "numerator": 4,
+              "denominator": 6
+            },
+            "f1": 0.8,
+            "f1Denominators": {
+              "precision": 4,
+              "recall": 6
+            },
+            "coverage": {
+              "value": 0.5,
+              "numerator": 4,
+              "denominator": 8
+            },
+            "unresolvedRate": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 8
+            },
+            "conflictRate": {
+              "value": 0.5,
+              "numerator": 4,
+              "denominator": 8
+            }
+          },
+          "DETERMINISTIC_BIBLIOGRAPHIC": {
+            "n": 0,
+            "empty": true,
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 0,
+              "unresolvedNonMatch": 0,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recall": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallAmongDecided": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallEndToEnd": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "f1": null,
+            "f1Denominators": {
+              "precision": 0,
+              "recall": 0
+            },
+            "coverage": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "unresolvedRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "conflictRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            }
+          },
+          "PROBABILISTIC": {
+            "n": 0,
+            "empty": true,
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 0,
+              "unresolvedNonMatch": 0,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recall": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallAmongDecided": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallEndToEnd": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "f1": null,
+            "f1Denominators": {
+              "precision": 0,
+              "recall": 0
+            },
+            "coverage": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "unresolvedRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "conflictRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            }
+          },
+          "LLM_ADJUDICATED": {
+            "n": 0,
+            "empty": true,
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 0,
+              "unresolvedNonMatch": 0,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recall": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallAmongDecided": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallEndToEnd": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "f1": null,
+            "f1Denominators": {
+              "precision": 0,
+              "recall": 0
+            },
+            "coverage": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "unresolvedRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "conflictRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            }
+          }
+        },
+        "candidateGeneration": {
+          "definition": "labelled MATCH pairs that reached the classifier (have a decision); NOT blocking recall",
+          "labelledMatches": 6,
+          "reachedClassifier": 6,
+          "recall": {
+            "value": 1,
+            "numerator": 6,
+            "denominator": 6
+          },
+          "noDecision": {
+            "total": 0,
+            "overflow": 0,
+            "invalid": 0,
+            "absent": 0
+          },
+          "note": "queue pairs come from the review-queue generation rules, so this cannot measure real candidate-generation recall; run the candidate-recall command against Hadoop match-candidates output"
+        },
+        "chainConvertedConflicts": 0,
+        "falsePositives": {
+          "count": 0,
+          "listed": 0,
+          "truncated": false,
+          "items": []
+        },
+        "abstainOrConflictMisses": {
+          "definition": "labelled MATCH, decided UNRESOLVED or CONFLICT (not false negatives: no REJECT was issued)",
+          "count": 2,
+          "listed": 2,
+          "truncated": false,
+          "items": [
+            {
+              "pairId": "pair-2d37de8f70f316e2118273db7c2249bc",
+              "decisionId": "rd-v1:7ebe76c8bd5006e5f3cd8e853dfa4ec1",
+              "path": "EXACT_IDENTIFIER",
+              "outcome": "CONFLICT",
+              "score": null,
+              "chainConverted": false
+            },
+            {
+              "pairId": "pair-a593443c31d4da3a17ebcefaf76a24f2",
+              "decisionId": "rd-v1:adfa6f4a7b1913ba66a86520d6f32596",
+              "path": "EXACT_IDENTIFIER",
+              "outcome": "CONFLICT",
+              "score": null,
+              "chainConverted": false
+            }
+          ]
+        },
+        "falseNegatives": {
+          "definition": "labelled MATCH, decided REJECTED (abstentions and conflicts are in the confusion, not here)",
+          "count": 0,
+          "listed": 0,
+          "truncated": false,
+          "items": []
+        },
+        "valid": true,
+        "invalidReason": null
+      }
+    }
+  },
+  "calibrationThresholdSensitivity": {
+    "RESEARCHER_IDENTITY": {
+      "partition": "CALIBRATION",
+      "pairsScored": 40,
+      "excludedCrossScriptInBand": 1,
+      "scope": "PROBABILISTIC-path decisions only; deterministic and identifier decisions are not re-thresholded; in-band cross-script decisions (GUARD_ reason code) are held by the safety guard and are not re-thresholded either",
+      "rows": [
+        {
+          "accept": 0.6,
+          "reject": 0.2,
+          "result": {
+            "n": 40,
+            "empty": false,
+            "confusion": {
+              "tp": 18,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 16,
+              "unresolvedNonMatch": 6,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": 1,
+              "numerator": 18,
+              "denominator": 18
+            },
+            "recall": {
+              "value": 0.529412,
+              "numerator": 18,
+              "denominator": 34
+            },
+            "recallAmongDecided": {
+              "value": 1,
+              "numerator": 18,
+              "denominator": 18
+            },
+            "recallEndToEnd": {
+              "value": 0.529412,
+              "numerator": 18,
+              "denominator": 34
+            },
+            "f1": 0.692308,
+            "f1Denominators": {
+              "precision": 18,
+              "recall": 34
+            },
+            "coverage": {
+              "value": 0.45,
+              "numerator": 18,
+              "denominator": 40
+            },
+            "unresolvedRate": {
+              "value": 0.55,
+              "numerator": 22,
+              "denominator": 40
+            },
+            "conflictRate": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 40
+            }
+          }
+        },
+        {
+          "accept": 0.6,
+          "reject": 0.3,
+          "result": {
+            "n": 40,
+            "empty": false,
+            "confusion": {
+              "tp": 18,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 16,
+              "unresolvedNonMatch": 6,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": 1,
+              "numerator": 18,
+              "denominator": 18
+            },
+            "recall": {
+              "value": 0.529412,
+              "numerator": 18,
+              "denominator": 34
+            },
+            "recallAmongDecided": {
+              "value": 1,
+              "numerator": 18,
+              "denominator": 18
+            },
+            "recallEndToEnd": {
+              "value": 0.529412,
+              "numerator": 18,
+              "denominator": 34
+            },
+            "f1": 0.692308,
+            "f1Denominators": {
+              "precision": 18,
+              "recall": 34
+            },
+            "coverage": {
+              "value": 0.45,
+              "numerator": 18,
+              "denominator": 40
+            },
+            "unresolvedRate": {
+              "value": 0.55,
+              "numerator": 22,
+              "denominator": 40
+            },
+            "conflictRate": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 40
+            }
+          }
+        },
+        {
+          "accept": 0.6,
+          "reject": 0.4,
+          "result": {
+            "n": 40,
+            "empty": false,
+            "confusion": {
+              "tp": 18,
+              "fp": 0,
+              "tn": 2,
+              "fn": 0,
+              "unresolvedMatch": 16,
+              "unresolvedNonMatch": 4,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": 1,
+              "numerator": 18,
+              "denominator": 18
+            },
+            "recall": {
+              "value": 0.529412,
+              "numerator": 18,
+              "denominator": 34
+            },
+            "recallAmongDecided": {
+              "value": 1,
+              "numerator": 18,
+              "denominator": 18
+            },
+            "recallEndToEnd": {
+              "value": 0.529412,
+              "numerator": 18,
+              "denominator": 34
+            },
+            "f1": 0.692308,
+            "f1Denominators": {
+              "precision": 18,
+              "recall": 34
+            },
+            "coverage": {
+              "value": 0.5,
+              "numerator": 20,
+              "denominator": 40
+            },
+            "unresolvedRate": {
+              "value": 0.5,
+              "numerator": 20,
+              "denominator": 40
+            },
+            "conflictRate": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 40
+            }
+          }
+        },
+        {
+          "accept": 0.7,
+          "reject": 0.2,
+          "result": {
+            "n": 40,
+            "empty": false,
+            "confusion": {
+              "tp": 8,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 26,
+              "unresolvedNonMatch": 6,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": 1,
+              "numerator": 8,
+              "denominator": 8
+            },
+            "recall": {
+              "value": 0.235294,
+              "numerator": 8,
+              "denominator": 34
+            },
+            "recallAmongDecided": {
+              "value": 1,
+              "numerator": 8,
+              "denominator": 8
+            },
+            "recallEndToEnd": {
+              "value": 0.235294,
+              "numerator": 8,
+              "denominator": 34
+            },
+            "f1": 0.380952,
+            "f1Denominators": {
+              "precision": 8,
+              "recall": 34
+            },
+            "coverage": {
+              "value": 0.2,
+              "numerator": 8,
+              "denominator": 40
+            },
+            "unresolvedRate": {
+              "value": 0.8,
+              "numerator": 32,
+              "denominator": 40
+            },
+            "conflictRate": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 40
+            }
+          }
+        },
+        {
+          "accept": 0.7,
+          "reject": 0.3,
+          "result": {
+            "n": 40,
+            "empty": false,
+            "confusion": {
+              "tp": 8,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 26,
+              "unresolvedNonMatch": 6,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": 1,
+              "numerator": 8,
+              "denominator": 8
+            },
+            "recall": {
+              "value": 0.235294,
+              "numerator": 8,
+              "denominator": 34
+            },
+            "recallAmongDecided": {
+              "value": 1,
+              "numerator": 8,
+              "denominator": 8
+            },
+            "recallEndToEnd": {
+              "value": 0.235294,
+              "numerator": 8,
+              "denominator": 34
+            },
+            "f1": 0.380952,
+            "f1Denominators": {
+              "precision": 8,
+              "recall": 34
+            },
+            "coverage": {
+              "value": 0.2,
+              "numerator": 8,
+              "denominator": 40
+            },
+            "unresolvedRate": {
+              "value": 0.8,
+              "numerator": 32,
+              "denominator": 40
+            },
+            "conflictRate": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 40
+            }
+          }
+        },
+        {
+          "accept": 0.7,
+          "reject": 0.4,
+          "result": {
+            "n": 40,
+            "empty": false,
+            "confusion": {
+              "tp": 8,
+              "fp": 0,
+              "tn": 2,
+              "fn": 0,
+              "unresolvedMatch": 26,
+              "unresolvedNonMatch": 4,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": 1,
+              "numerator": 8,
+              "denominator": 8
+            },
+            "recall": {
+              "value": 0.235294,
+              "numerator": 8,
+              "denominator": 34
+            },
+            "recallAmongDecided": {
+              "value": 1,
+              "numerator": 8,
+              "denominator": 8
+            },
+            "recallEndToEnd": {
+              "value": 0.235294,
+              "numerator": 8,
+              "denominator": 34
+            },
+            "f1": 0.380952,
+            "f1Denominators": {
+              "precision": 8,
+              "recall": 34
+            },
+            "coverage": {
+              "value": 0.25,
+              "numerator": 10,
+              "denominator": 40
+            },
+            "unresolvedRate": {
+              "value": 0.75,
+              "numerator": 30,
+              "denominator": 40
+            },
+            "conflictRate": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 40
+            }
+          }
+        },
+        {
+          "accept": 0.8,
+          "reject": 0.2,
+          "result": {
+            "n": 40,
+            "empty": false,
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 34,
+              "unresolvedNonMatch": 6,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recall": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 34
+            },
+            "recallAmongDecided": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallEndToEnd": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 34
+            },
+            "f1": null,
+            "f1Denominators": {
+              "precision": 0,
+              "recall": 34
+            },
+            "coverage": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 40
+            },
+            "unresolvedRate": {
+              "value": 1,
+              "numerator": 40,
+              "denominator": 40
+            },
+            "conflictRate": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 40
+            }
+          }
+        },
+        {
+          "accept": 0.8,
+          "reject": 0.3,
+          "result": {
+            "n": 40,
+            "empty": false,
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 34,
+              "unresolvedNonMatch": 6,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recall": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 34
+            },
+            "recallAmongDecided": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallEndToEnd": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 34
+            },
+            "f1": null,
+            "f1Denominators": {
+              "precision": 0,
+              "recall": 34
+            },
+            "coverage": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 40
+            },
+            "unresolvedRate": {
+              "value": 1,
+              "numerator": 40,
+              "denominator": 40
+            },
+            "conflictRate": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 40
+            }
+          }
+        },
+        {
+          "accept": 0.8,
+          "reject": 0.4,
+          "result": {
+            "n": 40,
+            "empty": false,
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 2,
+              "fn": 0,
+              "unresolvedMatch": 34,
+              "unresolvedNonMatch": 4,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recall": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 34
+            },
+            "recallAmongDecided": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallEndToEnd": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 34
+            },
+            "f1": null,
+            "f1Denominators": {
+              "precision": 0,
+              "recall": 34
+            },
+            "coverage": {
+              "value": 0.05,
+              "numerator": 2,
+              "denominator": 40
+            },
+            "unresolvedRate": {
+              "value": 0.95,
+              "numerator": 38,
+              "denominator": 40
+            },
+            "conflictRate": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 40
+            }
+          }
+        },
+        {
+          "accept": 0.9,
+          "reject": 0.2,
+          "result": {
+            "n": 40,
+            "empty": false,
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 34,
+              "unresolvedNonMatch": 6,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recall": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 34
+            },
+            "recallAmongDecided": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallEndToEnd": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 34
+            },
+            "f1": null,
+            "f1Denominators": {
+              "precision": 0,
+              "recall": 34
+            },
+            "coverage": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 40
+            },
+            "unresolvedRate": {
+              "value": 1,
+              "numerator": 40,
+              "denominator": 40
+            },
+            "conflictRate": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 40
+            }
+          }
+        },
+        {
+          "accept": 0.9,
+          "reject": 0.3,
+          "result": {
+            "n": 40,
+            "empty": false,
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 34,
+              "unresolvedNonMatch": 6,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recall": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 34
+            },
+            "recallAmongDecided": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallEndToEnd": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 34
+            },
+            "f1": null,
+            "f1Denominators": {
+              "precision": 0,
+              "recall": 34
+            },
+            "coverage": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 40
+            },
+            "unresolvedRate": {
+              "value": 1,
+              "numerator": 40,
+              "denominator": 40
+            },
+            "conflictRate": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 40
+            }
+          }
+        },
+        {
+          "accept": 0.9,
+          "reject": 0.4,
+          "result": {
+            "n": 40,
+            "empty": false,
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 2,
+              "fn": 0,
+              "unresolvedMatch": 34,
+              "unresolvedNonMatch": 4,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recall": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 34
+            },
+            "recallAmongDecided": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallEndToEnd": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 34
+            },
+            "f1": null,
+            "f1Denominators": {
+              "precision": 0,
+              "recall": 34
+            },
+            "coverage": {
+              "value": 0.05,
+              "numerator": 2,
+              "denominator": 40
+            },
+            "unresolvedRate": {
+              "value": 0.95,
+              "numerator": 38,
+              "denominator": 40
+            },
+            "conflictRate": {
+              "value": 0,
+              "numerator": 0,
+              "denominator": 40
+            }
+          }
+        }
+      ]
+    },
+    "WORK": {
+      "partition": "CALIBRATION",
+      "pairsScored": 0,
+      "excludedCrossScriptInBand": 0,
+      "scope": "PROBABILISTIC-path decisions only; deterministic and identifier decisions are not re-thresholded; in-band cross-script decisions (GUARD_ reason code) are held by the safety guard and are not re-thresholded either",
+      "rows": [
+        {
+          "accept": 0.6,
+          "reject": 0.2,
+          "result": {
+            "n": 0,
+            "empty": true,
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 0,
+              "unresolvedNonMatch": 0,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recall": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallAmongDecided": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallEndToEnd": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "f1": null,
+            "f1Denominators": {
+              "precision": 0,
+              "recall": 0
+            },
+            "coverage": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "unresolvedRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "conflictRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            }
+          }
+        },
+        {
+          "accept": 0.6,
+          "reject": 0.3,
+          "result": {
+            "n": 0,
+            "empty": true,
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 0,
+              "unresolvedNonMatch": 0,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recall": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallAmongDecided": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallEndToEnd": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "f1": null,
+            "f1Denominators": {
+              "precision": 0,
+              "recall": 0
+            },
+            "coverage": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "unresolvedRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "conflictRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            }
+          }
+        },
+        {
+          "accept": 0.6,
+          "reject": 0.4,
+          "result": {
+            "n": 0,
+            "empty": true,
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 0,
+              "unresolvedNonMatch": 0,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recall": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallAmongDecided": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallEndToEnd": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "f1": null,
+            "f1Denominators": {
+              "precision": 0,
+              "recall": 0
+            },
+            "coverage": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "unresolvedRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "conflictRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            }
+          }
+        },
+        {
+          "accept": 0.7,
+          "reject": 0.2,
+          "result": {
+            "n": 0,
+            "empty": true,
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 0,
+              "unresolvedNonMatch": 0,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recall": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallAmongDecided": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallEndToEnd": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "f1": null,
+            "f1Denominators": {
+              "precision": 0,
+              "recall": 0
+            },
+            "coverage": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "unresolvedRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "conflictRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            }
+          }
+        },
+        {
+          "accept": 0.7,
+          "reject": 0.3,
+          "result": {
+            "n": 0,
+            "empty": true,
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 0,
+              "unresolvedNonMatch": 0,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recall": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallAmongDecided": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallEndToEnd": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "f1": null,
+            "f1Denominators": {
+              "precision": 0,
+              "recall": 0
+            },
+            "coverage": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "unresolvedRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "conflictRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            }
+          }
+        },
+        {
+          "accept": 0.7,
+          "reject": 0.4,
+          "result": {
+            "n": 0,
+            "empty": true,
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 0,
+              "unresolvedNonMatch": 0,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recall": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallAmongDecided": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallEndToEnd": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "f1": null,
+            "f1Denominators": {
+              "precision": 0,
+              "recall": 0
+            },
+            "coverage": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "unresolvedRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "conflictRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            }
+          }
+        },
+        {
+          "accept": 0.8,
+          "reject": 0.2,
+          "result": {
+            "n": 0,
+            "empty": true,
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 0,
+              "unresolvedNonMatch": 0,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recall": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallAmongDecided": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallEndToEnd": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "f1": null,
+            "f1Denominators": {
+              "precision": 0,
+              "recall": 0
+            },
+            "coverage": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "unresolvedRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "conflictRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            }
+          }
+        },
+        {
+          "accept": 0.8,
+          "reject": 0.3,
+          "result": {
+            "n": 0,
+            "empty": true,
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 0,
+              "unresolvedNonMatch": 0,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recall": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallAmongDecided": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallEndToEnd": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "f1": null,
+            "f1Denominators": {
+              "precision": 0,
+              "recall": 0
+            },
+            "coverage": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "unresolvedRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "conflictRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            }
+          }
+        },
+        {
+          "accept": 0.8,
+          "reject": 0.4,
+          "result": {
+            "n": 0,
+            "empty": true,
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 0,
+              "unresolvedNonMatch": 0,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recall": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallAmongDecided": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallEndToEnd": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "f1": null,
+            "f1Denominators": {
+              "precision": 0,
+              "recall": 0
+            },
+            "coverage": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "unresolvedRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "conflictRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            }
+          }
+        },
+        {
+          "accept": 0.9,
+          "reject": 0.2,
+          "result": {
+            "n": 0,
+            "empty": true,
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 0,
+              "unresolvedNonMatch": 0,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recall": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallAmongDecided": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallEndToEnd": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "f1": null,
+            "f1Denominators": {
+              "precision": 0,
+              "recall": 0
+            },
+            "coverage": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "unresolvedRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "conflictRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            }
+          }
+        },
+        {
+          "accept": 0.9,
+          "reject": 0.3,
+          "result": {
+            "n": 0,
+            "empty": true,
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 0,
+              "unresolvedNonMatch": 0,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recall": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallAmongDecided": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallEndToEnd": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "f1": null,
+            "f1Denominators": {
+              "precision": 0,
+              "recall": 0
+            },
+            "coverage": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "unresolvedRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "conflictRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            }
+          }
+        },
+        {
+          "accept": 0.9,
+          "reject": 0.4,
+          "result": {
+            "n": 0,
+            "empty": true,
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 0,
+              "fn": 0,
+              "unresolvedMatch": 0,
+              "unresolvedNonMatch": 0,
+              "conflictMatch": 0,
+              "conflictNonMatch": 0
+            },
+            "precision": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recall": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallAmongDecided": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "recallEndToEnd": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "f1": null,
+            "f1Denominators": {
+              "precision": 0,
+              "recall": 0
+            },
+            "coverage": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "unresolvedRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            },
+            "conflictRate": {
+              "value": null,
+              "numerator": 0,
+              "denominator": 0
+            }
+          }
+        }
+      ]
+    }
+  }
+}

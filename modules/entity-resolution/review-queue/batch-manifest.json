@@ -1,0 +1,1759 @@
+{
+  "batchSchemaVersion": "labeling-batch-manifest-v1",
+  "batchVersion": "labeling-batch/1",
+  "seed": "scholarchain-er-batch-seed/v1",
+  "targetSize": 200,
+  "queueSha256": "07c893309520da22e7dfc93063daba3edea7fd0ee96bd1788c68906a352836b3",
+  "inputs": "queue only: no label file and no resolver output is read",
+  "strataPriority": [
+    "CONFLICTING_IDS",
+    "CJK",
+    "HARD_NEGATIVE",
+    "COMMON_NAME",
+    "AMBIGUITY",
+    "OTHER_NON_TRIVIAL",
+    "TRIVIAL_CONTROL"
+  ],
+  "trivialCategories": [
+    "CROSS_SOURCE_DUPLICATE",
+    "EXACT_ID_AGREEMENT",
+    "POSITIVE_CANDIDATE"
+  ],
+  "controlPerTask": 10,
+  "minPerStratum": 5,
+  "eligiblePairs": 568,
+  "selectedPairs": 200,
+  "distinctPairs": 200,
+  "componentsInQueue": 34,
+  "componentsCovered": 34,
+  "effectiveIndependentSampleSize": {
+    "value": 34,
+    "meaning": "number of independent components (shared work, ORCID, author id or name) among the selected pairs; pairs of one component are not independent evidence",
+    "largestComponentShareOfBatch": 0.12,
+    "versusTarget": "34 independent components for 200 pairs"
+  },
+  "perTask": [
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "selected": 173,
+      "control": 10,
+      "distinctComponents": 33
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "selected": 27,
+      "control": 10,
+      "distinctComponents": 17
+    }
+  ],
+  "perStratum": [
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "CONFLICTING_IDS",
+      "populationInQueue": 6,
+      "selected": 6,
+      "componentsCovered": 5
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "CJK",
+      "populationInQueue": 0,
+      "selected": 0,
+      "componentsCovered": 0
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "HARD_NEGATIVE",
+      "populationInQueue": 52,
+      "selected": 37,
+      "componentsCovered": 7
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "populationInQueue": 100,
+      "selected": 48,
+      "componentsCovered": 10
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "populationInQueue": 40,
+      "selected": 40,
+      "componentsCovered": 10
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "populationInQueue": 32,
+      "selected": 32,
+      "componentsCovered": 14
+    },
+    {
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "TRIVIAL_CONTROL",
+      "populationInQueue": 227,
+      "selected": 10,
+      "componentsCovered": 10
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "CONFLICTING_IDS",
+      "populationInQueue": 15,
+      "selected": 15,
+      "componentsCovered": 10
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "CJK",
+      "populationInQueue": 0,
+      "selected": 0,
+      "componentsCovered": 0
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "HARD_NEGATIVE",
+      "populationInQueue": 0,
+      "selected": 0,
+      "componentsCovered": 0
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "COMMON_NAME",
+      "populationInQueue": 0,
+      "selected": 0,
+      "componentsCovered": 0
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "AMBIGUITY",
+      "populationInQueue": 2,
+      "selected": 2,
+      "componentsCovered": 1
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "populationInQueue": 0,
+      "selected": 0,
+      "componentsCovered": 0
+    },
+    {
+      "task": "WORK_RESOLUTION",
+      "stratum": "TRIVIAL_CONTROL",
+      "populationInQueue": 94,
+      "selected": 10,
+      "componentsCovered": 8
+    }
+  ],
+  "shortfalls": [
+    "stratum RESEARCHER_IDENTITY/CJK has no pair in the queue",
+    "stratum WORK_RESOLUTION/CJK has no pair in the queue",
+    "stratum WORK_RESOLUTION/HARD_NEGATIVE has no pair in the queue",
+    "stratum WORK_RESOLUTION/COMMON_NAME has no pair in the queue",
+    "stratum WORK_RESOLUTION/OTHER_NON_TRIVIAL has no pair in the queue"
+  ],
+  "pairs": [
+    {
+      "order": 1,
+      "pairId": "pair-e46283706cf245964c3c590b3ee043ae",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "HARD_NEGATIVE",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:a sangiovanni vincentelli"
+    },
+    {
+      "order": 2,
+      "pairId": "pair-8aa5bf75ebe007fa1a6be0c2f228057e",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:a sangiovanni vincentelli"
+    },
+    {
+      "order": 3,
+      "pairId": "pair-62c0f8674a387cf4cd3d167815496ec9",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "HARD_NEGATIVE",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:chengmo yang"
+    },
+    {
+      "order": 4,
+      "pairId": "pair-eeaf9fec9fbbbff281844f6776dd0279",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:hsuan hsiao"
+    },
+    {
+      "order": 5,
+      "pairId": "pair-c56cb52325b5e95fefdc1686de70c920",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "TRIVIAL_CONTROL",
+      "role": "CONTROL",
+      "componentKey": "name:bonan zhang"
+    },
+    {
+      "order": 6,
+      "pairId": "pair-7a49f759fc508b5ba2817341bafe2ec4",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "CONFLICTING_IDS",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:prabhakar kudva"
+    },
+    {
+      "order": 7,
+      "pairId": "pair-b6c0ea71577617e33c55dd8efd301e04",
+      "task": "WORK_RESOLUTION",
+      "stratum": "CONFLICTING_IDS",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:a sangiovanni vincentelli"
+    },
+    {
+      "order": 8,
+      "pairId": "pair-89aa1413ba4ac44d74c70a174c39b295",
+      "task": "WORK_RESOLUTION",
+      "stratum": "TRIVIAL_CONTROL",
+      "role": "CONTROL",
+      "componentKey": "name:graig godwin"
+    },
+    {
+      "order": 9,
+      "pairId": "pair-b96403e4b96cd508aaccb191caac6543",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "order": 10,
+      "pairId": "pair-f71392c132d991539c64a6a1096ce959",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:h de man"
+    },
+    {
+      "order": 11,
+      "pairId": "pair-8578c9ffd7ce2aeaa7417a294767ae7c",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:h de man"
+    },
+    {
+      "order": 12,
+      "pairId": "pair-ba96e21e1bb801236bb64495672bd45c",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:jaskirat singh"
+    },
+    {
+      "order": 13,
+      "pairId": "pair-db10ed23e9d453880d96e45d6a421885",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "order": 14,
+      "pairId": "pair-e18d9c0c2f6348baf80487a8c34b3144",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:l macchiarulo"
+    },
+    {
+      "order": 15,
+      "pairId": "pair-119a3caf37bb6d802bdf625b8c325b87",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:h de man"
+    },
+    {
+      "order": 16,
+      "pairId": "pair-3ed7ea225d7bdf89df2f46108f3f8d88",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:insu choi"
+    },
+    {
+      "order": 17,
+      "pairId": "pair-b20d5e6828c90e207315e167111ed741",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "order": 18,
+      "pairId": "pair-e9dc86a0323b3de721befbc7edd58a2a",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "order": 19,
+      "pairId": "pair-2e02f1798ec979efac91782e17d3b2e5",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "HARD_NEGATIVE",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:chuan shi"
+    },
+    {
+      "order": 20,
+      "pairId": "pair-0de1830df91a77d9fd2d43aa7474bdee",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "HARD_NEGATIVE",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "order": 21,
+      "pairId": "pair-6e3c6071fa8f015d73ad6377b9d8ee1e",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "order": 22,
+      "pairId": "pair-508a65522f9bc2a0f3c1acfe835121c5",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:bonan zhang"
+    },
+    {
+      "order": 23,
+      "pairId": "pair-189f4ad0cc94663809c207bf3a679835",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:a kolbl"
+    },
+    {
+      "order": 24,
+      "pairId": "pair-1eec030ecb3db87af61924c7240e02db",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "HARD_NEGATIVE",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:jaydeep p kulkarni"
+    },
+    {
+      "order": 25,
+      "pairId": "pair-a76269c0d99663a379a2b2e24d9e8beb",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "CONFLICTING_IDS",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:chanwoo park"
+    },
+    {
+      "order": 26,
+      "pairId": "pair-e110fd6d317b4eef3285b698054c23c3",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:cong jiang"
+    },
+    {
+      "order": 27,
+      "pairId": "pair-3eedee75b3fa65dd488dfae8bf28928a",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:chuan shi"
+    },
+    {
+      "order": 28,
+      "pairId": "pair-b7a957690f4a5dee1c22c871cdf1f205",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:angeliki kritikakou"
+    },
+    {
+      "order": 29,
+      "pairId": "pair-5a644ac8f3eddcfb842506bd02f47ca5",
+      "task": "WORK_RESOLUTION",
+      "stratum": "TRIVIAL_CONTROL",
+      "role": "CONTROL",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "order": 30,
+      "pairId": "pair-890e99758fb64a2ff955837899884488",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:chuan shi"
+    },
+    {
+      "order": 31,
+      "pairId": "pair-11253ca056e7a67aadd5f37ddb35afab",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:chengmo yang"
+    },
+    {
+      "order": 32,
+      "pairId": "pair-3fd10f3a1805451a4e0d34071bd8d3aa",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:a sangiovanni vincentelli"
+    },
+    {
+      "order": 33,
+      "pairId": "pair-c56757a495f37b180f2afec1beda110c",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:chanwoo park"
+    },
+    {
+      "order": 34,
+      "pairId": "pair-32140378f89d09df51d0e619c58ea253",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "order": 35,
+      "pairId": "pair-815ec3ea8759bf435cb94f2b80f70c79",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:insu choi"
+    },
+    {
+      "order": 36,
+      "pairId": "pair-09044e20c3586d82f9be04d7d264d48c",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:chuan shi"
+    },
+    {
+      "order": 37,
+      "pairId": "pair-d35c990ab4153dfe1e1510641754f264",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:giyeol kim"
+    },
+    {
+      "order": 38,
+      "pairId": "pair-cf2a469fdcfbc8071d48c058fe2f7f0c",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:chanwoo park"
+    },
+    {
+      "order": 39,
+      "pairId": "pair-9b18c5036058118a9e39a2e3bc118519",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:burhan ahmad mudassar"
+    },
+    {
+      "order": 40,
+      "pairId": "pair-fcdf799a119b64c548fbd7580215cd91",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:chengmo yang"
+    },
+    {
+      "order": 41,
+      "pairId": "pair-40bfe20f803a669433701c2e8e1dae7f",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "TRIVIAL_CONTROL",
+      "role": "CONTROL",
+      "componentKey": "name:malgorzata marek sadowska"
+    },
+    {
+      "order": 42,
+      "pairId": "pair-5a3f98168bf4568454ec0d4e38ad14ae",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "HARD_NEGATIVE",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "order": 43,
+      "pairId": "pair-d6611c98ca8a4a4b2b9ad26453d1c0ac",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "TRIVIAL_CONTROL",
+      "role": "CONTROL",
+      "componentKey": "name:george m koppelman"
+    },
+    {
+      "order": 44,
+      "pairId": "pair-2d37de8f70f316e2118273db7c2249bc",
+      "task": "WORK_RESOLUTION",
+      "stratum": "CONFLICTING_IDS",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:jaskirat singh"
+    },
+    {
+      "order": 45,
+      "pairId": "pair-d95863d13036c3fdf731e85de25a1917",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:giyeol kim"
+    },
+    {
+      "order": 46,
+      "pairId": "pair-3bfc42fcced1e0e64875e8e439f015fc",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:chuan shi"
+    },
+    {
+      "order": 47,
+      "pairId": "pair-db83f086c52891d9df80d41eca8886fd",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:bonan zhang"
+    },
+    {
+      "order": 48,
+      "pairId": "pair-666382607715f82a35aadf9ae4175bfd",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "HARD_NEGATIVE",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:chengmo yang"
+    },
+    {
+      "order": 49,
+      "pairId": "pair-26f82b45fb22b793b8a86d6eb6269084",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:a kolbl"
+    },
+    {
+      "order": 50,
+      "pairId": "pair-e5eb1c5fa4a292d7e9a9cf692c75858b",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "CONFLICTING_IDS",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "order": 51,
+      "pairId": "pair-85eb075a19d1e58e35de834a4cf7fa81",
+      "task": "WORK_RESOLUTION",
+      "stratum": "TRIVIAL_CONTROL",
+      "role": "CONTROL",
+      "componentKey": "name:chengmo yang"
+    },
+    {
+      "order": 52,
+      "pairId": "pair-8e5e2d8768910941869308f3f3bd21ec",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:cong jiang"
+    },
+    {
+      "order": 53,
+      "pairId": "pair-ecb20967422aa55c53e112dc7a6de028",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:insu choi"
+    },
+    {
+      "order": 54,
+      "pairId": "pair-9ead563173e3fde3587bfd5bff31eebc",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "HARD_NEGATIVE",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "order": 55,
+      "pairId": "pair-2b35757372512ffad075b96f20d4eb69",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:prabhakar kudva"
+    },
+    {
+      "order": 56,
+      "pairId": "pair-5ff29bff938a73c81132d4371ce5a9cd",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:giyeol kim"
+    },
+    {
+      "order": 57,
+      "pairId": "pair-5ffa945d002091c62613dc33c87e2e1f",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "CONFLICTING_IDS",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:chuan shi"
+    },
+    {
+      "order": 58,
+      "pairId": "pair-9d8da5d526502adca3efd629bbe79ad0",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:cong jiang"
+    },
+    {
+      "order": 59,
+      "pairId": "pair-b86d9b8f667ab5bddb39c185f9b03a0d",
+      "task": "WORK_RESOLUTION",
+      "stratum": "CONFLICTING_IDS",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:chuan shi"
+    },
+    {
+      "order": 60,
+      "pairId": "pair-c70f49fdf71c4411bda76489bf5aba32",
+      "task": "WORK_RESOLUTION",
+      "stratum": "TRIVIAL_CONTROL",
+      "role": "CONTROL",
+      "componentKey": "name:bonan zhang"
+    },
+    {
+      "order": 61,
+      "pairId": "pair-1269dae160cd2717f05d8b085c8123d3",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "order": 62,
+      "pairId": "pair-8f903c522323c05b0d573bbea9d6d81d",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:cong jiang"
+    },
+    {
+      "order": 63,
+      "pairId": "pair-a4a8f2e9c00ede01c386f1989b588f52",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "HARD_NEGATIVE",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "order": 64,
+      "pairId": "pair-c7c1b00821f4c425f180834a9a817215",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:chuan shi"
+    },
+    {
+      "order": 65,
+      "pairId": "pair-70c0db9b4bc7ddb5177c47ba2cf3973b",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "HARD_NEGATIVE",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "order": 66,
+      "pairId": "pair-5ff9137ee914f1a3fa7e02a02aa6be27",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "HARD_NEGATIVE",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "order": 67,
+      "pairId": "pair-5dc440679a2965913264c1981a977ac8",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "HARD_NEGATIVE",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "order": 68,
+      "pairId": "pair-c7ce3901c72488f1022c72449a000221",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:chuan shi"
+    },
+    {
+      "order": 69,
+      "pairId": "pair-1def04230067ff943fe6426b6c096d7e",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:arun balakrishnan"
+    },
+    {
+      "order": 70,
+      "pairId": "pair-79a29eb1bf28d0880c2bdd40a8a0665f",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:a sangiovanni vincentelli"
+    },
+    {
+      "order": 71,
+      "pairId": "pair-b16cc84180bcafeac9052e0119cb961e",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:chengmo yang"
+    },
+    {
+      "order": 72,
+      "pairId": "pair-fb2b53cb7d1118a328998d8b3186b61e",
+      "task": "WORK_RESOLUTION",
+      "stratum": "CONFLICTING_IDS",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:irith pomeranz"
+    },
+    {
+      "order": 73,
+      "pairId": "pair-74aa3678200754457cd975802e4e1d5a",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "TRIVIAL_CONTROL",
+      "role": "CONTROL",
+      "componentKey": "name:derek chiou"
+    },
+    {
+      "order": 74,
+      "pairId": "pair-bfff6b72a3bbc1a82bc3956ab575070a",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "order": 75,
+      "pairId": "pair-773ce8df0df98283069cea43cde02f00",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "TRIVIAL_CONTROL",
+      "role": "CONTROL",
+      "componentKey": "name:andreas olofsson"
+    },
+    {
+      "order": 76,
+      "pairId": "pair-4689527d6a1b2f96b37f282d95a3f238",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:a sangiovanni vincentelli"
+    },
+    {
+      "order": 77,
+      "pairId": "pair-30aa96fc2ff86ad3661631e979a30cf1",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "HARD_NEGATIVE",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:cong jiang"
+    },
+    {
+      "order": 78,
+      "pairId": "pair-035fd164a9bf05accbbf64d7b424cc15",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:h de man"
+    },
+    {
+      "order": 79,
+      "pairId": "pair-a912de84cdc27f74dda78af952e872f3",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:chuan shi"
+    },
+    {
+      "order": 80,
+      "pairId": "pair-a1da4aef47c8f918c337b13ce335ce63",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:chanwoo park"
+    },
+    {
+      "order": 81,
+      "pairId": "pair-b100c0f7a08b3e92962e6447248e7bea",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "HARD_NEGATIVE",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "order": 82,
+      "pairId": "pair-7579efdd6c96a383d877d4235cd8b6d2",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:cyrus bamji"
+    },
+    {
+      "order": 83,
+      "pairId": "pair-2031ab0149aaa9e40428ce5cb160a97d",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:a sangiovanni vincentelli"
+    },
+    {
+      "order": 84,
+      "pairId": "pair-d7a695e5ff10c5199718c114ff77b962",
+      "task": "WORK_RESOLUTION",
+      "stratum": "TRIVIAL_CONTROL",
+      "role": "CONTROL",
+      "componentKey": "name:malgorzata marek sadowska"
+    },
+    {
+      "order": 85,
+      "pairId": "pair-2eec415c9f55b0f863426f4cc9b82ba7",
+      "task": "WORK_RESOLUTION",
+      "stratum": "CONFLICTING_IDS",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:chuan shi"
+    },
+    {
+      "order": 86,
+      "pairId": "pair-a6c63dcf3fc565cb68379aae7450777e",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "HARD_NEGATIVE",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:chuan shi"
+    },
+    {
+      "order": 87,
+      "pairId": "pair-5cc51651aa104e6897a59f769118f664",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:burhan ahmad mudassar"
+    },
+    {
+      "order": 88,
+      "pairId": "pair-ff105908a89b99e71f3cdd30fe857ad3",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "order": 89,
+      "pairId": "pair-5e050ffeac348c81fdc3f4017f1c870e",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:chanwoo park"
+    },
+    {
+      "order": 90,
+      "pairId": "pair-da3f21865b4b55c993b64021b1809641",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:cyrus bamji"
+    },
+    {
+      "order": 91,
+      "pairId": "pair-8f951ddf72231dee687f7ff391c686a3",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:cyrus bamji"
+    },
+    {
+      "order": 92,
+      "pairId": "pair-705a8fca2b9d83d4c19aab07c6f118ea",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "HARD_NEGATIVE",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:chuan shi"
+    },
+    {
+      "order": 93,
+      "pairId": "pair-570bab643b191f59fbdf1666d2e32725",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "HARD_NEGATIVE",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:chengmo yang"
+    },
+    {
+      "order": 94,
+      "pairId": "pair-30c3f325f70a8510dde68f70439f9c5c",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "CONFLICTING_IDS",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "order": 95,
+      "pairId": "pair-61d3d1d4a5d7054808db19cdead2d0b3",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "HARD_NEGATIVE",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "order": 96,
+      "pairId": "pair-a593443c31d4da3a17ebcefaf76a24f2",
+      "task": "WORK_RESOLUTION",
+      "stratum": "CONFLICTING_IDS",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:a kolbl"
+    },
+    {
+      "order": 97,
+      "pairId": "pair-1b0ab7b4459f3b88ae759180b40ffc88",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "order": 98,
+      "pairId": "pair-6f5cb36f8d8da9535e5732822c7fee8c",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "TRIVIAL_CONTROL",
+      "role": "CONTROL",
+      "componentKey": "name:jackson woodruff"
+    },
+    {
+      "order": 99,
+      "pairId": "pair-4372abf79ed8a1b95339337fd9ab3c58",
+      "task": "WORK_RESOLUTION",
+      "stratum": "CONFLICTING_IDS",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:hsuan hsiao"
+    },
+    {
+      "order": 100,
+      "pairId": "pair-cddb60c7fb6fcc3af8488d528dcfc0a6",
+      "task": "WORK_RESOLUTION",
+      "stratum": "TRIVIAL_CONTROL",
+      "role": "CONTROL",
+      "componentKey": "name:jaydeep p kulkarni"
+    },
+    {
+      "order": 101,
+      "pairId": "pair-69664dfa046c39427ddfe97c9fef55b4",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:prabhakar kudva"
+    },
+    {
+      "order": 102,
+      "pairId": "pair-1e45af8e7b008e30a71d4a9a1fbf4e8b",
+      "task": "WORK_RESOLUTION",
+      "stratum": "TRIVIAL_CONTROL",
+      "role": "CONTROL",
+      "componentKey": "name:jaskirat singh"
+    },
+    {
+      "order": 103,
+      "pairId": "pair-8e858beabb8a8e6e25ad53ef6ebe2552",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:d lacy"
+    },
+    {
+      "order": 104,
+      "pairId": "pair-456cc0390525875adacd410bca8fd2c1",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:cyrus bamji"
+    },
+    {
+      "order": 105,
+      "pairId": "pair-7b0aca1538a73853ccd75689c1b83fe0",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:insu choi"
+    },
+    {
+      "order": 106,
+      "pairId": "pair-8f0ce31cb8e6c1b105219cd30139790d",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "CONFLICTING_IDS",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:chanwoo park"
+    },
+    {
+      "order": 107,
+      "pairId": "pair-7c895f3c35cc3c50cc83dfbcedc6ed56",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:randal e bryant"
+    },
+    {
+      "order": 108,
+      "pairId": "pair-2069528a92af84c86e1e503b620fc78c",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:chanwoo park"
+    },
+    {
+      "order": 109,
+      "pairId": "pair-327bdadc5e3b31fe523e9fdb716151a4",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:h de man"
+    },
+    {
+      "order": 110,
+      "pairId": "pair-b05c2fbb703d1aa1f529f391c738c134",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "HARD_NEGATIVE",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "order": 111,
+      "pairId": "pair-5b6c275ce893b1656a5e3e4208ff0d23",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "HARD_NEGATIVE",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:jaydeep p kulkarni"
+    },
+    {
+      "order": 112,
+      "pairId": "pair-3f0c378e338c4c0ffeab374372497c3a",
+      "task": "WORK_RESOLUTION",
+      "stratum": "TRIVIAL_CONTROL",
+      "role": "CONTROL",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "order": 113,
+      "pairId": "pair-c3fa34162989cca9e538fce7f493af55",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "TRIVIAL_CONTROL",
+      "role": "CONTROL",
+      "componentKey": "name:graig godwin"
+    },
+    {
+      "order": 114,
+      "pairId": "pair-c2ea8b8ec1b970968c8bbc22e681ffa5",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "HARD_NEGATIVE",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:cong jiang"
+    },
+    {
+      "order": 115,
+      "pairId": "pair-0e9a5ab9917aa504afb7f3c4cdecdb6f",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:hsuan hsiao"
+    },
+    {
+      "order": 116,
+      "pairId": "pair-4372e910cff25bfd71f82385e1aa2ebb",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "TRIVIAL_CONTROL",
+      "role": "CONTROL",
+      "componentKey": "name:d p bossie"
+    },
+    {
+      "order": 117,
+      "pairId": "pair-e161e77af0d196fcf6233cc56c3438b6",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:giyeol kim"
+    },
+    {
+      "order": 118,
+      "pairId": "pair-9c3a32993b3e3b418d0fa787bd3452ec",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "HARD_NEGATIVE",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:chengmo yang"
+    },
+    {
+      "order": 119,
+      "pairId": "pair-e35e8d329f3f5e681ca7352889ce86c3",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:insu choi"
+    },
+    {
+      "order": 120,
+      "pairId": "pair-9b4c5cbd1b6c876870155fa826d01c79",
+      "task": "WORK_RESOLUTION",
+      "stratum": "TRIVIAL_CONTROL",
+      "role": "CONTROL",
+      "componentKey": "name:graig godwin"
+    },
+    {
+      "order": 121,
+      "pairId": "pair-bccdb5260e13ff07675202fb40892ffa",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "HARD_NEGATIVE",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:cong jiang"
+    },
+    {
+      "order": 122,
+      "pairId": "pair-a67e513b1769c3600b6c2250ae82d4a5",
+      "task": "WORK_RESOLUTION",
+      "stratum": "CONFLICTING_IDS",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "order": 123,
+      "pairId": "pair-479afdeec2d245512967baa86245b732",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "order": 124,
+      "pairId": "pair-06005598ecb69c798968aee52e2846b3",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "HARD_NEGATIVE",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "order": 125,
+      "pairId": "pair-0cce9ca9e9d709a970a4a1273e704dd2",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "TRIVIAL_CONTROL",
+      "role": "CONTROL",
+      "componentKey": "name:stephen y h su"
+    },
+    {
+      "order": 126,
+      "pairId": "pair-d5ca4396c9a696d80019c1260f239ded",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:jaskirat singh"
+    },
+    {
+      "order": 127,
+      "pairId": "pair-9849e89d73276db114a4bc0bc45f1f41",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:bonan zhang"
+    },
+    {
+      "order": 128,
+      "pairId": "pair-08e3a1c5825b2095b775bf7d98d84dcc",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:prabhakar kudva"
+    },
+    {
+      "order": 129,
+      "pairId": "pair-695f7a60ca538c0055b48dc04be14c8d",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "order": 130,
+      "pairId": "pair-002d9c128f063ff059444a364429672f",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:randal e bryant"
+    },
+    {
+      "order": 131,
+      "pairId": "pair-571e67eef12551f06507fe4336f26fc8",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:jaskirat singh"
+    },
+    {
+      "order": 132,
+      "pairId": "pair-3f92db81bf8011557722245e01f02e96",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:arun balakrishnan"
+    },
+    {
+      "order": 133,
+      "pairId": "pair-eac500f473d9d04038bd101e46ec9891",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "order": 134,
+      "pairId": "pair-a885a3d747f3df63b7c07d9cc9aa9506",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "HARD_NEGATIVE",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:chuan shi"
+    },
+    {
+      "order": 135,
+      "pairId": "pair-e2641d76ca2e0cc2b19186f2ae6c0116",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "order": 136,
+      "pairId": "pair-73aeb4edf0e9d973fcccc54b1e3e7578",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:d lacy"
+    },
+    {
+      "order": 137,
+      "pairId": "pair-6693e360cc3aaa8fb07ecb65ea813df7",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "TRIVIAL_CONTROL",
+      "role": "CONTROL",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "order": 138,
+      "pairId": "pair-4214b32b7a6a7fa75533814d746ec621",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "HARD_NEGATIVE",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "order": 139,
+      "pairId": "pair-9cd5aace6477995f3f77bbdb763f1010",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "HARD_NEGATIVE",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:chengmo yang"
+    },
+    {
+      "order": 140,
+      "pairId": "pair-b4d67691363a2b43b9438a1fa7391ad0",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:chengmo yang"
+    },
+    {
+      "order": 141,
+      "pairId": "pair-5e0e04186bf3fbb19b890a9c721ee7a2",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:insu choi"
+    },
+    {
+      "order": 142,
+      "pairId": "pair-b97aa856a1056b8795cb69d4d81b83cb",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:cong jiang"
+    },
+    {
+      "order": 143,
+      "pairId": "pair-e581bf7b1496ace8daf43f32917d941c",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "HARD_NEGATIVE",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:cong jiang"
+    },
+    {
+      "order": 144,
+      "pairId": "pair-fc804a3103a3cb706b618fc9362339bf",
+      "task": "WORK_RESOLUTION",
+      "stratum": "CONFLICTING_IDS",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:arthur oratorio"
+    },
+    {
+      "order": 145,
+      "pairId": "pair-f134cfd84b0f742453e8bb8254e8e441",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:h de man"
+    },
+    {
+      "order": 146,
+      "pairId": "pair-a9678504a6e64b75073ec09837b586d7",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:a sangiovanni vincentelli"
+    },
+    {
+      "order": 147,
+      "pairId": "pair-b989e0a6e5f9785ec849e17573b4ab82",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "HARD_NEGATIVE",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:chuan shi"
+    },
+    {
+      "order": 148,
+      "pairId": "pair-2b20870c1ce7eb7e04964952ccbc2e5c",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:cong jiang"
+    },
+    {
+      "order": 149,
+      "pairId": "pair-1b5ed9bc71aaa1faed992798b7190992",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:chuan shi"
+    },
+    {
+      "order": 150,
+      "pairId": "pair-2e2d6eff5de22462c3b253e649457ce1",
+      "task": "WORK_RESOLUTION",
+      "stratum": "CONFLICTING_IDS",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:cyrus bamji"
+    },
+    {
+      "order": 151,
+      "pairId": "pair-6546e8bbc74b25632ca1634a76bdaba3",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:jaskirat singh"
+    },
+    {
+      "order": 152,
+      "pairId": "pair-6d9fda0c705952858cee306ca3866af5",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:cong jiang"
+    },
+    {
+      "order": 153,
+      "pairId": "pair-c9e5cb967850e9b3621becb6aebace44",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:cyrus bamji"
+    },
+    {
+      "order": 154,
+      "pairId": "pair-dae4f91a78a4e037f3596762b95e5715",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "HARD_NEGATIVE",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:chuan shi"
+    },
+    {
+      "order": 155,
+      "pairId": "pair-797fa8330c5bed277a59fec8179228bf",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "order": 156,
+      "pairId": "pair-9f6897c77c3a35e91e8e95535d0d1397",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:insu choi"
+    },
+    {
+      "order": 157,
+      "pairId": "pair-d9bc0751fe7df40b8aac823be2d5b00e",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "HARD_NEGATIVE",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "order": 158,
+      "pairId": "pair-7b901c5794d57b312ace07368de66120",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:jaskirat singh"
+    },
+    {
+      "order": 159,
+      "pairId": "pair-d34d25327b2c7f5d228fc2e0627767aa",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:chanwoo park"
+    },
+    {
+      "order": 160,
+      "pairId": "pair-cc75c9ccd5f5099dd0aae414ad84c8f1",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:irith pomeranz"
+    },
+    {
+      "order": 161,
+      "pairId": "pair-e3971a27d95d6e2442cf59d0c7b027a6",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "order": 162,
+      "pairId": "pair-0c72eda645405d29ad83603e24330565",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:h de man"
+    },
+    {
+      "order": 163,
+      "pairId": "pair-2c9a7c717ee255a08c91d45467f855fb",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "order": 164,
+      "pairId": "pair-53cd912d41ab023501fd2906f0980f30",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:insu choi"
+    },
+    {
+      "order": 165,
+      "pairId": "pair-2bc1a5fd42363f2310513462d3cee04b",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "order": 166,
+      "pairId": "pair-be1c029e68dd1c69b852d1b0f22693f1",
+      "task": "WORK_RESOLUTION",
+      "stratum": "AMBIGUITY",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "order": 167,
+      "pairId": "pair-4559aee798e0aac9d6d75f1859ba7f56",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "HARD_NEGATIVE",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:chuan shi"
+    },
+    {
+      "order": 168,
+      "pairId": "pair-b4b404f591bcd4387ef5dfc74a53302f",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "order": 169,
+      "pairId": "pair-6930ae1835876510a79843e93f7010c5",
+      "task": "WORK_RESOLUTION",
+      "stratum": "CONFLICTING_IDS",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "order": 170,
+      "pairId": "pair-14346269bf4a6e9bab9d6f305cfc69b6",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "order": 171,
+      "pairId": "pair-ac9b34d902e2779367a767658e09995c",
+      "task": "WORK_RESOLUTION",
+      "stratum": "AMBIGUITY",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "order": 172,
+      "pairId": "pair-b484d053a35190b45a1663ab758037a5",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:chanwoo park"
+    },
+    {
+      "order": 173,
+      "pairId": "pair-a835ccfdc8bcbbe6def404cf390422eb",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "order": 174,
+      "pairId": "pair-4f595776eb73237b1b8337981f82f952",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:jaskirat singh"
+    },
+    {
+      "order": 175,
+      "pairId": "pair-301427f0d61dd5d1a50730cbd64eb470",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:cong jiang"
+    },
+    {
+      "order": 176,
+      "pairId": "pair-66ac7879859f5a9461f10a05d5d74ed6",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:jaskirat singh"
+    },
+    {
+      "order": 177,
+      "pairId": "pair-f9a63488dfecc63adcdd8cf49a8c6f12",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:chuan shi"
+    },
+    {
+      "order": 178,
+      "pairId": "pair-420a2c32b0d09cf52730160770ba8292",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:l macchiarulo"
+    },
+    {
+      "order": 179,
+      "pairId": "pair-a98430333f00ea89693bf8fc5802eaea",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:insu choi"
+    },
+    {
+      "order": 180,
+      "pairId": "pair-4ffc0a205ecbd94430d54fd102556b29",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:cong jiang"
+    },
+    {
+      "order": 181,
+      "pairId": "pair-5f4a04b3980889fc110368b4800c31d0",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "HARD_NEGATIVE",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:giyeol kim"
+    },
+    {
+      "order": 182,
+      "pairId": "pair-c22992b0000ed9b18b7a55fd09f40789",
+      "task": "WORK_RESOLUTION",
+      "stratum": "CONFLICTING_IDS",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:chuan shi"
+    },
+    {
+      "order": 183,
+      "pairId": "pair-0e43ba859d8449b2d8cd281dc8bc0817",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:chengmo yang"
+    },
+    {
+      "order": 184,
+      "pairId": "pair-a8ea6f0c4451fa1d0f1a5e8b6c512057",
+      "task": "WORK_RESOLUTION",
+      "stratum": "CONFLICTING_IDS",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:hsuan hsiao"
+    },
+    {
+      "order": 185,
+      "pairId": "pair-ab5dc85a28108bb0518b24c96ba448e8",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:irith pomeranz"
+    },
+    {
+      "order": 186,
+      "pairId": "pair-237264b9bd3bdc45c09cac936a853469",
+      "task": "WORK_RESOLUTION",
+      "stratum": "TRIVIAL_CONTROL",
+      "role": "CONTROL",
+      "componentKey": "name:d lacy"
+    },
+    {
+      "order": 187,
+      "pairId": "pair-5d393dc0f31d28e1d532c758459ac9e3",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "HARD_NEGATIVE",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:giyeol kim"
+    },
+    {
+      "order": 188,
+      "pairId": "pair-588dfe856dff4e8efe8374df612b3b94",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "AMBIGUITY",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:a kolbl"
+    },
+    {
+      "order": 189,
+      "pairId": "pair-26110f629d9d85e576941f74a5eac7be",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:cyrus bamji"
+    },
+    {
+      "order": 190,
+      "pairId": "pair-a77283549a3d4777143144e40a870f40",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "HARD_NEGATIVE",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "order": 191,
+      "pairId": "pair-e36bdd5c649f80d0edd17ae55704af31",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "order": 192,
+      "pairId": "pair-1508367fdb778f81ad147c36badaa906",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:a richard newton"
+    },
+    {
+      "order": 193,
+      "pairId": "pair-c8384396a2d7eb30848ec3f7547126d2",
+      "task": "WORK_RESOLUTION",
+      "stratum": "CONFLICTING_IDS",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:arthur oratorio"
+    },
+    {
+      "order": 194,
+      "pairId": "pair-21f744489398052614f9839f4bc10a92",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "HARD_NEGATIVE",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:bei yu"
+    },
+    {
+      "order": 195,
+      "pairId": "pair-f7cc280e2ebef4570df2f0a9b69c8dd8",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:h de man"
+    },
+    {
+      "order": 196,
+      "pairId": "pair-be2ea1fec3d9f2da4644d6368c5c83fe",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "COMMON_NAME",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:chengmo yang"
+    },
+    {
+      "order": 197,
+      "pairId": "pair-673d2c8f773c7a72822e758d2f58c8cf",
+      "task": "WORK_RESOLUTION",
+      "stratum": "CONFLICTING_IDS",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:andrzej j strojwas"
+    },
+    {
+      "order": 198,
+      "pairId": "pair-4f508f797725ec47f270b6a5ea6241f5",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:h de man"
+    },
+    {
+      "order": 199,
+      "pairId": "pair-91d5117c19ae30ff118c929dc3a8f519",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "HARD_NEGATIVE",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:chengmo yang"
+    },
+    {
+      "order": 200,
+      "pairId": "pair-7d8165098853d37ef0381a78b715c7d2",
+      "task": "RESEARCHER_IDENTITY",
+      "stratum": "OTHER_NON_TRIVIAL",
+      "role": "NON_TRIVIAL",
+      "componentKey": "name:angeliki kritikakou"
+    }
+  ],
+  "manifestSha256": "sha256:20da008dfe089c1d943a19bb3403ca332b7a6c2bf27df37043ffc01e610a44ee"
+}

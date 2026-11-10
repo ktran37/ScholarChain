@@ -1,0 +1,393 @@
+# ORCH-RAN sbt check; 2026-11-06T12:24:19Z; HEAD d8d3bff; all agents idle
+# tree-id before: 372fb883967b92f1ed11520ef68d16db98142c24606dafb4f8f6beb3567be527
+# git status --short:
+ M docs/agent-runs/phase-03/human-gate.md
+ M modules/core/src/main/scala/org/scholarchain/core/IdFormat.scala
+ M modules/core/src/main/scala/org/scholarchain/core/SchemaVersions.scala
+ M modules/core/src/main/scala/org/scholarchain/core/StableIds.scala
+ M modules/core/src/main/scala/org/scholarchain/core/Validator.scala
+ M modules/hadoop/README.md
+ M modules/hadoop/src/main/scala/org/scholarchain/hadoop/BlockingLogic.scala
+ M modules/hadoop/src/main/scala/org/scholarchain/hadoop/Counters.scala
+ M modules/hadoop/src/test/scala/org/scholarchain/hadoop/BlockingLogicSpec.scala
+ M tests/adversarial/run-adversarial.sh
+ M tests/adversarial/src/test/scala/org/scholarchain/hadoop/adversarial/UnicodeAdversarialSpec.scala
+?? docs/agent-runs/phase-03/gate-assessment-evidence/
+?? docs/agent-runs/phase-03/verification/ror/raw-capture/ror-docs-identifier.html
+?? docs/agent-runs/phase-03/verification/ror/raw-capture/ror-docs-v2-identifier.html
+?? docs/agent-runs/phase-03/verification/web-check/raw/crossref-public-data-file.html
+?? docs/agent-runs/phase-03/verification/web-check/raw/crossref-retrieve-metadata.html
+?? docs/agent-runs/phase-03/verification/web-check/raw/dblp-dagstuhl-artifact-2026-11-01.html
+?? docs/agent-runs/phase-03/verification/web-check/raw/dblp-dagstuhl-collection.html
+?? docs/agent-runs/phase-03/verification/web-check/raw/doi-10.13003-nggf-vt1j.html
+?? docs/agent-runs/phase-03/verification/web-check/raw/openalex-api-overview.html
+?? docs/agent-runs/phase-03/verification/web-check/raw/orcid-public-data-file-use-policy.html
+?? docs/agent-runs/phase-05/
+?? docs/entity-resolution.md
+?? modules/core/src/main/scala/org/scholarchain/core/ExactIdentifiers.scala
+?? modules/core/src/main/scala/org/scholarchain/core/ResolutionModel.scala
+?? modules/core/src/test/scala/org/scholarchain/core/ResolutionContractsSpec.scala
+?? modules/entity-resolution/README.md
+?? modules/entity-resolution/golden/
+?? modules/entity-resolution/review-queue/
+?? modules/entity-resolution/src/main/resources/
+?? modules/entity-resolution/src/main/scala/org/
+?? modules/entity-resolution/src/test/resources/
+?? modules/entity-resolution/src/test/scala/org/
+?? modules/hadoop/src/main/scala/org/scholarchain/hadoop/CjkNameKeys.scala
+?? modules/hadoop/src/test/scala/org/scholarchain/hadoop/CjkBlockingSpec.scala
+?? modules/hadoop/src/test/scala/org/scholarchain/hadoop/CjkGoldenParitySpec.scala
+?? tests/adversarial/src/test/scala/org/scholarchain/adversarial/
+# cmd: sbt check
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[success] Total time: 1 s, completed Nov 6, 2026, 6:24:22 AM
+[info] scalafmt: Checking 4 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1)...
+[info] scalafmt: Checking 2 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1)...
+[success] Total time: 1 s, completed Nov 6, 2026, 6:24:22 AM
+[success] Total time: 1 s, completed Nov 6, 2026, 6:24:23 AM
+Test run [36morg.scholarchain.core.PairPositionSpec[0m started
+[32morg.scholarchain.core.PairPositionSpec[0m: finished [90m0.114s[0m
+Test run [36morg.scholarchain.core.PairPositionSpec[0m finished: 0 failed, 0 ignored, 3 total [90m0.123s[0m
+Test run [36morg.scholarchain.core.MatchCandidateSpec[0m started
+[32morg.scholarchain.core.MatchCandidateSpec[0m: finished [90m0.043s[0m
+Test run [36morg.scholarchain.core.MatchCandidateSpec[0m finished: 0 failed, 0 ignored, 26 total [90m0.043s[0m
+Test run [36morg.scholarchain.core.StableIdsSpec[0m started
+[32morg.scholarchain.core.StableIdsSpec[0m: finished [90m0.034s[0m
+Test run [36morg.scholarchain.core.StableIdsSpec[0m finished: 0 failed, 0 ignored, 44 total [90m0.034s[0m
+Test run [36morg.scholarchain.core.LocaleSpec[0m started
+[32morg.scholarchain.core.LocaleSpec[0m: finished [90m0.007s[0m
+Test run [36morg.scholarchain.core.LocaleSpec[0m finished: 0 failed, 0 ignored, 5 total [90m0.007s[0m
+Test run [36morg.scholarchain.core.config.ConfigSchemaSpec[0m started
+[32morg.scholarchain.core.config.ConfigSchemaSpec[0m: finished [90m0.007s[0m
+Test run [36morg.scholarchain.core.config.ConfigSchemaSpec[0m finished: 0 failed, 0 ignored, 7 total [90m0.007s[0m
+Test run [36morg.scholarchain.core.AuthorPositionSpec[0m started
+[32morg.scholarchain.core.AuthorPositionSpec[0m: finished [90m0.005s[0m
+Test run [36morg.scholarchain.core.AuthorPositionSpec[0m finished: 0 failed, 0 ignored, 3 total [90m0.005s[0m
+Test run [36morg.scholarchain.core.config.ConfigLoaderSpec[0m started
+[32morg.scholarchain.core.config.ConfigLoaderSpec[0m: finished [90m0.03s[0m
+Test run [36morg.scholarchain.core.config.ConfigLoaderSpec[0m finished: 0 failed, 0 ignored, 13 total [90m0.031s[0m
+Test run [36morg.scholarchain.core.TimeWindowSpec[0m started
+[32morg.scholarchain.core.TimeWindowSpec[0m: finished [90m0.002s[0m
+Test run [36morg.scholarchain.core.TimeWindowSpec[0m finished: 0 failed, 0 ignored, 9 total [90m0.002s[0m
+Test run [36morg.scholarchain.core.ValidationSpec[0m started
+[32morg.scholarchain.core.ValidationSpec[0m: finished [90m0.104s[0m
+Test run [36morg.scholarchain.core.ValidationSpec[0m finished: 0 failed, 0 ignored, 227 total [90m0.104s[0m
+Test run [36morg.scholarchain.core.NullPrimitiveSpec[0m started
+[32morg.scholarchain.core.NullPrimitiveSpec[0m: finished [90m0.079s[0m
+Test run [36morg.scholarchain.core.NullPrimitiveSpec[0m finished: 0 failed, 0 ignored, 12 total [90m0.08s[0m
+Test run [36morg.scholarchain.core.PercentSpec[0m started
+[32morg.scholarchain.core.PercentSpec[0m: finished [90m0.005s[0m
+Test run [36morg.scholarchain.core.PercentSpec[0m finished: 0 failed, 0 ignored, 10 total [90m0.005s[0m
+Test run [36morg.scholarchain.core.NodeIdSpec[0m started
+[32morg.scholarchain.core.NodeIdSpec[0m: finished [90m0.008s[0m
+Test run [36morg.scholarchain.core.NodeIdSpec[0m finished: 0 failed, 0 ignored, 21 total [90m0.008s[0m
+Test run [36morg.scholarchain.core.PairOrderSpec[0m started
+[32morg.scholarchain.core.PairOrderSpec[0m: finished [90m0.001s[0m
+Test run [36morg.scholarchain.core.PairOrderSpec[0m finished: 0 failed, 0 ignored, 7 total [90m0.002s[0m
+Test run [36morg.scholarchain.core.CodecSpec[0m started
+[32morg.scholarchain.core.CodecSpec[0m: finished [90m0.012s[0m
+Test run [36morg.scholarchain.core.CodecSpec[0m finished: 0 failed, 0 ignored, 53 total [90m0.012s[0m
+Test run [36morg.scholarchain.core.ResolutionContractsSpec[0m started
+[32morg.scholarchain.core.ResolutionContractsSpec[0m: finished [90m0.033s[0m
+Test run [36morg.scholarchain.core.ResolutionContractsSpec[0m finished: 0 failed, 0 ignored, 27 total [90m0.033s[0m
+Test run [36morg.scholarchain.core.RorIdSpec[0m started
+[32morg.scholarchain.core.RorIdSpec[0m: finished [90m0.108s[0m
+Test run [36morg.scholarchain.core.RorIdSpec[0m finished: 0 failed, 0 ignored, 18 total [90m0.108s[0m
+Test run [36morg.scholarchain.core.config.HoconDocumentParserSpec[0m started
+[32morg.scholarchain.core.config.HoconDocumentParserSpec[0m: finished [90m0.11s[0m
+Test run [36morg.scholarchain.core.config.HoconDocumentParserSpec[0m finished: 0 failed, 0 ignored, 44 total [90m0.11s[0m
+Test run [36morg.scholarchain.core.NewContractsSpec[0m started
+[32morg.scholarchain.core.NewContractsSpec[0m: finished [90m0.006s[0m
+Test run [36morg.scholarchain.core.NewContractsSpec[0m finished: 0 failed, 0 ignored, 16 total [90m0.006s[0m
+Test run [36morg.scholarchain.core.DoiSpec[0m started
+[32morg.scholarchain.core.DoiSpec[0m: finished [90m0.006s[0m
+Test run [36morg.scholarchain.core.DoiSpec[0m finished: 0 failed, 0 ignored, 15 total [90m0.006s[0m
+Test run [36morg.scholarchain.core.config.ConfigResolverSpec[0m started
+[32morg.scholarchain.core.config.ConfigResolverSpec[0m: finished [90m0.053s[0m
+Test run [36morg.scholarchain.core.config.ConfigResolverSpec[0m finished: 0 failed, 0 ignored, 48 total [90m0.053s[0m
+Test run [36morg.scholarchain.core.ContractWireSpec[0m started
+[32morg.scholarchain.core.ContractWireSpec[0m: finished [90m0.005s[0m
+Test run [36morg.scholarchain.core.ContractWireSpec[0m finished: 0 failed, 0 ignored, 24 total [90m0.005s[0m
+Test run [36morg.scholarchain.entityresolution.review.CommittedSamplesQueueSpec[0m started
+[32morg.scholarchain.entityresolution.review.CommittedSamplesQueueSpec[0m: finished [90m0.742s[0m
+Test run [36morg.scholarchain.entityresolution.review.CommittedSamplesQueueSpec[0m finished: 0 failed, 0 ignored, 9 total [90m0.748s[0m
+Test run [36morg.scholarchain.entityresolution.IdRulesSpec[0m started
+[32morg.scholarchain.entityresolution.IdRulesSpec[0m: finished [90m0.01s[0m
+Test run [36morg.scholarchain.entityresolution.IdRulesSpec[0m finished: 0 failed, 0 ignored, 16 total [90m0.011s[0m
+Test run [36morg.scholarchain.entityresolution.CjkNameKeysSpec[0m started
+[32morg.scholarchain.entityresolution.CjkNameKeysSpec[0m: finished [90m0.012s[0m
+Test run [36morg.scholarchain.entityresolution.CjkNameKeysSpec[0m finished: 0 failed, 0 ignored, 20 total [90m0.012s[0m
+Test run [36morg.scholarchain.entityresolution.IntakeSpec[0m started
+[32morg.scholarchain.entityresolution.IntakeSpec[0m: finished [90m0.022s[0m
+Test run [36morg.scholarchain.entityresolution.IntakeSpec[0m finished: 0 failed, 0 ignored, 14 total [90m0.022s[0m
+Test run [36morg.scholarchain.entityresolution.review.SplitSpec[0m started
+[32morg.scholarchain.entityresolution.review.SplitSpec[0m: finished [90m0.04s[0m
+Test run [36morg.scholarchain.entityresolution.review.SplitSpec[0m finished: 0 failed, 0 ignored, 7 total [90m0.04s[0m
+Test run [36morg.scholarchain.entityresolution.NormalizationSpec[0m started
+[32morg.scholarchain.entityresolution.NormalizationSpec[0m: finished [90m0.007s[0m
+Test run [36morg.scholarchain.entityresolution.NormalizationSpec[0m finished: 0 failed, 0 ignored, 17 total [90m0.008s[0m
+Test run [36morg.scholarchain.entityresolution.PolicySpec[0m started
+[32morg.scholarchain.entityresolution.PolicySpec[0m: finished [90m0.012s[0m
+Test run [36morg.scholarchain.entityresolution.PolicySpec[0m finished: 0 failed, 0 ignored, 9 total [90m0.012s[0m
+Test run [36morg.scholarchain.entityresolution.ReviewerNameSpec[0m started
+[32morg.scholarchain.entityresolution.ReviewerNameSpec[0m: finished [90m0.001s[0m
+Test run [36morg.scholarchain.entityresolution.ReviewerNameSpec[0m finished: 0 failed, 0 ignored, 2 total [90m0.001s[0m
+Test run [36morg.scholarchain.entityresolution.review.CsvSpec[0m started
+[32morg.scholarchain.entityresolution.review.CsvSpec[0m: finished [90m0.001s[0m
+Test run [36morg.scholarchain.entityresolution.review.CsvSpec[0m finished: 0 failed, 0 ignored, 3 total [90m0.001s[0m
+Test run [36morg.scholarchain.entityresolution.GoldenVectorsSpec[0m started
+[32morg.scholarchain.entityresolution.GoldenVectorsSpec[0m: finished [90m0.011s[0m
+Test run [36morg.scholarchain.entityresolution.GoldenVectorsSpec[0m finished: 0 failed, 0 ignored, 3 total [90m0.011s[0m
+Test run [36morg.scholarchain.entityresolution.IndependenceSpec[0m started
+[32morg.scholarchain.entityresolution.IndependenceSpec[0m: finished [90m0.059s[0m
+Test run [36morg.scholarchain.entityresolution.IndependenceSpec[0m finished: 0 failed, 0 ignored, 12 total [90m0.059s[0m
+run run-0a9f00ee9bf37975ac7e52b131426b61: CREATED /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-p4-12272688099786700497/run-0a9f00ee9bf37975ac7e52b131426b61
+  RESEARCHER_IDENTITY input=95 accepted=1 rejected=2 unresolved=43 conflict=0 overflow=0 invalid=49
+  WORK input=38 accepted=0 rejected=0 unresolved=0 conflict=36 overflow=0 invalid=2
+  unattributedInvalid=0 reviewItems=79 manifestSha256=sha256:0d561da52e6448a9e82d943a1f23d023757dee4abdcd0246f3bb5859111a2ff3
+run run-0a9f00ee9bf37975ac7e52b131426b61: CREATED /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-p4-2731445865925349963/run-0a9f00ee9bf37975ac7e52b131426b61
+  RESEARCHER_IDENTITY input=95 accepted=1 rejected=2 unresolved=43 conflict=0 overflow=0 invalid=49
+  WORK input=38 accepted=0 rejected=0 unresolved=0 conflict=36 overflow=0 invalid=2
+  unattributedInvalid=0 reviewItems=79 manifestSha256=sha256:0d561da52e6448a9e82d943a1f23d023757dee4abdcd0246f3bb5859111a2ff3
+--phase4-match-candidates is required with Phase 4 input
+Test run [36morg.scholarchain.entityresolution.Phase4IntakeSpec[0m started
+[32morg.scholarchain.entityresolution.Phase4IntakeSpec[0m: finished [90m0.609s[0m
+Test run [36morg.scholarchain.entityresolution.Phase4IntakeSpec[0m finished: 0 failed, 0 ignored, 10 total [90m0.609s[0m
+froze 535 pairs to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-cr8261940630471709770/TEST-ONLY-split.json
+candidate-recall: refusing to write inside a review-queue directory
+candidate-recall written to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-cr8261940630471709770/out
+candidate-recall written to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-cr8261940630471709770/out
+Test run [36morg.scholarchain.entityresolution.review.CandidateRecallToolSpec[0m started
+[32morg.scholarchain.entityresolution.review.CandidateRecallToolSpec[0m: finished [90m0.225s[0m
+Test run [36morg.scholarchain.entityresolution.review.CandidateRecallToolSpec[0m finished: 0 failed, 0 ignored, 4 total [90m0.225s[0m
+Test run [36morg.scholarchain.entityresolution.PipelineSpec[0m started
+[32morg.scholarchain.entityresolution.PipelineSpec[0m: finished [90m0.013s[0m
+Test run [36morg.scholarchain.entityresolution.PipelineSpec[0m finished: 0 failed, 0 ignored, 26 total [90m0.014s[0m
+Test run [36morg.scholarchain.entityresolution.review.SourceRecordsSpec[0m started
+[32morg.scholarchain.entityresolution.review.SourceRecordsSpec[0m: finished [90m0.015s[0m
+Test run [36morg.scholarchain.entityresolution.review.SourceRecordsSpec[0m finished: 0 failed, 0 ignored, 3 total [90m0.015s[0m
+Test run [36morg.scholarchain.entityresolution.MetricsSpec[0m started
+[32morg.scholarchain.entityresolution.MetricsSpec[0m: finished [90m0.005s[0m
+Test run [36morg.scholarchain.entityresolution.MetricsSpec[0m finished: 0 failed, 0 ignored, 7 total [90m0.005s[0m
+scale: clusterer at bounds took 0.6 s, clusters=175168
+Test run [36morg.scholarchain.entityresolution.ScaleBoundsSpec[0m started
+[32morg.scholarchain.entityresolution.ScaleBoundsSpec[0m: finished [90m1.346s[0m
+Test run [36morg.scholarchain.entityresolution.ScaleBoundsSpec[0m finished: 0 failed, 0 ignored, 5 total [90m1.346s[0m
+Test run [36morg.scholarchain.entityresolution.review.PairBuilderSpec[0m started
+[32morg.scholarchain.entityresolution.review.PairBuilderSpec[0m: finished [90m0.004s[0m
+Test run [36morg.scholarchain.entityresolution.review.PairBuilderSpec[0m finished: 0 failed, 0 ignored, 9 total [90m0.004s[0m
+Test run [36morg.scholarchain.entityresolution.RepairRound2Spec[0m started
+[32morg.scholarchain.entityresolution.RepairRound2Spec[0m: finished [90m0.009s[0m
+Test run [36morg.scholarchain.entityresolution.RepairRound2Spec[0m finished: 0 failed, 0 ignored, 8 total [90m0.009s[0m
+Test run [36morg.scholarchain.entityresolution.NameParserSpec[0m started
+[32morg.scholarchain.entityresolution.NameParserSpec[0m: finished [90m0.002s[0m
+Test run [36morg.scholarchain.entityresolution.NameParserSpec[0m finished: 0 failed, 0 ignored, 12 total [90m0.002s[0m
+Test run [36morg.scholarchain.entityresolution.ClustererSpec[0m started
+[32morg.scholarchain.entityresolution.ClustererSpec[0m: finished [90m0.097s[0m
+Test run [36morg.scholarchain.entityresolution.ClustererSpec[0m finished: 0 failed, 0 ignored, 13 total [90m0.097s[0m
+run run-3ca7597d65f2616c55a06720096fc1e4: CREATED /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-cli-114052970300807270285/run-3ca7597d65f2616c55a06720096fc1e4
+  RESEARCHER_IDENTITY input=457 accepted=369 rejected=9 unresolved=75 conflict=4 overflow=0 invalid=0
+  WORK input=111 accepted=104 rejected=0 unresolved=0 conflict=7 overflow=0 invalid=0
+  unattributedInvalid=0 reviewItems=95 manifestSha256=sha256:dd777085d6c5cb73396d6d00a83369cc5d811c03db194e0854ea1db32ccba431
+run run-3ca7597d65f2616c55a06720096fc1e4: CREATED /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-cli-29015296782221823183/run-3ca7597d65f2616c55a06720096fc1e4
+  RESEARCHER_IDENTITY input=457 accepted=369 rejected=9 unresolved=75 conflict=4 overflow=0 invalid=0
+  WORK input=111 accepted=104 rejected=0 unresolved=0 conflict=7 overflow=0 invalid=0
+  unattributedInvalid=0 reviewItems=95 manifestSha256=sha256:dd777085d6c5cb73396d6d00a83369cc5d811c03db194e0854ea1db32ccba431
+usage error: real model providers are disabled; 'provider:bedrock' is not available (no provider is implemented)
+Test run [36morg.scholarchain.entityresolution.EndToEndSpec[0m started
+[32morg.scholarchain.entityresolution.EndToEndSpec[0m: finished [90m1.454s[0m
+Test run [36morg.scholarchain.entityresolution.EndToEndSpec[0m finished: 0 failed, 0 ignored, 19 total [90m1.454s[0m
+Test run [36morg.scholarchain.entityresolution.review.LabelFileSpec[0m started
+[32morg.scholarchain.entityresolution.review.LabelFileSpec[0m: finished [90m0.003s[0m
+Test run [36morg.scholarchain.entityresolution.review.LabelFileSpec[0m finished: 0 failed, 0 ignored, 8 total [90m0.003s[0m
+Test run [36morg.scholarchain.entityresolution.FeaturesSpec[0m started
+[32morg.scholarchain.entityresolution.FeaturesSpec[0m: finished [90m0.005s[0m
+Test run [36morg.scholarchain.entityresolution.FeaturesSpec[0m finished: 0 failed, 0 ignored, 18 total [90m0.005s[0m
+froze 535 pairs to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-eval13704082643693895957/TEST-ONLY-split.json
+run run-3ca7597d65f2616c55a06720096fc1e4: CREATED /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-eval13704082643693895957/run-out/run-3ca7597d65f2616c55a06720096fc1e4
+  RESEARCHER_IDENTITY input=457 accepted=369 rejected=9 unresolved=75 conflict=4 overflow=0 invalid=0
+  WORK input=111 accepted=104 rejected=0 unresolved=0 conflict=7 overflow=0 invalid=0
+  unattributedInvalid=0 reviewItems=95 manifestSha256=sha256:dd777085d6c5cb73396d6d00a83369cc5d811c03db194e0854ea1db32ccba431
+evaluation written to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-eval13704082643693895957/eval-2 (evaluation-report.json, predictions.jsonl)
+evaluation written to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-eval13704082643693895957/eval-1 (evaluation-report.json, predictions.jsonl)
+evaluation written to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-eval13704082643693895957/eval-1 (evaluation-report.json, predictions.jsonl)
+evaluate: refused: HELD_OUT labels are never used for threshold or rule tuning; use --sensitivity-partition CALIBRATION
+evaluate: refusing to write inside a review-queue directory
+evaluate: label file has 535 rejected rows; fix them first (validate-labels)
+evaluate: split check failed: label file changed since the split was frozen; labels recorded in the manifest differ from the label file: pair-002d9c128f063ff059444a364429672f
+run run-dd15e034305100d919c5d702c664068d: CREATED /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-eval13704082643693895957/sub-run/run-dd15e034305100d919c5d702c664068d
+  RESEARCHER_IDENTITY input=50 accepted=40 rejected=1 unresolved=9 conflict=0 overflow=0 invalid=0
+  WORK input=0 accepted=0 rejected=0 unresolved=0 conflict=0 overflow=0 invalid=0
+  unattributedInvalid=0 reviewItems=9 manifestSha256=sha256:1cbd5c5781613270d55a531228f4d5b99aa2a3eeae34a5e244c866697ee55de3
+evaluate: run was made from a different queue (run input sha256 d2d7a0b5499178c97f7673e6b43ecb26833c72f7af3136b448b1ca1d23a2eb75, queue 3accd9678837ec816267b941e9298edc41320cdba390f1a0eea0535a11f9bbae)
+evaluation written to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-eval13704082643693895957/eval-o (evaluation-report.json, predictions.jsonl)
+evaluate: refusing to overwrite different existing file(s): evaluation-report.json
+Test run [36morg.scholarchain.entityresolution.review.EvaluationSpec[0m started
+[32morg.scholarchain.entityresolution.review.EvaluationSpec[0m: finished [90m0.611s[0m
+Test run [36morg.scholarchain.entityresolution.review.EvaluationSpec[0m finished: 0 failed, 0 ignored, 12 total [90m0.612s[0m
+froze 200 pairs (34 independent components) to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-batch8177950378607128041; shortfalls: 5
+froze 200 pairs (34 independent components) to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-batch8177950378607128041; shortfalls: 5
+freeze-batch: refusing to overwrite a different frozen batch file: batch-labeling-sheet.csv, batch-labels-template.csv, batch-manifest.json
+Test run [36morg.scholarchain.entityresolution.review.BatchSpec[0m started
+[32morg.scholarchain.entityresolution.review.BatchSpec[0m: finished [90m0.122s[0m
+Test run [36morg.scholarchain.entityresolution.review.BatchSpec[0m finished: 0 failed, 0 ignored, 8 total [90m0.122s[0m
+Test run [36morg.scholarchain.entityresolution.AdjudicationSpec[0m started
+[32morg.scholarchain.entityresolution.AdjudicationSpec[0m: finished [90m0.072s[0m
+Test run [36morg.scholarchain.entityresolution.AdjudicationSpec[0m finished: 0 failed, 0 ignored, 23 total [90m0.072s[0m
+Test run [36morg.scholarchain.entityresolution.QueueIdentifierKindsSpec[0m started
+[32morg.scholarchain.entityresolution.QueueIdentifierKindsSpec[0m: finished [90m0.007s[0m
+Test run [36morg.scholarchain.entityresolution.QueueIdentifierKindsSpec[0m finished: 0 failed, 0 ignored, 3 total [90m0.007s[0m
+Test run [36morg.scholarchain.entityresolution.review.TextNormSpec[0m started
+[32morg.scholarchain.entityresolution.review.TextNormSpec[0m: finished [90m0.0s[0m
+Test run [36morg.scholarchain.entityresolution.review.TextNormSpec[0m finished: 0 failed, 0 ignored, 5 total [90m0.0s[0m
+froze 200 pairs (34 independent components) to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-n28699280975729000640; shortfalls: 5
+froze 535 pairs to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-n416800305811392512652/TEST-ONLY-split.json
+labels recorded in the manifest differ from the label file: pair-002d9c128f063ff059444a364429672f
+split verified: no leakage, hashes match
+wrote 5 files to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-n68980324345136417233; main pairs 568
+wrote 5 files to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-n68980324345136417233; main pairs 568
+queue: refusing to overwrite: batch-manifest.json binds queue 0000000000000000000000000000000000000000000000000000000000000000; the new queue hash is 3accd9678837ec816267b941e9298edc41320cdba390f1a0eea0535a11f9bbae. Use --force-regenerate (recorded in regeneration-log.jsonl) only before any label exists.
+wrote 5 files to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-n68980324345136417233; main pairs 568
+queue: refusing to overwrite: split-manifest.json binds queue 1111111111111111111111111111111111111111111111111111111111111111; the new queue hash is 3accd9678837ec816267b941e9298edc41320cdba390f1a0eea0535a11f9bbae. Use --force-regenerate (recorded in regeneration-log.jsonl) only before any label exists.
+Test run [36morg.scholarchain.entityresolution.review.RepairRound2ReviewSpec[0m started
+[32morg.scholarchain.entityresolution.review.RepairRound2ReviewSpec[0m: finished [90m0.512s[0m
+Test run [36morg.scholarchain.entityresolution.review.RepairRound2ReviewSpec[0m finished: 0 failed, 0 ignored, 6 total [90m0.512s[0m
+Test run [36morg.scholarchain.entityresolution.ClustererRepairSpec[0m started
+[32morg.scholarchain.entityresolution.ClustererRepairSpec[0m: finished [90m0.002s[0m
+Test run [36morg.scholarchain.entityresolution.ClustererRepairSpec[0m finished: 0 failed, 0 ignored, 10 total [90m0.002s[0m
+usage error: the task policies have llm.enabled=false; pass --llm-policy-override to run an adjudicator anyway
+run run-cd9009e8e17da535eae725f69e6b2bbe: CREATED /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-llm-115752318255150399317/run-cd9009e8e17da535eae725f69e6b2bbe
+  RESEARCHER_IDENTITY input=457 accepted=369 rejected=9 unresolved=75 conflict=4 overflow=0 invalid=0
+  WORK input=111 accepted=104 rejected=0 unresolved=0 conflict=7 overflow=0 invalid=0
+  unattributedInvalid=0 reviewItems=95 manifestSha256=sha256:158c4606cd2549ac8e1d02acbc1daf6cadb0740c81b194632edc336e236bb30a
+Test run [36morg.scholarchain.entityresolution.ResolverRepairSpec[0m started
+[32morg.scholarchain.entityresolution.ResolverRepairSpec[0m: finished [90m0.172s[0m
+Test run [36morg.scholarchain.entityresolution.ResolverRepairSpec[0m finished: 0 failed, 0 ignored, 11 total [90m0.172s[0m
+Test run [36morg.scholarchain.hadoop.RepairPassSpec[0m started
+[32morg.scholarchain.hadoop.RepairPassSpec[0m: finished [90m1.301s[0m
+Test run [36morg.scholarchain.hadoop.RepairPassSpec[0m finished: 0 failed, 0 ignored, 31 total [90m1.305s[0m
+Test run [36morg.scholarchain.hadoop.SamplesLogicSpec[0m started
+[32morg.scholarchain.hadoop.SamplesLogicSpec[0m: finished [90m0.184s[0m
+Test run [36morg.scholarchain.hadoop.SamplesLogicSpec[0m finished: 0 failed, 0 ignored, 9 total [90m0.185s[0m
+Test run [36morg.scholarchain.hadoop.EdgeCasesSpec[0m started
+[32morg.scholarchain.hadoop.EdgeCasesSpec[0m: finished [90m0.063s[0m
+Test run [36morg.scholarchain.hadoop.EdgeCasesSpec[0m finished: 0 failed, 0 ignored, 13 total [90m0.063s[0m
+Test run [36morg.scholarchain.hadoop.IdentifierJoinLogicSpec[0m started
+[32morg.scholarchain.hadoop.IdentifierJoinLogicSpec[0m: finished [90m0.022s[0m
+Test run [36morg.scholarchain.hadoop.IdentifierJoinLogicSpec[0m finished: 0 failed, 0 ignored, 11 total [90m0.022s[0m
+Test run [36morg.scholarchain.hadoop.BoundedInputSpec[0m started
+[32morg.scholarchain.hadoop.BoundedInputSpec[0m: finished [90m0.541s[0m
+Test run [36morg.scholarchain.hadoop.BoundedInputSpec[0m finished: 0 failed, 0 ignored, 8 total [90m0.541s[0m
+Test run [36morg.scholarchain.hadoop.BlockingLogicSpec[0m started
+[32morg.scholarchain.hadoop.BlockingLogicSpec[0m: finished [90m2.088s[0m
+Test run [36morg.scholarchain.hadoop.BlockingLogicSpec[0m finished: 0 failed, 0 ignored, 17 total [90m2.089s[0m
+Test run [36morg.scholarchain.hadoop.PairExpansionSpec[0m started
+[32morg.scholarchain.hadoop.PairExpansionSpec[0m: finished [90m0.005s[0m
+Test run [36morg.scholarchain.hadoop.PairExpansionSpec[0m finished: 0 failed, 0 ignored, 7 total [90m0.005s[0m
+SAMPLE-RUN observed: {"maxTeamSize":9,"largestPairExpansion":36,"largestEmittedPairsForOneWork":36,"largestBlockingGroup":{"size":4,"blockType":"NAME_INITIALS","blockKey":"borriello|g"},"oversizedBlocks":0,"peakBufferedMembersInOneReducer":4}
+SAMPLE-RUN conflicts by kind: (SAME_MENTION_DIFFERENT_IDS,2), (same-id-different-content:teams,40), (same-id-different-content:venues,1)
+SAMPLE-RUN identifier conflicts: 
+SAMPLE-RUN counters: {"dblp-extract":{"ACCEPTED":73,"CONFLICT":1,"DBLPNOTE_STUB":3,"DUPLICATE":49,"EDITORS_NOT_AUTHORS":25,"EVIDENCE_EMITTED":2,"INPUT_RECORDS":76,"MENTIONS_EMITTED":187,"REJECTED":3,"VENUES_EMITTED":5,"WORKS_EMITTED":73},"source-normalize":{"ACCEPTED":115,"AUTHOR_ENRICHMENT_EMITTED":30,"DOI_INVALID":4,"DUPLICATE":1218,"EVIDENCE_EMITTED":452,"INPUT_RECORDS":113,"INSTITUTIONS_EMITTED":239,"MENTIONS_EMITTED":313,"ROR_NORMALIZED":448,"TOPICS_EMITTED":101,"VENUES_EMITTED":28,"WORKS_EMITTED":85,"WORK_TOPIC_LINKS_EMITTED":120},"identifier-join":{"ACCEPTED":427,"CONFLICT":2,"IDENTIFIER_KEYS_SEEN":710,"IDENTIFIER_KEYS_SINGLETON":742,"IDENTIFIER_LINKS_EMITTED":121,"INPUT_RECORDS":427},"team-pair":{"AUTHOR_PAPERS_EMITTED":220,"CROSS_SOURCE_WORK":40,"EMITTED_PAIRS":370,"EMPTY_TEAM":14,"INPUT_RECORDS":158,"SELECTED_WORKS_EMITTED":86,"TEAMS_EMITTED":72},"blocking":{"ACCEPTED":86,"BLOCKING_KEYS_EMITTED":1446,"BLOCKS_SEEN":1278,"BLOCK_MEMBERS":1446,"BLOCK_SINGLETON":1124,"INPUT_RECORDS":86,"MATCH_CANDIDATES_EMITTED":133,"PAIR_DEDUP_SKIPPED":52}}
+Test run [36morg.scholarchain.hadoop.PipelineSpec[0m started
+[32morg.scholarchain.hadoop.PipelineSpec[0m: finished [90m10.402s[0m
+Test run [36morg.scholarchain.hadoop.PipelineSpec[0m finished: 0 failed, 0 ignored, 13 total [90m10.402s[0m
+Test run [36morg.scholarchain.hadoop.GroupResolverSpec[0m started
+[32morg.scholarchain.hadoop.GroupResolverSpec[0m: finished [90m0.016s[0m
+Test run [36morg.scholarchain.hadoop.GroupResolverSpec[0m finished: 0 failed, 0 ignored, 9 total [90m0.016s[0m
+Test run [36morg.scholarchain.hadoop.RunConfigSpec[0m started
+[32morg.scholarchain.hadoop.RunConfigSpec[0m: finished [90m0.004s[0m
+Test run [36morg.scholarchain.hadoop.RunConfigSpec[0m finished: 0 failed, 0 ignored, 8 total [90m0.004s[0m
+Test run [36morg.scholarchain.hadoop.EnrichmentLinksSpec[0m started
+[32morg.scholarchain.hadoop.EnrichmentLinksSpec[0m: finished [90m0.034s[0m
+Test run [36morg.scholarchain.hadoop.EnrichmentLinksSpec[0m finished: 0 failed, 0 ignored, 8 total [90m0.034s[0m
+Test run [36morg.scholarchain.hadoop.TextNormSpec[0m started
+[32morg.scholarchain.hadoop.TextNormSpec[0m: finished [90m0.003s[0m
+Test run [36morg.scholarchain.hadoop.TextNormSpec[0m finished: 0 failed, 0 ignored, 9 total [90m0.003s[0m
+Test run [36morg.scholarchain.hadoop.XmlRecordInputFormatSpec[0m started
+[32morg.scholarchain.hadoop.XmlRecordInputFormatSpec[0m: finished [90m0.567s[0m
+Test run [36morg.scholarchain.hadoop.XmlRecordInputFormatSpec[0m finished: 0 failed, 0 ignored, 6 total [90m0.567s[0m
+Test run [36morg.scholarchain.hadoop.MapReduceHarnessSpec[0m started
+[32morg.scholarchain.hadoop.MapReduceHarnessSpec[0m: finished [90m2.784s[0m
+Test run [36morg.scholarchain.hadoop.MapReduceHarnessSpec[0m finished: 0 failed, 0 ignored, 12 total [90m2.784s[0m
+Test run [36morg.scholarchain.hadoop.StageBJobsSpec[0m started
+[32morg.scholarchain.hadoop.StageBJobsSpec[0m: finished [90m0.008s[0m
+Test run [36morg.scholarchain.hadoop.StageBJobsSpec[0m finished: 0 failed, 0 ignored, 5 total [90m0.008s[0m
+Test run [36morg.scholarchain.hadoop.LocalJobRunnerSpec[0m started
+[32morg.scholarchain.hadoop.LocalJobRunnerSpec[0m: finished [90m19.83s[0m
+Test run [36morg.scholarchain.hadoop.LocalJobRunnerSpec[0m finished: 0 failed, 0 ignored, 3 total [90m19.83s[0m
+Test run [36morg.scholarchain.hadoop.IdentifiersSpec[0m started
+[32morg.scholarchain.hadoop.IdentifiersSpec[0m: finished [90m0.003s[0m
+Test run [36morg.scholarchain.hadoop.IdentifiersSpec[0m finished: 0 failed, 0 ignored, 7 total [90m0.003s[0m
+Test run [36morg.scholarchain.hadoop.XmlRecordScannerSpec[0m started
+[32morg.scholarchain.hadoop.XmlRecordScannerSpec[0m: finished [90m0.298s[0m
+Test run [36morg.scholarchain.hadoop.XmlRecordScannerSpec[0m finished: 0 failed, 0 ignored, 16 total [90m0.298s[0m
+Test run [36morg.scholarchain.hadoop.DblpRecordParserSpec[0m started
+[32morg.scholarchain.hadoop.DblpRecordParserSpec[0m: finished [90m0.007s[0m
+Test run [36morg.scholarchain.hadoop.DblpRecordParserSpec[0m finished: 0 failed, 0 ignored, 9 total [90m0.007s[0m
+Test run [36morg.scholarchain.hadoop.CjkBlockingSpec[0m started
+[32morg.scholarchain.hadoop.CjkBlockingSpec[0m: finished [90m0.719s[0m
+Test run [36morg.scholarchain.hadoop.CjkBlockingSpec[0m finished: 0 failed, 0 ignored, 14 total [90m0.719s[0m
+Test run [36morg.scholarchain.hadoop.TeamLogicSpec[0m started
+[32morg.scholarchain.hadoop.TeamLogicSpec[0m: finished [90m0.117s[0m
+Test run [36morg.scholarchain.hadoop.TeamLogicSpec[0m finished: 0 failed, 0 ignored, 18 total [90m0.117s[0m
+Test run [36morg.scholarchain.hadoop.CjkGoldenParitySpec[0m started
+[32morg.scholarchain.hadoop.CjkGoldenParitySpec[0m: finished [90m0.001s[0m
+Test run [36morg.scholarchain.hadoop.CjkGoldenParitySpec[0m finished: 0 failed, 0 ignored, 28 total [90m0.002s[0m
+Test run [36morg.scholarchain.adversarial.er.ErPositionAndIdAdversarialSpec[0m started
+[32morg.scholarchain.adversarial.er.ErPositionAndIdAdversarialSpec[0m: finished [90m0.184s[0m
+Test run [36morg.scholarchain.adversarial.er.ErPositionAndIdAdversarialSpec[0m finished: 0 failed, 0 ignored, 16 total [90m0.19s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.GiantTeamSpec[0m started
+[32morg.scholarchain.hadoop.adversarial.GiantTeamSpec[0m: finished [90m3.831s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.GiantTeamSpec[0m finished: 0 failed, 0 ignored, 22 total [90m3.831s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.MissingFieldSpec[0m started
+[32morg.scholarchain.hadoop.adversarial.MissingFieldSpec[0m: finished [90m0.13s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.MissingFieldSpec[0m finished: 0 failed, 0 ignored, 74 total [90m0.13s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.XmlAdversarialSpec[0m started
+[32morg.scholarchain.hadoop.adversarial.XmlAdversarialSpec[0m: finished [90m133.063s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.XmlAdversarialSpec[0m finished: 0 failed, 0 ignored, 49 total [90m133.063s[0m
+Test run [36morg.scholarchain.adversarial.er.ErIdentifierAdversarialSpec[0m started
+[32morg.scholarchain.adversarial.er.ErIdentifierAdversarialSpec[0m: finished [90m0.03s[0m
+Test run [36morg.scholarchain.adversarial.er.ErIdentifierAdversarialSpec[0m finished: 0 failed, 0 ignored, 15 total [90m0.03s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.CrossModuleSpec[0m started
+[32morg.scholarchain.hadoop.adversarial.CrossModuleSpec[0m: finished [90m10.097s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.CrossModuleSpec[0m finished: 0 failed, 0 ignored, 10 total [90m10.097s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.UnicodeAdversarialSpec[0m started
+[32morg.scholarchain.hadoop.adversarial.UnicodeAdversarialSpec[0m: finished [90m0.015s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.UnicodeAdversarialSpec[0m finished: 0 failed, 0 ignored, 21 total [90m0.015s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.CommonNameSpec[0m started
+[32morg.scholarchain.hadoop.adversarial.CommonNameSpec[0m: finished [90m6.932s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.CommonNameSpec[0m finished: 0 failed, 0 ignored, 7 total [90m6.932s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.DuplicateIdSpec[0m started
+[32morg.scholarchain.hadoop.adversarial.DuplicateIdSpec[0m: finished [90m2.188s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.DuplicateIdSpec[0m finished: 0 failed, 0 ignored, 14 total [90m2.188s[0m
+Test run [36morg.scholarchain.adversarial.er.ErDecisionAdversarialSpec[0m started
+[32morg.scholarchain.adversarial.er.ErDecisionAdversarialSpec[0m: finished [90m0.012s[0m
+Test run [36morg.scholarchain.adversarial.er.ErDecisionAdversarialSpec[0m finished: 0 failed, 0 ignored, 20 total [90m0.012s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.DefectsSpec[0m started
+[32morg.scholarchain.hadoop.adversarial.DefectsSpec[0m: finished [90m52.586s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.DefectsSpec[0m finished: 0 failed, 0 ignored, 9 total [90m52.586s[0m
+[info] Passed: Total 632, Failed 0, Errors 0, Passed 632
+[info] Passed: Total 332, Failed 0, Errors 0, Passed 332
+[info] Passed: Total 261, Failed 0, Errors 0, Passed 261
+[info] Passed: Total 257, Failed 0, Errors 0, Passed 257
+[success] Total time: 256 s (0:04:16.0), completed Nov 6, 2026, 6:28:39 AM
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project project from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+Test run [36mVersionLedgerSpec[0m started
+[32mVersionLedgerSpec[0m: finished [90m0.117s[0m
+Test run [36mVersionLedgerSpec[0m finished: 0 failed, 0 ignored, 83 total [90m0.125s[0m
+[info] Passed: Total 83, Failed 0, Errors 0, Passed 83
+[success] Total time: 1 s, completed Nov 6, 2026, 6:28:40 AM
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] Recorded passing gate: /Users/ktran/Documents/GitHub/ScholarChain1/.claude/.last-test-run
+EXIT=0
+# tree-id after: 372fb883967b92f1ed11520ef68d16db98142c24606dafb4f8f6beb3567be527

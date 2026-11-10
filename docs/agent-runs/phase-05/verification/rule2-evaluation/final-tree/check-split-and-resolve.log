@@ -1,0 +1,7 @@
+labelValidatorVersion: review-label-validator/1
+split verified: no leakage, hashes match
+[success] Total time: 1 s, completed Nov 10, 2026, 4:27:39 PM
+run run-0109b636da94fba846cb97d3dc893c64: CREATED /private/tmp/claude-501/-Users-ktran-Documents-GitHub-ScholarChain1/03d3809f-a2ce-45ba-875a-bcd276e08c01/scratchpad/final-resolve/run-0109b636da94fba846cb97d3dc893c64
+  RESEARCHER_IDENTITY input=516 accepted=369 rejected=19 unresolved=123 conflict=5 overflow=0 invalid=0
+  WORK input=135 accepted=104 rejected=3 unresolved=3 conflict=25 overflow=0 invalid=0
+  unattributedInvalid=0 reviewItems=163 manifestSha256=sha256:661a5b8a4f62e7a7089547423437d899797c8132b4ab0866288da6c61a6f43af

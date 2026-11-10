@@ -51,6 +51,10 @@ object SchemaVersions {
   val AnswerClaim: SchemaVersion = only("answer-claim-v1")
   val AnswerResponse: SchemaVersion = only("answer-response-v1")
 
+  /** Phase 5 entity-resolution contracts. `MatchDecision` (`match-decision-v1`) is unchanged. */
+  val ResolutionDecision: SchemaVersion = only("resolution-decision-v1")
+  val CanonicalLink: SchemaVersion = only("canonical-link-v1")
+
   /** Version of the configuration file format (`schemaVersion` at the root of a config file). */
   val Config: SchemaVersion = only("config-v1")
 
@@ -79,4 +83,12 @@ object SchemaVersions {
     AnswerResponse,
     Config
   )
+
+  /** Contracts added after the Phase 3 set in `all`. Kept apart so that `all` (which the Hadoop
+    * pipeline folds into its producer versions and run IDs) is unchanged for Phase 4 outputs.
+    */
+  val resolution: Vector[SchemaVersion] = Vector(ResolutionDecision, CanonicalLink)
+
+  /** Every known contract version: `all` plus `resolution`. */
+  val allKnown: Vector[SchemaVersion] = all ++ resolution
 }

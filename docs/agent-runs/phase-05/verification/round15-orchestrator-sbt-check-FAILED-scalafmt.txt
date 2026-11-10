@@ -1,0 +1,25 @@
+# round 15 ORCH-RAN sbt check; 2026-11-07T01:17:04Z; HEAD d8d3bff; after consolidated v7 bump (er-resolve/7, er-evaluation/4, er-candidate-recall/3), hadoop --output fix, D1-D4 repairs, adversarial suites, docs refresh
+# command: sbt check   (fingerprint script: sha256 of sorted per-file sha256 over modules tests build.sbt project datasets docs/entity-resolution.md, excl target/.bsp/.cache)
+tree-before 1819bf376313e4fbd62015943e9bca5a7526179565f158d960abe55c2f7e1573
+4dc682daa709b40c05645a1165d9d0fd136c3a6b68692c413c3224dd4d5371d0  modules/entity-resolution/review-queue/batch-labeling-sheet.csv
+5678da85103ba2aad81fc98a3871be79db00adf6bcfbe1ab63fe45fd903f39be  modules/entity-resolution/review-queue/batch-labels-template.csv
+80dc698fbe9200a6c26c238339d15c0a722109597786f6da39446c043b4ee65e  modules/entity-resolution/review-queue/batch-manifest.json
+5b4352d27b9d0ce98810fe1bdc75767be888f8be59c6bbdd40f5e896aa6cd6f8  modules/entity-resolution/review-queue/labels-template.csv
+04b45feb64ab261a59e1e2fc7f4d5e42dd9a9b695c3cdb72df21af3249f23645  modules/entity-resolution/review-queue/regeneration-log.jsonl
+092b1bff0804b127e9ceb223c73dcd7d377aa005e8a2188b5531627b52b6c439  modules/entity-resolution/review-queue/review-queue-manifest.json
+72e66961464c9b86f2888a116255c7e7b6e246e1dedbc41ed12b4e80d37a80db  modules/entity-resolution/review-queue/review-queue-synthetic-excluded.jsonl
+07c893309520da22e7dfc93063daba3edea7fd0ee96bd1788c68906a352836b3  modules/entity-resolution/review-queue/review-queue.jsonl
+ab81f1539c27a846e751aa21733e4f9c55c9ce1e0962076f482b5b1df57e006f  modules/entity-resolution/review-queue/review-sheet.csv
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[warn] scalafmt: /Users/ktran/Documents/GitHub/ScholarChain1/modules/hadoop: 1 files aren't formatted properly:
+[warn] src/main/scala/org/scholarchain/hadoop/Phase4JsonlExport.scala
+[error] scalafmt: 1 files must be formatted (/Users/ktran/Documents/GitHub/ScholarChain1/modules/hadoop)
+[error] (hadoop / Compile / scalafmtCheck) scalafmt: 1 files must be formatted (/Users/ktran/Documents/GitHub/ScholarChain1/modules/hadoop)
+[error] Total time: 1 s, completed Nov 6, 2026, 7:17:07 PM
+SBT_EXIT_STATUS=1
+tree-after 1819bf376313e4fbd62015943e9bca5a7526179565f158d960abe55c2f7e1573
+# end 2026-11-07T01:17:07Z

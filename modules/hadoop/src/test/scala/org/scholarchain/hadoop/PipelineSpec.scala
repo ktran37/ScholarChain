@@ -436,4 +436,25 @@ class PipelineSpec extends munit.FunSuite {
     assertNotEquals(current, withVersions(versions.updated("pipeline", "hadoop-pipeline/1")))
     assertEquals(current, withVersions(versions.toVector.reverse.toMap))
   }
+
+  test(
+    "F7: blocking rule version is hadoop-blocking/2, features unchanged, and it is in the run id"
+  ) {
+    assertEquals(BlockingLogic.RuleVersion, "hadoop-blocking/2")
+    assertEquals(BlockingLogic.FeatureVersion, "blocking-features-v1")
+    assertEquals(PipelineDriver.ProducerVersions("rule.blocking"), "hadoop-blocking/2")
+    val conf = new Configuration()
+    val base = config(Paths.get("/tmp/f7-bump"), 1)
+    val current = PipelineDriver.deriveRunId(conf, base, 1).toOption.get
+    val old = PipelineDriver
+      .deriveRunIdForProducer(
+        conf,
+        base,
+        1,
+        PipelineDriver.ProducerVersions.updated("rule.blocking", "hadoop-blocking/1")
+      )
+      .toOption
+      .get
+    assertNotEquals(current, old)
+  }
 }

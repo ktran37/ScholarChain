@@ -1,0 +1,14 @@
+{
+  "modules/entity-resolution/review-queue/labels-template.csv": "5b4352d27b9d0ce98810fe1bdc75767be888f8be59c6bbdd40f5e896aa6cd6f8",
+  "modules/entity-resolution/review-queue/regeneration-log.jsonl": "04b45feb64ab261a59e1e2fc7f4d5e42dd9a9b695c3cdb72df21af3249f23645",
+  "modules/entity-resolution/review-queue/review-queue-manifest.json": "092b1bff0804b127e9ceb223c73dcd7d377aa005e8a2188b5531627b52b6c439",
+  "modules/entity-resolution/review-queue/batch-labeling-sheet.csv": "4dc682daa709b40c05645a1165d9d0fd136c3a6b68692c413c3224dd4d5371d0",
+  "modules/entity-resolution/review-queue/review-queue.jsonl": "07c893309520da22e7dfc93063daba3edea7fd0ee96bd1788c68906a352836b3",
+  "modules/entity-resolution/review-queue/review-queue-synthetic-excluded.jsonl": "72e66961464c9b86f2888a116255c7e7b6e246e1dedbc41ed12b4e80d37a80db",
+  "modules/entity-resolution/review-queue/review-sheet.csv": "ab81f1539c27a846e751aa21733e4f9c55c9ce1e0962076f482b5b1df57e006f",
+  "modules/entity-resolution/review-queue/batch-labels-template.csv": "5678da85103ba2aad81fc98a3871be79db00adf6bcfbe1ab63fe45fd903f39be",
+  "modules/entity-resolution/review-queue/batch-manifest.json": "80dc698fbe9200a6c26c238339d15c0a722109597786f6da39446c043b4ee65e",
+  "datasets/samples/openalex/openalex-works-sample.jsonl": "85000b9d01ab4acd4debf793ef480c6746e9c13550d31a72c2d9cd8c04830f75",
+  "datasets/samples/dblp/dblp-2026-11-01-sample.xml": "7c74327ae5b507746a8ce5cb5a5cb0795540ce21228063bc68aa50f1cc4a27e8",
+  "datasets/samples/crossref/crossref-works-sample.jsonl": "fff0caf73f83d782535f968a281277b46264e73ccdbe228726720ffe2b035db6"
+}

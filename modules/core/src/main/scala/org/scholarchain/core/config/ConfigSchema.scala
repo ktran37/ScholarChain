@@ -114,6 +114,7 @@ object ConfigSchema {
     field("entityResolution.rejectThreshold", Decimal),
     field("entityResolution.llmBandMin", Decimal),
     field("entityResolution.llmBandMax", Decimal),
+    field("entityResolution.maxEvidencePerDecision", Integer),
     field("graph.policyVersion", Text),
     field("graph.windows", Windows),
     field("bridge.algorithm", Text),

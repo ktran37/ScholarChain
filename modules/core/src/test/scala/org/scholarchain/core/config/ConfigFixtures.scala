@@ -35,7 +35,8 @@ object ConfigFixtures {
       |    "acceptThreshold": 0.93,
       |    "rejectThreshold": 0.35,
       |    "llmBandMin": 0.65,
-      |    "llmBandMax": 0.93
+      |    "llmBandMax": 0.93,
+      |    "maxEvidencePerDecision": 64
       |  },
       |  "graph": {
       |    "policyVersion": "coauthor-v1",
@@ -77,7 +78,7 @@ object ConfigFixtures {
         "topic-institution-summary-v1"
       )
     ),
-    entityResolution = EntityResolutionConfig("er-v1", 0.93, 0.35, 0.65, 0.93),
+    entityResolution = EntityResolutionConfig("er-v1", 0.93, 0.35, 0.65, 0.93, 64),
     graph = GraphConfig("coauthor-v1", Vector(TimeWindow(2000, 2005), TimeWindow(2006, 2010))),
     bridge = BridgeConfig("approxBetweenness", 64, 10, 42L),
     retrieval = RetrievalConfig(100, 50, 12000, "fusion-v1"),

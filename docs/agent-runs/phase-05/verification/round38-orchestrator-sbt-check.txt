@@ -1,0 +1,1206 @@
+# round 38 ORCH-RAN sbt check; 2026-11-07T22:40:39Z; HEAD d8d3bff; after round-20 fixes (Claude Engineer gap closed: engineer, updater, responder role words; README and comment fixes; docs wording); tree idle
+# command: sbt check  (exit captured by direct assignment, no pipe)
+tree-before e54cb45e86a43d29f5a204e5c94c0decf8362713d8082aa306f29d9afd5fcf4b
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] scalafmt: Checking 1 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1/modules/entity-resolution)...
+[info] scalafmt: Checking 1 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1/modules/entity-resolution)...
+[success] Total time: 1 s, completed Nov 7, 2026, 4:40:42 PM
+[info] scalafmt: Checking 4 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1)...
+[info] scalafmt: Checking 2 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1)...
+[success] Total time: 0 s, completed Nov 7, 2026, 4:40:43 PM
+[success] Total time: 1 s, completed Nov 7, 2026, 4:40:44 PM
+Test run org.scholarchain.core.PairPositionSpec started
+org.scholarchain.core.PairPositionSpec: finished 0.092s
+Test run org.scholarchain.core.PairPositionSpec finished: 0 failed, 0 ignored, 3 total 0.101s
+Test run org.scholarchain.core.MatchCandidateSpec started
+org.scholarchain.core.MatchCandidateSpec: finished 0.033s
+Test run org.scholarchain.core.MatchCandidateSpec finished: 0 failed, 0 ignored, 26 total 0.033s
+Test run org.scholarchain.core.StableIdsSpec started
+org.scholarchain.core.StableIdsSpec: finished 0.032s
+Test run org.scholarchain.core.StableIdsSpec finished: 0 failed, 0 ignored, 44 total 0.032s
+Test run org.scholarchain.core.LocaleSpec started
+org.scholarchain.core.LocaleSpec: finished 0.007s
+Test run org.scholarchain.core.LocaleSpec finished: 0 failed, 0 ignored, 5 total 0.007s
+Test run org.scholarchain.core.config.ConfigSchemaSpec started
+org.scholarchain.core.config.ConfigSchemaSpec: finished 0.007s
+Test run org.scholarchain.core.config.ConfigSchemaSpec finished: 0 failed, 0 ignored, 7 total 0.007s
+Test run org.scholarchain.core.AuthorPositionSpec started
+org.scholarchain.core.AuthorPositionSpec: finished 0.005s
+Test run org.scholarchain.core.AuthorPositionSpec finished: 0 failed, 0 ignored, 3 total 0.005s
+Test run org.scholarchain.core.config.ConfigLoaderSpec started
+org.scholarchain.core.config.ConfigLoaderSpec: finished 0.033s
+Test run org.scholarchain.core.config.ConfigLoaderSpec finished: 0 failed, 0 ignored, 13 total 0.033s
+Test run org.scholarchain.core.TimeWindowSpec started
+org.scholarchain.core.TimeWindowSpec: finished 0.003s
+Test run org.scholarchain.core.TimeWindowSpec finished: 0 failed, 0 ignored, 9 total 0.003s
+Test run org.scholarchain.core.ValidationSpec started
+org.scholarchain.core.ValidationSpec: finished 0.109s
+Test run org.scholarchain.core.ValidationSpec finished: 0 failed, 0 ignored, 227 total 0.109s
+Test run org.scholarchain.core.NullPrimitiveSpec started
+org.scholarchain.core.NullPrimitiveSpec: finished 0.096s
+Test run org.scholarchain.core.NullPrimitiveSpec finished: 0 failed, 0 ignored, 12 total 0.096s
+Test run org.scholarchain.core.PercentSpec started
+org.scholarchain.core.PercentSpec: finished 0.003s
+Test run org.scholarchain.core.PercentSpec finished: 0 failed, 0 ignored, 10 total 0.003s
+Test run org.scholarchain.core.config.EvidenceLimitConfigSpec started
+org.scholarchain.core.config.EvidenceLimitConfigSpec: finished 0.007s
+Test run org.scholarchain.core.config.EvidenceLimitConfigSpec finished: 0 failed, 0 ignored, 8 total 0.007s
+Test run org.scholarchain.core.NodeIdSpec started
+org.scholarchain.core.NodeIdSpec: finished 0.009s
+Test run org.scholarchain.core.NodeIdSpec finished: 0 failed, 0 ignored, 21 total 0.009s
+Test run org.scholarchain.core.PairOrderSpec started
+org.scholarchain.core.PairOrderSpec: finished 0.001s
+Test run org.scholarchain.core.PairOrderSpec finished: 0 failed, 0 ignored, 7 total 0.001s
+Test run org.scholarchain.core.EvidenceLimitSpec started
+org.scholarchain.core.EvidenceLimitSpec: finished 0.01s
+Test run org.scholarchain.core.EvidenceLimitSpec finished: 0 failed, 0 ignored, 8 total 0.01s
+Test run org.scholarchain.core.CodecSpec started
+org.scholarchain.core.CodecSpec: finished 0.013s
+Test run org.scholarchain.core.CodecSpec finished: 0 failed, 0 ignored, 53 total 0.013s
+Test run org.scholarchain.core.ResolutionContractsSpec started
+org.scholarchain.core.ResolutionContractsSpec: finished 0.03s
+Test run org.scholarchain.core.ResolutionContractsSpec finished: 0 failed, 0 ignored, 27 total 0.03s
+Test run org.scholarchain.core.RorIdSpec started
+org.scholarchain.core.RorIdSpec: finished 0.101s
+Test run org.scholarchain.core.RorIdSpec finished: 0 failed, 0 ignored, 18 total 0.101s
+Test run org.scholarchain.core.config.HoconDocumentParserSpec started
+org.scholarchain.core.config.HoconDocumentParserSpec: finished 0.112s
+Test run org.scholarchain.core.config.HoconDocumentParserSpec finished: 0 failed, 0 ignored, 44 total 0.112s
+Test run org.scholarchain.core.NewContractsSpec started
+org.scholarchain.core.NewContractsSpec: finished 0.006s
+Test run org.scholarchain.core.NewContractsSpec finished: 0 failed, 0 ignored, 16 total 0.006s
+Test run org.scholarchain.core.DoiSpec started
+org.scholarchain.core.DoiSpec: finished 0.006s
+Test run org.scholarchain.core.DoiSpec finished: 0 failed, 0 ignored, 15 total 0.007s
+Test run org.scholarchain.core.config.ConfigResolverSpec started
+org.scholarchain.core.config.ConfigResolverSpec: finished 0.053s
+Test run org.scholarchain.core.config.ConfigResolverSpec finished: 0 failed, 0 ignored, 48 total 0.053s
+Test run org.scholarchain.core.ContractWireSpec started
+org.scholarchain.core.ContractWireSpec: finished 0.006s
+Test run org.scholarchain.core.ContractWireSpec finished: 0 failed, 0 ignored, 24 total 0.006s
+Test run org.scholarchain.entityresolution.review.CommittedSamplesQueueSpec started
+org.scholarchain.entityresolution.review.CommittedSamplesQueueSpec: finished 0.656s
+Test run org.scholarchain.entityresolution.review.CommittedSamplesQueueSpec finished: 0 failed, 0 ignored, 9 total 0.662s
+froze 568 pairs to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-r152414591760601083599/TEST-ONLY-split.json
+run run-d5b096f6e1416874d9a46f7484cbf73f: CREATED /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-r152414591760601083599/run-out/run-d5b096f6e1416874d9a46f7484cbf73f
+  RESEARCHER_IDENTITY input=457 accepted=369 rejected=8 unresolved=76 conflict=4 overflow=0 invalid=0
+  WORK input=111 accepted=104 rejected=0 unresolved=0 conflict=7 overflow=0 invalid=0
+  unattributedInvalid=0 reviewItems=94 manifestSha256=sha256:fa6bcd870218f22d72638c65fb36d6cda377911613e69acc97742e69f4a282fb
+evaluation written to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-r152414591760601083599/gate-ok (evaluation-report.json, predictions.jsonl)
+INVALID diagnostic written to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-r152414591760601083599/gate-bad (evaluation-report.INVALID.json, predictions.INVALID.jsonl); it never satisfies a gate
+evaluation written to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-r152414591760601083599/bool (evaluation-report.json, predictions.jsonl)
+froze 568 pairs to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-r152414591760601083599/split-right-batch.json
+INVALID diagnostic written to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-r152414591760601083599/out-wrong-queue-batch (evaluation-report.INVALID.json, predictions.INVALID.jsonl); it never satisfies a gate
+Test run org.scholarchain.entityresolution.review.Round15ReviewSpec started
+org.scholarchain.entityresolution.review.Round15ReviewSpec: finished 1.274s
+Test run org.scholarchain.entityresolution.review.Round15ReviewSpec finished: 0 failed, 0 ignored, 7 total 1.275s
+Test run org.scholarchain.entityresolution.IntakeDedupeSpec started
+org.scholarchain.entityresolution.IntakeDedupeSpec: finished 0.001s
+Test run org.scholarchain.entityresolution.IntakeDedupeSpec finished: 0 failed, 0 ignored, 4 total 0.002s
+Test run org.scholarchain.entityresolution.IdRulesSpec started
+org.scholarchain.entityresolution.IdRulesSpec: finished 0.006s
+Test run org.scholarchain.entityresolution.IdRulesSpec finished: 0 failed, 0 ignored, 16 total 0.006s
+Test run org.scholarchain.entityresolution.CjkNameKeysSpec started
+org.scholarchain.entityresolution.CjkNameKeysSpec: finished 0.009s
+Test run org.scholarchain.entityresolution.CjkNameKeysSpec finished: 0 failed, 0 ignored, 20 total 0.01s
+Test run org.scholarchain.entityresolution.Round9ScriptSpec started
+org.scholarchain.entityresolution.Round9ScriptSpec: finished 0.012s
+Test run org.scholarchain.entityresolution.Round9ScriptSpec finished: 0 failed, 0 ignored, 15 total 0.012s
+Test run org.scholarchain.entityresolution.IntakeSpec started
+org.scholarchain.entityresolution.IntakeSpec: finished 0.007s
+Test run org.scholarchain.entityresolution.IntakeSpec finished: 0 failed, 0 ignored, 14 total 0.007s
+Test run org.scholarchain.entityresolution.review.SplitSpec started
+org.scholarchain.entityresolution.review.SplitSpec: finished 0.023s
+Test run org.scholarchain.entityresolution.review.SplitSpec finished: 0 failed, 0 ignored, 7 total 0.023s
+Test run org.scholarchain.entityresolution.NormalizationSpec started
+org.scholarchain.entityresolution.NormalizationSpec: finished 0.007s
+Test run org.scholarchain.entityresolution.NormalizationSpec finished: 0 failed, 0 ignored, 17 total 0.007s
+Test run org.scholarchain.entityresolution.Round10Spec started
+org.scholarchain.entityresolution.Round10Spec: finished 0.011s
+Test run org.scholarchain.entityresolution.Round10Spec finished: 0 failed, 0 ignored, 8 total 0.011s
+Test run org.scholarchain.entityresolution.PolicySpec started
+org.scholarchain.entityresolution.PolicySpec: finished 0.006s
+Test run org.scholarchain.entityresolution.PolicySpec finished: 0 failed, 0 ignored, 9 total 0.006s
+Test run org.scholarchain.entityresolution.ReviewerNameSpec started
+org.scholarchain.entityresolution.ReviewerNameSpec: finished 0.002s
+Test run org.scholarchain.entityresolution.ReviewerNameSpec finished: 0 failed, 0 ignored, 2 total 0.002s
+Test run org.scholarchain.entityresolution.review.CsvSpec started
+org.scholarchain.entityresolution.review.CsvSpec: finished 0.001s
+Test run org.scholarchain.entityresolution.review.CsvSpec finished: 0 failed, 0 ignored, 3 total 0.001s
+froze 568 pairs to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-r114740062589622375453/TEST-ONLY-split.json
+run run-d5b096f6e1416874d9a46f7484cbf73f: CREATED /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-r114740062589622375453/run-out/run-d5b096f6e1416874d9a46f7484cbf73f
+  RESEARCHER_IDENTITY input=457 accepted=369 rejected=8 unresolved=76 conflict=4 overflow=0 invalid=0
+  WORK input=111 accepted=104 rejected=0 unresolved=0 conflict=7 overflow=0 invalid=0
+  unattributedInvalid=0 reviewItems=94 manifestSha256=sha256:fa6bcd870218f22d72638c65fb36d6cda377911613e69acc97742e69f4a282fb
+evaluation written to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-r114740062589622375453/eval-plain (evaluation-report.json, predictions.jsonl)
+evaluation written to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-r114740062589622375453/eval-good (evaluation-report.json, predictions.jsonl)
+evaluate: REFUSED: the HELD_OUT binding is INVALID, so no metrics are published and nothing was written. Reasons:
+evaluate:   - RESEARCHER_IDENTITY: policy calibrated on another split or labels: policy splitManifestSha256 bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb differs from the evaluated split 99a42f91eaae0c5080bec354bc639e53f8d58a78615d690f2f3a46430a7ff458
+evaluate:   - WORK: policy calibrated on another split or labels: policy splitManifestSha256 bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb differs from the evaluated split 99a42f91eaae0c5080bec354bc639e53f8d58a78615d690f2f3a46430a7ff458
+evaluate: to write a diagnostic (every artifact marked INVALID, never a valid pass) pass --allow-invalid-held-out; the exit code is then 3
+evaluate: WARNING INVALID RESEARCHER_IDENTITY: policy calibrated on another split or labels: policy splitManifestSha256 bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb differs from the evaluated split 99a42f91eaae0c5080bec354bc639e53f8d58a78615d690f2f3a46430a7ff458
+evaluate: WARNING INVALID WORK: policy calibrated on another split or labels: policy splitManifestSha256 bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb differs from the evaluated split 99a42f91eaae0c5080bec354bc639e53f8d58a78615d690f2f3a46430a7ff458
+INVALID diagnostic written to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-r114740062589622375453/eval-bad-split (evaluation-report.INVALID.json, predictions.INVALID.jsonl); it never satisfies a gate
+evaluate: REFUSED: the HELD_OUT binding is INVALID, so no metrics are published and nothing was written. Reasons:
+evaluate:   - RESEARCHER_IDENTITY: policy calibrated on another split or labels: policy labelsSha256 bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb differs from the evaluated labels 4486d0bf582ce0f33efef14fb94a4d0c595443fc7e10dbbd6893ea191f8d7b3d
+evaluate:   - WORK: policy calibrated on another split or labels: policy labelsSha256 bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb differs from the evaluated labels 4486d0bf582ce0f33efef14fb94a4d0c595443fc7e10dbbd6893ea191f8d7b3d
+evaluate: to write a diagnostic (every artifact marked INVALID, never a valid pass) pass --allow-invalid-held-out; the exit code is then 3
+evaluate: WARNING INVALID RESEARCHER_IDENTITY: policy calibrated on another split or labels: policy labelsSha256 bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb differs from the evaluated labels 4486d0bf582ce0f33efef14fb94a4d0c595443fc7e10dbbd6893ea191f8d7b3d
+evaluate: WARNING INVALID WORK: policy calibrated on another split or labels: policy labelsSha256 bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb differs from the evaluated labels 4486d0bf582ce0f33efef14fb94a4d0c595443fc7e10dbbd6893ea191f8d7b3d
+INVALID diagnostic written to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-r114740062589622375453/eval-bad-labels (evaluation-report.INVALID.json, predictions.INVALID.jsonl); it never satisfies a gate
+evaluate: REFUSED: the HELD_OUT binding is INVALID, so no metrics are published and nothing was written. Reasons:
+evaluate:   - RESEARCHER_IDENTITY: policy calibrated on another split or labels: calibration.labelsSha256 is not recorded in the run manifest; calibration.splitManifestSha256 is not recorded in the run manifest
+evaluate:   - WORK: policy calibrated on another split or labels: calibration.labelsSha256 is not recorded in the run manifest; calibration.splitManifestSha256 is not recorded in the run manifest
+evaluate: to write a diagnostic (every artifact marked INVALID, never a valid pass) pass --allow-invalid-held-out; the exit code is then 3
+evaluate: WARNING INVALID RESEARCHER_IDENTITY: policy calibrated on another split or labels: calibration.labelsSha256 is not recorded in the run manifest; calibration.splitManifestSha256 is not recorded in the run manifest
+evaluate: WARNING INVALID WORK: policy calibrated on another split or labels: calibration.labelsSha256 is not recorded in the run manifest; calibration.splitManifestSha256 is not recorded in the run manifest
+INVALID diagnostic written to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-r114740062589622375453/eval-no-binding (evaluation-report.INVALID.json, predictions.INVALID.jsonl); it never satisfies a gate
+candidate-recall: REFUSED: the HELD_OUT binding is INVALID, nothing was written. Reasons:
+candidate-recall:   - RESEARCHER_IDENTITY: policy calibrated on another split or labels: policy splitManifestSha256 bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb differs from the evaluated split 99a42f91eaae0c5080bec354bc639e53f8d58a78615d690f2f3a46430a7ff458
+candidate-recall:   - WORK: policy calibrated on another split or labels: policy splitManifestSha256 bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb differs from the evaluated split 99a42f91eaae0c5080bec354bc639e53f8d58a78615d690f2f3a46430a7ff458
+candidate-recall: pass --allow-invalid-held-out to write an INVALID-marked diagnostic (exit 3)
+candidate-recall: WARNING INVALID RESEARCHER_IDENTITY: policy calibrated on another split or labels: policy splitManifestSha256 bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb differs from the evaluated split 99a42f91eaae0c5080bec354bc639e53f8d58a78615d690f2f3a46430a7ff458
+candidate-recall: WARNING INVALID WORK: policy calibrated on another split or labels: policy splitManifestSha256 bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb differs from the evaluated split 99a42f91eaae0c5080bec354bc639e53f8d58a78615d690f2f3a46430a7ff458
+candidate-recall INVALID diagnostic written to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-r114740062589622375453/cr-bad
+froze 568 pairs to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-r114740062589622375453/TEST-ONLY-split-batch.json
+froze 568 pairs to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-r114740062589622375453/TEST-ONLY-split-batch2.json
+evaluation written to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-r114740062589622375453/eval-batch (evaluation-report.json, predictions.jsonl)
+evaluate: the supplied batch manifest (sha256 286cad5d3605540bbeebb2685bcd9a94c0bc6f2176ee36a7265dac9dd5c2d8f5) is not the one the split was frozen with (sha256 80dc698fbe9200a6c26c238339d15c0a722109597786f6da39446c043b4ee65e)
+Test run org.scholarchain.entityresolution.review.Round11ReviewSpec started
+org.scholarchain.entityresolution.review.Round11ReviewSpec: finished 1.027s
+Test run org.scholarchain.entityresolution.review.Round11ReviewSpec finished: 0 failed, 0 ignored, 11 total 1.027s
+Test run org.scholarchain.entityresolution.GoldenVectorsSpec started
+org.scholarchain.entityresolution.GoldenVectorsSpec: finished 0.008s
+Test run org.scholarchain.entityresolution.GoldenVectorsSpec finished: 0 failed, 0 ignored, 3 total 0.008s
+froze 568 pairs to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-heldout4595852889147396035/TEST-ONLY-split.json
+run run-d5b096f6e1416874d9a46f7484cbf73f: CREATED /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-heldout4595852889147396035/run-out/run-d5b096f6e1416874d9a46f7484cbf73f
+  RESEARCHER_IDENTITY input=457 accepted=369 rejected=8 unresolved=76 conflict=4 overflow=0 invalid=0
+  WORK input=111 accepted=104 rejected=0 unresolved=0 conflict=7 overflow=0 invalid=0
+  unattributedInvalid=0 reviewItems=94 manifestSha256=sha256:fa6bcd870218f22d72638c65fb36d6cda377911613e69acc97742e69f4a282fb
+evaluation written to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-heldout4595852889147396035/valid (evaluation-report.json, predictions.jsonl)
+INVALID diagnostic written to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-heldout4595852889147396035/diagnostic (evaluation-report.INVALID.json, predictions.INVALID.jsonl); it never satisfies a gate
+evaluation written to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-heldout4595852889147396035/allow-but-valid (evaluation-report.json, predictions.jsonl)
+INVALID diagnostic written to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-heldout4595852889147396035/diag-then-valid (evaluation-report.INVALID.json, predictions.INVALID.jsonl); it never satisfies a gate
+evaluation written to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-heldout4595852889147396035/diag-then-valid (evaluation-report.json, predictions.jsonl)
+INVALID diagnostic written to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-heldout4595852889147396035/unbound-batch-diag (evaluation-report.INVALID.json, predictions.INVALID.jsonl); it never satisfies a gate
+candidate-recall INVALID diagnostic written to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-heldout4595852889147396035/cr-diag
+Test run org.scholarchain.entityresolution.review.HeldOutRefusalSpec started
+org.scholarchain.entityresolution.review.HeldOutRefusalSpec: finished 0.927s
+Test run org.scholarchain.entityresolution.review.HeldOutRefusalSpec finished: 0 failed, 0 ignored, 8 total 0.928s
+Test run org.scholarchain.entityresolution.IndependenceSpec started
+org.scholarchain.entityresolution.IndependenceSpec: finished 0.063s
+Test run org.scholarchain.entityresolution.IndependenceSpec finished: 0 failed, 0 ignored, 12 total 0.063s
+run run-26f057f378782be96f244eb8f41b891c: CREATED /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-p4-16898931971733697392/run-26f057f378782be96f244eb8f41b891c
+  RESEARCHER_IDENTITY input=95 accepted=1 rejected=2 unresolved=43 conflict=0 overflow=0 invalid=49
+  WORK input=38 accepted=0 rejected=0 unresolved=0 conflict=36 overflow=0 invalid=2
+  unattributedInvalid=0 reviewItems=79 manifestSha256=sha256:6bd9b743fb1cf6082ff6e5ecbf40eb3c6d6f9dd589a35a8dc45359c33dab9823
+run run-26f057f378782be96f244eb8f41b891c: CREATED /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-p4-24771716941268016706/run-26f057f378782be96f244eb8f41b891c
+  RESEARCHER_IDENTITY input=95 accepted=1 rejected=2 unresolved=43 conflict=0 overflow=0 invalid=49
+  WORK input=38 accepted=0 rejected=0 unresolved=0 conflict=36 overflow=0 invalid=2
+  unattributedInvalid=0 reviewItems=79 manifestSha256=sha256:6bd9b743fb1cf6082ff6e5ecbf40eb3c6d6f9dd589a35a8dc45359c33dab9823
+usage error: --phase4-works needs both --phase4-works and --phase4-match-candidates
+Test run org.scholarchain.entityresolution.Phase4IntakeSpec started
+org.scholarchain.entityresolution.Phase4IntakeSpec: finished 0.358s
+Test run org.scholarchain.entityresolution.Phase4IntakeSpec finished: 0 failed, 0 ignored, 10 total 0.359s
+froze 568 pairs to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-cr15170961287237368370/TEST-ONLY-split.json
+candidate-recall: refusing to write inside a review-queue directory
+candidate-recall written to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-cr15170961287237368370/out
+candidate-recall written to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-cr15170961287237368370/out
+Test run org.scholarchain.entityresolution.review.CandidateRecallToolSpec started
+org.scholarchain.entityresolution.review.CandidateRecallToolSpec: finished 0.197s
+Test run org.scholarchain.entityresolution.review.CandidateRecallToolSpec finished: 0 failed, 0 ignored, 9 total 0.197s
+froze 200 pairs (34 independent components) to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-d25662064765739588036/out; shortfalls: 5
+freeze-batch: queue line 2: key 'evidence' must be an array of strings
+freeze-batch: queue line 2: key 'evidence' must be an array of strings
+freeze-batch: queue line 2: key 'evidence' must be an array of strings
+freeze-batch: queue line 2: key 'evidence' must be an array of strings
+freeze-batch: queue line 2: key 'evidence' must be an array of strings
+freeze-batch: queue line 2: missing task, pairId or side reference
+freeze-batch: queue line 2: missing task, pairId or side reference
+freeze-batch: queue line 2: missing task, pairId or side reference
+freeze-batch: queue line 2: missing task, pairId or side reference
+freeze-batch: queue line 2: missing task, pairId or side reference
+Test run org.scholarchain.entityresolution.review.Round9ReviewSpec started
+org.scholarchain.entityresolution.review.Round9ReviewSpec: finished 0.304s
+Test run org.scholarchain.entityresolution.review.Round9ReviewSpec finished: 0 failed, 0 ignored, 5 total 0.304s
+Test run org.scholarchain.entityresolution.review.SplitBridgeSpec started
+org.scholarchain.entityresolution.review.SplitBridgeSpec: finished 0.001s
+Test run org.scholarchain.entityresolution.review.SplitBridgeSpec finished: 0 failed, 0 ignored, 4 total 0.001s
+Test run org.scholarchain.entityresolution.review.Round12FilesSpec started
+org.scholarchain.entityresolution.review.Round12FilesSpec: finished 0.011s
+Test run org.scholarchain.entityresolution.review.Round12FilesSpec finished: 0 failed, 0 ignored, 4 total 0.011s
+Test run org.scholarchain.entityresolution.review.Round7ReviewSpec started
+org.scholarchain.entityresolution.review.Round7ReviewSpec: finished 0.003s
+Test run org.scholarchain.entityresolution.review.Round7ReviewSpec finished: 0 failed, 0 ignored, 3 total 0.003s
+run run-d5b096f6e1416874d9a46f7484cbf73f: CREATED /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-wo228528865255015743494/run-out/run-d5b096f6e1416874d9a46f7484cbf73f
+  RESEARCHER_IDENTITY input=457 accepted=369 rejected=8 unresolved=76 conflict=4 overflow=0 invalid=0
+  WORK input=111 accepted=104 rejected=0 unresolved=0 conflict=7 overflow=0 invalid=0
+  unattributedInvalid=0 reviewItems=94 manifestSha256=sha256:fa6bcd870218f22d72638c65fb36d6cda377911613e69acc97742e69f4a282fb
+froze 568 pairs to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-wo228528865255015743494/TEST-ONLY-split.json
+candidate-recall written to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-wo228528865255015743494/w22-ok-cr-false
+candidate-recall written to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-wo228528865255015743494/w22-ok-cr-absent
+Test run org.scholarchain.entityresolution.review.Wo22ReviewSpec started
+org.scholarchain.entityresolution.review.Wo22ReviewSpec: finished 0.619s
+Test run org.scholarchain.entityresolution.review.Wo22ReviewSpec finished: 0 failed, 0 ignored, 4 total 0.619s
+Test run org.scholarchain.entityresolution.PipelineSpec started
+org.scholarchain.entityresolution.PipelineSpec: finished 0.011s
+Test run org.scholarchain.entityresolution.PipelineSpec finished: 0 failed, 0 ignored, 26 total 0.011s
+Test run org.scholarchain.entityresolution.HumanDecisionsRound15Spec started
+org.scholarchain.entityresolution.HumanDecisionsRound15Spec: finished 0.004s
+Test run org.scholarchain.entityresolution.HumanDecisionsRound15Spec finished: 0 failed, 0 ignored, 10 total 0.004s
+Test run org.scholarchain.entityresolution.review.SourceRecordsSpec started
+org.scholarchain.entityresolution.review.SourceRecordsSpec: finished 0.015s
+Test run org.scholarchain.entityresolution.review.SourceRecordsSpec finished: 0 failed, 0 ignored, 3 total 0.015s
+Test run org.scholarchain.entityresolution.MetricsSpec started
+org.scholarchain.entityresolution.MetricsSpec: finished 0.001s
+Test run org.scholarchain.entityresolution.MetricsSpec finished: 0 failed, 0 ignored, 7 total 0.002s
+scale: clusterer at bounds took 0.4 s, clusters=175168
+R4-2 measured: 30000 pairs resolved in 5.95 s
+Test run org.scholarchain.entityresolution.ScaleBoundsSpec started
+org.scholarchain.entityresolution.ScaleBoundsSpec: finished 6.95s
+Test run org.scholarchain.entityresolution.ScaleBoundsSpec finished: 0 failed, 0 ignored, 6 total 6.95s
+Test run org.scholarchain.entityresolution.Round7DoiSpec started
+org.scholarchain.entityresolution.Round7DoiSpec: finished 0.004s
+Test run org.scholarchain.entityresolution.Round7DoiSpec finished: 0 failed, 0 ignored, 9 total 0.004s
+Test run org.scholarchain.entityresolution.Round11Spec started
+org.scholarchain.entityresolution.Round11Spec: finished 0.014s
+Test run org.scholarchain.entityresolution.Round11Spec finished: 0 failed, 0 ignored, 6 total 0.014s
+Test run org.scholarchain.entityresolution.review.PairBuilderSpec started
+org.scholarchain.entityresolution.review.PairBuilderSpec: finished 0.003s
+Test run org.scholarchain.entityresolution.review.PairBuilderSpec finished: 0 failed, 0 ignored, 9 total 0.003s
+froze 568 pairs to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-r12-review10094268872961219676/TEST-ONLY-split-batch.json
+froze 150 pairs (34 independent components) to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-r12-review10094268872961219676/other-batch; shortfalls: 5
+froze 568 pairs to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-r12-b4873348857490142777/split.json
+Test run org.scholarchain.entityresolution.review.Round12ReviewSpec started
+org.scholarchain.entityresolution.review.Round12ReviewSpec: finished 0.926s
+Test run org.scholarchain.entityresolution.review.Round12ReviewSpec finished: 0 failed, 0 ignored, 20 total 0.926s
+Test run org.scholarchain.entityresolution.RepairRound2Spec started
+org.scholarchain.entityresolution.RepairRound2Spec: finished 0.007s
+Test run org.scholarchain.entityresolution.RepairRound2Spec finished: 0 failed, 0 ignored, 10 total 0.007s
+Test run org.scholarchain.entityresolution.NameParserSpec started
+org.scholarchain.entityresolution.NameParserSpec: finished 0.002s
+Test run org.scholarchain.entityresolution.NameParserSpec finished: 0 failed, 0 ignored, 12 total 0.002s
+froze 568 pairs to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-r7eval18143691814122479114/TEST-ONLY-split.json
+run run-d5b096f6e1416874d9a46f7484cbf73f: CREATED /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-r7eval18143691814122479114/run-out/run-d5b096f6e1416874d9a46f7484cbf73f
+  RESEARCHER_IDENTITY input=457 accepted=369 rejected=8 unresolved=76 conflict=4 overflow=0 invalid=0
+  WORK input=111 accepted=104 rejected=0 unresolved=0 conflict=7 overflow=0 invalid=0
+  unattributedInvalid=0 reviewItems=94 manifestSha256=sha256:fa6bcd870218f22d72638c65fb36d6cda377911613e69acc97742e69f4a282fb
+evaluation written to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-r7eval18143691814122479114/eval (evaluation-report.json, predictions.jsonl)
+Test run org.scholarchain.entityresolution.review.Round7EvaluationSpec started
+org.scholarchain.entityresolution.review.Round7EvaluationSpec: finished 0.215s
+Test run org.scholarchain.entityresolution.review.Round7EvaluationSpec finished: 0 failed, 0 ignored, 1 total 0.215s
+freeze-batch: queue line 1 is missing the key(s): evidence
+Test run org.scholarchain.entityresolution.review.Round8ReviewSpec started
+org.scholarchain.entityresolution.review.Round8ReviewSpec: finished 0.032s
+Test run org.scholarchain.entityresolution.review.Round8ReviewSpec finished: 0 failed, 0 ignored, 4 total 0.032s
+Test run org.scholarchain.entityresolution.ClustererSpec started
+org.scholarchain.entityresolution.ClustererSpec: finished 0.094s
+Test run org.scholarchain.entityresolution.ClustererSpec finished: 0 failed, 0 ignored, 13 total 0.094s
+run run-d5b096f6e1416874d9a46f7484cbf73f: CREATED /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-cli-117996670152295814981/run-d5b096f6e1416874d9a46f7484cbf73f
+  RESEARCHER_IDENTITY input=457 accepted=369 rejected=8 unresolved=76 conflict=4 overflow=0 invalid=0
+  WORK input=111 accepted=104 rejected=0 unresolved=0 conflict=7 overflow=0 invalid=0
+  unattributedInvalid=0 reviewItems=94 manifestSha256=sha256:fa6bcd870218f22d72638c65fb36d6cda377911613e69acc97742e69f4a282fb
+run run-d5b096f6e1416874d9a46f7484cbf73f: CREATED /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-cli-26694986728954237806/run-d5b096f6e1416874d9a46f7484cbf73f
+  RESEARCHER_IDENTITY input=457 accepted=369 rejected=8 unresolved=76 conflict=4 overflow=0 invalid=0
+  WORK input=111 accepted=104 rejected=0 unresolved=0 conflict=7 overflow=0 invalid=0
+  unattributedInvalid=0 reviewItems=94 manifestSha256=sha256:fa6bcd870218f22d72638c65fb36d6cda377911613e69acc97742e69f4a282fb
+usage error: real model providers are disabled; 'provider:bedrock' is not available (no provider is implemented)
+Test run org.scholarchain.entityresolution.EndToEndSpec started
+org.scholarchain.entityresolution.EndToEndSpec: finished 1.023s
+Test run org.scholarchain.entityresolution.EndToEndSpec finished: 0 failed, 0 ignored, 22 total 1.023s
+froze 568 pairs to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-wo1416482093808068747149/TEST-ONLY-split.json
+Test run org.scholarchain.entityresolution.review.Wo14ReviewSpec started
+org.scholarchain.entityresolution.review.Wo14ReviewSpec: finished 0.448s
+Test run org.scholarchain.entityresolution.review.Wo14ReviewSpec finished: 0 failed, 0 ignored, 5 total 0.448s
+freeze-split: batch manifest /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-wo29-512983706824053808882/batch.json: the batch manifest records no queueSha256, so it cannot be bound to a queue; refusing to bind a split to it
+froze 568 pairs to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-wo29-512983706824053808882/split.json
+Test run org.scholarchain.entityresolution.review.Wo29ReviewSpec started
+org.scholarchain.entityresolution.review.Wo29ReviewSpec: finished 0.053s
+Test run org.scholarchain.entityresolution.review.Wo29ReviewSpec finished: 0 failed, 0 ignored, 8 total 0.053s
+Test run org.scholarchain.entityresolution.review.LabelFileSpec started
+org.scholarchain.entityresolution.review.LabelFileSpec: finished 0.003s
+Test run org.scholarchain.entityresolution.review.LabelFileSpec finished: 0 failed, 0 ignored, 9 total 0.003s
+usage error: --decided-at is given more than once
+usage error: --queue cannot be combined with --phase4-match-candidates, --phase4-works (two inputs)
+usage error: --phase4-pair-candidates needs both --phase4-works and --phase4-match-candidates
+usage error: --phase4-include-coauthor-pairs needs both --phase4-works and --phase4-match-candidates
+Test run org.scholarchain.entityresolution.Round12ResolveSpec started
+org.scholarchain.entityresolution.Round12ResolveSpec: finished 0.458s
+Test run org.scholarchain.entityresolution.Round12ResolveSpec finished: 0 failed, 0 ignored, 25 total 0.458s
+Test run org.scholarchain.entityresolution.FeaturesSpec started
+org.scholarchain.entityresolution.FeaturesSpec: finished 0.006s
+Test run org.scholarchain.entityresolution.FeaturesSpec finished: 0 failed, 0 ignored, 18 total 0.006s
+froze 568 pairs to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-eval4789142480957127516/TEST-ONLY-split.json
+run run-d5b096f6e1416874d9a46f7484cbf73f: CREATED /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-eval4789142480957127516/run-out/run-d5b096f6e1416874d9a46f7484cbf73f
+  RESEARCHER_IDENTITY input=457 accepted=369 rejected=8 unresolved=76 conflict=4 overflow=0 invalid=0
+  WORK input=111 accepted=104 rejected=0 unresolved=0 conflict=7 overflow=0 invalid=0
+  unattributedInvalid=0 reviewItems=94 manifestSha256=sha256:fa6bcd870218f22d72638c65fb36d6cda377911613e69acc97742e69f4a282fb
+evaluation written to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-eval4789142480957127516/eval-2 (evaluation-report.json, predictions.jsonl)
+evaluation written to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-eval4789142480957127516/eval-1 (evaluation-report.json, predictions.jsonl)
+evaluation written to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-eval4789142480957127516/eval-1 (evaluation-report.json, predictions.jsonl)
+froze 568 pairs to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-eval8550112438880410796/TEST-ONLY-split.json
+run run-47e1af43246f1aed08a84482b66d7ddf: CREATED /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-eval8550112438880410796/run-out/run-47e1af43246f1aed08a84482b66d7ddf
+  RESEARCHER_IDENTITY input=457 accepted=364 rejected=7 unresolved=73 conflict=4 overflow=0 invalid=9
+  WORK input=111 accepted=104 rejected=0 unresolved=0 conflict=7 overflow=0 invalid=0
+  unattributedInvalid=0 reviewItems=91 manifestSha256=sha256:33c97d653ac5ba1d3e5878b754cef7191df24318d5f7f88fd29fa86be361b94a
+evaluation written to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-eval8550112438880410796/eval-guard (evaluation-report.json, predictions.jsonl)
+evaluate: refused: HELD_OUT labels are never used for threshold or rule tuning; use --sensitivity-partition CALIBRATION
+evaluate: refusing to write inside a review-queue directory
+evaluate: label file has 535 rejected rows; fix them first (validate-labels)
+evaluate: split check failed: label file changed since the split was frozen; labels recorded in the manifest differ from the label file: pair-002d9c128f063ff059444a364429672f; split manifest descriptive field(s) differ from the value recomputed from the labels and the queue: countsByTaskAndSplit, labelsSha256
+run run-c7b49cf9fe2eb060793758b07b778e1f: CREATED /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-eval4789142480957127516/sub-run/run-c7b49cf9fe2eb060793758b07b778e1f
+  RESEARCHER_IDENTITY input=50 accepted=40 rejected=1 unresolved=9 conflict=0 overflow=0 invalid=0
+  WORK input=0 accepted=0 rejected=0 unresolved=0 conflict=0 overflow=0 invalid=0
+  unattributedInvalid=0 reviewItems=9 manifestSha256=sha256:5545db6b2381022d4b5e7cda223c910f704c9e327bb30c6c5fc07445d447c573
+evaluate: run was made from a different queue (run input sha256 31c62f4b1d684a6033d4596270f2e5e5a184d5b99f65489f9ec7a9ef6870227c, queue 07c893309520da22e7dfc93063daba3edea7fd0ee96bd1788c68906a352836b3)
+evaluation written to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-eval4789142480957127516/eval-o (evaluation-report.json, predictions.jsonl)
+evaluate: refusing to overwrite different existing file(s): evaluation-report.json
+Test run org.scholarchain.entityresolution.review.EvaluationSpec started
+org.scholarchain.entityresolution.review.EvaluationSpec: finished 0.798s
+Test run org.scholarchain.entityresolution.review.EvaluationSpec finished: 0 failed, 0 ignored, 14 total 0.798s
+froze 200 pairs (34 independent components) to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-batch6852465581991636877; shortfalls: 5
+froze 200 pairs (34 independent components) to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-batch6852465581991636877; shortfalls: 5
+freeze-batch: refusing to overwrite a different frozen batch file: batch-labeling-sheet.csv, batch-labels-template.csv, batch-manifest.json
+Test run org.scholarchain.entityresolution.review.BatchSpec started
+org.scholarchain.entityresolution.review.BatchSpec: finished 0.093s
+Test run org.scholarchain.entityresolution.review.BatchSpec finished: 0 failed, 0 ignored, 8 total 0.093s
+Test run org.scholarchain.entityresolution.AdjudicationSpec started
+org.scholarchain.entityresolution.AdjudicationSpec: finished 0.073s
+Test run org.scholarchain.entityresolution.AdjudicationSpec finished: 0 failed, 0 ignored, 24 total 0.073s
+run run-26f057f378782be96f244eb8f41b891c: CREATED /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-p4-a3470405960128519158/run-26f057f378782be96f244eb8f41b891c
+  RESEARCHER_IDENTITY input=95 accepted=1 rejected=2 unresolved=43 conflict=0 overflow=0 invalid=49
+  WORK input=38 accepted=0 rejected=0 unresolved=0 conflict=36 overflow=0 invalid=2
+  unattributedInvalid=0 reviewItems=79 manifestSha256=sha256:6bd9b743fb1cf6082ff6e5ecbf40eb3c6d6f9dd589a35a8dc45359c33dab9823
+run run-26f057f378782be96f244eb8f41b891c: CREATED /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-p4-b15913009011155891909/run-26f057f378782be96f244eb8f41b891c
+  RESEARCHER_IDENTITY input=95 accepted=1 rejected=2 unresolved=43 conflict=0 overflow=0 invalid=49
+  WORK input=38 accepted=0 rejected=0 unresolved=0 conflict=36 overflow=0 invalid=2
+  unattributedInvalid=0 reviewItems=79 manifestSha256=sha256:6bd9b743fb1cf6082ff6e5ecbf40eb3c6d6f9dd589a35a8dc45359c33dab9823
+Test run org.scholarchain.entityresolution.QueueIdentifierKindsSpec started
+org.scholarchain.entityresolution.QueueIdentifierKindsSpec: finished 0.112s
+Test run org.scholarchain.entityresolution.QueueIdentifierKindsSpec finished: 0 failed, 0 ignored, 4 total 0.112s
+Test run org.scholarchain.entityresolution.GuardOptionBSpec started
+org.scholarchain.entityresolution.GuardOptionBSpec: finished 0.048s
+Test run org.scholarchain.entityresolution.GuardOptionBSpec finished: 0 failed, 0 ignored, 44 total 0.048s
+Test run org.scholarchain.entityresolution.review.TextNormSpec started
+org.scholarchain.entityresolution.review.TextNormSpec: finished 0.002s
+Test run org.scholarchain.entityresolution.review.TextNormSpec finished: 0 failed, 0 ignored, 5 total 0.002s
+froze 200 pairs (34 independent components) to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-n26935324841138482271; shortfalls: 5
+froze 568 pairs to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-n414386100510823724852/TEST-ONLY-split.json
+labels recorded in the manifest differ from the label file: pair-002d9c128f063ff059444a364429672f
+split verified: no leakage, hashes match
+wrote 5 files to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-n611705169387563265274; main pairs 568
+wrote 5 files to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-n611705169387563265274; main pairs 568
+queue: refusing to overwrite: batch-manifest.json binds queue 0000000000000000000000000000000000000000000000000000000000000000; the new queue hash is 07c893309520da22e7dfc93063daba3edea7fd0ee96bd1788c68906a352836b3. Use --force-regenerate (recorded in regeneration-log.jsonl) only before any label exists.
+wrote 5 files to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-n611705169387563265274; main pairs 568
+queue: refusing to overwrite: split-manifest.json binds queue 1111111111111111111111111111111111111111111111111111111111111111; the new queue hash is 07c893309520da22e7dfc93063daba3edea7fd0ee96bd1788c68906a352836b3. Use --force-regenerate (recorded in regeneration-log.jsonl) only before any label exists.
+wrote 5 files to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-r3218027420136465348772; main pairs 568
+queue: refusing to regenerate: my-labels.csv holds a non-empty label cell (labelling has begun); --force-regenerate does not override this
+queue: refusing to regenerate: my-labels.csv holds a non-empty label cell (labelling has begun); --force-regenerate does not override this
+wrote 5 files to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-r3218027420136465348772; main pairs 568
+froze 200 pairs (34 independent components) to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-r32b11145436170216926592; shortfalls: 5
+freeze-batch: refusing to overwrite a different frozen batch file: batch-labeling-sheet.csv, batch-labels-template.csv, batch-manifest.json
+freeze-batch: --force-regenerate: replacing batch-labeling-sheet.csv, batch-labels-template.csv, batch-manifest.json (record the new hashes; only valid before any label exists)
+froze 80 pairs (29 independent components) to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-r32b11145436170216926592; shortfalls: 10
+freeze-batch: --force-regenerate: replacing batch-labeling-sheet.csv, batch-labels-template.csv, batch-manifest.json (record the new hashes; only valid before any label exists)
+froze 200 pairs (34 independent components) to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-r32b11145436170216926592; shortfalls: 5
+freeze-batch: refusing to replace a frozen batch: x-labels.csv holds a non-empty label cell; --force-regenerate does not override this
+wrote 5 files to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-r436165450884829348291; main pairs 568
+queue: refusing to regenerate: broken-labels.csv (unparseable CSV: unterminated quoted field; blocking, fail closed) holds a non-empty label cell (labelling has begun); --force-regenerate does not override this
+wrote 5 files to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-r435310170808839914473; main pairs 568
+queue: refusing to regenerate: bytes-labels.csv (unreadable as UTF-8; blocking, fail closed) holds a non-empty label cell (labelling has begun); --force-regenerate does not override this
+wrote 5 files to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-r433512930560831245395; main pairs 568
+wrote 5 files to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-r43951381240635709994; main pairs 568
+wrote 5 files to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-r439990090960005825681; main pairs 568
+wrote 5 files to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-r439990090960005825681; main pairs 568
+queue: byte-identical rerun; nothing written (label files present: my-labels.csv)
+queue: refusing to regenerate: my-labels.csv holds a non-empty label cell (labelling has begun); --force-regenerate does not override this
+accepted=0 rejected=568 unlabelledRows=0 queuePairsWithoutRow=0
+REJECTED record 1 pair-002d9c128f063ff059444a364429672f: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 2 pair-00559e82dbe26660e4e77585dc8e7f1c: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 3 pair-015eafdb93f79d55271b629579064d66: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 4 pair-01896524057d2d5f7ece58a796cbc937: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 5 pair-01b8283df54443ebc7fc09fc893cc5f3: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 6 pair-01bb4ea2dbbc3aa27af40b7da39fcefa: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 7 pair-035fd164a9bf05accbbf64d7b424cc15: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 8 pair-03b7c57824d1e206bf113c4e8ef4d296: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 9 pair-03e3e250dd68aa4e0b929a2defb86b86: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 10 pair-042577f8ff397152287075205b6d5164: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 11 pair-0464925daee81bcf69006367d86e069f: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 12 pair-06005598ecb69c798968aee52e2846b3: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 13 pair-06f8c1196d28ab3035251abe4b1e1886: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 14 pair-07e01ec1d7742d4c2757a4df7dd255f5: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 15 pair-08e3a1c5825b2095b775bf7d98d84dcc: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 16 pair-09044e20c3586d82f9be04d7d264d48c: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 17 pair-0969778610529d62996a6820ee4937cc: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 18 pair-098528e1e927978ccc7b0cad5aae52b9: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 19 pair-0c72eda645405d29ad83603e24330565: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 20 pair-0cce9ca9e9d709a970a4a1273e704dd2: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 21 pair-0dd8b2c7f2bcc410ffe722563d1e5ca4: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 22 pair-0ddbbf0c91d8b3ab2a67d8f768abef6a: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 23 pair-0de1830df91a77d9fd2d43aa7474bdee: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 24 pair-0de63b7c85aeb50ed8af8df99198388e: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 25 pair-0e43ba859d8449b2d8cd281dc8bc0817: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 26 pair-0e9a5ab9917aa504afb7f3c4cdecdb6f: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 27 pair-0ebfce17d305de91a939aa2a68b0157c: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 28 pair-0eec55de4f31db7f447df851ddb56448: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 29 pair-10a7bc2be7d16fdcacdee86c9876c014: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 30 pair-11253ca056e7a67aadd5f37ddb35afab: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 31 pair-119a3caf37bb6d802bdf625b8c325b87: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 32 pair-1263ceff11ddf193be12152f0b94ff65: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 33 pair-1269dae160cd2717f05d8b085c8123d3: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 34 pair-14346269bf4a6e9bab9d6f305cfc69b6: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 35 pair-14caf7fd4d45477e1b0e4e23d16c74b8: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 36 pair-14f2720af98ef58134e1fff62c8aaca7: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 37 pair-1508367fdb778f81ad147c36badaa906: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 38 pair-159770c6d39a2da75820e82fa538a150: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 39 pair-17ab616e60ba5c1a241f653f2c0fc3c1: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 40 pair-17b3ae8885e8c4e20343b5cdb6ceedb6: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 41 pair-17cc8a9fb88a16a24c46b7448389a776: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 42 pair-189f4ad0cc94663809c207bf3a679835: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 43 pair-18b67d49d33629311f0f3302fc7974b0: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 44 pair-18f4506da05c33393344cd9870a6915b: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 45 pair-1a76e1b551dc57879be6af2e9d37df8e: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 46 pair-1b0ab7b4459f3b88ae759180b40ffc88: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 47 pair-1b5ed9bc71aaa1faed992798b7190992: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 48 pair-1b76e01edb943ecda8567f8111a903ae: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 49 pair-1c87367d389d3e39ee8df84d20ac43a4: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 50 pair-1ccce4735435ca9096ae718b29ed31f5: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 51 pair-1def04230067ff943fe6426b6c096d7e: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 52 pair-1eec030ecb3db87af61924c7240e02db: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 53 pair-1f0655d99fa205fc62eff3d12e3a3764: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 54 pair-2031ab0149aaa9e40428ce5cb160a97d: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 55 pair-2069528a92af84c86e1e503b620fc78c: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 56 pair-21f744489398052614f9839f4bc10a92: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 57 pair-223cca32b9127ea0f02147f03f5e5ce8: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 58 pair-23ccd816bac467138b8a9aa094b473c6: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 59 pair-23d01ba9851daad978cd462502ad91bf: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 60 pair-2500c1953d54a8bdd1684e67c9645dd1: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 61 pair-25199f4add192d637b21971721f64329: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 62 pair-251b8271f9ea9cea9f60d463ec760d79: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 63 pair-25b3a4c8214eec2d41473bf3f15e75f4: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 64 pair-26110f629d9d85e576941f74a5eac7be: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 65 pair-263cc04bdf3b7bbf30c988308b11edf1: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 66 pair-26f82b45fb22b793b8a86d6eb6269084: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 67 pair-284120e7dfe742806500b77c6366c107: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 68 pair-2891fe2ad9e407de5d8a9d10a7dcc3b5: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 69 pair-28c2c8017a2563f754f174ffbc561370: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 70 pair-29cb680928091567af0edf3f64b09fee: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 71 pair-29ce99b5f240b546a129ab41e1fd8e67: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 72 pair-2b04ff3772c1d6a8a9dc40ffa2feb547: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 73 pair-2b20870c1ce7eb7e04964952ccbc2e5c: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 74 pair-2b35757372512ffad075b96f20d4eb69: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 75 pair-2bc1a5fd42363f2310513462d3cee04b: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 76 pair-2c713dea53d7782c91a0b182d236e31f: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 77 pair-2c7a9f9b7c2825bdef71d78127f06043: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 78 pair-2c9a7c717ee255a08c91d45467f855fb: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 79 pair-2e02f1798ec979efac91782e17d3b2e5: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 80 pair-2f5bf65c09229b6a3efbb1e2b3d85aa9: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 81 pair-2f9c0b44958f7854109b82e2624f7a02: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 82 pair-2fa7ab70384da153d22fc2781c342598: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 83 pair-2feb7b81b728248db217be4c2588ebf7: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 84 pair-301427f0d61dd5d1a50730cbd64eb470: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 85 pair-301905f5054cea90bb3f839622b29ab6: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 86 pair-30aa96fc2ff86ad3661631e979a30cf1: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 87 pair-30c3f325f70a8510dde68f70439f9c5c: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 88 pair-316752520a5652225fb2a2452d61004e: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 89 pair-32140378f89d09df51d0e619c58ea253: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 90 pair-3224a547eae50accf6ff9e69cd1470c0: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 91 pair-327bdadc5e3b31fe523e9fdb716151a4: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 92 pair-32b65a3445552519b105ad4c715ca1c2: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 93 pair-32c2b22713b5829b94671a7329a7e678: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 94 pair-38610f9696835ab1c14dfe55a872f830: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 95 pair-3bfc42fcced1e0e64875e8e439f015fc: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 96 pair-3d86a71e541445ceec3e553a233f3bf5: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 97 pair-3e112c19d75de19e16fb1a4e9722cb92: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 98 pair-3ed7ea225d7bdf89df2f46108f3f8d88: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 99 pair-3eedee75b3fa65dd488dfae8bf28928a: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 100 pair-3f6808a6c3e20489cca201440fdc31ad: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 101 pair-3f92db81bf8011557722245e01f02e96: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 102 pair-3fafba7f95527202406fda196e8728aa: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 103 pair-3fd10f3a1805451a4e0d34071bd8d3aa: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 104 pair-4017c3391aeaf5f850211b4de6e835e3: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 105 pair-4055323e0a7263ee73ad8e979d8fb4d4: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 106 pair-4067aa7d910bace387ee921f39aac745: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 107 pair-40bfe20f803a669433701c2e8e1dae7f: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 108 pair-416bd9a532f0f254a2fae12bf9a5b8d2: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 109 pair-416c5865e13722ac9bcbd3bc86a39599: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 110 pair-416dd6bd9232f5dc013ec0c0ca0472a6: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 111 pair-420a2c32b0d09cf52730160770ba8292: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 112 pair-4214b32b7a6a7fa75533814d746ec621: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 113 pair-4214d04731888dcd385b74942de4bfc9: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 114 pair-4272b523749da652a0f68529c8b1992f: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 115 pair-42a25c214a70cc4449490db5f6bffd91: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 116 pair-42b8871d8345e14e40641dc71988ddd3: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 117 pair-436eaebbbe3f721e4ca24c8b48ea4b1d: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 118 pair-4372e910cff25bfd71f82385e1aa2ebb: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 119 pair-44bc15ad08458570dfb9b0c9cb08aa38: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 120 pair-4559aee798e0aac9d6d75f1859ba7f56: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 121 pair-456cc0390525875adacd410bca8fd2c1: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 122 pair-4571b8515667b4c29ec967fe36a827fb: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 123 pair-45a45406db18281b72176bde964a3508: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 124 pair-4689527d6a1b2f96b37f282d95a3f238: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 125 pair-46e4ef572e3f24ade548717070843db3: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 126 pair-4764c7a58b67d24b58cac0b2cad7299b: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 127 pair-479afdeec2d245512967baa86245b732: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 128 pair-47e5e30b0d8dbc54849a3d7bb18768d2: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 129 pair-48446341944d49fa7bed82df4ac944ae: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 130 pair-4c09ce26983e097132fcfe2e30e29e3f: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 131 pair-4cb5b7a12b47350b73ea943890077737: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 132 pair-4cfb93fa298618dfd16ee5e511ba224d: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 133 pair-4e4aa9d80dff11b84a6190138372f1eb: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 134 pair-4e5d3afe0cdbec7acabbfd89c4172459: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 135 pair-4ed1e7707114bd76fc65b9ca76533071: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 136 pair-4f508f797725ec47f270b6a5ea6241f5: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 137 pair-4f595776eb73237b1b8337981f82f952: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 138 pair-4ffc0a205ecbd94430d54fd102556b29: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 139 pair-502cbf664a0f513eca5fa41de4e47671: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 140 pair-50439096a8a78c49cdfcf219a1f8f875: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 141 pair-5050ccc4b7871aa2d0c4938978e7fe33: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 142 pair-507b6afe7ea524d98fcc2bd54dd100c1: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 143 pair-508a65522f9bc2a0f3c1acfe835121c5: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 144 pair-526806121c0cf0d3e9ba36fca02a17f4: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 145 pair-526c8df9072275cac5780c3f487444db: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 146 pair-527fed2ef62b20d8cc488e57b7f6b582: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 147 pair-538044886600b1d8c8bdd8d5628bd217: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 148 pair-53cd912d41ab023501fd2906f0980f30: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 149 pair-54d16a50abf7b262638124825b444775: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 150 pair-559cafb1d7df698512c9b411a577e77a: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 151 pair-55f524d2711ee68edc39157d0ef7e41e: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 152 pair-566cc68554bf9ee59c07821f6d0204e0: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 153 pair-56ceb1b953314615f9271adb605c5e1d: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 154 pair-570bab643b191f59fbdf1666d2e32725: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 155 pair-571e67eef12551f06507fe4336f26fc8: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 156 pair-5781340b3ca00fd9954428864a916be0: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 157 pair-5856a516a9926b61815e4d4a00d93018: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 158 pair-5872c80b89933cc588ae99c83221d9d1: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 159 pair-588dfe856dff4e8efe8374df612b3b94: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 160 pair-58b2245886d12236f83db18d88f5ef96: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 161 pair-58fdd1f6052f3fef9fdcd5b70a11536d: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 162 pair-596002d8c64bd34da6d6264b5d2e1738: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 163 pair-5a3f98168bf4568454ec0d4e38ad14ae: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 164 pair-5a41b243c581928e61449b02a613c450: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 165 pair-5a8af6a11f4136ed410938c7901b0df4: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 166 pair-5aa43b605dd1327d0aa650dc776348f1: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 167 pair-5b3cb658d0d2a7350bd1bb5ab04fcf32: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 168 pair-5b6c275ce893b1656a5e3e4208ff0d23: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 169 pair-5cc51651aa104e6897a59f769118f664: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 170 pair-5d393dc0f31d28e1d532c758459ac9e3: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 171 pair-5dc440679a2965913264c1981a977ac8: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 172 pair-5e050ffeac348c81fdc3f4017f1c870e: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 173 pair-5e0e04186bf3fbb19b890a9c721ee7a2: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 174 pair-5f4a04b3980889fc110368b4800c31d0: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 175 pair-5f8d6b32051152279ae98353f17ab5e5: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 176 pair-5ff29bff938a73c81132d4371ce5a9cd: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 177 pair-5ff9137ee914f1a3fa7e02a02aa6be27: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 178 pair-5ffa945d002091c62613dc33c87e2e1f: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 179 pair-60106eefde0f49e33e0cf33264e32fa0: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 180 pair-602da0dce74b8813da279ff38933bb5e: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 181 pair-60e35919df3e052810923c0b21d6250a: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 182 pair-61d3d1d4a5d7054808db19cdead2d0b3: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 183 pair-61ea5f25e8ddb12f44408b2c1b3868c4: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 184 pair-62c0f8674a387cf4cd3d167815496ec9: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 185 pair-62f279bfde6e093acd529ef9a2acba96: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 186 pair-63e7251fefc3edbcb016a004d8b19735: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 187 pair-640c8011ea2a64cb9650d31cf3146dfd: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 188 pair-64dd40c790feb5692d2fb660bfbb06e3: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 189 pair-6546e8bbc74b25632ca1634a76bdaba3: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 190 pair-65b1e49a6afde23639d155b927f288b2: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 191 pair-65eb5720aaccc681b82025923dd15147: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 192 pair-6600618ed3c8dc27062af59b229641c9: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 193 pair-666382607715f82a35aadf9ae4175bfd: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 194 pair-6693e360cc3aaa8fb07ecb65ea813df7: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 195 pair-66ac7879859f5a9461f10a05d5d74ed6: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 196 pair-68411c2e68233dcf99b72bc1d9b7bb11: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 197 pair-695f7a60ca538c0055b48dc04be14c8d: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 198 pair-69664dfa046c39427ddfe97c9fef55b4: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 199 pair-6b55624997ab0c28a66680a1654606ec: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 200 pair-6cc974ead4121853fec623a738eb2ddc: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 201 pair-6d9fda0c705952858cee306ca3866af5: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 202 pair-6db7af16813f6494df8c99611869076f: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 203 pair-6e3c6071fa8f015d73ad6377b9d8ee1e: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 204 pair-6f5cb36f8d8da9535e5732822c7fee8c: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 205 pair-70014503c19126c44ab8ef957f1ade34: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 206 pair-705a8fca2b9d83d4c19aab07c6f118ea: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 207 pair-70c0db9b4bc7ddb5177c47ba2cf3973b: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 208 pair-7127d20507a69bb2c0477fe8dee34048: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 209 pair-71495a403f0f463124d5664378802092: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 210 pair-720fa627f53c6ac48c25a2b0883ff2ea: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 211 pair-73aeb4edf0e9d973fcccc54b1e3e7578: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 212 pair-73b29cd2a5d70a7ffabd384d96bbcc72: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 213 pair-73f495cebb5970f590fd4705ed40aa47: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 214 pair-74081c6cc4be518b1bc30164fc930ace: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 215 pair-74aa3678200754457cd975802e4e1d5a: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 216 pair-7579efdd6c96a383d877d4235cd8b6d2: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 217 pair-773ce8df0df98283069cea43cde02f00: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 218 pair-797fa8330c5bed277a59fec8179228bf: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 219 pair-79a29eb1bf28d0880c2bdd40a8a0665f: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 220 pair-79eb5d8b4620a8bc8088bd1642b5d13f: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 221 pair-7a2031538e58f8693fdcd645c0d6fadc: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 222 pair-7a31cbd53e071e8269f8dd1df33391c3: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 223 pair-7a49f759fc508b5ba2817341bafe2ec4: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 224 pair-7b0aca1538a73853ccd75689c1b83fe0: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 225 pair-7b901c5794d57b312ace07368de66120: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 226 pair-7bf65438ea84ddf9aa6cd4164a1ed5b9: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 227 pair-7c895f3c35cc3c50cc83dfbcedc6ed56: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 228 pair-7d59cb2fab0a9a297c8d58aa0e68e338: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 229 pair-7d8165098853d37ef0381a78b715c7d2: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 230 pair-7e0655939ef1884539bd55d1d224b9ed: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 231 pair-7e348d0dc4f7b9b5ec1663c1f7cbeee5: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 232 pair-7e8b2cdadbd276ea449e9ac97bca8282: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 233 pair-7e96cd031268e556f79ce460d0feb262: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 234 pair-7ff23b13f362ba186a593fe609ed49c2: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 235 pair-815ec3ea8759bf435cb94f2b80f70c79: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 236 pair-82908913fab369d9c66cb48a06b04d92: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 237 pair-838d90f9ac9bcff981382a6d67a083e1: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 238 pair-845486046e8de02fca05d1510b5fb35a: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 239 pair-847d1cf1cff66fcdf5bc7d7ceaac9adc: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 240 pair-8542221c27ad4a01c446a141a6307a29: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 241 pair-856317c85f78ce4ec60f6371bbba6b0c: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 242 pair-8578c9ffd7ce2aeaa7417a294767ae7c: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 243 pair-85bf8d2467f3a2d8e82dde0b5be88e2c: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 244 pair-8600479dfe1d2ee1f467a7ecc2f5c88e: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 245 pair-868d809d98963d2f30fc19a366f042c4: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 246 pair-88ca9d40a79240f912b6e992db10e9d9: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 247 pair-890e99758fb64a2ff955837899884488: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 248 pair-8a0a772646aa4059ad8b0c206b8c8c59: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 249 pair-8a6d8907762d4277068fb2b7ae27571b: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 250 pair-8aa5bf75ebe007fa1a6be0c2f228057e: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 251 pair-8e5e2d8768910941869308f3f3bd21ec: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 252 pair-8e7fc742d04acc65a7d98960ff2e7d8a: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 253 pair-8e858beabb8a8e6e25ad53ef6ebe2552: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 254 pair-8e9d9d25d4e16f0e28ab943ed63d3f2c: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 255 pair-8ee2b4f12e8a4054b325716f323e5693: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 256 pair-8f0ce31cb8e6c1b105219cd30139790d: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 257 pair-8f3633f653249db11c5c6304f256451d: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 258 pair-8f7d359e635415e2364fecb04568beca: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 259 pair-8f903c522323c05b0d573bbea9d6d81d: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 260 pair-8f951ddf72231dee687f7ff391c686a3: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 261 pair-91d5117c19ae30ff118c929dc3a8f519: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 262 pair-9226648fdabcfe90209aa28b191df50b: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 263 pair-92f2b5c9bb5762d95c94cb4ea128b571: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 264 pair-938e47d6d1dcca6bc57221ac8fd31020: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 265 pair-94d363c26dd1bc3eff309b16735a7be1: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 266 pair-976dbb17e345e07bd0ad89cc9801ca85: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 267 pair-97b039b148d7c95812ccf327a26edeec: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 268 pair-983d57f19384d9dbbc07bdf3c769fc4c: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 269 pair-9849e89d73276db114a4bc0bc45f1f41: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 270 pair-9b18c5036058118a9e39a2e3bc118519: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 271 pair-9c3a32993b3e3b418d0fa787bd3452ec: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 272 pair-9c3a762d6d8879f7cee1493c2d2388c9: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 273 pair-9c7a06bf2ec27c48dd6c9e531a9be86f: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 274 pair-9cd5aace6477995f3f77bbdb763f1010: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 275 pair-9d425018028b1032920a0b8fa1063e85: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 276 pair-9d8da5d526502adca3efd629bbe79ad0: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 277 pair-9de56b353b6fe3250bdc4e5065bc8e74: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 278 pair-9ead563173e3fde3587bfd5bff31eebc: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 279 pair-9f6897c77c3a35e91e8e95535d0d1397: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 280 pair-9f8ae030c27d7dbbaf8f5d655c88863a: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 281 pair-9ff95feb5567b9cfe100bb8bbec90922: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 282 pair-a010d6cf48bfb1551086925828a855ea: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 283 pair-a055aaa2e53ebe6085db4c924e3071b5: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 284 pair-a059755981125ebe9661ce41f15af163: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 285 pair-a087ac0bfd5cd9e83b06d0a9f65edb2c: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 286 pair-a0a221cc9b9a483b99271499f4dc2e86: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 287 pair-a0cd0a27340ccf25ae6c90e1dbc3c299: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 288 pair-a187f813de503e8500a412a05d8e0734: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 289 pair-a1da4aef47c8f918c337b13ce335ce63: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 290 pair-a1dc675619ad767344c1a3b301fbccd8: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 291 pair-a211f9611bf489a8168c2d7e826ee295: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 292 pair-a2692ed76a43cd4b897d2647705e747b: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 293 pair-a27d6f23f0732e3d155c4b677e15fe52: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 294 pair-a29d86129bd8507bccd002cd575d5160: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 295 pair-a2e1eb9000f129309331dfd1cdf3fba9: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 296 pair-a2ea4dfa18ceb395f3416b42658abbb5: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 297 pair-a2f467c24165c5208084ec68005303f1: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 298 pair-a3070f1f07ee43785c3d5e5fcb58bf89: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 299 pair-a33097726fc22f3ccd70aaea19289aad: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 300 pair-a412827ab11e98ef5cf27ba18aeecdd0: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 301 pair-a4693fab1835ab76958cabea2d852a99: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 302 pair-a4745ed5b1ff481c13c2ea98e3f6e9b0: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 303 pair-a4a8f2e9c00ede01c386f1989b588f52: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 304 pair-a6c63dcf3fc565cb68379aae7450777e: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 305 pair-a76269c0d99663a379a2b2e24d9e8beb: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 306 pair-a771b74c90e426731bcb4a606eaf954b: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 307 pair-a77283549a3d4777143144e40a870f40: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 308 pair-a78da9be0cbeec621ca2817b2ee5f1c5: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 309 pair-a835ccfdc8bcbbe6def404cf390422eb: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 310 pair-a885a3d747f3df63b7c07d9cc9aa9506: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 311 pair-a89ddb259e3a9a613945455bf287612d: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 312 pair-a912de84cdc27f74dda78af952e872f3: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 313 pair-a9678504a6e64b75073ec09837b586d7: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 314 pair-a98430333f00ea89693bf8fc5802eaea: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 315 pair-aa1ff84186cb4b6bcc2719b8f37ea674: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 316 pair-ab5dc85a28108bb0518b24c96ba448e8: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 317 pair-ad1da98df70d42454d77bf6099461c3c: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 318 pair-ae459acc88d7c529b33ec9d43b4fbbcd: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 319 pair-aeccb8586c98424b528457ea4ceaa04c: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 320 pair-af5a954c908091b6138e7a6f40e93587: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 321 pair-afb35e3581df48c7a303d58da1176464: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 322 pair-b05c2fbb703d1aa1f529f391c738c134: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 323 pair-b100c0f7a08b3e92962e6447248e7bea: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 324 pair-b16cc84180bcafeac9052e0119cb961e: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 325 pair-b20d5e6828c90e207315e167111ed741: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 326 pair-b27e2ed32d68b94fb2a929559826d002: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 327 pair-b2d1f864909f9105882e8081c3f046e2: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 328 pair-b3854a6af811ae83696412e703165a7a: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 329 pair-b484d053a35190b45a1663ab758037a5: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 330 pair-b4b404f591bcd4387ef5dfc74a53302f: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 331 pair-b4d67691363a2b43b9438a1fa7391ad0: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 332 pair-b5e99245b2ba4f325932cb446f6ba4e1: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 333 pair-b72bfac53eb2e68ca53e9054f2d62e5e: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 334 pair-b74de8882e960c664b8260336f5ddc83: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 335 pair-b7a957690f4a5dee1c22c871cdf1f205: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 336 pair-b8d9bf5cab4c0e7a4a738616fcac9f55: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 337 pair-b96403e4b96cd508aaccb191caac6543: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 338 pair-b97aa856a1056b8795cb69d4d81b83cb: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 339 pair-b989e0a6e5f9785ec849e17573b4ab82: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 340 pair-b9ec8adbb6995af08acfaf596b4b8561: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 341 pair-ba96e21e1bb801236bb64495672bd45c: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 342 pair-bc1d1a6989fc9974956dd0082405cd02: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 343 pair-bccdb5260e13ff07675202fb40892ffa: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 344 pair-bd173486a2bd4520f557b5b961728a44: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 345 pair-bd42a9bd076a6ada9875c109ccc10e4c: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 346 pair-bddc6223cc8086a341697681558e264d: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 347 pair-bdef707665b2cdecbca3a43a3002ea11: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 348 pair-be2441341be9ab7fed4a2507ce7a470f: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 349 pair-be2ea1fec3d9f2da4644d6368c5c83fe: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 350 pair-be526f92a92232e59ce7aa7a2ac429d9: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 351 pair-bf71e9fe02a57d79646f6f25bbc442ee: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 352 pair-bfff6b72a3bbc1a82bc3956ab575070a: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 353 pair-c064da1e817c275a4fbc7179bd7fcc8e: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 354 pair-c21cc4dc8ee990b0afa81b4a98cc250c: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 355 pair-c2436509ed338e66a1a8a93d0964242f: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 356 pair-c29d54c08034c482bf607afa8f72bd10: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 357 pair-c2be8a9cfdbb2766254bf0399a5898d4: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 358 pair-c2ea8b8ec1b970968c8bbc22e681ffa5: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 359 pair-c3a9f70553273acc58ffb183d546f406: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 360 pair-c3fa34162989cca9e538fce7f493af55: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 361 pair-c56757a495f37b180f2afec1beda110c: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 362 pair-c56cb52325b5e95fefdc1686de70c920: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 363 pair-c603715eed91b42399cecd8090f0903f: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 364 pair-c67136158f037b52c8d561444ee3660d: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 365 pair-c7c1b00821f4c425f180834a9a817215: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 366 pair-c7ce3901c72488f1022c72449a000221: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 367 pair-c9e5cb967850e9b3621becb6aebace44: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 368 pair-ca5177103b0ffbc57c3265d9c3aa9ae1: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 369 pair-ca97c2486ff9d8a9dbaa7021b6103273: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 370 pair-cb273badad06d4a70d5ed1badf8dff3c: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 371 pair-cbd6d8f801606487d6a17344ac875369: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 372 pair-cc4e629adc945f70f1d1ad6afbfbccb2: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 373 pair-cc75c9ccd5f5099dd0aae414ad84c8f1: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 374 pair-cd1e315bf120158267cd1b79bd5463bb: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 375 pair-cd60d06dfd020ec0e361772e07a46fff: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 376 pair-cd632b2ea14636e8f05563456837ace6: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 377 pair-cdd4af5dae9c653e9d7345c8e1b50b76: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 378 pair-ce6d59b593d07f765d6af43664a5199c: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 379 pair-ceeb3bb3da7c30ea8c22a6b13efff123: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 380 pair-cf2a469fdcfbc8071d48c058fe2f7f0c: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 381 pair-cfd47405bd1408753d381bb4651bccfb: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 382 pair-d021969bdd96ad515ef413ec336929bd: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 383 pair-d2537858e64f16b78d903511f855f351: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 384 pair-d33b7faa0280672b1c0e24fc5cc3e50e: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 385 pair-d34d25327b2c7f5d228fc2e0627767aa: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 386 pair-d35c990ab4153dfe1e1510641754f264: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 387 pair-d43f6b61bfbcc2cb2ef035802c4d8886: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 388 pair-d4bfc66dd87afbe92f5c412d229c2f46: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 389 pair-d4e9fded3c86a7c8c2b75ab922f61863: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 390 pair-d5ca4396c9a696d80019c1260f239ded: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 391 pair-d6611c98ca8a4a4b2b9ad26453d1c0ac: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 392 pair-d6c725fcffd89252ab0b37de327f42a4: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 393 pair-d8c4638287e049a5bcdfb7b12c467417: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 394 pair-d95863d13036c3fdf731e85de25a1917: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 395 pair-d9b6e7506ff377980b93aee5950aa7c1: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 396 pair-d9bc0751fe7df40b8aac823be2d5b00e: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 397 pair-d9be0bbe79b7f9755f97d54212bedd80: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 398 pair-da3f21865b4b55c993b64021b1809641: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 399 pair-da46875f84ffc3e361a140147949be23: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 400 pair-da97a889891172189bb1597d7cf596c1: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 401 pair-dae4f91a78a4e037f3596762b95e5715: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 402 pair-db10ed23e9d453880d96e45d6a421885: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 403 pair-db83f086c52891d9df80d41eca8886fd: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 404 pair-dcc73d4992242e47d51988a4c7abe431: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 405 pair-dd28943c5ee6488a55e8e0eaa1101aaa: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 406 pair-dd3b20f24dea751bd9a42e177d16deae: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 407 pair-e110fd6d317b4eef3285b698054c23c3: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 408 pair-e114a6b9f14fe74aec9e44e10b3dd974: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 409 pair-e161e77af0d196fcf6233cc56c3438b6: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 410 pair-e1806d3a5d01a652448ce2182d9fa8d3: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 411 pair-e18d9c0c2f6348baf80487a8c34b3144: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 412 pair-e19d1f4fe00718f51dcb5b144fa2db67: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 413 pair-e2641d76ca2e0cc2b19186f2ae6c0116: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 414 pair-e2f98ce26a3cffb5e65a5d84ec13311b: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 415 pair-e3162831ddebc1d500f9dc745f08bd48: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 416 pair-e35e8d329f3f5e681ca7352889ce86c3: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 417 pair-e35fe167e1520517012b7c1b2c5a2d3a: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 418 pair-e36bdd5c649f80d0edd17ae55704af31: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 419 pair-e3971a27d95d6e2442cf59d0c7b027a6: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 420 pair-e43438de3394a4f0c42df3c7970dbdbd: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 421 pair-e46283706cf245964c3c590b3ee043ae: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 422 pair-e581bf7b1496ace8daf43f32917d941c: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 423 pair-e5a04e033336d5d55b0dae36e04fe2e6: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 424 pair-e5eb1c5fa4a292d7e9a9cf692c75858b: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 425 pair-e62c86d6141df64e72b62dfeec7424d9: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 426 pair-e7e2a269b7837eee957887d1bbd02ef5: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 427 pair-e926a7abb2703d39623c6168b0f9d791: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 428 pair-e9dc86a0323b3de721befbc7edd58a2a: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 429 pair-ea855ec271f417eaba681f1c8ef8f082: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 430 pair-eac500f473d9d04038bd101e46ec9891: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 431 pair-ecb20967422aa55c53e112dc7a6de028: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 432 pair-eeaf9fec9fbbbff281844f6776dd0279: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 433 pair-eff68f8f246afc7157454b7c92f3e61f: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 434 pair-f0775245bd69041c8806b8dbb5e0d8c5: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 435 pair-f134cfd84b0f742453e8bb8254e8e441: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 436 pair-f4937083047e10bb19f4aaa5b1fc0832: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 437 pair-f6bb2e93e3dc2cee7d4fe976d67b785a: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 438 pair-f6d51fd363b5b03d5db9cef2042e308b: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 439 pair-f71392c132d991539c64a6a1096ce959: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 440 pair-f7cc280e2ebef4570df2f0a9b69c8dd8: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 441 pair-f876c0503dfc7c85429fcbfd2f17cdd0: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 442 pair-f87cd3ff6e719b1f9ebcce78a7903a68: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 443 pair-f9a63488dfecc63adcdd8cf49a8c6f12: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 444 pair-f9e13309df0853a551ffe3633f0492a2: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 445 pair-fbec5681ccfa86339741ba2c2206a03c: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 446 pair-fcc500655926cb88cb38fc1e335feffb: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 447 pair-fccbf0d3fc41fde331f0da77d06beacb: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 448 pair-fcd2bf045009da6d398ddd4f14b2d8c3: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 449 pair-fcdf799a119b64c548fbd7580215cd91: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 450 pair-fe4efc1c4e2855682a26c7e564ce9fc3: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 451 pair-fe5580e0d6fc0b43c509f5d1d861360a: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 452 pair-fee823bf97be66a561037d453d769aa8: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 453 pair-ff105908a89b99e71f3cdd30fe857ad3: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 454 pair-ff1d2e6facc29fb56485d6a1ef3b4610: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 455 pair-ff89f3917d8c0bb7774839746cc584f5: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 456 pair-ffa0d2f3804dc27e2977c6268796479e: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 457 pair-ffd098be09d6211947df43094c8c6576: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 458 pair-04629b375bb619fe3d43051c1d7d4695: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 459 pair-0760ff5d8d596fce4c44ec9b7f3737c4: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 460 pair-08e4d60907f51f467ffcb414c1fa4dfd: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 461 pair-0b4298ee64b7563cffac21758b2ce8bf: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 462 pair-11a0849cbbbeb706c46af079025a729c: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 463 pair-11a73e0d441ea77804151c97e68f2b71: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 464 pair-136adcfaf140725146d0f8bc6c1ce8d9: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 465 pair-154e78534c1c5cd735668a917e36eaa6: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 466 pair-15b5d5ba7007ec69f3bf7da37a3cc595: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 467 pair-17943428cff82133577ea3b09fc9dc25: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 468 pair-1d3663681ac8c2f6dff19ff08e114095: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 469 pair-1e2df0724e31d2e60b7f56b07d19f08e: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 470 pair-1e45af8e7b008e30a71d4a9a1fbf4e8b: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 471 pair-237264b9bd3bdc45c09cac936a853469: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 472 pair-25e46d19862579d263c40d95aa689fd3: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 473 pair-298947a7c58c2428837012a7aba4825e: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 474 pair-2d37de8f70f316e2118273db7c2249bc: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 475 pair-2e2d6eff5de22462c3b253e649457ce1: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 476 pair-2ece1dc46ea1f0f5a8963520bcf9ec95: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 477 pair-2eec415c9f55b0f863426f4cc9b82ba7: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 478 pair-2fc0374e92034d3ad3dc1181bfd0dbb2: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 479 pair-30e0a130927f98570d35d07b3bbc30d2: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 480 pair-350f7aaa09c2145eba1b805f7e5441cc: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 481 pair-398b68b7756e9d9d0de1027da3a4e2a2: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 482 pair-3f0c378e338c4c0ffeab374372497c3a: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 483 pair-3f680c09f37422d6c81d3f7d0de824ca: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 484 pair-3fa4f2e81c2b44ad80bd2426894255c3: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 485 pair-40aab7856145c8eee8db1478295afca5: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 486 pair-42a8f06d5c220178c7b36d212fc8b606: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 487 pair-4372abf79ed8a1b95339337fd9ab3c58: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 488 pair-4644e9ffffd4818ada0efb0fe1fd4ec0: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 489 pair-59761607abce263b3eff7fbb45f70fb6: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 490 pair-5a644ac8f3eddcfb842506bd02f47ca5: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 491 pair-5b3aefcdf7ea69a649b1c1d9e6c416b5: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 492 pair-5fe9b28768b02a95c58b4ecaa817ff71: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 493 pair-636e74b4b2fa53ebbdfaadbee12ff933: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 494 pair-65c156db49178f77a21d446b05b40e31: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 495 pair-673d2c8f773c7a72822e758d2f58c8cf: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 496 pair-6930ae1835876510a79843e93f7010c5: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 497 pair-6cc926803b172053db1534d6b58abf4a: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 498 pair-6ce639ff7915fe76383dfbc12ad293ed: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 499 pair-6f641d02702cbcd271e38d499238ca6b: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 500 pair-71a68b62d56e4df53dc224c633e0e296: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 501 pair-766f6e291c1b9a6b96a3dd71573d6eaf: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 502 pair-7bbcc9c7c09e1fef3edf4c406ec78988: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 503 pair-7c7bd919f21045a7d328d3328e713bc9: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 504 pair-820cd878e27e358129a3fc928669975b: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 505 pair-85eb075a19d1e58e35de834a4cf7fa81: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 506 pair-868a989ada6c473a0656dc050a66ee5e: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 507 pair-89aa1413ba4ac44d74c70a174c39b295: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 508 pair-8cb9ef1d2e44df71454dfda0a012931a: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 509 pair-8cc133fd20ab42978a9b1f368312446d: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 510 pair-8d0d6a1686908236c14fc90a6e356ad2: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 511 pair-8e9fe876c1250bc916862ce2c4891dbb: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 512 pair-933ff698224fb14c66fab9d62606486b: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 513 pair-95073cce69b32c0310e135b1aa4c021e: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 514 pair-974a718c760f934f63885212a89acf16: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 515 pair-993d2ba392d6fb34a8d881dc2ad3aab6: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 516 pair-9b4c5cbd1b6c876870155fa826d01c79: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 517 pair-9c99398fea6bd35de65b6699805160b0: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 518 pair-9d9ab83551a809f44663bc9a4e46cbf8: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 519 pair-9f4a3f5da93dce3e427c587438eca9a5: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 520 pair-a2be17dc78911c68444eeea7ddc59b70: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 521 pair-a5788ba15d2c65bb0517fa65065b5214: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 522 pair-a593443c31d4da3a17ebcefaf76a24f2: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 523 pair-a67e513b1769c3600b6c2250ae82d4a5: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 524 pair-a8ea6f0c4451fa1d0f1a5e8b6c512057: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 525 pair-aa9bc22ead818550bc16afab3f7a7547: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 526 pair-ab1a0874224e0d8302327f74cfad91f4: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 527 pair-ac9b34d902e2779367a767658e09995c: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 528 pair-af2062f85ee99a4c5356565db38e72ab: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 529 pair-b551dbb56e9f71a29a352560819f362a: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 530 pair-b6c0ea71577617e33c55dd8efd301e04: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 531 pair-b7b9a355e5bf24714b7aeea89f92cf4c: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 532 pair-b82bc5dc6d7bda85c42400acf7113e44: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 533 pair-b86d9b8f667ab5bddb39c185f9b03a0d: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 534 pair-b9777de7e10018ca7e58584b3dda19a8: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 535 pair-be1c029e68dd1c69b852d1b0f22693f1: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 536 pair-c12cce011c7d2c8ef49985eca4cb288c: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 537 pair-c22992b0000ed9b18b7a55fd09f40789: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 538 pair-c487f8e63c3f9118a7f72c380553d16a: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 539 pair-c70f49fdf71c4411bda76489bf5aba32: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 540 pair-c8384396a2d7eb30848ec3f7547126d2: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 541 pair-c8fd3ed07f2f0d98362703c99b66c098: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 542 pair-ca77caa2a647485e4860c3254967bde8: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 543 pair-cc61f907e5a00647ea79ff870230fdf4: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 544 pair-ccf24df74a77b82ac95f09c3322b6fb5: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 545 pair-cddb60c7fb6fcc3af8488d528dcfc0a6: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 546 pair-cebf58ef51c3c1c550e9240ec5602e71: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 547 pair-cfcdd887967ab79805d96562e0e16897: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 548 pair-d1cf51cf06383ab036bee25e229ce813: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 549 pair-d25906eab3a8d401a8835711087cca0a: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 550 pair-d577cf280104eeab8eee53a5bcc6fe76: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 551 pair-d582f9a81648ace576916ce66d4a8ac8: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 552 pair-d5ed19b48b4eb1a84773cfd85870c040: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 553 pair-d647bda837e40bb067383809909c5db3: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 554 pair-d7a695e5ff10c5199718c114ff77b962: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 555 pair-d8fae26f9c3b7a82ecfb3b298ac9dee4: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 556 pair-debd7b0152e90b75c8063331b1bc9d45: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 557 pair-e004f39963ec367ff582bf4b7f6561eb: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 558 pair-e31e8b33d96ad56c040bf6c551f2fc8a: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 559 pair-e40f7cbd31be3e6b8d8cb9d3b6bb8523: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 560 pair-e64386ff77e79f8dd0e436511daf6fe6: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 561 pair-e9e561d6cb42a27d95298892db6bfef7: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 562 pair-eae6b5db5b77f9bab5203e57a6272ce3: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 563 pair-f01624923ccd63a6f205fb8773fc11f9: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 564 pair-f73cadd006b4044e606a5db146806d9f: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 565 pair-f888ebf0ac22dce24b83a25f6e4b7a26: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 566 pair-fb2b53cb7d1118a328998d8b3186b61e: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 567 pair-fc804a3103a3cb706b618fc9362339bf: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+REJECTED record 568 pair-ff9d38b6015567ff0a745b07a4c5aea1: reviewer 'TEST-ONLY Synthetic Fixture' names a tool, an agent or a placeholder, not a person
+freeze-split: label file has 568 rejected rows; fix them first
+froze 568 pairs to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-item517060146750873780757/TEST-ONLY-split.json
+run run-d5b096f6e1416874d9a46f7484cbf73f: CREATED /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-item517060146750873780757/run-out/run-d5b096f6e1416874d9a46f7484cbf73f
+  RESEARCHER_IDENTITY input=457 accepted=369 rejected=8 unresolved=76 conflict=4 overflow=0 invalid=0
+  WORK input=111 accepted=104 rejected=0 unresolved=0 conflict=7 overflow=0 invalid=0
+  unattributedInvalid=0 reviewItems=94 manifestSha256=sha256:fa6bcd870218f22d72638c65fb36d6cda377911613e69acc97742e69f4a282fb
+evaluation written to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-item517060146750873780757/out-control (evaluation-report.json, predictions.jsonl)
+Test run org.scholarchain.entityresolution.review.RepairRound2ReviewSpec started
+org.scholarchain.entityresolution.review.RepairRound2ReviewSpec: finished 1.826s
+Test run org.scholarchain.entityresolution.review.RepairRound2ReviewSpec finished: 0 failed, 0 ignored, 14 total 1.826s
+Test run org.scholarchain.entityresolution.ClustererRepairSpec started
+org.scholarchain.entityresolution.ClustererRepairSpec: finished 0.003s
+Test run org.scholarchain.entityresolution.ClustererRepairSpec finished: 0 failed, 0 ignored, 12 total 0.003s
+Test run org.scholarchain.entityresolution.Round7ScriptSpec started
+org.scholarchain.entityresolution.Round7ScriptSpec: finished 0.002s
+Test run org.scholarchain.entityresolution.Round7ScriptSpec finished: 0 failed, 0 ignored, 4 total 0.003s
+froze 568 pairs to /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-wo1711931419741048229578/TEST-ONLY-split.json
+run run-d5b096f6e1416874d9a46f7484cbf73f: CREATED /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-wo1711931419741048229578/run-out/run-d5b096f6e1416874d9a46f7484cbf73f
+  RESEARCHER_IDENTITY input=457 accepted=369 rejected=8 unresolved=76 conflict=4 overflow=0 invalid=0
+  WORK input=111 accepted=104 rejected=0 unresolved=0 conflict=7 overflow=0 invalid=0
+  unattributedInvalid=0 reviewItems=94 manifestSha256=sha256:fa6bcd870218f22d72638c65fb36d6cda377911613e69acc97742e69f4a282fb
+Test run org.scholarchain.entityresolution.review.Wo17ReviewSpec started
+org.scholarchain.entityresolution.review.Wo17ReviewSpec: finished 1.33s
+Test run org.scholarchain.entityresolution.review.Wo17ReviewSpec finished: 0 failed, 0 ignored, 4 total 1.33s
+Test run org.scholarchain.entityresolution.Wo17ResolverSpec started
+org.scholarchain.entityresolution.Wo17ResolverSpec: finished 0.001s
+Test run org.scholarchain.entityresolution.Wo17ResolverSpec finished: 0 failed, 0 ignored, 2 total 0.001s
+usage error: the task policies have llm.enabled=false; pass --llm-policy-override to run an adjudicator anyway
+run run-d1f548b4f6ffe2da6771335246d26802: CREATED /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/er-llm-110404363251610861725/run-d1f548b4f6ffe2da6771335246d26802
+  RESEARCHER_IDENTITY input=457 accepted=369 rejected=8 unresolved=76 conflict=4 overflow=0 invalid=0
+  WORK input=111 accepted=104 rejected=0 unresolved=0 conflict=7 overflow=0 invalid=0
+  unattributedInvalid=0 reviewItems=94 manifestSha256=sha256:04c1a544fc9d65a68192353fc05305df9ab7f161eec0714846c719be4ab8883a
+Test run org.scholarchain.entityresolution.ResolverRepairSpec started
+org.scholarchain.entityresolution.ResolverRepairSpec: finished 0.155s
+Test run org.scholarchain.entityresolution.ResolverRepairSpec finished: 0 failed, 0 ignored, 12 total 0.155s
+Test run org.scholarchain.hadoop.RepairPassSpec started
+org.scholarchain.hadoop.RepairPassSpec: finished 1.353s
+Test run org.scholarchain.hadoop.RepairPassSpec finished: 0 failed, 0 ignored, 31 total 1.358s
+Test run org.scholarchain.hadoop.SamplesLogicSpec started
+org.scholarchain.hadoop.SamplesLogicSpec: finished 0.199s
+Test run org.scholarchain.hadoop.SamplesLogicSpec finished: 0 failed, 0 ignored, 9 total 0.199s
+Test run org.scholarchain.hadoop.EdgeCasesSpec started
+org.scholarchain.hadoop.EdgeCasesSpec: finished 0.067s
+Test run org.scholarchain.hadoop.EdgeCasesSpec finished: 0 failed, 0 ignored, 13 total 0.067s
+Test run org.scholarchain.hadoop.IdentifierJoinLogicSpec started
+org.scholarchain.hadoop.IdentifierJoinLogicSpec: finished 0.019s
+Test run org.scholarchain.hadoop.IdentifierJoinLogicSpec finished: 0 failed, 0 ignored, 11 total 0.019s
+Test run org.scholarchain.hadoop.BoundedInputSpec started
+org.scholarchain.hadoop.BoundedInputSpec: finished 0.573s
+Test run org.scholarchain.hadoop.BoundedInputSpec finished: 0 failed, 0 ignored, 8 total 0.573s
+Test run org.scholarchain.hadoop.BlockingLogicSpec started
+org.scholarchain.hadoop.BlockingLogicSpec: finished 2.096s
+Test run org.scholarchain.hadoop.BlockingLogicSpec finished: 0 failed, 0 ignored, 17 total 2.096s
+Test run org.scholarchain.hadoop.PairExpansionSpec started
+org.scholarchain.hadoop.PairExpansionSpec: finished 0.006s
+Test run org.scholarchain.hadoop.PairExpansionSpec finished: 0 failed, 0 ignored, 7 total 0.006s
+SAMPLE-RUN observed: {"maxTeamSize":9,"largestPairExpansion":36,"largestEmittedPairsForOneWork":36,"largestBlockingGroup":{"size":4,"blockType":"NAME_INITIALS","blockKey":"borriello|g"},"oversizedBlocks":0,"peakBufferedMembersInOneReducer":4}
+SAMPLE-RUN conflicts by kind: (SAME_MENTION_DIFFERENT_IDS,2), (same-id-different-content:teams,40), (same-id-different-content:venues,1)
+SAMPLE-RUN identifier conflicts: 
+SAMPLE-RUN counters: {"dblp-extract":{"ACCEPTED":73,"CONFLICT":1,"DBLPNOTE_STUB":3,"DUPLICATE":49,"EDITORS_NOT_AUTHORS":25,"EVIDENCE_EMITTED":2,"INPUT_RECORDS":76,"MENTIONS_EMITTED":187,"REJECTED":3,"VENUES_EMITTED":5,"WORKS_EMITTED":73},"source-normalize":{"ACCEPTED":115,"AUTHOR_ENRICHMENT_EMITTED":30,"DOI_INVALID":4,"DUPLICATE":1218,"EVIDENCE_EMITTED":452,"INPUT_RECORDS":113,"INSTITUTIONS_EMITTED":239,"MENTIONS_EMITTED":313,"ROR_NORMALIZED":448,"TOPICS_EMITTED":101,"VENUES_EMITTED":28,"WORKS_EMITTED":85,"WORK_TOPIC_LINKS_EMITTED":120},"identifier-join":{"ACCEPTED":427,"CONFLICT":2,"IDENTIFIER_KEYS_SEEN":710,"IDENTIFIER_KEYS_SINGLETON":742,"IDENTIFIER_LINKS_EMITTED":121,"INPUT_RECORDS":427},"team-pair":{"AUTHOR_PAPERS_EMITTED":220,"CROSS_SOURCE_WORK":40,"EMITTED_PAIRS":370,"EMPTY_TEAM":14,"INPUT_RECORDS":158,"SELECTED_WORKS_EMITTED":86,"TEAMS_EMITTED":72},"blocking":{"ACCEPTED":86,"BLOCKING_KEYS_EMITTED":1446,"BLOCKS_SEEN":1278,"BLOCK_MEMBERS":1446,"BLOCK_SINGLETON":1124,"INPUT_RECORDS":86,"MATCH_CANDIDATES_EMITTED":133,"PAIR_DEDUP_SKIPPED":52}}
+Test run org.scholarchain.hadoop.PipelineSpec started
+org.scholarchain.hadoop.PipelineSpec: finished 11.707s
+Test run org.scholarchain.hadoop.PipelineSpec finished: 0 failed, 0 ignored, 14 total 11.707s
+Test run org.scholarchain.hadoop.GroupResolverSpec started
+org.scholarchain.hadoop.GroupResolverSpec: finished 0.018s
+Test run org.scholarchain.hadoop.GroupResolverSpec finished: 0 failed, 0 ignored, 9 total 0.019s
+Test run org.scholarchain.hadoop.RunConfigSpec started
+org.scholarchain.hadoop.RunConfigSpec: finished 0.004s
+Test run org.scholarchain.hadoop.RunConfigSpec finished: 0 failed, 0 ignored, 8 total 0.005s
+Test run org.scholarchain.hadoop.PipelineDriverArgsSpec started
+org.scholarchain.hadoop.PipelineDriverArgsSpec: finished 6.946s
+Test run org.scholarchain.hadoop.PipelineDriverArgsSpec finished: 0 failed, 0 ignored, 8 total 6.946s
+Test run org.scholarchain.hadoop.EnrichmentLinksSpec started
+org.scholarchain.hadoop.EnrichmentLinksSpec: finished 0.036s
+Test run org.scholarchain.hadoop.EnrichmentLinksSpec finished: 0 failed, 0 ignored, 8 total 0.036s
+Test run org.scholarchain.hadoop.TextNormSpec started
+org.scholarchain.hadoop.TextNormSpec: finished 0.003s
+Test run org.scholarchain.hadoop.TextNormSpec finished: 0 failed, 0 ignored, 9 total 0.003s
+Test run org.scholarchain.hadoop.XmlRecordInputFormatSpec started
+org.scholarchain.hadoop.XmlRecordInputFormatSpec: finished 0.568s
+Test run org.scholarchain.hadoop.XmlRecordInputFormatSpec finished: 0 failed, 0 ignored, 6 total 0.568s
+Test run org.scholarchain.hadoop.MapReduceHarnessSpec started
+org.scholarchain.hadoop.MapReduceHarnessSpec: finished 2.954s
+Test run org.scholarchain.hadoop.MapReduceHarnessSpec finished: 0 failed, 0 ignored, 12 total 2.954s
+Test run org.scholarchain.hadoop.StageBJobsSpec started
+org.scholarchain.hadoop.StageBJobsSpec: finished 0.009s
+Test run org.scholarchain.hadoop.StageBJobsSpec finished: 0 failed, 0 ignored, 5 total 0.009s
+Test run org.scholarchain.hadoop.LocalJobRunnerSpec started
+org.scholarchain.hadoop.LocalJobRunnerSpec: finished 20.039s
+Test run org.scholarchain.hadoop.LocalJobRunnerSpec finished: 0 failed, 0 ignored, 3 total 20.039s
+Test run org.scholarchain.hadoop.IdentifiersSpec started
+org.scholarchain.hadoop.IdentifiersSpec: finished 0.003s
+Test run org.scholarchain.hadoop.IdentifiersSpec finished: 0 failed, 0 ignored, 7 total 0.003s
+Test run org.scholarchain.hadoop.SecureXmlHostileSpec started
+org.scholarchain.hadoop.SecureXmlHostileSpec: finished 0.434s
+Test run org.scholarchain.hadoop.SecureXmlHostileSpec finished: 0 failed, 0 ignored, 2 total 0.434s
+Test run org.scholarchain.hadoop.Phase4JsonlExportSpec started
+org.scholarchain.hadoop.Phase4JsonlExportSpec: finished 3.248s
+Test run org.scholarchain.hadoop.Phase4JsonlExportSpec finished: 0 failed, 0 ignored, 16 total 3.248s
+Test run org.scholarchain.hadoop.XmlRecordScannerSpec started
+org.scholarchain.hadoop.XmlRecordScannerSpec: finished 0.321s
+Test run org.scholarchain.hadoop.XmlRecordScannerSpec finished: 0 failed, 0 ignored, 16 total 0.321s
+Test run org.scholarchain.hadoop.DblpRecordParserSpec started
+org.scholarchain.hadoop.DblpRecordParserSpec: finished 0.005s
+Test run org.scholarchain.hadoop.DblpRecordParserSpec finished: 0 failed, 0 ignored, 9 total 0.005s
+Test run org.scholarchain.hadoop.CjkBlockingSpec started
+org.scholarchain.hadoop.CjkBlockingSpec: finished 0.684s
+Test run org.scholarchain.hadoop.CjkBlockingSpec finished: 0 failed, 0 ignored, 14 total 0.684s
+Test run org.scholarchain.hadoop.TeamLogicSpec started
+org.scholarchain.hadoop.TeamLogicSpec: finished 0.12s
+Test run org.scholarchain.hadoop.TeamLogicSpec finished: 0 failed, 0 ignored, 18 total 0.12s
+Test run org.scholarchain.hadoop.CjkGoldenParitySpec started
+org.scholarchain.hadoop.CjkGoldenParitySpec: finished 0.001s
+Test run org.scholarchain.hadoop.CjkGoldenParitySpec finished: 0 failed, 0 ignored, 28 total 0.002s
+Test run org.scholarchain.adversarial.er.ErPositionAndIdAdversarialSpec started
+org.scholarchain.adversarial.er.ErPositionAndIdAdversarialSpec: finished 0.192s
+Test run org.scholarchain.adversarial.er.ErPositionAndIdAdversarialSpec finished: 0 failed, 0 ignored, 17 total 0.199s
+Test run org.scholarchain.adversarial.erpipeline.ErpReviewToolsSpec started
+org.scholarchain.adversarial.erpipeline.ErpReviewToolsSpec: finished 0.224s
+Test run org.scholarchain.adversarial.erpipeline.ErpReviewToolsSpec finished: 0 failed, 0 ignored, 89 total 0.224s
+Test run org.scholarchain.adversarial.erpipeline.ErpRound15GuardIdentifiersSpec started
+org.scholarchain.adversarial.erpipeline.ErpRound15GuardIdentifiersSpec: finished 0.238s
+Test run org.scholarchain.adversarial.erpipeline.ErpRound15GuardIdentifiersSpec finished: 0 failed, 0 ignored, 23 total 0.239s
+Test run org.scholarchain.hadoop.adversarial.GiantTeamSpec started
+org.scholarchain.hadoop.adversarial.GiantTeamSpec: finished 3.819s
+Test run org.scholarchain.hadoop.adversarial.GiantTeamSpec finished: 0 failed, 0 ignored, 22 total 3.819s
+Test run org.scholarchain.hadoop.adversarial.MissingFieldSpec started
+org.scholarchain.hadoop.adversarial.MissingFieldSpec: finished 0.063s
+Test run org.scholarchain.hadoop.adversarial.MissingFieldSpec finished: 0 failed, 0 ignored, 74 total 0.063s
+Test run org.scholarchain.adversarial.erpipeline.ErpRound15GuardScriptsSpec started
+org.scholarchain.adversarial.erpipeline.ErpRound15GuardScriptsSpec: finished 0.364s
+Test run org.scholarchain.adversarial.erpipeline.ErpRound15GuardScriptsSpec finished: 0 failed, 0 ignored, 86 total 0.364s
+Test run org.scholarchain.adversarial.erpipeline.ErpLlmBoundarySpec started
+org.scholarchain.adversarial.erpipeline.ErpLlmBoundarySpec: finished 0.078s
+Test run org.scholarchain.adversarial.erpipeline.ErpLlmBoundarySpec finished: 0 failed, 0 ignored, 46 total 0.078s
+Test run org.scholarchain.hadoop.adversarial.XmlAdversarialSpec started
+org.scholarchain.hadoop.adversarial.XmlAdversarialSpec: finished 132.505s
+Test run org.scholarchain.hadoop.adversarial.XmlAdversarialSpec finished: 0 failed, 0 ignored, 49 total 132.505s
+Test run org.scholarchain.adversarial.erpipeline.ErpRound11CrossScriptBandSpec started
+org.scholarchain.adversarial.erpipeline.ErpRound11CrossScriptBandSpec: finished 0.072s
+Test run org.scholarchain.adversarial.erpipeline.ErpRound11CrossScriptBandSpec finished: 0 failed, 0 ignored, 34 total 0.072s
+Test run org.scholarchain.adversarial.er.ErIdentifierAdversarialSpec started
+org.scholarchain.adversarial.er.ErIdentifierAdversarialSpec: finished 0.026s
+Test run org.scholarchain.adversarial.er.ErIdentifierAdversarialSpec finished: 0 failed, 0 ignored, 15 total 0.026s
+Test run org.scholarchain.adversarial.erpipeline.ErpCrossScriptGuardSpec started
+org.scholarchain.adversarial.erpipeline.ErpCrossScriptGuardSpec: finished 0.094s
+Test run org.scholarchain.adversarial.erpipeline.ErpCrossScriptGuardSpec finished: 0 failed, 0 ignored, 51 total 0.094s
+Test run org.scholarchain.adversarial.erpipeline.ErpRound11BindingSpec started
+org.scholarchain.adversarial.erpipeline.ErpRound11BindingSpec: finished 0.944s
+Test run org.scholarchain.adversarial.erpipeline.ErpRound11BindingSpec finished: 0 failed, 0 ignored, 83 total 0.944s
+Test run org.scholarchain.hadoop.adversarial.CrossModuleSpec started
+org.scholarchain.hadoop.adversarial.CrossModuleSpec: finished 10.513s
+Test run org.scholarchain.hadoop.adversarial.CrossModuleSpec finished: 0 failed, 0 ignored, 10 total 10.513s
+Test run org.scholarchain.hadoop.adversarial.UnicodeAdversarialSpec started
+org.scholarchain.hadoop.adversarial.UnicodeAdversarialSpec: finished 0.015s
+Test run org.scholarchain.hadoop.adversarial.UnicodeAdversarialSpec finished: 0 failed, 0 ignored, 21 total 0.015s
+Test run org.scholarchain.adversarial.erpipeline.ErpRound15EvaluationSpec started
+org.scholarchain.adversarial.erpipeline.ErpRound15EvaluationSpec: finished 1.954s
+Test run org.scholarchain.adversarial.erpipeline.ErpRound15EvaluationSpec finished: 0 failed, 0 ignored, 82 total 1.954s
+error: run directory /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/erp-adv-cli-tamper14823788422522537197/out/run-f8bdef2d850f6aa3c20412d697f2b75f exists with different content (differing: manifest.json; extra: ); not overwritten
+usage error: unknown argument '--bogus'
+usage error: --decided-at must be an ISO-8601 UTC instant
+usage error: --decided-at needs a value
+usage error: real model providers are disabled; 'provider:bedrock' is not available (no provider is implemented)
+usage error: unknown adjudicator 'gpt-5' (use none, double:abstain or double:threshold)
+usage error: the task policies have llm.enabled=false; pass --llm-policy-override to run an adjudicator anyway
+cannot read missing.jsonl: /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/erp-adv-cli-usage14756906970860108721/missing.jsonl
+usage error: --queue cannot be combined with --phase4-works (two inputs)
+cannot read nope.jsonl: /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/erp-adv-cli-usage14756906970860108721/nope.jsonl
+usage error: real model providers are disabled; 'provider:anything' is not available (no provider is implemented)
+Test run org.scholarchain.adversarial.erpipeline.ErpResolvePipelineSpec started
+org.scholarchain.adversarial.erpipeline.ErpResolvePipelineSpec: finished 0.104s
+Test run org.scholarchain.adversarial.erpipeline.ErpResolvePipelineSpec finished: 0 failed, 0 ignored, 51 total 0.104s
+usage error: the task policies have llm.enabled=false; pass --llm-policy-override to run an adjudicator anyway
+Test run org.scholarchain.adversarial.erpipeline.ErpRound15GuardLlmSpec started
+org.scholarchain.adversarial.erpipeline.ErpRound15GuardLlmSpec: finished 0.061s
+Test run org.scholarchain.adversarial.erpipeline.ErpRound15GuardLlmSpec finished: 0 failed, 0 ignored, 29 total 0.061s
+Test run org.scholarchain.hadoop.adversarial.CommonNameSpec started
+org.scholarchain.hadoop.adversarial.CommonNameSpec: finished 7.308s
+Test run org.scholarchain.hadoop.adversarial.CommonNameSpec finished: 0 failed, 0 ignored, 7 total 7.308s
+Test run org.scholarchain.hadoop.adversarial.DuplicateIdSpec started
+org.scholarchain.hadoop.adversarial.DuplicateIdSpec: finished 2.658s
+Test run org.scholarchain.hadoop.adversarial.DuplicateIdSpec finished: 0 failed, 0 ignored, 14 total 2.658s
+Test run org.scholarchain.adversarial.erpipeline.ErpRound15GuardPathsSpec started
+org.scholarchain.adversarial.erpipeline.ErpRound15GuardPathsSpec: finished 0.041s
+Test run org.scholarchain.adversarial.erpipeline.ErpRound15GuardPathsSpec finished: 0 failed, 0 ignored, 28 total 0.041s
+Test run org.scholarchain.adversarial.er.ErDecisionAdversarialSpec started
+org.scholarchain.adversarial.er.ErDecisionAdversarialSpec: finished 0.013s
+Test run org.scholarchain.adversarial.er.ErDecisionAdversarialSpec finished: 0 failed, 0 ignored, 20 total 0.013s
+usage error: --phase4-match-candidates needs both --phase4-works and --phase4-match-candidates
+Test run org.scholarchain.adversarial.erpipeline.ErpPolicyAndIntakeSpec started
+org.scholarchain.adversarial.erpipeline.ErpPolicyAndIntakeSpec: finished 0.043s
+Test run org.scholarchain.adversarial.erpipeline.ErpPolicyAndIntakeSpec finished: 0 failed, 0 ignored, 21 total 0.043s
+Test run org.scholarchain.hadoop.adversarial.DefectsSpec started
+org.scholarchain.hadoop.adversarial.DefectsSpec: finished 52.987s
+Test run org.scholarchain.hadoop.adversarial.DefectsSpec finished: 0 failed, 0 ignored, 9 total 52.987s
+[info] Passed: Total 574, Failed 0, Errors 0, Passed 574
+[info] Passed: Total 648, Failed 0, Errors 0, Passed 648
+[info] Passed: Total 288, Failed 0, Errors 0, Passed 288
+[info] Passed: Total 881, Failed 0, Errors 0, Passed 881
+[success] Total time: 288 s (0:04:48.0), completed Nov 7, 2026, 4:45:32 PM
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project project from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+Test run VersionLedgerSpec started
+VersionLedgerSpec: finished 0.127s
+Test run VersionLedgerSpec finished: 0 failed, 0 ignored, 83 total 0.135s
+[info] Passed: Total 83, Failed 0, Errors 0, Passed 83
+[success] Total time: 1 s, completed Nov 7, 2026, 4:45:32 PM
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] Recorded passing gate: /Users/ktran/Documents/GitHub/ScholarChain1/.claude/.last-test-run
+SBT_EXIT_STATUS=0
+tree-after e54cb45e86a43d29f5a204e5c94c0decf8362713d8082aa306f29d9afd5fcf4b

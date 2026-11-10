@@ -103,15 +103,15 @@ class BlockingLogicSpec extends munit.FunSuite {
     val normal = BlockingLogic.mapWork(mkWork(5, Seq("Ann Smith", "Bob Jones")), params())
     assertEquals(normal.counts.get(MENTIONS_WITHOUT_NAME_KEY), 0L)
     assertEquals(normal.counts.get(MENTIONS_WITHOUT_ANY_KEY), 0L)
-    // spaceless CJK and single-token Latin: no NAME_INITIALS or NAME_TOKEN key
-    val bare = BlockingLogic.mapWork(mkWork(6, Seq("王小明", "Plato")), params())
+    // single-token Latin names: no NAME_INITIALS or NAME_TOKEN key (CJK names: see CjkBlockingSpec)
+    val bare = BlockingLogic.mapWork(mkWork(6, Seq("Socrates", "Plato")), params())
     assertEquals(bare.counts.get(MENTIONS_WITHOUT_NAME_KEY), 2L)
     // no affiliation and no coauthor key either: no key of any type, so nothing is emitted
     assertEquals(bare.counts.get(MENTIONS_WITHOUT_ANY_KEY), 2L)
     assertEquals(bare.emissions.count(_.stream == Streams.BlockOverflow), 0)
     assert(!bare.emissions.exists(e => e.key.startsWith("NAME_")), bare.emissions.toString)
     // mixed: only the two keyless mentions are counted; the keyed mention emits its 2 name keys
-    val mixed = BlockingLogic.mapWork(mkWork(7, Seq("王小明", "Plato", "Ann Smith")), params())
+    val mixed = BlockingLogic.mapWork(mkWork(7, Seq("Socrates", "Plato", "Ann Smith")), params())
     assertEquals(mixed.counts.get(MENTIONS_WITHOUT_NAME_KEY), 2L)
     assertEquals(mixed.counts.get(MENTIONS_WITHOUT_ANY_KEY), 2L)
     assertEquals(
@@ -121,7 +121,7 @@ class BlockingLogicSpec extends munit.FunSuite {
       2
     )
     // a name-keyless mention with an affiliation still gets a key: name counter only
-    val withAff = BlockingLogic.mapWork(mkWork(8, Seq("王小明"), aff = Some("MIT")), params())
+    val withAff = BlockingLogic.mapWork(mkWork(8, Seq("Socrates"), aff = Some("MIT")), params())
     assertEquals(withAff.counts.get(MENTIONS_WITHOUT_NAME_KEY), 1L)
     assertEquals(withAff.counts.get(MENTIONS_WITHOUT_ANY_KEY), 0L)
   }

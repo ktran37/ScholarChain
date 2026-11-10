@@ -208,7 +208,7 @@ object Validator {
 
   /** A provenance on its own: complete, with a schema version of any known contract. */
   given provenanceValidator: Validator[Provenance] = p =>
-    Check.provenance(p, SchemaVersion("any", SchemaVersions.all.flatMap(_.readable).toSet))
+    Check.provenance(p, SchemaVersion("any", SchemaVersions.allKnown.flatMap(_.readable).toSet))
 
   given mentionValidator: Validator[AuthorMention] = m =>
     id("workId", m.workId, IdFormat.isWorkId, "work ID") ++

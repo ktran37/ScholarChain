@@ -1,0 +1,178 @@
+{
+  "reportSchemaVersion": "candidate-recall-report-v1",
+  "tool": "er-candidate-recall/5",
+  "definition": "labelled MATCH pairs whose two Phase 4 IDs appear together in a MatchCandidate; collapsed pairs (one Phase 4 ID for both sides) are reported apart",
+  "worksRecords": 86,
+  "lookupSource": "allSource",
+  "allSourceRecords": 158,
+  "matchCandidates": 133,
+  "results": {
+    "CALIBRATION": {
+      "RESEARCHER_IDENTITY": {
+        "goldMatchPairs": 141,
+        "goldMatchPairsNotInQueue": 0,
+        "endpointNotInWorks": 0,
+        "endpointNotInWorksByReason": {},
+        "endpointNotInWorksPairs": [],
+        "collapsedSameId": 108,
+        "evaluated": 33,
+        "recalled": 25,
+        "candidateGenerationRecall": {
+          "value": 0.757576,
+          "numerator": 25,
+          "denominator": 33
+        },
+        "recalledByBlockType": {
+          "AFFILIATION_SURNAME": 4,
+          "COAUTHOR_CONTEXT": 19,
+          "NAME_INITIALS": 25,
+          "NAME_TOKEN": 7
+        },
+        "missedPairIds": [
+          "pair-14346269bf4a6e9bab9d6f305cfc69b6",
+          "pair-2c9a7c717ee255a08c91d45467f855fb",
+          "pair-695f7a60ca538c0055b48dc04be14c8d",
+          "pair-797fa8330c5bed277a59fec8179228bf",
+          "pair-e3971a27d95d6e2442cf59d0c7b027a6",
+          "pair-e9dc86a0323b3de721befbc7edd58a2a",
+          "pair-eac500f473d9d04038bd101e46ec9891",
+          "pair-ff105908a89b99e71f3cdd30fe857ad3"
+        ],
+        "missedPairIdsTotal": 8,
+        "missedPairIdsTruncated": false
+      },
+      "WORK_RESOLUTION": {
+        "goldMatchPairs": 24,
+        "goldMatchPairsNotInQueue": 0,
+        "endpointNotInWorks": 0,
+        "endpointNotInWorksByReason": {},
+        "endpointNotInWorksPairs": [],
+        "collapsedSameId": 18,
+        "evaluated": 6,
+        "recalled": 4,
+        "candidateGenerationRecall": {
+          "value": 0.666667,
+          "numerator": 4,
+          "denominator": 6
+        },
+        "recalledByBlockType": {
+          "TITLE_YEAR": 4
+        },
+        "missedPairIds": [
+          "pair-2eec415c9f55b0f863426f4cc9b82ba7",
+          "pair-af876276253d819eb3d0c1fa359127f2"
+        ],
+        "missedPairIdsTotal": 2,
+        "missedPairIdsTruncated": false
+      }
+    },
+    "HELD_OUT": {
+      "RESEARCHER_IDENTITY": {
+        "goldMatchPairs": 18,
+        "goldMatchPairsNotInQueue": 0,
+        "endpointNotInWorks": 0,
+        "endpointNotInWorksByReason": {},
+        "endpointNotInWorksPairs": [],
+        "collapsedSameId": 11,
+        "evaluated": 7,
+        "recalled": 7,
+        "candidateGenerationRecall": {
+          "value": 1,
+          "numerator": 7,
+          "denominator": 7
+        },
+        "recalledByBlockType": {
+          "COAUTHOR_CONTEXT": 7,
+          "NAME_INITIALS": 7,
+          "NAME_TOKEN": 1
+        },
+        "missedPairIds": [],
+        "missedPairIdsTotal": 0,
+        "missedPairIdsTruncated": false
+      },
+      "WORK_RESOLUTION": {
+        "goldMatchPairs": 4,
+        "goldMatchPairsNotInQueue": 0,
+        "endpointNotInWorks": 0,
+        "endpointNotInWorksByReason": {},
+        "endpointNotInWorksPairs": [],
+        "collapsedSameId": 2,
+        "evaluated": 2,
+        "recalled": 2,
+        "candidateGenerationRecall": {
+          "value": 1,
+          "numerator": 2,
+          "denominator": 2
+        },
+        "recalledByBlockType": {
+          "TITLE_YEAR": 2
+        },
+        "missedPairIds": [],
+        "missedPairIdsTotal": 0,
+        "missedPairIdsTruncated": false
+      }
+    }
+  },
+  "policyCalibration": {
+    "RESEARCHER_IDENTITY": {
+      "status": "UNCALIBRATED",
+      "policyHash": "sha256:aa734903d4e0701c0cfd032ecb30aa1ee0214f2c0017dcfdf93b9cfeadefe73b",
+      "recordedLabelsSha256": null,
+      "recordedSplitManifestSha256": null,
+      "recordedPartition": null,
+      "bundledPolicyHash": "sha256:aa734903d4e0701c0cfd032ecb30aa1ee0214f2c0017dcfdf93b9cfeadefe73b",
+      "policyHashMatchesBundled": true,
+      "evaluatedLabelsSha256": "b02dc5e4cca0688aa16cd0fa0b190fe683acb61fd3f9e819d29e86fb24d21d16",
+      "evaluatedSplitManifestSha256": "0e4ea72939e2829a83482e973c06cff9fde3591c6da19a178dfeeacf23776175",
+      "bindingMatchesInputs": true,
+      "invalidReason": null
+    },
+    "WORK": {
+      "status": "UNCALIBRATED",
+      "policyHash": "sha256:94a7f09704c140bbaa49f0b4ea843fb54da6f6edd96385aef975e23eac51b635",
+      "recordedLabelsSha256": null,
+      "recordedSplitManifestSha256": null,
+      "recordedPartition": null,
+      "bundledPolicyHash": "sha256:94a7f09704c140bbaa49f0b4ea843fb54da6f6edd96385aef975e23eac51b635",
+      "policyHashMatchesBundled": true,
+      "evaluatedLabelsSha256": "b02dc5e4cca0688aa16cd0fa0b190fe683acb61fd3f9e819d29e86fb24d21d16",
+      "evaluatedSplitManifestSha256": "0e4ea72939e2829a83482e973c06cff9fde3591c6da19a178dfeeacf23776175",
+      "bindingMatchesInputs": true,
+      "invalidReason": null
+    }
+  },
+  "heldOutValid": true,
+  "status": "VALID",
+  "invalidReasons": [],
+  "inputs": {
+    "queue": {
+      "path": "modules/entity-resolution/review-queue/review-queue.jsonl",
+      "sha256": "sha256:33532e28d658b3068037e0a90242784e4ded067a187518283c2a02124366bc2e"
+    },
+    "labels": {
+      "path": "docs/agent-runs/phase-05/verification/rule2-evaluation/combined-labels-283.csv",
+      "sha256": "sha256:b02dc5e4cca0688aa16cd0fa0b190fe683acb61fd3f9e819d29e86fb24d21d16"
+    },
+    "splitManifest": {
+      "path": "docs/agent-runs/phase-05/verification/rule2-evaluation/split-manifest-283.json",
+      "sha256": "sha256:b532ff17a589c692763022e9252147e1f8de7dfc99211ba91dcf16005e1cf58d"
+    },
+    "works": {
+      "path": "/private/tmp/claude-501/-Users-ktran-Documents-GitHub-ScholarChain1/03d3809f-a2ce-45ba-875a-bcd276e08c01/scratchpad/p3-jsonl/selected-works.jsonl",
+      "sha256": "sha256:864958fb720ad124241be1f768c2ce4a4c6c22e96f936c236700acadcc4abc86"
+    },
+    "allSourceWorks": {
+      "path": "/private/tmp/claude-501/-Users-ktran-Documents-GitHub-ScholarChain1/03d3809f-a2ce-45ba-875a-bcd276e08c01/scratchpad/p3-jsonl/works.jsonl",
+      "sha256": "sha256:a3cfca4a3237c94a7dfd421d2ad7fa4448673ed0d8af3cd091d12d6fbb2cb718"
+    },
+    "matchCandidates": {
+      "path": "/private/tmp/claude-501/-Users-ktran-Documents-GitHub-ScholarChain1/03d3809f-a2ce-45ba-875a-bcd276e08c01/scratchpad/p3-jsonl/match-candidates.jsonl",
+      "sha256": "sha256:33f1d5438b12a2547e7b3033fe8d6a6b4537430ba70ca67ffb9363a3a2635ceb"
+    },
+    "runManifest": {
+      "path": "/private/tmp/claude-501/-Users-ktran-Documents-GitHub-ScholarChain1/03d3809f-a2ce-45ba-875a-bcd276e08c01/scratchpad/final-resolve/run-0109b636da94fba846cb97d3dc893c64/manifest.json",
+      "sha256": "sha256:661a5b8a4f62e7a7089547423437d899797c8132b4ab0866288da6c61a6f43af"
+    }
+  },
+  "reportPath": "/private/tmp/claude-501/-Users-ktran-Documents-GitHub-ScholarChain1/03d3809f-a2ce-45ba-875a-bcd276e08c01/scratchpad/final-recall/candidate-recall-report.json"
+}

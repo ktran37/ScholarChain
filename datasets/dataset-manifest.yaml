@@ -156,7 +156,7 @@ datasets:
           sha256: "03ec35cb34a4227572a0e89da407b06b6e44a6cc23e19cabc3b49b702a5f897d"
           md5_official: "96e4283e71886dec2173718957293648 (captured: [ev:dblp-dtd-md5])"
         - path: "schemas/personal-data.md"
-          sha256: "702bd489afb3918890b2d4f1778de494cf3c16e096c55aba733e896579d73a8b"
+          sha256: "00e9b35e107d3aa788098b67e9d7ca645b9839a5acb9d74c836806aa75d23ad1"
           note: "Cross-dataset personal-data note and sample removal procedure; listed here because the tree check accepts only schema-block references."
     subset_rule:
       sample: "Rule dblp-head-sample/1. Inside the first 8388608 compressed bytes of the pinned release: the first 3 complete records of every (record element, first key segment) group (13 groups), plus the first 40 complete 'inproceedings' records whose key starts with 'conf/' that have at least two author elements and an ee link starting with https://doi.org/. Stream order, record content unmodified. 76 records result."
@@ -336,6 +336,16 @@ datasets:
           url: "https://help.openalex.org/download-all-data/openalex-snapshot"
         - claim: "Snapshot hosted at s3://openalex, free to download without an AWS account; JSON Lines and Parquet formats (tutorial page)"
           url: "https://help.openalex.org/tutorials/download-the-snapshot/"
+    expansion:
+      status: "BLOCKED-ON EVIDENCE for Phase 5 strata A (CJK author names) and C (common surnames). Nothing committed from OpenAlex in this expansion; the committed OpenAlex samples are unchanged. The anonymous works search returned HTTP 503 (search paused, 3 times, 2026-11-08 UTC) and then HTTP 429 (rate limit, retryAfter 34 s) at seq 9 of the request ledger. Record rule 6 requires a stop and report on 429, so the run did not retry, wait out the limit, or use an API key. P5-WO-34 retry (2026-11-08 UTC, scope datasets/.cache/expansion/retry-scope.json): one stratum A availability probe (ledger seq 48, GET api.openalex.org/works with the Wang search filter, per_page=1) returned HTTP 429 with Retry-After 31 seconds (header and body agree); stopped, no retry in that work order; stratum C was not attempted because the stratum A probe failed. No OpenAlex record was retrieved or committed by the retry."
+      terms_checked: "2026-11-07 (local date of the run) by WebFetch of https://help.openalex.org/how-to-use-the-api/api-overview: all data is CC0; basic use without a key is free; page size maximum 100. The bucket LICENSE.txt was captured earlier [ev:openalex-license]."
+      redistribution: "permitted (CC0); abstract_inverted_index is set to null in every committed record, as in the existing sample"
+      request_ledger: "datasets/.cache/expansion/request-ledger.jsonl (untracked)"
+      blocking_requests:
+        - "GET https://api.openalex.org/authors?filter=display_name.search:%E7%8E%8B&per_page=5 (seq 4): HTTP 200, 1482 bytes (probe; shows Han-character display names are present)"
+        - "GET https://api.openalex.org/works?filter=authorships.author.display_name.search:%E7%8E%8B,has_doi:true,publication_year:2015-2026&select=... (seq 5 and 6): HTTP 503 'Search temporarily unavailable', 233 bytes each; GET .../works?filter=authorships.author.display_name.search:%E7%8E%8B&select=... (seq 7, no year filter): HTTP 503, 233 bytes"
+        - "GET https://api.openalex.org/works?filter=authorships.author.display_name.search:%E7%8E%8B&select=... (seq 9): HTTP 429 'Rate limit exceeded', retryAfter 34, 253 bytes"
+      shortfall: "Stratum A target about 150 works and stratum C target about 100 works: 0 of each committed from OpenAlex. The OpenAlex per-dataset sample bound (sample_limits.max_total_bytes 1200000; 807239 bytes already committed, headroom 392761) would also limit OpenAlex-backed coverage to roughly 28 full-density works in total, before any change of limit."
     validation:
       commands:
         - "python3 -I datasets/scripts/validate_manifest.py"
@@ -530,7 +540,7 @@ datasets:
       expected_source_bytes_note: "The Crossref page says 208 GB for the same file; 208 GiB is about 223 GB, so the two agree if the Crossref figure is binary. The conversion is arithmetic, not an observation. About 180 million records (Crossref page, WebFetch summary)."
       expected_source_bytes_uncompressed: "NOT-OBSERVED: no uncompressed size was read."
       expected_total_records: "about 180 million (Crossref public data file page, WebFetch summary; exact count NOT-OBSERVED: the page gives a rounded figure)"
-      observed_sample_bytes: 204832
+      observed_sample_bytes: 365501
     s3:
       raw_prefix: "crossref/retrieval_date=2026-11-04/"
     integrity:
@@ -548,6 +558,13 @@ datasets:
           records: 40
           record_unit: "jsonl-line"
           provenance: "samples/crossref/crossref-works-sample.provenance.json"
+        - path: "samples/expansion/crossref-works-expansion.jsonl"
+          kind: "sample"
+          sha256: "c09dec1bd8ee5f13477b6e903cac856b936215eae4b49874299da296c048dd59"
+          bytes: 160669
+          records: 30
+          record_unit: "jsonl-line"
+          provenance: "samples/expansion/crossref-works-expansion.provenance.json"
       sample_limits:
         max_file_bytes: 900000
         max_total_bytes: 900000
@@ -598,8 +615,19 @@ datasets:
           url: "https://www.crossref.org/documentation/retrieve-metadata/"
         - claim: "REST API pages: no sign-up; public pool rate 5 and concurrency 1, polite pool 10 and 3"
           url: "https://www.crossref.org/documentation/retrieve-metadata/rest-api/access-and-authentication/"
+    expansion:
+      status: "Phase 5 expansion, stratum B only (work hard negatives), under docs/agent-runs/phase-05/human-gate-data-expansion.md. Committed: 15 notice/original pairs = 30 works in samples/expansion/crossref-works-expansion.jsonl."
+      rule_version: "phase5-expansion-B-crossref-update-to/1"
+      seed: "scholarchain-phase5-expansion/2026-11-07"
+      request_pattern: "GET https://api.crossref.org/works?filter=update-type:correction,type:journal-article&select=DOI,title,type,update-to,container-title&rows=50&cursor=<cursor> (2 pages), then GET https://api.crossref.org/works/{doi} for each pair member. Anonymous public pool; no mailto; generic User-Agent."
+      script: "datasets/scripts/fetch_expansion_sample.py (stratum-b, commit); requests via datasets/scripts/expansion_ledger.py"
+      request_ledger: "datasets/.cache/expansion/request-ledger.jsonl (untracked; every request with bytes, status, sha256)"
+      terms_checked: "2026-11-07 (local date of the run) by WebFetch of https://www.crossref.org/documentation/retrieve-metadata/ (metadata: facts, not subject to copyright; Crossref-generated data CC0; abstracts under publisher or author copyright; no attribution or terms-of-use requirement for metadata) and https://www.crossref.org/documentation/retrieve-metadata/rest-api/access-and-authentication/ (public pool: no authentication or identification; mailto recommended, not used here). Records were committed with abstract removed."
+      redistribution: "permitted for the committed metadata (facts); abstracts are not committed"
+      shortfall: "Stratum B reached its target: 30 works (15 pairs) against an upper bound of about 30 works. Diversity is limited: 13 of the 15 pairs are AIP journals (DOI prefix 10.1063), one is Pediatric Cardiology and one is Nature Neuroscience. Candidates were rejected for a different venue (1) and for title similarity below 0.5 (2) and 0 (1)."
     validation:
       commands:
         - "python3 -I datasets/scripts/validate_manifest.py"
         - "python3 -I datasets/scripts/fetch_crossref_sample.py --dry-run"
         - "shasum -a 256 datasets/samples/crossref/crossref-works-sample.jsonl"
+        - "shasum -a 256 datasets/samples/expansion/crossref-works-expansion.jsonl"

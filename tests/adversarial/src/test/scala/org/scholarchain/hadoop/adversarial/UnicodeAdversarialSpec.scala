@@ -72,15 +72,15 @@ class UnicodeAdversarialSpec extends AdvSuite {
   test(
     "stacked and lone combining marks never throw; a name of only marks is rejected BLANK_AUTHOR_NAME"
   ) {
-    assertEquals(TextNorm.fold("á̂̃̄̅ b̸"), "a b")
-    val o = mapDblp(article("a/b/1", "T", Seq("́̂̃")))
+    assertEquals(TextNorm.fold("a\u0301\u0302\u0303\u0304\u0305 b\u0338"), "a b")
+    val o = mapDblp(article("a/b/1", "T", Seq("\u0301\u0302\u0303")))
     assertEquals(works(o), Vector.empty)
     assertEquals(o.rejects.map(_.reasonCode), Vector(ReasonCode.BlankAuthorName))
     assertEquals(o.counts.get(ScholarChainCounters.INPUT_RECORDS), 1L)
   }
 
   test("long zalgo name (5000 combining marks) folds in bounded time to the base letters") {
-    val z = "Ann" + ("̀́̂̃" * 1250) + " Lee"
+    val z = "Ann" + ("\u0300\u0301\u0302\u0303" * 1250) + " Lee"
     val t0 = System.nanoTime()
     assertEquals(TextNorm.normalizeName(z), "ann lee")
     assert((System.nanoTime() - t0) / 1000000L < 10000L)
@@ -91,8 +91,8 @@ class UnicodeAdversarialSpec extends AdvSuite {
   test("right-to-left names: letters kept, niqqud and bidi controls dropped, keys present") {
     val ar = "محمد بن سلمان"
     assertEquals(TextNorm.fold(ar).split(" ").length, 3)
-    assertEquals(TextNorm.fold("‫" + ar + "‬‏‎"), TextNorm.fold(ar))
-    val he = "דָּוִד כֹּהֵן"
+    assertEquals(TextNorm.fold("\u202B" + ar + "\u202C\u200F\u200E"), TextNorm.fold(ar))
+    val he = "ד\u05B8\u05BCו\u05B4ד כ\u05BC\u05B9ה\u05B5ן"
     assertEquals(TextNorm.fold(he), "דוד כהן")
     val a = authorOf(mapDblp(article("a/b/1", "T", Seq(ar))))
     assertEquals(a.rawName, ar)
@@ -108,15 +108,25 @@ class UnicodeAdversarialSpec extends AdvSuite {
     names.foreach(n => assertEquals(authorOf(mapDblp(article("a/b/1", "T", Seq(n)))).rawName, n))
   }
 
-  expectedFail(
-    "a CJK name written without a space (one token) must still get a name blocking key"
-  ) {
-    // BlockingKeys.surnameInitial needs a given-name initial and nameToken needs 2 tokens: a native-script
-    // name such as 王小明 is a single token, so it is in NO name block and can never be a candidate.
+  test("a CJK name written without a space (one token) gets a NAME_CJK_WHOLE blocking key (H2)") {
+    val w = Contracts
+      .read[WorkRecord](works(mapDblp(article("a/b/1", "T", Seq("王小明")))).head.value)
+      .fold(v => fail(v.toString), identity)
+    val p = BlockParams(TestSupport.TestRunId, "snap-adv", "/in", 500, 100)
+    val o = BlockingLogic.mapWork(w, p)
+    val names = o.emissions.filter(_.stream == BlockingLogic.ShuffleStream).map(_.key)
+    assert(
+      names.exists(_.startsWith(CjkNameKeys.Whole + "\u0001" + "王小明")),
+      s"no NAME_CJK_WHOLE key for a spaceless CJK name; emitted: $names"
+    )
+  }
+
+  test("surnameInitial/nameToken still give a spaceless CJK name no key (documented, unchanged)") {
+    // H2 is solved by the separate NAME_CJK_* block types, not by changing these two functions. If
+    // either starts returning a key for a one-token name, that is a behaviour change to review.
     val a = authorOf(mapDblp(article("a/b/1", "T", Seq("王小明"))))
-    val keys =
-      BlockingKeys.surnameInitial(a.normalizedName) ++ BlockingKeys.nameToken(a.normalizedName)
-    assert(keys.nonEmpty, s"no NAME_INITIALS or NAME_TOKEN key for ${a.normalizedName}")
+    assertEquals(BlockingKeys.surnameInitial(a.normalizedName), None)
+    assertEquals(BlockingKeys.nameToken(a.normalizedName), None)
   }
 
   test(
@@ -175,7 +185,7 @@ class UnicodeAdversarialSpec extends AdvSuite {
   test("fold, names, DOI, ORCID and ROR do not depend on the default locale (tr, az, lt, el)") {
     val doi = "10.1000/ABC-IJKL-İI"
     val baseline = (
-      TextNorm.fold("İSTANBUL ISPARTA TITLE İZMIR"),
+      TextNorm.fold("İSTANBUL ISPARTA TITLE I\u0307ZMIR"),
       TextNorm.normalizeName("ISMAIL, İŞİK"),
       Doi.canonical(doi),
       DoiResult.isDoiUrl("HTTPS://DX.DOI.ORG/10.1000/X"),
@@ -185,7 +195,7 @@ class UnicodeAdversarialSpec extends AdvSuite {
     Locales.foreach { l =>
       withLocale(l) {
         val got = (
-          TextNorm.fold("İSTANBUL ISPARTA TITLE İZMIR"),
+          TextNorm.fold("İSTANBUL ISPARTA TITLE I\u0307ZMIR"),
           TextNorm.normalizeName("ISMAIL, İŞİK"),
           Doi.canonical(doi),
           DoiResult.isDoiUrl("HTTPS://DX.DOI.ORG/10.1000/X"),
@@ -231,11 +241,11 @@ class UnicodeAdversarialSpec extends AdvSuite {
   // ---- zero-width and invisible characters ----------------------------------------------------
 
   private val Invisible = Vector(
-    "SOFT HYPHEN" -> "­",
-    "ZWNJ" -> "‌",
-    "ZWJ" -> "‍",
-    "WORD JOINER" -> "⁠",
-    "BOM/ZWNBSP" -> "﻿"
+    "SOFT HYPHEN" -> "\u00AD",
+    "ZWNJ" -> "\u200C",
+    "ZWJ" -> "\u200D",
+    "WORD JOINER" -> "\u2060",
+    "BOM/ZWNBSP" -> "\uFEFF"
   )
 
   test("invisible characters in a name never make the name blank and never throw") {
@@ -286,8 +296,8 @@ class UnicodeAdversarialSpec extends AdvSuite {
     assertEquals(title("a <i>b</i> c"), "a b c")
     assertEquals(title("<i><sub>x</sub><sup>2</sup></i>-tree"), "x2-tree")
     assertEquals(title("  line one\n\t line   two  "), "line one line two")
-    assertEquals(title("a&#160;b"), "a b") // NBSP is kept verbatim in the title
-    assertEquals(TextNorm.normalizeTitle("a b"), "a b")
+    assertEquals(title("a&#160;b"), "a\u00A0b") // NBSP is kept verbatim in the title
+    assertEquals(TextNorm.normalizeTitle("a\u00A0b"), "a b")
     assertEquals(title("<![CDATA[<i>not markup</i>]]>"), "<i>not markup</i>")
   }
 
@@ -303,7 +313,7 @@ class UnicodeAdversarialSpec extends AdvSuite {
   test(
     "a non-ASCII-blank title (NBSP or zero-width space only) is either rejected or accepted with a usable normalised title"
   ) {
-    List(" ", "​", " ​ ").foreach { t =>
+    List("\u00A0", "\u200B", "\u00A0\u200B\u2003").foreach { t =>
       val o =
         mapDblp(s"""<article key="a/b/1"><author>Ann Lee</author><title>$t</title></article>""")
       works(o).foreach { e =>

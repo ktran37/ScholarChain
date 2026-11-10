@@ -373,7 +373,7 @@ class XmlAdversarialSpec extends AdvSuite {
     val run = runDblp(mixed(Array(0xfc.toByte), "ISO-8859-1")) // 0xFC = u-umlaut
     val titles = run.seq(Streams.Works).map(r => ujson.read(r._2)("title").str)
     assert(titles.contains("xüy"), titles.toString)
-    assert(!titles.exists(_.contains('�')))
+    assert(!titles.exists(_.contains('\uFFFD')))
   }
 
   test(

@@ -2665,6 +2665,9 @@ entityResolution:
   rejectThreshold: 0.35
   llmBandMin: 0.65
   llmBandMax: 0.93
+  # required, no built-in default; must be >= 1; a missing value fails configuration loading with MISSING_FIELD.
+  # 64 is ResolutionDecision.DefaultMaxEvidence (code-level limit); see docs/entity-resolution.md section 9c.
+  maxEvidencePerDecision: 64
 
 retrieval:
   graphLimit: 100

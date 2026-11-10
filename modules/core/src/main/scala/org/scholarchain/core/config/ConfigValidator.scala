@@ -188,6 +188,7 @@ object ConfigValidator {
       confidence("entityResolution.rejectThreshold", er.rejectThreshold) ++
       confidence("entityResolution.llmBandMin", er.llmBandMin) ++
       confidence("entityResolution.llmBandMax", er.llmBandMax) ++ ordering ++
+      atLeast("entityResolution.maxEvidencePerDecision", er.maxEvidencePerDecision.toLong, 1L) ++
       nonBlank("graph.policyVersion", c.graph.policyVersion) ++ windowChecks ++
       nonBlank("bridge.algorithm", c.bridge.algorithm) ++
       atLeast("bridge.sampleSize", c.bridge.sampleSize.toLong, 1L) ++
