@@ -7,7 +7,12 @@ import scala.jdk.CollectionConverters.*
 import scala.util.Using
 
 import org.scholarchain.core.*
-import org.scholarchain.entityresolution.features.{FeatureParams, ResearcherFeatures, Scoring}
+import org.scholarchain.entityresolution.features.{
+  FeatureParams,
+  ResearcherFeatures,
+  Scoring,
+  Similarity
+}
 import org.scholarchain.entityresolution.model.MentionView
 import org.scholarchain.entityresolution.norm.{NameParser, Normalizer}
 import org.scholarchain.entityresolution.policy.PolicyLoader
@@ -324,20 +329,46 @@ class Round12ResolveSpec extends munit.FunSuite {
 
   private lazy val pol = PolicyLoader.load(ResolutionTask.RESEARCHER_IDENTITY).toOption.get
 
-  test("A7: flipped-order name score depends on argument order for names of 3+ tokens (pinned)") {
+  test(
+    "A7: flipped-order name score can depend on argument order whenever both sides have given names, whatever the token count (pinned)"
+  ) {
+    // P5-WO-POST-ACCEPT-B (B3): the swapped term is jaroWinkler(flip(a), b.looseFull) * orderPenalty,
+    // computed from the FIRST argument only; the reverse call computes jaroWinkler(flip(b), a.looseFull).
+    // The two strings differ for any pair with given names on both sides, so the term is not
+    // symmetric in general, whatever the token count. The name score is max(inOrder, swapped), so the
+    // asymmetry reaches the score only when the swapped term wins in at least one order.
+    // Three tokens per side:
     val a = NameParser.parse("Kim Min Su", dblp = false).toOption.get
     val b = NameParser.parse("Su Kim Min", dblp = false).toOption.get
     val ab = ResearcherFeatures.nameSimilarity(a, b, 0.9).get
     val ba = ResearcherFeatures.nameSimilarity(b, a, 0.9).get
     assertNotEquals(ab, ba, "documented asymmetry: the flipped score uses only the first argument")
-    // the pipeline orders the two views by id, so the asymmetry reaches a decision only through
-    // that arbitrary order; two-token names are symmetric
+    // Two tokens per side (one given name, one surname): the names of the two order-sensitive
+    // adopted-queue pairs pinned below (pair-59f95d9e46ea759fd9727e5f22e69782 `Fangxin Liu` vs
+    // `Qi Liu 0017`; pair-d6b926826513eb3dcefbf5a1b8314278 `Fangzhou Liu 0005` vs `Qi Liu 0017`; DBLP
+    // suffixes left out). The in-order term is the same both ways, so the difference in the name score
+    // comes from the swapped term winning the max in at least one order.
+    val f = NameParser.parse("Qi Liu", dblp = false).toOption.get
+    for (first <- Seq("Fangxin", "Fangzhou")) {
+      val e = NameParser.parse(s"$first Liu", dblp = false).toOption.get
+      assertEquals((e.givenNames.size, f.givenNames.size), (1, 1), first)
+      assertEquals(
+        Similarity.jaroWinkler(e.looseFull, f.looseFull),
+        Similarity.jaroWinkler(f.looseFull, e.looseFull),
+        first
+      )
+      assertNotEquals(
+        ResearcherFeatures.nameSimilarity(e, f, 0.9),
+        ResearcherFeatures.nameSimilarity(f, e, 0.9),
+        s"two-token names are order-sensitive too: $first Liu vs Qi Liu"
+      )
+    }
+    // An exact token swap scores orderPenalty (flip(a) equals b.looseFull) in BOTH orders. That is a
+    // special case, not symmetry in general.
     val c = NameParser.parse("Min Su", dblp = false).toOption.get
     val d = NameParser.parse("Su Min", dblp = false).toOption.get
-    assertEquals(
-      ResearcherFeatures.nameSimilarity(c, d, 0.9),
-      ResearcherFeatures.nameSimilarity(d, c, 0.9)
-    )
+    assertEquals(ResearcherFeatures.nameSimilarity(c, d, 0.9), Some(0.9))
+    assertEquals(ResearcherFeatures.nameSimilarity(d, c, 0.9), Some(0.9))
   }
 
   /** A7 measurement: the researcher-identity pairs of `queueRel` whose name similarity, and whose

@@ -329,7 +329,11 @@ class Round11ReviewSpec extends munit.FunSuite {
     ujson.write(o)
   }
 
-  test("R9-5: the committed queue still reads, every field present") {
+  // P5-WO-POST-ACCEPT-B (B2): queuePath is the frozen rule-1 copy; the strict read of the adopted
+  // rule-2 queue under review-queue/ is in HistoricalFixturesSpec ("ADOPTED rule-2 queue: 651 pairs").
+  test(
+    "R9-5: the frozen rule-1 queue copy (review-queue-rule1/review-queue.jsonl) still reads strictly, every field present"
+  ) {
     val r = QueueIO.read(queueText)
     assert(r.isRight, r.toString)
     assert(r.toOption.get.exists(_.groupKeys.nonEmpty))

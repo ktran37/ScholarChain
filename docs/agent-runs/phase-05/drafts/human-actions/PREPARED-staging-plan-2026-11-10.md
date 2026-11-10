@@ -1,6 +1,8 @@
 # Phase 5 staging plan — PREPARED DRAFT
 
-Written for: the human approver, who stages and commits. Prepared by the orchestrator on 2026-11-10 from `git status` (74 changed paths, confirmed by the records re-check). Nothing has been staged or committed. Run these only after you have signed the gate.
+**Status: used.** The gate owner signed the gate and instructed the orchestrator to commit; groups A, B and C were staged by path as below and committed as `37bf476` on `main` on 2026-11-10, with group D left out. The rest of this file is kept as the plan that was followed.
+
+Written for: the human approver. Prepared by the orchestrator on 2026-11-10 from `git status` (74 changed paths, confirmed by the records re-check).
 
 Revised after the records re-check (`reviews/review-recheck-2026-11-10-code-reviewer.md`, N6 and item 7). The first version split the paths into "covered by review" and "not covered", which was misleading in both directions: part of the first group was changed after the final review, and earlier review rounds did cover parts of the second. This version states coverage per item instead.
 
@@ -14,7 +16,7 @@ Revised after the records re-check (`reviews/review-recheck-2026-11-10-code-revi
 | A | `tests/adversarial/src/test/scala/org/scholarchain/adversarial/` | Adversarial tests for entity resolution | The final review verified the N4 sites in `ErpReviewToolsSpec`; it did not locate the three N4b sites |
 | A | `docs/entity-resolution.md`, `docs/agent-runs/phase-05/` | Documentation and evidence | Records re-check (records only) |
 | B | `build.sbt`, `project/src/test/scala/VersionLedgerSpec.scala` | Wires the new module into the build | The final review read `build.sbt` lines 120–179 and confirmed `entityResolution` depends only on `core`. CLAUDE.md says a module-graph change needs human review: that is you, at this gate |
-| C | `modules/core/` other changes (`IdFormat`, `SchemaVersions`, `StableIds`, `Validator`, `Violation`, `config/ConfigModel`, `ConfigSchema`, `ConfigValidator`, and the specs `ConfigFixtures`, `HoconDocumentParserSpec`, `EvidenceLimitSpec`, `EvidenceLimitConfigSpec`) | Likely the H1 DOI fix and the evidence-limit contract (`domain-engineer`) | `sbt check`; coverage in rounds 1–17 not established in this session |
+| C | `modules/core/` other changes (`IdFormat`, `SchemaVersions`, `StableIds`, `Validator`, `Violation`, `config/ConfigModel`, `ConfigSchema`, `ConfigValidator`, and the specs `ConfigFixtures`, `HoconDocumentParserSpec`, `EvidenceLimitSpec`, `EvidenceLimitConfigSpec`) | The evidence-limit contract (F11), the `rd-v1`/`cl-v1` ID grammar and the resolution schema versions (`domain-engineer`). **Not** the H1 DOI fix: H1 was resolved in Phase 4, and no DOI code changed (corrected after the group C review) | `sbt check`; coverage in rounds 1–17 not established in this session |
 | C | `modules/hadoop/` other changes (`BlockingLogic`, `Counters`, `PipelineDriver`, `SecureXml`, `CjkNameKeys`, specs, README) | Likely the H2 CJK blocking follow-up (`hadoop-engineer`) | Round 1 (F7, F8: CJK blocking, the duplicate `CjkNameKeys`, the `hadoop-blocking/1` bump) and round 2 (F8: the golden-vector parity check, `CjkGoldenParitySpec`); `sbt check` |
 | C | `tests/adversarial/run-adversarial.sh`, `tests/adversarial/src/test/scala/org/scholarchain/hadoop/adversarial/*` | Hadoop adversarial suite changes | Round 1 F5 (the adversarial suite); `sbt check` |
 | C | `README.md` | `documentation-engineer` | Not checked in this session |

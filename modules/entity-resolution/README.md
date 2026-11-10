@@ -309,7 +309,11 @@ sheet). With the opt-in Crossref expansion the same rules add 112 pairs instead 
 Before the adoption, regenerating the queue with rule 2 was REFUSED in place: `queue` with no `--out-dir`
 (and even with `--force-regenerate`) exits 1 and writes nothing when the labelled directory holds a queue the
 builder no longer reproduces, because `batch-labels-reviewed.csv` holds 200 labels and labelling has begun
-(still pinned by `Wo29ReviewSpec`, round 20 NEW-5, on a temporary copy that holds the rule-1 bytes). The
+(still pinned by `Wo29ReviewSpec`, round 20 NEW-5, on a temporary copy that holds the rule-1 bytes). In that
+copy the binding guard would also refuse (`batch-manifest.json` binds the rule-1 hash), and its message also
+contains "label", so since P5-WO-POST-ACCEPT-B (B1) the test asserts the label guard's own message
+("labelling has begun") and the absence of the binding message, and two further `Wo29ReviewSpec` tests isolate
+each guard: label files without a binding file, and a binding file without label files. The
 human adopted the rule-2 queue on 2026-11-10 (see "Adopted rule-2 queue" above); since then the committed
 queue is the builder output, and the default run over `review-queue/` is a byte-identical rerun that writes
 nothing and exits 0 (also pinned by `Wo29ReviewSpec`). The 200 existing labels still join by `pairId`,
@@ -929,9 +933,19 @@ files and every file under `review-queue/` are described as byte-identical to be
   only requires a non-blank `ruleVersion`, so `modules/core` needs no change. The decision ID is still a function
   of task, endpoints and policy version, so decision IDs are unchanged by a code bump; the run ID and the
   `ruleVersion` change.
-- A7 (no scoring change): `ResearcherFeatures.nameSimilarity` scores the flipped order from the FIRST argument
-  only, so for names of three or more tokens it depends on argument order (`Kim Min Su` vs `Su Kim Min`); the
-  pipeline orders the two views by id, so the order is the arbitrary id order. Pinned by a test. Measured on the 457
+- A7 (no scoring change): `ResearcherFeatures.nameSimilarity` (`features/Features.scala`) scores the flipped order
+  from the FIRST argument only: the swapped term is `jaroWinkler(flip(a), b.looseFull) * orderPenalty`, where
+  `flip(a)` is `a.surname` followed by `a.givenNames`, and the reverse call computes
+  `jaroWinkler(flip(b), a.looseFull)`. The term is computed whenever both sides have given names (on the non-CJK
+  branch; when either side has none it is 0), and the two strings it compares differ between the two orders, so it
+  is not symmetric in general, WHATEVER THE TOKEN COUNT. (CORRECTED 2026-11-10, P5-WO-POST-ACCEPT-B, after the
+  post-acceptance code review: an earlier version of this item scoped the asymmetry to names of three or more
+  tokens; that was wrong.) The name score is `max(inOrder, swapped)`, so the asymmetry reaches the score only when
+  the swapped term exceeds the in-order term in at least one order. An exact token swap (`Min Su` vs `Su Min`)
+  scores `orderPenalty` in both orders; that is a special case, not symmetry. Examples pinned in `Round12ResolveSpec`:
+  three tokens per side (`Kim Min Su` vs `Su Kim Min`) and two tokens per side (`Fangxin Liu` and `Fangzhou Liu`,
+  each vs `Qi Liu`, the names of the two adopted-queue pairs below), all order-sensitive. The pipeline orders the two views by id, so the order
+  is the arbitrary id order and the result is deterministic. Measured on the 457
   researcher pairs of the working-tree queue (untracked in git at the time of the check) (`Round12ResolveSpec`): 0 pairs differ in the name score and 0 pairs
   differ in the score outcome (ACCEPT / REJECT / UNRESOLVED) between the two orders, so no decision in the working-tree queue
   depends on it. That measurement was on the rule-1 queue, now `review-queue-rule1/`, and is still pinned there.
@@ -939,7 +953,12 @@ files and every file under `review-queue/` are described as byte-identical to be
   the name score, both new `R5` hard-negative candidates (`pair-59f95d9e46ea759fd9727e5f22e69782`, `Fangxin Liu` vs
   `Qi Liu 0017`; `pair-d6b926826513eb3dcefbf5a1b8314278`, `Fangzhou Liu 0005` vs `Qi Liu 0017`), and 0 pairs differ in
   the score outcome, so no decision in the adopted queue depends on the order either. Both pins are in `Round12ResolveSpec`.
-  Why these two names are order-sensitive was not investigated here; no scoring change was made.
+  Why these two pairs are order-sensitive (closed 2026-11-10 by reading the code, P5-WO-POST-ACCEPT-B): both are
+  two-token names with given names on both sides; the in-order term is the same in both orders (asserted in
+  `Round12ResolveSpec` on the names without the DBLP suffix), so the name score differs because the swapped term
+  wins `max(inOrder, swapped)` in at least one order; no token-count condition is involved. No scoring
+  change was made: making the similarity symmetric is a scoring and feature-version change and goes to
+  match-policy review.
 - A8: policy parameters are range-checked at parse time (not truncated or clamped later): `orderPenalty` in (0, 1];
   `nameHardRejectBelow`, `titleHardRejectBelow` in [0, 1]; `minSharedCoauthors`, `minSharedCoauthorsCommonSurname`
   integers in [1, 1000]; `yearWindow` an integer in [1, 1000] (a fraction is refused, no silent `toInt`);

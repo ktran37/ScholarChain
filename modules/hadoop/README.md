@@ -245,11 +245,22 @@ a spaceless spelling of one name share the WHOLE key. Each member of a CJK block
 key, so the pair-dedup rule (smallest common key within a block type) is unchanged.
 
 Coarse block: the reducer buffers at most `min(maxBlockSize, 200)` members of a
-`NAME_CJK_FIRST1_LEN` block. A block of more than 200 members is DROPPED, not chunked: no candidate
-is emitted, `NAME_CJK_COARSE_BLOCKS_DROPPED` is counted (not `OVERSIZED_BLOCK`), and one
-`BLOCK_SUMMARY` row with `reasonCode` `COARSE_BLOCK_DROPPED`, the size and `candidatesEmitted: 0` is
-written to `block-overflow`. Nothing is lost: the same names remain in the WHOLE/PREFIX2/SUFFIX2
-blocks. A block of exactly 200 is kept.
+`NAME_CJK_FIRST1_LEN` block. A block of more than that bound (200 with the default `maxBlockSize`
+of 500) is DROPPED, not chunked: no candidate is emitted, `NAME_CJK_COARSE_BLOCKS_DROPPED` is
+counted (not `OVERSIZED_BLOCK`), and one `BLOCK_SUMMARY` row with `reasonCode`
+`COARSE_BLOCK_DROPPED`, the size and `candidatesEmitted: 0` is written to `block-overflow`. A block
+of exactly the bound is kept. The drop is counted, but its candidate pairs are LOST: the
+WHOLE/PREFIX2/SUFFIX2 blocks still stand, yet a pair that only the coarse key links gets no
+candidate from any CJK block (it can still come from another block type such as
+`AFFILIATION_SURNAME`, `COAUTHOR_CONTEXT`, or a Latin key of a mixed name). Two cases:
+(1) a 2-code-point name has no PREFIX2 or SUFFIX2 key (`n >= 3` only), so the coarse key is its
+only CJK link to a differently spelled name of the same first character, for example the
+simplified/traditional pair 王伟 / 王偉 listed under Known limits below; (2) names of 3 or more code
+points that share only the first code point and the length (for example 王小明 and 王大红) share no
+WHOLE, PREFIX2 or SUFFIX2 key and are linked only by the coarse key. For common surnames (王, 李,
+张) at real DBLP or OpenAlex scale a `<first>:<n>` block will very likely exceed the bound, so the
+coarse key will rarely produce candidates there. How many pairs this loses is unmeasured (see
+"recall on real data is unmeasured" below; the committed samples contain no CJK author names).
 
 Counters: `NAME_KEYS_CJK_EMITTED` (CJK keys emitted at map side, also included in
 `BLOCKING_KEYS_EMITTED`), `NAME_CJK_NAME_TOO_LONG` (n > 16 or raw > 512 units),
@@ -260,7 +271,11 @@ mention is not counted); `MENTIONS_WITHOUT_ANY_KEY` is unchanged in meaning.
 Known limits: simplified and traditional forms (王伟 / 王偉), romanised spellings and kana
 spellings of a kanji name are different keys; names above 16 code points get no key; recall on real
 data is unmeasured (the committed samples contain no CJK author names, so the committed-sample
-outputs are byte-identical to before).
+outputs are byte-identical to before); a dropped coarse block loses the pairs only it links (see
+"Coarse block" above); `CjkNameKeys.Version` (`name-keys-cjk/1`) appears in no provenance field
+or run-manifest entry (the blocking job records only `BlockingLogic.RuleVersion`
+`hadoop-blocking/2`), so the CJK key-policy version of an output is implied by the blocking rule
+version, not recorded on its own.
 
 Downstream impact: `match-candidates` (`MatchCandidate` v unchanged, `featureVersion`
 `blocking-features-v1` unchanged, features unchanged) gain new `blockType` values; consumers that

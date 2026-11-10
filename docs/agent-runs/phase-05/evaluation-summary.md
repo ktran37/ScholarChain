@@ -9,7 +9,7 @@ Both entity-resolution tasks, researcher identity and work resolution, against a
 | Input | Value |
 |---|---|
 | Gold labels | 283 (187 MATCH, 96 NON_MATCH, 0 UNSURE), sha256 `b02dc5e4cca0688aa16cd0fa0b190fe683acb61fd3f9e819d29e86fb24d21d16` |
-| Label provenance | `human-gate-label-provenance-283.md`, signed 10 November; addendum for signature |
+| Label provenance | `human-gate-label-provenance-283.md` and its addendum `human-gate-label-provenance-283-addendum.md`, both signed 10 November |
 | Review queue | the committed `modules/entity-resolution/review-queue/review-queue.jsonl`, 651 pairs, `review-queue-rules/2`, sha256 `33532e28d658b3068037e0a90242784e4ded067a187518283c2a02124366bc2e` |
 | Frozen split | `entity-work-grouped-split/6`, calibration 60%, bound `manifestSha256` `0e4ea72939e2829a83482e973c06cff9fde3591c6da19a178dfeeacf23776175` (file bytes `b532ff17a589c692763022e9252147e1f8de7dfc99211ba91dcf16005e1cf58d`) |
 | Resolver run | `run-0109b636da94fba846cb97d3dc893c64`, queue mode |
@@ -82,7 +82,7 @@ Causes A and B (22 misses) look like specific policy gaps with testable remedies
 ## 7. What is NOT established
 
 1. **Held-out precision.** HELD_OUT / RESEARCHER_IDENTITY has no NON_MATCH label (true by construction). HELD_OUT / WORK has one, decided CONFLICT, so TN is 0 (untested, not vacuous). Held-out shrank from 51 to 23 pairs when the regenerated queue joined components.
-2. **Independence.** Every label began as a model suggestion; 71 of the 83 new suggestions came from templates keyed on the same differences the rules selected on.
+2. **Independence.** Every label began as a model suggestion; 71 of the 83 new suggestions were not individually reasoned: the 59 identity suggestions came from one template filled from the same name-difference facts the identity rule selected on, and 12 work suggestions shared one fixed string.
 3. **Hard cases.** The negatives are easy; no false positive was available to observe.
 4. **LLM metrics**, **CJK coverage**, **Semantic Scholar and repository-URL rules**: none exercised.
 5. **Adjudication and scale:** single reviewer; 156 non-synthetic sample works; no cluster run.

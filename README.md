@@ -2667,6 +2667,9 @@ entityResolution:
   llmBandMax: 0.93
   # required, no built-in default; must be >= 1; a missing value fails configuration loading with MISSING_FIELD.
   # 64 is ResolutionDecision.DefaultMaxEvidence (code-level limit); see docs/entity-resolution.md section 9c.
+  # Not applied today: the value is loaded and validated, but no production path applies it. Production always
+  # enforces the code-level 64 through the default ResolutionDecision.validator, so setting 10 or 100 changes
+  # nothing (docs/entity-resolution.md sections 9c and 12).
   maxEvidencePerDecision: 64
 
 retrieval:

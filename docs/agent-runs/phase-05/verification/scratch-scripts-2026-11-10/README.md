@@ -27,7 +27,7 @@ e86372009cd5e6ab220a838248628e3a5ecd7f8ef5183cc0aa0082c9872817d7  mk_sugg.py
 - 12 of the 24 work pairs got one shared default `NON_MATCH` reason (lines 22 and 28);
 - 12 work pairs got individually written reasons (lines 8 to 21), including the one `MATCH` and the two proceedings-volume rows.
 
-So 71 of 83 suggestions follow mechanically from the same name-difference and DOI-difference facts the generating rules selected on. The script read only the two queue files; it read no resolver output (it ran at 14:17, the resolver run at 14:25).
+So 71 of 83 suggestions were not individually reasoned: the 59 identity suggestions follow from one template filled with the same name-difference facts the identity rule selected on, and the 12 default work suggestions are one fixed string (whose text says the pair shares only venue and year, which is what rule `W4` selected on). The script read only the two queue files; it read no resolver output (it ran at 14:17, the resolver run at 14:25).
 
 ## Not archived
 

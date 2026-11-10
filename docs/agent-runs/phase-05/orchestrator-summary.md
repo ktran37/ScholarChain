@@ -2,7 +2,7 @@
 
 Written for: the human approver and the code reviewer. Assembled by the orchestrator. Last updated 2026-11-10. Read `INDEX.md` for the file map and `evaluation-summary.md` for the numbers.
 
-Status: **NOT ACCEPTED. The gate is open.** The record supports ACCEPT WITH CONDITIONS; the decision is the approver's and is not made here. Drafted gate text: `drafts/human-actions/PREPARED-human-gate-accept-with-conditions-2026-11-10.md`.
+Status: **ACCEPTED WITH CONDITIONS** by the gate owner on 2026-11-10 (`human-gate.md`, signed), committed as `37bf476`. See section 7. Drafted gate text: `drafts/human-actions/PREPARED-human-gate-accept-with-conditions-2026-11-10.md`.
 
 ## 1. What Phase 5 delivered
 
@@ -67,10 +67,18 @@ After the review, and on the human's instruction to follow the orchestrator's re
 3. The gate draft, this summary, the evaluation summary and the evidence README were corrected.
 4. A final `sbt check` ran (round 59, exit 0). A narrow reviewer re-check of the corrected records (`reviews/review-recheck-2026-11-10-code-reviewer.md`) returned RECORDS NEED CORRECTION: every metric, hash and count was right, but some corrections had reached only some files, and the new false-negative analysis, addendum and staging plan contained wording errors. Those were then corrected in every file named.
 
-## 7. Remaining before the gate can be signed
+## 7. Acceptance, commit and post-acceptance review
 
-1. The approver signs the provenance addendum and replaces `human-gate.md` with the drafted text, ticking the conditions and recording the four decisions in its section 7.
-2. One commit, staged by path. Then the approver writes `commit.txt`.
+1. **Accepted.** The gate owner signed `human-gate.md` (ACCEPT WITH CONDITIONS) and the addendum `human-gate-label-provenance-283-addendum.md` on 10 November.
+2. **Committed** as `37bf476` on `main`, staged by path per the staging plan, by the orchestrator at the gate owner's explicit instruction. The gate owner wrote `commit.txt`.
+3. **Post-acceptance reviews**, run at the gate owner's request to close the remaining review gaps:
+   - `reviews/review-post-accept-A-2026-11-10-code-reviewer.md`: record corrections and the queue-adoption code. APPROVE WITH CONDITIONS; no weakened assertion; three LOW test follow-ups for `entity-resolution-engineer`; three small errors in the signed gate that do not change its substance (for the gate owner).
+   - `reviews/review-post-accept-C-2026-11-10-code-reviewer.md`: group C code. APPROVE WITH CONDITIONS; no HIGH finding; two MEDIUM documentation overstatements (Hadoop README coarse-block claim; root README evidence-bound example).
+   - Owner fixes, all done: `entity-resolution-engineer` B1 (the refusal test now pins the label guard, with two tests isolating each guard and fail-before evidence), B2 (test renamed) and B3 (A7 asymmetry scope corrected; no scoring change); `hadoop-engineer` M1 (coarse-block paragraph now says what a drop loses); `documentation-engineer` M2 (root README says the configured evidence bound is not applied). Reports in `agent-reports/report-2026-11-10-*-POST-ACCEPT-*.md`. The orchestrator corrected its own records (A1 to A4, N3, and its H1 misattribution in the staging plan and checklist).
+   - `sbt check` after these fixes: exit 0, round 60 (`verification/round60-sbt-check-post-accept.txt`): 648 core, 682 entity-resolution (681 passed, 1 skipped; +2 for the new B1 tests), 292 Hadoop, 880 adversarial, 83 meta-build.
+   - **Incident: 25 tracked test files deleted from the working tree.** During the B1 to B3 work, at about 17:23 local time, every file in `modules/entity-resolution/src/test/scala/org/scholarchain/entityresolution/review/` except the one being edited (`Wo29ReviewSpec.scala`) was deleted from the working tree. The agent reported BLOCKED and did not restore them. The cause is unknown: the agent reports no deleting command in that window, the orchestrator's only concurrent command was a read-only wait loop, and five other Claude sessions were open on the repository, shown as idle. Nothing was lost; with the gate owner's approval the orchestrator restored exactly the 25 paths from `37bf476` (`git restore --source=HEAD --worktree --pathspec-from-file`), and they stayed present through the next full `sbt check`. The one edit lost with them (B2) was reapplied. **Open for the gate owner:** identify the cause before further work in this repository.
+   - Decisions surfaced for the gate owner, not taken: whether `entityResolution.maxEvidencePerDecision` should be wired in and whether `config-v1` needs a version bump (group C review M2); whether an empty DBLP input directory should produce a successful empty run (L3); whether to make the name similarity symmetric (match-policy review, B3); three small wording errors in the signed gate that do not change its substance (review A, G1 to G4).
+4. **`acceptance-checklist.md`** now records each item's real status: 12 MET, 3 PARTIAL, 1 NOT MET (the "exactly APPROVE" item, which the signed gate accepted with conditions instead).
 
 ## 8. Process notes
 

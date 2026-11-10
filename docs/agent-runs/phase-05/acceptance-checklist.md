@@ -2,19 +2,21 @@
 
 Initial state: every item NOT RUN. Replace statuses with linked current-tree evidence during execution; never tick a box from an intended design alone.
 
-- [ ] Phase 4 prerequisite acceptance checked against current human records.
-- [ ] Both task implementations and versioned core/output contracts validated.
-- [ ] Exact-ID conflicts and transitive conflict chains never silently merge.
-- [ ] Uncertainty retained; accepted/rejected/unresolved/conflict dispositions auditable.
-- [ ] H1 verified; H2 CJK policy and candidate recall tested; H3/H4/H5 respected.
-- [ ] Features, thresholds, policy versions and missing-evidence behavior documented.
-- [ ] Bounded LLM interface supports abstention, strict validation, candidate-bound IDs and correct cache invalidation; live use status explicit.
-- [ ] At least 200 distinct manually reviewed, source-traceable pairs; reviewer metadata and task counts recorded.
-- [ ] Frozen calibration/held-out split, label provenance and independent no-leakage review.
-- [ ] Separate task/path precision, recall, F1, confusion matrices, coverage and unresolved/conflict rates with denominators.
-- [ ] Sensitivity analysis and representative false positives/negatives with honest available counts.
-- [ ] Repeat local runs deterministic, bounded and provenance complete; Phase 6 links/schemas documented.
-- [ ] Feature/adversarial tests, applicable dataset checks and current-tree `sbt check` pass with raw logs.
-- [ ] Independent full Phase 5 reviewer verdict exactly APPROVE on the final tree; no unresolved conditions.
-- [ ] Summary, evaluation report, Phase 6 handoff and prepared human worksheet complete.
-- [ ] Human acceptance received separately (human record only; never inferred).
+**Final state, recorded by the orchestrator on 2026-11-10 after acceptance.** Phase 5 was accepted **ACCEPT WITH CONDITIONS** by the gate owner (`human-gate.md`, signed 10 November) and committed as `37bf476`. This checklist was the plan for a full pass. One item (14) is NOT MET, and that is why the decision is ACCEPT WITH CONDITIONS rather than ACCEPT; three are PARTIAL. The signed gate, not this checklist, is the record of the decision and of the conditions accepted. Paths are under `docs/agent-runs/phase-05/` unless they start with `modules/`.
+
+- [x] **Phase 4 prerequisite acceptance checked against current human records.** MET. `docs/agent-runs/phase-04/human-gate.md`, ACCEPT, signed 6 November.
+- [x] **Both task implementations and versioned core/output contracts validated.** MET. Final-tree `sbt check` exit 0 (`verification/round59-orchestrator-sbt-check-final.txt`): 648 core, 680 entity-resolution (1 skipped), 292 Hadoop, 880 adversarial, 83 meta-build. Contracts `MatchCandidate`, `ResolutionModel`, `id-rules/2` contract-tested.
+- [ ] **Exact-ID conflicts and transitive conflict chains never silently merge.** PARTIAL. Exact-ID conflicts: MET, 30 raised, none merged (`human-gate.md` section 2). Transitive chains: chain conversion is implemented and 0 chain-converted conflicts occurred, but cluster-level transitive merges are not evaluated (`evaluation-report.json` `metricScope`; final review L1).
+- [x] **Uncertainty retained; accepted/rejected/unresolved/conflict dispositions auditable.** MET. All four dispositions produced and exercised, with provenance on every record (`verification/rule2-evaluation/rerun-final-tree.md`).
+- [ ] **H1 verified; H2 CJK policy and candidate recall tested; H3/H4/H5 respected.** PARTIAL. H1 (DOI normalization) was resolved in Phase 4 (`docs/agent-runs/phase-04/handoff-phase5.md`) and no DOI code changed in Phase 5. H2 (spaceless CJK blocking) is implemented in `modules/hadoop` with tests and a `hadoop-blocking/2` bump, reviewed post-acceptance (`reviews/review-post-accept-C-2026-11-10-code-reviewer.md`, APPROVE WITH CONDITIONS). CJK candidate recall on real data is NOT measured: the samples contain no CJK author names. H3 to H5 not separately re-verified in the final session.
+- [x] **Features, thresholds, policy versions and missing-evidence behavior documented.** MET. `docs/entity-resolution.md`, `modules/entity-resolution/README.md`; `features/1`, versioned policy hashes; thresholds accept 0.80, reject 0.30; missing-evidence behaviour tested (`PipelineSpec`, round-17 N2 fix).
+- [x] **Bounded LLM interface supports abstention, strict validation, candidate-bound IDs and correct cache invalidation; live use status explicit.** MET. Implemented and tested; live use status explicit: no provider configured, `LLM_ADJUDICATED` empty (gate condition 1).
+- [x] **At least 200 distinct manually reviewed, source-traceable pairs; reviewer metadata and task counts recorded.** MET. 283 pairs (`verification/rule2-evaluation/combined-labels-283.csv`); provenance signed (`human-gate-label-provenance-283.md` and its addendum); task and partition counts in `split-manifest-283.json`.
+- [x] **Frozen calibration/held-out split, label provenance and independent no-leakage review.** MET. Split frozen once (`entity-work-grouped-split/6`, `manifestSha256` `0e4ea729…`); `check-split` on the final tree "no leakage, hashes match"; the final review's no-leakage statement is quoted in `human-gate.md`. Held-out is thin (23 pairs; gate condition 2).
+- [x] **Separate task/path precision, recall, F1, confusion matrices, coverage and unresolved/conflict rates with denominators.** MET. `evaluation-summary.md` sections 2 to 4.
+- [x] **Sensitivity analysis and representative false positives/negatives with honest available counts.** MET. Threshold sensitivity in the report; 50 false negatives analysed with 14 examples (`verification/rule2-evaluation/false-negative-analysis.md`); no false positive exists, stated with its count (0).
+- [x] **Repeat local runs deterministic, bounded and provenance complete; Phase 6 links/schemas documented.** MET. The final-tree re-run reproduced the run id and all 1,408 resolver records, and gave identical evaluation and recall results; `handoff-phase6.md`.
+- [ ] **Feature/adversarial tests, applicable dataset checks and current-tree `sbt check` pass with raw logs.** MET for `sbt check` (round 59, exit 0) and for the dataset validator (`verification/post-accept-dataset-validator.txt`: 29 passed, 0 failed, run on the tree at `37bf476`; the Crossref sample count now includes the expansion file, within bound). Left PARTIAL because seven weak-assertion sites under `tests/**` are recorded and not fixed (`agent-reports/report-2026-11-10-test-engineer-R17-N4b.md`).
+- [ ] **Independent full Phase 5 reviewer verdict exactly APPROVE on the final tree; no unresolved conditions.** **NOT MET.** The final review returned APPROVE WITH CONDITIONS (`reviews/review-final-2026-11-10-code-reviewer.md`). The gate owner accepted Phase 5 with those conditions instead of requiring a clean APPROVE (`human-gate.md`, sections 1 and 5).
+- [x] **Summary, evaluation report, Phase 6 handoff and prepared human worksheet complete.** MET. `orchestrator-summary.md`, `evaluation-summary.md`, `handoff-phase6.md`, the drafted and signed gate.
+- [x] **Human acceptance received separately (human record only; never inferred).** MET. `human-gate.md`, signed by the gate owner on 10 November: ACCEPT WITH CONDITIONS. Not inferred: the signature is the human's, entered by the human.

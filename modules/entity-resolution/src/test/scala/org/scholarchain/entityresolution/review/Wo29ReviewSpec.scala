@@ -299,8 +299,72 @@ class Wo29ReviewSpec extends munit.FunSuite {
     // TEMPORARY repository) would be replaced, and labels already exist (batch-labels-reviewed.csv
     // holds 200 labels). The guard refuses with exit 1 and writes nothing: a regeneration of a
     // labelled queue is a human decision and goes to a NEW output directory.
+    // P5-WO-POST-ACCEPT-B (B1): in this setup BOTH refusal conditions hold (filled label cells, and
+    // batch-manifest.json binds the rule-1 queue hash, not the rebuilt one). The label guard runs
+    // first; the binding guard's message also contains "label" ("...only before any label exists"),
+    // so the label guard is pinned by its OWN message and by the absence of the binding message.
+    // The two tests after this one isolate each guard.
+    val frozen = rule1LabelledCopy("er-wo29-new5-rule1")
+    val before = snapshotDir(frozen)
+    val (code, err) = captureErr(ReviewCli.exec(Vector("queue", "--repo-root", repoOf(frozen))))
+    assertEquals(code, 1, err)
+    assert(err.toLowerCase.contains("label"), err)
+    assert(err.contains("labelling has begun"), err)
+    assert(err.contains("--force-regenerate does not override this"), err)
+    assert(!err.contains("refusing to overwrite"), err)
+    assertEquals(snapshotDir(frozen).keySet, before.keySet)
+    assertEquals(snapshotDir(frozen), before)
+  }
+
+  test(
+    "P5-WO-POST-ACCEPT-B B1: label guard alone (no binding file) refuses the rule-1 labelled copy; nothing changes"
+  ) {
     import java.nio.file.{Files => F}
-    val repo = F.createTempDirectory("er-wo29-new5-rule1").resolve("repo")
+    val frozen = rule1LabelledCopy("er-wo29-b1-label-only")
+    // remove every binding file (every *.json except the queue's own manifest) from the
+    // TEMPORARY copy, so only the label condition holds
+    listDir(frozen)
+      .filter(n => n.endsWith(".json") && n != "review-queue-manifest.json")
+      .foreach(n => F.delete(frozen.resolve(n)))
+    assertEquals(QueueGuard.bindingFiles(frozen, "0" * 64), Vector.empty)
+    assert(QueueGuard.filledLabelFiles(frozen).nonEmpty)
+    val before = snapshotDir(frozen)
+    val (code, err) = captureErr(ReviewCli.exec(Vector("queue", "--repo-root", repoOf(frozen))))
+    assertEquals(code, 1, err)
+    assert(err.contains("labelling has begun"), err)
+    assert(!err.contains("refusing to overwrite"), err)
+    assertEquals(snapshotDir(frozen).keySet, before.keySet)
+    assertEquals(snapshotDir(frozen), before)
+  }
+
+  test(
+    "P5-WO-POST-ACCEPT-B B1: binding guard alone (no label file) refuses the rule-1 copy bound by batch-manifest.json; nothing changes"
+  ) {
+    import java.nio.file.{Files => F}
+    val frozen = rule1LabelledCopy("er-wo29-b1-binding-only")
+    // remove every label file (the *.csv names the label guard reads) from the TEMPORARY copy,
+    // so only the binding condition holds
+    listDir(frozen)
+      .filter(n => n.toLowerCase.endsWith(".csv") && n.toLowerCase.contains("label"))
+      .foreach(n => F.delete(frozen.resolve(n)))
+    assertEquals(QueueGuard.filledLabelFiles(frozen), Vector.empty)
+    val before = snapshotDir(frozen)
+    val (code, err) = captureErr(ReviewCli.exec(Vector("queue", "--repo-root", repoOf(frozen))))
+    assertEquals(code, 1, err)
+    assert(err.contains("refusing to overwrite"), err)
+    assert(err.contains("batch-manifest.json binds queue"), err)
+    assert(!err.contains("labelling has begun"), err)
+    assertEquals(snapshotDir(frozen).keySet, before.keySet)
+    assertEquals(snapshotDir(frozen), before)
+  }
+
+  /** A TEMPORARY repository whose review-queue/ holds the committed directory with the frozen
+    * rule-1 queue files copied over it (the labels and the batch manifest stay). Returns that
+    * review-queue/.
+    */
+  private def rule1LabelledCopy(prefix: String): java.nio.file.Path = {
+    import java.nio.file.{Files => F}
+    val repo = F.createTempDirectory(prefix).resolve("repo")
     copyTree(TestSupport.root.resolve("datasets"), repo.resolve("datasets"))
     val frozen = repo.resolve("modules/entity-resolution/review-queue")
     copyTree(TestSupport.root.resolve("modules/entity-resolution/review-queue"), frozen)
@@ -314,12 +378,16 @@ class Wo29ReviewSpec extends munit.FunSuite {
     ).foreach(n =>
       F.copy(rule1.resolve(n), frozen.resolve(n), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
     )
-    val before = snapshotDir(frozen)
-    val (code, err) = captureErr(ReviewCli.exec(Vector("queue", "--repo-root", repo.toString)))
-    assertEquals(code, 1, err)
-    assert(err.toLowerCase.contains("label"), err)
-    assertEquals(snapshotDir(frozen).keySet, before.keySet)
-    assertEquals(snapshotDir(frozen), before)
+    frozen
+  }
+
+  private def repoOf(frozen: java.nio.file.Path): String =
+    frozen.getParent.getParent.getParent.toString
+
+  private def listDir(dir: java.nio.file.Path): Vector[String] = {
+    val st = java.nio.file.Files.list(dir)
+    try st.iterator.asScala.map(_.getFileName.toString).toVector.sorted
+    finally st.close()
   }
 
   private def copyTree(from: java.nio.file.Path, to: java.nio.file.Path): Unit = {
