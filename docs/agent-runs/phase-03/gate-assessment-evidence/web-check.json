@@ -1,0 +1,179 @@
+[
+  {
+    "name": "config-pom",
+    "url": "https://repo.maven.apache.org/maven2/com/typesafe/config/1.4.9/config-1.4.9.pom",
+    "method": "GET",
+    "checked_at_utc": "2026-11-05T18:40:35.900265+00:00",
+    "status": 200,
+    "bytes": 1977,
+    "headers": {
+      "Content-Length": "1977",
+      "ETag": "\"367c2e587b5932b4a45f5d6b9c33241b\"",
+      "Last-Modified": "Wed, 03 Jun 2026 15:07:56 GMT"
+    },
+    "sha256": "c19fb035bf6e545651b567c72feb0108cc4e57100791473a0498a9689468126e",
+    "body": "<?xml version='1.0' encoding='UTF-8'?>\n<project xsi:schemaLocation=\"http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns=\"http://maven.apache.org/POM/4.0.0\">\n    <modelVersion>4.0.0</modelVersion>\n    <groupId>com.typesafe</groupId>\n    <artifactId>config</artifactId>\n    <packaging>bundle</packaging>\n    <description>configuration library for JVM languages using HOCON files</description>\n    <url>https://github.com/lightbend/config</url>\n    <version>1.4.9</version>\n    <licenses>\n        <license>\n            <name>Apache-2.0</name>\n            <url>https://www.apache.org/licenses/LICENSE-2.0</url>\n            <distribution>repo</distribution>\n        </license>\n    </licenses>\n    <name>config</name>\n    <organization>\n        <name>com.typesafe</name>\n        <url>https://github.com/lightbend/config</url>\n    </organization>\n    <scm>\n        <url>https://github.com/lightbend/config</url>\n        <connection>scm:git@github.com:lightbend/config.git</connection>\n    </scm>\n    <developers>\n        <developer>\n            <id>havocp</id>\n            <name>Havoc Pennington</name>\n            <url>http://ometer.com/</url>\n            <email>@havocp</email>\n        </developer>\n    </developers>\n    <dependencies>\n        <dependency>\n            <groupId>com.typesafe</groupId>\n            <artifactId>config-test-lib_2.12</artifactId>\n            <version>1.4.9</version>\n            <scope>test</scope>\n        </dependency>\n        <dependency>\n            <groupId>net.liftweb</groupId>\n            <artifactId>lift-json_2.12</artifactId>\n            <version>3.3.0</version>\n            <scope>test</scope>\n        </dependency>\n        <dependency>\n            <groupId>com.novocode</groupId>\n            <artifactId>junit-interface</artifactId>\n            <version>0.11</version>\n            <scope>test</scope>\n        </dependency>\n    </dependencies>\n</project>"
+  },
+  {
+    "name": "openalex-license",
+    "url": "https://openalex.s3.amazonaws.com/LICENSE.txt",
+    "method": "GET",
+    "checked_at_utc": "2026-11-05T18:40:36.061411+00:00",
+    "status": 200,
+    "bytes": 7047,
+    "headers": {
+      "Last-Modified": "Fri, 30 Dec 2022 19:04:09 GMT",
+      "ETag": "\"3853e2a78a247145b4aa16667736f6de\"",
+      "Content-Length": "7047"
+    },
+    "sha256": "6d489af6292662d9e36d34ce49423784984a5f6e41d7b58f49b01264df59fa03"
+  },
+  {
+    "name": "openalex-manifest",
+    "url": "https://openalex.s3.amazonaws.com/data/jsonl/manifest.json",
+    "method": "GET",
+    "checked_at_utc": "2026-11-05T18:40:36.937052+00:00",
+    "status": 200,
+    "bytes": 671964,
+    "headers": {
+      "Last-Modified": "Wed, 14 Oct 2026 18:27:44 GMT",
+      "ETag": "\"4ecfe2f04ba8ca8b9026f1b86b54fbcc\"",
+      "Content-Length": "671964"
+    },
+    "sha256": "2b3d611b3ec93912b7b655ee139310936048a689c0f3508052a73af03a6c453f",
+    "observed": {
+      "date": "2026-10-14",
+      "format": "jsonl",
+      "meta": {
+        "record_count": 586176148,
+        "content_length": 755513952946
+      }
+    }
+  },
+  {
+    "name": "orcid-release",
+    "url": "https://api.figshare.com/v2/articles/34697766",
+    "method": "GET",
+    "checked_at_utc": "2026-11-05T18:40:38.710143+00:00",
+    "status": 200,
+    "bytes": 11393,
+    "headers": {
+      "Content-Length": "11393"
+    },
+    "sha256": "ea541de46f19b9b341aba157c367f9bdfc54d3858f3e3989232942795d3c0773",
+    "observed": {
+      "title": "ORCID Public Data File 2026",
+      "published_date": "2026-10-22T08:03:59Z",
+      "modified_date": "2026-10-27T19:39:02Z",
+      "size": 290958772512,
+      "license": {
+        "value": 2,
+        "name": "CC0",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "version": 1
+    },
+    "files": [
+      {
+        "name": "ORCID_2026_10_activities_0.tar.gz",
+        "size": 22873370376,
+        "computed_md5": "b4408eaed823afbd42d6a800b01c821c",
+        "supplied_md5": "b4408eaed823afbd42d6a800b01c821c"
+      },
+      {
+        "name": "ORCID_2026_10_activities_1.tar.gz",
+        "size": 20750970476,
+        "computed_md5": "17fd95ff1cd557902e219e6e5e1c3f9c",
+        "supplied_md5": "17fd95ff1cd557902e219e6e5e1c3f9c"
+      },
+      {
+        "name": "ORCID_2026_10_activities_2.tar.gz",
+        "size": 20472804989,
+        "computed_md5": "21c7be85e944d8a0a9580e29c617cdaa",
+        "supplied_md5": "21c7be85e944d8a0a9580e29c617cdaa"
+      },
+      {
+        "name": "ORCID_2026_10_activities_3.tar.gz",
+        "size": 21754893809,
+        "computed_md5": "c350088e3653d51ff7f39467bf338bb1",
+        "supplied_md5": "c350088e3653d51ff7f39467bf338bb1"
+      },
+      {
+        "name": "ORCID_2026_10_activities_4.tar.gz",
+        "size": 22288197758,
+        "computed_md5": "483d5a5c63bc5ec8f8bf88d0d92e41bd",
+        "supplied_md5": "483d5a5c63bc5ec8f8bf88d0d92e41bd"
+      },
+      {
+        "name": "ORCID_2026_10_activities_5.tar.gz",
+        "size": 21736843783,
+        "computed_md5": "99ebd6b33c5d6ed39cbd62fae7550c89",
+        "supplied_md5": "99ebd6b33c5d6ed39cbd62fae7550c89"
+      },
+      {
+        "name": "ORCID_2026_10_activities_6.tar.gz",
+        "size": 20123581975,
+        "computed_md5": "87a4b05d567436110b01b916a8c119fa",
+        "supplied_md5": "87a4b05d567436110b01b916a8c119fa"
+      },
+      {
+        "name": "ORCID_2026_10_activities_7.tar.gz",
+        "size": 21116685124,
+        "computed_md5": "378338721f5d913cb231a0fee0bb114e",
+        "supplied_md5": "378338721f5d913cb231a0fee0bb114e"
+      },
+      {
+        "name": "ORCID_2026_10_activities_8.tar.gz",
+        "size": 20418791870,
+        "computed_md5": "3d14bdda9e5ebb8c94b0701c99c9bb7f",
+        "supplied_md5": "3d14bdda9e5ebb8c94b0701c99c9bb7f"
+      },
+      {
+        "name": "ORCID_2026_10_activities_9.tar.gz",
+        "size": 21591658921,
+        "computed_md5": "54f6739ed5de832fc32b79df6a39daf6",
+        "supplied_md5": "54f6739ed5de832fc32b79df6a39daf6"
+      },
+      {
+        "name": "ORCID_2026_10_activities_X.tar.gz",
+        "size": 20540018885,
+        "computed_md5": "ba665d7d3471ac873d1d7b4ed93d3a1f",
+        "supplied_md5": "ba665d7d3471ac873d1d7b4ed93d3a1f"
+      },
+      {
+        "name": "ORCID_2026_10_summaries.tar.gz",
+        "size": 57290954546,
+        "computed_md5": "a55a16fe0b292bda03cc6016546c8984",
+        "supplied_md5": "a55a16fe0b292bda03cc6016546c8984"
+      }
+    ]
+  },
+  {
+    "name": "dblp-release",
+    "url": "https://drops.dagstuhl.de/storage/artifacts/dblp/xml/2026/dblp-2026-11-01.xml.gz",
+    "method": "HEAD",
+    "checked_at_utc": "2026-11-05T18:40:39.454140+00:00",
+    "status": 200,
+    "bytes": 0,
+    "headers": {
+      "Last-Modified": "Tue, 03 Nov 2026 09:01:15 GMT",
+      "ETag": "\"4286fc89-65f5b814192e5\"",
+      "Content-Length": "1116142729"
+    }
+  },
+  {
+    "name": "dblp-md5",
+    "url": "https://drops.dagstuhl.de/storage/artifacts/dblp/xml/2026/dblp-2026-11-01.xml.gz.md5",
+    "method": "GET",
+    "checked_at_utc": "2026-11-05T18:40:40.322966+00:00",
+    "status": 200,
+    "bytes": 57,
+    "headers": {
+      "Last-Modified": "Tue, 03 Nov 2026 09:01:15 GMT",
+      "ETag": "\"39-65f5b8142a06e\"",
+      "Content-Length": "57"
+    },
+    "sha256": "279fefd10bc56968410ee2981eee33ad3d475f636a380a8096911f53bed5c965",
+    "body": "18ad5db59592406ec74289975c4b44cb  dblp-2026-11-01.xml.gz\n"
+  }
+]

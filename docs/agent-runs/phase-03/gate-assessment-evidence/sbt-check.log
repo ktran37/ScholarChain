@@ -1,0 +1,68 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[success] Total time: 1 s, completed Nov 5, 2026, 12:39:49 PM
+[info] scalafmt: Checking 3 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1)...
+[info] scalafmt: Checking 2 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1)...
+[success] Total time: 1 s, completed Nov 5, 2026, 12:39:50 PM
+[success] Total time: 1 s, completed Nov 5, 2026, 12:39:51 PM
+Test run org.scholarchain.core.StableIdsSpec started
+org.scholarchain.core.StableIdsSpec: finished 0.073s
+Test run org.scholarchain.core.StableIdsSpec finished: 0 failed, 0 ignored, 44 total 0.082s
+Test run org.scholarchain.core.LocaleSpec started
+org.scholarchain.core.LocaleSpec: finished 0.026s
+Test run org.scholarchain.core.LocaleSpec finished: 0 failed, 0 ignored, 5 total 0.026s
+Test run org.scholarchain.core.config.ConfigSchemaSpec started
+org.scholarchain.core.config.ConfigSchemaSpec: finished 0.009s
+Test run org.scholarchain.core.config.ConfigSchemaSpec finished: 0 failed, 0 ignored, 7 total 0.009s
+Test run org.scholarchain.core.config.ConfigLoaderSpec started
+org.scholarchain.core.config.ConfigLoaderSpec: finished 0.063s
+Test run org.scholarchain.core.config.ConfigLoaderSpec finished: 0 failed, 0 ignored, 13 total 0.063s
+Test run org.scholarchain.core.TimeWindowSpec started
+org.scholarchain.core.TimeWindowSpec: finished 0.003s
+Test run org.scholarchain.core.TimeWindowSpec finished: 0 failed, 0 ignored, 9 total 0.003s
+Test run org.scholarchain.core.ValidationSpec started
+org.scholarchain.core.ValidationSpec: finished 0.133s
+Test run org.scholarchain.core.ValidationSpec finished: 0 failed, 0 ignored, 206 total 0.133s
+Test run org.scholarchain.core.NullPrimitiveSpec started
+org.scholarchain.core.NullPrimitiveSpec: finished 0.079s
+Test run org.scholarchain.core.NullPrimitiveSpec finished: 0 failed, 0 ignored, 12 total 0.079s
+Test run org.scholarchain.core.PercentSpec started
+org.scholarchain.core.PercentSpec: finished 0.003s
+Test run org.scholarchain.core.PercentSpec finished: 0 failed, 0 ignored, 10 total 0.003s
+Test run org.scholarchain.core.NodeIdSpec started
+org.scholarchain.core.NodeIdSpec: finished 0.008s
+Test run org.scholarchain.core.NodeIdSpec finished: 0 failed, 0 ignored, 21 total 0.009s
+Test run org.scholarchain.core.PairOrderSpec started
+org.scholarchain.core.PairOrderSpec: finished 0.001s
+Test run org.scholarchain.core.PairOrderSpec finished: 0 failed, 0 ignored, 7 total 0.001s
+Test run org.scholarchain.core.CodecSpec started
+org.scholarchain.core.CodecSpec: finished 0.014s
+Test run org.scholarchain.core.CodecSpec finished: 0 failed, 0 ignored, 53 total 0.014s
+Test run org.scholarchain.core.DoiSpec started
+org.scholarchain.core.DoiSpec: finished 0.003s
+Test run org.scholarchain.core.DoiSpec finished: 0 failed, 0 ignored, 8 total 0.003s
+Test run org.scholarchain.core.config.ConfigResolverSpec started
+org.scholarchain.core.config.ConfigResolverSpec: finished 0.08s
+Test run org.scholarchain.core.config.ConfigResolverSpec finished: 0 failed, 0 ignored, 48 total 0.08s
+Test run org.scholarchain.core.ContractWireSpec started
+org.scholarchain.core.ContractWireSpec: finished 0.004s
+Test run org.scholarchain.core.ContractWireSpec finished: 0 failed, 0 ignored, 21 total 0.004s
+[info] Passed: Total 464, Failed 0, Errors 0, Passed 464
+[success] Total time: 1 s, completed Nov 5, 2026, 12:39:51 PM
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project project from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+Test run VersionLedgerSpec started
+VersionLedgerSpec: finished 0.12s
+Test run VersionLedgerSpec finished: 0 failed, 0 ignored, 76 total 0.128s
+[info] Passed: Total 76, Failed 0, Errors 0, Passed 76
+[success] Total time: 1 s, completed Nov 5, 2026, 12:39:52 PM
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] Recorded passing gate: /Users/ktran/Documents/GitHub/ScholarChain1/.claude/.last-test-run
