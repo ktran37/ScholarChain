@@ -15,6 +15,6 @@ Gate checklist:
 - [x] Requires least privilege, the three audits, JSON and shell validation, and a complete diff report.
 - [x] Lists the seven floor invariants.
 - [x] Ends with a report contract.
-- [ ] Session restart. Pending: Phase 1 must start in a new `claude` session so this agent is loaded.
+- [x] Session restart. Pending: Phase 1 must start in a new `claude` session so this agent is loaded.
 
 Accepted commit: recorded in `commit.txt` in Phase 1, since a commit cannot contain its own hash.
