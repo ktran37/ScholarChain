@@ -1,0 +1,556 @@
+{
+  "sparkRunId": "run-95c4ab5d269ea0b4d456ad802237f630",
+  "codeVersion": "spark-analytics/1",
+  "ruleVersions": [
+    "spark-canonical-tables/1",
+    "spark-coauthor-graph/1",
+    "spark-collaboration-stats/1",
+    "collaboration-metrics/1",
+    "researcher-uncertainty/1"
+  ],
+  "hadoopRunId": "run-b0a79192d40ed5333bdd078e11be8650",
+  "hadoopRunDir": "/Users/ktran/Documents/GitHub/ScholarChain1/target/phase6/p4-out/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650",
+  "resolutionRunId": "run-0109b636da94fba846cb97d3dc893c64",
+  "resolutionRunDir": "/Users/ktran/Documents/GitHub/ScholarChain1/target/phase6/resolve/run-0109b636da94fba846cb97d3dc893c64",
+  "datasetSnapshot": "snapshot-2026-11-05",
+  "identityPolicyVersion": "researcher-identity-policy/2",
+  "graphPolicyVersion": "coauthor-v1",
+  "windows": [
+    "1960-1999",
+    "2000-2009",
+    "2010-2019",
+    "2020-2029"
+  ],
+  "inputHashes": {
+    "hadoopRunManifest": "sha256:9f95a1322a29edc0cfd8660d2b43f4db9129f76ad6c21a05e5438bb07aca3bd9",
+    "inputDigest": "sha256:ce26bb013ce6cecc6127aa32bf3b83b9bdd7b7135abcd3432b5132c1beb445f4",
+    "resolutionRunManifest": "sha256:1e30ebba700afa7c90aef68f9fef800180a855f8165270fd85e37aafdb534046"
+  },
+  "configDigest": "sha256:bfa8f9b79661529709b975b63dfde27c14fa04d9037a22abb9497145548e1b9f",
+  "jobCounters": [
+    {
+      "job": "canonical-tables",
+      "inputRecords": 86,
+      "outputRecords": 511,
+      "droppedByReason": {},
+      "counters": {
+        "allSourceWorkRecordsRead": 158,
+        "authorPapersRead": 220,
+        "authored": 220,
+        "identityLinksRead": 464,
+        "institutionIdsWithDifferingCopies": 0,
+        "institutionIdsWithIdenticalCopies": 0,
+        "institutions": 239,
+        "nodes/LINKED": 135,
+        "nodes/UNLINKED": 37,
+        "nodes/UNRESOLVED": 33,
+        "positions": 220,
+        "positions/LINKED": 150,
+        "positions/UNLINKED": 37,
+        "positions/UNRESOLVED": 33,
+        "positionsWithoutResolverKey": 5,
+        "publishedIn": 68,
+        "representativeWorksWithoutYear": 0,
+        "researchers": 205,
+        "topicIdsWithDifferingCopies": 0,
+        "topicIdsWithIdenticalCopies": 0,
+        "topics": 101,
+        "venueIdsWithDifferingCopies": 0,
+        "venueIdsWithIdenticalCopies": 0,
+        "venues": 33,
+        "workIdsInSeveralSourceRecords": 40,
+        "workLink/CONFLICTED": 13,
+        "workLink/LINKED": 40,
+        "workLink/NONE": 28,
+        "workLink/SINGLETON": 2,
+        "workLink/UNRESOLVED": 3,
+        "workLinksRead": 130,
+        "works": 86,
+        "worksMergedAway": 0,
+        "worksWithoutYear": 0
+      }
+    },
+    {
+      "job": "coauthor-graph",
+      "inputRecords": 370,
+      "outputRecords": 360,
+      "droppedByReason": {},
+      "counters": {
+        "edges/1960-1999": 91,
+        "edges/2000-2009": 33,
+        "edges/2010-2019": 20,
+        "edges/2020-2029": 216,
+        "remappedPairs": 370,
+        "remappedPairsWithoutYear": 0,
+        "resolutionSelfPairsDropped": 0,
+        "supportRows/1960-1999": 100,
+        "supportRows/2000-2009": 34,
+        "supportRows/2010-2019": 20,
+        "supportRows/2020-2029": 216,
+        "worksWithoutYearExcluded": 0
+      }
+    },
+    {
+      "job": "collaboration-stats",
+      "inputRecords": 220,
+      "outputRecords": 206,
+      "droppedByReason": {},
+      "counters": {
+        "authoredWithoutYear": 0,
+        "researchers/1960-1999": 56,
+        "researchers/2000-2009": 33,
+        "researchers/2010-2019": 27,
+        "researchers/2020-2029": 90,
+        "uncertainCoauthorRows/1960-1999": 32,
+        "uncertainCoauthorRows/2000-2009": 11,
+        "uncertainCoauthorRows/2010-2019": 11,
+        "uncertainCoauthorRows/2020-2029": 8
+      }
+    }
+  ],
+  "invariantsChecked": [
+    {
+      "job": "canonical-tables",
+      "invariant": "selected work present in all-source works (workId, source, sourceRecordId)",
+      "violations": 0
+    },
+    {
+      "job": "canonical-tables",
+      "invariant": "AUTHORED points to an existing researcher",
+      "violations": 0
+    },
+    {
+      "job": "canonical-tables",
+      "invariant": "AUTHORED points to an existing work",
+      "violations": 0
+    },
+    {
+      "job": "canonical-tables",
+      "invariant": "one AUTHORED row per (researcher, work)",
+      "violations": 0
+    },
+    {
+      "job": "canonical-tables",
+      "invariant": "non-LINKED node is the provisional singleton of one position",
+      "violations": 0
+    },
+    {
+      "job": "canonical-tables",
+      "invariant": "topic parent exists",
+      "violations": 0
+    },
+    {
+      "job": "coauthor-graph",
+      "invariant": "pair expansion complete for every representative work with 2..maxTeamSize authors",
+      "violations": 0
+    },
+    {
+      "job": "coauthor-graph",
+      "invariant": "no self-loop",
+      "violations": 0
+    },
+    {
+      "job": "coauthor-graph",
+      "invariant": "canonical pair order",
+      "violations": 0
+    },
+    {
+      "job": "coauthor-graph",
+      "invariant": "positive weight",
+      "violations": 0
+    },
+    {
+      "job": "coauthor-graph",
+      "invariant": "one edge per (pair, window)",
+      "violations": 0
+    },
+    {
+      "job": "coauthor-graph",
+      "invariant": "jointPublicationCount equals the support set size",
+      "violations": 0
+    },
+    {
+      "job": "coauthor-graph",
+      "invariant": "support rows distinct per (edge, work)",
+      "violations": 0
+    },
+    {
+      "job": "collaboration-stats",
+      "invariant": "every edge endpoint has a publication in the window",
+      "violations": 0
+    },
+    {
+      "job": "collaboration-stats",
+      "invariant": "metric relations (C<=T, M<=T, A<=M, W>=C, P>=1, all non-negative)",
+      "violations": 0
+    },
+    {
+      "job": "collaboration-stats",
+      "invariant": "degree sums: sum C_r = 2|E| and sum W_r = 2 sum(weight) per window",
+      "violations": 0
+    }
+  ],
+  "invariantFailures": [],
+  "driverActions": [
+    {
+      "job": "read-inputs",
+      "action": "TAKE",
+      "maxRows": 2,
+      "purpose": "distinct identity-link policy versions (at most 2)"
+    },
+    {
+      "job": "read-inputs",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "input records failing their contract, by reason"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "selected-works records read"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "author-papers rows read"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "identity links read"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "work links read"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "all-source works records read"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "work IDs carried by more than one all-source record (count only)"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "works table rows"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "works without year"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "representative works without year"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "non-representative records of merged works"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "work link status counts"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "positions on selected works"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "positions whose record key is not a work ID"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "researcher nodes"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "researcher nodes by resolution status"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "accepted positions by resolution status"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "AUTHORED rows"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "venue rows"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "topic rows"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "institution rows"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "PUBLISHED_IN references"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "venue IDs repeated with identical content"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "venue IDs repeated with different content (smallest JSON kept)"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "topic IDs repeated with identical content"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "topic IDs repeated with different content (smallest JSON kept)"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "institution IDs repeated with identical content"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "institution IDs repeated with different content (smallest JSON kept)"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "job 1 dropped rows by reason"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "invariant selected work present in all-source works (workId, source, sourceRecordId)"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "invariant AUTHORED points to an existing researcher"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "invariant AUTHORED points to an existing work"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "invariant one AUTHORED row per (researcher, work)"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "invariant non-LINKED node is the provisional singleton of one position"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "invariant topic parent exists"
+    },
+    {
+      "job": "coauthor-graph",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "pair candidates read"
+    },
+    {
+      "job": "coauthor-graph",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "remapped pairs"
+    },
+    {
+      "job": "coauthor-graph",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "remapped pairs without year"
+    },
+    {
+      "job": "coauthor-graph",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "works without year left out of windows"
+    },
+    {
+      "job": "coauthor-graph",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "job 2 dropped rows by reason"
+    },
+    {
+      "job": "coauthor-graph",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "edges per window"
+    },
+    {
+      "job": "coauthor-graph",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "support rows per window"
+    },
+    {
+      "job": "coauthor-graph",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "edges (all windows)"
+    },
+    {
+      "job": "coauthor-graph",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "invariant pair expansion complete for every representative work with 2..maxTeamSize authors"
+    },
+    {
+      "job": "coauthor-graph",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "invariant no self-loop"
+    },
+    {
+      "job": "coauthor-graph",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "invariant canonical pair order"
+    },
+    {
+      "job": "coauthor-graph",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "invariant positive weight"
+    },
+    {
+      "job": "coauthor-graph",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "invariant one edge per (pair, window)"
+    },
+    {
+      "job": "coauthor-graph",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "invariant jointPublicationCount equals the support set size"
+    },
+    {
+      "job": "coauthor-graph",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "invariant support rows distinct per (edge, work)"
+    },
+    {
+      "job": "collaboration-stats",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "AUTHORED rows read"
+    },
+    {
+      "job": "collaboration-stats",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "statistics rows"
+    },
+    {
+      "job": "collaboration-stats",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "job 3 dropped rows by reason"
+    },
+    {
+      "job": "collaboration-stats",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "statistics rows per window"
+    },
+    {
+      "job": "collaboration-stats",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "AUTHORED rows without year (in no window)"
+    },
+    {
+      "job": "collaboration-stats",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "invariant every edge endpoint has a publication in the window"
+    },
+    {
+      "job": "collaboration-stats",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "invariant metric relations (C<=T, M<=T, A<=M, W>=C, P>=1, all non-negative)"
+    },
+    {
+      "job": "collaboration-stats",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "invariant degree sums: sum C_r = 2|E| and sum W_r = 2 sum(weight) per window"
+    },
+    {
+      "job": "collaboration-stats",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "rows with at least one uncertain coauthor, per window"
+    }
+  ]
+}

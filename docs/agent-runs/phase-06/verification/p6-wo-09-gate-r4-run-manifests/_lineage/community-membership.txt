@@ -1,0 +1,20 @@
+(4) MapPartitionsRDD[1036] at map at RunOutputs.scala:207 []
+ |  MapPartitionsRDD[671] at map at CommunitiesJob.scala:128 []
+ |  ShuffledRDD[670] at partitionBy at CommunitiesJob.scala:117 []
+ |      CachedPartitions: 4; MemorySize: 43.5 KiB; DiskSize: 0.0 B
+ +-(4) MapPartitionsRDD[669] at map at CommunitiesJob.scala:116 []
+    |  MapPartitionsRDD[668] at join at CommunitiesJob.scala:115 []
+    |  MapPartitionsRDD[667] at join at CommunitiesJob.scala:115 []
+    |  CoGroupedRDD[666] at join at CommunitiesJob.scala:115 []
+    +-(4) MapPartitionsRDD[665] at map at CommunitiesJob.scala:114 []
+    |  |  MapPartitionsRDD[652] at mapValues at CommunitiesJob.scala:83 []
+    |  |      CachedPartitions: 4; MemorySize: 35.7 KiB; DiskSize: 0.0 B
+    |  |  ReliableCheckpointRDD[653] at count at SparkSupport.scala:272 []
+    +-(4) MapPartitionsRDD[664] at map at CommunitiesJob.scala:111 []
+       |      CachedPartitions: 4; MemorySize: 18.0 KiB; DiskSize: 0.0 B
+       |  MapPartitionsRDD[663] at mapValues at CommunitiesJob.scala:103 []
+       |  ShuffledRDD[662] at reduceByKey at CommunitiesJob.scala:102 []
+       +-(4) MapPartitionsRDD[661] at map at CommunitiesJob.scala:101 []
+          |  MapPartitionsRDD[652] at mapValues at CommunitiesJob.scala:83 []
+          |      CachedPartitions: 4; MemorySize: 35.7 KiB; DiskSize: 0.0 B
+          |  ReliableCheckpointRDD[653] at count at SparkSupport.scala:272 []

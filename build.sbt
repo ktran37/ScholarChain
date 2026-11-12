@@ -9,7 +9,9 @@
 //   storage           -> core, storageApi
 //   rag               -> core, storageApi
 //   services          -> core, rag
-//   adversarial       -> core, hadoop, entityResolution (test-only project, including their test helpers)
+//   adversarial       -> core, hadoop, entityResolution, sparkAnalytics (test-only project,
+//                        including their test helpers; the sparkAnalytics edge was approved by
+//                        the human on 2026-11-11, docs/agent-runs/phase-06/run-status.md)
 //
 // Environment input read by build code: SCHOLARCHAIN_IMAGE_TAG (optional), the image reference for
 // `dockerLocal`. Default: scholarchain-services:local. No other variable is read by build code.
@@ -147,13 +149,17 @@ lazy val adversarial = (project in file("tests/adversarial"))
   .dependsOn(
     core % "compile->compile;test->test",
     hadoop % "compile->compile;test->test",
-    entityResolution % "compile->compile;test->test"
+    entityResolution % "compile->compile;test->test",
+    sparkAnalytics % "compile->compile;test->test"
   )
   .settings(
     commonSettings,
     name := "scholarchain-adversarial",
     publish / skip := true,
-    libraryDependencies ++= Seq(hadoopCommon, hadoopMapReduce),
+    // Provided jars are not inherited through dependsOn, so the Hadoop and Spark APIs that the
+    // tested modules compile against are listed again here (same vals, no new coordinate). Fork and
+    // the Spark --add-opens options come from ThisBuild / Test.
+    libraryDependencies ++= Seq(hadoopCommon, hadoopMapReduce, sparkCore, sparkSql),
     Test / javaOptions += "-Xmx3g",
     Test / parallelExecution := false
   )

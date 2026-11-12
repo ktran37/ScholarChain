@@ -1,0 +1,9 @@
+(4) MapPartitionsRDD[1019] at map at RunOutputs.scala:103 []
+ |  MapPartitionsRDD[75] at flatMap at CanonicalTablesJob.scala:129 []
+ |      CachedPartitions: 4; MemorySize: 349.2 KiB; DiskSize: 0.0 B
+ |  ShuffledRDD[74] at groupByKey at CanonicalTablesJob.scala:127 []
+ +-(2) MapPartitionsRDD[73] at map at CanonicalTablesJob.scala:127 []
+    |  MapPartitionsRDD[3] at flatMap at Inputs.scala:127 []
+    |  MapPartitionsRDD[2] at map at Inputs.scala:103 []
+    |  MapPartitionsRDD[1] at map at Inputs.scala:74 []
+    |  file:/Users/ktran/Documents/GitHub/ScholarChain1/target/phase6/p4-out/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650/selected-works/part-team-pair-selected-works-r-00000,file:/Users/ktran/Documents/GitHub/ScholarChain1/target/phase6/p4-out/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650/selected-works/part-team-pair-selected-works-r-00001 HadoopRDD[0] at sequenceFile at Inputs.scala:73 []

@@ -448,7 +448,9 @@ class VersionLedgerSpec extends FunSuite {
     "storage" -> Set("core", "storageApi"),
     "rag" -> Set("core", "storageApi"),
     "services" -> Set("core", "rag"),
-    "adversarial" -> Set("core", "hadoop", "entityResolution")
+    // The sparkAnalytics edge is test-only; approved by the human on 2026-11-11
+    // (docs/agent-runs/phase-06/run-status.md, Authorization).
+    "adversarial" -> Set("core", "hadoop", "entityResolution", "sparkAnalytics")
   )
 
   /** Each module's `lazy val` block, as (name, every `.dependsOn(...)` argument list in it). */
@@ -985,11 +987,15 @@ class VersionLedgerSpec extends FunSuite {
     assertEquals(checkEdges(buildText), Nil)
   }
 
-  test("adversarial tests are aggregated with test helpers, Hadoop APIs and bounded heap") {
+  test("adversarial tests are aggregated with test helpers, Hadoop and Spark APIs, bounded heap") {
     val block = liveText(buildText).split("lazy val ").find(_.startsWith("adversarial ")).get
     assert(block.contains("core % \"compile->compile;test->test\""))
     assert(block.contains("hadoop % \"compile->compile;test->test\""))
-    assert(block.contains("libraryDependencies ++= Seq(hadoopCommon, hadoopMapReduce)"))
+    assert(block.contains("entityResolution % \"compile->compile;test->test\""))
+    assert(block.contains("sparkAnalytics % \"compile->compile;test->test\""))
+    val providedApis =
+      "libraryDependencies ++= Seq(hadoopCommon, hadoopMapReduce, sparkCore, sparkSql)"
+    assert(block.contains(providedApis), "adversarial must list the Provided Hadoop and Spark APIs")
     assert(block.contains("Test / javaOptions += \"-Xmx3g\""))
     assert(block.contains("Test / parallelExecution := false"))
     val removed = mutateAggregate("adversarial", "")

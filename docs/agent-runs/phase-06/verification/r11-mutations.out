@@ -1,0 +1,25 @@
+MUTATION keep-mutual-pairs: sbt exit 1; restored=yes
+==> X org.scholarchain.spark.GraphFixturesSpec.F1 self-pair (R8, R11): the mapping is rejected, both positions stay singletons; their mutual pair is dropped and counted 0.641s munit.ComparisonFailException: modules/spark/src/test/scala/org/scholarchain/spark/GraphFixturesSpec.scala:181
+==> X org.scholarchain.spark.GraphFixturesSpec.F1 (R8, R11): two positions of one record mapped to one researcher keep their singletons, AUTHORED rows and pairs with others 0.704s munit.ComparisonFailException: modules/spark/src/test/scala/org/scholarchain/spark/GraphFixturesSpec.scala:215
+==> X org.scholarchain.spark.RepairR8Spec.finding 5: a LINKED canonical ID equal to a singleton node ID rejects the mapping, not the positions 0.618s munit.ComparisonFailException: modules/spark/src/test/scala/org/scholarchain/spark/RepairR8Spec.scala:71
+==> X org.scholarchain.spark.RepairR8Spec.finding 5 (R11): F1 on s1 = A B A keeps both A positions as singletons; their mutual pair is dropped (adversarial case 1 shape) 0.647s munit.ComparisonFailException: modules/spark/src/test/scala/org/scholarchain/spark/RepairR8Spec.scala:137
+==> X org.scholarchain.spark.RepairR8Spec.finding 5 (R11): F1 groups on f = A A and g = B C B C keep 6 singletons; 3 mutual pairs dropped (adversarial case 2 shape) 0.688s munit.ComparisonFailException: modules/spark/src/test/scala/org/scholarchain/spark/RepairR8Spec.scala:174
+[error] Failed: Total 20, Failed 5, Errors 0, Passed 15
+MUTATION disclosure-one-direction: sbt exit 1; restored=yes
+==> X org.scholarchain.spark.RepairR11Spec.finding 1: both statements name the overcount for coauthors of unmerged nodes and this run's F1 counts 13.861s munit.FailException: modules/spark/src/test/scala/org/scholarchain/spark/RepairR11Spec.scala:62 missing 'OVERSTATES the coauthor's C_r and W_r' in
+[error] Failed: Total 3, Failed 1, Errors 0, Passed 2
+MUTATION limitation-one-direction: sbt exit 1; restored=yes
+==> X org.scholarchain.spark.RepairR11Spec.finding 1: both statements name the overcount for coauthors of unmerged nodes and this run's F1 counts 14.433s munit.FailException: modules/spark/src/test/scala/org/scholarchain/spark/RepairR11Spec.scala:62 missing 'can understate C_r and W_r of one person 
+==> X org.scholarchain.spark.RepairR11Spec.finding 1: a run without rejected mappings states zero counts, not literals 9.188s munit.FailException: modules/spark/src/test/scala/org/scholarchain/spark/RepairR11Spec.scala:72 Unmerged identities: the resolver run left 0 RESEARCHER_IDENTITY decision(s) U
+[error] Failed: Total 3, Failed 2, Errors 0, Passed 1
+MUTATION team-sizes: sbt exit 1; restored=yes
+==> X org.scholarchain.spark.RepairR11Spec.finding 4: T_r and M_r are described as coauthors per paper (team size - 1) 0.012s munit.FailException: modules/spark/src/test/scala/org/scholarchain/spark/RepairR11Spec.scala:82 assertion failed
+[error] Failed: Total 3, Failed 1, Errors 0, Passed 2
+MUTATION passthrough-reserialize: sbt exit 1; restored=yes
+==> X org.scholarchain.spark.RepairR8Spec.finding 2: pass-through copies are byte for byte (CRLF, blank line, key order and spacing kept) 12.922s munit.ComparisonFailException: modules/spark/src/test/scala/org/scholarchain/spark/RepairR8Spec.scala:244
+==> X org.scholarchain.spark.RepairR8Spec.finding 2: PassThrough.check, the invariant write runs, flags a re-serialized copy, a changed source and a count mismatch 0.009s munit.ComparisonFailException: modules/spark/src/test/scala/org/scholarchain/spark/RepairR8Spec.scala:287
+[error] Failed: Total 5, Failed 2, Errors 0, Passed 3
+MUTATION check-no-source-read: sbt exit 1; restored=yes
+==> X org.scholarchain.spark.RepairR8Spec.finding 2: PassThrough.check, the invariant write runs, flags a re-serialized copy, a changed source and a count mismatch 0.027s munit.ComparisonFailException: modules/spark/src/test/scala/org/scholarchain/spark/RepairR8Spec.scala:327
+[error] Failed: Total 5, Failed 1, Errors 0, Passed 4
+DONE

@@ -505,16 +505,26 @@ sbt "entityResolution/runMain org.scholarchain.entityresolution.run.ResolveCli \
   --phase4-pair-candidates <jsonl>/pair-candidates.jsonl --out-dir <resolution-output>"
 ```
 
-`Phase4JsonlExport` writes `selected-works.jsonl` (`WorkRecord`), `match-candidates.jsonl` (`MatchCandidate`),
-`pair-candidates.jsonl` (`CoauthorPairCandidate` v2) and `export-manifest.json` (`jsonl-export-v1`). Lines are
+`Phase4JsonlExport` (exporter version `hadoop-jsonl-export/2`) writes four `.jsonl` files and a manifest:
+`selected-works.jsonl` (`WorkRecord`, one per work ID), `match-candidates.jsonl` (`MatchCandidate`),
+`pair-candidates.jsonl` (`CoauthorPairCandidate` v2), `works.jsonl` (`WorkRecord`, ALL-SOURCE: one per (source,
+work ID), so two lines may share a `workId`; use it only as an endpoint lookup, never as a map keyed by work ID)
+and `export-manifest.json` (`jsonl-export-v1`, written last). Sources: `Phase4JsonlExport.Specs` and `Version` in
+`modules/hadoop/src/main/scala/org/scholarchain/hadoop/Phase4JsonlExport.scala`; `modules/hadoop/README.md`,
+"JSON-lines export"; and the Phase 6 regeneration log
+`docs/agent-runs/phase-06/verification/p6-wo-00-regenerate-inputs.log` (lines 12-16: 86, 133, 370 and 158 lines,
+exit 0). An export with three files and `exportVersion` `hadoop-jsonl-export/1` predates `works.jsonl`; the
+committed fixture `modules/entity-resolution/src/test/resources/phase4-sample/` is such an export (Phase 5 handoff,
+section 5). This paragraph was corrected on 2026-11-11 by `documentation-engineer` (P6-WO-08); it previously listed
+three `.jsonl` files. Lines are
 bare JSON (no `key<TAB>` prefix), every value is validated with `Contracts.read`, order is deterministic, and
 the command needs `_SUCCESS` and a matching `run-manifest-v1`, refuses a non-empty output directory and exits 2
 on failure (module README). It reads each stream whole into memory: fine for local samples, not for large runs.
 
 Known limitation of the export (`modules/hadoop/README.md`, "JSON-lines export"): `export-manifest.json` records
 `inputRunDirectory` as the local ABSOLUTE path of the Phase 4 run directory, and the exported records carry
-`provenance.inputPath` as written by the pipeline run, also a local absolute path. The manifest and the three
-`.jsonl` files are therefore byte-identical (and have equal sha256 values) only for the same run directory under
+`provenance.inputPath` as written by the pipeline run, also a local absolute path. The manifest and the
+`.jsonl` files (four under `hadoop-jsonl-export/2`) are therefore byte-identical (and have equal sha256 values) only for the same run directory under
 the same root; the same run generated or copied under another root gives different bytes. The format is
 deliberately unchanged because the entity-resolution fixtures and documented hashes depend on it. The hashes
 quoted in this document for the committed fixture are tied to that fixture's bytes, not to the Phase 4 run
@@ -613,6 +623,40 @@ connected components of ACCEPTED decisions would re-merge what the clusterer del
 members by `canonicalId`; the invariant that one `canonicalId` maps to one cluster (manifest
 `canonicalIdUniqueness`) makes that grouping safe, with the withheld-external-ID fallback described in
 section 6 for clusters that share an external identifier.
+
+**Resolver member-key convention (observed; added 2026-11-11 by `documentation-engineer`, P6-WO-08).** The
+resolver names a member by its SOURCE RECORD, not by the Phase 4 work ID. A Phase 6 consumer that joins links to
+Phase 4 mentions must compute this key; the Phase 4 mention ID `StableIds.mentionId(workId, ordinal)` never
+matches it. What the code does (current tree):
+
+- Every link is built from one view `v` with `memberId = v.id` and `sourceQualifiedIds = Vector(v.sourceQualified)`
+  (`modules/entity-resolution/src/main/scala/org/scholarchain/entityresolution/run/Resolver.scala`, the
+  `CanonicalLink(` call, lines 643-648). So each link has exactly one `sourceQualifiedIds` entry.
+- RESEARCHER_IDENTITY: a mention view's ID is `MentionIds.mentionId(source, recordId, position)`
+  (`model/Views.scala` line 23), which is `StableIds.mentionId(StableIds.workId(source.id, recordId), position - 1)`;
+  its `sourceQualified` is `<source id>:<sourceRecordId>#<position>`, with a one-based position (`Views.scala`
+  line 82). Both intakes (`run/Intake.scala`, queue mode, and `run/Phase4Intake.scala`) build mentions through
+  `MentionView.build`, the only constructor call site in main code.
+- WORK: a work view's ID is `StableIds.workId(source.id, recordId)` (`Views.scala` line 201) and its
+  `sourceQualified` is `<source id>:<sourceRecordId>` (line 42).
+- Core contract (since P6-WO-01b): `StableIds.resolverMemberMentionId(source, sourceRecordId, position)`
+  (`modules/core/src/main/scala/org/scholarchain/core/StableIds.scala`, one-based position) computes the same
+  `mentionId(workId(source.id, sourceRecordId), position - 1)`, so the record ID is normalized exactly as the
+  resolver normalizes it (surrounding whitespace trimmed, percent-encoding, an `http(s)://openalex.org/` prefix
+  stripped for `openalex`). Its scaladoc states that it mirrors `MentionIds.mentionId` and that a change there is a
+  contract change. Spark uses it for mentions (`Keys.resolverMentionId`) and `StableIds.workId(source.id,
+  sourceRecordId)` for WORK members (`Keys.resolverWorkMemberId`) since P6-WO-04 (P6-WO-04 report, decision 1;
+  `ExportSpec` tests a record ID with an OpenAlex URL prefix and one with surrounding whitespace).
+- History: the P6-WO-02 Spark code used the shorthand `StableIds.mentionId("<source>:<sourceRecordId>", ordinal)`,
+  which equals the formula above only when `workId` leaves the record ID unchanged. The draft of this note
+  recorded that limit; the P6-WO-04 change above replaced the shorthand.
+- Observed on `run-0109b636da94fba846cb97d3dc893c64`: all 464 identity links have `memberId` equal to
+  `StableIds.mentionId("<source>:<sourceRecordId>", position - 1)`, with the key and position taken from their
+  `sourceQualifiedIds` entry, and all 130 WORK links have `memberId` equal to their `sourceQualifiedIds` entry.
+  First found by `spark-engineer` (P6-WO-02 report, decision 1); replayed independently by
+  `documentation-engineer` with the read-only check in `docs/graph-analytics.md`, "Read-only checks replayed"
+  (output `464 464 130 130`). On this run no record ID is changed by normalization, so the shorthand and the core
+  helper give the same keys here.
 
 ## 10. Review queue, labels and split
 

@@ -1,0 +1,21 @@
+MUTATION configExtras-no-bridge: sbt exit 1; restored=yes
+==> X org.scholarchain.spark.RepairR3Spec.finding 1 end to end (AnalyticsRunner.configExtras): only bridge randomSeed or sampleSize changes, same checkpointDir 34.681s munit.FailException: modules/spark/src/test/scala/org/scholarchain/spark/RepairR3Spec.scala:
+[error] Failed: Total 1, Failed 1, Errors 0, Passed 0
+MUTATION checkpoint-hashed: sbt exit 1; restored=yes
+==> X org.scholarchain.spark.RepairR3Spec.checkpointDir is a scratch path: runs differing only in it share the run ID and configHash 22.693s munit.ComparisonFailException: modules/spark/src/test/scala/org/scholarchain/spark/RepairR3Spec.scala:167
+[error] Failed: Total 1, Failed 1, Errors 0, Passed 0
+MUTATION metric-identity-only: sbt exit 1; restored=yes
+==> X org.scholarchain.spark.RepairR3Spec.finding 3 (R8 review round 2 finding 1): every MetricSupport entry names both the identity and the work partition 0.087s munit.FailException: modules/spark/src/test/scala/org/scholarchain/spark/RepairR3Spec.scala:332 c
+[error] Failed: Total 1, Failed 1, Errors 0, Passed 0
+MUTATION passthrough-reserialize: sbt exit 1; restored=yes
+==> X org.scholarchain.spark.RepairR8Spec.finding 2: pass-through copies are byte for byte (CRLF, blank line, key order and spacing kept) 13.595s munit.ComparisonFailException: modules/spark/src/test/scala/org/scholarchain/spark/RepairR8Spec.scala:139
+==> X org.scholarchain.spark.RepairR8Spec.finding 2: the byte invariant fails when a copy differs from the kept source bytes 0.008s munit.ComparisonFailException: modules/spark/src/test/scala/org/scholarchain/spark/RepairR8Spec.scala:181
+[error] Failed: Total 2, Failed 2, Errors 0, Passed 0
+MUTATION f1-drops-position: sbt exit 1; restored=yes
+==> X org.scholarchain.spark.GraphFixturesSpec.F1 self-pair (R8): the mapping is rejected, both positions stay singletons; no self-pair, no self-loop 2.036s munit.ComparisonFailException: modules/spark/src/test/scala/org/scholarchain/spark/GraphFixturesSpec.sc
+==> X org.scholarchain.spark.GraphFixturesSpec.F1 (R8): two positions of one record mapped to one researcher keep their singletons, AUTHORED rows and pairs 0.819s munit.ComparisonFailException: modules/spark/src/test/scala/org/scholarchain/spark/GraphFixturesS
+[error] Failed: Total 2, Failed 2, Errors 0, Passed 0
+MUTATION collision-drops-position: sbt exit 1; restored=yes
+==> X org.scholarchain.spark.RepairR8Spec.finding 5: a LINKED canonical ID equal to a singleton node ID rejects the mapping, not the positions 2.049s munit.ComparisonFailException: modules/spark/src/test/scala/org/scholarchain/spark/RepairR8Spec.scala:68
+[error] Failed: Total 1, Failed 1, Errors 0, Passed 0
+DONE

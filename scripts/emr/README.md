@@ -38,6 +38,21 @@ The runtime bound is client-side (polling loop plus trap). SIGKILL of the script
 its single step ends. Server-side step timeout or idle auto-termination is a recorded follow-up (not added; the
 CLI option was not verified).
 
+## Spark step (Phase 6): `scripts/run-bounded-spark.sh`
+
+A sibling script, not a mode of `run-bounded-pipeline.sh`. It is dry-run by default (no AWS call) and
+needs explicit `--account`, `--region`, `--max-instances`, `--instance-type`, `--max-minutes`,
+`--step-timeout-minutes` and `--max-cost-usd` (no defaults). `--execute` requires the approval record
+at exactly `docs/agent-runs/phase-06/human-gate-emr-spark-run.md`, committed and unchanged from HEAD,
+with the keys `approval: bounded-emr-spark-run`, `account`, `region`, `environment`, `max-instances`,
+`instance-type`, `max-minutes`, `estimated-cost-usd` and `max-cost-usd`, each exactly once. The
+full format is in the script header (`--help`). The Spark step runs `spark-submit` under `timeout`
+(server-side step timeout). `--main-class` is a required argument with no default. The cluster
+entry point is `org.scholarchain.spark.SparkAnalyticsMain`, which takes the master from spark-submit
+and reads config documents through the Hadoop file system, so `--config-arg-form local` (copied to
+the master first) and `--config-arg-form s3` both work. The output root must be empty. The run manifest is copied to a new
+local evidence directory. Offline test: `bash scripts/emr/test-run-bounded-spark.sh`.
+
 ## Local timeout regression check
 
 Run `bash scripts/emr/test-timeout-cleanup.sh` to check the timeout branch with a shell AWS double

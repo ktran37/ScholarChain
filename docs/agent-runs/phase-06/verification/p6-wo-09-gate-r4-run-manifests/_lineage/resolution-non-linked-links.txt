@@ -1,0 +1,8 @@
+(2) UnionRDD[1006] at union at Export.scala:407 []
+ |  UnionRDD[1005] at union at Export.scala:407 []
+ |  MapPartitionsRDD[1000] at filter at Export.scala:425 []
+ |  /Users/ktran/Documents/GitHub/ScholarChain1/target/phase6/resolve/run-0109b636da94fba846cb97d3dc893c64/links/task=RESEARCHER_IDENTITY/canonical-links.jsonl MapPartitionsRDD[999] at textFile at Export.scala:425 []
+ |  /Users/ktran/Documents/GitHub/ScholarChain1/target/phase6/resolve/run-0109b636da94fba846cb97d3dc893c64/links/task=RESEARCHER_IDENTITY/canonical-links.jsonl HadoopRDD[998] at textFile at Export.scala:425 []
+ |  MapPartitionsRDD[1003] at filter at Export.scala:425 []
+ |  /Users/ktran/Documents/GitHub/ScholarChain1/target/phase6/resolve/run-0109b636da94fba846cb97d3dc893c64/links/task=WORK/canonical-links.jsonl MapPartitionsRDD[1002] at textFile at Export.scala:425 []
+ |  /Users/ktran/Documents/GitHub/ScholarChain1/target/phase6/resolve/run-0109b636da94fba846cb97d3dc893c64/links/task=WORK/canonical-links.jsonl HadoopRDD[1001] at textFile at Export.scala:425 []

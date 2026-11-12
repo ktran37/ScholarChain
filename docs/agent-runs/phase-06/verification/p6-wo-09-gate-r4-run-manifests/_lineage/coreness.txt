@@ -1,0 +1,12 @@
+(4) MapPartitionsRDD[1040] at map at RunOutputs.scala:235 []
+ |  MapPartitionsRDD[846] at map at ComponentsJob.scala:250 []
+ |      CachedPartitions: 4; MemorySize: 58.0 KiB; DiskSize: 0.0 B
+ |  MapPartitionsRDD[845] at join at ComponentsJob.scala:234 []
+ |  MapPartitionsRDD[844] at join at ComponentsJob.scala:234 []
+ |  CoGroupedRDD[843] at join at ComponentsJob.scala:234 []
+ |  MapPartitionsRDD[842] at filter at ComponentsJob.scala:233 []
+ |  MapPartitionsRDD[833] at mapValues at ComponentsJob.scala:224 []
+ |      CachedPartitions: 4; MemorySize: 27.1 KiB; DiskSize: 0.0 B
+ |  ReliableCheckpointRDD[834] at count at SparkSupport.scala:272 []
+ |  MapPartitionsRDD[806] at mapValues at ComponentsJob.scala:212 []
+ |  ReliableCheckpointRDD[807] at count at SparkSupport.scala:272 []

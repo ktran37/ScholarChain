@@ -1,13 +1,6 @@
 package org.scholarchain.core.config
 
-import org.scholarchain.core.{
-  Contracts,
-  ScholarPickler,
-  SchemaVersions,
-  TimeWindow,
-  Violation,
-  ViolationCode
-}
+import org.scholarchain.core.{Contracts, ScholarPickler, TimeWindow, Violation, ViolationCode}
 
 import scala.util.control.NonFatal
 import scala.util.matching.Regex
@@ -37,6 +30,10 @@ final case class ConfigLayer(name: String, tree: ujson.Value)
   * verbatim. Violations never contain a configuration or environment value.
   *
   * To build a configuration from the environment alone, use `ConfigLoader.fromEnvironment`.
+  *
+  * The same rules resolve the separate Spark analytics document (`resolveSparkAnalytics`,
+  * `spark-analytics-config-v1`): each document kind is a `ConfigContract` (its field list, schema
+  * version, codec, and value rules), and nothing else differs.
   */
 object ConfigResolver {
 
@@ -47,13 +44,29 @@ object ConfigResolver {
   def resolve(
       layers: Vector[ConfigLayer],
       env: Map[String, String]
-  ): Either[Vector[Violation], ScholarChainConfig] = {
-    val layerViolations = layers.flatMap(checkLayer)
+  ): Either[Vector[Violation], ScholarChainConfig] =
+    resolveWith(ConfigContract.Main, layers, env)
+
+  /** Resolves Spark analytics configuration documents (`spark-analytics-config-v1`) with the same
+    * precedence, overlay, placeholder, and unknown-key rules as `resolve`.
+    */
+  def resolveSparkAnalytics(
+      layers: Vector[ConfigLayer],
+      env: Map[String, String]
+  ): Either[Vector[Violation], SparkAnalyticsConfig] =
+    resolveWith(ConfigContract.SparkAnalytics, layers, env)
+
+  private[config] def resolveWith[T](
+      contract: ConfigContract[T],
+      layers: Vector[ConfigLayer],
+      env: Map[String, String]
+  ): Either[Vector[Violation], T] = {
+    val layerViolations = layers.flatMap(checkLayer(contract, _))
     if (layerViolations.nonEmpty) Left(layerViolations)
     else {
       val merged = layers.foldLeft[ujson.Value](ujson.Obj())((acc, l) => merge(acc, l.tree))
       val overlays: Vector[(FieldSpec, String)] =
-        ConfigSchema.fields.filter(_.envOverridable).flatMap { f =>
+        contract.fields.filter(_.envOverridable).flatMap { f =>
           env.get(f.envName).filter(_.nonEmpty).map(f -> _)
         }
       val overlaid = overlays.map(_._1.path).toSet
@@ -70,7 +83,7 @@ object ConfigResolver {
 
       val failedOverlays = overlayResults.collect { case (f, Left(_)) => f.path }.toSet
       val fieldResults: Vector[Either[Vector[Violation], (FieldSpec, Option[ujson.Value])]] =
-        ConfigSchema.fields
+        contract.fields
           .filterNot(f => blocked.contains(f.path) || failedOverlays.contains(f.path))
           .map { f =>
             get(withOverlay, f.path) match {
@@ -85,8 +98,8 @@ object ConfigResolver {
       else {
         val coerced = fieldResults.collect { case Right((f, Some(v))) => f -> v }
         val tree = coerced.foldLeft(withOverlay)((t, fv) => set(t, fv._1.path, fv._2))
-        decode(tree).flatMap { config =>
-          val semantic = ConfigValidator.validate(config)
+        decode(contract, tree).flatMap { config =>
+          val semantic = contract.validate(config)
           if (semantic.isEmpty) Right(config) else Left(semantic)
         }
       }
@@ -95,36 +108,38 @@ object ConfigResolver {
 
   // ---- structure of one document ----------------------------------------------------------------
 
-  private def checkLayer(layer: ConfigLayer): Vector[Violation] = layer.tree match {
-    case root: ujson.Obj =>
-      val version = root.obj.get("schemaVersion") match {
-        case Some(ujson.Str(v)) if SchemaVersions.Config.supports(v) => Vector.empty
-        case Some(ujson.Null) | None                                 => Vector.empty
-        case Some(_)                                                 =>
-          Vector(
-            Violation(
-              UNSUPPORTED_SCHEMA_VERSION,
-              s"${layer.name}:schemaVersion",
-              s"is not a supported configuration schema version; supported: ${SchemaVersions.Config.readable.mkString(", ")}"
+  private def checkLayer[T](contract: ConfigContract[T], layer: ConfigLayer): Vector[Violation] =
+    layer.tree match {
+      case root: ujson.Obj =>
+        val version = root.obj.get("schemaVersion") match {
+          case Some(ujson.Str(v)) if contract.version.supports(v) => Vector.empty
+          case Some(ujson.Null) | None                            => Vector.empty
+          case Some(_)                                            =>
+            Vector(
+              Violation(
+                UNSUPPORTED_SCHEMA_VERSION,
+                s"${layer.name}:schemaVersion",
+                s"is not a supported configuration schema version; supported: ${contract.version.readable.mkString(", ")}"
+              )
             )
-          )
-      }
-      version ++ unknownKeys(layer.name, root, Vector.empty)
-    case _ =>
-      Vector(Violation(INVALID_VALUE, layer.name, "a configuration document must be an object"))
-  }
+        }
+        version ++ unknownKeys(contract, layer.name, root, Vector.empty)
+      case _ =>
+        Vector(Violation(INVALID_VALUE, layer.name, "a configuration document must be an object"))
+    }
 
-  private def unknownKeys(
+  private def unknownKeys[T](
+      contract: ConfigContract[T],
       layerName: String,
       node: ujson.Obj,
       prefix: Vector[String]
   ): Vector[Violation] =
     node.obj.toVector.flatMap { (key, child) =>
       val path = prefix :+ key
-      if (ConfigSchema.isLeaf(path)) Vector.empty
-      else if (ConfigSchema.isSection(path))
+      if (contract.isLeaf(path)) Vector.empty
+      else if (contract.isSection(path))
         child match {
-          case o: ujson.Obj => unknownKeys(layerName, o, path)
+          case o: ujson.Obj => unknownKeys(contract, layerName, o, path)
           case ujson.Null   => Vector.empty
           case _            =>
             Vector(
@@ -290,6 +305,10 @@ object ConfigResolver {
             "must be a list of {startYear, endYear} objects or text such as 2000-2005,2006-2010"
           )
         )
+      case (FieldKind.ResearcherPairs, ujson.Str(s)) => parsePairsText(spec, s)
+      case (FieldKind.ResearcherPairs, a: ujson.Arr) => coercePairs(spec, a)
+      case (FieldKind.ResearcherPairs, _)            =>
+        Left(invalid(spec, PairsRule))
       case _ => Left(invalid(spec, "has the wrong type"))
     }
 
@@ -351,6 +370,66 @@ object ConfigResolver {
     else Right(ujson.Arr.from(items.collect { case Right(w) => w }))
   }
 
+  private val PairsRule =
+    "must be a list of {sourceId, targetId} objects or text such as <sourceId>|<targetId>,<sourceId>|<targetId>"
+
+  private def pairValue(source: String, target: String): ujson.Value =
+    ujson.Obj("sourceId" -> ujson.Str(source), "targetId" -> ujson.Str(target))
+
+  /** Text form `a|b,c|d`. Researcher IDs contain neither `|` nor `,` nor whitespace. */
+  private def parsePairsText(
+      spec: FieldSpec,
+      text: String
+  ): Either[Vector[Violation], ujson.Value] = {
+    val parsed = text.split(",", -1).toVector.map(_.trim).map { part =>
+      part.split("\\|", -1).toVector.map(_.trim) match {
+        case Vector(a, b) if a.nonEmpty && b.nonEmpty => Right(pairValue(a, b))
+        case _                                        => Left(invalid(spec, PairsRule))
+      }
+    }
+    parsed.collectFirst { case Left(vs) => vs } match {
+      case Some(vs) => Left(vs)
+      case None     => Right(ujson.Arr.from(parsed.collect { case Right(p) => p }))
+    }
+  }
+
+  private def coercePairs(
+      spec: FieldSpec,
+      list: ujson.Arr
+  ): Either[Vector[Violation], ujson.Value] = {
+    val items = list.arr.toVector.zipWithIndex.map { (item, i) =>
+      item match {
+        case o: ujson.Obj if o.obj.keySet == Set("sourceId", "targetId") =>
+          (o.obj("sourceId"), o.obj("targetId")) match {
+            case (ujson.Str(a), ujson.Str(b)) => Right(pairValue(a, b))
+            case _                            =>
+              Left(
+                Vector(
+                  Violation(
+                    INVALID_VALUE,
+                    s"${spec.dotted}[$i]",
+                    "sourceId and targetId must be strings"
+                  )
+                )
+              )
+          }
+        case _ =>
+          Left(
+            Vector(
+              Violation(
+                INVALID_VALUE,
+                s"${spec.dotted}[$i]",
+                "must be an object with exactly sourceId and targetId"
+              )
+            )
+          )
+      }
+    }
+    val problems = items.collect { case Left(vs) => vs }.flatten
+    if (problems.nonEmpty) Left(problems)
+    else Right(ujson.Arr.from(items.collect { case Right(p) => p }))
+  }
+
   /** Parses an environment value by field kind. The error never contains the value. */
   private def parseEnv(spec: FieldSpec, raw: String): Either[Vector[Violation], ujson.Value] = {
     def wrong(what: String): Either[Vector[Violation], ujson.Value] =
@@ -388,12 +467,23 @@ object ConfigResolver {
             )
           else v
         })
+      case FieldKind.ResearcherPairs =>
+        parsePairsText(spec, raw).left.map(_.map { v =>
+          if (v.code == INVALID_VALUE)
+            v.copy(message =
+              s"environment variable ${spec.envName} must be text such as <sourceId>|<targetId>,<sourceId>|<targetId>"
+            )
+          else v
+        })
     }
   }
 
   // ---- decoding ---------------------------------------------------------------------------------
 
-  private def decode(tree: ujson.Value): Either[Vector[Violation], ScholarChainConfig] =
-    try Right(ScholarPickler.read[ScholarChainConfig](ujson.write(tree)))
+  private def decode[T](
+      contract: ConfigContract[T],
+      tree: ujson.Value
+  ): Either[Vector[Violation], T] =
+    try Right(ScholarPickler.read[T](ujson.write(tree))(using contract.rw))
     catch { case NonFatal(e) => Left(Contracts.translate(e)) }
 }

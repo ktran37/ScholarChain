@@ -147,6 +147,20 @@ object CoauthorEdge {
 /** Spark-computed collaboration measures of one researcher in one window (README
   * "ResearcherMetrics"). Every component stays visible; none is folded into a composite score.
   *
+  * Team-size convention (`ResearcherMetrics.TeamSizeConvention`, unchanged since
+  * `researcher-metrics-v1`): `T_r`, `A_r` and `M_r` count COAUTHORS, that is `teamSize - 1` per
+  * publication, not authors. A single-author work counts in `P_r` and contributes 0 to `T_r` and
+  * `M_r`. The validator already depends on this: it requires `maximumCoauthorsOnOnePaper <=
+  * totalCoauthorOccurrences` and `averageCoauthorsPerPaper <= maximumCoauthorsOnOnePaper`, which an
+  * author count breaks (a single-author paper would give `M_r = 1` with `T_r = 0`). The record
+  * carries no field naming the convention; changing it would be `researcher-metrics-v2`.
+  *
+  * Joins: the researcher's resolution status is in `ResearcherResolution` and the share of `C_r`
+  * and `W_r` resting on unresolved coauthors in `ResearcherUncertainty` (same `researcherId` and
+  * window). `componentId` is recommended to be the `comp-v1` ID of `ComponentRecord` and
+  * `communityId` the `comm-v1` ID of `CommunityRecord`; this contract checks only that they are not
+  * blank.
+  *
   * @param publicationCount
   *   `P_r`
   * @param distinctCoauthorCount
@@ -189,4 +203,7 @@ final case class ResearcherMetrics(
 
 object ResearcherMetrics {
   given rw: ScholarPickler.ReadWriter[ResearcherMetrics] = ScholarPickler.macroRW
+
+  /** `T_r`, `A_r` and `M_r` count coauthors (`teamSize - 1` per publication), not authors. */
+  val TeamSizeConvention: String = "coauthors"
 }

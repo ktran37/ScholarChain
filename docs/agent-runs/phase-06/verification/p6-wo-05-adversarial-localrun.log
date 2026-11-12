@@ -1,0 +1,47 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] running (fork) org.scholarchain.spark.LocalRun --hadoop-run-dir /Users/ktran/Documents/GitHub/ScholarChain1/target/phase6/p4-out/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650 --hadoop-format sequencefile --resolution-run-dir /Users/ktran/Documents/GitHub/ScholarChain1/target/phase6/resolve/run-0109b636da94fba846cb97d3dc893c64 --config /Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/src/test/resources/config/local-sample-application.conf --spark-config /Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/src/test/resources/config/local-sample-spark-analytics.conf --output-root /private/tmp/claude-501/-Users-ktran--claude-spares-spare-qLDFA1/2520f3fe-42d4-4e63-8ebe-b22c270ccd3d/scratchpad/adv-localrun
+[error] 23:26:13 WARN Utils: Your hostname, Kims-MacBook-Pro.local resolves to a loopback address: 127.0.0.1; using 10.0.0.90 instead (on interface en0)
+[error] 23:26:13 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+[info] sparkRunId=run-95c4ab5d269ea0b4d456ad802237f630
+[info] canonical-tables: in=86 out=511 counters=allSourceWorkRecordsRead=158 authorPapersRead=220 authored=220 identityLinksRead=464 institutionIdsWithDifferingCopies=0 institutionIdsWithIdenticalCopies=0 institutions=239 nodes/LINKED=135 nodes/UNLINKED=37 nodes/UNRESOLVED=33 positions=220 positions/LINKED=150 positions/UNLINKED=37 positions/UNRESOLVED=33 positionsWithoutResolverKey=5 publishedIn=68 representativeWorksWithoutYear=0 researchers=205 topicIdsWithDifferingCopies=0 topicIdsWithIdenticalCopies=0 topics=101 venueIdsWithDifferingCopies=0 venueIdsWithIdenticalCopies=0 venues=33 workIdsInSeveralSourceRecords=40 workLink/CONFLICTED=13 workLink/LINKED=40 workLink/NONE=28 workLink/SINGLETON=2 workLink/UNRESOLVED=3 workLinksRead=130 works=86 worksMergedAway=0 worksWithoutYear=0 dropped=
+[info] coauthor-graph: in=370 out=360 counters=edges/1960-1999=91 edges/2000-2009=33 edges/2010-2019=20 edges/2020-2029=216 remappedPairs=370 remappedPairsWithoutYear=0 resolutionSelfPairsDropped=0 supportRows/1960-1999=100 supportRows/2000-2009=34 supportRows/2010-2019=20 supportRows/2020-2029=216 worksWithoutYearExcluded=0 dropped=
+[info] collaboration-stats: in=220 out=206 counters=authoredWithoutYear=0 researchers/1960-1999=56 researchers/2000-2009=33 researchers/2010-2019=27 researchers/2020-2029=90 uncertainCoauthorRows/1960-1999=32 uncertainCoauthorRows/2000-2009=11 uncertainCoauthorRows/2010-2019=11 uncertainCoauthorRows/2020-2029=8 dropped=
+[info] components: in=0 out=0 counters=components/1960-1999=15 components/2000-2009=14 components/2010-2019=14 components/2020-2029=22 iterations/1960-1999=2 iterations/2000-2009=2 iterations/2010-2019=2 iterations/2020-2029=2 largestComponent/1960-1999=8 largestComponent/2000-2009=6 largestComponent/2010-2019=4 largestComponent/2020-2029=9 singletons/1960-1999=2 singletons/2000-2009=4 singletons/2010-2019=6 singletons/2020-2029=6 dropped=
+[info] paths: in=0 out=0 counters=distanceBfsLevels/1960-1999=3 distanceBfsLevels/2000-2009=3 distanceBfsLevels/2010-2019=2 distanceBfsLevels/2020-2029=2 distanceEstimates=47 pathQueries/ENDPOINT_NOT_IN_GRAPH=3 pathQueries/FOUND=1 dropped=
+[info] communities: in=0 out=0 counters=changedInLastRound/1960-1999=0 changedInLastRound/2000-2009=0 changedInLastRound/2010-2019=0 changedInLastRound/2020-2029=0 communities/1960-1999=15 communities/2000-2009=14 communities/2010-2019=14 communities/2020-2029=22 communitySize/1960-1999/1=2 communitySize/1960-1999/2=5 communitySize/1960-1999/3-5=4 communitySize/1960-1999/6-10=4 communitySize/2000-2009/1=4 communitySize/2000-2009/2=6 communitySize/2000-2009/3-5=3 communitySize/2000-2009/6-10=1 communitySize/2010-2019/1=6 communitySize/2010-2019/2=5 communitySize/2010-2019/3-5=3 communitySize/2020-2029/1=6 communitySize/2020-2029/2=2 communitySize/2020-2029/3-5=6 communitySize/2020-2029/6-10=8 converged/1960-1999=1 converged/2000-2009=1 converged/2010-2019=1 converged/2020-2029=1 crossCommunityEdges=0 iterations/1960-1999=2 iterations/2000-2009=2 iterations/2010-2019=2 iterations/2020-2029=2 dropped=
+[info] bridges: in=0 out=0 counters=betweennessSources/1960-1999=56 betweennessSources/2000-2009=33 betweennessSources/2010-2019=27 betweennessSources/2020-2029=64 dropped=
+[info] k-core: in=0 out=0 counters=coreness/1960-1999/0=2 coreness/1960-1999/1=11 coreness/1960-1999/2=11 coreness/1960-1999/3=11 coreness/1960-1999/4=14 coreness/1960-1999/6=7 coreness/2000-2009/0=4 coreness/2000-2009/1=12 coreness/2000-2009/2=6 coreness/2000-2009/3=6 coreness/2000-2009/4=5 coreness/2010-2019/0=6 coreness/2010-2019/1=10 coreness/2010-2019/2=3 coreness/2010-2019/3=8 coreness/2020-2029/0=6 coreness/2020-2029/1=4 coreness/2020-2029/2=9 coreness/2020-2029/3=4 coreness/2020-2029/4=10 coreness/2020-2029/5=18 coreness/2020-2029/6=14 coreness/2020-2029/7=16 coreness/2020-2029/8=9 iterations/1960-1999=2 iterations/2000-2009=2 iterations/2010-2019=1 iterations/2020-2029=1 dropped=
+[info] researcher-metrics: in=0 out=0 counters=rows=206 dropped=
+[info] temporal: in=0 out=0 counters=communityMatches=0 researchers/1960-1999->2000-2009/enteredOnly=33 researchers/1960-1999->2000-2009/leftOnly=56 researchers/2000-2009->2010-2019/enteredOnly=27 researchers/2000-2009->2010-2019/leftOnly=33 researchers/2010-2019->2020-2029/enteredOnly=90 researchers/2010-2019->2020-2029/leftOnly=27 dropped=
+[info] invariant [canonical-tables] selected work present in all-source works (workId, source, sourceRecordId): violations=0
+[info] invariant [canonical-tables] AUTHORED points to an existing researcher: violations=0
+[info] invariant [canonical-tables] AUTHORED points to an existing work: violations=0
+[info] invariant [canonical-tables] one AUTHORED row per (researcher, work): violations=0
+[info] invariant [canonical-tables] non-LINKED node is the provisional singleton of one position: violations=0
+[info] invariant [canonical-tables] topic parent exists: violations=0
+[info] invariant [coauthor-graph] pair expansion complete for every representative work with 2..maxTeamSize authors: violations=0
+[info] invariant [coauthor-graph] no self-loop: violations=0
+[info] invariant [coauthor-graph] canonical pair order: violations=0
+[info] invariant [coauthor-graph] positive weight: violations=0
+[info] invariant [coauthor-graph] one edge per (pair, window): violations=0
+[info] invariant [coauthor-graph] jointPublicationCount equals the support set size: violations=0
+[info] invariant [coauthor-graph] support rows distinct per (edge, work): violations=0
+[info] invariant [collaboration-stats] every edge endpoint has a publication in the window: violations=0
+[info] invariant [collaboration-stats] metric relations (C<=T, M<=T, A<=M, W>=C, P>=1, all non-negative): violations=0
+[info] invariant [collaboration-stats] degree sums: sum C_r = 2|E| and sum W_r = 2 sum(weight) per window: violations=0
+[info] invariant [components] components converged within iterations.components: violations=0
+[info] invariant [components] component record valid (edgeCount within [n-1, n(n-1)/2]): violations=0
+[info] invariant [components] member count equals componentSize: violations=0
+[info] invariant [paths] path evidence valid (simple chained path, hops <= depthBound, edge IDs): violations=0
+[info] invariant [communities] community record and cross-community edge valid: violations=0
+[info] invariant [bridges] bridge record valid (cross <= degree, PC <= 1 - 1/n, PC absent iff degree 0): violations=0
+[info] invariant [k-core] k-core converged within iterations.kCore: violations=0
+[info] invariant [k-core] coreness within [0, degree]: violations=0
+[info] driverActions=125 (all COUNT or bounded TAKE)
+[info] complete: /private/tmp/claude-501/-Users-ktran--claude-spares-spare-qLDFA1/2520f3fe-42d4-4e63-8ebe-b22c270ccd3d/scratchpad/adv-localrun/run-95c4ab5d269ea0b4d456ad802237f630
+[success] Total time: 11 s, completed Nov 10, 2026, 11:26:22 PM
+EXIT=0

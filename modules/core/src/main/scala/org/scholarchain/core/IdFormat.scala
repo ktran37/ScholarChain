@@ -22,6 +22,8 @@ import java.util.regex.Pattern
   * mention      am-v1:<32 hex>          coauthor edge  coedge-v1:<32 hex>
   * match candidate  mc-v1:<32 hex>     resolution decision  rd-v1:<32 hex>
   * canonical link   cl-v1:<32 hex>
+  * component    comp-v1:<32 hex>        community      comm-v1:<32 hex>
+  * path evidence  path-v1:<32 hex>      semantic summary  sum-v1:<32 hex>
   * graph edge   ge-v1:<32 hex>          chunk/profile  chunk-v1:<32 hex>
   * evidence     ev-<type slug>-<32 hex> bundle         eb-<32 hex>
   * run          run-<32 hex>            query          qry-<8..64 alphanumeric>
@@ -95,7 +97,11 @@ object IdFormat {
     "topic-v1",
     "rd-v1",
     "cl-v1",
-    "snapshot"
+    "snapshot",
+    "comp-v1",
+    "comm-v1",
+    "path-v1",
+    "sum-v1"
   )
 
   /** Synthetic entity namespaces: value is 32 hex. */
@@ -106,7 +112,7 @@ object IdFormat {
       "topic-v1",
       "rd-v1",
       "cl-v1"
-    )
+    ) ++ Set("comp-v1", "comm-v1", "path-v1", "sum-v1")
 
   private def matches(p: Pattern, s: String): Boolean = p.matcher(s).matches()
 
@@ -166,6 +172,14 @@ object IdFormat {
   def isCanonicalLinkId(id: String): Boolean = hashed("cl-v1", id)
   def isGraphEdgeId(id: String): Boolean = hashed("ge-v1", id)
   def isChunkId(id: String): Boolean = hashed("chunk-v1", id)
+
+  /** Phase 6 analytics IDs (see `StableIds.componentId`, `communityId`, `pathEvidenceId`,
+    * `semanticSummaryId`). Their namespaces are reserved, so none of them is a work ID.
+    */
+  def isComponentId(id: String): Boolean = hashed("comp-v1", id)
+  def isCommunityId(id: String): Boolean = hashed("comm-v1", id)
+  def isPathEvidenceId(id: String): Boolean = hashed("path-v1", id)
+  def isSemanticSummaryId(id: String): Boolean = hashed("sum-v1", id)
 
   /** Venue IDs: `venue-v1:<32 hex>`, `openalex:S<digits>`, or `<name>-venue:<value>`. */
   def isVenueId(id: String): Boolean =

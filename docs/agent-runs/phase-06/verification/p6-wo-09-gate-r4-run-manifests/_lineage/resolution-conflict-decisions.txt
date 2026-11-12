@@ -1,0 +1,8 @@
+(2) UnionRDD[997] at union at Export.scala:407 []
+ |  UnionRDD[996] at union at Export.scala:407 []
+ |  MapPartitionsRDD[991] at filter at Export.scala:425 []
+ |  /Users/ktran/Documents/GitHub/ScholarChain1/target/phase6/resolve/run-0109b636da94fba846cb97d3dc893c64/decisions/task=RESEARCHER_IDENTITY/outcome=CONFLICT/decisions.jsonl MapPartitionsRDD[990] at textFile at Export.scala:425 []
+ |  /Users/ktran/Documents/GitHub/ScholarChain1/target/phase6/resolve/run-0109b636da94fba846cb97d3dc893c64/decisions/task=RESEARCHER_IDENTITY/outcome=CONFLICT/decisions.jsonl HadoopRDD[989] at textFile at Export.scala:425 []
+ |  MapPartitionsRDD[994] at filter at Export.scala:425 []
+ |  /Users/ktran/Documents/GitHub/ScholarChain1/target/phase6/resolve/run-0109b636da94fba846cb97d3dc893c64/decisions/task=WORK/outcome=CONFLICT/decisions.jsonl MapPartitionsRDD[993] at textFile at Export.scala:425 []
+ |  /Users/ktran/Documents/GitHub/ScholarChain1/target/phase6/resolve/run-0109b636da94fba846cb97d3dc893c64/decisions/task=WORK/outcome=CONFLICT/decisions.jsonl HadoopRDD[992] at textFile at Export.scala:425 []

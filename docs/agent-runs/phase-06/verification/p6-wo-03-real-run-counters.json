@@ -1,0 +1,1539 @@
+{
+  "sparkRunId": "run-95c4ab5d269ea0b4d456ad802237f630",
+  "codeVersion": "spark-analytics/1",
+  "ruleVersions": [
+    "spark-canonical-tables/1",
+    "spark-coauthor-graph/1",
+    "spark-collaboration-stats/1",
+    "collaboration-metrics/1",
+    "researcher-uncertainty/1"
+  ],
+  "hadoopRunId": "run-b0a79192d40ed5333bdd078e11be8650",
+  "hadoopRunDir": "/Users/ktran/Documents/GitHub/ScholarChain1/target/phase6/p4-out/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650",
+  "resolutionRunId": "run-0109b636da94fba846cb97d3dc893c64",
+  "resolutionRunDir": "/Users/ktran/Documents/GitHub/ScholarChain1/target/phase6/resolve/run-0109b636da94fba846cb97d3dc893c64",
+  "datasetSnapshot": "snapshot-2026-11-05",
+  "identityPolicyVersion": "researcher-identity-policy/2",
+  "graphPolicyVersion": "coauthor-v1",
+  "windows": [
+    "1960-1999",
+    "2000-2009",
+    "2010-2019",
+    "2020-2029"
+  ],
+  "inputHashes": {
+    "hadoopRunManifest": "sha256:9f95a1322a29edc0cfd8660d2b43f4db9129f76ad6c21a05e5438bb07aca3bd9",
+    "inputDigest": "sha256:ce26bb013ce6cecc6127aa32bf3b83b9bdd7b7135abcd3432b5132c1beb445f4",
+    "resolutionRunManifest": "sha256:1e30ebba700afa7c90aef68f9fef800180a855f8165270fd85e37aafdb534046"
+  },
+  "configDigest": "sha256:bfa8f9b79661529709b975b63dfde27c14fa04d9037a22abb9497145548e1b9f",
+  "jobCounters": [
+    {
+      "job": "canonical-tables",
+      "inputRecords": 86,
+      "outputRecords": 511,
+      "droppedByReason": {},
+      "counters": {
+        "allSourceWorkRecordsRead": 158,
+        "authorPapersRead": 220,
+        "authored": 220,
+        "identityLinksRead": 464,
+        "institutionIdsWithDifferingCopies": 0,
+        "institutionIdsWithIdenticalCopies": 0,
+        "institutions": 239,
+        "nodes/LINKED": 135,
+        "nodes/UNLINKED": 37,
+        "nodes/UNRESOLVED": 33,
+        "positions": 220,
+        "positions/LINKED": 150,
+        "positions/UNLINKED": 37,
+        "positions/UNRESOLVED": 33,
+        "positionsWithoutResolverKey": 5,
+        "publishedIn": 68,
+        "representativeWorksWithoutYear": 0,
+        "researchers": 205,
+        "topicIdsWithDifferingCopies": 0,
+        "topicIdsWithIdenticalCopies": 0,
+        "topics": 101,
+        "venueIdsWithDifferingCopies": 0,
+        "venueIdsWithIdenticalCopies": 0,
+        "venues": 33,
+        "workIdsInSeveralSourceRecords": 40,
+        "workLink/CONFLICTED": 13,
+        "workLink/LINKED": 40,
+        "workLink/NONE": 28,
+        "workLink/SINGLETON": 2,
+        "workLink/UNRESOLVED": 3,
+        "workLinksRead": 130,
+        "works": 86,
+        "worksMergedAway": 0,
+        "worksWithoutYear": 0
+      }
+    },
+    {
+      "job": "coauthor-graph",
+      "inputRecords": 370,
+      "outputRecords": 360,
+      "droppedByReason": {},
+      "counters": {
+        "edges/1960-1999": 91,
+        "edges/2000-2009": 33,
+        "edges/2010-2019": 20,
+        "edges/2020-2029": 216,
+        "remappedPairs": 370,
+        "remappedPairsWithoutYear": 0,
+        "resolutionSelfPairsDropped": 0,
+        "supportRows/1960-1999": 100,
+        "supportRows/2000-2009": 34,
+        "supportRows/2010-2019": 20,
+        "supportRows/2020-2029": 216,
+        "worksWithoutYearExcluded": 0
+      }
+    },
+    {
+      "job": "collaboration-stats",
+      "inputRecords": 220,
+      "outputRecords": 206,
+      "droppedByReason": {},
+      "counters": {
+        "authoredWithoutYear": 0,
+        "researchers/1960-1999": 56,
+        "researchers/2000-2009": 33,
+        "researchers/2010-2019": 27,
+        "researchers/2020-2029": 90,
+        "uncertainCoauthorRows/1960-1999": 32,
+        "uncertainCoauthorRows/2000-2009": 11,
+        "uncertainCoauthorRows/2010-2019": 11,
+        "uncertainCoauthorRows/2020-2029": 8
+      }
+    },
+    {
+      "job": "components",
+      "inputRecords": 0,
+      "outputRecords": 0,
+      "droppedByReason": {},
+      "counters": {
+        "components/1960-1999": 15,
+        "components/2000-2009": 14,
+        "components/2010-2019": 14,
+        "components/2020-2029": 22,
+        "iterations/1960-1999": 2,
+        "iterations/2000-2009": 2,
+        "iterations/2010-2019": 2,
+        "iterations/2020-2029": 2,
+        "largestComponent/1960-1999": 8,
+        "largestComponent/2000-2009": 6,
+        "largestComponent/2010-2019": 4,
+        "largestComponent/2020-2029": 9,
+        "singletons/1960-1999": 2,
+        "singletons/2000-2009": 4,
+        "singletons/2010-2019": 6,
+        "singletons/2020-2029": 6
+      }
+    },
+    {
+      "job": "paths",
+      "inputRecords": 0,
+      "outputRecords": 0,
+      "droppedByReason": {},
+      "counters": {
+        "distanceBfsLevels/1960-1999": 3,
+        "distanceBfsLevels/2000-2009": 3,
+        "distanceBfsLevels/2010-2019": 2,
+        "distanceBfsLevels/2020-2029": 2,
+        "distanceEstimates": 47,
+        "pathQueries/ENDPOINT_NOT_IN_GRAPH": 3,
+        "pathQueries/FOUND": 1
+      }
+    },
+    {
+      "job": "communities",
+      "inputRecords": 0,
+      "outputRecords": 0,
+      "droppedByReason": {},
+      "counters": {
+        "changedInLastRound/1960-1999": 0,
+        "changedInLastRound/2000-2009": 0,
+        "changedInLastRound/2010-2019": 0,
+        "changedInLastRound/2020-2029": 0,
+        "communities/1960-1999": 15,
+        "communities/2000-2009": 14,
+        "communities/2010-2019": 14,
+        "communities/2020-2029": 22,
+        "communitySize/1960-1999/1": 2,
+        "communitySize/1960-1999/2": 5,
+        "communitySize/1960-1999/3-5": 4,
+        "communitySize/1960-1999/6-10": 4,
+        "communitySize/2000-2009/1": 4,
+        "communitySize/2000-2009/2": 6,
+        "communitySize/2000-2009/3-5": 3,
+        "communitySize/2000-2009/6-10": 1,
+        "communitySize/2010-2019/1": 6,
+        "communitySize/2010-2019/2": 5,
+        "communitySize/2010-2019/3-5": 3,
+        "communitySize/2020-2029/1": 6,
+        "communitySize/2020-2029/2": 2,
+        "communitySize/2020-2029/3-5": 6,
+        "communitySize/2020-2029/6-10": 8,
+        "converged/1960-1999": 1,
+        "converged/2000-2009": 1,
+        "converged/2010-2019": 1,
+        "converged/2020-2029": 1,
+        "crossCommunityEdges": 0,
+        "iterations/1960-1999": 2,
+        "iterations/2000-2009": 2,
+        "iterations/2010-2019": 2,
+        "iterations/2020-2029": 2
+      }
+    },
+    {
+      "job": "bridges",
+      "inputRecords": 0,
+      "outputRecords": 0,
+      "droppedByReason": {},
+      "counters": {
+        "betweennessSources/1960-1999": 56,
+        "betweennessSources/2000-2009": 33,
+        "betweennessSources/2010-2019": 27,
+        "betweennessSources/2020-2029": 64
+      }
+    },
+    {
+      "job": "k-core",
+      "inputRecords": 0,
+      "outputRecords": 0,
+      "droppedByReason": {},
+      "counters": {
+        "coreness/1960-1999/0": 2,
+        "coreness/1960-1999/1": 11,
+        "coreness/1960-1999/2": 11,
+        "coreness/1960-1999/3": 11,
+        "coreness/1960-1999/4": 14,
+        "coreness/1960-1999/6": 7,
+        "coreness/2000-2009/0": 4,
+        "coreness/2000-2009/1": 12,
+        "coreness/2000-2009/2": 6,
+        "coreness/2000-2009/3": 6,
+        "coreness/2000-2009/4": 5,
+        "coreness/2010-2019/0": 6,
+        "coreness/2010-2019/1": 10,
+        "coreness/2010-2019/2": 3,
+        "coreness/2010-2019/3": 8,
+        "coreness/2020-2029/0": 6,
+        "coreness/2020-2029/1": 4,
+        "coreness/2020-2029/2": 9,
+        "coreness/2020-2029/3": 4,
+        "coreness/2020-2029/4": 10,
+        "coreness/2020-2029/5": 18,
+        "coreness/2020-2029/6": 14,
+        "coreness/2020-2029/7": 16,
+        "coreness/2020-2029/8": 9,
+        "iterations/1960-1999": 2,
+        "iterations/2000-2009": 2,
+        "iterations/2010-2019": 1,
+        "iterations/2020-2029": 1
+      }
+    },
+    {
+      "job": "researcher-metrics",
+      "inputRecords": 0,
+      "outputRecords": 0,
+      "droppedByReason": {},
+      "counters": {
+        "rows": 206
+      }
+    },
+    {
+      "job": "temporal",
+      "inputRecords": 0,
+      "outputRecords": 0,
+      "droppedByReason": {},
+      "counters": {
+        "communityMatches": 0,
+        "researchers/1960-1999->2000-2009/enteredOnly": 33,
+        "researchers/1960-1999->2000-2009/leftOnly": 56,
+        "researchers/2000-2009->2010-2019/enteredOnly": 27,
+        "researchers/2000-2009->2010-2019/leftOnly": 33,
+        "researchers/2010-2019->2020-2029/enteredOnly": 90,
+        "researchers/2010-2019->2020-2029/leftOnly": 27
+      }
+    }
+  ],
+  "invariantsChecked": [
+    {
+      "job": "canonical-tables",
+      "invariant": "selected work present in all-source works (workId, source, sourceRecordId)",
+      "violations": 0
+    },
+    {
+      "job": "canonical-tables",
+      "invariant": "AUTHORED points to an existing researcher",
+      "violations": 0
+    },
+    {
+      "job": "canonical-tables",
+      "invariant": "AUTHORED points to an existing work",
+      "violations": 0
+    },
+    {
+      "job": "canonical-tables",
+      "invariant": "one AUTHORED row per (researcher, work)",
+      "violations": 0
+    },
+    {
+      "job": "canonical-tables",
+      "invariant": "non-LINKED node is the provisional singleton of one position",
+      "violations": 0
+    },
+    {
+      "job": "canonical-tables",
+      "invariant": "topic parent exists",
+      "violations": 0
+    },
+    {
+      "job": "coauthor-graph",
+      "invariant": "pair expansion complete for every representative work with 2..maxTeamSize authors",
+      "violations": 0
+    },
+    {
+      "job": "coauthor-graph",
+      "invariant": "no self-loop",
+      "violations": 0
+    },
+    {
+      "job": "coauthor-graph",
+      "invariant": "canonical pair order",
+      "violations": 0
+    },
+    {
+      "job": "coauthor-graph",
+      "invariant": "positive weight",
+      "violations": 0
+    },
+    {
+      "job": "coauthor-graph",
+      "invariant": "one edge per (pair, window)",
+      "violations": 0
+    },
+    {
+      "job": "coauthor-graph",
+      "invariant": "jointPublicationCount equals the support set size",
+      "violations": 0
+    },
+    {
+      "job": "coauthor-graph",
+      "invariant": "support rows distinct per (edge, work)",
+      "violations": 0
+    },
+    {
+      "job": "collaboration-stats",
+      "invariant": "every edge endpoint has a publication in the window",
+      "violations": 0
+    },
+    {
+      "job": "collaboration-stats",
+      "invariant": "metric relations (C<=T, M<=T, A<=M, W>=C, P>=1, all non-negative)",
+      "violations": 0
+    },
+    {
+      "job": "collaboration-stats",
+      "invariant": "degree sums: sum C_r = 2|E| and sum W_r = 2 sum(weight) per window",
+      "violations": 0
+    },
+    {
+      "job": "components",
+      "invariant": "components converged within iterations.components",
+      "violations": 0
+    },
+    {
+      "job": "components",
+      "invariant": "component record valid (edgeCount within [n-1, n(n-1)/2])",
+      "violations": 0
+    },
+    {
+      "job": "components",
+      "invariant": "member count equals componentSize",
+      "violations": 0
+    },
+    {
+      "job": "paths",
+      "invariant": "path evidence valid (simple chained path, hops <= depthBound, edge IDs)",
+      "violations": 0
+    },
+    {
+      "job": "communities",
+      "invariant": "community record and cross-community edge valid",
+      "violations": 0
+    },
+    {
+      "job": "bridges",
+      "invariant": "bridge record valid (cross <= degree, PC <= 1 - 1/n, PC absent iff degree 0)",
+      "violations": 0
+    },
+    {
+      "job": "k-core",
+      "invariant": "k-core converged within iterations.kCore",
+      "violations": 0
+    },
+    {
+      "job": "k-core",
+      "invariant": "coreness within [0, degree]",
+      "violations": 0
+    }
+  ],
+  "invariantFailures": [],
+  "driverActions": [
+    {
+      "job": "read-inputs",
+      "action": "TAKE",
+      "maxRows": 2,
+      "purpose": "distinct identity-link policy versions (at most 2)"
+    },
+    {
+      "job": "read-inputs",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "input records failing their contract, by reason"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "selected-works records read"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "author-papers rows read"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "identity links read"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "work links read"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "all-source works records read"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "work IDs carried by more than one all-source record (count only)"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "works table rows"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "works without year"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "representative works without year"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "non-representative records of merged works"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "work link status counts"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "positions on selected works"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "positions whose record key is not a work ID"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "researcher nodes"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "researcher nodes by resolution status"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "accepted positions by resolution status"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "AUTHORED rows"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "venue rows"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "topic rows"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "institution rows"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "PUBLISHED_IN references"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "venue IDs repeated with identical content"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "venue IDs repeated with different content (smallest JSON kept)"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "topic IDs repeated with identical content"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "topic IDs repeated with different content (smallest JSON kept)"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "institution IDs repeated with identical content"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "institution IDs repeated with different content (smallest JSON kept)"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "job 1 dropped rows by reason"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "invariant selected work present in all-source works (workId, source, sourceRecordId)"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "invariant AUTHORED points to an existing researcher"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "invariant AUTHORED points to an existing work"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "invariant one AUTHORED row per (researcher, work)"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "invariant non-LINKED node is the provisional singleton of one position"
+    },
+    {
+      "job": "canonical-tables",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "invariant topic parent exists"
+    },
+    {
+      "job": "coauthor-graph",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "pair candidates read"
+    },
+    {
+      "job": "coauthor-graph",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "remapped pairs"
+    },
+    {
+      "job": "coauthor-graph",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "remapped pairs without year"
+    },
+    {
+      "job": "coauthor-graph",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "works without year left out of windows"
+    },
+    {
+      "job": "coauthor-graph",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "job 2 dropped rows by reason"
+    },
+    {
+      "job": "coauthor-graph",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "edges per window"
+    },
+    {
+      "job": "coauthor-graph",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "support rows per window"
+    },
+    {
+      "job": "coauthor-graph",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "edges (all windows)"
+    },
+    {
+      "job": "coauthor-graph",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "invariant pair expansion complete for every representative work with 2..maxTeamSize authors"
+    },
+    {
+      "job": "coauthor-graph",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "invariant no self-loop"
+    },
+    {
+      "job": "coauthor-graph",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "invariant canonical pair order"
+    },
+    {
+      "job": "coauthor-graph",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "invariant positive weight"
+    },
+    {
+      "job": "coauthor-graph",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "invariant one edge per (pair, window)"
+    },
+    {
+      "job": "coauthor-graph",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "invariant jointPublicationCount equals the support set size"
+    },
+    {
+      "job": "coauthor-graph",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "invariant support rows distinct per (edge, work)"
+    },
+    {
+      "job": "collaboration-stats",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "AUTHORED rows read"
+    },
+    {
+      "job": "collaboration-stats",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "statistics rows"
+    },
+    {
+      "job": "collaboration-stats",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "job 3 dropped rows by reason"
+    },
+    {
+      "job": "collaboration-stats",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "statistics rows per window"
+    },
+    {
+      "job": "collaboration-stats",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "AUTHORED rows without year (in no window)"
+    },
+    {
+      "job": "collaboration-stats",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "invariant every edge endpoint has a publication in the window"
+    },
+    {
+      "job": "collaboration-stats",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "invariant metric relations (C<=T, M<=T, A<=M, W>=C, P>=1, all non-negative)"
+    },
+    {
+      "job": "collaboration-stats",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "invariant degree sums: sum C_r = 2|E| and sum W_r = 2 sum(weight) per window"
+    },
+    {
+      "job": "collaboration-stats",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "rows with at least one uncertain coauthor, per window"
+    },
+    {
+      "job": "components",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "materialize checkpoint: initial state"
+    },
+    {
+      "job": "components",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "materialize checkpoint: round 1 state"
+    },
+    {
+      "job": "components",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "round 1 changed keys per window"
+    },
+    {
+      "job": "components",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "materialize checkpoint: round 2 state"
+    },
+    {
+      "job": "components",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "round 2 changed keys per window"
+    },
+    {
+      "job": "components",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "component summary per window"
+    },
+    {
+      "job": "components",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "researchers per window"
+    },
+    {
+      "job": "components",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "invariant component record valid (edgeCount within [n-1, n(n-1)/2])"
+    },
+    {
+      "job": "components",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "invariant member count equals componentSize"
+    },
+    {
+      "job": "paths",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "benchmark endpoints present per window"
+    },
+    {
+      "job": "paths",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "materialize checkpoint: path BFS level 0"
+    },
+    {
+      "job": "paths",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "materialize checkpoint: path BFS level 1"
+    },
+    {
+      "job": "paths",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "materialize checkpoint: path BFS visited after level 1"
+    },
+    {
+      "job": "paths",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "path BFS level 1 queries reaching their target"
+    },
+    {
+      "job": "paths",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "path BFS level 1 new nodes per query"
+    },
+    {
+      "job": "paths",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "invariant path evidence valid (simple chained path, hops <= depthBound, edge IDs)"
+    },
+    {
+      "job": "paths",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "materialize checkpoint: BFS level 0"
+    },
+    {
+      "job": "paths",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "materialize checkpoint: BFS level 1"
+    },
+    {
+      "job": "paths",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "BFS level 1 new nodes per window"
+    },
+    {
+      "job": "paths",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "materialize checkpoint: BFS visited after level 1"
+    },
+    {
+      "job": "paths",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "materialize checkpoint: BFS level 2"
+    },
+    {
+      "job": "paths",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "BFS level 2 new nodes per window"
+    },
+    {
+      "job": "paths",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "materialize checkpoint: BFS visited after level 2"
+    },
+    {
+      "job": "paths",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "materialize checkpoint: BFS level 3"
+    },
+    {
+      "job": "paths",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "BFS level 3 new nodes per window"
+    },
+    {
+      "job": "paths",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "materialize checkpoint: BFS visited after level 3"
+    },
+    {
+      "job": "paths",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "component distance estimates"
+    },
+    {
+      "job": "communities",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "materialize checkpoint: initial state"
+    },
+    {
+      "job": "communities",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "materialize checkpoint: round 1 state"
+    },
+    {
+      "job": "communities",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "round 1 changed keys per window"
+    },
+    {
+      "job": "communities",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "materialize checkpoint: round 2 state"
+    },
+    {
+      "job": "communities",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "round 2 changed keys per window"
+    },
+    {
+      "job": "communities",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "community size distribution per window"
+    },
+    {
+      "job": "communities",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "communities per window"
+    },
+    {
+      "job": "communities",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "cross-community edges"
+    },
+    {
+      "job": "communities",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "invariant community record and cross-community edge valid"
+    },
+    {
+      "job": "bridges",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "materialize checkpoint: BFS level 0"
+    },
+    {
+      "job": "bridges",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "materialize checkpoint: BFS level 1"
+    },
+    {
+      "job": "bridges",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "BFS level 1 new nodes per window"
+    },
+    {
+      "job": "bridges",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "materialize checkpoint: BFS visited after level 1"
+    },
+    {
+      "job": "bridges",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "materialize checkpoint: BFS level 2"
+    },
+    {
+      "job": "bridges",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "BFS level 2 new nodes per window"
+    },
+    {
+      "job": "bridges",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "materialize checkpoint: BFS visited after level 2"
+    },
+    {
+      "job": "bridges",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "materialize checkpoint: BFS level 3"
+    },
+    {
+      "job": "bridges",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "BFS level 3 new nodes per window"
+    },
+    {
+      "job": "bridges",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "materialize checkpoint: BFS visited after level 3"
+    },
+    {
+      "job": "bridges",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "materialize checkpoint: betweenness dependencies at level 1"
+    },
+    {
+      "job": "bridges",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "betweenness: nodes per window"
+    },
+    {
+      "job": "bridges",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "betweenness: sources per window"
+    },
+    {
+      "job": "bridges",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "researchers with a cross-community coauthor per window"
+    },
+    {
+      "job": "bridges",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "invariant bridge record valid (cross <= degree, PC <= 1 - 1/n, PC absent iff degree 0)"
+    },
+    {
+      "job": "k-core",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "materialize checkpoint: initial state"
+    },
+    {
+      "job": "k-core",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "materialize checkpoint: round 1 state"
+    },
+    {
+      "job": "k-core",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "round 1 changed keys per window"
+    },
+    {
+      "job": "k-core",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "materialize checkpoint: round 2 state"
+    },
+    {
+      "job": "k-core",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "round 2 changed keys per window"
+    },
+    {
+      "job": "k-core",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "coreness distribution per window"
+    },
+    {
+      "job": "k-core",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "invariant coreness within [0, degree]"
+    },
+    {
+      "job": "researcher-metrics",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "ResearcherMetrics rows"
+    },
+    {
+      "job": "researcher-metrics",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "metrics rows dropped by reason"
+    },
+    {
+      "job": "temporal",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "per-window aggregates"
+    },
+    {
+      "job": "temporal",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "communities per window"
+    },
+    {
+      "job": "temporal",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "researchers per window pair by presence"
+    },
+    {
+      "job": "temporal",
+      "action": "TAKE",
+      "maxRows": 1000,
+      "purpose": "community continuity per window pair"
+    },
+    {
+      "job": "temporal",
+      "action": "COUNT",
+      "maxRows": 1,
+      "purpose": "community matches"
+    }
+  ],
+  "algorithmRuns": [
+    {
+      "job": "components",
+      "window": {
+        "startYear": 1960,
+        "endYear": 1999
+      },
+      "parameters": {
+        "name": "min-label-propagation/1",
+        "seed": null,
+        "sampleSize": null,
+        "maxIterations": 30,
+        "iterationsRun": 2,
+        "converged": true
+      }
+    },
+    {
+      "job": "communities",
+      "window": {
+        "startYear": 1960,
+        "endYear": 1999
+      },
+      "parameters": {
+        "name": "monotone-label-propagation/1",
+        "seed": null,
+        "sampleSize": null,
+        "maxIterations": 20,
+        "iterationsRun": 2,
+        "converged": true
+      }
+    },
+    {
+      "job": "k-core",
+      "window": {
+        "startYear": 1960,
+        "endYear": 1999
+      },
+      "parameters": {
+        "name": "k-core-hindex/1",
+        "seed": null,
+        "sampleSize": null,
+        "maxIterations": 50,
+        "iterationsRun": 2,
+        "converged": true
+      }
+    },
+    {
+      "job": "bridges",
+      "window": {
+        "startYear": 1960,
+        "endYear": 1999
+      },
+      "parameters": {
+        "name": "sampled-brandes/1",
+        "seed": 42,
+        "sampleSize": 64,
+        "maxIterations": 10,
+        "iterationsRun": 3,
+        "converged": true
+      }
+    },
+    {
+      "job": "components",
+      "window": {
+        "startYear": 2000,
+        "endYear": 2009
+      },
+      "parameters": {
+        "name": "min-label-propagation/1",
+        "seed": null,
+        "sampleSize": null,
+        "maxIterations": 30,
+        "iterationsRun": 2,
+        "converged": true
+      }
+    },
+    {
+      "job": "communities",
+      "window": {
+        "startYear": 2000,
+        "endYear": 2009
+      },
+      "parameters": {
+        "name": "monotone-label-propagation/1",
+        "seed": null,
+        "sampleSize": null,
+        "maxIterations": 20,
+        "iterationsRun": 2,
+        "converged": true
+      }
+    },
+    {
+      "job": "k-core",
+      "window": {
+        "startYear": 2000,
+        "endYear": 2009
+      },
+      "parameters": {
+        "name": "k-core-hindex/1",
+        "seed": null,
+        "sampleSize": null,
+        "maxIterations": 50,
+        "iterationsRun": 2,
+        "converged": true
+      }
+    },
+    {
+      "job": "bridges",
+      "window": {
+        "startYear": 2000,
+        "endYear": 2009
+      },
+      "parameters": {
+        "name": "sampled-brandes/1",
+        "seed": 42,
+        "sampleSize": 64,
+        "maxIterations": 10,
+        "iterationsRun": 3,
+        "converged": true
+      }
+    },
+    {
+      "job": "components",
+      "window": {
+        "startYear": 2010,
+        "endYear": 2019
+      },
+      "parameters": {
+        "name": "min-label-propagation/1",
+        "seed": null,
+        "sampleSize": null,
+        "maxIterations": 30,
+        "iterationsRun": 2,
+        "converged": true
+      }
+    },
+    {
+      "job": "communities",
+      "window": {
+        "startYear": 2010,
+        "endYear": 2019
+      },
+      "parameters": {
+        "name": "monotone-label-propagation/1",
+        "seed": null,
+        "sampleSize": null,
+        "maxIterations": 20,
+        "iterationsRun": 2,
+        "converged": true
+      }
+    },
+    {
+      "job": "k-core",
+      "window": {
+        "startYear": 2010,
+        "endYear": 2019
+      },
+      "parameters": {
+        "name": "k-core-hindex/1",
+        "seed": null,
+        "sampleSize": null,
+        "maxIterations": 50,
+        "iterationsRun": 1,
+        "converged": true
+      }
+    },
+    {
+      "job": "bridges",
+      "window": {
+        "startYear": 2010,
+        "endYear": 2019
+      },
+      "parameters": {
+        "name": "sampled-brandes/1",
+        "seed": 42,
+        "sampleSize": 64,
+        "maxIterations": 10,
+        "iterationsRun": 2,
+        "converged": true
+      }
+    },
+    {
+      "job": "components",
+      "window": {
+        "startYear": 2020,
+        "endYear": 2029
+      },
+      "parameters": {
+        "name": "min-label-propagation/1",
+        "seed": null,
+        "sampleSize": null,
+        "maxIterations": 30,
+        "iterationsRun": 2,
+        "converged": true
+      }
+    },
+    {
+      "job": "communities",
+      "window": {
+        "startYear": 2020,
+        "endYear": 2029
+      },
+      "parameters": {
+        "name": "monotone-label-propagation/1",
+        "seed": null,
+        "sampleSize": null,
+        "maxIterations": 20,
+        "iterationsRun": 2,
+        "converged": true
+      }
+    },
+    {
+      "job": "k-core",
+      "window": {
+        "startYear": 2020,
+        "endYear": 2029
+      },
+      "parameters": {
+        "name": "k-core-hindex/1",
+        "seed": null,
+        "sampleSize": null,
+        "maxIterations": 50,
+        "iterationsRun": 1,
+        "converged": true
+      }
+    },
+    {
+      "job": "bridges",
+      "window": {
+        "startYear": 2020,
+        "endYear": 2029
+      },
+      "parameters": {
+        "name": "sampled-brandes/1",
+        "seed": 42,
+        "sampleSize": 64,
+        "maxIterations": 10,
+        "iterationsRun": 2,
+        "converged": true
+      }
+    }
+  ],
+  "componentSummaries": [
+    {
+      "window": {
+        "startYear": 1960,
+        "endYear": 1999
+      },
+      "researchers": 56,
+      "components": 15,
+      "singletons": 2,
+      "largestComponentSize": 8,
+      "largestComponentFraction": 0.14285714285714285,
+      "algorithm": {
+        "name": "min-label-propagation/1",
+        "seed": null,
+        "sampleSize": null,
+        "maxIterations": 30,
+        "iterationsRun": 2,
+        "converged": true
+      }
+    },
+    {
+      "window": {
+        "startYear": 2000,
+        "endYear": 2009
+      },
+      "researchers": 33,
+      "components": 14,
+      "singletons": 4,
+      "largestComponentSize": 6,
+      "largestComponentFraction": 0.18181818181818182,
+      "algorithm": {
+        "name": "min-label-propagation/1",
+        "seed": null,
+        "sampleSize": null,
+        "maxIterations": 30,
+        "iterationsRun": 2,
+        "converged": true
+      }
+    },
+    {
+      "window": {
+        "startYear": 2010,
+        "endYear": 2019
+      },
+      "researchers": 27,
+      "components": 14,
+      "singletons": 6,
+      "largestComponentSize": 4,
+      "largestComponentFraction": 0.14814814814814814,
+      "algorithm": {
+        "name": "min-label-propagation/1",
+        "seed": null,
+        "sampleSize": null,
+        "maxIterations": 30,
+        "iterationsRun": 2,
+        "converged": true
+      }
+    },
+    {
+      "window": {
+        "startYear": 2020,
+        "endYear": 2029
+      },
+      "researchers": 90,
+      "components": 22,
+      "singletons": 6,
+      "largestComponentSize": 9,
+      "largestComponentFraction": 0.1,
+      "algorithm": {
+        "name": "min-label-propagation/1",
+        "seed": null,
+        "sampleSize": null,
+        "maxIterations": 30,
+        "iterationsRun": 2,
+        "converged": true
+      }
+    }
+  ],
+  "windowSummaries": [
+    {
+      "window": {
+        "startYear": 1960,
+        "endYear": 1999
+      },
+      "researchers": 56,
+      "edges": 91,
+      "components": 15,
+      "singletons": 2,
+      "largestComponentFraction": 0.14285714285714285,
+      "communities": 15,
+      "communityConverged": true,
+      "communityIterations": 2,
+      "meanDistinctCoauthorCount": 3.25,
+      "meanAverageCoauthorsPerPaper": 2.9166666666666665,
+      "meanMaximumCoauthorsOnOnePaper": 2.9285714285714284,
+      "meanParticipationCoefficient": 0,
+      "researchersWithCrossCommunityCoauthor": 0,
+      "maxCoreness": 6
+    },
+    {
+      "window": {
+        "startYear": 2000,
+        "endYear": 2009
+      },
+      "researchers": 33,
+      "edges": 33,
+      "components": 14,
+      "singletons": 4,
+      "largestComponentFraction": 0.18181818181818182,
+      "communities": 14,
+      "communityConverged": true,
+      "communityIterations": 2,
+      "meanDistinctCoauthorCount": 2,
+      "meanAverageCoauthorsPerPaper": 1.878787878787879,
+      "meanMaximumCoauthorsOnOnePaper": 1.878787878787879,
+      "meanParticipationCoefficient": 0,
+      "researchersWithCrossCommunityCoauthor": 0,
+      "maxCoreness": 4
+    },
+    {
+      "window": {
+        "startYear": 2010,
+        "endYear": 2019
+      },
+      "researchers": 27,
+      "edges": 20,
+      "components": 14,
+      "singletons": 6,
+      "largestComponentFraction": 0.14814814814814814,
+      "communities": 14,
+      "communityConverged": true,
+      "communityIterations": 2,
+      "meanDistinctCoauthorCount": 1.4814814814814814,
+      "meanAverageCoauthorsPerPaper": 1.4814814814814814,
+      "meanMaximumCoauthorsOnOnePaper": 1.4814814814814814,
+      "meanParticipationCoefficient": 0,
+      "researchersWithCrossCommunityCoauthor": 0,
+      "maxCoreness": 3
+    },
+    {
+      "window": {
+        "startYear": 2020,
+        "endYear": 2029
+      },
+      "researchers": 90,
+      "edges": 216,
+      "components": 22,
+      "singletons": 6,
+      "largestComponentFraction": 0.1,
+      "communities": 22,
+      "communityConverged": true,
+      "communityIterations": 2,
+      "meanDistinctCoauthorCount": 4.8,
+      "meanAverageCoauthorsPerPaper": 4.8,
+      "meanMaximumCoauthorsOnOnePaper": 4.8,
+      "meanParticipationCoefficient": 0,
+      "researchersWithCrossCommunityCoauthor": 0,
+      "maxCoreness": 8
+    }
+  ]
+}

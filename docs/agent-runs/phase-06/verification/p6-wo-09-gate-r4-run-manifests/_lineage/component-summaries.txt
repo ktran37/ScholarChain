@@ -1,0 +1,2 @@
+(1) MapPartitionsRDD[1033] at map at RunOutputs.scala:186 []
+ |  ParallelCollectionRDD[1016] at parallelize at RunOutputs.scala:86 []

@@ -1,0 +1,42 @@
+Minimized copy of the real regenerated Phase 4 and Phase 5 outputs, for modules/spark tests
+(RealMinimizedSpec). Owner: spark-engineer. Written 2026-11-11 (UTC) by P6-WO-02.
+
+Source runs (regenerated locally by the orchestrator, P6-WO-00; not committed, under target/phase6/):
+  Hadoop run      target/phase6/p4-out/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650
+                  (SequenceFile<Text,Text> part files, hadoop-pipeline/2, local job runner)
+  Resolver run    target/phase6/resolve/run-0109b636da94fba846cb97d3dc893c64
+                  (er-resolve/9, review-queue input; researcher-identity-policy/2, work-policy/2)
+Raw log of the regeneration: docs/agent-runs/phase-06/verification/p6-wo-00-regenerate-inputs.log
+
+Command (repository root; R = the absolute repository root):
+  sbt "sparkAnalytics/Test/runMain org.scholarchain.spark.MinimizedFixtureTool \
+    --hadoop-run-dir $R/target/phase6/p4-out/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650 \
+    --resolution-run-dir $R/target/phase6/resolve/run-0109b636da94fba846cb97d3dc893c64 \
+    --works doi:10.1109/dac.1999.782107,doi:10.1145/309847.310045,doi:10.1109/dac.1998.724517,doi:10.1145/277044.277174,doi:10.1109/dac.1995.249992,orcid-work:9999-0000-0000-0000/work/201,dblp:conf/dac/Jabri88,dblp:conf/dac/1995,doi:10.1145/337292.337434 \
+    --out $R/modules/spark/src/test/resources/fixtures/real-minimized --strip-prefix $R/"
+  Output line: selected=9 identityLinks=23 workLinks=8 decisions=49
+
+Why these 9 works:
+  - two IEEE/ACM DOI twins of one paper each (dac.1999.782107 + 309847.310045, dac.1998.724517 +
+    277044.277174): the resolver raised their WORK pair as CONFLICT, so they stay two works and give
+    weight-2 edges (a known over-count, Phase 5 false-negative analysis);
+  - dac.1995.249992: positions with UNRESOLVED identity links;
+  - orcid-work:9999-0000-0000-0000/work/201: a synthetic ORCID record whose record key is not a work
+    ID, so it has no resolver member key (stays UNLINKED);
+  - dblp:conf/dac/Jabri88: a single-author work; dblp:conf/dac/1995: a work with no author;
+  - 337292.337434: a position with a SINGLETON identity link.
+
+What was kept: those selected-works records; every all-source `works` record with those work IDs;
+their author-papers and pair-candidates rows; the venues they reference; the identity links whose
+memberId is a position of those records (resolver key mentionId("<source>:<sourceRecordId>", ordinal));
+the WORK links of those records; every decision those links cite. topics and institutions are empty.
+
+Changes against the source bytes:
+  - format: JSON lines (one core record per line, written by Contracts.write and re-read by
+    Contracts.read), not SequenceFile; lines sorted;
+  - the absolute repository-root prefix was removed from every line (it appears only in
+    provenance.inputPath), so no local path is committed;
+  - _run-manifest.json and manifest.json are minimal (runId, datasetSnapshot, minimizedFrom), not
+    the full manifests.
+Expected values in RealMinimizedSpec were computed independently with a Python reading of these
+files (not with the Spark code).

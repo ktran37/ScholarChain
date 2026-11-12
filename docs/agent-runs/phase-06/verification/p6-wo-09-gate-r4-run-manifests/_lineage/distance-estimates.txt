@@ -1,0 +1,75 @@
+(4) MapPartitionsRDD[1035] at map at RunOutputs.scala:200 []
+ |  MapPartitionsRDD[619] at map at SampledBfs.scala:359 []
+ |      CachedPartitions: 4; MemorySize: 14.5 KiB; DiskSize: 0.0 B
+ |  MapPartitionsRDD[618] at join at SampledBfs.scala:332 []
+ |  MapPartitionsRDD[617] at join at SampledBfs.scala:332 []
+ |  CoGroupedRDD[616] at join at SampledBfs.scala:332 []
+ |  MapPartitionsRDD[615] at join at SampledBfs.scala:331 []
+ |  MapPartitionsRDD[614] at join at SampledBfs.scala:331 []
+ |  CoGroupedRDD[613] at join at SampledBfs.scala:331 []
+ |  ShuffledRDD[610] at groupByKey at SampledBfs.scala:325 []
+ +-(4) MapPartitionsRDD[609] at map at SampledBfs.scala:324 []
+    |  ShuffledRDD[608] at reduceByKey at SampledBfs.scala:323 []
+    +-(4) MapPartitionsRDD[607] at map at SampledBfs.scala:322 []
+       |  MapPartitionsRDD[606] at join at SampledBfs.scala:321 []
+       |  MapPartitionsRDD[605] at join at SampledBfs.scala:321 []
+       |  CoGroupedRDD[604] at join at SampledBfs.scala:321 []
+       +-(4) MapPartitionsRDD[603] at map at SampledBfs.scala:320 []
+       |  |  MapPartitionsRDD[602] at filter at SampledBfs.scala:319 []
+       |  |  PartitionerAwareUnionRDD[598] at union at SampledBfs.scala:81 []
+       |  |      CachedPartitions: 4; MemorySize: 185.6 KiB; DiskSize: 0.0 B
+       |  |  ReliableCheckpointRDD[599] at count at SparkSupport.scala:272 []
+       +-(4) MapPartitionsRDD[601] at map at SampledBfs.scala:317 []
+          |  MapPartitionsRDD[553] at flatMap at SampledBfs.scala:110 []
+          |      CachedPartitions: 4; MemorySize: 22.7 KiB; DiskSize: 0.0 B
+          |  ShuffledRDD[552] at aggregateByKey at SampledBfs.scala:109 []
+          +-(4) MapPartitionsRDD[551] at map at SampledBfs.scala:105 []
+             |  MapPartitionsRDD[550] at map at SampledBfs.scala:312 []
+             |  MapPartitionsRDD[549] at join at SampledBfs.scala:311 []
+             |  MapPartitionsRDD[548] at join at SampledBfs.scala:311 []
+             |  CoGroupedRDD[547] at join at SampledBfs.scala:311 []
+             +-(4) MapPartitionsRDD[545] at map at SampledBfs.scala:310 []
+             |  |  MapPartitionsRDD[396] at filter at ComponentsJob.scala:53 []
+             |  |      CachedPartitions: 4; MemorySize: 34.0 KiB; DiskSize: 0.0 B
+             |  |  ShuffledRDD[387] at reduceByKey at ComponentsJob.scala:48 []
+             |  |      CachedPartitions: 4; MemorySize: 34.0 KiB; DiskSize: 0.0 B
+             |  |  ReliableCheckpointRDD[388] at count at SparkSupport.scala:272 []
+             |  MapPartitionsRDD[546] at filter at SampledBfs.scala:311 []
+             |  ShuffledRDD[544] at reduceByKey at SampledBfs.scala:308 []
+             +-(4) MapPartitionsRDD[543] at map at SampledBfs.scala:308 []
+                |  MapPartitionsRDD[396] at filter at ComponentsJob.scala:53 []
+                |      CachedPartitions: 4; MemorySize: 34.0 KiB; DiskSize: 0.0 B
+                |  ShuffledRDD[387] at reduceByKey at ComponentsJob.scala:48 []
+                |      CachedPartitions: 4; MemorySize: 34.0 KiB; DiskSize: 0.0 B
+                |  ReliableCheckpointRDD[388] at count at SparkSupport.scala:272 []
+ |  ShuffledRDD[612] at reduceByKey at SampledBfs.scala:326 []
+ +-(4) MapPartitionsRDD[611] at map at SampledBfs.scala:326 []
+    |  MapPartitionsRDD[553] at flatMap at SampledBfs.scala:110 []
+    |      CachedPartitions: 4; MemorySize: 22.7 KiB; DiskSize: 0.0 B
+    |  ShuffledRDD[552] at aggregateByKey at SampledBfs.scala:109 []
+    +-(4) MapPartitionsRDD[551] at map at SampledBfs.scala:105 []
+       |  MapPartitionsRDD[550] at map at SampledBfs.scala:312 []
+       |  MapPartitionsRDD[549] at join at SampledBfs.scala:311 []
+       |  MapPartitionsRDD[548] at join at SampledBfs.scala:311 []
+       |  CoGroupedRDD[547] at join at SampledBfs.scala:311 []
+       +-(4) MapPartitionsRDD[545] at map at SampledBfs.scala:310 []
+       |  |  MapPartitionsRDD[396] at filter at ComponentsJob.scala:53 []
+       |  |      CachedPartitions: 4; MemorySize: 34.0 KiB; DiskSize: 0.0 B
+       |  |  ShuffledRDD[387] at reduceByKey at ComponentsJob.scala:48 []
+       |  |      CachedPartitions: 4; MemorySize: 34.0 KiB; DiskSize: 0.0 B
+       |  |  ReliableCheckpointRDD[388] at count at SparkSupport.scala:272 []
+       |  MapPartitionsRDD[546] at filter at SampledBfs.scala:311 []
+       |  ShuffledRDD[544] at reduceByKey at SampledBfs.scala:308 []
+       +-(4) MapPartitionsRDD[543] at map at SampledBfs.scala:308 []
+          |  MapPartitionsRDD[396] at filter at ComponentsJob.scala:53 []
+          |      CachedPartitions: 4; MemorySize: 34.0 KiB; DiskSize: 0.0 B
+          |  ShuffledRDD[387] at reduceByKey at ComponentsJob.scala:48 []
+          |      CachedPartitions: 4; MemorySize: 34.0 KiB; DiskSize: 0.0 B
+          |  ReliableCheckpointRDD[388] at count at SparkSupport.scala:272 []
+ |  ShuffledRDD[544] at reduceByKey at SampledBfs.scala:308 []
+ +-(4) MapPartitionsRDD[543] at map at SampledBfs.scala:308 []
+    |  MapPartitionsRDD[396] at filter at ComponentsJob.scala:53 []
+    |      CachedPartitions: 4; MemorySize: 34.0 KiB; DiskSize: 0.0 B
+    |  ShuffledRDD[387] at reduceByKey at ComponentsJob.scala:48 []
+    |      CachedPartitions: 4; MemorySize: 34.0 KiB; DiskSize: 0.0 B
+    |  ReliableCheckpointRDD[388] at count at SparkSupport.scala:272 []

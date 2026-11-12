@@ -73,13 +73,42 @@ object ConfigLoader {
       documents: Vector[ConfigDocument],
       parser: ConfigDocumentParser,
       env: Map[String, String]
-  ): Either[Vector[Violation], ScholarChainConfig] = {
+  ): Either[Vector[Violation], ScholarChainConfig] =
+    parseAll(documents, parser).flatMap(ConfigResolver.resolve(_, env))
+
+  /** `fromEnvironment` for the Spark analytics document (`spark-analytics-config-v1`): every field
+    * from `SCHOLARCHAIN_SPARK_ANALYTICS_<PATH>` (`SparkAnalyticsConfigSchema.fields`).
+    */
+  def sparkAnalyticsFromEnvironment(
+      env: Map[String, String]
+  ): Either[Vector[Violation], SparkAnalyticsConfig] =
+    ConfigResolver.resolveSparkAnalytics(
+      Vector(
+        ConfigLayer(
+          EnvironmentLayerName,
+          ujson.Obj("schemaVersion" -> ujson.Str(SchemaVersions.SparkAnalyticsConfig.current))
+        )
+      ),
+      env
+    )
+
+  /** `load` for the Spark analytics document (`spark-analytics-config-v1`), with the same parser
+    * seam, document precedence, and environment overlay.
+    */
+  def loadSparkAnalytics(
+      documents: Vector[ConfigDocument],
+      parser: ConfigDocumentParser,
+      env: Map[String, String]
+  ): Either[Vector[Violation], SparkAnalyticsConfig] =
+    parseAll(documents, parser).flatMap(ConfigResolver.resolveSparkAnalytics(_, env))
+
+  private def parseAll(
+      documents: Vector[ConfigDocument],
+      parser: ConfigDocumentParser
+  ): Either[Vector[Violation], Vector[ConfigLayer]] = {
     val parsed = documents.map(d => d -> parser.parse(d.name, d.text))
     val failures = parsed.collect { case (_, Left(vs)) => vs }.flatten.distinct
     if (failures.nonEmpty) Left(failures)
-    else {
-      val layers = parsed.collect { case (d, Right(tree)) => ConfigLayer(d.name, tree) }
-      ConfigResolver.resolve(layers, env)
-    }
+    else Right(parsed.collect { case (d, Right(tree)) => ConfigLayer(d.name, tree) })
   }
 }

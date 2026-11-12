@@ -1,0 +1,11 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] running (fork) org.scholarchain.spark.LocalRun --hadoop-run-dir /Users/ktran/Documents/GitHub/ScholarChain1/target/phase6/p4-out/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650 --hadoop-format sequencefile --resolution-run-dir /Users/ktran/Documents/GitHub/ScholarChain1/target/phase6/resolve/run-0109b636da94fba846cb97d3dc893c64 --config /Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/src/test/resources/config/local-sample-application.conf --spark-config /Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/src/test/resources/config/local-sample-spark-analytics.conf --output-root /Users/ktran/Documents/GitHub/ScholarChain1/target/phase6/spark-r2 --master local[4]
+[error] 01:57:10 WARN Utils: Your hostname, Kims-MacBook-Pro.local resolves to a loopback address: 127.0.0.1; using 10.0.0.90 instead (on interface en0)
+[error] 01:57:10 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+[error] 01:57:20 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+[info] complete: /Users/ktran/Documents/GitHub/ScholarChain1/target/phase6/spark-r2/run-7a0477f66d182b620ea0bbb8ce822db3
+[success] Total time: 17 s, completed Nov 11, 2026, 1:57:26 AM

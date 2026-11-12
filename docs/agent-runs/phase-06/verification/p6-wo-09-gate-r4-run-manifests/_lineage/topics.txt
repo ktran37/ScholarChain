@@ -1,0 +1,8 @@
+(4) MapPartitionsRDD[1022] at map at RunOutputs.scala:112 []
+ |  MapPartitionsRDD[196] at map at CanonicalTablesJob.scala:605 []
+ |  ShuffledRDD[195] at groupByKey at CanonicalTablesJob.scala:604 []
+ +-(2) MapPartitionsRDD[194] at map at CanonicalTablesJob.scala:604 []
+    |  MapPartitionsRDD[28] at flatMap at Inputs.scala:127 []
+    |  MapPartitionsRDD[27] at map at Inputs.scala:103 []
+    |  MapPartitionsRDD[26] at map at Inputs.scala:74 []
+    |  file:/Users/ktran/Documents/GitHub/ScholarChain1/target/phase6/p4-out/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650/topics/part-source-normalize-topics-r-00000,file:/Users/ktran/Documents/GitHub/ScholarChain1/target/phase6/p4-out/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650/topics/part-source-normalize-topics-r-00001 HadoopRDD[25] at sequenceFile at Inputs.scala:73 []

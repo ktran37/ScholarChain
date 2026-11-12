@@ -19,6 +19,11 @@ enum FieldKind {
     * `2000-2005,2006-2010`.
     */
   case Windows
+
+  /** A list of researcher ID pairs: a list of `{sourceId, targetId}` objects, or the text form
+    * `<sourceId>|<targetId>,<sourceId>|<targetId>`. Used by the Spark analytics document only.
+    */
+  case ResearcherPairs
 }
 
 /** One configuration value: where it lives in a document, how it is typed, whether a document or

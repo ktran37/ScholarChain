@@ -55,8 +55,42 @@ object SchemaVersions {
   val ResolutionDecision: SchemaVersion = only("resolution-decision-v1")
   val CanonicalLink: SchemaVersion = only("canonical-link-v1")
 
+  /** Phase 6 Spark analytics contracts (`AnalyticsModel`, `SemanticSummaryModel`,
+    * `SparkManifestModel`). Kept out of `all`, like `resolution`, so the Hadoop producer versions
+    * and run IDs that fold `all` are unchanged.
+    */
+  val ResearcherResolution: SchemaVersion = only("researcher-resolution-v1")
+  val ComponentMembership: SchemaVersion = only("component-membership-v1")
+  val ComponentRecord: SchemaVersion = only("component-v1")
+  val CommunityMembership: SchemaVersion = only("community-membership-v1")
+  val CommunityRecord: SchemaVersion = only("community-v1")
+  val CrossCommunityEdge: SchemaVersion = only("cross-community-edge-v1")
+  val PathEvidence: SchemaVersion = only("path-evidence-v1")
+  val BridgeRecord: SchemaVersion = only("bridge-v1")
+  val CorenessRecord: SchemaVersion = only("coreness-v1")
+  val ResearcherUncertainty: SchemaVersion = only("researcher-uncertainty-v1")
+  val SemanticSummary: SchemaVersion = only("semantic-summary-v1")
+  val SparkRunManifest: SchemaVersion = only("spark-run-manifest-v1")
+  val LoadManifest: SchemaVersion = only("load-manifest-v1")
+
+  /** Phase 6 Spark output tables (`AnalyticsTablesModel`, P6-WO-01b), also outside `all`. */
+  val WorkResolutionRecord: SchemaVersion = only("work-resolution-v1")
+  val EdgeSupportRecord: SchemaVersion = only("edge-support-v1")
+  val DropRecord: SchemaVersion = only("drop-record-v1")
+  val CollaborationStatsRecord: SchemaVersion = only("collaboration-stats-v1")
+  val ComponentSummaryRecord: SchemaVersion = only("component-summary-v1")
+  val DistanceEstimateRecord: SchemaVersion = only("distance-estimate-v1")
+  val TemporalChangeRecord: SchemaVersion = only("temporal-change-v1")
+  val CommunityMatchRecord: SchemaVersion = only("community-match-v1")
+  val WindowSummaryRecord: SchemaVersion = only("window-summary-v1")
+
   /** Version of the configuration file format (`schemaVersion` at the root of a config file). */
   val Config: SchemaVersion = only("config-v1")
+
+  /** Version of the Spark analytics configuration document (`schemaVersion` at its root). It is a
+    * separate document from `config-v1`, so `config-v1` and the Hadoop run IDs are unchanged.
+    */
+  val SparkAnalyticsConfig: SchemaVersion = only("spark-analytics-config-v1")
 
   val all: Vector[SchemaVersion] = Vector(
     Work,
@@ -89,6 +123,38 @@ object SchemaVersions {
     */
   val resolution: Vector[SchemaVersion] = Vector(ResolutionDecision, CanonicalLink)
 
-  /** Every known contract version: `all` plus `resolution`. */
-  val allKnown: Vector[SchemaVersion] = all ++ resolution
+  /** Phase 6 Spark analytics record contracts, kept apart from `all` for the same reason as
+    * `resolution`. The configuration document version `SparkAnalyticsConfig` is listed in
+    * `configDocuments`, not here.
+    */
+  val analytics: Vector[SchemaVersion] = Vector(
+    ResearcherResolution,
+    ComponentMembership,
+    ComponentRecord,
+    CommunityMembership,
+    CommunityRecord,
+    CrossCommunityEdge,
+    PathEvidence,
+    BridgeRecord,
+    CorenessRecord,
+    ResearcherUncertainty,
+    SemanticSummary,
+    SparkRunManifest,
+    LoadManifest,
+    WorkResolutionRecord,
+    EdgeSupportRecord,
+    DropRecord,
+    CollaborationStatsRecord,
+    ComponentSummaryRecord,
+    DistanceEstimateRecord,
+    TemporalChangeRecord,
+    CommunityMatchRecord,
+    WindowSummaryRecord
+  )
+
+  /** Configuration document versions added after `config-v1` (which is in `all`). */
+  val configDocuments: Vector[SchemaVersion] = Vector(SparkAnalyticsConfig)
+
+  /** Every known contract version: `all`, `resolution`, `analytics`, and `configDocuments`. */
+  val allKnown: Vector[SchemaVersion] = all ++ resolution ++ analytics ++ configDocuments
 }

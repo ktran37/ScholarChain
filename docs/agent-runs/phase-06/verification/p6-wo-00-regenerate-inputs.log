@@ -1,0 +1,23 @@
+2026-11-11T03:05:22Z
+3321533f1be6d77ea619df1e6882357c5c7ab836
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] running (fork) org.scholarchain.hadoop.PipelineDriver --local --output-root /Users/ktran/Documents/GitHub/ScholarChain1/target/phase6/p4-out --snapshot snapshot-2026-11-05 --dtd ../../datasets/schemas/dblp/dblp-2023-06-28.dtd --dblp ../../datasets/samples/dblp/dblp-2026-11-01-sample.xml --openalex-works ../../datasets/samples/openalex/openalex-works-sample.jsonl --openalex-authors ../../datasets/samples/openalex/openalex-authors-sample.jsonl --crossref-works ../../datasets/samples/crossref/crossref-works-sample.jsonl --orcid-xml ../../datasets/samples/orcid/orcid-synthetic-9999-0000-0000-00*.xml --sv dblp=2026-11-01 --sv openalex=2026-11-04 --sv crossref=2026-11-04 --sv orcid=SYNTHETIC --reducers 2 --max-team-size 100 --max-block-size 500 --attempt 1
+[info] complete: /Users/ktran/Documents/GitHub/ScholarChain1/target/phase6/p4-out/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650/_run-manifest.json
+[success] Total time: 8 s, completed Nov 10, 2026, 9:05:31 PM
+[info] running (fork) org.scholarchain.hadoop.Phase4JsonlExport --run-dir /Users/ktran/Documents/GitHub/ScholarChain1/target/phase6/p4-out/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650 --output /Users/ktran/Documents/GitHub/ScholarChain1/target/phase6/p4-jsonl
+[info] selected-works.jsonl lines=86 sha256=864958fb720ad124241be1f768c2ce4a4c6c22e96f936c236700acadcc4abc86
+[info] match-candidates.jsonl lines=133 sha256=c3a14e1e81146947848d15782424f10ba660aebd24e9e94331a48b2ac7cf6806
+[info] pair-candidates.jsonl lines=370 sha256=5b4cf5fda265b38ce6dedebe0cd25382c9adb8c6adc8f9a96d6e52107e6bd1ad
+[info] works.jsonl lines=158 sha256=a3cfca4a3237c94a7dfd421d2ad7fa4448673ed0d8af3cd091d12d6fbb2cb718
+[info] export manifest: /Users/ktran/Documents/GitHub/ScholarChain1/target/phase6/p4-jsonl/export-manifest.json (input run run-b0a79192d40ed5333bdd078e11be8650)
+[success] Total time: 1 s, completed Nov 10, 2026, 9:05:32 PM
+[info] running org.scholarchain.entityresolution.run.ResolveCli --queue /Users/ktran/Documents/GitHub/ScholarChain1/modules/entity-resolution/review-queue/review-queue.jsonl --out-dir /Users/ktran/Documents/GitHub/ScholarChain1/target/phase6/resolve
+run run-0109b636da94fba846cb97d3dc893c64: CREATED /Users/ktran/Documents/GitHub/ScholarChain1/target/phase6/resolve/run-0109b636da94fba846cb97d3dc893c64
+  RESEARCHER_IDENTITY input=516 accepted=369 rejected=19 unresolved=123 conflict=5 overflow=0 invalid=0
+  WORK input=135 accepted=104 rejected=3 unresolved=3 conflict=25 overflow=0 invalid=0
+  unattributedInvalid=0 reviewItems=163 manifestSha256=sha256:1e30ebba700afa7c90aef68f9fef800180a855f8165270fd85e37aafdb534046
+EXIT 0

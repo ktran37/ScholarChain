@@ -1,0 +1,59 @@
+ok - dry-run prints the exact plan, makes no AWS call and writes nothing
+ok - step JSON is valid; local form has a fetch step, s3 form passes URIs
+ok - missing --env refused
+ok - missing --account refused
+ok - missing --region refused
+ok - missing --max-instances refused
+ok - missing --instance-type refused
+ok - missing --max-minutes refused
+ok - missing --step-timeout-minutes refused
+ok - missing --max-cost-usd refused
+ok - missing --main-class refused
+ok - missing --jar refused
+ok - missing --hadoop-run-dir refused
+ok - missing --resolution-run-dir refused
+ok - missing --config refused
+ok - missing --spark-config refused
+ok - missing --output-root refused
+ok - unknown environment refused
+ok - instances above hard cap refused
+ok - zero instances refused
+ok - instance type outside allowlist refused
+ok - minutes above hard cap refused
+ok - step timeout not below wall clock refused
+ok - cost above hard cap refused
+ok - zero cost bound refused
+ok - non-numeric cost refused
+ok - malformed account refused
+ok - unsafe main class refused
+ok - non-jar refused
+ok - output root containing an input refused
+ok - output root inside an input refused
+ok - dot-dot output root refused
+ok - non-S3 input refused
+ok - unknown hadoop format refused
+ok - evidence dir under docs/agent-runs refused
+ok - overwrite app arg refused
+ok - delete app arg refused
+ok - app arg repeating a standard flag refused
+ok - repeated option refused
+ok - unknown argument refused
+ok - execute without approval record refused
+ok - execute with unset environment refused
+ok - other human-gate record refused
+ok - non-normalized record path refused
+ok - log URI inside output root refused
+ok - execute with absent record refused
+ok - dry-run reports the absent record and still makes no AWS call
+ok - no rm, s3 rm, sync, --delete or --overwrite in code; noclobber set
+ok - non-empty output root refused (nothing deleted)
+ok - failed output listing fails closed
+ok - empty output root passes
+ok - wall-clock bound terminates the created cluster and confirms termination
+ok - failed waiter leaves termination unconfirmed and the trap retries
+ok - a failed step is refused
+ok - no run directory is refused
+ok - run manifest and counters copied back to the evidence directory
+ok - manifest run id mismatch refused
+ok - existing local evidence file is never replaced
+PASS: 58 checks; no AWS CLI call was made

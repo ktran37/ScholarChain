@@ -22,6 +22,14 @@ import ViolationCode.*
   * resolution decision  rd-v1:hash32("resolution-decision/v1", task, a, b, policyVersion)
   *               with (a, b) the canonical order of the two endpoint IDs
   * canonical link  cl-v1:hash32("canonical-link/v1", task, canonicalId, memberId, policyVersion)
+  * component     comp-v1:hash32("component/v1", window.label, policyVersion, anchor)
+  *               anchor = the smallest member researcher ID in `PairOrder` order
+  * community     comm-v1:hash32("community/v1", window.label, policyVersion, algorithm, anchor)
+  *               anchor = the smallest member researcher ID in `PairOrder` order
+  * path evidence path-v1:hash32("path-evidence/v1", source, target, window.label, policyVersion,
+  *               depthBound)                    (ordered query: source first, NOT canonicalised)
+  * summary       sum-v1:hash32("semantic-summary/v1", kind, templateId, templateVersion,
+  *               policyVersion, window.label|"-", n, s1..sn)  (sorted, de-duplicated subject IDs)
   * graph edge    ge-v1:hash32("graph-edge/v1", edgeType, from, to, policyVersion, n, e1..en)
   *               undirected types use the canonical endpoint order; e1..en are the sorted,
   *               de-duplicated source-evidence keys
@@ -174,6 +182,38 @@ object StableIds {
         Violation(MALFORMED_ID, "ordinal", "must not be negative")
       )
     } yield "am-v1:" + Hashing.hash32("mention/v1", workId, ordinal.toString)
+
+  /** The author-mention ID the entity resolver gives one position of one SOURCE RECORD: the
+    * `memberId` of a `RESEARCHER_IDENTITY` `CanonicalLink` (and a decision endpoint).
+    *
+    * {{{
+    * resolverMemberMentionId(source, sourceRecordId, position)
+    *   = mentionId( workId(source.id, sourceRecordId), position - 1 )
+    * }}}
+    *
+    * `position` is ONE-BASED (`AuthorPosition`; the resolver's `MentionIds.mentionId` takes a
+    * position and converts it with `AuthorPosition.toOrdinal`). For an `AuthorMention` pass
+    * `AuthorPosition.fromOrdinal(ordinal)`. The work ID is built by `workId` with the source's
+    * dataset id as the namespace, so the record ID is normalized exactly as the resolver does it
+    * (trimmed; for `openalex` an `openalex.org` URL prefix stripped; for `doi` the DOI made
+    * canonical; percent-encoded). It is therefore NOT `mentionId("<source>:<raw record id>", ...)`
+    * whenever that normalization changes the record ID, and it is not the Phase 4 mention ID
+    * `mentionId(<Phase 4 work ID>, ordinal)`, whose work ID comes from the DOI or other
+    * authoritative ID. A source whose dataset id is a reserved namespace (`orcid`) gives
+    * `MALFORMED_ID`, as in the resolver. Mirrors entity-resolution `MentionIds.mentionId`
+    * (`model/Views.scala`); a change there is a contract change here.
+    */
+  def resolverMemberMentionId(
+      source: SourceType,
+      sourceRecordId: String,
+      position: Int
+  ): Either[Violation, String] =
+    for {
+      s <- Either.cond(source != null, source, Violation(MALFORMED_ID, "source", "is required"))
+      ordinal <- AuthorPosition.toOrdinal(position).left.map(_.copy(code = MALFORMED_ID))
+      wid <- workId(s.id, sourceRecordId)
+      id <- mentionId(wid, ordinal)
+    } yield id
 
   // ---- edge IDs --------------------------------------------------------------------------------
 
@@ -338,6 +378,127 @@ object StableIds {
     } yield {
       val head = Seq(edgeType.toString, ends._1, ends._2, policy, evidence.size.toString)
       "ge-v1:" + Hashing.hash32("graph-edge/v1", (head ++ evidence)*)
+    }
+
+  // ---- Phase 6 analytics IDs -------------------------------------------------------------------
+
+  private def windowLabel(window: TimeWindow): Either[Violation, String] =
+    Option(window).map(_.label).toRight(Violation(MALFORMED_ID, "window", "is required"))
+
+  private def researcher(path: String, id: String): Either[Violation, String] =
+    Either.cond(
+      IdFormat.isResearcherId(id),
+      id,
+      Violation(MALFORMED_ID, path, "not a valid researcher ID")
+    )
+
+  /** Connected-component ID: `comp-v1:hash32("component/v1", window.label, policyVersion,
+    * anchorResearcherId)`. The anchor must be the smallest member researcher ID in `PairOrder`
+    * order (what min-label propagation converges to), so one component of one window graph has one
+    * ID whatever the partitioning. The window is part of the hash: a component ID never repeats
+    * across windows, so component IDs of two windows are not comparable unless matched explicitly.
+    */
+  def componentId(
+      window: TimeWindow,
+      policyVersion: String,
+      anchorResearcherId: String
+  ): Either[Violation, String] =
+    for {
+      w <- windowLabel(window)
+      policy <- nonBlank("policyVersion", policyVersion)
+      anchor <- researcher("anchorResearcherId", anchorResearcherId)
+    } yield "comp-v1:" + Hashing.hash32("component/v1", w, policy, anchor)
+
+  /** Community ID: `comm-v1:hash32("community/v1", window.label, policyVersion, algorithm,
+    * anchorResearcherId)`, with the anchor the smallest member researcher ID in `PairOrder` order
+    * (not the propagated label, which depends on the tie-break). `algorithm` names the community
+    * algorithm and its version (for example `label-propagation/1`). Community IDs of two windows
+    * are never equal, so they are not comparable unless matched by member overlap.
+    */
+  def communityId(
+      window: TimeWindow,
+      policyVersion: String,
+      algorithm: String,
+      anchorResearcherId: String
+  ): Either[Violation, String] =
+    for {
+      w <- windowLabel(window)
+      policy <- nonBlank("policyVersion", policyVersion)
+      alg <- nonBlank("algorithm", algorithm)
+      anchor <- researcher("anchorResearcherId", anchorResearcherId)
+    } yield "comm-v1:" + Hashing.hash32("community/v1", w, policy, alg, anchor)
+
+  /** Path-evidence ID of one bounded path query: `path-v1:hash32("path-evidence/v1", source,
+    * target, window.label, policyVersion, depthBound)`. The query is ordered (the hops run from
+    * source to target), so `(a, b)` and `(b, a)` are two IDs. A self query is `INVALID_PAIR_ORDER`;
+    * a depth bound below 1 is `MALFORMED_ID`.
+    */
+  def pathEvidenceId(
+      sourceResearcherId: String,
+      targetResearcherId: String,
+      window: TimeWindow,
+      policyVersion: String,
+      depthBound: Int
+  ): Either[Violation, String] =
+    for {
+      _ <- allOf(
+        researcher("sourceResearcherId", sourceResearcherId),
+        researcher("targetResearcherId", targetResearcherId)
+      )
+      _ <- PairOrder.canonical(sourceResearcherId, targetResearcherId)
+      w <- windowLabel(window)
+      policy <- nonBlank("policyVersion", policyVersion)
+      _ <- Either.cond(
+        depthBound >= 1,
+        (),
+        Violation(MALFORMED_ID, "depthBound", "must be at least 1")
+      )
+    } yield "path-v1:" + Hashing.hash32(
+      "path-evidence/v1",
+      sourceResearcherId,
+      targetResearcherId,
+      w,
+      policy,
+      depthBound.toString
+    )
+
+  /** Semantic-summary ID: `sum-v1:hash32("semantic-summary/v1", kind, templateId, templateVersion,
+    * policyVersion, window.label|"-", n, s1..sn)` with `s1..sn` the sorted, de-duplicated subject
+    * IDs. The rendered text is NOT hashed, so re-rendering the same facts with the same template
+    * version keeps the ID; the text hash is in `provenance.textHash`.
+    */
+  def semanticSummaryId(
+      kind: SummaryKind,
+      templateId: String,
+      templateVersion: Int,
+      policyVersion: String,
+      window: Option[TimeWindow],
+      subjectIds: Seq[String]
+  ): Either[Violation, String] =
+    for {
+      k <- Either.cond(kind != null, kind, Violation(MALFORMED_ID, "kind", "is required"))
+      template <- nonBlank("templateId", templateId)
+      _ <- Either.cond(
+        templateVersion >= 1,
+        (),
+        Violation(MALFORMED_ID, "templateVersion", "must be at least 1")
+      )
+      policy <- nonBlank("policyVersion", policyVersion)
+      w <- window match {
+        case None    => Right("-")
+        case Some(x) => windowLabel(x)
+      }
+      subjects <- Option(subjectIds)
+        .map(_.distinct.sorted)
+        .filter(_.nonEmpty)
+        .toRight(Violation(MALFORMED_ID, "subjectIds", "must list at least one subject"))
+      _ <- subjects.map(nonBlank("subjectIds", _)).collectFirst { case Left(v) => v }.toLeft(())
+    } yield {
+      val head = Seq(k.toString, template, templateVersion.toString, policy, w)
+      "sum-v1:" + Hashing.hash32(
+        "semantic-summary/v1",
+        (head ++ Seq(subjects.size.toString) ++ subjects)*
+      )
     }
 
   // ---- evidence, chunk, bundle, run, entity, snapshot IDs --------------------------------------
