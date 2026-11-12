@@ -1,0 +1,3 @@
+src/main/scala/org/scholarchain/spark/jobs/LoaderEdgesJob.scala: OK
+src/test/scala/org/scholarchain/spark/LoaderEdgesSpec.scala: OK
+SHA_CHECK_EXIT=0

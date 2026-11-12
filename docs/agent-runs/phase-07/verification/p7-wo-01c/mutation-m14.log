@@ -1,0 +1,36 @@
+ROUND m14: NeptuneCsv.hasTopicRow: record-level derived check off ('if (false && l.provenance.sourceDataset == SourceType.DERIVED)')
+STARTED 2026-11-12T06:20:40Z
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 1 Scala source to /Users/ktran/Documents/GitHub/ScholarChain1/modules/core/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.core.GraphEdgeLayoutsSpec[0m started
+[91m==> X [0m[91morg.scholarchain.core.GraphEdgeLayoutsSpec[0m.[91mHAS_TOPIC: a derived link is refused by the renderer and the file check (round 3, 2)[0m [90m0.006s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/GraphEdgeLayoutsSpec.scala:101 expected INVALID_VALUE at 'provenance.sourceDataset', got: INVALID_VALUE at row.source: must be the source dataset that asserts the topic link, not derived (a HAS_TOPIC row keeps the link's original source)
+100:      s"expected $code at '$path', got: ${vs.mkString("; ")}"
+[7m101:    )[0m
+102:
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.has[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m101[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.left[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m105[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.$init$$$anonfun$19[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m638[0m[1m)[0m
+[32morg.scholarchain.core.GraphEdgeLayoutsSpec[0m: finished [90m0.145s[0m
+Test run [36morg.scholarchain.core.GraphEdgeLayoutsSpec[0m finished: [91m1 failed[0m, 0 ignored, 24 total [90m0.149s[0m
+Test run [36morg.scholarchain.core.NeptuneCsvSpec[0m started
+[32morg.scholarchain.core.NeptuneCsvSpec[0m: finished [90m0.062s[0m
+Test run [36morg.scholarchain.core.NeptuneCsvSpec[0m finished: 0 failed, 0 ignored, 32 total [90m0.062s[0m
+[error] Failed: Total 56, Failed 1, Errors 0, Passed 55
+[error] Failed tests:
+[error] 	org.scholarchain.core.GraphEdgeLayoutsSpec
+[error] (core / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 3 s, completed Nov 12, 2026, 12:20:45 AM
+SBT_EXIT=1
+REVERT CHECK 2026-11-12T06:20:54Z
+src/main/scala/org/scholarchain/core/AffiliationModel.scala: OK
+src/main/scala/org/scholarchain/core/NeptuneCsv.scala: OK
+src/main/scala/org/scholarchain/core/SparkManifestModel.scala: OK
+src/test/scala/org/scholarchain/core/GraphEdgeLayoutsSpec.scala: OK
+src/test/scala/org/scholarchain/core/NeptuneCsvSpec.scala: OK
+SHA_CHECK_EXIT=0

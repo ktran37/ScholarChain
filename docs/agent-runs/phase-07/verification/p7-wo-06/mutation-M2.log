@@ -1,0 +1,107 @@
+MUTATION ROUND M2: m2a run lease test, second loader reuses loader ID adv-loader-1; m2b older-run test without the newer run loaded first; m2c Neptune nodes failure test fails only once (RESUME in the same pass); m2d long-text test with an 11-byte value; m2e invariant-failure test without Spark's failure record
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 4 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/tests/adversarial/target/scala-3.3.9/test-classes ...
+[info] done compiling
+08:59:43 WARN Utils: Your hostname, Kims-MacBook-Pro.local resolves to a loopback address: 127.0.0.1; using 10.0.0.90 instead (on interface en0)
+08:59:43 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+08:59:54 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+Test run [36morg.scholarchain.adversarial.storage.P7LoaderContentionSpec[0m started
+[91m==> X [0m[91morg.scholarchain.adversarial.storage.P7LoaderContentionSpec[0m.[91m5. run lease: a second loader on the SAME run while the first holds it writes nothing (LOAD_IN_PROGRESS_ELSEWHERE)[0m [90m20.797s[0m munit.ComparisonFailException: tests/adversarial/src/test/scala/org/scholarchain/adversarial/storage/P7LoaderContentionSpec.scala:99
+98:     val r1 = loader(f, "adv-loader-1", g).load(N.location, x.inputs)
+[7m99:     assertEquals(r1.status, RunStatus.COMPLETED)[0m
+100:    val (r2, untouched) = seen.get
+values are not the same
+[1m=> Obtained[0m
+PARTIAL()
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-COMPLETED()[0m
+[92m+PARTIAL()[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.adversarial.storage.P7LoaderContentionSpec.$init$$$anonfun$1[0m[1m([0m[1mP7LoaderContentionSpec.scala[0m:[1m99[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.adversarial.storage.P7LoaderContentionSpec[0m.[91m5. an OLDER run after a newer high-water mark is refused before any write (RUN_NOT_NEWER_THAN_GRAPH)[0m [90m0.284s[0m munit.ComparisonFailException: tests/adversarial/src/test/scala/org/scholarchain/adversarial/storage/P7LoaderContentionSpec.scala:156
+155:      r.refusal
+[7m156:    )[0m
+157:    assert(r.refusal.exists(_.contains("is older than")), r.refusal)
+None
+[1m=> Obtained[0m
+Tuple2(
+  _1 = COMPLETED(),
+  _2 = None
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+ Tuple2(
+[91m-  _1 = REFUSED(),[0m
+[91m-  _2 = Some([0m
+[91m-    value = "RUN_NOT_NEWER_THAN_GRAPH"[0m
+[91m-  )[0m
+[92m+  _1 = COMPLETED(),[0m
+[92m+  _2 = None[0m
+ )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.adversarial.storage.P7LoaderContentionSpec.$init$$$anonfun$3[0m[1m([0m[1mP7LoaderContentionSpec.scala[0m:[1m156[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.adversarial.storage.P7LoaderContentionSpec[0m.[91m7. a FAILED nodes load (twice in one pass) leaves the run PARTIAL; the next pass RESUMEs it; active only when LOADED[0m [90m0.129s[0m munit.ComparisonFailException: tests/adversarial/src/test/scala/org/scholarchain/adversarial/storage/P7LoaderContentionSpec.scala:361
+360:    val r1 = loader(f, "adv-loader-1", g).load(N.location, x.inputs)
+[7m361:    assertEquals(r1.status, RunStatus.PARTIAL)[0m
+362:    assert(neptuneStatuses(r1).values.forall(_ == EntryStatus.FAILED), neptuneStatuses(r1))
+values are not the same
+[1m=> Obtained[0m
+COMPLETED()
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-PARTIAL()[0m
+[92m+COMPLETED()[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.adversarial.storage.P7LoaderContentionSpec.$init$$$anonfun$10[0m[1m([0m[1mP7LoaderContentionSpec.scala[0m:[1m361[0m[1m)[0m
+[32morg.scholarchain.adversarial.storage.P7LoaderContentionSpec[0m: finished [90m24.187s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7LoaderContentionSpec[0m finished: [91m3 failed[0m, 0 ignored, 13 total [90m24.192s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7VectorMetadataSpec[0m started
+[91m==> X [0m[91morg.scholarchain.adversarial.storage.P7VectorMetadataSpec[0m.[91m4. long text in a filterable metadata value is refused (300 ASCII bytes): no vector, text stays in S3[0m [90m0.126s[0m munit.ComparisonFailException: tests/adversarial/src/test/scala/org/scholarchain/adversarial/storage/P7VectorMetadataSpec.scala:167
+166:    val e = vectorEntry(rep)
+[7m167:    assertEquals(e.rejected, 1L, s"$clue: $e")[0m
+168:    val rej = rejections(f, rep)
+300 ASCII: EntryReport(S3_VECTORS,semantic-summaries,JSON_LINES,semantic-summary-v1,LOADED,Vector(/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/scholarchain-spark-p7wo06-run-6456247239944422888/out/run-909798badea5ae9d06e39925325422cd/jsonl/semantic-summaries),2,4,18,18,0,0,0,8,0,s3vectors://test-vectors,vectors written 18, unchanged 0; text written 18, unchanged 0; rejected 0)
+[1m=> Obtained[0m
+0
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-1[0m
+[92m+0[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.adversarial.storage.P7VectorMetadataSpec.longTextRefused[0m[1m([0m[1mP7VectorMetadataSpec.scala[0m:[1m167[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.adversarial.storage.P7VectorMetadataSpec.$init$$$anonfun$4[0m[1m([0m[1mP7VectorMetadataSpec.scala[0m:[1m183[0m[1m)[0m
+[32morg.scholarchain.adversarial.storage.P7VectorMetadataSpec[0m: finished [90m1.302s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7VectorMetadataSpec[0m finished: [91m1 failed[0m, 0 ignored, 9 total [90m1.302s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7AffiliationAdversarialSpec[0m started
+[91m==> X [0m[91morg.scholarchain.adversarial.storage.P7AffiliationAdversarialSpec[0m.[91m6. the run carrying that edge and Spark's failure record is refused, nothing written (RUN_HAS_INVARIANT_FAILURES)[0m [90m0.133s[0m munit.ComparisonFailException: tests/adversarial/src/test/scala/org/scholarchain/adversarial/storage/P7AffiliationAdversarialSpec.scala:157
+156:      rep.refusal
+[7m157:    )[0m
+158:    assertEquals(stateOf(f), before)
+None
+[1m=> Obtained[0m
+Tuple2(
+  _1 = COMPLETED(),
+  _2 = None
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+ Tuple2(
+[91m-  _1 = REFUSED(),[0m
+[91m-  _2 = Some([0m
+[91m-    value = "RUN_HAS_INVARIANT_FAILURES"[0m
+[91m-  )[0m
+[92m+  _1 = COMPLETED(),[0m
+[92m+  _2 = None[0m
+ )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.adversarial.storage.P7AffiliationAdversarialSpec.$init$$$anonfun$2[0m[1m([0m[1mP7AffiliationAdversarialSpec.scala[0m:[1m157[0m[1m)[0m
+[32morg.scholarchain.adversarial.storage.P7AffiliationAdversarialSpec[0m: finished [90m2.059s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7AffiliationAdversarialSpec[0m finished: [91m1 failed[0m, 0 ignored, 6 total [90m2.059s[0m
+[error] Failed: Total 28, Failed 5, Errors 0, Passed 23
+[error] Failed tests:
+[error] 	org.scholarchain.adversarial.storage.P7LoaderContentionSpec
+[error] 	org.scholarchain.adversarial.storage.P7AffiliationAdversarialSpec
+[error] 	org.scholarchain.adversarial.storage.P7VectorMetadataSpec
+[error] (adversarial / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 32 s, completed Nov 12, 2026, 9:00:11 AM
+SBT_EXIT=1

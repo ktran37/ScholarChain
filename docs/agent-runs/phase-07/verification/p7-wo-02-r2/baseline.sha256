@@ -1,0 +1,7 @@
+385a4f84c0568832fb90a0ab618ef61eec17266a1b2114f7c1b2c6113745b47a  src/main/scala/org/scholarchain/spark/jobs/LoaderEdgesJob.scala
+495f94d2071e80b1b7c0d476d4c995e1d1e06759df5a73063982f05a70b27b76  src/main/scala/org/scholarchain/spark/jobs/CanonicalTablesJob.scala
+9c86e83245fceb683b01803a7aae0aa72fdce844bb964add628d784c938fc1e0  src/main/scala/org/scholarchain/spark/RunOutputs.scala
+677386f1eb54c068fdaf4c1ebb17132f6b8c54b9d9969c619fb79912019aa24b  src/main/scala/org/scholarchain/spark/SparkSupport.scala
+9bffc96e25a6b602bab90f7c3be9d7946ef287b54240bdaee1fe8174baa3b055  src/test/scala/org/scholarchain/spark/LoaderEdgesSpec.scala
+30ef3895284704923601258031a769b96bfed672afe1c64a499bc9377bdb5f35  src/test/scala/org/scholarchain/spark/LoaderExportSpec.scala
+8192760dedcf02a3893af6e7fc9e55dca7c08adf49c8c9d91ccb139c62e2b3d2  src/test/scala/org/scholarchain/spark/ExportSpec.scala

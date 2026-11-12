@@ -1,0 +1,18 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] scalafmt: Checking 9 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1/modules/storage-api)...
+[warn] scalafmt: /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage-api/src/main/scala/org/scholarchain/storage/api/ObjectStore.scala isn't formatted properly!
+[warn] scalafmt: /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage-api/src/main/scala/org/scholarchain/storage/api/VectorIndex.scala isn't formatted properly!
+[warn] scalafmt: /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage-api/src/main/scala/org/scholarchain/storage/api/ServiceLimits.scala isn't formatted properly!
+[warn] scalafmt: /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage-api/src/main/scala/org/scholarchain/storage/api/Graph.scala isn't formatted properly!
+[warn] scalafmt: /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage-api/src/main/scala/org/scholarchain/storage/api/StorageError.scala isn't formatted properly!
+[warn] scalafmt: /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage-api/src/main/scala/org/scholarchain/storage/api/KeyValueStore.scala isn't formatted properly!
+[warn] scalafmt: /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage-api/src/main/scala/org/scholarchain/storage/api/schema/VectorIndexes.scala isn't formatted properly!
+[warn] scalafmt: /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage-api/src/main/scala/org/scholarchain/storage/api/schema/S3Layout.scala isn't formatted properly!
+[warn] scalafmt: /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage-api/src/main/scala/org/scholarchain/storage/api/schema/Tables.scala isn't formatted properly!
+[error] scalafmt: 9 files must be formatted (/Users/ktran/Documents/GitHub/ScholarChain1/modules/storage-api)
+[error] (storageApi / Compile / scalafmtCheck) scalafmt: 9 files must be formatted (/Users/ktran/Documents/GitHub/ScholarChain1/modules/storage-api)
+[error] Total time: 1 s, completed Nov 12, 2026, 2:42:09 AM

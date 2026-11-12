@@ -1,0 +1,513 @@
+package org.scholarchain.storage.load
+
+import java.nio.charset.StandardCharsets
+import java.time.Instant
+
+import org.scholarchain.core.ScholarPickler
+import org.scholarchain.core.config.{S3VectorsIndexes, ScholarChainConfig, StorageConfig}
+import org.scholarchain.storage.api.{
+  DistanceMetric,
+  LoadParallelism,
+  ObjectKey,
+  ServiceLimits,
+  StorageError
+}
+import org.scholarchain.storage.api.schema.{TableNames, VectorIndexes}
+
+/** Version of the loader rules, recorded in every rejected record, ledger step and report.
+  * `storage-loader/2` (repair 03): Neptune completion confirmed by load status, staged-set folders,
+  * the run lease, the active-run order guard, and rejection classes. `storage-loader/3` (repair
+  * 04): the graph-writer lease and high-water mark replace the active-run guard, the loader
+  * activates a COMPLETED run, ledger calls are retried, embeddings are computed only in the write
+  * phase, and the load manifest's snapshot must equal the run location's. `storage-loader/4`
+  * (repair 05, defect D1, review round 13): a run ID is bound once, before any data write, to the
+  * content hashes of its CSV and JSON-lines entries (the RunLedger `content` step); a later pass of
+  * the same run ID with other text content is refused (`RUN_CONTENT_CHANGED`) with nothing written;
+  * a DynamoDB or vector step COMPLETED with another hash is never written over.
+  */
+val LoaderRuleVersion: String = "storage-loader/4"
+
+/** Why a run or one of its entries is refused. A refusal stops before any write of that scope. */
+enum RefusalCode {
+  case MANIFEST_MISSING, MANIFEST_MALFORMED, MANIFEST_INVALID
+  case RUN_MANIFEST_MISSING, RUN_MANIFEST_MALFORMED, RUN_MANIFEST_INVALID
+  case RUN_MISMATCH, RUN_HAS_INVARIANT_FAILURES, PATH_OUTSIDE_RUN_ROOT
+  case NO_DATA_FILES, UNEXPECTED_DATA_FILE, FILE_TOO_LARGE, CONTENT_HASH_MISMATCH
+  case RECORD_COUNT_MISMATCH, FILE_NOT_UTF8, CSV_INVALID, DUPLICATE_ID_ACROSS_FILES
+  case DANGLING_ENDPOINT, COAUTHOR_EVIDENCE_MISMATCH, ID_SET_MISMATCH
+  case MENTION_MAPPING_UNSUPPORTED, WORK_POSITION_CHECK_MISSING
+  case ENRICHMENT_NOT_CURATED, ENTRY_SCHEMA_MISMATCH, ENTRY_NOT_SUPPORTED
+  case INDEX_MISMATCH, STAGING_MISMATCH, CONFIGURATION, STORAGE_FAILURE
+  case LOAD_IN_PROGRESS_ELSEWHERE, LEASE_LOST, RUN_NOT_NEWER_THAN_GRAPH
+
+  /** An earlier pass of the same run ID bound it to other CSV or JSON-lines content (repair 05,
+    * defect D1, review round 13). Spark text output is deterministic per run ID, so nothing of the
+    * changed run is written; it needs a new Spark run ID.
+    */
+  case RUN_CONTENT_CHANGED
+}
+
+/** A refusal: the code, where (manifest field, entry or file) and a readable detail. */
+final case class LoadRefusal(code: RefusalCode, at: String, detail: String) {
+  override def toString: String = s"$code at $at: $detail"
+}
+
+object LoadRefusal {
+  def storage(at: String, e: StorageError): LoadRefusal =
+    LoadRefusal(RefusalCode.STORAGE_FAILURE, at, e.message)
+}
+
+/** Why one item or vector was not written. The rest of its entry is still loaded.
+  *
+  * `inputInvalid` is true only when the input record itself is plainly invalid (it breaks a core
+  * rule, a key or size limit, or repeats a key with other content); such a record can never load
+  * and does not keep its entry open. Every other reason (a conflict with what is stored, a read or
+  * write that failed after retries, an embedding service failure or unusable embedding) keeps the
+  * entry FAILED, the run PARTIAL, and the entry is retried by the next load (review round 8 finding
+  * 5).
+  */
+enum RejectReason(val inputInvalid: Boolean) {
+  case RECORD_INVALID extends RejectReason(true)
+  case KEY_INVALID extends RejectReason(true)
+  case ITEM_TOO_LARGE extends RejectReason(true)
+  case DUPLICATE_KEY_CONFLICT extends RejectReason(true)
+  case VECTOR_METADATA_INVALID extends RejectReason(true)
+  case DUPLICATE_VECTOR_KEY extends RejectReason(true)
+  case NO_INDEX_FOR_SUMMARY extends RejectReason(true)
+
+  /** The embedder refused the text itself as invalid input. */
+  case EMBEDDING_INPUT_INVALID extends RejectReason(true)
+
+  case EXISTING_ITEM_CONFLICT extends RejectReason(false)
+  case EXISTING_VECTOR_CONFLICT extends RejectReason(false)
+  case UNPROCESSED_AFTER_RETRIES extends RejectReason(false)
+
+  /** A read (BatchGetItem, GetVectors) failed with a permanent error. */
+  case READ_FAILED extends RejectReason(false)
+  case WRITE_FAILED extends RejectReason(false)
+  case TEXT_STORE_FAILED extends RejectReason(false)
+
+  /** The embedding service failed (transient after retries, or unavailable). */
+  case EMBEDDING_FAILED extends RejectReason(false)
+
+  /** The embedder returned an unusable vector (wrong size, non-finite, zero for cosine). */
+  case EMBEDDING_INVALID extends RejectReason(false)
+}
+
+/** One rejected item or vector, with its provenance. Written as one JSON line to
+  * `reports/load-rejections/<run>/<target>/<name>.<format>.<content tag>.jsonl`
+  * (`S3Layout.loadRejections`; the tag makes the key content-addressed).
+  *
+  * @param inputPath
+  *   the object the record was read from (`s3://...`)
+  * @param recordNumber
+  *   one-based line number in that object
+  * @param sourceDataset
+  *   `LoadManifest.provenance.sourceDataset` of the run
+  * @param sourceVersion
+  *   `LoadManifest.provenance.sourceVersion` of the run (the dataset snapshot)
+  * @param outputPath
+  *   the table, index or object the record was meant for
+  */
+final case class RejectedRecord(
+    runId: String,
+    target: String,
+    entryName: String,
+    format: String,
+    schemaVersion: String,
+    inputPath: String,
+    recordNumber: Long,
+    recordKey: Option[String],
+    reason: String,
+    detail: String,
+    outputPath: String,
+    sourceDataset: String,
+    sourceVersion: String,
+    ruleVersion: String
+)
+
+object RejectedRecord {
+  given rw: ScholarPickler.ReadWriter[RejectedRecord] = ScholarPickler.macroRW
+}
+
+/** What happened to one load entry. */
+enum EntryStatus {
+
+  /** Written in this attempt (only plainly invalid input records may have been rejected), or for a
+    * Neptune table: its load reached Neptune COMPLETED in this attempt.
+    */
+  case LOADED
+
+  /** The ledger already holds this entry complete with the same content hash; nothing written. */
+  case ALREADY_LOADED
+
+  /** A Neptune table whose load was submitted (or is still queued or running); not complete. */
+  case SUBMITTED
+
+  /** Refused for its own reason (`detail`); other entries of the run still load. */
+  case WITHHELD
+
+  /** Refused, and the whole run with it. */
+  case REFUSED
+
+  /** Not loaded in this phase (for example vectors without an embedder); not an error. */
+  case DEFERRED
+
+  /** Not a loader-ready entry (PARQUET, or an S3 copy entry); ignored by this loader. */
+  case NOT_SELECTED
+
+  /** Some record was not written for a reason other than invalid input (a conflict, a failed read
+    * or write, an embedding failure), or its Neptune load FAILED; the ledger keeps the entry open
+    * and the next load retries it.
+    */
+  case FAILED
+}
+
+/** Counters and outcome of one entry. `markerFiles` counts the `_SUCCESS` and `.crc` objects seen
+  * and left out; `written` new items, objects or vectors; `unchanged` identical ones already
+  * present.
+  */
+final case class EntryReport(
+    target: String,
+    name: String,
+    format: String,
+    schemaVersion: String,
+    status: EntryStatus,
+    inputPaths: Vector[String] = Vector.empty,
+    dataFiles: Int = 0,
+    markerFiles: Int = 0,
+    records: Long = 0,
+    written: Long = 0,
+    unchanged: Long = 0,
+    rejected: Long = 0,
+    duplicatesIdentical: Long = 0,
+    batches: Int = 0,
+    retries: Int = 0,
+    outputPath: String = "",
+    detail: String = ""
+)
+
+object EntryReport {
+  given rw: ScholarPickler.ReadWriter[EntryStatus] =
+    ScholarPickler.enumRW("EntryStatus", EntryStatus.values.toSeq)(_.toString)
+  given entryRw: ScholarPickler.ReadWriter[EntryReport] = ScholarPickler.macroRW
+}
+
+/** Outcome of a whole run load. */
+enum RunStatus {
+
+  /** Every selected entry loaded or already loaded, every Neptune load COMPLETED, and the report
+    * and its ArtifactRegistry record stored. Terminal: a later load writes nothing.
+    */
+  case COMPLETED
+
+  /** Some entries were withheld, deferred, failed or still loading in Neptune; a later load resumes
+    * the rest.
+    */
+  case PARTIAL
+
+  /** Nothing written: the run or one of its required entries was refused. */
+  case REFUSED
+
+  /** The ledger already holds the run COMPLETED with the same manifest, and its report and
+    * ArtifactRegistry record were found; no load write was made (the active pointer may be moved,
+    * see `activation`).
+    */
+  case ALREADY_LOADED
+
+  /** The ledger holds the run COMPLETED with the same manifest, but its report or ArtifactRegistry
+    * record is missing or names another manifest (`refusal` says which). Nothing was written, the
+    * run is NOT registered and is never activated; the run step is terminal, so a human repairs the
+    * registration (review round 11 N6).
+    */
+  case UNREGISTERED
+}
+
+/** What the active-run pointer write did after a run reached COMPLETED. */
+enum ActivationStatus {
+
+  /** The pointer now names this run (created with IfAbsent, or moved with IfVersion). */
+  case ACTIVATED
+
+  /** The pointer already named this run; nothing written. */
+  case ALREADY_ACTIVE
+
+  /** The pointer was left as it is: it names a run that is not older, it cannot be ordered, the
+    * race was lost too often, or the registry failed (`detail`). A later load of the run tries
+    * again.
+    */
+  case NOT_ACTIVATED
+}
+
+/** Outcome of the activation step, with the run the pointer named when the step ended. */
+final case class ActivationReport(
+    status: ActivationStatus,
+    activeRunId: Option[String],
+    detail: String
+)
+
+object ActivationReport {
+  given statusRw: ScholarPickler.ReadWriter[ActivationStatus] =
+    ScholarPickler.enumRW("ActivationStatus", ActivationStatus.values.toSeq)(_.toString)
+  given rw: ScholarPickler.ReadWriter[ActivationReport] = ScholarPickler.macroRW
+}
+
+/** The load report, with the provenance of the load (source dataset and version, input, rule
+  * version, outputs, counters per entry).
+  *
+  * @param activation
+  *   set only on the returned report of a COMPLETED or ALREADY_LOADED run; the stored report is
+  *   written before activation and always has `None`
+  */
+final case class LoadReport(
+    runId: String,
+    status: RunStatus,
+    sourceDataset: String,
+    sourceVersion: String,
+    inputPath: String,
+    loadManifestSha256: String,
+    runManifestSha256: String,
+    ruleVersion: String,
+    attempt: Long,
+    entries: Vector[EntryReport],
+    neptuneLoadIds: Vector[String],
+    rejectionObjects: Vector[String],
+    refusal: Option[String],
+    activation: Option[ActivationReport] = None
+)
+
+object LoadReport {
+  import EntryReport.given
+  import ActivationReport.given
+  given statusRw: ScholarPickler.ReadWriter[RunStatus] =
+    ScholarPickler.enumRW("RunStatus", RunStatus.values.toSeq)(_.toString)
+  given rw: ScholarPickler.ReadWriter[LoadReport] = ScholarPickler.macroRW
+}
+
+/** Where a Spark run lives: the folder `graph/spark/<snapshot>/<run>/` (`S3Layout.sparkRun`). */
+final case class RunLocation(root: ObjectKey, runId: String, snapshot: String)
+
+/** Why an embedding was not produced. */
+sealed trait EmbedError {
+  def detail: String
+  def retryable: Boolean = false
+}
+
+object EmbedError {
+
+  /** The text itself cannot be embedded (plainly invalid input): the summary is rejected. */
+  final case class InvalidInput(detail: String) extends EmbedError
+
+  /** A transient failure (throttling, timeout, 5xx); retried with the load's retry policy. */
+  final case class Transient(detail: String) extends EmbedError {
+    override def retryable: Boolean = true
+  }
+
+  /** A permanent failure that is not the input's fault (model unavailable, access denied). */
+  final case class Unavailable(detail: String) extends EmbedError
+}
+
+/** Text to embedding, supplied by Phase 8 (rag-engineer). Storage only stores the vectors.
+  * `modelId` is the model that produces the embeddings; it must equal `LoadSettings.embeddingModel`
+  * (`config-v1` `models.embeddingModel`).
+  */
+trait Embedder {
+  def modelId: String
+  def dimension: Int
+  def embed(text: String): Either[EmbedError, Vector[Float]]
+}
+
+/** Loader settings. Every name and endpoint comes from configuration; build them with
+  * `LoadSettings.fromConfig` (`config-v1`): buckets from `storage`, the loader role ARN from
+  * `neptune.loaderRoleArn`, the DynamoDB table names from `dynamoDb`, the vector bucket, indexes,
+  * dimension and metric from `s3Vectors`, the embedding model from `models.embeddingModel`, the
+  * region from `application.region`.
+  *
+  * @param loaderId
+  *   who holds the RunLedger lease while loading (unique per loader process, from the composition
+  *   root)
+  * @param clock
+  *   the current time, for lease expiry and ledger `updatedAt` (tests pass a fixed clock)
+  * @param maxFileBytes
+  *   largest file read into memory: every run data file (`RunFiles`) and every file of the Hadoop
+  *   enrichment export (`CuratedEnrichment`); a larger one is refused
+  * @param leaseSeconds
+  *   how long the run lease and the graph-writer lease last without renewal; the loader renews the
+  *   run lease before each write phase, and both leases before each Neptune submit and each status
+  *   poll
+  * @param statusPolls
+  *   how many times one load pass asks Neptune for a load's status after submitting or finding it
+  *   pending (a pending load leaves the run PARTIAL; the next pass asks again)
+  * @param statusPollMillis
+  *   wait before each status poll after the first; `check` refuses a value for which one wait plus
+  *   the retry waits of the calls between two renewals plus a 30 s margin is not below
+  *   `leaseSeconds`
+  *
+  * Memory bound (review round 8 finding 6 and its round 11 omission; a condition before Part B and
+  * any full-scale load): each file is at most `maxFileBytes`, but a load holds at once every
+  * selected data file of the run with its parsed rows, lines and items, the whole enrichment export
+  * while it is hashed and copied, and, in the vector phase, every vector candidate with its
+  * embedding (`dimension` x 4 bytes per summary). Whole-run memory is therefore several times the
+  * sum of the selected files plus the export, and unbounded beyond the per-file cap; full scale
+  * needs streaming or set-based checks.
+  */
+final case class LoadSettings(
+    storage: StorageConfig,
+    region: String,
+    neptuneLoaderRoleArn: String,
+    tables: TableNames,
+    vectorBucket: String,
+    vectorIndexNames: S3VectorsIndexes,
+    vectorDimension: Int,
+    vectorMetric: DistanceMetric,
+    embeddingModel: String,
+    loaderId: String,
+    clock: () => Instant,
+    parallelism: LoadParallelism = LoadParallelism.MEDIUM,
+    retry: RetryPolicy = RetryPolicy.Default,
+    listPageSize: Int = 1000,
+    maxListPages: Int = 10000,
+    maxFileBytes: Long = 256L * 1024 * 1024,
+    leaseSeconds: Long = 900,
+    statusPolls: Int = 1,
+    statusPollMillis: Long = 10000
+)
+
+object LoadSettings {
+
+  /** Core's role ARN rule (`ConfigValidator`, `neptune.loaderRoleArn`): partition `aws` or
+    * `aws-<suffix>`, a 12-digit account, `role/`, an optional path of non-empty segments, a role
+    * name of 1 to 64 characters; at most 2,048 characters in all.
+    */
+  private val RoleArn =
+    "^arn:aws(?:-[a-z]+)*:iam::[0-9]{12}:role/(?:[A-Za-z0-9+=,.@_-]+/)*[A-Za-z0-9+=,.@_-]{1,64}$".r
+  private val RoleArnMax = 2048
+  private val Region = "^[a-z]{2}(-[a-z]+)+-[0-9]$".r
+  private val LoaderIdMax = 128
+
+  private def bad(at: String, d: String) = Left(LoadRefusal(RefusalCode.CONFIGURATION, at, d))
+
+  /** Settings from `config-v1`. Each storage-load value that is not configured is a CONFIGURATION
+    * refusal naming its key, never a fallback or a built-in value: the `dynamoDb` section,
+    * `neptune.loaderRoleArn`, `s3Vectors.dimension`, `s3Vectors.distanceMetric` (which must also be
+    * a metric storage knows, `DistanceMetric.fromConfig`). Messages never repeat a configured
+    * value.
+    */
+  def fromConfig(
+      cfg: ScholarChainConfig,
+      loaderId: String,
+      clock: () => Instant
+  ): Either[LoadRefusal, LoadSettings] =
+    if (cfg == null) bad("config", "is required")
+    else
+      for {
+        dyn <- cfg.dynamoDb.toRight(
+          LoadRefusal(RefusalCode.CONFIGURATION, "dynamoDb", "the dynamoDb section is not set")
+        )
+        role <- cfg.neptune.loaderRoleArn.toRight(
+          LoadRefusal(RefusalCode.CONFIGURATION, "neptune.loaderRoleArn", "is not set")
+        )
+        dimension <- cfg.s3Vectors.dimension.toRight(
+          LoadRefusal(RefusalCode.CONFIGURATION, "s3Vectors.dimension", "is not set")
+        )
+        metricText <- cfg.s3Vectors.distanceMetric.toRight(
+          LoadRefusal(RefusalCode.CONFIGURATION, "s3Vectors.distanceMetric", "is not set")
+        )
+        metric <- DistanceMetric
+          .fromConfig(metricText)
+          .toRight(
+            LoadRefusal(
+              RefusalCode.CONFIGURATION,
+              "s3Vectors.distanceMetric",
+              "is not a distance metric storage knows (cosine)"
+            )
+          )
+        names <- TableNames
+          .of(dyn.physicalByLogicalId)
+          .left
+          .map(e => LoadRefusal(RefusalCode.CONFIGURATION, "dynamoDb", e.message))
+        settings <- check(
+          LoadSettings(
+            storage = cfg.storage,
+            region = cfg.application.region,
+            neptuneLoaderRoleArn = role,
+            tables = names,
+            vectorBucket = cfg.s3Vectors.vectorBucket,
+            vectorIndexNames = cfg.s3Vectors.indexes,
+            vectorDimension = dimension,
+            vectorMetric = metric,
+            embeddingModel = cfg.models.embeddingModel,
+            loaderId = loaderId,
+            clock = clock
+          )
+        )
+      } yield settings
+
+  /** Configuration problems found before any read or write. */
+  def check(s: LoadSettings): Either[LoadRefusal, LoadSettings] =
+    if (s.storage == null) bad("storage", "is required")
+    else if (
+      Vector(
+        s.storage.rawBucket,
+        s.storage.curatedBucket,
+        s.storage.graphBucket,
+        s.storage.ragBucket
+      )
+        .exists(b => b == null || b.trim.isEmpty) ||
+      Vector(s.storage.reportsBucket, s.storage.logsBucket).exists(
+        _.exists(b => b == null || b.trim.isEmpty)
+      )
+    ) bad("storage", "every bucket name is required")
+    else if (s.region == null || !Region.matches(s.region)) bad("region", "must be an AWS region")
+    else if (
+      s.neptuneLoaderRoleArn == null || s.neptuneLoaderRoleArn.length > RoleArnMax ||
+      !RoleArn.matches(s.neptuneLoaderRoleArn)
+    )
+      bad("neptuneLoaderRoleArn", "must be an IAM role ARN")
+    else if (s.tables == null) bad("tables", "is required")
+    else if (s.vectorBucket == null || s.vectorBucket.trim.isEmpty)
+      bad("vectorBucket", "is required")
+    else if (s.vectorIndexNames == null) bad("vectorIndexNames", "is required")
+    else if (
+      s.vectorDimension < ServiceLimits.VectorMinDimension ||
+      s.vectorDimension > ServiceLimits.VectorMaxDimension
+    )
+      bad("vectorDimension", "must be within 1..4096")
+    else if (s.vectorMetric == null) bad("vectorMetric", "is required")
+    else if (
+      s.embeddingModel == null || s.embeddingModel.trim.isEmpty ||
+      s.embeddingModel.getBytes(StandardCharsets.UTF_8).length > VectorIndexes.MaxModelIdBytes
+    )
+      bad("embeddingModel", s"must be a model ID of 1 to ${VectorIndexes.MaxModelIdBytes} bytes")
+    else if (s.loaderId == null || s.loaderId.trim.isEmpty || s.loaderId.length > LoaderIdMax)
+      bad("loaderId", s"must be 1 to $LoaderIdMax characters")
+    else if (s.clock == null) bad("clock", "is required")
+    else if (s.listPageSize < 1 || s.listPageSize > 1000) bad("listPageSize", "must be 1..1000")
+    else if (s.maxListPages < 1) bad("maxListPages", "must be at least 1")
+    else if (s.maxFileBytes < 1) bad("maxFileBytes", "must be positive")
+    else if (s.leaseSeconds < 60 || s.leaseSeconds > 86400)
+      bad("leaseSeconds", "must be 60..86400")
+    else if (s.statusPolls < 1 || s.statusPolls > 1000) bad("statusPolls", "must be 1..1000")
+    else if (s.statusPollMillis < 0 || s.statusPollMillis > 600000)
+      bad("statusPollMillis", "must be 0..600000")
+    else if (s.retry == null) bad("retry", "is required")
+    else if (renewalGapMillis(s) >= s.leaseSeconds * 1000)
+      bad(
+        "statusPollMillis",
+        "one status-poll wait plus the retry waits between two lease renewals plus a 30 s margin " +
+          "must be below leaseSeconds"
+      )
+    else Right(s)
+
+  /** Margin kept between the longest gap between two lease renewals and the lease length. */
+  val LeaseMarginMillis: Long = 30000
+
+  /** Retried calls between two renewals in the Neptune poll loop: the renewals themselves (run and
+    * graph lease), one status call, and the ledger read and write that record its outcome.
+    */
+  val RetriedCallsPerRenewal: Int = 5
+
+  /** The longest time between two lease renewals in the Neptune poll loop (round 11 N3). */
+  def renewalGapMillis(s: LoadSettings): Long =
+    s.statusPollMillis + RetriedCallsPerRenewal * s.retry.maxTotalDelayMillis + LeaseMarginMillis
+}

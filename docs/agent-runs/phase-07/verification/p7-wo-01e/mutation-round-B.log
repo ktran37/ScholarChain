@@ -1,0 +1,114 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 3 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/modules/core/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run org.scholarchain.core.config.ConfigSchemaSpec started
+org.scholarchain.core.config.ConfigSchemaSpec: finished 0.044s
+Test run org.scholarchain.core.config.ConfigSchemaSpec finished: 0 failed, 0 ignored, 9 total 0.053s
+Test run org.scholarchain.core.config.ConfigLoaderSpec started
+org.scholarchain.core.config.ConfigLoaderSpec: finished 0.072s
+Test run org.scholarchain.core.config.ConfigLoaderSpec finished: 0 failed, 0 ignored, 14 total 0.072s
+Test run org.scholarchain.core.config.EvidenceLimitConfigSpec started
+org.scholarchain.core.config.EvidenceLimitConfigSpec: finished 0.014s
+Test run org.scholarchain.core.config.EvidenceLimitConfigSpec finished: 0 failed, 0 ignored, 8 total 0.014s
+Test run org.scholarchain.core.config.StorageLoadConfigSpec started
+==> X org.scholarchain.core.config.StorageLoadConfigSpec.DynamoDB table names: 3 to 255 characters of letters, digits, underscore, dot, hyphen 0.01s munit.FailException: modules/core/src/test/scala/org/scholarchain/core/config/StorageLoadConfigSpec.scala:23 expected violations, got: Right(ScholarChainConfig(config-v1,ApplicationConfig(dev,us-east-1,123456789012),StorageConfig(example-raw,example-curated,example-graph,example-rag,Some(example-reports),Some(example-logs)),NeptuneConfig(neptune.example.invalid,8182,5000,Some(arn:aws:iam::123456789012:role/example-neptune-loader)),S3VectorsConfig(example-vectors,S3VectorsIndexes(researcher-profile-v1,collaboration-community-v1,paper-abstract-v1,collaboration-path-v1,topic-institution-summary-v1),Some(1024),Some(cosine)),EntityResolutionConfig(er-v1,0.93,0.35,0.65,0.93,64),GraphConfig(coauthor-v1,Vector(TimeWindow(2000,2005), TimeWindow(2006,2010))),BridgeConfig(approxBetweenness,64,10,42),RetrievalConfig(100,50,12000,fusion-v1),ModelsConfig(example-embedding-model,example-synthesis-model,example-verification-model),OperationsConfig(15000,2,8),SecretsConfig(modelEndpointSecretId=<set>, openSearchSecretId=<set>),Some(DynamoDbConfig(example-run-ledger,example-entity-link-cache,example-query-session,example-evidence-bundle,example-artifact-registry,example-researcher-metrics,example-researcher-resolution,example-researcher-uncertainty,example-component-membership,example-community-membership,example-bridges,example-coreness,ab,example-edge-support,example-affiliation-edges,example-work-topic-links))))
+22:  private def violations(r: Either[Vector[Violation], ScholarChainConfig]): Vector[Violation] =
+23:    r.left.getOrElse(fail(s"expected violations, got: $r"))
+24:
+    at munit.Assertions.fail(Assertions.scala:297)
+    at munit.Assertions.fail$(Assertions.scala:20)
+    at munit.FunSuite.fail(FunSuite.scala:12)
+    at org.scholarchain.core.config.StorageLoadConfigSpec.violations$$anonfun$1(StorageLoadConfigSpec.scala:23)
+    at scala.util.Either$LeftProjection.getOrElse(Either.scala:570)
+    at org.scholarchain.core.config.StorageLoadConfigSpec.violations(StorageLoadConfigSpec.scala:23)
+    at org.scholarchain.core.config.StorageLoadConfigSpec.rejects(StorageLoadConfigSpec.scala:26)
+    at org.scholarchain.core.config.StorageLoadConfigSpec.$init$$$anonfun$17$$anonfun$2(StorageLoadConfigSpec.scala:310)
+    at scala.collection.immutable.List.foreach(List.scala:323)
+    at org.scholarchain.core.config.StorageLoadConfigSpec.$init$$$anonfun$17(StorageLoadConfigSpec.scala:309)
+==> X org.scholarchain.core.config.StorageLoadConfigSpec.neptune.loaderRoleArn rejects anything that is not an IAM role ARN 0.002s munit.FailException: modules/core/src/test/scala/org/scholarchain/core/config/StorageLoadConfigSpec.scala:23 expected violations, got: Right(ScholarChainConfig(config-v1,ApplicationConfig(dev,us-east-1,123456789012),StorageConfig(example-raw,example-curated,example-graph,example-rag,Some(example-reports),Some(example-logs)),NeptuneConfig(neptune.example.invalid,8182,5000,Some()),S3VectorsConfig(example-vectors,S3VectorsIndexes(researcher-profile-v1,collaboration-community-v1,paper-abstract-v1,collaboration-path-v1,topic-institution-summary-v1),Some(1024),Some(cosine)),EntityResolutionConfig(er-v1,0.93,0.35,0.65,0.93,64),GraphConfig(coauthor-v1,Vector(TimeWindow(2000,2005), TimeWindow(2006,2010))),BridgeConfig(approxBetweenness,64,10,42),RetrievalConfig(100,50,12000,fusion-v1),ModelsConfig(example-embedding-model,example-synthesis-model,example-verification-model),OperationsConfig(15000,2,8),SecretsConfig(modelEndpointSecretId=<set>, openSearchSecretId=<set>),Some(DynamoDbConfig(example-run-ledger,example-entity-link-cache,example-query-session,example-evidence-bundle,example-artifact-registry,example-researcher-metrics,example-researcher-resolution,example-researcher-uncertainty,example-component-membership,example-community-membership,example-bridges,example-coreness,example-path-evidence,example-edge-support,example-affiliation-edges,example-work-topic-links))))
+22:  private def violations(r: Either[Vector[Violation], ScholarChainConfig]): Vector[Violation] =
+23:    r.left.getOrElse(fail(s"expected violations, got: $r"))
+24:
+    at munit.Assertions.fail(Assertions.scala:297)
+    at munit.Assertions.fail$(Assertions.scala:20)
+    at munit.FunSuite.fail(FunSuite.scala:12)
+    at org.scholarchain.core.config.StorageLoadConfigSpec.violations$$anonfun$1(StorageLoadConfigSpec.scala:23)
+    at scala.util.Either$LeftProjection.getOrElse(Either.scala:570)
+    at org.scholarchain.core.config.StorageLoadConfigSpec.violations(StorageLoadConfigSpec.scala:23)
+    at org.scholarchain.core.config.StorageLoadConfigSpec.rejects(StorageLoadConfigSpec.scala:26)
+    at org.scholarchain.core.config.StorageLoadConfigSpec.$init$$$anonfun$20$$anonfun$1(StorageLoadConfigSpec.scala:363)
+    at scala.collection.immutable.List.foreach(List.scala:323)
+    at org.scholarchain.core.config.StorageLoadConfigSpec.$init$$$anonfun$20(StorageLoadConfigSpec.scala:362)
+==> X org.scholarchain.core.config.StorageLoadConfigSpec.s3Vectors.dimension is accepted within 1..4096 and rejected outside it 0.004s munit.FailException: modules/core/src/test/scala/org/scholarchain/core/config/StorageLoadConfigSpec.scala:23 expected violations, got: Right(ScholarChainConfig(config-v1,ApplicationConfig(dev,us-east-1,123456789012),StorageConfig(example-raw,example-curated,example-graph,example-rag,Some(example-reports),Some(example-logs)),NeptuneConfig(neptune.example.invalid,8182,5000,Some(arn:aws:iam::123456789012:role/example-neptune-loader)),S3VectorsConfig(example-vectors,S3VectorsIndexes(researcher-profile-v1,collaboration-community-v1,paper-abstract-v1,collaboration-path-v1,topic-institution-summary-v1),Some(4097),Some(cosine)),EntityResolutionConfig(er-v1,0.93,0.35,0.65,0.93,64),GraphConfig(coauthor-v1,Vector(TimeWindow(2000,2005), TimeWindow(2006,2010))),BridgeConfig(approxBetweenness,64,10,42),RetrievalConfig(100,50,12000,fusion-v1),ModelsConfig(example-embedding-model,example-synthesis-model,example-verification-model),OperationsConfig(15000,2,8),SecretsConfig(modelEndpointSecretId=<set>, openSearchSecretId=<set>),Some(DynamoDbConfig(example-run-ledger,example-entity-link-cache,example-query-session,example-evidence-bundle,example-artifact-registry,example-researcher-metrics,example-researcher-resolution,example-researcher-uncertainty,example-component-membership,example-community-membership,example-bridges,example-coreness,example-path-evidence,example-edge-support,example-affiliation-edges,example-work-topic-links))))
+22:  private def violations(r: Either[Vector[Violation], ScholarChainConfig]): Vector[Violation] =
+23:    r.left.getOrElse(fail(s"expected violations, got: $r"))
+24:
+    at munit.Assertions.fail(Assertions.scala:297)
+    at munit.Assertions.fail$(Assertions.scala:20)
+    at munit.FunSuite.fail(FunSuite.scala:12)
+    at org.scholarchain.core.config.StorageLoadConfigSpec.violations$$anonfun$1(StorageLoadConfigSpec.scala:23)
+    at scala.util.Either$LeftProjection.getOrElse(Either.scala:570)
+    at org.scholarchain.core.config.StorageLoadConfigSpec.violations(StorageLoadConfigSpec.scala:23)
+    at org.scholarchain.core.config.StorageLoadConfigSpec.rejects(StorageLoadConfigSpec.scala:26)
+    at org.scholarchain.core.config.StorageLoadConfigSpec.$init$$$anonfun$22$$anonfun$2(StorageLoadConfigSpec.scala:389)
+    at org.scholarchain.core.config.StorageLoadConfigSpec.$init$$$anonfun$22$$anonfun$adapted$1(StorageLoadConfigSpec.scala:388)
+    at scala.collection.immutable.List.foreach(List.scala:323)
+    at org.scholarchain.core.config.StorageLoadConfigSpec.$init$$$anonfun$22(StorageLoadConfigSpec.scala:388)
+==> X org.scholarchain.core.config.StorageLoadConfigSpec.dimension and distanceMetric are set together or not at all 0.0s munit.FailException: modules/core/src/test/scala/org/scholarchain/core/config/StorageLoadConfigSpec.scala:23 expected violations, got: Right(ScholarChainConfig(config-v1,ApplicationConfig(dev,us-east-1,123456789012),StorageConfig(example-raw,example-curated,example-graph,example-rag,Some(example-reports),Some(example-logs)),NeptuneConfig(neptune.example.invalid,8182,5000,Some(arn:aws:iam::123456789012:role/example-neptune-loader)),S3VectorsConfig(example-vectors,S3VectorsIndexes(researcher-profile-v1,collaboration-community-v1,paper-abstract-v1,collaboration-path-v1,topic-institution-summary-v1),Some(1024),None),EntityResolutionConfig(er-v1,0.93,0.35,0.65,0.93,64),GraphConfig(coauthor-v1,Vector(TimeWindow(2000,2005), TimeWindow(2006,2010))),BridgeConfig(approxBetweenness,64,10,42),RetrievalConfig(100,50,12000,fusion-v1),ModelsConfig(example-embedding-model,example-synthesis-model,example-verification-model),OperationsConfig(15000,2,8),SecretsConfig(modelEndpointSecretId=<set>, openSearchSecretId=<set>),Some(DynamoDbConfig(example-run-ledger,example-entity-link-cache,example-query-session,example-evidence-bundle,example-artifact-registry,example-researcher-metrics,example-researcher-resolution,example-researcher-uncertainty,example-component-membership,example-community-membership,example-bridges,example-coreness,example-path-evidence,example-edge-support,example-affiliation-edges,example-work-topic-links))))
+22:  private def violations(r: Either[Vector[Violation], ScholarChainConfig]): Vector[Violation] =
+23:    r.left.getOrElse(fail(s"expected violations, got: $r"))
+24:
+    at munit.Assertions.fail(Assertions.scala:297)
+    at munit.Assertions.fail$(Assertions.scala:20)
+    at munit.FunSuite.fail(FunSuite.scala:12)
+    at org.scholarchain.core.config.StorageLoadConfigSpec.violations$$anonfun$1(StorageLoadConfigSpec.scala:23)
+    at scala.util.Either$LeftProjection.getOrElse(Either.scala:570)
+    at org.scholarchain.core.config.StorageLoadConfigSpec.violations(StorageLoadConfigSpec.scala:23)
+    at org.scholarchain.core.config.StorageLoadConfigSpec.rejects(StorageLoadConfigSpec.scala:26)
+    at org.scholarchain.core.config.StorageLoadConfigSpec.$init$$$anonfun$24(StorageLoadConfigSpec.scala:407)
+==> X org.scholarchain.core.config.StorageLoadConfigSpec.violations of the added values report every problem and never echo a rejected value 0.009s munit.ComparisonFailException: modules/core/src/test/scala/org/scholarchain/core/config/StorageLoadConfigSpec.scala:457
+456:      )
+457:    )
+458:    vs.foreach(v => assert(!v.toString.contains(sentinel), v.toString))
+values are not the same
+=> Obtained
+Set(
+  "storage.logsBucket",
+  "s3Vectors.dimension",
+  "s3Vectors.distanceMetric",
+  "dynamoDb.runLedger"
+)
+=> Diff (- expected, + obtained)
+-HashSet(
+-  "neptune.loaderRoleArn",
++Set(
++  "storage.logsBucket",
+   "s3Vectors.dimension",
+   "s3Vectors.distanceMetric",
+-  "dynamoDb.runLedger",
+-  "storage.logsBucket"
++  "dynamoDb.runLedger"
+ )
+    at munit.FunSuite.assertEquals(FunSuite.scala:12)
+    at org.scholarchain.core.config.StorageLoadConfigSpec.$init$$$anonfun$26(StorageLoadConfigSpec.scala:457)
+org.scholarchain.core.config.StorageLoadConfigSpec: finished 0.072s
+Test run org.scholarchain.core.config.StorageLoadConfigSpec finished: 5 failed, 0 ignored, 26 total 0.072s
+Test run org.scholarchain.core.config.HoconDocumentParserSpec started
+org.scholarchain.core.config.HoconDocumentParserSpec: finished 0.095s
+Test run org.scholarchain.core.config.HoconDocumentParserSpec finished: 0 failed, 0 ignored, 44 total 0.095s
+Test run org.scholarchain.core.config.SparkAnalyticsConfigSpec started
+org.scholarchain.core.config.SparkAnalyticsConfigSpec: finished 0.017s
+Test run org.scholarchain.core.config.SparkAnalyticsConfigSpec finished: 0 failed, 0 ignored, 17 total 0.017s
+Test run org.scholarchain.core.config.ConfigResolverSpec started
+org.scholarchain.core.config.ConfigResolverSpec: finished 0.044s
+Test run org.scholarchain.core.config.ConfigResolverSpec finished: 0 failed, 0 ignored, 49 total 0.044s
+[error] Failed: Total 167, Failed 5, Errors 0, Passed 162
+[error] Failed tests:
+[error] 	org.scholarchain.core.config.StorageLoadConfigSpec
+[error] (core / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 5 s, completed Nov 12, 2026, 3:19:09 AM
+SBT_EXIT=1

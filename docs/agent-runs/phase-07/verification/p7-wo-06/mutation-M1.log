@@ -1,0 +1,74 @@
+MUTATION ROUND M1 (P7ExportToLoaderSpec): m1a AUTHORED expected IDs with policy coauthor-v2; m1b edge-support count assertion inverted (count + 1); m1c first load PARTIAL (no embedder) before the 'second load writes nothing' check; m1d D1 test with .fail removed
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 5 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/tests/adversarial/target/scala-3.3.9/test-classes ...
+[info] done compiling
+08:58:22 WARN Utils: Your hostname, Kims-MacBook-Pro.local resolves to a loopback address: 127.0.0.1; using 10.0.0.90 instead (on interface en0)
+08:58:22 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+08:58:33 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+Test run [36morg.scholarchain.adversarial.storage.P7ExportToLoaderSpec[0m started
+[91m==> X [0m[91morg.scholarchain.adversarial.storage.P7ExportToLoaderSpec[0m.[91m1. every staged Neptune node and edge :ID equals the ID Spark wrote in Parquet[0m [90m20.377s[0m munit.ComparisonFailException: tests/adversarial/src/test/scala/org/scholarchain/adversarial/storage/P7ExportToLoaderSpec.scala:126
+125:    val expected = expectedFromParquet(run.policy)
+[7m126:    assertEquals(idMismatches(observed(rows), expected), Set.empty[String])[0m
+127:    // hand-derived sizes: 5 researchers (A-D and the u:Y singleton), 5 works, 3+2+3+1+2 = 11
+values are not the same
+[1m=> Obtained[0m
+HashSet(
+  "AUTHORED"
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Set()[0m
+[92m+HashSet([0m
+[92m+  "AUTHORED"[0m
+[92m+)[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.adversarial.storage.P7ExportToLoaderSpec.$init$$$anonfun$1[0m[1m([0m[1mP7ExportToLoaderSpec.scala[0m:[1m126[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.adversarial.storage.P7ExportToLoaderSpec[0m.[91m2. every loaded COAUTHORED_WITH edge has exactly jointPublicationCount edge-support items, all Work nodes[0m [90m0.132s[0m munit.ComparisonFailException: tests/adversarial/src/test/scala/org/scholarchain/adversarial/storage/P7ExportToLoaderSpec.scala:239
+238:      val recs = page.items.map(i => readJson[EdgeSupportRecord](i.string(Tables.Record).get))
+[7m239:      assertEquals(recs.size.toLong, count + 1, id)[0m
+240:      assertEquals(recs.map(_.workId).toSet, parquetSupport(id).map(_.workId).toSet, id)
+coedge-v1:b890f5ba9a2c5741bddc17a47667d5b9
+[1m=> Obtained[0m
+1
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-2[0m
+[92m+1[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.adversarial.storage.P7ExportToLoaderSpec.$init$$$anonfun$4$$anonfun$3[0m[1m([0m[1mP7ExportToLoaderSpec.scala[0m:[1m239[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.adversarial.storage.P7ExportToLoaderSpec.$init$$$anonfun$4[0m[1m([0m[1mP7ExportToLoaderSpec.scala[0m:[1m231[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.adversarial.storage.P7ExportToLoaderSpec[0m.[91m3. a second load of the completed export writes nothing and makes no Neptune call[0m [90m0.141s[0m munit.ComparisonFailException: tests/adversarial/src/test/scala/org/scholarchain/adversarial/storage/P7ExportToLoaderSpec.scala:326
+325:    val again = loaderOf(f, id = "adv-loader-2").load(run.location, x.inputs)
+[7m326:    assertEquals(again.status, RunStatus.ALREADY_LOADED)[0m
+327:    assertEquals(again.refusal, None)
+values are not the same
+[1m=> Obtained[0m
+COMPLETED()
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-ALREADY_LOADED()[0m
+[92m+COMPLETED()[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.adversarial.storage.P7ExportToLoaderSpec.$init$$$anonfun$9[0m[1m([0m[1mP7ExportToLoaderSpec.scala[0m:[1m326[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.adversarial.storage.P7ExportToLoaderSpec[0m.[91m3. after a PARTIAL pass, a changed table for the same run ID never reaches the graph[0m [90m0.249s[0m munit.ComparisonFailException: tests/adversarial/src/test/scala/org/scholarchain/adversarial/storage/P7ExportToLoaderSpec.scala:505
+504:      s"a new graph load was submitted: ${p2.status} ${p2.refusal}"
+[7m505:    )[0m
+506:    assertEquals(f.graph.loaded, loaded)
+a new graph load was submitted: COMPLETED None
+[1m=> Obtained[0m
+3
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-2[0m
+[92m+3[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.adversarial.storage.P7ExportToLoaderSpec.$init$$$anonfun$18[0m[1m([0m[1mP7ExportToLoaderSpec.scala[0m:[1m505[0m[1m)[0m
+[32morg.scholarchain.adversarial.storage.P7ExportToLoaderSpec[0m: finished [90m23.795s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7ExportToLoaderSpec[0m finished: [91m4 failed[0m, 0 ignored, 19 total [90m23.8s[0m
+[error] Failed: Total 19, Failed 4, Errors 0, Passed 15
+[error] Failed tests:
+[error] 	org.scholarchain.adversarial.storage.P7ExportToLoaderSpec
+[error] (adversarial / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 28 s, completed Nov 12, 2026, 8:58:45 AM
+SBT_EXIT=1

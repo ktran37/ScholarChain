@@ -1,0 +1,81 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] scalafmt: Formatting 1 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1/modules/storage-api)...
+[info] scalafmt: Formatting 1 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1/modules/storage-api)...
+[info] scalafmt: Reformatted 1 Scala sources
+[success] Total time: 1 s, completed Nov 12, 2026, 7:51:25 AM
+[info] scalafmt: Formatting 10 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1/modules/storage)...
+[info] scalafmt: Formatting 10 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1/modules/storage)...
+[info] scalafmt: Reformatted 7 Scala sources
+[info] scalafmt: Reformatted 4 Scala sources
+[success] Total time: 1 s, completed Nov 12, 2026, 7:51:26 AM
+[info] compiling 1 Scala source to /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage-api/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 1 Scala source to /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage-api/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.storage.api.StorageApiSpec[0m started
+[32morg.scholarchain.storage.api.StorageApiSpec[0m: finished [90m0.071s[0m
+Test run [36morg.scholarchain.storage.api.StorageApiSpec[0m finished: 0 failed, 0 ignored, 17 total [90m0.078s[0m
+[info] Passed: Total 17, Failed 0, Errors 0, Passed 17
+[success] Total time: 3 s, completed Nov 12, 2026, 7:51:29 AM
+[info] compiling 7 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 13 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.storage.load.RefusalSpec[0m started
+[32morg.scholarchain.storage.load.RefusalSpec[0m: finished [90m2.015s[0m
+Test run [36morg.scholarchain.storage.load.RefusalSpec[0m finished: 0 failed, 0 ignored, 24 total [90m2.021s[0m
+Test run [36morg.scholarchain.storage.load.DynamoLoadSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.DynamoLoadSpec[0m.[91ma run with a failed table is PARTIAL, records the rejections, and a later load resumes it[0m [90m0.189s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/DynamoLoadSpec.scala:230
+229:    // Neptune phase (both sets already LOADED, nothing submitted) and before coreness, the release.
+[7m230:    assertEquals(g.mutations - before, 207 + 5)[0m
+231:    assertEquals(healed.graph.requests.size, 2, "no Neptune load submitted again")
+values are not the same
+[1m=> Obtained[0m
+214
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-212[0m
+[92m+214[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.DynamoLoadSpec.$init$$$anonfun$11[0m[1m([0m[1mDynamoLoadSpec.scala[0m:[1m230[0m[1m)[0m
+[32morg.scholarchain.storage.load.DynamoLoadSpec[0m: finished [90m0.541s[0m
+Test run [36morg.scholarchain.storage.load.DynamoLoadSpec[0m finished: [91m1 failed[0m, 0 ignored, 17 total [90m0.541s[0m
+Test run [36morg.scholarchain.storage.load.PortContractSpec[0m started
+[32morg.scholarchain.storage.load.PortContractSpec[0m: finished [90m0.023s[0m
+Test run [36morg.scholarchain.storage.load.PortContractSpec[0m finished: 0 failed, 0 ignored, 13 total [90m0.023s[0m
+Test run [36morg.scholarchain.storage.load.NeptuneStatusSpec[0m started
+[32morg.scholarchain.storage.load.NeptuneStatusSpec[0m: finished [90m0.92s[0m
+Test run [36morg.scholarchain.storage.load.NeptuneStatusSpec[0m finished: 0 failed, 0 ignored, 7 total [90m0.921s[0m
+Test run [36morg.scholarchain.storage.load.ActivationSpec[0m started
+[32morg.scholarchain.storage.load.ActivationSpec[0m: finished [90m1.16s[0m
+Test run [36morg.scholarchain.storage.load.ActivationSpec[0m finished: 0 failed, 0 ignored, 8 total [90m1.16s[0m
+Test run [36morg.scholarchain.storage.load.VectorLoadSpec[0m started
+[32morg.scholarchain.storage.load.VectorLoadSpec[0m: finished [90m0.666s[0m
+Test run [36morg.scholarchain.storage.load.VectorLoadSpec[0m finished: 0 failed, 0 ignored, 18 total [90m0.666s[0m
+Test run [36morg.scholarchain.storage.load.LoadGuardSpec[0m started
+[32morg.scholarchain.storage.load.LoadGuardSpec[0m: finished [90m1.212s[0m
+Test run [36morg.scholarchain.storage.load.LoadGuardSpec[0m finished: 0 failed, 0 ignored, 21 total [90m1.212s[0m
+Test run [36morg.scholarchain.storage.load.SerializationSpec[0m started
+[32morg.scholarchain.storage.load.SerializationSpec[0m: finished [90m0.313s[0m
+Test run [36morg.scholarchain.storage.load.SerializationSpec[0m finished: 0 failed, 0 ignored, 4 total [90m0.313s[0m
+Test run [36morg.scholarchain.storage.load.RealSampleSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.RealSampleSpec[0m.[91mfinding 7: a registry write that fails leaves the run PARTIAL, never COMPLETED; it resumes[0m [90m0.055s[0m munit.FailException: modules/storage/src/test/scala/org/scholarchain/storage/load/RealSampleSpec.scala:97
+96:    assertEquals(r.status, RunStatus.PARTIAL)
+[7m97:    assert(r.refusal.exists(_.startsWith("report not stored")), r.refusal)[0m
+98:    assertEquals(
+Some(
+  value = "STORAGE_FAILURE at ArtifactRegistry graph-writer: invalid request: table test-ArtifactRegistry refuses writes"
+)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RealSampleSpec.$init$$$anonfun$3[0m[1m([0m[1mRealSampleSpec.scala[0m:[1m97[0m[1m)[0m
+[32morg.scholarchain.storage.load.RealSampleSpec[0m: finished [90m1.51s[0m
+Test run [36morg.scholarchain.storage.load.RealSampleSpec[0m finished: [91m1 failed[0m, 0 ignored, 18 total [90m1.511s[0m
+[error] Failed: Total 130, Failed 2, Errors 0, Passed 128
+[error] Failed tests:
+[error] 	org.scholarchain.storage.load.DynamoLoadSpec
+[error] 	org.scholarchain.storage.load.RealSampleSpec
+[error] (storage / Test / test) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 12 s, completed Nov 12, 2026, 7:51:41 AM

@@ -10,7 +10,11 @@ Scala 3 has no Spark product encoders.
 Status: jobs 1 to 11 (P6-WO-02 to P6-WO-04): canonical tables, coauthorship graph, statistics,
 graph analytics, fact-only semantic summaries, partitioned Parquet export, load and run manifests,
 the local (`LocalRun`) and cluster (`SparkAnalyticsMain`) entry points, and a determinism double
-run. Every exported table is a core contract written through `Contracts.write`.
+run. Every exported table is a core contract written through `Contracts.write`. Phase 7
+(P7-WO-02): job 12 (`LoaderEdgesJob`, HAS_TOPIC and AFFILIATED_WITH tables) and job 13
+(`LoaderExport`, loader-ready Neptune openCypher CSV and JSON-lines files); repair 02 step B:
+graph-backed AFFILIATED_WITH joins with the join basis on every edge, HAS_TOPIC on the
+representative work; see "Phase 7: loader-ready exports".
 
 ## Partitioning and shuffle boundaries per job
 
@@ -93,6 +97,68 @@ The invariant checks add a `subtractByKey` (narrow, co-partitioned), plus `reduc
   - `sortWithinPartitions` is local;
   - the write is local;
   - the read-back count and the two record digests are one Spark job each, folding to one row.
+
+### Jobs 12 and 13 (Phase 7, P7-WO-02)
+
+Every keyed shuffle of job 12 names `RunContext.partitioner` (`partitions.graph`); job 13 uses
+`HashPartitioner(partitions.output)` for the files and `RunContext.partitioner` for its checks.
+Nothing is broadcast; only the graph policy, the identity policy and the export paths are captured
+in closures.
+
+- Job 12 reads `<run>/work-topic-links/` and `<run>/enrichment/` like the other exports (no
+  shuffle; `Contracts.read`, `SCHEMA_INVALID` rows for a `Left`). Then:
+
+| Step | Operation | Partition key | Why |
+|---|---|---|---|
+| 12.1 | `leftOuterJoin` links with the `work-resolution` table | work ID | drop links whose work is not a Work node; find the representative work |
+| 12.2 | `leftOuterJoin` with the `topics` table | topic ID | drop links whose topic is not a Topic node |
+| 12.3 | `groupByKey` | HAS_TOPIC `:ID` | de-duplicate (a link on its own work first, then the smallest canonical JSON) |
+| 12.4 | `groupByKey` enrichments | `<source>/<sourceAuthorId>` | one record per enrichment key |
+| 12.5 | `join` canonical-ID candidates with the researchers | researcher ID | rule 1 |
+| 12.6 | `join` the author IDs carried by positions of the `works` table with the enrichment keys | author key | graph positions carrying an enrichment author ID |
+| 12.7 | `cogroup` with job 1's `mentions` and the `authored` rows | mention ID | job 1's state and AUTHORED row of each such position |
+| 12.8 | `join` decisions with links, `aggregateByKey` (`AcceptedLinks.perLink`), then `leftOuterJoin` | decision ID, link ID | the ACCEPTED decisions behind the position's link |
+| 12.9 | `leftOuterJoin` with the researcher resolutions | researcher ID | the target must be an exported LINKED node; `graphMapping` |
+| 12.10 | `union`, `groupByKey` candidates; `leftOuterJoin` with the enrichments | author key | `chooseJoin`: unmatched, ambiguous or joined, with the join basis |
+| 12.11 | `leftOuterJoin` institution references with the Institution IDs, then with the `externalIds` mapping (`distinct`, `groupByKey`) | institution reference | endpoint, direct or by external ID |
+| 12.12 | `reduceByKey` | (researcher, institution, pointer) | one edge per asserting record and institution |
+| 12.13 | invariants: `reduceByKey` by `:ID`; `leftOuterJoin` by work, researcher and institution; `cogroup` by mention and `leftOuterJoin` by link (MENTION_MAPPING cross-check) | edge ID, work ID, endpoint ID, mention ID, link ID | uniqueness, representative work, endpoints, join basis |
+
+  Hot keys: a prolific researcher in 12.9 and a large institution in 12.11 (bounded by its
+  references); an enrichment author in 12.10 groups the graph positions carrying its ID (at most
+  its publication count). Persisted (`MEMORY_AND_DISK`): the links, the de-duplication groups and
+  their outcomes, the enrichments, the position outcomes, the author outcomes, the joined authors,
+  the references, the resolved references, the built edges and the MENTION_MAPPING edges.
+- Job 13, per table:
+  - `repartitionAndSortWithinPartitions(HashPartitioner(partitions.output))` keyed by the CSV `:ID`
+    (or the JSON line) is one shuffle; within a partition rows are sorted by that key. Keying by
+    `:ID` puts every row of one `:ID` in one part file, so the per-file check also proves `:ID`
+    unique across the part files of a layout;
+  - `mapPartitions` prepends the layout header (local), `saveAsTextFile` writes `part-NNNNN`
+    (Hadoop output committer, no overwrite), then the parts are renamed to `.csv` or `.jsonl`;
+  - the file check is one task per part file (`parallelize` of the file list): read the bytes,
+    `NeptuneCsv.validateFile(layout, bytes, graph policy)`, one result row per file (bounded by
+    `partitions.output`, counted and summed through `Ledger`);
+  - the key check parses every part file again (one task per file) and compares the keys with the
+    source records' keys: `reduceByKey` and `fullOuterJoin` by key on
+    `HashPartitioner(partitions.output)` (one shuffle each side);
+  - the COAUTHORED_WITH support check: `distinct` of the edge-support (edge ID, work) pairs and a
+    `subtractByKey` against the CSV rows' (`:ID`, representative work) pairs;
+  - the record digests fold to one row each.
+  Memory (review round 4 finding 7): one task holds ONE whole part file at a time, never more, in
+  each of these per-file reads:
+  - `validateFile` (`LoaderExport.checkFiles`): the file's bytes (`readAllBytes`) and what the
+    check parses from them;
+  - `csvRecords` (`LoaderExport.csvRecords`): the bytes, the decoded text and the whole file parsed
+    into a `Vector` of records before the first one is emitted. It runs once for the key check,
+    once for the record-digest read-back (`ParquetExport.readJson` of a CSV table) and, for
+    COAUTHORED_WITH only, once more for the support check. With `validateFile` that is 3 full reads
+    per CSV part file (4 for COAUTHORED_WITH);
+  - the content hash is a streamed sha256 on the driver (`ParquetExport.sha256`, 64 KiB buffer),
+    one more sequential read per file in constant memory.
+  So the largest part file, about the table size over `partitions.output`, must fit in one
+  executor task about three times over (bytes, text, parsed records); raise `partitions.output`
+  for large tables.
 
 ### Skew and memory
 
@@ -533,7 +599,47 @@ build already forks tests with the Java 17 `--add-opens` options.
   - strict cluster flags.
 - `InputFixture` builds fixtures from author labels: `A` is a LINKED person; `u:`, `c:`, `s:` and
   `n:` give UNRESOLVED, CONFLICTED, SINGLETON and no link; `r:` gives LINKED without an ACCEPTED
-  decision. It writes both run directories with `Contracts.write`.
+  decision. It writes both run directories with `Contracts.write`. Since P7-WO-02 it also writes
+  topics, institutions, `work-topic-links` and `enrichment` (empty unless a test adds them),
+  mention `externalIds`, and links for the positions of a non-selected copy (`linkOtherCopy`).
+- `LoaderEdgesSpec` (P7-WO-02 and repair 02 step B, job 12), with hand-derived expectations:
+  - HAS_TOPIC: 13 links, 7 kept (two sources of one pair stay two links; one moved from a
+    non-representative merged record to its representative), 1 on an unexported work, 1 on an
+    unexported topic, 3 duplicates (identical, same key with another score, and a moved copy of
+    the representative's own link, dropped although its JSON is smaller), 1 derived; the kept
+    links keep their own provenance; move counters; the representative-work invariant;
+  - AFFILIATED_WITH end to end: joins by canonical ID only (E), canonical ID with precedence over
+    the author's own mention (A), and graph mention mappings (B on two works, K on the
+    representative of a merged work); unmatched: an UNRESOLVED position with its AUTHORED row
+    (u:X), mentions only on a non-selected copy, a canonical ID that is no node, F1, a position on
+    the non-representative merged record, LINKED without an ACCEPTED decision (r:), no link (n:);
+    ambiguous: one author ID on two people, and a canonical ID carried by another researcher's
+    mention; a duplicate enrichment key; an institution matched by external ID, an unmatched and an
+    ambiguous one; counters by mention outcome, rules and basis; invariants; 0 `RESEARCHER_RECORD`;
+  - the join basis of every edge: CANONICAL_ID with no join fields; MENTION_MAPPING names the
+    smallest mention, equal to job 1's state (LINKED, link, ACCEPTED decisions) with an AUTHORED
+    row from the researcher; the in-run cross-check ran;
+  - on crafted inputs: `graphMapping` refuses each failing check on its own with its reason (15
+    cases), including a non-LINKED position as job 1 writes it; `chooseJoin` (unmatched, two kinds
+    of ambiguity, precedence, smallest mention in any order); `mentionMappingViolations` (each of
+    9 failing edges flagged, a correct edge not; P7-WO-02b: an edge naming a LINKED mention of the
+    same researcher whose Work position does not carry the author ID, carries another value,
+    sits on another work than job 1's state, or carries it under another source, and an edge with
+    no source, each flagged `|authorId`; the correct edge not);
+  - end to end (P7-WO-02b): a producer bug that names B's other LINKED mention, with that
+    mention's own link, its ACCEPTED decisions and its AUTHORED row, fails the check with one
+    `|authorId` violation, and as a ledger invariant gives an `InvariantFailure` with count 1; the
+    correct run's edge passes.
+- `LoaderExportSpec` (P7-WO-02, job 13) runs `AnalyticsRunner.execute` twice on one fixture with
+  `partitions.output = 2`: same run ID, equal record digests (every table) and content hashes (CSV
+  and JSON lines); every part file starts with its header and passes `NeptuneCsv.validateFile`;
+  CSV IDs equal the Parquet IDs for all 10 layouts; AUTHORED `:ID` equals `authoredEdgeId` with
+  the manifest policy and (`:START_ID`, `:END_ID`, mentionId) equal the Parquet rows;
+  COAUTHORED_WITH pointers resolve to edge-support rows; PUBLISHED_IN IDs equal the Phase 6 inline
+  formula; JSON-lines copies equal the Parquet records and the evidence tables are keyed by edge
+  ID; load-manifest entry counts per (target, format), layout version, disjoint paths and content
+  hashes; quoting (comma, edge spaces, inner quotes); a CSV with two rows of one `:ID` fails the
+  write.
 
 ## Job 10, semantic-context preparation (`SemanticSummariesJob`)
 
@@ -638,10 +744,16 @@ schema version. Phase 7 (`storage-engineer`) consumes it and may refine the mapp
 
 | Target | Entries | Why |
 |---|---|---|
-| `NEPTUNE` | vertex labels `Researcher`, `Work`, `Venue`, `Topic`, `Institution`; edge labels `AUTHORED`, `PUBLISHED_IN`, `COAUTHORED_WITH` (per window) | the property graph that path and neighbour queries traverse |
-| `DYNAMODB` | `researcher-metrics`, `researcher-resolution`, `researcher-uncertainty`, `component-membership`, `community-membership`, `bridges`, `coreness`, `path-evidence`, `edge-support` | per-key lookups the runtime answers from: a researcher's values in a window, a path's evidence, and the support set behind `edge-support/<edgeId>` |
+| `NEPTUNE` | vertex labels `Researcher`, `Work`, `Venue`, `Topic`, `Institution`; edge labels `AUTHORED`, `PUBLISHED_IN`, `COAUTHORED_WITH` (per window), `HAS_TOPIC`, `AFFILIATED_WITH` (P7-WO-02) | the property graph that path and neighbour queries traverse |
+| `DYNAMODB` | `researcher-metrics`, `researcher-resolution`, `researcher-uncertainty`, `component-membership`, `community-membership`, `bridges`, `coreness`, `path-evidence`, `edge-support`, `affiliation-edges`, `work-topic-links` (P7-WO-02) | per-key lookups the runtime answers from: a researcher's values in a window, a path's evidence, the support set behind `edge-support/<edgeId>`, and the evidence record behind a HAS_TOPIC or AFFILIATED_WITH edge, keyed by edge ID |
 | `S3_VECTORS` | `semantic-summaries` | the only text to embed |
-| `S3` | every table | the curated analytical and audit copy (Athena) |
+| `S3` | every Parquet and pass-through table | the curated analytical and audit copy (Athena) |
+
+Since P7-WO-02 every NEPTUNE, DYNAMODB and S3_VECTORS entry is listed twice: the PARQUET entry (as
+in Phase 6, kept) and a loader-format entry of the same target and name, CSV
+(`neptune-opencypher-csv-v1`, path `<run>/neptune/<layout>`) for NEPTUNE and JSON_LINES (the
+record's own schema version, path `<run>/jsonl/<table>`) for DYNAMODB and S3_VECTORS. Order: the
+PARQUET target entries, then the loader entries, then S3. See "Phase 7: loader-ready exports".
 
 ### Run manifest (`_run-manifest.json`, core `SparkRunManifest`)
 
@@ -695,6 +807,223 @@ Sidecars:
   `complete`, and `outputFiles` (data files actually written per table); no timings;
 - `_lineage/<table>.txt`: the RDD lineage (`toDebugString`) of each exported table, which is the
   stage DAG with its `ShuffledRDD` and `CoGroupedRDD` boundaries.
+
+## Phase 7: loader-ready exports (P7-WO-02)
+
+Human decision (Phase 7 run status, 2026-11-12): Spark writes the loader files, so storage needs no
+Parquet or Hadoop jar. No new library: the CSV layout, row renderers, parser and file check are core
+`NeptuneCsv` (`neptune-opencypher-csv-v1`); records are written by core `Contracts`.
+
+### Job 12, HAS_TOPIC and AFFILIATED_WITH (`LoaderEdgesJob`, `spark-loader-edges/2`)
+
+Version 2 (repair 02 step B, 2026-11-12) replaced version 1's join rule 2 (which read links on
+every all-source record) with the graph-backed rule below, records the join basis on every
+AUTHOR_ENRICHMENT edge, and moves HAS_TOPIC links to the representative work. The rule version is
+not part of the run ID.
+
+Inputs: the Hadoop exports `work-topic-links` (core `WorkTopicLink`) and `enrichment` (core
+`AuthorEnrichment`), both required (a run directory without them is an input error), plus job 1's
+tables (`works`, `work-resolution`, `researchers`, `researcher-resolution`, `authored`, the
+`mentions` states, `topics`, `institutions`) and the resolver links and decisions (only to
+recompute the ACCEPTED decisions per link, `AcceptedLinks.perLink`). Outputs (Parquet,
+unpartitioned unless noted):
+
+| Table | Records | Notes |
+|---|---|---|
+| `work-topic-links` | Hadoop `WorkTopicLink`s; only `workId` changes, for a link moved to the representative work | one per HAS_TOPIC `:ID` = `StableIds.hasTopicEdgeId(workId, topicId, provenance.sourceDataset, graph policy)` |
+| `affiliation-edges` | core `AffiliationEdge` (`affiliation-edge-v1`) | `edgeId` = `StableIds.affiliatedWithEdgeId(researcher, institution, sourceEvidence pointer, graph policy)` |
+| `loader-drop-records` | core `DropRecord`, partitioned by `drop_category` | job 12's drops, kept apart so the Phase 6 `drop-records` table is unchanged |
+
+HAS_TOPIC rules: a link on a work that is not a Work node (`POLICY/HAS_TOPIC_WORK_NOT_EXPORTED`) or
+a topic that is not a Topic node (`INTEGRITY/HAS_TOPIC_TOPIC_NOT_EXPORTED`), a link with source
+`derived` (`INTEGRITY/HAS_TOPIC_SOURCE_DERIVED`), and every copy of a duplicated `:ID` but one
+(`INTEGRITY/DUPLICATE_WORK_TOPIC_LINK`) are dropped. A link on a non-representative record of a
+merged work moves to the representative work (`WorkResolutionRecord.representativeWorkId`; review
+round 4 finding 9), because only the representative has AUTHORED edges, so researcher -> AUTHORED
+-> Work -> HAS_TOPIC reaches it. Only `workId` changes: the source dataset and the whole Hadoop
+provenance are kept (its `sourceRecordId` still names the original record; never `derived`). The
+`:ID` is computed after the move, so a moved link that repeats one of the representative's own
+links is a duplicate: the link on its own work is kept before a moved one, then the smallest
+canonical JSON; the drop record's key and detail name the original work. Counters `hasTopic/moved`,
+`hasTopic/movedExported`, `hasTopic/movedDuplicates`.
+
+AFFILIATED_WITH join rule (human decision of 2026-11-12, "Graph-backed only"; existing identity
+decisions only, no new merge, no new match rule). An enrichment author `(source, sourceAuthorId)`
+joins researcher R when:
+
+1. R's canonical ID is that author ID (core `AffiliationEdge.canonicalResearcherId`:
+   `openalex:<A...>`, OpenAlex only) and R is a researcher node; or
+2. a position of a Work record of the graph (the `works` table) carries the author ID
+   (`externalIds(<source id>)`) and job 1 put its mapping in the graph (`LoaderEdgesJob.graphMapping`
+   on its `MentionState`): it has a node, no reject reason, status LINKED, no link issue (so job 1's
+   four link checks, F1 and the node-ID collision rule held), a link whose decisions are exactly its
+   ACCEPTED decisions of the run, an AUTHORED row of that mention and work to the node, and the
+   node is a LINKED researcher.
+
+So a position that job 1 did not map never joins: a non-representative record of a merged work, a
+singleton (no link, UNRESOLVED, CONFLICTED, SINGLETON; job 1 keeps their link ID, the link's
+decisions of any outcome and an AUTHORED row to the provisional node, so the status and the
+ACCEPTED-decision checks are both needed), an F1 or collision reject, and any record that is not a
+Work node (the version 1 path through non-selected all-source records is removed). No researcher:
+`POLICY/ENRICHMENT_AUTHOR_UNMATCHED`; several (two mappings, or a canonical ID and a mapping to
+another researcher): `POLICY/ENRICHMENT_AUTHOR_AMBIGUOUS`; a repeated enrichment key:
+`INTEGRITY/DUPLICATE_ENRICHMENT_KEY`.
+
+Join basis (human decision "Yes, record it"; core `AffiliationEdge.researcherJoin`, `joinMentionId`,
+`joinLinkId`, `joinDecisionIds`, also columns of the AFFILIATED_WITH CSV): `CANONICAL_ID` when rule 1
+reaches the researcher (precedence; no mention, link or decision); otherwise `MENTION_MAPPING` with
+the graph mapping of the smallest mention ID (`LoaderEdgesJob.chooseJoin`): the mention
+(`AuthorshipRecord.mentionId`), its canonical link (`MentionState.linkId`) and that link's ACCEPTED
+decisions (`MentionState.decisionIds`). `RESEARCHER_RECORD` edges carry no join.
+
+Institution endpoint: an exported Institution ID, else the one exported institution whose
+`externalIds(<ns>)` equals the reference's value (`<ns>:<value>`); none:
+`POLICY/AFFILIATION_INSTITUTION_UNMATCHED`; several: `POLICY/AFFILIATION_INSTITUTION_AMBIGUOUS`. Two
+references of one enrichment that resolve to one institution give one edge (flags or-ed, years
+united). `RESEARCHER_RECORD` edges come from distinct `CanonicalResearcher.affiliationIds`; job 1
+fills none, so there are 0 today.
+
+Counters (job `loader-edges`): `records/work-topic-links`, `records/enrichment`, `hasTopic`,
+`hasTopic/moved`, `hasTopic/movedExported`, `hasTopic/movedDuplicates`, `enrichmentAuthors`,
+`authorMentions` (graph positions carrying an enrichment author ID), `authorMentions/<outcome>`
+(`MAPPED` or the first failing check: `NO_GRAPH_NODE`, `POSITION_REJECTED`, `NOT_LINKED`,
+`LINK_NOT_USED`, `NO_LINK`, `DECISIONS_NOT_ACCEPTED`, `NO_AUTHORED_ROW`, `TARGET_NOT_LINKED`),
+`authorsJoined`, `authorsJoined/<rules>` (`canonical`, `mentionMapping`, joined with `+`: the
+rules that reach the author's one researcher), `authorsJoined/basis/<CANONICAL_ID|MENTION_MAPPING>`
+(the basis recorded), `institutionReferences`, `institutions/direct`, `institutions/externalId`,
+`institutions/<drop reason>`, `affiliatedWith`, `affiliatedWith/<basis>`,
+`affiliatedWith/join/<researcherJoin>`, `affiliatedWith/mentionMappingChecked`. Invariants (6): one
+exported link per HAS_TOPIC `:ID`; a HAS_TOPIC work is the representative record of its work; one
+AFFILIATED_WITH edge per edge ID; AFFILIATED_WITH endpoints are exported researcher and institution
+nodes; every AUTHOR_ENRICHMENT edge records its join basis; every MENTION_MAPPING edge is
+cross-checked (`LoaderEdgesJob.mentionMappingViolations`): `joinMentionId` has an AUTHORED row from
+the edge's researcher (the CSV `:START_ID`), job 1 mapped that mention LINKED to it through
+`joinLinkId`, `joinDecisionIds` are exactly that link's ACCEPTED decisions of the run, and
+(P7-WO-02b, human decision "Spark checks it") the Work position that `joinMentionId` names (the
+`works` table's author position, keyed by mention ID and the work ID of job 1's LINKED state, as
+rule 2 keys it; `LoaderEdgesJob.authorPositions`) carries `externalIds(source.id) ==
+sourceAuthorId` (violation key `<edgeId>|authorId`). A violation is counted in
+`invariantsChecked` and listed in `invariantFailures`, so the storage loader refuses the run. No
+`works` export is needed for this. The run manifest's known limitations state the job's counts.
+
+Drop categories: `HAS_TOPIC_WORK_NOT_EXPORTED` is POLICY (by design a link on a work that Phase 4
+did not select is not exported) and `HAS_TOPIC_TOPIC_NOT_EXPORTED` is INTEGRITY (every topic a
+link names should be in the Hadoop `topics` export); kept as they are (review round 4 finding 12,
+optional, not changed).
+
+### Job 13, loader files (`LoaderExport`, `spark-loader-export/1`)
+
+| Files | Path | Format and schema version | Rows |
+|---|---|---|---|
+| Neptune openCypher CSV, one file set per layout (10) | `<run>/neptune/<layout>/part-NNNNN.csv` | `CSV`, `neptune-opencypher-csv-v1`; header `layout.headerLine` first in EVERY part file | rendered only by the core row functions: `researcherRow`, `workRow`, `venueRow`, `institutionRow`, `topicRow`, `authoredRow(a, graph policy)`, `publishedInRow`, `coauthoredWithRow`, `hasTopicRow(l, graph policy)`, `affiliatedWithRow` |
+| JSON lines, one per DYNAMODB or S3_VECTORS table (12) | `<run>/jsonl/<table>/part-NNNNN.jsonl` | `JSON_LINES`, the record's schema version | the table's `Contracts.write` lines |
+
+The CSV row sources are the Parquet tables `researchers`, `works`, `venues`, `institutions`,
+`topics`, `authored`, `published-in`, `coauthor-edges`, `work-topic-links`, `affiliation-edges`, so
+every CSV `:ID` is the ID Spark writes in Parquet (AUTHORED: `StableIds.authoredEdgeId` with the
+run's graph policy, one per mention). PUBLISHED_IN IDs now come from `StableIds.publishedInEdgeId`
+(review P7-WO-01 round 1 finding 7), equal to the Phase 6 inline formula.
+
+Checks (job `loader-export`; each is an invariant in the run manifest):
+
+- every CSV part file passes `NeptuneCsv.validateFile(layout, bytes, graph policy)` on its
+  executor; a failing file FAILS THE RUN before `_SUCCESS`;
+- the records counted by the file check equal the rows rendered;
+- the keys read back from the files equal the source records' keys: `:ID` for nodes; (`:ID`,
+  `:START_ID`, `:END_ID`) for edges, plus `mentionId` for AUTHORED;
+- COAUTHORED_WITH: `representativeWorkIdsRef` is `edge-support/<:ID>` and `edge-support` holds
+  every (`:ID`, representative work);
+- every JSON-lines table has the record digest of its Parquet table.
+
+`ParquetExport.readJson` reads a CSV table back as one header-to-value JSON object per data record
+(headers left out), so record digests and record counts work for every format.
+
+Proposed DynamoDB keys for the evidence records (storage-engineer defines the tables in P7-WO-05):
+
+- `affiliation-edges`: partition key `edgeId` (S) = the AFFILIATED_WITH `:ID`; the record also
+  holds `sourceEvidence` (`author-enrichment/<source>/<author>`), `source`, `sourceAuthorId`,
+  `years` and `provenance.inputPath` (the enrichment export);
+- `work-topic-links`: partition key `edgeId` (S) = the HAS_TOPIC `:ID`, which the loader computes
+  as `StableIds.hasTopicEdgeId(workId, topicId, provenance.sourceDataset,
+  LoadManifest.graphPolicyVersion)` (the record has no ID field; tests show the computed keys equal
+  the CSV `:ID` set and are unique).
+
+### Real-sample run (P7-WO-02, 2026-11-12; `spark-loader-edges/1`, superseded)
+
+Kept as history: version 1 of job 12, whose join rule 2 also used links on non-selected records
+(replaced in repair 02 step B; see the next section for the current results). The Phase 6
+reproduction command ("Local sample run"; Hadoop run `run-b0a79192...`, resolver run
+`run-0109b636...`, the two sample configuration documents, `local[4]`), into the new output roots
+`modules/spark/target/p7-wo-02/sample-run` and `.../sample-run-2` (logs and comparisons in the same
+directory, not committed):
+
+- run ID `run-9e35908d2405e70f02d7e11b7fb56137` and configHash `sha256:8cca54b5...` as in Phase 6;
+  57 tables (32 Phase 6, 3 Parquet from job 12, 10 CSV, 12 JSON lines); 79 load-manifest entries
+  (NEPTUNE 10 PARQUET + 10 CSV, DYNAMODB 11 + 11 JSON_LINES, S3_VECTORS 1 + 1, S3 32 PARQUET + 3
+  JSON_LINES); 106 invariants, 0 failures;
+- every Phase 6 `recordDigest` (32 tables, `published-in` included) equals the Phase 6 r11 and
+  gate-r4 digests;
+- CSV records: Researcher 205, Work 86, Venue 33, Topic 101, Institution 239, AUTHORED 220,
+  PUBLISHED_IN 68, COAUTHORED_WITH 360, HAS_TOPIC 120, AFFILIATED_WITH 142;
+- job 12: 120 of 120 work-topic links exported (0 dropped); 30 enrichment authors, 19 joined (by
+  canonical ID 4, of which 2 also by a selected-record link and 2 also by an other-record link;
+  selected-record links only 4; other-record links only 11), 11 unmatched, 0 ambiguous; 142
+  institution references, all exported Institution IDs; 142 AFFILIATED_WITH edges (19
+  researchers, 110 institutions), 0 `RESEARCHER_RECORD`;
+- second run: every record digest of the 57 tables and every CSV and JSON-lines content hash are
+  equal; only Parquet content hashes differ (the known footer caveat).
+
+### Real-sample run after repair 02 step B (`spark-loader-edges/2`, 2026-11-12)
+
+Same command, output roots `modules/spark/target/p7-wo-02-r2/sample-run` and `.../sample-run-2`
+(logs and `sample-run-compare.txt` in the same directory, not committed):
+
+- run ID `run-9e35908d2405e70f02d7e11b7fb56137` and configHash `sha256:8cca54b5...` unchanged; 57
+  tables; 79 load-manifest entries (same targets and formats); 109 invariants, 0 failures;
+- every Phase 6 `recordDigest` (32 tables) equals the r11 and gate-r4 digests; against the
+  P7-WO-02 run only `affiliation-edges`, `jsonl/affiliation-edges`, `neptune/AFFILIATED_WITH`
+  and `loader-drop-records` differ;
+- HAS_TOPIC: 120 of 120 links exported, 0 moved (the sample has no merged work,
+  `worksMergedAway` 0), the same records and CSV content hash as before;
+- AFFILIATED_WITH: 30 enrichment authors, 8 joined (recorded basis CANONICAL_ID 4, of which 2 also
+  reached by a mention mapping; MENTION_MAPPING 4), 22 unmatched, 0 ambiguous; 8 graph positions
+  carry an enrichment author ID (6 `MAPPED`, 2 `NOT_LINKED`); 50 institution references, all
+  direct; 50 edges (23 CANONICAL_ID, 27 MENTION_MAPPING; 8 researchers, 39 institutions);
+  `mentionMappingChecked` 27, cross-check 0 violations;
+- the 11 authors that version 1 joined only through links on non-selected records are now
+  unmatched; the 8 kept authors reach the same researcher with the same edge IDs (all 50 edge IDs
+  were in the version 1 output);
+- independent checks (Python `csv`): every MENTION_MAPPING row's `joinMentionId` has an AUTHORED
+  row from its `:START_ID`, its `joinLinkId` is a LINKED resolver link to that researcher, and its
+  `joinDecisionIds` are exactly that link's ACCEPTED decisions in the resolver run; every
+  CANONICAL_ID row has `:START_ID` = `openalex:<sourceAuthorId>` and no join fields; the JSON-lines
+  join fields equal the CSV; HAS_TOPIC rows equal `work-topic-links`;
+- second run: equal record digests for all 57 tables and equal content hashes for all 22 CSV and
+  JSON-lines tables. With the output root masked, the two run manifests differ in exactly 30 leaf
+  fields, all `outputs[i].contentHash` of PARQUET tables (the footer caveat; review round 4
+  finding 11).
+
+### Real-sample run after P7-WO-02b (Work-position check, 2026-11-12)
+
+Same command, output roots `modules/spark/target/p7-wo-02b/sample-run` and `.../sample-run-2`
+(logs, `compare_02b.py`, `sample-run-compare.txt` and `sample-run-explain*.txt` in the same
+directory, not committed). `LoaderEdgesRule` stays `spark-loader-edges/2`: no output record
+changes, only the invariant does.
+
+- run ID `run-9e35908d2405e70f02d7e11b7fb56137` and configHash `sha256:8cca54b5...` unchanged; 109
+  invariants, 0 failures; the extended MENTION_MAPPING invariant checked 27 edges
+  (`mentionMappingChecked` 27) with 0 violations; job 12 counters and drops equal the repair 02
+  step B run;
+- all 57 `recordDigest` values (the 32 Phase 6 ones included) and all 22 CSV and JSON-lines
+  content hashes equal the repair 02 step B run;
+- against that run, with the output root masked: the run manifest differs only in the invariant
+  name (`invariantsChecked[30]`, `driverActions[228].purpose`) plus the Parquet
+  `outputs[i].contentHash` values that differ on every run (footer caveat); `_load-manifest.json`
+  and `_table-digests.json` differ only in Parquet content hashes; `_lineage/*` differ only in RDD
+  IDs and `LoaderEdgesJob.scala` line numbers; `_spark-metrics.json` has 3 more stages (the new
+  shuffle);
+- second run: equal record digests (57) and text content hashes (22); run manifests differ in 30
+  Parquet `contentHash` leaves only.
 
 ## Entry points
 

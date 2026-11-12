@@ -1,0 +1,47 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 1 Scala source to /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage-api/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.storage.api.StorageApiSpec[0m started
+[32morg.scholarchain.storage.api.StorageApiSpec[0m: finished [90m0.067s[0m
+Test run [36morg.scholarchain.storage.api.StorageApiSpec[0m finished: 0 failed, 0 ignored, 13 total [90m0.075s[0m
+[info] Passed: Total 13, Failed 0, Errors 0, Passed 13
+[success] Total time: 2 s, completed Nov 12, 2026, 2:40:41 AM
+[info] compiling 5 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.storage.load.RefusalSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.RefusalSpec[0m.[91mWork author positions from a works JSON-lines table[0m [90m0.008s[0m munit.FailException: modules/storage/src/test/scala/org/scholarchain/storage/load/RefusalSpec.scala:246 INCONSISTENT_RECORD at workId: is a DOI work ID but doi is absent
+245:    )
+[7m246:    val json = Contracts.write(w).fold(vs => fail(vs.mkString("; ")), identity)[0m
+247:    val k = ObjectKey.of("b", "works/part-00000.jsonl").toOption.get
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RefusalSpec.$anonfun$16[0m[1m([0m[1mRefusalSpec.scala[0m:[1m246[0m[1m)[0m
+[90m    at [0m[90mscala.util.Either.fold[0m[90m([0m[90mEither.scala[0m:[90m198[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RefusalSpec.$init$$$anonfun$21[0m[1m([0m[1mRefusalSpec.scala[0m:[1m246[0m[1m)[0m
+[32morg.scholarchain.storage.load.RefusalSpec[0m: finished [90m1.523s[0m
+Test run [36morg.scholarchain.storage.load.RefusalSpec[0m finished: [91m1 failed[0m, 0 ignored, 21 total [90m1.53s[0m
+Test run [36morg.scholarchain.storage.load.DynamoLoadSpec[0m started
+[32morg.scholarchain.storage.load.DynamoLoadSpec[0m: finished [90m0.249s[0m
+Test run [36morg.scholarchain.storage.load.DynamoLoadSpec[0m finished: 0 failed, 0 ignored, 11 total [90m0.249s[0m
+Test run [36morg.scholarchain.storage.load.PortContractSpec[0m started
+[32morg.scholarchain.storage.load.PortContractSpec[0m: finished [90m0.023s[0m
+Test run [36morg.scholarchain.storage.load.PortContractSpec[0m finished: 0 failed, 0 ignored, 9 total [90m0.023s[0m
+Test run [36morg.scholarchain.storage.load.VectorLoadSpec[0m started
+[32morg.scholarchain.storage.load.VectorLoadSpec[0m: finished [90m0.407s[0m
+Test run [36morg.scholarchain.storage.load.VectorLoadSpec[0m finished: 0 failed, 0 ignored, 11 total [90m0.407s[0m
+Test run [36morg.scholarchain.storage.load.SerializationSpec[0m started
+[32morg.scholarchain.storage.load.SerializationSpec[0m: finished [90m0.348s[0m
+Test run [36morg.scholarchain.storage.load.SerializationSpec[0m finished: 0 failed, 0 ignored, 4 total [90m0.348s[0m
+Test run [36morg.scholarchain.storage.load.RealSampleSpec[0m started
+[32morg.scholarchain.storage.load.RealSampleSpec[0m: finished [90m0.944s[0m
+Test run [36morg.scholarchain.storage.load.RealSampleSpec[0m finished: 0 failed, 0 ignored, 11 total [90m0.944s[0m
+[error] Failed: Total 67, Failed 1, Errors 0, Passed 66
+[error] Failed tests:
+[error] 	org.scholarchain.storage.load.RefusalSpec
+[error] (storage / Test / test) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 5 s, completed Nov 12, 2026, 2:40:46 AM

@@ -1,0 +1,21 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] scalafmt: Formatting 9 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1/modules/storage-api)...
+[info] scalafmt: Reformatted 9 Scala sources
+[success] Total time: 1 s, completed Nov 12, 2026, 2:42:18 AM
+[info] scalafmt: Formatting 1 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1/modules/storage-api)...
+[info] scalafmt: Reformatted 1 Scala sources
+[success] Total time: 0 s, completed Nov 12, 2026, 2:42:18 AM
+[info] scalafmt: Formatting 11 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1/modules/storage)...
+[info] scalafmt: Reformatted 11 Scala sources
+[success] Total time: 0 s, completed Nov 12, 2026, 2:42:19 AM
+[info] scalafmt: Formatting 10 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1/modules/storage)...
+[info] scalafmt: Reformatted 10 Scala sources
+[success] Total time: 0 s, completed Nov 12, 2026, 2:42:19 AM
+[success] Total time: 0 s, completed Nov 12, 2026, 2:42:19 AM
+[success] Total time: 0 s, completed Nov 12, 2026, 2:42:19 AM
+[success] Total time: 0 s, completed Nov 12, 2026, 2:42:19 AM
+[success] Total time: 0 s, completed Nov 12, 2026, 2:42:19 AM

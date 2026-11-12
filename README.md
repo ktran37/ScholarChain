@@ -2691,6 +2691,15 @@ operations:
 
 The values shown are examples, not required defaults. Thresholds and budgets must be justified and evaluated.
 
+**Phase 7 (`documentation-engineer`, 2026-11-12): storage-load keys added to `config-v1`.** P7-WO-01e added these keys in place to `config-v1`; all are optional in the configuration contract, and an absent key means "not configured", never a default value ([P7-WO-01e report](docs/agent-runs/phase-07/agent-reports/p7-wo-01e-domain-engineer-report.md); review: [round 9](docs/agent-runs/phase-07/reviews/round-09-p7-wo-01e-code-reviewer.md), APPROVE). The storage loader (Phase 7 Part A, after repair 03) requires some of them: a missing `dynamoDb` section, `neptune.loaderRoleArn`, `s3Vectors.dimension` or `s3Vectors.distanceMetric` is each a CONFIGURATION refusal at that key, never a fallback; the loader reads the distance metric from config instead of a hard-coded value; and the embedder's model ID must equal `models.embeddingModel`, which is also written to vector metadata as the filterable key `embeddingModel` ([repair 03 report](docs/agent-runs/phase-07/agent-reports/repair-03-storage-engineer-report.md), config switch-over and finding 11; review: [round 11](docs/agent-runs/phase-07/reviews/round-11-repair-03-code-reviewer.md)). Details: [docs/storage.md](docs/storage.md), sections 4 to 8.
+
+- `dynamoDb`: physical DynamoDB table names, one per logical table: `runLedger`, `entityLinkCache`, `querySession`, `evidenceBundle`, `artifactRegistry`, `researcherMetrics`, `researcherResolution`, `researcherUncertainty`, `componentMembership`, `communityMembership`, `bridges`, `coreness`, `pathEvidence`, `edgeSupport`, `affiliationEdges`, `workTopicLinks`. The section is all or nothing: once any name is set, all 16 are required. Each name is 3 to 255 characters of `A-Za-z0-9_.-`, and the 16 names must be distinct.
+- `neptune.loaderRoleArn`: the ARN of the IAM role the Neptune bulk loader assumes to read staged files from S3. It names a role and is not a credential, so it belongs in `neptune`, not in `secrets` (`secrets.loaderRoleArn` is rejected). Only its format is checked, at most 2048 characters.
+- `s3Vectors.dimension` (1 to 4096) and `s3Vectors.distanceMetric` (only `cosine` is accepted): set both or neither.
+- `storage.reportsBucket` and `storage.logsBucket`: buckets for load reports, rejected-record files and component logs, under the same naming rule as the other buckets. When they are unset, the storage loader uses `curatedBucket`.
+
+Environment variables follow the existing `SCHOLARCHAIN_<FIELD_PATH>` naming, for example `SCHOLARCHAIN_DYNAMO_DB_RUN_LEDGER`, `SCHOLARCHAIN_NEPTUNE_LOADER_ROLE_ARN`, `SCHOLARCHAIN_S3_VECTORS_DIMENSION`, `SCHOLARCHAIN_S3_VECTORS_DISTANCE_METRIC` and `SCHOLARCHAIN_STORAGE_REPORTS_BUCKET`. Run IDs do not change. A core build older than this change rejects documents that use the new keys (`UNKNOWN_CONFIG_KEY`).
+
 ## Observability requirements
 
 Every runtime request must have a trace ID propagated across services and workflow steps. Logs must be structured and must not contain secrets or full sensitive payloads.

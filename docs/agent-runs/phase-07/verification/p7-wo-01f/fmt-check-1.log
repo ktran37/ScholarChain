@@ -1,0 +1,16 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] scalafmt: Checking 4 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1/modules/core)...
+[info] scalafmt: Checking 2 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1/modules/core)...
+[warn] scalafmt: /Users/ktran/Documents/GitHub/ScholarChain1/modules/core/src/main/scala/org/scholarchain/core/config/ConfigModel.scala isn't formatted properly!
+[warn] scalafmt: /Users/ktran/Documents/GitHub/ScholarChain1/modules/core/src/test/scala/org/scholarchain/core/AffiliatedWithFileReport.scala isn't formatted properly!
+[warn] scalafmt: /Users/ktran/Documents/GitHub/ScholarChain1/modules/core/src/test/scala/org/scholarchain/core/AffiliatedWithFileReportSpec.scala isn't formatted properly!
+[error] scalafmt: 1 files must be formatted (/Users/ktran/Documents/GitHub/ScholarChain1/modules/core)
+[error] scalafmt: 2 files must be formatted (/Users/ktran/Documents/GitHub/ScholarChain1/modules/core)
+[error] (core / Compile / scalafmtCheck) scalafmt: 1 files must be formatted (/Users/ktran/Documents/GitHub/ScholarChain1/modules/core)
+[error] (core / Test / scalafmtCheck) scalafmt: 2 files must be formatted (/Users/ktran/Documents/GitHub/ScholarChain1/modules/core)
+[error] Total time: 1 s, completed Nov 12, 2026, 5:07:37 AM
+SBT_EXIT=1

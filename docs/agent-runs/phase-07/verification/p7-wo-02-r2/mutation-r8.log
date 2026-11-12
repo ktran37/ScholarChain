@@ -1,0 +1,55 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 2 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/scala-3.3.9/classes ...
+[info] done compiling
+01:13:23 WARN Utils: Your hostname, Kims-MacBook-Pro.local resolves to a loopback address: 127.0.0.1; using 10.0.0.90 instead (on interface en0)
+01:13:23 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+Test run [36morg.scholarchain.spark.LoaderEdgesSpec[0m started
+[91m==> X [0m[91morg.scholarchain.spark.LoaderEdgesSpec[0m.[91mAFFILIATED_WITH: graph-backed joins only; ungraphed, non-LINKED, F1, merged-away and copy mentions, ambiguous authors and unmatched or ambiguous institutions are dropped[0m [90m1.292s[0m munit.ComparisonFailException: modules/spark/src/test/scala/org/scholarchain/spark/LoaderEdgesSpec.scala:255
+254:      )
+[7m255:    )[0m
+256:    // every edge is a valid core record with the run's graph policy and its recomputed ID
+values are not the same
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+   Tuple6(
+[92m+    _1 = "openalex:A071000000000",[0m
+[92m+    _2 = "ror:000063q30",[0m
+[92m+    _3 = true,[0m
+[92m+    _4 = false,[0m
+[92m+    _5 = Vector([0m
+[92m+      2004[0m
+[92m+    ),[0m
+[92m+    _6 = "author-enrichment/openalex/A5000000008"[0m
+[92m+  ),[0m
+[92m+  Tuple6([0m
+     _1 = "openalex:A066000000000",
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderEdgesSpec.$init$$$anonfun$2[0m[1m([0m[1mLoaderEdgesSpec.scala[0m:[1m255[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.spark.LoaderEdgesSpec[0m.[91mAFFILIATED_WITH join basis: CANONICAL_ID takes precedence; MENTION_MAPPING names the smallest graph mention, its link and its ACCEPTED decisions, with an AUTHORED row[0m [90m0.016s[0m munit.ComparisonFailException: modules/spark/src/test/scala/org/scholarchain/spark/LoaderEdgesSpec.scala:368
+367:    val mapped = edges.filter(_.join.contains(ResearcherJoin.MENTION_MAPPING))
+[7m368:    assertEquals(mapped.map(_.researcherId).toSet, expectedMention.keySet)[0m
+369:    assertEquals(mapped.size, 3)
+values are not the same
+[1m=> Obtained[0m
+Set(
+  "openalex:A066000000000",
+  "openalex:A071000000000",
+  "openalex:A075000000000"
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+   "openalex:A066000000000",
+[92m+  "openalex:A071000000000",[0m
+   "openalex:A075000000000"
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderEdgesSpec.$init$$$anonfun$3[0m[1m([0m[1mLoaderEdgesSpec.scala[0m:[1m368[0m[1m)[0m
+[32morg.scholarchain.spark.LoaderEdgesSpec[0m: finished [90m4.67s[0m
+Test run [36morg.scholarchain.spark.LoaderEdgesSpec[0m finished: [91m2 failed[0m, 0 ignored, 10 total [90m4.675s[0m
+[error] Failed: Total 10, Failed 2, Errors 0, Passed 8
+[error] Failed tests:
+[error] 	org.scholarchain.spark.LoaderEdgesSpec
+[error] (sparkAnalytics / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 9 s, completed Nov 12, 2026, 1:13:28 AM
+SBT_EXIT=1

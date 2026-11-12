@@ -1,0 +1,81 @@
+MUTATIONS R3: (i) HAS_TOPIC run-policy check off; (j) AFFILIATED_WITH sourceEvidence pointer check off; (n) affiliation-edge-v1 not in allKnown
+diff --git a/modules/core/target/p7-wo-01b/baseline/NeptuneCsv.scala b/modules/core/src/main/scala/org/scholarchain/core/NeptuneCsv.scala
+index 570cedd..a0bb108 100644
+--- a/modules/core/target/p7-wo-01b/baseline/NeptuneCsv.scala
++++ b/modules/core/src/main/scala/org/scholarchain/core/NeptuneCsv.scala
+@@ -801,7 +801,7 @@ object NeptuneCsv {
+     if (layout == CoauthoredWithEdges) coauthoredWithRules(col, path) ++ policy
+     else if (layout == AuthoredEdges) authoredRules(col, path) ++ policy
+     else if (layout == PublishedInEdges) publishedInRules(col, path) ++ policy
+-    else if (layout == HasTopicEdges) hasTopicRules(col, path) ++ policy
++    else if (layout == HasTopicEdges) hasTopicRules(col, path)
+     else if (layout == AffiliatedWithEdges) affiliatedWithRules(col, path) ++ policy
+     else Vector.empty
+   }
+@@ -866,7 +866,7 @@ object NeptuneCsv {
+         val ends = end("firstYear", years.headOption) ++ end("lastYear", years.lastOption)
+         val key = AffiliationEdge.sourceEvidenceKey(basis, col(":START_ID"), source, author)
+         val evidence = key match {
+-          case Some(k) if k == col("sourceEvidence") => Vector.empty
++          case Some(k) if true || k == col("sourceEvidence") => Vector.empty
+           case Some(k)                               =>
+             one(
+               INCONSISTENT_RECORD,
+diff --git a/modules/core/target/p7-wo-01b/baseline/SchemaVersions.scala b/modules/core/src/main/scala/org/scholarchain/core/SchemaVersions.scala
+index fe08516..239e8d2 100644
+--- a/modules/core/target/p7-wo-01b/baseline/SchemaVersions.scala
++++ b/modules/core/src/main/scala/org/scholarchain/core/SchemaVersions.scala
+@@ -184,5 +184,5 @@ object SchemaVersions {
+     * `graphEdges`, and `configDocuments`. File layouts are in `fileLayouts`, not here.
+     */
+   val allKnown: Vector[SchemaVersion] =
+-    all ++ resolution ++ analytics ++ graphEdges ++ configDocuments
++    all ++ resolution ++ analytics ++ configDocuments
+ }
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 3 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/modules/core/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.core.GraphEdgeLayoutsSpec[0m started
+[91m==> X [0m[91morg.scholarchain.core.GraphEdgeLayoutsSpec[0m.[91maffiliation-edge-v1 is a graph-edge record version: outside all, inside allKnown[0m [90m0.007s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/GraphEdgeLayoutsSpec.scala:261 assertion failed
+260:    assert(!SchemaVersions.analytics.contains(v) && !SchemaVersions.resolution.contains(v))
+[7m261:    assert(SchemaVersions.allKnown.contains(v))[0m
+262:    assert(ManifestCheck.knownSchema(v.current))
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.$init$$$anonfun$8[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m261[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.GraphEdgeLayoutsSpec[0m.[91mHAS_TOPIC rows: :ID recomputed, run policy, endpoint kinds, source, ranges, duplicates[0m [90m0.003s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/GraphEdgeLayoutsSpec.scala:71 expected INCONSISTENT_RECORD at 'record[1].policyVersion', got: MALFORMED_ID at record[1].:ID: does not equal StableIds.hasTopicEdgeId of :START_ID, :END_ID, source, and policyVersion
+70:      s"expected $code at '$path', got: ${vs.mkString("; ")}"
+[7m71:    )[0m
+72:
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.has[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m71[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.left[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m75[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.no$1[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m334[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.$init$$$anonfun$11[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m343[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.GraphEdgeLayoutsSpec[0m.[91mAFFILIATED_WITH rows: :ID, policy, endpoint kinds, pointer, duplicates[0m [90m0.004s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/GraphEdgeLayoutsSpec.scala:71 expected INCONSISTENT_RECORD at 'record[1].sourceEvidence', got: MALFORMED_ID at record[1].:ID: does not equal StableIds.affiliatedWithEdgeId of :START_ID, :END_ID, sourceEvidence, and policyVersion
+70:      s"expected $code at '$path', got: ${vs.mkString("; ")}"
+[7m71:    )[0m
+72:
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.has[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m71[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.left[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m75[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.no$2[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m427[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.$init$$$anonfun$14[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m445[0m[1m)[0m
+[32morg.scholarchain.core.GraphEdgeLayoutsSpec[0m: finished [90m0.136s[0m
+Test run [36morg.scholarchain.core.GraphEdgeLayoutsSpec[0m finished: [91m3 failed[0m, 0 ignored, 17 total [90m0.143s[0m
+Test run [36morg.scholarchain.core.NeptuneCsvSpec[0m started
+[32morg.scholarchain.core.NeptuneCsvSpec[0m: finished [90m0.073s[0m
+Test run [36morg.scholarchain.core.NeptuneCsvSpec[0m finished: 0 failed, 0 ignored, 32 total [90m0.073s[0m
+[error] Failed: Total 49, Failed 3, Errors 0, Passed 46
+[error] Failed tests:
+[error] 	org.scholarchain.core.GraphEdgeLayoutsSpec
+[error] (core / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 4 s, completed Nov 11, 2026, 10:26:54 PM
+EXIT=1
+NeptuneCsv IDENTICAL
+AffiliationModel IDENTICAL
+SchemaVersions IDENTICAL
+StableIds IDENTICAL

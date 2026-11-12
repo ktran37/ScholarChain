@@ -1,0 +1,25 @@
+MUTATION M4: AffiliationModel.scala joinViolations null-list branch disabled (if (false && joinDecisionIds == null)): a null list reaches the rules (the pre-NIT-3 code)
+2026-11-12T11:10:37Z
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 1 Scala source to /Users/ktran/Documents/GitHub/ScholarChain1/modules/core/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.core.GraphEdgeLayoutsSpec[0m started
+[91m==> X [0m[91morg.scholarchain.core.GraphEdgeLayoutsSpec[0m.[91mAffiliationEdge join basis: a null joinDecisionIds list is MISSING_FIELD, not a throw[0m [90m0.002s[0m java.lang.NullPointerException: Cannot invoke "scala.collection.immutable.Vector.isEmpty()" because "joinDecisionIds" is null
+[1m    at [0m[1morg.scholarchain.core.AffiliationEdge$.joinRules[0m[1m([0m[1mAffiliationModel.scala[0m:[1m351[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.AffiliationEdge$.joinViolations[0m[1m([0m[1mAffiliationModel.scala[0m:[1m244[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.AffiliationEdge$.validator$lzyINIT1$$anonfun$1[0m[1m([0m[1mAffiliationModel.scala[0m:[1m495[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.$init$$$anonfun$12$$anonfun$1[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m493[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.$init$$$anonfun$12[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m492[0m[1m)[0m
+[32morg.scholarchain.core.GraphEdgeLayoutsSpec[0m: finished [90m0.162s[0m
+Test run [36morg.scholarchain.core.GraphEdgeLayoutsSpec[0m finished: [91m1 failed[0m, 0 ignored, 30 total [90m0.167s[0m
+[error] Failed: Total 30, Failed 1, Errors 0, Passed 29
+[error] Failed tests:
+[error] 	org.scholarchain.core.GraphEdgeLayoutsSpec
+[error] (core / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 3 s, completed Nov 12, 2026, 5:10:42 AM
+SBT_EXIT=1

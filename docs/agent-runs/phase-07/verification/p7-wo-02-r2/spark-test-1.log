@@ -1,0 +1,43 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+01:02:13 WARN Utils: Your hostname, Kims-MacBook-Pro.local resolves to a loopback address: 127.0.0.1; using 10.0.0.90 instead (on interface en0)
+01:02:13 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+01:02:33 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+Test run [36morg.scholarchain.spark.RepairR2Spec[0m started
+[32morg.scholarchain.spark.RepairR2Spec[0m: finished [90m39.701s[0m
+Test run [36morg.scholarchain.spark.RepairR2Spec[0m finished: 0 failed, 0 ignored, 8 total [90m39.706s[0m
+Test run [36morg.scholarchain.spark.LoaderEdgesSpec[0m started
+[32morg.scholarchain.spark.LoaderEdgesSpec[0m: finished [90m1.98s[0m
+Test run [36morg.scholarchain.spark.LoaderEdgesSpec[0m finished: 0 failed, 0 ignored, 10 total [90m1.98s[0m
+Test run [36morg.scholarchain.spark.AnalyticsFixturesSpec[0m started
+[32morg.scholarchain.spark.AnalyticsFixturesSpec[0m: finished [90m24.971s[0m
+Test run [36morg.scholarchain.spark.AnalyticsFixturesSpec[0m finished: 0 failed, 0 ignored, 9 total [90m24.971s[0m
+Test run [36morg.scholarchain.spark.RepairR11Spec[0m started
+[32morg.scholarchain.spark.RepairR11Spec[0m: finished [90m22.936s[0m
+Test run [36morg.scholarchain.spark.RepairR11Spec[0m finished: 0 failed, 0 ignored, 3 total [90m22.936s[0m
+Test run [36morg.scholarchain.spark.ExportSpec[0m started
+[32morg.scholarchain.spark.ExportSpec[0m: finished [90m41.198s[0m
+Test run [36morg.scholarchain.spark.ExportSpec[0m finished: 0 failed, 0 ignored, 6 total [90m41.198s[0m
+Test run [36morg.scholarchain.spark.GraphFixturesSpec[0m started
+[32morg.scholarchain.spark.GraphFixturesSpec[0m: finished [90m10.41s[0m
+Test run [36morg.scholarchain.spark.GraphFixturesSpec[0m finished: 0 failed, 0 ignored, 15 total [90m10.41s[0m
+Test run [36morg.scholarchain.spark.RealMinimizedSpec[0m started
+[32morg.scholarchain.spark.RealMinimizedSpec[0m: finished [90m0.772s[0m
+Test run [36morg.scholarchain.spark.RealMinimizedSpec[0m finished: 0 failed, 0 ignored, 5 total [90m0.772s[0m
+Test run [36morg.scholarchain.spark.RepairR3Spec[0m started
+[32morg.scholarchain.spark.RepairR3Spec[0m: finished [90m102.12s[0m
+Test run [36morg.scholarchain.spark.RepairR3Spec[0m finished: 0 failed, 0 ignored, 11 total [90m102.12s[0m
+Test run [36morg.scholarchain.spark.LoaderExportSpec[0m started
+[32morg.scholarchain.spark.LoaderExportSpec[0m: finished [90m26.597s[0m
+Test run [36morg.scholarchain.spark.LoaderExportSpec[0m finished: 0 failed, 0 ignored, 9 total [90m26.597s[0m
+Test run [36morg.scholarchain.spark.RepairR8Spec[0m started
+[32morg.scholarchain.spark.RepairR8Spec[0m: finished [90m13.891s[0m
+Test run [36morg.scholarchain.spark.RepairR8Spec[0m finished: 0 failed, 0 ignored, 5 total [90m13.891s[0m
+Test run [36morg.scholarchain.spark.InputsSpec[0m started
+[32morg.scholarchain.spark.InputsSpec[0m: finished [90m0.079s[0m
+Test run [36morg.scholarchain.spark.InputsSpec[0m finished: 0 failed, 0 ignored, 5 total [90m0.079s[0m
+[info] Passed: Total 86, Failed 0, Errors 0, Passed 86
+[success] Total time: 286 s (0:04:46.0), completed Nov 12, 2026, 1:06:57 AM

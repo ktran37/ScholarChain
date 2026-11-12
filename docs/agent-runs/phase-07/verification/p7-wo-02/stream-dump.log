@@ -1,0 +1,18 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 1 Scala source to /Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/scala-3.3.9/test-classes ...
+[info] done compiling
+[info] running (fork) org.scholarchain.spark.StreamDump /Users/ktran/Documents/GitHub/ScholarChain1/target/phase6/p4-out/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650 sequencefile /Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02/p4-streams enrichment work-topic-links topics institutions selected-works works
+[error] 22:57:43 WARN Utils: Your hostname, Kims-MacBook-Pro.local resolves to a loopback address: 127.0.0.1; using 10.0.0.90 instead (on interface en0)
+[error] 22:57:43 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+[info] enrichment: 30 records
+[info] work-topic-links: 120 records
+[info] topics: 101 records
+[info] institutions: 239 records
+[info] selected-works: 86 records
+[info] works: 158 records
+[success] Total time: 4 s, completed Nov 11, 2026, 10:57:45 PM
+EXIT=0

@@ -1,0 +1,17 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 1 Scala source to /Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 1 Scala source to /Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/scala-3.3.9/test-classes ...
+[info] done compiling
+03:40:36 WARN Utils: Your hostname, Kims-MacBook-Pro.local resolves to a loopback address: 127.0.0.1; using 10.0.0.90 instead (on interface en0)
+03:40:36 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+Test run [36morg.scholarchain.spark.LoaderEdgesSpec[0m started
+[32morg.scholarchain.spark.LoaderEdgesSpec[0m: finished [90m5.947s[0m
+Test run [36morg.scholarchain.spark.LoaderEdgesSpec[0m finished: 0 failed, 0 ignored, 12 total [90m5.953s[0m
+[info] Passed: Total 12, Failed 0, Errors 0, Passed 12
+[success] Total time: 10 s, completed Nov 12, 2026, 3:40:42 AM
+SBT_EXIT=0

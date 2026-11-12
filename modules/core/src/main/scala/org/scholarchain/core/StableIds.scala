@@ -33,6 +33,11 @@ import ViolationCode.*
   * graph edge    ge-v1:hash32("graph-edge/v1", edgeType, from, to, policyVersion, n, e1..en)
   *               undirected types use the canonical endpoint order; e1..en are the sorted,
   *               de-duplicated source-evidence keys
+  * AUTHORED edge graph edge ID of (AUTHORED, researcherId, workId, policyVersion, [mentionId])
+  * PUBLISHED_IN edge  graph edge ID of (PUBLISHED_IN, workId, venueId, policyVersion, [workId])
+  * HAS_TOPIC edge     graph edge ID of (HAS_TOPIC, workId, topicId, policyVersion, [workId, source id])
+  * AFFILIATED_WITH edge  graph edge ID of (AFFILIATED_WITH, researcherId, institutionId,
+  *               policyVersion, [source-evidence pointer])   (see AffiliationEdge.sourceEvidenceKey)
   * evidence      ev-<type slug>-hash32("evidence/v1", type, dataset id, sourceRecordId, snapshot, textHash)
   * chunk/profile chunk-v1:hash32("chunk/v1", entityId, sourceVersion, documentType, ordinal|"-", textHash)
   * bundle        eb-hash32("bundle/v1", queryId, n, e1..en)             (sorted, de-duplicated evidence IDs)
@@ -379,6 +384,127 @@ object StableIds {
       val head = Seq(edgeType.toString, ends._1, ends._2, policy, evidence.size.toString)
       "ge-v1:" + Hashing.hash32("graph-edge/v1", (head ++ evidence)*)
     }
+
+  /** AUTHORED relationship ID (the Neptune CSV `:ID` of an AUTHORED row, `NeptuneCsv`):
+    * `graphEdgeId(AUTHORED, researcherId, workId, policyVersion, Seq(mentionId))`. The mention is
+    * the source evidence, so each `AuthorshipRecord` (keyed by mention) has its own ID, also when
+    * two mentions of one work resolve to one researcher. `policyVersion` is the run's graph policy
+    * (`LoadManifest.graphPolicyVersion`).
+    */
+  def authoredEdgeId(
+      researcherId: String,
+      workId: String,
+      mentionId: String,
+      policyVersion: String
+  ): Either[Violation, String] =
+    for {
+      _ <- allOf(
+        researcher("researcherId", researcherId),
+        Either.cond(
+          IdFormat.isWorkId(workId),
+          (),
+          Violation(MALFORMED_ID, "workId", "not a valid work ID")
+        ),
+        Either.cond(
+          IdFormat.isMentionId(mentionId),
+          (),
+          Violation(MALFORMED_ID, "mentionId", "not a valid mention ID")
+        )
+      )
+      id <- graphEdgeId(GraphEdgeType.AUTHORED, researcherId, workId, policyVersion, Seq(mentionId))
+    } yield id
+
+  /** PUBLISHED_IN relationship ID, as Spark builds the `published-in` `GraphEdge`:
+    * `graphEdgeId(PUBLISHED_IN, workId, venueId, policyVersion, Seq(workId))`.
+    */
+  def publishedInEdgeId(
+      workId: String,
+      venueId: String,
+      policyVersion: String
+  ): Either[Violation, String] =
+    for {
+      _ <- allOf(
+        Either.cond(
+          IdFormat.isWorkId(workId),
+          (),
+          Violation(MALFORMED_ID, "workId", "not a valid work ID")
+        ),
+        Either.cond(
+          IdFormat.isVenueId(venueId),
+          (),
+          Violation(MALFORMED_ID, "venueId", "not a valid venue ID")
+        )
+      )
+      id <- graphEdgeId(GraphEdgeType.PUBLISHED_IN, workId, venueId, policyVersion, Seq(workId))
+    } yield id
+
+  /** HAS_TOPIC relationship ID of one `WorkTopicLink` (the Neptune CSV `:ID` of a HAS_TOPIC row):
+    * `graphEdgeId(HAS_TOPIC, workId, topicId, policyVersion, Seq(workId, source.id))`. As for
+    * PUBLISHED_IN the work is the source evidence; the link's source dataset (`source.id`, the
+    * `provenance.sourceDataset` of the link) is the second key, because a `WorkTopicLink` is keyed
+    * by `(workId, topicId, sourceDataset)`: two sources asserting one work-topic pair are two
+    * relationships with their own score and rank. A source ID never contains `:` and a work ID
+    * always does, so the two keys cannot collide. `policyVersion` is the run's graph policy
+    * (`LoadManifest.graphPolicyVersion`).
+    */
+  def hasTopicEdgeId(
+      workId: String,
+      topicId: String,
+      source: SourceType,
+      policyVersion: String
+  ): Either[Violation, String] =
+    for {
+      _ <- allOf(
+        Either.cond(
+          IdFormat.isWorkId(workId),
+          (),
+          Violation(MALFORMED_ID, "workId", "not a valid work ID")
+        ),
+        Either.cond(
+          IdFormat.isTopicId(topicId),
+          (),
+          Violation(MALFORMED_ID, "topicId", "not a valid topic ID")
+        ),
+        Either.cond(source != null, (), Violation(MALFORMED_ID, "source", "is required"))
+      )
+      id <- graphEdgeId(
+        GraphEdgeType.HAS_TOPIC,
+        workId,
+        topicId,
+        policyVersion,
+        Seq(workId, source.id)
+      )
+    } yield id
+
+  /** AFFILIATED_WITH relationship ID of one `AffiliationEdge` (the Neptune CSV `:ID` of an
+    * AFFILIATED_WITH row): `graphEdgeId(AFFILIATED_WITH, researcherId, institutionId,
+    * policyVersion, Seq(sourceEvidence))`, with `sourceEvidence` the pointer to the one record that
+    * asserts the affiliation (`AffiliationEdge.sourceEvidenceKey`). So one researcher and one
+    * institution have one relationship per asserting record, as AUTHORED has one per mention.
+    */
+  def affiliatedWithEdgeId(
+      researcherId: String,
+      institutionId: String,
+      sourceEvidence: String,
+      policyVersion: String
+  ): Either[Violation, String] =
+    for {
+      _ <- allOf(
+        researcher("researcherId", researcherId),
+        Either.cond(
+          IdFormat.isInstitutionId(institutionId),
+          (),
+          Violation(MALFORMED_ID, "institutionId", "not a valid institution ID")
+        )
+      )
+      id <- graphEdgeId(
+        GraphEdgeType.AFFILIATED_WITH,
+        researcherId,
+        institutionId,
+        policyVersion,
+        Seq(sourceEvidence)
+      )
+    } yield id
 
   // ---- Phase 6 analytics IDs -------------------------------------------------------------------
 

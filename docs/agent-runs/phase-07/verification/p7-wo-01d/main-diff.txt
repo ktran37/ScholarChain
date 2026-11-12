@@ -1,0 +1,141 @@
+--- target/p7-wo-01d/pre/AffiliationModel.scala	2026-11-12 01:38:49
++++ src/main/scala/org/scholarchain/core/AffiliationModel.scala	2026-11-12 01:46:12
+@@ -70,6 +70,9 @@
+   *
+   * Join basis (`researcherJoin` and the `join*` fields; review P7-WO-02 round 4 finding 2): how the
+   * researcher endpoint of an `AUTHOR_ENRICHMENT` edge was reached (`ResearcherJoin`). Rules:
++  *   - every `AUTHOR_ENRICHMENT` edge has a `researcherJoin` (repair 02 step C); absent or null is
++  *     `MISSING_FIELD` at `researcherJoin`, any other string `INVALID_VALUE`. With no usable
++  *     `researcherJoin` the `join*` fields that are present are still checked for their format;
+   *   - `CANONICAL_ID`: `researcherId` equals `canonicalResearcherId(source, sourceAuthorId)`; no
+   *     mention, link or decision;
+   *   - `MENTION_MAPPING`: `joinMentionId` (a mention ID), `joinLinkId` (a canonical link ID) and
+@@ -82,9 +85,7 @@
+   * One basis per edge, chosen by the producer deterministically: `CANONICAL_ID` when it holds;
+   * otherwise, among the graph mention mappings that join the author to the researcher, the one with
+   * the smallest `joinMentionId`. Every edge of one enrichment author therefore carries the same
+-  * basis. TRANSITION (repair 02, step A): an `AUTHOR_ENRICHMENT` edge with no `researcherJoin` is
+-  * still accepted, because Spark (step B) does not fill it yet; the rule that makes it required is
+-  * a follow-up core change after step B. The join basis is not part of `edgeId` (see `edgeId`).
++  * basis. The join basis is not part of `edgeId` (see `edgeId`).
+   *
+   * Identity: `edgeId` must equal `StableIds.affiliatedWithEdgeId(researcherId, institutionId,
+   * sourceEvidenceKey, policyVersion)`, with `sourceEvidenceKey` the pointer to the asserting record
+@@ -105,8 +106,8 @@
+   *   years between); empty when it lists none
+   * @param researcherJoin
+   *   how the researcher endpoint was reached, as a `ResearcherJoin` wire value (`CANONICAL_ID` or
+-  *   `MENTION_MAPPING`; any other string is refused); absent for `RESEARCHER_RECORD` (see the rules
+-  *   above). Typed view: `join`
++  *   `MENTION_MAPPING`; any other string is refused); required for `AUTHOR_ENRICHMENT`, absent for
++  *   `RESEARCHER_RECORD` (see the rules above). Typed view: `join`
+   * @param joinMentionId
+   *   `MENTION_MAPPING` only: the graph mention (`AuthorshipRecord.mentionId`, the `mentionId` of
+   *   the mention's AUTHORED row; Spark job 1 `MentionState.mentionId`) whose mapping joins the
+@@ -186,7 +187,7 @@
+ 
+   /** The researcher ID that an enrichment author's own ID is, when its source's author IDs are
+     * researcher IDs: for `OPENALEX`, `openalex:<sourceAuthorId>` when that is a valid researcher ID
+-    * (the rule Spark job 12 uses, `LoaderEdgesJob.canonicalIdOf`); `None` for every other source
++    * (Spark job 12 calls this function for its canonical-ID rule); `None` for every other source
+     * and for a malformed author ID. A `CANONICAL_ID` join needs `researcherId` to equal it.
+     */
+   def canonicalResearcherId(source: SourceType, sourceAuthorId: String): Option[String] =
+@@ -223,6 +224,25 @@
+       absent("joinMentionId", joinMentionId.isDefined, why) ++
+         absent("joinLinkId", joinLinkId.isDefined, why) ++
+         absent("joinDecisionIds", joinDecisionIds.nonEmpty, why)
++    def mentionFormat(m: String): Vector[Violation] =
++      Check.id(at("joinMentionId"), m, IdFormat.isMentionId, "mention ID")
++    def linkFormat(l: String): Vector[Violation] =
++      Check.id(at("joinLinkId"), l, IdFormat.isCanonicalLinkId, "canonical link ID")
++    def decisionsFormat: Vector[Violation] =
++      Check.ids(
++        at("joinDecisionIds"),
++        joinDecisionIds,
++        IdFormat.isResolutionDecisionId,
++        "resolution decision ID"
++      ) ++
++        // a null element is reported as malformed above; the order check cannot compare it
++        (if (joinDecisionIds.contains(null)) Vector.empty
++         else Check.strictlyAscending(at("joinDecisionIds"), joinDecisionIds))
++    // With no usable researcherJoin (absent, null, unknown), whether a join field belongs cannot
++    // be decided, but a present one is still checked for its format (review round 5 NIT 6).
++    def presentFormats: Vector[Violation] =
++      joinMentionId.toVector.flatMap(mentionFormat) ++
++        joinLinkId.toVector.flatMap(linkFormat) ++ decisionsFormat
+     basis match {
+       case null                               => Vector.empty // reported by the caller
+       case AffiliationBasis.RESEARCHER_RECORD =>
+@@ -233,16 +253,21 @@
+         ) ++ noMapping("must be absent for RESEARCHER_RECORD (no join)")
+       case AffiliationBasis.AUTHOR_ENRICHMENT =>
+         researcherJoin.map(ResearcherJoin.fromWire) match {
+-          // TRANSITION (repair 02 step A): accepted until Spark fills the join basis (step B).
+-          case None => noMapping("must be absent unless researcherJoin is MENTION_MAPPING")
++          case None =>
++            v(
++              MISSING_FIELD,
++              at("researcherJoin"),
++              "is required for AUTHOR_ENRICHMENT: the join basis " +
++                s"(${ResearcherJoin.values.map(_.wire).mkString(" or ")})"
++            ) ++ presentFormats
+           case Some(None) if researcherJoin.contains(null) =>
+-            v(MISSING_FIELD, at("researcherJoin"), "must not be null")
++            v(MISSING_FIELD, at("researcherJoin"), "must not be null") ++ presentFormats
+           case Some(None) =>
+             v(
+               INVALID_VALUE,
+               at("researcherJoin"),
+               s"must be one of ${ResearcherJoin.values.map(_.wire).mkString(", ")}"
+-            )
++            ) ++ presentFormats
+           case Some(Some(ResearcherJoin.CANONICAL_ID)) =>
+             val idRule = canonical match {
+               case Some(c) if c == researcherId => Vector.empty
+@@ -273,12 +298,11 @@
+               else Vector.empty
+             val mention = joinMentionId match {
+               case None => v(MISSING_FIELD, at("joinMentionId"), "is required for MENTION_MAPPING")
+-              case Some(m) => Check.id(at("joinMentionId"), m, IdFormat.isMentionId, "mention ID")
++              case Some(m) => mentionFormat(m)
+             }
+             val link = joinLinkId match {
+               case None    => v(MISSING_FIELD, at("joinLinkId"), "is required for MENTION_MAPPING")
+-              case Some(l) =>
+-                Check.id(at("joinLinkId"), l, IdFormat.isCanonicalLinkId, "canonical link ID")
++              case Some(l) => linkFormat(l)
+             }
+             val decisions =
+               if (joinDecisionIds.isEmpty)
+@@ -288,13 +312,7 @@
+                   "must list the ACCEPTED decisions the link rests on (at least one) for " +
+                     "MENTION_MAPPING"
+                 )
+-              else
+-                Check.ids(
+-                  at("joinDecisionIds"),
+-                  joinDecisionIds,
+-                  IdFormat.isResolutionDecisionId,
+-                  "resolution decision ID"
+-                ) ++ Check.strictlyAscending(at("joinDecisionIds"), joinDecisionIds)
++              else decisionsFormat
+             precedence ++ mention ++ link ++ decisions
+         }
+     }
+--- target/p7-wo-01d/pre/NeptuneCsv.scala	2026-11-12 01:38:49
++++ src/main/scala/org/scholarchain/core/NeptuneCsv.scala	2026-11-12 01:45:50
+@@ -298,9 +298,10 @@
+     * `:ID`.
+     *
+     * Join basis (review P7-WO-02 round 4 finding 2): `researcherJoin` is the record's
+-    * `ResearcherJoin` case name (absent when the record has none); `joinMentionId` and `joinLinkId`
+-    * are the record's IDs; `joinDecisionIds` is its decision-ID list joined with `,` (decision IDs
+-    * hold no comma; absent when empty). The rules are `AffiliationEdge.joinViolations`.
++    * `ResearcherJoin` case name (required on an AUTHOR_ENRICHMENT row, empty on a RESEARCHER_RECORD
++    * row; repair 02 step C); `joinMentionId` and `joinLinkId` are the record's IDs;
++    * `joinDecisionIds` is its decision-ID list joined with `,` (decision IDs hold no comma; absent
++    * when empty). The rules are `AffiliationEdge.joinViolations`.
+     *
+     * Years: `years` is the record's list of OBSERVED years joined with `,` (absent when empty). It
+     * is not an interval: the source lists the years in which it saw the affiliation, and a gap

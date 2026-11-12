@@ -1,0 +1,19 @@
+164,166c164,167
+<   * every index: the embedding dimension, within 1..4096 (the S3 Vectors limit, s3-vectors-
+<   * limitations.html), and the distance metric, one of `S3VectorsConfig.SupportedDistanceMetrics`.
+<   * They are set together or not at all. A deployment that creates or loads indexes must set them.
+---
+>   * every index: the embedding dimension, within 1..4096 (the S3 Vectors limit, page
+>   * `s3-vectors-limitations.html`), and the distance metric, one of
+>   * `S3VectorsConfig.SupportedDistanceMetrics`. They are set together or not at all. A deployment
+>   * that creates or loads indexes must set them.
+182,184c183,187
+<   /** Accepted `distanceMetric` values, as S3 Vectors spells them. Only `cosine`: whether S3 Vectors
+<     * also accepts `euclidean` was not verified against AWS documentation in P7-WO-01e, so it is not
+<     * accepted. Adding it is an additive change once verified.
+---
+>   /** Accepted `distanceMetric` values, as S3 Vectors spells them. Only `cosine`. S3 Vectors itself
+>     * offers cosine or euclidean, set when an index is created and immutable afterwards (Phase 7
+>     * service-limits addendum 4, from a documentation search summary of page
+>     * `s3-vectors-create-index.html`). Accepting `cosine` only is deliberately stricter than the
+>     * service. Adding `euclidean` is an additive change; re-read that page before adding it.

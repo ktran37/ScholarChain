@@ -1,0 +1,32 @@
+INPUT_PART /Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02b/sample-run-2/run-9e35908d2405e70f02d7e11b7fb56137/neptune/AFFILIATED_WITH/part-00000.csv
+INPUT_MANIFEST /Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02b/sample-run-2/run-9e35908d2405e70f02d7e11b7fb56137/_load-manifest.json
+2026-11-12T11:11:40Z
+5a6d5a1f3913fc563b12512d9b25f242d91e83b6b4c7fe59c880bea832adcb0b  /Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02b/sample-run-2/run-9e35908d2405e70f02d7e11b7fb56137/neptune/AFFILIATED_WITH/part-00000.csv
+412a2a47b43c9ece1434165900d5026fa9e094c1474a806ed0e0dcdd7a81de1b  /Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02b/sample-run-2/run-9e35908d2405e70f02d7e11b7fb56137/_load-manifest.json
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 1 Scala source to /Users/ktran/Documents/GitHub/ScholarChain1/modules/core/target/scala-3.3.9/test-classes ...
+[info] done compiling
+[info] running (fork) org.scholarchain.core.AffiliatedWithFileReport /Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02b/sample-run-2/run-9e35908d2405e70f02d7e11b7fb56137/neptune/AFFILIATED_WITH/part-00000.csv /Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02b/sample-run-2/run-9e35908d2405e70f02d7e11b7fb56137/_load-manifest.json
+[info] FILE /Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02b/sample-run-2/run-9e35908d2405e70f02d7e11b7fb56137/neptune/AFFILIATED_WITH/part-00000.csv
+[info] FILE_SHA256 5a6d5a1f3913fc563b12512d9b25f242d91e83b6b4c7fe59c880bea832adcb0b
+[info] MANIFEST /Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02b/sample-run-2/run-9e35908d2405e70f02d7e11b7fb56137/_load-manifest.json runId=run-9e35908d2405e70f02d7e11b7fb56137 graphPolicyVersion=coauthor-v1
+[info] ENTRY NEPTUNE CSV AFFILIATED_WITH paths=/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02b/sample-run-2/run-9e35908d2405e70f02d7e11b7fb56137/neptune/AFFILIATED_WITH recordCount=50
+[info] ENTRY_CONTENT_HASH sha256:68e576cfe00b1f2b433aa6ea9af9b43763be75534d1b8e9853106e45e966e572
+[info] HASH_COVERAGE FILE_SHA256 covers the bytes of this one part file; ENTRY_CONTENT_HASH is ContentHash.ofFiles over <relative name>\t<file sha256> of every data file under the entry path (names starting with _ or . left out)
+[info] ENTRY_DATA_FILES 1
+[info] FILE_IN_ENTRY part-00000.csv true
+[info] ENTRY_CONTENT_HASH_RECOMPUTED sha256:68e576cfe00b1f2b433aa6ea9af9b43763be75534d1b8e9853106e45e966e572
+[info] HASHES_CORRESPOND true
+[info] HEADER_EQUALS_LAYOUT true
+[info] VALIDATE_FILE Right(50)
+[info] ROWS 50
+[info] RUN_IDS run-9e35908d2405e70f02d7e11b7fb56137=50
+[info] BASIS AUTHOR_ENRICHMENT=50
+[info] RESEARCHER_JOIN CANONICAL_ID=23 MENTION_MAPPING=27
+[info] AUTHOR_ENRICHMENT_WITHOUT_BASIS 0
+[success] Total time: 2 s, completed Nov 12, 2026, 5:11:44 AM
+SBT_EXIT=0

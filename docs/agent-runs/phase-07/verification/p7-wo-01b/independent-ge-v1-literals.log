@@ -1,0 +1,6 @@
+AUTHORED check (expect ge-v1:cc7a0ed6853ca224a1fbc2db714de4b2): ge-v1:cc7a0ed6853ca224a1fbc2db714de4b2
+HAS_TOPIC openalex:W123->openalex:T789 src openalex: ge-v1:92d54f7200b862e02e468cb893e3a4a1
+HAS_TOPIC same pair src dblp: ge-v1:c4089a872f3d520d772f9629574b23fc
+AFFILIATED_WITH enrichment A123->openalex:I456: ge-v1:9f9af33e4114bff540e1d95d41e29a7a
+AFFILIATED_WITH enrichment A123->ror:02mhbdp94: ge-v1:14b2c8f511e2fb7afd1b570c59309546
+AFFILIATED_WITH researcher record->openalex:I456: ge-v1:9417f93b0771c028127671c5125ea73e

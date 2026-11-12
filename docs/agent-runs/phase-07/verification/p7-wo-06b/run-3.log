@@ -1,0 +1,27 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 3 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/tests/adversarial/target/scala-3.3.9/test-classes ...
+[info] done compiling
+10:24:13 WARN Utils: Your hostname, Kims-MacBook-Pro.local resolves to a loopback address: 127.0.0.1; using 10.0.0.90 instead (on interface en0)
+10:24:13 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+10:24:24 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+Test run [36morg.scholarchain.adversarial.storage.P7VectorMetadataSpec[0m started
+[32morg.scholarchain.adversarial.storage.P7VectorMetadataSpec[0m: finished [90m23.165s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7VectorMetadataSpec[0m finished: 0 failed, 0 ignored, 10 total [90m23.171s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7ExportToLoaderSpec[0m started
+[32morg.scholarchain.adversarial.storage.P7ExportToLoaderSpec[0m: finished [90m4.597s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7ExportToLoaderSpec[0m finished: 0 failed, 0 ignored, 25 total [90m4.598s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7AffiliationAdversarialSpec[0m started
+[32morg.scholarchain.adversarial.storage.P7AffiliationAdversarialSpec[0m: finished [90m2.07s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7AffiliationAdversarialSpec[0m finished: 0 failed, 0 ignored, 6 total [90m2.07s[0m
+P7-WO-06b observation (DynamoDB mid-entry): 2 load-report objects; unreferenced: Vector(s3://test-curated/reports/load-reports/run-58b8fa7c7b6799ac61fca9025a16386e/load-report.9bf7ff21c5d3d9c9.json status COMPLETED attempt 17); taker attempt 24, late loader report attempt 16
+P7-WO-06b observation (vector mid-entry): 2 load-report objects; unreferenced: Vector(s3://test-curated/reports/load-reports/run-58b8fa7c7b6799ac61fca9025a16386e/load-report.783077cc850600e1.json status COMPLETED attempt 20); taker attempt 24, late loader report attempt 19
+Test run [36morg.scholarchain.adversarial.storage.P7LoaderContentionSpec[0m started
+[32morg.scholarchain.adversarial.storage.P7LoaderContentionSpec[0m: finished [90m3.196s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7LoaderContentionSpec[0m finished: 0 failed, 0 ignored, 16 total [90m3.196s[0m
+[info] Passed: Total 57, Failed 0, Errors 0, Passed 57
+[success] Total time: 38 s, completed Nov 12, 2026, 10:24:46 AM
+SBT_EXIT=0

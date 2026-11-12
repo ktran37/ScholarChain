@@ -1,0 +1,190 @@
+ROUND B: M2 acquire keeps the old high-water mark; M3 acquire ignores a lease held elsewhere; M6 no renewal in the poll loop; M8 embeddings computed in plan(); M13 activation ignores the order; M16 ALREADY_LOADED never activates; M10 no read-back after a retried conditional put
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+Test run [36morg.scholarchain.storage.api.StorageApiSpec[0m started
+[32morg.scholarchain.storage.api.StorageApiSpec[0m: finished [90m0.071s[0m
+Test run [36morg.scholarchain.storage.api.StorageApiSpec[0m finished: 0 failed, 0 ignored, 17 total [90m0.078s[0m
+[info] Passed: Total 17, Failed 0, Errors 0, Passed 17
+[success] Total time: 1 s, completed Nov 12, 2026, 7:55:25 AM
+[info] compiling 7 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.storage.load.RefusalSpec[0m started
+[32morg.scholarchain.storage.load.RefusalSpec[0m: finished [90m2.131s[0m
+Test run [36morg.scholarchain.storage.load.RefusalSpec[0m finished: 0 failed, 0 ignored, 24 total [90m2.138s[0m
+Test run [36morg.scholarchain.storage.load.DynamoLoadSpec[0m started
+[32morg.scholarchain.storage.load.DynamoLoadSpec[0m: finished [90m0.596s[0m
+Test run [36morg.scholarchain.storage.load.DynamoLoadSpec[0m finished: 0 failed, 0 ignored, 17 total [90m0.596s[0m
+Test run [36morg.scholarchain.storage.load.PortContractSpec[0m started
+[32morg.scholarchain.storage.load.PortContractSpec[0m: finished [90m0.022s[0m
+Test run [36morg.scholarchain.storage.load.PortContractSpec[0m finished: 0 failed, 0 ignored, 13 total [90m0.022s[0m
+Test run [36morg.scholarchain.storage.load.NeptuneStatusSpec[0m started
+[32morg.scholarchain.storage.load.NeptuneStatusSpec[0m: finished [90m1.091s[0m
+Test run [36morg.scholarchain.storage.load.NeptuneStatusSpec[0m finished: 0 failed, 0 ignored, 7 total [90m1.091s[0m
+Test run [36morg.scholarchain.storage.load.ActivationSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.ActivationSpec[0m.[91mthe pointer moves from an older run with IfVersion, never to an older run[0m [90m0.244s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/ActivationSpec.scala:72
+71:      Some((ActivationStatus.NOT_ACTIVATED, Some(Newer)))
+[7m72:    )[0m
+73:    assertEquals(pointer(g), Some((Some(Newer), Some(3L))))
+values are not the same
+[1m=> Obtained[0m
+Some(
+  value = Tuple2(
+    _1 = ACTIVATED(),
+    _2 = Some(
+      value = "run-9e35908d2405e70f02d7e11b7fb56137"
+    )
+  )
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+   value = Tuple2(
+[91m-    _1 = NOT_ACTIVATED(),[0m
+[92m+    _1 = ACTIVATED(),[0m
+     _2 = Some(
+[91m-      value = "run-0000000000000000000000000000000a"[0m
+[92m+      value = "run-9e35908d2405e70f02d7e11b7fb56137"[0m
+     )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.ActivationSpec.$init$$$anonfun$3[0m[1m([0m[1mActivationSpec.scala[0m:[1m72[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.ActivationSpec[0m.[91ma lost race re-reads the pointer and checks the order again[0m [90m0.128s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/ActivationSpec.scala:111
+110:      Some((ActivationStatus.NOT_ACTIVATED, Some(Newer)))
+[7m111:    )[0m
+112:    assertEquals(pointer(f), Some((Some(Newer), Some(1L))))
+values are not the same
+[1m=> Obtained[0m
+Some(
+  value = Tuple2(
+    _1 = ACTIVATED(),
+    _2 = Some(
+      value = "run-9e35908d2405e70f02d7e11b7fb56137"
+    )
+  )
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+   value = Tuple2(
+[91m-    _1 = NOT_ACTIVATED(),[0m
+[92m+    _1 = ACTIVATED(),[0m
+     _2 = Some(
+[91m-      value = "run-0000000000000000000000000000000a"[0m
+[92m+      value = "run-9e35908d2405e70f02d7e11b7fb56137"[0m
+     )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.ActivationSpec.$init$$$anonfun$4[0m[1m([0m[1mActivationSpec.scala[0m:[1m111[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.ActivationSpec[0m.[91ma PARTIAL run is never activated; ALREADY_LOADED activates a registered run whose pointer lags[0m [90m0.184s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/ActivationSpec.scala:143
+142:    assertEquals(r3.status, RunStatus.ALREADY_LOADED)
+[7m143:    assertEquals(r3.activation.map(_.status), Some(ActivationStatus.ACTIVATED))[0m
+144:    assertEquals(pointer(f), Some((Some(RunId), Some(10L))))
+values are not the same
+[1m=> Obtained[0m
+None
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Some([0m
+[91m-  value = ACTIVATED()[0m
+[91m-)[0m
+[92m+None[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.ActivationSpec.$init$$$anonfun$5[0m[1m([0m[1mActivationSpec.scala[0m:[1m143[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.ActivationSpec[0m.[91mround 11 N5: a release applied but answered with a transient error counts as done[0m [90m0.115s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/ActivationSpec.scala:186
+185:    assertEquals(lost, 1)
+[7m186:    assertEquals(r.status, RunStatus.COMPLETED, r.refusal.toString)[0m
+187:    assertEquals(r.activation.map(_.status), Some(ActivationStatus.ACTIVATED))
+Some(LEASE_LOST at RunLedger run-9e35908d2405e70f02d7e11b7fb56137: the run step changed under the lease (version is 18, expected 17); another loader took over)
+[1m=> Obtained[0m
+PARTIAL()
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-COMPLETED()[0m
+[92m+PARTIAL()[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.ActivationSpec.$init$$$anonfun$7[0m[1m([0m[1mActivationSpec.scala[0m:[1m186[0m[1m)[0m
+[32morg.scholarchain.storage.load.ActivationSpec[0m: finished [90m1.016s[0m
+Test run [36morg.scholarchain.storage.load.ActivationSpec[0m finished: [91m4 failed[0m, 0 ignored, 8 total [90m1.016s[0m
+Test run [36morg.scholarchain.storage.load.VectorLoadSpec[0m started
+[32morg.scholarchain.storage.load.VectorLoadSpec[0m: finished [90m0.697s[0m
+Test run [36morg.scholarchain.storage.load.VectorLoadSpec[0m finished: 0 failed, 0 ignored, 18 total [90m0.697s[0m
+Test run [36morg.scholarchain.storage.load.LoadGuardSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.LoadGuardSpec[0m.[91mround 11 N3: both leases are renewed before every status poll; a lost lease stops polling[0m [90m0.073s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/LoadGuardSpec.scala:110
+109:    assert(r.refusal.exists(_.startsWith("LEASE_LOST")), r.refusal)
+[7m110:    assertEquals(polls, 1, "the second poll needs a renewal, which fails")[0m
+111:    assertEquals(f.graph.requests.size, 1, "no relationships submit after the lease is lost")
+the second poll needs a renewal, which fails
+[1m=> Obtained[0m
+3
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-1[0m
+[92m+3[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.LoadGuardSpec.$init$$$anonfun$4[0m[1m([0m[1mLoadGuardSpec.scala[0m:[1m110[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.LoadGuardSpec[0m.[91ma newer run, the high-water run itself, or no high-water mark loads; the mark moves[0m [90m0.116s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/LoadGuardSpec.scala:203
+202:        a.toString
+[7m203:      )[0m
+204:      assertEquals(g.string(Tables.LeaseOwnerAttr), None, "the graph-writer lease is released")
+Some((run-00000000000000000000000000000001,snapshot-2026-11-01))
+[1m=> Obtained[0m
+Tuple2(
+  _1 = Some(
+    value = "run-00000000000000000000000000000001"
+  ),
+  _2 = Some(
+    value = "snapshot-2026-11-01"
+  )
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+   _1 = Some(
+[91m-    value = "run-9e35908d2405e70f02d7e11b7fb56137"[0m
+[92m+    value = "run-00000000000000000000000000000001"[0m
+   ),
+   _2 = Some(
+[91m-    value = "snapshot-2026-11-05"[0m
+[92m+    value = "snapshot-2026-11-01"[0m
+   )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.LoadGuardSpec.$init$$$anonfun$11$$anonfun$1[0m[1m([0m[1mLoadGuardSpec.scala[0m:[1m203[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.LoadGuardSpec.$init$$$anonfun$11[0m[1m([0m[1mLoadGuardSpec.scala[0m:[1m194[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.LoadGuardSpec[0m.[91mround 11 N1: the high-water mark names the run, under its lease, before any graph write[0m [90m0.116s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/LoadGuardSpec.scala:239
+238:    atSubmit.foreach { i =>
+[7m239:      assertEquals(i.flatMap(_.string(Tables.HighWaterRunIdAttr)), Some(RunId))[0m
+240:      assertEquals(i.flatMap(_.string(Tables.HighWaterSourceVersionAttr)), Some(Snapshot))
+values are not the same
+[1m=> Obtained[0m
+Some(
+  value = "run-00000000000000000000000000000001"
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+ Some(
+[91m-  value = "run-9e35908d2405e70f02d7e11b7fb56137"[0m
+[92m+  value = "run-00000000000000000000000000000001"[0m
+ )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.LoadGuardSpec.$init$$$anonfun$13$$anonfun$3[0m[1m([0m[1mLoadGuardSpec.scala[0m:[1m239[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.LoadGuardSpec.$init$$$anonfun$13[0m[1m([0m[1mLoadGuardSpec.scala[0m:[1m238[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.LoadGuardSpec[0m.[91mround 11 N2: while another loader holds the graph-writer lease, nothing reaches the graph[0m [90m0.114s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/LoadGuardSpec.scala:283
+282:    val r = loader(f).load(location, fullInputs)
+[7m283:    assertEquals(r.status, RunStatus.PARTIAL)[0m
+284:    assert(r.refusal.exists(_.startsWith("LOAD_IN_PROGRESS_ELSEWHERE")), r.refusal)
+values are not the same
+[1m=> Obtained[0m
+COMPLETED()
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-PARTIAL()[0m
+[92m+COMPLETED()[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.LoadGuardSpec.$init$$$anonfun$15[0m[1m([0m[1mLoadGuardSpec.scala[0m:[1m283[0m[1m)[0m
+[32morg.scholarchain.storage.load.LoadGuardSpec[0m: finished [90m1.191s[0m
+Test run [36morg.scholarchain.storage.load.LoadGuardSpec[0m finished: [91m4 failed[0m, 0 ignored, 21 total [90m1.191s[0m
+Test run [36morg.scholarchain.storage.load.SerializationSpec[0m started
+[32morg.scholarchain.storage.load.SerializationSpec[0m: finished [90m0.363s[0m
+Test run [36morg.scholarchain.storage.load.SerializationSpec[0m finished: 0 failed, 0 ignored, 4 total [90m0.363s[0m
+Test run [36morg.scholarchain.storage.load.RealSampleSpec[0m started
+[32morg.scholarchain.storage.load.RealSampleSpec[0m: finished [90m1.855s[0m
+Test run [36morg.scholarchain.storage.load.RealSampleSpec[0m finished: 0 failed, 0 ignored, 18 total [90m1.855s[0m
+[error] Failed: Total 130, Failed 8, Errors 0, Passed 122
+[error] Failed tests:
+[error] 	org.scholarchain.storage.load.ActivationSpec
+[error] 	org.scholarchain.storage.load.LoadGuardSpec
+[error] (storage / Test / test) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 13 s, completed Nov 12, 2026, 7:55:38 AM
+SBT_EXIT=1

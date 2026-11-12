@@ -158,9 +158,14 @@ object Validator {
 
   import Check.*
 
-  private val ArxivRe =
+  /** The arXiv ID rule of `WorkRecord.arxivId`; also the Neptune CSV check (`NeptuneCsv`). */
+  private[core] val ArxivRe =
     "^(?:[0-9]{4}\\.[0-9]{4,5}|[a-z]+(?:-[a-z]+)*(?:\\.[A-Z]{2})?/[0-9]{7})(?:v[0-9]+)?$".r
-  private val CountryRe = "^[A-Z]{2}$".r
+
+  /** The `Institution.countryCode` rule (ISO 3166-1 alpha-2, upper case); also the Neptune CSV
+    * check (`NeptuneCsv`).
+    */
+  private[core] val CountryRe = "^[A-Z]{2}$".r
   private val Epsilon = 1e-9
 
   private def v(code: ViolationCode, path: String, message: String): Vector[Violation] =
@@ -622,6 +627,10 @@ object Validator {
       nonBlankOpt("label", n.label) ++ keys("properties", n.properties) ++
       Check.provenance(n.provenance, SchemaVersions.GraphNode)
 
+  /** The `COAUTHORED_WITH` properties of a `GraphEdge` (`GraphModel`). `representativeWorkIdsRef`
+    * is the support-set pointer, the same property name as the Neptune CSV column
+    * (`NeptuneCsv.CoauthoredWithEdges`) and `EdgeSupportRecord.pointer`.
+    */
   private def coauthoredProperties(props: Map[String, String]): Vector[Violation] = {
     def missing(key: String) =
       v(MISSING_FIELD, s"properties.$key", "is required for COAUTHORED_WITH")

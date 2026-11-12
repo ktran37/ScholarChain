@@ -1,0 +1,230 @@
+--- /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage/target/p7-wo-05a-r3/baseline/modules/storage/src/main/scala/org/scholarchain/storage/load/LoadModel.scala	2026-11-12 04:37:34
++++ modules/storage/src/main/scala/org/scholarchain/storage/load/LoadModel.scala	2026-11-12 04:43:09
+@@ -75,7 +75,7 @@
+   case TEXT_STORE_FAILED extends RejectReason(false)
+ 
+   /** The embedding service failed (transient after retries, or unavailable). */
+-  case EMBEDDING_FAILED extends RejectReason(false)
++  case EMBEDDING_FAILED extends RejectReason(true)
+ 
+   /** The embedder returned an unusable vector (wrong size, non-finite, zero for cosine). */
+   case EMBEDDING_INVALID extends RejectReason(false)
+@@ -309,7 +309,7 @@
+     * name of 1 to 64 characters; at most 2,048 characters in all.
+     */
+   private val RoleArn =
+-    "^arn:aws(?:-[a-z]+)*:iam::[0-9]{12}:role/(?:[A-Za-z0-9+=,.@_-]+/)*[A-Za-z0-9+=,.@_-]{1,64}$".r
++    "^arn:aws[a-z-]*:iam::[0-9]{12}:role/[A-Za-z0-9+=,.@_/-]{1,512}$".r
+   private val RoleArnMax = 2048
+   private val Region = "^[a-z]{2}(-[a-z]+)+-[0-9]$".r
+   private val LoaderIdMax = 128
+--- /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage/target/p7-wo-05a-r3/baseline/modules/storage/src/main/scala/org/scholarchain/storage/load/RunFiles.scala	2026-11-12 04:18:55
++++ modules/storage/src/main/scala/org/scholarchain/storage/load/RunFiles.scala	2026-11-12 04:43:09
+@@ -148,7 +148,7 @@
+     data.sortBy(_._1).foldLeft[Either[LoadRefusal, Vector[DataFile]]](Right(Vector.empty)) {
+       case (Left(r), _)         => Left(r)
+       case (Right(acc), (n, k)) =>
+-        Retry.run(settings.retry, sleeper)(store.head(k)).result match {
++        store.head(k) match {
+           case Left(e) => Left(LoadRefusal.storage(s"$at ${k.uri}", e))
+           case Right(Some(m)) if m.length > settings.maxFileBytes =>
+             Left(
+--- /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage/target/p7-wo-05a-r3/baseline/modules/storage/src/main/scala/org/scholarchain/storage/load/RunLedger.scala	2026-11-12 04:37:34
++++ modules/storage/src/main/scala/org/scholarchain/storage/load/RunLedger.scala	2026-11-12 04:43:09
+@@ -210,7 +210,7 @@
+         status = status,
+         version = held.version + 1,
+         detail = if (detail.isEmpty) "-" else detail,
+-        leaseOwner = None,
++        leaseOwner = held.leaseOwner,
+         leaseExpiresAt = None
+       )
+     )
+--- /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage/target/p7-wo-05a-r3/baseline/modules/storage/src/main/scala/org/scholarchain/storage/load/RunOrder.scala	2026-11-12 04:37:34
++++ modules/storage/src/main/scala/org/scholarchain/storage/load/RunOrder.scala	2026-11-12 04:43:09
+@@ -40,7 +40,7 @@
+     if (candidateRunId == activeRunId) Right(())
+     else
+       (snapshotDate(candidateSnapshot), snapshotDate(activeSnapshot)) match {
+-        case (Some(c), Some(a)) if c.isAfter(a) => Right(())
++        case (Some(c), Some(a)) if !c.isBefore(a) => Right(())
+         case (Some(c), Some(a)) if c.isEqual(a) =>
+           Left(
+             s"run $candidateRunId has the same snapshot $candidateSnapshot as the active run " +
+==== sbt storageApi/test
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 2 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage-api/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.storage.api.StorageApiSpec[0m started
+[32morg.scholarchain.storage.api.StorageApiSpec[0m: finished [90m0.071s[0m
+Test run [36morg.scholarchain.storage.api.StorageApiSpec[0m finished: 0 failed, 0 ignored, 16 total [90m0.077s[0m
+[info] Passed: Total 16, Failed 0, Errors 0, Passed 16
+[success] Total time: 2 s, completed Nov 12, 2026, 4:43:13 AM
+SBT_EXIT=0
+==== sbt storage/test
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 12 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.storage.load.RefusalSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.RefusalSpec[0m.[91mtransient object and manifest read errors are retried; the load still completes[0m [90m0.144s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/RefusalSpec.scala:375
+374:    g.objects.failNext("list", 1, StorageError.Transient("list", "503"))
+[7m375:    assertEquals(loader(g).load(location, fullInputs).status, RunStatus.COMPLETED)[0m
+376:  }
+values are not the same
+[1m=> Obtained[0m
+REFUSED()
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-COMPLETED()[0m
+[92m+REFUSED()[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RefusalSpec.$init$$$anonfun$22[0m[1m([0m[1mRefusalSpec.scala[0m:[1m375[0m[1m)[0m
+[32morg.scholarchain.storage.load.RefusalSpec[0m: finished [90m1.925s[0m
+Test run [36morg.scholarchain.storage.load.RefusalSpec[0m finished: [91m1 failed[0m, 0 ignored, 23 total [90m1.932s[0m
+Test run [36morg.scholarchain.storage.load.DynamoLoadSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.DynamoLoadSpec[0m.[91ma plainly invalid input line is rejected and the entry is still LOADED; the run completes[0m [90m0.128s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/DynamoLoadSpec.scala:294
+293:      )
+[7m294:    )[0m
+295:  }
+values are not the same
+[1m=> Obtained[0m
+HashSet(
+  "RECORD_INVALID",
+  "EMBEDDING_INPUT_INVALID",
+  "ITEM_TOO_LARGE",
+  "DUPLICATE_VECTOR_KEY",
+  "DUPLICATE_KEY_CONFLICT",
+  "KEY_INVALID",
+  "VECTOR_METADATA_INVALID",
+  "EMBEDDING_FAILED",
+  "NO_INDEX_FOR_SUMMARY"
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+   "RECORD_INVALID",
+[91m-  "NO_INDEX_FOR_SUMMARY",[0m
+   "EMBEDDING_INPUT_INVALID",
+   "KEY_INVALID",
+[91m-  "VECTOR_METADATA_INVALID"[0m
+[92m+  "VECTOR_METADATA_INVALID",[0m
+[92m+  "EMBEDDING_FAILED",[0m
+[92m+  "NO_INDEX_FOR_SUMMARY"[0m
+ )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.DynamoLoadSpec.$init$$$anonfun$13[0m[1m([0m[1mDynamoLoadSpec.scala[0m:[1m294[0m[1m)[0m
+[32morg.scholarchain.storage.load.DynamoLoadSpec[0m: finished [90m0.597s[0m
+Test run [36morg.scholarchain.storage.load.DynamoLoadSpec[0m finished: [91m1 failed[0m, 0 ignored, 17 total [90m0.597s[0m
+Test run [36morg.scholarchain.storage.load.PortContractSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.PortContractSpec[0m.[91mRunLedger lease: one holder; another loader is refused until the lease expires[0m [90m0.001s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/PortContractSpec.scala:175
+174:      (RunLedger.Partial, None, None)
+[7m175:    )[0m
+176:    val stored = f.tables.items(ledger).find(_.string("step").contains("run")).get
+values are not the same
+[1m=> Obtained[0m
+Tuple3(
+  _1 = "PARTIAL",
+  _2 = Some(
+    value = "loader-b"
+  ),
+  _3 = None
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+   _1 = "PARTIAL",
+[91m-  _2 = None,[0m
+[92m+  _2 = Some([0m
+[92m+    value = "loader-b"[0m
+[92m+  ),[0m
+   _3 = None
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.PortContractSpec.$init$$$anonfun$6[0m[1m([0m[1mPortContractSpec.scala[0m:[1m175[0m[1m)[0m
+[32morg.scholarchain.storage.load.PortContractSpec[0m: finished [90m0.024s[0m
+Test run [36morg.scholarchain.storage.load.PortContractSpec[0m finished: [91m1 failed[0m, 0 ignored, 13 total [90m0.025s[0m
+Test run [36morg.scholarchain.storage.load.NeptuneStatusSpec[0m started
+[32morg.scholarchain.storage.load.NeptuneStatusSpec[0m: finished [90m1.088s[0m
+Test run [36morg.scholarchain.storage.load.NeptuneStatusSpec[0m finished: 0 failed, 0 ignored, 7 total [90m1.088s[0m
+Test run [36morg.scholarchain.storage.load.VectorLoadSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.VectorLoadSpec[0m.[91membedder failures are EMBEDDING_FAILED (entry stays open); invalid input is input[0m [90m0.008s[0m munit.FailException: modules/storage/src/test/scala/org/scholarchain/storage/load/VectorLoadSpec.scala:156 assertion failed
+155:    )
+[7m156:    assert(!RejectReason.EMBEDDING_FAILED.inputInvalid)[0m
+157:    assert(RejectReason.EMBEDDING_INPUT_INVALID.inputInvalid)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.VectorLoadSpec.$init$$$anonfun$9[0m[1m([0m[1mVectorLoadSpec.scala[0m:[1m156[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.VectorLoadSpec[0m.[91mthrough the loader: an embedding service failure keeps the vectors FAILED and the run PARTIAL[0m [90m0.095s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/VectorLoadSpec.scala:167
+166:    val v = entry(r, LoadTarget.S3_VECTORS, "semantic-summaries", OutputFormat.JSON_LINES)
+[7m167:    assertEquals((v.status, v.rejected), (EntryStatus.FAILED, 368L))[0m
+168:    assertEquals(r.status, RunStatus.PARTIAL)
+values are not the same
+[1m=> Obtained[0m
+Tuple2(
+  _1 = LOADED(),
+  _2 = 368
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+ Tuple2(
+[91m-  _1 = FAILED(),[0m
+[92m+  _1 = LOADED(),[0m
+   _2 = 368
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.VectorLoadSpec.$init$$$anonfun$10[0m[1m([0m[1mVectorLoadSpec.scala[0m:[1m167[0m[1m)[0m
+[32morg.scholarchain.storage.load.VectorLoadSpec[0m: finished [90m0.645s[0m
+Test run [36morg.scholarchain.storage.load.VectorLoadSpec[0m finished: [91m2 failed[0m, 0 ignored, 18 total [90m0.645s[0m
+Test run [36morg.scholarchain.storage.load.LoadGuardSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.LoadGuardSpec[0m.[91ma run of the same snapshot as another active run cannot be ordered and is refused[0m [90m0.109s[0m munit.FailException: modules/storage/src/test/scala/org/scholarchain/storage/load/LoadGuardSpec.scala:102 None
+101:    val r = loader(f).load(location, fullInputs)
+[7m102:    assert(r.refusal.exists(_.contains("same snapshot")), r.refusal)[0m
+103:    assertEquals(f.mutations, 0)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.LoadGuardSpec.$init$$$anonfun$5[0m[1m([0m[1mLoadGuardSpec.scala[0m:[1m102[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.LoadGuardSpec[0m.[91mRunOrder: snapshot dates order runs; equal or unparsable snapshots are not newer[0m [90m0.001s[0m munit.FailException: modules/storage/src/test/scala/org/scholarchain/storage/load/LoadGuardSpec.scala:136 assertion failed
+135:    assert(RunOrder.mayLoad("run-b", "snapshot-2026-11-04", "run-a", "snapshot-2026-11-05").isLeft)
+[7m136:    assert(RunOrder.mayLoad("run-b", "snapshot-2026-11-05", "run-a", "snapshot-2026-11-05").isLeft)[0m
+137:    assert(RunOrder.mayLoad("run-a", "snapshot-x", "run-a", "snapshot-y").isRight, "the active run")
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.LoadGuardSpec.$init$$$anonfun$8[0m[1m([0m[1mLoadGuardSpec.scala[0m:[1m136[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.LoadGuardSpec[0m.[91mthe loader role ARN rule is core's (round 9 finding 3)[0m [90m0.001s[0m munit.FailException: modules/storage/src/test/scala/org/scholarchain/storage/load/LoadGuardSpec.scala:271 a long path
+270:    assert(ok("arn:aws-cn:iam::123456789012:role/loader"))
+[7m271:    assert(ok("arn:aws:iam::123456789012:role/" + ("p" * 600 + "/") + "loader"), "a long path")[0m
+272:    assert(!ok("arn:aws:iam::123456789012:role/a//b"))
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.LoadGuardSpec.$init$$$anonfun$13[0m[1m([0m[1mLoadGuardSpec.scala[0m:[1m271[0m[1m)[0m
+[32morg.scholarchain.storage.load.LoadGuardSpec[0m: finished [90m0.79s[0m
+Test run [36morg.scholarchain.storage.load.LoadGuardSpec[0m finished: [91m3 failed[0m, 0 ignored, 12 total [90m0.79s[0m
+Test run [36morg.scholarchain.storage.load.SerializationSpec[0m started
+[32morg.scholarchain.storage.load.SerializationSpec[0m: finished [90m0.354s[0m
+Test run [36morg.scholarchain.storage.load.SerializationSpec[0m finished: 0 failed, 0 ignored, 4 total [90m0.354s[0m
+Test run [36morg.scholarchain.storage.load.RealSampleSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.RealSampleSpec[0m.[91mreal sample: every entry loads, AFFILIATED_WITH (50 rows) included, and the run completes[0m [90m0.106s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/RealSampleSpec.scala:86
+85:    assertEquals(run.string(Tables.Status), Some(RunLedger.Completed))
+[7m86:    assertEquals(run.string(RunLedger.LeaseOwner), None)[0m
+87:  }
+values are not the same
+[1m=> Obtained[0m
+Some(
+  value = "test-loader-1"
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-None[0m
+[92m+Some([0m
+[92m+  value = "test-loader-1"[0m
+[92m+)[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RealSampleSpec.$init$$$anonfun$2[0m[1m([0m[1mRealSampleSpec.scala[0m:[1m86[0m[1m)[0m
+[32morg.scholarchain.storage.load.RealSampleSpec[0m: finished [90m1.773s[0m
+Test run [36morg.scholarchain.storage.load.RealSampleSpec[0m finished: [91m1 failed[0m, 0 ignored, 17 total [90m1.773s[0m
+[error] Failed: Total 111, Failed 9, Errors 0, Passed 102
+[error] Failed tests:
+[error] 	org.scholarchain.storage.load.RefusalSpec
+[error] 	org.scholarchain.storage.load.DynamoLoadSpec
+[error] 	org.scholarchain.storage.load.PortContractSpec
+[error] 	org.scholarchain.storage.load.VectorLoadSpec
+[error] 	org.scholarchain.storage.load.LoadGuardSpec
+[error] 	org.scholarchain.storage.load.RealSampleSpec
+[error] (storage / Test / test) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 12 s, completed Nov 12, 2026, 4:43:28 AM
+SBT_EXIT=1

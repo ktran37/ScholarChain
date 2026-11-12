@@ -1,0 +1,1278 @@
+# Storage adapters and loading (Phase 7)
+
+**Status: Phase 7 Part A (ports, loaders, in-memory fakes) as repaired by repair 03, repair 04 and repair 05; Part B
+(AWS SDK adapters, bounded AWS integration suite) not authorized: NOT WRITTEN and NOT RUN ([run-status] "Scope
+applied").** The P7-WO-08 combined-tree gate run **PASSED**: test-engineer's step 2 is DONE and `sbt -batch check`
+ended `[success] Total time: 910 s` and `SBT_CHECK_EXIT=0`, every suite with 0 failed ([s06b]; [v06b]; section 14).
+Still open: the conditions before Part B (section 13.1, including P7-WO-06b-1 and the BatchWriteItem limit) and the
+human Phase 7 gate ([s06b] NEXT GATE). The final review approved it: round 15, "**VERDICT: APPROVE.** Nothing HIGH
+or MEDIUM", round 14 C2 closed, four LOW findings recorded as conditions before Part B, "none blocks the Phase 7
+Part A gate" ([r15]). The `code-reviewer` re-review of repair 05 is done: round 14, APPROVE ([r14]).
+
+Written by `documentation-engineer` on 2026-11-12 under work order P7-WO-07 (prose only, no sbt); updated the same
+day in a P7-WO-07 follow-up for repair 05 ([s05]) and review round 13 findings 1 and 2 ([r13]), again for review
+round 14 findings 1 and 2 ([r14]), and again for test-engineer's step 2, the P7-WO-08 gate run and review round 15
+([s06b]; [v06b]; [r15]).
+
+- **Basis.** The storage-engineer reports for Part A ([05a]), repair 03 ([s03]), repair 04 ([s04]) and repair 05
+  ([s05]); test-engineer's step 2 report and the P7-WO-08 gate log ([s06b]; [v06b]); code reviews round 8 ([r8]),
+  round 11 ([r11]), round 12 ([r12]), round 13 ([r13]), round 14 ([r14]) and round 15 ([r15]); the human
+  decisions in [run-status]; the conditions in the P7-WO-05 work order ([wo05]); the service limits record
+  ([limits]); and the domain-engineer and spark-engineer reports listed in section 1. Where a later report changes
+  an earlier one, the later one is described and the change is named.
+- **Review status.** Round 12 verdict on repair 04: "APPROVE WITH CONDITIONS", nothing HIGH or MEDIUM; three LOW
+  items close before Part B or any live load and "do not block the Part A gate" ([r12]). Round 13 reviewed
+  test-engineer's P7-WO-06 adversarial tests: "REQUEST CHANGES", with two MEDIUM storage findings (1 and 2) sent to
+  repair 05 ([r13]). Round 14 re-reviewed repair 05: "**VERDICT: APPROVE** (storage side)", closing D1 and round 13
+  findings 1 and 2, "nothing at MEDIUM or above", five LOW or INFO findings ([r14]). Its condition C1 (sha256 of the
+  tree against baseline-2) was **closed by the orchestrator**: `shasum -a 256 -c
+  modules/storage/target/p7-wo-05a-r5/baseline-2.sha256` gives 39 OK, 0 not OK ([r14] Conditions). Both parts of its condition C2
+  (test-engineer step 2, then the combined-tree `sbt check`) have run: step 2 STATUS DONE, and the P7-WO-08 gate run
+  ended `SBT_CHECK_EXIT=0` ([r14] Conditions; [s06b]; [v06b]); round 15 records C2 as closed ([r15]). Findings 1
+  and 2 are carried into sections 9.1, 12 and 13.1. Round 15 (final) reviewed step 2 and the gate run: "**VERDICT:
+  APPROVE.** Nothing HIGH or MEDIUM", round 13 findings 1, 2, 3, 4, 5, 7 and all NITs closed, and "The gate log is a
+  full passing combined-tree `sbt check`, started after the last edit"; its findings 1 to 4 are LOW conditions
+  before Part B ([r15]). Round 15's final README gate table is in section 13.2. This document makes no gate claim; the human decides the Phase 7 gate.
+- **Sources.** Every number is quoted from a report, a manifest, a test source, or a read-only command replayed
+  in section 15. Nothing was rounded. Values computed here from recorded numbers are marked **derived**.
+
+## Contents
+
+1. Evidence
+2. Purpose and store roles
+3. Input contract (load manifest, part files, CSV layouts, IDs)
+4. S3 key layout
+5. Neptune bulk load
+6. DynamoDB tables
+7. S3 Vectors indexes
+8. Validation and refusal rules
+9. Idempotency and retry
+10. Rejected records, load report and provenance
+11. Service limits
+12. Cleanup procedures (human only)
+13. Not done yet
+14. Reproduction
+15. Read-only checks replayed by `documentation-engineer`
+
+## 1. Evidence
+
+| Label | File | What it gives |
+|---|---|---|
+| [prompt] | `agent-runs/phase-07/work-orders/prompt.md` | README Phase 7 work order, report fields, gate |
+| [run-status] | `agent-runs/phase-07/run-status.md` | Human decisions and scope |
+| [assign] | `agent-runs/phase-07/work-orders/assignments.md` | Work-order routing (Part A and Part B) |
+| [wo05] | `agent-runs/phase-07/work-orders/p7-wo-05-storage-engineer.md` | Storage work order; "Conditions before Part B and any live load" |
+| [05a] | `agent-runs/phase-07/agent-reports/p7-wo-05a-storage-engineer-report.md` | Storage Part A: schemas, keys, indexes, metadata, batches, retry, idempotency, cleanup, sample counts |
+| [r8] | `agent-runs/phase-07/reviews/round-08-p7-wo-05a-code-reviewer.md` | Review of Part A: findings 1 to 12 |
+| [rep03] | `agent-runs/phase-07/repairs/repair-03-p7-wo-05a-review-round-8.md` | What repair 03 was asked to change |
+| [s03] | `agent-runs/phase-07/agent-reports/repair-03-storage-engineer-report.md` | Repair 03 result: Neptune status, staged-set folders, run lease, ordering, retries, config switch-over, fixture refresh |
+| [r11] | `agent-runs/phase-07/reviews/round-11-repair-03-code-reviewer.md` | Review of repair 03: findings N1 to N7; active-pointer options |
+| [rep04] | `agent-runs/phase-07/repairs/repair-04-repair-03-review-round-11.md` | What repair 04 was asked to change |
+| [s04] | `agent-runs/phase-07/agent-reports/repair-04-storage-engineer-report.md` | Repair 04 result: activation, high-water mark, graph-writer lease, read-back, UNREGISTERED, memory bound |
+| [r12] | `agent-runs/phase-07/reviews/round-12-repair-04-code-reviewer.md` | Review of repair 04: findings 1 to 7; gate table re-judged |
+| [r13] | `agent-runs/phase-07/reviews/round-13-p7-wo-06-code-reviewer.md` | Review of the P7-WO-06 adversarial tests: finding 1 (DynamoDB added keys), finding 2 (D1, same-run changed content) |
+| [s05] | `agent-runs/phase-07/agent-reports/repair-05-storage-engineer-report.md` | Repair 05 result: run content binding, RUN_CONTENT_CHANGED, COMPLETED-with-another-hash rule, `storage-loader/4` |
+| [r14] | `agent-runs/phase-07/reviews/round-14-repair-05-code-reviewer.md` | Review of repair 05: APPROVE (storage side); findings 1 (pre-`storage-loader/4` ledger) and 2 (run ID and input paths); conditions C1 (closed) and C2 |
+| [v05] | `agent-runs/phase-07/verification/p7-wo-05a-r5/sbt-check.log` | Repair 05 `sbt -batch check` log (copied by the orchestrator, [s05] orchestrator checks) |
+| [s06b] | `agent-runs/phase-07/agent-reports/p7-wo-06b-test-engineer-report.md` | test-engineer step 2 (P7-WO-06 step 2) and the P7-WO-08 combined-tree gate run: STATUS DONE; defect P7-WO-06b-1; BatchWriteItem documented limit |
+| [v06b] | `agent-runs/phase-07/verification/p7-wo-06b/sbt-check.log` | P7-WO-08 gate `sbt -batch check` log (copied by the orchestrator, [s06b] orchestrator checks): `SBT_CHECK_EXIT=0` |
+| [r15] | `agent-runs/phase-07/reviews/round-15-p7-wo-06b-code-reviewer.md` | Final review of step 2 and the P7-WO-08 gate run: APPROVE; LOW findings 1 to 4 (conditions before Part B); final README Phase 7 gate table |
+| [r9] | `agent-runs/phase-07/reviews/round-09-p7-wo-01e-code-reviewer.md` | Config review; finding 2 routed into repair 03 |
+| [r10] | `agent-runs/phase-07/reviews/round-10-p7-wo-02b-code-reviewer.md` | Finding 1: invariant-presence check; finding 2: Spark shuffle |
+| [limits] | `agent-runs/phase-07/verification/p7-wo-00-service-limits.md` | AWS limits with URLs, addenda 1 to 4 |
+| [01] | `agent-runs/phase-07/agent-reports/p7-wo-01-domain-engineer-report.md` | Graph audit; first 8 CSV layouts; ID rules |
+| [rep01] | `agent-runs/phase-07/agent-reports/repair-01-domain-engineer-report.md` | Cross-field checks; `representativeWorkIdsRef` rename; strict UTF-8 |
+| [01b] | `agent-runs/phase-07/agent-reports/p7-wo-01b-domain-engineer-report.md` | HAS_TOPIC and AFFILIATED_WITH layouts; `AffiliationEdge` |
+| [01c] | `agent-runs/phase-07/agent-reports/p7-wo-01c-domain-engineer-report.md` | AFFILIATED_WITH join basis (19 columns) |
+| [stepC] | `agent-runs/phase-07/agent-reports/repair-02-step-c-domain-engineer-report.md` | Join basis required; sample file check |
+| [01e] | `agent-runs/phase-07/agent-reports/p7-wo-01e-domain-engineer-report.md` | Optional config-v1 storage keys |
+| [02] | `agent-runs/phase-07/agent-reports/p7-wo-02-spark-engineer-report.md` | Spark loader-ready exports (first run, superseded) |
+| [02r2] | `agent-runs/phase-07/agent-reports/repair-02-step-b-spark-engineer-report.md` | Graph-backed AFFILIATED_WITH join; sample counts |
+| [02b] | `agent-runs/phase-07/agent-reports/p7-wo-02b-spark-engineer-report.md` | Work-position author-ID invariant; current sample run |
+| [lm] | `agent-runs/phase-07/verification/p7-wo-02b/sample-run-manifests/_load-manifest.json` | Load manifest of the current sample run |
+
+Code cited directly (read, not run, by `documentation-engineer`): [graph] =
+`modules/storage-api/src/main/scala/org/scholarchain/storage/api/Graph.scala`; [tables] =
+`modules/storage-api/src/main/scala/org/scholarchain/storage/api/schema/Tables.scala`; [sample] =
+`modules/storage/src/test/scala/org/scholarchain/storage/load/RealSampleSpec.scala`. [sample] and the
+`StorageApiSpec` tests ran in the repair 04 gate (storageApi 17/17, storage 130/130, [s04] TEST RESULTS) and again in
+repair 05 (storageApi 17/17, storage 143/143, [s05] TEST RESULTS; [v05]). Repair 05's tests for run content binding
+are in `modules/storage/src/test/scala/org/scholarchain/storage/load/SameRunChangeSpec.scala` (13 tests, [s05] FILES
+CREATED).
+
+The first P7-WO-02 sample run (`verification/p7-wo-02/`) is superseded and is cited here for history only
+([run-status], "Superseded evidence").
+
+## 2. Purpose and store roles
+
+Purpose (README Phase 7, [prompt]): load each collaboration data product into the AWS store designed for its
+access pattern, with a narrow role per store.
+
+| Store | Role in ScholarChain | Source |
+|---|---|---|
+| Ordinary S3 | Raw, curated, graph, semantic-context, reports and logs prefixes; versioned keys, run manifests, content hashes; long text and generated profiles; Neptune staging files | [prompt]; key layout in [05a] "Schemas", [s03] and [s04] README fields |
+| Neptune | The graph: 5 node labels and 5 relationship types loaded with the openCypher bulk loader (section 5) | [01], [01b], [run-status] "Graph-scope decision" |
+| DynamoDB | 5 control tables and 11 Spark loader tables with explicit keys and conditional writes (section 6) | [05a] "Keys"; [01e] |
+| S3 Vectors | 5 vector indexes with compact filterable metadata; text kept in S3 (section 7) | [prompt]; [05a] "Indexes", "Metadata" |
+| OpenSearch | **Not used.** Human decision: "Skip it (Recommended)" | [run-status], "Authorization and human decisions" |
+
+Relationship types: the README lists eight ([prompt]). Only AUTHORED, PUBLISHED_IN, COAUTHORED_WITH,
+HAS_TOPIC and AFFILIATED_WITH are exported and loaded. The human chose to add HAS_TOPIC and AFFILIATED_WITH
+("Yes, add both") and not to load RESOLVES_TO, DERIVED_FROM and SUPPORTED_BY in Phase 7, because they need
+AuthorMention or provenance nodes; edge evidence is reachable through the COAUTHORED_WITH support pointer
+([run-status], "Graph-scope decision"). Researcher collaboration metrics are per window and live in
+DynamoDB, not on the Researcher node ([01], AUDIT).
+
+Module boundary: `storage-api` imports only `java.*` and `org.scholarchain.core.*`; no AWS, Spark, Hadoop
+or new library; `rag` sees only `storageApi`; the in-memory fakes live in the storage test tree ([05a]
+VALIDATION RESULTS; [r8] "Other checks"; [s03] and [s04] VALIDATION RESULTS). Storage stays free of Parquet and
+Hadoop jars because Spark exports loader-ready files (human decision "Spark exports loader files
+(Recommended)", [run-status]).
+
+## 3. Input contract
+
+### 3.1 Load manifest entries by target and format
+
+The loader reads the Spark run's `_load-manifest.json` (`load-manifest-v1`). The current sample run,
+`run-9e35908d2405e70f02d7e11b7fb56137`, graph policy `coauthor-v1`, source version `snapshot-2026-11-05`, has 79
+entries ([lm]; [02b] VALIDATION RESULTS; replayed in section 15):
+
+| Target | Format | Entries | Selected by the loader |
+|---|---|---|---|
+| NEPTUNE | CSV (`neptune-opencypher-csv-v1`) | 10 | yes |
+| NEPTUNE | PARQUET | 10 | no |
+| DYNAMODB | JSON_LINES | 11 | yes |
+| DYNAMODB | PARQUET | 11 | no |
+| S3_VECTORS | JSON_LINES | 1 (`semantic-summaries`) | yes |
+| S3_VECTORS | PARQUET | 1 | no |
+| S3 | PARQUET | 32 | no |
+| S3 | JSON_LINES | 3 | no |
+
+Selection is by target and format: on the sample, 22 entries are selected and 57 are NOT_SELECTED (PARQUET
+and S3) ([05a] VALIDATION RESULTS). A manifest may list one table in two formats, so loaders must select by
+format ([01] RISKS). Manifest paths are rebased on the path segment equal to the run ID ([05a] ASSUMPTIONS 2).
+Repair 04 added a cross-check: `provenance.sourceVersion` must agree with the run location's snapshot, otherwise
+the run is refused with RUN_MISMATCH ([s04] LOW notes and README fields "Refusals").
+
+Selected entries and record counts on the sample ([lm]; [02b]; [02r2] VALIDATION RESULTS):
+
+| Target | Entry (path under the run) | Records |
+|---|---|---|
+| NEPTUNE CSV | `neptune/Researcher` | 205 |
+| NEPTUNE CSV | `neptune/Work` | 86 |
+| NEPTUNE CSV | `neptune/Venue` | 33 |
+| NEPTUNE CSV | `neptune/Topic` | 101 |
+| NEPTUNE CSV | `neptune/Institution` | 239 |
+| NEPTUNE CSV | `neptune/AUTHORED` | 220 |
+| NEPTUNE CSV | `neptune/PUBLISHED_IN` | 68 |
+| NEPTUNE CSV | `neptune/COAUTHORED_WITH` | 360 |
+| NEPTUNE CSV | `neptune/HAS_TOPIC` | 120 |
+| NEPTUNE CSV | `neptune/AFFILIATED_WITH` | 50 |
+| DYNAMODB JSON_LINES | `jsonl/researcher-metrics` | 207 |
+| DYNAMODB JSON_LINES | `jsonl/researcher-resolution` | 205 |
+| DYNAMODB JSON_LINES | `jsonl/researcher-uncertainty` | 207 |
+| DYNAMODB JSON_LINES | `jsonl/component-membership` | 207 |
+| DYNAMODB JSON_LINES | `jsonl/community-membership` | 207 |
+| DYNAMODB JSON_LINES | `jsonl/bridges` | 207 |
+| DYNAMODB JSON_LINES | `jsonl/coreness` | 207 |
+| DYNAMODB JSON_LINES | `jsonl/path-evidence` | 9 |
+| DYNAMODB JSON_LINES | `jsonl/edge-support` | 370 |
+| DYNAMODB JSON_LINES | `jsonl/affiliation-edges` | 50 |
+| DYNAMODB JSON_LINES | `jsonl/work-topic-links` | 120 |
+| S3_VECTORS JSON_LINES | `jsonl/semantic-summaries` | 368 |
+
+AFFILIATED_WITH was 142 edges in the superseded first run and is 50 after the human's "Graph-backed only"
+join rule (8 researchers, 39 institutions; join basis CANONICAL_ID 23, MENTION_MAPPING 27) ([02r2]
+VALIDATION RESULTS; [run-status], "AFFILIATED_WITH join rule").
+
+The run manifest of this sample has `invariantFailures []` and 109 invariants checked, one of which carries the
+Work-position phrase the loader requires (section 5.6) ([02b] VALIDATION RESULTS; replayed in section 15).
+
+### 3.2 Part-file selection
+
+Each `neptune/<layout>/` and `jsonl/<table>/` directory holds `part-*` data files plus `_SUCCESS`,
+`._SUCCESS.crc` and `.part-*.crc` ([02r2], orchestrator checks; replayed in section 15). The loader reads
+only the explicit part files: on the sample each selected entry read 1 part file and left out 3 markers
+([05a] VALIDATION RESULTS). Accepting non-part files is a killed mutation ([05a] M12).
+
+### 3.3 Neptune openCypher CSV layouts (`neptune-opencypher-csv-v1`)
+
+Ten layouts, owned by core (`NeptuneCsv`). Header order as recorded in [01] (eight layouts), [rep01]
+(column `evidencePointer` renamed to `representativeWorkIdsRef`), [01b] (HAS_TOPIC) and [01c]
+(AFFILIATED_WITH, 19 columns). Each header below was compared with the first line of the part file in the
+storage test fixture and in the Spark sample output (section 15).
+
+| Layout | Header |
+|---|---|
+| Researcher | `:ID,:LABEL,displayName:String,normalizedName:String,identityConfidence:Double,resolutionPolicyVersion:String,runId:String` |
+| Work | `:ID,:LABEL,title:String,normalizedTitle:String,year:Int,source:String,sourceRecordId:String,venueId:String,doi:String,arxivId:String,abstractTextRef:String,authorCount:Int,runId:String` |
+| Venue | `:ID,:LABEL,name:String,normalizedName:String,runId:String` |
+| Institution | `:ID,:LABEL,name:String,normalizedName:String,countryCode:String,runId:String` |
+| Topic | `:ID,:LABEL,label:String,normalizedLabel:String,parentTopicId:String,runId:String` |
+| AUTHORED | `:ID,:START_ID,:END_ID,:TYPE,mentionId:String,authorOrdinal:Int,teamSize:Int,year:Int,resolutionConfidence:Double,policyVersion:String,runId:String` |
+| PUBLISHED_IN | `:ID,:START_ID,:END_ID,:TYPE,policyVersion:String,sourceEvidence:String,runId:String` |
+| COAUTHORED_WITH | `:ID,:START_ID,:END_ID,:TYPE,jointPublicationCount:Long,firstCollaborationYear:Int,lastCollaborationYear:Int,windowStartYear:Int,windowEndYear:Int,windowLabel:String,policyVersion:String,representativeWorkIds:String,representativeWorkIdsRef:String,runId:String` |
+| HAS_TOPIC | `:ID,:START_ID,:END_ID,:TYPE,score:Double,rank:Int,source:String,policyVersion:String,runId:String` |
+| AFFILIATED_WITH | `:ID,:START_ID,:END_ID,:TYPE,basis:String,source:String,sourceAuthorId:String,researcherJoin:String,joinMentionId:String,joinLinkId:String,joinDecisionIds:String,inAffiliationHistory:Bool,lastKnown:Bool,firstYear:Int,lastYear:Int,years:String,sourceEvidence:String,policyVersion:String,runId:String` |
+
+File rules ([01] CONTRACT; [rep01] findings 2, 4; [01b] finding 2): UTF-8, no BOM, unpaired surrogates
+refused, strict decoder; quote exactly when a field contains comma, quote, CR or LF, or starts or ends with
+a character at or below U+0020 or other whitespace; inner quotes doubled; LF ends a record (the parser
+accepts CRLF); an absent optional value is an empty field; doubles via `java.lang.Double.toString`. The
+matching Neptune format facts (empty field means no value, quoted CR/LF, exponent form, LF terminators
+partly evidenced for openCypher, Bool values) are in [limits] addenda 1 and 2. A Bool other than `true`
+loads as false in Neptune, so the core check accepts only `true`, `false` or empty ([limits] addendum 2).
+`years` (AFFILIATED_WITH) is one quoted comma-joined String, not a list, and holds observed years, not an
+interval ([limits] addendum 2; [01c] DECISIONS).
+
+### 3.4 ID rules
+
+From [01] CONTRACT, [01b] DECISIONS and [01c] DECISIONS:
+
+- Node `:ID` is the record's `StableIds` value, the same as in Parquet. No ID spaces are used; node IDs of
+  the 5 labels are disjoint by format, so the stored ID equals the `:ID` value and runtime lookup needs no
+  translation ([01]).
+- COAUTHORED_WITH `:ID` = `CoauthorEdge.edgeId` (`coedge-v1`); `:START_ID` researcherA, `:END_ID`
+  researcherB in canonical pair order, matched without direction; `representativeWorkIdsRef` =
+  `EdgeSupportRecord.pointer(edgeId)` ([01]; [rep01] findings 1, 3).
+- PUBLISHED_IN `:ID` = `GraphEdge.edgeId` via `StableIds.publishedInEdgeId` ([01]).
+- AUTHORED `:ID` = `StableIds.authoredEdgeId(researcherId, workId, mentionId, policy)`, one ID per mention
+  ([01]).
+- HAS_TOPIC `:ID` = `StableIds.hasTopicEdgeId` = `graphEdgeId(HAS_TOPIC, workId, topicId, policy, [workId,
+  source.id])` ([01b]).
+- AFFILIATED_WITH `:ID` = `StableIds.affiliatedWithEdgeId` = `graphEdgeId(AFFILIATED_WITH, researcherId,
+  institutionId, policy, [pointer])`; `sourceEvidence` = `author-enrichment/<source id>/<encoded
+  sourceAuthorId>` or `researcher/<researcherId>` ([01b]). The edge ID formula did not change when the join
+  basis was added ([01c]).
+- Every relationship `policyVersion` equals the load manifest's `graphPolicyVersion` ([rep01] ASSUMPTIONS 2;
+  [02] VALIDATION RESULTS).
+
+AFFILIATED_WITH join basis (human decisions "Graph-backed only (Recommended)" and "Yes, record it
+(Recommended)", [run-status]): `researcherJoin` is CANONICAL_ID (researcher ID equals
+`AffiliationEdge.canonicalResearcherId(source, sourceAuthorId)`, OpenAlex only, no join fields) or
+MENTION_MAPPING (a job-1 mention mapping already in the graph, with `joinMentionId`, `joinLinkId` and
+ascending `joinDecisionIds`); canonical takes precedence, then the smallest `joinMentionId` ([01c]
+DECISIONS). The basis is required on every AUTHOR_ENRICHMENT edge ([stepC] DECISIONS). The sample file:
+50 rows, CANONICAL_ID 23, MENTION_MAPPING 27, 0 without a basis ([stepC] VALIDATION RESULTS).
+
+## 4. S3 key layout
+
+Buckets come from config-v1 `StorageConfig` ([05a] "Schemas"; [s03] config switch-over):
+
+| Bucket | Key layout |
+|---|---|
+| rawBucket | `raw/<source>/<sourceVersion>/<path>` |
+| curatedBucket | `curated/hadoop/<snapshot>/<hadoopRun>/<table>/<part>` (keeps the Hadoop enrichment export so the AFFILIATED_WITH `sourceEvidence` pointer resolves; round 4 finding 5, [run-status]) |
+| graphBucket | `graph/spark/<snapshot>/<sparkRun>/<run-relative path>` |
+| graphBucket (Neptune staging) | `graph/neptune-load/<run>/<nodes\|relationships>/<set tag16>/<layout>/<file>` (section 5.2) |
+| ragBucket | `semantic-context/<indexId>/<run>/<summaryId>.json` |
+| reportsBucket, else curatedBucket | `reports/load-rejections/<run>/<target>/<name>.<format>.<sha16>.jsonl` |
+| reportsBucket, else curatedBucket | `reports/load-reports/<run>/load-report.<tag16>.json` (content-addressed; [s03] finding 7) |
+| logsBucket, else curatedBucket | `logs/<component>/<run>/<name>` |
+
+Key segments are percent-encoded outside `[A-Za-z0-9._=-]`; every key carries a snapshot or source version
+and a run ID ([05a] "Schemas"). Objects are create-only (If-None-Match) ([05a] "Idempotency" (5)). A
+double-encoding bug in summary IDs (`sum-v1%253A`) was found by the tests and fixed ([05a] COMMANDS RUN).
+
+Reports and logs: `S3Layout` uses `storage.reportsBucket` and `storage.logsBucket` when they are set and falls
+back to `curatedBucket` otherwise ([s03] config switch-over and README fields "S3"; config keys from [01e]).
+The Terraform for the two buckets is routed to `infra-engineer` ([s03] BLOCKED-ON OWNER).
+
+## 5. Neptune bulk load
+
+### 5.1 Format and loader settings
+
+Format `opencypher` (RFC 4180 CSV, UTF-8, nodes and relationships in separate files under one S3 prefix)
+([limits]). Settings as of repair 04 ([05a] "Idempotency" (6); [s03] findings 1, 2 and ASSUMPTIONS 8; [s04]
+N3 and README fields "Settings"):
+
+| Setting | Value | Why (source) |
+|---|---|---|
+| IDs | user-provided `:ID` on nodes and edges; `userProvidedEdgeIds` TRUE | Explicit relationship IDs let a failed load resume and detect duplicates ([limits]); [05a] M11 |
+| `mode` | NEW for a new staging folder; RESUME only to retry a FAILED load of the same folder; never AUTO | [s03] finding 2; [graph] `LoadMode` doc. Replaces Part A's AUTO ([r8] finding 2) |
+| `failOnError` | TRUE | [05a] |
+| `parallelism` | MEDIUM | openCypher loads can hit `LOAD_DATA_DEADLOCK`, fixed by lowering parallelism (the default is HIGH) ([limits]) |
+| `updateSingleCardinalityProperties` | TRUE | Kept by the human's "Latest run wins" decision (section 5.4) |
+| Requests | one load per kind (nodes, relationships); relationships wait on a pending nodes load and are not submitted if nodes failed | [s03] finding 1; 64-job queue limit ([limits]) |
+| Status polls | `statusPolls` default 1, wait `statusPollMillis` | [s03] finding 1, ASSUMPTIONS 8 |
+| Run lease | `leaseSeconds` default 900 (allowed 60 to 86400) | [s03] ASSUMPTIONS 8 |
+| Poll-versus-lease check | settings refused when `statusPollMillis + 5 x retry.maxTotalDelayMillis + 30 s >= leaseSeconds` | [s04] N3; see the round 12 finding 1 condition below |
+| Credential | IAM role (`iamRoleArn`); config key `neptune.loaderRoleArn` | `iamRoleArn` is recommended, access keys are deprecated ([limits]); [01e] |
+| Loader rule version | `storage-loader/4` (repair 05; was `storage-loader/3` after repair 04) | [s05] DESIGN, FILES MODIFIED (`LoadModel.scala` `LoaderRuleVersion`); [s04] README fields "Load report" |
+
+The loader builds its settings from config-v1 (`LoadSettings.fromConfig(cfg, loaderId, clock)`). A missing
+`neptune.loaderRoleArn` is a CONFIGURATION refusal at that key, never a fallback; the role-ARN rule is core's,
+with a 2,048-character cap ([s03] config switch-over; [r11] "R9 F2 config refusals", "R9 F3 role ARN").
+
+Condition before Part B (round 12 finding 1, LOW): the check's `5` undercounts; the FAILED-then-RESUME path has
+up to 8 retried calls, and call latency is not counted. Defaults are safe (8 x 1.5 s = 12 s, within the 30 s
+margin), but a large retry policy can pass the check and outlive the lease. Fix: count the worst path or cap the
+retry policy relative to `leaseSeconds` ([r12] finding 1; [wo05] "Conditions before Part B").
+
+### 5.2 Staging and staged-set folders
+
+The loader stages Spark's bytes unchanged under a folder per kind and per staged set:
+`graph/neptune-load/<run>/<nodes|relationships>/<16-hex set tag>/<layout>/<file>`. The set hash is the sha256 of
+the sorted lines `<layout>/<file>\t<sha256>`. A new set is a new folder, loaded with NEW; RESUME is used only for
+a FAILED load of the same folder; AUTO is never used ([s03] finding 2 and README fields "S3", "Idempotency").
+The tag comes after the kind, so a change in one kind never reloads the other; round 11 judged this "sound,
+better than the suggested layout" (no cross-kind reloads; no prefix capture; a tag collision fails closed)
+([r11] "Judgments").
+
+This closes round 8 finding 2: with one mutable folder and AUTO, a file added later might never load, a table
+staged and later withheld left a permanent STAGING_MISMATCH, and after a human graph repair AUTO reloaded nothing
+([r8] finding 2). Tests: "adding a staged table stages a new folder, loaded with NEW" and "removing a staged
+table stages a new folder instead of a permanent mismatch" ([s03] finding 2; killing mutations A2, B3).
+
+On the sample, 10 files are staged (5 node and 5 relationship layouts, AFFILIATED_WITH included), and every
+staged file is in the fake graph ([sample] lines 72 to 75). Part A staged 9, because it withheld
+AFFILIATED_WITH ([05a] VALIDATION RESULTS).
+
+Residual (round 11 "2C"): after a human graph repair, the ledger still says LOADED; the remedy is a human ledger
+reset described in the repair runbook ([r11] "R8 F2"; [s04] LOW notes). No such runbook exists under `docs/`
+yet (section 13).
+
+### 5.3 Neptune status step
+
+Round 8 finding 1 (HIGH) was that Part A counted SUBMITTED as complete and registered the run without calling
+`GraphBulkLoader.status` ([r8]). As repaired ([s03] finding 1, ASSUMPTIONS 4 to 6):
+
+- SUBMITTED is not complete. The stored load IDs are polled; a Neptune step becomes LOADED only on Neptune
+  COMPLETED. Any adapter status other than COMPLETED, QUEUED or IN_PROGRESS maps to FAILED ([graph] doc).
+- A FAILED load is recorded and resubmitted once per pass with RESUME on the same folder; a second failure in
+  the same pass stays FAILED until the next pass. FAILED is not terminal ([s03] README fields "Keys").
+- A permanent status-poll error (for example NotFound) leaves the entry FAILED and the run PARTIAL without
+  resubmission; a stuck load ID needs a human.
+- A crash between submit and recording SUBMITTED makes the next pass submit the same folder as NEW; with
+  user-provided IDs and identical data that changes nothing.
+- The fake models QUEUED, IN_PROGRESS, FAILED, dependency failure, NEW/RESUME/AUTO and the 64-load cap ([r11]
+  "Judgments").
+
+Tests: `NeptuneStatusSpec` (8 tests: "a submitted load is not complete", "a FAILED load reopens...", "bounded
+polls", "transient status error" and others), killing mutations A1, B1, B2 ([s03]). Not modelled and accepted for
+Part A: a FAILED Neptune job is modelled as loading nothing (a real one may commit partly; harmless with stable
+IDs), load-status retention is assumed forever, and the conservative RESUME reading is unverified against live
+Neptune ([r11] "Judgments"; [s03] RISKS).
+
+### 5.4 Cross-run policy: latest run wins
+
+One shared Neptune graph holds the union of every loaded run, and every load replaces the single-cardinality
+properties (including `runId`) of the elements it writes ([tables] `ActiveType` doc). Two human decisions apply
+([run-status]):
+
+1. "Latest run wins (Recommended)" (from round 8): keep `updateSingleCardinalityProperties` TRUE; refuse to
+   load an older run; stale leftover elements need a human repair (recorded as a known risk).
+2. "Loader on completion (Recommended)" (from round 11): the loader writes the active-run pointer when a run
+   reaches COMPLETED, together with a "newest run that started writing the graph" guard and one graph-wide
+   writer lease. "The graph read contract becomes 'latest loaded run'; DynamoDB tables and vectors stay filtered
+   by run." This replaces decision 1's "runtime answers filter on `runId`" for graph reads (section 5.5).
+
+How "older" is defined ([s03] finding 3, ASSUMPTIONS 2; [s04] LOW notes): by the load manifest's
+`provenance.sourceVersion` (`snapshot-YYYY-MM-DD`), the only run-metadata field that orders runs (run IDs are
+content hashes; manifests carry no timestamp). A run of the same snapshot, or an unparsable one, is refused
+(fail closed); same-snapshot re-runs are refused permanently, and "a human-authorized override naming the
+expected run ID is a possible later addition". The code version is ignored, so newer data built by older code
+wins. Round 11 judged this "sound fail-closed order" ([r11] "Judgments").
+
+High-water mark and graph-writer lease ([s04] N1, N2 and ASSUMPTIONS 1 to 4; [tables] graph-writer doc):
+
+- One ArtifactRegistry item, `artifactType` `graph-writer`, `artifactId` `neptune`, written only by the storage
+  loader. `highWaterRunId` and `highWaterSourceVersion` name the newest run that has started writing the graph;
+  `leaseOwner`, `leaseRunId` and `leaseExpiresAt` (epoch seconds) hold the one graph-wide writer lease;
+  `version` drives IfAbsent then IfVersion.
+- Before planning, a pre-check refuses any run not newer than the mark with RUN_NOT_NEWER_THAN_GRAPH, with
+  nothing written (this replaces repair 03's RUN_NOT_NEWER_THAN_ACTIVE). A same-snapshot run or a malformed
+  item is refused.
+- `GraphWriter.acquire` re-checks, then moves the mark and takes the lease in one IfAbsent or IfVersion put,
+  before staging or any graph write. The lease covers staging through the Neptune phase and is then released;
+  the mark stays. DynamoDB and vectors (run-scoped) are written after its release.
+- Lease busy, refused or lost: nothing more is written; the run lease is released PARTIAL with the reason. The
+  next pass of a superseded run returns REFUSED. A run older than the mark is refused even for its run-scoped
+  entries.
+- Both leases are renewed before every Neptune submit and every status poll; a lost lease stops polling
+  ([s04] N3).
+
+Tests: `LoadGuardSpec` (older refused, same snapshot refused, the reviewer's scenario 2 with active A 11-01, N
+11-10 started and M 11-05 refused, race lost to a newer mark, mark under lease at each submit, malformed item
+refuses every run, "while another loader holds the graph-writer lease, nothing reaches the graph", "a
+graph-writer lease lost in the Neptune phase stops every later write"), killing mutations M1 to M7 ([s04]; [r12]
+"Routed items").
+
+Activation of the active-run pointer ([s04] "Loader on completion"; [tables] `ActiveType` doc; [r12] "Routed
+items"):
+
+- The pointer is the ArtifactRegistry item `active` / `spark-run`. The loader writes it only after the load
+  report and the `spark-run-load/<run>` record are stored and the run step is released COMPLETED.
+- The first pointer is written with IfAbsent (version 1), every later one with IfVersion. Fields written:
+  `runId`, `sourceVersion`, `contentHash`, `reportRef`, `activatedAt`, `ruleVersion` ([s04]). Round 12 notes that
+  the `Tables.scala` doc lists fewer attributes than `ActiveRun.scala` writes ([r12] finding 7, wording).
+- A lost race re-reads the pointer, re-checks the order and retries, at most 5 rounds, then NOT_ACTIVATED; the
+  next load retries. The pointer never moves to an older run, a same-snapshot run, or past a malformed pointer.
+- The outcome is in `LoadReport.activation`: ACTIVATED, ALREADY_ACTIVE, or NOT_ACTIVATED with a detail. The
+  stored report is written before activation and holds None; the outcome is only in the returned report ([s04];
+  [r12] finding 7).
+- A PARTIAL run is never activated. A registered ALREADY_LOADED run is activated if the pointer lags; nothing is
+  written if the pointer already names it. A COMPLETED run whose registration check fails is UNREGISTERED and is
+  never activated (section 9.1).
+- Activation checks only the pointer's order, not whether the run is still the high-water run, so a completed
+  run A can become active while a newer run B is mid-load ([s04] ASSUMPTIONS 5). Round 12 accepted this ("tables
+  and vectors never ahead of the graph; pointer never backwards"), "bounded in kind but not time" ([r12]
+  "Regressions", finding 6).
+
+Tests: `ActivationSpec` (8 tests), killing mutations M12 to M16 and M19 ([s04]).
+
+Accepted consequences of "Loader on completion", as stated to the human ([run-status]; [s04] RISKS): no human
+review before a run is served; the graph cannot be returned to an older run; during a load the graph can show the
+new run while tables and vectors still answer for the active run.
+
+Known risks that remain ([r8] finding 3; [s03] and [s04] RISKS; [r12] finding 2):
+
+- Optional properties can never be cleared by a reload.
+- Elements dropped by a newer run remain in the graph with their old `runId`. Removing them is destructive
+  repair and human only ([05a] "Cleanup").
+- A crash holding a lease blocks the run (run lease) or every graph writer (graph-writer lease) until expiry,
+  default 900 s.
+- The lease is not a fencing token for Neptune. The lease is released while SUBMITTED jobs still run (normal
+  with `statusPolls = 1`), so order then depends on Neptune running queued loads first in, first out, which is
+  unverified; and a loader paused for at least `leaseSeconds` between its hold and the submit can queue an older
+  set after a newer one. The code comment "A load never reverts newer values..." overclaims. This is a condition
+  before Part B (round 12 finding 2; section 13).
+
+### 5.5 Runtime read contract
+
+As restated in repair 04 ([s04] README fields "Runtime read contract"; [tables] `ActiveType` doc):
+
+- **Graph (Neptune):** serves the latest LOADED run. Graph reads do **not** filter on the pointer's `runId`; they
+  read the graph as it is. An element that a newer run no longer has stays with its old `runId` until a human
+  graph repair.
+- **DynamoDB loader tables** (sort key `runKey` starts with the run ID) and **vectors** (metadata `runId`, key
+  `<runId>/<summaryId>`): run-scoped, and filtered by the active pointer's `runId`.
+- **Consistency:** every key-value read is strongly consistent by contract (`ConsistentRead`), and TTL readers
+  filter expired items ([s03] finding 4; `KeyValueStore.scala` doc). Part B adapters must set `ConsistentRead =
+  true` ([r11] "Judgments").
+- **rag:** the saved repair 04 report carries a notice of this contract for rag-engineer in Phase 9 ([s04]
+  orchestrator checks; [s04] BLOCKED-ON OWNER, "rag-engineer (informational)"). Round 12
+  adds that rag must fail closed when a graph element has no run-scoped evidence under the active `runId` ([r12]
+  finding 6).
+- **Phase 7 has no active run.** Without an embedder (Phase 8), S3_VECTORS is DEFERRED, so no real run reaches
+  COMPLETED and the pointer is never written ([r12] finding 6; [r11] N1). The sample tests that complete a run use
+  a SHA-256 stand-in embedder, which is not a real embedding ([05a] ASSUMPTIONS 6).
+
+### 5.6 AFFILIATED_WITH
+
+Part A withheld AFFILIATED_WITH (and `affiliation-edges`) when the run had no `works` JSON-lines entry ([05a]
+ASSUMPTIONS 3). Human decision "Spark checks it (Recommended)": spark-engineer adds `externalIds(source) ==
+sourceAuthorId` for the named Work position to the job-12 invariants; the loader refuses any run with invariant
+failures; no `works` export ([run-status]). Spark did this in P7-WO-02b: 27 MENTION_MAPPING edges checked, 0
+violations ([02b] VALIDATION RESULTS).
+
+As repaired ([s03] "Spark checks it" and "Round 10 finding 1"):
+
+- The WITHHELD-for-no-works path is removed. The `:START_ID` / AUTHORED re-check, which needs no works file, is
+  kept. AFFILIATED_WITH loads when the run has no invariant failures.
+- Invariant presence: before AFFILIATED_WITH and `affiliation-edges` load, `invariantsChecked` must contain a
+  passed "loader-edges" invariant that includes "Work position carries externalIds(source) == sourceAuthorId".
+  Otherwise both are WITHHELD with WORK_POSITION_CHECK_MISSING. The phrase is one constant,
+  `NeptuneLoad.SparkWorkPositionInvariantPhrase`, commented as mirroring Spark's
+  `LoaderEdgesJob.MentionMappingInvariant`. This answers round 10 finding 1: a run from older Spark code also has
+  `invariantFailures []` but never ran the check ([r10] finding 1).
+- If Spark rewords its invariant, the mirrored constant must change; otherwise AFFILIATED_WITH is withheld (fails
+  closed) ([s03] RISKS). A shared core constant is an optional later domain-engineer item ([s03] BLOCKED-ON OWNER).
+
+On the real P7-WO-02b sample, AFFILIATED_WITH loads 50 records and `affiliation-edges` writes 50 items ([sample]
+lines 37 to 51). A manifest rebuilt with exactly the repair-02 invariant text withholds AFFILIATED_WITH only
+([s03] "Round 10 finding 1").
+
+### 5.7 Runtime graph queries
+
+README Phase 7 asks for parameterized openCypher queries and read-only graph credentials ([prompt]).
+
+- **Parameterized, read-only queries (done in Part A, in the port).** `ParameterizedQuery.of` in [graph] refuses
+  any write or procedure clause (`CREATE`, `MERGE`, `DELETE`, `DETACH`, `SET`, `REMOVE`, `DROP`, `LOAD`, `CALL`,
+  `FOREACH`; whole words, any case); any string literal (`'` or `"` anywhere in the text), "so every value
+  reaches the query as a parameter and never by string concatenation"; a parameter referenced but not supplied,
+  or supplied but not referenced; `maxRows` outside 1 to 10,000; and text longer than `16 * 1024` characters.
+  The runtime port `GraphQuery.run` accepts only a `ParameterizedQuery`. The clause check is a text match, and
+  [graph] calls it "the first fence, not the only one". Tests: three `ParameterizedQuery` tests in
+  `StorageApiSpec` (lines 18 to 69), which ran in the repair 04 gate ([s04] storageApi 17/17).
+- **Read-only graph credentials (not done; Part B and Terraform).** [graph] states: "The runtime adapter also
+  connects with read-only graph credentials; this check is the first fence, not the only one." No adapter exists
+  yet ([wo05] Part B item 5), and the read-only runtime graph role is routed to `infra-engineer` ([05a]
+  BLOCKED-ON OWNER). See section 13.
+
+## 6. DynamoDB tables
+
+### 6.1 Control tables
+
+From [05a] "Keys", with the repair 03 and repair 04 changes ([s03] README fields "Keys"; [s04] README fields
+"Keys"; [tables]):
+
+| Table | Partition key | Sort key | TTL | Write condition |
+|---|---|---|---|---|
+| RunLedger | `runId` | `step` | none | IfAbsent, then IfVersion(version+1); run step COMPLETED is terminal; Neptune steps SUBMITTED, then LOADED or FAILED (not terminal); run step lease `leaseOwner`, `leaseExpiresAt` (epoch seconds); `content` step (repair 05): status PINNED, created once with IfAbsent right after the run lease and before any data write, never changed; holds the run's text-content hash and its entry lines (section 9.1) ([s05] DESIGN; [tables] RunLedger write rule). A DynamoDB or vector entry step COMPLETED with another hash is FAILED and not written ([s05] DESIGN) |
+| EntityLinkCache | `sourceRef` | `policyVersion` | `expiresAt` | IfAbsentOrEqual(contentHash) |
+| QuerySession | `sessionId` | `queryId` | `expiresAt` | IfAbsent |
+| EvidenceBundle | `bundleId` | none | none | IfAbsentOrEqual |
+| ArtifactRegistry | `artifactType` | `artifactId` | none | artifact records IfAbsentOrEqual(contentHash); the active pointer and the graph-writer item IfAbsent when first written, then IfVersion(version) |
+
+ArtifactRegistry items and access patterns ([tables] lines 143 to 151; [s03]; [s04]):
+
+| Item | Written by | Read by |
+|---|---|---|
+| `spark-run-load` / `<run>` (adds `sourceVersion`) | storage loader, before the run step is COMPLETED | `Query(artifactType)` or `GetItem` |
+| `active` / `spark-run` (pointer) | storage loader on COMPLETED (section 5.4) | runtime services, `GetItem(active, spark-run)`; the loader |
+| `graph-writer` / `neptune` (high-water mark and graph-writer lease) | storage loader only | storage loader only, `GetItem(graph-writer, neptune)` |
+
+ResearcherMetricCache is not defined: `researcher-metrics` answers with one GetItem ([05a] "Keys").
+QuerySession ordering needs a time-sortable `queryId` ([r8] finding 12).
+
+Run lease (closes round 8 finding 4; [s03] finding 4): the run step lease is acquired with IfAbsent, or taken
+over with IfVersion when it is free, expired or the caller's own. Held by another loader or a lost race is
+LOAD_IN_PROGRESS_ELSEWHERE before any write. It is renewed with IfVersion before each write phase; a failed
+renewal is LEASE_LOST and stops later writes; release frees it. Default 900 s; `loaderId` comes from the
+composition root ([s03] ASSUMPTIONS 8). Tests: `LoadGuardSpec` (held and expired lease, IfAbsent race, lease lost
+mid-load) and `PortContractSpec` lease and consistency tests ([s03]).
+
+Every RunLedger, graph-writer and pointer call goes through `ConditionalPut` (retries with read-back, section
+9.3) ([s04] N5).
+
+### 6.2 Spark loader tables
+
+From [05a] "Keys": sort key `runKey` (`<run>`, `<run>#<window>` or `<run>#<workId>`), no TTL. Partition
+keys:
+
+| Partition key | Tables |
+|---|---|
+| `researcherId` | researcher-metrics, researcher-resolution, researcher-uncertainty, component-membership, community-membership, bridges, coreness |
+| `pathId` | path-evidence |
+| `edgeId` | edge-support; affiliation-edges (= AFFILIATED_WITH `:ID`); work-topic-links (= `StableIds.hasTopicEdgeId` = HAS_TOPIC `:ID`) |
+
+Access pattern: one GetItem or one Query with `begins_with run#`; window labels equal core
+`TimeWindow.label` ([r8] gate table). Reads are filtered by the active run (section 5.5). There is no
+community-to-members lookup; it is not a stated pattern ([r8] finding 12).
+
+Writes: BatchGet first, then write only absent items; an identical item is unchanged; a different
+existing item is rejected and never overwritten ([05a] "Keys", "Idempotency" (4)). This rule covers keys that
+already exist only; it did **not** protect a DynamoDB entry whose content changed under the same run ID. Before
+repair 05, an entry step COMPLETED with another hash fell through to the table writer, which wrote every absent
+key; `RunLedger.record` refused the new hash only after that write, and the entry was still reported LOADED, so a
+same-run re-run that added lines wrote the new items and the run could never reach COMPLETED without human repair
+([r13] finding 1, which found the earlier "DynamoDB entries are protected (proven)" claim overstated). Since repair
+05 such a pass is refused for the whole run before any write (RUN_CONTENT_CHANGED, section 9.1), and as defence in
+depth a DynamoDB entry step COMPLETED with another hash is FAILED and not written ([s05] DESIGN; module test with
+mutation M9). "Never overwritten" for existing keys also rests on the run lease, because BatchWriteItem carries no
+condition ([r13] finding 7, LOW). Since test-engineer's step 2, `P7LoaderContentionSpec` pins this as documented
+behaviour: a foreign write between an entry's BatchGetItem and its BatchWriteItem is overwritten silently, the entry
+is LOADED and the run COMPLETED; the test is killed by mutation B2a, which emulates a conditional write ([s06b]
+P7LoaderContentionSpec, RISKS "DOCUMENTED LIMIT"). A conditional-write fix is therefore a condition before Part B
+that must be routed together with test-engineer (section 13.1; [wo05]). [limits] notes that
+BatchWriteItem has no condition expression, so conditional idempotent writes need PutItem or
+TransactWriteItems. Neptune `:ID` equals the DynamoDB key for HAS_TOPIC and AFFILIATED_WITH ([05a] M17;
+[r8]).
+
+Sample result as repaired: all 11 DYNAMODB JSON_LINES entries LOADED, each with items written equal to its
+`recordCount` and 0 rejected, and the table holding exactly `recordCount` items ([sample] lines 57 to 68). From
+the manifest, those 11 record counts sum to 1,996 items (**derived**; replayed in section 15): the 10 Part A tables
+with 1,946 items ([05a] VALIDATION RESULTS) plus `affiliation-edges` 50. Each of the 360 COAUTHORED_WITH edges has
+exactly `jointPublicationCount` edge-support items, and the 120 HAS_TOPIC `:ID`s equal the work-topic-links keys
+([05a]).
+
+Config: physical table names come from the config-v1 `dynamoDb` section through
+`TableNames.of(dynamoDb.physicalByLogicalId)`; a missing `dynamoDb` section is a CONFIGURATION refusal; a
+storage-api test checks that `DynamoDbConfig.LogicalTableIds` equals the `Tables.all` IDs; no literal table names
+in main sources ([s03] config switch-over and VALIDATION RESULTS; [01e]).
+
+### 6.3 TTL
+
+TTL is used only where data is disposable: QuerySession and EntityLinkCache ([05a] "Keys"; [r8] "Other
+checks"). Caveat ([limits] addendum 3): the TTL attribute must be a Number in Unix epoch seconds; expired
+items are deleted "typically within a few days after their expiration", so readers must filter expired
+items (the port contract requires it, [s03] finding 4), and an expired item can still be updated before
+deletion (use a condition expression). Enabling or disabling TTL is allowed once per table per hour and can take
+up to one hour.
+
+## 7. S3 Vectors indexes
+
+### 7.1 The five indexes
+
+Defined by `VectorIndexes.definitions(dimension, metric)` ([05a] "Indexes"; metric from config since [s03]):
+
+| Index | Summary kind | Vectors on the sample (Part A test, stand-in embedder) |
+|---|---|---|
+| researcher-profile-v1 | RESEARCHER_PROFILE | 207 |
+| collaboration-community-v1 | COMMUNITY | 66 |
+| paper-abstract-v1 | PAPER_OR_TOPIC with a work subject | 86 |
+| collaboration-path-v1 | COLLABORATION_PATH | 9 |
+| topic-institution-summary-v1 | PAPER_OR_TOPIC with a topic subject | 0 (none in the sample; core has no institution summary kind) |
+
+The per-index counts are the report's "368 (207 / 66 / 86 / 9 / 0 across the five indexes)", given in
+the order the report lists the indexes; 368 semantic-context objects were written alongside ([05a]
+VALIDATION RESULTS). The repaired loader still writes 368 vectors with 0 rejected on the sample ([sample] lines
+69 to 70). The embedder is Phase 8: without it vectors are DEFERRED, and the tests use a SHA-256 stand-in that is
+not a real embedding ([05a] ASSUMPTIONS 6).
+
+Vector key `<run>/<summaryId>`. Dimension is a parameter (1 to 4096; tests use 8) ([05a] "Indexes"). S3 Vectors
+supports cosine or euclidean, set at creation and immutable; config-v1 accepts `cosine` only ([limits] addendum 4;
+[01e]). The loader reads the metric from config: `DistanceMetric.fromConfig` maps only "cosine", it replaces the
+hard-coded COSINE, and a missing `s3Vectors.dimension` or `s3Vectors.distanceMetric` is a CONFIGURATION refusal
+([s03] config switch-over, ASSUMPTIONS 7).
+
+Embedding happens in the write phase, after the lease is held, and never for a vector step that is already
+COMPLETED (round 11 N4, [s04] N4). A vector step COMPLETED with another hash is FAILED and not written (repair 05,
+defence in depth; [r13] finding 1 said vectors were "likely the same" as DynamoDB; [s05] DESIGN, mutation M10).
+
+### 7.2 Metadata fields
+
+From [05a] "Metadata", with the repair 03 addition ([s03] finding 11 and README fields "Metadata"):
+
+- Filterable: `documentType`, `runId`, `windowStart`, `windowEnd`, `researcherId` / `researcherIds`,
+  `communityId`, `componentId`, `workId`, `year`, `source`, `venueId`, `topicId`, `institutionId`, `pathId`,
+  `pathStatus`, and (repair 03) `embeddingModel`, at most 128 bytes, from `models.embeddingModel`, on every
+  index.
+- Non-filterable (4 per index): `summaryId`, `textRef`, `textHash`, `schemaVersion`.
+- Every string at most 256 bytes and within its key bound; undeclared keys are refused.
+
+Model rules (repair 03): the embedder's `modelId` must equal the configured model (CONFIGURATION refusal);
+re-embedding with another model is EXISTING_VECTOR_CONFLICT, not "unchanged"; a missing `textHash` is rejected
+(core already requires it) ([s03] finding 11). An embedding-model change keeps the run PARTIAL; it needs a new
+index version or a human ([r11] N7).
+
+Round 8 confirmed 4 non-filterable keys, at most 11 keys per vector, and filterable metadata well under 2 KB
+([r8] "Other checks"); that count predates the `embeddingModel` key, and the later reports give no new count. The
+Terraform for the new filterable key is routed to `infra-engineer` ([s03] BLOCKED-ON OWNER).
+
+### 7.3 Long text kept in S3
+
+Long text stays in `semantic-context/` in the rag bucket; vector metadata holds only references (`textRef`,
+`textHash`) ([05a] "Metadata"). The gate item "Long text not in vector metadata" is PASS in rounds 8, 11 and 12
+([r8]; [r11]; [r12]).
+
+## 8. Validation and refusal rules
+
+A failed run-wide check refuses the whole run before any write; item-level problems become rejected
+records ([05a] ASSUMPTIONS 4).
+
+Checks from Part A, confirmed present in [r8] ("All loader checks present"), with the Part A mutation that shows
+each one is tested ([05a] TEST RESULTS):
+
+| Check | Mutation ([05a]) |
+|---|---|
+| Run with invariant failures refused | M2 |
+| Duplicate `:ID` across files of a table | M3 |
+| COAUTHORED_WITH support count equals `jointPublicationCount`; a run without edge-support is refused ([r8]) | M6 |
+| AFFILIATED_WITH MENTION_MAPPING `:START_ID` re-check | M4 |
+| `userProvidedEdgeIds` TRUE | M11 |
+| Only part files accepted | M12 |
+| Content hash verified | M16 |
+| HAS_TOPIC key from the core rule | M13 |
+| Neptune `:ID` equals DynamoDB key | M17 |
+| Long-text rule in vector metadata | M8 |
+| Markers not counted as data | M1 |
+| Different existing item not overwritten | M7 |
+
+Part A's AFFILIATED_WITH Work-position `externalIds` check (M5) was removed with the WITHHELD path and replaced by
+the Spark invariant and the invariant-presence check (section 5.6) ([s03] "Spark checks it").
+
+Checks added by repair 03, repair 04 and repair 05. Mutation labels are per report: [s03] uses rounds A to D (for
+example A1), [s04] uses M1 to M19, [s05] uses M1 to M10 (M1 and M2 were run on a superseded per-table design; M3 to
+M10 on the final design).
+
+| Check | Outcome | Mutation |
+|---|---|---|
+| Missing `dynamoDb`, `neptune.loaderRoleArn`, `s3Vectors.dimension` or `s3Vectors.distanceMetric` | CONFIGURATION refusal at that key | [s03] A7, C8, C9, D2 |
+| Embedder `modelId` differs from the configured model | CONFIGURATION refusal | [s03] C4, C5 (listed for finding 11 as a whole) |
+| One-sided `idSets` pair (AFFILIATED_WITH / affiliation-edges, HAS_TOPIC / work-topic-links) | ID_SET_MISMATCH refusal | [s03] C4, C5 (listed for finding 11 as a whole) |
+| Work-position invariant missing from `invariantsChecked` | AFFILIATED_WITH and affiliation-edges WITHHELD (WORK_POSITION_CHECK_MISSING) | [s03] A6 |
+| Run not newer than the graph high-water mark | RUN_NOT_NEWER_THAN_GRAPH, nothing written | [s04] M1 |
+| `provenance.sourceVersion` disagrees with the location snapshot | RUN_MISMATCH | [s04] M18 |
+| Run lease held by another loader | LOAD_IN_PROGRESS_ELSEWHERE before any write | [s03] A3, B5, B6, D5 |
+| Lease renewal fails | LEASE_LOST, later writes stop | [s03]; [s04] M4, M5 |
+| Status-poll wait not well below `leaseSeconds` | settings refused | [s04] M7 |
+| Enrichment export file above `maxFileBytes` | FILE_TOO_LARGE, before the file is read | [s04] M17 |
+| Enrichment export hash checked before any copy | refused on mismatch | [s03] A5 |
+| A later pass of the same run ID whose CSV or JSON-lines content differs from the RunLedger `content` step | RUN_CONTENT_CHANGED, whole run REFUSED before any Neptune, DynamoDB or vector write (section 9.1) | [s05] M3, M4, M5, M6, M7, M8 |
+| DynamoDB or vector entry step COMPLETED with another hash | entry FAILED, nothing written | [s05] M9 (DynamoDB), M10 (vectors) |
+
+Neptune part files go through the core file check (`NeptuneCsv.validateFile` with the run's
+`graphPolicyVersion`: strict UTF-8, header, value ranges, cross-field rules, duplicate `:ID` within a file)
+([05a] WORK ORDER "strict UTF-8 core file check"; [rep01] findings 1, 4, 5 and RISKS).
+
+Memory bound (round 8 finding 6, a condition, not fixed; [s03] finding 6; [s04] "Finding 6 omission"): each data
+file is held up to `maxFileBytes` (256 MiB, configurable), and `maxFileBytes` now also applies to enrichment
+export files. But the whole run's selected files, parsed rows, the whole enrichment export and every embedding
+(dimension x 4 bytes per summary) are held at once, so whole-run memory is unbounded beyond the per-file cap.
+Sample: selected files sum to 2,652,473 bytes, largest 771,724 (`semantic-summaries`) ([s03] finding 6; re-summed
+by [r11]). Streaming or set-based checks are needed before full scale (section 13).
+
+## 9. Idempotency and retry
+
+### 9.1 Idempotency strategy
+
+From [05a] "Idempotency", as changed by repair 03 and repair 04 ([s03] and [s04] README fields "Idempotency"):
+
+1. RunLedger run step COMPLETED with the same load-manifest sha256: ALREADY_LOADED. It writes nothing when the
+   pointer already names the run, and activates the run when the pointer lags ([s04]).
+2. A COMPLETED run whose report or registry record is missing, or whose registration check fails, is
+   UNREGISTERED with the refusal text: nothing written, never activated ([s04] N6). A still-failing registry or
+   S3 read also yields UNREGISTERED (fails closed; the "a human repairs the registration" doc wording is round
+   12 finding 4, INFO).
+3. Entry step COMPLETED with the same contentHash is skipped. A DynamoDB or vector entry step COMPLETED with
+   another hash is FAILED and not written; before repair 05 it was written and reported LOADED ([s05] DESIGN;
+   [r13] finding 1).
+4. Neptune: a set already LOADED with the same hash is not resubmitted; SUBMITTED is polled; FAILED is
+   resubmitted with RESUME; a new set is a new folder loaded with NEW (sections 5.2, 5.3).
+5. Items and vectors are read first: absent written, identical unchanged, different rejected.
+6. Objects are create-only (If-None-Match); rejection files and the load report are content-addressed.
+7. Neptune user-provided `:ID`s, mode NEW or RESUME (never AUTO), failOnError TRUE, parallelism MEDIUM,
+   updateSingleCardinalityProperties TRUE.
+8. Unchanged ledger state writes nothing. A resume of an incomplete run writes the lease and ledger steps.
+9. Embeddings are computed only for a vector step that is not COMPLETED ([s04]).
+10. A later pass of the same run ID whose CSV or JSON-lines content differs is refused with RUN_CONTENT_CHANGED
+    before any write (repair 05; below).
+
+Run content binding (repair 05; [s05] DESIGN, ASSUMPTIONS; [r13] findings 1 and 2):
+
+- **Why.** Round 13 found two MEDIUM defects. Finding 2 (D1): the Neptune phase submits a NEW load whenever a staged
+  set hash differs and runs before DynamoDB, so a same-run re-run that changed COAUTHORED_WITH and `edge-support`
+  together gave the graph new edge properties while the evidence stayed old, "breaking 'COAUTHORED_WITH edges can be
+  traced to supporting work evidence'" ([r13] finding 2). Finding 1: a changed DynamoDB table with added keys was
+  partly written (section 6.2) ([r13] finding 1).
+- **What is bound.** `RunContent.lines`: one line per CSV or JSON_LINES manifest entry,
+  `<target>/<name>/<format>[/<start>-<end>]\t<contentHash>`, sorted. Parquet entries and every path are left out.
+  `RunContent.hash` is the sha256 of these lines. JSON_LINES entries that are not selected for loading (target S3)
+  are bound too. The entries of the load manifest are bound, not what one pass loads, and the run manifest is not
+  bound ([s05] DESIGN, ASSUMPTIONS 2).
+- **The `content` step.** A RunLedger step `content`, status PINNED, holds the hash; its detail holds the lines, so a
+  refusal can name the changed entries (about 30 lines, about 3 KB, [s05] RISKS). It is written by `bindContent`
+  once, with IfAbsent, right after the run lease is acquired and before any data write, and is never changed
+  ([s05] DESIGN; [tables] RunLedger write rule).
+- **Order of a pass.** Validation; then `checkContent`, a read-only check before the run lease; then the run lease
+  (`acquire`); then `bindContent`; then the data writes. The content step was first written before the lease, which
+  broke the `LoadGuardSpec` test "a run leased by another loader ... nothing written"; it was moved after the lease,
+  with the read-only check before it ([s05] COMMANDS RUN, test-2).
+- **Refusal.** If the content step exists with another hash, the pass is REFUSED with RUN_CONTENT_CHANGED and nothing
+  of it is written: no Neptune, DynamoDB or vector write. The remedy is to re-run Spark under a new run ID (attempt + 1,
+  see "How to get a new run ID" below), or a human ledger reset per the repair runbook (section 13.1: not written yet). After a Spark code fix, a re-run under
+  the same run ID is refused permanently; the report calls this intended ([s05] DESIGN, RISKS). The refusal text,
+  as quoted in [s05] DESIGN: "RUN_CONTENT_CHANGED at RunLedger <run>/content: an earlier pass of run <run> bound it to
+  text content sha256:...; this load manifest differs in 2 CSV or JSON-lines entries (DYNAMODB/edge-support/JSON_LINES
+  changed, NEPTUNE/COAUTHORED_WITH/CSV changed). CSV and JSON-lines output is deterministic per Spark run ID, so
+  nothing of this pass is written: re-run Spark under a new run ID (Parquet hashes and absolute paths are not
+  compared)".
+- **How to get a new run ID** ([r14] finding 2, LOW). The Spark run ID includes `attempt`:
+  `RunContext.runId(inputDigest, configDigest, attempt)` passes it to `StableIds.runId` with the code version and
+  the input and config digests (`modules/spark/src/main/scala/org/scholarchain/spark/SparkSupport.scala` lines 204 to
+  211). So a deliberate re-run of the same inputs and configuration uses attempt + 1. In `LocalRun` this is the
+  `--attempt N` flag, which defaults to 1 (`modules/spark/src/main/scala/org/scholarchain/spark/LocalRun.scala` lines
+  87 to 90; read, not run, by `documentation-engineer`).
+- **Same run ID, other input location** ([r14] finding 2). "Deterministic per run ID" holds only if Spark reads its
+  inputs from the same paths: the input path is written into the text output as `provenance.inputPath` ([r14] cites
+  `RunOutputs.scala` lines 66 to 71 and `SparkSupport.scala` lines 179 to 196). A same-input re-run from another
+  location may keep the run ID but change the CSV or JSON-lines bytes; the loader then refuses it with
+  RUN_CONTENT_CHANGED, which is a safe refusal. Re-run with attempt + 1 instead.
+- **Race.** If `bindContent` finds another hash already there (a race between the check and the lease), the run lease
+  is released PARTIAL; the next pass is REFUSED ([s05] DESIGN, ASSUMPTIONS 4).
+- **Accepted resumes** (not refused): a pass where only Parquet hashes or absolute paths differ; a table withheld
+  in pass 1 that loads in pass 2 (for example AFFILIATED_WITH withheld because enrichment was not curated); and the
+  Work-position resume, where AFFILIATED_WITH was withheld for a missing Work-position check and only the run
+  manifest differs ([s05] DESIGN, MODULE TESTS). A run step with no content step (a crash between `acquire` and the
+  pin, before any data write) is bound by its next pass ([s05] ASSUMPTIONS 3).
+- **Ledgers written before `storage-loader/4`** ([r14] finding 1, LOW). A run ledger written by an earlier loader
+  version has no `content` step, so it is bound by whichever pass runs next: a `storage-loader/3` PARTIAL run
+  followed by a changed Neptune table under the same run ID would still reach the graph ([r14] cites
+  `RunLedger.scala` lines 54 to 55 and `RunLoader.scala` lines 479 to 483). Before resuming any pre-`/4` run, a human
+  resets or inspects its ledger (section 12). Impact today: none, because no pre-`/4` ledger exists outside tests
+  ([r14] finding 1).
+- **Rejected designs** ([s05] DESIGN): per-table Neptune pins (protect Neptune only); refusing a takeover with a
+  different manifest (Parquet hashes and paths change the manifest sha, so legitimate resumes would be refused).
+- **Premise.** The design assumes CSV and JSON-lines output is deterministic per Spark run ID, and that only Parquet
+  bytes and the export folder may differ on a legitimate resume ([s05] ASSUMPTIONS 1).
+- **Tests.** `SameRunChangeSpec`, 13 tests: a changed Researcher table after PARTIAL is REFUSED and nothing is
+  written; finding 2's COAUTHORED_WITH edge dropped with its edge-support record is REFUSED and the reason names
+  both entries; finding 1's coreness table with an added key is REFUSED and the new key is never written; the race;
+  the three accepted resumes; the DynamoDB and vector COMPLETED-with-another-hash cases. Killing mutations: M3
+  `checkContent` never refuses (5/13), M4 `bindContent` accepts another hash (1/13), M5 Parquet kept (3/13), M6 paths
+  added (3/13), M7 withheld entries left out (2/13), M8 run manifest sha bound (3/13), M9 DynamoDB skip disabled
+  (1/13), M10 vector skip disabled (1/13) ([s05] MODULE TESTS; counts re-checked against the mutation logs in the
+  [s05] orchestrator checks).
+- **Cross-module status.** In the repair 05 `sbt check`, the adversarial suite has exactly 2 failures, both in
+  `P7ExportToLoaderSpec` and both expected: the pinned D1 test now passes ("expected failure but test passed"), and
+  the per-entry DynamoDB test fails because the whole run is now REFUSED ([s05] orchestrator checks, TEST RESULTS,
+  BLOCKED-ON OWNER; [v05]). Round 13 finding 4 makes "no `.fail` in tests/adversarial" a condition of the P7-WO-08
+  run ([r13]). test-engineer's step 2 closed both: `.fail` is removed from the D1 test, which now asserts REFUSED
+  with a refusal starting "RUN_CONTENT_CHANGED at RunLedger <run>/content: "; the DynamoDB test is rewritten to
+  expect REFUSED RUN_CONTENT_CHANGED with stored records equal to pass 1's; 10 tests were added (adversarial 959 to
+  969, storage specs 47 to 57, none removed); and the orchestrator found no munit `.fail` tag in tests/adversarial
+  ([s06b] orchestrator checks, PER NEW OR CHANGED TEST). In the P7-WO-08 gate run the adversarial suite passed
+  969/969 ([v06b] line 1449).
+
+On the sample, an identical reload writes nothing and makes no status calls ([r11] "No regressions"; [r12]
+"Regressions"; [sample] lines 275 to 287 per [r12]). Part A: a second load made 0 mutations, and a variant with
+only the 23 CANONICAL_ID rows went COMPLETED, then ALREADY_LOADED with 0 mutations ([05a] VALIDATION RESULTS).
+Round 12 judged "Loaders idempotent" PASS locally, including cross-run ordering; live RESUME and the Neptune
+queue order are unverified ([r12] gate table).
+
+### 9.2 Batch sizes
+
+From [05a] "Batch sizes" and [s03] README fields "Batch sizes": DynamoDB BatchGetItem at most 100 keys and a
+16 MB response, BatchWriteItem at most 25 items and 16 MB; S3 Vectors GetVectors 100, PutVectors 500 and at most
+20 MiB per call; Neptune 2 queued requests per run, one per kind ([05a]), a FAILED one resubmitted once per pass
+([s03] ASSUMPTIONS 4); S3 listing 1,000 keys per page, at most
+10,000 pages; in-memory validation files up to 256 MiB (configurable).
+
+### 9.3 Retry policy
+
+From [05a] "Retry": `RetryPolicy.Default`, 5 attempts, 100 ms doubling, capped at 5 s (at most 1.5 s of total
+waits); transient errors only; unprocessed items or keys retried on the same schedule, then rejected
+(UNPROCESSED_AFTER_RETRIES); a permanent error rejects the batch (WRITE_FAILED); delays are deterministic.
+Retrying permanent errors is a killed mutation ([05a] M14).
+
+Added by repair 03 and repair 04:
+
+- Retry also covers manifest reads, part-file head and get, listings, Neptune status polls, the embedder
+  (`EmbedError.Transient`), and the registry put ([s03] findings 7, 10 and README fields "Retry").
+- A permanent BatchGetItem or GetVectors error is READ_FAILED with its message; other permanent storage errors
+  are STORAGE_FAILURE with the message (closes round 8 finding 10) ([s03] finding 10).
+- Embedder errors are `EmbedError.InvalidInput`, `Transient` (retried) or `Unavailable`. Only plainly invalid
+  input (RECORD_INVALID, KEY_INVALID, ITEM_TOO_LARGE, DUPLICATE_KEY_CONFLICT, VECTOR_METADATA_INVALID,
+  DUPLICATE_VECTOR_KEY, NO_INDEX_FOR_SUMMARY, EMBEDDING_INPUT_INVALID) may leave an entry LOADED with rejections;
+  any other rejection (including EXISTING_ITEM_CONFLICT and EMBEDDING_FAILED) leaves the entry FAILED and the
+  run PARTIAL, and the next load retries (closes round 8 finding 5) ([s03] finding 5).
+- Every RunLedger call (get, record, acquire, renew, release) and every graph-writer and pointer call goes through
+  `ConditionalPut`. A retried attempt that its own condition refuses reads the item back, and if the item is this
+  call's item, the put counts as done (a lost response). A refusal on the first attempt is a real conflict and is
+  never re-read ([s04] N5; tests in `ActivationSpec`, mutations M9, M10).
+
+Condition before Part B (round 12 finding 3, LOW): read-back is safe only if `loaderId` is unique per process; it
+breaks if two processes share a `loaderId` under a coarse or fixed clock. Fix: state the precondition in
+`ConditionalPut.scala`, and the Part B composition root appends a random nonce to `loaderId` ([r12] finding 3;
+[wo05]).
+
+## 10. Rejected records, load report and provenance
+
+Rejected records go to `reports/load-rejections/<run>/<target>/<name>.<format>.<sha16>.jsonl` (content-addressed)
+([05a] "Schemas", "Idempotency" (5)). The reviewer confirmed that rejected records carry provenance ([r8] "Other
+checks"). The reports do not list the provenance fields of a rejected record, so this document does not list
+them.
+
+Rejection and refusal codes named in the evidence: UNPROCESSED_AFTER_RETRIES, WRITE_FAILED ([05a]); READ_FAILED,
+STORAGE_FAILURE, EMBEDDING_FAILED, EMBEDDING_INPUT_INVALID, EXISTING_ITEM_CONFLICT, EXISTING_VECTOR_CONFLICT,
+ID_SET_MISMATCH, WORK_POSITION_CHECK_MISSING, LOAD_IN_PROGRESS_ELSEWHERE, LEASE_LOST ([s03]); RUN_NOT_NEWER_THAN_GRAPH,
+RUN_MISMATCH, FILE_TOO_LARGE ([s04]); RUN_CONTENT_CHANGED ([s05], `RefusalCode.RUN_CONTENT_CHANGED`). STAGING_MISMATCH ([r8] finding 2) belonged to Part A's single staging folder,
+which repair 03 replaced (section 5.2).
+
+Load report ([s03] finding 7; [s04] README fields "Load report"): content-addressed at
+`reports/load-reports/<run>/load-report.<tag16>.json` and, with the `spark-run-load` registry record, stored
+**before** the run step is COMPLETED; a failure leaves the run PARTIAL, and ALREADY_LOADED checks that both exist.
+Repair 04 added the field `activation`, the status UNREGISTERED and rule version `storage-loader/3`; repair 05 raised
+the rule version to `storage-loader/4` ([s05] DESIGN). Round 11
+notes a crash after register and before release writes a second report, while the registry still points at the
+first (LOW) ([r11] "Judgments").
+
+Provenance of the curated enrichment copy on the sample:
+`sha256:38221ffe0b72f9e1227559a787b230791c8e505bb4a15f388aa2473c6ea89ffa`, equal to run input
+"hadoop-enrichment" ([05a] VALIDATION RESULTS). Since repair 03 the export's `ContentHash.ofFiles` is checked
+before any put (closes round 8 finding 8), and since repair 04 each export file is checked with `head` against
+`maxFileBytes` before it is read ([s03] finding 8; [s04] "Finding 6 omission").
+
+Test fixtures: the real sample is vendored into
+`modules/storage/src/test/resources/fixtures/p7-wo-02b/run-9e35908d2405e70f02d7e11b7fb56137/` (46 files), with a
+per-file sha256 list in `modules/storage/src/test/resources/fixtures/SOURCE.txt`. Repair 03 refreshed it from the
+P7-WO-02b run: the 22 data files are byte-identical to the earlier `p7-wo-02-r2/` copy; only the two manifests
+changed (`_load-manifest.json` `ddf45938...`, `_run-manifest.json` `f0fb67b6...`) ([s03] "Fixtures"; [r11]
+"fixture 46/46 sha256 equal SOURCE.txt"; replayed in section 15). It must be regenerated when a CSV layout or
+record contract changes ([05a]; [r8] "Other checks").
+
+## 11. Service limits
+
+Captured by the orchestrator on 2026-11-12 through the `aws-docs` MCP server ([limits]). Values the loader
+relies on:
+
+| Service | Limit | Value | URL |
+|---|---|---|---|
+| S3 Vectors | Dimension | 1 to 4,096 | https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors-limitations.html |
+| S3 Vectors | Total metadata per vector | up to 40 KB | same |
+| S3 Vectors | Metadata keys per vector | up to 50 | same |
+| S3 Vectors | Filterable metadata per vector | up to 2 KB | same |
+| S3 Vectors | Non-filterable metadata keys per index | up to 10 | same |
+| S3 Vectors | Vectors per PutVectors / DeleteVectors call | up to 500 | same |
+| S3 Vectors | Vectors per GetVectors call | up to 100 | same |
+| S3 Vectors | Request payload | up to 20 MiB | same |
+| S3 Vectors | PutVectors + DeleteVectors requests per second per index | up to 1,000 | same |
+| S3 Vectors | Vectors inserted + deleted per second per index | up to 2,500 | same |
+| S3 Vectors | ListVectors page | up to 1,000; up to 16 parallel segments | same |
+| S3 Vectors | Non-filterable choice | fixed at index creation; names at most 63 characters | https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors-metadata-filtering.html |
+| S3 Vectors | Distance metric | cosine or euclidean, set at creation, immutable | https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-vectors-create-index.html (from a search summary, addendum 4) |
+| Neptune | Load modes | RESUME, NEW, AUTO (default AUTO) | https://docs.aws.amazon.com/neptune/latest/userguide/load-api-reference-load.html |
+| Neptune | Queued load jobs | up to 64 with `queueRequest` TRUE | same |
+| Neptune | Duplicate IDs in openCypher data | same node ID merged, one property value chosen non-deterministically; same relationship ID loads one, chosen non-deterministically | same |
+| Neptune | openCypher CSV format | RFC 4180, UTF-8; `:ID`, `:LABEL`, `:START_ID`, `:END_ID`, `:TYPE`; header names without space, comma, CR or LF | https://docs.aws.amazon.com/neptune/latest/userguide/bulk-load-tutorial-format-opencypher.html |
+| Neptune | Line endings | `\n` or `\r\n` (stated on the Gremlin CSV page; partly evidenced for openCypher) | https://docs.aws.amazon.com/neptune/latest/userguide/bulk-load-tutorial-format-gremlin.html |
+| DynamoDB | BatchWriteItem | 1 to 25 requests, at most 16 MB; no condition expression | https://docs.aws.amazon.com/amazondynamodb/latest/APIReference/API_BatchWriteItem.html |
+| DynamoDB | BatchGetItem | at most 100 items, at most 16 MB | https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Constraints.html |
+| DynamoDB | Item size | at most 400 KB | same |
+| DynamoDB | Key values | partition key 1 to 2048 bytes; sort key 1 to 1024 bytes | same |
+| DynamoDB | Query and Scan | at most 1 MB per call | same |
+| DynamoDB | On-demand table throughput (default) | 40,000 read and 40,000 write request units (adjustable) | https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/ServiceQuotas.html |
+| DynamoDB | TTL | Number in epoch seconds; deletion typically within a few days | https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/TTL.html |
+
+Part A marked the DynamoDB Constraints values UNVERIFIED-HERE in code because storage-engineer could not fetch
+the page; the orchestrator confirmed them in [limits] addendum 3, and repair 03 removed the markers and added the
+16 MB BatchGet and BatchWrite limits ([05a] RISKS; [s03] "DynamoDB UNVERIFIED-HERE markers removed").
+
+Still unverified against live AWS: S3 Vectors key character rules ([05a] RISKS); the conservative reading of
+Neptune RESUME (files added later are not picked up) ([s03] RISKS); and whether Neptune runs queued loads first in,
+first out ([r12] finding 2). The loader no longer uses AUTO, so Part A's open question about AUTO and added files
+no longer applies (section 5.2).
+
+## 12. Cleanup procedures (human only)
+
+None has been run. Each needs human approval and runs through `infra-engineer` scripts or
+`incident-responder` ([05a] "Cleanup"). The storage ports have no delete operation ([r8] "Other checks").
+Data destruction is always a human decision ([agents], Escalation rules).
+
+| Target | Procedure |
+|---|---|
+| Neptune staging | Remove old `graph/neptune-load/<run>/<kind>/<tag>/` folders after the run is COMPLETED ([s03] README fields "Cleanup"); they accumulate otherwise ([r11] N7) |
+| DynamoDB loader items | Remove an old run's items: scan on `runId` plus BatchWriteItem deletes (a full-table Scan, [r8] finding 12) ([05a]) |
+| S3 Vectors | Remove an old run's vectors: ListVectors and DeleteVectors (at most 500 per call), keys starting `<run>/` ([05a]) |
+| Semantic context | Remove `semantic-context/<index>/<run>/` ([05a]) |
+| reports/ and logs/ | Retention through Terraform lifecycle rules ([05a]) |
+| QuerySession, EntityLinkCache | Expire by TTL (section 6.3 caveat) ([05a]) |
+| Stale Neptune elements | Destructive repair, human only (section 5.4) ([05a]) |
+| RunLedger after a human graph repair | Human ledger reset, because the ledger still says LOADED (residual 2C; section 5.2) ([r11]; [s04]) |
+| RunLedger `content` step of a refused run | Human ledger reset is the alternative to re-running Spark under a new run ID (attempt + 1, section 9.1) after RUN_CONTENT_CHANGED ([s05] DESIGN, RISKS; [r14] finding 2) |
+| RunLedger of a run written before `storage-loader/4` (no `content` step) | Before resuming such a run, a human resets or inspects its ledger, because the next pass binds whatever content it brings (section 9.1). None exists outside tests today ([r14] finding 1) |
+
+## 13. Not done yet
+
+### 13.1 Open items
+
+| Item | Status | Source |
+|---|---|---|
+| Part B: AWS SDK adapters (`s3`, `dynamodb`, `s3vectors`, `neptunedata`, SDK 2.57.4 chosen by the human) | Not started and not authorized. Needs P7-WO-03 and P7-WO-04, which need the four human-written records `docs/agent-runs/phase-07/human-gate-library-awsSdk-{s3,dynamodb,s3vectors,neptunedata}.md`; status NOT YET WRITTEN, and none of the four files exists | [assign]; [run-status] "Approval records needed"; [s04] MANUAL ACTION REQUIRED; `ls` in section 15 |
+| Bounded AWS integration suite | **NOT WRITTEN** and **NOT RUN**. The human chose "Write now, run later (Recommended)" (tagged `aws`, explicit opt-in profile, excluded from `sbt check`), but writing it is Part B, which is blocked on the four approval records above; none exists. Live AWS work is deferred by the human to Phase 11. Round 15: "no suite exists"; [run-status] carries the correction of an earlier "written, tagged `aws`" line ([r15] finding 4) | [run-status] "Scope applied"; [r15] finding 4 and gate table; [wo05] Part B item 6; [s04] BLOCKED-ON EVIDENCE; [s06b] BLOCKED-ON EVIDENCE |
+| Bounded load test | Not run (no approved AWS environment, no cost approval) | [s03] and [s04] BLOCKED-ON EVIDENCE |
+| Read-only runtime graph credentials | Not done: Part B adapter plus the Terraform read-only runtime graph role. Parameterized read-only queries exist in the port (section 5.7) | [graph]; [wo05] Part B item 5; [05a] BLOCKED-ON OWNER |
+| Conditions before Part B and any live load (round 12) | Open: finding 1 (count the worst retried-call path, up to 8 calls plus latency, or cap the retry policy relative to `leaseSeconds`); finding 2 (qualify the "a load never reverts newer values" wording; after each submit re-read the graph-writer item and cancel if the holder changed; verify Neptune loader-queue FIFO in the bounded suite); finding 3 (state the unique-`loaderId` precondition; the composition root appends a random nonce). Also wording items: findings 4 and 7 | [r12] findings 1 to 4, 7; [wo05] "Conditions before Part B" |
+| Full-scale memory condition | Open: whole-run memory is unbounded beyond the per-file cap (section 8); streaming or set-based checks before full scale. Spark's job-12 author-position shuffle must be narrowed before full scale (round 10 finding 2) | [s03] finding 6; [s04]; [wo05]; [r10] |
+| No active run in Phase 7 | Without an embedder (Phase 8) vectors are DEFERRED, so no run reaches COMPLETED and the active pointer is never written | [r12] finding 6; [r11] N1 |
+| Terraform | Buckets (including reports and logs), tables, vector bucket and 5 indexes (with the `embeddingModel` filterable key), Neptune loader role, read-only runtime graph role: routed to `infra-engineer`, Phase 12; no Terraform in Phase 7 scope | [05a] and [s03] BLOCKED-ON OWNER; [run-status] "Scope applied" |
+| Repair runbook (ledger reset after a human graph repair, or after RUN_CONTENT_CHANGED; reset or inspection of a pre-`storage-loader/4` ledger before resuming it) | Not written; no runbook under `docs/` | [r11] "R8 F2"; [s04] LOW notes; [s05] RISKS; [r14] finding 1 |
+| Pre-`storage-loader/4` run ledgers (no `content` step) | Open, LOW: the next pass binds whatever content it brings, so a human resets or inspects such a ledger before resuming the run (sections 9.1, 12). Impact today none: no pre-`/4` ledger exists outside tests. Owners named by the reviewer: storage-engineer and documentation-engineer | [r14] finding 1 |
+| Condition before Part B: P7-WO-06b-1 (LOW, owner storage-engineer) | Open. After a loader's run lease expires mid-entry and another loader takes over and completes the run, the late loader still stores its own load-report object saying "status COMPLETED", while its own result is PARTIAL with LEASE_LOST, because `register` runs without a lease renewal ([s06b] RISKS, which cites `RunLoader.scala` around lines 1250 to 1254). In the observed ordering that report is unreferenced (2 load-report objects; registry, active pointer, items and vectors correct, [s06b] RISKS). In a narrow ordering (the late loader reaches `register` before the taker) that report becomes the registry record while the taker activates with its own report reference, so the registry and the active pointer name different reports: a provenance error; the data stays correct (by code reading, [r15] finding 2, which cites `RunLoader.scala` lines 1251 to 1260; [wo05]). Fix: renew the run lease (or re-read the run step) before `register`, and stop on LEASE_LOST; this covers both orderings ([s06b] BLOCKED-ON OWNER; [r15] finding 2; [wo05]). Routed together with test-engineer: a regression test for the taker-paused-before-register ordering, and [r15] finding 1 (`registryNamesTaker` must assert the named report is the taker's) ([wo05]; [r15] finding 1). Reproduce: `sbt -batch "adversarial/testOnly org.scholarchain.adversarial.storage.P7LoaderContentionSpec -- *mid-entry*"` ([s06b]; not replayed, no sbt in this pass) | [s06b] RISKS, BLOCKED-ON OWNER; [r15] findings 1 and 2; [wo05] "Conditions before Part B" |
+| Condition before Part B: BatchWriteItem limit (round 13 finding 7, LOW) | Open. BatchWriteItem silently overwrites an item that another writer stored between BatchGetItem and the write; "never overwritten" rests on the run lease (section 6.2). Re-check against real DynamoDB in the bounded suite. Any conditional-write fix must be routed together with test-engineer: `P7LoaderContentionSpec` pins the current overwrite as expected behaviour (killed by mutation B2a, a conditional write), so a storage-only fix would turn the adversarial suite red in a check storage-engineer cannot repair ([r15] finding 3; [wo05]) | [s06b] RISKS "DOCUMENTED LIMIT", P7LoaderContentionSpec; [r15] finding 3; [wo05] "Conditions before Part B"; [r13] finding 7; [limits] |
+| test-engineer step 2 | Done (STATUS DONE); round 15 APPROVE, round 13 findings 1, 2, 3, 4, 5, 7 and all NITs closed ([r15]). `.fail` removed from the D1 test (REFUSED RUN_CONTENT_CHANGED); the DynamoDB same-run test rewritten (REFUSED RUN_CONTENT_CHANGED); round 13 findings 1, 2, 3 and 5 tests and NITs added; adversarial 959 to 969, none removed; test-side mutation round B "Failed: Total 57, Failed 12" (12 expected), every revert matching its baseline (39/39); production sources unchanged (167/167) | [s06b] TEST RESULTS, COMMANDS RUN, VALIDATION RESULTS, orchestrator checks; [r15] |
+| Combined-tree `sbt check` (P7-WO-08 gate run) | **PASSED**; round 15: "a full passing combined-tree `sbt check`, started after the last edit" ([r15]). `sbt -batch check` after the last edit: `[success] Total time: 910 s (0:15:10.0)`, `Recorded passing gate`, `SBT_CHECK_EXIT=0`, 0 `[error]` lines; 0 Scala files newer than `sbt-check.started` (2026-11-12T16:36:57Z); storage sources equal the repair 05 baseline-2 (0 not OK). Totals in section 14 | [s06b] orchestrator checks, TEST RESULTS; [v06b] lines 1443 to 1465; [r15] Checks "Gate (P7-WO-08)" |
+| Repair 05 re-review | Done: round 14, APPROVE (storage side). C1 closed by the orchestrator (39 OK, 0 not OK); C2 closed (step 2 DONE; P7-WO-08 `SBT_CHECK_EXIT=0`; recorded closed by round 15) | [s05] NEXT GATE; [r14]; [s06b]; [v06b]; [r15] |
+| Review round 15 (step 2 tests and the gate run; final) | Done: "**VERDICT: APPROVE.** Nothing HIGH or MEDIUM"; findings 1 to 4 LOW, recorded as conditions before Part B (rows above); findings 5 to 7 INFO (finding 6 routed this update of `docs/storage.md`) | [r15] |
+| Phase 7 human gate | Not decided | [s04] NEXT GATE; [s05] NEXT GATE; [s06b] NEXT GATE |
+
+### 13.2 README Phase 7 gate items: final table of round 15
+
+Quoted from [r15] "Final README Phase 7 gate table" (evidence column condensed to its sources). This is the
+reviewer's judgment, not a gate decision; the human decides the Phase 7 gate.
+
+| Gate item | Status (round 15) | Evidence named by round 15 |
+|---|---|---|
+| Long text is not stuffed into vector metadata | PASS (fakes) | `P7VectorMetadataSpec`; mutation B2d |
+| Neptune graph identifiers match Spark output identifiers | PASS (fakes, real Spark export) | `P7ExportToLoaderSpec` |
+| COAUTHORED_WITH edges can be traced to supporting work evidence | PASS (fakes) | `P7ExportToLoaderSpec`; same-run split refused |
+| DynamoDB keys support stated access patterns | PASS | round 12; storage sources unchanged since baseline-2 |
+| Loaders are idempotent | PASS locally | `P7ExportToLoaderSpec` 3a/3b, contention suite, gate log; open before Part B: P7-WO-06b-1, BatchWriteItem limit, live Neptune RESUME and queue order |
+| AWS integration tests are bounded and separately enabled | **NOT MET** | Part B not authorized; the four `human-gate-library-awsSdk-{s3,dynamodb,s3vectors,neptunedata}.md` records do not exist; no suite written; bounded suite not run |
+| The reviewer approves schema and failure-handling behavior | PARTIAL | Part A approved (rounds 12, 14, 15) with the conditions in [wo05]; Part B adapters do not exist |
+| Work order: "Run sbt check and the bounded storage integration suite" | sbt check PASS; suite NOT RUN | [v06b] lines 1443 to 1465 |
+
+So every Part A item is PASS (the first five rows, and `sbt check` PASS); the reviewer row is PARTIAL only because
+the Part B adapters do not exist, with Part A approved; the AWS integration row is NOT MET because Part B is not
+authorized and the four approval records do not exist; the bounded storage integration suite is NOT WRITTEN and NOT
+RUN ([r15]; [run-status] "Scope applied"; `ls` in section 15).
+
+History: round 12 judged the same items earlier ([r12] gate table: the first five PASS, the AWS row NOT MET, the
+reviewer row "PASS for Part A with conditions (findings 1-3); PARTIAL overall"). Round 13 then found that a
+same-run-ID re-run with changed content could break "COAUTHORED_WITH traces to works" and partly write a changed
+DynamoDB table ([r13] findings 1 and 2); repair 05 fixed it (section 9.1), round 14 approved the fix on the storage
+side ([r14]), and round 15 re-judged the table after the P7-WO-08 gate run ([r15]).
+
+## 14. Reproduction
+
+Commands as given in the reports. **Not replayed by `documentation-engineer`**: the work order forbids sbt
+runs in this pass.
+
+```bash
+# storage-api and storage tests ([s05]: test-4 exit 0, storageApi 17/17, storage 143/143, 0 warnings)
+sbt -batch storageApi/test storage/test
+
+# the repository definition of done (P7-WO-08 gate run, [s06b]: SBT_CHECK_EXIT=0;
+# log in verification/p7-wo-06b/sbt-check.log, [v06b])
+sbt -batch check
+```
+
+Recorded results of the P7-WO-08 combined-tree gate run, **PASSED** ([s06b] TEST RESULTS and orchestrator checks;
+[v06b] lines 1443 to 1465; the sbt start-up and `VersionLedgerSpec` progress lines (1451 to 1456, 1458 to 1463) are
+left out; 0 lines start with `[error]`, re-counted in section 15). The run started
+at 2026-11-12T16:36:57Z (`sbt-check.started`), after test-engineer's last edit:
+
+```text
+[info] Passed: Total 867, Failed 0, Errors 0, Passed 867
+[info] Passed: Total 17, Failed 0, Errors 0, Passed 17
+[info] Passed: Total 292, Failed 0, Errors 0, Passed 292
+[info] Passed: Total 682, Failed 0, Errors 0, Passed 681, Skipped 1
+[info] Passed: Total 88, Failed 0, Errors 0, Passed 88
+[info] Passed: Total 143, Failed 0, Errors 0, Passed 143
+[info] Passed: Total 969, Failed 0, Errors 0, Passed 969
+[success] Total time: 910 s (0:15:10.0), completed Nov 12, 2026, 10:52:12 AM
+[info] Passed: Total 88, Failed 0, Errors 0, Passed 88
+[info] Recorded passing gate: .claude/.last-test-run
+SBT_CHECK_EXIT=0
+```
+
+The `Recorded passing gate` line is shortened here: the log gives the absolute path to `.claude/.last-test-run`.
+The aggregate lines do not name their module. **Derived** in section 15 by summing the per-spec "finished: ... N total"
+lines of [v06b] by package: core 867, storage-api 17, hadoop 292, entity-resolution 682 (the skipped test is
+`org.scholarchain.entityresolution.review.QueueSplitSpec`, [v06b] line 340), spark 88, storage 143, adversarial 969
+(includes `org.scholarchain.hadoop.adversarial.DefectsSpec`), and meta-build 88 (`VersionLedgerSpec`). Each test
+package matches its module directory.
+
+Earlier recorded results after repair 05 (history; [s05] TEST RESULTS; [v05] lines 1463 to 1474; orchestrator
+checks in [s05]: 5 `[error]` lines, 0 `[warn]` lines, `SBT_CHECK_EXIT=1`, as predicted). Storage was 143/143 and
+every module suite passed; the adversarial suite had 2 failures in `P7ExportToLoaderSpec`, both expected and both
+closed by test-engineer's step 2 (section 9.1, "Cross-module status"). That run was **not** a passing gate.
+
+```text
+[info] Passed: Total 867, Failed 0, Errors 0, Passed 867
+[info] Passed: Total 682, Failed 0, Errors 0, Passed 681, Skipped 1
+[info] Passed: Total 143, Failed 0, Errors 0, Passed 143
+[info] Passed: Total 17, Failed 0, Errors 0, Passed 17
+[info] Passed: Total 88, Failed 0, Errors 0, Passed 88
+[info] Passed: Total 292, Failed 0, Errors 0, Passed 292
+[error] Failed: Total 959, Failed 2, Errors 0, Passed 957
+[error] Failed tests:
+[error]   org.scholarchain.adversarial.storage.P7ExportToLoaderSpec
+[error] (adversarial / Test / test) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 925 s (0:15:25.0), completed Nov 12, 2026, 10:03:16 AM
+SBT_CHECK_EXIT=1
+```
+
+Earlier recorded results, after repair 04 (history; [s04] TEST RESULTS; orchestrator checks in [s04]: 0 `[error]`
+lines, 0 `[warn]` lines, `[success] Total time: 867 s`, `SBT_CHECK_EXIT=0`):
+
+```text
+[info] Passed: Total 17, Failed 0, Errors 0, Passed 17
+[info] Passed: Total 867, Failed 0, Errors 0, Passed 867
+[info] Passed: Total 130, Failed 0, Errors 0, Passed 130
+[info] Passed: Total 88, Failed 0, Errors 0, Passed 88
+[info] Passed: Total 682, Failed 0, Errors 0, Passed 681, Skipped 1
+[info] Passed: Total 292, Failed 0, Errors 0, Passed 292
+[info] Passed: Total 912, Failed 0, Errors 0, Passed 912
+[success] Total time: 867 s (0:14:27.0), completed Nov 12, 2026, 8:13:05 AM
+[info] Passed: Total 83, Failed 0, Errors 0, Passed 83
+```
+
+Test counts: storageApi 13 (Part A) to 16 (repair 03) to 17 (repair 04 and repair 05); storage 68 to 111 to 130 to
+143 (repair 05) ([s03]; [s04]; [s05]). Mutations: repair 03, 31 killed across rounds A to D ([s03]); repair 04, 7/7
+in round A, 6 of 7 in round B (M8 was broken and disclosed), 6/6 in round C including the corrected M8 ([s04]; [r12]
+"M8 disclosure honest"); repair 05, M1 to M10 each `SBT_EXIT=1` with every revert matching its baseline (M1 and M2
+on the superseded design) ([s05] COMMANDS RUN, VALIDATION RESULTS). The repair 04 gate predates build-engineer's
+parallel edit; the combined tree needed a fresh `sbt check` ([r12] "Gate evidence"), which the P7-WO-08 gate run
+supplied (`SBT_CHECK_EXIT=0`, [v06b]). Storage test count is unchanged by step 2 (143), and storage sources equal
+the repair 05 baseline-2 ([s06b] orchestrator checks); test-engineer's step 2 changed only test sources under
+`tests/adversarial/**` ([s06b] FILES MODIFIED).
+
+## 15. Read-only checks replayed by `documentation-engineer`
+
+Replayed on 2026-11-12 from the repository root. Outputs matched the cited reports.
+
+Load manifest summary ([lm]); matches [02b] and the [02] orchestrator check (8 target-format groups, 79
+entries), and the record counts in section 3.1:
+
+```bash
+jq -r '.runId, .graphPolicyVersion, (.entries|length), .provenance.sourceVersion' \
+  docs/agent-runs/phase-07/verification/p7-wo-02b/sample-run-manifests/_load-manifest.json
+# run-9e35908d2405e70f02d7e11b7fb56137
+# coauthor-v1
+# 79
+# snapshot-2026-11-05
+jq -r '.entries | group_by(.target + " " + .format) | map("\(.[0].target) \(.[0].format) \(length)") | .[]' \
+  docs/agent-runs/phase-07/verification/p7-wo-02b/sample-run-manifests/_load-manifest.json
+# DYNAMODB JSON_LINES 11 / DYNAMODB PARQUET 11 / NEPTUNE CSV 10 / NEPTUNE PARQUET 10
+# S3 JSON_LINES 3 / S3 PARQUET 32 / S3_VECTORS JSON_LINES 1 / S3_VECTORS PARQUET 1
+```
+
+DynamoDB JSON-lines entries and their record-count sum (the **derived** 1,996 in section 6.2):
+
+```bash
+jq -r '[.entries[] | select(.target=="DYNAMODB" and .format=="JSON_LINES")] | "\(length) \(map(.recordCount)|add)"' \
+  docs/agent-runs/phase-07/verification/p7-wo-02b/sample-run-manifests/_load-manifest.json
+# 11 1996
+```
+
+Run manifest invariant failures, and the Work-position phrase the loader requires (section 5.6); matches [02b]
+("invariantFailures []", 109 invariants):
+
+```bash
+jq -r '.invariantFailures, .runId, (.invariantsChecked|length)' \
+  docs/agent-runs/phase-07/verification/p7-wo-02b/sample-run-manifests/_run-manifest.json
+# []
+# run-9e35908d2405e70f02d7e11b7fb56137
+# 109
+jq -r '.invariantsChecked[]' \
+  docs/agent-runs/phase-07/verification/p7-wo-02b/sample-run-manifests/_run-manifest.json \
+  | grep -c "Work position carries externalIds(source) == sourceAuthorId"
+# 1
+```
+
+Load manifest hashes; match the prefixes in [02b] (new `ddf45938...`, repair-02 `50077363...`):
+
+```bash
+shasum -a 256 docs/agent-runs/phase-07/verification/p7-wo-02b/sample-run-manifests/_load-manifest.json \
+  docs/agent-runs/phase-07/verification/p7-wo-02-r2/sample-run-manifests/_load-manifest.json
+# ddf45938c772cf68139bb7c5ba7d6d9ff3ff661ede00d1733f97493c42a1a678  .../p7-wo-02b/...
+# 500773632bf0e843ec853f0750190aea3a31fe23c0b500ffb9799d9d94aced76  .../p7-wo-02-r2/...
+```
+
+Storage test fixture: file count and manifest hashes; match [s03] "Fixtures" and `SOURCE.txt`:
+
+```bash
+F=modules/storage/src/test/resources/fixtures/p7-wo-02b/run-9e35908d2405e70f02d7e11b7fb56137
+find "$F" -type f | wc -l
+# 46
+shasum -a 256 "$F/_load-manifest.json" "$F/_run-manifest.json"
+# ddf45938c772cf68139bb7c5ba7d6d9ff3ff661ede00d1733f97493c42a1a678  .../_load-manifest.json
+# f0fb67b65732883347237421895c09ce38d1dbd17c9b5b07f270afd4294a1d96  .../_run-manifest.json
+```
+
+CSV headers and directory markers. All ten headers equal section 3.3 in both the fixture and the gitignored Spark
+sample output (the second works only where that run exists). The Spark AFFILIATED_WITH directory holds
+`_SUCCESS`, `._SUCCESS.crc`, `.part-00000.csv.crc` and `part-00000.csv`; the fixture holds `_SUCCESS` and
+`part-00000.csv` only, because sbt's resource copy leaves out hidden files (`SOURCE.txt`):
+
+```bash
+for base in modules/storage/src/test/resources/fixtures/p7-wo-02b/run-9e35908d2405e70f02d7e11b7fb56137 \
+            modules/spark/target/p7-wo-02b/sample-run/run-9e35908d2405e70f02d7e11b7fb56137; do
+  for d in Researcher Work Venue Institution Topic AUTHORED PUBLISHED_IN COAUTHORED_WITH HAS_TOPIC AFFILIATED_WITH; do
+    printf '%s\t' "$d"; head -1 "$base/neptune/$d/part-00000.csv"; done
+  ls -a "$base/neptune/AFFILIATED_WITH"
+done
+```
+
+Approval records for Part B (section 13.1); none exists:
+
+```bash
+ls docs/agent-runs/phase-07/ | grep -c '^human-gate-library-awsSdk'
+# 0
+```
+
+Repair 05 recorded totals (section 14) and rule version (section 5.1); match [s05] TEST RESULTS and DESIGN:
+
+```bash
+grep -n "Passed: Total\|Failed: Total\|SBT_CHECK_EXIT" \
+  docs/agent-runs/phase-07/verification/p7-wo-05a-r5/sbt-check.log
+# 1463:[info] Passed: Total 867, Failed 0, Errors 0, Passed 867
+# 1464:[info] Passed: Total 682, Failed 0, Errors 0, Passed 681, Skipped 1
+# 1465:[info] Passed: Total 143, Failed 0, Errors 0, Passed 143
+# 1466:[info] Passed: Total 17, Failed 0, Errors 0, Passed 17
+# 1467:[info] Passed: Total 88, Failed 0, Errors 0, Passed 88
+# 1468:[info] Passed: Total 292, Failed 0, Errors 0, Passed 292
+# 1469:[error] Failed: Total 959, Failed 2, Errors 0, Passed 957
+# 1474:SBT_CHECK_EXIT=1
+grep -n 'LoaderRuleVersion: String\|case RUN_CONTENT_CHANGED' \
+  modules/storage/src/main/scala/org/scholarchain/storage/load/LoadModel.scala
+# 28:val LoaderRuleVersion: String = "storage-loader/4"
+# 47:  case RUN_CONTENT_CHANGED
+grep -c 'test("' modules/storage/src/test/scala/org/scholarchain/storage/load/SameRunChangeSpec.scala
+# 13
+```
+
+P7-WO-08 gate run totals and exit (section 14); match [s06b] TEST RESULTS and orchestrator checks:
+
+```bash
+L=docs/agent-runs/phase-07/verification/p7-wo-06b/sbt-check.log
+grep -n 'Passed: Total\|Failed: Total\|Total time: 910\|SBT_CHECK_EXIT' "$L"
+# 1443:[info] Passed: Total 867, Failed 0, Errors 0, Passed 867
+# 1444:[info] Passed: Total 17, Failed 0, Errors 0, Passed 17
+# 1445:[info] Passed: Total 292, Failed 0, Errors 0, Passed 292
+# 1446:[info] Passed: Total 682, Failed 0, Errors 0, Passed 681, Skipped 1
+# 1447:[info] Passed: Total 88, Failed 0, Errors 0, Passed 88
+# 1448:[info] Passed: Total 143, Failed 0, Errors 0, Passed 143
+# 1449:[info] Passed: Total 969, Failed 0, Errors 0, Passed 969
+# 1450:[success] Total time: 910 s (0:15:10.0), completed Nov 12, 2026, 10:52:12 AM
+# 1457:[info] Passed: Total 88, Failed 0, Errors 0, Passed 88
+# 1465:SBT_CHECK_EXIT=0
+grep -c '^\[error\]' "$L"
+# 0
+cat docs/agent-runs/phase-07/verification/p7-wo-06b/sbt-check.started
+# 2026-11-12T16:36:57Z
+```
+
+Per-module totals (the **derived** module names in section 14): per-spec "finished" lines of [v06b], with ANSI
+colour codes removed, summed by package (a package containing `adversarial` counts as the adversarial suite; an
+unqualified spec name is the meta-build):
+
+```bash
+sed 's/\x1b\[[0-9;]*m//g' "$L" | grep -E '^Test run .* finished: ' \
+  | sed -E 's/^Test run ([^ ]+) finished: ([0-9]+) failed, ([0-9]+) ignored, ([0-9]+) total.*/\1 \2 \4/' \
+  | awk '{n=split($1,p,"."); k=(n==1)?"meta-build":p[3]; if(p[3]=="storage"&&p[4]=="api")k="storage-api";
+          if(p[3]=="adversarial"||p[4]=="adversarial")k="adversarial"; t[k]+=$3; f[k]+=$2}
+         END{for(k in t) print k, t[k], "failed=" f[k]}' | sort
+# adversarial 969 failed=0
+# core 867 failed=0
+# entityresolution 682 failed=0
+# hadoop 292 failed=0
+# meta-build 88 failed=0
+# spark 88 failed=0
+# storage 143 failed=0
+# storage-api 17 failed=0
+sed 's/\x1b\[[0-9;]*m//g' "$L" | grep -n '^==> s '
+# 340:==> s org.scholarchain.entityresolution.review.QueueSplitSpec.queue-only partition reproduces every pair ...
+```
+
+Review round 15 record ([r15], sections 13.1 and 13.2); saved by the orchestrator, and it is the latest review
+record for Phase 7:
+
+```bash
+ls docs/agent-runs/phase-07/reviews/ | grep -c 'round-15'
+# 1
+ls docs/agent-runs/phase-07/reviews/ | tail -1
+# round-15-p7-wo-06b-code-reviewer.md
+grep -c 'VERDICT: APPROVE' docs/agent-runs/phase-07/reviews/round-15-p7-wo-06b-code-reviewer.md
+# 1
+```
+
+[prompt]: agent-runs/phase-07/work-orders/prompt.md
+[run-status]: agent-runs/phase-07/run-status.md
+[assign]: agent-runs/phase-07/work-orders/assignments.md
+[wo05]: agent-runs/phase-07/work-orders/p7-wo-05-storage-engineer.md
+[05a]: agent-runs/phase-07/agent-reports/p7-wo-05a-storage-engineer-report.md
+[r8]: agent-runs/phase-07/reviews/round-08-p7-wo-05a-code-reviewer.md
+[rep03]: agent-runs/phase-07/repairs/repair-03-p7-wo-05a-review-round-8.md
+[s03]: agent-runs/phase-07/agent-reports/repair-03-storage-engineer-report.md
+[r11]: agent-runs/phase-07/reviews/round-11-repair-03-code-reviewer.md
+[rep04]: agent-runs/phase-07/repairs/repair-04-repair-03-review-round-11.md
+[s04]: agent-runs/phase-07/agent-reports/repair-04-storage-engineer-report.md
+[r12]: agent-runs/phase-07/reviews/round-12-repair-04-code-reviewer.md
+[r13]: agent-runs/phase-07/reviews/round-13-p7-wo-06-code-reviewer.md
+[s05]: agent-runs/phase-07/agent-reports/repair-05-storage-engineer-report.md
+[r14]: agent-runs/phase-07/reviews/round-14-repair-05-code-reviewer.md
+[v05]: agent-runs/phase-07/verification/p7-wo-05a-r5/sbt-check.log
+[s06b]: agent-runs/phase-07/agent-reports/p7-wo-06b-test-engineer-report.md
+[v06b]: agent-runs/phase-07/verification/p7-wo-06b/sbt-check.log
+[r15]: agent-runs/phase-07/reviews/round-15-p7-wo-06b-code-reviewer.md
+[r9]: agent-runs/phase-07/reviews/round-09-p7-wo-01e-code-reviewer.md
+[r10]: agent-runs/phase-07/reviews/round-10-p7-wo-02b-code-reviewer.md
+[limits]: agent-runs/phase-07/verification/p7-wo-00-service-limits.md
+[01]: agent-runs/phase-07/agent-reports/p7-wo-01-domain-engineer-report.md
+[rep01]: agent-runs/phase-07/agent-reports/repair-01-domain-engineer-report.md
+[01b]: agent-runs/phase-07/agent-reports/p7-wo-01b-domain-engineer-report.md
+[01c]: agent-runs/phase-07/agent-reports/p7-wo-01c-domain-engineer-report.md
+[stepC]: agent-runs/phase-07/agent-reports/repair-02-step-c-domain-engineer-report.md
+[01e]: agent-runs/phase-07/agent-reports/p7-wo-01e-domain-engineer-report.md
+[02]: agent-runs/phase-07/agent-reports/p7-wo-02-spark-engineer-report.md
+[02r2]: agent-runs/phase-07/agent-reports/repair-02-step-b-spark-engineer-report.md
+[02b]: agent-runs/phase-07/agent-reports/p7-wo-02b-spark-engineer-report.md
+[lm]: agent-runs/phase-07/verification/p7-wo-02b/sample-run-manifests/_load-manifest.json
+[graph]: ../modules/storage-api/src/main/scala/org/scholarchain/storage/api/Graph.scala
+[tables]: ../modules/storage-api/src/main/scala/org/scholarchain/storage/api/schema/Tables.scala
+[sample]: ../modules/storage/src/test/scala/org/scholarchain/storage/load/RealSampleSpec.scala
+[agents]: agents.md

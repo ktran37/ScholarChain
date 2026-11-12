@@ -1,0 +1,145 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 1 Scala source to /Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/scala-3.3.9/classes ...
+[info] done compiling
+23:33:17 WARN Utils: Your hostname, Kims-MacBook-Pro.local resolves to a loopback address: 127.0.0.1; using 10.0.0.90 instead (on interface en0)
+23:33:17 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+23:33:28 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+Test run [36morg.scholarchain.spark.LoaderExportSpec[0m started
+[91m==> X [0m[91morg.scholarchain.spark.LoaderExportSpec[0m.[91mdouble run: same run ID, equal record digests and content hashes for every new table[0m [90m15.997s[0m java.lang.IllegalStateException: Neptune CSV neptune/Researcher: 2 part file(s) fail NeptuneCsv.validateFile: part-00000.csv: INVALID_VALUE@header[0]: must be ':ID', found 'openalex:A065000000000'; INVALID_VALUE@header[1]: must be ':LABEL', found 'Researcher'; INVALID_VALUE@header[2]: must be 'displayName:String', found 'Person A'; part-00001.csv: INVALID_VALUE@header[0]: must be ':ID', found 'openalex:A066000000000'; INVALID_VALUE@header[1]: must be ':LABEL', found 'Researcher'; INVALID_VALUE@header[2]: must be 'displayName:String', found 'Person B'
+[1m    at [0m[1morg.scholarchain.spark.LoaderExport$.write[0m[1m([0m[1mLoaderExport.scala[0m:[1m372[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExport$.$anonfun$21[0m[1m([0m[1mLoaderExport.scala[0m:[1m450[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector1.map[0m[90m([0m[90mVector.scala[0m:[90m2141[0m[90m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector1.map[0m[90m([0m[90mVector.scala[0m:[90m386[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExport$.writeAll[0m[1m([0m[1mLoaderExport.scala[0m:[1m442[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.AnalyticsRunner$.write[0m[1m([0m[1mLocalRun.scala[0m:[1m184[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.AnalyticsRunner$.execute[0m[1m([0m[1mLocalRun.scala[0m:[1m136[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExportSpec.runOnce[0m[1m([0m[1mLoaderExportSpec.scala[0m:[1m95[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExportSpec.runs$lzyINIT1[0m[1m([0m[1mLoaderExportSpec.scala[0m:[1m101[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExportSpec.runs[0m[1m([0m[1mLoaderExportSpec.scala[0m:[1m101[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExportSpec.$init$$$anonfun$1[0m[1m([0m[1mLoaderExportSpec.scala[0m:[1m158[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.spark.LoaderExportSpec[0m.[91mevery CSV part file starts with the layout header and passes the core file check[0m [90m11.677s[0m java.lang.IllegalStateException: Neptune CSV neptune/Researcher: 2 part file(s) fail NeptuneCsv.validateFile: part-00000.csv: INVALID_VALUE@header[0]: must be ':ID', found 'openalex:A065000000000'; INVALID_VALUE@header[1]: must be ':LABEL', found 'Researcher'; INVALID_VALUE@header[2]: must be 'displayName:String', found 'Person A'; part-00001.csv: INVALID_VALUE@header[0]: must be ':ID', found 'openalex:A066000000000'; INVALID_VALUE@header[1]: must be ':LABEL', found 'Researcher'; INVALID_VALUE@header[2]: must be 'displayName:String', found 'Person B'
+[1m    at [0m[1morg.scholarchain.spark.LoaderExport$.write[0m[1m([0m[1mLoaderExport.scala[0m:[1m372[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExport$.$anonfun$21[0m[1m([0m[1mLoaderExport.scala[0m:[1m450[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector1.map[0m[90m([0m[90mVector.scala[0m:[90m2141[0m[90m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector1.map[0m[90m([0m[90mVector.scala[0m:[90m386[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExport$.writeAll[0m[1m([0m[1mLoaderExport.scala[0m:[1m442[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.AnalyticsRunner$.write[0m[1m([0m[1mLocalRun.scala[0m:[1m184[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.AnalyticsRunner$.execute[0m[1m([0m[1mLocalRun.scala[0m:[1m136[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExportSpec.runOnce[0m[1m([0m[1mLoaderExportSpec.scala[0m:[1m95[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExportSpec.runs$lzyINIT1[0m[1m([0m[1mLoaderExportSpec.scala[0m:[1m101[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExportSpec.runs[0m[1m([0m[1mLoaderExportSpec.scala[0m:[1m101[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExportSpec.dirA[0m[1m([0m[1mLoaderExportSpec.scala[0m:[1m102[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExportSpec.$init$$$anonfun$2[0m[1m([0m[1mLoaderExportSpec.scala[0m:[1m187[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.spark.LoaderExportSpec[0m.[91mnode and edge IDs in the CSV equal the Parquet IDs; PUBLISHED_IN IDs equal the Phase 6 formula[0m [90m11.285s[0m java.lang.IllegalStateException: Neptune CSV neptune/Researcher: 2 part file(s) fail NeptuneCsv.validateFile: part-00000.csv: INVALID_VALUE@header[0]: must be ':ID', found 'openalex:A065000000000'; INVALID_VALUE@header[1]: must be ':LABEL', found 'Researcher'; INVALID_VALUE@header[2]: must be 'displayName:String', found 'Person A'; part-00001.csv: INVALID_VALUE@header[0]: must be ':ID', found 'openalex:A066000000000'; INVALID_VALUE@header[1]: must be ':LABEL', found 'Researcher'; INVALID_VALUE@header[2]: must be 'displayName:String', found 'Person B'
+[1m    at [0m[1morg.scholarchain.spark.LoaderExport$.write[0m[1m([0m[1mLoaderExport.scala[0m:[1m372[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExport$.$anonfun$21[0m[1m([0m[1mLoaderExport.scala[0m:[1m450[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector1.map[0m[90m([0m[90mVector.scala[0m:[90m2141[0m[90m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector1.map[0m[90m([0m[90mVector.scala[0m:[90m386[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExport$.writeAll[0m[1m([0m[1mLoaderExport.scala[0m:[1m442[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.AnalyticsRunner$.write[0m[1m([0m[1mLocalRun.scala[0m:[1m184[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.AnalyticsRunner$.execute[0m[1m([0m[1mLocalRun.scala[0m:[1m136[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExportSpec.runOnce[0m[1m([0m[1mLoaderExportSpec.scala[0m:[1m95[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExportSpec.runs$lzyINIT1[0m[1m([0m[1mLoaderExportSpec.scala[0m:[1m101[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExportSpec.runs[0m[1m([0m[1mLoaderExportSpec.scala[0m:[1m101[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExportSpec.dirA[0m[1m([0m[1mLoaderExportSpec.scala[0m:[1m102[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExportSpec.$init$$$anonfun$3[0m[1m([0m[1mLoaderExportSpec.scala[0m:[1m222[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.spark.LoaderExportSpec[0m.[91mAUTHORED: :ID is authoredEdgeId with the manifest policy; (:START_ID, :END_ID, mentionId) equal the Parquet rows[0m [90m10.772s[0m java.lang.IllegalStateException: Neptune CSV neptune/Researcher: 2 part file(s) fail NeptuneCsv.validateFile: part-00000.csv: INVALID_VALUE@header[0]: must be ':ID', found 'openalex:A065000000000'; INVALID_VALUE@header[1]: must be ':LABEL', found 'Researcher'; INVALID_VALUE@header[2]: must be 'displayName:String', found 'Person A'; part-00001.csv: INVALID_VALUE@header[0]: must be ':ID', found 'openalex:A066000000000'; INVALID_VALUE@header[1]: must be ':LABEL', found 'Researcher'; INVALID_VALUE@header[2]: must be 'displayName:String', found 'Person B'
+[1m    at [0m[1morg.scholarchain.spark.LoaderExport$.write[0m[1m([0m[1mLoaderExport.scala[0m:[1m372[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExport$.$anonfun$21[0m[1m([0m[1mLoaderExport.scala[0m:[1m450[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector1.map[0m[90m([0m[90mVector.scala[0m:[90m2141[0m[90m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector1.map[0m[90m([0m[90mVector.scala[0m:[90m386[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExport$.writeAll[0m[1m([0m[1mLoaderExport.scala[0m:[1m442[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.AnalyticsRunner$.write[0m[1m([0m[1mLocalRun.scala[0m:[1m184[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.AnalyticsRunner$.execute[0m[1m([0m[1mLocalRun.scala[0m:[1m136[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExportSpec.runOnce[0m[1m([0m[1mLoaderExportSpec.scala[0m:[1m95[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExportSpec.runs$lzyINIT1[0m[1m([0m[1mLoaderExportSpec.scala[0m:[1m101[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExportSpec.runs[0m[1m([0m[1mLoaderExportSpec.scala[0m:[1m101[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExportSpec.dirA[0m[1m([0m[1mLoaderExportSpec.scala[0m:[1m102[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExportSpec.$init$$$anonfun$4[0m[1m([0m[1mLoaderExportSpec.scala[0m:[1m282[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.spark.LoaderExportSpec[0m.[91mCOAUTHORED_WITH: every representativeWorkIdsRef resolves to edge-support rows[0m [90m9.498s[0m java.lang.IllegalStateException: Neptune CSV neptune/Researcher: 2 part file(s) fail NeptuneCsv.validateFile: part-00000.csv: INVALID_VALUE@header[0]: must be ':ID', found 'openalex:A065000000000'; INVALID_VALUE@header[1]: must be ':LABEL', found 'Researcher'; INVALID_VALUE@header[2]: must be 'displayName:String', found 'Person A'; part-00001.csv: INVALID_VALUE@header[0]: must be ':ID', found 'openalex:A066000000000'; INVALID_VALUE@header[1]: must be ':LABEL', found 'Researcher'; INVALID_VALUE@header[2]: must be 'displayName:String', found 'Person B'
+[1m    at [0m[1morg.scholarchain.spark.LoaderExport$.write[0m[1m([0m[1mLoaderExport.scala[0m:[1m372[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExport$.$anonfun$21[0m[1m([0m[1mLoaderExport.scala[0m:[1m450[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector1.map[0m[90m([0m[90mVector.scala[0m:[90m2141[0m[90m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector1.map[0m[90m([0m[90mVector.scala[0m:[90m386[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExport$.writeAll[0m[1m([0m[1mLoaderExport.scala[0m:[1m442[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.AnalyticsRunner$.write[0m[1m([0m[1mLocalRun.scala[0m:[1m184[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.AnalyticsRunner$.execute[0m[1m([0m[1mLocalRun.scala[0m:[1m136[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExportSpec.runOnce[0m[1m([0m[1mLoaderExportSpec.scala[0m:[1m95[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExportSpec.runs$lzyINIT1[0m[1m([0m[1mLoaderExportSpec.scala[0m:[1m101[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExportSpec.runs[0m[1m([0m[1mLoaderExportSpec.scala[0m:[1m101[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExportSpec.dirA[0m[1m([0m[1mLoaderExportSpec.scala[0m:[1m102[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExportSpec.$init$$$anonfun$5[0m[1m([0m[1mLoaderExportSpec.scala[0m:[1m302[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.spark.LoaderExportSpec[0m.[91mJSON-lines: a copy of the Parquet records for every DYNAMODB and S3_VECTORS entry; evidence tables keyed by edge ID[0m [90m9.478s[0m java.lang.IllegalStateException: Neptune CSV neptune/Researcher: 2 part file(s) fail NeptuneCsv.validateFile: part-00000.csv: INVALID_VALUE@header[0]: must be ':ID', found 'openalex:A065000000000'; INVALID_VALUE@header[1]: must be ':LABEL', found 'Researcher'; INVALID_VALUE@header[2]: must be 'displayName:String', found 'Person A'; part-00001.csv: INVALID_VALUE@header[0]: must be ':ID', found 'openalex:A066000000000'; INVALID_VALUE@header[1]: must be ':LABEL', found 'Researcher'; INVALID_VALUE@header[2]: must be 'displayName:String', found 'Person B'
+[1m    at [0m[1morg.scholarchain.spark.LoaderExport$.write[0m[1m([0m[1mLoaderExport.scala[0m:[1m372[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExport$.$anonfun$21[0m[1m([0m[1mLoaderExport.scala[0m:[1m450[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector1.map[0m[90m([0m[90mVector.scala[0m:[90m2141[0m[90m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector1.map[0m[90m([0m[90mVector.scala[0m:[90m386[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExport$.writeAll[0m[1m([0m[1mLoaderExport.scala[0m:[1m442[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.AnalyticsRunner$.write[0m[1m([0m[1mLocalRun.scala[0m:[1m184[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.AnalyticsRunner$.execute[0m[1m([0m[1mLocalRun.scala[0m:[1m136[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExportSpec.runOnce[0m[1m([0m[1mLoaderExportSpec.scala[0m:[1m95[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExportSpec.runs$lzyINIT1[0m[1m([0m[1mLoaderExportSpec.scala[0m:[1m101[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExportSpec.runs[0m[1m([0m[1mLoaderExportSpec.scala[0m:[1m101[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExportSpec.dirA[0m[1m([0m[1mLoaderExportSpec.scala[0m:[1m102[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExportSpec.$init$$$anonfun$6[0m[1m([0m[1mLoaderExportSpec.scala[0m:[1m316[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.spark.LoaderExportSpec[0m.[91mload manifest: Phase 6 PARQUET entries kept; CSV and JSON-lines entries at disjoint paths with hashes[0m [90m10.252s[0m java.lang.IllegalStateException: Neptune CSV neptune/Researcher: 2 part file(s) fail NeptuneCsv.validateFile: part-00000.csv: INVALID_VALUE@header[0]: must be ':ID', found 'openalex:A065000000000'; INVALID_VALUE@header[1]: must be ':LABEL', found 'Researcher'; INVALID_VALUE@header[2]: must be 'displayName:String', found 'Person A'; part-00001.csv: INVALID_VALUE@header[0]: must be ':ID', found 'openalex:A066000000000'; INVALID_VALUE@header[1]: must be ':LABEL', found 'Researcher'; INVALID_VALUE@header[2]: must be 'displayName:String', found 'Person B'
+[1m    at [0m[1morg.scholarchain.spark.LoaderExport$.write[0m[1m([0m[1mLoaderExport.scala[0m:[1m372[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExport$.$anonfun$21[0m[1m([0m[1mLoaderExport.scala[0m:[1m450[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector1.map[0m[90m([0m[90mVector.scala[0m:[90m2141[0m[90m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector1.map[0m[90m([0m[90mVector.scala[0m:[90m386[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExport$.writeAll[0m[1m([0m[1mLoaderExport.scala[0m:[1m442[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.AnalyticsRunner$.write[0m[1m([0m[1mLocalRun.scala[0m:[1m184[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.AnalyticsRunner$.execute[0m[1m([0m[1mLocalRun.scala[0m:[1m136[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExportSpec.runOnce[0m[1m([0m[1mLoaderExportSpec.scala[0m:[1m95[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExportSpec.runs$lzyINIT1[0m[1m([0m[1mLoaderExportSpec.scala[0m:[1m101[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExportSpec.runs[0m[1m([0m[1mLoaderExportSpec.scala[0m:[1m101[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExportSpec.dirA[0m[1m([0m[1mLoaderExportSpec.scala[0m:[1m102[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExportSpec.$init$$$anonfun$7[0m[1m([0m[1mLoaderExportSpec.scala[0m:[1m366[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.spark.LoaderExportSpec[0m.[91mreadJson reads a CSV table as one object per data record, without the part-file headers[0m [90m9.743s[0m java.lang.IllegalStateException: Neptune CSV neptune/Researcher: 2 part file(s) fail NeptuneCsv.validateFile: part-00000.csv: INVALID_VALUE@header[0]: must be ':ID', found 'openalex:A065000000000'; INVALID_VALUE@header[1]: must be ':LABEL', found 'Researcher'; INVALID_VALUE@header[2]: must be 'displayName:String', found 'Person A'; part-00001.csv: INVALID_VALUE@header[0]: must be ':ID', found 'openalex:A066000000000'; INVALID_VALUE@header[1]: must be ':LABEL', found 'Researcher'; INVALID_VALUE@header[2]: must be 'displayName:String', found 'Person B'
+[1m    at [0m[1morg.scholarchain.spark.LoaderExport$.write[0m[1m([0m[1mLoaderExport.scala[0m:[1m372[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExport$.$anonfun$21[0m[1m([0m[1mLoaderExport.scala[0m:[1m450[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector1.map[0m[90m([0m[90mVector.scala[0m:[90m2141[0m[90m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector1.map[0m[90m([0m[90mVector.scala[0m:[90m386[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExport$.writeAll[0m[1m([0m[1mLoaderExport.scala[0m:[1m442[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.AnalyticsRunner$.write[0m[1m([0m[1mLocalRun.scala[0m:[1m184[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.AnalyticsRunner$.execute[0m[1m([0m[1mLocalRun.scala[0m:[1m136[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExportSpec.runOnce[0m[1m([0m[1mLoaderExportSpec.scala[0m:[1m95[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExportSpec.runs$lzyINIT1[0m[1m([0m[1mLoaderExportSpec.scala[0m:[1m101[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExportSpec.runs[0m[1m([0m[1mLoaderExportSpec.scala[0m:[1m101[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExportSpec.dirA[0m[1m([0m[1mLoaderExportSpec.scala[0m:[1m102[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExportSpec.$init$$$anonfun$8[0m[1m([0m[1mLoaderExportSpec.scala[0m:[1m425[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.spark.LoaderExportSpec[0m.[91ma CSV part file that fails the core file check fails the write (two rows with one :ID)[0m [90m0.2s[0m munit.FailException: modules/spark/src/test/scala/org/scholarchain/spark/LoaderExportSpec.scala:478 Neptune CSV neptune/Venue: 3 part file(s) fail NeptuneCsv.validateFile: part-00000.csv: INVALID_VALUE@header[0]: must be ':ID', found 'dblp-venue:conf/fixture'; INVALID_VALUE@header[1]: must be ':LABEL', found 'Venue'; INVALID_VALUE@header[2]: must be 'name:String', found 'Alpha'; part-00001.csv: MISSING_FIELD@header: the file has no header record; part-00002.csv: MISSING_FIELD@header: the file has no header record
+477:    assert(e.getMessage.contains("fail NeptuneCsv.validateFile"), e.getMessage)
+[7m478:    assert(e.getMessage.contains("repeats the :ID"), e.getMessage)[0m
+479:  }
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExportSpec.$init$$$anonfun$9[0m[1m([0m[1mLoaderExportSpec.scala[0m:[1m478[0m[1m)[0m
+[32morg.scholarchain.spark.LoaderExportSpec[0m: finished [90m89.948s[0m
+Test run [36morg.scholarchain.spark.LoaderExportSpec[0m finished: [91m9 failed[0m, 0 ignored, 9 total [90m89.952s[0m
+[error] Failed: Total 9, Failed 9, Errors 0, Passed 0
+[error] Failed tests:
+[error] 	org.scholarchain.spark.LoaderExportSpec
+[error] (sparkAnalytics / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 93 s (0:01:33.0), completed Nov 11, 2026, 11:34:47 PM
+EXIT=1
+src/main/scala/org/scholarchain/spark/RunOutputs.scala: OK
+src/main/scala/org/scholarchain/spark/LoaderExport.scala: FAILED
+src/main/scala/org/scholarchain/spark/Export.scala: OK
+src/main/scala/org/scholarchain/spark/jobs/LoaderEdgesJob.scala: OK
+RunOutputs.scala IDENTICAL to baseline copy
+LoaderExport.scala DIFFERS
+Export.scala IDENTICAL to baseline copy
+LoaderEdgesJob.scala IDENTICAL to baseline copy
+--- after the corrected revert ---
+src/main/scala/org/scholarchain/spark/RunOutputs.scala: OK
+src/main/scala/org/scholarchain/spark/LoaderExport.scala: OK
+src/main/scala/org/scholarchain/spark/Export.scala: OK
+src/main/scala/org/scholarchain/spark/jobs/LoaderEdgesJob.scala: OK
+RunOutputs.scala IDENTICAL to baseline copy
+LoaderExport.scala IDENTICAL to baseline copy
+Export.scala IDENTICAL to baseline copy
+LoaderEdgesJob.scala IDENTICAL to baseline copy

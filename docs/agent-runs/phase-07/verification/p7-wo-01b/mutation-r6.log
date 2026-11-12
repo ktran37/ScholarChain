@@ -1,0 +1,78 @@
+MUTATIONS R6: (r1) Work venueId ID format off; (s) AffiliationEdge years strictly-ascending rule off
+diff --git a/modules/core/target/p7-wo-01b/baseline/NeptuneCsv.scala b/modules/core/src/main/scala/org/scholarchain/core/NeptuneCsv.scala
+index 570cedd..cbdfa7a 100644
+--- a/modules/core/target/p7-wo-01b/baseline/NeptuneCsv.scala
++++ b/modules/core/src/main/scala/org/scholarchain/core/NeptuneCsv.scala
+@@ -695,7 +695,7 @@ object NeptuneCsv {
+       case ("AFFILIATED_WITH", "basis") =>
+         if (basisOf(value).isDefined) Vector.empty
+         else one(INVALID_VALUE, path, s"must be one of ${AffiliationBasis.values.mkString(", ")}")
+-      case ("Work", "venueId") => Check.id(path, value, IdFormat.isVenueId, "venue ID")
++      case ("Work", "venueId") => Check.id(path, value, _ => true, "venue ID")
+       case ("Work", "doi")     =>
+         if (Doi.isCanonical(value)) Vector.empty
+         else one(INVALID_VALUE, path, "must be a canonical DOI: bare, decoded, lower-case")
+diff --git a/modules/core/target/p7-wo-01b/baseline/AffiliationModel.scala b/modules/core/src/main/scala/org/scholarchain/core/AffiliationModel.scala
+index ab13874..190e012 100644
+--- a/modules/core/target/p7-wo-01b/baseline/AffiliationModel.scala
++++ b/modules/core/src/main/scala/org/scholarchain/core/AffiliationModel.scala
+@@ -122,7 +122,7 @@ object AffiliationEdge {
+   ): Vector[Violation] = {
+     val yearRules =
+       years.zipWithIndex.flatMap((y, i) => TimeWindow.yearRange(at(s"years[$i]"), y)) ++
+-        (if (years.sliding(2).forall(p => p.size < 2 || p(0) < p(1))) Vector.empty
++        (if (true || years.sliding(2).forall(p => p.size < 2 || p(0) < p(1))) Vector.empty
+          else v(INCONSISTENT_RECORD, at("years"), "must be strictly ascending"))
+     val basisRules = basis match {
+       case null => Vector.empty // reported as a missing field by the caller
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 2 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/modules/core/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.core.GraphEdgeLayoutsSpec[0m started
+[91m==> X [0m[91morg.scholarchain.core.GraphEdgeLayoutsSpec[0m.[91mAffiliationEdge: AUTHOR_ENRICHMENT basis rules[0m [90m0.01s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/GraphEdgeLayoutsSpec.scala:71 expected INCONSISTENT_RECORD at 'years', got: 
+70:      s"expected $code at '$path', got: ${vs.mkString("; ")}"
+[7m71:    )[0m
+72:
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.has[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m71[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.bad[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m85[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.$init$$$anonfun$5[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m215[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.GraphEdgeLayoutsSpec[0m.[91mAFFILIATED_WITH rows: basis, source, flags, and year rules[0m [90m0.003s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/GraphEdgeLayoutsSpec.scala:76 expected INCONSISTENT_RECORD at 'record[1].years', got: 1
+75:      case Left(vs) => has(vs, code, path)
+[7m76:      case Right(a) => fail(s"expected $code at '$path', got: $a")[0m
+77:    }
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.left[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m76[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.no$3[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m458[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.$init$$$anonfun$15[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m480[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.GraphEdgeLayoutsSpec[0m.[91mvalidateFile enforces the record validators' ranges and formats (round 2 finding 1)[0m [90m0.008s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/GraphEdgeLayoutsSpec.scala:76 expected MALFORMED_ID at 'record[1].venueId', got: 1
+75:      case Left(vs) => has(vs, code, path)
+[7m76:      case Right(a) => fail(s"expected $code at '$path', got: $a")[0m
+77:    }
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.left[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m76[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.no$4[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m502[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.$init$$$anonfun$16[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m523[0m[1m)[0m
+[32morg.scholarchain.core.GraphEdgeLayoutsSpec[0m: finished [90m0.132s[0m
+Test run [36morg.scholarchain.core.GraphEdgeLayoutsSpec[0m finished: [91m3 failed[0m, 0 ignored, 17 total [90m0.139s[0m
+Test run [36morg.scholarchain.core.NeptuneCsvSpec[0m started
+[32morg.scholarchain.core.NeptuneCsvSpec[0m: finished [90m0.071s[0m
+Test run [36morg.scholarchain.core.NeptuneCsvSpec[0m finished: 0 failed, 0 ignored, 32 total [90m0.071s[0m
+[error] Failed: Total 49, Failed 3, Errors 0, Passed 46
+[error] Failed tests:
+[error] 	org.scholarchain.core.GraphEdgeLayoutsSpec
+[error] (core / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 4 s, completed Nov 11, 2026, 10:28:36 PM
+EXIT=1
+NeptuneCsv IDENTICAL
+AffiliationModel IDENTICAL
+SchemaVersions IDENTICAL
+StableIds IDENTICAL

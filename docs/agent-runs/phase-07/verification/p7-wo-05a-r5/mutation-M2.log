@@ -1,0 +1,38 @@
+M2: RunLoader.stageAndLoad ignores the in-lease pin result ({ pinned(); Option.empty[LoadRefusal] })
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 1 Scala source to /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.storage.load.SameRunChangeSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.SameRunChangeSpec[0m.[91mD1: a pin written by another pass after the read-only check halts the run before staging[0m [90m0.089s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/SameRunChangeSpec.scala:132
+131:    assertEquals(f.graph.requests, Vector.empty)
+[7m132:    assertEquals(f.objects.keys("test-graph", s"graph/neptune-load/$RunId/"), Vector.empty)[0m
+133:    assert(
+values are not the same
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Nil[0m
+[92m+Vector([0m
+[92m+  "graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/nodes/f3c3c4cfb6f182ec/Institution/part-00000.csv",[0m
+[92m+  "graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/nodes/f3c3c4cfb6f182ec/Researcher/part-00000.csv",[0m
+[92m+  "graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/nodes/f3c3c4cfb6f182ec/Topic/part-00000.csv",[0m
+[92m+  "graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/nodes/f3c3c4cfb6f182ec/Venue/part-00000.csv",[0m
+[92m+  "graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/nodes/f3c3c4cfb6f182ec/Work/part-00000.csv",[0m
+[92m+  "graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/relationships/fc4f4eaa259cb1dd/AFFILIATED_WITH/part-00000.csv",[0m
+[92m+  "graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/relationships/fc4f4eaa259cb1dd/AUTHORED/part-00000.csv",[0m
+[92m+  "graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/relationships/fc4f4eaa259cb1dd/COAUTHORED_WITH/part-00000.csv",[0m
+[92m+  "graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/relationships/fc4f4eaa259cb1dd/HAS_TOPIC/part-00000.csv",[0m
+[92m+  "graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/relationships/fc4f4eaa259cb1dd/PUBLISHED_IN/part-00000.csv"[0m
+[92m+)[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.SameRunChangeSpec.$init$$$anonfun$3[0m[1m([0m[1mSameRunChangeSpec.scala[0m:[1m132[0m[1m)[0m
+[32morg.scholarchain.storage.load.SameRunChangeSpec[0m: finished [90m1.236s[0m
+Test run [36morg.scholarchain.storage.load.SameRunChangeSpec[0m finished: [91m1 failed[0m, 0 ignored, 5 total [90m1.242s[0m
+[error] Failed: Total 5, Failed 1, Errors 0, Passed 4
+[error] Failed tests:
+[error] 	org.scholarchain.storage.load.SameRunChangeSpec
+[error] (storage / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 4 s, completed Nov 12, 2026, 9:36:03 AM
+SBT_EXIT=1

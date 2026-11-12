@@ -1,0 +1,46 @@
+ROUND f05: AffiliationModel.joinViolations: RESEARCHER_RECORD may carry researcherJoin ('false && researcherJoin.isDefined')
+STARTED 2026-11-12T06:25:48Z
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 1 Scala source to /Users/ktran/Documents/GitHub/ScholarChain1/modules/core/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.core.GraphEdgeLayoutsSpec[0m started
+[91m==> X [0m[91morg.scholarchain.core.GraphEdgeLayoutsSpec[0m.[91mAffiliationEdge join basis: MENTION_MAPPING rules[0m [90m0.011s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/GraphEdgeLayoutsSpec.scala:101 expected INCONSISTENT_RECORD at 'researcherJoin', got: 
+100:      s"expected $code at '$path', got: ${vs.mkString("; ")}"
+[7m101:    )[0m
+102:
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.has[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m101[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.bad[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m115[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.$init$$$anonfun$9[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m385[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.GraphEdgeLayoutsSpec[0m.[91mAFFILIATED_WITH rows: join-basis rules (review P7-WO-02 round 4 finding 2)[0m [90m0.005s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/GraphEdgeLayoutsSpec.scala:106 expected INCONSISTENT_RECORD at 'record[1].researcherJoin', got: 1
+105:      case Left(vs) => has(vs, code, path)
+[7m106:      case Right(a) => fail(s"expected $code at '$path', got: $a")[0m
+107:    }
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.left[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m106[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.no$4[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m756[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.$init$$$anonfun$22[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m804[0m[1m)[0m
+[32morg.scholarchain.core.GraphEdgeLayoutsSpec[0m: finished [90m0.149s[0m
+Test run [36morg.scholarchain.core.GraphEdgeLayoutsSpec[0m finished: [91m2 failed[0m, 0 ignored, 24 total [90m0.153s[0m
+Test run [36morg.scholarchain.core.NeptuneCsvSpec[0m started
+[32morg.scholarchain.core.NeptuneCsvSpec[0m: finished [90m0.062s[0m
+Test run [36morg.scholarchain.core.NeptuneCsvSpec[0m finished: 0 failed, 0 ignored, 32 total [90m0.062s[0m
+[error] Failed: Total 56, Failed 2, Errors 0, Passed 54
+[error] Failed tests:
+[error] 	org.scholarchain.core.GraphEdgeLayoutsSpec
+[error] (core / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 3 s, completed Nov 12, 2026, 12:25:53 AM
+SBT_EXIT=1
+REVERT CHECK 2026-11-12T06:26:12Z
+src/main/scala/org/scholarchain/core/AffiliationModel.scala: OK
+src/main/scala/org/scholarchain/core/NeptuneCsv.scala: OK
+src/main/scala/org/scholarchain/core/SparkManifestModel.scala: OK
+src/test/scala/org/scholarchain/core/GraphEdgeLayoutsSpec.scala: OK
+src/test/scala/org/scholarchain/core/NeptuneCsvSpec.scala: OK
+SHA_CHECK_EXIT=0

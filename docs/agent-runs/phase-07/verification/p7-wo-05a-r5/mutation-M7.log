@@ -1,0 +1,41 @@
+M7: RunLoader.loadRun binds only the entries a pass loads: withheld AFFILIATED_WITH and affiliation-edges left out of checkContent and bindContent
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 1 Scala source to /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.storage.load.SameRunChangeSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.SameRunChangeSpec[0m.[91mresume: AFFILIATED_WITH withheld in pass 1 (no curated enrichment) loads in pass 2[0m [90m0.194s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/SameRunChangeSpec.scala:216
+215:    val p2 = loader(f).load(location, fullInputs)
+[7m216:    assertEquals(p2.status, RunStatus.COMPLETED, p2.refusal.toString + p2.entries.toString)[0m
+217:    assertEquals(
+Some(RUN_CONTENT_CHANGED at RunLedger run-9e35908d2405e70f02d7e11b7fb56137/content: an earlier pass of run run-9e35908d2405e70f02d7e11b7fb56137 bound it to text content sha256:968a15689f020aac1fbb0b926697af782273f0aae4a431ba376044f90d81a6e8; this load manifest differs in 2 CSV or JSON-lines entries (DYNAMODB/affiliation-edges/JSON_LINES added, NEPTUNE/AFFILIATED_WITH/CSV added). CSV and JSON-lines output is deterministic per Spark run ID, so nothing of this pass is written: re-run Spark under a new run ID (Parquet hashes and absolute paths are not compared))Vector()
+[1m=> Obtained[0m
+REFUSED()
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-COMPLETED()[0m
+[92m+REFUSED()[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.SameRunChangeSpec.$init$$$anonfun$7[0m[1m([0m[1mSameRunChangeSpec.scala[0m:[1m216[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.SameRunChangeSpec[0m.[91mresume: AFFILIATED_WITH withheld in pass 1 (Work-position check missing) loads in pass 2[0m [90m0.187s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/SameRunChangeSpec.scala:237
+236:    val p2 = loader(f).load(location, fullInputs)
+[7m237:    assertEquals(p2.status, RunStatus.COMPLETED, p2.refusal.toString + p2.entries.toString)[0m
+238:    assertEquals(
+Some(RUN_CONTENT_CHANGED at RunLedger run-9e35908d2405e70f02d7e11b7fb56137/content: an earlier pass of run run-9e35908d2405e70f02d7e11b7fb56137 bound it to text content sha256:968a15689f020aac1fbb0b926697af782273f0aae4a431ba376044f90d81a6e8; this load manifest differs in 2 CSV or JSON-lines entries (DYNAMODB/affiliation-edges/JSON_LINES added, NEPTUNE/AFFILIATED_WITH/CSV added). CSV and JSON-lines output is deterministic per Spark run ID, so nothing of this pass is written: re-run Spark under a new run ID (Parquet hashes and absolute paths are not compared))Vector()
+[1m=> Obtained[0m
+REFUSED()
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-COMPLETED()[0m
+[92m+REFUSED()[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.SameRunChangeSpec.$init$$$anonfun$8[0m[1m([0m[1mSameRunChangeSpec.scala[0m:[1m237[0m[1m)[0m
+[32morg.scholarchain.storage.load.SameRunChangeSpec[0m: finished [90m2.535s[0m
+Test run [36morg.scholarchain.storage.load.SameRunChangeSpec[0m finished: [91m2 failed[0m, 0 ignored, 13 total [90m2.542s[0m
+[error] Failed: Total 13, Failed 2, Errors 0, Passed 11
+[error] Failed tests:
+[error] 	org.scholarchain.storage.load.SameRunChangeSpec
+[error] (storage / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 6 s, completed Nov 12, 2026, 9:45:26 AM
+SBT_EXIT=1

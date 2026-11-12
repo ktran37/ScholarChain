@@ -1,0 +1,43 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 1 Scala source to /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.storage.load.RefusalSpec[0m started
+[32morg.scholarchain.storage.load.RefusalSpec[0m: finished [90m1.541s[0m
+Test run [36morg.scholarchain.storage.load.RefusalSpec[0m finished: 0 failed, 0 ignored, 21 total [90m1.547s[0m
+Test run [36morg.scholarchain.storage.load.DynamoLoadSpec[0m started
+[32morg.scholarchain.storage.load.DynamoLoadSpec[0m: finished [90m0.257s[0m
+Test run [36morg.scholarchain.storage.load.DynamoLoadSpec[0m finished: 0 failed, 0 ignored, 11 total [90m0.257s[0m
+Test run [36morg.scholarchain.storage.load.PortContractSpec[0m started
+[32morg.scholarchain.storage.load.PortContractSpec[0m: finished [90m0.02s[0m
+Test run [36morg.scholarchain.storage.load.PortContractSpec[0m finished: 0 failed, 0 ignored, 9 total [90m0.02s[0m
+Test run [36morg.scholarchain.storage.load.VectorLoadSpec[0m started
+[32morg.scholarchain.storage.load.VectorLoadSpec[0m: finished [90m0.433s[0m
+Test run [36morg.scholarchain.storage.load.VectorLoadSpec[0m finished: 0 failed, 0 ignored, 11 total [90m0.433s[0m
+Test run [36morg.scholarchain.storage.load.SerializationSpec[0m started
+[32morg.scholarchain.storage.load.SerializationSpec[0m: finished [90m0.369s[0m
+Test run [36morg.scholarchain.storage.load.SerializationSpec[0m finished: 0 failed, 0 ignored, 4 total [90m0.369s[0m
+Test run [36morg.scholarchain.storage.load.RealSampleSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.RealSampleSpec[0m.[91mAFFILIATED_WITH is withheld when the enrichment export is not in the curated prefix[0m [90m0.112s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/RealSampleSpec.scala:380
+379:    val aff = entry(r, LoadTarget.NEPTUNE, "AFFILIATED_WITH", OutputFormat.CSV)
+[7m380:    assertEquals(aff.status, EntryStatus.WITHHELD)[0m
+381:    assert(aff.detail.startsWith("ENRICHMENT_NOT_CURATED"), aff.detail)
+values are not the same
+[1m=> Obtained[0m
+SUBMITTED()
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-WITHHELD()[0m
+[92m+SUBMITTED()[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RealSampleSpec.$init$$$anonfun$11[0m[1m([0m[1mRealSampleSpec.scala[0m:[1m380[0m[1m)[0m
+[32morg.scholarchain.storage.load.RealSampleSpec[0m: finished [90m1.14s[0m
+Test run [36morg.scholarchain.storage.load.RealSampleSpec[0m finished: [91m1 failed[0m, 0 ignored, 12 total [90m1.141s[0m
+[error] Failed: Total 68, Failed 1, Errors 0, Passed 67
+[error] Failed tests:
+[error] 	org.scholarchain.storage.load.RealSampleSpec
+[error] (storage / Test / test) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 7 s, completed Nov 12, 2026, 2:47:34 AM
+SBT_EXIT=1

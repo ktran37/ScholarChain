@@ -40,10 +40,79 @@ class ConfigSchemaSpec extends FunSuite {
     assert(!spec.envOverridable)
   }
 
-  test("only the secret references are optional") {
+  test("only the secret references and the P7-WO-01e storage-load values are optional") {
+    val dynamoDb = DynamoDbConfig.Tables.map((f, _) => s"dynamoDb.$f").toSet
     assertEquals(
       ConfigSchema.fields.filterNot(_.required).map(_.dotted).toSet,
-      Set("secrets.modelEndpointSecretId", "secrets.openSearchSecretId")
+      Set(
+        "secrets.modelEndpointSecretId",
+        "secrets.openSearchSecretId",
+        "storage.reportsBucket",
+        "storage.logsBucket",
+        "neptune.loaderRoleArn",
+        "s3Vectors.dimension",
+        "s3Vectors.distanceMetric"
+      ) ++ dynamoDb
+    )
+    // Only the dynamoDb names are required with their section.
+    assertEquals(
+      ConfigSchema.fields.filter(_.requiredWithSection.isDefined).map(_.dotted).toSet,
+      dynamoDb
+    )
+    assert(
+      ConfigSchema.fields
+        .filter(_.requiredWithSection.isDefined)
+        .forall(_.requiredWithSection.contains(Vector("dynamoDb")))
+    )
+  }
+
+  test("requiredWithSection must name a proper prefix of an optional field's path") {
+    val path = Vector("dynamoDb", "runLedger")
+    intercept[IllegalArgumentException](
+      FieldSpec(
+        path,
+        FieldKind.Text,
+        required = true,
+        requiredWithSection = Some(Vector("dynamoDb"))
+      )
+    )
+    intercept[IllegalArgumentException](
+      FieldSpec(path, FieldKind.Text, required = false, requiredWithSection = Some(path))
+    )
+    intercept[IllegalArgumentException](
+      FieldSpec(path, FieldKind.Text, required = false, requiredWithSection = Some(Vector("other")))
+    )
+    intercept[IllegalArgumentException](
+      FieldSpec(path, FieldKind.Text, required = false, requiredWithSection = Some(Vector.empty))
+    )
+    FieldSpec(
+      path,
+      FieldKind.Text,
+      required = false,
+      requiredWithSection = Some(Vector("dynamoDb"))
+    )
+  }
+
+  test("environment names of the P7-WO-01e fields") {
+    assertEquals(
+      ConfigSchema.envName(Vector("dynamoDb", "runLedger")),
+      "SCHOLARCHAIN_DYNAMO_DB_RUN_LEDGER"
+    )
+    assertEquals(
+      ConfigSchema.envName(Vector("dynamoDb", "workTopicLinks")),
+      "SCHOLARCHAIN_DYNAMO_DB_WORK_TOPIC_LINKS"
+    )
+    assertEquals(
+      ConfigSchema.envName(Vector("neptune", "loaderRoleArn")),
+      "SCHOLARCHAIN_NEPTUNE_LOADER_ROLE_ARN"
+    )
+    assertEquals(
+      ConfigSchema.envName(Vector("s3Vectors", "distanceMetric")),
+      "SCHOLARCHAIN_S3_VECTORS_DISTANCE_METRIC"
+    )
+    assertEquals(
+      ConfigSchema.envName(Vector("storage", "reportsBucket")),
+      "SCHOLARCHAIN_STORAGE_REPORTS_BUCKET"
     )
   }
 

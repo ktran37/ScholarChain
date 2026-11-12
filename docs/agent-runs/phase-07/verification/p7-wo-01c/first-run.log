@@ -1,0 +1,17 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 3 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/modules/core/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 2 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/modules/core/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.core.GraphEdgeLayoutsSpec[0m started
+[32morg.scholarchain.core.GraphEdgeLayoutsSpec[0m: finished [90m0.156s[0m
+Test run [36morg.scholarchain.core.GraphEdgeLayoutsSpec[0m finished: 0 failed, 0 ignored, 24 total [90m0.161s[0m
+Test run [36morg.scholarchain.core.NeptuneCsvSpec[0m started
+[32morg.scholarchain.core.NeptuneCsvSpec[0m: finished [90m0.071s[0m
+Test run [36morg.scholarchain.core.NeptuneCsvSpec[0m finished: 0 failed, 0 ignored, 32 total [90m0.071s[0m
+[info] Passed: Total 56, Failed 0, Errors 0, Passed 56
+[success] Total time: 7 s, completed Nov 12, 2026, 12:13:04 AM

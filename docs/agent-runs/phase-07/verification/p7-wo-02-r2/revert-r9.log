@@ -1,0 +1,8 @@
+src/main/scala/org/scholarchain/spark/jobs/LoaderEdgesJob.scala: OK
+src/main/scala/org/scholarchain/spark/jobs/CanonicalTablesJob.scala: OK
+src/main/scala/org/scholarchain/spark/RunOutputs.scala: OK
+src/main/scala/org/scholarchain/spark/SparkSupport.scala: OK
+src/test/scala/org/scholarchain/spark/LoaderEdgesSpec.scala: OK
+src/test/scala/org/scholarchain/spark/LoaderExportSpec.scala: OK
+src/test/scala/org/scholarchain/spark/ExportSpec.scala: OK
+SHA_CHECK_EXIT=0

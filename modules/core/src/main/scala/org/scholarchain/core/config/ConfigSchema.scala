@@ -28,13 +28,25 @@ enum FieldKind {
 
 /** One configuration value: where it lives in a document, how it is typed, whether a document or
   * the environment must supply it, and whether `SCHOLARCHAIN_<PATH>` may override it.
+  *
+  * `requiredWithSection` (for an optional field only) names an optional section: the field is
+  * required whenever that section is present, that is, when the merged documents give the section a
+  * non-null value or an environment variable sets one of its fields. A section that is absent or
+  * `null` leaves the field unset. So an optional section is all or nothing: `dynamoDb {}` with no
+  * names is sixteen `MISSING_FIELD` violations, while no `dynamoDb` at all is none.
   */
 final case class FieldSpec(
     path: Vector[String],
     kind: FieldKind,
     required: Boolean = true,
-    envOverridable: Boolean = true
+    envOverridable: Boolean = true,
+    requiredWithSection: Option[Vector[String]] = None
 ) {
+  require(
+    requiredWithSection.forall(s => !required && s.nonEmpty && path.startsWith(s) && s != path),
+    s"requiredWithSection must be a proper prefix of the path of an optional field: ${path.mkString(".")}"
+  )
+
   def dotted: String = path.mkString(".")
   def envName: String = ConfigSchema.envName(path)
 }
@@ -94,6 +106,15 @@ object ConfigSchema {
       envOverridable: Boolean = true
   ): FieldSpec = FieldSpec(dotted.split('.').toVector, kind, required, envOverridable)
 
+  /** A field of the optional `dynamoDb` section: required once the section is present. */
+  private def dynamoDbTable(name: String): FieldSpec =
+    FieldSpec(
+      Vector("dynamoDb", name),
+      FieldKind.Text,
+      required = false,
+      requiredWithSection = Some(Vector("dynamoDb"))
+    )
+
   import FieldKind.*
 
   val fields: Vector[FieldSpec] = Vector(
@@ -137,7 +158,29 @@ object ConfigSchema {
     field("operations.maxWorkflowRetries", Integer),
     field("operations.maxConcurrentLlmCalls", Integer),
     field("secrets.modelEndpointSecretId", Text, required = false),
-    field("secrets.openSearchSecretId", Text, required = false)
+    field("secrets.openSearchSecretId", Text, required = false),
+    // P7-WO-01e: optional storage-load values, added in place to config-v1.
+    field("storage.reportsBucket", Text, required = false),
+    field("storage.logsBucket", Text, required = false),
+    field("neptune.loaderRoleArn", Text, required = false),
+    field("s3Vectors.dimension", Integer, required = false),
+    field("s3Vectors.distanceMetric", Text, required = false),
+    dynamoDbTable("runLedger"),
+    dynamoDbTable("entityLinkCache"),
+    dynamoDbTable("querySession"),
+    dynamoDbTable("evidenceBundle"),
+    dynamoDbTable("artifactRegistry"),
+    dynamoDbTable("researcherMetrics"),
+    dynamoDbTable("researcherResolution"),
+    dynamoDbTable("researcherUncertainty"),
+    dynamoDbTable("componentMembership"),
+    dynamoDbTable("communityMembership"),
+    dynamoDbTable("bridges"),
+    dynamoDbTable("coreness"),
+    dynamoDbTable("pathEvidence"),
+    dynamoDbTable("edgeSupport"),
+    dynamoDbTable("affiliationEdges"),
+    dynamoDbTable("workTopicLinks")
   )
 
   /** True if `path` is a value (not a section) in the schema. */

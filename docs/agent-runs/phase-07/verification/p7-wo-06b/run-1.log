@@ -1,0 +1,59 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 4 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/tests/adversarial/target/scala-3.3.9/test-classes ...
+[info] done compiling
+10:19:51 WARN Utils: Your hostname, Kims-MacBook-Pro.local resolves to a loopback address: 127.0.0.1; using 10.0.0.90 instead (on interface en0)
+10:19:51 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+10:20:02 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+Test run [36morg.scholarchain.adversarial.storage.P7VectorMetadataSpec[0m started
+[91m==> X [0m[91morg.scholarchain.adversarial.storage.P7VectorMetadataSpec[0m.[91m4. boundary: a filterable value of exactly MaxMetadataString (256) UTF-8 bytes is stored; 257 bytes are refused[0m [90m0.138s[0m munit.ComparisonFailException: tests/adversarial/src/test/scala/org/scholarchain/adversarial/storage/P7VectorMetadataSpec.scala:233
+232:    val (f, rep) = load(r)
+[7m233:    assertEquals(vectorEntry(rep).rejected, 0L, vectorEntry(rep).toString)[0m
+234:    val v = allVectors(f).find(_.key == s"${run.runId}/${s.summaryId}").get
+EntryReport(S3_VECTORS,semantic-summaries,JSON_LINES,semantic-summary-v1,LOADED,Vector(/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/scholarchain-spark-p7wo06-run-1973906626458474121/out/run-4de0a6a08aa1da8adf509472c0d8046b/jsonl/semantic-summaries),2,4,18,17,0,1,0,8,0,s3vectors://test-vectors,vectors written 17, unchanged 0; text written 17, unchanged 0; rejected 1)
+[1m=> Obtained[0m
+1
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-0[0m
+[92m+1[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.adversarial.storage.P7VectorMetadataSpec.$init$$$anonfun$7[0m[1m([0m[1mP7VectorMetadataSpec.scala[0m:[1m233[0m[1m)[0m
+[32morg.scholarchain.adversarial.storage.P7VectorMetadataSpec[0m: finished [90m23.341s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7VectorMetadataSpec[0m finished: [91m1 failed[0m, 0 ignored, 10 total [90m23.347s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7ExportToLoaderSpec[0m started
+[91m==> X [0m[91morg.scholarchain.adversarial.storage.P7ExportToLoaderSpec[0m.[91m3. round 13 finding 3b: a resume where only Parquet bytes, Parquet hashes and absolute paths differ: COMPLETED, nothing reloaded[0m [90m0.008s[0m java.lang.RuntimeException: must list at least one file
+[90m    at [0m[90mscala.sys.package$.error[0m[90m([0m[90mpackage.scala[0m:[90m27[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.adversarial.storage.P7ExportToLoaderSpec.$anonfun$55$$anonfun$2[0m[1m([0m[1mP7ExportToLoaderSpec.scala[0m:[1m799[0m[1m)[0m
+[90m    at [0m[90mscala.util.Either.fold[0m[90m([0m[90mEither.scala[0m:[90m198[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.adversarial.storage.P7ExportToLoaderSpec.$anonfun$55[0m[1m([0m[1mP7ExportToLoaderSpec.scala[0m:[1m799[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector2.map[0m[90m([0m[90mVector.scala[0m:[90m2155[0m[90m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector2.map[0m[90m([0m[90mVector.scala[0m:[90m444[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.adversarial.storage.P7ExportToLoaderSpec.resumed$lzyINIT1[0m[1m([0m[1mP7ExportToLoaderSpec.scala[0m:[1m796[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.adversarial.storage.P7ExportToLoaderSpec.resumed[0m[1m([0m[1mP7ExportToLoaderSpec.scala[0m:[1m789[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.adversarial.storage.P7ExportToLoaderSpec.$init$$$anonfun$24[0m[1m([0m[1mP7ExportToLoaderSpec.scala[0m:[1m820[0m[1m)[0m
+[32morg.scholarchain.adversarial.storage.P7ExportToLoaderSpec[0m: finished [90m4.233s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7ExportToLoaderSpec[0m finished: [91m1 failed[0m, 0 ignored, 25 total [90m4.233s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7AffiliationAdversarialSpec[0m started
+[32morg.scholarchain.adversarial.storage.P7AffiliationAdversarialSpec[0m: finished [90m1.985s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7AffiliationAdversarialSpec[0m finished: 0 failed, 0 ignored, 6 total [90m1.985s[0m
+P7-WO-06b observation: load-report objects for run-4de0a6a08aa1da8adf509472c0d8046b: 2 Vector(s3://test-curated/reports/load-reports/run-4de0a6a08aa1da8adf509472c0d8046b/load-report.313921cb4caecd98.json, s3://test-curated/reports/load-reports/run-4de0a6a08aa1da8adf509472c0d8046b/load-report.fbf57e2d243e8473.json)
+Test run [36morg.scholarchain.adversarial.storage.P7LoaderContentionSpec[0m started
+[91m==> X [0m[91morg.scholarchain.adversarial.storage.P7LoaderContentionSpec[0m.[91m5. the run lease expiring mid-entry (between BatchGetItem and BatchWriteItem): the taker completes; the late loader writes identical items only and stops with LEASE_LOST[0m [90m0.243s[0m munit.FailException: tests/adversarial/src/test/scala/org/scholarchain/adversarial/storage/P7LoaderContentionSpec.scala:604 Nil
+603:    val after = late.entries.filter(e => e.status == EntryStatus.FAILED)
+[7m604:    assert(after.nonEmpty && after.forall(_.detail.startsWith("not written: LEASE_LOST")), after)[0m
+605:    // the stores are exactly what one clean load leaves
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.adversarial.storage.P7LoaderContentionSpec.$init$$$anonfun$15[0m[1m([0m[1mP7LoaderContentionSpec.scala[0m:[1m604[0m[1m)[0m
+[32morg.scholarchain.adversarial.storage.P7LoaderContentionSpec[0m: finished [90m3.104s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7LoaderContentionSpec[0m finished: [91m1 failed[0m, 0 ignored, 16 total [90m3.104s[0m
+[error] Failed: Total 57, Failed 3, Errors 0, Passed 54
+[error] Failed tests:
+[error] 	org.scholarchain.adversarial.storage.P7LoaderContentionSpec
+[error] 	org.scholarchain.adversarial.storage.P7VectorMetadataSpec
+[error] 	org.scholarchain.adversarial.storage.P7ExportToLoaderSpec
+[error] (adversarial / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 37 s, completed Nov 12, 2026, 10:20:24 AM
+SBT_EXIT=1

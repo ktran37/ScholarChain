@@ -1,0 +1,53 @@
+203a204,208
+>     *
+>     * A null `joinDecisionIds` list (only a direct validator call can pass one: `Contracts` refuses
+>     * it earlier, and the CSV check passes a split cell) is one `MISSING_FIELD` at
+>     * `at("joinDecisionIds")`; the other rules then run as for an empty list, without repeating a
+>     * violation at that path (review round 7 NIT 3).
+214a220,257
+>   ): Vector[Violation] =
+>     if (joinDecisionIds == null)
+>       v(MISSING_FIELD, at("joinDecisionIds"), "must not be null (no decision is an empty list)") ++
+>         joinRules(
+>           basis,
+>           researcherId,
+>           source,
+>           sourceAuthorId,
+>           researcherJoin,
+>           joinMentionId,
+>           joinLinkId,
+>           Vector.empty,
+>           at
+>         ).filterNot(_.path == at("joinDecisionIds"))
+>     else
+>       joinRules(
+>         basis,
+>         researcherId,
+>         source,
+>         sourceAuthorId,
+>         researcherJoin,
+>         joinMentionId,
+>         joinLinkId,
+>         joinDecisionIds,
+>         at
+>       )
+> 
+>   /** `joinViolations` for a non-null `joinDecisionIds` list. */
+>   private def joinRules(
+>       basis: AffiliationBasis,
+>       researcherId: String,
+>       source: Option[SourceType],
+>       sourceAuthorId: Option[String],
+>       researcherJoin: Option[String],
+>       joinMentionId: Option[String],
+>       joinLinkId: Option[String],
+>       joinDecisionIds: Vector[String],
+>       at: String => String
+238,240c281,283
+<         // a null element is reported as malformed above; the order check cannot compare it
+<         (if (joinDecisionIds.contains(null)) Vector.empty
+<          else Check.strictlyAscending(at("joinDecisionIds"), joinDecisionIds))
+---
+>         // A null element is reported as malformed above and cannot be compared; the order check
+>         // still compares the non-null elements (review round 7 NIT 2).
+>         Check.strictlyAscending(at("joinDecisionIds"), joinDecisionIds.filter(_ != null))

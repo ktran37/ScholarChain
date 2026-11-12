@@ -1,0 +1,104 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 4 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.storage.load.RefusalSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.RefusalSpec[0m.[91ma stray data file next to the part files refuses the entry; markers never count[0m [90m0.055s[0m munit.FailException: modules/storage/src/test/scala/org/scholarchain/storage/load/RefusalSpec.scala:27 expected UNEXPECTED_DATA_FILE, got Some(CSV_INVALID at s3://test-graph/graph/spark/snapshot-2026-11-05/run-9e35908d2405e70f02d7e11b7fb56137/neptune/Venue/notes.csv: INVALID_VALUE at header[0]: must be ':ID', found 'x'; INVALID_VALUE at header[1]: missing column ':LABEL'; INVALID_VALUE at header[2]: missing column 'name:String'; INVALID_VALUE at header[3]: missing column 'normalizedName:String'; INVALID_VALUE at header[4]: missing column 'runId:String')
+26:    assertEquals(r.status, RunStatus.REFUSED, r.toString)
+[7m27:    assert(r.refusal.exists(_.startsWith(code.toString)), s"expected $code, got ${r.refusal}")[0m
+28:    assertEquals(f.mutations, 0, "a refused run writes nothing")
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RefusalSpec.refusedWith[0m[1m([0m[1mRefusalSpec.scala[0m:[1m27[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RefusalSpec.$init$$$anonfun$8[0m[1m([0m[1mRefusalSpec.scala[0m:[1m139[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.RefusalSpec[0m.[91ma changed part file no longer matches the manifest content hash[0m [90m0.035s[0m munit.FailException: modules/storage/src/test/scala/org/scholarchain/storage/load/RefusalSpec.scala:27 expected CONTENT_HASH_MISMATCH, got Some(CSV_INVALID at s3://test-graph/graph/spark/snapshot-2026-11-05/run-9e35908d2405e70f02d7e11b7fb56137/neptune/Venue/part-00000.csv: INCONSISTENT_RECORD at record[1]: has 1 fields; the Venue header has 5)
+26:    assertEquals(r.status, RunStatus.REFUSED, r.toString)
+[7m27:    assert(r.refusal.exists(_.startsWith(code.toString)), s"expected $code, got ${r.refusal}")[0m
+28:    assertEquals(f.mutations, 0, "a refused run writes nothing")
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RefusalSpec.refusedWith[0m[1m([0m[1mRefusalSpec.scala[0m:[1m27[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RefusalSpec.$init$$$anonfun$9[0m[1m([0m[1mRefusalSpec.scala[0m:[1m153[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.RefusalSpec[0m.[91mAFFILIATED_WITH MENTION_MAPPING without an AUTHORED row from its researcher withholds the table only[0m [90m0.149s[0m munit.FailException: modules/storage/src/test/scala/org/scholarchain/storage/load/RefusalSpec.scala:325 WORK_POSITIONS_UNAVAILABLE at AFFILIATED_WITH: 27 MENTION_MAPPING rows need the Work author positions (a JSON_LINES work-v1 `works` entry), which this run does not list
+324:    assertEquals(aff.status, EntryStatus.WITHHELD)
+[7m325:    assert(aff.detail.startsWith("MENTION_MAPPING_UNSUPPORTED"), aff.detail)[0m
+326:    assertEquals(
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RefusalSpec.$init$$$anonfun$20[0m[1m([0m[1mRefusalSpec.scala[0m:[1m325[0m[1m)[0m
+[32morg.scholarchain.storage.load.RefusalSpec[0m: finished [90m1.456s[0m
+Test run [36morg.scholarchain.storage.load.RefusalSpec[0m finished: [91m3 failed[0m, 0 ignored, 21 total [90m1.462s[0m
+Test run [36morg.scholarchain.storage.load.DynamoLoadSpec[0m started
+[32morg.scholarchain.storage.load.DynamoLoadSpec[0m: finished [90m0.265s[0m
+Test run [36morg.scholarchain.storage.load.DynamoLoadSpec[0m finished: 0 failed, 0 ignored, 11 total [90m0.265s[0m
+Test run [36morg.scholarchain.storage.load.PortContractSpec[0m started
+[32morg.scholarchain.storage.load.PortContractSpec[0m: finished [90m0.02s[0m
+Test run [36morg.scholarchain.storage.load.PortContractSpec[0m finished: 0 failed, 0 ignored, 9 total [90m0.02s[0m
+Test run [36morg.scholarchain.storage.load.VectorLoadSpec[0m started
+[32morg.scholarchain.storage.load.VectorLoadSpec[0m: finished [90m0.446s[0m
+Test run [36morg.scholarchain.storage.load.VectorLoadSpec[0m finished: 0 failed, 0 ignored, 11 total [90m0.447s[0m
+Test run [36morg.scholarchain.storage.load.SerializationSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.SerializationSpec[0m.[91ma Neptune load request renders the API body and reads back unchanged[0m [90m0.004s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/SerializationSpec.scala:45
+44:        "\"queueRequest\":\"TRUE\",\"dependencies\":[\"load-0001\"]}"
+[7m45:    )[0m
+46:    assertEquals(NeptuneLoad.requestFromJson(json), Right(r))
+values are not the same
+[1m=> Obtained[0m
+{"source":"s3://test-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/relationships/","format":"opencypher","iamRoleArn":"arn:aws:iam::123456789012:role/test-neptune-loader","region":"us-east-1","mode":"AUTO","failOnError":"TRUE","parallelism":"MEDIUM","updateSingleCardinalityProperties":"TRUE","userProvidedEdgeIds":"FALSE","queueRequest":"TRUE","dependencies":["load-0001"]}
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-{"source":"s3://test-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/relationships/","format":"opencypher","iamRoleArn":"arn:aws:iam::123456789012:role/test-neptune-loader","region":"us-east-1","mode":"AUTO","failOnError":"TRUE","parallelism":"MEDIUM","updateSingleCardinalityProperties":"TRUE","userProvidedEdgeIds":"TRUE","queueRequest":"TRUE","dependencies":["load-0001"]}[0m
+[92m+{"source":"s3://test-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/relationships/","format":"opencypher","iamRoleArn":"arn:aws:iam::123456789012:role/test-neptune-loader","region":"us-east-1","mode":"AUTO","failOnError":"TRUE","parallelism":"MEDIUM","updateSingleCardinalityProperties":"TRUE","userProvidedEdgeIds":"FALSE","queueRequest":"TRUE","dependencies":["load-0001"]}[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.SerializationSpec.$init$$$anonfun$2[0m[1m([0m[1mSerializationSpec.scala[0m:[1m45[0m[1m)[0m
+[32morg.scholarchain.storage.load.SerializationSpec[0m: finished [90m0.36s[0m
+Test run [36morg.scholarchain.storage.load.SerializationSpec[0m finished: [91m1 failed[0m, 0 ignored, 4 total [90m0.36s[0m
+Test run [36morg.scholarchain.storage.load.RealSampleSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.RealSampleSpec[0m.[91mreal sample: Neptune requests point at staging folders that hold only the validated part files[0m [90m0.104s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/RealSampleSpec.scala:92
+91:      assertEquals(q.parallelism, LoadParallelism.MEDIUM)
+[7m92:      assertEquals(q.userProvidedEdgeIds, true)[0m
+93:      assertEquals(q.updateSingleCardinalityProperties, true)
+values are not the same
+[1m=> Obtained[0m
+false
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-true[0m
+[92m+false[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RealSampleSpec.$init$$$anonfun$3$$anonfun$7[0m[1m([0m[1mRealSampleSpec.scala[0m:[1m92[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RealSampleSpec.$init$$$anonfun$3[0m[1m([0m[1mRealSampleSpec.scala[0m:[1m87[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.RealSampleSpec[0m.[91mreal sample: the AFFILIATED_WITH re-check passes on all 27 MENTION_MAPPING rows when positions match[0m [90m0.015s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/RealSampleSpec.scala:290
+289:      Left(RefusalCode.POSITION_AUTHOR_MISMATCH)
+[7m290:    )[0m
+291:    val moved = positions.updated(m0, p0.copy(ordinal = p0.ordinal + 1))
+values are not the same
+[1m=> Obtained[0m
+Right(
+  value = AffiliationCheck(
+    mentionMappingRows = 27,
+    positionsChecked = 27,
+    canonicalRows = 23
+  )
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Left([0m
+[91m-  value = POSITION_AUTHOR_MISMATCH()[0m
+[92m+Right([0m
+[92m+  value = AffiliationCheck([0m
+[92m+    mentionMappingRows = 27,[0m
+[92m+    positionsChecked = 27,[0m
+[92m+    canonicalRows = 23[0m
+[92m+  )[0m
+ )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RealSampleSpec.$init$$$anonfun$9[0m[1m([0m[1mRealSampleSpec.scala[0m:[1m290[0m[1m)[0m
+[32morg.scholarchain.storage.load.RealSampleSpec[0m: finished [90m1.017s[0m
+Test run [36morg.scholarchain.storage.load.RealSampleSpec[0m finished: [91m2 failed[0m, 0 ignored, 11 total [90m1.017s[0m
+[error] Failed: Total 67, Failed 6, Errors 0, Passed 61
+[error] Failed tests:
+[error] 	org.scholarchain.storage.load.RefusalSpec
+[error] 	org.scholarchain.storage.load.SerializationSpec
+[error] 	org.scholarchain.storage.load.RealSampleSpec
+[error] (storage / Test / test) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 7 s, completed Nov 12, 2026, 2:45:28 AM
+SBT_EXIT=1

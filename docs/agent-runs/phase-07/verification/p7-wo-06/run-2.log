@@ -1,0 +1,54 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 4 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/tests/adversarial/target/scala-3.3.9/test-classes ...
+[info] done compiling
+08:55:14 WARN Utils: Your hostname, Kims-MacBook-Pro.local resolves to a loopback address: 127.0.0.1; using 10.0.0.90 instead (on interface en0)
+08:55:14 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+08:55:25 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+Test run [36morg.scholarchain.adversarial.storage.P7VectorMetadataSpec[0m started
+[32morg.scholarchain.adversarial.storage.P7VectorMetadataSpec[0m: finished [90m21.992s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7VectorMetadataSpec[0m finished: 0 failed, 0 ignored, 9 total [90m21.998s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7ExportToLoaderSpec[0m started
+[91m==> X [0m[91morg.scholarchain.adversarial.storage.P7ExportToLoaderSpec[0m.[91m3. after a PARTIAL pass, a changed DynamoDB table for the same run ID is not overwritten[0m [90m0.239s[0m munit.ComparisonFailException: tests/adversarial/src/test/scala/org/scholarchain/adversarial/storage/P7ExportToLoaderSpec.scala:478 EntryReport(DYNAMODB,path-evidence,JSON_LINES,path-evidence-v1,LOADED,Vector(/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/scholarchain-spark-p7wo06-run-303794438506730636/out/run-541872f780df576e2337ac003da5448a/jsonl/path-evidence),2,4,5,0,3,0,2,1,0,test-path-evidence,written 0, unchanged 3, rejected 0), expected 2 different values: LOADED is equal to LOADED
+477:    val e = entryOf(p2, LoadTarget.DYNAMODB, "path-evidence", OutputFormat.JSON_LINES)
+[7m478:    assertNotEquals(e.status, EntryStatus.LOADED, e.toString)[0m
+479:    assertNotEquals(p2.status, RunStatus.COMPLETED, e.toString)
+[90m    at [0m[90mmunit.FunSuite.assertNotEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.adversarial.storage.P7ExportToLoaderSpec.$init$$$anonfun$19[0m[1m([0m[1mP7ExportToLoaderSpec.scala[0m:[1m478[0m[1m)[0m
+[32morg.scholarchain.adversarial.storage.P7ExportToLoaderSpec[0m: finished [90m2.736s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7ExportToLoaderSpec[0m finished: [91m1 failed[0m, 0 ignored, 19 total [90m2.736s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7AffiliationAdversarialSpec[0m started
+[32morg.scholarchain.adversarial.storage.P7AffiliationAdversarialSpec[0m: finished [90m1.999s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7AffiliationAdversarialSpec[0m finished: 0 failed, 0 ignored, 6 total [90m1.999s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7LoaderContentionSpec[0m started
+[91m==> X [0m[91morg.scholarchain.adversarial.storage.P7LoaderContentionSpec[0m.[91m5. a conflicting DynamoDB item already stored under a loader key is never overwritten; the run stays PARTIAL[0m [90m0.128s[0m munit.ComparisonFailException: tests/adversarial/src/test/scala/org/scholarchain/adversarial/storage/P7LoaderContentionSpec.scala:215
+214:    assertEquals(entryOf(r2, LoadTarget.DYNAMODB, "edge-support", OutputFormat.JSON_LINES).status, EntryStatus.FAILED)
+[7m215:    assertEquals(f.tables.items(support).find(_.string(Tables.RunKey) == seededItem.string(Tables.RunKey)), Some(seededItem))[0m
+216:    assertEquals(activeRun(f), None)
+values are not the same
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+       "edgeId" -> S(
+[91m-        value = "coedge-v1:dd276c9212134d9452b6051906f43252"[0m
+[92m+        value = "coedge-v1:dbbfc6cbe5226d767d683e9bced80b2e"[0m
+       ),
+       "record" -> S(
+[91m-        value = "{\"edgeId\":\"coedge-v1:dd276c9212134d9452b6051906f43252\",\"researcherA\":\"openalex:A065000000000\",\"researcherB\":\"openalex:A067000000000\",\"window\":{\"startYear\":1996,\"endYear\":2009},\"policyVersion\":\"coauthor-v1\",\"workId\":\"doi:10.5555/fixture.x1\",\"year\":2001,\"provenance\":{\"schemaVersion\":\"edge-support-v1\",\"sourceDataset\":\"derived\",\"sourceVersion\":\"snapshot-2026-11-10\",\"sourceRecordId\":\"coedge-v1:dd276c9212134d9452b6051906f43252|doi:10.5555/fixture.x1\",\"inputPath\":\"/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/scholarchain-spark-p7wo06-input-2609140301920706918/hadoop/snapshot-fixture/run-e72b0e0922ebcc69fa614f032151f25f/pair-candidates,/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/scholarchain-spark-p7wo06-input-2609140301920706918/resolve/run-30c05718e50c4cd7820cbe69fc4a31ea/links/task=RESEARCHER_IDENTITY/canonical-links.jsonl\",\"ruleVersion\":\"spark-coauthor-graph/1\",\"runId\":\"run-541872f780df576e2337ac003da5448a\",\"outputPath\":null,\"counters\":{},\"textHash\":null}} "[0m
+[92m+        value = "{\"edgeId\":\"coedge-v1:dbbfc6cbe5226d767d683e9bced80b2e\",\"researcherA\":\"openalex:A065000000000\",\"researcherB\":\"openalex:A066000000000\",\"window\":{\"startYear\":1996,\"endYear\":2009},\"policyVersion\":\"coauthor-v1\",\"workId\":\"doi:10.5555/fixture.x1\",\"year\":2001,\"provenance\":{\"schemaVersion\":\"edge-support-v1\",\"sourceDataset\":\"derived\",\"sourceVersion\":\"snapshot-2026-11-10\",\"sourceRecordId\":\"coedge-v1:dbbfc6cbe5226d767d683e9bced80b2e|doi:10.5555/fixture.x1\",\"inputPath\":\"/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/scholarchain-spark-p7wo06-input-2609140301920706918/hadoop/snapshot-fixture/run-e72b0e0922ebcc69fa614f032151f25f/pair-candidates,/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/scholarchain-spark-p7wo06-input-2609140301920706918/resolve/run-30c05718e50c4cd7820cbe69fc4a31ea/links/task=RESEARCHER_IDENTITY/canonical-links.jsonl\",\"ruleVersion\":\"spark-coauthor-graph/1\",\"runId\":\"run-541872f780df576e2337ac003da5448a\",\"outputPath\":null,\"counters\":{},\"textHash\":null}}"[0m
+       ),
+       "contentHash" -> S(
+[91m-        value = "sha256:794f3943831fe2e6e28f9247b1f3a038f2e5196226ef74757eab7d781ae3f53e"[0m
+[92m+        value = "sha256:4b3f78a87dea800df0d01da5cd49f99f653c7974268674c436e7e68d1455f8ca"[0m
+       )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.adversarial.storage.P7LoaderContentionSpec.$init$$$anonfun$8[0m[1m([0m[1mP7LoaderContentionSpec.scala[0m:[1m215[0m[1m)[0m
+[32morg.scholarchain.adversarial.storage.P7LoaderContentionSpec[0m: finished [90m2.497s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7LoaderContentionSpec[0m finished: [91m1 failed[0m, 0 ignored, 13 total [90m2.497s[0m
+[error] Failed: Total 47, Failed 2, Errors 0, Passed 45
+[error] Failed tests:
+[error] 	org.scholarchain.adversarial.storage.P7LoaderContentionSpec
+[error] 	org.scholarchain.adversarial.storage.P7ExportToLoaderSpec
+[error] (adversarial / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 34 s, completed Nov 12, 2026, 8:55:44 AM

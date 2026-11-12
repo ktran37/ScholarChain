@@ -92,9 +92,64 @@ private[core] object ManifestCheck {
   def hash(path: String, s: String): Vector[Violation] =
     Check.id(path, s, IdFormat.isTextHash, "content hash (sha256: and 64 lowercase hex)")
 
-  /** True if `version` is the current version of a known core contract. */
+  /** True if `version` is the current version of a known core contract or file layout. */
   def knownSchema(version: String): Boolean =
-    SchemaVersions.allKnown.exists(_.current == version)
+    (SchemaVersions.allKnown ++ SchemaVersions.fileLayouts).exists(_.current == version)
+
+  /** Format and schema agree: the Neptune openCypher CSV layout is the only CSV contract in core,
+    * so a CSV table carries `neptune-opencypher-csv-v1`, and that version is carried by CSV only.
+    * PARQUET and JSON_LINES carry the schema version of the record they hold.
+    */
+  def formatSchema(at: String, format: OutputFormat, version: String): Vector[Violation] = {
+    val csvLayout = version == SchemaVersions.NeptuneOpenCypherCsv.current
+    if (format == null || version == null) Vector.empty
+    else if (format == OutputFormat.CSV && !csvLayout)
+      v(
+        INCONSISTENT_RECORD,
+        s"$at.schemaVersion",
+        s"a CSV table must carry ${SchemaVersions.NeptuneOpenCypherCsv.current}"
+      )
+    else if (format != OutputFormat.CSV && csvLayout)
+      v(INCONSISTENT_RECORD, s"$at.format", s"$version is a CSV layout; format must be CSV")
+    else Vector.empty
+  }
+
+  /** True when two locations overlap: equal, or one is a directory above the other. A trailing `/`
+    * is ignored; no other normalization is done (`a//b` and `a/./b` are not equal to `a/b`).
+    */
+  def pathsOverlap(p: String, q: String): Boolean =
+    p != null && q != null && {
+      val a = p.stripSuffix("/")
+      val b = q.stripSuffix("/")
+      a == b || b.startsWith(a + "/") || a.startsWith(b + "/")
+    }
+
+  /** Distinct-path rule (Phase 7, code-review P7-WO-01 finding 6). Each item is (the entry's
+    * violation path, its paths each with its own violation path, its file-set key). Two items with
+    * different keys hold different files, so none of their paths may overlap (`pathsOverlap`); two
+    * items with equal keys describe the same files (for example one table listed for NEPTUNE and
+    * for S3) and may share paths. Reported once per offending path, at the later item.
+    */
+  def disjointPaths[K](items: Vector[(String, Vector[(String, String)], K)]): Vector[Violation] =
+    items.indices.toVector.flatMap { j =>
+      val (_, pathsJ, keyJ) = items(j)
+      pathsJ.flatMap { (at, p) =>
+        (0 until j)
+          .collectFirst {
+            case i if items(i)._3 != keyJ && items(i)._2.exists(x => pathsOverlap(x._2, p)) =>
+              items(i)._1
+          }
+          .toVector
+          .flatMap { other =>
+            v(
+              INVALID_VALUE,
+              at,
+              s"overlaps a path of $other, which holds other files (another format, schema, " +
+                "window, or content); two file sets must not share or nest paths"
+            )
+          }
+      }
+    }
 
   def schema(path: String, version: String): Vector[Violation] =
     if (knownSchema(version)) Vector.empty
@@ -299,12 +354,15 @@ object RunDisclosures {
   *
   * Invariants: inputs at least one, names distinct, hashes per `ContentHash`; `configHash` is a
   * `sha256:` hash; `windows` at least one and distinct; every seed within +/- 2^53; outputs have
-  * distinct `(name, window)`, known schema versions and windows of the run; jobs at least one,
-  * names distinct, dropped counts summing to at most the input; algorithm runs in run windows;
-  * invariant failures count at least 1 with at most `InvariantFailure.MaxSampleKeys` sample keys;
-  * when `invariantsChecked` is not empty, its `(job, invariant)` pairs are distinct and every check
-  * with violations matches exactly one failure with the same count, and every failure one such
-  * check; every driver action at most `driverRowLimit` rows (a `COUNT` exactly 1); the disclosures
+  * distinct `(name, format, window)` (Phase 7: a table may be exported in two formats), paths that
+  * are pairwise distinct and not nested (`ManifestCheck.disjointPaths`; so a PARQUET and a CSV
+  * output of one table never share a directory), known schema versions agreeing with the format
+  * (`ManifestCheck.formatSchema`) and windows of the run; jobs at least one, names distinct,
+  * dropped counts summing to at most the input; algorithm runs in run windows; invariant failures
+  * count at least 1 with at most `InvariantFailure.MaxSampleKeys` sample keys; when
+  * `invariantsChecked` is not empty, its `(job, invariant)` pairs are distinct and every check with
+  * violations matches exactly one failure with the same count, and every failure one such check;
+  * every driver action at most `driverRowLimit` rows (a `COUNT` exactly 1); the disclosures
   * complete; at least one known limitation.
   *
   * @param ruleVersions
@@ -366,6 +424,7 @@ object SparkRunManifest {
     name(s"$at.name", o.name) ++ Check.nonBlank(s"$at.path", o.path) ++
       (if (o.format == null) v(MISSING_FIELD, s"$at.format", "is required") else Vector.empty) ++
       schema(s"$at.schemaVersion", o.schemaVersion) ++
+      formatSchema(at, o.format, o.schemaVersion) ++
       Check.nonBlankAll(s"$at.partitionColumns", o.partitionColumns) ++
       Check.distinct(s"$at.partitionColumns", o.partitionColumns) ++
       windowsIn(s"$at.window", o.window, windows) ++
@@ -557,7 +616,10 @@ object SparkRunManifest {
          else Vector.empty) ++ AnalyticsCheck.seed(s"seeds.$k", s)
       } ++
       Check.atLeast("driverRowLimit", m.driverRowLimit, 1L) ++ outputs ++
-      distinctBy("outputs", m.outputs.filter(_ != null).map(o => (o.name, o.window))) ++
+      distinctBy("outputs", m.outputs.filter(_ != null).map(o => (o.name, o.format, o.window))) ++
+      disjointPaths(m.outputs.zipWithIndex.collect {
+        case (o, n) if o != null => (s"outputs[$n]", Vector((s"outputs[$n].path", o.path)), n)
+      }) ++
       (if (m.jobs.isEmpty) v(INVALID_VALUE, "jobs", "must list at least one job")
        else Vector.empty) ++ jobs ++ distinctBy("jobs", m.jobs.filter(_ != null).map(_.job)) ++
       algorithms ++ failures ++ checks ++ checksMatch ++ actions ++
@@ -575,7 +637,8 @@ object SparkRunManifest {
   *   the table, index, label, or prefix name in the target (for example the Neptune vertex label
   *   `Researcher`, a DynamoDB table name, an S3 Vectors index, or an S3 table name)
   * @param paths
-  *   the partitioned output paths (directories or URIs) the loader reads; at least one, distinct
+  *   the partitioned output paths (directories or URIs) the loader reads; at least one, distinct,
+  *   and disjoint from the paths of every entry that holds other files (see `LoadManifest`)
   * @param partitionColumns
   *   the Hive-style partition columns encoded in the paths (for example `window`), in path order;
   *   distinct and non-blank. Added in P6-WO-01b before any producer existed; a manifest without the
@@ -604,8 +667,25 @@ object LoadEntry {
 /** The load manifest of one Spark run (`load-manifest-v1`), consumed by Phase 7 storage loaders.
   * `runId` is the Spark run (equal to `provenance.runId`); `sparkRunManifestPath` locates its
   * `SparkRunManifest`. Entries: at least one for EACH of the four targets, distinct
-  * `(target, name, window)`, each a known current schema version. Whether a format suits a target
-  * (for example Neptune bulk-load CSV) is the loader's decision, not checked here.
+  * `(target, name, format, window)`, each a known current schema version.
+  *
+  * Phase 7 (P7-WO-01) loader-ready entries, next to the Phase 6 PARQUET entries of the same name:
+  *   - NEPTUNE + CSV: `schemaVersion` is `neptune-opencypher-csv-v1` and `name` is the name of one
+  *     of the ten `NeptuneCsv.layouts` (`NeptuneCsv.layoutFor`): the node labels `Researcher`,
+  *     `Work`, `Venue`, `Institution`, `Topic` and the relationship types `AUTHORED`,
+  *     `PUBLISHED_IN`, `COAUTHORED_WITH`, `HAS_TOPIC`, `AFFILIATED_WITH`; the files follow that
+  *     layout (`NeptuneCsv.validateFile`);
+  *   - DYNAMODB or S3_VECTORS + JSON_LINES: one `Contracts.write` record per line; `schemaVersion`
+  *     is the record's own version (for example `researcher-metrics-v1`);
+  *   - any CSV entry carries the CSV layout version and only a CSV entry carries it;
+  *   - distinct-path rule (`ManifestCheck.disjointPaths`): entries that hold different files (a
+  *     different format, schema version, path list, partition columns, window, record count, or
+  *     content hash) have no path in common and no path nested under another's, so a PARQUET and a
+  *     CSV entry of one table cannot share a directory. Entries that list the same files (one table
+  *     for NEPTUNE and for S3, as in Phase 6) may share paths.
+  * The key includes the format so a PARQUET and a CSV (or JSON_LINES) entry of one table coexist; a
+  * Phase 6 manifest (PARQUET only) is still valid, so `load-manifest-v1` is kept. Whether any other
+  * format suits a target is the loader's decision, not checked here.
   */
 final case class LoadManifest(
     runId: String,
@@ -636,13 +716,42 @@ object LoadManifest {
           Check.nonBlankAll(s"$at.partitionColumns", e.partitionColumns) ++
           Check.distinct(s"$at.partitionColumns", e.partitionColumns) ++
           Check.nonNegative(s"$at.recordCount", e.recordCount) ++
-          hash(s"$at.contentHash", e.contentHash) ++ schema(s"$at.schemaVersion", e.schemaVersion)
+          hash(s"$at.contentHash", e.contentHash) ++
+          schema(s"$at.schemaVersion", e.schemaVersion) ++
+          formatSchema(at, e.format, e.schemaVersion) ++
+          (if (
+             e.target == LoadTarget.NEPTUNE && e.format == OutputFormat.CSV &&
+             e.name != null && NeptuneCsv.layoutFor(e.name).isEmpty
+           )
+             v(
+               INVALID_VALUE,
+               s"$at.name",
+               "a NEPTUNE CSV entry must name a NeptuneCsv layout (node label or relationship type)"
+             )
+           else Vector.empty)
     }
     val present = m.entries.filter(_ != null).map(_.target).toSet
     val targets = LoadTarget.values.toVector.filterNot(present.contains).flatMap { t =>
       v(INCONSISTENT_RECORD, "entries", s"must include at least one $t entry")
     }
-    val keys = m.entries.filter(_ != null).map(e => (e.target, e.name, e.window))
+    val keys = m.entries.filter(_ != null).map(e => (e.target, e.name, e.format, e.window))
+    // File-set key: entries with equal keys list the same files and may share paths.
+    val paths = disjointPaths(m.entries.zipWithIndex.collect {
+      case (e, n) if e != null =>
+        (
+          s"entries[$n]",
+          e.paths.zipWithIndex.map((p, k) => (s"entries[$n].paths[$k]", p)),
+          (
+            e.format,
+            e.schemaVersion,
+            e.paths,
+            e.partitionColumns,
+            e.window,
+            e.recordCount,
+            e.contentHash
+          )
+        )
+    })
     val runConsistency =
       if (m.provenance != null && IdFormat.isRunId(m.runId) && m.provenance.runId != m.runId)
         v(INCONSISTENT_RECORD, "runId", "must equal provenance.runId")
@@ -651,7 +760,8 @@ object LoadManifest {
       Check.nonBlank("sparkRunManifestPath", m.sparkRunManifestPath) ++
       Check.nonBlank("graphPolicyVersion", m.graphPolicyVersion) ++ entries ++ targets ++
       (if (keys.distinct.size == keys.size) Vector.empty
-       else v(INVALID_VALUE, "entries", "must not repeat a (target, name, window)")) ++
+       else v(INVALID_VALUE, "entries", "must not repeat a (target, name, format, window)")) ++
+      paths ++
       Check.provenance(m.provenance, SchemaVersions.LoadManifest)
   }
 }

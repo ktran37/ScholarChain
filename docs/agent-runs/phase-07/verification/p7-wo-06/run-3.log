@@ -1,0 +1,24 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 2 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/tests/adversarial/target/scala-3.3.9/test-classes ...
+[info] done compiling
+08:56:28 WARN Utils: Your hostname, Kims-MacBook-Pro.local resolves to a loopback address: 127.0.0.1; using 10.0.0.90 instead (on interface en0)
+08:56:28 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+08:56:39 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+Test run [36morg.scholarchain.adversarial.storage.P7VectorMetadataSpec[0m started
+[32morg.scholarchain.adversarial.storage.P7VectorMetadataSpec[0m: finished [90m23.372s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7VectorMetadataSpec[0m finished: 0 failed, 0 ignored, 9 total [90m23.377s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7ExportToLoaderSpec[0m started
+[32morg.scholarchain.adversarial.storage.P7ExportToLoaderSpec[0m: finished [90m2.784s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7ExportToLoaderSpec[0m finished: 0 failed, 0 ignored, 19 total [90m2.785s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7AffiliationAdversarialSpec[0m started
+[32morg.scholarchain.adversarial.storage.P7AffiliationAdversarialSpec[0m: finished [90m2.033s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7AffiliationAdversarialSpec[0m finished: 0 failed, 0 ignored, 6 total [90m2.033s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7LoaderContentionSpec[0m started
+[32morg.scholarchain.adversarial.storage.P7LoaderContentionSpec[0m: finished [90m2.501s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7LoaderContentionSpec[0m finished: 0 failed, 0 ignored, 13 total [90m2.501s[0m
+[info] Passed: Total 47, Failed 0, Errors 0, Passed 47
+[success] Total time: 34 s, completed Nov 12, 2026, 8:56:59 AM

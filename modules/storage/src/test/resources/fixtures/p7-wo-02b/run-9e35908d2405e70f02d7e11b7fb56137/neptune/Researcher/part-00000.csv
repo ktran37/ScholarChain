@@ -1,0 +1,206 @@
+:ID,:LABEL,displayName:String,normalizedName:String,identityConfidence:Double,resolutionPolicyVersion:String,runId:String
+openalex:A5000726329,Researcher,Klim Maling,klim maling,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+openalex:A5007195763,Researcher,H. Yalcin,h yalcin,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+openalex:A5020133642,Researcher,Graig Godwin,graig godwin,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+openalex:A5026252830,Researcher,Giyeol Kim,giyeol kim,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+openalex:A5026975930,Researcher,Xiang Qiu,xiang qiu,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+openalex:A5040685481,Researcher,B. Rohfleisch,b rohfleisch,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+openalex:A5050395271,Researcher,Yu-Tsang Chang,yu tsang chang,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+openalex:A5054610735,Researcher,Hsuan Hsiao,hsuan hsiao,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+openalex:A5055630527,Researcher,R. Palermo,r palermo,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+openalex:A5056175258,Researcher,Hayoon Yi,hayoon yi,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+openalex:A5061639712,Researcher,Noah Moroze,noah moroze,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+openalex:A5064480641,Researcher,Arthur Oratorio,arthur oratorio,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+openalex:A5066419321,Researcher,George M. Koppelman,george m koppelman,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+openalex:A5071709691,Researcher,V. Nookala,v nookala,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+openalex:A5100821475,Researcher,Yinghua Min,yinghua min,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+openalex:A5104065501,Researcher,Gaetano Borriello,gaetano borriello,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+openalex:A5109555920,Researcher,Kaijian Shi,kaijian shi,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+openalex:A5111496416,Researcher,Stephen Y.H. Su,stephen y h su,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0001-5024-6613,Researcher,Randal E. Bryant,randal e bryant,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0001-5349-1825,Researcher,Tianshu Hou,tianshu hou,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0001-5378-6404,Researcher,Qi Liu,qi liu,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0001-5609-9722,Researcher,Sumeet Kumar Gupta,sumeet kumar gupta,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0001-5832-0347,Researcher,Quan Chen,quan chen,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0001-6190-8707,Researcher,Sanjit A. Seshia,sanjit a seshia,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0001-6406-4810,Researcher,Bei Yu,bei yu,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0001-7134-9929,Researcher,S.P. Khatri,s p khatri,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0001-7231-8315,Researcher,Kang Liu,kang liu,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0001-7321-0269,Researcher,Chanwoo Park,chanwoo park,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0001-8029-1060,Researcher,Peter Deaville,peter deaville,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0001-8173-3131,Researcher,Hung-Ming Chen,hung ming chen,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0001-8211-2812,Researcher,Jieru Zhao,jieru zhao,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0001-8414-966X,Researcher,Younghan Lee,younghan lee,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0001-8550-9241,Researcher,Zeke Wang,zeke wang,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0001-8588-9483,Researcher,Tao Yang,tao yang,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0001-9083-6853,Researcher,Jason Anderson,jason anderson,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0001-9549-0302,Researcher,A.J. Strojwas,a j strojwas,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0002-0096-2096,Researcher,Tao Liu,tao liu,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0002-0258-6776,Researcher,Jaydeep P. Kulkarni,jaydeep p kulkarni,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0002-0564-5719,Researcher,Yao-Wen Chang,yao wen chang,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0002-0726-0468,Researcher,Yuyang Ye,yuyang ye,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0002-0735-9695,Researcher,Kaushik Roy,kaushik roy,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0002-0821-1879,Researcher,Paolo Rech,paolo rech,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0002-0977-2774,Researcher,Yibo Lin,yibo lin,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0002-1026-0178,Researcher,Mario R. Casu,mario r casu,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0002-1264-8715,Researcher,Guan Shen,guan shen,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0002-1322-5642,Researcher,Yuan Pu,yuan pu,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0002-1502-5353,Researcher,Joon-Sung Yang,joon sung yang,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0002-1581-3536,Researcher,Jianwang Zhai,jianwang zhai,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0002-1787-4690,Researcher,Whoi Ree Ha,whoi ree ha,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0002-3504-9862,Researcher,Fernando Fernandes dos Santos,fernando fernandes dos santos,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0002-3734-0266,Researcher,Chuan Shi,chuan shi,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0002-3861-1718,Researcher,R.K. Brayton,r k brayton,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0002-3934-7031,Researcher,Malgorzata Marek-Sadowska,malgorzata marek sadowska,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0002-4446-4777,Researcher,Shuvendu K. Lahiri,shuvendu k lahiri,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0002-4475-5427,Researcher,Victor N. Kravets,victor n kravets,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0002-4674-6006,Researcher,Dan Feng,dan feng,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0002-4709-0061,Researcher,Haoyu Yang,haoyu yang,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0002-5002-3978,Researcher,Premkumar Vincent,premkumar vincent,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0002-5353-2364,Researcher,S. Sapatnekar,s sapatnekar,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0002-5627-3759,Researcher,Zihao Liu,zihao liu,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0002-5819-9089,Researcher,K. Sakallah,k sakallah,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0002-6357-236X,Researcher,Zhezhi He,zhezhi he,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0002-6412-2926,Researcher,Yunheung Paek,yunheung paek,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0002-6551-0007,Researcher,M. Mortazavi,m mortazavi,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0002-6688-4270,Researcher,B. Wurth,b wurth,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0002-6882-3754,Researcher,Chentao Wu,chentao wu,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0002-7121-5979,Researcher,Vishwani D. Agrawal,vishwani d agrawal,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0002-7353-8798,Researcher,Li Jiang,li jiang,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0002-7394-7022,Researcher,Bonan Zhang,bonan zhang,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0002-7727-5489,Researcher,Yongbiao Chen,yongbiao chen,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0002-7843-9510,Researcher,Sunwoo Ahn,sunwoo ahn,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0002-7962-1525,Researcher,Cheng-Yu Chiang,cheng yu chiang,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0002-8208-5030,Researcher,Naveen Verma,naveen verma,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0002-8605-8240,Researcher,L.T. Pileggi,l t pileggi,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0002-8769-293X,Researcher,Fangxin Liu,fangxin liu,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0002-8894-3390,Researcher,Saibal Mukhopadhyay,saibal mukhopadhyay,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0002-9293-469X,Researcher,Angeliki Kritikakou,angeliki kritikakou,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0003-0034-2302,Researcher,Minyi Guo,minyi guo,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0003-0502-8523,Researcher,Kang Zhao,kang zhao,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0003-0854-8612,Researcher,Prabhakar Kudva,prabhakar kudva,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0003-0978-1504,Researcher,Chengmo Yang,chengmo yang,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0003-1154-9907,Researcher,Zhe Lin,zhe lin,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0003-1484-5162,Researcher,Marcello Traiola,marcello traiola,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0003-1619-5052,Researcher,Michael F.P. O'Boyle,michael f p o boyle,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0003-2039-3772,Researcher,Taesik Na,taesik na,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0003-2047-3772,Researcher,Burhan Mudassar,burhan mudassar,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0003-2437-0455,Researcher,Jiawei Liu,jiawei liu,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0003-2650-9596,Researcher,Jackson Woodruff,jackson woodruff,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0003-3440-1905,Researcher,Wujie Wen,wujie wen,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0003-3530-3901,Researcher,Srimat T. Chakradhar,srimat t chakradhar,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0003-4029-3322,Researcher,Xiaokang Yang,xiaokang yang,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0003-4249-526X,Researcher,Wenchao Ding,wenchao ding,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0003-4334-6418,Researcher,Olivier Sentieys,olivier sentieys,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0000-0003-4434-4318,Researcher,Jong Hwan Ko,jong hwan ko,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0009-0001-6027-4842,Researcher,Jingyu Jia,jingyu jia,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0009-0001-6177-0039,Researcher,Johnathan York,johnathan york,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0009-0001-7607-5506,Researcher,Andreas Olofsson,andreas olofsson,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0009-0001-8458-516X,Researcher,Lucas Roquet,lucas roquet,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0009-0002-4961-4604,Researcher,Cong Jiang,cong jiang,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0009-0003-2157-4927,Researcher,Zongwu Wang,zongwu wang,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0009-0003-3689-0025,Researcher,Wenbo Zhao,wenbo zhao,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0009-0004-1141-0344,Researcher,Luca Macchiarulo,luca macchiarulo,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0009-0004-4602-9877,Researcher,Junghwan Park,junghwan park,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0009-0004-7021-9363,Researcher,Zong-Ying Cai,zong ying cai,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0009-0005-3519-9421,Researcher,Yang Hsu,yang hsu,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0009-0006-0425-5301,Researcher,Hyunbo Cho,hyunbo cho,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0009-0006-1057-1319,Researcher,Kai-Yuan Chao,kai yuan chao,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0009-0006-3118-9274,Researcher,Chao-Chi Lan,chao chi lan,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0009-0006-5450-4951,Researcher,Feng Guo,feng guo,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0009-0006-8401-5884,Researcher,Yan-Jen Chen,yan jen chen,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0009-0007-0318-0907,Researcher,Yueyue Xi,yueyue xi,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0009-0007-7117-885X,Researcher,Yujia Wang,yujia wang,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0009-0007-7835-3024,Researcher,Yu Zhang,yu zhang,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0009-0008-6762-4527,Researcher,Derek Chiou,derek chiou,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0009-0008-9370-4504,Researcher,Fangzhou Liu,fangzhou liu,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0009-0009-2016-6714,Researcher,Insu Choi,insu choi,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+orcid:0009-0009-4909-6588,Researcher,Zhuolun He,zhuolun he,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:000091a12b0549881a4fe2d967477780,Researcher,Pai Chou,pai chou,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:04fe2fb4a4d95facdbbab40e9c642032,Researcher,T. Elkind,t elkind,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:07dab1c97c1ab1fcac4b592402931719,Researcher,Bao Placeholder,bao placeholder,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:08509124b503d9d95ec0ac0436a989a4,Researcher,Alberto Sangiovanni-Vincentelli,alberto sangiovanni vincentelli,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:089194f8c033dbc8c8dd2c09cbae9ffb,Researcher,Ralf H. J. M. Otten,ralf h j m otten,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:0ab8c1d681e2c1659d2aa7a6cd457d63,Researcher,Anders Sandberg,anders sandberg,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:0c33a46b6b083f347c04ea718fad54e5,Researcher,H. De Man,h de man,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:0e1de64c30120901cc6c3d061cd62402,Researcher,Kristian Kersting,kristian kersting,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:0e9ac55b39ca0dc0b8f2849f6f638d0c,Researcher,A. Mehrotra,a mehrotra,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:146fba6ce609e75cd5a45c34fbf325e2,Researcher,Walden C. Rhines,walden c rhines,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:15a56ba15e31b6db44e9bc4129da99f7,Researcher,Ying Liu,ying liu,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:1b0af464423b17cbe647a02a115efeb3,Researcher,Taokuan Hu,taokuan hu,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:1b519d654cc8c858489ac77ccaf3a7e9,Researcher,Tolga Yurek,tolga yurek,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:1ea46824031a8d2f1e0cbf4bf684f8cd,Researcher,A. Synthetica,a synthetica,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:22cc712bc79d2399ed97ee2ca7d821c5,Researcher,Cyrus Bamji,cyrus bamji,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:27160357138971d294150522ebff0b6d,Researcher,Karthikeyan Natesan Ramamurthy,karthikeyan natesan ramamurthy,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:280472e34b261891631acb184a908b23,Researcher,Tudor Brown,tudor brown,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:2be9658ab9648f95a390412a65c1dd7a,Researcher,T. Amon,t amon,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:2c9bf385f5da33bd966b4083ba8ac5d8,Researcher,Florian Lauf,florian lauf,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:32a4aa09c94b11e17cc7b0c93b2f294e,Researcher,D. Lacy,d lacy,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:372ef6b6b050374c4cc33c08de480514,Researcher,Rita Ley,rita ley,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:38b7446c27ec8902eeb7aec8cf8b29d5,Researcher,Buschmann Daniel,buschmann daniel,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:425c4faf980566138441bc908bf0bee2,Researcher,Jerry M. Mendel,jerry m mendel,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:4425b173fd810fb4dfaccb034350a47e,Researcher,N. Phillips,n phillips,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:466b096a2b19b3853c5511abd5f97c12,Researcher,A. Sangiovanni-Vincentelli,a sangiovanni vincentelli,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:47c5fd3cea5d72bc7cd2679f6237414d,Researcher,D. P. Bossie,d p bossie,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:47e1e10c6000bed32e3f3bf233aff23e,Researcher,Zhi-Quan Luo,zhi quan luo,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:4df7caa15438b73e6dbb893a6835095a,Researcher,Chidi Example,chidi example,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:4f4b9ecea67dbfdf9e5a797b4df17c46,Researcher,Pierre Steiner,pierre steiner,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:4fe4fb10f7136f87e78e6543a3714a6d,Researcher,Pai Chou,pai chou,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:50bfbb91161fd1332a56031b307437b8,Researcher,Tommaso Fornaciari,tommaso fornaciari,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:5c88e19a2b6faf47e11af310e082ea74,Researcher,Sam Freed,sam freed,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:63eef02671e4480c9dbb99156c9e53f1,Researcher,P. Six,p six,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:6655b6c01ac5a41ccf3b5edb0e974f7d,Researcher,M. Kearney,m kearney,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:66a385fb1cf41dd38a34bd3378b5129c,Researcher,Yi Xu,yi xu,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:722a1960d1ef5305d6a1e5f36747de69,Researcher,William Ransohoff,william ransohoff,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:729cdd7c569fb2342fe125ab1c9d7fb7,Researcher,Michael Gordon,michael gordon,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:732f395f0c8cb1c78d604e40de0bea77,Researcher,Taokuan Hu,taokuan hu,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:755b82f821570d959bd9db38e8b2f6ab,Researcher,Zhi-Wei Wang,zhi wei wang,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:783dcc1aaa60e548ca6fb89c8fbd18d3,Researcher,Pavlos Vougiouklis,pavlos vougiouklis,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:79ba99f8ab78c327999a06899ec0682a,Researcher,Andreas Spanias,andreas spanias,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:7b2cfb7a601b972d3031274cef6915f0,Researcher,Henry Samueli,henry samueli,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:7bacb54b1ed790b250d3149a23fcc11d,Researcher,Jiwen Liu,jiwen liu,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:7f178bd0cc80ce71c49b0d129cfef58a,Researcher,R.H.J.M. Otten,r h j m otten,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:80e67b515da3ada36bb03cb25326c611,Researcher,I. Pomeranz,i pomeranz,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:843f47ca5062b88f5c546a73334f12b5,Researcher,Eduard Wolf,eduard wolf,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:84816ff61e084e58954b14265da7d065,Researcher,Amit Mehrotra,amit mehrotra,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:853c09ca902c97860a98dae97e9222d3,Researcher,L. Claesen,l claesen,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:85e3bc7e646e9ab3d96a6f787fd0c611,Researcher,R. Beaven,r beaven,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:88c38c1a3b2b21603b22f37b0300f044,Researcher,S.M. Reddy,s m reddy,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:8f71d87712683ed2bce9e2da8a3d37df,Researcher,Manish Singh 0001,manish singh,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:90456396f61c1a29c785ebf93a8b54a8,Researcher,Alfred Kölbl,alfred kolbl,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:96b4e941645443db1333f1d97c945766,Researcher,Gaetano Borriello,gaetano borriello,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:9795dc897c2d83a05e25001633aa7a15,Researcher,Sünke Mehrgardt,sunke mehrgardt,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:9b7952c80c7d3fe96ec5dc60ef7b978e,Researcher,Jan Jürjens,jan jurjens,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:a1a31914dc0f7086f6016df712cc1e77,Researcher,A. Richard Newton,a richard newton,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:a2c6edb6f27e74b6eb4edfbb66fd4338,Researcher,E. Ulrich,e ulrich,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:ad8efbd4dab1792ed7051b1248c6863c,Researcher,Volker Riediger,volker riediger,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:af22d04cb144465f1650aaec374d9a93,Researcher,Vicenç Torra,vicenc torra,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:b1b90be8445b1534ded9ff572b37d9eb,Researcher,C. Bamji,c bamji,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:b53d65d46042d532a3a6bd3a341c60f9,Researcher,Veronika Vasileva,veronika vasileva,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:b714944cde8d6b0de0ee19a5e706e4e4,Researcher,J. Rabaey,j rabaey,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:b825bb20153cc79d0f98ebfb4cef38cf,Researcher,Chidi Example,chidi example,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:b841642480a2f72538a09d3fc8cf87c0,Researcher,Tod Amon,tod amon,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:b97f9f0688f221648795ef94939213ee,Researcher,J. Singh,j singh,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:bbdcba4ba1845d40f688f78e90b96b80,Researcher,Francisco Herrera,francisco herrera,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:bd80ac29efa0fc50d43cea54d680f318,Researcher,A. Synthetica,a synthetica,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:bf16bb7580d5818e2f64f180a6055468,Researcher,Irith Pomeranz,irith pomeranz,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:c3f57a269502caa350efb232e6af167e,Researcher,Ihsan Kaya,ihsan kaya,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:c4eeae09ef1149071adee6cfe89456f3,Researcher,Samuel Leon Braunstein,samuel leon braunstein,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:cc298729dcef858e5f0ea453185285ce,Researcher,Vanessa C. Klaas,vanessa c klaas,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:d53da2979ceccce992745702636b1cee,Researcher,Joan Bachenko,joan bachenko,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:d6526e2b535e5c4d7e03529d228effbf,Researcher,Luis Martínez-López 0001,luis martinez lopez,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:d8348d3a01b3e734a7926dce240f81fe,Researcher,Suyong Lee,suyong lee,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:d90e2e16b75cc81280514442e7823778,Researcher,E. F. Chelotti,e f chelotti,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:da4809e49bc1ae85266d0688153fc495,Researcher,Jiwen Liu,jiwen liu,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:e012bb9ab925d4fca7bdd0e0bb1243ae,Researcher,Cengiz Kahraman,cengiz kahraman,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:e0f003dc635651968c0c052ddc4f96ba,Researcher,Ingo M. Weber,ingo m weber,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:e44d1132b3f49a0824d1a7158418500c,Researcher,Ying Liu,ying liu,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:e76cb13d3c89016e4b0b9c9d66b1b9f1,Researcher,Jaskirat Singh,jaskirat singh,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:e97479dd496e4739b5e63ebeacfd712d,Researcher,Sudhakar M. Reddy,sudhakar m reddy,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:ecd7460b7b29857ce447061b36425721,Researcher,Rosa M. Rodríguez 0001,rosa m rodriguez,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:ed3435c02a00f48bbd07c19730b24c1b,Researcher,Arun Balakrishnan,arun balakrishnan,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:eda5e0b24fabcd38e96713ced865d9c1,Researcher,Eileen Fitzpatrick,eileen fitzpatrick,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:f0ba2cb1f5a1e6d04e571384d6ce9d43,Researcher,Zhi-Quan Luo,zhi quan luo,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:f977b4cf7e9c8f1ff08c09d93fb924a0,Researcher,J. Tellier,j tellier,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:f9e7367f4f40c9f45089fb40fdf72d4e,Researcher,A. Kolbl,a kolbl,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137
+scid-v1:fa9fea78c2c9e21acfa0f86bdb69af32,Researcher,Marwan A. Jabri,marwan a jabri,0.0,researcher-identity-policy/2,run-9e35908d2405e70f02d7e11b7fb56137

@@ -100,12 +100,19 @@ class ConfigLoaderSpec extends FunSuite with TestSupport {
 
   // ---- F5: an environment-only entry point ----------------------------------------------------
 
-  /** One environment variable per overridable field, from a sample tree. */
+  /** One environment variable per overridable field that the sample tree sets. */
   private def environmentFor(tree: ujson.Value, withReferences: Boolean): Map[String, String] =
     ConfigSchema.fields
       .filter(f => f.envOverridable && (withReferences || f.required))
-      .map { f =>
-        val v = f.path.foldLeft(tree)((node, key) => node(key))
+      .flatMap { f =>
+        f.path
+          .foldLeft[Option[ujson.Value]](Some(tree)) {
+            case (Some(o: ujson.Obj), key) => o.obj.get(key)
+            case _                         => None
+          }
+          .map(f -> _)
+      }
+      .map { (f, v) =>
         val text = f.kind match {
           case FieldKind.Windows =>
             v.arr.map(w => s"${w("startYear").num.toInt}-${w("endYear").num.toInt}").mkString(",")
@@ -119,8 +126,22 @@ class ConfigLoaderSpec extends FunSuite with TestSupport {
 
   test("a complete environment alone builds the configuration, with no document and no parser") {
     val env = environmentFor(sampleTree, withReferences = true)
-    assertEquals(env.size, ConfigSchema.fields.count(_.envOverridable))
     assertEquals(ConfigLoader.fromEnvironment(env), Right(sample))
+    val full = environmentFor(fullSampleTree, withReferences = true)
+    assertEquals(full.size, ConfigSchema.fields.count(_.envOverridable))
+    assertEquals(ConfigLoader.fromEnvironment(full), Right(fullSample))
+  }
+
+  test("an environment-only dynamoDb section reports each missing table variable by name") {
+    val env = environmentFor(sampleTree, withReferences = true) +
+      ("SCHOLARCHAIN_DYNAMO_DB_RUN_LEDGER" -> "example-run-ledger")
+    val vs = ConfigLoader.fromEnvironment(env).left.getOrElse(fail("expected violations"))
+    val expected = DynamoDbConfig.Tables.map(_._1).filterNot(_ == "runLedger")
+    assertEquals(vs.map(v => (v.code, v.path)), expected.map(f => (MISSING_FIELD, s"dynamoDb.$f")))
+    assert(
+      vs.exists(_.message.contains("SCHOLARCHAIN_DYNAMO_DB_WORK_TOPIC_LINKS")),
+      vs.mkString("; ")
+    )
   }
 
   test("the optional references are optional in an environment-only configuration") {

@@ -1,0 +1,57 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] scalafmt: Formatting 7 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1/modules/storage-api)...
+[info] scalafmt: Reformatted 4 Scala sources
+[success] Total time: 1 s, completed Nov 12, 2026, 4:37:33 AM
+[info] scalafmt: Formatting 1 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1/modules/storage-api)...
+[success] Total time: 0 s, completed Nov 12, 2026, 4:37:33 AM
+[info] scalafmt: Formatting 11 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1/modules/storage)...
+[info] scalafmt: Reformatted 7 Scala sources
+[success] Total time: 1 s, completed Nov 12, 2026, 4:37:34 AM
+[info] scalafmt: Formatting 11 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1/modules/storage)...
+[info] scalafmt: Reformatted 9 Scala sources
+[success] Total time: 0 s, completed Nov 12, 2026, 4:37:34 AM
+[success] Total time: 0 s, completed Nov 12, 2026, 4:37:34 AM
+[success] Total time: 0 s, completed Nov 12, 2026, 4:37:34 AM
+[success] Total time: 0 s, completed Nov 12, 2026, 4:37:34 AM
+[success] Total time: 0 s, completed Nov 12, 2026, 4:37:34 AM
+[info] compiling 4 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage-api/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.storage.api.StorageApiSpec[0m started
+[32morg.scholarchain.storage.api.StorageApiSpec[0m: finished [90m0.071s[0m
+Test run [36morg.scholarchain.storage.api.StorageApiSpec[0m finished: 0 failed, 0 ignored, 16 total [90m0.078s[0m
+[info] Passed: Total 16, Failed 0, Errors 0, Passed 16
+[success] Total time: 3 s, completed Nov 12, 2026, 4:37:37 AM
+[info] compiling 12 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 12 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.storage.load.RefusalSpec[0m started
+[32morg.scholarchain.storage.load.RefusalSpec[0m: finished [90m2.022s[0m
+Test run [36morg.scholarchain.storage.load.RefusalSpec[0m finished: 0 failed, 0 ignored, 23 total [90m2.029s[0m
+Test run [36morg.scholarchain.storage.load.DynamoLoadSpec[0m started
+[32morg.scholarchain.storage.load.DynamoLoadSpec[0m: finished [90m0.563s[0m
+Test run [36morg.scholarchain.storage.load.DynamoLoadSpec[0m finished: 0 failed, 0 ignored, 17 total [90m0.563s[0m
+Test run [36morg.scholarchain.storage.load.PortContractSpec[0m started
+[32morg.scholarchain.storage.load.PortContractSpec[0m: finished [90m0.023s[0m
+Test run [36morg.scholarchain.storage.load.PortContractSpec[0m finished: 0 failed, 0 ignored, 13 total [90m0.023s[0m
+Test run [36morg.scholarchain.storage.load.NeptuneStatusSpec[0m started
+[32morg.scholarchain.storage.load.NeptuneStatusSpec[0m: finished [90m1.033s[0m
+Test run [36morg.scholarchain.storage.load.NeptuneStatusSpec[0m finished: 0 failed, 0 ignored, 7 total [90m1.033s[0m
+Test run [36morg.scholarchain.storage.load.VectorLoadSpec[0m started
+[32morg.scholarchain.storage.load.VectorLoadSpec[0m: finished [90m0.705s[0m
+Test run [36morg.scholarchain.storage.load.VectorLoadSpec[0m finished: 0 failed, 0 ignored, 18 total [90m0.705s[0m
+Test run [36morg.scholarchain.storage.load.LoadGuardSpec[0m started
+[32morg.scholarchain.storage.load.LoadGuardSpec[0m: finished [90m0.698s[0m
+Test run [36morg.scholarchain.storage.load.LoadGuardSpec[0m finished: 0 failed, 0 ignored, 12 total [90m0.698s[0m
+Test run [36morg.scholarchain.storage.load.SerializationSpec[0m started
+[32morg.scholarchain.storage.load.SerializationSpec[0m: finished [90m0.336s[0m
+Test run [36morg.scholarchain.storage.load.SerializationSpec[0m finished: 0 failed, 0 ignored, 4 total [90m0.336s[0m
+Test run [36morg.scholarchain.storage.load.RealSampleSpec[0m started
+[32morg.scholarchain.storage.load.RealSampleSpec[0m: finished [90m1.441s[0m
+Test run [36morg.scholarchain.storage.load.RealSampleSpec[0m finished: 0 failed, 0 ignored, 15 total [90m1.441s[0m
+[info] Passed: Total 109, Failed 0, Errors 0, Passed 109
+[success] Total time: 12 s, completed Nov 12, 2026, 4:37:49 AM

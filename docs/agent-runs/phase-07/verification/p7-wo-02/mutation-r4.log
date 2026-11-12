@@ -1,0 +1,202 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 3 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/scala-3.3.9/classes ...
+[info] done compiling
+23:30:56 WARN Utils: Your hostname, Kims-MacBook-Pro.local resolves to a loopback address: 127.0.0.1; using 10.0.0.90 instead (on interface en0)
+23:30:56 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+Test run [36morg.scholarchain.spark.LoaderEdgesSpec[0m started
+[91m==> X [0m[91morg.scholarchain.spark.LoaderEdgesSpec[0m.[91mHAS_TOPIC: links on unexported works or topics, duplicates and derived links are dropped[0m [90m2.389s[0m munit.ComparisonFailException: modules/spark/src/test/scala/org/scholarchain/spark/LoaderEdgesSpec.scala:79
+78:      )
+[7m79:    )[0m
+80:    assertEquals(x.workTopicLinks.count(), 5L)
+values are not the same
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+   Tuple5(
+[92m+    _1 = "doi:10.5555/fixture.h2",[0m
+[92m+    _2 = "openalex:T300",[0m
+[92m+    _3 = OPENALEX(),[0m
+[92m+    _4 = Some([0m
+[92m+      value = 0.1[0m
+[92m+    ),[0m
+[92m+    _5 = Some([0m
+[92m+      value = 2[0m
+[92m+    )[0m
+[92m+  ),[0m
+[92m+  Tuple5([0m
+     _1 = "doi:10.5555/fixture.h1",
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderEdgesSpec.$init$$$anonfun$1[0m[1m([0m[1mLoaderEdgesSpec.scala[0m:[1m79[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.spark.LoaderEdgesSpec[0m.[91mAFFILIATED_WITH: canonical-ID and accepted-link joins; unmatched, ambiguous and F1 authors and unmatched or ambiguous institutions are dropped[0m [90m1.022s[0m munit.ComparisonFailException: modules/spark/src/test/scala/org/scholarchain/spark/LoaderEdgesSpec.scala:192
+191:      )
+[7m192:    )[0m
+193:    // every edge is a valid core record with the run's graph policy and its recomputed ID
+values are not the same
+[1m=> Obtained[0m
+Set(
+  Tuple6(
+    _1 = "openalex:A066000000000",
+    _2 = "ror:000063q30",
+    _3 = true,
+    _4 = true,
+    _5 = Vector(
+      1999,
+      2001
+    ),
+    _6 = "author-enrichment/openalex/A5000000001"
+  ),
+  Tuple6(
+    _1 = "openalex:A065000000000",
+    _2 = "ror:0023y2x32",
+    _3 = true,
+    _4 = false,
+    _5 = Nil,
+    _6 = "author-enrichment/openalex/A065000000000"
+  ),
+  Tuple6(
+    _1 = "openalex:A066000000000",
+    _2 = "ror:0023y2x32",
+    _3 = false,
+    _4 = true,
+    _5 = Nil,
+    _6 = "author-enrichment/openalex/A5000000001"
+  )
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+   Tuple6(
+[91m-    _1 = "openalex:A066000000000",[0m
+[92m+    _1 = "openalex:A065000000000",[0m
+     _2 = "ror:0023y2x32",
+[91m-    _3 = false,[0m
+[91m-    _4 = true,[0m
+[91m-    _5 = Nil,[0m
+[91m-    _6 = "author-enrichment/openalex/A5000000001"[0m
+[91m-  ),[0m
+[91m-  Tuple6([0m
+[91m-    _1 = "openalex:A069000000000",[0m
+[91m-    _2 = "ror:000063q30",[0m
+     _3 = true,
+     _4 = false,
+[91m-    _5 = Vector([0m
+[91m-      2003[0m
+[91m-    ),[0m
+[91m-    _6 = "author-enrichment/openalex/A5000000004"[0m
+[92m+    _5 = Nil,[0m
+[92m+    _6 = "author-enrichment/openalex/A065000000000"[0m
+   ),
+   Tuple6(
+[91m-    _1 = "openalex:A065000000000",[0m
+[92m+    _1 = "openalex:A066000000000",[0m
+     _2 = "ror:0023y2x32",
+[91m-    _3 = true,[0m
+[91m-    _4 = false,[0m
+[92m+    _3 = false,[0m
+[92m+    _4 = true,[0m
+     _5 = Nil,
+[91m-    _6 = "author-enrichment/openalex/A065000000000"[0m
+[92m+    _6 = "author-enrichment/openalex/A5000000001"[0m
+   )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderEdgesSpec.$init$$$anonfun$2[0m[1m([0m[1mLoaderEdgesSpec.scala[0m:[1m192[0m[1m)[0m
+[32morg.scholarchain.spark.LoaderEdgesSpec[0m: finished [90m5.02s[0m
+Test run [36morg.scholarchain.spark.LoaderEdgesSpec[0m finished: [91m2 failed[0m, 0 ignored, 4 total [90m5.025s[0m
+23:31:09 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+Test run [36morg.scholarchain.spark.LoaderExportSpec[0m started
+[91m==> X [0m[91morg.scholarchain.spark.LoaderExportSpec[0m.[91mdouble run: same run ID, equal record digests and content hashes for every new table[0m [90m27.791s[0m munit.ComparisonFailException: modules/spark/src/test/scala/org/scholarchain/spark/LoaderExportSpec.scala:181
+180:    assertEquals(count("jsonl/work-topic-links"), 3L)
+[7m181:    assertEquals(count(RunOutputs.AffiliationEdgesTable), 3L) // B-I1, B-I2, A-I1[0m
+182:    assertEquals(count("neptune/AFFILIATED_WITH"), 3L)
+values are not the same
+[1m=> Obtained[0m
+2
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-3[0m
+[92m+2[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExportSpec.$init$$$anonfun$1[0m[1m([0m[1mLoaderExportSpec.scala[0m:[1m181[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.spark.LoaderExportSpec[0m.[91mevery CSV part file starts with the layout header and passes the core file check[0m [90m0.01s[0m munit.ComparisonFailException: modules/spark/src/test/scala/org/scholarchain/spark/LoaderExportSpec.scala:215
+214:    assertEquals(counts("HAS_TOPIC"), 3L)
+[7m215:    assertEquals(counts("AFFILIATED_WITH"), 3L)[0m
+216:    assert(counts("COAUTHORED_WITH") > 0L)
+values are not the same
+[1m=> Obtained[0m
+2
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-3[0m
+[92m+2[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExportSpec.$init$$$anonfun$2[0m[1m([0m[1mLoaderExportSpec.scala[0m:[1m215[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.spark.LoaderExportSpec[0m.[91mJSON-lines: a copy of the Parquet records for every DYNAMODB and S3_VECTORS entry; evidence tables keyed by edge ID[0m [90m0.003s[0m munit.ComparisonFailException: modules/spark/src/test/scala/org/scholarchain/spark/LoaderExportSpec.scala:322
+321:    )
+[7m322:    assertEquals(targets.size, 12)[0m
+323:    targets.foreach { p =>
+values are not the same
+[1m=> Obtained[0m
+0
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-12[0m
+[92m+0[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExportSpec.$init$$$anonfun$6[0m[1m([0m[1mLoaderExportSpec.scala[0m:[1m322[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.spark.LoaderExportSpec[0m.[91mload manifest: Phase 6 PARQUET entries kept; CSV and JSON-lines entries at disjoint paths with hashes[0m [90m0.004s[0m munit.ComparisonFailException: modules/spark/src/test/scala/org/scholarchain/spark/LoaderExportSpec.scala:381
+380:      )
+[7m381:    )[0m
+382:    val csv = lm.entries.filter(_.format == OutputFormat.CSV)
+values are not the same
+[1m=> Obtained[0m
+HashMap(
+  Tuple2(
+    _1 = NEPTUNE(),
+    _2 = CSV()
+  ) -> 10,
+  Tuple2(
+    _1 = S3_VECTORS(),
+    _2 = JSON_LINES()
+  ) -> 1,
+  Tuple2(
+    _1 = S3(),
+    _2 = PARQUET()
+  ) -> 32,
+  Tuple2(
+    _1 = S3(),
+    _2 = JSON_LINES()
+  ) -> 3,
+  Tuple2(
+    _1 = DYNAMODB(),
+    _2 = JSON_LINES()
+  ) -> 11
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+   Tuple2(
+[91m-    _1 = S3_VECTORS(),[0m
+[91m-    _2 = PARQUET()[0m
+[91m-  ) -> 1,[0m
+[91m-  Tuple2([0m
+     _1 = S3(),
+   Tuple2(
+[91m-    _1 = NEPTUNE(),[0m
+[91m-    _2 = PARQUET()[0m
+[91m-  ) -> 10,[0m
+[91m-  Tuple2([0m
+[91m-    _1 = DYNAMODB(),[0m
+[91m-    _2 = PARQUET()[0m
+[91m-  ) -> 11,[0m
+[91m-  Tuple2([0m
+     _1 = S3(),
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExportSpec.$init$$$anonfun$7[0m[1m([0m[1mLoaderExportSpec.scala[0m:[1m381[0m[1m)[0m
+[32morg.scholarchain.spark.LoaderExportSpec[0m: finished [90m28.604s[0m
+Test run [36morg.scholarchain.spark.LoaderExportSpec[0m finished: [91m4 failed[0m, 0 ignored, 9 total [90m28.604s[0m
+[error] Failed: Total 13, Failed 6, Errors 0, Passed 7
+[error] Failed tests:
+[error] 	org.scholarchain.spark.LoaderExportSpec
+[error] 	org.scholarchain.spark.LoaderEdgesSpec
+[error] (sparkAnalytics / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 39 s, completed Nov 11, 2026, 11:31:29 PM
+EXIT=1
+src/main/scala/org/scholarchain/spark/RunOutputs.scala: OK
+src/main/scala/org/scholarchain/spark/LoaderExport.scala: OK
+src/main/scala/org/scholarchain/spark/Export.scala: OK
+src/main/scala/org/scholarchain/spark/jobs/LoaderEdgesJob.scala: OK

@@ -1,0 +1,4 @@
+258a259,261
+>     // Every violation comes from the resolver's present-section rule, not from the decoder: each
+>     // message names the section, so this test alone fails if that rule is bypassed.
+>     vs.foreach(v => assert(v.message.contains("section dynamoDb"), s"${v.path}: ${v.message}"))

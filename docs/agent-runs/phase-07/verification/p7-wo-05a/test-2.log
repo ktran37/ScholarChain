@@ -1,0 +1,31 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 1 Scala source to /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage-api/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.storage.api.StorageApiSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.api.StorageApiSpec[0m.[91mS3 layout: six prefixes, buckets from configuration, versioned keys[0m [90m0.018s[0m munit.ComparisonFailException: modules/storage-api/src/test/scala/org/scholarchain/storage/api/StorageApiSpec.scala:72
+71:      Right(s"s3://t-rag/semantic-context/researcher-profile-v1/$run/sum-v1%3A008bf4b3095db89c6a36442049b07f4c.json")
+[7m72:    )[0m
+73:    assertEquals(
+values are not the same
+[1m=> Obtained[0m
+Right(
+  value = "s3://t-rag/semantic-context/researcher-profile-v1/run-9e35908d2405e70f02d7e11b7fb56137/sum-v1%253A008bf4b3095db89c6a36442049b07f4c.json"
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+ Right(
+[91m-  value = "s3://t-rag/semantic-context/researcher-profile-v1/run-9e35908d2405e70f02d7e11b7fb56137/sum-v1%3A008bf4b3095db89c6a36442049b07f4c.json"[0m
+[92m+  value = "s3://t-rag/semantic-context/researcher-profile-v1/run-9e35908d2405e70f02d7e11b7fb56137/sum-v1%253A008bf4b3095db89c6a36442049b07f4c.json"[0m
+ )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.api.StorageApiSpec.$init$$$anonfun$5[0m[1m([0m[1mStorageApiSpec.scala[0m:[1m72[0m[1m)[0m
+[32morg.scholarchain.storage.api.StorageApiSpec[0m: finished [90m0.074s[0m
+Test run [36morg.scholarchain.storage.api.StorageApiSpec[0m finished: [91m1 failed[0m, 0 ignored, 13 total [90m0.083s[0m
+[error] Failed: Total 13, Failed 1, Errors 0, Passed 12
+[error] Failed tests:
+[error] 	org.scholarchain.storage.api.StorageApiSpec
+[error] (storageApi / Test / test) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 2 s, completed Nov 12, 2026, 2:40:18 AM

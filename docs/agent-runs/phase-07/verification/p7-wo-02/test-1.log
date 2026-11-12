@@ -1,0 +1,44 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 2 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/scala-3.3.9/test-classes ...
+[info] done compiling
+23:15:51 WARN Utils: Your hostname, Kims-MacBook-Pro.local resolves to a loopback address: 127.0.0.1; using 10.0.0.90 instead (on interface en0)
+23:15:51 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+Test run [36morg.scholarchain.spark.LoaderEdgesSpec[0m started
+[91m==> X [0m[91morg.scholarchain.spark.LoaderEdgesSpec[0m.[91mHAS_TOPIC: links on unexported works or topics, duplicates and derived links are dropped[0m [90m2.549s[0m munit.FailException: modules/spark/src/test/scala/org/scholarchain/spark/LoaderEdgesSpec.scala:94 assertion failed
+93:    // the kept links are the Hadoop records unchanged: their own provenance, never derived
+[7m94:    assert(x.workTopicLinks.collect().forall(_.provenance.runId == p.ctx.hadoopRunId))[0m
+95:    val l = p.ledger
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderEdgesSpec.$init$$$anonfun$1[0m[1m([0m[1mLoaderEdgesSpec.scala[0m:[1m94[0m[1m)[0m
+[32morg.scholarchain.spark.LoaderEdgesSpec[0m: finished [90m5.546s[0m
+Test run [36morg.scholarchain.spark.LoaderEdgesSpec[0m finished: [91m1 failed[0m, 0 ignored, 4 total [90m5.56s[0m
+23:16:05 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+Test run [36morg.scholarchain.spark.LoaderExportSpec[0m started
+[32morg.scholarchain.spark.LoaderExportSpec[0m: finished [90m31.793s[0m
+Test run [36morg.scholarchain.spark.LoaderExportSpec[0m finished: 0 failed, 0 ignored, 9 total [90m31.794s[0m
+Test run [36morg.scholarchain.spark.ExportSpec[0m started
+[91m==> X [0m[91morg.scholarchain.spark.ExportSpec[0m.[91mend to end on the minimized real copy: run manifest, load manifest, hashes, and a double run[0m [90m24.165s[0m munit.ComparisonFailException: modules/spark/src/test/scala/org/scholarchain/spark/ExportSpec.scala:212
+211:      25 + 29 + 3
+[7m212:    ) // 24 from jobs 1 to 9, 1 from job 10, 1 round trip per Parquet table (29), 1 per pass-through table (3)[0m
+213:    assertEquals(
+values are not the same
+[1m=> Obtained[0m
+106
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-57[0m
+[92m+106[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.spark.ExportSpec.$init$$$anonfun$5[0m[1m([0m[1mExportSpec.scala[0m:[1m212[0m[1m)[0m
+[32morg.scholarchain.spark.ExportSpec[0m: finished [90m39.337s[0m
+Test run [36morg.scholarchain.spark.ExportSpec[0m finished: [91m1 failed[0m, 0 ignored, 6 total [90m39.337s[0m
+[error] Failed: Total 19, Failed 2, Errors 0, Passed 17
+[error] Failed tests:
+[error] 	org.scholarchain.spark.LoaderEdgesSpec
+[error] 	org.scholarchain.spark.ExportSpec
+[error] (sparkAnalytics / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 80 s (0:01:20.0), completed Nov 11, 2026, 11:17:08 PM
+EXIT=1

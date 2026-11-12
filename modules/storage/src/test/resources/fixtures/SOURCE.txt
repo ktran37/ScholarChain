@@ -1,0 +1,66 @@
+Storage test fixtures: provenance (P7-WO-05 Part A, storage-engineer, 2026-11-12;
+refreshed in repair 03 step 3, 2026-11-12)
+
+These are byte copies (cp -p) of real pipeline outputs, read-only inputs for the storage loader
+contract tests. Nothing here was edited. Verified identical to the source with shasum -a 256 -c
+(46 of 46 files OK; source list modules/storage/target/p7-wo-05a-r3/fixture-copy.sha256 and check
+log modules/storage/target/p7-wo-05a-r3/fixture-copy-check.log, gitignored).
+
+1. p7-wo-02b/run-9e35908d2405e70f02d7e11b7fb56137/
+   Source: modules/spark/target/p7-wo-02b/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/
+   Producer: spark-engineer, P7-WO-02b (repair 03 step 2; report
+   docs/agent-runs/phase-07/agent-reports/p7-wo-02b-spark-engineer-report.md), Spark run
+   run-9e35908d2405e70f02d7e11b7fb56137, snapshot-2026-11-05, rule spark-analytics/1,
+   graph policy coauthor-v1, 109 invariants checked, 0 failures; its loader-edges
+   MENTION_MAPPING invariant includes "Work position carries externalIds(source) ==
+   sourceAuthorId" (the Work-position author-ID check the loader requires before AFFILIATED_WITH).
+   Refresh: this folder replaced p7-wo-02-r2/ (repair 02 step B, same run ID). The 22 data files
+   are byte-identical to the earlier copy (same sha256 as listed before); only the two manifests
+   changed (the run manifest's new invariant text and Parquet output hashes, the load manifest's
+   absolute paths and Parquet hashes). Earlier manifests: _load-manifest.json
+   500773632bf0e843ec853f0750190aea3a31fe23c0b500ffb9799d9d94aced76, _run-manifest.json
+   344d718c4076019fb30d8591a3c24e29d2673d0e7e447ec3dc580201e5895df2.
+   Copied: _load-manifest.json, _run-manifest.json, and for every loader-ready directory
+   (neptune/<layout>/, jsonl/<table>/) its part-* data file and its _SUCCESS marker. The hidden
+   Spark checksum markers (._SUCCESS.crc, .part-*.crc) are not copied: sbt's resource copy leaves
+   out hidden files, so the tests add them to the in-memory store explicitly (see
+   RealSampleSpec), mirroring the Spark directory layout.
+   The manifests keep the producer's absolute paths; the loader rebases every path on the
+   segment equal to the run ID.
+
+   sha256 of the data files and manifests:
+   ddf45938c772cf68139bb7c5ba7d6d9ff3ff661ede00d1733f97493c42a1a678  _load-manifest.json
+   f0fb67b65732883347237421895c09ce38d1dbd17c9b5b07f270afd4294a1d96  _run-manifest.json
+   1e869876e3b94dc75cab979f219c423a8dba00108fbe6e21d13dda6a774faa56  jsonl/affiliation-edges/part-00000.jsonl
+   d70fd945c5a0900f24a0fdef61b0018c38d2c1d1644c8f6d0eef0e139ff378b6  jsonl/bridges/part-00000.jsonl
+   4a93e98954d5ff8e65e6d2395b22875100d9f51a60a15a1594f77e696ea3b75a  jsonl/community-membership/part-00000.jsonl
+   c648d43585d9d7b45bed06acaacd96f519ac952a1b5aa84f0cad07be1301d9ed  jsonl/component-membership/part-00000.jsonl
+   bf2ba5d5541b46682286c5c7c42eb30f5577c4ecb9a989a99c4ebf5cc131c2f1  jsonl/coreness/part-00000.jsonl
+   a5b867813d0a9debd6158d78e7301204e3c477566b355576781b4c755e5b3960  jsonl/edge-support/part-00000.jsonl
+   c6a61a2577ba72b3ae238bb137d55da6deeb323612741856e6f6ee0e9d717527  jsonl/path-evidence/part-00000.jsonl
+   adb827565763f93580dc41a34d5ccf1602c43ed0facffe91c6cb2382600a610c  jsonl/researcher-metrics/part-00000.jsonl
+   fd4bfcd33dd0429c2992209336bd8e519ed44bd80c0674f46a09a60d46ce18f1  jsonl/researcher-resolution/part-00000.jsonl
+   bf24d60c27739693ba72574388fffd5a8f8f1698aa4baabc9c172d3ca29652cf  jsonl/researcher-uncertainty/part-00000.jsonl
+   5b474b7f6efb90d98c1664910a801f6a192ebbb3f1db5f8a38be8d8825fdcd06  jsonl/semantic-summaries/part-00000.jsonl
+   9055cea150acaf3c87a5a8bf4a247b998a91b9e2ca60134009a084a3b5a8f86c  jsonl/work-topic-links/part-00000.jsonl
+   5a6d5a1f3913fc563b12512d9b25f242d91e83b6b4c7fe59c880bea832adcb0b  neptune/AFFILIATED_WITH/part-00000.csv
+   797caa1bafebc6dd00978ffd13949f49f01abc6be02d686845bf174f79494e41  neptune/AUTHORED/part-00000.csv
+   eb1cdc3295292ac254e62797d58633a873757d6947858fde45fdb624d59173c3  neptune/COAUTHORED_WITH/part-00000.csv
+   914106807422667914486a74eb3a12077b8dbe202a9a16af58792590397218ec  neptune/HAS_TOPIC/part-00000.csv
+   c589f4469bf830c0bd10a8457da3b90fc448f6147bbb6952f9618e67a5d0c0c0  neptune/Institution/part-00000.csv
+   1ea83e9961b1b80bcde650a63a7ec932a4a3886432cff8d6276f7638a35da8ec  neptune/PUBLISHED_IN/part-00000.csv
+   df7dd9c32eb0b64f3bd9314fbeb270b6d8094e1452273b13a2fe1f89f3d73540  neptune/Researcher/part-00000.csv
+   5fb68ca7d20b8c873d05bbe1d5700367726712a07b95522a9d1d1d3d94d133f1  neptune/Topic/part-00000.csv
+   48222629352a9b83fb427fa2af1b2f5bd9f8f802626952f7a639a6705c36fa10  neptune/Venue/part-00000.csv
+   f68ffa204c1cf7c20fc76f1f7be1eda8d37d9c2c9d3d19a1930b3add2c87ebfc  neptune/Work/part-00000.csv
+   (The AFFILIATED_WITH sha256 equals FILE_SHA256 in the domain-engineer repair 02 step C
+   after-change.log.)
+
+2. hadoop/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650/enrichment/
+   Source: target/phase6/p4-out/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650/enrichment/
+   (the Hadoop enrichment export, a gzip-compressed Hadoop SequenceFile, input
+   "hadoop-enrichment" of the Spark run above, contentHash
+   sha256:38221ffe0b72f9e1227559a787b230791c8e505bb4a15f388aa2473c6ea89ffa, 30 records).
+   Copied: the two part files only (not the .crc markers).
+   3d6422f373651ff077755bb2ca8192c2bb444fe7b01ecab8098e2757f5614cb0  part-source-normalize-enrichment-r-00000
+   0664cda883698f6631afc8e120ac418200544da492ef5f234cc26d90bcdfee9a  part-source-normalize-enrichment-r-00001

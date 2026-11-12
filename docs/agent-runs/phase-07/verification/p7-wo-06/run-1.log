@@ -1,0 +1,55 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 2 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/tests/adversarial/target/scala-3.3.9/test-classes ...
+[info] done compiling
+08:49:35 WARN Utils: Your hostname, Kims-MacBook-Pro.local resolves to a loopback address: 127.0.0.1; using 10.0.0.90 instead (on interface en0)
+08:49:35 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+08:49:46 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+Test run [36morg.scholarchain.adversarial.storage.P7ExportToLoaderSpec[0m started
+[91m==> X [0m[91morg.scholarchain.adversarial.storage.P7ExportToLoaderSpec[0m.[91m1. every staged Neptune node and edge :ID equals the ID Spark wrote in Parquet[0m [90m21.493s[0m munit.ComparisonFailException: tests/adversarial/src/test/scala/org/scholarchain/adversarial/storage/P7ExportToLoaderSpec.scala:134
+133:      )
+[7m134:    )[0m
+135:    // every staged byte is a Spark byte: each staged file is one of the run's part files, and the
+values are not the same
+[1m=> Obtained[0m
+HashMap(
+  "AUTHORED" -> 11,
+  "Institution" -> 2,
+  "Work" -> 5,
+  "Researcher" -> 5,
+  "HAS_TOPIC" -> 3,
+  "AFFILIATED_WITH" -> 3,
+  "Topic" -> 2,
+  "PUBLISHED_IN" -> 2,
+  "COAUTHORED_WITH" -> 7,
+  "Venue" -> 1
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+ HashMap(
+[91m-  "AUTHORED" -> 10,[0m
+[92m+  "AUTHORED" -> 11,[0m
+   "Institution" -> 2,
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.adversarial.storage.P7ExportToLoaderSpec.$init$$$anonfun$1[0m[1m([0m[1mP7ExportToLoaderSpec.scala[0m:[1m134[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.adversarial.storage.P7ExportToLoaderSpec[0m.[91m3. after a PARTIAL pass, a changed table for the same run ID never reaches the graph[0m [90m0.24s[0m munit.ComparisonFailException: tests/adversarial/src/test/scala/org/scholarchain/adversarial/storage/P7ExportToLoaderSpec.scala:448
+447:    // the contract: a changed input is caught; the graph keeps what pass 1 loaded for this run
+[7m448:    assertEquals(f.graph.requests.size, requests, s"a new graph load was submitted: ${p2.status} ${p2.refusal}")[0m
+449:    assertEquals(f.graph.loaded, loaded)
+a new graph load was submitted: COMPLETED None
+[1m=> Obtained[0m
+3
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-2[0m
+[92m+3[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.adversarial.storage.P7ExportToLoaderSpec.$init$$$anonfun$18[0m[1m([0m[1mP7ExportToLoaderSpec.scala[0m:[1m448[0m[1m)[0m
+[32morg.scholarchain.adversarial.storage.P7ExportToLoaderSpec[0m: finished [90m24.571s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7ExportToLoaderSpec[0m finished: [91m2 failed[0m, 0 ignored, 18 total [90m24.577s[0m
+[error] Failed: Total 18, Failed 2, Errors 0, Passed 16
+[error] Failed tests:
+[error] 	org.scholarchain.adversarial.storage.P7ExportToLoaderSpec
+[error] (adversarial / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 29 s, completed Nov 12, 2026, 8:49:59 AM

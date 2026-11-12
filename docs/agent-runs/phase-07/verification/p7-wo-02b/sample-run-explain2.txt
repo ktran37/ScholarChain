@@ -1,0 +1,6 @@
+lineage files 57 differing after normalizing RDD ids, plan ids, LoaderEdgesJob line numbers and cache sizes: []
+load entries 79 79
+load entries differing 79 fields differing ['contentHash', 'paths'] formats ['CSV', 'JSON_LINES', 'PARQUET']
+table-digests top-level keys other than tables equal: True ['note']
+tables differing 27 fields ['contentHash'] any text table: []
+spark-metrics keys ['complete', 'groups', 'note', 'outputFiles', 'stages'] stages 970 967 groups 16 16

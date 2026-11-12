@@ -1,0 +1,52 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[success] Total time: 0 s, completed Nov 12, 2026, 9:42:17 AM
+[info] scalafmt: Formatting 2 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1/modules/storage)...
+[info] scalafmt: Formatting 1 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1/modules/storage)...
+[info] scalafmt: Reformatted 2 Scala sources
+[success] Total time: 1 s, completed Nov 12, 2026, 9:42:18 AM
+Test run [36morg.scholarchain.storage.api.StorageApiSpec[0m started
+[32morg.scholarchain.storage.api.StorageApiSpec[0m: finished [90m0.073s[0m
+Test run [36morg.scholarchain.storage.api.StorageApiSpec[0m finished: 0 failed, 0 ignored, 17 total [90m0.08s[0m
+[info] Passed: Total 17, Failed 0, Errors 0, Passed 17
+[success] Total time: 0 s, completed Nov 12, 2026, 9:42:18 AM
+[info] compiling 2 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 1 Scala source to /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.storage.load.RefusalSpec[0m started
+[32morg.scholarchain.storage.load.RefusalSpec[0m: finished [90m2.063s[0m
+Test run [36morg.scholarchain.storage.load.RefusalSpec[0m finished: 0 failed, 0 ignored, 24 total [90m2.07s[0m
+Test run [36morg.scholarchain.storage.load.DynamoLoadSpec[0m started
+[32morg.scholarchain.storage.load.DynamoLoadSpec[0m: finished [90m0.567s[0m
+Test run [36morg.scholarchain.storage.load.DynamoLoadSpec[0m finished: 0 failed, 0 ignored, 17 total [90m0.567s[0m
+Test run [36morg.scholarchain.storage.load.PortContractSpec[0m started
+[32morg.scholarchain.storage.load.PortContractSpec[0m: finished [90m0.024s[0m
+Test run [36morg.scholarchain.storage.load.PortContractSpec[0m finished: 0 failed, 0 ignored, 13 total [90m0.024s[0m
+Test run [36morg.scholarchain.storage.load.NeptuneStatusSpec[0m started
+[32morg.scholarchain.storage.load.NeptuneStatusSpec[0m: finished [90m0.965s[0m
+Test run [36morg.scholarchain.storage.load.NeptuneStatusSpec[0m finished: 0 failed, 0 ignored, 7 total [90m0.965s[0m
+Test run [36morg.scholarchain.storage.load.ActivationSpec[0m started
+[32morg.scholarchain.storage.load.ActivationSpec[0m: finished [90m1.216s[0m
+Test run [36morg.scholarchain.storage.load.ActivationSpec[0m finished: 0 failed, 0 ignored, 8 total [90m1.216s[0m
+Test run [36morg.scholarchain.storage.load.VectorLoadSpec[0m started
+[32morg.scholarchain.storage.load.VectorLoadSpec[0m: finished [90m0.678s[0m
+Test run [36morg.scholarchain.storage.load.VectorLoadSpec[0m finished: 0 failed, 0 ignored, 18 total [90m0.678s[0m
+Test run [36morg.scholarchain.storage.load.SameRunChangeSpec[0m started
+[32morg.scholarchain.storage.load.SameRunChangeSpec[0m: finished [90m1.516s[0m
+Test run [36morg.scholarchain.storage.load.SameRunChangeSpec[0m finished: 0 failed, 0 ignored, 12 total [90m1.516s[0m
+Test run [36morg.scholarchain.storage.load.LoadGuardSpec[0m started
+[32morg.scholarchain.storage.load.LoadGuardSpec[0m: finished [90m1.263s[0m
+Test run [36morg.scholarchain.storage.load.LoadGuardSpec[0m finished: 0 failed, 0 ignored, 21 total [90m1.263s[0m
+Test run [36morg.scholarchain.storage.load.SerializationSpec[0m started
+[32morg.scholarchain.storage.load.SerializationSpec[0m: finished [90m0.346s[0m
+Test run [36morg.scholarchain.storage.load.SerializationSpec[0m finished: 0 failed, 0 ignored, 4 total [90m0.346s[0m
+Test run [36morg.scholarchain.storage.load.RealSampleSpec[0m started
+[32morg.scholarchain.storage.load.RealSampleSpec[0m: finished [90m1.761s[0m
+Test run [36morg.scholarchain.storage.load.RealSampleSpec[0m finished: 0 failed, 0 ignored, 18 total [90m1.761s[0m
+[info] Passed: Total 142, Failed 0, Errors 0, Passed 142
+[success] Total time: 14 s, completed Nov 12, 2026, 9:42:32 AM
+SBT_EXIT=0

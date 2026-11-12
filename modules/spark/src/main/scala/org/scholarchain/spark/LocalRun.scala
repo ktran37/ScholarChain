@@ -15,7 +15,8 @@ import org.scholarchain.spark.jobs.*
   * or Hadoop file-system URIs (read and written with the Hadoop `FileSystem` API). Exit code 0 on
   * success, 2 on a usage, configuration or input error.
   *
-  * Writes `<output-root>/<sparkRunId>/`: one Parquet table per directory (job 11),
+  * Writes `<output-root>/<sparkRunId>/`: one Parquet table per directory (jobs 11 and 12), the
+  * loader-ready `neptune/<layout>/` CSV and `jsonl/<table>/` JSON-lines tables (job 13),
   * `_lineage/<table>.txt`, `_table-digests.json`, `_spark-metrics.json`, `_load-manifest.json`,
   * `_run-manifest.json` (`provenance.runId` equals the directory name) and `_SUCCESS`, last. An
   * existing run directory is refused: nothing is overwritten or deleted.
@@ -151,25 +152,37 @@ object AnalyticsRunner {
     val sc = spark.sparkContext
     val ctx = e.pipeline.ctx
     val ledger = e.pipeline.ledger
+    // Job 12 (Phase 7): HAS_TOPIC links and AFFILIATED_WITH edges, before the preflight, so its
+    // counters are in the manifests that the preflight checks.
+    sc.setJobGroup(LoaderEdgesJob.Job, LoaderEdgesJob.Job, false)
+    val loaderEdges = LoaderEdgesJob.run(e.pipeline, hadoop)
     sc.setJobGroup(ParquetExport.Job, ParquetExport.Job, false)
     val passThrough = PassThroughTables.specs(spark, resolution)
-    val specs = RunOutputs.tables(e) ++ passThrough.map(_._1)
+    val parquetSpecs = RunOutputs.tables(e) ++ RunOutputs.loaderEdgeTables(loaderEdges)
+    val specs = parquetSpecs ++ passThrough.map(_._1)
+    // Job 13 (Phase 7): the loader-ready CSV and JSON-lines tables, written after the Parquet.
+    val loader = LoaderExport.tables(e, loaderEdges, parquetSpecs)
     // Preflight (repair R2): validate the run manifest (inputs, disclosures, counters, invariants,
     // driver actions) and the load manifest (targets, names, schema versions) BEFORE any file is
     // written, so an invalid manifest can never leave a run directory without _SUCCESS. The
     // outputs and their hashes do not exist yet; the final manifests are validated again below.
     RunOutputs
-      .preflight(spark, e, hadoop, resolution, runDir, specs)
+      .preflight(spark, e, hadoop, resolution, runDir, specs ++ loader.map(_.spec))
       .foreach(why => throw new IllegalStateException(why))
     val parquet = specs.filter(_.format == OutputFormat.PARQUET)
-    val written =
+    val tablesWritten =
       parquet.map(s =>
         ParquetExport.write(spark, s, runDir, ctx.settings.partitions.output, ledger)
       ) ++
         passThrough.map((s, sources) => PassThrough.write(spark, s, sources, runDir, ledger))
-    written.foreach(w => ledger.counter(ParquetExport.Job, s"rows/${w.spec.name}", w.recordCount))
-    ledger.output(ParquetExport.Job, written.map(_.recordCount).sum)
-    specs.foreach(s =>
+    tablesWritten.foreach(w =>
+      ledger.counter(ParquetExport.Job, s"rows/${w.spec.name}", w.recordCount)
+    )
+    ledger.output(ParquetExport.Job, tablesWritten.map(_.recordCount).sum)
+    sc.setJobGroup(LoaderExport.Job, LoaderExport.Job, false)
+    val written =
+      tablesWritten ++ LoaderExport.writeAll(spark, e, loader, tablesWritten, runDir, ledger)
+    (specs ++ loader.map(_.spec)).foreach(s =>
       RunOutputs.writeText(spark, s"$runDir/_lineage/${s.name}.txt", s.json.toDebugString)
     )
     RunOutputs.writeText(
@@ -177,7 +190,7 @@ object AnalyticsRunner {
       s"$runDir/_table-digests.json",
       ujson.write(
         ujson.Obj(
-          "note" -> "Order-independent record digests (RecordDigest, msum-v1) of each table as read back from Parquet; equal across runs and JVMs for the same records. contentHash in the manifests is ContentHash.ofFiles over the file bytes, which can differ between JVMs (Parquet footer encoding order).",
+          "note" -> "Order-independent record digests (RecordDigest, msum-v1) of each table as read back (Parquet rows as canonical JSON; JSON-lines tables line by line; Neptune CSV tables as one header-to-value object per data record); equal across runs and JVMs for the same records. contentHash in the manifests is ContentHash.ofFiles over the file bytes, which can differ between JVMs for Parquet (footer encoding order).",
           "tables" -> ujson.Obj.from(
             written.map(w =>
               w.spec.name -> ujson.Obj(

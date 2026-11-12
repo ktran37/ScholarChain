@@ -1,0 +1,98 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 3 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/modules/core/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run org.scholarchain.core.config.ConfigSchemaSpec started
+org.scholarchain.core.config.ConfigSchemaSpec: finished 0.043s
+Test run org.scholarchain.core.config.ConfigSchemaSpec finished: 0 failed, 0 ignored, 9 total 0.052s
+Test run org.scholarchain.core.config.ConfigLoaderSpec started
+==> X org.scholarchain.core.config.ConfigLoaderSpec.an environment-only dynamoDb section reports each missing table variable by name 0.014s munit.FailException: modules/core/src/test/scala/org/scholarchain/core/config/ConfigLoaderSpec.scala:144 MISSING_FIELD at dynamoDb.entityLinkCache: required field 'entityLinkCache' is missing; MISSING_FIELD at dynamoDb.querySession: required field 'querySession' is missing; MISSING_FIELD at dynamoDb.evidenceBundle: required field 'evidenceBundle' is missing; MISSING_FIELD at dynamoDb.artifactRegistry: required field 'artifactRegistry' is missing; MISSING_FIELD at dynamoDb.researcherMetrics: required field 'researcherMetrics' is missing; MISSING_FIELD at dynamoDb.researcherResolution: required field 'researcherResolution' is missing; MISSING_FIELD at dynamoDb.researcherUncertainty: required field 'researcherUncertainty' is missing; MISSING_FIELD at dynamoDb.componentMembership: required field 'componentMembership' is missing; MISSING_FIELD at dynamoDb.communityMembership: required field 'communityMembership' is missing; MISSING_FIELD at dynamoDb.bridges: required field 'bridges' is missing; MISSING_FIELD at dynamoDb.coreness: required field 'coreness' is missing; MISSING_FIELD at dynamoDb.pathEvidence: required field 'pathEvidence' is missing; MISSING_FIELD at dynamoDb.edgeSupport: required field 'edgeSupport' is missing; MISSING_FIELD at dynamoDb.affiliationEdges: required field 'affiliationEdges' is missing; MISSING_FIELD at dynamoDb.workTopicLinks: required field 'workTopicLinks' is missing
+143:      vs.mkString("; ")
+144:    )
+145:  }
+    at munit.FunSuite.assert(FunSuite.scala:12)
+    at org.scholarchain.core.config.ConfigLoaderSpec.$init$$$anonfun$10(ConfigLoaderSpec.scala:144)
+org.scholarchain.core.config.ConfigLoaderSpec: finished 0.089s
+Test run org.scholarchain.core.config.ConfigLoaderSpec finished: 1 failed, 0 ignored, 14 total 0.089s
+Test run org.scholarchain.core.config.EvidenceLimitConfigSpec started
+org.scholarchain.core.config.EvidenceLimitConfigSpec: finished 0.012s
+Test run org.scholarchain.core.config.EvidenceLimitConfigSpec finished: 0 failed, 0 ignored, 8 total 0.012s
+Test run org.scholarchain.core.config.StorageLoadConfigSpec started
+==> X org.scholarchain.core.config.StorageLoadConfigSpec.a present dynamoDb section must name every table: one MISSING_FIELD per absent name 0.002s munit.FailException: modules/core/src/test/scala/org/scholarchain/core/config/StorageLoadConfigSpec.scala:249 required field 'coreness' is missing
+248:    assertEquals(vs.map(v => (v.code, v.path)), Vector((MISSING_FIELD, "dynamoDb.coreness")))
+249:    assert(vs.head.message.contains("SCHOLARCHAIN_DYNAMO_DB_CORENESS"), vs.head.message)
+250:    assert(vs.head.message.contains("section dynamoDb"), vs.head.message)
+    at munit.FunSuite.assert(FunSuite.scala:12)
+    at org.scholarchain.core.config.StorageLoadConfigSpec.$init$$$anonfun$11(StorageLoadConfigSpec.scala:249)
+==> X org.scholarchain.core.config.StorageLoadConfigSpec.a null leaf in a present dynamoDb section counts as missing 0.0s munit.FailException: modules/core/src/test/scala/org/scholarchain/core/config/StorageLoadConfigSpec.scala:30 expected MISSING_FIELD at 'dynamoDb.bridges', got: INVALID_VALUE at dynamoDb.bridges: must be a DynamoDB table name: 3 to 255 letters, digits, underscores, dots, or hyphens
+29:      s"expected $code at '$path', got: ${vs.mkString("; ")}"
+30:    )
+31:    vs
+    at munit.FunSuite.assert(FunSuite.scala:12)
+    at org.scholarchain.core.config.StorageLoadConfigSpec.rejects(StorageLoadConfigSpec.scala:30)
+    at org.scholarchain.core.config.StorageLoadConfigSpec.$init$$$anonfun$13(StorageLoadConfigSpec.scala:262)
+==> X org.scholarchain.core.config.StorageLoadConfigSpec.the sixteen DynamoDB table names must be distinct 0.001s munit.FailException: modules/core/src/test/scala/org/scholarchain/core/config/StorageLoadConfigSpec.scala:23 expected violations, got: Right(ScholarChainConfig(config-v1,ApplicationConfig(dev,us-east-1,123456789012),StorageConfig(example-raw,example-curated,example-graph,example-rag,Some(example-reports),Some(example-logs)),NeptuneConfig(neptune.example.invalid,8182,5000,Some(arn:aws:iam::123456789012:role/example-neptune-loader)),S3VectorsConfig(example-vectors,S3VectorsIndexes(researcher-profile-v1,collaboration-community-v1,paper-abstract-v1,collaboration-path-v1,topic-institution-summary-v1),Some(1024),Some(cosine)),EntityResolutionConfig(er-v1,0.93,0.35,0.65,0.93,64),GraphConfig(coauthor-v1,Vector(TimeWindow(2000,2005), TimeWindow(2006,2010))),BridgeConfig(approxBetweenness,64,10,42),RetrievalConfig(100,50,12000,fusion-v1),ModelsConfig(example-embedding-model,example-synthesis-model,example-verification-model),OperationsConfig(15000,2,8),SecretsConfig(modelEndpointSecretId=<set>, openSearchSecretId=<set>),Some(DynamoDbConfig(example-run-ledger,example-entity-link-cache,example-query-session,example-evidence-bundle,example-artifact-registry,example-researcher-metrics,example-researcher-resolution,example-researcher-uncertainty,example-component-membership,example-community-membership,example-bridges,example-coreness,example-path-evidence,example-edge-support,example-affiliation-edges,example-run-ledger))))
+22:  private def violations(r: Either[Vector[Violation], ScholarChainConfig]): Vector[Violation] =
+23:    r.left.getOrElse(fail(s"expected violations, got: $r"))
+24:
+    at munit.Assertions.fail(Assertions.scala:297)
+    at munit.Assertions.fail$(Assertions.scala:20)
+    at munit.FunSuite.fail(FunSuite.scala:12)
+    at org.scholarchain.core.config.StorageLoadConfigSpec.violations$$anonfun$1(StorageLoadConfigSpec.scala:23)
+    at scala.util.Either$LeftProjection.getOrElse(Either.scala:570)
+    at org.scholarchain.core.config.StorageLoadConfigSpec.violations(StorageLoadConfigSpec.scala:23)
+    at org.scholarchain.core.config.StorageLoadConfigSpec.rejects(StorageLoadConfigSpec.scala:26)
+    at org.scholarchain.core.config.StorageLoadConfigSpec.$init$$$anonfun$18(StorageLoadConfigSpec.scala:319)
+==> X org.scholarchain.core.config.StorageLoadConfigSpec.s3Vectors.distanceMetric accepts cosine only 0.007s munit.ComparisonFailException: modules/core/src/test/scala/org/scholarchain/core/config/StorageLoadConfigSpec.scala:396
+395:  test("s3Vectors.distanceMetric accepts cosine only") {
+396:    assertEquals(S3VectorsConfig.SupportedDistanceMetrics, Vector("cosine"))
+397:    Seq("euclidean", "COSINE", "Cosine", "dotProduct", "", " cosine").foreach { m =>
+values are not the same
+=> Obtained
+Vector(
+  "cosine",
+  "euclidean"
+)
+=> Diff (- expected, + obtained)
+ Vector(
+-  "cosine"
++  "cosine",
++  "euclidean"
+ )
+    at munit.FunSuite.assertEquals(FunSuite.scala:12)
+    at org.scholarchain.core.config.StorageLoadConfigSpec.$init$$$anonfun$23(StorageLoadConfigSpec.scala:396)
+==> X org.scholarchain.core.config.StorageLoadConfigSpec.reportsBucket and logsBucket are optional, independent, and follow the bucket rules 0.001s munit.FailException: modules/core/src/test/scala/org/scholarchain/core/config/StorageLoadConfigSpec.scala:23 expected violations, got: Right(ScholarChainConfig(config-v1,ApplicationConfig(dev,us-east-1,123456789012),StorageConfig(example-raw,example-curated,example-graph,example-rag,Some(ab),Some(example-logs)),NeptuneConfig(neptune.example.invalid,8182,5000,Some(arn:aws:iam::123456789012:role/example-neptune-loader)),S3VectorsConfig(example-vectors,S3VectorsIndexes(researcher-profile-v1,collaboration-community-v1,paper-abstract-v1,collaboration-path-v1,topic-institution-summary-v1),Some(1024),Some(cosine)),EntityResolutionConfig(er-v1,0.93,0.35,0.65,0.93,64),GraphConfig(coauthor-v1,Vector(TimeWindow(2000,2005), TimeWindow(2006,2010))),BridgeConfig(approxBetweenness,64,10,42),RetrievalConfig(100,50,12000,fusion-v1),ModelsConfig(example-embedding-model,example-synthesis-model,example-verification-model),OperationsConfig(15000,2,8),SecretsConfig(modelEndpointSecretId=<set>, openSearchSecretId=<set>),Some(DynamoDbConfig(example-run-ledger,example-entity-link-cache,example-query-session,example-evidence-bundle,example-artifact-registry,example-researcher-metrics,example-researcher-resolution,example-researcher-uncertainty,example-component-membership,example-community-membership,example-bridges,example-coreness,example-path-evidence,example-edge-support,example-affiliation-edges,example-work-topic-links))))
+22:  private def violations(r: Either[Vector[Violation], ScholarChainConfig]): Vector[Violation] =
+23:    r.left.getOrElse(fail(s"expected violations, got: $r"))
+24:
+    at munit.Assertions.fail(Assertions.scala:297)
+    at munit.Assertions.fail$(Assertions.scala:20)
+    at munit.FunSuite.fail(FunSuite.scala:12)
+    at org.scholarchain.core.config.StorageLoadConfigSpec.violations$$anonfun$1(StorageLoadConfigSpec.scala:23)
+    at scala.util.Either$LeftProjection.getOrElse(Either.scala:570)
+    at org.scholarchain.core.config.StorageLoadConfigSpec.violations(StorageLoadConfigSpec.scala:23)
+    at org.scholarchain.core.config.StorageLoadConfigSpec.rejects(StorageLoadConfigSpec.scala:26)
+    at org.scholarchain.core.config.StorageLoadConfigSpec.$init$$$anonfun$25$$anonfun$5(StorageLoadConfigSpec.scala:432)
+    at scala.collection.immutable.List.foreach(List.scala:323)
+    at org.scholarchain.core.config.StorageLoadConfigSpec.$init$$$anonfun$25(StorageLoadConfigSpec.scala:431)
+org.scholarchain.core.config.StorageLoadConfigSpec: finished 0.071s
+Test run org.scholarchain.core.config.StorageLoadConfigSpec finished: 5 failed, 0 ignored, 26 total 0.071s
+Test run org.scholarchain.core.config.HoconDocumentParserSpec started
+org.scholarchain.core.config.HoconDocumentParserSpec: finished 0.096s
+Test run org.scholarchain.core.config.HoconDocumentParserSpec finished: 0 failed, 0 ignored, 44 total 0.096s
+Test run org.scholarchain.core.config.SparkAnalyticsConfigSpec started
+org.scholarchain.core.config.SparkAnalyticsConfigSpec: finished 0.018s
+Test run org.scholarchain.core.config.SparkAnalyticsConfigSpec finished: 0 failed, 0 ignored, 17 total 0.018s
+Test run org.scholarchain.core.config.ConfigResolverSpec started
+org.scholarchain.core.config.ConfigResolverSpec: finished 0.042s
+Test run org.scholarchain.core.config.ConfigResolverSpec finished: 0 failed, 0 ignored, 49 total 0.042s
+[error] Failed: Total 167, Failed 6, Errors 0, Passed 161
+[error] Failed tests:
+[error] 	org.scholarchain.core.config.ConfigLoaderSpec
+[error] 	org.scholarchain.core.config.StorageLoadConfigSpec
+[error] (core / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 5 s, completed Nov 12, 2026, 3:18:39 AM
+SBT_EXIT=1

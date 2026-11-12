@@ -21,7 +21,9 @@ object GraphNode {
   * `COAUTHORED_WITH` is undirected: `fromId` and `toId` are researcher IDs in canonical pair order,
   * and `properties` must carry `jointPublicationCount`, `firstCollaborationYear`,
   * `lastCollaborationYear`, and either `representativeWorkIds` (comma-separated work IDs) or
-  * `representativeWorkIdsRef` (a stable pointer to them).
+  * `representativeWorkIdsRef` (a stable pointer to them; for a coauthor edge
+  * `EdgeSupportRecord.pointer(edgeId)`, the value of the Neptune CSV column of the same name in
+  * `NeptuneCsv.CoauthoredWithEdges`).
   *
   * @param sourceEvidence
   *   keys of the evidence the edge derives from (work IDs, evidence IDs, or pointers); at least one

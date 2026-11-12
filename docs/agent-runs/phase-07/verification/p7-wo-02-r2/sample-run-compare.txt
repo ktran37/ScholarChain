@@ -1,0 +1,109 @@
+== 1. Phase 6 record digests ==
+phase6 tables (r11): 32 (gate-r4): 32 new run tables: 57
+differ vs r11: []
+differ vs gate-r4: []
+published-in msum-v1:68:49bb7c5a91a224f29e6cefac7ef46223 msum-v1:68:49bb7c5a91a224f29e6cefac7ef46223
+
+== 2. run manifest: job 12 counters, invariants, load entries ==
+runId run-9e35908d2405e70f02d7e11b7fb56137 configHash sha256:8cca54b54397b3deb34ce06f2fa4e71bec3982df7e498fa5e0207a985b6764b3
+loader-edges input 150 output 170
+  dropped {"POLICY/ENRICHMENT_AUTHOR_UNMATCHED": 22}
+  affiliatedWith = 50
+  affiliatedWith/AUTHOR_ENRICHMENT = 50
+  affiliatedWith/join/CANONICAL_ID = 23
+  affiliatedWith/join/MENTION_MAPPING = 27
+  affiliatedWith/mentionMappingChecked = 27
+  authorMentions = 8
+  authorMentions/MAPPED = 6
+  authorMentions/NOT_LINKED = 2
+  authorsJoined = 8
+  authorsJoined/basis/CANONICAL_ID = 4
+  authorsJoined/basis/MENTION_MAPPING = 4
+  authorsJoined/canonical = 2
+  authorsJoined/canonical+mentionMapping = 2
+  authorsJoined/mentionMapping = 4
+  enrichmentAuthors = 30
+  hasTopic = 120
+  hasTopic/moved = 0
+  hasTopic/movedDuplicates = 0
+  hasTopic/movedExported = 0
+  institutionReferences = 50
+  institutions/direct = 50
+  records/enrichment = 30
+  records/work-topic-links = 120
+ruleVersions loaderEdges: spark-loader-edges/2
+invariants checked 109 failures []
+  job12 invariant: {'invariant': 'one exported work-topic link per HAS_TOPIC :ID', 'violations': 0}
+  job12 invariant: {'invariant': 'HAS_TOPIC work is the representative record of its work', 'violations': 0}
+  job12 invariant: {'invariant': 'one AFFILIATED_WITH edge per edge ID', 'violations': 0}
+  job12 invariant: {'invariant': 'AFFILIATED_WITH points to an exported researcher and institution', 'violations': 0}
+  job12 invariant: {'invariant': 'AFFILIATED_WITH AUTHOR_ENRICHMENT edge records its join basis', 'violations': 0}
+  job12 invariant: {'invariant': "AFFILIATED_WITH MENTION_MAPPING: joinMentionId has an AUTHORED row from the researcher, job 1 mapped it LINKED through joinLinkId, and joinDecisionIds are that link's ACCEPTED decisions", 'violations': 0}
+load entries 79 [(('DYNAMODB', 'JSON_LINES'), 11), (('DYNAMODB', 'PARQUET'), 11), (('NEPTUNE', 'CSV'), 10), (('NEPTUNE', 'PARQUET'), 10), (('S3', 'JSON_LINES'), 3), (('S3', 'PARQUET'), 32), (('S3_VECTORS', 'JSON_LINES'), 1), (('S3_VECTORS', 'PARQUET'), 1)]
+  NEPTUNE    PARQUET    HAS_TOPIC            count=120 hash=sha256:8166f09b2ac71cd9
+  NEPTUNE    PARQUET    AFFILIATED_WITH      count=50 hash=sha256:5a3b3df910a46222
+  DYNAMODB   PARQUET    affiliation-edges    count=50 hash=sha256:5a3b3df910a46222
+  DYNAMODB   PARQUET    work-topic-links     count=120 hash=sha256:8166f09b2ac71cd9
+  NEPTUNE    CSV        HAS_TOPIC            count=120 hash=sha256:4e0fe4e3663b495b
+  NEPTUNE    CSV        AFFILIATED_WITH      count=50 hash=sha256:68e576cfe00b1f2b
+  DYNAMODB   JSON_LINES affiliation-edges    count=50 hash=sha256:36c3b3140e632729
+  DYNAMODB   JSON_LINES work-topic-links     count=120 hash=sha256:0292f387f171c2d0
+  S3         PARQUET    work-topic-links     count=120 hash=sha256:8166f09b2ac71cd9
+  S3         PARQUET    affiliation-edges    count=50 hash=sha256:5a3b3df910a46222
+  S3         PARQUET    loader-drop-records  count=22 hash=sha256:8d57cb53563b798c
+limitation: ['HAS_TOPIC and AFFILIATED_WITH (job 12): 120 of 120 work-topic link(s) are exported (links on unexported works or topics, derived or duplicate links are dropped and counted; 0 link(s) on non-representative records of merged works moved to the representative work, 0 of them dropped as duplicates). 8 of 30 enrichment author(s) join exactly one researcher through graph-backed identity only (recorded basis CANONICAL_ID 4, MENTION_MAPPING 4; a mention mapping is a job 1 LINKED position with its AUTHORED row; 6 of 8 graph position(s) carrying an enrichment author ID give one, links on records that are not Work nodes are never used); 22 are unmatched and 0 ambiguous (dropped and counted), so researchers without such a decision have no AFFILIATED_WITH edge. 50 AFFILIATED_WITH edge(s), 0 of them from CanonicalResearcher.affiliationIds (job 1 fills none). Affiliation years are the years the source lists, not intervals.']
+
+== 3. determinism (run 1 vs run 2) ==
+tables 57 57 same names True
+recordDigest differs: []
+loader tables 22 contentHash differs: []
+other tables 35 with differing contentHash: ['affiliation-edges', 'authored', 'bridges', 'coauthor-edges', 'collaboration-stats', 'communities', 'community-matches', 'community-membership', 'component-membership', 'component-summaries', 'components', 'coreness', 'distance-estimates', 'edge-support', 'institutions', 'loader-drop-records', 'path-evidence', 'published-in', 'researcher-metrics', 'researcher-resolution', 'researcher-uncertainty', 'researchers', 'semantic-summaries', 'temporal-changes', 'topics', 'venues', 'window-summaries', 'work-resolution', 'work-topic-links', 'works']
+run manifest leaf fields differing after masking the output root: 30
+  outputs[0].contentHash: sha256:faa0d5855f7346e97b4c2cd84f0 | sha256:70a860b495821159640345fb6d2
+  outputs[10].contentHash: sha256:a0b10997946ae0bda4af8f100ff | sha256:6cc6ae139f1dec4be07aedb440a
+  outputs[11].contentHash: sha256:1a170c7584952a89380dfcbed35 | sha256:d42ae6b03ee69630f609e410443
+  outputs[12].contentHash: sha256:384bf60136840abcfdbb489f5ed | sha256:d25dda3d71890ce673c9ad07b71
+  outputs[13].contentHash: sha256:45651912eb837634dc43454e3bc | sha256:495fe1813093c9b387360780ce8
+  outputs[14].contentHash: sha256:291d851689b1fbf235182bf75b7 | sha256:952e837d26dbd95c6c692553fb1
+  outputs[15].contentHash: sha256:300a5d906871fc28c6b1fa8f3b5 | sha256:a177b3a7fe135aa03c365015e9b
+  outputs[16].contentHash: sha256:9996466e64224160a93a599bef0 | sha256:4d844ebb27d623800269c3211dd
+  outputs[17].contentHash: sha256:2c1263ad92bffce8e086e1a5d1d | sha256:3ae401a0cf3f9d6db398e6782df
+  outputs[18].contentHash: sha256:d128b2f8bd1663634dc84b0a888 | sha256:c63e4cff36420ff25457ee74acf
+  outputs[19].contentHash: sha256:a2c9479da6e2d74feebfdc14c73 | sha256:65d4b89dab0553bd585a9de5b0e
+  outputs[1].contentHash: sha256:010558b4997ab32a401818bcce7 | sha256:ca780dc8759740abe2662054d3b
+  outputs[20].contentHash: sha256:5ff1a258d92e46b808af5260f1b | sha256:00e7e1ceb28290a352fd23345e4
+  outputs[22].contentHash: sha256:7ee716b27185072df058cb6833a | sha256:0880b3a4f9b37d3a98a5366b72e
+  outputs[23].contentHash: sha256:fabc9d10d4a3be9f409a20eacea | sha256:830a2320c10ebc55481d56bdc0f
+  outputs[24].contentHash: sha256:68d0500ec44c564819b4680c04f | sha256:910519abd72f0c8d25f2d18f439
+  outputs[25].contentHash: sha256:f7befd568ddfcf8202da13f9465 | sha256:682cdd6993dba1359efdb208b83
+  outputs[26].contentHash: sha256:dc7bf475dc669be9fe45fe0648c | sha256:61def0fc0873c4685bf5edd20b9
+  outputs[27].contentHash: sha256:92b64044c364b7d2692645eb951 | sha256:0eeff27fd38c6daa78db180c13e
+  outputs[29].contentHash: sha256:8166f09b2ac71cd9ee71324831b | sha256:6d81ad8c50e9ad48c2594df582d
+  outputs[2].contentHash: sha256:39b3b3162e8fc67800f22715975 | sha256:a7a10c7e5eec8faac0023d202df
+  outputs[30].contentHash: sha256:5a3b3df910a46222e85605ef8a8 | sha256:dac4fe5bb0fd759b6bf10b0ab0a
+  outputs[31].contentHash: sha256:8d57cb53563b798c4396677c3b3 | sha256:4beb8d751519904cb67e5530da3
+  outputs[3].contentHash: sha256:52fa353697a4015d9b192f3e71a | sha256:a4b52268e51c1e9c534e400e384
+  outputs[4].contentHash: sha256:e7191cd4eb90afe76e0ffe9528a | sha256:5e403e6edf3dbccb36be537aa38
+  outputs[5].contentHash: sha256:9e71130f2c35a80598a892722d2 | sha256:7fc43066629b3fecc4f82817999
+  outputs[6].contentHash: sha256:baa734f65e5c40e7558c25b1efb | sha256:d41c4282a8abb1514235a0b38b8
+  outputs[7].contentHash: sha256:7f3e2fc1bd28140b8fdc5d96847 | sha256:13e700d8cd25b7c6c09fd963202
+  outputs[8].contentHash: sha256:79d57b1513c6e8a569ac8fd398f | sha256:3585ae243db2f7cc9aa21426d5e
+  outputs[9].contentHash: sha256:cc2bf32cb7e9b27170243b16e63 | sha256:68e457de9c25a4675e60cdfa79b
+by field kind: {'outputs[*].contentHash': 30}
+outputs whose contentHash differs: 30 {'PARQUET': 30} ['affiliation-edges', 'authored', 'bridges', 'coauthor-edges', 'collaboration-stats', 'communities', 'community-matches', 'community-membership', 'component-membership', 'component-summaries', 'components', 'coreness', 'distance-estimates', 'edge-support', 'institutions', 'loader-drop-records', 'path-evidence', 'published-in', 'researcher-metrics', 'researcher-resolution', 'researcher-uncertainty', 'researchers', 'semantic-summaries', 'temporal-changes', 'topics', 'venues', 'window-summaries', 'work-resolution', 'work-topic-links', 'works']
+
+== 4. independent CSV checks ==
+AFFILIATED_WITH rows 50 files 1 unique :ID True
+researcherJoin values {'CANONICAL_ID': 23, 'MENTION_MAPPING': 27}
+resolver: ACCEPTED identity decisions 369 identity links 464
+MENTION_MAPPING rows 27: AUTHORED row (mentionId, :START_ID); LINKED link to :START_ID; decisions = the link's ACCEPTED decisions. CANONICAL_ID rows: :START_ID = openalex:<sourceAuthorId>, no join fields. Failing rows: []
+JSON-lines join fields == CSV: True
+distinct researchers 8 institutions 39
+authors joined 8 basis per author {'CANONICAL_ID': 4, 'MENTION_MAPPING': 4} one researcher, one basis, one mention per author: True
+HAS_TOPIC rows 120 == work-topic-links (work, topic, source): True
+
+== 5. P7-WO-02 run (rule version 1) vs this run (version 2) ==
+old authors 19 new authors 8 kept 8 no longer joined ['A5016813457', 'A5027087200', 'A5029730419', 'A5031161187', 'A5036528695', 'A5052069851', 'A5052750765', 'A5053598579', 'A5100705849', 'A5101834031', 'A5159294425'] newly joined []
+old edges 142 new edges 50 edge IDs in both 50
+kept authors reach the same researcher as before: True
+tables with a different recordDigest vs the P7-WO-02 run: ['affiliation-edges', 'jsonl/affiliation-edges', 'loader-drop-records', 'neptune/AFFILIATED_WITH']

@@ -1,0 +1,34 @@
+:ID,:LABEL,name:String,normalizedName:String,runId:String
+dblp-venue:conf/dac,Venue,DAC,dac,run-b0a79192d40ed5333bdd078e11be8650
+dblp-venue:reference/vision,Venue,"Computer Vision, A Reference Guide",computer vision a reference guide,run-b0a79192d40ed5333bdd078e11be8650
+dblp-venue:series/sapere,Venue,PT-AI,pt ai,run-b0a79192d40ed5333bdd078e11be8650
+dblp-venue:series/sfsc,Venue,Production Engineering and Management under Fuzziness,production engineering and management under fuzziness,run-b0a79192d40ed5333bdd078e11be8650
+dblp-venue:series/synthesis,Venue,MATLAB Software for the Code Excited Linear Prediction Algorithm,matlab software for the code excited linear prediction algorithm,run-b0a79192d40ed5333bdd078e11be8650
+openalex:S4210231368,Venue,ACM/IEEE Design Automation Conference (DAC),acm ieee design automation conference dac,run-b0a79192d40ed5333bdd078e11be8650
+venue-v1:083c638a64fc82b1ed3f61cc631c5540,Venue,Proceedings of the 35th annual conference on Design automation conference  - DAC '98,proceedings of the 35th annual conference on design automation conference dac 98,run-b0a79192d40ed5333bdd078e11be8650
+venue-v1:08d0d59e227989b65c8d9aefc0a87198,Venue,2025 62nd ACM/IEEE Design Automation Conference (DAC),2025 62nd acm ieee design automation conference dac,run-b0a79192d40ed5333bdd078e11be8650
+venue-v1:0c083879772114fe014281a707b19042,Venue,Proceedings of the 33rd annual conference on Design automation conference  - DAC '96,proceedings of the 33rd annual conference on design automation conference dac 96,run-b0a79192d40ed5333bdd078e11be8650
+venue-v1:0c49bc9e5f1837ec92eb7fcfadb0ae2a,Venue,Proceedings of the 32nd ACM/IEEE conference on Design automation conference  - DAC '95,proceedings of the 32nd acm ieee conference on design automation conference dac 95,run-b0a79192d40ed5333bdd078e11be8650
+venue-v1:19730920d530a63ad76c497504d50350,Venue,Proceedings of the 63rd ACM/IEEE Design Automation Conference,proceedings of the 63rd acm ieee design automation conference,run-b0a79192d40ed5333bdd078e11be8650
+venue-v1:2832c9ee6c5ba4318b0d962c5ca2314e,Venue,Proceedings of the 46th Annual Design Automation Conference,proceedings of the 46th annual design automation conference,run-b0a79192d40ed5333bdd078e11be8650
+venue-v1:2e6cf5e897b24ddfd05c9182632a7332,Venue,Proceedings of the 31st annual conference on Design automation conference  - DAC '94,proceedings of the 31st annual conference on design automation conference dac 94,run-b0a79192d40ed5333bdd078e11be8650
+venue-v1:302ae170980a51fb75c470385568bc70,Venue,Proceedings of the 54th Annual Design Automation Conference 2017,proceedings of the 54th annual design automation conference 2017,run-b0a79192d40ed5333bdd078e11be8650
+venue-v1:4160222b9d2f01b8d73786eb808ebf21,Venue,Proceedings of the SHARE design automation workshop on   - DAC '64,proceedings of the share design automation workshop on dac 64,run-b0a79192d40ed5333bdd078e11be8650
+venue-v1:49ed0c0abc09bf8ab66de7123604af48,Venue,Proceedings of the 36th annual ACM/IEEE Design Automation Conference,proceedings of the 36th annual acm ieee design automation conference,run-b0a79192d40ed5333bdd078e11be8650
+venue-v1:66cfe652d93428c8bbd54a7e22450cee,Venue,2020 57th ACM/IEEE Design Automation Conference (DAC),2020 57th acm ieee design automation conference dac,run-b0a79192d40ed5333bdd078e11be8650
+venue-v1:6b6d50a74ed5e0dc148fc77b5728ce63,Venue,Proceedings of a Synthetic Conference,proceedings of a synthetic conference,run-b0a79192d40ed5333bdd078e11be8650
+venue-v1:72cceecca30623661911d2ca39bc034e,Venue,Proceedings of the 41st annual Design Automation Conference,proceedings of the 41st annual design automation conference,run-b0a79192d40ed5333bdd078e11be8650
+venue-v1:7343789e3975279b1c4a5f560392f6ac,Venue,2023 60th ACM/IEEE Design Automation Conference (DAC),2023 60th acm ieee design automation conference dac,run-b0a79192d40ed5333bdd078e11be8650
+venue-v1:7c68d86bc63b5ce30a028770549f1f74,Venue,Journal of Synthetic Examples,journal of synthetic examples,run-b0a79192d40ed5333bdd078e11be8650
+venue-v1:7cf4643cc4cce0f16dc322eff9d937b0,Venue,Proceedings of the seventeenth design automation conference on Design automation  - DAC '80,proceedings of the seventeenth design automation conference on design automation dac 80,run-b0a79192d40ed5333bdd078e11be8650
+venue-v1:9bf5f5e96b61aa8b084a5a8965f2b26f,Venue,Proceedings of the 42nd annual conference on Design automation  - DAC '05,proceedings of the 42nd annual conference on design automation dac 05,run-b0a79192d40ed5333bdd078e11be8650
+venue-v1:a54efa52ecdf0501b706334336496948,Venue,Proceedings of the 56th Annual Design Automation Conference 2019,proceedings of the 56th annual design automation conference 2019,run-b0a79192d40ed5333bdd078e11be8650
+venue-v1:a593ce36694c95731c3dbc362a86bb4c,Venue,Proceedings of the 37th conference on Design automation  - DAC '00,proceedings of the 37th conference on design automation dac 00,run-b0a79192d40ed5333bdd078e11be8650
+venue-v1:baa6bb453307f342ce09ca3f3427ecff,Venue,Proceedings of the 23rd ACM/IEEE conference on Design automation  - DAC '86,proceedings of the 23rd acm ieee conference on design automation dac 86,run-b0a79192d40ed5333bdd078e11be8650
+venue-v1:ce6a853142bcb95386da607242cce1cc,Venue,Proceedings of the 34th annual conference on Design automation conference  - DAC '97,proceedings of the 34th annual conference on design automation conference dac 97,run-b0a79192d40ed5333bdd078e11be8650
+venue-v1:d969f93abf5aeb58900b1e9305d81153,Venue,Proceedings of the 61st ACM/IEEE Design Automation Conference,proceedings of the 61st acm ieee design automation conference,run-b0a79192d40ed5333bdd078e11be8650
+venue-v1:da8033a84640a1a0a440513c0a27d44f,Venue,2021 58th ACM/IEEE Design Automation Conference (DAC),2021 58th acm ieee design automation conference dac,run-b0a79192d40ed5333bdd078e11be8650
+venue-v1:e77d33bd8667a17ca6f819b0fa936b03,Venue,Proceedings of the 49th Annual Design Automation Conference,proceedings of the 49th annual design automation conference,run-b0a79192d40ed5333bdd078e11be8650
+venue-v1:e7d88957bd5af6b9adc72a457e377a15,Venue,Proceedings of the 59th ACM/IEEE Design Automation Conference,proceedings of the 59th acm ieee design automation conference,run-b0a79192d40ed5333bdd078e11be8650
+venue-v1:ea9dffc3ebb357489feb79794fe03058,Venue,Proceedings of the nineteenth design automation conference on   - DAC '82,proceedings of the nineteenth design automation conference on dac 82,run-b0a79192d40ed5333bdd078e11be8650
+venue-v1:f070530ad7b08c82e55e8c814b60fc6a,Venue,Proceedings of the 40th annual Design Automation Conference,proceedings of the 40th annual design automation conference,run-b0a79192d40ed5333bdd078e11be8650

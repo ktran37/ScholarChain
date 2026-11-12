@@ -1,0 +1,2 @@
+ec7eff6b9eac258eb6b2d1e2106c561677509e62da7e544522bfb4a9f71240ad  src/main/scala/org/scholarchain/spark/jobs/LoaderEdgesJob.scala
+a52b1586d6bb4a583e96065d86006eef6893f4fcfd18b7a17b5b85d7595ff522  src/test/scala/org/scholarchain/spark/LoaderEdgesSpec.scala

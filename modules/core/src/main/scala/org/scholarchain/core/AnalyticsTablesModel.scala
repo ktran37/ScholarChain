@@ -199,7 +199,8 @@ object EdgeSupportRecord {
   given rw: ScholarPickler.ReadWriter[EdgeSupportRecord] = ScholarPickler.macroRW
 
   /** The stable pointer to the full support set of one edge: `edge-support/<edgeId>` (the value of
-    * the `COAUTHORED_WITH` property `representativeWorkIdsRef`; Spark `Keys.supportPointer`).
+    * the `COAUTHORED_WITH` property `representativeWorkIdsRef`, both on a `GraphEdge` and in the
+    * Neptune CSV layout `NeptuneCsv.CoauthoredWithEdges`; Spark `Keys.supportPointer`).
     */
   def pointer(edgeId: String): String = s"edge-support/$edgeId"
 

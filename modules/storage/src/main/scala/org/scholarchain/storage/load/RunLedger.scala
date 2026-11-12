@@ -1,0 +1,315 @@
+package org.scholarchain.storage.load
+
+import java.time.Instant
+
+import org.scholarchain.storage.api.*
+import org.scholarchain.storage.api.schema.Tables
+
+/** One RunLedger item: the state of one load step of one run. The run step also carries the load
+  * lease (`leaseOwner`, `leaseExpiresAt` in epoch seconds) while a loader holds it.
+  */
+final case class LedgerEntry(
+    runId: String,
+    step: String,
+    status: String,
+    version: Long,
+    contentHash: String,
+    detail: String,
+    loadId: Option[String],
+    leaseOwner: Option[String] = None,
+    leaseExpiresAt: Option[Long] = None
+)
+
+/** The RunLedger table (`Tables.RunLedger`: partition `runId`, sort `step`).
+  *
+  * Write rules: a step is created with `IfAbsent` (version 1); a change is `IfVersion(version)` and
+  * writes `version + 1`, so two writers cannot both move a step; `COMPLETED` is terminal for entry
+  * steps and the run step (`record` refuses a different hash for a completed step, but only when it
+  * is called; see the content binding below); recording the same state again writes nothing.
+  * `updatedAt` comes from the settings' clock and is not part of the comparison. Every read is
+  * strongly consistent (`KeyValueStore` contract).
+  *
+  * One loader at a time (review round 8 finding 4): the run step holds a lease. `acquire` creates
+  * the run step with `IfAbsent`, or takes over one whose lease is free, expired, or already its own
+  * with `IfVersion`; a lease held by another loader and not expired, or a lost condition race, is a
+  * refusal (`LOAD_IN_PROGRESS_ELSEWHERE`) and the loader stops before any write. The holder renews
+  * the lease with `IfVersion` before each write phase, and `release` records the outcome and frees
+  * the lease with `IfVersion`; a failed renew or release (another loader took over after expiry) is
+  * `LEASE_LOST` and the holder stops writing. Entry and Neptune steps are written only by the lease
+  * holder.
+  *
+  * Every read and put (`get`, `record`, `acquire`, `renew`, `release`) is retried on transient
+  * errors with `retry` (review round 11 N5), through `ConditionalPut`, so a throttled release does
+  * not leave the run STARTED until the lease expires.
+  *
+  * Content binding (repair 05, defect D1, review round 13): the `content` step (`ContentStep`,
+  * status `PINNED`) holds the hash of the run's text content (`RunContent`), written once with
+  * `IfAbsent` by the lease holder right after `acquire` and before any data write, and never
+  * changed (`pin`). A later pass of the same run ID with other text content is refused before the
+  * lease, with nothing written (`RUN_CONTENT_CHANGED`). The binding, not the entry rule, is what
+  * protects the stores: `record` refuses a new hash for a COMPLETED step only when the step is
+  * recorded, which is AFTER the entry's items were written, and a FAILED step takes any hash
+  * (review round 13 finding 1 corrected the earlier claim that the COMPLETED-hash rule alone
+  * protected DynamoDB entries). The loader also skips a step COMPLETED with another hash without
+  * writing (defence in depth). A ledger whose run step exists without a content step (a crash
+  * between `acquire` and `pin`, before any data write) is bound by the next pass.
+  *
+  * Residual (review round 8 finding 2C): after a human repair of the graph, a Neptune step still
+  * says LOADED and is not resubmitted; the repair runbook resets the run's ledger steps by hand.
+  */
+final class RunLedger(
+    store: KeyValueStore,
+    table: String,
+    clock: () => Instant,
+    retry: RetryPolicy,
+    sleeper: Sleeper
+) {
+
+  private def key(runId: String, step: String) =
+    ItemKey("runId" -> AttributeValue.S(runId), Some("step" -> AttributeValue.S(step)))
+
+  private def put(e: LedgerEntry, condition: PutCondition): Either[StorageError, Unit] =
+    ConditionalPut.put(store, table, key(e.runId, e.step), item(e), condition, retry, sleeper)
+
+  private def entryOf(i: Item): Either[StorageError, LedgerEntry] =
+    (for {
+      r <- i.string("runId")
+      s <- i.string("step")
+      st <- i.string(Tables.Status)
+      v <- i.long(Tables.Version)
+      h <- i.string(Tables.ContentHash)
+    } yield LedgerEntry(
+      r,
+      s,
+      st,
+      v,
+      h,
+      i.string("detail").getOrElse(""),
+      i.string("loadId"),
+      i.string(RunLedger.LeaseOwner),
+      i.long(RunLedger.LeaseExpiresAt)
+    ))
+      .toRight(
+        StorageError.Invalid("RunLedger item lacks runId, step, status, version or contentHash")
+      )
+
+  def get(runId: String, step: String): Either[StorageError, Option[LedgerEntry]] =
+    ConditionalPut.get(store, table, key(runId, step), retry, sleeper).flatMap {
+      case None    => Right(None)
+      case Some(i) => entryOf(i).map(Some(_))
+    }
+
+  private def item(e: LedgerEntry): Item =
+    Item(
+      Map(
+        "runId" -> AttributeValue.S(e.runId),
+        "step" -> AttributeValue.S(e.step),
+        Tables.Status -> AttributeValue.S(e.status),
+        Tables.Version -> AttributeValue.num(e.version),
+        Tables.ContentHash -> AttributeValue.S(e.contentHash),
+        "detail" -> AttributeValue.S(if (e.detail.isEmpty) "-" else e.detail),
+        "updatedAt" -> AttributeValue.S(clock().toString),
+        "ruleVersion" -> AttributeValue.S(LoaderRuleVersion)
+      ) ++ e.loadId.map(l => "loadId" -> AttributeValue.S(l)) ++
+        e.leaseOwner.map(o => RunLedger.LeaseOwner -> AttributeValue.S(o)) ++
+        e.leaseExpiresAt.map(x => RunLedger.LeaseExpiresAt -> AttributeValue.num(x))
+    )
+
+  /** Records the state of an entry or Neptune step; returns the entry now stored and whether
+    * anything was written.
+    */
+  def record(
+      runId: String,
+      step: String,
+      status: String,
+      contentHash: String,
+      detail: String,
+      loadId: Option[String] = None
+  ): Either[StorageError, (LedgerEntry, Boolean)] = {
+    val d = if (detail.isEmpty) "-" else detail
+    get(runId, step).flatMap {
+      case None =>
+        val e = LedgerEntry(runId, step, status, 1L, contentHash, d, loadId)
+        put(e, PutCondition.IfAbsent).map(_ => (e, true))
+      case Some(old) if old.status == RunLedger.Completed =>
+        if (old.contentHash == contentHash) Right((old, false))
+        else
+          Left(
+            StorageError.ConditionFailed(
+              s"$runId/$step",
+              s"completed with ${old.contentHash}; refusing ${contentHash}"
+            )
+          )
+      case Some(old)
+          if old.status == status && old.contentHash == contentHash && old.detail == d &&
+            old.loadId == loadId =>
+        Right((old, false))
+      case Some(old) =>
+        val e = LedgerEntry(runId, step, status, old.version + 1, contentHash, d, loadId)
+        put(e, PutCondition.IfVersion(Tables.Version, old.version)).map(_ => (e, true))
+    }
+  }
+
+  /** Pins a content hash to a step of a run (repair 05; the `content` step): the step is created
+    * with `IfAbsent` and status `PINNED` and is never changed afterwards. Returns `None` when the
+    * step now holds `contentHash` (written now or earlier) and `Some(stored)`, the stored step,
+    * when it holds another hash; nothing is written in that case. A lost creation race is re-read
+    * and judged the same way.
+    */
+  def pin(
+      runId: String,
+      step: String,
+      contentHash: String,
+      detail: String
+  ): Either[StorageError, Option[LedgerEntry]] = {
+    def judge(e: Option[LedgerEntry]): Either[StorageError, Option[LedgerEntry]] = e match {
+      case Some(old) if old.contentHash == contentHash => Right(None)
+      case Some(old)                                   => Right(Some(old))
+      case None                                        =>
+        Left(StorageError.Invalid(s"RunLedger $runId/$step: pin refused but no step is stored"))
+    }
+    get(runId, step).flatMap {
+      case None =>
+        val e = LedgerEntry(
+          runId,
+          step,
+          RunLedger.Pinned,
+          1L,
+          contentHash,
+          if (detail.isEmpty) "-" else detail,
+          None
+        )
+        put(e, PutCondition.IfAbsent) match {
+          case Right(_)                                 => Right(None)
+          case Left(StorageError.ConditionFailed(_, _)) => get(runId, step).flatMap(judge)
+          case Left(err)                                => Left(err)
+        }
+      case some => judge(some)
+    }
+  }
+
+  private def expiry(seconds: Long): Long = clock().getEpochSecond + seconds
+
+  private def elsewhere(runId: String, d: String) =
+    LoadRefusal(RefusalCode.LOAD_IN_PROGRESS_ELSEWHERE, s"RunLedger $runId", d)
+
+  /** Takes the run lease for `owner` (see the class comment). `contentHash` is the load manifest
+    * sha256 of this attempt. The caller has already handled a COMPLETED run step.
+    */
+  def acquire(
+      runId: String,
+      contentHash: String,
+      owner: String,
+      seconds: Long
+  ): Either[LoadRefusal, LedgerEntry] =
+    get(runId, RunLedger.RunStep).left.map(LoadRefusal.storage("RunLedger", _)).flatMap {
+      case None =>
+        val e = LedgerEntry(
+          runId,
+          RunLedger.RunStep,
+          RunLedger.Started,
+          1L,
+          contentHash,
+          "-",
+          None,
+          Some(owner),
+          Some(expiry(seconds))
+        )
+        put(e, PutCondition.IfAbsent) match {
+          case Right(_)                                 => Right(e)
+          case Left(StorageError.ConditionFailed(_, _)) =>
+            Left(elsewhere(runId, "another loader created the run step first"))
+          case Left(err) => Left(LoadRefusal.storage("RunLedger", err))
+        }
+      case Some(old) if old.status == RunLedger.Completed =>
+        Left(LoadRefusal(RefusalCode.RUN_MISMATCH, "RunLedger", "the run step is COMPLETED"))
+      case Some(old)
+          if old.leaseOwner.exists(_ != owner) &&
+            old.leaseExpiresAt.exists(_ > clock().getEpochSecond) =>
+        Left(
+          elsewhere(
+            runId,
+            s"the lease is held by ${old.leaseOwner.get} until epoch second ${old.leaseExpiresAt.get}"
+          )
+        )
+      case Some(old) =>
+        val e = old.copy(
+          status = RunLedger.Started,
+          version = old.version + 1,
+          contentHash = contentHash,
+          detail = "-",
+          leaseOwner = Some(owner),
+          leaseExpiresAt = Some(expiry(seconds))
+        )
+        put(e, PutCondition.IfVersion(Tables.Version, old.version)) match {
+          case Right(_)                                 => Right(e)
+          case Left(StorageError.ConditionFailed(_, _)) =>
+            Left(elsewhere(runId, "another loader changed the run step while taking the lease"))
+          case Left(err) => Left(LoadRefusal.storage("RunLedger", err))
+        }
+    }
+
+  private def replace(old: LedgerEntry, next: LedgerEntry): Either[LoadRefusal, LedgerEntry] =
+    put(next, PutCondition.IfVersion(Tables.Version, old.version)) match {
+      case Right(_)                                 => Right(next)
+      case Left(StorageError.ConditionFailed(_, d)) =>
+        Left(
+          LoadRefusal(
+            RefusalCode.LEASE_LOST,
+            s"RunLedger ${old.runId}",
+            s"the run step changed under the lease ($d); another loader took over"
+          )
+        )
+      case Left(err) => Left(LoadRefusal.storage("RunLedger", err))
+    }
+
+  /** Extends the lease held in `held` (the entry this loader last wrote). */
+  def renew(held: LedgerEntry, seconds: Long): Either[LoadRefusal, LedgerEntry] =
+    replace(held, held.copy(version = held.version + 1, leaseExpiresAt = Some(expiry(seconds))))
+
+  /** Records the run outcome (`COMPLETED` or `PARTIAL`) and frees the lease. */
+  def release(held: LedgerEntry, status: String, detail: String): Either[LoadRefusal, LedgerEntry] =
+    replace(
+      held,
+      held.copy(
+        status = status,
+        version = held.version + 1,
+        detail = if (detail.isEmpty) "-" else detail,
+        leaseOwner = None,
+        leaseExpiresAt = None
+      )
+    )
+}
+
+object RunLedger {
+  val Started: String = "STARTED"
+  val Completed: String = "COMPLETED"
+  val Partial: String = "PARTIAL"
+  val Failed: String = "FAILED"
+
+  /** A Neptune step whose load ID is stored but whose load has not been seen COMPLETED. */
+  val Submitted: String = "SUBMITTED"
+
+  /** A Neptune step whose load Neptune reported COMPLETED. Not terminal: a later pass with another
+    * staged set (another hash) submits that set. Under the content binding (`ContentStep`) another
+    * set can only be a table added to the set from the same manifest (for example AFFILIATED_WITH
+    * once its enrichment is curated), never changed content of a table (repair 05, D1).
+    */
+  val Loaded: String = "LOADED"
+
+  /** The status of the `content` step: written once and never changed (repair 05). */
+  val Pinned: String = "PINNED"
+
+  val LeaseOwner: String = "leaseOwner"
+  val LeaseExpiresAt: String = "leaseExpiresAt"
+
+  val RunStep: String = "run"
+  def entryStep(target: String, name: String, format: String): String =
+    s"entry#$target#$name#$format"
+  def neptuneStep(kind: String): String = s"neptune#$kind"
+
+  /** The content-binding step (`Pinned`): contentHash = `RunContent.hash`, detail = the
+    * `RunContent.lines` it was computed from, so a refusal can name the entries that differ.
+    */
+  val ContentStep: String = "content"
+}

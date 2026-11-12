@@ -449,9 +449,45 @@ class VersionLedgerSpec extends FunSuite {
     "rag" -> Set("core", "storageApi"),
     "services" -> Set("core", "rag"),
     // The sparkAnalytics edge is test-only; approved by the human on 2026-11-11
-    // (docs/agent-runs/phase-06/run-status.md, Authorization).
-    "adversarial" -> Set("core", "hadoop", "entityResolution", "sparkAnalytics")
+    // (docs/agent-runs/phase-06/run-status.md, Authorization). The storage edge is test-only;
+    // approved by the human on 2026-11-12 (docs/agent-runs/phase-07/run-status.md, Module-graph
+    // decision: tests/adversarial -> storage (test scope)).
+    "adversarial" -> Set("core", "hadoop", "entityResolution", "sparkAnalytics", "storage")
   )
+
+  /** The one scope with which the test-only adversarial project reaches a module's test helpers. */
+  private val testHelperScope = "\"compile->compile;test->test\""
+
+  /** Each module's dependsOn entries, trimmed, exactly as written (name plus any scope). */
+  private def edgeEntries(text: String): Map[String, List[String]] =
+    moduleBlocks(text).map { case (name, calls) =>
+      name -> calls.flatMap(_.split(",").map(_.trim).filter(_.nonEmpty))
+    }.toMap
+
+  /** Problems with the storage edge: only adversarial may reach storage, only with the test-helper
+    * scope, and adversarial must stay a test-only, unpublished project.
+    */
+  private def storageEdgeProblems(text: String): List[String] = {
+    val entries = edgeEntries(text)
+    val onStorage = projectEdges(text).collect { case (m, deps) if deps("storage") => m }.toSet
+    val adversarialStorage =
+      entries.getOrElse("adversarial", Nil).filter(_.split("%")(0).trim == "storage")
+    val adversarialBlock =
+      liveText(text).split("lazy val ").find(_.startsWith("adversarial ")).getOrElse("")
+    val scopeMessage = s"adversarial must depend on storage once, as storage % $testHelperScope"
+    problemsWhen(
+      Seq(
+        (onStorage != Set("adversarial")) ->
+          s"only adversarial may depend on storage; modules on storage: $onStorage",
+        (adversarialStorage != List(s"storage % $testHelperScope")) ->
+          s"$scopeMessage: $adversarialStorage",
+        (!adversarialBlock.contains("publish / skip := true")) ->
+          "the adversarial project must not be published",
+        Files.exists(root.resolve("tests/adversarial/src/main")) ->
+          "tests/adversarial has a src/main tree; it must stay a test-only project"
+      )
+    )
+  }
 
   /** Each module's `lazy val` block, as (name, every `.dependsOn(...)` argument list in it). */
   private def moduleBlocks(text: String): List[(String, List[String])] =
@@ -993,6 +1029,7 @@ class VersionLedgerSpec extends FunSuite {
     assert(block.contains("hadoop % \"compile->compile;test->test\""))
     assert(block.contains("entityResolution % \"compile->compile;test->test\""))
     assert(block.contains("sparkAnalytics % \"compile->compile;test->test\""))
+    assert(block.contains("storage % \"compile->compile;test->test\""))
     val providedApis =
       "libraryDependencies ++= Seq(hadoopCommon, hadoopMapReduce, sparkCore, sparkSql)"
     assert(block.contains(providedApis), "adversarial must list the Provided Hadoop and Spark APIs")
@@ -1097,6 +1134,47 @@ class VersionLedgerSpec extends FunSuite {
     val problems = checkEdges(chained)
     assert(problems.nonEmpty, "a chained .dependsOn(storage) on rag was accepted")
     assert(problems.exists(_.contains("rag")), s"the chained edge was not named: $problems")
+  }
+
+  test("storage is reached only by the test-only adversarial project, with test-helper scope") {
+    assertEquals(storageEdgeProblems(buildText), Nil)
+    val edges = projectEdges(buildText)
+    assert(!edges("rag").contains("storage"), s"rag must not depend on storage: ${edges("rag")}")
+    assert(!edges("services").contains("storage"), "services must not depend on storage")
+  }
+
+  private val adversarialStorageEdge = "storage % \"compile->compile;test->test\""
+
+  test("negative: the adversarial storage edge without the test-helper scope is rejected") {
+    val unscoped = mutate(buildText, adversarialStorageEdge, "storage")
+    assert(storageEdgeProblems(unscoped).nonEmpty, "an unscoped storage edge was accepted")
+    val testOnly = mutate(buildText, adversarialStorageEdge, "storage % \"test->test\"")
+    assert(storageEdgeProblems(testOnly).nonEmpty, "a different storage scope was accepted")
+  }
+
+  test("negative: removing the adversarial storage edge is rejected") {
+    val removed = mutate(buildText, ",\n    " + adversarialStorageEdge, "")
+    assert(storageEdgeProblems(removed).nonEmpty, "a missing adversarial -> storage was accepted")
+    assert(checkEdges(removed).nonEmpty, "the module graph without the storage edge was accepted")
+  }
+
+  test("negative: a production module depending on storage is rejected") {
+    val sparkOnStorage = mutate(
+      buildText,
+      "lazy val sparkAnalytics = (project in file(\"modules/spark\"))\n  .dependsOn(core)",
+      "lazy val sparkAnalytics = (project in file(\"modules/spark\"))\n  .dependsOn(core, storage)"
+    )
+    assert(storageEdgeProblems(sparkOnStorage).nonEmpty, "sparkAnalytics -> storage was accepted")
+    val servicesOnStorage =
+      mutate(buildText, ".dependsOn(core, rag)", ".dependsOn(core, rag, storage % Test)")
+    assert(storageEdgeProblems(servicesOnStorage).nonEmpty, "services -> storage was accepted")
+  }
+
+  test("negative: a published adversarial project is rejected") {
+    val adversarialName = "name := \"scholarchain-adversarial\","
+    val published =
+      mutate(buildText, adversarialName + "\n    publish / skip := true,", adversarialName)
+    assert(storageEdgeProblems(published).nonEmpty, "a published adversarial project was accepted")
   }
 
   test("negative: a dependsOn appended after the root block is rejected") {

@@ -1,0 +1,36 @@
+phase6 tables (r11): 32  (gate-r4): 32  new run tables: 57
+Phase 6 tables with a different recordDigest vs r11: []
+Phase 6 tables with a different recordDigest vs gate-r4: []
+published-in msum-v1:68:49bb7c5a91a224f29e6cefac7ef46223 msum-v1:68:49bb7c5a91a224f29e6cefac7ef46223
+drop-records msum-v1:0:00000000000000000000000000000000 msum-v1:0:00000000000000000000000000000000
+new tables: 25
+load entries 79
+Counter({('S3', 'PARQUET'): 32, ('DYNAMODB', 'PARQUET'): 11, ('DYNAMODB', 'JSON_LINES'): 11, ('NEPTUNE', 'PARQUET'): 10, ('NEPTUNE', 'CSV'): 10, ('S3', 'JSON_LINES'): 3, ('S3_VECTORS', 'PARQUET'): 1, ('S3_VECTORS', 'JSON_LINES'): 1})
+  DYNAMODB   PARQUET    affiliation-edges        count=  142 schema=affiliation-edge-v1 path=affiliation-edges hash=sha256:6874499d340bf64e
+  DYNAMODB   PARQUET    work-topic-links         count=  120 schema=work-topic-link-v1 path=work-topic-links hash=sha256:75e16606ed7d317d
+  NEPTUNE    CSV        Researcher               count=  205 schema=neptune-opencypher-csv-v1 path=neptune/Researcher hash=sha256:0398fa4b9624d5fe
+  NEPTUNE    CSV        Work                     count=   86 schema=neptune-opencypher-csv-v1 path=neptune/Work hash=sha256:27580581e41d368d
+  NEPTUNE    CSV        Venue                    count=   33 schema=neptune-opencypher-csv-v1 path=neptune/Venue hash=sha256:6324c50d90f7cf19
+  NEPTUNE    CSV        Topic                    count=  101 schema=neptune-opencypher-csv-v1 path=neptune/Topic hash=sha256:853e53d6f1e30ea5
+  NEPTUNE    CSV        Institution              count=  239 schema=neptune-opencypher-csv-v1 path=neptune/Institution hash=sha256:737b6e53ce220634
+  NEPTUNE    CSV        AUTHORED                 count=  220 schema=neptune-opencypher-csv-v1 path=neptune/AUTHORED hash=sha256:acea17a3acdcb372
+  NEPTUNE    CSV        PUBLISHED_IN             count=   68 schema=neptune-opencypher-csv-v1 path=neptune/PUBLISHED_IN hash=sha256:14dea3bc8e4736f0
+  NEPTUNE    CSV        COAUTHORED_WITH          count=  360 schema=neptune-opencypher-csv-v1 path=neptune/COAUTHORED_WITH hash=sha256:813bbbdf62f43849
+  NEPTUNE    CSV        HAS_TOPIC                count=  120 schema=neptune-opencypher-csv-v1 path=neptune/HAS_TOPIC hash=sha256:4e0fe4e3663b495b
+  NEPTUNE    CSV        AFFILIATED_WITH          count=  142 schema=neptune-opencypher-csv-v1 path=neptune/AFFILIATED_WITH hash=sha256:4f67230a46fa20fe
+  DYNAMODB   JSON_LINES researcher-metrics       count=  207 schema=researcher-metrics-v1 path=jsonl/researcher-metrics hash=sha256:6bcacb8bc8e56109
+  DYNAMODB   JSON_LINES researcher-resolution    count=  205 schema=researcher-resolution-v1 path=jsonl/researcher-resolution hash=sha256:cc09d701bf762a86
+  DYNAMODB   JSON_LINES researcher-uncertainty   count=  207 schema=researcher-uncertainty-v1 path=jsonl/researcher-uncertainty hash=sha256:4d493152a1026d52
+  DYNAMODB   JSON_LINES component-membership     count=  207 schema=component-membership-v1 path=jsonl/component-membership hash=sha256:10ad0e3f7d76e02c
+  DYNAMODB   JSON_LINES community-membership     count=  207 schema=community-membership-v1 path=jsonl/community-membership hash=sha256:ab233290f1e24a52
+  DYNAMODB   JSON_LINES bridges                  count=  207 schema=bridge-v1 path=jsonl/bridges hash=sha256:957fa06f523b5c38
+  DYNAMODB   JSON_LINES coreness                 count=  207 schema=coreness-v1 path=jsonl/coreness hash=sha256:de8f89c713600b0f
+  DYNAMODB   JSON_LINES path-evidence            count=    9 schema=path-evidence-v1 path=jsonl/path-evidence hash=sha256:8831f6bae317be9a
+  DYNAMODB   JSON_LINES edge-support             count=  370 schema=edge-support-v1 path=jsonl/edge-support hash=sha256:d2f3a336e5ed032a
+  DYNAMODB   JSON_LINES affiliation-edges        count=  142 schema=affiliation-edge-v1 path=jsonl/affiliation-edges hash=sha256:35d396a684356da7
+  DYNAMODB   JSON_LINES work-topic-links         count=  120 schema=work-topic-link-v1 path=jsonl/work-topic-links hash=sha256:0292f387f171c2d0
+  S3_VECTORS JSON_LINES semantic-summaries       count=  368 schema=semantic-summary-v1 path=jsonl/semantic-summaries hash=sha256:c733cd01c6e400b2
+  S3         PARQUET    work-topic-links         count=  120 schema=work-topic-link-v1 path=work-topic-links hash=sha256:75e16606ed7d317d
+  S3         PARQUET    affiliation-edges        count=  142 schema=affiliation-edge-v1 path=affiliation-edges hash=sha256:6874499d340bf64e
+  S3         PARQUET    loader-drop-records      count=   11 schema=drop-record-v1 path=loader-drop-records hash=sha256:cde9816692aa1466
+run manifest outputs 57 invariants 106 failures []

@@ -1,0 +1,17 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] scalafmt: Checking 1 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1/modules/storage-api)...
+[success] Total time: 1 s, completed Nov 12, 2026, 9:35:04 AM
+[info] scalafmt: Checking 3 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1/modules/storage)...
+[info] scalafmt: Checking 1 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1/modules/storage)...
+[warn] scalafmt: /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage/src/test/scala/org/scholarchain/storage/load/SameRunChangeSpec.scala isn't formatted properly!
+[warn] scalafmt: /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage/src/main/scala/org/scholarchain/storage/load/RunLedger.scala isn't formatted properly!
+[error] scalafmt: 1 files must be formatted (/Users/ktran/Documents/GitHub/ScholarChain1/modules/storage)
+[error] scalafmt: 1 files must be formatted (/Users/ktran/Documents/GitHub/ScholarChain1/modules/storage)
+[error] (storage / Compile / scalafmtCheck) scalafmt: 1 files must be formatted (/Users/ktran/Documents/GitHub/ScholarChain1/modules/storage)
+[error] (storage / Test / scalafmtCheck) scalafmt: 1 files must be formatted (/Users/ktran/Documents/GitHub/ScholarChain1/modules/storage)
+[error] Total time: 1 s, completed Nov 12, 2026, 9:35:05 AM
+FMT_EXIT=1

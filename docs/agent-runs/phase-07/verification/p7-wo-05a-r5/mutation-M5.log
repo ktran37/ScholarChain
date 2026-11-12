@@ -1,0 +1,53 @@
+M5: RunContent.lines keeps PARQUET entries (.filter(e => true))
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 1 Scala source to /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.storage.load.SameRunChangeSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.SameRunChangeSpec[0m.[91mthe content step is written once, right after the run lease, before any data write[0m [90m0.479s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/SameRunChangeSpec.scala:94
+93:    val lines = RunContent.lines(loadManifest())
+[7m94:    assertEquals(lines.size, textEntries().size)[0m
+95:    assert(lines.forall(l => !l.contains("PARQUET") && !l.contains("/Users/")), lines)
+values are not the same
+[1m=> Obtained[0m
+79
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-25[0m
+[92m+79[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.SameRunChangeSpec.$init$$$anonfun$1[0m[1m([0m[1mSameRunChangeSpec.scala[0m:[1m94[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.SameRunChangeSpec[0m.[91mresume: only Parquet hashes and absolute paths changed completes, nothing reloaded[0m [90m0.138s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/SameRunChangeSpec.scala:199
+198:    assertNotEquals(p2.loadManifestSha256, p1.loadManifestSha256, "the manifest is another one")
+[7m199:    assertEquals(p2.status, RunStatus.COMPLETED, p2.refusal.toString + p2.entries.toString)[0m
+200:    assertEquals(p2.refusal, None)
+Some(RUN_CONTENT_CHANGED at RunLedger run-9e35908d2405e70f02d7e11b7fb56137/content: an earlier pass of run run-9e35908d2405e70f02d7e11b7fb56137 bound it to text content sha256:ecf94d165d91f15ed2ed3e55d3168108f625283571bf798cc04c1d3900a3edea; this load manifest differs in 54 CSV or JSON-lines entries (DYNAMODB/affiliation-edges/PARQUET changed, DYNAMODB/bridges/PARQUET changed, DYNAMODB/community-membership/PARQUET changed, DYNAMODB/component-membership/PARQUET changed, DYNAMODB/coreness/PARQUET changed, DYNAMODB/edge-support/PARQUET changed, DYNAMODB/path-evidence/PARQUET changed, DYNAMODB/researcher-metrics/PARQUET changed, DYNAMODB/researcher-resolution/PARQUET changed, DYNAMODB/researcher-uncertainty/PARQUET changed), .... CSV and JSON-lines output is deterministic per Spark run ID, so nothing of this pass is written: re-run Spark under a new run ID (Parquet hashes and absolute paths are not compared))Vector()
+[1m=> Obtained[0m
+REFUSED()
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-COMPLETED()[0m
+[92m+REFUSED()[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.SameRunChangeSpec.$init$$$anonfun$6[0m[1m([0m[1mSameRunChangeSpec.scala[0m:[1m199[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.SameRunChangeSpec[0m.[91mRunContent: CSV and JSON-lines entries only, path-independent, window in the line[0m [90m0.003s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/SameRunChangeSpec.scala:331
+330:    assertEquals(lines, lines.sorted)
+[7m331:    assertEquals(lines.size, textEntries().size)[0m
+332:    val moved = m.copy(entries = m.entries.map(e => e.copy(paths = e.paths.map("x/" + _))))
+values are not the same
+[1m=> Obtained[0m
+79
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-25[0m
+[92m+79[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.SameRunChangeSpec.$init$$$anonfun$12[0m[1m([0m[1mSameRunChangeSpec.scala[0m:[1m331[0m[1m)[0m
+[32morg.scholarchain.storage.load.SameRunChangeSpec[0m: finished [90m2.299s[0m
+Test run [36morg.scholarchain.storage.load.SameRunChangeSpec[0m finished: [91m3 failed[0m, 0 ignored, 13 total [90m2.305s[0m
+[error] Failed: Total 13, Failed 3, Errors 0, Passed 10
+[error] Failed tests:
+[error] 	org.scholarchain.storage.load.SameRunChangeSpec
+[error] (storage / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 5 s, completed Nov 12, 2026, 9:44:46 AM
+SBT_EXIT=1

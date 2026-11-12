@@ -1,0 +1,440 @@
+== 1. run identity ==
+runId new run-9e35908d2405e70f02d7e11b7fb56137 r2 run-9e35908d2405e70f02d7e11b7fb56137 equal True
+configHash new sha256:8cca54b54397b3deb34ce06f2fa4e71bec3982df7e498fa5e0207a985b6764b3 equal True
+
+== 2. Phase 6 record digests ==
+phase6 tables (r11): 32 (gate-r4): 32 new run tables: 57
+differ vs r11: []
+differ vs gate-r4: []
+all tables: recordDigest differs vs r2: []
+same table names as r2: True
+text tables 22 contentHash differs vs r2: []
+
+== 3. invariants and job 12 counters ==
+invariants checked 109 (r2: 109 ) failures []
+  job12: {'invariant': 'one exported work-topic link per HAS_TOPIC :ID', 'violations': 0}
+  job12: {'invariant': 'HAS_TOPIC work is the representative record of its work', 'violations': 0}
+  job12: {'invariant': 'one AFFILIATED_WITH edge per edge ID', 'violations': 0}
+  job12: {'invariant': 'AFFILIATED_WITH points to an exported researcher and institution', 'violations': 0}
+  job12: {'invariant': 'AFFILIATED_WITH AUTHOR_ENRICHMENT edge records its join basis', 'violations': 0}
+  job12: {'invariant': "AFFILIATED_WITH MENTION_MAPPING: joinMentionId has an AUTHORED row from the researcher, job 1 mapped it LINKED through joinLinkId, joinDecisionIds are that link's ACCEPTED decisions, and that Work position carries externalIds(source) == sourceAuthorId", 'violations': 0}
+  counter affiliatedWith/mentionMappingChecked = 27
+  job12 counters equal to r2: True
+  job12 dropped equal to r2: True
+ruleVersions equal to r2: True spark-loader-edges/2
+
+== 4. file-level sha256 vs repair 02 step B (sample-run) ==
+files new 430 r2 430 only new: [] only r2: []
+differing files 248 of which Parquet part files and their .crc 126
+Parquet tables with differing bytes: ['affiliation-edges', 'authored', 'bridges', 'coauthor-edges', 'collaboration-stats', 'communities', 'community-membership', 'component-membership', 'components', 'coreness', 'distance-estimates', 'edge-support', 'institutions', 'loader-drop-records', 'path-evidence', 'published-in', 'researcher-metrics', 'researcher-resolution', 'researcher-uncertainty', 'researchers', 'semantic-summaries', 'temporal-changes', 'topics', 'venues', 'work-resolution', 'work-topic-links', 'works']
+differing non-Parquet files:
+  ._load-manifest.json.crc
+    new 9c594ac4c81a3e91a4cd0dad2fd3aefb12eac56ca7e337d6315fa144e7b6068d
+    r2  a7c6aea9d224ba5b2d51c9954dbaa3534ba4efafea734b119a4356d340798446
+  ._run-manifest.json.crc
+    new d7e6c121eb0327fb45c3946f01b984c85f99e350cc0b19830b007509859313fb
+    r2  0a3fb138b6ef8c96d365f9ac592cea80d99d193eb131dada8385cae68e1337d5
+  ._spark-metrics.json.crc
+    new f27459ca35afc52dc76ab2bcdef9ed12bec750e9f777edee329f68636c7df42f
+    r2  0a9efc070b1eb61155bccb5fbb63e2bd65c55de1571b1313c84ec9a2482654df
+  ._table-digests.json.crc
+    new 70456c642cd5d0d62aa37bfef50320189204dfc54293ee0f1ac26f145329b95e
+    r2  98e973dde2bfd6c75b5758377096c0bddc0357451e58bb25822d03e01f69e8e4
+  _lineage/.affiliation-edges.txt.crc
+    new 9f104faa33d0b89b58863e3bd4806186ee88590b37ca999639d45ab6d1810783
+    r2  c0602cfb3b1437c170aac3f3e538d72cdbb4a6ba58d765bdf7fb311790f2c5c8
+  _lineage/.authored.txt.crc
+    new 984cda426269c8cfdf6ac7d0c3e6e6d3a2a5520bdf3ee71382773f3600bf44ba
+    r2  836ae3fa8e7feeb09b3f3e43adc84dcf595fb08c010037a7f6bbbd822777af32
+  _lineage/.bridges.txt.crc
+    new 8e36c76465b74e789b6473a95e8e88ca6481ea0bfd94bd32ee1a1da180603288
+    r2  6f95b11e79d32bad138f7f5ae3d4f02acb563615e12ce57ca16083ac5846f75e
+  _lineage/.coauthor-edges.txt.crc
+    new 5caa3ce92b133abb4de6f8aabff62764cc82707c2980ebd298a3c028226b0397
+    r2  51b09e0f52656541d78dc55965c1909761f07bf266fca385fe0476a4c35a0470
+  _lineage/.collaboration-stats.txt.crc
+    new fb44fc20faaa84443b09790d25509ee050bfc7e12e716912a544293e0a2b3935
+    r2  16a5d67e611cb5f2c69b6805a8f5797a293e63784adbdc8ba82d9d584c228e7c
+  _lineage/.communities.txt.crc
+    new 05789a372de7a7001f64390659b891c149768ae0fe862511fcdd099fd68433fc
+    r2  c44bf171d24c8c9dc32235cfb93c2fc4daa2c2724a07b2918b9797cef648e122
+  _lineage/.community-matches.txt.crc
+    new cc335209aaaa7c1591190b54b7d613a084cbdb61b715835a1b52e2e52e600f95
+    r2  19823023ad353788b4922025317db724b9d86ca2f6ff9d0129f95cf2d9c96023
+  _lineage/.community-membership.txt.crc
+    new da39c487edb837d69db8bd05cdcef5e3840132a6218f129c1f4bf5e1c08944b4
+    r2  ce0658fd2fde65d4a59055fd52805324ea80577fd4db2680b598eefdf49f3c1b
+  _lineage/.component-membership.txt.crc
+    new ef68666c4f64deeb78d25b70cfd0bb521cd193e4f5f99aa463ab233584edbab8
+    r2  939f781cb2b7dd50ce0bad934366f2ad0db582365ffd539c56bb8270c30f9406
+  _lineage/.component-summaries.txt.crc
+    new 1219e20320e4ce7d7a58866d0d176f517924249916ff9b5b0c66bd6c7cfc8d3d
+    r2  f0eb11322dbded0f65435fa36daa484d99d1fc818498dc8a206cc280c4b86862
+  _lineage/.components.txt.crc
+    new bf6b10ffcbc58926d5bcb4ccd783978595bc7db4c6e3c021eea708e86fac0116
+    r2  8723fbbf049f18b76ece1a124f77bba8464ef05a5b8a3886c618f2de50e72beb
+  _lineage/.coreness.txt.crc
+    new 67f968771244e029ca2475936c613f25d13e77ad52ee9c607d280aa4c757680f
+    r2  7e0c5827be3e6c15ac8169a7c1c77e6165872ef7e2d431ecdd90e6241f1c26c0
+  _lineage/.cross-community-edges.txt.crc
+    new 058fd4f9cd6aa44d12dd3bfedf3f81b184c45b819fac8d367098fcbb79a9001f
+    r2  a86d440c867bf0380119a51b660f24971c8481133f83a8a62ef2f4a4860edeb8
+  _lineage/.distance-estimates.txt.crc
+    new eca67789377b163d9f9ac3aa470d70dd9c29b96abc22274a86b049dabff81ddc
+    r2  6c4973f7ba7f094805a9402f85e35f63120337437598e5d3ec4a8ef62721306e
+  _lineage/.drop-records.txt.crc
+    new 319e36d37182ce89ffe61c90c73842e4c4d41ada0dc3a11f0feb3c0469aeed93
+    r2  e189b7ae978e6daa2879346a53f0713123958fcd050a8ae028c1c79e11c16c47
+  _lineage/.edge-support.txt.crc
+    new 9b91bab925f4569933379c1a1286d2936d167746b9a2cbed50f7525794606d14
+    r2  16ef1738a6f30f5d2f57027e37daeb14dd8a786f652df6e653ae48385333c963
+  _lineage/.institutions.txt.crc
+    new 8a923133645d08712e14d7a769ceb455669e76cda87636a7c1a1144e37790b8c
+    r2  535e4b0c10a183da3224b56eb663212012188a26187c81c71c0a4f33f520fa54
+  _lineage/.loader-drop-records.txt.crc
+    new 78706720e953a9cf5f9f908f6859c3fc88f2a62b2c18d3f2e29d5951b6049377
+    r2  96a726d9243d0e1178d046e53246712aa83561be98b56eac999971ad5077eb38
+  _lineage/.path-evidence.txt.crc
+    new 681dc762a863532ef178a948658b91e186283c491bf33c22116f3d764bc9becc
+    r2  ac06f4ade87635bab511c1f47cf5667dbaab83b877bfbbeaa6230a3ccf47d6f1
+  _lineage/.published-in.txt.crc
+    new 97901556af8b8286c533a42bbe038ac619ee47ab0b538111768b922c1935e41a
+    r2  76a7eef9da7305d574ac9fde16b36b2b8ac5701e4bd76a136c8b5e6a255bceab
+  _lineage/.researcher-metrics.txt.crc
+    new 25cad0ea95b04c6e358b4a393d6b97162b6e5032e3b7ee907cc8570f758d07e0
+    r2  5f1fcdaa5ce28b841c982576a1e990ee81c96f75b3aa484e68a31c451e07aa9c
+  _lineage/.researcher-resolution.txt.crc
+    new f99705f1ce96d23764179a9f2321e60c696118e342b9d285485664cc668d67dd
+    r2  c5223fb981f36e230f493fec659a02b1c5aee629ca9f7af277a5ec35d583c95b
+  _lineage/.researcher-uncertainty.txt.crc
+    new 2695de618fd2b6122c85b6b63a1c3bd361d11bd62d7c54d30bbeec93ff13b13a
+    r2  3867b9e08c18c3127a098ae29d6465dfb78881d340f44fcc8012c472c6993e7e
+  _lineage/.researchers.txt.crc
+    new ad934b052da481f0ced43892dda1bfcad2f23cdbc5ed9f9da97841bf454f6cd8
+    r2  9548681c4808cef6856ba5661317dc93f6cdbc2b084da14a840568a3af53bac2
+  _lineage/.resolution-conflict-decisions.txt.crc
+    new 77b9689cf5eef759644f9bc3b4207d15b88c5c958549e22fc8a6fcc292e65faf
+    r2  27bd9ec56cccf9a8a504998cc2ac0bb5be1d67b8d227bf29818541537ddbbc55
+  _lineage/.resolution-non-linked-links.txt.crc
+    new cb075b80b5877b007c1021255d88a1826fb8f45b9061d976a0e4a878fdcc6b19
+    r2  b4f3cf80a7895d5c0922b5d337305d6240ef93198422e82c3956d58f408b259e
+  _lineage/.resolution-unresolved-decisions.txt.crc
+    new 72e6ce0cfeb895e078aa3acd04d435486a46838e9e852888cdd4d45b2007233a
+    r2  031e3207656ce4ef801935f095283e4ac11068790b87441ce6656f094ffdc07c
+  _lineage/.semantic-summaries.txt.crc
+    new 9fea3ef5b997a4387d41da9e125fd9899ecb65fc609ba922b920b900e2488855
+    r2  11e01a551b389fdb5451221394650c04a6bc61d085f946ca8620ef28363f56bd
+  _lineage/.temporal-changes.txt.crc
+    new fab88eadf648276679920cb1f20279d242f84113d229cb58d7a22f0590a33538
+    r2  7e8a3d85d9295d6d4e5005e5374fec380d9821088cf9fa231ff5d8dc8e3f79d3
+  _lineage/.topics.txt.crc
+    new 1394412db6ff271b5264b1f5af285b488f044bdec88bfea8a1013d0124468637
+    r2  d8b0febaf1b4d68bec14162c25f873d35f4f590c8cca0dc021e6cd421e2991fa
+  _lineage/.venues.txt.crc
+    new a57ec69134c12f7ff26ab541717e1748ca38c80e5aca6f23872c6176393729cd
+    r2  8a31c3a58e17b143c0a0256336e5a069bb01b88363f2f710a347405b6eda82c3
+  _lineage/.window-summaries.txt.crc
+    new db9f314d50660d79c2ae97f318d964706ed59bceb9b1fb2b3b76d5a4d597d426
+    r2  2a30bedf9b777eeb177d03dd03ac4663fc00ed9d354c62fb70ed08f792ddc9cc
+  _lineage/.work-resolution.txt.crc
+    new c5df7a1225814181d8d87ce199c3f866bf2fb4d31e9c0de3cae7bfa42371919b
+    r2  c90fad02dbe0df30ab69f71517936f3737232cfb5151aadca0dff7cd723a95f9
+  _lineage/.work-topic-links.txt.crc
+    new 16e5de66cb792dfe91d6c5da468a4998c99ab86892eb4c7b1f81fcbc73cd7b7e
+    r2  523399f3f377917a69debc4440f7f11f907b7a1f09d368da6818b9a9082d122e
+  _lineage/.works.txt.crc
+    new 734b2b1b52e67bb89736405875d875b43651760939ac34383c5a2d8c9ccb2bef
+    r2  6be17492938d84c6510c8ea7da63e867cd796cff31c8e660cffbf0ecdbcdd0f8
+  _lineage/affiliation-edges.txt
+    new 0dfd1f0493a4c7bd1ffca4a7e2b67c7f55136e04b5d2f405f6ac28bedc71dbf8
+    r2  928b5c6af545f726bc6384c7b13e28a93bea497a786314b5726f1c3161abf048
+  _lineage/authored.txt
+    new b56d0eb628db8e372fb335a7b7d9b36703879479350c65ad808c6ee856d607db
+    r2  099085d787748dacefa9022d9b039f1da87bffeea8bbe15a6b3f86260d0f7c0d
+  _lineage/bridges.txt
+    new 9158eb77b4af5b32d3ba7c18497d506bfd844019deb7d5cc6b1ba843cb63fe83
+    r2  402d9417ab01c3dc3a5d6cf3684b42da555f0b97b2cc97bcc37abe84eb746fff
+  _lineage/coauthor-edges.txt
+    new 5ea710be5343bc242548776627480a7f07874105d3e35f17954ca0a514830162
+    r2  7fe908704d4f66d38830eeec93128a74f9442972dd601eb8627d64688eafe647
+  _lineage/collaboration-stats.txt
+    new 695549c3b4e59d3d9e9c2f3752026e193d9921c2d99c399db3ae67a7214ac6fa
+    r2  22243c6cec391375148c1b042c3c7cfbf6b95f382a38e7b3d07d3ded36a3b593
+  _lineage/communities.txt
+    new 8839a370eddff46e402a7f59fe3266710efe297176d4d6e2e5fcb55b6feba031
+    r2  69171e882bda50aa1a256b7100b0b085089253c1b67bcc40b1bea97328816a26
+  _lineage/community-matches.txt
+    new d2b46278095c88216eba0480f12dc0e5ffe615d1b694516cfa4293624c727d1c
+    r2  d9f56c928b960c51e6273d3d3281ea1b18f1df50af2e7993fb874510c3ca8cf2
+  _lineage/community-membership.txt
+    new 23ac5bbcf5c608692234b85f5b94b284ee96b89ad3909d5250ad21a8a9864e5b
+    r2  dea42daa2f04b4c1c9eddb913b44e3ab937a73388536e7447e7b8e258e5bc77d
+  _lineage/component-membership.txt
+    new 665d83b303205fb35deb55ed287475be0092f55aab5dea4ecaa472a33bcc6178
+    r2  03cd4b91ab8e544b27da2188c579b78adb2d3d2743c78e00461b367fe43775db
+  _lineage/component-summaries.txt
+    new 31face8a61d845197f6c27b96939ed0b97bd097098c3967024955e95a6d1b259
+    r2  9e0e2b0ac54384405376412338476a530b1bee03cf4292761cab905029d3f7b9
+  _lineage/components.txt
+    new bb8f892540190d7357ec21873d60ec220452074456e5115ec4b15a1e4d1c3c38
+    r2  faceff27760b8922304c7cc2f0f014f4bec47b125b17200520bd3007c36f92d6
+  _lineage/coreness.txt
+    new 4807b987661aef7799042c22cfa6460a43e89e097a7c494255bf1de7c2ea4e55
+    r2  5f3c09a3bd96b9fd69e49d4eb89de7253b3aabf65758f102d27d55d17f50c1dc
+  _lineage/cross-community-edges.txt
+    new 76ea54773c133b882d646bb71d2ed18a1c9e857d166b10139160ffcf67ac8882
+    r2  143e74518e329e7c4c48e016ba58a10d2bf9536d533a155ffb0e518a13694184
+  _lineage/distance-estimates.txt
+    new 8105ef4f2eda0f6ab52f3998bfb25263e08d6d3b1f6273495086a97d75169870
+    r2  716ced363269826f85b36c6d5de58924be11a4ef168fe2ebafc8579707ca0f49
+  _lineage/drop-records.txt
+    new c3f7cf9c6172d9742a24bb225b3c10ef682c5502bee8ce6e1891ab99d3e8723a
+    r2  921bb58835ffe65be750d64979b8b70ea0b9b10c89cd1b652304b1f1c36176f2
+  _lineage/edge-support.txt
+    new 29ee513c84fcbf98b4914424ad5119e5dcc977c797d175c04b98dab6cee20afe
+    r2  5e83088eb24d484c6376104e14b0fd912209d862cbd01c3a269f9607218d428e
+  _lineage/institutions.txt
+    new c71e322329862fbb6f6981d992038ac8d5fd8a3df04d698f015ee19eaf642c1b
+    r2  3d5ea50574c26f3b4fa38e8cec5b8bceebe5586d5653ec4b611baf9d81dc9a11
+  _lineage/jsonl/.affiliation-edges.txt.crc
+    new 9f104faa33d0b89b58863e3bd4806186ee88590b37ca999639d45ab6d1810783
+    r2  c0602cfb3b1437c170aac3f3e538d72cdbb4a6ba58d765bdf7fb311790f2c5c8
+  _lineage/jsonl/.bridges.txt.crc
+    new 8e36c76465b74e789b6473a95e8e88ca6481ea0bfd94bd32ee1a1da180603288
+    r2  6f95b11e79d32bad138f7f5ae3d4f02acb563615e12ce57ca16083ac5846f75e
+  _lineage/jsonl/.community-membership.txt.crc
+    new da39c487edb837d69db8bd05cdcef5e3840132a6218f129c1f4bf5e1c08944b4
+    r2  ce0658fd2fde65d4a59055fd52805324ea80577fd4db2680b598eefdf49f3c1b
+  _lineage/jsonl/.component-membership.txt.crc
+    new ef68666c4f64deeb78d25b70cfd0bb521cd193e4f5f99aa463ab233584edbab8
+    r2  939f781cb2b7dd50ce0bad934366f2ad0db582365ffd539c56bb8270c30f9406
+  _lineage/jsonl/.coreness.txt.crc
+    new 67f968771244e029ca2475936c613f25d13e77ad52ee9c607d280aa4c757680f
+    r2  7e0c5827be3e6c15ac8169a7c1c77e6165872ef7e2d431ecdd90e6241f1c26c0
+  _lineage/jsonl/.edge-support.txt.crc
+    new 9b91bab925f4569933379c1a1286d2936d167746b9a2cbed50f7525794606d14
+    r2  16ef1738a6f30f5d2f57027e37daeb14dd8a786f652df6e653ae48385333c963
+  _lineage/jsonl/.path-evidence.txt.crc
+    new 681dc762a863532ef178a948658b91e186283c491bf33c22116f3d764bc9becc
+    r2  ac06f4ade87635bab511c1f47cf5667dbaab83b877bfbbeaa6230a3ccf47d6f1
+  _lineage/jsonl/.researcher-metrics.txt.crc
+    new 25cad0ea95b04c6e358b4a393d6b97162b6e5032e3b7ee907cc8570f758d07e0
+    r2  5f1fcdaa5ce28b841c982576a1e990ee81c96f75b3aa484e68a31c451e07aa9c
+  _lineage/jsonl/.researcher-resolution.txt.crc
+    new f99705f1ce96d23764179a9f2321e60c696118e342b9d285485664cc668d67dd
+    r2  c5223fb981f36e230f493fec659a02b1c5aee629ca9f7af277a5ec35d583c95b
+  _lineage/jsonl/.researcher-uncertainty.txt.crc
+    new 2695de618fd2b6122c85b6b63a1c3bd361d11bd62d7c54d30bbeec93ff13b13a
+    r2  3867b9e08c18c3127a098ae29d6465dfb78881d340f44fcc8012c472c6993e7e
+  _lineage/jsonl/.semantic-summaries.txt.crc
+    new 9fea3ef5b997a4387d41da9e125fd9899ecb65fc609ba922b920b900e2488855
+    r2  11e01a551b389fdb5451221394650c04a6bc61d085f946ca8620ef28363f56bd
+  _lineage/jsonl/.work-topic-links.txt.crc
+    new 16e5de66cb792dfe91d6c5da468a4998c99ab86892eb4c7b1f81fcbc73cd7b7e
+    r2  523399f3f377917a69debc4440f7f11f907b7a1f09d368da6818b9a9082d122e
+  _lineage/jsonl/affiliation-edges.txt
+    new 0dfd1f0493a4c7bd1ffca4a7e2b67c7f55136e04b5d2f405f6ac28bedc71dbf8
+    r2  928b5c6af545f726bc6384c7b13e28a93bea497a786314b5726f1c3161abf048
+  _lineage/jsonl/bridges.txt
+    new 9158eb77b4af5b32d3ba7c18497d506bfd844019deb7d5cc6b1ba843cb63fe83
+    r2  402d9417ab01c3dc3a5d6cf3684b42da555f0b97b2cc97bcc37abe84eb746fff
+  _lineage/jsonl/community-membership.txt
+    new 23ac5bbcf5c608692234b85f5b94b284ee96b89ad3909d5250ad21a8a9864e5b
+    r2  dea42daa2f04b4c1c9eddb913b44e3ab937a73388536e7447e7b8e258e5bc77d
+  _lineage/jsonl/component-membership.txt
+    new 665d83b303205fb35deb55ed287475be0092f55aab5dea4ecaa472a33bcc6178
+    r2  03cd4b91ab8e544b27da2188c579b78adb2d3d2743c78e00461b367fe43775db
+  _lineage/jsonl/coreness.txt
+    new 4807b987661aef7799042c22cfa6460a43e89e097a7c494255bf1de7c2ea4e55
+    r2  5f3c09a3bd96b9fd69e49d4eb89de7253b3aabf65758f102d27d55d17f50c1dc
+  _lineage/jsonl/edge-support.txt
+    new 29ee513c84fcbf98b4914424ad5119e5dcc977c797d175c04b98dab6cee20afe
+    r2  5e83088eb24d484c6376104e14b0fd912209d862cbd01c3a269f9607218d428e
+  _lineage/jsonl/path-evidence.txt
+    new b6a3a869c3249029a312d983a1345ea45b658c848fb1039af54cf7fb0c0a5714
+    r2  b27f2e547e2177cba0a73999ed75d8533f4d3f12ffdf88aeabdbf80146a04475
+  _lineage/jsonl/researcher-metrics.txt
+    new 3c2c9da704cbdb88b5b7118fcb163404a5ea4a0426c88dec53155267b271c3c6
+    r2  db67f2ddc49ea94ee4f8e3f5a1957f341e729175f7a5a59839740fa679382263
+  _lineage/jsonl/researcher-resolution.txt
+    new 017035dbd269535c64775e33d55f5c6c92b19c19760a9b0b58dade5b0985a09a
+    r2  d5c2bb3f4ffd5318ed16790d6d198632b67d1dff81978089acc1e59d6602a548
+  _lineage/jsonl/researcher-uncertainty.txt
+    new 629cedb8ec7b2cbb6f86ea12466ef8310523b031a54af7a360a85b4cb8bf4b22
+    r2  aed571cb2cd5e414804172b5a0067b80aa470964e449e293e453548e28cf1f8c
+  _lineage/jsonl/semantic-summaries.txt
+    new c70d57f4230c1e99cbbba35dcffeb53616376bc348fbac50f6cbf1d4b0f13f04
+    r2  ae2e1cddc2bf6349fdb4925c317a4168a4461bc6d0385085f1108edb98273236
+  _lineage/jsonl/work-topic-links.txt
+    new 68874ec06fa7a488f6dce8c109f61cfafe72ebd79e8a1ddcc49dca4b7ce54a89
+    r2  9aff875fbfeb63f139e6d1651395e80b70c3f89f72545bdf1bb1c867d918425c
+  _lineage/loader-drop-records.txt
+    new 1ff5245fe63e84f7781c2a3a3c753b583c0854673f775930366c4060e3c5af8d
+    r2  3cc2152657ad2be26016c4ffd69ac8aca1d27ad27a2ef86247575f5934f296a9
+  _lineage/neptune/.AFFILIATED_WITH.txt.crc
+    new bd7c1d76fb4581d2451565d1e6be2c09e7923a03e8578203fd29057e223c9986
+    r2  d3606ca823edf1221d45c40ebe4e9fde268c0563c73403e0bc706f3c12489f0e
+  _lineage/neptune/.AUTHORED.txt.crc
+    new 9489f0184ab9568e47951f9236ffa75cf34c164f1ee93a5fe6b58665131eecf7
+    r2  8a3afeb5c62987c1759a37be2075adcc33b7693ff2b3be95b2a05cba5a29f135
+  _lineage/neptune/.COAUTHORED_WITH.txt.crc
+    new d389f260d0452afb963b8c95d8d61fc091d5657afca7d60354a2014e627fc1e7
+    r2  2f30cb8b95000ead942bc49c143fde42375d0b4f691ed27d624a645cf2392d8e
+  _lineage/neptune/.HAS_TOPIC.txt.crc
+    new 30151c1513e8bb4d0092c2d65eaa3211886df0d4a2034e35aa6bb515748c4642
+    r2  21f346297a371c236597ce320b0c1f803011f9932df18915d17b2dd040926b34
+  _lineage/neptune/.Institution.txt.crc
+    new 9d0de24f9a4188c349acd5e2fac7050d3007918819dfdd2ec4cdf302ec18268c
+    r2  854c5225a847afbbef27f664675025041e5fb520ff0a501d2ccd682c149da1fe
+  _lineage/neptune/.PUBLISHED_IN.txt.crc
+    new 6ac444bbbacf617fcf8f79e99844269ba9f74a07583783c9d1a7ed2d62be3be3
+    r2  616fbbd234f8bc6f566144345fe67733d8ca61a51e7670acb47431be8e54b5b9
+  _lineage/neptune/.Researcher.txt.crc
+    new c6fcfbae7b272a896b74655478ed899cf185801479ea37345c05d9dc6f80d1fe
+    r2  73be0c4c538b16cfdcfb493afc758b01a3fb2c2c213cd08036ffbf6440a48f60
+  _lineage/neptune/.Topic.txt.crc
+    new 3df0754eed90258f8017a284992e4754161b240c741f0b1d1c7f2ad8daa9645f
+    r2  98b3e61f807a539436a7a00deef83793894a202caf786d838252e107d59bf5c5
+  _lineage/neptune/.Venue.txt.crc
+    new ff76d539a05f8d82f62a904628b9f0b94d974eab93f2ca18dc0ad5261d870272
+    r2  8ab5af9d09f79dc0d87d51dcfbe2bc1d4c5c2958053b7db540fca3945be50216
+  _lineage/neptune/.Work.txt.crc
+    new f448f9653d28d82b23b253c42d46dfeffd4735b694c4a9d118e56c7899084b68
+    r2  ad917c0457cf441d4840a32a69573f89a98e29dd5cee33421ba906ec90576902
+  _lineage/neptune/AFFILIATED_WITH.txt
+    new ccf13ea23457eb0fdfa18e66fae51a3f33b0f33094e21628c8eec8258dad3288
+    r2  b57625496c96b6b865a34adb2c6cc2ec184fd2051abda3d2b675605380ed6501
+  _lineage/neptune/AUTHORED.txt
+    new 7eb83ba77c89c89299ce334ee12da7cc24ddc3aa6d6b59607717881543443ac2
+    r2  9261d298673e8402195ef535c1326e1d62728240b568d5f84093a0f5d805777f
+  _lineage/neptune/COAUTHORED_WITH.txt
+    new 9a494cdb9736c1cb8225a8556c0e85c37e955f2126b54f28d99b1dff46ab88b5
+    r2  e7b7c561f663cffd3c190a47bffb14b1fdc948253e6ef95179a0013c512a967a
+  _lineage/neptune/HAS_TOPIC.txt
+    new 68dc33bccb730fa017e57e4208f85a8cbdbaaaece817589ee76bf6c5a46189d7
+    r2  971d5677be98a1c3e8203f9bddb4cf90b98c1911477de4dfe7b1628352918efc
+  _lineage/neptune/Institution.txt
+    new 64af9dd77634f3d3c1dcae887408f6acc625f0ddae4b326172121cfddd0e0ba3
+    r2  b4ade10fef0a601f7f0426c442b0ea916e1a664eeb50dc26acc427852950f636
+  _lineage/neptune/PUBLISHED_IN.txt
+    new 6d07122e1af4df16feb506b2fc2d242a3382a2ebc98eedd59444fbc0eafcd58f
+    r2  d17424ab0aaf4c3ef3f1e55196e94adc5bfa0be0bc74cc4c9123bb5aafcbb318
+  _lineage/neptune/Researcher.txt
+    new 6bf0d2da2ef259ebd6940134792b2a66226dc8cd35c6dbafeb0c7c3bf0ccfedf
+    r2  6b6b10b75aade164ccddbd5f0db382d3bf4cc9af37303142a6770eda87c272e9
+  _lineage/neptune/Topic.txt
+    new f3b23882fa049f40c411fe0330bd00bf801df8bfc512c2ed1be34b9aa4e8d270
+    r2  9b13a34a2ec27e9ca71ae47091262b170189736d9a25deb2013091610410a8be
+  _lineage/neptune/Venue.txt
+    new e75a09dc54d024a46d3468138e414006e2133fa621f3bce2dec6257eced0d1ca
+    r2  e1ec7a39dc410b6a99e26b6128ddc18c0e72f3f2455c6b8d0e0c7668ee2bf4b0
+  _lineage/neptune/Work.txt
+    new ed9521a392ea228a01b78aa50e1cf34f72657469ccbcb70811ef389a9a08f218
+    r2  1e7588dbf7d61f7f17acc5e8b81f4e34eb891a74e0a8c6d206090da7f8e36051
+  _lineage/path-evidence.txt
+    new b6a3a869c3249029a312d983a1345ea45b658c848fb1039af54cf7fb0c0a5714
+    r2  b27f2e547e2177cba0a73999ed75d8533f4d3f12ffdf88aeabdbf80146a04475
+  _lineage/published-in.txt
+    new a6dedac400a80bfcbc0093d8410b822bb9108dc8393d7ea9e77f19d4e60ef881
+    r2  dc75ec9815ba00b7d151a0796ea19af1f79df142bc2cb26fd459e52dbc6bbac4
+  _lineage/researcher-metrics.txt
+    new 3c2c9da704cbdb88b5b7118fcb163404a5ea4a0426c88dec53155267b271c3c6
+    r2  db67f2ddc49ea94ee4f8e3f5a1957f341e729175f7a5a59839740fa679382263
+  _lineage/researcher-resolution.txt
+    new 017035dbd269535c64775e33d55f5c6c92b19c19760a9b0b58dade5b0985a09a
+    r2  d5c2bb3f4ffd5318ed16790d6d198632b67d1dff81978089acc1e59d6602a548
+  _lineage/researcher-uncertainty.txt
+    new 629cedb8ec7b2cbb6f86ea12466ef8310523b031a54af7a360a85b4cb8bf4b22
+    r2  aed571cb2cd5e414804172b5a0067b80aa470964e449e293e453548e28cf1f8c
+  _lineage/researchers.txt
+    new 9248d4b8e7b90bf7b81c089ab590cc47356bd99f3fa3d67baa1f1e8364a5965a
+    r2  2cffec062926d1ea95cb3d7f4677460d304f5ea27f13974a321487c2e12d80b8
+  _lineage/resolution-conflict-decisions.txt
+    new 9f7613fc8db84bc7534a6db26c879a531893e42b631b110ff39fa29565393014
+    r2  12f1948452df6206c72ce25f6ca1ebe13eda4b2452b86ec5f294d861e7862bc2
+  _lineage/resolution-non-linked-links.txt
+    new 092f810e0d173fee8da94177a877f9173f13761985600a0d0bece5adbd546527
+    r2  d87c211f8a1d9c606d79de2b2ba403976e73f4cccdb969f9c5f20f06f90b6f17
+  _lineage/resolution-unresolved-decisions.txt
+    new 553390599a0cb53e91c6f5199bbde4efd04ff970bcfe36ba4312799c67da5e39
+    r2  943c7bb76ea36aa351ed7872750ed6f98bec4cf1f1e66a2c1f753195108c0df5
+  _lineage/semantic-summaries.txt
+    new c70d57f4230c1e99cbbba35dcffeb53616376bc348fbac50f6cbf1d4b0f13f04
+    r2  ae2e1cddc2bf6349fdb4925c317a4168a4461bc6d0385085f1108edb98273236
+  _lineage/temporal-changes.txt
+    new 6f3c55d8885e0701ab55754faf8dbc743e3fe2d12b4dfc7b38ae44bc8c291088
+    r2  bfa18723cc0c56d0cb3df3845040db10caab2e3314c1d3bc53a1176bfb201845
+  _lineage/topics.txt
+    new f7e5429513437910b740a9158020534fbefcf4100758bd54819f79f0bb5f2a06
+    r2  ad153ad36972292c40ae4d2f4ba28458ed2464697ad88d15a062b84366b844cb
+  _lineage/venues.txt
+    new 22cbd32b77e461f9ea9be2067025b399159e15335d222e30fc172a3e0bcc0dbd
+    r2  ee4a6cf6092eeb7d5231ec7199de9c1d08a4b361506bf0cd879431bba7f251f7
+  _lineage/window-summaries.txt
+    new d18f2dda5385f6aa254ed36bf2586aff5371f085ff2d3782e42075545da7a3b4
+    r2  a390cb5ef9a8fd392cc8399a68099bb5f8b30bf2bc4ff18015c3366a4ed0384a
+  _lineage/work-resolution.txt
+    new 6fe565fdce5600317a8778ddebbffc15b996bf6a7e15396d12d1aadc1cc71802
+    r2  0bc6f77ee51a05dcc9d6cf3d5197c8ee80bd4ef0f3e3c8fbea4c0bf6b1e11fdb
+  _lineage/work-topic-links.txt
+    new 68874ec06fa7a488f6dce8c109f61cfafe72ebd79e8a1ddcc49dca4b7ce54a89
+    r2  9aff875fbfeb63f139e6d1651395e80b70c3f89f72545bdf1bb1c867d918425c
+  _lineage/works.txt
+    new 523d904b8c98276fa9d507d8a43f8dae4af467c4e2a09b1b90ecdc8f1b9a1d88
+    r2  2aeadb563fad0e1c4847886b125c351c9d6b3cb508806a195bac8e49f0ed4acf
+  _load-manifest.json
+    new ddf45938c772cf68139bb7c5ba7d6d9ff3ff661ede00d1733f97493c42a1a678
+    r2  500773632bf0e843ec853f0750190aea3a31fe23c0b500ffb9799d9d94aced76
+  _run-manifest.json
+    new f0fb67b65732883347237421895c09ce38d1dbd17c9b5b07f270afd4294a1d96
+    r2  344d718c4076019fb30d8591a3c24e29d2673d0e7e447ec3dc580201e5895df2
+  _spark-metrics.json
+    new 1005e5c2e263dc012782e31b8f65af3f7baf4fc3ef8e0331d287e2661f410b85
+    r2  a988088b6cf5ff2bdf601a45941dbdc0539b06a125805100d095c15068fb825f
+  _table-digests.json
+    new d6da107871895ff56a1fceb225996de51a8dbd399f3581272d003f614de31f85
+    r2  d22310a7626bd1c23fad73c13d8c05d0fe71d8320da1cdf3fe06f6f08c4fe30b
+
+== 5. run manifest leaf diff vs r2 (output root masked) ==
+differing leaves 29 contentHash leaves 27
+  .outputs[0].contentHash format=PARQUET
+  .outputs[10].contentHash format=PARQUET
+  .outputs[11].contentHash format=PARQUET
+  .outputs[12].contentHash format=PARQUET
+  .outputs[13].contentHash format=PARQUET
+  .outputs[14].contentHash format=PARQUET
+  .outputs[15].contentHash format=PARQUET
+  .outputs[17].contentHash format=PARQUET
+  .outputs[18].contentHash format=PARQUET
+  .outputs[19].contentHash format=PARQUET
+  .outputs[1].contentHash format=PARQUET
+  .outputs[20].contentHash format=PARQUET
+  .outputs[22].contentHash format=PARQUET
+  .outputs[23].contentHash format=PARQUET
+  .outputs[24].contentHash format=PARQUET
+  .outputs[27].contentHash format=PARQUET
+  .outputs[29].contentHash format=PARQUET
+  .outputs[2].contentHash format=PARQUET
+  .outputs[30].contentHash format=PARQUET
+  .outputs[31].contentHash format=PARQUET
+  .outputs[3].contentHash format=PARQUET
+  .outputs[4].contentHash format=PARQUET
+  .outputs[5].contentHash format=PARQUET
+  .outputs[6].contentHash format=PARQUET
+  .outputs[7].contentHash format=PARQUET
+  .outputs[8].contentHash format=PARQUET
+  .outputs[9].contentHash format=PARQUET
+  .driverActions[228].purpose
+    new "invariant AFFILIATED_WITH MENTION_MAPPING: joinMentionId has an AUTHORED row from the researcher, job 1 mapped it LINKED through joinLinkId, joinDecisionIds are that link's ACCEPTED decisions, and that Work position carries externalIds(source) == sourceAuthorId"
+    r2  "invariant AFFILIATED_WITH MENTION_MAPPING: joinMentionId has an AUTHORED row from the researcher, job 1 mapped it LINKED through joinLinkId, and joinDecisionIds are that link's ACCEPTED decisions"
+  .invariantsChecked[30].invariant
+    new "AFFILIATED_WITH MENTION_MAPPING: joinMentionId has an AUTHORED row from the researcher, job 1 mapped it LINKED through joinLinkId, joinDecisionIds are that link's ACCEPTED decisions, and that Work position carries externalIds(source) == sourceAuthorId"
+    r2  "AFFILIATED_WITH MENTION_MAPPING: joinMentionId has an AUTHORED row from the researcher, job 1 mapped it LINKED through joinLinkId, and joinDecisionIds are that link's ACCEPTED decisions"
+
+== 6. determinism (run 1 vs run 2) ==
+tables 57 57 same names True
+recordDigest differs: []
+text tables contentHash differs: []
+run manifest differing leaves 30 all outputs[i].contentHash: True
+formats of those outputs: ['PARQUET']
+run 2: runId run-9e35908d2405e70f02d7e11b7fb56137 invariants 109 failures []

@@ -1,0 +1,7 @@
+src/main/scala/org/scholarchain/core/config/ConfigResolver.scala: OK
+src/main/scala/org/scholarchain/core/AffiliationModel.scala: OK
+src/main/scala/org/scholarchain/core/config/ConfigModel.scala: OK
+src/test/scala/org/scholarchain/core/AffiliatedWithFileReport.scala: OK
+src/test/scala/org/scholarchain/core/AffiliatedWithFileReportSpec.scala: OK
+src/test/scala/org/scholarchain/core/GraphEdgeLayoutsSpec.scala: OK
+src/test/scala/org/scholarchain/core/config/StorageLoadConfigSpec.scala: OK

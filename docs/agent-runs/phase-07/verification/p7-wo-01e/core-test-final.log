@@ -1,0 +1,97 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 2 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/modules/core/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run org.scholarchain.core.PairPositionSpec started
+org.scholarchain.core.PairPositionSpec: finished 0.084s
+Test run org.scholarchain.core.PairPositionSpec finished: 0 failed, 0 ignored, 3 total 0.09s
+Test run org.scholarchain.core.MatchCandidateSpec started
+org.scholarchain.core.MatchCandidateSpec: finished 0.031s
+Test run org.scholarchain.core.MatchCandidateSpec finished: 0 failed, 0 ignored, 26 total 0.032s
+Test run org.scholarchain.core.StableIdsSpec started
+org.scholarchain.core.StableIdsSpec: finished 0.031s
+Test run org.scholarchain.core.StableIdsSpec finished: 0 failed, 0 ignored, 44 total 0.031s
+Test run org.scholarchain.core.LocaleSpec started
+org.scholarchain.core.LocaleSpec: finished 0.007s
+Test run org.scholarchain.core.LocaleSpec finished: 0 failed, 0 ignored, 5 total 0.007s
+Test run org.scholarchain.core.config.ConfigSchemaSpec started
+org.scholarchain.core.config.ConfigSchemaSpec: finished 0.011s
+Test run org.scholarchain.core.config.ConfigSchemaSpec finished: 0 failed, 0 ignored, 9 total 0.011s
+Test run org.scholarchain.core.AuthorPositionSpec started
+org.scholarchain.core.AuthorPositionSpec: finished 0.006s
+Test run org.scholarchain.core.AuthorPositionSpec finished: 0 failed, 0 ignored, 3 total 0.006s
+Test run org.scholarchain.core.config.ConfigLoaderSpec started
+org.scholarchain.core.config.ConfigLoaderSpec: finished 0.038s
+Test run org.scholarchain.core.config.ConfigLoaderSpec finished: 0 failed, 0 ignored, 14 total 0.038s
+Test run org.scholarchain.core.TimeWindowSpec started
+org.scholarchain.core.TimeWindowSpec: finished 0.003s
+Test run org.scholarchain.core.TimeWindowSpec finished: 0 failed, 0 ignored, 9 total 0.003s
+Test run org.scholarchain.core.ValidationSpec started
+org.scholarchain.core.ValidationSpec: finished 0.109s
+Test run org.scholarchain.core.ValidationSpec finished: 0 failed, 0 ignored, 227 total 0.109s
+Test run org.scholarchain.core.NullPrimitiveSpec started
+org.scholarchain.core.NullPrimitiveSpec: finished 0.076s
+Test run org.scholarchain.core.NullPrimitiveSpec finished: 0 failed, 0 ignored, 12 total 0.076s
+Test run org.scholarchain.core.PercentSpec started
+org.scholarchain.core.PercentSpec: finished 0.003s
+Test run org.scholarchain.core.PercentSpec finished: 0 failed, 0 ignored, 10 total 0.003s
+Test run org.scholarchain.core.GraphEdgeLayoutsSpec started
+org.scholarchain.core.GraphEdgeLayoutsSpec: finished 0.057s
+Test run org.scholarchain.core.GraphEdgeLayoutsSpec finished: 0 failed, 0 ignored, 28 total 0.057s
+Test run org.scholarchain.core.AnalyticsTablesSpec started
+org.scholarchain.core.AnalyticsTablesSpec: finished 0.027s
+Test run org.scholarchain.core.AnalyticsTablesSpec finished: 0 failed, 0 ignored, 35 total 0.027s
+Test run org.scholarchain.core.config.EvidenceLimitConfigSpec started
+org.scholarchain.core.config.EvidenceLimitConfigSpec: finished 0.007s
+Test run org.scholarchain.core.config.EvidenceLimitConfigSpec finished: 0 failed, 0 ignored, 8 total 0.007s
+Test run org.scholarchain.core.NodeIdSpec started
+org.scholarchain.core.NodeIdSpec: finished 0.008s
+Test run org.scholarchain.core.NodeIdSpec finished: 0 failed, 0 ignored, 21 total 0.008s
+Test run org.scholarchain.core.PairOrderSpec started
+org.scholarchain.core.PairOrderSpec: finished 0.001s
+Test run org.scholarchain.core.PairOrderSpec finished: 0 failed, 0 ignored, 7 total 0.001s
+Test run org.scholarchain.core.EvidenceLimitSpec started
+org.scholarchain.core.EvidenceLimitSpec: finished 0.009s
+Test run org.scholarchain.core.EvidenceLimitSpec finished: 0 failed, 0 ignored, 8 total 0.009s
+Test run org.scholarchain.core.CodecSpec started
+org.scholarchain.core.CodecSpec: finished 0.014s
+Test run org.scholarchain.core.CodecSpec finished: 0 failed, 0 ignored, 53 total 0.014s
+Test run org.scholarchain.core.config.StorageLoadConfigSpec started
+org.scholarchain.core.config.StorageLoadConfigSpec: finished 0.056s
+Test run org.scholarchain.core.config.StorageLoadConfigSpec finished: 0 failed, 0 ignored, 26 total 0.056s
+Test run org.scholarchain.core.ResolutionContractsSpec started
+org.scholarchain.core.ResolutionContractsSpec: finished 0.027s
+Test run org.scholarchain.core.ResolutionContractsSpec finished: 0 failed, 0 ignored, 27 total 0.028s
+Test run org.scholarchain.core.RorIdSpec started
+org.scholarchain.core.RorIdSpec: finished 0.067s
+Test run org.scholarchain.core.RorIdSpec finished: 0 failed, 0 ignored, 18 total 0.067s
+Test run org.scholarchain.core.config.HoconDocumentParserSpec started
+org.scholarchain.core.config.HoconDocumentParserSpec: finished 0.087s
+Test run org.scholarchain.core.config.HoconDocumentParserSpec finished: 0 failed, 0 ignored, 44 total 0.087s
+Test run org.scholarchain.core.AnalyticsContractsSpec started
+org.scholarchain.core.AnalyticsContractsSpec: finished 0.04s
+Test run org.scholarchain.core.AnalyticsContractsSpec finished: 0 failed, 0 ignored, 69 total 0.04s
+Test run org.scholarchain.core.NewContractsSpec started
+org.scholarchain.core.NewContractsSpec: finished 0.005s
+Test run org.scholarchain.core.NewContractsSpec finished: 0 failed, 0 ignored, 16 total 0.005s
+Test run org.scholarchain.core.DoiSpec started
+org.scholarchain.core.DoiSpec: finished 0.005s
+Test run org.scholarchain.core.DoiSpec finished: 0 failed, 0 ignored, 15 total 0.005s
+Test run org.scholarchain.core.config.SparkAnalyticsConfigSpec started
+org.scholarchain.core.config.SparkAnalyticsConfigSpec: finished 0.012s
+Test run org.scholarchain.core.config.SparkAnalyticsConfigSpec finished: 0 failed, 0 ignored, 17 total 0.012s
+Test run org.scholarchain.core.config.ConfigResolverSpec started
+org.scholarchain.core.config.ConfigResolverSpec: finished 0.032s
+Test run org.scholarchain.core.config.ConfigResolverSpec finished: 0 failed, 0 ignored, 49 total 0.032s
+Test run org.scholarchain.core.ContractWireSpec started
+org.scholarchain.core.ContractWireSpec: finished 0.004s
+Test run org.scholarchain.core.ContractWireSpec finished: 0 failed, 0 ignored, 24 total 0.004s
+Test run org.scholarchain.core.NeptuneCsvSpec started
+org.scholarchain.core.NeptuneCsvSpec: finished 0.028s
+Test run org.scholarchain.core.NeptuneCsvSpec finished: 0 failed, 0 ignored, 32 total 0.028s
+[info] Passed: Total 859, Failed 0, Errors 0, Passed 859
+[success] Total time: 5 s, completed Nov 12, 2026, 3:19:41 AM
+SBT_EXIT=0

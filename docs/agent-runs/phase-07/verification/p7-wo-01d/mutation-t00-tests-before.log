@@ -1,0 +1,77 @@
+ROUND t00-tests-before: new and flipped tests against unchanged main code (TRANSITION still present); expected to fail
+STARTED 2026-11-12T07:41:57Z
+16652842357399e876bd4e1fdcba7328806914afc0734ba1274374d1d234cc05  modules/core/src/main/scala/org/scholarchain/core/AffiliationModel.scala
+195b2dc714b04478864ce91dd5c0b5a98fd69d0cd1e45e21ba6bb42ad1061640  modules/core/src/main/scala/org/scholarchain/core/NeptuneCsv.scala
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 2 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/modules/core/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.core.GraphEdgeLayoutsSpec[0m started
+[91m==> X [0m[91morg.scholarchain.core.GraphEdgeLayoutsSpec[0m.[91mAffiliationEdge join basis: researcherJoin is required for AUTHOR_ENRICHMENT (step C)[0m [90m0.009s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/GraphEdgeLayoutsSpec.scala:101 expected MISSING_FIELD at 'researcherJoin', got: 
+100:      s"expected $code at '$path', got: ${vs.mkString("; ")}"
+[7m101:    )[0m
+102:
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.has[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m101[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.refused[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m123[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.$init$$$anonfun$8$$anonfun$2[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m331[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.$init$$$anonfun$8[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m330[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.GraphEdgeLayoutsSpec[0m.[91mAffiliationEdge join basis: with no usable researcherJoin the join fields are still checked[0m [90m0.001s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/GraphEdgeLayoutsSpec.scala:101 expected MISSING_FIELD at 'researcherJoin', got: INCONSISTENT_RECORD at joinMentionId: must be absent unless researcherJoin is MENTION_MAPPING; INCONSISTENT_RECORD at joinLinkId: must be absent unless researcherJoin is MENTION_MAPPING; INCONSISTENT_RECORD at joinDecisionIds: must be absent unless researcherJoin is MENTION_MAPPING
+100:      s"expected $code at '$path', got: ${vs.mkString("; ")}"
+[7m101:    )[0m
+102:
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.has[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m101[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.$init$$$anonfun$10$$anonfun$1[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m414[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.$init$$$anonfun$10[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m411[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.GraphEdgeLayoutsSpec[0m.[91mAffiliationEdge join basis: CANONICAL_ID rules[0m [90m0.001s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/GraphEdgeLayoutsSpec.scala:101 expected MISSING_FIELD at 'researcherJoin', got: 
+100:      s"expected $code at '$path', got: ${vs.mkString("; ")}"
+[7m101:    )[0m
+102:
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.has[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m101[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.refused[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m123[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.$init$$$anonfun$11[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m468[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.GraphEdgeLayoutsSpec[0m.[91mAffiliationEdge join basis: MENTION_MAPPING rules[0m [90m0.003s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/GraphEdgeLayoutsSpec.scala:101 expected MISSING_FIELD at 'researcherJoin', got: INCONSISTENT_RECORD at joinMentionId: must be absent unless researcherJoin is MENTION_MAPPING
+100:      s"expected $code at '$path', got: ${vs.mkString("; ")}"
+[7m101:    )[0m
+102:
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.has[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m101[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.refused[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m123[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.$init$$$anonfun$12[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m504[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.GraphEdgeLayoutsSpec[0m.[91mAFFILIATED_WITH: an AUTHOR_ENRICHMENT edge with no join basis is refused (step C)[0m [90m0.0s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/GraphEdgeLayoutsSpec.scala:106 expected MISSING_FIELD at 'researcherJoin', got: ge-v1:9f9af33e4114bff540e1d95d41e29a7a,openalex:A123,openalex:I456,AFFILIATED_WITH,AUTHOR_ENRICHMENT,openalex,A123,,,,,true,false,2018,2019,"2018,2019",author-enrichment/openalex/A123,coauthor-v1,run-085ea38cc16fcc8aa08f3268dfdf6c92
+105:      case Left(vs) => has(vs, code, path)
+[7m106:      case Right(a) => fail(s"expected $code at '$path', got: $a")[0m
+107:    }
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.left[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m106[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.$init$$$anonfun$22[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m775[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.GraphEdgeLayoutsSpec[0m.[91mAFFILIATED_WITH rows: join-basis rules (review P7-WO-02 round 4 finding 2)[0m [90m0.005s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/GraphEdgeLayoutsSpec.scala:106 expected MISSING_FIELD at 'record[1].researcherJoin', got: 1
+105:      case Left(vs) => has(vs, code, path)
+[7m106:      case Right(a) => fail(s"expected $code at '$path', got: $a")[0m
+107:    }
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.left[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m106[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.no$4[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m939[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.$init$$$anonfun$26[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m982[0m[1m)[0m
+[32morg.scholarchain.core.GraphEdgeLayoutsSpec[0m: finished [90m0.159s[0m
+Test run [36morg.scholarchain.core.GraphEdgeLayoutsSpec[0m finished: [91m6 failed[0m, 0 ignored, 28 total [90m0.164s[0m
+Test run [36morg.scholarchain.core.NeptuneCsvSpec[0m started
+[32morg.scholarchain.core.NeptuneCsvSpec[0m: finished [90m0.067s[0m
+Test run [36morg.scholarchain.core.NeptuneCsvSpec[0m finished: 0 failed, 0 ignored, 32 total [90m0.068s[0m
+[error] Failed: Total 60, Failed 6, Errors 0, Passed 54
+[error] Failed tests:
+[error] 	org.scholarchain.core.GraphEdgeLayoutsSpec
+[error] (core / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 3 s, completed Nov 12, 2026, 1:42:02 AM
+SBT_EXIT=1

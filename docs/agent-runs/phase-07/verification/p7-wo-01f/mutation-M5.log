@@ -1,0 +1,27 @@
+MUTATION M5: AffiliatedWithFileReport.scala HashTie.corresponds = fileInEntry (the manifest contentHash is not compared)
+2026-11-12T11:11:05Z
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 1 Scala source to /Users/ktran/Documents/GitHub/ScholarChain1/modules/core/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 1 Scala source to /Users/ktran/Documents/GitHub/ScholarChain1/modules/core/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.core.AffiliatedWithFileReportSpec[0m started
+[91m==> X [0m[91morg.scholarchain.core.AffiliatedWithFileReportSpec[0m.[91ma manifest hash that does not match the files does not correspond[0m [90m0.008s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/AffiliatedWithFileReportSpec.scala:99 assertion failed
+98:     assert(!t.entryHashMatches)
+[7m99:     assert(!t.corresponds)[0m
+100:    assert(t.lines.contains("HASHES_CORRESPOND false"), t.lines.mkString("\n"))
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.AffiliatedWithFileReportSpec.$init$$$anonfun$5[0m[1m([0m[1mAffiliatedWithFileReportSpec.scala[0m:[1m99[0m[1m)[0m
+[90m    at [0m[90mmunit.FunFixtures.munit$FunFixtures$FunFixture$$_$test$$anonfun$1$$anonfun$1$$anonfun$1[0m[90m([0m[90mFunFixtures.scala[0m:[90m23[0m[90m)[0m
+[32morg.scholarchain.core.AffiliatedWithFileReportSpec[0m: finished [90m0.065s[0m
+Test run [36morg.scholarchain.core.AffiliatedWithFileReportSpec[0m finished: [91m1 failed[0m, 0 ignored, 6 total [90m0.072s[0m
+[error] Failed: Total 6, Failed 1, Errors 0, Passed 5
+[error] Failed tests:
+[error] 	org.scholarchain.core.AffiliatedWithFileReportSpec
+[error] (core / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 3 s, completed Nov 12, 2026, 5:11:10 AM
+SBT_EXIT=1

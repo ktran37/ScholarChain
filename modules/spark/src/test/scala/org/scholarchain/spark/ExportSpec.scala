@@ -208,8 +208,12 @@ class ExportSpec extends SparkSuite {
     assertEquals(manifest.invariantFailures, Vector.empty[InvariantFailure])
     assertEquals(
       manifest.invariantsChecked.size,
-      25 + 29 + 3
-    ) // 24 from jobs 1 to 9, 1 from job 10, 1 round trip per Parquet table (29), 1 per pass-through table (3)
+      25 + 29 + 3 + 6 + 3 + 3 * 10 + 1 + 12
+    ) // 24 from jobs 1 to 9, 1 from job 10, 1 round trip per Phase 6 Parquet table (29), 1 per
+    // pass-through table (3); P7-WO-02: 6 from job 12 (3, plus repair 02 step B: HAS_TOPIC on the
+    // representative work, join basis recorded, MENTION_MAPPING cross-check), 1 round trip per new
+    // Parquet table (3), 3 per Neptune CSV layout (10), 1 COAUTHORED_WITH support check, 1 per
+    // JSON-lines table (12)
     assertEquals(
       manifest.disclosures.resolutionRates.map(_.task).toSet,
       Set(ResolutionTask.RESEARCHER_IDENTITY, ResolutionTask.WORK)

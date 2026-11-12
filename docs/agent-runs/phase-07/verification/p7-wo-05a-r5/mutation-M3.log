@@ -1,0 +1,80 @@
+M3: RunLoader.checkContent never refuses (case Right(Some(stored)) if false)
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 1 Scala source to /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.storage.load.SameRunChangeSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.SameRunChangeSpec[0m.[91mD1: after a PARTIAL pass, a changed Neptune node table is REFUSED, nothing written[0m [90m0.246s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/SameRunChangeSpec.scala:65
+64:    val p2 = loader(f).load(location, fullInputs)
+[7m65:    assertEquals(p2.status, RunStatus.REFUSED, p2.entries.toString)[0m
+66:    val refusal = p2.refusal.getOrElse("")
+Vector()
+[1m=> Obtained[0m
+PARTIAL()
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-REFUSED()[0m
+[92m+PARTIAL()[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.SameRunChangeSpec.refusedAfterPartial[0m[1m([0m[1mSameRunChangeSpec.scala[0m:[1m65[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.SameRunChangeSpec.$init$$$anonfun$2[0m[1m([0m[1mSameRunChangeSpec.scala[0m:[1m120[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.SameRunChangeSpec[0m.[91mround 13 finding 2: a changed relationship table with its evidence is REFUSED[0m [90m0.182s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/SameRunChangeSpec.scala:65
+64:    val p2 = loader(f).load(location, fullInputs)
+[7m65:    assertEquals(p2.status, RunStatus.REFUSED, p2.entries.toString)[0m
+66:    val refusal = p2.refusal.getOrElse("")
+Vector()
+[1m=> Obtained[0m
+PARTIAL()
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-REFUSED()[0m
+[92m+PARTIAL()[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.SameRunChangeSpec.refusedAfterPartial[0m[1m([0m[1mSameRunChangeSpec.scala[0m:[1m65[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.SameRunChangeSpec.$init$$$anonfun$3[0m[1m([0m[1mSameRunChangeSpec.scala[0m:[1m140[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.SameRunChangeSpec[0m.[91mround 13 finding 1: a DynamoDB table with added keys is REFUSED, no new item written[0m [90m0.169s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/SameRunChangeSpec.scala:65
+64:    val p2 = loader(f).load(location, fullInputs)
+[7m65:    assertEquals(p2.status, RunStatus.REFUSED, p2.entries.toString)[0m
+66:    val refusal = p2.refusal.getOrElse("")
+Vector()
+[1m=> Obtained[0m
+PARTIAL()
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-REFUSED()[0m
+[92m+PARTIAL()[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.SameRunChangeSpec.refusedAfterPartial[0m[1m([0m[1mSameRunChangeSpec.scala[0m:[1m65[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.SameRunChangeSpec.$init$$$anonfun$4[0m[1m([0m[1mSameRunChangeSpec.scala[0m:[1m155[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.SameRunChangeSpec[0m.[91mafter a refusal the stored items of a changed DynamoDB table are exactly pass 1's[0m [90m0.151s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/SameRunChangeSpec.scala:169
+168:    )
+[7m169:    assertEquals(loader(f).load(location, fullInputs).status, RunStatus.REFUSED)[0m
+170:    assertEquals(loaderItems(f, "coreness").map(_.toString).sorted, before)
+values are not the same
+[1m=> Obtained[0m
+PARTIAL()
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-REFUSED()[0m
+[92m+PARTIAL()[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.SameRunChangeSpec.$init$$$anonfun$5[0m[1m([0m[1mSameRunChangeSpec.scala[0m:[1m169[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.SameRunChangeSpec[0m.[91ma content step written by another pass after the read-only check stops before any write[0m [90m0.113s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/SameRunChangeSpec.scala:276
+275:    val mutations = f.mutations
+[7m276:    assertEquals(loader(f).load(location, fullInputs).status, RunStatus.REFUSED)[0m
+277:    assertEquals(f.mutations, mutations)
+values are not the same
+[1m=> Obtained[0m
+PARTIAL()
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-REFUSED()[0m
+[92m+PARTIAL()[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.SameRunChangeSpec.$init$$$anonfun$9[0m[1m([0m[1mSameRunChangeSpec.scala[0m:[1m276[0m[1m)[0m
+[32morg.scholarchain.storage.load.SameRunChangeSpec[0m: finished [90m2.331s[0m
+Test run [36morg.scholarchain.storage.load.SameRunChangeSpec[0m finished: [91m5 failed[0m, 0 ignored, 13 total [90m2.337s[0m
+[error] Failed: Total 13, Failed 5, Errors 0, Passed 8
+[error] Failed tests:
+[error] 	org.scholarchain.storage.load.SameRunChangeSpec
+[error] (storage / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 5 s, completed Nov 12, 2026, 9:44:06 AM
+SBT_EXIT=1

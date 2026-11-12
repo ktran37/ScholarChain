@@ -1,0 +1,128 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 3 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/tests/adversarial/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.adversarial.er.ErPositionAndIdAdversarialSpec[0m started
+[32morg.scholarchain.adversarial.er.ErPositionAndIdAdversarialSpec[0m: finished [90m0.188s[0m
+Test run [36morg.scholarchain.adversarial.er.ErPositionAndIdAdversarialSpec[0m finished: 0 failed, 0 ignored, 17 total [90m0.197s[0m
+Test run [36morg.scholarchain.adversarial.erpipeline.ErpReviewToolsSpec[0m started
+[32morg.scholarchain.adversarial.erpipeline.ErpReviewToolsSpec[0m: finished [90m0.233s[0m
+Test run [36morg.scholarchain.adversarial.erpipeline.ErpReviewToolsSpec[0m finished: 0 failed, 0 ignored, 88 total [90m0.233s[0m
+Test run [36morg.scholarchain.adversarial.erpipeline.ErpRound15GuardIdentifiersSpec[0m started
+[32morg.scholarchain.adversarial.erpipeline.ErpRound15GuardIdentifiersSpec[0m: finished [90m0.22s[0m
+Test run [36morg.scholarchain.adversarial.erpipeline.ErpRound15GuardIdentifiersSpec[0m finished: 0 failed, 0 ignored, 23 total [90m0.22s[0m
+10:28:07 WARN Utils: Your hostname, Kims-MacBook-Pro.local resolves to a loopback address: 127.0.0.1; using 10.0.0.90 instead (on interface en0)
+10:28:07 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+Test run [36morg.scholarchain.adversarial.spark.SparkWindowTeamAdversarialSpec[0m started
+[32morg.scholarchain.adversarial.spark.SparkWindowTeamAdversarialSpec[0m: finished [90m5.388s[0m
+Test run [36morg.scholarchain.adversarial.spark.SparkWindowTeamAdversarialSpec[0m finished: 0 failed, 0 ignored, 4 total [90m5.388s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.GiantTeamSpec[0m started
+[32morg.scholarchain.hadoop.adversarial.GiantTeamSpec[0m: finished [90m3.461s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.GiantTeamSpec[0m finished: 0 failed, 0 ignored, 22 total [90m3.461s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.MissingFieldSpec[0m started
+[32morg.scholarchain.hadoop.adversarial.MissingFieldSpec[0m: finished [90m0.055s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.MissingFieldSpec[0m finished: 0 failed, 0 ignored, 74 total [90m0.055s[0m
+Test run [36morg.scholarchain.adversarial.erpipeline.ErpRound15GuardScriptsSpec[0m started
+[32morg.scholarchain.adversarial.erpipeline.ErpRound15GuardScriptsSpec[0m: finished [90m0.326s[0m
+Test run [36morg.scholarchain.adversarial.erpipeline.ErpRound15GuardScriptsSpec[0m finished: 0 failed, 0 ignored, 86 total [90m0.326s[0m
+10:28:26 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+Test run [36morg.scholarchain.adversarial.spark.SparkR3AdversarialSpec[0m started
+[32morg.scholarchain.adversarial.spark.SparkR3AdversarialSpec[0m: finished [90m85.943s[0m
+Test run [36morg.scholarchain.adversarial.spark.SparkR3AdversarialSpec[0m finished: 0 failed, 0 ignored, 3 total [90m85.943s[0m
+Test run [36morg.scholarchain.adversarial.erpipeline.ErpLlmBoundarySpec[0m started
+[32morg.scholarchain.adversarial.erpipeline.ErpLlmBoundarySpec[0m: finished [90m0.077s[0m
+Test run [36morg.scholarchain.adversarial.erpipeline.ErpLlmBoundarySpec[0m finished: 0 failed, 0 ignored, 46 total [90m0.077s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.XmlAdversarialSpec[0m started
+[32morg.scholarchain.hadoop.adversarial.XmlAdversarialSpec[0m: finished [90m140.39s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.XmlAdversarialSpec[0m finished: 0 failed, 0 ignored, 49 total [90m140.391s[0m
+Test run [36morg.scholarchain.adversarial.erpipeline.ErpRound11CrossScriptBandSpec[0m started
+[32morg.scholarchain.adversarial.erpipeline.ErpRound11CrossScriptBandSpec[0m: finished [90m0.073s[0m
+Test run [36morg.scholarchain.adversarial.erpipeline.ErpRound11CrossScriptBandSpec[0m finished: 0 failed, 0 ignored, 34 total [90m0.073s[0m
+Test run [36morg.scholarchain.adversarial.spark.SparkGraphAdversarialSpec[0m started
+[32morg.scholarchain.adversarial.spark.SparkGraphAdversarialSpec[0m: finished [90m9.592s[0m
+Test run [36morg.scholarchain.adversarial.spark.SparkGraphAdversarialSpec[0m finished: 0 failed, 0 ignored, 4 total [90m9.592s[0m
+Test run [36morg.scholarchain.adversarial.er.ErIdentifierAdversarialSpec[0m started
+[32morg.scholarchain.adversarial.er.ErIdentifierAdversarialSpec[0m: finished [90m0.025s[0m
+Test run [36morg.scholarchain.adversarial.er.ErIdentifierAdversarialSpec[0m finished: 0 failed, 0 ignored, 15 total [90m0.026s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7VectorMetadataSpec[0m started
+[32morg.scholarchain.adversarial.storage.P7VectorMetadataSpec[0m: finished [90m15.092s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7VectorMetadataSpec[0m finished: 0 failed, 0 ignored, 10 total [90m15.092s[0m
+[R5 mention keys] sources=10 recordIds=4228 positions=11 compared=465080 resolverRights=233450 disagreements=0
+[R5 control] drifted-formula disagreements=32365
+Test run [36morg.scholarchain.adversarial.spark.ResolverMemberKeyPropertySpec[0m started
+[32morg.scholarchain.adversarial.spark.ResolverMemberKeyPropertySpec[0m: finished [90m9.63s[0m
+Test run [36morg.scholarchain.adversarial.spark.ResolverMemberKeyPropertySpec[0m finished: 0 failed, 0 ignored, 5 total [90m9.63s[0m
+Test run [36morg.scholarchain.adversarial.erpipeline.ErpCrossScriptGuardSpec[0m started
+[32morg.scholarchain.adversarial.erpipeline.ErpCrossScriptGuardSpec[0m: finished [90m0.087s[0m
+Test run [36morg.scholarchain.adversarial.erpipeline.ErpCrossScriptGuardSpec[0m finished: 0 failed, 0 ignored, 51 total [90m0.087s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7ExportToLoaderSpec[0m started
+[32morg.scholarchain.adversarial.storage.P7ExportToLoaderSpec[0m: finished [90m4.539s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7ExportToLoaderSpec[0m finished: 0 failed, 0 ignored, 25 total [90m4.539s[0m
+Test run [36morg.scholarchain.adversarial.erpipeline.ErpRound11BindingSpec[0m started
+[32morg.scholarchain.adversarial.erpipeline.ErpRound11BindingSpec[0m: finished [90m1.008s[0m
+Test run [36morg.scholarchain.adversarial.erpipeline.ErpRound11BindingSpec[0m finished: 0 failed, 0 ignored, 83 total [90m1.009s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.CrossModuleSpec[0m started
+[32morg.scholarchain.hadoop.adversarial.CrossModuleSpec[0m: finished [90m10.732s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.CrossModuleSpec[0m finished: 0 failed, 0 ignored, 10 total [90m10.732s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7AffiliationAdversarialSpec[0m started
+[32morg.scholarchain.adversarial.storage.P7AffiliationAdversarialSpec[0m: finished [90m1.862s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7AffiliationAdversarialSpec[0m finished: 0 failed, 0 ignored, 6 total [90m1.862s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.UnicodeAdversarialSpec[0m started
+[32morg.scholarchain.hadoop.adversarial.UnicodeAdversarialSpec[0m: finished [90m0.015s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.UnicodeAdversarialSpec[0m finished: 0 failed, 0 ignored, 21 total [90m0.015s[0m
+Test run [36morg.scholarchain.adversarial.erpipeline.ErpRound15EvaluationSpec[0m started
+[32morg.scholarchain.adversarial.erpipeline.ErpRound15EvaluationSpec[0m: finished [90m1.976s[0m
+Test run [36morg.scholarchain.adversarial.erpipeline.ErpRound15EvaluationSpec[0m finished: 0 failed, 0 ignored, 82 total [90m1.977s[0m
+error: run directory /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/erp-adv-cli-tamper1010922847812058595/out/run-f8bdef2d850f6aa3c20412d697f2b75f exists with different content (differing: manifest.json; extra: ); not overwritten
+usage error: unknown argument '--bogus'
+usage error: --decided-at must be an ISO-8601 UTC instant
+usage error: --decided-at needs a value
+usage error: real model providers are disabled; 'provider:bedrock' is not available (no provider is implemented)
+usage error: unknown adjudicator 'gpt-5' (use none, double:abstain or double:threshold)
+usage error: the task policies have llm.enabled=false; pass --llm-policy-override to run an adjudicator anyway
+cannot read missing.jsonl: /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/erp-adv-cli-usage3580786050322904578/missing.jsonl
+usage error: --queue cannot be combined with --phase4-works (two inputs)
+cannot read nope.jsonl: /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/erp-adv-cli-usage3580786050322904578/nope.jsonl
+usage error: real model providers are disabled; 'provider:anything' is not available (no provider is implemented)
+Test run [36morg.scholarchain.adversarial.erpipeline.ErpResolvePipelineSpec[0m started
+[32morg.scholarchain.adversarial.erpipeline.ErpResolvePipelineSpec[0m: finished [90m0.103s[0m
+Test run [36morg.scholarchain.adversarial.erpipeline.ErpResolvePipelineSpec[0m finished: 0 failed, 0 ignored, 51 total [90m0.103s[0m
+[P6-07 case 13] researchers=579 coauthor-edges=4243 researcher-metrics=1003 driverActions=561 maxRecordedRows=50 limit=50
+Test run [36morg.scholarchain.adversarial.spark.SparkEndToEndAdversarialSpec[0m started
+[32morg.scholarchain.adversarial.spark.SparkEndToEndAdversarialSpec[0m: finished [90m150.459s[0m
+Test run [36morg.scholarchain.adversarial.spark.SparkEndToEndAdversarialSpec[0m finished: 0 failed, 0 ignored, 8 total [90m150.459s[0m
+usage error: the task policies have llm.enabled=false; pass --llm-policy-override to run an adjudicator anyway
+Test run [36morg.scholarchain.adversarial.erpipeline.ErpRound15GuardLlmSpec[0m started
+[32morg.scholarchain.adversarial.erpipeline.ErpRound15GuardLlmSpec[0m: finished [90m0.063s[0m
+Test run [36morg.scholarchain.adversarial.erpipeline.ErpRound15GuardLlmSpec[0m finished: 0 failed, 0 ignored, 29 total [90m0.063s[0m
+Test run [36morg.scholarchain.adversarial.spark.SparkIdentityAdversarialSpec[0m started
+[32morg.scholarchain.adversarial.spark.SparkIdentityAdversarialSpec[0m: finished [90m5.07s[0m
+Test run [36morg.scholarchain.adversarial.spark.SparkIdentityAdversarialSpec[0m finished: 0 failed, 0 ignored, 8 total [90m5.07s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.CommonNameSpec[0m started
+[32morg.scholarchain.hadoop.adversarial.CommonNameSpec[0m: finished [90m7.367s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.CommonNameSpec[0m finished: 0 failed, 0 ignored, 7 total [90m7.367s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.DuplicateIdSpec[0m started
+[32morg.scholarchain.hadoop.adversarial.DuplicateIdSpec[0m: finished [90m2.789s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.DuplicateIdSpec[0m finished: 0 failed, 0 ignored, 14 total [90m2.789s[0m
+Test run [36morg.scholarchain.adversarial.erpipeline.ErpRound15GuardPathsSpec[0m started
+[32morg.scholarchain.adversarial.erpipeline.ErpRound15GuardPathsSpec[0m: finished [90m0.036s[0m
+Test run [36morg.scholarchain.adversarial.erpipeline.ErpRound15GuardPathsSpec[0m finished: 0 failed, 0 ignored, 28 total [90m0.036s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7LoaderContentionSpec[0m started
+[32morg.scholarchain.adversarial.storage.P7LoaderContentionSpec[0m: finished [90m3.023s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7LoaderContentionSpec[0m finished: 0 failed, 0 ignored, 16 total [90m3.023s[0m
+Test run [36morg.scholarchain.adversarial.er.ErDecisionAdversarialSpec[0m started
+[32morg.scholarchain.adversarial.er.ErDecisionAdversarialSpec[0m: finished [90m0.008s[0m
+Test run [36morg.scholarchain.adversarial.er.ErDecisionAdversarialSpec[0m finished: 0 failed, 0 ignored, 20 total [90m0.008s[0m
+usage error: --phase4-match-candidates needs both --phase4-works and --phase4-match-candidates
+Test run [36morg.scholarchain.adversarial.erpipeline.ErpPolicyAndIntakeSpec[0m started
+[32morg.scholarchain.adversarial.erpipeline.ErpPolicyAndIntakeSpec[0m: finished [90m0.038s[0m
+Test run [36morg.scholarchain.adversarial.erpipeline.ErpPolicyAndIntakeSpec[0m finished: 0 failed, 0 ignored, 21 total [90m0.038s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.DefectsSpec[0m started
+[32morg.scholarchain.hadoop.adversarial.DefectsSpec[0m: finished [90m49.749s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.DefectsSpec[0m finished: 0 failed, 0 ignored, 9 total [90m49.749s[0m
+[info] Passed: Total 969, Failed 0, Errors 0, Passed 969
+[success] Total time: 514 s (0:08:34.0), completed Nov 12, 2026, 10:36:36 AM
+ADVERSARIAL_TEST_EXIT=0

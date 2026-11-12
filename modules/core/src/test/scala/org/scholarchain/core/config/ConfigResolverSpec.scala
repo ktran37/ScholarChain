@@ -47,7 +47,19 @@ class ConfigResolverSpec extends FunSuite with TestSupport {
   }
 
   test("the typed configuration encodes back to the same tree (frozen config-v1 wire example)") {
-    assertEquals(ujson.read(org.scholarchain.core.ScholarPickler.write(sample)), sampleTree)
+    assertEquals(ujson.read(org.scholarchain.core.ScholarPickler.write(fullSample)), fullSampleTree)
+  }
+
+  test(
+    "a configuration without the P7-WO-01e values encodes as the earlier wire example plus nulls"
+  ) {
+    // The codec writes every field (serializeDefaults); an unset optional value is null.
+    val expected = sampleTree
+    addedKeysUnset.foreach { dotted =>
+      val parts = dotted.split('.').toVector
+      parts.init.foldLeft(expected)((n, k) => n(k))(parts.last) = ujson.Null
+    }
+    assertEquals(ujson.read(org.scholarchain.core.ScholarPickler.write(sample)), expected)
   }
 
   test("every field in the schema exists in the typed configuration and the reverse") {
@@ -55,7 +67,7 @@ class ConfigResolverSpec extends FunSuite with TestSupport {
       case o: ujson.Obj => o.obj.toVector.flatMap((k, c) => leaves(c, prefix :+ k))
       case _            => Vector(prefix)
     }
-    val encoded = ujson.read(org.scholarchain.core.ScholarPickler.write(sample))
+    val encoded = ujson.read(org.scholarchain.core.ScholarPickler.write(fullSample))
     assertEquals(leaves(encoded, Vector.empty).toSet, ConfigSchema.fields.map(_.path).toSet)
   }
 

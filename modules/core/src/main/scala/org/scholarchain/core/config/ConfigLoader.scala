@@ -40,7 +40,8 @@ object ConfigDocumentParser {
   *
   *   - `fromEnvironment(env)`: builds the configuration from environment variables alone, with no
   *     document and no parser. Every required field must be supplied as `SCHOLARCHAIN_<FIELD_PATH>`
-  *     (`ConfigSchema.fields` lists the names; the secret references are optional); the schema
+  *     (`ConfigSchema.fields` lists the names; the secret references and the storage-load values
+  *     are optional, and the `dynamoDb` names are all required once any of them is set); the schema
   *     version is `config-v1` and is not read from the environment. Use it in services, jobs and
   *     tests or whenever the whole configuration is injected through the environment.
   *   - `load(documents, parser, env)`: parses documents with the supplied parser, then resolves

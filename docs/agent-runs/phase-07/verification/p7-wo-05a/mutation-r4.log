@@ -1,0 +1,291 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 11 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.storage.load.RefusalSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.RefusalSpec[0m.[91mDynamoDB keys must equal the Neptune IDs: a work-topic link without its HAS_TOPIC row is refused[0m [90m0.136s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/RefusalSpec.scala:26
+25:    val (r, f) = run(files)
+[7m26:    assertEquals(r.status, RunStatus.REFUSED, r.toString)[0m
+27:    assert(r.refusal.exists(_.startsWith(code.toString)), s"expected $code, got ${r.refusal}")
+LoadReport(run-9e35908d2405e70f02d7e11b7fb56137,PARTIAL,derived,snapshot-2026-11-05,s3://test-graph/graph/spark/snapshot-2026-11-05/run-9e35908d2405e70f02d7e11b7fb56137/_load-manifest.json,sha256:800b302f6aa7471c1c600b281357f273730c8f435d5976f086990b5eedb682ae,sha256:344d718c4076019fb30d8591a3c24e29d2673d0e7e447ec3dc580201e5895df2,storage-loader/1,2,Vector(EntryReport(NEPTUNE,Researcher,PARQUET,researcher-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/researchers),0,0,205,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(NEPTUNE,Work,PARQUET,work-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/works),0,0,86,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(NEPTUNE,Venue,PARQUET,venue-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/venues),0,0,33,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(NEPTUNE,Topic,PARQUET,topic-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/topics),0,0,101,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(NEPTUNE,Institution,PARQUET,institution-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/institutions),0,0,239,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(NEPTUNE,AUTHORED,PARQUET,authorship-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/authored),0,0,220,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(NEPTUNE,PUBLISHED_IN,PARQUET,graph-edge-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/published-in),0,0,68,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(NEPTUNE,COAUTHORED_WITH,PARQUET,coauthor-edge-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/coauthor-edges),0,0,360,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(NEPTUNE,HAS_TOPIC,PARQUET,work-topic-link-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/work-topic-links),0,0,120,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(NEPTUNE,AFFILIATED_WITH,PARQUET,affiliation-edge-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/affiliation-edges),0,0,50,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(DYNAMODB,researcher-metrics,PARQUET,researcher-metrics-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/researcher-metrics),0,0,207,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(DYNAMODB,researcher-resolution,PARQUET,researcher-resolution-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/researcher-resolution),0,0,205,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(DYNAMODB,researcher-uncertainty,PARQUET,researcher-uncertainty-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/researcher-uncertainty),0,0,207,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(DYNAMODB,component-membership,PARQUET,component-membership-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/component-membership),0,0,207,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(DYNAMODB,community-membership,PARQUET,community-membership-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/community-membership),0,0,207,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(DYNAMODB,bridges,PARQUET,bridge-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/bridges),0,0,207,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(DYNAMODB,coreness,PARQUET,coreness-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/coreness),0,0,207,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(DYNAMODB,path-evidence,PARQUET,path-evidence-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/path-evidence),0,0,9,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(DYNAMODB,edge-support,PARQUET,edge-support-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/edge-support),0,0,370,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(DYNAMODB,affiliation-edges,PARQUET,affiliation-edge-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/affiliation-edges),0,0,50,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(DYNAMODB,work-topic-links,PARQUET,work-topic-link-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/work-topic-links),0,0,120,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(S3_VECTORS,semantic-summaries,PARQUET,semantic-summary-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/semantic-summaries),0,0,368,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(NEPTUNE,Researcher,CSV,neptune-opencypher-csv-v1,SUBMITTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/neptune/Researcher),1,3,205,1,0,0,0,0,0,s3://test-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/nodes/,load load-0001), EntryReport(NEPTUNE,Work,CSV,neptune-opencypher-csv-v1,SUBMITTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/neptune/Work),1,3,86,1,0,0,0,0,0,s3://test-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/nodes/,load load-0001), EntryReport(NEPTUNE,Venue,CSV,neptune-opencypher-csv-v1,SUBMITTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/neptune/Venue),1,3,33,1,0,0,0,0,0,s3://test-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/nodes/,load load-0001), EntryReport(NEPTUNE,Topic,CSV,neptune-opencypher-csv-v1,SUBMITTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/neptune/Topic),1,3,101,1,0,0,0,0,0,s3://test-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/nodes/,load load-0001), EntryReport(NEPTUNE,Institution,CSV,neptune-opencypher-csv-v1,SUBMITTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/neptune/Institution),1,3,239,1,0,0,0,0,0,s3://test-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/nodes/,load load-0001), EntryReport(NEPTUNE,AUTHORED,CSV,neptune-opencypher-csv-v1,SUBMITTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/neptune/AUTHORED),1,3,220,1,0,0,0,0,0,s3://test-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/relationships/,load load-0002), EntryReport(NEPTUNE,PUBLISHED_IN,CSV,neptune-opencypher-csv-v1,SUBMITTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/neptune/PUBLISHED_IN),1,3,68,1,0,0,0,0,0,s3://test-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/relationships/,load load-0002), EntryReport(NEPTUNE,COAUTHORED_WITH,CSV,neptune-opencypher-csv-v1,SUBMITTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/neptune/COAUTHORED_WITH),1,3,360,1,0,0,0,0,0,s3://test-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/relationships/,load load-0002), EntryReport(NEPTUNE,HAS_TOPIC,CSV,neptune-opencypher-csv-v1,SUBMITTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/neptune/HAS_TOPIC),1,3,119,1,0,0,0,0,0,s3://test-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/relationships/,load load-0002), EntryReport(NEPTUNE,AFFILIATED_WITH,CSV,neptune-opencypher-csv-v1,WITHHELD,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/neptune/AFFILIATED_WITH),1,3,50,0,0,0,0,0,0,,WORK_POSITIONS_UNAVAILABLE at AFFILIATED_WITH: 27 MENTION_MAPPING rows need the Work author positions (a JSON_LINES work-v1 `works` entry), which this run does not list), EntryReport(DYNAMODB,researcher-metrics,JSON_LINES,researcher-metrics-v1,LOADED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/jsonl/researcher-metrics),1,3,207,207,0,0,0,12,0,test-researcher-metrics,written 207, unchanged 0, rejected 0), EntryReport(DYNAMODB,researcher-resolution,JSON_LINES,researcher-resolution-v1,LOADED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/jsonl/researcher-resolution),1,3,205,205,0,0,0,12,0,test-researcher-resolution,written 205, unchanged 0, rejected 0), EntryReport(DYNAMODB,researcher-uncertainty,JSON_LINES,researcher-uncertainty-v1,LOADED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/jsonl/researcher-uncertainty),1,3,207,207,0,0,0,12,0,test-researcher-uncertainty,written 207, unchanged 0, rejected 0), EntryReport(DYNAMODB,component-membership,JSON_LINES,component-membership-v1,LOADED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/jsonl/component-membership),1,3,207,207,0,0,0,12,0,test-component-membership,written 207, unchanged 0, rejected 0), EntryReport(DYNAMODB,community-membership,JSON_LINES,community-membership-v1,LOADED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/jsonl/community-membership),1,3,207,207,0,0,0,12,0,test-community-membership,written 207, unchanged 0, rejected 0), EntryReport(DYNAMODB,bridges,JSON_LINES,bridge-v1,LOADED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/jsonl/bridges),1,3,207,207,0,0,0,12,0,test-bridges,written 207, unchanged 0, rejected 0), EntryReport(DYNAMODB,coreness,JSON_LINES,coreness-v1,LOADED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/jsonl/coreness),1,3,207,207,0,0,0,12,0,test-coreness,written 207, unchanged 0, rejected 0), EntryReport(DYNAMODB,path-evidence,JSON_LINES,path-evidence-v1,LOADED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/jsonl/path-evidence),1,3,9,9,0,0,0,2,0,test-path-evidence,written 9, unchanged 0, rejected 0), EntryReport(DYNAMODB,edge-support,JSON_LINES,edge-support-v1,LOADED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/jsonl/edge-support),1,3,370,370,0,0,0,19,0,test-edge-support,written 370, unchanged 0, rejected 0), EntryReport(DYNAMODB,affiliation-edges,JSON_LINES,affiliation-edge-v1,WITHHELD,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/jsonl/affiliation-edges),1,3,50,0,0,0,0,0,0,test-affiliation-edges,WORK_POSITIONS_UNAVAILABLE at AFFILIATED_WITH: 27 MENTION_MAPPING rows need the Work author positions (a JSON_LINES work-v1 `works` entry), which this run does not list), EntryReport(DYNAMODB,work-topic-links,JSON_LINES,work-topic-link-v1,LOADED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/jsonl/work-topic-links),1,3,120,120,0,0,0,7,0,test-work-topic-links,written 120, unchanged 0, rejected 0), EntryReport(S3_VECTORS,semantic-summaries,JSON_LINES,semantic-summary-v1,LOADED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/jsonl/semantic-summaries),1,3,368,368,0,0,0,10,0,s3vectors://test-vectors,vectors written 368, unchanged 0; text written 368, unchanged 0; rejected 0), EntryReport(S3,researchers,PARQUET,researcher-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/researchers),0,0,205,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(S3,researcher-resolution,PARQUET,researcher-resolution-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/researcher-resolution),0,0,205,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(S3,works,PARQUET,work-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/works),0,0,86,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(S3,work-resolution,PARQUET,work-resolution-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/work-resolution),0,0,86,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(S3,venues,PARQUET,venue-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/venues),0,0,33,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(S3,topics,PARQUET,topic-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/topics),0,0,101,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(S3,institutions,PARQUET,institution-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/institutions),0,0,239,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(S3,authored,PARQUET,authorship-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/authored),0,0,220,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(S3,published-in,PARQUET,graph-edge-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/published-in),0,0,68,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(S3,coauthor-edges,PARQUET,coauthor-edge-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/coauthor-edges),0,0,360,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(S3,edge-support,PARQUET,edge-support-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/edge-support),0,0,370,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(S3,collaboration-stats,PARQUET,collaboration-stats-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/collaboration-stats),0,0,207,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(S3,researcher-uncertainty,PARQUET,researcher-uncertainty-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/researcher-uncertainty),0,0,207,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(S3,researcher-metrics,PARQUET,researcher-metrics-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/researcher-metrics),0,0,207,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(S3,component-membership,PARQUET,component-membership-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/component-membership),0,0,207,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(S3,components,PARQUET,component-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/components),0,0,66,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(S3,component-summaries,PARQUET,component-summary-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/component-summaries),0,0,3,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(S3,path-evidence,PARQUET,path-evidence-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/path-evidence),0,0,9,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(S3,distance-estimates,PARQUET,distance-estimate-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/distance-estimates),0,0,48,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(S3,community-membership,PARQUET,community-membership-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/community-membership),0,0,207,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(S3,communities,PARQUET,community-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/communities),0,0,66,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(S3,cross-community-edges,PARQUET,cross-community-edge-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/cross-community-edges),0,0,0,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(S3,bridges,PARQUET,bridge-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/bridges),0,0,207,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(S3,coreness,PARQUET,coreness-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/coreness),0,0,207,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(S3,temporal-changes,PARQUET,temporal-change-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/temporal-changes),0,0,268,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(S3,community-matches,PARQUET,community-match-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/community-matches),0,0,2,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(S3,window-summaries,PARQUET,window-summary-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/window-summaries),0,0,3,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(S3,semantic-summaries,PARQUET,semantic-summary-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/semantic-summaries),0,0,368,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(S3,drop-records,PARQUET,drop-record-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/drop-records),0,0,0,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(S3,work-topic-links,PARQUET,work-topic-link-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/work-topic-links),0,0,120,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(S3,affiliation-edges,PARQUET,affiliation-edge-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/affiliation-edges),0,0,50,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(S3,loader-drop-records,PARQUET,drop-record-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/loader-drop-records),0,0,22,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(S3,resolution-unresolved-decisions,JSON_LINES,resolution-decision-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/resolution-unresolved-decisions),0,0,126,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(S3,resolution-conflict-decisions,JSON_LINES,resolution-decision-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/resolution-conflict-decisions),0,0,30,0,0,0,0,0,0,,not a loader-ready target and format), EntryReport(S3,resolution-non-linked-links,JSON_LINES,canonical-link-v1,NOT_SELECTED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02-r2/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/resolution-non-linked-links),0,0,75,0,0,0,0,0,0,,not a loader-ready target and format)),Vector(load-0001, load-0002),Vector(),None)
+[1m=> Obtained[0m
+PARTIAL()
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-REFUSED()[0m
+[92m+PARTIAL()[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RefusalSpec.refusedWith[0m[1m([0m[1mRefusalSpec.scala[0m:[1m26[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RefusalSpec.$init$$$anonfun$19[0m[1m([0m[1mRefusalSpec.scala[0m:[1m295[0m[1m)[0m
+[32morg.scholarchain.storage.load.RefusalSpec[0m: finished [90m1.6s[0m
+Test run [36morg.scholarchain.storage.load.RefusalSpec[0m finished: [91m1 failed[0m, 0 ignored, 21 total [90m1.606s[0m
+Test run [36morg.scholarchain.storage.load.DynamoLoadSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.DynamoLoadSpec[0m.[91mwork-topic-links key is core StableIds.hasTopicEdgeId with the run's graph policy[0m [90m0.002s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/DynamoLoadSpec.scala:52
+51:      .get
+[7m52:    assertEquals(build("work-topic-links", Vector(l)).items.head.partition, expected)[0m
+53:    val (_, csv) = csvLines(neptune("HAS_TOPIC"))
+values are not the same
+[1m=> Obtained[0m
+ge-v1:28ebe2de8f6cc85c4bbc125d3232e821
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-ge-v1:7d5bda81fd13d1a5a5f67825dcb2147a[0m
+[92m+ge-v1:28ebe2de8f6cc85c4bbc125d3232e821[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.DynamoLoadSpec.$init$$$anonfun$2[0m[1m([0m[1mDynamoLoadSpec.scala[0m:[1m52[0m[1m)[0m
+[32morg.scholarchain.storage.load.DynamoLoadSpec[0m: finished [90m0.253s[0m
+Test run [36morg.scholarchain.storage.load.DynamoLoadSpec[0m finished: [91m1 failed[0m, 0 ignored, 11 total [90m0.253s[0m
+Test run [36morg.scholarchain.storage.load.PortContractSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.PortContractSpec[0m.[91mRunLedger: create, change once per version, COMPLETED is terminal, the same state writes nothing[0m [90m0.001s[0m munit.FailException: modules/storage/src/test/scala/org/scholarchain/storage/load/PortContractSpec.scala:138 assertion failed
+137:    )
+[7m138:    assert(l.record(RunId, "run", RunLedger.Completed, "sha256:other", "").isLeft)[0m
+139:    assert(l.record(RunId, "run", RunLedger.Started, "sha256:other", "").isLeft)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.PortContractSpec.$init$$$anonfun$5[0m[1m([0m[1mPortContractSpec.scala[0m:[1m138[0m[1m)[0m
+[32morg.scholarchain.storage.load.PortContractSpec[0m: finished [90m0.023s[0m
+Test run [36morg.scholarchain.storage.load.PortContractSpec[0m finished: [91m1 failed[0m, 0 ignored, 9 total [90m0.023s[0m
+Test run [36morg.scholarchain.storage.load.VectorLoadSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.VectorLoadSpec[0m.[91mduplicate vector keys: identical summaries fold, different ones reject the later[0m [90m0.006s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/VectorLoadSpec.scala:102
+101:      Vector((4L, RejectReason.DUPLICATE_VECTOR_KEY))
+[7m102:    )[0m
+103:  }
+values are not the same
+[1m=> Obtained[0m
+Nil
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Vector([0m
+[91m-  Tuple2([0m
+[91m-    _1 = 4,[0m
+[91m-    _2 = DUPLICATE_VECTOR_KEY()[0m
+[91m-  )[0m
+[91m-)[0m
+[92m+Nil[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.VectorLoadSpec.$init$$$anonfun$5[0m[1m([0m[1mVectorLoadSpec.scala[0m:[1m102[0m[1m)[0m
+[32morg.scholarchain.storage.load.VectorLoadSpec[0m: finished [90m0.41s[0m
+Test run [36morg.scholarchain.storage.load.VectorLoadSpec[0m finished: [91m1 failed[0m, 0 ignored, 11 total [90m0.411s[0m
+Test run [36morg.scholarchain.storage.load.SerializationSpec[0m started
+[32morg.scholarchain.storage.load.SerializationSpec[0m: finished [90m0.362s[0m
+Test run [36morg.scholarchain.storage.load.SerializationSpec[0m finished: 0 failed, 0 ignored, 4 total [90m0.362s[0m
+Test run [36morg.scholarchain.storage.load.RealSampleSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.RealSampleSpec[0m.[91mreal sample: Neptune IDs equal the DynamoDB keys Spark wrote (HAS_TOPIC = work-topic-links)[0m [90m0.106s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/RealSampleSpec.scala:121
+120:    assertEquals(csvIds.size, 120)
+[7m121:    assertEquals(keys, csvIds)[0m
+122:  }
+values are not the same
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+ HashSet(
+[91m-  "ge-v1:306461ad35fa1f322f0e43b7ac1b85c7",[0m
+[91m-  "ge-v1:f875735206a14e713968df672b803d2d",[0m
+[91m-  "ge-v1:58016c79cccc64ae47c3cd19053dd1e0",[0m
+[91m-  "ge-v1:228a21bb4e7b987f55e669167365a8ee",[0m
+[91m-  "ge-v1:72868c8dfcb3607151546bc7c8bd2136",[0m
+[91m-  "ge-v1:a9fdb7037a9bc735157f5fcbc45f1f20",[0m
+[91m-  "ge-v1:91826b8a52f7bd329f2f6e180b5c8819",[0m
+[91m-  "ge-v1:041263ff1d41a019d946f9af2d7dfba3",[0m
+[91m-  "ge-v1:6f0ab057bbe43098764dace546b78ce6",[0m
+[91m-  "ge-v1:1316408b3ec7061ff93885f81e2790bb",[0m
+[91m-  "ge-v1:efa7273afdf5f2b57524a64596b19a42",[0m
+[91m-  "ge-v1:4c271c5f62daa5c2fec8595cd09da362",[0m
+[91m-  "ge-v1:06cc2c5792b5df5a4e6e183dfea5a307",[0m
+[91m-  "ge-v1:02a7d5482061e3cc0630d7b985186518",[0m
+[91m-  "ge-v1:d80ff053764484d025028d51cf3cc569",[0m
+[91m-  "ge-v1:5b1395e7dcbc052fb3017c24520f2cb0",[0m
+[91m-  "ge-v1:0fbf1ec2b51073879b61f0b9a1a7057f",[0m
+[91m-  "ge-v1:fa70c8edc2561298aaf8be572ce2b2d3",[0m
+[91m-  "ge-v1:8424e24ddf595e5aac253991da38b3e3",[0m
+[91m-  "ge-v1:efe91f70d47d8ea90c883a1250d9f8f2",[0m
+[91m-  "ge-v1:aa0b85a050198b5a9f6d653a108fb1e8",[0m
+[91m-  "ge-v1:44f183f5b4bbd0b7ede544aab91ad7c9",[0m
+[91m-  "ge-v1:c0ed81d9a794860cac875f8c7740027e",[0m
+[91m-  "ge-v1:e67fdd8260072fdd3f32b0a208321d8f",[0m
+[91m-  "ge-v1:8c14d1a17f50c8bdc87c14d13dc23154",[0m
+[91m-  "ge-v1:eb928790d4f58006c5711fa238b30bde",[0m
+[91m-  "ge-v1:262f7e7dda3b7f98db4c62d6746f9364",[0m
+[91m-  "ge-v1:60f7264f95db3b6cafcf33b9957068cc",[0m
+[91m-  "ge-v1:33d02e78b46dd9bcfa226020344a3691",[0m
+[91m-  "ge-v1:fd36891fd2d94bb9cf56b7f22078c46f",[0m
+[91m-  "ge-v1:e693d140ad740a9f8cf48b3a55f22ebb",[0m
+[91m-  "ge-v1:d9e146fdd3565901dd5e9fb0aa5d430c",[0m
+[91m-  "ge-v1:7d0a6af063e79fe7285abdb4a2a1c2a5",[0m
+[91m-  "ge-v1:b926ff368a04a358c963159f05a5e3a9",[0m
+[91m-  "ge-v1:32d739597d1394df7fb5896e21e16624",[0m
+[91m-  "ge-v1:78b5753faf37c1ca98217087b21a9af4",[0m
+[91m-  "ge-v1:fab8eaeaeab27e48f58d324a618c092b",[0m
+[91m-  "ge-v1:d3daeff68d2b757117068a46cf28eec4",[0m
+[91m-  "ge-v1:764d9a5041ce62a57ff38be5a45e8e4e",[0m
+[91m-  "ge-v1:73bb657e88f06de9868e0dd9f5165bcc",[0m
+[91m-  "ge-v1:2cfa9824da9957c411ff7ffaeb312362",[0m
+[91m-  "ge-v1:37c9a4e6f4d70241c6a06e504dff0116",[0m
+[91m-  "ge-v1:12866515921041a5629d380387e4c650",[0m
+[91m-  "ge-v1:addb0005aab8a4d721b437e2b8e6ca7a",[0m
+[91m-  "ge-v1:38e72d7df6a6f5e243513a2a894612ba",[0m
+[91m-  "ge-v1:fd4a9c59f8a7a5a12ac298acd05bb4a0",[0m
+[91m-  "ge-v1:aa750607c147a22e85f9ab0d2290f1ee",[0m
+[91m-  "ge-v1:f864bf6ab5279ee38dd49a75ed6e036a",[0m
+[91m-  "ge-v1:12e1e65eba646e0327c2028024cb72b1",[0m
+[91m-  "ge-v1:e4cff761aba8bab5089332ca9ba02555",[0m
+[91m-  "ge-v1:566834fa1d4890a9a30669e586b8d572",[0m
+[91m-  "ge-v1:fc5b37dddc7025adbb0ae3ad194291c5",[0m
+[91m-  "ge-v1:8ab61116ec16e9d30147ee5187f821fa",[0m
+[91m-  "ge-v1:f9738bee4eaf3a884b78a06659260206",[0m
+[91m-  "ge-v1:1bc6e687711366d694ee3b8ad27f934c",[0m
+[91m-  "ge-v1:0f049988301dca80de609e2757e3dd3a",[0m
+[91m-  "ge-v1:0c0d89af782c4e3cca7de49f96135dac",[0m
+[91m-  "ge-v1:e3ff5df782cde0f230886359e72f3ff7",[0m
+[91m-  "ge-v1:3acd72302a9d17565bb0bea4e467897c",[0m
+[91m-  "ge-v1:077802ad2eecd30e8f3e884ed17fc0bc",[0m
+[91m-  "ge-v1:e4c807dab0a41639cc534a6f4bd2c76d",[0m
+[91m-  "ge-v1:465adecda1e05e897bd96418447f333f",[0m
+[91m-  "ge-v1:105ea7d0c6cfe24af0513b956ee67805",[0m
+[91m-  "ge-v1:977b5029a43f404a695f85082432c635",[0m
+[91m-  "ge-v1:d7457cc5647f3aaaa24c4248b9634d78",[0m
+[91m-  "ge-v1:d7d09690428e2dc05e40a13954815331",[0m
+[91m-  "ge-v1:bf785ca2342cdb2670c223b21696921d",[0m
+[91m-  "ge-v1:e2a57d9ba2ef0f3368c69568f70eba64",[0m
+[91m-  "ge-v1:b017020672e5ccc0dd9aa4b879de6e64",[0m
+[91m-  "ge-v1:8eae7280acbd918c6026231e578a6e19",[0m
+[91m-  "ge-v1:d157531f7c1f1502c0c13c4103077b04",[0m
+[91m-  "ge-v1:2a2c505ce5dc2cde858b556324c0a378",[0m
+[91m-  "ge-v1:d8bcf2766e89f640c6a6cec61a970007",[0m
+[91m-  "ge-v1:1d872e6a22679828a6a26f1a06d924aa",[0m
+[91m-  "ge-v1:5497389fc5439b5b66f90cb197bf5acf",[0m
+[91m-  "ge-v1:e66b54046f763d7256c0075bd21e92b5",[0m
+[91m-  "ge-v1:1eac6945c1aa5385ca6864e7a5cf17de",[0m
+[91m-  "ge-v1:31cc0a9b9b553b1b60fcce729f387aa8",[0m
+[91m-  "ge-v1:9a9743a304414675ef1e824ae3366545",[0m
+[91m-  "ge-v1:dcf04818adfdca34c463ee37653cf35e",[0m
+[91m-  "ge-v1:b08701cf579144c987c25ace84c88b15",[0m
+[91m-  "ge-v1:f6ec92bd1af46c9822defb028cdafc35",[0m
+[91m-  "ge-v1:3e0579cf9fd50afcb4044e4cc11e83d5",[0m
+[91m-  "ge-v1:e292d66c2086998954d4f09c1daf8830",[0m
+[91m-  "ge-v1:7d8a6d42e98bb8f3fbec7a4f59a052ea",[0m
+[91m-  "ge-v1:cebc1cfb09e2bb1ea6770f48378eb03f",[0m
+[91m-  "ge-v1:f69856c25c8134d135aec421da806291",[0m
+[91m-  "ge-v1:d0b841a164dec7db1757b495f3505d05",[0m
+[91m-  "ge-v1:4a99c6ceff59ce9007aaaddf41ff578c",[0m
+[91m-  "ge-v1:8365a6562b5646f2be342f862ef63b91",[0m
+[91m-  "ge-v1:7b9347c561ead75839886ef118b19ca4",[0m
+[91m-  "ge-v1:4fd2d107c09d814c51b2b004e127375d",[0m
+[91m-  "ge-v1:995322b175a97a5e09da2839b9ebb844",[0m
+[91m-  "ge-v1:70d789a07363ba348ecf27ae255660b0",[0m
+[91m-  "ge-v1:856e976a34ccb84c2be5724610a2bf9b",[0m
+[91m-  "ge-v1:fea815c4e180b5763945427826d2d788",[0m
+[91m-  "ge-v1:45dcac7f2e97b859eb10f6040967de34",[0m
+[91m-  "ge-v1:8a3ca549c765a9f449bed2f1f666c556",[0m
+[91m-  "ge-v1:9f3b058a162a1cf89d9deda51ddaa503",[0m
+[92m+  "ge-v1:3fe93d3c98e12b40375fef532a6f1c90",[0m
+[92m+  "ge-v1:d7553e75465666559595e64bb7f26d69",[0m
+[92m+  "ge-v1:f7f5b87fd6a69722bd30a33e56cca753",[0m
+[92m+  "ge-v1:35f41f1992c3d2bec270b1a2cb89f68e",[0m
+[92m+  "ge-v1:c98da4eb3fb5581960d12c9a6ceb3b72",[0m
+[92m+  "ge-v1:fce56c636428cd9ada215857b5a19d1a",[0m
+[92m+  "ge-v1:31b3a03b487e9965ba0349dde9ee9d4a",[0m
+[92m+  "ge-v1:5acd680221306ca1befcbd132d3c33fc",[0m
+[92m+  "ge-v1:3a78ea3a9a40582fe759fe2c8e35d3d4",[0m
+[92m+  "ge-v1:0a3606ba88fee361933720faaa3af3d3",[0m
+[92m+  "ge-v1:22d7a32567556ca40beca5302cea4d4a",[0m
+[92m+  "ge-v1:f9f8c972de345b34be4e5c7ed6f66ac9",[0m
+[92m+  "ge-v1:2c94fc357abd20b250981242a3b25bb3",[0m
+[92m+  "ge-v1:9345244d601100d6cd9398a0380065d6",[0m
+[92m+  "ge-v1:b2a5280870b29f531af3f630f615a2fd",[0m
+[92m+  "ge-v1:756ec189d17ded0aae5394d359e70537",[0m
+[92m+  "ge-v1:d178bef1b28b2a4668d3121d026550c3",[0m
+[92m+  "ge-v1:59a3ee13ba8ec5bb1cabe0bad1b0347c",[0m
+[92m+  "ge-v1:08a3ba5858ba0cac828ef18b022b7ab4",[0m
+[92m+  "ge-v1:accd8b482b85b62076b64573ea60dd83",[0m
+[92m+  "ge-v1:11f580755aed4ad2719402f311eca561",[0m
+[92m+  "ge-v1:75aba8882f46e5ed445d40b941dff8cd",[0m
+[92m+  "ge-v1:b844c93f1b53ba805ab486bd660f4515",[0m
+[92m+  "ge-v1:4b85afcd518e386725f4ca67f191590f",[0m
+[92m+  "ge-v1:6f534a9ed7769f3deae1e86272307232",[0m
+[92m+  "ge-v1:fb4cd8139973e67e17a189de348af8eb",[0m
+[92m+  "ge-v1:7da50c07fe090c6dbac5afbb70f78762",[0m
+[92m+  "ge-v1:a133340ebdbca7df489553374c998de1",[0m
+[92m+  "ge-v1:7897fc6bdcce4d3e654dc29eacbd532f",[0m
+[92m+  "ge-v1:1359cec20d3daad0b05f6ab3704ec2e0",[0m
+[92m+  "ge-v1:57b6de699af449c872153d96c3995b62",[0m
+[92m+  "ge-v1:2d576572c426803f62fcc8ec4a995d8f",[0m
+[92m+  "ge-v1:09e0e383d0df3392b44e0c018cdc6884",[0m
+[92m+  "ge-v1:8305cad6d013feb8e9ebce3e122e416e",[0m
+[92m+  "ge-v1:869d463b852a3cf1112bb5f7c11b2eaa",[0m
+[92m+  "ge-v1:cdef4d313d25f4a6e96994aa347f7a02",[0m
+[92m+  "ge-v1:77ee0223f11b1034c628c31a330e90de",[0m
+[92m+  "ge-v1:c5caf033201bf97364faa04b11e6e440",[0m
+[92m+  "ge-v1:4959a019a676cfde146498e8d661bff6",[0m
+[92m+  "ge-v1:0eabce1c00ce09ccbf24f7405e998a24",[0m
+[92m+  "ge-v1:acaee55909cfa420e83de3a5f88ea575",[0m
+[92m+  "ge-v1:0ad65e3746a5d278142674eb06b9d1d2",[0m
+[92m+  "ge-v1:bb4cf2d8ec6a274daa9406c115a3cae3",[0m
+[92m+  "ge-v1:7dc326b39dc5bbc4fcfafbbbb6be53a8",[0m
+[92m+  "ge-v1:065cd3c1ca4b023d8859043a45f14be4",[0m
+[92m+  "ge-v1:7459cbc41a452fd2f492666fc632dea4",[0m
+[92m+  "ge-v1:2d9e44254858712fbd8d12b6c4dc9855",[0m
+[92m+  "ge-v1:7e6a8c6e2adca355a8f2a433b53c998f",[0m
+[92m+  "ge-v1:aaed9613a2e9a35fe492de329e301179",[0m
+[92m+  "ge-v1:eb66c9e1fa14ab242fa660300e26ace0",[0m
+[92m+  "ge-v1:dd3d076ac0edda325e4b6790feb7e2ea",[0m
+[92m+  "ge-v1:b0e8c9a1f2d68b3f682fb06d47340d72",[0m
+[92m+  "ge-v1:b5cda99580709c3a6a4696d8324025e0",[0m
+[92m+  "ge-v1:d160e981cbf1add0aaf49459f8bcfdd6",[0m
+[92m+  "ge-v1:111a529897e33ce6a2a5726c798983d9",[0m
+[92m+  "ge-v1:9691231fd5cde787c028084714127ea9",[0m
+[92m+  "ge-v1:48a782e0bf99ba695d7e617392d348cf",[0m
+[92m+  "ge-v1:410edba9cf149eb01b059b7f9a18c3f4",[0m
+[92m+  "ge-v1:4ee8df70d23b547125395ebed7acd07f",[0m
+[92m+  "ge-v1:f91956cd83c8afcd54ca007524b49241",[0m
+[92m+  "ge-v1:1db29ab8ce2c02f3dfeece17c5a07569",[0m
+[92m+  "ge-v1:ae0d00b2c51cebc7daa471e2a9189604",[0m
+[92m+  "ge-v1:6f792723dfadcd251376a9b3b27cbc14",[0m
+[92m+  "ge-v1:940f25cf8fa8c0b5e0c134a42848cfa1",[0m
+[92m+  "ge-v1:4b27bd2a0e3a8db74678360fead9ee31",[0m
+[92m+  "ge-v1:2be6dda0a281bd8709c1ccc38081b7ca",[0m
+[92m+  "ge-v1:6737047ac07c170301ad1ade07db054d",[0m
+[92m+  "ge-v1:a65ed715e69f5e30f2ebb6caaf87c755",[0m
+[92m+  "ge-v1:8a68507ad604895176808fe439ae0215",[0m
+[92m+  "ge-v1:1344d8f5ead01619e2d515675b2c9f70",[0m
+[92m+  "ge-v1:b035d609793976957a5a322aaa9d9d11",[0m
+[92m+  "ge-v1:e728629900c5a52def6ef66623852d57",[0m
+[92m+  "ge-v1:d641117c09862d7904107401415dd6e9",[0m
+[92m+  "ge-v1:478925e40997219f33eb318fcf419416",[0m
+[92m+  "ge-v1:ddcf7425170ef04c137fb35d9dbd1771",[0m
+[92m+  "ge-v1:a0aa169015087c7bca9930456b6724e4",[0m
+[92m+  "ge-v1:d0780cf9658a7475c94f0f4daf146f37",[0m
+[92m+  "ge-v1:a99b6b2bd1e8de62dd99c6dcbf7fdb1e",[0m
+[92m+  "ge-v1:77def71b2918b64354079a85bdd58541",[0m
+[92m+  "ge-v1:05797c2717246b6a3a1a046f6d8b015c",[0m
+[92m+  "ge-v1:28ebe2de8f6cc85c4bbc125d3232e821",[0m
+[92m+  "ge-v1:365237b4601752fe758e18992c6d01a8",[0m
+[92m+  "ge-v1:55d196539fad749c7ffd334d55d7d4b8",[0m
+[92m+  "ge-v1:77660b3bb320b1c717356f9b947f9bee",[0m
+[92m+  "ge-v1:24112c137cc319de36be3e0c8f489bc9",[0m
+[92m+  "ge-v1:7bfcd6d95a143a68d02eb90162892eea",[0m
+[92m+  "ge-v1:014cb95386a5d6c0601314989a17b19d",[0m
+[92m+  "ge-v1:c174fa72a8a8877aae7f79091ebc2f13",[0m
+[92m+  "ge-v1:b7b60bc1cd9727a76a2ce8c844173cbc",[0m
+[92m+  "ge-v1:c193976f9e6a3df8b92e863b49f919b9",[0m
+[92m+  "ge-v1:b8dacd16964aa0111c3c0857089d6526",[0m
+[92m+  "ge-v1:9c5ca7ecddfb49af9830f9eff6df000c",[0m
+[92m+  "ge-v1:6ba8c3e12fe2d9d46542700c1393fc89",[0m
+[92m+  "ge-v1:0e94c6ab8c7460f8b2ef60cff520d073",[0m
+[92m+  "ge-v1:2456ba7df2924462ddf77a2b9e817753",[0m
+[92m+  "ge-v1:867888755561c8f16048acbcc5be6f41",[0m
+[92m+  "ge-v1:8ae55927587b0bdb2e1de9ac349d43b8",[0m
+[92m+  "ge-v1:465c9dc820cfc5d307b463c172e10fec",[0m
+[92m+  "ge-v1:dabccdaedb292620bcbdaae1e9cd5cf7",[0m
+   ...,
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RealSampleSpec.$init$$$anonfun$4[0m[1m([0m[1mRealSampleSpec.scala[0m:[1m121[0m[1m)[0m
+[32morg.scholarchain.storage.load.RealSampleSpec[0m: finished [90m0.996s[0m
+Test run [36morg.scholarchain.storage.load.RealSampleSpec[0m finished: [91m1 failed[0m, 0 ignored, 11 total [90m0.997s[0m
+[error] Failed: Total 67, Failed 5, Errors 0, Passed 62
+[error] Failed tests:
+[error] 	org.scholarchain.storage.load.RefusalSpec
+[error] 	org.scholarchain.storage.load.DynamoLoadSpec
+[error] 	org.scholarchain.storage.load.PortContractSpec
+[error] 	org.scholarchain.storage.load.VectorLoadSpec
+[error] 	org.scholarchain.storage.load.RealSampleSpec
+[error] (storage / Test / test) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 9 s, completed Nov 12, 2026, 2:46:33 AM
+SBT_EXIT=1

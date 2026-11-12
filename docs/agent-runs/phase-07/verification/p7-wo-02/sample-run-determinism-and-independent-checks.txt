@@ -1,0 +1,25 @@
+tables 57 57 same names True
+recordDigest differs: []
+loader tables 22 contentHash differs: []
+run manifest equal after masking root: False
+Researcher       rows= 205 manifest= 205 headers=1 uniqueIDs=True files=1
+Work             rows=  86 manifest=  86 headers=1 uniqueIDs=True files=1
+Venue            rows=  33 manifest=  33 headers=1 uniqueIDs=True files=1
+Topic            rows= 101 manifest= 101 headers=1 uniqueIDs=True files=1
+Institution      rows= 239 manifest= 239 headers=1 uniqueIDs=True files=1
+AUTHORED         rows= 220 manifest= 220 headers=1 uniqueIDs=True files=1
+PUBLISHED_IN     rows=  68 manifest=  68 headers=1 uniqueIDs=True files=1
+COAUTHORED_WITH  rows= 360 manifest= 360 headers=1 uniqueIDs=True files=1
+HAS_TOPIC        rows= 120 manifest= 120 headers=1 uniqueIDs=True files=1
+AFFILIATED_WITH  rows= 142 manifest= 142 headers=1 uniqueIDs=True files=1
+Researcher :ID == researcher-resolution IDs: True
+AFFILIATED_WITH :ID == jsonl affiliation-edges edgeId: True unique True
+--- independent checks, continued (header names without their :Type) ---
+AFFILIATED_WITH sourceEvidence prefixes: ['author-enrichment/openalex'] distinct researchers 19 distinct institutions 110
+AFFILIATED_WITH sourceEvidence == jsonl record pointer: True
+COAUTHORED_WITH refs resolve to edge-support rows: True
+HAS_TOPIC (start,end,source) == work-topic-links (work,topic,source): True
+work-topic-links provenance (runId, ruleVersion, sourceDataset): [('run-b0a79192d40ed5333bdd078e11be8650', 'hadoop-openalex-works/1', 'openalex')]
+relationship policyVersion values: ['coauthor-v1'] manifest graphPolicyVersion coauthor-v1
+CSV entry paths disjoint from Parquet: False
+(corrected) loader entries overlapping a Parquet or S3 entry path: [] checked 22 x 57

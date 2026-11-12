@@ -1,0 +1,83 @@
+ROUND g07: CSV check reads an empty researcherJoin cell as CANONICAL_ID (file check would accept a canonical row with no basis)
+STARTED 2026-11-12T07:45:32Z
+56e3c04c818104bd89ce4b2f70688fa99973ca1dc7492016306bbf2647ab824e  modules/core/src/main/scala/org/scholarchain/core/AffiliationModel.scala
+414a49bdef63f92dfd1bdebcca0d9c8361e90822f30c9ba1ad00844930f5b277  modules/core/src/main/scala/org/scholarchain/core/NeptuneCsv.scala
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 2 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/modules/core/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.core.GraphEdgeLayoutsSpec[0m started
+[91m==> X [0m[91morg.scholarchain.core.GraphEdgeLayoutsSpec[0m.[91mAffiliationEdge join basis: RESEARCHER_RECORD with no join stays valid (step C)[0m [90m0.012s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/TestSupport.scala:29 unexpected violations: INCONSISTENT_RECORD at row.researcherJoin: must be absent for RESEARCHER_RECORD: the researcher is the asserting record itself
+28:    case Right(a) => a
+[7m29:    case Left(vs) => fail(s"unexpected violations: ${vs.mkString("; ")}")[0m
+30:  }
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.TestSupport.okAll[0m[1m([0m[1mTestSupport.scala[0m:[1m29[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.TestSupport.okAll$[0m[1m([0m[1mTestSupport.scala[0m:[1m6[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.okAll[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m14[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.$init$$$anonfun$9[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m402[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.GraphEdgeLayoutsSpec[0m.[91mAFFILIATED_WITH: header, rows of the bases and joins, and the file check accepts them[0m [90m0.001s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/TestSupport.scala:29 unexpected violations: INCONSISTENT_RECORD at row.researcherJoin: must be absent for RESEARCHER_RECORD: the researcher is the asserting record itself
+28:    case Right(a) => a
+[7m29:    case Left(vs) => fail(s"unexpected violations: ${vs.mkString("; ")}")[0m
+30:  }
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.TestSupport.okAll[0m[1m([0m[1mTestSupport.scala[0m:[1m29[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.TestSupport.okAll$[0m[1m([0m[1mTestSupport.scala[0m:[1m6[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.okAll[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m14[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.$init$$$anonfun$20[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m721[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.GraphEdgeLayoutsSpec[0m.[91mAFFILIATED_WITH: an AUTHOR_ENRICHMENT edge with no join basis is refused (step C)[0m [90m0.002s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/GraphEdgeLayoutsSpec.scala:813 accepted 1 rows with no join basis
+812:        )
+[7m813:      case Right(n) => fail(s"accepted $n rows with no join basis")[0m
+814:    }
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.$init$$$anonfun$22[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m813[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.GraphEdgeLayoutsSpec[0m.[91mAFFILIATED_WITH rows: basis, source, flags, and year rules[0m [90m0.001s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/TestSupport.scala:29 unexpected violations: INCONSISTENT_RECORD at row.researcherJoin: must be absent for RESEARCHER_RECORD: the researcher is the asserting record itself
+28:    case Right(a) => a
+[7m29:    case Left(vs) => fail(s"unexpected violations: ${vs.mkString("; ")}")[0m
+30:  }
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.TestSupport.okAll[0m[1m([0m[1mTestSupport.scala[0m:[1m29[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.TestSupport.okAll$[0m[1m([0m[1mTestSupport.scala[0m:[1m6[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.okAll[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m14[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.$init$$$anonfun$25[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m904[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.GraphEdgeLayoutsSpec[0m.[91mAFFILIATED_WITH rows: join-basis rules (review P7-WO-02 round 4 finding 2)[0m [90m0.001s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/TestSupport.scala:29 unexpected violations: INCONSISTENT_RECORD at row.researcherJoin: must be absent for RESEARCHER_RECORD: the researcher is the asserting record itself
+28:    case Right(a) => a
+[7m29:    case Left(vs) => fail(s"unexpected violations: ${vs.mkString("; ")}")[0m
+30:  }
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.TestSupport.okAll[0m[1m([0m[1mTestSupport.scala[0m:[1m29[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.TestSupport.okAll$[0m[1m([0m[1mTestSupport.scala[0m:[1m6[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.okAll[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m14[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.$init$$$anonfun$26[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m953[0m[1m)[0m
+[32morg.scholarchain.core.GraphEdgeLayoutsSpec[0m: finished [90m0.159s[0m
+Test run [36morg.scholarchain.core.GraphEdgeLayoutsSpec[0m finished: [91m5 failed[0m, 0 ignored, 28 total [90m0.164s[0m
+Test run [36morg.scholarchain.core.NeptuneCsvSpec[0m started
+[32morg.scholarchain.core.NeptuneCsvSpec[0m: finished [90m0.065s[0m
+Test run [36morg.scholarchain.core.NeptuneCsvSpec[0m finished: 0 failed, 0 ignored, 32 total [90m0.066s[0m
+[error] Failed: Total 60, Failed 5, Errors 0, Passed 55
+[error] Failed tests:
+[error] 	org.scholarchain.core.GraphEdgeLayoutsSpec
+[error] (core / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 4 s, completed Nov 12, 2026, 1:45:37 AM
+SBT_EXIT=1
+REVERT CHECK 2026-11-12T07:45:50Z
+src/main/scala/org/scholarchain/core/AffiliationModel.scala: OK
+src/main/scala/org/scholarchain/core/NeptuneCsv.scala: OK
+src/test/scala/org/scholarchain/core/GraphEdgeLayoutsSpec.scala: OK
+src/test/scala/org/scholarchain/core/AffiliatedWithFileReport.scala: OK
+src/main/scala/org/scholarchain/core/SchemaVersions.scala: OK
+src/main/scala/org/scholarchain/core/StableIds.scala: OK
+SHA_CHECK_EXIT=0

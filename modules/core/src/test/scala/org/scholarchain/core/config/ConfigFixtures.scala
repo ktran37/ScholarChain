@@ -96,9 +96,74 @@ object ConfigFixtures {
     )
   )
 
+  /** The keys that P7-WO-01e added to `config-v1` (all optional), as written by the codec for
+    * `sample`, which does not set them: each is `null`.
+    */
+  val addedKeysUnset: Vector[String] = Vector(
+    "storage.reportsBucket",
+    "storage.logsBucket",
+    "neptune.loaderRoleArn",
+    "s3Vectors.dimension",
+    "s3Vectors.distanceMetric",
+    "dynamoDb"
+  )
+
+  /** Physical DynamoDB names of `fullSample`: fictional, `example-` prefixed. */
+  val sampleDynamoDb: DynamoDbConfig = DynamoDbConfig(
+    runLedger = "example-run-ledger",
+    entityLinkCache = "example-entity-link-cache",
+    querySession = "example-query-session",
+    evidenceBundle = "example-evidence-bundle",
+    artifactRegistry = "example-artifact-registry",
+    researcherMetrics = "example-researcher-metrics",
+    researcherResolution = "example-researcher-resolution",
+    researcherUncertainty = "example-researcher-uncertainty",
+    componentMembership = "example-component-membership",
+    communityMembership = "example-community-membership",
+    bridges = "example-bridges",
+    coreness = "example-coreness",
+    pathEvidence = "example-path-evidence",
+    edgeSupport = "example-edge-support",
+    affiliationEdges = "example-affiliation-edges",
+    workTopicLinks = "example-work-topic-links"
+  )
+
+  /** A fictional loader role ARN (the AWS documentation account ID). */
+  val sampleLoaderRoleArn: String = "arn:aws:iam::123456789012:role/example-neptune-loader"
+
+  /** `sampleJson` plus every value P7-WO-01e added: the frozen full `config-v1` wire example. */
+  val fullSampleJson: String = {
+    val t = ujson.read(sampleJson)
+    t("storage")("reportsBucket") = ujson.Str("example-reports")
+    t("storage")("logsBucket") = ujson.Str("example-logs")
+    t("neptune")("loaderRoleArn") = ujson.Str(sampleLoaderRoleArn)
+    t("s3Vectors")("dimension") = ujson.Num(1024)
+    t("s3Vectors")("distanceMetric") = ujson.Str("cosine")
+    t("dynamoDb") = ujson.Obj.from(sampleDynamoDb.byFieldName.map((k, v) => k -> ujson.Str(v)))
+    ujson.write(t, indent = 2)
+  }
+
+  def fullSampleTree: ujson.Value = ujson.read(fullSampleJson)
+
+  val fullSample: ScholarChainConfig = sample.copy(
+    storage = sample.storage.copy(
+      reportsBucket = Some("example-reports"),
+      logsBucket = Some("example-logs")
+    ),
+    neptune = sample.neptune.copy(loaderRoleArn = Some(sampleLoaderRoleArn)),
+    s3Vectors = sample.s3Vectors.copy(dimension = Some(1024), distanceMetric = Some("cosine")),
+    dynamoDb = Some(sampleDynamoDb)
+  )
+
+  /** A copy of the full sample tree with the value at a dotted path replaced (or removed). */
+  def withFullValue(path: String, value: Option[ujson.Value]): ujson.Value =
+    edit(fullSampleTree, path, value)
+
   /** A copy of the sample tree with the value at a dotted path replaced (or removed if `None`). */
-  def withValue(path: String, value: Option[ujson.Value]): ujson.Value = {
-    val tree = sampleTree
+  def withValue(path: String, value: Option[ujson.Value]): ujson.Value =
+    edit(sampleTree, path, value)
+
+  private def edit(tree: ujson.Value, path: String, value: Option[ujson.Value]): ujson.Value = {
     val parts = path.split('.').toVector
     val parent = parts.init.foldLeft[ujson.Value](tree)((node, key) => node(key))
     value match {

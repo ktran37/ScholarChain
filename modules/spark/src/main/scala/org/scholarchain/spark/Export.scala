@@ -56,6 +56,7 @@ object SparkType {
   given SparkType[SummaryKind] = of(StringType)
   given SparkType[FactValueType] = of(StringType)
   given SparkType[DropCategory] = of(StringType)
+  given SparkType[AffiliationBasis] = of(StringType)
 
   /** A record: one level, the fields' instances summoned by implicit search (no deep inlining). */
   inline def product[T](using m: Mirror.ProductOf[T]): SparkType[T] = of(struct[T])
@@ -244,14 +245,20 @@ object ParquetExport {
   }
 
   /** Reads any written table back as JSON, one record per element: a Parquet table as canonical
-    * JSON with the partition columns dropped; a JSON-lines table (pass-through) line by line,
-    * unchanged. (Round-trip tests, and any consumer that wants core records: `Contracts.read` each
-    * line).
+    * JSON with the partition columns dropped; a JSON-lines table (pass-through, loader export) line
+    * by line, unchanged; a Neptune CSV table (every data file `*.csv`) as one JSON object per data
+    * record, header cell to value, the header record of each part file left out
+    * (`LoaderExport.csvRecords`). (Round-trip tests, and any consumer that wants core records:
+    * `Contracts.read` each line of a Parquet or JSON-lines table).
     */
   def readJson(spark: SparkSession, path: String, partitionColumns: Vector[String]): RDD[String] = {
     val fs = new Path(path).getFileSystem(spark.sparkContext.hadoopConfiguration)
     val files = dataFiles(fs, new Path(path))
     if (files.isEmpty) return spark.sparkContext.emptyRDD[String]
+    if (files.forall(_._1.endsWith(LoaderExport.CsvSuffix)))
+      return LoaderExport
+        .csvRecords(spark, files.map(_._2.toString))
+        .map((header, cells) => ujson.write(ujson.Obj.from(header.zip(cells.map(ujson.Str(_))))))
     // A JSON-lines table (the pass-through tables): its lines are the records, returned unchanged.
     if (!files.forall(_._1.endsWith(".parquet")))
       return spark.sparkContext

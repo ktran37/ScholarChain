@@ -1,0 +1,71 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] scalafmt: Checking 2 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1/modules/core)...
+[success] Total time: 1 s, completed Nov 12, 2026, 12:21:22 AM
+[info] scalafmt: Checking 4 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1)...
+[info] scalafmt: Checking 2 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1)...
+[success] Total time: 0 s, completed Nov 12, 2026, 12:21:23 AM
+[info] compiling 3 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/scala-3.3.9/classes ...
+[error] -- [E172] Type Error: /Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/src/main/scala/org/scholarchain/spark/RunOutputs.scala:310:6 
+[error] 310 |      table(
+[error]     |      ^
+[error]     |No given instance of type org.scholarchain.spark.SparkType[Option[org.scholarchain.core.ResearcherJoin]] was found.
+[error]     |I found:
+[error]     |
+[error]     |    org.scholarchain.spark.SparkType.option[org.scholarchain.core.ResearcherJoin](
+[error]     |      /* missing */
+[error]     |        summon[
+[error]     |          org.scholarchain.spark.SparkType[org.scholarchain.core.ResearcherJoin]]
+[error]     |    )
+[error]     |
+[error]     |But no implicit values were found that match type org.scholarchain.spark.SparkType[org.scholarchain.core.ResearcherJoin].
+[error]     |
+[error] 311 |        AffiliationEdgesTable,
+[error] 312 |...
+[error] 316 |      ),
+[error]     |---------------------------------------------------------------------------
+[error]     |Inline stack trace
+[error]     |- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+[error]     |This location contains code that was inlined from package.scala:174
+[error]     |- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+[error]     |This location contains code that was inlined from package.scala:174
+[error]     |- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+[error]     |This location contains code that was inlined from package.scala:174
+[error]     |- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+[error]     |This location contains code that was inlined from package.scala:174
+[error]     |- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+[error]     |This location contains code that was inlined from package.scala:174
+[error]     |- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+[error]     |This location contains code that was inlined from package.scala:174
+[error]     |- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+[error]     |This location contains code that was inlined from package.scala:174
+[error]     |- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+[error]     |This location contains code that was inlined from package.scala:174
+[error]     |- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+[error]     |This location contains code that was inlined from package.scala:174
+[error]     |- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+[error]     |This location contains code that was inlined from package.scala:174
+[error]     |- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+[error]     |This location contains code that was inlined from package.scala:174
+[error]     |- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+[error]     |This location contains code that was inlined from package.scala:174
+[error]     |- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+[error]     |This location contains code that was inlined from package.scala:174
+[error]  67 |      summonAll[Tuple.Map[m.MirroredElemTypes, SparkType]].toList.asInstanceOf[List[SparkType[?]]]
+[error]     |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+[error]     |This location contains code that was inlined from package.scala:174
+[error]  83 |  inline def structOf[T](using m: Mirror.ProductOf[T]): StructType = SparkType.struct[T]
+[error]     |                                                                     ^^^^^^^^^^^^^^^^^^^
+[error]     |- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+[error]     |This location contains code that was inlined from package.scala:174
+[error] 289 |      SparkSchema.structOf[T],
+[error]     |      ^^^^^^^^^^^^^^^^^^^^^^^
+[error]      ---------------------------------------------------------------------------
+[error] one error found
+[error] (sparkAnalytics / Compile / compileIncremental) Compilation failed
+[error] Total time: 4 s, completed Nov 12, 2026, 12:21:27 AM
+SBT_CHECK_EXIT=1

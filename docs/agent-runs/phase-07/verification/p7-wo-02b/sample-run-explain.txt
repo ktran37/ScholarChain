@@ -1,0 +1,21 @@
+==== 02b-vs-r2
+non-Parquet, non-crc files differing raw: 61 after masking the output root: 61
+  _lineage files differing after masking: 57 after also normalizing RDD/plan ids: 7 ['_lineage/affiliation-edges.txt', '_lineage/jsonl/affiliation-edges.txt', '_lineage/jsonl/work-topic-links.txt', '_lineage/loader-drop-records.txt', '_lineage/neptune/AFFILIATED_WITH.txt', '_lineage/neptune/HAS_TOPIC.txt', '_lineage/work-topic-links.txt']
+  _load-manifest.json: 49 differing leaves; leaf kinds: ['.entries[i].contentHash']
+  _run-manifest.json: 29 differing leaves; leaf kinds: ['.driverActions[i].purpose', '.invariantsChecked[i].invariant', '.outputs[i].contentHash']
+  _spark-metrics.json: 2275 differing leaves; leaf kinds: ['.groups[i].inputRecords', '.groups[i].shuffleReadBytes', '.groups[i].shuffleReadRecords', '.groups[i].shuffleWriteBytes', '.groups[i].shuffleWriteRecords', '.groups[i].stages', '.groups[i].tasks', '.stages[i].attempt', '.stages[i].group', '.stages[i].inputRecords', '.stages[i].name', '.stages[i].shuffleReadBytes'] ...
+  _table-digests.json: 27 differing leaves; leaf kinds: ['.tables.affiliation-edges.contentHash', '.tables.authored.contentHash', '.tables.bridges.contentHash', '.tables.coauthor-edges.contentHash', '.tables.collaboration-stats.contentHash', '.tables.communities.contentHash', '.tables.community-membership.contentHash', '.tables.component-membership.contentHash', '.tables.components.contentHash', '.tables.coreness.contentHash', '.tables.distance-estimates.contentHash', '.tables.edge-support.contentHash'] ...
+==== r2-vs-r2run2
+non-Parquet, non-crc files differing raw: 4 after masking the output root: 4
+  _lineage files differing after masking: 0 after also normalizing RDD/plan ids: 0 []
+  _load-manifest.json: 52 differing leaves; leaf kinds: ['.entries[i].contentHash']
+  _run-manifest.json: 30 differing leaves; leaf kinds: ['.outputs[i].contentHash']
+  _spark-metrics.json: 621 differing leaves; leaf kinds: ['.stages[i].inputRecords', '.stages[i].name', '.stages[i].shuffleReadBytes', '.stages[i].shuffleReadRecords', '.stages[i].shuffleWriteBytes', '.stages[i].shuffleWriteRecords', '.stages[i].stageId', '.stages[i].tasks']
+  _table-digests.json: 30 differing leaves; leaf kinds: ['.tables.affiliation-edges.contentHash', '.tables.authored.contentHash', '.tables.bridges.contentHash', '.tables.coauthor-edges.contentHash', '.tables.collaboration-stats.contentHash', '.tables.communities.contentHash', '.tables.community-matches.contentHash', '.tables.community-membership.contentHash', '.tables.component-membership.contentHash', '.tables.component-summaries.contentHash', '.tables.components.contentHash', '.tables.coreness.contentHash'] ...
+==== 02b-vs-02brun2
+non-Parquet, non-crc files differing raw: 4 after masking the output root: 4
+  _lineage files differing after masking: 0 after also normalizing RDD/plan ids: 0 []
+  _load-manifest.json: 52 differing leaves; leaf kinds: ['.entries[i].contentHash']
+  _run-manifest.json: 30 differing leaves; leaf kinds: ['.outputs[i].contentHash']
+  _spark-metrics.json: 605 differing leaves; leaf kinds: ['.stages[i].inputRecords', '.stages[i].name', '.stages[i].shuffleReadBytes', '.stages[i].shuffleReadRecords', '.stages[i].shuffleWriteBytes', '.stages[i].shuffleWriteRecords', '.stages[i].stageId', '.stages[i].tasks']
+  _table-digests.json: 30 differing leaves; leaf kinds: ['.tables.affiliation-edges.contentHash', '.tables.authored.contentHash', '.tables.bridges.contentHash', '.tables.coauthor-edges.contentHash', '.tables.collaboration-stats.contentHash', '.tables.communities.contentHash', '.tables.community-matches.contentHash', '.tables.community-membership.contentHash', '.tables.component-membership.contentHash', '.tables.component-summaries.contentHash', '.tables.components.contentHash', '.tables.coreness.contentHash'] ...

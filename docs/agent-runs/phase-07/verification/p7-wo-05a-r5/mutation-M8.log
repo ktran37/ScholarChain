@@ -1,0 +1,52 @@
+M8: checkContent and bindContent also bind the run manifest sha256 (RunContent.lines(m.load) :+ m.runSha256, both places)
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 1 Scala source to /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.storage.load.SameRunChangeSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.SameRunChangeSpec[0m.[91mthe content step is written once, right after the run lease, before any data write[0m [90m0.486s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/SameRunChangeSpec.scala:101
+100:      Some((Some("PINNED"), Some(RunContent.hash(lines)), Some(lines.mkString("\n"))))
+[7m101:    )[0m
+102:    // A second pass of the same content writes no new content step.
+values are not the same
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+     _2 = Some(
+[91m-      value = "sha256:22bc09f50b724ad26fb1ff016ff48fc0094dc8b6bef7b959eafdbf7d361f58f6"[0m
+[92m+      value = "sha256:8a9ca3dc39564ab688dfe0280c4e65332f987e77c8edaaac47ebddb0dc486d44"[0m
+     ),
+ S3/resolution-unresolved-decisions/JSON_LINES	sha256:8eb1f938c449c5f7a27d0b3e9066e4c1e632345ba256080c9b63e152306dcfb8
+[91m-S3_VECTORS/semantic-summaries/JSON_LINES	sha256:c733cd01c6e400b2d82bb63683c086e8ffef057870c052a6c3f7201354a1f07e"""[0m
+[92m+S3_VECTORS/semantic-summaries/JSON_LINES	sha256:c733cd01c6e400b2d82bb63683c086e8ffef057870c052a6c3f7201354a1f07e[0m
+[92m+sha256:f0fb67b65732883347237421895c09ce38d1dbd17c9b5b07f270afd4294a1d96"""[0m
+     )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.SameRunChangeSpec.$init$$$anonfun$1[0m[1m([0m[1mSameRunChangeSpec.scala[0m:[1m101[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.SameRunChangeSpec[0m.[91mD1: after a PARTIAL pass, a changed Neptune node table is REFUSED, nothing written[0m [90m0.358s[0m munit.FailException: modules/storage/src/test/scala/org/scholarchain/storage/load/SameRunChangeSpec.scala:123 RUN_CONTENT_CHANGED at RunLedger run-9e35908d2405e70f02d7e11b7fb56137/content: an earlier pass of run run-9e35908d2405e70f02d7e11b7fb56137 bound it to text content sha256:8a9ca3dc39564ab688dfe0280c4e65332f987e77c8edaaac47ebddb0dc486d44; this load manifest differs in 1 CSV or JSON-lines entries (NEPTUNE/Researcher/CSV changed). CSV and JSON-lines output is deterministic per Spark run ID, so nothing of this pass is written: re-run Spark under a new run ID (Parquet hashes and absolute paths are not compared)
+122:    assert(refusal.contains("NEPTUNE/Researcher/CSV changed"), refusal)
+[7m123:    assert(refusal.contains(RunContent.hash(RunContent.lines(loadManifest()))), refusal)[0m
+124:  }
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.SameRunChangeSpec.$init$$$anonfun$2[0m[1m([0m[1mSameRunChangeSpec.scala[0m:[1m123[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.SameRunChangeSpec[0m.[91mresume: AFFILIATED_WITH withheld in pass 1 (Work-position check missing) loads in pass 2[0m [90m0.18s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/SameRunChangeSpec.scala:237
+236:    val p2 = loader(f).load(location, fullInputs)
+[7m237:    assertEquals(p2.status, RunStatus.COMPLETED, p2.refusal.toString + p2.entries.toString)[0m
+238:    assertEquals(
+Some(RUN_CONTENT_CHANGED at RunLedger run-9e35908d2405e70f02d7e11b7fb56137/content: an earlier pass of run run-9e35908d2405e70f02d7e11b7fb56137 bound it to text content sha256:849efc451ec332862ff0c5f8526ace879211794b98048215d6e8385eb4195c31; this load manifest differs in 0 CSV or JSON-lines entries (). CSV and JSON-lines output is deterministic per Spark run ID, so nothing of this pass is written: re-run Spark under a new run ID (Parquet hashes and absolute paths are not compared))Vector()
+[1m=> Obtained[0m
+REFUSED()
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-COMPLETED()[0m
+[92m+REFUSED()[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.SameRunChangeSpec.$init$$$anonfun$8[0m[1m([0m[1mSameRunChangeSpec.scala[0m:[1m237[0m[1m)[0m
+[32morg.scholarchain.storage.load.SameRunChangeSpec[0m: finished [90m2.347s[0m
+Test run [36morg.scholarchain.storage.load.SameRunChangeSpec[0m finished: [91m3 failed[0m, 0 ignored, 13 total [90m2.354s[0m
+[error] Failed: Total 13, Failed 3, Errors 0, Passed 10
+[error] Failed tests:
+[error] 	org.scholarchain.storage.load.SameRunChangeSpec
+[error] (storage / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 5 s, completed Nov 12, 2026, 9:45:53 AM
+SBT_EXIT=1

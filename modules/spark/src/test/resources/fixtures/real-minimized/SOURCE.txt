@@ -31,6 +31,12 @@ their author-papers and pair-candidates rows; the venues they reference; the ide
 memberId is a position of those records (resolver key mentionId("<source>:<sourceRecordId>", ordinal));
 the WORK links of those records; every decision those links cite. topics and institutions are empty.
 
+P7-WO-02 (2026-11-12, spark-engineer): added empty part files enrichment/part-00000 and
+work-topic-links/part-00000. Job 12 reads these two Hadoop export streams (both present in the source
+run); with topics and institutions empty here, every link and affiliation would be dropped, so the
+subset carries none. Job 12 is exercised on hand-checkable fixtures (LoaderEdgesSpec) and on the full
+regenerated run (P7-WO-02 report).
+
 Changes against the source bytes:
   - format: JSON lines (one core record per line, written by Contracts.write and re-read by
     Contracts.read), not SequenceFile; lines sorted;

@@ -1,0 +1,125 @@
+MUTATIONS R1: (a) edgeSpace without c <= ' '; (b) hasTopicRules :ID recompute off; (c) AFFILIATED_WITH :END_ID also accepts a researcher ID; (d) RESEARCHER_RECORD lastKnown rule off
+diff --git a/modules/core/target/p7-wo-01b/baseline/NeptuneCsv.scala b/modules/core/src/main/scala/org/scholarchain/core/NeptuneCsv.scala
+index 570cedd..ccf37eb 100644
+--- a/modules/core/target/p7-wo-01b/baseline/NeptuneCsv.scala
++++ b/modules/core/src/main/scala/org/scholarchain/core/NeptuneCsv.scala
+@@ -339,7 +339,7 @@ object NeptuneCsv {
+     Vector(Violation(code, path, message))
+ 
+   private def edgeSpace(c: Char): Boolean =
+-    c <= ' ' || Character.isWhitespace(c) || Character.isSpaceChar(c)
++    (false && c <= ' ') || Character.isWhitespace(c) || Character.isSpaceChar(c)
+ 
+   /** True when `value` starts or ends with edge whitespace: any character up to U+0020 (space and
+     * every C0 control character, what `String.trim` removes), and every other
+@@ -647,7 +647,7 @@ object NeptuneCsv {
+         IdFormat.isWorkId(value)
+       case ("PUBLISHED_IN", ":END_ID")    => IdFormat.isVenueId(value)
+       case ("HAS_TOPIC", ":END_ID")       => IdFormat.isTopicId(value)
+-      case ("AFFILIATED_WITH", ":END_ID") => IdFormat.isInstitutionId(value)
++      case ("AFFILIATED_WITH", ":END_ID") => IdFormat.isInstitutionId(value) || IdFormat.isResearcherId(value)
+       case _                              => false
+     }
+ 
+@@ -810,7 +810,7 @@ object NeptuneCsv {
+     sourceOf(col("source")) match {
+       case None         => Vector.empty // refused by valueViolations before the cross-field rules
+       case Some(source) =>
+-        if (
++        if (true ||
+           StableIds.hasTopicEdgeId(
+             col(":START_ID"),
+             col(":END_ID"),
+diff --git a/modules/core/target/p7-wo-01b/baseline/AffiliationModel.scala b/modules/core/src/main/scala/org/scholarchain/core/AffiliationModel.scala
+index ab13874..43cde13 100644
+--- a/modules/core/target/p7-wo-01b/baseline/AffiliationModel.scala
++++ b/modules/core/src/main/scala/org/scholarchain/core/AffiliationModel.scala
+@@ -181,7 +181,7 @@ object AffiliationEdge {
+                "must be false for RESEARCHER_RECORD"
+              )
+            else Vector.empty) ++
+-          (if (lastKnown)
++          (if (false && lastKnown)
+              v(INCONSISTENT_RECORD, at("lastKnown"), "must be false for RESEARCHER_RECORD")
+            else Vector.empty) ++
+           (if (years.nonEmpty) v(INCONSISTENT_RECORD, at("years"), what + "years)")
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 3 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/modules/core/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 2 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/modules/core/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.core.GraphEdgeLayoutsSpec[0m started
+[91m==> X [0m[91morg.scholarchain.core.GraphEdgeLayoutsSpec[0m.[91mAffiliationEdge: RESEARCHER_RECORD basis carries no source, flags, or years[0m [90m0.008s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/GraphEdgeLayoutsSpec.scala:71 expected INCONSISTENT_RECORD at 'lastKnown', got: 
+70:      s"expected $code at '$path', got: ${vs.mkString("; ")}"
+[7m71:    )[0m
+72:
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.has[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m71[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.bad[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m85[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.$init$$$anonfun$6[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m239[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.GraphEdgeLayoutsSpec[0m.[91mHAS_TOPIC rows: :ID recomputed, run policy, endpoint kinds, source, ranges, duplicates[0m [90m0.001s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/GraphEdgeLayoutsSpec.scala:76 expected MALFORMED_ID at 'record[1].:ID', got: 1
+75:      case Left(vs) => has(vs, code, path)
+[7m76:      case Right(a) => fail(s"expected $code at '$path', got: $a")[0m
+77:    }
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.left[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m76[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.no$1[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m334[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.$init$$$anonfun$11[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m337[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.GraphEdgeLayoutsSpec[0m.[91mAFFILIATED_WITH: renderer refuses an invalid record[0m [90m0.001s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/GraphEdgeLayoutsSpec.scala:76 expected INCONSISTENT_RECORD at 'lastKnown', got: ge-v1:9417f93b0771c028127671c5125ea73e,openalex:A123,openalex:I456,AFFILIATED_WITH,RESEARCHER_RECORD,,,false,true,,,,researcher/openalex:A123,coauthor-v1,run-085ea38cc16fcc8aa08f3268dfdf6c92
+75:      case Left(vs) => has(vs, code, path)
+[7m76:      case Right(a) => fail(s"expected $code at '$path', got: $a")[0m
+77:    }
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.left[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m76[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.$init$$$anonfun$13[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m417[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.GraphEdgeLayoutsSpec[0m.[91mAFFILIATED_WITH rows: :ID, policy, endpoint kinds, pointer, duplicates[0m [90m0.003s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/GraphEdgeLayoutsSpec.scala:71 expected MALFORMED_ID at 'record[1].:END_ID', got: MALFORMED_ID at record[1].:ID: does not equal StableIds.affiliatedWithEdgeId of :START_ID, :END_ID, sourceEvidence, and policyVersion
+70:      s"expected $code at '$path', got: ${vs.mkString("; ")}"
+[7m71:    )[0m
+72:
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.has[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m71[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.left[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m75[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.no$2[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m427[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.$init$$$anonfun$14[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m442[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.GraphEdgeLayoutsSpec[0m.[91mAFFILIATED_WITH rows: basis, source, flags, and year rules[0m [90m0.003s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/GraphEdgeLayoutsSpec.scala:76 expected INCONSISTENT_RECORD at 'record[1].lastKnown', got: 1
+75:      case Left(vs) => has(vs, code, path)
+[7m76:      case Right(a) => fail(s"expected $code at '$path', got: $a")[0m
+77:    }
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.left[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m76[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.no$3[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m458[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.$init$$$anonfun$15[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m475[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.GraphEdgeLayoutsSpec[0m.[91many char up to U+0020 at either end forces quoting and is refused unquoted (finding 2)[0m [90m0.001s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/GraphEdgeLayoutsSpec.scala:548 U+0000 at the start
+547:    (0 to 0x20).map(_.toChar).foreach { c =>
+[7m548:      assert(hasEdgeWhitespace(s"${c}x"), f"U+${c.toInt}%04X at the start")[0m
+549:      assert(hasEdgeWhitespace(s"x$c"), f"U+${c.toInt}%04X at the end")
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.$init$$$anonfun$17$$anonfun$2[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m548[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.$init$$$anonfun$17$$anonfun$adapted$2[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m547[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.$init$$$anonfun$17[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m547[0m[1m)[0m
+[32morg.scholarchain.core.GraphEdgeLayoutsSpec[0m: finished [90m0.13s[0m
+Test run [36morg.scholarchain.core.GraphEdgeLayoutsSpec[0m finished: [91m6 failed[0m, 0 ignored, 17 total [90m0.136s[0m
+Test run [36morg.scholarchain.core.NeptuneCsvSpec[0m started
+[32morg.scholarchain.core.NeptuneCsvSpec[0m: finished [90m0.075s[0m
+Test run [36morg.scholarchain.core.NeptuneCsvSpec[0m finished: 0 failed, 0 ignored, 32 total [90m0.075s[0m
+[error] Failed: Total 49, Failed 6, Errors 0, Passed 43
+[error] Failed tests:
+[error] 	org.scholarchain.core.GraphEdgeLayoutsSpec
+[error] (core / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 5 s, completed Nov 11, 2026, 10:25:33 PM
+EXIT=1
+NeptuneCsv IDENTICAL
+AffiliationModel IDENTICAL
+SchemaVersions IDENTICAL
+StableIds IDENTICAL

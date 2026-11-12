@@ -1,0 +1,29 @@
+M4: RunLoader.bindContent accepts a content step with another hash (case Some(stored) => Right(()))
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 1 Scala source to /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.storage.load.SameRunChangeSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.SameRunChangeSpec[0m.[91ma content step written by another pass after the read-only check stops before any write[0m [90m0.118s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/SameRunChangeSpec.scala:269
+268:    assert(injected)
+[7m269:    assertEquals(r.status, RunStatus.PARTIAL)[0m
+270:    assert(r.refusal.exists(_.startsWith("RUN_CONTENT_CHANGED")), r.refusal)
+values are not the same
+[1m=> Obtained[0m
+COMPLETED()
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-PARTIAL()[0m
+[92m+COMPLETED()[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.SameRunChangeSpec.$init$$$anonfun$9[0m[1m([0m[1mSameRunChangeSpec.scala[0m:[1m269[0m[1m)[0m
+[32morg.scholarchain.storage.load.SameRunChangeSpec[0m: finished [90m2.458s[0m
+Test run [36morg.scholarchain.storage.load.SameRunChangeSpec[0m finished: [91m1 failed[0m, 0 ignored, 13 total [90m2.465s[0m
+[error] Failed: Total 13, Failed 1, Errors 0, Passed 12
+[error] Failed tests:
+[error] 	org.scholarchain.storage.load.SameRunChangeSpec
+[error] (storage / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 6 s, completed Nov 12, 2026, 9:44:29 AM
+SBT_EXIT=1

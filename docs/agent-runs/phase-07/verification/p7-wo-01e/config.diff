@@ -1,0 +1,693 @@
+diff --git a/modules/core/src/main/scala/org/scholarchain/core/config/ConfigLoader.scala b/modules/core/src/main/scala/org/scholarchain/core/config/ConfigLoader.scala
+index 9338e6a..9c4aec4 100644
+--- a/modules/core/src/main/scala/org/scholarchain/core/config/ConfigLoader.scala
++++ b/modules/core/src/main/scala/org/scholarchain/core/config/ConfigLoader.scala
+@@ -40,7 +40,8 @@ object ConfigDocumentParser {
+   *
+   *   - `fromEnvironment(env)`: builds the configuration from environment variables alone, with no
+   *     document and no parser. Every required field must be supplied as `SCHOLARCHAIN_<FIELD_PATH>`
+-  *     (`ConfigSchema.fields` lists the names; the secret references are optional); the schema
++  *     (`ConfigSchema.fields` lists the names; the secret references and the storage-load values
++  *     are optional, and the `dynamoDb` names are all required once any of them is set); the schema
+   *     version is `config-v1` and is not read from the environment. Use it in services, jobs and
+   *     tests or whenever the whole configuration is injected through the environment.
+   *   - `load(documents, parser, env)`: parses documents with the supplied parser, then resolves
+diff --git a/modules/core/src/main/scala/org/scholarchain/core/config/ConfigModel.scala b/modules/core/src/main/scala/org/scholarchain/core/config/ConfigModel.scala
+index 78bc267..19ac54f 100644
+--- a/modules/core/src/main/scala/org/scholarchain/core/config/ConfigModel.scala
++++ b/modules/core/src/main/scala/org/scholarchain/core/config/ConfigModel.scala
+@@ -4,7 +4,10 @@ import org.scholarchain.core.{ScholarPickler, TimeWindow}
+ 
+ /** Typed configuration contract (`config-v1`). Every deployment-specific value is a required field
+   * with no default: bucket names, endpoints, thresholds, model IDs, the AWS account ID, graph
+-  * windows, and bridge-algorithm parameters. The only defaults are absent secret references. Secret
++  * windows, and bridge-algorithm parameters. The only defaults are absent (`None`) values: the
++  * secret references, and the storage-load values added by P7-WO-01e (`dynamoDb`,
++  * `storage.reportsBucket`, `storage.logsBucket`, `neptune.loaderRoleArn`, `s3Vectors.dimension`,
++  * `s3Vectors.distanceMetric`). `None` means "not configured", never a substitute value. Secret
+   * fields hold Secrets Manager names or ARNs, never secret values.
+   *
+   * Field names are the keys of the configuration documents (README "Configuration" shape, plus
+@@ -17,25 +20,131 @@ object ApplicationConfig {
+   given rw: ScholarPickler.ReadWriter[ApplicationConfig] = ScholarPickler.macroRW
+ }
+ 
+-/** S3 buckets of the data lake stages. */
++/** S3 buckets of the data lake stages.
++  *
++  * `reportsBucket` and `logsBucket` (optional; added in place to `config-v1` by P7-WO-01e) are the
++  * buckets of load reports, rejected-record files, and component logs. `None` means the deployment
++  * has no separate bucket for them; where they go then is the consumer's documented choice (the
++  * storage loader uses `curatedBucket`). A value follows the same bucket naming rule as the other
++  * buckets.
++  */
+ final case class StorageConfig(
+     rawBucket: String,
+     curatedBucket: String,
+     graphBucket: String,
+-    ragBucket: String
++    ragBucket: String,
++    reportsBucket: Option[String] = None,
++    logsBucket: Option[String] = None
+ )
+ 
+ object StorageConfig {
+   given rw: ScholarPickler.ReadWriter[StorageConfig] = ScholarPickler.macroRW
+ }
+ 
+-/** Neptune cluster endpoint: a host name only (no scheme, port, or path). */
+-final case class NeptuneConfig(endpoint: String, port: Int, queryTimeoutMs: Int)
++/** Neptune cluster endpoint: a host name only (no scheme, port, or path).
++  *
++  * `loaderRoleArn` (optional; added in place to `config-v1` by P7-WO-01e) is the ARN of the IAM
++  * role the Neptune bulk loader assumes to read the staged files from S3 (the `iamRoleArn`
++  * parameter of the loader API). It names a role; it is not a credential, so it lives here and
++  * never in the `secrets` section or in Secrets Manager. Only its format is checked:
++  * `arn:<partition>:iam::<12-digit account>:role/<optional path/><role name>`. A deployment that
++  * runs a bulk load must set it.
++  */
++final case class NeptuneConfig(
++    endpoint: String,
++    port: Int,
++    queryTimeoutMs: Int,
++    loaderRoleArn: Option[String] = None
++)
+ 
+ object NeptuneConfig {
+   given rw: ScholarPickler.ReadWriter[NeptuneConfig] = ScholarPickler.macroRW
+ }
+ 
++/** Physical DynamoDB table names, one per logical table (the `dynamoDb` section; optional as a
++  * whole, added in place to `config-v1` by P7-WO-01e).
++  *
++  * The section is optional, but once a document or an environment variable sets anything in it,
++  * every one of the sixteen names is required (`FieldSpec.requiredWithSection`). Each name follows
++  * the DynamoDB table naming rule (3 to 255 characters of `A-Za-z0-9_.-`), and the sixteen names
++  * are distinct.
++  *
++  * The logical IDs (`DynamoDbConfig.LogicalTableIds`, the keys of `physicalByLogicalId`) are the
++  * five control tables (`RunLedger`, `EntityLinkCache`, `QuerySession`, `EvidenceBundle`,
++  * `ArtifactRegistry`) and the eleven Spark loader tables, named by their `load-manifest-v1`
++  * DYNAMODB entry names (`researcher-metrics`, ..., `work-topic-links`). They are the IDs storage
++  * uses for its table schemas; this contract fixes the spelling.
++  */
++final case class DynamoDbConfig(
++    runLedger: String,
++    entityLinkCache: String,
++    querySession: String,
++    evidenceBundle: String,
++    artifactRegistry: String,
++    researcherMetrics: String,
++    researcherResolution: String,
++    researcherUncertainty: String,
++    componentMembership: String,
++    communityMembership: String,
++    bridges: String,
++    coreness: String,
++    pathEvidence: String,
++    edgeSupport: String,
++    affiliationEdges: String,
++    workTopicLinks: String
++) {
++
++  /** Field name (the configuration key under `dynamoDb`) and physical name, in declaration order.
++    */
++  def byFieldName: Vector[(String, String)] =
++    productElementNames.toVector.zip(productIterator.toVector.map(_.asInstanceOf[String]))
++
++  /** Logical table ID and physical name, in `DynamoDbConfig.Tables` order (sixteen entries). */
++  def byLogicalId: Vector[(String, String)] = {
++    val byField = byFieldName.toMap
++    DynamoDbConfig.Tables.map((field, logicalId) => logicalId -> byField(field))
++  }
++
++  /** Physical name by logical table ID (sixteen entries). */
++  def physicalByLogicalId: Map[String, String] = byLogicalId.toMap
++}
++
++object DynamoDbConfig {
++  given rw: ScholarPickler.ReadWriter[DynamoDbConfig] = ScholarPickler.macroRW
++
++  /** Configuration key under `dynamoDb` and logical table ID, one row per table. The first five are
++    * the control tables; the other eleven are the Spark loader tables, named by their
++    * `load-manifest-v1` DYNAMODB entry names.
++    */
++  val Tables: Vector[(String, String)] = Vector(
++    "runLedger" -> "RunLedger",
++    "entityLinkCache" -> "EntityLinkCache",
++    "querySession" -> "QuerySession",
++    "evidenceBundle" -> "EvidenceBundle",
++    "artifactRegistry" -> "ArtifactRegistry",
++    "researcherMetrics" -> "researcher-metrics",
++    "researcherResolution" -> "researcher-resolution",
++    "researcherUncertainty" -> "researcher-uncertainty",
++    "componentMembership" -> "component-membership",
++    "communityMembership" -> "community-membership",
++    "bridges" -> "bridges",
++    "coreness" -> "coreness",
++    "pathEvidence" -> "path-evidence",
++    "edgeSupport" -> "edge-support",
++    "affiliationEdges" -> "affiliation-edges",
++    "workTopicLinks" -> "work-topic-links"
++  )
++
++  /** Every logical table ID, in `Tables` order. */
++  val LogicalTableIds: Vector[String] = Tables.map(_._2)
++
++  /** The five control tables. */
++  val ControlTableIds: Vector[String] = LogicalTableIds.take(5)
++
++  /** The eleven Spark loader tables (the `load-manifest-v1` DYNAMODB entry names). */
++  val LoaderTableIds: Vector[String] = LogicalTableIds.drop(5)
++}
++
+ /** Names of the S3 Vectors indexes, one per semantic document type. */
+ final case class S3VectorsIndexes(
+     researchers: String,
+@@ -49,10 +158,32 @@ object S3VectorsIndexes {
+   given rw: ScholarPickler.ReadWriter[S3VectorsIndexes] = ScholarPickler.macroRW
+ }
+ 
+-final case class S3VectorsConfig(vectorBucket: String, indexes: S3VectorsIndexes)
++/** The S3 Vectors bucket and indexes.
++  *
++  * `dimension` and `distanceMetric` (optional; added in place to `config-v1` by P7-WO-01e) describe
++  * every index: the embedding dimension, within 1..4096 (the S3 Vectors limit, s3-vectors-
++  * limitations.html), and the distance metric, one of `S3VectorsConfig.SupportedDistanceMetrics`.
++  * They are set together or not at all. A deployment that creates or loads indexes must set them.
++  */
++final case class S3VectorsConfig(
++    vectorBucket: String,
++    indexes: S3VectorsIndexes,
++    dimension: Option[Int] = None,
++    distanceMetric: Option[String] = None
++)
+ 
+ object S3VectorsConfig {
+   given rw: ScholarPickler.ReadWriter[S3VectorsConfig] = ScholarPickler.macroRW
++
++  /** Smallest and largest index dimension S3 Vectors accepts. */
++  val MinDimension: Int = 1
++  val MaxDimension: Int = 4096
++
++  /** Accepted `distanceMetric` values, as S3 Vectors spells them. Only `cosine`: whether S3 Vectors
++    * also accepts `euclidean` was not verified against AWS documentation in P7-WO-01e, so it is not
++    * accepted. Adding it is an additive change once verified.
++    */
++  val SupportedDistanceMetrics: Vector[String] = Vector("cosine")
+ }
+ 
+ /** Entity-resolution policy. Thresholds are confidences within [0, 1] with
+@@ -154,7 +285,14 @@ object SecretsConfig {
+   given rw: ScholarPickler.ReadWriter[SecretsConfig] = ScholarPickler.macroRW
+ }
+ 
+-/** The whole configuration. `schemaVersion` is `config-v1`. */
++/** The whole configuration. `schemaVersion` is `config-v1`.
++  *
++  * P7-WO-01e added, in place and additively, the optional `dynamoDb` section,
++  * `storage.reportsBucket`, `storage.logsBucket`, `neptune.loaderRoleArn`, `s3Vectors.dimension`
++  * and `s3Vectors.distanceMetric`. Every new value is optional, so every `config-v1` document that
++  * loaded before still loads, to the same values plus `None` for the new ones. An absent value is
++  * "not configured", never a default: the consumer that needs it refuses to run without it.
++  */
+ final case class ScholarChainConfig(
+     schemaVersion: String,
+     application: ApplicationConfig,
+@@ -167,7 +305,8 @@ final case class ScholarChainConfig(
+     retrieval: RetrievalConfig,
+     models: ModelsConfig,
+     operations: OperationsConfig,
+-    secrets: SecretsConfig = SecretsConfig()
++    secrets: SecretsConfig = SecretsConfig(),
++    dynamoDb: Option[DynamoDbConfig] = None
+ )
+ 
+ object ScholarChainConfig {
+diff --git a/modules/core/src/main/scala/org/scholarchain/core/config/ConfigResolver.scala b/modules/core/src/main/scala/org/scholarchain/core/config/ConfigResolver.scala
+index 27eaf0d..cf9a879 100644
+--- a/modules/core/src/main/scala/org/scholarchain/core/config/ConfigResolver.scala
++++ b/modules/core/src/main/scala/org/scholarchain/core/config/ConfigResolver.scala
+@@ -88,8 +88,12 @@ object ConfigResolver {
+           .map { f =>
+             get(withOverlay, f.path) match {
+               case None if f.required => Left(missing(f))
+-              case None               => Right((f, None))
+-              case Some(v)            => coerce(f, v).map(c => (f, Some(c)))
++              case None               =>
++                f.requiredWithSection.filter(s => get(withOverlay, s).isDefined) match {
++                  case Some(section) => Left(missingInSection(f, section))
++                  case None          => Right((f, None))
++                }
++              case Some(v) => coerce(f, v).map(c => (f, Some(c)))
+             }
+           }
+       val fieldViolations = fieldResults.collect { case Left(vs) => vs }.flatten
+@@ -262,6 +266,22 @@ object ConfigResolver {
+     Vector(Violation(MISSING_FIELD, spec.dotted, s"is required; $how"))
+   }
+ 
++  /** A field of an optional section that is present but does not set this field. */
++  private def missingInSection(spec: FieldSpec, section: Vector[String]): Vector[Violation] = {
++    val how =
++      if (spec.envOverridable)
++        s"set it in a configuration document or in environment variable ${spec.envName}"
++      else "set it in a configuration document"
++    val name = section.mkString(".")
++    Vector(
++      Violation(
++        MISSING_FIELD,
++        spec.dotted,
++        s"is required when section $name is present; $how, or remove the whole $name section"
++      )
++    )
++  }
++
+   private def invalid(spec: FieldSpec, rule: String): Vector[Violation] =
+     Vector(Violation(INVALID_VALUE, spec.dotted, rule))
+ 
+diff --git a/modules/core/src/main/scala/org/scholarchain/core/config/ConfigSchema.scala b/modules/core/src/main/scala/org/scholarchain/core/config/ConfigSchema.scala
+index f2a42b4..d2b5151 100644
+--- a/modules/core/src/main/scala/org/scholarchain/core/config/ConfigSchema.scala
++++ b/modules/core/src/main/scala/org/scholarchain/core/config/ConfigSchema.scala
+@@ -28,13 +28,25 @@ enum FieldKind {
+ 
+ /** One configuration value: where it lives in a document, how it is typed, whether a document or
+   * the environment must supply it, and whether `SCHOLARCHAIN_<PATH>` may override it.
++  *
++  * `requiredWithSection` (for an optional field only) names an optional section: the field is
++  * required whenever that section is present, that is, when the merged documents give the section a
++  * non-null value or an environment variable sets one of its fields. A section that is absent or
++  * `null` leaves the field unset. So an optional section is all or nothing: `dynamoDb {}` with no
++  * names is sixteen `MISSING_FIELD` violations, while no `dynamoDb` at all is none.
+   */
+ final case class FieldSpec(
+     path: Vector[String],
+     kind: FieldKind,
+     required: Boolean = true,
+-    envOverridable: Boolean = true
++    envOverridable: Boolean = true,
++    requiredWithSection: Option[Vector[String]] = None
+ ) {
++  require(
++    requiredWithSection.forall(s => !required && s.nonEmpty && path.startsWith(s) && s != path),
++    s"requiredWithSection must be a proper prefix of the path of an optional field: ${path.mkString(".")}"
++  )
++
+   def dotted: String = path.mkString(".")
+   def envName: String = ConfigSchema.envName(path)
+ }
+@@ -94,6 +106,15 @@ object ConfigSchema {
+       envOverridable: Boolean = true
+   ): FieldSpec = FieldSpec(dotted.split('.').toVector, kind, required, envOverridable)
+ 
++  /** A field of the optional `dynamoDb` section: required once the section is present. */
++  private def dynamoDbTable(name: String): FieldSpec =
++    FieldSpec(
++      Vector("dynamoDb", name),
++      FieldKind.Text,
++      required = false,
++      requiredWithSection = Some(Vector("dynamoDb"))
++    )
++
+   import FieldKind.*
+ 
+   val fields: Vector[FieldSpec] = Vector(
+@@ -137,7 +158,29 @@ object ConfigSchema {
+     field("operations.maxWorkflowRetries", Integer),
+     field("operations.maxConcurrentLlmCalls", Integer),
+     field("secrets.modelEndpointSecretId", Text, required = false),
+-    field("secrets.openSearchSecretId", Text, required = false)
++    field("secrets.openSearchSecretId", Text, required = false),
++    // P7-WO-01e: optional storage-load values, added in place to config-v1.
++    field("storage.reportsBucket", Text, required = false),
++    field("storage.logsBucket", Text, required = false),
++    field("neptune.loaderRoleArn", Text, required = false),
++    field("s3Vectors.dimension", Integer, required = false),
++    field("s3Vectors.distanceMetric", Text, required = false),
++    dynamoDbTable("runLedger"),
++    dynamoDbTable("entityLinkCache"),
++    dynamoDbTable("querySession"),
++    dynamoDbTable("evidenceBundle"),
++    dynamoDbTable("artifactRegistry"),
++    dynamoDbTable("researcherMetrics"),
++    dynamoDbTable("researcherResolution"),
++    dynamoDbTable("researcherUncertainty"),
++    dynamoDbTable("componentMembership"),
++    dynamoDbTable("communityMembership"),
++    dynamoDbTable("bridges"),
++    dynamoDbTable("coreness"),
++    dynamoDbTable("pathEvidence"),
++    dynamoDbTable("edgeSupport"),
++    dynamoDbTable("affiliationEdges"),
++    dynamoDbTable("workTopicLinks")
+   )
+ 
+   /** True if `path` is a value (not a section) in the schema. */
+diff --git a/modules/core/src/main/scala/org/scholarchain/core/config/ConfigValidator.scala b/modules/core/src/main/scala/org/scholarchain/core/config/ConfigValidator.scala
+index 5f6a79c..1b3e1f9 100644
+--- a/modules/core/src/main/scala/org/scholarchain/core/config/ConfigValidator.scala
++++ b/modules/core/src/main/scala/org/scholarchain/core/config/ConfigValidator.scala
+@@ -21,6 +21,76 @@ object ConfigValidator {
+   private val SecretArnRe =
+     "^arn:aws[a-z-]*:secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:[A-Za-z0-9/_+=.@-]+$".r
+ 
++  /** DynamoDB table name: 3 to 255 characters of `A-Za-z0-9_.-` (DynamoDB naming rules). */
++  private val TableNameRe = "^[A-Za-z0-9_.-]{3,255}$".r
++
++  /** IAM role ARN: partition `aws` or `aws-<suffix>`, no region, a 12-digit account, `role/`, an
++    * optional path of `/`-terminated segments, and a role name of 1 to 64 characters. Characters
++    * are the IAM name characters `A-Za-z0-9+=,.@_-`. At most 2048 characters (ARN limit).
++    */
++  private val RoleArnRe =
++    "^arn:aws(?:-[a-z]+)*:iam::[0-9]{12}:role/(?:[A-Za-z0-9+=,.@_-]+/)*[A-Za-z0-9+=,.@_-]{1,64}$".r
++
++  private def optionalBucket(path: String, value: Option[String]): Vector[Violation] =
++    value.toVector.flatMap(bucket(path, _))
++
++  private def roleArn(path: String, value: Option[String]): Vector[Violation] =
++    value.toVector.flatMap(v =>
++      text(
++        path,
++        v,
++        a => a.length <= 2048 && RoleArnRe.matches(a),
++        "must be an IAM role ARN: arn:<partition>:iam::<12-digit account>:role/<optional path/><role name>"
++      )
++    )
++
++  private def vectorShape(c: S3VectorsConfig): Vector[Violation] = {
++    val dimension = c.dimension.toVector.flatMap { d =>
++      if (d >= S3VectorsConfig.MinDimension && d <= S3VectorsConfig.MaxDimension) Vector.empty
++      else
++        bad(
++          INVALID_VALUE,
++          "s3Vectors.dimension",
++          s"must be within ${S3VectorsConfig.MinDimension}..${S3VectorsConfig.MaxDimension}"
++        )
++    }
++    val metric = c.distanceMetric.toVector.flatMap(m =>
++      text(
++        "s3Vectors.distanceMetric",
++        m,
++        S3VectorsConfig.SupportedDistanceMetrics.contains,
++        s"must be one of: ${S3VectorsConfig.SupportedDistanceMetrics.mkString(", ")}"
++      )
++    )
++    val together =
++      if (c.dimension.isDefined == c.distanceMetric.isDefined) Vector.empty
++      else
++        bad(
++          INCONSISTENT_RECORD,
++          "s3Vectors",
++          "dimension and distanceMetric must be set together or not at all"
++        )
++    dimension ++ metric ++ together
++  }
++
++  private def dynamoDbTables(c: Option[DynamoDbConfig]): Vector[Violation] =
++    c.toVector.flatMap { d =>
++      val named = d.byFieldName
++      val names = named.map(_._2)
++      val each = named.flatMap { (field, name) =>
++        text(
++          s"dynamoDb.$field",
++          name,
++          TableNameRe.matches,
++          "must be a DynamoDB table name: 3 to 255 letters, digits, underscores, dots, or hyphens"
++        )
++      }
++      each ++
++        (if (names.distinct.size != names.size)
++           bad(INCONSISTENT_RECORD, "dynamoDb", "table names must be distinct")
++         else Vector.empty)
++    }
++
+   private def bad(code: ViolationCode, path: String, rule: String): Vector[Violation] =
+     Vector(Violation(code, path, rule))
+ 
+@@ -219,6 +289,12 @@ object ConfigValidator {
+       atLeast("operations.maxWorkflowRetries", c.operations.maxWorkflowRetries.toLong, 0L) ++
+       atLeast("operations.maxConcurrentLlmCalls", c.operations.maxConcurrentLlmCalls.toLong, 1L) ++
+       secretRef("secrets.modelEndpointSecretId", c.secrets.modelEndpointSecretId) ++
+-      secretRef("secrets.openSearchSecretId", c.secrets.openSearchSecretId)
++      secretRef("secrets.openSearchSecretId", c.secrets.openSearchSecretId) ++
++      // P7-WO-01e: optional storage-load values; each is checked only when set.
++      optionalBucket("storage.reportsBucket", c.storage.reportsBucket) ++
++      optionalBucket("storage.logsBucket", c.storage.logsBucket) ++
++      roleArn("neptune.loaderRoleArn", c.neptune.loaderRoleArn) ++
++      vectorShape(c.s3Vectors) ++
++      dynamoDbTables(c.dynamoDb)
+   }
+ }
+diff --git a/modules/core/src/test/scala/org/scholarchain/core/config/ConfigFixtures.scala b/modules/core/src/test/scala/org/scholarchain/core/config/ConfigFixtures.scala
+index 1dc4d07..8192ffe 100644
+--- a/modules/core/src/test/scala/org/scholarchain/core/config/ConfigFixtures.scala
++++ b/modules/core/src/test/scala/org/scholarchain/core/config/ConfigFixtures.scala
+@@ -96,9 +96,74 @@ object ConfigFixtures {
+     )
+   )
+ 
++  /** The keys that P7-WO-01e added to `config-v1` (all optional), as written by the codec for
++    * `sample`, which does not set them: each is `null`.
++    */
++  val addedKeysUnset: Vector[String] = Vector(
++    "storage.reportsBucket",
++    "storage.logsBucket",
++    "neptune.loaderRoleArn",
++    "s3Vectors.dimension",
++    "s3Vectors.distanceMetric",
++    "dynamoDb"
++  )
++
++  /** Physical DynamoDB names of `fullSample`: fictional, `example-` prefixed. */
++  val sampleDynamoDb: DynamoDbConfig = DynamoDbConfig(
++    runLedger = "example-run-ledger",
++    entityLinkCache = "example-entity-link-cache",
++    querySession = "example-query-session",
++    evidenceBundle = "example-evidence-bundle",
++    artifactRegistry = "example-artifact-registry",
++    researcherMetrics = "example-researcher-metrics",
++    researcherResolution = "example-researcher-resolution",
++    researcherUncertainty = "example-researcher-uncertainty",
++    componentMembership = "example-component-membership",
++    communityMembership = "example-community-membership",
++    bridges = "example-bridges",
++    coreness = "example-coreness",
++    pathEvidence = "example-path-evidence",
++    edgeSupport = "example-edge-support",
++    affiliationEdges = "example-affiliation-edges",
++    workTopicLinks = "example-work-topic-links"
++  )
++
++  /** A fictional loader role ARN (the AWS documentation account ID). */
++  val sampleLoaderRoleArn: String = "arn:aws:iam::123456789012:role/example-neptune-loader"
++
++  /** `sampleJson` plus every value P7-WO-01e added: the frozen full `config-v1` wire example. */
++  val fullSampleJson: String = {
++    val t = ujson.read(sampleJson)
++    t("storage")("reportsBucket") = ujson.Str("example-reports")
++    t("storage")("logsBucket") = ujson.Str("example-logs")
++    t("neptune")("loaderRoleArn") = ujson.Str(sampleLoaderRoleArn)
++    t("s3Vectors")("dimension") = ujson.Num(1024)
++    t("s3Vectors")("distanceMetric") = ujson.Str("cosine")
++    t("dynamoDb") = ujson.Obj.from(sampleDynamoDb.byFieldName.map((k, v) => k -> ujson.Str(v)))
++    ujson.write(t, indent = 2)
++  }
++
++  def fullSampleTree: ujson.Value = ujson.read(fullSampleJson)
++
++  val fullSample: ScholarChainConfig = sample.copy(
++    storage = sample.storage.copy(
++      reportsBucket = Some("example-reports"),
++      logsBucket = Some("example-logs")
++    ),
++    neptune = sample.neptune.copy(loaderRoleArn = Some(sampleLoaderRoleArn)),
++    s3Vectors = sample.s3Vectors.copy(dimension = Some(1024), distanceMetric = Some("cosine")),
++    dynamoDb = Some(sampleDynamoDb)
++  )
++
++  /** A copy of the full sample tree with the value at a dotted path replaced (or removed). */
++  def withFullValue(path: String, value: Option[ujson.Value]): ujson.Value =
++    edit(fullSampleTree, path, value)
++
+   /** A copy of the sample tree with the value at a dotted path replaced (or removed if `None`). */
+-  def withValue(path: String, value: Option[ujson.Value]): ujson.Value = {
+-    val tree = sampleTree
++  def withValue(path: String, value: Option[ujson.Value]): ujson.Value =
++    edit(sampleTree, path, value)
++
++  private def edit(tree: ujson.Value, path: String, value: Option[ujson.Value]): ujson.Value = {
+     val parts = path.split('.').toVector
+     val parent = parts.init.foldLeft[ujson.Value](tree)((node, key) => node(key))
+     value match {
+diff --git a/modules/core/src/test/scala/org/scholarchain/core/config/ConfigLoaderSpec.scala b/modules/core/src/test/scala/org/scholarchain/core/config/ConfigLoaderSpec.scala
+index 4d60d5a..e4291c4 100644
+--- a/modules/core/src/test/scala/org/scholarchain/core/config/ConfigLoaderSpec.scala
++++ b/modules/core/src/test/scala/org/scholarchain/core/config/ConfigLoaderSpec.scala
+@@ -100,12 +100,19 @@ class ConfigLoaderSpec extends FunSuite with TestSupport {
+ 
+   // ---- F5: an environment-only entry point ----------------------------------------------------
+ 
+-  /** One environment variable per overridable field, from a sample tree. */
++  /** One environment variable per overridable field that the sample tree sets. */
+   private def environmentFor(tree: ujson.Value, withReferences: Boolean): Map[String, String] =
+     ConfigSchema.fields
+       .filter(f => f.envOverridable && (withReferences || f.required))
+-      .map { f =>
+-        val v = f.path.foldLeft(tree)((node, key) => node(key))
++      .flatMap { f =>
++        f.path
++          .foldLeft[Option[ujson.Value]](Some(tree)) {
++            case (Some(o: ujson.Obj), key) => o.obj.get(key)
++            case _                         => None
++          }
++          .map(f -> _)
++      }
++      .map { (f, v) =>
+         val text = f.kind match {
+           case FieldKind.Windows =>
+             v.arr.map(w => s"${w("startYear").num.toInt}-${w("endYear").num.toInt}").mkString(",")
+@@ -119,8 +126,22 @@ class ConfigLoaderSpec extends FunSuite with TestSupport {
+ 
+   test("a complete environment alone builds the configuration, with no document and no parser") {
+     val env = environmentFor(sampleTree, withReferences = true)
+-    assertEquals(env.size, ConfigSchema.fields.count(_.envOverridable))
+     assertEquals(ConfigLoader.fromEnvironment(env), Right(sample))
++    val full = environmentFor(fullSampleTree, withReferences = true)
++    assertEquals(full.size, ConfigSchema.fields.count(_.envOverridable))
++    assertEquals(ConfigLoader.fromEnvironment(full), Right(fullSample))
++  }
++
++  test("an environment-only dynamoDb section reports each missing table variable by name") {
++    val env = environmentFor(sampleTree, withReferences = true) +
++      ("SCHOLARCHAIN_DYNAMO_DB_RUN_LEDGER" -> "example-run-ledger")
++    val vs = ConfigLoader.fromEnvironment(env).left.getOrElse(fail("expected violations"))
++    val expected = DynamoDbConfig.Tables.map(_._1).filterNot(_ == "runLedger")
++    assertEquals(vs.map(v => (v.code, v.path)), expected.map(f => (MISSING_FIELD, s"dynamoDb.$f")))
++    assert(
++      vs.exists(_.message.contains("SCHOLARCHAIN_DYNAMO_DB_WORK_TOPIC_LINKS")),
++      vs.mkString("; ")
++    )
+   }
+ 
+   test("the optional references are optional in an environment-only configuration") {
+diff --git a/modules/core/src/test/scala/org/scholarchain/core/config/ConfigResolverSpec.scala b/modules/core/src/test/scala/org/scholarchain/core/config/ConfigResolverSpec.scala
+index 7c58572..71f6fd1 100644
+--- a/modules/core/src/test/scala/org/scholarchain/core/config/ConfigResolverSpec.scala
++++ b/modules/core/src/test/scala/org/scholarchain/core/config/ConfigResolverSpec.scala
+@@ -47,7 +47,19 @@ class ConfigResolverSpec extends FunSuite with TestSupport {
+   }
+ 
+   test("the typed configuration encodes back to the same tree (frozen config-v1 wire example)") {
+-    assertEquals(ujson.read(org.scholarchain.core.ScholarPickler.write(sample)), sampleTree)
++    assertEquals(ujson.read(org.scholarchain.core.ScholarPickler.write(fullSample)), fullSampleTree)
++  }
++
++  test(
++    "a configuration without the P7-WO-01e values encodes as the earlier wire example plus nulls"
++  ) {
++    // The codec writes every field (serializeDefaults); an unset optional value is null.
++    val expected = sampleTree
++    addedKeysUnset.foreach { dotted =>
++      val parts = dotted.split('.').toVector
++      parts.init.foldLeft(expected)((n, k) => n(k))(parts.last) = ujson.Null
++    }
++    assertEquals(ujson.read(org.scholarchain.core.ScholarPickler.write(sample)), expected)
+   }
+ 
+   test("every field in the schema exists in the typed configuration and the reverse") {
+@@ -55,7 +67,7 @@ class ConfigResolverSpec extends FunSuite with TestSupport {
+       case o: ujson.Obj => o.obj.toVector.flatMap((k, c) => leaves(c, prefix :+ k))
+       case _            => Vector(prefix)
+     }
+-    val encoded = ujson.read(org.scholarchain.core.ScholarPickler.write(sample))
++    val encoded = ujson.read(org.scholarchain.core.ScholarPickler.write(fullSample))
+     assertEquals(leaves(encoded, Vector.empty).toSet, ConfigSchema.fields.map(_.path).toSet)
+   }
+ 
+diff --git a/modules/core/src/test/scala/org/scholarchain/core/config/ConfigSchemaSpec.scala b/modules/core/src/test/scala/org/scholarchain/core/config/ConfigSchemaSpec.scala
+index d831081..81dce20 100644
+--- a/modules/core/src/test/scala/org/scholarchain/core/config/ConfigSchemaSpec.scala
++++ b/modules/core/src/test/scala/org/scholarchain/core/config/ConfigSchemaSpec.scala
+@@ -40,10 +40,79 @@ class ConfigSchemaSpec extends FunSuite {
+     assert(!spec.envOverridable)
+   }
+ 
+-  test("only the secret references are optional") {
++  test("only the secret references and the P7-WO-01e storage-load values are optional") {
++    val dynamoDb = DynamoDbConfig.Tables.map((f, _) => s"dynamoDb.$f").toSet
+     assertEquals(
+       ConfigSchema.fields.filterNot(_.required).map(_.dotted).toSet,
+-      Set("secrets.modelEndpointSecretId", "secrets.openSearchSecretId")
++      Set(
++        "secrets.modelEndpointSecretId",
++        "secrets.openSearchSecretId",
++        "storage.reportsBucket",
++        "storage.logsBucket",
++        "neptune.loaderRoleArn",
++        "s3Vectors.dimension",
++        "s3Vectors.distanceMetric"
++      ) ++ dynamoDb
++    )
++    // Only the dynamoDb names are required with their section.
++    assertEquals(
++      ConfigSchema.fields.filter(_.requiredWithSection.isDefined).map(_.dotted).toSet,
++      dynamoDb
++    )
++    assert(
++      ConfigSchema.fields
++        .filter(_.requiredWithSection.isDefined)
++        .forall(_.requiredWithSection.contains(Vector("dynamoDb")))
++    )
++  }
++
++  test("requiredWithSection must name a proper prefix of an optional field's path") {
++    val path = Vector("dynamoDb", "runLedger")
++    intercept[IllegalArgumentException](
++      FieldSpec(
++        path,
++        FieldKind.Text,
++        required = true,
++        requiredWithSection = Some(Vector("dynamoDb"))
++      )
++    )
++    intercept[IllegalArgumentException](
++      FieldSpec(path, FieldKind.Text, required = false, requiredWithSection = Some(path))
++    )
++    intercept[IllegalArgumentException](
++      FieldSpec(path, FieldKind.Text, required = false, requiredWithSection = Some(Vector("other")))
++    )
++    intercept[IllegalArgumentException](
++      FieldSpec(path, FieldKind.Text, required = false, requiredWithSection = Some(Vector.empty))
++    )
++    FieldSpec(
++      path,
++      FieldKind.Text,
++      required = false,
++      requiredWithSection = Some(Vector("dynamoDb"))
++    )
++  }
++
++  test("environment names of the P7-WO-01e fields") {
++    assertEquals(
++      ConfigSchema.envName(Vector("dynamoDb", "runLedger")),
++      "SCHOLARCHAIN_DYNAMO_DB_RUN_LEDGER"
++    )
++    assertEquals(
++      ConfigSchema.envName(Vector("dynamoDb", "workTopicLinks")),
++      "SCHOLARCHAIN_DYNAMO_DB_WORK_TOPIC_LINKS"
++    )
++    assertEquals(
++      ConfigSchema.envName(Vector("neptune", "loaderRoleArn")),
++      "SCHOLARCHAIN_NEPTUNE_LOADER_ROLE_ARN"
++    )
++    assertEquals(
++      ConfigSchema.envName(Vector("s3Vectors", "distanceMetric")),
++      "SCHOLARCHAIN_S3_VECTORS_DISTANCE_METRIC"
++    )
++    assertEquals(
++      ConfigSchema.envName(Vector("storage", "reportsBucket")),
++      "SCHOLARCHAIN_STORAGE_REPORTS_BUCKET"
+     )
+   }
+ 

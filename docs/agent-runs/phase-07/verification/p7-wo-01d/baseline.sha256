@@ -1,0 +1,6 @@
+56e3c04c818104bd89ce4b2f70688fa99973ca1dc7492016306bbf2647ab824e  src/main/scala/org/scholarchain/core/AffiliationModel.scala
+7949f682ba05142c494957bf0a7442535bf4afbdcfdbd264486778516398cebf  src/main/scala/org/scholarchain/core/NeptuneCsv.scala
+2f39233a9bf0caf3eeffeb956f9f74da863104f5bc359f070bc005183b26ae9d  src/test/scala/org/scholarchain/core/GraphEdgeLayoutsSpec.scala
+563e17a3f7c1658c1f6312deec8f9dc067aa4701386435c181012cefddce674c  src/test/scala/org/scholarchain/core/AffiliatedWithFileReport.scala
+ee5f72d0c2139c37a9996ef1d0f6b3471f1c85e0ae6d99bf93649197ae7a02ac  src/main/scala/org/scholarchain/core/SchemaVersions.scala
+4a781faa01382b78e486f8fded6f299fd5d6f4175914666c0af3d9073a8549d4  src/main/scala/org/scholarchain/core/StableIds.scala

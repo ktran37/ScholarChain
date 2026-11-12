@@ -40,16 +40,21 @@ object RunOutputs {
     * window-scoped table, `window_pair` for consecutive-window tables, `summary_kind` and
     * `window_label` for semantic summaries, `drop_category` for drop records; none otherwise).
     */
-  def tables(e: EndToEnd): Vector[TableSpec] = {
-    import ParquetExport.*
-    val r = e.pipeline
-    val a = e.analytics
-    val t = r.tables
-    val ctx = r.ctx
+  /** The PUBLISHED_IN edges (work -> venue) as core `GraphEdge` records. The ID is
+    * `StableIds.publishedInEdgeId(workId, venueId, graph policy)` (review P7-WO-01 round 1 finding
+    * 7), the same value as the Phase 6 inline `graphEdgeId(PUBLISHED_IN, w, v, policy, [w])`. Both
+    * the `published-in` Parquet table and the PUBLISHED_IN Neptune CSV use this RDD.
+    */
+  def publishedIn(e: EndToEnd): org.apache.spark.rdd.RDD[GraphEdge] = {
+    val ctx = e.pipeline.ctx
     val policy = ctx.graphPolicyVersion
-    val publishedIn = t.publishedIn.map { (w, v) =>
-      val id =
-        StableIds.graphEdgeId(GraphEdgeType.PUBLISHED_IN, w, v, policy, Vector(w)).toOption.get
+    e.pipeline.tables.publishedIn.map { (w, v) =>
+      val id = StableIds
+        .publishedInEdgeId(w, v, policy)
+        .fold(
+          x => throw new IllegalStateException(s"PUBLISHED_IN $w -> $v: ${x.path} ${x.message}"),
+          identity
+        )
       GraphEdge(
         id,
         w,
@@ -66,6 +71,14 @@ object RunOutputs {
         )
       )
     }
+  }
+
+  def tables(e: EndToEnd): Vector[TableSpec] = {
+    import ParquetExport.*
+    val r = e.pipeline
+    val a = e.analytics
+    val t = r.tables
+    val publishedIn = RunOutputs.publishedIn(e)
     val metricsWindow = Vector(
       WindowLabel -> concat_ws(
         "-",
@@ -279,6 +292,41 @@ object RunOutputs {
     )
   }
 
+  /** The Parquet tables of job 12 (Phase 7): `work-topic-links` (the exported HAS_TOPIC source
+    * records, Hadoop `WorkTopicLink`s unchanged), `affiliation-edges` (core `AffiliationEdge`) and
+    * `loader-drop-records` (job 12's drops; a table of its own, so the Phase 6 `drop-records` table
+    * and its record digest are unchanged).
+    */
+  def loaderEdgeTables(x: LoaderEdges): Vector[TableSpec] = {
+    import ParquetExport.*
+    Vector(
+      table(
+        LoaderEdgesJob.WorkTopicLinks,
+        SchemaVersions.WorkTopicLink,
+        x.workTopicLinks,
+        Vector.empty,
+        Contracts.write[WorkTopicLink]
+      ),
+      table(
+        AffiliationEdgesTable,
+        SchemaVersions.AffiliationEdge,
+        x.affiliationEdges,
+        Vector.empty,
+        Contracts.write[AffiliationEdge]
+      ),
+      table(
+        LoaderDropsTable,
+        SchemaVersions.DropRecord,
+        x.dropped,
+        Vector("drop_category" -> col("category")),
+        Contracts.write[DropRecord]
+      )
+    )
+  }
+
+  val AffiliationEdgesTable = "affiliation-edges"
+  val LoaderDropsTable = "loader-drop-records"
+
   def preflight(
       spark: SparkSession,
       e: EndToEnd,
@@ -292,12 +340,18 @@ object RunOutputs {
 
   /** Which table feeds which target (README "Load manifests"; storage-engineer may refine it):
     *   - NEPTUNE: the property graph. Vertex labels Researcher, Work, Venue, Topic, Institution;
-    *     edge labels AUTHORED, PUBLISHED_IN, COAUTHORED_WITH (per window);
+    *     edge labels AUTHORED, PUBLISHED_IN, COAUTHORED_WITH (per window), and since Phase 7
+    *     HAS_TOPIC and AFFILIATED_WITH;
     *   - DYNAMODB: per-key lookups the runtime answers from (metrics, resolution status,
     *     uncertainty, memberships, bridge and coreness values, path evidence, the edge support sets
-    *     behind `edge-support/<edgeId>`);
+    *     behind `edge-support/<edgeId>`, and since Phase 7 the evidence records behind HAS_TOPIC
+    *     and AFFILIATED_WITH edges, keyed by edge ID);
     *   - S3_VECTORS: the semantic summaries (the only text to embed);
-    *   - S3: every table (the curated analytical copy; Athena and audit).
+    *   - S3: every Parquet and pass-through table (the curated analytical copy; Athena and audit).
+    *
+    * Each target entry is listed twice in `_load-manifest.json`: as PARQUET (the Phase 6 entry,
+    * kept) and in its loader format (NEPTUNE: CSV `neptune/<layout>`; DYNAMODB and S3_VECTORS:
+    * JSON_LINES `jsonl/<table>`).
     */
   val Targets: Vector[(LoadTarget, String, String)] = Vector(
     (LoadTarget.NEPTUNE, "Researcher", "researchers"),
@@ -308,6 +362,8 @@ object RunOutputs {
     (LoadTarget.NEPTUNE, "AUTHORED", "authored"),
     (LoadTarget.NEPTUNE, "PUBLISHED_IN", "published-in"),
     (LoadTarget.NEPTUNE, "COAUTHORED_WITH", "coauthor-edges"),
+    (LoadTarget.NEPTUNE, "HAS_TOPIC", LoaderEdgesJob.WorkTopicLinks),
+    (LoadTarget.NEPTUNE, "AFFILIATED_WITH", AffiliationEdgesTable),
     (LoadTarget.DYNAMODB, "researcher-metrics", "researcher-metrics"),
     (LoadTarget.DYNAMODB, "researcher-resolution", "researcher-resolution"),
     (LoadTarget.DYNAMODB, "researcher-uncertainty", "researcher-uncertainty"),
@@ -317,8 +373,20 @@ object RunOutputs {
     (LoadTarget.DYNAMODB, "coreness", "coreness"),
     (LoadTarget.DYNAMODB, "path-evidence", "path-evidence"),
     (LoadTarget.DYNAMODB, "edge-support", "edge-support"),
+    (LoadTarget.DYNAMODB, AffiliationEdgesTable, AffiliationEdgesTable),
+    (LoadTarget.DYNAMODB, LoaderEdgesJob.WorkTopicLinks, LoaderEdgesJob.WorkTopicLinks),
     (LoadTarget.S3_VECTORS, "semantic-summaries", "semantic-summaries")
   )
+
+  /** The loader-format table of one target entry: `neptune/<name>` for NEPTUNE, `jsonl/<table>` for
+    * DYNAMODB and S3_VECTORS, none for S3.
+    */
+  def loaderTableOf(target: LoadTarget, name: String, table: String): Option[String] =
+    target match {
+      case LoadTarget.NEPTUNE                          => Some(LoaderExport.csvName(name))
+      case LoadTarget.DYNAMODB | LoadTarget.S3_VECTORS => Some(LoaderExport.jsonLinesName(table))
+      case LoadTarget.S3                               => None
+    }
 
   def loadManifest(ctx: RunContext, runDir: String, written: Vector[WrittenTable]): LoadManifest = {
     val byName = written.map(w => w.spec.name -> w).toMap
@@ -334,9 +402,15 @@ object RunOutputs {
         w.contentHash,
         w.spec.schemaVersion
       )
-    val entries = Targets.map((t, n, table) => entry(t, n, byName(table))) ++ written.map(w =>
-      entry(LoadTarget.S3, w.spec.name, w)
-    )
+    def table(name: String) =
+      byName.getOrElse(name, throw new IllegalArgumentException(s"no written table $name"))
+    // Phase 6 PARQUET target entries, then the loader-format entries (P7-WO-02), then S3 for every
+    // Parquet and pass-through table.
+    val entries = Targets.map((t, n, tb) => entry(t, n, table(tb))) ++
+      Targets.flatMap((t, n, tb) => loaderTableOf(t, n, tb).map(l => entry(t, n, table(l)))) ++
+      written
+        .filterNot(w => LoaderExport.isLoaderName(w.spec.name))
+        .map(w => entry(LoadTarget.S3, w.spec.name, w))
     LoadManifest(
       ctx.sparkRunId,
       s"${runDir.stripSuffix("/")}/$RunManifestName",
@@ -396,7 +470,12 @@ object RunOutputs {
         .counterValue(AnalyticsInputs.Job, "records/pair-candidates"),
       HadoopRunInput.Venues -> l.counterValue(AnalyticsInputs.Job, "records/venues"),
       HadoopRunInput.Topics -> l.counterValue(AnalyticsInputs.Job, "records/topics"),
-      HadoopRunInput.Institutions -> l.counterValue(AnalyticsInputs.Job, "records/institutions")
+      HadoopRunInput.Institutions -> l.counterValue(AnalyticsInputs.Job, "records/institutions"),
+      // read by job 12 (Phase 7)
+      LoaderEdgesJob.WorkTopicLinks -> l
+        .counterValue(LoaderEdgesJob.Job, s"records/${LoaderEdgesJob.WorkTopicLinks}"),
+      LoaderEdgesJob.Enrichment -> l
+        .counterValue(LoaderEdgesJob.Job, s"records/${LoaderEdgesJob.Enrichment}")
     )
     val run = hadoop.runDir.stripSuffix("/")
     val hadoopStreams = counts.toVector.sortBy(_._1).map { (stream, n) =>
@@ -722,8 +801,21 @@ object RunOutputs {
       "AuthorshipRecord.resolutionConfidence and CanonicalResearcher.identityConfidence are 0.0: the resolver produces no calibrated confidence; use ResearcherResolution.status.",
       if (overlapping)
         "The configured windows overlap, so works in the overlap count in both and temporal changes between them are not independent."
-      else "The configured windows do not overlap; a work counts in at most one window."
+      else "The configured windows do not overlap; a work counts in at most one window.",
+      loaderEdgesLimitation(l)
     )
+  }
+
+  /** The known limitation of job 12 (Phase 7), with this run's counters. */
+  def loaderEdgesLimitation(l: Ledger): String = {
+    val j = LoaderEdgesJob.Job
+    def c(name: String) = l.counterValue(j, name)
+    val mentions = c("authorMentions")
+    val mapped = c(s"authorMentions/${LoaderEdgesJob.Mapped}")
+    s"HAS_TOPIC and AFFILIATED_WITH (job 12): ${c("hasTopic")} of ${c(s"records/${LoaderEdgesJob.WorkTopicLinks}")} work-topic link(s) are exported (links on unexported works or topics, derived or duplicate links are dropped and counted; ${c("hasTopic/moved")} link(s) on non-representative records of merged works moved to the representative work, ${c("hasTopic/movedDuplicates")} of them dropped as duplicates). " +
+      s"${c("authorsJoined")} of ${c("enrichmentAuthors")} enrichment author(s) join exactly one researcher through graph-backed identity only (recorded basis CANONICAL_ID ${c(s"authorsJoined/basis/${ResearcherJoin.CANONICAL_ID.wire}")}, MENTION_MAPPING ${c(s"authorsJoined/basis/${ResearcherJoin.MENTION_MAPPING.wire}")}; a mention mapping is a job 1 LINKED position with its AUTHORED row; $mapped of $mentions graph position(s) carrying an enrichment author ID give one, links on records that are not Work nodes are never used); " +
+      s"${l.droppedValue(j, s"${DropCategory.POLICY}/ENRICHMENT_AUTHOR_UNMATCHED")} are unmatched and ${l.droppedValue(j, s"${DropCategory.POLICY}/ENRICHMENT_AUTHOR_AMBIGUOUS")} ambiguous (dropped and counted), so researchers without such a decision have no AFFILIATED_WITH edge. " +
+      s"${l.counterValue(j, "affiliatedWith")} AFFILIATED_WITH edge(s), ${l.counterValue(j, s"affiliatedWith/${AffiliationBasis.RESEARCHER_RECORD}")} of them from CanonicalResearcher.affiliationIds (job 1 fills none). Affiliation years are the years the source lists, not intervals."
   }
 
   def runManifest(
@@ -756,6 +848,9 @@ object RunOutputs {
         "betweenness" -> SparkVersions.Betweenness,
         "bridgeMeasures" -> SparkVersions.BridgeMeasures,
         "temporal" -> SparkVersions.Temporal,
+        "loaderEdges" -> SparkVersions.LoaderEdgesRule,
+        "loaderExport" -> SparkVersions.LoaderExportRule,
+        "neptuneCsvLayout" -> NeptuneCsv.LayoutVersion.current,
         "summaryTemplates" -> Vector(
           SummaryTemplates.ResearcherProfile,
           SummaryTemplates.Community,

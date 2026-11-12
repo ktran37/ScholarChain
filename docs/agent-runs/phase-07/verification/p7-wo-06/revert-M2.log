@@ -1,0 +1,6 @@
+tests/adversarial/src/test/scala/org/scholarchain/adversarial/storage/P7AffiliationAdversarialSpec.scala: OK
+tests/adversarial/src/test/scala/org/scholarchain/adversarial/storage/P7ExportToLoaderSpec.scala: OK
+tests/adversarial/src/test/scala/org/scholarchain/adversarial/storage/P7Kit.scala: OK
+tests/adversarial/src/test/scala/org/scholarchain/adversarial/storage/P7LoaderContentionSpec.scala: OK
+tests/adversarial/src/test/scala/org/scholarchain/adversarial/storage/P7VectorMetadataSpec.scala: OK
+SHA_CHECK_EXIT=0

@@ -1,0 +1,133 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 2 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/modules/core/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.core.NeptuneCsvSpec[0m started
+[91m==> X [0m[91morg.scholarchain.core.NeptuneCsvSpec[0m.[91mcheckHeader accepts the exact header and refuses every other one[0m [90m0.009s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/NeptuneCsvSpec.scala:44 expected INVALID_VALUE at 'header[0]', got: ()
+43:      case Left(vs) => has(vs, code, path)
+[7m44:      case Right(a) => fail(s"expected $code at '$path', got: $a")[0m
+45:    }
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsvSpec.left[0m[1m([0m[1mNeptuneCsvSpec.scala[0m:[1m44[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsvSpec.$init$$$anonfun$12[0m[1m([0m[1mNeptuneCsvSpec.scala[0m:[1m320[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.NeptuneCsvSpec[0m.[91mCOAUTHORED_WITH rows: :ID recomputed, pair order, window, years, works, pointer, policy[0m [90m0.002s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/NeptuneCsvSpec.scala:44 expected MALFORMED_ID at 'record[1].:ID', got: 1
+43:      case Left(vs) => has(vs, code, path)
+[7m44:      case Right(a) => fail(s"expected $code at '$path', got: $a")[0m
+45:    }
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsvSpec.left[0m[1m([0m[1mNeptuneCsvSpec.scala[0m:[1m44[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsvSpec.bad$2[0m[1m([0m[1mNeptuneCsvSpec.scala[0m:[1m462[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsvSpec.$init$$$anonfun$17[0m[1m([0m[1mNeptuneCsvSpec.scala[0m:[1m469[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.NeptuneCsvSpec[0m.[91mAUTHORED rows: :ID recomputed with the run's graph policy, mention bound to the work[0m [90m0.001s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/NeptuneCsvSpec.scala:44 expected MALFORMED_ID at 'record[1].:ID', got: 1
+43:      case Left(vs) => has(vs, code, path)
+[7m44:      case Right(a) => fail(s"expected $code at '$path', got: $a")[0m
+45:    }
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsvSpec.left[0m[1m([0m[1mNeptuneCsvSpec.scala[0m:[1m44[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsvSpec.bad$3[0m[1m([0m[1mNeptuneCsvSpec.scala[0m:[1m505[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsvSpec.$init$$$anonfun$18[0m[1m([0m[1mNeptuneCsvSpec.scala[0m:[1m508[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.NeptuneCsvSpec[0m.[91mPUBLISHED_IN rows: :ID recomputed from endpoints, policy and sorted source evidence[0m [90m0.001s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/NeptuneCsvSpec.scala:44 expected MALFORMED_ID at 'record[1].:ID', got: 1
+43:      case Left(vs) => has(vs, code, path)
+[7m44:      case Right(a) => fail(s"expected $code at '$path', got: $a")[0m
+45:    }
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsvSpec.left[0m[1m([0m[1mNeptuneCsvSpec.scala[0m:[1m44[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsvSpec.bad$4[0m[1m([0m[1mNeptuneCsvSpec.scala[0m:[1m535[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsvSpec.$init$$$anonfun$19[0m[1m([0m[1mNeptuneCsvSpec.scala[0m:[1m537[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.NeptuneCsvSpec[0m.[91ma value with leading or trailing whitespace is quoted, and refused unquoted[0m [90m0.004s[0m munit.ComparisonFailException: modules/core/src/test/scala/org/scholarchain/core/NeptuneCsvSpec.scala:553
+552:  test("a value with leading or trailing whitespace is quoted, and refused unquoted") {
+[7m553:    assertEquals(field(" lead"), "\" lead\"")[0m
+554:    assertEquals(field("trail "), "\"trail \"")
+values are not the same
+[1m=> Obtained[0m
+ lead
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-" lead"[0m
+[92m+lead[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsvSpec.$init$$$anonfun$20[0m[1m([0m[1mNeptuneCsvSpec.scala[0m:[1m553[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.NeptuneCsvSpec[0m.[91ma blank value is refused: MISSING_FIELD when required, INVALID_VALUE when optional[0m [90m0.001s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/NeptuneCsvSpec.scala:39 expected MISSING_FIELD at 'record[1].displayName', got: INVALID_VALUE at record[1].displayName: has leading or trailing whitespace outside quotes; the Neptune loader ignores surrounding spaces, so such a value must be quoted
+38:      s"expected $code at '$path', got: ${vs.mkString("; ")}"
+[7m39:    )[0m
+40:
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsvSpec.has[0m[1m([0m[1mNeptuneCsvSpec.scala[0m:[1m39[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsvSpec.left[0m[1m([0m[1mNeptuneCsvSpec.scala[0m:[1m43[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsvSpec.$init$$$anonfun$21[0m[1m([0m[1mNeptuneCsvSpec.scala[0m:[1m576[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.NeptuneCsvSpec[0m.[91ma repeated :ID within one file is refused at the later record[0m [90m0.001s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/NeptuneCsvSpec.scala:44 expected INVALID_VALUE at 'record[2].:ID', got: 2
+43:      case Left(vs) => has(vs, code, path)
+[7m44:      case Right(a) => fail(s"expected $code at '$path', got: $a")[0m
+45:    }
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsvSpec.left[0m[1m([0m[1mNeptuneCsvSpec.scala[0m:[1m44[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsvSpec.$init$$$anonfun$23[0m[1m([0m[1mNeptuneCsvSpec.scala[0m:[1m623[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.NeptuneCsvSpec[0m.[91mcheckHeader and validateFile agree on every header, including quoted names[0m [90m0.001s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/NeptuneCsvSpec.scala:44 expected INVALID_VALUE at 'header[3]', got: ()
+43:      case Left(vs) => has(vs, code, path)
+[7m44:      case Right(a) => fail(s"expected $code at '$path', got: $a")[0m
+45:    }
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsvSpec.left[0m[1m([0m[1mNeptuneCsvSpec.scala[0m:[1m44[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsvSpec.$init$$$anonfun$24[0m[1m([0m[1mNeptuneCsvSpec.scala[0m:[1m653[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.NeptuneCsvSpec[0m.[91mvalidateFile on bytes decodes UTF-8 strictly instead of replacing bad bytes[0m [90m0.001s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/NeptuneCsvSpec.scala:681 expected one bytes violation, got Right(1)
+680:          assert(x.message.contains(s"byte offset $offset"), x.message)
+[7m681:        case other => fail(s"expected one bytes violation, got $other")[0m
+682:      }
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsvSpec.$init$$$anonfun$25$$anonfun$3[0m[1m([0m[1mNeptuneCsvSpec.scala[0m:[1m681[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsvSpec.$init$$$anonfun$25[0m[1m([0m[1mNeptuneCsvSpec.scala[0m:[1m675[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.NeptuneCsvSpec[0m.[91mauthoredRow and authoredEdgeIdOf report each failure at the argument it concerns[0m [90m0.0s[0m munit.ComparisonFailException: modules/core/src/test/scala/org/scholarchain/core/NeptuneCsvSpec.scala:703
+702:    assertEquals(pathOf(authorship, " "), "graphPolicyVersion")
+[7m703:    assertEquals(pathOf(authorship.copy(researcherId = W), Policy), "researcherId")[0m
+704:    assertEquals(pathOf(authorship.copy(workId = A), Policy), "workId")
+values are not the same
+[1m=> Obtained[0m
+graphPolicyVersion
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-researcherId[0m
+[92m+graphPolicyVersion[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsvSpec.$init$$$anonfun$26[0m[1m([0m[1mNeptuneCsvSpec.scala[0m:[1m703[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.NeptuneCsvSpec[0m.[91mLoadManifest: entries holding other files never share or nest paths (finding 6)[0m [90m0.0s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/NeptuneCsvSpec.scala:39 expected INVALID_VALUE at 'entries[15].paths[0]', got: 
+38:      s"expected $code at '$path', got: ${vs.mkString("; ")}"
+[7m39:    )[0m
+40:
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsvSpec.has[0m[1m([0m[1mNeptuneCsvSpec.scala[0m:[1m39[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsvSpec.badManifest[0m[1m([0m[1mNeptuneCsvSpec.scala[0m:[1m800[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsvSpec.$init$$$anonfun$31$$anonfun$2[0m[1m([0m[1mNeptuneCsvSpec.scala[0m:[1m849[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsvSpec.$init$$$anonfun$31[0m[1m([0m[1mNeptuneCsvSpec.scala[0m:[1m845[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.NeptuneCsvSpec[0m.[91mSparkRunManifest: one table may be listed in two formats; CSV needs the layout version[0m [90m0.012s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/NeptuneCsvSpec.scala:39 expected INVALID_VALUE at 'outputs[1].path', got: 
+38:      s"expected $code at '$path', got: ${vs.mkString("; ")}"
+[7m39:    )[0m
+40:
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsvSpec.has[0m[1m([0m[1mNeptuneCsvSpec.scala[0m:[1m39[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsvSpec.$init$$$anonfun$32$$anonfun$3[0m[1m([0m[1mNeptuneCsvSpec.scala[0m:[1m900[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsvSpec.$init$$$anonfun$32[0m[1m([0m[1mNeptuneCsvSpec.scala[0m:[1m894[0m[1m)[0m
+[32morg.scholarchain.core.NeptuneCsvSpec[0m: finished [90m0.157s[0m
+Test run [36morg.scholarchain.core.NeptuneCsvSpec[0m finished: [91m12 failed[0m, 0 ignored, 32 total [90m0.163s[0m
+[error] Failed: Total 32, Failed 12, Errors 0, Passed 20
+[error] Failed tests:
+[error] 	org.scholarchain.core.NeptuneCsvSpec
+[error] (core / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 5 s, completed Nov 11, 2026, 9:47:17 PM

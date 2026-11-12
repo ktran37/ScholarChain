@@ -21,6 +21,76 @@ object ConfigValidator {
   private val SecretArnRe =
     "^arn:aws[a-z-]*:secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:[A-Za-z0-9/_+=.@-]+$".r
 
+  /** DynamoDB table name: 3 to 255 characters of `A-Za-z0-9_.-` (DynamoDB naming rules). */
+  private val TableNameRe = "^[A-Za-z0-9_.-]{3,255}$".r
+
+  /** IAM role ARN: partition `aws` or `aws-<suffix>`, no region, a 12-digit account, `role/`, an
+    * optional path of `/`-terminated segments, and a role name of 1 to 64 characters. Characters
+    * are the IAM name characters `A-Za-z0-9+=,.@_-`. At most 2048 characters (ARN limit).
+    */
+  private val RoleArnRe =
+    "^arn:aws(?:-[a-z]+)*:iam::[0-9]{12}:role/(?:[A-Za-z0-9+=,.@_-]+/)*[A-Za-z0-9+=,.@_-]{1,64}$".r
+
+  private def optionalBucket(path: String, value: Option[String]): Vector[Violation] =
+    value.toVector.flatMap(bucket(path, _))
+
+  private def roleArn(path: String, value: Option[String]): Vector[Violation] =
+    value.toVector.flatMap(v =>
+      text(
+        path,
+        v,
+        a => a.length <= 2048 && RoleArnRe.matches(a),
+        "must be an IAM role ARN: arn:<partition>:iam::<12-digit account>:role/<optional path/><role name>"
+      )
+    )
+
+  private def vectorShape(c: S3VectorsConfig): Vector[Violation] = {
+    val dimension = c.dimension.toVector.flatMap { d =>
+      if (d >= S3VectorsConfig.MinDimension && d <= S3VectorsConfig.MaxDimension) Vector.empty
+      else
+        bad(
+          INVALID_VALUE,
+          "s3Vectors.dimension",
+          s"must be within ${S3VectorsConfig.MinDimension}..${S3VectorsConfig.MaxDimension}"
+        )
+    }
+    val metric = c.distanceMetric.toVector.flatMap(m =>
+      text(
+        "s3Vectors.distanceMetric",
+        m,
+        S3VectorsConfig.SupportedDistanceMetrics.contains,
+        s"must be one of: ${S3VectorsConfig.SupportedDistanceMetrics.mkString(", ")}"
+      )
+    )
+    val together =
+      if (c.dimension.isDefined == c.distanceMetric.isDefined) Vector.empty
+      else
+        bad(
+          INCONSISTENT_RECORD,
+          "s3Vectors",
+          "dimension and distanceMetric must be set together or not at all"
+        )
+    dimension ++ metric ++ together
+  }
+
+  private def dynamoDbTables(c: Option[DynamoDbConfig]): Vector[Violation] =
+    c.toVector.flatMap { d =>
+      val named = d.byFieldName
+      val names = named.map(_._2)
+      val each = named.flatMap { (field, name) =>
+        text(
+          s"dynamoDb.$field",
+          name,
+          TableNameRe.matches,
+          "must be a DynamoDB table name: 3 to 255 letters, digits, underscores, dots, or hyphens"
+        )
+      }
+      each ++
+        (if (names.distinct.size != names.size)
+           bad(INCONSISTENT_RECORD, "dynamoDb", "table names must be distinct")
+         else Vector.empty)
+    }
+
   private def bad(code: ViolationCode, path: String, rule: String): Vector[Violation] =
     Vector(Violation(code, path, rule))
 
@@ -219,6 +289,12 @@ object ConfigValidator {
       atLeast("operations.maxWorkflowRetries", c.operations.maxWorkflowRetries.toLong, 0L) ++
       atLeast("operations.maxConcurrentLlmCalls", c.operations.maxConcurrentLlmCalls.toLong, 1L) ++
       secretRef("secrets.modelEndpointSecretId", c.secrets.modelEndpointSecretId) ++
-      secretRef("secrets.openSearchSecretId", c.secrets.openSearchSecretId)
+      secretRef("secrets.openSearchSecretId", c.secrets.openSearchSecretId) ++
+      // P7-WO-01e: optional storage-load values; each is checked only when set.
+      optionalBucket("storage.reportsBucket", c.storage.reportsBucket) ++
+      optionalBucket("storage.logsBucket", c.storage.logsBucket) ++
+      roleArn("neptune.loaderRoleArn", c.neptune.loaderRoleArn) ++
+      vectorShape(c.s3Vectors) ++
+      dynamoDbTables(c.dynamoDb)
   }
 }

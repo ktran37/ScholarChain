@@ -1,0 +1,497 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+Test run [36morg.scholarchain.storage.api.StorageApiSpec[0m started
+[32morg.scholarchain.storage.api.StorageApiSpec[0m: finished [90m0.071s[0m
+Test run [36morg.scholarchain.storage.api.StorageApiSpec[0m finished: 0 failed, 0 ignored, 16 total [90m0.078s[0m
+[info] Passed: Total 16, Failed 0, Errors 0, Passed 16
+[success] Total time: 1 s, completed Nov 12, 2026, 4:36:39 AM
+[info] compiling 12 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.storage.load.RefusalSpec[0m started
+[32morg.scholarchain.storage.load.RefusalSpec[0m: finished [90m2.008s[0m
+Test run [36morg.scholarchain.storage.load.RefusalSpec[0m finished: 0 failed, 0 ignored, 23 total [90m2.014s[0m
+Test run [36morg.scholarchain.storage.load.DynamoLoadSpec[0m started
+[32morg.scholarchain.storage.load.DynamoLoadSpec[0m: finished [90m0.561s[0m
+Test run [36morg.scholarchain.storage.load.DynamoLoadSpec[0m finished: 0 failed, 0 ignored, 17 total [90m0.561s[0m
+Test run [36morg.scholarchain.storage.load.PortContractSpec[0m started
+[32morg.scholarchain.storage.load.PortContractSpec[0m: finished [90m0.025s[0m
+Test run [36morg.scholarchain.storage.load.PortContractSpec[0m finished: 0 failed, 0 ignored, 13 total [90m0.025s[0m
+Test run [36morg.scholarchain.storage.load.NeptuneStatusSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.NeptuneStatusSpec[0m.[91ma submitted load is not complete: IN_PROGRESS keeps the run PARTIAL and unregistered[0m [90m0.121s[0m munit.FailException: modules/storage/src/test/scala/org/scholarchain/storage/load/NeptuneStatusSpec.scala:25
+24:    assertEquals(r1.status, RunStatus.PARTIAL)
+[7m25:    assert(neptuneEntries(r1).forall(_.status == EntryStatus.SUBMITTED), neptuneEntries(r1))[0m
+26:    assertEquals((step(f, "nodes"), step(f, "relationships")), (Some("SUBMITTED"), Some("SUBMITTED")))
+Vector(
+  EntryReport(
+    target = "NEPTUNE",
+    name = "Researcher",
+    format = "PARQUET",
+    schemaVersion = "researcher-v1",
+    status = NOT_SELECTED(),
+    inputPaths = Vector(
+      "/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02b/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/researchers"
+    ),
+    dataFiles = 0,
+    markerFiles = 0,
+    records = 205,
+    written = 0,
+    unchanged = 0,
+    rejected = 0,
+    duplicatesIdentical = 0,
+    batches = 0,
+    retries = 0,
+    outputPath = "",
+    detail = "not a loader-ready target and format"
+  ),
+  EntryReport(
+    target = "NEPTUNE",
+    name = "Work",
+    format = "PARQUET",
+    schemaVersion = "work-v1",
+    status = NOT_SELECTED(),
+    inputPaths = Vector(
+      "/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02b/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/works"
+    ),
+    dataFiles = 0,
+    markerFiles = 0,
+    records = 86,
+    written = 0,
+    unchanged = 0,
+    rejected = 0,
+    duplicatesIdentical = 0,
+    batches = 0,
+    retries = 0,
+    outputPath = "",
+    detail = "not a loader-ready target and format"
+  ),
+  EntryReport(
+    target = "NEPTUNE",
+    name = "Venue",
+    format = "PARQUET",
+    schemaVersion = "venue-v1",
+    status = NOT_SELECTED(),
+    inputPaths = Vector(
+      "/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02b/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/venues"
+    ),
+    dataFiles = 0,
+    markerFiles = 0,
+    records = 33,
+    written = 0,
+    unchanged = 0,
+    rejected = 0,
+    duplicatesIdentical = 0,
+    batches = 0,
+    retries = 0,
+    outputPath = "",
+    detail = "not a loader-ready target and format"
+  ),
+  EntryReport(
+    target = "NEPTUNE",
+    name = "Topic",
+    format = "PARQUET",
+    schemaVersion = "topic-v1",
+    status = NOT_SELECTED(),
+    inputPaths = Vector(
+      "/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02b/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/topics"
+    ),
+    dataFiles = 0,
+    markerFiles = 0,
+    records = 101,
+    written = 0,
+    unchanged = 0,
+    rejected = 0,
+    duplicatesIdentical = 0,
+    batches = 0,
+    retries = 0,
+    outputPath = "",
+    detail = "not a loader-ready target and format"
+  ),
+  EntryReport(
+    target = "NEPTUNE",
+    name = "Institution",
+    format = "PARQUET",
+    schemaVersion = "institution-v1",
+    status = NOT_SELECTED(),
+    inputPaths = Vector(
+      "/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02b/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/institutions"
+    ),
+    dataFiles = 0,
+    markerFiles = 0,
+    records = 239,
+    written = 0,
+    unchanged = 0,
+    rejected = 0,
+    duplicatesIdentical = 0,
+    batches = 0,
+    retries = 0,
+    outputPath = "",
+    detail = "not a loader-ready target and format"
+  ),
+  EntryReport(
+    target = "NEPTUNE",
+    name = "AUTHORED",
+    format = "PARQUET",
+    schemaVersion = ...,
+    status = ...,
+    inputPaths = ...,
+    dataFiles = ...,
+    markerFiles = ...,
+    records = ...,
+    written = ...,
+    unchanged = ...,
+    rejected = ...,
+    duplicatesIdentical = ...,
+    batches = ...,
+    retries = ...,
+    outputPath = ...,
+    detail = ...
+  ),
+  ...,
+  ...,
+  ...,
+  ...,
+  ...,
+  ...,
+  ...,
+  ...,
+  ...,
+  ...,
+  ...,
+  ...,
+  ...,
+  ...
+)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.NeptuneStatusSpec.$init$$$anonfun$1[0m[1m([0m[1mNeptuneStatusSpec.scala[0m:[1m25[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.NeptuneStatusSpec[0m.[91ma load that fails again stays FAILED; the relationships wait; the next pass resumes[0m [90m0.106s[0m munit.FailException: modules/storage/src/test/scala/org/scholarchain/storage/load/NeptuneStatusSpec.scala:67
+66:    val nodes = neptuneEntries(r1).filter(e => Set("Researcher", "Work", "Venue", "Institution", "Topic").contains(e.name))
+[7m67:    assert(nodes.forall(_.status == EntryStatus.FAILED), nodes)[0m
+68:    val rels = neptuneEntries(r1).filterNot(nodes.contains)
+Vector(
+  EntryReport(
+    target = "NEPTUNE",
+    name = "Researcher",
+    format = "PARQUET",
+    schemaVersion = "researcher-v1",
+    status = NOT_SELECTED(),
+    inputPaths = Vector(
+      "/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02b/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/researchers"
+    ),
+    dataFiles = 0,
+    markerFiles = 0,
+    records = 205,
+    written = 0,
+    unchanged = 0,
+    rejected = 0,
+    duplicatesIdentical = 0,
+    batches = 0,
+    retries = 0,
+    outputPath = "",
+    detail = "not a loader-ready target and format"
+  ),
+  EntryReport(
+    target = "NEPTUNE",
+    name = "Work",
+    format = "PARQUET",
+    schemaVersion = "work-v1",
+    status = NOT_SELECTED(),
+    inputPaths = Vector(
+      "/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02b/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/works"
+    ),
+    dataFiles = 0,
+    markerFiles = 0,
+    records = 86,
+    written = 0,
+    unchanged = 0,
+    rejected = 0,
+    duplicatesIdentical = 0,
+    batches = 0,
+    retries = 0,
+    outputPath = "",
+    detail = "not a loader-ready target and format"
+  ),
+  EntryReport(
+    target = "NEPTUNE",
+    name = "Venue",
+    format = "PARQUET",
+    schemaVersion = "venue-v1",
+    status = NOT_SELECTED(),
+    inputPaths = Vector(
+      "/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02b/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/venues"
+    ),
+    dataFiles = 0,
+    markerFiles = 0,
+    records = 33,
+    written = 0,
+    unchanged = 0,
+    rejected = 0,
+    duplicatesIdentical = 0,
+    batches = 0,
+    retries = 0,
+    outputPath = "",
+    detail = "not a loader-ready target and format"
+  ),
+  EntryReport(
+    target = "NEPTUNE",
+    name = "Topic",
+    format = "PARQUET",
+    schemaVersion = "topic-v1",
+    status = NOT_SELECTED(),
+    inputPaths = Vector(
+      "/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02b/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/topics"
+    ),
+    dataFiles = 0,
+    markerFiles = 0,
+    records = 101,
+    written = 0,
+    unchanged = 0,
+    rejected = 0,
+    duplicatesIdentical = 0,
+    batches = 0,
+    retries = 0,
+    outputPath = "",
+    detail = "not a loader-ready target and format"
+  ),
+  EntryReport(
+    target = "NEPTUNE",
+    name = "Institution",
+    format = "PARQUET",
+    schemaVersion = "institution-v1",
+    status = NOT_SELECTED(),
+    inputPaths = Vector(
+      "/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02b/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/institutions"
+    ),
+    dataFiles = 0,
+    markerFiles = 0,
+    records = 239,
+    written = 0,
+    unchanged = 0,
+    rejected = 0,
+    duplicatesIdentical = 0,
+    batches = 0,
+    retries = 0,
+    outputPath = "",
+    detail = "not a loader-ready target and format"
+  ),
+  EntryReport(
+    target = "NEPTUNE",
+    name = "Researcher",
+    format = "CSV",
+    schemaVersion = ...,
+    status = ...,
+    inputPaths = ...,
+    dataFiles = ...,
+    markerFiles = ...,
+    records = ...,
+    written = ...,
+    unchanged = ...,
+    rejected = ...,
+    duplicatesIdentical = ...,
+    batches = ...,
+    retries = ...,
+    outputPath = ...,
+    detail = ...
+  ),
+  ...,
+  ...,
+  ...,
+  ...
+)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.NeptuneStatusSpec.$init$$$anonfun$3[0m[1m([0m[1mNeptuneStatusSpec.scala[0m:[1m67[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.NeptuneStatusSpec[0m.[91ma load still running after the bounded polls stays pending, never complete[0m [90m0.104s[0m munit.FailException: modules/storage/src/test/scala/org/scholarchain/storage/load/NeptuneStatusSpec.scala:140
+139:    val details = neptuneEntries(r).map(_.detail)
+[7m140:    assert(details.forall(_.contains("not complete")), details)[0m
+141:    assert(details.exists(_.contains("IN_PROGRESS")) && details.exists(_.contains("QUEUED")), details)
+Vector(
+  "not a loader-ready target and format",
+  "not a loader-ready target and format",
+  "not a loader-ready target and format",
+  "not a loader-ready target and format",
+  "not a loader-ready target and format",
+  "not a loader-ready target and format",
+  "not a loader-ready target and format",
+  "not a loader-ready target and format",
+  "not a loader-ready target and format",
+  "not a loader-ready target and format",
+  "load load-0001 not complete: IN_PROGRESS",
+  "load load-0001 not complete: IN_PROGRESS",
+  "load load-0001 not complete: IN_PROGRESS",
+  "load load-0001 not complete: IN_PROGRESS",
+  "load load-0001 not complete: IN_PROGRESS",
+  "load load-0002 not complete: QUEUED",
+  "load load-0002 not complete: QUEUED",
+  "load load-0002 not complete: QUEUED",
+  "load load-0002 not complete: QUEUED",
+  "load load-0002 not complete: QUEUED"
+)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.NeptuneStatusSpec.$init$$$anonfun$6[0m[1m([0m[1mNeptuneStatusSpec.scala[0m:[1m140[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.NeptuneStatusSpec[0m.[91ma transient status error is retried; still failing, the load stays pending[0m [90m0.105s[0m munit.FailException: modules/storage/src/test/scala/org/scholarchain/storage/load/NeptuneStatusSpec.scala:157
+156:    assertEquals(r.status, RunStatus.PARTIAL)
+[7m157:    assert(neptuneEntries(r).forall(_.status == EntryStatus.SUBMITTED), neptuneEntries(r))[0m
+158:    flaky.fails = 0
+Vector(
+  EntryReport(
+    target = "NEPTUNE",
+    name = "Researcher",
+    format = "PARQUET",
+    schemaVersion = "researcher-v1",
+    status = NOT_SELECTED(),
+    inputPaths = Vector(
+      "/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02b/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/researchers"
+    ),
+    dataFiles = 0,
+    markerFiles = 0,
+    records = 205,
+    written = 0,
+    unchanged = 0,
+    rejected = 0,
+    duplicatesIdentical = 0,
+    batches = 0,
+    retries = 0,
+    outputPath = "",
+    detail = "not a loader-ready target and format"
+  ),
+  EntryReport(
+    target = "NEPTUNE",
+    name = "Work",
+    format = "PARQUET",
+    schemaVersion = "work-v1",
+    status = NOT_SELECTED(),
+    inputPaths = Vector(
+      "/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02b/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/works"
+    ),
+    dataFiles = 0,
+    markerFiles = 0,
+    records = 86,
+    written = 0,
+    unchanged = 0,
+    rejected = 0,
+    duplicatesIdentical = 0,
+    batches = 0,
+    retries = 0,
+    outputPath = "",
+    detail = "not a loader-ready target and format"
+  ),
+  EntryReport(
+    target = "NEPTUNE",
+    name = "Venue",
+    format = "PARQUET",
+    schemaVersion = "venue-v1",
+    status = NOT_SELECTED(),
+    inputPaths = Vector(
+      "/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02b/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/venues"
+    ),
+    dataFiles = 0,
+    markerFiles = 0,
+    records = 33,
+    written = 0,
+    unchanged = 0,
+    rejected = 0,
+    duplicatesIdentical = 0,
+    batches = 0,
+    retries = 0,
+    outputPath = "",
+    detail = "not a loader-ready target and format"
+  ),
+  EntryReport(
+    target = "NEPTUNE",
+    name = "Topic",
+    format = "PARQUET",
+    schemaVersion = "topic-v1",
+    status = NOT_SELECTED(),
+    inputPaths = Vector(
+      "/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02b/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/topics"
+    ),
+    dataFiles = 0,
+    markerFiles = 0,
+    records = 101,
+    written = 0,
+    unchanged = 0,
+    rejected = 0,
+    duplicatesIdentical = 0,
+    batches = 0,
+    retries = 0,
+    outputPath = "",
+    detail = "not a loader-ready target and format"
+  ),
+  EntryReport(
+    target = "NEPTUNE",
+    name = "Institution",
+    format = "PARQUET",
+    schemaVersion = "institution-v1",
+    status = NOT_SELECTED(),
+    inputPaths = Vector(
+      "/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02b/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/institutions"
+    ),
+    dataFiles = 0,
+    markerFiles = 0,
+    records = 239,
+    written = 0,
+    unchanged = 0,
+    rejected = 0,
+    duplicatesIdentical = 0,
+    batches = 0,
+    retries = 0,
+    outputPath = "",
+    detail = "not a loader-ready target and format"
+  ),
+  EntryReport(
+    target = "NEPTUNE",
+    name = "AUTHORED",
+    format = "PARQUET",
+    schemaVersion = ...,
+    status = ...,
+    inputPaths = ...,
+    dataFiles = ...,
+    markerFiles = ...,
+    records = ...,
+    written = ...,
+    unchanged = ...,
+    rejected = ...,
+    duplicatesIdentical = ...,
+    batches = ...,
+    retries = ...,
+    outputPath = ...,
+    detail = ...
+  ),
+  ...,
+  ...,
+  ...,
+  ...,
+  ...,
+  ...,
+  ...,
+  ...,
+  ...,
+  ...,
+  ...,
+  ...,
+  ...,
+  ...
+)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.NeptuneStatusSpec.$init$$$anonfun$7[0m[1m([0m[1mNeptuneStatusSpec.scala[0m:[1m157[0m[1m)[0m
+[32morg.scholarchain.storage.load.NeptuneStatusSpec[0m: finished [90m0.755s[0m
+Test run [36morg.scholarchain.storage.load.NeptuneStatusSpec[0m finished: [91m4 failed[0m, 0 ignored, 7 total [90m0.756s[0m
+Test run [36morg.scholarchain.storage.load.VectorLoadSpec[0m started
+[32morg.scholarchain.storage.load.VectorLoadSpec[0m: finished [90m0.736s[0m
+Test run [36morg.scholarchain.storage.load.VectorLoadSpec[0m finished: 0 failed, 0 ignored, 18 total [90m0.736s[0m
+Test run [36morg.scholarchain.storage.load.LoadGuardSpec[0m started
+[32morg.scholarchain.storage.load.LoadGuardSpec[0m: finished [90m0.662s[0m
+Test run [36morg.scholarchain.storage.load.LoadGuardSpec[0m finished: 0 failed, 0 ignored, 12 total [90m0.663s[0m
+Test run [36morg.scholarchain.storage.load.SerializationSpec[0m started
+[32morg.scholarchain.storage.load.SerializationSpec[0m: finished [90m0.334s[0m
+Test run [36morg.scholarchain.storage.load.SerializationSpec[0m finished: 0 failed, 0 ignored, 4 total [90m0.334s[0m
+Test run [36morg.scholarchain.storage.load.RealSampleSpec[0m started
+[32morg.scholarchain.storage.load.RealSampleSpec[0m: finished [90m1.411s[0m
+Test run [36morg.scholarchain.storage.load.RealSampleSpec[0m finished: 0 failed, 0 ignored, 15 total [90m1.411s[0m
+[error] Failed: Total 109, Failed 4, Errors 0, Passed 105
+[error] Failed tests:
+[error] 	org.scholarchain.storage.load.NeptuneStatusSpec
+[error] (storage / Test / test) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 11 s, completed Nov 12, 2026, 4:36:50 AM

@@ -67,6 +67,45 @@ object SparkVersions {
 
   /** Code version of jobs 4 to 9. */
   val GraphAnalyticsRule: String = "spark-graph-analytics/1"
+
+  /** Job 12 (Phase 7): the HAS_TOPIC links and the AFFILIATED_WITH edges, with their join and drop
+    * rules (`LoaderEdgesJob`). Version 2 (repair 02 step B): graph-backed joins only, the join
+    * basis on every AUTHOR_ENRICHMENT edge, HAS_TOPIC links moved to the representative work. Not
+    * part of the run ID.
+    */
+  val LoaderEdgesRule: String = "spark-loader-edges/2"
+
+  /** Job 13 (Phase 7): the loader-ready Neptune openCypher CSV and JSON-lines files
+    * (`LoaderExport`).
+    */
+  val LoaderExportRule: String = "spark-loader-export/1"
+}
+
+/** The identity links a run may use: a link with at least one ACCEPTED decision of its own task
+  * among the run's decisions (job 1 and job 12 share this one definition).
+  */
+object AcceptedLinks {
+
+  /** link ID -> its ACCEPTED decision IDs of the same task, distinct and sorted (only links that
+    * have at least one). Shuffles: decision ID, then link ID.
+    */
+  def perLink(
+      links: RDD[CanonicalLink],
+      decisions: RDD[ResolutionDecision],
+      part: HashPartitioner
+  ): RDD[(String, Vector[String])] = {
+    val accepted = decisions
+      .filter(_.outcome == MatchOutcome.ACCEPTED)
+      .map(d => (d.decisionId, d.task))
+    links
+      .flatMap(l => l.decisionIds.map(d => (d, (l.linkId, l.task))))
+      .join(accepted, part)
+      .flatMap { case (d, ((linkId, linkTask), decisionTask)) =>
+        if (linkTask == decisionTask) Some((linkId, d)) else None
+      }
+      .aggregateByKey(Vector.empty[String], part)(_ :+ _, _ ++ _)
+      .mapValues(_.distinct.sorted)
+  }
 }
 
 /** Builds Spark sessions. A local session is the only kind created here (tests and local sample

@@ -1,0 +1,336 @@
+--- target/p7-wo-01d/pre/GraphEdgeLayoutsSpec.scala	2026-11-12 01:38:49
++++ src/test/scala/org/scholarchain/core/GraphEdgeLayoutsSpec.scala	2026-11-12 01:42:55
+@@ -114,6 +114,15 @@
+   ): Unit = {
+     has(summon[Validator[T]].validate(x), code, path)
+     assert(Contracts.write(x).isLeft, s"Contracts.write accepted an invalid record: $x")
++  }
++
++  /** Refused with `code` at `path` by the validator, by `Contracts.write`, and by `Contracts.read`
++    * of the record's unvalidated JSON (repair 02 step C: the record contract on all three paths).
++    */
++  private def refused(e: AffiliationEdge, code: ViolationCode, path: String): Unit = {
++    has(AffiliationEdge.validator.validate(e), code, path)
++    left(Contracts.write(e), code, path)
++    left(Contracts.read[AffiliationEdge](ScholarPickler.write(e)), code, path)
+   }
+ 
+   private def file(layout: NeptuneCsvLayout, rows: String*): String =
+@@ -245,13 +254,17 @@
+     bad(fromHistory.copy(years = Vector(2019, 2018)), INCONSISTENT_RECORD, "years")
+     bad(fromHistory.copy(years = Vector(2018, 2018)), INCONSISTENT_RECORD, "years")
+     bad(fromHistory.copy(years = Vector(999, 2018)), INVALID_TIME_WINDOW, "years[0]")
+-    // Another source with its own author key is valid when its edge ID matches.
++    // Another source with its own author key is valid when its edge ID matches (joined through a
++    // mention mapping: an ORCID author ID is not a researcher ID).
+     val orcidKey = "author-enrichment/orcid/0000-0002-1825-0097"
+     val other = fromLastKnown.copy(
+       edgeId = ok(StableIds.affiliatedWithEdgeId(A, Ror, orcidKey, Policy)),
+       source = Some(SourceType.ORCID),
+       sourceAuthorId = Some("0000-0002-1825-0097"),
+-      researcherJoin = None
++      researcherJoin = Some(ResearcherJoin.MENTION_MAPPING.wire),
++      joinMentionId = Some(M0),
++      joinLinkId = Some(LinkId),
++      joinDecisionIds = Vector(DecisionId)
+     )
+     valid(other)
+     assertEquals(other.sourceEvidence, Some(orcidKey))
+@@ -302,27 +315,144 @@
+       ok(StableIds.affiliatedWithEdgeId(B, Inst, EnrichmentKey, Policy))
+     )
+     assertEquals(fromHistory.edgeId, AffEnrichmentId)
+-    val unjoined = fromMention.copy(
++  }
++
++  test("AffiliationEdge join basis: researcherJoin is required for AUTHOR_ENRICHMENT (step C)") {
++    // No join basis: refused at researcherJoin by the validator, Contracts.write and Contracts.read,
++    // for both joins' edges with their mapping fields removed.
++    val unjoinedMention = fromMention.copy(
+       researcherJoin = None,
+       joinMentionId = None,
+       joinLinkId = None,
+       joinDecisionIds = Vector.empty
+     )
+-    valid(unjoined)
+-    assertEquals(unjoined.edgeId, fromMention.edgeId)
+-    // TRANSITION (repair 02 step A): a record written before the join basis existed (no join
+-    // keys) still reads, with no join; an AUTHOR_ENRICHMENT edge without a join is accepted.
++    Vector(fromHistory, fromLastKnown, unjoinedMention).map(_.copy(researcherJoin = None)).foreach {
++      e =>
++        refused(e, MISSING_FIELD, "researcherJoin")
++        assert(ScholarPickler.write(e).contains("\"researcherJoin\":null"))
++    }
++    // The violation is the only one: the rest of the record is valid.
++    assertEquals(
++      AffiliationEdge.validator.validate(fromHistory.copy(researcherJoin = None)).map(_.path),
++      Vector("researcherJoin")
++    )
++    // A record written before the join basis existed (no join keys) reads as no join, so an
++    // AUTHOR_ENRICHMENT edge in that form is refused (the transition rule is gone).
++    val canonicalJson = okAll(Contracts.write(fromHistory))
+     val legacy = canonicalJson.replace(
+       ",\"researcherJoin\":\"CANONICAL_ID\",\"joinMentionId\":null,\"joinLinkId\":null," +
+         "\"joinDecisionIds\":[]",
+       ""
+     )
+     assert(!legacy.contains("researcherJoin"), legacy)
++    left(Contracts.read[AffiliationEdge](legacy), MISSING_FIELD, "researcherJoin")
+     assertEquals(
+-      Contracts.read[AffiliationEdge](legacy),
++      Contracts.parse[AffiliationEdge](legacy),
+       Right(fromHistory.copy(researcherJoin = None))
+     )
+-    valid(fromHistory.copy(researcherJoin = None))
++    // An ORCID enrichment author ID is never a researcher ID, so the edge is valid only with
++    // MENTION_MAPPING: no join and CANONICAL_ID are both refused.
++    val orcidKey = "author-enrichment/orcid/0000-0002-1825-0097"
++    val orcid = fromMention.copy(
++      source = Some(SourceType.ORCID),
++      sourceAuthorId = Some("0000-0002-1825-0097"),
++      edgeId = ok(StableIds.affiliatedWithEdgeId(B, Inst, orcidKey, Policy))
++    )
++    valid(orcid)
++    assertEquals(Contracts.read[AffiliationEdge](okAll(Contracts.write(orcid))), Right(orcid))
++    refused(orcid.copy(researcherJoin = None), MISSING_FIELD, "researcherJoin")
++    refused(
++      unjoinedMention
++        .copy(edgeId = orcid.edgeId, source = orcid.source, sourceAuthorId = orcid.sourceAuthorId),
++      MISSING_FIELD,
++      "researcherJoin"
++    )
++    refused(
++      orcid.copy(
++        researcherJoin = Some(ResearcherJoin.CANONICAL_ID.wire),
++        joinMentionId = None,
++        joinLinkId = None,
++        joinDecisionIds = Vector.empty
++      ),
++      INCONSISTENT_RECORD,
++      "researcherJoin"
++    )
++    // A null join is refused too (Contracts report the JSON null first).
++    has(
++      AffiliationEdge.validator.validate(fromHistory.copy(researcherJoin = Some(null))),
++      MISSING_FIELD,
++      "researcherJoin"
++    )
++  }
++
++  test("AffiliationEdge join basis: RESEARCHER_RECORD with no join stays valid (step C)") {
++    valid(fromResearcher)
++    assertEquals(fromResearcher.researcherJoin, None)
++    val json = okAll(Contracts.write(fromResearcher))
++    assert(json.contains("\"researcherJoin\":null"), json)
++    assertEquals(Contracts.read[AffiliationEdge](json), Right(fromResearcher))
++    // Also in the form written before the join basis existed.
++    val legacy = json.replace(
++      ",\"researcherJoin\":null,\"joinMentionId\":null,\"joinLinkId\":null,\"joinDecisionIds\":[]",
++      ""
++    )
++    assert(!legacy.contains("researcherJoin"), legacy)
++    assertEquals(Contracts.read[AffiliationEdge](legacy), Right(fromResearcher))
++    // The renderer and the file check accept its row with every join column empty.
++    val row = okAll(affiliatedWithRow(fromResearcher))
++    Vector("researcherJoin", "joinMentionId", "joinLinkId", "joinDecisionIds").foreach(c =>
++      assertEquals(cellsOf(row)(ix(c)), "", c)
++    )
++    val l = AffiliatedWithEdges
++    assertEquals(validateFile(l, file(l, row), Policy), Right(1L))
++  }
++
++  test(
++    "AffiliationEdge join basis: with no usable researcherJoin the join fields are still checked"
++  ) {
++    // Review round 5 NIT 6: absent, null and unknown researcherJoin still report the format of the
++    // join fields that are present (whether they belong cannot be decided without the basis).
++    val joins = Vector(None, Some(null), Some("LINK"))
++    val firstCode = Vector(MISSING_FIELD, MISSING_FIELD, INVALID_VALUE)
++    joins.zip(firstCode).foreach { (j, code) =>
++      val base = fromMention.copy(researcherJoin = j)
++      val vs = AffiliationEdge.validator.validate(base)
++      has(vs, code, "researcherJoin")
++      // Well-formed mapping fields add nothing.
++      assertEquals(vs.map(_.path), Vector("researcherJoin"), s"$j")
++      has(
++        AffiliationEdge.validator.validate(base.copy(joinMentionId = Some(W))),
++        MALFORMED_ID,
++        "joinMentionId"
++      )
++      has(
++        AffiliationEdge.validator.validate(base.copy(joinLinkId = Some(DecisionId))),
++        MALFORMED_ID,
++        "joinLinkId"
++      )
++      has(
++        AffiliationEdge.validator.validate(base.copy(joinDecisionIds = Vector(LinkId))),
++        MALFORMED_ID,
++        "joinDecisionIds[0]"
++      )
++      has(
++        AffiliationEdge.validator.validate(base.copy(joinDecisionIds = Vector(DecisionId, D0))),
++        INCONSISTENT_RECORD,
++        "joinDecisionIds"
++      )
++      // A null decision ID is reported as malformed, not thrown on by the order check.
++      has(
++        AffiliationEdge.validator.validate(base.copy(joinDecisionIds = Vector(DecisionId, null))),
++        MALFORMED_ID,
++        "joinDecisionIds[1]"
++      )
++    }
++    // The same null-safety holds for a MENTION_MAPPING edge.
++    has(
++      AffiliationEdge.validator.validate(fromMention.copy(joinDecisionIds = Vector(null, D0))),
++      MALFORMED_ID,
++      "joinDecisionIds[0]"
++    )
+   }
+ 
+   test("AffiliationEdge join basis: CANONICAL_ID rules") {
+@@ -340,7 +470,8 @@
+       edgeId = ok(StableIds.affiliatedWithEdgeId(B, Inst, orcidKey, Policy))
+     )
+     bad(orcid, INCONSISTENT_RECORD, "researcherJoin")
+-    valid(orcid.copy(researcherJoin = None))
++    // Dropping the join does not make it valid: AUTHOR_ENRICHMENT needs a basis.
++    refused(orcid.copy(researcherJoin = None), MISSING_FIELD, "researcherJoin")
+     // No mention, link or decision.
+     bad(fromHistory.copy(joinMentionId = Some(M0)), INCONSISTENT_RECORD, "joinMentionId")
+     bad(fromHistory.copy(joinLinkId = Some(LinkId)), INCONSISTENT_RECORD, "joinLinkId")
+@@ -373,11 +504,17 @@
+     // A canonical match takes precedence: a mention mapping to the author's own ID is refused.
+     val ownId = fromMention.copy(researcherId = A, edgeId = AffEnrichmentId)
+     bad(ownId, INCONSISTENT_RECORD, "researcherJoin")
+-    // Without a join, or with RESEARCHER_RECORD, no mapping field may be present.
++    // Without a join the record is refused at researcherJoin, whatever mapping fields it has
++    // (step C: no transition acceptance). With RESEARCHER_RECORD no mapping field may be present.
+     val noJoin = fromHistory.copy(researcherJoin = None)
+-    bad(noJoin.copy(joinMentionId = Some(M0)), INCONSISTENT_RECORD, "joinMentionId")
+-    bad(noJoin.copy(joinLinkId = Some(LinkId)), INCONSISTENT_RECORD, "joinLinkId")
+-    bad(noJoin.copy(joinDecisionIds = Vector(DecisionId)), INCONSISTENT_RECORD, "joinDecisionIds")
++    refused(noJoin.copy(joinMentionId = Some(M0)), MISSING_FIELD, "researcherJoin")
++    refused(noJoin.copy(joinLinkId = Some(LinkId)), MISSING_FIELD, "researcherJoin")
++    refused(noJoin.copy(joinDecisionIds = Vector(DecisionId)), MISSING_FIELD, "researcherJoin")
++    refused(
++      fromMention.copy(researcherJoin = None),
++      MISSING_FIELD,
++      "researcherJoin"
++    )
+     bad(
+       fromResearcher.copy(researcherJoin = Some(ResearcherJoin.CANONICAL_ID.wire)),
+       INCONSISTENT_RECORD,
+@@ -606,10 +743,6 @@
+       Right(4L)
+     )
+     assertEquals(validateFile(l, file(l, twoRow), Policy), Right(1L))
+-    // TRANSITION (repair 02 step A): an AUTHOR_ENRICHMENT row with no join basis is accepted.
+-    val noJoin = okAll(affiliatedWithRow(fromHistory.copy(researcherJoin = None)))
+-    assertEquals(cellsOf(noJoin)(ix("researcherJoin")), "")
+-    assertEquals(validateFile(l, file(l, noJoin), Policy), Right(1L))
+     // A non-OpenAlex author key with a comma: quoted field, percent-encoded pointer.
+     val key = "author-enrichment/orcid/a%2Cb"
+     val odd = fromLastKnown.copy(
+@@ -638,8 +771,75 @@
+     left(
+       affiliatedWithRow(fromMention.copy(researcherJoin = Some(ResearcherJoin.CANONICAL_ID.wire))),
+       INCONSISTENT_RECORD,
++      "researcherJoin"
++    )
++  }
++
++  test("AFFILIATED_WITH: an AUTHOR_ENRICHMENT edge with no join basis is refused (step C)") {
++    val l = AffiliatedWithEdges
++    // The renderer refuses the record at its own path, for both joins' edges.
++    left(
++      affiliatedWithRow(fromHistory.copy(researcherJoin = None)),
++      MISSING_FIELD,
++      "researcherJoin"
++    )
++    left(
++      affiliatedWithRow(
++        fromMention.copy(
++          researcherJoin = None,
++          joinMentionId = None,
++          joinLinkId = None,
++          joinDecisionIds = Vector.empty
++        )
++      ),
++      MISSING_FIELD,
++      "researcherJoin"
++    )
++    left(
++      affiliatedWithRow(fromMention.copy(researcherJoin = None)),
++      MISSING_FIELD,
+       "researcherJoin"
++    )
++    // The file check refuses a row whose researcherJoin is empty, at record[n].researcherJoin, and
++    // reports nothing else for an otherwise valid row.
++    val history = cellsOf(okAll(affiliatedWithRow(fromHistory)))
++    val emptied = joined(set(history, "researcherJoin" -> ""))
++    validateFile(l, file(l, emptied), Policy) match {
++      case Left(vs) =>
++        assertEquals(
++          vs.map(v => (v.code, v.path)),
++          Vector((MISSING_FIELD, "record[1].researcherJoin"))
++        )
++      case Right(n) => fail(s"accepted $n rows with no join basis")
++    }
++    val good = okAll(affiliatedWithRow(fromLastKnown))
++    left(validateFile(l, file(l, good, emptied), Policy), MISSING_FIELD, "record[2].researcherJoin")
++    val mention = cellsOf(okAll(affiliatedWithRow(fromMention)))
++    left(
++      validateFile(
++        l,
++        file(
++          l,
++          joined(
++            set(
++              mention,
++              "researcherJoin" -> "",
++              "joinMentionId" -> "",
++              "joinLinkId" -> "",
++              "joinDecisionIds" -> ""
++            )
++          )
++        ),
++        Policy
++      ),
++      MISSING_FIELD,
++      "record[1].researcherJoin"
+     )
++    // A RESEARCHER_RECORD row with every join column empty stays valid.
++    assertEquals(
++      validateFile(l, file(l, good, okAll(affiliatedWithRow(fromResearcher))), Policy),
++      Right(2L)
++    )
+   }
+ 
+   test("HAS_TOPIC: a derived link is refused by the renderer and the file check (round 3, 2)") {
+@@ -794,12 +994,22 @@
+       "joinDecisionIds" -> DecisionId
+     )
+     no(mappedToOwnId, INCONSISTENT_RECORD, "researcherJoin")
+-    // No join (transition): no mention, link or decision either.
+-    no(
+-      set(canonical, "researcherJoin" -> "", "joinLinkId" -> LinkId),
++    // No join (step C): an empty researcherJoin is refused on an AUTHOR_ENRICHMENT row (see the
++    // dedicated test below); the present join fields are still format-checked (round 5 NIT 6).
++    no(set(canonical, "researcherJoin" -> ""), MISSING_FIELD, "researcherJoin")
++    no(set(mention, "researcherJoin" -> "", "joinLinkId" -> W), MISSING_FIELD, "researcherJoin")
++    no(set(mention, "researcherJoin" -> "", "joinLinkId" -> W), MALFORMED_ID, "joinLinkId")
++    no(
++      set(mention, "researcherJoin" -> "", "joinDecisionIds" -> s"$DecisionId,$D0"),
+       INCONSISTENT_RECORD,
+-      "joinLinkId"
++      "joinDecisionIds"
+     )
++    no(set(mention, "researcherJoin" -> "", "joinMentionId" -> W), MALFORMED_ID, "joinMentionId")
++    no(
++      set(mention, "researcherJoin" -> "", "joinDecisionIds" -> s"$DecisionId,"),
++      MALFORMED_ID,
++      "joinDecisionIds[1]"
++    )
+     // RESEARCHER_RECORD: no join at all. An unknown value is refused as a value first
+     // (INVALID_VALUE, single-field rule), before the cross-field "must be absent" rule.
+     no(set(recordCells, "researcherJoin" -> "OTHER"), INVALID_VALUE, "researcherJoin")

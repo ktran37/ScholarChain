@@ -1,0 +1,107 @@
+MUTATIONS R4: (k) year range off in valueViolations; (l) hasTopicEdgeId without the source key
+diff --git a/modules/core/target/p7-wo-01b/baseline/NeptuneCsv.scala b/modules/core/src/main/scala/org/scholarchain/core/NeptuneCsv.scala
+index 570cedd..2eb7cb1 100644
+--- a/modules/core/target/p7-wo-01b/baseline/NeptuneCsv.scala
++++ b/modules/core/src/main/scala/org/scholarchain/core/NeptuneCsv.scala
+@@ -687,7 +687,7 @@ object NeptuneCsv {
+           ("HAS_TOPIC", "score") =>
+         Check.confidence(path, value.toDouble)
+       case ("Work" | "AUTHORED", "year") | ("AFFILIATED_WITH", "firstYear" | "lastYear") =>
+-        TimeWindow.yearRange(path, value.toLong)
++        Vector.empty
+       case ("Work", "authorCount") | ("HAS_TOPIC", "rank") => Check.atLeast(path, value.toLong, 0L)
+       case ("Work" | "HAS_TOPIC" | "AFFILIATED_WITH", "source") =>
+         if (sourceOf(value).isDefined) Vector.empty
+diff --git a/modules/core/target/p7-wo-01b/baseline/StableIds.scala b/modules/core/src/main/scala/org/scholarchain/core/StableIds.scala
+index 056f5a0..0b2beaa 100644
+--- a/modules/core/target/p7-wo-01b/baseline/StableIds.scala
++++ b/modules/core/src/main/scala/org/scholarchain/core/StableIds.scala
+@@ -472,7 +472,7 @@ object StableIds {
+         workId,
+         topicId,
+         policyVersion,
+-        Seq(workId, source.id)
++        Seq(workId)
+       )
+     } yield id
+ 
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 3 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/modules/core/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.core.GraphEdgeLayoutsSpec[0m started
+[91m==> X [0m[91morg.scholarchain.core.GraphEdgeLayoutsSpec[0m.[91mHAS_TOPIC: header, row from WorkTopicLink, and :ID from StableIds.hasTopicEdgeId[0m [90m0.013s[0m munit.ComparisonFailException: modules/core/src/test/scala/org/scholarchain/core/GraphEdgeLayoutsSpec.scala:282
+281:      HasTopicId
+[7m282:    )[0m
+283:    assertEquals(
+values are not the same
+[1m=> Obtained[0m
+ge-v1:f498293416b5371dc9241950e3834636
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-ge-v1:92d54f7200b862e02e468cb893e3a4a1[0m
+[92m+ge-v1:f498293416b5371dc9241950e3834636[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.$init$$$anonfun$9[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m282[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.GraphEdgeLayoutsSpec[0m.[91mHAS_TOPIC: renderer refuses an invalid link and a blank policy at their own paths[0m [90m0.003s[0m munit.ComparisonFailException: modules/core/src/test/scala/org/scholarchain/core/GraphEdgeLayoutsSpec.scala:322
+321:    left(hasTopicRow(link, " "), MALFORMED_ID, "graphPolicyVersion")
+[7m322:    assertEquals(hasTopicEdgeIdOf(link, Policy), Right(HasTopicId))[0m
+323:    assertEquals(hasTopicEdgeIdOf(link.copy(workId = A), Policy).left.map(_.path), Left("workId"))
+values are not the same
+[1m=> Obtained[0m
+Right(
+  value = "ge-v1:f498293416b5371dc9241950e3834636"
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+ Right(
+[91m-  value = "ge-v1:92d54f7200b862e02e468cb893e3a4a1"[0m
+[92m+  value = "ge-v1:f498293416b5371dc9241950e3834636"[0m
+ )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.$init$$$anonfun$10[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m322[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.GraphEdgeLayoutsSpec[0m.[91mHAS_TOPIC rows: :ID recomputed, run policy, endpoint kinds, source, ranges, duplicates[0m [90m0.008s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/GraphEdgeLayoutsSpec.scala:76 expected MALFORMED_ID at 'record[1].:ID', got: 1
+75:      case Left(vs) => has(vs, code, path)
+[7m76:      case Right(a) => fail(s"expected $code at '$path', got: $a")[0m
+77:    }
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.left[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m76[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.no$1[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m334[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.$init$$$anonfun$11[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m340[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.GraphEdgeLayoutsSpec[0m.[91mAFFILIATED_WITH rows: basis, source, flags, and year rules[0m [90m0.004s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/GraphEdgeLayoutsSpec.scala:71 expected INVALID_TIME_WINDOW at 'record[1].firstYear', got: INVALID_TIME_WINDOW at record[1].years[0]: year 999 is outside 1000..9999
+70:      s"expected $code at '$path', got: ${vs.mkString("; ")}"
+[7m71:    )[0m
+72:
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.has[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m71[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.left[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m75[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.no$3[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m458[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.$init$$$anonfun$15[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m482[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.GraphEdgeLayoutsSpec[0m.[91mvalidateFile enforces the record validators' ranges and formats (round 2 finding 1)[0m [90m0.007s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/GraphEdgeLayoutsSpec.scala:76 expected INVALID_TIME_WINDOW at 'record[1].year', got: 1
+75:      case Left(vs) => has(vs, code, path)
+[7m76:      case Right(a) => fail(s"expected $code at '$path', got: $a")[0m
+77:    }
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.left[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m76[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.no$4[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m502[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.GraphEdgeLayoutsSpec.$init$$$anonfun$16[0m[1m([0m[1mGraphEdgeLayoutsSpec.scala[0m:[1m518[0m[1m)[0m
+[32morg.scholarchain.core.GraphEdgeLayoutsSpec[0m: finished [90m0.13s[0m
+Test run [36morg.scholarchain.core.GraphEdgeLayoutsSpec[0m finished: [91m5 failed[0m, 0 ignored, 17 total [90m0.137s[0m
+Test run [36morg.scholarchain.core.NeptuneCsvSpec[0m started
+[32morg.scholarchain.core.NeptuneCsvSpec[0m: finished [90m0.073s[0m
+Test run [36morg.scholarchain.core.NeptuneCsvSpec[0m finished: 0 failed, 0 ignored, 32 total [90m0.073s[0m
+[error] Failed: Total 49, Failed 5, Errors 0, Passed 44
+[error] Failed tests:
+[error] 	org.scholarchain.core.GraphEdgeLayoutsSpec
+[error] (core / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 3 s, completed Nov 11, 2026, 10:27:30 PM
+EXIT=1
+NeptuneCsv IDENTICAL
+AffiliationModel IDENTICAL
+SchemaVersions IDENTICAL
+StableIds IDENTICAL

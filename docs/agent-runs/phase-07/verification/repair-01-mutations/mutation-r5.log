@@ -1,0 +1,25 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 1 Scala source to /Users/ktran/Documents/GitHub/ScholarChain1/modules/core/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.core.NeptuneCsvSpec[0m started
+[91m==> X [0m[91morg.scholarchain.core.NeptuneCsvSpec[0m.[91mCOAUTHORED_WITH rows: :ID recomputed, pair order, window, years, works, pointer, policy[0m [90m0.012s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/NeptuneCsvSpec.scala:44 expected INVALID_TIME_WINDOW at 'record[1].firstCollaborationYear', got: 1
+43:      case Left(vs) => has(vs, code, path)
+[7m44:      case Right(a) => fail(s"expected $code at '$path', got: $a")[0m
+45:    }
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsvSpec.left[0m[1m([0m[1mNeptuneCsvSpec.scala[0m:[1m44[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsvSpec.bad$2[0m[1m([0m[1mNeptuneCsvSpec.scala[0m:[1m462[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsvSpec.$init$$$anonfun$17[0m[1m([0m[1mNeptuneCsvSpec.scala[0m:[1m491[0m[1m)[0m
+[32morg.scholarchain.core.NeptuneCsvSpec[0m: finished [90m0.164s[0m
+Test run [36morg.scholarchain.core.NeptuneCsvSpec[0m finished: [91m1 failed[0m, 0 ignored, 32 total [90m0.171s[0m
+[error] Failed: Total 32, Failed 1, Errors 0, Passed 31
+[error] Failed tests:
+[error] 	org.scholarchain.core.NeptuneCsvSpec
+[error] (core / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 3 s, completed Nov 11, 2026, 9:49:18 PM

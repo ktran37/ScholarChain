@@ -46,6 +46,118 @@ final class InputFixture {
   private val extraAuthorPapers = mutable.ArrayBuffer.empty[AuthorshipRecord]
   private val extraIdentityLinks = mutable.ArrayBuffer.empty[(String, Int, String)]
   private val venues = mutable.ArrayBuffer.empty[Venue]
+  // P7-WO-02 (job 12 inputs); all empty unless a test adds them
+  private val topics = mutable.ArrayBuffer.empty[Topic]
+  private val institutions = mutable.ArrayBuffer.empty[Institution]
+  private val topicLinkLines = mutable.ArrayBuffer.empty[String]
+  private val enrichmentLines = mutable.ArrayBuffer.empty[String]
+  private val mentionIds = mutable.LinkedHashMap.empty[(String, Int), Map[String, String]]
+  private val linkedCopies = mutable.LinkedHashSet.empty[String]
+
+  /** An exported topic (Hadoop `topics` stream). */
+  def topic(id: String, label: String): InputFixture = {
+    topics += Topic(
+      id,
+      label,
+      label.toLowerCase,
+      None,
+      Map.empty,
+      prov(SchemaVersions.Topic, SourceType.OPENALEX, id)
+    )
+    this
+  }
+
+  /** An exported institution (Hadoop `institutions` stream) with its external IDs. */
+  def institution(id: String, name: String, externalIds: (String, String)*): InputFixture = {
+    institutions += Institution(
+      id,
+      name,
+      name.toLowerCase,
+      None,
+      externalIds.toMap,
+      prov(SchemaVersions.Institution, SourceType.OPENALEX, id)
+    )
+    this
+  }
+
+  /** A `work-topic-links` record on the work ID `workId` (any ID, exported or not). */
+  def topicLink(
+      workId: String,
+      topicId: String,
+      score: Option[Double],
+      rank: Option[Int],
+      source: SourceType = SourceType.OPENALEX
+  ): InputFixture = {
+    topicLinkLines += json(
+      WorkTopicLink(
+        workId,
+        topicId,
+        score,
+        rank,
+        prov(SchemaVersions.WorkTopicLink, source, workId)
+      )
+    )
+    this
+  }
+
+  /** A raw `work-topic-links` line, written as given (for a record `Contracts.write` might refuse,
+    * such as a link with source `derived`).
+    */
+  def rawTopicLink(line: String): InputFixture = {
+    topicLinkLines += line
+    this
+  }
+
+  /** An `enrichment` record: an author of `source` with an affiliation history `(institution,
+    * years)` and last known institutions.
+    */
+  def enrichment(
+      sourceAuthorId: String,
+      displayName: String,
+      affiliations: Vector[(String, Vector[Int])],
+      lastKnown: Vector[String],
+      source: SourceType = SourceType.OPENALEX
+  ): InputFixture = {
+    enrichmentLines += json(
+      AuthorEnrichment(
+        source,
+        sourceAuthorId,
+        displayName,
+        Vector.empty,
+        None,
+        lastKnown,
+        Vector.empty,
+        affiliations.map((i, ys) => AuthorAffiliation(i, ys)),
+        None,
+        None,
+        prov(SchemaVersions.AuthorEnrichment, source, sourceAuthorId)
+      )
+    )
+    this
+  }
+
+  /** Puts `namespace -> value` into `externalIds` of the mention at `ordinal` of the record named
+    * `workName` (a selected work, or a copy `<name>@dblp`).
+    */
+  def mentionExternalId(
+      workName: String,
+      ordinal: Int,
+      namespace: String,
+      value: String
+  ): InputFixture = {
+    mentionIds((workName, ordinal)) =
+      mentionIds.getOrElse((workName, ordinal), Map.empty) + (namespace -> value)
+    this
+  }
+
+  /** The resolver also links the positions of the NOT selected copy `<name>@dblp` (as it links
+    * every source record): its person labels get LINKED links like selected positions.
+    */
+  def linkOtherCopy(name: String): InputFixture = {
+    require(works.exists(_.name == s"$name@dblp"), s"no copy $name@dblp")
+    linkedCopies += s"$name@dblp"
+    this
+  }
 
   /** A selected Crossref work. */
   def work(name: String, year: Option[Int], authors: String*): InputFixture = {
@@ -263,8 +375,18 @@ final class InputFixture {
       hDir.resolve("venues"),
       venues.toVector.map(v => json(v.copy(provenance = v.provenance.copy(runId = hadoopRun))))
     )
-    writeLines(hDir.resolve("topics"), Vector.empty)
-    writeLines(hDir.resolve("institutions"), Vector.empty)
+    writeLines(
+      hDir.resolve("topics"),
+      topics.toVector.map(t => json(t.copy(provenance = t.provenance.copy(runId = hadoopRun))))
+    )
+    writeLines(
+      hDir.resolve("institutions"),
+      institutions.toVector.map(i =>
+        json(i.copy(provenance = i.provenance.copy(runId = hadoopRun)))
+      )
+    )
+    writeLines(hDir.resolve("work-topic-links"), topicLinkLines.toVector)
+    writeLines(hDir.resolve("enrichment"), enrichmentLines.toVector)
     Files.writeString(
       hDir.resolve("_run-manifest.json"),
       s"""{"runId":"$hadoopRun","datasetSnapshot":"$Snapshot"}"""
@@ -272,7 +394,8 @@ final class InputFixture {
     Files.writeString(hDir.resolve("_SUCCESS"), "")
 
     // ---- resolution run ----
-    val (identityLinks, identityDecisions) = identity(selected, erRun)
+    val (identityLinks, identityDecisions) =
+      identity(selected ++ works.filter(w => linkedCopies(w.name)).toVector, erRun)
     val (workLinks, workDecisions) = workIdentity(selected, erRun)
     val decisions = identityDecisions ++ workDecisions
     Files.createDirectories(eDir)
@@ -299,7 +422,7 @@ final class InputFixture {
         name,
         name.toLowerCase,
         None,
-        Map.empty,
+        mentionIds.getOrElse((w.name, i), Map.empty),
         None,
         prov(SchemaVersions.AuthorMention, w.source, w.sourceRecordId, run)
       )

@@ -84,6 +84,21 @@ object SchemaVersions {
   val CommunityMatchRecord: SchemaVersion = only("community-match-v1")
   val WindowSummaryRecord: SchemaVersion = only("window-summary-v1")
 
+  /** Phase 7 graph-edge record (`AffiliationModel`, P7-WO-01b): the AFFILIATED_WITH edge between a
+    * researcher and an institution. Kept out of `all`, like `resolution` and `analytics`, so the
+    * Hadoop producer versions and run IDs that fold `all` are unchanged; listed in `graphEdges`.
+    */
+  val AffiliationEdge: SchemaVersion = only("affiliation-edge-v1")
+
+  /** Phase 7 loader file layout (`NeptuneCsv`): the Neptune openCypher CSV column layout of every
+    * implemented node label and relationship type. It versions a FILE LAYOUT, not a JSON record: no
+    * record's `provenance.schemaVersion` carries it, so it is outside `all` (Hadoop run IDs are
+    * unchanged) and outside `allKnown`; it is listed in `fileLayouts`. A NEPTUNE CSV `LoadEntry`
+    * and a CSV `OutputTable` carry it as their `schemaVersion`. A change to any layout's columns,
+    * order, types, or ID rule is `neptune-opencypher-csv-v2`.
+    */
+  val NeptuneOpenCypherCsv: SchemaVersion = only("neptune-opencypher-csv-v1")
+
   /** Version of the configuration file format (`schemaVersion` at the root of a config file). */
   val Config: SchemaVersion = only("config-v1")
 
@@ -152,9 +167,22 @@ object SchemaVersions {
     WindowSummaryRecord
   )
 
+  /** Phase 7 graph-edge record contracts, kept apart from `all` for the same reason as `resolution`
+    * and `analytics`.
+    */
+  val graphEdges: Vector[SchemaVersion] = Vector(AffiliationEdge)
+
   /** Configuration document versions added after `config-v1` (which is in `all`). */
   val configDocuments: Vector[SchemaVersion] = Vector(SparkAnalyticsConfig)
 
-  /** Every known contract version: `all`, `resolution`, `analytics`, and `configDocuments`. */
-  val allKnown: Vector[SchemaVersion] = all ++ resolution ++ analytics ++ configDocuments
+  /** Loader file layouts (not records), accepted only as the `schemaVersion` of a load entry or an
+    * output table (`ManifestCheck.knownSchema`), never in a provenance.
+    */
+  val fileLayouts: Vector[SchemaVersion] = Vector(NeptuneOpenCypherCsv)
+
+  /** Every known record and configuration contract version: `all`, `resolution`, `analytics`,
+    * `graphEdges`, and `configDocuments`. File layouts are in `fileLayouts`, not here.
+    */
+  val allKnown: Vector[SchemaVersion] =
+    all ++ resolution ++ analytics ++ graphEdges ++ configDocuments
 }

@@ -694,9 +694,11 @@ class AnalyticsTablesSpec extends FunSuite with TestSupport {
     val m = loadManifest.copy(entries =
       loadManifest.entries :+ loadManifest.entries.last.copy(
         name = "edge-support",
+        paths = Vector("out/edge-support/window=2015-2026"),
         schemaVersion = SchemaVersions.EdgeSupportRecord.current
       ) :+ loadManifest.entries.last.copy(
         name = "rejected-integrity",
+        paths = Vector("out/rejected-integrity/window=2015-2026"),
         schemaVersion = SchemaVersions.DropRecord.current
       )
     )

@@ -1,0 +1,97 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 1 Scala source to /Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/scala-3.3.9/classes ...
+[info] done compiling
+01:12:48 WARN Utils: Your hostname, Kims-MacBook-Pro.local resolves to a loopback address: 127.0.0.1; using 10.0.0.90 instead (on interface en0)
+01:12:48 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+Test run [36morg.scholarchain.spark.LoaderEdgesSpec[0m started
+[91m==> X [0m[91morg.scholarchain.spark.LoaderEdgesSpec[0m.[91mAFFILIATED_WITH: graph-backed joins only; ungraphed, non-LINKED, F1, merged-away and copy mentions, ambiguous authors and unmatched or ambiguous institutions are dropped[0m [90m1.23s[0m munit.ComparisonFailException: modules/spark/src/test/scala/org/scholarchain/spark/LoaderEdgesSpec.scala:255
+254:      )
+[7m255:    )[0m
+256:    // every edge is a valid core record with the run's graph policy and its recomputed ID
+values are not the same
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+     _1 = "openalex:A069000000000",
+[92m+    _2 = "ror:000063q30",[0m
+[92m+    _3 = true,[0m
+[92m+    _4 = false,[0m
+[92m+    _5 = Vector([0m
+[92m+      2003[0m
+[92m+    ),[0m
+[92m+    _6 = "author-enrichment/openalex/A5000000004"[0m
+[92m+  ),[0m
+[92m+  Tuple6([0m
+[92m+    _1 = "openalex:A069000000000",[0m
+     _2 = "ror:0023y2x32",
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderEdgesSpec.$init$$$anonfun$2[0m[1m([0m[1mLoaderEdgesSpec.scala[0m:[1m255[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.spark.LoaderEdgesSpec[0m.[91mAFFILIATED_WITH join basis: CANONICAL_ID takes precedence; MENTION_MAPPING names the smallest graph mention, its link and its ACCEPTED decisions, with an AUTHORED row[0m [90m0.014s[0m munit.ComparisonFailException: modules/spark/src/test/scala/org/scholarchain/spark/LoaderEdgesSpec.scala:358
+357:      .foreach { e =>
+[7m358:        assertEquals(e.researcherJoin, Some(ResearcherJoin.CANONICAL_ID.wire), e)[0m
+359:        assertEquals((e.joinMentionId, e.joinLinkId, e.joinDecisionIds), (None, None, Vector()))
+AffiliationEdge(
+  edgeId = "ge-v1:bfb833e2ab72603f7307994fec4b6e98",
+  researcherId = "openalex:A069000000000",
+  institutionId = "ror:000063q30",
+  basis = AUTHOR_ENRICHMENT(),
+  source = Some(
+    value = OPENALEX()
+  ),
+  sourceAuthorId = Some(
+    value = "A5000000004"
+  ),
+  inAffiliationHistory = true,
+  lastKnown = false,
+  years = Vector(
+    2003
+  ),
+  policyVersion = "coauthor-v1",
+  provenance = Provenance(
+    schemaVersion = "affiliation-edge-v1",
+    sourceDataset = DERIVED(),
+    sourceVersion = "snapshot-fixture",
+    sourceRecordId = "author-enrichment/openalex/A5000000004",
+    inputPath = "/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/scholarchain-spark-loader-edges-13394666022954161175/hadoop/snapshot-fixture/run-234692bdf754db4874d23eb39ff55efe/enrichment,/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/scholarchain-spark-loader-edges-13394666022954161175/hadoop/snapshot-fixture/run-234692bdf754db4874d23eb39ff55efe/selected-works,/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/scholarchain-spark-loader-edges-13394666022954161175/hadoop/snapshot-fixture/run-234692bdf754db4874d23eb39ff55efe/author-papers,/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/scholarchain-spark-loader-edges-13394666022954161175/resolve/run-127f2f17d789d61172011d9f22cb2e3f/links/task=RESEARCHER_IDENTITY/canonical-links.jsonl,/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/scholarchain-spark-loader-edges-13394666022954161175/resolve/run-127f2f17d789d61172011d9f22cb2e3f/decisions,/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/scholarchain-spark-loader-edges-13394666022954161175/hadoop/snapshot-fixture/run-234692bdf754db4874d23eb39ff55efe/institutions",
+    ruleVersion = "spark-loader-edges/2",
+    runId = "run-cd83d5ecad13a34a74d9e01e0df46e63",
+    outputPath = None,
+    counters = Map(),
+    textHash = None
+  ),
+  researcherJoin = Some(
+    value = "MENTION_MAPPING"
+  ),
+  joinMentionId = Some(
+    value = "am-v1:555034d2727df497d3a6c67b72a391a5"
+  ),
+  joinLinkId = Some(
+    value = "cl-v1:35cba23010f354774c82ed1fc5fb5f49"
+  ),
+  joinDecisionIds = Vector(
+    "rd-v1:79eaa03f3b12ed813d55556f086ee9ab"
+  )
+)
+[1m=> Obtained[0m
+Some(
+  value = "MENTION_MAPPING"
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+ Some(
+[91m-  value = "CANONICAL_ID"[0m
+[92m+  value = "MENTION_MAPPING"[0m
+ )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderEdgesSpec.$init$$$anonfun$3$$anonfun$2[0m[1m([0m[1mLoaderEdgesSpec.scala[0m:[1m358[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderEdgesSpec.$init$$$anonfun$3[0m[1m([0m[1mLoaderEdgesSpec.scala[0m:[1m357[0m[1m)[0m
+[32morg.scholarchain.spark.LoaderEdgesSpec[0m: finished [90m4.668s[0m
+Test run [36morg.scholarchain.spark.LoaderEdgesSpec[0m finished: [91m2 failed[0m, 0 ignored, 10 total [90m4.674s[0m
+[error] Failed: Total 10, Failed 2, Errors 0, Passed 8
+[error] Failed tests:
+[error] 	org.scholarchain.spark.LoaderEdgesSpec
+[error] (sparkAnalytics / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 8 s, completed Nov 12, 2026, 1:12:53 AM
+SBT_EXIT=1

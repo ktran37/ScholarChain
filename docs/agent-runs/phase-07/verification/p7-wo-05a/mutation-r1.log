@@ -1,0 +1,22 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 1 Scala source to /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage-api/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.storage.api.StorageApiSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.api.StorageApiSpec[0m.[91mlong text is refused in vector metadata; declared short values pass[0m [90m0.008s[0m munit.FailException: modules/storage-api/src/test/scala/org/scholarchain/storage/api/StorageApiSpec.scala:286 assertion failed
+285:        .exists(_.isInstanceOf[StorageError.LimitExceeded])
+[7m286:    )[0m
+287:    assert(
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.api.StorageApiSpec.$init$$$anonfun$11[0m[1m([0m[1mStorageApiSpec.scala[0m:[1m286[0m[1m)[0m
+[32morg.scholarchain.storage.api.StorageApiSpec[0m: finished [90m0.072s[0m
+Test run [36morg.scholarchain.storage.api.StorageApiSpec[0m finished: [91m1 failed[0m, 0 ignored, 13 total [90m0.081s[0m
+[error] Failed: Total 13, Failed 1, Errors 0, Passed 12
+[error] Failed tests:
+[error] 	org.scholarchain.storage.api.StorageApiSpec
+[error] (storageApi / Test / test) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 2 s, completed Nov 12, 2026, 2:43:35 AM
+SBT_EXIT=1

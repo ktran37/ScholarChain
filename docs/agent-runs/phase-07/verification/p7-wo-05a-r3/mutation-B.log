@@ -1,0 +1,3017 @@
+--- /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage/target/p7-wo-05a-r3/baseline/modules/storage/src/main/scala/org/scholarchain/storage/load/RunLedger.scala	2026-11-12 04:37:34
++++ modules/storage/src/main/scala/org/scholarchain/storage/load/RunLedger.scala	2026-11-12 04:40:36
+@@ -160,7 +160,7 @@
+         Left(LoadRefusal(RefusalCode.RUN_MISMATCH, "RunLedger", "the run step is COMPLETED"))
+       case Some(old)
+           if old.leaseOwner.exists(_ != owner) &&
+-            old.leaseExpiresAt.exists(_ > clock().getEpochSecond) =>
++            old.leaseExpiresAt.exists(_ => false) =>
+         Left(
+           elsewhere(
+             runId,
+--- /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage/target/p7-wo-05a-r3/baseline/modules/storage/src/main/scala/org/scholarchain/storage/load/RunLoader.scala	2026-11-12 04:37:34
++++ modules/storage/src/main/scala/org/scholarchain/storage/load/RunLoader.scala	2026-11-12 04:40:55
+@@ -534,7 +534,7 @@
+             )
+           case Right(prior) =>
+             val attempt = prior.map(_.version).getOrElse(0L)
+-            orderGuard(m).flatMap(_ => plan(location, m, inputs)) match {
++            plan(location, m, inputs) match {
+               case Left(r)  => refused(runId, Some(m), r, attempt)
+               case Right(p) =>
+                 ledger.acquire(
+@@ -709,7 +709,7 @@
+                     .fold(
+                       e => KindOutcome.Failed(s"ledger: ${e.message}"),
+                       _ =>
+-                        if (resubmitted)
++                        if (true)
+                           KindOutcome.Failed(s"load $id FAILED after a resubmission: $errors")
+                         else submit(LoadMode.RESUME, s"resubmitted after load $id FAILED: $errors")
+                     )
+@@ -727,12 +727,12 @@
+       case Right(Some(e)) if e.contentHash == set.setHash && e.loadId.isDefined =>
+         e.status match {
+           case RunLedger.Loaded    => KindOutcome.Loaded(e.loadId, before = true)
+-          case RunLedger.Submitted => poll(e.loadId.get, resubmitted = false, "")
++          case RunLedger.Submitted => KindOutcome.Loaded(e.loadId, before = true)
+           case RunLedger.Failed    =>
+             submit(LoadMode.RESUME, s"resubmitted after load ${e.loadId.get} FAILED")
+           case _ => submit(LoadMode.NEW, "")
+         }
+-      case Right(_) => submit(LoadMode.NEW, "")
++      case Right(_) => submit(LoadMode.AUTO, "")
+     }
+     (outcome, submitted)
+   }
+@@ -758,7 +758,7 @@
+     var lease = acquired
+     var leaseLost: Option[LoadRefusal] = None
+     def hold(): Boolean =
+-      leaseLost.isEmpty && (ledger.renew(lease, settings.leaseSeconds) match {
++      true || (ledger.renew(lease, settings.leaseSeconds) match {
+         case Right(e) => lease = e; true
+         case Left(r)  => leaseLost = Some(r); false
+       })
+@@ -1040,7 +1040,7 @@
+         else {
+           // Finding 7: the report and its registry record are stored BEFORE the run is COMPLETED.
+           val done = result(RunStatus.COMPLETED, lease.version + 1, None)
+-          register(m, done) match {
++          register(m, done).orElse(Right(())) match {
+             case Left(why) => partial(Some(s"report not stored: $why"))
+             case Right(_)  =>
+               ledger.release(lease, RunLedger.Completed, "") match {
+--- /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage/target/p7-wo-05a-r3/baseline/modules/storage/src/main/scala/org/scholarchain/storage/load/TableWriter.scala	2026-11-12 04:37:34
++++ modules/storage/src/main/scala/org/scholarchain/storage/load/TableWriter.scala	2026-11-12 04:40:37
+@@ -79,7 +79,7 @@
+           withUnprocessed[ItemKey, BatchGetResult](
+             chunk,
+             ks => store.batchGet(physical, ks),
+-            _.unprocessed
++            _ => Vector.empty
+           )
+         results.flatMap(_.items).foreach(it => existing.update(keyOf(table, it), it))
+         // Keys never answered are unknown and not written: a permanent read error is READ_FAILED
+--- /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage/target/p7-wo-05a-r3/baseline/modules/storage/src/main/scala/org/scholarchain/storage/load/VectorLoad.scala	2026-11-12 04:37:34
++++ modules/storage/src/main/scala/org/scholarchain/storage/load/VectorLoad.scala	2026-11-12 04:40:36
+@@ -155,7 +155,7 @@
+       sleeper: Sleeper
+   ): (Either[(RejectReason, String), Vector[Float]], Int) = {
+     val (result, attempts, _) =
+-      Retry.runWith(settings.retry, sleeper)((e: EmbedError) => e.retryable)(embedder.embed(text))
++      Retry.runWith(settings.retry, sleeper)((e: EmbedError) => false)(embedder.embed(text))
+     val mapped = result.left.map {
+       case EmbedError.InvalidInput(d) => (RejectReason.EMBEDDING_INPUT_INVALID, d)
+       case EmbedError.Transient(d)    =>
+==== sbt storageApi/test storage/test
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+Test run [36morg.scholarchain.storage.api.StorageApiSpec[0m started
+[32morg.scholarchain.storage.api.StorageApiSpec[0m: finished [90m0.069s[0m
+Test run [36morg.scholarchain.storage.api.StorageApiSpec[0m finished: 0 failed, 0 ignored, 16 total [90m0.077s[0m
+[info] Passed: Total 16, Failed 0, Errors 0, Passed 16
+[success] Total time: 1 s, completed Nov 12, 2026, 4:40:58 AM
+[info] compiling 12 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.storage.load.RefusalSpec[0m started
+[32morg.scholarchain.storage.load.RefusalSpec[0m: finished [90m2.008s[0m
+Test run [36morg.scholarchain.storage.load.RefusalSpec[0m finished: 0 failed, 0 ignored, 23 total [90m2.016s[0m
+Test run [36morg.scholarchain.storage.load.DynamoLoadSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.DynamoLoadSpec[0m.[91ma run with a failed table is PARTIAL, records the rejections, and a later load resumes it[0m [90m0.208s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/DynamoLoadSpec.scala:230
+229:    // Neptune phase (both sets already LOADED, nothing submitted) and before coreness, the release.
+[7m230:    assertEquals(g.mutations - before, 207 + 5)[0m
+231:    assertEquals(healed.graph.requests.size, 2, "no Neptune load submitted again")
+values are not the same
+[1m=> Obtained[0m
+210
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-212[0m
+[92m+210[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.DynamoLoadSpec.$init$$$anonfun$11[0m[1m([0m[1mDynamoLoadSpec.scala[0m:[1m230[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.DynamoLoadSpec[0m.[91ma BatchGetItem answer above 16 MB comes back partly as UnprocessedKeys and is retried[0m [90m0.07s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/DynamoLoadSpec.scala:310
+309:    val w2 = TableWriter.write(f.tables, name, table, big, RetryPolicy.Default, s)
+[7m310:    assertEquals((w2.unchanged, w2.written, w2.rejected.size), (60L, 0L, 0))[0m
+311:    // 60 items of about 390 KB (23 MB): the first call answers what fits in 16 MB, the retry the
+values are not the same
+[1m=> Obtained[0m
+Tuple3(
+  _1 = 41,
+  _2 = 19,
+  _3 = 0
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+ Tuple3(
+[91m-  _1 = 60,[0m
+[91m-  _2 = 0,[0m
+[92m+  _1 = 41,[0m
+[92m+  _2 = 19,[0m
+   _3 = 0
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.DynamoLoadSpec.$init$$$anonfun$14[0m[1m([0m[1mDynamoLoadSpec.scala[0m:[1m310[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.DynamoLoadSpec[0m.[91munanswered keys after the last attempt are UNPROCESSED_AFTER_RETRIES, never written[0m [90m0.002s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/DynamoLoadSpec.scala:327
+326:    val w = TableWriter.write(f.tables, name, table, items(5), p, new RecordingSleeper)
+[7m327:    assertEquals(w.written, 2L)[0m
+328:    assertEquals(w.rejected.map(_._2).distinct, Vector(RejectReason.UNPROCESSED_AFTER_RETRIES))
+values are not the same
+[1m=> Obtained[0m
+5
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-2[0m
+[92m+5[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.DynamoLoadSpec.$init$$$anonfun$15[0m[1m([0m[1mDynamoLoadSpec.scala[0m:[1m327[0m[1m)[0m
+[32morg.scholarchain.storage.load.DynamoLoadSpec[0m: finished [90m0.587s[0m
+Test run [36morg.scholarchain.storage.load.DynamoLoadSpec[0m finished: [91m3 failed[0m, 0 ignored, 17 total [90m0.587s[0m
+Test run [36morg.scholarchain.storage.load.PortContractSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.PortContractSpec[0m.[91mRunLedger lease: one holder; another loader is refused until the lease expires[0m [90m0.001s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/PortContractSpec.scala:155
+154:    val held = l.acquire(RunId, "sha256:m", "loader-b", 600)
+[7m155:    assertEquals(held.left.map(_.code), Left(RefusalCode.LOAD_IN_PROGRESS_ELSEWHERE))[0m
+156:    // The holder renews; b still waits.
+values are not the same
+[1m=> Obtained[0m
+Right(
+  value = LedgerEntry(
+    runId = "run-9e35908d2405e70f02d7e11b7fb56137",
+    step = "run",
+    status = "STARTED",
+    version = 2,
+    contentHash = "sha256:m",
+    detail = "-",
+    loadId = None,
+    leaseOwner = Some(
+      value = "loader-b"
+    ),
+    leaseExpiresAt = Some(
+      value = 1794442200
+    )
+  )
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Left([0m
+[91m-  value = LOAD_IN_PROGRESS_ELSEWHERE()[0m
+[92m+Right([0m
+[92m+  value = LedgerEntry([0m
+[92m+    runId = "run-9e35908d2405e70f02d7e11b7fb56137",[0m
+[92m+    step = "run",[0m
+[92m+    status = "STARTED",[0m
+[92m+    version = 2,[0m
+[92m+    contentHash = "sha256:m",[0m
+[92m+    detail = "-",[0m
+[92m+    loadId = None,[0m
+[92m+    leaseOwner = Some([0m
+[92m+      value = "loader-b"[0m
+[92m+    ),[0m
+[92m+    leaseExpiresAt = Some([0m
+[92m+      value = 1794442200[0m
+[92m+    )[0m
+[92m+  )[0m
+ )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.PortContractSpec.$init$$$anonfun$6[0m[1m([0m[1mPortContractSpec.scala[0m:[1m155[0m[1m)[0m
+[32morg.scholarchain.storage.load.PortContractSpec[0m: finished [90m0.024s[0m
+Test run [36morg.scholarchain.storage.load.PortContractSpec[0m finished: [91m1 failed[0m, 0 ignored, 13 total [90m0.024s[0m
+Test run [36morg.scholarchain.storage.load.NeptuneStatusSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.NeptuneStatusSpec[0m.[91ma submitted load is not complete: IN_PROGRESS keeps the run PARTIAL and unregistered[0m [90m0.189s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/NeptuneStatusSpec.scala:38
+37:    val r2 = loader(f).load(location, fullInputs)
+[7m38:    assertEquals(r2.status, RunStatus.PARTIAL)[0m
+39:    assertEquals(f.graph.requests.size, 2)
+values are not the same
+[1m=> Obtained[0m
+COMPLETED()
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-PARTIAL()[0m
+[92m+COMPLETED()[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.NeptuneStatusSpec.$init$$$anonfun$1[0m[1m([0m[1mNeptuneStatusSpec.scala[0m:[1m38[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.NeptuneStatusSpec[0m.[91ma FAILED load reopens the step and is resubmitted with RESUME on the same folder[0m [90m0.104s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/NeptuneStatusSpec.scala:56
+55:    val r = loader(f).load(location, fullInputs)
+[7m56:    assertEquals(r.status, RunStatus.COMPLETED, neptuneEntries(r).toString)[0m
+57:    val modes = f.graph.requests.map(q => (q.source.contains("/nodes/"), q.mode))
+Vector(EntryReport(NEPTUNE,Researcher,CSV,neptune-opencypher-csv-v1,FAILED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02b/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/neptune/Researcher),1,3,205,1,0,0,0,0,0,s3://test-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/nodes/f3c3c4cfb6f182ec/,load load-0001 FAILED after a resubmission: LOAD_FAILED), EntryReport(NEPTUNE,Work,CSV,neptune-opencypher-csv-v1,FAILED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02b/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/neptune/Work),1,3,86,1,0,0,0,0,0,s3://test-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/nodes/f3c3c4cfb6f182ec/,load load-0001 FAILED after a resubmission: LOAD_FAILED), EntryReport(NEPTUNE,Venue,CSV,neptune-opencypher-csv-v1,FAILED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02b/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/neptune/Venue),1,3,33,1,0,0,0,0,0,s3://test-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/nodes/f3c3c4cfb6f182ec/,load load-0001 FAILED after a resubmission: LOAD_FAILED), EntryReport(NEPTUNE,Topic,CSV,neptune-opencypher-csv-v1,FAILED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02b/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/neptune/Topic),1,3,101,1,0,0,0,0,0,s3://test-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/nodes/f3c3c4cfb6f182ec/,load load-0001 FAILED after a resubmission: LOAD_FAILED), EntryReport(NEPTUNE,Institution,CSV,neptune-opencypher-csv-v1,FAILED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02b/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/neptune/Institution),1,3,239,1,0,0,0,0,0,s3://test-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/nodes/f3c3c4cfb6f182ec/,load load-0001 FAILED after a resubmission: LOAD_FAILED), EntryReport(NEPTUNE,AUTHORED,CSV,neptune-opencypher-csv-v1,FAILED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02b/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/neptune/AUTHORED),1,3,220,1,0,0,0,0,0,s3://test-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/relationships/fc4f4eaa259cb1dd/,not submitted: the nodes load is not complete (load load-0001 FAILED after a resubmission: LOAD_FAILED)), EntryReport(NEPTUNE,PUBLISHED_IN,CSV,neptune-opencypher-csv-v1,FAILED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02b/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/neptune/PUBLISHED_IN),1,3,68,1,0,0,0,0,0,s3://test-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/relationships/fc4f4eaa259cb1dd/,not submitted: the nodes load is not complete (load load-0001 FAILED after a resubmission: LOAD_FAILED)), EntryReport(NEPTUNE,COAUTHORED_WITH,CSV,neptune-opencypher-csv-v1,FAILED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02b/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/neptune/COAUTHORED_WITH),1,3,360,1,0,0,0,0,0,s3://test-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/relationships/fc4f4eaa259cb1dd/,not submitted: the nodes load is not complete (load load-0001 FAILED after a resubmission: LOAD_FAILED)), EntryReport(NEPTUNE,HAS_TOPIC,CSV,neptune-opencypher-csv-v1,FAILED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02b/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/neptune/HAS_TOPIC),1,3,120,1,0,0,0,0,0,s3://test-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/relationships/fc4f4eaa259cb1dd/,not submitted: the nodes load is not complete (load load-0001 FAILED after a resubmission: LOAD_FAILED)), EntryReport(NEPTUNE,AFFILIATED_WITH,CSV,neptune-opencypher-csv-v1,FAILED,Vector(/Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/p7-wo-02b/sample-run/run-9e35908d2405e70f02d7e11b7fb56137/neptune/AFFILIATED_WITH),1,3,50,1,0,0,0,0,0,s3://test-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/relationships/fc4f4eaa259cb1dd/,not submitted: the nodes load is not complete (load load-0001 FAILED after a resubmission: LOAD_FAILED)))
+[1m=> Obtained[0m
+PARTIAL()
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-COMPLETED()[0m
+[92m+PARTIAL()[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.NeptuneStatusSpec.$init$$$anonfun$2[0m[1m([0m[1mNeptuneStatusSpec.scala[0m:[1m56[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.NeptuneStatusSpec[0m.[91ma load that fails again stays FAILED; the relationships wait; the next pass resumes[0m [90m0.102s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/NeptuneStatusSpec.scala:84
+83:    )
+[7m84:    assertEquals(f.graph.requests.size, 2, "the relationships load is not submitted")[0m
+85:    assertEquals(step(f, "nodes"), Some("FAILED"))
+the relationships load is not submitted
+[1m=> Obtained[0m
+1
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-2[0m
+[92m+1[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.NeptuneStatusSpec.$init$$$anonfun$3[0m[1m([0m[1mNeptuneStatusSpec.scala[0m:[1m84[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.NeptuneStatusSpec[0m.[91mfinding 2: adding a staged table stages a new folder, loaded with NEW[0m [90m0.174s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/NeptuneStatusSpec.scala:112
+111:    assertNotEquals(q.source, s1)
+[7m112:    assertEquals(q.mode, LoadMode.NEW)[0m
+113:    assert(
+values are not the same
+[1m=> Obtained[0m
+AUTO()
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-NEW()[0m
+[92m+AUTO()[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.NeptuneStatusSpec.$init$$$anonfun$4[0m[1m([0m[1mNeptuneStatusSpec.scala[0m:[1m112[0m[1m)[0m
+[32morg.scholarchain.storage.load.NeptuneStatusSpec[0m: finished [90m0.866s[0m
+Test run [36morg.scholarchain.storage.load.NeptuneStatusSpec[0m finished: [91m4 failed[0m, 0 ignored, 7 total [90m0.866s[0m
+Test run [36morg.scholarchain.storage.load.VectorLoadSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.VectorLoadSpec[0m.[91ma transient embedder error is retried with backoff and then succeeds[0m [90m0.039s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/VectorLoadSpec.scala:137
+136:    val b = build(lines(1), e, sleeper = s)
+[7m137:    assertEquals(b.rejected, Vector.empty)[0m
+138:    assertEquals(b.candidates.size, 1)
+values are not the same
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Nil[0m
+[92m+Vector([0m
+[92m+  VectorRejection([0m
+[92m+    line = JsonLine([0m
+[92m+      file = DataFile([0m
+[92m+        relativeName = "part-00000.jsonl",[0m
+[92m+        key = ObjectKey([0m
+[92m+          bucket = "test-graph",[0m
+[92m+          key = "jsonl/semantic-summaries/part-00000.jsonl"[0m
+[92m+        ),[0m
+[92m+        bytes = Array([0m
+[92m+          123,[0m
+[92m+          34,[0m
+[92m+          115,[0m
+[92m+          117,[0m
+[92m+          109,[0m
+[92m+          109,[0m
+[92m+          97,[0m
+[92m+          114,[0m
+[92m+          121,[0m
+[92m+          73,[0m
+[92m+          100,[0m
+[92m+          34,[0m
+[92m+          58,[0m
+[92m+          34,[0m
+[92m+          115,[0m
+[92m+          117,[0m
+[92m+          109,[0m
+[92m+          45,[0m
+[92m+          118,[0m
+[92m+          49,[0m
+[92m+          58,[0m
+[92m+          48,[0m
+[92m+          48,[0m
+[92m+          56,[0m
+[92m+          98,[0m
+[92m+          102,[0m
+[92m+          52,[0m
+[92m+          98,[0m
+[92m+          51,[0m
+[92m+          48,[0m
+[92m+          57,[0m
+[92m+          53,[0m
+[92m+          100,[0m
+[92m+          98,[0m
+[92m+          56,[0m
+[92m+          57,[0m
+[92m+          99,[0m
+[92m+          54,[0m
+[92m+          97,[0m
+[92m+          51,[0m
+[92m+          54,[0m
+[92m+          52,[0m
+[92m+          52,[0m
+[92m+          50,[0m
+[92m+          48,[0m
+[92m+          52,[0m
+[92m+          57,[0m
+[92m+          98,[0m
+[92m+          48,[0m
+[92m+          55,[0m
+[92m+          102,[0m
+[92m+          52,[0m
+[92m+          99,[0m
+[92m+          34,[0m
+[92m+          44,[0m
+[92m+          34,[0m
+[92m+          107,[0m
+[92m+          105,[0m
+[92m+          110,[0m
+[92m+          100,[0m
+[92m+          34,[0m
+[92m+          58,[0m
+[92m+          34,[0m
+[92m+          82,[0m
+[92m+          69,[0m
+[92m+          83,[0m
+[92m+          69,[0m
+[92m+          65,[0m
+[92m+          82,[0m
+[92m+          67,[0m
+[92m+          72,[0m
+[92m+          69,[0m
+[92m+          82,[0m
+[92m+          95,[0m
+[92m+          80,[0m
+[92m+          82,[0m
+[92m+          79,[0m
+[92m+          70,[0m
+[92m+          73,[0m
+[92m+          76,[0m
+[92m+          69,[0m
+[92m+          34,[0m
+[92m+          44,[0m
+[92m+          34,[0m
+[92m+          116,[0m
+[92m+          101,[0m
+[92m+          109,[0m
+[92m+          112,[0m
+[92m+          108,[0m
+[92m+          97,[0m
+[92m+          116,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...,[0m
+[92m+          ...[0m
+[92m+        ),[0m
+[92m+        sha256 = ...[0m
+[92m+      ),[0m
+[92m+      number = ...,[0m
+[92m+      text = ...[0m
+[92m+    ),[0m
+[92m+    key = ...,[0m
+[92m+    index = ...,[0m
+[92m+    reason = ...,[0m
+[92m+    detail = ...[0m
+[92m+  )[0m
+[92m+)[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.VectorLoadSpec.$init$$$anonfun$8[0m[1m([0m[1mVectorLoadSpec.scala[0m:[1m137[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.VectorLoadSpec[0m.[91membedder failures are EMBEDDING_FAILED (entry stays open); invalid input is input[0m [90m0.003s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/VectorLoadSpec.scala:146
+145:    assertEquals(b1.rejected.map(_.reason), Vector(RejectReason.EMBEDDING_FAILED))
+[7m146:    assertEquals(always.calls, RetryPolicy.Default.maxAttempts)[0m
+147:    val down = new Scripted(_ => Left(EmbedError.Unavailable("model not available")))
+values are not the same
+[1m=> Obtained[0m
+1
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-5[0m
+[92m+1[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.VectorLoadSpec.$init$$$anonfun$9[0m[1m([0m[1mVectorLoadSpec.scala[0m:[1m146[0m[1m)[0m
+[32morg.scholarchain.storage.load.VectorLoadSpec[0m: finished [90m0.725s[0m
+Test run [36morg.scholarchain.storage.load.VectorLoadSpec[0m finished: [91m2 failed[0m, 0 ignored, 18 total [90m0.726s[0m
+Test run [36morg.scholarchain.storage.load.LoadGuardSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.LoadGuardSpec[0m.[91ma run leased by another loader is refused with nothing written; after expiry it loads[0m [90m0.101s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/LoadGuardSpec.scala:39
+38:    val r = loader(f).load(location, fullInputs)
+[7m39:    assertEquals(r.status, RunStatus.REFUSED)[0m
+40:    assert(r.refusal.exists(_.startsWith("LOAD_IN_PROGRESS_ELSEWHERE")), r.refusal)
+values are not the same
+[1m=> Obtained[0m
+COMPLETED()
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-REFUSED()[0m
+[92m+COMPLETED()[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.LoadGuardSpec.$init$$$anonfun$1[0m[1m([0m[1mLoadGuardSpec.scala[0m:[1m39[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.LoadGuardSpec[0m.[91ma lease lost during the load stops every later write and never completes the run[0m [90m0.108s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/LoadGuardSpec.scala:73
+72:    assert(r.refusal.exists(_.startsWith("LEASE_LOST")), r.refusal)
+[7m73:    Tables.loaderTables.foreach(t => assertEquals(f.tables.items(physical(t)), Vector.empty, t.id))[0m
+74:    assertEquals(f.vectors.mutations, 0)
+researcher-metrics
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Nil[0m
+[92m+Vector([0m
+[92m+  Item([0m
+[92m+    attributes = HashMap([0m
+[92m+      "researcherId" -> S([0m
+[92m+        value = "openalex:A5000726329"[0m
+[92m+      ),[0m
+[92m+      "runKey" -> S([0m
+[92m+        value = "run-9e35908d2405e70f02d7e11b7fb56137#1960-1995"[0m
+[92m+      ),[0m
+[92m+      "schemaVersion" -> S([0m
+[92m+        value = "researcher-metrics-v1"[0m
+[92m+      ),[0m
+[92m+      "runId" -> S([0m
+[92m+        value = "run-9e35908d2405e70f02d7e11b7fb56137"[0m
+[92m+      ),[0m
+[92m+      "record" -> S([0m
+[92m+        value = "{\"researcherId\":\"openalex:A5000726329\",\"publicationCount\":1,\"distinctCoauthorCount\":1,\"totalCoauthorOccurrences\":1,\"averageCoauthorsPerPaper\":1,\"maximumCoauthorsOnOnePaper\":1,\"maximumTeamWorkIds\":[\"doi:10.1145/800139.804546\"],\"weightedDegree\":1,\"componentId\":\"comp-v1:e1fb5cd6b3f969b42f33f3685348b0da\",\"componentSize\":2,\"communityId\":\"comm-v1:ed0cdc393d2b3100b2c48794543e3bd2\",\"bridgeScore\":0,\"bridgeAlgorithm\":\"participation-coefficient/1\",\"coreness\":1,\"windowStartYear\":1960,\"windowEndYear\":1995,\"metricVersion\":\"collaboration-metrics/1\",\"provenance\":{\"schemaVersion\":\"researcher-metrics-v1\",\"sourceDataset\":\"derived\",\"sourceVersion\":\"snapshot-2026-11-05\",\"sourceRecordId\":\"openalex:A5000726329@1960-1995\",\"inputPath\":\"authored,coauthor-edges,components\",\"ruleVersion\":\"spark-collaboration-stats/1\",\"runId\":\"run-9e35908d2405e70f02d7e11b7fb56137\",\"outputPath\":null,\"counters\":{\"maximumTeamWorkCount\":1},\"textHash\":null}}"[0m
+[92m+      ),[0m
+[92m+      "contentHash" -> S([0m
+[92m+        value = "sha256:4c29ef9761112f822572397654b41d6b7d908c07a8278576e4fccff666259fd2"[0m
+[92m+      )[0m
+[92m+    )[0m
+[92m+  ),[0m
+[92m+  Item([0m
+[92m+    attributes = HashMap([0m
+[92m+      "researcherId" -> S([0m
+[92m+        value = "openalex:A5007195763"[0m
+[92m+      ),[0m
+[92m+      "runKey" -> S([0m
+[92m+        value = "run-9e35908d2405e70f02d7e11b7fb56137#1996-2009"[0m
+[92m+      ),[0m
+[92m+      "schemaVersion" -> S([0m
+[92m+        value = "researcher-metrics-v1"[0m
+[92m+      ),[0m
+[92m+      "runId" -> S([0m
+[92m+        value = "run-9e35908d2405e70f02d7e11b7fb56137"[0m
+[92m+      ),[0m
+[92m+      "record" -> S([0m
+[92m+        value = "{\"researcherId\":\"openalex:A5007195763\",\"publicationCount\":2,\"distinctCoauthorCount\":5,\"totalCoauthorOccurrences\":8,\"averageCoauthorsPerPaper\":4,\"maximumCoauthorsOnOnePaper\":4,\"maximumTeamWorkIds\":[\"doi:10.1109/dac.1999.782107\",\"doi:10.1145/309847.310045\"],\"weightedDegree\":8,\"componentId\":\"comp-v1:81a80b501bead7fcc389606ed79e66c4\",\"componentSize\":6,\"communityId\":\"comm-v1:c2f7fef269afbd2ff56d2cb9b754b999\",\"bridgeScore\":0,\"bridgeAlgorithm\":\"participation-coefficient/1\",\"coreness\":4,\"windowStartYear\":1996,\"windowEndYear\":2009,\"metricVersion\":\"collaboration-metrics/1\",\"provenance\":{\"schemaVersion\":\"researcher-metrics-v1\",\"sourceDataset\":\"derived\",\"sourceVersion\":\"snapshot-2026-11-05\",\"sourceRecordId\":\"openalex:A5007195763@1996-2009\",\"inputPath\":\"authored,coauthor-edges,components\",\"ruleVersion\":\"spark-collaboration-stats/1\",\"runId\":\"run-9e35908d2405e70f02d7e11b7fb56137\",\"outputPath\":null,\"counters\":{\"maximumTeamWorkCount\":2},\"textHash\":null}}"[0m
+[92m+      ),[0m
+[92m+      "contentHash" -> S([0m
+[92m+        value = "sha256:645dccd6d6df599f348e8db8aed672fef47b480dcd537d1b28321b6d9875ef17"[0m
+[92m+      )[0m
+[92m+    )[0m
+[92m+  ),[0m
+[92m+  Item([0m
+[92m+    attributes = HashMap([0m
+[92m+      "researcherId" -> S([0m
+[92m+        value = "openalex:A5020133642"[0m
+[92m+      ),[0m
+[92m+      "runKey" -> S([0m
+[92m+        value = "run-9e35908d2405e70f02d7e11b7fb56137#1996-2009"[0m
+[92m+      ),[0m
+[92m+      "schemaVersion" -> S([0m
+[92m+        value = "researcher-metrics-v1"[0m
+[92m+      ),[0m
+[92m+      "runId" -> S([0m
+[92m+        value = "run-9e35908d2405e70f02d7e11b7fb56137"[0m
+[92m+      ),[0m
+[92m+      "record" -> S([0m
+[92m+        value = "{\"researcherId\":\"openalex:A5020133642\",\"publicationCount\":1,\"distinctCoauthorCount\":1,\"totalCoauthorOccurrences\":1,\"averageCoauthorsPerPaper\":1,\"maximumCoauthorsOnOnePaper\":1,\"maximumTeamWorkIds\":[\"doi:10.1145/775832.776046\"],\"weightedDegree\":1,\"componentId\":\"comp-v1:b5b0fa1d5c71cb0a1df9af11d190fff8\",\"componentSize\":2,\"communityId\":\"comm-v1:8aed1975ae23b1d9e3c276510100a122\",\"bridgeScore\":0,\"bridgeAlgorithm\":\"participation-coefficient/1\",\"coreness\":1,\"windowStartYear\":1996,\"windowEndYear\":2009,\"metricVersion\":\"collaboration-metrics/1\",\"provenance\":{\"schemaVersion\":\"researcher-metrics-v1\",\"sourceDataset\":\"derived\",\"sourceVersion\":\"snapshot-2026-11-05\",\"sourceRecordId\":\"openalex:A5020133642@1996-2009\",\"inputPath\":\"authored,coauthor-edges,components\",\"ruleVersion\":\"spark-collaboration-stats/1\",\"runId\":\"run-9e35908d2405e70f02d7e11b7fb56137\",\"outputPath\":null,\"counters\":{\"maximumTeamWorkCount\":1},\"textHash\":null}}"[0m
+[92m+      ),[0m
+[92m+      "contentHash" -> S([0m
+[92m+        value = "sha256:92d8b646d80f927697460f6d678e9711f8f55a2cbe1188b2278842cec3641f9c"[0m
+[92m+      )[0m
+[92m+    )[0m
+[92m+  ),[0m
+[92m+  Item([0m
+[92m+    attributes = HashMap([0m
+[92m+      "researcherId" -> S([0m
+[92m+        value = "openalex:A5026252830"[0m
+[92m+      ),[0m
+[92m+      "runKey" -> S([0m
+[92m+        value = "run-9e35908d2405e70f02d7e11b7fb56137#2010-2029"[0m
+[92m+      ),[0m
+[92m+      "schemaVersion" -> S([0m
+[92m+        value = "researcher-metrics-v1"[0m
+[92m+      ),[0m
+[92m+      "runId" -> S([0m
+[92m+        value = "run-9e35908d2405e70f02d7e11b7fb56137"[0m
+[92m+      ),[0m
+[92m+      "record" -> S([0m
+[92m+        value = "{\"researcherId\":\"openalex:A5026252830\",\"publicationCount\":1,\"distinctCoauthorCount\":5,\"totalCoauthorOccurrences\":5,\"averageCoauthorsPerPaper\":5,\"maximumCoauthorsOnOnePaper\":5,\"maximumTeamWorkIds\":[\"doi:10.1109/dac18072.2020.9218559\"],\"weightedDegree\":5,\"componentId\":\"comp-v1:28a17a9628c41e5048b8748217cd3634\",\"componentSize\":6,\"communityId\":\"comm-v1:f79593bd34b3a11966f50974f2a9af19\",\"bridgeScore\":0,\"bridgeAlgorithm\":\"participation-coefficient/1\",\"coreness\":5,\"windowStartYear\":2010,\"windowEndYear\":2029,\"metricVersion\":\"collaboration-metrics/1\",\"provenance\":{\"schemaVersion\":\"researcher-metrics-v1\",\"sourceDataset\":\"derived\",\"sourceVersion\":\"snapshot-2026-11-05\",\"sourceRecordId\":\"openalex:A5026252830@2010-2029\",\"inputPath\":\"authored,coauthor-edges,components\",\"ruleVersion\":\"spark-collaboration-stats/1\",\"runId\":\"run-9e35908d2405e70f02d7e11b7fb56137\",\"outputPath\":null,\"counters\":{\"maximumTeamWorkCount\":1},\"textHash\":null}}"[0m
+[92m+      ),[0m
+[92m+      "contentHash" -> S([0m
+[92m+        value = "sha256:14f07f3a520b808714060a9b88f49679127769426dedddbfcab59cb04aefe8c6"[0m
+[92m+      )[0m
+[92m+    )[0m
+[92m+  ),[0m
+[92m+  Item([0m
+[92m+    attributes = HashMap([0m
+[92m+      "researcherId" -> S([0m
+[92m+        value = "openalex:A5026975930"[0m
+[92m+      ),[0m
+[92m+      "runKey" -> S([0m
+[92m+        value = "run-9e35908d2405e70f02d7e11b7fb56137#2010-2029"[0m
+[92m+      ),[0m
+[92m+      "schemaVersion" -> S([0m
+[92m+        value = "researcher-metrics-v1"[0m
+[92m+      ),[0m
+[92m+      "runId" -> S([0m
+[92m+        value = "run-9e35908d2405e70f02d7e11b7fb56137"[0m
+[92m+      ),[0m
+[92m+      "record" -> S([0m
+[92m+        value = "{\"researcherId\":\"openalex:A5026975930\",\"publicationCount\":1,\"distinctCoauthorCount\":1,\"totalCoauthorOccurrences\":1,\"averageCoauthorsPerPaper\":1,\"maximumCoauthorsOnOnePaper\":1,\"maximumTeamWorkIds\":[\"doi:10.1145/2228360.2228560\"],\"weightedDegree\":1,\"componentId\":\"comp-v1:5ea1ff504be2f1aaaff9dc51648a5798\",\"componentSize\":2,\"communityId\":\"comm-v1:1271594a15723703e7b12e6549840b2b\",\"bridgeScore\":0,\"bridgeAlgorithm\":\"participation-coefficient/1\",\"coreness\":1,\"windowStartYear\":2010,\"windowEndYear\":2029,\"metricVersion\":\"collaboration-metrics/1\",\"provenance\":{\"schemaVersion\":\"researcher-metrics-v1\",\"sourceDataset\":\"derived\",\"sourceVersion\":\"snapshot-2026-11-05\",\"sourceRecordId\":\"openalex:A5026975930@2010-2029\",\"inputPath\":\"authored,coauthor-edges,components\",\"ruleVersion\":\"spark-collaboration-stats/1\",\"runId\":\"run-9e35908d2405e70f02d7e11b7fb56137\",\"outputPath\":null,\"counters\":{\"maximumTeamWorkCount\":1},\"textHash\":null}}"[0m
+[92m+      ),[0m
+[92m+      "contentHash" -> S([0m
+[92m+        value = ...[0m
+[92m+      )[0m
+[92m+    )[0m
+[92m+  ),[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...[0m
+[92m+)[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.LoadGuardSpec.$init$$$anonfun$3$$anonfun$5[0m[1m([0m[1mLoadGuardSpec.scala[0m:[1m73[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.LoadGuardSpec.$init$$$anonfun$3[0m[1m([0m[1mLoadGuardSpec.scala[0m:[1m73[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.LoadGuardSpec[0m.[91ma run older than the active run is refused with nothing written[0m [90m0.101s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/LoadGuardSpec.scala:91
+90:    val r = loader(f).load(location, fullInputs)
+[7m91:    assertEquals(r.status, RunStatus.REFUSED)[0m
+92:    assert(r.refusal.exists(_.startsWith("RUN_NOT_NEWER_THAN_ACTIVE")), r.refusal)
+values are not the same
+[1m=> Obtained[0m
+COMPLETED()
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-REFUSED()[0m
+[92m+COMPLETED()[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.LoadGuardSpec.$init$$$anonfun$4[0m[1m([0m[1mLoadGuardSpec.scala[0m:[1m91[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.LoadGuardSpec[0m.[91ma run of the same snapshot as another active run cannot be ordered and is refused[0m [90m0.103s[0m munit.FailException: modules/storage/src/test/scala/org/scholarchain/storage/load/LoadGuardSpec.scala:102 None
+101:    val r = loader(f).load(location, fullInputs)
+[7m102:    assert(r.refusal.exists(_.contains("same snapshot")), r.refusal)[0m
+103:    assertEquals(f.mutations, 0)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.LoadGuardSpec.$init$$$anonfun$5[0m[1m([0m[1mLoadGuardSpec.scala[0m:[1m102[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.LoadGuardSpec[0m.[91man active pointer without runId or sourceVersion refuses every other run (fail closed)[0m [90m0.098s[0m munit.FailException: modules/storage/src/test/scala/org/scholarchain/storage/load/LoadGuardSpec.scala:127 None
+126:    val r = loader(f).load(location, fullInputs)
+[7m127:    assert(r.refusal.exists(_.startsWith("RUN_NOT_NEWER_THAN_ACTIVE")), r.refusal)[0m
+128:  }
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.LoadGuardSpec.$init$$$anonfun$7[0m[1m([0m[1mLoadGuardSpec.scala[0m:[1m127[0m[1m)[0m
+[32morg.scholarchain.storage.load.LoadGuardSpec[0m: finished [90m0.889s[0m
+Test run [36morg.scholarchain.storage.load.LoadGuardSpec[0m finished: [91m5 failed[0m, 0 ignored, 12 total [90m0.889s[0m
+Test run [36morg.scholarchain.storage.load.SerializationSpec[0m started
+[32morg.scholarchain.storage.load.SerializationSpec[0m: finished [90m0.342s[0m
+Test run [36morg.scholarchain.storage.load.SerializationSpec[0m finished: 0 failed, 0 ignored, 4 total [90m0.343s[0m
+Test run [36morg.scholarchain.storage.load.RealSampleSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.RealSampleSpec[0m.[91mfinding 7: a registry write that fails leaves the run PARTIAL, never COMPLETED; it resumes[0m [90m0.098s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/RealSampleSpec.scala:96
+95:    val r = loader(f).load(location, fullInputs)
+[7m96:    assertEquals(r.status, RunStatus.PARTIAL)[0m
+97:    assert(r.refusal.exists(_.startsWith("report not stored")), r.refusal)
+values are not the same
+[1m=> Obtained[0m
+COMPLETED()
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-PARTIAL()[0m
+[92m+COMPLETED()[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RealSampleSpec.$init$$$anonfun$3[0m[1m([0m[1mRealSampleSpec.scala[0m:[1m96[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.RealSampleSpec[0m.[91mreal sample: Neptune requests are NEW loads of set folders that hold only the validated part files[0m [90m0.096s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/RealSampleSpec.scala:158
+157:      assertEquals(q.format, "opencypher")
+[7m158:      assertEquals(q.mode, LoadMode.NEW)[0m
+159:      assertEquals(q.failOnError, true)
+values are not the same
+[1m=> Obtained[0m
+AUTO()
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-NEW()[0m
+[92m+AUTO()[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RealSampleSpec.$init$$$anonfun$6$$anonfun$9[0m[1m([0m[1mRealSampleSpec.scala[0m:[1m158[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RealSampleSpec.$init$$$anonfun$6[0m[1m([0m[1mRealSampleSpec.scala[0m:[1m156[0m[1m)[0m
+[32morg.scholarchain.storage.load.RealSampleSpec[0m: finished [90m1.591s[0m
+Test run [36morg.scholarchain.storage.load.RealSampleSpec[0m finished: [91m2 failed[0m, 0 ignored, 17 total [90m1.591s[0m
+[error] Failed: Total 111, Failed 17, Errors 0, Passed 94
+[error] Failed tests:
+[error] 	org.scholarchain.storage.load.DynamoLoadSpec
+[error] 	org.scholarchain.storage.load.PortContractSpec
+[error] 	org.scholarchain.storage.load.NeptuneStatusSpec
+[error] 	org.scholarchain.storage.load.VectorLoadSpec
+[error] 	org.scholarchain.storage.load.LoadGuardSpec
+[error] 	org.scholarchain.storage.load.RealSampleSpec
+[error] (storage / Test / test) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 12 s, completed Nov 12, 2026, 4:41:10 AM
+SBT_EXIT=1

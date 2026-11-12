@@ -1,0 +1,82 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 2 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/modules/core/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.core.NeptuneCsvSpec[0m started
+[91m==> X [0m[91morg.scholarchain.core.NeptuneCsvSpec[0m.[91mCOAUTHORED_WITH rows: :ID recomputed, pair order, window, years, works, pointer, policy[0m [90m0.01s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/NeptuneCsvSpec.scala:44 expected INVALID_PAIR_ORDER at 'record[1].:START_ID', got: 1
+43:      case Left(vs) => has(vs, code, path)
+[7m44:      case Right(a) => fail(s"expected $code at '$path', got: $a")[0m
+45:    }
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsvSpec.left[0m[1m([0m[1mNeptuneCsvSpec.scala[0m:[1m44[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsvSpec.bad$2[0m[1m([0m[1mNeptuneCsvSpec.scala[0m:[1m462[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsvSpec.$init$$$anonfun$17[0m[1m([0m[1mNeptuneCsvSpec.scala[0m:[1m481[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.NeptuneCsvSpec[0m.[91mAUTHORED rows: :ID recomputed with the run's graph policy, mention bound to the work[0m [90m0.003s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/NeptuneCsvSpec.scala:44 expected MALFORMED_ID at 'record[1].mentionId', got: 1
+43:      case Left(vs) => has(vs, code, path)
+[7m44:      case Right(a) => fail(s"expected $code at '$path', got: $a")[0m
+45:    }
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsvSpec.left[0m[1m([0m[1mNeptuneCsvSpec.scala[0m:[1m44[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsvSpec.bad$3[0m[1m([0m[1mNeptuneCsvSpec.scala[0m:[1m505[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsvSpec.$init$$$anonfun$18[0m[1m([0m[1mNeptuneCsvSpec.scala[0m:[1m517[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.NeptuneCsvSpec[0m.[91mPUBLISHED_IN rows: :ID recomputed from endpoints, policy and sorted source evidence[0m [90m0.002s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/NeptuneCsvSpec.scala:44 expected INCONSISTENT_RECORD at 'record[1].sourceEvidence', got: 1
+43:      case Left(vs) => has(vs, code, path)
+[7m44:      case Right(a) => fail(s"expected $code at '$path', got: $a")[0m
+45:    }
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsvSpec.left[0m[1m([0m[1mNeptuneCsvSpec.scala[0m:[1m44[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsvSpec.bad$4[0m[1m([0m[1mNeptuneCsvSpec.scala[0m:[1m535[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsvSpec.$init$$$anonfun$19[0m[1m([0m[1mNeptuneCsvSpec.scala[0m:[1m542[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.NeptuneCsvSpec[0m.[91ma value with leading or trailing whitespace is quoted, and refused unquoted[0m [90m0.001s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/NeptuneCsvSpec.scala:44 expected INVALID_VALUE at 'record[1].name', got: 1
+43:      case Left(vs) => has(vs, code, path)
+[7m44:      case Right(a) => fail(s"expected $code at '$path', got: $a")[0m
+45:    }
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsvSpec.left[0m[1m([0m[1mNeptuneCsvSpec.scala[0m:[1m44[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsvSpec.$init$$$anonfun$20[0m[1m([0m[1mNeptuneCsvSpec.scala[0m:[1m565[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.NeptuneCsvSpec[0m.[91ma blank value is refused: MISSING_FIELD when required, INVALID_VALUE when optional[0m [90m0.001s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/NeptuneCsvSpec.scala:44 expected MISSING_FIELD at 'record[1].displayName', got: 1
+43:      case Left(vs) => has(vs, code, path)
+[7m44:      case Right(a) => fail(s"expected $code at '$path', got: $a")[0m
+45:    }
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsvSpec.left[0m[1m([0m[1mNeptuneCsvSpec.scala[0m:[1m44[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsvSpec.$init$$$anonfun$21[0m[1m([0m[1mNeptuneCsvSpec.scala[0m:[1m576[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.NeptuneCsvSpec[0m.[91mnumbers: exponent and negative-zero doubles accepted; Int and Long overflow refused[0m [90m0.002s[0m java.lang.NumberFormatException: For input string: "2147483648"
+[90m    at [0m[90mjava.lang.NumberFormatException.forInputString[0m[90m([0m[90mNumberFormatException.java[0m:[90m67[0m[90m)[0m
+[90m    at [0m[90mjava.lang.Integer.parseInt[0m[90m([0m[90mInteger.java[0m:[90m672[0m[90m)[0m
+[90m    at [0m[90mjava.lang.Integer.parseInt[0m[90m([0m[90mInteger.java[0m:[90m786[0m[90m)[0m
+[90m    at [0m[90mscala.collection.StringOps$.toInt$extension[0m[90m([0m[90mStringOps.scala[0m:[90m907[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsv$.authoredRules[0m[1m([0m[1mNeptuneCsv.scala[0m:[1m679[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsv$.crossFieldViolations[0m[1m([0m[1mNeptuneCsv.scala[0m:[1m611[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsv$.recordViolations[0m[1m([0m[1mNeptuneCsv.scala[0m:[1m914[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsv$.validateFile$$anonfun$2$$anonfun$1$$anonfun$1[0m[1m([0m[1mNeptuneCsv.scala[0m:[1m946[0m[1m)[0m
+[90m    at [0m[90mscala.collection.Iterator$$anon$9.next[0m[90m([0m[90mIterator.scala[0m:[90m594[0m[90m)[0m
+[90m    at [0m[90mscala.collection.IterableOnceOps.find[0m[90m([0m[90mIterableOnce.scala[0m:[90m688[0m[90m)[0m
+[90m    at [0m[90mscala.collection.IterableOnceOps.find$[0m[90m([0m[90mIterableOnce.scala[0m:[90m685[0m[90m)[0m
+[90m    at [0m[90mscala.collection.AbstractIterator.find[0m[90m([0m[90mIterator.scala[0m:[90m1313[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsv$.validateFile$$anonfun$2$$anonfun$1[0m[1m([0m[1mNeptuneCsv.scala[0m:[1m963[0m[1m)[0m
+[90m    at [0m[90mscala.util.Either.flatMap[0m[90m([0m[90mEither.scala[0m:[90m360[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsv$.validateFile$$anonfun$2[0m[1m([0m[1mNeptuneCsv.scala[0m:[1m939[0m[1m)[0m
+[90m    at [0m[90mscala.util.Either.flatMap[0m[90m([0m[90mEither.scala[0m:[90m360[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsv$.validateFile[0m[1m([0m[1mNeptuneCsv.scala[0m:[1m935[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.NeptuneCsvSpec.$init$$$anonfun$22[0m[1m([0m[1mNeptuneCsvSpec.scala[0m:[1m601[0m[1m)[0m
+[32morg.scholarchain.core.NeptuneCsvSpec[0m: finished [90m0.16s[0m
+Test run [36morg.scholarchain.core.NeptuneCsvSpec[0m finished: [91m6 failed[0m, 0 ignored, 32 total [90m0.166s[0m
+[error] Failed: Total 32, Failed 6, Errors 0, Passed 26
+[error] Failed tests:
+[error] 	org.scholarchain.core.NeptuneCsvSpec
+[error] (core / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 5 s, completed Nov 11, 2026, 9:48:14 PM

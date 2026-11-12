@@ -1,0 +1,118 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 3 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/scala-3.3.9/classes ...
+[info] done compiling
+23:32:06 WARN Utils: Your hostname, Kims-MacBook-Pro.local resolves to a loopback address: 127.0.0.1; using 10.0.0.90 instead (on interface en0)
+23:32:06 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+23:32:17 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+Test run [36morg.scholarchain.spark.LoaderExportSpec[0m started
+[91m==> X [0m[91morg.scholarchain.spark.LoaderExportSpec[0m.[91mJSON-lines: a copy of the Parquet records for every DYNAMODB and S3_VECTORS entry; evidence tables keyed by edge ID[0m [90m0.94s[0m munit.FailException: modules/spark/src/test/scala/org/scholarchain/spark/LoaderExportSpec.scala:360
+359:    assertEquals(topicKeys.toSet, csvRows(dirA, NeptuneCsv.HasTopicEdges).map(_(":ID")).toSet)
+[7m360:    assert(m.invariantFailures.isEmpty, m.invariantFailures)[0m
+361:  }
+Vector(
+  InvariantFailure(
+    job = "loader-export",
+    invariant = "Neptune CSV neptune/AUTHORED: keys (:ID, :START_ID, :END_ID, mentionId) equal those of the authored records",
+    count = 18,
+    sampleKeys = Vector(
+      "ge-v1:12a9bef7529b52d53bfe480ff6457bcd|doi:10.5555/fixture.x4|openalex:A068000000000|am-v1:19d0de5f2edf97a8590197b34d6a31fe",
+      "ge-v1:12a9bef7529b52d53bfe480ff6457bcd|openalex:A068000000000|doi:10.5555/fixture.x4|am-v1:19d0de5f2edf97a8590197b34d6a31fe",
+      "ge-v1:25507d4c62a34de2a09e17c65ff51b77|doi:10.5555/fixture.x3|openalex:A068000000000|am-v1:49cf19b97f6b761212ac48f6e7a4339d",
+      "ge-v1:25507d4c62a34de2a09e17c65ff51b77|openalex:A068000000000|doi:10.5555/fixture.x3|am-v1:49cf19b97f6b761212ac48f6e7a4339d",
+      "ge-v1:4ad97936973f50e8ada1fabd5b074cc3|doi:10.5555/fixture.x3|openalex:A067000000000|am-v1:488310e3081a7b1618e9228737d7b4e1",
+      "ge-v1:4ad97936973f50e8ada1fabd5b074cc3|openalex:A067000000000|doi:10.5555/fixture.x3|am-v1:488310e3081a7b1618e9228737d7b4e1",
+      "ge-v1:51405c6d91f7f3166fec3f44568abcff|doi:10.5555/fixture.x1|openalex:A065000000000|am-v1:e8cf29dff1e57312ad848606b885e77a",
+      "ge-v1:51405c6d91f7f3166fec3f44568abcff|openalex:A065000000000|doi:10.5555/fixture.x1|am-v1:e8cf29dff1e57312ad848606b885e77a",
+      "ge-v1:7a1085eb7d497b849397193af15061f3|doi:10.5555/fixture.x2|openalex:A067000000000|am-v1:a35ada22cb449754c06785582aeacd53",
+      "ge-v1:7a1085eb7d497b849397193af15061f3|openalex:A067000000000|doi:10.5555/fixture.x2|am-v1:a35ada22cb449754c06785582aeacd53",
+      "ge-v1:88de247a8e37bed647a50d363553fee4|doi:10.5555/fixture.x1|openalex:A066000000000|am-v1:4017edacc1e8283e377afc3a935229f8",
+      "ge-v1:88de247a8e37bed647a50d363553fee4|openalex:A066000000000|doi:10.5555/fixture.x1|am-v1:4017edacc1e8283e377afc3a935229f8",
+      "ge-v1:91ac63277471da24e73c2274b95ab992|doi:10.5555/fixture.x1|openalex:A067000000000|am-v1:7127abb79a2b9415579772e3ca852064",
+      "ge-v1:91ac63277471da24e73c2274b95ab992|openalex:A067000000000|doi:10.5555/fixture.x1|am-v1:7127abb79a2b9415579772e3ca852064",
+      "ge-v1:f5d41208b2c72fa23267a40402cab178|doi:10.5555/fixture.x3|scid-v1:2ea2e108cbf91676546f773f34b39726|am-v1:0b030a029c856ef510bdb0177c665460",
+      "ge-v1:f5d41208b2c72fa23267a40402cab178|scid-v1:2ea2e108cbf91676546f773f34b39726|doi:10.5555/fixture.x3|am-v1:0b030a029c856ef510bdb0177c665460",
+      "ge-v1:fd5ddb4c216d72345e98af1c63974997|doi:10.5555/fixture.x2|openalex:A066000000000|am-v1:131434ab4075b0f70bc73d1b8bc6264b",
+      "ge-v1:fd5ddb4c216d72345e98af1c63974997|openalex:A066000000000|doi:10.5555/fixture.x2|am-v1:131434ab4075b0f70bc73d1b8bc6264b"
+    )
+  ),
+  InvariantFailure(
+    job = "loader-export",
+    invariant = "Neptune CSV COAUTHORED_WITH: representativeWorkIdsRef is edge-support/<:ID> and edge-support holds every representative work",
+    count = 6,
+    sampleKeys = Vector(
+      "coedge-v1:a784d87ef6e1d3d32c39a879a5d5a2d0",
+      "coedge-v1:b890f5ba9a2c5741bddc17a47667d5b9",
+      "coedge-v1:dbbfc6cbe5226d767d683e9bced80b2e",
+      "coedge-v1:dd276c9212134d9452b6051906f43252",
+      "coedge-v1:de126c542e069b2e87a637558dfca035",
+      "coedge-v1:e243e4095778c3a096f00c9b8a6aa616"
+    )
+  )
+)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExportSpec.$init$$$anonfun$6[0m[1m([0m[1mLoaderExportSpec.scala[0m:[1m360[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.spark.LoaderExportSpec[0m.[91mload manifest: Phase 6 PARQUET entries kept; CSV and JSON-lines entries at disjoint paths with hashes[0m [90m0.022s[0m munit.ComparisonFailException: modules/spark/src/test/scala/org/scholarchain/spark/LoaderExportSpec.scala:415
+414:    assert(names.exists(_.startsWith("Neptune CSV COAUTHORED_WITH: representativeWorkIdsRef")))
+[7m415:    assertEquals(m.invariantFailures, Vector.empty[InvariantFailure])[0m
+416:    assert(
+values are not the same
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Nil[0m
+[92m+Vector([0m
+[92m+  InvariantFailure([0m
+[92m+    job = "loader-export",[0m
+[92m+    invariant = "Neptune CSV neptune/AUTHORED: keys (:ID, :START_ID, :END_ID, mentionId) equal those of the authored records",[0m
+[92m+    count = 18,[0m
+[92m+    sampleKeys = Vector([0m
+[92m+      "ge-v1:12a9bef7529b52d53bfe480ff6457bcd|doi:10.5555/fixture.x4|openalex:A068000000000|am-v1:19d0de5f2edf97a8590197b34d6a31fe",[0m
+[92m+      "ge-v1:12a9bef7529b52d53bfe480ff6457bcd|openalex:A068000000000|doi:10.5555/fixture.x4|am-v1:19d0de5f2edf97a8590197b34d6a31fe",[0m
+[92m+      "ge-v1:25507d4c62a34de2a09e17c65ff51b77|doi:10.5555/fixture.x3|openalex:A068000000000|am-v1:49cf19b97f6b761212ac48f6e7a4339d",[0m
+[92m+      "ge-v1:25507d4c62a34de2a09e17c65ff51b77|openalex:A068000000000|doi:10.5555/fixture.x3|am-v1:49cf19b97f6b761212ac48f6e7a4339d",[0m
+[92m+      "ge-v1:4ad97936973f50e8ada1fabd5b074cc3|doi:10.5555/fixture.x3|openalex:A067000000000|am-v1:488310e3081a7b1618e9228737d7b4e1",[0m
+[92m+      "ge-v1:4ad97936973f50e8ada1fabd5b074cc3|openalex:A067000000000|doi:10.5555/fixture.x3|am-v1:488310e3081a7b1618e9228737d7b4e1",[0m
+[92m+      "ge-v1:51405c6d91f7f3166fec3f44568abcff|doi:10.5555/fixture.x1|openalex:A065000000000|am-v1:e8cf29dff1e57312ad848606b885e77a",[0m
+[92m+      "ge-v1:51405c6d91f7f3166fec3f44568abcff|openalex:A065000000000|doi:10.5555/fixture.x1|am-v1:e8cf29dff1e57312ad848606b885e77a",[0m
+[92m+      "ge-v1:7a1085eb7d497b849397193af15061f3|doi:10.5555/fixture.x2|openalex:A067000000000|am-v1:a35ada22cb449754c06785582aeacd53",[0m
+[92m+      "ge-v1:7a1085eb7d497b849397193af15061f3|openalex:A067000000000|doi:10.5555/fixture.x2|am-v1:a35ada22cb449754c06785582aeacd53",[0m
+[92m+      "ge-v1:88de247a8e37bed647a50d363553fee4|doi:10.5555/fixture.x1|openalex:A066000000000|am-v1:4017edacc1e8283e377afc3a935229f8",[0m
+[92m+      "ge-v1:88de247a8e37bed647a50d363553fee4|openalex:A066000000000|doi:10.5555/fixture.x1|am-v1:4017edacc1e8283e377afc3a935229f8",[0m
+[92m+      "ge-v1:91ac63277471da24e73c2274b95ab992|doi:10.5555/fixture.x1|openalex:A067000000000|am-v1:7127abb79a2b9415579772e3ca852064",[0m
+[92m+      "ge-v1:91ac63277471da24e73c2274b95ab992|openalex:A067000000000|doi:10.5555/fixture.x1|am-v1:7127abb79a2b9415579772e3ca852064",[0m
+[92m+      "ge-v1:f5d41208b2c72fa23267a40402cab178|doi:10.5555/fixture.x3|scid-v1:2ea2e108cbf91676546f773f34b39726|am-v1:0b030a029c856ef510bdb0177c665460",[0m
+[92m+      "ge-v1:f5d41208b2c72fa23267a40402cab178|scid-v1:2ea2e108cbf91676546f773f34b39726|doi:10.5555/fixture.x3|am-v1:0b030a029c856ef510bdb0177c665460",[0m
+[92m+      "ge-v1:fd5ddb4c216d72345e98af1c63974997|doi:10.5555/fixture.x2|openalex:A066000000000|am-v1:131434ab4075b0f70bc73d1b8bc6264b",[0m
+[92m+      "ge-v1:fd5ddb4c216d72345e98af1c63974997|openalex:A066000000000|doi:10.5555/fixture.x2|am-v1:131434ab4075b0f70bc73d1b8bc6264b"[0m
+[92m+    )[0m
+[92m+  ),[0m
+[92m+  InvariantFailure([0m
+[92m+    job = "loader-export",[0m
+[92m+    invariant = "Neptune CSV COAUTHORED_WITH: representativeWorkIdsRef is edge-support/<:ID> and edge-support holds every representative work",[0m
+[92m+    count = 6,[0m
+[92m+    sampleKeys = Vector([0m
+[92m+      "coedge-v1:a784d87ef6e1d3d32c39a879a5d5a2d0",[0m
+[92m+      "coedge-v1:b890f5ba9a2c5741bddc17a47667d5b9",[0m
+[92m+      "coedge-v1:dbbfc6cbe5226d767d683e9bced80b2e",[0m
+[92m+      "coedge-v1:dd276c9212134d9452b6051906f43252",[0m
+[92m+      "coedge-v1:de126c542e069b2e87a637558dfca035",[0m
+[92m+      "coedge-v1:e243e4095778c3a096f00c9b8a6aa616"[0m
+[92m+    )[0m
+[92m+  )[0m
+[92m+)[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderExportSpec.$init$$$anonfun$7[0m[1m([0m[1mLoaderExportSpec.scala[0m:[1m415[0m[1m)[0m
+[32morg.scholarchain.spark.LoaderExportSpec[0m: finished [90m36.438s[0m
+Test run [36morg.scholarchain.spark.LoaderExportSpec[0m finished: [91m2 failed[0m, 0 ignored, 9 total [90m36.443s[0m
+[error] Failed: Total 9, Failed 2, Errors 0, Passed 7
+[error] Failed tests:
+[error] 	org.scholarchain.spark.LoaderExportSpec
+[error] (sparkAnalytics / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 42 s, completed Nov 11, 2026, 11:32:42 PM
+EXIT=1
+src/main/scala/org/scholarchain/spark/RunOutputs.scala: OK
+src/main/scala/org/scholarchain/spark/LoaderExport.scala: OK
+src/main/scala/org/scholarchain/spark/Export.scala: OK
+src/main/scala/org/scholarchain/spark/jobs/LoaderEdgesJob.scala: OK

@@ -88,8 +88,12 @@ object ConfigResolver {
           .map { f =>
             get(withOverlay, f.path) match {
               case None if f.required => Left(missing(f))
-              case None               => Right((f, None))
-              case Some(v)            => coerce(f, v).map(c => (f, Some(c)))
+              case None               =>
+                f.requiredWithSection.filter(s => get(withOverlay, s).isDefined) match {
+                  case Some(section) => Left(missingInSection(f, section))
+                  case None          => Right((f, None))
+                }
+              case Some(v) => coerce(f, v).map(c => (f, Some(c)))
             }
           }
       val fieldViolations = fieldResults.collect { case Left(vs) => vs }.flatten
@@ -260,6 +264,22 @@ object ConfigResolver {
         s"set it in a configuration document or in environment variable ${spec.envName}"
       else "set it in a configuration document"
     Vector(Violation(MISSING_FIELD, spec.dotted, s"is required; $how"))
+  }
+
+  /** A field of an optional section that is present but does not set this field. */
+  private def missingInSection(spec: FieldSpec, section: Vector[String]): Vector[Violation] = {
+    val how =
+      if (spec.envOverridable)
+        s"set it in a configuration document or in environment variable ${spec.envName}"
+      else "set it in a configuration document"
+    val name = section.mkString(".")
+    Vector(
+      Violation(
+        MISSING_FIELD,
+        spec.dotted,
+        s"is required when section $name is present; $how, or remove the whole $name section"
+      )
+    )
   }
 
   private def invalid(spec: FieldSpec, rule: String): Vector[Violation] =

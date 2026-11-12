@@ -111,8 +111,6 @@ object CanonicalTablesJob {
 
   val Job = "canonical-tables"
 
-  private val Accepted = MatchOutcome.ACCEPTED
-
   def run(ctx: RunContext, in: AnalyticsInputs, ledger: Ledger): CanonicalTables = {
     val part = ctx.partitioner
     val rule = SparkVersions.CanonicalTablesRule
@@ -154,18 +152,9 @@ object CanonicalTablesJob {
       .map((k, _) => k._1)
 
     // ---- accepted decisions and the links they back (shuffle: decision ID, then link ID) ------
-    val accepted = in.decisions
-      .filter(_.outcome == Accepted)
-      .map(d => (d.decisionId, d.task))
+    // One definition, shared with job 12 (`AcceptedLinks.perLink`).
     def acceptedPerLink(links: RDD[CanonicalLink]): RDD[(String, Vector[String])] =
-      links
-        .flatMap(l => l.decisionIds.map(d => (d, (l.linkId, l.task))))
-        .join(accepted, part)
-        .flatMap { case (d, ((linkId, linkTask), decisionTask)) =>
-          if (linkTask == decisionTask) Some((linkId, d)) else None
-        }
-        .aggregateByKey(Vector.empty[String], part)(_ :+ _, _ ++ _)
-        .mapValues(_.distinct.sorted)
+      AcceptedLinks.perLink(links, in.decisions, part)
 
     // ---- work identity (shuffle: resolver member key, then canonical work ID) ----------------
     val workLinksByMember = in.workLinks

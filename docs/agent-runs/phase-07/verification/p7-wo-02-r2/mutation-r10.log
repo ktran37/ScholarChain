@@ -1,0 +1,58 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 1 Scala source to /Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/scala-3.3.9/classes ...
+[info] done compiling
+01:14:46 WARN Utils: Your hostname, Kims-MacBook-Pro.local resolves to a loopback address: 127.0.0.1; using 10.0.0.90 instead (on interface en0)
+01:14:46 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+Test run [36morg.scholarchain.spark.LoaderEdgesSpec[0m started
+[91m==> X [0m[91morg.scholarchain.spark.LoaderEdgesSpec[0m.[91mAFFILIATED_WITH: graph-backed joins only; ungraphed, non-LINKED, F1, merged-away and copy mentions, ambiguous authors and unmatched or ambiguous institutions are dropped[0m [90m1.269s[0m munit.ComparisonFailException: modules/spark/src/test/scala/org/scholarchain/spark/LoaderEdgesSpec.scala:332
+331:    )
+[7m332:    assertEquals(l.invariantsChecked.filter(_._1 == j).map(_._3).sum, 0L, l.invariantFailures)[0m
+333:    // job 1 is unchanged: the persons are LINKED nodes, F1 left no G node, u:X is a singleton
+Vector(
+  InvariantFailure(
+    job = "loader-edges",
+    invariant = "AFFILIATED_WITH MENTION_MAPPING: joinMentionId has an AUTHORED row from the researcher, job 1 mapped it LINKED through joinLinkId, and joinDecisionIds are that link's ACCEPTED decisions",
+    count = 2,
+    sampleKeys = Vector(
+      "ge-v1:651a282970de373f8545bf462ce7ef74|mapping",
+      "ge-v1:97f797ead88b4073743037ab75976b3d|mapping"
+    )
+  )
+)
+[1m=> Obtained[0m
+2
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-0[0m
+[92m+2[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderEdgesSpec.$init$$$anonfun$2[0m[1m([0m[1mLoaderEdgesSpec.scala[0m:[1m332[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.spark.LoaderEdgesSpec[0m.[91mAFFILIATED_WITH join basis: CANONICAL_ID takes precedence; MENTION_MAPPING names the smallest graph mention, its link and its ACCEPTED decisions, with an AUTHORED row[0m [90m0.014s[0m munit.ComparisonFailException: modules/spark/src/test/scala/org/scholarchain/spark/LoaderEdgesSpec.scala:377
+376:      assertEquals(s.status, Some(ResearcherResolutionStatus.LINKED))
+[7m377:      assertEquals(e.joinLinkId, s.linkId)[0m
+378:      assertEquals(e.joinDecisionIds, s.decisionIds)
+values are not the same
+[1m=> Obtained[0m
+Some(
+  value = "cl-v1:2030691262d393a3f4699656f0ea641b"
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+ Some(
+[91m-  value = "cl-v1:cb8cb86f17dc6e5bd9e3481e1579b441"[0m
+[92m+  value = "cl-v1:2030691262d393a3f4699656f0ea641b"[0m
+ )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderEdgesSpec.$init$$$anonfun$3$$anonfun$6[0m[1m([0m[1mLoaderEdgesSpec.scala[0m:[1m377[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderEdgesSpec.$init$$$anonfun$3[0m[1m([0m[1mLoaderEdgesSpec.scala[0m:[1m370[0m[1m)[0m
+[32morg.scholarchain.spark.LoaderEdgesSpec[0m: finished [90m4.666s[0m
+Test run [36morg.scholarchain.spark.LoaderEdgesSpec[0m finished: [91m2 failed[0m, 0 ignored, 10 total [90m4.671s[0m
+[error] Failed: Total 10, Failed 2, Errors 0, Passed 8
+[error] Failed tests:
+[error] 	org.scholarchain.spark.LoaderEdgesSpec
+[error] (sparkAnalytics / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 8 s, completed Nov 12, 2026, 1:14:51 AM
+SBT_EXIT=1

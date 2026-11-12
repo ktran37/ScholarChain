@@ -1,0 +1,164 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 1 Scala source to /Users/ktran/Documents/GitHub/ScholarChain1/modules/spark/target/scala-3.3.9/classes ...
+[info] done compiling
+01:09:20 WARN Utils: Your hostname, Kims-MacBook-Pro.local resolves to a loopback address: 127.0.0.1; using 10.0.0.90 instead (on interface en0)
+01:09:20 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+Test run [36morg.scholarchain.spark.LoaderEdgesSpec[0m started
+[91m==> X [0m[91morg.scholarchain.spark.LoaderEdgesSpec[0m.[91mHAS_TOPIC: links on unexported works or topics, duplicates and derived links are dropped; links on a non-representative merged record move to the representative[0m [90m2.704s[0m munit.ComparisonFailException: modules/spark/src/test/scala/org/scholarchain/spark/LoaderEdgesSpec.scala:102
+101:      )
+[7m102:    )[0m
+103:    assertEquals(exported.size, 7)
+values are not the same
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+     _1 = "doi:10.5555/fixture.h3",
+[91m-    _2 = "openalex:T200",[0m
+[92m+    _2 = "openalex:T100",[0m
+     _3 = OPENALEX(),
+     _4 = Some(
+[91m-      value = 0.2[0m
+[92m+      value = 0.6[0m
+     ),
+     _5 = Some(
+[91m-      value = 1[0m
+[92m+      value = 0[0m
+     )
+     _1 = "doi:10.5555/fixture.h3",
+[91m-    _2 = "openalex:T100",[0m
+[92m+    _2 = "openalex:T200",[0m
+     _3 = OPENALEX(),
+     _4 = Some(
+[91m-      value = 0.6[0m
+[92m+      value = 0.1[0m
+     ),
+     _5 = Some(
+[91m-      value = 0[0m
+[92m+      value = 1[0m
+     )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderEdgesSpec.$init$$$anonfun$1[0m[1m([0m[1mLoaderEdgesSpec.scala[0m:[1m102[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.spark.LoaderEdgesSpec[0m.[91mAFFILIATED_WITH: graph-backed joins only; ungraphed, non-LINKED, F1, merged-away and copy mentions, ambiguous authors and unmatched or ambiguous institutions are dropped[0m [90m1.24s[0m munit.ComparisonFailException: modules/spark/src/test/scala/org/scholarchain/spark/LoaderEdgesSpec.scala:321
+320:    )
+[7m321:    assertEquals(expected.map((k, _) => k -> l.counterValue(j, k)), expected)[0m
+322:    // the counters name only the rule that remains (no "selected" or "other" label)
+values are not the same
+[1m=> Obtained[0m
+HashMap(
+  "affiliatedWith/mentionMappingChecked" -> 3,
+  "authorsJoined/basis/MENTION_MAPPING" -> 2,
+  "affiliatedWith/join/MENTION_MAPPING" -> 3,
+  "affiliatedWith/RESEARCHER_RECORD" -> 0,
+  "institutions/externalId" -> 1,
+  "enrichmentAuthors" -> 14,
+  "affiliatedWith/join/CANONICAL_ID" -> 2,
+  "institutionReferences" -> 7,
+  "authorsJoined/canonical+mentionMapping" -> 1,
+  "records/enrichment" -> 15,
+  "authorMentions" -> 12,
+  "authorsJoined/basis/CANONICAL_ID" -> 2,
+  "authorsJoined" -> 4,
+  "authorsJoined/canonical" -> 1,
+  "authorMentions/NOT_LINKED" -> 0,
+  "affiliatedWith" -> 5,
+  "authorMentions/MAPPED" -> 7,
+  "institutions/direct" -> 4,
+  "authorsJoined/mentionMapping" -> 2,
+  "authorMentions/NO_GRAPH_NODE" -> 1,
+  "affiliatedWith/AUTHOR_ENRICHMENT" -> 5
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+   "authorsJoined/canonical" -> 1,
+[91m-  "authorMentions/NOT_LINKED" -> 4,[0m
+[92m+  "authorMentions/NOT_LINKED" -> 0,[0m
+   "affiliatedWith" -> 5,
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderEdgesSpec.$init$$$anonfun$2[0m[1m([0m[1mLoaderEdgesSpec.scala[0m:[1m321[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.spark.LoaderEdgesSpec[0m.[91mgraphMapping: every check refuses on its own, with its reason[0m [90m0.001s[0m munit.ComparisonFailException: modules/spark/src/test/scala/org/scholarchain/spark/LoaderEdgesSpec.scala:539
+538:    cases.foreach { (what, m, authoredTo, accepted, target, reason) =>
+[7m539:      assertEquals(LoaderEdgesJob.graphMapping(m, authoredTo, accepted, target), Left(reason), what)[0m
+540:    }
+status UNRESOLVED, all else as a LINKED mapping
+[1m=> Obtained[0m
+Right(
+  value = GraphMapping(
+    mentionId = "am-v1:m1",
+    workId = "doi:10.5555/w1",
+    researcherId = "openalex:A5000000101",
+    linkId = "cl-v1:link-1",
+    decisionIds = Vector(
+      "rd-v1:d1",
+      "rd-v1:d2"
+    )
+  )
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Left([0m
+[91m-  value = "NOT_LINKED"[0m
+[92m+Right([0m
+[92m+  value = GraphMapping([0m
+[92m+    mentionId = "am-v1:m1",[0m
+[92m+    workId = "doi:10.5555/w1",[0m
+[92m+    researcherId = "openalex:A5000000101",[0m
+[92m+    linkId = "cl-v1:link-1",[0m
+[92m+    decisionIds = Vector([0m
+[92m+      "rd-v1:d1",[0m
+[92m+      "rd-v1:d2"[0m
+[92m+    )[0m
+[92m+  )[0m
+ )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderEdgesSpec.$init$$$anonfun$7$$anonfun$1[0m[1m([0m[1mLoaderEdgesSpec.scala[0m:[1m539[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderEdgesSpec.$init$$$anonfun$7[0m[1m([0m[1mLoaderEdgesSpec.scala[0m:[1m538[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.spark.LoaderEdgesSpec[0m.[91mgraphMapping: a non-LINKED position as job 1 writes it (singleton node, AUTHORED row, link decisions of any outcome) does not map[0m [90m0.001s[0m munit.ComparisonFailException: modules/spark/src/test/scala/org/scholarchain/spark/LoaderEdgesSpec.scala:558
+557:      Left(LoaderEdgesJob.NotLinked)
+[7m558:    )[0m
+559:    // even if its singleton were (wrongly) LINKED and its decision ACCEPTED, the status refuses
+values are not the same
+[1m=> Obtained[0m
+Left(
+  value = "DECISIONS_NOT_ACCEPTED"
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+ Left(
+[91m-  value = "NOT_LINKED"[0m
+[92m+  value = "DECISIONS_NOT_ACCEPTED"[0m
+ )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderEdgesSpec.$init$$$anonfun$8[0m[1m([0m[1mLoaderEdgesSpec.scala[0m:[1m558[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.spark.LoaderEdgesSpec[0m.[91mMENTION_MAPPING cross-check: each failing condition of an edge gives a violation; a correct edge none[0m [90m0.018s[0m munit.ComparisonFailException: modules/spark/src/test/scala/org/scholarchain/spark/LoaderEdgesSpec.scala:707
+706:      )
+[7m707:    )[0m
+708:  }
+values are not the same
+[1m=> Obtained[0m
+HashSet(
+  "extra|decisions",
+  "noaccepted|decisions",
+  "nostate|mapping",
+  "noauthored|mapping",
+  "subset|decisions",
+  "othernode|mapping",
+  "unresolved|mapping",
+  "authoredother|mapping"
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+   "noaccepted|decisions",
+[91m-  "noaccepted|mapping",[0m
+   "nostate|mapping",
+   "othernode|mapping",
+[91m-  "otherlink|mapping",[0m
+   "unresolved|mapping",
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.spark.LoaderEdgesSpec.$init$$$anonfun$10[0m[1m([0m[1mLoaderEdgesSpec.scala[0m:[1m707[0m[1m)[0m
+[32morg.scholarchain.spark.LoaderEdgesSpec[0m: finished [90m4.615s[0m
+Test run [36morg.scholarchain.spark.LoaderEdgesSpec[0m finished: [91m5 failed[0m, 0 ignored, 10 total [90m4.62s[0m
+[error] Failed: Total 10, Failed 5, Errors 0, Passed 5
+[error] Failed tests:
+[error] 	org.scholarchain.spark.LoaderEdgesSpec
+[error] (sparkAnalytics / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 8 s, completed Nov 12, 2026, 1:09:25 AM
+SBT_EXIT=1

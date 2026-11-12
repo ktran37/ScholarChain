@@ -1,0 +1,152 @@
+package org.scholarchain.storage.api
+
+/** A value passed to or returned from an openCypher query. */
+enum GraphValue {
+  case GString(value: String)
+  case GLong(value: Long)
+  case GDouble(value: Double)
+  case GBool(value: Boolean)
+  case GList(values: Vector[GraphValue])
+  case GNull
+}
+
+/** A read-only, parameterized openCypher query. Build it with `ParameterizedQuery.of`, which
+  * refuses:
+  *   - any write or procedure clause (`CREATE`, `MERGE`, `DELETE`, `DETACH`, `SET`, `REMOVE`,
+  *     `DROP`, `LOAD`, `CALL`, `FOREACH`; whole words, any case);
+  *   - any string literal (`'` or `"` anywhere in the text), so every value reaches the query as a
+  *     parameter and never by string concatenation;
+  *   - a parameter referenced as `$name` but not supplied, or supplied but not referenced;
+  *   - `maxRows` outside 1 to `MaxRows`, and a text longer than `MaxTextLength`.
+  *
+  * The runtime adapter also connects with read-only graph credentials; this check is the first
+  * fence, not the only one.
+  */
+final case class ParameterizedQuery private (
+    text: String,
+    parameters: Map[String, GraphValue],
+    maxRows: Int
+)
+
+object ParameterizedQuery {
+
+  val MaxRows: Int = 10000
+  val MaxTextLength: Int = 16 * 1024
+
+  private val WriteClause =
+    "(?i)\\b(CREATE|MERGE|DELETE|DETACH|SET|REMOVE|DROP|LOAD|CALL|FOREACH)\\b".r
+  private val Parameter = "\\$([A-Za-z_][A-Za-z0-9_]*)".r
+  private val ParameterName = "^[A-Za-z_][A-Za-z0-9_]*$".r
+
+  def of(
+      text: String,
+      parameters: Map[String, GraphValue],
+      maxRows: Int
+  ): Either[StorageError, ParameterizedQuery] = {
+    def bad(s: String) = Left(StorageError.Invalid(s))
+    if (text == null || text.trim.isEmpty) bad("query text must not be blank")
+    else if (text.length > MaxTextLength) bad(s"query text is longer than $MaxTextLength")
+    else if (parameters == null) bad("parameters are required")
+    else if (maxRows < 1 || maxRows > MaxRows) bad(s"maxRows must be within 1..$MaxRows")
+    else
+      WriteClause.findFirstIn(text) match {
+        case Some(w) => bad(s"read-only queries only; found the clause '$w'")
+        case None    =>
+          if (text.exists(c => c == '\'' || c == '"'))
+            bad("string literals are not allowed; pass every value as a parameter")
+          else {
+            val referenced = Parameter.findAllMatchIn(text).map(_.group(1)).toSet
+            val supplied = parameters.keySet
+            val badNames = supplied.filterNot(n => n != null && ParameterName.matches(n))
+            if (badNames.nonEmpty) bad(s"invalid parameter names: ${badNames.mkString(", ")}")
+            else if (parameters.values.exists(_ == null)) bad("parameter values must not be null")
+            else if ((referenced -- supplied).nonEmpty)
+              bad(
+                s"parameters not supplied: ${(referenced -- supplied).toVector.sorted.mkString(", ")}"
+              )
+            else if ((supplied -- referenced).nonEmpty)
+              bad(
+                s"parameters not referenced: ${(supplied -- referenced).toVector.sorted.mkString(", ")}"
+              )
+            else Right(new ParameterizedQuery(text, parameters, maxRows))
+          }
+      }
+  }
+}
+
+/** Runtime graph access: read-only, parameterized openCypher only. No load, write or admin call. */
+trait GraphQuery {
+
+  /** At most `query.maxRows` rows, each column name to value. */
+  def run(query: ParameterizedQuery): Either[StorageError, Vector[Map[String, GraphValue]]]
+}
+
+/** Neptune bulk-load `mode`: `NEW` (load every file of the source), `RESUME` (resume a previous
+  * load from the same source: "it only tries to process failed files"; stops when none exists) or
+  * `AUTO` (resume when one exists, otherwise new). A resume never re-processes a file an earlier
+  * load already loaded, and a file added to the folder afterwards is not guaranteed to be picked
+  * up, so the storage loader uses NEW for a new staging folder and RESUME only to retry a failed
+  * load of the same folder (load-api-reference-load.html).
+  */
+enum LoadMode {
+  case NEW, RESUME, AUTO
+}
+
+/** Neptune bulk-load `parallelism`. openCypher loads can fail with `LOAD_DATA_DEADLOCK` at high
+  * parallelism; the documented fix is a lower value.
+  */
+enum LoadParallelism {
+  case LOW, MEDIUM, HIGH, OVERSUBSCRIBE
+}
+
+/** One Neptune bulk-load request (`POST /loader`; https://docs.aws.amazon.com/neptune/latest/
+  * userguide/load-api-reference-load.html). Field names follow the API; `format` is always
+  * `opencypher` for ScholarChain. `source` is an S3 folder URI holding only data files.
+  *
+  * @param iamRoleArn
+  *   the loader role ARN from configuration (never an access key)
+  * @param dependencies
+  *   load IDs that must finish first (queued with `queueRequest`)
+  */
+final case class GraphLoadRequest(
+    source: String,
+    format: String,
+    iamRoleArn: String,
+    region: String,
+    mode: LoadMode,
+    failOnError: Boolean,
+    parallelism: LoadParallelism,
+    updateSingleCardinalityProperties: Boolean,
+    userProvidedEdgeIds: Boolean,
+    queueRequest: Boolean,
+    dependencies: Vector[String]
+)
+
+/** State of one bulk-load job, from `GET /loader/<loadId>` `overallStatus.status`. An adapter maps
+  * `LOAD_NOT_STARTED` and `LOAD_IN_QUEUE` to QUEUED, `LOAD_IN_PROGRESS` to IN_PROGRESS,
+  * `LOAD_COMPLETED` to COMPLETED, and every other status (every `LOAD_FAILED*`, `LOAD_CANCELLED*`,
+  * `LOAD_DATA_DEADLOCK`, `LOAD_UNEXPECTED_ERROR`, ...) to FAILED, so an unknown status is never
+  * taken as success. Only COMPLETED means the data is in the graph.
+  */
+enum GraphLoadState {
+  case QUEUED, IN_PROGRESS, COMPLETED, FAILED
+}
+
+final case class GraphLoadStatus(
+    loadId: String,
+    state: GraphLoadState,
+    recordsLoaded: Long,
+    errors: Vector[String]
+)
+
+/** The Neptune bulk loader. Loading needs the loader role, never the runtime query credentials. */
+trait GraphBulkLoader {
+
+  /** Submits one request and returns its load ID. A returned ID means only that the job was
+    * accepted, never that it loaded anything.
+    */
+  def submit(request: GraphLoadRequest): Either[StorageError, String]
+
+  /** The current state of one job (`NotFound` for an unknown ID). */
+  def status(loadId: String): Either[StorageError, GraphLoadStatus]
+}
