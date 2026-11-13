@@ -1,0 +1,26 @@
+(a) REAL SAMPLE run-9e35908d2405e70f02d7e11b7fb56137 (P7-WO-02b, 368 summaries); fakes
+(a) load wall=174.1 ms (whole run: graph, tables, vectors) vectors=368 throughput=2114 vectors/s batches=8x50 embedded=368 (calls 368) reused=0 duplicatesIdentical=0 rejected=0
+(a) index counts researcher-profile-v1=207 collaboration-community-v1=66 paper-abstract-v1=86 collaboration-path-v1=9 topic-institution-summary-v1=0
+objects (a): semantic-context=368 (1056643 bytes), stored-embeddings=368 (1507328 bytes), vectors=368, RunLedger rows=24 (vector-batch rows=8)
+calls (a): ObjectStore get=396 head=26 list=26 put=749; KeyValueStore batchGet=29 batchPut=86 get=45 put=69; PutVectors=29 (max 32 per call) GetVectors=29 (max 32 per call)
+query-latency IN-MEMORY FAKE (not AWS) index=researcher-profile-v1 vectors=207 topK=10 filter=runId samples=20 p50=8111us p95=58891us max=59757us
+query-latency IN-MEMORY FAKE (not AWS) index=collaboration-community-v1 vectors=66 topK=10 filter=runId samples=20 p50=2137us p95=5269us max=12896us
+query-latency IN-MEMORY FAKE (not AWS) index=paper-abstract-v1 vectors=86 topK=10 filter=runId samples=20 p50=3997us p95=8741us max=11565us
+query-latency IN-MEMORY FAKE (not AWS) index=collaboration-path-v1 vectors=9 topK=10 filter=runId samples=20 p50=438us p95=487us max=714us
+(b) SYNTHETIC (P8-WO-01 generator; not DBLP data, not Spark output): 10000 summaries + 45 injected lines = 10045 lines in 2 part files; fakes
+(b) pass 1 wall=2306.8 ms vectors=9996 batches planned=201x50 completed=197 failed=4 embedded=9996 (calls 10000) throughput=4333 vectors/s (whole run incl. graph/table checks)
+(b) pass 2 (resume) wall=1075.3 ms vectors=4 skipped=197 completed=4 embedded=4 (calls 4) reused=196
+(b) pass 3 (reload) wall=7.1 ms status=ALREADY_LOADED writes=0
+(b) second run run-00000000000000000000000000000002 over the same texts (vector phase only) wall=1353.1 ms embedder calls=0 reused=10000 vectors=10000 throughput=7391 vectors/s
+(b) rejected by reason (final, input-invalid): DUPLICATE_VECTOR_KEY=10 RECORD_INVALID=10 VECTOR_METADATA_INVALID=5
+(b) transient rejections resolved by resume: EMBEDDING_FAILED=4 (pass 1)
+(b) duplicates: identical repeats folded=20, same key other text rejected=10
+(b) index counts (run run-9e35908d2405e70f02d7e11b7fb56137) researcher-profile-v1=2000 collaboration-community-v1=2000 paper-abstract-v1=2000 collaboration-path-v1=2000 topic-institution-summary-v1=2000
+(b) RunLedger vector-batch rows=201 attempts 1:197 2:4
+objects (b) after both runs: semantic-context=20000 (36369760 bytes), stored-embeddings=10000 (40960000 bytes), vectors=20000, RunLedger rows=418 (vector-batch rows=402)
+calls (b) after both runs: ObjectStore get=20260 head=55 list=52 put=30222; KeyValueStore batchGet=29 batchPut=86 get=665 put=1070; PutVectors=2004 (max 10 per call) GetVectors=2020 (max 10 per call)
+query-latency IN-MEMORY FAKE (not AWS) index=researcher-profile-v1 vectors=4000 topK=10 filter=runId samples=20 p50=98906us p95=166993us max=187604us
+query-latency IN-MEMORY FAKE (not AWS) index=collaboration-community-v1 vectors=4000 topK=10 filter=runId samples=20 p50=76863us p95=98497us max=99840us
+query-latency IN-MEMORY FAKE (not AWS) index=paper-abstract-v1 vectors=4000 topK=10 filter=runId samples=20 p50=74765us p95=85060us max=123137us
+query-latency IN-MEMORY FAKE (not AWS) index=collaboration-path-v1 vectors=4000 topK=10 filter=runId samples=20 p50=83768us p95=115246us max=115908us
+query-latency IN-MEMORY FAKE (not AWS) index=topic-institution-summary-v1 vectors=4000 topK=10 filter=runId samples=20 p50=80848us p95=101418us max=113404us

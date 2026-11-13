@@ -1,0 +1,27 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] scalafmt: Checking 8 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1/modules/rag)...
+[info] scalafmt: Checking 8 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1/modules/rag)...
+[warn] scalafmt: /Users/ktran/Documents/GitHub/ScholarChain1/modules/rag/src/main/scala/org/scholarchain/rag/context/SemanticContextBuilder.scala isn't formatted properly!
+[warn] scalafmt: /Users/ktran/Documents/GitHub/ScholarChain1/modules/rag/src/main/scala/org/scholarchain/rag/context/MetricPointers.scala isn't formatted properly!
+[warn] scalafmt: /Users/ktran/Documents/GitHub/ScholarChain1/modules/rag/src/main/scala/org/scholarchain/rag/context/SemanticContext.scala isn't formatted properly!
+[warn] scalafmt: /Users/ktran/Documents/GitHub/ScholarChain1/modules/rag/src/main/scala/org/scholarchain/rag/context/SemanticRetriever.scala isn't formatted properly!
+[warn] scalafmt: /Users/ktran/Documents/GitHub/ScholarChain1/modules/rag/src/main/scala/org/scholarchain/rag/embedding/EmbeddingModels.scala isn't formatted properly!
+[warn] scalafmt: /Users/ktran/Documents/GitHub/ScholarChain1/modules/rag/src/main/scala/org/scholarchain/rag/embedding/EmbeddingTemplates.scala isn't formatted properly!
+[warn] scalafmt: /Users/ktran/Documents/GitHub/ScholarChain1/modules/rag/src/main/scala/org/scholarchain/rag/embedding/Chunking.scala isn't formatted properly!
+[warn] scalafmt: /Users/ktran/Documents/GitHub/ScholarChain1/modules/rag/src/test/scala/org/scholarchain/rag/PromptFilesSpec.scala isn't formatted properly!
+[warn] scalafmt: /Users/ktran/Documents/GitHub/ScholarChain1/modules/rag/src/test/scala/org/scholarchain/rag/Fakes.scala isn't formatted properly!
+[warn] scalafmt: /Users/ktran/Documents/GitHub/ScholarChain1/modules/rag/src/test/scala/org/scholarchain/rag/RetrievalSmokeSpec.scala isn't formatted properly!
+[warn] scalafmt: /Users/ktran/Documents/GitHub/ScholarChain1/modules/rag/src/test/scala/org/scholarchain/rag/Fixtures.scala isn't formatted properly!
+[warn] scalafmt: /Users/ktran/Documents/GitHub/ScholarChain1/modules/rag/src/test/scala/org/scholarchain/rag/context/SemanticContextSpec.scala isn't formatted properly!
+[warn] scalafmt: /Users/ktran/Documents/GitHub/ScholarChain1/modules/rag/src/test/scala/org/scholarchain/rag/embedding/ChunkingSpec.scala isn't formatted properly!
+[warn] scalafmt: /Users/ktran/Documents/GitHub/ScholarChain1/modules/rag/src/test/scala/org/scholarchain/rag/embedding/EmbeddingModelsSpec.scala isn't formatted properly!
+[warn] scalafmt: /Users/ktran/Documents/GitHub/ScholarChain1/modules/rag/src/test/scala/org/scholarchain/rag/embedding/EmbeddingTemplatesSpec.scala isn't formatted properly!
+[error] scalafmt: 7 files must be formatted (/Users/ktran/Documents/GitHub/ScholarChain1/modules/rag)
+[error] scalafmt: 8 files must be formatted (/Users/ktran/Documents/GitHub/ScholarChain1/modules/rag)
+[error] (rag / Compile / scalafmtCheck) scalafmt: 7 files must be formatted (/Users/ktran/Documents/GitHub/ScholarChain1/modules/rag)
+[error] (rag / Test / scalafmtCheck) scalafmt: 8 files must be formatted (/Users/ktran/Documents/GitHub/ScholarChain1/modules/rag)
+[error] Total time: 1 s, completed Nov 12, 2026, 9:22:46 PM

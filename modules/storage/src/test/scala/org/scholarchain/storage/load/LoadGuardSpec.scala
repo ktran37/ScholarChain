@@ -4,7 +4,7 @@ import java.time.Instant
 
 import munit.FunSuite
 
-import org.scholarchain.core.{LoadTarget, OutputFormat, TimeWindow}
+import org.scholarchain.core.{Contracts, LoadTarget, OutputFormat, SemanticSummary, TimeWindow}
 import org.scholarchain.core.config.*
 import org.scholarchain.storage.api.*
 import org.scholarchain.storage.api.schema.*
@@ -113,7 +113,9 @@ class LoadGuardSpec extends FunSuite {
 
   test("round 11 N3: a status-poll wait that is not well below the lease is refused") {
     def at(s: LoadSettings) = LoadSettings.check(s).left.map(r => (r.code, r.at))
-    val base = settings().copy(leaseSeconds = 60)
+    // P8-WO-01: a 60 s lease also bounds the embedding batch (`vectorBatchGapMillis`); one
+    // summary per batch keeps that check out of the way of the status-poll check tested here.
+    val base = settings().copy(leaseSeconds = 60, vectorBatchSize = 1)
     // 20,000 + 5 x 1,500 (retry waits) + 30,000 margin = 57,500 ms < 60 s.
     assertEquals(at(base.copy(statusPollMillis = 20000)).map(_ => ()), Right(()))
     assertEquals(LoadSettings.renewalGapMillis(base.copy(statusPollMillis = 20000)), 57500L)
@@ -148,7 +150,16 @@ class LoadGuardSpec extends FunSuite {
     val v1 = entry(r1, LoadTarget.S3_VECTORS, "semantic-summaries", OutputFormat.JSON_LINES)
     assertEquals(v1.status, EntryStatus.LOADED)
     val first = e.calls
-    assert(first >= 368, first)
+    // P8-WO-01: one embedder call per distinct text (368 summaries, 362 distinct texts in the
+    // sample); identical text is embedded once and reused.
+    val distinct = jsonl("semantic-summaries")
+      .split("\n")
+      .toVector
+      .map(l => Contracts.read[SemanticSummary](l).toOption.get.provenance.textHash.get)
+      .distinct
+      .size
+    assertEquals(first, distinct)
+    assert(first > 0)
     val r2 = loader(f).load(location, inputs)
     val v2 = entry(r2, LoadTarget.S3_VECTORS, "semantic-summaries", OutputFormat.JSON_LINES)
     assertEquals(v2.status, EntryStatus.ALREADY_LOADED)

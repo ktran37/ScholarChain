@@ -1,0 +1,17 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+20:51:56 WARN Utils: Your hostname, Kims-MacBook-Pro.local resolves to a loopback address: 127.0.0.1; using 10.0.0.90 instead (on interface en0)
+20:51:56 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+20:52:08 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+Test run [36morg.scholarchain.spark.ExportSpec[0m started
+[91m==> X [0m[91morg.scholarchain.spark.ExportSpec[0m.[91mend to end on the minimized real copy: run manifest, load manifest, hashes, and a double run[0m [90m31.091s[0m java.util.concurrent.TimeoutException: test timed out after 30 seconds
+[32morg.scholarchain.spark.ExportSpec[0m: finished [90m54.249s[0m
+Test run [36morg.scholarchain.spark.ExportSpec[0m finished: [91m1 failed[0m, 0 ignored, 6 total [90m54.254s[0m
+[error] Failed: Total 6, Failed 1, Errors 0, Passed 5
+[error] Failed tests:
+[error] 	org.scholarchain.spark.ExportSpec
+[error] (sparkAnalytics / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 55 s, completed Nov 12, 2026, 8:52:50 PM

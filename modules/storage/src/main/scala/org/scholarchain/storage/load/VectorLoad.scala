@@ -2,9 +2,41 @@ package org.scholarchain.storage.load
 
 import java.nio.charset.StandardCharsets
 
+import scala.util.control.NonFatal
+
 import org.scholarchain.core.{Contracts, IdFormat, SemanticSummary, SummaryKind}
 import org.scholarchain.storage.api.*
 import org.scholarchain.storage.api.schema.{S3Layout, VectorIndexSpec, VectorIndexes}
+
+/** One summary ready to embed: its index, vector key and metadata, the document whose text is
+  * embedded, and the S3 object (`textKey`, `objectBytes` in format `objectSchema`) that `textRef`
+  * names. Everything but the embedding; nothing here calls the embedder.
+  */
+final case class VectorUnit(
+    line: JsonLine,
+    summary: SemanticSummary,
+    spec: VectorIndexSpec,
+    physicalIndex: String,
+    vectorKey: String,
+    metadata: Map[String, MetadataValue],
+    textKey: ObjectKey,
+    document: EmbeddingDocument,
+    objectBytes: Array[Byte],
+    objectSchema: String
+) {
+  def withData(data: Vector[Float]): VectorCandidate =
+    VectorCandidate(
+      line,
+      summary,
+      spec,
+      physicalIndex,
+      VectorRecord(vectorKey, data, metadata),
+      textKey,
+      document,
+      objectBytes,
+      objectSchema
+    )
+}
 
 /** One vector ready to write: the summary it embeds, its index, and the S3 object holding its text.
   */
@@ -14,8 +46,24 @@ final case class VectorCandidate(
     spec: VectorIndexSpec,
     physicalIndex: String,
     record: VectorRecord,
-    textKey: ObjectKey
+    textKey: ObjectKey,
+    document: EmbeddingDocument,
+    objectBytes: Array[Byte],
+    objectSchema: String
 )
+
+/** What the preparation made of one summary line. */
+enum LineOutcome {
+
+  /** Ready to embed. */
+  case Ready(unit: VectorUnit)
+
+  /** Not a vector (`rejection.reason` says why). */
+  case Rejected(rejection: VectorRejection)
+
+  /** An identical repeat of the line `first` (same vector key, same line): written once. */
+  case Folded(first: Long)
+}
 
 /** A summary that did not become a vector, or a vector that was not written. */
 final case class VectorRejection(
@@ -46,21 +94,32 @@ final case class VectorWriteResult(
   *   - Key: `<runId>/<summaryId>` (stable: the summary ID hashes the subject, template and window,
   *     not the text). Run-scoped, so a new run never replaces an old vector; queries filter on
   *     `runId`.
-  *   - Text: the whole summary line (rendered text and facts) is stored in ordinary S3 at
-  *     `semantic-context/<index>/<run>/<summary id>.json`; metadata keeps `textRef` (its URI) and
-  *     `textHash` only. Metadata is checked by `VectorIndexes.checkMetadata`, which refuses long
-  *     text.
+  *   - Text (P8-WO-01): the embedded text is the `DocumentRenderer` output when the load has a
+  *     renderer, else the summary's own `renderedText` (`EmbeddingDocument.ofSummary`). The
+  *     authoritative document is stored in ordinary S3 at
+  *     `semantic-context/<index>/<run>/<summary id>.json`: with a renderer a
+  *     `SemanticContextDocument` (`semantic-context-v1`: the rendered document and the summary with
+  *     its facts and provenance), without one the summary line itself (`semantic-summary-v1`).
+  *     Metadata keeps `textRef` (its URI), `textHash` (sha256 of the embedded text) and
+  *     `schemaVersion` (the object's format) only. Metadata is checked by
+  *     `VectorIndexes.checkMetadata`, which refuses long text.
   *   - Duplicates: two summaries with one key are folded when their lines are identical, else the
   *     later one is rejected (`DUPLICATE_VECTOR_KEY`).
   *   - Embeddings: `Embedder.embed` is retried on `EmbedError.Transient` with the load's retry
   *     policy. `InvalidInput` rejects the summary as invalid input (`EMBEDDING_INPUT_INVALID`); a
-  *     transient error after the last attempt or `Unavailable` is `EMBEDDING_FAILED`, and an
-  *     unusable vector `EMBEDDING_INVALID`: both keep the entry FAILED so the next load retries.
-  *   - Metadata carries `embeddingModel` (`LoadSettings.embeddingModel`) and the summary's required
-  *     `provenance.textHash`; a summary without a valid `textHash` is invalid input.
-  *   - Writes: GetVectors (100 keys) first; a stored vector with the same metadata (so the same
-  *     run, text hash and embedding model) is `unchanged`; one with other metadata, for example the
-  *     same summary embedded by another model, is rejected (`EXISTING_VECTOR_CONFLICT`) and never
+  *     transient error after the last attempt, `Unavailable`, or a non-fatal throwable from the
+  *     embedder or the renderer (P8-REPAIR-03; `RENDER_FAILED` for the renderer) is
+  *     `EMBEDDING_FAILED`, and an unusable vector `EMBEDDING_INVALID`: both keep the entry FAILED
+  *     so the next load retries. The loader embeds in batches with reuse (`VectorBatches`,
+  *     `EmbeddingCache`).
+  *   - Metadata carries `embeddingModel` (`LoadSettings.embeddingModel`), the document's
+  *     `templateId` and `templateVersion`, the summary's `provenance.sourceDataset` and
+  *     `sourceVersion`; a summary without a valid `textHash` is invalid input.
+  *   - Writes: GetVectors (100 keys) first (in the loader before any embedding, so a refused key
+  *     costs no embedder call; P8-REPAIR-03); a stored vector with the same metadata (so the same
+  *     run, text hash, template and embedding model) is `unchanged`; one with other metadata, for
+  *     example another text hash (other text under the same key) or another embedding model, is
+  *     rejected (`EXISTING_VECTOR_CONFLICT`, the detail names the differing keys) and never
   *     replaced; absent vectors go to PutVectors in batches of at most 500 and at most 20 MiB,
   *     retried on transient errors; a batch still failing is rejected (`WRITE_FAILED`); a
   *     GetVectors permanent error is `READ_FAILED`.
@@ -89,8 +148,9 @@ object VectorLoad {
       s: SemanticSummary,
       runId: String,
       textKey: ObjectKey,
-      textHash: String,
-      embeddingModel: String
+      document: EmbeddingDocument,
+      embeddingModel: String,
+      objectSchema: String
   ): Map[String, MetadataValue] = {
     import MetadataValue.*
     val subject = s.subjectIds.head
@@ -98,10 +158,14 @@ object VectorLoad {
       "documentType" -> Str(spec.documentType),
       "runId" -> Str(runId),
       "embeddingModel" -> Str(embeddingModel),
+      "sourceDataset" -> Str(s.provenance.sourceDataset.id),
+      "sourceVersion" -> Str(s.provenance.sourceVersion),
+      "templateId" -> Str(document.templateId),
+      "templateVersion" -> Num(document.templateVersion.toDouble),
       "summaryId" -> Str(s.summaryId),
       "textRef" -> Str(textKey.uri),
-      "textHash" -> Str(textHash),
-      "schemaVersion" -> Str(s.provenance.schemaVersion)
+      "textHash" -> Str(document.textHash),
+      "schemaVersion" -> Str(objectSchema)
     )
     val window = s.window.toVector.flatMap(w =>
       Vector("windowStart" -> Num(w.startYear.toDouble), "windowEnd" -> Num(w.endYear.toDouble))
@@ -132,7 +196,8 @@ object VectorLoad {
     common ++ window ++ specific
   }
 
-  private def embeddingProblem(spec: VectorIndexSpec, v: Vector[Float]): Option[String] =
+  /** Why an embedding cannot be stored in `spec`'s index, if it cannot. */
+  def embeddingProblem(spec: VectorIndexSpec, v: Vector[Float]): Option[String] =
     if (v == null) Some("no embedding")
     else if (v.size != spec.dimension)
       Some(s"embedding has ${v.size} values, index needs ${spec.dimension}")
@@ -148,14 +213,26 @@ object VectorLoad {
       embedRetries: Int = 0
   )
 
-  private def embedded(
+  /** One embedder call with the load's retry policy; returns the result and the retries made.
+    *
+    * P8-REPAIR-03 (G7f): a non-fatal throwable from `embed` (outside its port contract) is taken as
+    * `EmbedError.Unavailable` (EMBEDDING_FAILED, not retried in the pass, the batch stays FAILED
+    * and the next pass retries it); a fatal one (`NonFatal` does not match) is never caught.
+    */
+  def embedded(
       embedder: Embedder,
       text: String,
       settings: LoadSettings,
       sleeper: Sleeper
   ): (Either[(RejectReason, String), Vector[Float]], Int) = {
+    def call(): Either[EmbedError, Vector[Float]] =
+      try embedder.embed(text)
+      catch {
+        case NonFatal(t) =>
+          Left(EmbedError.Unavailable(s"the embedder threw $t (outside its port contract)"))
+      }
     val (result, attempts, _) =
-      Retry.runWith(settings.retry, sleeper)((e: EmbedError) => e.retryable)(embedder.embed(text))
+      Retry.runWith(settings.retry, sleeper)((e: EmbedError) => e.retryable)(call())
     val mapped = result.left.map {
       case EmbedError.InvalidInput(d) => (RejectReason.EMBEDDING_INPUT_INVALID, d)
       case EmbedError.Transient(d)    =>
@@ -165,34 +242,30 @@ object VectorLoad {
     (mapped, attempts - 1)
   }
 
-  /** Summaries to vector candidates. */
-  def build(
+  /** The summary lines of the vector entry to units ready to embed, in line order (P8-WO-01).
+    * Parses each line (core rules), routes it, renders its document (`renderer`, else the summary's
+    * own text), builds its S3 object and its metadata, and folds or rejects repeated vector keys.
+    * Pure apart from the renderer; no embedding, no I/O.
+    */
+  def prepare(
       lines: Vector[JsonLine],
       specs: Vector[VectorIndexSpec],
       physical: Map[String, String],
       settings: LoadSettings,
       runId: String,
-      embedder: Embedder,
-      sleeper: Sleeper
-  ): Built = {
-    val seen = scala.collection.mutable.LinkedHashMap.empty[String, VectorCandidate]
-    val rejected = Vector.newBuilder[VectorRejection]
-    var identical = 0L
-    var embedRetries = 0
-    lines.foreach { line =>
-      Contracts.read[SemanticSummary](line.text) match {
+      renderer: Option[DocumentRenderer]
+  ): Vector[(JsonLine, LineOutcome)] = {
+    val seen = scala.collection.mutable.HashMap.empty[String, JsonLine]
+    def reject(line: JsonLine, k: Option[String], index: String, r: RejectReason, d: String) =
+      LineOutcome.Rejected(VectorRejection(line, k, index, r, d))
+    lines.map { line =>
+      val outcome = Contracts.read[SemanticSummary](line.text) match {
         case Left(vs) =>
-          rejected += VectorRejection(
-            line,
-            None,
-            "",
-            RejectReason.RECORD_INVALID,
-            vs.take(3).mkString("; ")
-          )
+          reject(line, None, "", RejectReason.RECORD_INVALID, vs.take(3).mkString("; "))
         case Right(s) =>
           route(s, specs) match {
             case None =>
-              rejected += VectorRejection(
+              reject(
                 line,
                 Some(s.summaryId),
                 "",
@@ -200,62 +273,159 @@ object VectorLoad {
                 s"no index holds ${s.kind} summaries of ${s.subjectIds.headOption.getOrElse("?")}"
               )
             case Some(spec) =>
-              val key = vectorKey(runId, s.summaryId)
-              val built = for {
-                textHash <- s.provenance.textHash
-                  .filter(IdFormat.isTextHash)
-                  .toRight(
-                    (
-                      RejectReason.RECORD_INVALID,
-                      "the summary has no valid provenance.textHash (sha256: and 64 hex)"
-                    )
-                  )
-                textKey <- S3Layout
-                  .semanticContext(settings.storage, spec.id, runId, s.summaryId)
-                  .left
-                  .map(e => (RejectReason.TEXT_STORE_FAILED, e.message))
-                data <- {
-                  val (r, retries) = embedded(embedder, s.renderedText, settings, sleeper)
-                  embedRetries += retries
-                  r
-                }
-                _ <- embeddingProblem(spec, data)
-                  .map(d => (RejectReason.EMBEDDING_INVALID, d))
-                  .toLeft(())
-                meta = metadata(spec, s, runId, textKey, textHash, settings.embeddingModel)
-                _ <- VectorIndexes
-                  .checkMetadata(spec, meta)
-                  .left
-                  .map(e => (RejectReason.VECTOR_METADATA_INVALID, e.message))
-              } yield VectorCandidate(
-                line,
-                s,
-                spec,
-                physical(spec.id),
-                VectorRecord(key, data, meta),
-                textKey
-              )
-              built match {
-                case Left((reason, d)) =>
-                  rejected += VectorRejection(line, Some(key), spec.id, reason, d)
-                case Right(c) =>
-                  seen.get(s"${spec.id}|$key") match {
-                    case Some(prev) if prev.line.text == line.text => identical += 1
-                    case Some(prev)                                =>
-                      rejected += VectorRejection(
+              val vk = vectorKey(runId, s.summaryId)
+              unitOf(line, s, spec, physical(spec.id), vk, settings, runId, renderer) match {
+                case Left((reason, d)) => reject(line, Some(vk), spec.id, reason, d)
+                case Right(u)          =>
+                  seen.get(s"${spec.id}|$vk") match {
+                    case Some(prev) if prev.text == line.text => LineOutcome.Folded(prev.number)
+                    case Some(prev)                           =>
+                      reject(
                         line,
-                        Some(key),
+                        Some(vk),
                         spec.id,
                         RejectReason.DUPLICATE_VECTOR_KEY,
-                        s"same vector key as line ${prev.line.number} with other content"
+                        s"same vector key as line ${prev.number} with other content"
                       )
-                    case None => seen.update(s"${spec.id}|$key", c)
+                    case None =>
+                      seen.update(s"${spec.id}|$vk", line)
+                      LineOutcome.Ready(u)
                   }
               }
           }
       }
+      (line, outcome)
     }
-    Built(seen.values.toVector, rejected.result(), identical, embedRetries)
+  }
+
+  private def rendered(
+      s: SemanticSummary,
+      renderer: Option[DocumentRenderer]
+  ): Either[(RejectReason, String), EmbeddingDocument] =
+    renderer match {
+      case None    => Right(EmbeddingDocument.ofSummary(s))
+      case Some(r) =>
+        // P8-REPAIR-03 (G7f): any non-fatal throwable, checked exceptions included, is a renderer
+        // fault (RENDER_FAILED); a fatal one is never caught.
+        val out =
+          try r.render(s)
+          catch { case NonFatal(e) => Left(RenderError.Failed(e.toString)) }
+        out match {
+          case Left(RenderError.InvalidInput(d)) => Left((RejectReason.RENDER_INPUT_INVALID, d))
+          case Left(RenderError.Failed(d))       => Left((RejectReason.RENDER_FAILED, d))
+          case Right(doc)                        =>
+            EmbeddingDocument.problems(doc, s) match {
+              case ps if ps.nonEmpty => Left((RejectReason.DOCUMENT_INVALID, ps.mkString("; ")))
+              case _                 => Right(doc)
+            }
+        }
+    }
+
+  /** The S3 object at `textRef` and its format (see the object comment). */
+  private def stored(
+      line: JsonLine,
+      s: SemanticSummary,
+      spec: VectorIndexSpec,
+      vk: String,
+      runId: String,
+      document: EmbeddingDocument,
+      renderer: Option[DocumentRenderer]
+  ): Either[(RejectReason, String), (String, String)] =
+    renderer match {
+      case None    => Right((line.text, s.provenance.schemaVersion))
+      case Some(_) =>
+        SemanticContextDocument
+          .write(
+            SemanticContextDocument(
+              SemanticContextDocument.SchemaVersion,
+              vk,
+              spec.id,
+              runId,
+              document,
+              s
+            )
+          )
+          .left
+          .map(vs => (RejectReason.DOCUMENT_INVALID, vs.take(3).mkString("; ")))
+          .map(json => (json, SemanticContextDocument.SchemaVersion))
+    }
+
+  private def unitOf(
+      line: JsonLine,
+      s: SemanticSummary,
+      spec: VectorIndexSpec,
+      physicalIndex: String,
+      vk: String,
+      settings: LoadSettings,
+      runId: String,
+      renderer: Option[DocumentRenderer]
+  ): Either[(RejectReason, String), VectorUnit] =
+    for {
+      _ <- s.provenance.textHash
+        .filter(IdFormat.isTextHash)
+        .toRight(
+          (
+            RejectReason.RECORD_INVALID,
+            "the summary has no valid provenance.textHash (sha256: and 64 hex)"
+          )
+        )
+      textKey <- S3Layout
+        .semanticContext(settings.storage, spec.id, runId, s.summaryId)
+        .left
+        .map(e => (RejectReason.TEXT_STORE_FAILED, e.message))
+      document <- rendered(s, renderer)
+      obj <- stored(line, s, spec, vk, runId, document, renderer)
+      meta = metadata(spec, s, runId, textKey, document, settings.embeddingModel, obj._2)
+      _ <- VectorIndexes
+        .checkMetadata(spec, meta)
+        .left
+        .map(e => (RejectReason.VECTOR_METADATA_INVALID, e.message))
+    } yield VectorUnit(
+      line,
+      s,
+      spec,
+      physicalIndex,
+      vk,
+      meta,
+      textKey,
+      document,
+      obj._1.getBytes(StandardCharsets.UTF_8),
+      obj._2
+    )
+
+  /** Summaries to vector candidates in one step: `prepare`, then the embedder for every ready unit
+    * (no batches, no ledger, no reuse). The loader uses `prepare` with `VectorBatches`; this is the
+    * unit-level path for contract tests.
+    */
+  def build(
+      lines: Vector[JsonLine],
+      specs: Vector[VectorIndexSpec],
+      physical: Map[String, String],
+      settings: LoadSettings,
+      runId: String,
+      embedder: Embedder,
+      sleeper: Sleeper,
+      renderer: Option[DocumentRenderer] = None
+  ): Built = {
+    val candidates = Vector.newBuilder[VectorCandidate]
+    val rejected = Vector.newBuilder[VectorRejection]
+    var identical = 0L
+    var embedRetries = 0
+    prepare(lines, specs, physical, settings, runId, renderer).foreach {
+      case (_, LineOutcome.Rejected(r)) => rejected += r
+      case (_, LineOutcome.Folded(_))   => identical += 1
+      case (_, LineOutcome.Ready(u))    =>
+        val (r, retries) = embedded(embedder, u.document.text, settings, sleeper)
+        embedRetries += retries
+        r.flatMap(data =>
+          embeddingProblem(u.spec, data).map(d => (RejectReason.EMBEDDING_INVALID, d)).toLeft(data)
+        ) match {
+          case Left((reason, d)) =>
+            rejected += VectorRejection(u.line, Some(u.vectorKey), u.spec.id, reason, d)
+          case Right(data) => candidates += u.withData(data)
+        }
+    }
+    Built(candidates.result(), rejected.result(), identical, embedRetries)
   }
 
   /** The configured physical index of every definition, each confirmed against the live index:
@@ -314,13 +484,97 @@ object VectorLoad {
       }
     }
 
+  /** The metadata keys whose values differ, the text hash and model first (for the gate: a vector
+    * key never silently refers to other text or another model).
+    */
+  def conflict(stored: Map[String, MetadataValue], now: Map[String, MetadataValue]): String = {
+    val keys = (stored.keySet ++ now.keySet).toVector.filter(k => stored.get(k) != now.get(k))
+    val named = Vector(
+      Option.when(keys.contains("textHash"))("different text: textHash"),
+      Option.when(keys.contains("embeddingModel"))("different model: embeddingModel")
+    ).flatten
+    (named ++ keys.filterNot(k => k == "textHash" || k == "embeddingModel").sorted).mkString(", ")
+  }
+
+  /** What GetVectors found for a set of (physical index, vector key) pairs: the stored vectors, the
+    * keys whose state is unknown (GetVectors failed) with their rejection, and the GetVectors calls
+    * made (attempts) and retried.
+    */
+  final case class Existing(
+      found: Map[(String, String), VectorRecord],
+      unknown: Map[(String, String), (RejectReason, String)],
+      calls: Int,
+      retries: Int
+  ) {
+
+    /** Why a vector with `metadata` under `key` cannot be written: its state is unknown, or a
+      * stored vector with other metadata holds the key (`EXISTING_VECTOR_CONFLICT`, never
+      * replaced).
+      */
+    def refusal(
+        physicalIndex: String,
+        key: String,
+        metadata: Map[String, MetadataValue]
+    ): Option[(RejectReason, String)] =
+      unknown
+        .get((physicalIndex, key))
+        .orElse(found.get((physicalIndex, key)).collect {
+          case old if old.metadata != metadata =>
+            (
+              RejectReason.EXISTING_VECTOR_CONFLICT,
+              "a stored vector with this key has other metadata (" +
+                conflict(old.metadata, metadata) + "); not replaced"
+            )
+        })
+
+    /** A stored vector with exactly `metadata` holds the key (the vector is unchanged). */
+    def holds(physicalIndex: String, key: String, metadata: Map[String, MetadataValue]): Boolean =
+      found.get((physicalIndex, key)).exists(_.metadata == metadata)
+  }
+
+  /** GetVectors (at most `VectorsPerGet` keys per call, per physical index in name order, keys in
+    * the given order), retried on transient errors.
+    */
+  def existing(
+      index: VectorIndex,
+      keys: Vector[(String, String)],
+      settings: LoadSettings,
+      sleeper: Sleeper
+  ): Existing = {
+    val found = Map.newBuilder[(String, String), VectorRecord]
+    val unknown = Map.newBuilder[(String, String), (RejectReason, String)]
+    var calls, retries = 0
+    keys.groupBy(_._1).toVector.sortBy(_._1).foreach { (name, ks) =>
+      ks.map(_._2).distinct.grouped(ServiceLimits.VectorsPerGet).foreach { group =>
+        val a = Retry.run(settings.retry, sleeper)(index.get(name, group))
+        calls += a.attempts
+        retries += a.retries
+        a.result match {
+          case Right(vs) => vs.foreach(v => found += ((name, v.key) -> v))
+          case Left(e)   =>
+            val why =
+              if (e.retryable)
+                (RejectReason.UNPROCESSED_AFTER_RETRIES, s"GetVectors still failing: ${e.message}")
+              else (RejectReason.READ_FAILED, s"GetVectors failed: ${e.message}")
+            group.foreach(k => unknown += ((name, k) -> why))
+        }
+      }
+    }
+    Existing(found.result(), unknown.result(), calls, retries)
+  }
+
+  /** Writes `candidates` (see the object comment). `known`, when given, is the GetVectors result
+    * for these keys, read by the caller before embedding (`VectorBatches.process`, P8-REPAIR-03
+    * G1b); its calls are the caller's to count. Otherwise GetVectors runs here first.
+    */
   def write(
       store: ObjectStore,
       index: VectorIndex,
       candidates: Vector[VectorCandidate],
       runId: String,
       settings: LoadSettings,
-      sleeper: Sleeper
+      sleeper: Sleeper,
+      known: Option[Existing] = None
   ): VectorWriteResult = {
     var written, unchanged, textWritten, textUnchanged = 0L
     var batchCount, retries = 0
@@ -332,15 +586,15 @@ object VectorLoad {
       retries += a.retries
       a.result
     }
-    // 1. The long text, in ordinary S3.
-    val withText = candidates.filter { c =>
-      val bytes = c.line.text.getBytes(StandardCharsets.UTF_8)
+    // The authoritative document, in ordinary S3 (create-only; other bytes under the key refused).
+    def keepText(c: VectorCandidate): Boolean = {
+      val bytes = c.objectBytes
       val meta = ObjectMeta(
         RunFiles.sha256(bytes),
         bytes.length.toLong,
         Some(c.line.file.key.uri),
         Some(runId),
-        Some(c.summary.provenance.schemaVersion)
+        Some(c.objectSchema)
       )
       retried(false)(store.putIfAbsent(c.textKey, bytes, meta)) match {
         case Right(PutOutcome.Created)   => textWritten += 1; true
@@ -356,40 +610,28 @@ object VectorLoad {
           false
       }
     }
-    // 2. Per index: what exists, then put the absent vectors.
-    withText.groupBy(_.physicalIndex).toVector.sortBy(_._1).foreach { (name, cs) =>
-      val existing = scala.collection.mutable.HashMap.empty[String, VectorRecord]
-      val unknown = scala.collection.mutable.HashMap.empty[String, (RejectReason, String)]
-      cs.map(_.record.key).grouped(ServiceLimits.VectorsPerGet).foreach { keys =>
-        retried(true)(index.get(name, keys)) match {
-          case Right(found) => found.foreach(v => existing.update(v.key, v))
-          case Left(e)      =>
-            val why =
-              if (e.retryable)
-                (RejectReason.UNPROCESSED_AFTER_RETRIES, s"GetVectors still failing: ${e.message}")
-              else (RejectReason.READ_FAILED, s"GetVectors failed: ${e.message}")
-            keys.foreach(k => unknown.update(k, why))
-        }
-      }
+    // What exists first (a conflicting key is refused before its document is touched), then per
+    // index the documents, then the absent vectors (P8-WO-01 order; Phase 7 wrote the documents
+    // first).
+    val look = known.getOrElse {
+      val e =
+        existing(index, candidates.map(c => (c.physicalIndex, c.record.key)), settings, sleeper)
+      batchCount += e.calls
+      retries += e.retries
+      e
+    }
+    candidates.groupBy(_.physicalIndex).toVector.sortBy(_._1).foreach { (name, cs) =>
       val absent = cs.filter { c =>
-        if (unknown.contains(c.record.key)) {
-          val (reason, detail) = unknown(c.record.key)
-          rejected += VectorRejection(c.line, Some(c.record.key), c.spec.id, reason, detail)
-          false
-        } else
-          existing.get(c.record.key) match {
-            case Some(old) if old.metadata == c.record.metadata => unchanged += 1; false
-            case Some(_)                                        =>
-              rejected += VectorRejection(
-                c.line,
-                Some(c.record.key),
-                c.spec.id,
-                RejectReason.EXISTING_VECTOR_CONFLICT,
-                "a stored vector with this key has other metadata; not replaced"
-              )
-              false
-            case None => true
-          }
+        look.refusal(name, c.record.key, c.record.metadata) match {
+          case Some((reason, detail)) =>
+            rejected += VectorRejection(c.line, Some(c.record.key), c.spec.id, reason, detail)
+            false
+          // Unchanged: the document is confirmed too (it must be stored with the same bytes).
+          case None if look.holds(name, c.record.key, c.record.metadata) =>
+            if (keepText(c)) unchanged += 1
+            false
+          case None => keepText(c)
+        }
       }
       batches(absent).foreach { batch =>
         retried(true)(index.putBatch(name, batch.map(_.record))) match {

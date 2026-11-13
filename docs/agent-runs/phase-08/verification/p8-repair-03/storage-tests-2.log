@@ -1,0 +1,88 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[success] Total time: 1 s, completed Nov 12, 2026, 11:54:52 PM
+[success] Total time: 0 s, completed Nov 12, 2026, 11:54:52 PM
+[success] Total time: 0 s, completed Nov 12, 2026, 11:54:52 PM
+[success] Total time: 0 s, completed Nov 12, 2026, 11:54:52 PM
+Test run [36morg.scholarchain.storage.api.StorageApiSpec[0m started
+[32morg.scholarchain.storage.api.StorageApiSpec[0m: finished [90m0.074s[0m
+Test run [36morg.scholarchain.storage.api.StorageApiSpec[0m finished: 0 failed, 0 ignored, 17 total [90m0.08s[0m
+Test run [36morg.scholarchain.storage.api.EmbeddingPortsSpec[0m started
+[32morg.scholarchain.storage.api.EmbeddingPortsSpec[0m: finished [90m0.054s[0m
+Test run [36morg.scholarchain.storage.api.EmbeddingPortsSpec[0m finished: 0 failed, 0 ignored, 8 total [90m0.054s[0m
+[info] Passed: Total 25, Failed 0, Errors 0, Passed 25
+[success] Total time: 0 s, completed Nov 12, 2026, 11:54:52 PM
+[info] compiling 1 Scala source to /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 1 Scala source to /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.storage.load.RefusalSpec[0m started
+[32morg.scholarchain.storage.load.RefusalSpec[0m: finished [90m2.064s[0m
+Test run [36morg.scholarchain.storage.load.RefusalSpec[0m finished: 0 failed, 0 ignored, 24 total [90m2.07s[0m
+Test run [36morg.scholarchain.storage.load.DynamoLoadSpec[0m started
+[32morg.scholarchain.storage.load.DynamoLoadSpec[0m: finished [90m0.569s[0m
+Test run [36morg.scholarchain.storage.load.DynamoLoadSpec[0m finished: 0 failed, 0 ignored, 17 total [90m0.569s[0m
+Test run [36morg.scholarchain.storage.load.PortContractSpec[0m started
+[32morg.scholarchain.storage.load.PortContractSpec[0m: finished [90m0.024s[0m
+Test run [36morg.scholarchain.storage.load.PortContractSpec[0m finished: 0 failed, 0 ignored, 13 total [90m0.024s[0m
+Test run [36morg.scholarchain.storage.load.NeptuneStatusSpec[0m started
+[32morg.scholarchain.storage.load.NeptuneStatusSpec[0m: finished [90m0.957s[0m
+Test run [36morg.scholarchain.storage.load.NeptuneStatusSpec[0m finished: 0 failed, 0 ignored, 7 total [90m0.957s[0m
+Test run [36morg.scholarchain.storage.load.ActivationSpec[0m started
+[32morg.scholarchain.storage.load.ActivationSpec[0m: finished [90m1.204s[0m
+Test run [36morg.scholarchain.storage.load.ActivationSpec[0m finished: 0 failed, 0 ignored, 8 total [90m1.204s[0m
+Test run [36morg.scholarchain.storage.load.VectorLoadSpec[0m started
+[32morg.scholarchain.storage.load.VectorLoadSpec[0m: finished [90m0.78s[0m
+Test run [36morg.scholarchain.storage.load.VectorLoadSpec[0m finished: 0 failed, 0 ignored, 18 total [90m0.78s[0m
+Test run [36morg.scholarchain.storage.load.PortFaultSpec[0m started
+[32morg.scholarchain.storage.load.PortFaultSpec[0m: finished [90m0.569s[0m
+Test run [36morg.scholarchain.storage.load.PortFaultSpec[0m finished: 0 failed, 0 ignored, 3 total [90m0.569s[0m
+P8-EVIDENCE (a) REAL SAMPLE run-9e35908d2405e70f02d7e11b7fb56137 (P7-WO-02b, 368 summaries); fakes
+P8-EVIDENCE (a) load wall=141.3 ms (whole run: graph, tables, vectors) vectors=368 throughput=2604 vectors/s batches=8x50 embedded=368 (calls 368) reused=0 duplicatesIdentical=0 rejected=0
+P8-EVIDENCE (a) index counts researcher-profile-v1=207 collaboration-community-v1=66 paper-abstract-v1=86 collaboration-path-v1=9 topic-institution-summary-v1=0
+P8-EVIDENCE objects (a): semantic-context=368 (1056643 bytes), stored-embeddings=368 (1507328 bytes), vectors=368, RunLedger rows=24 (vector-batch rows=8)
+P8-EVIDENCE calls (a): ObjectStore get=396 head=26 list=26 put=749; KeyValueStore batchGet=29 batchPut=86 get=45 put=69; PutVectors=29 (max 32 per call) GetVectors=29 (max 32 per call)
+P8-EVIDENCE query-latency IN-MEMORY FAKE (not AWS) index=researcher-profile-v1 vectors=207 topK=10 filter=runId samples=20 p50=6621us p95=22005us max=22799us
+P8-EVIDENCE query-latency IN-MEMORY FAKE (not AWS) index=collaboration-community-v1 vectors=66 topK=10 filter=runId samples=20 p50=2005us p95=2127us max=2154us
+P8-EVIDENCE query-latency IN-MEMORY FAKE (not AWS) index=paper-abstract-v1 vectors=86 topK=10 filter=runId samples=20 p50=2791us p95=3846us max=4395us
+P8-EVIDENCE query-latency IN-MEMORY FAKE (not AWS) index=collaboration-path-v1 vectors=9 topK=10 filter=runId samples=20 p50=268us p95=303us max=318us
+P8-EVIDENCE (b) SYNTHETIC (P8-WO-01 generator; not DBLP data, not Spark output): 10000 summaries + 45 injected lines = 10045 lines in 2 part files; fakes
+P8-EVIDENCE (b) pass 1 wall=1513.3 ms vectors=9996 batches planned=201x50 completed=197 failed=4 embedded=9996 (calls 10000) throughput=6605 vectors/s (whole run incl. graph/table checks)
+P8-EVIDENCE (b) pass 2 (resume) wall=726.3 ms vectors=4 skipped=197 completed=4 embedded=4 (calls 4) reused=196
+P8-EVIDENCE (b) pass 3 (reload) wall=2.7 ms status=ALREADY_LOADED writes=0
+P8-EVIDENCE (b) second run run-00000000000000000000000000000002 over the same texts (vector phase only) wall=1030.8 ms embedder calls=0 reused=10000 vectors=10000 throughput=9701 vectors/s
+P8-EVIDENCE (b) rejected by reason (final, input-invalid): DUPLICATE_VECTOR_KEY=10 RECORD_INVALID=10 VECTOR_METADATA_INVALID=5
+P8-EVIDENCE (b) injected EmbedError.Unavailable rejections resolved by resume: EMBEDDING_FAILED=4 (pass 1; not retried within the pass)
+P8-EVIDENCE (b) duplicates: identical repeats folded=20, same key other text rejected=10
+P8-EVIDENCE (b) index counts (run run-9e35908d2405e70f02d7e11b7fb56137) researcher-profile-v1=2000 collaboration-community-v1=2000 paper-abstract-v1=2000 collaboration-path-v1=2000 topic-institution-summary-v1=2000
+P8-EVIDENCE (b) RunLedger vector-batch rows=201 attempts 1:197 2:4
+P8-EVIDENCE objects (b) after both runs: semantic-context=20000 (36369760 bytes), stored-embeddings=10000 (40960000 bytes), vectors=20000, RunLedger rows=418 (vector-batch rows=402)
+P8-EVIDENCE calls (b) after both runs: ObjectStore get=20260 head=55 list=52 put=30222; KeyValueStore batchGet=29 batchPut=86 get=665 put=1070; PutVectors=2004 (max 10 per call) GetVectors=2020 (max 10 per call)
+P8-EVIDENCE query-latency IN-MEMORY FAKE (not AWS) index=researcher-profile-v1 vectors=4000 topK=10 filter=runId samples=20 p50=69716us p95=76499us max=83900us
+P8-EVIDENCE query-latency IN-MEMORY FAKE (not AWS) index=collaboration-community-v1 vectors=4000 topK=10 filter=runId samples=20 p50=69345us p95=69891us max=70224us
+P8-EVIDENCE query-latency IN-MEMORY FAKE (not AWS) index=paper-abstract-v1 vectors=4000 topK=10 filter=runId samples=20 p50=68769us p95=69264us max=69292us
+P8-EVIDENCE query-latency IN-MEMORY FAKE (not AWS) index=collaboration-path-v1 vectors=4000 topK=10 filter=runId samples=20 p50=68971us p95=70881us max=71828us
+P8-EVIDENCE query-latency IN-MEMORY FAKE (not AWS) index=topic-institution-summary-v1 vectors=4000 topK=10 filter=runId samples=20 p50=69024us p95=70284us max=70853us
+Test run [36morg.scholarchain.storage.load.Phase8IngestionSpec[0m started
+[32morg.scholarchain.storage.load.Phase8IngestionSpec[0m: finished [90m11.077s[0m
+Test run [36morg.scholarchain.storage.load.Phase8IngestionSpec[0m finished: 0 failed, 0 ignored, 2 total [90m11.077s[0m
+Test run [36morg.scholarchain.storage.load.SameRunChangeSpec[0m started
+[32morg.scholarchain.storage.load.SameRunChangeSpec[0m: finished [90m1.536s[0m
+Test run [36morg.scholarchain.storage.load.SameRunChangeSpec[0m finished: 0 failed, 0 ignored, 13 total [90m1.536s[0m
+Test run [36morg.scholarchain.storage.load.LoadGuardSpec[0m started
+[32morg.scholarchain.storage.load.LoadGuardSpec[0m: finished [90m1.228s[0m
+Test run [36morg.scholarchain.storage.load.LoadGuardSpec[0m finished: 0 failed, 0 ignored, 21 total [90m1.228s[0m
+Test run [36morg.scholarchain.storage.load.VectorBatchSpec[0m started
+[32morg.scholarchain.storage.load.VectorBatchSpec[0m: finished [90m2.299s[0m
+Test run [36morg.scholarchain.storage.load.VectorBatchSpec[0m finished: 0 failed, 0 ignored, 20 total [90m2.299s[0m
+Test run [36morg.scholarchain.storage.load.SerializationSpec[0m started
+[32morg.scholarchain.storage.load.SerializationSpec[0m: finished [90m0.328s[0m
+Test run [36morg.scholarchain.storage.load.SerializationSpec[0m finished: 0 failed, 0 ignored, 4 total [90m0.328s[0m
+Test run [36morg.scholarchain.storage.load.RealSampleSpec[0m started
+[32morg.scholarchain.storage.load.RealSampleSpec[0m: finished [90m1.718s[0m
+Test run [36morg.scholarchain.storage.load.RealSampleSpec[0m finished: 0 failed, 0 ignored, 18 total [90m1.718s[0m
+[info] Passed: Total 168, Failed 0, Errors 0, Passed 168
+[success] Total time: 28 s, completed Nov 12, 2026, 11:55:20 PM

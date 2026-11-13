@@ -1,0 +1,145 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 3 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/modules/rag/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.rag.PromptFilesSpec[0m started
+[32morg.scholarchain.rag.PromptFilesSpec[0m: finished [90m0.026s[0m
+Test run [36morg.scholarchain.rag.PromptFilesSpec[0m finished: 0 failed, 0 ignored, 3 total [90m0.034s[0m
+Test run [36morg.scholarchain.rag.embedding.EmbeddingModelsSpec[0m started
+[32morg.scholarchain.rag.embedding.EmbeddingModelsSpec[0m: finished [90m0.037s[0m
+Test run [36morg.scholarchain.rag.embedding.EmbeddingModelsSpec[0m finished: 0 failed, 0 ignored, 9 total [90m0.037s[0m
+Test run [36morg.scholarchain.rag.context.SemanticContextSpec[0m started
+[91m==> X [0m[91morg.scholarchain.rag.context.SemanticContextSpec[0m.[91madmission: a document that is read but breaks a rule is DOCUMENT_INVALID, not UNAVAILABLE[0m [90m0.019s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/context/SemanticContextSpec.scala:318
+317:    val got = aliceVerdict(l)
+[7m318:    assertEquals(got.map(_._1), Vector("DOCUMENT_INVALID"), got.toString)[0m
+319:    assert(got.head._2.contains("vectorKey"), got.toString)
+Vector((DOCUMENT_UNAVAILABLE,vectorKey INCONSISTENT_RECORD))
+[1m=> Obtained[0m
+Vector(
+  "DOCUMENT_UNAVAILABLE"
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+ Vector(
+[91m-  "DOCUMENT_INVALID"[0m
+[92m+  "DOCUMENT_UNAVAILABLE"[0m
+ )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.context.SemanticContextSpec.$init$$$anonfun$8[0m[1m([0m[1mSemanticContextSpec.scala[0m:[1m318[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.context.SemanticContextSpec[0m.[91madmission: bytes that are not a semantic-context-v1 document are DOCUMENT_INVALID[0m [90m0.01s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/context/SemanticContextSpec.scala:327
+326:      corrupt(l, bad)
+[7m327:      assertEquals(aliceVerdict(l).map(_._1), Vector("DOCUMENT_INVALID"), bad.take(40))[0m
+328:    }
+not json
+[1m=> Obtained[0m
+Vector(
+  "DOCUMENT_UNAVAILABLE"
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+ Vector(
+[91m-  "DOCUMENT_INVALID"[0m
+[92m+  "DOCUMENT_UNAVAILABLE"[0m
+ )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.context.SemanticContextSpec.$init$$$anonfun$9$$anonfun$1[0m[1m([0m[1mSemanticContextSpec.scala[0m:[1m327[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.context.SemanticContextSpec.$init$$$anonfun$9[0m[1m([0m[1mSemanticContextSpec.scala[0m:[1m324[0m[1m)[0m
+[32morg.scholarchain.rag.context.SemanticContextSpec[0m: finished [90m0.239s[0m
+Test run [36morg.scholarchain.rag.context.SemanticContextSpec[0m finished: [91m2 failed[0m, 0 ignored, 12 total [90m0.24s[0m
+SMOKE researcher-name recall@1 = 197/197 (1.0000)
+SMOKE researcher-name+window recall@1 = 207/207 (1.0000)
+SMOKE miss@1 in paper-abstract-v1: query=[Representative paper: "Interval scheduling".] top=0.40861969046783275 sum-v1:f3a7ad4f7c7b7b0e2d6fada53da7ddba | 0.4947750697975489 sum-v1:14c20c3e7af8b870066b5081fd9c1ec8
+SMOKE miss@1 in paper-abstract-v1: query=[Representative paper: "On test data compression and n-detection test sets".] top=0.24922517580832237 sum-v1:5a99cbe3f83850f69b31ac409aba85ac | 0.25619825026880794 sum-v1:2955d5d5a5ac022fa681ef634d91c82f
+SMOKE miss@1 in paper-abstract-v1: query=[Representative paper: "Reducing power dissipation after technology mapping by structural transformations".] top=0.25382687489688605 sum-v1:296da69a50a6495b1849c7c9235df404 | 0.3443041180382468 sum-v1:6a06372dc1b66c1513143dacd8ead46b
+SMOKE miss@1 in paper-abstract-v1: query=[Representative paper: "A Synthetic Study of Coauthorship Windows".] top=0.23452795250509761 sum-v1:5f3fecfaf98b907370beb24277e420d3 | 0.23452795250509761 sum-v1:ac15f690d8db739f584bc339db9a6c84
+SMOKE miss@1 in paper-abstract-v1: query=[Representative paper: "A novel VLSI layout fabric for deep sub-micron applications".] top=0.2736475115705289 sum-v1:fa27ba69497a06de628929b6d7e2b61f | 0.3117905269173805 sum-v1:b312178883a8855c8bcec276b062bc2a
+SMOKE miss@1 in paper-abstract-v1: query=[Representative paper: "Symbolic timing verification of timing diagrams using Presburger formulas".] top=0.24348901952520496 sum-v1:385596d1c9741aa9eb42565bcd1bc16c | 0.32773979720741875 sum-v1:c5c361fa2b51dbd7019f7c4f118c26d1
+SMOKE miss@1 in paper-abstract-v1: query=[Representative paper: "Robust gate sizing by geometric programming".] top=0.321962409032997 sum-v1:c058b8bbcb97ffcf4d924575f858bdb1 | 0.35972841594045146 sum-v1:d75402cfb0cc2686ee29609f34ea075c
+SMOKE miss@1 in paper-abstract-v1: query=[Representative paper: "Functional timing analysis for IP characterization".] top=0.33254815146142347 sum-v1:5dd5cb35507bd60d2378073007ba0403 | 0.3793135852816606 sum-v1:ee3bf66de2437b82630081a9d076a5a4
+SMOKE paper-title(exact summary) recall@1 = 78/86 (0.9070)
+SMOKE miss@1 in paper-abstract-v1: query=[Representative paper: "Interval scheduling".] top=0.40861969046783275 sum-v1:f3a7ad4f7c7b7b0e2d6fada53da7ddba | 0.4947750697975489 sum-v1:14c20c3e7af8b870066b5081fd9c1ec8
+SMOKE paper-title(same title and year) recall@1 = 85/86 (0.9884)
+SMOKE paper-title(exact summary) recall@3 = 86/86 (1.0000)
+SMOKE community-anchor+window recall@1 = 66/66 (1.0000)
+SMOKE path-own-text recall@1 = 9/9 (1.0000)
+Test run [36morg.scholarchain.rag.RetrievalSmokeSpec[0m started
+[91m==> X [0m[91morg.scholarchain.rag.RetrievalSmokeSpec[0m.[91msmoke fixture: componentId and source filters (keys storage writes) are exact[0m [90m0.001s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/RetrievalSmokeSpec.scala:350
+349:      Vector(aliceEarly.summaryId)
+[7m350:    )[0m
+351:    assertEquals(
+values are not the same
+[1m=> Obtained[0m
+Nil
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Vector([0m
+[91m-  "sum-v1:f1bde657c917544d4bfc24765e236dc0"[0m
+[91m-)[0m
+[92m+Nil[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.RetrievalSmokeSpec.$init$$$anonfun$12[0m[1m([0m[1mRetrievalSmokeSpec.scala[0m:[1m350[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.RetrievalSmokeSpec[0m.[91mreal sample: componentId, source and venueId filters (keys storage writes) are exact[0m [90m0.004s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/RetrievalSmokeSpec.scala:366
+365:        val got = real.nearest(index, "summary", 1000, Some(eq(key, value)))
+[7m366:        assertEquals(ids(got).toSet, expected.toSet, s"$key=$value")[0m
+367:      }
+componentId=comp-v1:26bc61b8b915c147a2a9c3b88f04eba5
+[1m=> Obtained[0m
+Set()
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Set([0m
+[91m-  "sum-v1:0555c2ad520dab3efba922a4ab37730e",[0m
+[91m-  "sum-v1:75b1298f04b53c65f75acb2ea0be4195",[0m
+[91m-  "sum-v1:acb7cd8128d9b07a7bd82ea32266a1d1",[0m
+[91m-  "sum-v1:eb8b4a2d57166f64afb20a68563f24d3"[0m
+[91m-)[0m
+[92m+Set()[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.RetrievalSmokeSpec.exact$2$$anonfun$1[0m[1m([0m[1mRetrievalSmokeSpec.scala[0m:[1m366[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.HashMap.foreach[0m[90m([0m[90mHashMap.scala[0m:[90m1115[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.RetrievalSmokeSpec.exact$2[0m[1m([0m[1mRetrievalSmokeSpec.scala[0m:[1m364[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.rag.RetrievalSmokeSpec.$init$$$anonfun$13[0m[1m([0m[1mRetrievalSmokeSpec.scala[0m:[1m379[0m[1m)[0m
+[32morg.scholarchain.rag.RetrievalSmokeSpec[0m: finished [90m0.602s[0m
+Test run [36morg.scholarchain.rag.RetrievalSmokeSpec[0m finished: [91m2 failed[0m, 0 ignored, 16 total [90m0.602s[0m
+Test run [36morg.scholarchain.rag.embedding.EmbeddingTemplatesSpec[0m started
+[91m==> X [0m[91morg.scholarchain.rag.embedding.EmbeddingTemplatesSpec[0m.[91mC1 controls (NEL), U+2028, U+2029 become one space; bidi controls are removed[0m [90m0.002s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/embedding/EmbeddingTemplatesSpec.scala:327
+326:      "Researcher profile: Ann Lee Line two Parareversed. Coauthorship window 2010-2019."
+[7m327:    )[0m
+328:    assert(!text.exists(forbidden), text)
+values are not the same
+[1m=> Obtained[0m
+Researcher profile: AnnLee Line two Para‮reversed. Coauthorship window 2010-2019.
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Researcher profile: Ann Lee Line two Parareversed. Coauthorship window 2010-2019.[0m
+[92m+Researcher profile: AnnLee Line two Para‮reversed. Coauthorship window 2010-2019.[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.embedding.EmbeddingTemplatesSpec.$init$$$anonfun$13[0m[1m([0m[1mEmbeddingTemplatesSpec.scala[0m:[1m327[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.embedding.EmbeddingTemplatesSpec[0m.[91mclean: every C0, DEL, C1, line, paragraph and bidi control, alone or in runs[0m [90m0.001s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/embedding/EmbeddingTemplatesSpec.scala:335
+334:    separators.foreach { c =>
+[7m335:      assertEquals(EmbeddingTemplates.clean(s"a${c}b"), "a b", f"U+${c.toInt}%04X")[0m
+336:      assertEquals(EmbeddingTemplates.clean(s"${c}a $c$c b$c"), "a b", f"U+${c.toInt}%04X")
+U+0080
+[1m=> Obtained[0m
+ab
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-a b[0m
+[92m+ab[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.embedding.EmbeddingTemplatesSpec.$init$$$anonfun$14$$anonfun$2[0m[1m([0m[1mEmbeddingTemplatesSpec.scala[0m:[1m335[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.rag.embedding.EmbeddingTemplatesSpec.$init$$$anonfun$14$$anonfun$adapted$1[0m[1m([0m[1mEmbeddingTemplatesSpec.scala[0m:[1m334[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.VectorStatics$.foreachRec[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2131[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.embedding.EmbeddingTemplatesSpec.$init$$$anonfun$14[0m[1m([0m[1mEmbeddingTemplatesSpec.scala[0m:[1m334[0m[1m)[0m
+[32morg.scholarchain.rag.embedding.EmbeddingTemplatesSpec[0m: finished [90m0.134s[0m
+Test run [36morg.scholarchain.rag.embedding.EmbeddingTemplatesSpec[0m finished: [91m2 failed[0m, 0 ignored, 22 total [90m0.134s[0m
+Test run [36morg.scholarchain.rag.embedding.ChunkingSpec[0m started
+[32morg.scholarchain.rag.embedding.ChunkingSpec[0m: finished [90m0.028s[0m
+Test run [36morg.scholarchain.rag.embedding.ChunkingSpec[0m finished: 0 failed, 0 ignored, 7 total [90m0.028s[0m
+[error] Failed: Total 69, Failed 6, Errors 0, Passed 63
+[error] Failed tests:
+[error] 	org.scholarchain.rag.context.SemanticContextSpec
+[error] 	org.scholarchain.rag.RetrievalSmokeSpec
+[error] 	org.scholarchain.rag.embedding.EmbeddingTemplatesSpec
+[error] (rag / Test / test) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 4 s, completed Nov 12, 2026, 11:19:55 PM
+EXIT=1

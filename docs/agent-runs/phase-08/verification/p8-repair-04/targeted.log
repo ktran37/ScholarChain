@@ -1,0 +1,85 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] scalafmt: Formatting 2 Scala sources (/Users/ktran/Documents/GitHub/ScholarChain1/tests/adversarial)...
+[info] scalafmt: Reformatted 1 Scala sources
+[success] Total time: 1 s, completed Nov 13, 2026, 12:24:21 AM
+[success] Total time: 0 s, completed Nov 13, 2026, 12:24:21 AM
+[info] compiling 2 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/tests/adversarial/target/scala-3.3.9/test-classes ...
+[info] done compiling
+P8-WO-03 SMOKE (real loader) researcher-name recall@1 = 197/197
+P8-WO-03 SMOKE (real loader) researcher-name+window recall@1 = 207/207
+P8-WO-03 SMOKE (real loader) community-anchor+window recall@1 = 66/66
+P8-WO-03 SMOKE (real loader) path-own-text recall@1 = 9/9
+P8-WO-03 SMOKE miss@1 paper-abstract-v1 [Representative paper: "Interval scheduling".] top=0.40861969046783286 sum-v1:f3a7ad4f7c7b7b0e2d6fada53da7ddba | 0.4947750697975489 sum-v1:14c20c3e7af8b870066b5081fd9c1ec8
+P8-WO-03 SMOKE miss@1 paper-abstract-v1 [Representative paper: "On test data compression and n-detection test sets".] top=0.24922517580832237 sum-v1:5a99cbe3f83850f69b31ac409aba85ac | 0.25619825026880794 sum-v1:2955d5d5a5ac022fa681ef634d91c82f
+P8-WO-03 SMOKE miss@1 paper-abstract-v1 [Representative paper: "Reducing power dissipation after technology mapping by structural transformations".] top=0.25382687489688605 sum-v1:296da69a50a6495b1849c7c9235df404 | 0.3443041180382468 sum-v1:6a06372dc1b66c1513143dacd8ead46b
+P8-WO-03 SMOKE miss@1 paper-abstract-v1 [Representative paper: "A Synthetic Study of Coauthorship Windows".] top=0.23452795250509761 sum-v1:5f3fecfaf98b907370beb24277e420d3 | 0.23452795250509761 sum-v1:ac15f690d8db739f584bc339db9a6c84
+P8-WO-03 SMOKE miss@1 paper-abstract-v1 [Representative paper: "A novel VLSI layout fabric for deep sub-micron applications".] top=0.2736475115705289 sum-v1:fa27ba69497a06de628929b6d7e2b61f | 0.3117905269173804 sum-v1:b312178883a8855c8bcec276b062bc2a
+P8-WO-03 SMOKE miss@1 paper-abstract-v1 [Representative paper: "Symbolic timing verification of timing diagrams using Presburger formulas".] top=0.24348901952520496 sum-v1:385596d1c9741aa9eb42565bcd1bc16c | 0.32773979720741875 sum-v1:c5c361fa2b51dbd7019f7c4f118c26d1
+P8-WO-03 SMOKE miss@1 paper-abstract-v1 [Representative paper: "Robust gate sizing by geometric programming".] top=0.321962409032997 sum-v1:c058b8bbcb97ffcf4d924575f858bdb1 | 0.35972841594045146 sum-v1:d75402cfb0cc2686ee29609f34ea075c
+P8-WO-03 SMOKE miss@1 paper-abstract-v1 [Representative paper: "Functional timing analysis for IP characterization".] top=0.33254815146142347 sum-v1:5dd5cb35507bd60d2378073007ba0403 | 0.3793135852816606 sum-v1:ee3bf66de2437b82630081a9d076a5a4
+P8-WO-03 SMOKE miss@1 paper-abstract-v1 [Representative paper: "Interval scheduling".] top=0.40861969046783286 sum-v1:f3a7ad4f7c7b7b0e2d6fada53da7ddba | 0.4947750697975489 sum-v1:14c20c3e7af8b870066b5081fd9c1ec8
+P8-WO-03 SMOKE (real loader) paper-title(exact summary) recall@1 = 78/86
+P8-WO-03 SMOKE (real loader) paper-title(same title and year) recall@1 = 85/86
+P8-WO-03 SMOKE (real loader) paper-title(exact summary) recall@3 = 86/86
+P8-WO-03 OBSERVATION G4f: one researcherId filter over all five indexes gives Left(invalid request: not filterable: researcherId) (researcherId is declared only on the researcher and community indexes)
+P8-WO-03 DRIFT TestLoad vs RunLoader: storage-only metadata keys 
+P8-WO-03 DRIFT TestLoad vs RunLoader: rag-only metadata keys 
+P8-WO-03 DRIFT TestLoad vs RunLoader: differing values 0: 
+Test run [36morg.scholarchain.adversarial.embedding.P8RetrievalThroughLoaderSpec[0m started
+[32morg.scholarchain.adversarial.embedding.P8RetrievalThroughLoaderSpec[0m: finished [90m3.397s[0m
+Test run [36morg.scholarchain.adversarial.embedding.P8RetrievalThroughLoaderSpec[0m finished: 0 failed, 0 ignored, 7 total [90m3.403s[0m
+P8-WO-03 G7a: Spark paper overhead 94 chars, rag paper overhead 94 chars; at Spark's bound the rag text is 8192 chars (the two bounds coincide for this paper)
+P8-WO-03 G7b: embedded text Researcher profile: Ann Lee [31m Line End Z. Coauthorship window 2010-2029.
+P8-WO-03 G7c: embedded text Researcher profile: Ann Lee Line two Parareversed. Coauthorship window 2010-2029.; excerpt Researcher profile: Ann Lee Line two Parareversed. Coauthorship window 2010-2029.; bidi override U+202E kept: false
+P8-WO-03 OBSERVATION G7f: renderer throwing java.io.IOException -> PARTIAL Vector(RENDER_FAILED)
+P8-WO-03 OBSERVATION G7f: next load by the same loader -> COMPLETED 
+P8-WO-03 OBSERVATION G7f: embedder throwing IllegalStateException -> PARTIAL Vector(EMBEDDING_FAILED)
+P8-WO-03 OBSERVATION G7f: then another loader -> COMPLETED 
+P8-WO-03 OBSERVATION G7g: a new Spark template version is dropped as input-invalid and the run still COMPLETES (only the rejected-record file shows it)
+P8-WO-03 G7i: 368 summaries, 357 distinct texts; shared texts: 'Collaboration community including A. Synthetica. Coauthorship window 2010-2029.' x2; 'Collaboration community including Chidi Example. Coauthorship window 2010-2029.' x2; 'Representative paper: "A Synthetic Study of Coauthorship Windows". Published 2022. Venues: Journal of Synthetic Examples.' x2; 'Researcher profile: A. Synthetica. Coauthorship window 2010-2029.' x2; 'Researcher profile: Chidi Example. Coauthorship window 2010-2029.' x2; 'Researcher profile: Gaetano Borriello. Coauthorship window 1960-1995.' x2; 'Researcher profile: Jiwen Liu. Coauthorship window 1996-2009.' x2; 'Researcher profile: Pai Chou. Coauthorship window 1960-1995.' x2; 'Researcher profile: Taokuan Hu. Coauthorship window 1996-2009.' x2; 'Researcher profile: Ying Liu. Coauthorship window 1996-2009.' x2; 'Researcher profile: Zhi-Quan Luo. Coauthorship window 1996-2009.' x2
+Test run [36morg.scholarchain.adversarial.embedding.P8AdversarialInputSpec[0m started
+[32morg.scholarchain.adversarial.embedding.P8AdversarialInputSpec[0m: finished [90m4.789s[0m
+Test run [36morg.scholarchain.adversarial.embedding.P8AdversarialInputSpec[0m finished: 0 failed, 0 ignored, 12 total [90m4.789s[0m
+P8-WO-03 PROVENANCE spec=P8KeyTextModelSpec.G1a source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (snapshot-2026-11-05) sha256=5b474b7f6efb90d98c1664910a801f6a192ebbb3f1db5f8a38be8d8825fdcd06 input=modules/storage/src/test/resources/fixtures/p7-wo-02b/run-9e35908d2405e70f02d7e11b7fb56137/jsonl/semantic-summaries/part-00000.jsonl rules=storage-loader/5 + rag-embedding-templates/1 + local.scholarchain-feature-hash-v1/1024 output=in-memory fakes only counters=vectors=368 documents=368 writes-on-reload=0
+P8-WO-03 OBSERVATION G1b: pass 2 (renderer changed) made 1 embedder calls and was refused for 367 keys; the GetVectors conflict check runs before the embedder, so refused keys cost no call (victim text 'Researcher profile: Paolo Rech. Coauthorship window 2010-2029.')
+P8-WO-03 PROVENANCE spec=P8KeyTextModelSpec.G1b source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (snapshot-2026-11-05) sha256=5b474b7f6efb90d98c1664910a801f6a192ebbb3f1db5f8a38be8d8825fdcd06 input=modules/storage/src/test/resources/fixtures/p7-wo-02b/run-9e35908d2405e70f02d7e11b7fb56137/jsonl/semantic-summaries/part-00000.jsonl rules=storage-loader/5 + rag-embedding-templates/1 + local.scholarchain-feature-hash-v1/1024 output=in-memory fakes only counters=stored=367 conflicts=367 fresh=1
+P8-WO-03 PROVENANCE spec=P8KeyTextModelSpec.G2a source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (snapshot-2026-11-05) sha256=5b474b7f6efb90d98c1664910a801f6a192ebbb3f1db5f8a38be8d8825fdcd06 input=modules/storage/src/test/resources/fixtures/p7-wo-02b/run-9e35908d2405e70f02d7e11b7fb56137/jsonl/semantic-summaries/part-00000.jsonl rules=storage-loader/5 + rag-embedding-templates/1 + local.scholarchain-feature-hash-v1/1024 output=in-memory fakes only counters=vectors=368 distinctTexts=357 cacheObjects=357
+P8-WO-03 G2b refusal: CONFIGURATION at embeddingModel: the embedder's model is not the configured models.embeddingModel (mutations 0)
+P8-WO-03 G2b refusal: CONFIGURATION at embeddingModel: the embedder's model is not the configured models.embeddingModel (mutations 0)
+P8-WO-03 G2b refusal: CONFIGURATION at embeddingModel: the embedder's model is not the configured models.embeddingModel (mutations 0)
+Test run [36morg.scholarchain.adversarial.embedding.P8KeyTextModelSpec[0m started
+[32morg.scholarchain.adversarial.embedding.P8KeyTextModelSpec[0m: finished [90m2.601s[0m
+Test run [36morg.scholarchain.adversarial.embedding.P8KeyTextModelSpec[0m finished: 0 failed, 0 ignored, 10 total [90m2.601s[0m
+P8-WO-03 PROVENANCE spec=P8MetricBoundarySpec.G5a source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (snapshot-2026-11-05) sha256=5b474b7f6efb90d98c1664910a801f6a192ebbb3f1db5f8a38be8d8825fdcd06 input=modules/storage/src/test/resources/fixtures/p7-wo-02b/run-9e35908d2405e70f02d7e11b7fb56137/jsonl/semantic-summaries/part-00000.jsonl rules=storage-loader/5 + rag-embedding-templates/1 + local.scholarchain-feature-hash-v1/1024 output=in-memory fakes only counters=vectors=368 metricFactsWithheld=1813 unexplainedNumbers=0
+P8-WO-03 PROVENANCE spec=P8MetricBoundarySpec.G5c source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (snapshot-2026-11-05) sha256=5b474b7f6efb90d98c1664910a801f6a192ebbb3f1db5f8a38be8d8825fdcd06 input=modules/storage/src/test/resources/fixtures/p7-wo-02b/run-9e35908d2405e70f02d7e11b7fb56137/jsonl/semantic-summaries/part-00000.jsonl rules=storage-loader/5 + rag-embedding-templates/1 + local.scholarchain-feature-hash-v1/1024 output=in-memory fakes only counters=contexts=368 hits=4310
+P8-WO-03 G5e DynamoDB pointers: distinct=901 resolved=901 missing=0
+P8-WO-03 PROVENANCE spec=P8MetricBoundarySpec.G5f source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (snapshot-2026-11-05) sha256=5b474b7f6efb90d98c1664910a801f6a192ebbb3f1db5f8a38be8d8825fdcd06 input=modules/storage/src/test/resources/fixtures/p7-wo-02b/run-9e35908d2405e70f02d7e11b7fb56137/jsonl/semantic-summaries/part-00000.jsonl rules=storage-loader/5 + rag-embedding-templates/1 + local.scholarchain-feature-hash-v1/1024 output=in-memory fakes only counters=profiles=207 publicationCount matched from researcher-metrics
+Test run [36morg.scholarchain.adversarial.embedding.P8MetricBoundarySpec[0m started
+[32morg.scholarchain.adversarial.embedding.P8MetricBoundarySpec[0m: finished [90m5.186s[0m
+Test run [36morg.scholarchain.adversarial.embedding.P8MetricBoundarySpec[0m finished: 0 failed, 0 ignored, 6 total [90m5.186s[0m
+P8-WO-03 PROVENANCE spec=P8ReloadResumeSpec.G6a source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (snapshot-2026-11-05) sha256=5b474b7f6efb90d98c1664910a801f6a192ebbb3f1db5f8a38be8d8825fdcd06 input=modules/storage/src/test/resources/fixtures/p7-wo-02b/run-9e35908d2405e70f02d7e11b7fb56137/jsonl/semantic-summaries/part-00000.jsonl rules=storage-loader/5 + rag-embedding-templates/1 + local.scholarchain-feature-hash-v1/1024 output=in-memory fakes only counters=embedCalls=357 distinctTexts=357 reloadWrites=0
+P8-WO-03 PROVENANCE spec=P8ReloadResumeSpec.G6d source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (snapshot-2026-11-05) sha256=5b474b7f6efb90d98c1664910a801f6a192ebbb3f1db5f8a38be8d8825fdcd06 input=modules/storage/src/test/resources/fixtures/p7-wo-02b/run-9e35908d2405e70f02d7e11b7fb56137/jsonl/semantic-summaries/part-00000.jsonl rules=storage-loader/5 + rag-embedding-templates/1 + local.scholarchain-feature-hash-v1/1024 output=in-memory fakes only counters=pass1 failed=1 pass2 embedCalls=1 batches=8
+Test run [36morg.scholarchain.adversarial.embedding.P8ReloadResumeSpec[0m started
+[32morg.scholarchain.adversarial.embedding.P8ReloadResumeSpec[0m: finished [90m1.644s[0m
+Test run [36morg.scholarchain.adversarial.embedding.P8ReloadResumeSpec[0m finished: 0 failed, 0 ignored, 6 total [90m1.644s[0m
+P8-WO-03 PROVENANCE spec=P8FetchAdmissionSpec.G3a source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (snapshot-2026-11-05) sha256=5b474b7f6efb90d98c1664910a801f6a192ebbb3f1db5f8a38be8d8825fdcd06 input=modules/storage/src/test/resources/fixtures/p7-wo-02b/run-9e35908d2405e70f02d7e11b7fb56137/jsonl/semantic-summaries/part-00000.jsonl rules=storage-loader/5 + rag-embedding-templates/1 + local.scholarchain-feature-hash-v1/1024 output=in-memory fakes only counters=documents fetched and matched=368
+P8-WO-03 PROVENANCE spec=P8FetchAdmissionSpec.G3b source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (snapshot-2026-11-05) sha256=5b474b7f6efb90d98c1664910a801f6a192ebbb3f1db5f8a38be8d8825fdcd06 input=modules/storage/src/test/resources/fixtures/p7-wo-02b/run-9e35908d2405e70f02d7e11b7fb56137/jsonl/semantic-summaries/part-00000.jsonl rules=storage-loader/5 + rag-embedding-templates/1 + local.scholarchain-feature-hash-v1/1024 output=in-memory fakes only counters=queries=368 hitsChecked=1104 rejected=0
+P8-WO-03 OBSERVATION G3i: the loader accepts renderer = None (and any renderer), so Spark's metric-stating text is embedded into S3 Vectors; only rag's admission keeps it out of the semantic context (rejected 39 and 39)
+Test run [36morg.scholarchain.adversarial.embedding.P8FetchAdmissionSpec[0m started
+[32morg.scholarchain.adversarial.embedding.P8FetchAdmissionSpec[0m: finished [90m3.889s[0m
+Test run [36morg.scholarchain.adversarial.embedding.P8FetchAdmissionSpec[0m finished: 0 failed, 0 ignored, 9 total [90m3.889s[0m
+00:24:47 WARN Utils: Your hostname, Kims-MacBook-Pro.local resolves to a loopback address: 127.0.0.1; using 10.0.0.90 instead (on interface en0)
+00:24:47 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+00:24:57 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+P7-WO-06b observation (DynamoDB mid-entry): 2 load-report objects; unreferenced: Vector(s3://test-curated/reports/load-reports/run-0319a61c3cf79c721704be873e6a52c0/load-report.b50771feb81f64af.json status COMPLETED attempt 17); taker attempt 25, late loader report attempt 16
+P7-WO-06b observation (vector mid-entry): 1 load-report objects; unreferenced: Vector(); taker attempt 26, late loader report attempt 20
+Test run [36morg.scholarchain.adversarial.storage.P7LoaderContentionSpec[0m started
+[32morg.scholarchain.adversarial.storage.P7LoaderContentionSpec[0m: finished [90m23.027s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7LoaderContentionSpec[0m finished: 0 failed, 0 ignored, 16 total [90m23.028s[0m
+[info] Passed: Total 66, Failed 0, Errors 0, Passed 66
+[success] Total time: 48 s, completed Nov 13, 2026, 12:25:09 AM
+EXIT=0

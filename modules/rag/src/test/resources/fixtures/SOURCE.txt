@@ -1,0 +1,16 @@
+rag test fixtures: provenance (P8-WO-02, rag-engineer, 2026-11-12)
+
+1. p7-wo-02b/semantic-summaries/part-00000.jsonl
+   A byte copy (cp -p) of the real Spark job 10 output of the Phase 7 sample run, read-only input
+   for the rag template, embedding and retrieval smoke tests. Nothing was edited.
+   Copied from: modules/storage/src/test/resources/fixtures/p7-wo-02b/
+                run-9e35908d2405e70f02d7e11b7fb56137/jsonl/semantic-summaries/part-00000.jsonl
+   (itself a byte copy of the spark-engineer P7-WO-02b sample run output; provenance in
+   modules/storage/src/test/resources/fixtures/SOURCE.txt, which lists the same sha256).
+   Spark run: run-9e35908d2405e70f02d7e11b7fb56137, snapshot-2026-11-05, rule
+   spark-graph-analytics/1, graph policy coauthor-v1.
+   Records: 368 semantic-summary-v1 lines (RESEARCHER_PROFILE 207, COMMUNITY 66,
+   COLLABORATION_PATH 9, PAPER_OR_TOPIC 86 works, 0 topics).
+   sha256 (source and copy, checked with shasum -a 256 on 2026-11-12):
+   5b474b7f6efb90d98c1664910a801f6a192ebbb3f1db5f8a38be8d8825fdcd06  part-00000.jsonl
+   This value is also asserted by RetrievalSmokeSpec, so the evaluation set version is fixed.

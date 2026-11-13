@@ -451,9 +451,49 @@ class VersionLedgerSpec extends FunSuite {
     // The sparkAnalytics edge is test-only; approved by the human on 2026-11-11
     // (docs/agent-runs/phase-06/run-status.md, Authorization). The storage edge is test-only;
     // approved by the human on 2026-11-12 (docs/agent-runs/phase-07/run-status.md, Module-graph
-    // decision: tests/adversarial -> storage (test scope)).
-    "adversarial" -> Set("core", "hadoop", "entityResolution", "sparkAnalytics", "storage")
+    // decision: tests/adversarial -> storage (test scope)). The rag edge is test-only; approved by
+    // the human on 2026-11-12 (docs/agent-runs/phase-08/run-status.md, Module-graph decision:
+    // tests/adversarial -> rag (test scope)).
+    "adversarial" -> Set("core", "hadoop", "entityResolution", "sparkAnalytics", "storage", "rag")
   )
+
+  /** The projects that ship. Only the test-only adversarial project is left out. */
+  private val productionModules: Set[String] = moduleNames.toSet - "adversarial"
+
+  /** Every project that `module` reaches through dependsOn, directly or transitively. */
+  private def reachable(edges: Map[String, Set[String]], module: String): Set[String] = {
+    @annotation.tailrec
+    def loop(frontier: Set[String], seen: Set[String]): Set[String] =
+      if (frontier.isEmpty) seen
+      else {
+        val next = frontier.flatMap(m => edges.getOrElse(m, Set.empty[String])) -- seen
+        loop(next, seen ++ next)
+      }
+    loop(Set(module), Set.empty)
+  }
+
+  /** Problems with the rag edges: only services (production) and adversarial (test-only, with the
+    * test-helper scope) may depend on rag, and no production module may reach storage, directly or
+    * transitively, so rag never reaches storage.
+    */
+  private def ragEdgeProblems(text: String): List[String] = {
+    val edges = projectEdges(text)
+    val onRag = edges.collect { case (m, deps) if deps("rag") => m }.toSet
+    val adversarialRag =
+      edgeEntries(text).getOrElse("adversarial", Nil).filter(_.split("%")(0).trim == "rag")
+    val productionOnStorage =
+      productionModules.filter(m => reachable(edges, m).contains("storage")) - "storage"
+    problemsWhen(
+      Seq(
+        (onRag != Set("services", "adversarial")) ->
+          s"only services and adversarial may depend on rag; modules on rag: $onRag",
+        (adversarialRag != List(s"rag % $testHelperScope")) ->
+          s"adversarial must depend on rag once, as rag % $testHelperScope: $adversarialRag",
+        productionOnStorage.nonEmpty ->
+          s"production modules that reach storage (directly or transitively): $productionOnStorage"
+      )
+    )
+  }
 
   /** The one scope with which the test-only adversarial project reaches a module's test helpers. */
   private val testHelperScope = "\"compile->compile;test->test\""
@@ -1030,6 +1070,7 @@ class VersionLedgerSpec extends FunSuite {
     assert(block.contains("entityResolution % \"compile->compile;test->test\""))
     assert(block.contains("sparkAnalytics % \"compile->compile;test->test\""))
     assert(block.contains("storage % \"compile->compile;test->test\""))
+    assert(block.contains("rag % \"compile->compile;test->test\""))
     val providedApis =
       "libraryDependencies ++= Seq(hadoopCommon, hadoopMapReduce, sparkCore, sparkSql)"
     assert(block.contains(providedApis), "adversarial must list the Provided Hadoop and Spark APIs")
@@ -1168,6 +1209,49 @@ class VersionLedgerSpec extends FunSuite {
     val servicesOnStorage =
       mutate(buildText, ".dependsOn(core, rag)", ".dependsOn(core, rag, storage % Test)")
     assert(storageEdgeProblems(servicesOnStorage).nonEmpty, "services -> storage was accepted")
+  }
+
+  private val adversarialRagEdge = "rag % \"compile->compile;test->test\""
+
+  test("rag is reached only by services and the test-only adversarial project; no storage") {
+    assertEquals(ragEdgeProblems(buildText), Nil)
+    val edges = projectEdges(buildText)
+    assert(!reachable(edges, "rag").contains("storage"), s"rag reaches storage: $edges")
+    assert(!reachable(edges, "services").contains("storage"), s"services reaches storage: $edges")
+    assert(reachable(edges, "adversarial").contains("rag"), "adversarial does not reach rag")
+  }
+
+  test("negative: the adversarial rag edge without the test-helper scope is rejected") {
+    val unscoped = mutate(buildText, adversarialRagEdge, "rag")
+    assert(ragEdgeProblems(unscoped).nonEmpty, "an unscoped rag edge was accepted")
+    val testOnly = mutate(buildText, adversarialRagEdge, "rag % \"test->test\"")
+    assert(ragEdgeProblems(testOnly).nonEmpty, "a different rag scope was accepted")
+  }
+
+  test("negative: removing the adversarial rag edge is rejected") {
+    val removed = mutate(buildText, ",\n    " + adversarialRagEdge, "")
+    assert(ragEdgeProblems(removed).nonEmpty, "a missing adversarial -> rag was accepted")
+    assert(checkEdges(removed).nonEmpty, "the module graph without the rag edge was accepted")
+  }
+
+  test("negative: rag reaching storage, directly or through a production module, is rejected") {
+    val ragBlock =
+      "lazy val rag = (project in file(\"modules/rag\"))\n  .dependsOn(core, storageApi)"
+    val direct =
+      mutate(buildText, ragBlock, ragBlock.replace("storageApi)", "storageApi, storage)"))
+    assert(ragEdgeProblems(direct).nonEmpty, "rag -> storage was accepted")
+    // Indirect: storageApi -> storage would make rag (and services) reach storage transitively.
+    val apiBlock =
+      "lazy val storageApi = (project in file(\"modules/storage-api\"))\n  .dependsOn(core)"
+    val indirect = mutate(buildText, apiBlock, apiBlock.replace("(core)", "(core, storage)"))
+    assert(ragEdgeProblems(indirect).nonEmpty, "rag reaching storage transitively was accepted")
+  }
+
+  test("negative: a production module other than services depending on rag is rejected") {
+    val sparkBlock =
+      "lazy val sparkAnalytics = (project in file(\"modules/spark\"))\n  .dependsOn(core)"
+    val sparkOnRag = mutate(buildText, sparkBlock, sparkBlock.replace("(core)", "(core, rag)"))
+    assert(ragEdgeProblems(sparkOnRag).nonEmpty, "sparkAnalytics -> rag was accepted")
   }
 
   test("negative: a published adversarial project is rejected") {

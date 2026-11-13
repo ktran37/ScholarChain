@@ -1,0 +1,48 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 2 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/tests/adversarial/target/scala-3.3.9/test-classes ...
+[info] done compiling
+P8-WO-03 OBSERVATION G7f: renderer throwing java.io.IOException -> load threw java.io.IOException: injected checked exception
+P8-WO-03 OBSERVATION G7g: a new Spark template version is dropped as input-invalid and the run still COMPLETES (only the rejected-record file shows it)
+P8-WO-03 G7i: 368 summaries, 357 distinct texts; shared texts: 'Collaboration community including A. Synthetica. Coauthorship window 2010-2029.' x2; 'Collaboration community including Chidi Example. Coauthorship window 2010-2029.' x2; 'Representative paper: "A Synthetic Study of Coauthorship Windows". Published 2022. Venues: Journal of Synthetic Examples.' x2; 'Researcher profile: A. Synthetica. Coauthorship window 2010-2029.' x2; 'Researcher profile: Chidi Example. Coauthorship window 2010-2029.' x2; 'Researcher profile: Gaetano Borriello. Coauthorship window 1960-1995.' x2; 'Researcher profile: Jiwen Liu. Coauthorship window 1996-2009.' x2; 'Researcher profile: Pai Chou. Coauthorship window 1960-1995.' x2; 'Researcher profile: Taokuan Hu. Coauthorship window 1996-2009.' x2; 'Researcher profile: Ying Liu. Coauthorship window 1996-2009.' x2; 'Researcher profile: Zhi-Quan Luo. Coauthorship window 1996-2009.' x2
+Test run [36morg.scholarchain.adversarial.embedding.P8AdversarialInputSpec[0m started
+[91m==> X [0m[91morg.scholarchain.adversarial.embedding.P8AdversarialInputSpec[0m.[91mG7a: text at the 8,192-character bound is loaded whole; one character over is RENDER_INPUT_INVALID, never truncated[0m [90m0.666s[0m java.lang.RuntimeException: INVALID_VALUE at renderedText: must not exceed 8192 characters
+[90m    at [0m[90mscala.sys.package$.error[0m[90m([0m[90mpackage.scala[0m:[90m27[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.adversarial.embedding.P8Kit$.write$$anonfun$1[0m[1m([0m[1mP8Kit.scala[0m:[1m161[0m[1m)[0m
+[90m    at [0m[90mscala.util.Either.fold[0m[90m([0m[90mEither.scala[0m:[90m198[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.adversarial.embedding.P8Kit$.write[0m[1m([0m[1mP8Kit.scala[0m:[1m161[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.adversarial.embedding.P8AdversarialInputSpec.replacing$$anonfun$1$$anonfun$1[0m[1m([0m[1mP8AdversarialInputSpec.scala[0m:[1m32[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector2.map[0m[90m([0m[90mVector.scala[0m:[90m2141[0m[90m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector2.map[0m[90m([0m[90mVector.scala[0m:[90m444[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.adversarial.embedding.P8AdversarialInputSpec.replacing$$anonfun$1[0m[1m([0m[1mP8AdversarialInputSpec.scala[0m:[1m32[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.adversarial.embedding.P8Kit$.withLines[0m[1m([0m[1mP8Kit.scala[0m:[1m174[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.adversarial.embedding.P8AdversarialInputSpec.replacing[0m[1m([0m[1mP8AdversarialInputSpec.scala[0m:[1m32[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.adversarial.embedding.P8AdversarialInputSpec.$init$$$anonfun$3[0m[1m([0m[1mP8AdversarialInputSpec.scala[0m:[1m59[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.adversarial.embedding.P8AdversarialInputSpec[0m.[91mG7b: control characters in a fact value never reach the embedded text, the stored document text or the context excerpt[0m [90m0.305s[0m munit.FailException: tests/adversarial/src/test/scala/org/scholarchain/adversarial/embedding/P8AdversarialInputSpec.scala:77 Researcher profile: Ann Lee [31mX Line two Para‮reversed End. Coauthorship window 2010-2029.
+76:    val doc = docOf(f, researcher).getOrElse(fail("not loaded"))
+[7m77:    assert(!doc.document.text.exists(c => Character.getType(c) == Character.CONTROL), doc.document.text)[0m
+78:    val ctx = retriever(f)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.adversarial.embedding.P8AdversarialInputSpec.$init$$$anonfun$4[0m[1m([0m[1mP8AdversarialInputSpec.scala[0m:[1m77[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.adversarial.embedding.P8AdversarialInputSpec[0m.[91mG7c DEFECT (rag-engineer, LOW): a fact value cannot inject line structure; U+2028 and U+2029 are removed like other separators[0m [90m0.23s[0m munit.FailException: tests/adversarial/src/test/scala/org/scholarchain/adversarial/embedding/P8AdversarialInputSpec.scala:96 line separators in: Researcher profile: Ann Lee [31m\u0085X\u2028Line two\u2029Para\u202ereversed End. Coauthorship window 2010-2029.
+95:    val text = docOf(f, researcher).getOrElse(fail("not loaded")).document.text
+[7m96:    assert(!text.exists(c => c == ' ' || c == ' '), s"line separators in: ${text.map(c => if (c < 32 || c > 126) f"\\u${c.toInt}%04x" else c.toString).mkString}")[0m
+97:  }
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.adversarial.embedding.P8AdversarialInputSpec.$init$$$anonfun$5[0m[1m([0m[1mP8AdversarialInputSpec.scala[0m:[1m96[0m[1m)[0m
+[32morg.scholarchain.adversarial.embedding.P8AdversarialInputSpec[0m: finished [90m4.12s[0m
+Test run [36morg.scholarchain.adversarial.embedding.P8AdversarialInputSpec[0m finished: [91m3 failed[0m, 0 ignored, 11 total [90m4.123s[0m
+P8-WO-03 PROVENANCE spec=P8ReloadResumeSpec.G6a source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (snapshot-2026-11-05) sha256=5b474b7f6efb90d98c1664910a801f6a192ebbb3f1db5f8a38be8d8825fdcd06 input=modules/storage/src/test/resources/fixtures/p7-wo-02b/run-9e35908d2405e70f02d7e11b7fb56137/jsonl/semantic-summaries/part-00000.jsonl rules=storage-loader/5 + rag-embedding-templates/1 + local.scholarchain-feature-hash-v1/1024 output=in-memory fakes only counters=embedCalls=357 distinctTexts=357 reloadWrites=0
+P8-WO-03 PROVENANCE spec=P8ReloadResumeSpec.G6d source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (snapshot-2026-11-05) sha256=5b474b7f6efb90d98c1664910a801f6a192ebbb3f1db5f8a38be8d8825fdcd06 input=modules/storage/src/test/resources/fixtures/p7-wo-02b/run-9e35908d2405e70f02d7e11b7fb56137/jsonl/semantic-summaries/part-00000.jsonl rules=storage-loader/5 + rag-embedding-templates/1 + local.scholarchain-feature-hash-v1/1024 output=in-memory fakes only counters=pass1 failed=1 pass2 embedCalls=1 batches=8
+Test run [36morg.scholarchain.adversarial.embedding.P8ReloadResumeSpec[0m started
+[32morg.scholarchain.adversarial.embedding.P8ReloadResumeSpec[0m: finished [90m1.67s[0m
+Test run [36morg.scholarchain.adversarial.embedding.P8ReloadResumeSpec[0m finished: 0 failed, 0 ignored, 6 total [90m1.671s[0m
+[error] Failed: Total 17, Failed 3, Errors 0, Passed 14
+[error] Failed tests:
+[error] 	org.scholarchain.adversarial.embedding.P8AdversarialInputSpec
+[error] (adversarial / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 9 s, completed Nov 12, 2026, 10:45:05 PM
+EXIT=1

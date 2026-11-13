@@ -1,4 +1,30 @@
-# Storage adapters and loading (Phase 7)
+# Storage adapters and loading (Phase 7, with the Phase 8 vector changes)
+
+**Phase 8 status (P8-WO-01 and repair 03, storage side).** Phase 8 changed the vector path: the `Embedder` and a new
+`DocumentRenderer` port now live in `storageApi`; embeddings run in manifest-driven batches tracked in the
+RunLedger; embeddings are reused by text hash, model and dimension under `curated/embeddings/`; vector metadata has
+four more filterable keys; and the loader rule version is `storage-loader/5` ([p8s01] "Phase 7 behaviour changed by
+this order"; `LoadModel.scala` line 34). These changes are in sections 4, 5.1, 5.5, 7, 8, 9, 10, 12 and 13. Measured
+local results and the Phase 8 cost and object counts are in [`embeddings.md`](embeddings.md).
+
+Gate history:
+
+- The storage engineer's own P8-WO-01 `sbt -batch check` ended `SBT_CHECK_EXIT=1`. The only failure was the
+  Spark `ExportSpec` timeout, outside storage ([p8v01] lines 1481 to 1492). Spark repair 01 makes that suite pass
+  when run alone (6/6) ([p8rep01] TEST RESULTS).
+- P8-WO-03a added the test-only build edge `tests/adversarial -> rag` (section 7.4).
+- test-engineer's P8-WO-03 cross-module tests ([p8t03]) led to two storage changes in **storage repair 03**
+  ([p8rp03]):
+  - a non-fatal throw from the embedder or renderer no longer escapes the load (sections 7.4 and 9.3);
+  - the GetVectors conflict check now runs before the embedder (sections 7.5 and 7.7).
+- **Gate run of record:** P8-REPAIR-04's `sbt -batch check` on the current uncommitted tree ended
+  `SBT_CHECK_EXIT=0`. Results: storageApi 25/25, storage 168/168, adversarial 1019/1019 ([p8v04] lines 1534,
+  1537, 1540 and 1556).
+
+Live AWS ingestion is **NOT RUN** (human decision, [p8-status]). Phase 8 sections were written by
+`documentation-engineer` under P8-WO-04 (prose only, no sbt): passes 1 and 2 on 2026-11-12, pass 3 on 2026-11-13.
+rag's templates, registry, smoke tests and the cross-module gate tests are in [`embeddings.md`](embeddings.md)
+sections 8 to 14. This document makes no Phase 8 gate claim.
 
 **Status: Phase 7 Part A (ports, loaders, in-memory fakes) as repaired by repair 03, repair 04 and repair 05; Part B
 (AWS SDK adapters, bounded AWS integration suite) not authorized: NOT WRITTEN and NOT RUN ([run-status] "Scope
@@ -91,6 +117,33 @@ round 14 findings 1 and 2 ([r14]), and again for test-engineer's step 2, the P7-
 | [02b] | `agent-runs/phase-07/agent-reports/p7-wo-02b-spark-engineer-report.md` | Work-position author-ID invariant; current sample run |
 | [lm] | `agent-runs/phase-07/verification/p7-wo-02b/sample-run-manifests/_load-manifest.json` | Load manifest of the current sample run |
 
+Phase 8 evidence (P8-WO-01, repair 01, P8-WO-03, repairs 03 and 04):
+
+| Label | File | What it gives |
+|---|---|---|
+| [p8-prompt] | `agent-runs/phase-08/work-orders/prompt.md` | README Phase 8 work order and gate |
+| [p8-status] | `agent-runs/phase-08/run-status.md` | Human decisions of 2026-11-12 (local now, live later; Titan Text Embed V2; manifest batches; ports in storageApi); baseline |
+| [p8-assign] | `agent-runs/phase-08/work-orders/assignments.md` | Phase 8 routing (P8-WO-00 to P8-WO-05) |
+| [p8s01] | `agent-runs/phase-08/agent-reports/p8-wo-01-storage-engineer-report.md` | P8-WO-01 storage report: ports, metadata schema, batches and retry policy, measured item 7, Phase 7 behaviour changed |
+| [p8ev] | `agent-runs/phase-08/verification/p8-wo-01/p8-evidence.txt` | `P8-EVIDENCE` lines of the run with `P8_EVIDENCE_DIR` set (same lines as [p8st]) |
+| [p8st] | `agent-runs/phase-08/verification/p8-wo-01/storage-test.log` | `storageApi/test storage/test` log: storageApi 25/25, storage 163/163 |
+| [p8v01] | `agent-runs/phase-08/verification/p8-wo-01/sbt-check.log` | P8-WO-01 `sbt -batch check` log: `SBT_CHECK_EXIT=1` (Spark `ExportSpec` timeout only) |
+| [p8rep01] | `agent-runs/phase-08/agent-reports/p8-repair-01-spark-engineer-report.md` | Spark repair 01: `ExportSpec` timeout 300 s, 6/6 when run alone; full `sbt check` not run |
+| [p8r02] | `agent-runs/phase-08/agent-reports/p8-wo-02-rag-engineer-report.md` | P8-WO-02 rag report: `TemplateRenderer` and `LocalHashEmbedder` implement the storageApi ports |
+| [p8v02] | `agent-runs/phase-08/verification/p8-wo-02/sbt-check.log` | P8-WO-02 `sbt -batch check` log: `SBT_CHECK_EXIT=0` (line 1534) |
+| [p8b03a] | `agent-runs/phase-08/agent-reports/p8-wo-03a-build-engineer-report.md` | P8-WO-03a build report: test-scope edge `adversarial -> rag` |
+| [p8v03a] | `agent-runs/phase-08/verification/p8-wo-03a/sbt-check.log` | P8-WO-03a `sbt -batch check` log: `EXIT=0` (line 1536) |
+| [p8t03] | `agent-runs/phase-08/agent-reports/p8-wo-03-test-engineer-report.md` | P8-WO-03 cross-module tests: rag's renderer and embedder through the real `RunLoader`; observations G7f and G1b |
+| [p8tt03] | `agent-runs/phase-08/verification/p8-wo-03/targeted.log` | P8-WO-03 targeted run: the pre-repair G7f and G1b observations (lines 38 to 41, 54) |
+| [p8rp03] | `agent-runs/phase-08/agent-reports/p8-repair-03-storage-engineer-report.md` | Storage repair 03: port-fault guard, conflict check before embedding, DEFERRED detail, evidence label |
+| [p8fb03] | `agent-runs/phase-08/verification/p8-repair-03/fail-before.log` | Repair 03 fail-before: "Failed: Total 7, Failed 5" (line 113) |
+| [p8st03] | `agent-runs/phase-08/verification/p8-repair-03/storage-tests-2.log` | Repair 03 after: storageApi 25 (line 16), storage 168 (line 87) |
+| [p8rp04] | `agent-runs/phase-08/agent-reports/p8-repair-04-test-engineer-report.md` | Test repair 04: adversarial G2d, G1b and G7f updated to the repair 03 contract; the gate run |
+| [p8tt04] | `agent-runs/phase-08/verification/p8-repair-04/targeted.log` | Repair 04 targeted run: 66/66 (line 83); the post-repair G7f and G1b observations (lines 38 to 41, 48) |
+| [p8v04] | `agent-runs/phase-08/verification/p8-repair-04/sbt-check.log` | **Phase 8 gate run of record**: `sbt -batch check`, `SBT_CHECK_EXIT=0` (line 1556) |
+| [p8r1] | `agent-runs/phase-08/reviews/round-01-p8-wo-05-code-reviewer.md` | P8-WO-05 review round 1 (code and build): APPROVE; findings 1 to 10 are LOW or INFO conditions |
+| [p8r2] | `agent-runs/phase-08/reviews/round-02-p8-wo-05-docs-code-reviewer.md` | P8-WO-05 review round 2 (docs): CHANGES REQUIRED, applied in this revision |
+
 Code cited directly (read, not run, by `documentation-engineer`): [graph] =
 `modules/storage-api/src/main/scala/org/scholarchain/storage/api/Graph.scala`; [tables] =
 `modules/storage-api/src/main/scala/org/scholarchain/storage/api/schema/Tables.scala`; [sample] =
@@ -99,6 +152,23 @@ Code cited directly (read, not run, by `documentation-engineer`): [graph] =
 repair 05 (storageApi 17/17, storage 143/143, [s05] TEST RESULTS; [v05]). Repair 05's tests for run content binding
 are in `modules/storage/src/test/scala/org/scholarchain/storage/load/SameRunChangeSpec.scala` (13 tests, [s05] FILES
 CREATED).
+
+Phase 8 code cited directly (read, not run, by `documentation-engineer`; working tree of 2026-11-12, not committed):
+[emb] = `modules/storage-api/src/main/scala/org/scholarchain/storage/api/Embedding.scala`; [vi] =
+`modules/storage-api/src/main/scala/org/scholarchain/storage/api/schema/VectorIndexes.scala`; [layout] =
+`modules/storage-api/src/main/scala/org/scholarchain/storage/api/schema/S3Layout.scala`; [model] =
+`modules/storage/src/main/scala/org/scholarchain/storage/load/LoadModel.scala`; [loader] =
+`modules/storage/src/main/scala/org/scholarchain/storage/load/RunLoader.scala`; [vload] =
+`modules/storage/src/main/scala/org/scholarchain/storage/load/VectorLoad.scala`; [vbatch] =
+`modules/storage/src/main/scala/org/scholarchain/storage/load/VectorBatches.scala`; [cache] =
+`modules/storage/src/main/scala/org/scholarchain/storage/load/EmbeddingCache.scala`; [ledger] =
+`modules/storage/src/main/scala/org/scholarchain/storage/load/RunLedger.scala`; [p8spec] =
+`modules/storage/src/test/scala/org/scholarchain/storage/load/Phase8IngestionSpec.scala`. The new tests ran in
+[p8st] and [p8v01]: `EmbeddingPortsSpec` 8, `VectorBatchSpec` 18 and `Phase8IngestionSpec` 2 ([p8st]). Repair 03
+added `PortFaultSpec` (3 tests, `modules/storage/src/test/scala/org/scholarchain/storage/load/PortFaultSpec.scala`)
+and 2 `VectorBatchSpec` tests. In the gate run they pass as `PortFaultSpec` 3, `VectorBatchSpec` 20,
+`Phase8IngestionSpec` 2 and `EmbeddingPortsSpec` 8 ([p8v04] lines 1352, 1390, 1381 and 106). The code was re-read on
+2026-11-13 after repairs 02 to 04; line numbers are those of that tree.
 
 The first P7-WO-02 sample run (`verification/p7-wo-02/`) is superseded and is cited here for history only
 ([run-status], "Superseded evidence").
@@ -265,7 +335,8 @@ Buckets come from config-v1 `StorageConfig` ([05a] "Schemas"; [s03] config switc
 | curatedBucket | `curated/hadoop/<snapshot>/<hadoopRun>/<table>/<part>` (keeps the Hadoop enrichment export so the AFFILIATED_WITH `sourceEvidence` pointer resolves; round 4 finding 5, [run-status]) |
 | graphBucket | `graph/spark/<snapshot>/<sparkRun>/<run-relative path>` |
 | graphBucket (Neptune staging) | `graph/neptune-load/<run>/<nodes\|relationships>/<set tag16>/<layout>/<file>` (section 5.2) |
-| ragBucket | `semantic-context/<indexId>/<run>/<summaryId>.json` |
+| ragBucket | `semantic-context/<indexId>/<run>/<summaryId>.json` (Phase 8: a `semantic-context-v1` document when a renderer is used, else the summary line, section 7.3) |
+| curatedBucket (Phase 8) | `curated/embeddings/<model id>/<dimension>/<text sha256 hex>.f32` (embedding reuse, section 7.6; the model ID is percent-encoded as one segment, so `amazon.titan-embed-text-v2:0` becomes `amazon.titan-embed-text-v2%3A0`, [layout] `embeddingCache`) |
 | reportsBucket, else curatedBucket | `reports/load-rejections/<run>/<target>/<name>.<format>.<sha16>.jsonl` |
 | reportsBucket, else curatedBucket | `reports/load-reports/<run>/load-report.<tag16>.json` (content-addressed; [s03] finding 7) |
 | logsBucket, else curatedBucket | `logs/<component>/<run>/<name>` |
@@ -298,7 +369,7 @@ N3 and README fields "Settings"):
 | Run lease | `leaseSeconds` default 900 (allowed 60 to 86400) | [s03] ASSUMPTIONS 8 |
 | Poll-versus-lease check | settings refused when `statusPollMillis + 5 x retry.maxTotalDelayMillis + 30 s >= leaseSeconds` | [s04] N3; see the round 12 finding 1 condition below |
 | Credential | IAM role (`iamRoleArn`); config key `neptune.loaderRoleArn` | `iamRoleArn` is recommended, access keys are deprecated ([limits]); [01e] |
-| Loader rule version | `storage-loader/4` (repair 05; was `storage-loader/3` after repair 04) | [s05] DESIGN, FILES MODIFIED (`LoadModel.scala` `LoaderRuleVersion`); [s04] README fields "Load report" |
+| Loader rule version | `storage-loader/5` (Phase 8, P8-WO-01: embedding batches, renderer, embedding reuse, four new metadata keys); was `storage-loader/4` after repair 05 and `storage-loader/3` after repair 04 | [p8s01] "Phase 7 behaviour changed" item 1; [model] lines 17 to 34; [s05] DESIGN; [s04] README fields "Load report" |
 
 The loader builds its settings from config-v1 (`LoadSettings.fromConfig(cfg, loaderId, clock)`). A missing
 `neptune.loaderRoleArn` is a CONFIGURATION refusal at that key, never a fallback; the role-ARN rule is core's,
@@ -454,9 +525,28 @@ As restated in repair 04 ([s04] README fields "Runtime read contract"; [tables] 
   orchestrator checks; [s04] BLOCKED-ON OWNER, "rag-engineer (informational)"). Round 12
   adds that rag must fail closed when a graph element has no run-scoped evidence under the active `runId` ([r12]
   finding 6).
-- **Phase 7 has no active run.** Without an embedder (Phase 8), S3_VECTORS is DEFERRED, so no real run reaches
-  COMPLETED and the pointer is never written ([r12] finding 6; [r11] N1). The sample tests that complete a run use
-  a SHA-256 stand-in embedder, which is not a real embedding ([05a] ASSUMPTIONS 6).
+- **Phase 7 had no active run (history).** In Phase 7 no embedder existed, so S3_VECTORS was DEFERRED, no real
+  run reached COMPLETED, and the pointer was never written ([r12] finding 6; [r11] N1). The sample tests that
+  completed a run used a SHA-256 stand-in embedder, which is not a real embedding ([05a] ASSUMPTIONS 6).
+- **Phase 8: a run can reach COMPLETED once an embedder is supplied.** The rule in the code is unchanged.
+  `LoadInputs.embedder` is still an `Option[Embedder]`, default `None`. With `None`, the S3_VECTORS entry is
+  DEFERRED with the detail "no embedder given: an S3_VECTORS load needs LoadInputs.embedder", so the run stays
+  PARTIAL ([loader] lines 37 to 41 and 406 to 413). Repair 03 changed this wording. Before it, the detail read "no
+  embedder: embeddings are produced in Phase 8" ([p8rp03] FILES MODIFIED). With an embedder whose `modelId` and
+  `dimension` match the configuration, the vector entry can be LOADED. The run is then COMPLETED when every other
+  selected entry is LOADED, ALREADY_LOADED or NOT_SELECTED ([loader] lines 414 to 456 and the `complete` rule after
+  the vector phase). The Phase 8 tests show
+  this with stand-in embedders. On the real sample, `Phase8IngestionSpec` asserts `RunStatus.COMPLETED` and then
+  ALREADY_LOADED on reload. On the synthetic run, pass 2 is COMPLETED ([p8spec] lines 162, 191, 265). A vector
+  entry is also DEFERRED (run PARTIAL) when batches are left over for the next pass by `maxVectorsPerLoad`
+  (section 7.5; [model] lines 177 to 180). What is still missing is a production embedder and the composition that
+  supplies one. rag-engineer implements the ports in P8-WO-02 without the Bedrock SDK, and "the production job
+  that wires both comes in a later phase, tests wire them now" ([p8-status], fourth decision; [p8-assign]
+  P8-WO-02). test-engineer's P8-WO-03 tests wire rag's renderer and embedder into this loader over the fakes and
+  reach COMPLETED ([p8t03]; [`embeddings.md`](embeddings.md) section 14). No run has been loaded into a real
+  store, so no real active pointer exists. The loader still accepts `renderer = None`, which embeds Spark's
+  metric-stating text, so the later composition root must always pass rag's renderer (P8-WO-03 observation G3i,
+  [`embeddings.md`](embeddings.md) section 14.3).
 
 ### 5.6 AFFILIATED_WITH
 
@@ -608,10 +698,14 @@ Defined by `VectorIndexes.definitions(dimension, metric)` ([05a] "Indexes"; metr
 The per-index counts are the report's "368 (207 / 66 / 86 / 9 / 0 across the five indexes)", given in
 the order the report lists the indexes; 368 semantic-context objects were written alongside ([05a]
 VALIDATION RESULTS). The repaired loader still writes 368 vectors with 0 rejected on the sample ([sample] lines
-69 to 70). The embedder is Phase 8: without it vectors are DEFERRED, and the tests use a SHA-256 stand-in that is
-not a real embedding ([05a] ASSUMPTIONS 6).
+69 to 70). In Phase 7 there was no embedder: without one vectors are DEFERRED, and the tests used a SHA-256 stand-in
+that is not a real embedding ([05a] ASSUMPTIONS 6). Phase 8 keeps the same per-index counts on the real sample at
+1,024 dimensions with a stand-in embedder and the stand-in renderer: researcher-profile-v1 207,
+collaboration-community-v1 66, paper-abstract-v1 86, collaboration-path-v1 9, topic-institution-summary-v1 0
+([p8ev] "(a) index counts"; [p8spec] lines 168 to 175). A run with an embedder can now complete (section 5.5).
 
-Vector key `<run>/<summaryId>`. Dimension is a parameter (1 to 4096; tests use 8) ([05a] "Indexes"). S3 Vectors
+Vector key `<run>/<summaryId>`. Dimension is a parameter (1 to 4096; tests use 8) ([05a] "Indexes"). Phase 8's
+`Phase8IngestionSpec` uses 1,024, the Titan Text Embeddings V2 size ([p8spec] line 34). S3 Vectors
 supports cosine or euclidean, set at creation and immutable; config-v1 accepts `cosine` only ([limits] addendum 4;
 [01e]). The loader reads the metric from config: `DistanceMetric.fromConfig` maps only "cosine", it replaces the
 hard-coded COSINE, and a missing `s3Vectors.dimension` or `s3Vectors.distanceMetric` is a CONFIGURATION refusal
@@ -620,17 +714,58 @@ hard-coded COSINE, and a missing `s3Vectors.dimension` or `s3Vectors.distanceMet
 Embedding happens in the write phase, after the lease is held, and never for a vector step that is already
 COMPLETED (round 11 N4, [s04] N4). A vector step COMPLETED with another hash is FAILED and not written (repair 05,
 defence in depth; [r13] finding 1 said vectors were "likely the same" as DynamoDB; [s05] DESIGN, mutation M10).
+Phase 8 keeps both rules and extends them to batches. An embedding batch already COMPLETED is never embedded
+again, and neither is a text whose embedding is stored. A lease lost before a batch means no embedding ([p8s01]
+ASSUMPTIONS 1; [loader] comment "Round 11 N4" before `VectorLoad.prepare`). Round 11 N4 was carried into Phase 8
+as an open LOW item ([p8-status] baseline). The storage engineer judged it already closed by repair 04 and added
+batch-level tests ([p8s01] ASSUMPTIONS 1). P8-WO-05 round 1 approved the Phase 8 code and build. It does not name
+N4, but it verified that the batch step is written STARTED before any embedding and that a resume skips
+COMPLETED batches ([p8r1] "What I verified" item 1).
 
 ### 7.2 Metadata fields
 
-From [05a] "Metadata", with the repair 03 addition ([s03] finding 11 and README fields "Metadata"):
+Phase 7 (history): from [05a] "Metadata", with the repair 03 addition ([s03] finding 11 and README fields
+"Metadata"). Filterable keys were `documentType`, `runId`, `windowStart`, `windowEnd`, `researcherId` /
+`researcherIds`, `communityId`, `componentId`, `workId`, `year`, `source`, `venueId`, `topicId`, `institutionId`,
+`pathId` and `pathStatus`. Repair 03 added `embeddingModel` on every index, at most 128 bytes, taken from
+`models.embeddingModel`. The four non-filterable keys were `summaryId`, `textRef`, `textHash` and `schemaVersion`.
 
-- Filterable: `documentType`, `runId`, `windowStart`, `windowEnd`, `researcherId` / `researcherIds`,
-  `communityId`, `componentId`, `workId`, `year`, `source`, `venueId`, `topicId`, `institutionId`, `pathId`,
-  `pathStatus`, and (repair 03) `embeddingModel`, at most 128 bytes, from `models.embeddingModel`, on every
-  index.
-- Non-filterable (4 per index): `summaryId`, `textRef`, `textHash`, `schemaVersion`.
-- Every string at most 256 bytes and within its key bound; undeclared keys are refused.
+Phase 8 (P8-WO-01) adds four filterable keys to every index: `sourceDataset`, `sourceVersion`, `templateId` and
+`templateVersion`. The non-filterable keys are unchanged ([p8s01] "Metadata schema (every index)"; [vi] lines 103 to
+121). Common keys on every index, as in the code:
+
+| Key | Type, bound (UTF-8 bytes) | Filterable | Source of the value |
+|---|---|---|---|
+| `documentType` | string, 40 | yes | the index |
+| `runId` | string, 40 | yes | the run |
+| `embeddingModel` | string, 128 | yes | `models.embeddingModel`, which must equal `Embedder.modelId` |
+| `sourceDataset` (Phase 8) | string, 32 | yes | summary `provenance.sourceDataset` |
+| `sourceVersion` (Phase 8) | string, 128 | yes | summary `provenance.sourceVersion` (the dataset snapshot) |
+| `templateId` (Phase 8) | string, 64 | yes | the embedded document (`EmbeddingDocument.templateId`) |
+| `templateVersion` (Phase 8) | number | yes | the embedded document (`EmbeddingDocument.templateVersion`) |
+| `summaryId` | string, 48 | no | the summary |
+| `textRef` | string, 256 | no | `s3://<rag bucket>/semantic-context/<index>/<run>/<summaryId>.json` |
+| `textHash` | string, 71 | no | sha256 of the embedded text |
+| `schemaVersion` | string, 40 | no | format of the object at `textRef`: `semantic-context-v1` with a renderer, `semantic-summary-v1` without |
+
+Keys per index, added to the common keys, all filterable ([p8s01]; [vi] `definitions`):
+
+| Index | Extra keys |
+|---|---|
+| researcher-profile-v1 | `windowStart`, `windowEnd` (number); `researcherId` (128), `communityId` (48), `componentId` (48) |
+| collaboration-community-v1 | `windowStart`, `windowEnd`; `communityId` (48), `researcherId` (128) |
+| paper-abstract-v1 | `workId` (256), `year` (number), `source` (32), `venueId` (128) |
+| collaboration-path-v1 | `windowStart`, `windowEnd`; `pathId` (48), `pathStatus` (32), `researcherIds` (string list, at most 2 items of 128) |
+| topic-institution-summary-v1 | `topicId` (128), `institutionId` (128), `source` (32) |
+
+Every string is at most 256 bytes and within its key bound, and undeclared keys are refused. Long text never goes
+into metadata, and `checkMetadata` is unchanged ([p8s01]; [vi] `MaxMetadataString`). The storage engineer computed
+the bounds below and all five definitions pass `specViolations`. The values are filterable bound / total bound, in
+bytes: researcher-profile 816/1,268; collaboration-community 757/1,209; paper-abstract 969/1,421; collaboration-path
+923/1,375; topic-institution 836/1,288. The limits are 2,048 filterable and 40,960 total. Each index has at most 16
+keys (limit 50) and 4 non-filterable keys (limit 10, unchanged) ([p8s01] VALIDATION RESULTS). The new filterable
+keys need no change to the index definition, because only the non-filterable set is fixed at index creation ([vi]
+doc; [limits] "Non-filterable choice").
 
 Model rules (repair 03): the embedder's `modelId` must equal the configured model (CONFIGURATION refusal);
 re-embedding with another model is EXISTING_VECTOR_CONFLICT, not "unchanged"; a missing `textHash` is rejected
@@ -638,14 +773,232 @@ re-embedding with another model is EXISTING_VECTOR_CONFLICT, not "unchanged"; a 
 index version or a human ([r11] N7).
 
 Round 8 confirmed 4 non-filterable keys, at most 11 keys per vector, and filterable metadata well under 2 KB
-([r8] "Other checks"); that count predates the `embeddingModel` key, and the later reports give no new count. The
-Terraform for the new filterable key is routed to `infra-engineer` ([s03] BLOCKED-ON OWNER).
+([r8] "Other checks"). That count predates the `embeddingModel` key. The Phase 8 count is the "at most 16 keys
+per index" above ([p8s01]). The Terraform for the new filterable key is routed to `infra-engineer` ([s03]
+BLOCKED-ON OWNER).
 
 ### 7.3 Long text kept in S3
 
 Long text stays in `semantic-context/` in the rag bucket; vector metadata holds only references (`textRef`,
 `textHash`) ([05a] "Metadata"). The gate item "Long text not in vector metadata" is PASS in rounds 8, 11 and 12
 ([r8]; [r11]; [r12]).
+
+Phase 8 defines what that object is ([emb] `SemanticContextDocument`; [vload] object comment; [p8s01]
+ASSUMPTIONS 3):
+
+- **With a renderer:** a `SemanticContextDocument`, schema `semantic-context-v1`, with fields `schemaVersion`,
+  `vectorKey`, `indexId`, `runId`, `document` (the `EmbeddingDocument` that was embedded) and `summary` (the
+  `SemanticSummary` with its facts and provenance, verbatim). It is validated on read and on write: the schema
+  version, a run ID, the key `<runId>/<summaryId>`, a known index, and a valid document of a valid summary.
+- **Without a renderer** (the Phase 7 behaviour): the summary's own `semantic-summary-v1` JSON line, whose
+  `renderedText` is the embedded text.
+- A reader tells the two apart by the vector's `schemaVersion` metadata. In both, `textHash` is the sha256 of
+  the embedded text. Both forms are kept because the adversarial spec, which storage-engineer does not own, reads
+  the object at `textRef` as a `SemanticSummary` ([p8s01] ASSUMPTIONS 3).
+
+### 7.4 Embedding ports in `storageApi` (Phase 8)
+
+Human decision "Move hook to storageApi (Recommended)": the `Embedder` hook moves from `modules/storage` to
+`storageApi`, and a text-renderer hook is added there. rag-engineer implements both, so the production module
+graph does not change ([p8-status], fourth decision). rag implements them as `TemplateRenderer` and
+`LocalHashEmbedder` ([p8r02]; [`embeddings.md`](embeddings.md) sections 8 and 11). Later the human approved one
+test-only edge, `tests/adversarial -> rag` (test scope, 2026-11-12, [p8-status] section "Module-graph decision:
+tests/adversarial -> rag (test scope)"). build-engineer added it as `rag % "compile->compile;test->test"` on the
+`adversarial` project, and `VersionLedgerSpec` pins it ([p8b03a]). No production module depends on `storage`, and
+`rag` does not depend on `storage` ([p8b03a] VALIDATION RESULTS; [`embeddings.md`](embeddings.md) section 4.1).
+The human confirms the edge at the Phase 8 gate ([p8b03a] MANUAL ACTION REQUIRED). The Phase 7 `Embedder` was at `LoadModel.scala:314`, which `rag` could not
+see ([p8-status] baseline). Signatures, package `org.scholarchain.storage.api` ([emb]; [p8s01] "Port signatures
+as written"):
+
+- `trait Embedder { def modelId: String; def dimension: Int; def embed(text: String): Either[EmbedError, Vector[Float]] }`.
+  Contract: `modelId` equals `models.embeddingModel`, otherwise the run is refused, and it is stored on every
+  vector and in the reuse key. `dimension` equals `s3Vectors.dimension`. Each vector has exactly `dimension` finite
+  values, not all zero, otherwise EMBEDDING_INVALID. `embed` never throws, and an adapter wraps every SDK exception.
+  Since repair 03, as a guard only, the loader takes a non-fatal throwable from `embed` as `Unavailable`
+  (EMBEDDING_FAILED; the batch stays FAILED, and the next load retries it) and never catches a fatal one ([emb]
+  lines 46 to 49; [vload] lines 216 to 233).
+- `EmbedError`: `InvalidInput` (the summary is rejected as EMBEDDING_INPUT_INVALID); `Transient` (`retryable =
+  true`, retried); `Unavailable` (not retried in the pass; the batch stays FAILED).
+- `trait DocumentRenderer { def render(summary: SemanticSummary): Either[RenderError, EmbeddingDocument] }`.
+  Contract: pure and deterministic, with no model call, clock or I/O. Every stated value comes from the summary's
+  `facts`. It never throws. Since repair 03, as a guard only, the loader takes a non-fatal throwable, checked
+  exceptions included, as `RenderError.Failed` (RENDER_FAILED). Before the repair it caught only
+  `RuntimeException` ([emb] lines 163 to 165; [vload] lines 301 to 312).
+- `RenderError`: `InvalidInput` (RENDER_INPUT_INVALID, counted as invalid input); `Failed` (RENDER_FAILED; the
+  batch stays FAILED).
+- `EmbeddingDocument(summaryId, templateId, templateVersion, text, textHash)`. `templateId` matches
+  `[a-z][a-z0-9-]{0,63}`, `templateVersion` is at least 1, and `text` is non-blank, at most 8,192 characters
+  (`MaxTextLength`), with no unpaired surrogate. `textHash` is `Hashing.textHash(text)`. A document that breaks
+  `EmbeddingDocument.problems` is DOCUMENT_INVALID, a renderer fault.
+- Wiring: `LoadInputs(embedder: Option[Embedder] = None, enrichmentSource, renderer: Option[DocumentRenderer] =
+  None)` ([loader] lines 37 to 41). The first two positions are unchanged, so the adversarial callers still
+  compile ([p8s01]).
+
+Renderer determinism is a contract, not something the code enforces. A non-deterministic renderer gets new batch
+IDs on every pass and ends FAILED. That is safe, but the run never completes ([p8s01] RISKS).
+
+**Port faults (P8-WO-03 observation G7f; repair 03).** Before repair 03, two throws escaped `RunLoader.load`
+([p8tt03] lines 38 to 41; [p8t03] Observations):
+
+- A renderer throwing a checked `IOException` escaped.
+- An embedder throwing `IllegalStateException` escaped too. Another loader was then REFUSED
+  LOAD_IN_PROGRESS_ELSEWHERE until the 900 s lease expired.
+
+After the repair, the same tests give "PARTIAL Vector(RENDER_FAILED)", and the next load by the same loader
+COMPLETES. The embedder case gives "PARTIAL Vector(EMBEDDING_FAILED)", and another loader then COMPLETES
+([p8tt04] lines 38 to 41). `PortFaultSpec` pins this. Its two G7f tests failed on the old code ([p8fb03]; lines
+9 and 29) and pass now ([p8st03]).
+
+**Not guarded, by design.** These still escape with the run lease held until it expires (900 s):
+
+- a fatal error (for example a `LinkageError`) from the embedder or renderer;
+- any throw from the other ports.
+
+Adversarial `P7LoaderContentionSpec` test 5 models a crashed process this way. A general guard in `RunLoader.write`
+broke that test, so repair 03 removed it ([p8rp03] ASSUMPTIONS 3, RISKS).
+
+### 7.5 Manifest-driven embedding batches (Phase 8)
+
+Human decision "Manifest batches (Recommended)": fixed batches tracked in the RunLedger, resumable, with retries
+counted, and no new library or AWS resource. No SQS is used ([p8-status], third decision; [vbatch] object comment).
+
+- **Plan.** The vector entry's summary lines are taken in manifest order (part files sorted by name, lines in file
+  order) and cut into consecutive slices of `vectorBatchSize` lines ([vbatch] `plan`).
+- **Batch size.** `vectorBatchSize`: default 50, allowed 1 to 500 (`ServiceLimits.VectorsPerPut`). A size is also
+  refused when the batch time the code computes is not below the lease. The computed value is `5n + min(n,5) +
+  n/100 + min(n,5) + n/500 + 7` retried calls, times (1.5 s retry wait + 0.2 s latency allowance), plus 30 s. For
+  50 this is 267 calls x 1.7 s + 30 s = 483.9 s against the default 900 s lease. The code notes that a size of
+  about 100 or more needs a longer lease ([model] lines 383 to 388 and 575 to 595; [p8s01] "Batches and retry
+  policy").
+  - **Not an upper bound (P8-WO-05 round 1 finding 1).** The code calls this a worst case, but it is not. It counts
+    the 200 ms call-time allowance once per retried call, while `Retry.runWith` can make up to 5 attempts per call.
+    Nothing enforces the 200 ms either, because the ports have no timeout ([p8r1] finding 1).
+  - **True worst case at the defaults.** 267 x (1.5 s + 5 x 0.2 s) + 30 s = 697.5 s (**derived**, as in [p8r1]).
+    That is still under the 900 s lease.
+  - **Failure scenario.** A slow live embedder, or a larger `vectorBatchSize` that passes the check, could make a
+    batch outlive the lease. Another loader could then take the run while GetVectors and PutVectors are in flight.
+  - **Condition before the Bedrock adapter.** See section 13.1.
+- **Per-pass budget.** `maxVectorsPerLoad`: default 10,000, allowed from `vectorBatchSize` up to 1,000,000. Batches
+  beyond it are left for the next pass. The vector entry is then DEFERRED and its ledger step PARTIAL ([model]
+  lines 389 to 391 and 546 to 549; [loader] vector-phase status rule; [p8s01]).
+- **Batch ID.** `vb-<5-digit position>-<16 hex>`. The hex is the start of the batch content hash, a sha256 over
+  the plan version `vector-batch-plan-v1`, the embedding model and dimension, and, per line, its file and number,
+  the sha256 of the line, and what preparation made of it: the index, key, template, text hash and stored-object
+  hash; or the rejection reason; or the line it folds into ([vbatch] `PlanVersion`, `signature`, `plan`). The
+  same run content, renderer and model always give the same IDs. Any change gives new IDs, so a COMPLETED batch is
+  never mistaken for different content. A changed renderer or template version means new IDs, and the old vectors
+  then refuse the new text key by key ([p8s01] ASSUMPTIONS 5).
+- **RunLedger rows.** One step per batch, `vector-batch#<batch id>` ([ledger] `VectorBatchPrefix`). It is created
+  with IfAbsent and moved with IfVersion, from STARTED to FAILED or COMPLETED; COMPLETED is terminal. It stores
+  `attempts`, cumulative `retries`, `members`, the written / unchanged / rejected / embedded / reused counts of the
+  last attempt, and `failureReasons` (`REASON=n` joined by commas, sorted) ([ledger] `BatchEntry`; [tables]
+  RunLedger write rule; [p8s01]). Only the holder of the run lease writes them ([ledger] lines 57 to 60).
+- **Status flow per pass** ([vbatch] object comment):
+  1. A batch that the RunLedger holds COMPLETED is skipped. Nothing is read, embedded or written.
+  2. The run lease is renewed before each processed batch. If it is lost, nothing more is processed.
+  3. The batch step is written STARTED (attempt n) before any embedding, so a crash leaves it unfinished.
+  4. What exists is read first: GetVectors for the batch's keys (`VectorLoad.existing`). A key whose stored
+     vector has other metadata (EXISTING_VECTOR_CONFLICT), or whose state is unknown (READ_FAILED), is refused
+     here. It costs no embedder call and leaves no reuse object (repair 03, below).
+  5. For each distinct text hash of the remaining lines, the stored embedding is reused if there is one (section
+     7.6). Otherwise the embedder is called and its result stored for reuse before any vector is written.
+  6. The documents and vectors are written with the same GetVectors result (section 7.7).
+  7. The step is written COMPLETED when every line was stored, unchanged, folded, or rejected as plainly invalid
+     input. Otherwise it is written FAILED with its not-input reasons and counts.
+
+  **Conflict check before embedding (P8-WO-03 observation G1b; repair 03).** Before repair 03, step 5 ran before
+  the GetVectors conflict check. In P8-WO-03 G1b, a changed renderer over a PARTIAL run "made 357 embedder calls
+  and was refused for 367 keys" ([p8tt03] line 54). The embedder ran for the texts of keys that were then refused.
+  In a live run that would be Bedrock cost ([p8t03] Observations). Now the same scenario makes 1 embedder call, for the one key absent after pass
+  1 ([p8tt04] line 48).
+
+  - **Refusals unchanged.** The refusal reasons and detail text are the same ([p8rp03] VALIDATION RESULTS).
+  - **One lookup per batch.** The lookup is passed to `write`, so GetVectors runs once per batch, not twice.
+    `apiCalls` and `retries` include it ([vbatch] lines 31 to 33 and 139 to 156; [vload] lines 499 to 578;
+    [p8rp03] FILES MODIFIED).
+  - **Unchanged keys.** A key stored with the same metadata still goes through embedding reuse as before ([p8rp03]
+    ASSUMPTIONS 2). `process` never checks `look.holds`. So when the reuse object is missing, the embedder is
+    called for a vector that will not be written. That happens on a resume after a crash between PutVectors and
+    the COMPLETED write, or after a human deleted reuse objects ([p8r1] finding 2; [vbatch] lines 149 to 191).
+    This wastes Bedrock calls. With a model that is not bit-for-bit deterministic, the new reuse object can also
+    differ from the stored vector. This is an open condition (section 13.1).
+  - **Rejection order within a batch.** Input rejections come first, then embedding rejections, then the early
+    refusals, then document and PutVectors failures ([p8rp03] ASSUMPTIONS 4).
+  - **Tests.** Two new `VectorBatchSpec` G1b tests failed on the old code: "Obtained 368, expected 50" and
+    "(10, 10), expected (0, 0)" ([p8fb03] lines 80 to 110). They pass now ([p8st03]).
+  - **Call counts unchanged.** The `P8-EVIDENCE` call counts in the gate run, including GetVectors 29 and 2,020,
+    are identical to P8-WO-01's, so the change costs no call when no key is refused ([`embeddings.md`](embeddings.md)
+    sections 5.1 and 18.3).
+  - **Accepted window.** More time now passes between GetVectors and PutVectors within one batch. storage-engineer
+    accepts this as a bounded window, because keys are run-scoped and the run lease is renewed before each batch
+    ([p8rp03] RISKS).
+- **Retries and resume.** `RetryPolicy.Default`: 5 attempts, 100 ms doubling to at most 5 s, so at most 1.5 s of
+  waiting per call. Transient embedder and storage errors are retried; `Unavailable` and permanent errors are
+  not. The next pass retries a FAILED or STARTED batch with attempt + 1 and skips a COMPLETED batch. Retried calls
+  accumulate in the step's `retries` ([p8s01]; [vbatch]).
+- **Counters in the load report.** `EntryReport.vectorBatches` (`VectorBatchCounters`) is a new optional field
+  with `batchSize`, `planned`, `completed`, `skipped`, `failed`, `left`, `embedded`, `embedCalls`, `reused` and
+  `cacheWritten` ([model] lines 192 to 230; [p8s01] "Phase 7 behaviour changed" item 7).
+- **Measured** (fakes, synthetic run): 201 batches of 50, 197 at attempt 1 and 4 at attempt 2. The resume
+  skipped 197 and completed 4 ([p8ev]). See [`embeddings.md`](embeddings.md) section 5.
+
+### 7.6 Embedding reuse (Phase 8)
+
+The embedding of a (text hash, embedding model, dimension) is stored once in ordinary S3 and reused by every later
+batch and run while that object exists ([cache] object comment; [p8s01] ASSUMPTIONS 2). Unchanged text is
+therefore not embedded twice while its reuse object exists. The exception is a missing reuse object for a key
+whose vector is already stored: the embedder is called again (P8-WO-05 round 1 finding 2; section 7.5):
+
+- **Key:** `curated/embeddings/<model id>/<dimension>/<text sha256 hex>.f32` in the curated bucket. The key holds
+  the whole identity, and the model ID is percent-encoded as one segment ([layout] `embeddingCache`).
+- **Format:** `embedding-f32le-v1`: raw IEEE-754 float32, little-endian, nothing else. That is 4,096 bytes at 1,024
+  dimensions. `ObjectMeta` holds `schemaVersion` = the format, `sha256` of the bytes, `runId` of the run that
+  computed it, and `sourceRef` = the `textRef` of the text (provenance) ([cache] `Format`, `keep`).
+- **Create-only:** written with `putIfAbsent`. An identical object counts as unchanged. If another writer stored
+  first, its embedding wins and is used, so the cache and the vectors written in that pass agree. That does not
+  hold after a missing reuse object is recomputed for an already-stored vector by a model that is not bit-for-bit
+  deterministic (round 1 finding 2, [p8r1]). A stored object of the wrong format,
+  size or hash is EMBEDDING_CACHE_INVALID and is never replaced: a human inspects it. A read or write that still
+  fails after retries is EMBEDDING_CACHE_FAILED ([cache] `lookup`, `keep`, `decode`).
+- **Why S3, not DynamoDB:** a new table would need a new logical table in core's `config-v1` contract
+  (`DynamoDbConfig.LogicalTableIds`, owned by domain-engineer) and a Terraform table. The trade-off is one GetObject
+  per distinct text per pass, because S3 has no batch read ([cache]; [p8s01] ASSUMPTIONS 2).
+- **No TTL, not scoped to a run:** the cache grows. Cleanup is a human action (section 12) ([p8s01] RISKS).
+- **Effect on Phase 7 behaviour:** identical text is embedded once. On the real sample without a renderer
+  (`LoadGuardSpec`), the round 11 N4 expectation changed from "at least 368" to exactly 362 embedder calls for 362
+  distinct texts ([p8s01] "Phase 7 behaviour changed" item 2; `LoadGuardSpec.scala` line 153 comment). With the
+  stand-in renderer the 368 texts are all distinct, so there are 368 calls ([p8spec] line 166).
+- **Measured** (fakes): a second run over the same 10,000 synthetic texts made 0 embedder calls and reused 10,000
+  ([p8ev] "(b) second run").
+- **Terraform follow-up:** the loader role needs `s3:GetObject` and `s3:PutObject` on `curated/embeddings/`. This
+  is routed to `infra-engineer` for Phase 12 ([p8s01] BLOCKED-ON OWNER). **Condition (P8-WO-05 round 1 finding
+  8):** write access to `curated/embeddings/` must be limited to the loader role. The sha256 in the object
+  metadata comes from the same writer, so it catches corruption, not a well-formed wrong vector ([p8r1] finding
+  8).
+
+### 7.7 Write order per index (Phase 8)
+
+GetVectors runs first, in groups of 100 keys, so a conflicting key is refused before its document is touched.
+Since repair 03 it also runs before any embedding (section 7.5, step 4), and `write` reuses that result. Then come
+the document puts at `textRef`, then PutVectors for the absent vectors, in groups of at most 500 vectors and 20 MiB.
+Phase 7 wrote the documents first ([vload] comment "P8-WO-01 order; Phase 7 wrote the documents first", line 614;
+[p8s01] "Phase 7 behaviour changed" item 6).
+
+- A stored vector with the same metadata (same run, text hash, template and embedding model) is `unchanged`.
+- A stored vector with other metadata is EXISTING_VECTOR_CONFLICT and is never replaced. Examples are other text
+  under the same key, or another embedding model. The detail names the keys that differ ([vload] object comment).
+- In one input, two summaries with the same key are folded when their lines are identical. Otherwise the later one
+  is DUPLICATE_VECTOR_KEY ([vload]). Measured on the synthetic run: 20 identical repeats folded, 10 same-key lines
+  with other text rejected ([p8ev]).
+- PutVectors and GetVectors calls are split per batch per index. In the synthetic run, with routes interleaved,
+  that came to 2,004 PutVectors calls of at most 10 vectors for 20,000 vectors. In the real sample's grouped order
+  it was at most 32 per call ([p8s01] RISKS; [p8ev] "calls"). This is relevant to live throughput, not to
+  correctness.
+
+### 7.8 Local measurements (Phase 8)
+
+The measured runs over the in-memory fakes, the stand-in embedder and the stand-in renderer are in
+[`embeddings.md`](embeddings.md) section 5. They are not AWS measurements.
 
 ## 8. Validation and refusal rules
 
@@ -693,6 +1046,24 @@ M10 on the final design).
 | A later pass of the same run ID whose CSV or JSON-lines content differs from the RunLedger `content` step | RUN_CONTENT_CHANGED, whole run REFUSED before any Neptune, DynamoDB or vector write (section 9.1) | [s05] M3, M4, M5, M6, M7, M8 |
 | DynamoDB or vector entry step COMPLETED with another hash | entry FAILED, nothing written | [s05] M9 (DynamoDB), M10 (vectors) |
 
+Checks added in Phase 8 (P8-WO-01). The report ran no mutation round: "I did not run a mutation round" ([p8s01]
+TEST RESULTS). The tests are in `VectorBatchSpec` (18) and `Phase8IngestionSpec` (2), plus `EmbeddingPortsSpec`
+(8) in storageApi ([p8st]). The rows marked "(repair 03)" were added by storage repair 03, with fail-before runs
+([p8fb03]) and tests in `PortFaultSpec` (3) and `VectorBatchSpec` (now 20) ([p8st03]; [p8v04]).
+
+| Check | Outcome | Source |
+|---|---|---|
+| `vectorBatchSize` outside 1 to 500, or its computed batch time (`vectorBatchGapMillis`; 483.9 s at the defaults) not below `leaseSeconds`. Not a true upper bound: call time is counted once per call, not once per attempt; the true worst case at the defaults is 697.5 s (section 7.5) | CONFIGURATION refusal at `vectorBatchSize` | [model] `check`, lines 575 to 595; [p8r1] finding 1 |
+| `maxVectorsPerLoad` outside `vectorBatchSize` to 1,000,000 | CONFIGURATION refusal at `maxVectorsPerLoad` | [model] `check` |
+| Embedder `dimension` differs from `s3Vectors.dimension` | CONFIGURATION refusal at `vectorDimension` | [loader] lines 430 to 439 |
+| Renderer cannot render a summary | RENDER_INPUT_INVALID (invalid input) | [model] `RejectReason`; [emb] `RenderError` |
+| Renderer fault, or a document that breaks `EmbeddingDocument.problems` | RENDER_FAILED or DOCUMENT_INVALID; batch FAILED | [model]; [emb] |
+| Stored embedding unreadable after retries, or of the wrong format, size or hash | EMBEDDING_CACHE_FAILED or EMBEDDING_CACHE_INVALID; batch FAILED; never replaced | [cache]; [model] |
+| Embedder returns a vector of the wrong size, a non-finite value, or all zeros | EMBEDDING_INVALID; batch FAILED | [model]; [emb] `Embedder` contract |
+| (repair 03) Embedder throws a non-fatal throwable, outside its contract | EMBEDDING_FAILED (as `Unavailable`); batch FAILED; lease not left held | [vload] `embedded`; `PortFaultSpec` |
+| (repair 03) Renderer throws a non-fatal throwable, checked exceptions included | RENDER_FAILED; batch FAILED | [vload] `rendered`; `PortFaultSpec` |
+| (repair 03) A key whose stored vector has other metadata, or whose GetVectors state is unknown | EXISTING_VECTOR_CONFLICT or READ_FAILED before any embedding or reuse object (same reason and detail as before) | [vbatch] `process`; [vload] `existing`; `VectorBatchSpec` G1b tests |
+
 Neptune part files go through the core file check (`NeptuneCsv.validateFile` with the run's
 `graphPolicyVersion`: strict UTF-8, header, value ranges, cross-field rules, duplicate `:ID` within a file)
 ([05a] WORK ORDER "strict UTF-8 core file check"; [rep01] findings 1, 4, 5 and RISKS).
@@ -702,7 +1073,10 @@ file is held up to `maxFileBytes` (256 MiB, configurable), and `maxFileBytes` no
 export files. But the whole run's selected files, parsed rows, the whole enrichment export and every embedding
 (dimension x 4 bytes per summary) are held at once, so whole-run memory is unbounded beyond the per-file cap.
 Sample: selected files sum to 2,652,473 bytes, largest 771,724 (`semantic-summaries`) ([s03] finding 6; re-summed
-by [r11]). Streaming or set-based checks are needed before full scale (section 13).
+by [r11]). Streaming or set-based checks are needed before full scale (section 13). Phase 8 changes the vector
+part of this. The load still holds every prepared summary with its stored document bytes. Embeddings are held
+for one batch at a time (`vectorBatchSize` x `dimension` x 4 bytes) instead of all at once. Whole-run memory is
+still unbounded beyond the per-file cap ([model] lines 393 to 400; [p8s01] RISKS).
 
 ## 9. Idempotency and retry
 
@@ -726,9 +1100,18 @@ From [05a] "Idempotency", as changed by repair 03 and repair 04 ([s03] and [s04]
 7. Neptune user-provided `:ID`s, mode NEW or RESUME (never AUTO), failOnError TRUE, parallelism MEDIUM,
    updateSingleCardinalityProperties TRUE.
 8. Unchanged ledger state writes nothing. A resume of an incomplete run writes the lease and ledger steps.
-9. Embeddings are computed only for a vector step that is not COMPLETED ([s04]).
+9. Embeddings are computed only for a vector step that is not COMPLETED ([s04]). Since Phase 8 they are also
+   never computed for an embedding batch already COMPLETED, or for a text whose embedding is stored (sections 7.5,
+   7.6; [p8s01] ASSUMPTIONS 1). Since repair 03 they are also never computed for a key that GetVectors refuses
+   (section 7.5, step 4; [p8rp03]).
 10. A later pass of the same run ID whose CSV or JSON-lines content differs is refused with RUN_CONTENT_CHANGED
     before any write (repair 05; below).
+11. (Phase 8) Each embedding batch is a RunLedger step `vector-batch#<id>` whose ID names its exact content. A
+    COMPLETED batch is skipped, and a FAILED or STARTED batch is retried with attempt + 1 (section 7.5).
+12. (Phase 8) An embedding is stored once per (text hash, model, dimension), create-only, and reused (section 7.6).
+
+Phase 8 measurements over the fakes: on the synthetic run, pass 3 was ALREADY_LOADED with 0 writes. On the real
+sample, a reload was ALREADY_LOADED with no mutations ([p8ev]; [p8spec] lines 190 to 191, 268 to 270).
 
 Run content binding (repair 05; [s05] DESIGN, ASSUMPTIONS; [r13] findings 1 and 2):
 
@@ -820,6 +1203,12 @@ From [05a] "Batch sizes" and [s03] README fields "Batch sizes": DynamoDB BatchGe
 ([s03] ASSUMPTIONS 4); S3 listing 1,000 keys per page, at most
 10,000 pages; in-memory validation files up to 256 MiB (configurable).
 
+Phase 8: an embedding batch is `vectorBatchSize` summaries, default 50 and at most 500. One pass processes at most
+`maxVectorsPerLoad` summaries, default 10,000. GetVectors and PutVectors are issued per batch per index, within
+the 100 and 500 limits above (section 7.7; [model]; [p8s01]). The `LoadGuardSpec` N3 test now sets
+`vectorBatchSize = 1` under its 60 s lease ([p8s01] "Phase 7 behaviour changed" item 3; `LoadGuardSpec.scala`
+line 118).
+
 ### 9.3 Retry policy
 
 From [05a] "Retry": `RetryPolicy.Default`, 5 attempts, 100 ms doubling, capped at 5 s (at most 1.5 s of total
@@ -837,7 +1226,14 @@ Added by repair 03 and repair 04:
   input (RECORD_INVALID, KEY_INVALID, ITEM_TOO_LARGE, DUPLICATE_KEY_CONFLICT, VECTOR_METADATA_INVALID,
   DUPLICATE_VECTOR_KEY, NO_INDEX_FOR_SUMMARY, EMBEDDING_INPUT_INVALID) may leave an entry LOADED with rejections;
   any other rejection (including EXISTING_ITEM_CONFLICT and EMBEDDING_FAILED) leaves the entry FAILED and the
-  run PARTIAL, and the next load retries (closes round 8 finding 5) ([s03] finding 5).
+  run PARTIAL, and the next load retries (closes round 8 finding 5) ([s03] finding 5). Phase 8 adds
+  RENDER_INPUT_INVALID to the invalid-input list. The other new reasons (RENDER_FAILED, DOCUMENT_INVALID,
+  EMBEDDING_CACHE_FAILED, EMBEDDING_CACHE_INVALID) keep the batch FAILED ([model] `RejectReason`; [p8s01] "Phase 7
+  behaviour changed" item 4).
+- Phase 8 retries at batch level: the next pass retries a FAILED or STARTED embedding batch with attempt + 1, and
+  the step's `retries` accumulates the retried calls over all attempts. An `EmbedError.Unavailable` is not retried
+  within the pass (section 7.5; [emb]; [p8s01]). Since repair 03 a non-fatal throwable from the embedder is taken
+  as `Unavailable`, so it is not retried within the pass either ([p8rp03] ASSUMPTIONS 1; section 7.4).
 - Every RunLedger call (get, record, acquire, renew, release) and every graph-writer and pointer call goes through
   `ConditionalPut`. A retried attempt that its own condition refuses reads the item back, and if the item is this
   call's item, the put counts as done (a lost response). A refusal on the first attempt is a real conflict and is
@@ -861,11 +1257,20 @@ ID_SET_MISMATCH, WORK_POSITION_CHECK_MISSING, LOAD_IN_PROGRESS_ELSEWHERE, LEASE_
 RUN_MISMATCH, FILE_TOO_LARGE ([s04]); RUN_CONTENT_CHANGED ([s05], `RefusalCode.RUN_CONTENT_CHANGED`). STAGING_MISMATCH ([r8] finding 2) belonged to Part A's single staging folder,
 which repair 03 replaced (section 5.2).
 
+New in Phase 8 ([model] `RejectReason`; [p8s01] "Phase 7 behaviour changed" item 4): RENDER_INPUT_INVALID
+(invalid input), plus RENDER_FAILED, DOCUMENT_INVALID, EMBEDDING_CACHE_FAILED and EMBEDDING_CACHE_INVALID (not
+invalid input; the batch stays FAILED). EMBEDDING_INVALID (an unusable vector) and TEXT_STORE_FAILED were already
+in the enum at commit `608973e` (`git show HEAD:.../LoadModel.scala`, section 15), although the Phase 7 reports
+above do not name them. A vector rejection's detail is `<index> [<batch id>]: <detail>` ([loader] `rejectedLines` call in the vector
+phase). After a lost lease the vector rejection object is not written; the batch rows already hold the counts and
+reasons ([loader]; [p8s01] "Phase 7 behaviour changed" item 11).
+
 Load report ([s03] finding 7; [s04] README fields "Load report"): content-addressed at
 `reports/load-reports/<run>/load-report.<tag16>.json` and, with the `spark-run-load` registry record, stored
 **before** the run step is COMPLETED; a failure leaves the run PARTIAL, and ALREADY_LOADED checks that both exist.
 Repair 04 added the field `activation`, the status UNREGISTERED and rule version `storage-loader/3`; repair 05 raised
-the rule version to `storage-loader/4` ([s05] DESIGN). Round 11
+the rule version to `storage-loader/4` ([s05] DESIGN). Phase 8 raised it to `storage-loader/5` and added the
+optional entry field `vectorBatches` ([model] lines 26 to 34 and 254; [p8s01] items 1 and 7). Round 11
 notes a crash after register and before release writes a second report, while the registry still points at the
 first (LOW) ([r11] "Judgments").
 
@@ -937,6 +1342,8 @@ Data destruction is always a human decision ([agents], Escalation rules).
 | DynamoDB loader items | Remove an old run's items: scan on `runId` plus BatchWriteItem deletes (a full-table Scan, [r8] finding 12) ([05a]) |
 | S3 Vectors | Remove an old run's vectors: ListVectors and DeleteVectors (at most 500 per call), keys starting `<run>/` ([05a]) |
 | Semantic context | Remove `semantic-context/<index>/<run>/` ([05a]) |
+| Embedding reuse store (Phase 8) | `curated/embeddings/` has no TTL and is not scoped to a run, so it grows. Removing old models' or unused embeddings is a human action. A corrupted object (EMBEDDING_CACHE_INVALID) is never replaced by the loader; a human inspects and removes it ([p8s01] RISKS; [cache]) |
+| RunLedger `vector-batch#<id>` rows (Phase 8) | One row per batch per run, kept with the run's ledger; no procedure is given in the evidence ([p8s01]) |
 | reports/ and logs/ | Retention through Terraform lifecycle rules ([05a]) |
 | QuerySession, EntityLinkCache | Expire by TTL (section 6.3 caveat) ([05a]) |
 | Stale Neptune elements | Destructive repair, human only (section 5.4) ([05a]) |
@@ -955,8 +1362,10 @@ Data destruction is always a human decision ([agents], Escalation rules).
 | Bounded load test | Not run (no approved AWS environment, no cost approval) | [s03] and [s04] BLOCKED-ON EVIDENCE |
 | Read-only runtime graph credentials | Not done: Part B adapter plus the Terraform read-only runtime graph role. Parameterized read-only queries exist in the port (section 5.7) | [graph]; [wo05] Part B item 5; [05a] BLOCKED-ON OWNER |
 | Conditions before Part B and any live load (round 12) | Open: finding 1 (count the worst retried-call path, up to 8 calls plus latency, or cap the retry policy relative to `leaseSeconds`); finding 2 (qualify the "a load never reverts newer values" wording; after each submit re-read the graph-writer item and cancel if the holder changed; verify Neptune loader-queue FIFO in the bounded suite); finding 3 (state the unique-`loaderId` precondition; the composition root appends a random nonce). Also wording items: findings 4 and 7 | [r12] findings 1 to 4, 7; [wo05] "Conditions before Part B" |
+| Condition before the Bedrock adapter: vector-batch time bound (P8-WO-05 round 1 finding 1, LOW, owner storage-engineer) | Open. `vectorBatchGapMillis` counts the 200 ms call allowance once per retried call, but `Retry.runWith` can make up to 5 attempts per call, and no port has a timeout. At the defaults the computed 483.9 s is really up to 697.5 s, still under the 900 s lease (section 7.5). Fix: multiply the call time by `maxAttempts`, and give the adapter a per-call timeout no longer than that allowance. This is the same kind of issue as round 12 finding 1 in the row above | [p8r1] finding 1; [model] lines 575 to 595 |
+| Condition before the Bedrock adapter: unchanged keys still reach the embedder (P8-WO-05 round 1 finding 2, LOW, owner storage-engineer) | Open. `VectorBatches.process` drops only refused keys and never checks `look.holds`. A resume after a crash between PutVectors and COMPLETED, or after reuse objects were deleted, calls the embedder for vectors that will not be written (Bedrock cost). With a model that is not bit-for-bit deterministic, the new reuse object can differ from the stored vector. Fix: skip embedding for units where `look.holds` is true | [p8r1] finding 2; [vbatch] lines 149 to 191 |
 | Full-scale memory condition | Open: whole-run memory is unbounded beyond the per-file cap (section 8); streaming or set-based checks before full scale. Spark's job-12 author-position shuffle must be narrowed before full scale (round 10 finding 2) | [s03] finding 6; [s04]; [wo05]; [r10] |
-| No active run in Phase 7 | Without an embedder (Phase 8) vectors are DEFERRED, so no run reaches COMPLETED and the active pointer is never written | [r12] finding 6; [r11] N1 |
+| No active run in Phase 7 | Phase 7 history: without an embedder vectors were DEFERRED, so no run reached COMPLETED and the active pointer was never written. Phase 8: with an embedder supplied a run can reach COMPLETED (tests with stand-in embedders do). No production embedder or composition exists yet, so no real run is active (section 5.5) | [r12] finding 6; [r11] N1; [loader]; [p8spec]; [p8-status] |
 | Terraform | Buckets (including reports and logs), tables, vector bucket and 5 indexes (with the `embeddingModel` filterable key), Neptune loader role, read-only runtime graph role: routed to `infra-engineer`, Phase 12; no Terraform in Phase 7 scope | [05a] and [s03] BLOCKED-ON OWNER; [run-status] "Scope applied" |
 | Repair runbook (ledger reset after a human graph repair, or after RUN_CONTENT_CHANGED; reset or inspection of a pre-`storage-loader/4` ledger before resuming it) | Not written; no runbook under `docs/` | [r11] "R8 F2"; [s04] LOW notes; [s05] RISKS; [r14] finding 1 |
 | Pre-`storage-loader/4` run ledgers (no `content` step) | Open, LOW: the next pass binds whatever content it brings, so a human resets or inspects such a ledger before resuming the run (sections 9.1, 12). Impact today none: no pre-`/4` ledger exists outside tests. Owners named by the reviewer: storage-engineer and documentation-engineer | [r14] finding 1 |
@@ -967,6 +1376,17 @@ Data destruction is always a human decision ([agents], Escalation rules).
 | Repair 05 re-review | Done: round 14, APPROVE (storage side). C1 closed by the orchestrator (39 OK, 0 not OK); C2 closed (step 2 DONE; P7-WO-08 `SBT_CHECK_EXIT=0`; recorded closed by round 15) | [s05] NEXT GATE; [r14]; [s06b]; [v06b]; [r15] |
 | Review round 15 (step 2 tests and the gate run; final) | Done: "**VERDICT: APPROVE.** Nothing HIGH or MEDIUM"; findings 1 to 4 LOW, recorded as conditions before Part B (rows above); findings 5 to 7 INFO (finding 6 routed this update of `docs/storage.md`) | [r15] |
 | Phase 7 human gate | Not decided | [s04] NEXT GATE; [s05] NEXT GATE; [s06b] NEXT GATE |
+| Phase 8: passing `sbt check` | **Passed on the current tree.** The P8-WO-01 run ended `SBT_CHECK_EXIT=1`: one Spark test, `ExportSpec` "end to end on the minimized real copy", timed out at 33.626 s against 30 s; storageApi 25/25, storage 163/163 and adversarial 969/969 passed. Spark repair 01 set a 300 s timeout (6/6 alone). Later runs: P8-WO-02 `SBT_CHECK_EXIT=0`; P8-WO-03a `EXIT=0`; P8-WO-03 `SBT_CHECK_EXIT=1` (the 2 rag DEFECT tests, fixed by rag repair 02); repair 03 `SBT_CHECK_EXIT=1` (only adversarial G2d, which pinned the old cost behaviour; updated by test repair 04). **Gate run of record:** P8-REPAIR-04, `[success] Total time: 929 s`, `SBT_CHECK_EXIT=0`, storageApi 25/25, storage 168/168, adversarial 1019/1019, on the combined uncommitted tree | [p8v01] lines 1201, 1481 to 1492; [p8s01] TEST RESULTS; [p8rep01] TEST RESULTS; [p8v02] lines 1511 to 1534; [p8v03a] lines 1511 to 1536; [p8t03] TEST RESULTS; [p8rp03] TEST RESULTS; [p8v04] lines 1533 to 1556 |
+| Phase 8: live AWS ingestion of at least 10,000 vectors and the bounded AWS load test | **NOT RUN.** Human decision "Local now, live later": the README item is NOT MET. No AWS SDK adapters (Part B deferred), and no AWS resources before Terraform | [p8-status] first decision, "Scope applied"; [p8s01] RISKS, BLOCKED-ON EVIDENCE |
+| Phase 8: production embedder and renderer | Not in storage. rag-engineer implemented both ports in P8-WO-02 for local use only: `TemplateRenderer` and the lexical `LocalHashEmbedder` (`local.scholarchain-feature-hash-v1`). The Titan target is registered but not implemented, and `embedderFor` refuses it. The Bedrock call is not written until a human approves the Bedrock runtime SDK library. The production job that wires them comes later. P8-WO-03 wires both into this loader in tests (50 adversarial tests, all passing in [p8v04]). The composition root must always pass rag's renderer, because the loader accepts `renderer = None` (observation G3i) | [p8-status]; [p8-assign] P8-WO-02, P8-WO-03; [p8r02] VALIDATION RESULTS; [p8t03]; [`embeddings.md`](embeddings.md) sections 11 and 14 |
+| Phase 8: loader role permission on `curated/embeddings/` | Routed to `infra-engineer` (Phase 12): `s3:GetObject` and `s3:PutObject`. The vector indexes need no change. **Condition (round 1 finding 8, LOW):** write access to `curated/embeddings/` is limited to the loader role, because reuse-cache integrity rests on bucket access alone (the object's sha256 comes from the same writer) | [p8s01] BLOCKED-ON OWNER; [p8r1] finding 8 |
+| Phase 8: embedding reuse store growth | Open, by design: no TTL and not scoped to a run, so the store grows. Cleanup is a human action (section 12) | [p8s01] RISKS |
+| Phase 8: renderer determinism | A contract the code does not enforce. A non-deterministic renderer gets new batch IDs every pass and ends FAILED (safe, but the run never completes) | [p8s01] RISKS |
+| Phase 8: PutVectors call count | Calls are split per batch per index: 2,004 calls of at most 10 vectors for 20,000 synthetic vectors. Relevant to live throughput | [p8s01] RISKS; [p8ev] |
+| Phase 8: wording of the no-embedder detail | **Fixed in repair 03.** The DEFERRED detail now reads "no embedder given: an S3_VECTORS load needs LoadInputs.embedder" ([loader] line 411; [p8rp03] gives line 413, the end of the same `Right(...)`). The "transient" label on the injected `EmbedError.Unavailable` evidence line is corrected too ([`embeddings.md`](embeddings.md) section 5.3) | [p8rp03] FILES MODIFIED; [loader] |
+| Phase 8: embedder or renderer throw escaping the load (P8-WO-03 G7f) | **Fixed in repair 03:** a non-fatal throw becomes EMBEDDING_FAILED or RENDER_FAILED, and the lease is not left held (section 7.4). Still escaping, by design: fatal errors and throws from the other ports, pinned by `P7LoaderContentionSpec`. The future Bedrock adapter must wrap every SDK exception | [p8rp03]; [p8tt04] lines 38 to 41; [p8t03] RISKS |
+| Phase 8: embedder calls for keys that are then refused (P8-WO-03 G1b) | **Fixed in repair 03:** the GetVectors conflict check runs before the embedder; G1b went from 357 calls to 1 (section 7.5) | [p8tt03] line 54; [p8tt04] line 48; [p8rp03] |
+| Phase 8: review | **Code and build: done.** P8-WO-05 round 1 reviewed P8-WO-01 to P8-REPAIR-04: "**Verdict: APPROVE**". Findings 1 to 10 are LOW or INFO conditions, and the storage ones are rows in this table. **Docs:** round 2 asked for changes; this revision applies them, and a re-review of the changed lines is pending | [p8r1]; [p8r2] |
 
 ### 13.2 README Phase 7 gate items: final table of round 15
 
@@ -999,6 +1419,31 @@ side ([r14]), and round 15 re-judged the table after the P7-WO-08 gate run ([r15
 
 Commands as given in the reports. **Not replayed by `documentation-engineer`**: the work order forbids sbt
 runs in this pass.
+
+Phase 8 (P8-WO-01, [p8s01] COMMANDS RUN; [p8rep01] COMMANDS RUN; repair 03 and 04, [p8rp03] and [p8rp04] COMMANDS
+RUN). `P8_EVIDENCE_DIR` makes `Phase8IngestionSpec`
+write the synthetic input and the `P8-EVIDENCE` lines into that folder ([p8spec] object comment):
+
+```bash
+# storage-api and storage tests with the Phase 8 evidence written out
+# ([p8st]: storageApi 25/25, storage 163/163)
+P8_EVIDENCE_DIR=modules/storage/target/p8-wo-01 \
+  sbt -batch storageApi/scalafmtAll storage/scalafmtAll storageApi/test storage/test
+
+# Spark repair 01 check ([p8rep01]: 6/6, exit 0)
+sbt -batch "sparkAnalytics/testOnly org.scholarchain.spark.ExportSpec"
+
+# storage after repair 03 ([p8st03]: storageApi 25/25, storage 168/168)
+sbt -batch storageApi/test storage/test
+
+# the cross-module gate tests and the contention suite (repair 04, [p8tt04]: 66/66)
+sbt -batch "adversarial/testOnly org.scholarchain.adversarial.embedding.* org.scholarchain.adversarial.storage.P7LoaderContentionSpec"
+
+# the repository definition of done (gate run of record: SBT_CHECK_EXIT=0, [p8v04])
+sbt -batch check
+```
+
+Phase 7 commands:
 
 ```bash
 # storage-api and storage tests ([s05]: test-4 exit 0, storageApi 17/17, storage 143/143, 0 warnings)
@@ -1240,6 +1685,109 @@ grep -c 'VERDICT: APPROVE' docs/agent-runs/phase-07/reviews/round-15-p7-wo-06b-c
 # 1
 ```
 
+Phase 8 (P8-WO-04, replayed on 2026-11-12 and again on 2026-11-13 in pass 3, from the repository root against the
+uncommitted working tree; outputs matched [p8s01], [p8rp03] and the sections cited, except that [p8rp03] puts the
+DEFERRED detail at line 413, where the string itself is at line 411):
+
+```bash
+V=docs/agent-runs/phase-08/verification/p8-wo-01
+# rule version (sections 5.1, 10)
+grep -n 'LoaderRuleVersion: String' modules/storage/src/main/scala/org/scholarchain/storage/load/LoadModel.scala
+# 34:val LoaderRuleVersion: String = "storage-loader/5"
+# the evidence file holds exactly the P8-EVIDENCE lines of the storage test log
+grep '^P8-EVIDENCE ' $V/storage-test.log | sed 's/^P8-EVIDENCE //' | diff - $V/p8-evidence.txt && echo identical
+# identical
+# P8-WO-01 gate totals and exit (section 13.1)
+grep -n 'Passed: Total\|Failed: Total\|SBT_CHECK_EXIT' $V/sbt-check.log
+# 1481:[info] Passed: Total 867, Failed 0, Errors 0, Passed 867
+# 1482:[error] Failed: Total 88, Failed 1, Errors 0, Passed 87
+# 1485:[info] Passed: Total 682, Failed 0, Errors 0, Passed 681, Skipped 1
+# 1486:[info] Passed: Total 25, Failed 0, Errors 0, Passed 25
+# 1487:[info] Passed: Total 163, Failed 0, Errors 0, Passed 163
+# 1488:[info] Passed: Total 292, Failed 0, Errors 0, Passed 292
+# 1489:[info] Passed: Total 969, Failed 0, Errors 0, Passed 969
+# 1492:SBT_CHECK_EXIT=1
+# the no-embedder path is still in the loader, with the repair 03 wording (sections 5.5, 13.1)
+grep -n 'no embedder' modules/storage/src/main/scala/org/scholarchain/storage/load/RunLoader.scala
+# 411:                Vector(e -> "no embedder given: an S3_VECTORS load needs LoadInputs.embedder")
+# EMBEDDING_INVALID and TEXT_STORE_FAILED already existed at HEAD 608973e (section 10)
+git show HEAD:modules/storage/src/main/scala/org/scholarchain/storage/load/LoadModel.scala \
+  | grep -c 'EMBEDDING_INVALID extends\|TEXT_STORE_FAILED extends'
+# 2
+# the four new filterable keys (section 7.2)
+grep -n 'str("sourceDataset"\|str("sourceVersion"\|str("templateId"\|num("templateVersion")' \
+  modules/storage-api/src/main/scala/org/scholarchain/storage/api/schema/VectorIndexes.scala
+# 113:    str("sourceDataset", 32),
+# 114:    str("sourceVersion", 128),
+# 115:    str("templateId", MaxTemplateIdBytes),
+# 116:    num("templateVersion"),
+# batch defaults and the per-pass limit (section 7.5)
+grep -n 'vectorBatchSize: Int = \|maxVectorsPerLoad: Int = \|MaxVectorsPerLoadLimit: Int' \
+  modules/storage/src/main/scala/org/scholarchain/storage/load/LoadModel.scala
+# 422:    vectorBatchSize: Int = 50,
+# 423:    maxVectorsPerLoad: Int = 10000
+# 573:  val MaxVectorsPerLoadLimit: Int = 1000000
+# reuse format, plan version, ledger step prefix (sections 7.5, 7.6)
+grep -n 'val Format\|val PlanVersion\|val VectorBatchPrefix' \
+  modules/storage/src/main/scala/org/scholarchain/storage/load/{EmbeddingCache,VectorBatches,RunLedger}.scala | sort
+# modules/storage/src/main/scala/org/scholarchain/storage/load/EmbeddingCache.scala:99:  val Format: String = "embedding-f32le-v1"
+# modules/storage/src/main/scala/org/scholarchain/storage/load/RunLedger.scala:436:  val VectorBatchPrefix: String = "vector-batch#"
+# modules/storage/src/main/scala/org/scholarchain/storage/load/VectorBatches.scala:47:  val PlanVersion: String = "vector-batch-plan-v1"
+# repair 03: the guards and the early conflict check (sections 7.4, 7.5, 8)
+grep -n 'case NonFatal' modules/storage/src/main/scala/org/scholarchain/storage/load/VectorLoad.scala
+# 231:        case NonFatal(t) =>
+# 312:          catch { case NonFatal(e) => Left(RenderError.Failed(e.toString)) }
+grep -n 'val look = VectorLoad.existing\|Some(look))' \
+  modules/storage/src/main/scala/org/scholarchain/storage/load/VectorBatches.scala
+# 143:    val look = VectorLoad.existing(
+# 200:    val w = VectorLoad.write(objects, index, candidates, runId, settings, sleeper, Some(look))
+# repair 03 and 04 results (sections 7.4, 7.5, 13.1)
+P=docs/agent-runs/phase-08/verification
+grep -h 'Failed: Total\|Passed: Total' $P/p8-repair-03/fail-before.log $P/p8-repair-03/storage-tests-2.log
+# [error] Failed: Total 7, Failed 5, Errors 0, Passed 0, Skipped 2
+# [info] Passed: Total 25, Failed 0, Errors 0, Passed 25
+# [info] Passed: Total 168, Failed 0, Errors 0, Passed 168
+grep -n 'SBT_CHECK_EXIT\|Passed: Total 168\|Passed: Total 1019' $P/p8-repair-04/sbt-check.log
+# 1537:[info] Passed: Total 168, Failed 0, Errors 0, Passed 168
+# 1540:[info] Passed: Total 1019, Failed 0, Errors 0, Passed 1019
+# 1556:SBT_CHECK_EXIT=0
+grep -h 'OBSERVATION G1b' $P/p8-wo-03/targeted.log $P/p8-repair-04/targeted.log | cut -c1-80 | sed 's/ *$//'
+# P8-WO-03 OBSERVATION G1b: pass 2 (renderer changed) made 357 embedder calls and
+# P8-WO-03 OBSERVATION G1b: pass 2 (renderer changed) made 1 embedder calls and wa
+```
+
+[p8-prompt]: agent-runs/phase-08/work-orders/prompt.md
+[p8-status]: agent-runs/phase-08/run-status.md
+[p8-assign]: agent-runs/phase-08/work-orders/assignments.md
+[p8s01]: agent-runs/phase-08/agent-reports/p8-wo-01-storage-engineer-report.md
+[p8ev]: agent-runs/phase-08/verification/p8-wo-01/p8-evidence.txt
+[p8st]: agent-runs/phase-08/verification/p8-wo-01/storage-test.log
+[p8v01]: agent-runs/phase-08/verification/p8-wo-01/sbt-check.log
+[p8rep01]: agent-runs/phase-08/agent-reports/p8-repair-01-spark-engineer-report.md
+[p8r02]: agent-runs/phase-08/agent-reports/p8-wo-02-rag-engineer-report.md
+[p8v02]: agent-runs/phase-08/verification/p8-wo-02/sbt-check.log
+[p8b03a]: agent-runs/phase-08/agent-reports/p8-wo-03a-build-engineer-report.md
+[p8v03a]: agent-runs/phase-08/verification/p8-wo-03a/sbt-check.log
+[p8t03]: agent-runs/phase-08/agent-reports/p8-wo-03-test-engineer-report.md
+[p8tt03]: agent-runs/phase-08/verification/p8-wo-03/targeted.log
+[p8rp03]: agent-runs/phase-08/agent-reports/p8-repair-03-storage-engineer-report.md
+[p8fb03]: agent-runs/phase-08/verification/p8-repair-03/fail-before.log
+[p8st03]: agent-runs/phase-08/verification/p8-repair-03/storage-tests-2.log
+[p8rp04]: agent-runs/phase-08/agent-reports/p8-repair-04-test-engineer-report.md
+[p8tt04]: agent-runs/phase-08/verification/p8-repair-04/targeted.log
+[p8v04]: agent-runs/phase-08/verification/p8-repair-04/sbt-check.log
+[p8r1]: agent-runs/phase-08/reviews/round-01-p8-wo-05-code-reviewer.md
+[p8r2]: agent-runs/phase-08/reviews/round-02-p8-wo-05-docs-code-reviewer.md
+[emb]: ../modules/storage-api/src/main/scala/org/scholarchain/storage/api/Embedding.scala
+[vi]: ../modules/storage-api/src/main/scala/org/scholarchain/storage/api/schema/VectorIndexes.scala
+[layout]: ../modules/storage-api/src/main/scala/org/scholarchain/storage/api/schema/S3Layout.scala
+[model]: ../modules/storage/src/main/scala/org/scholarchain/storage/load/LoadModel.scala
+[loader]: ../modules/storage/src/main/scala/org/scholarchain/storage/load/RunLoader.scala
+[vload]: ../modules/storage/src/main/scala/org/scholarchain/storage/load/VectorLoad.scala
+[vbatch]: ../modules/storage/src/main/scala/org/scholarchain/storage/load/VectorBatches.scala
+[cache]: ../modules/storage/src/main/scala/org/scholarchain/storage/load/EmbeddingCache.scala
+[ledger]: ../modules/storage/src/main/scala/org/scholarchain/storage/load/RunLedger.scala
+[p8spec]: ../modules/storage/src/test/scala/org/scholarchain/storage/load/Phase8IngestionSpec.scala
 [prompt]: agent-runs/phase-07/work-orders/prompt.md
 [run-status]: agent-runs/phase-07/run-status.md
 [assign]: agent-runs/phase-07/work-orders/assignments.md

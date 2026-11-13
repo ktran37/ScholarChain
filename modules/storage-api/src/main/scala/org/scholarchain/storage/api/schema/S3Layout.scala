@@ -5,7 +5,7 @@ import java.nio.charset.StandardCharsets
 
 import org.scholarchain.core.{IdFormat, LoadTarget, NeptuneCsvKind, OutputFormat, SourceType}
 import org.scholarchain.core.config.StorageConfig
-import org.scholarchain.storage.api.{ObjectKey, StorageError}
+import org.scholarchain.storage.api.{ObjectKey, ServiceLimits, StorageError}
 
 /** The six top-level prefixes of the data lake (README Phase 7 "Ordinary S3"). */
 enum DataPrefix(val segment: String) {
@@ -27,6 +27,7 @@ enum DataPrefix(val segment: String) {
   * graph/spark/<snapshot>/<spark run>/<relative path in the run root>       graphBucket
   * graph/neptune-load/<spark run>/<nodes|relationships>/<set tag>/<layout>/<file> graphBucket
   * semantic-context/<index id>/<spark run>/<summary id>.json                ragBucket
+  * curated/embeddings/<model id>/<dimension>/<text sha256 hex>.f32         curatedBucket
   * reports/load-rejections/<spark run>/<target>/<name>.<format>.<tag>.jsonl   reports bucket
   * reports/load-reports/<spark run>/load-report.<tag>.json                  reports bucket
   * logs/<component>/<run>/<name>                                            logs bucket
@@ -199,6 +200,35 @@ object S3Layout {
         folder = false
       )
     )
+
+  /** `curated/embeddings/<model id>/<dimension>/<text sha256 hex>.f32`: the embedding of one text
+    * (by its `textHash`) under one embedding model version and dimension, kept so that a later load
+    * of the same text with the same model never calls the embedder again (P8-WO-01). The key names
+    * its whole identity, so it is written once (create-only) and never replaced. The model ID is
+    * percent-encoded as one segment (`amazon.titan-embed-text-v2:0` becomes
+    * `amazon.titan-embed-text-v2%3A0`).
+    */
+  def embeddingCache(
+      storage: StorageConfig,
+      modelId: String,
+      dimension: Int,
+      textHash: String
+  ): Either[StorageError, ObjectKey] =
+    if (!IdFormat.isTextHash(textHash))
+      Left(StorageError.Invalid("a text hash is sha256: and 64 lowercase hex"))
+    else if (
+      dimension < ServiceLimits.VectorMinDimension || dimension > ServiceLimits.VectorMaxDimension
+    )
+      Left(StorageError.Invalid("dimension must be within 1..4096"))
+    else if (modelId == null || modelId.trim.isEmpty || modelId.contains('/'))
+      Left(StorageError.Invalid("a model ID is a non-blank segment without '/'"))
+    else
+      build(
+        storage,
+        DataPrefix.Curated,
+        Vector("embeddings", modelId, dimension.toString, textHash.stripPrefix("sha256:") + ".f32"),
+        folder = false
+      )
 
   /** `reports/load-rejections/<run>/<target>/<name>.<format>.<content tag>.jsonl`. The tag is the
     * first 16 hex characters of the file's sha256, so the same rejections map to the same key (a

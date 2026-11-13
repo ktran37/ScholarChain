@@ -290,7 +290,9 @@ class DynamoLoadSpec extends FunSuite {
         "VECTOR_METADATA_INVALID",
         "DUPLICATE_VECTOR_KEY",
         "NO_INDEX_FOR_SUMMARY",
-        "EMBEDDING_INPUT_INVALID"
+        "EMBEDDING_INPUT_INVALID",
+        // P8-WO-01: the renderer port's InvalidInput (the only new input-invalid reason).
+        "RENDER_INPUT_INVALID"
       )
     )
   }

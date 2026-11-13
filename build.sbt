@@ -9,15 +9,18 @@
 //   storage           -> core, storageApi
 //   rag               -> core, storageApi
 //   services          -> core, rag
-//   adversarial       -> core, hadoop, entityResolution, sparkAnalytics, storage (test-only
-//                        project, including their test helpers).
+//   adversarial       -> core, hadoop, entityResolution, sparkAnalytics, storage, rag
+//                        (test-only project, including their test helpers).
 //                        The sparkAnalytics edge was approved by the human on 2026-11-11,
 //                        docs/agent-runs/phase-06/run-status.md.
 //                        The storage edge (test scope only) was approved by the human on
 //                        2026-11-12, docs/agent-runs/phase-07/run-status.md, section
 //                        "Module-graph decision: tests/adversarial -> storage (test scope)".
-//                        storageApi reaches adversarial through storage. No production module
-//                        depends on storage.
+//                        The rag edge (test scope only) was approved by the human on
+//                        2026-11-12, docs/agent-runs/phase-08/run-status.md, section
+//                        "Module-graph decision: tests/adversarial -> rag (test scope)".
+//                        storageApi reaches adversarial through storage and rag. No production
+//                        module depends on storage, and rag does not depend on storage.
 //
 // Environment input read by build code: SCHOLARCHAIN_IMAGE_TAG (optional), the image reference for
 // `dockerLocal`. Default: scholarchain-services:local. No other variable is read by build code.
@@ -157,7 +160,8 @@ lazy val adversarial = (project in file("tests/adversarial"))
     hadoop % "compile->compile;test->test",
     entityResolution % "compile->compile;test->test",
     sparkAnalytics % "compile->compile;test->test",
-    storage % "compile->compile;test->test"
+    storage % "compile->compile;test->test",
+    rag % "compile->compile;test->test"
   )
   .settings(
     commonSettings,

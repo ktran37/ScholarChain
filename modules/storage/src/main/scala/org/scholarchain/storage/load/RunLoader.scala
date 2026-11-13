@@ -23,14 +23,21 @@ final case class LoadPorts(
 /** Inputs a run does not carry itself.
   *
   * @param embedder
-  *   Phase 8 embeddings; without one the S3_VECTORS entry is DEFERRED
+  *   embeddings (`storageApi` port, implemented by rag); without one the S3_VECTORS entry is
+  *   DEFERRED
   * @param enrichmentSource
   *   the folder Hadoop wrote its enrichment export to; when given, the export is verified and
   *   copied into the curated prefix; when absent, an existing curated copy must already verify
+  * @param renderer
+  *   Phase 8 embedding documents (`storageApi` port, implemented by rag); when given, each vector
+  *   embeds the rendered text and `textRef` names a `SemanticContextDocument`; when absent, each
+  *   vector embeds the summary's own `renderedText` and `textRef` names the summary line (the Phase
+  *   7 behaviour)
   */
 final case class LoadInputs(
     embedder: Option[Embedder] = None,
-    enrichmentSource: Option[ObjectKey] = None
+    enrichmentSource: Option[ObjectKey] = None,
+    renderer: Option[DocumentRenderer] = None
 )
 
 /** Loads one Spark run from its `_load-manifest.json` into Neptune (through staged bulk-load
@@ -66,8 +73,9 @@ final case class LoadInputs(
   *      staging and requests (one per kind and staged set, relationships after nodes) with their
   *      status confirmed, both leases renewed before each submit and each status poll; the
   *      graph-writer lease released; DynamoDB items; embeddings (only now, and not at all when the
-  *      vector step is already COMPLETED), semantic-context text and vectors; rejected-record
-  *      files;
+  *      vector step is already COMPLETED), semantic-context text and vectors, in RunLedger-tracked
+  *      batches that a resumed load skips once COMPLETED, with stored embeddings reused
+  *      (`VectorBatches`, `EmbeddingCache`, P8-WO-01); rejected-record files;
   *   8. only when every selected entry is LOADED or ALREADY_LOADED and every Neptune load is
   *      COMPLETED: the load report and its ArtifactRegistry record, then the run step COMPLETED;
   *      otherwise the run step PARTIAL. Either way the lease is released;
@@ -397,7 +405,12 @@ final class RunLoader(ports: LoadPorts, settings: LoadSettings, sleeper: Sleeper
       case Some((e, a)) =>
         inputs.embedder match {
           case None =>
-            Right((None, Vector(e -> "no embedder: embeddings are produced in Phase 8")))
+            Right(
+              (
+                None,
+                Vector(e -> "no embedder given: an S3_VECTORS load needs LoadInputs.embedder")
+              )
+            )
           case Some(embedder) =>
             for {
               _ <-
@@ -1033,8 +1046,8 @@ final class RunLoader(ports: LoadPorts, settings: LoadSettings, sleeper: Sleeper
       else neptunePhase()
     }
 
-    // DynamoDB loader tables.
-    p.dynamo.foreach { d =>
+    // DynamoDB loader tables (called below).
+    def dynamoEntry(d: DynamoPlan): Unit = {
       val e = d.entry
       val files = d.files
       if (isWithheld(e))
@@ -1123,9 +1136,10 @@ final class RunLoader(ports: LoadPorts, settings: LoadSettings, sleeper: Sleeper
         }
       }
     }
+    p.dynamo.foreach(dynamoEntry)
 
-    // Vectors.
-    p.vectors.foreach { v =>
+    // Vectors (called below).
+    def vectorEntry(v: VectorPlan): Unit = {
       val e = v.entry
       val step = RunLedger.entryStep(e.target.toString, e.name, e.format.toString)
       val output = s"s3vectors://${settings.vectorBucket}"
@@ -1156,61 +1170,87 @@ final class RunLoader(ports: LoadPorts, settings: LoadSettings, sleeper: Sleeper
         case Right(_) if !hold() => reports.update(keyOf(e), stopped(e))
         case Right(_)            =>
           // Round 11 N4: the embeddings are computed only here, after the lease, and never for a
-          // vector step that is already COMPLETED (the case above).
-          val built = VectorLoad.build(
+          // vector step that is already COMPLETED (the case above); within the step, never for an
+          // embedding batch already COMPLETED or a text whose embedding is stored (P8-WO-01).
+          val prepared = VectorLoad.prepare(
             v.lines,
             v.specs,
             v.physical,
             settings,
             runId,
-            v.embedder,
-            sleeper
+            inputs.renderer
           )
-          val vw = VectorLoad.write(
+          val ing = VectorBatches.ingest(
             ports.objects,
             ports.vectors,
-            built.candidates,
+            ledger,
             runId,
+            prepared,
+            v.embedder,
             settings,
-            sleeper
+            sleeper,
+            () => hold()
           )
-          val all = built.rejected ++ vw.rejected
+          ing.failure.foreach(f => failure = failure.orElse(Some(f)))
           val records = rejectedLines(
             m,
             e,
             output,
-            all.map(r => (r.line, r.key, r.reason, s"${r.index}: ${r.detail}"))
+            ing.rejected.map((batchId, r) =>
+              (r.line, r.key, r.reason, s"${r.index} [$batchId]: ${r.detail}")
+            )
           )
-          val obj = writeRejections(m, e, records)
+          // Once the run lease is lost nothing more is written (the batch rows already hold the
+          // counts and reasons of every batch this pass finished).
+          val obj =
+            if (ing.leaseLost) Right(None) else writeRejections(m, e, records)
           obj.left.foreach(fail(s"rejections of ${e.name}", _))
           obj.toOption.flatten.foreach(rejectionObjects += _)
-          val notInput = all.exists(r => !r.reason.inputInvalid)
-          val status = if (notInput || obj.isLeft) EntryStatus.FAILED else EntryStatus.LOADED
+          val notInput = ing.rejected.exists((_, r) => !r.reason.inputInvalid)
+          val c = ing.counters
+          val status =
+            if (notInput || obj.isLeft || ing.failure.isDefined || c.failed > 0 || ing.leaseLost)
+              EntryStatus.FAILED
+            else if (c.left > 0) EntryStatus.DEFERRED
+            else EntryStatus.LOADED
           val detail =
-            s"vectors written ${vw.written}, unchanged ${vw.unchanged}; text written " +
-              s"${vw.textWritten}, unchanged ${vw.textUnchanged}; rejected ${records.size}"
-          val ledgerStatus =
-            if (status == EntryStatus.LOADED) RunLedger.Completed else RunLedger.Failed
-          ledger
-            .record(runId, step, ledgerStatus, e.contentHash, detail)
-            .left
-            .foreach(fail(step, _))
+            s"vectors written ${ing.written}, unchanged ${ing.unchanged}; text written " +
+              s"${ing.textWritten}, unchanged ${ing.textUnchanged}; rejected ${records.size}; " +
+              s"batches of ${c.batchSize}: planned ${c.planned}, completed ${c.completed}, " +
+              s"skipped ${c.skipped}, failed ${c.failed}, left ${c.left}; embedded ${c.embedded} " +
+              s"(${c.embedCalls} calls), reused ${c.reused}, stored for reuse ${c.cacheWritten}" +
+              (if (c.left > 0 && !ing.leaseLost)
+                 s"; left for the next pass (maxVectorsPerLoad ${settings.maxVectorsPerLoad})"
+               else "")
+          val ledgerStatus = status match {
+            case EntryStatus.LOADED   => RunLedger.Completed
+            case EntryStatus.DEFERRED => RunLedger.Partial
+            case _                    => RunLedger.Failed
+          }
+          if (!ing.leaseLost)
+            ledger
+              .record(runId, step, ledgerStatus, e.contentHash, detail)
+              .left
+              .foreach(fail(step, _))
           reports.update(
             keyOf(e),
             base(e, status, detail).copy(
               dataFiles = v.files.data.size,
               markerFiles = v.files.markers.size,
-              written = vw.written,
-              unchanged = vw.unchanged,
+              written = ing.written,
+              unchanged = ing.unchanged,
               rejected = records.size.toLong,
-              duplicatesIdentical = built.identical,
-              batches = vw.batches,
-              retries = vw.retries + built.embedRetries,
-              outputPath = output
+              duplicatesIdentical =
+                prepared.count((_, o) => o.isInstanceOf[LineOutcome.Folded]).toLong,
+              batches = ing.apiCalls,
+              retries = ing.retries,
+              outputPath = output,
+              vectorBatches = Some(c)
             )
           )
       }
     }
+    p.vectors.foreach(vectorEntry)
 
     val entries = m.load.entries.flatMap(e => reports.get(keyOf(e)))
     val complete = failure.isEmpty && stop.isEmpty && entries.forall(r =>

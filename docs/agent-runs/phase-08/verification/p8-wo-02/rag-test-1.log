@@ -1,0 +1,22 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 8 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/modules/rag/target/scala-3.3.9/test-classes ...
+[error] -- [E007] Type Mismatch Error: /Users/ktran/Documents/GitHub/ScholarChain1/modules/rag/src/test/scala/org/scholarchain/rag/Fixtures.scala:77:23 
+[error] 77 |        SchemaVersions.SemanticSummary,
+[error]    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]    |    Found:    (org.scholarchain.core.SchemaVersions.SemanticSummary :
+[error]    |      org.scholarchain.core.SchemaVersion)
+[error]    |    Required: String
+[error]    |
+[error]    |    The following import might make progress towards fixing the problem:
+[error]    |
+[error]    |      import munit.Clue.generate
+[error]    |
+[error]    |
+[error]    | longer explanation available when compiling with `-explain`
+[error] one error found
+[error] (rag / Test / compileIncremental) Compilation failed
+[error] Total time: 3 s, completed Nov 12, 2026, 9:20:28 PM

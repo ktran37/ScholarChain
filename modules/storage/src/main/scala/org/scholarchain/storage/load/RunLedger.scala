@@ -54,6 +54,11 @@ final case class LedgerEntry(
   * writing (defence in depth). A ledger whose run step exists without a content step (a crash
   * between `acquire` and `pin`, before any data write) is bound by the next pass.
   *
+  * Embedding batches (P8-WO-01): one step `vector-batch#<batch id>` per batch of the vector entry
+  * (`BatchEntry`, `getBatch`, `putBatch`), created with `IfAbsent`, moved with `IfVersion` through
+  * STARTED, FAILED and COMPLETED (terminal), carrying attempts, cumulative retries, member counts
+  * and the failure reasons of the last attempt. Only the run lease holder writes them.
+  *
   * Residual (review round 8 finding 2C): after a human repair of the graph, a Neptune step still
   * says LOADED and is not resubmitted; the repair runbook resets the run's ledger steps by hand.
   */
@@ -188,6 +193,120 @@ final class RunLedger(
     }
   }
 
+  // ---- vector embedding batches (P8-WO-01) ----------------------------------------------------
+
+  private def batchOf(i: Item): Either[StorageError, BatchEntry] =
+    (for {
+      r <- i.string("runId")
+      s <- i.string("step")
+      st <- i.string(Tables.Status)
+      v <- i.long(Tables.Version)
+      h <- i.string(Tables.ContentHash)
+      a <- i.long(RunLedger.Attempts)
+      t <- i.long(RunLedger.Retries)
+    } yield BatchEntry(
+      r,
+      s.stripPrefix(RunLedger.VectorBatchPrefix),
+      st,
+      v,
+      h,
+      a,
+      t,
+      i.long(RunLedger.Members).getOrElse(0L),
+      i.long(RunLedger.Written).getOrElse(0L),
+      i.long(RunLedger.Unchanged).getOrElse(0L),
+      i.long(RunLedger.Rejected).getOrElse(0L),
+      i.long(RunLedger.Embedded).getOrElse(0L),
+      i.long(RunLedger.Reused).getOrElse(0L),
+      i.string(RunLedger.FailureReasons).filterNot(_ == "-").getOrElse(""),
+      i.string("detail").filterNot(_ == "-").getOrElse("")
+    ))
+      .toRight(
+        StorageError.Invalid(
+          "RunLedger batch item lacks runId, step, status, version, contentHash, attempts or retries"
+        )
+      )
+
+  private def batchItem(b: BatchEntry): Item = {
+    def n(x: Long) = AttributeValue.num(x)
+    def s(x: String) = AttributeValue.S(if (x.isEmpty) "-" else x)
+    Item(
+      Map(
+        "runId" -> AttributeValue.S(b.runId),
+        "step" -> AttributeValue.S(RunLedger.vectorBatchStep(b.batchId)),
+        Tables.Status -> AttributeValue.S(b.status),
+        Tables.Version -> n(b.version),
+        Tables.ContentHash -> AttributeValue.S(b.contentHash),
+        RunLedger.Attempts -> n(b.attempts),
+        RunLedger.Retries -> n(b.retries),
+        RunLedger.Members -> n(b.members),
+        RunLedger.Written -> n(b.written),
+        RunLedger.Unchanged -> n(b.unchanged),
+        RunLedger.Rejected -> n(b.rejected),
+        RunLedger.Embedded -> n(b.embedded),
+        RunLedger.Reused -> n(b.reused),
+        RunLedger.FailureReasons -> s(b.failureReasons),
+        "detail" -> s(b.detail),
+        "updatedAt" -> AttributeValue.S(clock().toString),
+        "ruleVersion" -> AttributeValue.S(LoaderRuleVersion)
+      )
+    )
+  }
+
+  /** The stored state of one embedding batch of a run, when any. */
+  def getBatch(runId: String, batchId: String): Either[StorageError, Option[BatchEntry]] =
+    ConditionalPut
+      .get(store, table, key(runId, RunLedger.vectorBatchStep(batchId)), retry, sleeper)
+      .flatMap {
+        case None    => Right(None)
+        case Some(i) => batchOf(i).map(Some(_))
+      }
+
+  /** Moves one embedding batch from `prior` (what `getBatch` returned) to `next`: created with
+    * `IfAbsent` (version 1) when there is no prior state, else `IfVersion(prior.version)` writing
+    * `prior.version + 1`. A COMPLETED batch is terminal and is never written again; a batch whose
+    * content hash differs from the stored one is refused. Only the run lease holder calls this.
+    * Returns the entry now stored.
+    */
+  def putBatch(prior: Option[BatchEntry], next: BatchEntry): Either[StorageError, BatchEntry] =
+    prior match {
+      case Some(p) if p.status == RunLedger.Completed =>
+        Left(StorageError.ConditionFailed(s"${p.runId}/${p.batchId}", "the batch is COMPLETED"))
+      case Some(p) if p.contentHash != next.contentHash =>
+        Left(
+          StorageError.ConditionFailed(
+            s"${p.runId}/${p.batchId}",
+            s"stored with ${p.contentHash}; refusing ${next.contentHash}"
+          )
+        )
+      case Some(p) =>
+        val e = next.copy(version = p.version + 1)
+        ConditionalPut
+          .put(
+            store,
+            table,
+            key(e.runId, RunLedger.vectorBatchStep(e.batchId)),
+            batchItem(e),
+            PutCondition.IfVersion(Tables.Version, p.version),
+            retry,
+            sleeper
+          )
+          .map(_ => e)
+      case None =>
+        val e = next.copy(version = 1L)
+        ConditionalPut
+          .put(
+            store,
+            table,
+            key(e.runId, RunLedger.vectorBatchStep(e.batchId)),
+            batchItem(e),
+            PutCondition.IfAbsent,
+            retry,
+            sleeper
+          )
+          .map(_ => e)
+    }
+
   private def expiry(seconds: Long): Long = clock().getEpochSecond + seconds
 
   private def elsewhere(runId: String, d: String) =
@@ -312,4 +431,57 @@ object RunLedger {
     * `RunContent.lines` it was computed from, so a refusal can name the entries that differ.
     */
   val ContentStep: String = "content"
+
+  /** Sort-key prefix of the embedding batch steps (P8-WO-01). */
+  val VectorBatchPrefix: String = "vector-batch#"
+  def vectorBatchStep(batchId: String): String = VectorBatchPrefix + batchId
+
+  val Attempts: String = "attempts"
+  val Retries: String = "retries"
+  val Members: String = "members"
+  val Written: String = "written"
+  val Unchanged: String = "unchanged"
+  val Rejected: String = "rejected"
+  val Embedded: String = "embedded"
+  val Reused: String = "reused"
+  val FailureReasons: String = "failureReasons"
 }
+
+/** The RunLedger state of one embedding batch (step `vector-batch#<batchId>`, P8-WO-01).
+  *
+  * @param status
+  *   `STARTED` (written before the batch is processed, so a crash leaves it unfinished), `FAILED`
+  *   (some summary was not stored for a reason other than invalid input) or `COMPLETED` (terminal)
+  * @param contentHash
+  *   the batch content hash (`VectorBatches.Batch.contentHash`); the batch ID carries its first 16
+  *   hex characters
+  * @param attempts
+  *   load passes that started this batch (1 on the first)
+  * @param retries
+  *   retried calls (transient errors) over all attempts
+  * @param members
+  *   summary lines in the batch
+  * @param written
+  *   vectors written by the last attempt; `unchanged`, `rejected`, `embedded` (embedder results),
+  *   `reused` (stored embeddings used) likewise
+  * @param failureReasons
+  *   the not-input rejection reasons of the last attempt with their counts, `REASON=n` joined by
+  *   `,`; empty when none
+  */
+final case class BatchEntry(
+    runId: String,
+    batchId: String,
+    status: String,
+    version: Long,
+    contentHash: String,
+    attempts: Long,
+    retries: Long,
+    members: Long,
+    written: Long = 0,
+    unchanged: Long = 0,
+    rejected: Long = 0,
+    embedded: Long = 0,
+    reused: Long = 0,
+    failureReasons: String = "",
+    detail: String = ""
+)

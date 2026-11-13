@@ -1,0 +1,32 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 3 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/modules/rag/target/scala-3.3.9/test-classes ...
+[info] done compiling
+SMOKE researcher-name recall@1 = 197/197 (1.0000)
+SMOKE researcher-name+window recall@1 = 207/207 (1.0000)
+SMOKE miss in paper-abstract-v1: query=[Representative paper: "Interval scheduling".] top=0.40861969046783275 sum-v1:f3a7ad4f7c7b7b0e2d6fada53da7ddba | 0.4947750697975489 sum-v1:14c20c3e7af8b870066b5081fd9c1ec8
+SMOKE miss in paper-abstract-v1: query=[Representative paper: "Symbolic timing verification of timing diagrams using Presburger formulas".] top=0.24348901952520496 sum-v1:385596d1c9741aa9eb42565bcd1bc16c | 0.32773979720741875 sum-v1:c5c361fa2b51dbd7019f7c4f118c26d1
+SMOKE paper-title recall@1 = 84/86 (0.9767)
+Test run [36morg.scholarchain.rag.RetrievalSmokeSpec[0m started
+[91m==> X [0m[91morg.scholarchain.rag.RetrievalSmokeSpec[0m.[91mreal sample: paper by title, community by anchor and window, path by endpoints[0m [90m0.046s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/RetrievalSmokeSpec.scala:225
+224:    report("paper-title", pr)
+[7m225:    assertEquals(pr._1, pr._2)[0m
+226:    val comms = Fixtures.realSample.filter(_.kind == SummaryKind.COMMUNITY)
+values are not the same
+[1m=> Obtained[0m
+84
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-86[0m
+[92m+84[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.RetrievalSmokeSpec.$init$$$anonfun$14[0m[1m([0m[1mRetrievalSmokeSpec.scala[0m:[1m225[0m[1m)[0m
+[32morg.scholarchain.rag.RetrievalSmokeSpec[0m: finished [90m0.739s[0m
+Test run [36morg.scholarchain.rag.RetrievalSmokeSpec[0m finished: [91m1 failed[0m, 0 ignored, 14 total [90m0.743s[0m
+[error] Failed: Total 14, Failed 1, Errors 0, Passed 13
+[error] Failed tests:
+[error] 	org.scholarchain.rag.RetrievalSmokeSpec
+[error] (rag / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 4 s, completed Nov 12, 2026, 9:21:03 PM

@@ -1,0 +1,36 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 1 Scala source to /Users/ktran/Documents/GitHub/ScholarChain1/tests/adversarial/target/scala-3.3.9/test-classes ...
+[info] done compiling
+P8-WO-03 G7a: Spark paper overhead 94 chars, rag paper overhead 94 chars; at Spark's bound the rag text is 8192 chars (rag's own bound is unreachable for papers)
+P8-WO-03 G7b: embedded text Researcher profile: Ann Lee [31m Line End Z. Coauthorship window 2010-2029.
+P8-WO-03 G7c: embedded text Researcher profile: Ann\u0085Lee\u2028Line two\u2029Para\u202ereversed. Coauthorship window 2010-2029.; excerpt Researcher profile: Ann\u0085Lee\u2028Line two\u2029Para\u202ereversed. Coauthorship window 2010-2029.; bidi override U+202E kept: true
+P8-WO-03 OBSERVATION G7f: renderer throwing java.io.IOException -> load threw java.io.IOException: injected checked exception
+P8-WO-03 OBSERVATION G7f: next load by the same loader -> COMPLETED 
+P8-WO-03 OBSERVATION G7f: embedder throwing IllegalStateException -> load threw java.lang.IllegalStateException: injected
+P8-WO-03 OBSERVATION G7f: then another loader -> REFUSED LOAD_IN_PROGRESS_ELSEWHERE at RunLedger run-9e35908d2405e70f02d7e11b7fb56137: the lease is held by test-loader-1 until epoch second 1794442500
+P8-WO-03 OBSERVATION G7g: a new Spark template version is dropped as input-invalid and the run still COMPLETES (only the rejected-record file shows it)
+P8-WO-03 G7i: 368 summaries, 357 distinct texts; shared texts: 'Collaboration community including A. Synthetica. Coauthorship window 2010-2029.' x2; 'Collaboration community including Chidi Example. Coauthorship window 2010-2029.' x2; 'Representative paper: "A Synthetic Study of Coauthorship Windows". Published 2022. Venues: Journal of Synthetic Examples.' x2; 'Researcher profile: A. Synthetica. Coauthorship window 2010-2029.' x2; 'Researcher profile: Chidi Example. Coauthorship window 2010-2029.' x2; 'Researcher profile: Gaetano Borriello. Coauthorship window 1960-1995.' x2; 'Researcher profile: Jiwen Liu. Coauthorship window 1996-2009.' x2; 'Researcher profile: Pai Chou. Coauthorship window 1960-1995.' x2; 'Researcher profile: Taokuan Hu. Coauthorship window 1996-2009.' x2; 'Researcher profile: Ying Liu. Coauthorship window 1996-2009.' x2; 'Researcher profile: Zhi-Quan Luo. Coauthorship window 1996-2009.' x2
+Test run [36morg.scholarchain.adversarial.embedding.P8AdversarialInputSpec[0m started
+[91m==> X [0m[91morg.scholarchain.adversarial.embedding.P8AdversarialInputSpec[0m.[91mG7c DEFECT (rag-engineer, LOW): C1 controls (U+0085 NEL) and U+2028/U+2029 in a fact value reach the embedded text and the excerpt, against EmbeddingTemplates.clean's contract[0m [90m0.214s[0m munit.FailException: tests/adversarial/src/test/scala/org/scholarchain/adversarial/embedding/P8AdversarialInputSpec.scala:161 line terminators in the embedded text: Researcher profile: Ann\u0085Lee\u2028Line two\u2029Para\u202ereversed. Coauthorship window 2010-2029.
+160:    val breaks = Set(NEL, LS, PS)
+[7m161:    assert(!text.exists(breaks.contains), s"line terminators in the embedded text: ${show(text)}")[0m
+162:    assert(!excerpt.exists(breaks.contains), s"line terminators in the excerpt: ${show(excerpt)}")
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.adversarial.embedding.P8AdversarialInputSpec.$init$$$anonfun$6[0m[1m([0m[1mP8AdversarialInputSpec.scala[0m:[1m161[0m[1m)[0m
+[32morg.scholarchain.adversarial.embedding.P8AdversarialInputSpec[0m: finished [90m4.814s[0m
+Test run [36morg.scholarchain.adversarial.embedding.P8AdversarialInputSpec[0m finished: [91m1 failed[0m, 0 ignored, 12 total [90m4.817s[0m
+P8-WO-03 PROVENANCE spec=P8ReloadResumeSpec.G6a source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (snapshot-2026-11-05) sha256=5b474b7f6efb90d98c1664910a801f6a192ebbb3f1db5f8a38be8d8825fdcd06 input=modules/storage/src/test/resources/fixtures/p7-wo-02b/run-9e35908d2405e70f02d7e11b7fb56137/jsonl/semantic-summaries/part-00000.jsonl rules=storage-loader/5 + rag-embedding-templates/1 + local.scholarchain-feature-hash-v1/1024 output=in-memory fakes only counters=embedCalls=357 distinctTexts=357 reloadWrites=0
+P8-WO-03 PROVENANCE spec=P8ReloadResumeSpec.G6d source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (snapshot-2026-11-05) sha256=5b474b7f6efb90d98c1664910a801f6a192ebbb3f1db5f8a38be8d8825fdcd06 input=modules/storage/src/test/resources/fixtures/p7-wo-02b/run-9e35908d2405e70f02d7e11b7fb56137/jsonl/semantic-summaries/part-00000.jsonl rules=storage-loader/5 + rag-embedding-templates/1 + local.scholarchain-feature-hash-v1/1024 output=in-memory fakes only counters=pass1 failed=1 pass2 embedCalls=1 batches=8
+Test run [36morg.scholarchain.adversarial.embedding.P8ReloadResumeSpec[0m started
+[32morg.scholarchain.adversarial.embedding.P8ReloadResumeSpec[0m: finished [90m1.634s[0m
+Test run [36morg.scholarchain.adversarial.embedding.P8ReloadResumeSpec[0m finished: 0 failed, 0 ignored, 6 total [90m1.634s[0m
+[error] Failed: Total 18, Failed 1, Errors 0, Passed 17
+[error] Failed tests:
+[error] 	org.scholarchain.adversarial.embedding.P8AdversarialInputSpec
+[error] (adversarial / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 10 s, completed Nov 12, 2026, 10:47:27 PM
+EXIT=1

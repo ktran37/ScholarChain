@@ -1,0 +1,33 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 1 Scala source to /Users/ktran/Documents/GitHub/ScholarChain1/modules/rag/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 1 Scala source to /Users/ktran/Documents/GitHub/ScholarChain1/modules/rag/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.rag.context.SemanticContextSpec[0m started
+[91m==> X [0m[91morg.scholarchain.rag.context.SemanticContextSpec[0m.[91meach hit carries its key, index, subjects, window, textRef, model, template and evidence[0m [90m0.024s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/context/SemanticContextSpec.scala:84 assertion failed
+83:      assertEquals((doc.document.templateId, doc.document.templateVersion), (h.templateId, h.templateVersion))
+[7m84:      assert(doc.document.text.startsWith(h.excerpt.stripSuffix("...")))[0m
+85:      assertEquals(
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.context.SemanticContextSpec.$init$$$anonfun$2$$anonfun$1[0m[1m([0m[1mSemanticContextSpec.scala[0m:[1m84[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.context.SemanticContextSpec.$init$$$anonfun$2[0m[1m([0m[1mSemanticContextSpec.scala[0m:[1m73[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.context.SemanticContextSpec[0m.[91mmetric rule: no count, path, component or bridge value appears; each is a fetch pointer[0m [90m0.016s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/context/SemanticContextSpec.scala:102 metric value 3.1416 is in the context
+101:    assert(metricValues.size >= 10)
+[7m102:    metricValues.foreach(v => assert(!wholeToken(json, v), s"metric value $v is in the context"))[0m
+103:    // The excerpt is the embedding text, never the Spark text with metrics (key=value pairs here).
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.context.SemanticContextSpec.$init$$$anonfun$3$$anonfun$3[0m[1m([0m[1mSemanticContextSpec.scala[0m:[1m102[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.context.SemanticContextSpec.$init$$$anonfun$3[0m[1m([0m[1mSemanticContextSpec.scala[0m:[1m102[0m[1m)[0m
+[32morg.scholarchain.rag.context.SemanticContextSpec[0m: finished [90m0.233s[0m
+Test run [36morg.scholarchain.rag.context.SemanticContextSpec[0m finished: [91m2 failed[0m, 0 ignored, 9 total [90m0.238s[0m
+[error] Failed: Total 9, Failed 2, Errors 0, Passed 7
+[error] Failed tests:
+[error] 	org.scholarchain.rag.context.SemanticContextSpec
+[error] (rag / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 3 s, completed Nov 12, 2026, 9:22:35 PM

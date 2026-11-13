@@ -83,6 +83,52 @@ object TestKit {
   /** The stand-in embedder of the configured model. */
   val HashEmbedder: Embedder = new HashEmbedderOf(EmbeddingModel)
 
+  /** A deterministic stand-in embedder of any dimension (SHA-256 in counter mode over the model,
+    * the text and the block number), counting its calls. NOT a real embedding; only for storage
+    * tests (the P8-WO-01 synthetic run uses it at the Titan Text Embeddings V2 size, 1,024).
+    */
+  class WideHashEmbedder(val modelId: String, val dimension: Int) extends Embedder {
+    var calls: Int = 0
+    def embed(text: String): Either[EmbedError, Vector[Float]] = {
+      calls += 1
+      val md = MessageDigest.getInstance("SHA-256")
+      val seed = (modelId + "\u0000" + text).getBytes(StandardCharsets.UTF_8)
+      val out = new Array[Float](dimension)
+      var block = 0
+      var i = 0
+      while (i < dimension) {
+        md.reset(); md.update(seed); md.update(BigInt(block).toByteArray)
+        val d = md.digest()
+        var j = 0
+        while (j < d.length && i < dimension) {
+          out(i) = (d(j).toFloat + 129f) / 256f; i += 1; j += 1
+        }
+        block += 1
+      }
+      Right(out.toVector)
+    }
+  }
+
+  /** A test-only stand-in for rag-engineer's `DocumentRenderer`: a fixed, versioned template that
+    * states the summary's facts in key order (`stand-in-template/1`). NOT rag's templates; it
+    * exists so storage tests exercise the renderer port and the `semantic-context-v1` document.
+    */
+  final class StandInRenderer(val templateVersion: Int = 1) extends DocumentRenderer {
+    var calls: Int = 0
+    def render(s: SemanticSummary): Either[RenderError, EmbeddingDocument] = {
+      calls += 1
+      val stated = s.facts.map(f => s"${f.key}: ${f.value}").mkString("; ")
+      Right(
+        EmbeddingDocument.of(
+          s.summaryId,
+          "stand-in-template",
+          templateVersion,
+          s"${s.kind} ${s.subjectIds.mkString(",")} (stand-in template v$templateVersion). $stated."
+        )
+      )
+    }
+  }
+
   final case class Fakes(
       objects: InMemoryObjectStore,
       tables: InMemoryKeyValueStore,

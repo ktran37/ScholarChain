@@ -48,15 +48,23 @@ final case class VectorIndexSpec(
   *
   * Each vector is one `SemanticSummary` of Spark job 10 embedded by Phase 8. Its metadata keeps
   * only short filter values and references; the summary itself (rendered text and facts) is stored
-  * in ordinary S3 under `semantic-context/` and named by `textRef`, with `textHash` the summary's
-  * `provenance.textHash`.
+  * in ordinary S3 under `semantic-context/` and named by `textRef`, with `textHash` the sha256 of
+  * the embedded text (without a renderer, the summary's `provenance.textHash`).
   *
   * Filterable keys (README: researcher, year window, source, topic, institution, community,
   * document type, where the summaries carry them): `documentType`, `runId`, `embeddingModel`,
-  * `windowStart`, `windowEnd`, `researcherId` / `researcherIds`, `communityId`, `componentId`,
-  * `workId`, `year`, `source`, `venueId`, `topicId`, `institutionId`, `pathId`, `pathStatus`.
-  * Non-filterable keys (declared at index creation, at most 10): `summaryId`, `textRef`,
-  * `textHash`, `schemaVersion`.
+  * `sourceDataset`, `sourceVersion`, `templateId`, `templateVersion`, `windowStart`, `windowEnd`,
+  * `researcherId` / `researcherIds`, `communityId`, `componentId`, `workId`, `year`, `source`,
+  * `venueId`, `topicId`, `institutionId`, `pathId`, `pathStatus`. Non-filterable keys (declared at
+  * index creation, at most 10): `summaryId`, `textRef`, `textHash`, `schemaVersion`.
+  *
+  * Phase 8 (P8-WO-01) adds four filterable keys to every index: `sourceDataset` and `sourceVersion`
+  * (the summary's `provenance.sourceDataset` and `sourceVersion`, the dataset snapshot), and
+  * `templateId` / `templateVersion` (the template that rendered the embedded text,
+  * `EmbeddingDocument`). `textHash` is the sha256 of the embedded text, and `schemaVersion` names
+  * the format of the object at `textRef` (`semantic-context-v1` when a renderer was used,
+  * `semantic-summary-v1` otherwise). The non-filterable keys are unchanged, so a live index created
+  * from the Phase 7 definition still matches; the new filterable keys need no index change.
   *
   * `embeddingModel` is the model ID that produced the vector (`config-v1` `models.embeddingModel`),
   * at most `MaxModelIdBytes`; it is filterable so a query can keep to vectors of the model that
@@ -95,10 +103,17 @@ object VectorIndexes {
     MetadataKeySpec(name, MetadataType.STRING, filterable, max)
   private def num(name: String) = MetadataKeySpec(name, MetadataType.NUMBER, true, 0)
 
+  /** Longest template ID kept in metadata (core's template ID rule allows 64 characters). */
+  val MaxTemplateIdBytes: Int = 64
+
   private val common: Vector[MetadataKeySpec] = Vector(
     str("documentType", 40),
     str("runId", 40),
     str("embeddingModel", MaxModelIdBytes),
+    str("sourceDataset", 32),
+    str("sourceVersion", 128),
+    str("templateId", MaxTemplateIdBytes),
+    num("templateVersion"),
     str("summaryId", 48, filterable = false),
     str("textRef", MaxMetadataString, filterable = false),
     str("textHash", 71, filterable = false),

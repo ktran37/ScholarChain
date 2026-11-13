@@ -96,7 +96,10 @@ object Tables {
       "writes version + 1; COMPLETED is terminal; the run step carries the load lease " +
       "(leaseOwner, leaseExpiresAt epoch seconds), taken and renewed with IfVersion; the content " +
       "step binds the run ID to its CSV and JSON-lines entry hashes: PINNED once with " +
-      "attribute_not_exists before any data write, never changed"
+      "attribute_not_exists before any data write, never changed; each vector embedding batch " +
+      "(step vector-batch#<batch id>) is created with attribute_not_exists, moved with " +
+      "IfVersion(version) through STARTED, FAILED and COMPLETED (terminal), and carries its " +
+      "attempts, retries, member counts and failure reasons"
   )
 
   val EntityLinkCache: TableSchema = TableSchema(

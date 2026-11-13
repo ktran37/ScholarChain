@@ -1,0 +1,47 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 1 Scala source to /Users/ktran/Documents/GitHub/ScholarChain1/modules/rag/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.rag.PromptFilesSpec[0m started
+[32morg.scholarchain.rag.PromptFilesSpec[0m: finished [90m0.029s[0m
+Test run [36morg.scholarchain.rag.PromptFilesSpec[0m finished: 0 failed, 0 ignored, 3 total [90m0.037s[0m
+Test run [36morg.scholarchain.rag.embedding.EmbeddingModelsSpec[0m started
+[32morg.scholarchain.rag.embedding.EmbeddingModelsSpec[0m: finished [90m0.037s[0m
+Test run [36morg.scholarchain.rag.embedding.EmbeddingModelsSpec[0m finished: 0 failed, 0 ignored, 9 total [90m0.037s[0m
+Test run [36morg.scholarchain.rag.context.SemanticContextSpec[0m started
+[32morg.scholarchain.rag.context.SemanticContextSpec[0m: finished [90m0.213s[0m
+Test run [36morg.scholarchain.rag.context.SemanticContextSpec[0m finished: 0 failed, 0 ignored, 9 total [90m0.213s[0m
+SMOKE researcher-name recall@1 = 197/197 (1.0000)
+SMOKE researcher-name+window recall@1 = 207/207 (1.0000)
+SMOKE miss@1 in paper-abstract-v1: query=[Representative paper: "Interval scheduling".] top=0.40861969046783275 sum-v1:f3a7ad4f7c7b7b0e2d6fada53da7ddba | 0.4947750697975489 sum-v1:14c20c3e7af8b870066b5081fd9c1ec8
+SMOKE miss@1 in paper-abstract-v1: query=[Representative paper: "On test data compression and n-detection test sets".] top=0.24922517580832237 sum-v1:5a99cbe3f83850f69b31ac409aba85ac | 0.25619825026880794 sum-v1:2955d5d5a5ac022fa681ef634d91c82f
+SMOKE miss@1 in paper-abstract-v1: query=[Representative paper: "Reducing power dissipation after technology mapping by structural transformations".] top=0.25382687489688605 sum-v1:296da69a50a6495b1849c7c9235df404 | 0.3443041180382468 sum-v1:6a06372dc1b66c1513143dacd8ead46b
+SMOKE miss@1 in paper-abstract-v1: query=[Representative paper: "A Synthetic Study of Coauthorship Windows".] top=0.23452795250509761 sum-v1:5f3fecfaf98b907370beb24277e420d3 | 0.23452795250509761 sum-v1:ac15f690d8db739f584bc339db9a6c84
+SMOKE miss@1 in paper-abstract-v1: query=[Representative paper: "A novel VLSI layout fabric for deep sub-micron applications".] top=0.2736475115705289 sum-v1:fa27ba69497a06de628929b6d7e2b61f | 0.3117905269173805 sum-v1:b312178883a8855c8bcec276b062bc2a
+SMOKE miss@1 in paper-abstract-v1: query=[Representative paper: "Symbolic timing verification of timing diagrams using Presburger formulas".] top=0.24348901952520496 sum-v1:385596d1c9741aa9eb42565bcd1bc16c | 0.32773979720741875 sum-v1:c5c361fa2b51dbd7019f7c4f118c26d1
+SMOKE miss@1 in paper-abstract-v1: query=[Representative paper: "Robust gate sizing by geometric programming".] top=0.321962409032997 sum-v1:c058b8bbcb97ffcf4d924575f858bdb1 | 0.35972841594045146 sum-v1:d75402cfb0cc2686ee29609f34ea075c
+SMOKE miss@1 in paper-abstract-v1: query=[Representative paper: "Functional timing analysis for IP characterization".] top=0.33254815146142347 sum-v1:5dd5cb35507bd60d2378073007ba0403 | 0.3793135852816606 sum-v1:ee3bf66de2437b82630081a9d076a5a4
+SMOKE paper-title recall@1 = 78/86 (0.9070)
+Test run [36morg.scholarchain.rag.RetrievalSmokeSpec[0m started
+[91m==> X [0m[91morg.scholarchain.rag.RetrievalSmokeSpec[0m.[91mreal sample: paper by title, community by anchor and window, path by endpoints[0m [90m0.044s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/RetrievalSmokeSpec.scala:245 (78,86)
+244:    report("paper-title", pr1)
+[7m245:    assert(pr1._1 >= 84, pr1.toString)[0m
+246:    val pr3 = recallAt(3, PaperAbstract, titleQueries)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.RetrievalSmokeSpec.$init$$$anonfun$14[0m[1m([0m[1mRetrievalSmokeSpec.scala[0m:[1m245[0m[1m)[0m
+[32morg.scholarchain.rag.RetrievalSmokeSpec[0m: finished [90m0.591s[0m
+Test run [36morg.scholarchain.rag.RetrievalSmokeSpec[0m finished: [91m1 failed[0m, 0 ignored, 14 total [90m0.591s[0m
+Test run [36morg.scholarchain.rag.embedding.EmbeddingTemplatesSpec[0m started
+[32morg.scholarchain.rag.embedding.EmbeddingTemplatesSpec[0m: finished [90m0.164s[0m
+Test run [36morg.scholarchain.rag.embedding.EmbeddingTemplatesSpec[0m finished: 0 failed, 0 ignored, 20 total [90m0.164s[0m
+Test run [36morg.scholarchain.rag.embedding.ChunkingSpec[0m started
+[32morg.scholarchain.rag.embedding.ChunkingSpec[0m: finished [90m0.033s[0m
+Test run [36morg.scholarchain.rag.embedding.ChunkingSpec[0m finished: 0 failed, 0 ignored, 7 total [90m0.033s[0m
+[error] Failed: Total 62, Failed 1, Errors 0, Passed 61
+[error] Failed tests:
+[error] 	org.scholarchain.rag.RetrievalSmokeSpec
+[error] (rag / Test / test) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 4 s, completed Nov 12, 2026, 9:21:45 PM

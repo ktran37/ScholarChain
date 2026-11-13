@@ -1,0 +1,39 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+P8-WO-03 PROVENANCE spec=P8KeyTextModelSpec.G1a source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (snapshot-2026-11-05) sha256=5b474b7f6efb90d98c1664910a801f6a192ebbb3f1db5f8a38be8d8825fdcd06 input=modules/storage/src/test/resources/fixtures/p7-wo-02b/run-9e35908d2405e70f02d7e11b7fb56137/jsonl/semantic-summaries/part-00000.jsonl rules=storage-loader/5 + rag-embedding-templates/1 + local.scholarchain-feature-hash-v1/1024 output=in-memory fakes only counters=vectors=368 documents=368 writes-on-reload=0
+P8-WO-03 OBSERVATION G1b: pass 2 (renderer changed) made 357 embedder calls and was refused for 367 keys; the embedder is called before the GetVectors conflict check (victim text 'Researcher profile: Paolo Rech. Coauthorship window 2010-2029.')
+P8-WO-03 PROVENANCE spec=P8KeyTextModelSpec.G1b source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (snapshot-2026-11-05) sha256=5b474b7f6efb90d98c1664910a801f6a192ebbb3f1db5f8a38be8d8825fdcd06 input=modules/storage/src/test/resources/fixtures/p7-wo-02b/run-9e35908d2405e70f02d7e11b7fb56137/jsonl/semantic-summaries/part-00000.jsonl rules=storage-loader/5 + rag-embedding-templates/1 + local.scholarchain-feature-hash-v1/1024 output=in-memory fakes only counters=stored=367 conflicts=367 fresh=1
+P8-WO-03 PROVENANCE spec=P8KeyTextModelSpec.G2a source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (snapshot-2026-11-05) sha256=5b474b7f6efb90d98c1664910a801f6a192ebbb3f1db5f8a38be8d8825fdcd06 input=modules/storage/src/test/resources/fixtures/p7-wo-02b/run-9e35908d2405e70f02d7e11b7fb56137/jsonl/semantic-summaries/part-00000.jsonl rules=storage-loader/5 + rag-embedding-templates/1 + local.scholarchain-feature-hash-v1/1024 output=in-memory fakes only counters=vectors=368 distinctTexts=357 cacheObjects=357
+P8-WO-03 G2b refusal: CONFIGURATION at embeddingModel: the embedder's model is not the configured models.embeddingModel (mutations 0)
+P8-WO-03 G2b refusal: CONFIGURATION at embeddingModel: the embedder's model is not the configured models.embeddingModel (mutations 0)
+P8-WO-03 G2b refusal: CONFIGURATION at embeddingModel: the embedder's model is not the configured models.embeddingModel (mutations 0)
+Test run [36morg.scholarchain.adversarial.embedding.P8KeyTextModelSpec[0m started
+[91m==> X [0m[91morg.scholarchain.adversarial.embedding.P8KeyTextModelSpec[0m.[91mG1d: changed summary text under the same run ID after COMPLETED is refused (RUN_CONTENT_CHANGED); nothing written[0m [90m0.23s[0m munit.ComparisonFailException: tests/adversarial/src/test/scala/org/scholarchain/adversarial/embedding/P8KeyTextModelSpec.scala:146
+145:    assertEquals(r.status, RunStatus.REFUSED, r.toString)
+[7m146:    assertEquals(refusalCode(r), Some("RUN_CONTENT_CHANGED"), r.refusal)[0m
+147:    assertEquals(e.calls, 0)
+Some(
+  value = "RUN_MISMATCH at RunLedger: run run-9e35908d2405e70f02d7e11b7fb56137 was loaded from another load manifest (sha256:ddf45938c772cf68139bb7c5ba7d6d9ff3ff661ede00d1733f97493c42a1a678)"
+)
+[1m=> Obtained[0m
+Some(
+  value = "RUN_MISMATCH"
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+ Some(
+[91m-  value = "RUN_CONTENT_CHANGED"[0m
+[92m+  value = "RUN_MISMATCH"[0m
+ )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.adversarial.embedding.P8KeyTextModelSpec.$init$$$anonfun$4[0m[1m([0m[1mP8KeyTextModelSpec.scala[0m:[1m146[0m[1m)[0m
+[32morg.scholarchain.adversarial.embedding.P8KeyTextModelSpec[0m: finished [90m3.637s[0m
+Test run [36morg.scholarchain.adversarial.embedding.P8KeyTextModelSpec[0m finished: [91m1 failed[0m, 0 ignored, 10 total [90m3.642s[0m
+[error] Failed: Total 10, Failed 1, Errors 0, Passed 9
+[error] Failed tests:
+[error] 	org.scholarchain.adversarial.embedding.P8KeyTextModelSpec
+[error] (adversarial / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 5 s, completed Nov 12, 2026, 10:37:40 PM
+EXIT=1

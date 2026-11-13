@@ -1,0 +1,118 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 2 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/modules/storage/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.storage.load.PortFaultSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.PortFaultSpec[0m.[91mG7f: an embedder throwing IllegalStateException is EMBEDDING_FAILED, not retried in the pass; the lease is released and another loader completes[0m [90m0.625s[0m java.lang.IllegalStateException: injected
+[1m    at [0m[1morg.scholarchain.storage.load.PortFaultSpec.$anonfun$1$$anonfun$1[0m[1m([0m[1mPortFaultSpec.scala[0m:[1m83[0m[1m)[0m
+[90m    at [0m[90mscala.Option$.when[0m[90m([0m[90mOption.scala[0m:[90m41[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.PortFaultSpec.$anonfun$1[0m[1m([0m[1mPortFaultSpec.scala[0m:[1m83[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.PortFaultSpec$ThrowingEmbedder.embed[0m[1m([0m[1mPortFaultSpec.scala[0m:[1m61[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.VectorLoad$.$anonfun$16[0m[1m([0m[1mVectorLoad.scala[0m:[1m219[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.Retry$.runWith[0m[1m([0m[1mRetry.scala[0m:[1m85[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.VectorLoad$.embedded[0m[1m([0m[1mVectorLoad.scala[0m:[1m219[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.VectorBatches$.process$$anonfun$2[0m[1m([0m[1mVectorBatches.scala[0m:[1m150[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.VectorBatches$.process[0m[1m([0m[1mVectorBatches.scala[0m:[1m139[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.VectorBatches$.ingest$$anonfun$1[0m[1m([0m[1mVectorBatches.scala[0m:[1m287[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.VectorBatches$.ingest[0m[1m([0m[1mVectorBatches.scala[0m:[1m251[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RunLoader.write$$anonfun$6[0m[1m([0m[1mRunLoader.scala[0m:[1m1186[0m[1m)[0m
+[90m    at [0m[90mscala.Option.foreach[0m[90m([0m[90mOption.scala[0m:[90m437[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RunLoader.write[0m[1m([0m[1mRunLoader.scala[0m:[1m1136[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RunLoader.loadRun[0m[1m([0m[1mRunLoader.scala[0m:[1m658[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RunLoader.load[0m[1m([0m[1mRunLoader.scala[0m:[1m151[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.PortFaultSpec.$init$$$anonfun$1[0m[1m([0m[1mPortFaultSpec.scala[0m:[1m85[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.PortFaultSpec[0m.[91mG7f: a renderer throwing a checked IOException is RENDER_FAILED; the lease is released and the next pass completes[0m [90m0.148s[0m java.io.IOException: injected checked
+[1m    at [0m[1morg.scholarchain.storage.load.PortFaultSpec.$anonfun$2$$anonfun$1[0m[1m([0m[1mPortFaultSpec.scala[0m:[1m105[0m[1m)[0m
+[90m    at [0m[90mscala.Option$.when[0m[90m([0m[90mOption.scala[0m:[90m41[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.PortFaultSpec.$anonfun$2[0m[1m([0m[1mPortFaultSpec.scala[0m:[1m105[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.PortFaultSpec$ThrowingRenderer.render[0m[1m([0m[1mPortFaultSpec.scala[0m:[1m72[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.VectorLoad$.rendered[0m[1m([0m[1mVectorLoad.scala[0m:[1m293[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.VectorLoad$.unitOf$$anonfun$3$$anonfun$2[0m[1m([0m[1mVectorLoad.scala[0m:[1m358[0m[1m)[0m
+[90m    at [0m[90mscala.util.Either.flatMap[0m[90m([0m[90mEither.scala[0m:[90m360[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.VectorLoad$.unitOf$$anonfun$3[0m[1m([0m[1mVectorLoad.scala[0m:[1m354[0m[1m)[0m
+[90m    at [0m[90mscala.util.Either.flatMap[0m[90m([0m[90mEither.scala[0m:[90m360[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.VectorLoad$.unitOf[0m[1m([0m[1mVectorLoad.scala[0m:[1m346[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.VectorLoad$.prepare$$anonfun$1[0m[1m([0m[1mVectorLoad.scala[0m:[1m261[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector2.map[0m[90m([0m[90mVector.scala[0m:[90m2141[0m[90m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector2.map[0m[90m([0m[90mVector.scala[0m:[90m444[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.VectorLoad$.prepare[0m[1m([0m[1mVectorLoad.scala[0m:[1m245[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RunLoader.write$$anonfun$6[0m[1m([0m[1mRunLoader.scala[0m:[1m1175[0m[1m)[0m
+[90m    at [0m[90mscala.Option.foreach[0m[90m([0m[90mOption.scala[0m:[90m437[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RunLoader.write[0m[1m([0m[1mRunLoader.scala[0m:[1m1136[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RunLoader.loadRun[0m[1m([0m[1mRunLoader.scala[0m:[1m658[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RunLoader.load[0m[1m([0m[1mRunLoader.scala[0m:[1m151[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.PortFaultSpec.$init$$$anonfun$2[0m[1m([0m[1mPortFaultSpec.scala[0m:[1m107[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.PortFaultSpec[0m.[91mG7f: a fatal error from the embedder or the renderer is never caught[0m [90m0.155s[0m java.lang.LinkageError: injected fatal
+[1m    at [0m[1morg.scholarchain.storage.load.PortFaultSpec.$anonfun$3$$anonfun$1[0m[1m([0m[1mPortFaultSpec.scala[0m:[1m120[0m[1m)[0m
+[90m    at [0m[90mscala.Option$.when[0m[90m([0m[90mOption.scala[0m:[90m41[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.PortFaultSpec.$anonfun$3[0m[1m([0m[1mPortFaultSpec.scala[0m:[1m120[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.PortFaultSpec$ThrowingEmbedder.embed[0m[1m([0m[1mPortFaultSpec.scala[0m:[1m61[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.VectorLoad$.$anonfun$16[0m[1m([0m[1mVectorLoad.scala[0m:[1m219[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.Retry$.runWith[0m[1m([0m[1mRetry.scala[0m:[1m85[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.VectorLoad$.embedded[0m[1m([0m[1mVectorLoad.scala[0m:[1m219[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.VectorBatches$.process$$anonfun$2[0m[1m([0m[1mVectorBatches.scala[0m:[1m150[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.VectorBatches$.process[0m[1m([0m[1mVectorBatches.scala[0m:[1m139[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.VectorBatches$.ingest$$anonfun$1[0m[1m([0m[1mVectorBatches.scala[0m:[1m287[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.VectorBatches$.ingest[0m[1m([0m[1mVectorBatches.scala[0m:[1m251[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RunLoader.write$$anonfun$6[0m[1m([0m[1mRunLoader.scala[0m:[1m1186[0m[1m)[0m
+[90m    at [0m[90mscala.Option.foreach[0m[90m([0m[90mOption.scala[0m:[90m437[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RunLoader.write[0m[1m([0m[1mRunLoader.scala[0m:[1m1136[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RunLoader.loadRun[0m[1m([0m[1mRunLoader.scala[0m:[1m658[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RunLoader.load[0m[1m([0m[1mRunLoader.scala[0m:[1m151[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.PortFaultSpec.$init$$$anonfun$3$$anonfun$1[0m[1m([0m[1mPortFaultSpec.scala[0m:[1m122[0m[1m)[0m
+[90m    at [0m[90mmunit.Assertions.runIntercept[0m[90m([0m[90mAssertions.scala[0m:[90m223[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.intercept[0m[90m([0m[90mAssertions.scala[0m:[90m206[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.intercept$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.intercept[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.PortFaultSpec.$init$$$anonfun$3[0m[1m([0m[1mPortFaultSpec.scala[0m:[1m122[0m[1m)[0m
+[33m==> s [0m[33morg.scholarchain.storage.load.PortFaultSpec[0m.[33msafety net: another port throwing during the writes stops the pass PARTIAL with the lease released; the next pass completes[0m[33m skipped[0m [90m0.0s[0m
+[33m==> s [0m[33morg.scholarchain.storage.load.PortFaultSpec[0m.[33msafety net: a throw in the Neptune phase also frees the graph-writer lease; another loader completes[0m[33m skipped[0m [90m0.0s[0m
+[32morg.scholarchain.storage.load.PortFaultSpec[0m: finished [90m0.943s[0m
+Test run [36morg.scholarchain.storage.load.PortFaultSpec[0m finished: [91m3 failed[0m, 0 ignored, 3 total [90m0.95s[0m
+Test run [36morg.scholarchain.storage.load.VectorBatchSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.VectorBatchSpec[0m.[91mG1b: conflicts are found before embedding: a changed renderer over stored keys makes no embedder call and stores no reuse object for a refused key[0m [90m0.284s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/VectorBatchSpec.scala:546
+545:    val absentTexts = absent.map(_.document.textHash).distinct
+[7m546:    assertEquals(e2.calls, absentTexts.size, "embedder calls made for keys that are refused")[0m
+547:    assertEquals(r2.counters.cacheWritten, absentTexts.size.toLong)
+embedder calls made for keys that are refused
+[1m=> Obtained[0m
+368
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-50[0m
+[92m+368[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.VectorBatchSpec.$init$$$anonfun$16[0m[1m([0m[1mVectorBatchSpec.scala[0m:[1m546[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.VectorBatchSpec[0m.[91mG1b: a GetVectors failure is found before embedding: READ_FAILED, no embedder call[0m [90m0.007s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/VectorBatchSpec.scala:563
+562:    assertEquals(r.rejected.size, 10)
+[7m563:    assertEquals((e.calls, r.counters.cacheWritten), (0, 0L))[0m
+564:  }
+values are not the same
+[1m=> Obtained[0m
+Tuple2(
+  _1 = 10,
+  _2 = 10
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+ Tuple2(
+[91m-  _1 = 0,[0m
+[91m-  _2 = 0[0m
+[92m+  _1 = 10,[0m
+[92m+  _2 = 10[0m
+ )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.VectorBatchSpec.$init$$$anonfun$17[0m[1m([0m[1mVectorBatchSpec.scala[0m:[1m563[0m[1m)[0m
+[32morg.scholarchain.storage.load.VectorBatchSpec[0m: finished [90m0.293s[0m
+Test run [36morg.scholarchain.storage.load.VectorBatchSpec[0m finished: [91m2 failed[0m, 0 ignored, 2 total [90m0.293s[0m
+[error] Failed: Total 7, Failed 5, Errors 0, Passed 0, Skipped 2
+[error] Failed tests:
+[error] 	org.scholarchain.storage.load.VectorBatchSpec
+[error] 	org.scholarchain.storage.load.PortFaultSpec
+[error] (storage / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 4 s, completed Nov 12, 2026, 11:32:13 PM

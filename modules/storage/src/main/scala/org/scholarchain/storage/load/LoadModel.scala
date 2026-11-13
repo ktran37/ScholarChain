@@ -23,9 +23,15 @@ import org.scholarchain.storage.api.schema.{TableNames, VectorIndexes}
   * (repair 05, defect D1, review round 13): a run ID is bound once, before any data write, to the
   * content hashes of its CSV and JSON-lines entries (the RunLedger `content` step); a later pass of
   * the same run ID with other text content is refused (`RUN_CONTENT_CHANGED`) with nothing written;
-  * a DynamoDB or vector step COMPLETED with another hash is never written over.
+  * a DynamoDB or vector step COMPLETED with another hash is never written over. `storage-loader/5`
+  * (Phase 8, P8-WO-01): vectors are embedded in manifest-driven batches tracked in the RunLedger
+  * (`vector-batch#<id>` steps with attempts, retries and failure reasons; a resumed load skips
+  * COMPLETED batches); a `DocumentRenderer` may render the embedded text, whose document is stored
+  * at `textRef`; embeddings are reused by text hash, model and dimension (`curated/embeddings/`),
+  * so unchanged text is never embedded twice; vector metadata adds `sourceDataset`,
+  * `sourceVersion`, `templateId` and `templateVersion`.
   */
-val LoaderRuleVersion: String = "storage-loader/4"
+val LoaderRuleVersion: String = "storage-loader/5"
 
 /** Why a run or one of its entries is refused. A refusal stops before any write of that scope. */
 enum RefusalCode {
@@ -78,6 +84,9 @@ enum RejectReason(val inputInvalid: Boolean) {
   /** The embedder refused the text itself as invalid input. */
   case EMBEDDING_INPUT_INVALID extends RejectReason(true)
 
+  /** The renderer cannot render this summary (`RenderError.InvalidInput`). */
+  case RENDER_INPUT_INVALID extends RejectReason(true)
+
   case EXISTING_ITEM_CONFLICT extends RejectReason(false)
   case EXISTING_VECTOR_CONFLICT extends RejectReason(false)
   case UNPROCESSED_AFTER_RETRIES extends RejectReason(false)
@@ -92,6 +101,21 @@ enum RejectReason(val inputInvalid: Boolean) {
 
   /** The embedder returned an unusable vector (wrong size, non-finite, zero for cosine). */
   case EMBEDDING_INVALID extends RejectReason(false)
+
+  /** The renderer failed (`RenderError.Failed`); the summary itself is not judged. */
+  case RENDER_FAILED extends RejectReason(false)
+
+  /** The renderer returned a document that breaks `EmbeddingDocument.problems` (a renderer fault).
+    */
+  case DOCUMENT_INVALID extends RejectReason(false)
+
+  /** The stored embedding of this text and model could not be read or written after retries. */
+  case EMBEDDING_CACHE_FAILED extends RejectReason(false)
+
+  /** The stored embedding of this text and model is unusable (wrong format, size or hash); it is
+    * never replaced, so a human inspects it.
+    */
+  case EMBEDDING_CACHE_INVALID extends RejectReason(false)
 }
 
 /** One rejected item or vector, with its provenance. Written as one JSON line to
@@ -150,7 +174,9 @@ enum EntryStatus {
   /** Refused, and the whole run with it. */
   case REFUSED
 
-  /** Not loaded in this phase (for example vectors without an embedder); not an error. */
+  /** Not loaded in this phase (for example vectors without an embedder, or embedding batches left
+    * for the next pass by `LoadSettings.maxVectorsPerLoad`); not an error.
+    */
   case DEFERRED
 
   /** Not a loader-ready entry (PARQUET, or an S3 copy entry); ignored by this loader. */
@@ -163,9 +189,49 @@ enum EntryStatus {
   case FAILED
 }
 
+/** The embedding batches of the vector entry in one load pass (P8-WO-01).
+  *
+  * @param batchSize
+  *   `LoadSettings.vectorBatchSize` of the pass (summaries per batch)
+  * @param planned
+  *   batches in the deterministic plan of the entry
+  * @param completed
+  *   batches processed and COMPLETED in this pass
+  * @param skipped
+  *   batches already COMPLETED by an earlier pass (nothing read, embedded or written for them)
+  * @param failed
+  *   batches processed in this pass and left FAILED (retried by the next load)
+  * @param left
+  *   batches not attempted in this pass (the `maxVectorsPerLoad` budget, or the lease was lost)
+  * @param embedded
+  *   texts embedded in this pass (one embedder result per distinct text hash)
+  * @param embedCalls
+  *   embedder calls in this pass, retries included
+  * @param reused
+  *   texts whose stored embedding was reused (no embedder call)
+  * @param cacheWritten
+  *   embeddings newly stored for reuse
+  */
+final case class VectorBatchCounters(
+    batchSize: Int,
+    planned: Int,
+    completed: Int,
+    skipped: Int,
+    failed: Int,
+    left: Int,
+    embedded: Long,
+    embedCalls: Long,
+    reused: Long,
+    cacheWritten: Long
+)
+
+object VectorBatchCounters {
+  given rw: ScholarPickler.ReadWriter[VectorBatchCounters] = ScholarPickler.macroRW
+}
+
 /** Counters and outcome of one entry. `markerFiles` counts the `_SUCCESS` and `.crc` objects seen
   * and left out; `written` new items, objects or vectors; `unchanged` identical ones already
-  * present.
+  * present; `vectorBatches` the embedding batches of the vector entry.
   */
 final case class EntryReport(
     target: String,
@@ -184,12 +250,14 @@ final case class EntryReport(
     batches: Int = 0,
     retries: Int = 0,
     outputPath: String = "",
-    detail: String = ""
+    detail: String = "",
+    vectorBatches: Option[VectorBatchCounters] = None
 )
 
 object EntryReport {
   given rw: ScholarPickler.ReadWriter[EntryStatus] =
     ScholarPickler.enumRW("EntryStatus", EntryStatus.values.toSeq)(_.toString)
+  import VectorBatchCounters.given
   given entryRw: ScholarPickler.ReadWriter[EntryReport] = ScholarPickler.macroRW
 }
 
@@ -287,36 +355,6 @@ object LoadReport {
 /** Where a Spark run lives: the folder `graph/spark/<snapshot>/<run>/` (`S3Layout.sparkRun`). */
 final case class RunLocation(root: ObjectKey, runId: String, snapshot: String)
 
-/** Why an embedding was not produced. */
-sealed trait EmbedError {
-  def detail: String
-  def retryable: Boolean = false
-}
-
-object EmbedError {
-
-  /** The text itself cannot be embedded (plainly invalid input): the summary is rejected. */
-  final case class InvalidInput(detail: String) extends EmbedError
-
-  /** A transient failure (throttling, timeout, 5xx); retried with the load's retry policy. */
-  final case class Transient(detail: String) extends EmbedError {
-    override def retryable: Boolean = true
-  }
-
-  /** A permanent failure that is not the input's fault (model unavailable, access denied). */
-  final case class Unavailable(detail: String) extends EmbedError
-}
-
-/** Text to embedding, supplied by Phase 8 (rag-engineer). Storage only stores the vectors.
-  * `modelId` is the model that produces the embeddings; it must equal `LoadSettings.embeddingModel`
-  * (`config-v1` `models.embeddingModel`).
-  */
-trait Embedder {
-  def modelId: String
-  def dimension: Int
-  def embed(text: String): Either[EmbedError, Vector[Float]]
-}
-
 /** Loader settings. Every name and endpoint comes from configuration; build them with
   * `LoadSettings.fromConfig` (`config-v1`): buckets from `storage`, the loader role ARN from
   * `neptune.loaderRoleArn`, the DynamoDB table names from `dynamoDb`, the vector bucket, indexes,
@@ -342,14 +380,24 @@ trait Embedder {
   *   wait before each status poll after the first; `check` refuses a value for which one wait plus
   *   the retry waits of the calls between two renewals plus a 30 s margin is not below
   *   `leaseSeconds`
+  * @param vectorBatchSize
+  *   summaries per embedding batch (1 to `ServiceLimits.VectorsPerPut`); the run lease is renewed
+  *   before each batch, so `check` refuses a size whose worst-case batch time
+  *   (`vectorBatchGapMillis`) is not below `leaseSeconds`. Default 50: with the default retry
+  *   policy and the 900 s lease its bound is 267 calls x 1.7 s + 30 s = 483.9 s (a size of about
+  *   100 or more needs a longer lease)
+  * @param maxVectorsPerLoad
+  *   the most summaries one load pass processes (at least `vectorBatchSize`, at most
+  *   `MaxVectorsPerLoadLimit`); batches beyond it are left for the next pass
   *
   * Memory bound (review round 8 finding 6 and its round 11 omission; a condition before Part B and
   * any full-scale load): each file is at most `maxFileBytes`, but a load holds at once every
   * selected data file of the run with its parsed rows, lines and items, the whole enrichment export
-  * while it is hashed and copied, and, in the vector phase, every vector candidate with its
-  * embedding (`dimension` x 4 bytes per summary). Whole-run memory is therefore several times the
-  * sum of the selected files plus the export, and unbounded beyond the per-file cap; full scale
-  * needs streaming or set-based checks.
+  * while it is hashed and copied, and, in the vector phase, every prepared summary with its stored
+  * document bytes, plus the embeddings of one batch at a time (`vectorBatchSize` x `dimension` x 4
+  * bytes, P8-WO-01). Whole-run memory is therefore several times the sum of the selected files plus
+  * the export, and unbounded beyond the per-file cap; full scale needs streaming or set-based
+  * checks.
   */
 final case class LoadSettings(
     storage: StorageConfig,
@@ -370,7 +418,9 @@ final case class LoadSettings(
     maxFileBytes: Long = 256L * 1024 * 1024,
     leaseSeconds: Long = 900,
     statusPolls: Int = 1,
-    statusPollMillis: Long = 10000
+    statusPollMillis: Long = 10000,
+    vectorBatchSize: Int = 50,
+    maxVectorsPerLoad: Int = 10000
 )
 
 object LoadSettings {
@@ -491,6 +541,18 @@ object LoadSettings {
     else if (s.statusPollMillis < 0 || s.statusPollMillis > 600000)
       bad("statusPollMillis", "must be 0..600000")
     else if (s.retry == null) bad("retry", "is required")
+    else if (s.vectorBatchSize < 1 || s.vectorBatchSize > ServiceLimits.VectorsPerPut)
+      bad("vectorBatchSize", s"must be 1..${ServiceLimits.VectorsPerPut}")
+    else if (
+      s.maxVectorsPerLoad < s.vectorBatchSize || s.maxVectorsPerLoad > MaxVectorsPerLoadLimit
+    )
+      bad("maxVectorsPerLoad", s"must be vectorBatchSize..$MaxVectorsPerLoadLimit")
+    else if (vectorBatchGapMillis(s) >= s.leaseSeconds * 1000)
+      bad(
+        "vectorBatchSize",
+        "the worst-case time of one embedding batch (every retried call at its longest wait, plus " +
+          "a latency allowance per call, plus a 30 s margin) must be below leaseSeconds"
+      )
     else if (renewalGapMillis(s) >= s.leaseSeconds * 1000)
       bad(
         "statusPollMillis",
@@ -506,6 +568,31 @@ object LoadSettings {
     * graph lease), one status call, and the ledger read and write that record its outcome.
     */
   val RetriedCallsPerRenewal: Int = 5
+
+  /** Upper bound of `maxVectorsPerLoad`. */
+  val MaxVectorsPerLoadLimit: Int = 1000000
+
+  /** Latency allowed per call when bounding one embedding batch (`vectorBatchGapMillis`). */
+  val CallLatencyAllowanceMillis: Long = 200
+
+  /** Retried calls of one embedding batch of `n` summaries, an upper bound: per summary the
+    * embedding read, the embedder call, the embedding write, the read-back after a refused write,
+    * and the semantic-context put (5); GetVectors (100 keys) and PutVectors (500 vectors) over at
+    * most `min(n, 5)` indexes; the ledger read, the STARTED and final batch writes and the lease
+    * renewal, each conditional put with its read-back (7).
+    */
+  def retriedCallsPerVectorBatch(n: Int): Long = {
+    val indexes = math.min(n, 5).toLong
+    5L * n + (indexes + n / 100) + (indexes + n / 500) + 7L
+  }
+
+  /** The longest time one embedding batch can hold the run lease without renewal (round 12 finding
+    * 1 applied to the vector phase): every retried call at its longest total wait plus
+    * `CallLatencyAllowanceMillis`, plus `LeaseMarginMillis`.
+    */
+  def vectorBatchGapMillis(s: LoadSettings): Long =
+    retriedCallsPerVectorBatch(s.vectorBatchSize) *
+      (s.retry.maxTotalDelayMillis + CallLatencyAllowanceMillis) + LeaseMarginMillis
 
   /** The longest time between two lease renewals in the Neptune poll loop (round 11 N3). */
   def renewalGapMillis(s: LoadSettings): Long =

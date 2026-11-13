@@ -14,6 +14,10 @@ import org.scholarchain.spark.jobs.*
   */
 class ExportSpec extends SparkSuite {
 
+  // the end-to-end test runs the whole pipeline twice (31-34 s locally, over the 30 s default)
+  override val munitTimeout: scala.concurrent.duration.Duration =
+    scala.concurrent.duration.Duration(300, "s")
+
   private val W1 = TimeWindow(2000, 2005)
 
   test(

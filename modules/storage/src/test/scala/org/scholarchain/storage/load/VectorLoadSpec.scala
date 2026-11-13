@@ -86,7 +86,15 @@ class VectorLoadSpec extends FunSuite {
     // A researcher ID longer than the key bound (a malformed producer would put text there).
     val spec = Specs.find(_.id == VectorIndexes.ResearcherProfile).get
     val meta = VectorLoad
-      .metadata(spec, s, RunId, key, s.provenance.textHash.get, EmbeddingModel)
+      .metadata(
+        spec,
+        s,
+        RunId,
+        key,
+        EmbeddingDocument.ofSummary(s),
+        EmbeddingModel,
+        s.provenance.schemaVersion
+      )
       .updated("researcherId", MetadataValue.Str(s.renderedText * 2))
     assert(
       VectorIndexes
@@ -257,7 +265,7 @@ class VectorLoadSpec extends FunSuite {
   }
 
   test(
-    "writes: text first, then GetVectors (100) and PutVectors (500); a second write writes nothing"
+    "writes: GetVectors (100) first, then the documents and PutVectors (500); a second write writes nothing"
   ) {
     val f = fakes()
     val c = build(lines()).candidates

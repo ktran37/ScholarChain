@@ -1,0 +1,71 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain1-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Documents/GitHub/ScholarChain1/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Documents/GitHub/ScholarChain1/)
+[info] compiling 8 Scala sources to /Users/ktran/Documents/GitHub/ScholarChain1/modules/rag/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.rag.PromptFilesSpec[0m started
+[32morg.scholarchain.rag.PromptFilesSpec[0m: finished [90m0.027s[0m
+Test run [36morg.scholarchain.rag.PromptFilesSpec[0m finished: 0 failed, 0 ignored, 3 total [90m0.035s[0m
+Test run [36morg.scholarchain.rag.embedding.EmbeddingModelsSpec[0m started
+[91m==> X [0m[91morg.scholarchain.rag.embedding.EmbeddingModelsSpec[0m.[91mlocal embedder: deterministic, configured dimension, finite, unit length, not zero[0m [90m0.028s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/embedding/EmbeddingModelsSpec.scala:101
+100:    val digest = org.scholarchain.core.Hashing.textHash(a.map(x => f"$x%.6f").mkString(","))
+[7m101:    assertEquals(digest, LocalVectorDigest)[0m
+102:  }
+values are not the same
+[1m=> Obtained[0m
+sha256:f0da365ee9734f21d3db3a3d1dd47ab812471836c33b6d56826a73b6b3afa515
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-sha256:0000000000000000000000000000000000000000000000000000000000000000[0m
+[92m+sha256:f0da365ee9734f21d3db3a3d1dd47ab812471836c33b6d56826a73b6b3afa515[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.embedding.EmbeddingModelsSpec.$init$$$anonfun$7[0m[1m([0m[1mEmbeddingModelsSpec.scala[0m:[1m101[0m[1m)[0m
+[32morg.scholarchain.rag.embedding.EmbeddingModelsSpec[0m: finished [90m0.043s[0m
+Test run [36morg.scholarchain.rag.embedding.EmbeddingModelsSpec[0m finished: [91m1 failed[0m, 0 ignored, 9 total [90m0.043s[0m
+Test run [36morg.scholarchain.rag.context.SemanticContextSpec[0m started
+[32morg.scholarchain.rag.context.SemanticContextSpec[0m: finished [90m0.202s[0m
+Test run [36morg.scholarchain.rag.context.SemanticContextSpec[0m finished: 0 failed, 0 ignored, 9 total [90m0.202s[0m
+SMOKE researcher-name recall@1 = 197/197 (1.0000)
+SMOKE researcher-name+window recall@1 = 207/207 (1.0000)
+SMOKE paper-title recall@1 = 84/86 (0.9767)
+Test run [36morg.scholarchain.rag.RetrievalSmokeSpec[0m started
+[91m==> X [0m[91morg.scholarchain.rag.RetrievalSmokeSpec[0m.[91mreal sample: paper by title, community by anchor and window, path by endpoints[0m [90m0.035s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/RetrievalSmokeSpec.scala:219
+218:    report("paper-title", pr)
+[7m219:    assertEquals(pr._1, pr._2)[0m
+220:    val comms = Fixtures.realSample.filter(_.kind == SummaryKind.COMMUNITY)
+values are not the same
+[1m=> Obtained[0m
+84
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-86[0m
+[92m+84[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.RetrievalSmokeSpec.$init$$$anonfun$14[0m[1m([0m[1mRetrievalSmokeSpec.scala[0m:[1m219[0m[1m)[0m
+[32morg.scholarchain.rag.RetrievalSmokeSpec[0m: finished [90m0.573s[0m
+Test run [36morg.scholarchain.rag.RetrievalSmokeSpec[0m finished: [91m1 failed[0m, 0 ignored, 14 total [90m0.573s[0m
+Test run [36morg.scholarchain.rag.embedding.EmbeddingTemplatesSpec[0m started
+[91m==> X [0m[91morg.scholarchain.rag.embedding.EmbeddingTemplatesSpec[0m.[91mreal sample: all 368 render, by template, and every document is valid[0m [90m0.026s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/embedding/EmbeddingTemplatesSpec.scala:161
+160:    val digest = Hashing.textHash(docs.map(_._2.document.textHash).mkString("\n"))
+[7m161:    assertEquals(digest, RealSampleDigest)[0m
+162:  }
+values are not the same
+[1m=> Obtained[0m
+sha256:58ba1e1b6900b54bd8bd4ec2ecf2aa8fc9e44ad3a03083c691cb4ef750916168
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-sha256:0000000000000000000000000000000000000000000000000000000000000000[0m
+[92m+sha256:58ba1e1b6900b54bd8bd4ec2ecf2aa8fc9e44ad3a03083c691cb4ef750916168[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.embedding.EmbeddingTemplatesSpec.$init$$$anonfun$6[0m[1m([0m[1mEmbeddingTemplatesSpec.scala[0m:[1m161[0m[1m)[0m
+[32morg.scholarchain.rag.embedding.EmbeddingTemplatesSpec[0m: finished [90m0.152s[0m
+Test run [36morg.scholarchain.rag.embedding.EmbeddingTemplatesSpec[0m finished: [91m1 failed[0m, 0 ignored, 20 total [90m0.152s[0m
+Test run [36morg.scholarchain.rag.embedding.ChunkingSpec[0m started
+[32morg.scholarchain.rag.embedding.ChunkingSpec[0m: finished [90m0.045s[0m
+Test run [36morg.scholarchain.rag.embedding.ChunkingSpec[0m finished: 0 failed, 0 ignored, 7 total [90m0.045s[0m
+[error] Failed: Total 62, Failed 3, Errors 0, Passed 59
+[error] Failed tests:
+[error] 	org.scholarchain.rag.embedding.EmbeddingModelsSpec
+[error] 	org.scholarchain.rag.RetrievalSmokeSpec
+[error] 	org.scholarchain.rag.embedding.EmbeddingTemplatesSpec
+[error] (rag / Test / test) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 5 s, completed Nov 12, 2026, 9:20:40 PM
