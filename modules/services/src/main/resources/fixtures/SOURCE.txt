@@ -1,0 +1,54 @@
+services runtime fixtures: provenance (P10-WO-03, service-engineer, 2026-11-15)
+
+Purpose: the bounded runtime data of the services under human decision D4 ("Services-local
+fixtures"): main-scope in-memory storageApi ports seeded from these files. FixtureGraph and
+MemoryKeyValueStore by org.scholarchain.services.ports.FixtureLoader (rule
+services-fixture-load/1); MemoryVectorIndex and MemoryObjectStore by
+org.scholarchain.services.ports.SemanticFixtures (rule services-semantic-load/1: rag
+TemplateRenderer, local hash embedder at s3Vectors.dimension 256, the storage loader's vector key,
+context document and metadata layout). No live adapter, no services -> storage edge.
+
+Source dataset and version: the frozen Phase 7 Spark sample run
+  run-9e35908d2405e70f02d7e11b7fb56137, snapshot-2026-11-05, graph policy coauthor-v1
+  (producer spark-engineer, P7-WO-02b; provenance chain in
+  modules/storage/src/test/resources/fixtures/SOURCE.txt and
+  modules/rag/src/test/resources/fixtures/SOURCE.txt, which list the same sha256 values).
+
+Input path (copied from, byte for byte, with cp -p on 2026-11-15):
+  modules/storage/src/test/resources/fixtures/p7-wo-02b/run-9e35908d2405e70f02d7e11b7fb56137/
+Output path:
+  modules/services/src/main/resources/fixtures/p7-wo-02b/
+Transformation: none. 17 of the 23 data files of the source folder were copied unchanged: the
+8 graph layouts and 8 loader tables the rag runtime workflow reads (the same 16 rag's runtime
+tests use) and the semantic summaries. Not copied: affiliation-edges, researcher-uncertainty,
+work-topic-links, PUBLISHED_IN and Venue (never read by the rag workflow), and the two manifests.
+
+Check: shasum -a 256 -c of the source list against this folder: 16 of 16 OK, and shasum -a 256
+of the semantic summaries source and copy: equal (2026-11-15). The same values are pinned in
+FixtureLoader.files and SemanticFixtures.file and asserted at load time (a differing file fails
+the load and the services stay not ready) and by PortsSpec ("fixture provenance").
+
+sha256 (source = copy)                                             file                                   rows
+df7dd9c32eb0b64f3bd9314fbeb270b6d8094e1452273b13a2fe1f89f3d73540  neptune/Researcher/part-00000.csv       205
+f68ffa204c1cf7c20fc76f1f7be1eda8d37d9c2c9d3d19a1930b3add2c87ebfc  neptune/Work/part-00000.csv              86
+c589f4469bf830c0bd10a8457da3b90fc448f6147bbb6952f9618e67a5d0c0c0  neptune/Institution/part-00000.csv      239
+5fb68ca7d20b8c873d05bbe1d5700367726712a07b95522a9d1d1d3d94d133f1  neptune/Topic/part-00000.csv            101
+eb1cdc3295292ac254e62797d58633a873757d6947858fde45fdb624d59173c3  neptune/COAUTHORED_WITH/part-00000.csv  360
+797caa1bafebc6dd00978ffd13949f49f01abc6be02d686845bf174f79494e41  neptune/AUTHORED/part-00000.csv         220
+5a6d5a1f3913fc563b12512d9b25f242d91e83b6b4c7fe59c880bea832adcb0b  neptune/AFFILIATED_WITH/part-00000.csv   50
+914106807422667914486a74eb3a12077b8dbe202a9a16af58792590397218ec  neptune/HAS_TOPIC/part-00000.csv        120
+adb827565763f93580dc41a34d5ccf1602c43ed0facffe91c6cb2382600a610c  jsonl/researcher-metrics/part-00000.jsonl     207
+fd4bfcd33dd0429c2992209336bd8e519ed44bd80c0674f46a09a60d46ce18f1  jsonl/researcher-resolution/part-00000.jsonl  205
+c648d43585d9d7b45bed06acaacd96f519ac952a1b5aa84f0cad07be1301d9ed  jsonl/component-membership/part-00000.jsonl   207
+4a93e98954d5ff8e65e6d2395b22875100d9f51a60a15a1594f77e696ea3b75a  jsonl/community-membership/part-00000.jsonl   207
+d70fd945c5a0900f24a0fdef61b0018c38d2c1d1644c8f6d0eef0e139ff378b6  jsonl/bridges/part-00000.jsonl                207
+bf2ba5d5541b46682286c5c7c42eb30f5577c4ecb9a989a99c4ebf5cc131c2f1  jsonl/coreness/part-00000.jsonl               207
+c6a61a2577ba72b3ae238bb137d55da6deeb323612741856e6f6ee0e9d717527  jsonl/path-evidence/part-00000.jsonl            9
+a5b867813d0a9debd6158d78e7301204e3c477566b355576781b4c755e5b3960  jsonl/edge-support/part-00000.jsonl          370
+5b474b7f6efb90d98c1664910a801f6a192ebbb3f1db5f8a38be8d8825fdcd06  jsonl/semantic-summaries/part-00000.jsonl    368
+
+Rows: CSV rows exclude the header line; JSON-lines rows are non-blank lines (counted on
+2026-11-15 and re-checked by PortsSpec against the loaders' own counters). Bounds enforced by
+the loaders: at most 1 MiB and 5,000 rows per file. Load counters (2026-11-15): 631 nodes,
+750 relationships, 1,619 key-value items plus the active run pointer, 368 semantic summaries
+(368 vectors, 368 context objects).

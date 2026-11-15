@@ -1,0 +1,23 @@
+23c23
+< e34a1fad0ab15fb4f4e17655b88aa5a5ee50a1fc0d1b7da1daa16696568ba1f9  src/main/scala/org/scholarchain/services/ServiceComposition.scala
+---
+> 5fac58fe2ddcb66ab78506bc2ad6f7bc9437d3812f1be4b48249f6a99844efb1  src/main/scala/org/scholarchain/services/ServiceComposition.scala
+30c30
+< 4c03db5a7d4d1874478c8033a1c81ef66068a98b7b813ad8e7a16a9bb9c0af81  src/main/scala/org/scholarchain/services/app/QueryService.scala
+---
+> dff2bff421e2fcd471568141f2b8ba2538ec95c6ca8697fa109772e302dc1753  src/main/scala/org/scholarchain/services/app/QueryService.scala
+35c35
+< 31bec549730b978d10e63e645dc77f4b5c168ccfa3f49ca7d5d720fcde5d5ef8  src/main/scala/org/scholarchain/services/http/HttpHost.scala
+---
+> acae8db477fcf445b335c45aa751addfdbfcde49a7060980692f75d6155139a4  src/main/scala/org/scholarchain/services/http/HttpHost.scala
+41c41
+< 8b400a5daf10faa563476cbc56cfc31d627d2dbf530d4e1ebe86eee8cbc6baaf  src/main/scala/org/scholarchain/services/ports/MemoryKeyValueStore.scala
+---
+> 7ffa4ddd02de80b21d8570cac562413d70c0ddff29b44d899cdbb3dbbf351a75  src/main/scala/org/scholarchain/services/ports/MemoryKeyValueStore.scala
+71,72c71,73
+< d79dbaf343824f20fc48d76bddc7cc6d04e283633ed30fdf7baef66c60d3cdd8  src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala
+< f03088de5417fc9e137a3ed7cb190a71cb4364f41139e914cc68cbaf41c73e8e  src/test/scala/org/scholarchain/services/TestKit.scala
+---
+> b15d9c5b1bb5cc11c1369d341e099e2ee44685e4ab780c572b86eb3016880f5f  src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala
+> c4df18d0415826d5f90d55d7365b0ba78f69ab88c50cccd9d6d5dc1618a92982  src/test/scala/org/scholarchain/services/ReviewRound4Spec.scala
+> a5f552393450f5c6331111b15a730a338f44a8ecdd3e2e19f7b251efc360ba53  src/test/scala/org/scholarchain/services/TestKit.scala

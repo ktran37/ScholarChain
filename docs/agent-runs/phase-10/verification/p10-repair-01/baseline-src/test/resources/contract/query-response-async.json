@@ -1,0 +1,7 @@
+{
+  "queryId": "qry-17947440000010b7f8aaa6f897ef8",
+  "mode": "asynchronous",
+  "jobId": "job-17947440000010b7f8aaa6f897ef8",
+  "status": "QUEUED",
+  "statusUrl": "/v1/jobs/job-17947440000010b7f8aaa6f897ef8"
+}

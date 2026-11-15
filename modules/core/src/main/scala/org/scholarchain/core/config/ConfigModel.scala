@@ -265,22 +265,39 @@ object OperationsConfig {
 }
 
 /** References to entries in AWS Secrets Manager: an entry name or an entry ARN, never the stored
-  * value. Both are optional.
+  * value. All three are optional, with the typed default `None` ("not configured").
   *
-  * A reference is a name, not a value, so the accepted character set (`A-Za-z0-9/_+=.@-`, or an
-  * ARN) cannot tell a name from a pasted credential; it only keeps obviously wrong text out. A
-  * reference still names infrastructure (an ARN carries the account ID), so `toString` prints
-  * `<set>` or `<unset>` instead of the reference: a logged configuration never shows one. The
-  * references stay readable through the fields, and equality is unchanged.
+  *   - `modelEndpointSecretId`: the model endpoint credentials.
+  *   - `openSearchSecretId`: the optional OpenSearch credentials.
+  *   - `apiTokenSecretId` (added in place to `config-v1` by P10-WO-01; environment variable
+  *     `SCHOLARCHAIN_SECRETS_API_TOKEN_SECRET_ID`): the entry that holds the REST API bearer token
+  *     the services module compares `Authorization: Bearer <token>` against. Core only carries the
+  *     reference; reading the entry is the deployed runtime's job. `None` means no reference is
+  *     configured; a deployment that serves the authenticated `/v1` routes from Secrets Manager
+  *     must set it, and the consumer refuses to start those routes without it (never a substitute
+  *     token).
+  *
+  * Every reference gets the same rule: when set, it is non-empty and is either a name of 1 to 512
+  * characters of `A-Za-z0-9/_+=.@-` or a Secrets Manager ARN
+  * `arn:<aws partition>:secretsmanager:<region>:<12-digit account>:secret:<name>`. That character
+  * set excludes whitespace, `:` outside an ARN, quotes, braces, `%`, `&`, `,` and `;`, so header
+  * forms (`Bearer ...`), `key:value` and `key=value&...` pairs, JSON, PEM headers and URLs are
+  * rejected. It cannot tell a name from a pasted credential that uses only those characters; it
+  * only keeps obviously wrong text out. A reference still names infrastructure (an ARN carries the
+  * account ID), so `toString` prints `<set>` or `<unset>` instead of the reference: a logged
+  * configuration never shows one. The references stay readable through the fields, and equality is
+  * unchanged.
   */
 final case class SecretsConfig(
     modelEndpointSecretId: Option[String] = None,
-    openSearchSecretId: Option[String] = None
+    openSearchSecretId: Option[String] = None,
+    apiTokenSecretId: Option[String] = None
 ) {
   override def toString: String = {
     def shown(reference: Option[String]): String = if (reference.isDefined) "<set>" else "<unset>"
     s"SecretsConfig(modelEndpointSecretId=${shown(modelEndpointSecretId)}, " +
-      s"openSearchSecretId=${shown(openSearchSecretId)})"
+      s"openSearchSecretId=${shown(openSearchSecretId)}, " +
+      s"apiTokenSecretId=${shown(apiTokenSecretId)})"
   }
 }
 
@@ -295,6 +312,7 @@ object SecretsConfig {
   * and `s3Vectors.distanceMetric`. Every new value is optional, so every `config-v1` document that
   * loaded before still loads, to the same values plus `None` for the new ones. An absent value is
   * "not configured", never a default: the consumer that needs it refuses to run without it.
+  * P10-WO-01 added `secrets.apiTokenSecretId` the same way (optional, `None` when absent).
   */
 final case class ScholarChainConfig(
     schemaVersion: String,

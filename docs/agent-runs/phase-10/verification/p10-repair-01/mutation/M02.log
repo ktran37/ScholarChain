@@ -1,0 +1,21 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 2 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.ResilienceSpec[0m started
+[91m==> X [0m[91morg.scholarchain.services.ResilienceSpec[0m.[91mfinding 1: readiness is false while a breaker refuses calls; a lost trial is reclaimed[0m [90m0.005s[0m munit.FailException: modules/services/src/test/scala/org/scholarchain/services/ResilienceSpec.scala:286 HALF_OPEN with its one trial in flight refuses every other call
+285:      assert(b.acquire(), "the trial")
+[7m286:      assert(!ops.ready, "HALF_OPEN with its one trial in flight refuses every other call")[0m
+287:      assert(!b.acquire())
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.ResilienceSpec.$init$$$anonfun$12[0m[1m([0m[1mResilienceSpec.scala[0m:[1m286[0m[1m)[0m
+[32morg.scholarchain.services.ResilienceSpec[0m: finished [90m5.548s[0m
+Test run [36morg.scholarchain.services.ResilienceSpec[0m finished: [91m1 failed[0m, 0 ignored, 15 total [90m5.553s[0m
+[error] Failed: Total 15, Failed 1, Errors 0, Passed 14
+[error] Failed tests:
+[error] 	org.scholarchain.services.ResilienceSpec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 8 s, completed Nov 15, 2026, 11:28:10 AM

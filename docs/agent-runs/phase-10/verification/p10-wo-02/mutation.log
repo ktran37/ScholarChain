@@ -1,0 +1,74 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 3 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/storage-api/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.storage.api.QueryRuntimeTablesSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.api.QueryRuntimeTablesSpec[0m.[91mruntime tables are defined, accepted by TableNames, and kept out of the config-v1 set[0m [90m0.014s[0m munit.FailException: modules/storage-api/src/test/scala/org/scholarchain/storage/api/QueryRuntimeTablesSpec.scala:33 invalid request: IdempotencyKey is not a logical table
+32:
+[7m33:  private def ok[A](x: Either[StorageError, A]): A = x.fold(e => fail(e.message), identity)[0m
+34:
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.api.QueryRuntimeTablesSpec.ok$$anonfun$1[0m[1m([0m[1mQueryRuntimeTablesSpec.scala[0m:[1m33[0m[1m)[0m
+[90m    at [0m[90mscala.util.Either.fold[0m[90m([0m[90mEither.scala[0m:[90m198[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.api.QueryRuntimeTablesSpec.ok[0m[1m([0m[1mQueryRuntimeTablesSpec.scala[0m:[1m33[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.api.QueryRuntimeTablesSpec.$init$$$anonfun$2[0m[1m([0m[1mQueryRuntimeTablesSpec.scala[0m:[1m88[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.api.QueryRuntimeTablesSpec[0m.[91mJobState: the exact transition table; terminal states have no way out[0m [90m0.005s[0m munit.ComparisonFailException: modules/storage-api/src/test/scala/org/scholarchain/storage/api/QueryRuntimeTablesSpec.scala:172
+171:        s"$from->$to"
+[7m172:      )[0m
+173:    assertEquals(Terminal, Set(SUCCEEDED, FAILED, TIMED_OUT, CANCELLED))
+SUCCEEDED->RUNNING
+[1m=> Obtained[0m
+true
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-false[0m
+[92m+true[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.api.QueryRuntimeTablesSpec.$init$$$anonfun$5$$anonfun$1$$anonfun$1[0m[1m([0m[1mQueryRuntimeTablesSpec.scala[0m:[1m172[0m[1m)[0m
+[90m    at [0m[90mscala.collection.ArrayOps$.foreach$extension[0m[90m([0m[90mArrayOps.scala[0m:[90m1324[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.api.QueryRuntimeTablesSpec.$init$$$anonfun$5$$anonfun$1[0m[1m([0m[1mQueryRuntimeTablesSpec.scala[0m:[1m167[0m[1m)[0m
+[90m    at [0m[90mscala.collection.ArrayOps$.foreach$extension[0m[90m([0m[90mArrayOps.scala[0m:[90m1324[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.api.QueryRuntimeTablesSpec.$init$$$anonfun$5[0m[1m([0m[1mQueryRuntimeTablesSpec.scala[0m:[1m167[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.api.QueryRuntimeTablesSpec[0m.[91mdecide: absent, replay on the same digest, conflict on another, expired not purged[0m [90m0.004s[0m munit.ComparisonFailException: modules/storage-api/src/test/scala/org/scholarchain/storage/api/QueryRuntimeTablesSpec.scala:482
+481:      Right(IdempotencyDecision.ExpiredNotPurged(idem()))
+[7m482:    )[0m
+483:    assertEquals(
+values are not the same
+[1m=> Obtained[0m
+Right(
+  value = Replay(
+    stored = IdempotencyRecord(
+      routeId = "query.v1",
+      principal = "api-client",
+      clientKey = "6f1d6c2e-8a51-4c8e-9b0e-1c2d3e4f5a6b",
+      requestDigest = "sha256:e27555d6123fd54bb7538fe8d77780f4e8be2af75f153e7f92553f5b4f707696",
+      mode = ASYNC(),
+      queryId = "qry-0001731664800000abcdef0123456789",
+      sessionId = "session-1",
+      jobId = Some(
+        value = "job-01JCX9ABCDEF"
+      ),
+      createdAt = 2026-11-15T10:00:00Z,
+      expiresAt = 1794740400
+    )
+  )
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+ Right(
+[91m-  value = ExpiredNotPurged([0m
+[92m+  value = Replay([0m
+     stored = IdempotencyRecord(
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.api.QueryRuntimeTablesSpec.$init$$$anonfun$16[0m[1m([0m[1mQueryRuntimeTablesSpec.scala[0m:[1m482[0m[1m)[0m
+[32morg.scholarchain.storage.api.QueryRuntimeTablesSpec[0m: finished [90m0.112s[0m
+Test run [36morg.scholarchain.storage.api.QueryRuntimeTablesSpec[0m finished: [91m3 failed[0m, 0 ignored, 18 total [90m0.119s[0m
+[error] Failed: Total 18, Failed 3, Errors 0, Passed 15
+[error] Failed tests:
+[error] 	org.scholarchain.storage.api.QueryRuntimeTablesSpec
+[error] (storageApi / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 3 s, completed Nov 15, 2026, 8:58:23 AM
+EXIT=1

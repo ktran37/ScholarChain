@@ -1,0 +1,24 @@
+# M17 F4 pending outcome says used up
+# file src/main/scala/org/scholarchain/services/app/QueryService.scala
+# spec JobLifecycleSpec test 'finding 2: a refused terminal write is reconciled'
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.JobLifecycleSpec[0m started
+[91m==> X [0m[91morg.scholarchain.services.JobLifecycleSpec[0m.[91mfinding 2: a refused terminal write is reconciled; the sync caller gets a typed 5xx; a same-key retry replays the answer[0m [90m0.73s[0m munit.FailException: modules/services/src/test/scala/org/scholarchain/services/JobLifecycleSpec.scala:66 {"error":"DOWNSTREAM_FAILURE","message":"the job store failed; this Idempotency-Key is used up: retry with a new Idempotency-Key","traceId":"trace-9bf8feefc9389bbe8ae86328a6679682","requestId":"req-983102b11483c965b069997389b6d6e5","retryable":true}
+65:      // the outcome is not recorded yet: the message says the SAME key returns it (not "new key")
+[7m66:      assert(r.json("message").str.endsWith(QueryService.OutcomePendingSuffix), r.body)[0m
+67:      assert(waitFor(10000)(jobs(s).exists(_.state == JobState.SUCCEEDED)), jobs(s).toString)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.JobLifecycleSpec.$init$$$anonfun$1[0m[1m([0m[1mJobLifecycleSpec.scala[0m:[1m66[0m[1m)[0m
+[32morg.scholarchain.services.JobLifecycleSpec[0m: finished [90m5.025s[0m
+Test run [36morg.scholarchain.services.JobLifecycleSpec[0m finished: [91m1 failed[0m, 0 ignored, 9 total [90m5.031s[0m
+[error] Failed: Total 9, Failed 1, Errors 0, Passed 8
+[error] Failed tests:
+[error] 	org.scholarchain.services.JobLifecycleSpec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 8 s, completed Nov 15, 2026, 12:44:02 PM

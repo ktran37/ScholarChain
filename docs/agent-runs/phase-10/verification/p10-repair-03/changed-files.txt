@@ -1,0 +1,15 @@
+src/main/scala/org/scholarchain/services/Main.scala
+src/main/scala/org/scholarchain/services/ServiceComposition.scala
+src/main/scala/org/scholarchain/services/api/Routes.scala
+src/main/scala/org/scholarchain/services/app/GraphExplorer.scala
+src/main/scala/org/scholarchain/services/app/JobStore.scala
+src/main/scala/org/scholarchain/services/app/QueryService.scala
+src/main/scala/org/scholarchain/services/app/ReadServices.scala
+src/main/scala/org/scholarchain/services/app/ServiceSettings.scala
+src/main/scala/org/scholarchain/services/auth/Auth.scala
+src/main/scala/org/scholarchain/services/http/HttpHost.scala
+src/main/scala/org/scholarchain/services/http/HttpTypes.scala
+src/main/scala/org/scholarchain/services/http/Router.scala
+src/main/scala/org/scholarchain/services/ports/MemoryKeyValueStore.scala
+src/test/scala/org/scholarchain/services/HardeningSpec.scala
+src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala

@@ -47,6 +47,7 @@ class ConfigSchemaSpec extends FunSuite {
       Set(
         "secrets.modelEndpointSecretId",
         "secrets.openSearchSecretId",
+        "secrets.apiTokenSecretId",
         "storage.reportsBucket",
         "storage.logsBucket",
         "neptune.loaderRoleArn",

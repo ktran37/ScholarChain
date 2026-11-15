@@ -1,0 +1,80 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 2 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.OperationsSpec[0m started
+[91m==> X [0m[91morg.scholarchain.services.OperationsSpec[0m.[91mhealth and readiness distinction: live while loading, ready only once the runtime data is loaded[0m [90m0.219s[0m munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/OperationsSpec.scala:51
+50:      val notReady = s.get("/readyz", token = None)
+[7m51:      assertEquals(notReady.status, 503, notReady.body)[0m
+52:      assertEquals(notReady.json("status").str, "NOT_READY")
+{"status":"READY","checks":[{"name":"runtime-data","ok":true},{"name":"token-source","ok":true},{"name":"workers","ok":true},{"name":"breaker-graph","ok":true},{"name":"breaker-key-value","ok":true},{"name":"breaker-semantic","ok":true}]}
+[1m=> Obtained[0m
+200
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-503[0m
+[92m+200[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.OperationsSpec.$init$$$anonfun$1[0m[1m([0m[1mOperationsSpec.scala[0m:[1m51[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.services.OperationsSpec[0m.[91ma fixture that fails verification keeps the service live but not ready[0m [90m0.007s[0m munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/OperationsSpec.scala:88
+87:      assertEquals(s.get("/healthz", token = None).status, 200)
+[7m88:      assertEquals(s.get("/readyz", token = None).status, 503)[0m
+89:      assertErrorShape(s.get(s"/v1/graph/nodes/$Bryant"), 503, "NOT_READY")
+values are not the same
+[1m=> Obtained[0m
+200
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-503[0m
+[92m+200[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.OperationsSpec.$init$$$anonfun$2[0m[1m([0m[1mOperationsSpec.scala[0m:[1m88[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.services.OperationsSpec[0m.[91mmetrics: authenticated, counters by route ID and status only, no IDs or config values[0m [90m0.29s[0m munit.FailException: modules/services/src/test/scala/org/scholarchain/services/OperationsSpec.scala:130
+129:        body
+[7m130:      )[0m
+131:      assert(body.contains("scholarchain_workflow_capacity"))
+# HELP scholarchain_http_requests_total HTTP requests by route and status.
+# TYPE scholarchain_http_requests_total counter
+scholarchain_http_requests_total{route="jobs.get.v1",status="200"} 1
+scholarchain_http_requests_total{route="query.v1",status="200"} 1
+# HELP scholarchain_http_request_duration_ms_sum Summed request latency by route.
+# TYPE scholarchain_http_request_duration_ms_sum counter
+scholarchain_http_request_duration_ms_sum{route="evidence.get.v1"} 1
+scholarchain_http_request_duration_ms_sum{route="jobs.get.v1"} 1
+scholarchain_http_request_duration_ms_sum{route="query.v1"} 143
+# HELP scholarchain_workflows_running Workflows running now.
+# TYPE scholarchain_workflows_running gauge
+scholarchain_workflows_running 0
+# HELP scholarchain_workflows_queued Admitted workflows waiting for a worker.
+# TYPE scholarchain_workflows_queued gauge
+scholarchain_workflows_queued 0
+# HELP scholarchain_workflow_capacity Workers plus queue capacity.
+# TYPE scholarchain_workflow_capacity gauge
+scholarchain_workflow_capacity 36
+# HELP scholarchain_circuit_open 1 when the downstream breaker is open.
+# TYPE scholarchain_circuit_open gauge
+scholarchain_circuit_open{dependency="graph"} 0
+scholarchain_circuit_open{dependency="key-value"} 0
+scholarchain_circuit_open{dependency="semantic"} 0
+# HELP scholarchain_circuit_openings_total Times the downstream breaker opened.
+# TYPE scholarchain_circuit_openings_total counter
+scholarchain_circuit_openings_total{dependency="graph"} 0
+scholarchain_circuit_openings_total{dependency="key-value"} 0
+scholarchain_circuit_openings_total{dependency="semantic"} 0
+# HELP scholarchain_store_items Items held by the in-memory runtime tables (logical IDs).
+# TYPE scholarchain_store_items gauge
+scholarchain_store_items{table="EvidenceBundle"} 1
+scholarchain_store_items{table="IdempotencyKey"} 0
+scholarchain_store_items{table="QueryJob"} 1
+scholarchain_store_items{table="QuerySession"} 1
+
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.OperationsSpec.$init$$$anonfun$4[0m[1m([0m[1mOperationsSpec.scala[0m:[1m130[0m[1m)[0m
+[32morg.scholarchain.services.OperationsSpec[0m: finished [90m0.965s[0m
+Test run [36morg.scholarchain.services.OperationsSpec[0m finished: [91m3 failed[0m, 0 ignored, 4 total [90m0.97s[0m
+[error] Failed: Total 4, Failed 3, Errors 0, Passed 1
+[error] Failed tests:
+[error] 	org.scholarchain.services.OperationsSpec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 4 s, completed Nov 15, 2026, 10:20:11 AM

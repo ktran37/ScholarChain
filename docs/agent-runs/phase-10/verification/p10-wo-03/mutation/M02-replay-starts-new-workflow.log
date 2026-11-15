@@ -1,0 +1,41 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 2 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.QueryApiSpec[0m started
+[91m==> X [0m[91morg.scholarchain.services.QueryApiSpec[0m.[91midempotent repeated request: same key and body replays the first answer, workflow runs once[0m [90m0.126s[0m munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/QueryApiSpec.scala:216
+215:      assertEquals(second.status, 200, second.body)
+[7m216:      assertEquals(second.header("idempotency-replayed"), Some("true"))[0m
+217:      assertEquals(second.body, first.body)
+values are not the same
+[1m=> Obtained[0m
+None
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Some([0m
+[91m-  value = "true"[0m
+[91m-)[0m
+[92m+None[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.QueryApiSpec.$init$$$anonfun$8[0m[1m([0m[1mQueryApiSpec.scala[0m:[1m216[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.services.QueryApiSpec[0m.[91midempotent asynchronous request: the replay returns the same job; concurrent duplicates make one job[0m [90m0.094s[0m munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/QueryApiSpec.scala:259
+258:      val jobIds = rs.map(_.json("jobId").str).distinct
+[7m259:      assertEquals(jobIds.size, 1, rs.map(_.body).toString)[0m
+260:      assertEquals(s.awaitJob(jobIds.head)("state").str, "SUCCEEDED")
+Vector({"queryId":"qry-17947595968082b359ca354401fd8","mode":"asynchronous","jobId":"job-17947595968082b359ca354401fd8","status":"QUEUED","statusUrl":"/v1/jobs/job-17947595968082b359ca354401fd8"}, {"queryId":"qry-1794759596803254ae4573e1159dc","mode":"asynchronous","jobId":"job-1794759596803254ae4573e1159dc","status":"QUEUED","statusUrl":"/v1/jobs/job-1794759596803254ae4573e1159dc"}, {"queryId":"qry-17947595968064104c5406d2ecd1f","mode":"asynchronous","jobId":"job-17947595968064104c5406d2ecd1f","status":"QUEUED","statusUrl":"/v1/jobs/job-17947595968064104c5406d2ecd1f"}, {"queryId":"qry-1794759596807055f2303d8ce91f4","mode":"asynchronous","jobId":"job-1794759596807055f2303d8ce91f4","status":"QUEUED","statusUrl":"/v1/jobs/job-1794759596807055f2303d8ce91f4"})
+[1m=> Obtained[0m
+4
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-1[0m
+[92m+4[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.QueryApiSpec.$init$$$anonfun$9[0m[1m([0m[1mQueryApiSpec.scala[0m:[1m259[0m[1m)[0m
+[32morg.scholarchain.services.QueryApiSpec[0m: finished [90m2.417s[0m
+Test run [36morg.scholarchain.services.QueryApiSpec[0m finished: [91m2 failed[0m, 0 ignored, 11 total [90m2.421s[0m
+[error] Failed: Total 11, Failed 2, Errors 0, Passed 9
+[error] Failed tests:
+[error] 	org.scholarchain.services.QueryApiSpec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 6 s, completed Nov 15, 2026, 10:19:57 AM

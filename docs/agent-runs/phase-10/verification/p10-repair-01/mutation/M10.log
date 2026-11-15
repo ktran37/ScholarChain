@@ -1,0 +1,27 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 2 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.CapacitySpec[0m started
+[91m==> X [0m[91morg.scholarchain.services.CapacitySpec[0m.[91mfinding 5: with every HTTP worker busy and the queue full, probes answer at once and API requests get 503 SERVER_BUSY[0m [90m0.053s[0m munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/CapacitySpec.scala:104
+103:      assert(waitFor(10000)(host.workActive == 2 && host.workQueued == 2))
+[7m104:      assertEquals(inSlow.get, 2)[0m
+105:      val t0 = System.nanoTime()
+values are not the same
+[1m=> Obtained[0m
+0
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-2[0m
+[92m+0[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.CapacitySpec.$init$$$anonfun$1[0m[1m([0m[1mCapacitySpec.scala[0m:[1m104[0m[1m)[0m
+[32morg.scholarchain.services.CapacitySpec[0m: finished [90m0.88s[0m
+Test run [36morg.scholarchain.services.CapacitySpec[0m finished: [91m1 failed[0m, 0 ignored, 6 total [90m0.884s[0m
+[error] Failed: Total 6, Failed 1, Errors 0, Passed 5
+[error] Failed tests:
+[error] 	org.scholarchain.services.CapacitySpec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 4 s, completed Nov 15, 2026, 11:30:00 AM

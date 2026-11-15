@@ -1,0 +1,49 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+Test run [36morg.scholarchain.services.JobLifecycleSpec[0m started
+[32morg.scholarchain.services.JobLifecycleSpec[0m: finished [90m5.202s[0m
+Test run [36morg.scholarchain.services.JobLifecycleSpec[0m finished: 0 failed, 0 ignored, 9 total [90m5.207s[0m
+Test run [36morg.scholarchain.services.ContractExamplesSpec[0m started
+[32morg.scholarchain.services.ContractExamplesSpec[0m: finished [90m0.187s[0m
+Test run [36morg.scholarchain.services.ContractExamplesSpec[0m finished: 0 failed, 0 ignored, 3 total [90m0.187s[0m
+Test run [36morg.scholarchain.services.PortsSpec[0m started
+[32morg.scholarchain.services.PortsSpec[0m: finished [90m0.248s[0m
+Test run [36morg.scholarchain.services.PortsSpec[0m finished: 0 failed, 0 ignored, 8 total [90m0.248s[0m
+Test run [36morg.scholarchain.services.AuthSpec[0m started
+[32morg.scholarchain.services.AuthSpec[0m: finished [90m0.378s[0m
+Test run [36morg.scholarchain.services.AuthSpec[0m finished: 0 failed, 0 ignored, 7 total [90m0.378s[0m
+Test run [36morg.scholarchain.services.ResilienceSpec[0m started
+[32morg.scholarchain.services.ResilienceSpec[0m: finished [90m4.648s[0m
+Test run [36morg.scholarchain.services.ResilienceSpec[0m finished: 0 failed, 0 ignored, 15 total [90m4.649s[0m
+Test run [36morg.scholarchain.services.OperationsSpec[0m started
+[32morg.scholarchain.services.OperationsSpec[0m: finished [90m0.295s[0m
+Test run [36morg.scholarchain.services.OperationsSpec[0m finished: 0 failed, 0 ignored, 4 total [90m0.295s[0m
+Test run [36morg.scholarchain.services.LifecycleSpec[0m started
+[32morg.scholarchain.services.LifecycleSpec[0m: finished [90m0.275s[0m
+Test run [36morg.scholarchain.services.LifecycleSpec[0m finished: 0 failed, 0 ignored, 3 total [90m0.276s[0m
+Test run [36morg.scholarchain.services.QueryApiSpec[0m started
+[32morg.scholarchain.services.QueryApiSpec[0m: finished [90m1.373s[0m
+Test run [36morg.scholarchain.services.QueryApiSpec[0m finished: 0 failed, 0 ignored, 11 total [90m1.373s[0m
+Test run [36morg.scholarchain.services.GraphApiSpec[0m started
+[91m==> X [0m[91morg.scholarchain.services.GraphApiSpec[0m.[91mfinding 10: a cursor offset near Int.MaxValue gives an empty last page, never a negative cursor[0m [90m0.002s[0m ujson.Value$InvalidData: Expected ujson.Str (data: null)
+[90m    at [0m[90mujson.Value$InvalidData$.apply[0m[90m([0m[90mValue.scala[0m:[90m202[0m[90m)[0m
+[90m    at [0m[90mujson.Value.str[0m[90m([0m[90mValue.scala[0m:[90m19[0m[90m)[0m
+[90m    at [0m[90mujson.Value.str$[0m[90m([0m[90mValue.scala[0m:[90m9[0m[90m)[0m
+[90m    at [0m[90mujson.Null$.str[0m[90m([0m[90mValue.scala[0m:[90m259[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.GraphApiSpec.$init$$$anonfun$6[0m[1m([0m[1mGraphApiSpec.scala[0m:[1m144[0m[1m)[0m
+[32morg.scholarchain.services.GraphApiSpec[0m: finished [90m0.102s[0m
+Test run [36morg.scholarchain.services.GraphApiSpec[0m finished: [91m1 failed[0m, 0 ignored, 6 total [90m0.102s[0m
+Test run [36morg.scholarchain.services.UnitSpec[0m started
+[32morg.scholarchain.services.UnitSpec[0m: finished [90m0.078s[0m
+Test run [36morg.scholarchain.services.UnitSpec[0m finished: 0 failed, 0 ignored, 8 total [90m0.078s[0m
+Test run [36morg.scholarchain.services.CapacitySpec[0m started
+[32morg.scholarchain.services.CapacitySpec[0m: finished [90m0.235s[0m
+Test run [36morg.scholarchain.services.CapacitySpec[0m finished: 0 failed, 0 ignored, 6 total [90m0.235s[0m
+[error] Failed: Total 80, Failed 1, Errors 0, Passed 79
+[error] Failed tests:
+[error] 	org.scholarchain.services.GraphApiSpec
+[error] (services / Test / test) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 14 s, completed Nov 15, 2026, 11:25:04 AM

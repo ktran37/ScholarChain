@@ -1,0 +1,39 @@
+# M26 R3-3 sync-timeout pending says same key
+# file src/main/scala/org/scholarchain/services/app/QueryService.scala sha256 4c03db5a7d4d1874478c8033a1c81ef66068a98b7b813ad8e7a16a9bb9c0af81
+# spec ReviewRound3Spec test 'R3-3: a sync timeout whose TIMED_OUT write'
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 5 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/test-classes ...
+[warn] -- Deprecation Warning: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:246:90 
+[warn] 246 |      Startup.probeListener(env("SCHOLARCHAIN_SERVICES_PROBE_PORT" -> "8080"), 8080).left.get
+[warn]     |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[warn]     |method get in class LeftProjection is deprecated since 2.13.0: use `Either.swap.getOrElse` instead
+[warn] -- Deprecation Warning: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:284:28 
+[warn] 284 |      noStackTrace(out.left.get)
+[warn]     |                   ^^^^^^^^^^^^
+[warn]     |method get in class LeftProjection is deprecated since 2.13.0: use `Either.swap.getOrElse` instead
+[warn] -- Deprecation Warning: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:306:28 
+[warn] 306 |      noStackTrace(out.left.get)
+[warn]     |                   ^^^^^^^^^^^^
+[warn]     |method get in class LeftProjection is deprecated since 2.13.0: use `Either.swap.getOrElse` instead
+[warn] three warnings found
+[info] done compiling
+Test run [36morg.scholarchain.services.ReviewRound3Spec[0m started
+[91m==> X [0m[91morg.scholarchain.services.ReviewRound3Spec[0m.[91mR3-3: a sync timeout whose TIMED_OUT write is still reconciling says a retry needs a new Idempotency-Key; unkeyed keeps its message[0m [90m1.059s[0m munit.FailException: modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:110 {"error":"WORKFLOW_TIMEOUT","message":"the workflow did not finish within its deadline; the outcome is still being recorded: a retry with the same Idempotency-Key returns it once recorded","traceId":"trace-6e206fe138fec102bb27cf2793f111b2","requestId":"req-bb34138dec7ef2db9b94cc2f823d4cd7","retryable":true}
+109:      assertErrorShape(r, 504, "WORKFLOW_TIMEOUT")
+[7m110:      assert(r.json("message").str.endsWith(QueryService.KeyUsedUpSuffix), r.body)[0m
+111:      assert(!r.json("message").str.contains(QueryService.OutcomePendingSuffix), r.body)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.ReviewRound3Spec.$init$$$anonfun$1[0m[1m([0m[1mReviewRound3Spec.scala[0m:[1m110[0m[1m)[0m
+[32morg.scholarchain.services.ReviewRound3Spec[0m: finished [90m3.144s[0m
+Test run [36morg.scholarchain.services.ReviewRound3Spec[0m finished: [91m1 failed[0m, 0 ignored, 13 total [90m3.148s[0m
+[error] Failed: Total 13, Failed 1, Errors 0, Passed 12
+[error] Failed tests:
+[error] 	org.scholarchain.services.ReviewRound3Spec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 8 s, completed Nov 15, 2026, 2:19:59 PM

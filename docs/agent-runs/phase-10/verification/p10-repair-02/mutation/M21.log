@@ -1,0 +1,30 @@
+# M21 LOW9 cancelled timers stay queued
+# file src/main/scala/org/scholarchain/services/app/WorkflowRunner.scala
+# spec HardeningSpec test 'LOW 9: a slow reconcile'
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.HardeningSpec[0m started
+[91m==> X [0m[91morg.scholarchain.services.HardeningSpec[0m.[91mLOW 9: a slow reconcile never delays a deadline; cancelled timers leave the queue[0m [90m0.076s[0m munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/HardeningSpec.scala:621
+620:      many.foreach(_.cancel(false))
+[7m621:      assertEquals(runner.timersWaiting, 0, "remove on cancel")[0m
+622:    } finally { hold.countDown(); runner.shutdown() }
+remove on cancel
+[1m=> Obtained[0m
+500
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-0[0m
+[92m+500[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.HardeningSpec.$init$$$anonfun$16[0m[1m([0m[1mHardeningSpec.scala[0m:[1m621[0m[1m)[0m
+[32morg.scholarchain.services.HardeningSpec[0m: finished [90m9.014s[0m
+Test run [36morg.scholarchain.services.HardeningSpec[0m finished: [91m1 failed[0m, 0 ignored, 20 total [90m9.019s[0m
+[error] Failed: Total 20, Failed 1, Errors 0, Passed 19
+[error] Failed tests:
+[error] 	org.scholarchain.services.HardeningSpec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 11 s, completed Nov 15, 2026, 12:45:01 PM

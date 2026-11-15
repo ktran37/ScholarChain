@@ -1,0 +1,44 @@
+22,24c22,24
+< 6f7ccdf4365e3e5796cb9be11c6886429a40506f073f1e537c39d6002ce909df  src/main/scala/org/scholarchain/services/Main.scala
+< 3f704b89925593c1c21f69b946f8fc0d4dedb63642df67fe6a8c6c3b47512295  src/main/scala/org/scholarchain/services/ServiceComposition.scala
+< 62a0ff5c2978e7709a8941eef114da6ed3e4bd401fa135055fbac57048de4dee  src/main/scala/org/scholarchain/services/api/Routes.scala
+---
+> a88087c29cd713ba26772b87a04162dc5cf6a76a223065883e1c892bf83f9ec5  src/main/scala/org/scholarchain/services/Main.scala
+> e34a1fad0ab15fb4f4e17655b88aa5a5ee50a1fc0d1b7da1daa16696568ba1f9  src/main/scala/org/scholarchain/services/ServiceComposition.scala
+> 6a1df303f5701e64f5d9e64a4fe4f4649cbded5675c7ac27c6de25bc24d0cf03  src/main/scala/org/scholarchain/services/api/Routes.scala
+26,27c26,27
+< 0679d5ae161c4152a342f2835e8961603c3ce65faed004a1bf7e3bcd64292c33  src/main/scala/org/scholarchain/services/app/GraphExplorer.scala
+< 6ef74f36e58f521154b9504549f8f626d5136acfd3b49f37c2c50f88a9adcdd2  src/main/scala/org/scholarchain/services/app/JobStore.scala
+---
+> 520189fe880552b0ec54b0e86beae3867774d825aa7c22e9760e6c0a809351d0  src/main/scala/org/scholarchain/services/app/GraphExplorer.scala
+> 7307e051b11a70cbc9269c4f165a9f7784c94f785c82280ec06ca983e4c24276  src/main/scala/org/scholarchain/services/app/JobStore.scala
+30,32c30,32
+< aae9d54379362a3a8303a7832d2e07ddf4102f7f73c155f4b94e4361b0a36100  src/main/scala/org/scholarchain/services/app/QueryService.scala
+< d201fe915dd15bfae35c925bdc2e81c6bce010877df851592205093e3dc5cc92  src/main/scala/org/scholarchain/services/app/ReadServices.scala
+< 22c1b924fce2c4f59c2c42a664971c3df05cd212546e27cfb8fe97f8dddd45bd  src/main/scala/org/scholarchain/services/app/ServiceSettings.scala
+---
+> 4c03db5a7d4d1874478c8033a1c81ef66068a98b7b813ad8e7a16a9bb9c0af81  src/main/scala/org/scholarchain/services/app/QueryService.scala
+> 6e7019d49253e3247afb11d005147d79503df16c8f80d79d4bd03e71af609734  src/main/scala/org/scholarchain/services/app/ReadServices.scala
+> 615cdfb1d46ce0e03004143be3567f84710f8e3912682cbda8b40ef0aa100c7e  src/main/scala/org/scholarchain/services/app/ServiceSettings.scala
+34,36c34,36
+< 1af351431d694215b045524c5f2ccefe7f3e49e86bc2501485e6f801000f3e4d  src/main/scala/org/scholarchain/services/auth/Auth.scala
+< 3598461c024795e9f79808caed76d3f10a30421ea4f6c394fc230784a4dbf08b  src/main/scala/org/scholarchain/services/http/HttpHost.scala
+< 67107a88055ab625f5b49ed1d3e237b091f449b3d0b04c73107e773a00511415  src/main/scala/org/scholarchain/services/http/HttpTypes.scala
+---
+> 581c60c1b1a7e39d0198d07e952a3333c43b0c95cfc97d6a15ec3ac0424d01fc  src/main/scala/org/scholarchain/services/auth/Auth.scala
+> 31bec549730b978d10e63e645dc77f4b5c168ccfa3f49ca7d5d720fcde5d5ef8  src/main/scala/org/scholarchain/services/http/HttpHost.scala
+> cc7927bf03018f65d55f9f4707df231c311e0be0ef8f0550c0a99630397aeaac  src/main/scala/org/scholarchain/services/http/HttpTypes.scala
+38c38
+< c466e4e13c6fe9d2e6a98f10664b7fd79dbc7b8082606668e263dfc1d8105371  src/main/scala/org/scholarchain/services/http/Router.scala
+---
+> 7a1b498481774d431d1c19046011f69f544cef85168e532e11b25f8beb289acc  src/main/scala/org/scholarchain/services/http/Router.scala
+41c41
+< 222d789622c45728e67bcbb8941f8311d887cfa5c6840bf3613370f2741e357d  src/main/scala/org/scholarchain/services/ports/MemoryKeyValueStore.scala
+---
+> 8b400a5daf10faa563476cbc56cfc31d627d2dbf530d4e1ebe86eee8cbc6baaf  src/main/scala/org/scholarchain/services/ports/MemoryKeyValueStore.scala
+64c64
+< e13d02d48f56a99cf720de26332beb20ba45db243d400a2c2f0bdd8c96ee14b2  src/test/scala/org/scholarchain/services/HardeningSpec.scala
+---
+> d221972d2f3034204db0d3c14cccd939f9264c8745b9a599bd4870e38a940200  src/test/scala/org/scholarchain/services/HardeningSpec.scala
+70a71
+> d79dbaf343824f20fc48d76bddc7cc6d04e283633ed30fdf7baef66c60d3cdd8  src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala

@@ -1,0 +1,24 @@
+# M20 LOW9 reconciles on the deadline scheduler
+# file src/main/scala/org/scholarchain/services/app/WorkflowRunner.scala
+# spec HardeningSpec test 'LOW 9: a slow reconcile'
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 2 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.HardeningSpec[0m started
+[91m==> X [0m[91morg.scholarchain.services.HardeningSpec[0m.[91mLOW 9: a slow reconcile never delays a deadline; cancelled timers leave the queue[0m [90m5.023s[0m munit.FailException: modules/services/src/test/scala/org/scholarchain/services/HardeningSpec.scala:616 the deadline ran
+615:      runner.schedule(50)(() => fired.countDown())
+[7m616:      assert(fired.await(5, TimeUnit.SECONDS), "the deadline ran")[0m
+617:      assert((System.nanoTime() - t0) / 1000000L < 1000)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.HardeningSpec.$init$$$anonfun$16[0m[1m([0m[1mHardeningSpec.scala[0m:[1m616[0m[1m)[0m
+[32morg.scholarchain.services.HardeningSpec[0m: finished [90m11.941s[0m
+Test run [36morg.scholarchain.services.HardeningSpec[0m finished: [91m1 failed[0m, 0 ignored, 20 total [90m11.946s[0m
+[error] Failed: Total 20, Failed 1, Errors 0, Passed 19
+[error] Failed tests:
+[error] 	org.scholarchain.services.HardeningSpec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 15 s, completed Nov 15, 2026, 12:44:48 PM

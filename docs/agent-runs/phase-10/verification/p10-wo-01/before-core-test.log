@@ -1,0 +1,162 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 5 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/core/target/scala-3.3.9/test-classes ...
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/config/ApiTokenReferenceSpec.scala:28:53 
+[error] 28 |      resolve(withRef(ujson.Str(ref))).map(_.secrets.apiTokenSecretId),
+[error]    |                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]    |value apiTokenSecretId is not a member of org.scholarchain.core.config.SecretsConfig, but could be made available as an extension method.
+[error]    |
+[error]    |The following import might make progress towards fixing the problem:
+[error]    |
+[error]    |  import munit.Clue.generate
+[error]    |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/config/ApiTokenReferenceSpec.scala:58:33 
+[error] 58 |    assertEquals(SecretsConfig().apiTokenSecretId, None)
+[error]    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]    |value apiTokenSecretId is not a member of org.scholarchain.core.config.SecretsConfig, but could be made available as an extension method.
+[error]    |
+[error]    |The following import might make progress towards fixing the problem:
+[error]    |
+[error]    |  import munit.Clue.generate
+[error]    |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/config/ApiTokenReferenceSpec.scala:60:48 
+[error] 60 |    assertEquals(SecretsConfig(Some("a"), None).apiTokenSecretId, None)
+[error]    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]    |value apiTokenSecretId is not a member of org.scholarchain.core.config.SecretsConfig, but could be made available as an extension method.
+[error]    |
+[error]    |The following import might make progress towards fixing the problem:
+[error]    |
+[error]    |  import munit.Clue.generate
+[error]    |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/config/ApiTokenReferenceSpec.scala:162:27 
+[error] 162 |    assertEquals(c.secrets.apiTokenSecretId, None)
+[error]     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value apiTokenSecretId is not a member of org.scholarchain.core.config.SecretsConfig, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/config/ApiTokenReferenceSpec.scala:163:77 
+[error] 163 |    assertEquals(ScholarPickler.read[ScholarChainConfig](sampleJson).secrets.apiTokenSecretId, None)
+[error]     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value apiTokenSecretId is not a member of org.scholarchain.core.config.SecretsConfig, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/config/ApiTokenReferenceSpec.scala:174:60 
+[error] 174 |    assertEquals(resolve(withRef(ujson.Null)).map(_.secrets.apiTokenSecretId), Right(None))
+[error]     |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value apiTokenSecretId is not a member of org.scholarchain.core.config.SecretsConfig, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/config/ApiTokenReferenceSpec.scala:182:27 
+[error] 182 |    assertEquals(c.secrets.apiTokenSecretId, None)
+[error]     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value apiTokenSecretId is not a member of org.scholarchain.core.config.SecretsConfig, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/config/ApiTokenReferenceSpec.scala:189:56 
+[error] 189 |    assertEquals(resolve(sampleTree, env).map(_.secrets.apiTokenSecretId), Right(Some(ref)))
+[error]     |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value apiTokenSecretId is not a member of org.scholarchain.core.config.SecretsConfig, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/config/ApiTokenReferenceSpec.scala:191:49 
+[error] 191 |      resolve(fullSampleTree, env).map(_.secrets.apiTokenSecretId),
+[error]     |                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value apiTokenSecretId is not a member of org.scholarchain.core.config.SecretsConfig, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/config/ApiTokenReferenceSpec.scala:196:58 
+[error] 196 |    assertEquals(resolve(sampleTree, empty).map(_.secrets.apiTokenSecretId), Right(None))
+[error]     |                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value apiTokenSecretId is not a member of org.scholarchain.core.config.SecretsConfig, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/config/ApiTokenReferenceSpec.scala:207:10 
+[error] 207 |      Some(sampleApiTokenSecretId)
+[error]     |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |too many arguments for method apply in object SecretsConfig: (modelEndpointSecretId: Option[String], openSearchSecretId: Option[String]):
+[error]     |  org.scholarchain.core.config.SecretsConfig
+[error] -- [E172] Type Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/config/ApiTokenReferenceSpec.scala:209:18 
+[error] 209 |    roundTrip(all)
+[error]     |                  ^
+[error]     |No best given instance of type org.scholarchain.core.ScholarPickler.ReadWriter[T] was found for a context parameter of method roundTrip.
+[error]     |I found:
+[error]     |
+[error]     |    org.scholarchain.core.ScholarPickler.ReadWriter.join[T](
+[error]     |      /* ambiguous: both value ShortReader in object ScholarPickler and value ByteReader in object ScholarPickler match type org.scholarchain.core.ScholarPickler.Reader[T] */
+[error]     |        summon[org.scholarchain.core.ScholarPickler.Reader[T]],
+[error]     |      /* ambiguous: both method JsTrueW in trait JsReadWriters and method JsFalseW in trait JsReadWriters match type org.scholarchain.core.ScholarPickler.Writer[T] */
+[error]     |        summon[org.scholarchain.core.ScholarPickler.Writer[T]]
+[error]     |    )
+[error]     |
+[error]     |But both value ShortReader in object ScholarPickler and value ByteReader in object ScholarPickler match type org.scholarchain.core.ScholarPickler.Reader[T].
+[error] -- Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/config/ApiTokenReferenceSpec.scala:211:45 
+[error] 211 |    roundTrip(SecretsConfig(apiTokenSecretId = Some(sampleApiTokenSecretId)))
+[error]     |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |method apply in object SecretsConfig: (modelEndpointSecretId: Option[String], openSearchSecretId: Option[String]):
+[error]     |  org.scholarchain.core.config.SecretsConfig does not have a parameter apiTokenSecretId
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/config/ApiTokenReferenceSpec.scala:229:36 
+[error] 229 |    assertEquals(fullSample.secrets.apiTokenSecretId, Some(sampleApiTokenSecretId))
+[error]     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value apiTokenSecretId is not a member of org.scholarchain.core.config.SecretsConfig, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/config/ApiTokenReferenceSpec.scala:244:27 
+[error] 244 |    assertEquals(c.secrets.apiTokenSecretId, Some("scholarchain/dev/api-token"))
+[error]     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value apiTokenSecretId is not a member of org.scholarchain.core.config.SecretsConfig, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/config/ApiTokenReferenceSpec.scala:251:42 
+[error] 251 |    val s = SecretsConfig(None, None, Some(sampleApiTokenSecretId))
+[error]     |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |too many arguments for method apply in object SecretsConfig: (modelEndpointSecretId: Option[String], openSearchSecretId: Option[String]):
+[error]     |  org.scholarchain.core.config.SecretsConfig
+[error] -- Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/config/ApiTokenReferenceSpec.scala:258:37 
+[error] 258 |      SecretsConfig(apiTokenSecretId = Some("a")),
+[error]     |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |method apply in object SecretsConfig: (modelEndpointSecretId: Option[String], openSearchSecretId: Option[String]):
+[error]     |  org.scholarchain.core.config.SecretsConfig does not have a parameter apiTokenSecretId
+[error] -- Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/config/ApiTokenReferenceSpec.scala:259:37 
+[error] 259 |      SecretsConfig(apiTokenSecretId = Some("b"))
+[error]     |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |method apply in object SecretsConfig: (modelEndpointSecretId: Option[String], openSearchSecretId: Option[String]):
+[error]     |  org.scholarchain.core.config.SecretsConfig does not have a parameter apiTokenSecretId
+[error] -- Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/config/ConfigFixtures.scala:168:51 
+[error] 168 |    secrets = sample.secrets.copy(apiTokenSecretId = Some(sampleApiTokenSecretId))
+[error]     |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |method copy in class SecretsConfig: (modelEndpointSecretId: Option[String], openSearchSecretId: Option[String]):
+[error]     |  org.scholarchain.core.config.SecretsConfig does not have a parameter apiTokenSecretId
+[error] 19 errors found
+[error] (core / Test / compileIncremental) Compilation failed
+[error] Total time: 4 s, completed Nov 15, 2026, 8:24:47 AM
+EXIT=1

@@ -1,0 +1,19 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 2 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.LifecycleSpec[0m started
+[91m==> X [0m[91morg.scholarchain.services.LifecycleSpec[0m.[91mmissing evidence: unknown IDs are 404, malformed IDs 400, unknown queries 404[0m [90m0.161s[0m java.lang.AssertionError: 404 != 400: {"error":"EVIDENCE_NOT_FOUND","message":"no such evidence","traceId":"trace-be01ea9003dc586701ed1c2feee02737","requestId":"req-97cf8c8a278250652c7bd22e0a4bf4b8","retryable":false}
+[1m    at [0m[1morg.scholarchain.services.TestKit$.assertEq[0m[1m([0m[1mTestKit.scala[0m:[1m240[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.TestKit$.assertErrorShape[0m[1m([0m[1mTestKit.scala[0m:[1m222[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.LifecycleSpec.$init$$$anonfun$2[0m[1m([0m[1mLifecycleSpec.scala[0m:[1m172[0m[1m)[0m
+[32morg.scholarchain.services.LifecycleSpec[0m: finished [90m0.97s[0m
+Test run [36morg.scholarchain.services.LifecycleSpec[0m finished: [91m1 failed[0m, 0 ignored, 2 total [90m0.974s[0m
+[error] Failed: Total 2, Failed 1, Errors 0, Passed 1
+[error] Failed tests:
+[error] 	org.scholarchain.services.LifecycleSpec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 4 s, completed Nov 15, 2026, 10:20:32 AM

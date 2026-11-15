@@ -1,0 +1,76 @@
+== mutation/M02.log
+==> X org.scholarchain.services.HardeningSpec.finding 1: 16 stalled connections (partial headers) and 6 dribbled bodies do not block /healthz or /readyz 12.531s munit.FailException: modules/services/src/test/scala/org/scholarchain/services/HardeningSpec.scala:
+[error] Failed: Total 20, Failed 1, Errors 0, Passed 19
+== mutation/M13.log
+==> X org.scholarchain.services.HardeningSpec.finding 3: one graph call of about 4.5 s, inside rag's 5 s; graph attempts do not depend on operations.maxWorkflowRetries 0.017s munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/servi
+[error] Failed: Total 20, Failed 1, Errors 0, Passed 19
+== mutation/M14.log
+==> X org.scholarchain.services.HardeningSpec.finding 3: one graph call of about 4.5 s, inside rag's 5 s; graph attempts do not depend on operations.maxWorkflowRetries 0.009s munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/servi
+[error] Failed: Total 20, Failed 1, Errors 0, Passed 19
+== mutation/M26.log
+==> X org.scholarchain.services.ReviewRound3Spec.R3-3: a sync timeout whose TIMED_OUT write is still reconciling says a retry needs a new Idempotency-Key; unkeyed keeps its message 1.059s munit.FailException: modules/services/src/test/scala/org/scholarchain/se
+[error] Failed: Total 13, Failed 1, Errors 0, Passed 12
+== mutation/M27.log
+==> X org.scholarchain.services.ReviewRound3Spec.R3-3: a failed read of the job after a sync timeout keeps the same-key wording (the outcome is unknown) 0.929s munit.FailException: modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scal
+[error] Failed: Total 13, Failed 1, Errors 0, Passed 12
+== mutation/M28.log
+==> X org.scholarchain.services.ReviewRound3Spec.R3-1: HEAD /healthz and /readyz are answered like GET without a body, on the main port (front and work pool) and the probe listener 0.158s munit.ComparisonFailException: modules/services/src/test/scala/org/schol
+==> X org.scholarchain.services.ReviewRound3Spec.R3-2: a probe bind failure is a typed refusal that leaves the main port unbound; the probe listener binds its own host 0.225s munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/servi
+[error] Failed: Total 13, Failed 2, Errors 0, Passed 11
+== mutation/M29.log
+==> X org.scholarchain.services.ReviewRound3Spec.R3-1: HEAD /healthz and /readyz are answered like GET without a body, on the main port (front and work pool) and the probe listener 0.165s munit.ComparisonFailException: modules/services/src/test/scala/org/schol
+==> X org.scholarchain.services.ReviewRound3Spec.R3-2: a probe bind failure is a typed refusal that leaves the main port unbound; the probe listener binds its own host 0.224s munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/servi
+[error] Failed: Total 13, Failed 2, Errors 0, Passed 11
+== mutation/M30.log
+==> X org.scholarchain.services.ReviewRound3Spec.R3-2: startup refuses a probe port equal to the main port and reads an optional probe host 0.004s munit.FailException: modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:229 equal p
+[error] Failed: Total 13, Failed 1, Errors 0, Passed 12
+== mutation/M31.log
+==> X org.scholarchain.services.ReviewRound3Spec.R3-2: a probe bind failure is a typed refusal that leaves the main port unbound; the probe listener binds its own host 0.11s org.scholarchain.services.http.HttpHost$BindRefused: the probe listener could not be b
+[error] Failed: Total 13, Failed 1, Errors 0, Passed 12
+== mutation/M32.log
+==> X org.scholarchain.services.ReviewRound3Spec.R3-2: a main-port bind failure after the probe listener was bound is a typed refusal that releases the probe port 5.139s munit.FailException: modules/services/src/test/scala/org/scholarchain/services/ReviewRound
+[error] Failed: Total 13, Failed 1, Errors 0, Passed 12
+== mutation/M34.log
+==> X org.scholarchain.services.ReviewRound3Spec.R3-4: a graph call refused by a saturated local pool makes the abstention FAILED SERVER_BUSY, not DOWNSTREAM_FAILURE 0.045s munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/service
+[error] Failed: Total 13, Failed 1, Errors 0, Passed 12
+== mutation/M35.log
+==> X org.scholarchain.services.ReviewRound3Spec.R3-5: the one table: every retryable code has its contract hint, no other code has one 0.006s munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:429
+==> X org.scholarchain.services.ReviewRound3Spec.R3-5: direct answers carry the table's hint: JOB_NOT_FINISHED 1 (three routes), QUEUE_FULL 2 (sync permit and runner), NOT_READY 5 0.179s munit.ComparisonFailException: modules/services/src/test/scala/org/schola
+[error] Failed: Total 13, Failed 2, Errors 0, Passed 11
+== mutation/M36.log
+==> X org.scholarchain.services.ReviewRound3Spec.R3-5: the one table: every retryable code has its contract hint, no other code has one 0.014s munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:447
+==> X org.scholarchain.services.ReviewRound3Spec.R3-5: direct answers carry the table's hint: JOB_NOT_FINISHED 1 (three routes), QUEUE_FULL 2 (sync permit and runner), NOT_READY 5 0.193s munit.ComparisonFailException: modules/services/src/test/scala/org/schola
+[error] Failed: Total 13, Failed 2, Errors 0, Passed 11
+== mutation/M37.log
+==> X org.scholarchain.services.ReviewRound3Spec.R3-5: the one table: every retryable code has its contract hint, no other code has one 0.007s munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:429
+==> X org.scholarchain.services.ReviewRound3Spec.R3-5: direct answers carry the table's hint: AUTH_UNAVAILABLE 30, SERVER_BUSY 1 (host) 0.11s munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:423
+[error] Failed: Total 13, Failed 2, Errors 0, Passed 11
+== mutation/M38.log
+==> X org.scholarchain.services.ReviewRound3Spec.R3-5: the one table: every retryable code has its contract hint, no other code has one 0.015s munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:447
+==> X org.scholarchain.services.ReviewRound3Spec.R3-5: direct answers carry the table's hint: JOB_NOT_FINISHED 1 (three routes), QUEUE_FULL 2 (sync permit and runner), NOT_READY 5 0.224s munit.ComparisonFailException: modules/services/src/test/scala/org/schola
+[error] Failed: Total 13, Failed 2, Errors 0, Passed 11
+== mutation/M39.log
+==> X org.scholarchain.services.ReviewRound3Spec.R3-6: the job TTL must exceed the async deadline plus the margin; retention at least the TTL 0.004s munit.FailException: modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:565 asser
+[error] Failed: Total 13, Failed 1, Errors 0, Passed 12
+== mutation/M40.log
+==> X org.scholarchain.services.ReviewRound3Spec.R3-3: a sync timeout whose TIMED_OUT write is still reconciling says a retry needs a new Idempotency-Key; unkeyed keeps its message 0.097s java.lang.RuntimeException: service settings: local retention must be at
+==> X org.scholarchain.services.ReviewRound3Spec.R3-3: a failed read of the job after a sync timeout keeps the same-key wording (the outcome is unknown) 0.001s java.lang.RuntimeException: service settings: local retention must be at least jobTtlSeconds (eviden
+==> X org.scholarchain.services.ReviewRound3Spec.R3-1: HEAD /healthz and /readyz are answered like GET without a body, on the main port (front and work pool) and the probe listener 0.001s java.lang.RuntimeException: service settings: local retention must be at
+==> X org.scholarchain.services.ReviewRound3Spec.R3-2: a probe bind failure is a typed refusal that leaves the main port unbound; the probe listener binds its own host 0.006s munit.FailException: modules/services/src/test/scala/org/scholarchain/services/Review
+==> X org.scholarchain.services.ReviewRound3Spec.R3-2: a main-port bind failure after the probe listener was bound is a typed refusal that releases the probe port 0.001s munit.FailException: modules/services/src/test/scala/org/scholarchain/services/ReviewRound
+==> X org.scholarchain.services.ReviewRound3Spec.R3-5: direct answers carry the table's hint: JOB_NOT_FINISHED 1 (three routes), QUEUE_FULL 2 (sync permit and runner), NOT_READY 5 0.001s java.lang.RuntimeException: service settings: local retention must be at 
+==> X org.scholarchain.services.ReviewRound3Spec.R3-5: direct answers carry the table's hint: AUTH_UNAVAILABLE 30, SERVER_BUSY 1 (host) 0.0s java.lang.RuntimeException: service settings: local retention must be at least jobTtlSeconds (evidence and audit record
+==> X org.scholarchain.services.ReviewRound3Spec.R3-6: the job TTL must exceed the async deadline plus the margin; retention at least the TTL 0.007s munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala
+==> X org.scholarchain.services.ReviewRound3Spec.R3-6: a sweep forced just before the job expires leaves the result, explain and evidence answering 200 0.0s java.lang.RuntimeException: service settings: local retention must be at least jobTtlSeconds (evidence 
+==> X org.scholarchain.services.ReviewRound3Spec.R3-8: one sweep removes at most maxSweepRemovals items; the next call continues at once 0.004s java.lang.RuntimeException: service settings: local retention must be at least jobTtlSeconds (evidence and audit rec
+[error] Failed: Total 13, Failed 10, Errors 0, Passed 3
+== mutation/M41.log
+==> X org.scholarchain.services.ReviewRound3Spec.R3-6: the job TTL must exceed the async deadline plus the margin; retention at least the TTL 0.009s munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala
+==> X org.scholarchain.services.ReviewRound3Spec.R3-6: a sweep forced just before the job expires leaves the result, explain and evidence answering 200 0.123s munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/ReviewRound3
+[error] Failed: Total 13, Failed 2, Errors 0, Passed 11
+== mutation/M42.log
+==> X org.scholarchain.services.ReviewRound3Spec.R3-8: one sweep removes at most maxSweepRemovals items; the next call continues at once 0.008s munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:650
+[error] Failed: Total 13, Failed 1, Errors 0, Passed 12
+== mutation/M43.log
+==> X org.scholarchain.services.ReviewRound3Spec.R3-8: one sweep removes at most maxSweepRemovals items; the next call continues at once 0.007s munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:654
+[error] Failed: Total 13, Failed 1, Errors 0, Passed 12

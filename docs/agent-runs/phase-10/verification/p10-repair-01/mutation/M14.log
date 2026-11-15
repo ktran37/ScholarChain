@@ -1,0 +1,51 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.CapacitySpec[0m started
+[91m==> X [0m[91morg.scholarchain.services.CapacitySpec[0m.[91mfinding 5: with every HTTP worker busy and the queue full, probes answer at once and API requests get 503 SERVER_BUSY[0m [90m0.051s[0m munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/CapacitySpec.scala:104
+103:      assert(waitFor(10000)(host.workActive == 2 && host.workQueued == 2))
+[7m104:      assertEquals(inSlow.get, 2)[0m
+105:      val t0 = System.nanoTime()
+values are not the same
+[1m=> Obtained[0m
+0
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-2[0m
+[92m+0[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.CapacitySpec.$init$$$anonfun$1[0m[1m([0m[1mCapacitySpec.scala[0m:[1m104[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.services.CapacitySpec[0m.[91mfinding 6: a capacity cap refuses writes with a typed limit (503 CAPACITY_EXCEEDED); a sweep frees room[0m [90m0.002s[0m munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/CapacitySpec.scala:205
+204:    val full = kv.put(jobT, job("job-00000003", nowS + 500), PutCondition.IfAbsent)
+[7m205:    assertEquals(full, Left(StorageError.LimitExceeded(MemoryKeyValueStore.CapacityLimit, jobT)))[0m
+206:    assertEquals(kv.totalItems, 2)
+values are not the same
+[1m=> Obtained[0m
+Right(
+  value = Created()
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Left([0m
+[91m-  value = LimitExceeded([0m
+[91m-    limit = "MemoryStoreCapacity",[0m
+[91m-    detail = "scholarchain-local-query-job"[0m
+[91m-  )[0m
+[92m+Right([0m
+[92m+  value = Created()[0m
+ )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.CapacitySpec.$init$$$anonfun$5[0m[1m([0m[1mCapacitySpec.scala[0m:[1m205[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.services.CapacitySpec[0m.[91mfinding 6: a full store answers POST /v1/query with 503 CAPACITY_EXCEEDED[0m [90m0.206s[0m java.lang.AssertionError: 200 != 503: {"queryId":"qry-1794763831535c3aa72861531865c","mode":"synchronous","answer":{"summary":"Randal E. Bryant is researcher orcid:0000-0001-5024-6613 (resolution LINKED). In 1996-2009, Randal E. Bryant has 2 distinct coauthors [researcher IDs: Randal E. Bryant (orcid:0000-0001-5024-6613)]. Semantic context (retrieved summaries, descriptive only, not checked against graph facts): ev-profile-summary-e5c5009d2662c5c1fc69d486c22fcb7f. [partially supported] Note: Collaboration breadth is the number of distinct coauthors; collaboration intensity is the weighted degree (joint publications summed over coauthors); team size is the largest number of coauthors on one paper; connectivity is component membership and coauthorship paths; bridge importance is the participation coefficient or sampled betweenness, which is not the same as a high direct degree. Claims marked partially supported are descriptive or only partly checked.","researchers":[{"researcherId":"orcid:0000-0001-5024-6613","displayName":"Randal E. Bryant","publicationCount":1,"distinctCoauthorCount":2,"weightedDegree":2,"averageCoauthorsPerPaper":2,"maximumCoauthorsOnOnePaper":2,"maximumTeamWorkIds":["doi:10.1145/775832.775945"],"componentId":"comp-v1:293e59eed190c50ce81fb9df105ded89","communityId":"comm-v1:3958b72c35e3dbc6c6df10b5b8075d41","bridgeMetric":{"name":"participation-coefficient/1","value":0},"claimIds":["claim-1","claim-2"]}]},"claims":[{"claimId":"claim-1","text":"Randal E. Bryant is researcher orcid:0000-0001-5024-6613 (resolution LINKED).","evidenceIds":["ev-identity-resolution-6dd26fd20afceadf3e304e161a9aa9c7"],"verificationStatus":"VERIFIED","uncertainty":"Stored values of Spark run run-9e35908d2405e70f02d7e11b7fb56137 (snapshot snapshot-2026-11-05); they depend on the researcher-identity resolution policy and the dataset snapshot.","provenance":{"schemaVersion":"answer-claim-v1","sourceDataset":"derived","sourceVersion":"snapshot-2026-11-05","sourceRecordId":"qry-1794763831535c3aa72861531865c","inputPath":"query:qry-1794763831535c3aa72861531865c","ruleVersion":"rag-workflow/10","runId":"run-e4657558326110689488eba3c3fa2f64","outputPath":null,"counters":{},"textHash":null}},{"claimId":"claim-2","text":"In 1996-2009, Randal E. Bryant has 2 distinct coauthors [researcher IDs: Randal E. Bryant (orcid:0000-0001-5024-6613)].","evidenceIds":["ev-metric-record-4b51c6de8eda2e5aaa87f52dd8f5a5ad","ev-identity-resolution-6dd26fd20afceadf3e304e161a9aa9c7"],"verificationStatus":"VERIFIED","uncertainty":"Stored values of Spark run run-9e35908d2405e70f02d7e11b7fb56137 (snapshot snapshot-2026-11-05); they depend on the researcher-identity resolution policy and the dataset snapshot.","provenance":{"schemaVersion":"answer-claim-v1","sourceDataset":"derived","sourceVersion":"snapshot-2026-11-05","sourceRecordId":"qry-1794763831535c3aa72861531865c","inputPath":"query:qry-1794763831535c3aa72861531865c","ruleVersion":"rag-workflow/10","runId":"run-e4657558326110689488eba3c3fa2f64","outputPath":null,"counters":{},"textHash":null}},{"claimId":"claim-3","text":"Semantic context (retrieved summaries, descriptive only, not checked against graph facts): ev-profile-summary-e5c5009d2662c5c1fc69d486c22fcb7f.","evidenceIds":["ev-profile-summary-e5c5009d2662c5c1fc69d486c22fcb7f"],"verificationStatus":"PARTIALLY_SUPPORTED","uncertainty":"PARTIALLY_SUPPORTED: descriptive context label: the cited semantic summaries are not checked against graph facts","provenance":{"schemaVersion":"answer-claim-v1","sourceDataset":"derived","sourceVersion":"snapshot-2026-11-05","sourceRecordId":"qry-1794763831535c3aa72861531865c","inputPath":"query:qry-1794763831535c3aa72861531865c","ruleVersion":"rag-workflow/10","runId":"run-e4657558326110689488eba3c3fa2f64","outputPath":null,"counters":{},"textHash":null}}],"links":{"evidence":"/v1/queries/qry-1794763831535c3aa72861531865c/evidence","explain":"/v1/explain/qry-1794763831535c3aa72861531865c"},"window":{"startYear":1996,"endYear":2009},"provenance":{"schemaVersion":"answer-response-v1","sourceDataset":"derived","sourceVersion":"snapshot-2026-11-05","sourceRecordId":"qry-1794763831535c3aa72861531865c","inputPath":"query:qry-1794763831535c3aa72861531865c","ruleVersion":"rag-workflow/10","runId":"run-e4657558326110689488eba3c3fa2f64","outputPath":null,"counters":{},"textHash":null}}
+[1m    at [0m[1morg.scholarchain.services.TestKit$.assertEq[0m[1m([0m[1mTestKit.scala[0m:[1m264[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.TestKit$.assertErrorShape[0m[1m([0m[1mTestKit.scala[0m:[1m246[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.CapacitySpec.$init$$$anonfun$6[0m[1m([0m[1mCapacitySpec.scala[0m:[1m230[0m[1m)[0m
+[32morg.scholarchain.services.CapacitySpec[0m: finished [90m0.883s[0m
+Test run [36morg.scholarchain.services.CapacitySpec[0m finished: [91m3 failed[0m, 0 ignored, 6 total [90m0.888s[0m
+[error] Failed: Total 6, Failed 3, Errors 0, Passed 3
+[error] Failed tests:
+[error] 	org.scholarchain.services.CapacitySpec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 3 s, completed Nov 15, 2026, 11:30:32 AM

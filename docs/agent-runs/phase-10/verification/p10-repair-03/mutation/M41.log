@@ -1,0 +1,56 @@
+# M41 R3-6 retention shortened by 60 s and validation removed
+# file src/main/scala/org/scholarchain/services/ServiceComposition.scala sha256 e34a1fad0ab15fb4f4e17655b88aa5a5ee50a1fc0d1b7da1daa16696568ba1f9
+# spec ReviewRound3Spec test 'R3-6: a sweep forced just before'
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.ReviewRound3Spec[0m started
+[91m==> X [0m[91morg.scholarchain.services.ReviewRound3Spec[0m.[91mR3-6: the job TTL must exceed the async deadline plus the margin; retention at least the TTL[0m [90m0.009s[0m munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:579
+578:    val r = ServiceComposition.localRetention(st, "b", "s")
+[7m579:    assertEquals(r, Map("b" -> st.jobTtlSeconds, "s" -> st.jobTtlSeconds))[0m
+580:    assert(ServiceComposition.retentionProblems(r, st).isEmpty)
+values are not the same
+[1m=> Obtained[0m
+Map(
+  "b" -> 86340,
+  "s" -> 86340
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+ Map(
+[91m-  "b" -> 86400,[0m
+[91m-  "s" -> 86400[0m
+[92m+  "b" -> 86340,[0m
+[92m+  "s" -> 86340[0m
+ )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.ReviewRound3Spec.$init$$$anonfun$11[0m[1m([0m[1mReviewRound3Spec.scala[0m:[1m579[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.services.ReviewRound3Spec[0m.[91mR3-6: a sweep forced just before the job expires leaves the result, explain and evidence answering 200[0m [90m0.123s[0m munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:608
+607:      s.rt.store.sweep()
+[7m608:      assertEquals((s.rt.store.size(bundles), s.rt.store.size(audits)), (1, 1))[0m
+609:      assertEquals(s.get(s"/v1/jobs/$jobId/result").status, 200)
+values are not the same
+[1m=> Obtained[0m
+Tuple2(
+  _1 = 0,
+  _2 = 0
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+ Tuple2(
+[91m-  _1 = 1,[0m
+[91m-  _2 = 1[0m
+[92m+  _1 = 0,[0m
+[92m+  _2 = 0[0m
+ )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.ReviewRound3Spec.$init$$$anonfun$12[0m[1m([0m[1mReviewRound3Spec.scala[0m:[1m608[0m[1m)[0m
+[32morg.scholarchain.services.ReviewRound3Spec[0m: finished [90m3.732s[0m
+Test run [36morg.scholarchain.services.ReviewRound3Spec[0m finished: [91m2 failed[0m, 0 ignored, 13 total [90m3.738s[0m
+[error] Failed: Total 13, Failed 2, Errors 0, Passed 11
+[error] Failed tests:
+[error] 	org.scholarchain.services.ReviewRound3Spec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 6 s, completed Nov 15, 2026, 2:22:00 PM

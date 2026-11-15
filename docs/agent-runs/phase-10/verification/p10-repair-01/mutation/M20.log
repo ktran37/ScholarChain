@@ -1,0 +1,32 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 2 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.JobLifecycleSpec[0m started
+[91m==> X [0m[91morg.scholarchain.services.JobLifecycleSpec[0m.[91mfinding 12: graceful shutdown answers the in-flight request and moves queued and running jobs to FAILED[0m [90m0.129s[0m java.io.IOException: HTTP/1.1 header parser received no bytes
+Caused by: java.io.IOException: HTTP/1.1 header parser received no bytes
+Caused by: java.io.EOFException: EOF reached while reading
+[90m    at [0m[90mjdk.internal.net.http.Http1AsyncReceiver$Http1TubeSubscriber.onComplete[0m[90m([0m[90mHttp1AsyncReceiver.java[0m:[90m597[0m[90m)[0m
+[90m    at [0m[90mjdk.internal.net.http.SocketTube$InternalReadPublisher$ReadSubscription.signalCompletion[0m[90m([0m[90mSocketTube.java[0m:[90m648[0m[90m)[0m
+[90m    at [0m[90mjdk.internal.net.http.SocketTube$InternalReadPublisher$InternalReadSubscription.read[0m[90m([0m[90mSocketTube.java[0m:[90m853[0m[90m)[0m
+[90m    at [0m[90mjdk.internal.net.http.SocketTube$SocketFlowTask.run[0m[90m([0m[90mSocketTube.java[0m:[90m181[0m[90m)[0m
+[90m    at [0m[90mjdk.internal.net.http.common.SequentialScheduler$SchedulableTask.run[0m[90m([0m[90mSequentialScheduler.java[0m:[90m230[0m[90m)[0m
+[90m    at [0m[90mjdk.internal.net.http.common.SequentialScheduler.runOrSchedule[0m[90m([0m[90mSequentialScheduler.java[0m:[90m303[0m[90m)[0m
+[90m    at [0m[90mjdk.internal.net.http.common.SequentialScheduler.runOrSchedule[0m[90m([0m[90mSequentialScheduler.java[0m:[90m256[0m[90m)[0m
+[90m    at [0m[90mjdk.internal.net.http.SocketTube$InternalReadPublisher$InternalReadSubscription.signalReadable[0m[90m([0m[90mSocketTube.java[0m:[90m782[0m[90m)[0m
+[90m    at [0m[90mjdk.internal.net.http.SocketTube$InternalReadPublisher$ReadEvent.signalEvent[0m[90m([0m[90mSocketTube.java[0m:[90m965[0m[90m)[0m
+[90m    at [0m[90mjdk.internal.net.http.SocketTube$SocketFlowEvent.handle[0m[90m([0m[90mSocketTube.java[0m:[90m253[0m[90m)[0m
+[90m    at [0m[90mjdk.internal.net.http.HttpClientImpl$SelectorManager.handleEvent[0m[90m([0m[90mHttpClientImpl.java[0m:[90m1402[0m[90m)[0m
+[90m    at [0m[90mjdk.internal.net.http.HttpClientImpl$SelectorManager.lambda$run$3[0m[90m([0m[90mHttpClientImpl.java[0m:[90m1347[0m[90m)[0m
+[90m    at [0m[90mjava.util.ArrayList.forEach[0m[90m([0m[90mArrayList.java[0m:[90m1511[0m[90m)[0m
+[90m    at [0m[90mjdk.internal.net.http.HttpClientImpl$SelectorManager.run[0m[90m([0m[90mHttpClientImpl.java[0m:[90m1347[0m[90m)[0m
+[32morg.scholarchain.services.JobLifecycleSpec[0m: finished [90m4.845s[0m
+Test run [36morg.scholarchain.services.JobLifecycleSpec[0m finished: [91m1 failed[0m, 0 ignored, 9 total [90m4.85s[0m
+[error] Failed: Total 9, Failed 1, Errors 0, Passed 8
+[error] Failed tests:
+[error] 	org.scholarchain.services.JobLifecycleSpec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 8 s, completed Nov 15, 2026, 11:31:34 AM

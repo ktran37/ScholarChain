@@ -1,0 +1,25 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 2 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/test-classes ...
+[warn] -- Deprecation Warning: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:241:98 
+[warn] 241 |    val why = Startup.probeListener(env("SCHOLARCHAIN_SERVICES_PROBE_PORT" -> "8080"), 8080).left.get
+[warn]     |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[warn]     |method get in class LeftProjection is deprecated since 2.13.0: use `Either.swap.getOrElse` instead
+[warn] -- Deprecation Warning: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:279:28 
+[warn] 279 |      noStackTrace(out.left.get)
+[warn]     |                   ^^^^^^^^^^^^
+[warn]     |method get in class LeftProjection is deprecated since 2.13.0: use `Either.swap.getOrElse` instead
+[warn] -- Deprecation Warning: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:301:28 
+[warn] 301 |      noStackTrace(out.left.get)
+[warn]     |                   ^^^^^^^^^^^^
+[warn]     |method get in class LeftProjection is deprecated since 2.13.0: use `Either.swap.getOrElse` instead
+[warn] three warnings found
+[info] done compiling
+Test run [36morg.scholarchain.services.ReviewRound3Spec[0m started
+[32morg.scholarchain.services.ReviewRound3Spec[0m: finished [90m3.67s[0m
+Test run [36morg.scholarchain.services.ReviewRound3Spec[0m finished: 0 failed, 0 ignored, 13 total [90m3.674s[0m
+[info] Passed: Total 13, Failed 0, Errors 0, Passed 13
+[success] Total time: 7 s, completed Nov 15, 2026, 2:17:05 PM

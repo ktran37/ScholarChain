@@ -1,0 +1,13 @@
+# ScholarChain services: local REST API bearer token (PLACEHOLDER ONLY; P10-WO-03).
+#
+# This file is the approved local placeholder of human decision D2. It holds no token.
+# For a local run:
+#   1. Copy this file to a path OUTSIDE the repository.
+#   2. Replace the placeholder line below with a locally generated random token of at least
+#      32 characters of A-Za-z0-9._~+/- (for example 48 random base64url characters).
+#   3. Start the services with SCHOLARCHAIN_SERVICES_MODE=local and
+#      SCHOLARCHAIN_API_TOKEN_FILE=<path of the copy>.
+# The services refuse a file whose token line still starts with REPLACE_WITH, so this
+# placeholder never authenticates. Deployed services read the token from AWS Secrets Manager
+# through secrets.apiTokenSecretId instead. Never commit a real token.
+REPLACE_WITH_A_LOCAL_RANDOM_TOKEN

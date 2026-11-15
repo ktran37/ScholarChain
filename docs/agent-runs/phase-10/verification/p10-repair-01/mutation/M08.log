@@ -1,0 +1,27 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 3 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.JobLifecycleSpec[0m started
+[91m==> X [0m[91morg.scholarchain.services.JobLifecycleSpec[0m.[91mfinding 4: a same-key replay of a failed query is not retryable, has no Retry-After and asks for a new key[0m [90m0.195s[0m munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/JobLifecycleSpec.scala:132
+131:      assertErrorShape(again, 502, "DOWNSTREAM_FAILURE")
+[7m132:      assertEquals(again.json("retryable").bool, false, again.body)[0m
+133:      assertEquals(again.header("retry-after"), None)
+{"error":"DOWNSTREAM_FAILURE","message":"a downstream store failed","traceId":"trace-b03d44934e704ee84c564b630fb5cd23","requestId":"req-9d3af22c4e82ea93358aa5df002a3893","retryable":true}
+[1m=> Obtained[0m
+true
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-false[0m
+[92m+true[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.JobLifecycleSpec.$init$$$anonfun$4[0m[1m([0m[1mJobLifecycleSpec.scala[0m:[1m132[0m[1m)[0m
+[32morg.scholarchain.services.JobLifecycleSpec[0m: finished [90m5.142s[0m
+Test run [36morg.scholarchain.services.JobLifecycleSpec[0m finished: [91m1 failed[0m, 0 ignored, 9 total [90m5.147s[0m
+[error] Failed: Total 9, Failed 1, Errors 0, Passed 8
+[error] Failed tests:
+[error] 	org.scholarchain.services.JobLifecycleSpec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 8 s, completed Nov 15, 2026, 11:29:44 AM

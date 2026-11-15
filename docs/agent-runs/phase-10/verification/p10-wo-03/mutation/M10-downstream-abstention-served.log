@@ -1,0 +1,25 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.ResilienceSpec[0m started
+[91m==> X [0m[91morg.scholarchain.services.ResilienceSpec[0m.[91mdownstream failure: a failing graph store makes the query 502 DOWNSTREAM_FAILURE, typed and traced[0m [90m0.216s[0m java.lang.AssertionError: 200 != 502: {"queryId":"qry-1794759652974d7e05175f6bea7c7","mode":"synchronous","answer":{"summary":"ABSTAINED: identity resolution failed: researchers-by-name/1: transient failure in graph.run: graph transient failure.","researchers":[]},"claims":[],"links":{"evidence":"/v1/queries/qry-1794759652974d7e05175f6bea7c7/evidence","explain":"/v1/explain/qry-1794759652974d7e05175f6bea7c7"},"window":null,"provenance":{"schemaVersion":"answer-response-v1","sourceDataset":"derived","sourceVersion":"snapshot-2026-11-05","sourceRecordId":"qry-1794759652974d7e05175f6bea7c7","inputPath":"query:qry-1794759652974d7e05175f6bea7c7","ruleVersion":"rag-workflow/10","runId":"run-8349e23c402de50cf4ebb6086b770711","outputPath":null,"counters":{},"textHash":null}}
+[1m    at [0m[1morg.scholarchain.services.TestKit$.assertEq[0m[1m([0m[1mTestKit.scala[0m:[1m240[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.TestKit$.assertErrorShape[0m[1m([0m[1mTestKit.scala[0m:[1m222[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.ResilienceSpec.$init$$$anonfun$3[0m[1m([0m[1mResilienceSpec.scala[0m:[1m73[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.services.ResilienceSpec[0m.[91mcircuit breaker: repeated graph failures open it; calls fail fast with 503 and readiness drops[0m [90m0.182s[0m munit.FailException: modules/services/src/test/scala/org/scholarchain/services/ResilienceSpec.scala:108 {"queryId":"qry-1794759653441c9b9f2e731c1a276","mode":"synchronous","answer":{"summary":"ABSTAINED: identity resolution failed: researchers-by-name/1: transient failure in graph.run: graph transient failure.","researchers":[]},"claims":[],"links":{"evidence":"/v1/queries/qry-1794759653441c9b9f2e731c1a276/evidence","explain":"/v1/explain/qry-1794759653441c9b9f2e731c1a276"},"window":null,"provenance":{"schemaVersion":"answer-response-v1","sourceDataset":"derived","sourceVersion":"snapshot-2026-11-05","sourceRecordId":"qry-1794759653441c9b9f2e731c1a276","inputPath":"query:qry-1794759653441c9b9f2e731c1a276","ruleVersion":"rag-workflow/10","runId":"run-f97b17e2c62d364470221d2df87db0a6","outputPath":null,"counters":{},"textHash":null}}
+107:      val first = s.query(BryantMetrics)
+[7m108:      assert(Set(502, 503).contains(first.status), first.body)[0m
+109:      val callsAfterFirst = g.get.calls.get
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.ResilienceSpec.$init$$$anonfun$5[0m[1m([0m[1mResilienceSpec.scala[0m:[1m108[0m[1m)[0m
+[32morg.scholarchain.services.ResilienceSpec[0m: finished [90m4.488s[0m
+Test run [36morg.scholarchain.services.ResilienceSpec[0m finished: [91m2 failed[0m, 0 ignored, 10 total [90m4.494s[0m
+[error] Failed: Total 10, Failed 2, Errors 0, Passed 8
+[error] Failed tests:
+[error] 	org.scholarchain.services.ResilienceSpec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 7 s, completed Nov 15, 2026, 10:20:54 AM

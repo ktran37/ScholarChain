@@ -1,0 +1,46 @@
+# M29 R3-1 composition: no HEAD routes
+# file src/main/scala/org/scholarchain/services/ServiceComposition.scala sha256 e34a1fad0ab15fb4f4e17655b88aa5a5ee50a1fc0d1b7da1daa16696568ba1f9
+# spec ReviewRound3Spec test 'R3-1: HEAD /healthz and /readyz'
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 2 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.ReviewRound3Spec[0m started
+[91m==> X [0m[91morg.scholarchain.services.ReviewRound3Spec[0m.[91mR3-1: HEAD /healthz and /readyz are answered like GET without a body, on the main port (front and work pool) and the probe listener[0m [90m0.165s[0m munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:187
+186:          val r = head(port, p)
+[7m187:          assertEquals(r.statusCode, 200, s"HEAD $p on $port")[0m
+188:          assertEquals(r.body, "", s"HEAD $p has no body")
+HEAD /healthz on 59838
+[1m=> Obtained[0m
+405
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-200[0m
+[92m+405[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.ReviewRound3Spec.$init$$$anonfun$3$$anonfun$1$$anonfun$1[0m[1m([0m[1mReviewRound3Spec.scala[0m:[1m187[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.ReviewRound3Spec.$init$$$anonfun$3$$anonfun$1[0m[1m([0m[1mReviewRound3Spec.scala[0m:[1m185[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.ReviewRound3Spec.$init$$$anonfun$3[0m[1m([0m[1mReviewRound3Spec.scala[0m:[1m184[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.services.ReviewRound3Spec[0m.[91mR3-2: a probe bind failure is a typed refusal that leaves the main port unbound; the probe listener binds its own host[0m [90m0.224s[0m munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:293
+292:      assert(rt.probePort.exists(_ != port))
+[7m293:      assertEquals(head(rt.probePort.get, "/healthz").statusCode, 200)[0m
+294:    } finally rt.stop()
+values are not the same
+[1m=> Obtained[0m
+405
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-200[0m
+[92m+405[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.ReviewRound3Spec.$init$$$anonfun$5[0m[1m([0m[1mReviewRound3Spec.scala[0m:[1m293[0m[1m)[0m
+[32morg.scholarchain.services.ReviewRound3Spec[0m: finished [90m3.623s[0m
+Test run [36morg.scholarchain.services.ReviewRound3Spec[0m finished: [91m2 failed[0m, 0 ignored, 13 total [90m3.628s[0m
+[error] Failed: Total 13, Failed 2, Errors 0, Passed 11
+[error] Failed tests:
+[error] 	org.scholarchain.services.ReviewRound3Spec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 7 s, completed Nov 15, 2026, 2:20:25 PM

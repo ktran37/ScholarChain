@@ -1,0 +1,56 @@
+{
+  "nodeId": "orcid:0000-0001-5024-6613",
+  "direction": "both",
+  "depth": 1,
+  "limit": 2,
+  "edgeTypes": [
+    "COAUTHORED_WITH",
+    "AFFILIATED_WITH"
+  ],
+  "window": "1996-2009",
+  "items": [
+    {
+      "nodeId": "orcid:0000-0001-6190-8707",
+      "label": "Researcher",
+      "displayName": "Sanjit A. Seshia",
+      "depth": 1,
+      "edge": {
+        "type": "COAUTHORED_WITH",
+        "from": "orcid:0000-0001-5024-6613",
+        "to": "orcid:0000-0001-6190-8707",
+        "edgeId": "coedge-v1:25bb4ef1464df5dd73cfac408856b82f",
+        "jointPublicationCount": 1,
+        "firstYear": 2003,
+        "lastYear": 2003,
+        "runIds": [
+          "run-9e35908d2405e70f02d7e11b7fb56137"
+        ]
+      }
+    },
+    {
+      "nodeId": "orcid:0000-0002-4446-4777",
+      "label": "Researcher",
+      "displayName": "Shuvendu K. Lahiri",
+      "depth": 1,
+      "edge": {
+        "type": "COAUTHORED_WITH",
+        "from": "orcid:0000-0001-5024-6613",
+        "to": "orcid:0000-0002-4446-4777",
+        "edgeId": "coedge-v1:6e36db7533e659da11005b90420a0958",
+        "jointPublicationCount": 1,
+        "firstYear": 2003,
+        "lastYear": 2003,
+        "runIds": [
+          "run-9e35908d2405e70f02d7e11b7fb56137"
+        ]
+      }
+    }
+  ],
+  "total": 2,
+  "nextCursor": null,
+  "truncated": false,
+  "bounds": {
+    "maxDepth": 3,
+    "maxLimit": 200
+  }
+}

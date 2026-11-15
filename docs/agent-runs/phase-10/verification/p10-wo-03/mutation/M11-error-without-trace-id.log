@@ -1,0 +1,40 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 2 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.QueryApiSpec[0m started
+[91m==> X [0m[91morg.scholarchain.services.QueryApiSpec[0m.[91masynchronous job not finished: the result is 409 JOB_NOT_FINISHED, the job RUNNING[0m [90m0.249s[0m java.lang.AssertionError: assertion failed: {"error":"JOB_NOT_FINISHED","message":"the job has not finished","traceId":"none","requestId":"req-88cc6b54a1f83e315ec2b4f010691eb6","retryable":true}
+[1m    at [0m[1morg.scholarchain.services.TestKit$.assertErrorShape[0m[1m([0m[1mTestKit.scala[0m:[1m230[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.QueryApiSpec.$init$$$anonfun$4[0m[1m([0m[1mQueryApiSpec.scala[0m:[1m108[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.services.QueryApiSpec[0m.[91minvalid JSON: 400 MALFORMED_JSON with a trace ID and no parser text[0m [90m0.132s[0m java.lang.AssertionError: assertion failed: {"error":"MALFORMED_JSON","message":"the request body is not valid JSON","traceId":"none","requestId":"req-3e9a31e76ef49533bf35eae29ecd4fb0","retryable":false}
+[1m    at [0m[1morg.scholarchain.services.TestKit$.assertErrorShape[0m[1m([0m[1mTestKit.scala[0m:[1m230[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.QueryApiSpec.$init$$$anonfun$5$$anonfun$1[0m[1m([0m[1mQueryApiSpec.scala[0m:[1m119[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.QueryApiSpec.$init$$$anonfun$5[0m[1m([0m[1mQueryApiSpec.scala[0m:[1m117[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.services.QueryApiSpec[0m.[91minvalid fields: unknown keys, nulls, wrong types, blank question are 400 INVALID_FIELD[0m [90m0.136s[0m java.lang.AssertionError: assertion failed: {"error":"INVALID_FIELD","message":"$: unknown field 'extra'","traceId":"none","requestId":"req-130380e3ed56562f7d6a739bceeecc13","retryable":false}
+[1m    at [0m[1morg.scholarchain.services.TestKit$.assertErrorShape[0m[1m([0m[1mTestKit.scala[0m:[1m230[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.QueryApiSpec.$init$$$anonfun$6$$anonfun$1[0m[1m([0m[1mQueryApiSpec.scala[0m:[1m152[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.QueryApiSpec.$init$$$anonfun$6[0m[1m([0m[1mQueryApiSpec.scala[0m:[1m152[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.services.QueryApiSpec[0m.[91munsupported query constraint: valid JSON the deployment cannot answer is 422[0m [90m0.118s[0m java.lang.AssertionError: assertion failed: {"error":"UNSUPPORTED_CONSTRAINT","message":"venue constraints are not supported by this deployment","traceId":"none","requestId":"req-6f3103c4b4d611681e6794d9e57aa550","retryable":false}
+[1m    at [0m[1morg.scholarchain.services.TestKit$.assertErrorShape[0m[1m([0m[1mTestKit.scala[0m:[1m230[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.QueryApiSpec.$init$$$anonfun$7[0m[1m([0m[1mQueryApiSpec.scala[0m:[1m171[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.services.QueryApiSpec[0m.[91midempotent repeated request: same key and body replays the first answer, workflow runs once[0m [90m0.138s[0m java.lang.AssertionError: assertion failed: {"error":"IDEMPOTENCY_CONFLICT","message":"the Idempotency-Key was already used for a different request","traceId":"none","requestId":"req-82aa1047c684744dbbeac556807361b6","retryable":false}
+[1m    at [0m[1morg.scholarchain.services.TestKit$.assertErrorShape[0m[1m([0m[1mTestKit.scala[0m:[1m230[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.QueryApiSpec.$init$$$anonfun$8[0m[1m([0m[1mQueryApiSpec.scala[0m:[1m227[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.services.QueryApiSpec[0m.[91man expired but not purged idempotency key is 409 IDEMPOTENCY_KEY_EXPIRED, never replaced[0m [90m0.111s[0m java.lang.AssertionError: assertion failed: {"error":"IDEMPOTENCY_KEY_EXPIRED","message":"the Idempotency-Key has expired and cannot be reused yet; send a new key","traceId":"none","requestId":"req-ab6726d4adc1e73d804ba7dabe3a4a17","retryable":false}
+[1m    at [0m[1morg.scholarchain.services.TestKit$.assertErrorShape[0m[1m([0m[1mTestKit.scala[0m:[1m230[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.QueryApiSpec.$init$$$anonfun$10[0m[1m([0m[1mQueryApiSpec.scala[0m:[1m290[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.services.QueryApiSpec[0m.[91mpath-based versioning: unknown routes are 404, wrong methods 405 with Allow[0m [90m0.1s[0m java.lang.AssertionError: assertion failed: {"error":"ROUTE_NOT_FOUND","message":"no such route","traceId":"none","requestId":"req-7c0543cdd504bc99f7164d70f256d3c5","retryable":false}
+[1m    at [0m[1morg.scholarchain.services.TestKit$.assertErrorShape[0m[1m([0m[1mTestKit.scala[0m:[1m230[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.QueryApiSpec.$init$$$anonfun$11[0m[1m([0m[1mQueryApiSpec.scala[0m:[1m302[0m[1m)[0m
+[32morg.scholarchain.services.QueryApiSpec[0m: finished [90m2.256s[0m
+Test run [36morg.scholarchain.services.QueryApiSpec[0m finished: [91m7 failed[0m, 0 ignored, 11 total [90m2.262s[0m
+[error] Failed: Total 11, Failed 7, Errors 0, Passed 4
+[error] Failed tests:
+[error] 	org.scholarchain.services.QueryApiSpec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 6 s, completed Nov 15, 2026, 10:21:02 AM

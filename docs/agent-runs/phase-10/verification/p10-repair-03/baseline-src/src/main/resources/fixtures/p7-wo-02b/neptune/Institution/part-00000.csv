@@ -1,0 +1,240 @@
+:ID,:LABEL,name:String,normalizedName:String,countryCode:String,runId:String
+institution-v1:133bb116864d68178c51d04062f9da6a,Institution,Synthetic Institute B,synthetic institute b,DE,run-b0a79192d40ed5333bdd078e11be8650
+institution-v1:56923bf6dcd91d7b615ad3e0f47fd2af,Institution,Synthetic University A,synthetic university a,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:000063q30,Institution,Techniques of Informatics and Microelectronics for Integrated Systems Architecture,techniques of informatics and microelectronics for integrated systems architecture,FR,run-b0a79192d40ed5333bdd078e11be8650
+ror:0023y2x32,Institution,Beijing Advanced Innovation Center for Imaging Technology,beijing advanced innovation center for imaging technology,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:002b7nr53,Institution,Dalian Maritime University,dalian maritime university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:002h8g185,Institution,University of Bath,university of bath,GB,run-b0a79192d40ed5333bdd078e11be8650
+ror:003xyzq10,Institution,Henan University,henan university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:0040axw97,Institution,Yunnan University,yunnan university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:00453a208,Institution,City University of New York,city university of new york,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:004rbbw49,Institution,Hebei Normal University,hebei normal university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:0051rme32,Institution,Northwest A&F University,northwest a f university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:005edt527,Institution,Capital Normal University,capital normal university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:0064kty71,Institution,Sun Yat-sen University,sun yat sen university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:006teas31,Institution,Shanghai University,shanghai university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:007737841,Institution,PDF Solutions (United States),pdf solutions united states,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:007mntk44,Institution,Changchun University of Science and Technology,changchun university of science and technology,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:008rmbt77,Institution,Binghamton University,binghamton university,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:008zs3103,Institution,Rice University,rice university,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:0090r4d87,Institution,Institute of Computing Technology,institute of computing technology,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:00944ve71,Institution,National Central University,national central university,TW,run-b0a79192d40ed5333bdd078e11be8650
+ror:009rw8n36,Institution,Institute of Microelectronics,institute of microelectronics,SG,run-b0a79192d40ed5333bdd078e11be8650
+ror:00a2xv884,Institution,Zhejiang University,zhejiang university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:00b30xv10,Institution,University of Pennsylvania,university of pennsylvania,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:00bgk9508,Institution,Politecnico di Torino,politecnico di torino,IT,run-b0a79192d40ed5333bdd078e11be8650
+ror:00bn0wv11,Institution,Xuzhou College of Industrial Technology,xuzhou college of industrial technology,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:00cvxb145,Institution,University of Washington,university of washington,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:00d0nc645,Institution,Microsoft (United States),microsoft united states,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:00d7f8730,Institution,Shenyang University of Technology,shenyang university of technology,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:00e4hrk88,Institution,Wuhan University of Science and Technology,wuhan university of science and technology,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:00f54p054,Institution,Stanford University,stanford university,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:00f5sa326,Institution,Fujian Institute of Microbiology,fujian institute of microbiology,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:00gc8q349,Institution,Nalu Scientific (United States),nalu scientific united states,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:00h52n341,Institution,Changchun Institute of Applied Chemistry,changchun institute of applied chemistry,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:00h6set76,Institution,Utah State University,utah state university,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:00hj54h04,Institution,The University of Texas at Austin,the university of texas at austin,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:00hn7w693,Institution,Southwest Jiaotong University,southwest jiaotong university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:00hx57361,Institution,Princeton University,princeton university,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:00jmfr291,Institution,University of Michigan,university of michigan,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:00krbh354,Institution,Jan Kochanowski University,jan kochanowski university,PL,run-b0a79192d40ed5333bdd078e11be8650
+ror:00mns7k70,Institution,Savannah State University,savannah state university,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:00myn0z94,Institution,Institut de Recherche en Informatique et Systèmes Aléatoires,institut de recherche en informatique et systemes aleatoires,FR,run-b0a79192d40ed5333bdd078e11be8650
+ror:00p991c53,Institution,Huazhong University of Science and Technology,huazhong university of science and technology,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:00pjdza24,Institution,University of California System,university of california system,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:00q16t150,Institution,University of Texas Health Science Center at Dallas,university of texas health science center at dallas,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:00r59k631,Institution,Mentor Graphics (United States),mentor graphics united states,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:00r94wm54,Institution,Jiangsu Collaborative Innovation Center of Biomedical Functional Materials,jiangsu collaborative innovation center of biomedical functional materials,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:00se2k293,Institution,National Yang Ming Chiao Tung University,national yang ming chiao tung university,TW,run-b0a79192d40ed5333bdd078e11be8650
+ror:00t33hh48,Institution,Chinese University of Hong Kong,chinese university of hong kong,HK,run-b0a79192d40ed5333bdd078e11be8650
+ror:00wk2mp56,Institution,Beihang University,beihang university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:00wmhkr98,Institution,City College of New York,city college of new york,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:00wygsf57,Institution,Dongseo University,dongseo university,KR,run-b0a79192d40ed5333bdd078e11be8650
+ror:00xsr9m91,Institution,Tiangong University,tiangong university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:00xtsag93,Institution,Jilin Normal University,jilin normal university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:00xyeez13,Institution,Kunming University of Science and Technology,kunming university of science and technology,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:00y9yvy68,Institution,State Key Laboratory of Food Nutrition and Safety,state key laboratory of food nutrition and safety,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:00za53h95,Institution,Johns Hopkins University,johns hopkins university,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:00zqaxa34,Institution,Northeast Electric Power University,northeast electric power university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:01111rn36,Institution,University of Bologna,university of bologna,IT,run-b0a79192d40ed5333bdd078e11be8650
+ror:011ashp19,Institution,Sichuan University,sichuan university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:012afjb06,Institution,Lehigh University,lehigh university,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:012wm7481,Institution,Huadong Hospital,huadong hospital,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:013by2m91,Institution,Synopsys (United States),synopsys united states,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:013q1eq08,Institution,Fudan University,fudan university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:013xs5b60,Institution,Capital Medical University,capital medical university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:01460j859,Institution,Universitat Politècnica de València,universitat politecnica de valencia,ES,run-b0a79192d40ed5333bdd078e11be8650
+ror:015m7wh34,Institution,Université de Rennes,universite de rennes,FR,run-b0a79192d40ed5333bdd078e11be8650
+ror:0168r3w48,Institution,University of California San Diego,university of california san diego,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:017zqws13,Institution,University of Minnesota,university of minnesota,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:018rbtf37,Institution,Tianjin University of Science and Technology,tianjin university of science and technology,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:01an7q238,Institution,"University of California, Berkeley",university of california berkeley,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:01cxqmw89,Institution,Shanghai Normal University,shanghai normal university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:01dcw5w74,Institution,Chongqing Normal University,chongqing normal university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:01ek73717,Institution,Intel (United States),intel united states,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:01kfq1x58,Institution,"Islamic Azad University, Abhar Branch",islamic azad university abhar branch,IR,run-b0a79192d40ed5333bdd078e11be8650
+ror:01khf5d59,Institution,Qiqihar University,qiqihar university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:01kzn7k21,Institution,"Islamic Azad University, Tehran",islamic azad university tehran,IR,run-b0a79192d40ed5333bdd078e11be8650
+ror:01mkqqe32,Institution,Lanzhou University,lanzhou university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:01n002310,Institution,Institute of Electrical and Electronics Engineers,institute of electrical and electronics engineers,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:01n51v443,Institution,University of North Texas at Dallas,university of north texas at dallas,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:01nrxwf90,Institution,University of Edinburgh,university of edinburgh,GB,run-b0a79192d40ed5333bdd078e11be8650
+ror:01q1z8k08,Institution,State University of New York,state university of new york,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:01sbq1a82,Institution,University of Delaware,university of delaware,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:01scyh794,Institution,Nanjing University of Aeronautics and Astronautics,nanjing university of aeronautics and astronautics,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:01skt4w74,Institution,Beijing Institute of Technology,beijing institute of technology,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:01tgyzw49,Institution,National University of Singapore,national university of singapore,SG,run-b0a79192d40ed5333bdd078e11be8650
+ror:01vv37n49,Institution,Wuzhou University,wuzhou university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:01vy4gh70,Institution,Shenzhen University,shenzhen university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:01wjejq96,Institution,Yonsei University,yonsei university,KR,run-b0a79192d40ed5333bdd078e11be8650
+ror:01wspgy28,Institution,University of Hawaiʻi at Mānoa,university of hawaiʻi at manoa,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:01yj56c84,Institution,Beijing Jiaotong University,beijing jiaotong university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:01z3jn402,Institution,State Key Laboratory of Software Engineering,state key laboratory of software engineering,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:01zkghx44,Institution,Georgia Institute of Technology,georgia institute of technology,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:0220qvk04,Institution,Shanghai Jiao Tong University,shanghai jiao tong university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:022c3hy66,Institution,Institute of Automation,institute of automation,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:022k4wk35,Institution,Beijing Normal University,beijing normal university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:024c2fq17,Institution,Sharif University of Technology,sharif university of technology,IR,run-b0a79192d40ed5333bdd078e11be8650
+ror:025397a59,Institution,China Academy of Space Technology,china academy of space technology,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:02601yx74,Institution,Beijing National Laboratory for Molecular Sciences,beijing national laboratory for molecular sciences,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:0265w5591,Institution,IBM Research - Thomas J. Watson Research Center,ibm research thomas j watson research center,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:0270y6950,Institution,Harbin Normal University,harbin normal university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:027b5rp17,Institution,Guangdong Provincial Key Laboratory of Atmospheric Environment and Pollution Control,guangdong provincial key laboratory of atmospheric environment and pollution control,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:028h95t32,Institution,Ludong University,ludong university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:02aze4h65,Institution,North Carolina Agricultural and Technical State University,north carolina agricultural and technical state university,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:02b6qw903,Institution,University of South Carolina,university of south carolina,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:02bbd5539,Institution,AT&T (United States),at t united states,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:02bfwt286,Institution,Monash University,monash university,AU,run-b0a79192d40ed5333bdd078e11be8650
+ror:02dmmay61,Institution,State Key Laboratory of Silicon Materials,state key laboratory of silicon materials,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:02dqehb95,Institution,Purdue University West Lafayette,purdue university west lafayette,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:02egmk993,Institution,University of Science and Technology Beijing,university of science and technology beijing,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:02feahw73,Institution,Centre National de la Recherche Scientifique,centre national de la recherche scientifique,FR,run-b0a79192d40ed5333bdd078e11be8650
+ror:02gz6gg07,Institution,Florida International University,florida international university,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:02jf7e446,Institution,Gannan Normal University,gannan normal university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:02jjdbb85,Institution,State Key Laboratory of Electroanalytical Chemistry,state key laboratory of electroanalytical chemistry,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:02kcbn207,Institution,IMEC,imec,BE,run-b0a79192d40ed5333bdd078e11be8650
+ror:02kkvpp62,Institution,Technical University of Munich,technical university of munich,DE,run-b0a79192d40ed5333bdd078e11be8650
+ror:02kv4zf79,Institution,National Science and Technology Council,national science and technology council,TW,run-b0a79192d40ed5333bdd078e11be8650
+ror:02kvxyf05,Institution,Institut national de recherche en sciences et technologies du numérique,institut national de recherche en sciences et technologies du numerique,FR,run-b0a79192d40ed5333bdd078e11be8650
+ror:02n96ep67,Institution,East China Normal University,east china normal university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:02rkvz144,Institution,Northeast Normal University,northeast normal university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:02t274463,Institution,"University of California, Santa Barbara",university of california santa barbara,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:02tx4na66,Institution,Cheongju University,cheongju university,KR,run-b0a79192d40ed5333bdd078e11be8650
+ror:02txfnf15,Institution,Yanshan University,yanshan university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:02v51f717,Institution,Peking University,peking university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:02v9wg343,Institution,State Key Laboratory of Information Photonics and Optical Communications,state key laboratory of information photonics and optical communications,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:02xyaf767,Institution,Transnational University Limburg,transnational university limburg,BE,run-b0a79192d40ed5333bdd078e11be8650
+ror:02y0rxk19,Institution,Nanjing University of Information Science and Technology,nanjing university of information science and technology,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:0326v3z14,Institution,Toshiba (Japan),toshiba japan,JP,run-b0a79192d40ed5333bdd078e11be8650
+ror:033vjfk17,Institution,Wuhan University,wuhan university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:034t30j35,Institution,Chinese Academy of Sciences,chinese academy of sciences,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:034t3zs45,Institution,Shaanxi University of Science and Technology,shaanxi university of science and technology,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:035gt5s03,Institution,Broadcom (United States),broadcom united states,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:035wtm547,Institution,University of Michigan–Dearborn,university of michigan dearborn,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:036jqmy94,Institution,University of Iowa,university of iowa,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:036rp1748,Institution,Universidade de São Paulo,universidade de sao paulo,BR,run-b0a79192d40ed5333bdd078e11be8650
+ror:036trcv74,Institution,Nanjing Normal University,nanjing normal university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:036wvzt09,Institution,"Agency for Science, Technology and Research",agency for science technology and research,SG,run-b0a79192d40ed5333bdd078e11be8650
+ror:037b1pp87,Institution,Beijing University of Technology,beijing university of technology,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:03893we55,Institution,Zhejiang Sci-Tech University,zhejiang sci tech university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:039m95m06,Institution,Hubei University of Automotive Technology,hubei university of automotive technology,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:03baec336,Institution,iMinds,iminds,BE,run-b0a79192d40ed5333bdd078e11be8650
+ror:03bea9k73,Institution,Ollscoil na Gaillimhe – University of Galway,ollscoil na gaillimhe university of galway,IE,run-b0a79192d40ed5333bdd078e11be8650
+ror:03cve4549,Institution,Tsinghua University,tsinghua university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:03d61dw70,Institution,State Key Laboratory of Luminescent Materials and Devices,state key laboratory of luminescent materials and devices,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:03dbr7087,Institution,University of Toronto,university of toronto,CA,run-b0a79192d40ed5333bdd078e11be8650
+ror:03fc1k060,Institution,University of Salento,university of salento,IT,run-b0a79192d40ed5333bdd078e11be8650
+ror:03hcmxw73,Institution,Xinjiang Production and Construction Corps,xinjiang production and construction corps,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:03hkh9419,Institution,China Southern Power Grid (China),china southern power grid china,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:03hpkvm21,Institution,State Key Laboratory of Separation Membranes and Membrane Processes,state key laboratory of separation membranes and membrane processes,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:03jdj4y14,Institution,Nvidia (United States),nvidia united states,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:03k1gpj17,Institution,Colorado State University,colorado state university,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:03m20nr07,Institution,Shenyang Ligong University,shenyang ligong university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:03n6nwv02,Institution,Universidad Politécnica de Madrid,universidad politecnica de madrid,ES,run-b0a79192d40ed5333bdd078e11be8650
+ror:03panb555,Institution,Lanzhou University of Technology,lanzhou university of technology,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:03q397159,Institution,Data61,data61,AU,run-b0a79192d40ed5333bdd078e11be8650
+ror:03q83t159,Institution,Fund for Scientific Research,fund for scientific research,BE,run-b0a79192d40ed5333bdd078e11be8650
+ror:03qdqbt06,Institution,Peng Cheng Laboratory,peng cheng laboratory,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:03qn8fb07,Institution,Commonwealth Scientific and Industrial Research Organisation,commonwealth scientific and industrial research organisation,AU,run-b0a79192d40ed5333bdd078e11be8650
+ror:03rc6as71,Institution,Tongji University,tongji university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:03szxk541,Institution,Mentor Graphics (United Kingdom),mentor graphics united kingdom,GB,run-b0a79192d40ed5333bdd078e11be8650
+ror:03taz7m60,Institution,University of Southern California,university of southern california,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:03tzaeb71,Institution,University of Hawaii System,university of hawaii system,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:03v4gjf40,Institution,Technische Universität Berlin,technische universitat berlin,DE,run-b0a79192d40ed5333bdd078e11be8650
+ror:03v76x132,Institution,Yale University,yale university,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:03vsmv677,Institution,Texas Instruments (United States),texas instruments united states,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:03w5sq511,Institution,Indian Institute of Technology Kharagpur,indian institute of technology kharagpur,IN,run-b0a79192d40ed5333bdd078e11be8650
+ror:03wsadn68,Institution,Association for Computing Machinery,association for computing machinery,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:03yh0n709,Institution,Liaocheng University,liaocheng university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:03yxnpp24,Institution,Universidad de Sevilla,universidad de sevilla,ES,run-b0a79192d40ed5333bdd078e11be8650
+ror:041c9x778,Institution,Jianghan University,jianghan university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:042nb2s44,Institution,Massachusetts Institute of Technology,massachusetts institute of technology,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:042t93s57,Institution,Italian Institute of Technology,italian institute of technology,IT,run-b0a79192d40ed5333bdd078e11be8650
+ror:042v6xz23,Institution,Nanchang University,nanchang university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:043bpky34,Institution,Nanjing University of Posts and Telecommunications,nanjing university of posts and telecommunications,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:043dnpe64,Institution,Sichuan Minzu College,sichuan minzu college,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:045hgzm75,Institution,Selçuk University,selcuk university,TR,run-b0a79192d40ed5333bdd078e11be8650
+ror:046rm7j60,Institution,"University of California, Los Angeles",university of california los angeles,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:047426m28,Institution,University of Illinois Urbana-Champaign,university of illinois urbana champaign,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:0482ksk80,Institution,Purdue University in Indianapolis,purdue university in indianapolis,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:048y1rc66,Institution,Institute of Chemistry,institute of chemistry,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:049emcs32,Institution,The University of Texas at Dallas,the university of texas at dallas,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:04c4dkn09,Institution,University of Science and Technology of China,university of science and technology of china,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:04ct4d772,Institution,Southeast University,southeast university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:04gaexw88,Institution,Southwest Minzu University,southwest minzu university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:04h9pn542,Institution,Seoul National University,seoul national university,KR,run-b0a79192d40ed5333bdd078e11be8650
+ror:04j3eks61,Institution,Institute of Solid State Physics,institute of solid state physics,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:04j3vr751,Institution,Hunan University of Technology,hunan university of technology,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:04kd6c783,Institution,Advanced Micro Devices (United States),advanced micro devices united states,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:04keq6987,Institution,Purdue University Northwest,purdue university northwest,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:04m8av638,Institution,ByteDance (China),bytedance china,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:04nbhqj75,Institution,Hasselt University,hasselt university,BE,run-b0a79192d40ed5333bdd078e11be8650
+ror:04q78tk20,Institution,Sungkyunkwan University,sungkyunkwan university,KR,run-b0a79192d40ed5333bdd078e11be8650
+ror:04qjh2h11,Institution,Xinjiang Agricultural University,xinjiang agricultural university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:04qr5t414,Institution,North China Electric Power University,north china electric power university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:04rswrd78,Institution,Iowa State University,iowa state university,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:04sm5zn07,Institution,Boeing (United States),boeing united states,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:04v2j2k71,Institution,Xi'an University of Architecture and Technology,xi an university of architecture and technology,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:04vgbd477,Institution,Chongqing University of Technology,chongqing university of technology,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:04w8xa018,Institution,Cadence Design Systems (United States),cadence design systems united states,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:04w9fbh59,Institution,Beijing University of Posts and Telecommunications,beijing university of posts and telecommunications,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:04x0kvm78,Institution,Shihezi University,shihezi university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:04xv2pc41,Institution,Beijing Forestry University,beijing forestry university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:04ypx8c21,Institution,Zhengzhou University,zhengzhou university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:04zyhq975,Institution,Heilongjiang University,heilongjiang university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:051fd9666,Institution,Case Western Reserve University,case western reserve university,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:051hvcm98,Institution,Jiangsu Normal University,jiangsu normal university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:051rcp357,Institution,Booz Allen Hamilton (United States),booz allen hamilton united states,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:051wv2j09,Institution,China Academy of Railway Sciences,china academy of railway sciences,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:0530pts50,Institution,South China University of Technology,south china university of technology,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:053w1zy07,Institution,Hunan Normal University,hunan normal university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:055khg266,Institution,Institut Universitaire de France,institut universitaire de france,FR,run-b0a79192d40ed5333bdd078e11be8650
+ror:059nn3902,Institution,State Key Laboratory of Mechanical Structure Mechanics and Control,state key laboratory of mechanical structure mechanics and control,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:05bqach95,Institution,National Taiwan University,national taiwan university,TW,run-b0a79192d40ed5333bdd078e11be8650
+ror:05bxb3784,Institution,Academia Sinica,academia sinica,TW,run-b0a79192d40ed5333bdd078e11be8650
+ror:05cvf7v30,Institution,Institute of Physics,institute of physics,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:05d2yfz11,Institution,National University of Defense Technology,national university of defense technology,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:05dmhhd41,Institution,Jilin Agricultural University,jilin agricultural university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:05f0rzm15,Institution,Transnational University Limburg,transnational university limburg,NL,run-b0a79192d40ed5333bdd078e11be8650
+ror:05f950310,Institution,KU Leuven,ku leuven,BE,run-b0a79192d40ed5333bdd078e11be8650
+ror:05fs6jp91,Institution,University of New Mexico,university of new mexico,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:05gp45n31,Institution,Dalian Jiaotong University,dalian jiaotong university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:05h9q1g27,Institution,Texas State University,texas state university,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:05hh8d621,Institution,IBM (United States),ibm united states,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:05hsgex59,Institution,Kharazmi University,kharazmi university,IR,run-b0a79192d40ed5333bdd078e11be8650
+ror:05htk5m33,Institution,Hunan University,hunan university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:05kewds18,Institution,Northrop Grumman (United States),northrop grumman united states,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:05n911h24,Institution,Technische Universität Darmstadt,technische universitat darmstadt,DE,run-b0a79192d40ed5333bdd078e11be8650
+ror:05nkgk822,Institution,Jiangxi Normal University,jiangxi normal university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:05p8z3f47,Institution,Purdue University System,purdue university system,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:05qbk4x57,Institution,University of Chinese Academy of Sciences,university of chinese academy of sciences,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:05rzcwg85,Institution,Peking University Sixth Hospital,peking university sixth hospital,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:05s92vm98,Institution,Xidian University,xidian university,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:05szw6508,Institution,Chongqing College of Mobile Communication,chongqing college of mobile communication,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:05trd4x28,Institution,University of Trento,university of trento,IT,run-b0a79192d40ed5333bdd078e11be8650
+ror:05twwhs70,Institution,State Grid Corporation of China (China),state grid corporation of china china,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:05vg20182,Institution,State Key Laboratory of Chemobiosensing and Chemometrics,state key laboratory of chemobiosensing and chemometrics,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:05vt9qd57,Institution,"Rutgers, The State University of New Jersey",rutgers the state university of new jersey,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:05x0m9n95,Institution,Heilongjiang Institute of Technology,heilongjiang institute of technology,CN,run-b0a79192d40ed5333bdd078e11be8650
+ror:05x2bcf33,Institution,Carnegie Mellon University,carnegie mellon university,US,run-b0a79192d40ed5333bdd078e11be8650
+ror:05x510r30,Institution,Guizhou Institute of Technology,guizhou institute of technology,CN,run-b0a79192d40ed5333bdd078e11be8650

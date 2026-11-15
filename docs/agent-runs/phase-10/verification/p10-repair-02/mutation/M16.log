@@ -1,0 +1,24 @@
+# M16 F4 (d) no may-be-used message
+# file src/main/scala/org/scholarchain/services/app/QueryService.scala
+# spec HardeningSpec test 'finding 4 (d)'
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.HardeningSpec[0m started
+[91m==> X [0m[91morg.scholarchain.services.HardeningSpec[0m.[91mfinding 4 (d): a failed re-read after an ambiguous key write cancels the job and asks for a new key; the key replays 409 JOB_CANCELLED[0m [90m0.201s[0m munit.FailException: modules/services/src/test/scala/org/scholarchain/services/HardeningSpec.scala:487 {"error":"DOWNSTREAM_FAILURE","message":"the idempotency store failed","traceId":"trace-42ea45392680960ff1e876985f2eb9cf","requestId":"req-af3d1b0f08834d9e0eb374d62a1c5ad3","retryable":true}
+486:      assert(once.get && reread.get)
+[7m487:      assert(r.json("message").str.endsWith(QueryService.KeyMayBeUsedSuffix), r.body)[0m
+488:      assertEquals(r.json("retryable").bool, true)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.HardeningSpec.$init$$$anonfun$13[0m[1m([0m[1mHardeningSpec.scala[0m:[1m487[0m[1m)[0m
+[32morg.scholarchain.services.HardeningSpec[0m: finished [90m9.031s[0m
+Test run [36morg.scholarchain.services.HardeningSpec[0m finished: [91m1 failed[0m, 0 ignored, 20 total [90m9.036s[0m
+[error] Failed: Total 20, Failed 1, Errors 0, Passed 19
+[error] Failed tests:
+[error] 	org.scholarchain.services.HardeningSpec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 12 s, completed Nov 15, 2026, 12:43:53 PM

@@ -290,6 +290,8 @@ object ConfigValidator {
       atLeast("operations.maxConcurrentLlmCalls", c.operations.maxConcurrentLlmCalls.toLong, 1L) ++
       secretRef("secrets.modelEndpointSecretId", c.secrets.modelEndpointSecretId) ++
       secretRef("secrets.openSearchSecretId", c.secrets.openSearchSecretId) ++
+      // P10-WO-01: the REST API bearer token reference gets the same rule.
+      secretRef("secrets.apiTokenSecretId", c.secrets.apiTokenSecretId) ++
       // P7-WO-01e: optional storage-load values; each is checked only when set.
       optionalBucket("storage.reportsBucket", c.storage.reportsBucket) ++
       optionalBucket("storage.logsBucket", c.storage.logsBucket) ++

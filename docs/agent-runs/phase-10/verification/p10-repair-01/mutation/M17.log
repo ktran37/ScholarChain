@@ -1,0 +1,19 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 2 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.LifecycleSpec[0m started
+[91m==> X [0m[91morg.scholarchain.services.LifecycleSpec[0m.[91mfinding 9: GET /v1/evidence/{id} is scoped to the caller (bundle -> query -> job -> principal)[0m [90m0.149s[0m java.lang.AssertionError: 200 != 404: {"evidenceId":"ev-identity-resolution-6dd26fd20afceadf3e304e161a9aa9c7","evidenceType":"IDENTITY_RESOLUTION","workId":null,"sourceDataset":"derived","sourceRecordId":"identity/orcid:0000-0001-5024-6613/538f215743aad6d7da7295dff39cf444","snapshot":"snapshot-2026-11-05","sourceUri":null,"chunkId":null,"graphPath":null,"score":1,"text":"{\"$type\":\"IdentityFact\",\"queryName\":\"Randal E. Bryant\",\"researcherId\":\"orcid:0000-0001-5024-6613\",\"displayName\":\"Randal E. Bryant\",\"normalizedName\":\"randal e bryant\",\"decision\":\"RESOLVED\",\"matchKind\":\"EXACT\",\"matchScore\":1,\"resolutionStatus\":\"LINKED\",\"resolutionPolicyVersion\":\"researcher-identity-policy/2\",\"nodeIdentityConfidence\":0,\"sourceIdentifiers\":[\"orcid:0000-0001-5024-6613\"],\"mentionCount\":1,\"canonicalLinkIds\":[\"cl-v1:294270e77d21a26e87812307ed2adf2c\"],\"decisionIds\":[\"rd-v1:930c186fde674cc0229561ddfc592aa3\",\"rd-v1:9425eee3bcb0aacbf9e0a6af1df2517e\"],\"affiliations\":[],\"topCoauthors\":[{\"researcherId\":\"orcid:0000-0001-6190-8707\",\"displayName\":\"Sanjit A. Seshia\",\"jointPublicationCount\":1},{\"researcherId\":\"orcid:0000-0002-4446-4777\",\"displayName\":\"Shuvendu K. Lahiri\",\"jointPublicationCount\":1}],\"graphRunId\":\"run-9e35908d2405e70f02d7e11b7fb56137\"}","textS3Uri":null,"provenance":{"schemaVersion":"evidence-v1","sourceDataset":"derived","sourceVersion":"snapshot-2026-11-05","sourceRecordId":"identity/orcid:0000-0001-5024-6613/538f215743aad6d7da7295dff39cf444","inputPath":"neptune:Researcher,AFFILIATED_WITH,COAUTHORED_WITH;dynamodb:researcher-resolution","ruleVersion":"rag-evidence-builder/2+rag-evidence-fact-v3","runId":"run-9e35908d2405e70f02d7e11b7fb56137","outputPath":null,"counters":{},"textHash":"sha256:25e4c805c613a02706c673b540b818f28ffe4907f48b4d1a7bd77e9a1c325a57"}}
+[1m    at [0m[1morg.scholarchain.services.TestKit$.assertEq[0m[1m([0m[1mTestKit.scala[0m:[1m264[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.TestKit$.assertErrorShape[0m[1m([0m[1mTestKit.scala[0m:[1m246[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.LifecycleSpec.$init$$$anonfun$3[0m[1m([0m[1mLifecycleSpec.scala[0m:[1m209[0m[1m)[0m
+[32morg.scholarchain.services.LifecycleSpec[0m: finished [90m1.081s[0m
+Test run [36morg.scholarchain.services.LifecycleSpec[0m finished: [91m1 failed[0m, 0 ignored, 3 total [90m1.085s[0m
+[error] Failed: Total 3, Failed 1, Errors 0, Passed 2
+[error] Failed tests:
+[error] 	org.scholarchain.services.LifecycleSpec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 4 s, completed Nov 15, 2026, 11:31:13 AM

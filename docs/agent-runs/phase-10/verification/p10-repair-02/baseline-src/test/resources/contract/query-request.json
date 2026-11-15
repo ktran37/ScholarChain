@@ -1,0 +1,28 @@
+{
+  "question": "Who are the coauthors of Randal E. Bryant between 1996 and 2009?",
+  "sessionId": "example-session-1",
+  "constraints": {
+    "yearFrom": 1996,
+    "yearTo": 2009,
+    "topics": [],
+    "institutions": [],
+    "venues": []
+  },
+  "analysis": {
+    "rankingMetric": null,
+    "includeTeamSize": false,
+    "includeBridgeMetrics": false,
+    "includeCommunities": false,
+    "includePaths": false
+  },
+  "retrieval": {
+    "graphLimit": 100,
+    "vectorLimit": 30,
+    "maxPathDepth": 6
+  },
+  "output": {
+    "includeEvidence": true,
+    "includeScores": true,
+    "includeUncertainty": true
+  }
+}

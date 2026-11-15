@@ -1,0 +1,21 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.JobLifecycleSpec[0m started
+[91m==> X [0m[91morg.scholarchain.services.JobLifecycleSpec[0m.[91mfinding 2: the watchdog decides from the stored record; sync and async jobs whose result write keeps failing end TIMED_OUT[0m [90m10.196s[0m munit.FailException: modules/services/src/test/scala/org/scholarchain/services/JobLifecycleSpec.scala:96 Vector(QueryJobRecord(job-17947637321935c133c281c205b71,qry-17947637321935c133c281c205b71,api-d1eb1f3a33e461b9,alice,query.v1,sha256:de5cd06bf31938b6fd7d63f740ece030bd16e89fa4a90eb17fe9fe0765275f7a,TIMED_OUT,4,Some(RESULT_STORE),2026-11-15T17:28:52.193Z,2026-11-15T17:28:55.198024Z,Some(2026-11-15T17:28:52.193976Z),Some(2026-11-15T17:28:55.198024Z),1794850132,Some(JobError(WORKFLOW_TIMEOUT,the workflow did not finish within its deadline)),None), QueryJobRecord(job-1794763732195d0c917531caf9ecd,qry-1794763732195d0c917531caf9ecd,api-d1eb1f3a33e461b9,alice,query.v1,sha256:62ba1161446aaa390e7b4b4ef688560a6a5d7b26d3327c8192411ca9629c3d34,RUNNING,3,Some(RESULT_STORE),2026-11-15T17:28:52.195Z,2026-11-15T17:28:52.202332Z,Some(2026-11-15T17:28:52.196378Z),None,1794850132,None,None))
+95:        jobs(s).toString
+[7m96:      )[0m
+97:      assert(jobs(s).forall(_.error.map(_.code).contains("WORKFLOW_TIMEOUT")))
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.JobLifecycleSpec.$init$$$anonfun$2[0m[1m([0m[1mJobLifecycleSpec.scala[0m:[1m96[0m[1m)[0m
+[32morg.scholarchain.services.JobLifecycleSpec[0m: finished [90m12.098s[0m
+Test run [36morg.scholarchain.services.JobLifecycleSpec[0m finished: [91m1 failed[0m, 0 ignored, 9 total [90m12.103s[0m
+[error] Failed: Total 9, Failed 1, Errors 0, Passed 8
+[error] Failed tests:
+[error] 	org.scholarchain.services.JobLifecycleSpec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 15 s, completed Nov 15, 2026, 11:29:03 AM

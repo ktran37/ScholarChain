@@ -1,0 +1,64 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/core/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.core.config.ApiTokenReferenceSpec[0m started
+[91m==> X [0m[91morg.scholarchain.core.config.ApiTokenReferenceSpec[0m.[91man empty reference is rejected (set means non-empty)[0m [90m0.009s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/config/ApiTokenReferenceSpec.scala:34 expected violations for ""
+33:  private def rejected(value: ujson.Value): Vector[Violation] = {
+[7m34:    val vs = resolve(withRef(value)).left.getOrElse(fail(s"expected violations for $value"))[0m
+35:    assert(
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.config.ApiTokenReferenceSpec.$anonfun$5[0m[1m([0m[1mApiTokenReferenceSpec.scala[0m:[1m34[0m[1m)[0m
+[90m    at [0m[90mscala.util.Either$LeftProjection.getOrElse[0m[90m([0m[90mEither.scala[0m:[90m570[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.config.ApiTokenReferenceSpec.rejected[0m[1m([0m[1mApiTokenReferenceSpec.scala[0m:[1m34[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.config.ApiTokenReferenceSpec.$init$$$anonfun$5[0m[1m([0m[1mApiTokenReferenceSpec.scala[0m:[1m86[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.config.ApiTokenReferenceSpec[0m.[91mmalformed references are rejected[0m [90m0.002s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/config/ApiTokenReferenceSpec.scala:34 expected violations for "has space"
+33:  private def rejected(value: ujson.Value): Vector[Violation] = {
+[7m34:    val vs = resolve(withRef(value)).left.getOrElse(fail(s"expected violations for $value"))[0m
+35:    assert(
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.config.ApiTokenReferenceSpec.$anonfun$5[0m[1m([0m[1mApiTokenReferenceSpec.scala[0m:[1m34[0m[1m)[0m
+[90m    at [0m[90mscala.util.Either$LeftProjection.getOrElse[0m[90m([0m[90mEither.scala[0m:[90m570[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.config.ApiTokenReferenceSpec.rejected[0m[1m([0m[1mApiTokenReferenceSpec.scala[0m:[1m34[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.config.ApiTokenReferenceSpec.$init$$$anonfun$6$$anonfun$1[0m[1m([0m[1mApiTokenReferenceSpec.scala[0m:[1m103[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.List.foreach[0m[90m([0m[90mList.scala[0m:[90m323[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.config.ApiTokenReferenceSpec.$init$$$anonfun$6[0m[1m([0m[1mApiTokenReferenceSpec.scala[0m:[1m103[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.config.ApiTokenReferenceSpec[0m.[91mvalue-looking inputs are rejected: header forms, key-value pairs, JSON, PEM, URLs[0m [90m0.002s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/config/ApiTokenReferenceSpec.scala:34 expected violations for "Bearer fake-placeholder-0000"
+33:  private def rejected(value: ujson.Value): Vector[Violation] = {
+[7m34:    val vs = resolve(withRef(value)).left.getOrElse(fail(s"expected violations for $value"))[0m
+35:    assert(
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.config.ApiTokenReferenceSpec.$anonfun$5[0m[1m([0m[1mApiTokenReferenceSpec.scala[0m:[1m34[0m[1m)[0m
+[90m    at [0m[90mscala.util.Either$LeftProjection.getOrElse[0m[90m([0m[90mEither.scala[0m:[90m570[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.config.ApiTokenReferenceSpec.rejected[0m[1m([0m[1mApiTokenReferenceSpec.scala[0m:[1m34[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.config.ApiTokenReferenceSpec.$init$$$anonfun$8$$anonfun$1[0m[1m([0m[1mApiTokenReferenceSpec.scala[0m:[1m126[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.List.foreach[0m[90m([0m[90mList.scala[0m:[90m323[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.config.ApiTokenReferenceSpec.$init$$$anonfun$8[0m[1m([0m[1mApiTokenReferenceSpec.scala[0m:[1m126[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.config.ApiTokenReferenceSpec[0m.[91ma rejected reference is never echoed in a violation[0m [90m0.001s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/config/ApiTokenReferenceSpec.scala:34 expected violations for "Bearer SENTINEL-APITOKEN-QQ"
+33:  private def rejected(value: ujson.Value): Vector[Violation] = {
+[7m34:    val vs = resolve(withRef(value)).left.getOrElse(fail(s"expected violations for $value"))[0m
+35:    assert(
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.config.ApiTokenReferenceSpec.$anonfun$5[0m[1m([0m[1mApiTokenReferenceSpec.scala[0m:[1m34[0m[1m)[0m
+[90m    at [0m[90mscala.util.Either$LeftProjection.getOrElse[0m[90m([0m[90mEither.scala[0m:[90m570[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.config.ApiTokenReferenceSpec.rejected[0m[1m([0m[1mApiTokenReferenceSpec.scala[0m:[1m34[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.config.ApiTokenReferenceSpec.$init$$$anonfun$10[0m[1m([0m[1mApiTokenReferenceSpec.scala[0m:[1m137[0m[1m)[0m
+[32morg.scholarchain.core.config.ApiTokenReferenceSpec[0m: finished [90m0.144s[0m
+Test run [36morg.scholarchain.core.config.ApiTokenReferenceSpec[0m finished: [91m4 failed[0m, 0 ignored, 19 total [90m0.151s[0m
+[error] Failed: Total 19, Failed 4, Errors 0, Passed 15
+[error] Failed tests:
+[error] 	org.scholarchain.core.config.ApiTokenReferenceSpec
+[error] (core / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 2 s, completed Nov 15, 2026, 8:25:38 AM
+EXIT=1

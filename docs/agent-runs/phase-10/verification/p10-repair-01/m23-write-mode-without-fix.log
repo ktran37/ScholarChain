@@ -1,0 +1,12 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.ContractExamplesSpec[0m started
+[32morg.scholarchain.services.ContractExamplesSpec[0m: finished [90m0.801s[0m
+Test run [36morg.scholarchain.services.ContractExamplesSpec[0m finished: 0 failed, 0 ignored, 3 total [90m0.805s[0m
+[info] Passed: Total 3, Failed 0, Errors 0, Passed 3
+[success] Total time: 3 s, completed Nov 15, 2026, 11:34:35 AM

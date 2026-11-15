@@ -1,0 +1,7 @@
+{
+  "error": "MALFORMED_JSON",
+  "message": "the request body is not valid JSON",
+  "traceId": "trace-0af7651916cd43dd8448eb211c80319c",
+  "requestId": "req-example-0001",
+  "retryable": false
+}

@@ -159,6 +159,8 @@ object ConfigSchema {
     field("operations.maxConcurrentLlmCalls", Integer),
     field("secrets.modelEndpointSecretId", Text, required = false),
     field("secrets.openSearchSecretId", Text, required = false),
+    // P10-WO-01: the REST API bearer token reference, added in place to config-v1.
+    field("secrets.apiTokenSecretId", Text, required = false),
     // P7-WO-01e: optional storage-load values, added in place to config-v1.
     field("storage.reportsBucket", Text, required = false),
     field("storage.logsBucket", Text, required = false),

@@ -675,11 +675,118 @@ in main sources ([s03] config switch-over and VALIDATION RESULTS; [01e]).
 ### 6.3 TTL
 
 TTL is used only where data is disposable: QuerySession and EntityLinkCache ([05a] "Keys"; [r8] "Other
-checks"). Caveat ([limits] addendum 3): the TTL attribute must be a Number in Unix epoch seconds; expired
+checks"), and since Phase 10 also the two query runtime tables QueryJob and IdempotencyKey (section 6.4). Caveat ([limits] addendum 3): the TTL attribute must be a Number in Unix epoch seconds; expired
 items are deleted "typically within a few days after their expiration", so readers must filter expired
 items (the port contract requires it, [s03] finding 4), and an expired item can still be updated before
 deletion (use a condition expression). Enabling or disabling TTL is allowed once per table per hour and can take
 up to one hour.
+
+### 6.4 Query runtime tables (Phase 10, P10-WO-02)
+
+`storage-engineer` added two table schemas to storage-api for the asynchronous query path (human decision D3,
+[p10-status]; [p10s02]; [p10jobs]; [p10idem]; [tables] "query runtime tables"). The full `sbt check` after this
+change ended `SBT_CHECK_EXIT=0` with 3,695 tests, 0 failed, 1 skipped; storageApi 43, of which 18 are the new
+`QueryRuntimeTablesSpec` ([p10v02]; [p10s02] TEST RESULTS).
+
+| Table | Partition key | Sort key | TTL | Write condition |
+|---|---|---|---|---|
+| QueryJob (`query-job-v1`) | `jobId` | none | `expiresAt`, 60 s to 30 days, fixed at creation | created QUEUED at version 1 with IfAbsent; every move IfVersion(version) writing version + 1 under `JobState.Allowed`; a refused IfVersion is re-read and decided again, never retried blind |
+| IdempotencyKey (`idempotency-key-v1`) | `scopedKey` = `<routeId>#<principal>#<clientKey>` | none | `expiresAt`, 60 s to 7 days | IfAbsent only; never rewritten or replaced, even after expiry |
+
+- **Not in `Tables.all`.** Both tables are in `Tables.queryRuntime` and `Tables.defined` (`all ++ queryRuntime`).
+  `Tables.all` still equals core's sixteen `DynamoDbConfig.LogicalTableIds`, so the config cross-check above is
+  unchanged. `TableNames.of` accepts any logical ID in `Tables.defined`. config-v1 has no physical names for the two
+  tables yet: that is a follow-up for domain-engineer, then storage-engineer, then infra-engineer for the
+  Terraform, before live DynamoDB. It was not routed in Phase 10 ([p10s02] BLOCKED-ON OWNER; [p10-status]
+  routing decision).
+- **Readers.** A reader treats an item with `expiresAt <= now` as absent (the read filter; `liveAt` is
+  `now.getEpochSecond < expiresAt`, [p10idem] line 44). `decide` does not: for IdempotencyKey it reports such an
+  item, while it is still stored, as `ExpiredNotPurged` ([p10idem] line 271), not as `Absent`, and the services
+  answer that with 409 `IDEMPOTENCY_KEY_EXPIRED` ([p10qs] `withKey`; `HttpTypes.scala` line 31, `ErrorCode(409,
+  false)`). `IdempotencyRecord.decide` returns one
+  of four decisions, `Absent`, `Replay` (same digest), `Conflict` (other digest) or `ExpiredNotPurged` (expired
+  item still stored) (`IdempotencyDecision`, [p10idem] lines 50 to 73), or `Left(StorageError.Invalid)` for a
+  malformed scope, digest or stored item, or a stored item of another scope ([p10idem] lines 245 to 274).
+  `Invalid` is not a decision. The services answer it with 500 `INTERNAL_ERROR` on the key lookup, and on the
+  re-read after an ambiguous key write handle it like a failed re-read (code reading of [p10qs] `withKey` and
+  `decideCreation`; details in [`rest-api.md`](rest-api.md) section 7).
+- **No adapter.** No loader or adapter in `modules/storage` uses these tables ([p10s02] FILES MODIFIED). The
+  Phase 10 services use them through a services-local in-memory `KeyValueStore` (human decision D4). The REST
+  behaviour, including the HTTP status of each idempotency decision, is in [`rest-api.md`](rest-api.md) sections 7
+  and 8.
+- **TTL emulation in the services-local store (P10-repair-01).** Since service-engineer's repair 01, that
+  in-memory store emulates DynamoDB's eventual TTL deletion. A sweep removes every item whose TTL attribute
+  (epoch seconds) is `<= now`, in each table that has one: QueryJob, IdempotencyKey, QuerySession and
+  EntityLinkCache. It runs on a write at most once every 60 s, and always before a write is refused for capacity.
+  An expired item that has not been swept is still returned, so the reader rule above still applies. The store
+  also has a cap of 500,000 items or 512 MiB over all tables. A write beyond it is refused with
+  `LimitExceeded("MemoryStoreCapacity")`, which the services answer with 503 `CAPACITY_EXCEEDED`. Items in tables
+  without a TTL are never evicted ([p10memkv]; [p10rr01] finding 6; `CapacitySpec`, 6 tests; the gate run
+  [p10vr01] ends `SBT_CHECK_EXIT=0` with 3,775 tests; details and limits in [`rest-api.md`](rest-api.md) section
+  13). This is services code, not a storage adapter. The storage-api contract of the two tables is unchanged
+  ([p10rr01] FILES MODIFIED names nothing outside `modules/services/**`).
+- **Store changes in P10-repair-02 (services code; review round 2 finding 2).** service-engineer changed the same
+  services-local store again ([p10rr02] finding 2 row; [p10memkv]; [p10comp]). Checked in the code on
+  2026-11-15:
+  - *Local retention.* `EvidenceBundle` (no TTL in the storage-api contract) and `QuerySession` items are also
+    removed by the sweep one job TTL (24 h) after they were written, or at their TTL if that is earlier. Every
+    route that reaches them answers 404 once their job has expired, so nothing reachable is removed. Before this
+    change a long-running process could fill the store with bundles. A durable store keeps the contract TTLs
+    ([p10rr02] Assumption 2).
+  - *Sweep cost and triggers.* Items with an expiry sit in an expiry-ordered index, so a sweep visits only expired
+    items, and a capacity refusal with nothing expired does not sweep. A sweep runs at most once per 60 s of store
+    time, started by a write or by a `/readyz` readiness check (new), and at once before a capacity refusal when
+    some item has expired.
+  - *Cap.* At most 500,000 items, and accounted bytes (item bytes plus 256 per item, an estimate) of at most
+    `min(512 MiB, max heap / 8)`; before, a fixed 512 MiB. Readiness reports `store-capacity` false above 90 %
+    fill, and `/metrics` has `scholarchain_store_fill_percent`, `scholarchain_store_bytes` and
+    `scholarchain_store_capacity_bytes`.
+  - *Expired idempotency keys.* The human decided "Accept the sweep (Recommended)": 409 `IDEMPOTENCY_KEY_EXPIRED`
+    "applies only until the item is purged, then the key is free"; this "resolves the earlier open item
+    (storage-engineer Assumption 3) for the in-memory store" ([p10-status], "Human decisions, review round 2").
+    The item is deleted by the sweep, never rewritten, so the table rule above ("IfAbsent only; never rewritten
+    or replaced") still holds; after the purge a new item can be created under the same key. With steady writes
+    or probes the 409 lasts about 60 s; DynamoDB deletes expired items later (section 6.3).
+
+  The gate run after this change, [p10vr02], ends `SBT_CHECK_EXIT=0` with 3,795 tests, 0 failed, 1 skipped
+  (services 100; `HardeningSpec` "finding 2: ..." tests). The storage-api contract and `modules/storage` are
+  unchanged: [p10rr02] FILES MODIFIED names nothing outside `modules/services/**`, and the storage-api files
+  under `modules/storage-api/src` are not newer than that gate log (`rest-api.md` check K). Details in
+  [`rest-api.md`](rest-api.md) sections 7, 9, 12 and 13.
+- **Store changes in P10-repair-03 (services code; review round 3 R3-6 and R3-8).** service-engineer changed the
+  services-local store and its composition again ([p10rr03] R3-6 and R3-8 rows; [p10memkv]; [p10comp]). Checked in
+  the code on 2026-11-15:
+  - *Sweep cap and backlog.* One sweep removes at most 10,000 expired index entries (`DefaultMaxSweepRemovals`),
+    so one write or readiness check holds the store's lock for a bounded time. When expired entries remain, the
+    store marks a backlog, and the next write or readiness check sweeps again at once instead of waiting for the
+    60 s interval, until the backlog is gone. Stated risk: with a backlog and a full store, a write can still be
+    refused while expired items remain beyond the cap ([p10rr03] RISKS).
+  - *Retention validated.* The composition refuses a local retention shorter than the job TTL, so a bundle or
+    audit record cannot be removed while its job still answers, and a settings check refuses a job TTL that is not
+    longer than the asynchronous deadline plus 60 s (more than 120 s with the local 60 s deadline).
+  - *Expired keys.* Unchanged: the item is deleted by a sweep, never rewritten, so the IdempotencyKey rule
+    ("IfAbsent only; never rewritten or replaced") still holds.
+
+  The gate run after this change, [p10vr03], ends `SBT_CHECK_EXIT=0` with 3,808 tests, 0 failed, 1 skipped
+  (services 113, of which 13 in the new `ReviewRound3Spec`). The storage-api contract and `modules/storage` are
+  unchanged: [p10rr03] FILES MODIFIED names nothing outside `modules/services/**`, and no file under
+  `modules/storage-api/src` is newer than that gate log (`rest-api.md` check K). The unmeasured byte cap and the
+  24 h in-memory audit retention remain for the human at the gate (review round 3 R3-7). Details in
+  [`rest-api.md`](rest-api.md) sections 9, 13 and 18.
+- **Store comment in P10-repair-04 (services code; comment only).** Repair 04 changed no store behaviour. Its one
+  store change is the [p10memkv] class comment on local retention, which now states each route's read order:
+  `/v1/queries/{queryId}/evidence` and `/v1/explain/{queryId}` read the job first (404 `QUERY_NOT_FOUND`), and
+  `/v1/evidence/{evidenceId}` reads the caller's evidence index, then the bundle, then the bundle's job (404
+  `EVIDENCE_NOT_FOUND` when the bundle is gone or its job is absent) ([p10rr04] "Orchestrator addition" row). The
+  previous comment said that every such route "reads the job first", which did not hold for the evidence route.
+  The retention rule itself is unchanged: bundles and audit records are kept at least one job TTL, so the answer
+  after a job expires is 404 on every route. The gate run after this change, [p10vr04], ends `SBT_CHECK_EXIT=0`
+  with 3,813 tests, 0 failed, 1 skipped (services 118). The storage-api contract and `modules/storage` are
+  unchanged: [p10rr04] FILES MODIFIED names nothing outside `modules/services/**`, and no file under
+  `modules/storage-api/src` is newer than that gate log (`rest-api.md` check K). Details in
+  [`rest-api.md`](rest-api.md) sections 9 and 19 (item 21).
+- **Not run.** No bounded load test was run, because there is no adapter and no approved environment ([p10s02]
+  BLOCKED-ON EVIDENCE).
 
 ## 7. S3 Vectors indexes
 
@@ -1824,3 +1931,19 @@ grep -h 'OBSERVATION G1b' $P/p8-wo-03/targeted.log $P/p8-repair-04/targeted.log 
 [tables]: ../modules/storage-api/src/main/scala/org/scholarchain/storage/api/schema/Tables.scala
 [sample]: ../modules/storage/src/test/scala/org/scholarchain/storage/load/RealSampleSpec.scala
 [agents]: agents.md
+[p10-status]: agent-runs/phase-10/run-status.md
+[p10s02]: agent-runs/phase-10/agent-reports/p10-wo-02-storage-engineer-report.md
+[p10v02]: agent-runs/phase-10/verification/p10-wo-02/sbt-check.log
+[p10jobs]: ../modules/storage-api/src/main/scala/org/scholarchain/storage/api/schema/QueryJobs.scala
+[p10idem]: ../modules/storage-api/src/main/scala/org/scholarchain/storage/api/schema/IdempotencyKeys.scala
+[p10memkv]: ../modules/services/src/main/scala/org/scholarchain/services/ports/MemoryKeyValueStore.scala
+[p10rr01]: agent-runs/phase-10/agent-reports/p10-repair-01-service-engineer-report.md
+[p10vr01]: agent-runs/phase-10/verification/p10-repair-01/sbt-check.log
+[p10rr02]: agent-runs/phase-10/agent-reports/p10-repair-02-service-engineer-report.md
+[p10vr02]: agent-runs/phase-10/verification/p10-repair-02/sbt-check.log
+[p10rr03]: agent-runs/phase-10/agent-reports/p10-repair-03-service-engineer-report.md
+[p10vr03]: agent-runs/phase-10/verification/p10-repair-03/sbt-check.log
+[p10rr04]: agent-runs/phase-10/agent-reports/p10-repair-04-service-engineer-report.md
+[p10vr04]: agent-runs/phase-10/verification/p10-repair-04/sbt-check.log
+[p10comp]: ../modules/services/src/main/scala/org/scholarchain/services/ServiceComposition.scala
+[p10qs]: ../modules/services/src/main/scala/org/scholarchain/services/app/QueryService.scala

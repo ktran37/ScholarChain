@@ -206,6 +206,58 @@ object Tables {
   val control: Vector[TableSchema] =
     Vector(RunLedger, EntityLinkCache, QuerySession, EvidenceBundle, ArtifactRegistry)
 
+  // ---- query runtime tables (P10-WO-02) --------------------------------------------------------
+
+  /** Asynchronous query jobs (`POST /v1/query`, `GET /v1/jobs/{jobId}`). Item contract, states and
+    * transitions: `QueryJobRecord`, `JobState`. `QuerySession` is write-once and cannot hold state
+    * changes, so a job is its own item.
+    *
+    * Disposable: a job is operational state. Its evidence is in `EvidenceBundle` (kept) and its
+    * audit in `QuerySession` (TTL); losing an expired job loses no evidence.
+    */
+  val QueryJob: TableSchema = TableSchema(
+    "QueryJob",
+    s(QueryJobRecord.JobId),
+    None,
+    Some(ExpiresAt),
+    disposable = true,
+    Vector(
+      "GetItem(jobId): the state, stage, timestamps, error and result link of one job; the reader " +
+        "treats an item with expiresAt <= now as absent"
+    ),
+    "a job is created QUEUED at version 1 with IfAbsent; every state change is IfVersion(version) " +
+      "and writes version + 1 (JobState.Allowed; RUNNING -> RUNNING changes the stage); SUCCEEDED, " +
+      "FAILED, TIMED_OUT and CANCELLED are terminal; identity, createdAt and expiresAt never " +
+      "change; a refused IfVersion is re-read and decided again, never retried blind"
+  )
+
+  /** Idempotency records of `POST` routes (`Idempotency-Key`). Item contract and the replay or
+    * conflict rule: `IdempotencyRecord`, `IdempotencyDecision`.
+    *
+    * Disposable: a key only guards retries within its TTL window; losing an expired key loses no
+    * evidence.
+    */
+  val IdempotencyKey: TableSchema = TableSchema(
+    "IdempotencyKey",
+    s(IdempotencyRecord.ScopedKey),
+    None,
+    Some(ExpiresAt),
+    disposable = true,
+    Vector(
+      "GetItem(scopedKey = <routeId>#<principal>#<clientKey>): the first request seen for one " +
+        "client key of one caller on one route; the reader treats an item with expiresAt <= now " +
+        "as absent"
+    ),
+    "IfAbsent only: one item per scoped key, never rewritten, never replaced, even after expiry; " +
+      "a live item with the same requestDigest is a replay, with another digest a conflict"
+  )
+
+  /** The query runtime tables. They are NOT in `all`: `all` is exactly the sixteen logical tables
+    * of core's `config-v1` `dynamoDb` section (`DynamoDbConfig.LogicalTableIds`), which does not
+    * name these two yet. `TableNames` accepts them (`defined`).
+    */
+  val queryRuntime: Vector[TableSchema] = Vector(QueryJob, IdempotencyKey)
+
   private def loader(
       entry: String,
       partition: String,
@@ -314,7 +366,11 @@ object Tables {
 
   def loaderTable(entryName: String): Option[TableSchema] = loaderTables.find(_.id == entryName)
 
+  /** The sixteen `config-v1` tables: the control tables and the Spark loader tables. */
   val all: Vector[TableSchema] = control ++ loaderTables
+
+  /** Every table storage defines: `all` and the query runtime tables. */
+  val defined: Vector[TableSchema] = all ++ queryRuntime
 }
 
 /** Logical table ID to physical table name, built from configuration by the composition root. A
@@ -337,7 +393,7 @@ object TableNames {
       physical.toVector.sortBy(_._1).collectFirst {
         case (k, v) if v == null || !NameRe.matches(v) =>
           StorageError.Invalid(s"table name for $k must be 3 to 255 of [A-Za-z0-9_.-]")
-        case (k, _) if !Tables.all.exists(_.id == k) =>
+        case (k, _) if !Tables.defined.exists(_.id == k) =>
           StorageError.Invalid(s"$k is not a logical table")
       } match {
         case Some(e)                                             => Left(e)

@@ -1,0 +1,19 @@
+# M31 R3-2 main bound before the probe (lazy probe)
+# file src/main/scala/org/scholarchain/services/http/HttpHost.scala sha256 31bec549730b978d10e63e645dc77f4b5c168ccfa3f49ca7d5d720fcde5d5ef8
+# spec ReviewRound3Spec test 'R3-2: a probe bind failure is a typed refusal'
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 2 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.ReviewRound3Spec[0m started
+[91m==> X [0m[91morg.scholarchain.services.ReviewRound3Spec[0m.[91mR3-2: a probe bind failure is a typed refusal that leaves the main port unbound; the probe listener binds its own host[0m [90m0.11s[0m org.scholarchain.services.http.HttpHost$BindRefused: the probe listener could not be bound
+[32morg.scholarchain.services.ReviewRound3Spec[0m: finished [90m3.561s[0m
+Test run [36morg.scholarchain.services.ReviewRound3Spec[0m finished: [91m1 failed[0m, 0 ignored, 13 total [90m3.566s[0m
+[error] Failed: Total 13, Failed 1, Errors 0, Passed 12
+[error] Failed tests:
+[error] 	org.scholarchain.services.ReviewRound3Spec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 6 s, completed Nov 15, 2026, 2:20:41 PM

@@ -15,7 +15,14 @@ document ([run-status] "Scope applied": "Only one agent runs sbt at a time").
   Code review round 6: "APPROVE WITH CONDITIONS", "No HIGH or MEDIUM", and "Code review returns APPROVE" stands
   at APPROVE WITH CONDITIONS ([review6] verdict, section 7). The human answered "Accept, go to gate" in chat; the
   effect is "to be recorded by the human in `human-gate.md`; this entry is not the gate record" ([run-status]
-  "Decision after code review round 6"). No `human-gate.md` exists yet (check AH), so nothing here is ratified.
+  "Decision after code review round 6"). No `human-gate.md` existed when this pass was written (check AH), so
+  nothing here is ratified by this document. The human has since recorded the gate in
+  `agent-runs/phase-09/human-gate.md` ("ACCEPT WITH CONDITIONS", dated 2026-11-15), and check AH now finds that
+  file. Under P10-WO-04, for Phase 9 gate condition 4 ("update it in the next docs pass (wording only)"), this
+  document was reworded in four places, each about the human-gate record only: this sentence; the "Still to run
+  before the human gate" paragraph of section 18; the pass description at the start of section 20 (the sentence
+  on check AH); and the header comment of check AH. The same work changed one expected line of check AH (the
+  `human-gate` count, 0 to 1) and added the dated replay notes at the end of section 20. Nothing else changed.
 - **State described.** The code and prompts after repair 19 (rag-engineer, the last code change: the partitive
   own phrase up to the next verb or clause boundary, a pronoun directly after a copular "of" in the own phrase,
   and "write", "wrote", "written" in the question vocabulary; `rag-question-coverage/9`, `rag-workflow/10`)
@@ -3463,7 +3470,8 @@ a passing test, or closed by a review. This pass is prose only and not re-review
 
 **Still to run before the human gate:** nothing. Round 7 is not scheduled: "round 7 only if code or tests change"
 ([review6] NEXT GATE; [run-status] "Decision after code review round 6"). Next is the human Phase 9 gate and the
-human's own record, `human-gate.md`, which does not exist yet (check AH).
+human's own record, `human-gate.md`, which did not exist when this pass was written (check AH). It exists now:
+`agent-runs/phase-09/human-gate.md`, "ACCEPT WITH CONDITIONS" (P10-WO-04 wording update; section 20 note).
 
 Code review round 6's conditions for the human gate ([review6] "Conditions for the human gate"):
 
@@ -3638,7 +3646,8 @@ file times (check G) and the test names that keep "DEFECT" (check T) are kept. C
 cited. Pass 8 added repairs 19 and 20 (and repair 18's `work/` directory) to checks A to H, J to N, Q, T, V to
 Y, AA and AB, moved checks N and AA to the run of record [v20], and added check AG. This pass adds the pass 8
 report and the round 6 review to check Y (the round 6 file now exists) and adds check AH (the code and test lines
-that R6-1 to R6-4 cite, the human's answer in [run-status], and no `human-gate.md` yet).
+that R6-1 to R6-4 cite, the human's answer in [run-status], and, as written in this pass, no `human-gate.md`
+yet; P10-WO-04 changed that one expectation to the record that now exists, see the note after the comparison).
 
 ```sh
 V=docs/agent-runs/phase-09/verification
@@ -4791,8 +4800,9 @@ for x in [2095, 2100]:
 
 ## AH. the code and test lines that code review round 6 cites for R6-1 to R6-4 (`partitive` and `copularOf`, the
 ## R5-3 words and the scenario words "number" and "prolific" in Known, PopulationPlural, needsOne and the ranking
-## gate, rag's Repair19Spec line 189, the two R20-4 controls), the human's answer, no human-gate file, and the
-## round 6 verdict line (sections 7.4, 18, D31)
+## gate, rag's Repair19Spec line 189, the two R20-4 controls), the human's answer, the human-gate file (none in
+## pass 9; one since the human recorded the Phase 9 gate, P10-WO-04), and the round 6 verdict line (sections 7.4,
+## 18, D31)
 C=modules/rag/src/main/scala/org/scholarchain/rag/runtime
 sed -n '1119,1121p' $C/QuestionCoverage.scala | sed 's/^ *//'
 sed -n '482,484p;497p;637p' $C/QuestionCoverage.scala | sed 's/^ *//'
@@ -4822,7 +4832,7 @@ grep -c '^\*\*VERDICT: APPROVE WITH CONDITIONS.\*\*' docs/agent-runs/phase-09/re
 # "'Who among the top 10 has ...; what are their ...' (pronoun after a ';' clause boundary)" ->
 # "Who among the top 10 has the most distinct coauthors between 1996 and 2009; what are their publication counts?"
 # 1
-# 0
+# 1
 # 1
 ```
 
@@ -4834,6 +4844,48 @@ B=$(awk '/^## 20\./{s=1} s&&/^```sh$/{f=1;next} f&&/^```$/{exit} f' docs/runtime
 diff <(printf '%s\n' "$B" | bash 2>&1) <(printf '%s\n' "$B" | sed -n 's/^# //p') && echo REPLAY-MATCH
 # REPLAY-MATCH
 ```
+
+**Replay note, P10-WO-04 (2026-11-15).** `documentation-engineer` changed one expected line for Phase 9 gate
+condition 4 ("update it in the next docs pass (wording only)", `agent-runs/phase-09/human-gate.md` Conditions item
+4): the `human-gate` count in check AH, from 0 to 1. The human's record now exists. The block was then replayed
+with the comparison command above. It no longer prints `REPLAY-MATCH`, because events after pass 9 changed four
+other checks. Their comments were left as pass 9 recorded them, since they describe the Phase 9 state these
+sections cite:
+
+| Check | Comment (pass 9) | Output on 2026-11-15 | Why |
+|---|---|---|---|
+| U | `fd8271c Phase 08: record accepted commit hash`; `0` commits touching `GraphTemplates.scala` | `bffc9b8 Phase 09: record accepted commit hash`; `1` | the Phase 9 commits (`820ee3d`, recorded in `agent-runs/phase-09/commit.txt`, and `bffc9b8`) |
+| V | `0` changed paths under core, storage-api, services, `build.sbt`, `project` | `19` | the uncommitted Phase 10 changes in core, storage-api and services ([`rest-api.md`](rest-api.md)) |
+| Y | the `verification/` listing without `orchestrator-spot-check` | the same listing with `orchestrator-spot-check` first | a directory the orchestrator added after pass 9 |
+| AB | `0` Scala files under `modules/services/src`; only the two `.gitkeep` files | `32` Scala files and the Phase 10 services files; `34` after P10-repair-01; `35` after P10-repair-02; `36` after P10-repair-03; `37` after P10-repair-04 | P10-WO-03; P10-repair-01 added `CapacitySpec.scala` and `JobLifecycleSpec.scala`; P10-repair-02 added `HardeningSpec.scala`; P10-repair-03 added `ReviewRound3Spec.scala`; P10-repair-04 added `ReviewRound4Spec.scala` |
+
+Every other check printed its comments unchanged in that replay, check AH included.
+
+The block was replayed again on 2026-11-15, in the follow-up docs pass after P10-repair-01. It printed the same
+differences in U, V and Y as the table above (V still `19`), and the AB difference with `34` Scala files. Every other
+check printed its comments unchanged, check AH included. The comments were again left as pass 9 recorded them.
+
+The block was replayed a third time on 2026-11-15, in P10-WO-04 pass 3 after P10-repair-02. It printed the same
+differences in U, V and Y as the table above (V still `19`). AB printed `35` Scala files, because repair 02 added
+`modules/services/src/test/scala/org/scholarchain/services/HardeningSpec.scala`
+([`rest-api.md`](rest-api.md) section 16). Every other check printed its comments unchanged, check AH included.
+The comments were again left as pass 9 recorded them, and no other text in this document changed.
+
+The block was replayed a fourth time on 2026-11-15, in P10-WO-04 pass 4 after P10-repair-03. It printed the same
+differences in U, V and Y as the table above (V still `19`). AB printed `36` Scala files, because repair 03 added
+`modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala`
+([`rest-api.md`](rest-api.md) section 16). Every other check printed its comments unchanged, check AH included.
+The comments were again left as pass 9 recorded them; only the AB row above and this paragraph changed.
+
+P10-WO-04 pass 5 (after P10-repair-04) did not replay this block. The block was replayed a fifth time on
+2026-11-15 at about 16:07 local time, in P10-WO-04 pass 6 (the docs fix pass after docs review round 1,
+[`agent-runs/phase-10/reviews/docs-round-01-p10-wo-05-code-reviewer.md`](agent-runs/phase-10/reviews/docs-round-01-p10-wo-05-code-reviewer.md)
+finding 4). It printed the same differences in U, V and Y as the table above (V still `19`). AB printed `37`
+Scala files, as expected, because repair 04 added
+`modules/services/src/test/scala/org/scholarchain/services/ReviewRound4Spec.scala`
+([`rest-api.md`](rest-api.md) section 16, check B). Every other check printed its comments unchanged, check AH
+included. The comments were again left as pass 9 recorded them; only the AB row above, this paragraph and the
+P10-WO-04 sentence in the header list changed.
 
 The two `bedrock` files are the port, whose only match is the comment "There is no Bedrock adapter in this
 build", and the embedding registry, whose matches are the Titan entry's provider name, its comments and the

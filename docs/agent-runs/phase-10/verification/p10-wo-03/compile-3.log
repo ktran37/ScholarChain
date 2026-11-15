@@ -1,0 +1,17 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 21 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[error] -- [E049] Reference Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/main/scala/org/scholarchain/services/app/QueryService.scala:59:86 
+[error] 59 |    override def removeEldestEntry(e: java.util.Map.Entry[String, String]): Boolean = size() > maxEntries
+[error]    |                                                                                      ^^^^
+[error]    |Reference to size is ambiguous.
+[error]    |It is both defined in class EvidenceIndex
+[error]    |and inherited subsequently in anonymous class java.util.LinkedHashMap[String, String] {...}
+[error]    |
+[error]    | longer explanation available when compiling with `-explain`
+[error] one error found
+[error] (services / Compile / compileIncremental) Compilation failed
+[error] Total time: 2 s, completed Nov 15, 2026, 9:56:59 AM

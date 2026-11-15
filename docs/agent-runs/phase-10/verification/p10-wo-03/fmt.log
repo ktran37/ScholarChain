@@ -1,0 +1,13 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] scalafmt: Formatting 22 Scala sources (/Users/ktran/Downloads/cs441/ScholarChain/modules/services)...
+[info] scalafmt: Reformatted 22 Scala sources
+[success] Total time: 2 s, completed Nov 15, 2026, 10:18:18 AM
+[info] scalafmt: Formatting 10 Scala sources (/Users/ktran/Downloads/cs441/ScholarChain/modules/services)...
+[info] scalafmt: Reformatted 10 Scala sources
+[success] Total time: 0 s, completed Nov 15, 2026, 10:18:18 AM
+[success] Total time: 0 s, completed Nov 15, 2026, 10:18:18 AM
+[success] Total time: 0 s, completed Nov 15, 2026, 10:18:18 AM

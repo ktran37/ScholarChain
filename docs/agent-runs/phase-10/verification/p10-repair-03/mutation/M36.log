@@ -1,0 +1,51 @@
+# M36 R3-5 direct literal JOB_NOT_FINISHED
+# file src/main/scala/org/scholarchain/services/app/ReadServices.scala sha256 6e7019d49253e3247afb11d005147d79503df16c8f80d79d4bd03e71af609734
+# spec ReviewRound3Spec test 'R3-5: direct answers carry the table's hint: JOB_NOT_FINISHED'
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 2 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.ReviewRound3Spec[0m started
+[91m==> X [0m[91morg.scholarchain.services.ReviewRound3Spec[0m.[91mR3-5: the one table: every retryable code has its contract hint, no other code has one[0m [90m0.014s[0m munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:447
+446:      )
+[7m447:    assertEquals(offenders, Vector.empty[String])[0m
+448:  }
+values are not the same
+[1m=> Obtained[0m
+Vector(
+  "org/scholarchain/services/app/ReadServices.scala:39"
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Nil[0m
+[92m+Vector([0m
+[92m+  "org/scholarchain/services/app/ReadServices.scala:39"[0m
+[92m+)[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.ReviewRound3Spec.$init$$$anonfun$8[0m[1m([0m[1mReviewRound3Spec.scala[0m:[1m447[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.services.ReviewRound3Spec[0m.[91mR3-5: direct answers carry the table's hint: JOB_NOT_FINISHED 1 (three routes), QUEUE_FULL 2 (sync permit and runner), NOT_READY 5[0m [90m0.193s[0m munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:423
+422:    assertErrorShape(r, status, code.toString)
+[7m423:    assertEquals(r.header("retry-after"), Some(ExpectedHint(code).toString), s"$code: ${r.body}")[0m
+424:    assertEquals(RetryHints.of(code), Some(ExpectedHint(code)), code.toString)
+JOB_NOT_FINISHED: {"error":"JOB_NOT_FINISHED","message":"the job has not finished","traceId":"trace-5f9ab107240072427ad44b324163542c","requestId":"req-bd40f4ada629d8148227cb430b3507ed","retryable":true}
+[1m=> Obtained[0m
+Some(
+  value = "2"
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+ Some(
+[91m-  value = "1"[0m
+[92m+  value = "2"[0m
+ )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.ReviewRound3Spec.hinted[0m[1m([0m[1mReviewRound3Spec.scala[0m:[1m423[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.ReviewRound3Spec.$init$$$anonfun$9[0m[1m([0m[1mReviewRound3Spec.scala[0m:[1m465[0m[1m)[0m
+[32morg.scholarchain.services.ReviewRound3Spec[0m: finished [90m3.649s[0m
+Test run [36morg.scholarchain.services.ReviewRound3Spec[0m finished: [91m2 failed[0m, 0 ignored, 13 total [90m3.654s[0m
+[error] Failed: Total 13, Failed 2, Errors 0, Passed 11
+[error] Failed tests:
+[error] 	org.scholarchain.services.ReviewRound3Spec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 7 s, completed Nov 15, 2026, 2:21:20 PM

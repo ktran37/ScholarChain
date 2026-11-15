@@ -1,0 +1,34 @@
+# M19 LOW8 no stopping check after active.put
+# file src/main/scala/org/scholarchain/services/app/QueryService.scala
+# spec HardeningSpec test 'LOW 8: a request admitted after shutdown'
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 2 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.HardeningSpec[0m started
+[91m==> X [0m[91morg.scholarchain.services.HardeningSpec[0m.[91mLOW 8: a request admitted after shutdown's pass settles its own job (never left QUEUED)[0m [90m0.328s[0m munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/HardeningSpec.scala:594
+593:      val stored = s.rt.store.items(JobTable).map(i => QueryJobRecord.fromItem(i).toOption.get)
+[7m594:      assertEquals(stored.map(_.state), Vector(JobState.FAILED), stored.toString)[0m
+595:      assertEquals(stored.head.error.map(_.code), Some("NOT_READY"))
+Vector(QueryJobRecord(job-179476827003092e0b57ad7615509,qry-179476827003092e0b57ad7615509,api-d1eb1f3a33e461b9,alice,query.v1,sha256:62ba1161446aaa390e7b4b4ef688560a6a5d7b26d3327c8192411ca9629c3d34,QUEUED,1,None,2026-11-15T18:44:30.030Z,2026-11-15T18:44:30.030Z,None,None,1794854670,None,None))
+[1m=> Obtained[0m
+Vector(
+  QUEUED()
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+ Vector(
+[91m-  FAILED()[0m
+[92m+  QUEUED()[0m
+ )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.HardeningSpec.$init$$$anonfun$15[0m[1m([0m[1mHardeningSpec.scala[0m:[1m594[0m[1m)[0m
+[32morg.scholarchain.services.HardeningSpec[0m: finished [90m9.038s[0m
+Test run [36morg.scholarchain.services.HardeningSpec[0m finished: [91m1 failed[0m, 0 ignored, 20 total [90m9.042s[0m
+[error] Failed: Total 20, Failed 1, Errors 0, Passed 19
+[error] Failed tests:
+[error] 	org.scholarchain.services.HardeningSpec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 12 s, completed Nov 15, 2026, 12:44:31 PM

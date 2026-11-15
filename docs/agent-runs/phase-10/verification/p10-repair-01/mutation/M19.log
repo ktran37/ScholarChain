@@ -1,0 +1,27 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 2 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.OperationsSpec[0m started
+[91m==> X [0m[91morg.scholarchain.services.OperationsSpec[0m.[91ma fixture that fails verification keeps the service live but not ready[0m [90m0.007s[0m java.util.NoSuchElementException: key not found: traceId
+[90m    at [0m[90mscala.collection.MapOps.default[0m[90m([0m[90mMap.scala[0m:[90m289[0m[90m)[0m
+[90m    at [0m[90mscala.collection.MapOps.default$[0m[90m([0m[90mMap.scala[0m:[90m288[0m[90m)[0m
+[90m    at [0m[90mupickle.core.LinkedHashMap.default[0m[90m([0m[90mLinkedHashMap.scala[0m:[90m12[0m[90m)[0m
+[90m    at [0m[90mscala.collection.MapOps.apply[0m[90m([0m[90mMap.scala[0m:[90m176[0m[90m)[0m
+[90m    at [0m[90mscala.collection.MapOps.apply$[0m[90m([0m[90mMap.scala[0m:[90m175[0m[90m)[0m
+[90m    at [0m[90mupickle.core.LinkedHashMap.apply[0m[90m([0m[90mLinkedHashMap.scala[0m:[90m12[0m[90m)[0m
+[90m    at [0m[90mujson.Value$Selector$StringSelector.apply[0m[90m([0m[90mValue.scala[0m:[90m138[0m[90m)[0m
+[90m    at [0m[90mujson.Value.apply[0m[90m([0m[90mValue.scala[0m:[90m98[0m[90m)[0m
+[90m    at [0m[90mujson.Value.apply$[0m[90m([0m[90mValue.scala[0m:[90m9[0m[90m)[0m
+[90m    at [0m[90mujson.Obj.apply[0m[90m([0m[90mValue.scala[0m:[90m207[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.OperationsSpec.$init$$$anonfun$2[0m[1m([0m[1mOperationsSpec.scala[0m:[1m91[0m[1m)[0m
+[32morg.scholarchain.services.OperationsSpec[0m: finished [90m1.028s[0m
+Test run [36morg.scholarchain.services.OperationsSpec[0m finished: [91m1 failed[0m, 0 ignored, 4 total [90m1.032s[0m
+[error] Failed: Total 4, Failed 1, Errors 0, Passed 3
+[error] Failed tests:
+[error] 	org.scholarchain.services.OperationsSpec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 4 s, completed Nov 15, 2026, 11:31:25 AM

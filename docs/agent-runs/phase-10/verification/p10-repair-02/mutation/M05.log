@@ -1,0 +1,30 @@
+# M05 F2 every refusal sweeps
+# file src/main/scala/org/scholarchain/services/ports/MemoryKeyValueStore.scala
+# spec HardeningSpec test 'finding 2: a capacity refusal with nothing expired'
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 2 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.HardeningSpec[0m started
+[91m==> X [0m[91morg.scholarchain.services.HardeningSpec[0m.[91mfinding 2: a capacity refusal with nothing expired does not sweep; a sweep visits only expired items[0m [90m0.037s[0m munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/HardeningSpec.scala:297
+296:    }
+[7m297:    assertEquals(kv.sweeps, sweeps + 1, "no sweep per refusal")[0m
+298:    assertEquals(kv.sweepVisited, visited + 1, "no rescan under the lock")
+no sweep per refusal
+[1m=> Obtained[0m
+202
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-2[0m
+[92m+202[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.HardeningSpec.$init$$$anonfun$6[0m[1m([0m[1mHardeningSpec.scala[0m:[1m297[0m[1m)[0m
+[32morg.scholarchain.services.HardeningSpec[0m: finished [90m8.948s[0m
+Test run [36morg.scholarchain.services.HardeningSpec[0m finished: [91m1 failed[0m, 0 ignored, 20 total [90m8.952s[0m
+[error] Failed: Total 20, Failed 1, Errors 0, Passed 19
+[error] Failed tests:
+[error] 	org.scholarchain.services.HardeningSpec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 12 s, completed Nov 15, 2026, 12:41:35 PM

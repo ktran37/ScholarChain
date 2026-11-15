@@ -1,0 +1,45 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 2 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.HardeningSpec[0m started
+[32morg.scholarchain.services.HardeningSpec[0m: finished [90m6.959s[0m
+Test run [36morg.scholarchain.services.HardeningSpec[0m finished: 0 failed, 0 ignored, 20 total [90m6.963s[0m
+Test run [36morg.scholarchain.services.JobLifecycleSpec[0m started
+[32morg.scholarchain.services.JobLifecycleSpec[0m: finished [90m4.314s[0m
+Test run [36morg.scholarchain.services.JobLifecycleSpec[0m finished: 0 failed, 0 ignored, 9 total [90m4.314s[0m
+Test run [36morg.scholarchain.services.ContractExamplesSpec[0m started
+[32morg.scholarchain.services.ContractExamplesSpec[0m: finished [90m0.169s[0m
+Test run [36morg.scholarchain.services.ContractExamplesSpec[0m finished: 0 failed, 0 ignored, 3 total [90m0.169s[0m
+Test run [36morg.scholarchain.services.PortsSpec[0m started
+[32morg.scholarchain.services.PortsSpec[0m: finished [90m0.248s[0m
+Test run [36morg.scholarchain.services.PortsSpec[0m finished: 0 failed, 0 ignored, 8 total [90m0.248s[0m
+Test run [36morg.scholarchain.services.AuthSpec[0m started
+[32morg.scholarchain.services.AuthSpec[0m: finished [90m0.361s[0m
+Test run [36morg.scholarchain.services.AuthSpec[0m finished: 0 failed, 0 ignored, 7 total [90m0.361s[0m
+Test run [36morg.scholarchain.services.ResilienceSpec[0m started
+[32morg.scholarchain.services.ResilienceSpec[0m: finished [90m4.542s[0m
+Test run [36morg.scholarchain.services.ResilienceSpec[0m finished: 0 failed, 0 ignored, 15 total [90m4.542s[0m
+Test run [36morg.scholarchain.services.OperationsSpec[0m started
+[32morg.scholarchain.services.OperationsSpec[0m: finished [90m0.281s[0m
+Test run [36morg.scholarchain.services.OperationsSpec[0m finished: 0 failed, 0 ignored, 4 total [90m0.281s[0m
+Test run [36morg.scholarchain.services.LifecycleSpec[0m started
+[32morg.scholarchain.services.LifecycleSpec[0m: finished [90m0.26s[0m
+Test run [36morg.scholarchain.services.LifecycleSpec[0m finished: 0 failed, 0 ignored, 3 total [90m0.26s[0m
+Test run [36morg.scholarchain.services.QueryApiSpec[0m started
+[32morg.scholarchain.services.QueryApiSpec[0m: finished [90m1.372s[0m
+Test run [36morg.scholarchain.services.QueryApiSpec[0m finished: 0 failed, 0 ignored, 11 total [90m1.373s[0m
+Test run [36morg.scholarchain.services.GraphApiSpec[0m started
+[32morg.scholarchain.services.GraphApiSpec[0m: finished [90m0.101s[0m
+Test run [36morg.scholarchain.services.GraphApiSpec[0m finished: 0 failed, 0 ignored, 6 total [90m0.101s[0m
+Test run [36morg.scholarchain.services.UnitSpec[0m started
+[32morg.scholarchain.services.UnitSpec[0m: finished [90m0.079s[0m
+Test run [36morg.scholarchain.services.UnitSpec[0m finished: 0 failed, 0 ignored, 8 total [90m0.079s[0m
+Test run [36morg.scholarchain.services.CapacitySpec[0m started
+[32morg.scholarchain.services.CapacitySpec[0m: finished [90m0.243s[0m
+Test run [36morg.scholarchain.services.CapacitySpec[0m finished: 0 failed, 0 ignored, 6 total [90m0.243s[0m
+[info] Passed: Total 100, Failed 0, Errors 0, Passed 100
+[success] Total time: 22 s, completed Nov 15, 2026, 12:36:53 PM

@@ -1,0 +1,23 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 2 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.UnitSpec[0m started
+[91m==> X [0m[91morg.scholarchain.services.UnitSpec[0m.[91mroutes do not embed retrieval: the route and HTTP layers import no rag, port, resilience or storage-api port code; storage-api use is limited to three record types[0m [90m0.004s[0m munit.FailException: modules/services/src/test/scala/org/scholarchain/services/UnitSpec.scala:244 Views.scala imports storage-api Set(GraphValue, JobState, QueryJobRecord, Tables)
+243:        .toSet
+[7m244:      assert(imported.subsetOf(allowedStorage), s"${f.getFileName} imports storage-api $imported")[0m
+245:      val mentions = "org.scholarchain.storage".r.findAllMatchIn(src).size
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.UnitSpec.$init$$$anonfun$8$$anonfun$3[0m[1m([0m[1mUnitSpec.scala[0m:[1m244[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.UnitSpec.$init$$$anonfun$8[0m[1m([0m[1mUnitSpec.scala[0m:[1m237[0m[1m)[0m
+[32morg.scholarchain.services.UnitSpec[0m: finished [90m0.572s[0m
+Test run [36morg.scholarchain.services.UnitSpec[0m finished: [91m1 failed[0m, 0 ignored, 8 total [90m0.579s[0m
+[error] Failed: Total 8, Failed 1, Errors 0, Passed 7
+[error] Failed tests:
+[error] 	org.scholarchain.services.UnitSpec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 3 s, completed Nov 15, 2026, 11:31:49 AM

@@ -1,0 +1,7 @@
+{
+  "error": "EVIDENCE_NOT_FOUND",
+  "message": "no such evidence",
+  "traceId": "trace-0af7651916cd43dd8448eb211c80319c",
+  "requestId": "req-example-0001",
+  "retryable": false
+}

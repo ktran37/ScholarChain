@@ -1,0 +1,24 @@
+# M47 R4-1 reviewer variant: a watchdog cancellation during shutdown is not a timeout
+# file src/main/scala/org/scholarchain/services/app/QueryService.scala sha256 dff2bff421e2fcd471568141f2b8ba2538ec95c6ca8697fa109772e302dc1753
+# specs ['ReviewRound4Spec'] tests ['R4-1: a watchdog-ended sync timeout during shutdown']
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.ReviewRound4Spec[0m started
+[91m==> X [0m[91morg.scholarchain.services.ReviewRound4Spec[0m.[91mR4-1: a watchdog-ended sync timeout during shutdown answers like the waiter's own timeout (failed job read: a new key)[0m [90m1.803s[0m munit.FailException: modules/services/src/test/scala/org/scholarchain/services/ReviewRound4Spec.scala:213 {"error":"DOWNSTREAM_FAILURE","message":"the job store failed; the outcome is still being recorded: a retry with the same Idempotency-Key returns it once recorded","traceId":"trace-f673ec181d5427f89199ff6c75fb3c5d","requestId":"req-467c1e1f73cff4a46cca0c56dc47c8bb","retryable":true}
+212:      assertErrorShape(r, 502, "DOWNSTREAM_FAILURE")
+[7m213:      assert(r.json("message").str.endsWith(QueryService.KeyUsedUpSuffix), r.body)[0m
+214:      assert(!r.json("message").str.contains(QueryService.OutcomePendingSuffix), r.body)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.ReviewRound4Spec.$init$$$anonfun$3[0m[1m([0m[1mReviewRound4Spec.scala[0m:[1m213[0m[1m)[0m
+[32morg.scholarchain.services.ReviewRound4Spec[0m: finished [90m6.59s[0m
+Test run [36morg.scholarchain.services.ReviewRound4Spec[0m finished: [91m1 failed[0m, 0 ignored, 5 total [90m6.594s[0m
+[error] Failed: Total 5, Failed 1, Errors 0, Passed 4
+[error] Failed tests:
+[error] 	org.scholarchain.services.ReviewRound4Spec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 10 s, completed Nov 15, 2026, 3:14:45 PM

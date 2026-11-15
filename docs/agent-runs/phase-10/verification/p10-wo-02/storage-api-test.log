@@ -1,0 +1,26 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] scalafmt: Formatting 1 Scala sources (/Users/ktran/Downloads/cs441/ScholarChain/modules/storage-api)...
+[info] scalafmt: Formatting 5 Scala sources (/Users/ktran/Downloads/cs441/ScholarChain/modules/storage-api)...
+[info] scalafmt: Reformatted 1 Scala sources
+[info] scalafmt: Reformatted 3 Scala sources
+[success] Total time: 1 s, completed Nov 15, 2026, 8:57:29 AM
+[info] compiling 5 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/storage-api/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/storage-api/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.storage.api.EmbeddingPortsSpec[0m started
+[32morg.scholarchain.storage.api.EmbeddingPortsSpec[0m: finished [90m0.078s[0m
+Test run [36morg.scholarchain.storage.api.EmbeddingPortsSpec[0m finished: 0 failed, 0 ignored, 8 total [90m0.082s[0m
+Test run [36morg.scholarchain.storage.api.StorageApiSpec[0m started
+[32morg.scholarchain.storage.api.StorageApiSpec[0m: finished [90m0.033s[0m
+Test run [36morg.scholarchain.storage.api.StorageApiSpec[0m finished: 0 failed, 0 ignored, 17 total [90m0.033s[0m
+Test run [36morg.scholarchain.storage.api.QueryRuntimeTablesSpec[0m started
+[32morg.scholarchain.storage.api.QueryRuntimeTablesSpec[0m: finished [90m0.045s[0m
+Test run [36morg.scholarchain.storage.api.QueryRuntimeTablesSpec[0m finished: 0 failed, 0 ignored, 18 total [90m0.045s[0m
+[info] Passed: Total 43, Failed 0, Errors 0, Passed 43
+[success] Total time: 3 s, completed Nov 15, 2026, 8:57:32 AM
+EXIT=0

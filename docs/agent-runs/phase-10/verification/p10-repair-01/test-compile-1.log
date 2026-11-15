@@ -1,0 +1,125 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] scalafmt: Formatting 13 Scala sources (/Users/ktran/Downloads/cs441/ScholarChain/modules/services)...
+[info] scalafmt: Reformatted 9 Scala sources
+[success] Total time: 2 s, completed Nov 15, 2026, 11:24:24 AM
+[info] scalafmt: Formatting 9 Scala sources (/Users/ktran/Downloads/cs441/ScholarChain/modules/services)...
+[info] scalafmt: Reformatted 6 Scala sources
+[success] Total time: 0 s, completed Nov 15, 2026, 11:24:24 AM
+[info] compiling 9 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 12 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/test-classes ...
+[error] -- [E007] Type Mismatch Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/CapacitySpec.scala:103:31 
+[error] 103 |      assert(eventually(10000)(host.workActive == 2 && host.workQueued == 2))
+[error]     |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |  Found:    Boolean
+[error]     |  Required: munit.EventuallyOptions
+[error]     |
+[error]     |  The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |    import munit.Clue.generate
+[error]     |
+[error]     |
+[error]     | longer explanation available when compiling with `-explain`
+[error] -- [E007] Type Mismatch Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/CapacitySpec.scala:134:31 
+[error] 134 |      assert(eventually(10000)(s.rt.services.queries.syncWaitsInUse == 1))
+[error]     |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |  Found:    Boolean
+[error]     |  Required: munit.EventuallyOptions
+[error]     |
+[error]     |  The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |    import munit.Clue.generate
+[error]     |
+[error]     |
+[error]     | longer explanation available when compiling with `-explain`
+[error] -- [E007] Type Mismatch Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/JobLifecycleSpec.scala:65:45 
+[error] 65 |      assert(eventually(10000)(jobs(s).exists(_.state == JobState.SUCCEEDED)), jobs(s).toString)
+[error]    |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]    |    Found:    Boolean
+[error]    |    Required: munit.EventuallyOptions
+[error]    |
+[error]    |    The following import might make progress towards fixing the problem:
+[error]    |
+[error]    |      import munit.Clue.generate
+[error]    |
+[error]    |
+[error]    | longer explanation available when compiling with `-explain`
+[error] -- [E007] Type Mismatch Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/JobLifecycleSpec.scala:94:26 
+[error] 94 |        eventually(10000)(jobs(s).size == 2 && jobs(s).forall(_.state == JobState.TIMED_OUT)),
+[error]    |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]    |    Found:    Boolean
+[error]    |    Required: munit.EventuallyOptions
+[error]    |
+[error]    |    The following import might make progress towards fixing the problem:
+[error]    |
+[error]    |      import munit.Clue.generate
+[error]    |
+[error]    |
+[error]    | longer explanation available when compiling with `-explain`
+[error] -- [E007] Type Mismatch Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/JobLifecycleSpec.scala:98:30 
+[error] 98 |      assert(eventually(5000)(s.rt.services.queries.reconcilingJobs == 0))
+[error]    |                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]    |    Found:    Boolean
+[error]    |    Required: munit.EventuallyOptions
+[error]    |
+[error]    |    The following import might make progress towards fixing the problem:
+[error]    |
+[error]    |      import munit.Clue.generate
+[error]    |
+[error]    |
+[error]    | longer explanation available when compiling with `-explain`
+[error] -- [E007] Type Mismatch Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/JobLifecycleSpec.scala:108:45 
+[error] 108 |      assert(eventually(10000)(jobs(s).forall(_.state == JobState.FAILED)), jobs(s).toString)
+[error]     |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |  Found:    Boolean
+[error]     |  Required: munit.EventuallyOptions
+[error]     |
+[error]     |  The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |    import munit.Clue.generate
+[error]     |
+[error]     |
+[error]     | longer explanation available when compiling with `-explain`
+[error] -- [E007] Type Mismatch Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/JobLifecycleSpec.scala:259:30 
+[error] 259 |      assert(eventually(5000)(runner.inFlight == 0), s"inFlight ${runner.inFlight}")
+[error]     |                              ^^^^^^^^^^^^^^^^^^^^
+[error]     |  Found:    Boolean
+[error]     |  Required: munit.EventuallyOptions
+[error]     |
+[error]     |  The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |    import munit.Clue.generate
+[error]     |
+[error]     |
+[error]     | longer explanation available when compiling with `-explain`
+[error] -- [E007] Type Mismatch Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/JobLifecycleSpec.scala:287:31 
+[error] 287 |      assert(eventually(10000)(jobs(s).size == 3), jobs(s).toString)
+[error]     |                               ^^^^^^^^^^^^^^^^^
+[error]     |  Found:    Boolean
+[error]     |  Required: munit.EventuallyOptions
+[error]     |
+[error]     |  The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |    import munit.Clue.generate
+[error]     |
+[error]     |
+[error]     | longer explanation available when compiling with `-explain`
+[error] -- [E007] Type Mismatch Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ResilienceSpec.scala:362:30 
+[error] 362 |      assert(eventually(5000)(full.active == 1))
+[error]     |                              ^^^^^^^^^^^^^^^^
+[error]     |  Found:    Boolean
+[error]     |  Required: munit.EventuallyOptions
+[error]     |
+[error]     |  The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |    import munit.Clue.generate
+[error]     |
+[error]     |
+[error]     | longer explanation available when compiling with `-explain`
+[error] 9 errors found
+[error] (services / Test / compileIncremental) Compilation failed
+[error] Total time: 5 s, completed Nov 15, 2026, 11:24:29 AM

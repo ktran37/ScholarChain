@@ -1,0 +1,21 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.ResilienceSpec[0m started
+[91m==> X [0m[91morg.scholarchain.services.ResilienceSpec[0m.[91mfinding 1: an interrupted half-open trial is given back; the next call is the trial[0m [90m0.005s[0m munit.FailException: modules/services/src/test/scala/org/scholarchain/services/ResilienceSpec.scala:262 no trial is in flight any more
+261:    assertEquals(b.state, BreakerState.HALF_OPEN)
+[7m262:    assert(!b.refusing, "no trial is in flight any more")[0m
+263:    assert(b.acquire(), "the breaker is not stuck: the next call becomes the trial")
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.ResilienceSpec.$init$$$anonfun$11[0m[1m([0m[1mResilienceSpec.scala[0m:[1m262[0m[1m)[0m
+[32morg.scholarchain.services.ResilienceSpec[0m: finished [90m5.536s[0m
+Test run [36morg.scholarchain.services.ResilienceSpec[0m finished: [91m1 failed[0m, 0 ignored, 15 total [90m5.542s[0m
+[error] Failed: Total 15, Failed 1, Errors 0, Passed 14
+[error] Failed tests:
+[error] 	org.scholarchain.services.ResilienceSpec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 8 s, completed Nov 15, 2026, 11:28:00 AM

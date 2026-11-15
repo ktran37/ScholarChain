@@ -1,0 +1,24 @@
+# M49 R4-2 overshoot: a failed job read always says new key
+# file src/main/scala/org/scholarchain/services/app/QueryService.scala sha256 dff2bff421e2fcd471568141f2b8ba2538ec95c6ca8697fa109772e302dc1753
+# specs ['ReviewRound4Spec'] tests ['R4-2: a failed job read outside a timeout']
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.ReviewRound4Spec[0m started
+[91m==> X [0m[91morg.scholarchain.services.ReviewRound4Spec[0m.[91mR4-2: a failed job read outside a timeout keeps the same-key wording, and the same key then returns the answer[0m [90m0.294s[0m munit.FailException: modules/services/src/test/scala/org/scholarchain/services/ReviewRound4Spec.scala:267 {"error":"DOWNSTREAM_FAILURE","message":"the job store failed; this Idempotency-Key is used up: retry with a new Idempotency-Key","traceId":"trace-dff8c8888963b90ae16af0c919967ccd","requestId":"req-49c8ecde4ec42c3a0e309acbc44c242c","retryable":true}
+266:      assertErrorShape(r, 502, "DOWNSTREAM_FAILURE")
+[7m267:      assert(r.json("message").str.endsWith(QueryService.OutcomePendingSuffix), r.body)[0m
+268:      assert(!r.json("message").str.contains(QueryService.KeyUsedUpSuffix), r.body)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.ReviewRound4Spec.$init$$$anonfun$5[0m[1m([0m[1mReviewRound4Spec.scala[0m:[1m267[0m[1m)[0m
+[32morg.scholarchain.services.ReviewRound4Spec[0m: finished [90m6.606s[0m
+Test run [36morg.scholarchain.services.ReviewRound4Spec[0m finished: [91m1 failed[0m, 0 ignored, 5 total [90m6.611s[0m
+[error] Failed: Total 5, Failed 1, Errors 0, Passed 4
+[error] Failed tests:
+[error] 	org.scholarchain.services.ReviewRound4Spec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 10 s, completed Nov 15, 2026, 3:15:11 PM

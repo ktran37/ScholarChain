@@ -1,0 +1,12 @@
+{
+  "jobId": "job-17947440000010b7f8aaa6f897ef8",
+  "queryId": "qry-17947440000010b7f8aaa6f897ef8",
+  "state": "SUCCEEDED",
+  "stage": "RESULT_STORE",
+  "createdAt": "2026-11-15T12:00:00.001Z",
+  "updatedAt": "2026-11-15T12:00:00.001Z",
+  "startedAt": "2026-11-15T12:00:00.001Z",
+  "finishedAt": "2026-11-15T12:00:00.001Z",
+  "resultUrl": "/v1/jobs/job-17947440000010b7f8aaa6f897ef8/result",
+  "error": null
+}

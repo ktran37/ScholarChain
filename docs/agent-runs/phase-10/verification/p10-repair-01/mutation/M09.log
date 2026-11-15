@@ -1,0 +1,27 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.JobLifecycleSpec[0m started
+[91m==> X [0m[91morg.scholarchain.services.JobLifecycleSpec[0m.[91mfinding 4: an ambiguous key write is read again before anything is cancelled[0m [90m0.111s[0m munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/JobLifecycleSpec.scala:151
+150:      val r = s.post("/v1/query", body, headers = key)
+[7m151:      assertEquals(r.status, 200, r.body)[0m
+152:      assert(once.get, "the key write was ambiguous")
+{"error":"JOB_CANCELLED","message":"the original request with this Idempotency-Key was cancelled and is not run again; send a new Idempotency-Key to try again","traceId":"trace-2bc630b510c84b6409891c332e262ad1","requestId":"req-f7c0caadc04f94842451b4abcfceaf96","retryable":false}
+[1m=> Obtained[0m
+409
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-200[0m
+[92m+409[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.JobLifecycleSpec.$init$$$anonfun$5[0m[1m([0m[1mJobLifecycleSpec.scala[0m:[1m151[0m[1m)[0m
+[32morg.scholarchain.services.JobLifecycleSpec[0m: finished [90m5.166s[0m
+Test run [36morg.scholarchain.services.JobLifecycleSpec[0m finished: [91m1 failed[0m, 0 ignored, 9 total [90m5.173s[0m
+[error] Failed: Total 9, Failed 1, Errors 0, Passed 8
+[error] Failed tests:
+[error] 	org.scholarchain.services.JobLifecycleSpec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 8 s, completed Nov 15, 2026, 11:29:54 AM

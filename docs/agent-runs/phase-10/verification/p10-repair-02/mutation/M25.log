@@ -1,0 +1,30 @@
+# M25 item c permit before the replay decision
+# file src/main/scala/org/scholarchain/services/app/QueryService.scala
+# spec HardeningSpec test 'item c: a synchronous same-key replay'
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.HardeningSpec[0m started
+[91m==> X [0m[91morg.scholarchain.services.HardeningSpec[0m.[91mitem c: a synchronous same-key replay is answered while every sync-wait permit is taken[0m [90m0.152s[0m munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/HardeningSpec.scala:722
+721:      val replay = s.post("/v1/query", body, headers = key)
+[7m722:      assertEquals(replay.status, 200, replay.body)[0m
+723:      assertEquals(replay.header("idempotency-replayed"), Some("true"))
+{"error":"QUEUE_FULL","message":"too many synchronous queries are waiting; retry later or use asynchronous mode","traceId":"trace-32176ab16e90b52f3b738afea0f71fb5","requestId":"req-35263e4e02b7f1ce23affc36711ff290","retryable":true}
+[1m=> Obtained[0m
+429
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-200[0m
+[92m+429[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.HardeningSpec.$init$$$anonfun$20[0m[1m([0m[1mHardeningSpec.scala[0m:[1m722[0m[1m)[0m
+[32morg.scholarchain.services.HardeningSpec[0m: finished [90m9.033s[0m
+Test run [36morg.scholarchain.services.HardeningSpec[0m finished: [91m1 failed[0m, 0 ignored, 20 total [90m9.037s[0m
+[error] Failed: Total 20, Failed 1, Errors 0, Passed 19
+[error] Failed tests:
+[error] 	org.scholarchain.services.HardeningSpec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 12 s, completed Nov 15, 2026, 12:45:56 PM

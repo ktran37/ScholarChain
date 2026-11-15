@@ -1,0 +1,66 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 10 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.ContractExamplesSpec[0m started
+[91m==> X [0m[91morg.scholarchain.services.ContractExamplesSpec[0m.[91mexamples: sync answer, async acknowledgement, job, evidence, explain, graph, errors, probes[0m [90m0.449s[0m java.lang.IllegalArgumentException: requirement failed: missing test resource /contract/query-response-sync.json
+[90m    at [0m[90mscala.Predef$.require[0m[90m([0m[90mPredef.scala[0m:[90m337[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.TestKit$.resource[0m[1m([0m[1mTestKit.scala[0m:[1m214[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.TestKit$.example[0m[1m([0m[1mTestKit.scala[0m:[1m229[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.ContractExamplesSpec.check[0m[1m([0m[1mContractExamplesSpec.scala[0m:[1m29[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.ContractExamplesSpec.$init$$$anonfun$2[0m[1m([0m[1mContractExamplesSpec.scala[0m:[1m59[0m[1m)[0m
+[32morg.scholarchain.services.ContractExamplesSpec[0m: finished [90m0.492s[0m
+Test run [36morg.scholarchain.services.ContractExamplesSpec[0m finished: [91m1 failed[0m, 0 ignored, 2 total [90m0.497s[0m
+Test run [36morg.scholarchain.services.PortsSpec[0m started
+[32morg.scholarchain.services.PortsSpec[0m: finished [90m0.212s[0m
+Test run [36morg.scholarchain.services.PortsSpec[0m finished: 0 failed, 0 ignored, 7 total [90m0.212s[0m
+Test run [36morg.scholarchain.services.AuthSpec[0m started
+[32morg.scholarchain.services.AuthSpec[0m: finished [90m0.199s[0m
+Test run [36morg.scholarchain.services.AuthSpec[0m finished: 0 failed, 0 ignored, 7 total [90m0.199s[0m
+Test run [36morg.scholarchain.services.ResilienceSpec[0m started
+[32morg.scholarchain.services.ResilienceSpec[0m: finished [90m3.147s[0m
+Test run [36morg.scholarchain.services.ResilienceSpec[0m finished: 0 failed, 0 ignored, 10 total [90m3.147s[0m
+Test run [36morg.scholarchain.services.OperationsSpec[0m started
+[32morg.scholarchain.services.OperationsSpec[0m: finished [90m0.094s[0m
+Test run [36morg.scholarchain.services.OperationsSpec[0m finished: 0 failed, 0 ignored, 4 total [90m0.095s[0m
+Test run [36morg.scholarchain.services.LifecycleSpec[0m started
+[91m==> X [0m[91morg.scholarchain.services.LifecycleSpec[0m.[91mmissing evidence: unknown IDs are 404, malformed IDs 400, unknown queries 404[0m [90m0.019s[0m java.lang.IllegalArgumentException: Malformed escape pair at index 38: http://127.0.0.1:53696/v1/evidence/ev-%ZZ
+[90m    at [0m[90mjava.net.URI.create[0m[90m([0m[90mURI.java[0m:[90m906[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.TestKit$Running.send[0m[1m([0m[1mTestKit.scala[0m:[1m118[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.TestKit$Running.get[0m[1m([0m[1mTestKit.scala[0m:[1m132[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.LifecycleSpec.$init$$$anonfun$2[0m[1m([0m[1mLifecycleSpec.scala[0m:[1m97[0m[1m)[0m
+Caused by: java.net.URISyntaxException: Malformed escape pair at index 38: http://127.0.0.1:53696/v1/evidence/ev-%ZZ
+[90m    at [0m[90mjava.net.URI$Parser.fail[0m[90m([0m[90mURI.java[0m:[90m2976[0m[90m)[0m
+[90m    at [0m[90mjava.net.URI$Parser.scanEscape[0m[90m([0m[90mURI.java[0m:[90m3104[0m[90m)[0m
+[90m    at [0m[90mjava.net.URI$Parser.scan[0m[90m([0m[90mURI.java[0m:[90m3127[0m[90m)[0m
+[90m    at [0m[90mjava.net.URI$Parser.checkChars[0m[90m([0m[90mURI.java[0m:[90m3145[0m[90m)[0m
+[90m    at [0m[90mjava.net.URI$Parser.parseHierarchical[0m[90m([0m[90mURI.java[0m:[90m3229[0m[90m)[0m
+[90m    at [0m[90mjava.net.URI$Parser.parse[0m[90m([0m[90mURI.java[0m:[90m3177[0m[90m)[0m
+[90m    at [0m[90mjava.net.URI.<init>[0m[90m([0m[90mURI.java[0m:[90m623[0m[90m)[0m
+[90m    at [0m[90mjava.net.URI.create[0m[90m([0m[90mURI.java[0m:[90m904[0m[90m)[0m
+    ... 3 more
+[32morg.scholarchain.services.LifecycleSpec[0m: finished [90m0.067s[0m
+Test run [36morg.scholarchain.services.LifecycleSpec[0m finished: [91m1 failed[0m, 0 ignored, 2 total [90m0.067s[0m
+Test run [36morg.scholarchain.services.QueryApiSpec[0m started
+[91m==> X [0m[91morg.scholarchain.services.QueryApiSpec[0m.[91munsupported query constraint: valid JSON the deployment cannot answer is 422[0m [90m0.028s[0m java.lang.AssertionError: 200 != 422: {"queryId":"qry-1794759067008b7af417a11d680d8","mode":"synchronous","answer":{"summary":"Randal E. Bryant is researcher orcid:0000-0001-5024-6613 (resolution LINKED). In 1996-2009, Randal E. Bryant has 2 distinct coauthors [researcher IDs: Randal E. Bryant (orcid:0000-0001-5024-6613)]. Note: Collaboration breadth is the number of distinct coauthors; collaboration intensity is the weighted degree (joint publications summed over coauthors); team size is the largest number of coauthors on one paper; connectivity is component membership and coauthorship paths; bridge importance is the participation coefficient or sampled betweenness, which is not the same as a high direct degree. Missing or limited evidence: No semantic context: no semantic retrieval is configured.","researchers":[{"researcherId":"orcid:0000-0001-5024-6613","displayName":"Randal E. Bryant","publicationCount":1,"distinctCoauthorCount":2,"weightedDegree":2,"averageCoauthorsPerPaper":2,"maximumCoauthorsOnOnePaper":2,"maximumTeamWorkIds":["doi:10.1145/775832.775945"],"componentId":"comp-v1:293e59eed190c50ce81fb9df105ded89","communityId":"comm-v1:3958b72c35e3dbc6c6df10b5b8075d41","bridgeMetric":{"name":"participation-coefficient/1","value":0},"claimIds":["claim-1","claim-2"]}]},"claims":[{"claimId":"claim-1","text":"Randal E. Bryant is researcher orcid:0000-0001-5024-6613 (resolution LINKED).","evidenceIds":["ev-identity-resolution-6dd26fd20afceadf3e304e161a9aa9c7"],"verificationStatus":"VERIFIED","uncertainty":"Stored values of Spark run run-9e35908d2405e70f02d7e11b7fb56137 (snapshot snapshot-2026-11-05); they depend on the researcher-identity resolution policy and the dataset snapshot.","provenance":{"schemaVersion":"answer-claim-v1","sourceDataset":"derived","sourceVersion":"snapshot-2026-11-05","sourceRecordId":"qry-1794759067008b7af417a11d680d8","inputPath":"query:qry-1794759067008b7af417a11d680d8","ruleVersion":"rag-workflow/10","runId":"run-3bcf01e78aa9fd058f6a4cd3115b2548","outputPath":null,"counters":{},"textHash":null}},{"claimId":"claim-2","text":"In 1996-2009, Randal E. Bryant has 2 distinct coauthors [researcher IDs: Randal E. Bryant (orcid:0000-0001-5024-6613)].","evidenceIds":["ev-metric-record-4b51c6de8eda2e5aaa87f52dd8f5a5ad","ev-identity-resolution-6dd26fd20afceadf3e304e161a9aa9c7"],"verificationStatus":"VERIFIED","uncertainty":"Stored values of Spark run run-9e35908d2405e70f02d7e11b7fb56137 (snapshot snapshot-2026-11-05); they depend on the researcher-identity resolution policy and the dataset snapshot.","provenance":{"schemaVersion":"answer-claim-v1","sourceDataset":"derived","sourceVersion":"snapshot-2026-11-05","sourceRecordId":"qry-1794759067008b7af417a11d680d8","inputPath":"query:qry-1794759067008b7af417a11d680d8","ruleVersion":"rag-workflow/10","runId":"run-3bcf01e78aa9fd058f6a4cd3115b2548","outputPath":null,"counters":{},"textHash":null}}],"links":{"evidence":"/v1/queries/qry-1794759067008b7af417a11d680d8/evidence","explain":"/v1/explain/qry-1794759067008b7af417a11d680d8"},"window":{"startYear":1996,"endYear":2009},"provenance":{"schemaVersion":"answer-response-v1","sourceDataset":"derived","sourceVersion":"snapshot-2026-11-05","sourceRecordId":"qry-1794759067008b7af417a11d680d8","inputPath":"query:qry-1794759067008b7af417a11d680d8","ruleVersion":"rag-workflow/10","runId":"run-3bcf01e78aa9fd058f6a4cd3115b2548","outputPath":null,"counters":{},"textHash":null}}
+[1m    at [0m[1morg.scholarchain.services.TestKit$.assertEq[0m[1m([0m[1mTestKit.scala[0m:[1m207[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.TestKit$.assertErrorShape[0m[1m([0m[1mTestKit.scala[0m:[1m196[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.QueryApiSpec.$init$$$anonfun$7[0m[1m([0m[1mQueryApiSpec.scala[0m:[1m177[0m[1m)[0m
+[32morg.scholarchain.services.QueryApiSpec[0m: finished [90m0.775s[0m
+Test run [36morg.scholarchain.services.QueryApiSpec[0m finished: [91m1 failed[0m, 0 ignored, 11 total [90m0.775s[0m
+Test run [36morg.scholarchain.services.GraphApiSpec[0m started
+[32morg.scholarchain.services.GraphApiSpec[0m: finished [90m0.046s[0m
+Test run [36morg.scholarchain.services.GraphApiSpec[0m finished: 0 failed, 0 ignored, 5 total [90m0.046s[0m
+Test run [36morg.scholarchain.services.UnitSpec[0m started
+[32morg.scholarchain.services.UnitSpec[0m: finished [90m0.022s[0m
+Test run [36morg.scholarchain.services.UnitSpec[0m finished: 0 failed, 0 ignored, 8 total [90m0.022s[0m
+[error] Failed: Total 56, Failed 3, Errors 0, Passed 53
+[error] Failed tests:
+[error] 	org.scholarchain.services.ContractExamplesSpec
+[error] 	org.scholarchain.services.LifecycleSpec
+[error] 	org.scholarchain.services.QueryApiSpec
+[error] (services / Test / test) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 9 s, completed Nov 15, 2026, 10:11:07 AM

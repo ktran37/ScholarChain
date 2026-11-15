@@ -98,6 +98,7 @@ class StorageLoadConfigSpec extends FunSuite with TestSupport {
       |secrets {
       |  modelEndpointSecretId = "scholarchain/dev/model-endpoint"
       |  openSearchSecretId = "arn:aws:secretsmanager:us-east-1:123456789012:secret:scholarchain/dev/opensearch-AbCdEf"
+      |  apiTokenSecretId = "scholarchain/dev/api-token"
       |}
       |""".stripMargin
 

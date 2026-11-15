@@ -1,0 +1,114 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 3 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/core/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 7 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/core/target/scala-3.3.9/test-classes ...
+[warn] -- [E029] Pattern Match Exhaustivity Warning: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/config/ConfigLoaderSpec.scala:116:21 
+[warn] 116 |        val text = f.kind match {
+[warn]     |                   ^^^^^^
+[warn]     |                   match may not be exhaustive.
+[warn]     |
+[warn]     |                   It would fail on pattern case: ResearcherPairs
+[warn]     |
+[warn]     | longer explanation available when compiling with `-explain`
+[warn] one warning found
+[info] done compiling
+Test run [36morg.scholarchain.core.PairPositionSpec[0m started
+[32morg.scholarchain.core.PairPositionSpec[0m: finished [90m0.091s[0m
+Test run [36morg.scholarchain.core.PairPositionSpec[0m finished: 0 failed, 0 ignored, 3 total [90m0.1s[0m
+Test run [36morg.scholarchain.core.MatchCandidateSpec[0m started
+[32morg.scholarchain.core.MatchCandidateSpec[0m: finished [90m0.037s[0m
+Test run [36morg.scholarchain.core.MatchCandidateSpec[0m finished: 0 failed, 0 ignored, 26 total [90m0.037s[0m
+Test run [36morg.scholarchain.core.StableIdsSpec[0m started
+[32morg.scholarchain.core.StableIdsSpec[0m: finished [90m0.033s[0m
+Test run [36morg.scholarchain.core.StableIdsSpec[0m finished: 0 failed, 0 ignored, 44 total [90m0.034s[0m
+Test run [36morg.scholarchain.core.LocaleSpec[0m started
+[32morg.scholarchain.core.LocaleSpec[0m: finished [90m0.007s[0m
+Test run [36morg.scholarchain.core.LocaleSpec[0m finished: 0 failed, 0 ignored, 5 total [90m0.007s[0m
+Test run [36morg.scholarchain.core.config.ConfigSchemaSpec[0m started
+[32morg.scholarchain.core.config.ConfigSchemaSpec[0m: finished [90m0.011s[0m
+Test run [36morg.scholarchain.core.config.ConfigSchemaSpec[0m finished: 0 failed, 0 ignored, 9 total [90m0.011s[0m
+Test run [36morg.scholarchain.core.AuthorPositionSpec[0m started
+[32morg.scholarchain.core.AuthorPositionSpec[0m: finished [90m0.006s[0m
+Test run [36morg.scholarchain.core.AuthorPositionSpec[0m finished: 0 failed, 0 ignored, 3 total [90m0.006s[0m
+Test run [36morg.scholarchain.core.config.ConfigLoaderSpec[0m started
+[32morg.scholarchain.core.config.ConfigLoaderSpec[0m: finished [90m0.041s[0m
+Test run [36morg.scholarchain.core.config.ConfigLoaderSpec[0m finished: 0 failed, 0 ignored, 14 total [90m0.041s[0m
+Test run [36morg.scholarchain.core.TimeWindowSpec[0m started
+[32morg.scholarchain.core.TimeWindowSpec[0m: finished [90m0.002s[0m
+Test run [36morg.scholarchain.core.TimeWindowSpec[0m finished: 0 failed, 0 ignored, 9 total [90m0.002s[0m
+Test run [36morg.scholarchain.core.ValidationSpec[0m started
+[32morg.scholarchain.core.ValidationSpec[0m: finished [90m0.108s[0m
+Test run [36morg.scholarchain.core.ValidationSpec[0m finished: 0 failed, 0 ignored, 227 total [90m0.108s[0m
+Test run [36morg.scholarchain.core.NullPrimitiveSpec[0m started
+[32morg.scholarchain.core.NullPrimitiveSpec[0m: finished [90m0.079s[0m
+Test run [36morg.scholarchain.core.NullPrimitiveSpec[0m finished: 0 failed, 0 ignored, 12 total [90m0.079s[0m
+Test run [36morg.scholarchain.core.PercentSpec[0m started
+[32morg.scholarchain.core.PercentSpec[0m: finished [90m0.003s[0m
+Test run [36morg.scholarchain.core.PercentSpec[0m finished: 0 failed, 0 ignored, 10 total [90m0.003s[0m
+Test run [36morg.scholarchain.core.GraphEdgeLayoutsSpec[0m started
+[32morg.scholarchain.core.GraphEdgeLayoutsSpec[0m: finished [90m0.051s[0m
+Test run [36morg.scholarchain.core.GraphEdgeLayoutsSpec[0m finished: 0 failed, 0 ignored, 30 total [90m0.051s[0m
+Test run [36morg.scholarchain.core.AnalyticsTablesSpec[0m started
+[32morg.scholarchain.core.AnalyticsTablesSpec[0m: finished [90m0.028s[0m
+Test run [36morg.scholarchain.core.AnalyticsTablesSpec[0m finished: 0 failed, 0 ignored, 35 total [90m0.028s[0m
+Test run [36morg.scholarchain.core.config.ApiTokenReferenceSpec[0m started
+[32morg.scholarchain.core.config.ApiTokenReferenceSpec[0m: finished [90m0.046s[0m
+Test run [36morg.scholarchain.core.config.ApiTokenReferenceSpec[0m finished: 0 failed, 0 ignored, 19 total [90m0.046s[0m
+Test run [36morg.scholarchain.core.config.EvidenceLimitConfigSpec[0m started
+[32morg.scholarchain.core.config.EvidenceLimitConfigSpec[0m: finished [90m0.005s[0m
+Test run [36morg.scholarchain.core.config.EvidenceLimitConfigSpec[0m finished: 0 failed, 0 ignored, 8 total [90m0.005s[0m
+Test run [36morg.scholarchain.core.NodeIdSpec[0m started
+[32morg.scholarchain.core.NodeIdSpec[0m: finished [90m0.008s[0m
+Test run [36morg.scholarchain.core.NodeIdSpec[0m finished: 0 failed, 0 ignored, 21 total [90m0.008s[0m
+Test run [36morg.scholarchain.core.PairOrderSpec[0m started
+[32morg.scholarchain.core.PairOrderSpec[0m: finished [90m0.001s[0m
+Test run [36morg.scholarchain.core.PairOrderSpec[0m finished: 0 failed, 0 ignored, 7 total [90m0.001s[0m
+Test run [36morg.scholarchain.core.EvidenceLimitSpec[0m started
+[32morg.scholarchain.core.EvidenceLimitSpec[0m: finished [90m0.009s[0m
+Test run [36morg.scholarchain.core.EvidenceLimitSpec[0m finished: 0 failed, 0 ignored, 8 total [90m0.009s[0m
+Test run [36morg.scholarchain.core.CodecSpec[0m started
+[32morg.scholarchain.core.CodecSpec[0m: finished [90m0.012s[0m
+Test run [36morg.scholarchain.core.CodecSpec[0m finished: 0 failed, 0 ignored, 53 total [90m0.012s[0m
+Test run [36morg.scholarchain.core.config.StorageLoadConfigSpec[0m started
+[32morg.scholarchain.core.config.StorageLoadConfigSpec[0m: finished [90m0.05s[0m
+Test run [36morg.scholarchain.core.config.StorageLoadConfigSpec[0m finished: 0 failed, 0 ignored, 26 total [90m0.05s[0m
+Test run [36morg.scholarchain.core.ResolutionContractsSpec[0m started
+[32morg.scholarchain.core.ResolutionContractsSpec[0m: finished [90m0.027s[0m
+Test run [36morg.scholarchain.core.ResolutionContractsSpec[0m finished: 0 failed, 0 ignored, 27 total [90m0.027s[0m
+Test run [36morg.scholarchain.core.RorIdSpec[0m started
+[32morg.scholarchain.core.RorIdSpec[0m: finished [90m0.094s[0m
+Test run [36morg.scholarchain.core.RorIdSpec[0m finished: 0 failed, 0 ignored, 18 total [90m0.094s[0m
+Test run [36morg.scholarchain.core.config.HoconDocumentParserSpec[0m started
+[32morg.scholarchain.core.config.HoconDocumentParserSpec[0m: finished [90m0.094s[0m
+Test run [36morg.scholarchain.core.config.HoconDocumentParserSpec[0m finished: 0 failed, 0 ignored, 44 total [90m0.094s[0m
+Test run [36morg.scholarchain.core.AnalyticsContractsSpec[0m started
+[32morg.scholarchain.core.AnalyticsContractsSpec[0m: finished [90m0.042s[0m
+Test run [36morg.scholarchain.core.AnalyticsContractsSpec[0m finished: 0 failed, 0 ignored, 69 total [90m0.042s[0m
+Test run [36morg.scholarchain.core.NewContractsSpec[0m started
+[32morg.scholarchain.core.NewContractsSpec[0m: finished [90m0.005s[0m
+Test run [36morg.scholarchain.core.NewContractsSpec[0m finished: 0 failed, 0 ignored, 16 total [90m0.005s[0m
+Test run [36morg.scholarchain.core.DoiSpec[0m started
+[32morg.scholarchain.core.DoiSpec[0m: finished [90m0.006s[0m
+Test run [36morg.scholarchain.core.DoiSpec[0m finished: 0 failed, 0 ignored, 15 total [90m0.006s[0m
+Test run [36morg.scholarchain.core.config.SparkAnalyticsConfigSpec[0m started
+[32morg.scholarchain.core.config.SparkAnalyticsConfigSpec[0m: finished [90m0.014s[0m
+Test run [36morg.scholarchain.core.config.SparkAnalyticsConfigSpec[0m finished: 0 failed, 0 ignored, 17 total [90m0.014s[0m
+Test run [36morg.scholarchain.core.config.ConfigResolverSpec[0m started
+[32morg.scholarchain.core.config.ConfigResolverSpec[0m: finished [90m0.048s[0m
+Test run [36morg.scholarchain.core.config.ConfigResolverSpec[0m finished: 0 failed, 0 ignored, 49 total [90m0.048s[0m
+Test run [36morg.scholarchain.core.ContractWireSpec[0m started
+[32morg.scholarchain.core.ContractWireSpec[0m: finished [90m0.005s[0m
+Test run [36morg.scholarchain.core.ContractWireSpec[0m finished: 0 failed, 0 ignored, 24 total [90m0.005s[0m
+Test run [36morg.scholarchain.core.AffiliatedWithFileReportSpec[0m started
+[32morg.scholarchain.core.AffiliatedWithFileReportSpec[0m: finished [90m0.014s[0m
+Test run [36morg.scholarchain.core.AffiliatedWithFileReportSpec[0m finished: 0 failed, 0 ignored, 6 total [90m0.014s[0m
+Test run [36morg.scholarchain.core.NeptuneCsvSpec[0m started
+[32morg.scholarchain.core.NeptuneCsvSpec[0m: finished [90m0.027s[0m
+Test run [36morg.scholarchain.core.NeptuneCsvSpec[0m finished: 0 failed, 0 ignored, 32 total [90m0.027s[0m
+[info] Passed: Total 886, Failed 0, Errors 0, Passed 886
+[success] Total time: 7 s, completed Nov 15, 2026, 8:25:21 AM
+EXIT=0

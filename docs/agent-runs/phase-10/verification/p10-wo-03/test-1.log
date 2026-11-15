@@ -1,0 +1,37 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 10 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/test-classes ...
+[error] -- Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ContractExamplesSpec.scala:13:0 
+[error] 13 |/** The canonical request and response examples (`src/test/resources/contract/*.json`, cited by
+[error]    |^
+[error]    |unclosed comment
+[error] -- [E172] Type Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/GraphApiSpec.scala:84:16 
+[error] 84 |    assertEquals(seen.result(), all)
+[error]    |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]    |Can't compare these two types:
+[error]    |  First type:  Vector[(String, String, Double)]
+[error]    |  Second type: scala.collection.mutable.ArrayBuffer[(String, String, Double)]
+[error]    |Possible ways to fix this error:
+[error]    |  Alternative 1: provide an implicit instance for Compare[Vector[(String, String, Double)], scala.collection.mutable.ArrayBuffer[(String, String, Double)]]
+[error]    |  Alternative 2: upcast either type into `Any` or a shared supertype.
+[error]    |I found:
+[error]    |
+[error]    |    munit.Compare.compareSubtypeWithSupertype[Vector[(String, String, Double)],
+[error]    |      scala.collection.mutable.ArrayBuffer[(String, String, Double)]](
+[error]    |      /* missing */
+[error]    |        summon[Vector[(String, String, Double)] <:<
+[error]    |          scala.collection.mutable.ArrayBuffer[(String, String, Double)]]
+[error]    |    )
+[error]    |
+[error]    |But no implicit values were found that match type Vector[(String, String, Double)] <:<
+[error]    |  scala.collection.mutable.ArrayBuffer[(String, String, Double)].
+[error] two errors found
+[error] (services / Test / compileIncremental) Compilation failed
+[error] Total time: 3 s, completed Nov 15, 2026, 10:10:12 AM

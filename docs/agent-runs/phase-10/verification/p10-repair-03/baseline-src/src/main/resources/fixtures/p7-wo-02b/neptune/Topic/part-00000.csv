@@ -1,0 +1,102 @@
+:ID,:LABEL,label:String,normalizedLabel:String,parentTopicId:String,runId:String
+openalex:T10028,Topic,Topic Modeling,topic modeling,openalex:subfields/1702,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T10030,Topic,Electrocatalysts for Energy Conversion,electrocatalysts for energy conversion,openalex:subfields/2105,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T10036,Topic,Advanced Neural Network Applications,advanced neural network applications,openalex:subfields/1707,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T10049,Topic,Magnetic properties of thin films,magnetic properties of thin films,openalex:subfields/3107,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T10054,Topic,Parallel Computing and Optimization Techniques,parallel computing and optimization techniques,openalex:subfields/1708,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T10064,Topic,Complex Network Analysis Techniques,complex network analysis techniques,openalex:subfields/3109,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T10097,Topic,Luminescence Properties of Advanced Materials,luminescence properties of advanced materials,openalex:subfields/2505,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T10126,Topic,"Logic, programming, and type systems",logic programming and type systems,openalex:subfields/1702,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T10142,Topic,Formal Methods in Verification,formal methods in verification,openalex:subfields/1703,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T10179,Topic,Supercapacitor Materials and Fabrication,supercapacitor materials and fabrication,openalex:subfields/2504,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T10187,Topic,Radio Frequency Integrated Circuit Design,radio frequency integrated circuit design,openalex:subfields/2208,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T10203,Topic,Recommender Systems and Techniques,recommender systems and techniques,openalex:subfields/1710,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T10245,Topic,Metamaterials and Metasurfaces Applications,metamaterials and metasurfaces applications,openalex:subfields/2504,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T10247,Topic,Perovskite Materials and Applications,perovskite materials and applications,openalex:subfields/2208,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T10305,Topic,Power System Optimization and Stability,power system optimization and stability,openalex:subfields/2208,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T10317,Topic,Advanced Database Systems and Queries,advanced database systems and queries,openalex:subfields/1705,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T10321,Topic,Quantum Dots Synthesis And Properties,quantum dots synthesis and properties,openalex:subfields/2505,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T10323,Topic,Analog and Mixed-Signal Circuit Design,analog and mixed signal circuit design,openalex:subfields/2204,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T10331,Topic,Video Surveillance and Tracking Methods,video surveillance and tracking methods,openalex:subfields/1707,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T10363,Topic,Low-power high-performance VLSI design,low power high performance vlsi design,openalex:subfields/2208,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T10400,Topic,Network Security and Intrusion Detection,network security and intrusion detection,openalex:subfields/1705,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T10429,Topic,EEG and Brain-Computer Interfaces,eeg and brain computer interfaces,openalex:subfields/2805,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T10460,Topic,Electronic Packaging and Soldering Technologies,electronic packaging and soldering technologies,openalex:subfields/2208,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T10481,Topic,Computer Graphics and Visualization Techniques,computer graphics and visualization techniques,openalex:subfields/1704,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T10502,Topic,Advanced Memory and Neural Computing,advanced memory and neural computing,openalex:subfields/2208,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T10533,Topic,Teaching and Learning Programming,teaching and learning programming,openalex:subfields/1706,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T10558,Topic,Advancements in Semiconductor Devices and Circuit Design,advancements in semiconductor devices and circuit design,openalex:subfields/2208,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T10639,Topic,Advanced Software Engineering Methodologies,advanced software engineering methodologies,openalex:subfields/1702,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T10743,Topic,Software Testing and Debugging Techniques,software testing and debugging techniques,openalex:subfields/1712,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T10796,Topic,Cooperative Communication and Network Coding,cooperative communication and network coding,openalex:subfields/1705,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T10799,Topic,Data Visualization and Analytics,data visualization and analytics,openalex:subfields/1707,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T10824,Topic,Image Retrieval and Classification Techniques,image retrieval and classification techniques,openalex:subfields/1707,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T10829,Topic,Interconnection Networks and Systems,interconnection networks and systems,openalex:subfields/1705,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T10860,Topic,Speech and Audio Processing,speech and audio processing,openalex:subfields/1711,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T10901,Topic,Advanced Data Compression Techniques,advanced data compression techniques,openalex:subfields/1707,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T10904,Topic,Embedded Systems Design Techniques,embedded systems design techniques,openalex:subfields/1708,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T10933,Topic,Real-Time Systems Scheduling,real time systems scheduling,openalex:subfields/1708,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T10996,Topic,Computational Geometry and Mesh Generation,computational geometry and mesh generation,openalex:subfields/1704,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T11005,Topic,Radiation Effects in Electronics,radiation effects in electronics,openalex:subfields/2208,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T11006,Topic,BIM and Construction Integration,bim and construction integration,openalex:subfields/2215,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T11032,Topic,VLSI and Analog Circuit Testing,vlsi and analog circuit testing,openalex:subfields/1708,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T11034,Topic,Digital Filter Design and Implementation,digital filter design and implementation,openalex:subfields/1711,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T11044,Topic,Particle Detector Development and Performance,particle detector development and performance,openalex:subfields/3106,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T11206,Topic,Model Reduction and Neural Networks,model reduction and neural networks,openalex:subfields/3109,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T11233,Topic,Advanced Adaptive Filtering Techniques,advanced adaptive filtering techniques,openalex:subfields/2206,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T11263,Topic,Electromagnetic Simulation and Numerical Methods,electromagnetic simulation and numerical methods,openalex:subfields/2208,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T11273,Topic,Advanced Graph Neural Networks,advanced graph neural networks,openalex:subfields/1702,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T11338,Topic,Advancements in Photolithography Techniques,advancements in photolithography techniques,openalex:subfields/2208,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T11416,Topic,Numerical methods for differential equations,numerical methods for differential equations,openalex:subfields/2612,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T11417,Topic,Advancements in PLL and VCO Technologies,advancements in pll and vco technologies,openalex:subfields/2208,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T11522,Topic,VLSI and FPGA Design Techniques,vlsi and fpga design techniques,openalex:subfields/2208,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T11527,Topic,3D IC and TSV technologies,3d ic and tsv technologies,openalex:subfields/2208,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T11596,Topic,Constraint Satisfaction and Optimization,constraint satisfaction and optimization,openalex:subfields/1705,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T11598,Topic,Internet Traffic Analysis and Secure E-voting,internet traffic analysis and secure e voting,openalex:subfields/1702,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T11661,Topic,Copper Interconnects and Reliability,copper interconnects and reliability,openalex:subfields/2504,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T11739,Topic,Microwave Imaging and Scattering Analysis,microwave imaging and scattering analysis,openalex:subfields/2204,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T11975,Topic,Evolutionary Algorithms and Applications,evolutionary algorithms and applications,openalex:subfields/1702,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T11992,Topic,CCD and CMOS Imaging Sensors,ccd and cmos imaging sensors,openalex:subfields/2208,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T12122,Topic,Physical Unclonable Functions (PUFs) and Hardware Security,physical unclonable functions pufs and hardware security,openalex:subfields/1708,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T12292,Topic,Graph Theory and Algorithms,graph theory and algorithms,openalex:subfields/1707,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T12326,Topic,Network Packet Processing and Optimization,network packet processing and optimization,openalex:subfields/1708,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T12797,Topic,History of Computing Technologies,history of computing technologies,openalex:subfields/1706,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T12941,Topic,Embedded Systems and FPGA Design,embedded systems and fpga design,openalex:subfields/2207,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T13292,Topic,Embedded Systems and FPGA Applications,embedded systems and fpga applications,openalex:subfields/2208,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T13293,Topic,Engineering and Test Systems,engineering and test systems,openalex:subfields/2207,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T13518,Topic,Architecture and Computational Design,architecture and computational design,openalex:subfields/2216,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T13681,Topic,Engineering and Information Technology,engineering and information technology,openalex:subfields/1712,run-b0a79192d40ed5333bdd078e11be8650
+openalex:T14117,Topic,Integrated Circuits and Semiconductor Failure Analysis,integrated circuits and semiconductor failure analysis,openalex:subfields/2208,run-b0a79192d40ed5333bdd078e11be8650
+openalex:domains/1,Topic,Life Sciences,life sciences,,run-b0a79192d40ed5333bdd078e11be8650
+openalex:domains/3,Topic,Physical Sciences,physical sciences,,run-b0a79192d40ed5333bdd078e11be8650
+openalex:fields/17,Topic,Computer Science,computer science,openalex:domains/3,run-b0a79192d40ed5333bdd078e11be8650
+openalex:fields/21,Topic,Energy,energy,openalex:domains/3,run-b0a79192d40ed5333bdd078e11be8650
+openalex:fields/22,Topic,Engineering,engineering,openalex:domains/3,run-b0a79192d40ed5333bdd078e11be8650
+openalex:fields/25,Topic,Materials Science,materials science,openalex:domains/3,run-b0a79192d40ed5333bdd078e11be8650
+openalex:fields/26,Topic,Mathematics,mathematics,openalex:domains/3,run-b0a79192d40ed5333bdd078e11be8650
+openalex:fields/28,Topic,Neuroscience,neuroscience,openalex:domains/1,run-b0a79192d40ed5333bdd078e11be8650
+openalex:fields/31,Topic,Physics and Astronomy,physics and astronomy,openalex:domains/3,run-b0a79192d40ed5333bdd078e11be8650
+openalex:subfields/1702,Topic,Artificial Intelligence,artificial intelligence,openalex:fields/17,run-b0a79192d40ed5333bdd078e11be8650
+openalex:subfields/1703,Topic,Computational Theory and Mathematics,computational theory and mathematics,openalex:fields/17,run-b0a79192d40ed5333bdd078e11be8650
+openalex:subfields/1704,Topic,Computer Graphics and Computer-Aided Design,computer graphics and computer aided design,openalex:fields/17,run-b0a79192d40ed5333bdd078e11be8650
+openalex:subfields/1705,Topic,Computer Networks and Communications,computer networks and communications,openalex:fields/17,run-b0a79192d40ed5333bdd078e11be8650
+openalex:subfields/1706,Topic,Computer Science Applications,computer science applications,openalex:fields/17,run-b0a79192d40ed5333bdd078e11be8650
+openalex:subfields/1707,Topic,Computer Vision and Pattern Recognition,computer vision and pattern recognition,openalex:fields/17,run-b0a79192d40ed5333bdd078e11be8650
+openalex:subfields/1708,Topic,Hardware and Architecture,hardware and architecture,openalex:fields/17,run-b0a79192d40ed5333bdd078e11be8650
+openalex:subfields/1710,Topic,Information Systems,information systems,openalex:fields/17,run-b0a79192d40ed5333bdd078e11be8650
+openalex:subfields/1711,Topic,Signal Processing,signal processing,openalex:fields/17,run-b0a79192d40ed5333bdd078e11be8650
+openalex:subfields/1712,Topic,Software,software,openalex:fields/17,run-b0a79192d40ed5333bdd078e11be8650
+openalex:subfields/2105,Topic,"Renewable Energy, Sustainability and the Environment",renewable energy sustainability and the environment,openalex:fields/21,run-b0a79192d40ed5333bdd078e11be8650
+openalex:subfields/2204,Topic,Biomedical Engineering,biomedical engineering,openalex:fields/22,run-b0a79192d40ed5333bdd078e11be8650
+openalex:subfields/2206,Topic,Computational Mechanics,computational mechanics,openalex:fields/22,run-b0a79192d40ed5333bdd078e11be8650
+openalex:subfields/2207,Topic,Control and Systems Engineering,control and systems engineering,openalex:fields/22,run-b0a79192d40ed5333bdd078e11be8650
+openalex:subfields/2208,Topic,Electrical and Electronic Engineering,electrical and electronic engineering,openalex:fields/22,run-b0a79192d40ed5333bdd078e11be8650
+openalex:subfields/2215,Topic,Building and Construction,building and construction,openalex:fields/22,run-b0a79192d40ed5333bdd078e11be8650
+openalex:subfields/2216,Topic,Architecture,architecture,openalex:fields/22,run-b0a79192d40ed5333bdd078e11be8650
+openalex:subfields/2504,Topic,"Electronic, Optical and Magnetic Materials",electronic optical and magnetic materials,openalex:fields/25,run-b0a79192d40ed5333bdd078e11be8650
+openalex:subfields/2505,Topic,Materials Chemistry,materials chemistry,openalex:fields/25,run-b0a79192d40ed5333bdd078e11be8650
+openalex:subfields/2612,Topic,Numerical Analysis,numerical analysis,openalex:fields/26,run-b0a79192d40ed5333bdd078e11be8650
+openalex:subfields/2805,Topic,Cognitive Neuroscience,cognitive neuroscience,openalex:fields/28,run-b0a79192d40ed5333bdd078e11be8650
+openalex:subfields/3106,Topic,Nuclear and High Energy Physics,nuclear and high energy physics,openalex:fields/31,run-b0a79192d40ed5333bdd078e11be8650
+openalex:subfields/3107,Topic,"Atomic and Molecular Physics, and Optics",atomic and molecular physics and optics,openalex:fields/31,run-b0a79192d40ed5333bdd078e11be8650
+openalex:subfields/3109,Topic,Statistical and Nonlinear Physics,statistical and nonlinear physics,openalex:fields/31,run-b0a79192d40ed5333bdd078e11be8650

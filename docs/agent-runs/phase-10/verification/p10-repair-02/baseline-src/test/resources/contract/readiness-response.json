@@ -1,0 +1,29 @@
+{
+  "status": "READY",
+  "checks": [
+    {
+      "name": "runtime-data",
+      "ok": true
+    },
+    {
+      "name": "token-source",
+      "ok": true
+    },
+    {
+      "name": "workers",
+      "ok": true
+    },
+    {
+      "name": "breaker-graph",
+      "ok": true
+    },
+    {
+      "name": "breaker-key-value",
+      "ok": true
+    },
+    {
+      "name": "breaker-semantic",
+      "ok": true
+    }
+  ]
+}

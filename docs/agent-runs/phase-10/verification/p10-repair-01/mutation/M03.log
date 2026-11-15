@@ -1,0 +1,21 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 2 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.JobLifecycleSpec[0m started
+[91m==> X [0m[91morg.scholarchain.services.JobLifecycleSpec[0m.[91mfinding 2: a refused terminal write is reconciled; the sync caller gets a typed 5xx; a same-key retry replays the answer[0m [90m10.729s[0m munit.FailException: modules/services/src/test/scala/org/scholarchain/services/JobLifecycleSpec.scala:65 Vector(QueryJobRecord(job-1794763695318ab5c4280027264ae,qry-1794763695318ab5c4280027264ae,api-d1eb1f3a33e461b9,alice,query.v1,sha256:62ba1161446aaa390e7b4b4ef688560a6a5d7b26d3327c8192411ca9629c3d34,RUNNING,3,Some(RESULT_STORE),2026-11-15T17:28:15.318Z,2026-11-15T17:28:15.452893Z,Some(2026-11-15T17:28:15.332560Z),None,1794850095,None,None))
+64:      )
+[7m65:      assert(waitFor(10000)(jobs(s).exists(_.state == JobState.SUCCEEDED)), jobs(s).toString)[0m
+66:      assertEquals(st.refusedPuts.get, 2)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.JobLifecycleSpec.$init$$$anonfun$1[0m[1m([0m[1mJobLifecycleSpec.scala[0m:[1m65[0m[1m)[0m
+[32morg.scholarchain.services.JobLifecycleSpec[0m: finished [90m14.922s[0m
+Test run [36morg.scholarchain.services.JobLifecycleSpec[0m finished: [91m1 failed[0m, 0 ignored, 9 total [90m14.927s[0m
+[error] Failed: Total 9, Failed 1, Errors 0, Passed 8
+[error] Failed tests:
+[error] 	org.scholarchain.services.JobLifecycleSpec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 18 s, completed Nov 15, 2026, 11:28:30 AM

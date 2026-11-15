@@ -1,0 +1,24 @@
+# M22 LOW10 stale release clears the trial
+# file src/main/scala/org/scholarchain/services/resilience/Resilience.scala
+# spec HardeningSpec test 'LOW 10: a stale trial'
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 2 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.HardeningSpec[0m started
+[91m==> X [0m[91morg.scholarchain.services.HardeningSpec[0m.[91mLOW 10: a stale trial's release after a lease reclaim cannot admit a second trial[0m [90m0.008s[0m munit.FailException: modules/services/src/test/scala/org/scholarchain/services/HardeningSpec.scala:638 the current trial is still in flight
+637:    b.release(stale) // the old caller finally gives its trial back
+[7m638:    assert(b.refusing, "the current trial is still in flight")[0m
+639:    assertEquals(b.admit(), CircuitBreaker.Refused, "no second trial")
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.HardeningSpec.$init$$$anonfun$17[0m[1m([0m[1mHardeningSpec.scala[0m:[1m638[0m[1m)[0m
+[32morg.scholarchain.services.HardeningSpec[0m: finished [90m9.042s[0m
+Test run [36morg.scholarchain.services.HardeningSpec[0m finished: [91m1 failed[0m, 0 ignored, 20 total [90m9.047s[0m
+[error] Failed: Total 20, Failed 1, Errors 0, Passed 19
+[error] Failed tests:
+[error] 	org.scholarchain.services.HardeningSpec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 12 s, completed Nov 15, 2026, 12:45:14 PM

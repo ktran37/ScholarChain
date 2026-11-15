@@ -1,0 +1,53 @@
+# M37 R3-5 table AUTH_UNAVAILABLE default 2
+# file src/main/scala/org/scholarchain/services/http/HttpTypes.scala sha256 cc7927bf03018f65d55f9f4707df231c311e0be0ef8f0550c0a99630397aeaac
+# spec ReviewRound3Spec test 'R3-5: direct answers carry the table's hint: AUTH_UNAVAILABLE'
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 2 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.ReviewRound3Spec[0m started
+[91m==> X [0m[91morg.scholarchain.services.ReviewRound3Spec[0m.[91mR3-5: the one table: every retryable code has its contract hint, no other code has one[0m [90m0.007s[0m munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:429
+428:    ErrorCode.values.foreach { c =>
+[7m429:      assertEquals(RetryHints.of(c), ExpectedHint.get(c), c.toString)[0m
+430:      assertEquals(RetryHints.of(c).isDefined, c.retryable, c.toString)
+AUTH_UNAVAILABLE
+[1m=> Obtained[0m
+Some(
+  value = 2
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+ Some(
+[91m-  value = 30[0m
+[92m+  value = 2[0m
+ )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.ReviewRound3Spec.$init$$$anonfun$8$$anonfun$1[0m[1m([0m[1mReviewRound3Spec.scala[0m:[1m429[0m[1m)[0m
+[90m    at [0m[90mscala.collection.ArrayOps$.foreach$extension[0m[90m([0m[90mArrayOps.scala[0m:[90m1324[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.ReviewRound3Spec.$init$$$anonfun$8[0m[1m([0m[1mReviewRound3Spec.scala[0m:[1m428[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.services.ReviewRound3Spec[0m.[91mR3-5: direct answers carry the table's hint: AUTH_UNAVAILABLE 30, SERVER_BUSY 1 (host)[0m [90m0.11s[0m munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:423
+422:    assertErrorShape(r, status, code.toString)
+[7m423:    assertEquals(r.header("retry-after"), Some(ExpectedHint(code).toString), s"$code: ${r.body}")[0m
+424:    assertEquals(RetryHints.of(code), Some(ExpectedHint(code)), code.toString)
+AUTH_UNAVAILABLE: {"error":"AUTH_UNAVAILABLE","message":"authentication is not available","traceId":"trace-9089b8cf79d1eae85e8de6f733029d82","requestId":"req-38227142704edf61ac26d30599a26eb9","retryable":true}
+[1m=> Obtained[0m
+Some(
+  value = "2"
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+ Some(
+[91m-  value = "30"[0m
+[92m+  value = "2"[0m
+ )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.ReviewRound3Spec.hinted[0m[1m([0m[1mReviewRound3Spec.scala[0m:[1m423[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.ReviewRound3Spec.$init$$$anonfun$10[0m[1m([0m[1mReviewRound3Spec.scala[0m:[1m489[0m[1m)[0m
+[32morg.scholarchain.services.ReviewRound3Spec[0m: finished [90m3.587s[0m
+Test run [36morg.scholarchain.services.ReviewRound3Spec[0m finished: [91m2 failed[0m, 0 ignored, 13 total [90m3.592s[0m
+[error] Failed: Total 13, Failed 2, Errors 0, Passed 11
+[error] Failed tests:
+[error] 	org.scholarchain.services.ReviewRound3Spec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 7 s, completed Nov 15, 2026, 2:21:29 PM

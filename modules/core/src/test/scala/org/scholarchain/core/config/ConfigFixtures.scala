@@ -108,6 +108,16 @@ object ConfigFixtures {
     "dynamoDb"
   )
 
+  /** The key that P10-WO-01 added to `config-v1` (optional), as written by the codec for `sample`,
+    * which does not set it: it is `null`.
+    */
+  val p10AddedKeysUnset: Vector[String] = Vector("secrets.apiTokenSecretId")
+
+  /** A fictional Secrets Manager name for the REST API bearer token reference of `fullSample` (a
+    * placeholder reference, never a token value).
+    */
+  val sampleApiTokenSecretId: String = "scholarchain/dev/api-token"
+
   /** Physical DynamoDB names of `fullSample`: fictional, `example-` prefixed. */
   val sampleDynamoDb: DynamoDbConfig = DynamoDbConfig(
     runLedger = "example-run-ledger",
@@ -131,9 +141,12 @@ object ConfigFixtures {
   /** A fictional loader role ARN (the AWS documentation account ID). */
   val sampleLoaderRoleArn: String = "arn:aws:iam::123456789012:role/example-neptune-loader"
 
-  /** `sampleJson` plus every value P7-WO-01e added: the frozen full `config-v1` wire example. */
+  /** `sampleJson` plus every value P7-WO-01e and P10-WO-01 added: the full `config-v1` wire
+    * example.
+    */
   val fullSampleJson: String = {
     val t = ujson.read(sampleJson)
+    t("secrets")("apiTokenSecretId") = ujson.Str(sampleApiTokenSecretId)
     t("storage")("reportsBucket") = ujson.Str("example-reports")
     t("storage")("logsBucket") = ujson.Str("example-logs")
     t("neptune")("loaderRoleArn") = ujson.Str(sampleLoaderRoleArn)
@@ -152,7 +165,8 @@ object ConfigFixtures {
     ),
     neptune = sample.neptune.copy(loaderRoleArn = Some(sampleLoaderRoleArn)),
     s3Vectors = sample.s3Vectors.copy(dimension = Some(1024), distanceMetric = Some("cosine")),
-    dynamoDb = Some(sampleDynamoDb)
+    dynamoDb = Some(sampleDynamoDb),
+    secrets = sample.secrets.copy(apiTokenSecretId = Some(sampleApiTokenSecretId))
   )
 
   /** A copy of the full sample tree with the value at a dotted path replaced (or removed). */

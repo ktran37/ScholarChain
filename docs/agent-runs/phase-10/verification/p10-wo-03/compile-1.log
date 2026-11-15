@@ -1,0 +1,239 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 21 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[error] -- Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/main/scala/org/scholarchain/services/auth/Auth.scala:18:2 
+[error] 18 |  /** `GET /v1/jobs/**`, `GET /v1/queries/{queryId}/evidence`, `GET /v1/evidence/{evidenceId}`. */
+[error]    |  ^
+[error]    |  unclosed comment
+[error] -- [E040] Syntax Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/main/scala/org/scholarchain/services/auth/Auth.scala:206:0 
+[error] 206 |
+[error]     |^
+[error]     |'}' expected, but eof found
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/main/scala/org/scholarchain/services/Main.scala:7:39 
+[error] 7 |import org.scholarchain.services.auth.{LocalFileTokenSource, SecretsManagerTokenSource, TokenSource}
+[error]   |                                       ^^^^^^^^^^^^^^^^^^^^
+[error]   |value LocalFileTokenSource is not a member of org.scholarchain.services.auth
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/main/scala/org/scholarchain/services/Main.scala:7:61 
+[error] 7 |import org.scholarchain.services.auth.{LocalFileTokenSource, SecretsManagerTokenSource, TokenSource}
+[error]   |                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]   |value SecretsManagerTokenSource is not a member of org.scholarchain.services.auth
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/main/scala/org/scholarchain/services/Main.scala:7:88 
+[error] 7 |import org.scholarchain.services.auth.{LocalFileTokenSource, SecretsManagerTokenSource, TokenSource}
+[error]   |                                                                                        ^^^^^^^^^^^
+[error]   |       value TokenSource is not a member of org.scholarchain.services.auth
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/main/scala/org/scholarchain/services/Main.scala:47:100 
+[error] 47 |  def tokenSource(mode: Mode, config: ScholarChainConfig, env: Map[String, String]): Either[String, TokenSource] =
+[error]    |                                                                                                    ^^^^^^^^^^^
+[error]    |                                             Not found: type TokenSource
+[error]    |
+[error]    | longer explanation available when compiling with `-explain`
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/main/scala/org/scholarchain/services/Main.scala:53:24 
+[error] 53 |          .map(p => new LocalFileTokenSource(JPaths.get(p)))
+[error]    |                        ^^^^^^^^^^^^^^^^^^^^
+[error]    |                        Not found: type LocalFileTokenSource
+[error]    |
+[error]    | longer explanation available when compiling with `-explain`
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/main/scala/org/scholarchain/services/Main.scala:57:25 
+[error] 57 |          .map(id => new SecretsManagerTokenSource(id))
+[error]    |                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]    |                         Not found: type SecretsManagerTokenSource
+[error]    |
+[error]    | longer explanation available when compiling with `-explain`
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/main/scala/org/scholarchain/services/http/Router.scala:12:87 
+[error] 12 |final case class RouteContext(routeId: String, params: Map[String, String], principal: Principal)
+[error]    |                                                                                       ^^^^^^^^^
+[error]    |                                               Not found: type Principal
+[error]    |
+[error]    | longer explanation available when compiling with `-explain`
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/main/scala/org/scholarchain/services/http/Router.scala:60:48 
+[error] 60 |final class Router(routes: Vector[Route], auth: Authenticator) {
+[error]    |                                                ^^^^^^^^^^^^^
+[error]    |                                           Not found: type Authenticator
+[error]    |
+[error]    | longer explanation available when compiling with `-explain`
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/main/scala/org/scholarchain/services/ServiceComposition.scala:51:23 
+[error] 51 |    val authenticator: Authenticator,
+[error]    |                       ^^^^^^^^^^^^^
+[error]    |                       Not found: type Authenticator
+[error]    |
+[error]    | longer explanation available when compiling with `-explain`
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/main/scala/org/scholarchain/services/ServiceComposition.scala:34:12 
+[error] 34 |    tokens: TokenSource,
+[error]    |            ^^^^^^^^^^^
+[error]    |            Not found: type TokenSource
+[error]    |
+[error]    | longer explanation available when compiling with `-explain`
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/main/scala/org/scholarchain/services/Main.scala:81:22 
+[error] 81 |      (host, port) <- bind(m, env)
+[error]    |                      ^^^^^^^^^^^^
+[error]    |       value withFilter is not a member of Either[String, (String, Int)]
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/main/scala/org/scholarchain/services/ServiceComposition.scala:212:21 
+[error] 212 |      val auth = new Authenticator(in.tokens)
+[error]     |                     ^^^^^^^^^^^^^
+[error]     |                     Not found: type Authenticator
+[error]     |
+[error]     | longer explanation available when compiling with `-explain`
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/main/scala/org/scholarchain/services/app/QueryService.scala:93:17 
+[error] 93 |      principal: Principal,
+[error]    |                 ^^^^^^^^^
+[error]    |                 Not found: type Principal
+[error]    |
+[error]    | longer explanation available when compiling with `-explain`
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/main/scala/org/scholarchain/services/app/ReadServices.scala:17:28 
+[error] 17 |  def get(jobId: String, p: Principal): Either[ApiError, QueryJobRecord] =
+[error]    |                            ^^^^^^^^^
+[error]    |                            Not found: type Principal
+[error]    |
+[error]    | longer explanation available when compiling with `-explain`
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/main/scala/org/scholarchain/services/app/ReadServices.scala:26:31 
+[error] 26 |  def result(jobId: String, p: Principal): Either[ApiError, String] =
+[error]    |                               ^^^^^^^^^
+[error]    |                               Not found: type Principal
+[error]    |
+[error]    | longer explanation available when compiling with `-explain`
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/main/scala/org/scholarchain/services/app/ReadServices.scala:76:34 
+[error] 76 |  def ofQuery(queryId: String, p: Principal): Either[ApiError, String] =
+[error]    |                                  ^^^^^^^^^
+[error]    |                                  Not found: type Principal
+[error]    |
+[error]    | longer explanation available when compiling with `-explain`
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/main/scala/org/scholarchain/services/app/ReadServices.scala:143:34 
+[error] 143 |  def explain(queryId: String, p: Principal): Either[ApiError, ujson.Value] =
+[error]     |                                  ^^^^^^^^^
+[error]     |                                  Not found: type Principal
+[error]     |
+[error]     | longer explanation available when compiling with `-explain`
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/main/scala/org/scholarchain/services/api/Routes.scala:68:17 
+[error] 68 |      Some(Scope.READ),
+[error]    |           ^^^^^^^^^^
+[error]    |value READ is not a member of object org.scholarchain.services.auth.Scope
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/main/scala/org/scholarchain/services/api/Routes.scala:75:17 
+[error] 75 |      Some(Scope.READ),
+[error]    |           ^^^^^^^^^^
+[error]    |value READ is not a member of object org.scholarchain.services.auth.Scope
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/main/scala/org/scholarchain/services/api/Routes.scala:84:17 
+[error] 84 |      Some(Scope.READ),
+[error]    |           ^^^^^^^^^^
+[error]    |value READ is not a member of object org.scholarchain.services.auth.Scope
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/main/scala/org/scholarchain/services/api/Routes.scala:93:17 
+[error] 93 |      Some(Scope.READ),
+[error]    |           ^^^^^^^^^^
+[error]    |value READ is not a member of object org.scholarchain.services.auth.Scope
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/main/scala/org/scholarchain/services/api/Routes.scala:102:17 
+[error] 102 |      Some(Scope.GRAPH),
+[error]     |           ^^^^^^^^^^^
+[error]     |value GRAPH is not a member of object org.scholarchain.services.auth.Scope
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/main/scala/org/scholarchain/services/api/Routes.scala:109:17 
+[error] 109 |      Some(Scope.GRAPH),
+[error]     |           ^^^^^^^^^^^
+[error]     |value GRAPH is not a member of object org.scholarchain.services.auth.Scope
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/main/scala/org/scholarchain/services/api/Routes.scala:121:17 
+[error] 121 |      Some(Scope.AUDIT),
+[error]     |           ^^^^^^^^^^^
+[error]     |value AUDIT is not a member of object org.scholarchain.services.auth.Scope
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/main/scala/org/scholarchain/services/api/Routes.scala:156:17 
+[error] 156 |      Some(Scope.METRICS),
+[error]     |           ^^^^^^^^^^^^^
+[error]     |value METRICS is not a member of object org.scholarchain.services.auth.Scope
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/main/scala/org/scholarchain/services/app/QueryService.scala:11:38 
+[error] 11 |import org.scholarchain.services.auth.Principal
+[error]    |                                      ^^^^^^^^^
+[error]    |       value Principal is not a member of org.scholarchain.services.auth
+[error] -- [E049] Reference Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/main/scala/org/scholarchain/services/app/QueryService.scala:59:86 
+[error] 59 |    override def removeEldestEntry(e: java.util.Map.Entry[String, String]): Boolean = size() > maxEntries
+[error]    |                                                                                      ^^^^
+[error]    |Reference to size is ambiguous.
+[error]    |It is both defined in class EvidenceIndex
+[error]    |and inherited subsequently in anonymous class java.util.LinkedHashMap[String, String] {...}
+[error]    |
+[error]    | longer explanation available when compiling with `-explain`
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/main/scala/org/scholarchain/services/app/QueryService.scala:89:24 
+[error] 89 |  def defaultSession(p: Principal): String = "api-" + Hashing.hash32("services-session/1", p.name).take(16)
+[error]    |                        ^^^^^^^^^
+[error]    |                        Not found: type Principal
+[error]    |
+[error]    | longer explanation available when compiling with `-explain`
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/main/scala/org/scholarchain/services/app/QueryService.scala:145:9 
+[error] 145 |      p: Principal,
+[error]     |         ^^^^^^^^^
+[error]     |         Not found: type Principal
+[error]     |
+[error]     | longer explanation available when compiling with `-explain`
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/main/scala/org/scholarchain/services/app/QueryService.scala:113:9 
+[error] 113 |      p: Principal,
+[error]     |         ^^^^^^^^^
+[error]     |         Not found: type Principal
+[error]     |
+[error]     | longer explanation available when compiling with `-explain`
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/main/scala/org/scholarchain/services/app/QueryService.scala:250:48 
+[error] 250 |  private def replay(rec: IdempotencyRecord, p: Principal): Either[ApiError, QueryResult] =
+[error]     |                                                ^^^^^^^^^
+[error]     |                                             Not found: type Principal
+[error]     |
+[error]     | longer explanation available when compiling with `-explain`
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/main/scala/org/scholarchain/services/app/ReadServices.scala:5:38 
+[error] 5 |import org.scholarchain.services.auth.Principal
+[error]   |                                      ^^^^^^^^^
+[error]   |         value Principal is not a member of org.scholarchain.services.auth
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/main/scala/org/scholarchain/services/app/ReadServices.scala:111:32 
+[error] 111 |  def audit(queryId: String, p: Principal): Either[ApiError, (QueryJobRecord, QueryAudit)] =
+[error]     |                                ^^^^^^^^^
+[error]     |                                Not found: type Principal
+[error]     |
+[error]     | longer explanation available when compiling with `-explain`
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/main/scala/org/scholarchain/services/http/Router.scala:52:22 
+[error] 52 |    principal: Option[Principal],
+[error]    |                      ^^^^^^^^^
+[error]    |                      Not found: type Principal
+[error]    |
+[error]    | longer explanation available when compiling with `-explain`
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/main/scala/org/scholarchain/services/http/Router.scala:3:39 
+[error] 3 |import org.scholarchain.services.auth.{Authenticator, Principal, Scope}
+[error]   |                                       ^^^^^^^^^^^^^
+[error]   |     value Authenticator is not a member of org.scholarchain.services.auth
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/main/scala/org/scholarchain/services/http/Router.scala:3:54 
+[error] 3 |import org.scholarchain.services.auth.{Authenticator, Principal, Scope}
+[error]   |                                                      ^^^^^^^^^
+[error]   |         value Principal is not a member of org.scholarchain.services.auth
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/main/scala/org/scholarchain/services/http/Router.scala:88:69 
+[error] 88 |              route.handler(req, RouteContext(route.routeId, params, Principal.Anonymous))
+[error]    |                                                                     ^^^^^^^^^
+[error]    |                                                    Not found: Principal
+[error]    |
+[error]    | longer explanation available when compiling with `-explain`
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/main/scala/org/scholarchain/services/http/Router.scala:92:65 
+[error] 92 |              case Left(e) => Dispatch(route.routeId, None, Left(e))
+[error]    |                                                                 ^
+[error]    |                                                            Not found: e
+[error]    |
+[error]    | longer explanation available when compiling with `-explain`
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/main/scala/org/scholarchain/services/http/Router.scala:93:32 
+[error] 93 |              case Right(p) if !p.scopes.contains(scope) =>
+[error]    |                                ^
+[error]    |                                Not found: p
+[error]    |
+[error]    | longer explanation available when compiling with `-explain`
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/main/scala/org/scholarchain/services/http/Router.scala:96:23 
+[error] 96 |                  Some(p),
+[error]    |                       ^
+[error]    |                       Not found: p
+[error]    |
+[error]    | longer explanation available when compiling with `-explain`
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/main/scala/org/scholarchain/services/http/Router.scala:100:45 
+[error] 100 |                Dispatch(route.routeId, Some(p), route.handler(req, RouteContext(route.routeId, params, p)))
+[error]     |                                             ^
+[error]     |                                             Not found: p
+[error]     |
+[error]     | longer explanation available when compiling with `-explain`
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/main/scala/org/scholarchain/services/http/Router.scala:100:104 
+[error] 100 |                Dispatch(route.routeId, Some(p), route.handler(req, RouteContext(route.routeId, params, p)))
+[error]     |                                                                                                        ^
+[error]     |                                                          Not found: p
+[error]     |
+[error]     | longer explanation available when compiling with `-explain`
+[error] 44 errors found
+[error] (services / Compile / compileIncremental) Compilation failed
+[error] Total time: 3 s, completed Nov 15, 2026, 9:55:56 AM

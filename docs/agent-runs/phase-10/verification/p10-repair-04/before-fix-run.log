@@ -1,0 +1,53 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 3 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 4 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 15 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/test-classes ...
+[warn] -- Deprecation Warning: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:249:90 
+[warn] 249 |      Startup.probeListener(env("SCHOLARCHAIN_SERVICES_PROBE_PORT" -> "8080"), 8080).left.get
+[warn]     |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[warn]     |method get in class LeftProjection is deprecated since 2.13.0: use `Either.swap.getOrElse` instead
+[warn] -- Deprecation Warning: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:287:28 
+[warn] 287 |      noStackTrace(out.left.get)
+[warn]     |                   ^^^^^^^^^^^^
+[warn]     |method get in class LeftProjection is deprecated since 2.13.0: use `Either.swap.getOrElse` instead
+[warn] -- Deprecation Warning: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:309:28 
+[warn] 309 |      noStackTrace(out.left.get)
+[warn]     |                   ^^^^^^^^^^^^
+[warn]     |method get in class LeftProjection is deprecated since 2.13.0: use `Either.swap.getOrElse` instead
+[warn] three warnings found
+[info] done compiling
+Test run [36morg.scholarchain.services.ReviewRound4Spec[0m started
+[91m==> X [0m[91morg.scholarchain.services.ReviewRound4Spec[0m.[91mR4-1: a keyed sync timeout ended by the deadline watchdog answers like the waiter's own timeout: 504 WORKFLOW_TIMEOUT, a new key[0m [90m1.824s[0m java.lang.AssertionError: 409 != 504: {"error":"REQUEST_IN_PROGRESS","message":"the original request is still running; the outcome is still being recorded: a retry with the same Idempotency-Key returns it once recorded","traceId":"trace-3411dc07e5b4bf1d6d34dbf6467155d0","requestId":"req-9d8c6772c52dcb0a94649bbdbc77a882","retryable":true}
+[1m    at [0m[1morg.scholarchain.services.TestKit$.assertEq[0m[1m([0m[1mTestKit.scala[0m:[1m284[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.TestKit$.assertErrorShape[0m[1m([0m[1mTestKit.scala[0m:[1m266[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.ReviewRound4Spec.$init$$$anonfun$1[0m[1m([0m[1mReviewRound4Spec.scala[0m:[1m99[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.services.ReviewRound4Spec[0m.[91mR4-2: a failed job read after a watchdog-ended sync timeout says a retry needs a new Idempotency-Key[0m [90m0.865s[0m munit.FailException: modules/services/src/test/scala/org/scholarchain/services/ReviewRound4Spec.scala:183 {"error":"DOWNSTREAM_FAILURE","message":"the job store failed; the outcome is still being recorded: a retry with the same Idempotency-Key returns it once recorded","traceId":"trace-6ad91d5b5502ca6fb41318c20ad61c75","requestId":"req-9f2fb8d6c8242c8a4e4a4a1819f3ea2f","retryable":true}
+182:      assertErrorShape(r, 502, "DOWNSTREAM_FAILURE")
+[7m183:      assert(r.json("message").str.endsWith(QueryService.KeyUsedUpSuffix), r.body)[0m
+184:      assert(!r.json("message").str.contains(QueryService.OutcomePendingSuffix), r.body)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.ReviewRound4Spec.$init$$$anonfun$3[0m[1m([0m[1mReviewRound4Spec.scala[0m:[1m183[0m[1m)[0m
+[32morg.scholarchain.services.ReviewRound4Spec[0m: finished [90m4.193s[0m
+Test run [36morg.scholarchain.services.ReviewRound4Spec[0m finished: [91m2 failed[0m, 0 ignored, 4 total [90m4.198s[0m
+Test run [36morg.scholarchain.services.ReviewRound3Spec[0m started
+[91m==> X [0m[91morg.scholarchain.services.ReviewRound3Spec[0m.[91mR3-3: a failed read of the job after a sync timeout says a retry needs a new Idempotency-Key (R4-2)[0m [90m0.859s[0m munit.FailException: modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:142 {"error":"DOWNSTREAM_FAILURE","message":"the job store failed; the outcome is still being recorded: a retry with the same Idempotency-Key returns it once recorded","traceId":"trace-a6514c96017ef395cb027a8ea72ec598","requestId":"req-f8cefc7ac998c1d9d1e0378a2d983abe","retryable":true}
+141:      assertErrorShape(r, 502, "DOWNSTREAM_FAILURE")
+[7m142:      assert(r.json("message").str.endsWith(QueryService.KeyUsedUpSuffix), r.body)[0m
+143:      assert(!r.json("message").str.contains(QueryService.OutcomePendingSuffix), r.body)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.ReviewRound3Spec.$init$$$anonfun$2[0m[1m([0m[1mReviewRound3Spec.scala[0m:[1m142[0m[1m)[0m
+[32morg.scholarchain.services.ReviewRound3Spec[0m: finished [90m3.032s[0m
+Test run [36morg.scholarchain.services.ReviewRound3Spec[0m finished: [91m1 failed[0m, 0 ignored, 13 total [90m3.032s[0m
+[error] Failed: Total 17, Failed 3, Errors 0, Passed 14
+[error] Failed tests:
+[error] 	org.scholarchain.services.ReviewRound3Spec
+[error] 	org.scholarchain.services.ReviewRound4Spec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 13 s, completed Nov 15, 2026, 3:08:56 PM
+EXIT=1

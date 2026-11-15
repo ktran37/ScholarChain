@@ -1,0 +1,110 @@
+# M40 R3-6 retention shortened by 60 s (validation kept)
+# file src/main/scala/org/scholarchain/services/ServiceComposition.scala sha256 e34a1fad0ab15fb4f4e17655b88aa5a5ee50a1fc0d1b7da1daa16696568ba1f9
+# spec ReviewRound3Spec test 'R3-6: a sweep forced just before'
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 2 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.ReviewRound3Spec[0m started
+[91m==> X [0m[91morg.scholarchain.services.ReviewRound3Spec[0m.[91mR3-3: a sync timeout whose TIMED_OUT write is still reconciling says a retry needs a new Idempotency-Key; unkeyed keeps its message[0m [90m0.097s[0m java.lang.RuntimeException: service settings: local retention must be at least jobTtlSeconds (evidence and audit records must outlive their job)
+[90m    at [0m[90mscala.sys.package$.error[0m[90m([0m[90mpackage.scala[0m:[90m27[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.TestKit$.start$$anonfun$1[0m[1m([0m[1mTestKit.scala[0m:[1m228[0m[1m)[0m
+[90m    at [0m[90mscala.util.Either.fold[0m[90m([0m[90mEither.scala[0m:[90m198[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.TestKit$.start[0m[1m([0m[1mTestKit.scala[0m:[1m228[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.TestKit$.running[0m[1m([0m[1mTestKit.scala[0m:[1m253[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.ReviewRound3Spec.timeoutScenario[0m[1m([0m[1mReviewRound3Spec.scala[0m:[1m76[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.ReviewRound3Spec.$init$$$anonfun$1[0m[1m([0m[1mReviewRound3Spec.scala[0m:[1m104[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.services.ReviewRound3Spec[0m.[91mR3-3: a failed read of the job after a sync timeout keeps the same-key wording (the outcome is unknown)[0m [90m0.001s[0m java.lang.RuntimeException: service settings: local retention must be at least jobTtlSeconds (evidence and audit records must outlive their job)
+[90m    at [0m[90mscala.sys.package$.error[0m[90m([0m[90mpackage.scala[0m:[90m27[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.TestKit$.start$$anonfun$1[0m[1m([0m[1mTestKit.scala[0m:[1m228[0m[1m)[0m
+[90m    at [0m[90mscala.util.Either.fold[0m[90m([0m[90mEither.scala[0m:[90m198[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.TestKit$.start[0m[1m([0m[1mTestKit.scala[0m:[1m228[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.TestKit$.running[0m[1m([0m[1mTestKit.scala[0m:[1m253[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.ReviewRound3Spec.timeoutScenario[0m[1m([0m[1mReviewRound3Spec.scala[0m:[1m76[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.ReviewRound3Spec.$init$$$anonfun$2[0m[1m([0m[1mReviewRound3Spec.scala[0m:[1m132[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.services.ReviewRound3Spec[0m.[91mR3-1: HEAD /healthz and /readyz are answered like GET without a body, on the main port (front and work pool) and the probe listener[0m [90m0.001s[0m java.lang.RuntimeException: service settings: local retention must be at least jobTtlSeconds (evidence and audit records must outlive their job)
+[90m    at [0m[90mscala.sys.package$.error[0m[90m([0m[90mpackage.scala[0m:[90m27[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.TestKit$.start$$anonfun$1[0m[1m([0m[1mTestKit.scala[0m:[1m228[0m[1m)[0m
+[90m    at [0m[90mscala.util.Either.fold[0m[90m([0m[90mEither.scala[0m:[90m198[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.TestKit$.start[0m[1m([0m[1mTestKit.scala[0m:[1m228[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.TestKit$.running[0m[1m([0m[1mTestKit.scala[0m:[1m253[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.ReviewRound3Spec.$init$$$anonfun$3[0m[1m([0m[1mReviewRound3Spec.scala[0m:[1m181[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.services.ReviewRound3Spec[0m.[91mR3-2: a probe bind failure is a typed refusal that leaves the main port unbound; the probe listener binds its own host[0m [90m0.006s[0m munit.FailException: modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:267 service settings: local retention must be at least jobTtlSeconds (evidence and audit records must outlive their job)
+266:      .build(RuntimeInputs(config, settings, tokens, log = new CapturingLog))
+[7m267:      .fold(e => fail(e), identity)[0m
+268:
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.ReviewRound3Spec.composed$$anonfun$1[0m[1m([0m[1mReviewRound3Spec.scala[0m:[1m267[0m[1m)[0m
+[90m    at [0m[90mscala.util.Either.fold[0m[90m([0m[90mEither.scala[0m:[90m198[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.ReviewRound3Spec.composed[0m[1m([0m[1mReviewRound3Spec.scala[0m:[1m267[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.ReviewRound3Spec.$init$$$anonfun$5[0m[1m([0m[1mReviewRound3Spec.scala[0m:[1m281[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.services.ReviewRound3Spec[0m.[91mR3-2: a main-port bind failure after the probe listener was bound is a typed refusal that releases the probe port[0m [90m0.001s[0m munit.FailException: modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:267 service settings: local retention must be at least jobTtlSeconds (evidence and audit records must outlive their job)
+266:      .build(RuntimeInputs(config, settings, tokens, log = new CapturingLog))
+[7m267:      .fold(e => fail(e), identity)[0m
+268:
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.ReviewRound3Spec.composed$$anonfun$1[0m[1m([0m[1mReviewRound3Spec.scala[0m:[1m267[0m[1m)[0m
+[90m    at [0m[90mscala.util.Either.fold[0m[90m([0m[90mEither.scala[0m:[90m198[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.ReviewRound3Spec.composed[0m[1m([0m[1mReviewRound3Spec.scala[0m:[1m267[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.ReviewRound3Spec.$init$$$anonfun$6[0m[1m([0m[1mReviewRound3Spec.scala[0m:[1m303[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.services.ReviewRound3Spec[0m.[91mR3-5: direct answers carry the table's hint: JOB_NOT_FINISHED 1 (three routes), QUEUE_FULL 2 (sync permit and runner), NOT_READY 5[0m [90m0.001s[0m java.lang.RuntimeException: service settings: local retention must be at least jobTtlSeconds (evidence and audit records must outlive their job)
+[90m    at [0m[90mscala.sys.package$.error[0m[90m([0m[90mpackage.scala[0m:[90m27[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.TestKit$.start$$anonfun$1[0m[1m([0m[1mTestKit.scala[0m:[1m228[0m[1m)[0m
+[90m    at [0m[90mscala.util.Either.fold[0m[90m([0m[90mEither.scala[0m:[90m198[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.TestKit$.start[0m[1m([0m[1mTestKit.scala[0m:[1m228[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.TestKit$.running[0m[1m([0m[1mTestKit.scala[0m:[1m253[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.ReviewRound3Spec.$init$$$anonfun$9[0m[1m([0m[1mReviewRound3Spec.scala[0m:[1m454[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.services.ReviewRound3Spec[0m.[91mR3-5: direct answers carry the table's hint: AUTH_UNAVAILABLE 30, SERVER_BUSY 1 (host)[0m [90m0.0s[0m java.lang.RuntimeException: service settings: local retention must be at least jobTtlSeconds (evidence and audit records must outlive their job)
+[90m    at [0m[90mscala.sys.package$.error[0m[90m([0m[90mpackage.scala[0m:[90m27[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.TestKit$.start$$anonfun$1[0m[1m([0m[1mTestKit.scala[0m:[1m228[0m[1m)[0m
+[90m    at [0m[90mscala.util.Either.fold[0m[90m([0m[90mEither.scala[0m:[90m198[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.TestKit$.start[0m[1m([0m[1mTestKit.scala[0m:[1m228[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.TestKit$.running[0m[1m([0m[1mTestKit.scala[0m:[1m253[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.ReviewRound3Spec.$init$$$anonfun$10[0m[1m([0m[1mReviewRound3Spec.scala[0m:[1m488[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.services.ReviewRound3Spec[0m.[91mR3-6: the job TTL must exceed the async deadline plus the margin; retention at least the TTL[0m [90m0.007s[0m munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:579
+578:    val r = ServiceComposition.localRetention(st, "b", "s")
+[7m579:    assertEquals(r, Map("b" -> st.jobTtlSeconds, "s" -> st.jobTtlSeconds))[0m
+580:    assert(ServiceComposition.retentionProblems(r, st).isEmpty)
+values are not the same
+[1m=> Obtained[0m
+Map(
+  "b" -> 86340,
+  "s" -> 86340
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+ Map(
+[91m-  "b" -> 86400,[0m
+[91m-  "s" -> 86400[0m
+[92m+  "b" -> 86340,[0m
+[92m+  "s" -> 86340[0m
+ )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.ReviewRound3Spec.$init$$$anonfun$11[0m[1m([0m[1mReviewRound3Spec.scala[0m:[1m579[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.services.ReviewRound3Spec[0m.[91mR3-6: a sweep forced just before the job expires leaves the result, explain and evidence answering 200[0m [90m0.0s[0m java.lang.RuntimeException: service settings: local retention must be at least jobTtlSeconds (evidence and audit records must outlive their job)
+[90m    at [0m[90mscala.sys.package$.error[0m[90m([0m[90mpackage.scala[0m:[90m27[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.TestKit$.start$$anonfun$1[0m[1m([0m[1mTestKit.scala[0m:[1m228[0m[1m)[0m
+[90m    at [0m[90mscala.util.Either.fold[0m[90m([0m[90mEither.scala[0m:[90m198[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.TestKit$.start[0m[1m([0m[1mTestKit.scala[0m:[1m228[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.TestKit$.running[0m[1m([0m[1mTestKit.scala[0m:[1m253[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.ReviewRound3Spec.$init$$$anonfun$12[0m[1m([0m[1mReviewRound3Spec.scala[0m:[1m592[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.services.ReviewRound3Spec[0m.[91mR3-8: one sweep removes at most maxSweepRemovals items; the next call continues at once[0m [90m0.004s[0m java.lang.RuntimeException: service settings: local retention must be at least jobTtlSeconds (evidence and audit records must outlive their job)
+[90m    at [0m[90mscala.sys.package$.error[0m[90m([0m[90mpackage.scala[0m:[90m27[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.TestKit$.start$$anonfun$1[0m[1m([0m[1mTestKit.scala[0m:[1m228[0m[1m)[0m
+[90m    at [0m[90mscala.util.Either.fold[0m[90m([0m[90mEither.scala[0m:[90m198[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.TestKit$.start[0m[1m([0m[1mTestKit.scala[0m:[1m228[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.TestKit$.running[0m[1m([0m[1mTestKit.scala[0m:[1m253[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.ReviewRound3Spec.$init$$$anonfun$13[0m[1m([0m[1mReviewRound3Spec.scala[0m:[1m663[0m[1m)[0m
+[32morg.scholarchain.services.ReviewRound3Spec[0m: finished [90m0.362s[0m
+Test run [36morg.scholarchain.services.ReviewRound3Spec[0m finished: [91m10 failed[0m, 0 ignored, 13 total [90m0.367s[0m
+[error] Failed: Total 13, Failed 10, Errors 0, Passed 3
+[error] Failed tests:
+[error] 	org.scholarchain.services.ReviewRound3Spec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 3 s, completed Nov 15, 2026, 2:21:51 PM

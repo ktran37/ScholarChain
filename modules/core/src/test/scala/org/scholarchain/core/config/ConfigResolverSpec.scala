@@ -51,11 +51,11 @@ class ConfigResolverSpec extends FunSuite with TestSupport {
   }
 
   test(
-    "a configuration without the P7-WO-01e values encodes as the earlier wire example plus nulls"
+    "a configuration without the P7-WO-01e and P10-WO-01 values encodes as the earlier wire example plus nulls"
   ) {
     // The codec writes every field (serializeDefaults); an unset optional value is null.
     val expected = sampleTree
-    addedKeysUnset.foreach { dotted =>
+    (addedKeysUnset ++ p10AddedKeysUnset).foreach { dotted =>
       val parts = dotted.split('.').toVector
       parts.init.foldLeft(expected)((n, k) => n(k))(parts.last) = ujson.Null
     }
@@ -501,7 +501,7 @@ class ConfigResolverSpec extends FunSuite with TestSupport {
     assert(text.contains("modelEndpointSecretId=<set>"), text)
     assertEquals(
       SecretsConfig().toString,
-      "SecretsConfig(modelEndpointSecretId=<unset>, openSearchSecretId=<unset>)"
+      "SecretsConfig(modelEndpointSecretId=<unset>, openSearchSecretId=<unset>, apiTokenSecretId=<unset>)"
     )
     assertEquals(SecretsConfig(Some("a"), None), SecretsConfig(Some("a"), None))
     assertNotEquals(SecretsConfig(Some("a"), None), SecretsConfig(Some("b"), None))

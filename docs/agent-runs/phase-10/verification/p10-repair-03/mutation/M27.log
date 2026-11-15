@@ -1,0 +1,24 @@
+# M27 R3-3 failed job read says new key
+# file src/main/scala/org/scholarchain/services/app/QueryService.scala sha256 4c03db5a7d4d1874478c8033a1c81ef66068a98b7b813ad8e7a16a9bb9c0af81
+# spec ReviewRound3Spec test 'R3-3: a failed read of the job'
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.ReviewRound3Spec[0m started
+[91m==> X [0m[91morg.scholarchain.services.ReviewRound3Spec[0m.[91mR3-3: a failed read of the job after a sync timeout keeps the same-key wording (the outcome is unknown)[0m [90m0.929s[0m munit.FailException: modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:140 {"error":"DOWNSTREAM_FAILURE","message":"the job store failed; this Idempotency-Key is used up: retry with a new Idempotency-Key","traceId":"trace-5e819d855f1e5f002e1b54f4c9cba22f","requestId":"req-aa3d00b306e1d75d80d9936226c30943","retryable":true}
+139:      assertErrorShape(r, 502, "DOWNSTREAM_FAILURE")
+[7m140:      assert(r.json("message").str.endsWith(QueryService.OutcomePendingSuffix), r.body)[0m
+141:      readsBlocked.set(false); blockTerminal.set(false)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.ReviewRound3Spec.$init$$$anonfun$2[0m[1m([0m[1mReviewRound3Spec.scala[0m:[1m140[0m[1m)[0m
+[32morg.scholarchain.services.ReviewRound3Spec[0m: finished [90m3.716s[0m
+Test run [36morg.scholarchain.services.ReviewRound3Spec[0m finished: [91m1 failed[0m, 0 ignored, 13 total [90m3.721s[0m
+[error] Failed: Total 13, Failed 1, Errors 0, Passed 12
+[error] Failed tests:
+[error] 	org.scholarchain.services.ReviewRound3Spec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 7 s, completed Nov 15, 2026, 2:20:08 PM

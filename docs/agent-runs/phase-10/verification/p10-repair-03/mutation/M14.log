@@ -1,0 +1,35 @@
+# M14 F3 graph attempts from maxWorkflowRetries (rerun)
+# file src/main/scala/org/scholarchain/services/app/ServiceSettings.scala sha256 615cdfb1d46ce0e03004143be3567f84710f8e3912682cbda8b40ef0aa100c7e
+# spec HardeningSpec test 'finding 3: one graph call of about 4.5 s'
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.HardeningSpec[0m started
+[91m==> X [0m[91morg.scholarchain.services.HardeningSpec[0m.[91mfinding 3: one graph call of about 4.5 s, inside rag's 5 s; graph attempts do not depend on operations.maxWorkflowRetries[0m [90m0.009s[0m munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/HardeningSpec.scala:445
+444:    val st0 = ServiceSettings.from(noRetries)
+[7m445:    assertEquals((st0.graphTimeoutMs, st0.graphAttempts), (4500L, 3))[0m
+446:    assertEquals(st0.readAttempts, 1, "key-value and semantic reads still follow the key")
+values are not the same
+[1m=> Obtained[0m
+Tuple2(
+  _1 = 4500,
+  _2 = 1
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+   _1 = 4500,
+[91m-  _2 = 3[0m
+[92m+  _2 = 1[0m
+ )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.HardeningSpec.$init$$$anonfun$11[0m[1m([0m[1mHardeningSpec.scala[0m:[1m445[0m[1m)[0m
+[32morg.scholarchain.services.HardeningSpec[0m: finished [90m9.273s[0m
+Test run [36morg.scholarchain.services.HardeningSpec[0m finished: [91m1 failed[0m, 0 ignored, 20 total [90m9.277s[0m
+[error] Failed: Total 20, Failed 1, Errors 0, Passed 19
+[error] Failed tests:
+[error] 	org.scholarchain.services.HardeningSpec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 12 s, completed Nov 15, 2026, 2:23:05 PM

@@ -1,0 +1,24 @@
+# M30 R3-2 equal ports accepted
+# file src/main/scala/org/scholarchain/services/Main.scala sha256 a88087c29cd713ba26772b87a04162dc5cf6a76a223065883e1c892bf83f9ec5
+# spec ReviewRound3Spec test 'R3-2: startup refuses a probe port equal'
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 2 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.ReviewRound3Spec[0m started
+[91m==> X [0m[91morg.scholarchain.services.ReviewRound3Spec[0m.[91mR3-2: startup refuses a probe port equal to the main port and reads an optional probe host[0m [90m0.004s[0m munit.FailException: modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:229 equal ports are refused
+228:      "equal ports are refused"
+[7m229:    )[0m
+230:    assertEquals(
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.ReviewRound3Spec.$init$$$anonfun$4[0m[1m([0m[1mReviewRound3Spec.scala[0m:[1m229[0m[1m)[0m
+[32morg.scholarchain.services.ReviewRound3Spec[0m: finished [90m3.609s[0m
+Test run [36morg.scholarchain.services.ReviewRound3Spec[0m finished: [91m1 failed[0m, 0 ignored, 13 total [90m3.615s[0m
+[error] Failed: Total 13, Failed 1, Errors 0, Passed 12
+[error] Failed tests:
+[error] 	org.scholarchain.services.ReviewRound3Spec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 6 s, completed Nov 15, 2026, 2:20:33 PM

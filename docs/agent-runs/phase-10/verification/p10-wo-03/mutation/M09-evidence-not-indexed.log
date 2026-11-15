@@ -1,0 +1,29 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 2 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.LifecycleSpec[0m started
+[91m==> X [0m[91morg.scholarchain.services.LifecycleSpec[0m.[91mfull query-to-evidence lifecycle: answer, bundle, every cited evidence item, explain, graph[0m [90m0.793s[0m munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/LifecycleSpec.scala:61
+60:        val e = s.get(s"/v1/evidence/${Paths.encode(id)}")
+[7m61:        assertEquals(e.status, 200, e.body)[0m
+62:        val item = Contracts.read[EvidenceItem](e.body).fold(vs => fail(vs.toString), identity)
+{"error":"EVIDENCE_NOT_FOUND","message":"no such evidence","traceId":"trace-ff61bcc6a692e02e4d99907035473afd","requestId":"req-050f6580b8f605745691f448abec2721","retryable":false}
+[1m=> Obtained[0m
+404
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-200[0m
+[92m+404[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.LifecycleSpec.$init$$$anonfun$1$$anonfun$18[0m[1m([0m[1mLifecycleSpec.scala[0m:[1m61[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.LifecycleSpec.$init$$$anonfun$1[0m[1m([0m[1mLifecycleSpec.scala[0m:[1m59[0m[1m)[0m
+[32morg.scholarchain.services.LifecycleSpec[0m: finished [90m0.979s[0m
+Test run [36morg.scholarchain.services.LifecycleSpec[0m finished: [91m1 failed[0m, 0 ignored, 2 total [90m0.984s[0m
+[error] Failed: Total 2, Failed 1, Errors 0, Passed 1
+[error] Failed tests:
+[error] 	org.scholarchain.services.LifecycleSpec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 4 s, completed Nov 15, 2026, 10:20:45 AM

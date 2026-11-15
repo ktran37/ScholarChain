@@ -1,0 +1,26 @@
+# M03 F1 probe listener shares the front pool
+# file src/main/scala/org/scholarchain/services/http/HttpHost.scala
+# spec HardeningSpec test 'finding 1: the probe listener answers'
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 2 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.HardeningSpec[0m started
+[91m==> X [0m[91morg.scholarchain.services.HardeningSpec[0m.[91mfinding 1: the probe listener answers while every front thread of the main port is stalled; it serves nothing else[0m [90m4.184s[0m munit.FailException: modules/services/src/test/scala/org/scholarchain/services/HardeningSpec.scala:148 probe-port /healthz did not answer
+147:        val r = timedGet(probe, p, 3000)
+[7m148:        assert(r.isDefined, s"probe-port $p did not answer")[0m
+149:        assertEquals(r.get._1, 200, r.get._2)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.HardeningSpec.$init$$$anonfun$2$$anonfun$6[0m[1m([0m[1mHardeningSpec.scala[0m:[1m148[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.HardeningSpec.$init$$$anonfun$2[0m[1m([0m[1mHardeningSpec.scala[0m:[1m146[0m[1m)[0m
+[32morg.scholarchain.services.HardeningSpec[0m: finished [90m10.034s[0m
+Test run [36morg.scholarchain.services.HardeningSpec[0m finished: [91m1 failed[0m, 0 ignored, 20 total [90m10.038s[0m
+[error] Failed: Total 20, Failed 1, Errors 0, Passed 19
+[error] Failed tests:
+[error] 	org.scholarchain.services.HardeningSpec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 13 s, completed Nov 15, 2026, 12:41:08 PM

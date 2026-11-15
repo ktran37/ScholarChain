@@ -1,0 +1,180 @@
+package org.scholarchain.services.api
+
+import org.scholarchain.services.app.*
+import org.scholarchain.services.auth.Scope
+import org.scholarchain.services.http.*
+
+/** The application services the routes call. Routes see only these interfaces: they parse, check
+  * authentication (in `Router`), validate, call one service method and map the result to a status.
+  * No route reaches a storage port, a graph template or the rag workflow directly.
+  */
+final case class Services(
+    queries: QueryService,
+    jobs: JobsService,
+    evidence: EvidenceService,
+    graph: GraphExplorer,
+    explain: ExplainService,
+    operations: Operations,
+    windows: Vector[org.scholarchain.core.TimeWindow],
+    ready: () => Boolean
+)
+
+/** The route table of the REST surface (path-based versioning: every API route is under `/v1`). */
+object Routes {
+
+  val QueryRoute: String = "query.v1"
+
+  /** The probes, which also answer `HEAD` like `GET`, without a body (R3-1). */
+  val HeadAsGet: Set[String] = Set("healthz", "readyz")
+
+  private def notReady = ApiError.hinted(ErrorCode.NOT_READY, "the service is not ready")
+
+  /** A `/v1` handler runs only when the runtime data is loaded. */
+  private def v1(s: Services)(h: (ApiRequest, RouteContext) => Either[ApiError, ApiResponse]) =
+    (req: ApiRequest, ctx: RouteContext) => if (!s.ready()) Left(notReady) else h(req, ctx)
+
+  private def jsonContent(req: ApiRequest): Either[ApiError, Unit] =
+    req.header("content-type").map(_.toLowerCase.trim) match {
+      case Some(ct) if ct == "application/json" || ct.startsWith("application/json;") => Right(())
+      case _                                                                          =>
+        Left(
+          ApiError(ErrorCode.UNSUPPORTED_MEDIA_TYPE, "the request body must be application/json")
+        )
+    }
+
+  private def noQuery(req: ApiRequest): Either[ApiError, Unit] =
+    if (req.query.isEmpty) Right(())
+    else Left(ApiError(ErrorCode.INVALID_PARAMETER, "this route takes no query parameters"))
+
+  def all(s: Services): Vector[Route] = Vector(
+    Route(
+      "POST",
+      Route.pattern("/v1/query"),
+      QueryRoute,
+      Some(Scope.QUERY),
+      v1(s) { (req, ctx) =>
+        for {
+          _ <- noQuery(req)
+          _ <- jsonContent(req)
+          key <- req.headerCount("idempotency-key") match {
+            case 0 => Right(None)
+            case 1 => Right(req.header("idempotency-key"))
+            case _ =>
+              Left(ApiError(ErrorCode.INVALID_IDEMPOTENCY_KEY, "send at most one Idempotency-Key"))
+          }
+          body <- QueryCommand.json(req.body)
+          cmd <- QueryCommand.parse(body)
+          out <- s.queries.submit(cmd, ctx.principal, ctx.routeId, key)
+        } yield Views.query(out)
+      }
+    ),
+    Route(
+      "GET",
+      Route.pattern("/v1/jobs/{jobId}"),
+      "jobs.get.v1",
+      Some(Scope.READ),
+      v1(s)((req, ctx) =>
+        noQuery(req).flatMap(_ => s.jobs.get(ctx.params("jobId"), ctx.principal)).map(Views.job)
+      )
+    ),
+    Route(
+      "GET",
+      Route.pattern("/v1/jobs/{jobId}/result"),
+      "jobs.result.v1",
+      Some(Scope.READ),
+      v1(s)((req, ctx) =>
+        noQuery(req)
+          .flatMap(_ => s.jobs.result(ctx.params("jobId"), ctx.principal))
+          .map(ApiResponse.rawJson(200, _))
+      )
+    ),
+    Route(
+      "GET",
+      Route.pattern("/v1/queries/{queryId}/evidence"),
+      "queries.evidence.v1",
+      Some(Scope.READ),
+      v1(s)((req, ctx) =>
+        noQuery(req)
+          .flatMap(_ => s.evidence.ofQuery(ctx.params("queryId"), ctx.principal))
+          .map(ApiResponse.rawJson(200, _))
+      )
+    ),
+    Route(
+      "GET",
+      Route.pattern("/v1/evidence/{evidenceId}"),
+      "evidence.get.v1",
+      Some(Scope.READ),
+      v1(s)((req, ctx) =>
+        noQuery(req)
+          .flatMap(_ => s.evidence.item(ctx.params("evidenceId"), ctx.principal))
+          .map(ApiResponse.rawJson(200, _))
+      )
+    ),
+    Route(
+      "GET",
+      Route.pattern("/v1/graph/nodes/{nodeId}"),
+      "graph.node.v1",
+      Some(Scope.GRAPH),
+      v1(s)((req, ctx) =>
+        noQuery(req).flatMap(_ => s.graph.node(ctx.params("nodeId"))).map(Views.node)
+      )
+    ),
+    Route(
+      "GET",
+      Route.pattern("/v1/graph/nodes/{nodeId}/neighbors"),
+      "graph.neighbors.v1",
+      Some(Scope.GRAPH),
+      v1(s) { (req, ctx) =>
+        for {
+          q <- NeighborQuery.parse(ctx.params("nodeId"), req.query, s.windows)
+          page <- s.graph.neighbors(q)
+        } yield Views.neighbors(q, page)
+      }
+    ),
+    Route(
+      "GET",
+      Route.pattern("/v1/explain/{queryId}"),
+      "explain.v1",
+      Some(Scope.AUDIT),
+      v1(s)((req, ctx) =>
+        noQuery(req)
+          .flatMap(_ => s.explain.explain(ctx.params("queryId"), ctx.principal))
+          .map(ApiResponse.json(200, _))
+      )
+    ),
+    Route(
+      "GET",
+      Route.pattern("/healthz"),
+      "healthz",
+      None,
+      (_, _) => Right(ApiResponse.json(200, ujson.Obj("status" -> "UP")))
+    ),
+    Route(
+      "GET",
+      Route.pattern("/readyz"),
+      "readyz",
+      None,
+      (req, _) => {
+        val checks = s.operations.readiness
+        val ok = checks.forall(_.ok)
+        val body = ujson.Obj(
+          "status" -> (if (ok) "READY" else "NOT_READY"),
+          "checks" -> ujson.Arr.from(checks.map(c => ujson.Obj("name" -> c.name, "ok" -> c.ok)))
+        )
+        // a 503 probe answer carries the trace and request IDs like every error body (finding 11)
+        if (!ok) { body("traceId") = req.traceId; body("requestId") = req.requestId }
+        Right(ApiResponse.json(if (ok) 200 else 503, body))
+      }
+    ),
+    Route(
+      "GET",
+      Route.pattern("/metrics"),
+      "metrics",
+      Some(Scope.METRICS),
+      (_, _) =>
+        Right(
+          ApiResponse.text(200, s.operations.prometheus, "text/plain; version=0.0.4; charset=utf-8")
+        )
+    )
+  )
+}

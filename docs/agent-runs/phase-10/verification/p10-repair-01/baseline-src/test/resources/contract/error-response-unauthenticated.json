@@ -1,0 +1,7 @@
+{
+  "error": "UNAUTHENTICATED",
+  "message": "a valid bearer token is required",
+  "traceId": "trace-0af7651916cd43dd8448eb211c80319c",
+  "requestId": "req-example-0001",
+  "retryable": false
+}

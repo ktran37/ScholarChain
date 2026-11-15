@@ -1,0 +1,33 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 2 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.QueryApiSpec[0m started
+[91m==> X [0m[91morg.scholarchain.services.QueryApiSpec[0m.[91masynchronous query: 202 job reference, job states and timestamps, then the result[0m [90m0.149s[0m munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/QueryApiSpec.scala:70
+69:      val r = s.query(BryantCoauthors, "mode" -> ujson.Str("asynchronous"))
+[7m70:      assertEquals(r.status, 202, r.body)[0m
+71:      val ack = r.json
+{"queryId":"qry-179475963777108cb4c069cf655c0","mode":"asynchronous","jobId":"job-179475963777108cb4c069cf655c0","status":"QUEUED","statusUrl":"/v1/jobs/job-179475963777108cb4c069cf655c0"}
+[1m=> Obtained[0m
+200
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-202[0m
+[92m+200[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.QueryApiSpec.$init$$$anonfun$3[0m[1m([0m[1mQueryApiSpec.scala[0m:[1m70[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.services.QueryApiSpec[0m.[91midempotent asynchronous request: the replay returns the same job; concurrent duplicates make one job[0m [90m0.097s[0m munit.FailException: modules/services/src/test/scala/org/scholarchain/services/QueryApiSpec.scala:257 Vector({"queryId":"qry-1794759638904e16b13237a1745a3","mode":"asynchronous","jobId":"job-1794759638904e16b13237a1745a3","status":"RUNNING","statusUrl":"/v1/jobs/job-1794759638904e16b13237a1745a3"}, {"queryId":"qry-1794759638904e16b13237a1745a3","mode":"asynchronous","jobId":"job-1794759638904e16b13237a1745a3","status":"QUEUED","statusUrl":"/v1/jobs/job-1794759638904e16b13237a1745a3"}, {"queryId":"qry-1794759638904e16b13237a1745a3","mode":"asynchronous","jobId":"job-1794759638904e16b13237a1745a3","status":"RUNNING","statusUrl":"/v1/jobs/job-1794759638904e16b13237a1745a3"}, {"queryId":"qry-1794759638904e16b13237a1745a3","mode":"asynchronous","jobId":"job-1794759638904e16b13237a1745a3","status":"RUNNING","statusUrl":"/v1/jobs/job-1794759638904e16b13237a1745a3"})
+256:        finally pool.shutdown()
+[7m257:      assert(rs.forall(_.status == 202), rs.map(_.body).toString)[0m
+258:      val jobIds = rs.map(_.json("jobId").str).distinct
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.QueryApiSpec.$init$$$anonfun$9[0m[1m([0m[1mQueryApiSpec.scala[0m:[1m257[0m[1m)[0m
+[32morg.scholarchain.services.QueryApiSpec[0m: finished [90m2.43s[0m
+Test run [36morg.scholarchain.services.QueryApiSpec[0m finished: [91m2 failed[0m, 0 ignored, 11 total [90m2.435s[0m
+[error] Failed: Total 11, Failed 2, Errors 0, Passed 9
+[error] Failed tests:
+[error] 	org.scholarchain.services.QueryApiSpec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 5 s, completed Nov 15, 2026, 10:20:39 AM

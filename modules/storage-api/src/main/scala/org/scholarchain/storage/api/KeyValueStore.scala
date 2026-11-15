@@ -90,7 +90,8 @@ enum PutCondition {
 
   /** Optimistic state transition: `<attribute> = :expected`. The item is replaced with the new one,
     * whose `<attribute>` must be `expected + 1`. Used only for records whose contract is a state
-    * machine (RunLedger steps and the RunLedger run lease, ArtifactRegistry pointers).
+    * machine (RunLedger steps and the RunLedger run lease, ArtifactRegistry pointers, QueryJob
+    * items).
     */
   case IfVersion(attribute: String, expected: Long)
 }
@@ -109,9 +110,10 @@ final case class BatchGetResult(items: Vector[Item], unprocessed: Vector[ItemKey
 /** One page of a query on one partition key, items in sort-key order. */
 final case class QueryPage(items: Vector[Item], next: Option[ItemKey])
 
-/** DynamoDB tables: RunLedger, EntityLinkCache, QuerySession, EvidenceBundle, ArtifactRegistry and
-  * the Spark loader tables (schemas in `org.scholarchain.storage.api.schema.Tables`). `table` is
-  * the physical table name, taken from configuration.
+/** DynamoDB tables: RunLedger, EntityLinkCache, QuerySession, EvidenceBundle, ArtifactRegistry,
+  * the Spark loader tables, and the query runtime tables QueryJob and IdempotencyKey (schemas in
+  * `org.scholarchain.storage.api.schema.Tables`). `table` is the physical table name, taken from
+  * configuration.
   *
   * There is no delete. `batchPut` is unconditional (BatchWriteItem has no condition expression), so
   * callers use it only for items they first confirmed absent with `batchGet` (the loaders do).

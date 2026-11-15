@@ -1,0 +1,19 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.QueryApiSpec[0m started
+[91m==> X [0m[91morg.scholarchain.services.QueryApiSpec[0m.[91munsupported query constraint: valid JSON the deployment cannot answer is 422[0m [90m0.104s[0m java.lang.AssertionError: 200 != 422: {"queryId":"qry-1794759625477d6d129d34128e4bf","mode":"synchronous","answer":{"summary":"ABSTAINED: insufficient evidence: no stored graph fact answers the question.","researchers":[]},"claims":[],"links":{"evidence":"/v1/queries/qry-1794759625477d6d129d34128e4bf/evidence","explain":"/v1/explain/qry-1794759625477d6d129d34128e4bf"},"window":null,"provenance":{"schemaVersion":"answer-response-v1","sourceDataset":"derived","sourceVersion":"snapshot-2026-11-05","sourceRecordId":"qry-1794759625477d6d129d34128e4bf","inputPath":"query:qry-1794759625477d6d129d34128e4bf","ruleVersion":"rag-workflow/10","runId":"run-5a76498f90c4b10eb84a227ea4ceb102","outputPath":null,"counters":{},"textHash":null}}
+[1m    at [0m[1morg.scholarchain.services.TestKit$.assertEq[0m[1m([0m[1mTestKit.scala[0m:[1m240[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.TestKit$.assertErrorShape[0m[1m([0m[1mTestKit.scala[0m:[1m222[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.QueryApiSpec.$init$$$anonfun$7[0m[1m([0m[1mQueryApiSpec.scala[0m:[1m171[0m[1m)[0m
+[32morg.scholarchain.services.QueryApiSpec[0m: finished [90m2.409s[0m
+Test run [36morg.scholarchain.services.QueryApiSpec[0m finished: [91m1 failed[0m, 0 ignored, 11 total [90m2.414s[0m
+[error] Failed: Total 11, Failed 1, Errors 0, Passed 10
+[error] Failed tests:
+[error] 	org.scholarchain.services.QueryApiSpec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 5 s, completed Nov 15, 2026, 10:20:26 AM

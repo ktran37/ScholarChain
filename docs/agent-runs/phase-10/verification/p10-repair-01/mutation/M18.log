@@ -1,0 +1,33 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 2 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.GraphApiSpec[0m started
+[91m==> X [0m[91morg.scholarchain.services.GraphApiSpec[0m.[91mfinding 10: a cursor offset near Int.MaxValue gives an empty last page, never a negative cursor[0m [90m0.011s[0m munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/GraphApiSpec.scala:153
+152:    assertEquals(last.json("items").arr.size, 0)
+[7m153:    assertEquals(last.json("nextCursor"), ujson.Null, last.body)[0m
+154:    assertEquals(last.json("total").num, first.json("total").num)
+{"nodeId":"orcid:0000-0001-5024-6613","direction":"both","depth":1,"limit":1,"edgeTypes":["COAUTHORED_WITH","AFFILIATED_WITH"],"window":"1996-2009","items":[],"total":2,"nextCursor":"djF8LTIxNDc0ODM2NDh8MDNiZjhmZTQwNjg4MDVjMjJkNGI2MDc3MjgyNTE5Nzc","truncated":false,"bounds":{"maxDepth":3,"maxLimit":200}}
+[1m=> Obtained[0m
+Str(
+  value = "djF8LTIxNDc0ODM2NDh8MDNiZjhmZTQwNjg4MDVjMjJkNGI2MDc3MjgyNTE5Nzc"
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Null()[0m
+[92m+Str([0m
+[92m+  value = "djF8LTIxNDc0ODM2NDh8MDNiZjhmZTQwNjg4MDVjMjJkNGI2MDc3MjgyNTE5Nzc"[0m
+[92m+)[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.GraphApiSpec.$init$$$anonfun$6[0m[1m([0m[1mGraphApiSpec.scala[0m:[1m153[0m[1m)[0m
+[32morg.scholarchain.services.GraphApiSpec[0m: finished [90m0.667s[0m
+Test run [36morg.scholarchain.services.GraphApiSpec[0m finished: [91m1 failed[0m, 0 ignored, 6 total [90m0.67s[0m
+[error] Failed: Total 6, Failed 1, Errors 0, Passed 5
+[error] Failed tests:
+[error] 	org.scholarchain.services.GraphApiSpec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 4 s, completed Nov 15, 2026, 11:34:16 AM

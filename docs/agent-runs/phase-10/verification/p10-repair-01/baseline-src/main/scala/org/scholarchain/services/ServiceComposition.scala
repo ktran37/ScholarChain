@@ -1,0 +1,283 @@
+package org.scholarchain.services
+
+import java.nio.charset.StandardCharsets
+import java.util.concurrent.atomic.AtomicReference
+
+import scala.util.control.NonFatal
+
+import org.scholarchain.core.config.*
+import org.scholarchain.rag.embedding.EmbeddingModels
+import org.scholarchain.rag.llm.{LanguageModel, LocalLanguageModel}
+import org.scholarchain.rag.runtime.{RagLimits, RagSettings}
+import org.scholarchain.services.api.{Routes, Services}
+import org.scholarchain.services.app.*
+import org.scholarchain.services.auth.*
+import org.scholarchain.services.http.*
+import org.scholarchain.services.ports.*
+import org.scholarchain.services.resilience.DownstreamMonitor
+import org.scholarchain.storage.api.*
+import org.scholarchain.storage.api.schema.{TableNames, Tables}
+
+/** A `GraphQuery` whose target is swapped once the fixtures are loaded (empty before). */
+final class SwitchGraph(initial: GraphQuery) extends GraphQuery {
+  private val target = new AtomicReference[GraphQuery](initial)
+  def set(g: GraphQuery): Unit = target.set(g)
+  def run(q: ParameterizedQuery): Either[StorageError, Vector[Map[String, GraphValue]]] =
+    target.get.run(q)
+}
+
+/** Everything the composition needs. Tests replace the token source, settings, clock, log sink,
+  * model, fixture loader, and wrap the base ports to inject faults.
+  */
+final case class RuntimeInputs(
+    config: ScholarChainConfig,
+    settings: ServiceSettings,
+    tokens: TokenSource,
+    clock: ServiceClock = ServiceClock.system,
+    log: LogSink = LogSink.stderr,
+    model: LanguageModel = new LocalLanguageModel,
+    ragLimits: RagLimits = RagLimits(),
+    wrapGraph: GraphQuery => GraphQuery = identity,
+    wrapStore: KeyValueStore => KeyValueStore = identity,
+    loadFixtures: (KeyValueStore, TableNames) => Either[String, FixtureLoad] = FixtureLoader.load,
+    loadSemantic: (StorageConfig, Int) => Either[String, SemanticLoad] = SemanticFixtures.load,
+    loadInBackground: Boolean = false,
+    runtimeTables: Map[String, String] = ServiceComposition.DefaultRuntimeTables
+)
+
+/** A composed, startable service: router, host and the readiness state. */
+final class ServiceRuntime private[services] (
+    val router: Router,
+    val services: Services,
+    val operations: Operations,
+    val authenticator: Authenticator,
+    val runner: WorkflowRunner,
+    val store: MemoryKeyValueStore,
+    val tables: TableNames,
+    fixtures: AtomicReference[Either[String, FixtureLoad]],
+    inputs: RuntimeInputs,
+    loader: () => Unit
+) {
+  @volatile private var host: Option[HttpHost] = None
+
+  def fixtureState: Either[String, FixtureLoad] = fixtures.get
+
+  /** Starts loading (when not yet loaded) and serving on `host:port` (0: an ephemeral port). */
+  def start(bindHost: String, port: Int): Int = {
+    val observer = new RequestObserver {
+      def finished(
+          method: String,
+          routeId: String,
+          status: Int,
+          millis: Long,
+          requestId: String,
+          traceId: String,
+          principal: Option[String],
+          error: Option[String]
+      ): Unit = {
+        operations.metrics.record(routeId, status, millis)
+        inputs.log.line(
+          ujson.write(
+            ujson.Obj(
+              "event" -> "http_request",
+              "method" -> method,
+              "route" -> routeId,
+              "status" -> status,
+              "latencyMs" -> millis.toDouble,
+              "requestId" -> requestId,
+              "traceId" -> traceId,
+              "principal" -> principal.fold[ujson.Value](ujson.Null)(ujson.Str(_)),
+              "error" -> error.fold[ujson.Value](ujson.Null)(ujson.Str(_))
+            )
+          )
+        )
+      }
+    }
+    val h = new HttpHost(
+      router,
+      observer,
+      bindHost,
+      port,
+      inputs.settings.httpThreads,
+      inputs.settings.maxBodyBytes
+    )
+    h.start()
+    host = Some(h)
+    if (inputs.loadInBackground) {
+      val t = new Thread(() => loader(), "services-fixture-load")
+      t.setDaemon(true)
+      t.start()
+    }
+    h.boundPort
+  }
+
+  def stop(): Unit = {
+    host.foreach(_.stop())
+    runner.shutdown()
+  }
+}
+
+object ServiceComposition {
+
+  /** Physical names of the two query runtime tables (config-v1 has no key for them yet; recorded
+    * follow-up for domain-engineer and storage-engineer before live DynamoDB).
+    */
+  val DefaultRuntimeTables: Map[String, String] = Map(
+    Tables.QueryJob.id -> "scholarchain-local-query-job",
+    Tables.IdempotencyKey.id -> "scholarchain-local-idempotency-key"
+  )
+
+  /** The environment of the local configuration: the caller's environment plus the three model
+    * placeholders of `services-local.conf`, set to the in-process model IDs.
+    */
+  def localEnvironment(env: Map[String, String], dimension: Int = 256): Map[String, String] =
+    env ++ Map(
+      "EMBEDDING_MODEL_ID" -> EmbeddingModels.LocalHashId,
+      "SYNTHESIS_MODEL_ID" -> LocalLanguageModel.ModelId,
+      "VERIFICATION_MODEL_ID" -> LocalLanguageModel.ModelId
+    )
+
+  /** `services-local.conf` from the classpath, resolved with `env` (core `ConfigLoader`). */
+  def localConfig(env: Map[String, String]): Either[String, ScholarChainConfig] =
+    Option(getClass.getResourceAsStream("/services-local.conf"))
+      .toRight("services-local.conf is missing")
+      .flatMap { in =>
+        val text =
+          try new String(in.readAllBytes(), StandardCharsets.UTF_8)
+          finally in.close()
+        ConfigLoader
+          .load(
+            Vector(ConfigDocument("services-local.conf", text)),
+            HoconDocumentParser,
+            localEnvironment(env)
+          )
+          .left
+          .map(vs =>
+            "configuration invalid: " + vs.take(5).map(v => s"${v.path} ${v.code}").mkString("; ")
+          )
+      }
+
+  def build(in: RuntimeInputs): Either[String, ServiceRuntime] =
+    try buildUnsafe(in)
+    catch { case NonFatal(e) => Left(s"composition failed (${e.getClass.getSimpleName})") }
+
+  private def buildUnsafe(in: RuntimeInputs): Either[String, ServiceRuntime] =
+    for {
+      _ <- Either.cond(
+        in.settings.problems.isEmpty,
+        (),
+        "service settings: " + in.settings.problems.mkString("; ")
+      )
+      rag <- RagSettings.from(in.config, in.ragLimits)
+      dynamo <- in.config.dynamoDb.toRight("config dynamoDb section is required")
+      tables <- TableNames.of(dynamo.physicalByLogicalId ++ in.runtimeTables).left.map(_.message)
+      jobTable <- tables.of(Tables.QueryJob).left.map(_.message)
+      keyTable <- tables.of(Tables.IdempotencyKey).left.map(_.message)
+      sessionTable <- tables.of(Tables.QuerySession).left.map(_.message)
+      bundleTable <- tables.of(Tables.EvidenceBundle).left.map(_.message)
+    } yield {
+      val store = new MemoryKeyValueStore(tables)
+      val switch = new SwitchGraph(new FixtureGraph(Vector.empty, Vector.empty))
+      val fixtures =
+        new AtomicReference[Either[String, FixtureLoad]](Left("the runtime data is loading"))
+      val semantic = new AtomicReference[Option[SemanticLoad]](None)
+      val dimension = in.config.s3Vectors.dimension.getOrElse(256)
+      val loader = () => {
+        val r =
+          try
+            for {
+              l <- in.loadFixtures(store, tables)
+              sl <- in.loadSemantic(in.config.storage, dimension)
+            } yield { semantic.set(Some(sl)); l }
+          catch { case NonFatal(e) => Left(s"fixture load failed (${e.getClass.getSimpleName})") }
+        r.foreach(l => switch.set(l.graph))
+        fixtures.set(r)
+        r.left.foreach(why =>
+          in.log.line(ujson.write(ujson.Obj("event" -> "fixture_load_failed", "reason" -> why)))
+        )
+        r.foreach(l =>
+          in.log.line(
+            ujson.write(
+              ujson.Obj(
+                "event" -> "fixture_load",
+                "rule" -> FixtureLoader.RuleVersion,
+                "runId" -> l.runId,
+                "sourceVersion" -> l.sourceVersion,
+                "nodes" -> l.nodes,
+                "relationships" -> l.relationships,
+                "items" -> l.items,
+                "semanticRule" -> SemanticFixtures.RuleVersion,
+                "semanticSummaries" -> semantic.get.map(_.summaries).getOrElse(0),
+                "semanticObjects" -> semantic.get.map(_.objects).getOrElse(0)
+              )
+            )
+          )
+        )
+      }
+      if (!in.loadInBackground) loader()
+
+      val runtime = new QueryRuntime(
+        in.wrapGraph(switch),
+        in.wrapStore(store),
+        in.model,
+        () => semantic.get.map(_.ports),
+        rag,
+        in.settings,
+        in.clock
+      )
+      val serviceMonitor = new DownstreamMonitor
+      val serviceStore = runtime.guardedStore(serviceMonitor)
+      val jobStore =
+        new JobStore(
+          serviceStore,
+          jobTable,
+          keyTable,
+          in.clock,
+          in.settings.jobTtlSeconds,
+          in.settings.idempotencyTtlSeconds
+        )
+      val runner = new WorkflowRunner(in.settings.workers, in.settings.queueCapacity)
+      val index = new EvidenceIndex(in.settings.evidenceIndexEntries)
+      val queries = new QueryService(runtime, jobStore, runner, index)
+      val jobs = new JobsService(jobStore)
+      val evidence = new EvidenceService(serviceStore, bundleTable, index, jobs, queries.jobIdOf)
+      val explain = new ExplainService(serviceStore, sessionTable, evidence, jobs, queries.jobIdOf)
+      val explorer = new GraphExplorer(
+        () => { val m = new DownstreamMonitor; (runtime.guardedGraph(m), m) },
+        in.settings,
+        rag.queryTimeoutMs
+      )
+      val auth = new Authenticator(in.tokens)
+      val loaded = () => fixtures.get.isRight
+      val operations = new Operations(
+        () =>
+          Vector(
+            Check("runtime-data", loaded()),
+            Check("token-source", auth.available),
+            Check("workers", runner.isRunning)
+          ),
+        new RequestMetrics,
+        runtime.breakers,
+        runner,
+        () =>
+          Vector(Tables.QueryJob, Tables.IdempotencyKey, Tables.QuerySession, Tables.EvidenceBundle)
+            .flatMap(t => tables.of(t).toOption.map(p => t.id -> store.size(p).toLong))
+            .toMap
+      )
+      val services =
+        Services(queries, jobs, evidence, explorer, explain, operations, rag.windows, loaded)
+      val router = new Router(Routes.all(services), auth)
+      new ServiceRuntime(
+        router,
+        services,
+        operations,
+        auth,
+        runner,
+        store,
+        tables,
+        fixtures,
+        in,
+        loader
+      )
+    }
+}

@@ -1,0 +1,140 @@
+package org.scholarchain.services
+
+import java.nio.file.Paths as JPaths
+
+import org.scholarchain.core.config.{ConfigLoader, ScholarChainConfig}
+import org.scholarchain.services.app.{LogSink, ServiceSettings}
+import org.scholarchain.services.auth.{LocalFileTokenSource, SecretsManagerTokenSource, TokenSource}
+import org.scholarchain.services.http.HttpHost
+
+/** How the process is started (environment, read once by `Main`):
+  *   - `SCHOLARCHAIN_SERVICES_MODE`: `local` or `deployed` (default `deployed`, the fail-closed
+  *     choice).
+  *   - `local`: configuration `services-local.conf` (classpath) with the `SCHOLARCHAIN_*` overlay;
+  *     token from the file named by `SCHOLARCHAIN_API_TOKEN_FILE` (a copy of
+  *     `modules/services/local/api-token.example` kept outside the repository); binds `127.0.0.1`
+  *     by default.
+  *   - `deployed`: configuration from `SCHOLARCHAIN_*` variables only; token from Secrets Manager
+  *     by `secrets.apiTokenSecretId`. Without that reference the process refuses to start the
+  *     authenticated routes and exits. Binds `0.0.0.0` by default.
+  *   - `SCHOLARCHAIN_SERVICES_HOST`, `SCHOLARCHAIN_SERVICES_PORT` (default 8080).
+  *   - `SCHOLARCHAIN_SERVICES_PROBE_PORT` (optional, no default): a second listener on the same
+  *     host that serves only `/healthz` and `/readyz`, for probes that must not share threads with
+  *     client connections (P10-repair-02 finding 1). Unset: probes are served on the main port.
+  */
+object Startup {
+
+  enum Mode {
+    case local, deployed
+  }
+
+  def mode(env: Map[String, String]): Either[String, Mode] =
+    env.get("SCHOLARCHAIN_SERVICES_MODE").filter(_.nonEmpty).getOrElse("deployed") match {
+      case "local"    => Right(Mode.local)
+      case "deployed" => Right(Mode.deployed)
+      case _          => Left("SCHOLARCHAIN_SERVICES_MODE must be local or deployed")
+    }
+
+  def config(mode: Mode, env: Map[String, String]): Either[String, ScholarChainConfig] =
+    mode match {
+      case Mode.local    => ServiceComposition.localConfig(env)
+      case Mode.deployed =>
+        ConfigLoader
+          .fromEnvironment(env)
+          .left
+          .map(vs =>
+            "configuration invalid: " + vs.take(5).map(v => s"${v.path} ${v.code}").mkString("; ")
+          )
+    }
+
+  /** The token source of a mode. Deployed without `secrets.apiTokenSecretId`: refused (the
+    * authenticated `/v1` routes never start without the reference; no substitute token).
+    */
+  def tokenSource(
+      mode: Mode,
+      config: ScholarChainConfig,
+      env: Map[String, String]
+  ): Either[String, TokenSource] =
+    mode match {
+      case Mode.local =>
+        env
+          .get("SCHOLARCHAIN_API_TOKEN_FILE")
+          .filter(_.nonEmpty)
+          .map(p => new LocalFileTokenSource(JPaths.get(p)))
+          .toRight("local mode needs SCHOLARCHAIN_API_TOKEN_FILE (a copy of api-token.example)")
+      case Mode.deployed =>
+        config.secrets.apiTokenSecretId
+          .map(id => new SecretsManagerTokenSource(id))
+          .toRight(
+            "refusing to start the authenticated /v1 routes: secrets.apiTokenSecretId is not configured"
+          )
+    }
+
+  /** The optional probe port (`SCHOLARCHAIN_SERVICES_PROBE_PORT`, 0..65535). */
+  def probePort(env: Map[String, String]): Either[String, Option[Int]] =
+    env.get("SCHOLARCHAIN_SERVICES_PROBE_PORT").filter(_.nonEmpty) match {
+      case None    => Right(None)
+      case Some(v) =>
+        v.toIntOption
+          .filter(p => p >= 0 && p <= 65535)
+          .map(Some(_))
+          .toRight("SCHOLARCHAIN_SERVICES_PROBE_PORT must be 0..65535")
+    }
+
+  def bind(mode: Mode, env: Map[String, String]): Either[String, (String, Int)] = {
+    val host = env
+      .get("SCHOLARCHAIN_SERVICES_HOST")
+      .filter(_.nonEmpty)
+      .getOrElse(if (mode == Mode.local) "127.0.0.1" else "0.0.0.0")
+    env.get("SCHOLARCHAIN_SERVICES_PORT").filter(_.nonEmpty).getOrElse("8080").toIntOption match {
+      case Some(p) if p >= 0 && p <= 65535 => Right((host, p))
+      case _                               => Left("SCHOLARCHAIN_SERVICES_PORT must be 0..65535")
+    }
+  }
+
+  /** Composes a runtime for `env`; the error is a fixed text without values. */
+  def compose(
+      env: Map[String, String],
+      log: LogSink
+  ): Either[String, (ServiceRuntime, String, Int, Option[Int])] =
+    for {
+      m <- mode(env)
+      c <- config(m, env)
+      tokens <- tokenSource(m, c, env)
+      settings = ServiceSettings.from(c)
+      hp <- bind(m, env)
+      pp <- probePort(env)
+      rt <- ServiceComposition.build(RuntimeInputs(c, settings, tokens, log = log))
+    } yield (rt, hp._1, hp._2, pp)
+}
+
+/** Process entry point (the assembly's `Main-Class`). */
+object Main {
+  def main(args: Array[String]): Unit = {
+    Startup.compose(sys.env, LogSink.stderr) match {
+      case Left(why) =>
+        LogSink.stderr.line(ujson.write(ujson.Obj("event" -> "startup_refused", "reason" -> why)))
+        sys.exit(2)
+      case Right((rt, host, port, probePort)) =>
+        // JDK httpserver connection bounds from the settings (read by the JDK when its first
+        // server is created, so set before `start`): a slow client cannot hold a connection
+        // forever, and a queued request is answered before `maxReqTime` (LOW 7)
+        val s = rt.settings
+        HttpHost
+          .jdkLimitProperties(s.httpMaxRequestSeconds, s.httpMaxResponseSeconds, s.httpIdleSeconds)
+          .foreach((k, v) => System.setProperty(k, v))
+        val bound = rt.start(host, port, probePort)
+        LogSink.stderr.line(
+          ujson.write(
+            ujson.Obj(
+              "event" -> "started",
+              "port" -> bound,
+              "probePort" -> rt.probePort.fold[ujson.Value](ujson.Null)(ujson.Num(_))
+            )
+          )
+        )
+        Runtime.getRuntime.addShutdownHook(new Thread(() => rt.stop(), "services-shutdown"))
+        Thread.currentThread().join()
+    }
+  }
+}

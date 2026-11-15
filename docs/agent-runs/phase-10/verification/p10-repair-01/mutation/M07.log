@@ -1,0 +1,27 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 3 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.ResilienceSpec[0m started
+[91m==> X [0m[91morg.scholarchain.services.ResilienceSpec[0m.[91mfinding 3: graph attempts end strictly before rag's per-template timeout[0m [90m0.004s[0m munit.FailException: modules/services/src/test/scala/org/scholarchain/services/ResilienceSpec.scala:298 ServiceSettings(15000,60000,4,32,16,64,2,12,65536,86400,86400,2000,5000,3,20,200,5,5000,10000,500,16,100000,2,200,30000,10000,256,500000,536870912)
+297:    val st = settings
+[7m298:    assert(st.graphBudgetMs < config.neptune.queryTimeoutMs, st.toString)[0m
+299:    assertEquals(st.graphTimeoutMs, ServiceSettings(1000, 1000, 1, 0).graphTimeoutMs)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.ResilienceSpec.$init$$$anonfun$13[0m[1m([0m[1mResilienceSpec.scala[0m:[1m298[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.services.ResilienceSpec[0m.[91mfinding 3: a hung graph opens the graph breaker (inner timeouts fire before rag's)[0m [90m1.113s[0m munit.FailException: modules/services/src/test/scala/org/scholarchain/services/ResilienceSpec.scala:330 {"status":"READY","checks":[{"name":"runtime-data","ok":true},{"name":"token-source","ok":true},{"name":"workers","ok":true},{"name":"breaker-graph","ok":true},{"name":"breaker-key-value","ok":true},{"name":"breaker-semantic","ok":true}]}
+329:        ready.body
+[7m330:      )[0m
+331:      val m = s.get("/metrics").body
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.ResilienceSpec.$init$$$anonfun$14[0m[1m([0m[1mResilienceSpec.scala[0m:[1m330[0m[1m)[0m
+[32morg.scholarchain.services.ResilienceSpec[0m: finished [90m5.565s[0m
+Test run [36morg.scholarchain.services.ResilienceSpec[0m finished: [91m2 failed[0m, 0 ignored, 15 total [90m5.57s[0m
+[error] Failed: Total 15, Failed 2, Errors 0, Passed 13
+[error] Failed tests:
+[error] 	org.scholarchain.services.ResilienceSpec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 9 s, completed Nov 15, 2026, 11:29:34 AM
