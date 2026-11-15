@@ -1,0 +1,8 @@
+0e4fd627feefc987af22e21c22fe76df94992eb587ef0ed8ea7a5f81bbb5967a  docs/agent-runs/phase-09/verification/p9-wo-02/benchmark-results-v1.jsonl
+560ff94f2f99c921db4a91997b3699604cba8633f6765a4e68c022d2adcf9402  docs/agent-runs/phase-09/verification/p9-wo-02/sbt-check.log
+61900892ce2e6f307b261665e1d8c6d93f3b3b635a1ca7e2782c3abd62c42a3f  docs/agent-runs/phase-09/verification/p9-wo-02/sbt-check.started
+b38eda1b72e79604ff62e3dabb1301f1b9d4983301a0f4667a4fdaecbffad312  docs/agent-runs/phase-09/verification/p9-wo-02/spot-check-list.md
+5e39c1330dab439f6c96c2897ee0b699fa1bcf9a639df74056960b350245bfce  docs/agent-runs/phase-09/verification/p9-wo-02/targeted-2.log
+b526ef0db9eaae49e5951519b278559f27723c795f8bfaafb3d88f3b172b6ac8  docs/agent-runs/phase-09/verification/p9-wo-02/targeted.log
+4a27aaf7aa8893db74fc13b2bf7e0ead1c515cd7b6de9480599e85d8164cbc40  tests/adversarial/src/test/resources/benchmark/benchmark-known-failures-v1.jsonl
+21dd9f4fc507379ebc25c67c3f962eaabc7d937883fa173f03a40d1a790d2963  tests/adversarial/src/test/resources/benchmark/benchmark-queries-v1.jsonl

@@ -1,0 +1,12 @@
+2026-11-15T09:25:58Z
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] scalafmt: Checking 2 Scala sources (/Users/ktran/Downloads/cs441/ScholarChain/modules/rag)...
+[warn] scalafmt: /Users/ktran/Downloads/cs441/ScholarChain/modules/rag/src/main/scala/org/scholarchain/rag/runtime/QuestionCoverage.scala isn't formatted properly!
+[error] scalafmt: 1 files must be formatted (/Users/ktran/Downloads/cs441/ScholarChain/modules/rag)
+[error] (rag / Compile / scalafmtCheck) scalafmt: 1 files must be formatted (/Users/ktran/Downloads/cs441/ScholarChain/modules/rag)
+[error] Total time: 1 s, completed Nov 15, 2026, 3:26:01 AM
+EXIT=1

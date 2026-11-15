@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rag-synthesis-input-v1",
+  "title": "Synthesis model input (AnswerSynthesis.input); graph facts and semantic context are separate fields",
+  "x-owner": "rag-engineer",
+  "x-version-rule": "a field added, removed or changed in meaning is a new $id",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "rag-synthesis-input-v1"
+    },
+    "question": {
+      "type": "string",
+      "maxLength": 8000
+    },
+    "operations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "RESEARCHER_RANKING",
+          "MAXIMUM_TEAM_SIZE",
+          "DIRECT_COAUTHORS",
+          "SHORTEST_PATH",
+          "COMPONENT_LOOKUP",
+          "COMMUNITY_COMPARISON",
+          "BRIDGE_RANKING",
+          "TEMPORAL_COMPARISON",
+          "TOPIC_FILTER",
+          "INSTITUTION_FILTER",
+          "SEMANTIC_EXPLANATION"
+        ]
+      }
+    },
+    "rankingMetric": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "PUBLICATION_COUNT",
+        "DISTINCT_COAUTHOR_COUNT",
+        "TOTAL_COAUTHOR_OCCURRENCES",
+        "AVERAGE_COAUTHORS_PER_PAPER",
+        "MAXIMUM_COAUTHORS_ON_ONE_PAPER",
+        "WEIGHTED_DEGREE",
+        "BRIDGE_SCORE",
+        "CORENESS",
+        null
+      ]
+    },
+    "windows": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{4}$"
+      }
+    },
+    "graphEvidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "evidenceId": {
+            "type": "string"
+          },
+          "evidenceType": {
+            "type": "string",
+            "enum": [
+              "METRIC_RECORD",
+              "COAUTHOR_EDGE",
+              "GRAPH_PATH",
+              "PUBLICATION",
+              "COMMUNITY_RECORD",
+              "IDENTITY_RESOLUTION"
+            ]
+          },
+          "fact": {
+            "$ref": "rag-evidence-fact-v1"
+          }
+        },
+        "required": [
+          "evidenceId",
+          "evidenceType",
+          "fact"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "semanticContext": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "rag-semantic-context-v2 (SemanticContext.scala), SEMANTIC_ONLY"
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 300
+      },
+      "maxItems": 20
+    },
+    "omittedFromPrompt": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "maxClaims": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "question",
+    "operations",
+    "rankingMetric",
+    "windows",
+    "graphEvidence",
+    "semanticContext",
+    "gaps",
+    "omittedFromPrompt",
+    "maxClaims"
+  ],
+  "additionalProperties": false
+}

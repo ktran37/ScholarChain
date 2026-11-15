@@ -1,0 +1,408 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rag-query-audit-v1",
+  "title": "Audit record of one query (QueryAudit), stored as the record attribute of a QuerySession item; it holds the cleaned question inside the persisted plan, cleaned query names in abstentionReason, claim text only as hashes (claims[].textHash) and no model reasoning",
+  "$comment": "Phase 9 repair 01 (D2): title-only correction. The earlier title said 'no question or claim text', but the persisted plan (core QueryPlan.question) holds the cleaned question and abstentionReason holds cleaned query names. No field was added, removed or changed in meaning, so the $id stays rag-query-audit-v1.",
+  "x-owner": "rag-engineer",
+  "x-version-rule": "a field added, removed or changed in meaning is a new $id",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "rag-query-audit-v1"
+    },
+    "queryId": {
+      "type": "string",
+      "pattern": "^qry-[0-9A-Za-z]{8,64}$"
+    },
+    "sessionId": {
+      "type": "string"
+    },
+    "queryRunId": {
+      "type": "string"
+    },
+    "questionHash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "createdAt": {
+      "type": "string"
+    },
+    "workflowVersion": {
+      "type": "string"
+    },
+    "plan": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "core query-plan-v1"
+    },
+    "plannerFailure": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "identities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "queryNameHash": {
+            "type": "string"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "RESOLVED",
+              "AMBIGUOUS",
+              "NOT_FOUND",
+              "IDENTITY_UNCERTAIN"
+            ]
+          },
+          "resolvedId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "candidateIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "queryNameHash",
+          "decision",
+          "resolvedId",
+          "candidateIds"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "resolvedResearcherIds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "bundleId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "graphEvidenceIds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "semanticEvidenceIds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "metricVersions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "graphRunId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "activeSourceVersion": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "graphElementRunIds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "prompts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "sha256"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "schemaVersions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "ruleVersions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "modelCalls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "stage": {
+            "type": "string"
+          },
+          "task": {
+            "type": "string",
+            "enum": [
+              "PLAN_QUERY",
+              "SYNTHESIZE_ANSWER"
+            ]
+          },
+          "modelId": {
+            "type": "string"
+          },
+          "promptId": {
+            "type": "string"
+          },
+          "promptSha256": {
+            "type": "string"
+          },
+          "inputSchema": {
+            "type": "string"
+          },
+          "outputSchema": {
+            "type": "string"
+          },
+          "attempts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "attempt": {
+                  "type": "integer"
+                },
+                "outcome": {
+                  "type": "string"
+                },
+                "inputTokens": {
+                  "type": "integer"
+                },
+                "outputTokens": {
+                  "type": "integer"
+                },
+                "tokenSource": {
+                  "type": "string",
+                  "enum": [
+                    "MODEL",
+                    "ESTIMATE"
+                  ]
+                },
+                "violations": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "attempt",
+                "outcome",
+                "inputTokens",
+                "outputTokens",
+                "tokenSource",
+                "violations"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "succeeded": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "stage",
+          "task",
+          "modelId",
+          "promptId",
+          "promptSha256",
+          "inputSchema",
+          "outputSchema",
+          "attempts",
+          "succeeded"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "inputTokens": {
+      "type": "integer"
+    },
+    "outputTokens": {
+      "type": "integer"
+    },
+    "graphCalls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "template": {
+            "type": "string"
+          },
+          "rows": {
+            "type": "integer"
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "elapsedMs": {
+            "type": "integer"
+          },
+          "outcome": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "template",
+          "rows",
+          "truncated",
+          "elapsedMs",
+          "outcome"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "storeFaults": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 50
+    },
+    "stageLatencyMs": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer"
+      }
+    },
+    "totalLatencyMs": {
+      "type": "integer"
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "claimId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "VERIFIED",
+              "PARTIALLY_SUPPORTED",
+              "UNSUPPORTED",
+              "CONFLICTING"
+            ]
+          },
+          "textHash": {
+            "type": "string"
+          },
+          "evidenceIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5
+          }
+        },
+        "required": [
+          "claimId",
+          "status",
+          "textHash",
+          "evidenceIds",
+          "reasons"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "verificationCounts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer"
+      }
+    },
+    "abstained": {
+      "type": "boolean"
+    },
+    "abstentionReason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "answerHash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "queryId",
+    "sessionId",
+    "queryRunId",
+    "questionHash",
+    "createdAt",
+    "workflowVersion",
+    "plan",
+    "plannerFailure",
+    "identities",
+    "resolvedResearcherIds",
+    "bundleId",
+    "graphEvidenceIds",
+    "semanticEvidenceIds",
+    "metricVersions",
+    "graphRunId",
+    "activeSourceVersion",
+    "graphElementRunIds",
+    "prompts",
+    "schemaVersions",
+    "ruleVersions",
+    "modelCalls",
+    "inputTokens",
+    "outputTokens",
+    "graphCalls",
+    "storeFaults",
+    "stageLatencyMs",
+    "totalLatencyMs",
+    "claims",
+    "verificationCounts",
+    "abstained",
+    "abstentionReason",
+    "answerHash"
+  ],
+  "additionalProperties": false
+}

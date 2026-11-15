@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rag-planner-input-v1",
+  "title": "Planner model input (QueryPlanner.input)",
+  "x-owner": "rag-engineer",
+  "x-version-rule": "a field added, removed or changed in meaning is a new $id",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "rag-planner-input-v1"
+    },
+    "question": {
+      "type": "string",
+      "maxLength": 8000,
+      "description": "the question, cleaned untrusted text (UntrustedText.clean)"
+    },
+    "allowedOperations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "RESEARCHER_RANKING",
+          "MAXIMUM_TEAM_SIZE",
+          "DIRECT_COAUTHORS",
+          "SHORTEST_PATH",
+          "COMPONENT_LOOKUP",
+          "COMMUNITY_COMPARISON",
+          "BRIDGE_RANKING",
+          "TEMPORAL_COMPARISON",
+          "TOPIC_FILTER",
+          "INSTITUTION_FILTER",
+          "SEMANTIC_EXPLANATION"
+        ]
+      }
+    },
+    "allowedMetrics": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "PUBLICATION_COUNT",
+          "DISTINCT_COAUTHOR_COUNT",
+          "TOTAL_COAUTHOR_OCCURRENCES",
+          "AVERAGE_COAUTHORS_PER_PAPER",
+          "MAXIMUM_COAUTHORS_ON_ONE_PAPER",
+          "WEIGHTED_DEGREE",
+          "BRIDGE_SCORE",
+          "CORENESS"
+        ]
+      }
+    },
+    "configuredWindows": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{4}$"
+      }
+    },
+    "maxResearcherNames": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "question",
+    "allowedOperations",
+    "allowedMetrics",
+    "configuredWindows",
+    "maxResearcherNames"
+  ],
+  "additionalProperties": false
+}

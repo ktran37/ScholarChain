@@ -1,0 +1,10 @@
+# scalafmt checks (rag main and test). 2026-11-14T21:34:27Z HEAD fd8271c + working tree
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[success] Total time: 0 s, completed Nov 14, 2026, 3:34:30 PM
+[success] Total time: 0 s, completed Nov 14, 2026, 3:34:30 PM
+[success] Total time: 0 s, completed Nov 14, 2026, 3:34:30 PM
+EXIT=0

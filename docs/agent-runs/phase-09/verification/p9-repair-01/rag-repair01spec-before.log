@@ -1,0 +1,115 @@
+# rag Repair01Spec BEFORE the repair (new tests, old code). 2026-11-14T21:20:32Z HEAD fd8271c
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/rag/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.rag.runtime.Repair01Spec[0m started
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair01Spec[0m.[91mP9-F01: claim text is bound to its verified assertions: a false relation, a superlative, an invented ID, a number word or an unasserted name is not VERIFIED[0m [90m0.295s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair01Spec.scala:90 VERIFIED: Randal E. Bryant and Sanjit A. Seshia have never collaborated.
+89:    val got = extraStatuses(o, texts.size)
+[7m90:    got.foreach((t, s) => assert(!Set(VerificationStatus.VERIFIED, VerificationStatus.PARTIALLY_SUPPORTED)(s), s"$s: $t"))[0m
+91:    texts.foreach(t => assert(!o.response.answer.summary.contains(t), t))
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair01Spec.$init$$$anonfun$1$$anonfun$3[0m[1m([0m[1mRepair01Spec.scala[0m:[1m90[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair01Spec.$init$$$anonfun$1[0m[1m([0m[1mRepair01Spec.scala[0m:[1m90[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair01Spec[0m.[91mP9-F06: a claim with no assertion, or a descriptive claim that states a graph relation, is removed; a descriptive semantic claim stays PARTIALLY_SUPPORTED[0m [90m0.278s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair01Spec.scala:122 Vector(PARTIALLY_SUPPORTED, PARTIALLY_SUPPORTED, PARTIALLY_SUPPORTED)
+121:    val got = extraStatuses(o, 3).map(_._2)
+[7m122:    got.foreach(s => assert(Set(VerificationStatus.UNSUPPORTED, VerificationStatus.CONFLICTING)(s), got.toString))[0m
+123:    assert(!o.response.answer.summary.contains(text), o.response.answer.summary)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair01Spec.$init$$$anonfun$2$$anonfun$1[0m[1m([0m[1mRepair01Spec.scala[0m:[1m122[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair01Spec.$init$$$anonfun$2[0m[1m([0m[1mRepair01Spec.scala[0m:[1m122[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair01Spec[0m.[91mP9-F02: a name the planner cannot read (lower case, unquoted 'Family, Given', all capitals, surname only) is resolved or abstains; it never becomes a global ranking[0m [90m0.043s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair01Spec.scala:136 ying liu: answered Ranked by distinct coauthors in 2010-2029 over all 117 candidate researchers: 1. Tianshu Hou (8); 2. Yuyang Ye (8); 3. Jianwang Zhai (8); 4. Chuan Shi (8); 5. Kang Zhao (8); 6. Jiawei Liu (8); 7. Jing
+135:      val o = sample().ask(s"How many distinct coauthors does $f have between 2010 and 2029?")
+[7m136:      assert(o.abstained, s"$f: answered ${o.response.answer.summary.take(200)}")[0m
+137:      assertEquals(ranking(o), None, f)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair01Spec.$init$$$anonfun$3$$anonfun$1[0m[1m([0m[1mRepair01Spec.scala[0m:[1m136[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair01Spec.$init$$$anonfun$3[0m[1m([0m[1mRepair01Spec.scala[0m:[1m134[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair01Spec[0m.[91mP9-F08: numbers inside the echoed topic filter are backed by the filter; another number added to the ranking claim is not[0m [90m0.031s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair01Spec.scala:173
+172:    assert(claim.isDefined, o.abstentionReason.toString)
+[7m173:    assertEquals(claim.get.status, VerificationStatus.VERIFIED, claim.get.reasons.mkString("; "))[0m
+174:    // a model that appends an unbacked number next to the filter is caught
+numbers not backed by a verified assertion: 4, 0
+[1m=> Obtained[0m
+UNSUPPORTED()
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-VERIFIED()[0m
+[92m+UNSUPPORTED()[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair01Spec.$init$$$anonfun$4[0m[1m([0m[1mRepair01Spec.scala[0m:[1m173[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair01Spec[0m.[91mP9-F12: a ranking of maxRankingResults (20) researchers gets a valid synthesis output and is stated[0m [90m0.049s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair01Spec.scala:195 Some(synthesis: no valid output after 3 attempts)
+194:      .ask("Who are the top 20 researchers by number of distinct coauthors between 2010 and 2029?")
+[7m195:    assert(!o.abstained, o.abstentionReason.toString)[0m
+196:    val r = ranking(o).get
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair01Spec.$init$$$anonfun$5[0m[1m([0m[1mRepair01Spec.scala[0m:[1m195[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair01Spec[0m.[91mP9-F03: a lower-case topic is applied as a filter; words the planner did not read never yield an unfiltered ranking presented as filtered[0m [90m0.027s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair01Spec.scala:219 Vector()
+218:    val r = ranking(o).get
+[7m219:    assert(r.filters.exists(_.contains("low power high performance vlsi design")), r.filters.toString)[0m
+220:    assert(o.plan.get.operations.contains(QueryOperation.TOPIC_FILTER))
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair01Spec.$init$$$anonfun$6[0m[1m([0m[1mRepair01Spec.scala[0m:[1m219[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair01Spec[0m.[91mP9-F04: 'connected component' selects COMPONENT_LOOKUP only, not SHORTEST_PATH[0m [90m0.018s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair01Spec.scala:240 Vector(SHORTEST_PATH, COMPONENT_LOOKUP)
+239:    assert(ops.contains(QueryOperation.COMPONENT_LOOKUP), ops.toString)
+[7m240:    assert(!ops.contains(QueryOperation.SHORTEST_PATH), ops.toString)[0m
+241:    assert(!o.abstained, o.abstentionReason.toString)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair01Spec.$init$$$anonfun$7[0m[1m([0m[1mRepair01Spec.scala[0m:[1m240[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair01Spec[0m.[91mP9-F05: an institution filter counts an affiliation only when its years overlap the window; an affiliation without years is excluded with a gap note[0m [90m0.021s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair01Spec.scala:257 Vector(RankEntry(1,orcid:0000-0002-5819-9089,K. Sakallah,5.0), RankEntry(2,orcid:0000-0001-9549-0302,A.J. Strojwas,3.0), RankEntry(3,orcid:0000-0002-8605-8240,L.T. Pileggi,3.0))
+256:    val r = ranking(o).get
+[7m257:    assert(!r.entries.exists(_.researcherId == sakallah), r.entries.toString)[0m
+258:    assertEquals(r.candidateCount, 2)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair01Spec.$init$$$anonfun$8[0m[1m([0m[1mRepair01Spec.scala[0m:[1m257[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair01Spec[0m.[91mP9-F14: a ranking whose listed values tie states the tie instead of implying an order[0m [90m0.031s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair01Spec.scala:278 Ranked by bridge score in 1996-2009 over 63 candidate researchers (the ranking is incomplete): 1. H. Yalcin (0); 2. Graig Godwin (0); 3. B. Rohfleisch (0); 4. Yu-Tsang Chang (0); 5. R. Palermo (0); 6. V. Nookala (0); 7. Gaetano Borriello (0); 8. Kaijian Shi (0); 9. Randal E. Bryant (0); 10. Sumeet Kumar Gupta (0).
+277:    assertEquals(claim.status, VerificationStatus.VERIFIED, claim.reasons.toString)
+[7m278:    assert(claim.draft.text.contains("tied at 0"), claim.draft.text)[0m
+279:    assert("(?i)\\btie".r.findFirstIn(o.response.answer.summary).isDefined, o.response.answer.summary)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair01Spec.$init$$$anonfun$9[0m[1m([0m[1mRepair01Spec.scala[0m:[1m278[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair01Spec[0m.[91mD1: every graph template returns the run of what it reads, and the audit records it[0m [90m0.001s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair01Spec.scala:297 coauthor-context/1
+296:  test("D1: every graph template returns the run of what it reads, and the audit records it") {
+[7m297:    GraphTemplates.all.foreach(t => assert(t.text.contains("AS runId"), t.name))[0m
+298:    val o = sample().ask("Who has the most distinct coauthors between 2010 and 2029?")
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair01Spec.$init$$$anonfun$10$$anonfun$1[0m[1m([0m[1mRepair01Spec.scala[0m:[1m297[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair01Spec.$init$$$anonfun$10[0m[1m([0m[1mRepair01Spec.scala[0m:[1m297[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair01Spec[0m.[91mD2: the audit schema title states what the record holds (the cleaned question in the plan)[0m [90m0.001s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair01Spec.scala:315 Audit record of one query (QueryAudit), stored as the record attribute of a QuerySession item; no question or claim text, no model reasoning
+314:    val title = s("title").str
+[7m315:    assert(!title.contains("no question"), title)[0m
+316:    assert(title.contains("cleaned question"), title)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair01Spec.$init$$$anonfun$11[0m[1m([0m[1mRepair01Spec.scala[0m:[1m315[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair01Spec[0m.[91mO4: a failed bundle write still persists the audit record, with the failure recorded[0m [90m0.019s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair01Spec.scala:339
+338:    val audits = s.store.items(Tables.QuerySession)
+[7m339:    assertEquals(audits.size, 1)[0m
+340:    val stored = QueryAudit.read(audits.head.string(Tables.Record).get).toOption.get
+values are not the same
+[1m=> Obtained[0m
+0
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-1[0m
+[92m+0[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair01Spec.$init$$$anonfun$12[0m[1m([0m[1mRepair01Spec.scala[0m:[1m339[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair01Spec[0m.[91mthe deprecated SemanticRetriever.retrieve(query, indexIds, topK, filter) is removed[0m [90m0.0s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair01Spec.scala:347 assertion failed
+346:  test("the deprecated SemanticRetriever.retrieve(query, indexIds, topK, filter) is removed") {
+[7m347:    assert(!classOf[SemanticRetriever].getMethods.exists(_.getName == "retrieve"))[0m
+348:  }
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair01Spec.$init$$$anonfun$13[0m[1m([0m[1mRepair01Spec.scala[0m:[1m347[0m[1m)[0m
+[32morg.scholarchain.rag.runtime.Repair01Spec[0m: finished [90m0.822s[0m
+Test run [36morg.scholarchain.rag.runtime.Repair01Spec[0m finished: [91m13 failed[0m, 0 ignored, 13 total [90m0.827s[0m
+[error] Failed: Total 13, Failed 13, Errors 0, Passed 0
+[error] Failed tests:
+[error] 	org.scholarchain.rag.runtime.Repair01Spec
+[error] (rag / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 3 s, completed Nov 14, 2026, 3:20:37 PM
+EXIT=1

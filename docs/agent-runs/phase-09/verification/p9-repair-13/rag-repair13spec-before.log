@@ -1,0 +1,121 @@
+started 2026-11-15T05:01:46Z
+NOTE: Repair13Spec written before the repair 13 fix; main sources unchanged since repair 11 (rag-question-coverage/5, rag-workflow/6). A first attempt at 2026-11-15T07:01Z failed to compile (missing storage.api import in the test) and is overwritten by this run.
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/rag/target/scala-3.3.9/test-classes ...
+[info] done compiling
+P9 REPAIR-13 R3-1 pronoun subject 'he' 'How many distinct coauthors does he have between 2010 and 2029?': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING reason=-
+P9 REPAIR-13 R3-1 pronoun subject 'she' 'How many papers did she publish between 1996 and 2009?': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING reason=-
+P9 REPAIR-13 R3-1 pronoun object 'him' 'How many distinct coauthors have worked with him between 2010 and 2029?': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING reason=-
+P9 REPAIR-13 R3-1 possessive 'her' 'List her coauthors with the most publications between 2010 and 2029.': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING reason=-
+P9 REPAIR-13 R3-1 possessive 'his' 'Rank his coauthors by distinct coauthors between 2010 and 2029.': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING reason=-
+P9 REPAIR-13 R3-1 possessive 'their' (one person) 'List their coauthors with the most publications between 2010 and 2029.': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING reason=-
+P9 REPAIR-13 R3-1 pronoun subject 'they' (no antecedent) 'How many distinct coauthors do they have between 2010 and 2029?': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING reason=-
+P9 REPAIR-13 R3-1 possessive 'X's' (capitalised vocabulary word) 'Rank May's coauthors by distinct coauthors between 2010 and 2029.': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING reason=-
+P9 REPAIR-13 R3-1 possessive 'X's' (lower case) 'Show field's coauthors with the most publications between 2010 and 2029.': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING reason=-
+P9 REPAIR-13 R3-1 subject slot 'does May have' 'How many distinct coauthors does May have between 2010 and 2029?': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING reason=-
+P9 REPAIR-13 R3-1 subject slot 'does field have' 'How many distinct coauthors does field have between 2010 and 2029?': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING reason=-
+P9 REPAIR-13 R3-1 slot 'coauthors of X' 'List the coauthors of field with the most publications between 2010 and 2029.': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING reason=-
+P9 REPAIR-13 R3-1 slot 'worked with X' 'How many distinct coauthors worked with bridge between 2010 and 2029?': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING+BRIDGE_RANKING reason=-
+P9 REPAIR-13 R3-1 control 'List the top 10 researchers by distinct coauthors between 2010 and 2029': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING reason=-
+P9 REPAIR-13 R3-1 control 'Show the most prolific authors': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING reason=-
+P9 REPAIR-13 R3-1 control 'Rank researchers by their number of distinct coauthors between 2010 and 2029.': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING reason=-
+P9 REPAIR-13 R3-1 control 'Rank each researcher by their distinct coauthors between 2010 and 2029.': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING reason=-
+P9 REPAIR-13 R3-1 control 'Show the most prolific authors and their coauthors between 1996 and 2009.': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING reason=-
+P9 REPAIR-13 R3-1 control 'List the coauthors of the most prolific researchers between 1996 and 2009.': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING reason=-
+P9 REPAIR-13 R3-1 control 'How many distinct coauthors do researchers have between 2010 and 2029?': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING reason=-
+P9 REPAIR-13 R3-1 control 'What does betweenness measure? Rank researchers by distinct coauthors between 2010 and 2029.': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING+SEMANTIC_EXPLANATION reason=-
+P9 REPAIR-13 R3-1 control 'Rank researchers by publications in 1996-2009': abstained=true globalRanking=false unreadNote=false plan=- reason=planner: no allowlisted operation matches the question
+P9 REPAIR-13 he-kaiming planted 'Which coauthors of he, kaiming have the most publications between 2010 and 2029?': abstained=false globalRanking=true unreadNote=true plan=RESEARCHER_RANKING reason=-
+Test run [36morg.scholarchain.rag.runtime.Repair13Spec[0m started
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair13Spec[0m.[91mR3-1 (LOW, human decision 'Narrowed fix'): outside a global who/which question, a ranking plan that resolves no researcher abstains when the question points at one particular person (pronoun subject or object, possessive, or a named slot whose filler matches no researcher); it is never the window-wide ranking[0m [90m0.851s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair13Spec.scala:115
+114:    }
+[7m115:    assertEquals(bad, Vector.empty[String])[0m
+116:  }
+values are not the same
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Nil[0m
+[92m+Vector([0m
+[92m+  "pronoun subject 'he': 'How many distinct coauthors does he have between 2010 and 2029?': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING reason=-",[0m
+[92m+  "pronoun subject 'she': 'How many papers did she publish between 1996 and 2009?': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING reason=-",[0m
+[92m+  "pronoun object 'him': 'How many distinct coauthors have worked with him between 2010 and 2029?': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING reason=-",[0m
+[92m+  "possessive 'her': 'List her coauthors with the most publications between 2010 and 2029.': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING reason=-",[0m
+[92m+  "possessive 'his': 'Rank his coauthors by distinct coauthors between 2010 and 2029.': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING reason=-",[0m
+[92m+  "possessive 'their' (one person): 'List their coauthors with the most publications between 2010 and 2029.': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING reason=-",[0m
+[92m+  "pronoun subject 'they' (no antecedent): 'How many distinct coauthors do they have between 2010 and 2029?': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING reason=-",[0m
+[92m+  "possessive 'X's' (capitalised vocabulary word): 'Rank May's coauthors by distinct coauthors between 2010 and 2029.': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING reason=-",[0m
+[92m+  "possessive 'X's' (lower case): 'Show field's coauthors with the most publications between 2010 and 2029.': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING reason=-",[0m
+[92m+  "subject slot 'does May have': 'How many distinct coauthors does May have between 2010 and 2029?': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING reason=-",[0m
+[92m+  "subject slot 'does field have': 'How many distinct coauthors does field have between 2010 and 2029?': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING reason=-",[0m
+[92m+  "slot 'coauthors of X': 'List the coauthors of field with the most publications between 2010 and 2029.': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING reason=-",[0m
+[92m+  "slot 'worked with X': 'How many distinct coauthors worked with bridge between 2010 and 2029?': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING+BRIDGE_RANKING reason=-"[0m
+[92m+)[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair13Spec.$init$$$anonfun$1[0m[1m([0m[1mRepair13Spec.scala[0m:[1m115[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair13Spec[0m.[91mR3-1: the person-reference abstention states no ranking value, makes no synthesis call and names the reference it found[0m [90m0.031s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair13Spec.scala:131 'How many distinct coauthors does he have between 2010 and 2029?': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING reason=-
+130:    val o = sample().ask(q, model)
+[7m131:    assert(o.abstained, show(q, o))[0m
+132:    assert(!tasks.contains("SYNTHESIZE_ANSWER"), tasks.toString)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair13Spec.$init$$$anonfun$2[0m[1m([0m[1mRepair13Spec.scala[0m:[1m131[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair13Spec[0m.[91mR3-1 related: inside a who/which question a lower-case 'he, kaiming' is checked as a name (its surname 'he' is looked up), so the question abstains with the He researchers and never states that the words match no researcher name[0m [90m0.028s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair13Spec.scala:191 'Which coauthors of he, kaiming have the most publications between 2010 and 2029?': abstained=false globalRanking=true unreadNote=true plan=RESEARCHER_RANKING reason=-
+190:    println(s"P9 REPAIR-13 he-kaiming planted ${show(q, planted)}")
+[7m191:    assert(planted.abstained && !globalRanking(planted), show(q, planted))[0m
+192:    assert(!planted.gaps.contains(QuestionCoverage.UnreadNote), planted.gaps.toString)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair13Spec.$init$$$anonfun$5[0m[1m([0m[1mRepair13Spec.scala[0m:[1m191[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair13Spec[0m.[91mR3-5 (INFO): the omitted-notes sentence is singular for one note and plural otherwise[0m [90m0.0s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair13Spec.scala:217
+216:  test("R3-5 (INFO): the omitted-notes sentence is singular for one note and plural otherwise") {
+[7m217:    assertEquals(AnswerAssembler.omittedGapsNote(1), "1 more note is not shown.")[0m
+218:    assertEquals(AnswerAssembler.omittedGapsNote(2), "2 more notes are not shown.")
+values are not the same
+[1m=> Obtained[0m
+1 more notes are not shown.
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-1 more note is not shown.[0m
+[92m+1 more notes are not shown.[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair13Spec.$init$$$anonfun$7[0m[1m([0m[1mRepair13Spec.scala[0m:[1m217[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair13Spec[0m.[91mD8 remainder (INFO): the language-model port, the local model and the synthesis input name the current synthesis input format, not the frozen rag-synthesis-input-v2[0m [90m0.002s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair13Spec.scala:250
+249:      )
+[7m250:    assertEquals(bad, Vector.empty[String])[0m
+251:  }
+values are not the same
+[1m=> Obtained[0m
+Vector(
+  "llm/LanguageModel.scala",
+  "llm/LocalLanguageModel.scala",
+  "runtime/AnswerSynthesis.scala"
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Nil[0m
+[92m+Vector([0m
+[92m+  "llm/LanguageModel.scala",[0m
+[92m+  "llm/LocalLanguageModel.scala",[0m
+[92m+  "runtime/AnswerSynthesis.scala"[0m
+[92m+)[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair13Spec.$init$$$anonfun$8[0m[1m([0m[1mRepair13Spec.scala[0m:[1m250[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair13Spec[0m.[91mrepair 13 versions: rag-question-coverage/6, rag-workflow/7; prompt, safe text and gap notes unchanged[0m [90m0.0s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair13Spec.scala:258
+257:  ) {
+[7m258:    assertEquals(RagVersions.Coverage, "rag-question-coverage/6")[0m
+259:    assertEquals(RagVersions.Workflow, "rag-workflow/7")
+values are not the same
+[1m=> Obtained[0m
+rag-question-coverage/5
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-rag-question-coverage/6[0m
+[92m+rag-question-coverage/5[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair13Spec.$init$$$anonfun$9[0m[1m([0m[1mRepair13Spec.scala[0m:[1m258[0m[1m)[0m
+[32morg.scholarchain.rag.runtime.Repair13Spec[0m: finished [90m1.268s[0m
+Test run [36morg.scholarchain.rag.runtime.Repair13Spec[0m finished: [91m6 failed[0m, 0 ignored, 9 total [90m1.273s[0m
+[error] Failed: Total 9, Failed 6, Errors 0, Passed 3
+[error] Failed tests:
+[error] 	org.scholarchain.rag.runtime.Repair13Spec
+[error] (rag / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 4 s, completed Nov 14, 2026, 11:01:52 PM
+EXIT=1

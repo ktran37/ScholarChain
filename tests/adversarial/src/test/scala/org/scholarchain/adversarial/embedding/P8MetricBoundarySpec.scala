@@ -91,7 +91,9 @@ class P8MetricBoundarySpec extends FunSuite {
   private lazy val contexts: Vector[(SemanticSummary, SemanticContext)] = {
     val r = retriever(f0)
     summaries.map(s =>
-      s -> r.retrieve(textOf(s), VectorIndexes.ids, 8).fold(e => fail(e), identity)
+      s -> r
+        .retrieveInRun(textOf(s), TestKit.RunId, VectorIndexes.ids, 8)
+        .fold(e => fail(e), identity)
     )
   }
 

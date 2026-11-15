@@ -1,0 +1,136 @@
+started 2026-11-15T03:35:17Z
+NOTE: Repair11Spec written before the repair 11 fix; main sources unchanged since repair 09 (rag-question-coverage/4, rag-workflow/5)
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/rag/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.rag.runtime.Repair11Spec[0m started
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair11Spec[0m.[91mN1 (MEDIUM): a lower-case full name whose surname is a question-vocabulary word (kaiming he, mei an, thanh do, theresa may, jiwoo so, emre can, rob will, ada field, joan bridge, ann core, ed link, al chain, bo mean) is looked up: the question abstains with the planted researcher and is never the window-wide ranking[0m [90m0.822s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair11Spec.scala:108
+107:    }
+[7m108:    assertEquals(bad, Vector.empty[String])[0m
+109:  }
+values are not the same
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Nil[0m
+[92m+Vector([0m
+[92m+  "'Which coauthors of kaiming he have the most publications between 2010 and 2029?': abstained=false globalRanking=true unreadNote=true reason=-",[0m
+[92m+  "'Which coauthors of mei an have the most publications between 2010 and 2029?': abstained=false globalRanking=true unreadNote=true reason=-",[0m
+[92m+  "'Which coauthors of thanh do have the most publications between 2010 and 2029?': abstained=false globalRanking=true unreadNote=true reason=-",[0m
+[92m+  "'Which coauthors of theresa may have the most publications between 2010 and 2029?': abstained=false globalRanking=true unreadNote=true reason=-",[0m
+[92m+  "'Which coauthors of jiwoo so have the most publications between 2010 and 2029?': abstained=false globalRanking=true unreadNote=true reason=-",[0m
+[92m+  "'Which coauthors of emre can have the most publications between 2010 and 2029?': abstained=false globalRanking=true unreadNote=true reason=-",[0m
+[92m+  "'Which coauthors of rob will have the most publications between 2010 and 2029?': abstained=false globalRanking=true unreadNote=true reason=-",[0m
+[92m+  "'Which coauthors of ada field have the most publications between 2010 and 2029?': abstained=false globalRanking=true unreadNote=true reason=-",[0m
+[92m+  "'Which coauthors of joan bridge have the most publications between 2010 and 2029?': abstained=false globalRanking=true unreadNote=true reason=-",[0m
+[92m+  "'Which coauthors of ann core have the most publications between 2010 and 2029?': abstained=false globalRanking=true unreadNote=true reason=-",[0m
+[92m+  "'Which coauthors of ed link have the most publications between 2010 and 2029?': abstained=false globalRanking=true unreadNote=true reason=-",[0m
+[92m+  "'Which coauthors of al chain have the most publications between 2010 and 2029?': abstained=false globalRanking=true unreadNote=true reason=-",[0m
+[92m+  "'Which coauthors of bo mean have the most publications between 2010 and 2029?': abstained=false globalRanking=true unreadNote=true reason=-"[0m
+[92m+)[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair11Spec.$init$$$anonfun$1[0m[1m([0m[1mRepair11Spec.scala[0m:[1m108[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair11Spec[0m.[91mN1: the review scenario: with Kaiming He planted, 'Which coauthors of kaiming he have the most publications between 2010 and 2029?' abstains and names Kaiming He; the abstention says the planner did not read the name[0m [90m0.029s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair11Spec.scala:116 'Which coauthors of kaiming he have the most publications between 2010 and 2029?': abstained=false globalRanking=true unreadNote=true reason=-
+115:    val o = plant("Kaiming He")(sample()).ask(q)
+[7m116:    assert(o.abstained, show(q, o))[0m
+117:    assert(!globalRanking(o), show(q, o))
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair11Spec.$init$$$anonfun$2[0m[1m([0m[1mRepair11Spec.scala[0m:[1m116[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair11Spec[0m.[91mN1: the sample's own He researchers (Zhezhi He, Zhuolun He) are reached by a lower-case full name, and a vocabulary word alone next to an unread word is looked up as a surname[0m [90m0.029s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair11Spec.scala:131 'Which coauthors of zhezhi he have the most publications between 2010 and 2029?': abstained=false globalRanking=true unreadNote=true reason=-
+130:    val o1 = sample().ask(q1)
+[7m131:    assert(o1.abstained && !globalRanking(o1), show(q1, o1))[0m
+132:    assert(he.exists(reached(o1)), show(q1, o1))
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair11Spec.$init$$$anonfun$3[0m[1m([0m[1mRepair11Spec.scala[0m:[1m131[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair11Spec[0m.[91mN1: a capitalised vocabulary word that does not start the question is probed ('Which coauthors of Field ...', 'He, Kaiming', 'Theresa May's'); one that starts the question is not[0m [90m0.099s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair11Spec.scala:153
+152:    }
+[7m153:    assertEquals(bad, Vector.empty[String])[0m
+154:    // sentence-initial vocabulary words are not probed: the benchmark wording still answers
+values are not the same
+[1m=> Obtained[0m
+Vector(
+  "'Which coauthors of Field have the most publications between 2010 and 2029?': abstained=false globalRanking=true unreadNote=false reason=-",
+  "'Who are the most connected coauthors of Bridge between 2010 and 2029?': abstained=true globalRanking=false unreadNote=false reason=a shortest path needs exactly two resolved researchers; the question names 0",
+  "'Which coauthors of He, Kaiming have the most publications between 2010 and 2029?': abstained=false globalRanking=true unreadNote=true reason=-",
+  "'Which of May's coauthors has the most publications between 2010 and 2029?': abstained=false globalRanking=true unreadNote=false reason=-"
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Nil[0m
+[92m+Vector([0m
+[92m+  "'Which coauthors of Field have the most publications between 2010 and 2029?': abstained=false globalRanking=true unreadNote=false reason=-",[0m
+[92m+  "'Who are the most connected coauthors of Bridge between 2010 and 2029?': abstained=true globalRanking=false unreadNote=false reason=a shortest path needs exactly two resolved researchers; the question names 0",[0m
+[92m+  "'Which coauthors of He, Kaiming have the most publications between 2010 and 2029?': abstained=false globalRanking=true unreadNote=true reason=-",[0m
+[92m+  "'Which of May's coauthors has the most publications between 2010 and 2029?': abstained=false globalRanking=true unreadNote=false reason=-"[0m
+[92m+)[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair11Spec.$init$$$anonfun$4[0m[1m([0m[1mRepair11Spec.scala[0m:[1m153[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair11Spec[0m.[91mN1 bound: capitalised vocabulary words beyond the lookup bound are not all checked, so the question abstains with the fixed reason (fail closed)[0m [90m0.017s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair11Spec.scala:186
+185:    assert(o.abstained, show(q, o))
+[7m186:    assertEquals(o.abstentionReason, Some(QuestionCoverage.UncheckedReason))[0m
+187:  }
+values are not the same
+[1m=> Obtained[0m
+Some(
+  value = "COMMUNITY_COMPARISON needs at least one named researcher"
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+ Some(
+[91m-  value = "the question holds more words the planner did not read than the coverage check resolves (at most 8 name lookups), so they were not all checked against the graph and the question is not answered as if they named no researcher. Ask about fewer names, or name the researcher by ID"[0m
+[92m+  value = "COMMUNITY_COMPARISON needs at least one named researcher"[0m
+ )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair11Spec.$init$$$anonfun$6[0m[1m([0m[1mRepair11Spec.scala[0m:[1m186[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair11Spec[0m.[91mN2 (LOW, human decision 'Abstain when not a who/which'): an unread word that matches no researcher (a misspelling) makes a question that is not a global who/which question abstain; it never becomes the window-wide ranking[0m [90m0.074s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair11Spec.scala:209
+208:    }
+[7m209:    assertEquals(bad, Vector.empty[String])[0m
+210:  }
+values are not the same
+[1m=> Obtained[0m
+Vector(
+  "'How many distinct coauthors does Brayant have?': abstained=false globalRanking=true unreadNote=true reason=-",
+  "'how many distinct coauthors does brayant have between 1996 and 2009?': abstained=false globalRanking=true unreadNote=true reason=-",
+  "'How many distinct coauthors does Randal E. Bryant have between 1996 and 2009 according to Zorblax?': abstained=false globalRanking=false unreadNote=false reason=-"
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Nil[0m
+[92m+Vector([0m
+[92m+  "'How many distinct coauthors does Brayant have?': abstained=false globalRanking=true unreadNote=true reason=-",[0m
+[92m+  "'how many distinct coauthors does brayant have between 1996 and 2009?': abstained=false globalRanking=true unreadNote=true reason=-",[0m
+[92m+  "'How many distinct coauthors does Randal E. Bryant have between 1996 and 2009 according to Zorblax?': abstained=false globalRanking=false unreadNote=false reason=-"[0m
+[92m+)[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair11Spec.$init$$$anonfun$7[0m[1m([0m[1mRepair11Spec.scala[0m:[1m209[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair11Spec[0m.[91mN3 (LOW): with eight common-word notes, the summary still states the unread-words note and the window note, and states how many notes it does not show[0m [90m0.026s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair11Spec.scala:239 Ranked by distinct coauthors in 2010-2029 over all 117 candidate researchers: positions 1 to 9 (tied at 8, listed by researcher ID): Tianshu Hou (orcid:0000-0001-5349-1825), Yuyang Ye (orcid:0000-0002-0726-0468), Jianwang Zhai (orcid:0000-0002-1581-3536), Chuan Shi (orcid:0000-0002-3734-0266), Kang Zhao (orcid:0000-0003-0502-8523), Jiawei Liu (orcid:0000-0003-2437-0455), Jingyu Jia (orcid:0009-0001-6027-4842), Feng Guo (orcid:0009-0006-5450-4951), Yueyue Xi (orcid:0009-0007-0318-0907); 10. Quan Chen (orcid:0000-0001-5832-0347) (7). In 2010-2029, Tianshu Hou has 8 distinct coauthors [researcher IDs: Tianshu Hou (orcid:0000-0001-5349-1825)]. In 2010-2029, Yuyang Ye has 8 distinct coauthors [researcher IDs: Yuyang Ye (orcid:0000-0002-0726-0468)]. In 2010-2029, Jianwang Zhai has 8 distinct coauthors [researcher IDs: Jianwang Zhai (orcid:0000-0002-1581-3536)]. In 2010-2029, Chuan Shi has 8 distinct coauthors [researcher IDs: Chuan Shi (orcid:0000-0002-3734-0266)]. In 2010-2029, Kang Zhao has 8 distinct coauthors [researcher IDs: Kang Zhao (orcid:0000-0003-0502-8523)]. In 2010-2029, Jiawei Liu has 8 distinct coauthors [researcher IDs: Jiawei Liu (orcid:0000-0003-2437-0455)]. In 2010-2029, Jingyu Jia has 8 distinct coauthors [researcher IDs: Jingyu Jia (orcid:0009-0001-6027-4842)]. In 2010-2029, Feng Guo has 8 distinct coauthors [researcher IDs: Feng Guo (orcid:0009-0006-5450-4951)]. In 2010-2029, Yueyue Xi has 8 distinct coauthors [researcher IDs: Yueyue Xi (orcid:0009-0007-0318-0907)]. In 2010-2029, Quan Chen has 7 distinct coauthors [researcher IDs: Quan Chen (orcid:0000-0001-5832-0347)]. Note: Collaboration breadth is the number of distinct coauthors; collaboration intensity is the weighted degree (joint publications summed over coauthors); team size is the largest number of coauthors on one paper; connectivity is component membership and coauthorship paths; bridge importance is the participation coefficient or sampled betweenness, which is not the same as a high direct degree. Ties: researchers with equal stored values are listed in researcher ID order; that order is not a ranking among them. Missing or limited evidence: 'Smith' was read as an ordinary word, not as a researcher name or a filter; the answer is not filtered by it. 'Taylor' was read as an ordinary word, not as a researcher name or a filter; the answer is not filtered by it. 'Baker' was read as an ordinary word, not as a researcher name or a filter; the answer is not filtered by it. 'Cook' was read as an ordinary word, not as a researcher name or a filter; the answer is not filtered by it. 'Miller' was read as an ordinary word, not as a researcher name or a filter; the answer is not filtered by it. 'Turner' was read as an ordinary word, not as a researcher name or a filter; the answer is not filtered by it. 'Fisher' was read as an ordinary word, not as a researcher name or a filter; the answer is not filtered by it. 'Hunter' was read as an ordinary word, not as a researcher name or a filter; the answer is not filtered by it.
+238:    val summary = o.response.answer.summary
+[7m239:    assert(summary.contains(QuestionCoverage.UnreadNote), summary)[0m
+240:    val window = o.gaps.find(_.startsWith("No years were given"))
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair11Spec.$init$$$anonfun$9[0m[1m([0m[1mRepair11Spec.scala[0m:[1m239[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair11Spec[0m.[91mN4 (LOW): a request with constraints still states the unread-words note when a global ranking is answered with unread words[0m [90m0.023s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair11Spec.scala:263 Vector(More candidates than listed share the value of the last listed researcher (a tie); among equal values the list is in researcher ID order, which is not a ranking., No semantic context: no semantic retrieval is configured.)
+262:    assert(globalRanking(o), o.abstentionReason.toString)
+[7m263:    assert(o.gaps.contains(QuestionCoverage.UnreadNote), o.gaps.toString)[0m
+264:    assert(o.response.answer.summary.contains(QuestionCoverage.UnreadNote))
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair11Spec.$init$$$anonfun$10[0m[1m([0m[1mRepair11Spec.scala[0m:[1m263[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair11Spec[0m.[91mrepair 11 versions: rag-question-coverage/5, rag-workflow/6; prompt and safe text unchanged[0m [90m0.0s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair11Spec.scala:270
+269:  test("repair 11 versions: rag-question-coverage/5, rag-workflow/6; prompt and safe text unchanged") {
+[7m270:    assertEquals(RagVersions.Coverage, "rag-question-coverage/5")[0m
+271:    assertEquals(RagVersions.Workflow, "rag-workflow/6")
+values are not the same
+[1m=> Obtained[0m
+rag-question-coverage/4
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-rag-question-coverage/5[0m
+[92m+rag-question-coverage/4[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair11Spec.$init$$$anonfun$11[0m[1m([0m[1mRepair11Spec.scala[0m:[1m270[0m[1m)[0m
+[32morg.scholarchain.rag.runtime.Repair11Spec[0m: finished [90m1.305s[0m
+Test run [36morg.scholarchain.rag.runtime.Repair11Spec[0m finished: [91m9 failed[0m, 0 ignored, 11 total [90m1.31s[0m
+[error] Failed: Total 11, Failed 9, Errors 0, Passed 2
+[error] Failed tests:
+[error] 	org.scholarchain.rag.runtime.Repair11Spec
+[error] (rag / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 4 s, completed Nov 14, 2026, 9:35:22 PM
+EXIT=1

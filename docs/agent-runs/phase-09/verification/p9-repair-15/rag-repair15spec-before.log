@@ -1,0 +1,101 @@
+p9-repair-15 rag/testOnly Repair15Spec BEFORE the fix, started 2026-11-15T06:13:11Z
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/rag/target/scala-3.3.9/test-classes ...
+[info] done compiling
+P9 REPAIR-15 R14-4 possessive 'her' after 'which of' (R14-4) 'Which of her coauthors has the most distinct coauthors between 2010 and 2029?': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING names= reason=- tasks=PLAN_QUERY+SYNTHESIZE_ANSWER
+P9 REPAIR-15 R14-4 possessive 'her' after 'who are' (R14-4) 'Who are her coauthors with the most distinct coauthors between 2010 and 2029?': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING names= reason=- tasks=PLAN_QUERY+SYNTHESIZE_ANSWER
+P9 REPAIR-15 R14-4 slot 'coauthors of May', May resolves to nobody 'Which coauthors of May have the most publications between 2010 and 2029?': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING names= reason=- tasks=PLAN_QUERY+SYNTHESIZE_ANSWER
+P9 REPAIR-15 R14-4 possessive 'his' after 'which of' 'Which of his coauthors has the most publications between 1996 and 2009?': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING names= reason=- tasks=PLAN_QUERY+SYNTHESIZE_ANSWER
+P9 REPAIR-15 R14-4 possessive 'her' after 'who has' 'Who has the most distinct coauthors among her coauthors between 2010 and 2029?': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING names= reason=- tasks=PLAN_QUERY+SYNTHESIZE_ANSWER
+P9 REPAIR-15 R14-4 'their' inside 'which of their' 'Which of their coauthors has the most distinct coauthors between 2010 and 2029?': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING names= reason=- tasks=PLAN_QUERY+SYNTHESIZE_ANSWER
+P9 REPAIR-15 R14-4 'their' inside 'who are their' 'Who are their coauthors with the most distinct coauthors between 2010 and 2029?': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING names= reason=- tasks=PLAN_QUERY+SYNTHESIZE_ANSWER
+P9 REPAIR-15 R14-4 'their' inside 'who among their' 'Who among their coauthors has the most distinct coauthors between 2010 and 2029?': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING names= reason=- tasks=PLAN_QUERY+SYNTHESIZE_ANSWER
+P9 REPAIR-15 R14-4 slot 'coauthors of field' (lower-case vocabulary) 'Which coauthors of field have the most publications between 2010 and 2029?': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING names= reason=- tasks=PLAN_QUERY+SYNTHESIZE_ANSWER
+P9 REPAIR-15 R14-4 slot 'coauthors of Gorp' (unread, matches nobody) 'Which coauthors of Gorp have the most publications between 2010 and 2029?': abstained=false globalRanking=true unreadNote=true plan=RESEARCHER_RANKING names= reason=- tasks=PLAN_QUERY+SYNTHESIZE_ANSWER
+P9 REPAIR-15 R14-4 slot 'coauthors of mean, kaiming' (checked as a unit, nobody) 'Which coauthors of mean, kaiming have the most publications between 2010 and 2029?': abstained=false globalRanking=true unreadNote=true plan=RESEARCHER_RANKING names= reason=- tasks=PLAN_QUERY+SYNTHESIZE_ANSWER
+P9 REPAIR-15 R14-4 slot 'coauthors of kaiming mean' (nobody) 'Which coauthors of kaiming mean have the most publications between 2010 and 2029?': abstained=false globalRanking=true unreadNote=true plan=RESEARCHER_RANKING names= reason=- tasks=PLAN_QUERY+SYNTHESIZE_ANSWER
+P9 REPAIR-15 R14-4 possessor 'May's' after 'among' 'Who has the most distinct coauthors among May's coauthors between 2010 and 2029?': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING names= reason=- tasks=PLAN_QUERY+SYNTHESIZE_ANSWER
+P9 REPAIR-15 control 'Who has the most distinct coauthors between 2010 and 2029?': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING names= reason=-
+P9 REPAIR-15 control 'Which researchers have the most publications and what are their topics?': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING names= reason=-
+P9 REPAIR-15 control 'Who has the most coauthors and what are their topics?': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING names= reason=-
+P9 REPAIR-15 control 'Which authors and their coauthors have the most publications between 1996 and 2009?': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING names= reason=-
+P9 REPAIR-15 control 'Who has the most distinct coauthors between 2010 and 2029, and how many do they have?': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING names= reason=-
+P9 REPAIR-15 control 'Who has the most distinct coauthors between 2010 and 2029, and who are they?': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING names= reason=-
+P9 REPAIR-15 control 'Who are the researchers with the most distinct coauthors between 2010 and 2029?': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING names= reason=-
+P9 REPAIR-15 control 'Which researcher has the most publications between 1996 and 2009, and what are her topics?': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING names= reason=-
+P9 REPAIR-15 control 'Who published the most papers between 1996 and 2009 with their coauthors?': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING names= reason=-
+Test run [36morg.scholarchain.rag.runtime.Repair15Spec[0m started
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair15Spec[0m.[91mR14-4 (human decision 'Extend the rule'): inside a who/which question, a ranking plan that resolves no researcher abstains when the question points at one particular person (unresolved pronoun or possessive, or a person slot whose filler resolved to nobody); no synthesis call, never the window-wide ranking[0m [90m0.725s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair15Spec.scala:135
+134:    }
+[7m135:    assertEquals(bad, Vector.empty[String])[0m
+136:  }
+values are not the same
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Nil[0m
+[92m+Vector([0m
+[92m+  "possessive 'her' after 'which of' (R14-4): 'Which of her coauthors has the most distinct coauthors between 2010 and 2029?': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING names= reason=-",[0m
+[92m+  "possessive 'her' after 'who are' (R14-4): 'Who are her coauthors with the most distinct coauthors between 2010 and 2029?': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING names= reason=-",[0m
+[92m+  "slot 'coauthors of May', May resolves to nobody: 'Which coauthors of May have the most publications between 2010 and 2029?': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING names= reason=-",[0m
+[92m+  "possessive 'his' after 'which of': 'Which of his coauthors has the most publications between 1996 and 2009?': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING names= reason=-",[0m
+[92m+  "possessive 'her' after 'who has': 'Who has the most distinct coauthors among her coauthors between 2010 and 2029?': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING names= reason=-",[0m
+[92m+  "'their' inside 'which of their': 'Which of their coauthors has the most distinct coauthors between 2010 and 2029?': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING names= reason=-",[0m
+[92m+  "'their' inside 'who are their': 'Who are their coauthors with the most distinct coauthors between 2010 and 2029?': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING names= reason=-",[0m
+[92m+  "'their' inside 'who among their': 'Who among their coauthors has the most distinct coauthors between 2010 and 2029?': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING names= reason=-",[0m
+[92m+  "slot 'coauthors of field' (lower-case vocabulary): 'Which coauthors of field have the most publications between 2010 and 2029?': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING names= reason=-",[0m
+[92m+  "slot 'coauthors of Gorp' (unread, matches nobody): 'Which coauthors of Gorp have the most publications between 2010 and 2029?': abstained=false globalRanking=true unreadNote=true plan=RESEARCHER_RANKING names= reason=-",[0m
+[92m+  "slot 'coauthors of mean, kaiming' (checked as a unit, nobody): 'Which coauthors of mean, kaiming have the most publications between 2010 and 2029?': abstained=false globalRanking=true unreadNote=true plan=RESEARCHER_RANKING names= reason=-",[0m
+[92m+  "slot 'coauthors of kaiming mean' (nobody): 'Which coauthors of kaiming mean have the most publications between 2010 and 2029?': abstained=false globalRanking=true unreadNote=true plan=RESEARCHER_RANKING names= reason=-",[0m
+[92m+  "possessor 'May's' after 'among': 'Who has the most distinct coauthors among May's coauthors between 2010 and 2029?': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING names= reason=-"[0m
+[92m+)[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair15Spec.$init$$$anonfun$1[0m[1m([0m[1mRepair15Spec.scala[0m:[1m135[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair15Spec[0m.[91mR14-4: the who/which person-reference abstention names the reference and does not state that the question is not a who/which question[0m [90m0.022s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair15Spec.scala:143 'Which of her coauthors has the most distinct coauthors between 2010 and 2029?': abstained=false globalRanking=true unreadNote=false plan=RESEARCHER_RANKING names= reason=-
+142:    val o = sample().ask(q)
+[7m143:    assert(o.abstained, show(q, o))[0m
+144:    val reason = o.abstentionReason.getOrElse("")
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair15Spec.$init$$$anonfun$2[0m[1m([0m[1mRepair15Spec.scala[0m:[1m143[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair15Spec[0m.[91mrag-question-coverage/7: the interrogative 'who' is an antecedent of a following 'they'/'their' outside its own phrase; a singular pronoun needs a population noun[0m [90m0.022s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair15Spec.scala:255
+254:    }
+[7m255:    assertEquals(bad, Vector.empty[String])[0m
+256:  }
+values are not the same
+[1m=> Obtained[0m
+Vector(
+  "'Who has the most coauthors and what are their topics?': want=Vector() got=Vector(their)",
+  "'Who has the most coauthors, and who are they?': want=Vector() got=Vector(they)",
+  "'Who published the most papers with their coauthors?': want=Vector() got=Vector(their)"
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Nil[0m
+[92m+Vector([0m
+[92m+  "'Who has the most coauthors and what are their topics?': want=Vector() got=Vector(their)",[0m
+[92m+  "'Who has the most coauthors, and who are they?': want=Vector() got=Vector(they)",[0m
+[92m+  "'Who published the most papers with their coauthors?': want=Vector() got=Vector(their)"[0m
+[92m+)[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair15Spec.$init$$$anonfun$6[0m[1m([0m[1mRepair15Spec.scala[0m:[1m255[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair15Spec[0m.[91mrepair 15 versions: rag-question-coverage/7, rag-workflow/8; prompt, safe text and gap notes unchanged[0m [90m0.0s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair15Spec.scala:263
+262:  ) {
+[7m263:    assertEquals(RagVersions.Coverage, "rag-question-coverage/7")[0m
+264:    assertEquals(RagVersions.Workflow, "rag-workflow/8")
+values are not the same
+[1m=> Obtained[0m
+rag-question-coverage/6
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-rag-question-coverage/7[0m
+[92m+rag-question-coverage/6[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair15Spec.$init$$$anonfun$7[0m[1m([0m[1mRepair15Spec.scala[0m:[1m263[0m[1m)[0m
+[32morg.scholarchain.rag.runtime.Repair15Spec[0m: finished [90m1.094s[0m
+Test run [36morg.scholarchain.rag.runtime.Repair15Spec[0m finished: [91m4 failed[0m, 0 ignored, 7 total [90m1.099s[0m
+[error] Failed: Total 7, Failed 4, Errors 0, Passed 3
+[error] Failed tests:
+[error] 	org.scholarchain.rag.runtime.Repair15Spec
+[error] (rag / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 3 s, completed Nov 15, 2026, 12:13:16 AM
+EXIT=1

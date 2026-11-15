@@ -1,0 +1,112 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/rag/target/scala-3.3.9/test-classes ...
+[info] done compiling
+P9 REPAIR-17 R4-1 'which researcher ... with her' (R4-1, work order) 'Which researcher has the most joint publications with her between 2010 and 2029?': abstained=false globalRanking=true plan=RESEARCHER_RANKING names= reason=- tasks=PLAN_QUERY+SYNTHESIZE_ANSWER
+P9 REPAIR-17 R4-1 'who ... with them' (R4-1, work order) 'Who has the most joint publications with them between 2010 and 2029?': abstained=false globalRanking=true plan=RESEARCHER_RANKING names= reason=- tasks=PLAN_QUERY+SYNTHESIZE_ANSWER
+P9 REPAIR-17 R4-1 'show the researcher ... with her' (R4-1, work order, not who/which) 'Show the researcher with the most joint publications with her between 2010 and 2029.': abstained=false globalRanking=true plan=RESEARCHER_RANKING names= reason=- tasks=PLAN_QUERY+SYNTHESIZE_ANSWER
+P9 REPAIR-17 R4-1 'which researchers ... with them' (plural population in the same clause) 'Which researchers have the most joint publications with them between 2010 and 2029?': abstained=false globalRanking=true plan=RESEARCHER_RANKING names= reason=- tasks=PLAN_QUERY+SYNTHESIZE_ANSWER
+P9 REPAIR-17 R4-1 'which researcher ... with him?' (object at the end) 'Which researcher has the most joint publications with him?': abstained=false globalRanking=true plan=RESEARCHER_RANKING names= reason=- tasks=PLAN_QUERY+SYNTHESIZE_ANSWER
+P9 REPAIR-17 R4-1 'which researcher, between ..., ... with her' (a comma inside the clause) 'Which researcher, between 2010 and 2029, has the most joint publications with her?': abstained=false globalRanking=true plan=RESEARCHER_RANKING names= reason=- tasks=PLAN_QUERY+SYNTHESIZE_ANSWER
+P9 REPAIR-17 R4-1 control 'Who published the most papers between 2010 and 2029 with their coauthors?': abstained=false globalRanking=true plan=RESEARCHER_RANKING names= reason=-
+P9 REPAIR-17 R4-1 control 'Who published the most papers between 1996 and 2009 with their coauthors?': abstained=false globalRanking=true plan=RESEARCHER_RANKING names= reason=-
+P9 REPAIR-17 R4-1 control 'Which researcher has the most joint publications with her coauthors between 2010 and 2029?': abstained=false globalRanking=true plan=RESEARCHER_RANKING names= reason=-
+P9 REPAIR-17 R4-1 control 'Which researcher has the most distinct coauthors between 2010 and 2029, and who published the most papers with her?': abstained=false globalRanking=true plan=RESEARCHER_RANKING names= reason=-
+P9 REPAIR-17 R4-2 'Who are the top 10 by their publication count between 2010 and 2029?': abstained=true globalRanking=false plan=RESEARCHER_RANKING names= reason=the question refers to one particular person ('their') whom the plan does not name, so no researcher was resolved; the who/which question is about that person, not about all researchers, so it is not answered with a ranking of every researcher. Name the researcher, or give the researcher ID
+P9 REPAIR-17 R4-2 refusal 'Who are their coauthors with the most distinct coauthors between 2010 and 2029?': abstained=true globalRanking=false plan=RESEARCHER_RANKING names= reason=the question refers to one particular person ('their') whom the plan does not name, so no researcher was resolved; the who/which question is about that person, not about all researchers, so it is not answered with a ranking of every researcher. Name the researcher, or give the researcher ID
+P9 REPAIR-17 R4-2 refusal 'Who among their coauthors has the most distinct coauthors between 2010 and 2029?': abstained=true globalRanking=false plan=RESEARCHER_RANKING names= reason=the question refers to one particular person ('their') whom the plan does not name, so no researcher was resolved; the who/which question is about that person, not about all researchers, so it is not answered with a ranking of every researcher. Name the researcher, or give the researcher ID
+P9 REPAIR-17 R4-2 refusal 'Who are all their coauthors with the most distinct coauthors between 2010 and 2029?': abstained=true globalRanking=false plan=RESEARCHER_RANKING names= reason=the question refers to one particular person ('their') whom the plan does not name, so no researcher was resolved; the who/which question is about that person, not about all researchers, so it is not answered with a ranking of every researcher. Name the researcher, or give the researcher ID
+P9 REPAIR-17 R4-2 refusal 'Who among all of their coauthors has the most distinct coauthors between 2010 and 2029?': abstained=true globalRanking=false plan=RESEARCHER_RANKING names= reason=the question refers to one particular person ('their') whom the plan does not name, so no researcher was resolved; the who/which question is about that person, not about all researchers, so it is not answered with a ranking of every researcher. Name the researcher, or give the researcher ID
+P9 REPAIR-17 R4-2 refusal 'Who are the coauthors of them with the most distinct coauthors between 2010 and 2029?': abstained=true globalRanking=false plan=RESEARCHER_RANKING names= reason=the question refers to one particular person ('them') whom the plan does not name, so no researcher was resolved; the who/which question is about that person, not about all researchers, so it is not answered with a ranking of every researcher. Name the researcher, or give the researcher ID
+P9 REPAIR-17 R4-4 'Who is her most prolific coauthor between 2010 and 2029?': abstained=true globalRanking=false plan=RESEARCHER_RANKING+SEMANTIC_EXPLANATION names= reason=the question refers to one particular person ('her') whom the plan does not name, so no researcher was resolved; it is not a who/which question over all researchers, so it is not answered with a ranking of every researcher. Name the researcher, or give the researcher ID
+Test run [36morg.scholarchain.rag.runtime.Repair17Spec[0m started
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair17Spec[0m.[91mR4-1 (human decision 'Fix R4-1 and R4-2'): an object pronoun after 'with' never takes its own clause's ranked population or interrogative as antecedent, so the ranking that names nobody abstains with the person reason; no synthesis call, never the window-wide ranking[0m [90m0.549s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair17Spec.scala:108
+107:    }
+[7m108:    assertEquals(bad, Vector.empty[String])[0m
+109:  }
+values are not the same
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Nil[0m
+[92m+Vector([0m
+[92m+  "'which researcher ... with her' (R4-1, work order): 'Which researcher has the most joint publications with her between 2010 and 2029?': abstained=false globalRanking=true plan=RESEARCHER_RANKING names= reason=-",[0m
+[92m+  "'who ... with them' (R4-1, work order): 'Who has the most joint publications with them between 2010 and 2029?': abstained=false globalRanking=true plan=RESEARCHER_RANKING names= reason=-",[0m
+[92m+  "'show the researcher ... with her' (R4-1, work order, not who/which): 'Show the researcher with the most joint publications with her between 2010 and 2029.': abstained=false globalRanking=true plan=RESEARCHER_RANKING names= reason=-",[0m
+[92m+  "'which researchers ... with them' (plural population in the same clause): 'Which researchers have the most joint publications with them between 2010 and 2029?': abstained=false globalRanking=true plan=RESEARCHER_RANKING names= reason=-",[0m
+[92m+  "'which researcher ... with him?' (object at the end): 'Which researcher has the most joint publications with him?': abstained=false globalRanking=true plan=RESEARCHER_RANKING names= reason=-",[0m
+[92m+  "'which researcher, between ..., ... with her' (a comma inside the clause): 'Which researcher, between 2010 and 2029, has the most joint publications with her?': abstained=false globalRanking=true plan=RESEARCHER_RANKING names= reason=-"[0m
+[92m+)[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair17Spec.$init$$$anonfun$1[0m[1m([0m[1mRepair17Spec.scala[0m:[1m108[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair17Spec[0m.[91mR4-2 (human decision 'Fix R4-1 and R4-2'): a pronoun deep inside a copular 'who' phrase has the interrogative as antecedent, so 'Who are the top 10 by their publication count ...' is answered as the ranking[0m [90m0.018s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair17Spec.scala:143 'Who are the top 10 by their publication count between 2010 and 2029?': abstained=true globalRanking=false plan=RESEARCHER_RANKING names= reason=the question refers to one particular person ('their') whom the plan does not name, so no researcher was resolved; the who/which question is about that person, not about all researchers, so it is not answered with a ranking of every researcher. Name the researcher, or give the researcher ID
+142:    assert(rankingNamingNobody(o), show(q, o))
+[7m143:    assert(globalRanking(o), show(q, o))[0m
+144:    assert(!o.abstentionReason.exists(_.contains(PersonPhrase)), show(q, o))
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair17Spec.$init$$$anonfun$3[0m[1m([0m[1mRepair17Spec.scala[0m:[1m143[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair17Spec[0m.[91mrag-question-coverage/8: clause locality of an object pronoun after a co-participant preposition, and the own phrase limited to the pronoun directly after the copula or partitive[0m [90m0.026s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair17Spec.scala:224
+223:    }
+[7m224:    assertEquals(bad, Vector.empty[String])[0m
+225:  }
+values are not the same
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Nil[0m
+[92m+Vector([0m
+[92m+  "'Which researcher has the most joint publications with her between 2010 and 2029?': want=Vector(her) got=Vector()",[0m
+[92m+  "'Who has the most joint publications with them between 2010 and 2029?': want=Vector(them) got=Vector()",[0m
+[92m+  "'Show the researcher with the most joint publications with her.': want=Vector(her) got=Vector()",[0m
+[92m+  "'Which researchers have the most joint publications with them?': want=Vector(them) got=Vector()",[0m
+[92m+  "'Which researcher has the most joint publications with him?': want=Vector(him) got=Vector()",[0m
+[92m+  "'Which researcher is most connected to her?': want=Vector(her) got=Vector()",[0m
+[92m+  "'Which researcher has the shortest path from him?': want=Vector(him) got=Vector()",[0m
+[92m+  "'Which researcher worked alongside her and has the most coauthors?': want=Vector(her) got=Vector()",[0m
+[92m+  "'Which researcher has the most papers without them?': want=Vector(them) got=Vector()",[0m
+[92m+  "'Which researcher has the most joint papers with her in 2010?': want=Vector(her) got=Vector()",[0m
+[92m+  "'Which researchers are the most frequent coauthors of them?': want=Vector(them) got=Vector()",[0m
+[92m+  "'Who are the coauthors of their coauthors with the most publications?': want=Vector() got=Vector(their)",[0m
+[92m+  "'Who are the top 10 by their publication count?': want=Vector() got=Vector(their)"[0m
+[92m+)[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair17Spec.$init$$$anonfun$5[0m[1m([0m[1mRepair17Spec.scala[0m:[1m224[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair17Spec[0m.[91mR4-4 (INFO): a 'Who is ...' ranking abstention (the planner adds a semantic step, so the plan is not global) states the who/which wording, never that it is not a who/which question[0m [90m0.013s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair17Spec.scala:238 the question refers to one particular person ('her') whom the plan does not name, so no researcher was resolved; it is not a who/which question over all researchers, so it is not answered with a ranking of every researcher. Name the researcher, or give the researcher ID
+237:    assert(reason.contains(PersonPhrase), reason)
+[7m238:    assert(reason.contains(WhoWhichScope), reason)[0m
+239:    assert(!reason.contains("not a who/which question"), reason)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair17Spec.$init$$$anonfun$6[0m[1m([0m[1mRepair17Spec.scala[0m:[1m238[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair17Spec[0m.[91mR4-4: the person reason of a question that is not a who/which question is byte-identical to /7[0m [90m0.037s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair17Spec.scala:254 None
+253:    )
+[7m254:    assert(s.abstentionReason.exists(_.contains(OtherScope)), s.abstentionReason.toString)[0m
+255:    assert(!s.abstentionReason.exists(_.contains(WhoWhichScope)), s.abstentionReason.toString)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair17Spec.$init$$$anonfun$7[0m[1m([0m[1mRepair17Spec.scala[0m:[1m254[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair17Spec[0m.[91mR4-4 (INFO): the QuestionCoverage object comment names the current rule version, not a stale one[0m [90m0.002s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair17Spec.scala:279
+278:      src.linesIterator.slice(6, 8).mkString("\n")
+[7m279:    )[0m
+280:  }
+/** The question-coverage check (`rag-question-coverage/5`), run by the workflow on every plan,
+  * whatever model planned it (P9-F02, P9-F03).
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair17Spec.$init$$$anonfun$8[0m[1m([0m[1mRepair17Spec.scala[0m:[1m279[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair17Spec[0m.[91mrepair 17 versions: rag-question-coverage/8, rag-workflow/9; prompt, safe text and gap notes unchanged[0m [90m0.001s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair17Spec.scala:287
+286:  ) {
+[7m287:    assertEquals(RagVersions.Coverage, "rag-question-coverage/8")[0m
+288:    assertEquals(RagVersions.Workflow, "rag-workflow/9")
+values are not the same
+[1m=> Obtained[0m
+rag-question-coverage/7
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-rag-question-coverage/8[0m
+[92m+rag-question-coverage/7[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair17Spec.$init$$$anonfun$9[0m[1m([0m[1mRepair17Spec.scala[0m:[1m287[0m[1m)[0m
+[32morg.scholarchain.rag.runtime.Repair17Spec[0m: finished [90m0.837s[0m
+Test run [36morg.scholarchain.rag.runtime.Repair17Spec[0m finished: [91m7 failed[0m, 0 ignored, 9 total [90m0.843s[0m
+[error] Failed: Total 9, Failed 7, Errors 0, Passed 2
+[error] Failed tests:
+[error] 	org.scholarchain.rag.runtime.Repair17Spec
+[error] (rag / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 3 s, completed Nov 15, 2026, 1:50:55 AM
+EXIT=1

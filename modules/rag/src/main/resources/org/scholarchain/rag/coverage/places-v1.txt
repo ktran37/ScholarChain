@@ -1,0 +1,478 @@
+# places-v1
+# Owner: rag-engineer. Rule: rag-question-coverage/2 and local-planner-rules/3 (Phase 9 repair 05,
+# P9-F21). Provenance: hand-curated by rag-engineer from general geographic knowledge (country,
+# region, US state and major city names, and place nouns); no external dataset, no licence. Not
+# exhaustive. Use: a phrase directly after "in" or "at" is a place when it is a listed name, or ends
+# with (or is directly followed by) a listed place noun; a place is never a topic filter or a
+# researcher-name probe, and the answer notes that it was not used (the graph has no location
+# filter). Any change is a new version (new file).
+# Format: "name <lower-case words>" or "noun <lower-case word>" per line; '#' lines and blank lines
+# are ignored.
+name afghanistan
+name albania
+name algeria
+name andorra
+name angola
+name argentina
+name armenia
+name australia
+name austria
+name azerbaijan
+name bahamas
+name bahrain
+name bangladesh
+name barbados
+name belarus
+name belgium
+name belize
+name benin
+name bhutan
+name bolivia
+name bosnia
+name botswana
+name brazil
+name brunei
+name bulgaria
+name burkina faso
+name burundi
+name cambodia
+name cameroon
+name canada
+name chad
+name chile
+name china
+name colombia
+name comoros
+name congo
+name costa rica
+name croatia
+name cuba
+name cyprus
+name czechia
+name czech republic
+name denmark
+name djibouti
+name dominica
+name dominican republic
+name ecuador
+name egypt
+name el salvador
+name eritrea
+name estonia
+name eswatini
+name ethiopia
+name fiji
+name finland
+name france
+name gabon
+name gambia
+name georgia
+name germany
+name ghana
+name greece
+name grenada
+name guatemala
+name guinea
+name guyana
+name haiti
+name honduras
+name hungary
+name iceland
+name india
+name indonesia
+name iran
+name iraq
+name ireland
+name israel
+name italy
+name jamaica
+name japan
+name jordan
+name kazakhstan
+name kenya
+name kiribati
+name korea
+name south korea
+name north korea
+name kosovo
+name kuwait
+name kyrgyzstan
+name laos
+name latvia
+name lebanon
+name lesotho
+name liberia
+name libya
+name liechtenstein
+name lithuania
+name luxembourg
+name madagascar
+name malawi
+name malaysia
+name maldives
+name mali
+name malta
+name mauritania
+name mauritius
+name mexico
+name moldova
+name monaco
+name mongolia
+name montenegro
+name morocco
+name mozambique
+name myanmar
+name namibia
+name nauru
+name nepal
+name netherlands
+name holland
+name new zealand
+name nicaragua
+name niger
+name nigeria
+name north macedonia
+name norway
+name oman
+name pakistan
+name palau
+name palestine
+name panama
+name paraguay
+name peru
+name philippines
+name poland
+name portugal
+name qatar
+name romania
+name russia
+name rwanda
+name samoa
+name san marino
+name saudi arabia
+name senegal
+name serbia
+name seychelles
+name sierra leone
+name singapore
+name slovakia
+name slovenia
+name somalia
+name south africa
+name spain
+name sri lanka
+name sudan
+name suriname
+name sweden
+name switzerland
+name syria
+name taiwan
+name tajikistan
+name tanzania
+name thailand
+name togo
+name tonga
+name trinidad
+name tunisia
+name turkey
+name turkmenistan
+name tuvalu
+name uganda
+name ukraine
+name united arab emirates
+name united kingdom
+name uk
+name britain
+name great britain
+name england
+name scotland
+name wales
+name united states
+name usa
+name america
+name uruguay
+name uzbekistan
+name vanuatu
+name vatican
+name venezuela
+name vietnam
+name yemen
+name zambia
+name zimbabwe
+name europe
+name asia
+name africa
+name oceania
+name antarctica
+name north america
+name south america
+name latin america
+name middle east
+name scandinavia
+name the netherlands
+name the united states
+name the united kingdom
+name silicon valley
+name bay area
+name hong kong
+name macau
+name macao
+name new york
+name new jersey
+name new mexico
+name new england
+name california
+name texas
+name florida
+name washington
+name oregon
+name arizona
+name nevada
+name utah
+name colorado
+name illinois
+name michigan
+name ohio
+name pennsylvania
+name massachusetts
+name virginia
+name north carolina
+name south carolina
+name maryland
+name minnesota
+name wisconsin
+name indiana
+name iowa
+name missouri
+name kansas
+name nebraska
+name oklahoma
+name louisiana
+name alabama
+name mississippi
+name tennessee
+name kentucky
+name connecticut
+name rhode island
+name vermont
+name maine
+name new hampshire
+name delaware
+name hawaii
+name alaska
+name idaho
+name montana
+name wyoming
+name dakota
+name north dakota
+name south dakota
+name arkansas
+name west virginia
+name ontario
+name quebec
+name british columbia
+name alberta
+name bavaria
+name catalonia
+name tuscany
+name lombardy
+name flanders
+name wallonia
+name siberia
+name kyushu
+name hokkaido
+name guangdong
+name sichuan
+name zhejiang
+name jiangsu
+name shandong
+name tibet
+name punjab
+name bengal
+name kerala
+name tamil nadu
+name karnataka
+name maharashtra
+name london
+name paris
+name berlin
+name munich
+name hamburg
+name frankfurt
+name vienna
+name zurich
+name geneva
+name rome
+name milan
+name turin
+name naples
+name madrid
+name barcelona
+name lisbon
+name porto
+name amsterdam
+name rotterdam
+name brussels
+name copenhagen
+name stockholm
+name oslo
+name helsinki
+name dublin
+name edinburgh
+name glasgow
+name manchester
+name cambridge
+name oxford
+name prague
+name budapest
+name warsaw
+name krakow
+name athens
+name istanbul
+name ankara
+name moscow
+name kyiv
+name kiev
+name tel aviv
+name jerusalem
+name cairo
+name dubai
+name doha
+name riyadh
+name tehran
+name mumbai
+name delhi
+name new delhi
+name bangalore
+name bengaluru
+name chennai
+name kolkata
+name hyderabad
+name pune
+name karachi
+name lahore
+name dhaka
+name bangkok
+name hanoi
+name ho chi minh city
+name kuala lumpur
+name jakarta
+name manila
+name beijing
+name shanghai
+name shenzhen
+name guangzhou
+name hangzhou
+name nanjing
+name wuhan
+name chengdu
+name xian
+name tianjin
+name taipei
+name hsinchu
+name seoul
+name busan
+name daejeon
+name tokyo
+name osaka
+name kyoto
+name nagoya
+name yokohama
+name sydney
+name melbourne
+name brisbane
+name perth
+name adelaide
+name canberra
+name auckland
+name wellington
+name toronto
+name montreal
+name vancouver
+name ottawa
+name waterloo
+name boston
+name chicago
+name seattle
+name san francisco
+name san jose
+name los angeles
+name san diego
+name austin
+name houston
+name dallas
+name atlanta
+name miami
+name denver
+name phoenix
+name pittsburgh
+name philadelphia
+name baltimore
+name detroit
+name minneapolis
+name portland
+name berkeley
+name stanford
+name palo alto
+name mountain view
+name princeton
+name ithaca
+name mexico city
+name sao paulo
+name rio de janeiro
+name buenos aires
+name santiago
+name lima
+name bogota
+name johannesburg
+name cape town
+name nairobi
+name lagos
+noun park
+noun parks
+noun territory
+noun territories
+noun city
+noun cities
+noun town
+noun towns
+noun village
+noun county
+noun counties
+noun state
+noun states
+noun province
+noun provinces
+noun region
+noun regions
+noun district
+noun districts
+noun valley
+noun valleys
+noun island
+noun islands
+noun bay
+noun coast
+noun coasts
+noun peninsula
+noun mountains
+noun mountain
+noun lake
+noun lakes
+noun river
+noun rivers
+noun square
+noun street
+noun avenue
+noun road
+noun harbour
+noun harbor
+noun port
+noun capital
+noun metropolis
+noun suburb
+noun suburbs
+noun countryside
+noun prefecture
+noun canton
+noun municipality

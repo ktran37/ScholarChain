@@ -1,0 +1,17 @@
+started 2026-11-15T03:40:13Z
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/rag/target/scala-3.3.9/classes ...
+[info] done compiling
+Test run [36morg.scholarchain.rag.runtime.Repair11Spec[0m started
+[32morg.scholarchain.rag.runtime.Repair11Spec[0m: finished [90m1.141s[0m
+Test run [36morg.scholarchain.rag.runtime.Repair11Spec[0m finished: 0 failed, 0 ignored, 11 total [90m1.145s[0m
+Test run [36morg.scholarchain.rag.runtime.Repair09Spec[0m started
+[32morg.scholarchain.rag.runtime.Repair09Spec[0m: finished [90m0.398s[0m
+Test run [36morg.scholarchain.rag.runtime.Repair09Spec[0m finished: 0 failed, 0 ignored, 8 total [90m0.398s[0m
+[info] Passed: Total 19, Failed 0, Errors 0, Passed 19
+[success] Total time: 4 s, completed Nov 14, 2026, 9:40:18 PM
+EXIT=0

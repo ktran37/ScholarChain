@@ -2,6 +2,7 @@ package org.scholarchain.rag.context
 
 import java.nio.charset.StandardCharsets
 
+import org.scholarchain.core.IdFormat
 import org.scholarchain.rag.embedding.{EmbeddingModelSpec, EmbeddingModels}
 import org.scholarchain.storage.api.*
 
@@ -59,10 +60,14 @@ object SemanticDocuments {
     get(objects, textRef).left.map(_.detail)
 }
 
+/** One index to query, with its own optional metadata filter. */
+final case class IndexRequest(indexId: String, filter: Option[MetadataFilter] = None)
+
 /** Query-time semantic retrieval over the storageApi ports: embed the query with the configured
-  * embedder, query each logical index (with an optional metadata filter, restricted to vectors of
-  * the same embedding model), read each hit's document from its `textRef`, and build the bounded
-  * `SemanticContext`.
+  * embedder, query each logical index (with an optional metadata filter, ALWAYS also restricted to
+  * vectors of the same embedding model AND of the active run, `runId` metadata equal to the active
+  * run ID: Phase 7 condition 3 and Phase 8 review round 1 finding 6), read each hit's document from
+  * its `textRef`, and build the bounded `SemanticContext`, which checks the run a second time.
   *
   * @param physicalName
   *   logical index ID to the configured physical index name (`VectorIndexes.physicalName`)
@@ -75,15 +80,28 @@ final class SemanticRetriever(
     physicalName: String => Either[String, String]
 ) {
 
-  def retrieve(
+  /** Every index in `indexIds` with the same optional filter, limited to the run `runId`. */
+  def retrieveInRun(
       query: String,
+      runId: String,
       indexIds: Vector[String],
       topK: Int,
       filter: Option[MetadataFilter] = None,
       limits: SemanticContextLimits = SemanticContextLimits.Default
   ): Either[String, SemanticContext] =
+    retrieveEach(query, runId, indexIds.map(IndexRequest(_, filter)), topK, limits)
+
+  /** Each index with its own filter; every query is also filtered by model and active run. */
+  def retrieveEach(
+      query: String,
+      runId: String,
+      requests: Vector[IndexRequest],
+      topK: Int,
+      limits: SemanticContextLimits = SemanticContextLimits.Default
+  ): Either[String, SemanticContext] =
     for {
       _ <- EmbeddingModels.check(spec, embedder)
+      _ <- Either.cond(IdFormat.isRunId(runId), (), "the active run ID is required")
       _ <- Either.cond(
         topK >= 1 && topK <= ServiceLimits.VectorQueryMaxTopK,
         (),
@@ -91,17 +109,18 @@ final class SemanticRetriever(
       )
       q <- embedder.embed(query).left.map(e => s"query not embedded: ${e.detail}")
       sameModel = MetadataFilter.Eq("embeddingModel", MetadataValue.Str(spec.modelId))
-      f = filter.fold(sameModel)(x => MetadataFilter.And(Vector(sameModel, x)))
-      candidates <- indexIds.foldLeft[Either[String, Vector[Candidate]]](Right(Vector.empty)) {
-        (acc, id) =>
+      sameRun = MetadataFilter.Eq("runId", MetadataValue.Str(runId))
+      candidates <- requests.foldLeft[Either[String, Vector[Candidate]]](Right(Vector.empty)) {
+        (acc, r) =>
+          val f = MetadataFilter.And(Vector(sameModel, sameRun) ++ r.filter.toVector)
           for {
             got <- acc
-            name <- physicalName(id)
+            name <- physicalName(r.indexId)
             matches <- index.query(name, q, topK, Some(f)).left.map(_.message)
           } yield got ++ matches.map { m =>
             val ref = m.metadata.get("textRef").collect { case MetadataValue.Str(x) => x }
             Candidate(
-              id,
+              r.indexId,
               m,
               ref
                 .toRight(DocumentFault.Unavailable("metadata textRef is missing"))
@@ -109,6 +128,6 @@ final class SemanticRetriever(
             )
           }
       }
-      ctx <- SemanticContextBuilder.build(spec.modelId, candidates, limits)
+      ctx <- SemanticContextBuilder.build(spec.modelId, runId, candidates, limits)
     } yield ctx
 }

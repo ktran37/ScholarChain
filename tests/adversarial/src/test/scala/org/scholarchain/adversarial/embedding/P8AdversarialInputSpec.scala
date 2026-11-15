@@ -157,8 +157,9 @@ class P8AdversarialInputSpec extends FunSuite {
     assertEquals(r.status, RunStatus.COMPLETED, r.toString)
     val doc = docOf(f, researcher).getOrElse(fail("not loaded"))
     val ctx = retriever(f)
-      .retrieve(
+      .retrieveInRun(
         doc.document.text,
+        TestKit.RunId,
         Vector(VectorIndexes.ResearcherProfile),
         1,
         Some(eqStr("researcherId", researcher.subjectIds.head))

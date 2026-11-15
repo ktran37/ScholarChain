@@ -1,0 +1,12 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] scalafmt: Checking 4 Scala sources (/Users/ktran/Downloads/cs441/ScholarChain/tests/adversarial)...
+[warn] scalafmt: /Users/ktran/Downloads/cs441/ScholarChain/tests/adversarial/src/test/scala/org/scholarchain/adversarial/runtime/P9GateInjectionSpec.scala isn't formatted properly!
+[warn] scalafmt: /Users/ktran/Downloads/cs441/ScholarChain/tests/adversarial/src/test/scala/org/scholarchain/adversarial/runtime/P9Repair12Spec.scala isn't formatted properly!
+[error] scalafmt: 2 files must be formatted (/Users/ktran/Downloads/cs441/ScholarChain/tests/adversarial)
+[error] (adversarial / Test / scalafmtCheck) scalafmt: 2 files must be formatted (/Users/ktran/Downloads/cs441/ScholarChain/tests/adversarial)
+[error] Total time: 1 s, completed Nov 14, 2026, 10:08:08 PM
+EXIT=1

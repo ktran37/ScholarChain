@@ -1,0 +1,48 @@
+started 2026-11-15T02:40:07Z
+NOTE: run with SafeText rule 9 (allowedLetter/allowedMark) disabled temporarily, to show the title test fails without it; GraphStages unchanged at this point
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/rag/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/rag/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.rag.runtime.Repair09Spec[0m started
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair09Spec[0m.[91mP9-F31 scope addition: stored titles follow the letter allowlist; a small-capitals 'coauthored', Latin iota, script g or Cherokee look-alikes make the title unsafe and the work ID is written[0m [90m0.034s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair09Spec.scala:259
+258:    )
+[7m259:    assertEquals(unsafe.filter((_, t) => SafeText.title(t).isDefined).map(_._1), Vector.empty)[0m
+260:    // controls: ordinary titles stay readable
+values are not the same
+[1m=> Obtained[0m
+Vector(
+  "small capitals 'coauthored'",
+  "Latin iota in 'is'",
+  "script g",
+  "Cherokee only"
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Nil[0m
+[92m+Vector([0m
+[92m+  "small capitals 'coauthored'",[0m
+[92m+  "Latin iota in 'is'",[0m
+[92m+  "script g",[0m
+[92m+  "Cherokee only"[0m
+[92m+)[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair09Spec.$init$$$anonfun$6[0m[1m([0m[1mRepair09Spec.scala[0m:[1m259[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair09Spec[0m.[91mR08-8 scope addition: the incomplete-neighbours gap note cites the fact's evidence ID and its actual cause: the community bound, the missing memberships, or limits.maxCoauthors only when the coauthor list was cut[0m [90m0.306s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair09Spec.scala:347 The list of neighbouring communities of Randal E. Bryant (orcid:0000-0001-5024-6613) in 1996-2009 is incomplete: more communities than listed. [source: ev-community-record-06acbc500e8f2777af199f64d1f6176e; config limits.maxCoauthors]
+346:    assert(n12.contains("more communities than listed"), n12)
+[7m347:    assert(n12.contains("GraphStages.MaxNeighbourCommunities"), n12)[0m
+348:    assert(!n12.contains("limits.maxCoauthors"), n12)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair09Spec.$init$$$anonfun$7[0m[1m([0m[1mRepair09Spec.scala[0m:[1m347[0m[1m)[0m
+[32morg.scholarchain.rag.runtime.Repair09Spec[0m: finished [90m0.348s[0m
+Test run [36morg.scholarchain.rag.runtime.Repair09Spec[0m finished: [91m2 failed[0m, 0 ignored, 2 total [90m0.352s[0m
+[error] Failed: Total 2, Failed 2, Errors 0, Passed 0
+[error] Failed tests:
+[error] 	org.scholarchain.rag.runtime.Repair09Spec
+[error] (rag / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 3 s, completed Nov 14, 2026, 8:40:12 PM
+EXIT=1

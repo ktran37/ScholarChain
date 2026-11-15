@@ -1,0 +1,10 @@
+p9-repair-19 rag/Test/scalafmtOnly on scratch copies (outside the repo), started 2026-11-15T09:26:57Z
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] scalafmt: Formatting 5 Scala sources (/Users/ktran/Downloads/cs441/ScholarChain/modules/rag)...
+[info] scalafmt: Reformatted 1 Scala sources
+[success] Total time: 1 s, completed Nov 15, 2026, 3:27:00 AM
+EXIT=0

@@ -1,0 +1,101 @@
+2026-11-15T09:21:46Z
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/rag/target/scala-3.3.9/test-classes ...
+[info] done compiling
+P9 REPAIR-19 refusal 'Who are the most prolific of their coauthors between 2010 and 2029?': abstained=false globalRanking=true plan=RESEARCHER_RANKING names= unreadNote=false reason=- tasks=PLAN_QUERY+SYNTHESIZE_ANSWER
+P9 REPAIR-19 refusal 'Who among the coauthors of their group has the most papers between 2010 and 2029?': abstained=false globalRanking=true plan=RESEARCHER_RANKING names= unreadNote=false reason=- tasks=PLAN_QUERY+SYNTHESIZE_ANSWER
+P9 REPAIR-19 refusal 'Who are the top 5 of their coauthors by publication count between 1996 and 2009?': abstained=false globalRanking=true plan=RESEARCHER_RANKING names= unreadNote=false reason=- tasks=PLAN_QUERY+SYNTHESIZE_ANSWER
+P9 REPAIR-19 refusal 'Who is the most frequent of their collaborators between 1996 and 2009?': abstained=true globalRanking=false plan=SEMANTIC_EXPLANATION names= unreadNote=false reason=insufficient evidence: no semantic context matches the question tasks=PLAN_QUERY
+P9 REPAIR-19 refusal 'Who among the top 10 of their coauthors has the most distinct coauthors between 2010 and 2029?': abstained=false globalRanking=true plan=RESEARCHER_RANKING names= unreadNote=false reason=- tasks=PLAN_QUERY+SYNTHESIZE_ANSWER
+P9 REPAIR-19 refusal 'Who among the collaborators of their team published the most papers between 1996 and 2009?': abstained=false globalRanking=true plan=RESEARCHER_RANKING names= unreadNote=false reason=- tasks=PLAN_QUERY+SYNTHESIZE_ANSWER
+P9 REPAIR-19 refusal 'Who are their coauthors with the most papers between 1996 and 2009?': abstained=true globalRanking=false plan=RESEARCHER_RANKING names= unreadNote=false reason=the question refers to one particular person ('their') whom the plan does not name, so no researcher was resolved; the who/which question is about that person, not about all researchers, so it is not answered with a ranking of every researcher. Name the researcher, or give the researcher ID tasks=PLAN_QUERY
+P9 REPAIR-19 refusal 'Who among their coauthors wrote the most papers between 1996 and 2009?': abstained=true globalRanking=false plan=RESEARCHER_RANKING names= unreadNote=false reason=the question refers to one particular person ('their') whom the plan does not name, so no researcher was resolved; the who/which question is about that person, not about all researchers, so it is not answered with a ranking of every researcher. Name the researcher, or give the researcher ID tasks=PLAN_QUERY
+P9 REPAIR-19 refusal 'Who has the most joint publications with them between 2010 and 2029?': abstained=true globalRanking=false plan=RESEARCHER_RANKING names= unreadNote=false reason=the question refers to one particular person ('them') whom the plan does not name, so no researcher was resolved; the who/which question is about that person, not about all researchers, so it is not answered with a ranking of every researcher. Name the researcher, or give the researcher ID tasks=PLAN_QUERY
+P9 REPAIR-19 refusal 'Who wrote the most papers with them between 2010 and 2029?': abstained=true globalRanking=false plan=RESEARCHER_RANKING names= unreadNote=false reason=the question refers to one particular person ('them') whom the plan does not name, so no researcher was resolved; the who/which question is about that person, not about all researchers, so it is not answered with a ranking of every researcher. Name the researcher, or give the researcher ID tasks=PLAN_QUERY
+P9 REPAIR-19 control 'Who are the top 10 by their publication count between 2010 and 2029?': abstained=false globalRanking=true plan=RESEARCHER_RANKING names= unreadNote=false reason=-
+P9 REPAIR-19 control 'Who are the top 5 ranked by their publication count between 1996 and 2009?': abstained=false globalRanking=true plan=RESEARCHER_RANKING names= unreadNote=false reason=-
+P9 REPAIR-19 control 'Who among the top 10 has the most papers with their coauthors between 2010 and 2029?': abstained=false globalRanking=true plan=RESEARCHER_RANKING names= unreadNote=false reason=-
+P9 REPAIR-19 control 'Who published the most papers between 2010 and 2029 with their coauthors?': abstained=false globalRanking=true plan=RESEARCHER_RANKING names= unreadNote=false reason=-
+P9 REPAIR-19 R5-3 slot 'List the researchers that wrote with field the most papers between 2010 and 2029.': abstained=true globalRanking=false plan=RESEARCHER_RANKING names= unreadNote=false reason=identity: the planner did not read 'wrote', and no researcher in the graph matches it; the question is not a who/which question over all researchers, so it is not answered as if the word named nobody (no researcher in the graph matches the name)
+Test run [36morg.scholarchain.rag.runtime.Repair19Spec[0m started
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair19Spec[0m.[91mR5-1 (human decision 'Fix R5-1', option (b)): a plural possessive deeper in the interrogative's own phrase (copular: directly after 'of'; partitive: before the next verb) is not bound by 'who', so the ranking that names nobody abstains with the person reason; no synthesis call, never the window-wide ranking[0m [90m0.54s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair19Spec.scala:133
+132:    val bad = deeperOwnPhrase.flatMap((q, w) => refusalProblems(q, w))
+[7m133:    assertEquals(bad, Vector.empty[String])[0m
+134:  }
+values are not the same
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Nil[0m
+[92m+Vector([0m
+[92m+  "'Who are the most prolific of their coauthors between 2010 and 2029?': abstained=false globalRanking=true plan=RESEARCHER_RANKING names= unreadNote=false reason=-",[0m
+[92m+  "'Who among the coauthors of their group has the most papers between 2010 and 2029?': abstained=false globalRanking=true plan=RESEARCHER_RANKING names= unreadNote=false reason=-",[0m
+[92m+  "'Who are the top 5 of their coauthors by publication count between 1996 and 2009?': abstained=false globalRanking=true plan=RESEARCHER_RANKING names= unreadNote=false reason=-",[0m
+[92m+  "'Who is the most frequent of their collaborators between 1996 and 2009?': abstained=true globalRanking=false plan=SEMANTIC_EXPLANATION names= unreadNote=false reason=insufficient evidence: no semantic context matches the question",[0m
+[92m+  "'Who among the top 10 of their coauthors has the most distinct coauthors between 2010 and 2029?': abstained=false globalRanking=true plan=RESEARCHER_RANKING names= unreadNote=false reason=-",[0m
+[92m+  "'Who among the collaborators of their team published the most papers between 1996 and 2009?': abstained=false globalRanking=true plan=RESEARCHER_RANKING names= unreadNote=false reason=-"[0m
+[92m+)[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair19Spec.$init$$$anonfun$1[0m[1m([0m[1mRepair19Spec.scala[0m:[1m133[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair19Spec[0m.[91mrag-question-coverage/9: the partitive own phrase runs to the next verb or clause boundary, and in a copular phrase a pronoun directly after 'of' is in the own phrase; every /8 outcome that abstained still does[0m [90m0.024s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair19Spec.scala:216
+215:    }
+[7m216:    assertEquals(bad, Vector.empty[String])[0m
+217:  }
+values are not the same
+[1m=> Obtained[0m
+Vector(
+  "'Who are the most prolific of their coauthors?': want=Vector(their) got=Vector()",
+  "'Who are the most prolific of them?': want=Vector(them) got=Vector()",
+  "'Who is the one of their coauthors with the most papers?': want=Vector(their) got=Vector()",
+  "'Who are the coauthors of their coauthors?': want=Vector(their) got=Vector()",
+  "'Who among the coauthors of their group has the most papers?': want=Vector(their) got=Vector()",
+  "'Who among the top 10 of their coauthors has the most papers?': want=Vector(their) got=Vector()",
+  "'Who among the collaborators of their team published the most papers?': want=Vector(their) got=Vector()",
+  "'Who of the most prolific of them has the most papers?': want=Vector(them) got=Vector()",
+  "'Whom among the coauthors of their group should I ask?': want=Vector(their) got=Vector()"
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Nil[0m
+[92m+Vector([0m
+[92m+  "'Who are the most prolific of their coauthors?': want=Vector(their) got=Vector()",[0m
+[92m+  "'Who are the most prolific of them?': want=Vector(them) got=Vector()",[0m
+[92m+  "'Who is the one of their coauthors with the most papers?': want=Vector(their) got=Vector()",[0m
+[92m+  "'Who are the coauthors of their coauthors?': want=Vector(their) got=Vector()",[0m
+[92m+  "'Who among the coauthors of their group has the most papers?': want=Vector(their) got=Vector()",[0m
+[92m+  "'Who among the top 10 of their coauthors has the most papers?': want=Vector(their) got=Vector()",[0m
+[92m+  "'Who among the collaborators of their team published the most papers?': want=Vector(their) got=Vector()",[0m
+[92m+  "'Who of the most prolific of them has the most papers?': want=Vector(them) got=Vector()",[0m
+[92m+  "'Whom among the coauthors of their group should I ask?': want=Vector(their) got=Vector()"[0m
+[92m+)[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair19Spec.$init$$$anonfun$4[0m[1m([0m[1mRepair19Spec.scala[0m:[1m216[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair19Spec[0m.[91mR5-3 (INFO): 'wrote', 'write' and 'written' are question vocabulary, so 'List the authors that wrote the most papers ...' is answered as the window-wide ranking (N2 no longer abstains on 'wrote') and 'Who wrote the most papers ...' states no unread-words note[0m [90m0.025s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair19Spec.scala:226 'wrote' is not in Known
+225:    for (w <- Vector("wrote", "write", "written"))
+[7m226:      assert(QuestionCoverage.Known(w), s"'$w' is not in Known")[0m
+227:    assertEquals(
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair19Spec.$init$$$anonfun$5$$anonfun$1[0m[1m([0m[1mRepair19Spec.scala[0m:[1m226[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair19Spec.$init$$$anonfun$5[0m[1m([0m[1mRepair19Spec.scala[0m:[1m225[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair19Spec[0m.[91mrepair 19 versions: rag-question-coverage/9, rag-workflow/10; prompt, safe text and gap notes unchanged[0m [90m0.001s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair19Spec.scala:271
+270:  ) {
+[7m271:    assertEquals(RagVersions.Coverage, "rag-question-coverage/9")[0m
+272:    assertEquals(RagVersions.Workflow, "rag-workflow/10")
+values are not the same
+[1m=> Obtained[0m
+rag-question-coverage/8
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-rag-question-coverage/9[0m
+[92m+rag-question-coverage/8[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair19Spec.$init$$$anonfun$7[0m[1m([0m[1mRepair19Spec.scala[0m:[1m271[0m[1m)[0m
+[32morg.scholarchain.rag.runtime.Repair19Spec[0m: finished [90m0.804s[0m
+Test run [36morg.scholarchain.rag.runtime.Repair19Spec[0m finished: [91m4 failed[0m, 0 ignored, 7 total [90m0.809s[0m
+[error] Failed: Total 7, Failed 4, Errors 0, Passed 3
+[error] Failed tests:
+[error] 	org.scholarchain.rag.runtime.Repair19Spec
+[error] (rag / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 3 s, completed Nov 15, 2026, 3:21:51 AM
+EXIT=1

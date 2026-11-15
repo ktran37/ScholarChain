@@ -1,0 +1,31 @@
+# rag Repair01Spec: the two tests added after the first before-run (P9-F12 output budget, P9-F15), run with their fix temporarily reverted (synthesisOutputTokens 6000; empty-context guard disabled). 2026-11-14T21:33:34Z
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 2 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/rag/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/rag/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.rag.runtime.Repair01Spec[0m started
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair01Spec[0m.[91mP9-F12: the output budget holds a 20-entry bridge ranking with its metric and bridge claims[0m [90m0.559s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair01Spec.scala:250 Some(synthesis: no valid output after 3 attempts)
+249:      )
+[7m250:    assert(!o.abstained, o.abstentionReason.toString)[0m
+251:    assertEquals(ranking(o).get.entries.size, 20)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair01Spec.$init$$$anonfun$6[0m[1m([0m[1mRepair01Spec.scala[0m:[1m250[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair01Spec[0m.[91mP9-F15: a context budget that fits no evidence item abstains without a synthesis call[0m [90m0.044s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair01Spec.scala:400 Some(no claim of the answer is supported by the evidence bundle)
+399:    assert(o.abstained, o.response.answer.summary)
+[7m400:    assert(o.abstentionReason.exists(_.contains("context budget")), o.abstentionReason.toString)[0m
+401:    assert(!m.requests.exists(_.task == ModelTask.SYNTHESIZE_ANSWER))
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair01Spec.$init$$$anonfun$12[0m[1m([0m[1mRepair01Spec.scala[0m:[1m400[0m[1m)[0m
+[32morg.scholarchain.rag.runtime.Repair01Spec[0m: finished [90m0.61s[0m
+Test run [36morg.scholarchain.rag.runtime.Repair01Spec[0m finished: [91m2 failed[0m, 0 ignored, 2 total [90m0.615s[0m
+[error] Failed: Total 2, Failed 2, Errors 0, Passed 0
+[error] Failed tests:
+[error] 	org.scholarchain.rag.runtime.Repair01Spec
+[error] (rag / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 4 s, completed Nov 14, 2026, 3:33:40 PM
+EXIT=1

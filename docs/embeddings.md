@@ -1304,15 +1304,17 @@ Review status:
 
 - **Round 1 (code and build) is done.** P8-WO-05 round 1 reviewed the Phase 8 code and build: "**Verdict:
   APPROVE**". Its findings 1 to 10 are LOW or INFO, and they are recorded here as conditions (section 15) ([rv1]).
-- **This document's review is pending.** Round 2 (docs) asked for changes ([rv2]). This revision applies them, and
-  a code-reviewer re-review of the changed lines is pending.
+- **This document's review is done.** Round 2 (docs) asked for changes ([rv2]). This revision applies them. Round 3,
+  the code-reviewer re-review of the changed lines, returned "**Verdict: APPROVE**": "All 11 round-2 findings are
+  resolved" ([round 3](agent-runs/phase-08/reviews/round-03-p8-wo-05-docs-code-reviewer.md); recorded in the
+  [Phase 8 human gate](agent-runs/phase-08/human-gate.md), "docs review round 3 APPROVE").
 
 The human decides the gate ([assign]). The rows below follow round 1's gate table ([rv1] item 7) and carry its
 caveats.
 
 | Gate item ([prompt]) | Status | Evidence | Open |
 |---|---|---|---|
-| The same vector key cannot silently refer to different text | **Met with local evidence** | Storage: DUPLICATE_VECTOR_KEY within an input; EXISTING_VECTOR_CONFLICT against a stored vector, never replaced; 10 same-key-other-text lines rejected on the synthetic run ([storage] section 7.7; [ev]). Cross-module: G1a to G1e and G3d PASS through the real loader (section 14.1) | docs re-review |
+| The same vector key cannot silently refer to different text | **Met with local evidence** | Storage: DUPLICATE_VECTOR_KEY within an input; EXISTING_VECTOR_CONFLICT against a stored vector, never replaced; 10 same-key-other-text lines rejected on the synthetic run ([storage] section 7.7; [ev]). Cross-module: G1a to G1e and G3d PASS through the real loader (section 14.1) | none (docs re-review done: round 3 APPROVE) |
 | The embedding model version is stored | **Met with local evidence** | `embeddingModel` metadata on every vector and the model in the reuse key ([vi]; [storage] sections 7.2, 7.6). Cross-module: G2a to G2e PASS; G2d also shows that no reuse object crosses models (section 14.1). **Caveat: round 1 finding 3.** Only the model ID is stored, not the registry entry version (for example `titan-embed-text-v2:0/1024/cosine/l2-unit/1`), so an output-changing adapter parameter under the same model ID would go undetected (section 11) | the finding 3 condition before the Bedrock adapter |
 | Source text or generated profile content can be fetched from the vector result through its ordinary S3 pointer | **Met with local evidence** | G3a: 368/368 documents fetched through `textRef` with matching key, hash, summary and template; G3b: 368 queries, every hit admitted; G3c to G3i: tampering rejected, with the DOCUMENT_INVALID label fixed by repair 02 (sections 12, 14). Against in-memory fakes only, not real S3 ([rv1] item 7) | an AWS S3 read is NOT RUN |
 | Retrieval smoke tests pass | **Met with local evidence** | rag `RetrievalSmokeSpec` 16/16 ([v04] line 1246; section 13); through the real loader G4a to G4g PASS, with rag's baselines reproduced exactly (section 14.1). Lexical local embedder, not Titan: the results do not predict Titan quality | none locally; Titan quality not measured |
@@ -1330,7 +1332,8 @@ Other conditions for the human gate, from the reports:
   template-version decision of repair 02 is accepted, with the template freeze condition (section 8; [rv1]
   finding 10). Round 1 does not name the round 11 N4 judgment, but it verified that STARTED is written before
   any embedding and that a resume skips COMPLETED batches ([rv1] "What I verified" item 1; [storage] section 7.1).
-- The docs re-review of this revision (after round 2, [rv2]) is pending.
+- The docs re-review of this revision (after round 2, [rv2]) is done: round 3 returned APPROVE
+  ([round 3](agent-runs/phase-08/reviews/round-03-p8-wo-05-docs-code-reviewer.md)).
 - The round 1 conditions in section 15 stay open for the Bedrock adapter, Phase 9 and Phase 12.
 - A later rag-engineer work order for the `Chunker.normalize` follow-up (section 10).
 

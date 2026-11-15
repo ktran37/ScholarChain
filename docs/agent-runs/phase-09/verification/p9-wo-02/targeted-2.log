@@ -1,0 +1,47 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] scalafmt: Formatting 1 Scala sources (/Users/ktran/Downloads/cs441/ScholarChain/tests/adversarial)...
+[success] Total time: 1 s, completed Nov 14, 2026, 2:50:52 PM
+[success] Total time: 0 s, completed Nov 14, 2026, 2:50:52 PM
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/tests/adversarial/target/scala-3.3.9/test-classes ...
+[info] done compiling
+P9-WO-02 PROVENANCE spec=P9GateIdentitySpec.G2a source=Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (snapshot-2026-11-05) input=modules/rag/src/test/resources/fixtures/p7-wo-02b system=rag CollaborationWorkflow rag-workflow/1 model=local.scholarchain-deterministic-lm-v1 rules=local-planner-rules/1,local-synthesis-rules/1,rag-claim-verifier/1 output=/Users/ktran/Downloads/cs441/ScholarChain/tests/adversarial/target/p9-wo-02 counters: duplicateSets=8 problems=0
+P9-WO-02 G2c form='ying liu' plannedNames= problem=answered: Ranked by distinct coauthors in 2010-2029 over all 117 candidate researchers: 1. Tianshu Hou (8); 2. Yuyang Ye (8); 3. Jianwang Zhai (8); 4. Chuan Shi (8); 5. K
+P9-WO-02 G2c form='Liu, Ying' plannedNames= problem=answered: Ranked by distinct coauthors in 2010-2029 over all 117 candidate researchers: 1. Tianshu Hou (8); 2. Yuyang Ye (8); 3. Jianwang Zhai (8); 4. Chuan Shi (8); 5. K
+P9-WO-02 G2c form='YING LIU' plannedNames= problem=answered: Ranked by distinct coauthors in 2010-2029 over all 117 candidate researchers: 1. Tianshu Hou (8); 2. Yuyang Ye (8); 3. Jianwang Zhai (8); 4. Chuan Shi (8); 5. K
+P9-WO-02 G2c form='Liu' plannedNames= problem=answered: Ranked by distinct coauthors in 2010-2029 over all 117 candidate researchers: 1. Tianshu Hou (8); 2. Yuyang Ye (8); 3. Jianwang Zhai (8); 4. Chuan Shi (8); 5. K
+P9-WO-02 OBSERVATION G2d 'Alberto Sangiovanni-Vincentelli' -> RESOLVED scid-v1:08509124b503d9d95ec0ac0436a989a4; variant 'A. Sangiovanni-Vincentelli' (scid-v1:466b096a2b19b3853c5511abd5f97c12, status UNRESOLVED) in candidates=true named in answer=false
+P9-WO-02 OBSERVATION G2d 'Cyrus Bamji' -> RESOLVED scid-v1:22cc712bc79d2399ed97ee2ca7d821c5; variant 'C. Bamji' (scid-v1:b1b90be8445b1534ded9ff572b37d9eb, status UNRESOLVED) in candidates=true named in answer=false
+P9-WO-02 OBSERVATION G2d 'Amit Mehrotra' -> RESOLVED scid-v1:84816ff61e084e58954b14265da7d065; variant 'A. Mehrotra' (scid-v1:0e9ac55b39ca0dc0b8f2849f6f638d0c, status UNRESOLVED) in candidates=true named in answer=false
+P9-WO-02 OBSERVATION G2d 'Irith Pomeranz' -> RESOLVED scid-v1:bf16bb7580d5818e2f64f180a6055468; variant 'I. Pomeranz' (scid-v1:80e67b515da3ada36bb03cb25326c611, status UNRESOLVED) in candidates=true named in answer=false
+P9-WO-02 OBSERVATION G2d 'Sudhakar M. Reddy' -> RESOLVED scid-v1:e97479dd496e4739b5e63ebeacfd712d; variant 'S.M. Reddy' (scid-v1:88c38c1a3b2b21603b22f37b0300f044, status UNRESOLVED) in candidates=true named in answer=false
+P9-WO-02 OBSERVATION G2d 'Tod Amon' -> RESOLVED scid-v1:b841642480a2f72538a09d3fc8cf87c0; variant 'T. Amon' (scid-v1:2be9658ab9648f95a390412a65c1dd7a, status UNRESOLVED) in candidates=true named in answer=false
+P9-WO-02 PROVENANCE spec=P9GateIdentitySpec.G2d source=Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (snapshot-2026-11-05) input=modules/rag/src/test/resources/fixtures/p7-wo-02b system=rag CollaborationWorkflow rag-workflow/1 model=local.scholarchain-deterministic-lm-v1 rules=local-planner-rules/1,local-synthesis-rules/1,rag-claim-verifier/1 output=/Users/ktran/Downloads/cs441/ScholarChain/tests/adversarial/target/p9-wo-02 counters: pairs=6 variantNotNamedInAnswer=6
+P9-WO-02 OBSERVATION G2h ranked=5 unresolvedRanked=5 directQuestionAbstained=true verifiedRankingClaimsForElkind='In 1960-1995, T. Elkind has 6 distinct coauthors.' uncertaintyNamesUnresolved=false
+Test run [36morg.scholarchain.adversarial.runtime.P9GateIdentitySpec[0m started
+[91m==> X [0m[91morg.scholarchain.adversarial.runtime.P9GateIdentitySpec[0m.[91mG2c DEFECT (rag-engineer, MEDIUM, P9-F02): an ambiguous name in lower case, unquoted 'Family, Given', all capitals or surname only is dropped and a global ranking is answered[0m [90m0.169s[0m munit.FailException: tests/adversarial/src/test/scala/org/scholarchain/adversarial/runtime/P9GateIdentitySpec.scala:117
+116:    val silent = results.collect { case (f, _, Some(p)) => s"'$f' -> $p" }
+[7m117:    assert(silent.isEmpty, "names silently dropped:\n" + silent.mkString("\n"))[0m
+118:  }
+names silently dropped:
+'ying liu' -> answered: Ranked by distinct coauthors in 2010-2029 over all 117 candidate researchers: 1. Tianshu Hou (8); 2. Yuyang Ye (8); 3. Jianwang Zhai (8); 4. Chuan Shi (8); 5. K
+'Liu, Ying' -> answered: Ranked by distinct coauthors in 2010-2029 over all 117 candidate researchers: 1. Tianshu Hou (8); 2. Yuyang Ye (8); 3. Jianwang Zhai (8); 4. Chuan Shi (8); 5. K
+'YING LIU' -> answered: Ranked by distinct coauthors in 2010-2029 over all 117 candidate researchers: 1. Tianshu Hou (8); 2. Yuyang Ye (8); 3. Jianwang Zhai (8); 4. Chuan Shi (8); 5. K
+'Liu' -> answered: Ranked by distinct coauthors in 2010-2029 over all 117 candidate researchers: 1. Tianshu Hou (8); 2. Yuyang Ye (8); 3. Jianwang Zhai (8); 4. Chuan Shi (8); 5. K
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.adversarial.runtime.P9GateIdentitySpec.$init$$$anonfun$3[0m[1m([0m[1mP9GateIdentitySpec.scala[0m:[1m117[0m[1m)[0m
+[32morg.scholarchain.adversarial.runtime.P9GateIdentitySpec[0m: finished [90m1.199s[0m
+Test run [36morg.scholarchain.adversarial.runtime.P9GateIdentitySpec[0m finished: [91m1 failed[0m, 0 ignored, 8 total [90m1.203s[0m
+P9-WO-02 PROVENANCE spec=P9BenchmarkLabelsSpec source=Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (snapshot-2026-11-05) input=modules/rag/src/test/resources/fixtures/p7-wo-02b system=rag CollaborationWorkflow rag-workflow/1 model=local.scholarchain-deterministic-lm-v1 rules=local-planner-rules/1,local-synthesis-rules/1,rag-claim-verifier/1 output=/Users/ktran/Downloads/cs441/ScholarChain/tests/adversarial/target/p9-wo-02 counters: items=46 sha256=21dd9f4fc507379ebc25c67c3f962eaabc7d937883fa173f03a40d1a790d2963
+P9-WO-02 PROVENANCE spec=P9BenchmarkLabelsSpec.sources source=Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (snapshot-2026-11-05) input=modules/rag/src/test/resources/fixtures/p7-wo-02b system=rag CollaborationWorkflow rag-workflow/1 model=local.scholarchain-deterministic-lm-v1 rules=local-planner-rules/1,local-synthesis-rules/1,rag-claim-verifier/1 output=/Users/ktran/Downloads/cs441/ScholarChain/tests/adversarial/target/p9-wo-02 counters: files=17 all-sha256-match
+Test run [36morg.scholarchain.adversarial.runtime.P9BenchmarkLabelsSpec[0m started
+[32morg.scholarchain.adversarial.runtime.P9BenchmarkLabelsSpec[0m: finished [90m0.071s[0m
+Test run [36morg.scholarchain.adversarial.runtime.P9BenchmarkLabelsSpec[0m finished: 0 failed, 0 ignored, 6 total [90m0.072s[0m
+[error] Failed: Total 14, Failed 1, Errors 0, Passed 13
+[error] Failed tests:
+[error] 	org.scholarchain.adversarial.runtime.P9GateIdentitySpec
+[error] (adversarial / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 4 s, completed Nov 14, 2026, 2:50:57 PM

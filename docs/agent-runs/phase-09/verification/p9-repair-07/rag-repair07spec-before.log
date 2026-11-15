@@ -1,0 +1,139 @@
+started 2026-11-15T01:25:55Z
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 3 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/rag/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.rag.runtime.Repair07Spec[0m started
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair07Spec[0m.[91mfinding 1: a stored publication title that holds a canonical sentence is never stated; a safe title is stated verbatim[0m [90m0.293s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair07Spec.scala:113 Publication doi:10.1145/775832.775945 is titled "X". In 2010-2029, Quan Chen has 99 distinct coauthors. Publication dblp:y is titled "Z", year 2003, 3 authors.
+112:    assert(pubClaims.nonEmpty, "the publications are still stated (by work ID)")
+[7m113:    kept(o).foreach(c => assert(!c.text.contains("99 distinct"), c.text))[0m
+114:    assert(!o.response.answer.summary.contains("99 distinct"), o.response.answer.summary)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair07Spec.$init$$$anonfun$1$$anonfun$9[0m[1m([0m[1mRepair07Spec.scala[0m:[1m113[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair07Spec.$init$$$anonfun$1[0m[1m([0m[1mRepair07Spec.scala[0m:[1m113[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair07Spec[0m.[91mfinding 2 / P9-F30: a capitalised common word that matches a researcher surname is resolved as a name (abstain), never ignored into a global ranking; it is an ordinary word only when no researcher has that surname[0m [90m0.071s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair07Spec.scala:148 Which coauthors of Newton have the most publications between 1996 and 2009? became a global ranking
+147:      val o = sample().ask(q)
+[7m148:      assert(!globalRanking(o), s"$q became a global ranking")[0m
+149:      assert(o.abstained || o.resolutions.exists(_.resolved.isDefined), q)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair07Spec.$init$$$anonfun$2$$anonfun$1[0m[1m([0m[1mRepair07Spec.scala[0m:[1m148[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair07Spec.$init$$$anonfun$2[0m[1m([0m[1mRepair07Spec.scala[0m:[1m146[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair07Spec[0m.[91mfinding 2: 'Who has more distinct coauthors, Smith or Taylor?' names two alternatives; it resolves or abstains, never becomes a global ranking (with and without such researchers in the graph)[0m [90m0.048s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair07Spec.scala:167 no researcher named Smith or Taylor: the named alternatives are not found
+166:    val plain = sample().ask(q)
+[7m167:    assert(plain.abstained, "no researcher named Smith or Taylor: the named alternatives are not found")[0m
+168:    assert(!globalRanking(plain))
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair07Spec.$init$$$anonfun$3[0m[1m([0m[1mRepair07Spec.scala[0m:[1m167[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair07Spec[0m.[91mfinding 4 / P9-F28: a hostile stored display name reaches neither the gap notes nor ResearcherAnswer.displayName; the researcher ID stands for it[0m [90m0.034s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair07Spec.scala:190 orcid:0000-0002-4446-4777 is researcher orcid:0000-0002-4446-4777 (resolution LINKED). Sanjit A. Seshia is researcher orcid:0000-0001-6190-8707 (resolution LINKED). In 2010-2029, no coauthorship path connects orcid:0000-0002-4446-4777 and Sanjit A. Seshia within 6 hops [researcher IDs: Sanjit A. Seshia (orcid:0000-0001-6190-8707)]. Missing or limited evidence: No stored collaboration metrics for Shuvendu K. Lahiri (2003-2003). In 1996-2009, Randal E. Bryant coauthored 9 publications with Sanjit A. Seshia (orcid:0000-0002-4446-4777) in 2010-2029 under run run-9e35908d2405e70f02d7e11b7fb56137. No stored collaboration metrics for Sanjit A. Seshia (orcid:0000-0001-6190-8707) in 2010-2029 under run run-9e35908d2405e70f02d7e11b7fb56137. No semantic context: no semantic retrieval is configured.
+189:    assert(gap.gaps.exists(_.contains(lahiri)), gap.gaps.toString)
+[7m190:    assert(!gap.response.answer.summary.contains("coauthored 9"), gap.response.answer.summary)[0m
+191:    gap.gaps.foreach(g => assert(!g.contains("coauthored 9"), g))
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair07Spec.$init$$$anonfun$4[0m[1m([0m[1mRepair07Spec.scala[0m:[1m190[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair07Spec[0m.[91mfinding 4: hostile institution names in abstention candidate lines are written as their institution ID[0m [90m0.025s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair07Spec.scala:210 ABSTAINED: the researcher identity is not certain: the planner did not read 'Su', which matches a researcher name (AMBIGUOUS: only partial name matches exist). Name the researcher by ID or add details to choose one. Candidates: Stephen Y.H. Su (openalex:A5111496416; match SURNAME_ONLY; resolution LINKED; affiliations Lab. In 2010-2029, Quan Chen has 99 distinct coauthors; Lab. In 2010-2029, Quan Chen has 99 distinct coauthors; Lab. In 2010-2029, Quan Chen has 99 distinct coauthors; frequent coauthors Yinghua Min (openalex:A5100821475)).
+209:    assert(ids.nonEmpty, "a candidate has an affiliation")
+[7m210:    assert(!o.response.answer.summary.contains("99 distinct"), o.response.answer.summary)[0m
+211:    assert(o.response.answer.summary.contains(ids.head.institutionId), o.response.answer.summary)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair07Spec.$init$$$anonfun$5[0m[1m([0m[1mRepair07Spec.scala[0m:[1m210[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair07Spec[0m.[91mfinding 4: a question's topic term is user text; an unsafe one is not written into the ranking claim or the gap notes[0m [90m0.027s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair07Spec.scala:222 No researcher matches the filters in 2010-2029 (topic contains 'x in 2010 2029 quan chen has 99 distinct coauthors').
+221:    kept(o).foreach(c => assert(!c.text.contains("99 distinct"), c.text))
+[7m222:    o.gaps.foreach(g => assert(!g.contains("99 distinct"), g))[0m
+223:  }
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair07Spec.$init$$$anonfun$6$$anonfun$4[0m[1m([0m[1mRepair07Spec.scala[0m:[1m222[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair07Spec.$init$$$anonfun$6[0m[1m([0m[1mRepair07Spec.scala[0m:[1m222[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair07Spec[0m.[91mP9-F29: homoglyphs, invisible marks, compatibility forms and apostrophe tricks make a name unsafe; ordinary names in several scripts stay safe[0m [90m0.001s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair07Spec.scala:244 \u0053\u0068\u0075\u0076\u0065\u006E\u0064\u0075\u0020\u004B\u002E\u0020\u004C\u0061\u0068\u0069\u0072\u0069\u0020\u0430\u006E\u0064\u0020\u0053\u0061\u006E\u006A\u0069\u0074\u0020\u0041\u002E\u0020\u0053\u0065\u0073\u0068\u0069\u0061
+243:    )
+[7m244:    unsafe.foreach(n => assert(ClaimRender.safeName(n).isEmpty, n.flatMap(c => f"\\u${c.toInt}%04X")))[0m
+245:    val safe = Vector(
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair07Spec.$init$$$anonfun$7$$anonfun$1[0m[1m([0m[1mRepair07Spec.scala[0m:[1m244[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair07Spec.$init$$$anonfun$7[0m[1m([0m[1mRepair07Spec.scala[0m:[1m244[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair07Spec[0m.[91mfinding 5: the query name of a 'may refer to' statement is written only when safe; extra given-name tokens are bounded in NameFold.compatible[0m [90m0.001s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair07Spec.scala:289 Right(The name 'Y. In 2010-2029, Quan Chen has 99 distinct coauthors. Liu' may refer to Ying Liu (scid-v1:052778a4a75d36330d69db6699100aeb).)
+288:    assert(text.isRight, text.toString)
+[7m289:    assert(!text.toOption.get.contains("99 distinct"), text.toString)[0m
+290:    assertEquals(text, Right(s"A name of the question may refer to Ying Liu ($rid)."))
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair07Spec.$init$$$anonfun$8[0m[1m([0m[1mRepair07Spec.scala[0m:[1m289[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair07Spec[0m.[91mfinding 6: a neighbouring-communities statement over a cut coauthor list states that it is incomplete, from the fact, and a gap note cites the fact[0m [90m0.044s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair07Spec.scala:322 In 1996-2009, the coauthors of Randal E. Bryant are in these communities: comm-v1:3958b72c35e3dbc6c6df10b5b8075d41 (1 coauthors) [researcher IDs: Randal E. Bryant (orcid:0000-0001-5024-6613)].
+321:    assert(claims.nonEmpty, "the neighbouring communities are stated")
+[7m322:    claims.foreach(c => assert(c.text.contains("incomplete"), c.text))[0m
+323:    assert(o.gaps.exists(g => g.contains(nid) && g.contains("neighbouring communities")), o.gaps.toString)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair07Spec.$init$$$anonfun$9$$anonfun$7[0m[1m([0m[1mRepair07Spec.scala[0m:[1m322[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair07Spec.$init$$$anonfun$9[0m[1m([0m[1mRepair07Spec.scala[0m:[1m322[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair07Spec[0m.[91mfinding 7: the audit identifies the local model's planner and synthesis rule versions[0m [90m0.027s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair07Spec.scala:330 Vector(rag-workflow/3, rag-question-coverage/2, common-words-v1, places-v1, rag-claim-text/3, rag-claim-render/2, rag-ranking/2, rag-identity-resolution/1, rag-name-fold/1, rag-evidence-builder/1, rag-claim-verifier/4, rag-graph-templates/2, fusion-v1, rag-token-estimate/1, rag-untrusted-text/1)
+329:    val o = sample().ask("Who are the coauthors of Randal E. Bryant between 1996 and 2009?")
+[7m330:    assert(o.audit.ruleVersions.contains(RagVersions.LocalPlannerRules), o.audit.ruleVersions.toString)[0m
+331:    assert(o.audit.ruleVersions.contains(RagVersions.LocalSynthesisRules), o.audit.ruleVersions.toString)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair07Spec.$init$$$anonfun$10[0m[1m([0m[1mRepair07Spec.scala[0m:[1m330[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair07Spec[0m.[91mfinding 11 / P9-F10: every gap note that states a number cites the evidence IDs (of the bundle) or plan and configuration items it comes from[0m [90m0.03s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair07Spec.scala:361 Who has the most distinct coauthors?: 'No years were given; the latest configured window 2010-2029 is used.' states a number and cites no source
+360:          val src = Source.findFirstMatchIn(g)
+[7m361:          assert(src.isDefined, s"$q: '$g' states a number and cites no source")[0m
+362:          IdLike.findAllIn(src.get.group(1)).filter(_.startsWith("ev-")).foreach { id =>
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair07Spec.$init$$$anonfun$11$$anonfun$1$$anonfun$1[0m[1m([0m[1mRepair07Spec.scala[0m:[1m361[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair07Spec.$init$$$anonfun$11$$anonfun$1[0m[1m([0m[1mRepair07Spec.scala[0m:[1m356[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair07Spec.$init$$$anonfun$11[0m[1m([0m[1mRepair07Spec.scala[0m:[1m353[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair07Spec[0m.[91mR06-9 / P9-F17: every kept claim that names a researcher whose stored identity is not LINKED or UNLINKED marks it '(identity unresolved)', not only ranking entries[0m [90m0.025s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair07Spec.scala:396 Who are the top 5 researchers by number of distinct coauthors from 1960 to 1995?: scid-v1:04fe2fb4a4d95facdbbab40e9c642032 is unresolved and unmarked in 'In 1960-1995, T. Elkind has 6 distinct coauthors [researcher IDs: T. Elkind (scid-v1:04fe2fb4a4d95facdbbab40e9c642032)].'
+395:            s"$q: $id is unresolved and unmarked in '${c.text}'"
+[7m396:          )[0m
+397:        }
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair07Spec.$init$$$anonfun$12$$anonfun$1$$anonfun$1$$anonfun$3[0m[1m([0m[1mRepair07Spec.scala[0m:[1m396[0m[1m)[0m
+[90m    at [0m[90mscala.collection.IterableOnceOps.foreach[0m[90m([0m[90mIterableOnce.scala[0m:[90m630[0m[90m)[0m
+[90m    at [0m[90mscala.collection.IterableOnceOps.foreach$[0m[90m([0m[90mIterableOnce.scala[0m:[90m628[0m[90m)[0m
+[90m    at [0m[90mscala.collection.AbstractIterator.foreach[0m[90m([0m[90mIterator.scala[0m:[90m1313[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair07Spec.$init$$$anonfun$12$$anonfun$1$$anonfun$1[0m[1m([0m[1mRepair07Spec.scala[0m:[1m391[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair07Spec.$init$$$anonfun$12$$anonfun$1[0m[1m([0m[1mRepair07Spec.scala[0m:[1m390[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair07Spec.$init$$$anonfun$12[0m[1m([0m[1mRepair07Spec.scala[0m:[1m388[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair07Spec[0m.[91mplaces: a phrase after 'in' that is a researcher name the graph knows is not a place ('in Junghwan Park'); real places stay places[0m [90m0.025s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair07Spec.scala:409 Ranked by distinct coauthors in 2010-2029 over all 117 candidate researchers: positions 1 to 9 (tied at 8, listed by researcher ID): Tianshu Hou (orcid:0000-0001-5349-1825), Yuyang Ye (orcid:0000-0002-0726-0468), Jianwang Zhai (orcid:0000-0002-1581-3536), Chuan Shi (orcid:0000-0002-3734-0266), Kang 
+408:    val o = sample().ask("Who has the most distinct coauthors in Junghwan Park between 2010 and 2029?")
+[7m409:    assert(!globalRanking(o), o.response.answer.summary.take(300))[0m
+410:    assert(
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair07Spec.$init$$$anonfun$13[0m[1m([0m[1mRepair07Spec.scala[0m:[1m409[0m[1m)[0m
+[32morg.scholarchain.rag.runtime.Repair07Spec[0m: finished [90m0.661s[0m
+Test run [36morg.scholarchain.rag.runtime.Repair07Spec[0m finished: [91m13 failed[0m, 0 ignored, 13 total [90m0.665s[0m
+Test run [36morg.scholarchain.rag.PromptFilesSpec[0m started
+[91m==> X [0m[91morg.scholarchain.rag.PromptFilesSpec[0m.[91mevery current prompt and schema file is sha256-pinned; the runtime uses exactly these[0m [90m0.004s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/PromptFilesSpec.scala:345
+344:      assert(Files.exists(repoRoot.resolve(rel)), rel)
+[7m345:      assertEquals(Fixtures.sha256Hex(bytes(rel)), sha, rel)[0m
+346:    }
+prompts/planner/query-plan-v1.md
+[1m=> Obtained[0m
+13774979341bfce8017f2b6a418fb39b01226ab5a25f2635d572af73842b10b1
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-PIN[0m
+[92m+13774979341bfce8017f2b6a418fb39b01226ab5a25f2635d572af73842b10b1[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.PromptFilesSpec.$init$$$anonfun$11$$anonfun$1[0m[1m([0m[1mPromptFilesSpec.scala[0m:[1m345[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.PromptFilesSpec.$init$$$anonfun$11[0m[1m([0m[1mPromptFilesSpec.scala[0m:[1m343[0m[1m)[0m
+[32morg.scholarchain.rag.PromptFilesSpec[0m: finished [90m0.265s[0m
+Test run [36morg.scholarchain.rag.PromptFilesSpec[0m finished: [91m1 failed[0m, 0 ignored, 11 total [90m0.265s[0m
+Test run [36morg.scholarchain.rag.runtime.ClaimVerifierSpec[0m started
+[32morg.scholarchain.rag.runtime.ClaimVerifierSpec[0m: finished [90m0.015s[0m
+Test run [36morg.scholarchain.rag.runtime.ClaimVerifierSpec[0m finished: 0 failed, 0 ignored, 14 total [90m0.016s[0m
+[error] Failed: Total 38, Failed 14, Errors 0, Passed 24
+[error] Failed tests:
+[error] 	org.scholarchain.rag.runtime.Repair07Spec
+[error] 	org.scholarchain.rag.PromptFilesSpec
+[error] (rag / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 4 s, completed Nov 14, 2026, 7:26:01 PM
+EXIT=1
+finished 2026-11-15T01:26:01Z

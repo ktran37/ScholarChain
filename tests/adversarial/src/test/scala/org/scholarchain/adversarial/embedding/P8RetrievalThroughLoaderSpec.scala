@@ -260,8 +260,9 @@ class P8RetrievalThroughLoaderSpec extends FunSuite {
   ) {
     val r = retriever(f0)
     val p0 = of(SummaryKind.RESEARCHER_PROFILE).head
-    val across = r.retrieve(
+    val across = r.retrieveInRun(
       "Researcher profile",
+      TestKit.RunId,
       VectorIndexes.ids,
       5,
       Some(eqStr("researcherId", p0.subjectIds.head))
@@ -273,8 +274,9 @@ class P8RetrievalThroughLoaderSpec extends FunSuite {
     )
     of(SummaryKind.RESEARCHER_PROFILE).take(40).foreach { p =>
       val ctx = r
-        .retrieve(
+        .retrieveInRun(
           s"Researcher profile: ${fact(p, "displayName")}.",
+          TestKit.RunId,
           Vector(ResearcherProfile, CollaborationCommunity),
           5,
           Some(eqStr("researcherId", p.subjectIds.head))

@@ -72,7 +72,9 @@ class P8FetchAdmissionSpec extends FunSuite {
     val r = retriever(f)
     var hits = 0
     summaries.foreach { s =>
-      val ctx = r.retrieve(textOf(s), Vector(indexOf(s)), 3).fold(e => fail(e), identity)
+      val ctx = r
+        .retrieveInRun(textOf(s), TestKit.RunId, Vector(indexOf(s)), 3)
+        .fold(e => fail(e), identity)
       assertEquals(ctx.rejected, Vector.empty, s.summaryId)
       assert(SemanticContext.write(ctx).isRight, s.summaryId)
       val top = ctx.hits.head
@@ -107,8 +109,9 @@ class P8FetchAdmissionSpec extends FunSuite {
   private def verdict(f: TestKit.Fakes, p: SemanticSummary): Option[(String, String)] = {
     val researcher = p.subjectIds.head
     val ctx = retriever(f)
-      .retrieve(
+      .retrieveInRun(
         textOf(p),
+        TestKit.RunId,
         Vector(VectorIndexes.ResearcherProfile),
         10,
         Some(eqStr("researcherId", researcher))
@@ -233,7 +236,12 @@ class P8FetchAdmissionSpec extends FunSuite {
     assertEquals(vectors(f).size, 368)
     assert(vectors(f).forall((_, v) => str(v.metadata, "schemaVersion") == "semantic-summary-v1"))
     val ctx = retriever(f)
-      .retrieve("Researcher Paolo Rech publications coauthors", VectorIndexes.ids, 10)
+      .retrieveInRun(
+        "Researcher Paolo Rech publications coauthors",
+        TestKit.RunId,
+        VectorIndexes.ids,
+        10
+      )
       .fold(e => fail(e), identity)
     assertEquals(ctx.hits, Vector.empty)
     assert(ctx.rejected.nonEmpty)
@@ -243,7 +251,12 @@ class P8FetchAdmissionSpec extends FunSuite {
     val r2 = load(g, local, spark)
     assertEquals(r2.status, RunStatus.COMPLETED, r2.toString)
     val ctx2 = retriever(g)
-      .retrieve("Researcher Paolo Rech publications coauthors", VectorIndexes.ids, 10)
+      .retrieveInRun(
+        "Researcher Paolo Rech publications coauthors",
+        TestKit.RunId,
+        VectorIndexes.ids,
+        10
+      )
       .fold(e => fail(e), identity)
     assertEquals(ctx2.hits, Vector.empty)
     assert(ctx2.rejected.forall(_.reason == "TEMPLATE_UNSUPPORTED"), ctx2.rejected.toString)

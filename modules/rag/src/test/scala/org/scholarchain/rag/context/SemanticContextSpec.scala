@@ -47,7 +47,9 @@ class SemanticContextSpec extends FunSuite {
       limits: SemanticContextLimits = SemanticContextLimits.Default,
       filter: Option[MetadataFilter] = None
   ): SemanticContext =
-    retriever(l).retrieve(q, VectorIndexes.ids, 10, filter, limits).fold(e => fail(e), identity)
+    retriever(l)
+      .retrieveInRun(q, Fixtures.Run, VectorIndexes.ids, 10, filter, limits)
+      .fold(e => fail(e), identity)
 
   /** True when `value` occurs in `text` with no letter, digit or `.` directly around it. */
   private def wholeToken(text: String, value: String): Boolean = {
@@ -59,9 +61,10 @@ class SemanticContextSpec extends FunSuite {
       .exists(i => free(i - 1) && free(i + value.length))
   }
 
-  test("the context is valid rag-semantic-context-v1 JSON and round-trips through Contracts") {
+  test("the context is valid rag-semantic-context-v2 JSON and round-trips through Contracts") {
     val c = context(loaded())
-    assertEquals(c.schemaVersion, "rag-semantic-context-v1")
+    assertEquals(c.schemaVersion, "rag-semantic-context-v2")
+    assertEquals(c.runId, Fixtures.Run)
     assertEquals(c.authority, "SEMANTIC_ONLY")
     assertEquals(c.embeddingModel, EmbeddingModels.LocalHashId)
     assertEquals(c.hits.size, all.size)
@@ -164,9 +167,11 @@ class SemanticContextSpec extends FunSuite {
     assertEquals(small.hits.size + small.omittedHits, all.size)
     assert(SemanticContext.write(small).toOption.get.getBytes("UTF-8").length <= 2048)
     assert(
-      SemanticContextBuilder.build("m", Vector.empty, SemanticContextLimits(0, 280, 4096, 1)).isLeft
+      SemanticContextBuilder
+        .build("m", Fixtures.Run, Vector.empty, SemanticContextLimits(0, 280, 4096, 1))
+        .isLeft
     )
-    assert(SemanticContextBuilder.build(" ", Vector.empty).isLeft)
+    assert(SemanticContextBuilder.build(" ", Fixtures.Run, Vector.empty).isLeft)
   }
 
   test("excerpt: whole text when short; else a prefix at a space with ..., never in a pair") {
@@ -202,7 +207,10 @@ class SemanticContextSpec extends FunSuite {
   private def reasons(c: SemanticContext) = c.rejected.map(_.reason)
 
   private def build(cs: Candidate*) =
-    SemanticContextBuilder.build(EmbeddingModels.LocalHashId, cs.toVector).toOption.get
+    SemanticContextBuilder
+      .build(EmbeddingModels.LocalHashId, Fixtures.Run, cs.toVector)
+      .toOption
+      .get
 
   test("admission: the same vector key never silently refers to other text") {
     val l = loaded()
@@ -224,7 +232,7 @@ class SemanticContextSpec extends FunSuite {
   test("admission: model, document, metadata and template checks") {
     val l = loaded()
     val other = SemanticContextBuilder
-      .build("amazon.titan-embed-text-v2:0", Vector(candidate(l, alice)))
+      .build("amazon.titan-embed-text-v2:0", Fixtures.Run, Vector(candidate(l, alice)))
       .toOption
       .get
     assertEquals(reasons(other), Vector("MODEL_MISMATCH"))
@@ -286,8 +294,9 @@ class SemanticContextSpec extends FunSuite {
   /** Alice's verdict through the real `SemanticRetriever`: the rejection reasons of her vector. */
   private def aliceVerdict(l: TestLoad): Vector[(String, String)] = {
     val c = retriever(l)
-      .retrieve(
+      .retrieveInRun(
         "Alice Moreau",
+        Fixtures.Run,
         Vector(VectorIndexes.ResearcherProfile),
         10,
         Some(MetadataFilter.Eq("researcherId", MetadataValue.Str(researcherId("Alice Moreau"))))
@@ -382,7 +391,7 @@ class SemanticContextSpec extends FunSuite {
     def bad(x: SemanticContext) = assert(SemanticContext.write(x).isLeft)
     bad(c.copy(rule = "anything goes"))
     bad(c.copy(authority = "AUTHORITATIVE"))
-    bad(c.copy(schemaVersion = "rag-semantic-context-v2"))
+    bad(c.copy(schemaVersion = "rag-semantic-context-v1"))
     bad(c.copy(hits = c.hits.map(h => h.copy(excerpt = "x" * 1001))))
     bad(c.copy(hits = c.hits.reverse))
     bad(c.copy(hits = c.hits.map(h => h.copy(fetchFrom = Vector.empty))))

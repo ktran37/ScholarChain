@@ -1,0 +1,16 @@
+1 | BQ-04 | MATCH | distinctCoauthorCount=2 line=20
+2 | BQ-01 | MATCH | records=117 top10=[8, 8, 8, 8, 8, 8, 8, 8, 8, 7] nine8sMatch=True
+3 | BQ-08 | MATCH | max=6 works=['doi:10.1109/dac63849.2025.11132843'] line=41
+4 | BQ-13 | MATCH | count=2 window=1996-2009 support=['doi:10.1109/dac.1999.781365', 'doi:10.1145/309847.309985'] csvLine=221 supportLines=[225, 226]
+5 | BQ-14/BQ-34 | MATCH | ends=['orcid:0000-0001-5024-6613', 'orcid:0000-0001-6190-8707'] window=1996-2009 count=1 support=['doi:10.1145/775832.775945'] csvLine=52 supportLines=[52]
+6 | BQ-16 | MATCH | bryant=comp-v1:293e59eed190c50ce81fb9df105ded89/3 line 20; chang=comp-v1:8729f70d98d52d49a626815f50de6d9b/2 line 40
+7 | BQ-21 | MATCH | comm-v1:33c1a327b7770e424c4c2bce851a7616 size=8 line=54
+8 | BQ-24 | MATCH | degree,cross,other,pc,betweenness=(6, 0, 0, 0, 9) line=17
+9 | BQ-27 | MATCH | 1996=1 2010=6 1960records=0
+10 | BQ-29 | MATCH | topics=1 works=3 pool=7 values=[6, 3, 3, 3, 2, 2, 2]
+11 | BQ-32 | MATCH | [('firstYear:Int', '2018'), ('lastYear:Int', '2018')]
+12 | BQ-36 | MATCH | nodes=[(129, 'scid-v1:15a56ba15e31b6db44e9bc4129da99f7'), (197, 'scid-v1:e44d1132b3f49a0824d1a7158418500c')]
+13 | BQ-46 | MATCH | status=UNRESOLVED line=119
+14 | BQ-23 | MATCH | records=63 zero=58 null=5
+ALL MATCH
+EXIT=0

@@ -1,0 +1,104 @@
+started 2026-11-14T22:28:47Z git fd8271c (working tree: repair 03 tests only, before the fix; rerun after adding identity facts to the synthetic bundle)
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/rag/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.rag.runtime.Repair03Spec[0m started
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair03Spec[0m.[91mP9-F18 (1): the local ranking claim with two names exchanged is not VERIFIED[0m [90m0.316s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair03Spec.scala:85 ranking names swapped: VERIFIED 'Ranked by distinct coauthors in 2010-2029 over all 117 candidate researchers: positions 1 to 9 (tied at 8, listed by researcher ID): Quan Chen, Yuyang Ye, Jianwang Zhai, Chuan Shi, Kang Zhao, Jiawei Liu, Jingyu Jia, Feng Guo, Yueyue Xi; 10. Tianshu Hou (7).'
+84:  private def rejectedByRendering(name: String, o: RagOutcome, v: VerifiedClaim): Unit = {
+[7m85:    assert(!v.kept, s"$name: ${v.status} '${v.draft.text}'")[0m
+86:    assertEquals(v.status, VerificationStatus.UNSUPPORTED, s"$name: ${v.reasons}")
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair03Spec.rejectedByRendering[0m[1m([0m[1mRepair03Spec.scala[0m:[1m85[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair03Spec.$init$$$anonfun$1[0m[1m([0m[1mRepair03Spec.scala[0m:[1m109[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair03Spec[0m.[91mP9-F18 (2, 3): a metric value attached to the other researcher is not VERIFIED[0m [90m0.047s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair03Spec.scala:85 values swapped: VERIFIED 'In 2010-2029, Quan Chen has 8 distinct coauthors and Tianshu Hou has 7 distinct coauthors.'
+84:  private def rejectedByRendering(name: String, o: RagOutcome, v: VerifiedClaim): Unit = {
+[7m85:    assert(!v.kept, s"$name: ${v.status} '${v.draft.text}'")[0m
+86:    assertEquals(v.status, VerificationStatus.UNSUPPORTED, s"$name: ${v.reasons}")
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair03Spec.rejectedByRendering[0m[1m([0m[1mRepair03Spec.scala[0m:[1m85[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair03Spec.$init$$$anonfun$2[0m[1m([0m[1mRepair03Spec.scala[0m:[1m127[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair03Spec[0m.[91mP9-F18 (4): a coauthorship moved onto two of the researcher's coauthors is not VERIFIED[0m [90m0.053s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair03Spec.scala:85 coauthorship moved: VERIFIED 'In 1996-2009, S.P. Khatri coauthored 2 publications with Alberto Sangiovanni-Vincentelli (1999-1999).'
+84:  private def rejectedByRendering(name: String, o: RagOutcome, v: VerifiedClaim): Unit = {
+[7m85:    assert(!v.kept, s"$name: ${v.status} '${v.draft.text}'")[0m
+86:    assertEquals(v.status, VerificationStatus.UNSUPPORTED, s"$name: ${v.reasons}")
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair03Spec.rejectedByRendering[0m[1m([0m[1mRepair03Spec.scala[0m:[1m85[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair03Spec.$init$$$anonfun$4[0m[1m([0m[1mRepair03Spec.scala[0m:[1m187[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair03Spec[0m.[91mP9-F18 (5): one researcher's name given another researcher's ID is not VERIFIED[0m [90m0.035s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair03Spec.scala:85 identity swapped: VERIFIED 'Randal E. Bryant is researcher orcid:0000-0001-6190-8707 (resolution LINKED).'
+84:  private def rejectedByRendering(name: String, o: RagOutcome, v: VerifiedClaim): Unit = {
+[7m85:    assert(!v.kept, s"$name: ${v.status} '${v.draft.text}'")[0m
+86:    assertEquals(v.status, VerificationStatus.UNSUPPORTED, s"$name: ${v.reasons}")
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair03Spec.rejectedByRendering[0m[1m([0m[1mRepair03Spec.scala[0m:[1m85[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair03Spec.$init$$$anonfun$5[0m[1m([0m[1mRepair03Spec.scala[0m:[1m200[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair03Spec[0m.[91mP9-F18 (6): two resolved researchers stated as one name ('may refer to') is not VERIFIED[0m [90m0.029s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair03Spec.scala:85 may refer to: VERIFIED 'The name Randal E. Bryant may refer to Sanjit A. Seshia.'
+84:  private def rejectedByRendering(name: String, o: RagOutcome, v: VerifiedClaim): Unit = {
+[7m85:    assert(!v.kept, s"$name: ${v.status} '${v.draft.text}'")[0m
+86:    assertEquals(v.status, VerificationStatus.UNSUPPORTED, s"$name: ${v.reasons}")
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair03Spec.rejectedByRendering[0m[1m([0m[1mRepair03Spec.scala[0m:[1m85[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair03Spec.$init$$$anonfun$6[0m[1m([0m[1mRepair03Spec.scala[0m:[1m213[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair03Spec[0m.[91mP9-F19 (1): 'no sampled betweenness' for a researcher whose value is stored is not VERIFIED[0m [90m0.03s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair03Spec.scala:85 no sampled betweenness: VERIFIED 'In 1996-2009, S.P. Khatri has direct degree 7 (collaboration breadth) and cross-community degree 0 touching 0 other communities; bridge importance: participation coefficient 0, no sampled betweenness.'
+84:  private def rejectedByRendering(name: String, o: RagOutcome, v: VerifiedClaim): Unit = {
+[7m85:    assert(!v.kept, s"$name: ${v.status} '${v.draft.text}'")[0m
+86:    assertEquals(v.status, VerificationStatus.UNSUPPORTED, s"$name: ${v.reasons}")
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair03Spec.rejectedByRendering[0m[1m([0m[1mRepair03Spec.scala[0m:[1m85[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair03Spec.$init$$$anonfun$7[0m[1m([0m[1mRepair03Spec.scala[0m:[1m232[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair03Spec[0m.[91mP9-F19 (2): '(the ranking is incomplete)' for a complete ranking is not VERIFIED[0m [90m0.028s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair03Spec.scala:85 ranking is incomplete: VERIFIED 'Ranked by distinct coauthors in 2010-2029 over 117 candidate researchers (the ranking is incomplete): positions 1 to 9 (tied at 8, listed by researcher ID): Tianshu Hou, Yuyang Ye, Jianwang Zhai, Chuan Shi, Kang Zhao, Jiawei Liu, Jingyu Jia, Feng Guo, Yueyue Xi; 10. Quan Chen (7).'
+84:  private def rejectedByRendering(name: String, o: RagOutcome, v: VerifiedClaim): Unit = {
+[7m85:    assert(!v.kept, s"$name: ${v.status} '${v.draft.text}'")[0m
+86:    assertEquals(v.status, VerificationStatus.UNSUPPORTED, s"$name: ${v.reasons}")
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair03Spec.rejectedByRendering[0m[1m([0m[1mRepair03Spec.scala[0m:[1m85[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair03Spec.$init$$$anonfun$8[0m[1m([0m[1mRepair03Spec.scala[0m:[1m249[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair03Spec[0m.[91mP9-F19: 'no participation coefficient' and 'no sampled betweenness' verify only when the cited bridge fact stores no such value[0m [90m0.003s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair03Spec.scala:394 VERIFIED: In 2010-2029, Alice Moreau has direct degree 5 (collaboration breadth) and cross-community degree 2 touching 1 other communities; bridge importance: no participation coefficient, sampled betweenness 12.
+393:    lies.foreach { v =>
+[7m394:      assert(!v.kept, s"${v.status}: ${v.draft.text}")[0m
+395:      assert(v.reasons.exists(_.contains(RenderRule)), v.reasons.toString)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair03Spec.$init$$$anonfun$9$$anonfun$1[0m[1m([0m[1mRepair03Spec.scala[0m:[1m394[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair03Spec.$init$$$anonfun$9[0m[1m([0m[1mRepair03Spec.scala[0m:[1m393[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair03Spec[0m.[91mP9-F19: 'over all N candidate researchers' and '(the ranking is incomplete)' follow the cited ranking's complete flag[0m [90m0.003s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair03Spec.scala:444 VERIFIED: Ranked by distinct coauthors in 2010-2029 over 3 candidate researchers (the ranking is incomplete): 1. Alice Moreau (8); 2. Bao Tran (7).
+443:    Vector(run(true, partial), run(false, all)).foreach { v =>
+[7m444:      assert(!v.kept, s"${v.status}: ${v.draft.text}")[0m
+445:      assert(v.reasons.exists(_.contains(RenderRule)), v.reasons.toString)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair03Spec.$init$$$anonfun$10$$anonfun$3[0m[1m([0m[1mRepair03Spec.scala[0m:[1m444[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair03Spec.$init$$$anonfun$10[0m[1m([0m[1mRepair03Spec.scala[0m:[1m443[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair03Spec[0m.[91mP9-F18: 'are in these communities' must list every neighbouring community of the cited fact[0m [90m0.003s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair03Spec.scala:472 VerifiedClaim(claim-1,ClaimDraft(In 2010-2029, the coauthors of Alice Moreau are in these communities: comm-v1:e577123ae9a051ae16e6cd1a08dc7cae (3 coauthors).,Vector(ev-community-record-64c752fd75ccb4ce4575d8d0e40bde6e, ev-identity-resolution-ca4ae774c9d31ccc4ae67c1f3d060967, ev-identity-resolution-4dfedb9c25365ef8f83297a55a0d3852),Vector(ClaimAssertion(IDENTITY,Some(scid-v1:e930c06e55bb5d3dd4789b3f7cc29841),None,None,None,Some(Alice Moreau),None,None), ClaimAssertion(NEIGHBOR_COMMUNITY,Some(scid-v1:e930c06e55bb5d3dd4789b3f7cc29841),None,Some(comm-v1:e577123ae9a051ae16e6cd1a08dc7cae),Some(2010-2029),Some(3),None,None))),VERIFIED,Vector(),Vector(ev-community-record-64c752fd75ccb4ce4575d8d0e40bde6e, ev-identity-resolution-ca4ae774c9d31ccc4ae67c1f3d060967, ev-identity-resolution-4dfedb9c25365ef8f83297a55a0d3852),Vector(),Vector(AssertionCheck(0,IDENTITY,VERIFIED,matches a cited fact), AssertionCheck(1,NEIGHBOR_COMMUNITY,VERIFIED,matches a cited fact)),Vector())
+471:    )
+[7m472:    assert(!partial.kept, partial.toString)[0m
+473:    assert(partial.reasons.exists(_.contains(RenderRule)), partial.reasons.toString)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair03Spec.$init$$$anonfun$11[0m[1m([0m[1mRepair03Spec.scala[0m:[1m472[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair03Spec[0m.[91mP9-F18: a path claim states its hops in order from one end to the other; names follow their IDs[0m [90m0.002s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair03Spec.scala:516 VERIFIED: In 2010-2029, Alice Moreau and Bao Tran are connected by a coauthorship path of 2 hops: Chen Wei to Bao Tran (2 joint publications, 2020-2022); Alice Moreau to Chen Wei (3 joint publications, 2019-2021).
+515:    Vector(reversed, swapped).foreach { v =>
+[7m516:      assert(!v.kept, s"${v.status}: ${v.draft.text}")[0m
+517:      assert(v.reasons.exists(_.contains(RenderRule)), v.reasons.toString)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair03Spec.$init$$$anonfun$12$$anonfun$2[0m[1m([0m[1mRepair03Spec.scala[0m:[1m516[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair03Spec.$init$$$anonfun$12[0m[1m([0m[1mRepair03Spec.scala[0m:[1m515[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair03Spec[0m.[91mthe comparison is exact after the documented normalization: whitespace runs collapse; case and words do not[0m [90m0.002s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair03Spec.scala:538 VERIFIED: ranked by distinct coauthors in 2010-2029 over all 3 candidate researchers: 1. Alice Moreau (8); 2. Bao Tran (7).
+537:      val v = verifyOne(facts, ClaimDraft(x, Vector.empty, rankingAssertions))
+[7m538:      assert(!v.kept, s"${v.status}: $x")[0m
+539:      assert(v.reasons.exists(_.contains(RenderRule)), v.reasons.toString)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair03Spec.$init$$$anonfun$13$$anonfun$2[0m[1m([0m[1mRepair03Spec.scala[0m:[1m538[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair03Spec.$init$$$anonfun$13[0m[1m([0m[1mRepair03Spec.scala[0m:[1m536[0m[1m)[0m
+[32morg.scholarchain.rag.runtime.Repair03Spec[0m: finished [90m0.893s[0m
+Test run [36morg.scholarchain.rag.runtime.Repair03Spec[0m finished: [91m12 failed[0m, 0 ignored, 14 total [90m0.896s[0m
+[error] Failed: Total 14, Failed 12, Errors 0, Passed 2
+[error] Failed tests:
+[error] 	org.scholarchain.rag.runtime.Repair03Spec
+[error] (rag / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 3 s, completed Nov 14, 2026, 4:28:52 PM
+EXIT=1

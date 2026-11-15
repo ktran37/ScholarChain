@@ -1,0 +1,28 @@
+started 2026-11-15T03:39:45Z
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 5 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/rag/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/rag/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.rag.runtime.Repair11Spec[0m started
+[91m==> X [0m[91morg.scholarchain.rag.runtime.Repair11Spec[0m.[91mN3 (LOW): with eight common-word notes, the summary still states the unread-words note and the window note, and states how many notes it does not show[0m [90m0.026s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair11Spec.scala:236 'Who has the most distinct coauthors, Smith/Taylor/Baker/Cook/Miller/Turner/Fisher/Hunter?': abstained=true globalRanking=false unreadNote=false reason=the question holds more words the planner did not read than the coverage check resolves (at most 8 name lookups), so they were not all checked against the graph and the question is not answered as if 
+235:    val o = sample().ask(q)
+[7m236:    assert(globalRanking(o), show(q, o))[0m
+237:    eight.foreach(w => assert(o.gaps.contains(QuestionCoverage.commonWordNote(w)), o.gaps.toString))
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.Repair11Spec.$init$$$anonfun$9[0m[1m([0m[1mRepair11Spec.scala[0m:[1m236[0m[1m)[0m
+[32morg.scholarchain.rag.runtime.Repair11Spec[0m: finished [90m1.26s[0m
+Test run [36morg.scholarchain.rag.runtime.Repair11Spec[0m finished: [91m1 failed[0m, 0 ignored, 11 total [90m1.266s[0m
+Test run [36morg.scholarchain.rag.runtime.Repair09Spec[0m started
+[32morg.scholarchain.rag.runtime.Repair09Spec[0m: finished [90m0.404s[0m
+Test run [36morg.scholarchain.rag.runtime.Repair09Spec[0m finished: 0 failed, 0 ignored, 8 total [90m0.404s[0m
+[error] Failed: Total 19, Failed 1, Errors 0, Passed 18
+[error] Failed tests:
+[error] 	org.scholarchain.rag.runtime.Repair11Spec
+[error] (rag / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 6 s, completed Nov 14, 2026, 9:39:53 PM
+EXIT=1

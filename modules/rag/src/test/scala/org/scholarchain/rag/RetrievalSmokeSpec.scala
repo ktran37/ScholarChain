@@ -264,7 +264,8 @@ class RetrievalSmokeSpec extends FunSuite {
   test("retriever over all five indexes: GNN subjects first, every hit admitted, same model only") {
     val spec = EmbeddingModels.localHash(1024).toOption.get
     val r = new SemanticRetriever(smoke.index, smoke.objects, embedder, spec, id => Right(id))
-    val c = r.retrieve("graph neural networks", all, 3).fold(e => fail(e), identity)
+    val c =
+      r.retrieveInRun("graph neural networks", Fixtures.Run, all, 3).fold(e => fail(e), identity)
     assertEquals(c.rejected, Vector.empty)
     val gnnIds = Set(aliceEarly, chen, gnnCommunity, molecules, gnnTopic).map(_.summaryId)
     assert(
@@ -278,7 +279,10 @@ class RetrievalSmokeSpec extends FunSuite {
       spec,
       id => Right(id)
     )
-    assert(other.retrieve("x y", all, 3).isLeft, "an embedder that is not the spec's is refused")
+    assert(
+      other.retrieveInRun("x y", Fixtures.Run, all, 3).isLeft,
+      "an embedder that is not the spec's is refused"
+    )
   }
 
   private val all = Vector(

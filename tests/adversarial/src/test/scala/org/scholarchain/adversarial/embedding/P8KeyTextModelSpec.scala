@@ -426,7 +426,7 @@ class P8KeyTextModelSpec extends FunSuite {
     assertEquals(vectors(f).size, 736)
     val p = summaries.find(_.kind == SummaryKind.RESEARCHER_PROFILE).get
     val ctx = retriever(f)
-      .retrieve(textOf(p), VectorIndexes.ids, 10)
+      .retrieveInRun(textOf(p), TestKit.RunId, VectorIndexes.ids, 10)
       .fold(e => fail(e), identity)
     assert(ctx.hits.nonEmpty)
     assert(ctx.hits.forall(_.embeddingModel == Model), ctx.hits.map(_.embeddingModel).toString)
@@ -438,10 +438,14 @@ class P8KeyTextModelSpec extends FunSuite {
     val raw = nearest(f, VectorIndexes.ResearcherProfile, textOf(p), 2)
     assertEquals(raw.map(_._1.distance.abs < 1e-6), Vector(true, true))
     // a query embedder that is not the configured model is refused before any query
-    assert(retriever(f, counting(modelId = other)).retrieve("x", VectorIndexes.ids, 5).isLeft)
+    assert(
+      retriever(f, counting(modelId = other))
+        .retrieveInRun("x", TestKit.RunId, VectorIndexes.ids, 5)
+        .isLeft
+    )
     assert(
       retriever(f, LocalHashEmbedder.of(512).toOption.get)
-        .retrieve("x", VectorIndexes.ids, 5)
+        .retrieveInRun("x", TestKit.RunId, VectorIndexes.ids, 5)
         .isLeft
     )
   }
