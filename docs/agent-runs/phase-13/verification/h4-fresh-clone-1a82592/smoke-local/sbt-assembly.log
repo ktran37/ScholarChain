@@ -1,0 +1,10 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project h4-clone-build from plugins.sbt...
+[info] loading project definition from /private/tmp/claude-501/-Users-ktran-Downloads-cs441-ScholarChain/1b27b331-4a59-4e00-9888-3a7c9f3eb9e6/scratchpad/h4-clone/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/private/tmp/claude-501/-Users-ktran-Downloads-cs441-ScholarChain/1b27b331-4a59-4e00-9888-3a7c9f3eb9e6/scratchpad/h4-clone/)
+[info] 9 file(s) merged using strategy 'Rename' (Run the task at debug level to see the details)
+[info] 27 file(s) merged using strategy 'Discard' (Run the task at debug level to see the details)
+[info] Built: /private/tmp/claude-501/-Users-ktran-Downloads-cs441-ScholarChain/1b27b331-4a59-4e00-9888-3a7c9f3eb9e6/scratchpad/h4-clone/modules/services/target/scala-3.3.9/scholarchain-services-assembly-0.1.0-SNAPSHOT.jar
+[info] Jar hash: 2013233549107110ffabfe634a51c0e5a19d4de8
+/private/tmp/claude-501/-Users-ktran-Downloads-cs441-ScholarChain/1b27b331-4a59-4e00-9888-3a7c9f3eb9e6/scratchpad/h4-clone/modules/services/target/scala-3.3.9/scholarchain-services-assembly-0.1.0-SNAPSHOT.jar

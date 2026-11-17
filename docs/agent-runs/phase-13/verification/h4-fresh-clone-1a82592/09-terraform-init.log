@@ -1,0 +1,30 @@
+terraform init -backend=false -lockfile=readonly in infra/terraform/envs/course
+Initializing modules...
+- network in ../../modules/network
+- identity in ../../modules/identity
+- dynamodb in ../../modules/dynamodb
+- observability in ../../modules/observability
+- neptune in ../../modules/neptune
+- batch_runner in ../../modules/batch-runner
+- vectors in ../../modules/vectors
+- data_lake in ../../modules/data-lake
+- foundation in ../../modules/foundation
+- workflow in ../../modules/workflow
+- runtime in ../../modules/runtime
+- embedding_worker in ../../modules/embedding-worker
+
+Initializing provider plugins...
+- terraform.io/builtin/terraform is built in to Terraform
+- Reusing previous version of hashicorp/aws from the dependency lock file
+- Installing hashicorp/aws v6.73.0...
+- Installed hashicorp/aws v6.73.0 (signed by HashiCorp)
+
+Terraform has been successfully initialized!
+
+You may now begin working with Terraform. Try running "terraform plan" to see
+any changes that are required for your infrastructure. All Terraform commands
+should now work.
+
+If you ever set or change modules or backend configuration for Terraform,
+rerun this command to reinitialize your working directory. If you forget, other
+commands will detect it and remind you to do so if necessary.
