@@ -1,10 +1,34 @@
 #!/usr/bin/env bash
-# Fake sbt for the offline script tests: never builds. `print services/assembly` prints the path of
-# a placeholder jar in $FAKE_DIR as its last line, like sbt prints the assembly path.
+# Fake sbt for the offline script tests: never builds, never resolves anything. Every call is
+# logged to $FAKE_DIR/sbt.log.
+#   ... "print <project>/assembly" ...   for each such argument, writes a placeholder jar
+#                                        $FAKE_DIR/sbt-out/<project>/scholarchain-<project>-assembly-0.1.0.jar
+#                                        and prints its path on a line of its own, as sbt's `print` does
+#   check                                prints a fake gate result; exit $FAKE_SBT_CHECK_RC (default 0)
+# $FAKE_SBT_RC fails any call; $FAKE_SBT_SKIP_PRINT=<project> prints no path for that project.
 set -euo pipefail
 : "${FAKE_DIR:?FAKE_DIR is not set}"
 printf '%s\n' "$*" >>"${FAKE_DIR}/sbt.log"
-[[ "$*" == *"print services/assembly"* ]] || { echo "fake sbt: unsupported $*" >&2; exit 64; }
-echo "placeholder" >"${FAKE_DIR}/services-assembly.jar"
+[[ "${FAKE_SBT_RC:-0}" == 0 ]] || { echo "[error] fake sbt failure"; exit "$FAKE_SBT_RC"; }
 echo "[info] welcome to sbt (fake)"
-echo "${FAKE_DIR}/services-assembly.jar"
+printed=0
+for a in "$@"; do
+  case "$a" in
+    check)
+      if [[ "${FAKE_SBT_CHECK_RC:-0}" == 0 ]]; then echo "[success] fake gate passed"; else echo "[error] fake gate failed"; fi
+      exit "${FAKE_SBT_CHECK_RC:-0}"
+      ;;
+    "print "*/assembly)
+      p="${a#print }"
+      p="${p%/assembly}"
+      printed=$((printed + 1))
+      [[ "${FAKE_SBT_SKIP_PRINT:-}" != "$p" ]] || continue
+      mkdir -p "${FAKE_DIR}/sbt-out/${p}"
+      jar="${FAKE_DIR}/sbt-out/${p}/scholarchain-${p}-assembly-0.1.0.jar"
+      printf 'placeholder jar of %s\n' "$p" >"$jar"
+      echo "[info] assembling ${p} (fake)"
+      echo "$jar"
+      ;;
+  esac
+done
+((printed > 0)) || { echo "fake sbt: unsupported $*" >&2; exit 64; }

@@ -1,0 +1,23 @@
+$ terraform -chdir=infra/terraform fmt -check -recursive -no-color
+EXIT=0
+$ terraform -chdir=infra/terraform/envs/course init -input=false -no-color -backend=false -lockfile=readonly
+If you ever set or change modules or backend configuration for Terraform,
+rerun this command to reinitialize your working directory. If you forget, other
+commands will detect it and remind you to do so if necessary.
+EXIT=
+$ terraform -chdir=infra/terraform/envs/course validate -no-color
+Success! The configuration is valid.
+
+EXIT=0
+$ git diff --quiet -- infra/terraform/envs/course/.terraform.lock.hcl
+EXIT=0 (0 = lock file unchanged)
+$ bash scripts/test/test-terraform-offline.sh
+EXIT=0
+envs/course: the no-drift plan (revision A planned again after its apply) changes nothing (P12-R6-02)
+envs/course: image_tag change plans exactly the 8 changes of the rollback fixture:
+PASS: 48 terraform test runs (mock provider: plans, plus one apply to the mock provider in image_tag_change; no AWS call)
+$ trivy config --exit-code 1 infra/terraform
+EXIT=0
+2026-11-17T01:49:49-06:00	INFO	[checks-client] Using existing checks from cache	path="/Users/ktran/Library/Caches/trivy/policy/content"
+│              Target              │   Type    │ Misconfigurations │
+terraform init -backend=false -lockfile=readonly EXIT=0

@@ -32,9 +32,32 @@
 # Usage:
 #   scripts/smoke-test.sh --env course [--secret-id <api-token secret ARN>] [--deployer-profile <AWS CLI profile>]
 #                         [--base-url https://<id>.cloudfront.net] [--max-seconds 20] [--report-dir <dir>]
+#                         [query options]
 #   (--secret-id and --base-url default to the Terraform outputs api_token_secret_arn and
 #   cloudfront_url; --deployer-profile makes the token read run under the deployment role, which
 #   may read that one secret, P12-R2-01; it is passed to that AWS CLI call only)
+#   scripts/smoke-test.sh --local-base-url http://127.0.0.1:<port> --local-token-file <path>
+#                         [--max-seconds 20] [--report-dir <dir>] [query options]
+#   (local target, decision D10: the services process started with SCHOLARCHAIN_SERVICES_MODE=local
+#   on a loopback address, for example by scripts/test/smoke-local.sh. No AWS and no Terraform call:
+#   the token comes from the local token file, a copy of modules/services/local/api-token.example
+#   kept OUTSIDE the repository, holding exactly one token line (the rule of
+#   auth/Auth.scala:105-129: trimmed lines, '#' comments and blank lines ignored; a line starting
+#   REPLACE_WITH is the placeholder and refused). --env, --secret-id, --base-url and
+#   --deployer-profile are refused with the local target; step 0 (HTTP redirect) is CloudFront's and
+#   is reported SKIPPED. The old --token-file option stays removed.)
+# Query options (both targets; defaults are the deployed smoke query):
+#   --question <text>              default "Who are the most collaborative researchers in
+#                                  distributed systems?"; 1..500 characters
+#   --year-from <yyyy> --year-to <yyyy>   default 2015 and 2026
+#   --topic <text>                 repeatable; replaces the default topic "distributed systems";
+#                                  1..100 of [A-Za-z0-9 ._-]
+#   --no-topic                     send no topics constraint
+#   The retrieval bounds are fixed (graphLimit 10, vectorLimit 5, maxPathDepth 2), so the query is
+#   always bounded.
+#
+# Exit codes: 0 every check passed; 1 a check failed or an input was refused (the "::fail::" line
+# says which).
 #
 # Checks, in order (each prints "::step::" and "::ok::" or fails loudly with the HTTP status and
 # the response body, which never contains the token):
@@ -75,41 +98,83 @@ SECRET_ID=""
 BASE_URL=""
 MAX_SECONDS=20
 REPORT_DIR=""
+LOCAL_BASE_URL=""
+LOCAL_TOKEN_FILE=""
+DEPLOYER_PROFILE_GIVEN=0
+QUESTION="Who are the most collaborative researchers in distributed systems?"
+YEAR_FROM=2015
+YEAR_TO=2026
+TOPICS=("distributed systems")
+TOPICS_GIVEN=0
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --env) ENVIRONMENT="${2:-}"; shift 2 ;;
     --secret-id) SECRET_ID="${2:-}"; shift 2 ;;
-    --deployer-profile) set_deployer_profile "${2:-}"; shift 2 ;;
+    --deployer-profile) set_deployer_profile "${2:-}"; DEPLOYER_PROFILE_GIVEN=1; shift 2 ;;
     --base-url) BASE_URL="${2:-}"; shift 2 ;;
     --max-seconds) MAX_SECONDS="${2:-}"; shift 2 ;;
     --report-dir) REPORT_DIR="${2:-}"; shift 2 ;;
+    --local-base-url) LOCAL_BASE_URL="${2:-}"; shift 2 ;;
+    --local-token-file) LOCAL_TOKEN_FILE="${2:-}"; shift 2 ;;
+    --question) QUESTION="${2:-}"; shift 2 ;;
+    --year-from) YEAR_FROM="${2:-}"; shift 2 ;;
+    --year-to) YEAR_TO="${2:-}"; shift 2 ;;
+    --topic)
+      ((TOPICS_GIVEN == 1)) || TOPICS=()
+      TOPICS_GIVEN=1
+      TOPICS+=("${2:-}")
+      shift 2
+      ;;
+    --no-topic) TOPICS=(); TOPICS_GIVEN=1; shift ;;
     -h | --help) usage; exit 0 ;;
     *) die "unknown argument: $1 (see --help)" ;;
   esac
 done
 
+LOCAL=0
+[[ -z "$LOCAL_BASE_URL" && -z "$LOCAL_TOKEN_FILE" ]] || LOCAL=1
+
 step "check inputs"
-require_env "$ENVIRONMENT"
-require_tools curl jq aws
 [[ "$MAX_SECONDS" =~ ^[1-9][0-9]?$ ]] || die "--max-seconds must be 1..99"
-if [[ -z "$SECRET_ID" || -z "$BASE_URL" ]]; then
-  require_tools terraform
+((${#QUESTION} >= 1 && ${#QUESTION} <= 500)) || die "--question must be 1..500 characters"
+[[ "$YEAR_FROM" =~ ^(19|20)[0-9]{2}$ && "$YEAR_TO" =~ ^(19|20)[0-9]{2}$ ]] || die "--year-from and --year-to must be years 1900..2099"
+((YEAR_FROM <= YEAR_TO)) || die "--year-from ${YEAR_FROM} is after --year-to ${YEAR_TO}"
+topic_re='^[A-Za-z0-9 ._-]{1,100}$'
+for t in ${TOPICS[@]+"${TOPICS[@]}"}; do
+  [[ "$t" =~ $topic_re ]] || die "--topic must be 1..100 of [A-Za-z0-9 ._-]"
+done
+if ((LOCAL == 1)); then
+  [[ -z "$ENVIRONMENT" && -z "$SECRET_ID" && -z "$BASE_URL" && "$DEPLOYER_PROFILE_GIVEN" == 0 ]] ||
+    die "the local target (--local-base-url, --local-token-file) cannot be combined with --env, --secret-id, --base-url or --deployer-profile"
+  [[ -n "$LOCAL_BASE_URL" && -n "$LOCAL_TOKEN_FILE" ]] || die "the local target needs both --local-base-url and --local-token-file"
+  [[ "$LOCAL_BASE_URL" =~ ^http://(127\.0\.0\.1|localhost):[1-9][0-9]{0,4}$ ]] ||
+    die "--local-base-url must be http://127.0.0.1:<port> or http://localhost:<port> (loopback only)"
+  require_tools curl jq timeout
+  BASE_URL="$LOCAL_BASE_URL"
+  TARGET="local"
+else
+  require_env "$ENVIRONMENT"
+  require_tools curl jq aws timeout
+  if [[ -z "$SECRET_ID" || -z "$BASE_URL" ]]; then
+    require_tools terraform
+  fi
+  if [[ -z "$SECRET_ID" ]]; then
+    SECRET_ID="$(tf_output "$(tf_root "$ENVIRONMENT")" api_token_secret_arn | jq -r .)" ||
+      die "no api_token_secret_arn output; pass --secret-id"
+  fi
+  [[ "$SECRET_ID" =~ ^arn:aws[a-z-]*:secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:[A-Za-z0-9/_+=.@-]+$ ]] ||
+    die "--secret-id must be a Secrets Manager secret ARN"
+  if [[ -z "$BASE_URL" ]]; then
+    BASE_URL="$(tf_output "$(tf_root "$ENVIRONMENT")" cloudfront_url | jq -r .)" ||
+      die "no cloudfront_url output; pass --base-url"
+  fi
+  [[ "$BASE_URL" =~ ^https://[a-z0-9]+\.cloudfront\.net$ ]] || die "--base-url must be https://<id>.cloudfront.net"
+  TARGET="$ENVIRONMENT"
 fi
-if [[ -z "$SECRET_ID" ]]; then
-  SECRET_ID="$(tf_output "$(tf_root "$ENVIRONMENT")" api_token_secret_arn | jq -r .)" ||
-    die "no api_token_secret_arn output; pass --secret-id"
-fi
-[[ "$SECRET_ID" =~ ^arn:aws[a-z-]*:secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:[A-Za-z0-9/_+=.@-]+$ ]] ||
-  die "--secret-id must be a Secrets Manager secret ARN"
-if [[ -z "$BASE_URL" ]]; then
-  BASE_URL="$(tf_output "$(tf_root "$ENVIRONMENT")" cloudfront_url | jq -r .)" ||
-    die "no cloudfront_url output; pass --base-url"
-fi
-[[ "$BASE_URL" =~ ^https://[a-z0-9]+\.cloudfront\.net$ ]] || die "--base-url must be https://<id>.cloudfront.net"
-[[ -n "$REPORT_DIR" ]] || REPORT_DIR="${SC_REPO_ROOT}/target/smoke/${ENVIRONMENT}-$(date -u +%Y%m%dT%H%M%SZ)"
+[[ -n "$REPORT_DIR" ]] || REPORT_DIR="${SC_REPO_ROOT}/target/smoke/${TARGET}-$(date -u +%Y%m%dT%H%M%SZ)"
 mkdir -p "$REPORT_DIR"
-ok "base URL ${BASE_URL}; report ${REPORT_DIR}"
+ok "target ${TARGET}; base URL ${BASE_URL}; report ${REPORT_DIR}"
 
 # redact: masks Authorization headers and Bearer values in anything this script prints or keeps.
 redact() { sed -E -e 's/([Aa][Uu][Tt][Hh][Oo][Rr][Ii][Zz][Aa][Tt][Ii][Oo][Nn][[:space:]]*:)[^,"}]*/\1 <redacted>/g' -e 's/([Bb]earer[[:space:]]+)[A-Za-z0-9._~+\/=-]+/\1<redacted>/g'; }
@@ -125,6 +190,43 @@ redact_report() { # redacts every saved response in place, on every exit path
 trap 'redact_report; rm -rf "$WORK"' EXIT
 HDR="${WORK}/auth.header"
 
+if ((LOCAL == 1)); then
+  # Local target: the token file named by --local-token-file, parsed as LocalFileTokenSource does
+  # (auth/Auth.scala:105-129). The value goes straight into the mode-600 header file, as below.
+  step "read the API token from the local token file (the value is never shown)"
+  [[ ! -L "$LOCAL_TOKEN_FILE" && -f "$LOCAL_TOKEN_FILE" && -r "$LOCAL_TOKEN_FILE" ]] ||
+    die "--local-token-file must be a readable regular file, not a symlink"
+  tok_canon="$(cd "$(dirname "$LOCAL_TOKEN_FILE")" && pwd -P)/$(basename "$LOCAL_TOKEN_FILE")"
+  [[ "$tok_canon" != "${SC_REPO_ROOT}/"* ]] ||
+    die "the local token file must be kept outside the repository (modules/services/local/api-token.example says so)"
+  (($(wc -c <"$LOCAL_TOKEN_FILE") <= 8192)) || die "the local token file is larger than 8 KiB"
+  status=0
+  (
+    set +x # as below: no xtrace while the token is in a variable
+    umask 077
+    n=0
+    token=""
+    while IFS= read -r line || [[ -n "$line" ]]; do
+      line="${line//$'\r'/}"
+      line="${line#"${line%%[![:space:]]*}"}"
+      line="${line%"${line##*[![:space:]]}"}"
+      if [[ -z "$line" || "$line" == \#* ]]; then continue; fi
+      n=$((n + 1))
+      token="$line"
+    done <"$LOCAL_TOKEN_FILE"
+    ((n == 1)) || exit 6
+    [[ "$token" != REPLACE_WITH* ]] || exit 7
+    [[ "$token" =~ ^[A-Za-z0-9._~+/-]+=*$ && ${#token} -ge 32 && ${#token} -le 4096 ]] || exit 5
+    printf 'Authorization: Bearer %s\n' "$token" >"$HDR"
+  ) || status=$?
+  case "$status" in
+    0) ok "API token read from the local token file into a mode-600 header file" ;;
+    5) die "the local token file's token is not well-formed (32..4096 of [A-Za-z0-9._~+/-]); value not shown" ;;
+    6) die "the local token file must hold exactly one token line (comments and blank lines aside)" ;;
+    7) die "the local token file still holds the REPLACE_WITH placeholder; put a local random token in a copy outside the repository" ;;
+    *) die "reading the local token file failed (exit ${status})" ;;
+  esac
+else
 step "read the API token from Secrets Manager (api-token secret; the value is never shown)"
 status=0
 (
@@ -147,6 +249,7 @@ case "$status" in
   5) die "the api-token secret value is not a well-formed token (32..4096 of [A-Za-z0-9._~+/-]); value not shown" ;;
   *) die "reading the api-token secret failed (exit ${status})" ;;
 esac
+fi
 
 # req <name> <method> <path> <auth|noauth> <body file or ""> [extra header]...
 # Writes <name>.body and <name>.headers to the report dir; prints the HTTP status.
@@ -176,9 +279,13 @@ header_value() { # header_value <name> <header>
 }
 
 step "HTTP is redirected to HTTPS"
-code="$(curl --silent --max-time "$MAX_SECONDS" --output /dev/null --write-out '%{http_code}' "http://${BASE_URL#https://}/healthz" || echo 000)"
-[[ "$code" == "301" || "$code" == "302" || "$code" == "307" || "$code" == "308" ]] || die "http:// returned ${code}, expected a redirect"
-ok "http redirect ${code}"
+if ((LOCAL == 1)); then
+  note "SKIPPED for the local target: the redirect is CloudFront's (no CloudFront locally)"
+else
+  code="$(curl --silent --max-time "$MAX_SECONDS" --output /dev/null --write-out '%{http_code}' "http://${BASE_URL#https://}/healthz" || echo 000)"
+  [[ "$code" == "301" || "$code" == "302" || "$code" == "307" || "$code" == "308" ]] || die "http:// returned ${code}, expected a redirect"
+  ok "http redirect ${code}"
+fi
 
 step "GET /healthz"
 code="$(req healthz GET /healthz noauth "")"
@@ -197,13 +304,15 @@ ok "readyz ${ready}"
 step "POST /v1/query (bounded, synchronous, Idempotency-Key)"
 KEY="smoke-$(date -u +%Y%m%dT%H%M%SZ)-$$"
 QUERY="${WORK}/query.json"
-jq -n '{
-  question: "Who are the most collaborative researchers in distributed systems?",
+topics_json="$(printf '%s\n' ${TOPICS[@]+"${TOPICS[@]}"} | jq -R . | jq -s 'map(select(length > 0))')"
+jq -n --arg q "$QUESTION" --argjson yf "$YEAR_FROM" --argjson yt "$YEAR_TO" --argjson topics "$topics_json" '{
+  question: $q,
   mode: "synchronous",
-  constraints: {yearFrom: 2015, yearTo: 2026, topics: ["distributed systems"]},
+  constraints: ({yearFrom: $yf, yearTo: $yt} + (if ($topics | length) > 0 then {topics: $topics} else {} end)),
   retrieval: {graphLimit: 10, vectorLimit: 5, maxPathDepth: 2},
   output: {includeEvidence: true, includeScores: false, includeUncertainty: true}
 }' >"$QUERY"
+note "query: $(jq -c '{question, constraints, retrieval}' "$QUERY")"
 code="$(req query POST /v1/query auth "$QUERY" "Idempotency-Key: ${KEY}")"
 expect_status query "$code" 200
 QUERY_ID="$(jq -r '.queryId // empty' "${REPORT_DIR}/query.body")"

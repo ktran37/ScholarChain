@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "scholarchain:experiment-manifest-v1",
+  "title": "ScholarChain experiment manifest (scripts/run-experiment.sh; decision D5)",
+  "description": "One approved, bounded experiment. Every bound is required. The manifest must be committed at HEAD and quoted by sha256 in a human-written record docs/agent-runs/<phase>/human-gate-experiment-<id>.md before scripts/run-experiment.sh runs it.",
+  "$comment": "Validated by scripts/lib/json-schema-subset.jq (jq), which supports exactly these keywords: $schema $id $comment title description type const pattern minLength maxLength minimum maximum exclusiveMinimum minItems maxItems items prefixItems required properties additionalProperties minProperties. It refuses a schema that uses any other keyword. Patterns are Oniguruma (jq) and ECMA-262 compatible.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "description",
+    "region",
+    "costBoundUsd",
+    "wallClockBoundSeconds",
+    "maxTotalQueries",
+    "resourceLimits",
+    "command",
+    "metricLocations",
+    "outputDir"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "description": "Manifest format version.",
+      "const": "experiment-manifest-v1"
+    },
+    "id": {
+      "description": "Experiment ID; names the approval record human-gate-experiment-<id>.md.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,62}$"
+    },
+    "description": {
+      "description": "What the experiment measures and why.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "region": {
+      "description": "AWS Region the experiment targets (passed to the command as AWS_REGION and SC_EXPERIMENT_REGION).",
+      "type": "string",
+      "pattern": "^[a-z]{2}(-[a-z]+)+-[0-9]$"
+    },
+    "costBoundUsd": {
+      "description": "Highest cost the experiment may incur, in USD. At most 25 (the project's cumulative course cap); the approval record's max-cost-usd must be at least this value.",
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 25
+    },
+    "wallClockBoundSeconds": {
+      "description": "The command runs under timeout at this bound (then KILL 30 s later).",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 86400
+    },
+    "maxTotalQueries": {
+      "description": "Total query cap over the whole run, all clients together: the LLM-cost bound at 50 and 100 clients. Passed to the command as SC_EXPERIMENT_MAX_TOTAL_QUERIES; the command reports totalQueries in <outputDir>/counters.json and the runner checks it.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100000
+    },
+    "resourceLimits": {
+      "description": "Resource limits of the run. maxClients is required (1..100); other limits are named numbers or strings, recorded as given.",
+      "type": "object",
+      "minProperties": 1,
+      "required": ["maxClients"],
+      "properties": {
+        "maxClients": {"type": "integer", "minimum": 1, "maximum": 100}
+      },
+      "additionalProperties": {"type": ["number", "string"]}
+    },
+    "command": {
+      "description": "argv of the experiment command, run once from the repository root (never through a shell). argv[0] is a program name or a repository-relative path under experiments/, load-tests/ or scripts/, without '..'. Printable ASCII only.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "prefixItems": [
+        {"type": "string", "pattern": "^(?!.*(^|/)\\.\\.(/|$))([A-Za-z0-9._-]+|(experiments|load-tests|scripts)/[A-Za-z0-9._/-]+)$"}
+      ],
+      "items": {"type": "string", "minLength": 1, "maxLength": 4096, "pattern": "^[ -~]+$"}
+    },
+    "metricLocations": {
+      "description": "Where the metrics of the run are: s3:// URIs, cloudwatch:<namespace or dashboard> names, or repository-relative paths.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": {"type": "string", "pattern": "^(s3://[a-z0-9.-]{3,63}/[ -~]+|cloudwatch:[A-Za-z0-9/_.:-]+|(?!.*(^|/)\\.\\.(/|$))[A-Za-z0-9._-][A-Za-z0-9._/-]*)$"}
+    },
+    "outputDir": {
+      "description": "Repository-relative output directory under target/ or experiments/, without '..'. It must not exist or be empty when the run starts (raw results are never overwritten).",
+      "type": "string",
+      "pattern": "^(?!.*(^|/)\\.\\.(/|$))(target|experiments)/[A-Za-z0-9._-][A-Za-z0-9._/-]*$"
+    }
+  }
+}

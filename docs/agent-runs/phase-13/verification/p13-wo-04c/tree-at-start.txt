@@ -1,0 +1,105 @@
+ M README.md
+ M infra/terraform/README.md
+ M infra/terraform/envs/course/tests/image_tag_change.tftest.hcl
+ M scripts/cleanup.sh
+ M scripts/deploy.sh
+ M scripts/emr/test-run-bounded-pipeline-workflow.sh
+ M scripts/emr/test-run-bounded-spark.sh
+ M scripts/lib/common.sh
+ M scripts/plan.sh
+ M scripts/rollback.sh
+ M scripts/run-batch-task.sh
+ M scripts/run-bounded-pipeline.sh
+ M scripts/run-bounded-spark.sh
+ M scripts/smoke-test.sh
+ M scripts/test/fakes/aws
+ M scripts/test/fakes/curl
+ M scripts/test/fakes/docker
+ M scripts/test/fakes/sbt
+ M scripts/test/fakes/terraform
+ M scripts/test/lib.sh
+ M scripts/test/normalize-plan-changes.jq
+ M scripts/test/test-cleanup.sh
+ M scripts/test/test-common.sh
+ M scripts/test/test-deploy.sh
+ M scripts/test/test-plan.sh
+ M scripts/test/test-rollback.sh
+ M scripts/test/test-smoke-test.sh
+ M scripts/test/test-terraform-offline.sh
+?? docs/agent-runs/phase-13/agent-reports/p13-docs-02-documentation-engineer-report.md
+?? docs/agent-runs/phase-13/agent-reports/p13-repair-01-infra-engineer-report.md
+?? docs/agent-runs/phase-13/agent-reports/p13-repair-02-infra-engineer-report.md
+?? docs/agent-runs/phase-13/agent-reports/p13-wo-01-infra-engineer-report.md
+?? docs/agent-runs/phase-13/agent-reports/p13-wo-02-infra-engineer-report.md
+?? docs/agent-runs/phase-13/agent-reports/p13-wo-03-documentation-engineer-report.md
+?? docs/agent-runs/phase-13/drafts/preparation.md
+?? docs/agent-runs/phase-13/reviews/round-01-p13-wo-05-code-reviewer.md
+?? docs/agent-runs/phase-13/reviews/round-02-p13-wo-05-code-reviewer.md
+?? docs/agent-runs/phase-13/run-status.md
+?? docs/agent-runs/phase-13/verification/p13-wo-01/before-fix-runs.log
+?? docs/agent-runs/phase-13/verification/p13-wo-01/check-partial-summary.txt
+?? docs/agent-runs/phase-13/verification/p13-wo-01/hygiene.log
+?? docs/agent-runs/phase-13/verification/p13-wo-01/mutation-runs.log
+?? docs/agent-runs/phase-13/verification/p13-wo-01/package-real-run.log
+?? docs/agent-runs/phase-13/verification/p13-wo-01/shell-checks.log
+?? docs/agent-runs/phase-13/verification/p13-wo-01/terraform-checks.log
+?? docs/agent-runs/phase-13/verification/p13-wo-01/terraform-test.log
+?? docs/agent-runs/phase-13/verification/p13-wo-01/trivy.log
+?? docs/agent-runs/phase-13/verification/p13-wo-02/check-partial-summary.txt
+?? docs/agent-runs/phase-13/verification/p13-wo-02/check-partial.log
+?? docs/agent-runs/phase-13/verification/p13-wo-02/mutants.log
+?? docs/agent-runs/phase-13/verification/p13-wo-02/smoke-local.json
+?? docs/agent-runs/phase-13/verification/p13-wo-02/smoke-local.log
+?? docs/agent-runs/phase-13/verification/p13-wo-02/smoke-test.out
+?? docs/agent-runs/phase-13/verification/p13-wo-04a/05-sbt-check.log
+?? docs/agent-runs/phase-13/verification/p13-wo-04a/06-smoke-local.log
+?? docs/agent-runs/phase-13/verification/p13-wo-04a/11-terraform-test.log
+?? docs/agent-runs/phase-13/verification/p13-wo-04a/12-trivy.log
+?? docs/agent-runs/phase-13/verification/p13-wo-04a/13-script-tests.log
+?? docs/agent-runs/phase-13/verification/p13-wo-04a/SHA256SUMS
+?? docs/agent-runs/phase-13/verification/p13-wo-04a/check.log
+?? docs/agent-runs/phase-13/verification/p13-wo-04a/start.txt
+?? docs/agent-runs/phase-13/verification/p13-wo-04a/summary.txt
+?? docs/agent-runs/phase-13/verification/p13-wo-04a/tree-at-start.txt
+?? docs/agent-runs/phase-13/verification/p13-wo-04b/01-agent-files.log
+?? docs/agent-runs/phase-13/verification/p13-wo-04b/02-json-config.log
+?? docs/agent-runs/phase-13/verification/p13-wo-04b/03-shell-syntax.log
+?? docs/agent-runs/phase-13/verification/p13-wo-04b/04-shell-lint.log
+?? docs/agent-runs/phase-13/verification/p13-wo-04b/05-sbt-check.log
+?? docs/agent-runs/phase-13/verification/p13-wo-04b/06-smoke-local.log
+?? docs/agent-runs/phase-13/verification/p13-wo-04b/07-datasets.log
+?? docs/agent-runs/phase-13/verification/p13-wo-04b/08-terraform-fmt.log
+?? docs/agent-runs/phase-13/verification/p13-wo-04b/09-terraform-init.log
+?? docs/agent-runs/phase-13/verification/p13-wo-04b/10-terraform-validate.log
+?? docs/agent-runs/phase-13/verification/p13-wo-04b/11-terraform-test.log
+?? docs/agent-runs/phase-13/verification/p13-wo-04b/12-trivy.log
+?? docs/agent-runs/phase-13/verification/p13-wo-04b/13-script-tests.log
+?? docs/agent-runs/phase-13/verification/p13-wo-04b/SHA256SUMS
+?? docs/agent-runs/phase-13/verification/p13-wo-04b/check.log
+?? docs/agent-runs/phase-13/verification/p13-wo-04b/code-files-at-start.sha256
+?? docs/agent-runs/phase-13/verification/p13-wo-04b/smoke-local/sbt-assembly.log
+?? docs/agent-runs/phase-13/verification/p13-wo-04b/smoke-local/smoke-local.json
+?? docs/agent-runs/phase-13/verification/p13-wo-04b/smoke-local/smoke-test.out
+?? docs/agent-runs/phase-13/verification/p13-wo-04b/start.txt
+?? docs/agent-runs/phase-13/verification/p13-wo-04b/summary.txt
+?? docs/agent-runs/phase-13/verification/p13-wo-04b/tree-at-start.txt
+?? docs/agent-runs/phase-13/work-orders/assignments.md
+?? docs/agent-runs/phase-13/work-orders/prompt.md
+?? docs/agent-runs/phase-13/work-orders/repair-round-01.md
+?? docs/agent-runs/phase-13/work-orders/repair-round-02.md
+?? scripts/README.md
+?? scripts/archive-evidence.sh
+?? scripts/check.sh
+?? scripts/experiment-manifest.schema.json
+?? scripts/lib/json-schema-subset.jq
+?? scripts/package.sh
+?? scripts/run-experiment.sh
+?? scripts/test/fixtures/experiment-fixture-command.sh
+?? scripts/test/fixtures/experiment-manifest.fixture.json
+?? scripts/test/mutants.sh
+?? scripts/test/smoke-local.sh
+?? scripts/test/test-archive-evidence.sh
+?? scripts/test/test-check.sh
+?? scripts/test/test-doc-citations.sh
+?? scripts/test/test-package.sh
+?? scripts/test/test-run-experiment.sh

@@ -46,7 +46,8 @@ run_dir() { # run_dir <dir relative to infra/terraform> [terraform test args...]
 run_dir envs/course -var-file=course.tfvars
 
 # P12-R4-01: the rollback plan fixture is what this configuration really plans for an image_tag
-# change. tests/image_tag_change.tftest.hcl applies tag A to the mock provider and plans tag B;
+# change. tests/image_tag_change.tftest.hcl applies tag A to the mock provider, plans tag A again
+# (the no-drift plan, which must be empty; P12-R6-02) and plans tag B;
 # its plan (the "test_plan" message of `terraform test -json -verbose`), normalized by
 # normalize-plan-changes.jq, must equal scripts/test/fixtures/rollback-image-tag-plan.json, which
 # test-rollback.sh feeds to rollback.sh. SC_REGENERATE_ROLLBACK_FIXTURE=1 rewrites the fixture
@@ -54,8 +55,18 @@ run_dir envs/course -var-file=course.tfvars
 FIXTURE="${ROOT}/scripts/test/fixtures/rollback-image-tag-plan.json"
 terraform -chdir="${T}/tf/envs/course" test -json -verbose -var-file=course.tfvars -filter=tests/image_tag_change.tftest.hcl \
   >"${T}/image-tag.json" 2>&1 || { tail -n 40 "${T}/image-tag.json" >&2; echo "FAIL: image_tag_change test" >&2; exit 1; }
-jq -s -f "${ROOT}/scripts/test/normalize-plan-changes.jq" "${T}/image-tag.json" >"${T}/image-tag-plan.json" ||
+jq -s --arg run rollback_plan_to_revision_b -f "${ROOT}/scripts/test/normalize-plan-changes.jq" "${T}/image-tag.json" >"${T}/image-tag-plan.json" ||
   { echo "FAIL: cannot normalize the image_tag_change plan" >&2; exit 1; }
+# P12-R6-02: after the apply at revision A, a plan at revision A again (the no-drift plan that
+# rollback.sh makes first) must change nothing: no create, update, delete, replace or import.
+jq -s --arg run no_drift_plan_at_revision_a -f "${ROOT}/scripts/test/normalize-plan-changes.jq" "${T}/image-tag.json" >"${T}/no-drift-plan.json" ||
+  { echo "FAIL: no plan for run no_drift_plan_at_revision_a in tests/image_tag_change.tftest.hcl" >&2; exit 1; }
+if [[ "$(jq length "${T}/no-drift-plan.json")" != 0 ]]; then
+  jq -r '.[] | "  \(.change.actions | join(","))\t\(.address)"' "${T}/no-drift-plan.json" >&2
+  echo "FAIL: the no-drift plan (revision A again after the apply of revision A) changes resources (above); every rollback would be refused" >&2
+  exit 1
+fi
+echo "envs/course: the no-drift plan (revision A planned again after its apply) changes nothing (P12-R6-02)"
 [[ "$(jq length "${T}/image-tag-plan.json")" -gt 0 ]] || { echo "FAIL: the image_tag_change test produced no plan" >&2; exit 1; }
 if [[ "${SC_REGENERATE_ROLLBACK_FIXTURE:-0}" == 1 ]]; then
   cp "${T}/image-tag-plan.json" "$FIXTURE"

@@ -178,6 +178,27 @@ contains() {
 
 is_pos_int() { [[ "$1" =~ ^[1-9][0-9]*$ ]]; }
 
+# Timeouts on cloud calls (Phase 13 rule 2): every AWS CLI call of this script goes through this
+# function and runs under timeout: AWS_CALL_TIMEOUT_SECONDS per call, AWS_WAIT_TIMEOUT_SECONDS for
+# `aws emr wait` (the CLI waiter itself stops after 60 polls of 30 s). `timeout` runs the aws
+# executable found on PATH, not this function. A timed-out call exits 124 (137 when the KILL
+# AWS_KILL_AFTER_SECONDS after the TERM was needed) and fails like any failed call; the EXIT trap
+# still terminates a cluster this script created. No call is retried. --foreground stays: the
+# workflow engine runs with AWS_PROFILE=<deployment-role profile>, which may ask for an MFA code
+# on the terminal (P13-R1-10; lib/common.sh explains the two timeout forms).
+readonly AWS_CALL_TIMEOUT_SECONDS=120
+readonly AWS_WAIT_TIMEOUT_SECONDS=2400
+readonly AWS_KILL_AFTER_SECONDS=30
+aws() {
+  local t="$AWS_CALL_TIMEOUT_SECONDS"
+  [[ "${2:-}" != wait ]] || t="$AWS_WAIT_TIMEOUT_SECONDS"
+  timeout --foreground -k "$AWS_KILL_AFTER_SECONDS" "$t" aws "$@"
+}
+require_aws_cli() { # the executable, not the function above, plus timeout
+  type -P aws >/dev/null 2>&1 || die "aws CLI not found"
+  command -v timeout >/dev/null 2>&1 || die "timeout not found (every AWS call runs under timeout)"
+}
+
 # ---------------------------------------------------------------- arguments
 ENVIRONMENT=""
 SNAPSHOT=""
@@ -477,7 +498,7 @@ workflow_main() {
   ((${#wf_missing[@]} == 0)) || die "unset environment variables: ${wf_missing[*]}"
   check_approval_record
   [[ "$(record_value engine)" == "workflow" ]] || die "record lacks 'engine: workflow'"
-  command -v aws >/dev/null 2>&1 || die "aws CLI not found"
+  require_aws_cli
   mkdir -p "$REPORT_DIR"
   cp "$input_file" "${REPORT_DIR}/execution-input.json"
 
@@ -513,9 +534,10 @@ workflow_main() {
   [[ "$status" == "SUCCEEDED" ]] ||
     die "execution ended ${status:-unknown} (or polling bound reached); evidence ${REPORT_DIR}/execution.json; cluster logs under SC_EMR_LOG_URI; the state machine terminates the cluster on every failure path"
 
+  local run_uri="" run_id=""
   if ((RUN_HADOOP == 1)); then
     echo "-- verifying Hadoop outputs"
-    local run_prefixes runs run_uri run_id
+    local run_prefixes runs
     run_prefixes="$(aws s3api list-objects-v2 --region "$REGION" --bucket "$BUCKET" \
       --prefix "${PREFIX}/${ENVIRONMENT}/out/attempt-${ATTEMPT}/${SNAPSHOT}/" --delimiter / \
       --query 'CommonPrefixes[].Prefix' --output text)"
@@ -530,10 +552,25 @@ workflow_main() {
     [[ "$(jq -r '.datasetSnapshot // ""' "${REPORT_DIR}/_run-manifest.json")" == "$SNAPSHOT" ]] || die "manifest datasetSnapshot differs"
     echo "hadoop run: ${run_id} (${run_uri})"
   fi
+  # README Phase 13 work order item 6: dataset snapshot, run IDs (execution ARN, Hadoop run ID),
+  # configuration (Region, state machine, bounds, steps, the execution input file) and output
+  # locations (output root, Hadoop run URI), plus the commit the run was started from.
   jq -n --arg env "$ENVIRONMENT" --arg snap "$SNAPSHOT" --arg exec "$exec_arn" --arg record "$APPROVAL_RECORD" \
     --arg cost "$APPROVED_COST" --argjson attempt "$ATTEMPT" --slurpfile out "${REPORT_DIR}/execution.json" \
+    --arg region "$REGION" --arg sm "$SC_PIPELINE_STATE_MACHINE_ARN" --arg git "$(git -C "$REPO_ROOT" rev-parse HEAD 2>/dev/null || echo unknown)" \
+    --arg type "$INSTANCE_TYPE" --argjson nodes "$MAX_INSTANCES" --argjson minutes "$MAX_MINUTES" \
+    --argjson maxSeconds "$SC_PIPELINE_MAX_SECONDS" --argjson hadoop "$( ((RUN_HADOOP == 1)) && echo true || echo false)" \
+    --argjson spark "$( ((RUN_SPARK == 1)) && echo true || echo false)" --arg sparkJar "$SPARK_JAR_KEY" --arg jar "$JAR_KEY" \
+    --arg outRoot "$OUTPUT_ROOT" --arg runId "$run_id" --arg runUri "$run_uri" \
     '{engine:"workflow", environment:$env, datasetSnapshot:$snap, attempt:$attempt, executionArn:$exec,
-      approvalRecord:$record, approvedEstimatedCostUsd:$cost, execution:$out[0]}' >"${REPORT_DIR}/run-summary.json"
+      approvalRecord:$record, approvedEstimatedCostUsd:$cost, execution:$out[0],
+      gitSha:$git, region:$region, stateMachineArn:$sm,
+      configuration:{instanceType:$type, maxNodes:$nodes, maxMinutes:$minutes, executionTimeoutSeconds:$maxSeconds,
+        runHadoop:$hadoop, runSpark:$spark, hadoopJarKey:(if $hadoop then $jar else null end),
+        sparkJarKey:(if $spark then $sparkJar else null end), executionInput:"execution-input.json"},
+      runIds:{executionArn:$exec, hadoopRunId:(if $runId == "" then null else $runId end)},
+      outputs:{outputRoot:$outRoot, hadoopRunUri:(if $runUri == "" then null else $runUri end),
+        hadoopManifest:(if $runUri == "" then null else "_run-manifest.json" end)}}' >"${REPORT_DIR}/run-summary.json"
   rm -f "$input_file"
   echo "OK: execution ${exec_arn} SUCCEEDED; report ${REPORT_DIR}; the state machine terminated its cluster"
   exit 0
@@ -613,7 +650,7 @@ if ((${#missing[@]} > 0)); then
   die "unset environment variables: ${missing[*]}"
 fi
 check_approval_record
-command -v aws >/dev/null 2>&1 || die "aws CLI not found"
+require_aws_cli
 command -v jq >/dev/null 2>&1 || die "jq not found"
 print_plan "EXECUTE (cost bound approved: estimated-cost-usd=${APPROVED_COST} <= max-cost-usd=${APPROVED_MAX_COST})"
 
@@ -817,7 +854,8 @@ jq -n --arg env "$ENVIRONMENT" --arg snap "$SNAPSHOT" --arg run "$RUN_ID" --arg 
   --argjson elapsed "$((SECONDS - START))" \
   --argjson stepTimeout "$STEP_TIMEOUT_SECONDS" --argjson killAfter "$KILL_AFTER_SECONDS" \
   --argjson idle "$IDLE_TIMEOUT_SECONDS" --arg deadline "$DEADLINE_UTC" \
-  '{environment:$env, datasetSnapshot:$snap, runId:$run, clusterId:$cluster, outputUri:$out, region:$region,
+  --arg git "$(git -C "$REPO_ROOT" rev-parse HEAD 2>/dev/null || echo unknown)" \
+  '{engine:"direct", gitSha:$git, environment:$env, datasetSnapshot:$snap, runId:$run, clusterId:$cluster, outputUri:$out, region:$region,
     instanceType:$type, maxInstances:$inst, maxMinutes:$minutes, emrRelease:$release, jarObject:$jar,
     serverSideBounds:{stepTimeoutSeconds:$stepTimeout, killAfterSeconds:$killAfter,
       autoTerminationIdleTimeoutSeconds:$idle, autoTerminate:true, boundDeadlineUtc:$deadline},

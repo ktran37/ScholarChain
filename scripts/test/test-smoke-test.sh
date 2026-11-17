@@ -155,4 +155,74 @@ echo '{"error":"UNAUTHENTICATED","message":"no"}' >"${FAKE_DIR}/unauth-body.json
 run_refused "401 without the full error contract" "401 body does not follow the error contract" "${S[@]}"
 rm -f "${FAKE_DIR}/unauth-body.json" "${FAKE_DIR}"/idem-*
 
+# ---------------------------------------------------------------- local target (D10)
+# The token file is a copy of the shipped placeholder, outside the repository, with the placeholder
+# line replaced (modules/services/local/api-token.example, steps 1-3).
+EXAMPLE="${REAL_ROOT}/modules/services/local/api-token.example"
+LTOK="${T}/local-token"
+sed "s/^REPLACE_WITH.*/${FAKE_TOKEN}/" "$EXAMPLE" >"$LTOK"
+grep -q '^#' "$LTOK" || fail "the local token fixture lost the example's comment lines"
+L=(bash scripts/smoke-test.sh --local-base-url http://127.0.0.1:18080 --local-token-file "$LTOK")
+BRYANT=(--question "Who are the coauthors of Randal E. Bryant between 1996 and 2009?" --year-from 1996 --year-to 2009 --no-topic)
+rm -f "${FAKE_DIR}"/idem-* "${FAKE_DIR}/terraform.log"
+reset_fake_logs
+out="${T}/smoke-local.out"
+run_ok "local target" "$out" "${L[@]}" "${BRYANT[@]}" --report-dir "${T}/report-local"
+for s in "target local; base URL http://127.0.0.1:18080" "API token read from the local token file into a mode-600 header file" \
+  "SKIPPED for the local target" "healthz UP" "readyz READY" "query qry-" "evidence ev-coauthor-edge-" \
+  "with Idempotency-Replayed: true" "401 UNAUTHENTICATED" "smoke test passed against http://127.0.0.1:18080"; do
+  has "$out" "$s"
+done
+ok "local target: every step passes against http://127.0.0.1:<port>; the CloudFront redirect step is reported SKIPPED"
+[[ ! -s "${FAKE_DIR}/aws.log" && ! -s "${FAKE_DIR}/terraform.log" ]] || fail "the local target called aws or terraform: $(aws_calls) $(tf_calls)"
+ok "the local target makes no AWS and no Terraform call"
+if grep -F "$FAKE_TOKEN" "${FAKE_DIR}/curl.log" "$out" >/dev/null || grep -rF "$FAKE_TOKEN" "${T}/report-local" >/dev/null; then
+  fail "the local token appeared in curl's argv, the output or the report"
+fi
+grep -q -- '--header @' "${FAKE_DIR}/curl.log" || fail "the local token is not sent from a header file"
+ok "the local token is sent from a header file and is never on a command line, in the output or in the report"
+jq -e '.question == "Who are the coauthors of Randal E. Bryant between 1996 and 2009?"
+  and .constraints == {yearFrom: 1996, yearTo: 2009} and .retrieval == {graphLimit: 10, vectorLimit: 5, maxPathDepth: 2}' \
+  "${FAKE_DIR}/last-query.json" >/dev/null || fail "local query body: $(cat "${FAKE_DIR}/last-query.json")"
+[[ "$(jq -r --slurpfile c "${FAKE_DIR}/contract.json" -f "${TEST_LIB_DIR}/query-validate.jq" "${FAKE_DIR}/last-query.json")" == OK ]] ||
+  fail "the local query body breaks the QueryCommand contract"
+ok "--question, --year-from, --year-to and --no-topic shape the body; retrieval stays bounded; the body meets QueryCommand's contract"
+rm -f "${FAKE_DIR}"/idem-*
+run_ok "local target with two --topic" "$out" "${L[@]}" --topic "formal methods" --topic "logic" --report-dir "${T}/report-local-2"
+jq -e '.constraints.topics == ["formal methods", "logic"] and .constraints.yearFrom == 2015' "${FAKE_DIR}/last-query.json" >/dev/null ||
+  fail "--topic: $(cat "${FAKE_DIR}/last-query.json")"
+ok "--topic is repeatable and replaces the default topic"
+rm -f "${FAKE_DIR}"/idem-*
+
+reset_fake_logs
+printf '# comment\n\n%s\n' "$FAKE_TOKEN" >"${T}/tok-min"
+cp "$EXAMPLE" "${T}/tok-placeholder"
+printf '%s\n%s\n' "$FAKE_TOKEN" "$FAKE_TOKEN" >"${T}/tok-two"
+printf '%s\n' "short-token" >"${T}/tok-short"
+ln -s "$LTOK" "${T}/tok-link"
+cp "$LTOK" "${REPO}/target-token"
+run_refused "placeholder token file" "still holds the REPLACE_WITH placeholder" "${L[@]:0:4}" --local-token-file "${T}/tok-placeholder"
+run_refused "two token lines" "must hold exactly one token line" "${L[@]:0:4}" --local-token-file "${T}/tok-two"
+run_refused "short token" "token is not well-formed" "${L[@]:0:4}" --local-token-file "${T}/tok-short"
+hasnt "${T}/refused.out" "short-token"
+run_refused "symlinked token file" "must be a readable regular file, not a symlink" "${L[@]:0:4}" --local-token-file "${T}/tok-link"
+run_refused "token file inside the repository" "must be kept outside the repository" "${L[@]:0:4}" --local-token-file "${REPO}/target-token"
+rm -f "${REPO}/target-token"
+run_refused "missing token file" "must be a readable regular file" "${L[@]:0:4}" --local-token-file "${T}/no-such-file"
+run_refused "non-loopback URL" "--local-base-url must be http://127.0.0.1:<port> or http://localhost:<port>" \
+  bash scripts/smoke-test.sh --local-base-url http://10.0.0.5:8080 --local-token-file "$LTOK"
+run_refused "https loopback URL" "--local-base-url must be http://127.0.0.1:<port>" \
+  bash scripts/smoke-test.sh --local-base-url https://127.0.0.1:8443 --local-token-file "$LTOK"
+run_refused "local target with --env" "cannot be combined with --env" "${L[@]}" --env course
+run_refused "local target with --deployer-profile" "cannot be combined with" "${L[@]}" --deployer-profile scholarchain-deployer
+run_refused "local URL without a token file" "needs both --local-base-url and --local-token-file" bash scripts/smoke-test.sh --local-base-url http://127.0.0.1:18080
+run_refused "--token-file stays removed" "unknown argument: --token-file" "${L[@]}" --token-file "$LTOK"
+run_refused "bad topic" "--topic must be 1..100 of" "${L[@]}" --topic 'x;rm'
+run_refused "years reversed" "--year-from 2010 is after --year-to 2000" "${L[@]}" --year-from 2010 --year-to 2000
+[[ ! -s "${FAKE_DIR}/curl.log" && ! -s "${FAKE_DIR}/aws.log" ]] || fail "a local-target refusal sent a request or called AWS"
+ok "local-target refusals (placeholder, two lines, malformed, symlink, inside the repository, missing file, non-loopback or https URL, mixed with deployed options, the removed --token-file, bad topic, reversed years) send no request"
+run_ok "minimal token file (comment, blank line, token)" "$out" "${L[@]:0:4}" --local-token-file "${T}/tok-min" "${BRYANT[@]}" --report-dir "${T}/report-local-3"
+ok "comment and blank lines are ignored, as LocalFileTokenSource does"
+rm -f "${FAKE_DIR}"/idem-*
+
 echo "PASS: ${PASS} checks (scripts/smoke-test.sh; offline, fakes only)"

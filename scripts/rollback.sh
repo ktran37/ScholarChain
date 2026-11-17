@@ -27,23 +27,29 @@
 #   1. refuses a dirty tree or a gitignored Terraform override or auto.tfvars file under
 #      infra/terraform (P12-R3-01), or any TF_VAR_* / TF_CLI_ARGS* environment variable
 #      (P12-R4-05, P12-R5-02: also TF_WORKSPACE, TF_CLI_CONFIG_FILE, TERRAFORM_CONFIG,
-#      TF_DATA_DIR); checks the record: approval: rollback, environment,
+#      TF_DATA_DIR); after terraform init, refuses a selected workspace other than "default"
+#      (P12-R6-03); checks the record: approval: rollback, environment,
 #      target-sha, estimated-cost-usd <= max-cost-usd (each key exactly once); with --execute,
 #      refuses Terraform running as ScholarChainReadOnly or the deployment role before any AWS
 #      or Terraform call (P12-R3-09);
 #   2. read-only: the target image <services repository>:<target-sha> must exist in ECR;
 #   3. no-drift check (P12-R5-01): terraform plan at the deployed image_tag (same tfvars and
-#      --var-file); refuses unless it has no resource change. A drift means HEAD has a committed
+#      --var-file); refuses unless it has no resource change, where an entry that would import a
+#      resource (change.importing set, even with action no-op) counts as a change (P12-R6-05;
+#      an unapplied import block at HEAD would otherwise be executed by the rollback apply). A drift means HEAD has a committed
 #      but unapplied change (or AWS changed outside Terraform): deploy it with plan.sh + deploy.sh
 #      first, or roll back from the deployed commit;
 #   4. terraform plan with image_tag=<target-sha>, saved and shown in full; refuses unless every
 #      change is one an image_tag change makes, by address (P12-R4-01): replacement (or update) of
 #      the five task definitions whose image follows image_tag, update of the API and worker
 #      services, and update of the batch-task state machine in which only `definition` changes
-#      (nothing else, nothing deleted). The set is the one the offline apply-then-plan test
+#      (nothing else, nothing deleted, no import: an importing entry is refused, P12-R6-05). The
+#      set is the one the offline apply-then-plan test
 #      plans (infra/terraform/envs/course/tests/image_tag_change.tftest.hcl);
 #   5. --execute: terraform apply of that plan file; waits for services-stable; verifies the
-#      service runs the target SHA; runs the smoke test; writes rollback.json.
+#      service runs the target SHA; runs the smoke test; writes rollback.json (environment, target
+#      SHA, the previously deployed image tag previousImageTag, the HEAD commit whose
+#      configuration was applied headSha (P12-R6-04), task definition, image digest, record path).
 #
 # Credentials (human decision P12-R2-01, option b; README "Deployment role"): terraform init,
 # plan, show, apply and output run under the human's own credentials (the caller's environment);
@@ -69,7 +75,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 
 usage() { sed -n '2,/^set -euo pipefail/p' "${BASH_SOURCE[0]}" | sed '$d' | sed 's/^# \{0,1\}//'; }
 
-# What an image_tag change may change (step 3; P12-R4-01). Terraform addresses in envs/<env>.
+# What an image_tag change may change (step 4; P12-R4-01). Terraform addresses in envs/<env>.
 readonly ROLLBACK_TASK_DEFINITIONS=(
   'module.runtime.aws_ecs_task_definition.services'
   'module.runtime.aws_ecs_task_definition.batch["loader"]'
@@ -107,7 +113,7 @@ done
 step "check inputs"
 require_env "$ENVIRONMENT"
 [[ -z "$DEPLOYER_PROFILE" ]] || set_deployer_profile "$DEPLOYER_PROFILE"
-require_tools terraform jq git aws
+require_tools terraform jq git aws timeout
 is_sha "$TARGET" || die "--to-sha must be a 40-character lowercase Git SHA"
 ROOT="$(tf_root "$ENVIRONMENT")"
 TFVARS="${ROOT}/${ENVIRONMENT}.tfvars"
@@ -140,6 +146,8 @@ fi
 
 mkdir -p "$REPORT_DIR"
 tf_init "$ROOT" "${REPORT_DIR}/init.log"
+require_default_workspace "$ROOT"
+HEAD="$(head_sha)"
 REGION="$(tf_output "$ROOT" region | jq -r .)" || die "no Terraform outputs: nothing is deployed"
 export AWS_REGION="$REGION"
 
@@ -156,7 +164,7 @@ rollback_plan() {
     "-var-file=${TFVARS}" "-var=image_tag=$1" "-out=$2") rc
   [[ -n "$EXTRA_VAR_FILE" ]] && args+=("-var-file=${EXTRA_VAR_FILE}")
   set +e
-  terraform -chdir="$ROOT" "${args[@]}" 2>&1 | tee "$3"
+  tf_plan_t -chdir="$ROOT" "${args[@]}" 2>&1 | tee "$3"
   rc=${PIPESTATUS[0]}
   set -e
   ((rc == 0)) || die "terraform plan failed (exit ${rc})"
@@ -168,8 +176,10 @@ is_sha "$DEPLOYED_TAG" || die "the deployed image_tag output is not a Git SHA (g
 step "no-drift check: terraform plan of HEAD at the deployed image_tag ${DEPLOYED_TAG}"
 rollback_plan "$DEPLOYED_TAG" "${REPORT_DIR}/no-drift.tfplan" "${REPORT_DIR}/no-drift.log"
 terraform -chdir="$ROOT" show -json "${REPORT_DIR}/no-drift.tfplan" >"${REPORT_DIR}/no-drift.json"
-drift="$(jq -r '.resource_changes[]? | select(.change.actions != ["no-op"] and .change.actions != ["read"])
-  | "\(.change.actions | join(","))\t\(.address)"' "${REPORT_DIR}/no-drift.json")"
+# P12-R6-05: an entry that imports a resource is a change even when its action is no-op.
+drift="$(jq -r '.resource_changes[]?
+  | select((.change.actions != ["no-op"] and .change.actions != ["read"]) or .change.importing != null)
+  | "\(.change.actions | join(","))\(if .change.importing != null then "+import" else "" end)\t\(.address)"' "${REPORT_DIR}/no-drift.json")"
 [[ -z "$drift" ]] || {
   echo "$drift" >&2
   die "HEAD's configuration differs from what is deployed (the plan at the deployed image_tag ${DEPLOYED_TAG} changes the resources above); a rollback would apply those changes too. Deploy HEAD first (plan.sh + deploy.sh), or roll back from the deployed commit; refusing"
@@ -197,15 +207,17 @@ unexpected="$(jq -r \
     (.change.before // {}) as $b | (.change.after // {}) as $a | (.change.after_unknown // {}) as $u
     | ([$b | keys[] | select(. != "definition" and ($u[.] != true) and ($b[.] != $a[.]))] | length) == 0
       and ([$a | keys[] as $k | select(($b | has($k)) | not)] | length) == 0;
+  def importing: .change.importing != null;
   .resource_changes[]?
-  | select(.change.actions != ["no-op"] and .change.actions != ["read"])
+  | select((.change.actions != ["no-op"] and .change.actions != ["read"]) or importing)
   | .address as $addr
   | select(
+      (importing | not) and (
       (.type == "aws_ecs_task_definition" and any($task_defs[]; . == $addr) and (updated or replaced)) or
       (.type == "aws_ecs_service" and any($services[]; . == $addr) and updated) or
-      (.type == "aws_sfn_state_machine" and $addr == $state_machine and updated and only_definition_changes)
+      (.type == "aws_sfn_state_machine" and $addr == $state_machine and updated and only_definition_changes))
       | not)
-  | "\(.change.actions | join(","))\t\($addr)"' "${REPORT_DIR}/plan.json")"
+  | "\(.change.actions | join(","))\(if importing then "+import" else "" end)\t\($addr)"' "${REPORT_DIR}/plan.json")"
 [[ -z "$unexpected" ]] || {
   echo "$unexpected" >&2
   die "the rollback plan changes more than an image_tag change may (listed above): only the five task definitions, the API and worker services and the batch-task state machine's definition; refusing"
@@ -228,7 +240,7 @@ step "verify the deployed revision"
 CLUSTER="$(tf_output "$ROOT" ecs_cluster_name | jq -r .)"
 SERVICE="$(tf_output "$ROOT" ecs_service_name | jq -r .)"
 TASK_DEF="$(tf_output "$ROOT" services_task_definition_arn | jq -r .)"
-awsd ecs wait services-stable --cluster "$CLUSTER" --services "$SERVICE" || die "service did not become stable"
+awsd_wait ecs wait services-stable --cluster "$CLUSTER" --services "$SERVICE" || die "service did not become stable"
 live_td="$(awsd ecs describe-services --cluster "$CLUSTER" --services "$SERVICE" --query 'services[0].taskDefinition' --output text)"
 [[ "$live_td" == "$TASK_DEF" ]] || die "service runs ${live_td}, expected ${TASK_DEF}"
 live_image="$(awsd ecs describe-task-definition --task-definition "$live_td" --query 'taskDefinition.containerDefinitions[0].image' --output text)"
@@ -241,8 +253,12 @@ if ((SKIP_SMOKE == 0)); then
     die "smoke test failed after rollback"
 fi
 
-jq -n --arg env "$ENVIRONMENT" --arg sha "$TARGET" --arg td "$TASK_DEF" --arg digest "$DIGEST" \
-  --arg record "${SC_RECORD_CANON#"${SC_REPO_ROOT}/"}" --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-  '{environment:$env, rolledBackTo:$sha, taskDefinition:$td, imageDigest:$digest, approvalRecord:$record, finishedAt:$at}' \
+# P12-R6-04: after a rollback the image_tag output no longer names the configuration commit, so
+# the record keeps both: headSha (whose configuration was applied) and previousImageTag (the
+# image tag deployed before this rollback).
+jq -n --arg env "$ENVIRONMENT" --arg sha "$TARGET" --arg head "$HEAD" --arg prev "$DEPLOYED_TAG" --arg td "$TASK_DEF" \
+  --arg digest "$DIGEST" --arg record "${SC_RECORD_CANON#"${SC_REPO_ROOT}/"}" --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+  '{environment:$env, rolledBackTo:$sha, previousImageTag:$prev, headSha:$head, taskDefinition:$td, imageDigest:$digest,
+    approvalRecord:$record, finishedAt:$at}' \
   >"${REPORT_DIR}/rollback.json"
 ok "rollback record ${REPORT_DIR}/rollback.json"

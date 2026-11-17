@@ -1,10 +1,11 @@
 # P12-R4-01: what a rollback (an image_tag change and nothing else) plans, on a mock AWS provider
 # (no credentials, no AWS call). Run 1 APPLIES the root with image tag A to the mock provider (the
-# state lives only in this test run); run 2 plans the same configuration with image tag B.
+# state lives only in this test run); run 2 plans tag A again and must change nothing (the
+# no-drift plan, P12-R6-02); run 3 plans the same configuration with image tag B.
 # Computed values are produced only at apply (the default override_during), so a replaced
-# resource's new ARN is unknown in run 2, as it is against AWS.
+# resource's new ARN is unknown in run 3, as it is against AWS.
 #
-# scripts/test/test-terraform-offline.sh reads run 2's plan from `terraform test -verbose` and
+# scripts/test/test-terraform-offline.sh reads run 3's plan from `terraform test -verbose` and
 # compares its exact set of changed addresses and actions with
 # scripts/test/fixtures/rollback-image-tag-plan.json, which test-rollback.sh feeds to rollback.sh.
 # So the rollback test plans what this configuration really plans.
@@ -74,6 +75,20 @@ override_resource {
 
 run "deploy_revision_a" {
   command = apply
+  variables {
+    image_tag = "0123456789abcdef0123456789abcdef01234567"
+  }
+}
+
+# P12-R6-02: rollback.sh first plans HEAD at the DEPLOYED image tag and refuses unless that plan
+# changes nothing. This run plans the same configuration again at revision A, after the apply of
+# run 1; scripts/test/test-terraform-offline.sh reads its plan from `terraform test -verbose` and
+# requires zero resource changes (no create, update, delete, replace or import). A perpetual diff
+# in this configuration (a value that differs on every plan) would fail here, offline, instead of
+# making every real rollback refuse. The real provider can still differ (a provider-side
+# normalization); that is the live check "the first real rollback: an empty no-drift plan".
+run "no_drift_plan_at_revision_a" {
+  command = plan
   variables {
     image_tag = "0123456789abcdef0123456789abcdef01234567"
   }

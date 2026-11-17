@@ -1,0 +1,2 @@
+bash -n on 35 files EXIT=0
+shellcheck -x on 35 files EXIT=0

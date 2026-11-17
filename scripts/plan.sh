@@ -14,14 +14,18 @@
 # uncommitted configuration that git status does not show; plan.sh, deploy.sh and rollback.sh
 # refuse it the same way (P12-R3-01). The only extra variable file accepted is --var-file
 # <path>.local.tfvars, which is named on the command line and recorded in the plan log.
-# TF_VAR_* and TF_CLI_ARGS* environment variables are refused too, in every mode (P12-R4-05):
-# they change a plan without any file. cleanup.sh applies the same checks (P12-R4-04).
+# Terraform environment inputs are refused too, in every mode, because they change a plan without
+# any file: TF_VAR_* and TF_CLI_ARGS* (P12-R4-05), and TF_WORKSPACE, TF_CLI_CONFIG_FILE,
+# TERRAFORM_CONFIG and TF_DATA_DIR (P12-R5-02). After terraform init, a workspace selected with
+# `terraform workspace select` (stored in .terraform/environment) is refused unless it is
+# "default" (P12-R6-03). cleanup.sh applies the same checks (P12-R4-04).
 #
 # What it does, in order (every step prints a "::step::" marker):
 #   1. checks tools, the environment name and the caller identity: the plan must be made by the
 #      read-only role ScholarChainReadOnly (docs/agent-runs/phase-12/human-gate-aws-profile.md);
 #   2. terraform fmt -check -recursive, terraform init -lockfile=readonly (local state; the committed
-#      provider lock file is never rewritten), terraform validate;
+#      provider lock file is never rewritten), the workspace must be "default" (P12-R6-03),
+#      terraform validate;
 #   3. terraform plan -input=false -lock=false -refresh=true with the committed <env>.tfvars,
 #      image_tag (default: HEAD), saved to a plan file. --bootstrap plans ONLY the two ECR
 #      repositories and their lifecycle policies (-target), the first step of the deploy order
@@ -30,11 +34,19 @@
 #      ScholarChainReadOnly role is in state (prevent_destroy, modules/foundation); the teardown
 #      preview is scripts/cleanup.sh list mode, which plans without that role;
 #   4. prints the FULL plan (terraform show) and keeps it in a log, then prints a summary: counts,
-#      resources by type, every delete or replace, every scale-down of the running service; and
-#      the plan file's sha256 and the source commit (image tag), which a human approval record for
-#      deploy.sh must quote as plan-sha256 and git-sha.
+#      resources by type, every delete or replace, every scale-down of the running service, every
+#      IAM change (aws_iam_*) and every stateful-resource change (lib/common.sh
+#      SC_STATEFUL_TYPES_JSON); the target account (masked to its last 4 digits, taken from the
+#      sts ARN of step 1) and Region (the plan's region variable); and the plan file's sha256 and
+#      the source commit (image tag), which a human approval record for deploy.sh must quote as
+#      plan-sha256 and git-sha;
+#   5. writes the plan record <plan base>.plan-record.json (schema plan-record-v1): plan file name
+#      and sha256, git-sha, HEAD, tree state, masked account, Region, kind, UTC time, counts
+#      (create, update, replace, delete, import), destructive and scale-down counts, the IAM and
+#      stateful-resource changes with addresses and actions, and applied: false.
 # It never applies, never changes state, and never prints a secret (no secret value exists in the
-# configuration). Plan files and logs go to target/plans/<env>/ (gitignored).
+# configuration). Plan files, plan JSON, plan records and logs go to target/plans/<env>/ (gitignored).
+# Exit codes: 0 plan written (nothing applied); 1 refused or failed (the "::fail::" line says why).
 #
 # Credentials: the caller's standard AWS environment. The approved plan identity is the
 # scholarchain-readonly profile's role. If Terraform cannot load that profile directly (the
@@ -71,7 +83,7 @@ done
 
 step "check inputs"
 require_env "$ENVIRONMENT"
-require_tools terraform jq aws git
+require_tools terraform jq aws git timeout
 ROOT="$(tf_root "$ENVIRONMENT")"
 TFVARS="${ROOT}/${ENVIRONMENT}.tfvars"
 [[ -f "$TFVARS" ]] || die "missing ${TFVARS}"
@@ -123,6 +135,7 @@ ok "formatted"
 step "terraform init"
 tf_init "$ROOT" "${BASE}.init.log"
 ok "init (log ${BASE}.init.log)"
+require_default_workspace "$ROOT"
 
 step "terraform validate"
 terraform -chdir="$ROOT" validate -no-color || die "terraform validate failed"
@@ -138,7 +151,7 @@ plan_args=(plan -input=false -lock=false -refresh=true -no-color
 ((REVIEW_ONLY == 1)) && plan_args+=("-var=plan_review_only=true")
 # The plan output is never hidden: it goes to the terminal and to the log.
 set +e
-terraform -chdir="$ROOT" "${plan_args[@]}" 2>&1 | tee "$PLAN_LOG"
+tf_plan_t -chdir="$ROOT" "${plan_args[@]}" 2>&1 | tee "$PLAN_LOG"
 rc=${PIPESTATUS[0]}
 set -e
 ((rc == 0)) || die "terraform plan failed (exit ${rc}); full output above and in ${PLAN_LOG}"
@@ -147,12 +160,37 @@ step "plan summary"
 terraform -chdir="$ROOT" show -json "$PLAN_FILE" >"$PLAN_JSON"
 plan_summary "$PLAN_JSON"
 plan_scale_down "$PLAN_JSON"
+plan_sensitive_changes "$PLAN_JSON"
 PROTECTED="$(plan_protected_deletes "$PLAN_JSON")"
 PLAN_SHA="$(sha256_of "$PLAN_FILE")"
+REGION="$(jq -r '.variables.region.value // "unknown"' "$PLAN_JSON")"
 echo "plan file  : ${PLAN_FILE}"
 echo "plan sha256: ${PLAN_SHA}"
 echo "git-sha    : ${IMAGE_TAG} (the source commit an approval record names; tree ${TREE_STATE})"
+echo "target     : account ${SC_CALLER_ACCOUNT_MASKED} (masked), Region ${REGION}"
 echo "plan log   : ${PLAN_LOG}"
+# The plan record (README Phase 13 work order item 3): one JSON file next to the plan with the plan
+# file and its checksum, the commit, the target account (masked) and Region, and the summary of
+# add/change/destroy, IAM and stateful-resource actions. scripts/archive-evidence.sh gathers it.
+jq -n --arg env "$ENVIRONMENT" --arg kind "$KIND" --arg file "$(basename "$PLAN_FILE")" --arg sha "$PLAN_SHA" \
+  --arg git "$IMAGE_TAG" --arg head "$(head_sha)" --arg tree "$TREE_STATE" --arg region "$REGION" \
+  --arg acct "$SC_CALLER_ACCOUNT_MASKED" --arg role "$SC_READONLY_ROLE" --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+  --arg log "$(basename "$PLAN_LOG")" --argjson destructive "$SC_PLAN_DESTRUCTIVE" --argjson td "$SC_PLAN_TASKDEF_REPLACEMENTS" \
+  --argjson scale "$SC_PLAN_SCALE_DOWN" --argjson protected "$PROTECTED" --argjson st "$SC_STATEFUL_TYPES_JSON" \
+  --slurpfile p "$PLAN_JSON" '
+  [$p[0].resource_changes[]? | select(.change.actions != ["no-op"] and .change.actions != ["read"])] as $c
+  | ($c | map(.change.actions | join(","))) as $a
+  | {schema: "plan-record-v1", environment: $env, kind: $kind, planFile: $file, planSha256: $sha, gitSha: $git, headSha: $head,
+     tree: $tree, targetAccount: $acct, region: $region, callerRole: $role, createdAt: $at, planLog: $log,
+     counts: {create: ($a | map(select(. == "create")) | length), update: ($a | map(select(. == "update")) | length),
+              replace: ($a | map(select(. == "delete,create" or . == "create,delete")) | length),
+              delete: ($a | map(select(. == "delete")) | length),
+              import: ([$p[0].resource_changes[]? | select(.change.importing != null)] | length)},
+     destructive: $destructive, taskDefinitionReplacements: $td, scaleDown: $scale, protectedRoleDeletes: $protected,
+     iamChanges: [$c[] | select(.type | startswith("aws_iam_")) | {address, type, actions: .change.actions}],
+     statefulChanges: [$c[] | select(.type as $t | $st | index($t) != null) | {address, type, actions: .change.actions}],
+     applied: false}' >"${BASE}.plan-record.json"
+echo "plan record: ${BASE}.plan-record.json"
 if ((DESTROY == 0 && SC_PLAN_DESTRUCTIVE > 0)); then
   note "this plan deletes or replaces ${SC_PLAN_DESTRUCTIVE} resource(s) (task-definition replacements not counted); deploy.sh requires 'allow-destructive: yes' in the approval record"
 fi

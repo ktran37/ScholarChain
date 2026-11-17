@@ -122,7 +122,7 @@ if ((EXECUTE == 0)); then
 fi
 
 step "check approval record"
-require_tools aws
+require_tools aws timeout
 check_record_file "$RECORD"
 [[ "$(record_value "$SC_RECORD_CANON" approval)" == "batch-task" ]] || die "record lacks 'approval: batch-task'"
 [[ "$(record_value "$SC_RECORD_CANON" environment)" == "$ENVIRONMENT" ]] || die "record environment differs from --env"

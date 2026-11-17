@@ -172,6 +172,27 @@ contains() {
 }
 
 is_pos_int() { [[ "$1" =~ ^[1-9][0-9]*$ ]]; }
+
+# Timeouts on cloud calls (Phase 13 rule 2): every AWS CLI call of this script goes through this
+# function and runs under timeout: AWS_CALL_TIMEOUT_SECONDS per call, AWS_WAIT_TIMEOUT_SECONDS for
+# `aws emr wait` (the CLI waiter itself stops after 60 polls of 30 s). `timeout` runs the aws
+# executable found on PATH, not this function. A timed-out call exits 124 (137 when the KILL
+# AWS_KILL_AFTER_SECONDS after the TERM was needed) and fails like any failed call; the EXIT trap
+# still terminates a cluster this script created. No call is retried. --foreground stays: the
+# profile may assume a role with MFA, and the CLI then reads the code from the terminal
+# (P13-R1-10; lib/common.sh explains the two timeout forms).
+readonly AWS_CALL_TIMEOUT_SECONDS=120
+readonly AWS_WAIT_TIMEOUT_SECONDS=2400
+readonly AWS_KILL_AFTER_SECONDS=30
+aws() {
+  local t="$AWS_CALL_TIMEOUT_SECONDS"
+  [[ "${2:-}" != wait ]] || t="$AWS_WAIT_TIMEOUT_SECONDS"
+  timeout --foreground -k "$AWS_KILL_AFTER_SECONDS" "$t" aws "$@"
+}
+require_aws_cli() { # the executable, not the function above, plus timeout
+  type -P aws >/dev/null 2>&1 || die "aws CLI not found"
+  command -v timeout >/dev/null 2>&1 || die "timeout not found (every AWS call runs under timeout)"
+}
 is_money() { [[ "$1" =~ ^[0-9]+(\.[0-9]{1,2})?$ ]]; }
 money_le() { awk -v a="$1" -v b="$2" 'BEGIN { exit !(a + 0 <= b + 0) }'; }
 lower() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]'; }
@@ -471,7 +492,7 @@ build_plan() {
   SPARK_STEP_ARGS=(timeout "--kill-after=${KILL_AFTER_SECONDS}" "$STEP_TIMEOUT_SECONDS" "${SPARK_SUBMIT[@]}")
 
   FETCH_CMD="set -euo pipefail; mkdir -p ${NODE_CONFIG_DIR}; test ! -e ${NODE_CONFIG}; test ! -e ${NODE_SPARK_CONFIG}; aws s3 cp ${CONFIG_URI} ${NODE_CONFIG} --only-show-errors; aws s3 cp ${SPARK_CONFIG_URI} ${NODE_SPARK_CONFIG} --only-show-errors; chmod 0444 ${NODE_CONFIG} ${NODE_SPARK_CONFIG}"
-  FETCH_STEP_ARGS=(timeout "$FETCH_STEP_TIMEOUT_SECONDS" bash -c "$FETCH_CMD")
+  FETCH_STEP_ARGS=(timeout "--kill-after=${KILL_AFTER_SECONDS}" "$FETCH_STEP_TIMEOUT_SECONDS" bash -c "$FETCH_CMD")
 
   local spark_step
   spark_step="$(step_json scholarchain-spark-analytics "${SPARK_STEP_ARGS[@]}")"
@@ -682,8 +703,9 @@ prepare_evidence_dir() {
   mkdir "$EVIDENCE_ABS/inputs"
 }
 
-check_caller_account() { # read-only
+check_caller_account() { # read-only; the first AWS call of --execute
   local acct
+  require_aws_cli
   acct="$(aws sts get-caller-identity --region "$REGION" --query Account --output text 2>>"$EVIDENCE_ABS/aws-errors.log")" ||
     die "could not read the caller identity (read-only call failed; see $EVIDENCE_ABS/aws-errors.log)"
   [[ "$acct" == "$ACCOUNT" ]] || die "caller account '$acct' differs from the approved account '$ACCOUNT'"

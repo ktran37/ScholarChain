@@ -20,7 +20,17 @@
 #   missing-keys          s3api head-object keys that do not exist
 #   existing-count        s3api list-objects-v2 --max-keys 1 count (default 0)
 #   run-prefixes          s3api list-objects-v2 --delimiter / common prefixes
-#   manifest.json         content written by s3 cp
+#   manifest.json         content written by s3 cp (single object)
+#   s3-objects            one "bucket/key" per line (a key may hold spaces): s3api list-objects-v2
+#                         --query Contents[].Key lists the keys under --bucket/--prefix (--output
+#                         json: a JSON list, null when there are none; text: tab-separated, "None"
+#                         when there are none), and s3 cp --recursive s3://bucket/prefix/ <dir>/
+#                         writes one file per object, and a directory for a key ending in "/" (a
+#                         folder marker: no regular file can have that name) ($FAKE_S3_CP_DROP=<n> skips the n-th
+#                         object, an incomplete download);
+#                         s3 cp --recursive <local dir>/ s3://... (an upload) appends one
+#                         "s3://.../<relative path>" line per file to $FAKE_DIR/uploaded
+#                         ($FAKE_S3_UPLOAD_RC makes it fail)
 #   secret-string         secretsmanager get-secret-value --query SecretString (absent: not found).
 #                         The value is printed on stdout only, as the real CLI does; it is never
 #                         in the argv that this fake logs.
@@ -127,21 +137,51 @@ case "${1:-} ${2:-}" in
     echo '{}'
     ;;
   "s3api list-objects-v2")
-    if [[ " $* " == *" --delimiter "* ]]; then file run-prefixes; else
+    if [[ "$(arg --query "$@")" == "Contents[].Key" ]]; then # keys under --bucket/--prefix
+      b="$(arg --bucket "$@")" pfx="$(arg --prefix "$@")"
+      if [[ "$(arg --output "$@")" == json ]]; then # a JSON list of keys, or null when there are none
+        file s3-objects | awk -v b="$b/" -v p="$pfx" 'index($0, b p) == 1 { print substr($0, length(b) + 1) }' |
+          jq -R -s 'split("\n") | map(select(length > 0)) | if length == 0 then null else . end'
+      else # text output: tab-separated on one line ("None" when there are none)
+        keys="$(file s3-objects | awk -v b="$b/" -v p="$pfx" 'index($0, b p) == 1 { print substr($0, length(b) + 1) }' | paste -s -d '\t' -)"
+        if [[ -n "$keys" ]]; then echo "$keys"; else echo "None"; fi
+      fi
+    elif [[ " $* " == *" --delimiter "* ]]; then file run-prefixes; else
       if [[ -f "${FAKE_DIR}/existing-count" ]]; then file existing-count; else echo 0; fi
     fi
     ;;
   "s3 cp")
     shift 2
-    pos=()
+    pos=() recursive=0
     while (($# > 0)); do
       case "$1" in
         --region) shift 2 ;;
+        --recursive) recursive=1; shift ;;
         --*) shift ;;
         *) pos+=("$1"); shift ;;
       esac
     done
-    file manifest.json >"${pos[1]}"
+    if ((recursive == 1)) && [[ "${pos[0]}" != s3://* ]]; then # local dir -> s3://: an upload
+      [[ "${FAKE_S3_UPLOAD_RC:-0}" == 0 ]] || { echo "upload failed (fake)" >&2; exit "$FAKE_S3_UPLOAD_RC"; }
+      (cd "${pos[0]}" && find . -type f | sed 's#^\./##' | LC_ALL=C sort) | sed "s#^#${pos[1]}#" >>"${FAKE_DIR}/uploaded"
+    elif ((recursive == 1)); then # s3://bucket/prefix/ -> local dir: one file per $FAKE_DIR/s3-objects line
+      src="${pos[0]#s3://}"
+      n=0
+      while IFS= read -r obj; do
+        [[ "$obj" == "$src"* ]] || continue
+        n=$((n + 1))
+        [[ -z "${FAKE_S3_CP_DROP:-}" || "$n" != "$FAKE_S3_CP_DROP" ]] || continue # simulate a lost object
+        rel="${obj#"$src"}"
+        if [[ -z "$rel" || "$rel" == */ ]]; then # a folder marker: a directory, never a regular file
+          mkdir -p "${pos[1]%/}/${rel}"
+          continue
+        fi
+        mkdir -p "$(dirname "${pos[1]%/}/${rel}")"
+        printf 'object %s\n' "$obj" >"${pos[1]%/}/${rel}"
+      done < <(file s3-objects)
+    else
+      file manifest.json >"${pos[1]}"
+    fi
     ;;
   *)
     echo "fake aws: unexpected call: $*" >&2

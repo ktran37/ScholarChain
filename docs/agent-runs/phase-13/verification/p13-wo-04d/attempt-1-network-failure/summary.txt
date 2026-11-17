@@ -1,0 +1,10 @@
+check.sh: agent-files PASSED (1 s; log target/check/20261117T162700Z/01-agent-files.log)
+check.sh: json-config PASSED (0 s; log target/check/20261117T162700Z/02-json-config.log)
+check.sh: shell-syntax PASSED (0 s; log target/check/20261117T162700Z/03-shell-syntax.log)
+check.sh: shell-lint PASSED (6 s; log target/check/20261117T162700Z/04-shell-lint.log)
+check.sh: sbt-check PASSED (1140 s; log target/check/20261117T162700Z/05-sbt-check.log)
+check.sh: smoke-local PASSED (4 s; log target/check/20261117T162700Z/06-smoke-local.log)
+check.sh: datasets PASSED (1 s; log target/check/20261117T162700Z/07-datasets.log)
+check.sh: terraform-fmt PASSED (0 s; log target/check/20261117T162700Z/08-terraform-fmt.log)
+check.sh: terraform-init FAILED (exit 1; 21 s; log target/check/20261117T162700Z/09-terraform-init.log)
+check.sh: FAILED at terraform-init; later steps did not run

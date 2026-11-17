@@ -1,0 +1,18 @@
+PASS test-archive-evidence: PASS: 21 checks (scripts/archive-evidence.sh; offline, fake aws only)
+PASS test-check: PASS: 31 checks (scripts/check.sh; offline, fakes and stubs only)
+PASS test-cleanup: PASS: 39 checks (scripts/cleanup.sh; offline, fakes only)
+PASS test-common: PASS: 75 checks (scripts/lib/common.sh; offline, fakes only)
+PASS test-deploy: PASS: 77 checks (scripts/deploy.sh; offline, fakes only)
+PASS test-doc-citations: PASS: 3 checks (infra/terraform/README.md deployment-role citations; read-only)
+PASS test-package: PASS: 24 checks (scripts/package.sh; offline, fakes only)
+PASS test-plan: PASS: 41 checks (scripts/plan.sh; offline, fakes only)
+PASS test-rollback: PASS: 50 checks (scripts/rollback.sh; offline, fakes only)
+PASS test-run-batch-task: PASS: 27 checks (scripts/run-batch-task.sh; offline, fakes only)
+PASS test-run-experiment: PASS: 33 checks (scripts/run-experiment.sh; offline, fixture command only)
+PASS test-smoke-test: PASS: 56 checks (scripts/smoke-test.sh; offline, fakes only)
+PASS test-terraform-offline: PASS: 48 terraform test runs (mock provider: plans, plus one apply to the mock provider in image_tag_change; no AWS call)
+PASS test-run-bounded-pipeline-workflow: PASS: 31 checks (run-bounded-pipeline.sh workflow --execute and direct widening; offline, fakes only)
+PASS test-run-bounded-pipeline: PASS: 36 checks (server-side step timeout and idle auto-termination are planned, built and verified; no AWS call)
+PASS test-run-bounded-spark: PASS: 59 checks; no AWS CLI call was made
+PASS test-timeout-cleanup: PASS: failed waiter retries cleanup without claiming termination; successful waiter confirms termination
+script test files failed: 0 (logs in /Users/ktran/Downloads/cs441/ScholarChain/target/check/20261117T142624Z/script-tests)

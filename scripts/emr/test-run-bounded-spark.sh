@@ -6,6 +6,10 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 SCRIPT="$ROOT/scripts/run-bounded-spark.sh"
+# The sourced execute-path functions (section 6) come from SC_TEST_SCRIPTS_SRC when it is set
+# (another copy of scripts/, for mutation runs; scripts/test/mutants.sh). The dry-run sections
+# always run the real script, which needs the real repository's tracked records.
+SOURCED_SCRIPT="${SC_TEST_SCRIPTS_SRC:-$ROOT/scripts}/run-bounded-spark.sh"
 TEST_DIR="$(mktemp -d)"
 trap 'rm -rf "$TEST_DIR"' EXIT
 
@@ -88,6 +92,14 @@ ok "dry-run prints the exact plan, makes no AWS call and writes nothing"
 sed -n '/^Step JSON/{n;p;}' "$TEST_DIR/dry.out" >"$TEST_DIR/steps.json"
 jq -e 'length == 2 and .[1].Args[0] == "timeout" and .[1].Args[3] == "spark-submit" and all(.[]; .Jar == "command-runner.jar")' \
   "$TEST_DIR/steps.json" >/dev/null || fail "dry-run step JSON is invalid or has the wrong shape"
+# P13-R1-10: the fetch step's server-side timeout also kills after the grace period. The dry run
+# above runs the real script (it needs the real repository's records), so the step definition is
+# also checked in SOURCED_SCRIPT, the copy a mutation run edits.
+jq -e '.[0].Args[0:4] == ["timeout", "--kill-after=120", "300", "bash"]' "$TEST_DIR/steps.json" >/dev/null ||
+  fail "fetch step Args: $(jq -c '.[0].Args[0:4]' "$TEST_DIR/steps.json")"
+# shellcheck disable=SC2016 # the pattern is literal script source
+grep -qE '^ *FETCH_STEP_ARGS=\(timeout "--kill-after=\$\{KILL_AFTER_SECONDS\}" "\$FETCH_STEP_TIMEOUT_SECONDS" bash -c ' "$SOURCED_SCRIPT" ||
+  fail "the fetch step in ${SOURCED_SCRIPT} is not bounded with timeout --kill-after"
 with --config-arg-form s3
 (cd "$ROOT" && bash "$SCRIPT" "${ARGS[@]}") >"$TEST_DIR/dry-s3.out" 2>&1 || fail "s3 config form dry-run failed"
 sed -n '/^Step JSON/{n;p;}' "$TEST_DIR/dry-s3.out" | jq -e 'length == 1 and (.[0].Args | index("s3://example-bucket/in/config/application.conf")) != null' >/dev/null ||
@@ -165,7 +177,7 @@ run_sourced() { # run_sourced <name> <body>; body runs after sourcing, with the 
   mkdir -p "$TEST_DIR/$name/ev"
   (
     # shellcheck source=/dev/null
-    source "$SCRIPT"
+    source "$SOURCED_SCRIPT"
     # Variables below are read by the sourced functions.
     # shellcheck disable=SC2034
     {
@@ -205,6 +217,17 @@ run_sourced out-empty 'aws() { echo "$*" >>"$CALLS"; echo 0; }; check_output_roo
 [[ "$(status_of out-empty)" == 0 ]] || fail "empty output root must pass: $(cat "$TEST_DIR/out-empty/out")"
 out_has out-empty EMPTY-OK
 ok "empty output root passes"
+
+# Phase 13 rule 2: the script's own aws function runs every call under timeout (120 s; 2400 s for
+# `aws emr wait`). The double here is `timeout`, so the script's aws wrapper itself is exercised.
+# shellcheck disable=SC2016
+run_sourced aws-timeout 'timeout() { echo "timeout $*" >>"$CALLS"; }; aws emr describe-cluster --cluster-id j-X; aws emr wait cluster-terminated --cluster-id j-X'
+[[ "$(status_of aws-timeout)" == 0 ]] || fail "aws wrapper: $(cat "$TEST_DIR/aws-timeout/out")"
+grep -qxF "timeout --foreground -k 30 120 aws emr describe-cluster --cluster-id j-X" "$TEST_DIR/aws-timeout/calls" ||
+  fail "aws call not under timeout 120: $(cat "$TEST_DIR/aws-timeout/calls")"
+grep -qxF "timeout --foreground -k 30 2400 aws emr wait cluster-terminated --cluster-id j-X" "$TEST_DIR/aws-timeout/calls" ||
+  fail "aws emr wait not under timeout 2400: $(cat "$TEST_DIR/aws-timeout/calls")"
+ok "every AWS CLI call runs under timeout --foreground -k 30 (120 s per call, 2400 s for aws emr wait; KILL 30 s after the TERM, P13-R1-10)"
 
 # timeout branch, waiter succeeds: terminate once, report confirmed
 # shellcheck disable=SC2016

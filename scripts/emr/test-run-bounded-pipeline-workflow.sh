@@ -50,10 +50,20 @@ fake_success() {
 starts() { aws_calls | grep -c '^stepfunctions start-execution ' || true; }
 
 # ---------------------------------------------------------------- positive: execute
+# A logging shim in front of the real timeout (Phase 13 rule 2: every AWS call under timeout).
+REAL_TIMEOUT="$(command -v timeout)"
+mkdir -p "${T}/shim"
+printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$*" >>"${FAKE_DIR}/timeout.log"\nexec %q "$@"\n' "$REAL_TIMEOUT" >"${T}/shim/timeout"
+chmod +x "${T}/shim/timeout"
 fake_success
 reset_fake_logs
+rm -f "${FAKE_DIR}/timeout.log"
 out="${T}/wf-exec.out"
-run_ok "workflow execute" "$out" env "${WF_ENV[@]}" bash "$SCRIPT" "${WF[@]}" --execute --approval-record "$REC" --report-dir "${T}/report"
+run_ok "workflow execute" "$out" env PATH="${T}/shim:${PATH}" "${WF_ENV[@]}" bash "$SCRIPT" "${WF[@]}" --execute --approval-record "$REC" --report-dir "${T}/report"
+n_aws="$(grep -c . "${FAKE_DIR}/aws.log")"
+n_timed="$(grep -c '^--foreground -k 30 120 aws ' "${FAKE_DIR}/timeout.log" || true)"
+[[ "$n_aws" -gt 0 && "$n_aws" == "$n_timed" ]] || fail "AWS calls ${n_aws}, under timeout ${n_timed}: $(cat "${FAKE_DIR}/timeout.log" 2>/dev/null)"
+ok "every one of the ${n_aws} AWS CLI calls of the execute path runs under timeout --foreground -k 30 120 (KILL 30 s after the TERM, P13-R1-10)"
 has "$out" "SUCCEEDED; report ${T}/report; the state machine terminated its cluster"
 has "$out" "hadoop run: run-20261116T000000Z-abcdef01"
 [[ "$(starts)" == 1 ]] || fail "expected exactly one start-execution: $(aws_calls)"
@@ -74,6 +84,15 @@ jq -e --arg sm "$SM" '.engine == "workflow" and .environment == "course" and .da
   and .execution.status == "SUCCEEDED"' "${T}/report/run-summary.json" >/dev/null || fail "run-summary.json: $(cat "${T}/report/run-summary.json")"
 [[ "$(jq -r .executor "${T}/report/_run-manifest.json")" == hadoop-job-runner ]] || fail "manifest not copied"
 ok "report: run-summary.json (execution, record, cost) and _run-manifest.json"
+# README Phase 13 work order item 6: dataset snapshot, run IDs, configuration, output locations.
+jq -e --arg sm "$SM" --arg head "$(head_of)" --arg run "s3://example-artifact-bucket/${RUN_DIR}" '
+  .gitSha == $head and .region == "us-east-1" and .stateMachineArn == $sm
+  and .configuration == {instanceType: "m6g.xlarge", maxNodes: 2, maxMinutes: 60, executionTimeoutSeconds: 3600, runHadoop: true,
+    runSpark: false, hadoopJarKey: "jars/scholarchain-hadoop-assembly.jar", sparkJarKey: null, executionInput: "execution-input.json"}
+  and .runIds.executionArn == .executionArn and .runIds.hadoopRunId == "run-20261116T000000Z-abcdef01"
+  and .outputs == {outputRoot: "s3://example-artifact-bucket/bounded-run/course/out/attempt-1", hadoopRunUri: $run, hadoopManifest: "_run-manifest.json"}' \
+  "${T}/report/run-summary.json" >/dev/null || fail "item 6 fields of run-summary.json: $(cat "${T}/report/run-summary.json")"
+ok "item 6: run-summary.json records the commit, Region, state machine, configuration (bounds, steps, jar, input file), run IDs and output locations"
 
 # ---------------------------------------------------------------- failure after start
 fake_success

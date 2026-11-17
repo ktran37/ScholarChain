@@ -1,0 +1,57 @@
+ok - request contract read from QueryCommand.scala: output requires ["includeEvidence","includeScores","includeUncertainty"]
+ok - all smoke steps pass against a service that enforces QueryCommand's contract
+ok - the smoke query is bounded (graphLimit 10, vectorLimit 5, maxPathDepth 2), synchronous, and sends all three output flags
+ok - three POST /v1/query requests: query, replay with the same key and body, unauthenticated
+ok - the token is never on a command line (curl, aws), in the output or in the report
+ok - the Authorization header comes from a temporary header file
+ok - the only AWS call is GetSecretValue on the api-token entry named by the Terraform output (item 21)
+ok - the output shows neither the entry ARN nor the account ID
+ok - under bash -x the full trace never contains the token (set +x in the token subshell)
+ok - with --deployer-profile the only AWS call is GetSecretValue on the api-token entry, under that profile
+ok - a partial output section gets '$.output.includeScores: is required' (QueryCommand.scala:261-269)
+ok - unknown keys are refused at the top level, as QueryCommand does
+ok - no --env: refused (--env is required)
+ok - unknown env: refused (unknown environment 'dev')
+ok - the removed --token-file option: refused (unknown argument: --token-file)
+ok - --secret-id that is not an ARN: refused (--secret-id must be a Secrets Manager secret ARN)
+ok - base URL not CloudFront: refused (--base-url must be https://<id>.cloudfront.net)
+ok - max-seconds out of range: refused (--max-seconds must be 1..99)
+ok - no input refusal sent any request or AWS call
+ok - entry not readable: refused (cannot read the api-token secret (no GetSecretValue permission, no credentials, or no such secret; CLI error not shown))
+ok - the CLI error text (which could carry the account ID) is not shown
+ok - empty value: refused (the api-token secret has no value yet)
+ok - malformed value: refused (is not a well-formed token)
+ok - a malformed value is refused without showing it
+ok - value shorter than 32 characters: refused (is not a well-formed token)
+ok - no request is sent without a usable token
+ok - wrong token: refused (query: HTTP 401, expected 200)
+ok - origin echoes Authorization: refused (query: HTTP 400, expected 200)
+ok - Authorization is redacted in the printed body and in the saved responses (item 21)
+ok - readyz NOT_READY: refused (readyz: HTTP 503, expected 200)
+ok - a 503 readiness body is shown on failure
+ok - answer without evidence: refused (returned no claim with an evidence ID)
+ok - answer without a qry- queryId: refused (has no qry- queryId)
+ok - replay without Idempotency-Replayed: refused (replay lacks Idempotency-Replayed: true)
+ok - 401 without the full error contract: refused (401 body does not follow the error contract)
+ok - local target: every step passes against http://127.0.0.1:<port>; the CloudFront redirect step is reported SKIPPED
+ok - the local target makes no AWS and no Terraform call
+ok - the local token is sent from a header file and is never on a command line, in the output or in the report
+ok - --question, --year-from, --year-to and --no-topic shape the body; retrieval stays bounded; the body meets QueryCommand's contract
+ok - --topic is repeatable and replaces the default topic
+ok - placeholder token file: refused (still holds the REPLACE_WITH placeholder)
+ok - two token lines: refused (must hold exactly one token line)
+ok - short token: refused (token is not well-formed)
+ok - symlinked token file: refused (must be a readable regular file, not a symlink)
+ok - token file inside the repository: refused (must be kept outside the repository)
+ok - missing token file: refused (must be a readable regular file)
+ok - non-loopback URL: refused (--local-base-url must be http://127.0.0.1:<port> or http://localhost:<port>)
+ok - https loopback URL: refused (--local-base-url must be http://127.0.0.1:<port>)
+ok - local target with --env: refused (cannot be combined with --env)
+ok - local target with --deployer-profile: refused (cannot be combined with)
+ok - local URL without a token file: refused (needs both --local-base-url and --local-token-file)
+ok - --token-file stays removed: refused (unknown argument: --token-file)
+ok - bad topic: refused (--topic must be 1..100 of)
+ok - years reversed: refused (--year-from 2010 is after --year-to 2000)
+ok - local-target refusals (placeholder, two lines, malformed, symlink, inside the repository, missing file, non-loopback or https URL, mixed with deployed options, the removed --token-file, bad topic, reversed years) send no request
+ok - comment and blank lines are ignored, as LocalFileTokenSource does
+PASS: 56 checks (scripts/smoke-test.sh; offline, fakes only)

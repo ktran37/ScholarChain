@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "experiment-manifest-v1",
+  "id": "fixture-echo",
+  "description": "Offline test fixture for scripts/run-experiment.sh (scripts/test/test-run-experiment.sh). Runs scripts/test/fixtures/experiment-fixture-command.sh, which makes no network or AWS call and writes counters.json and metrics.json. Not a real experiment (experiment-engineer, Phase 15).",
+  "region": "us-east-1",
+  "costBoundUsd": 0.01,
+  "wallClockBoundSeconds": 30,
+  "maxTotalQueries": 10,
+  "resourceLimits": {"maxClients": 2, "maxDurationNote": "fixture only"},
+  "command": ["bash", "scripts/test/fixtures/experiment-fixture-command.sh", "--label", "fixture"],
+  "metricLocations": ["target/experiments/fixture-echo/output/metrics.json", "cloudwatch:ScholarChain/Fixture"],
+  "outputDir": "target/experiments/fixture-echo/output"
+}

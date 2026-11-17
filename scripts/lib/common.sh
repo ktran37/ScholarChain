@@ -68,7 +68,78 @@ set_deployer_profile() { # set_deployer_profile <profile name>
   [[ "$1" =~ ^[A-Za-z0-9._-]{1,64}$ ]] || die "--deployer-profile must be 1..64 of [A-Za-z0-9._-]"
   SC_AWS_PROFILE_ARGS=(--profile "$1")
 }
-awsd() { aws ${SC_AWS_PROFILE_ARGS[@]+"${SC_AWS_PROFILE_ARGS[@]}"} "$@"; }
+
+# Timeouts on cloud calls (Phase 13 rule 2). Every AWS CLI call of plan.sh, deploy.sh, rollback.sh
+# and cleanup.sh goes through aws_t (caller's credentials) or awsd (the deployer profile when
+# given); smoke-test.sh and run-batch-task.sh use awsd too. Each call gets SC_AWS_CALL_TIMEOUT
+# seconds; `aws ecs wait services-stable` gets SC_AWS_WAIT_TIMEOUT (awsd_wait; the CLI waiter
+# itself gives up after 40 polls of 15 s); `terraform plan` gets SC_TF_PLAN_TIMEOUT (tf_plan_t;
+# safe to interrupt: -lock=false, the plan file is written only at the end); docker push gets
+# SC_DOCKER_PUSH_TIMEOUT. `terraform apply` is deliberately NOT wrapped: killing an apply part-way
+# leaves resources half-created and the state behind them; Terraform's per-resource timeouts bound
+# it. A timeout exits 124 (137 when the KILL below was needed) and the calling script refuses.
+# These scripts retry no call (the AWS CLI's own standard retry mode retries throttled requests).
+#
+# Two forms (P13-R1-10). Both send TERM at the bound and KILL SC_TIMEOUT_KILL_AFTER (30) seconds
+# later, so a command that ignores TERM is still stopped:
+#   - `timeout --foreground -k 30`: ONLY for AWS CLI calls (aws_t, awsd, awsd_wait here; the
+#     `aws` functions of run-bounded-pipeline.sh and run-bounded-spark.sh; the S3 copies of
+#     cleanup.sh and archive-evidence.sh). The profile may assume a role with MFA, and the CLI then
+#     asks for the code on the terminal; --foreground keeps the CLI in the terminal's foreground
+#     process group so it can read it and gets Ctrl-C. --foreground signals the CLI only, not
+#     its children; the CLI starts no long-running child (at most a credential_process helper).
+#   - run_timed (below; no --foreground): every other long-running tool (terraform plan, sbt,
+#     docker build and push, the check.sh steps). timeout makes the command a process group and
+#     signals the whole group, so children are stopped too (the sbt launcher runs java as a child,
+#     not by exec). Such a group is outside the terminal's foreground group, so run_timed forwards
+#     INT and TERM that the script receives (Ctrl-C) to it. stdin is /dev/null (none of these tools
+#     reads input; a read from the terminal would stop the group).
+readonly SC_AWS_CALL_TIMEOUT=120
+readonly SC_AWS_WAIT_TIMEOUT=1200
+readonly SC_TF_PLAN_TIMEOUT=1800
+readonly SC_TIMEOUT_KILL_AFTER=30
+# shellcheck disable=SC2034 # read by deploy.sh
+readonly SC_DOCKER_PUSH_TIMEOUT=1800
+aws_t() { timeout --foreground -k "$SC_TIMEOUT_KILL_AFTER" "$SC_AWS_CALL_TIMEOUT" aws "$@"; }
+awsd() { timeout --foreground -k "$SC_TIMEOUT_KILL_AFTER" "$SC_AWS_CALL_TIMEOUT" aws ${SC_AWS_PROFILE_ARGS[@]+"${SC_AWS_PROFILE_ARGS[@]}"} "$@"; }
+awsd_wait() { timeout --foreground -k "$SC_TIMEOUT_KILL_AFTER" "$SC_AWS_WAIT_TIMEOUT" aws ${SC_AWS_PROFILE_ARGS[@]+"${SC_AWS_PROFILE_ARGS[@]}"} "$@"; }
+
+# run_timed <seconds> <command...>: the command under `timeout -k 30 <seconds>` as its own process
+# group (children included), stdin /dev/null, with INT and TERM forwarded to it; returns the
+# command's exit status (124 timed out, 137 killed after the grace period, 143 stopped by a
+# forwarded signal). The caller's own INT and TERM traps are restored afterwards.
+#
+# The command starts as a background job (`&`, so that `wait` can be interrupted by the trap). A
+# non-interactive bash starts background jobs with INT and QUIT ignored, and a signal ignored at
+# exec stays ignored in every descendant (no trap can undo it), so a script run under run_timed
+# could no longer be stopped by INT, nor run its own INT trap. perl therefore resets INT and QUIT
+# to their defaults and execs timeout in the same process (the PID that is waited for and
+# signalled). Needs perl.
+_SC_TIMED_PID=""
+run_timed() {
+  local secs="$1" rc saved
+  shift
+  command -v perl >/dev/null 2>&1 || die "required tool not found: perl (lib/common.sh run_timed)"
+  saved="$(trap -p INT TERM)"
+  # shellcheck disable=SC2016 # perl code, not shell expansions
+  perl -e '$SIG{INT} = "DEFAULT"; $SIG{QUIT} = "DEFAULT"; exec { $ARGV[0] } @ARGV or die "run_timed: cannot run $ARGV[0]: $!\n"' \
+    timeout -k "$SC_TIMEOUT_KILL_AFTER" "$secs" "$@" </dev/null &
+  _SC_TIMED_PID=$!
+  # timeout leads its own process group (pgid = its pid): signal the whole group; before timeout
+  # has created it, signal timeout itself, which passes the signal on.
+  trap 'kill -TERM -- "-$_SC_TIMED_PID" 2>/dev/null || kill -TERM "$_SC_TIMED_PID" 2>/dev/null || true' INT TERM
+  while :; do
+    rc=0
+    wait "$_SC_TIMED_PID" || rc=$?
+    # wait returns early when a trapped signal arrives; wait again until the group has ended.
+    kill -0 "$_SC_TIMED_PID" 2>/dev/null || break
+  done
+  trap - INT TERM
+  [[ -z "$saved" ]] || eval "$saved"
+  _SC_TIMED_PID=""
+  return "$rc"
+}
+tf_plan_t() { run_timed "$SC_TF_PLAN_TIMEOUT" terraform "$@"; }
 
 # Refuse a dirty source tree (tracked changes or untracked files outside gitignored paths).
 require_clean_tree() {
@@ -142,7 +213,7 @@ resolve_local_var_file() {
 # which cannot apply; prints the role name only, never the account ID.
 refuse_terraform_identity() {
   local arn role
-  arn="$(aws sts get-caller-identity --query Arn --output text 2>/dev/null)" ||
+  arn="$(aws_t sts get-caller-identity --query Arn --output text 2>/dev/null)" ||
     die "no usable AWS credentials for Terraform (sts get-caller-identity failed)"
   role="$(printf '%s' "$arn" | sed -nE 's#^arn:aws[a-z-]*:sts::[0-9]{12}:assumed-role/([^/]+)/.*$#\1#p')"
   if [[ "$role" == "$SC_READONLY_ROLE" || "$role" == "$1" ]]; then
@@ -217,13 +288,44 @@ sha256_of() {
 
 # Read-only identity check (sts get-caller-identity). Prints the role name only, never the
 # account ID or the full ARN. Dies unless the caller is an assumed role named <role>.
+# Sets SC_CALLER_ACCOUNT_MASKED: the caller's account as ********<last 4 digits> (taken from the
+# same ARN, no extra call; Phase 13 rule 2: no account ID in any output), for plan records.
+# shellcheck disable=SC2034 # read by plan.sh
+SC_CALLER_ACCOUNT_MASKED="unknown"
 require_caller_role() {
-  local want="$1" arn role
-  arn="$(aws sts get-caller-identity --query Arn --output text 2>/dev/null)" ||
+  local want="$1" arn role acct
+  arn="$(aws_t sts get-caller-identity --query Arn --output text 2>/dev/null)" ||
     die "no usable AWS credentials (sts get-caller-identity failed); see MANUAL ACTION in infra/terraform/README.md"
   role="$(printf '%s' "$arn" | sed -nE 's#^arn:aws[a-z-]*:sts::[0-9]{12}:assumed-role/([^/]+)/.*$#\1#p')"
   [[ "$role" == "$want" ]] || die "caller is not the ${want} role (got role '${role:-<not an assumed role>}')"
+  acct="$(printf '%s' "$arn" | sed -nE 's#^arn:aws[a-z-]*:sts::([0-9]{12}):.*$#\1#p')"
+  # shellcheck disable=SC2034 # read by plan.sh
+  [[ -z "$acct" ]] || SC_CALLER_ACCOUNT_MASKED="********${acct:8:4}"
   ok "caller role ${role}"
+}
+
+# Resource types whose delete or replace loses data or a stored secret (README Phase 13 work
+# order item 3: "stateful-resource actions"); taken from the resource types in
+# infra/terraform/modules, plus aws_kms_key and aws_opensearch_domain for when they are added.
+readonly SC_STATEFUL_TYPES_JSON='["aws_s3_bucket","aws_s3vectors_vector_bucket","aws_s3vectors_index","aws_dynamodb_table",
+  "aws_neptune_cluster","aws_neptune_cluster_instance","aws_secretsmanager_secret","aws_kms_key","aws_ecr_repository",
+  "aws_cloudwatch_log_group","aws_sqs_queue","aws_opensearch_domain"]'
+
+# plan_sensitive_changes <plan json>: prints every IAM change (any aws_iam_* resource that is
+# created, updated, replaced or deleted) and every change of a stateful resource
+# (SC_STATEFUL_TYPES_JSON), with actions and addresses. Sets SC_PLAN_IAM_CHANGES and
+# SC_PLAN_STATEFUL_CHANGES to their counts.
+plan_sensitive_changes() {
+  local json="$1" changed
+  changed='.resource_changes[]? | select(.change.actions != ["no-op"] and .change.actions != ["read"])'
+  echo "-- IAM changes (aws_iam_*) --"
+  jq -r "${changed} | select(.type | startswith(\"aws_iam_\")) | \"\\(.change.actions | join(\",\"))\\t\\(.address)\"" "$json"
+  SC_PLAN_IAM_CHANGES="$(jq "[${changed} | select(.type | startswith(\"aws_iam_\"))] | length" "$json")"
+  echo "-- stateful-resource changes (data stores, secrets, keys, repositories, log groups, queues) --"
+  jq -r --argjson st "$SC_STATEFUL_TYPES_JSON" "${changed} | select(.type as \$t | \$st | index(\$t) != null) | \"\\(.change.actions | join(\",\"))\\t\\(.address)\"" "$json"
+  SC_PLAN_STATEFUL_CHANGES="$(jq --argjson st "$SC_STATEFUL_TYPES_JSON" "[${changed} | select(.type as \$t | \$st | index(\$t) != null)] | length" "$json")"
+  echo "IAM changes: ${SC_PLAN_IAM_CHANGES}"
+  echo "stateful-resource changes: ${SC_PLAN_STATEFUL_CHANGES}"
 }
 
 # Prints the plan summary from `terraform show -json <planfile>`: counts and every delete or
@@ -312,6 +414,22 @@ tf_init() {
     cat "$2" >&2
     die "terraform init failed (log $2)"
   }
+}
+
+# require_default_workspace <root> (P12-R6-03): run after tf_init. TF_WORKSPACE is refused by
+# require_no_tf_env, but `terraform workspace select <ws>` stores the same choice in
+# <root>/.terraform/environment (gitignored, inside .terraform/), so a plan or apply would use
+# another local state (an empty workspace plans about 240 creates at a clean commit). Only the
+# workspace "default" is accepted (the local state infra/terraform/envs/<env>/terraform.tfstate).
+# Fails closed: if `terraform workspace show` fails, the script refuses.
+require_default_workspace() {
+  local ws
+  ws="$(terraform -chdir="$1" workspace show 2>/dev/null)" ||
+    die "terraform workspace show failed in ${1}; refusing (the selected workspace cannot be shown to be default)"
+  ws="$(printf '%s' "$ws" | tr -d '\r' | sed -e 's/[[:space:]]*$//')"
+  [[ "$ws" == "default" ]] ||
+    die "the selected Terraform workspace is '${ws}', not 'default' (.terraform/environment; terraform workspace select default); refusing"
+  ok "Terraform workspace default"
 }
 
 # show_plan_text <root> <plan file> <log>: the FULL human-readable plan, on the terminal and in a log

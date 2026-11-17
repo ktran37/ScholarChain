@@ -1,0 +1,35 @@
+::step:: check inputs
+::ok:: report /Users/ktran/Downloads/cs441/ScholarChain/target/check/20261117T131300Z/smoke-local
+::step:: locate the services assembly jar
+::ok:: jar modules/services/target/scala-3.3.9/scholarchain-services-assembly-0.1.0-SNAPSHOT.jar sha256 5cd88f5931f07828bffa7b37eb050dcfbdb74894faab5bd117e1af84c4b577a2; HEAD a460bb8df9e6e12eba65f514e0e784edf5de4975 (tree dirty)
+::step:: prepare a local token file outside the repository (the value is never shown)
+::ok:: token file tmp.3Gqf1fu33o/api-token (mode 600; the example's comment lines plus one random token line)
+::step:: start the services (local mode, 127.0.0.1, ephemeral port)
+::ok:: service pid 69603 listening on 127.0.0.1:60472
+::step:: wait for readiness (GET /readyz 200)
+::ok:: ready; fixture load: {"rule":"services-fixture-load/2","runId":"run-9e35908d2405e70f02d7e11b7fb56137","sourceVersion":"snapshot-2026-11-05","nodes":631,"relationships":750,"items":1619}
+::step:: run scripts/smoke-test.sh against the local process
+::step:: check inputs
+::ok:: target local; base URL http://127.0.0.1:60472; report /Users/ktran/Downloads/cs441/ScholarChain/target/check/20261117T131300Z/smoke-local/responses
+::step:: read the API token from the local token file (the value is never shown)
+::ok:: API token read from the local token file into a mode-600 header file
+::step:: HTTP is redirected to HTTPS
+::note:: SKIPPED for the local target: the redirect is CloudFront's (no CloudFront locally)
+::step:: GET /healthz
+::ok:: healthz UP
+::step:: GET /readyz
+[{"name":"runtime-data","ok":true,"required":true},{"name":"token-source","ok":true,"required":true},{"name":"workers","ok":true,"required":true},{"name":"store-capacity","ok":true,"required":true},{"name":"breaker-graph","ok":true,"required":true},{"name":"breaker-key-value","ok":true,"required":true},{"name":"breaker-semantic","ok":true,"required":false},{"name":"breaker-model","ok":true,"required":false}]
+::ok:: readyz READY
+::step:: POST /v1/query (bounded, synchronous, Idempotency-Key)
+::note:: query: {"question":"Who are the coauthors of Randal E. Bryant between 1996 and 2009?","constraints":{"yearFrom":1996,"yearTo":2009},"retrieval":{"graphLimit":10,"vectorLimit":5,"maxPathDepth":2}}
+::ok:: query qry-179492224946594b47a8ecda1c1a0; first evidence ev-identity-resolution-21b51d6454d2f79520434307e3af9d33
+::step:: GET /v1/evidence/{evidenceId}
+::ok:: evidence ev-identity-resolution-21b51d6454d2f79520434307e3af9d33 fetched
+::step:: Idempotency-Key replay
+::ok:: replay returned qry-179492224946594b47a8ecda1c1a0 with Idempotency-Replayed: true
+::step:: expected error path: POST /v1/query without a token
+::ok:: 401 UNAUTHENTICATED
+::ok:: smoke test passed against http://127.0.0.1:60472 (responses in /Users/ktran/Downloads/cs441/ScholarChain/target/check/20261117T131300Z/smoke-local/responses)
+::step:: check that the token appears nowhere in the evidence
+::ok:: the token is in none of the files under the report directory
+::ok:: local smoke test passed against the real services process (evidence /Users/ktran/Downloads/cs441/ScholarChain/target/check/20261117T131300Z/smoke-local)

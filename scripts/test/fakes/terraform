@@ -2,7 +2,10 @@
 # Fake terraform for the offline script tests (scripts/test/lib.sh). Never runs the real
 # terraform. Every call is appended to $FAKE_DIR/terraform.log (without the -chdir argument).
 #
-#   init, fmt, validate     succeed; init without -lockfile=readonly is logged as WARN
+#   init, fmt, validate     succeed ($FAKE_TF_FMT_RC / $FAKE_TF_VALIDATE_RC / $FAKE_TF_INIT_RC make
+#                           them fail); init without -lockfile=readonly is logged as WARN
+#   workspace show          prints $FAKE_DIR/workspace (default: "default"); $FAKE_TF_WORKSPACE_RC
+#                           makes it fail (P12-R6-03)
 #   plan ... -out=F         writes F as plan JSON (the fake's plan file format):
 #                             normal plan: resource_changes from $FAKE_DIR/plan-changes-<tag>.json
 #                             when -var=image_tag=<tag> and that file exists, else from
@@ -34,9 +37,22 @@ case "$cmd" in
   version) echo "Terraform v1.16.5 (fake)" ;;
   init)
     [[ " $* " == *" -lockfile=readonly "* ]] || printf 'WARN init without -lockfile=readonly\n' >>"${FAKE_DIR}/terraform.log"
+    [[ "${FAKE_TF_INIT_RC:-0}" == 0 ]] || { echo "Error: fake init failure" >&2; exit "$FAKE_TF_INIT_RC"; }
     echo "Terraform has been successfully initialized! (fake)"
     ;;
-  fmt | validate) echo "Success! (fake ${cmd})" ;;
+  fmt)
+    [[ "${FAKE_TF_FMT_RC:-0}" == 0 ]] || { echo "main.tf (fake: not formatted)"; exit "$FAKE_TF_FMT_RC"; }
+    echo "Success! (fake fmt)"
+    ;;
+  validate)
+    [[ "${FAKE_TF_VALIDATE_RC:-0}" == 0 ]] || { echo "Error: fake validate failure" >&2; exit "$FAKE_TF_VALIDATE_RC"; }
+    echo "Success! (fake validate)"
+    ;;
+  workspace)
+    [[ "${1:-}" == show ]] || { echo "fake terraform: unsupported workspace ${1:-}" >&2; exit 64; }
+    [[ "${FAKE_TF_WORKSPACE_RC:-0}" == 0 ]] || { echo "Error: fake workspace failure" >&2; exit "$FAKE_TF_WORKSPACE_RC"; }
+    if [[ -f "${FAKE_DIR}/workspace" ]]; then cat "${FAKE_DIR}/workspace"; else echo default; fi
+    ;;
   plan)
     out="" state="${chdir}/terraform.tfstate" destroy=0 tag="" svc=false review=false
     for a in "$@"; do

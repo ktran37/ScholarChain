@@ -1,0 +1,29 @@
+KILLED ws-plan: test-plan exit 1: FAIL: workspace check not between init and plan: fmt -check -recursive -no-color
+KILLED ws-deploy: test-deploy exit 1: FAIL: deploy in a non-default workspace: expected a refusal, got exit 0: -- resources by type (all actions) --
+KILLED ws-rollback: test-rollback exit 1: FAIL: rollback in a non-default workspace: expected a refusal, got exit 0: ::ok:: base URL https://d1234abcd.cloudfront.net; report /private/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/tmp.kyuem80
+KILLED ws-cleanup: test-cleanup exit 1: FAIL: cleanup in a non-default workspace: expected a refusal, got exit 0: PRESERVE	iam-role	module.foundation.aws_iam_role.readonly (in AWS; removed from state only)
+KILLED ws-lib-accept-any: test-plan exit 1: FAIL: plan in a non-default workspace (normal): expected a refusal, got exit 0: ---- plan summary (from terraform show -json) ----
+KILLED rollback-json-fields: test-rollback exit 1: FAIL: rollback.json lacks headSha or previousImageTag: {
+KILLED import-drift: test-rollback exit 1: FAIL: no-drift plan with an import-only entry: expected a refusal, got exit 0: ::ok:: base URL https://d1234abcd.cloudfront.net; report /private/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/tmp.ICu
+KILLED import-filter: test-rollback exit 1: FAIL: rollback plan importing at an allowed address: expected a refusal, got exit 0: replace: 5
+KILLED preserve-not-run: test-cleanup exit 1: FAIL: evidence download incomplete: expected a refusal, got exit 0: ::step:: remove the hand-made read-only role from state (state only; the role stays in AWS)
+KILLED preserve-list-late: test-cleanup exit 1: FAIL: expected 'PRESERVE	local-state	infra/terraform/envs/course/terraform.tfstate (and terraform.tfstate.backup): never deleted' in list.out: ::step:: check inputs
+KILLED preserve-no-count: test-cleanup exit 1: FAIL: evidence download incomplete: expected a refusal, got exit 0: ::step:: remove the hand-made read-only role from state (state only; the role stays in AWS)
+KILLED preserve-swallow-list: test-cleanup exit 1: FAIL: evidence prefix cannot be listed: expected a refusal, got exit 0: PRESERVE	iam-role	module.foundation.aws_iam_role.readonly (in AWS; removed from state only)
+KILLED package-allow-dirty: test-package exit 1: FAIL: dirty tree: expected a refusal, got exit 0: ::step:: check inputs
+KILLED package-short-tag: test-package exit 1: FAIL: no manifest at /private/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/tmp.TcxnkOtHE8/repo/target/package/b6399bd6246f2b9f98cdd86c8dfafea846f4e6a0/manifest.json
+KILLED package-no-dirty-suffix: test-package exit 1: FAIL: dirty manifest: 
+KILLED package-skip-jar-check: test-package exit 1: FAIL: sbt prints only two jar paths: expected a refusal, got exit 0: ::step:: check inputs
+KILLED deploy-accept-dirty-tag: test-deploy exit 1: FAIL: expected 'is a -dirty build (package.sh --allow-dirty); deploy.sh never deploys a dirty build' in refused.out: ::ok:: no gitignored override or auto-loaded variable file under infra/terraform
+KILLED deploy-accept-dirty-flag: test-deploy exit 1: FAIL: a manifest that says dirty: true: expected a refusal, got exit 0: replace: 0
+KILLED deploy-no-image-id-check: test-deploy exit 1: FAIL: local image differs from the manifest: expected a refusal, got exit 0: task-definition replacements: 0
+KILLED deploy-no-jar-check: test-deploy exit 1: FAIL: a packaged jar that differs from the manifest: expected a refusal, got exit 0: replace: 0
+KILLED check-no-stop: test-check exit 1: FAIL: failure at agent-files: exit 0, expected 1: check.sh: shell-syntax PASSED (0 s; log target/check/20261117T074839Z/03-shell-syntax.log)
+KILLED check-partial-exit-0: test-check exit 1: FAIL: --skip sbt-check: exit 0, expected 3
+KILLED check-partial-says-pass: test-check exit 1: FAIL: last line: check.sh: ALL GATES PASSED (skipped: sbt-check; logs target/check/20261117T074844Z)
+KILLED check-no-errexit: test-check exit 1: FAIL: failure at terraform-fmt: exit 0, expected 1: check.sh: shell-syntax PASSED (0 s; log target/check/20261117T074846Z/03-shell-syntax.log)
+KILLED check-trivy-no-exit-code: test-check exit 1: FAIL: trivy: --version
+KILLED timeout-awsd: test-common exit 1: FAIL: awsd: --foreground 120 aws sts get-caller-identity --query Arn --output text
+KILLED nodrift-plans-revision-b: test-terraform-offline exit 1: FAIL: the no-drift plan (revision A again after the apply of revision A) changes resources (above); every rollback would be refused
+KILLED nodrift-run-renamed: test-terraform-offline exit 1: FAIL: no plan for run no_drift_plan_at_revision_a in tests/image_tag_change.tftest.hcl
+mutants: 28, killed: 28, survived or not applied: 0

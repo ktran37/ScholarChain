@@ -1,0 +1,22 @@
+# P13-REPAIR-01 (infra-engineer)
+
+Routed by the orchestrator on 2026-11-17 from code-reviewer round 1 (`../reviews/round-01-p13-wo-05-code-reviewer.md`, REQUEST_CHANGES) and the documentation-engineer report (`../agent-reports/p13-wo-03-documentation-engineer-report.md`, RISKS (a)-(c)). The rules of `assignments.md` ("Rules for every Phase 13 order") apply unchanged: $0 AWS, territory `scripts/**` and `infra/terraform/**`, logs under `target/p13-repair-01/`, no `sbt check`, no docker command, one plain command per Bash call (multi-step work goes into a committed test or harness under `scripts/test/`, or into a check.sh step), guard blocks reported verbatim.
+
+Fix every item below, each with a test that fails before and passes after and, for R1-01 to R1-03, a mutant in `scripts/test/mutants.sh`:
+
+1. **P13-R1-01 MAJOR.** `archive-evidence.sh` must never copy Terraform plan or state JSON under any name. Prefer the content rule the reviewer proposes (refuse any JSON whose top level has `format_version` together with `prior_state`, `planned_values` or `values`; also any `*.tfstate*`) in addition to the name rules; add `*.tfplan.json` and `no-drift.json`. Tests for `no-drift.json`, `preview.destroy.tfplan.json`, `destroy.tfplan.json` and a renamed plan JSON caught by content; each exclusion listed in INDEX.md.
+2. **P13-R1-02 MAJOR.** E-mail redaction (`<EMAIL>`) in file contents and destination paths, counted in INDEX.md; tests with an SNS-subscription address in a plan log and a cleanup DESTROY line; reword `scripts/README.md:14` to name the residual (plan and apply text on the terminal and in gitignored logs can contain the account ID and budget e-mail addresses; only the archive is redacted).
+3. **P13-R1-03 MINOR.** Non-text files (for example `.gz`) are not copied unredacted: either exclude them and list them in INDEX.md as "not redactable", or decompress, redact and recompress (your choice; say why). Test.
+4. **P13-R1-04 MINOR.** Update the deployer action → script line table in `infra/terraform/README.md` (around :380-391) to the current lines, or cite step or function names so it cannot drift; check every row.
+5. **P13-R1-05 NIT.** `scripts/README.md:139`: do not claim a real run of the current `smoke-local.sh`; say the run of record is the smoke-local step of the full `check.sh` run in P13-WO-04 (the orchestrator will cite it).
+6. **P13-R1-06 NIT.** `check.sh` datasets step: fail when the validator is tracked at HEAD but missing on disk; update `test-check.sh`.
+7. **P13-R1-07 NIT.** Fold the 28 P13-WO-01 mutants (`target/p13-wo-01/mutate.sh`) into `scripts/test/mutants.sh`, plus the new ones; run the whole harness and paste the summary.
+8. **P13-R1-08 NIT.** `chmod +x scripts/test/test-check.sh scripts/test/test-package.sh`.
+9. **P13-R1-09 NIT.** `cleanup.sh` `prefix_count`: `--output json` with `jq length`, keys ending in `/` left out of both counts, keys with spaces handled; test.
+10. **P13-R1-10 NIT.** Add `-k 30` (or a documented kill-after) to every `timeout` wrapper; keep `--foreground` only where a TTY prompt (MFA) may be needed and say where; tests where the fakes allow.
+11. **P13-R1-11 NIT.** `deploy.sh`: also require the image labels `org.scholarchain.dirty=false` and `org.opencontainers.image.revision=<git-sha>` from `docker image inspect` (the fake docker must support it); test.
+12. **Documentation-engineer (a)-(c).** (a) add perl to the `check.sh` header prerequisites; (b) make `scripts/README.md:5` agree with the evidence (run-experiment.sh and archive-evidence.sh were shown by offline tests only); (c) give the record-name pattern for `run-batch-task.sh` at `scripts/README.md:164` consistent with its header.
+
+**Ordering constraint:** the orchestrator's full `scripts/check.sh` run (P13-WO-04a, log `target/p13-wo-04a/check.log`) is running now, and bash reads a running script from disk as it goes. Do not edit `scripts/check.sh` until `target/p13-wo-04a/check.log` contains a line starting with `CHECK_EXIT=` (read the file with the Read tool to check). All other files may be edited at once.
+
+Checks to paste (logs under `target/p13-repair-01/`): `bash scripts/test/run-all.sh target/p13-repair-01/run-all`; `bash scripts/test/mutants.sh --log-dir target/p13-repair-01/mutants`; `bash scripts/check.sh --skip sbt-check --skip smoke-local` (exit 3 expected, every other step PASSED). Return the structured report as your final message with file:line for each item.

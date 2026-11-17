@@ -1,0 +1,4 @@
+test-plan against HEAD scripts: exit 1: FAIL: workspace check not between init and plan: fmt -check -recursive -no-color
+test-rollback against HEAD scripts: exit 1: FAIL: rollback.json lacks headSha or previousImageTag: {
+test-cleanup against HEAD scripts: exit 1: FAIL: expected 'PRESERVE	local-state	infra/terraform/envs/course/terraform.tfstate (and terraform.tfstate.backup): never deleted' in list.out: ::step:: check in
+test-deploy against HEAD scripts: exit 1: FAIL: docker build: login --username AWS --password-stdin 111122223333.dkr.ecr.us-east-1.amazonaws.com

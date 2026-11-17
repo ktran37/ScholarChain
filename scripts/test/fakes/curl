@@ -4,7 +4,8 @@
 # is appended to $FAKE_DIR/curl.log (the tests check that the token never appears there).
 #
 # Behaviour follows modules/services (file:line in scripts/smoke-test.sh):
-#   http://...                 301 (CloudFront redirect-to-https)
+#   http://...                 301 (CloudFront redirect-to-https), except http://127.0.0.1:<port>
+#                              and http://localhost:<port>, which are the service (local target, D10)
 #   GET /healthz, /readyz      200 UP / READY ($FAKE_DIR/readyz.json and readyz-status override)
 #   POST /v1/query             401 without "Authorization: Bearer $FAKE_TOKEN" (error body + WWW-Authenticate);
 #                              415 without Content-Type application/json; 400 INVALID_FIELD when the
@@ -89,11 +90,11 @@ default_answer() {
 answer() { if [[ -f "${FAKE_DIR}/answer.json" ]]; then cat "${FAKE_DIR}/answer.json"; else default_answer; fi; }
 
 case "$url" in
+  http://127.0.0.1:* | http://localhost:*) path="/${url#http://*/}" ;; # the local target (D10): the service itself
   http://*) respond 301 '' "location: https://${url#http://}" ;;
-  https://*) ;;
+  https://*) path="/${url#https://*/}" ;;
   *) echo "fake curl: bad URL ${url}" >&2; exit 3 ;;
 esac
-path="/${url#https://*/}"
 
 case "${method} ${path}" in
   "GET /healthz") respond 200 '{"status":"UP"}' ;;

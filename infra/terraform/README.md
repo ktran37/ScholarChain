@@ -97,7 +97,7 @@ Plans (P12-R2-06):
 | Embedding-cache writer (decision 7, item 23) | The worker writes S3 Vectors but not `curated/embeddings/`: the curated bucket policy keeps the loader role as the only embedding-cache writer. If the worker program must write the cache, that is a decision-7 change for the human |
 | Queue policies and DLQ redrive (P12-R2-05) | Job queue: SendMessage denied to every principal except the submitter role; Receive/Delete/ChangeMessageVisibility denied to every principal except the worker role. DLQ: the same consume split; SendMessage is not denied there, because SQS itself delivers redriven messages and the docs do not say that path is exempt from a resource-policy deny (no IAM policy grants SendMessage on the DLQ, so its send side is IAM-only). Both: TLS only. An SQS message-move task from the DLQ back to the job queue therefore needs a policy change or a dedicated redrive identity; Experiment F reads the DLQ with the worker role. The offline tests check the real policy statements |
 | No bound on concurrent runs (NIT 17) | The 3-node bound is per cluster and the execution worst case is per execution; nothing in IAM or Step Functions limits how many executions or one-off tasks the deployer starts at once. The bound is procedural only: `run-bounded-pipeline.sh` needs a human approval record (which is not single-use) and refuses a non-empty output prefix per attempt, and the budgets alert at $10/$15/$20. A batch-task record is single-use (P12-R3-04): `run-batch-task.sh` names the execution after the record's sha256 and attempt, and a Standard execution name cannot be reused for 90 days after it closes (https://docs.aws.amazon.com/step-functions/latest/apireference/API_StartExecution.html). That binding is enforced by the script, not by IAM: the deployment role itself could start an execution with another name. Each batch task is bounded server side at its `maxSeconds` (at most `batch_max_task_minutes`, 120) |
-| One-off batch tasks (P12-R3-04) | `scripts/run-batch-task.sh` starts one execution of the batch-task state machine (`modules/batch-runner`): request-response `aws-sdk:ecs:runTask` (the SDK integration, so `Count` and `StartedBy` are the RunTask API's own parameters; P12-R4-03), a `describeTasks` poll every 30 s, and an explicit `stopTask` (with retries) at the deadline (`maxSeconds` after RunTask) or on any error after the task ARN is known; a RunTask error (or timeout) looks the task up by `StartedBy` (the execution name) with `listTasks` up to 4 times, 15 s apart, and stops it if found (P12-R4-02). Residual: if ECS accepted the task but no lookup in that minute shows it, the execution fails with `RunTaskFailed`, whose cause names the execution, and that task runs without the server bound until a human stops it. Not `runTask.sync` with `TimeoutSeconds`: Step Functions cancels a `.sync` job on a best-effort basis only when the execution is stopped or a Parallel or Map state fails, not on a Task timeout (https://docs.aws.amazon.com/step-functions/latest/dg/connect-to-resource.html, "Run a Job (.sync)"). The bound holds when the laptop sleeps or the script is killed. Execution `TimeoutSeconds` = bound + 600 s is a backstop above the longest stop path. Residual: a human `StopExecution` (the deployment role cannot call it) leaves the task running; stop it with `aws ecs stop-task --cluster scholarchain-course --task <arn>` (the task's `startedBy` is the execution name). The record binds the task definition (family and revision, so one image), the command (`command-sha256`), the minutes and the attempt. The JSONata in the definition is checked by AWS only when the state machine is created (a live check below) |
+| One-off batch tasks (P12-R3-04) | `scripts/run-batch-task.sh` starts one execution of the batch-task state machine (`modules/batch-runner`): request-response `aws-sdk:ecs:runTask` (the SDK integration, so `Count` and `StartedBy` are the RunTask API's own parameters; P12-R4-03), a `describeTasks` poll every 30 s, and an explicit `stopTask` (with retries) at the deadline (`maxSeconds` after RunTask) or on any error after the task ARN is known; a RunTask error (or timeout) looks the task up by `StartedBy` (the execution name) with `listTasks` up to 4 times, 15 s apart, and stops it if found (P12-R4-02). Residual: if ECS accepted the task but no lookup in that minute shows it, the execution fails with `RunTaskFailed`, whose cause names the execution, and that task runs without the server bound until a human stops it. Not `runTask.sync` with `TimeoutSeconds`: Step Functions cancels a `.sync` job on a best-effort basis only when the execution is stopped or a Parallel or Map state fails, not on a Task timeout (https://docs.aws.amazon.com/step-functions/latest/dg/connect-to-resource.html, "Run a Job (.sync)"). The bound holds when the laptop sleeps or the script is killed. Execution `TimeoutSeconds` is a backstop above the longest stop path, computed in `modules/batch-runner/main.tf` (`local.execution_timeout`) as max(bound + 600, deadline path + 60, lookup path + 60) s; the deadline path + 60 is bound + 530 s, always below bound + 600, and the RunTask-error lookup path + 60 is 950 + 60 = 1010 s, so it is max(bound + 600, 1010): 1010 s at the 60 s minimum bound, 7800 s at the 7200 s default (P12-R5-04, P12-R6-01). Residual: a human `StopExecution` (the deployment role cannot call it) leaves the task running; stop it with `aws ecs stop-task --cluster scholarchain-course --task <arn>` (the task's `startedBy` is the execution name). The record binds the task definition (family and revision, so one image), the command (`command-sha256`), the minutes and the attempt. The JSONata in the definition is checked by AWS only when the state machine is created (a live check below) |
 | No EMR SecurityConfiguration (NIT 17, O6) | No local-disk or in-transit encryption configuration for EMR (a security configuration with in-transit TLS needs certificates); S3 data is SSE-S3 at rest and reached over TLS (bucket policies deny non-TLS requests) |
 | Audit trail (item 25) | CloudTrail event history (90 days of management events, free) is the audit record. The single-Region management-events trail to `logs/cloudtrail/` is built but off (`enable_management_trail = false`): "The first copy of management events within each region is delivered free of charge" (https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-trail-manage-costs.html), but this account is an organization member and an organization trail may already be that first copy, which would make this trail billable. Checking needs an AWS call (human: `aws cloudtrail describe-trails --include-shadow-trails`). When enabled, the logs bucket policy admits only `cloudtrail.amazonaws.com`, only for this trail (`aws:SourceArn`), only under `logs/cloudtrail/AWSLogs/<account>/` |
 
@@ -171,7 +171,10 @@ and returns `Tasks[0].TaskArn`, and that `listTasks` by `StartedBy` finds the ta
 RunTask's parameters are in https://docs.aws.amazon.com/AmazonECS/latest/APIReference/API_RunTask.html,
 and the SDK integration takes an API's parameters in PascalCase,
 https://docs.aws.amazon.com/step-functions/latest/dg/supported-services-awssdk.html); and the
-first real rollback plan, which must contain only the eight changes of
+first real rollback: an empty no-drift plan (HEAD planned at the deployed `image_tag` must change
+nothing, or `rollback.sh` refuses every rollback; the offline counterpart is the run
+`no_drift_plan_at_revision_a` in `envs/course/tests/image_tag_change.tftest.hcl`, P12-R6-02), then
+a rollback plan that contains only the eight changes of
 `scripts/test/fixtures/rollback-image-tag-plan.json` (P12-R4-01).
 
 ## Cost effect of P12-WO-02b (public prices, `docs/agent-runs/phase-12/verification/public-pricing-2026-11-16.md`)
@@ -233,7 +236,10 @@ variable (P12-R4-05), and `TF_WORKSPACE` (another workspace, so another local st
 `TF_CLI_CONFIG_FILE` and its legacy name `TERRAFORM_CONFIG` (another CLI configuration, whose
 `provider_installation` or `dev_overrides` can swap the provider binary), and `TF_DATA_DIR`
 (P12-R5-02; https://developer.hashicorp.com/terraform/cli/config/environment-variables;
-`require_no_tf_env`, only the names are printed). Residuals, not refused: the default CLI
+`require_no_tf_env`, only the names are printed). A workspace chosen with `terraform workspace
+select` is stored in `.terraform/environment` (gitignored) with the same effect as
+`TF_WORKSPACE`, so after `terraform init` the four scripts also require `terraform workspace show`
+to print `default` and refuse otherwise (P12-R6-03; `require_default_workspace`). Residuals, not refused: the default CLI
 configuration file (`~/.terraformrc`), which can hold the same `provider_installation` or
 `dev_overrides` blocks, so the human keeps it free of them (Terraform prints a warning when
 `dev_overrides` is active); and `TF_PLUGIN_CACHE_DIR`, whose cached providers are still checked
@@ -297,10 +303,17 @@ PROPOSED 0-task override is withdrawn; the human answered P12-R1-04 with item 29
    (paths from the repository root).
    The rollback record names the environment and the target SHA (not HEAD). First, a no-drift
    check (P12-R5-01): `rollback.sh` plans HEAD at the DEPLOYED `image_tag` (the `image_tag`
-   output in state) and refuses unless that plan changes nothing. So HEAD has no committed but
+   output in state) and refuses unless that plan changes nothing; an entry that would import a
+   resource (`change.importing` set, even with action `no-op`) counts as a change there and is
+   refused by the rollback filter too (P12-R6-05). So HEAD has no committed but
    unapplied change (and AWS no change outside Terraform) against what is deployed, and every
    change in the rollback plan comes from the `image_tag` variable alone. If HEAD has drifted,
-   deploy it first (plan.sh + deploy.sh) or roll back from the deployed commit. What this does
+   deploy it first (plan.sh + deploy.sh) or roll back from the deployed commit. After a rollback
+   the `image_tag` output names the target image, not the configuration commit, so
+   `rollback.json` records both: `headSha` (the commit whose configuration was applied) and
+   `previousImageTag` (the image tag deployed before the rollback) (P12-R6-04); `deployment.json`
+   records `headSha` and `gitSha`. The deployed commit to roll back from is the latest record's
+   `headSha`. What this does
    not add: the rollback still applies HEAD's configuration at the allowed addresses (the new task
    definitions carry HEAD's roles and environment, and the state machine's whole definition is
    rewritten), which the no-drift plan has shown equal to what is deployed. The rollback plan is then limited,
@@ -334,7 +347,10 @@ PROPOSED 0-task override is withdrawn; the human answered P12-R1-04 with item 29
    `max-minutes` and the cost lines, commits it, and runs the same command with `--approval-record
    <record> [--deployer-profile <profile>] --execute`. The batch-task state machine stops the task at
    `--max-minutes` even if the script is interrupted.
-8. Teardown: `scripts/cleanup.sh --env course` first lists resources outside state that would break
+8. Teardown: `scripts/cleanup.sh --env course` first prints the preserve list (decision D7 of
+   Phase 13: the local state file, never deleted; the reports bucket prefixes `evidence/` and
+   `log-exports/`, which `--execute` downloads to `target/cleanup/<run>/preserved/` and counts
+   before any state change; the run's own logs; the read-only role), then lists resources outside state that would break
    a destroy (running pipeline and batch-task executions, active ScholarChain EMR clusters, running one-off tasks)
    and refuses while any exists; then it plans the destroy on a state copy without the read-only
    role and lists every resource. A human record with `destroy-count` and
@@ -356,23 +372,26 @@ Who runs what:
   - `run-bounded-pipeline.sh --engine workflow` makes only deployment-role calls, so the human runs
     it with `AWS_PROFILE=<profile>`.
 
-Every action the role holds, and the script line that uses it (`modules/identity/main.tf`;
-`modules/identity/tests/offline.tftest.hcl` asserts this exact set):
+Every action the role holds, and the script step that uses it (`modules/identity/main.tf`;
+`modules/identity/tests/offline.tftest.hcl` asserts this exact set). Each citation names the
+script, its `::step::` name (or, for `run-bounded-pipeline.sh`, its function) and the call text,
+not a line number, so it does not drift (P13-R1-04); `scripts/test/test-doc-citations.sh` checks
+that every cited call text occurs inside the cited step or function:
 
-| Action (resource) | Script line |
+| Action (resource) | Script step and call |
 |---|---|
-| `ecr:GetAuthorizationToken` (`*`, no resource-level permission) | `scripts/deploy.sh:229` `awsd ecr get-login-password` |
-| `ecr:BatchCheckLayerAvailability`, `BatchGetImage`, `CompleteLayerUpload`, `InitiateLayerUpload`, `PutImage`, `UploadLayerPart` (services repository; https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-push-iam.html) | `scripts/deploy.sh:233` `docker push` |
-| `ecr:DescribeImages` (services repository) | `scripts/deploy.sh:219`, `:238`; `scripts/rollback.sh:149` |
-| `ecs:DescribeServices` (API service) | `scripts/deploy.sh:258` (`ecs wait services-stable`), `:260`; `scripts/rollback.sh:231`, `:232` |
-| `ecs:DescribeTaskDefinition` (`*`, no resource-level permission) | `scripts/deploy.sh:262`; `scripts/rollback.sh:234` |
-| `ecs:ListTasks` (this cluster) | `scripts/deploy.sh:264` |
-| `ecs:DescribeTasks` (this cluster) | `scripts/deploy.sh:267` |
-| `secretsmanager:GetSecretValue` (api-token secret only) | `scripts/smoke-test.sh:135` |
-| `states:StartExecution` (pipeline state machine; batch-task state machine) | `scripts/run-bounded-pipeline.sh:500`; `scripts/run-batch-task.sh:159` |
-| `states:DescribeExecution` (the executions of those two state machines) | `scripts/run-bounded-pipeline.sh:504`, `:510`; `scripts/run-batch-task.sh:180`, `:190` |
-| `s3:GetObject` (artifact `bounded-run/*`) | `scripts/run-bounded-pipeline.sh:487`, `:526` (`head-object`), `:527` (`s3 cp`) |
-| `s3:ListBucket` (artifact bucket, prefix `bounded-run/*`) | `scripts/run-bounded-pipeline.sh:492`, `:519` (`list-objects-v2`) |
+| `ecr:GetAuthorizationToken` (`*`, no resource-level permission) | `scripts/deploy.sh` step "push the services image": `awsd ecr get-login-password` |
+| `ecr:BatchCheckLayerAvailability`, `BatchGetImage`, `CompleteLayerUpload`, `InitiateLayerUpload`, `PutImage`, `UploadLayerPart` (services repository; https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-push-iam.html) | `scripts/deploy.sh` step "push the services image": `docker push "${REPO_URL}:${SOURCE_SHA}"` |
+| `ecr:DescribeImages` (services repository) | `scripts/deploy.sh` step "push the services image": `awsd ecr describe-images` (does the tag exist); `scripts/deploy.sh` step "check that the image exists before the apply": `awsd ecr describe-images`; `scripts/rollback.sh` step "check that the target image exists": `awsd ecr describe-images` |
+| `ecs:DescribeServices` (API service) | `scripts/deploy.sh` step "verify the deployed revision": `awsd_wait ecs wait services-stable`; `scripts/deploy.sh` step "verify the deployed revision": `awsd ecs describe-services`; `scripts/rollback.sh` step "verify the deployed revision": `awsd_wait ecs wait services-stable`; `scripts/rollback.sh` step "verify the deployed revision": `awsd ecs describe-services` |
+| `ecs:DescribeTaskDefinition` (`*`, no resource-level permission) | `scripts/deploy.sh` step "verify the deployed revision": `awsd ecs describe-task-definition`; `scripts/rollback.sh` step "verify the deployed revision": `awsd ecs describe-task-definition` |
+| `ecs:ListTasks` (this cluster) | `scripts/deploy.sh` step "verify the deployed revision": `awsd ecs list-tasks` |
+| `ecs:DescribeTasks` (this cluster) | `scripts/deploy.sh` step "verify the deployed revision": `awsd ecs describe-tasks` |
+| `secretsmanager:GetSecretValue` (api-token secret only) | `scripts/smoke-test.sh` step "read the API token from Secrets Manager": `awsd secretsmanager get-secret-value` |
+| `states:StartExecution` (pipeline state machine; batch-task state machine) | `scripts/run-bounded-pipeline.sh` function "workflow_main": `aws stepfunctions start-execution`; `scripts/run-batch-task.sh` step "aws stepfunctions start-execution": `awsd stepfunctions start-execution` |
+| `states:DescribeExecution` (the executions of those two state machines) | `scripts/run-bounded-pipeline.sh` function "workflow_main": `aws stepfunctions describe-execution` (the poll and the final read); `scripts/run-batch-task.sh` step "wait for the execution": `awsd stepfunctions describe-execution` (the poll and the final read) |
+| `s3:GetObject` (artifact `bounded-run/*`) | `scripts/run-bounded-pipeline.sh` function "workflow_main": `aws s3api head-object` (the inputs and `_SUCCESS`); `scripts/run-bounded-pipeline.sh` function "workflow_main": `aws s3 cp` (`_run-manifest.json`) |
+| `s3:ListBucket` (artifact bucket, prefix `bounded-run/*`) | `scripts/run-bounded-pipeline.sh` function "workflow_main": `aws s3api list-objects-v2` (the empty-output check and the run directory) |
 
 Not held, so done only with the human's credentials through Terraform: `ecs:RegisterTaskDefinition`,
 `ecs:DeregisterTaskDefinition`, `ecs:UpdateService`, `ecs:TagResource`, and every read a Terraform

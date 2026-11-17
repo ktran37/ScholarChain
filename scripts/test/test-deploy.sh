@@ -14,6 +14,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 setup_repo
 cd "$REPO"
+use_fake_java # package.sh (deploy.sh --push-image builds through it, decision D4) records java -version
 SRC="$(head_of)" # the commit the human planned and approves
 write_outputs "$SRC"
 # --execute runs Terraform under the human's own credentials (P12-R3-09): the fake caller is a
@@ -107,18 +108,34 @@ run_ok "execute" "$out" bash scripts/deploy.sh --env course --plan-file "${PLANS
   --push-image --report-dir "${T}/report" --execute
 has "$out" "deployed revision ${SRC}"
 has "$out" "smoke test passed"
-jq -e --arg s "$SRC" --arg h "$HEAD_NOW" --arg td "$TD" '.planKind == "full" and .gitSha == $s and .headSha == $h and .taskDefinition == $td
-  and (.imageDigest | startswith("sha256:"))' "${T}/report/deployment.json" >/dev/null ||
+jq -e --arg s "$SRC" --arg h "$HEAD_NOW" --arg td "$TD" --arg d "sha256:$(printf '%s' "$SRC" | shasum -a 256 | cut -c1-64)" '
+  .planKind == "full" and .gitSha == $s and .headSha == $h and .taskDefinition == $td and .imageDigest == $d
+  and .region == "us-east-1" and (.planSha256 | test("^[0-9a-f]{64}$"))' "${T}/report/deployment.json" >/dev/null ||
   fail "deployment.json: $(cat "${T}/report/deployment.json")"
-ok "execute: applies the approved plan, verifies revision ${SRC:0:12}, runs the smoke test, records source and HEAD"
+ok "execute: applies the approved plan, verifies revision ${SRC:0:12}, runs the smoke test, records source, HEAD, plan sha256, Region and the ECR image digest of the tag"
 push_line="$(line_of "docker push ${REPO_URL}:${SRC}")"
 apply_line="$(line_of "terraform apply ${PLANS}/service.tfplan")"
 if [[ -z "$push_line" || -z "$apply_line" ]] || ((push_line >= apply_line)); then
   fail "the image was not pushed before the apply: $(cat "${FAKE_DIR}/events.log")"
 fi
 ok "deploy order: docker push of ${SRC:0:12} happens before terraform apply (item 29)"
-grep -q -- "--label org.opencontainers.image.revision=${SRC} -t .*:${SRC} " "${FAKE_DIR}/docker.log" || fail "docker build: $(cat "${FAKE_DIR}/docker.log")"
-ok "the image is built, labelled and tagged with the approved source SHA, not HEAD"
+grep -q -- "^build --platform linux/arm64 --label org.opencontainers.image.revision=${SRC} --label org.scholarchain.dirty=false -t scholarchain-services:${SRC} " "${FAKE_DIR}/docker.log" ||
+  fail "docker build: $(cat "${FAKE_DIR}/docker.log")"
+grep -qx -- "tag scholarchain-services:${SRC} ${REPO_URL}:${SRC}" "${FAKE_DIR}/docker.log" || fail "docker tag: $(cat "${FAKE_DIR}/docker.log")"
+ok "the image is built by package.sh, labelled and tagged with the approved source SHA (not HEAD), then tagged for ECR"
+# Decision D4: one build path. deploy.sh ran scripts/package.sh --source-sha (one sbt call with
+# the three assemblies) and recorded its manifest.
+grep -qx -- '-batch -no-colors print hadoop/assembly print sparkAnalytics/assembly print services/assembly' "${FAKE_DIR}/sbt.log" ||
+  fail "sbt was not called through package.sh: $(cat "${FAKE_DIR}/sbt.log")"
+[[ "$(grep -c . "${FAKE_DIR}/sbt.log")" == 1 ]] || fail "more than one sbt call: $(cat "${FAKE_DIR}/sbt.log")"
+has "$out" "::step:: package (scripts/package.sh --source-sha ${SRC} --platform linux/arm64)"
+PKG_M="${REPO}/target/package/${SRC}/manifest.json"
+jq -e --arg s "$SRC" --arg h "$HEAD_NOW" '.commitSha == $s and .headSha == $h and .dirty == false and .tag == $s' "$PKG_M" >/dev/null ||
+  fail "package manifest: $(cat "$PKG_M")"
+jq -e --arg m "target/package/${SRC}/manifest.json" --arg id "$(jq -r .image.localImageId "$PKG_M")" \
+  '.packageManifest == $m and .localImageId == $id' "${T}/report/deployment.json" >/dev/null ||
+  fail "deployment.json lacks the package: $(cat "${T}/report/deployment.json")"
+ok "D4: deploy.sh --push-image builds through scripts/package.sh (commit ${SRC:0:12}, HEAD ${HEAD_NOW:0:12}) and records the manifest and local image ID"
 show_line="$(tf_calls | grep -n "^show -no-color ${PLANS}/service.tfplan$" | head -n 1 | cut -d: -f1)"
 tf_apply_line="$(tf_calls | grep -n "^apply -input=false -no-color ${PLANS}/service.tfplan$" | head -n 1 | cut -d: -f1)"
 if [[ -z "$show_line" || -z "$tf_apply_line" ]] || ((show_line >= tf_apply_line)); then
@@ -135,7 +152,7 @@ reset_fake_logs
 out="${T}/exec2.out"
 run_ok "execute again" "$out" bash scripts/deploy.sh --env course --plan-file "${PLANS}/service.tfplan" --approval-record "$REC" \
   --push-image --skip-smoke --report-dir "${T}/report2" --execute
-has "$out" "already exists (immutable tag); not pushed again"
+has "$out" "already exists (immutable tag); not built or pushed again"
 [[ ! -s "${FAKE_DIR}/docker.log" ]] || fail "an existing tag was pushed again"
 ok "idempotent image step: an existing immutable tag is not rebuilt or pushed"
 reset_fake_logs
@@ -173,9 +190,26 @@ ok "terraform init, show, apply and output run under the caller's own credential
 # image lookups run under the profile, the build and push under the local docker.
 : >"${FAKE_DIR}/ecr-tags"
 reset_fake_logs
+# P13-R1-10: a logging shim in front of the real timeout records how each call is bounded.
+REAL_TIMEOUT="$(command -v timeout)"
+mkdir -p "${T}/tshim"
+# shellcheck disable=SC2016 # $* expands in the shim, not here
+printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$*" >>"${FAKE_DIR}/timeout.log"\nexec %q "$@"\n' "$REAL_TIMEOUT" >"${T}/tshim/timeout"
+chmod +x "${T}/tshim/timeout"
+rm -f "${FAKE_DIR}/timeout.log"
 out="${T}/exec-profile-push.out"
-run_ok "execute with --deployer-profile and --push-image" "$out" bash scripts/deploy.sh --env course --plan-file "${PLANS}/service.tfplan" \
+run_ok "execute with --deployer-profile and --push-image" "$out" env PATH="${T}/tshim:${PATH}" bash scripts/deploy.sh --env course --plan-file "${PLANS}/service.tfplan" \
   --approval-record "$REC" --deployer-profile scholarchain-deployer --push-image --skip-smoke --report-dir "${T}/report5" --execute
+for want in "--foreground -k 30 120 aws --profile scholarchain-deployer ecr get-login-password" \
+  "-k 30 120 docker login --username AWS --password-stdin ${REPO_URL%%/*}" "-k 30 1800 docker push ${REPO_URL}:${SRC}" \
+  "-k 30 3600 sbt -batch -no-colors print hadoop/assembly print sparkAnalytics/assembly print services/assembly" \
+  "-k 30 60 docker info --format {{.ServerVersion}}"; do
+  grep -qxF -- "$want" "${FAKE_DIR}/timeout.log" || fail "not bounded as '${want}': $(cat "${FAKE_DIR}/timeout.log")"
+done
+if grep -v '^--foreground -k 30 [0-9]* aws ' "${FAKE_DIR}/timeout.log" | grep -q -- '--foreground'; then
+  fail "--foreground on a call that is not an AWS CLI call: $(cat "${FAKE_DIR}/timeout.log")"
+fi
+ok "P13-R1-10: every bounded call has -k 30; only the AWS CLI calls keep --foreground (MFA prompt); docker login and push, sbt and docker info are signalled as a process group"
 aws_calls | grep -qx -- '--profile scholarchain-deployer ecr get-login-password' || fail "ECR login not under the profile: $(aws_calls)"
 if aws_calls | grep -q '^ecr '; then fail "an ECR call ran without the profile: $(aws_calls)"; fi
 grep -q "^push ${REPO_URL}:${SRC}$" "${FAKE_DIR}/docker.log" || fail "no docker push: $(cat "${FAKE_DIR}/docker.log")"
@@ -188,6 +222,102 @@ fi
 ok "--push-image with --deployer-profile: ecr get-login-password and every ECR lookup run under the profile; login, push, then apply"
 run_refused "bad deployer profile name" "--deployer-profile must be 1..64" bash scripts/deploy.sh --env course --plan-file "${PLANS}/service.tfplan" \
   --approval-record "$REC" --deployer-profile 'x;y'
+
+# ---------------------------------------------------------------- D4: --package-manifest and dirty builds
+REC_PKG="$(record "$SRC" "${PLANS}/service.tfplan")"
+reset_fake_logs
+run_ok "package.sh for the approved source" "${T}/pkg.out" bash scripts/package.sh --source-sha "$SRC"
+PKG_M="${REPO}/target/package/${SRC}/manifest.json"
+PKG_ID="$(jq -r .image.localImageId "$PKG_M")"
+DP=(bash scripts/deploy.sh --env course --plan-file "${PLANS}/service.tfplan" --approval-record "$REC_PKG" --push-image --skip-smoke)
+reset_fake_logs
+run_ok "dry run with --package-manifest" "${T}/dry-pkg.out" "${DP[@]}" --package-manifest "$PKG_M"
+has "${T}/dry-pkg.out" "push scholarchain-services:${SRC} (package target/package/${SRC}/manifest.json) as <services repository>:${SRC}"
+no_aws_calls "dry run with --package-manifest"
+: >"${FAKE_DIR}/ecr-tags"
+reset_fake_logs
+out="${T}/exec-pkg.out"
+run_ok "execute with --package-manifest" "$out" "${DP[@]}" --package-manifest "$PKG_M" --report-dir "${T}/report-pkg" --execute
+[[ ! -s "${FAKE_DIR}/sbt.log" ]] || fail "--package-manifest rebuilt the jars: $(cat "${FAKE_DIR}/sbt.log")"
+if grep -q '^build ' "${FAKE_DIR}/docker.log"; then fail "--package-manifest rebuilt the image"; fi
+grep -qx -- "push ${REPO_URL}:${SRC}" "${FAKE_DIR}/docker.log" || fail "no push: $(cat "${FAKE_DIR}/docker.log")"
+jq -e --arg id "$PKG_ID" '.localImageId == $id' "${T}/report-pkg/deployment.json" >/dev/null || fail "deployment.json localImageId"
+has "$out" "image labels: org.scholarchain.dirty=false, org.opencontainers.image.revision=${SRC}"
+grep -qxF -- "image inspect --format {{json .Config.Labels}} scholarchain-services:${SRC}" "${FAKE_DIR}/docker.log" ||
+  fail "the image labels were not read: $(cat "${FAKE_DIR}/docker.log")"
+ok "D4: --package-manifest reuses a package.sh build (no sbt, no docker build), checks the image's labels (P13-R1-11) and pushes its image"
+run_refused "--package-manifest without --push-image" "--package-manifest goes with --push-image and a full plan" \
+  bash scripts/deploy.sh --env course --plan-file "${PLANS}/service.tfplan" --approval-record "$REC_PKG" --package-manifest "$PKG_M"
+
+# A dirty build: package.sh --allow-dirty from a dirty tree, then a clean tree for deploy.sh.
+echo "# local edit" >>infra/terraform/envs/course/course.tfvars
+run_ok "package.sh --allow-dirty" "${T}/pkg-dirty.out" bash scripts/package.sh --allow-dirty
+DIRTY_M="${REPO}/target/package/$(head_of)-dirty/manifest.json"
+[[ -f "$DIRTY_M" ]] || fail "no -dirty package manifest"
+git_repo checkout -q -- infra/terraform/envs/course/course.tfvars
+: >"${FAKE_DIR}/ecr-tags"
+reset_fake_logs
+run_refused "a -dirty package" "is a -dirty build (package.sh --allow-dirty); deploy.sh never deploys a dirty build" \
+  "${DP[@]}" --package-manifest "$DIRTY_M" --report-dir "${T}/r-dirty" --execute
+# Variants of the clean package, each copied with its jars under target/package/.
+variant() { # variant <name> <jq filter>: prints the variant manifest path
+  local d="${REPO}/target/package/${SRC}-${1}"
+  rm -rf "$d"
+  cp -R "${REPO}/target/package/${SRC}" "$d"
+  jq "$2" "${REPO}/target/package/${SRC}/manifest.json" >"${d}/manifest.json"
+  printf '%s' "${d}/manifest.json"
+}
+run_refused "a manifest that says dirty: true" "the package manifest says dirty: true" "${DP[@]}" --package-manifest "$(variant d '.dirty = true')"
+run_refused "a package of another commit" "is not of the approved source ${SRC}" \
+  "${DP[@]}" --package-manifest "$(variant o '.commitSha = "0123456789abcdef0123456789abcdef01234567" | .tag = .commitSha | .image.tag = .commitSha')"
+run_refused "a package for another platform" "is not the plan's linux/arm64" "${DP[@]}" --package-manifest "$(variant p '.image.platform = "linux/amd64"')"
+TAMPERED="$(variant j '.')"
+echo "tampered" >>"$(dirname "$TAMPERED")/$(jq -r '.jars[2].path' "$TAMPERED")"
+run_refused "a packaged jar that differs from the manifest" "differs from the manifest's sha256" "${DP[@]}" --package-manifest "$TAMPERED"
+cp "$PKG_M" "${T}/manifest.json"
+run_refused "a manifest outside target/package/" "must be under target/package/" "${DP[@]}" --package-manifest "${T}/manifest.json"
+# The local image changed after packaging (another build under the same tag): refused at execute.
+printf 'scholarchain-services:%s\tsha256:%s\n' "$SRC" "$(printf other | shasum -a 256 | cut -c1-64)" >>"${FAKE_DIR}/docker-images"
+reset_fake_logs
+run_refused "local image differs from the manifest" "not the manifest's ${PKG_ID}" "${DP[@]}" --package-manifest "$PKG_M" --report-dir "${T}/r-img" --execute
+if grep -q '^push ' "${FAKE_DIR}/docker.log" 2>/dev/null; then fail "pushed a refused package"; fi
+no_apply "refused packages"
+printf 'scholarchain-services:%s\t%s\n' "$SRC" "$PKG_ID" >>"${FAKE_DIR}/docker-images"
+ok "D4: deploy.sh refuses a -dirty build, dirty: true, another commit or platform, a tampered jar, a manifest outside target/package/ and a changed local image; nothing is pushed or applied"
+
+# P13-R1-11: the image's own labels tie it to the source. (a) The -dirty build's image (labels
+# dirty=true, revision = the HEAD it was built at), retagged scholarchain-services:<git-sha>, with a
+# hand-edited copy of the clean manifest that names its image ID: every manifest check passes, the
+# labels refuse it. (b) Labels of a clean build of another commit. (c) No labels at all.
+DIRTY_ID="$(jq -r .image.localImageId "$DIRTY_M")"
+ORIG_LABELS="$(awk -F '\t' -v i="$PKG_ID" '$1 == i { print $2; exit }' "${FAKE_DIR}/docker-labels")"
+[[ "$(jq -r '.["org.scholarchain.dirty"]' <<<"$ORIG_LABELS")" == false ]] || fail "package.sh did not label the clean image: ${ORIG_LABELS}"
+printf 'scholarchain-services:%s\t%s\n' "$SRC" "$DIRTY_ID" >>"${FAKE_DIR}/docker-images"
+reset_fake_logs
+run_refused "a retagged -dirty image under a hand-edited manifest" "has the label org.scholarchain.dirty='true', not false" \
+  "${DP[@]}" --package-manifest "$(variant r ".image.localImageId = \"${DIRTY_ID}\"")" --report-dir "${T}/r-lab1" --execute
+printf 'scholarchain-services:%s\t%s\n' "$SRC" "$PKG_ID" >>"${FAKE_DIR}/docker-images"
+printf '%s\t%s\n' "$PKG_ID" '{"org.scholarchain.dirty":"false","org.opencontainers.image.revision":"0123456789abcdef0123456789abcdef01234567"}' >>"${FAKE_DIR}/docker-labels"
+run_refused "an image labelled with another commit" "has the label org.opencontainers.image.revision='0123456789abcdef0123456789abcdef01234567', not the approved source ${SRC}" \
+  "${DP[@]}" --package-manifest "$PKG_M" --report-dir "${T}/r-lab2" --execute
+printf '%s\tnull\n' "$PKG_ID" >>"${FAKE_DIR}/docker-labels"
+run_refused "an image without labels" "has the label org.scholarchain.dirty='', not false" \
+  "${DP[@]}" --package-manifest "$PKG_M" --report-dir "${T}/r-lab3" --execute
+if grep -q '^push ' "${FAKE_DIR}/docker.log" 2>/dev/null; then fail "pushed an image whose labels were refused"; fi
+no_apply "label refusals"
+printf '%s\t%s\n' "$PKG_ID" "$ORIG_LABELS" >>"${FAKE_DIR}/docker-labels"
+printf '%s\n' "$SRC" >"${FAKE_DIR}/ecr-tags"
+ok "P13-R1-11: deploy.sh refuses an image whose labels say dirty, another revision, or nothing, even when the manifest and image ID match; nothing is pushed or applied"
+
+# ---------------------------------------------------------------- P12-R6-03: selected workspace
+echo "empty" >"${FAKE_DIR}/workspace"
+reset_fake_logs
+run_refused "deploy in a non-default workspace" "the selected Terraform workspace is 'empty', not 'default'" \
+  bash scripts/deploy.sh --env course --plan-file "${PLANS}/service.tfplan" --approval-record "$REC_PKG" --skip-smoke --report-dir "${T}/r-ws" --execute
+if tf_calls | grep -Eq '^(show|apply|output) '; then fail "deploy went on in a non-default workspace: $(tf_calls)"; fi
+no_aws_calls "non-default workspace"
+rm "${FAKE_DIR}/workspace"
+ok "P12-R6-03: deploy.sh refuses a non-default workspace after init, before showing, pushing or applying the plan"
 
 # ---------------------------------------------------------------- P12-R2-03: a review-only plan is refused
 make_plan "${PLANS}/review.tfplan" "$SRC" "$SERVICE"

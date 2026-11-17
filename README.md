@@ -839,6 +839,43 @@ If a submitted agent requires an external tool, MCP server, account permission, 
 
 The grader must be able to determine which agent owns any artifact, how that agent is invoked, what it is allowed to change, which deterministic gate checks its work, and how its final report is preserved.
 
+### Reproducible build and deployment automation (Phase 13)
+
+**Phase 13 (`documentation-engineer`, 2026-11-17).** The scripts under `scripts/` are the repository's reproducibility interface: validation, packaging, Terraform planning, deployment, rollback, smoke testing, bounded pipeline and batch runs, experiments, evidence archiving and cleanup. There is no CI server; the scripts are what a grader runs. The detailed reference is [scripts/README.md](scripts/README.md): command lines, environment variables, approval keys, evidence and exit codes. Each script's `--help` prints its header, which is the authoritative description. This subsection only points to that reference. It is not the `Reproducing the agentic workflow` subsection required above.
+
+Prerequisites (versions are in [scripts/README.md, "Clean checkout"](scripts/README.md#clean-checkout)): bash, git, jq, perl, timeout, curl, Java 17, sbt, python3, shellcheck, Terraform, trivy, Docker with a running daemon (for `package.sh`), and the AWS CLI v2 (live runs only). From a clean checkout, at the repository root:
+
+```bash
+scripts/check.sh      # every non-cloud gate, 13 steps, stops at the first failure
+scripts/package.sh    # jars, services image and manifest of HEAD under target/package/<sha>/
+```
+
+A full green `check.sh` run ends with the line `check.sh: ALL GATES PASSED (13 steps; logs target/check/<UTC>)`. Exit codes: 0 all gates passed (full run only); 1 a gate failed and the run stopped there; 2 usage error; 3 partial run (a step was skipped; never a pass). `package.sh` refuses a dirty tree; with `--allow-dirty` its build is tagged `<sha>-dirty`, which `deploy.sh` refuses. Neither script calls AWS; they need network only for sbt dependency resolution, `terraform init`, and the base image that `docker build` fetches.
+
+Phase 13 spent $0 on AWS, and nothing is deployed. Every script that changes AWS needs a human-written, git-tracked approval record under `docs/agent-runs/<phase>/` (column "Approval"), with one documented exception (P13-R2-01; human decision D14 in [run-status.md](docs/agent-runs/phase-13/run-status.md#human-decisions-during-the-run-2026-11-17-in-chat-question-card)): `archive-evidence.sh --upload` needs no record. It only adds objects under a new, empty `evidence/` prefix of the reports bucket, refuses a non-empty prefix, needs `--profile`, and is unused in Phase 13 (O5). "Shown in Phase 13" follows the overrides O1 to O5 in [run-status.md](docs/agent-runs/phase-13/run-status.md#overrides-of-the-work-order-with-justification). "Offline" means the tests in `scripts/test/` or `scripts/emr/` against fake tools, and the refusal paths. No row is a run that changes AWS. The only AWS use in Phase 13 is the human's review-only plan, a read under the read-only role (pending).
+
+| Script | Purpose | Approval | Shown in Phase 13 |
+|---|---|---|---|
+| `check.sh` | every non-cloud gate | none | offline tests; real partial runs in P13-WO-01 and -02 (exit 3); the full run of record is the orchestrator's P13-WO-04d, whose evidence is archived in [docs/agent-runs/phase-13/verification/p13-wo-04d/](docs/agent-runs/phase-13/verification/p13-wo-04d/) |
+| `package.sh` | jars and services image of one commit, with checksums | none (no push) | offline tests; one real `--allow-dirty` run in P13-WO-01; a clean-commit run comes after the Phase 13 commit (pending) |
+| `plan.sh` | saved, summarised Terraform plan; never applies | none; read-only role | offline tests; the human's review-only plan (below; pending) |
+| `deploy.sh` | apply one reviewed plan file | `human-gate-deploy-<...>.md` | offline only; live run in Phase 14 |
+| `rollback.sh` | roll the ECS service back to an earlier Git-SHA image | `human-gate-rollback-<...>.md` | offline only; live run in Phase 14 |
+| `smoke-test.sh`, `test/smoke-local.sh` | health, readiness, a bounded collaboration query, evidence, idempotent replay, the 401 path | none | offline tests; the run of record is the smoke-local step (`test/smoke-local.sh --build`) of the same full `check.sh` run (P13-WO-04d), against the real services process in `local` mode on localhost with fixtures (O2); the earlier P13-WO-02 run used a previous version of `smoke-local.sh`; deployed run in Phase 14 |
+| `run-bounded-pipeline.sh`, `run-bounded-spark.sh`, `run-batch-task.sh` | bounded EMR pipeline, Spark and Fargate batch runs | `human-gate*.md` (Spark: `phase-06/human-gate-emr-spark-run.md`) | offline only |
+| `run-experiment.sh` | one approved experiment manifest, once, under its bounds | `human-gate-experiment-<id>.md` | offline, with a fixture manifest; real manifests in Phase 15 (O4) |
+| `archive-evidence.sh` | one checksummed, redacted evidence directory | none, `--upload` included (the one exception above) | offline; `--upload` from Phase 14 (O5) |
+| `cleanup.sh` | course-environment teardown, human only | `human-gate-cleanup-<...>.md` | offline only |
+
+The review-only plan, run by the human in their own terminal under the read-only role ([scripts/README.md, "Review-only plan"](scripts/README.md#review-only-plan-the-human-phase-13)):
+
+```bash
+eval "$(aws configure export-credentials --profile scholarchain-readonly --format env)"
+AWS_REGION=us-east-1 scripts/plan.sh --env course --review-only
+```
+
+Environment variables, by name only: `check.sh` needs none; `package.sh` reads the optional `SC_PACKAGE_SBT_TIMEOUT` and `SC_PACKAGE_DOCKER_TIMEOUT`; `plan.sh` uses the caller's `AWS_PROFILE` (or exported session variables) and `AWS_REGION`; `deploy.sh` and `rollback.sh` use the human's own AWS credentials for Terraform and `--deployer-profile` for the other AWS calls. `plan.sh`, `deploy.sh` and `rollback.sh` refuse `TF_VAR_*`, `TF_CLI_ARGS*`, `TF_WORKSPACE`, `TF_CLI_CONFIG_FILE`, `TERRAFORM_CONFIG` and `TF_DATA_DIR`. The `SC_*` variables of `run-bounded-pipeline.sh` are listed in scripts/README.md. No final demonstration script exists yet (Phase 17). When one is written, it is to use these scripts.
+
 ## Phase 0: plant the seed agent
 
 Purpose:

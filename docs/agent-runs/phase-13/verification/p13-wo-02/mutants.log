@@ -1,0 +1,49 @@
+BASELINE PASS test-smoke-test.sh
+KILLED S1 (test-smoke-test.sh exit 1: FAIL: token file inside the repository: expected a refusal, got exit 0: ::ok:: target local; base URL http://127.0.0.1:18080; report /private/var/folders/p0/0pl): a token file inside the repository is accepted
+KILLED S2 (test-smoke-test.sh exit 1: FAIL: expected 'still holds the REPLACE_WITH placeholder' in refused.out: ::step:: check inputs): the placeholder token line is not recognised
+KILLED S3 (test-smoke-test.sh exit 1: FAIL: two token lines: expected a refusal, got exit 0: ::ok:: target local; base URL http://127.0.0.1:18080; report /private/var/folders/p0/0plyd50937qcqd5d72yr): a token file with two token lines is accepted
+KILLED S4 (test-smoke-test.sh exit 1: FAIL: expected '--local-base-url must be http://127.0.0.1:<port> or http://localhost:<port>' in refused.out: ::step:: check inputs): a non-loopback local URL is accepted
+KILLED S5 (test-smoke-test.sh exit 1: FAIL: local target with --env: expected a refusal, got exit 0: ::ok:: target local; base URL http://127.0.0.1:18080; report /private/var/folders/p0/0plyd50937qc): the local target mixes with deployed options
+KILLED S6 (test-smoke-test.sh exit 1: FAIL: local query body: {): --no-topic still sends the default topic
+BASELINE PASS test-check.sh
+KILLED C1 (test-check.sh exit 1: FAIL: last line: check.sh: ALL GATES PASSED (12 steps; logs target/check/20261117T130134Z)): check.sh does not run the local smoke test
+KILLED C2 (test-check.sh exit 1: FAIL: smoke-local: stub smoke-local --report-dir /private/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/tmp.ytTpLtxxo8/repo/target/check/20261117T130135Z/smok): check.sh runs the smoke test on a possibly stale jar
+BASELINE PASS test-run-experiment.sh
+KILLED E1 (test-run-experiment.sh exit 1: FAIL: expected 'source tree is dirty' in refused.out: ::step:: check inputs): a dirty tree is accepted
+KILLED E2 (test-run-experiment.sh exit 1: FAIL: expected 'the manifest is not tracked by git' in refused.out: ::step:: check inputs): an untracked manifest is not reported as such
+KILLED E3 (test-run-experiment.sh exit 1: FAIL: record quotes another manifest sha256: exit 0, expected 1: ::step:: check that the manifest is committed at HEAD): a record quoting another manifest sha256 is accepted
+KILLED E4 (test-run-experiment.sh exit 1: FAIL: expected 'must be docs/agent-runs/<phase>/human-gate-experiment-fixture-echo.md' in refused.out: ::step:: check inputs): a misnamed approval record is accepted
+KILLED E5 (test-run-experiment.sh exit 1: FAIL: failed run record): a failed command is retried
+KILLED E6 (test-run-experiment.sh exit 1: FAIL: the timeout did not end the command near its 2 s bound): the command runs without the wall-clock timeout
+KILLED E7 (test-run-experiment.sh exit 1: FAIL: query count above maxTotalQueries: exit 0, expected 5: ::step:: check that the manifest is committed at HEAD): a query count above maxTotalQueries passes
+KILLED E8 (test-run-experiment.sh exit 1: FAIL: cost bound above the record's max-cost-usd: exit 0, expected 1: ::step:: check that the manifest is committed at HEAD): a cost bound above the record's ceiling passes
+KILLED E9 (test-run-experiment.sh exit 1: FAIL: rerun into a non-empty outputDir: exit 0): raw results in a non-empty outputDir can be overwritten
+KILLED E10 (test-run-experiment.sh exit 1: FAIL: an unsupported schema keyword was ignored): an unsupported schema keyword is silently ignored
+KILLED E11 (test-run-experiment.sh exit 1: FAIL: edit '.id = "Bad_ID"': expected '$.id: does not match', got: OK): string patterns are not checked
+KILLED E12 (test-run-experiment.sh exit 1: FAIL: record git-sha is not a commit: exit 0, expected 1: ::ok:: clean source tree at 3db460e6de7bceee8e618f024f23d1f8fa04ff2c): the approved commit is not bound to HEAD
+BASELINE PASS test-archive-evidence.sh
+KILLED A1 (test-archive-evidence.sh exit 1: FAIL: expected 'elb account 127311923021 and documentation account 111122223333' in summary.txt: check.sh: ALL GATES PASSED (13 steps)): the public ELB account is redacted
+KILLED A2 (test-archive-evidence.sh exit 1: FAIL: an account ID survived: /private/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/tmp.gkQrhlpGRP/evidence/plans/target/plans/course/course-abc-infra-202611): copied files are not redacted
+KILLED A3 (test-archive-evidence.sh exit 1: FAIL: expected 'unique id AROA<REDACTED>' in summary.txt: check.sh: ALL GATES PASSED (13 steps)): AROA unique IDs are not masked
+KILLED A4 (test-archive-evidence.sh exit 1: FAIL: excluded files were copied: /private/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/tmp.JjM3l3KNqi/evidence/deployments/target/deployments/course-1/terra): a terraform.tfstate file is copied
+KILLED A5 (test-archive-evidence.sh exit 1: FAIL: excluded files were copied: /private/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/tmp.HZmeInznP7/evidence/deployments/target/deployments/course-1/.terr): files under .terraform/ are copied
+KILLED A6 (test-archive-evidence.sh exit 1: FAIL: INDEX.md does not list the absent item 'script test logs: target/script-tests'): absent items are not listed
+KILLED A7 (test-archive-evidence.sh exit 1: FAIL: non-empty --out: expected a refusal, got exit 0: ::step:: check inputs): a non-empty --out is accepted
+KILLED A8 (test-archive-evidence.sh exit 1: FAIL: upload to a non-empty prefix: exit 0, expected 3): an upload overwrites a non-empty evidence prefix
+KILLED A9 (test-archive-evidence.sh exit 1: FAIL: an account ID survived: /private/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/tmp.Ju3IFDfEOJ/evidence/SHA256SUMS): destination paths are not redacted
+KILLED A10 (test-archive-evidence.sh exit 1: FAIL: INDEX.md lacks the excluded row '| target/deployments/course-1/plan.json | plan JSON'): deploy.sh's plan.json is copied
+BASELINE PASS test-plan.sh
+KILLED P1 (test-plan.sh exit 1: FAIL: plan record: ): no plan record is written
+KILLED P2 (test-plan.sh exit 1: FAIL: expected 'target     : account ********3333 (masked), Region us-east-1' in plan.out: Success! (fake validate)): the full account ID is printed and recorded
+KILLED P3 (test-plan.sh exit 1: FAIL: expected 'IAM changes: 1' in plan.out: Plan: 2 to add, 2 to change, 1 to destroy. (fake)): the IAM and stateful-resource summary is not printed
+KILLED P4 (test-plan.sh exit 1: FAIL: expected 'stateful-resource changes: 2' in plan.out: delete: 0): a DynamoDB table is not treated as stateful
+BASELINE PASS test-deploy.sh
+KILLED D1 (test-deploy.sh exit 1: FAIL: deployment.json: {): deployment.json lacks the Region
+BASELINE PASS test-run-bounded-pipeline-workflow.sh
+KILLED R1 (test-run-bounded-pipeline-workflow.sh exit 1: FAIL: item 6 fields of run-summary.json: {): the Hadoop run ID is not recorded
+KILLED R2 (test-run-bounded-pipeline-workflow.sh exit 1: FAIL: item 6 fields of run-summary.json: {): the output locations are not recorded
+KILLED R3 (test-run-bounded-pipeline-workflow.sh exit 1: FAIL: AWS calls 12, under timeout : ): AWS calls of run-bounded-pipeline.sh run without a timeout
+BASELINE PASS test-run-bounded-spark.sh
+KILLED Q1 (test-run-bounded-spark.sh exit 1: FAIL: aws wrapper: ): AWS calls of run-bounded-spark.sh run without a timeout
+KILLED Q2 (test-run-bounded-spark.sh exit 1: FAIL: aws emr wait not under timeout 2400: timeout --foreground 120 aws emr describe-cluster --cluster-id j-X): aws emr wait gets the 120 s bound and is cut off
+mutants: 40; killed: 40; problems (survived, not applied, failed baselines): 0 (logs /Users/ktran/Downloads/cs441/ScholarChain/target/p13-wo-02/mutants)

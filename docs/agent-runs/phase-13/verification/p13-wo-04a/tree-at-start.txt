@@ -1,0 +1,43 @@
+ M infra/terraform/README.md
+ M infra/terraform/envs/course/tests/image_tag_change.tftest.hcl
+ M scripts/cleanup.sh
+ M scripts/deploy.sh
+ M scripts/emr/test-run-bounded-pipeline-workflow.sh
+ M scripts/emr/test-run-bounded-spark.sh
+ M scripts/lib/common.sh
+ M scripts/plan.sh
+ M scripts/rollback.sh
+ M scripts/run-batch-task.sh
+ M scripts/run-bounded-pipeline.sh
+ M scripts/run-bounded-spark.sh
+ M scripts/smoke-test.sh
+ M scripts/test/fakes/aws
+ M scripts/test/fakes/curl
+ M scripts/test/fakes/docker
+ M scripts/test/fakes/sbt
+ M scripts/test/fakes/terraform
+ M scripts/test/lib.sh
+ M scripts/test/normalize-plan-changes.jq
+ M scripts/test/test-cleanup.sh
+ M scripts/test/test-common.sh
+ M scripts/test/test-deploy.sh
+ M scripts/test/test-plan.sh
+ M scripts/test/test-rollback.sh
+ M scripts/test/test-smoke-test.sh
+ M scripts/test/test-terraform-offline.sh
+?? docs/agent-runs/phase-13/
+?? scripts/README.md
+?? scripts/archive-evidence.sh
+?? scripts/check.sh
+?? scripts/experiment-manifest.schema.json
+?? scripts/lib/json-schema-subset.jq
+?? scripts/package.sh
+?? scripts/run-experiment.sh
+?? scripts/test/fixtures/experiment-fixture-command.sh
+?? scripts/test/fixtures/experiment-manifest.fixture.json
+?? scripts/test/mutants.sh
+?? scripts/test/smoke-local.sh
+?? scripts/test/test-archive-evidence.sh
+?? scripts/test/test-check.sh
+?? scripts/test/test-package.sh
+?? scripts/test/test-run-experiment.sh

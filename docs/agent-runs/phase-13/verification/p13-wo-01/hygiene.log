@@ -1,0 +1,28 @@
+12-digit numbers other than 111122223333: 0
+e-mail-shaped strings: 0 e-mail-shaped strings: 0
+ M infra/terraform/README.md
+ M infra/terraform/envs/course/tests/image_tag_change.tftest.hcl
+ M scripts/cleanup.sh
+ M scripts/deploy.sh
+ M scripts/lib/common.sh
+ M scripts/plan.sh
+ M scripts/rollback.sh
+ M scripts/run-batch-task.sh
+ M scripts/smoke-test.sh
+ M scripts/test/fakes/aws
+ M scripts/test/fakes/docker
+ M scripts/test/fakes/sbt
+ M scripts/test/fakes/terraform
+ M scripts/test/lib.sh
+ M scripts/test/normalize-plan-changes.jq
+ M scripts/test/test-cleanup.sh
+ M scripts/test/test-common.sh
+ M scripts/test/test-deploy.sh
+ M scripts/test/test-plan.sh
+ M scripts/test/test-rollback.sh
+ M scripts/test/test-terraform-offline.sh
+?? docs/agent-runs/phase-13/
+?? scripts/check.sh
+?? scripts/package.sh
+?? scripts/test/test-check.sh
+?? scripts/test/test-package.sh

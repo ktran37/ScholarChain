@@ -234,4 +234,102 @@ lib_ok "tf_init runs init with -lockfile=readonly" "tf_init ${REPO}/infra/terraf
 tf_calls | grep -q -- '^init -input=false -no-color -lockfile=readonly$' || fail "tf_init args: $(tf_calls)"
 ok "tf_init passes -lockfile=readonly (no rewrite of .terraform.lock.hcl)"
 
+# ---------------------------------------------------------------- timeouts on cloud calls (Phase 13 rule 2)
+# A logging `timeout` first on PATH records how each wrapper calls it, then runs the command.
+mkdir -p "${T}/tbin"
+# It skips timeout's options (-k takes a value) and the duration.
+cat >"${T}/tbin/timeout" <<EOF
+#!/usr/bin/env bash
+printf '%s\n' "\$*" >>"${FAKE_DIR}/timeout.log"
+while [[ "\${1:-}" == -* ]]; do if [[ "\$1" == -k || "\$1" == -s ]]; then shift 2; else shift; fi; done
+shift
+exec "\$@"
+EOF
+chmod +x "${T}/tbin/timeout"
+TL="${FAKE_DIR}/timeout.log"
+rm -f "$TL"
+reset_fake_logs
+PATH="${T}/tbin:${PATH}" lib 'aws_t sts get-caller-identity --query Arn --output text >/dev/null
+  set_deployer_profile scholarchain-deployer
+  awsd ecr describe-images --repository-name r --image-ids imageTag=x >/dev/null 2>&1 || true
+  awsd_wait ecs wait services-stable --cluster c --services s
+  tf_plan_t version >/dev/null' >"${T}/timeout.out" 2>&1 || fail "timeout wrappers: $(cat "${T}/timeout.out")"
+grep -qx -- '--foreground -k 30 120 aws sts get-caller-identity --query Arn --output text' "$TL" || fail "aws_t: $(cat "$TL")"
+grep -qx -- '--foreground -k 30 120 aws --profile scholarchain-deployer ecr describe-images --repository-name r --image-ids imageTag=x' "$TL" || fail "awsd: $(cat "$TL")"
+grep -qx -- '--foreground -k 30 1200 aws --profile scholarchain-deployer ecs wait services-stable --cluster c --services s' "$TL" || fail "awsd_wait: $(cat "$TL")"
+grep -qx -- '-k 30 1800 terraform version' "$TL" || fail "tf_plan_t: $(cat "$TL")"
+grep -qx -- '--profile scholarchain-deployer ecs wait services-stable --cluster c --services s' "${FAKE_DIR}/aws.log" || fail "the wrapped aws call did not run: $(aws_calls)"
+ok "P13-R1-10: aws_t, awsd and awsd_wait run the AWS CLI under timeout --foreground -k 30 (120 s, 1200 s for the ECS waiter; an MFA prompt needs the terminal); tf_plan_t runs terraform under run_timed: timeout -k 30 1800 without --foreground"
+# The real timeout kills a hanging call and the caller sees exit 124.
+st=0
+lib 'timeout --foreground -k 30 1 /bin/sleep 5' >/dev/null 2>&1 || st=$?
+[[ "$st" == 124 ]] || fail "timeout --foreground did not stop a hanging command (exit ${st})"
+ok "timeout --foreground stops a hanging command with exit 124"
+
+# P13-R1-10: run_timed with the real timeout. (1) At the bound the whole process group is stopped,
+# so a child of the command (as java is of the sbt launcher) does not outlive it, and the status
+# is 124. (2) A TERM to the script is forwarded to the group at once (a group of its own does not
+# get the terminal's Ctrl-C), the status is 143, and the script's own TERM trap is restored.
+gone() { # gone <pid>: true once the process no longer exists (waits up to 5 s)
+  local i
+  for ((i = 0; i < 50; i++)); do
+    kill -0 "$1" 2>/dev/null || return 0
+    /bin/sleep 0.1
+  done
+  return 1
+}
+st=0
+start=$SECONDS
+lib "run_timed 1 bash -c '/bin/sleep 30 & echo \$! >\"${T}/child.pid\"; wait'" >/dev/null 2>&1 || st=$?
+[[ "$st" == 124 ]] || fail "run_timed at the bound: exit ${st}, expected 124"
+((SECONDS - start < 15)) || fail "run_timed did not stop at the 1 s bound ($((SECONDS - start)) s)"
+gone "$(cat "${T}/child.pid")" || { kill "$(cat "${T}/child.pid")" 2>/dev/null || true; fail "the child of the timed command survived the timeout"; }
+ok "run_timed: at the bound the command and its child are both stopped (exit 124)"
+bash -c "source '$LIB'; trap 'echo own-trap' TERM
+  run_timed 60 bash -c '/bin/sleep 50 & echo \$! >\"${T}/child2.pid\"; wait'; echo \"rc=\$?\"; trap -p TERM" >"${T}/fwd.out" 2>&1 &
+fwd=$!
+for ((i = 0; i < 50; i++)); do [[ -s "${T}/child2.pid" ]] && break; /bin/sleep 0.1; done
+[[ -s "${T}/child2.pid" ]] || fail "run_timed did not start the command: $(cat "${T}/fwd.out")"
+kill -TERM "$fwd"
+st=0
+wait "$fwd" || st=$?
+has "${T}/fwd.out" "rc=143"
+has "${T}/fwd.out" "own-trap"
+gone "$(cat "${T}/child2.pid")" || { kill "$(cat "${T}/child2.pid")" 2>/dev/null || true; fail "the child survived a forwarded TERM"; }
+ok "run_timed forwards TERM to the timed group (exit 143, child stopped) and restores the caller's own TERM trap"
+# (2b) P13-R2-04: Ctrl-C. In a terminal the INT reaches the script only (the timed group is not the
+# terminal's foreground group), so run_timed must forward INT as well: exit 143, the child is
+# stopped at once (not at the 20 s bound), and the script's own INT trap is restored. The script
+# is started with INT at its default (perl), because a background job of this test starts with
+# INT ignored, and bash cannot trap a signal that was ignored when it started.
+rm -f "${T}/child3.pid"
+# shellcheck disable=SC2016 # perl code, not shell expansions
+perl -e '$SIG{INT} = "DEFAULT"; exec { $ARGV[0] } @ARGV or die "cannot run bash: $!\n"' bash -c "source '$LIB'; trap 'echo own-int-trap' INT
+  run_timed 20 bash -c '/bin/sleep 50 & echo \$! >\"${T}/child3.pid\"; wait'; rc=\$?; trap -p INT; exit \"\$rc\"" >"${T}/fwd-int.out" 2>&1 &
+fint=$!
+for ((i = 0; i < 50; i++)); do [[ -s "${T}/child3.pid" ]] && break; /bin/sleep 0.1; done
+[[ -s "${T}/child3.pid" ]] || fail "run_timed did not start the command for the INT case: $(cat "${T}/fwd-int.out")"
+start=$SECONDS
+kill -INT "$fint"
+st=0
+wait "$fint" || st=$?
+[[ "$st" == 143 ]] || fail "an INT to the script under run_timed: exit ${st} after $((SECONDS - start)) s, expected 143 at once: $(cat "${T}/fwd-int.out")"
+((SECONDS - start < 15)) || fail "the INT was not forwarded at once ($((SECONDS - start)) s)"
+has "${T}/fwd-int.out" "own-int-trap"
+gone "$(cat "${T}/child3.pid")" || { kill "$(cat "${T}/child3.pid")" 2>/dev/null || true; fail "the child survived a forwarded INT"; }
+ok "P13-R2-04: run_timed forwards INT (Ctrl-C) to the timed group: exit 143 at once, child stopped, the caller's own INT trap restored"
+# (3) The timed command is started as a background job, and bash starts those with INT ignored; a
+# script run under run_timed must still get INT and run its own INT trap (run-batch-task.sh does).
+rm -f "${T}/int.pid"
+st=0
+lib "run_timed 30 bash -c 'trap \"exit 42\" INT; echo \$\$ >\"${T}/int.pid\"; while :; do /bin/sleep 0.2; done'" >"${T}/int.out" 2>&1 &
+intp=$!
+for ((i = 0; i < 50; i++)); do [[ -s "${T}/int.pid" ]] && break; /bin/sleep 0.1; done
+[[ -s "${T}/int.pid" ]] || fail "run_timed did not start the INT probe: $(cat "${T}/int.out")"
+kill -INT "$(cat "${T}/int.pid")"
+start=$SECONDS
+wait "$intp" || st=$?
+[[ "$st" == 42 ]] || fail "the command under run_timed did not run its INT trap (exit ${st}, $((SECONDS - start)) s)"
+ok "run_timed: the timed command gets INT and runs its own INT trap (exit 42); INT is not left ignored"
+
 echo "PASS: ${PASS} checks (scripts/lib/common.sh; offline, fakes only)"

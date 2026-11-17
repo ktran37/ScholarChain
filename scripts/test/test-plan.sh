@@ -34,6 +34,39 @@ ok "fmt -check, init -lockfile=readonly and validate run; nothing is applied"
 [[ "$(aws_calls)" == "sts get-caller-identity --query Arn --output text" ]] || fail "AWS calls: $(aws_calls)"
 ok "the only AWS call is the read-only sts get-caller-identity"
 
+# README Phase 13 work order item 3: the plan record (plan file, checksum, commit, target account
+# and Region, add/change/destroy, IAM and stateful-resource summary); never the full account ID.
+record="${plan_file%.tfplan}.plan-record.json"
+has "$out" "plan record: ${record}"
+has "$out" "target     : account ********3333 (masked), Region us-east-1"
+jq -e --arg sha "$(shasum -a 256 "$plan_file" | cut -c1-64)" --arg head "$HEAD_SHA" --arg f "$(basename "$plan_file")" '
+  .schema == "plan-record-v1" and .environment == "course" and .kind == "infra" and .planFile == $f and .planSha256 == $sha
+  and .gitSha == $head and .headSha == $head and .tree == "clean" and .targetAccount == "********3333" and .region == "us-east-1"
+  and .callerRole == "ScholarChainReadOnly" and .counts == {create: 0, update: 0, replace: 0, delete: 0, import: 0}
+  and .iamChanges == [] and .statefulChanges == [] and .applied == false and (.createdAt | test("Z$"))' "$record" >/dev/null ||
+  fail "plan record: $(cat "$record")"
+hasnt "$out" "111122223333"
+hasnt "$record" "111122223333"
+ok "item 3: plan.sh writes a plan record with the plan file, its sha256, the commit, the masked account and the Region; no full account ID in the output or the record"
+echo '[{"address":"module.identity.aws_iam_role_policy.deployer","type":"aws_iam_role_policy","change":{"actions":["update"],"before":{},"after":{}}},
+  {"address":"module.data.aws_dynamodb_table.this[\"bridges\"]","type":"aws_dynamodb_table","change":{"actions":["delete","create"],"before":{},"after":{}}},
+  {"address":"module.storage.aws_s3_bucket.this[\"raw\"]","type":"aws_s3_bucket","change":{"actions":["create"],"before":null,"after":{}}},
+  {"address":"module.runtime.aws_ecs_service.services","type":"aws_ecs_service","change":{"actions":["update"],"before":{},"after":{}}},
+  {"address":"module.storage.aws_s3_bucket_policy.this","type":"aws_s3_bucket_policy","change":{"actions":["no-op"],"before":{},"after":{}}}]' \
+  >"${FAKE_DIR}/plan-changes.json"
+run_ok "plan with IAM and stateful changes" "$out" "${P[@]}"
+rm "${FAKE_DIR}/plan-changes.json"
+has "$out" "IAM changes: 1"
+has "$out" "stateful-resource changes: 2"
+has "$out" "update	module.identity.aws_iam_role_policy.deployer"
+has "$out" "delete,create	module.data.aws_dynamodb_table.this[\"bridges\"]"
+record="$(sed -n 's/^plan record: //p' "$out")"
+jq -e '.counts == {create: 1, update: 2, replace: 1, delete: 0, import: 0} and .destructive == 1
+  and .iamChanges == [{address: "module.identity.aws_iam_role_policy.deployer", type: "aws_iam_role_policy", actions: ["update"]}]
+  and ([.statefulChanges[].address] == ["module.data.aws_dynamodb_table.this[\"bridges\"]", "module.storage.aws_s3_bucket.this[\"raw\"]"])' \
+  "$record" >/dev/null || fail "plan record with changes: $(cat "$record")"
+ok "item 3: IAM and stateful-resource changes are printed and recorded with addresses and actions; counts exclude no-op entries"
+
 reset_fake_logs
 run_ok "plan --bootstrap" "$out" "${P[@]}" --bootstrap
 tf_calls | grep -q -- '-out=.*-bootstrap-.*\.tfplan -target=module.runtime.aws_ecr_repository.this -target=module.runtime.aws_ecr_lifecycle_policy.this$' ||
@@ -111,6 +144,34 @@ has "$out" "no gitignored override or auto-loaded variable file under infra/terr
 tf_calls | grep -q -- "-out=.* -var-file=${REPO}/infra/terraform/envs/course/budget.local.tfvars$" || fail "local var file not passed: $(tf_calls)"
 rm "${REPO}/infra/terraform/envs/course/budget.local.tfvars"
 ok "a gitignored *.local.tfvars passes the check and reaches the plan only through --var-file"
+
+# ---------------------------------------------------------------- P12-R6-03: selected workspace
+# `terraform workspace select` stores the choice in .terraform/environment (gitignored); after
+# init, plan.sh requires the workspace "default", in every mode, before validate or any plan.
+reset_fake_logs
+run_ok "plan in the default workspace" "$out" "${P[@]}"
+init_l="$(line_in "${FAKE_DIR}/terraform.log" "init -input=false")"
+ws_l="$(line_in "${FAKE_DIR}/terraform.log" "workspace show")"
+plan_l="$(line_in "${FAKE_DIR}/terraform.log" "plan -input=false")"
+if ! { [[ -n "$init_l" && -n "$ws_l" && -n "$plan_l" ]] && ((init_l < ws_l && ws_l < plan_l)); }; then
+  fail "workspace check not between init and plan: $(tf_calls)"
+fi
+has "$out" "Terraform workspace default"
+ok "P12-R6-03: plan.sh checks the workspace after init and before the plan"
+echo "empty" >"${FAKE_DIR}/workspace"
+for mode in normal --review-only; do
+  reset_fake_logs
+  args=("${P[@]}")
+  [[ "$mode" == normal ]] || args+=("$mode")
+  run_refused "plan in a non-default workspace (${mode})" "the selected Terraform workspace is 'empty', not 'default'" "${args[@]}"
+  if tf_calls | grep -Eq '^(plan|validate) '; then fail "validate or plan ran in a non-default workspace: $(tf_calls)"; fi
+done
+rm "${FAKE_DIR}/workspace"
+export FAKE_TF_WORKSPACE_RC=1
+run_refused "terraform workspace show fails" "terraform workspace show failed" "${P[@]}"
+unset FAKE_TF_WORKSPACE_RC
+if tf_calls | grep -q '^plan '; then fail "planned although the workspace could not be shown"; fi
+ok "P12-R6-03: a non-default workspace (normal and --review-only), or a failing workspace show, is refused before validate and plan"
 
 # ---------------------------------------------------------------- refusals
 reset_fake_logs

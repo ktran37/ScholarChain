@@ -6,7 +6,8 @@
 # Usage:
 #   scripts/deploy.sh --env course --plan-file target/plans/course/<...>.tfplan \
 #     --approval-record docs/agent-runs/<phase>/human-gate-deploy-<...>.md \
-#     [--push-image] [--skip-smoke] [--deployer-profile <AWS CLI profile>] [--report-dir <dir>] [--execute]
+#     [--push-image [--package-manifest target/package/<git-sha>/manifest.json]] [--skip-smoke]
+#     [--deployer-profile <AWS CLI profile>] [--report-dir <dir>] [--execute]
 #
 # Without --execute it is a dry run: every local check below runs, the full plan is shown and the
 # actions are printed; nothing is built, pushed or applied, and no AWS call is made.
@@ -31,7 +32,9 @@
 # With --execute, in order:
 #   1. refuses a dirty source tree or a gitignored Terraform override or auto.tfvars file under
 #      infra/terraform (P12-R3-01), or any TF_VAR_* / TF_CLI_ARGS* environment variable
-#      (P12-R4-05); after the dry-run exit, refuses Terraform running as
+#      (P12-R4-05), or TF_WORKSPACE, TF_CLI_CONFIG_FILE, TERRAFORM_CONFIG or TF_DATA_DIR
+#      (P12-R5-02); after terraform init, refuses a selected workspace other than "default"
+#      (P12-R6-03); after the dry-run exit, refuses Terraform running as
 #      ScholarChainReadOnly or the deployment role (P12-R3-09, before any push); requires the approval record (format below) to match the
 #      environment, the source commit (git-sha, as above) and the sha256 of the plan file;
 #   2. shows the FULL plan (terraform show) and its summary; refuses a plan with deletes or
@@ -42,9 +45,16 @@
 #      or replaces the hand-made ScholarChainReadOnly role (no record can allow it); refuses a
 #      plan that lowers a running service's autoscaling min/max capacity or desired count unless
 #      the record says allow-scale-down: yes; refuses a plan whose image_tag is not git-sha;
-#   3. full plan only: --push-image builds the services image (sbt services/assembly +
-#      docker/services/Dockerfile) for the plan's CPU architecture, tags it with git-sha and
-#      pushes it; an existing tag is not pushed again (tags are immutable). Then, with or without
+#   3. full plan only: --push-image pushes <services repository>:<git-sha>; an existing tag is not
+#      built or pushed again (tags are immutable). The image comes from scripts/package.sh, the one
+#      build path (decision D4): deploy.sh runs `scripts/package.sh --source-sha <git-sha>
+#      --platform <the plan's CPU architecture>`, or, with --package-manifest, reuses a package
+#      that package.sh built earlier. Either way the manifest must say dirty: false, its tag and
+#      commit must be git-sha (any "-dirty" tag is refused), its platform must be the plan's, its
+#      jars must match its SHA256SUMS, the local image ID must equal the manifest's, and the
+#      image's own labels must say org.scholarchain.dirty=false and
+#      org.opencontainers.image.revision=<git-sha> (P13-R1-11); then the
+#      local image is tagged <services repository>:<git-sha> and pushed. Then, with or without
 #      --push-image, the image must exist in ECR (read-only describe-images) before the apply;
 #   4. terraform apply <plan file> (the reviewed plan, nothing else; output shown in full);
 #   5. full plan only: waits for ECS services-stable, then verifies the deployed revision: the
@@ -53,7 +63,14 @@
 #   6. full plan only: runs scripts/smoke-test.sh through the CloudFront URL (unless --skip-smoke;
 #      the smoke test reads the API token from Secrets Manager itself, item 21);
 #   7. writes deployment.json (environment, plan kind, source SHA, HEAD, plan sha256, task
-#      definition, image digest, record path) to the report directory.
+#      definition, image digest, record path, and, when a package was checked, the package manifest
+#      path and the local image ID) to the report directory.
+#
+# Timeouts: each AWS CLI call 120 s, `aws ecs wait services-stable` 1200 s, docker login 120 s,
+# docker push 1800 s, package.sh's own sbt and docker build bounds, each with KILL 30 s after the
+# TERM; the apply is not interrupted (lib/common.sh). No call is retried.
+# Exit codes: 0 dry run passed, or deployment recorded; 1 refused or failed (the "::fail::" line
+# says why).
 #
 # Credentials (human decision P12-R2-01, option b; README "Deployment role"):
 #   - human's own credentials (the caller's environment): terraform init, show, apply and output,
@@ -90,6 +107,7 @@ ENVIRONMENT=""
 PLAN_FILE=""
 RECORD=""
 PUSH_IMAGE=0
+PACKAGE_MANIFEST=""
 SKIP_SMOKE=0
 DEPLOYER_PROFILE=""
 REPORT_DIR=""
@@ -101,6 +119,7 @@ while [[ $# -gt 0 ]]; do
     --plan-file) PLAN_FILE="${2:-}"; shift 2 ;;
     --approval-record) RECORD="${2:-}"; shift 2 ;;
     --push-image) PUSH_IMAGE=1; shift ;;
+    --package-manifest) PACKAGE_MANIFEST="${2:-}"; shift 2 ;;
     --skip-smoke) SKIP_SMOKE=1; shift ;;
     --deployer-profile) DEPLOYER_PROFILE="${2:-}"; shift 2 ;;
     --report-dir) REPORT_DIR="${2:-}"; shift 2 ;;
@@ -148,6 +167,7 @@ step "check plan"
 mkdir -p "$REPORT_DIR"
 PLAN_JSON="${REPORT_DIR}/plan.json"
 tf_init "$ROOT" "${REPORT_DIR}/init.log"
+require_default_workspace "$ROOT"
 terraform -chdir="$ROOT" show -json "$PLAN_FILE" >"$PLAN_JSON" || die "cannot read the plan file"
 show_plan_text "$ROOT" "$PLAN_FILE" "${REPORT_DIR}/plan.txt"
 plan_summary "$PLAN_JSON"
@@ -185,11 +205,73 @@ else
 fi
 ok "${KIND} plan for ${SOURCE_SHA} (HEAD ${HEAD}); platform ${PLATFORM}; region ${REGION}"
 
+# check_package_manifest <manifest.json> (decision D4): a package that scripts/package.sh built for
+# the approved source. Local checks only (no docker, no AWS call). Refuses a dirty build (a "-dirty"
+# tag or "dirty": true), a package of another commit or platform, and jars that differ from the
+# manifest. Sets PKG_MANIFEST_CANON, PKG_IMAGE_REF and PKG_IMAGE_ID.
+check_package_manifest() {
+  local m="$1" dir tag n=0 sum path
+  [[ -f "$m" && ! -L "$m" ]] || die "package manifest not found, or a symlink: ${m}"
+  m="$(cd "$(dirname "$m")" && pwd -P)/$(basename "$m")"
+  dir="$(dirname "$m")"
+  [[ "$dir" == "${SC_REPO_ROOT}/target/package/"?* ]] || die "the package manifest must be under target/package/ (got ${m})"
+  jq -e 'type == "object"' "$m" >/dev/null 2>&1 || die "the package manifest is not a JSON object: ${m}"
+  tag="$(jq -r '.tag // empty' "$m")"
+  if [[ "$tag" == *-dirty || "$(jq -r '.image.tag // empty' "$m")" == *-dirty || "$(basename "$dir")" == *-dirty ]]; then
+    die "package ${tag} is a -dirty build (package.sh --allow-dirty); deploy.sh never deploys a dirty build"
+  fi
+  [[ "$(jq -r '.dirty' "$m")" == "false" ]] ||
+    die "the package manifest says dirty: $(jq -r '.dirty' "$m"); deploy.sh never deploys a dirty build"
+  [[ "$tag" == "$SOURCE_SHA" && "$(jq -r '.commitSha // empty' "$m")" == "$SOURCE_SHA" && "$(jq -r '.image.tag // empty' "$m")" == "$SOURCE_SHA" ]] ||
+    die "the package (tag '${tag}', commit '$(jq -r '.commitSha // empty' "$m")') is not of the approved source ${SOURCE_SHA}"
+  [[ "$(jq -r '.image.platform // empty' "$m")" == "$PLATFORM" ]] ||
+    die "the package image platform '$(jq -r '.image.platform // empty' "$m")' is not the plan's ${PLATFORM}"
+  while IFS=$'\t' read -r sum path; do
+    n=$((n + 1))
+    [[ "$path" == jars/* && -f "${dir}/${path}" && "$(sha256_of "${dir}/${path}")" == "$sum" ]] ||
+      die "packaged jar ${path} is missing or differs from the manifest's sha256 ${sum}"
+  done < <(jq -r '.jars[]? | "\(.sha256)\t\(.path)"' "$m")
+  ((n == 3)) || die "the package manifest lists ${n} jar(s), expected 3 (hadoop, sparkAnalytics, services)"
+  PKG_IMAGE_REF="$(jq -r '.image.reference // empty' "$m")"
+  [[ "$PKG_IMAGE_REF" == "scholarchain-services:${SOURCE_SHA}" ]] || die "unexpected package image reference '${PKG_IMAGE_REF}'"
+  PKG_IMAGE_ID="$(jq -r '.image.localImageId // empty' "$m")"
+  [[ "$PKG_IMAGE_ID" =~ ^sha256:[0-9a-f]{64}$ ]] || die "unexpected package image ID '${PKG_IMAGE_ID}'"
+  PKG_MANIFEST_CANON="$m"
+  ok "package ${tag} (${PLATFORM}; 3 jars match the manifest; image ${PKG_IMAGE_REF} ${PKG_IMAGE_ID})"
+}
+# check_image_labels <local image reference> (P13-R1-11): the image's own labels, which
+# scripts/package.sh sets at build time, must say org.scholarchain.dirty=false and
+# org.opencontainers.image.revision=<the approved source>. This ties the image to the source, not
+# only to the manifest: a hand-edited manifest of a -dirty build that was retagged <git-sha> is
+# refused here. Local docker only (no AWS call).
+check_image_labels() {
+  local labels dirty rev
+  labels="$(docker image inspect --format '{{json .Config.Labels}}' "$1" 2>/dev/null | tr -d '\r')" ||
+    die "cannot read the labels of the local image $1; rerun scripts/package.sh"
+  dirty="$(jq -r 'if type == "object" then .["org.scholarchain.dirty"] // "" else "" end' <<<"$labels" 2>/dev/null || true)"
+  rev="$(jq -r 'if type == "object" then .["org.opencontainers.image.revision"] // "" else "" end' <<<"$labels" 2>/dev/null || true)"
+  [[ "$dirty" == "false" ]] ||
+    die "the local image $1 has the label org.scholarchain.dirty='${dirty}', not false; deploy.sh never deploys a dirty build (rerun scripts/package.sh from a clean tree)"
+  [[ "$rev" == "$SOURCE_SHA" ]] ||
+    die "the local image $1 has the label org.opencontainers.image.revision='${rev}', not the approved source ${SOURCE_SHA}; rerun scripts/package.sh"
+  ok "image labels: org.scholarchain.dirty=false, org.opencontainers.image.revision=${SOURCE_SHA}"
+}
+PKG_MANIFEST_CANON=""
+PKG_IMAGE_ID=""
+PKG_IMAGE_REF=""
+if [[ -n "$PACKAGE_MANIFEST" ]]; then
+  [[ "$KIND" == "full" && "$PUSH_IMAGE" == 1 ]] || die "--package-manifest goes with --push-image and a full plan"
+  step "check the package manifest"
+  check_package_manifest "$PACKAGE_MANIFEST"
+fi
+
 if ((EXECUTE == 0)); then
   echo "DRY RUN: nothing built, pushed or applied. With --execute:"
   if [[ "$KIND" == "full" ]]; then
-    if ((PUSH_IMAGE == 1)); then
-      echo "  1. build the ${PLATFORM} services image and push <services repository>:${SOURCE_SHA} (skip if the tag exists)"
+    if ((PUSH_IMAGE == 1)) && [[ -n "$PKG_MANIFEST_CANON" ]]; then
+      echo "  1. push ${PKG_IMAGE_REF} (package ${PKG_MANIFEST_CANON#"${SC_REPO_ROOT}/"}) as <services repository>:${SOURCE_SHA} (skip if the tag exists)"
+    elif ((PUSH_IMAGE == 1)); then
+      echo "  1. scripts/package.sh --source-sha ${SOURCE_SHA} --platform ${PLATFORM}, then push <services repository>:${SOURCE_SHA} (skip both if the tag exists)"
     else
       echo "  1. require <services repository>:${SOURCE_SHA} to exist in ECR (read-only); refuse otherwise"
     fi
@@ -202,7 +284,7 @@ if ((EXECUTE == 0)); then
   exit 0
 fi
 
-require_tools aws
+require_tools aws timeout
 export AWS_REGION="$REGION"
 
 # P12-R3-09: Terraform (apply, output) runs under the caller's own credentials; the read-only role
@@ -214,24 +296,29 @@ IMAGE_DIGEST="n/a"
 if [[ "$KIND" == "full" ]]; then
   REPO_NAME="${REPO_URL#*/}"
   if ((PUSH_IMAGE == 1)); then
-    step "build and push the services image ${SOURCE_SHA}"
-    require_tools docker sbt
+    step "push the services image ${SOURCE_SHA}"
+    require_tools docker
     if awsd ecr describe-images --repository-name "$REPO_NAME" --image-ids "imageTag=${SOURCE_SHA}" >/dev/null 2>&1; then
-      note "image ${REPO_NAME}:${SOURCE_SHA} already exists (immutable tag); not pushed again"
+      note "image ${REPO_NAME}:${SOURCE_SHA} already exists (immutable tag); not built or pushed again"
     else
-      # The HEAD tree equals SOURCE_SHA outside docs/agent-runs/ (checked above), so this build is
-      # the build of SOURCE_SHA.
-      JAR="$(cd "$SC_REPO_ROOT" && sbt -batch -no-colors "print services/assembly" | tail -n 1 | tr -d '\r')"
-      [[ -f "$JAR" ]] || die "services assembly jar not found (sbt printed: ${JAR})"
-      CTX="$(mktemp -d)"
-      cp "$JAR" "${CTX}/services.jar"
-      cp "${SC_REPO_ROOT}/docker/services/Dockerfile" "${CTX}/Dockerfile"
-      awsd ecr get-login-password | docker login --username AWS --password-stdin "${REPO_URL%%/*}" >/dev/null ||
+      if [[ -z "$PKG_MANIFEST_CANON" ]]; then
+        # Decision D4: one build path. The HEAD tree equals SOURCE_SHA outside docs/agent-runs/
+        # (checked above), so package.sh --source-sha builds SOURCE_SHA and tags it so.
+        step "package (scripts/package.sh --source-sha ${SOURCE_SHA} --platform ${PLATFORM})"
+        "${SC_REPO_ROOT}/scripts/package.sh" --source-sha "$SOURCE_SHA" --platform "$PLATFORM" ||
+          die "scripts/package.sh failed; nothing was pushed or applied"
+        check_package_manifest "${SC_REPO_ROOT}/target/package/${SOURCE_SHA}/manifest.json"
+      fi
+      step "push the services image ${SOURCE_SHA} to ECR (local image checks, docker login, tag, push)"
+      local_id="$(docker image inspect --format '{{.Id}}' "$PKG_IMAGE_REF" 2>/dev/null | tr -d '\r')" ||
+        die "the local image ${PKG_IMAGE_REF} is not present; rerun scripts/package.sh"
+      [[ "$local_id" == "$PKG_IMAGE_ID" ]] ||
+        die "the local image ${PKG_IMAGE_REF} is ${local_id}, not the manifest's ${PKG_IMAGE_ID}; rerun scripts/package.sh"
+      check_image_labels "$PKG_IMAGE_REF"
+      awsd ecr get-login-password | timeout -k "$SC_TIMEOUT_KILL_AFTER" "$SC_AWS_CALL_TIMEOUT" docker login --username AWS --password-stdin "${REPO_URL%%/*}" >/dev/null ||
         die "ECR login failed"
-      docker build --platform "$PLATFORM" --label "org.opencontainers.image.revision=${SOURCE_SHA}" -t "${REPO_URL}:${SOURCE_SHA}" "$CTX" ||
-        die "docker build failed"
-      docker push "${REPO_URL}:${SOURCE_SHA}" || die "docker push failed"
-      rm -rf "$CTX"
+      docker tag "$PKG_IMAGE_REF" "${REPO_URL}:${SOURCE_SHA}" || die "docker tag failed"
+      run_timed "$SC_DOCKER_PUSH_TIMEOUT" docker push "${REPO_URL}:${SOURCE_SHA}" || die "docker push failed (or timed out)"
     fi
   fi
   step "check that the image exists before the apply (item 29 deploy order)"
@@ -255,7 +342,7 @@ if [[ "$KIND" == "full" ]]; then
   CLUSTER="$(tf_output "$ROOT" ecs_cluster_name | jq -r .)"
   SERVICE="$(tf_output "$ROOT" ecs_service_name | jq -r .)"
   TASK_DEF="$(tf_output "$ROOT" services_task_definition_arn | jq -r .)"
-  awsd ecs wait services-stable --cluster "$CLUSTER" --services "$SERVICE" ||
+  awsd_wait ecs wait services-stable --cluster "$CLUSTER" --services "$SERVICE" ||
     die "service ${SERVICE} did not become stable; the circuit breaker may have rolled back (aws ecs describe-services)"
   live_td="$(awsd ecs describe-services --cluster "$CLUSTER" --services "$SERVICE" --query 'services[0].taskDefinition' --output text)"
   [[ "$live_td" == "$TASK_DEF" ]] || die "service runs ${live_td}, expected ${TASK_DEF}"
@@ -277,6 +364,8 @@ fi
 
 jq -n --arg env "$ENVIRONMENT" --arg kind "$KIND" --arg sha "$SOURCE_SHA" --arg head "$HEAD" --arg plan "$PLAN_SHA" --arg td "$TASK_DEF" \
   --arg digest "$IMAGE_DIGEST" --arg record "${SC_RECORD_CANON#"${SC_REPO_ROOT}/"}" --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-  '{environment:$env, planKind:$kind, gitSha:$sha, headSha:$head, planSha256:$plan, taskDefinition:$td,
-    imageDigest:$digest, approvalRecord:$record, finishedAt:$at}' >"${REPORT_DIR}/deployment.json"
+  --arg pkg "${PKG_MANIFEST_CANON#"${SC_REPO_ROOT}/"}" --arg lid "$PKG_IMAGE_ID" --arg region "$REGION" \
+  '{environment:$env, region:$region, planKind:$kind, gitSha:$sha, headSha:$head, planSha256:$plan, taskDefinition:$td,
+    imageDigest:$digest, approvalRecord:$record, finishedAt:$at,
+    packageManifest:(if $pkg == "" then null else $pkg end), localImageId:(if $lid == "" then null else $lid end)}' >"${REPORT_DIR}/deployment.json"
 ok "deployment record ${REPORT_DIR}/deployment.json"

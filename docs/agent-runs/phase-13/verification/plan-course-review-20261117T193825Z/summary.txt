@@ -1,0 +1,21 @@
+Phase 13 review-only plan (H1), run by the human in their own terminal (Terminal panel tab 0), 2026-11-17T19:38:25Z, after `aws login --profile scholarchain`:
+
+  eval "$(aws configure export-credentials --profile scholarchain-readonly --format env)" && AWS_REGION=us-east-1 scripts/plan.sh --env course --review-only
+
+Result (plan.sh output and plan record):
+  Plan: 2 to import, 240 to add, 0 to change, 0 to destroy.
+  terraform show -json: 240 create, 2 no-op (the imported ScholarChainReadOnly role and its policy attachment), 8 read (data sources deferred to apply)
+  plan record: kind infra-review, applied false, destructive 0, scaleDown 0, taskDefinitionReplacements 0, protectedRoleDeletes 0, counts {create 240, update 0, replace 0, delete 0, import 2}
+  plan.sh summary: IAM changes 31, stateful-resource changes 49
+  plan sha256: 2df89a643fdce305a6062c40493d9c850c3fffec459f2731743f7146e9e02b22 (the raw .tfplan file; gitignored, not archived)
+  git-sha: a460bb8df9e6e12eba65f514e0e784edf5de4975, tree dirty (the uncommitted Phase 13 tree), so plan_review_only = true and deploy.sh refuses this plan
+  target: account ********8009 (masked by plan.sh), Region us-east-1
+  "::ok:: plan written; nothing was applied"
+
+Same result as the Phase 12 review-only plan of 2026-11-17T06:43:40Z (verification of phase-12, plan-course-review-20261117T064340Z): 2 import, 240 add, 0 change, 0 destroy. Phase 13 changed no Terraform resource (one tftest run and README text only).
+
+Code tree: the 44 changed code paths match verification/p13-wo-04d/code-files-at-start.sha256 (shasum -a 256 -c: 0 changed), so this plan is of the tree of the run of record.
+
+Two earlier attempts the same afternoon stopped at plan.sh's identity check because the aws login session had expired ("::fail:: no usable AWS credentials (sts get-caller-identity failed)"); they wrote no file.
+
+Archived here (redacted by the orchestrator with perl: 12-digit account IDs other than AWS's public ELB account 127311923021 and the documentation example 111122223333 -> <ACCOUNT>; ARO* role unique IDs -> <ROLE-ID>; e-mail addresses -> <EMAIL>): the plan log, the init log, the plan record, and creates-by-type.txt (from the plan JSON). Not archived: the .tfplan and the plan JSON (they can hold sensitive values). After redaction a fixed-string search for the raw account ID finds it in 0 files under docs/agent-runs/phase-13, scripts, infra and README.md; 24 values were masked in the plan log; 0 role IDs and 0 e-mail addresses remain.

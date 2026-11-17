@@ -1,0 +1,40 @@
+{
+  "schema": "smoke-local-v1",
+  "jar": "target/package/a460bb8df9e6e12eba65f514e0e784edf5de4975-dirty/jars/scholarchain-services-assembly-0.1.0-SNAPSHOT.jar",
+  "jarSha256": "5cd88f5931f07828bffa7b37eb050dcfbdb74894faab5bd117e1af84c4b577a2",
+  "packageTag": "a460bb8df9e6e12eba65f514e0e784edf5de4975-dirty",
+  "headSha": "a460bb8df9e6e12eba65f514e0e784edf5de4975",
+  "tree": "dirty",
+  "mode": "local",
+  "host": "127.0.0.1",
+  "port": 59696,
+  "fixtureLoad": {
+    "event": "fixture_load",
+    "rule": "services-fixture-load/2",
+    "runId": "run-9e35908d2405e70f02d7e11b7fb56137",
+    "sourceVersion": "snapshot-2026-11-05",
+    "nodes": 631,
+    "relationships": 750,
+    "items": 1619,
+    "semanticRule": "services-semantic-load/1",
+    "semanticSummaries": 368,
+    "semanticObjects": 368
+  },
+  "query": {
+    "question": "Who are the coauthors of Randal E. Bryant between 1996 and 2009?",
+    "yearFrom": 1996,
+    "yearTo": 2009,
+    "retrieval": {
+      "graphLimit": 10,
+      "vectorLimit": 5,
+      "maxPathDepth": 2
+    }
+  },
+  "startedAt": "2026-11-17T12:38:29Z",
+  "endedAt": "2026-11-17T12:38:31Z",
+  "smokeTestExit": 0,
+  "result": "passed",
+  "responses": "responses/",
+  "serverLog": "server.log",
+  "smokeOutput": "smoke-test.out"
+}

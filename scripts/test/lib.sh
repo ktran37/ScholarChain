@@ -48,13 +48,15 @@ ok() {
 has() { grep -F -- "$2" "$1" >/dev/null || fail "expected '$2' in $(basename "$1"): $(tail -n 30 "$1")"; }
 hasnt() { if grep -F -- "$2" "$1" >/dev/null; then fail "did not expect '$2' in $(basename "$1")"; fi; }
 
-# The test repository: the scripts under test, the committed tfvars, .gitignore and Dockerfile.
+# The test repository: the scripts under test, the committed tfvars, .gitignore, Dockerfile and
+# project/build.properties (the sbt version package.sh records).
 setup_repo() {
-  mkdir -p "${REPO}/infra/terraform/envs/course" "${REPO}/docker/services" "${REPO}/docs/agent-runs/test"
+  mkdir -p "${REPO}/infra/terraform/envs/course" "${REPO}/docker/services" "${REPO}/docs/agent-runs/test" "${REPO}/project"
   cp -R "$SCRIPTS_SRC" "${REPO}/scripts"
   cp "${REAL_ROOT}/infra/terraform/envs/course/course.tfvars" "${REPO}/infra/terraform/envs/course/"
   cp "${REAL_ROOT}/.gitignore" "${REPO}/.gitignore"
   cp "${REAL_ROOT}/docker/services/Dockerfile" "${REPO}/docker/services/Dockerfile"
+  cp "${REAL_ROOT}/project/build.properties" "${REPO}/project/build.properties"
   echo "test repository" >"${REPO}/docs/agent-runs/test/README.md"
   git -C "$REPO" init -q -b main
   commit_all "base"
@@ -99,6 +101,7 @@ write_outputs() {
     ecr_repository_urls: {services: "111122223333.dkr.ecr.us-east-1.amazonaws.com/scholarchain-course/services",
                           batch: "111122223333.dkr.ecr.us-east-1.amazonaws.com/scholarchain-course/batch"},
     cloudfront_url: "https://d1234abcd.cloudfront.net",
+    bucket_names: {reports: "scholarchain-course-reports-abc123", logs: "scholarchain-course-logs-abc123"},
     api_token_secret_arn: "arn:aws:secretsmanager:us-east-1:111122223333:secret:scholarchain-course/api-token-AbCdEf",
     batch_task_state_machine_arn: "arn:aws:states:us-east-1:111122223333:stateMachine:scholarchain-course-batch-task",
     batch_task_bounds: {max_task_seconds: 7200, poll_seconds: 30, execution_timeout_seconds: 7800},
@@ -128,8 +131,20 @@ run_refused() {
   ok "${label}: refused (${msg})"
 }
 
+# use_fake_java: a `java` that prints a fixed version (package.sh records `java -version`), first
+# on PATH for this test only; the shared fakes directory has no java, so a test that needs a real
+# JVM is not affected.
+use_fake_java() {
+  mkdir -p "${T}/bin"
+  printf '#!/bin/sh\necho "openjdk version \\"17.0.0-fake\\"" >&2\n' >"${T}/bin/java"
+  chmod +x "${T}/bin/java"
+  export PATH="${T}/bin:${PATH}"
+}
+
 # Log helpers for the fakes.
 reset_fake_logs() { rm -f "${FAKE_DIR}"/{aws,terraform,curl,docker,sbt,sleep,events}.log; }
+# Order helper: the first line number of a fixed string in a file (empty when absent).
+line_in() { { grep -n -F -- "$2" "$1" || true; } | head -n 1 | cut -d: -f1; }
 aws_calls() { cat "${FAKE_DIR}/aws.log" 2>/dev/null || true; }
 tf_calls() { cat "${FAKE_DIR}/terraform.log" 2>/dev/null || true; }
 no_aws_calls() { [[ ! -s "${FAKE_DIR}/aws.log" ]] || fail "$1: an AWS CLI call was made: $(aws_calls)"; }

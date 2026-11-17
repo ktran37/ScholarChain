@@ -140,6 +140,11 @@ jq -e --arg t "$TARGET" --arg td "$TD" '.rolledBackTo == $t and .taskDefinition 
   fail "rollback.json: $(cat "${T}/exec/rollback.json")"
 tf_calls | grep -qx -- "apply -input=false -no-color ${T}/exec/rollback.tfplan" || fail "apply of another file: $(tf_calls)"
 ok "execute: applies exactly the restricted plan file, verifies the target revision, writes rollback.json"
+# P12-R6-04: the record names the configuration commit (HEAD) and the image tag deployed before.
+jq -e --arg h "$(head_of)" --arg p "$DEPLOYED" '.headSha == $h and .previousImageTag == $p' "${T}/exec/rollback.json" >/dev/null ||
+  fail "rollback.json lacks headSha or previousImageTag: $(cat "${T}/exec/rollback.json")"
+[[ "$(head_of)" != "$DEPLOYED" || "$DEPLOYED" != "$TARGET" ]] || fail "setup: HEAD, deployed and target tags must not all coincide"
+ok "P12-R6-04: rollback.json records headSha $(head_of | cut -c1-12) (configuration applied) and previousImageTag ${DEPLOYED:0:12} (deployed before)"
 
 # ---------------------------------------------------------------- refusals
 reset_fake_logs
@@ -207,6 +212,39 @@ no_apply "drift"
 ok "P12-R5-01: a drift (even at allowed addresses) is refused before the rollback plan and any apply"
 echo '[{"address":"module.runtime.aws_lb.this","type":"aws_lb","change":{"actions":["update"],"before":{},"after":{}}}]' >"${FAKE_DIR}/plan-changes-${DEPLOYED}.json"
 run_refused "drift at another address" "HEAD's configuration differs from what is deployed" "${R[@]}" --approval-record "$REC" --report-dir "${T}/drift2"
+# P12-R6-05: an entry that imports a resource is drift even when its action is no-op (an
+# unapplied import block at HEAD would be executed by the rollback apply).
+echo '[{"address":"module.foundation.aws_iam_role.readonly","type":"aws_iam_role","change":{"actions":["no-op"],"before":{},"after":{},"importing":{"id":"ScholarChainReadOnly"}}}]' \
+  >"${FAKE_DIR}/plan-changes-${DEPLOYED}.json"
+reset_fake_logs
+run_refused "no-drift plan with an import-only entry" "HEAD's configuration differs from what is deployed" \
+  "${R[@]}" --approval-record "$REC" --report-dir "${T}/drift-import" --execute
+has "${T}/refused.out" "no-op+import	module.foundation.aws_iam_role.readonly"
+if tf_calls | grep -q -- "-var=image_tag=${TARGET} "; then fail "the rollback plan was made despite the import: $(tf_calls)"; fi
+no_apply "import-only drift"
+ok "P12-R6-05: an import-only (no-op) entry in the no-drift plan is refused as drift, before the rollback plan"
+echo '[]' >"${FAKE_DIR}/plan-changes-${DEPLOYED}.json"
+# ... and in the rollback plan, at an allowed address (with an allowed action) and as a no-op elsewhere.
+plan_edit 'map(if .address == "module.runtime.aws_ecs_service.services" then .change.importing = {"id": "x"} else . end)'
+run_refused "rollback plan importing at an allowed address" "$MSG" "${R[@]}" --approval-record "$REC" --report-dir "${T}/r-import1"
+has "${T}/refused.out" "update+import	module.runtime.aws_ecs_service.services"
+plan_with '[{"address":"module.network.aws_vpc.this","type":"aws_vpc","change":{"actions":["no-op"],"before":{},"after":{},"importing":{"id":"vpc-1"}}}]'
+run_refused "rollback plan with an import-only entry" "$MSG" "${R[@]}" --approval-record "$REC" --report-dir "${T}/r-import2"
+has "${T}/refused.out" "no-op+import	module.network.aws_vpc.this"
+no_apply "import in the rollback plan"
+cp "$ROLLBACK_PLAN" "${FAKE_DIR}/plan-changes.json"
+ok "P12-R6-05: the rollback filter refuses any importing entry, at an allowed address or as a no-op"
+
+# P12-R6-03: a workspace other than default is refused after init, before any plan.
+echo "empty" >"${FAKE_DIR}/workspace"
+reset_fake_logs
+run_refused "rollback in a non-default workspace" "the selected Terraform workspace is 'empty', not 'default'" \
+  "${R[@]}" --approval-record "$REC" --report-dir "${T}/ws" --execute
+if tf_calls | grep -Eq '^(plan|output|apply) '; then fail "rollback planned, read outputs or applied in a non-default workspace: $(tf_calls)"; fi
+if aws_calls | grep -v '^sts ' | grep -q .; then fail "an AWS call besides the identity check in a non-default workspace: $(aws_calls)"; fi
+rm "${FAKE_DIR}/workspace"
+ok "P12-R6-03: rollback.sh refuses a non-default workspace before any output read, plan or apply"
+
 echo '[]' >"${FAKE_DIR}/plan-changes-${DEPLOYED}.json"
 jq '.image_tag = "not-a-sha"' "${FAKE_DIR}/outputs.json" >"${T}/o.json" && cp "${T}/o.json" "${FAKE_DIR}/outputs.json"
 run_refused "deployed image_tag output not a SHA" "the deployed image_tag output is not a Git SHA" "${R[@]}" --approval-record "$REC" --report-dir "${T}/drift3"

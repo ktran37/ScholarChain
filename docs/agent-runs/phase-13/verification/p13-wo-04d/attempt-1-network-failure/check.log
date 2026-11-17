@@ -1,0 +1,39 @@
+::step:: agent-files
+check.sh: agent-files PASSED (1 s; log target/check/20261117T162700Z/01-agent-files.log)
+::step:: json-config
+check.sh: json-config PASSED (0 s; log target/check/20261117T162700Z/02-json-config.log)
+::step:: shell-syntax
+check.sh: shell-syntax PASSED (0 s; log target/check/20261117T162700Z/03-shell-syntax.log)
+::step:: shell-lint
+check.sh: shell-lint PASSED (6 s; log target/check/20261117T162700Z/04-shell-lint.log)
+::step:: sbt-check
+check.sh: sbt-check PASSED (1140 s; log target/check/20261117T162700Z/05-sbt-check.log)
+::step:: smoke-local
+check.sh: smoke-local PASSED (4 s; log target/check/20261117T162700Z/06-smoke-local.log)
+::step:: datasets
+check.sh: datasets PASSED (1 s; log target/check/20261117T162700Z/07-datasets.log)
+::step:: terraform-fmt
+check.sh: terraform-fmt PASSED (0 s; log target/check/20261117T162700Z/08-terraform-fmt.log)
+::step:: terraform-init
+terraform init -backend=false -lockfile=readonly in infra/terraform/envs/course
+Initializing modules...
+
+Initializing provider plugins...
+- terraform.io/builtin/terraform is built in to Terraform
+- Reusing previous version of hashicorp/aws from the dependency lock file
+
+Error: Failed to query available provider packages
+
+Could not retrieve the list of available versions for provider hashicorp/aws:
+could not connect to registry.terraform.io: failed to request discovery
+document: GET https://registry.terraform.io/.well-known/terraform.json giving
+up after 4 attempt(s): Get
+"https://registry.terraform.io/.well-known/terraform.json": context deadline
+exceeded
+
+To see which modules are currently depending on hashicorp/aws and what
+versions are specified, run the following command:
+    terraform providers
+check.sh: terraform-init FAILED (exit 1; 21 s; log target/check/20261117T162700Z/09-terraform-init.log)
+check.sh: FAILED at terraform-init; later steps did not run
+CHECK_EXIT=1
