@@ -26,3 +26,21 @@ datasets/.cache/
 
 # Python bytecode produced by the dataset scripts (python3 -I datasets/scripts/...)
 __pycache__/
+
+# Terraform (infra/terraform/**): state, plan files, provider caches, crash
+# logs, local overrides, and local tfvars (which may hold e-mail addresses)
+# are never committed. Committed environment files are named <env>.tfvars.
+# The provider lock file .terraform.lock.hcl IS committed; do not ignore it.
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+*.auto.tfvars
+*.local.tfvars
+.terraform.tfstate.lock.info

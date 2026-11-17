@@ -1,0 +1,36 @@
+== terraform fmt -check -recursive
+exit=0
+== terraform init -lockfile=readonly (envs/course; local modules only)
+exit=0
+== lock file vs HEAD-less tracked copy unchanged since P12-WO-02: 770251c6278505f5
+== terraform validate
+Success! The configuration is valid.
+
+exit=0
+== bash -n (31 files)
+exit=0
+== shellcheck -x (31 files)
+exit=0
+== trivy config --exit-code 1
+exit=0
+== scripts/test/run-all.sh
+PASS test-cleanup: PASS: 17 checks (scripts/cleanup.sh; offline, fakes only)
+PASS test-common: PASS: 54 checks (scripts/lib/common.sh; offline, fakes only)
+PASS test-deploy: PASS: 52 checks (scripts/deploy.sh; offline, fakes only)
+PASS test-plan: PASS: 28 checks (scripts/plan.sh; offline, fakes only)
+PASS test-rollback: PASS: 27 checks (scripts/rollback.sh; offline, fakes only)
+PASS test-run-batch-task: PASS: 27 checks (scripts/run-batch-task.sh; offline, fakes only)
+PASS test-smoke-test: PASS: 35 checks (scripts/smoke-test.sh; offline, fakes only)
+PASS test-terraform-offline: PASS: 40 terraform test runs (mock provider, plans only; no AWS call)
+PASS test-run-bounded-pipeline-workflow: PASS: 29 checks (run-bounded-pipeline.sh workflow --execute and direct widening; offline, fakes only)
+PASS test-run-bounded-pipeline: PASS: 36 checks (server-side step timeout and idle auto-termination are planned, built and verified; no AWS call)
+PASS test-run-bounded-spark: PASS: 58 checks; no AWS CLI call was made
+PASS test-timeout-cleanup: PASS: failed waiter retries cleanup without claiming termination; successful waiter confirms termination
+script test files failed: 0 (logs in target/p12-repair-03-rerun/tests)
+exit=0
+== hygiene
+twelve-digit numbers other than 111122223333: 0
+files with e-mail-like strings: 0 files with e-mail-like strings: 0
+state or plan files: 0
+ignored override or auto.tfvars files under infra/terraform: 0
+lock file identical to pre-REPAIR-03 copy

@@ -1,0 +1,149 @@
+#!/usr/bin/env bash
+# Fake curl for the offline smoke-test tests (scripts/test/lib.sh): it plays the deployed
+# ScholarChain service behind CloudFront. Never opens a network connection. The argv of every call
+# is appended to $FAKE_DIR/curl.log (the tests check that the token never appears there).
+#
+# Behaviour follows modules/services (file:line in scripts/smoke-test.sh):
+#   http://...                 301 (CloudFront redirect-to-https)
+#   GET /healthz, /readyz      200 UP / READY ($FAKE_DIR/readyz.json and readyz-status override)
+#   POST /v1/query             401 without "Authorization: Bearer $FAKE_TOKEN" (error body + WWW-Authenticate);
+#                              415 without Content-Type application/json; 400 INVALID_FIELD when the
+#                              body breaks $FAKE_DIR/contract.json (extracted from QueryCommand.scala
+#                              by scripts/test/query-contract.sh); Idempotency-Key replay of the
+#                              same body: 200 + Idempotency-Replayed: true; other body: 409
+#   GET /v1/evidence/{id}      200 for an evidence ID of the answer, 404 otherwise
+# Overrides: $FAKE_DIR/answer.json (the 200 answer), unauth-body.json, no-replay-header (file),
+# echo-auth (file: the query answers 400 with the request's Authorization header in the body and
+# in a response header, to test redaction).
+set -euo pipefail
+: "${FAKE_DIR:?FAKE_DIR is not set}"
+printf '%s\n' "$*" >>"${FAKE_DIR}/curl.log"
+
+method="GET" out="/dev/null" hdr_out="" body="" url="" headers=()
+while (($# > 0)); do
+  case "$1" in
+    --request) method="$2"; shift 2 ;;
+    --output) out="$2"; shift 2 ;;
+    --dump-header) hdr_out="$2"; shift 2 ;;
+    --header)
+      if [[ "$2" == @* ]]; then
+        while IFS= read -r line || [[ -n "$line" ]]; do headers+=("$line"); done <"${2#@}"
+      else
+        headers+=("$2")
+      fi
+      shift 2
+      ;;
+    --data-binary) body="${2#@}"; shift 2 ;;
+    --max-time | --write-out) shift 2 ;;
+    --silent | --show-error) shift ;;
+    -*) echo "fake curl: unsupported option $1" >&2; exit 2 ;;
+    *) url="$1"; shift ;;
+  esac
+done
+
+header() { # header <name>: the value of the request header, case-insensitive name
+  local want h
+  want="$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')"
+  for h in ${headers[@]+"${headers[@]}"}; do
+    if [[ "$(printf '%s' "${h%%:*}" | tr '[:upper:]' '[:lower:]')" == "$want" ]]; then
+      printf '%s' "${h#*: }"
+      return 0
+    fi
+  done
+  return 1
+}
+
+respond() { # respond <status> <json body> [extra header lines...]
+  local status="$1" json="$2"
+  shift 2
+  if [[ -n "$hdr_out" ]]; then
+    {
+      printf 'HTTP/2 %s\r\n' "$status"
+      printf 'content-type: application/json\r\n'
+      local h
+      for h in "$@"; do printf '%s\r\n' "$h"; done
+      printf '\r\n'
+    } >"$hdr_out"
+  fi
+  printf '%s' "$json" >"$out"
+  printf '%s' "$status"
+  exit 0
+}
+
+error_body() { # error_body <code> <message> <retryable>
+  jq -nc --arg e "$1" --arg m "$2" --argjson r "$3" \
+    '{error: $e, message: $m, traceId: "0af7651916cd43dd8448eb211c80319c", requestId: "req-fake-1", retryable: $r}'
+}
+
+authorized() { [[ "$(header Authorization || true)" == "Bearer ${FAKE_TOKEN:?FAKE_TOKEN is not set}" ]]; }
+
+default_answer() {
+  jq -nc '{queryId: "qry-17633000000001a2b3c4d5e6f7a8b",
+    mode: "synchronous",
+    answer: {summary: "fake", researchers: []},
+    claims: [{claimId: "claim-1", text: "fake claim", verificationStatus: "VERIFIED",
+              evidenceIds: ["ev-coauthor-edge-0123456789abcdef0123456789abcdef"], provenance: {}}],
+    links: {evidence: "/v1/queries/qry-17633000000001a2b3c4d5e6f7a8b/evidence", explain: "/v1/explain/qry-17633000000001a2b3c4d5e6f7a8b"},
+    provenance: {}}'
+}
+answer() { if [[ -f "${FAKE_DIR}/answer.json" ]]; then cat "${FAKE_DIR}/answer.json"; else default_answer; fi; }
+
+case "$url" in
+  http://*) respond 301 '' "location: https://${url#http://}" ;;
+  https://*) ;;
+  *) echo "fake curl: bad URL ${url}" >&2; exit 3 ;;
+esac
+path="/${url#https://*/}"
+
+case "${method} ${path}" in
+  "GET /healthz") respond 200 '{"status":"UP"}' ;;
+  "GET /readyz")
+    if [[ -f "${FAKE_DIR}/readyz.json" ]]; then
+      respond "$(cat "${FAKE_DIR}/readyz-status" 2>/dev/null || echo 200)" "$(cat "${FAKE_DIR}/readyz.json")"
+    fi
+    respond 200 '{"status":"READY","checks":[{"name":"graph","ok":true,"required":true}]}'
+    ;;
+  "POST /v1/query")
+    if ! authorized; then
+      if [[ -f "${FAKE_DIR}/unauth-body.json" ]]; then respond 401 "$(cat "${FAKE_DIR}/unauth-body.json")"; fi
+      respond 401 "$(error_body UNAUTHENTICATED "a valid bearer token is required" false)" 'www-authenticate: Bearer realm="scholarchain"'
+    fi
+    [[ "$(header Content-Type || true)" == application/json* ]] ||
+      respond 415 "$(error_body UNSUPPORTED_MEDIA_TYPE "the request body must be application/json" false)"
+    cp "$body" "${FAKE_DIR}/last-query.json"
+    # A misbehaving origin that echoes the request's Authorization header (redaction test).
+    if [[ -f "${FAKE_DIR}/echo-auth" ]]; then
+      respond 400 "$(jq -nc --arg h "Authorization: $(header Authorization)" '{error: "INVALID_FIELD", message: $h, traceId: "t", requestId: "r", retryable: false}')" \
+        "x-debug-authorization: $(header Authorization)"
+    fi
+    # The validator lives in scripts/test/query-validate.jq (the contract comes from QueryCommand.scala).
+    verdict="$(jq -r --slurpfile c "${FAKE_DIR}/contract.json" -f "$(dirname "${BASH_SOURCE[0]}")/../query-validate.jq" "$body" 2>/dev/null ||
+      echo "MALFORMED")"
+    if [[ "$verdict" == "MALFORMED" ]]; then respond 400 "$(error_body MALFORMED_JSON "the request body is not valid JSON" false)"; fi
+    if [[ "$verdict" != "OK" ]]; then respond 400 "$(error_body INVALID_FIELD "$verdict" false)"; fi
+    key="$(header Idempotency-Key || true)"
+    if [[ -n "$key" ]]; then
+      [[ "$key" =~ ^[A-Za-z0-9._~:+/=-]{1,255}$ ]] ||
+        respond 400 "$(error_body INVALID_IDEMPOTENCY_KEY "the Idempotency-Key must be 1 to 255 of [A-Za-z0-9._~:+/=-]" false)"
+      digest="$(shasum -a 256 "$body" | cut -c1-64)"
+      kfile="${FAKE_DIR}/idem-$(printf '%s' "$key" | shasum -a 256 | cut -c1-16)"
+      if [[ -f "$kfile" ]]; then
+        [[ "$(cat "$kfile")" == "$digest" ]] ||
+          respond 409 "$(error_body IDEMPOTENCY_CONFLICT "the Idempotency-Key was already used for a different request" false)"
+        if [[ -f "${FAKE_DIR}/no-replay-header" ]]; then respond 200 "$(answer)"; fi
+        respond 200 "$(answer)" "idempotency-replayed: true"
+      fi
+      printf '%s' "$digest" >"$kfile"
+    fi
+    respond 200 "$(answer)"
+    ;;
+  "GET /v1/evidence/"*)
+    authorized || respond 401 "$(error_body UNAUTHENTICATED "a valid bearer token is required" false)" 'www-authenticate: Bearer realm="scholarchain"'
+    id="${path#/v1/evidence/}"
+    if answer | jq -e --arg id "$id" '[.claims[]?.evidenceIds[]?] | index($id) != null' >/dev/null; then
+      respond 200 "$(jq -nc --arg id "$id" '{evidenceId: $id, kind: "coauthor-edge"}')"
+    fi
+    respond 404 "$(error_body EVIDENCE_NOT_FOUND "no such evidence" false)"
+    ;;
+  *) respond 404 "$(error_body ROUTE_NOT_FOUND "no such route" false)" ;;
+esac

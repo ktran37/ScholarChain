@@ -1,0 +1,143 @@
+#!/usr/bin/env bash
+# Offline tests of scripts/plan.sh (P12-R1-03): refusals before any Terraform call, the read-only
+# caller check, the exact plan arguments (non-destructive, -lock=false, committed tfvars, HEAD
+# image tag), init -lockfile=readonly (P12-R1-13), the plan file and its sha256 and git-sha lines
+# (what an approval record quotes, P12-R1-01), and the destructive, protected-role, scale-down
+# (P12-R1-04) and dirty-tree notes.
+set -euo pipefail
+# shellcheck source=scripts/test/lib.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+
+setup_repo
+cd "$REPO"
+HEAD_SHA="$(head_of)"
+P=(bash scripts/plan.sh --env course --out-dir "${T}/plans")
+
+# ---------------------------------------------------------------- positive: infrastructure plan
+reset_fake_logs
+out="${T}/plan.out"
+run_ok "plan" "$out" "${P[@]}"
+plan_file="$(sed -n 's/^plan file  : //p' "$out")"
+[[ -f "$plan_file" && "$plan_file" == "${T}/plans/course-${HEAD_SHA:0:12}-infra-"*.tfplan ]] || fail "plan file: ${plan_file}"
+has "$out" "plan sha256: $(shasum -a 256 "$plan_file" | cut -c1-64)"
+has "$out" "git-sha    : ${HEAD_SHA} (the source commit an approval record names; tree clean)"
+has "$out" "plan written; nothing was applied"
+ok "plan.sh writes the plan file and prints its sha256 and the git-sha a record quotes"
+tf_calls | grep -qx -- "plan -input=false -lock=false -refresh=true -no-color -var-file=${REPO}/infra/terraform/envs/course/course.tfvars -var=image_tag=${HEAD_SHA} -out=${plan_file}" ||
+  fail "plan arguments: $(tf_calls)"
+ok "plan arguments: committed tfvars, image_tag = HEAD, -lock=false, no -destroy, saved to a file"
+tf_calls | grep -qx -- 'init -input=false -no-color -lockfile=readonly' || fail "init args: $(tf_calls)"
+tf_calls | grep -qx -- 'fmt -check -recursive -no-color' || fail "no fmt -check"
+tf_calls | grep -qx -- 'validate -no-color' || fail "no validate"
+no_apply "plan"
+ok "fmt -check, init -lockfile=readonly and validate run; nothing is applied"
+[[ "$(aws_calls)" == "sts get-caller-identity --query Arn --output text" ]] || fail "AWS calls: $(aws_calls)"
+ok "the only AWS call is the read-only sts get-caller-identity"
+
+reset_fake_logs
+run_ok "plan --bootstrap" "$out" "${P[@]}" --bootstrap
+tf_calls | grep -q -- '-out=.*-bootstrap-.*\.tfplan -target=module.runtime.aws_ecr_repository.this -target=module.runtime.aws_ecr_lifecycle_policy.this$' ||
+  fail "--bootstrap targets: $(tf_calls)"
+has "$out" "plan written; nothing was applied"
+ok "--bootstrap plans only the ECR repositories and their lifecycle policies (item 29 deploy order)"
+if tf_calls | grep -q -- 'runtime_service_enabled'; then fail "the removed runtime_service_enabled variable is still passed"; fi
+ok "no plan passes the removed 0-task switch (runtime_service_enabled)"
+
+# ---------------------------------------------------------------- notes on dangerous plans
+echo '[{"address":"x.sg","type":"aws_security_group","change":{"actions":["delete","create"],"before":{},"after":{}}},
+  {"address":"module.foundation.aws_iam_role.readonly","type":"aws_iam_role","change":{"actions":["delete"],"before":{"name":"ScholarChainReadOnly"}}},
+  {"address":"module.runtime.aws_appautoscaling_target.services","type":"aws_appautoscaling_target",
+   "change":{"actions":["update"],"before":{"min_capacity":1,"max_capacity":3},"after":{"min_capacity":0,"max_capacity":0}}}]' \
+  >"${FAKE_DIR}/plan-changes.json"
+run_ok "plan with dangerous changes" "$out" "${P[@]}"
+has "$out" "this plan deletes or replaces 2 resource(s) (task-definition replacements not counted); deploy.sh requires 'allow-destructive: yes'"
+has "$out" "deletes or replaces the hand-made ScholarChainReadOnly role; deploy.sh refuses it under any record"
+has "$out" "lowers the running service"
+ok "plan.sh flags destructive, protected-role and scale-down changes"
+# P12-R5-06: a new image tag replaces the task definitions; that is not flagged as destructive.
+cp "${TEST_LIB_DIR}/fixtures/rollback-image-tag-plan.json" "${FAKE_DIR}/plan-changes.json"
+run_ok "plan of a new image tag" "$out" "${P[@]}"
+has "$out" "task-definition replacements: 5"
+has "$out" "destructive entries: 0"
+hasnt "$out" "deploy.sh requires 'allow-destructive: yes'"
+ok "P12-R5-06: a plan of a new image tag (5 task-definition replacements) is not flagged destructive"
+rm "${FAKE_DIR}/plan-changes.json"
+
+# P12-R2-03: a dirty tree is refused before any call, unless --review-only.
+echo "# local edit" >>"${REPO}/infra/terraform/envs/course/course.tfvars"
+reset_fake_logs
+run_refused "plan from a dirty tree" "source tree is dirty (above): commit first, or pass --review-only" "${P[@]}"
+[[ ! -s "${FAKE_DIR}/terraform.log" && ! -s "${FAKE_DIR}/aws.log" ]] || fail "a dirty-tree refusal called terraform or aws"
+ok "a dirty-tree plan is refused before any Terraform or AWS call"
+run_ok "review-only plan from a dirty tree" "$out" "${P[@]}" --review-only
+has "$out" "REVIEW-ONLY plan (tree dirty; plan_review_only = true): it can be read, and deploy.sh refuses it"
+tf_calls | grep -q -- '-var=plan_review_only=true' || fail "review-only flag not passed: $(tf_calls)"
+review_file="$(sed -n 's/^plan file  : //p' "$out")"
+[[ "$review_file" == *-infra-review-*.tfplan ]] || fail "review-only plan file name: ${review_file}"
+[[ "$(jq -r .variables.plan_review_only.value "$review_file")" == true ]] || fail "the review-only plan does not record plan_review_only = true"
+ok "--review-only plans a dirty tree with plan_review_only = true in the plan's variables and a -review- file name"
+git_repo checkout -q -- infra/terraform/envs/course/course.tfvars
+reset_fake_logs
+run_ok "plan from a clean tree" "$out" "${P[@]}"
+if tf_calls | grep -q 'plan_review_only'; then fail "a normal plan carries plan_review_only"; fi
+ok "a plan from a clean tree is a normal (deployable) plan"
+
+# P12-R3-01: gitignored files Terraform loads by itself are refused like a dirty tree, before any
+# call; git status shows the tree clean, so only the ignored-file check catches them.
+for ignored in infra/terraform/modules/runtime/debug_override.tf infra/terraform/envs/course/override.tf.json \
+  infra/terraform/envs/course/x.auto.tfvars; do
+  mkdir -p "$(dirname "${REPO}/${ignored}")"
+  echo '# local' >"${REPO}/${ignored}"
+  [[ -z "$(git_repo status --porcelain --untracked-files=normal)" ]] || fail "${ignored} is not gitignored in the test repository"
+  reset_fake_logs
+  run_refused "plan with ${ignored}" "gitignored Terraform files that Terraform loads automatically exist" "${P[@]}"
+  has "${T}/refused.out" "  ${ignored}"
+  [[ ! -s "${FAKE_DIR}/terraform.log" && ! -s "${FAKE_DIR}/aws.log" ]] || fail "the ignored-file refusal called terraform or aws"
+  rm "${REPO}/${ignored}"
+done
+ok "an ignored *_override.tf, override.tf.json or *.auto.tfvars is refused before any Terraform or AWS call"
+echo '# local' >"${REPO}/infra/terraform/envs/course/x.auto.tfvars"
+run_ok "review-only plan with an ignored auto.tfvars" "$out" "${P[@]}" --review-only
+has "$out" "REVIEW-ONLY plan (tree clean, gitignored override or auto.tfvars present; plan_review_only = true)"
+rm "${REPO}/infra/terraform/envs/course/x.auto.tfvars"
+ok "--review-only still plans with such a file present, and says so"
+# The other way: a gitignored *.local.tfvars is not auto-loaded and does not block a plan; it is
+# passed only when named with --var-file. The fixture is built at test time (no address in a file).
+printf 'budget_alert_emails = ["%s@%s"]\n' "ops" "example.org" >"${REPO}/infra/terraform/envs/course/budget.local.tfvars"
+[[ -z "$(git_repo status --porcelain --untracked-files=normal)" ]] || fail "*.local.tfvars is not gitignored in the test repository"
+reset_fake_logs
+run_ok "plan with a local tfvars file present and passed" "$out" "${P[@]}" --var-file infra/terraform/envs/course/budget.local.tfvars
+has "$out" "no gitignored override or auto-loaded variable file under infra/terraform"
+tf_calls | grep -q -- "-out=.* -var-file=${REPO}/infra/terraform/envs/course/budget.local.tfvars$" || fail "local var file not passed: $(tf_calls)"
+rm "${REPO}/infra/terraform/envs/course/budget.local.tfvars"
+ok "a gitignored *.local.tfvars passes the check and reaches the plan only through --var-file"
+
+# ---------------------------------------------------------------- refusals
+reset_fake_logs
+run_refused "no --env" "--env is required" bash scripts/plan.sh
+run_refused "unknown environment" "unknown environment 'staging'" bash scripts/plan.sh --env staging
+run_refused "bad --image-tag" "--image-tag must be a 40-character lowercase Git SHA" "${P[@]}" --image-tag main
+run_refused "--var-file that is not *.local.tfvars" "--var-file must be a gitignored *.local.tfvars file" "${P[@]}" --var-file infra/terraform/envs/course/course.tfvars
+run_refused "--bootstrap with --destroy" "--bootstrap and --destroy cannot be combined" "${P[@]}" --bootstrap --destroy
+run_refused "the removed --enable-service option" "unknown argument: --enable-service" "${P[@]}" --enable-service
+run_refused "unknown argument" "unknown argument: --auto-approve" "${P[@]}" --auto-approve
+# P12-R4-05: Terraform environment inputs, in every mode.
+run_refused "TF_VAR_ set" "Terraform environment inputs are set" env TF_VAR_batch_max_task_minutes=120 "${P[@]}"
+has "${T}/refused.out" "  TF_VAR_batch_max_task_minutes"
+run_refused "TF_CLI_ARGS_plan set" "Terraform environment inputs are set" env TF_CLI_ARGS_plan=-target=module.x "${P[@]}"
+run_refused "TF_WORKSPACE set (P12-R5-02)" "Terraform environment inputs are set" env TF_WORKSPACE=empty "${P[@]}"
+has "${T}/refused.out" "  TF_WORKSPACE"
+run_refused "TF_CLI_CONFIG_FILE set (P12-R5-02)" "Terraform environment inputs are set" env TF_CLI_CONFIG_FILE=/dev/null "${P[@]}"
+run_refused "TF_CLI_ARGS set with --review-only" "Terraform environment inputs are set" env TF_CLI_ARGS=-no-color "${P[@]}" --review-only
+[[ ! -s "${FAKE_DIR}/terraform.log" && ! -s "${FAKE_DIR}/aws.log" ]] || fail "a refusal called terraform or aws"
+ok "input refusals happen before any terraform or AWS call"
+echo "arn:aws:sts::111122223333:assumed-role/AdminRole/someone" >"${FAKE_DIR}/caller-arn"
+run_refused "caller is not the read-only role" "caller is not the ScholarChainReadOnly role (got role 'AdminRole')" "${P[@]}"
+if tf_calls | grep -q '^plan '; then fail "planned with a non-read-only caller"; fi
+rm "${FAKE_DIR}/caller-arn"
+ok "no plan runs under another identity"
+export FAKE_TF_PLAN_RC=1
+run_refused "terraform plan fails" "terraform plan failed (exit 1)" "${P[@]}"
+unset FAKE_TF_PLAN_RC
+
+echo "PASS: ${PASS} checks (scripts/plan.sh; offline, fakes only)"

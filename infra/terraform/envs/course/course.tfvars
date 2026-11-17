@@ -1,0 +1,103 @@
+# Course environment values (committed). No secret, no e-mail address, no account ID.
+# Budget alert e-mails: put `budget_alert_emails = [...]` in a gitignored course.local.tfvars and
+# pass -var-file=course.local.tfvars at apply time (interpretation I5).
+# image_tag is passed on the command line: -var image_tag=$(git rev-parse HEAD).
+
+environment = "course"
+region      = "us-east-1"
+owner       = "scholarchain-team"
+expires_on  = "2026-12-30"
+course      = "CS441"
+
+cleanup_mode = true
+
+budget_limit_usd              = 25
+budget_alert_thresholds_usd   = [10, 15, 20]
+activate_cost_allocation_tags = false
+
+availability_zones = ["us-east-1a", "us-east-1b"]
+vpc_cidr           = "10.40.0.0/16"
+
+# AWS-managed prefix list com.amazonaws.global.cloudfront.origin-facing in us-east-1. Set
+# explicitly because the account SCP denies ec2:DescribeManagedPrefixLists to the read-only plan
+# role. Before apply the human checks it with credentials that may describe prefix lists:
+#   aws ec2 describe-managed-prefix-lists --region us-east-1 \
+#     --filters Name=prefix-list-name,Values=com.amazonaws.global.cloudfront.origin-facing
+cloudfront_origin_facing_prefix_list_id = "pl-3b927c52"
+
+# Item 28: CloudFront VPC origin to an internal ALB (no public ALB address).
+cloudfront_vpc_origin_enabled = true
+
+# Item 29 scaling bounds (the API starts with api_min_tasks; the image is pushed before the service
+# is created: README "Deploy order"). Item 24 API scaling.
+service_cpu                    = 256
+service_memory                 = 1024
+api_min_tasks                  = 1
+api_max_tasks                  = 3
+max_workers                    = 2
+api_requests_per_target        = 60
+api_scale_in_cooldown_seconds  = 120
+api_scale_out_cooldown_seconds = 60
+services_port                  = 8080
+services_probe_port            = 8081
+cpu_architecture               = "ARM64"
+
+# Item 23 embedding backlog (the worker image and command stay at their defaults until the
+# worker program exists; the service starts at 0 tasks).
+embedding_visibility_timeout_seconds = 300
+embedding_scale_out_backlog          = 100
+embedding_scale_in_minutes           = 5
+
+# Item 30 operations limits (config-v1 operations.* and retrieval.contextTokenBudget).
+operations_max_concurrent_llm_calls = 4
+operations_synchronous_deadline_ms  = 15000
+operations_max_workflow_retries     = 2
+retrieval_context_token_budget      = 12000
+
+# Item 25: CloudTrail event history only, until the human confirms no other trail logs this account.
+enable_management_trail = false
+
+enable_bedrock_invoke = false
+
+neptune_instance_class         = "db.t4g.medium"
+neptune_engine_version         = "1.4.8.1"
+neptune_parameter_group_family = "neptune1.4"
+
+vector_dimension = 256
+
+emr_release                     = "emr-7.12.0"
+emr_instance_type               = "m6g.xlarge"
+emr_core_nodes                  = 1
+emr_spot_task_max_nodes         = 0
+emr_idle_timeout_seconds        = 600
+emr_provision_timeout_seconds   = 840
+emr_hadoop_step_timeout_seconds = 900
+emr_spark_step_timeout_seconds  = 840
+
+log_retention_days = 3
+
+# Non-secret config-v1 values (keys are config paths; ConfigSchema.envName turns each into
+# SCHOLARCHAIN_<UPPER_SNAKE_PATH>). Values copied from
+# modules/services/src/main/resources/services-local.conf except the models (decision 13:
+# claude-haiku-5-5 for synthesis and verification, voyage-4-lite at 256 dimensions for embeddings).
+app_config = {
+  "neptune.queryTimeoutMs"                  = "5000"
+  "entityResolution.policyVersion"          = "researcher-identity-policy/2"
+  "entityResolution.acceptThreshold"        = "0.9"
+  "entityResolution.rejectThreshold"        = "0.2"
+  "entityResolution.llmBandMin"             = "0.4"
+  "entityResolution.llmBandMax"             = "0.8"
+  "entityResolution.maxEvidencePerDecision" = "64"
+  "graph.policyVersion"                     = "coauthor-v1"
+  "graph.windows"                           = "1960-1995,1996-2009,2010-2029"
+  "bridge.algorithm"                        = "sampled-brandes/1"
+  "bridge.sampleSize"                       = "64"
+  "bridge.maxIterations"                    = "10"
+  "bridge.randomSeed"                       = "42"
+  "retrieval.graphLimit"                    = "100"
+  "retrieval.vectorLimit"                   = "30"
+  "retrieval.fusionPolicyVersion"           = "fusion-v1"
+  "models.embeddingModel"                   = "voyage-4-lite"
+  "models.synthesisModel"                   = "claude-haiku-5-5"
+  "models.verificationModel"                = "claude-haiku-5-5"
+}

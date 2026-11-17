@@ -1,0 +1,1 @@
+Command: { git ls-files -m -o --exclude-standard -- .gitignore infra scripts | sort | xargs shasum -a 256; } > code-files.sha256; shasum -a 256 code-files.sha256

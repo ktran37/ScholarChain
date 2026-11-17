@@ -1,0 +1,144 @@
+#!/usr/bin/env bash
+# Fake terraform for the offline script tests (scripts/test/lib.sh). Never runs the real
+# terraform. Every call is appended to $FAKE_DIR/terraform.log (without the -chdir argument).
+#
+#   init, fmt, validate     succeed; init without -lockfile=readonly is logged as WARN
+#   plan ... -out=F         writes F as plan JSON (the fake's plan file format):
+#                             normal plan: resource_changes from $FAKE_DIR/plan-changes-<tag>.json
+#                             when -var=image_tag=<tag> and that file exists, else from
+#                             $FAKE_DIR/plan-changes.json ([] when absent); variables from
+#                             -var=image_tag / runtime_service_enabled
+#                             -destroy: one delete per address in the state file (default
+#                             <chdir>/terraform.tfstate, or -state=<file>); refuses like
+#                             prevent_destroy while the read-only role is in that state
+#   show -json F | show F   prints F | a text rendering of F
+#   apply F                 $FAKE_TF_APPLY_RC (default 0); a destroy plan empties the state file
+#   output -json NAME       .NAME of $FAKE_DIR/outputs.json (exit 1 when absent)
+#   state list|rm           on the state file, which in this fake is one address per line
+set -euo pipefail
+: "${FAKE_DIR:?FAKE_DIR is not set}"
+
+chdir="."
+if [[ "${1:-}" == -chdir=* ]]; then
+  chdir="${1#-chdir=}"
+  shift
+fi
+printf '%s\n' "$*" >>"${FAKE_DIR}/terraform.log"
+# The AWS profile Terraform would run under (P12-R2-01: never the deployment role's profile).
+printf 'AWS_PROFILE=%s\n' "${AWS_PROFILE:-}" >>"${FAKE_DIR}/terraform-env.log"
+cmd="${1:-}"
+shift || true
+readonly KEEP_RE='^module\.foundation\.aws_iam_role(_policy_attachment)?\.readonly$'
+
+case "$cmd" in
+  version) echo "Terraform v1.16.5 (fake)" ;;
+  init)
+    [[ " $* " == *" -lockfile=readonly "* ]] || printf 'WARN init without -lockfile=readonly\n' >>"${FAKE_DIR}/terraform.log"
+    echo "Terraform has been successfully initialized! (fake)"
+    ;;
+  fmt | validate) echo "Success! (fake ${cmd})" ;;
+  plan)
+    out="" state="${chdir}/terraform.tfstate" destroy=0 tag="" svc=false review=false
+    for a in "$@"; do
+      case "$a" in
+        -out=*) out="${a#-out=}" ;;
+        -state=*) state="${a#-state=}" ;;
+        -destroy) destroy=1 ;;
+        -var=image_tag=*) tag="${a#-var=image_tag=}" ;;
+        -var=runtime_service_enabled=*) svc="${a#-var=runtime_service_enabled=}" ;;
+        -var=plan_review_only=*) review="${a#-var=plan_review_only=}" ;;
+      esac
+    done
+    [[ -n "$out" ]] || { echo "fake terraform: plan without -out" >&2; exit 1; }
+    if [[ "${FAKE_TF_PLAN_RC:-0}" != 0 ]]; then
+      echo "Error: fake plan failure" >&2
+      exit "$FAKE_TF_PLAN_RC"
+    fi
+    if ((destroy == 1)); then
+      if [[ -f "$state" ]] && grep -Eq "$KEEP_RE" "$state"; then
+        echo "Error: Instance cannot be destroyed: module.foundation.aws_iam_role.readonly has lifecycle.prevent_destroy set (fake)" >&2
+        exit 1
+      fi
+      changes="$( (grep -v '^$' "$state" 2>/dev/null || true) | jq -R -s 'split("\n") | map(select(length > 0))
+        | map({address: ., type: (sub("\\[.*\\]$"; "") | split(".") | .[-2]), change: {actions: ["delete"], before: {}, after: null}})')"
+    elif [[ -n "$tag" && -f "${FAKE_DIR}/plan-changes-${tag}.json" ]]; then
+      changes="$(cat "${FAKE_DIR}/plan-changes-${tag}.json")" # a plan at this image tag only
+    else
+      changes="$(cat "${FAKE_DIR}/plan-changes.json" 2>/dev/null || echo '[]')"
+    fi
+    jq -n --arg tag "$tag" --argjson svc "$svc" --argjson rc "$changes" --argjson d "$destroy" --argjson review "$review" '{
+      format_version: "1.2", fake_destroy: ($d == 1),
+      variables: {image_tag: {value: $tag}, runtime_service_enabled: {value: $svc}, plan_review_only: {value: $review},
+                  cpu_architecture: {value: "ARM64"}, region: {value: "us-east-1"}},
+      planned_values: {outputs: {}},
+      resource_changes: $rc}' >"$out"
+    echo "Plan: $(jq '[.resource_changes[] | select(.change.actions | index("create"))] | length' "$out") to add, $(jq '[.resource_changes[] | select(.change.actions == ["update"])] | length' "$out") to change, $(jq '[.resource_changes[] | select(.change.actions | index("delete"))] | length' "$out") to destroy. (fake)"
+    ;;
+  show)
+    json=0 file=""
+    for a in "$@"; do
+      case "$a" in
+        -json) json=1 ;;
+        -no-color) ;;
+        *) file="$a" ;;
+      esac
+    done
+    [[ -f "$file" ]] || { echo "fake terraform: no plan file ${file}" >&2; exit 1; }
+    if ((json == 1)); then
+      cat "$file"
+    else
+      echo "FAKE FULL PLAN TEXT (${file})"
+      jq -r '.resource_changes[]? | "  # \(.address) will be \(.change.actions | join(","))"' "$file"
+    fi
+    ;;
+  apply)
+    file="${*: -1}"
+    printf 'terraform apply %s\n' "$file" >>"${FAKE_DIR}/events.log"
+    [[ "${FAKE_TF_APPLY_RC:-0}" == 0 ]] || exit "$FAKE_TF_APPLY_RC"
+    if jq -e '.fake_destroy == true' "$file" >/dev/null 2>&1; then
+      : >"${chdir}/terraform.tfstate"
+    fi
+    echo "Apply complete! (fake: nothing was changed anywhere)"
+    ;;
+  output)
+    name="${*: -1}"
+    jq -e --arg n "$name" 'has($n)' "${FAKE_DIR}/outputs.json" >/dev/null 2>&1 || {
+      echo "Error: Output \"${name}\" not found (fake)" >&2
+      exit 1
+    }
+    jq --arg n "$name" '.[$n]' "${FAKE_DIR}/outputs.json"
+    ;;
+  state)
+    sub="${1:-}"
+    shift || true
+    state="${chdir}/terraform.tfstate" addrs=()
+    for a in "$@"; do
+      case "$a" in
+        -state=*) state="${a#-state=}" ;;
+        -backup=* | -no-color) ;;
+        *) addrs+=("$a") ;;
+      esac
+    done
+    case "$sub" in
+      list)
+        if ((${#addrs[@]} == 0)); then
+          grep -v '^$' "$state" 2>/dev/null || true
+        else
+          for a in "${addrs[@]}"; do grep -xF "$a" "$state" 2>/dev/null || true; done
+        fi
+        ;;
+      rm)
+        for a in ${addrs[@]+"${addrs[@]}"}; do
+          grep -vxF "$a" "$state" >"${state}.tmp" || true
+          mv "${state}.tmp" "$state"
+          echo "Removed ${a} (fake)"
+        done
+        ;;
+      *) echo "fake terraform: unsupported state ${sub}" >&2; exit 64 ;;
+    esac
+    ;;
+  *)
+    echo "fake terraform: unsupported command ${cmd}" >&2
+    exit 64
+    ;;
+esac

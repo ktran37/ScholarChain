@@ -1,0 +1,13 @@
+Review-only plan of the final code tree, run by the human under the scholarchain-readonly role at 2026-11-17T06:43:40Z: scripts/plan.sh --env course --review-only
+source HEAD 4abe3a4 + uncommitted Phase 12 tree; code tree hash ff9a22df2ae6f9b5615da1a4889a7603b7f5893b8b6b8235db315cd21ebbb8ba (same as the final sbt check P12-WO-03f)
+plan_review_only = true (deploy.sh refuses it)
+raw tfplan sha256 (gitignored, not committed): ba516ecf8ff9dc959f58e23ac5070cf592c69c8f07e202aa49523af7f381770e
+summary: Plan: 2 to import, 240 to add, 0 to change, 0 to destroy.
+actions create: 240
+actions no-op: 2
+actions read: 8
+import module.foundation.aws_iam_role.readonly actions=no-op id=ScholarChainReadOnly
+import module.foundation.aws_iam_role_policy_attachment.readonly actions=no-op id=ScholarChainReadOnly/arn:aws:iam::aws:policy/ReadOnlyAccess
+plan.sh: task-definition replacements 0; destructive entries 0; scale-down entries 0
+secret-version resources: 0
+Redaction (orchestrator, perl): the project account ID -> <account>; AWS's public us-east-1 ELB service account 127311923021 kept; role unique ID (AROA...) -> <role-unique-id>.

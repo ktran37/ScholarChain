@@ -1,0 +1,331 @@
+#!/usr/bin/env bash
+# scripts/lib/common.sh - shared helpers for plan.sh, deploy.sh, rollback.sh, smoke-test.sh and
+# cleanup.sh (owner: infra-engineer). Sourced, never executed. No AWS call happens here except in
+# the functions that say so, and every one of those is read-only.
+#
+# Conventions every script follows (README Phase 12 script requirements):
+#   - bash strict mode (set -euo pipefail) and no interactive prompt;
+#   - an explicit --env that must be a known environment (only "course" exists);
+#   - greppable step markers: "::step:: <name>", "::ok:: <what>", "::fail:: <why>";
+#   - failures print the evidence and exit non-zero (die);
+#   - terraform plan output is always printed in full and also kept in a log file;
+#   - no secret is read or printed: secret values never pass through these scripts.
+
+[[ -n "${BASH_VERSION:-}" ]] || {
+  echo "bash required" >&2
+  exit 1
+}
+
+SC_REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
+readonly SC_REPO_ROOT
+readonly SC_KNOWN_ENVS=("course")
+readonly SC_TF_ROOT_BASE="${SC_REPO_ROOT}/infra/terraform/envs"
+readonly SC_READONLY_ROLE="ScholarChainReadOnly"
+
+step() { echo "::step:: $*"; }
+ok() { echo "::ok:: $*"; }
+note() { echo "::note:: $*"; }
+die() {
+  echo "::fail:: $*" >&2
+  exit 1
+}
+
+contains() {
+  local needle="$1" x
+  shift
+  for x in "$@"; do
+    [[ "$x" == "$needle" ]] && return 0
+  done
+  return 1
+}
+
+require_env() { # require_env <env>
+  [[ -n "${1:-}" ]] || die "--env is required (one of: ${SC_KNOWN_ENVS[*]})"
+  contains "$1" "${SC_KNOWN_ENVS[@]}" || die "unknown environment '$1' (allowed: ${SC_KNOWN_ENVS[*]})"
+}
+
+tf_root() { printf '%s/%s' "$SC_TF_ROOT_BASE" "$1"; }
+
+require_tools() {
+  local t
+  for t in "$@"; do
+    command -v "$t" >/dev/null 2>&1 || die "required tool not found: $t"
+  done
+}
+
+is_sha() { [[ "$1" =~ ^[0-9a-f]{40}$ ]]; }
+
+head_sha() { git -C "$SC_REPO_ROOT" rev-parse HEAD; }
+
+# Credentials split (human decision P12-R2-01, option b). Terraform (init, plan, apply, output)
+# always runs under the caller's own environment, i.e. the human's credentials. The AWS CLI calls
+# that are not Terraform (image push and lookup, revision read-back, smoke-test token, batch tasks)
+# go through `awsd`, which adds `--profile <name>` when a script got --deployer-profile <name>: a
+# local AWS CLI profile that assumes the deployment role (terraform output deployer_role_arn, MFA).
+# Nothing is exported, so Terraform never sees that profile.
+SC_AWS_PROFILE_ARGS=()
+set_deployer_profile() { # set_deployer_profile <profile name>
+  [[ "$1" =~ ^[A-Za-z0-9._-]{1,64}$ ]] || die "--deployer-profile must be 1..64 of [A-Za-z0-9._-]"
+  SC_AWS_PROFILE_ARGS=(--profile "$1")
+}
+awsd() { aws ${SC_AWS_PROFILE_ARGS[@]+"${SC_AWS_PROFILE_ARGS[@]}"} "$@"; }
+
+# Refuse a dirty source tree (tracked changes or untracked files outside gitignored paths).
+require_clean_tree() {
+  local status
+  status="$(git -C "$SC_REPO_ROOT" status --porcelain --untracked-files=normal)" || die "git status failed"
+  if [[ -n "$status" ]]; then
+    echo "$status" | head -n 40 >&2
+    die "source tree is dirty; commit or remove the changes above before deploying"
+  fi
+  ok "clean source tree at $(head_sha)"
+}
+
+# require_no_ignored_tf_inputs: refuse when a gitignored file that Terraform loads by itself exists
+# under infra/terraform (P12-R3-01). Terraform merges *override.tf / *override.tf.json files in
+# every module directory and loads *.auto.tfvars(.json) and terraform.tfvars(.json) in the root
+# without being asked, and .gitignore hides the override and auto.tfvars patterns, so the
+# clean-tree check (git status) cannot see them. *.local.tfvars is NOT in this list: Terraform
+# never loads it by itself, it is passed explicitly with --var-file and named in the output.
+# Fails closed (P12-R5-03): if git cannot list the ignored files, the check refuses.
+require_no_ignored_tf_inputs() {
+  local f listing found=()
+  listing="$(git -C "$SC_REPO_ROOT" ls-files --others --ignored --exclude-standard -- infra/terraform)" ||
+    die "cannot list gitignored files under infra/terraform (git ls-files failed); refusing"
+  while IFS= read -r f; do
+    [[ -n "$f" ]] || continue
+    case "${f##*/}" in
+      *override.tf | *override.tf.json | *.auto.tfvars | *.auto.tfvars.json | terraform.tfvars | terraform.tfvars.json) found+=("$f") ;;
+    esac
+  done <<<"$listing"
+  if ((${#found[@]} > 0)); then
+    printf '  %s\n' "${found[@]}" >&2
+    die "gitignored Terraform files that Terraform loads automatically exist (above); a plan would include configuration no commit contains. Remove them"
+  fi
+  ok "no gitignored override or auto-loaded variable file under infra/terraform"
+}
+
+# require_no_tf_env (P12-R4-05, P12-R5-02): exported Terraform environment inputs that change
+# what a plan is made from, without any committed file
+# (https://developer.hashicorp.com/terraform/cli/config/environment-variables):
+#   TF_VAR_<name>                 sets a root variable;
+#   TF_CLI_ARGS, TF_CLI_ARGS_<cmd> add arguments (-var, -target, -replace, -state, ...);
+#   TF_WORKSPACE                  selects another workspace, so another local state;
+#   TF_CLI_CONFIG_FILE (and its legacy name TERRAFORM_CONFIG) loads another CLI configuration,
+#                                 whose provider_installation / dev_overrides can swap the provider;
+#   TF_DATA_DIR                   moves .terraform (modules and providers installed elsewhere).
+# Refused; only the names are printed. Not refused (README "Running a plan", residuals): the
+# default CLI configuration file ~/.terraformrc, and TF_PLUGIN_CACHE_DIR (providers from the cache
+# are still checked against the committed lock file's hashes).
+readonly SC_TF_ENV_RE='^(TF_VAR_.*|TF_CLI_ARGS|TF_CLI_ARGS_.*|TF_WORKSPACE|TF_CLI_CONFIG_FILE|TERRAFORM_CONFIG|TF_DATA_DIR)$'
+require_no_tf_env() {
+  local names
+  names="$(compgen -e | grep -E "$SC_TF_ENV_RE" | sort -u || true)"
+  if [[ -n "$names" ]]; then
+    printf '%s\n' "$names" | while IFS= read -r n; do printf '  %s\n' "$n"; done >&2
+    die "Terraform environment inputs are set (above; TF_VAR_*, TF_CLI_ARGS*, TF_WORKSPACE, TF_CLI_CONFIG_FILE, TERRAFORM_CONFIG or TF_DATA_DIR); they change a plan without any committed file. Unset them"
+  fi
+  ok "no Terraform environment inputs (TF_VAR_*, TF_CLI_ARGS*, TF_WORKSPACE, TF_CLI_CONFIG_FILE, TERRAFORM_CONFIG, TF_DATA_DIR)"
+}
+
+# resolve_local_var_file <path>: an extra variable file must be a *.local.tfvars file (gitignored;
+# for example budget alert e-mails, interpretation I5). Prints its canonical path.
+resolve_local_var_file() {
+  [[ -f "$1" ]] || die "--var-file not found: $1"
+  [[ "$1" == *.local.tfvars ]] || die "--var-file must be a gitignored *.local.tfvars file"
+  printf '%s/%s' "$(cd "$(dirname "$1")" && pwd -P)" "$(basename "$1")"
+}
+
+# refuse_terraform_identity <deployment role name>: Terraform in deploy.sh and rollback.sh must
+# run under the human's own credentials (P12-R3-09). One read-only sts call with the caller's
+# environment (not --deployer-profile). Refuses the read-only plan role and the deployment role,
+# which cannot apply; prints the role name only, never the account ID.
+refuse_terraform_identity() {
+  local arn role
+  arn="$(aws sts get-caller-identity --query Arn --output text 2>/dev/null)" ||
+    die "no usable AWS credentials for Terraform (sts get-caller-identity failed)"
+  role="$(printf '%s' "$arn" | sed -nE 's#^arn:aws[a-z-]*:sts::[0-9]{12}:assumed-role/([^/]+)/.*$#\1#p')"
+  if [[ "$role" == "$SC_READONLY_ROLE" || "$role" == "$1" ]]; then
+    die "Terraform would run as the ${role} role, which cannot apply; use your own credentials for Terraform and pass the deployment role only with --deployer-profile"
+  fi
+  ok "Terraform identity is not the read-only or the deployment role"
+}
+
+# Human-written approval record: a regular, non-empty, non-symlink, git-tracked and unmodified file
+# under docs/agent-runs/ named human-gate*.md. Prints nothing secret. Sets SC_RECORD_CANON.
+check_record_file() {
+  local rec="$1" rdir rbase
+  [[ -n "$rec" ]] || die "--approval-record is required"
+  [[ ! -L "$rec" ]] || die "approval record must not be a symlink: $rec"
+  [[ -f "$rec" && -r "$rec" && -s "$rec" ]] || die "approval record missing, unreadable or empty: $rec"
+  rdir="$(cd "$(dirname "$rec")" && pwd -P)" || die "cannot resolve the approval record directory"
+  rbase="$(basename "$rec")"
+  SC_RECORD_CANON="${rdir}/${rbase}"
+  [[ "$SC_RECORD_CANON" == "${SC_REPO_ROOT}/docs/agent-runs/"* ]] ||
+    die "approval record must be inside docs/agent-runs/ (got $SC_RECORD_CANON)"
+  [[ "$rbase" =~ ^human-gate[^/]*\.md$ ]] || die "approval record name must match human-gate*.md (got $rbase)"
+  git -C "$SC_REPO_ROOT" ls-files --error-unmatch -- "$SC_RECORD_CANON" >/dev/null 2>&1 ||
+    die "approval record is not tracked by git: $SC_RECORD_CANON"
+  git -C "$SC_REPO_ROOT" diff --quiet HEAD -- "$SC_RECORD_CANON" ||
+    die "approval record differs from HEAD: $SC_RECORD_CANON"
+}
+
+# require_source_sha <sha>: binds an approval record to the SOURCE commit it approves, not to HEAD
+# (P12-R1-01). A commit cannot contain its own hash, and the record must quote the sha256 of a plan
+# made at that commit, so the human commits the record after the plan: HEAD is then a descendant of
+# the approved commit. Accepted only when <sha> is HEAD or an ancestor of HEAD and every path that
+# differs between them is under docs/agent-runs/ (human gate records and assembled reports, which
+# no build, image or Terraform root reads). Renames are split (--no-renames) so that moving a file
+# out of infra/ or scripts/ into docs/agent-runs/ still shows the removed path. Read-only git calls.
+# Sets SC_SOURCE_SHA.
+require_source_sha() {
+  local sha="$1" head path n=0 outside=()
+  is_sha "$sha" || die "record git-sha must be a 40-character lowercase Git SHA (got '${sha}')"
+  git -C "$SC_REPO_ROOT" cat-file -e "${sha}^{commit}" 2>/dev/null ||
+    die "record git-sha ${sha} is not a commit in this repository"
+  head="$(head_sha)"
+  git -C "$SC_REPO_ROOT" merge-base --is-ancestor "$sha" "$head" ||
+    die "record git-sha ${sha} is neither HEAD nor an ancestor of HEAD ${head}"
+  while IFS= read -r -d '' path; do
+    n=$((n + 1))
+    [[ "$path" == docs/agent-runs/* ]] || outside+=("$path")
+  done < <(git -C "$SC_REPO_ROOT" diff --no-renames --name-only -z "$sha" "$head" --)
+  if ((${#outside[@]} > 0)); then
+    printf '  %s\n' "${outside[@]:0:40}" >&2
+    die "HEAD ${head} differs from the approved source ${sha} outside docs/agent-runs/ (paths above); plan and approve the current commit"
+  fi
+  # shellcheck disable=SC2034 # read by deploy.sh
+  SC_SOURCE_SHA="$sha"
+  ok "approved source ${sha}; HEAD ${head} differs from it only under docs/agent-runs/ (${n} path(s))"
+}
+
+# record_value <file> <key>: the value of the single "key: value" line; dies when absent or repeated.
+record_value() {
+  local file="$1" key="$2" n
+  n="$(grep -cE "^${key}:[[:space:]]*" "$file" || true)"
+  [[ "$n" == "1" ]] || die "approval record must contain exactly one '${key}:' line (found ${n})"
+  grep -E "^${key}:[[:space:]]*" "$file" | sed -E "s/^${key}:[[:space:]]*//; s/[[:space:]]+\$//"
+}
+
+sha256_of() {
+  if command -v shasum >/dev/null 2>&1; then
+    shasum -a 256 "$1" | cut -d' ' -f1
+  else
+    sha256sum "$1" | cut -d' ' -f1
+  fi
+}
+
+# Read-only identity check (sts get-caller-identity). Prints the role name only, never the
+# account ID or the full ARN. Dies unless the caller is an assumed role named <role>.
+require_caller_role() {
+  local want="$1" arn role
+  arn="$(aws sts get-caller-identity --query Arn --output text 2>/dev/null)" ||
+    die "no usable AWS credentials (sts get-caller-identity failed); see MANUAL ACTION in infra/terraform/README.md"
+  role="$(printf '%s' "$arn" | sed -nE 's#^arn:aws[a-z-]*:sts::[0-9]{12}:assumed-role/([^/]+)/.*$#\1#p')"
+  [[ "$role" == "$want" ]] || die "caller is not the ${want} role (got role '${role:-<not an assumed role>}')"
+  ok "caller role ${role}"
+}
+
+# Prints the plan summary from `terraform show -json <planfile>`: counts and every delete or
+# replace, with addresses. Exit status 0; sets SC_PLAN_DESTRUCTIVE to the number of destructive
+# entries.
+plan_summary() {
+  local json="$1"
+  echo "---- plan summary (from terraform show -json) ----"
+  jq -r '
+    [.resource_changes[]? | .change.actions | join(",")] as $a
+    | "create: \([$a[] | select(. == "create")] | length)",
+      "update: \([$a[] | select(. == "update")] | length)",
+      "replace: \([$a[] | select(. == "delete,create" or . == "create,delete")] | length)",
+      "delete: \([$a[] | select(. == "delete")] | length)",
+      "no-op/read: \([$a[] | select(. == "no-op" or . == "read")] | length)",
+      "import: \([.resource_changes[]? | select(.change.importing != null)] | length)"
+  ' "$json"
+  echo "-- resources by type (all actions) --"
+  jq -r '[.resource_changes[]? | select(.change.actions != ["no-op"] and .change.actions != ["read"]) | .type] | group_by(.) | map("\(length)\t\(.[0])") | .[]' "$json"
+  # P12-R5-06: replacing an ECS task definition is how every new image is deployed (a revision is
+  # immutable; it holds no data), so those replacements are listed apart and not counted as
+  # destructive. Every other delete or replace, of any type, and a task definition deleted
+  # without a replacement, still counts.
+  local routine='.type == "aws_ecs_task_definition" and ((.change.actions | sort) == ["create", "delete"])'
+  echo "-- task-definition replacements (a new image; not counted as destructive) --"
+  jq -r ".resource_changes[]? | select(${routine}) | \"\\(.change.actions | join(\",\"))\\t\\(.address)\"" "$json"
+  SC_PLAN_TASKDEF_REPLACEMENTS="$(jq "[.resource_changes[]? | select(${routine})] | length" "$json")"
+  echo "-- destructive entries (delete or replace) --"
+  jq -r ".resource_changes[]? | select((.change.actions | index(\"delete\")) and (${routine} | not)) | \"\\(.change.actions | join(\",\"))\\t\\(.address)\"" "$json"
+  SC_PLAN_DESTRUCTIVE="$(jq "[.resource_changes[]? | select((.change.actions | index(\"delete\")) and (${routine} | not))] | length" "$json")"
+  echo "task-definition replacements: ${SC_PLAN_TASKDEF_REPLACEMENTS}"
+  echo "destructive entries: ${SC_PLAN_DESTRUCTIVE}"
+  echo "---------------------------------------------------"
+}
+
+# plan_scale_down <plan json>: prints every in-place update that lowers the service's capacity
+# (P12-R1-04): the autoscaling target's min_capacity or max_capacity, or the ECS service's
+# desired_count, below its current (refreshed) value. An unknown "after" value counts as 0, so an
+# unknown capacity is treated as a scale-down. Sets SC_PLAN_SCALE_DOWN to the number of entries.
+# Replacements and deletes are not listed here: plan_summary counts them as destructive.
+plan_scale_down() {
+  local json="$1" sel
+  sel='.resource_changes[]? | select(.change.actions == ["update"])
+    | select(
+        (.type == "aws_appautoscaling_target" and
+          (((.change.after.min_capacity // 0) < (.change.before.min_capacity // 0)) or
+           ((.change.after.max_capacity // 0) < (.change.before.max_capacity // 0))))
+        or (.type == "aws_ecs_service" and ((.change.after.desired_count // 0) < (.change.before.desired_count // 0))))'
+  echo "-- capacity reductions of the running service (scale-down) --"
+  jq -r "${sel} | \"\\(.address)\\tmin \\(.change.before.min_capacity // \"-\")->\\(.change.after.min_capacity // \"-\") max \\(.change.before.max_capacity // \"-\")->\\(.change.after.max_capacity // \"-\") desired \\(.change.before.desired_count // \"-\")->\\(.change.after.desired_count // \"-\")\"" "$json"
+  SC_PLAN_SCALE_DOWN="$(jq "[${sel}] | length" "$json")"
+  echo "scale-down entries: ${SC_PLAN_SCALE_DOWN}"
+}
+
+# plan_protected_deletes <plan json>: the number of plan entries that delete or replace the
+# hand-made ScholarChainReadOnly role or its policy attachment (P12-R1-10). Matched on the
+# resource's values, not its address, so a refactor that moves or drops the Terraform block is
+# still caught. No approval record can allow it.
+plan_protected_deletes() {
+  jq --arg r "$SC_READONLY_ROLE" '[.resource_changes[]? | select(.change.actions | index("delete"))
+    | select((.type == "aws_iam_role" and .change.before.name == $r)
+          or (.type == "aws_iam_role_policy_attachment" and .change.before.role == $r))] | length' "$1"
+}
+
+# plan_kind <plan json>: "bootstrap" when every change creates or updates only the ECR
+# repositories and their lifecycle policies (plan.sh --bootstrap), "none" when nothing changes,
+# otherwise "full". Item 29 deploy order: bootstrap first, then the full plan with the image pushed.
+plan_kind() {
+  jq -r '[.resource_changes[]? | select(.change.actions != ["no-op"] and .change.actions != ["read"]) | .type] as $t
+    | if ($t | length) == 0 then "none"
+      elif ($t | all(. == "aws_ecr_repository" or . == "aws_ecr_lifecycle_policy")) then "bootstrap"
+      else "full" end' "$1"
+}
+
+# plan_output <plan json> <jq path under the output value>: a planned root output value, empty
+# when the output is absent or not known at plan time (for example the repositories do not exist
+# yet). Read from the reviewed plan, so the value belongs to that plan.
+plan_output() {
+  jq -r --arg n "$2" '.planned_values.outputs[$n].value // empty | if type == "string" then . else tojson end' "$1"
+}
+
+# tf_init <root> <log>: terraform init that may not change the committed provider lock file
+# (P12-R1-13): -lockfile=readonly fails instead of rewriting .terraform.lock.hcl.
+tf_init() {
+  terraform -chdir="$1" init -input=false -no-color -lockfile=readonly >"$2" 2>&1 || {
+    cat "$2" >&2
+    die "terraform init failed (log $2)"
+  }
+}
+
+# show_plan_text <root> <plan file> <log>: the FULL human-readable plan, on the terminal and in a log
+# (P12-R1-12), so the plan that is applied is the plan that was just shown.
+show_plan_text() {
+  local rc
+  echo "---- full plan (terraform show ${2}) ----"
+  set +e
+  terraform -chdir="$1" show -no-color "$2" 2>&1 | tee "$3"
+  rc=${PIPESTATUS[0]}
+  set -e
+  ((rc == 0)) || die "terraform show of the plan file failed (exit ${rc})"
+  echo "---- end of full plan ----"
+}
+
+# tf_output <root> <name>: one output as raw JSON.
+tf_output() { terraform -chdir="$1" output -json "$2"; }

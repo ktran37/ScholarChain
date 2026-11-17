@@ -1,0 +1,16 @@
+== bash -n (12 files)
+ok scripts/cleanup.sh
+ok scripts/deploy.sh
+ok scripts/plan.sh
+ok scripts/rollback.sh
+ok scripts/smoke-test.sh
+ok scripts/lib/common.sh
+ok scripts/run-bounded-pipeline.sh
+ok scripts/run-bounded-spark.sh
+ok scripts/emr/fetch-dtd.sh
+ok scripts/emr/test-run-bounded-pipeline.sh
+ok scripts/emr/test-run-bounded-spark.sh
+ok scripts/emr/test-timeout-cleanup.sh
+exit=0
+== shellcheck -x 12 files
+exit=0

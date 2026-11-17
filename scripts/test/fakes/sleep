@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Fake sleep for the offline script tests: polling loops run at once; each call is logged.
+# FAKE_SLEEP_REAL=<seconds> really sleeps that long instead (the INT/TERM test of
+# run-batch-task.sh needs the script to be waiting when the signal arrives).
+set -euo pipefail
+: "${FAKE_DIR:?FAKE_DIR is not set}"
+printf '%s\n' "$*" >>"${FAKE_DIR}/sleep.log"
+if [[ -n "${FAKE_SLEEP_REAL:-}" ]]; then
+  exec /bin/sleep "$FAKE_SLEEP_REAL"
+fi

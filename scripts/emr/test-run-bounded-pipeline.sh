@@ -216,4 +216,63 @@ verify_case "step without timeout" fail 600 True 's3://b/app.jar\t--output-root\
 verify_case "step timeout differs" fail 600 True 'command-runner.jar\ttimeout\t--kill-after=60\t3600'
 verify_case "two steps" fail 600 True "${GOOD_STEPS}\n${GOOD_STEPS}"
 
+# ---------------------------------------------------------------- workflow engine (Phase 12)
+WF_ENV=(
+  SC_PIPELINE_STATE_MACHINE_ARN=arn:aws:states:us-east-1:111122223333:stateMachine:scholarchain-course-bounded-pipeline
+  SC_ARTIFACT_BUCKET=example-artifact-bucket SC_EMR_INSTANCE_TYPE=m6g.xlarge SC_EMR_MAX_NODES=2
+  SC_PIPELINE_MAX_SECONDS=3600 SC_AWS_REGION=us-east-1
+)
+WF=(--engine workflow --env course --snapshot snapshot-test --report-dir "$TEST_DIR/wf-report"
+  --instance-type m6g.xlarge --max-instances 2 --max-minutes 60)
+
+out="$TEST_DIR/wf-dry.out"
+env "${WF_ENV[@]}" bash "$SCRIPT" "${WF[@]}" >"$out" 2>&1 || fail "workflow dry run exited non-zero: $(cat "$out")"
+no_aws_calls "workflow dry run"
+has "$out" "== run-bounded-pipeline (engine workflow): DRY RUN (no AWS call made) =="
+has "$out" "unset now        : none"
+has "$out" "client-side bound: read-only polling for 60 min; the client never creates or terminates the cluster"
+sed -n '/^execution input  :$/,/^Planned actions/p' "$out" | sed '1d;$d' >"$TEST_DIR/wf-input.json"
+jq -e '.snapshot == "snapshot-test" and .attempt == 1 and .runHadoop == true and .runSpark == false
+  and .hadoopJarKey == "bounded-run/course/inputs/jars/scholarchain-hadoop-assembly.jar"
+  and .bootstrapKey == "bounded-run/course/inputs/bootstrap/fetch-dtd.sh"
+  and .dtdKey == "bounded-run/course/inputs/dtd/dblp-2023-06-28.dtd"
+  and (.hadoopArgs | type == "array" and length <= 64 and all(type == "string"))
+  and .hadoopArgs[0:2] == ["--output-root", "s3://example-artifact-bucket/bounded-run/course/out/attempt-1"]
+  and (has("sparkJarKey") | not)' "$TEST_DIR/wf-input.json" >/dev/null ||
+  fail "workflow input does not match the state machine contract: $(cat "$TEST_DIR/wf-input.json")"
+ok "workflow dry run: no AWS call; execution input matches the state machine input contract"
+
+out="$TEST_DIR/wf-spark.out"
+env "${WF_ENV[@]}" bash "$SCRIPT" "${WF[@]}" --no-hadoop --run-spark --spark-jar-key jars/spark.jar \
+  --spark-arg --output-root --spark-arg s3://example-artifact-bucket/bounded-run/course/out/attempt-1/spark >"$out" 2>&1 ||
+  fail "workflow spark dry run exited non-zero: $(cat "$out")"
+sed -n '/^execution input  :$/,/^Planned actions/p' "$out" | sed '1d;$d' >"$TEST_DIR/wf-spark.json"
+jq -e '.runHadoop == false and .runSpark == true and .sparkJarKey == "bounded-run/course/inputs/jars/spark.jar"
+  and .sparkArgs == ["--output-root", "s3://example-artifact-bucket/bounded-run/course/out/attempt-1/spark"]
+  and (has("hadoopArgs") | not)' "$TEST_DIR/wf-spark.json" >/dev/null || fail "spark-only input wrong: $(cat "$TEST_DIR/wf-spark.json")"
+ok "workflow spark-only dry run builds sparkJarKey and sparkArgs, no Hadoop keys"
+
+refuse "workflow env dev" "--engine workflow needs --env course" -- env "${WF_ENV[@]}" bash "$SCRIPT" "${WF[@]}" --env dev
+refuse "workflow step timeout" "fixed by Terraform in workflow mode" -- env "${WF_ENV[@]}" bash "$SCRIPT" "${WF[@]}" --step-timeout-minutes 10
+refuse "workflow type mismatch" "differs from the state machine's m6g.xlarge" -- env "${WF_ENV[@]}" bash "$SCRIPT" "${WF[@]}" --instance-type m5.xlarge
+refuse "workflow nodes mismatch" "differs from the state machine's node bound 2" -- env "${WF_ENV[@]}" bash "$SCRIPT" "${WF[@]}" --max-instances 3
+refuse "workflow bound too short" "is below the state machine's worst case 3600s" -- env "${WF_ENV[@]}" bash "$SCRIPT" "${WF[@]}" --max-minutes 30
+refuse "workflow spark arg chars" "--spark-arg has characters outside" -- env "${WF_ENV[@]}" bash "$SCRIPT" "${WF[@]}" --run-spark --spark-jar-key jars/s.jar --spark-arg 'a;b'
+refuse "workflow spark key traversal" "--spark-jar-key must be a relative .jar key" -- env "${WF_ENV[@]}" bash "$SCRIPT" "${WF[@]}" --run-spark --spark-jar-key ../x.jar
+refuse "workflow nothing to run" "nothing to run" -- env "${WF_ENV[@]}" bash "$SCRIPT" "${WF[@]}" --no-hadoop
+refuse "workflow unset vars on execute" "unset environment variables: SC_PIPELINE_STATE_MACHINE_ARN" -- bash "$SCRIPT" "${WF[@]}" --execute
+refuse "spark flags on direct engine" "need --engine workflow" -- bash "$SCRIPT" "${BASE[@]}" --run-spark
+refuse "unknown engine" "unknown engine 'emr'" -- bash "$SCRIPT" "${BASE[@]}" --engine emr
+
+# The Terraform state machine runs the same constant step script as the direct engine.
+TF_WORKFLOW="$ROOT/infra/terraform/modules/workflow/main.tf"
+# STEP_SCRIPT is in scope: consts.sh was sourced above (its values are readonly).
+tf_script="$(sed -n 's/^  step_script = "\(.*\)"$/\1/p' "$TF_WORKFLOW" | sed 's/\\"/"/g')"
+[[ -n "$tf_script" && "$tf_script" == "$STEP_SCRIPT" ]] ||
+  fail "state machine step_script differs from STEP_SCRIPT: '${tf_script}'"
+grep -F '"timeout", "--kill-after=${local.hadoop_kill}", tostring(var.hadoop_step_timeout_seconds)' "$TF_WORKFLOW" >/dev/null ||
+  fail "state machine Hadoop step does not start with the server-side timeout"
+grep -F 'ActionOnFailure = "TERMINATE_CLUSTER"' "$TF_WORKFLOW" >/dev/null || fail "state machine steps lack TERMINATE_CLUSTER"
+ok "state machine step script equals STEP_SCRIPT; its Hadoop step starts with timeout --kill-after"
+
 echo "PASS: ${PASS} checks (server-side step timeout and idle auto-termination are planned, built and verified; no AWS call)"

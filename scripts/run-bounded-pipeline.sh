@@ -33,6 +33,7 @@
 #   --env <dev|staging>        required; unknown environments are refused
 #   --snapshot <id>            required; dataset snapshot id (goes into the output path)
 #   --attempt <n>              attempt number (default 1); a new attempt gives a new output root
+#                              (workflow engine: 1..99, the state machine's input contract)
 #   --max-instances <n>        total EMR instances, 1..HARD_MAX_INSTANCES (default 2)
 #   --max-minutes <n>          wall-clock bound in minutes, 2..HARD_MAX_MINUTES (default 30; client-side)
 #   --step-timeout-minutes <n> step timeout in minutes, 1..(max-minutes - 1); server-side. Default
@@ -94,6 +95,28 @@
 #   SC_EMR_RELEASE            optional EMR release label (default emr-7.12.0)
 #   SC_EMR_SECURITY_CONFIG    optional EMR security configuration name (encryption at rest/in transit)
 #   SC_HADOOP_JAR_KEY         optional jar key under the env inputs prefix (default jars/scholarchain-hadoop-assembly.jar)
+#
+# Engines (--engine, default direct):
+#   direct    the behaviour above: this script creates and polls the cluster itself.
+#   workflow  (Phase 12) the script starts ONE execution of the Terraform-defined Step Functions
+#             state machine and polls it read-only. The state machine creates the cluster in the
+#             private subnets, runs the Hadoop step and/or the Spark step under server-side
+#             `timeout`, and terminates the cluster on success, failure and timeout without any
+#             client (infra/terraform/modules/workflow). The instance type, node bound, step
+#             timeouts and the execution worst case come from Terraform, not from this command
+#             line: --instance-type and --max-instances must equal them, --step-timeout-minutes is
+#             refused, and --max-minutes must cover the state machine's worst case. --env must be
+#             course and SC_S3_PREFIX bounded-run (the state machine only reads bounded-run/ keys).
+#             The approval record must also contain "engine: workflow".
+#             Workflow options: --no-hadoop (Spark only), --run-spark, --spark-jar-key <key under
+#             <prefix>/<env>/inputs/>, --spark-arg <value> (repeatable; [A-Za-z0-9._=:/,+-] only).
+#             Workflow environment variable NAMES (terraform output values):
+#               SC_PIPELINE_STATE_MACHINE_ARN   pipeline_state_machine_arn
+#               SC_ARTIFACT_BUCKET              bucket_names.artifact
+#               SC_EMR_INSTANCE_TYPE            emr_bounds.instance_type
+#               SC_EMR_MAX_NODES                emr_bounds.max_nodes
+#               SC_PIPELINE_MAX_SECONDS         emr_bounds.execution_timeout_seconds
+#               SC_AWS_REGION                   region
 set -euo pipefail
 
 readonly MAIN_CLASS="org.scholarchain.hadoop.PipelineDriver"
@@ -102,8 +125,12 @@ readonly HARD_MAX_MINUTES=60
 readonly DEFAULT_INSTANCES=2
 readonly DEFAULT_MINUTES=30
 readonly DEFAULT_TYPE="m5.xlarge"
-readonly ALLOWED_TYPES=("m5.xlarge" "m5.2xlarge" "c5.xlarge")
-readonly ALLOWED_ENVS=("dev" "staging")
+readonly ALLOWED_TYPES=("m5.xlarge" "m5.2xlarge" "c5.xlarge" "m6g.xlarge")
+readonly ALLOWED_ENVS=("dev" "staging" "course")
+readonly ALLOWED_ENGINES=("direct" "workflow")
+readonly WORKFLOW_MAX_ATTEMPT=99 # equals the attempt bound of the state machine's Validate state (a test ties them)
+readonly WORKFLOW_MAX_SNAPSHOT_CHARS=64 # equals the snapshot bound of the Validate state (a test ties them)
+readonly WORKFLOW_MAX_ARGS=64           # equals the argument-count bound of the Validate state (a test ties them)
 readonly POLL_SECONDS=30
 # Server-side bounds (see "Runtime bounds" above).
 readonly KILL_AFTER_SECONDS=60
@@ -163,6 +190,12 @@ REDUCERS=2
 APPROVAL_RECORD=""
 REPORT_DIR=""
 EXECUTE=0
+ENGINE="direct"
+RUN_HADOOP=1
+RUN_SPARK=0
+SPARK_JAR_KEY=""
+SPARK_ARGS=()
+STEP_TIMEOUT_GIVEN=0
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -171,12 +204,17 @@ while [[ $# -gt 0 ]]; do
     --attempt) ATTEMPT="${2:-}"; shift 2 ;;
     --max-instances) MAX_INSTANCES="${2:-}"; shift 2 ;;
     --max-minutes) MAX_MINUTES="${2:-}"; shift 2 ;;
-    --step-timeout-minutes) STEP_TIMEOUT_MINUTES="${2:-}"; shift 2 ;;
+    --step-timeout-minutes) STEP_TIMEOUT_MINUTES="${2:-}"; STEP_TIMEOUT_GIVEN=1; shift 2 ;;
     --instance-type) INSTANCE_TYPE="${2:-}"; shift 2 ;;
     --reducers) REDUCERS="${2:-}"; shift 2 ;;
     --approval-record) APPROVAL_RECORD="${2:-}"; shift 2 ;;
     --report-dir) REPORT_DIR="${2:-}"; shift 2 ;;
     --execute) EXECUTE=1; shift ;;
+    --engine) ENGINE="${2:-}"; shift 2 ;;
+    --no-hadoop) RUN_HADOOP=0; shift ;;
+    --run-spark) RUN_SPARK=1; shift ;;
+    --spark-jar-key) SPARK_JAR_KEY="${2:-}"; shift 2 ;;
+    --spark-arg) SPARK_ARGS+=("${2:-}"); shift 2 ;;
     -h | --help) usage; exit 0 ;;
     *) die "unknown argument: $1 (see --help)" ;;
   esac
@@ -328,6 +366,186 @@ check_approval_record() {
 }
 APPROVED_COST="n/a"
 APPROVED_MAX_COST="n/a"
+
+# ---------------------------------------------------------------- workflow engine (Phase 12)
+# Starts one execution of the Terraform-defined state machine; the cluster lifecycle and every
+# server-side bound live in the state machine (infra/terraform/modules/workflow). Read-only polling.
+build_workflow_input() { # prints the execution input JSON (the state machine input contract)
+  local base="${PREFIX}/${ENVIRONMENT}/inputs"
+  local hadoop_json='[]' spark_json='[]'
+  if ((RUN_HADOOP == 1)); then
+    hadoop_json="$(printf '%s\0' "${DRIVER_ARGS[@]}" | jq -Rs 'split("\u0000") | .[:-1]')"
+  fi
+  if ((RUN_SPARK == 1)) && ((${#SPARK_ARGS[@]} > 0)); then
+    spark_json="$(printf '%s\0' "${SPARK_ARGS[@]}" | jq -Rs 'split("\u0000") | .[:-1]')"
+  fi
+  jq -n --arg snap "$SNAPSHOT" --argjson attempt "$ATTEMPT" \
+    --argjson runHadoop "$([[ $RUN_HADOOP == 1 ]] && echo true || echo false)" \
+    --argjson runSpark "$([[ $RUN_SPARK == 1 ]] && echo true || echo false)" \
+    --arg hjar "${base}/${JAR_KEY}" --arg boot "${base}/bootstrap/fetch-dtd.sh" --arg dtd "${base}/dtd/${DTD_FILE}" \
+    --arg sjar "${base}/${SPARK_JAR_KEY}" --argjson hargs "$hadoop_json" --argjson sargs "$spark_json" \
+    '{snapshot:$snap, attempt:$attempt, runHadoop:$runHadoop, runSpark:$runSpark}
+     + (if $runHadoop then {hadoopJarKey:$hjar, bootstrapKey:$boot, dtdKey:$dtd, hadoopArgs:$hargs} else {} end)
+     + (if $runSpark then {sparkJarKey:$sjar, sparkArgs:$sargs} else {} end)'
+}
+
+workflow_main() {
+  [[ "$ENVIRONMENT" == "course" ]] || die "--engine workflow needs --env course (the Terraform environment)"
+  [[ "$PREFIX" == "bounded-run" ]] || die "--engine workflow needs SC_S3_PREFIX=bounded-run (the state machine reads bounded-run/ keys only)"
+  ((STEP_TIMEOUT_GIVEN == 0)) || die "--step-timeout-minutes is fixed by Terraform in workflow mode (emr_bounds); remove it"
+  # The state machine's Validate state accepts attempt 1..WORKFLOW_MAX_ATTEMPT only; refuse here,
+  # before start-execution, instead of failing inside the execution (P12-R1-16).
+  # The length test comes first so that an over-long number never reaches arithmetic (overflow).
+  if ! [[ "$ATTEMPT" =~ ^[1-9][0-9]*$ && ${#ATTEMPT} -le ${#WORKFLOW_MAX_ATTEMPT} ]] || ((ATTEMPT > WORKFLOW_MAX_ATTEMPT)); then
+    die "--attempt ${ATTEMPT} is outside the state machine's range 1..${WORKFLOW_MAX_ATTEMPT}"
+  fi
+  ((${#SNAPSHOT} <= WORKFLOW_MAX_SNAPSHOT_CHARS)) ||
+    die "--snapshot is longer than the state machine's ${WORKFLOW_MAX_SNAPSHOT_CHARS} characters"
+  ((${#DRIVER_ARGS[@]} <= WORKFLOW_MAX_ARGS)) || die "more than ${WORKFLOW_MAX_ARGS} Hadoop driver arguments"
+  ((RUN_HADOOP == 1 || RUN_SPARK == 1)) || die "nothing to run: --no-hadoop without --run-spark"
+  if ((RUN_SPARK == 1)); then
+    [[ -n "$SPARK_JAR_KEY" ]] || die "--run-spark needs --spark-jar-key"
+    [[ "$SPARK_JAR_KEY" =~ ^[A-Za-z0-9._/=-]+\.jar$ && "$SPARK_JAR_KEY" != /* && "$SPARK_JAR_KEY" != *..* && "$SPARK_JAR_KEY" != *//* ]] ||
+      die "--spark-jar-key must be a relative .jar key without '..'"
+    ((${#SPARK_ARGS[@]} <= WORKFLOW_MAX_ARGS)) || die "at most ${WORKFLOW_MAX_ARGS} --spark-arg values"
+    local a
+    for a in ${SPARK_ARGS[@]+"${SPARK_ARGS[@]}"}; do
+      [[ "$a" =~ ^[A-Za-z0-9._=:/,+-]+$ ]] || die "--spark-arg has characters outside [A-Za-z0-9._=:/,+-]"
+    done
+  else
+    [[ -z "$SPARK_JAR_KEY" && ${#SPARK_ARGS[@]} -eq 0 ]] || die "--spark-jar-key/--spark-arg need --run-spark"
+  fi
+  # Both keys are already limited to [A-Za-z0-9._/=-] without ".." (no glob characters), so the
+  # unquoted split on "/" below is safe. The Validate state also refuses a "." segment.
+  local seg
+  # shellcheck disable=SC2086
+  for seg in ${JAR_KEY//\// } ${SPARK_JAR_KEY//\// }; do
+    [[ "$seg" != "." ]] || die "a jar key may not contain a '.' segment (the state machine refuses it)"
+  done
+  local wf_missing=() v
+  for v in SC_PIPELINE_STATE_MACHINE_ARN SC_ARTIFACT_BUCKET SC_EMR_INSTANCE_TYPE SC_EMR_MAX_NODES SC_PIPELINE_MAX_SECONDS; do
+    [[ -n "${!v:-}" ]] || wf_missing+=("$v")
+  done
+  [[ -n "$REGION" ]] || wf_missing+=("SC_AWS_REGION")
+  if ((${#wf_missing[@]} == 0)); then
+    [[ "$SC_EMR_INSTANCE_TYPE" == "$INSTANCE_TYPE" ]] ||
+      die "--instance-type ${INSTANCE_TYPE} differs from the state machine's ${SC_EMR_INSTANCE_TYPE} (terraform output emr_bounds)"
+    [[ "$SC_EMR_MAX_NODES" =~ ^[1-3]$ && "$SC_EMR_MAX_NODES" == "$MAX_INSTANCES" ]] ||
+      die "--max-instances ${MAX_INSTANCES} differs from the state machine's node bound ${SC_EMR_MAX_NODES}"
+    [[ "$SC_PIPELINE_MAX_SECONDS" =~ ^[1-9][0-9]*$ ]] || die "SC_PIPELINE_MAX_SECONDS must be a positive integer"
+    ((SC_PIPELINE_MAX_SECONDS <= MAX_MINUTES * 60)) ||
+      die "--max-minutes ${MAX_MINUTES} is below the state machine's worst case ${SC_PIPELINE_MAX_SECONDS}s"
+    [[ "$SC_PIPELINE_STATE_MACHINE_ARN" =~ ^arn:aws[a-z-]*:states:[a-z0-9-]+:[0-9]{12}:stateMachine:[A-Za-z0-9_-]+$ ]] ||
+      die "SC_PIPELINE_STATE_MACHINE_ARN is not a state machine ARN"
+  fi
+
+  local exec_name input_file
+  exec_name="$(printf '%s' "${ENVIRONMENT}-${SNAPSHOT}-a${ATTEMPT}-$(date -u +%Y%m%dT%H%M%SZ)" | tr -c 'A-Za-z0-9_-' '-' | cut -c1-80)"
+  input_file="$(mktemp)"
+  build_workflow_input >"$input_file"
+
+  echo "== run-bounded-pipeline (engine workflow): $( ((EXECUTE == 1)) && echo EXECUTE || echo 'DRY RUN (no AWS call made)') =="
+  echo "environment      : ${ENVIRONMENT}"
+  echo "dataset snapshot : ${SNAPSHOT}"
+  echo "attempt          : ${ATTEMPT}"
+  echo "steps            : hadoop=$( ((RUN_HADOOP == 1)) && echo yes || echo no) spark=$( ((RUN_SPARK == 1)) && echo yes || echo no)"
+  echo "state machine    : ${SC_PIPELINE_STATE_MACHINE_ARN:-<unset: SC_PIPELINE_STATE_MACHINE_ARN>}"
+  echo "execution name   : ${exec_name}"
+  echo "server-side bound: state machine (Task TimeoutSeconds, step timeout, provisioning bound, Catch -> terminateCluster, IdleTimeout); worst case ${SC_PIPELINE_MAX_SECONDS:-<unset>}s"
+  echo "client-side bound: read-only polling for ${MAX_MINUTES} min; the client never creates or terminates the cluster"
+  echo "bounds           : nodes=${SC_EMR_MAX_NODES:-<unset>} (cli ${MAX_INSTANCES}), type=${SC_EMR_INSTANCE_TYPE:-<unset>} (cli ${INSTANCE_TYPE})"
+  if ((${#wf_missing[@]} > 0)); then echo "unset now        : ${wf_missing[*]}"; else echo "unset now        : none"; fi
+  echo "execution input  :"
+  jq . "$input_file"
+  echo "Planned actions (in order):"
+  echo "  1. check the approval record (also 'engine: workflow'); read-only head-object for each input key"
+  echo "  2. refuse if ${OUTPUT_ROOT}/ already has any object (no delete, no overwrite)"
+  echo "  3. aws stepfunctions start-execution --name ${exec_name} (the only write)"
+  echo "  4. poll describe-execution every ${POLL_SECONDS}s (read-only) until it ends or ${MAX_MINUTES} min pass"
+  echo "  5. on SUCCEEDED: require one run directory with _SUCCESS and _run-manifest.json (hadoop runs), copy the manifest and a run summary to ${REPORT_DIR}/"
+
+  if ((EXECUTE == 0)); then
+    if [[ -n "$APPROVAL_RECORD" ]]; then
+      check_approval_record
+      [[ "$(record_value engine)" == "workflow" ]] || die "record lacks 'engine: workflow'"
+      echo "approval record OK (local check): estimated-cost-usd=${APPROVED_COST} max-cost-usd=${APPROVED_MAX_COST}"
+    fi
+    rm -f "$input_file"
+    exit 0
+  fi
+
+  ((${#wf_missing[@]} == 0)) || die "unset environment variables: ${wf_missing[*]}"
+  check_approval_record
+  [[ "$(record_value engine)" == "workflow" ]] || die "record lacks 'engine: workflow'"
+  command -v aws >/dev/null 2>&1 || die "aws CLI not found"
+  mkdir -p "$REPORT_DIR"
+  cp "$input_file" "${REPORT_DIR}/execution-input.json"
+
+  echo "-- read-only input checks"
+  local key
+  for key in $(jq -r '[.hadoopJarKey, .bootstrapKey, .dtdKey, .sparkJarKey] | map(select(. != null)) | .[]' "$input_file"); do
+    aws s3api head-object --region "$REGION" --bucket "$BUCKET" --key "$key" >/dev/null 2>&1 ||
+      die "missing input in S3: s3://${BUCKET}/${key}"
+  done
+  local existing
+  # shellcheck disable=SC2016 # JMESPath literal
+  existing="$(aws s3api list-objects-v2 --region "$REGION" --bucket "$BUCKET" \
+    --prefix "${PREFIX}/${ENVIRONMENT}/out/attempt-${ATTEMPT}/" --max-keys 1 \
+    --query 'length(Contents || `[]`)' --output text)" || die "could not list the output prefix (AWS call failed)"
+  [[ "$existing" =~ ^[0-9]+$ ]] || die "unexpected listing result '${existing}'"
+  ((existing == 0)) || die "output prefix ${OUTPUT_ROOT}/ is not empty; use a new --attempt"
+
+  echo "-- starting execution ${exec_name}"
+  local exec_arn status="" start=$SECONDS
+  exec_arn="$(aws stepfunctions start-execution --region "$REGION" --state-machine-arn "$SC_PIPELINE_STATE_MACHINE_ARN" \
+    --name "$exec_name" --input "file://${input_file}" --query executionArn --output text)" || die "start-execution failed"
+  echo "execution: ${exec_arn}"
+  while ((SECONDS - start <= MAX_MINUTES * 60)); do
+    status="$(aws stepfunctions describe-execution --region "$REGION" --execution-arn "$exec_arn" --query status --output text)" ||
+      die "describe-execution failed; the state machine still bounds and terminates the cluster: ${exec_arn}"
+    echo "  $(date -u +%H:%M:%S)Z status=${status} elapsed=$((SECONDS - start))s"
+    [[ "$status" == "RUNNING" ]] || break
+    sleep "$POLL_SECONDS"
+  done
+  aws stepfunctions describe-execution --region "$REGION" --execution-arn "$exec_arn" \
+    --query '{status:status, startDate:startDate, stopDate:stopDate, error:error, cause:cause, output:output}' \
+    --output json >"${REPORT_DIR}/execution.json" || true
+  [[ "$status" == "SUCCEEDED" ]] ||
+    die "execution ended ${status:-unknown} (or polling bound reached); evidence ${REPORT_DIR}/execution.json; cluster logs under SC_EMR_LOG_URI; the state machine terminates the cluster on every failure path"
+
+  if ((RUN_HADOOP == 1)); then
+    echo "-- verifying Hadoop outputs"
+    local run_prefixes runs run_uri run_id
+    run_prefixes="$(aws s3api list-objects-v2 --region "$REGION" --bucket "$BUCKET" \
+      --prefix "${PREFIX}/${ENVIRONMENT}/out/attempt-${ATTEMPT}/${SNAPSHOT}/" --delimiter / \
+      --query 'CommonPrefixes[].Prefix' --output text)"
+    read -r -a runs <<<"$run_prefixes"
+    ((${#runs[@]} == 1)) || die "expected exactly one run directory under ${SNAPSHOT_PREFIX_URI}, found ${#runs[@]}"
+    run_uri="s3://${BUCKET}/${runs[0]}"
+    run_id="$(basename "${runs[0]}")"
+    aws s3api head-object --region "$REGION" --bucket "$BUCKET" --key "${runs[0]}_SUCCESS" >/dev/null || die "_SUCCESS missing under ${run_uri}"
+    aws s3 cp --region "$REGION" "${run_uri}_run-manifest.json" "${REPORT_DIR}/_run-manifest.json" --only-show-errors ||
+      die "_run-manifest.json missing under ${run_uri}"
+    [[ "$(jq -r '.executor // ""' "${REPORT_DIR}/_run-manifest.json")" == "hadoop-job-runner" ]] || die "manifest executor is not hadoop-job-runner"
+    [[ "$(jq -r '.datasetSnapshot // ""' "${REPORT_DIR}/_run-manifest.json")" == "$SNAPSHOT" ]] || die "manifest datasetSnapshot differs"
+    echo "hadoop run: ${run_id} (${run_uri})"
+  fi
+  jq -n --arg env "$ENVIRONMENT" --arg snap "$SNAPSHOT" --arg exec "$exec_arn" --arg record "$APPROVAL_RECORD" \
+    --arg cost "$APPROVED_COST" --argjson attempt "$ATTEMPT" --slurpfile out "${REPORT_DIR}/execution.json" \
+    '{engine:"workflow", environment:$env, datasetSnapshot:$snap, attempt:$attempt, executionArn:$exec,
+      approvalRecord:$record, approvedEstimatedCostUsd:$cost, execution:$out[0]}' >"${REPORT_DIR}/run-summary.json"
+  rm -f "$input_file"
+  echo "OK: execution ${exec_arn} SUCCEEDED; report ${REPORT_DIR}; the state machine terminated its cluster"
+  exit 0
+}
+
+contains "$ENGINE" "${ALLOWED_ENGINES[@]}" || die "unknown engine '$ENGINE' (allowed: ${ALLOWED_ENGINES[*]})"
+if [[ "$ENGINE" == "workflow" ]]; then
+  workflow_main
+fi
+if ((RUN_HADOOP == 0 || RUN_SPARK == 1)) || [[ -n "$SPARK_JAR_KEY" ]] || ((${#SPARK_ARGS[@]} > 0)); then
+  die "--no-hadoop, --run-spark, --spark-jar-key and --spark-arg need --engine workflow"
+fi
 
 # ---------------------------------------------------------------- dry-run
 print_plan() {

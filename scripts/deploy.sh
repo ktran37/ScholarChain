@@ -1,0 +1,282 @@
+#!/usr/bin/env bash
+# deploy.sh - apply ONE reviewed plan file and verify the deployed revision (owner: infra-engineer;
+# executed only by a human or by deploy-engineer under a human approval record; agents never run
+# --execute).
+#
+# Usage:
+#   scripts/deploy.sh --env course --plan-file target/plans/course/<...>.tfplan \
+#     --approval-record docs/agent-runs/<phase>/human-gate-deploy-<...>.md \
+#     [--push-image] [--skip-smoke] [--deployer-profile <AWS CLI profile>] [--report-dir <dir>] [--execute]
+#
+# Without --execute it is a dry run: every local check below runs, the full plan is shown and the
+# actions are printed; nothing is built, pushed or applied, and no AWS call is made.
+#
+# The approval record binds the SOURCE commit the plan was made from (git-sha), not HEAD: a
+# commit cannot contain its own hash, and the record quotes the sha256 of a plan made at that
+# commit, so the human commits the record after running plan.sh. HEAD must be git-sha itself or a
+# descendant whose only changes are under docs/agent-runs/ (lib/common.sh require_source_sha).
+# Workflow: plan.sh at commit C -> human writes the record (git-sha: C, plan-sha256) and commits it
+# (HEAD becomes C+1) -> deploy.sh --execute at C+1. The image is built from the HEAD tree, which
+# equals C outside docs/agent-runs/, and is tagged C.
+#
+# Deploy order (item 29: the API service starts with api_min_tasks = 1, so its image must exist in
+# ECR before the service is created or updated):
+#   a. bootstrap plan (plan.sh --bootstrap): only the ECR repositories and their lifecycle
+#      policies. deploy.sh applies it like any plan; no image, no service, no smoke test.
+#   b. full plan (plan.sh): before applying, deploy.sh pushes the image (--push-image) or checks
+#      that <services repository>:<git-sha> already exists, and refuses otherwise. The repository
+#      URL comes from the reviewed plan's planned outputs; if the repositories are not in state the
+#      full plan cannot name them and deploy.sh refuses ("apply the bootstrap plan first").
+#
+# With --execute, in order:
+#   1. refuses a dirty source tree or a gitignored Terraform override or auto.tfvars file under
+#      infra/terraform (P12-R3-01), or any TF_VAR_* / TF_CLI_ARGS* environment variable
+#      (P12-R4-05); after the dry-run exit, refuses Terraform running as
+#      ScholarChainReadOnly or the deployment role (P12-R3-09, before any push); requires the approval record (format below) to match the
+#      environment, the source commit (git-sha, as above) and the sha256 of the plan file;
+#   2. shows the FULL plan (terraform show) and its summary; refuses a plan with deletes or
+#      replacements unless the record says allow-destructive: yes (replacements of ECS task
+#      definitions, which every new image tag makes, are listed but not counted, P12-R5-06; every
+#      other delete or replace, and a task definition deleted without a replacement, counts);
+#      refuses ANY plan that deletes
+#      or replaces the hand-made ScholarChainReadOnly role (no record can allow it); refuses a
+#      plan that lowers a running service's autoscaling min/max capacity or desired count unless
+#      the record says allow-scale-down: yes; refuses a plan whose image_tag is not git-sha;
+#   3. full plan only: --push-image builds the services image (sbt services/assembly +
+#      docker/services/Dockerfile) for the plan's CPU architecture, tags it with git-sha and
+#      pushes it; an existing tag is not pushed again (tags are immutable). Then, with or without
+#      --push-image, the image must exist in ECR (read-only describe-images) before the apply;
+#   4. terraform apply <plan file> (the reviewed plan, nothing else; output shown in full);
+#   5. full plan only: waits for ECS services-stable, then verifies the deployed revision: the
+#      service's task definition is the one Terraform created and its image tag is git-sha, and
+#      every running task runs that task definition;
+#   6. full plan only: runs scripts/smoke-test.sh through the CloudFront URL (unless --skip-smoke;
+#      the smoke test reads the API token from Secrets Manager itself, item 21);
+#   7. writes deployment.json (environment, plan kind, source SHA, HEAD, plan sha256, task
+#      definition, image digest, record path) to the report directory.
+#
+# Credentials (human decision P12-R2-01, option b; README "Deployment role"):
+#   - human's own credentials (the caller's environment): terraform init, show, apply and output,
+#     i.e. every infrastructure, task-definition and service change;
+#   - deployment role, through --deployer-profile <AWS CLI profile> (optional; without it these
+#     calls also use the caller's environment): `aws ecr describe-images`, `aws ecr
+#     get-login-password` + `docker push`, `aws ecs wait services-stable`, `describe-services`,
+#     `describe-task-definition`, `list-tasks`, `describe-tasks`, and the smoke test's
+#     `secretsmanager get-secret-value`. The profile is passed only to those AWS CLI calls (never
+#     exported), so Terraform never runs under the deployment role, which cannot apply anything.
+#
+# A plan from plan.sh --review-only (made from a dirty tree; plan variable plan_review_only=true)
+# is refused (P12-R2-03).
+#
+# Approval record (human-written; this script never writes it): a git-tracked, unmodified
+# docs/agent-runs/**/human-gate*.md file with these key: value lines, each exactly once:
+#   approval: deploy
+#   environment: course
+#   git-sha: <40-hex commit the plan was made from (plan.sh prints it as the image tag)>
+#   plan-sha256: <sha256 printed by plan.sh>
+#   allow-destructive: no            (yes only after reviewing every delete/replace other than
+#                                     a task-definition replacement)
+#   allow-scale-down: no             (yes only to lower a running service's capacity on purpose)
+#   estimated-cost-usd: <n>
+#   max-cost-usd: <n>                (estimated-cost-usd must not exceed it)
+set -euo pipefail
+
+# shellcheck source=scripts/lib/common.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
+
+usage() { sed -n '2,/^set -euo pipefail/p' "${BASH_SOURCE[0]}" | sed '$d' | sed 's/^# \{0,1\}//'; }
+
+ENVIRONMENT=""
+PLAN_FILE=""
+RECORD=""
+PUSH_IMAGE=0
+SKIP_SMOKE=0
+DEPLOYER_PROFILE=""
+REPORT_DIR=""
+EXECUTE=0
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --env) ENVIRONMENT="${2:-}"; shift 2 ;;
+    --plan-file) PLAN_FILE="${2:-}"; shift 2 ;;
+    --approval-record) RECORD="${2:-}"; shift 2 ;;
+    --push-image) PUSH_IMAGE=1; shift ;;
+    --skip-smoke) SKIP_SMOKE=1; shift ;;
+    --deployer-profile) DEPLOYER_PROFILE="${2:-}"; shift 2 ;;
+    --report-dir) REPORT_DIR="${2:-}"; shift 2 ;;
+    --execute) EXECUTE=1; shift ;;
+    -h | --help) usage; exit 0 ;;
+    *) die "unknown argument: $1 (see --help)" ;;
+  esac
+done
+
+step "check inputs"
+require_env "$ENVIRONMENT"
+[[ -z "$DEPLOYER_PROFILE" ]] || set_deployer_profile "$DEPLOYER_PROFILE"
+require_tools terraform jq git
+ROOT="$(tf_root "$ENVIRONMENT")"
+[[ -n "$PLAN_FILE" && -f "$PLAN_FILE" ]] || die "--plan-file is required and must exist"
+PLAN_FILE="$(cd "$(dirname "$PLAN_FILE")" && pwd -P)/$(basename "$PLAN_FILE")"
+HEAD="$(head_sha)"
+[[ -n "$REPORT_DIR" ]] || REPORT_DIR="${SC_REPO_ROOT}/target/deployments/${ENVIRONMENT}-$(date -u +%Y%m%dT%H%M%SZ)"
+
+step "check source tree"
+require_clean_tree
+require_no_ignored_tf_inputs
+require_no_tf_env
+
+step "check approval record"
+check_record_file "$RECORD"
+[[ "$(record_value "$SC_RECORD_CANON" approval)" == "deploy" ]] || die "record lacks 'approval: deploy'"
+[[ "$(record_value "$SC_RECORD_CANON" environment)" == "$ENVIRONMENT" ]] || die "record environment differs from --env"
+require_source_sha "$(record_value "$SC_RECORD_CANON" git-sha)"
+SOURCE_SHA="$SC_SOURCE_SHA"
+PLAN_SHA="$(sha256_of "$PLAN_FILE")"
+[[ "$(record_value "$SC_RECORD_CANON" plan-sha256)" == "$PLAN_SHA" ]] ||
+  die "record plan-sha256 differs from the plan file (${PLAN_SHA}); the reviewed plan is not this file"
+ALLOW_DESTRUCTIVE="$(record_value "$SC_RECORD_CANON" allow-destructive)"
+[[ "$ALLOW_DESTRUCTIVE" == "yes" || "$ALLOW_DESTRUCTIVE" == "no" ]] || die "allow-destructive must be yes or no"
+ALLOW_SCALE_DOWN="$(record_value "$SC_RECORD_CANON" allow-scale-down)"
+[[ "$ALLOW_SCALE_DOWN" == "yes" || "$ALLOW_SCALE_DOWN" == "no" ]] || die "allow-scale-down must be yes or no"
+EST="$(record_value "$SC_RECORD_CANON" estimated-cost-usd)"
+MAX="$(record_value "$SC_RECORD_CANON" max-cost-usd)"
+[[ "$EST" =~ ^[0-9]+(\.[0-9]{1,2})?$ && "$MAX" =~ ^[0-9]+(\.[0-9]{1,2})?$ ]] || die "cost values must be numeric"
+awk -v a="$EST" -v b="$MAX" 'BEGIN { exit !(a + 0 <= b + 0) }' || die "estimated-cost-usd ${EST} exceeds max-cost-usd ${MAX}"
+ok "approval record ${SC_RECORD_CANON} (estimated ${EST} <= max ${MAX} USD)"
+
+step "check plan"
+mkdir -p "$REPORT_DIR"
+PLAN_JSON="${REPORT_DIR}/plan.json"
+tf_init "$ROOT" "${REPORT_DIR}/init.log"
+terraform -chdir="$ROOT" show -json "$PLAN_FILE" >"$PLAN_JSON" || die "cannot read the plan file"
+show_plan_text "$ROOT" "$PLAN_FILE" "${REPORT_DIR}/plan.txt"
+plan_summary "$PLAN_JSON"
+PROTECTED="$(plan_protected_deletes "$PLAN_JSON")"
+((PROTECTED == 0)) ||
+  die "the plan deletes or replaces the hand-made ${SC_READONLY_ROLE} role or its attachment (${PROTECTED} entries); no approval record can allow that"
+if ((SC_PLAN_DESTRUCTIVE > 0)) && [[ "$ALLOW_DESTRUCTIVE" != "yes" ]]; then
+  die "the plan deletes or replaces ${SC_PLAN_DESTRUCTIVE} resource(s) and the record says allow-destructive: no"
+fi
+plan_scale_down "$PLAN_JSON"
+if ((SC_PLAN_SCALE_DOWN > 0)) && [[ "$ALLOW_SCALE_DOWN" != "yes" ]]; then
+  die "the plan lowers a running service's capacity (${SC_PLAN_SCALE_DOWN} entries above) and the record says allow-scale-down: no; check api_min_tasks/api_max_tasks/max_workers, or approve the scale-down"
+fi
+[[ "$(jq -r '.variables.plan_review_only.value // false' "$PLAN_JSON")" != "true" ]] ||
+  die "this plan was made with plan.sh --review-only (from a dirty tree); it can be read, never applied"
+PLAN_TAG="$(jq -r '.variables.image_tag.value' "$PLAN_JSON")"
+[[ "$PLAN_TAG" == "$SOURCE_SHA" ]] || die "plan image_tag ${PLAN_TAG} is not the approved source ${SOURCE_SHA}"
+KIND="$(plan_kind "$PLAN_JSON")"
+[[ "$KIND" != "none" ]] || die "the plan changes nothing; there is nothing to deploy"
+ARCH="$(jq -r '.variables.cpu_architecture.value' "$PLAN_JSON")"
+REGION="$(jq -r '.variables.region.value' "$PLAN_JSON")"
+case "$ARCH" in
+  ARM64) PLATFORM="linux/arm64" ;;
+  X86_64) PLATFORM="linux/amd64" ;;
+  *) die "unexpected cpu_architecture ${ARCH}" ;;
+esac
+REPO_URL=""
+if [[ "$KIND" == "bootstrap" ]]; then
+  ((PUSH_IMAGE == 0)) || die "--push-image goes with the full plan; apply this bootstrap plan first, then plan.sh without --bootstrap"
+else
+  # Item 29: the image must exist before the service is created or updated.
+  REPO_URL="$(plan_output "$PLAN_JSON" ecr_repository_urls | jq -r '.services // empty' 2>/dev/null || true)"
+  [[ -n "$REPO_URL" ]] ||
+    die "the plan does not know the services repository URL: the ECR repositories are not in state; apply the bootstrap plan first (plan.sh --bootstrap)"
+fi
+ok "${KIND} plan for ${SOURCE_SHA} (HEAD ${HEAD}); platform ${PLATFORM}; region ${REGION}"
+
+if ((EXECUTE == 0)); then
+  echo "DRY RUN: nothing built, pushed or applied. With --execute:"
+  if [[ "$KIND" == "full" ]]; then
+    if ((PUSH_IMAGE == 1)); then
+      echo "  1. build the ${PLATFORM} services image and push <services repository>:${SOURCE_SHA} (skip if the tag exists)"
+    else
+      echo "  1. require <services repository>:${SOURCE_SHA} to exist in ECR (read-only); refuse otherwise"
+    fi
+    echo "  2. terraform apply ${PLAN_FILE}"
+    echo "  3. wait for ECS services-stable and verify the running revision is ${SOURCE_SHA}"
+    ((SKIP_SMOKE == 1)) || echo "  4. scripts/smoke-test.sh --env ${ENVIRONMENT} through the CloudFront URL"
+  else
+    echo "  1. terraform apply ${PLAN_FILE} (bootstrap: ECR repositories and lifecycle policies only)"
+  fi
+  exit 0
+fi
+
+require_tools aws
+export AWS_REGION="$REGION"
+
+# P12-R3-09: Terraform (apply, output) runs under the caller's own credentials; the read-only role
+# and the deployment role cannot apply, so they are refused here, before anything is pushed.
+step "check the Terraform identity"
+refuse_terraform_identity "scholarchain-${ENVIRONMENT}-deployer"
+
+IMAGE_DIGEST="n/a"
+if [[ "$KIND" == "full" ]]; then
+  REPO_NAME="${REPO_URL#*/}"
+  if ((PUSH_IMAGE == 1)); then
+    step "build and push the services image ${SOURCE_SHA}"
+    require_tools docker sbt
+    if awsd ecr describe-images --repository-name "$REPO_NAME" --image-ids "imageTag=${SOURCE_SHA}" >/dev/null 2>&1; then
+      note "image ${REPO_NAME}:${SOURCE_SHA} already exists (immutable tag); not pushed again"
+    else
+      # The HEAD tree equals SOURCE_SHA outside docs/agent-runs/ (checked above), so this build is
+      # the build of SOURCE_SHA.
+      JAR="$(cd "$SC_REPO_ROOT" && sbt -batch -no-colors "print services/assembly" | tail -n 1 | tr -d '\r')"
+      [[ -f "$JAR" ]] || die "services assembly jar not found (sbt printed: ${JAR})"
+      CTX="$(mktemp -d)"
+      cp "$JAR" "${CTX}/services.jar"
+      cp "${SC_REPO_ROOT}/docker/services/Dockerfile" "${CTX}/Dockerfile"
+      awsd ecr get-login-password | docker login --username AWS --password-stdin "${REPO_URL%%/*}" >/dev/null ||
+        die "ECR login failed"
+      docker build --platform "$PLATFORM" --label "org.opencontainers.image.revision=${SOURCE_SHA}" -t "${REPO_URL}:${SOURCE_SHA}" "$CTX" ||
+        die "docker build failed"
+      docker push "${REPO_URL}:${SOURCE_SHA}" || die "docker push failed"
+      rm -rf "$CTX"
+    fi
+  fi
+  step "check that the image exists before the apply (item 29 deploy order)"
+  IMAGE_DIGEST="$(awsd ecr describe-images --repository-name "$REPO_NAME" --image-ids "imageTag=${SOURCE_SHA}" \
+    --query 'imageDetails[0].imageDigest' --output text 2>/dev/null)" ||
+    die "image ${REPO_NAME}:${SOURCE_SHA} is not in ECR; nothing was applied (pass --push-image)"
+  ok "image ${REPO_NAME}:${SOURCE_SHA} digest ${IMAGE_DIGEST}"
+fi
+
+step "terraform apply (the reviewed plan file)"
+set +e
+terraform -chdir="$ROOT" apply -input=false -no-color "$PLAN_FILE" 2>&1 | tee "${REPORT_DIR}/apply.log"
+rc=${PIPESTATUS[0]}
+set -e
+((rc == 0)) || die "terraform apply failed (exit ${rc}); see ${REPORT_DIR}/apply.log"
+ok "applied (${KIND} plan)"
+
+TASK_DEF="n/a"
+if [[ "$KIND" == "full" ]]; then
+  step "verify the deployed revision"
+  CLUSTER="$(tf_output "$ROOT" ecs_cluster_name | jq -r .)"
+  SERVICE="$(tf_output "$ROOT" ecs_service_name | jq -r .)"
+  TASK_DEF="$(tf_output "$ROOT" services_task_definition_arn | jq -r .)"
+  awsd ecs wait services-stable --cluster "$CLUSTER" --services "$SERVICE" ||
+    die "service ${SERVICE} did not become stable; the circuit breaker may have rolled back (aws ecs describe-services)"
+  live_td="$(awsd ecs describe-services --cluster "$CLUSTER" --services "$SERVICE" --query 'services[0].taskDefinition' --output text)"
+  [[ "$live_td" == "$TASK_DEF" ]] || die "service runs ${live_td}, expected ${TASK_DEF}"
+  live_image="$(awsd ecs describe-task-definition --task-definition "$live_td" --query 'taskDefinition.containerDefinitions[0].image' --output text)"
+  [[ "$live_image" == *":${SOURCE_SHA}" ]] || die "service image ${live_image} is not tagged ${SOURCE_SHA}"
+  tasks="$(awsd ecs list-tasks --cluster "$CLUSTER" --service-name "$SERVICE" --desired-status RUNNING --query 'taskArns' --output text)"
+  [[ -n "$tasks" && "$tasks" != "None" ]] || die "no running task for ${SERVICE}"
+  # shellcheck disable=SC2086 # task ARNs are word-split on purpose
+  bad="$(awsd ecs describe-tasks --cluster "$CLUSTER" --tasks $tasks --query "tasks[?taskDefinitionArn!='${TASK_DEF}'].taskArn" --output text)"
+  [[ -z "$bad" || "$bad" == "None" ]] || die "tasks run another revision: ${bad}"
+  ok "deployed revision ${SOURCE_SHA} (${TASK_DEF})"
+
+  if ((SKIP_SMOKE == 0)); then
+    step "smoke test"
+    "${SC_REPO_ROOT}/scripts/smoke-test.sh" --env "$ENVIRONMENT" ${DEPLOYER_PROFILE:+--deployer-profile "$DEPLOYER_PROFILE"} ||
+      die "smoke test failed after deploying ${SOURCE_SHA}; consider scripts/rollback.sh"
+  fi
+fi
+
+jq -n --arg env "$ENVIRONMENT" --arg kind "$KIND" --arg sha "$SOURCE_SHA" --arg head "$HEAD" --arg plan "$PLAN_SHA" --arg td "$TASK_DEF" \
+  --arg digest "$IMAGE_DIGEST" --arg record "${SC_RECORD_CANON#"${SC_REPO_ROOT}/"}" --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+  '{environment:$env, planKind:$kind, gitSha:$sha, headSha:$head, planSha256:$plan, taskDefinition:$td,
+    imageDigest:$digest, approvalRecord:$record, finishedAt:$at}' >"${REPORT_DIR}/deployment.json"
+ok "deployment record ${REPORT_DIR}/deployment.json"

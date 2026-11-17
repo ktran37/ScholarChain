@@ -1,0 +1,642 @@
+# EMR workflow (README modules 5 and 11; decisions 10, 17, 19; Phase 11 residual (a)-(e)).
+#
+# A Standard Step Functions state machine runs ONE bounded EMR cluster:
+#   Init -> Validate (input contract) -> CreateCluster (createCluster, returns the ID at once)
+#   -> poll DescribeCluster every 30 s until WAITING, bounded by provision_timeout_seconds
+#   -> Hadoop step (addStep.sync), then Spark step (addStep.sync), each optional by input
+#   -> terminateCluster.sync on success.
+# Every Task has TimeoutSeconds, and every failure, timeout or bad state goes to
+# TerminateAfterFailure (terminateCluster.sync with retries) before the execution fails.
+#
+# Server-side bounds, all held without any client:
+#   - each step runs under `timeout` on the primary node (TERM, then KILL) with
+#     ActionOnFailure=TERMINATE_CLUSTER;
+#   - each Task state has TimeoutSeconds (Catch -> terminate);
+#   - provisioning is polled and bounded (Catch -> terminate);
+#   - EMR auto-termination IdleTimeout ends a cluster left idle (for example after a human
+#     StopExecution: Step Functions does not terminate the cluster when an execution is stopped);
+#   - the execution itself has TimeoutSeconds as a final backstop (no Catch at that level, so the
+#     idle timeout then ends the cluster).
+#
+# Capacity (decision 19): instance fleets. Primary 1 and core N on-demand. When
+# spot_task_max_nodes > 0 a TASK fleet (Spot only, target 0) and a managed scaling policy are
+# added: compute limits apply to core and task nodes only, core is capped at N and on-demand at N,
+# so scaling can add at most spot_task_max_nodes Spot task nodes. 1 + N + spot <= 3.
+#
+# Spot failure handling (task nodes only): task nodes hold no HDFS blocks (core nodes are
+# on-demand), YARN re-runs containers of a reclaimed node, a step that still fails ends the cluster
+# (ActionOnFailure=TERMINATE_CLUSTER and the Catch), and a re-run uses a new attempt number, so a
+# new output root; nothing is overwritten.
+#
+# Placement: private subnets with only the S3 gateway endpoint; EMR nodes have no route to the
+# internet (decision 17). EMR 7.x in a private subnet needs a route to S3 and the service-access
+# security group; the EMR service interface endpoint is needed only from EMR 8.0.0
+# (https://docs.aws.amazon.com/emr/latest/ManagementGuide/emr-clusters-in-a-vpc.html). Hourly cost
+# of this placement beyond the nodes: $0 (no NAT, no interface endpoint, no public IPv4).
+
+terraform {
+  required_providers {
+    aws = { source = "hashicorp/aws" }
+  }
+}
+
+variable "name_prefix" { type = string }
+variable "environment" { type = string }
+variable "account_id" { type = string }
+variable "partition" { type = string }
+variable "region" { type = string }
+variable "log_retention_days" { type = number }
+variable "required_tags" { type = map(string) }
+variable "private_subnet_ids" { type = list(string) }
+variable "emr_security_group_ids" { type = map(string) }
+variable "artifact_bucket_name" { type = string }
+variable "artifact_bucket_arn" { type = string }
+variable "logs_bucket_name" { type = string }
+variable "logs_bucket_arn" { type = string }
+variable "raw_bucket_arn" { type = string }
+variable "curated_bucket_arn" { type = string }
+variable "graph_bucket_arn" { type = string }
+variable "emr_release" { type = string }
+variable "instance_type" { type = string }
+variable "core_nodes" { type = number }
+variable "spot_task_max_nodes" { type = number }
+variable "idle_timeout_seconds" { type = number }
+variable "provision_timeout_seconds" { type = number }
+variable "hadoop_step_timeout_seconds" { type = number }
+variable "spark_step_timeout_seconds" { type = number }
+
+locals {
+  total_nodes = 1 + var.core_nodes + var.spot_task_max_nodes
+}
+
+resource "terraform_data" "bounds" {
+  input = local.total_nodes
+
+  lifecycle {
+    precondition {
+      condition     = var.core_nodes >= 1 && var.spot_task_max_nodes >= 0 && local.total_nodes <= 3
+      error_message = "EMR bound: 1 primary + core (>= 1) + Spot task nodes must be at most 3."
+    }
+    precondition {
+      condition     = var.idle_timeout_seconds >= 60 && var.idle_timeout_seconds <= 3600
+      error_message = "idle_timeout_seconds must be 60..3600."
+    }
+    # scripts/run-bounded-pipeline.sh caps an approved run at 60 minutes (HARD_MAX_MINUTES); the
+    # state machine's own worst case must fit inside it.
+    precondition {
+      condition     = local.execution_timeout <= 3600
+      error_message = "The execution worst case (provision + steps + kills + margins + termination) must be at most 3600 s."
+    }
+  }
+}
+
+# ------------------------------------------------------------------ service-linked role
+# createCluster needs AWSServiceRoleForEMRCleanup
+# (https://docs.aws.amazon.com/step-functions/latest/dg/connect-emr.html). It did not exist on
+# 2026-11-16 (read-only iam get-role: NoSuchEntity), so Terraform creates it instead of granting
+# the state machine iam:CreateServiceLinkedRole.
+resource "aws_iam_service_linked_role" "emr_cleanup" {
+  aws_service_name = "elasticmapreduce.amazonaws.com"
+  description      = "EMR cleanup (created for the ScholarChain bounded pipeline)"
+}
+
+# ------------------------------------------------------------------ EMR service role
+resource "aws_iam_role" "emr_service" {
+  name = "${var.name_prefix}-emr-service"
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Principal = { Service = "elasticmapreduce.amazonaws.com" }
+      Action    = "sts:AssumeRole"
+      Condition = { StringEquals = { "aws:SourceAccount" = var.account_id } }
+    }]
+  })
+}
+
+# AmazonEMRServicePolicy_v2 acts only on resources tagged
+# for-use-with-amazon-emr-managed-policies=true (the VPC, private subnets and EMR security groups
+# carry the tag; network module).
+resource "aws_iam_role_policy_attachment" "emr_service" {
+  role       = aws_iam_role.emr_service.name
+  policy_arn = "arn:${var.partition}:iam::aws:policy/service-role/AmazonEMRServicePolicy_v2"
+}
+
+# The v2 policy lets the service pass only a role named EMR_EC2_DefaultRole; this adds ours.
+resource "aws_iam_role_policy" "emr_service_pass" {
+  name = "pass-scholarchain-instance-role"
+  role = aws_iam_role.emr_service.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Sid       = "PassInstanceRoleToEc2"
+      Effect    = "Allow"
+      Action    = "iam:PassRole"
+      Resource  = aws_iam_role.emr_ec2.arn
+      Condition = { StringLike = { "iam:PassedToService" = "ec2.amazonaws.com*" } }
+    }]
+  })
+}
+
+# ------------------------------------------------------------------ EMR EC2 instance profile
+resource "aws_iam_role" "emr_ec2" {
+  name = "${var.name_prefix}-emr-ec2"
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Principal = { Service = "ec2.amazonaws.com" }
+      Action    = "sts:AssumeRole"
+    }]
+  })
+}
+
+resource "aws_iam_instance_profile" "emr_ec2" {
+  name = "${var.name_prefix}-emr-ec2"
+  role = aws_iam_role.emr_ec2.name
+}
+
+locals {
+  # Output prefixes: Hadoop and Spark write here (PutObject); nothing else is writable.
+  emr_out = [
+    "${var.artifact_bucket_arn}/bounded-run/*/out/",
+    "${var.curated_bucket_arn}/curated/hadoop/",
+    "${var.graph_bucket_arn}/graph/spark/",
+  ]
+  emr_rw = [for p in local.emr_out : "${p}*"]
+
+  # DeleteObject only on the objects the output committers and this project's rename steps remove
+  # (P12-R1-06), never on a finished output file, so no step can delete an earlier run:
+  #   */_temporary/*      FileOutputCommitter task and job attempt files. MapReduce and the RDD
+  #                       API (saveAsTextFile in LoaderExport) never use the EMRFS S3-optimized
+  #                       committer (https://docs.aws.amazon.com/emr/latest/ReleaseGuide/emr-spark-committer-reqs.html,
+  #                       "Occasions when EMRFS S3-optimized committer is not used"), so they
+  #                       commit by writing under _temporary/ and renaming (copy, then delete)
+  #   *_$folder$          EMRFS directory marker objects (the same page lists them among the
+  #                       objects a job writes); IAM reads a literal "$" unless it starts "${...}"
+  #                       (https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_variables.html)
+  #   */part-?????        saveAsTextFile part names that LoaderExport.renameParts renames to
+  #                       part-NNNNN<suffix> (modules/spark LoaderExport.scala:233-246)
+  #   */part-*-*-*-*-*-*  Spark part names with a UUID that Export.renameParts renames to
+  #                       part-NNNNN.cNNN... (modules/spark Export.scala:199-217)
+  # Final names (part-NNNNN.<ext>, part-r-NNNNN, _SUCCESS, _run-manifest.json, ...) match none of
+  # these. Not covered: .spark-staging* (dynamic partition overwrite only; Export writes with
+  # SaveMode.ErrorIfExists).
+  emr_delete = flatten([for p in local.emr_out : [
+    "${p}*/_temporary/*",
+    "${p}*_$folder$",
+    "${p}*/part-?????",
+    "${p}*/part-*-*-*-*-*-*",
+  ]])
+  emr_ro = [
+    "${var.artifact_bucket_arn}/bounded-run/*",
+    "${var.raw_bucket_arn}/raw/*",
+    "${var.curated_bucket_arn}/curated/entity-resolution/*",
+  ]
+}
+
+resource "aws_iam_role_policy" "emr_ec2" {
+  name = "bounded-pipeline-data"
+  role = aws_iam_role.emr_ec2.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      { Sid = "ReadInputs", Effect = "Allow", Action = "s3:GetObject", Resource = concat(local.emr_ro, local.emr_rw) },
+      {
+        Sid      = "WriteOutputs"
+        Effect   = "Allow"
+        Action   = ["s3:PutObject", "s3:AbortMultipartUpload", "s3:ListMultipartUploadParts"]
+        Resource = local.emr_rw
+      },
+      { Sid = "DeleteCommitterTemporaries", Effect = "Allow", Action = "s3:DeleteObject", Resource = local.emr_delete },
+      {
+        Sid       = "ListPipelinePrefixes"
+        Effect    = "Allow"
+        Action    = ["s3:ListBucket", "s3:ListBucketMultipartUploads"]
+        Resource  = [var.artifact_bucket_arn, var.raw_bucket_arn, var.curated_bucket_arn, var.graph_bucket_arn]
+        Condition = { StringLike = { "s3:prefix" = ["bounded-run/*", "raw/*", "curated/hadoop/*", "curated/entity-resolution/*", "graph/spark/*"] } }
+      },
+      { Sid = "WriteClusterLogs", Effect = "Allow", Action = "s3:PutObject", Resource = "${var.logs_bucket_arn}/logs/emr/*" },
+      {
+        # AWS-owned buckets an EMR 7.x private-subnet cluster reads and writes
+        # (https://docs.aws.amazon.com/emr/latest/ManagementGuide/private-subnet-iampolicy.html).
+        Sid    = "EmrAndAmazonLinuxRepositories"
+        Effect = "Allow"
+        Action = "s3:GetObject"
+        Resource = [
+          "arn:${var.partition}:s3:::repo.${var.region}.emr.amazonaws.com/*",
+          "arn:${var.partition}:s3:::al2023-repos-${var.region}-de612dc2/*",
+        ]
+      },
+      { Sid = "EmrSystemLogs", Effect = "Allow", Action = "s3:PutObject", Resource = "arn:${var.partition}:s3:::aws157-logs-prod/*" },
+      {
+        Sid       = "DescribeOwnCluster"
+        Effect    = "Allow"
+        Action    = ["elasticmapreduce:DescribeCluster", "elasticmapreduce:ListInstanceFleets", "elasticmapreduce:ListSteps", "elasticmapreduce:ListBootstrapActions"]
+        Resource  = "arn:${var.partition}:elasticmapreduce:${var.region}:${var.account_id}:cluster/*"
+        Condition = { StringEquals = { "elasticmapreduce:ResourceTag/ManagedBy" = "step-functions" } }
+      },
+      { Sid = "DescribeInstanceTags", Effect = "Allow", Action = ["ec2:DescribeTags", "ec2:DescribeInstances"], Resource = "*" },
+    ]
+  })
+}
+
+# ------------------------------------------------------------------ Step Functions role
+resource "aws_iam_role" "sfn" {
+  name = "${var.name_prefix}-pipeline-sfn"
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Principal = { Service = "states.amazonaws.com" }
+      Action    = "sts:AssumeRole"
+      Condition = { StringEquals = { "aws:SourceAccount" = var.account_id } }
+    }]
+  })
+}
+
+locals {
+  cluster_arns = "arn:${var.partition}:elasticmapreduce:${var.region}:${var.account_id}:cluster/*"
+}
+
+resource "aws_iam_role_policy" "sfn" {
+  name = "bounded-emr-pipeline"
+  role = aws_iam_role.sfn.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        # RunJobFlow has no resource-level permission; it is limited to requests that tag the
+        # cluster ManagedBy=step-functions.
+        Sid       = "CreateTaggedClusters"
+        Effect    = "Allow"
+        Action    = "elasticmapreduce:RunJobFlow"
+        Resource  = "*"
+        Condition = { StringEquals = { "elasticmapreduce:RequestTag/ManagedBy" = "step-functions" } }
+      },
+      {
+        Sid       = "TagOnCreate"
+        Effect    = "Allow"
+        Action    = "elasticmapreduce:AddTags"
+        Resource  = local.cluster_arns
+        Condition = { StringEquals = { "elasticmapreduce:RequestTag/ManagedBy" = "step-functions" } }
+      },
+      {
+        # Both actions support elasticmapreduce:ResourceTag/${TagKey} on the cluster resource
+        # (https://docs.aws.amazon.com/service-authorization/latest/reference/list_amazonelasticmapreduce.html),
+        # so the role can set the idle timeout or scaling of its own clusters only (P12-R1-08).
+        Sid       = "PoliciesOnOwnClusters"
+        Effect    = "Allow"
+        Action    = ["elasticmapreduce:PutAutoTerminationPolicy", "elasticmapreduce:PutManagedScalingPolicy"]
+        Resource  = local.cluster_arns
+        Condition = { StringEquals = { "elasticmapreduce:ResourceTag/ManagedBy" = "step-functions" } }
+      },
+      {
+        # Same actions during RunJobFlow, when the cluster's tags are still request tags (the
+        # TagOnCreate pattern above). Unverified live: if EMR authorizes them only against the
+        # resource tags, this statement never matches and adds nothing. A standalone Put*Policy
+        # call carries no request tags, so this statement cannot reach another cluster.
+        Sid       = "PoliciesOnCreate"
+        Effect    = "Allow"
+        Action    = ["elasticmapreduce:PutAutoTerminationPolicy", "elasticmapreduce:PutManagedScalingPolicy"]
+        Resource  = local.cluster_arns
+        Condition = { StringEquals = { "elasticmapreduce:RequestTag/ManagedBy" = "step-functions" } }
+      },
+      {
+        Sid    = "OperateOwnClusters"
+        Effect = "Allow"
+        Action = [
+          "elasticmapreduce:DescribeCluster", "elasticmapreduce:TerminateJobFlows",
+          "elasticmapreduce:AddJobFlowSteps", "elasticmapreduce:DescribeStep", "elasticmapreduce:CancelSteps",
+        ]
+        Resource  = local.cluster_arns
+        Condition = { StringEquals = { "elasticmapreduce:ResourceTag/ManagedBy" = "step-functions" } }
+      },
+      {
+        Sid       = "PassServiceRole"
+        Effect    = "Allow"
+        Action    = "iam:PassRole"
+        Resource  = aws_iam_role.emr_service.arn
+        Condition = { StringLike = { "iam:PassedToService" = "elasticmapreduce.amazonaws.com*" } }
+      },
+      {
+        Sid       = "PassInstanceRole"
+        Effect    = "Allow"
+        Action    = "iam:PassRole"
+        Resource  = aws_iam_role.emr_ec2.arn
+        Condition = { StringLike = { "iam:PassedToService" = ["elasticmapreduce.amazonaws.com*", "ec2.amazonaws.com*"] } }
+      },
+      {
+        # Log delivery actions for state machine logging have no resource-level permission.
+        Sid    = "StateMachineLogDelivery"
+        Effect = "Allow"
+        Action = [
+          "logs:CreateLogDelivery", "logs:GetLogDelivery", "logs:UpdateLogDelivery", "logs:DeleteLogDelivery",
+          "logs:ListLogDeliveries", "logs:PutResourcePolicy", "logs:DescribeResourcePolicies", "logs:DescribeLogGroups",
+        ]
+        Resource = "*"
+      },
+    ]
+  })
+}
+
+# ------------------------------------------------------------------ state machine
+#trivy:ignore:AVD-AWS-0017
+resource "aws_cloudwatch_log_group" "sfn" {
+  name              = "/aws/vendedlogs/states/${var.name_prefix}-bounded-pipeline"
+  retention_in_days = var.log_retention_days
+}
+
+locals {
+  poll_seconds  = 30
+  max_polls     = ceil(var.provision_timeout_seconds / local.poll_seconds)
+  hadoop_kill   = 60
+  spark_kill    = 120
+  step_margin   = 120
+  terminate_max = 600
+  execution_timeout = (
+    var.provision_timeout_seconds + var.hadoop_step_timeout_seconds + local.hadoop_kill +
+    var.spark_step_timeout_seconds + local.spark_kill + 2 * local.step_margin + local.terminate_max
+  )
+
+  node_jar = "/home/hadoop/scholarchain-hadoop-assembly.jar"
+  dtd_path = "/home/hadoop/dblp-2023-06-28.dtd"
+  s3_base  = "s3://${var.artifact_bucket_name}/"
+  input    = "$states.context.Execution.Input"
+
+  # Same constant step script as scripts/run-bounded-pipeline.sh (data passed as positional
+  # parameters, never interpolated into the script).
+  step_script = "set -euo pipefail; jar_uri=\"$1\"; node_jar=\"$2\"; shift 2; test ! -e \"$node_jar\"; aws s3 cp \"$jar_uri\" \"$node_jar\" --only-show-errors; exec hadoop jar \"$node_jar\" \"$@\""
+
+  hadoop_args_prefix = jsonencode([
+    "timeout", "--kill-after=${local.hadoop_kill}", tostring(var.hadoop_step_timeout_seconds),
+    "bash", "-c", local.step_script, "scholarchain-pipeline-driver",
+  ])
+  spark_args_prefix = jsonencode([
+    "timeout", "--kill-after=${local.spark_kill}", tostring(var.spark_step_timeout_seconds),
+    "spark-submit", "--deploy-mode", "client", "--class", "org.scholarchain.spark.SparkAnalyticsMain",
+  ])
+
+  cluster_tags = [for k, v in merge(var.required_tags, {
+    ManagedBy                                  = "step-functions"
+    Purpose                                    = "bounded-pipeline"
+    "for-use-with-amazon-emr-managed-policies" = "true"
+  }) : { Key = k, Value = v }]
+
+  fleet_type = { InstanceType = var.instance_type, WeightedCapacity = 1 }
+  fleets = concat(
+    [
+      { Name = "Primary", InstanceFleetType = "MASTER", TargetOnDemandCapacity = 1, InstanceTypeConfigs = [{ InstanceType = var.instance_type }] },
+      { Name = "Core", InstanceFleetType = "CORE", TargetOnDemandCapacity = var.core_nodes, InstanceTypeConfigs = [local.fleet_type] },
+    ],
+    var.spot_task_max_nodes > 0 ? [{
+      Name                = "SpotTask"
+      InstanceFleetType   = "TASK"
+      TargetSpotCapacity  = 0
+      InstanceTypeConfigs = [local.fleet_type]
+      # AllocationStrategy valid values are lowercase and hyphenated (P12-R1-11):
+      # https://docs.aws.amazon.com/emr/latest/APIReference/API_SpotProvisioningSpecification.html
+      LaunchSpecifications = {
+        SpotSpecification = { TimeoutDurationMinutes = 10, TimeoutAction = "TERMINATE_CLUSTER", AllocationStrategy = "price-capacity-optimized" }
+      }
+    }] : []
+  )
+
+  managed_scaling = var.spot_task_max_nodes > 0 ? {
+    ManagedScalingPolicy = {
+      ComputeLimits = {
+        UnitType                     = "InstanceFleetUnits"
+        MinimumCapacityUnits         = var.core_nodes
+        MaximumCapacityUnits         = var.core_nodes + var.spot_task_max_nodes
+        MaximumCoreCapacityUnits     = var.core_nodes
+        MaximumOnDemandCapacityUnits = var.core_nodes
+      }
+    }
+  } : {}
+
+  # Input contract (built and checked again by scripts/run-bounded-pipeline.sh --engine workflow):
+  #   snapshot [A-Za-z0-9._-]{1,64}; attempt integer 1..99; runHadoop, runSpark booleans (one true);
+  #   with runHadoop: hadoopJarKey (.jar), bootstrapKey, dtdKey under bounded-run/, hadoopArgs;
+  #   with runSpark: sparkJarKey (.jar) under bounded-run/, sparkArgs.
+  #   Keys are artifact-bucket keys; every segment is [A-Za-z0-9._=-]+ and never "." or "..";
+  #   args are arrays of at most 64 strings (argv data, never shell text).
+  validate = <<-EOT
+    {% (
+      $in := ${local.input};
+      $seg := function($k) { $type($k) = 'string' and $substring($k, 0, 12) = 'bounded-run/' and $count($split($k, '/')[$not($contains($, /^[A-Za-z0-9._=-]+$/)) or $ = '.' or $ = '..']) = 0 };
+      $args := function($a) { $type($a) = 'array' and $count($a) <= 64 and $count($a[$type($) != 'string']) = 0 };
+      $type($in.snapshot) = 'string' and $contains($in.snapshot, /^[A-Za-z0-9._-]{1,64}$/)
+      and $type($in.attempt) = 'number' and $in.attempt >= 1 and $in.attempt <= 99 and $in.attempt = $floor($in.attempt)
+      and $type($in.runHadoop) = 'boolean' and $type($in.runSpark) = 'boolean' and ($in.runHadoop or $in.runSpark)
+      and ($not($in.runHadoop) or ($seg($in.hadoopJarKey) and $substring($in.hadoopJarKey, -4) = '.jar' and $seg($in.bootstrapKey) and $seg($in.dtdKey) and $args($in.hadoopArgs)))
+      and ($not($in.runSpark) or ($seg($in.sparkJarKey) and $substring($in.sparkJarKey, -4) = '.jar' and $args($in.sparkArgs)))
+    ) %}
+  EOT
+
+  terminate_catch = [{ ErrorEquals = ["States.ALL"], Next = "TerminateAfterFailure", Assign = { Failure = "{% $states.errorOutput %}" } }]
+
+  definition = {
+    Comment        = "ScholarChain bounded EMR pipeline (Hadoop then Spark); always terminates its cluster"
+    QueryLanguage  = "JSONata"
+    TimeoutSeconds = local.execution_timeout
+    StartAt        = "Init"
+    States = {
+      Init = {
+        Type   = "Pass"
+        Assign = { ClusterId = "", Polls = 0, Failure = "" }
+        Next   = "Validate"
+      }
+      Validate = {
+        Type    = "Choice"
+        Choices = [{ Condition = trimspace(local.validate), Next = "CreateCluster" }]
+        Default = "InvalidInput"
+      }
+      InvalidInput = {
+        Type  = "Fail"
+        Error = "InvalidInput"
+        Cause = "The execution input does not match the bounded pipeline input contract; no cluster was created."
+      }
+      CreateCluster = {
+        Type           = "Task"
+        Resource       = "arn:${var.partition}:states:::elasticmapreduce:createCluster"
+        TimeoutSeconds = 120
+        Arguments = merge({
+          Name                  = "{% '${var.name_prefix}-' & ${local.input}.snapshot & '-a' & $string(${local.input}.attempt) %}"
+          ReleaseLabel          = var.emr_release
+          Applications          = [{ Name = "Hadoop" }, { Name = "Spark" }]
+          ServiceRole           = aws_iam_role.emr_service.name
+          JobFlowRole           = aws_iam_instance_profile.emr_ec2.name
+          LogUri                = "s3://${var.logs_bucket_name}/logs/emr/"
+          VisibleToAllUsers     = true
+          StepConcurrencyLevel  = 1
+          ScaleDownBehavior     = "TERMINATE_AT_TASK_COMPLETION"
+          AutoTerminationPolicy = { IdleTimeout = var.idle_timeout_seconds }
+          Tags                  = "{% $append(${jsonencode(local.cluster_tags)}, [{'Key': 'Snapshot', 'Value': ${local.input}.snapshot}, {'Key': 'Execution', 'Value': $states.context.Execution.Name}]) %}"
+          BootstrapActions      = "{% ${local.input}.runHadoop ? [{'Name': 'fetch-dtd', 'ScriptBootstrapAction': {'Path': '${local.s3_base}' & ${local.input}.bootstrapKey, 'Args': ['${local.s3_base}' & ${local.input}.dtdKey, '${local.dtd_path}']}}] : [] %}"
+          Instances = {
+            KeepJobFlowAliveWhenNoSteps   = true
+            TerminationProtected          = false
+            Ec2SubnetIds                  = var.private_subnet_ids
+            EmrManagedMasterSecurityGroup = var.emr_security_group_ids["primary"]
+            EmrManagedSlaveSecurityGroup  = var.emr_security_group_ids["core"]
+            ServiceAccessSecurityGroup    = var.emr_security_group_ids["service_access"]
+            InstanceFleets                = local.fleets
+          }
+        }, local.managed_scaling)
+        Assign = { ClusterId = "{% $states.result.ClusterId %}" }
+        Catch  = local.terminate_catch
+        Next   = "WaitForCluster"
+      }
+      WaitForCluster = {
+        Type    = "Wait"
+        Seconds = local.poll_seconds
+        Next    = "DescribeCluster"
+      }
+      DescribeCluster = {
+        Type           = "Task"
+        Resource       = "arn:${var.partition}:states:::aws-sdk:emr:describeCluster"
+        TimeoutSeconds = 60
+        Arguments      = { ClusterId = "{% $ClusterId %}" }
+        Retry          = [{ ErrorEquals = ["States.TaskFailed"], IntervalSeconds = 5, MaxAttempts = 3, BackoffRate = 2 }]
+        Assign         = { State = "{% $states.result.Cluster.Status.State %}", Polls = "{% $Polls + 1 %}" }
+        Catch          = local.terminate_catch
+        Next           = "ClusterReady"
+      }
+      ClusterReady = {
+        Type = "Choice"
+        Choices = [
+          { Condition = "{% $State = 'WAITING' %}", Next = "FirstStep" },
+          { Condition = "{% $State in ['TERMINATING', 'TERMINATED', 'TERMINATED_WITH_ERRORS'] %}", Next = "TerminateAfterFailure", Assign = { Failure = "{% 'cluster ended during provisioning: ' & $State %}" } },
+          { Condition = "{% $Polls >= ${local.max_polls} %}", Next = "TerminateAfterFailure", Assign = { Failure = "provisioning exceeded ${var.provision_timeout_seconds}s" } },
+        ]
+        Default = "WaitForCluster"
+      }
+      FirstStep = {
+        Type    = "Choice"
+        Choices = [{ Condition = "{% ${local.input}.runHadoop %}", Next = "HadoopStep" }]
+        Default = "SparkStep"
+      }
+      HadoopStep = {
+        Type           = "Task"
+        Resource       = "arn:${var.partition}:states:::elasticmapreduce:addStep.sync"
+        TimeoutSeconds = var.hadoop_step_timeout_seconds + local.hadoop_kill + local.step_margin
+        Arguments = {
+          ClusterId = "{% $ClusterId %}"
+          Step = {
+            Name            = "scholarchain-pipeline-driver"
+            ActionOnFailure = "TERMINATE_CLUSTER"
+            HadoopJarStep = {
+              Jar  = "command-runner.jar"
+              Args = "{% $append(${local.hadoop_args_prefix}, $append(['${local.s3_base}' & ${local.input}.hadoopJarKey, '${local.node_jar}', 'org.scholarchain.hadoop.PipelineDriver'], ${local.input}.hadoopArgs)) %}"
+            }
+          }
+        }
+        Catch = local.terminate_catch
+        Next  = "AfterHadoop"
+      }
+      AfterHadoop = {
+        Type    = "Choice"
+        Choices = [{ Condition = "{% ${local.input}.runSpark %}", Next = "SparkStep" }]
+        Default = "TerminateOnSuccess"
+      }
+      SparkStep = {
+        Type           = "Task"
+        Resource       = "arn:${var.partition}:states:::elasticmapreduce:addStep.sync"
+        TimeoutSeconds = var.spark_step_timeout_seconds + local.spark_kill + local.step_margin
+        Arguments = {
+          ClusterId = "{% $ClusterId %}"
+          Step = {
+            Name            = "scholarchain-spark-analytics"
+            ActionOnFailure = "TERMINATE_CLUSTER"
+            HadoopJarStep = {
+              Jar  = "command-runner.jar"
+              Args = "{% $append(${local.spark_args_prefix}, $append(['${local.s3_base}' & ${local.input}.sparkJarKey], ${local.input}.sparkArgs)) %}"
+            }
+          }
+        }
+        Catch = local.terminate_catch
+        Next  = "TerminateOnSuccess"
+      }
+      TerminateOnSuccess = {
+        Type           = "Task"
+        Resource       = "arn:${var.partition}:states:::elasticmapreduce:terminateCluster.sync"
+        TimeoutSeconds = local.terminate_max
+        Arguments      = { ClusterId = "{% $ClusterId %}" }
+        Retry          = [{ ErrorEquals = ["States.ALL"], IntervalSeconds = 10, MaxAttempts = 3, BackoffRate = 2 }]
+        Catch          = [{ ErrorEquals = ["States.ALL"], Next = "TerminationFailed" }]
+        Next           = "Succeeded"
+      }
+      Succeeded = {
+        Type   = "Succeed"
+        Output = "{% {'clusterId': $ClusterId, 'snapshot': ${local.input}.snapshot, 'attempt': ${local.input}.attempt, 'ranHadoop': ${local.input}.runHadoop, 'ranSpark': ${local.input}.runSpark, 'terminated': true} %}"
+      }
+      TerminateAfterFailure = {
+        Type    = "Choice"
+        Choices = [{ Condition = "{% $ClusterId != '' %}", Next = "TerminateCluster" }]
+        Default = "Failed"
+      }
+      TerminateCluster = {
+        Type           = "Task"
+        Resource       = "arn:${var.partition}:states:::elasticmapreduce:terminateCluster.sync"
+        TimeoutSeconds = local.terminate_max
+        Arguments      = { ClusterId = "{% $ClusterId %}" }
+        Retry          = [{ ErrorEquals = ["States.ALL"], IntervalSeconds = 10, MaxAttempts = 3, BackoffRate = 2 }]
+        Catch          = [{ ErrorEquals = ["States.ALL"], Next = "TerminationFailed" }]
+        Next           = "Failed"
+      }
+      TerminationFailed = {
+        Type  = "Fail"
+        Error = "ClusterTerminationFailed"
+        Cause = "{% 'terminate the cluster by hand and check it: ' & $ClusterId %}"
+      }
+      Failed = {
+        Type  = "Fail"
+        Error = "PipelineFailed"
+        Cause = "{% $string($Failure) %}"
+      }
+    }
+  }
+}
+
+resource "aws_sfn_state_machine" "pipeline" {
+  name       = "${var.name_prefix}-bounded-pipeline"
+  role_arn   = aws_iam_role.sfn.arn
+  type       = "STANDARD"
+  definition = jsonencode(local.definition)
+
+  logging_configuration {
+    log_destination        = "${aws_cloudwatch_log_group.sfn.arn}:*"
+    include_execution_data = false
+    level                  = "ERROR"
+  }
+
+  # X-Ray tracing off (cost); execution history and the error log cover failures.
+  tracing_configuration {
+    enabled = false
+  }
+
+  depends_on = [aws_iam_role_policy.sfn, aws_iam_service_linked_role.emr_cleanup, terraform_data.bounds]
+}
+
+output "state_machine_arn" { value = aws_sfn_state_machine.pipeline.arn }
+output "log_group_arn" { value = aws_cloudwatch_log_group.sfn.arn }
+output "emr_service_role_name" { value = aws_iam_role.emr_service.name }
+output "emr_instance_profile_name" { value = aws_iam_instance_profile.emr_ec2.name }
+output "emr_ec2_role_arn" { value = aws_iam_role.emr_ec2.arn }
+output "sfn_role_arn" { value = aws_iam_role.sfn.arn }
+output "emr_log_uri" { value = "s3://${var.logs_bucket_name}/logs/emr/" }
+output "artifact_prefix" { value = "s3://${var.artifact_bucket_name}/bounded-run/${var.environment}/" }
+output "emr_bounds" {
+  value = {
+    release                     = var.emr_release
+    instance_type               = var.instance_type
+    max_nodes                   = local.total_nodes
+    core_nodes                  = var.core_nodes
+    spot_task_max_nodes         = var.spot_task_max_nodes
+    idle_timeout_seconds        = var.idle_timeout_seconds
+    provision_timeout_seconds   = var.provision_timeout_seconds
+    hadoop_step_timeout_seconds = var.hadoop_step_timeout_seconds
+    spark_step_timeout_seconds  = var.spark_step_timeout_seconds
+    execution_timeout_seconds   = local.execution_timeout
+  }
+}

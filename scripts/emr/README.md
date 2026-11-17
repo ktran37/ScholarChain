@@ -51,6 +51,29 @@ provisioning and bootstrapping before the step starts, and anything a Terraform-
 
 Offline test (no AWS call): `bash scripts/emr/test-run-bounded-pipeline.sh`.
 
+## Workflow engine (Phase 12): `--engine workflow`
+
+`run-bounded-pipeline.sh --engine workflow --env course ...` starts ONE execution of the
+Terraform-defined Step Functions state machine (`infra/terraform/modules/workflow`) and polls it
+read-only. The state machine, not the client, creates the cluster in the private subnets, runs the
+Hadoop step and/or the Spark step (`--run-spark`, `--no-hadoop`, `--spark-jar-key`, `--spark-arg`)
+under the server-side `timeout`, bounds provisioning, and terminates the cluster on success,
+failure and timeout (Catch on every state, `TimeoutSeconds` on every task, EMR IdleTimeout as the
+backstop after a manual stop). Instance type, node bound and timeouts come from `terraform output
+emr_bounds`; the command line must match them, and `--max-minutes` must cover the execution worst
+case (at most 60 minutes, a Terraform precondition). The approval record also needs
+`engine: workflow`. This closes Phase 11 residual (a) (server-side wall-clock bound) and (e)
+(Spark under the same bounds) for the workflow path; the direct engine and `run-bounded-spark.sh`
+are unchanged and keep their client-side wall-clock bound.
+
+Before `start-execution` the script refuses inputs that the state machine's Validate state would
+reject after the start: `--attempt` outside 1..99, a `--snapshot` longer than 64 characters, more
+than 64 arguments, and a `.` segment in a jar key (P12-REPAIR-01). Offline test of the
+`--execute` path (start, polling, output checks) and of `--env course` / `m6g.xlarge` on the
+direct engine, with fake `aws` and `sleep`:
+`bash scripts/emr/test-run-bounded-pipeline-workflow.sh`. All script tests:
+`bash scripts/test/run-all.sh`.
+
 ## Spark step (Phase 6): `scripts/run-bounded-spark.sh`
 
 A sibling script, not a mode of `run-bounded-pipeline.sh`. It is dry-run by default (no AWS call) and

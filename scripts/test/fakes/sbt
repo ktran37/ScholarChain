@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Fake sbt for the offline script tests: never builds. `print services/assembly` prints the path of
+# a placeholder jar in $FAKE_DIR as its last line, like sbt prints the assembly path.
+set -euo pipefail
+: "${FAKE_DIR:?FAKE_DIR is not set}"
+printf '%s\n' "$*" >>"${FAKE_DIR}/sbt.log"
+[[ "$*" == *"print services/assembly"* ]] || { echo "fake sbt: unsupported $*" >&2; exit 64; }
+echo "placeholder" >"${FAKE_DIR}/services-assembly.jar"
+echo "[info] welcome to sbt (fake)"
+echo "${FAKE_DIR}/services-assembly.jar"

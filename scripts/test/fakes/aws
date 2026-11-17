@@ -1,0 +1,150 @@
+#!/usr/bin/env bash
+# Fake AWS CLI for the offline script tests (scripts/test/lib.sh). Never calls AWS, reads no
+# credential. Every call is appended to $FAKE_DIR/aws.log; answers come from files in $FAKE_DIR
+# (each optional):
+#   caller-arn            sts get-caller-identity --query Arn (default: an assumed ScholarChainReadOnly role)
+#   ecr-tags              one image tag per line that "exists" in ECR (docker push adds to it)
+#   live-task-definition  ecs describe-services ... services[0].taskDefinition
+#   live-image            ecs describe-task-definition ... image
+#   running-tasks-<fam>   ecs list-tasks --family <fam> (task ARNs)
+#   running-executions    stepfunctions list-executions --status-filter RUNNING (execution ARNs; each
+#                         call returns those of its --state-machine-arn)
+#   exec-statuses         stepfunctions describe-execution --query status, one line per poll (last repeats)
+#   exec-detail.json      stepfunctions describe-execution (no --query): extra fields (output, error,
+#                         cause) merged over {status: <last status>, output: "{}"}
+#   started-names         stepfunctions start-execution names already used; with
+#                         FAKE_SFN_UNIQUE_NAMES=1 a reused name fails with ExecutionAlreadyExists,
+#                         as a closed Standard execution's name does
+#   active-clusters       emr list-clusters --active
+#   cluster-project-<id>  emr describe-cluster ... Project tag value
+#   missing-keys          s3api head-object keys that do not exist
+#   existing-count        s3api list-objects-v2 --max-keys 1 count (default 0)
+#   run-prefixes          s3api list-objects-v2 --delimiter / common prefixes
+#   manifest.json         content written by s3 cp
+#   secret-string         secretsmanager get-secret-value --query SecretString (absent: not found).
+#                         The value is printed on stdout only, as the real CLI does; it is never
+#                         in the argv that this fake logs.
+# $FAKE_AWS_FAIL="<service> <operation>" makes that call fail (exit 255, like a denied call).
+# Unknown calls exit 99.
+# A leading global `--profile <name>` (the deployment-role profile, P12-R2-01) is logged with the
+# call and then removed, as the real CLI accepts it anywhere.
+set -euo pipefail
+: "${FAKE_DIR:?FAKE_DIR is not set}"
+printf '%s\n' "$*" >>"${FAKE_DIR}/aws.log"
+printf 'aws %s\n' "$*" >>"${FAKE_DIR}/events.log" # shared with the docker and terraform fakes, for ordering
+if [[ "${1:-}" == "--profile" ]]; then
+  shift 2
+fi
+if [[ -n "${FAKE_AWS_FAIL:-}" && "${1:-} ${2:-}" == "$FAKE_AWS_FAIL" ]]; then
+  echo "An error occurred (AccessDeniedException) (fake)" >&2
+  exit 255
+fi
+
+file() { cat "${FAKE_DIR}/$1" 2>/dev/null || true; }
+arg() { # arg <flag> <args...>: the value after <flag>
+  local want="$1"
+  shift
+  while (($# > 0)); do
+    if [[ "$1" == "$want" ]]; then
+      printf '%s' "${2:-}"
+      return 0
+    fi
+    shift
+  done
+  return 0
+}
+
+case "${1:-} ${2:-}" in
+  "sts get-caller-identity")
+    if [[ -f "${FAKE_DIR}/caller-arn" ]]; then file caller-arn; else echo "arn:aws:sts::111122223333:assumed-role/ScholarChainReadOnly/test-session"; fi
+    ;;
+  "ecr describe-images")
+    tag="$(arg --image-ids "$@")"
+    tag="${tag#imageTag=}"
+    grep -qxF "$tag" "${FAKE_DIR}/ecr-tags" 2>/dev/null || {
+      echo "An error occurred (ImageNotFoundException) (fake)" >&2
+      exit 254
+    }
+    printf 'sha256:%s\n' "$(printf '%s' "$tag" | shasum -a 256 | cut -c1-64)"
+    ;;
+  "ecr get-login-password") echo "fake-ecr-login" ;;
+  "secretsmanager get-secret-value")
+    [[ -f "${FAKE_DIR}/secret-string" ]] || {
+      echo "An error occurred (ResourceNotFoundException) (fake)" >&2
+      exit 254
+    }
+    cat "${FAKE_DIR}/secret-string"
+    ;;
+  "ecs wait") exit "${FAKE_ECS_WAIT_RC:-0}" ;;
+  "ecs describe-services") file live-task-definition ;;
+  "ecs describe-task-definition") file live-image ;;
+  "ecs list-tasks")
+    fam="$(arg --family "$@")"
+    if [[ -n "$fam" ]]; then file "running-tasks-${fam}"; else echo "arn:aws:ecs:us-east-1:111122223333:task/scholarchain-course/0123456789abcdef"; fi
+    ;;
+  "ecs describe-tasks")
+    echo "" # deploy.sh: no task runs another task definition
+    ;;
+  "stepfunctions list-executions") # only the listed state machine's executions
+    sm="$(arg --state-machine-arn "$@")"
+    file running-executions | { grep -F ":execution:${sm##*:}:" || true; }
+    ;;
+  "stepfunctions start-execution")
+    name="$(arg --name "$@")"
+    if [[ "${FAKE_SFN_UNIQUE_NAMES:-0}" == 1 ]] && grep -qxF "$name" "${FAKE_DIR}/started-names" 2>/dev/null; then
+      echo "An error occurred (ExecutionAlreadyExists) when calling the StartExecution operation: Execution Already Exists (fake)" >&2
+      exit 254
+    fi
+    printf '%s\n' "$name" >>"${FAKE_DIR}/started-names"
+    input="$(arg --input "$@")"
+    cp "${input#file://}" "${FAKE_DIR}/start-input.json"
+    sm="$(arg --state-machine-arn "$@")"
+    echo "${sm/:stateMachine:/:execution:}:${name}"
+    ;;
+  "stepfunctions describe-execution")
+    statuses="${FAKE_DIR}/exec-statuses"
+    [[ -f "$statuses" ]] || printf 'SUCCEEDED\n' >"$statuses"
+    if [[ "$(arg --query "$@")" == "status" ]]; then
+      n="$(cat "${FAKE_DIR}/exec-poll" 2>/dev/null || echo 0)"
+      total="$(grep -c . "$statuses")"
+      idx=$((n < total ? n + 1 : total))
+      echo $((n + 1)) >"${FAKE_DIR}/exec-poll"
+      sed -n "${idx}p" "$statuses"
+    else
+      extra='{}'
+      [[ ! -f "${FAKE_DIR}/exec-detail.json" ]] || extra="$(cat "${FAKE_DIR}/exec-detail.json")"
+      jq -n --arg s "$(tail -n 1 "$statuses")" --argjson x "$extra" '{status: $s, output: "{}"} + $x'
+    fi
+    ;;
+  "emr list-clusters") file active-clusters ;;
+  "emr describe-cluster") file "cluster-project-$(arg --cluster-id "$@")" ;;
+  "s3api head-object")
+    key="$(arg --key "$@")"
+    if grep -qxF "$key" "${FAKE_DIR}/missing-keys" 2>/dev/null; then
+      echo "An error occurred (404) when calling the HeadObject operation: Not Found (fake)" >&2
+      exit 254
+    fi
+    echo '{}'
+    ;;
+  "s3api list-objects-v2")
+    if [[ " $* " == *" --delimiter "* ]]; then file run-prefixes; else
+      if [[ -f "${FAKE_DIR}/existing-count" ]]; then file existing-count; else echo 0; fi
+    fi
+    ;;
+  "s3 cp")
+    shift 2
+    pos=()
+    while (($# > 0)); do
+      case "$1" in
+        --region) shift 2 ;;
+        --*) shift ;;
+        *) pos+=("$1"); shift ;;
+      esac
+    done
+    file manifest.json >"${pos[1]}"
+    ;;
+  *)
+    echo "fake aws: unexpected call: $*" >&2
+    exit 99
+    ;;
+esac

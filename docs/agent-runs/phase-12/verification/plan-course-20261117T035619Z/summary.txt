@@ -1,0 +1,10 @@
+raw tfplan sha256 (not committed): c5acf9b8810b12a710adf1b215d9e05a95b5efb8edb3b8ba764c5887dfde6c24
+source HEAD 4abe3a4 + dirty tree (review evidence only, not approvable)
+summary: Plan: 2 to import, 234 to add, 0 to change, 0 to destroy.
+actions create: 234
+actions no-op: 2
+actions read: 12
+import module.foundation.aws_iam_role.readonly actions=no-op id=ScholarChainReadOnly
+import module.foundation.aws_iam_role_policy_attachment.readonly actions=no-op id=ScholarChainReadOnly/arn:aws:iam::aws:policy/ReadOnlyAccess
+
+Redaction (orchestrator, revised after code-reviewer P12-R2-08): the project account ID -> <account> (perl, 28 occurrences); the public us-east-1 ELB service account 127311923021 is kept (it is AWS's, not the project's); the role unique ID (AROA...) -> <role-unique-id>.

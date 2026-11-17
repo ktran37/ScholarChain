@@ -1,0 +1,92 @@
+== terraform fmt -check -recursive
+exit=0
+== terraform validate
+Success! The configuration is valid.
+
+exit=0
+== bash -n
+bash: scripts/cleanup.sh
+scripts/deploy.sh
+scripts/emr/fetch-dtd.sh
+scripts/emr/test-run-bounded-pipeline.sh
+scripts/emr/test-run-bounded-spark.sh
+scripts/emr/test-timeout-cleanup.sh
+scripts/lib/common.sh
+scripts/plan.sh
+scripts/rollback.sh
+scripts/run-bounded-pipeline.sh
+scripts/run-bounded-spark.sh
+scripts/smoke-test.sh: No such file or directory
+FAIL scripts/cleanup.sh
+scripts/deploy.sh
+scripts/emr/fetch-dtd.sh
+scripts/emr/test-run-bounded-pipeline.sh
+scripts/emr/test-run-bounded-spark.sh
+scripts/emr/test-timeout-cleanup.sh
+scripts/lib/common.sh
+scripts/plan.sh
+scripts/rollback.sh
+scripts/run-bounded-pipeline.sh
+scripts/run-bounded-spark.sh
+scripts/smoke-test.sh
+bash-n files:       12
+== shellcheck -x
+scripts/cleanup.sh
+scripts/deploy.sh
+scripts/emr/fetch-dtd.sh
+scripts/emr/test-run-bounded-pipeline.sh
+scripts/emr/test-run-bounded-spark.sh
+scripts/emr/test-timeout-cleanup.sh
+scripts/lib/common.sh
+scripts/plan.sh
+scripts/rollback.sh
+scripts/run-bounded-pipeline.sh
+scripts/run-bounded-spark.sh
+scripts/smoke-test.sh: scripts/cleanup.sh
+scripts/deploy.sh
+scripts/emr/fetch-dtd.sh
+scripts/emr/test-run-bounded-pipeline.sh
+scripts/emr/test-run-bounded-spark.sh
+scripts/emr/test-timeout-cleanup.sh
+scripts/lib/common.sh
+scripts/plan.sh
+scripts/rollback.sh
+scripts/run-bounded-pipeline.sh
+scripts/run-bounded-spark.sh
+scripts/smoke-test.sh: openBinaryFile: does not exist (No such file or directory)
+exit=2
+== trivy config
+│ envs/course                │ terraform │         0         │
+├────────────────────────────┼───────────┼───────────────────┤
+│ modules/data-lake/main.tf  │ terraform │         0         │
+├────────────────────────────┼───────────┼───────────────────┤
+│ modules/dynamodb/main.tf   │ terraform │         0         │
+├────────────────────────────┼───────────┼───────────────────┤
+│ modules/foundation/main.tf │ terraform │         0         │
+├────────────────────────────┼───────────┼───────────────────┤
+│ modules/identity/main.tf   │ terraform │         0         │
+├────────────────────────────┼───────────┼───────────────────┤
+│ modules/neptune/main.tf    │ terraform │         0         │
+├────────────────────────────┼───────────┼───────────────────┤
+│ modules/runtime/main.tf    │ terraform │         0         │
+├────────────────────────────┼───────────┼───────────────────┤
+│ modules/workflow/main.tf   │ terraform │         0         │
+└────────────────────────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+exit=
+== scripts/emr/test-run-bounded-pipeline.sh
+ok - unknown engine refused
+ok - state machine step script equals STEP_SCRIPT; its Hadoop step starts with timeout --kill-after
+PASS: 36 checks (server-side step timeout and idle auto-termination are planned, built and verified; no AWS call)
+exit=
+== scripts/emr/test-run-bounded-spark.sh
+ok - manifest run id mismatch refused
+ok - existing local evidence file is never replaced
+PASS: 58 checks; no AWS CLI call was made
+exit=
+== scripts/emr/test-timeout-cleanup.sh
+PASS: failed waiter retries cleanup without claiming termination; successful waiter confirms termination
+exit=

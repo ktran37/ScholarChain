@@ -1,0 +1,25 @@
+== terraform fmt -check -recursive
+exit=0
+== terraform validate
+Success! The configuration is valid.
+
+exit=0
+== bash -n (28 files)
+exit=0
+== shellcheck -x (28 files)
+exit=0
+== trivy config --exit-code 1
+exit=0
+== scripts/test/run-all.sh
+PASS test-cleanup: PASS: 17 checks (scripts/cleanup.sh; offline, fakes only)
+PASS test-common: PASS: 38 checks (scripts/lib/common.sh; offline, fakes only)
+PASS test-deploy: PASS: 30 checks (scripts/deploy.sh; offline, fakes only)
+PASS test-plan: PASS: 17 checks (scripts/plan.sh; offline, fakes only)
+PASS test-rollback: PASS: 15 checks (scripts/rollback.sh; offline, fakes only)
+PASS test-smoke-test: PASS: 24 checks (scripts/smoke-test.sh; offline, fakes only)
+PASS test-run-bounded-pipeline-workflow: PASS: 29 checks (run-bounded-pipeline.sh workflow --execute and direct widening; offline, fakes only)
+PASS test-run-bounded-pipeline: PASS: 36 checks (server-side step timeout and idle auto-termination are planned, built and verified; no AWS call)
+PASS test-run-bounded-spark: PASS: 58 checks; no AWS CLI call was made
+PASS test-timeout-cleanup: PASS: failed waiter retries cleanup without claiming termination; successful waiter confirms termination
+script test files failed: 0 (logs in target/p12-repair-01-rerun/tests)
+exit=0
