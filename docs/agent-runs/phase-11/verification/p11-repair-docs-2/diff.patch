@@ -1,0 +1,505 @@
+diff --git a/docs/entity-resolution.md b/docs/entity-resolution.md
+index a2dc3eb..aacac25 100644
+--- a/docs/entity-resolution.md
++++ b/docs/entity-resolution.md
+@@ -5,9 +5,12 @@ yet, so this document states no precision, recall, F1 or accuracy, and nothing h
+ below are run counts, not correctness measures. Every statement cites the file it comes from (paths relative to
+ the repository root).
+ 
+-Versions described (current, checked against the code on 2026-11-07): resolver `er-resolve/9`
+-(`Resolver.CodeVersion`, `run/Resolver.scala:98`), run manifest `resolution-manifest-v2` (`Resolver.ManifestSchema`,
+-`run/Resolver.scala:99`), `id-rules/2`, `norm/1`, `features/1`, policies `researcher-identity-policy/2` and
++Versions described (current, checked against the code on 2026-11-07; the resolver version, the run manifest
++line and the canonical-link schema re-checked against the code on 2026-11-15 for Phase 11): resolver `er-resolve/10`
++(`Resolver.CodeVersion`, `run/Resolver.scala:109`; `er-resolve/9` until Phase 11 repair P11-REPAIR-07, section 6a),
++run manifest `resolution-manifest-v2` (`Resolver.ManifestSchema`, `run/Resolver.scala:110`), canonical link
++`canonical-link-v2` (`SchemaVersions.CanonicalLink`, `core/SchemaVersions.scala` lines 71-72; `canonical-link-v1`
++stays readable), `id-rules/2`, `norm/1`, `features/1`, policies `researcher-identity-policy/2` and
+ `work-policy/2`, evaluation `er-evaluation/5` (`EvaluationTool.Version`, `review/Evaluation.scala:52`),
+ `er-candidate-recall/5` (`CandidateRecallTool.Version`, `review/CandidateRecallTool.scala:45`; P5-WO-30 all-source change, module README "Version bumps"),
+ `entity-work-grouped-split/6` (`review/Split.scala` line 64, `SplitDesign.Version`), `labeling-batch/1`, `phase4-intake/2`
+@@ -16,7 +19,9 @@ Versions described (current, checked against the code on 2026-11-07): resolver `
+ (section 10.1). Figures from `er-resolve/3` to `er-resolve/8`, `resolution-manifest-v1`, `er-evaluation/4` and
+ earlier, `er-candidate-recall/4` and earlier, `phase4-intake/1`, and `entity-work-grouped-split/5` (still readable, no longer current) and `entity-work-grouped-split/4` and earlier are
+ marked SUPERSEDED where they are still quoted; do not use them. The run figures in sections 9 and 9b are for
+-`er-resolve/7` unless a sentence says `er-resolve/9`; the `er-resolve/9` replays are in section 11.
++`er-resolve/7` unless a sentence says `er-resolve/9`; the `er-resolve/9` replays are in section 11. No run under the
++current `er-resolve/10` was replayed by `documentation-engineer` (section 6a), so no run figure in this document is an
++`er-resolve/10` figure.
+ 
+ Evidence labels used below:
+ 
+@@ -45,6 +50,13 @@ changes", "Round 15 decisions", "Reviewer name rules", "Round 15 changes"). The
+ `TEST-ONLY` synthetic fixtures generated into temporary directories; it has never run on human labels. **No human
+ label exists, no metric exists, real-model metrics are NOT RUN, and no recall or quality claim is made.**
+ 
++The update of 2026-11-15 (Phase 11 work order P11-REPAIR-DOCS-2, `documentation-engineer`) adds `er-resolve/10`,
++`canonical-link-v2` and the cluster rejected-pair flag (review finding P11-R1-12; section 6a, section 9 outputs, the
++canonical-link contract, section 12). Sources: the code in `modules/core` and `modules/entity-resolution`, the
++module README ("Cluster rejected-pair flag"), `docs/agent-runs/phase-11/agent-reports/p11-repair-04-domain-engineer-report.md`,
++`docs/agent-runs/phase-11/agent-reports/p11-repair-07-entity-resolution-engineer-report.md` and
++`docs/agent-runs/phase-11/run-status.md` ("Human decisions in the repair loop"). No sbt command was run for it.
++
+ ## 1. Purpose and the two separate tasks
+ 
+ Entity resolution decides which records refer to the same real-world entity. There are two tasks, each
+@@ -282,8 +294,11 @@ README records these rules as unchanged in `er-resolve/3` to `er-resolve/7`; the
+ pair-level, see sections 2a, 5.1 and 9, and the clusterer was not re-read against them here), "Canonical ID stability
+ policy", "Review decisions of 2026-11-06"; repair report F2, F3, F9, F10, F11.
+ 
+-Resolver code version is `er-resolve/9` (`run/Resolver.scala`, `CodeVersion`, line 98; version history in the module
+-README). `er-resolve/9` was bumped from `er-resolve/8` for the same-record identifier rule (section 2a): the module
++Resolver code version is `er-resolve/10` (`run/Resolver.scala`, `CodeVersion`, line 109; version history in the module
++README). `er-resolve/10` was bumped from `er-resolve/9` in Phase 11 for the cluster rejected-pair flag (section 6a):
++the clusterer and every decision outcome are unchanged, but the link bytes and the manifest counters differ, so the
++run ID and `ruleVersion` differ (`run/Resolver.scala` lines 102-108; the change does not touch `cluster/Clusterer.scala`,
++P11-REPAIR-07 report). The rules in this section therefore apply unchanged under `er-resolve/10`. `er-resolve/9` was bumped from `er-resolve/8` for the same-record identifier rule (section 2a): the module
+ README states that a run made with `er-resolve/8` decides those pairs differently. `er-resolve/8` was bumped from
+ `er-resolve/7` for the `GUARD_<class>` reason code on held in-band cross-script decisions (round 12, module README
+ "Round 12 changes"). `er-resolve/7` was bumped from `er-resolve/6` because persisted bytes and guard behaviour changed (section 5.1);
+@@ -335,6 +350,93 @@ lower-sorting member joins, and every `cl-v1` link ID of the cluster changes wit
+ stable across runs; persist member IDs (mention and source-record work IDs) instead. The link provenance
+ counter `canonicalBasisExternalId` (1/0) and the manifest key `canonicalIdPolicy` say which applies.
+ 
++## 6a. Cluster rejected-pair flag (`er-resolve/10`, Phase 11)
++
++Sources: review finding P11-R1-12 (MINOR, `docs/agent-runs/phase-11/reviews/round-01-p11-wo-03-code-reviewer.md`);
++the human decision in `docs/agent-runs/phase-11/run-status.md`, "Human decisions in the repair loop"; the reports
++`docs/agent-runs/phase-11/agent-reports/p11-repair-04-domain-engineer-report.md` (core contract, PART 2) and
++`docs/agent-runs/phase-11/agent-reports/p11-repair-07-entity-resolution-engineer-report.md` (resolver); the module
++README, "Cluster rejected-pair flag"; and the code cited below (code reading, working tree of 2026-11-15, not run by
++`documentation-engineer`).
++
++**Finding.** A cluster is formed transitively through ACCEPTED decisions. The reviewer's input: A~B ACCEPTED, B~C
++ACCEPTED, A~C REJECTED, all by score. Under `er-resolve/9` A and C ended in one cluster, every member got
++`LinkStatus.LINKED`, and the link records carried no uncertainty; only the review queue signalled it (P11-R1-12).
++
++**Human decision.** For P11-R1-12 the human selected "Flag it (Recommended)": entity-resolution-engineer marks the
++links of a cluster that contains a score-rejected pair as uncertain, without changing clustering; domain-engineer
++adds the core field first (`run-status.md`, "Human decisions in the repair loop", recorded there under 2026-11-16).
++
++**Core contract, `canonical-link-v2` (P11-REPAIR-04, domain-engineer).** `CanonicalLink` gains a last parameter
++`uncertainty: Vector[LinkUncertainty] = Vector.empty` (`core/ResolutionModel.scala` line 467), with
++`LinkUncertainty(reason, decisionIds)` (line 90) and the single reason `LinkUncertaintyReason.CLUSTER_CONTAINS_REJECTED_PAIR`
++(lines 67-76). The schema version is `canonical-link-v2`; `canonical-link-v1` stays readable
++(`core/SchemaVersions.scala` lines 66-72, an "additive, read-compatible bump"). The contract rules are in the
++canonical-link contract below (section 9).
++
++**What the resolver does (`er-resolve/10`, P11-REPAIR-07).** `Resolver.rejectedInCluster` (`run/Resolver.scala` lines
++418-432) collects, per cluster, the REJECTED decisions whose two endpoints are in that cluster (distinct, ascending).
++Every LINKED link of such a cluster carries one entry `LinkUncertainty(CLUSTER_CONTAINS_REJECTED_PAIR, <those
++decision IDs>)`, the same entry on every link of the cluster, and those IDs are removed from the link's `decisionIds`
++(lines 668-703). The member's other decisions stay in `decisionIds`, including REJECTED decisions with a member
++outside the cluster. SINGLETON, UNRESOLVED and CONFLICTED links are never flagged (lines 685-687). The run fails if the
++number of flagged links differs from the number of members of flagged clusters (lines 732-736).
++
++**Clustering is unchanged.** The clusterer does not split the cluster and no decision outcome changes; the pair stays a
++`CLUSTER_NEGATIVE_EDGE` review item, as before (`run/Resolver.scala` lines 625-628; P11-REPAIR-07 report AFTER).
++
++**Which decision paths can produce the flag** (P11-REPAIR-07 report "DECISION PATHS"; `run/Resolver.scala` lines
++403-417; module README, "Cluster rejected-pair flag"):
++
++| Path | Flag possible? | Why | Evidence |
++|---|---|---|---|
++| `RI-D1`, `RI-D2`, `RI-D4` (hard rules) | No | They are cannot-links (`HardRejectRules`, `run/Resolver.scala` line 403; `RI-D1` is also a same-record refusal), so their pair never shares a cluster (section 6 (b)) | `RI-D2` case tested ("a hard-rule rejection (RI-D2) is a cannot-link") |
++| `EXACT_IDENTIFIER` | No | It never rejects; an identifier disagreement is `CONFLICT` | code reading |
++| Guarded cross-script pair | No | It is UNRESOLVED, not REJECTED (section 5.1) | code reading |
++| PROBABILISTIC rejection, either task | Yes | score at or below the reject threshold | tested |
++| `LLM_ADJUDICATED` rejection (verdict REJECT), either task | Yes | a model verdict is not a cannot-link | code reading only (report RISKS) |
++| WORK `WK-D2` (unrelated titles, `DETERMINISTIC_BIBLIOGRAPHIC` path) | Yes | `WK-D2` is not in `HardRejectRules` | tested ("WORK: a WK-D2 rejection (not a cannot-link) inside a cluster is flagged too") |
++
++**WK-D2 correction.** The finding and the human's wording speak of a score-rejected pair. Not every in-cluster
++rejection is a score rejection: a WORK `WK-D2` rejection is a deterministic rule rejection and is flagged too, because
++the code flags every REJECTED decision inside a cluster, whatever its path (P11-REPAIR-07 report "Correction to the
++work order's premise"). Whether `WK-D2` should become a WORK cannot-link is left to the human (report MANUAL ACTION
++REQUIRED). The module owner also states that a triangle whose three decisions are all PROBABILISTIC is not expected
++under the current hand-set weights (an accept needs a feature mean of about 0.92 or more, a reject about 0.22 or less);
++this is the owner's reasoning, not a measurement. The tested researcher case is A~B by ORCID, B~C PROBABILISTIC
++ACCEPTED, A~C PROBABILISTIC REJECTED.
++
++**Counters and manifest block.** Per task, in `TaskCounters` (`run/Resolver.scala` lines 44-46) and in the manifest
++`counters` (lines 914-916): `clustersWithRejectedPair`, `linksFlaggedRejectedPair` (equal to the members of those
++clusters) and `rejectedDecisionsInCluster`. The manifest block `linkUncertainty` (lines 1065-1075) holds `reason`,
++`linkSchema` (`SchemaVersions.CanonicalLink.current`, so `canonical-link-v2`), `definition` and `counters`.
++
++**Tests and run evidence (AGENT-RAN; the orchestrator read the logs).** `ClusterRejectedPairFlagSpec`
++(`modules/entity-resolution/src/test/scala/org/scholarchain/entityresolution/ClusterRejectedPairFlagSpec.scala`,
++10 tests; the report says 9, the file and the gate log say 10): before the fix "Failed: Total 54, Failed 9, Errors 0,
++Passed 45" (`docs/agent-runs/phase-11/verification/p11-repair-07/before.log` line 140); in the repair gate the spec
++ran 10 with 0 failed (`gate.log` line 365), entityResolution "Passed: Total 692, Failed 0, Errors 0, Passed 691,
++Skipped 1" (line 1088), sparkAnalytics 88/0 (line 1131), the adversarial subset "Passed: Total 717, Failed 0" (line
++1218) and `GATE_EXIT=0` (line 1220). Core contract tests: `CanonicalLinkUncertaintySpec` 11 tests, 0 failed
++(`docs/agent-runs/phase-11/verification/p11-repair-04/gate.log` line 8). `documentation-engineer` ran no sbt command
++for this section.
++
++**Phase 5 item U2.** The Phase 5 draft `docs/agent-runs/phase-05/drafts/human-actions/PREPARED-unresolved-decisions.md`
++(U2, "Bridge-cluster characterization") recommended "flag the cluster for review, rather than changing the
++clustering"; it was left open at the Phase 5 gate (`run-status.md`, P11-R1-12 decision). The human's Phase 11
++decision implements that recommendation for clusters that contain a REJECTED pair. Limit: U2's quoted state has an
++A-C edge that is "guarded UNRESOLVED", not REJECTED, and the flag counts REJECTED decisions only
++(`rejectedInCluster`, `run/Resolver.scala` line 423), so a cluster whose only in-cluster negative edge is UNRESOLVED
++carries no uncertainty entry. Whether U2 is closed is for the human (P11-REPAIR-07 report, MANUAL ACTION REQUIRED).
++
++**Not done (recorded).** Nothing downstream reads `uncertainty` yet: Spark treats LINKED as certain, and rag and
++services do not surface it (P11-REPAIR-04 report "FOR SPARK-ENGINEER"; P11-REPAIR-07 report RISKS); the Spark side
++is routed as P11-REPAIR-09 (`run-status.md`). Older reader binaries refuse v2 records (unknown keys are refused),
++so writer and reader must be deployed together (P11-REPAIR-04 report RISKS). Run IDs change for every input
++resolved under `er-resolve/9`; stored `er-resolve/9`, `canonical-link-v1` fixtures stay readable but are historical
++(P11-REPAIR-07 report RISKS). The `code-reviewer` re-review of P11-R1-12 is the next gate; no review verdict on this
++change is recorded here.
++
+ ## 7. H2: CJK name blocking keys and their limits
+ 
+ Key policy `name-keys-cjk/1`. The pure reference is `.../blocking/CjkNameKeys.scala`; the Hadoop blocking job
+@@ -392,10 +494,10 @@ Run directory `modules/entity-resolution/resolution-output/run-<runId>/` by defa
+ | Path | Content |
+ |---|---|
+ | `decisions/task=T/outcome=O/decisions.jsonl` | core `resolution-decision-v1`, sorted by (leftId, rightId); all 8 task/outcome files always exist |
+-| `links/task=T/canonical-links.jsonl` | core `canonical-link-v1`, one per endpoint |
++| `links/task=T/canonical-links.jsonl` | core `canonical-link-v2` (written since `er-resolve/10`; `canonical-link-v1` files stay readable), one per endpoint; a LINKED link may carry `uncertainty` `CLUSTER_CONTAINS_REJECTED_PAIR` (section 6a) |
+ | `review/resolution-review-queue.jsonl` | `resolution-review-v1` items (unresolved, conflicts, chain conflicts, evidence disagreements, LLM-decided, size-refused); label fields empty |
+ | `invalid/invalid-input.jsonl`, `overflow/overflow-input.jsonl`, `adjudication/adjudications.jsonl` | non-decided input lines with reason codes; LLM calls |
+-| `manifest.json` | versions, policy hashes, input sha256, counters, invariants, output sha256, known limits |
++| `manifest.json` | versions, policy hashes, input sha256, counters, invariants, output sha256, known limits; since `er-resolve/10` the `linkUncertainty` block and three flag counters per task (section 6a) |
+ 
+ Decision fields are defined by `ResolutionDecision` in `ResolutionModel.scala` (`decisionId`, `task`,
+ `leftId < rightId`, `path`, `outcome`, `score`, `thresholds`, `evidence`, `rulesFired`, `reasonCodes`,
+@@ -411,7 +513,10 @@ Exit codes: 0 ok, 1 processing error, 2 usage error. Replay is idempotent: the s
+ give the same run directory and byte-identical files; an existing run directory with different content is
+ never overwritten.
+ 
+-**Current code, `er-resolve/9` (REPLAYED by `documentation-engineer`, 2026-11-07).** `ResolveCli --out-dir <scratch>`
++**`er-resolve/9` (REPLAYED by `documentation-engineer`, 2026-11-07; the current code until Phase 11, SUPERSEDED as the
++current version by `er-resolve/10`, section 6a).** No `er-resolve/10` run of this queue is recorded: the module owner
++states that clustering and every decision outcome are unchanged by `er-resolve/10` (AGENT-RAN, P11-REPAIR-07 report),
++but the run id, link bytes and manifest hash differ and were not replayed. `ResolveCli --out-dir <scratch>`
+ run twice into two fresh scratchpad directories, exit 0 each, `diff -r` of the two output directories identical (15
+ files each). Run `run-d5b096f6e1416874d9a46f7484cbf73f`, manifest
+ `sha256:fa6bcd870218f22d72638c65fb36d6cda377911613e69acc97742e69f4a282fb`, `manifestSchemaVersion`
+@@ -544,7 +649,8 @@ sbt "entityResolution/runMain org.scholarchain.entityresolution.run.ResolveCli \
+ identical, 15 files each):** run `run-26f057f378782be96f244eb8f41b891c`, manifest
+ `sha256:6bd9b743fb1cf6082ff6e5ecbf40eb3c6d6f9dd589a35a8dc45359c33dab9823`; RESEARCHER_IDENTITY input=95 accepted=1
+ rejected=2 unresolved=43 conflict=0 overflow=0 invalid=49; WORK input=38 accepted=0 rejected=0 unresolved=0 conflict=36
+-overflow=0 invalid=2; reviewItems=79.
++overflow=0 invalid=2; reviewItems=79. This was the current version until Phase 11; no fixture run under the current
++`er-resolve/10` is recorded (module README, the HISTORICAL paragraph on the fixture run, says the same).
+ 
+ Result under `er-resolve/7` (not re-run; superseded as the current version): run `run-be0dc2aa21e8e8ea2830a16bb2143d2d`, manifest
+ `sha256:3a912a40829d2e35ceb13ae1fad172838a5ec5a5425a89af54581a54bbdce061`; RESEARCHER_IDENTITY input=95 accepted=1
+@@ -605,16 +711,29 @@ default).** There are two different limits. Do not confuse them.
+ 
+ ### Canonical-link contract for Phase 6
+ 
+-`canonical-link-v1` (`ResolutionModel.scala`, `CanonicalLink`): one link per
+-`(task, canonicalId, memberId, policyVersion)`; `linkId` is `StableIds.canonicalLinkId(...)`. Fields:
++`canonical-link-v2` (`ResolutionModel.scala`, `CanonicalLink`, lines 423-468; written since `er-resolve/10`;
++`canonical-link-v1` was the contract through `er-resolve/9` and stays readable, `SchemaVersions.scala` lines 66-72):
++one link per `(task, canonicalId, memberId, policyVersion)`; `linkId` is `StableIds.canonicalLinkId(...)` and does not
++depend on `uncertainty`. Fields:
+ `canonicalId` (researcher ID for the researcher task, work ID for the work task), `memberId` (mention ID or
+ work ID), `sourceQualifiedIds` (strictly ascending, at least one), `exactIdentifiers` (raw preserved, only the
+ task's namespace), `decisionIds` (strictly ascending; at least one for `LINKED` and `CONFLICTED`),
+-`linkStatus`, `policyVersion`, `provenance`. Status semantics: `LINKED` (merged by an accepted decision),
++`linkStatus`, `policyVersion`, `provenance`, and (v2, last field) `uncertainty`. Status semantics: `LINKED` (merged by an accepted decision),
+ `SINGLETON` (its own entity), `UNRESOLVED` (kept, not merged or dropped), `CONFLICTED` (an authoritative
+ conflict keeps it out of the merge). Phase 6 must treat `UNRESOLVED` and `CONFLICTED` links as not merged and
+ must not assume a `LINKED` link is human-verified.
+ 
++`uncertainty` rules (Phase 11, P11-REPAIR-04; `ResolutionModel.scala` lines 423-454 and `uncertaintyRules`, lines
++481-529): allowed only on a `LINKED` link; reasons distinct and in `LinkUncertaintyReason` declaration order; each
++entry needs a reason and at least one valid, strictly ascending decision ID; no listed decision may also be in
++`decisionIds` (a rejected pair does not support the link); a `canonical-link-v1` record must not carry an
++uncertainty. On the wire the field is always written, `"uncertainty":[]` when empty, last in the JSON; a null field,
++a null entry, an unknown reason or an unknown key is refused (P11-REPAIR-04 report, PART 2). A v1 record reads with
++`uncertainty` empty, which for v1 means NOT ASSESSED; in a v2 record an empty list means assessed, with no
++uncertainty found (`ResolutionModel.scala` lines 429-432). The only reason today is `CLUSTER_CONTAINS_REJECTED_PAIR`
++(section 6a). A consumer must not treat a `LINKED` link with a non-empty `uncertainty` as certain; the Spark side
++currently does (P11-REPAIR-04 report "FOR SPARK-ENGINEER"; routed as P11-REPAIR-09, `docs/agent-runs/phase-11/run-status.md`).
++
+ **Phase 6 must build entities from `CanonicalLink`s, never from `ACCEPTED` decisions** (round-2 finding N9;
+ `docs/agent-runs/phase-05/reviews/review-round-2.md`). An `ACCEPTED` pairwise decision can have its two
+ endpoints in DIFFERENT canonical entities: the pair stays `ACCEPTED` while the merge is refused by a hard
+@@ -1064,11 +1183,17 @@ Limits (from `modules/entity-resolution/README.md`, the WO-03 report and `review
+ - Cross-record bridge (N3, pinned limit; manifest `knownLimits`; `RepairRound2Spec` pins the behaviour): the
+   cannot-link between two positions is keyed on the source record. The same work, different positions, in
+   different source records can join through a cross-work bridge; no work+position cannot-link is enforced
+-  because author positions are not comparable across sources. Work-task `WK-D2` rejects are only
+-  `CLUSTER_NEGATIVE_EDGE` review items. Since round 3 a cluster holding two mentions of one work key at
++  because author positions are not comparable across sources. Work-task `WK-D2` rejects are not cannot-links: they
++  are `CLUSTER_NEGATIVE_EDGE` review items and, since `er-resolve/10` (Phase 11, P11-R1-12), they also flag every
++  LINKED link of the cluster with `CLUSTER_CONTAINS_REJECTED_PAIR`; the cluster is still not split (section 6a). Since round 3 a cluster holding two mentions of one work key at
+   different positions in different source records raises the review reason `CLUSTER_SAME_WORK_MULTI_POSITION`
+   (a review item, not a refusal; the repair record reports none raised on the sample run); the human still
+   acknowledges the limit.
++- Transitive merge across a rejected pair (Phase 11 finding P11-R1-12; human decision "Flag it (Recommended)"): such a
++  cluster is flagged on its LINKED links (`CLUSTER_CONTAINS_REJECTED_PAIR`, `canonical-link-v2`), not split (section
++  6a). Limits: nothing downstream reads the flag yet (Spark, rag, services); an in-cluster pair that is UNRESOLVED (for
++  example a guarded cross-script pair, the Phase 5 U2 shape) is not flagged; the `LLM_ADJUDICATED` reject path is
++  covered by code reading only (P11-REPAIR-07 report RISKS).
+ - Latent DOI limit (R4-6): FIXED by `id-rules/2` (section 2). A record carrying one arXiv-preprint DOI plus one
+   publisher DOI is no longer self-inconsistent. Two non-preprint DOIs, or two different preprint DOIs, on one
+   record still are.
+@@ -1131,6 +1256,11 @@ RI-D2 cross-script treatment (section 5); the cross-script guard scope, option (
+ earlier wording SUPERSEDED by that decision); the 60/40 grouped-split design and UNSURE handling (section 10);
+ JSON-lines Phase 4 intake for this phase (section 9b). Nothing in this document is approved.
+ 
++Phase 11 (`docs/agent-runs/phase-11/run-status.md`, "Human decisions in the repair loop"): decided, the transitive
++merge across a score-rejected pair (P11-R1-12) is flagged, not split ("Flag it (Recommended)", section 6a). Open for
++the human (P11-REPAIR-07 report, MANUAL ACTION REQUIRED): whether `WK-D2` should become a WORK cannot-link, and
++whether Phase 5 item U2 is now closed (section 6a, U2 limit).
++
+ Open for the human, not decided by this document (surname policy; section 10.1, reviewer names). The rules refuse these words today, and a real surname or given name equal to one of them would be refused: (a) as the whole value: Na, Bard, Opus, Haiku, Human, Model, Name, System, Test, Auto, Entity, Resolution, Claude, Mistral, Bot, Agent, Tool, Gemini, Copilot (sets: `PlaceholderValues` lines 88-109, `ModelFamilies` lines 117-127, `ToolIdentityTokens` lines 52-81, `RoleWords` lines 242-266, `ProjectWords` line 298); (b) as any whole token of the value: Mock, Dummy, Synthetic, Fixture (`FixtureTokens`, `Labels.scala` line 231; token equality, so `Mockingbird` and `Fixturella` are accepted). Whether these stay refused is a policy decision for the human.
+ 
+ ### Acknowledged limitations of the local evaluation (human decisions, 2026-11-06)
+@@ -1146,7 +1276,10 @@ the known limits above.
+    real gold set; the test-only variant is `private[review]` (Scala visibility, not a build-level separation).
+    (This agrees with the limits list above.)
+ 4. Cross-record bridge review flags (`CLUSTER_SAME_WORK_MULTI_POSITION`, `CLUSTER_CANNOT_LINK:<kind>`,
+-   `CLUSTER_NEGATIVE_EDGE`) are review items, not refusals.
++   `CLUSTER_NEGATIVE_EDGE`) are review items, not refusals. (Phase 11 note, not part of the 2026-11-06
++   acknowledgement; wording from the module README's current item 4: since `er-resolve/10`, P11-R1-12, a
++   `CLUSTER_NEGATIVE_EDGE` cluster is also flagged on its links, `uncertainty` `CLUSTER_CONTAINS_REJECTED_PAIR`,
++   section 6a; it is still not split.)
+ 5. Measured scale limit: 30,000 pairs (60,000 mentions) resolved in 6.2 s on one machine, one run (single measurement quoted from the module README; no raw log file); 100,000
+    pairs, 200,000 items and memory are NOT measured.
+ 6. Phase 6 must consume `CanonicalLink`s (never ACCEPTED decisions: accepted pairs can have endpoints in
+diff --git a/docs/storage.md b/docs/storage.md
+index cba1537..2aeb75e 100644
+--- a/docs/storage.md
++++ b/docs/storage.md
+@@ -1,5 +1,17 @@
+ # Storage adapters and loading (Phase 7, with the Phase 8 vector changes)
+ 
++**Phase 11 status (P11-REPAIR-06, storage side; uncommitted working tree).** Phase 11 code review finding P11-R1-07
++(MINOR) showed that a Neptune bulk-load submit whose response is lost after Neptune accepted it was retried blindly, so
++the accepted load was never recorded or polled ([p11rv1]). storage-engineer's repair records every submit with an
++unknown outcome in a new ledger step `neptune-submit#<kind>#<nnn>`, moves the Neptune step to `SUBMIT_UNKNOWN`,
++reconciles through a load listing before any retry, lists every attempt in `LoadReport.neptuneSubmitAttempts`, adds
++the backward-compatible port method `GraphBulkLoader.listLoads`, and raises the loader rule version to
++`storage-loader/6` ([p11s06] DESIGN; [model] line 39). These changes are in sections 5.1, 5.3 (new subsection 5.3.1),
++9.3, 10, 11 and 13.1; the read-only checks are replayed in section 15. Open: the Neptune listing order for loads that are not queued is not confirmed by AWS documentation
++(section 5.3.1). Written by `documentation-engineer` on 2026-11-15 under work order P11-REPAIR-DOCS-2 (prose only, no
++sbt). This document makes no Phase 11 gate claim; the `code-reviewer` re-review of P11-R1-07 is pending ([p11s06]
++NEXT GATE).
++
+ **Phase 8 status (P8-WO-01 and repair 03, storage side).** Phase 8 changed the vector path: the `Embedder` and a new
+ `DocumentRenderer` port now live in `storageApi`; embeddings run in manifest-driven batches tracked in the
+ RunLedger; embeddings are reused by text hash, model and dimension under `curated/embeddings/`; vector metadata has
+@@ -144,6 +156,22 @@ Phase 8 evidence (P8-WO-01, repair 01, P8-WO-03, repairs 03 and 04):
+ | [p8r1] | `agent-runs/phase-08/reviews/round-01-p8-wo-05-code-reviewer.md` | P8-WO-05 review round 1 (code and build): APPROVE; findings 1 to 10 are LOW or INFO conditions |
+ | [p8r2] | `agent-runs/phase-08/reviews/round-02-p8-wo-05-docs-code-reviewer.md` | P8-WO-05 review round 2 (docs): CHANGES REQUIRED, applied in this revision |
+ 
++Phase 11 evidence (P11-REPAIR-06):
++
++| Label | File | What it gives |
++|---|---|---|
++| [p11-status] | `agent-runs/phase-11/run-status.md` | Phase 11 run status: P11-REPAIR-06 row; live AWS integration tests not run in Phase 11 |
++| [p11rv1] | `agent-runs/phase-11/reviews/round-01-p11-wo-03-code-reviewer.md` | Phase 11 code review round 1: finding P11-R1-07 (MINOR, storage-engineer), lost submit response |
++| [p11s06] | `agent-runs/phase-11/agent-reports/p11-repair-06-storage-engineer-report.md` | Storage repair P11-REPAIR-06: design, port change, tests, risks; the orchestrator's AWS-docs check of the Neptune listing |
++| [p11b06] | `agent-runs/phase-11/verification/p11-repair-06/before.log` | P11-REPAIR-06 fail-before: "Failed: Total 4, Failed 3, Errors 0, Passed 1" (line 68) |
++| [p11g06] | `agent-runs/phase-11/verification/p11-repair-06/gate.log` | P11-REPAIR-06 repair gate: storageApi 44/0 (line 15), storage 183/0 (line 86), `GATE_EXIT=1` (line 424), only the 15c observation failing |
++
++Phase 11 code cited directly (read, not run, by `documentation-engineer`; uncommitted working tree of 2026-11-15):
++[submit] = `modules/storage/src/main/scala/org/scholarchain/storage/load/NeptuneSubmit.scala`; [svclimits] =
++`modules/storage-api/src/main/scala/org/scholarchain/storage/api/ServiceLimits.scala`; [p11spec] =
++`modules/storage/src/test/scala/org/scholarchain/storage/load/NeptuneSubmitOutcomeSpec.scala`; and [graph], [model],
++[loader] and [ledger] as named above and below, at their 2026-11-15 line numbers in section 5.3.1.
++
+ Code cited directly (read, not run, by `documentation-engineer`): [graph] =
+ `modules/storage-api/src/main/scala/org/scholarchain/storage/api/Graph.scala`; [tables] =
+ `modules/storage-api/src/main/scala/org/scholarchain/storage/api/schema/Tables.scala`; [sample] =
+@@ -369,7 +397,7 @@ N3 and README fields "Settings"):
+ | Run lease | `leaseSeconds` default 900 (allowed 60 to 86400) | [s03] ASSUMPTIONS 8 |
+ | Poll-versus-lease check | settings refused when `statusPollMillis + 5 x retry.maxTotalDelayMillis + 30 s >= leaseSeconds` | [s04] N3; see the round 12 finding 1 condition below |
+ | Credential | IAM role (`iamRoleArn`); config key `neptune.loaderRoleArn` | `iamRoleArn` is recommended, access keys are deprecated ([limits]); [01e] |
+-| Loader rule version | `storage-loader/5` (Phase 8, P8-WO-01: embedding batches, renderer, embedding reuse, four new metadata keys); was `storage-loader/4` after repair 05 and `storage-loader/3` after repair 04 | [p8s01] "Phase 7 behaviour changed" item 1; [model] lines 17 to 34; [s05] DESIGN; [s04] README fields "Load report" |
++| Loader rule version | `storage-loader/6` (Phase 11, P11-REPAIR-06, finding P11-R1-07: unknown-outcome Neptune submits recorded and reconciled before any retry, `SUBMIT_UNKNOWN`, `neptune-submit#<kind>#<nnn>`, `neptuneSubmitAttempts`; section 5.3.1); was `storage-loader/5` after Phase 8 (P8-WO-01: embedding batches, renderer, embedding reuse, four new metadata keys), `storage-loader/4` after repair 05 and `storage-loader/3` after repair 04 | [p11s06] DESIGN; [model] lines 17 to 39; [p8s01] "Phase 7 behaviour changed" item 1; [s05] DESIGN; [s04] README fields "Load report" |
+ 
+ The loader builds its settings from config-v1 (`LoadSettings.fromConfig(cfg, loaderId, clock)`). A missing
+ `neptune.loaderRoleArn` is a CONFIGURATION refusal at that key, never a fallback; the role-ARN rule is core's,
+@@ -425,6 +453,90 @@ Part A: a FAILED Neptune job is modelled as loading nothing (a real one may comm
+ IDs), load-status retention is assumed forever, and the conservative RESUME reading is unverified against live
+ Neptune ([r11] "Judgments"; [s03] RISKS).
+ 
++#### 5.3.1 Unknown submit outcome: reconcile before retry (Phase 11, `storage-loader/6`)
++
++Finding P11-R1-07 (MINOR, storage-engineer): `RunLoader` retried a transient submit error, but the Neptune loader API
++takes no client token. When the submit response was lost after Neptune accepted the job, the same folder was
++submitted twice with mode NEW, and the first accepted load ID was never recorded in the RunLedger or the load report
++and never polled (observed submits=3, folders=2, unreportedAcceptedLoads=1). The final graph state was not affected;
++provenance missed a Neptune load ([p11rv1] P11-R1-07).
++
++Repair P11-REPAIR-06 chose option (a), reconcile before any retry, with every unknown attempt recorded ([p11s06]
++DESIGN). What the loader does now ([loader] lines 765 to 772 and 881 to 1097; [submit]; [ledger] lines 62 to 64,
++423 to 448):
++
++- **Listing before every submit.** Before each submit the loader takes one load listing of at most
++  `ServiceLimits.NeptuneLoadListMax` = 100 IDs (`SubmitReconcile.listing`, [loader] line 935; [svclimits] line 99).
++- **Unknown outcome.** A transient error from `submit` means the outcome is unknown: Neptune may have accepted the job.
++  It is never retried blindly. The attempt is written to its own ledger step `neptune-submit#<kind>#<nnn>`
++  (`RunLedger.neptuneSubmitStep`, [ledger] line 448; numbered from 1 per kind, at most 999 steps,
++  `MaxSubmitAttemptSteps`, line 447). The step's `detail` is a `SubmitAttemptRecord` JSON: the attempt, the request as
++  sent and the listing taken before the submit ([submit] lines 60 to 68). The Neptune step moves to
++  `SUBMIT_UNKNOWN` (`RunLedger.SubmitUnknown`, [ledger] line 428) and keeps its earlier load ID, if any.
++- **Reconcile.** `SubmitReconcile.reconcile` ([submit] lines 75 to 157) takes one listing after the failed submit. The
++  loads newer than the submit are the IDs before the first one already known to the ledger for that folder or present
++  in the "before" listing; each is attributed by `status(...).source`. Its three results:
++
++| Result | When | Recorded as | What happens next |
++|---|---|---|---|
++| Found | one or more newer loads have the folder as source | attempt step `RECONCILED` with the load ID | the accepted ID(s) are recorded, reported and polled like a returned ID |
++| NotAccepted | no newer load is from the folder, and the listing provably reaches back past the submit: it is shorter than the limit (the whole history), or it holds a known or "before" ID | attempt step `NOT_ACCEPTED` | the folder is submitted again after the same backoff and within the same attempt limit |
++| Unresolved | the listing failed or is unsupported, or a newer load's status fails or carries no source, or a full listing does not reach back to the submit | the step stays `SUBMIT_UNKNOWN` | the set becomes FAILED and the run PARTIAL; the folder is not submitted again; the next pass reconciles the stored attempt, with its stored "before" listing, before it submits anything for the folder ([loader] line 1096) |
++
++- **Load report.** `LoadReport.neptuneSubmitAttempts` ([model] line 356) lists every submit attempt of the pass, and
++  every earlier unknown-outcome attempt the pass reconciled, with outcome `ACCEPTED`, `REFUSED`, `UNKNOWN`,
++  `RECONCILED` or `NOT_ACCEPTED` ([submit] lines 6 to 18). An accepted ID is added to `neptuneLoadIds` even if
++  recording it in the ledger fails ([p11s06] DESIGN). A load report stored before `storage-loader/6` (no
++  `neptuneSubmitAttempts`) still reads ([p11spec] test "a load report stored before storage-loader/6 ... still reads").
++- **Port change in `storageApi`, backward compatible.** `GraphBulkLoader.listLoads(limit)` ([graph] lines 166 to 174)
++  returns load IDs most recent first, queued jobs included; its default returns a permanent `Invalid`, so existing
++  implementations compile unchanged. `GraphLoadStatus.source: Option[String] = None` ([graph] lines 135 to 146) carries
++  the job's source folder (Neptune `overallStatus.fullUri`). rag and services do not use `GraphBulkLoader` ([p11s06]
++  STORAGEAPI PORT CHANGE).
++- **Unchanged** ([p11s06] DESIGN): the ledger on the normal path, resume, RESUME after FAILED, polling, leases and
++  content binding; the 168 storage tests that existed before the repair pass without edits.
++
++Tests and run evidence (AGENT-RAN; the orchestrator read the gate log, [p11s06]): `NeptuneSubmitOutcomeSpec` ([p11spec])
++ran 15 tests with 0 failed ([p11g06] line 20; the report's FILES CREATED says 14). Before the fix, the 4 tests that use
++the old API gave "Failed: Total 4, Failed 3, Errors 0, Passed 1" ([p11b06] line 68): a lost response gave 3 submits
++(the nodes folder twice) and COMPLETED. After: 2 submits, one per folder. The 15c mirror line reads "P11-REPAIR-06
++15c-mirror: submits=2 folders=2 maxSubmitsPerFolder=1 loadIdsReported=2 unreportedAcceptedLoads=0" ([p11g06] line 17).
++Repair gate: storageApi "Passed: Total 44, Failed 0" (line 15), storage "Passed: Total 183, Failed 0" (line 86), rag
++279/0 (line 267), services 136/0 (line 314); adversarial "Failed: Total 120, Failed 1, Errors 0, Passed 119" (line
++419), the one failure being the observation test P11FaultSpec P11-15c, whose fault wrapper does not forward
++`listLoads` (routed to test-engineer); `GATE_EXIT=1` (line 424). A full `sbt check` was not run by storage-engineer
++([p11s06] TEST RESULTS).
++
++**Open item: Neptune listing order (not confirmed).** The reconcile rule relies on `listLoads` listing most recent
++first ([submit] lines 77 to 85). storage-engineer wrote the Neptune behaviour from memory ([p11s06] ASSUMPTIONS 1):
++[svclimits] lines 94 to 98 mark the listing limit as not captured through the aws-docs server and to be verified
++before the live adapter is written, and the port doc ([graph] lines 166 to 172) states the order without a source. The orchestrator checked it against AWS documentation (aws-docs
++MCP, read as recorded in [p11s06]; https://docs.aws.amazon.com/neptune/latest/userguide/load-api-reference-status-requests.html
++and https://docs.aws.amazon.com/neptune/latest/userguide/load-api-reference-status-examples.html):
++
++| Premise | Result of the check |
++|---|---|
++| `limit` is 1 to 100, default 100 | CONFIRMED |
++| `overallStatus.fullUri` carries the load's source URI | CONFIRMED (example response) |
++| queued (`LOAD_IN_QUEUE`) load IDs come first, sorted from most recent to earliest | CONFIRMED, for queued loads only |
++| order of the load IDs that are not queued | NOT CONFIRMED: not stated on these pages |
++
++So the "most recent first" premise rests on documentation only for queued loads. This stays open for the live adapter
++(Phase 12 or later) ([p11s06] orchestrator check; [p11-status] P11-REPAIR-06 row). `documentation-engineer` did not
++read these pages for this pass.
++
++Residual risks ([p11s06] RISKS, BLOCKED-ON EVIDENCE):
++
++- Any loader that cannot list, including every current test wrapper, leaves an unknown-outcome submit unresolved: the
++  run stays PARTIAL and the folder is not resubmitted until a listing-capable loader reconciles it or a human acts.
++- One extra `listLoads` call before every submit.
++- Not covered: a crash after Neptune accepts but before the ledger records (the existing crash bullet above).
++- A `SUBMIT_UNKNOWN` step whose set hash differs from the current set is not reconciled; its attempt stays recorded
++  ([loader] line 1096 checks `e.contentHash == set.setHash`).
++- No bounded load test against a real environment: no live adapter, no approved environment, no AWS call.
++- Manual action, only if a live run stays unresolved: a human checks the Neptune loads for the folder named in the
++  `neptune-submit#...` step (`incident-responder` with human approval) ([p11s06] MANUAL ACTION REQUIRED).
++
+ ### 5.4 Cross-run policy: latest run wins
+ 
+ One shared Neptune graph holds the union of every loaded run, and every load replaces the single-cardinality
+@@ -1345,6 +1457,10 @@ Added by repair 03 and repair 04:
+   `ConditionalPut`. A retried attempt that its own condition refuses reads the item back, and if the item is this
+   call's item, the put counts as done (a lost response). A refusal on the first attempt is a real conflict and is
+   never re-read ([s04] N5; tests in `ActivationSpec`, mutations M9, M10).
++- Phase 11 (P11-REPAIR-06, `storage-loader/6`): a transient error from a Neptune `submit` is no longer retried
++  blindly, because the loader API takes no client token. The attempt is recorded and reconciled through the load
++  listing first; only a proven non-acceptance is submitted again, after the same backoff and within the same attempt
++  limit (section 5.3.1; [p11s06] DESIGN).
+ 
+ Condition before Part B (round 12 finding 3, LOW): read-back is safe only if `loaderId` is unique per process; it
+ breaks if two processes share a `loaderId` under a coarse or fixed clock. Fix: state the precondition in
+@@ -1377,7 +1493,9 @@ Load report ([s03] finding 7; [s04] README fields "Load report"): content-addres
+ **before** the run step is COMPLETED; a failure leaves the run PARTIAL, and ALREADY_LOADED checks that both exist.
+ Repair 04 added the field `activation`, the status UNREGISTERED and rule version `storage-loader/3`; repair 05 raised
+ the rule version to `storage-loader/4` ([s05] DESIGN). Phase 8 raised it to `storage-loader/5` and added the
+-optional entry field `vectorBatches` ([model] lines 26 to 34 and 254; [p8s01] items 1 and 7). Round 11
++optional entry field `vectorBatches` ([model] lines 26 to 34 and 254; [p8s01] items 1 and 7). Phase 11
++(P11-REPAIR-06) raised it to `storage-loader/6` and added the report field `neptuneSubmitAttempts`; a report stored
++before `storage-loader/6` still reads (section 5.3.1; [model] lines 32 to 39 and 356; [p11s06] DESIGN). Round 11
+ notes a crash after register and before release writes a second report, while the registry still points at the
+ first (LOW) ([r11] "Judgments").
+ 
+@@ -1437,6 +1555,12 @@ Neptune RESUME (files added later are not picked up) ([s03] RISKS); and whether
+ first out ([r12] finding 2). The loader no longer uses AUTO, so Part A's open question about AUTO and added files
+ no longer applies (section 5.2).
+ 
++Phase 11 (P11-REPAIR-06): the Neptune load listing (`GET /loader`) that `storageApi` now models as
++`GraphBulkLoader.listLoads` uses `ServiceLimits.NeptuneLoadListMax` = 100 ([svclimits] line 99). The orchestrator's
++AWS-docs check confirmed the `limit` range 1 to 100 (default 100), `overallStatus.fullUri` as the load's source and
++the order of queued loads (most recent first); it did NOT confirm the order of loads that are not queued, which the
++reconcile rule relies on. That stays open (section 5.3.1; [p11s06] orchestrator check).
++
+ ## 12. Cleanup procedures (human only)
+ 
+ None has been run. Each needs human approval and runs through `infra-engineer` scripts or
+@@ -1494,6 +1618,9 @@ Data destruction is always a human decision ([agents], Escalation rules).
+ | Phase 8: embedder or renderer throw escaping the load (P8-WO-03 G7f) | **Fixed in repair 03:** a non-fatal throw becomes EMBEDDING_FAILED or RENDER_FAILED, and the lease is not left held (section 7.4). Still escaping, by design: fatal errors and throws from the other ports, pinned by `P7LoaderContentionSpec`. The future Bedrock adapter must wrap every SDK exception | [p8rp03]; [p8tt04] lines 38 to 41; [p8t03] RISKS |
+ | Phase 8: embedder calls for keys that are then refused (P8-WO-03 G1b) | **Fixed in repair 03:** the GetVectors conflict check runs before the embedder; G1b went from 357 calls to 1 (section 7.5) | [p8tt03] line 54; [p8tt04] line 48; [p8rp03] |
+ | Phase 8: review | **Code and build: done.** P8-WO-05 round 1 reviewed P8-WO-01 to P8-REPAIR-04: "**Verdict: APPROVE**". Findings 1 to 10 are LOW or INFO conditions, and the storage ones are rows in this table. **Docs:** round 2 asked for changes; this revision applies them, and a re-review of the changed lines is pending | [p8r1]; [p8r2] |
++| Phase 11: Neptune listing order for loads that are not queued (P11-R1-07 follow-up) | Open, for the live adapter (Phase 12 or later). The reconcile rule assumes `listLoads` is most recent first; AWS documentation confirms that only for queued loads (section 5.3.1) | [p11s06] orchestrator check, ASSUMPTIONS 1, BLOCKED-ON EVIDENCE; [p11-status] P11-REPAIR-06 row |
++| Phase 11: observation test P11-15c (test-engineer) | Open. Its lossy wrapper forwards only `submit` and `status`, so the accepted ID cannot be found and the run stays PARTIAL (expected COMPLETED, obtained PARTIAL). storage-engineer's options: forward `listLoads` in the wrapper, or expect PARTIAL with one submit and the `SUBMIT_UNKNOWN` step | [p11s06] WHAT 15c PRINTS NOW, BLOCKED-ON OWNER 1; [p11g06] lines 324 and 419 |
++| Phase 11: re-review of P11-R1-07 and a bounded load test | Pending: `code-reviewer` re-review; no bounded load test (no live adapter, no approved environment, no AWS call) | [p11s06] NEXT GATE, BLOCKED-ON EVIDENCE |
+ 
+ ### 13.2 README Phase 7 gate items: final table of round 15
+ 
+@@ -1863,6 +1990,49 @@ grep -h 'OBSERVATION G1b' $P/p8-wo-03/targeted.log $P/p8-repair-04/targeted.log
+ # P8-WO-03 OBSERVATION G1b: pass 2 (renderer changed) made 1 embedder calls and wa
+ ```
+ 
++Phase 11 (P11-REPAIR-DOCS-2, replayed on 2026-11-15 from the repository root against the uncommitted working tree;
++every command exited 0 and the outputs matched [p11s06] and section 5.3.1):
++
++```bash
++# rule version and report field (sections 5.1, 5.3.1, 10)
++grep -n 'LoaderRuleVersion: String\|neptuneSubmitAttempts: Vector' \
++  modules/storage/src/main/scala/org/scholarchain/storage/load/LoadModel.scala
++# 39:val LoaderRuleVersion: String = "storage-loader/6"
++# 356:    neptuneSubmitAttempts: Vector[NeptuneSubmitAttempt] = Vector.empty
++# ledger status and attempt step name (section 5.3.1)
++grep -n 'val SubmitUnknown\|def neptuneSubmitStep' \
++  modules/storage/src/main/scala/org/scholarchain/storage/load/RunLedger.scala
++# 428:  val SubmitUnknown: String = "SUBMIT_UNKNOWN"
++# 448:  def neptuneSubmitStep(kind: String, n: Int): String = f"$NeptuneSubmitPrefix$kind#$n%03d"
++# the port change and the listing limit (sections 5.3.1, 11)
++grep -n 'def listLoads\|source: Option\[String\] = None' \
++  modules/storage-api/src/main/scala/org/scholarchain/storage/api/Graph.scala
++# 145:    source: Option[String] = None
++# 173:  def listLoads(limit: Int): Either[StorageError, Vector[String]] =
++grep -n 'NeptuneLoadListMax: Int' modules/storage-api/src/main/scala/org/scholarchain/storage/api/ServiceLimits.scala
++# 99:  val NeptuneLoadListMax: Int = 100
++# repair gate totals and the fail-before run (section 5.3.1; ANSI colour codes removed)
++P=docs/agent-runs/phase-11/verification/p11-repair-06
++grep -n 'Passed: Total\|Failed: Total\|GATE_EXIT\|15c-mirror' $P/gate.log | sed 's/\x1b\[[0-9;]*m//g'
++# 15:[info] Passed: Total 44, Failed 0, Errors 0, Passed 44
++# 17:P11-REPAIR-06 15c-mirror: submits=2 folders=2 maxSubmitsPerFolder=1 loadIdsReported=2 unreportedAcceptedLoads=0
++# 86:[info] Passed: Total 183, Failed 0, Errors 0, Passed 183
++# 267:[info] Passed: Total 279, Failed 0, Errors 0, Passed 279
++# 314:[info] Passed: Total 136, Failed 0, Errors 0, Passed 136
++# 419:[error] Failed: Total 120, Failed 1, Errors 0, Passed 119
++# 424:GATE_EXIT=1
++grep -n 'Failed: Total' $P/before.log | sed 's/\x1b\[[0-9;]*m//g'
++# 68:[error] Failed: Total 4, Failed 3, Errors 0, Passed 1
++```
++
++[p11-status]: agent-runs/phase-11/run-status.md
++[p11rv1]: agent-runs/phase-11/reviews/round-01-p11-wo-03-code-reviewer.md
++[p11s06]: agent-runs/phase-11/agent-reports/p11-repair-06-storage-engineer-report.md
++[p11b06]: agent-runs/phase-11/verification/p11-repair-06/before.log
++[p11g06]: agent-runs/phase-11/verification/p11-repair-06/gate.log
++[submit]: ../modules/storage/src/main/scala/org/scholarchain/storage/load/NeptuneSubmit.scala
++[svclimits]: ../modules/storage-api/src/main/scala/org/scholarchain/storage/api/ServiceLimits.scala
++[p11spec]: ../modules/storage/src/test/scala/org/scholarchain/storage/load/NeptuneSubmitOutcomeSpec.scala
+ [p8-prompt]: agent-runs/phase-08/work-orders/prompt.md
+ [p8-status]: agent-runs/phase-08/run-status.md
+ [p8-assign]: agent-runs/phase-08/work-orders/assignments.md

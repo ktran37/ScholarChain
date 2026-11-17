@@ -1,0 +1,37 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] scalafmt: Formatting 1 Scala sources (/Users/ktran/Downloads/cs441/ScholarChain/modules/services)...
+[info] scalafmt: Formatting 1 Scala sources (/Users/ktran/Downloads/cs441/ScholarChain/modules/services)...
+[info] scalafmt: Reformatted 1 Scala sources
+[info] scalafmt: Reformatted 1 Scala sources
+[success] Total time: 1 s, completed Nov 16, 2026, 6:34:08 AM
+[success] Total time: 0 s, completed Nov 16, 2026, 6:34:08 AM
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.P11Repair14Spec[0m started
+[32morg.scholarchain.services.P11Repair14Spec[0m: finished [90m0.261s[0m
+Test run [36morg.scholarchain.services.P11Repair14Spec[0m finished: 0 failed, 0 ignored, 4 total [90m0.268s[0m
+Test run [36morg.scholarchain.services.ContractExamplesSpec[0m started
+[91m==> X [0m[91morg.scholarchain.services.ContractExamplesSpec[0m.[91mexamples: sync answer, async acknowledgement, job, evidence, explain, graph, errors, probes[0m [90m0.676s[0m munit.FailException: modules/services/src/test/scala/org/scholarchain/services/ContractExamplesSpec.scala:136 SERVICES_WRITE_EXAMPLES=1: 13 examples written to target/contract-examples/ and NOT compared; this run fails by design (unset the variable to compare)
+135:    assertEquals(checked, 13)
+[7m136:    ExampleMode.verdict(exampleMode, checked).left.foreach(why => fail(why))[0m
+137:  }
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.ContractExamplesSpec.$init$$$anonfun$2$$anonfun$8[0m[1m([0m[1mContractExamplesSpec.scala[0m:[1m136[0m[1m)[0m
+[90m    at [0m[90mscala.util.Either$LeftProjection.foreach[0m[90m([0m[90mEither.scala[0m:[90m557[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.ContractExamplesSpec.$init$$$anonfun$2[0m[1m([0m[1mContractExamplesSpec.scala[0m:[1m136[0m[1m)[0m
+[32morg.scholarchain.services.ContractExamplesSpec[0m: finished [90m0.691s[0m
+Test run [36morg.scholarchain.services.ContractExamplesSpec[0m finished: [91m1 failed[0m, 0 ignored, 3 total [90m0.691s[0m
+[error] Failed: Total 7, Failed 1, Errors 0, Passed 6
+[error] Failed tests:
+[error] 	org.scholarchain.services.ContractExamplesSpec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 4 s, completed Nov 16, 2026, 6:34:13 AM
+WRITE_EXIT=1

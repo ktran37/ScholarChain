@@ -53,7 +53,7 @@ class PromptFilesSpec extends FunSuite {
   }
 
   test(
-    "the frozen rag-synthesis-prompt-v1 to v5 files are unchanged; the runtime sends v6 (repair 09)"
+    "the frozen rag-synthesis-prompt-v1 to v6 files are unchanged; the runtime sends v7 (P11 repair 13)"
   ) {
     val v1 = file("prompts/synthesis/answer-synthesis-v1.md")
     assertEquals(v1.linesIterator.next(), "# rag-synthesis-prompt-v1")
@@ -85,7 +85,13 @@ class PromptFilesSpec extends FunSuite {
       Fixtures.sha256Hex(bytes("prompts/synthesis/answer-synthesis-v5.md")),
       "740678604a93979e8b4101b31fef9505fd68096b71cac877b916607a1530066f"
     )
-    assertEquals(Prompts.Synthesis.id, "rag-synthesis-prompt-v6")
+    val v6 = file("prompts/synthesis/answer-synthesis-v6.md")
+    assertEquals(v6.linesIterator.next(), "# rag-synthesis-prompt-v6")
+    assertEquals(
+      Fixtures.sha256Hex(bytes("prompts/synthesis/answer-synthesis-v6.md")),
+      "aaf3176c20ee4f6f605c3cf5500cf3a81dcf9084e93b82d5b19e4321c3116dd2"
+    )
+    assertEquals(Prompts.Synthesis.id, "rag-synthesis-prompt-v7")
     Vector(
       "is removed",
       ClaimRender.RuleVersion,
@@ -107,6 +113,9 @@ class PromptFilesSpec extends FunSuite {
       ClaimRender.TitleUnsafe,
       "(incomplete: REASONS)",
       "ID3 (identity unresolved)",
+      "a flagged merge: its records were merged across a pair the entity resolver rejected",
+      "identityMergeUncertainty lists a reason",
+      "A RESOLVED identity fact whose merge uncertainty lists a reason has no form",
       "[source: ...]",
       "never a phonetic letter, a small capital or a letter of any other script"
     ).foreach(p => assert(Prompts.SynthesisText.contains(p), p))
@@ -277,13 +286,15 @@ class PromptFilesSpec extends FunSuite {
   }
 
   test(
-    "the frozen rag-evidence-fact-v1/v2 and rag-synthesis-input-v1/v2 schema files are unchanged"
+    "the frozen rag-evidence-fact-v1/v2/v3 and rag-synthesis-input-v1/v2/v3 schema files are unchanged"
   ) {
     Vector(
       "rag-evidence-fact-v1" -> "60aa458f4244b26d519cc24866658d3d71ff8fb870af3c912f0ff6cff8a28c96",
       "rag-synthesis-input-v1" -> "d1d5949feeaabd4ffc9dbaf5a0cff7f5b682eb02ed6173b3235ccdbb926780c3",
       "rag-evidence-fact-v2" -> "228767ea79bc5da7d9e1349ad0ee187e011ad7557f437f1aed9c72aa5b853618",
-      "rag-synthesis-input-v2" -> "3222cefe81890ecc3f53f6024086a2e4f6c85184820eeac53b1093ac893be05f"
+      "rag-synthesis-input-v2" -> "3222cefe81890ecc3f53f6024086a2e4f6c85184820eeac53b1093ac893be05f",
+      "rag-evidence-fact-v3" -> "05519dca3c61f288eee5a8aae4d1f6e5251972f2a1c3650476e2eec6c6a8936a",
+      "rag-synthesis-input-v3" -> "5fdd6eba19502d258d5aaa01a88d9d4f65cada762f3e3cf760d0e85a500eba6d"
     ).foreach { (id, sha) =>
       assertEquals(Fixtures.sha256Hex(bytes(s"prompts/schemas/$id.schema.json")), sha, id)
     }
@@ -351,13 +362,13 @@ class PromptFilesSpec extends FunSuite {
     */
   private val currentPins: Vector[(String, String)] = Vector(
     "prompts/planner/query-plan-v1.md" -> "13774979341bfce8017f2b6a418fb39b01226ab5a25f2635d572af73842b10b1",
-    "prompts/synthesis/answer-synthesis-v6.md" -> "aaf3176c20ee4f6f605c3cf5500cf3a81dcf9084e93b82d5b19e4321c3116dd2",
+    "prompts/synthesis/answer-synthesis-v7.md" -> "7a6e97ecb3525a67614fbd266923d489d55bd32a5d07afd2e0e3b9cb54fdbc57",
     "prompts/synthesis/semantic-context-v2.md" -> "8b3bd647e57131e91e28e76d15e0315a6079c372869f8496e2c3c13eb099d40e",
     "prompts/schemas/rag-planner-input-v1.schema.json" -> "6d28874ab4f1b41e324f0e8d7be339f7dbc6c7998bac64a09750bf17ab2d8e7b",
     "prompts/schemas/rag-plan-output-v1.schema.json" -> "8b2bb4d2fcc78948f9558c535f554fa14743dc695b4f099b9c38f3b308e6fe0a",
-    "prompts/schemas/rag-synthesis-input-v3.schema.json" -> "5fdd6eba19502d258d5aaa01a88d9d4f65cada762f3e3cf760d0e85a500eba6d",
+    "prompts/schemas/rag-synthesis-input-v4.schema.json" -> "77cb142c18d43302c0c8f60ed5127d4487e6079017b74ad8b9f44fbccecc5fb1",
     "prompts/schemas/rag-synthesis-output-v1.schema.json" -> "b615e59ed1bea1e66d6898aa1b1f01d6d85812f1f16a6b4048afedd077b4d716",
-    "prompts/schemas/rag-evidence-fact-v3.schema.json" -> "05519dca3c61f288eee5a8aae4d1f6e5251972f2a1c3650476e2eec6c6a8936a",
+    "prompts/schemas/rag-evidence-fact-v4.schema.json" -> "7b737185dc739f2448abc7e447d03ce2c6f7fdf80d0f6c0927916ce673221772",
     "prompts/schemas/rag-query-audit-v1.schema.json" -> "ec28453b2e107d347a7f5a0de947bb78d66423bdd49bbf489f8e65f82ddda656"
   )
 

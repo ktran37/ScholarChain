@@ -60,6 +60,48 @@ enum LinkStatus {
   case LINKED, SINGLETON, UNRESOLVED, CONFLICTED
 }
 
+/** Why a `LINKED` canonical link is uncertain (`canonical-link-v2`). Wire value: the case name. New
+  * reasons are appended at the end; the declaration order is the required order of
+  * `CanonicalLink.uncertainty`.
+  */
+enum LinkUncertaintyReason {
+
+  /** The link's cluster (every member linked to the same `canonicalId` in the same task under the
+    * same policy version) contains two members whose pair has a `REJECTED` `ResolutionDecision`
+    * (Phase 11 human decision on finding P11-R1-12: for example a probabilistic score at or below
+    * the reject threshold). The cluster was formed transitively through `ACCEPTED` decisions and is
+    * NOT split; the flag records that the merge spans a rejected pair.
+    */
+  case CLUSTER_CONTAINS_REJECTED_PAIR
+}
+
+object LinkUncertaintyReason {
+  given rw: ScholarPickler.ReadWriter[LinkUncertaintyReason] =
+    ScholarPickler.enumRW("LinkUncertaintyReason", values.toSeq)(_.toString)
+}
+
+/** One uncertainty of a `LINKED` canonical link and the decisions behind it (evidence).
+  *
+  * @param decisionIds
+  *   for `CLUSTER_CONTAINS_REJECTED_PAIR`: the `ResolutionDecision` IDs of the `REJECTED` decisions
+  *   between two members of the link's cluster; at least one, strictly ascending. They do not
+  *   support the link, so none of them is in `CanonicalLink.decisionIds`.
+  */
+final case class LinkUncertainty(reason: LinkUncertaintyReason, decisionIds: Vector[String])
+
+object LinkUncertainty {
+  given rw: ScholarPickler.ReadWriter[LinkUncertainty] = ScholarPickler.macroRW
+
+  given validator: Validator[LinkUncertainty] = u =>
+    (if (u.reason == null) Vector(Violation(MISSING_FIELD, "reason", "is required"))
+     else Vector.empty) ++
+      (if (u.decisionIds.isEmpty)
+         Vector(Violation(INVALID_VALUE, "decisionIds", "must list at least one decision"))
+       else Vector.empty) ++
+      Check.ids("decisionIds", u.decisionIds, IdFormat.isResolutionDecisionId, "decision ID") ++
+      Check.strictlyAscending("decisionIds", u.decisionIds)
+}
+
 object ResolutionTask {
   given rw: ScholarPickler.ReadWriter[ResolutionTask] =
     ScholarPickler.enumRW("ResolutionTask", values.toSeq)(_.toString)
@@ -378,10 +420,16 @@ object ResolutionDecision {
   }
 }
 
-/** One auditable canonical link for Phase 6 (`canonical-link-v1`): a member (author mention or
-  * work) belongs to a canonical entity under one policy version. There is one link per
-  * `(task, canonicalId, memberId, policyVersion)`; `linkId` is
-  * `StableIds.canonicalLinkId(task, canonicalId, memberId, policyVersion)`.
+/** One auditable canonical link for Phase 6 (`canonical-link-v2`; `canonical-link-v1` stays
+  * readable): a member (author mention or work) belongs to a canonical entity under one policy
+  * version. There is one link per `(task, canonicalId, memberId, policyVersion)`; `linkId` is
+  * `StableIds.canonicalLinkId(task, canonicalId, memberId, policyVersion)` and does not depend on
+  * `uncertainty`.
+  *
+  * `canonical-link-v2` (Phase 11, P11-REPAIR-04) adds `uncertainty`. A `canonical-link-v1` record
+  * has no such field and reads with `uncertainty` empty, which for v1 means NOT ASSESSED (v1
+  * writers did not check clusters for rejected pairs); in a v2 record an empty list means assessed
+  * and certain. A v1 record that carries an uncertainty is refused.
   *
   * @param canonicalId
   *   `RESEARCHER_IDENTITY`: a researcher ID (validated external ID or `scid-v1`); `WORK`: a work ID
@@ -398,6 +446,12 @@ object ResolutionDecision {
   * @param decisionIds
   *   `ResolutionDecision` IDs supporting the link, strictly ascending; at least one for `LINKED`
   *   and `CONFLICTED`
+  * @param uncertainty
+  *   (v2; the LAST parameter, so existing positional constructor calls still compile) why this link
+  *   is uncertain although the member is merged; default empty. Allowed only on a `LINKED` link and
+  *   only in a `canonical-link-v2` record; reasons distinct and in `LinkUncertaintyReason`
+  *   declaration order; each entry valid (`LinkUncertainty`); no listed decision may also be in
+  *   `decisionIds`. Every link of a flagged cluster carries the same entry.
   */
 final case class CanonicalLink(
     linkId: String,
@@ -409,14 +463,91 @@ final case class CanonicalLink(
     decisionIds: Vector[String] = Vector.empty,
     linkStatus: LinkStatus,
     policyVersion: String,
-    provenance: Provenance
-)
+    provenance: Provenance,
+    uncertainty: Vector[LinkUncertainty] = Vector.empty
+) {
+
+  /** True when this record's schema version assessed `uncertainty` (`canonical-link-v2` or later),
+    * so an empty list means certain; false for a `canonical-link-v1` record (not assessed) or a
+    * record without a provenance version. Not serialized.
+    */
+  def uncertaintyAssessed: Boolean =
+    provenance != null && provenance.schemaVersion != null &&
+      SchemaVersions.CanonicalLink.supports(provenance.schemaVersion) &&
+      !CanonicalLink.BeforeUncertainty.contains(provenance.schemaVersion)
+
+  /** The `REJECTED` decision IDs of the `CLUSTER_CONTAINS_REJECTED_PAIR` entries, distinct and
+    * ascending (empty when the link is not flagged). Not serialized.
+    */
+  def rejectedPairDecisionIds: Vector[String] =
+    uncertainty
+      .filter(u => u != null && u.reason == LinkUncertaintyReason.CLUSTER_CONTAINS_REJECTED_PAIR)
+      .flatMap(u => Option(u.decisionIds).getOrElse(Vector.empty))
+      .filter(_ != null)
+      .distinct
+      .sorted
+}
 
 object CanonicalLink {
   given rw: ScholarPickler.ReadWriter[CanonicalLink] = ScholarPickler.macroRW
 
   /** Registrant space of arXiv-minted DOIs (lower case); mirrors entity-resolution `IdRules`. */
   private val PreprintDoiPrefix = "10.48550/arxiv."
+
+  /** Readable versions written before `uncertainty` existed (`canonical-link-v2`); a record of one
+    * of these versions must not carry an uncertainty.
+    */
+  private[core] val BeforeUncertainty = Set("canonical-link-v1")
+
+  private def uncertaintyRules(l: CanonicalLink): Vector[Violation] = {
+    def v(code: ViolationCode, path: String, message: String) =
+      Vector(Violation(code, path, message))
+    val us = l.uncertainty
+    if (us.isEmpty) Vector.empty
+    else {
+      val entries = us.zipWithIndex.flatMap { (u, i) =>
+        val path = s"uncertainty[$i]"
+        if (u == null) v(MISSING_FIELD, path, "is required")
+        else
+          Check.at(path, LinkUncertainty.validator.validate(u)) ++ {
+            val supporting = u.decisionIds.filter(l.decisionIds.contains)
+            if (supporting.isEmpty) Vector.empty
+            else
+              v(
+                INCONSISTENT_RECORD,
+                s"$path.decisionIds",
+                "must not list a decision that is also in decisionIds (a rejected pair does not support the link)"
+              )
+          }
+      }
+      val status =
+        if (l.linkStatus == null || l.linkStatus == LinkStatus.LINKED) Vector.empty
+        else
+          v(
+            INCONSISTENT_RECORD,
+            "uncertainty",
+            s"is only allowed on a LINKED link, not ${l.linkStatus}"
+          )
+      val ordinals = us.filter(u => u != null && u.reason != null).map(_.reason.ordinal)
+      val order =
+        if (ordinals.sliding(2).forall(p => p.size < 2 || p(0) < p(1))) Vector.empty
+        else
+          v(
+            INCONSISTENT_RECORD,
+            "uncertainty",
+            "reasons must be distinct and in LinkUncertaintyReason declaration order"
+          )
+      val version =
+        if (l.provenance != null && BeforeUncertainty.contains(l.provenance.schemaVersion))
+          v(
+            INCONSISTENT_RECORD,
+            "uncertainty",
+            s"is a canonical-link-v2 field; a ${l.provenance.schemaVersion} record must not carry it"
+          )
+        else Vector.empty
+      entries ++ status ++ order ++ version
+    }
+  }
 
   given validator: Validator[CanonicalLink] = l => {
     def v(code: ViolationCode, path: String, message: String) =
@@ -515,7 +646,7 @@ object CanonicalLink {
     ids ++ linkId ++ sources ++ exact ++
       (if (exactKeys.distinct.size == exactKeys.size) Vector.empty
        else v(INVALID_VALUE, "exactIdentifiers", "must not contain the same identifier twice")) ++
-      authoritativeConflict ++ decisions ++
+      authoritativeConflict ++ decisions ++ uncertaintyRules(l) ++
       (if (l.linkStatus == null) v(MISSING_FIELD, "linkStatus", "is required") else Vector.empty) ++
       Check.nonBlank("policyVersion", l.policyVersion) ++
       Check.provenance(l.provenance, SchemaVersions.CanonicalLink)

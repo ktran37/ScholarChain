@@ -1,0 +1,13 @@
+# orchestrator rerun 2026-11-16T01:51:04Z
+$ bash -n scripts/run-bounded-pipeline.sh
+exit=0
+$ shellcheck scripts/run-bounded-pipeline.sh scripts/emr/test-run-bounded-pipeline.sh scripts/emr/test-timeout-cleanup.sh
+exit=0
+$ bash scripts/emr/test-run-bounded-pipeline.sh
+ok - verify: step timeout differs -> fail
+ok - verify: two steps -> fail
+PASS: 22 checks (server-side step timeout and idle auto-termination are planned, built and verified; no AWS call)
+exit=0
+$ bash scripts/emr/test-timeout-cleanup.sh
+PASS: failed waiter retries cleanup without claiming termination; successful waiter confirms termination
+exit=0

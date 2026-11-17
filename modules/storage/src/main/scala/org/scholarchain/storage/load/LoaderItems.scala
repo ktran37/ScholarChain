@@ -43,8 +43,11 @@ final case class LineRejection(
   * }}}
   *
   * The item stores the exact line as `record`, its `contentHash` (`Hashing.textHash(line)`), the
-  * entry's `schemaVersion` and the `runId`. Items above 400 KB or with a key above the key-length
-  * limits are rejected, not truncated. Two lines with one key: identical lines are written once
+  * entry's `schemaVersion` and the `runId`. A line whose own `provenance.schemaVersion` is not the
+  * entry's is rejected (`RECORD_INVALID`), so `schemaVersion` always names the stored record's
+  * version: with `researcher-resolution-v1`/`-v2` both readable, a v1 entry stores only v1 records
+  * and a v2 entry only v2 records. Items above 400 KB or with a key above the key-length limits are
+  * rejected, not truncated. Two lines with one key: identical lines are written once
   * (`duplicatesIdentical`); different lines reject the later one (`DUPLICATE_KEY_CONFLICT`).
   */
 object LoaderItems {
@@ -68,34 +71,50 @@ object LoaderItems {
       text: String,
       runId: String,
       graphPolicyVersion: String
-  ): Either[String, (String, String)] = {
+  ): Either[String, (String, String)] =
+    keyed(entryName, text, runId, graphPolicyVersion).map(k => (k.partition, k.runKey))
+
+  /** The key of one line and the record's own `provenance.schemaVersion`. */
+  private final case class Keyed(partition: String, runKey: String, recordVersion: String)
+
+  private def keyed(
+      entryName: String,
+      text: String,
+      runId: String,
+      graphPolicyVersion: String
+  ): Either[String, Keyed] = {
     def w(window: TimeWindow) = s"$runId#${window.label}"
+    def k(p: Provenance, partition: String, runKey: String) =
+      Keyed(partition, runKey, p.schemaVersion)
     entryName match {
       case "researcher-metrics" =>
         read[ResearcherMetrics](text).map(m =>
-          (m.researcherId, s"$runId#${m.windowStartYear}-${m.windowEndYear}")
+          k(m.provenance, m.researcherId, s"$runId#${m.windowStartYear}-${m.windowEndYear}")
         )
       case "researcher-resolution" =>
-        read[ResearcherResolution](text).map(r => (r.researcherId, runId))
+        read[ResearcherResolution](text).map(r => k(r.provenance, r.researcherId, runId))
       case "researcher-uncertainty" =>
-        read[ResearcherUncertainty](text).map(r => (r.researcherId, w(r.window)))
+        read[ResearcherUncertainty](text).map(r => k(r.provenance, r.researcherId, w(r.window)))
       case "component-membership" =>
-        read[ComponentMembership](text).map(r => (r.researcherId, w(r.window)))
+        read[ComponentMembership](text).map(r => k(r.provenance, r.researcherId, w(r.window)))
       case "community-membership" =>
-        read[CommunityMembership](text).map(r => (r.researcherId, w(r.window)))
-      case "bridges"       => read[BridgeRecord](text).map(r => (r.researcherId, w(r.window)))
-      case "coreness"      => read[CorenessRecord](text).map(r => (r.researcherId, w(r.window)))
-      case "path-evidence" => read[PathEvidence](text).map(p => (p.pathId, runId))
+        read[CommunityMembership](text).map(r => k(r.provenance, r.researcherId, w(r.window)))
+      case "bridges" =>
+        read[BridgeRecord](text).map(r => k(r.provenance, r.researcherId, w(r.window)))
+      case "coreness" =>
+        read[CorenessRecord](text).map(r => k(r.provenance, r.researcherId, w(r.window)))
+      case "path-evidence" => read[PathEvidence](text).map(p => k(p.provenance, p.pathId, runId))
       case "edge-support"  =>
-        read[EdgeSupportRecord](text).map(e => (e.edgeId, s"$runId#${e.workId}"))
-      case "affiliation-edges" => read[AffiliationEdge](text).map(e => (e.edgeId, runId))
-      case "work-topic-links"  =>
+        read[EdgeSupportRecord](text).map(e => k(e.provenance, e.edgeId, s"$runId#${e.workId}"))
+      case "affiliation-edges" =>
+        read[AffiliationEdge](text).map(e => k(e.provenance, e.edgeId, runId))
+      case "work-topic-links" =>
         read[WorkTopicLink](text).flatMap(l =>
           StableIds
             .hasTopicEdgeId(l.workId, l.topicId, l.provenance.sourceDataset, graphPolicyVersion)
             .left
             .map(_.toString)
-            .map(id => (id, runId))
+            .map(id => k(l.provenance, id, runId))
         )
       case other => Left(s"no loader table for '$other'")
     }
@@ -119,9 +138,19 @@ object LoaderItems {
     val rejected = Vector.newBuilder[LineRejection]
     var identical = 0L
     lines.foreach { line =>
-      keyOf(entry.name, line.text, runId, graphPolicyVersion) match {
+      keyed(entry.name, line.text, runId, graphPolicyVersion) match {
         case Left(why) => rejected += LineRejection(line, None, RejectReason.RECORD_INVALID, why)
-        case Right((pk, rk)) =>
+        case Right(Keyed(pk, rk, version)) if version != entry.schemaVersion =>
+          // A contract with more than one readable version (P11-REPAIR-11) would otherwise let a
+          // line of one version be stored under an entry (and an item attribute) of another.
+          rejected += LineRejection(
+            line,
+            Some(s"$pk|$rk"),
+            RejectReason.RECORD_INVALID,
+            s"the record is $version, the entry says ${entry.schemaVersion}: every line of an " +
+              "entry carries the entry's schemaVersion"
+          )
+        case Right(Keyed(pk, rk, _)) =>
           val item = Item(
             Map(
               table.partitionKey.name -> AttributeValue.S(pk),

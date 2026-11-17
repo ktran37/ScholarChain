@@ -1,0 +1,169 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 2 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/spark/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 3 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/spark/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 3 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/spark/target/scala-3.3.9/test-classes ...
+[info] done compiling
+22:35:23 WARN Utils: Your hostname, Kims-MacBook-Pro.local resolves to a loopback address: 127.0.0.1; using 10.0.0.91 instead (on interface en0)
+22:35:23 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+22:35:41 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+Test run [36morg.scholarchain.spark.RepairR2Spec[0m started
+[32morg.scholarchain.spark.RepairR2Spec[0m: finished [90m34.456s[0m
+Test run [36morg.scholarchain.spark.RepairR2Spec[0m finished: 0 failed, 0 ignored, 8 total [90m34.461s[0m
+Test run [36morg.scholarchain.spark.LoaderEdgesSpec[0m started
+[32morg.scholarchain.spark.LoaderEdgesSpec[0m: finished [90m2.857s[0m
+Test run [36morg.scholarchain.spark.LoaderEdgesSpec[0m finished: 0 failed, 0 ignored, 12 total [90m2.857s[0m
+Test run [36morg.scholarchain.spark.AnalyticsFixturesSpec[0m started
+[32morg.scholarchain.spark.AnalyticsFixturesSpec[0m: finished [90m22.266s[0m
+Test run [36morg.scholarchain.spark.AnalyticsFixturesSpec[0m finished: 0 failed, 0 ignored, 9 total [90m22.266s[0m
+Test run [36morg.scholarchain.spark.RepairR11Spec[0m started
+[32morg.scholarchain.spark.RepairR11Spec[0m: finished [90m19.222s[0m
+Test run [36morg.scholarchain.spark.RepairR11Spec[0m finished: 0 failed, 0 ignored, 3 total [90m19.222s[0m
+Test run [36morg.scholarchain.spark.ExportSpec[0m started
+[32morg.scholarchain.spark.ExportSpec[0m: finished [90m34.975s[0m
+Test run [36morg.scholarchain.spark.ExportSpec[0m finished: 0 failed, 0 ignored, 6 total [90m34.975s[0m
+Test run [36morg.scholarchain.spark.GraphFixturesSpec[0m started
+[32morg.scholarchain.spark.GraphFixturesSpec[0m: finished [90m10.119s[0m
+Test run [36morg.scholarchain.spark.GraphFixturesSpec[0m finished: 0 failed, 0 ignored, 15 total [90m10.119s[0m
+Test run [36morg.scholarchain.spark.RealMinimizedSpec[0m started
+[32morg.scholarchain.spark.RealMinimizedSpec[0m: finished [90m0.716s[0m
+Test run [36morg.scholarchain.spark.RealMinimizedSpec[0m finished: 0 failed, 0 ignored, 5 total [90m0.716s[0m
+Test run [36morg.scholarchain.spark.RepairP11R09Spec[0m started
+[32morg.scholarchain.spark.RepairP11R09Spec[0m: finished [90m32.505s[0m
+Test run [36morg.scholarchain.spark.RepairP11R09Spec[0m finished: 0 failed, 0 ignored, 5 total [90m32.505s[0m
+Test run [36morg.scholarchain.spark.RepairR3Spec[0m started
+[32morg.scholarchain.spark.RepairR3Spec[0m: finished [90m90.152s[0m
+Test run [36morg.scholarchain.spark.RepairR3Spec[0m finished: 0 failed, 0 ignored, 11 total [90m90.152s[0m
+Test run [36morg.scholarchain.spark.LoaderExportSpec[0m started
+[32morg.scholarchain.spark.LoaderExportSpec[0m: finished [90m20.831s[0m
+Test run [36morg.scholarchain.spark.LoaderExportSpec[0m finished: 0 failed, 0 ignored, 9 total [90m20.831s[0m
+Test run [36morg.scholarchain.spark.RepairR8Spec[0m started
+[32morg.scholarchain.spark.RepairR8Spec[0m: finished [90m10.82s[0m
+Test run [36morg.scholarchain.spark.RepairR8Spec[0m finished: 0 failed, 0 ignored, 5 total [90m10.82s[0m
+Test run [36morg.scholarchain.spark.InputsSpec[0m started
+[32morg.scholarchain.spark.InputsSpec[0m: finished [90m0.067s[0m
+Test run [36morg.scholarchain.spark.InputsSpec[0m finished: 0 failed, 0 ignored, 5 total [90m0.067s[0m
+[info] Passed: Total 93, Failed 0, Errors 0, Passed 93
+[success] Total time: 286 s (0:04:46.0), completed Nov 15, 2026, 10:40:02 PM
+[success] Total time: 0 s, completed Nov 15, 2026, 10:40:03 PM
+[success] Total time: 0 s, completed Nov 15, 2026, 10:40:03 PM
+P11-REPAIR-06 15c-mirror: submits=2 folders=2 maxSubmitsPerFolder=1 loadIdsReported=2 unreportedAcceptedLoads=0
+Test run [36morg.scholarchain.storage.load.NeptuneSubmitOutcomeSpec[0m started
+[32morg.scholarchain.storage.load.NeptuneSubmitOutcomeSpec[0m: finished [90m2.147s[0m
+Test run [36morg.scholarchain.storage.load.NeptuneSubmitOutcomeSpec[0m finished: 0 failed, 0 ignored, 15 total [90m2.154s[0m
+Test run [36morg.scholarchain.storage.load.RefusalSpec[0m started
+[32morg.scholarchain.storage.load.RefusalSpec[0m: finished [90m1.278s[0m
+Test run [36morg.scholarchain.storage.load.RefusalSpec[0m finished: 0 failed, 0 ignored, 24 total [90m1.278s[0m
+Test run [36morg.scholarchain.storage.load.DynamoLoadSpec[0m started
+[32morg.scholarchain.storage.load.DynamoLoadSpec[0m: finished [90m0.518s[0m
+Test run [36morg.scholarchain.storage.load.DynamoLoadSpec[0m finished: 0 failed, 0 ignored, 17 total [90m0.518s[0m
+Test run [36morg.scholarchain.storage.load.PortContractSpec[0m started
+[32morg.scholarchain.storage.load.PortContractSpec[0m: finished [90m0.021s[0m
+Test run [36morg.scholarchain.storage.load.PortContractSpec[0m finished: 0 failed, 0 ignored, 13 total [90m0.021s[0m
+Test run [36morg.scholarchain.storage.load.NeptuneStatusSpec[0m started
+[32morg.scholarchain.storage.load.NeptuneStatusSpec[0m: finished [90m0.903s[0m
+Test run [36morg.scholarchain.storage.load.NeptuneStatusSpec[0m finished: 0 failed, 0 ignored, 7 total [90m0.903s[0m
+Test run [36morg.scholarchain.storage.load.ActivationSpec[0m started
+[32morg.scholarchain.storage.load.ActivationSpec[0m: finished [90m1.143s[0m
+Test run [36morg.scholarchain.storage.load.ActivationSpec[0m finished: 0 failed, 0 ignored, 8 total [90m1.143s[0m
+Test run [36morg.scholarchain.storage.load.VectorLoadSpec[0m started
+[32morg.scholarchain.storage.load.VectorLoadSpec[0m: finished [90m0.746s[0m
+Test run [36morg.scholarchain.storage.load.VectorLoadSpec[0m finished: 0 failed, 0 ignored, 18 total [90m0.746s[0m
+Test run [36morg.scholarchain.storage.load.PortFaultSpec[0m started
+[32morg.scholarchain.storage.load.PortFaultSpec[0m: finished [90m0.558s[0m
+Test run [36morg.scholarchain.storage.load.PortFaultSpec[0m finished: 0 failed, 0 ignored, 3 total [90m0.558s[0m
+P8-EVIDENCE (a) REAL SAMPLE run-9e35908d2405e70f02d7e11b7fb56137 (P7-WO-02b, 368 summaries); fakes
+P8-EVIDENCE (a) load wall=137.6 ms (whole run: graph, tables, vectors) vectors=368 throughput=2675 vectors/s batches=8x50 embedded=368 (calls 368) reused=0 duplicatesIdentical=0 rejected=0
+P8-EVIDENCE (a) index counts researcher-profile-v1=207 collaboration-community-v1=66 paper-abstract-v1=86 collaboration-path-v1=9 topic-institution-summary-v1=0
+P8-EVIDENCE objects (a): semantic-context=368 (1056643 bytes), stored-embeddings=368 (1507328 bytes), vectors=368, RunLedger rows=24 (vector-batch rows=8)
+P8-EVIDENCE calls (a): ObjectStore get=396 head=26 list=26 put=749; KeyValueStore batchGet=29 batchPut=86 get=45 put=69; PutVectors=29 (max 32 per call) GetVectors=29 (max 32 per call)
+P8-EVIDENCE query-latency IN-MEMORY FAKE (not AWS) index=researcher-profile-v1 vectors=207 topK=10 filter=runId samples=20 p50=7738us p95=9152us max=10660us
+P8-EVIDENCE query-latency IN-MEMORY FAKE (not AWS) index=collaboration-community-v1 vectors=66 topK=10 filter=runId samples=20 p50=1833us p95=2060us max=3052us
+P8-EVIDENCE query-latency IN-MEMORY FAKE (not AWS) index=paper-abstract-v1 vectors=86 topK=10 filter=runId samples=20 p50=2351us p95=3443us max=3935us
+P8-EVIDENCE query-latency IN-MEMORY FAKE (not AWS) index=collaboration-path-v1 vectors=9 topK=10 filter=runId samples=20 p50=246us p95=264us max=277us
+P8-EVIDENCE (b) SYNTHETIC (P8-WO-01 generator; not DBLP data, not Spark output): 10000 summaries + 45 injected lines = 10045 lines in 2 part files; fakes
+P8-EVIDENCE (b) pass 1 wall=1507.1 ms vectors=9996 batches planned=201x50 completed=197 failed=4 embedded=9996 (calls 10000) throughput=6633 vectors/s (whole run incl. graph/table checks)
+P8-EVIDENCE (b) pass 2 (resume) wall=715.3 ms vectors=4 skipped=197 completed=4 embedded=4 (calls 4) reused=196
+P8-EVIDENCE (b) pass 3 (reload) wall=2.9 ms status=ALREADY_LOADED writes=0
+P8-EVIDENCE (b) second run run-00000000000000000000000000000002 over the same texts (vector phase only) wall=1033.9 ms embedder calls=0 reused=10000 vectors=10000 throughput=9672 vectors/s
+P8-EVIDENCE (b) rejected by reason (final, input-invalid): DUPLICATE_VECTOR_KEY=10 RECORD_INVALID=10 VECTOR_METADATA_INVALID=5
+P8-EVIDENCE (b) injected EmbedError.Unavailable rejections resolved by resume: EMBEDDING_FAILED=4 (pass 1; not retried within the pass)
+P8-EVIDENCE (b) duplicates: identical repeats folded=20, same key other text rejected=10
+P8-EVIDENCE (b) index counts (run run-9e35908d2405e70f02d7e11b7fb56137) researcher-profile-v1=2000 collaboration-community-v1=2000 paper-abstract-v1=2000 collaboration-path-v1=2000 topic-institution-summary-v1=2000
+P8-EVIDENCE (b) RunLedger vector-batch rows=201 attempts 1:197 2:4
+P8-EVIDENCE objects (b) after both runs: semantic-context=20000 (36369760 bytes), stored-embeddings=10000 (40960000 bytes), vectors=20000, RunLedger rows=418 (vector-batch rows=402)
+P8-EVIDENCE calls (b) after both runs: ObjectStore get=20260 head=55 list=52 put=30222; KeyValueStore batchGet=29 batchPut=86 get=665 put=1070; PutVectors=2004 (max 10 per call) GetVectors=2020 (max 10 per call)
+P8-EVIDENCE query-latency IN-MEMORY FAKE (not AWS) index=researcher-profile-v1 vectors=4000 topK=10 filter=runId samples=20 p50=64560us p95=103137us max=130460us
+P8-EVIDENCE query-latency IN-MEMORY FAKE (not AWS) index=collaboration-community-v1 vectors=4000 topK=10 filter=runId samples=20 p50=63314us p95=75602us max=99846us
+P8-EVIDENCE query-latency IN-MEMORY FAKE (not AWS) index=paper-abstract-v1 vectors=4000 topK=10 filter=runId samples=20 p50=63070us p95=65123us max=65504us
+P8-EVIDENCE query-latency IN-MEMORY FAKE (not AWS) index=collaboration-path-v1 vectors=4000 topK=10 filter=runId samples=20 p50=62914us p95=64009us max=64386us
+P8-EVIDENCE query-latency IN-MEMORY FAKE (not AWS) index=topic-institution-summary-v1 vectors=4000 topK=10 filter=runId samples=20 p50=64118us p95=64703us max=65090us
+Test run [36morg.scholarchain.storage.load.Phase8IngestionSpec[0m started
+[32morg.scholarchain.storage.load.Phase8IngestionSpec[0m: finished [90m10.681s[0m
+Test run [36morg.scholarchain.storage.load.Phase8IngestionSpec[0m finished: 0 failed, 0 ignored, 2 total [90m10.681s[0m
+Test run [36morg.scholarchain.storage.load.SameRunChangeSpec[0m started
+[32morg.scholarchain.storage.load.SameRunChangeSpec[0m: finished [90m1.507s[0m
+Test run [36morg.scholarchain.storage.load.SameRunChangeSpec[0m finished: 0 failed, 0 ignored, 13 total [90m1.507s[0m
+Test run [36morg.scholarchain.storage.load.LoadGuardSpec[0m started
+[32morg.scholarchain.storage.load.LoadGuardSpec[0m: finished [90m1.215s[0m
+Test run [36morg.scholarchain.storage.load.LoadGuardSpec[0m finished: 0 failed, 0 ignored, 21 total [90m1.215s[0m
+Test run [36morg.scholarchain.storage.load.VectorBatchSpec[0m started
+[32morg.scholarchain.storage.load.VectorBatchSpec[0m: finished [90m2.361s[0m
+Test run [36morg.scholarchain.storage.load.VectorBatchSpec[0m finished: 0 failed, 0 ignored, 20 total [90m2.361s[0m
+Test run [36morg.scholarchain.storage.load.SerializationSpec[0m started
+[32morg.scholarchain.storage.load.SerializationSpec[0m: finished [90m0.328s[0m
+Test run [36morg.scholarchain.storage.load.SerializationSpec[0m finished: 0 failed, 0 ignored, 4 total [90m0.328s[0m
+Test run [36morg.scholarchain.storage.load.RealSampleSpec[0m started
+[32morg.scholarchain.storage.load.RealSampleSpec[0m: finished [90m1.717s[0m
+Test run [36morg.scholarchain.storage.load.RealSampleSpec[0m finished: 0 failed, 0 ignored, 18 total [90m1.717s[0m
+[info] Passed: Total 183, Failed 0, Errors 0, Passed 183
+[success] Total time: 25 s, completed Nov 15, 2026, 10:40:28 PM
+22:40:29 WARN Utils: Your hostname, Kims-MacBook-Pro.local resolves to a loopback address: 127.0.0.1; using 10.0.0.91 instead (on interface en0)
+22:40:29 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+Test run [36morg.scholarchain.adversarial.spark.SparkWindowTeamAdversarialSpec[0m started
+[32morg.scholarchain.adversarial.spark.SparkWindowTeamAdversarialSpec[0m: finished [90m5.038s[0m
+Test run [36morg.scholarchain.adversarial.spark.SparkWindowTeamAdversarialSpec[0m finished: 0 failed, 0 ignored, 4 total [90m5.044s[0m
+22:40:44 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+Test run [36morg.scholarchain.adversarial.spark.SparkR3AdversarialSpec[0m started
+[32morg.scholarchain.adversarial.spark.SparkR3AdversarialSpec[0m: finished [90m70.51s[0m
+Test run [36morg.scholarchain.adversarial.spark.SparkR3AdversarialSpec[0m finished: 0 failed, 0 ignored, 3 total [90m70.51s[0m
+Test run [36morg.scholarchain.adversarial.spark.SparkGraphAdversarialSpec[0m started
+[32morg.scholarchain.adversarial.spark.SparkGraphAdversarialSpec[0m: finished [90m8.291s[0m
+Test run [36morg.scholarchain.adversarial.spark.SparkGraphAdversarialSpec[0m finished: 0 failed, 0 ignored, 4 total [90m8.291s[0m
+[R5 mention keys] sources=10 recordIds=4228 positions=11 compared=465080 resolverRights=233450 disagreements=0
+[R5 control] drifted-formula disagreements=32365
+Test run [36morg.scholarchain.adversarial.spark.ResolverMemberKeyPropertySpec[0m started
+[32morg.scholarchain.adversarial.spark.ResolverMemberKeyPropertySpec[0m: finished [90m10.107s[0m
+Test run [36morg.scholarchain.adversarial.spark.ResolverMemberKeyPropertySpec[0m finished: 0 failed, 0 ignored, 5 total [90m10.107s[0m
+[P6-07 case 13] researchers=579 coauthor-edges=4243 researcher-metrics=1003 driverActions=563 maxRecordedRows=50 limit=50
+Test run [36morg.scholarchain.adversarial.spark.SparkEndToEndAdversarialSpec[0m started
+[32morg.scholarchain.adversarial.spark.SparkEndToEndAdversarialSpec[0m: finished [90m136.493s[0m
+Test run [36morg.scholarchain.adversarial.spark.SparkEndToEndAdversarialSpec[0m finished: 0 failed, 0 ignored, 8 total [90m136.493s[0m
+Test run [36morg.scholarchain.adversarial.spark.SparkIdentityAdversarialSpec[0m started
+[32morg.scholarchain.adversarial.spark.SparkIdentityAdversarialSpec[0m: finished [90m5.095s[0m
+Test run [36morg.scholarchain.adversarial.spark.SparkIdentityAdversarialSpec[0m finished: 0 failed, 0 ignored, 8 total [90m5.095s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7VectorMetadataSpec[0m started
+[32morg.scholarchain.adversarial.storage.P7VectorMetadataSpec[0m: finished [90m13.439s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7VectorMetadataSpec[0m finished: 0 failed, 0 ignored, 10 total [90m13.439s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7ExportToLoaderSpec[0m started
+[32morg.scholarchain.adversarial.storage.P7ExportToLoaderSpec[0m: finished [90m4.491s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7ExportToLoaderSpec[0m finished: 0 failed, 0 ignored, 25 total [90m4.491s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7AffiliationAdversarialSpec[0m started
+[32morg.scholarchain.adversarial.storage.P7AffiliationAdversarialSpec[0m: finished [90m1.859s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7AffiliationAdversarialSpec[0m finished: 0 failed, 0 ignored, 6 total [90m1.859s[0m
+P7-WO-06b observation (DynamoDB mid-entry): 2 load-report objects; unreferenced: Vector(s3://test-curated/reports/load-reports/run-192ae52c3edb5ac75752a2fde3538cd6/load-report.0f1300f8e5c6869c.json status COMPLETED attempt 17); taker attempt 25, late loader report attempt 16
+P7-WO-06b observation (vector mid-entry): 1 load-report objects; unreferenced: Vector(); taker attempt 26, late loader report attempt 20
+Test run [36morg.scholarchain.adversarial.storage.P7LoaderContentionSpec[0m started
+[32morg.scholarchain.adversarial.storage.P7LoaderContentionSpec[0m: finished [90m3.067s[0m
+Test run [36morg.scholarchain.adversarial.storage.P7LoaderContentionSpec[0m finished: 0 failed, 0 ignored, 16 total [90m3.067s[0m
+Test run [36morg.scholarchain.adversarial.p11.P11GraphSpec[0m started
+[32morg.scholarchain.adversarial.p11.P11GraphSpec[0m: finished [90m6.557s[0m
+Test run [36morg.scholarchain.adversarial.p11.P11GraphSpec[0m finished: 0 failed, 0 ignored, 3 total [90m6.557s[0m
+[info] Passed: Total 92, Failed 0, Errors 0, Passed 92
+[success] Total time: 266 s (0:04:26.0), completed Nov 15, 2026, 10:44:54 PM
+GATE_EXIT=0

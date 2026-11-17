@@ -52,6 +52,14 @@ enum ErrorCode(val status: Int, val retryable: Boolean) {
   case CAPACITY_EXCEEDED extends ErrorCode(503, true)
   case WORKFLOW_TIMEOUT extends ErrorCode(504, true)
   case DOWNSTREAM_TIMEOUT extends ErrorCode(504, true)
+  // the language model (Phase 11 repair 03, P11-R1-08): rag's `RagOutcome.modelFailure`, or the
+  // services model guard (breaker, deadline). The message names rag's `ModelFailure` code, never
+  // provider text. MODEL_FAILURE: a retry does not help until the model or its configuration
+  // changes; MODEL_TRANSIENT_FAILURE: throttling, a 5xx, or the model breaker open;
+  // MODEL_TIMEOUT: the model did not answer within its timeout or the request deadline
+  case MODEL_FAILURE extends ErrorCode(502, false)
+  case MODEL_TRANSIENT_FAILURE extends ErrorCode(503, true)
+  case MODEL_TIMEOUT extends ErrorCode(504, true)
 }
 
 object ErrorCode {
@@ -68,6 +76,8 @@ object RetryHints {
   def of(code: ErrorCode): Option[Int] = code match {
     case ErrorCode.CAPACITY_EXCEEDED | ErrorCode.AUTH_UNAVAILABLE  => Some(30)
     case ErrorCode.DOWNSTREAM_UNAVAILABLE | ErrorCode.NOT_READY    => Some(5)
+    case ErrorCode.MODEL_TRANSIENT_FAILURE                         => Some(5)
+    case ErrorCode.MODEL_TIMEOUT                                   => Some(2)
     case ErrorCode.SERVER_BUSY | ErrorCode.REQUEST_IN_PROGRESS     => Some(1)
     case ErrorCode.JOB_NOT_FINISHED                                => Some(1)
     case ErrorCode.QUEUE_FULL | ErrorCode.DOWNSTREAM_FAILURE       => Some(2)

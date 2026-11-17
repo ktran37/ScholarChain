@@ -7,8 +7,9 @@ import org.scholarchain.rag.llm.*
 import org.scholarchain.rag.runtime.*
 
 /** Phase 9 repair 20 (test-engineer): adversarial re-test of rag repair 19
-  * (`rag-question-coverage/9`, `rag-workflow/10`) after code review round 5 finding R5-1 (LOW) and
-  * the human's decision "Fix R5-1" (run-status.md, "Decision after code review round 5").
+  * (`rag-question-coverage/9`, `rag-workflow/10`; the workflow is `rag-workflow/11` since Phase 11
+  * P11-REPAIR-13, coverage still `/9`) after code review round 5 finding R5-1 (LOW) and the human's
+  * decision "Fix R5-1" (run-status.md, "Decision after code review round 5").
   *
   *   - R5-1: `/8` (R4-2) treated only a pronoun directly after the copula or partitive (plus one
   *     quantifier and "of") as the interrogative's own phrase, so "Who are the most prolific of

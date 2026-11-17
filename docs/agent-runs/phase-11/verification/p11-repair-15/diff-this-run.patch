@@ -1,0 +1,86 @@
+diff --git a/modules/rag/src/main/scala/org/scholarchain/rag/context/SemanticContextBuilder.scala b/modules/rag/src/main/scala/org/scholarchain/rag/context/SemanticContextBuilder.scala
+index 74fc75b..bf9e35f 100644
+--- a/modules/rag/src/main/scala/org/scholarchain/rag/context/SemanticContextBuilder.scala
++++ b/modules/rag/src/main/scala/org/scholarchain/rag/context/SemanticContextBuilder.scala
+@@ -29,7 +29,8 @@ final case class Candidate(
+   *     this is the second fence);
+   *   - `DOCUMENT_UNAVAILABLE`: the document at `textRef` could not be read (no or a non-S3
+   *     `textRef`, an invalid object key, or the object store did not return it;
+-  *     `DocumentFault.Unavailable`);
++  *     `DocumentFault.Unavailable`; its detail is fixed text, never the storage error message,
++  *     because rejections are part of the synthesis input: Phase 11 repair 15, P11-R08-3d-2);
+   *   - `DOCUMENT_INVALID`: the object was read but is not a valid `semantic-context-v1` document
+   *     (`DocumentFault.Invalid`, from `SemanticDocuments.get`), or a document passed in directly
+   *     fails the validator;
+diff --git a/modules/rag/src/main/scala/org/scholarchain/rag/context/SemanticRetriever.scala b/modules/rag/src/main/scala/org/scholarchain/rag/context/SemanticRetriever.scala
+index 76678f3..be07593 100644
+--- a/modules/rag/src/main/scala/org/scholarchain/rag/context/SemanticRetriever.scala
++++ b/modules/rag/src/main/scala/org/scholarchain/rag/context/SemanticRetriever.scala
+@@ -11,7 +11,8 @@ enum DocumentFault {
+ 
+   /** The document could not be read: the `textRef` is missing, is not an `s3://bucket/key` pointer,
+     * names an invalid object key, or the object store did not return the object. Admission label
+-    * `DOCUMENT_UNAVAILABLE`.
++    * `DOCUMENT_UNAVAILABLE`. `SemanticDocuments.get` gives fixed text only (`StorageFaultTexts` or
++    * "textRef is not an s3:// pointer"), never a storage error message (Phase 11 repair 15).
+     */
+   case Unavailable(detail: String)
+ 
+@@ -35,16 +36,40 @@ object SemanticDocuments {
+ 
+   private val S3Uri = "^s3://([^/]+)/(.+)$".r
+ 
++  /** Fixed texts of a document that could not be read (Phase 11 repair 15, P11-R08-3d-2). */
++  val InvalidKeyText: String = "textRef names an invalid object key"
++  val NotFoundText: String = "the object store has no object at textRef"
++  val TransientText: String = "the object store read failed (retryable)"
++  val RefusedText: String = "the object store refused the read"
++
++  /** Every fixed text a storage failure can give. */
++  val StorageFaultTexts: Vector[String] =
++    Vector(InvalidKeyText, NotFoundText, TransientText, RefusedText)
++
++  /** The fixed text of an object-store failure, chosen by its kind only. The store's own message
++    * (with a live adapter: the provider's error text, which can name the account and the role ARN)
++    * is never used: the detail goes into `RejectedHit.detail`, which is part of the synthesis input
++    * sent to the language model (Phase 11 repair 15, P11-R08-3d-2; the rule P11-R1-01 applied to
++    * provider errors).
++    */
++  private def storageFault(e: StorageError): DocumentFault =
++    DocumentFault.Unavailable(e match {
++      case _: StorageError.NotFound  => NotFoundText
++      case _: StorageError.Transient => TransientText
++      case _                         => RefusedText
++    })
++
+   /** The `semantic-context-v1` document at `textRef` (`s3://bucket/key`), read and checked; a
+-    * failure says whether the object could not be read (`Unavailable`) or was read and is not a
+-    * valid document (`Invalid`).
++    * failure says whether the object could not be read (`Unavailable`, with a fixed text from
++    * `StorageFaultTexts` when the key is invalid or the store failed, never the store's message) or
++    * was read and is not a valid document (`Invalid`).
+     */
+   def get(objects: ObjectStore, textRef: String): Either[DocumentFault, SemanticContextDocument] =
+     textRef match {
+       case S3Uri(bucket, key) =>
+         for {
+-          k <- ObjectKey.of(bucket, key).left.map(e => DocumentFault.Unavailable(e.message))
+-          o <- objects.get(k).left.map(e => DocumentFault.Unavailable(e.message))
++          k <- ObjectKey.of(bucket, key).left.map(_ => DocumentFault.Unavailable(InvalidKeyText))
++          o <- objects.get(k).left.map(storageFault)
+           d <- SemanticContextDocument
+             .read(new String(o.bytes, StandardCharsets.UTF_8))
+             .left
+diff --git a/modules/rag/src/main/scala/org/scholarchain/rag/safety/SafeText.scala b/modules/rag/src/main/scala/org/scholarchain/rag/safety/SafeText.scala
+index a3b49de..7a5fcd7 100644
+--- a/modules/rag/src/main/scala/org/scholarchain/rag/safety/SafeText.scala
++++ b/modules/rag/src/main/scala/org/scholarchain/rag/safety/SafeText.scala
+@@ -92,7 +92,7 @@ object SafeText {
+   val MaxLabelChars: Int = 120
+   val MaxMarks: Int = 2
+ 
+-  /** Words and phrases of the rendering forms (`ClaimRender`, `rag-claim-render/3`). */
++  /** Words and phrases of the rendering forms (`ClaimRender`, `rag-claim-render/4`). */
+   val RenderPhrases: Vector[String] = Vector(
+     "is researcher",
+     "may refer to",

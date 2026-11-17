@@ -1,0 +1,180 @@
+diff --git a/modules/hadoop/src/main/scala/org/scholarchain/hadoop/RunConfig.scala b/modules/hadoop/src/main/scala/org/scholarchain/hadoop/RunConfig.scala
+index 2547b72..c2fa595 100644
+--- a/modules/hadoop/src/main/scala/org/scholarchain/hadoop/RunConfig.scala
++++ b/modules/hadoop/src/main/scala/org/scholarchain/hadoop/RunConfig.scala
+@@ -22,8 +22,14 @@ import org.scholarchain.core.{IdFormat, StableIds}
+   *   dataset id -> source version recorded in provenance (for example `dblp` -> `2026-11-01`)
+   * @param inputPaths
+   *   logical input name -> path (local or `s3://`/`hdfs://` URI); read by the job that names it
++  * @param defaultReducers
++  *   reducer count of a job not listed in `reducers`; from 1 to `MaxReducers`
+   * @param reducers
+-  *   explicit reducer count per job name; a job not listed uses `defaultReducers`
++  *   explicit reducer count per job name; a job not listed uses `defaultReducers`. Every key must
++  *   be one of `JobNames` (an unknown name, such as a misspelt job, is REFUSED rather than ignored)
++  *   and every count must be from 1 to `MaxReducers`. In properties (`reducers.<job>`) a value that
++  *   is not an integer is refused too; refusals name the key and the allowed range, never the
++  *   value.
+   * @param maxTeamSize
+   *   largest team that is expanded to coauthor pairs. DEFAULT 100 (4,950 pairs): DBLP computer
+   *   science records rarely exceed it, while a team of 1,000 would emit 499,500 pairs for one work.
+@@ -73,9 +79,10 @@ final case class RunConfig(
+       ),
+       Option.when(codeVersion.trim.isEmpty)("codeVersion must not be blank"),
+       Option.when(outputRoot.trim.isEmpty)("outputRoot must not be blank"),
+-      Option.when(defaultReducers < 1 || reducers.values.exists(_ < 1))(
+-        "reducer counts must be at least 1"
+-      ),
++      Option.when(!RunConfig.reducerCountOk(defaultReducers))(
++        s"run property 'defaultReducers' ${RunConfig.ReducerRange}"
++      )
++    ).flatten ++ RunConfig.reducerProblems(reducers) ++ Vector(
+       Option.when(maxTeamSize < 2)("maxTeamSize must be at least 2"),
+       Option.when(maxTeamSize > RunConfig.MaxTeamSizeCeiling)(
+         s"maxTeamSize $maxTeamSize is above the hard ceiling ${RunConfig.MaxTeamSizeCeiling} (memory bound)"
+@@ -127,6 +134,44 @@ object RunConfig {
+   val DefaultMaxLinkMembers = 1000
+   val PropertyPrefix = "scholarchain.run."
+ 
++  /** Largest reducer count of one job (default or per job). A guard against a mistyped count (for
++    * example an extra digit) launching an unbounded number of reduce tasks and output parts.
++    */
++  val MaxReducers = 10000
++
++  /** Job names a `reducers.<job>` key may name. Literal here (no object initialisation coupling);
++    * `RunConfigSpec` checks it equals the jobs of `PipelineDriver.RuleVersions`.
++    */
++  val JobNames: Vector[String] =
++    Vector("blocking", "dblp-extract", "identifier-join", "source-normalize", "team-pair")
++
++  private val ReducersPrefix = "reducers."
++  private[hadoop] val ReducerRange = s"must be an integer from 1 to $MaxReducers"
++
++  private[hadoop] def reducerCountOk(n: Int): Boolean = n >= 1 && n <= MaxReducers
++
++  /** One message per bad per-job entry (unknown job or count out of range), sorted by key. The
++    * value is never part of the message.
++    */
++  private[hadoop] def reducerProblems(reducers: Map[String, Int]): Vector[String] =
++    reducers.toVector.sortBy(_._1).flatMap((job, n) => reducerEntryProblem(job, Some(n)))
++
++  private def reducerEntryProblem(job: String, count: Option[Int]): Option[String] = {
++    val key = s"'$ReducersPrefix$job'"
++    if (!JobNames.contains(job))
++      Some(s"run property $key names no known job (known: ${JobNames.mkString(", ")})")
++    else if (!count.exists(reducerCountOk)) Some(s"run property $key $ReducerRange")
++    else None
++  }
++
++  /** Parses every `reducers.<job>` property; all bad entries are reported, sorted by key. */
++  private def parseReducers(raw: Map[String, String]): Either[String, Map[String, Int]] = {
++    val entries = raw.toVector.sortBy(_._1).map((job, v) => (job, v.toIntOption))
++    val bad = entries.flatMap((job, n) => reducerEntryProblem(job, n))
++    if (bad.isEmpty) Right(entries.collect { case (job, Some(n)) => job -> n }.toMap)
++    else Left(bad.mkString("; "))
++  }
++
+   /** A run ID for a job from its digests, using the one core formula. */
+   def makeRunId(
+       job: String,
+@@ -144,7 +189,8 @@ object RunConfig {
+       props
+         .get(k)
+         .fold[Either[String, Int]](Right(default))(v =>
+-          v.toIntOption.toRight(s"run property '$k' is not an integer: '$v'")
++          // the value is not echoed: a misplaced property could carry anything
++          v.toIntOption.toRight(s"run property '$k' is not an integer")
+         )
+     def sub(prefix: String): Map[String, String] =
+       props.collect { case (k, v) if k.startsWith(prefix) => k.stripPrefix(prefix) -> v }
+@@ -158,7 +204,7 @@ object RunConfig {
+       mb <- int("maxBlockSize", DefaultMaxBlockSize)
+       mr <- int("maxRecordBytes", DefaultMaxRecordBytes)
+       ml <- int("maxLinkMembers", DefaultMaxLinkMembers)
+-      reducerMap = sub("reducers.").flatMap((k, v) => v.toIntOption.map(k -> _))
++      reducerMap <- parseReducers(sub(ReducersPrefix))
+       cfg = RunConfig(
+         run,
+         snap,
+diff --git a/modules/hadoop/src/test/scala/org/scholarchain/hadoop/RunConfigSpec.scala b/modules/hadoop/src/test/scala/org/scholarchain/hadoop/RunConfigSpec.scala
+index 881f2bb..f723344 100644
+--- a/modules/hadoop/src/test/scala/org/scholarchain/hadoop/RunConfigSpec.scala
++++ b/modules/hadoop/src/test/scala/org/scholarchain/hadoop/RunConfigSpec.scala
+@@ -68,6 +68,77 @@ class RunConfigSpec extends munit.FunSuite {
+     assert(RunConfig.fromProperties(rc.toProperties.updated("maxTeamSize", "x")).isLeft)
+   }
+ 
++  // P11-R1-06: per-job reducer counts fail closed like every other numeric run property.
++  private val reducerKey = "reducers.dblp-extract"
++
++  private def refusal(props: Map[String, String]): String =
++    RunConfig.fromProperties(props).fold(identity, cfg => fail(s"accepted: ${cfg.reducers}"))
++
++  test("P11-R1-06: a per-job reducer count that is not an integer in range is refused") {
++    val bad =
++      Vector("four", "", " ", " 4", "1.5", "0x4", "2147483648", "-2147483649", "0", "-3", "10001")
++    bad.foreach { v =>
++      val why = refusal(rc.toProperties.updated(reducerKey, v))
++      assert(why.contains(s"'$reducerKey'"), s"value '$v': key not named in: $why")
++      assert(why.contains("1 to 10000"), s"value '$v': allowed range not named in: $why")
++    }
++  }
++
++  test("P11-R1-06: a refused per-job reducer value is never echoed") {
++    Vector("four", "x9q-not-a-number", "1.5", "2147483648", "10001", "-3").foreach { v =>
++      val why = refusal(rc.toProperties.updated(reducerKey, v))
++      assert(!why.contains(v), s"value '$v' echoed in: $why")
++    }
++  }
++
++  test("P11-R1-06: other numeric run properties are refused without echoing the value") {
++    Vector("defaultReducers", "maxTeamSize", "maxBlockSize", "maxRecordBytes", "maxLinkMembers")
++      .foreach { k =>
++        val why = refusal(rc.toProperties.updated(k, "x9q-not-a-number"))
++        assert(why.contains(s"'$k'"), s"$k: key not named in: $why")
++        assert(!why.contains("x9q-not-a-number"), s"$k: value echoed in: $why")
++      }
++  }
++
++  test("P11-R1-06: the reducer bounds 1 and 10000 are accepted and round trip") {
++    Vector(1, 10000).foreach { n =>
++      val cfg = rc.copy(defaultReducers = n, reducers = Map("dblp-extract" -> n, "blocking" -> n))
++      assertEquals(cfg.problems, Vector.empty)
++      assertEquals(RunConfig.fromProperties(cfg.toProperties), Right(cfg))
++      assertEquals(cfg.reducersFor("blocking"), n)
++    }
++    assert(rc.copy(defaultReducers = 10001).problems.exists(_.contains("1 to 10000")))
++  }
++
++  test("P11-R1-06: a reducer count for an unknown job is refused, not ignored") {
++    val why = refusal(rc.toProperties.updated("reducers.dblp-extrct", "4"))
++    assert(why.contains("'reducers.dblp-extrct'"), why)
++    assert(why.contains("dblp-extract"), s"known jobs not listed in: $why")
++    assert(rc.copy(reducers = Map("dblp-extrct" -> 4)).problems.nonEmpty)
++    val known =
++      Vector("dblp-extract", "source-normalize", "identifier-join", "blocking", "team-pair")
++    val all = rc.copy(reducers = known.map(_ -> 4).toMap)
++    assertEquals(all.problems, Vector.empty)
++    assertEquals(RunConfig.fromProperties(all.toProperties), Right(all))
++  }
++
++  test("P11-R1-06: several bad reducer keys are all named, in a stable order") {
++    val props =
++      rc.toProperties.updated("reducers.team-pair", "x").updated("reducers.blocking", "0")
++    val why = refusal(props)
++    val (b, t) = (why.indexOf("'reducers.blocking'"), why.indexOf("'reducers.team-pair'"))
++    assert(b >= 0 && t > b, why)
++    assertEquals(refusal(props), why)
++  }
++
++  test("P11-R1-06: the known reducer job names are exactly the pipeline's jobs") {
++    assertEquals(RunConfig.JobNames.toSet, PipelineDriver.RuleVersions.keySet)
++    assertEquals(RunConfig.JobNames, RunConfig.JobNames.sorted)
++    assertEquals(RunConfig.MaxReducers, 10000)
++    val bad = rc.copy(reducers = Map("dblp-extract" -> 0))
++    assert(PipelineDriver.run(new Configuration(), bad, HadoopExecutor).isLeft)
++  }
++
+   test("an existing output directory is refused, not overwritten") {
+     val dir = TestSupport.tempDir("fresh")
+     val conf = new Configuration(false)

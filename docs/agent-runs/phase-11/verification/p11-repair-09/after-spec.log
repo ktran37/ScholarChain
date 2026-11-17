@@ -1,0 +1,20 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 3 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/spark/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 4 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/spark/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 2 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/spark/target/scala-3.3.9/test-classes ...
+[info] done compiling
+22:28:02 WARN Utils: Your hostname, Kims-MacBook-Pro.local resolves to a loopback address: 127.0.0.1; using 10.0.0.91 instead (on interface en0)
+22:28:02 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+22:28:11 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+Test run [36morg.scholarchain.spark.RepairP11R09Spec[0m started
+[32morg.scholarchain.spark.RepairP11R09Spec[0m: finished [90m38.902s[0m
+Test run [36morg.scholarchain.spark.RepairP11R09Spec[0m finished: 0 failed, 0 ignored, 5 total [90m38.907s[0m
+[info] Passed: Total 5, Failed 0, Errors 0, Passed 5
+[success] Total time: 46 s, completed Nov 15, 2026, 10:28:41 PM
+EXIT=0

@@ -3,8 +3,8 @@
   "queryId": "qry-1794744000000d5fd419e24c69715",
   "jobId": "job-1794744000000d5fd419e24c69715",
   "createdAt": "2026-11-15T12:00:00Z",
-  "workflowVersion": "rag-workflow/10",
-  "queryRunId": "run-59e778baf07cf91d7a11ccee8feb5959",
+  "workflowVersion": "rag-workflow/11",
+  "queryRunId": "run-639895bdf30bff14b0b154a7fa055e75",
   "questionHash": "sha256:ce0b4dde401636ce5e4ed8dedf707afc44549f6ca58b7b28d34b9f7b990b673f",
   "plan": {
     "queryId": "qry-1794744000000d5fd419e24c69715",
@@ -46,8 +46,8 @@
       "sourceVersion": "snapshot-2026-11-05",
       "sourceRecordId": "qry-1794744000000d5fd419e24c69715",
       "inputPath": "query:qry-1794744000000d5fd419e24c69715",
-      "ruleVersion": "rag-workflow/10",
-      "runId": "run-59e778baf07cf91d7a11ccee8feb5959",
+      "ruleVersion": "rag-workflow/11",
+      "runId": "run-639895bdf30bff14b0b154a7fa055e75",
       "outputPath": null,
       "counters": {},
       "textHash": null
@@ -114,8 +114,8 @@
       "sha256": "sha256:635185f3c0c6adb02a9cdab5034221324eebaa7d8a8641e06aecee5b3976d439"
     },
     {
-      "id": "rag-synthesis-prompt-v6",
-      "sha256": "sha256:d578af62e1e92763123cdc71183c5d59771bdc9919a357ce3e6bb75d71865eff"
+      "id": "rag-synthesis-prompt-v7",
+      "sha256": "sha256:a6efa26ac6d9050633f9de2aca6fb0e3676983aa07d66e6505843ef6f23c846a"
     }
   ],
   "models": [
@@ -133,20 +133,20 @@
       "stage": "synthesis",
       "task": "SYNTHESIZE_ANSWER",
       "modelId": "local.scholarchain-deterministic-lm-v2+local-planner-rules/3+local-synthesis-rules/4",
-      "promptId": "rag-synthesis-prompt-v6",
-      "inputSchema": "rag-synthesis-input-v3",
+      "promptId": "rag-synthesis-prompt-v7",
+      "inputSchema": "rag-synthesis-input-v4",
       "outputSchema": "rag-synthesis-output-v1",
       "attempts": 1,
       "succeeded": true
     }
   ],
   "evidenceIds": {
-    "bundleId": "eb-e8d31f43996c06831c8ca197013e24aa",
+    "bundleId": "eb-496ce7e71eb599f93f374b9ed9f61171",
     "graph": [
-      "ev-identity-resolution-6dd26fd20afceadf3e304e161a9aa9c7",
+      "ev-identity-resolution-21b51d6454d2f79520434307e3af9d33",
       "ev-metric-record-4b51c6de8eda2e5aaa87f52dd8f5a5ad",
-      "ev-coauthor-edge-8bcc39f2b72a8044bfcd4d19a1321132",
-      "ev-coauthor-edge-30790e097b9af63dfa0317be3e394683"
+      "ev-coauthor-edge-d6d61083e3a8ebcba9f3251c5d65577a",
+      "ev-coauthor-edge-6a68767bc51adbe674c0c180d9315998"
     ],
     "semantic": [
       "ev-profile-summary-e5c5009d2662c5c1fc69d486c22fcb7f"
@@ -160,7 +160,7 @@
     },
     "items": [
       {
-        "evidenceId": "ev-identity-resolution-6dd26fd20afceadf3e304e161a9aa9c7",
+        "evidenceId": "ev-identity-resolution-21b51d6454d2f79520434307e3af9d33",
         "evidenceType": "IDENTITY_RESOLUTION",
         "channel": "graph",
         "score": 1
@@ -172,13 +172,13 @@
         "score": 1
       },
       {
-        "evidenceId": "ev-coauthor-edge-8bcc39f2b72a8044bfcd4d19a1321132",
+        "evidenceId": "ev-coauthor-edge-d6d61083e3a8ebcba9f3251c5d65577a",
         "evidenceType": "COAUTHOR_EDGE",
         "channel": "graph",
         "score": 1
       },
       {
-        "evidenceId": "ev-coauthor-edge-30790e097b9af63dfa0317be3e394683",
+        "evidenceId": "ev-coauthor-edge-6a68767bc51adbe674c0c180d9315998",
         "evidenceType": "COAUTHOR_EDGE",
         "channel": "graph",
         "score": 1
@@ -203,7 +203,7 @@
         "claimId": "claim-1",
         "status": "VERIFIED",
         "evidenceIds": [
-          "ev-identity-resolution-6dd26fd20afceadf3e304e161a9aa9c7"
+          "ev-identity-resolution-21b51d6454d2f79520434307e3af9d33"
         ],
         "reasons": []
       },
@@ -212,7 +212,7 @@
         "status": "VERIFIED",
         "evidenceIds": [
           "ev-metric-record-4b51c6de8eda2e5aaa87f52dd8f5a5ad",
-          "ev-identity-resolution-6dd26fd20afceadf3e304e161a9aa9c7"
+          "ev-identity-resolution-21b51d6454d2f79520434307e3af9d33"
         ],
         "reasons": []
       },
@@ -220,8 +220,8 @@
         "claimId": "claim-3",
         "status": "VERIFIED",
         "evidenceIds": [
-          "ev-coauthor-edge-8bcc39f2b72a8044bfcd4d19a1321132",
-          "ev-identity-resolution-6dd26fd20afceadf3e304e161a9aa9c7"
+          "ev-coauthor-edge-d6d61083e3a8ebcba9f3251c5d65577a",
+          "ev-identity-resolution-21b51d6454d2f79520434307e3af9d33"
         ],
         "reasons": []
       },
@@ -229,8 +229,8 @@
         "claimId": "claim-4",
         "status": "VERIFIED",
         "evidenceIds": [
-          "ev-coauthor-edge-30790e097b9af63dfa0317be3e394683",
-          "ev-identity-resolution-6dd26fd20afceadf3e304e161a9aa9c7"
+          "ev-coauthor-edge-6a68767bc51adbe674c0c180d9315998",
+          "ev-identity-resolution-21b51d6454d2f79520434307e3af9d33"
         ],
         "reasons": []
       },
@@ -247,7 +247,7 @@
     ]
   },
   "counters": {
-    "inputTokens": 4832,
+    "inputTokens": 5015,
     "outputTokens": 1103,
     "modelCalls": 2,
     "modelAttempts": 2,
@@ -274,17 +274,17 @@
   },
   "versions": {
     "rules": [
-      "rag-workflow/10",
+      "rag-workflow/11",
       "rag-question-coverage/9",
       "common-words-v1",
       "places-v1",
       "rag-claim-text/3",
-      "rag-claim-render/3",
-      "rag-ranking/2",
-      "rag-identity-resolution/2",
+      "rag-claim-render/4",
+      "rag-ranking/3",
+      "rag-identity-resolution/3",
       "rag-name-fold/1",
       "rag-evidence-builder/2",
-      "rag-claim-verifier/5",
+      "rag-claim-verifier/6",
       "rag-graph-templates/2",
       "fusion-v1",
       "rag-token-estimate/1",
@@ -297,9 +297,9 @@
     "schemas": [
       "rag-planner-input-v1",
       "rag-plan-output-v1",
-      "rag-synthesis-input-v3",
+      "rag-synthesis-input-v4",
       "rag-synthesis-output-v1",
-      "rag-evidence-fact-v3",
+      "rag-evidence-fact-v4",
       "rag-query-audit-v1",
       "query-plan-v1",
       "evidence-v1",
@@ -318,6 +318,6 @@
       "run-9e35908d2405e70f02d7e11b7fb56137"
     ]
   },
-  "answerHash": "sha256:3cb088d2264bf1f67e73e9438eeb7610059c3c9b3bc6b0155706823542576685",
+  "answerHash": "sha256:d56f97c29d429369e2404ef31930b9fcc066f9670382d444af803b6fcc82e8ad",
   "hiddenReasoning": "not recorded and not returned"
 }

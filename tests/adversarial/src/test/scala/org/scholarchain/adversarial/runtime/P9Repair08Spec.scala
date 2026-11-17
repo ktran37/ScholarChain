@@ -14,7 +14,10 @@ import org.scholarchain.storage.api.*
   * an adversarial re-test of rag repair 07 (`rag-workflow/4`, `rag-safe-text/1`, `rag-gap-notes/1`,
   * `rag-claim-render/3`, `rag-claim-verifier/5`, `rag-question-coverage/3`,
   * `rag-identity-resolution/2`, `rag-evidence-builder/2`, prompt v5, model
-  * `local.scholarchain-deterministic-lm-v2`).
+  * `local.scholarchain-deterministic-lm-v2`). Those were the versions under test in Phase 9; the
+  * current ones (Phase 11 P11-REPAIR-13) are `rag-workflow/11`, `rag-claim-render/4`,
+  * `rag-claim-verifier/6`, `rag-identity-resolution/3`, prompt v7 (`P9Kit.Rules`, checked by
+  * `P9Repair06Spec` R06-0); these tests run unchanged against them.
   *
   * Targets: the known-failure check (finding 8); hostile publication titles (finding 1); hostile
   * stored text in gap notes, `displayName`, institution names and topic labels, and gap notes that
@@ -903,7 +906,7 @@ class P9Repair08Spec extends FunSuite {
     sq.foreach((q, t) => println(s"P9 REPAIR-08 R08-7 safe query='$q' text=$t"))
     // recorded: a look-alike letters-only query is quoted (the user's own text, quoted)
     val lookAlike = text(s"Jiawei ${latinAlpha}nd Liu")
-    // the query bound (rag-identity-resolution/2)
+    // the query bound (introduced in rag-identity-resolution/2; unchanged in /3, P11-REPAIR-13)
     def toks(s: String) = NameFold.tokens(NameFold.normalizeName(s))
     val bound = Vector(
       ("5 given-name tokens", "J. A. B. C. D. Liu", "Jiawei Liu", false),

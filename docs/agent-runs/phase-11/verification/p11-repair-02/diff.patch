@@ -1,0 +1,343 @@
+diff --git a/scripts/emr/README.md b/scripts/emr/README.md
+index 76957da..8fcb262 100644
+--- a/scripts/emr/README.md
++++ b/scripts/emr/README.md
+@@ -34,9 +34,22 @@ max-cost-usd: 10
+ 
+ ## Limits
+ 
+-The runtime bound is client-side (polling loop plus trap). SIGKILL of the script leaves the cluster running until
+-its single step ends. Server-side step timeout or idle auto-termination is a recorded follow-up (not added; the
+-CLI option was not verified).
++Server-side bounds (hold after a SIGKILL of the script or a lost network; review finding P11-R1-16):
++
++- step timeout: the single step is a `command-runner.jar` step running
++  `timeout --kill-after=60 <step seconds> bash -c <copy jar to the master; exec hadoop jar ...>` with
++  `ActionOnFailure=TERMINATE_CLUSTER`. `--step-timeout-minutes` (1..max-minutes - 1) sets it; the default is
++  max-minutes - 10 when max-minutes > 10, else max-minutes - 1.
++- idle auto-termination: `--auto-termination-policy IdleTimeout=min(600, max-minutes*60)` plus `--auto-terminate`.
++- fail closed: an EMR release below `emr-6.14.0` is refused in every mode; after `create-cluster` the script reads
++  back `get-auto-termination-policy`, `Cluster.AutoTerminate` and the step `Args`, and terminates the cluster it
++  created if any of them differs from the plan.
++- tags `BoundMaxMinutes`, `BoundStepTimeoutMinutes`, `BoundDeadlineUtc` are set for a future server-side reaper.
++
++The `--max-minutes` wall-clock bound stays client-side (polling loop plus trap). Not covered server-side:
++provisioning and bootstrapping before the step starts, and anything a Terraform-managed reaper would add (Phase 12).
++
++Offline test (no AWS call): `bash scripts/emr/test-run-bounded-pipeline.sh`.
+ 
+ ## Spark step (Phase 6): `scripts/run-bounded-spark.sh`
+ 
+diff --git a/scripts/run-bounded-pipeline.sh b/scripts/run-bounded-pipeline.sh
+index 14d0143..4fd31d7 100755
+--- a/scripts/run-bounded-pipeline.sh
++++ b/scripts/run-bounded-pipeline.sh
+@@ -9,11 +9,15 @@
+ #   1. verifies the inputs exist in S3 (read-only head/list calls);
+ #   2. refuses if the output prefix for this attempt is not empty (idempotency; nothing is
+ #      deleted or overwritten);
+-#   3. creates ONE EMR cluster that auto-terminates when its single step ends, with ONE custom-jar
+-#      step running org.scholarchain.hadoop.PipelineDriver on the bounded samples;
+-#   4. polls the cluster, and terminates the cluster it created if the runtime bound is exceeded
++#   3. creates ONE EMR cluster that auto-terminates when its single step ends, with an EMR
++#      auto-termination policy (IdleTimeout, server-side) and ONE command-runner step that runs
++#      org.scholarchain.hadoop.PipelineDriver under `timeout` (server-side step timeout;
++#      ActionOnFailure=TERMINATE_CLUSTER), on the bounded samples;
++#   4. reads the server-side bounds back from EMR (read-only) and terminates the cluster it created
++#      if any bound is missing or differs (fail closed);
++#   5. polls the cluster, and terminates the cluster it created if the runtime bound is exceeded
+ #      or the script is interrupted (trap);
+-#   5. checks _SUCCESS and _run-manifest.json (executor must be "hadoop-job-runner") and copies the
++#   6. checks _SUCCESS and _run-manifest.json (executor must be "hadoop-job-runner") and copies the
+ #      manifest and counters to a local report directory.
+ # It never deletes S3 data, never uses --force, never reads secrets, and holds no credential.
+ # AWS credentials come from the caller's standard AWS environment (profile or role); they are
+@@ -30,7 +34,11 @@
+ #   --snapshot <id>            required; dataset snapshot id (goes into the output path)
+ #   --attempt <n>              attempt number (default 1); a new attempt gives a new output root
+ #   --max-instances <n>        total EMR instances, 1..HARD_MAX_INSTANCES (default 2)
+-#   --max-minutes <n>          runtime bound in minutes, 1..HARD_MAX_MINUTES (default 30)
++#   --max-minutes <n>          wall-clock bound in minutes, 2..HARD_MAX_MINUTES (default 30; client-side)
++#   --step-timeout-minutes <n> step timeout in minutes, 1..(max-minutes - 1); server-side. Default
++#                              max-minutes - PROVISIONING_ALLOWANCE_MINUTES (10) when max-minutes > 10,
++#                              else max-minutes - 1, so the server-side worst case stays near the
++#                              approved wall-clock bound
+ #   --instance-type <type>     one of the allowlist below (default m5.xlarge)
+ #   --reducers <n>             reducers per job (default 2)
+ #   --approval-record <path>   human-written record; required with --execute
+@@ -51,13 +59,28 @@
+ # required so the record is reviewable history, not an ad-hoc local file. The script holds no price
+ # table: it compares the human's two stated numbers and prints both; it does not compute cost.
+ #
+-# Runtime bound limits: the bound is enforced CLIENT-SIDE (a polling loop plus an EXIT/INT/TERM trap
+-# that terminates the cluster this script created). A SIGKILL (kill -9) of the script, a lost
+-# laptop or network, or a crashed shell skips the trap and leaves the cluster running until its
+-# single step ends (auto-terminate) or someone terminates it. No server-side step timeout or idle
+-# auto-termination is configured here. FOLLOW-UP: add an EMR auto-termination policy / step timeout
+-# once the installed AWS CLI release is confirmed to support it (a local help-page check was
+-# blocked by the guard hook during authoring, so it was not verified and no parameter was added).
++# Runtime bounds. Server-side (hold after a SIGKILL of this script, a lost laptop or network):
++#   - step timeout: the single step is `timeout --kill-after=KILL_AFTER_SECONDS <step seconds> bash -c
++#     <copy jar to the master; exec hadoop jar ...>` run by command-runner.jar on the master. At
++#     expiry the step process group gets TERM, then KILL after KILL_AFTER_SECONDS; the step fails and
++#     ActionOnFailure=TERMINATE_CLUSTER ends the cluster (and its YARN jobs with it). The jar copy is
++#     inside the timeout.
++#   - idle auto-termination: --auto-termination-policy IdleTimeout=<min(IDLE_TIMEOUT_CAP_SECONDS,
++#     max-minutes*60)> seconds, in addition to --auto-terminate (terminate after the last step).
++#   - fail closed: --execute refuses an EMR release below MIN_RELEASE (auto-termination is
++#     available from 6.14.0 in every listed Region); a CLI that does not know the option rejects
++#     create-cluster before a cluster exists; after create-cluster the script reads back
++#     get-auto-termination-policy, Cluster.AutoTerminate and the step's Args and terminates the
++#     cluster if any of them differs from the plan.
++# Client-side (kept): --max-minutes wall-clock polling loop plus an EXIT/INT/TERM trap that
++# terminates the cluster this script created.
++# Not covered server-side: provisioning and bootstrapping time before the step starts (EMR's own
++# failure handling only), and the gap between the approved --max-minutes and the server-side
++# worst case (provisioning + step timeout + KILL_AFTER_SECONDS + termination). A cluster that EMR
++# marks idle mid-step (no YARN application for IdleTimeout seconds while the driver works locally)
++# is terminated: that fails the run, it does not add cost. Bound tags (BoundMaxMinutes,
++# BoundStepTimeoutMinutes, BoundDeadlineUtc) are set for a server-side reaper that does not exist
++# yet (Phase 12, Terraform).
+ #
+ # Environment variable NAMES (values are supplied by the caller; none is read in dry-run except to
+ # report set/unset; values are never printed except non-secret resource names in execute mode):
+@@ -82,6 +105,20 @@ readonly DEFAULT_TYPE="m5.xlarge"
+ readonly ALLOWED_TYPES=("m5.xlarge" "m5.2xlarge" "c5.xlarge")
+ readonly ALLOWED_ENVS=("dev" "staging")
+ readonly POLL_SECONDS=30
++# Server-side bounds (see "Runtime bounds" above).
++readonly KILL_AFTER_SECONDS=60
++readonly PROVISIONING_ALLOWANCE_MINUTES=10 # assumed cluster start-up time, for the default step timeout
++readonly IDLE_TIMEOUT_MIN_SECONDS=60       # EMR minimum
++readonly IDLE_TIMEOUT_CAP_SECONDS=600
++readonly MIN_RELEASE_MAJOR=6
++readonly MIN_RELEASE_MINOR=14
++readonly MIN_RELEASE="emr-${MIN_RELEASE_MAJOR}.${MIN_RELEASE_MINOR}.0"
++readonly NODE_JAR="/home/hadoop/scholarchain-hadoop-assembly.jar"
++readonly STEP_NAME="scholarchain-pipeline-driver"
++# Constant step script; data is passed as positional parameters, never interpolated into it.
++# The $ references below are expanded by bash on the EMR master, not here.
++# shellcheck disable=SC2016
++readonly STEP_SCRIPT='set -euo pipefail; jar_uri="$1"; node_jar="$2"; shift 2; test ! -e "$node_jar"; aws s3 cp "$jar_uri" "$node_jar" --only-show-errors; exec hadoop jar "$node_jar" "$@"'
+ readonly DTD_LOCAL="/home/hadoop/dblp-2023-06-28.dtd"
+ readonly DTD_FILE="dblp-2023-06-28.dtd"
+ 
+@@ -120,6 +157,7 @@ SNAPSHOT=""
+ ATTEMPT=1
+ MAX_INSTANCES="$DEFAULT_INSTANCES"
+ MAX_MINUTES="$DEFAULT_MINUTES"
++STEP_TIMEOUT_MINUTES=""
+ INSTANCE_TYPE="$DEFAULT_TYPE"
+ REDUCERS=2
+ APPROVAL_RECORD=""
+@@ -133,6 +171,7 @@ while [[ $# -gt 0 ]]; do
+     --attempt) ATTEMPT="${2:-}"; shift 2 ;;
+     --max-instances) MAX_INSTANCES="${2:-}"; shift 2 ;;
+     --max-minutes) MAX_MINUTES="${2:-}"; shift 2 ;;
++    --step-timeout-minutes) STEP_TIMEOUT_MINUTES="${2:-}"; shift 2 ;;
+     --instance-type) INSTANCE_TYPE="${2:-}"; shift 2 ;;
+     --reducers) REDUCERS="${2:-}"; shift 2 ;;
+     --approval-record) APPROVAL_RECORD="${2:-}"; shift 2 ;;
+@@ -153,6 +192,21 @@ is_pos_int "$MAX_MINUTES" || die "--max-minutes must be a positive integer"
+ is_pos_int "$REDUCERS" || die "--reducers must be a positive integer"
+ ((MAX_INSTANCES <= HARD_MAX_INSTANCES)) || die "--max-instances $MAX_INSTANCES exceeds the hard cap $HARD_MAX_INSTANCES"
+ ((MAX_MINUTES <= HARD_MAX_MINUTES)) || die "--max-minutes $MAX_MINUTES exceeds the hard cap $HARD_MAX_MINUTES"
++((MAX_MINUTES >= 2)) || die "--max-minutes must be at least 2 (the server-side step timeout must be below it)"
++if [[ -z "$STEP_TIMEOUT_MINUTES" ]]; then
++  if ((MAX_MINUTES > PROVISIONING_ALLOWANCE_MINUTES)); then
++    STEP_TIMEOUT_MINUTES=$((MAX_MINUTES - PROVISIONING_ALLOWANCE_MINUTES))
++  else
++    STEP_TIMEOUT_MINUTES=$((MAX_MINUTES - 1))
++  fi
++fi
++is_pos_int "$STEP_TIMEOUT_MINUTES" || die "--step-timeout-minutes must be a positive integer"
++((STEP_TIMEOUT_MINUTES < MAX_MINUTES)) ||
++  die "--step-timeout-minutes $STEP_TIMEOUT_MINUTES must be below --max-minutes $MAX_MINUTES"
++STEP_TIMEOUT_SECONDS=$((STEP_TIMEOUT_MINUTES * 60))
++IDLE_TIMEOUT_SECONDS=$((MAX_MINUTES * 60))
++((IDLE_TIMEOUT_SECONDS <= IDLE_TIMEOUT_CAP_SECONDS)) || IDLE_TIMEOUT_SECONDS="$IDLE_TIMEOUT_CAP_SECONDS"
++((IDLE_TIMEOUT_SECONDS >= IDLE_TIMEOUT_MIN_SECONDS)) || die "idle timeout ${IDLE_TIMEOUT_SECONDS}s is below the EMR minimum ${IDLE_TIMEOUT_MIN_SECONDS}s"
+ contains "$INSTANCE_TYPE" "${ALLOWED_TYPES[@]}" || die "instance type '$INSTANCE_TYPE' not in allowlist: ${ALLOWED_TYPES[*]}"
+ 
+ # ---------------------------------------------------------------- configuration (names only)
+@@ -164,7 +218,14 @@ BUCKET="${SC_ARTIFACT_BUCKET:-}"
+ 
+ [[ "$PREFIX" =~ ^[A-Za-z0-9._/-]+$ && "$PREFIX" != /* && "$PREFIX" != *..* ]] || die "SC_S3_PREFIX has unsafe characters"
+ [[ "$JAR_KEY" =~ ^[A-Za-z0-9._/-]+$ && "$JAR_KEY" != /* && "$JAR_KEY" != *..* ]] || die "SC_HADOOP_JAR_KEY has unsafe characters"
+-[[ "$RELEASE" =~ ^emr-[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "SC_EMR_RELEASE must look like emr-7.12.0"
++[[ "$RELEASE" =~ ^emr-([0-9]+)\.([0-9]+)\.[0-9]+$ ]] || die "SC_EMR_RELEASE must look like emr-7.12.0"
++# The server-side idle bound needs an auto-termination-capable release; refuse (in every mode) rather
++# than run with a client-side bound only. 10# forces base 10 for components such as "08".
++release_major=$((10#${BASH_REMATCH[1]}))
++release_minor=$((10#${BASH_REMATCH[2]}))
++if ((release_major < MIN_RELEASE_MAJOR || (release_major == MIN_RELEASE_MAJOR && release_minor < MIN_RELEASE_MINOR))); then
++  die "SC_EMR_RELEASE ${RELEASE} is below ${MIN_RELEASE}; the server-side auto-termination bound cannot be set, refusing"
++fi
+ 
+ if [[ -z "$REPORT_DIR" ]]; then
+   REPORT_DIR="build/bounded-run-report/${ENVIRONMENT}-$(date -u +%Y%m%dT%H%M%SZ)"
+@@ -202,6 +263,15 @@ DRIVER_ARGS=(
+   --attempt "$ATTEMPT"
+ )
+ 
++# Step argv for command-runner.jar (server-side step timeout). Positional parameters of the
++# constant STEP_SCRIPT: $0 step name, $1 jar URI, $2 node jar path, then hadoop jar's main class and
++# driver arguments. Everything after STEP_SCRIPT is data, never parsed as shell on the master.
++STEP_ARGS=(
++  timeout "--kill-after=${KILL_AFTER_SECONDS}" "$STEP_TIMEOUT_SECONDS"
++  bash -c "$STEP_SCRIPT" "$STEP_NAME" "$JAR_URI" "$NODE_JAR" "$MAIN_CLASS" "${DRIVER_ARGS[@]}"
++)
++AUTO_TERMINATION_POLICY="IdleTimeout=${IDLE_TIMEOUT_SECONDS}"
++
+ # ---------------------------------------------------------------- approval record
+ # Format (key: value lines), written by the human; this script never writes it:
+ #   approval: bounded-pipeline-run
+@@ -267,7 +337,14 @@ print_plan() {
+   echo "dataset snapshot : ${SNAPSHOT}"
+   echo "attempt          : ${ATTEMPT}"
+   echo "bounds           : instances<=${MAX_INSTANCES} (hard cap ${HARD_MAX_INSTANCES}), minutes<=${MAX_MINUTES} (hard cap ${HARD_MAX_MINUTES}), type=${INSTANCE_TYPE}"
+-  echo "emr release      : ${RELEASE}"
++  echo "server-side bound: step timeout ${STEP_TIMEOUT_MINUTES} min (${STEP_TIMEOUT_SECONDS}s, kill after +${KILL_AFTER_SECONDS}s; ActionOnFailure=TERMINATE_CLUSTER)"
++  echo "server-side bound: --auto-termination-policy ${AUTO_TERMINATION_POLICY} (idle seconds) and --auto-terminate"
++  echo "server-side bound: worst case after a lost client = provisioning + ${STEP_TIMEOUT_SECONDS}s + ${KILL_AFTER_SECONDS}s + termination (provisioning not bounded by this script)"
++  echo "client-side bound: wall clock ${MAX_MINUTES} min from create-cluster (polling loop and EXIT/INT/TERM trap)"
++  if ((MAX_MINUTES - STEP_TIMEOUT_MINUTES < PROVISIONING_ALLOWANCE_MINUTES)); then
++    echo "NOTE             : less than ${PROVISIONING_ALLOWANCE_MINUTES} min between step timeout and wall-clock bound; provisioning may use it up, so the client-side bound may fire first"
++  fi
++  echo "emr release      : ${RELEASE} (minimum ${MIN_RELEASE} for the server-side idle bound)"
+   echo "region           : ${REGION:-<unset: SC_AWS_REGION>}"
+   echo "jar              : ${JAR_URI}"
+   echo "main class       : ${MAIN_CLASS}"
+@@ -281,19 +358,25 @@ print_plan() {
+     echo "unset now        : none"
+   fi
+   echo "driver arguments : ${DRIVER_ARGS[*]}"
++  echo "step (command-runner.jar) args: ${STEP_ARGS[*]}"
+   echo
+   echo "Planned actions (in order):"
+   echo "  1. check approval record covers env/instances/minutes/type (local file read only)"
+   echo "  2. read-only S3 checks: head-object for jar, bootstrap script, DTD and each input file; list orcid inputs"
+   echo "  3. refuse if ${OUTPUT_ROOT}/ already has any object (no delete, no overwrite)"
+   echo "  4. aws emr create-cluster: 1 master + $((MAX_INSTANCES - 1)) core of ${INSTANCE_TYPE}, --auto-terminate,"
++  echo "     --auto-termination-policy ${AUTO_TERMINATION_POLICY},"
++  echo "     tags BoundMaxMinutes=${MAX_MINUTES} BoundStepTimeoutMinutes=${STEP_TIMEOUT_MINUTES} BoundDeadlineUtc=<create time + ${MAX_MINUTES} min>,"
+   echo "     bootstrap action fetch-dtd.sh (${DTD_URI} -> ${DTD_LOCAL} on every node),"
+-  echo "     ONE step (ActionOnFailure=TERMINATE_CLUSTER) running ${MAIN_CLASS}"
+-  echo "  5. poll every ${POLL_SECONDS}s; at ${MAX_MINUTES} min or on interrupt: aws emr terminate-clusters (the created cluster only)"
+-  echo "  6. read-only: find the single run directory under ${SNAPSHOT_PREFIX_URI}; require _SUCCESS and _run-manifest.json"
+-  echo "  7. require executor == hadoop-job-runner and datasetSnapshot == ${SNAPSHOT}"
+-  echo "  8. copy manifest, counters and a run summary to ${REPORT_DIR}/"
+-  echo "  9. verify the cluster is TERMINATED; print cleanup status"
++  echo "     ONE command-runner.jar step (ActionOnFailure=TERMINATE_CLUSTER): timeout --kill-after=${KILL_AFTER_SECONDS} ${STEP_TIMEOUT_SECONDS}"
++  echo "     around [copy ${JAR_URI} -> ${NODE_JAR}; hadoop jar ${NODE_JAR} ${MAIN_CLASS} <driver arguments>]"
++  echo "  5. read-only: get-auto-termination-policy must return IdleTimeout=${IDLE_TIMEOUT_SECONDS}, Cluster.AutoTerminate must be"
++  echo "     true, and the step Args must start with timeout --kill-after=${KILL_AFTER_SECONDS} ${STEP_TIMEOUT_SECONDS}; otherwise terminate the created cluster and stop"
++  echo "  6. poll every ${POLL_SECONDS}s; at ${MAX_MINUTES} min or on interrupt: aws emr terminate-clusters (the created cluster only)"
++  echo "  7. read-only: find the single run directory under ${SNAPSHOT_PREFIX_URI}; require _SUCCESS and _run-manifest.json"
++  echo "  8. require executor == hadoop-job-runner and datasetSnapshot == ${SNAPSHOT}"
++  echo "  9. copy manifest, counters and a run summary to ${REPORT_DIR}/"
++  echo " 10. verify the cluster is TERMINATED; print cleanup status"
+   echo "Not done by this script: building the jar (sbt hadoop/assembly), uploading jar/samples/DTD/bootstrap script,"
+   echo "creating roles/bucket/log bucket (Terraform), any S3 deletion."
+ }
+@@ -373,10 +456,41 @@ fi
+ jar_info="$(aws s3api head-object --region "$REGION" --bucket "$BUCKET" --key "${PREFIX}/${ENVIRONMENT}/inputs/${JAR_KEY}" \
+   --query '{size:ContentLength,etag:ETag,modified:LastModified}' --output json)"
+ 
+-# Step definition as JSON (avoids comma escaping in shorthand).
+-jq -n --arg jar "$JAR_URI" --arg main "$MAIN_CLASS" --args \
+-  '[{Type:"CUSTOM_JAR",Name:"scholarchain-pipeline-driver",ActionOnFailure:"TERMINATE_CLUSTER",Jar:$jar,MainClass:$main,Args:$ARGS.positional}]' \
+-  "${DRIVER_ARGS[@]}" >"${WORK_DIR}/steps.json"
++# Step definition as JSON (avoids comma escaping in shorthand). command-runner.jar runs STEP_ARGS on
++# the master; `timeout` there is the server-side step bound. The argv goes to jq NUL-separated on
++# stdin, not through `jq --args`: jq parses later words that start with "--" (for example
++# --kill-after=60 or --output-root) as its own options and fails.
++printf '%s\0' "${STEP_ARGS[@]}" | jq -Rs --arg name "$STEP_NAME" \
++  'split("\u0000") | .[:-1] | [{Type:"CUSTOM_JAR",Name:$name,ActionOnFailure:"TERMINATE_CLUSTER",Jar:"command-runner.jar",Args:.}]' \
++  >"${WORK_DIR}/steps.json"
++
++utc_after_minutes() { # prints now + $1 minutes as ISO-8601 UTC (GNU date, then BSD date)
++  local epoch=$(($(date -u +%s) + $1 * 60))
++  date -u -d "@${epoch}" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -r "$epoch" +%Y-%m-%dT%H:%M:%SZ
++}
++
++# Read the server-side bounds back from EMR (read-only calls) and fail closed. Any failed call or
++# mismatch dies; the EXIT trap then terminates the cluster this script created (CLUSTER_DONE=0).
++verify_server_side_bounds() {
++  local idle auto args_head want
++  idle="$(aws emr get-auto-termination-policy --region "$REGION" --cluster-id "$CLUSTER_ID" \
++    --query 'AutoTerminationPolicy.IdleTimeout' --output text)" ||
++    die "could not read the auto-termination policy of ${CLUSTER_ID}; terminating (server-side bound unverified)"
++  [[ "$idle" == "$IDLE_TIMEOUT_SECONDS" ]] ||
++    die "auto-termination policy of ${CLUSTER_ID} is IdleTimeout='${idle}', expected ${IDLE_TIMEOUT_SECONDS}; terminating"
++  auto="$(aws emr describe-cluster --region "$REGION" --cluster-id "$CLUSTER_ID" \
++    --query 'Cluster.AutoTerminate' --output text)" ||
++    die "could not read Cluster.AutoTerminate of ${CLUSTER_ID}; terminating (server-side bound unverified)"
++  [[ "$auto" == "True" || "$auto" == "true" ]] ||
++    die "Cluster.AutoTerminate of ${CLUSTER_ID} is '${auto}', expected true; terminating"
++  args_head="$(aws emr list-steps --region "$REGION" --cluster-id "$CLUSTER_ID" \
++    --query 'Steps[].[Config.Jar, Config.Args[0], Config.Args[1], Config.Args[2]]' --output text)" ||
++    die "could not read the step configuration of ${CLUSTER_ID}; terminating (server-side bound unverified)"
++  want="$(printf '%s\t%s\t%s\t%s' command-runner.jar timeout "--kill-after=${KILL_AFTER_SECONDS}" "$STEP_TIMEOUT_SECONDS")"
++  [[ "$args_head" == "$want" ]] ||
++    die "step of ${CLUSTER_ID} does not carry the server-side timeout (got '${args_head}'); terminating"
++  echo "server-side bounds verified: IdleTimeout=${idle}s, AutoTerminate=${auto}, step timeout ${STEP_TIMEOUT_SECONDS}s (+${KILL_AFTER_SECONDS}s kill)"
++}
+ 
+ if ((MAX_INSTANCES > 1)); then
+   IG="InstanceGroupType=MASTER,InstanceCount=1,InstanceType=${INSTANCE_TYPE} InstanceGroupType=CORE,InstanceCount=$((MAX_INSTANCES - 1)),InstanceType=${INSTANCE_TYPE}"
+@@ -389,7 +503,13 @@ if [[ -n "${SC_EMR_SECURITY_CONFIG:-}" ]]; then
+   sec_args=(--security-configuration "$SC_EMR_SECURITY_CONFIG")
+ fi
+ 
+-echo "-- creating cluster (auto-terminates when the step ends)"
++DEADLINE_UTC="$(utc_after_minutes "$MAX_MINUTES")"
++[[ "$DEADLINE_UTC" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]] ||
++  die "could not compute the bound deadline tag; aborting before create-cluster"
++
++echo "-- creating cluster (auto-terminates when the step ends; ${AUTO_TERMINATION_POLICY}; step timeout ${STEP_TIMEOUT_SECONDS}s)"
++# If the installed CLI does not know --auto-termination-policy it rejects the call before any
++# cluster exists, and set -e stops here (fail closed).
+ # IG is intentionally word-split into one argument per instance group.
+ # shellcheck disable=SC2086
+ CLUSTER_ID="$(aws emr create-cluster --region "$REGION" \
+@@ -403,12 +523,15 @@ CLUSTER_ID="$(aws emr create-cluster --region "$REGION" \
+   --bootstrap-actions "Path=${BOOTSTRAP_URI},Name=fetch-dtd,Args=[${DTD_URI},${DTD_LOCAL}]" \
+   --steps "file://${WORK_DIR}/steps.json" \
+   --auto-terminate \
++  --auto-termination-policy "$AUTO_TERMINATION_POLICY" \
+   --no-termination-protected \
+   --tags "Project=ScholarChain" "Environment=${ENVIRONMENT}" "Purpose=bounded-smoke-run" "Snapshot=${SNAPSHOT}" \
+-  "${sec_args[@]}" \
++  "BoundMaxMinutes=${MAX_MINUTES}" "BoundStepTimeoutMinutes=${STEP_TIMEOUT_MINUTES}" "BoundDeadlineUtc=${DEADLINE_UTC}" \
++  ${sec_args[@]+"${sec_args[@]}"} \
+   --query 'ClusterId' --output text)"
+ [[ "$CLUSTER_ID" =~ ^j-[A-Z0-9]+$ ]] || die "unexpected cluster id from create-cluster"
+ echo "cluster: ${CLUSTER_ID}"
++verify_server_side_bounds
+ 
+ echo "-- polling (bound ${MAX_MINUTES} min)"
+ START=$SECONDS
+@@ -446,7 +569,8 @@ fi
+ 
+ STEP_STATE="$(aws emr list-steps --region "$REGION" --cluster-id "$CLUSTER_ID" --query 'Steps[0].Status.State' --output text)"
+ echo "step state: ${STEP_STATE}; cluster state: ${STATE}"
+-[[ "$STEP_STATE" == "COMPLETED" ]] || die "step did not complete (state ${STEP_STATE}); see EMR logs at ${SC_EMR_LOG_URI}"
++[[ "$STEP_STATE" == "COMPLETED" ]] ||
++  die "step did not complete (state ${STEP_STATE}; exit 124 or 137 in the step log means the ${STEP_TIMEOUT_SECONDS}s server-side timeout fired); see EMR logs at ${SC_EMR_LOG_URI}"
+ 
+ echo "-- verifying outputs"
+ run_prefixes="$(aws s3api list-objects-v2 --region "$REGION" --bucket "$BUCKET" \
+@@ -473,8 +597,12 @@ jq -n --arg env "$ENVIRONMENT" --arg snap "$SNAPSHOT" --arg run "$RUN_ID" --arg
+   --arg record "$APPROVAL_RECORD" --arg cost "$APPROVED_COST" --arg final "$STATE" \
+   --argjson inst "$MAX_INSTANCES" --argjson minutes "$MAX_MINUTES" --argjson jar "$jar_info" \
+   --argjson elapsed "$((SECONDS - START))" \
++  --argjson stepTimeout "$STEP_TIMEOUT_SECONDS" --argjson killAfter "$KILL_AFTER_SECONDS" \
++  --argjson idle "$IDLE_TIMEOUT_SECONDS" --arg deadline "$DEADLINE_UTC" \
+   '{environment:$env, datasetSnapshot:$snap, runId:$run, clusterId:$cluster, outputUri:$out, region:$region,
+     instanceType:$type, maxInstances:$inst, maxMinutes:$minutes, emrRelease:$release, jarObject:$jar,
++    serverSideBounds:{stepTimeoutSeconds:$stepTimeout, killAfterSeconds:$killAfter,
++      autoTerminationIdleTimeoutSeconds:$idle, autoTerminate:true, boundDeadlineUtc:$deadline},
+     approvalRecord:$record, approvedEstimatedCostUsd:$cost, finalClusterState:$final,
+     elapsedSeconds:$elapsed, executorChecked:"hadoop-job-runner"}' >"${REPORT_DIR}/run-summary.json"
+ 

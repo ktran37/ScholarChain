@@ -1,0 +1,16 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+Test run org.scholarchain.services.ReviewRound4Spec started
+org.scholarchain.services.ReviewRound4Spec: finished 7.338s
+Test run org.scholarchain.services.ReviewRound4Spec finished: 0 failed, 0 ignored, 5 total 7.349s
+Test run org.scholarchain.services.P11Repair21Spec started
+org.scholarchain.services.P11Repair21Spec: finished 14.629s
+Test run org.scholarchain.services.P11Repair21Spec finished: 0 failed, 0 ignored, 5 total 14.629s
+Test run org.scholarchain.services.JobLifecycleSpec started
+org.scholarchain.services.JobLifecycleSpec: finished 4.462s
+Test run org.scholarchain.services.JobLifecycleSpec finished: 0 failed, 0 ignored, 9 total 4.462s
+[info] Passed: Total 19, Failed 0, Errors 0, Passed 19
+[success] Total time: 28 s, completed Nov 16, 2026, 5:37:07 PM

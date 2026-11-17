@@ -1,0 +1,230 @@
+diff --git a/modules/spark/README.md b/modules/spark/README.md
+index 9d9c859..76e6209 100644
+--- a/modules/spark/README.md
++++ b/modules/spark/README.md
+@@ -311,7 +311,9 @@ Inputs (schema versions are checked by `Contracts.read`). From the Hadoop run di
+ (`coauthor-pair-candidate-v2`, one-based positions), `venues` (`venue-v1`), `topics` (`topic-v1`),
+ `institutions` (`institution-v1`); `_SUCCESS` is required, and `_run-manifest.json` must have `runId`
+ equal to the directory name. From the resolver run directory: `links/task=*/canonical-links.jsonl`
+-(`canonical-link-v1`), `decisions/task=*/outcome=*/decisions.jsonl` (`resolution-decision-v1`) and
++(`canonical-link-v1` or `canonical-link-v2`; both are readable after the additive Phase 11 bump, a
++v1 record reads with `uncertainty` empty, meaning not assessed, and jobs 1 to 13 do not read
++`uncertainty`), `decisions/task=*/outcome=*/decisions.jsonl` (`resolution-decision-v1`) and
+ `manifest.json`. Configuration: `config-v1` `graph` (policy version and windows) and
+ `spark-analytics-config-v1` (partitions, `maxRepresentativeWorkIds`, `maxTeamSize`,
+ `driverRowLimit`).
+@@ -716,7 +718,7 @@ through the Hadoop `FileSystem` API, splits it at `\n` keeping each line's own t
+ |---|---|---|
+ | `resolution-unresolved-decisions` | every line of `decisions/task=*/outcome=UNRESOLVED/decisions.jsonl` | `resolution-decision-v1` |
+ | `resolution-conflict-decisions` | every line of `decisions/task=*/outcome=CONFLICT/decisions.jsonl` | `resolution-decision-v1` |
+-| `resolution-non-linked-links` | the lines of `links/task=*/canonical-links.jsonl` whose `linkStatus` is SINGLETON, UNRESOLVED or CONFLICTED | `canonical-link-v1` |
++| `resolution-non-linked-links` | the lines of `links/task=*/canonical-links.jsonl` whose `linkStatus` is SINGLETON, UNRESOLVED or CONFLICTED | the version of the copied records: `canonical-link-v1` or `canonical-link-v2` (label rule below) |
+ 
+ - The two decision tables keep the WHOLE file (blank lines and terminators included), so each
+   `part-00000` has the same sha256 as the resolver file it copies; Phase 7 can compare the file
+@@ -725,6 +727,30 @@ through the Hadoop `FileSystem` API, splits it at `\n` keeping each line's own t
+   its terminator. Blank lines are not records and are not kept.
+ - `recordCount` counts records (non-blank lines). Counters
+   `passThrough/<table>/task=<TASK>/sourceLines` and `.../keptRecords` are in the `export` job.
++- Label rule (P11-REPAIR-09). A byte copy keeps each record's `provenance.schemaVersion`, so the
++  table's `schemaVersion` in the run and load manifests is the version of the records it copies,
++  not the reader's current version. The decision tables are always `resolution-decision-v1` (the
++  only readable version). For `resolution-non-linked-links` (`PassThroughTables.linkLabel`): the
++  one version that every copied non-LINKED link carries; with no link to copy, the one version of
++  every valid link record in the two link files; with no link record at all, the current version
++  (`canonical-link-v2`). Copied records (or, with none, the records read) of two versions are
++  refused with an input error (exit 2) before the preflight and before anything is written; the
++  table is not split by version. A resolver run written before the bump (for example the
++  `real-minimized` fixture, resolver run `run-0109b636da94fba846cb97d3dc893c64`) therefore gives a
++  `canonical-link-v1` table. Counters `passThrough/resolution-non-linked-links/copiedSchemaVersion/<v>`
++  and `.../inputSchemaVersion/<v>` (job `export`) record the counts per version.
++- Flagged links (known limitation, not yet in any analytics contract). LINKED links are never
++  copied, so a LINKED link that carries a `canonical-link-v2` uncertainty
++  (`CLUSTER_CONTAINS_REJECTED_PAIR`) is in none of these tables, and REJECTED decisions are not
++  passed through either. Jobs 1 to 13 do not read `uncertainty`: the mention is merged into the
++  link's `canonicalId` exactly like an unflagged LINKED mention, its `researcher-resolution` row
++  is `LINKED` (`isUncertain` false) and names only the link and its ACCEPTED decisions, it counts
++  as LINKED in disclosure 3 and in `researcher-uncertainty` (its coauthors' C_r and W_r do not
++  count it as uncertain), and the `researcher-profile/1` summary renders it as `(LINKED)`. The
++  Neptune researcher node carries no status column (its `identityConfidence` is 0.0 for every
++  node, disclosed in the known limitations). A flagged WORK link merges its record like any LINKED
++  WORK link. The flag is visible only in the resolver run's link files (`RepairP11R09Spec`,
++  task 3).
+ 
+ They are in the run manifest `outputs` (format `JSON_LINES`) and in the load manifest under `S3`.
+ Invariant `pass-through <table> files are byte copies of the kept source lines (sha256)`: per file,
+diff --git a/modules/spark/src/main/scala/org/scholarchain/spark/Export.scala b/modules/spark/src/main/scala/org/scholarchain/spark/Export.scala
+index ad32668..d4c1442 100644
+--- a/modules/spark/src/main/scala/org/scholarchain/spark/Export.scala
++++ b/modules/spark/src/main/scala/org/scholarchain/spark/Export.scala
+@@ -404,10 +404,14 @@ final case class PassThroughCopy(
+   */
+ object PassThrough {
+ 
++  /** @param schemaVersion
++    *   the schema version of the records the table copies (the caller decides it from the records,
++    *   not from the reader's current version: a byte copy keeps the source's version)
++    */
+   def spec(
+       spark: SparkSession,
+       name: String,
+-      schemaVersion: SchemaVersion,
++      schemaVersion: String,
+       sources: Vector[PassThroughSource]
+   ): (TableSpec, Vector[PassThroughSource]) = {
+     val sc = spark.sparkContext
+@@ -415,7 +419,7 @@ object PassThrough {
+     (
+       TableSpec(
+         name,
+-        schemaVersion.current,
++        schemaVersion,
+         StructType(Nil),
+         Vector("task"),
+         Vector.empty,
+diff --git a/modules/spark/src/main/scala/org/scholarchain/spark/LocalRun.scala b/modules/spark/src/main/scala/org/scholarchain/spark/LocalRun.scala
+index e70b2a0..afe421b 100644
+--- a/modules/spark/src/main/scala/org/scholarchain/spark/LocalRun.scala
++++ b/modules/spark/src/main/scala/org/scholarchain/spark/LocalRun.scala
+@@ -157,7 +157,7 @@ object AnalyticsRunner {
+     sc.setJobGroup(LoaderEdgesJob.Job, LoaderEdgesJob.Job, false)
+     val loaderEdges = LoaderEdgesJob.run(e.pipeline, hadoop)
+     sc.setJobGroup(ParquetExport.Job, ParquetExport.Job, false)
+-    val passThrough = PassThroughTables.specs(spark, resolution)
++    val passThrough = PassThroughTables.specs(spark, resolution, ledger)
+     val parquetSpecs = RunOutputs.tables(e) ++ RunOutputs.loaderEdgeTables(loaderEdges)
+     val specs = parquetSpecs ++ passThrough.map(_._1)
+     // Job 13 (Phase 7): the loader-ready CSV and JSON-lines tables, written after the Parquet.
+diff --git a/modules/spark/src/main/scala/org/scholarchain/spark/RunOutputs.scala b/modules/spark/src/main/scala/org/scholarchain/spark/RunOutputs.scala
+index 44770bf..81fe8c9 100644
+--- a/modules/spark/src/main/scala/org/scholarchain/spark/RunOutputs.scala
++++ b/modules/spark/src/main/scala/org/scholarchain/spark/RunOutputs.scala
+@@ -948,21 +948,97 @@ object Preflight {
+ }
+ 
+ /** The pass-through tables of the resolver run (repair R3), byte-equal JSON lines partitioned by
+-  * `task`:
++  * `task`. A byte copy keeps each record's own `provenance.schemaVersion`, so a table's
++  * schema-version label is the version of the records it copies, not the reader's current version
++  * (P11-REPAIR-09):
+   *   - `resolution-unresolved-decisions`: every UNRESOLVED decision of both tasks
+-  *     (`resolution-decision-v1`);
+-  *   - `resolution-conflict-decisions`: every CONFLICT decision of both tasks;
++  *     (`resolution-decision-v1`, the only readable version, so the label is always that one);
++  *   - `resolution-conflict-decisions`: every CONFLICT decision of both tasks (same label);
+   *   - `resolution-non-linked-links`: every canonical link of both tasks whose `linkStatus` is not
+-  *     LINKED (SINGLETON, UNRESOLVED, CONFLICTED; `canonical-link-v1`).
++  *     LINKED (SINGLETON, UNRESOLVED, CONFLICTED). `canonical-link-v1` and `canonical-link-v2` are
++  *     both readable (additive bump), so the label comes from the copied records (`linkLabel`): the
++  *     one version they all carry; with no record copied, the one version of every link record read
++  *     from the two link files; with no link record at all, the current version. A set of two
++  *     versions is refused with an `InputException` before the preflight and before anything is
++  *     written (one table, one schema version; the run is not split). Counters
++  *     `passThrough/resolution-non-linked-links/copiedSchemaVersion/<v>` and
++  *     `.../inputSchemaVersion/<v>` (job `export`) record the counts per version.
+   */
+ object PassThroughTables {
+ 
++  val NonLinkedLinks = "resolution-non-linked-links"
++
+   def nonLinked(line: String): Boolean =
+     Contracts.read[CanonicalLink](line).exists(_.linkStatus != LinkStatus.LINKED)
+ 
++  /** `copied\t<version>` for a valid non-LINKED link line, `linked\t<version>` for a valid LINKED
++    * one, `None` for a blank or invalid line (an invalid line is not copied: `nonLinked` is false).
++    */
++  def versionKey(line: String): Option[String] =
++    if (line.trim.isEmpty) None
++    else
++      Contracts
++        .read[CanonicalLink](line)
++        .toOption
++        .map(l =>
++          (if (l.linkStatus != LinkStatus.LINKED) "copied" else "linked") + "\t" +
++            l.provenance.schemaVersion
++        )
++
++  /** The label rule of `resolution-non-linked-links` (see the object comment) from the counts per
++    * schema version of the copied records and of every link record read. `Left`: the refusal.
++    */
++  def labelOf(copied: Map[String, Long], read: Map[String, Long]): Either[String, String] = {
++    val (basis, of) =
++      if (copied.nonEmpty) (copied, "the non-LINKED links it would copy")
++      else (read, "the resolver links read (no non-LINKED link to copy)")
++    basis.keys.toVector.sorted match {
++      case Vector()  => Right(SchemaVersions.CanonicalLink.current)
++      case Vector(v) => Right(v)
++      case vs        =>
++        Left(
++          s"$NonLinkedLinks: $of carry ${vs.size} schema versions " +
++            vs.map(v => s"$v (${basis(v)})").mkString(", ") +
++            "; a pass-through table is a byte copy with one schema version, so the run is refused"
++        )
++    }
++  }
++
++  /** Reads the two link files once, records the counters, and returns the table's label. */
++  def linkLabel(spark: SparkSession, resolution: ResolutionRunInput, ledger: Ledger): String = {
++    val files = ResolutionTask.values.toVector.map(resolution.linksFile)
++    // one row per (copied or linked, schema version): at most 2 x readable versions keys
++    val counts = ledger.countByKey(
++      ParquetExport.Job,
++      spark.sparkContext.textFile(files.mkString(","), 1).flatMap(versionKey),
++      s"$NonLinkedLinks: link records per schema version"
++    )
++    def byVersion(kept: Boolean) =
++      counts.toVector
++        .flatMap { (k, n) =>
++          val tab = k.indexOf('\t')
++          val (kind, v) = (k.take(tab), k.drop(tab + 1))
++          if (!kept || kind == "copied") Vector(v -> n) else Vector.empty
++        }
++        .groupMapReduce(_._1)(_._2)(_ + _)
++    val copied = byVersion(kept = true)
++    val read = byVersion(kept = false)
++    copied.foreach((v, n) =>
++      ledger.counter(ParquetExport.Job, s"passThrough/$NonLinkedLinks/copiedSchemaVersion/$v", n)
++    )
++    read.foreach((v, n) =>
++      ledger.counter(ParquetExport.Job, s"passThrough/$NonLinkedLinks/inputSchemaVersion/$v", n)
++    )
++    labelOf(copied, read).fold(
++      why => throw new InputException(s"${resolution.runDir.stripSuffix("/")}: $why"),
++      identity
++    )
++  }
++
+   def specs(
+       spark: SparkSession,
+-      resolution: ResolutionRunInput
++      resolution: ResolutionRunInput,
++      ledger: Ledger
+   ): Vector[(TableSpec, Vector[PassThroughSource])] = {
+     def decisions(outcome: MatchOutcome) = ResolutionTask.values.toVector.map { t =>
+       PassThroughSource(
+@@ -974,20 +1050,22 @@ object PassThroughTables {
+     val links = ResolutionTask.values.toVector.map(t =>
+       PassThroughSource(s"task=$t", resolution.linksFile(t), Some(nonLinked))
+     )
++    // resolution-decision-v1 is the only readable version: every copied decision carries it
++    val decisionVersion = SchemaVersions.ResolutionDecision.current
+     Vector(
+       PassThrough.spec(
+         spark,
+         "resolution-unresolved-decisions",
+-        SchemaVersions.ResolutionDecision,
++        decisionVersion,
+         decisions(MatchOutcome.UNRESOLVED)
+       ),
+       PassThrough.spec(
+         spark,
+         "resolution-conflict-decisions",
+-        SchemaVersions.ResolutionDecision,
++        decisionVersion,
+         decisions(MatchOutcome.CONFLICT)
+       ),
+-      PassThrough.spec(spark, "resolution-non-linked-links", SchemaVersions.CanonicalLink, links)
++      PassThrough.spec(spark, NonLinkedLinks, linkLabel(spark, resolution, ledger), links)
+     )
+   }
+ }

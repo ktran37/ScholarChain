@@ -1,0 +1,35 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.P11Repair14Spec[0m started
+[91m==> X [0m[91morg.scholarchain.services.P11Repair14Spec[0m.[91mR14-1: every fixture item's schemaVersion is its record's provenance.schemaVersion (researcher-resolution items say v1)[0m [90m0.254s[0m munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/P11Repair14Spec.scala:61
+60:      val own = ujson.read(record)("provenance")("schemaVersion").str
+[7m61:      assertEquals(item.string(Tables.SchemaVersionAttr), Some(own), s"$table $record")[0m
+62:    }
+scholarchain-local-researcher-resolution {"researcherId":"openalex:A5000726329","status":"LINKED","mentionIds":["am-v1:ea123c6a1210d3fcd1162230e1b9462d"],"canonicalLinkIds":["cl-v1:e6b3580328a13931e217b699a1dca923"],"decisionIds":["rd-v1:5faa8693decdcfdd3549b418a038eb9c","rd-v1:d64305929246fc1aed39eb5529cdba41"],"resolutionPolicyVersion":"researcher-identity-policy/2","provenance":{"schemaVersion":"researcher-resolution-v1","sourceDataset":"derived","sourceVersion":"snapshot-2026-11-05","sourceRecordId":"openalex:A5000726329","inputPath":"/Users/ktran/Documents/GitHub/ScholarChain1/target/phase6/resolve/run-0109b636da94fba846cb97d3dc893c64/links/task=RESEARCHER_IDENTITY/canonical-links.jsonl","ruleVersion":"spark-canonical-tables/1","runId":"run-9e35908d2405e70f02d7e11b7fb56137","outputPath":null,"counters":{"mentions":1},"textHash":null}}
+[1m=> Obtained[0m
+Some(
+  value = "researcher-resolution-v2"
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+ Some(
+[91m-  value = "researcher-resolution-v1"[0m
+[92m+  value = "researcher-resolution-v2"[0m
+ )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.P11Repair14Spec.$init$$$anonfun$1$$anonfun$4[0m[1m([0m[1mP11Repair14Spec.scala[0m:[1m61[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.VectorStatics$.foreachRec[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2131[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.P11Repair14Spec.$init$$$anonfun$1[0m[1m([0m[1mP11Repair14Spec.scala[0m:[1m58[0m[1m)[0m
+[32morg.scholarchain.services.P11Repair14Spec[0m: finished [90m0.268s[0m
+Test run [36morg.scholarchain.services.P11Repair14Spec[0m finished: [91m1 failed[0m, 0 ignored, 1 total [90m0.275s[0m
+[error] Failed: Total 1, Failed 1, Errors 0, Passed 0
+[error] Failed tests:
+[error] 	org.scholarchain.services.P11Repair14Spec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 2 s, completed Nov 16, 2026, 6:32:35 AM
+BEFORE_EXIT=1

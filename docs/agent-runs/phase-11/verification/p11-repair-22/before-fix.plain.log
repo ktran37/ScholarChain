@@ -1,0 +1,62 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/storage/target/scala-3.3.9/test-classes ...
+[info] done compiling
+P11-REPAIR-22 PROVENANCE test=p11-r3-01-final-sweep source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/8 output=in-memory fakes only counters=passes=PARTIAL,COMPLETED submitsAccepted=3 attemptSteps=2 loadsClaimedTwice=1 listings=7
+P11-REPAIR-22 PROVENANCE test=p11-r3-01-before-submit source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/8 output=in-memory fakes only counters=passes=PARTIAL,COMPLETED submitsAccepted=4 attemptSteps=2 loadsClaimedTwice=1 listings=7
+Test run org.scholarchain.storage.load.LateKnownLoadSpec started
+==> X org.scholarchain.storage.load.LateKnownLoadSpec.P11-R3-01 final sweep: a load recorded only in a RECONCILED attempt step is not taken for a late load of an older NOT_ACCEPTED attempt of the same folder 0.814s munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/LateKnownLoadSpec.scala:120
+119:    assertEquals(f.graph.requests.size, 3, "nothing submitted in pass 2")
+120:    assertEquals(claimedTwice(f), Map.empty[String, Vector[String]])
+121:    assertEquals(stepStatus(f, "neptune-submit#nodes#001"), Some("NOT_ACCEPTED"))
+values are not the same
+=> Obtained
+Map(
+  "load-0001" -> Vector(
+    "neptune-submit#nodes#001",
+    "neptune-submit#nodes#002"
+  )
+)
+=> Diff (- expected, + obtained)
+-Map()
++Map(
++  "load-0001" -> Vector(
++    "neptune-submit#nodes#001",
++    "neptune-submit#nodes#002"
++  )
++)
+    at munit.FunSuite.assertEquals(FunSuite.scala:12)
+    at org.scholarchain.storage.load.LateKnownLoadSpec.$init$$$anonfun$2(LateKnownLoadSpec.scala:120)
+==> X org.scholarchain.storage.load.LateKnownLoadSpec.P11-R3-01 before a submit: the pre-submit listing of a RESUME does not record a load held only by a RECONCILED attempt step as a late load of an older NOT_ACCEPTED attempt 0.319s munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/LateKnownLoadSpec.scala:152
+151:    assertEquals(f.graph.acceptedIds.size, 4, "the nodes RESUME and the relationships load")
+152:    assertEquals(claimedTwice(f), Map.empty[String, Vector[String]])
+153:    assertEquals(stepStatus(f, "neptune-submit#nodes#001"), Some("NOT_ACCEPTED"))
+values are not the same
+=> Obtained
+Map(
+  "load-0001" -> Vector(
+    "neptune-submit#nodes#001",
+    "neptune-submit#nodes#002"
+  )
+)
+=> Diff (- expected, + obtained)
+-Map()
++Map(
++  "load-0001" -> Vector(
++    "neptune-submit#nodes#001",
++    "neptune-submit#nodes#002"
++  )
++)
+    at munit.FunSuite.assertEquals(FunSuite.scala:12)
+    at org.scholarchain.storage.load.LateKnownLoadSpec.$init$$$anonfun$3(LateKnownLoadSpec.scala:152)
+org.scholarchain.storage.load.LateKnownLoadSpec: finished 1.147s
+Test run org.scholarchain.storage.load.LateKnownLoadSpec finished: 2 failed, 0 ignored, 2 total 1.153s
+[error] Failed: Total 2, Failed 2, Errors 0, Passed 0
+[error] Failed tests:
+[error] 	org.scholarchain.storage.load.LateKnownLoadSpec
+[error] (storage / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 4 s, completed Nov 16, 2026, 2:41:59 PM
+SBT_EXIT=1

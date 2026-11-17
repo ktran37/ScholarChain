@@ -14,6 +14,7 @@ import java.util.concurrent.atomic.{AtomicInteger, AtomicLong}
 
 import scala.util.control.NonFatal
 
+import org.scholarchain.rag.llm.{LanguageModel, ModelError, ModelRequest, ModelResponse}
 import org.scholarchain.storage.api.*
 
 enum BreakerState {
@@ -57,7 +58,8 @@ final class CircuitBreaker(
   }
 
   /** True when a call made now would be refused (OPEN within `openMs`, or a live half-open trial in
-    * flight). Readiness reports a refusing breaker as not ready.
+    * flight). Readiness reports a refusing required breaker as not ready, and a refusing optional
+    * one (`QueryRuntime.optionalBreakers`) as degraded (Phase 11 repair 03, P11-R1-09).
     */
   def refusing: Boolean = synchronized {
     st match {
@@ -354,6 +356,87 @@ final class GuardedVectorIndex(underlying: VectorIndex, guard: Guard, monitor: D
     guard.run("vector.query", monitor, idempotent = true)(
       underlying.query(index, embedding, topK, filter)
     )
+}
+
+/** The language model port under its own breaker, a per-call timeout and the request deadline
+  * (Phase 11 repair 03, P11-R1-08). Each `complete` runs on the bounded `pool`, never on the
+  * workflow worker, for at most the smaller of `timeoutMs` and what is left until `deadlineNanos`
+  * (`System.nanoTime`), so a model that hangs, even one that ignores interrupts, cannot hold a
+  * worker past the request deadline; a hung call holds one thread of the bounded model pool, and a
+  * call beyond that bound is refused locally. One `GuardedModel` is built per request, with its own
+  * `monitor`, which `QueryService.classify` reads to tell the services' own refusals apart.
+  *
+  *   - A call after the deadline, a refused call (breaker open), a timed-out call, a local refusal
+  *     (pool full), an interrupted call and a call that threw answer `ModelError.Unavailable` with
+  *     a fixed detail, so rag does not retry them; the monitor records which it was.
+  *   - The model's own answer passes through unchanged. `Transient` and `Unavailable` (and a
+  *     `Left(null)`, which becomes `Unavailable`) count as failures for the breaker; `Refused` and
+  *     every response count as a success (the model answered; rag validates the output).
+  *
+  * The breaker is not retried here: rag's structured-call policy (`StructuredCall`) owns the
+  * attempts, so a transient error is retried by rag, each attempt passing through this guard.
+  */
+final class GuardedModel(
+    underlying: LanguageModel,
+    breaker: CircuitBreaker,
+    timeoutMs: Long,
+    pool: TimedPool,
+    deadlineNanos: Long,
+    monitor: DownstreamMonitor
+) extends LanguageModel {
+
+  /** The port's model ID; a port whose `modelId` throws reports none (rag: not configured). */
+  val modelId: String =
+    try underlying.modelId
+    catch { case NonFatal(_) => null }
+
+  private def unavailable(detail: String): Either[ModelError, ModelResponse] =
+    Left(ModelError.Unavailable(detail))
+
+  def complete(request: ModelRequest): Either[ModelError, ModelResponse] = {
+    val leftMs = (deadlineNanos - System.nanoTime()) / 1000000L
+    if (leftMs <= 0) {
+      monitor.timeouts.incrementAndGet()
+      unavailable("model request deadline passed")
+    } else {
+      val ticket = breaker.admit()
+      if (ticket == CircuitBreaker.Refused) {
+        monitor.refusedOpen.incrementAndGet()
+        unavailable(s"${breaker.name} circuit open")
+      } else {
+        monitor.calls.incrementAndGet()
+        val limitMs = math.max(1L, math.min(timeoutMs, leftMs))
+        // every admitted call is resolved exactly once: success, failure or release
+        var resolved = false
+        def resolve(f: => Unit): Unit = { resolved = true; f }
+        try
+          pool.call(limitMs)(underlying.complete(request)) match {
+            case Left(Timed.Failure.TimedOut) =>
+              resolve(breaker.failure()); monitor.timeouts.incrementAndGet()
+              unavailable(s"${breaker.name} timeout after $limitMs ms")
+            case Left(Timed.Failure.Interrupted) =>
+              resolve(breaker.release(ticket))
+              unavailable("caller interrupted")
+            case Left(Timed.Failure.Rejected) =>
+              resolve(breaker.release(ticket)); monitor.rejected.incrementAndGet()
+              unavailable(s"${breaker.name} local capacity exhausted")
+            case Left(Timed.Failure.Threw) =>
+              resolve(breaker.failure()); monitor.failures.incrementAndGet()
+              unavailable(s"${breaker.name} call failed")
+            case Right(Left(null)) =>
+              resolve(breaker.failure()); monitor.failures.incrementAndGet()
+              unavailable(s"${breaker.name} call failed")
+            case Right(Left(e @ ModelError.Refused(_))) =>
+              resolve(breaker.success()); Left(e)
+            case Right(Left(e)) =>
+              resolve(breaker.failure()); monitor.failures.incrementAndGet()
+              Left(e)
+            case Right(ok) => resolve(breaker.success()); ok
+          }
+        finally if (!resolved) breaker.release(ticket)
+      }
+    }
+  }
 }
 
 /** `ObjectStore` under the same semantic `Guard`: reads retried, the create-only put never. */

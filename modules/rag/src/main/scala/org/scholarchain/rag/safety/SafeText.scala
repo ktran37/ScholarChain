@@ -92,7 +92,7 @@ object SafeText {
   val MaxLabelChars: Int = 120
   val MaxMarks: Int = 2
 
-  /** Words and phrases of the rendering forms (`ClaimRender`, `rag-claim-render/3`). */
+  /** Words and phrases of the rendering forms (`ClaimRender`, `rag-claim-render/4`). */
   val RenderPhrases: Vector[String] = Vector(
     "is researcher",
     "may refer to",

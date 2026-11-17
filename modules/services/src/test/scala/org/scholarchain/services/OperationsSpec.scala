@@ -65,7 +65,7 @@ class OperationsSpec extends FunSuite {
       assertEquals(ready.status, 200, ready.body)
       assertEquals(
         ready.body,
-        """{"status":"READY","checks":[{"name":"runtime-data","ok":true},{"name":"token-source","ok":true},{"name":"workers","ok":true},{"name":"store-capacity","ok":true},{"name":"breaker-graph","ok":true},{"name":"breaker-key-value","ok":true},{"name":"breaker-semantic","ok":true}]}"""
+        """{"status":"READY","checks":[{"name":"runtime-data","ok":true,"required":true},{"name":"token-source","ok":true,"required":true},{"name":"workers","ok":true,"required":true},{"name":"store-capacity","ok":true,"required":true},{"name":"breaker-graph","ok":true,"required":true},{"name":"breaker-key-value","ok":true,"required":true},{"name":"breaker-semantic","ok":true,"required":false},{"name":"breaker-model","ok":true,"required":false}]}"""
       )
       assertEquals(s.query(BryantMetrics).status, 200)
     } finally { release.countDown(); s.close() }

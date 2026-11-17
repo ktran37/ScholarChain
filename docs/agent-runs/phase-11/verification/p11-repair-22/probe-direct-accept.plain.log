@@ -1,0 +1,16 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/storage/target/scala-3.3.9/test-classes ...
+[info] done compiling
+P11-REPAIR-22 PROVENANCE test=p11-r3-01-final-sweep source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/9 output=in-memory fakes only counters=passes=PARTIAL,COMPLETED submitsAccepted=3 attemptSteps=2 loadsClaimedTwice=0 listings=7
+P11-REPAIR-22 PROVENANCE test=p11-r3-01-before-submit source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/9 output=in-memory fakes only counters=passes=PARTIAL,COMPLETED submitsAccepted=4 attemptSteps=2 loadsClaimedTwice=0 listings=8
+PROBE-TEMP pass1=(PARTIAL,Some(NOT_ACCEPTED),None,None,Some(load-0002),Vector(load-0001, load-0002, load-0003)) pass2=(COMPLETED, Some(RECONCILED), Some(load-0001), attempts=Vector((neptune-submit#nodes#001,Vector(load-0001))), reconciledInR2=Vector((Some(neptune-submit#nodes#001),Vector(load-0001),accepted late: found in the final load listing of the pass: load-0001; polled: Neptune FAILED: LOAD_FAILED (not the load of record of any set))))
+Test run org.scholarchain.storage.load.LateKnownLoadSpec started
+org.scholarchain.storage.load.LateKnownLoadSpec: finished 1.283s
+Test run org.scholarchain.storage.load.LateKnownLoadSpec finished: 0 failed, 0 ignored, 3 total 1.29s
+[info] Passed: Total 3, Failed 0, Errors 0, Passed 3
+[success] Total time: 4 s, completed Nov 16, 2026, 2:47:23 PM
+SBT_EXIT=0

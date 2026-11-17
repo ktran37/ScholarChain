@@ -1,0 +1,80 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 4 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/rag/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 3 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/rag/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.rag.runtime.P11Repair18Spec[0m started
+[91m==> X [0m[91morg.scholarchain.rag.runtime.P11Repair18Spec[0m.[91mP11-R2-02: safe replaces a fabricated identifier-shaped path segment and an unknown rule[0m [90m0.016s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/P11Repair18Spec.scala:47
+46:      "claims[0].?: MALFORMED_JSON"
+[7m47:    )[0m
+48:    assertEquals(
+values are not the same
+[1m=> Obtained[0m
+claims[0].skLiveKEY123: MALFORMED_JSON
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-claims[0].?: MALFORMED_JSON[0m
+[92m+claims[0].skLiveKEY123: MALFORMED_JSON[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P11Repair18Spec.$init$$$anonfun$1[0m[1m([0m[1mP11Repair18Spec.scala[0m:[1m47[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.P11Repair18Spec[0m.[91mP11-R2-02: a decoder that forgets ViolationCodes.path cannot put model text into the attempt record or the repair hint[0m [90m0.009s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/P11Repair18Spec.scala:98
+97:      Vector.fill(2)(Vector("?[0].?: MALFORMED_JSON", ViolationCodes.Unrecognized))
+[7m98:    )[0m
+99:    val hints = model.requests.flatMap(_.repairHint).toVector
+values are not the same
+[1m=> Obtained[0m
+Vector(
+  Vector(
+    "claims[0].skLiveKEY123: MALFORMED_JSON",
+    "operations: SKLIVEKEY123"
+  ),
+  Vector(
+    "claims[0].skLiveKEY123: MALFORMED_JSON",
+    "operations: SKLIVEKEY123"
+  )
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+   Vector(
+[91m-    "?[0].?: MALFORMED_JSON",[0m
+[91m-    "UNRECOGNIZED_VIOLATION"[0m
+[92m+    "claims[0].skLiveKEY123: MALFORMED_JSON",[0m
+[92m+    "operations: SKLIVEKEY123"[0m
+   ),
+   Vector(
+[91m-    "?[0].?: MALFORMED_JSON",[0m
+[91m-    "UNRECOGNIZED_VIOLATION"[0m
+[92m+    "claims[0].skLiveKEY123: MALFORMED_JSON",[0m
+[92m+    "operations: SKLIVEKEY123"[0m
+   )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P11Repair18Spec.$init$$$anonfun$2[0m[1m([0m[1mP11Repair18Spec.scala[0m:[1m98[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.P11Repair18Spec[0m.[91mP11-R2-03: a failed bounded graph call is stated with its code and the audit names the rule[0m [90m0.509s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/P11Repair18Spec.scala:257 Vector(rag-workflow/11, rag-question-coverage/9, common-words-v1, places-v1, rag-claim-text/3, rag-claim-render/4, rag-ranking/3, rag-identity-resolution/3, rag-name-fold/1, rag-evidence-builder/2, rag-claim-verifier/6, rag-graph-templates/2, fusion-v1, rag-token-estimate/1, rag-untrusted-text/1, rag-safe-text/2, rag-gap-notes/1, local-planner-rules/3, local-synthesis-rules/4)
+256:    assert(!o.gaps.exists(_.contains(Marker)), o.gaps.toString)
+[7m257:    assert(o.audit.ruleVersions.contains(PortFaults.RuleVersion), o.audit.ruleVersions.toString)[0m
+258:  }
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P11Repair18Spec.$init$$$anonfun$20[0m[1m([0m[1mP11Repair18Spec.scala[0m:[1m257[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.P11Repair18Spec[0m.[91mP11-R2-03: a semantic hit rejected with a fixed object-store text makes the audit name the rule[0m [90m0.046s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/P11Repair18Spec.scala:280 Vector(rag-workflow/11, rag-question-coverage/9, common-words-v1, places-v1, rag-claim-text/3, rag-claim-render/4, rag-ranking/3, rag-identity-resolution/3, rag-name-fold/1, rag-evidence-builder/2, rag-claim-verifier/6, rag-graph-templates/2, fusion-v1, rag-token-estimate/1, rag-untrusted-text/1, rag-safe-text/2, rag-gap-notes/1, local-planner-rules/3, local-synthesis-rules/4)
+279:      assertEquals(o.semanticRetrieval.failureKind, None)
+[7m280:      assert(o.audit.ruleVersions.contains(PortFaults.RuleVersion), o.audit.ruleVersions.toString)[0m
+281:    }
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P11Repair18Spec.$init$$$anonfun$21$$anonfun$1[0m[1m([0m[1mP11Repair18Spec.scala[0m:[1m280[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P11Repair18Spec.$init$$$anonfun$21[0m[1m([0m[1mP11Repair18Spec.scala[0m:[1m264[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.P11Repair18Spec[0m.[91mP11-R2-05: a call cancelled after a worker took its task but before its body started never runs its body[0m [90m0.001s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/P11Repair18Spec.scala:342 the cancelled call ran its body with its slot released (inFlight seen 0)
+341:      s"the cancelled call ran its body with its slot released (inFlight seen ${inFlightInBody.get})"
+[7m342:    )[0m
+343:    assertEquals(runner.inFlight, 0)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P11Repair18Spec.$init$$$anonfun$23[0m[1m([0m[1mP11Repair18Spec.scala[0m:[1m342[0m[1m)[0m
+[32morg.scholarchain.rag.runtime.P11Repair18Spec[0m: finished [90m3.705s[0m
+Test run [36morg.scholarchain.rag.runtime.P11Repair18Spec[0m finished: [91m5 failed[0m, 0 ignored, 8 total [90m3.71s[0m
+[error] Failed: Total 8, Failed 5, Errors 0, Passed 3
+[error] Failed tests:
+[error] 	org.scholarchain.rag.runtime.P11Repair18Spec
+[error] (rag / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 9 s, completed Nov 16, 2026, 9:08:55 AM

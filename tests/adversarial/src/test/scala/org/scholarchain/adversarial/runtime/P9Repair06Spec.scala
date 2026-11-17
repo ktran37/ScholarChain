@@ -244,18 +244,23 @@ class P9Repair06Spec extends FunSuite {
   // repair 20 (deliberate update): rag repair 19 bumped rag-question-coverage /8 -> /9 and
   // rag-workflow /9 -> /10; the other 14 entries and the model ID are unchanged;
   // RunTag p9-repair-18 -> p9-repair-20
+  // Phase 11 P11-REPAIR-08 (deliberate update): rag P11-REPAIR-13 (human decisions "Flag it",
+  // "Carry it through", "Abstain") bumped rag-identity-resolution /2 -> /3, rag-claim-verifier
+  // /5 -> /6, rag-claim-render /3 -> /4, rag-ranking /2 -> /3, rag-workflow /10 -> /11 and
+  // rag-synthesis-prompt v6 -> v7 (evidence facts v3 -> v4); the other 10 entries and the model ID
+  // are unchanged; RunTag p9-repair-20 -> p11-repair-08
   test(
-    "R06-0: P9Kit names rag repair 19's rule versions, word lists, workflow and prompt (updated in repair 20)"
+    "R06-0: P9Kit names rag P11-REPAIR-13's rule versions, word lists, workflow and prompt (updated in P11-REPAIR-08)"
   ) {
-    assertEquals(P9Kit.RunTag, "p9-repair-20")
+    assertEquals(P9Kit.RunTag, "p11-repair-08")
     assertEquals(
       P9Kit.Rules,
       Vector(
         "local-planner-rules/3",
         "local-synthesis-rules/4",
-        "rag-identity-resolution/2",
-        "rag-claim-verifier/5",
-        "rag-claim-render/3",
+        "rag-identity-resolution/3",
+        "rag-claim-verifier/6",
+        "rag-claim-render/4",
         "rag-claim-text/3",
         "rag-safe-text/2",
         "rag-gap-notes/1",
@@ -263,12 +268,13 @@ class P9Repair06Spec extends FunSuite {
         "rag-question-coverage/9",
         "common-words-v1",
         "places-v1",
-        "rag-ranking/2",
+        "rag-ranking/3",
         "rag-graph-templates/2",
-        "rag-workflow/10",
-        "rag-synthesis-prompt-v6"
+        "rag-workflow/11",
+        "rag-synthesis-prompt-v7"
       )
     )
+    assertEquals(RagVersions.EvidenceFactSchema, "rag-evidence-fact-v4")
     assertEquals(
       LocalLanguageModel.ModelId,
       "local.scholarchain-deterministic-lm-v2+local-planner-rules/3+local-synthesis-rules/4"

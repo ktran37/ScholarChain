@@ -29,9 +29,35 @@ import org.scholarchain.storage.api.schema.{TableNames, VectorIndexes}
   * COMPLETED batches); a `DocumentRenderer` may render the embedded text, whose document is stored
   * at `textRef`; embeddings are reused by text hash, model and dimension (`curated/embeddings/`),
   * so unchanged text is never embedded twice; vector metadata adds `sourceDataset`,
-  * `sourceVersion`, `templateId` and `templateVersion`.
+  * `sourceVersion`, `templateId` and `templateVersion`. `storage-loader/6` (P11-REPAIR-06, review
+  * finding P11-R1-07): a Neptune submit that fails with a transient error is never retried blindly;
+  * it is recorded (`neptune-submit#<kind>#<nnn>` ledger step, Neptune step `SUBMIT_UNKNOWN`) and
+  * reconciled through the load listing first; an accepted load found that way is recorded, reported
+  * and polled; an unresolved one blocks a resubmit of its folder and keeps the run PARTIAL; the
+  * load report lists every submit attempt (`neptuneSubmitAttempts`). `storage-loader/7`
+  * (P11-REPAIR-17, review finding P11-R2-01): before every submit of a folder that has a
+  * NOT_ACCEPTED attempt, the newest such attempt is reconciled again on a fresh load listing; a
+  * load Neptune accepted late is recorded in that attempt step (RECONCILED, detail "accepted
+  * late"), reported, adopted and polled instead of submitting the folder again, and a check that
+  * cannot decide stops the submit; a `SUBMIT_UNKNOWN` Neptune step of a superseded set hash is
+  * reconciled against its own folder before the current set is submitted, and while it stays
+  * unresolved nothing is submitted. No schema change. `storage-loader/8` (P11-REPAIR-20,
+  * continuation of P11-R2-01, test-engineer evidence R19-b1): every load listing the loader takes
+  * (before any submit, and a final listing after the pass's last submit) is checked against the
+  * open (UNKNOWN or NOT_ACCEPTED) attempts of EVERY folder of the run, not only the folder about to
+  * be submitted; a late load found is recorded (RECONCILED, "accepted late"), reported and polled
+  * until COMPLETED or FAILED; the run is not COMPLETED unless the final listing reached back past
+  * every NOT_ACCEPTED attempt and showed no unrecorded load of its folder. Schema: the attempt
+  * record gains the optional `checkedThrough` (absent in older records, read as `None`); no report
+  * field is added. `storage-loader/9` (P11-REPAIR-22, review finding P11-R3-01): the
+  * late-acceptance scan takes as the run's own the load IDs of EVERY attempt step of the run
+  * (RECONCILED ones included), not only those of the open (UNKNOWN or NOT_ACCEPTED) steps, so a
+  * load recorded only in a RECONCILED attempt step that no Neptune step holds any more is never
+  * recorded again as a late load of an older NOT_ACCEPTED attempt of its folder (and so never
+  * adopted instead of a submit); that attempt stays NOT_ACCEPTED and a final listing that reaches
+  * back past it is stored as its `checkedThrough`. No schema change; no report field is added.
   */
-val LoaderRuleVersion: String = "storage-loader/5"
+val LoaderRuleVersion: String = "storage-loader/9"
 
 /** Why a run or one of its entries is refused. A refusal stops before any write of that scope. */
 enum RefusalCode {
@@ -326,6 +352,12 @@ object ActivationReport {
   * @param activation
   *   set only on the returned report of a COMPLETED or ALREADY_LOADED run; the stored report is
   *   written before activation and always has `None`
+  * @param neptuneLoadIds
+  *   every load ID Neptune accepted for this pass, including one found by reconciling a submit with
+  *   an unknown outcome (P11-REPAIR-06)
+  * @param neptuneSubmitAttempts
+  *   every Neptune submit attempt of this pass, and every earlier unknown-outcome attempt this pass
+  *   reconciled, in order (P11-REPAIR-06)
   */
 final case class LoadReport(
     runId: String,
@@ -341,12 +373,14 @@ final case class LoadReport(
     neptuneLoadIds: Vector[String],
     rejectionObjects: Vector[String],
     refusal: Option[String],
-    activation: Option[ActivationReport] = None
+    activation: Option[ActivationReport] = None,
+    neptuneSubmitAttempts: Vector[NeptuneSubmitAttempt] = Vector.empty
 )
 
 object LoadReport {
   import EntryReport.given
   import ActivationReport.given
+  import NeptuneSubmitAttempt.given
   given statusRw: ScholarPickler.ReadWriter[RunStatus] =
     ScholarPickler.enumRW("RunStatus", RunStatus.values.toSeq)(_.toString)
   given rw: ScholarPickler.ReadWriter[LoadReport] = ScholarPickler.macroRW

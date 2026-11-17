@@ -74,6 +74,9 @@ object SemanticStage {
         .flatten
   }
 
+  /** The bounded semantic context of the plan, or why there is none as a fixed code and text
+    * (`SemanticFailure`, `rag-port-failure/1`; Phase 11 repair 16: never a port error's text).
+    */
   def run(
       ports: Option[SemanticPorts],
       plan: QueryPlan,
@@ -81,19 +84,29 @@ object SemanticStage {
       window: Option[TimeWindow],
       active: ActiveRun,
       settings: RagSettings
-  ): Either[String, SemanticContext] =
+  ): Either[SemanticFailure, SemanticContext] =
     ports match {
-      case None    => Left("no semantic retrieval is configured")
+      case None    => Left(SemanticFailure.NOT_CONFIGURED)
       case Some(p) =>
+        // the lookup's own text is never kept: any failure is INDEX_NAME_INVALID (repair 16)
         val retriever = new SemanticRetriever(
           p.index,
           p.objects,
           p.embedder,
           p.spec,
-          id => VectorIndexes.physicalName(id, settings.vectorIndexes).left.map(_.message)
+          id =>
+            VectorIndexes
+              .physicalName(id, settings.vectorIndexes)
+              .left
+              .map(_ => SemanticFailure.INDEX_NAME_INVALID.text)
         )
         val topK = math.max(1, math.min(plan.retrieval.vectorLimit, SemanticContext.HardMaxHits))
-        retriever.retrieveEach(plan.question, active.runId, requests(plan, resolved, window), topK)
+        retriever.retrieveEachTyped(
+          plan.question,
+          active.runId,
+          requests(plan, resolved, window),
+          topK
+        )
     }
 }
 

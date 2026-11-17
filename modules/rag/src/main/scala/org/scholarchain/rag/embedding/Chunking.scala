@@ -54,16 +54,28 @@ final case class ChunkingPolicy(
 
 object ChunkingPolicy {
 
-  /** `chunking-v1`: chunks of at most 2,000 characters, 200 characters of overlap, a boundary
+  /** `chunking-v2`: chunks of at most 2,000 characters, 200 characters of overlap, a boundary
     * search that keeps every chunk at least 500 characters long (except the last), at most 64
-    * chunks (about 115,000 characters of text).
+    * chunks (about 115,000 characters of text), on text normalized by `Chunker.normalize` with
+    * Unicode whitespace and control classes.
     *
     * Why 2,000: it is within `EmbeddingDocument.MaxTextLength` (8,192 characters, the loader's
     * bound) with room for a title prefix, and within the Titan Text Embeddings V2 input limit of
     * 8,192 tokens even at 4 tokens per character, so a chunk is never cut by the model. A chunk of
     * this size stays specific enough to rank one passage of an abstract.
+    *
+    * Versions: `chunking-v1` (Phase 8) had the same bounds, but its normalization used the ASCII
+    * classes (`[\s\p{Cntrl}]` without `UNICODE_CHARACTER_CLASS`), so U+0085, U+00A0, U+2028,
+    * U+2029, U+3000 and the other Unicode spaces stayed in the chunk text, against the documented
+    * step 2. Phase 11 repair 01 (P11-R1-04) fixed the normalization, which changes chunk text,
+    * `textHash` and `chunkId` for such input, so the policy is `chunking-v2`. `chunking-v1` is
+    * retired, not served: no chunk was ever stored under it (no runtime or pipeline caller of
+    * `Chunker`, and the Phase 7 sample has no abstracts).
     */
-  val V1: ChunkingPolicy = ChunkingPolicy("chunking-v1", 2000, 200, 500, 64)
+  val V2: ChunkingPolicy = ChunkingPolicy("chunking-v2", 2000, 200, 500, 64)
+
+  /** The policy `Chunker.chunk` uses by default. */
+  val Current: ChunkingPolicy = V2
 
   /** Problems of a policy; empty when it can be used. The rules guarantee progress: every chunk
     * advances the start by at least `minChars - overlapChars` characters.
@@ -122,7 +134,10 @@ enum ChunkRefusal {
   *      are refused (`NotPermitted`) before the text is read further, so unlicensed text never
   *      reaches a chunk, an S3 object or an embedder.
   *   2. Normalize: Unicode NFC, then every run of whitespace or control characters becomes one
-  *      space, trimmed. Offsets refer to this normalized text.
+  *      space, trimmed. Whitespace is Unicode `White_Space` (including U+0085, U+00A0, U+1680,
+  *      U+2000 to U+200A, U+2028, U+2029, U+202F, U+205F, U+3000) and a control is general category
+  *      `Cc` (C0, DEL, C1); format characters such as U+200B are kept. Offsets refer to this
+  *      normalized text.
   *   3. Cut: a text of at most `maxChars` is one chunk (ordinal 0). Otherwise each chunk ends at
   *      the last sentence end (`.`, `!` or `?` followed by a space) within `maxChars` that is at
   *      least `minChars` from its start; failing that at the last space; failing that at `maxChars`
@@ -136,7 +151,8 @@ enum ChunkRefusal {
   */
 object Chunker {
 
-  private val Space = "[\\s\\p{Cntrl}]+".r
+  // (?U) is UNICODE_CHARACTER_CLASS: \s is White_Space and \p{Cntrl} is Cc (step 2; P11-R1-04)
+  private val Space = "(?U)[\\s\\p{Cntrl}]+".r
 
   def normalize(text: String): String =
     Space.replaceAllIn(Normalizer.normalize(text, Normalizer.Form.NFC), " ").trim
@@ -147,7 +163,7 @@ object Chunker {
       documentType: String,
       text: String,
       license: TextLicense,
-      policy: ChunkingPolicy = ChunkingPolicy.V1
+      policy: ChunkingPolicy = ChunkingPolicy.Current
   ): Either[ChunkRefusal, Vector[TextChunk]] =
     if (license == null || license.permission != TextPermission.EMBEDDING_PERMITTED)
       Left(

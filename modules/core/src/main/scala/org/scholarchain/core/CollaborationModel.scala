@@ -155,11 +155,12 @@ object CoauthorEdge {
   * author count breaks (a single-author paper would give `M_r = 1` with `T_r = 0`). The record
   * carries no field naming the convention; changing it would be `researcher-metrics-v2`.
   *
-  * Joins: the researcher's resolution status is in `ResearcherResolution` and the share of `C_r`
-  * and `W_r` resting on unresolved coauthors in `ResearcherUncertainty` (same `researcherId` and
-  * window). `componentId` is recommended to be the `comp-v1` ID of `ComponentRecord` and
-  * `communityId` the `comm-v1` ID of `CommunityRecord`; this contract checks only that they are not
-  * blank.
+  * Joins: the researcher's resolution status (and, from `researcher-resolution-v2`, whether a
+  * `LINKED` researcher is a flagged merge: `ResearcherResolution.isUncertain`) is in
+  * `ResearcherResolution` and the share of `C_r` and `W_r` resting on uncertain coauthors in
+  * `ResearcherUncertainty` (same `researcherId` and window). `componentId` is recommended to be the
+  * `comp-v1` ID of `ComponentRecord` and `communityId` the `comm-v1` ID of `CommunityRecord`; this
+  * contract checks only that they are not blank.
   *
   * @param publicationCount
   *   `P_r`

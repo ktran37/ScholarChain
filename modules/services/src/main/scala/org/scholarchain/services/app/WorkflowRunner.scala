@@ -125,15 +125,20 @@ final class WorkflowRunner(
   def isStopped: Boolean = stopped.get
 
   /** Stops admission, cancels every task not yet started, waits up to `boundMs` for running tasks,
-    * then interrupts what is left. Returns true when every task ended within the bound. The
-    * watchdog keeps running (the caller settles jobs, then calls `shutdown`).
+    * then runs `beforeInterrupt` and interrupts what is left. Returns true when every task ended
+    * within the bound. The watchdog keeps running (the caller settles jobs, then calls `shutdown`).
+    * `beforeInterrupt` lets the caller record its decision for the tasks it is about to interrupt
+    * before they can react to the interrupt (Phase 11 repair 21).
     */
-  def drain(boundMs: Long): Boolean = {
+  def drain(boundMs: Long, beforeInterrupt: () => Unit = () => ()): Boolean = {
     stopped.set(true)
     live.forEach(s => if (!s.hasStarted) s.cancel(false))
     pool.shutdown()
     val clean = pool.awaitTermination(math.max(0L, boundMs), TimeUnit.MILLISECONDS)
-    if (!clean) pool.shutdownNow()
+    if (!clean) {
+      try beforeInterrupt()
+      finally { pool.shutdownNow(); () }
+    }
     clean
   }
 

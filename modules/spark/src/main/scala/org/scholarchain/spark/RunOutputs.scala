@@ -719,7 +719,11 @@ object RunOutputs {
       ". A different threshold would change which positions merge and therefore every graph metric."
   }
 
-  /** Disclosure 3, with this run's share of non-LINKED positions. */
+  /** Disclosure 3, with this run's share of uncertain positions: the non-LINKED positions and
+    * (P11-REPAIR-12, contract P11-REPAIR-10 E) the LINKED positions of flagged merges (counter
+    * `positions/LINKED/CLUSTER_CONTAINS_REJECTED_PAIR`); LINKED positions whose merge was not
+    * assessed (`positions/LINKED/mergeUncertaintyNotAssessed`, canonical-link-v1 links) are named.
+    */
   def inheritedUncertainty(e: EndToEnd): String = {
     val l = e.pipeline.ledger
     val c = CanonicalTablesJob.Job
@@ -727,12 +731,20 @@ object RunOutputs {
       .map(s => s -> l.counterValue(c, s"positions/$s"))
       .toMap
     val all = by.values.sum
-    val uncertain = all - by(ResearcherResolutionStatus.LINKED)
+    val notLinked = all - by(ResearcherResolutionStatus.LINKED)
+    val reason = LinkUncertaintyReason.CLUSTER_CONTAINS_REJECTED_PAIR
+    val flagged = l.counterValue(c, s"positions/LINKED/$reason")
+    val notAssessed = l.counterValue(c, "positions/LINKED/mergeUncertaintyNotAssessed")
+    val uncertain = notLinked + flagged
     val r = RejectedMappings.of(e)
     "Graph metrics inherit the uncertainty of entity resolution in BOTH directions. UNLINKED, UNRESOLVED and CONFLICT positions stay unmerged singleton nodes, so one person can appear as several nodes: that person's own C_r, W_r, components, communities, paths, bridges and coreness can be split or understated, AND each coauthor of that person sees several coauthor nodes for one person, which OVERSTATES the coauthor's C_r and W_r (and can add edges and paths between nodes of one person). " +
-      s"In this run $uncertain of $all graph positions are not LINKED (UNLINKED ${by(ResearcherResolutionStatus.UNLINKED)}, UNRESOLVED ${by(ResearcherResolutionStatus.UNRESOLVED)}, CONFLICT ${by(ResearcherResolutionStatus.CONFLICT)}). " +
+      s"A flagged merge (a LINKED node whose resolver cluster contains a REJECTED pair, $reason; ResearcherResolution.isFlaggedMerge, its REJECTED decisions in rejectedPairDecisionIds) is kept merged, so one node can be two or more people: its own C_r, W_r and structural metrics can be OVERSTATED, and it can join coauthors of different people. " +
+      s"In this run $uncertain of $all graph positions are uncertain: $notLinked are not LINKED (UNLINKED ${by(ResearcherResolutionStatus.UNLINKED)}, UNRESOLVED ${by(ResearcherResolutionStatus.UNRESOLVED)}, CONFLICT ${by(ResearcherResolutionStatus.CONFLICT)}) and $flagged are LINKED positions of flagged merges ($reason). " +
+      (if (notAssessed > 0)
+         s"$notAssessed LINKED position(s) rest on canonical-link-v1 links, which were not assessed for flagged merges (ResearcherResolution.rejectedPairDecisionIds absent); they are counted as LINKED and may include flagged merges. "
+       else "") +
       s"${r.sentence} " +
-      "The researcher-uncertainty table states, per researcher and window, the share of C_r and W_r resting on such coauthors."
+      "The researcher-uncertainty table states, per researcher and window, the share of C_r and W_r resting on such coauthors (non-LINKED coauthors and, where assessed, flagged-merge coauthors; researcherFlaggedMerge marks the researcher's own flag)."
   }
 
   /** Disclosure 4. Each metric names the partitions whose precision supports it. Every metric of
@@ -798,7 +810,7 @@ object RunOutputs {
       s"Communities use monotone label propagation (a node moves only to a smaller label), so the result depends on the researcher ID order. In this run communities equal components in $equalWindows of ${windows.size} window(s); where they do, community and bridge results add little beyond connectivity.",
       "Sampled betweenness is an estimate with relative sampling error of order 1/sqrt(sampleSize), not reported per researcher; it equals exact betweenness only when every node is a source and no BFS was truncated (a truncated BFS is recorded as converged=false).",
       s"Distance estimates: ${f.nonExactDistanceEstimates} of ${f.distanceEstimates} component estimate(s) come from a sample of sources (distanceSampleSize) and have no confidence interval.",
-      "AuthorshipRecord.resolutionConfidence and CanonicalResearcher.identityConfidence are 0.0: the resolver produces no calibrated confidence; use ResearcherResolution.status.",
+      "AuthorshipRecord.resolutionConfidence and CanonicalResearcher.identityConfidence are 0.0: the resolver produces no calibrated confidence; use ResearcherResolution.isUncertain / rejectedPairDecisionIds (the status alone shows a flagged merge as LINKED).",
       if (overlapping)
         "The configured windows overlap, so works in the overlap count in both and temporal changes between them are not independent."
       else "The configured windows do not overlap; a work counts in at most one window.",
@@ -948,21 +960,97 @@ object Preflight {
 }
 
 /** The pass-through tables of the resolver run (repair R3), byte-equal JSON lines partitioned by
-  * `task`:
+  * `task`. A byte copy keeps each record's own `provenance.schemaVersion`, so a table's
+  * schema-version label is the version of the records it copies, not the reader's current version
+  * (P11-REPAIR-09):
   *   - `resolution-unresolved-decisions`: every UNRESOLVED decision of both tasks
-  *     (`resolution-decision-v1`);
-  *   - `resolution-conflict-decisions`: every CONFLICT decision of both tasks;
+  *     (`resolution-decision-v1`, the only readable version, so the label is always that one);
+  *   - `resolution-conflict-decisions`: every CONFLICT decision of both tasks (same label);
   *   - `resolution-non-linked-links`: every canonical link of both tasks whose `linkStatus` is not
-  *     LINKED (SINGLETON, UNRESOLVED, CONFLICTED; `canonical-link-v1`).
+  *     LINKED (SINGLETON, UNRESOLVED, CONFLICTED). `canonical-link-v1` and `canonical-link-v2` are
+  *     both readable (additive bump), so the label comes from the copied records (`linkLabel`): the
+  *     one version they all carry; with no record copied, the one version of every link record read
+  *     from the two link files; with no link record at all, the current version. A set of two
+  *     versions is refused with an `InputException` before the preflight and before anything is
+  *     written (one table, one schema version; the run is not split). Counters
+  *     `passThrough/resolution-non-linked-links/copiedSchemaVersion/<v>` and
+  *     `.../inputSchemaVersion/<v>` (job `export`) record the counts per version.
   */
 object PassThroughTables {
+
+  val NonLinkedLinks = "resolution-non-linked-links"
 
   def nonLinked(line: String): Boolean =
     Contracts.read[CanonicalLink](line).exists(_.linkStatus != LinkStatus.LINKED)
 
+  /** `copied\t<version>` for a valid non-LINKED link line, `linked\t<version>` for a valid LINKED
+    * one, `None` for a blank or invalid line (an invalid line is not copied: `nonLinked` is false).
+    */
+  def versionKey(line: String): Option[String] =
+    if (line.trim.isEmpty) None
+    else
+      Contracts
+        .read[CanonicalLink](line)
+        .toOption
+        .map(l =>
+          (if (l.linkStatus != LinkStatus.LINKED) "copied" else "linked") + "\t" +
+            l.provenance.schemaVersion
+        )
+
+  /** The label rule of `resolution-non-linked-links` (see the object comment) from the counts per
+    * schema version of the copied records and of every link record read. `Left`: the refusal.
+    */
+  def labelOf(copied: Map[String, Long], read: Map[String, Long]): Either[String, String] = {
+    val (basis, of) =
+      if (copied.nonEmpty) (copied, "the non-LINKED links it would copy")
+      else (read, "the resolver links read (no non-LINKED link to copy)")
+    basis.keys.toVector.sorted match {
+      case Vector()  => Right(SchemaVersions.CanonicalLink.current)
+      case Vector(v) => Right(v)
+      case vs        =>
+        Left(
+          s"$NonLinkedLinks: $of carry ${vs.size} schema versions " +
+            vs.map(v => s"$v (${basis(v)})").mkString(", ") +
+            "; a pass-through table is a byte copy with one schema version, so the run is refused"
+        )
+    }
+  }
+
+  /** Reads the two link files once, records the counters, and returns the table's label. */
+  def linkLabel(spark: SparkSession, resolution: ResolutionRunInput, ledger: Ledger): String = {
+    val files = ResolutionTask.values.toVector.map(resolution.linksFile)
+    // one row per (copied or linked, schema version): at most 2 x readable versions keys
+    val counts = ledger.countByKey(
+      ParquetExport.Job,
+      spark.sparkContext.textFile(files.mkString(","), 1).flatMap(versionKey),
+      s"$NonLinkedLinks: link records per schema version"
+    )
+    def byVersion(kept: Boolean) =
+      counts.toVector
+        .flatMap { (k, n) =>
+          val tab = k.indexOf('\t')
+          val (kind, v) = (k.take(tab), k.drop(tab + 1))
+          if (!kept || kind == "copied") Vector(v -> n) else Vector.empty
+        }
+        .groupMapReduce(_._1)(_._2)(_ + _)
+    val copied = byVersion(kept = true)
+    val read = byVersion(kept = false)
+    copied.foreach((v, n) =>
+      ledger.counter(ParquetExport.Job, s"passThrough/$NonLinkedLinks/copiedSchemaVersion/$v", n)
+    )
+    read.foreach((v, n) =>
+      ledger.counter(ParquetExport.Job, s"passThrough/$NonLinkedLinks/inputSchemaVersion/$v", n)
+    )
+    labelOf(copied, read).fold(
+      why => throw new InputException(s"${resolution.runDir.stripSuffix("/")}: $why"),
+      identity
+    )
+  }
+
   def specs(
       spark: SparkSession,
-      resolution: ResolutionRunInput
+      resolution: ResolutionRunInput,
+      ledger: Ledger
   ): Vector[(TableSpec, Vector[PassThroughSource])] = {
     def decisions(outcome: MatchOutcome) = ResolutionTask.values.toVector.map { t =>
       PassThroughSource(
@@ -974,20 +1062,22 @@ object PassThroughTables {
     val links = ResolutionTask.values.toVector.map(t =>
       PassThroughSource(s"task=$t", resolution.linksFile(t), Some(nonLinked))
     )
+    // resolution-decision-v1 is the only readable version: every copied decision carries it
+    val decisionVersion = SchemaVersions.ResolutionDecision.current
     Vector(
       PassThrough.spec(
         spark,
         "resolution-unresolved-decisions",
-        SchemaVersions.ResolutionDecision,
+        decisionVersion,
         decisions(MatchOutcome.UNRESOLVED)
       ),
       PassThrough.spec(
         spark,
         "resolution-conflict-decisions",
-        SchemaVersions.ResolutionDecision,
+        decisionVersion,
         decisions(MatchOutcome.CONFLICT)
       ),
-      PassThrough.spec(spark, "resolution-non-linked-links", SchemaVersions.CanonicalLink, links)
+      PassThrough.spec(spark, NonLinkedLinks, linkLabel(spark, resolution, ledger), links)
     )
   }
 }

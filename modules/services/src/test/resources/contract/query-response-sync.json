@@ -35,7 +35,7 @@
       "claimId": "claim-1",
       "text": "Randal E. Bryant is researcher orcid:0000-0001-5024-6613 (resolution LINKED).",
       "evidenceIds": [
-        "ev-identity-resolution-6dd26fd20afceadf3e304e161a9aa9c7"
+        "ev-identity-resolution-21b51d6454d2f79520434307e3af9d33"
       ],
       "verificationStatus": "VERIFIED",
       "uncertainty": "Stored values of Spark run run-9e35908d2405e70f02d7e11b7fb56137 (snapshot snapshot-2026-11-05); they depend on the researcher-identity resolution policy and the dataset snapshot.",
@@ -45,8 +45,8 @@
         "sourceVersion": "snapshot-2026-11-05",
         "sourceRecordId": "qry-1794744000000d5fd419e24c69715",
         "inputPath": "query:qry-1794744000000d5fd419e24c69715",
-        "ruleVersion": "rag-workflow/10",
-        "runId": "run-59e778baf07cf91d7a11ccee8feb5959",
+        "ruleVersion": "rag-workflow/11",
+        "runId": "run-639895bdf30bff14b0b154a7fa055e75",
         "outputPath": null,
         "counters": {},
         "textHash": null
@@ -57,7 +57,7 @@
       "text": "In 1996-2009, Randal E. Bryant has 1 publications, 2 distinct coauthors, 2 total coauthor occurrences, 2 average coauthors per paper, 2 coauthors on the largest team and weighted degree 2 [researcher IDs: Randal E. Bryant (orcid:0000-0001-5024-6613)].",
       "evidenceIds": [
         "ev-metric-record-4b51c6de8eda2e5aaa87f52dd8f5a5ad",
-        "ev-identity-resolution-6dd26fd20afceadf3e304e161a9aa9c7"
+        "ev-identity-resolution-21b51d6454d2f79520434307e3af9d33"
       ],
       "verificationStatus": "VERIFIED",
       "uncertainty": "Stored values of Spark run run-9e35908d2405e70f02d7e11b7fb56137 (snapshot snapshot-2026-11-05); they depend on the researcher-identity resolution policy and the dataset snapshot.",
@@ -67,8 +67,8 @@
         "sourceVersion": "snapshot-2026-11-05",
         "sourceRecordId": "qry-1794744000000d5fd419e24c69715",
         "inputPath": "query:qry-1794744000000d5fd419e24c69715",
-        "ruleVersion": "rag-workflow/10",
-        "runId": "run-59e778baf07cf91d7a11ccee8feb5959",
+        "ruleVersion": "rag-workflow/11",
+        "runId": "run-639895bdf30bff14b0b154a7fa055e75",
         "outputPath": null,
         "counters": {},
         "textHash": null
@@ -78,8 +78,8 @@
       "claimId": "claim-3",
       "text": "In 1996-2009, Randal E. Bryant coauthored 1 publications with Sanjit A. Seshia (2003-2003) [researcher IDs: Randal E. Bryant (orcid:0000-0001-5024-6613), Sanjit A. Seshia (orcid:0000-0001-6190-8707)].",
       "evidenceIds": [
-        "ev-coauthor-edge-8bcc39f2b72a8044bfcd4d19a1321132",
-        "ev-identity-resolution-6dd26fd20afceadf3e304e161a9aa9c7"
+        "ev-coauthor-edge-d6d61083e3a8ebcba9f3251c5d65577a",
+        "ev-identity-resolution-21b51d6454d2f79520434307e3af9d33"
       ],
       "verificationStatus": "VERIFIED",
       "uncertainty": "Stored values of Spark run run-9e35908d2405e70f02d7e11b7fb56137 (snapshot snapshot-2026-11-05); they depend on the researcher-identity resolution policy and the dataset snapshot.",
@@ -89,8 +89,8 @@
         "sourceVersion": "snapshot-2026-11-05",
         "sourceRecordId": "qry-1794744000000d5fd419e24c69715",
         "inputPath": "query:qry-1794744000000d5fd419e24c69715",
-        "ruleVersion": "rag-workflow/10",
-        "runId": "run-59e778baf07cf91d7a11ccee8feb5959",
+        "ruleVersion": "rag-workflow/11",
+        "runId": "run-639895bdf30bff14b0b154a7fa055e75",
         "outputPath": null,
         "counters": {},
         "textHash": null
@@ -100,8 +100,8 @@
       "claimId": "claim-4",
       "text": "In 1996-2009, Randal E. Bryant coauthored 1 publications with Shuvendu K. Lahiri (2003-2003) [researcher IDs: Randal E. Bryant (orcid:0000-0001-5024-6613), Shuvendu K. Lahiri (orcid:0000-0002-4446-4777)].",
       "evidenceIds": [
-        "ev-coauthor-edge-30790e097b9af63dfa0317be3e394683",
-        "ev-identity-resolution-6dd26fd20afceadf3e304e161a9aa9c7"
+        "ev-coauthor-edge-6a68767bc51adbe674c0c180d9315998",
+        "ev-identity-resolution-21b51d6454d2f79520434307e3af9d33"
       ],
       "verificationStatus": "VERIFIED",
       "uncertainty": "Stored values of Spark run run-9e35908d2405e70f02d7e11b7fb56137 (snapshot snapshot-2026-11-05); they depend on the researcher-identity resolution policy and the dataset snapshot.",
@@ -111,8 +111,8 @@
         "sourceVersion": "snapshot-2026-11-05",
         "sourceRecordId": "qry-1794744000000d5fd419e24c69715",
         "inputPath": "query:qry-1794744000000d5fd419e24c69715",
-        "ruleVersion": "rag-workflow/10",
-        "runId": "run-59e778baf07cf91d7a11ccee8feb5959",
+        "ruleVersion": "rag-workflow/11",
+        "runId": "run-639895bdf30bff14b0b154a7fa055e75",
         "outputPath": null,
         "counters": {},
         "textHash": null
@@ -132,8 +132,8 @@
         "sourceVersion": "snapshot-2026-11-05",
         "sourceRecordId": "qry-1794744000000d5fd419e24c69715",
         "inputPath": "query:qry-1794744000000d5fd419e24c69715",
-        "ruleVersion": "rag-workflow/10",
-        "runId": "run-59e778baf07cf91d7a11ccee8feb5959",
+        "ruleVersion": "rag-workflow/11",
+        "runId": "run-639895bdf30bff14b0b154a7fa055e75",
         "outputPath": null,
         "counters": {},
         "textHash": null
@@ -154,8 +154,8 @@
     "sourceVersion": "snapshot-2026-11-05",
     "sourceRecordId": "qry-1794744000000d5fd419e24c69715",
     "inputPath": "query:qry-1794744000000d5fd419e24c69715",
-    "ruleVersion": "rag-workflow/10",
-    "runId": "run-59e778baf07cf91d7a11ccee8feb5959",
+    "ruleVersion": "rag-workflow/11",
+    "runId": "run-639895bdf30bff14b0b154a7fa055e75",
     "outputPath": null,
     "counters": {},
     "textHash": null

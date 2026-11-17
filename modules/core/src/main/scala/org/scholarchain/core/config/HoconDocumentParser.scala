@@ -69,7 +69,14 @@ import scala.util.control.NonFatal
   *     so no environment variable or system property is read.
   *   - an integer beyond +/- 2^53 is returned as `+Infinity` (a `Right`), never rounded. The PARSER
   *     does not reject it; direct callers of the parser get that sentinel. The RESOLVER rejects it
-  *     with the field path.
+  *     with the field path. The exact value of the written token decides (P11-R1-05): the same
+  *     sentinel is returned for ANY number token beyond +/- 2^53, in decimal or exponent form too
+  *     (`9007199254740993.0` and `9.007199254740993e15`, which a double would round to 2^53, and
+  *     `1e20`), and for a fractional token whose double is a whole number (`9007199254740991.5`,
+  *     `42.000000000000000001`), so an integer field never receives a value that differs from the
+  *     one written. Such tokens are therefore refused in decimal fields too (no decimal field has a
+  *     meaningful value beyond 2^53); ordinary decimals (`0.93`, `1.5`, `2.0`, `1e2`) are
+  *     unchanged.
   *   - a number too large for a double (for example 100,000 digits) is returned by the library as a
   *     plain string (a `Right`). The RESOLVER then rejects it for numeric fields (wrong type) and
   *     for text fields that have a format check.
@@ -80,6 +87,9 @@ object HoconDocumentParser extends ConfigDocumentParser {
 
   /** Highest integer magnitude a JSON double holds exactly (2^53). */
   private val MaxSafeLong: Long = 1L << 53
+
+  /** 2^53 as an exact decimal, for number tokens the library returns as a double. */
+  private val MaxSafeDecimal: java.math.BigDecimal = java.math.BigDecimal.valueOf(MaxSafeLong)
 
   /** Maximum accepted document length, in characters (1 MiB of text). */
   val MaxDocumentChars: Int = 1024 * 1024
@@ -241,12 +251,46 @@ object HoconDocumentParser extends ConfigDocumentParser {
       value.unwrapped() match {
         // An integer beyond 2^53 cannot be held exactly; infinity makes the resolver reject it for
         // every numeric field and for a text field, instead of silently rounding it.
+        // The library also returns a whole-valued decimal token (`9007199254740993.0`) as a Long,
+        // after rounding it through a double, so the written token is compared too.
         case n @ (_: java.lang.Long | _: java.lang.Integer) =>
           val l = n.asInstanceOf[Number].longValue()
-          if (l > MaxSafeLong || l < -MaxSafeLong) ujson.Num(Double.PositiveInfinity)
-          else ujson.Num(l.toDouble)
-        case n: Number => ujson.Num(n.doubleValue())
+          val inRange = l <= MaxSafeLong && l >= -MaxSafeLong
+          if (inRange && writtenAs(value, java.math.BigDecimal.valueOf(l))) ujson.Num(l.toDouble)
+          else ujson.Num(Double.PositiveInfinity)
+        case n: Number => fractional(value, n.doubleValue())
         case _         => throw new Unsupported("number")
       }
   }
+
+  /** True unless the written token of `value` is a number whose exact value differs from `x`. A
+    * token that cannot be read as a decimal keeps the library's value (the earlier behaviour).
+    *
+    * The token text comes from the public string conversion of a number (`getString` on the value,
+    * which the library implements with the number's original text; probed with config 1.4.9:
+    * `9007199254740993.0` reads back as that text, while `render` and `unwrapped` give the rounded
+    * `9007199254740992`).
+    */
+  private def writtenAs(value: ConfigValue, x: java.math.BigDecimal): Boolean =
+    try new java.math.BigDecimal(value.atKey(TokenKey).getString(TokenKey).trim).compareTo(x) == 0
+    catch { case NonFatal(_) => true }
+
+  private val TokenKey = "token"
+
+  /** A number token that the library returned as a double (a decimal or exponent token that is not
+    * a whole number within the long range). A whole double beyond +/- 2^53 (for example `1e20`), or
+    * a whole double that differs from the written token (for example `9007199254740991.5` or
+    * `42.000000000000000001`), becomes the `+Infinity` sentinel, like an integer beyond 2^53
+    * (P11-R1-05). Any other value keeps its double, so ordinary decimals such as `0.93` are
+    * unchanged and are not re-parsed.
+    */
+  private def fractional(value: ConfigValue, d: Double): ujson.Value =
+    // Only a whole, finite double can differ from its token in the way the resolver would miss
+    // (every double above 2^53 is whole); a non-whole double is kept without parsing the token.
+    if (d.isNaN || d.isInfinite || !d.isWhole) ujson.Num(d)
+    else if (
+      new java.math.BigDecimal(d).abs.compareTo(MaxSafeDecimal) > 0 ||
+      !writtenAs(value, new java.math.BigDecimal(d))
+    ) ujson.Num(Double.PositiveInfinity)
+    else ujson.Num(d)
 }

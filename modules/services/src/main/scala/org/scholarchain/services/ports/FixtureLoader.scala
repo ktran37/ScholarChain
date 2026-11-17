@@ -7,7 +7,7 @@ import scala.util.control.NonFatal
 
 import org.scholarchain.core.{Hashing, IdFormat, NeptuneCsv}
 import org.scholarchain.storage.api.*
-import org.scholarchain.storage.api.schema.{TableNames, Tables}
+import org.scholarchain.storage.api.schema.{TableNames, TableSchema, Tables}
 
 /** One fixture file: its classpath resource, its pinned sha256, and what it seeds. */
 final case class FixtureFile(path: String, sha256: String, kind: FixtureKind)
@@ -36,7 +36,8 @@ final case class FixtureLoad(
 )
 
 /** Loads the bounded runtime fixtures (human decision D4, P10-WO-03) into a `FixtureGraph` and a
-  * `KeyValueStore`. Rule version `services-fixture-load/1`.
+  * `KeyValueStore`. Rule version `services-fixture-load/2` (`/1` labelled every item with the
+  * table's current writer version; `/2`, P11-REPAIR-14, labels it with its record's version).
   *
   * Source (`src/main/resources/fixtures/SOURCE.txt`): byte copies of the 16 graph and loader files
   * of the frozen Phase 7 Spark sample run `run-9e35908d2405e70f02d7e11b7fb56137`
@@ -47,11 +48,44 @@ final case class FixtureLoad(
   * the whole load fail (the services then stay not ready). Every item is written with
   * `PutCondition.IfAbsent` the way the storage loader keys them (`runKey` = `<run>`,
   * `<run>#<window>` or `<run>#<work ID>`), with `record`, `contentHash`, `schemaVersion` and
-  * `runId`; the active run pointer is written last, as the storage loader does.
+  * `runId`; the active run pointer is written last, as the storage loader does. The item
+  * `schemaVersion` is the version of the record it stores (`itemSchemaVersion`), as the storage
+  * loader labels its items: the vendored Phase 7 lines are all v1 (`researcher-resolution-v1`,
+  * ...), so their items say v1 even where the table's current writer version is v2.
   */
 object FixtureLoader {
 
-  val RuleVersion: String = "services-fixture-load/1"
+  val RuleVersion: String = "services-fixture-load/2"
+
+  /** The `schemaVersion` attribute of the item that stores loader line `line` in table `t`:
+    *   - the line's own `provenance.schemaVersion` when it has one; refused (`Left`, so the whole
+    *     load fails closed) when it is not a non-blank string or is a version the table's core
+    *     contract cannot read (`TableSchema.readsRecordVersion`);
+    *   - fallback, only for a line whose `provenance` object has no `schemaVersion` key: the
+    *     table's current writer version (`TableSchema.recordSchemaVersion`); refused when the table
+    *     has no record contract. Every vendored fixture line carries its version, so the fallback
+    *     is never taken with the shipped fixtures.
+    *
+    * A line with no `provenance` object at all is refused.
+    */
+  def itemSchemaVersion(t: TableSchema, line: ujson.Value): Either[String, String] =
+    line.objOpt.flatMap(_.get("provenance")).flatMap(_.objOpt) match {
+      case None    => Left(s"${t.id}: a loader line has no provenance object")
+      case Some(p) =>
+        p.get("schemaVersion") match {
+          case None =>
+            t.recordSchemaVersion
+              .toRight(s"${t.id}: a line has no provenance.schemaVersion and the table no contract")
+          case Some(ujson.Str(v)) if v.trim.nonEmpty =>
+            Either.cond(
+              t.readsRecordVersion(v),
+              v,
+              s"${t.id}: the record is $v, the table reads " +
+                t.readableRecordVersions.mkString(" or ")
+            )
+          case Some(_) => Left(s"${t.id}: provenance.schemaVersion is not a non-blank string")
+        }
+    }
   val MaxFileBytes: Int = 1024 * 1024
   val MaxRowsPerFile: Int = 5000
 
@@ -262,6 +296,7 @@ object FixtureLoader {
                   for {
                     t <- Tables.loaderTable(entry).toRight(s"no loader table $entry")
                     physical <- names.of(t).left.map(_.message)
+                    recordVersion <- itemSchemaVersion(t, o)
                     (pk, rk) = loaderKey(entry, o, run)
                     item = Item(
                       Map(
@@ -269,9 +304,7 @@ object FixtureLoader {
                         Tables.RunKey -> AttributeValue.S(rk),
                         Tables.Record -> AttributeValue.S(l),
                         Tables.ContentHash -> AttributeValue.S(Hashing.textHash(l)),
-                        Tables.SchemaVersionAttr -> AttributeValue.S(
-                          t.recordSchemaVersion.getOrElse("")
-                        ),
+                        Tables.SchemaVersionAttr -> AttributeValue.S(recordVersion),
                         Tables.RunIdAttr -> AttributeValue.S(run)
                       )
                     )

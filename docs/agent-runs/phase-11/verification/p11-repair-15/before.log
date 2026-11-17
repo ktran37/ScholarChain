@@ -1,0 +1,76 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/rag/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.rag.runtime.P11Repair15Spec[0m started
+[91m==> X [0m[91morg.scholarchain.rag.runtime.P11Repair15Spec[0m.[91mSemanticDocuments.get: a storage error becomes a fixed text, never the store's message[0m [90m0.335s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/P11Repair15Spec.scala:74
+73:          assertEquals(f.reason, "DOCUMENT_UNAVAILABLE")
+[7m74:          assertEquals(leaks(detail), Vector.empty, s"${e.getClass.getSimpleName}: $detail")[0m
+75:          assert(SemanticDocuments.StorageFaultTexts.contains(detail), detail)
+Transient: transient failure in s3:GetObject: AccessDenied P11R15DETAILq7Z arn:aws:sts::123456789012:assumed-role/p11-reader/i-0abc request 51f2
+[1m=> Obtained[0m
+Vector(
+  "P11R15DETAILq7Z",
+  "123456789012",
+  "arn:aws"
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Nil[0m
+[92m+Vector([0m
+[92m+  "P11R15DETAILq7Z",[0m
+[92m+  "123456789012",[0m
+[92m+  "arn:aws"[0m
+[92m+)[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P11Repair15Spec.$init$$$anonfun$1$$anonfun$1[0m[1m([0m[1mP11Repair15Spec.scala[0m:[1m74[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P11Repair15Spec.$init$$$anonfun$1[0m[1m([0m[1mP11Repair15Spec.scala[0m:[1m69[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.P11Repair15Spec[0m.[91mSemanticDocuments.get: an invalid object key is a fixed text, never the key[0m [90m0.002s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/P11Repair15Spec.scala:88
+87:    assert(got.left.exists(_.isInstanceOf[DocumentFault.Unavailable]), got.toString)
+[7m88:    assertEquals(got.left.toOption.map(f => leaks(f.detail)), Some(Vector.empty), got.toString)[0m
+89:    assert(got.left.exists(f => SemanticDocuments.StorageFaultTexts.contains(f.detail)))
+Left(Unavailable(invalid request: key 'a/../P11R15DETAILq7Z.json' has an empty, '.' or '..' segment))
+[1m=> Obtained[0m
+Some(
+  value = Vector(
+    "P11R15DETAILq7Z"
+  )
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+ Some(
+[91m-  value = Nil[0m
+[92m+  value = Vector([0m
+[92m+    "P11R15DETAILq7Z"[0m
+[92m+  )[0m
+ )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P11Repair15Spec.$init$$$anonfun$2[0m[1m([0m[1mP11Repair15Spec.scala[0m:[1m88[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.P11Repair15Spec[0m.[91mP11-R08-3d-2: a rejected hit's storage error text is in no model request; the hit is still rejected as DOCUMENT_UNAVAILABLE[0m [90m0.216s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/P11Repair15Spec.scala:111
+110:        s"$name: model requests carry the storage error text"
+[7m111:      )[0m
+112:      assert(
+Transient: model requests carry the storage error text
+[1m=> Obtained[0m
+Vector(
+  SYNTHESIZE_ANSWER()
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Nil[0m
+[92m+Vector([0m
+[92m+  SYNTHESIZE_ANSWER()[0m
+[92m+)[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P11Repair15Spec.$init$$$anonfun$3$$anonfun$1[0m[1m([0m[1mP11Repair15Spec.scala[0m:[1m111[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P11Repair15Spec.$init$$$anonfun$3[0m[1m([0m[1mP11Repair15Spec.scala[0m:[1m95[0m[1m)[0m
+[32morg.scholarchain.rag.runtime.P11Repair15Spec[0m: finished [90m0.566s[0m
+Test run [36morg.scholarchain.rag.runtime.P11Repair15Spec[0m finished: [91m3 failed[0m, 0 ignored, 3 total [90m0.573s[0m
+[error] Failed: Total 3, Failed 3, Errors 0, Passed 0
+[error] Failed tests:
+[error] 	org.scholarchain.rag.runtime.P11Repair15Spec
+[error] (rag / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 3 s, completed Nov 16, 2026, 7:50:13 AM
+exit=1

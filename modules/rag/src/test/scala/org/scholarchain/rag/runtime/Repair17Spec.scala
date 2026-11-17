@@ -281,13 +281,14 @@ class Repair17Spec extends FunSuite {
   // ---- versions ---------------------------------------------------------------------------------
 
   test(
-    "repair 17 versions (current since repair 19: rag-question-coverage/9, rag-workflow/10); prompt, safe text and gap notes unchanged"
+    "repair 17 versions (current since P11 repair 13: rag-question-coverage/9, rag-workflow/11); safe text and gap notes unchanged"
   ) {
-    // repair 19 (deliberate update): /8 -> /9 and /9 -> /10, R5-1, R5-3 (Repair19Spec)
+    // repair 19 (deliberate update): /8 -> /9 and /9 -> /10, R5-1, R5-3 (Repair19Spec);
+    // P11 repair 13 (deliberate update): workflow /10 -> /11, prompt v6 -> v7 (P11Repair13Spec)
     assertEquals(RagVersions.Coverage, "rag-question-coverage/9")
-    assertEquals(RagVersions.Workflow, "rag-workflow/10")
+    assertEquals(RagVersions.Workflow, "rag-workflow/11")
     assertEquals(RagVersions.SafeText, "rag-safe-text/2")
     assertEquals(RagVersions.GapNotes, "rag-gap-notes/1")
-    assertEquals(Prompts.Synthesis.id, "rag-synthesis-prompt-v6")
+    assertEquals(Prompts.Synthesis.id, "rag-synthesis-prompt-v7")
   }
 }

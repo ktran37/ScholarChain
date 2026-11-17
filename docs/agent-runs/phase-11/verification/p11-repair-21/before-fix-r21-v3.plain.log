@@ -1,0 +1,79 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 2 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run org.scholarchain.services.P11Repair21Spec started
+==> X org.scholarchain.services.P11Repair21Spec.R21-1: the deadline watchdog's TIMED_OUT is recorded even when the store recovers just as the worker's late FAILED write retries 1.293s munit.FailException: modules/services/src/test/scala/org/scholarchain/services/P11Repair21Spec.scala:130 Vector(QueryJobRecord(job-1794848684568af82ae05b8026558,qry-1794848684568af82ae05b8026558,api-d1eb1f3a33e461b9,alice,query.v1,sha256:62ba1161446aaa390e7b4b4ef688560a6a5d7b26d3327c8192411ca9629c3d34,FAILED,3,Some(GRAPH_RAG_WORKFLOW),2026-11-16T17:04:44.568Z,2026-11-16T17:04:45.171819Z,Some(2026-11-16T17:04:44.582995Z),Some(2026-11-16T17:04:45.171819Z),1794935084,Some(JobError(DOWNSTREAM_TIMEOUT,a downstream store did not answer in time)),None)) Vector(TIMED_OUT, TIMED_OUT, TIMED_OUT, TIMED_OUT, FAILED)
+129:      val js = settled(s, gate)
+130:      assert(js.forall(_.state == JobState.TIMED_OUT), s"$js ${gate.seen}")
+131:      assert(js.forall(_.error.map(_.code).contains("WORKFLOW_TIMEOUT")), js.toString)
+    at munit.FunSuite.assert(FunSuite.scala:12)
+    at org.scholarchain.services.P11Repair21Spec.deadlineFirst(P11Repair21Spec.scala:130)
+    at org.scholarchain.services.P11Repair21Spec.$init$$$anonfun$2(P11Repair21Spec.scala:144)
+==> X org.scholarchain.services.P11Repair21Spec.R21-2: the waiter's own timeout is recorded even when the store recovers just as the worker's late FAILED write retries 0.778s munit.FailException: modules/services/src/test/scala/org/scholarchain/services/P11Repair21Spec.scala:130 Vector(QueryJobRecord(job-1794848685397564605858b09a13a,qry-1794848685397564605858b09a13a,api-d1eb1f3a33e461b9,alice,query.v1,sha256:62ba1161446aaa390e7b4b4ef688560a6a5d7b26d3327c8192411ca9629c3d34,FAILED,3,Some(GRAPH_RAG_WORKFLOW),2026-11-16T17:04:45.397Z,2026-11-16T17:04:45.958205Z,Some(2026-11-16T17:04:45.398503Z),Some(2026-11-16T17:04:45.958205Z),1794935085,Some(JobError(DOWNSTREAM_TIMEOUT,a downstream store did not answer in time)),None)) Vector(TIMED_OUT, TIMED_OUT, TIMED_OUT, TIMED_OUT, FAILED)
+129:      val js = settled(s, gate)
+130:      assert(js.forall(_.state == JobState.TIMED_OUT), s"$js ${gate.seen}")
+131:      assert(js.forall(_.error.map(_.code).contains("WORKFLOW_TIMEOUT")), js.toString)
+    at munit.FunSuite.assert(FunSuite.scala:12)
+    at org.scholarchain.services.P11Repair21Spec.deadlineFirst(P11Repair21Spec.scala:130)
+    at org.scholarchain.services.P11Repair21Spec.$init$$$anonfun$3(P11Repair21Spec.scala:150)
+==> X org.scholarchain.services.P11Repair21Spec.R21-3: a worker result still unrecorded at the deadline loses to TIMED_OUT even when the store recovers just as the worker's write retries 1.84s munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/P11Repair21Spec.scala:174
+173:      val js = settled(s, gate)
+174:      assertEquals(js.map(_.state), Vector(JobState.TIMED_OUT), s"$js ${gate.seen}")
+175:      // the same key returns the recorded outcome, as the first answer said
+Vector(QueryJobRecord(job-1794848686127b8f44ce51a12328b,qry-1794848686127b8f44ce51a12328b,api-d1eb1f3a33e461b9,alice,query.v1,sha256:62ba1161446aaa390e7b4b4ef688560a6a5d7b26d3327c8192411ca9629c3d34,SUCCEEDED,4,Some(RESULT_STORE),2026-11-16T17:04:46.127Z,2026-11-16T17:04:47.802693Z,Some(2026-11-16T17:04:46.127810Z),Some(2026-11-16T17:04:47.802693Z),1794935086,None,Some(JobResult(sha256:1500306f5139ceddd5f0f346919c65d1dc83639e3337e1af08f172d8d30f01dc,Some(eb-98f85209660ccc4e6f5bc9183d62b4f5),Some({"queryId":"qry-1794848686127b8f44ce51a12328b","mode":"synchronous","answer":{"summary":"Randal E. Bryant is researcher orcid:0000-0001-5024-6613 (resolution LINKED). In 1996-2009, Randal E. Bryant has 2 distinct coauthors [researcher IDs: Randal E. Bryant (orcid:0000-0001-5024-6613)]. Semantic context (retrieved summaries, descriptive only, not checked against graph facts): ev-profile-summary-e5c5009d2662c5c1fc69d486c22fcb7f. [partially supported] Note: Collaboration breadth is the number of distinct coauthors; collaboration intensity is the weighted degree (joint publications summed over coauthors); team size is the largest number of coauthors on one paper; connectivity is component membership and coauthorship paths; bridge importance is the participation coefficient or sampled betweenness, which is not the same as a high direct degree. Claims marked partially supported are descriptive or only partly checked.","researchers":[{"researcherId":"orcid:0000-0001-5024-6613","displayName":"Randal E. Bryant","publicationCount":1,"distinctCoauthorCount":2,"weightedDegree":2,"averageCoauthorsPerPaper":2,"maximumCoauthorsOnOnePaper":2,"maximumTeamWorkIds":["doi:10.1145/775832.775945"],"componentId":"comp-v1:293e59eed190c50ce81fb9df105ded89","communityId":"comm-v1:3958b72c35e3dbc6c6df10b5b8075d41","bridgeMetric":{"name":"participation-coefficient/1","value":0},"claimIds":["claim-1","claim-2"]}]},"claims":[{"claimId":"claim-1","text":"Randal E. Bryant is researcher orcid:0000-0001-5024-6613 (resolution LINKED).","evidenceIds":["ev-identity-resolution-21b51d6454d2f79520434307e3af9d33"],"verificationStatus":"VERIFIED","uncertainty":"Stored values of Spark run run-9e35908d2405e70f02d7e11b7fb56137 (snapshot snapshot-2026-11-05); they depend on the researcher-identity resolution policy and the dataset snapshot.","provenance":{"schemaVersion":"answer-claim-v1","sourceDataset":"derived","sourceVersion":"snapshot-2026-11-05","sourceRecordId":"qry-1794848686127b8f44ce51a12328b","inputPath":"query:qry-1794848686127b8f44ce51a12328b","ruleVersion":"rag-workflow/11","runId":"run-a635c4bd491a6ba788b9b712df17915e","outputPath":null,"counters":{},"textHash":null}},{"claimId":"claim-2","text":"In 1996-2009, Randal E. Bryant has 2 distinct coauthors [researcher IDs: Randal E. Bryant (orcid:0000-0001-5024-6613)].","evidenceIds":["ev-metric-record-4b51c6de8eda2e5aaa87f52dd8f5a5ad","ev-identity-resolution-21b51d6454d2f79520434307e3af9d33"],"verificationStatus":"VERIFIED","uncertainty":"Stored values of Spark run run-9e35908d2405e70f02d7e11b7fb56137 (snapshot snapshot-2026-11-05); they depend on the researcher-identity resolution policy and the dataset snapshot.","provenance":{"schemaVersion":"answer-claim-v1","sourceDataset":"derived","sourceVersion":"snapshot-2026-11-05","sourceRecordId":"qry-1794848686127b8f44ce51a12328b","inputPath":"query:qry-1794848686127b8f44ce51a12328b","ruleVersion":"rag-workflow/11","runId":"run-a635c4bd491a6ba788b9b712df17915e","outputPath":null,"counters":{},"textHash":null}},{"claimId":"claim-3","text":"Semantic context (retrieved summaries, descriptive only, not checked against graph facts): ev-profile-summary-e5c5009d2662c5c1fc69d486c22fcb7f.","evidenceIds":["ev-profile-summary-e5c5009d2662c5c1fc69d486c22fcb7f"],"verificationStatus":"PARTIALLY_SUPPORTED","uncertainty":"PARTIALLY_SUPPORTED: descriptive context label: the cited semantic summaries are not checked against graph facts","provenance":{"schemaVersion":"answer-claim-v1","sourceDataset":"derived","sourceVersion":"snapshot-2026-11-05","sourceRecordId":"qry-1794848686127b8f44ce51a12328b","inputPath":"query:qry-1794848686127b8f44ce51a12328b","ruleVersion":"rag-workflow/11","runId":"run-a635c4bd491a6ba788b9b712df17915e","outputPath":null,"counters":{},"textHash":null}}],"links":{"evidence":"/v1/queries/qry-1794848686127b8f44ce51a12328b/evidence","explain":"/v1/explain/qry-1794848686127b8f44ce51a12328b"},"window":{"startYear":1996,"endYear":2009},"provenance":{"schemaVersion":"answer-response-v1","sourceDataset":"derived","sourceVersion":"snapshot-2026-11-05","sourceRecordId":"qry-1794848686127b8f44ce51a12328b","inputPath":"query:qry-1794848686127b8f44ce51a12328b","ruleVersion":"rag-workflow/11","runId":"run-a635c4bd491a6ba788b9b712df17915e","outputPath":null,"counters":{},"textHash":null}}))))) Vector(SUCCEEDED, SUCCEEDED, SUCCEEDED, SUCCEEDED, SUCCEEDED, SUCCEEDED, SUCCEEDED, SUCCEEDED, SUCCEEDED, TIMED_OUT, TIMED_OUT, TIMED_OUT, SUCCEEDED)
+=> Obtained
+Vector(
+  SUCCEEDED()
+)
+=> Diff (- expected, + obtained)
+ Vector(
+-  TIMED_OUT()
++  SUCCEEDED()
+ )
+    at munit.FunSuite.assertEquals(FunSuite.scala:12)
+    at org.scholarchain.services.P11Repair21Spec.$init$$$anonfun$4(P11Repair21Spec.scala:174)
+==> X org.scholarchain.services.P11Repair21Spec.R21-4: shutdown records the deadline's TIMED_OUT that is still being reconciled, not FAILED NOT_READY 0.684s munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/P11Repair21Spec.scala:209
+208:      val js = jobs(s)
+209:      assertEquals(js.map(_.state), Vector(JobState.TIMED_OUT), s"$js ${gate.seen}")
+210:      assertEquals(js.flatMap(_.error.map(_.code)), Vector("WORKFLOW_TIMEOUT"))
+Vector(QueryJobRecord(job-1794848687968906c49d1713813eb,qry-1794848687968906c49d1713813eb,api-d1eb1f3a33e461b9,alice,query.v1,sha256:de5cd06bf31938b6fd7d63f740ece030bd16e89fa4a90eb17fe9fe0765275f7a,FAILED,3,Some(GRAPH_RAG_WORKFLOW),2026-11-16T17:04:47.968Z,2026-11-16T17:04:48.502315Z,Some(2026-11-16T17:04:47.968721Z),Some(2026-11-16T17:04:48.502315Z),1794935087,Some(JobError(NOT_READY,the service shut down before the query finished)),None)) Vector(TIMED_OUT, FAILED)
+=> Obtained
+Vector(
+  FAILED()
+)
+=> Diff (- expected, + obtained)
+ Vector(
+-  TIMED_OUT()
++  FAILED()
+ )
+    at munit.FunSuite.assertEquals(FunSuite.scala:12)
+    at org.scholarchain.services.P11Repair21Spec.$init$$$anonfun$5(P11Repair21Spec.scala:209)
+==> X org.scholarchain.services.P11Repair21Spec.R21-5: shutdown's FAILED NOT_READY is recorded even when the interrupted worker's FAILED write is attempted first 0.613s munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/P11Repair21Spec.scala:263
+262:      assertEquals(js.map(_.state), Vector(JobState.FAILED), s"$js $seen")
+263:      assertEquals(js.flatMap(_.error.map(_.code)), Vector("NOT_READY"), s"$js $seen")
+264:    } finally { gate.countDown(); s.close() }
+Vector(QueryJobRecord(job-17948486886434746595dcabc7a42,qry-17948486886434746595dcabc7a42,api-d1eb1f3a33e461b9,alice,query.v1,sha256:de5cd06bf31938b6fd7d63f740ece030bd16e89fa4a90eb17fe9fe0765275f7a,FAILED,3,Some(GRAPH_RAG_WORKFLOW),2026-11-16T17:04:48.643Z,2026-11-16T17:04:49.006210Z,Some(2026-11-16T17:04:48.644089Z),Some(2026-11-16T17:04:49.006210Z),1794935088,Some(JobError(DOWNSTREAM_TIMEOUT,a downstream store did not answer in time)),None)) Vector(NOT_READY, DOWNSTREAM_TIMEOUT)
+=> Obtained
+Vector(
+  "DOWNSTREAM_TIMEOUT"
+)
+=> Diff (- expected, + obtained)
+ Vector(
+-  "NOT_READY"
++  "DOWNSTREAM_TIMEOUT"
+ )
+    at munit.FunSuite.assertEquals(FunSuite.scala:12)
+    at org.scholarchain.services.P11Repair21Spec.$init$$$anonfun$6(P11Repair21Spec.scala:263)
+org.scholarchain.services.P11Repair21Spec: finished 5.218s
+Test run org.scholarchain.services.P11Repair21Spec finished: 5 failed, 0 ignored, 5 total 5.224s
+[error] Failed: Total 5, Failed 5, Errors 0, Passed 0
+[error] Failed tests:
+[error] 	org.scholarchain.services.P11Repair21Spec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 9 s, completed Nov 16, 2026, 11:04:49 AM

@@ -22,9 +22,76 @@ object CoauthorRef {
   given rw: ScholarPickler.ReadWriter[CoauthorRef] = ScholarPickler.macroRW
 }
 
+/** The merge uncertainty of a researcher's stored identity under the active run, read from its
+  * `researcher-resolution` record (`rag-evidence-fact-v4`, Phase 11 repair 13; human decision "Flag
+  * it" on finding P11-R1-12, then "Carry it through"):
+  *   - `assessed`: the record carries the merge assessment
+  *     (`ResearcherResolution.mergeUncertaintyAssessed`, `researcher-resolution-v2`); false for a
+  *     `researcher-resolution-v1` record, a node that is not `LINKED`, and no run-scoped record
+  *     (not assessed: the behaviour before v2);
+  *   - `reasons`: `ResearcherResolution.uncertaintyReasons` (`CLUSTER_CONTAINS_REJECTED_PAIR` for a
+  *     flagged merge: a `LINKED` node whose cluster contains a pair the entity resolver
+  *     `REJECTED`), else empty;
+  *   - `rejectedPairDecisionIds`: the evidence identifiers of the flag, the `REJECTED`
+  *     `ResolutionDecision` IDs of a flagged merge, the first `MaxDecisionIds` in ascending order;
+  *   - `rejectedPairDecisionCount`: how many the record lists (more than the list holds when it was
+  *     cut).
+  *
+  * A flagged merge is an unresolved identity for rag, like a status other than `LINKED` or
+  * `UNLINKED` (`RankEntry.resolved`).
+  */
+final case class MergeUncertainty(
+    assessed: Boolean,
+    reasons: Vector[LinkUncertaintyReason],
+    rejectedPairDecisionIds: Vector[String],
+    rejectedPairDecisionCount: Int
+) {
+
+  /** The identity is a flagged merge. */
+  def flagged: Boolean = reasons != null && reasons.nonEmpty
+}
+
+object MergeUncertainty {
+  given rw: ScholarPickler.ReadWriter[MergeUncertainty] = ScholarPickler.macroRW
+
+  /** Most rejected decision IDs one fact lists (the count states the rest). */
+  val MaxDecisionIds: Int = 10
+
+  /** No assessment: a v1 record, a node that is not `LINKED`, or no run-scoped record. */
+  val NotAssessed: MergeUncertainty = MergeUncertainty(false, Vector.empty, Vector.empty, 0)
+
+  def of(r: ResearcherResolution): MergeUncertainty =
+    if (r == null) NotAssessed
+    else {
+      val ids =
+        if (!r.isFlaggedMerge) Vector.empty
+        else r.rejectedPairDecisionIds.toVector.flatten.filter(_ != null).distinct.sorted
+      MergeUncertainty(
+        r.mergeUncertaintyAssessed,
+        r.uncertaintyReasons,
+        ids.take(MaxDecisionIds),
+        ids.size
+      )
+    }
+
+  def of(r: Option[ResearcherResolution]): MergeUncertainty = r.fold(NotAssessed)(of)
+
+  /** The flag as written in a reason or a candidate line: `CLUSTER_CONTAINS_REJECTED_PAIR: rejected
+    * decisions rd-v1:..., rd-v1:...` (`and N more` when the list was cut); empty when not flagged.
+    */
+  def describe(m: MergeUncertainty): String =
+    if (m == null || !m.flagged) ""
+    else {
+      val more = m.rejectedPairDecisionCount - m.rejectedPairDecisionIds.size
+      s"${m.reasons.mkString(", ")}: rejected decisions ${m.rejectedPairDecisionIds.mkString(", ")}" +
+        (if (more > 0) s" and $more more" else "")
+    }
+}
+
 /** One hop of a coauthorship path with its support. `toIdentityStatus` is the stored
   * `researcher-resolution` status of `toId` under the active run, or `NO_RUN_SCOPED_RECORD`
-  * (`rag-evidence-fact-v3`, Phase 9 repair 07, P9-F17 on every claim).
+  * (`rag-evidence-fact-v3`, Phase 9 repair 07, P9-F17 on every claim); `toMergeUncertainty` its
+  * merge uncertainty (`rag-evidence-fact-v4`, Phase 11 repair 13).
   */
 final case class HopRef(
     edgeId: String,
@@ -35,7 +102,8 @@ final case class HopRef(
     firstYear: Long,
     lastYear: Long,
     supportingWorkIds: Vector[String],
-    toIdentityStatus: String
+    toIdentityStatus: String,
+    toMergeUncertainty: MergeUncertainty = MergeUncertainty.NotAssessed
 )
 
 object HopRef {
@@ -52,16 +120,18 @@ object NeighborCommunity {
   * researcher under the active run (`LINKED`, `UNLINKED`, `UNRESOLVED`, `CONFLICT`), or
   * `NO_RUN_SCOPED_RECORD`; any status other than `LINKED` or `UNLINKED` is an unresolved identity
   * and the ranking rendering marks the entry "(identity unresolved)" (`rag-evidence-fact-v2`, Phase
-  * 9 repair 05, P9-F17).
+  * 9 repair 05, P9-F17). `identityMergeUncertainty` is its merge uncertainty; a flagged merge is
+  * also marked (`rag-evidence-fact-v4`, Phase 11 repair 13).
   */
 final case class RankEntry(
     rank: Int,
     researcherId: String,
     displayName: String,
     value: Double,
-    identityStatus: String
+    identityStatus: String,
+    identityMergeUncertainty: MergeUncertainty = MergeUncertainty.NotAssessed
 ) {
-  def identityResolved: Boolean = RankEntry.ResolvedStatuses(identityStatus)
+  def identityResolved: Boolean = RankEntry.resolved(identityStatus, identityMergeUncertainty)
 }
 
 object RankEntry {
@@ -70,15 +140,24 @@ object RankEntry {
   /** The statuses of a usable identity (the resolver's RESOLVED rule, `rag-identity-resolution/1`).
     */
   val ResolvedStatuses: Set[String] = Set("LINKED", "UNLINKED")
+
+  /** A usable (resolved) identity under `rag-identity-resolution/3`: a status in `ResolvedStatuses`
+    * and not a flagged merge (Phase 11 repair 13). Anything else is an unresolved identity: the
+    * resolver does not resolve a name to it, and the rendering marks it "identity unresolved".
+    */
+  def resolved(status: String, merge: MergeUncertainty): Boolean =
+    ResolvedStatuses(status) && !(merge != null && merge.flagged)
 }
 
-/** One deterministic fact of an evidence bundle (`rag-evidence-fact-v3`; `/1` and `/2` are frozen;
+/** One deterministic fact of an evidence bundle (`rag-evidence-fact-v4`; `/1` to `/3` are frozen;
   * Phase 9 repair 05 added `RankEntry.identityStatus`; repair 07 added the identity status of a
   * coauthor and of a path hop's researcher, and the completeness flags of the neighbouring
-  * communities). The JSON of a fact is the `text` of its `EvidenceItem` (so the item's
-  * `provenance.textHash` and `evidenceId` hash it), and the claim verifier reads the fact back from
-  * the bundle, so verification needs only the stored bundle. Every string that came from a dataset
-  * (names, titles) is cleaned untrusted text.
+  * communities; Phase 11 repair 13 added the merge uncertainty (`MergeUncertainty`) of the
+  * researcher of an identity fact, a ranking entry, a coauthor edge and a path hop). The JSON of a
+  * fact is the `text` of its `EvidenceItem` (so the item's `provenance.textHash` and `evidenceId`
+  * hash it), and the claim verifier reads the fact back from the bundle, so verification needs only
+  * the stored bundle. Every string that came from a dataset (names, titles) is cleaned untrusted
+  * text.
   *
   * Store facts carry the loader table, the run key, the stored record's `contentHash` and its run;
   * graph facts carry the graph element's `runId` (the graph serves the latest loaded run).
@@ -88,7 +167,9 @@ sealed trait EvidenceFact {
 }
 
 /** A researcher a name resolved to (`decision` RESOLVED) or a candidate of an ambiguous name
-  * (`decision` CANDIDATE), with the context used to tell candidates apart.
+  * (`decision` CANDIDATE), with the context used to tell candidates apart. `mergeUncertainty`
+  * (`rag-evidence-fact-v4`) is the merge uncertainty of its stored identity; a flagged merge is
+  * never RESOLVED (`rag-identity-resolution/3`).
   */
 final case class IdentityFact(
     queryName: String,
@@ -107,7 +188,8 @@ final case class IdentityFact(
     decisionIds: Vector[String],
     affiliations: Vector[AffiliationRef],
     topCoauthors: Vector[CoauthorRef],
-    graphRunId: String
+    graphRunId: String,
+    mergeUncertainty: MergeUncertainty = MergeUncertainty.NotAssessed
 ) extends EvidenceFact
 
 /** The stored Spark metrics of one researcher in one window (`researcher-metrics`). */
@@ -195,7 +277,8 @@ final case class CorenessFact(
 /** One COAUTHORED_WITH edge seen from `researcherId`, with its supporting works read from
   * `edge-support` under the active run (`supportComplete` false when more exist than were read).
   * `coauthorIdentityStatus` is the coauthor's stored `researcher-resolution` status under the
-  * active run, or `NO_RUN_SCOPED_RECORD` (`rag-evidence-fact-v3`).
+  * active run, or `NO_RUN_SCOPED_RECORD` (`rag-evidence-fact-v3`); `coauthorMergeUncertainty` its
+  * merge uncertainty (`rag-evidence-fact-v4`).
   */
 final case class CoauthorEdgeFact(
     edgeId: String,
@@ -209,7 +292,8 @@ final case class CoauthorEdgeFact(
     supportingWorkIds: Vector[String],
     supportComplete: Boolean,
     coauthorIdentityStatus: String,
-    graphRunId: String
+    graphRunId: String,
+    coauthorMergeUncertainty: MergeUncertainty = MergeUncertainty.NotAssessed
 ) extends EvidenceFact
 
 /** A bounded path query and its result. `status` is `FOUND`, `NO_PATH` (none within `depthBound`),

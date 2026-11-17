@@ -1,0 +1,73 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 2 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/storage/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.storage.load.NeptuneSubmitOutcomeSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.NeptuneSubmitOutcomeSpec[0m.[91ma submit whose response is lost after acceptance is reconciled, not submitted again[0m [90m0.725s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/NeptuneSubmitOutcomeSpec.scala:36
+35:    assertEquals(r.status, RunStatus.COMPLETED, r.entries.map(e => e.name -> e.status).toString)
+[7m36:    assertEquals(f.graph.requests.size, 2, f.graph.requests.map(_.source).toString)[0m
+37:    assertEquals(bySource(f).values.max, 1, "one submit per staged folder")
+Vector(s3://test-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/nodes/f3c3c4cfb6f182ec/, s3://test-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/nodes/f3c3c4cfb6f182ec/, s3://test-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/relationships/fc4f4eaa259cb1dd/)
+[1m=> Obtained[0m
+3
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-2[0m
+[92m+3[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.NeptuneSubmitOutcomeSpec.$init$$$anonfun$1[0m[1m([0m[1mNeptuneSubmitOutcomeSpec.scala[0m:[1m36[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.NeptuneSubmitOutcomeSpec[0m.[91ma lost response on the RESUME after a FAILED load is reconciled to the RESUME load[0m [90m0.256s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/NeptuneSubmitOutcomeSpec.scala:60
+59:      Vector((true, LoadMode.NEW), (true, LoadMode.RESUME), (false, LoadMode.NEW))
+[7m60:    )[0m
+61:    assertEquals(f.graph.acceptedIds, Vector("load-0001", "load-0002", "load-0003"))
+values are not the same
+[1m=> Obtained[0m
+Vector(
+  Tuple2(
+    _1 = true,
+    _2 = NEW()
+  ),
+  Tuple2(
+    _1 = true,
+    _2 = RESUME()
+  ),
+  Tuple2(
+    _1 = true,
+    _2 = RESUME()
+  ),
+  Tuple2(
+    _1 = false,
+    _2 = NEW()
+  )
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+   Tuple2(
+[92m+    _1 = true,[0m
+[92m+    _2 = RESUME()[0m
+[92m+  ),[0m
+[92m+  Tuple2([0m
+     _1 = false,
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.NeptuneSubmitOutcomeSpec.$init$$$anonfun$2[0m[1m([0m[1mNeptuneSubmitOutcomeSpec.scala[0m:[1m60[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.NeptuneSubmitOutcomeSpec[0m.[91ma loader that cannot list loads leaves the unknown outcome unresolved: no resubmit, no COMPLETED[0m [90m0.208s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/NeptuneSubmitOutcomeSpec.scala:77
+76:      .load(location, fullInputs)
+[7m77:    assertEquals(r1.status, RunStatus.PARTIAL, r1.entries.map(e => e.name -> e.status).toString)[0m
+78:    assertEquals(f.graph.requests.size, 1, "the folder is not submitted again")
+Vector((Researcher,NOT_SELECTED), (Work,NOT_SELECTED), (Venue,NOT_SELECTED), (Topic,NOT_SELECTED), (Institution,NOT_SELECTED), (AUTHORED,NOT_SELECTED), (PUBLISHED_IN,NOT_SELECTED), (COAUTHORED_WITH,NOT_SELECTED), (HAS_TOPIC,NOT_SELECTED), (AFFILIATED_WITH,NOT_SELECTED), (researcher-metrics,NOT_SELECTED), (researcher-resolution,NOT_SELECTED), (researcher-uncertainty,NOT_SELECTED), (component-membership,NOT_SELECTED), (community-membership,NOT_SELECTED), (bridges,NOT_SELECTED), (coreness,NOT_SELECTED), (path-evidence,NOT_SELECTED), (edge-support,NOT_SELECTED), (affiliation-edges,NOT_SELECTED), (work-topic-links,NOT_SELECTED), (semantic-summaries,NOT_SELECTED), (Researcher,LOADED), (Work,LOADED), (Venue,LOADED), (Topic,LOADED), (Institution,LOADED), (AUTHORED,LOADED), (PUBLISHED_IN,LOADED), (COAUTHORED_WITH,LOADED), (HAS_TOPIC,LOADED), (AFFILIATED_WITH,LOADED), (researcher-metrics,LOADED), (researcher-resolution,LOADED), (researcher-uncertainty,LOADED), (component-membership,LOADED), (community-membership,LOADED), (bridges,LOADED), (coreness,LOADED), (path-evidence,LOADED), (edge-support,LOADED), (affiliation-edges,LOADED), (work-topic-links,LOADED), (semantic-summaries,LOADED), (researchers,NOT_SELECTED), (researcher-resolution,NOT_SELECTED), (works,NOT_SELECTED), (work-resolution,NOT_SELECTED), (venues,NOT_SELECTED), (topics,NOT_SELECTED), (institutions,NOT_SELECTED), (authored,NOT_SELECTED), (published-in,NOT_SELECTED), (coauthor-edges,NOT_SELECTED), (edge-support,NOT_SELECTED), (collaboration-stats,NOT_SELECTED), (researcher-uncertainty,NOT_SELECTED), (researcher-metrics,NOT_SELECTED), (component-membership,NOT_SELECTED), (components,NOT_SELECTED), (component-summaries,NOT_SELECTED), (path-evidence,NOT_SELECTED), (distance-estimates,NOT_SELECTED), (community-membership,NOT_SELECTED), (communities,NOT_SELECTED), (cross-community-edges,NOT_SELECTED), (bridges,NOT_SELECTED), (coreness,NOT_SELECTED), (temporal-changes,NOT_SELECTED), (community-matches,NOT_SELECTED), (window-summaries,NOT_SELECTED), (semantic-summaries,NOT_SELECTED), (drop-records,NOT_SELECTED), (work-topic-links,NOT_SELECTED), (affiliation-edges,NOT_SELECTED), (loader-drop-records,NOT_SELECTED), (resolution-unresolved-decisions,NOT_SELECTED), (resolution-conflict-decisions,NOT_SELECTED), (resolution-non-linked-links,NOT_SELECTED))
+[1m=> Obtained[0m
+COMPLETED()
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-PARTIAL()[0m
+[92m+COMPLETED()[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.NeptuneSubmitOutcomeSpec.$init$$$anonfun$3[0m[1m([0m[1mNeptuneSubmitOutcomeSpec.scala[0m:[1m77[0m[1m)[0m
+[32morg.scholarchain.storage.load.NeptuneSubmitOutcomeSpec[0m: finished [90m1.386s[0m
+Test run [36morg.scholarchain.storage.load.NeptuneSubmitOutcomeSpec[0m finished: [91m3 failed[0m, 0 ignored, 4 total [90m1.394s[0m
+[error] Failed: Total 4, Failed 3, Errors 0, Passed 1
+[error] Failed tests:
+[error] 	org.scholarchain.storage.load.NeptuneSubmitOutcomeSpec
+[error] (storage / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 4 s, completed Nov 15, 2026, 9:10:17 PM
+exit=1

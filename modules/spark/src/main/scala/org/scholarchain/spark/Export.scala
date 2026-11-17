@@ -404,10 +404,14 @@ final case class PassThroughCopy(
   */
 object PassThrough {
 
+  /** @param schemaVersion
+    *   the schema version of the records the table copies (the caller decides it from the records,
+    *   not from the reader's current version: a byte copy keeps the source's version)
+    */
   def spec(
       spark: SparkSession,
       name: String,
-      schemaVersion: SchemaVersion,
+      schemaVersion: String,
       sources: Vector[PassThroughSource]
   ): (TableSpec, Vector[PassThroughSource]) = {
     val sc = spark.sparkContext
@@ -415,7 +419,7 @@ object PassThrough {
     (
       TableSpec(
         name,
-        schemaVersion.current,
+        schemaVersion,
         StructType(Nil),
         Vector("task"),
         Vector.empty,

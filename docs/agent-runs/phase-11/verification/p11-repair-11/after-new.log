@@ -1,0 +1,36 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] scalafmt: Formatting 1 Scala sources (/Users/ktran/Downloads/cs441/ScholarChain/modules/storage-api)...
+[info] scalafmt: Formatting 1 Scala sources (/Users/ktran/Downloads/cs441/ScholarChain/modules/storage-api)...
+[info] scalafmt: Reformatted 1 Scala sources
+[info] scalafmt: Reformatted 1 Scala sources
+[success] Total time: 1 s, completed Nov 16, 2026, 12:11:05 AM
+[info] scalafmt: Formatting 2 Scala sources (/Users/ktran/Downloads/cs441/ScholarChain/modules/storage)...
+[info] scalafmt: Formatting 1 Scala sources (/Users/ktran/Downloads/cs441/ScholarChain/modules/storage)...
+[info] scalafmt: Reformatted 1 Scala sources
+[info] scalafmt: Reformatted 1 Scala sources
+[success] Total time: 0 s, completed Nov 16, 2026, 12:11:06 AM
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/storage-api/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/storage-api/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 4 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/storage-api/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.storage.api.LoaderVersionsSpec[0m started
+[32morg.scholarchain.storage.api.LoaderVersionsSpec[0m: finished [90m0.026s[0m
+Test run [36morg.scholarchain.storage.api.LoaderVersionsSpec[0m finished: 0 failed, 0 ignored, 3 total [90m0.033s[0m
+[info] Passed: Total 3, Failed 0, Errors 0, Passed 3
+[success] Total time: 4 s, completed Nov 16, 2026, 12:11:09 AM
+[info] compiling 3 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/storage/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 20 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/storage/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.storage.load.RecordVersionSpec[0m started
+[32morg.scholarchain.storage.load.RecordVersionSpec[0m: finished [90m1.012s[0m
+Test run [36morg.scholarchain.storage.load.RecordVersionSpec[0m finished: 0 failed, 0 ignored, 4 total [90m1.017s[0m
+[info] Passed: Total 4, Failed 0, Errors 0, Passed 4
+[success] Total time: 5 s, completed Nov 16, 2026, 12:11:14 AM
+EXIT=0

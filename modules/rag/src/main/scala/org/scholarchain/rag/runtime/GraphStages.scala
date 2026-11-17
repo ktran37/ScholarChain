@@ -320,20 +320,30 @@ final class GraphStages(
   // ---- identity status (P9-F17 on every claim, repair 07) ---------------------------------------
 
   /** The stored `researcher-resolution` status of each researcher under the active run
-    * (`NO_RUN_SCOPED_RECORD` when there is none).
+    * (`NO_RUN_SCOPED_RECORD` when there is none) and the merge uncertainty of that record (Phase 11
+    * repair 13: a flagged merge keeps the status `LINKED`, so the status alone would present it as
+    * certain).
     */
-  private def statuses(ids: Vector[String]): Either[String, Map[String, String]] =
+  private def identities(ids: Vector[String]): Either[String, Map[String, Identity]] =
     if (ids.isEmpty) Right(Map.empty)
     else
       store
         .batchGet[ResearcherResolution]("researcher-resolution", ids.distinct, None, run)
-        .map(got =>
-          ids.distinct
-            .map(id => id -> got.get(id).map(_.record.status.toString).getOrElse(NoRecord))
-            .toMap
-        )
+        .map(got => ids.distinct.map(id => id -> Identity.of(got.get(id).map(_.record))).toMap)
+
+  /** The identity state of one researcher as the facts carry it. */
+  private final case class Identity(status: String, merge: MergeUncertainty)
+
+  private object Identity {
+    val Missing: Identity = Identity(NoRecord, MergeUncertainty.NotAssessed)
+    def of(r: Option[ResearcherResolution]): Identity =
+      r.fold(Missing)(x => Identity(x.status.toString, MergeUncertainty.of(x)))
+  }
 
   private val NoRecord = "NO_RUN_SCOPED_RECORD"
+
+  private def withIdentity(h: HopRef, i: Identity): HopRef =
+    h.copy(toIdentityStatus = i.status, toMergeUncertainty = i.merge)
 
   // ---- edge support (run-scoped evidence of a graph edge) --------------------------------------
 
@@ -400,7 +410,7 @@ final class GraphStages(
         ),
         limits.maxCoauthors
       )
-      .flatMap(g => statuses(edges(g.rows).map(_.to)).map(st => (g, st)))
+      .flatMap(g => identities(edges(g.rows).map(_.to)).map(st => (g, st)))
       .flatMap { (g, st) =>
         val sources = GapSource.Fact(r) +: GapSource.Graph(GraphTemplates.CoauthorEdges.name) +:
           GapNames.Window
@@ -429,8 +439,9 @@ final class GraphStages(
                         e.lastYear,
                         works.take(10),
                         complete && works.size <= 10,
-                        st.getOrElse(e.to, NoRecord),
-                        e.runId
+                        st.getOrElse(e.to, Identity.Missing).status,
+                        e.runId,
+                        st.getOrElse(e.to, Identity.Missing).merge
                       )
                     ),
                     Vector.empty
@@ -477,9 +488,9 @@ final class GraphStages(
       .flatMap(p => if (p.isDefined) Right(p) else stored(b.researcherId, a.researcherId, w, depth))
       .flatMap {
         case Some(p) =>
-          statuses(p.hops.map(_.toId)).map(st =>
+          identities(p.hops.map(_.toId)).map(st =>
             StageOutput(
-              Vector(p.copy(hops = p.hops.map(h => h.copy(toIdentityStatus = st(h.toId))))),
+              Vector(p.copy(hops = p.hops.map(h => withIdentity(h, st(h.toId))))),
               Vector.empty
             )
           )
@@ -652,8 +663,8 @@ final class GraphStages(
                 )
               )
             case Right(hs0) =>
-              statuses(hs0.map(_.toId)).map { st =>
-                val hs = hs0.map(h => h.copy(toIdentityStatus = st(h.toId)))
+              identities(hs0.map(_.toId)).map { st =>
+                val hs = hs0.map(h => withIdentity(h, st(h.toId)))
                 StageOutput(
                   Vector(
                     PathFact(
@@ -801,7 +812,10 @@ final class GraphStages(
     * entry carries its stored `researcher-resolution` status under the active run
     * (`RankEntry.identityStatus`; `NO_RUN_SCOPED_RECORD` when there is none): an UNRESOLVED
     * researcher stays in the ranking and is marked "(identity unresolved)" by the rendering (human
-    * decision 2026-11-14, P9-F17). Rules `rag-ranking/2` (`/1` had no identity status).
+    * decision 2026-11-14, P9-F17). Each entry also carries the merge uncertainty of that record
+    * (`RankEntry.identityMergeUncertainty`): a flagged merge stays in the ranking and is marked the
+    * same way (Phase 11 repair 13). Rules `rag-ranking/3` (`/2` had no merge uncertainty, `/1` no
+    * identity status).
     */
   def ranking(
       metric: CollaborationMetric,
@@ -969,7 +983,8 @@ final class GraphStages(
                     resolution
                       .get(id)
                       .map(_.record.status.toString)
-                      .getOrElse("NO_RUN_SCOPED_RECORD")
+                      .getOrElse("NO_RUN_SCOPED_RECORD"),
+                    MergeUncertainty.of(resolution.get(id).map(_.record))
                   )
                 }
                 val complete = missingRecords == 0 && missingValues == 0

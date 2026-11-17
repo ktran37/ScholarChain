@@ -1,11 +1,14 @@
 package org.scholarchain.rag.runtime
 
-import java.util.concurrent.{Callable, ExecutorService, Executors, ThreadFactory, TimeUnit}
-import java.util.concurrent.{ExecutionException, TimeoutException}
+import java.util.concurrent.{Callable, CancellationException, Future, LinkedBlockingQueue}
+import java.util.concurrent.{Semaphore, ThreadFactory}
+import java.util.concurrent.{ExecutionException, ThreadPoolExecutor, TimeUnit, TimeoutException}
+import java.util.concurrent.atomic.AtomicInteger
 
 import scala.util.control.NonFatal
 
 import org.scholarchain.core.ScholarPickler
+import org.scholarchain.rag.safety.PortFaults
 import org.scholarchain.storage.api.*
 
 /** One fixed, named, read-only openCypher template. User text never becomes query text: a template
@@ -40,10 +43,11 @@ final case class GraphTemplate(
   * plus P9-F05 (affiliation years): `institution-researchers/2`. The other five keep their `/1`
   * text and name. Set `rag-graph-templates/1` is frozen and no longer served. The four replaced
   * `/1` texts are kept in the frozen record `prompts/graph-templates/rag-graph-templates-v1.md`
-  * (sha256 pinned by `Repair05Spec`). That record is a reconstruction, not the verbatim bytes:
-  * Phase 9 is uncommitted, so no commit holds the `/1` file (a Phase 9 repair 05 correction of this
-  * comment, D7); each text is the `/2` text minus the additions repair 01 documented, checked by
-  * the spec.
+  * (sha256 pinned by `Repair05Spec`). That record is a reconstruction, not the verbatim bytes: the
+  * `/1` texts were replaced in Phase 9 repair 01, before Phase 9 was first committed (820ee3d,
+  * whose template set is already `/2`), so no commit holds the `/1` file (a Phase 9 repair 05
+  * correction of this comment, D7, restated in Phase 11 repair 01, P11-R1-17); each text is the
+  * `/2` text minus the additions repair 01 documented, checked by the spec.
   */
 object GraphTemplates {
 
@@ -192,14 +196,151 @@ object GraphCallRecord {
 /** Rows of one call; `truncated` when more rows than `limit` exist. */
 final case class GraphRows(rows: Vector[Map[String, GraphValue]], truncated: Boolean)
 
+/** Why a bounded graph call gave no rows (Phase 11 repair 01, P11-R1-11). The audit records each of
+  * them as the call outcome `TIMEOUT_OR_FAILURE` (the outcome word services classify on); the error
+  * text of `BoundedGraph.run` starts with the code (`<template>: <CODE>: <detail>`); the detail is
+  * a fixed text holding at most the timeout, the bound or an exception's class name (never its
+  * message), and the audit names `rag-port-failure/1` when one was stated (Phase 11 repair 18,
+  * P11-R2-03).
+  */
+enum GraphCallFailure {
+
+  /** No answer within the timeout; the call is cancelled (its thread interrupted). */
+  case GRAPH_TIMEOUT
+
+  /** `GraphCallRunner.maxInFlight` calls are running (calls that ignored the interrupt after their
+    * timeout still hold a thread); the call is refused at once, nothing is started.
+    */
+  case GRAPH_SATURATED
+
+  /** The port threw. */
+  case GRAPH_FAILED
+
+  /** The calling thread was interrupted while it waited; the call is cancelled and the caller's
+    * interrupt flag is set again.
+    */
+  case GRAPH_INTERRUPTED
+}
+
+/** The bounded executor of graph calls: at most `maxInFlight` calls run at once, each on one of at
+  * most `maxInFlight` daemon threads (idle threads end after 30 s). A call holds its slot until its
+  * body really ends, so a port that ignores the interrupt after a timeout keeps its slot, and once
+  * every slot is held a new call fails fast with `GRAPH_SATURATED` instead of starting another
+  * thread (P11-R1-11: the former unbounded cached pool grew one thread per stalled call).
+  */
+final class GraphCallRunner private[runtime] (
+    val maxInFlight: Int,
+    threadName: String,
+    beforeStart: () => Unit
+) {
+  require(maxInFlight >= 1, "maxInFlight must be at least 1")
+
+  /** A runner. `beforeStart` (tests only) runs on the worker after the executor took the task and
+    * before the call's state moves to RUNNING, the window of P11-R2-05.
+    */
+  def this(maxInFlight: Int, threadName: String) = this(maxInFlight, threadName, () => ())
+
+  private val slots = new Semaphore(maxInFlight)
+  private val pool: ThreadPoolExecutor = {
+    val p = new ThreadPoolExecutor(
+      maxInFlight,
+      maxInFlight,
+      30L,
+      TimeUnit.SECONDS,
+      new LinkedBlockingQueue[Runnable](),
+      new ThreadFactory {
+        def newThread(r: Runnable): Thread = {
+          val t = new Thread(r, threadName)
+          t.setDaemon(true)
+          t
+        }
+      }
+    )
+    p.allowCoreThreadTimeOut(true)
+    p
+  }
+
+  /** Calls holding a slot now (running, or abandoned after a timeout and not yet ended). */
+  def inFlight: Int = maxInFlight - slots.availablePermits()
+
+  /** Threads of the executor now (never more than `maxInFlight`). */
+  def threads: Int = pool.getPoolSize
+
+  /** `body` on a bounded daemon thread, or the typed failure with a fixed detail. */
+  def call[A](timeoutMs: Int)(body: => A): Either[(GraphCallFailure, String), A] =
+    if (!slots.tryAcquire())
+      Left((GraphCallFailure.GRAPH_SATURATED, s"$maxInFlight graph calls are in flight"))
+    else {
+      // one atomic state per call (Phase 11 repair 18, P11-R2-05): PENDING, then exactly one of
+      // RUNNING (the worker won: the body runs and its own finally frees the slot) or ABANDONED
+      // (the caller won: it frees the slot, and the body never runs). A cancel between the
+      // executor's state check and the body's start can therefore no longer free the slot of a
+      // body that then runs anyway.
+      val state = new AtomicInteger(GraphCallRunner.Pending)
+      def abandon(): Unit =
+        if (state.compareAndSet(GraphCallRunner.Pending, GraphCallRunner.Abandoned))
+          slots.release()
+      def cancel(f: Future[A]): Unit = { f.cancel(true); abandon() }
+      val task = new Callable[A] {
+        def call(): A = {
+          beforeStart()
+          if (!state.compareAndSet(GraphCallRunner.Pending, GraphCallRunner.Running))
+            throw new CancellationException("the call was abandoned before its body started")
+          try body
+          finally slots.release()
+        }
+      }
+      val submitted =
+        try Right(pool.submit(task))
+        catch { case NonFatal(e) => abandon(); Left(e) }
+      submitted match {
+        case Left(e) =>
+          Left((GraphCallFailure.GRAPH_FAILED, s"the query failed: ${e.getClass.getSimpleName}"))
+        case Right(f) =>
+          try Right(f.get(timeoutMs.toLong, TimeUnit.MILLISECONDS))
+          catch {
+            case _: TimeoutException =>
+              cancel(f); Left((GraphCallFailure.GRAPH_TIMEOUT, s"no answer within $timeoutMs ms"))
+            case e: ExecutionException =>
+              val cause = Option(e.getCause).map(_.getClass.getSimpleName).getOrElse("unknown")
+              Left((GraphCallFailure.GRAPH_FAILED, s"the query failed: $cause"))
+            case _: InterruptedException =>
+              cancel(f)
+              Thread.currentThread().interrupt()
+              Left((GraphCallFailure.GRAPH_INTERRUPTED, "the caller was interrupted"))
+            case NonFatal(e) =>
+              cancel(f)
+              Left(
+                (GraphCallFailure.GRAPH_FAILED, s"the query failed: ${e.getClass.getSimpleName}")
+              )
+          }
+      }
+    }
+}
+
+object GraphCallRunner {
+
+  /** The states of one call (`GraphCallRunner.call`). */
+  private val Pending = 0
+  private val Running = 1
+  private val Abandoned = 2
+}
+
 /** Runs templates only, with the bounds of each: list parameters at most `maxListSize`, at most
   * `limit` rows (`limit + 1` fetched to detect truncation, never more than `maxRows`), and the
   * configured timeout (`neptune.queryTimeoutMs`). The timeout is enforced on the caller's side: the
-  * call runs on a daemon thread and is abandoned (and interrupted) when it does not answer in time,
-  * so a slow store cannot hold the workflow. The storageApi `ParameterizedQuery` has no timeout
-  * field, so the server-side timeout is the adapter's (recorded as a storage-engineer item).
+  * call runs on a bounded daemon thread (`GraphCallRunner`, by default `BoundedGraph.Shared`) and
+  * is abandoned (and interrupted) when it does not answer in time, so a slow store cannot hold the
+  * workflow, and a store that ignores the interrupt cannot grow threads without bound. The
+  * storageApi `ParameterizedQuery` has no timeout field, so the server-side timeout is the
+  * adapter's (recorded as a storage-engineer item).
   */
-final class BoundedGraph(graph: GraphQuery, timeoutMs: Int, nanoTime: () => Long) {
+final class BoundedGraph(
+    graph: GraphQuery,
+    timeoutMs: Int,
+    nanoTime: () => Long,
+    runner: GraphCallRunner = BoundedGraph.Shared
+) {
 
   private val calls = Vector.newBuilder[GraphCallRecord]
   private val runs = scala.collection.mutable.LinkedHashSet.empty[String]
@@ -246,11 +387,16 @@ final class BoundedGraph(graph: GraphQuery, timeoutMs: Int, nanoTime: () => Long
         params + ("limit" -> GraphValue.GLong(limit + 1L)),
         limit + 1
       ) match {
-        case Left(e)  => done(0, false, "QUERY_REFUSED"); Left(s"${t.name}: ${e.message}")
+        // fixed texts only, never the port's message (rag-port-failure/1, Phase 11 repair 16)
+        case Left(_) =>
+          done(0, false, "QUERY_REFUSED"); Left(s"${t.name}: ${BoundedGraph.QueryRefusedText}")
         case Right(q) =>
-          BoundedGraph.withTimeout(timeoutMs)(graph.run(q)) match {
-            case Left(why)      => done(0, false, "TIMEOUT_OR_FAILURE"); Left(s"${t.name}: $why")
-            case Right(Left(e)) => done(0, false, "STORE_ERROR"); Left(s"${t.name}: ${e.message}")
+          runner.call(timeoutMs)(graph.run(q)) match {
+            case Left((code, why)) =>
+              done(0, false, "TIMEOUT_OR_FAILURE"); Left(s"${t.name}: $code: $why")
+            case Right(Left(e)) =>
+              done(0, false, "STORE_ERROR")
+              Left(s"${t.name}: ${PortFaults.text(PortFaults.Port.GRAPH, e)}")
             case Right(Right(rows)) =>
               val bounded = rows.take(limit)
               record(bounded)
@@ -263,29 +409,20 @@ final class BoundedGraph(graph: GraphQuery, timeoutMs: Int, nanoTime: () => Long
 
 object BoundedGraph {
 
-  private val pool: ExecutorService = Executors.newCachedThreadPool(new ThreadFactory {
-    def newThread(r: Runnable): Thread = {
-      val t = new Thread(r, "rag-graph-query")
-      t.setDaemon(true)
-      t
-    }
-  })
+  /** The fixed text of a template call that storageApi refused to build (`QUERY_REFUSED`). */
+  val QueryRefusedText: String = "the parameterized query was refused before it was sent"
 
-  /** `body` on a daemon thread, or `Left` when it does not finish within `timeoutMs`. */
-  def withTimeout[A](timeoutMs: Int)(body: => A): Either[String, A] = {
-    val f = pool.submit(new Callable[A] { def call(): A = body })
-    try Right(f.get(timeoutMs.toLong, TimeUnit.MILLISECONDS))
-    catch {
-      case _: TimeoutException =>
-        f.cancel(true); Left(s"no answer within $timeoutMs ms")
-      case e: ExecutionException =>
-        Left(
-          s"the query failed: ${Option(e.getCause).map(_.getClass.getSimpleName).getOrElse("unknown")}"
-        )
-      case NonFatal(e) =>
-        f.cancel(true); Left(s"the query failed: ${e.getClass.getSimpleName}")
-    }
-  }
+  /** Graph calls in flight in one JVM through the shared runner: twice the services' largest
+    * workflow pool (64 workers, `ServiceSettings`), so the graph explorer routes have room too.
+    */
+  val MaxInFlight: Int = 128
+
+  /** The runner of every `BoundedGraph` that is not given one. */
+  val Shared: GraphCallRunner = new GraphCallRunner(MaxInFlight, "rag-graph-query")
+
+  /** `body` on the shared bounded runner, or `Left("<CODE>: <detail>")`. */
+  def withTimeout[A](timeoutMs: Int)(body: => A): Either[String, A] =
+    Shared.call(timeoutMs)(body).left.map((code, why) => s"$code: $why")
 
   /** Text of a string column, when it is one. */
   def str(row: Map[String, GraphValue], k: String): Option[String] =

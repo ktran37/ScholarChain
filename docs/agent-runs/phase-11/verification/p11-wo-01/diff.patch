@@ -1,0 +1,62 @@
+diff --git a/build.sbt b/build.sbt
+index fdd7da6..d9be1da 100644
+--- a/build.sbt
++++ b/build.sbt
+@@ -9,7 +9,7 @@
+ //   storage           -> core, storageApi
+ //   rag               -> core, storageApi
+ //   services          -> core, rag
+-//   adversarial       -> core, hadoop, entityResolution, sparkAnalytics, storage, rag
++//   adversarial       -> core, hadoop, entityResolution, sparkAnalytics, storage, rag, services
+ //                        (test-only project, including their test helpers).
+ //                        The sparkAnalytics edge was approved by the human on 2026-11-11,
+ //                        docs/agent-runs/phase-06/run-status.md.
+@@ -19,8 +19,12 @@
+ //                        The rag edge (test scope only) was approved by the human on
+ //                        2026-11-12, docs/agent-runs/phase-08/run-status.md, section
+ //                        "Module-graph decision: tests/adversarial -> rag (test scope)".
++//                        The services edge (test scope only) was approved by the human on
++//                        2026-11-15, docs/agent-runs/phase-11/run-status.md, section
++//                        "Module-graph decision: tests/adversarial -> services (test scope)".
+ //                        storageApi reaches adversarial through storage and rag. No production
+ //                        module depends on storage, and rag does not depend on storage.
++//                        services still depends only on core and rag.
+ //
+ // Environment input read by build code: SCHOLARCHAIN_IMAGE_TAG (optional), the image reference for
+ // `dockerLocal`. Default: scholarchain-services:local. No other variable is read by build code.
+@@ -161,7 +165,8 @@ lazy val adversarial = (project in file("tests/adversarial"))
+     entityResolution % "compile->compile;test->test",
+     sparkAnalytics % "compile->compile;test->test",
+     storage % "compile->compile;test->test",
+-    rag % "compile->compile;test->test"
++    rag % "compile->compile;test->test",
++    services % "compile->compile;test->test"
+   )
+   .settings(
+     commonSettings,
+diff --git a/project/src/test/scala/VersionLedgerSpec.scala b/project/src/test/scala/VersionLedgerSpec.scala
+index f276b88..44e11c4 100644
+--- a/project/src/test/scala/VersionLedgerSpec.scala
++++ b/project/src/test/scala/VersionLedgerSpec.scala
+@@ -453,8 +453,11 @@ class VersionLedgerSpec extends FunSuite {
+     // approved by the human on 2026-11-12 (docs/agent-runs/phase-07/run-status.md, Module-graph
+     // decision: tests/adversarial -> storage (test scope)). The rag edge is test-only; approved by
+     // the human on 2026-11-12 (docs/agent-runs/phase-08/run-status.md, Module-graph decision:
+-    // tests/adversarial -> rag (test scope)).
+-    "adversarial" -> Set("core", "hadoop", "entityResolution", "sparkAnalytics", "storage", "rag")
++    // tests/adversarial -> rag (test scope)). The services edge is test-only; approved by the
++    // human on 2026-11-15 (docs/agent-runs/phase-11/run-status.md, Module-graph decision:
++    // tests/adversarial -> services (test scope)).
++    "adversarial" ->
++      Set("core", "hadoop", "entityResolution", "sparkAnalytics", "storage", "rag", "services")
+   )
+ 
+   /** The projects that ship. Only the test-only adversarial project is left out. */
+@@ -1071,6 +1074,7 @@ class VersionLedgerSpec extends FunSuite {
+     assert(block.contains("sparkAnalytics % \"compile->compile;test->test\""))
+     assert(block.contains("storage % \"compile->compile;test->test\""))
+     assert(block.contains("rag % \"compile->compile;test->test\""))
++    assert(block.contains("services % \"compile->compile;test->test\""))
+     val providedApis =
+       "libraryDependencies ++= Seq(hadoopCommon, hadoopMapReduce, sparkCore, sparkSql)"
+     assert(block.contains(providedApis), "adversarial must list the Provided Hadoop and Spark APIs")

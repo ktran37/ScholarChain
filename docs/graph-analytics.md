@@ -14,6 +14,13 @@ awaiting review round 4.** Written by `documentation-engineer` on 2026-11-11.
   Values that this document computes from recorded numbers are marked **derived**.
 - **History.** Older evidence (P6-WO-02 to P6-WO-04, R2, R3, R8, and the round-2 and round-3 gates) is cited
   only for history, and is labelled as such.
+- **Phase 11 update (finding P11-R1-12; uncommitted working tree).** Phase 11 changed the analytics contracts
+  and Spark code so that a flagged merge (a LINKED researcher whose resolver cluster contains a REJECTED pair)
+  counts as uncertain, and changed the label rule of the pass-through links table. Section 16 describes these
+  changes, written by `documentation-engineer` on 2026-11-16 under work order P11-REPAIR-DOCS-3 (prose only, no
+  sbt). Sections 1 to 15 still describe the Phase 6 R11 tree and run. Where a Phase 11 change makes one of
+  their statements no longer current, the statement is kept as history and points to section 16. This
+  document makes no Phase 11 gate claim.
 
 Tree read: HEAD `3321533f1be6d77ea619df1e6882357c5c7ab836` plus the uncommitted Phase 6 working tree after
 R11. Spark code is cited by file and symbol, not by line number.
@@ -35,6 +42,7 @@ R11. Spark code is cited by file and symbol, not by line number.
 13. Reproduction
 14. Read-only checks replayed by `documentation-engineer`
 15. Command replay status
+16. Phase 11 update: flagged merges and the pass-through label (P11-R1-12)
 
 ## 1. Evidence
 
@@ -160,6 +168,12 @@ as the statistics. It counts the coauthors and the edge weight whose other endpo
 `UNRESOLVED` or `CONFLICT`, and the share of `C_r` and `W_r` that rests on them. A share is `None` when its
 denominator is 0.
 
+**Phase 11 (P11-R1-12): `researcher-uncertainty-v2`.** The paragraph above describes `researcher-uncertainty-v1`
+(the R11 run), and is kept as history. v1 stays readable. v2 adds three last fields,
+`researcherFlaggedMerge`, `flaggedLinkedCoauthorCount` and `flaggedLinkedEdgeWeight`, which are present together
+or absent together. v2 also counts flagged-merge coauthors in both shares. Job 3 sets the new fields. The
+presence rule, the v2 share formula and the new job 3 counters are in section 16.3 and 16.4.
+
 **Job 3 invariants:**
 
 - every edge endpoint has a publication in the window;
@@ -180,6 +194,12 @@ finding 2, human decision option (b)). Spark does not recluster, re-score or re-
 | `UNLINKED` | `SINGLETON` link, no link, a link the run cannot use, or a rejected mapping (below) | `StableIds.identityId(mentionId)` (`scid-v1:`) | never |
 | `UNRESOLVED` | `UNRESOLVED` link | as above | never |
 | `CONFLICT` | `CONFLICTED` link | as above | never |
+
+**Phase 11 (P11-R1-12): `researcher-resolution-v2`.** The four statuses and the table above are unchanged;
+v1 stays readable. v2 adds a last field, `rejectedPairDecisionIds`. On a LINKED node it holds the REJECTED
+decision IDs of a flagged merge. A flagged merge keeps the status `LINKED` and is not split. A consumer must
+therefore use `ResearcherResolution.isUncertain` (a non-LINKED status, or a flagged merge), not the status
+alone. See section 16.3 for the field's three states and section 16.4 for how job 1 sets it.
 
 **Unusable links and rejected mappings keep the position.** In each case below, the position stays its own
 provisional UNLINKED singleton (`MentionState.unlinked`). It keeps its AUTHORED row and its pairs with
@@ -458,6 +478,13 @@ calls no model").
 The exact text patterns are in the module README, "Job 10". Known wording defect: `collaboration-path/1`
 says "1 joint publications" when the count is one. Fixing it needs `collaboration-path/2`.
 
+**Phase 11 (P11-R1-12): the `RESEARCHER_PROFILE` row.** `researcher-profile/1` now also reads the
+researcher's `ResearcherResolution.uncertaintyReasons` (job 10 left-joins them). For a flagged merge only, it
+renders the optional clause `, flagged merge CLUSTER_CONTAINS_REJECTED_PAIR` after the status, so the text
+reads `(LINKED, flagged merge CLUSTER_CONTAINS_REJECTED_PAIR)` and never a bare `(LINKED)`. It also adds the fact
+`mergeUncertainty` (origin `ResearcherResolution.rejectedPairDecisionIds`). Every other profile text is
+unchanged, so the template stays at version 1 (section 16.4).
+
 ## 7. Export, pass-through tables, load manifest and run manifest (job 11)
 
 ### 7.1 Parquet export (29 tables)
@@ -520,6 +547,12 @@ outputs, unchanged". They are JSON lines, partitioned by `task`, and listed in r
 | `resolution-unresolved-decisions` | every UNRESOLVED decision file, both tasks | `resolution-decision-v1` | 123 / 123; 3 / 3 (126 records) |
 | `resolution-conflict-decisions` | every CONFLICT decision file, both tasks | `resolution-decision-v1` | 5 / 5; 25 / 25 (30 records) |
 | `resolution-non-linked-links` | the non-blank lines with `linkStatus != LINKED` of each links file | `canonical-link-v1` | 464 / 57; 130 / 18 (75 records) |
+
+**Phase 11 (P11-REPAIR-09): the label of `resolution-non-linked-links`.** The `canonical-link-v1` in the table
+above is the R11 label. It is history and still the label for those resolver files. Since `canonical-link-v2`
+became core's current version (P11-REPAIR-04), this table's label is the version of the records it copies,
+not the reader's current version. Copied records of two versions refuse the run. The rule and its counters
+are in section 16.2.
 
 `documentation-engineer` checked the R11 copies against the resolver files at the byte level (section 14.4):
 
@@ -921,7 +954,9 @@ disclosed.
    | HELD_OUT / WORK | 0 (0/5) | 0.6 (3/5) |
 
 3. **Inherited uncertainty, in both directions** (`inheritedUncertainty`, verbatim; repair R11 for round-3
-   finding 1): "Graph metrics inherit the uncertainty of entity resolution in BOTH directions. UNLINKED,
+   finding 1). **Historical: this is the R11 run's text.** Since P11-REPAIR-12 the code writes a longer
+   text. It names flagged merges and counts their LINKED positions as uncertain. Section 16.4 quotes it from
+   the Phase 11 sample run. The R11 text: "Graph metrics inherit the uncertainty of entity resolution in BOTH directions. UNLINKED,
    UNRESOLVED and CONFLICT positions stay unmerged singleton nodes, so one person can appear as several nodes:
    that person's own C_r, W_r, components, communities, paths, bridges and coreness can be split or
    understated, AND each coauthor of that person sees several coauthor nodes for one person, which OVERSTATES
@@ -1059,7 +1094,9 @@ disclosed.
 - [6] "Distance estimates: 0 of 48 component estimate(s) come from a sample of sources (distanceSampleSize)
   and have no confidence interval."
 - [7] "AuthorshipRecord.resolutionConfidence and CanonicalResearcher.identityConfidence are 0.0: the resolver
-  produces no calibrated confidence; use ResearcherResolution.status."
+  produces no calibrated confidence; use ResearcherResolution.status." (Historical, the R11 text. Since
+  P11-REPAIR-12 the advice ends "use ResearcherResolution.isUncertain / rejectedPairDecisionIds (the status
+  alone shows a flagged merge as LINKED)."; section 16.4.)
 - [8] "The configured windows do not overlap; a work counts in at most one window."
 
 Repair R3 notes that the twin detection counts only direct WORK CONFLICT decisions. Twins that no direct
@@ -1293,3 +1330,298 @@ Output: `RESEARCHER_IDENTITY` is `researcher-identity-policy/2`, `UNCALIBRATED`,
   `_table-digests.json` equalled P6-WO-04 run 1 on all 29 tables once `contentHash` was ignored. TableDump
   was also replayed on that run (logs: `verification/p6-wo-08-replay-localrun.log`,
   `verification/p6-wo-08-replay-tabledump.log`). That tree is superseded.
+
+## 16. Phase 11 update: flagged merges and the pass-through label (P11-R1-12)
+
+Written by `documentation-engineer` on 2026-11-16 under work order P11-REPAIR-DOCS-3 (prose only, no sbt). It
+describes the uncommitted Phase 11 working tree. No Phase 11 gate claim is made: the code review and the human
+gate decide.
+
+**Sources.** All paths are relative to `docs/agent-runs/phase-11/`.
+
+- The run status: [`run-status.md`](agent-runs/phase-11/run-status.md), including the human decisions.
+- The orchestrator-saved agent reports:
+  - [P11-REPAIR-09](agent-runs/phase-11/agent-reports/p11-repair-09-spark-engineer-report.md), spark-engineer;
+  - [P11-REPAIR-10](agent-runs/phase-11/agent-reports/p11-repair-10-domain-engineer-report.md), domain-engineer;
+  - [P11-REPAIR-12](agent-runs/phase-11/agent-reports/p11-repair-12-spark-engineer-report.md), spark-engineer.
+- Their evidence folders `verification/p11-repair-09/`, `verification/p11-repair-10/` and
+  `verification/p11-repair-12/`.
+- The module README, [`modules/spark/README.md`](../modules/spark/README.md), section "Flagged merges".
+- The code, re-read by `documentation-engineer` on 2026-11-16:
+  - core `AnalyticsModel.scala` (`ResearcherResolution`, `ResearcherUncertainty`) and `SchemaVersions.scala`;
+  - Spark `RunOutputs.scala` (`inheritedUncertainty`, `knownLimitations`, `PassThroughTables`);
+  - Spark `jobs/CanonicalTablesJob.scala`, `jobs/CollaborationStatsJob.scala` and
+    `jobs/SemanticSummariesJob.scala` (`researcherProfile`).
+
+As in the rest of this document, Spark code is cited by file and symbol.
+
+**Labels.** Test totals come from the agents' logs, read by `documentation-engineer`. Claims that rest only
+on an agent report are marked **AGENT-RAN**.
+
+### 16.1 Human decisions
+
+From [`run-status.md`](agent-runs/phase-11/run-status.md). Each answer is the human's selected button label,
+verbatim.
+
+- **P11-R1-12** (a transitive merge across a score-rejected pair): "Flag it (Recommended)".
+  - entity-resolution-engineer marks the links in such a cluster as uncertain, without changing the
+    clustering.
+  - The resolver side is in [`entity-resolution.md`](entity-resolution.md), section 6a: `er-resolve/10` and
+    `canonical-link-v2`, reason `CLUSTER_CONTAINS_REJECTED_PAIR`.
+- **After P11-REPAIR-09 reported that Spark ignores the flag**: "Carry it through (Recommended)".
+  - domain-engineer adds a field to the analytics resolution contract (P11-REPAIR-10).
+  - spark-engineer then sets it, so that flagged merges count as uncertain in researcher-resolution and
+    researcher-uncertainty (P11-REPAIR-12).
+
+The rag side of the same decision is in [`runtime-agents.md`](runtime-agents.md), section 0. That includes
+the human's "Abstain (Recommended)" for a question that names a flagged merge.
+
+### 16.2 Pass-through label of `resolution-non-linked-links` (P11-REPAIR-09)
+
+**Before.** The table was always labelled `SchemaVersions.CanonicalLink.current`, which is
+`canonical-link-v2` after P11-REPAIR-04. That held even when the table was a byte copy of v1 records. On the
+`real-minimized` fixture (resolver run `run-0109b636da94fba846cb97d3dc893c64`, 31 link lines, all v1, 13 not
+LINKED), both manifests said `canonical-link-v2` (P11-REPAIR-09 report, BEFORE).
+
+**After** (`PassThroughTables.linkLabel` and `labelOf`; the object comment of `PassThroughTables`). A byte copy
+keeps each record's own `provenance.schemaVersion`. The table's label is therefore picked in this order:
+
+1. the one version that every copied (non-LINKED, valid) link carries;
+2. if no link is copied, the one version of every valid link record in the two link files;
+3. if there is no link record at all, the current version.
+
+If the deciding set holds two versions, the run is refused with an `InputException`. The refusal comes before
+the preflight and before any write; the table is not split. The decision tables keep `resolution-decision-v1`,
+their only readable version.
+
+**Counters and result.**
+
+- New counters (job `export`): `passThrough/resolution-non-linked-links/copiedSchemaVersion/<v>` and
+  `.../inputSchemaVersion/<v>`.
+- The `real-minimized` fixture is now labelled `canonical-link-v1` in both manifests: 13 copied v1, 31 input
+  v1 (P11-REPAIR-09 report, AFTER).
+
+**Tests.** `RepairP11R09Spec` has 5 tests.
+
+- Before the fix: "Failed: Total 5, Failed 4, Errors 0, Passed 1" (`verification/p11-repair-09/before.log`,
+  line 54).
+- After the fix: "Passed: Total 5, Failed 0" (`after-spec.log`, line 18).
+- In the gate: sparkAnalytics 93/0 (`gate.log`, line 51) and `GATE_EXIT=0` (line 169).
+
+### 16.3 Core contracts (P11-REPAIR-10)
+
+Both are additive, read-compatible bumps (`SchemaVersions.ResearcherResolution` and
+`SchemaVersions.ResearcherUncertainty`). Each has v2 as its current version and reads both v1 and v2. A v1
+record reads the new fields as absent ("not assessed"). A v1 record that carries them is refused. Both
+contracts stay outside `SchemaVersions.all`, so Hadoop run IDs do not change (P11-REPAIR-10 report, VALIDATION
+RESULTS).
+
+**`researcher-resolution-v2`** adds a last field, `rejectedPairDecisionIds: Option[Vector[String]]`. It has
+three states (`ResearcherResolution` scaladoc):
+
+| Value | Meaning |
+|---|---|
+| `None` | Not assessed. Required on every non-LINKED node. On a LINKED node it means that the node's canonical links were `canonical-link-v1`. |
+| `Some(empty)` | A LINKED node, assessed and certain. |
+| `Some(ids)` | A LINKED node that is a flagged merge. `ids` are the REJECTED decisions between members of its cluster: valid, strictly ascending, and none of them in `decisionIds`. |
+
+**The producer's rule** for a LINKED node is `ResearcherResolution.rejectedPairDecisionIdsOf`, applied to the
+node's links:
+
+- `Some(the union of the flagged decision IDs)` if any link is flagged;
+- `Some(empty)` if every link is `canonical-link-v2`;
+- otherwise `None`.
+
+**Derived methods** (none of them serialized):
+
+- `mergeUncertaintyAssessed`;
+- `uncertaintyReasons`, which is `CLUSTER_CONTAINS_REJECTED_PAIR` for a flagged LINKED node;
+- `isFlaggedMerge`;
+- `isUncertain`, which is true for a non-LINKED status or a flagged merge.
+
+`ResearcherResolutionStatus.isUncertain` is still a test of the status alone. The enum and its wire values are
+unchanged, so a flagged merge is still `LINKED`.
+
+**`researcher-uncertainty-v2`** adds three last fields:
+
+- `researcherFlaggedMerge: Option[Boolean]`;
+- `flaggedLinkedCoauthorCount: Option[Long]`;
+- `flaggedLinkedEdgeWeight: Option[Long]`.
+
+The rules (`ResearcherUncertainty` scaladoc):
+
+- **Presence.** The three fields are present together or absent together. They are present exactly when the
+  researcher's own `ResearcherResolution` (if LINKED) and that of every LINKED coauthor in the window have
+  `mergeUncertaintyAssessed`. Non-LINKED nodes do not affect this. A partial set is refused.
+- **Uncertain kinds.** There are four: unlinked, unresolved, conflict and flagged. They are disjoint, because
+  flagged coauthors are LINKED. `uncertainCoauthorCount` and `uncertainEdgeWeight` sum all four; an absent
+  flagged count is taken as 0.
+- **Shares (v2).** `uncertainCoauthorShare = uncertainCoauthorCount / C_r` and `uncertainWeightShare =
+  uncertainEdgeWeight / W_r`. A share is `None` when its denominator is 0. When the three fields are absent,
+  this is the v1 formula. The validator rejects the v1 formula when the flagged count is above 0
+  (P11-REPAIR-10 report, contract D).
+- **The researcher itself.** `researcherIsUncertain` is true for a non-LINKED status or the researcher's own
+  flagged merge.
+
+`CollaborationStatsRecord` (`collaboration-stats-v1`) is unchanged: its status stays `LINKED`.
+
+**Tests.** `FlaggedMergeContractSpec` has 23 tests.
+
+- Before the fix: "71 errors found" (`verification/p11-repair-10/before.log`, line 685), a compile failure on
+  the missing API.
+- After the fix: 23 total, 0 failed (`gate.log`, line 90).
+- In the gate: core 933/0 (line 112) and `GATE_EXIT=0` (line 1642).
+
+### 16.4 Spark adoption (P11-REPAIR-12)
+
+**What stays the same.** A flagged merge stays merged: the status is `LINKED`, the node is not split, and the
+loader edges are kept. What changes is that it is no longer presented as certain (module README, "Flagged
+merges").
+
+**Job 1 (`CanonicalTablesJob`).**
+
+- `MentionState` keeps the flag of the LINKED link that each position is merged through
+  (`linkUncertaintyAssessed`, `linkRejectedPairDecisionIds`).
+- Every demotion through `MentionState.unlinked` clears it: link issues, F1 and `NODE_ID_COLLISION`.
+- A non-LINKED node gets `None`. A LINKED node gets `MentionState.mergeUncertaintyOf`, which applies the core
+  rule above.
+
+**New job 1 invariant:** "non-LINKED node carries no merge assessment (rejectedPairDecisionIds absent)".
+
+**Job 3 (`CollaborationStatsJob`).**
+
+- `NodeUncertainty(status, flaggedMerge, assessed)` replaces the plain status in both joins.
+- A flagged LINKED coauthor now counts as flagged, not as certain: `DegreeAggregate` gains `flagged` and
+  `assessed`.
+- The three v2 fields follow the presence rule.
+- The shares come from the record's `uncertainCoauthorCount` and `uncertainEdgeWeight`. They are unchanged
+  when the flagged count is 0.
+
+**Counters.** All are recorded even when 0.
+
+| Job | Counter | Meaning |
+|---|---|---|
+| `canonical-tables` | `nodes/LINKED/CLUSTER_CONTAINS_REJECTED_PAIR`, `positions/LINKED/CLUSTER_CONTAINS_REJECTED_PAIR` | flagged merges. A position counts by its node's record. |
+| `canonical-tables` | `nodes/LINKED/mergeUncertaintyNotAssessed`, `positions/LINKED/mergeUncertaintyNotAssessed` | LINKED nodes on `canonical-link-v1` links |
+| `collaboration-stats` | `flaggedCoauthorRows/<window>`, `mergeUncertaintyNotAssessedRows/<window>` | rows with a flagged-merge coauthor; rows that were not assessed |
+| `collaboration-stats` | `uncertainCoauthorRows/<window>` (existing) | now also counts flagged-merge coauthors. The R11 values in section 10 predate this. |
+
+The `canonical-tables` counters are subsets of `nodes/LINKED` and `positions/LINKED`.
+
+**Disclosure 3** (`inheritedUncertainty`). It now counts the flagged LINKED positions as uncertain. It names
+the LINKED positions on `canonical-link-v1` links as not assessed; that sentence appears only when their
+count is above 0. The Phase 11 sample run (below) wrote this text, verbatim from its run manifest:
+
+> "Graph metrics inherit the uncertainty of entity resolution in BOTH directions. UNLINKED, UNRESOLVED and
+> CONFLICT positions stay unmerged singleton nodes, so one person can appear as several nodes: that person's
+> own C_r, W_r, components, communities, paths, bridges and coreness can be split or understated, AND each
+> coauthor of that person sees several coauthor nodes for one person, which OVERSTATES the coauthor's C_r and
+> W_r (and can add edges and paths between nodes of one person). A flagged merge (a LINKED node whose resolver
+> cluster contains a REJECTED pair, CLUSTER_CONTAINS_REJECTED_PAIR; ResearcherResolution.isFlaggedMerge, its
+> REJECTED decisions in rejectedPairDecisionIds) is kept merged, so one node can be two or more people: its
+> own C_r, W_r and structural metrics can be OVERSTATED, and it can join coauthors of different people. In
+> this run 10 of 25 graph positions are uncertain: 10 are not LINKED (UNLINKED 3, UNRESOLVED 7, CONFLICT 0)
+> and 0 are LINKED positions of flagged merges (CLUSTER_CONTAINS_REJECTED_PAIR). 15 LINKED position(s) rest
+> on canonical-link-v1 links, which were not assessed for flagged merges
+> (ResearcherResolution.rejectedPairDecisionIds absent); they are counted as LINKED and may include flagged
+> merges. Rejected mappings: 0 position(s) had their identity mapping rejected because it put two positions
+> of one record on one researcher (F1, INTEGRITY/SAME_RECORD_POSITIONS_ONE_RESEARCHER) and 0 because their
+> canonical ID equals a singleton's node ID (INTEGRITY/NODE_ID_COLLISION); they stay separate UNLINKED
+> singletons, so the record's other authors count them as separate coauthors (an OVERSTATED C_r and W_r for
+> those coauthors), and 0 mutual pair(s) between positions that would be one researcher were dropped and
+> counted as POLICY/RESOLUTION_SELF_PAIR, never kept as edges. The researcher-uncertainty table states, per
+> researcher and window, the share of C_r and W_r resting on such coauthors (non-LINKED coauthors and, where
+> assessed, flagged-merge coauthors; researcherFlaggedMerge marks the researcher's own flag)."
+
+**Known limitation [7]**, verbatim from the same manifest: "AuthorshipRecord.resolutionConfidence and
+CanonicalResearcher.identityConfidence are 0.0: the resolver produces no calibrated confidence; use
+ResearcherResolution.isUncertain / rejectedPairDecisionIds (the status alone shows a flagged merge as
+LINKED)." That manifest has 10 `knownLimitations` entries; this document does not describe the tenth.
+
+**`researcher-profile/1`.** A flagged merge renders as `Researcher {name} (LINKED, flagged merge
+CLUSTER_CONTAINS_REJECTED_PAIR) in window ...`, with the fact `mergeUncertainty` (section 6). The template
+version stays 1. That is spark-engineer's assumption 2. Whether this wording change needs
+`researcher-profile/2` is "the human's or reviewer's call" (P11-REPAIR-12 report, ASSUMPTIONS).
+
+**Still open** (P11-REPAIR-12 report, RISKS; module README, "Flagged links"):
+
+- the Neptune researcher node has no status or flag column;
+- a flagged WORK link merges its record like any LINKED WORK link, because the contract covers researcher
+  identity only;
+- LINKED links and REJECTED decisions are still not passed through, so neither pass-through table carries
+  the flag.
+
+### 16.5 Evidence
+
+**Tests** (`RepairP11R12Spec`, 8 tests).
+
+- Before the fix: "Failed: Total 7, Failed 6, Errors 0, Passed 1" (`verification/p11-repair-12/before.log`,
+  line 275). The 8th test was added after the fix, because it uses the new API.
+- After the fix: "Passed: Total 13, Failed 0" (`after-spec.log`, line 27), for this spec and the
+  P11-REPAIR-09 spec.
+- Gate, from `gate.log`:
+
+  | Suite | Result | Line |
+  |---|---|---|
+  | sparkAnalytics | 101/0 | 51 |
+  | storage | 187/0 | 128 |
+  | rag | 279/0 | 309 |
+  | adversarial subset (spark, storage, P11GraphSpec, runtime) | 249/0 | 891 |
+  | gate exit | `GATE_EXIT=0` | 893 |
+
+- spark-engineer's background `sbt check`, on the tree before P11-REPAIR-13: adversarial "Failed: Total 1248,
+  Failed 2" (P11-15c and P11-21j, test-engineer's observation tests) and `CHECK_EXIT=1`
+  (`sbt-check-background.log`, lines 2415 and 2421). Per [`run-status.md`](agent-runs/phase-11/run-status.md),
+  every other module had 0 failed.
+
+**The flagged fixture** (AGENT-RAN, P11-REPAIR-12 report, VALIDATION RESULTS; `RepairP11R12Spec`).
+
+- Setup: window 2000-2005 with three works, w1 (A, B), w2 (A, s:Z) and w3 (B, C). A's links cite Z's REJECTED
+  decision.
+- Resolution: A is `Some([rd])` and `isUncertain`. B and C are `Some([])`. Z is `None`.
+- Uncertainty rows:
+  - B has 1 flagged coauthor and share 0.5/0.5, where the v1 formula gives 0;
+  - Z has share 1/1, where the v1 formula gives 0;
+  - A has `researcherFlaggedMerge = true`.
+- Disclosure 3 reads "3 of 6 graph positions are uncertain".
+- A's profile is not a bare "(LINKED)". B's still is.
+
+**The Phase 11 sample run** (AGENT-RAN for the counts; P11-REPAIR-12 report, VALIDATION RESULTS).
+
+- Command: `sparkAnalytics/Test/runMain org.scholarchain.spark.LocalRun`, run by spark-engineer.
+- Inputs: the committed `real-minimized` fixture, with Hadoop run `run-b0a79192d40ed5333bdd078e11be8650` and
+  resolver run `run-0109b636da94fba846cb97d3dc893c64` (`canonical-link-v1`).
+- Log: `verification/p11-repair-12/sample-run.log`. It ends `[success]` and `EXIT=0`, and line 10 names the
+  output, `target/p11-repair-12/sample-run/run-a9cf28620da5709bd2956512a0d86280`.
+- Records: `researcher-resolution-v2` 19 and `researcher-uncertainty-v2` 19.
+- Counters: positions/LINKED 15, not assessed 15, flagged 0; invariantFailures 0.
+
+This is not the 86-work R11 sample. Its input links are v1, so nothing in it is flagged. No Spark run on
+`er-resolve/10` (`canonical-link-v2`) resolver output is recorded, so a flagged merge is shown on test
+fixtures only. The run directory is build output under `target/`, not committed. The quotes in section 16.4
+were read from its `_run-manifest.json` (sha256
+`4548bef9ef5ddf66a0cd9e1bc1247dfe7848dbecdb8ad2a2ecfbbd57b9e78840` when read on 2026-11-16).
+
+### 16.6 Read-only replay (`documentation-engineer`, 2026-11-16)
+
+Run from the repository root. The manifest exists only while `target/` is kept.
+
+```sh
+M=target/p11-repair-12/sample-run/run-a9cf28620da5709bd2956512a0d86280/_run-manifest.json
+shasum -a 256 "$M" | cut -c1-64
+# 4548bef9ef5ddf66a0cd9e1bc1247dfe7848dbecdb8ad2a2ecfbbd57b9e78840
+jq -r '.disclosures.inheritedUncertainty' "$M" | grep -o 'In this run [0-9]* of [0-9]* graph positions are uncertain'
+# In this run 10 of 25 graph positions are uncertain
+jq -r '.knownLimitations[7]' "$M" | grep -o 'use ResearcherResolution.isUncertain / rejectedPairDecisionIds'
+# use ResearcherResolution.isUncertain / rejectedPairDecisionIds
+jq '.knownLimitations | length' "$M"
+# 10
+jq '.invariantFailures | length' "$M"
+# 0
+grep -c 'carries no merge assessment' modules/spark/src/main/scala/org/scholarchain/spark/jobs/CanonicalTablesJob.scala
+# 1
+```
+
+One further read was blocked. A `jq` call over the manifest's job counters that used `.key` was refused by
+the guard ("command references secret material: .key"), as in P11-REPAIR-12. That path was not retried, and
+the counter values above come from the P11-REPAIR-12 report.

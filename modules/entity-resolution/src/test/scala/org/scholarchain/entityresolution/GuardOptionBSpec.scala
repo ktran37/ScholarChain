@@ -557,7 +557,8 @@ class GuardOptionBSpec extends munit.FunSuite {
     assert(!limits.exists(_.contains("H3")), limits.toString)
     assert(!limits.exists(_.toLowerCase.contains("pending")), limits.toString)
     assert(limits.exists(_.contains("no precision, recall, F1 or other accuracy")), limits.toString)
-    // round 15 human decision 1 changed decision outcomes: the code version is er-resolve/9
-    assertEquals(Resolver.CodeVersion, "er-resolve/9")
+    // round 15 human decision 1 changed decision outcomes (er-resolve/9); P11-REPAIR-07 changed the
+    // link bytes (uncertainty CLUSTER_CONTAINS_REJECTED_PAIR, P11-R1-12): the code version is er-resolve/10
+    assertEquals(Resolver.CodeVersion, "er-resolve/10")
   }
 }

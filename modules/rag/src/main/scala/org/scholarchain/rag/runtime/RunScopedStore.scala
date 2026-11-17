@@ -1,6 +1,7 @@
 package org.scholarchain.rag.runtime
 
 import org.scholarchain.core.*
+import org.scholarchain.rag.safety.PortFaults
 import org.scholarchain.storage.api.*
 import org.scholarchain.storage.api.schema.{TableNames, TableSchema, Tables}
 
@@ -34,12 +35,27 @@ final case class StoredRecord[T](
   *     run (`provenance.runId`) or another key, is NOT used: it is reported as an integrity fault
   *     (`faults`) and treated as absent;
   *   - transient store errors are retried at most `Attempts` times, then reported.
+  *
+  * A store error is reported by its kind only, as a fixed text of `PortFaults`
+  * (`rag-port-failure/1`, Phase 11 repair 16): the store's own message (with a live adapter the
+  * provider's error, which can name the account or a role ARN) never leaves this class, because the
+  * error becomes an abstention reason, a gap note and part of the synthesis input.
   */
 final class RunScopedStore(store: KeyValueStore, tables: TableNames) {
 
   val Attempts: Int = 3
 
   private val faultLog = Vector.newBuilder[String]
+  private var failedCalls = 0
+
+  /** Port calls that failed (after their retries) and were reported with a fixed text. */
+  def portFailures: Int = failedCalls
+
+  /** The fixed text of a failed store call; the call is counted. */
+  private def failed(e: StorageError): String = {
+    failedCalls += 1
+    PortFaults.text(PortFaults.Port.KEY_VALUE, e)
+  }
 
   /** Items that were read but not used, with the reason (for the audit). */
   def faults: Vector[String] = faultLog.result()
@@ -52,7 +68,8 @@ final class RunScopedStore(store: KeyValueStore, tables: TableNames) {
       .map(_._1)
       .get
 
-  private def tableName(t: TableSchema): Either[String, String] = tables.of(t).left.map(_.message)
+  private def tableName(t: TableSchema): Either[String, String] =
+    tables.of(t).left.map(_ => s"no table name is configured for ${t.id}")
 
   def activeRun(): Either[String, ActiveRun] =
     for {
@@ -61,7 +78,7 @@ final class RunScopedStore(store: KeyValueStore, tables: TableNames) {
         "artifactType" -> AttributeValue.S(Tables.ActiveType),
         Some("artifactId" -> AttributeValue.S(Tables.ActiveSparkRun))
       )
-      item <- retried(store.get(name, key)).left.map(e => s"active run pointer: ${e.message}")
+      item <- retried(store.get(name, key)).left.map(e => s"active run pointer: ${failed(e)}")
       found <- item.toRight("no active run pointer: no run has completed loading")
       runId <- found
         .string(Tables.RunIdAttr)
@@ -127,7 +144,7 @@ final class RunScopedStore(store: KeyValueStore, tables: TableNames) {
         t.partitionKey.name -> AttributeValue.S(partition),
         Some(Tables.RunKey -> AttributeValue.S(runKey))
       )
-      item <- retried(store.get(name, key)).left.map(e => s"$entry: ${e.message}")
+      item <- retried(store.get(name, key)).left.map(e => s"$entry: ${failed(e)}")
     } yield item.flatMap(i => checked[T](entry, i, run, t.partitionKey.name)).filter { r =>
       val ok = r.partition == partition && r.runKey == runKey
       if (!ok) faultLog += s"$entry $partition $runKey: item key differs from the requested key"
@@ -168,7 +185,7 @@ final class RunScopedStore(store: KeyValueStore, tables: TableNames) {
                   Left(s"$entry: ${keys.size} keys unprocessed after $Attempts attempts")
                 else
                   retried(store.batchGet(name, keys)) match {
-                    case Left(e)  => Left(s"$entry: ${e.message}")
+                    case Left(e)  => Left(s"$entry: ${failed(e)}")
                     case Right(r) => round(r.unprocessed, n + 1, items ++ r.items)
                   }
               round(group.map(key), 1, Vector.empty).map(got ++ _)
@@ -200,7 +217,7 @@ final class RunScopedStore(store: KeyValueStore, tables: TableNames) {
           math.min(1000, limit + 1),
           None
         )
-      ).left.map(e => s"$entry: ${e.message}")
+      ).left.map(e => s"$entry: ${failed(e)}")
     } yield {
       val rs = page.items
         .flatMap(i => checked[T](entry, i, run, t.partitionKey.name))

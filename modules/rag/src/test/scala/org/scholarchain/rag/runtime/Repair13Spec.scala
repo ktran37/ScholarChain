@@ -244,8 +244,10 @@ class Repair13Spec extends FunSuite {
   test(
     "D8 remainder (INFO): the language-model port, the local model and the synthesis input name the current synthesis input format, not the frozen rag-synthesis-input-v2"
   ) {
-    assertEquals(RagVersions.SynthesisInputSchema, "rag-synthesis-input-v3")
+    // P11 repair 13 (deliberate update): v3 -> v4 (facts rag-evidence-fact-v4)
+    assertEquals(RagVersions.SynthesisInputSchema, "rag-synthesis-input-v4")
     assert(RagVersions.frozenSchemas.contains("rag-synthesis-input-v2"))
+    assert(RagVersions.frozenSchemas.contains("rag-synthesis-input-v3"))
     val bad = Vector(
       "llm/LanguageModel.scala",
       "llm/LocalLanguageModel.scala",
@@ -262,13 +264,14 @@ class Repair13Spec extends FunSuite {
   // ---- versions ---------------------------------------------------------------------------------
 
   test(
-    "repair 13 versions (current since repair 19: rag-question-coverage/9, rag-workflow/10); prompt, safe text and gap notes unchanged"
+    "repair 13 versions (current since P11 repair 13: rag-question-coverage/9, rag-workflow/11); safe text and gap notes unchanged"
   ) {
-    // repair 19 (deliberate update): /8 -> /9 and /9 -> /10, R5-1, R5-3 (Repair19Spec)
+    // repair 19 (deliberate update): /8 -> /9 and /9 -> /10, R5-1, R5-3 (Repair19Spec);
+    // P11 repair 13 (deliberate update): workflow /10 -> /11, prompt v6 -> v7 (P11Repair13Spec)
     assertEquals(RagVersions.Coverage, "rag-question-coverage/9")
-    assertEquals(RagVersions.Workflow, "rag-workflow/10")
+    assertEquals(RagVersions.Workflow, "rag-workflow/11")
     assertEquals(RagVersions.SafeText, "rag-safe-text/2")
     assertEquals(RagVersions.GapNotes, "rag-gap-notes/1")
-    assertEquals(Prompts.Synthesis.id, "rag-synthesis-prompt-v6")
+    assertEquals(Prompts.Synthesis.id, "rag-synthesis-prompt-v7")
   }
 }

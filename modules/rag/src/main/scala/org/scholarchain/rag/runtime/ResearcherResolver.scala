@@ -18,7 +18,9 @@ enum NameDecision {
   case NOT_FOUND
 
   /** One researcher matches, but its stored identity is not usable (resolution status `CONFLICT` or
-    * `UNRESOLVED`, or no `researcher-resolution` record under the active run).
+    * `UNRESOLVED`, no `researcher-resolution` record under the active run, or, from
+    * `rag-identity-resolution/3`, a flagged merge: a `LINKED` identity whose merge spans a pair the
+    * entity resolver rejected).
     */
   case IDENTITY_UNCERTAIN
 }
@@ -42,7 +44,9 @@ final case class NameResolution(
   def confidence: Option[Double] = resolved.map(ResearcherResolver.confidence)
 }
 
-/** Stage 2, ResearcherResolverAgent (`rag-identity-resolution/1`).
+/** Stage 2, ResearcherResolverAgent (`rag-identity-resolution/3`; `/2`, Phase 9 repair 07, bounds
+  * the query's extra given-name tokens; `/3`, Phase 11 repair 13, treats a flagged merge as an
+  * uncertain identity).
   *
   * Lookup: a researcher ID (`orcid:`, `openalex:A`, `s2author:`, `scid-v1:`) is looked up by ID; a
   * name is folded with `NameFold` (the stored `normalizedName` rule) and matched by template
@@ -58,17 +62,32 @@ final case class NameResolution(
   *
   * Decision: RESOLVED only when exactly one candidate scores 1.0, the candidate list was not cut,
   * the query is not initials-only while another compatible candidate exists, and the candidate's
-  * stored status is `LINKED` or `UNLINKED`. One candidate at 1.0 with another status is
+  * stored identity is usable: status `LINKED` or `UNLINKED` and not a flagged merge
+  * (`RankEntry.resolved`). One candidate at 1.0 with an identity that is not usable is
   * IDENTITY_UNCERTAIN; none is NOT_FOUND; anything else is AMBIGUOUS. The resolver never picks one
   * of several candidates: an ambiguous name makes the workflow abstain and list the candidates.
   *
+  * Flagged merge (`/3`, Phase 11 repair 13; human decision "Flag it" on P11-R1-12, then "Carry it
+  * through"): a `researcher-resolution-v2` record whose `rejectedPairDecisionIds` is non-empty
+  * (`ResearcherResolution.isFlaggedMerge`) keeps the status `LINKED`, but its merge spans a pair
+  * the entity resolver rejected, so it is treated exactly like the other uncertain identities
+  * (`ResearcherResolution.isUncertain`): IDENTITY_UNCERTAIN, the reason and the candidate line name
+  * the flag and its rejected decision IDs, and the identity fact carries them
+  * (`IdentityFact.mergeUncertainty`). A v1 record and an assessed, unflagged v2 record keep the
+  * `/2` behaviour.
+  *
   * Confidence (the bundle's `identityConfidence`): match score times 1.0 (`LINKED`), 0.9
-  * (`UNLINKED`) or 0.5 (other). The graph node's own `identityConfidence` is reported as
-  * `nodeIdentityConfidence`, not multiplied in (the Phase 7 sample stores 0.0 for every node).
+  * (`UNLINKED`) or 0.5 (any other status, and a flagged merge). A flagged merge takes the factor of
+  * the uncertain statuses because core, Spark and the entity resolver all put it in that one class
+  * (`isUncertain`, `researcherIsUncertain`); no calibration exists to score it between 0.5 and 0.9,
+  * and a value above 0.5 would rank a merge across a rejected pair above an `UNRESOLVED` mention.
+  * The graph node's own `identityConfidence` is reported as `nodeIdentityConfidence`, not
+  * multiplied in (the Phase 7 sample stores 0.0 for every node).
   */
 final class ResearcherResolver(graph: BoundedGraph, store: RunScopedStore, limits: RagLimits) {
 
-  private val usable = Set("LINKED", "UNLINKED")
+  private def usable(f: IdentityFact): Boolean =
+    RankEntry.resolved(f.resolutionStatus, f.mergeUncertainty)
 
   def resolve(names: Vector[String], run: ActiveRun): Either[String, Vector[NameResolution]] =
     names.foldLeft[Either[String, Vector[NameResolution]]](Right(Vector.empty)) { (acc, n) =>
@@ -179,7 +198,7 @@ final class ResearcherResolver(graph: BoundedGraph, store: RunScopedStore, limit
         val top = facts.filter(_.matchScore >= 1.0)
         val exactlyOne = top.size == 1 && !truncated && !cut && !(initialsOnly && facts.size > 1)
         def as(decision: String)(f: IdentityFact) = f.copy(decision = decision)
-        if (exactlyOne && usable.contains(top.head.resolutionStatus))
+        if (exactlyOne && usable(top.head))
           NameResolution(
             name,
             NameDecision.RESOLVED,
@@ -195,7 +214,10 @@ final class ResearcherResolver(graph: BoundedGraph, store: RunScopedStore, limit
             None,
             facts,
             truncated || cut,
-            s"the matching researcher has resolution status ${top.head.resolutionStatus}"
+            if (top.head.mergeUncertainty.flagged)
+              s"the matching researcher's identity is a flagged merge (resolution status ${top.head.resolutionStatus}; ${MergeUncertainty
+                  .describe(top.head.mergeUncertainty)})"
+            else s"the matching researcher has resolution status ${top.head.resolutionStatus}"
           )
         else
           NameResolution(
@@ -281,7 +303,8 @@ final class ResearcherResolver(graph: BoundedGraph, store: RunScopedStore, limit
             .getOrElse(row.id, Vector.empty)
             .sortBy(c => (-c.jointPublicationCount, c.researcherId))
             .take(5),
-          graphRunId = row.runId
+          graphRunId = row.runId,
+          mergeUncertainty = MergeUncertainty.of(res)
         )
       }
     }
@@ -290,13 +313,22 @@ final class ResearcherResolver(graph: BoundedGraph, store: RunScopedStore, limit
 
 object ResearcherResolver {
 
-  /** `matchScore` times the status factor (1.0 LINKED, 0.9 UNLINKED, 0.5 otherwise). */
-  def confidence(f: IdentityFact): Double = {
-    val factor = f.resolutionStatus match {
-      case "LINKED"   => 1.0
-      case "UNLINKED" => 0.9
-      case _          => 0.5
-    }
-    math.max(0.0, math.min(1.0, f.matchScore * factor))
-  }
+  /** The status factor of an identity: 1.0 LINKED, 0.9 UNLINKED, 0.5 otherwise; a flagged merge is
+    * 0.5 whatever its status (`rag-identity-resolution/3`, see the class comment for why).
+    */
+  def statusFactor(f: IdentityFact): Double =
+    if (f.mergeUncertainty != null && f.mergeUncertainty.flagged) UncertainFactor
+    else
+      f.resolutionStatus match {
+        case "LINKED"   => 1.0
+        case "UNLINKED" => 0.9
+        case _          => UncertainFactor
+      }
+
+  /** The factor of every uncertain identity (UNRESOLVED, CONFLICT, no record, flagged merge). */
+  val UncertainFactor: Double = 0.5
+
+  /** `matchScore` times the status factor. */
+  def confidence(f: IdentityFact): Double =
+    math.max(0.0, math.min(1.0, f.matchScore * statusFactor(f)))
 }

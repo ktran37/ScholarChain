@@ -157,7 +157,7 @@ object AnalyticsRunner {
     sc.setJobGroup(LoaderEdgesJob.Job, LoaderEdgesJob.Job, false)
     val loaderEdges = LoaderEdgesJob.run(e.pipeline, hadoop)
     sc.setJobGroup(ParquetExport.Job, ParquetExport.Job, false)
-    val passThrough = PassThroughTables.specs(spark, resolution)
+    val passThrough = PassThroughTables.specs(spark, resolution, ledger)
     val parquetSpecs = RunOutputs.tables(e) ++ RunOutputs.loaderEdgeTables(loaderEdges)
     val specs = parquetSpecs ++ passThrough.map(_._1)
     // Job 13 (Phase 7): the loader-ready CSV and JSON-lines tables, written after the Parquet.

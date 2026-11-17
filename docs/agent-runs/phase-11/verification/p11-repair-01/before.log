@@ -1,0 +1,115 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/rag/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.rag.runtime.P11Repair01Spec[0m started
+[91m==> X [0m[91morg.scholarchain.rag.runtime.P11Repair01Spec[0m.[91mP11-R1-01: a provider error's text reaches no answer, reason or audit; the reason carries only the fixed code[0m [90m0.54s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/P11Repair01Spec.scala:88
+87:    }
+[7m88:    assert(bad.isEmpty, bad.mkString("\n"))[0m
+89:  }
+synthesis Unavailable: the provider text reaches answer
+synthesis Unavailable: the provider text reaches abstentionReason
+synthesis Unavailable: the provider text reaches audit.abstentionReason
+synthesis Unavailable: the provider text reaches audit.modelCalls
+synthesis Unavailable: the provider text reaches stored audit
+synthesis Unavailable: the reason does not carry MODEL_UNAVAILABLE: Some(synthesis: model error: 401 invalid api key sk-P11RONEzK7 account 123456789012)
+synthesis Unavailable: the summary does not carry MODEL_UNAVAILABLE
+synthesis Unavailable: no attempt record carries MODEL_UNAVAILABLE
+synthesis Refused: the provider text reaches answer
+synthesis Refused: the provider text reaches abstentionReason
+synthesis Refused: the provider text reaches audit.abstentionReason
+synthesis Refused: the provider text reaches audit.modelCalls
+synthesis Refused: the provider text reaches stored audit
+synthesis Refused: the reason does not carry MODEL_REFUSED: Some(synthesis: model error: 401 invalid api key sk-P11RONEzK7 account 123456789012)
+synthesis Refused: the summary does not carry MODEL_REFUSED
+synthesis Refused: no attempt record carries MODEL_REFUSED
+synthesis Transient x3: the provider text reaches audit.modelCalls
+synthesis Transient x3: the provider text reaches stored audit
+synthesis Transient x3: the reason does not carry MODEL_TRANSIENT: Some(synthesis: no valid output after 3 attempts)
+synthesis Transient x3: the summary does not carry MODEL_TRANSIENT
+synthesis Transient x3: no attempt record carries MODEL_TRANSIENT
+synthesis throws: the reason does not carry MODEL_UNAVAILABLE: Some(synthesis: model error: IllegalStateException)
+synthesis throws: the summary does not carry MODEL_UNAVAILABLE
+synthesis throws: no attempt record carries MODEL_UNAVAILABLE
+planner Unavailable: the provider text reaches answer
+planner Unavailable: the provider text reaches abstentionReason
+planner Unavailable: the provider text reaches audit.plannerFailure
+planner Unavailable: the provider text reaches audit.abstentionReason
+planner Unavailable: the provider text reaches audit.modelCalls
+planner Unavailable: the provider text reaches stored audit
+planner Unavailable: the reason does not carry MODEL_UNAVAILABLE: Some(planner: model error: 401 invalid api key sk-P11RONEzK7 account 123456789012)
+planner Unavailable: the summary does not carry MODEL_UNAVAILABLE
+planner Unavailable: no attempt record carries MODEL_UNAVAILABLE
+planner Refused: the provider text reaches answer
+planner Refused: the provider text reaches abstentionReason
+planner Refused: the provider text reaches audit.plannerFailure
+planner Refused: the provider text reaches audit.abstentionReason
+planner Refused: the provider text reaches audit.modelCalls
+planner Refused: the provider text reaches stored audit
+planner Refused: the reason does not carry MODEL_REFUSED: Some(planner: model error: 401 invalid api key sk-P11RONEzK7 account 123456789012)
+planner Refused: the summary does not carry MODEL_REFUSED
+planner Refused: no attempt record carries MODEL_REFUSED
+planner Transient x3: the provider text reaches audit.modelCalls
+planner Transient x3: the provider text reaches stored audit
+planner Transient x3: the reason does not carry MODEL_TRANSIENT: Some(planner: no valid output after 3 attempts)
+planner Transient x3: the summary does not carry MODEL_TRANSIENT
+planner Transient x3: no attempt record carries MODEL_TRANSIENT
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P11Repair01Spec.$init$$$anonfun$2[0m[1m([0m[1mP11Repair01Spec.scala[0m:[1m88[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.P11Repair01Spec[0m.[91mP11-R1-02: model-controlled key names, operation names and model IDs reach neither the audit nor the repair hint[0m [90m0.202s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/P11Repair01Spec.scala:141
+140:    }
+[7m141:    assert(bad.isEmpty, bad.mkString("\n"))[0m
+142:  }
+synthesis unknown key: the repair hint holds model text
+synthesis unknown key: model-controlled text reaches audit.modelCalls
+synthesis unknown key: model-controlled text reaches stored audit
+synthesis nested unknown key: the repair hint holds model text
+synthesis nested unknown key: model-controlled text reaches audit.modelCalls
+synthesis nested unknown key: model-controlled text reaches stored audit
+planner unknown operation and metric: the repair hint holds model text
+planner unknown operation and metric: model-controlled text reaches audit.modelCalls
+planner unknown operation and metric: model-controlled text reaches stored audit
+planner unknown root key: the repair hint holds model text
+planner unknown root key: model-controlled text reaches audit.modelCalls
+planner unknown root key: model-controlled text reaches stored audit
+response names another model: model-controlled text reaches audit.modelCalls
+response names another model: model-controlled text reaches stored audit
+port reports another model: model-controlled text reaches answer
+port reports another model: model-controlled text reaches abstentionReason
+port reports another model: model-controlled text reaches audit.plannerFailure
+port reports another model: model-controlled text reaches audit.abstentionReason
+port reports another model: model-controlled text reaches audit.modelCalls
+port reports another model: model-controlled text reaches stored audit
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P11Repair01Spec.$init$$$anonfun$3[0m[1m([0m[1mP11Repair01Spec.scala[0m:[1m141[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.P11Repair01Spec[0m.[91mP11-R1-03: a rejected retrieval.fusionPolicyVersion is not echoed; the key and the expected value are named[0m [90m0.001s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/P11Repair01Spec.scala:170 retrieval.fusionPolicyVersion 'x-P11RONEzK7' is not the implemented fusion-v1
+169:    val why = out.left.toOption.get
+[7m170:    assert(!why.contains(Marker), why)[0m
+171:    assert(why.contains("retrieval.fusionPolicyVersion"), why)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P11Repair01Spec.$init$$$anonfun$5[0m[1m([0m[1mP11Repair01Spec.scala[0m:[1m170[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.P11Repair01Spec[0m.[91mP11-R1-04: Chunker.normalize folds every Unicode whitespace and control character (U+0085, U+00A0, U+1680, U+2000..U+200A, U+2028, U+2029, U+202F, U+205F, U+3000, C0, C1, DEL)[0m [90m0.008s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/P11Repair01Spec.scala:183
+182:      val got = Chunker.normalize(s"a$ch${ch}b ${ch}c$ch")
+[7m183:      assertEquals(got, "a b c", f"U+${ch.toInt}%04X")[0m
+184:    }
+U+0085
+[1m=> Obtained[0m
+ab c
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-a b c[0m
+[92m+ab c[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P11Repair01Spec.$init$$$anonfun$6$$anonfun$1[0m[1m([0m[1mP11Repair01Spec.scala[0m:[1m183[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P11Repair01Spec.$init$$$anonfun$6$$anonfun$adapted$1[0m[1m([0m[1mP11Repair01Spec.scala[0m:[1m181[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P11Repair01Spec.$init$$$anonfun$6[0m[1m([0m[1mP11Repair01Spec.scala[0m:[1m181[0m[1m)[0m
+[32morg.scholarchain.rag.runtime.P11Repair01Spec[0m: finished [90m0.788s[0m
+Test run [36morg.scholarchain.rag.runtime.P11Repair01Spec[0m finished: [91m4 failed[0m, 0 ignored, 5 total [90m0.793s[0m
+[error] Failed: Total 5, Failed 4, Errors 0, Passed 1
+[error] Failed tests:
+[error] 	org.scholarchain.rag.runtime.P11Repair01Spec
+[error] (rag / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 3 s, completed Nov 15, 2026, 7:46:57 PM

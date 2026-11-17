@@ -24,29 +24,31 @@ class ChunkingSpec extends FunSuite {
   private def chunks(
       text: String,
       license: TextLicense = permitted,
-      p: ChunkingPolicy = ChunkingPolicy.V1
+      p: ChunkingPolicy = ChunkingPolicy.V2
   ) =
     Chunker.chunk(work, version, docType, text, license, p)
 
-  test("policy chunking-v1: 2000 characters, 200 overlap, 500 minimum, 64 chunks, valid") {
-    assertEquals(ChunkingPolicy.V1, ChunkingPolicy("chunking-v1", 2000, 200, 500, 64))
-    assertEquals(ChunkingPolicy.problems(ChunkingPolicy.V1), Vector.empty)
-    assert(ChunkingPolicy.V1.maxChars <= EmbeddingDocument.MaxTextLength)
+  test(
+    "policy chunking-v2 (the default since Phase 11 repair 01): 2000 characters, 200 overlap, 500 minimum, 64 chunks, valid"
+  ) {
+    assertEquals(ChunkingPolicy.V2, ChunkingPolicy("chunking-v2", 2000, 200, 500, 64))
+    assertEquals(ChunkingPolicy.problems(ChunkingPolicy.V2), Vector.empty)
+    assert(ChunkingPolicy.V2.maxChars <= EmbeddingDocument.MaxTextLength)
     assert(
-      ChunkingPolicy.V1.maxChars * 4 <= 8192,
+      ChunkingPolicy.V2.maxChars * 4 <= 8192,
       "within Titan V2's 8,192 tokens at 4 tokens/char"
     )
   }
 
   test("policy problems: bad bounds are refused") {
-    val v1 = ChunkingPolicy.V1
-    assert(ChunkingPolicy.problems(v1.copy(maxChars = 9000)).nonEmpty)
-    assert(ChunkingPolicy.problems(v1.copy(minChars = 200)).nonEmpty)
-    assert(ChunkingPolicy.problems(v1.copy(minChars = 2500)).nonEmpty)
-    assert(ChunkingPolicy.problems(v1.copy(overlapChars = -1)).nonEmpty)
-    assert(ChunkingPolicy.problems(v1.copy(maxChunks = 0)).nonEmpty)
-    assert(ChunkingPolicy.problems(v1.copy(version = " ")).nonEmpty)
-    assert(chunks(abstractText(3), p = v1.copy(minChars = 100)).isLeft)
+    val v2 = ChunkingPolicy.V2
+    assert(ChunkingPolicy.problems(v2.copy(maxChars = 9000)).nonEmpty)
+    assert(ChunkingPolicy.problems(v2.copy(minChars = 200)).nonEmpty)
+    assert(ChunkingPolicy.problems(v2.copy(minChars = 2500)).nonEmpty)
+    assert(ChunkingPolicy.problems(v2.copy(overlapChars = -1)).nonEmpty)
+    assert(ChunkingPolicy.problems(v2.copy(maxChunks = 0)).nonEmpty)
+    assert(ChunkingPolicy.problems(v2.copy(version = " ")).nonEmpty)
+    assert(chunks(abstractText(3), p = v2.copy(minChars = 100)).isLeft)
   }
 
   test("no license permission: nothing is chunked, for METADATA_ONLY, UNKNOWN or no record") {
@@ -76,31 +78,31 @@ class ChunkingSpec extends FunSuite {
       StableIds.chunkId(work, version, docType, Some(0), c.textHash).toOption.get
     )
     assert(IdFormat.isChunkId(c.chunkId))
-    assertEquals((c.policyVersion, c.licenseId), ("chunking-v1", Some("cc-by")))
+    assertEquals((c.policyVersion, c.licenseId), ("chunking-v2", Some("cc-by")))
   }
 
   test("a long text: bounded chunks, sentence ends, overlap, full coverage, stable IDs") {
     val text = abstractText(120)
     val norm = Chunker.normalize(text)
-    assert(norm.length > 3 * ChunkingPolicy.V1.maxChars)
+    assert(norm.length > 3 * ChunkingPolicy.V2.maxChars)
     val got = chunks(text).toOption.get
     assert(got.size >= 4, got.size.toString)
     assertEquals(got.map(_.ordinal), got.indices.toVector)
     got.foreach { c =>
-      assert(c.text.nonEmpty && c.text.length <= ChunkingPolicy.V1.maxChars, c.text.length.toString)
+      assert(c.text.nonEmpty && c.text.length <= ChunkingPolicy.V2.maxChars, c.text.length.toString)
       assertEquals(norm.substring(c.start, c.end), c.text)
       assert(IdFormat.isChunkId(c.chunkId))
     }
     got
       .dropRight(1)
       .foreach(c => assert(c.text.endsWith("."), s"chunk ${c.ordinal} ends mid-sentence"))
-    got.dropRight(1).foreach(c => assert(c.text.length >= ChunkingPolicy.V1.minChars))
+    got.dropRight(1).foreach(c => assert(c.text.length >= ChunkingPolicy.V2.minChars))
     assertEquals(got.head.start, 0)
     assertEquals(got.last.end, norm.length)
     got.sliding(2).foreach { pair =>
       val (a, b) = (pair(0), pair(1))
       assert(b.start < a.end, "consecutive chunks overlap")
-      assert(a.end - b.start <= ChunkingPolicy.V1.overlapChars, "overlap at most 200")
+      assert(a.end - b.start <= ChunkingPolicy.V2.overlapChars, "overlap at most 200")
       assert(b.start == 0 || norm.charAt(b.start - 1) == ' ', "a chunk starts at a word")
     }
     assertEquals(got.map(_.chunkId).distinct.size, got.size)
@@ -119,7 +121,7 @@ class ChunkingSpec extends FunSuite {
     val solid = "😀" * 1500 // 3000 UTF-16 characters, all surrogate pairs
     val sc = chunks(solid).toOption.get
     sc.foreach { c =>
-      assert(c.text.length <= ChunkingPolicy.V1.maxChars)
+      assert(c.text.length <= ChunkingPolicy.V2.maxChars)
       assert(!Character.isLowSurrogate(c.text.head) && !Character.isHighSurrogate(c.text.last))
     }
   }

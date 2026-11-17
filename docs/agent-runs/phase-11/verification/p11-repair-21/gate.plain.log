@@ -1,0 +1,88 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run org.scholarchain.services.HardeningSpec started
+org.scholarchain.services.HardeningSpec: finished 9.351s
+Test run org.scholarchain.services.HardeningSpec finished: 0 failed, 0 ignored, 20 total 9.355s
+Test run org.scholarchain.services.JobLifecycleSpec started
+org.scholarchain.services.JobLifecycleSpec: finished 4.353s
+Test run org.scholarchain.services.JobLifecycleSpec finished: 0 failed, 0 ignored, 9 total 4.353s
+Test run org.scholarchain.services.ReviewRound4Spec started
+org.scholarchain.services.ReviewRound4Spec: finished 5.887s
+Test run org.scholarchain.services.ReviewRound4Spec finished: 0 failed, 0 ignored, 5 total 5.887s
+Test run org.scholarchain.services.ContractExamplesSpec started
+org.scholarchain.services.ContractExamplesSpec: finished 0.161s
+Test run org.scholarchain.services.ContractExamplesSpec finished: 0 failed, 0 ignored, 3 total 0.161s
+Test run org.scholarchain.services.PortsSpec started
+org.scholarchain.services.PortsSpec: finished 0.252s
+Test run org.scholarchain.services.PortsSpec finished: 0 failed, 0 ignored, 8 total 0.252s
+Test run org.scholarchain.services.ReviewRound3Spec started
+org.scholarchain.services.ReviewRound3Spec: finished 2.784s
+Test run org.scholarchain.services.ReviewRound3Spec finished: 0 failed, 0 ignored, 13 total 2.784s
+Test run org.scholarchain.services.P11Repair03Spec started
+org.scholarchain.services.P11Repair03Spec: finished 3.306s
+Test run org.scholarchain.services.P11Repair03Spec finished: 0 failed, 0 ignored, 18 total 3.306s
+Test run org.scholarchain.services.AuthSpec started
+org.scholarchain.services.AuthSpec: finished 0.378s
+Test run org.scholarchain.services.AuthSpec finished: 0 failed, 0 ignored, 7 total 0.378s
+Test run org.scholarchain.services.ResilienceSpec started
+org.scholarchain.services.ResilienceSpec: finished 4.583s
+Test run org.scholarchain.services.ResilienceSpec finished: 0 failed, 0 ignored, 15 total 4.583s
+Test run org.scholarchain.services.OperationsSpec started
+org.scholarchain.services.OperationsSpec: finished 0.291s
+Test run org.scholarchain.services.OperationsSpec finished: 0 failed, 0 ignored, 4 total 0.291s
+Test run org.scholarchain.services.P11Repair21Spec started
+org.scholarchain.services.P11Repair21Spec: finished 14.408s
+Test run org.scholarchain.services.P11Repair21Spec finished: 0 failed, 0 ignored, 5 total 14.408s
+Test run org.scholarchain.services.LifecycleSpec started
+org.scholarchain.services.LifecycleSpec: finished 0.316s
+Test run org.scholarchain.services.LifecycleSpec finished: 0 failed, 0 ignored, 3 total 0.316s
+Test run org.scholarchain.services.P11Repair14Spec started
+org.scholarchain.services.P11Repair14Spec: finished 0.026s
+Test run org.scholarchain.services.P11Repair14Spec finished: 0 failed, 0 ignored, 4 total 0.026s
+Test run org.scholarchain.services.QueryApiSpec started
+org.scholarchain.services.QueryApiSpec: finished 1.446s
+Test run org.scholarchain.services.QueryApiSpec finished: 0 failed, 0 ignored, 11 total 1.446s
+Test run org.scholarchain.services.GraphApiSpec started
+org.scholarchain.services.GraphApiSpec: finished 0.112s
+Test run org.scholarchain.services.GraphApiSpec finished: 0 failed, 0 ignored, 6 total 0.112s
+Test run org.scholarchain.services.UnitSpec started
+org.scholarchain.services.UnitSpec: finished 0.09s
+Test run org.scholarchain.services.UnitSpec finished: 0 failed, 0 ignored, 8 total 0.09s
+Test run org.scholarchain.services.CapacitySpec started
+org.scholarchain.services.CapacitySpec: finished 0.252s
+Test run org.scholarchain.services.CapacitySpec finished: 0 failed, 0 ignored, 6 total 0.252s
+[info] Passed: Total 145, Failed 0, Errors 0, Passed 145
+[success] Total time: 52 s, completed Nov 16, 2026, 11:18:38 AM
+[success] Total time: 0 s, completed Nov 16, 2026, 11:18:38 AM
+[success] Total time: 0 s, completed Nov 16, 2026, 11:18:38 AM
+P11 PROVENANCE 19e: 'question of zero-width spaces only' -> 200
+P11 PROVENANCE 19e: 'question of Unicode white space only (U+3000, U+00A0, U+2028)' -> 200
+Test run org.scholarchain.adversarial.p11.P11ApiSpec started
+org.scholarchain.adversarial.p11.P11ApiSpec: finished 3.763s
+Test run org.scholarchain.adversarial.p11.P11ApiSpec finished: 0 failed, 0 ignored, 9 total 3.769s
+P11 PROVENANCE 3a-2: statuses=Vector(504:MODEL_TIMEOUT:1360ms, 429:QUEUE_FULL:1ms, 504:MODEL_TIMEOUT:1360ms, 429:QUEUE_FULL:1ms, 429:QUEUE_FULL:1ms, 503:SERVER_BUSY:1362ms, 503:SERVER_BUSY:1362ms, 429:QUEUE_FULL:1ms) modelEntered=2 modelPeak=2 modelPoolThreadsPeak=14 baseline=12
+Test run org.scholarchain.adversarial.p11.P11ModelHttpSpec started
+org.scholarchain.adversarial.p11.P11ModelHttpSpec: finished 4.209s
+Test run org.scholarchain.adversarial.p11.P11ModelHttpSpec finished: 0 failed, 0 ignored, 4 total 4.209s
+P11 PROVENANCE R19-a index Transient: query=200 portCalls=3 modelRequests=2 sinks=22 statesNoSemanticContext=true logLines=7
+P11 PROVENANCE R19-a index Invalid: query=200 portCalls=1 modelRequests=2 sinks=22 statesNoSemanticContext=true logLines=7
+P11 PROVENANCE R19-a index NotFound: query=200 portCalls=1 modelRequests=2 sinks=22 statesNoSemanticContext=true logLines=7
+P11 PROVENANCE R19-a index LimitExceeded: query=200 portCalls=1 modelRequests=2 sinks=22 statesNoSemanticContext=true logLines=7
+P11 PROVENANCE R19-a index ConditionFailed: query=200 portCalls=1 modelRequests=2 sinks=22 statesNoSemanticContext=true logLines=7
+P11 PROVENANCE R19-a embedder Transient: query=200 portCalls=1 modelRequests=2 sinks=22 statesNoSemanticContext=true logLines=7
+P11 PROVENANCE R19-a embedder InvalidInput: query=200 portCalls=1 modelRequests=2 sinks=22 statesNoSemanticContext=true logLines=7
+P11 PROVENANCE R19-a embedder Unavailable: query=200 portCalls=1 modelRequests=2 sinks=22 statesNoSemanticContext=true logLines=7
+P11 PROVENANCE R19-c1: query=200 modelRequests=4 tasks=PLAN_QUERY#1,PLAN_QUERY#2,SYNTHESIZE_ANSWER#1,SYNTHESIZE_ANSWER#2 repairHints=PLAN_QUERY: ?.?: MALFORMED_JSON | SYNTHESIZE_ANSWER: ?.?: MALFORMED_JSON
+Test run org.scholarchain.adversarial.p11.P11PortTextHttpSpec started
+org.scholarchain.adversarial.p11.P11PortTextHttpSpec: finished 0.865s
+Test run org.scholarchain.adversarial.p11.P11PortTextHttpSpec finished: 0 failed, 0 ignored, 3 total 0.865s
+[info] Passed: Total 16, Failed 0, Errors 0, Passed 16
+[success] Total time: 10 s, completed Nov 16, 2026, 11:18:48 AM
+GATE_EXIT=0

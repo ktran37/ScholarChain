@@ -1,0 +1,154 @@
+diff -ru -U0 a/modules/services/src/main/scala/org/scholarchain/services/ServiceComposition.scala b/modules/services/src/main/scala/org/scholarchain/services/ServiceComposition.scala
+--- a/modules/services/src/main/scala/org/scholarchain/services/ServiceComposition.scala	2026-11-16 14:38:34
++++ b/modules/services/src/main/scala/org/scholarchain/services/ServiceComposition.scala	2026-11-16 14:42:54
+@@ -156 +156,2 @@
+-    * or RUNNING is then moved to FAILED; in-flight responses get a short grace before the listener
++    * or RUNNING is then moved to FAILED, or to TIMED_OUT when the deadline's TIMED_OUT is already
++    * in force (`QueryService.shutdown`); in-flight responses get a short grace before the listener
+diff -ru -U0 a/modules/services/src/main/scala/org/scholarchain/services/app/QueryService.scala b/modules/services/src/main/scala/org/scholarchain/services/app/QueryService.scala
+--- a/modules/services/src/main/scala/org/scholarchain/services/app/QueryService.scala	2026-11-16 14:38:34
++++ b/modules/services/src/main/scala/org/scholarchain/services/app/QueryService.scala	2026-11-16 14:43:17
+@@ -167,6 +167,10 @@
+-  * (whatever the worker did); every job write the store refuses is decided again later from the
+-  * stored record (`reconcile`, doubling delays up to `reconcileMaxMs`, until the job is terminal or
+-  * expired), never dropped and never retried blind; shutdown moves what is left to FAILED. One rule
+-  * decides the terminal state whatever order the store accepts writes in (`decisions`, Phase 11
+-  * repair 21): the first decision before the deadline, TIMED_OUT at the deadline when nothing has
+-  * landed, and no other decision after it (the worker's late result is dropped).
++  * (whatever the worker did); a refused write of the job's decision in force is decided again later
++  * from the stored record (`reconcile`, doubling delays up to `reconcileMaxMs`, until the job is
++  * terminal or expired), never retried blind; shutdown moves what is left to FAILED, or to
++  * TIMED_OUT when the deadline's TIMED_OUT is already in force. One rule decides the terminal state
++  * whatever order the store accepts writes in (`decisions`, Phase 11 repair 21): before the
++  * deadline the first decision is in force, and it stands only if its write lands before the
++  * deadline; at the deadline TIMED_OUT replaces any decision whose write has not landed (shutdown's
++  * FAILED `NOT_READY` likewise, unless TIMED_OUT is already in force); once one of those two is in
++  * force no other decision is written or reconciled (the worker's late result is dropped). The one
++  * exception: a write already sent to the store when its decision is replaced can still land first.
+@@ -324,3 +328,5 @@
+-    // After a sync timeout it is `keyed` (the TIMED_OUT write is landing or being reconciled, so
+-    // the outcome is almost always TIMED_OUT: R3-3, and R4-2 for the failed read); otherwise
+-    // `pending` (the outcome is unknown and may be the answer, P10-repair-04)
++    // After a sync timeout it is `keyed`: TIMED_OUT is the decision in force (or shutdown's FAILED
++    // NOT_READY, in force first) and no later decision replaces it (repair 21), so the recorded
++    // outcome is that failure unless a write already sent to the store lands first (R3-3, and R4-2
++    // for the failed read); otherwise `pending` (the outcome is unknown and may be the answer,
++    // P10-repair-04)
+@@ -336 +342 @@
+-          Left(keyed(QueryService.stoppingApiError)) // shutdown moves it to FAILED
++          Left(keyed(QueryService.stoppingApiError)) // shutdown writes its decision in force
+@@ -345 +351 @@
+-    // recorded yet (it is reconciled later), false when the job did land terminal (a refused start)
++    // recorded yet (reconciled while in force), false when the job landed terminal (refused start)
+@@ -426,4 +432,6 @@
+-                  // not terminal, or not readable: the TIMED_OUT write is being reconciled, so the
+-                  // recorded outcome is TIMED_OUT (repair 21: no later decision competes with it)
+-                  // and a same-key retry would replay that failure; the message says a retry needs
+-                  // a new key (human decisions R3-3, "Split by case", and round 4, "Fix both now")
++                  // not terminal, or not readable: TIMED_OUT is the decision in force (or
++                  // shutdown's FAILED NOT_READY, in force first) and no later decision replaces it
++                  // (repair 21), so the recorded outcome is that failure unless a write already
++                  // sent to the store lands first (the worker's answer, say), and a same-key retry
++                  // would replay it; the message says a retry needs a new key (human decisions
++                  // R3-3, "Split by case", and round 4, "Fix both now")
+@@ -433,3 +441,4 @@
+-                    // the workflow ended but its job write was refused: the job is reconciled
+-                    // later; a same-key retry then replays the reconciled outcome (which may be
+-                    // the answer), so this response does not say the key is used up
++                    // the workflow ended but its job write was refused: it is reconciled while it
++                    // is the decision in force (the deadline's TIMED_OUT replaces it if it has not
++                    // landed by then); a same-key retry then replays the recorded outcome (which
++                    // may be the answer), so this response does not say the key is used up
+@@ -545 +554,2 @@
+-    *     is: the first one stands, and a later one never replaces it.
++    *     is: the first one stays in force until it lands, is released, or an overriding decision
++    *     replaces it, and a later one never replaces it.
+@@ -548,9 +558,11 @@
+-    * in its own right; only the decision in force is reconciled, and a reconcile loop whose
+-    * decision was replaced stops. So the worker's late result after the deadline, or after shutdown
+-    * interrupted it, is dropped. Before this, each refused decision had its own reconcile loop, and
+-    * the loop that ran first after the store recovered decided the state (the R4-1 full-suite
+-    * failure: the worker's late FAILED `DOWNSTREAM_TIMEOUT` landed after the waiter had answered
+-    * 504 `WORKFLOW_TIMEOUT`). A write already sent to the store when its decision is replaced can
+-    * still land first; the store's conditional put orders it, and the replacing decision then finds
+-    * the job terminal. The entry goes when the job is seen terminal or is gone, or when the
+-    * decision does not apply to the stored record (a later decision may then take its place).
++    * in its own right; only the decision in force is reconciled (shutdown's decisions are not: the
++    * shutdown pass writes each once), and a reconcile loop whose decision was replaced stops. So
++    * the worker's late result after the deadline, or after shutdown interrupted it, is dropped.
++    * Before this, each refused decision had its own reconcile loop, and the loop that ran first
++    * after the store recovered decided the state (the R4-1 full-suite failure: the worker's late
++    * FAILED `DOWNSTREAM_TIMEOUT` landed after the waiter had answered 504 `WORKFLOW_TIMEOUT`). A
++    * write already sent to the store when its decision is replaced can still land first; the
++    * store's conditional put orders it, and the replacing decision then finds the job terminal. The
++    * entry goes when the job is seen terminal or is gone, when the decision does not apply to the
++    * stored record (a later decision may then take its place), or when its reconcile loop gives up
++    * at the job's TTL.
+@@ -574 +586,2 @@
+-    * otherwise that decision's own loop records it.
++    * otherwise the writer of the decision in force records it (that decision's own reconcile loop,
++    * or the shutdown pass for shutdown's decision).
+@@ -674,3 +687,4 @@
+-    * (`NOT_READY`, retryable with a new key). One pass, no reconcile (the process is ending). A
+-    * request that enters `active` after this pass sees `stopping` and settles its own job the same
+-    * way (P10-repair-02, LOW 8).
++    * (`NOT_READY`, retryable with a new key), or to TIMED_OUT when the deadline's TIMED_OUT is
++    * already in force. One pass, no reconcile (the process is ending). A request that enters
++    * `active` after this pass sees `stopping` and settles its own job the same way (P10-repair-02,
++    * LOW 8).
+@@ -679,4 +693,6 @@
+-    * BEFORE the running workflows are interrupted, so an interrupted worker's result (typically
+-    * FAILED `DOWNSTREAM_TIMEOUT`, its graph call cut short) is dropped, and the pass writes it; a
+-    * job whose deadline's TIMED_OUT is in force (still being reconciled) is written TIMED_OUT
+-    * instead.
++    * BEFORE the running workflows are interrupted (`WorkflowRunner.drain`'s `beforeInterrupt`), and
++    * again after the drain for the jobs whose workflows ended within the bound or never started. So
++    * an interrupted worker's result (typically FAILED `DOWNSTREAM_TIMEOUT`, its graph call cut
++    * short) is dropped and the pass writes shutdown's decision; a job whose deadline's TIMED_OUT is
++    * in force (still being reconciled) is written TIMED_OUT instead. As everywhere, a write already
++    * sent to the store before shutdown's decision was made can still land first.
+@@ -707,5 +723,7 @@
+-    * FAILED. Each move is decided from the stored state, so a job that the deadline already timed
+-    * out (or that was cancelled) is left as it is and its late result is dropped. Returns the error
+-    * of a job write the store refused, and whether the job's outcome is still pending (a refused
+-    * terminal write, reconciled later, never dropped) or recorded (a refused start whose FAILED
+-    * move landed).
++    * FAILED. Each move is decided from the stored state, and each terminal move goes through
++    * `settle`, which writes the decision in force (`decisions`): a job that the deadline timed out,
++    * that shutdown decided, or that was cancelled is left to that decision and the worker's late
++    * result is dropped. Returns the error of a job write the store refused, and whether the job's
++    * outcome is still pending (a refused terminal write, reconciled while it is the decision in
++    * force; the deadline's TIMED_OUT replaces it if it has not landed by then) or recorded (a
++    * refused start whose FAILED move landed).
+@@ -907,2 +925,4 @@
+-    * read, whichever timer ended the wait (R3-3, R4-1, R4-2: the recorded outcome is almost always
+-    * TIMED_OUT).
++    * read, whichever timer ended the wait (R3-3, R4-1, R4-2). TIMED_OUT is then the decision in
++    * force (or shutdown's FAILED `NOT_READY`, in force first) and no later decision replaces it
++    * (Phase 11 repair 21), so the recorded outcome is that failure unless a write already sent to
++    * the store lands first.
+diff -ru -U0 a/modules/services/src/main/scala/org/scholarchain/services/app/ServiceSettings.scala b/modules/services/src/main/scala/org/scholarchain/services/app/ServiceSettings.scala
+--- a/modules/services/src/main/scala/org/scholarchain/services/app/ServiceSettings.scala	2026-11-16 14:38:34
++++ b/modules/services/src/main/scala/org/scholarchain/services/app/ServiceSettings.scala	2026-11-16 14:42:54
+@@ -73,2 +73,2 @@
+-  *   first delay before a job state change that the store refused is decided again (doubling, at
+-  *   most `reconcileMaxMs`, until the job is terminal or expired; finding 2)
++  *   first delay before a refused write of a job's decision in force is decided again (doubling, at
++  *   most `reconcileMaxMs`, until the job is terminal or expired; finding 2, Phase 11 repair 21)
+@@ -77 +77,2 @@
+-  *   still QUEUED or RUNNING is moved to FAILED (finding 12)
++  *   still QUEUED or RUNNING is moved to FAILED, or to TIMED_OUT when the deadline's TIMED_OUT is
++  *   already in force (finding 12, Phase 11 repair 21)
+diff -ru -U0 a/modules/services/src/test/scala/org/scholarchain/services/P11Repair21Spec.scala b/modules/services/src/test/scala/org/scholarchain/services/P11Repair21Spec.scala
+--- a/modules/services/src/test/scala/org/scholarchain/services/P11Repair21Spec.scala	2026-11-16 14:38:34
++++ b/modules/services/src/test/scala/org/scholarchain/services/P11Repair21Spec.scala	2026-11-16 14:41:06
+@@ -16,3 +16,6 @@
+-  * the competing writes in. Before the deadline the first terminal decision stands; at the deadline
+-  * TIMED_OUT replaces any decision whose write has not landed (finding 2); after it no other
+-  * decision is written or reconciled (`QueryService.decisions`).
++  * the competing writes in. Before the deadline the first terminal decision is in force, and it
++  * stands only if its write lands before the deadline; at the deadline TIMED_OUT replaces any
++  * decision whose write has not landed (finding 2; shutdown's FAILED NOT_READY likewise, unless
++  * TIMED_OUT is already in force); after it no other decision is written or reconciled
++  * (`QueryService.decisions`). A write already sent to the store when its decision is replaced can
++  * still land first.

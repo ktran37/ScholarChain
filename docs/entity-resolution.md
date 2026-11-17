@@ -5,9 +5,12 @@ yet, so this document states no precision, recall, F1 or accuracy, and nothing h
 below are run counts, not correctness measures. Every statement cites the file it comes from (paths relative to
 the repository root).
 
-Versions described (current, checked against the code on 2026-11-07): resolver `er-resolve/9`
-(`Resolver.CodeVersion`, `run/Resolver.scala:98`), run manifest `resolution-manifest-v2` (`Resolver.ManifestSchema`,
-`run/Resolver.scala:99`), `id-rules/2`, `norm/1`, `features/1`, policies `researcher-identity-policy/2` and
+Versions described (current, checked against the code on 2026-11-07; the resolver version, the run manifest
+line and the canonical-link schema re-checked against the code on 2026-11-15 for Phase 11): resolver `er-resolve/10`
+(`Resolver.CodeVersion`, `run/Resolver.scala:109`; `er-resolve/9` until Phase 11 repair P11-REPAIR-07, section 6a),
+run manifest `resolution-manifest-v2` (`Resolver.ManifestSchema`, `run/Resolver.scala:110`), canonical link
+`canonical-link-v2` (`SchemaVersions.CanonicalLink`, `core/SchemaVersions.scala` lines 72-73, re-read 2026-11-16; `canonical-link-v1`
+stays readable), `id-rules/2`, `norm/1`, `features/1`, policies `researcher-identity-policy/2` and
 `work-policy/2`, evaluation `er-evaluation/5` (`EvaluationTool.Version`, `review/Evaluation.scala:52`),
 `er-candidate-recall/5` (`CandidateRecallTool.Version`, `review/CandidateRecallTool.scala:45`; P5-WO-30 all-source change, module README "Version bumps"),
 `entity-work-grouped-split/6` (`review/Split.scala` line 64, `SplitDesign.Version`), `labeling-batch/1`, `phase4-intake/2`
@@ -16,7 +19,9 @@ Versions described (current, checked against the code on 2026-11-07): resolver `
 (section 10.1). Figures from `er-resolve/3` to `er-resolve/8`, `resolution-manifest-v1`, `er-evaluation/4` and
 earlier, `er-candidate-recall/4` and earlier, `phase4-intake/1`, and `entity-work-grouped-split/5` (still readable, no longer current) and `entity-work-grouped-split/4` and earlier are
 marked SUPERSEDED where they are still quoted; do not use them. The run figures in sections 9 and 9b are for
-`er-resolve/7` unless a sentence says `er-resolve/9`; the `er-resolve/9` replays are in section 11.
+`er-resolve/7` unless a sentence says `er-resolve/9`; the `er-resolve/9` replays are in section 11. No run under the
+current `er-resolve/10` was replayed by `documentation-engineer` (section 6a), so no run figure in this document is an
+`er-resolve/10` figure.
 
 Evidence labels used below:
 
@@ -44,6 +49,13 @@ to 4, the human decisions of 2026-11-06 (`docs/agent-runs/phase-05/run-status.md
 changes", "Round 15 decisions", "Reviewer name rules", "Round 15 changes"). The evaluation tooling was exercised only on
 `TEST-ONLY` synthetic fixtures generated into temporary directories; it has never run on human labels. **No human
 label exists, no metric exists, real-model metrics are NOT RUN, and no recall or quality claim is made.**
+
+The update of 2026-11-15 (Phase 11 work order P11-REPAIR-DOCS-2, `documentation-engineer`) adds `er-resolve/10`,
+`canonical-link-v2` and the cluster rejected-pair flag (review finding P11-R1-12; section 6a, section 9 outputs, the
+canonical-link contract, section 12). Sources: the code in `modules/core` and `modules/entity-resolution`, the
+module README ("Cluster rejected-pair flag"), `docs/agent-runs/phase-11/agent-reports/p11-repair-04-domain-engineer-report.md`,
+`docs/agent-runs/phase-11/agent-reports/p11-repair-07-entity-resolution-engineer-report.md` and
+`docs/agent-runs/phase-11/run-status.md` ("Human decisions in the repair loop"). No sbt command was run for it.
 
 ## 1. Purpose and the two separate tasks
 
@@ -100,7 +112,7 @@ Human decision 1 of 2026-11-07 (FORBID; `docs/agent-runs/phase-05/human-decision
 `modules/entity-resolution/README.md`, "Round 15 decisions", decision 1; `resolve/Pipelines.scala` lines 276-285 (the
 `IdVerdict.AGREE if sameRecordDistinct` branch, `CONFLICT` at line 280, reason at line 283);
 `cluster/Clusterer.scala` line 268 (hard cannot-link `SAME_SOURCE_RECORD_DIFFERENT_POSITIONS`); `run/Resolver.scala`
-line 554 (review kind `SAME_RECORD`).
+line 594 (review kind `SAME_RECORD`; line 554 before P11-REPAIR-07).
 
 - Two distinct author positions of ONE source record are different people, even when they share an exact researcher
   identifier (ORCID, OpenAlex author id or Semantic Scholar author id). An identifier agreement between such a pair is
@@ -109,7 +121,8 @@ line 554 (review kind `SAME_RECORD`).
 - Clustering enforces the same rule: two mentions of one source record are a hard cannot-link, so the clusterer keeps
   them apart and a merge that would join them is refused (section 6, rule (b)).
 - An exact repeated copy of one author mention is a different case. It is one endpoint pair; a second pair with the
-  same endpoints is refused at intake as `DUPLICATE_PAIR` (`run/Intake.scala` line 404; `run/Resolver.scala` line 206).
+  same endpoints is refused at intake as `DUPLICATE_PAIR` (`run/Intake.scala` line 404; `run/Resolver.scala` line 217;
+  line 206 before P11-REPAIR-07).
   **This is de-duplication of a repeated input line. It is NOT the identity rule**: it says nothing about whether two
   distinct positions are one person, and the identity rule above is not a dedup.
 - Version: decisions from `er-resolve/9` carry `er-resolve/9` in their `ruleVersion` string (replayed 2026-11-07, see
@@ -282,8 +295,11 @@ README records these rules as unchanged in `er-resolve/3` to `er-resolve/7`; the
 pair-level, see sections 2a, 5.1 and 9, and the clusterer was not re-read against them here), "Canonical ID stability
 policy", "Review decisions of 2026-11-06"; repair report F2, F3, F9, F10, F11.
 
-Resolver code version is `er-resolve/9` (`run/Resolver.scala`, `CodeVersion`, line 98; version history in the module
-README). `er-resolve/9` was bumped from `er-resolve/8` for the same-record identifier rule (section 2a): the module
+Resolver code version is `er-resolve/10` (`run/Resolver.scala`, `CodeVersion`, line 109; version history in the module
+README). `er-resolve/10` was bumped from `er-resolve/9` in Phase 11 for the cluster rejected-pair flag (section 6a):
+the clusterer and every decision outcome are unchanged, but the link bytes and the manifest counters differ, so the
+run ID and `ruleVersion` differ (`run/Resolver.scala` lines 102-108; the change does not touch `cluster/Clusterer.scala`,
+P11-REPAIR-07 report). The rules in this section therefore apply unchanged under `er-resolve/10`. `er-resolve/9` was bumped from `er-resolve/8` for the same-record identifier rule (section 2a): the module
 README states that a run made with `er-resolve/8` decides those pairs differently. `er-resolve/8` was bumped from
 `er-resolve/7` for the `GUARD_<class>` reason code on held in-band cross-script decisions (round 12, module README
 "Round 12 changes"). `er-resolve/7` was bumped from `er-resolve/6` because persisted bytes and guard behaviour changed (section 5.1);
@@ -334,6 +350,131 @@ under added members. Otherwise it is derived from the smallest member ID and is 
 lower-sorting member joins, and every `cl-v1` link ID of the cluster changes with it. Do not treat such IDs as
 stable across runs; persist member IDs (mention and source-record work IDs) instead. The link provenance
 counter `canonicalBasisExternalId` (1/0) and the manifest key `canonicalIdPolicy` say which applies.
+
+## 6a. Cluster rejected-pair flag (`er-resolve/10`, Phase 11)
+
+Sources: review finding P11-R1-12 (MINOR, `docs/agent-runs/phase-11/reviews/round-01-p11-wo-03-code-reviewer.md`);
+the human decision in `docs/agent-runs/phase-11/run-status.md`, "Human decisions in the repair loop"; the reports
+`docs/agent-runs/phase-11/agent-reports/p11-repair-04-domain-engineer-report.md` (core contract, PART 2) and
+`docs/agent-runs/phase-11/agent-reports/p11-repair-07-entity-resolution-engineer-report.md` (resolver); the module
+README, "Cluster rejected-pair flag"; and the code cited below (code reading, working tree of 2026-11-15, not run by
+`documentation-engineer`).
+
+**Finding.** A cluster is formed transitively through ACCEPTED decisions. The reviewer's input: A~B ACCEPTED, B~C
+ACCEPTED, A~C REJECTED, all by score. Under `er-resolve/9` A and C ended in one cluster, every member got
+`LinkStatus.LINKED`, and the link records carried no uncertainty; only the review queue signalled it (P11-R1-12).
+
+**Human decision.** For P11-R1-12 the human selected "Flag it (Recommended)": entity-resolution-engineer marks the
+links of a cluster that contains a score-rejected pair as uncertain, without changing clustering; domain-engineer
+adds the core field first (`run-status.md`, "Human decisions in the repair loop", recorded there under 2026-11-16).
+
+**Core contract, `canonical-link-v2` (P11-REPAIR-04, domain-engineer).** `CanonicalLink` gains a last parameter
+`uncertainty: Vector[LinkUncertainty] = Vector.empty` (`core/ResolutionModel.scala` line 467), with
+`LinkUncertainty(reason, decisionIds)` (line 90) and the single reason `LinkUncertaintyReason.CLUSTER_CONTAINS_REJECTED_PAIR`
+(lines 67-76). The schema version is `canonical-link-v2`; `canonical-link-v1` stays readable
+(`core/SchemaVersions.scala` lines 67-73, re-read 2026-11-16, an "additive, read-compatible bump"). The contract rules are in the
+canonical-link contract below (section 9).
+
+**What the resolver does (`er-resolve/10`, P11-REPAIR-07).** `Resolver.rejectedInCluster` (`run/Resolver.scala` lines
+418-432) collects, per cluster, the REJECTED decisions whose two endpoints are in that cluster (distinct, ascending).
+Every LINKED link of such a cluster carries one entry `LinkUncertainty(CLUSTER_CONTAINS_REJECTED_PAIR, <those
+decision IDs>)`, the same entry on every link of the cluster, and those IDs are removed from the link's `decisionIds`
+(lines 668-703). The member's other decisions stay in `decisionIds`, including REJECTED decisions with a member
+outside the cluster. SINGLETON, UNRESOLVED and CONFLICTED links are never flagged (lines 685-687). The run fails if the
+number of flagged links differs from the number of members of flagged clusters (lines 732-736).
+
+**Clustering is unchanged.** The clusterer does not split the cluster and no decision outcome changes; the pair stays a
+`CLUSTER_NEGATIVE_EDGE` review item, as before (`run/Resolver.scala` lines 625-628; P11-REPAIR-07 report AFTER).
+
+**Which decision paths can produce the flag** (P11-REPAIR-07 report "DECISION PATHS"; `run/Resolver.scala` lines
+403-417; module README, "Cluster rejected-pair flag"):
+
+| Path | Flag possible? | Why | Evidence |
+|---|---|---|---|
+| `RI-D1`, `RI-D2`, `RI-D4` (hard rules) | No | They are cannot-links (`HardRejectRules`, `run/Resolver.scala` line 403; `RI-D1` is also a same-record refusal), so their pair never shares a cluster (section 6 (b)) | `RI-D2` case tested ("a hard-rule rejection (RI-D2) is a cannot-link") |
+| `EXACT_IDENTIFIER` | No | It never rejects; an identifier disagreement is `CONFLICT` | code reading |
+| Guarded cross-script pair | No | It is UNRESOLVED, not REJECTED (section 5.1) | code reading |
+| PROBABILISTIC rejection, either task | Yes | score at or below the reject threshold | tested |
+| `LLM_ADJUDICATED` rejection (verdict REJECT), either task | Yes | a model verdict is not a cannot-link | code reading only (report RISKS) |
+| WORK `WK-D2` (unrelated titles, `DETERMINISTIC_BIBLIOGRAPHIC` path) | Yes | `WK-D2` is not in `HardRejectRules` | tested ("WORK: a WK-D2 rejection (not a cannot-link) inside a cluster is flagged too") |
+
+**WK-D2 correction.** The finding and the human's wording speak of a score-rejected pair. Not every in-cluster
+rejection is a score rejection: a WORK `WK-D2` rejection is a deterministic rule rejection and is flagged too, because
+the code flags every REJECTED decision inside a cluster, whatever its path (P11-REPAIR-07 report "Correction to the
+work order's premise"). Whether `WK-D2` should become a WORK cannot-link is left to the human (report MANUAL ACTION
+REQUIRED). The module owner also states that a triangle whose three decisions are all PROBABILISTIC is not expected
+under the current hand-set weights (an accept needs a feature mean of about 0.92 or more, a reject about 0.22 or less);
+this is the owner's reasoning, not a measurement. The tested researcher case is A~B by ORCID, B~C PROBABILISTIC
+ACCEPTED, A~C PROBABILISTIC REJECTED.
+
+**Counters and manifest block.** Per task, in `TaskCounters` (`run/Resolver.scala` lines 44-46) and in the manifest
+`counters` (lines 914-916): `clustersWithRejectedPair`, `linksFlaggedRejectedPair` (equal to the members of those
+clusters) and `rejectedDecisionsInCluster`. The manifest block `linkUncertainty` (lines 1065-1075) holds `reason`,
+`linkSchema` (`SchemaVersions.CanonicalLink.current`, so `canonical-link-v2`), `definition` and `counters`.
+
+**Tests and run evidence (AGENT-RAN; the orchestrator read the logs).** `ClusterRejectedPairFlagSpec`
+(`modules/entity-resolution/src/test/scala/org/scholarchain/entityresolution/ClusterRejectedPairFlagSpec.scala`,
+10 tests; the report says 9, the file and the gate log say 10): before the fix "Failed: Total 54, Failed 9, Errors 0,
+Passed 45" (`docs/agent-runs/phase-11/verification/p11-repair-07/before.log` line 140); in the repair gate the spec
+ran 10 with 0 failed (`gate.log` line 365), entityResolution "Passed: Total 692, Failed 0, Errors 0, Passed 691,
+Skipped 1" (line 1088), sparkAnalytics 88/0 (line 1131), the adversarial subset "Passed: Total 717, Failed 0" (line
+1218) and `GATE_EXIT=0` (line 1220). Core contract tests: `CanonicalLinkUncertaintySpec` 11 tests, 0 failed
+(`docs/agent-runs/phase-11/verification/p11-repair-04/gate.log` line 8). `documentation-engineer` ran no sbt command
+for this section.
+
+**Phase 5 item U2.** The Phase 5 draft `docs/agent-runs/phase-05/drafts/human-actions/PREPARED-unresolved-decisions.md`
+(U2, "Bridge-cluster characterization") recommended "flag the cluster for review, rather than changing the
+clustering"; it was left open at the Phase 5 gate (`run-status.md`, P11-R1-12 decision). The human's Phase 11
+decision implements that recommendation for clusters that contain a REJECTED pair. Limit: U2's quoted state has an
+A-C edge that is "guarded UNRESOLVED", not REJECTED, and the flag counts REJECTED decisions only
+(`rejectedInCluster`, `run/Resolver.scala` line 423), so a cluster whose only in-cluster negative edge is UNRESOLVED
+carries no uncertainty entry. Whether U2 is closed is for the human (P11-REPAIR-07 report, MANUAL ACTION REQUIRED).
+
+**Not done (recorded; historical for the downstream part).** At the time of P11-REPAIR-07 this section said:
+"Nothing downstream reads `uncertainty` yet: Spark treats LINKED as certain, and rag and services do not surface it"
+(sources: P11-REPAIR-04 report "FOR SPARK-ENGINEER"; P11-REPAIR-07 report RISKS). The Spark side was routed as P11-REPAIR-09 (`run-status.md`). That
+statement no longer holds for analytics and rag; see "Carried downstream" below. Older reader binaries refuse v2 records (unknown keys are refused),
+so writer and reader must be deployed together (P11-REPAIR-04 report RISKS). Run IDs change for every input
+resolved under `er-resolve/9`; stored `er-resolve/9`, `canonical-link-v1` fixtures stay readable but are historical
+(P11-REPAIR-07 report RISKS). The `code-reviewer` re-review of P11-R1-12 is the next gate; no review verdict on this
+change is recorded here. (Update, P11-REPAIR-DOCS-5, docs review P11-D1-06: that re-review is done. Code review
+round 2 lists R1-12 as "CLOSED ("Flag it", "Carry it through", "Abstain")" with verdict APPROVE with conditions;
+its one new spark item, P11-R2-06 (`researcher-profile/1` now renders a flagged-merge clause and stays at version
+1), is a decision for the human ([round 2 review](agent-runs/phase-11/reviews/round-02-p11-wo-03-code-reviewer.md),
+closure table row R1-12 and finding P11-R2-06).)
+
+**Carried downstream (Phase 11, after P11-REPAIR-09; added 2026-11-16 under P11-REPAIR-DOCS-3).** P11-REPAIR-09
+reported that Spark ignores the flag. The human then answered "Carry it through (Recommended)": domain-engineer adds
+a field to the analytics resolution contract, and spark-engineer sets it so that flagged merges count as uncertain in
+researcher-resolution and researcher-uncertainty (`docs/agent-runs/phase-11/run-status.md`). Since then:
+
+- **Analytics** (P11-REPAIR-10, domain-engineer; P11-REPAIR-12, spark-engineer).
+  - `researcher-resolution-v2` adds `rejectedPairDecisionIds`. A LINKED node whose links carry
+    `CLUSTER_CONTAINS_REJECTED_PAIR` lists the REJECTED decision IDs there and is `isUncertain`. It keeps the status
+    `LINKED` and is not split.
+  - `researcher-uncertainty-v2` adds three flagged-merge fields and counts flagged coauthors in its shares.
+  - Disclosure 3, the known-limitation advice and `researcher-profile/1` name flagged merges.
+  - Details: `docs/graph-analytics.md`, section 16.
+  - Still open: the Neptune researcher node has no flag column, and a flagged WORK link is still merged like any
+    LINKED WORK link (`docs/agent-runs/phase-11/agent-reports/p11-repair-12-spark-engineer-report.md`, RISKS;
+    `modules/spark/README.md`, "Flagged links").
+- **Storage** (P11-REPAIR-11). The loader accepts both versions of both contracts and stores each line verbatim, so
+  the v2 fields reach the DynamoDB items (`docs/storage.md`, section 6.2).
+- **rag** (P11-REPAIR-13). A flagged merge is an uncertain identity: status factor 0.5.
+  - A question that names a flagged merge abstains with the candidates, the reason and the rejected decision IDs,
+    by the human's "Abstain (Recommended)".
+  - A flagged merge listed in an answer is marked "(identity unresolved)".
+  - Evidence facts carry it as `MergeUncertainty` (`rag-evidence-fact-v4`).
+  - Details: `docs/runtime-agents.md`, section 0.
+- **Services.** Not described here. service-engineer's P11-REPAIR-14 regenerated the services golden examples
+  that pin rag outputs (three contract files changed, the other 10 byte-identical;
+  `docs/agent-runs/phase-11/agent-reports/p11-repair-14-service-engineer-report.md`, GOLDEN-EXAMPLE DIFF), after
+  rag-engineer's P11-REPAIR-13 had routed that work
+  (`docs/agent-runs/phase-11/agent-reports/p11-repair-13-rag-engineer-report.md`, BLOCKED-ON OWNER). Details:
+  `docs/rest-api.md`, section 17 (corrected in P11-REPAIR-DOCS-5, docs review P11-D1-04).
+- **Input versions.** None of the recorded runs used `canonical-link-v2` input. The Phase 11 Spark sample run read
+  `canonical-link-v1` links (nothing flagged; 15 LINKED positions not assessed), so a flagged merge downstream is
+  shown on test fixtures only (P11-REPAIR-12 report, VALIDATION RESULTS).
 
 ## 7. H2: CJK name blocking keys and their limits
 
@@ -392,10 +533,10 @@ Run directory `modules/entity-resolution/resolution-output/run-<runId>/` by defa
 | Path | Content |
 |---|---|
 | `decisions/task=T/outcome=O/decisions.jsonl` | core `resolution-decision-v1`, sorted by (leftId, rightId); all 8 task/outcome files always exist |
-| `links/task=T/canonical-links.jsonl` | core `canonical-link-v1`, one per endpoint |
+| `links/task=T/canonical-links.jsonl` | core `canonical-link-v2` (written since `er-resolve/10`; `canonical-link-v1` files stay readable), one per endpoint; a LINKED link may carry `uncertainty` `CLUSTER_CONTAINS_REJECTED_PAIR` (section 6a) |
 | `review/resolution-review-queue.jsonl` | `resolution-review-v1` items (unresolved, conflicts, chain conflicts, evidence disagreements, LLM-decided, size-refused); label fields empty |
 | `invalid/invalid-input.jsonl`, `overflow/overflow-input.jsonl`, `adjudication/adjudications.jsonl` | non-decided input lines with reason codes; LLM calls |
-| `manifest.json` | versions, policy hashes, input sha256, counters, invariants, output sha256, known limits |
+| `manifest.json` | versions, policy hashes, input sha256, counters, invariants, output sha256, known limits; since `er-resolve/10` the `linkUncertainty` block and three flag counters per task (section 6a) |
 
 Decision fields are defined by `ResolutionDecision` in `ResolutionModel.scala` (`decisionId`, `task`,
 `leftId < rightId`, `path`, `outcome`, `score`, `thresholds`, `evidence`, `rulesFired`, `reasonCodes`,
@@ -411,7 +552,10 @@ Exit codes: 0 ok, 1 processing error, 2 usage error. Replay is idempotent: the s
 give the same run directory and byte-identical files; an existing run directory with different content is
 never overwritten.
 
-**Current code, `er-resolve/9` (REPLAYED by `documentation-engineer`, 2026-11-07).** `ResolveCli --out-dir <scratch>`
+**`er-resolve/9` (REPLAYED by `documentation-engineer`, 2026-11-07; the current code until Phase 11, SUPERSEDED as the
+current version by `er-resolve/10`, section 6a).** No `er-resolve/10` run of this queue is recorded: the module owner
+states that clustering and every decision outcome are unchanged by `er-resolve/10` (AGENT-RAN, P11-REPAIR-07 report),
+but the run id, link bytes and manifest hash differ and were not replayed. `ResolveCli --out-dir <scratch>`
 run twice into two fresh scratchpad directories, exit 0 each, `diff -r` of the two output directories identical (15
 files each). Run `run-d5b096f6e1416874d9a46f7484cbf73f`, manifest
 `sha256:fa6bcd870218f22d72638c65fb36d6cda377911613e69acc97742e69f4a282fb`, `manifestSchemaVersion`
@@ -544,7 +688,8 @@ sbt "entityResolution/runMain org.scholarchain.entityresolution.run.ResolveCli \
 identical, 15 files each):** run `run-26f057f378782be96f244eb8f41b891c`, manifest
 `sha256:6bd9b743fb1cf6082ff6e5ecbf40eb3c6d6f9dd589a35a8dc45359c33dab9823`; RESEARCHER_IDENTITY input=95 accepted=1
 rejected=2 unresolved=43 conflict=0 overflow=0 invalid=49; WORK input=38 accepted=0 rejected=0 unresolved=0 conflict=36
-overflow=0 invalid=2; reviewItems=79.
+overflow=0 invalid=2; reviewItems=79. This was the current version until Phase 11; no fixture run under the current
+`er-resolve/10` is recorded (module README, the HISTORICAL paragraph on the fixture run, says the same).
 
 Result under `er-resolve/7` (not re-run; superseded as the current version): run `run-be0dc2aa21e8e8ea2830a16bb2143d2d`, manifest
 `sha256:3a912a40829d2e35ceb13ae1fad172838a5ec5a5425a89af54581a54bbdce061`; RESEARCHER_IDENTITY input=95 accepted=1
@@ -580,7 +725,8 @@ venue name or repository URL (above).
 ### 9c. Run manifest schema and evidence cap (`er-resolve/9`)
 
 **Run manifest (human decision 4, 2026-11-07).** The run manifest schema is `resolution-manifest-v2`
-(`run/Resolver.scala` line 99, `ManifestSchema`; written as `manifestSchemaVersion`, line 857). The reader in
+(`run/Resolver.scala` line 110, `ManifestSchema`; written as `manifestSchemaVersion`, line 925; lines 99 and 857
+before P11-REPAIR-07). The reader in
 `review/Evaluation.scala` (`runManifestShape`, line 156; schema check at lines 174-183), used by `evaluate` and by
 `candidate-recall --run-dir` (`review/CandidateRecallTool.scala` line 354), accepts v2 only. A `resolution-manifest-v1`
 run is REFUSED with a message to re-run `resolve`; it is not migrated.
@@ -605,15 +751,31 @@ default).** There are two different limits. Do not confuse them.
 
 ### Canonical-link contract for Phase 6
 
-`canonical-link-v1` (`ResolutionModel.scala`, `CanonicalLink`): one link per
-`(task, canonicalId, memberId, policyVersion)`; `linkId` is `StableIds.canonicalLinkId(...)`. Fields:
+`canonical-link-v2` (`ResolutionModel.scala`, `CanonicalLink`, lines 423-468; written since `er-resolve/10`;
+`canonical-link-v1` was the contract through `er-resolve/9` and stays readable, `SchemaVersions.scala` lines 67-73, re-read 2026-11-16):
+one link per `(task, canonicalId, memberId, policyVersion)`; `linkId` is `StableIds.canonicalLinkId(...)` and does not
+depend on `uncertainty`. Fields:
 `canonicalId` (researcher ID for the researcher task, work ID for the work task), `memberId` (mention ID or
 work ID), `sourceQualifiedIds` (strictly ascending, at least one), `exactIdentifiers` (raw preserved, only the
 task's namespace), `decisionIds` (strictly ascending; at least one for `LINKED` and `CONFLICTED`),
-`linkStatus`, `policyVersion`, `provenance`. Status semantics: `LINKED` (merged by an accepted decision),
+`linkStatus`, `policyVersion`, `provenance`, and (v2, last field) `uncertainty`. Status semantics: `LINKED` (merged by an accepted decision),
 `SINGLETON` (its own entity), `UNRESOLVED` (kept, not merged or dropped), `CONFLICTED` (an authoritative
 conflict keeps it out of the merge). Phase 6 must treat `UNRESOLVED` and `CONFLICTED` links as not merged and
 must not assume a `LINKED` link is human-verified.
+
+`uncertainty` rules (Phase 11, P11-REPAIR-04; `ResolutionModel.scala` lines 423-454 and `uncertaintyRules`, lines
+502-550, re-read 2026-11-16; P11-REPAIR-DOCS-2 cited lines 481-529, and P11-REPAIR-10 then added two derived methods to `CanonicalLink`): allowed only on a `LINKED` link; reasons distinct and in `LinkUncertaintyReason` declaration order; each
+entry needs a reason and at least one valid, strictly ascending decision ID; no listed decision may also be in
+`decisionIds` (a rejected pair does not support the link); a `canonical-link-v1` record must not carry an
+uncertainty. On the wire the field is always written, `"uncertainty":[]` when empty, last in the JSON; a null field,
+a null entry, an unknown reason or an unknown key is refused (P11-REPAIR-04 report, PART 2). A v1 record reads with
+`uncertainty` empty, which for v1 means NOT ASSESSED; in a v2 record an empty list means assessed, with no
+uncertainty found (`ResolutionModel.scala` lines 429-432). The only reason today is `CLUSTER_CONTAINS_REJECTED_PAIR`
+(section 6a). A consumer must not treat a `LINKED` link with a non-empty `uncertainty` as certain. At P11-REPAIR-04
+the Spark side still did (P11-REPAIR-04 report "FOR SPARK-ENGINEER"; routed as P11-REPAIR-09,
+`docs/agent-runs/phase-11/run-status.md`). That is historical. Since P11-REPAIR-12, Spark carries the flag into
+`researcher-resolution-v2` and `researcher-uncertainty-v2` for researcher identity links (section 6a, "Carried
+downstream").
 
 **Phase 6 must build entities from `CanonicalLink`s, never from `ACCEPTED` decisions** (round-2 finding N9;
 `docs/agent-runs/phase-05/reviews/review-round-2.md`). An `ACCEPTED` pairwise decision can have its two
@@ -631,7 +793,8 @@ matches it. What the code does (current tree):
 
 - Every link is built from one view `v` with `memberId = v.id` and `sourceQualifiedIds = Vector(v.sourceQualified)`
   (`modules/entity-resolution/src/main/scala/org/scholarchain/entityresolution/run/Resolver.scala`, the
-  `CanonicalLink(` call, lines 643-648). So each link has exactly one `sourceQualifiedIds` entry.
+  `CanonicalLink(` call, lines 696-701; lines 643-648 before P11-REPAIR-07). So each link has exactly one
+  `sourceQualifiedIds` entry.
 - RESEARCHER_IDENTITY: a mention view's ID is `MentionIds.mentionId(source, recordId, position)`
   (`model/Views.scala` line 23), which is `StableIds.mentionId(StableIds.workId(source.id, recordId), position - 1)`;
   its `sourceQualified` is `<source id>:<sourceRecordId>#<position>`, with a one-based position (`Views.scala`
@@ -1064,11 +1227,19 @@ Limits (from `modules/entity-resolution/README.md`, the WO-03 report and `review
 - Cross-record bridge (N3, pinned limit; manifest `knownLimits`; `RepairRound2Spec` pins the behaviour): the
   cannot-link between two positions is keyed on the source record. The same work, different positions, in
   different source records can join through a cross-work bridge; no work+position cannot-link is enforced
-  because author positions are not comparable across sources. Work-task `WK-D2` rejects are only
-  `CLUSTER_NEGATIVE_EDGE` review items. Since round 3 a cluster holding two mentions of one work key at
+  because author positions are not comparable across sources. Work-task `WK-D2` rejects are not cannot-links: they
+  are `CLUSTER_NEGATIVE_EDGE` review items and, since `er-resolve/10` (Phase 11, P11-R1-12), they also flag every
+  LINKED link of the cluster with `CLUSTER_CONTAINS_REJECTED_PAIR`; the cluster is still not split (section 6a). Since round 3 a cluster holding two mentions of one work key at
   different positions in different source records raises the review reason `CLUSTER_SAME_WORK_MULTI_POSITION`
   (a review item, not a refusal; the repair record reports none raised on the sample run); the human still
   acknowledges the limit.
+- Transitive merge across a rejected pair (Phase 11 finding P11-R1-12; human decision "Flag it (Recommended)"): such a
+  cluster is flagged on its LINKED links (`CLUSTER_CONTAINS_REJECTED_PAIR`, `canonical-link-v2`), not split (section
+  6a). Limits: at P11-REPAIR-07, nothing downstream read the flag (Spark, rag, services). That is historical: by the
+  human's "Carry it through (Recommended)", analytics (P11-REPAIR-10, -12) and rag (P11-REPAIR-13) now carry it for
+  researcher identity, and services is not described (section 6a, "Carried downstream"). An in-cluster pair that is UNRESOLVED (for
+  example a guarded cross-script pair, the Phase 5 U2 shape) is not flagged; the `LLM_ADJUDICATED` reject path is
+  covered by code reading only (P11-REPAIR-07 report RISKS).
 - Latent DOI limit (R4-6): FIXED by `id-rules/2` (section 2). A record carrying one arXiv-preprint DOI plus one
   publisher DOI is no longer self-inconsistent. Two non-preprint DOIs, or two different preprint DOIs, on one
   record still are.
@@ -1131,6 +1302,11 @@ RI-D2 cross-script treatment (section 5); the cross-script guard scope, option (
 earlier wording SUPERSEDED by that decision); the 60/40 grouped-split design and UNSURE handling (section 10);
 JSON-lines Phase 4 intake for this phase (section 9b). Nothing in this document is approved.
 
+Phase 11 (`docs/agent-runs/phase-11/run-status.md`, "Human decisions in the repair loop"): decided, the transitive
+merge across a score-rejected pair (P11-R1-12) is flagged, not split ("Flag it (Recommended)", section 6a). Open for
+the human (P11-REPAIR-07 report, MANUAL ACTION REQUIRED): whether `WK-D2` should become a WORK cannot-link, and
+whether Phase 5 item U2 is now closed (section 6a, U2 limit).
+
 Open for the human, not decided by this document (surname policy; section 10.1, reviewer names). The rules refuse these words today, and a real surname or given name equal to one of them would be refused: (a) as the whole value: Na, Bard, Opus, Haiku, Human, Model, Name, System, Test, Auto, Entity, Resolution, Claude, Mistral, Bot, Agent, Tool, Gemini, Copilot (sets: `PlaceholderValues` lines 88-109, `ModelFamilies` lines 117-127, `ToolIdentityTokens` lines 52-81, `RoleWords` lines 242-266, `ProjectWords` line 298); (b) as any whole token of the value: Mock, Dummy, Synthetic, Fixture (`FixtureTokens`, `Labels.scala` line 231; token equality, so `Mockingbird` and `Fixturella` are accepted). Whether these stay refused is a policy decision for the human.
 
 ### Acknowledged limitations of the local evaluation (human decisions, 2026-11-06)
@@ -1146,7 +1322,10 @@ the known limits above.
    real gold set; the test-only variant is `private[review]` (Scala visibility, not a build-level separation).
    (This agrees with the limits list above.)
 4. Cross-record bridge review flags (`CLUSTER_SAME_WORK_MULTI_POSITION`, `CLUSTER_CANNOT_LINK:<kind>`,
-   `CLUSTER_NEGATIVE_EDGE`) are review items, not refusals.
+   `CLUSTER_NEGATIVE_EDGE`) are review items, not refusals. (Phase 11 note, not part of the 2026-11-06
+   acknowledgement; wording from the module README's current item 4: since `er-resolve/10`, P11-R1-12, a
+   `CLUSTER_NEGATIVE_EDGE` cluster is also flagged on its links, `uncertainty` `CLUSTER_CONTAINS_REJECTED_PAIR`,
+   section 6a; it is still not split.)
 5. Measured scale limit: 30,000 pairs (60,000 mentions) resolved in 6.2 s on one machine, one run (single measurement quoted from the module README; no raw log file); 100,000
    pairs, 200,000 items and memory are NOT measured.
 6. Phase 6 must consume `CanonicalLink`s (never ACCEPTED decisions: accepted pairs can have endpoints in

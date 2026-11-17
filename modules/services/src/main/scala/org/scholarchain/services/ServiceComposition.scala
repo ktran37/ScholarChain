@@ -153,7 +153,8 @@ final class ServiceRuntime private[services] (
 
   /** Graceful stop (finding 12): `/v1` refuses new work at once (503 `NOT_READY`, readiness false);
     * queued workflows are cancelled and running ones get `shutdownDrainMs`; every job still QUEUED
-    * or RUNNING is then moved to FAILED; in-flight responses get a short grace before the listener
+    * or RUNNING is then moved to FAILED, or to TIMED_OUT when the deadline's TIMED_OUT is already
+    * in force (`QueryService.shutdown`); in-flight responses get a short grace before the listener
     * and connections close; last, the runner's watchdog stops.
     */
   private val stopped = new java.util.concurrent.atomic.AtomicBoolean(false)
@@ -387,7 +388,8 @@ object ServiceComposition {
               "Byte capacity of the in-memory store.",
               store.maxBytes
             )
-          )
+          ),
+        runtime.optionalBreakers
       )
       val services =
         Services(queries, jobs, evidence, explorer, explain, operations, rag.windows, acceptsWork)

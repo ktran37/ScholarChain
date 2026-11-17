@@ -1,5 +1,80 @@
 # Storage adapters and loading (Phase 7, with the Phase 8 vector changes)
 
+**Phase 11 status (P11-REPAIR-06, storage side; uncommitted working tree).** Phase 11 code review finding P11-R1-07
+(MINOR) showed that a Neptune bulk-load submit whose response is lost after Neptune accepted it was retried blindly, so
+the accepted load was never recorded or polled ([p11rv1]). storage-engineer's repair records every submit with an
+unknown outcome in a new ledger step `neptune-submit#<kind>#<nnn>`, moves the Neptune step to `SUBMIT_UNKNOWN`,
+reconciles through a load listing before any retry, lists every attempt in `LoadReport.neptuneSubmitAttempts`, adds
+the backward-compatible port method `GraphBulkLoader.listLoads`, and raises the loader rule version to
+`storage-loader/6` ([p11s06] DESIGN; [model] line 39 at the time). These changes are in sections 5.1, 5.3 (new subsection 5.3.1),
+9.3, 10, 11 and 13.1; the read-only checks are replayed in section 15. Open: the Neptune listing order for loads that are not queued is not confirmed by AWS documentation
+(section 5.3.1). Written by `documentation-engineer` on 2026-11-15 under work order P11-REPAIR-DOCS-2 (prose only, no
+sbt). This document makes no Phase 11 gate claim; the `code-reviewer` re-review of P11-R1-07 is pending ([p11s06]
+NEXT GATE). (Update, P11-REPAIR-DOCS-5, docs review P11-D1-06: code review round 2 then marked P11-R1-07 "CLOSED,
+residual R2-01" and raised P11-R2-01, late acceptance ([p11rv2] closure table and findings). Update,
+P11-REPAIR-DOCS-6: the loader rule version is now `storage-loader/9`, see the next two status paragraphs.)
+
+**Phase 11 status (P11-REPAIR-22, storage side of findings P11-R3-01 and P11-R3-02; uncommitted working tree).**
+Code review round 3 closed P11-R2-01 "with residuals" and found that the late-load scan took loads held only by
+RECONCILED attempt steps for unrecorded ones (P11-R3-01, MINOR), and that a scaladoc said a superseded set's found
+load "is not polled" while the final sweep polls it (P11-R3-02, NIT) ([p11rv3] closure table and findings).
+storage-engineer's P11-REPAIR-22 fixed both and raised the rule version to `storage-loader/9` ([p11s22] RULE
+VERSION; [model] line 60). It also found a related open case, a load accepted directly that can still be mislabelled
+as a late load (its RISKS 2; a human gate item). Details are in section 5.3.1, "Late acceptance". Written by
+`documentation-engineer` on 2026-11-16 under work order P11-REPAIR-DOCS-6 (prose only, no sbt). No gate claim: the
+`code-reviewer` re-review of P11-R3-01 and -02 at `storage-loader/9` is saved as round 4 (2026-11-16): verdict
+APPROVE, no CRITICAL or MAJOR finding, both CLOSED, and RISKS 2 confirmed as P11-R4-01 (MINOR, proposed as a human
+gate item) ([p11rv4] verdict, findings and closure table). **P11-WO-07
+is the run of record for Phase 11:** the orchestrator's full `sbt check` on the final code tree, after code repair
+round 3 including P11-REPAIR-22 (2026-11-16T20:57:55Z to 21:15:59Z, [p11wo07start], [p11wo07end]), ended
+`SBT_CHECK_EXIT=0` ([p11wo07] line 2538) after "Recorded passing gate" (line 2537), with storageApi "Passed: Total
+47, Failed 0" (line 2514), storage "Passed: Total 209, Failed 0" (line 2517) and the adversarial "Passed: Total
+1267, Failed 0" (line 2522); 4,105 tests, 0 failed, over the ten totals at lines 2514 to 2522 and 2530 (module names
+and total in [p11-status] row P11-WO-07). The code-diff sha256 (excluding `docs/` and `README.md`) is
+`776001d6…b6f1` at the start ([p11wo07diff]) and after the run ([p11-status] row P11-WO-07), so no code changed
+during it. P11-WO-05 and P11-WO-06 predate later repairs.
+
+**Phase 11 status (P11-REPAIR-17 and P11-REPAIR-20, storage side of finding P11-R2-01; uncommitted working
+tree).** Code review round 2 found that a load Neptune accepts late, after the reconciliation listing, was never
+recorded or polled and its folder was submitted again, and that a `SUBMIT_UNKNOWN` step of another set hash was
+never reconciled ([p11rv2] P11-R2-01). storage-engineer's P11-REPAIR-17 added a late-acceptance check before each
+submit of a folder and the superseded-set reconciliation (`storage-loader/7`, [p11s17]). test-engineer's R19-b1
+guard then measured a remaining window: a late load whose folder was already resubmitted could still end a run
+COMPLETED and missing from the load report ([p11t19] RISKS 1 and the orchestrator note). P11-REPAIR-20 therefore
+checks every load listing against the open attempts of every folder, adds a final sweep after the pass's last
+submit, polls every late load, and raises the rule version to `storage-loader/8` ([p11s20] DESIGN and VERSION;
+[model] lines 44 to 52, the `/8` note). Details, the exact guarantee and the remaining windows (a) to (c) are in section 5.3.1. Written by
+`documentation-engineer` on 2026-11-16 under work order P11-REPAIR-DOCS-5 (prose only, no sbt). No gate claim:
+the `code-reviewer` re-review of P11-R2-01 at `storage-loader/8` is pending ([p11s20] NEXT GATE), and the only
+full `sbt check` of the Phase 11 tree that passed (P11-WO-05, [p11wo05]) ran before P11-REPAIR-17 to -20; the
+final full run is pending. (Update, P11-REPAIR-DOCS-6: the re-review is done, P11-R2-01 "CLOSED, with residuals"
+([p11rv3] closure table). P11-WO-06, a full `sbt check` after P11-REPAIR-17 to -21, ended `SBT_CHECK_EXIT=0` with
+storage "Passed: Total 207, Failed 0" ([p11wo06] lines 2514 and 2535; storage 207 in [p11-status] row P11-WO-06);
+it ran before P11-REPAIR-22 changed the loader, so it is not the run of record. P11-WO-07, after P11-REPAIR-22, is
+the run of record for Phase 11: `SBT_CHECK_EXIT=0`, storageApi 47, storage 209 and adversarial 1267 passed, 0
+failed ([p11wo07] lines 2538, 2514, 2517 and 2522; 4,105 tests in [p11-status] row P11-WO-07); P11-WO-05 and
+P11-WO-06 predate later repairs.)
+
+**Phase 11 status (P11-REPAIR-11, storage side of finding P11-R1-12; uncommitted working tree).** Two contracts
+gained a v2 under the human's "Carry it through (Recommended)" decision on P11-R1-12 ([p11-status]):
+`researcher-resolution-v2` and `researcher-uncertainty-v2` (P11-REPAIR-10). The loader pinned their v1 names, so it
+refused every fresh Spark run. storage-engineer's repair makes three changes ([p11s11]):
+
+- each loader table now names its core contract, and the loader accepts every version that the contract can read,
+  with no version literal;
+- each JSON line's own version must equal its entry's version;
+- items are unchanged, so the v2 fields are stored verbatim.
+
+Details are in sections 6.2 and 8. Written by `documentation-engineer` on 2026-11-16 under work order
+P11-REPAIR-DOCS-3 (prose only, no sbt). No gate claim.
+
+**Line references re-read (P11-REPAIR-DOCS-4, 2026-11-16).** The uncommitted Phase 11 edits moved some lines of
+`RunLoader.scala` and `Tables.scala`. P11-REPAIR-DOCS-3 reported the drift and left it as written ([p11docs3]
+DISCREPANCIES 2). This pass re-read the cited code. Each corrected reference keeps its old number in brackets: in
+section 5.3.1, `[loader]` 769 to 776 and 885 to 1101, 939 and 1100 (twice); in section 5.5, `[loader]` 409 to 416
+and 417 to 460; in section 6.1, `[tables]` 158 to 173; in section 8, `[loader]` 434 to 443. The `[loader]` lines 37
+to 41 in section 5.5 still hold. No statement changed.
+
 **Phase 8 status (P8-WO-01 and repair 03, storage side).** Phase 8 changed the vector path: the `Embedder` and a new
 `DocumentRenderer` port now live in `storageApi`; embeddings run in manifest-driven batches tracked in the
 RunLedger; embeddings are reused by text hash, model and dimension under `curated/embeddings/`; vector metadata has
@@ -143,6 +218,35 @@ Phase 8 evidence (P8-WO-01, repair 01, P8-WO-03, repairs 03 and 04):
 | [p8v04] | `agent-runs/phase-08/verification/p8-repair-04/sbt-check.log` | **Phase 8 gate run of record**: `sbt -batch check`, `SBT_CHECK_EXIT=0` (line 1556) |
 | [p8r1] | `agent-runs/phase-08/reviews/round-01-p8-wo-05-code-reviewer.md` | P8-WO-05 review round 1 (code and build): APPROVE; findings 1 to 10 are LOW or INFO conditions |
 | [p8r2] | `agent-runs/phase-08/reviews/round-02-p8-wo-05-docs-code-reviewer.md` | P8-WO-05 review round 2 (docs): CHANGES REQUIRED, applied in this revision |
+
+Phase 11 evidence (P11-REPAIR-06):
+
+| Label | File | What it gives |
+|---|---|---|
+| [p11-status] | `agent-runs/phase-11/run-status.md` | Phase 11 run status: P11-REPAIR-06 row; live AWS integration tests not run in Phase 11 |
+| [p11rv1] | `agent-runs/phase-11/reviews/round-01-p11-wo-03-code-reviewer.md` | Phase 11 code review round 1: finding P11-R1-07 (MINOR, storage-engineer), lost submit response |
+| [p11s06] | `agent-runs/phase-11/agent-reports/p11-repair-06-storage-engineer-report.md` | Storage repair P11-REPAIR-06: design, port change, tests, risks; the orchestrator's AWS-docs check of the Neptune listing |
+| [p11b06] | `agent-runs/phase-11/verification/p11-repair-06/before.log` | P11-REPAIR-06 fail-before: "Failed: Total 4, Failed 3, Errors 0, Passed 1" (line 68) |
+| [p11g06] | `agent-runs/phase-11/verification/p11-repair-06/gate.log` | P11-REPAIR-06 repair gate: storageApi 44/0 (line 15), storage 183/0 (line 86), `GATE_EXIT=1` (line 424), only the 15c observation failing |
+| [p11rv2] | `agent-runs/phase-11/reviews/round-02-p11-wo-03-code-reviewer.md` | Phase 11 code review round 2: P11-R1-07 "CLOSED, residual R2-01"; finding P11-R2-01 (MINOR, storage-engineer), late acceptance |
+| [p11s17], [p11b17], [p11a17], [p11g17] | `agent-runs/phase-11/agent-reports/p11-repair-17-storage-engineer-report.md` and `verification/p11-repair-17/` `before.log`, `after-targeted.log`, `gate.log` | Storage repair P11-REPAIR-17 (`storage-loader/7`): late-acceptance check, superseded `SUBMIT_UNKNOWN`; fail-before 21/5 (line 82), after 21/0 (line 22), gate storage 193/0 (line 104) |
+| [p11t19] | `agent-runs/phase-11/agent-reports/p11-repair-19-test-engineer-report.md` | test-engineer P11-REPAIR-19: guard R19-b1 measuring the `/7` window (14 of 18 cases, 19 loads in no report) |
+| [p11s20], [p11b20], [p11a20], [p11s20scan], [p11g20] | `agent-runs/phase-11/agent-reports/p11-repair-20-storage-engineer-report.md` and `verification/p11-repair-20/` `before.log`, `after-targeted.log`, `after-scan.log`, `gate.log` | Storage repair P11-REPAIR-20 (`storage-loader/8`): per-listing scan, final sweep, guarantee, windows (a) to (c); fail-before 28/7 (line 143), after 28/0 (line 63), gate storage 207/0 (line 142) |
+| [p11wo05] | `agent-runs/phase-11/verification/p11-wo-05/sbt-check.plain.log` | P11-WO-05, the first full `sbt check` of the Phase 11 tree that passed (`SBT_CHECK_EXIT=0`, line 2446), before code repair round 2 |
+| [p11rv3] | `agent-runs/phase-11/reviews/round-03-p11-wo-03-code-reviewer.md` | Phase 11 code review round 3: P11-R2-01 "CLOSED, with residuals"; findings P11-R3-01 (MINOR, storage-engineer), P11-R3-02 (NIT); docs findings P11-D2-02 and -03 |
+| [p11s22], [p11b22], [p11a22], [p11g22], [p11gf22], [p11probe22] | `agent-reports/p11-repair-22-storage-engineer-report.md` and `verification/p11-repair-22/` `before-fix.plain.log`, `after-targeted.plain.log`, `gate.plain.log`, `gate-final.plain.log`, `probe-direct-accept.plain.log` (all under `agent-runs/phase-11/`) | Storage repair P11-REPAIR-22 (`storage-loader/9`): the late-scan `known` set from every attempt step; fail-before 2/2 (line 57), after 2/0 (line 21), gate on the final bytes storage 209/0 (line 147); the RISKS 2 probe (line 10) |
+| [p11wo06] | `agent-runs/phase-11/verification/p11-wo-06/sbt-check.plain.log` | P11-WO-06, full `sbt check` after P11-REPAIR-21, before P11-REPAIR-22 (`SBT_CHECK_EXIT=0`, line 2535; storage 207, line 2514) |
+| [p11wo07], [p11wo07start], [p11wo07end], [p11wo07diff] | `agent-runs/phase-11/verification/p11-wo-07/` `sbt-check.plain.log`, `start.txt`, `end.txt`, `code-diff-sha256.txt` | P11-WO-07, the run of record for Phase 11: full `sbt check` after code repair round 3 (`SBT_CHECK_EXIT=0`, line 2538; storageApi 47, line 2514; storage 209, line 2517) |
+| [p11drev1] | `agent-runs/phase-11/reviews/docs-round-01-p11-wo-03-code-reviewer.md` | Phase 11 docs review round 1: findings P11-D1-01 to -10 |
+
+Phase 11 code cited directly (read, not run, by `documentation-engineer`; uncommitted working tree of 2026-11-15):
+[submit] = `modules/storage/src/main/scala/org/scholarchain/storage/load/NeptuneSubmit.scala`; [svclimits] =
+`modules/storage-api/src/main/scala/org/scholarchain/storage/api/ServiceLimits.scala`; [p11spec] =
+`modules/storage/src/test/scala/org/scholarchain/storage/load/NeptuneSubmitOutcomeSpec.scala`; and [graph], [model],
+[loader] and [ledger] as named above and below, at their 2026-11-15 line numbers in section 5.3.1. (Update,
+P11-REPAIR-DOCS-6: every `[loader]`, `[submit]`, `[model]` and `[ledger]` line in section 5.3.1 and in the
+section 15 Phase 11 block was re-read on 2026-11-16 against the tree after P11-REPAIR-22; a changed number keeps
+its old value in brackets.)
 
 Code cited directly (read, not run, by `documentation-engineer`): [graph] =
 `modules/storage-api/src/main/scala/org/scholarchain/storage/api/Graph.scala`; [tables] =
@@ -369,7 +473,7 @@ N3 and README fields "Settings"):
 | Run lease | `leaseSeconds` default 900 (allowed 60 to 86400) | [s03] ASSUMPTIONS 8 |
 | Poll-versus-lease check | settings refused when `statusPollMillis + 5 x retry.maxTotalDelayMillis + 30 s >= leaseSeconds` | [s04] N3; see the round 12 finding 1 condition below |
 | Credential | IAM role (`iamRoleArn`); config key `neptune.loaderRoleArn` | `iamRoleArn` is recommended, access keys are deprecated ([limits]); [01e] |
-| Loader rule version | `storage-loader/5` (Phase 8, P8-WO-01: embedding batches, renderer, embedding reuse, four new metadata keys); was `storage-loader/4` after repair 05 and `storage-loader/3` after repair 04 | [p8s01] "Phase 7 behaviour changed" item 1; [model] lines 17 to 34; [s05] DESIGN; [s04] README fields "Load report" |
+| Loader rule version | `storage-loader/9` (Phase 11, P11-REPAIR-22, finding P11-R3-01: the late-acceptance scan takes the load IDs of every attempt step of the run, RECONCILED ones included, as the run's own; no schema change; section 5.3.1); was `storage-loader/8` after P11-REPAIR-20 (continuation of finding P11-R2-01: every load listing checked against the open attempts of every folder, a final sweep after the pass's last submit, every late load polled, the attempt record's optional `checkedThrough`), `storage-loader/7` after P11-REPAIR-17 (P11-R2-01: late-acceptance check before each submit of a folder, superseded `SUBMIT_UNKNOWN` reconciled against its own folder), `storage-loader/6` after P11-REPAIR-06 (finding P11-R1-07: unknown-outcome Neptune submits recorded and reconciled before any retry, `SUBMIT_UNKNOWN`, `neptune-submit#<kind>#<nnn>`, `neptuneSubmitAttempts`), `storage-loader/5` after Phase 8 (P8-WO-01: embedding batches, renderer, embedding reuse, four new metadata keys), `storage-loader/4` after repair 05 and `storage-loader/3` after repair 04 | [p11s22] RULE VERSION; [p11s20] VERSION; [p11s17] VERSION; [p11s06] DESIGN; [model] lines 17 to 60 [were 17 to 54]; [p8s01] "Phase 7 behaviour changed" item 1; [s05] DESIGN; [s04] README fields "Load report" |
 
 The loader builds its settings from config-v1 (`LoadSettings.fromConfig(cfg, loaderId, clock)`). A missing
 `neptune.loaderRoleArn` is a CONFIGURATION refusal at that key, never a fallback; the role-ARN rule is core's,
@@ -424,6 +528,298 @@ polls", "transient status error" and others), killing mutations A1, B1, B2 ([s03
 Part A: a FAILED Neptune job is modelled as loading nothing (a real one may commit partly; harmless with stable
 IDs), load-status retention is assumed forever, and the conservative RESUME reading is unverified against live
 Neptune ([r11] "Judgments"; [s03] RISKS).
+
+#### 5.3.1 Unknown submit outcome: reconcile before retry (Phase 11, `storage-loader/6` to `storage-loader/9`)
+
+This subsection first describes `storage-loader/6` (P11-REPAIR-06), as written on 2026-11-15 and re-read by
+P11-REPAIR-DOCS-4 on 2026-11-16. P11-REPAIR-17 (`storage-loader/7`), P11-REPAIR-20 (`storage-loader/8`) and
+P11-REPAIR-22 (`storage-loader/9`) then changed what happens after a NOT_ACCEPTED result and on every later
+listing; that is in "Late acceptance" at the end of this subsection. Those repairs also moved code lines.
+P11-REPAIR-DOCS-6 re-read every `[loader]`, `[submit]`, `[ledger]` and `[model]` line of this subsection on
+2026-11-16 against the tree after P11-REPAIR-22. In the `/6` part a changed number keeps the P11-REPAIR-DOCS-4
+number in brackets (`DOCS-4:`); where the code that did a `/6` step has since moved into a later function, the
+current function is named.
+
+Finding P11-R1-07 (MINOR, storage-engineer): `RunLoader` retried a transient submit error, but the Neptune loader API
+takes no client token. When the submit response was lost after Neptune accepted the job, the same folder was
+submitted twice with mode NEW, and the first accepted load ID was never recorded in the RunLedger or the load report
+and never polled (observed submits=3, folders=2, unreportedAcceptedLoads=1). The final graph state was not affected;
+provenance missed a Neptune load ([p11rv1] P11-R1-07).
+
+Repair P11-REPAIR-06 chose option (a), reconcile before any retry, with every unknown attempt recorded ([p11s06]
+DESIGN). What the loader does now ([loader] `attemptStepsOf`, lines 749 to 766, and `neptuneSet`, lines 945 to
+1456 [DOCS-4: 769 to 776 and 885 to 1101]; [submit]; [ledger] lines 62 to 64, 423 to 452 [DOCS-4: 423 to 448]):
+
+- **Listing before every submit.** Before each submit the loader takes one load listing of at most
+  `ServiceLimits.NeptuneLoadListMax` = 100 IDs (`SubmitReconcile.listing`; since `storage-loader/7` the call is in
+  `lateCheck`, [loader] line 1114 [DOCS-4: 939]; [svclimits] line 99).
+- **Unknown outcome.** A transient error from `submit` means the outcome is unknown: Neptune may have accepted the job.
+  It is never retried blindly. The attempt is written to its own ledger step `neptune-submit#<kind>#<nnn>`
+  (`RunLedger.neptuneSubmitStep`, [ledger] line 452 [DOCS-4: 448]; numbered from 1 per kind, at most 999 steps,
+  `MaxSubmitAttemptSteps`, line 451 [DOCS-4: 447]). The step's `detail` is a `SubmitAttemptRecord` JSON: the attempt,
+  the request as sent and the listing taken before the submit ([submit] lines 65 to 81 [DOCS-4: 60 to 68]; since
+  `/8` also the optional `checkedThrough`). The Neptune step moves to `SUBMIT_UNKNOWN` (`RunLedger.SubmitUnknown`,
+  [ledger] line 432 [DOCS-4: 428]) and keeps its earlier load ID, if any.
+- **Reconcile.** `SubmitReconcile.reconcile` ([submit] lines 126 to 201, with `check` and `decide` [DOCS-4: 75 to
+  157]; called from `resolve`, [loader] lines 1053 to 1086) takes one listing after the failed submit. The
+  loads newer than the submit are the IDs before the first one already known to the ledger for that folder or present
+  in the "before" listing; each is attributed by `status(...).source`. Its three results:
+
+| Result | When | Recorded as | What happens next |
+|---|---|---|---|
+| Found | one or more newer loads have the folder as source | attempt step `RECONCILED` with the load ID | the accepted ID(s) are recorded, reported and polled like a returned ID |
+| NotAccepted | no newer load is from the folder, and the listing provably reaches back past the submit: it is shorter than the limit (the whole history), or it holds a known or "before" ID | attempt step `NOT_ACCEPTED` | the folder is submitted again after the same backoff and within the same attempt limit |
+| Unresolved | the listing failed or is unsupported, or a newer load's status fails or carries no source, or a full listing does not reach back to the submit | the step stays `SUBMIT_UNKNOWN` | the set becomes FAILED and the run PARTIAL; the folder is not submitted again; the next pass reconciles the stored attempt, with its stored "before" listing, before it submits anything for the folder ([loader] line 1442 [DOCS-4: 1100]) |
+
+- **Load report.** `LoadReport.neptuneSubmitAttempts` ([model] line 377 [DOCS-4: 356]) lists every submit attempt of
+  the pass, and every earlier unknown-outcome attempt the pass reconciled, with outcome `ACCEPTED`, `REFUSED`,
+  `UNKNOWN`, `RECONCILED` or `NOT_ACCEPTED` ([submit] lines 6 to 23 [DOCS-4: 6 to 18]). An accepted ID is added to `neptuneLoadIds` even if
+  recording it in the ledger fails ([p11s06] DESIGN). A load report stored before `storage-loader/6` (no
+  `neptuneSubmitAttempts`) still reads ([p11spec] test "a load report stored before storage-loader/6 ... still reads").
+- **Port change in `storageApi`, backward compatible.** `GraphBulkLoader.listLoads(limit)` ([graph] lines 166 to 174)
+  returns load IDs most recent first, queued jobs included; its default returns a permanent `Invalid`, so existing
+  implementations compile unchanged. `GraphLoadStatus.source: Option[String] = None` ([graph] lines 135 to 146) carries
+  the job's source folder (Neptune `overallStatus.fullUri`). rag and services do not use `GraphBulkLoader` ([p11s06]
+  STORAGEAPI PORT CHANGE).
+- **Unchanged** ([p11s06] DESIGN): the ledger on the normal path, resume, RESUME after FAILED, polling, leases and
+  content binding; the 168 storage tests that existed before the repair pass without edits.
+
+Tests and run evidence (AGENT-RAN; the orchestrator read the gate log, [p11s06]): `NeptuneSubmitOutcomeSpec` ([p11spec])
+ran 15 tests with 0 failed ([p11g06] line 20; the report's FILES CREATED says 14). Before the fix, the 4 tests that use
+the old API gave "Failed: Total 4, Failed 3, Errors 0, Passed 1" ([p11b06] line 68): a lost response gave 3 submits
+(the nodes folder twice) and COMPLETED. After: 2 submits, one per folder. The 15c mirror line reads "P11-REPAIR-06
+15c-mirror: submits=2 folders=2 maxSubmitsPerFolder=1 loadIdsReported=2 unreportedAcceptedLoads=0" ([p11g06] line 17).
+Repair gate: storageApi "Passed: Total 44, Failed 0" (line 15), storage "Passed: Total 183, Failed 0" (line 86), rag
+279/0 (line 267), services 136/0 (line 314); adversarial "Failed: Total 120, Failed 1, Errors 0, Passed 119" (line
+419), the one failure being the observation test P11FaultSpec P11-15c, whose fault wrapper does not forward
+`listLoads` (routed to test-engineer); `GATE_EXIT=1` (line 424). A full `sbt check` was not run by storage-engineer
+([p11s06] TEST RESULTS).
+
+**Open item: Neptune listing order (not confirmed).** The reconcile rule relies on `listLoads` listing most recent
+first ([submit] lines 90 to 98 [DOCS-4: 77 to 85]). storage-engineer wrote the Neptune behaviour from memory ([p11s06] ASSUMPTIONS 1):
+[svclimits] lines 94 to 98 mark the listing limit as not captured through the aws-docs server and to be verified
+before the live adapter is written, and the port doc ([graph] lines 166 to 172) states the order without a source. The orchestrator checked it against AWS documentation (aws-docs
+MCP, read as recorded in [p11s06]; https://docs.aws.amazon.com/neptune/latest/userguide/load-api-reference-status-requests.html
+and https://docs.aws.amazon.com/neptune/latest/userguide/load-api-reference-status-examples.html):
+
+| Premise | Result of the check |
+|---|---|
+| `limit` is 1 to 100, default 100 | CONFIRMED |
+| `overallStatus.fullUri` carries the load's source URI | CONFIRMED (example response) |
+| queued (`LOAD_IN_QUEUE`) load IDs come first, sorted from most recent to earliest | CONFIRMED, for queued loads only |
+| order of the load IDs that are not queued | NOT CONFIRMED: not stated on these pages |
+
+So the "most recent first" premise rests on documentation only for queued loads. This stays open for the live adapter
+(Phase 12 or later) ([p11s06] orchestrator check; [p11-status] P11-REPAIR-06 row). `documentation-engineer` did not
+read these pages for this pass.
+
+Residual risks ([p11s06] RISKS, BLOCKED-ON EVIDENCE):
+
+- Any loader that cannot list leaves an unknown-outcome submit unresolved: the run stays PARTIAL and the folder is
+  not resubmitted until a listing-capable loader reconciles it or a human acts. (Corrected in P11-REPAIR-DOCS-5,
+  docs review P11-D1-03, [p11drev1]: this bullet used to say "including every current test wrapper". Since test-engineer's
+  P11-REPAIR-08 the adversarial wrapper `LossyBulkLoader(inner, listing)` forwards `listLoads` when `listing` is
+  true ([p11fault] lines 130 to 148): P11-15c uses it and asserts COMPLETED, two submits, one per folder, and no
+  accepted load missing from the report (lines 153 to 183); P11-15c' uses `listing = false` and asserts PARTIAL
+  and one submit (lines 185 to 213). In P11-WO-05 `P11FaultSpec` finished "0 failed, 0 ignored, 14 total"
+  ([p11wo05] line 1660).)
+- One extra `listLoads` call before every submit.
+- Not covered: a crash after Neptune accepts but before the ledger records (the existing crash bullet above).
+- A `SUBMIT_UNKNOWN` step whose set hash differs from the current set is not reconciled; its attempt stays recorded
+  ([loader] line 1442 [DOCS-4: 1100] checks `e.contentHash == set.setHash`). (`storage-loader/6` only: from
+  `storage-loader/7` such a step is reconciled against its own folder first; see "Late acceptance" below.)
+- No bounded load test against a real environment: no live adapter, no approved environment, no AWS call.
+- Manual action, only if a live run stays unresolved: a human checks the Neptune loads for the folder named in the
+  `neptune-submit#...` step (`incident-responder` with human approval) ([p11s06] MANUAL ACTION REQUIRED).
+
+**Late acceptance (`storage-loader/7` to `storage-loader/9`; findings P11-R2-01 and P11-R3-01).** Added by
+P11-REPAIR-DOCS-5 on 2026-11-16 from the saved reports [p11s17] and [p11s20] and their logs; P11-REPAIR-DOCS-6 added
+`storage-loader/9` from [p11s22] and its logs and re-read every code line on 2026-11-16 after P11-REPAIR-22 (a
+changed number keeps its P11-REPAIR-DOCS-5 value in brackets, `DOCS-5:`).
+
+Finding P11-R2-01 (MINOR, storage-engineer; code review round 2): a submit times out on the client while the
+request is still in flight, and Neptune registers the load a moment later. The reconciliation listing does not show
+it yet, so the result is `NotAccepted`, and the folder is submitted again; the first accepted load is never recorded
+in the RunLedger or the load report and never polled. Second part: a `SUBMIT_UNKNOWN` step whose set hash differs
+was never reconciled ([p11rv2] P11-R2-01).
+
+`storage-loader/7` (P11-REPAIR-17, [p11s17] PART 1 DESIGN, PART 2 DESIGN, VERSION):
+
+- **Late-acceptance check before a submit.** If the folder has a NOT_ACCEPTED attempt, its newest one is reconciled
+  again on a fresh listing. A load found is recorded in that attempt step (RECONCILED, "accepted late: ..."),
+  reported, adopted as the Neptune step's load ID and polled; the folder is not submitted. A check that cannot
+  decide submits nothing: the set is FAILED and the run PARTIAL. Nothing found: the submit goes ahead, with the
+  check's listing stored as that attempt's `listedBefore`.
+- **Superseded `SUBMIT_UNKNOWN`.** A `SUBMIT_UNKNOWN` Neptune step of another set hash is reconciled against its own
+  folder, `listedBefore` and set hash first (`supersededUnknown`, [loader] line 1342, dispatched at line 1444
+  [DOCS-5: 1322 and 1424]). Found:
+  RECONCILED with the old hash, the IDs reported, and the current set submitted NEW. NOT_ACCEPTED or already
+  RECONCILED: the current set submitted NEW. Unresolved or unreadable: nothing submitted, the set FAILED, the run
+  PARTIAL, and the Neptune step keeps `SUBMIT_UNKNOWN` with the old hash so the next pass retries.
+- Evidence: `NeptuneLateAcceptanceSpec` (6 tests) and `NeptuneSubmitOutcomeSpec` before the fix "Failed: Total 21,
+  Failed 5, Errors 0, Passed 16" ([p11b17] line 82), after "Passed: Total 21, Failed 0" ([p11a17] line 22); repair
+  gate storageApi 47/0 (line 18) and storage "Passed: Total 193, Failed 0" ([p11g17] line 104). No schema change.
+- test-engineer's R19-b1 guard (`P11LateAcceptanceSpec`, the real `RunLoader`, 18 cases) then measured the window
+  `/7` left: from `after` = 2 on, the late load registers after the resubmit, and the run still reaches COMPLETED
+  with a duplicate nodes load that is in no load report, in 14 of 18 cases, 19 such loads ([p11t19] RISKS 1). The
+  orchestrator routed that to storage-engineer as P11-REPAIR-20 ([p11t19] orchestrator note).
+
+`storage-loader/8` (P11-REPAIR-20, [p11s20] DESIGN, VERSION; [model] lines 44 to 52, the `/8` history note):
+
+1. **One listing checked against every watched attempt.** `SubmitReconcile.scan` ([submit] line 242 [DOCS-5: 241];
+   `Watched` at line 213) checks one listing against every watched attempt. An attempt's window is the part of the
+   listing before its first anchor; the anchors are its `listedBefore` plus its `checkedThrough`. A load the run
+   already knows (any folder) is skipped and does not end the window. Under `/8` "known" meant the IDs noted in the
+   pass (the Neptune steps' load IDs as read at the start of the Neptune phase, and every ID accepted or adopted
+   since) and the IDs of the open attempt steps only; `/9` widens it to every attempt step (below; [loader] lines
+   786 to 792 and 830 to 837). Each other load's status is read once, and a load whose source is
+   the attempt's folder is a late acceptance. Found loads of one folder are shared newest first, one per attempt
+   whose window holds them, with the extras going to the newest such attempt. None found: NotAccepted if the
+   listing is shorter than 100 or holds an anchor, else Unresolved. A status failure in a folder's window makes every
+   attempt of that folder Unresolved. The scan takes no listing of its own and makes at most 100 status calls, each
+   retried.
+2. **Before any submit** (`lateCheck`, [loader] line 1103 [DOCS-5: 1093]). One listing is scanned against every
+   open (UNKNOWN or NOT_ACCEPTED) attempt of the run: both kinds, every set hash, superseded folders included. Every
+   load found is recorded (RECONCILED, "accepted late: found in the load listing taken before the submit of
+   <folder>", [loader] lines 876 and 1131 [DOCS-5: 868 and 1115]) and added to the current set's reported attempts
+   and load IDs. A load found for the folder
+   being submitted is adopted (the newest that is not FAILED) and the submit is skipped. The submit stops (set
+   FAILED, run PARTIAL) when a NOT_ACCEPTED attempt of that folder cannot be decided, an open step is unreadable,
+   or the ledger fails. Undecided attempts of other folders do not stop it; the final sweep decides them.
+3. **Final sweep** (`lateSweep`, [loader] line 1589, called after the sets at line 1735 [DOCS-5: 1569 and 1709]).
+   It reads only, unless open attempts exist; then it renews the leases and takes one listing. Loads found are
+   recorded ("... found in the final load listing of the pass"). Each NOT_ACCEPTED attempt that the listing decided
+   gets that listing as its `checkedThrough` ([submit] line 80; `LateWatch.checked`, [loader] line 910 [DOCS-5:
+   902]). A failed listing, or an Unresolved NOT_ACCEPTED attempt, makes the run failure "Neptune late-acceptance
+   sweep: ..." ([loader] line 1591 [DOCS-5: 1571]), so the run is PARTIAL.
+4. **Polling of late loads.** Every late load that is not a set's load of record is polled up to `statusPolls`
+   times (`pollLate`, [loader] line 1658 [DOCS-5: 1632]; the sweep polls every RECONCILED attempt step's load
+   that is not a set's load of record, superseded sets included, lines 1643 to 1650); its end state is added to the
+   attempt detail and its ID to
+   `neptuneLoadIds`. A late load still queued or running, or whose status read fails, keeps the run PARTIAL, and it
+   is polled again next pass. **A FAILED late load is reported and does not block COMPLETED** (it is never a set's
+   load of record, and blocking would leave a run stuck PARTIAL). This is a design choice that the human has not
+   yet decided ([p11s20] ASSUMPTIONS 2 and MANUAL ACTION REQUIRED, "optionally decide ASSUMPTIONS 2"; open item). An
+   UNKNOWN attempt is recorded only when its load shows: its set is already FAILED, and the next pass adopts the load
+   through `resumeUnknown` ([loader] line 1287 [DOCS-5: 1270]).
+5. **The COMPLETED condition.** A run is COMPLETED only if the final listing of that pass reached back past the
+   anchors of every NOT_ACCEPTED attempt (or held the whole history) and showed no unrecorded load of its folder
+   ([p11s20] EXACT GUARANTEE).
+6. **Schema.** The attempt record (the ledger step detail) gains the optional `checkedThrough` (null when `None`;
+   older records read as `None`, tested). No load-report field is added ([p11s20] VERSION).
+
+The exact guarantee, quoted from [p11s20] EXACT GUARANTEE (`storage-loader/8`): "within a pass, every listing taken
+after an unknown-outcome submit is checked (the reconciliation listing, the listing before every submit of any
+folder, the final listing after the last submit). A late load (a load of folder F, newer than an open attempt of
+F's anchors, not yet recorded) is recorded in an attempt step of F (RECONCILED, "accepted late"), reported in
+neptuneLoadIds and neptuneSubmitAttempts of that pass, and polled until Neptune reports COMPLETED or FAILED; until
+then the run is PARTIAL. Found before a submit of F, it is adopted instead of the submit, unless Neptune already
+reports it FAILED. A run is COMPLETED only if the final listing of that pass reached back past the anchors of every
+NOT_ACCEPTED attempt (or held the whole history) and showed no unrecorded load of its folder."
+
+**Difference between the report and the code (docs review P11-D2-02, [p11rv3]).** The quoted guarantee lists "the
+reconciliation listing" among the listings that are checked. In the code that listing is checked only against the
+attempt's own folder: `resolve` calls `SubmitReconcile.reconcile` for the one attempt being reconciled ([loader]
+lines 1053 to 1086; [submit] lines 126 to 201), and it is not `scan`ned against the open attempts of other
+folders. Only the listing taken before a submit (`lateCheck`) and the final listing (`lateSweep`) are scanned
+against every open attempt. The code's own scaladoc says exactly that ([loader] lines 967 to 971, which the review
+cites as 959 to 963, before P11-REPAIR-22 moved them). The code is described here. The review finds "no practical
+effect below 100 loads between listings" ([p11rv3] P11-D2-02).
+
+The remaining windows, quoted from [p11s20] REMAINING WINDOW:
+
+- (a) "a load Neptune registers after the final listing of the pass that completes the run: in no report, never
+  polled (a bounded quiet-period wait before the final listing would narrow it; needs a settings change and a Phase
+  12 measurement of real registration delay)."
+- (b) "a load registering between a listing and the submit right after it: that submit still goes ahead (a
+  duplicate), but the load is found by the next listing or the final sweep."
+- (c) "every rule assumes Neptune lists loads most recent first (Phase 12 live check)."
+
+Evidence (AGENT-RAN; [p11s20] TESTS and TEST RESULTS):
+
+- Before the fix (the unchanged `/7` loader with the new `NeptuneLateSweepSpec` and the two existing specs): "Failed:
+  Total 28, Failed 7, Errors 0, Passed 21" ([p11b20] line 143), grid "cases=26 bad=2" (line 38). After: "Passed:
+  Total 28, Failed 0" ([p11a20] line 63), grid "cases=26 bad=0 casesWithLoadAfterFinalListing=18" (line 47).
+  `LateScanSpec` (7 tests, added after the fix): "Passed: Total 7, Failed 0" ([p11s20scan] line 15).
+- Repair gate ([p11g20]): storageApi "Passed: Total 47, Failed 0" (line 18), storage "Passed: Total 207, Failed 0"
+  (line 142), adversarial p11.* and storage.* "Passed: Total 148, Failed 0" (line 258). The first gate attempt
+  failed on `DynamoLoadSpec` (216 mutations instead of 214, because the sweep renewed both leases every pass); the
+  sweep was changed to renew only with open attempts or per poll, and that log is kept as `gate-attempt1.log`
+  ([p11s20] COMMANDS RUN). A full `sbt check` was not run by storage-engineer.
+- R19-b1 on `/8`: "cases=18 casesInResidualWindow=14 residualLoadsInNoReport=13 violations=0" ([p11g20] line
+  228), against 19 such loads on `/7`; all 18 provenance lines show `unreportedLateLoads=0` (orchestrator check in
+  [p11s20]). The report states that all 13 remaining loads register after the final listing, window (a), and equal
+  `inFlightAtEnd` exactly ([p11s20] BEFORE/AFTER ON R19-b1).
+
+Costs and risks ([p11s20] VALIDATION RESULTS, RISKS): runs without attempt steps make no extra writes; each sweep
+adds 2 ledger reads, and each pre-submit check 1; with open attempts each sweep adds 1 listing, at most 100 status
+calls, at most one ledger write per open NOT_ACCEPTED attempt, and at most `statusPolls` polls per late load per
+pass. Risks: windows (a) to (c); NOT_ACCEPTED attempts are never closed (bounded by passes and 999 steps per kind);
+an unreadable open attempt step of any folder stops every submit of the pass. P11-REPAIR-17 RISKS 2 and 3 (only the
+newest late load polled; a superseded set's found load not polled) are closed, because the sweep polls every late
+load. The `/8` mislabelling risk that [p11s20] RISKS 2 stated ("no longer any step's load ID") is replaced by the
+two cases below (docs review P11-D2-03, [p11rv3]; [p11s22] RISKS 1 and 2). The comment difference that this
+paragraph recorded for `/8` is closed: since P11-REPAIR-22 the `supersededUnknown` scaladoc says that the final
+sweep polls a superseded set's found load ([loader] lines 1331 to 1335 [DOCS-5: line 1315]), as the sweep does
+([loader] lines 1643 to 1650 [DOCS-5: 1617 to 1624]; finding P11-R3-02, [p11rv3]).
+
+`storage-loader/9` (P11-REPAIR-22, findings P11-R3-01 and P11-R3-02; [p11s22] VALIDATION RESULTS, RULE VERSION;
+[model] lines 52 to 60):
+
+- **Finding P11-R3-01 (MINOR, storage-engineer; code review round 3).** Under `/8` the scan built its "known" set
+  from the open attempt steps only, so a load held only by a RECONCILED attempt step was taken for an unrecorded one
+  once no Neptune step held it (the set superseded, or the load FAILED and replaced by a RESUME load). Failure input:
+  folder F has attempt #1 NOT_ACCEPTED and attempt #2 RECONCILED with load L; the final sweep of a pass sets no
+  `checkedThrough` on #1; the Neptune step stops holding L. In the next pass L lies in #1's window, so #1 is also
+  recorded RECONCILED "accepted late" with L ([p11rv3] P11-R3-01).
+- **Fix.** `LateWatch.scan` now takes `all`, every attempt step of the run as `attempts()` reads it, RECONCILED ones
+  included, and passes `known(all) ++ alsoKnown` to `SubmitReconcile.scan` ([loader] lines 830 to 866; `attempts`,
+  lines 801 to 812). Both callers pass it: `lateCheck` ([loader] lines 1108 to 1110 and 1126 to 1128) and
+  `lateSweep` ([loader] lines 1600 to 1618). `SubmitReconcile.scan` says where `known` comes from ([submit] lines
+  224 to 227). The `neptuneSet` guarantee now names what counts as recorded: "held by a Neptune step at the start
+  of the pass, accepted or adopted in the pass, or held by ANY attempt step of the run, RECONCILED ones included"
+  ([loader] lines 973 to 977). No schema change; no report field is added; no ledger read or write is added
+  ([p11s22] VALIDATION RESULTS; [model] lines 52 to 59).
+- **Rule version.** `storage-loader/9`: the same input now gives other ledger statuses, load IDs and report
+  attempts, so evidence produced under `/8` (P11-REPAIR-20, P11-WO-06) stays distinguishable ([p11s22] RULE
+  VERSION; [model] line 60). The `/8` history note is kept ([model] lines 44 to 52).
+- **Finding P11-R3-02 (NIT).** The `supersededUnknown` scaladoc is corrected (above).
+- **Tests and evidence (AGENT-RAN).** New `LateKnownLoadSpec`, 2 tests: the final sweep, and the pre-submit check of
+  a RESUME. Before the fix: "Failed: Total 2, Failed 2, Errors 0, Passed 0" ([p11b22] line 57), both at
+  `assertEquals(claimedTwice(f), Map.empty)` with `load-0001` claimed by `neptune-submit#nodes#001` and `#002`, and
+  provenance `rule=storage-loader/8 ... loadsClaimedTwice=1` (lines 8 and 9). After: "Passed: Total 2, Failed 0"
+  ([p11a22] line 21), `rule=storage-loader/9 ... loadsClaimedTwice=0` (lines 16 and 17). The rule-version
+  assertions of `LateScanSpec`, `NeptuneLateAcceptanceSpec`, `NeptuneLateSweepSpec` and `NeptuneSubmitOutcomeSpec`
+  moved from `/8` to `/9` ([p11s22] FILES MODIFIED). Gate on the final bytes ([p11gf22]): storageApi "Passed:
+  Total 47, Failed 0" (line 18), storage "Passed: Total 209, Failed 0" (line 147; 207 plus the 2 new tests), the
+  grid "cases=26 bad=0" (line 84), R19-b1 "cases=18 casesInResidualWindow=14 residualLoadsInNoReport=13
+  violations=0" (line 233), adversarial p11.* and storage.* "Passed: Total 148, Failed 0" (line 263) and
+  `GATE_EXIT=0` (line 265). An earlier gate on the same change, before a temporary probe test was run and removed,
+  also ended `GATE_EXIT=0` ([p11g22] line 266). A full `sbt check` was not run by storage-engineer ([p11s22] TEST
+  RESULTS).
+- **Risk 1, fixed in `/9`** ([p11s22] RISKS 1, which corrects [p11s20] RISKS 2): before `/9` the scan ignored
+  loads held by RECONCILED attempt steps once no Neptune step held them. Impact: one load claimed by two attempt
+  steps, reported and polled again; the older attempt wrongly closed RECONCILED, so its real later registration
+  would go unwatched; in the pre-submit check of a RESUME after the load of record FAILED, a non-FAILED (for
+  example COMPLETED) late load held only by a RECONCILED step could be adopted instead of the submit. It needed a
+  failed or skipped final sweep, a crash or a lost lease, and a superseded set or a replaced FAILED load.
+- **Risk 2, open under `/9`** ([p11s22] RISKS 2, a new MINOR finding from a probe, [p11probe22] line 10): the same
+  mislabel for a load the run accepted DIRECTLY (the submit returned the ID, so no attempt step held it) once the
+  Neptune step stops holding it (the load FAILED and was resubmitted with RESUME, or the set was superseded). In
+  the probe, nodes attempt #1 is NOT_ACCEPTED, attempt 2 returns `load-0001`, `load-0001` FAILED, a RESUME gives
+  `load-0002`, and the final listing of pass 1 is unavailable; in pass 2 `neptune-submit#nodes#001` becomes
+  RECONCILED with `load-0001`, "accepted late: found in the final load listing of the pass: load-0001; polled:
+  Neptune FAILED". It needs no lost reply, so it is more likely than the R3-01 case. Impact: a wrong attribution of
+  `load-0001`, one extra poll, and attempt #1 closed early, so its real late registration would go unwatched. By
+  code reading no wrong adoption is possible (such a load is FAILED, or belongs to a superseded folder that is not
+  submitted again). The `/9` fix cannot cover it, because no ledger record holds the ID. Closing it needs a durable
+  record of replaced load IDs, for example a new optional `SubmitAttemptRecord` field: a record-schema change with
+  a write-ordering choice, which would change the ledger mutation counts that `DynamoLoadSpec` asserts. Not done;
+  the orchestrator did not route it ("not a cheap fix; schema change"), and it is an open human gate item: accept
+  it as residual, or order the schema change in a new work order ([p11s22] MANUAL ACTION REQUIRED; [p11-status]
+  P11-REPAIR-22 row and open human items).
+- Windows (a), (b) and (c) of `/8` are unchanged, and a failed final listing still leaves NOT_ACCEPTED attempts
+  without `checkedThrough` (bounded) ([p11s22] RISKS 3 and 4).
 
 ### 5.4 Cross-run policy: latest run wins
 
@@ -531,10 +927,11 @@ As restated in repair 04 ([s04] README fields "Runtime read contract"; [tables] 
 - **Phase 8: a run can reach COMPLETED once an embedder is supplied.** The rule in the code is unchanged.
   `LoadInputs.embedder` is still an `Option[Embedder]`, default `None`. With `None`, the S3_VECTORS entry is
   DEFERRED with the detail "no embedder given: an S3_VECTORS load needs LoadInputs.embedder", so the run stays
-  PARTIAL ([loader] lines 37 to 41 and 406 to 413). Repair 03 changed this wording. Before it, the detail read "no
+  PARTIAL ([loader] lines 37 to 41 and 409 to 416 [was 406 to 413]). Repair 03 changed this wording. Before it, the detail read "no
   embedder: embeddings are produced in Phase 8" ([p8rp03] FILES MODIFIED). With an embedder whose `modelId` and
   `dimension` match the configuration, the vector entry can be LOADED. The run is then COMPLETED when every other
-  selected entry is LOADED, ALREADY_LOADED or NOT_SELECTED ([loader] lines 414 to 456 and the `complete` rule after
+  selected entry is LOADED, ALREADY_LOADED or NOT_SELECTED ([loader] lines 417 to 460 [was 414 to 456] and the
+  `complete` rule after
   the vector phase). The Phase 8 tests show
   this with stand-in embedders. On the real sample, `Phase8IngestionSpec` asserts `RunStatus.COMPLETED` and then
   ALREADY_LOADED on reload. On the synthetic run, pass 2 is COMPLETED ([p8spec] lines 162, 191, 265). A vector
@@ -605,7 +1002,8 @@ From [05a] "Keys", with the repair 03 and repair 04 changes ([s03] README fields
 | EvidenceBundle | `bundleId` | none | none | IfAbsentOrEqual |
 | ArtifactRegistry | `artifactType` | `artifactId` | none | artifact records IfAbsentOrEqual(contentHash); the active pointer and the graph-writer item IfAbsent when first written, then IfVersion(version) |
 
-ArtifactRegistry items and access patterns ([tables] lines 143 to 151; [s03]; [s04]):
+ArtifactRegistry items and access patterns ([tables] lines 158 to 173, the `ArtifactRegistry` table schema [was
+lines 143 to 151]; [s03]; [s04]):
 
 | Item | Written by | Read by |
 |---|---|---|
@@ -666,6 +1064,66 @@ the manifest, those 11 record counts sum to 1,996 items (**derived**; replayed i
 with 1,946 items ([05a] VALIDATION RESULTS) plus `affiliation-edges` 50. Each of the 360 COAUTHORED_WITH edges has
 exactly `jointPublicationCount` edge-support items, and the 120 HAS_TOPIC `:ID`s equal the work-topic-links keys
 ([05a]).
+
+**Record versions per loader table (Phase 11, P11-REPAIR-11).**
+
+- **Before.** The loader tables pinned `researcher-resolution-v1` and `researcher-uncertainty-v1` as literals. The
+  DynamoDB table check required the load entry's `schemaVersion` to equal that literal. So a run of the current
+  Spark, which writes v2 since P11-REPAIR-10, was refused with ENTRY_SCHEMA_MISMATCH ([p11s11]). The fail-before
+  run shows "ENTRY_SCHEMA_MISMATCH at entries[33].schemaVersion: researcher-resolution holds
+  researcher-resolution-v1, the entry says researcher-resolution-v2" ([p11b11] line 14).
+- **Now** ([tables] lines 27 to 53 and 298 to 385):
+  - `TableSchema.recordContract: Option[SchemaVersion]` holds the core contract object and replaces the version
+    string.
+  - All 11 loader tables name `SchemaVersions.<contract>`, and no version literal is left.
+  - `readableRecordVersions` lists the contract's readable set, and `readsRecordVersion(v)` is an exact match
+    against it.
+  - `recordSchemaVersion` now means the version that a writer emits now (`recordContract.current`). It is not the
+    version of every stored item.
+- **The DynamoDB entry check** ([loader] lines 261 to 272) uses `readsRecordVersion`. For example,
+  `researcher-resolution` and `researcher-uncertainty` take both v1 (stored runs) and v2.
+  - An entry carrying another contract's version is refused before any write. The refusal is
+    ENTRY_SCHEMA_MISMATCH, with the detail "<table> holds <v1> or <v2>, the entry says <v>".
+  - A version that core cannot read at all (for example v3) is refused earlier, with MANIFEST_INVALID /
+    UNSUPPORTED_SCHEMA_VERSION.
+  - For every loader table, `readsRecordVersion` accepts exactly the core contract's readable set. It refuses
+    other versions, case variants, padded, empty and null values ([p11s11] VALIDATION RESULTS).
+- **The S3_VECTORS entry check** ([loader] lines 419 to 429) uses `SchemaVersions.SemanticSummary.supports`. That
+  contract has one readable version, so the behaviour is unchanged.
+- **Items are unchanged.** Each line is stored verbatim as `record`. A v2 item therefore holds every v2 field,
+  including `rejectedPairDecisionIds` and the three flagged-merge fields of `researcher-uncertainty-v2`. The
+  item's `schemaVersion` attribute is the entry's version, which the per-line check (section 8) makes equal to the
+  line's own. The keys are unchanged ([p11s11] ITEMS AND RUNTIME VISIBILITY; `LoaderItems.scala` lines 45 to 49).
+- **On the read side**, rag decodes `record` with `Contracts.read`, which reads v1 and v2, and never compares the
+  `schemaVersion` attribute ([p11s11]). What rag does with the v2 fields is in
+  [`runtime-agents.md`](runtime-agents.md), section 0.
+- **Neptune.** The `Researcher` node is unchanged: it has no flag property ([p11s11]).
+- **CanonicalLink.** No loader table uses `CanonicalLink`. Its only entry, S3 `resolution-non-linked-links`, is
+  NOT_SELECTED ([p11s11] CHANGES).
+
+**Tests and evidence** ([p11s11] TEST RESULTS).
+
+- New tests: `RecordVersionSpec` (storage, 4 tests) and `LoaderVersionsSpec` (storageApi, 3 tests).
+- Before the fix:
+  - `RecordVersionSpec`: "Failed: Total 4, Failed 2, Errors 0, Passed 2" ([p11b11] line 41);
+  - `LoaderVersionsSpec`: "12 errors found", a compile failure on the missing API (line 162).
+- After the fix: 3/3 and 4/4 ([p11a11] lines 25 and 34).
+- Gate:
+
+  | Suite | Result | [p11g11] line |
+  |---|---|---|
+  | storageApi | 47/0 | 18 |
+  | storage | 187/0 | 92 |
+  | rag | 279/0 | 277 |
+  | services | 136/0 | 341 |
+  | adversarial subset | "Failed: Total 120, Failed 1" (P11-15c, test-engineer's observation test) | 445 |
+  | gate exit | `GATE_EXIT=1` | 450 |
+
+- The v2 test run is the real p7-wo-02b sample rewritten through core `Contracts.write`, so its v2 records are
+  synthetic, not Spark output ([p11s11] ASSUMPTIONS 1). It COMPLETES with 205 and 207 lines LOADED and 0
+  rejected.
+- Not run: a real Spark v2 run through the loader, a bounded load test, and a full `sbt check` ([p11s11]
+  BLOCKED-ON EVIDENCE).
 
 Config: physical table names come from the config-v1 `dynamoDb` section through
 `TableNames.of(dynamoDb.physicalByLogicalId)`; a missing `dynamoDb` section is a CONFIGURATION refusal; a
@@ -1162,7 +1620,7 @@ TEST RESULTS). The tests are in `VectorBatchSpec` (18) and `Phase8IngestionSpec`
 |---|---|---|
 | `vectorBatchSize` outside 1 to 500, or its computed batch time (`vectorBatchGapMillis`; 483.9 s at the defaults) not below `leaseSeconds`. Not a true upper bound: call time is counted once per call, not once per attempt; the true worst case at the defaults is 697.5 s (section 7.5) | CONFIGURATION refusal at `vectorBatchSize` | [model] `check`, lines 575 to 595; [p8r1] finding 1 |
 | `maxVectorsPerLoad` outside `vectorBatchSize` to 1,000,000 | CONFIGURATION refusal at `maxVectorsPerLoad` | [model] `check` |
-| Embedder `dimension` differs from `s3Vectors.dimension` | CONFIGURATION refusal at `vectorDimension` | [loader] lines 430 to 439 |
+| Embedder `dimension` differs from `s3Vectors.dimension` | CONFIGURATION refusal at `vectorDimension` | [loader] lines 434 to 443 [was 430 to 439] |
 | Renderer cannot render a summary | RENDER_INPUT_INVALID (invalid input) | [model] `RejectReason`; [emb] `RenderError` |
 | Renderer fault, or a document that breaks `EmbeddingDocument.problems` | RENDER_FAILED or DOCUMENT_INVALID; batch FAILED | [model]; [emb] |
 | Stored embedding unreadable after retries, or of the wrong format, size or hash | EMBEDDING_CACHE_FAILED or EMBEDDING_CACHE_INVALID; batch FAILED; never replaced | [cache]; [model] |
@@ -1170,6 +1628,19 @@ TEST RESULTS). The tests are in `VectorBatchSpec` (18) and `Phase8IngestionSpec`
 | (repair 03) Embedder throws a non-fatal throwable, outside its contract | EMBEDDING_FAILED (as `Unavailable`); batch FAILED; lease not left held | [vload] `embedded`; `PortFaultSpec` |
 | (repair 03) Renderer throws a non-fatal throwable, checked exceptions included | RENDER_FAILED; batch FAILED | [vload] `rendered`; `PortFaultSpec` |
 | (repair 03) A key whose stored vector has other metadata, or whose GetVectors state is unknown | EXISTING_VECTOR_CONFLICT or READ_FAILED before any embedding or reuse object (same reason and detail as before) | [vbatch] `process`; [vload] `existing`; `VectorBatchSpec` G1b tests |
+
+Checks changed or added in Phase 11 (P11-REPAIR-11; [p11s11]; tests `RecordVersionSpec` and `LoaderVersionsSpec`,
+section 6.2). The report ran no mutation round.
+
+| Check | Outcome | Source |
+|---|---|---|
+| A DYNAMODB entry's `schemaVersion` is not a version that its table's core contract reads (`TableSchema.readsRecordVersion`; before P11-REPAIR-11, the entry had to equal one pinned literal) | ENTRY_SCHEMA_MISMATCH refusal before any write, detail "<table> holds <v1> or <v2>, the entry says <v>" | [loader] lines 261 to 272; [p11b11] line 14 (the v2 refusal before the fix) |
+| A JSON line whose own `provenance.schemaVersion` is not its entry's `schemaVersion` (new) | the line is a rejected record, RECORD_INVALID, detail "the record is <v>, the entry says <v'>: every line of an entry carries the entry's schemaVersion"; the other lines load | `LoaderItems.scala` lines 143 to 152; "a line whose version is not the entry's is a rejected record" in `RecordVersionSpec` |
+
+The per-line check closes a gap. After P11-REPAIR-10, a v1 entry holding a v2 line was loaded and labelled v1
+([p11s11] CHANGES). Rejecting such a line, rather than refusing the run, follows the invalid-line policy (section
+10; [p11s11] ASSUMPTIONS 2). Before the fix, the test got items 1, 2 and 3 where it expected 1 and 3 ([p11s11]
+TEST RESULTS).
 
 Neptune part files go through the core file check (`NeptuneCsv.validateFile` with the run's
 `graphPolicyVersion`: strict UTF-8, header, value ranges, cross-field rules, duplicate `:ID` within a file)
@@ -1345,6 +1816,17 @@ Added by repair 03 and repair 04:
   `ConditionalPut`. A retried attempt that its own condition refuses reads the item back, and if the item is this
   call's item, the put counts as done (a lost response). A refusal on the first attempt is a real conflict and is
   never re-read ([s04] N5; tests in `ActivationSpec`, mutations M9, M10).
+- Phase 11 (P11-REPAIR-06, `storage-loader/6`): a transient error from a Neptune `submit` is no longer retried
+  blindly, because the loader API takes no client token. The attempt is recorded and reconciled through the load
+  listing first; only a proven non-acceptance is submitted again, after the same backoff and within the same attempt
+  limit (section 5.3.1; [p11s06] DESIGN).
+- Phase 11 (P11-REPAIR-17, `storage-loader/7`): before each submit of a folder with a NOT_ACCEPTED attempt, that
+  attempt is reconciled again on a fresh listing, so a load Neptune accepted late is adopted and polled instead of
+  being submitted again; a `SUBMIT_UNKNOWN` step of a superseded set hash is reconciled against its own folder first
+  ([p11s17] PART 1 DESIGN and PART 2 DESIGN). P11-REPAIR-20 (`storage-loader/8`) checks every listing (before any
+  submit, and a final listing after the pass's last submit) against the open attempts of every folder, and polls
+  every late load (section 5.3.1, "Late acceptance"; [p11s20] DESIGN). P11-REPAIR-22 (`storage-loader/9`) takes
+  the load IDs of every attempt step, RECONCILED ones included, as the run's own in those checks ([p11s22]).
 
 Condition before Part B (round 12 finding 3, LOW): read-back is safe only if `loaderId` is unique per process; it
 breaks if two processes share a `loaderId` under a coarse or fixed clock. Fix: state the precondition in
@@ -1377,7 +1859,15 @@ Load report ([s03] finding 7; [s04] README fields "Load report"): content-addres
 **before** the run step is COMPLETED; a failure leaves the run PARTIAL, and ALREADY_LOADED checks that both exist.
 Repair 04 added the field `activation`, the status UNREGISTERED and rule version `storage-loader/3`; repair 05 raised
 the rule version to `storage-loader/4` ([s05] DESIGN). Phase 8 raised it to `storage-loader/5` and added the
-optional entry field `vectorBatches` ([model] lines 26 to 34 and 254; [p8s01] items 1 and 7). Round 11
+optional entry field `vectorBatches` ([model] lines 26 to 34 and 254; [p8s01] items 1 and 7). Phase 11
+(P11-REPAIR-06) raised it to `storage-loader/6` and added the report field `neptuneSubmitAttempts`; a report stored
+before `storage-loader/6` still reads (section 5.3.1; [model] lines 32 to 39 and 356 at the time; [p11s06] DESIGN).
+P11-REPAIR-17 raised it to `storage-loader/7` with no schema change ([p11s17] VERSION). P11-REPAIR-20 raised it to
+`storage-loader/8`: the attempt record in the ledger step detail gains the optional `checkedThrough` (older records
+read as `None`), and no load-report field is added ([p11s20] VERSION; [model] lines 37 to 54 at the time; [submit]
+line 80). P11-REPAIR-22 raised it to `storage-loader/9` with no schema change and no report field ([p11s22] RULE
+VERSION; [model] lines 52 to 60).
+Round 11
 notes a crash after register and before release writes a second report, while the registry still points at the
 first (LOW) ([r11] "Judgments").
 
@@ -1437,6 +1927,12 @@ Neptune RESUME (files added later are not picked up) ([s03] RISKS); and whether 
 first out ([r12] finding 2). The loader no longer uses AUTO, so Part A's open question about AUTO and added files
 no longer applies (section 5.2).
 
+Phase 11 (P11-REPAIR-06): the Neptune load listing (`GET /loader`) that `storageApi` now models as
+`GraphBulkLoader.listLoads` uses `ServiceLimits.NeptuneLoadListMax` = 100 ([svclimits] line 99). The orchestrator's
+AWS-docs check confirmed the `limit` range 1 to 100 (default 100), `overallStatus.fullUri` as the load's source and
+the order of queued loads (most recent first); it did NOT confirm the order of loads that are not queued, which the
+reconcile rule relies on. That stays open (section 5.3.1; [p11s06] orchestrator check).
+
 ## 12. Cleanup procedures (human only)
 
 None has been run. Each needs human approval and runs through `infra-engineer` scripts or
@@ -1494,6 +1990,11 @@ Data destruction is always a human decision ([agents], Escalation rules).
 | Phase 8: embedder or renderer throw escaping the load (P8-WO-03 G7f) | **Fixed in repair 03:** a non-fatal throw becomes EMBEDDING_FAILED or RENDER_FAILED, and the lease is not left held (section 7.4). Still escaping, by design: fatal errors and throws from the other ports, pinned by `P7LoaderContentionSpec`. The future Bedrock adapter must wrap every SDK exception | [p8rp03]; [p8tt04] lines 38 to 41; [p8t03] RISKS |
 | Phase 8: embedder calls for keys that are then refused (P8-WO-03 G1b) | **Fixed in repair 03:** the GetVectors conflict check runs before the embedder; G1b went from 357 calls to 1 (section 7.5) | [p8tt03] line 54; [p8tt04] line 48; [p8rp03] |
 | Phase 8: review | **Code and build: done.** P8-WO-05 round 1 reviewed P8-WO-01 to P8-REPAIR-04: "**Verdict: APPROVE**". Findings 1 to 10 are LOW or INFO conditions, and the storage ones are rows in this table. **Docs:** round 2 asked for changes; this revision applies them, and a re-review of the changed lines is pending | [p8r1]; [p8r2] |
+| Phase 11: Neptune listing order for loads that are not queued (P11-R1-07 follow-up) | Open, for the live adapter (Phase 12 or later). The reconcile rule assumes `listLoads` is most recent first; AWS documentation confirms that only for queued loads (section 5.3.1) | [p11s06] orchestrator check, ASSUMPTIONS 1, BLOCKED-ON EVIDENCE; [p11-status] P11-REPAIR-06 row |
+| Phase 11: observation test P11-15c (test-engineer) | **Closed by test-engineer's P11-REPAIR-08** (docs review P11-D1-03). History: on the P11-REPAIR-06 tree its lossy wrapper forwarded only `submit` and `status`, so the accepted ID could not be found and the run stayed PARTIAL (expected COMPLETED, obtained PARTIAL). Now `LossyBulkLoader(inner, listing)` forwards `listLoads` when `listing` is true; 15c asserts COMPLETED, two submits, one per folder, and no orphaned load, and the new 15c' (no listing) asserts PARTIAL with one submit and the `SUBMIT_UNKNOWN` step (section 5.3.1, residual risks). `P11FaultSpec` "0 failed, 0 ignored, 14 total" in P11-WO-05 | [p11s06] WHAT 15c PRINTS NOW, BLOCKED-ON OWNER 1; [p11g06] lines 324 and 419; [p11fault] lines 130 to 213; [p11wo05] line 1660; [p11drev1] P11-D1-03 |
+| Phase 11: re-review of P11-R1-07 and a bounded load test | Re-review of P11-R1-07 **done**: code review round 2, "CLOSED, residual R2-01" (docs review P11-D1-06). Re-review of P11-R2-01 at `storage-loader/8` **done**: code review round 3, "CLOSED, with residuals", with new findings P11-R3-01 and -02 (P11-REPAIR-DOCS-6). **Pending**: the `code-reviewer` re-review of P11-R3-01 and -02 at `storage-loader/9` (P11-REPAIR-22); no bounded load test (no live adapter, no approved environment, no AWS call) | [p11s06] NEXT GATE, BLOCKED-ON EVIDENCE; [p11rv2] closure table, row R1-07; [p11rv3] closure table, row R2-01; [p11s22] NEXT GATE |
+| Phase 11: late loads after the final listing and FAILED late loads (`storage-loader/8`; unchanged in `/9`) | Open. Windows (a) to (c) remain (section 5.3.1, "Late acceptance"); the real registration delay and the listing order need a Phase 12 live check. Whether a FAILED late load may let a run end COMPLETED is a design choice for the human | [p11s20] REMAINING WINDOW, ASSUMPTIONS 2, MANUAL ACTION REQUIRED, BLOCKED-ON EVIDENCE; [p11s22] RISKS 3 |
+| Phase 11: a load accepted directly mislabelled as a late load (`storage-loader/9`, P11-REPAIR-22 RISKS 2; added by P11-REPAIR-DOCS-6) | Open, MINOR, a human gate item: accept as residual, or a `SubmitAttemptRecord` schema change in a new work order. No wrong adoption by code reading (section 5.3.1, "Late acceptance", Risk 2) | [p11s22] RISKS 2, MANUAL ACTION REQUIRED; [p11probe22] line 10; [p11-status] P11-REPAIR-22 row |
 
 ### 13.2 README Phase 7 gate items: final table of round 15
 
@@ -1863,6 +2364,144 @@ grep -h 'OBSERVATION G1b' $P/p8-wo-03/targeted.log $P/p8-repair-04/targeted.log 
 # P8-WO-03 OBSERVATION G1b: pass 2 (renderer changed) made 1 embedder calls and wa
 ```
 
+Phase 11 (P11-REPAIR-DOCS-2, replayed on 2026-11-15 from the repository root against the uncommitted working tree;
+every command exited 0 and the outputs matched [p11s06] and section 5.3.1). P11-REPAIR-DOCS-5 replayed it again on
+2026-11-16 after P11-REPAIR-17 and -20 (every command exited 0). Four expected lines changed and were re-pointed:
+the rule version is now `storage-loader/8` at `LoadModel.scala` line 54 (was `storage-loader/6`, line 39),
+`neptuneSubmitAttempts` is at line 371 (was 356), and the two `RunLedger.scala` lines are at 432 and 452 (were 428
+and 448). Every other expected line was unchanged. The commands after the `storage-loader/7` and `/8` comment were
+added in that pass; their output was compared with the expected lines and matched. P11-REPAIR-DOCS-6 replayed it on
+2026-11-16 after P11-REPAIR-22 (every command exited 0). Eight expected lines changed and were re-pointed: the rule
+version is now `storage-loader/9` at `LoadModel.scala` line 60 (was `/8`, line 54), `neptuneSubmitAttempts` is at
+line 377 (was 371), `def scan(` in `NeptuneSubmit.scala` at line 242 (was 241), and the five `RunLoader.scala`
+lines at 1103, 1342, 1589, 1658 and 1735 (were 1093, 1322, 1569, 1632 and 1709). Every other expected line was
+unchanged. The commands after the `storage-loader/9` comment were added in that pass; their output was compared
+with the expected lines and matched.
+
+```bash
+# rule version and report field (sections 5.1, 5.3.1, 10)
+grep -n 'LoaderRuleVersion: String\|neptuneSubmitAttempts: Vector' \
+  modules/storage/src/main/scala/org/scholarchain/storage/load/LoadModel.scala
+# 60:val LoaderRuleVersion: String = "storage-loader/9"
+# 377:    neptuneSubmitAttempts: Vector[NeptuneSubmitAttempt] = Vector.empty
+# ledger status and attempt step name (section 5.3.1)
+grep -n 'val SubmitUnknown\|def neptuneSubmitStep' \
+  modules/storage/src/main/scala/org/scholarchain/storage/load/RunLedger.scala
+# 432:  val SubmitUnknown: String = "SUBMIT_UNKNOWN"
+# 452:  def neptuneSubmitStep(kind: String, n: Int): String = f"$NeptuneSubmitPrefix$kind#$n%03d"
+# the port change and the listing limit (sections 5.3.1, 11)
+grep -n 'def listLoads\|source: Option\[String\] = None' \
+  modules/storage-api/src/main/scala/org/scholarchain/storage/api/Graph.scala
+# 145:    source: Option[String] = None
+# 173:  def listLoads(limit: Int): Either[StorageError, Vector[String]] =
+grep -n 'NeptuneLoadListMax: Int' modules/storage-api/src/main/scala/org/scholarchain/storage/api/ServiceLimits.scala
+# 99:  val NeptuneLoadListMax: Int = 100
+# repair gate totals and the fail-before run (section 5.3.1; ANSI colour codes removed)
+P=docs/agent-runs/phase-11/verification/p11-repair-06
+grep -n 'Passed: Total\|Failed: Total\|GATE_EXIT\|15c-mirror' $P/gate.log | sed 's/\x1b\[[0-9;]*m//g'
+# 15:[info] Passed: Total 44, Failed 0, Errors 0, Passed 44
+# 17:P11-REPAIR-06 15c-mirror: submits=2 folders=2 maxSubmitsPerFolder=1 loadIdsReported=2 unreportedAcceptedLoads=0
+# 86:[info] Passed: Total 183, Failed 0, Errors 0, Passed 183
+# 267:[info] Passed: Total 279, Failed 0, Errors 0, Passed 279
+# 314:[info] Passed: Total 136, Failed 0, Errors 0, Passed 136
+# 419:[error] Failed: Total 120, Failed 1, Errors 0, Passed 119
+# 424:GATE_EXIT=1
+grep -n 'Failed: Total' $P/before.log | sed 's/\x1b\[[0-9;]*m//g'
+# 68:[error] Failed: Total 4, Failed 3, Errors 0, Passed 1
+# storage-loader/7 and /8 (section 5.3.1, "Late acceptance"; added by P11-REPAIR-DOCS-5)
+L=modules/storage/src/main/scala/org/scholarchain/storage/load
+grep -n 'checkedThrough: Option\|def scan(\|final case class Watched' $L/NeptuneSubmit.scala
+# 80:    checkedThrough: Option[Vector[String]] = None
+# 213:  final case class Watched(step: String, source: String, anchors: Set[String])
+# 242:  def scan(
+grep -n 'def lateCheck(\|def supersededUnknown(\|def lateSweep(\|def pollLate(\|lateSweep(watch, outcomes' $L/RunLoader.scala
+# 1103:    def lateCheck(
+# 1342:    def supersededUnknown(e: LedgerEntry): KindOutcome = {
+# 1589:    def lateSweep(watch: LateWatch, outcomes: Vector[KindOutcome]): Unit = {
+# 1658:    def pollLate(id: String, n: String, r: SubmitAttemptRecord, problem: String => Unit): Unit = {
+# 1735:          lateSweep(watch, outcomes.values.toVector)
+Q=docs/agent-runs/phase-11/verification
+grep -n 'Failed: Total' $Q/p11-repair-17/before.log | sed 's/\x1b\[[0-9;]*m//g'
+# 82:[error] Failed: Total 21, Failed 5, Errors 0, Passed 16
+grep -n 'Passed: Total' $Q/p11-repair-17/gate.log | sed 's/\x1b\[[0-9;]*m//g'
+# 18:[info] Passed: Total 47, Failed 0, Errors 0, Passed 47
+# 104:[info] Passed: Total 193, Failed 0, Errors 0, Passed 193
+# 300:[info] Passed: Total 311, Failed 0, Errors 0, Passed 311
+# 350:[info] Passed: Total 140, Failed 0, Errors 0, Passed 140
+# 494:[info] Passed: Total 194, Failed 0, Errors 0, Passed 194
+grep -n 'Failed: Total\|grid summary' $Q/p11-repair-20/before.log | sed 's/\x1b\[[0-9;]*m//g'
+# 38:P11-REPAIR-20 PROVENANCE grid summary: cases=26 bad=2 casesWithLoadAfterFinalListing=21
+# 143:[error] Failed: Total 28, Failed 7, Errors 0, Passed 21
+grep -n 'Passed: Total\|grid summary\|R19-b1 summary' $Q/p11-repair-20/gate.log | sed 's/\x1b\[[0-9;]*m//g'
+# 18:[info] Passed: Total 47, Failed 0, Errors 0, Passed 47
+# 79:P11-REPAIR-20 PROVENANCE grid summary: cases=26 bad=0 casesWithLoadAfterFinalListing=18
+# 142:[info] Passed: Total 207, Failed 0, Errors 0, Passed 207
+# 228:P11 PROVENANCE R19-b1 summary: cases=18 casesInResidualWindow=14 residualLoadsInNoReport=13 violations=0
+# 258:[info] Passed: Total 148, Failed 0, Errors 0, Passed 148
+# storage-loader/9 (section 5.3.1, "Late acceptance"; added by P11-REPAIR-DOCS-6)
+grep -n 'def attempts()\|known(all) ++ alsoKnown' $L/RunLoader.scala
+# 802:    def attempts(): Either[String, Vector[(String, LedgerEntry, Option[SubmitAttemptRecord])]] =
+# 866:        known(all) ++ alsoKnown
+for f in before-fix after-targeted; do echo "$f $(grep -o 'rule=storage-loader/[0-9]*\|loadsClaimedTwice=[0-9]*' $Q/p11-repair-22/$f.plain.log | paste -sd' ' -)"; done
+# before-fix rule=storage-loader/8 loadsClaimedTwice=1 rule=storage-loader/8 loadsClaimedTwice=1
+# after-targeted rule=storage-loader/9 loadsClaimedTwice=0 rule=storage-loader/9 loadsClaimedTwice=0
+grep -n 'Failed: Total' $Q/p11-repair-22/before-fix.plain.log
+# 57:[error] Failed: Total 2, Failed 2, Errors 0, Passed 0
+grep -n 'Passed: Total' $Q/p11-repair-22/after-targeted.plain.log
+# 21:[info] Passed: Total 2, Failed 0, Errors 0, Passed 2
+grep -n 'Passed: Total\|grid summary\|R19-b1 summary\|GATE_EXIT' $Q/p11-repair-22/gate-final.plain.log
+# 18:[info] Passed: Total 47, Failed 0, Errors 0, Passed 47
+# 84:P11-REPAIR-20 PROVENANCE grid summary: cases=26 bad=0 casesWithLoadAfterFinalListing=18
+# 147:[info] Passed: Total 209, Failed 0, Errors 0, Passed 209
+# 233:P11 PROVENANCE R19-b1 summary: cases=18 casesInResidualWindow=14 residualLoadsInNoReport=13 violations=0
+# 263:[info] Passed: Total 148, Failed 0, Errors 0, Passed 148
+# 265:GATE_EXIT=0
+grep -c 'accepted late: found in the final load listing of the pass: load-0001; polled: Neptune FAILED' $Q/p11-repair-22/probe-direct-accept.plain.log
+# 1
+(cd $Q/p11-repair-22 && shasum -a 256 -c SHA256SUMS 2>/dev/null | grep -c ': OK$')
+# 7
+```
+
+[p11-status]: agent-runs/phase-11/run-status.md
+[p11rv1]: agent-runs/phase-11/reviews/round-01-p11-wo-03-code-reviewer.md
+[p11s06]: agent-runs/phase-11/agent-reports/p11-repair-06-storage-engineer-report.md
+[p11b06]: agent-runs/phase-11/verification/p11-repair-06/before.log
+[p11g06]: agent-runs/phase-11/verification/p11-repair-06/gate.log
+[p11s11]: agent-runs/phase-11/agent-reports/p11-repair-11-storage-engineer-report.md
+[p11b11]: agent-runs/phase-11/verification/p11-repair-11/before.log
+[p11a11]: agent-runs/phase-11/verification/p11-repair-11/after-new.log
+[p11g11]: agent-runs/phase-11/verification/p11-repair-11/gate.log
+[p11docs3]: agent-runs/phase-11/agent-reports/p11-repair-docs-3-documentation-engineer-report.md
+[p11rv2]: agent-runs/phase-11/reviews/round-02-p11-wo-03-code-reviewer.md
+[p11drev1]: agent-runs/phase-11/reviews/docs-round-01-p11-wo-03-code-reviewer.md
+[p11s17]: agent-runs/phase-11/agent-reports/p11-repair-17-storage-engineer-report.md
+[p11b17]: agent-runs/phase-11/verification/p11-repair-17/before.log
+[p11a17]: agent-runs/phase-11/verification/p11-repair-17/after-targeted.log
+[p11g17]: agent-runs/phase-11/verification/p11-repair-17/gate.log
+[p11t19]: agent-runs/phase-11/agent-reports/p11-repair-19-test-engineer-report.md
+[p11s20]: agent-runs/phase-11/agent-reports/p11-repair-20-storage-engineer-report.md
+[p11b20]: agent-runs/phase-11/verification/p11-repair-20/before.log
+[p11a20]: agent-runs/phase-11/verification/p11-repair-20/after-targeted.log
+[p11s20scan]: agent-runs/phase-11/verification/p11-repair-20/after-scan.log
+[p11g20]: agent-runs/phase-11/verification/p11-repair-20/gate.log
+[p11wo05]: agent-runs/phase-11/verification/p11-wo-05/sbt-check.plain.log
+[p11wo06]: agent-runs/phase-11/verification/p11-wo-06/sbt-check.plain.log
+[p11wo07]: agent-runs/phase-11/verification/p11-wo-07/sbt-check.plain.log
+[p11wo07start]: agent-runs/phase-11/verification/p11-wo-07/start.txt
+[p11wo07end]: agent-runs/phase-11/verification/p11-wo-07/end.txt
+[p11wo07diff]: agent-runs/phase-11/verification/p11-wo-07/code-diff-sha256.txt
+[p11rv3]: agent-runs/phase-11/reviews/round-03-p11-wo-03-code-reviewer.md
+[p11rv4]: agent-runs/phase-11/reviews/round-04-p11-wo-03-code-reviewer.md
+[p11s22]: agent-runs/phase-11/agent-reports/p11-repair-22-storage-engineer-report.md
+[p11b22]: agent-runs/phase-11/verification/p11-repair-22/before-fix.plain.log
+[p11a22]: agent-runs/phase-11/verification/p11-repair-22/after-targeted.plain.log
+[p11g22]: agent-runs/phase-11/verification/p11-repair-22/gate.plain.log
+[p11gf22]: agent-runs/phase-11/verification/p11-repair-22/gate-final.plain.log
+[p11probe22]: agent-runs/phase-11/verification/p11-repair-22/probe-direct-accept.plain.log
+[p11fault]: ../tests/adversarial/src/test/scala/org/scholarchain/adversarial/p11/P11FaultSpec.scala
+[submit]: ../modules/storage/src/main/scala/org/scholarchain/storage/load/NeptuneSubmit.scala
+[svclimits]: ../modules/storage-api/src/main/scala/org/scholarchain/storage/api/ServiceLimits.scala
+[p11spec]: ../modules/storage/src/test/scala/org/scholarchain/storage/load/NeptuneSubmitOutcomeSpec.scala
 [p8-prompt]: agent-runs/phase-08/work-orders/prompt.md
 [p8-status]: agent-runs/phase-08/run-status.md
 [p8-assign]: agent-runs/phase-08/work-orders/assignments.md

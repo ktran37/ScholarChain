@@ -3,7 +3,7 @@ services runtime fixtures: provenance (P10-WO-03, service-engineer, 2026-11-15)
 Purpose: the bounded runtime data of the services under human decision D4 ("Services-local
 fixtures"): main-scope in-memory storageApi ports seeded from these files. FixtureGraph and
 MemoryKeyValueStore by org.scholarchain.services.ports.FixtureLoader (rule
-services-fixture-load/1); MemoryVectorIndex and MemoryObjectStore by
+services-fixture-load/2); MemoryVectorIndex and MemoryObjectStore by
 org.scholarchain.services.ports.SemanticFixtures (rule services-semantic-load/1: rag
 TemplateRenderer, local hash embedder at s3Vectors.dimension 256, the storage loader's vector key,
 context document and metadata layout). No live adapter, no services -> storage edge.

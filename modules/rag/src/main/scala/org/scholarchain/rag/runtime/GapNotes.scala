@@ -43,7 +43,7 @@ object GapNote {
 
   val RuleVersion: String = "rag-gap-notes/1"
 
-  /** Longest rendered note (the `rag-synthesis-input-v3` bound of one gap). */
+  /** Longest rendered note (the `rag-synthesis-input-v4` bound of one gap, unchanged from v3). */
   val MaxChars: Int = 300
 
   /** Most evidence IDs a note lists (the rest are counted). */

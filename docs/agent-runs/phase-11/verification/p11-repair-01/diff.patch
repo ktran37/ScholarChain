@@ -1,0 +1,945 @@
+diff --git a/modules/rag/src/main/scala/org/scholarchain/rag/embedding/Chunking.scala b/modules/rag/src/main/scala/org/scholarchain/rag/embedding/Chunking.scala
+index 6865404..faf7d03 100644
+--- a/modules/rag/src/main/scala/org/scholarchain/rag/embedding/Chunking.scala
++++ b/modules/rag/src/main/scala/org/scholarchain/rag/embedding/Chunking.scala
+@@ -54,16 +54,28 @@ final case class ChunkingPolicy(
+ 
+ object ChunkingPolicy {
+ 
+-  /** `chunking-v1`: chunks of at most 2,000 characters, 200 characters of overlap, a boundary
++  /** `chunking-v2`: chunks of at most 2,000 characters, 200 characters of overlap, a boundary
+     * search that keeps every chunk at least 500 characters long (except the last), at most 64
+-    * chunks (about 115,000 characters of text).
++    * chunks (about 115,000 characters of text), on text normalized by `Chunker.normalize` with
++    * Unicode whitespace and control classes.
+     *
+     * Why 2,000: it is within `EmbeddingDocument.MaxTextLength` (8,192 characters, the loader's
+     * bound) with room for a title prefix, and within the Titan Text Embeddings V2 input limit of
+     * 8,192 tokens even at 4 tokens per character, so a chunk is never cut by the model. A chunk of
+     * this size stays specific enough to rank one passage of an abstract.
++    *
++    * Versions: `chunking-v1` (Phase 8) had the same bounds, but its normalization used the ASCII
++    * classes (`[\s\p{Cntrl}]` without `UNICODE_CHARACTER_CLASS`), so U+0085, U+00A0, U+2028,
++    * U+2029, U+3000 and the other Unicode spaces stayed in the chunk text, against the documented
++    * step 2. Phase 11 repair 01 (P11-R1-04) fixed the normalization, which changes chunk text,
++    * `textHash` and `chunkId` for such input, so the policy is `chunking-v2`. `chunking-v1` is
++    * retired, not served: no chunk was ever stored under it (no runtime or pipeline caller of
++    * `Chunker`, and the Phase 7 sample has no abstracts).
+     */
+-  val V1: ChunkingPolicy = ChunkingPolicy("chunking-v1", 2000, 200, 500, 64)
++  val V2: ChunkingPolicy = ChunkingPolicy("chunking-v2", 2000, 200, 500, 64)
++
++  /** The policy `Chunker.chunk` uses by default. */
++  val Current: ChunkingPolicy = V2
+ 
+   /** Problems of a policy; empty when it can be used. The rules guarantee progress: every chunk
+     * advances the start by at least `minChars - overlapChars` characters.
+@@ -122,7 +134,10 @@ enum ChunkRefusal {
+   *      are refused (`NotPermitted`) before the text is read further, so unlicensed text never
+   *      reaches a chunk, an S3 object or an embedder.
+   *   2. Normalize: Unicode NFC, then every run of whitespace or control characters becomes one
+-  *      space, trimmed. Offsets refer to this normalized text.
++  *      space, trimmed. Whitespace is Unicode `White_Space` (including U+0085, U+00A0, U+1680,
++  *      U+2000 to U+200A, U+2028, U+2029, U+202F, U+205F, U+3000) and a control is general category
++  *      `Cc` (C0, DEL, C1); format characters such as U+200B are kept. Offsets refer to this
++  *      normalized text.
+   *   3. Cut: a text of at most `maxChars` is one chunk (ordinal 0). Otherwise each chunk ends at
+   *      the last sentence end (`.`, `!` or `?` followed by a space) within `maxChars` that is at
+   *      least `minChars` from its start; failing that at the last space; failing that at `maxChars`
+@@ -136,7 +151,8 @@ enum ChunkRefusal {
+   */
+ object Chunker {
+ 
+-  private val Space = "[\\s\\p{Cntrl}]+".r
++  // (?U) is UNICODE_CHARACTER_CLASS: \s is White_Space and \p{Cntrl} is Cc (step 2; P11-R1-04)
++  private val Space = "(?U)[\\s\\p{Cntrl}]+".r
+ 
+   def normalize(text: String): String =
+     Space.replaceAllIn(Normalizer.normalize(text, Normalizer.Form.NFC), " ").trim
+@@ -147,7 +163,7 @@ object Chunker {
+       documentType: String,
+       text: String,
+       license: TextLicense,
+-      policy: ChunkingPolicy = ChunkingPolicy.V1
++      policy: ChunkingPolicy = ChunkingPolicy.Current
+   ): Either[ChunkRefusal, Vector[TextChunk]] =
+     if (license == null || license.permission != TextPermission.EMBEDDING_PERMITTED)
+       Left(
+diff --git a/modules/rag/src/main/scala/org/scholarchain/rag/embedding/EmbeddingModels.scala b/modules/rag/src/main/scala/org/scholarchain/rag/embedding/EmbeddingModels.scala
+index 594cae1..8c0213b 100644
+--- a/modules/rag/src/main/scala/org/scholarchain/rag/embedding/EmbeddingModels.scala
++++ b/modules/rag/src/main/scala/org/scholarchain/rag/embedding/EmbeddingModels.scala
+@@ -55,7 +55,7 @@ final case class EmbeddingModelSpec(
+   *
+   * Both cap the text at `EmbeddingDocument.MaxTextLength` (8,192 characters) because that is the
+   * longest document the renderer and the loader accept; chunks of longer text follow
+-  * `ChunkingPolicy.V1` (at most 2,000 characters).
++  * `ChunkingPolicy.Current` (`chunking-v2`, at most 2,000 characters).
+   */
+ object EmbeddingModels {
+ 
+diff --git a/modules/rag/src/main/scala/org/scholarchain/rag/llm/LanguageModel.scala b/modules/rag/src/main/scala/org/scholarchain/rag/llm/LanguageModel.scala
+index fb193c6..4ab4f94 100644
+--- a/modules/rag/src/main/scala/org/scholarchain/rag/llm/LanguageModel.scala
++++ b/modules/rag/src/main/scala/org/scholarchain/rag/llm/LanguageModel.scala
+@@ -96,7 +96,11 @@ object TokenUsage {
+   */
+ final case class ModelResponse(modelId: String, outputJson: String, usage: Option[TokenUsage])
+ 
+-/** Why a call produced no output. */
++/** Why a call produced no output. `detail` is the adapter's diagnostic text (it may hold provider
++  * text: an account ID, a role ARN, an echoed key). It stays inside `StructuredCall`: no reason,
++  * attempt record, repair hint, answer or audit holds it (Phase 11 repair 01, P11-R1-01); only the
++  * fixed `ModelFailure` code of its kind leaves `rag.llm`.
++  */
+ sealed trait ModelError {
+   def detail: String
+   def retryable: Boolean = false
+@@ -161,20 +165,138 @@ object ModelCallRecord {
+   given rw: ScholarPickler.ReadWriter[ModelCallRecord] = ScholarPickler.macroRW
+ }
+ 
+-/** Why a structured call failed after its attempts. */
+-final case class StructuredCallFailure(reason: String, record: ModelCallRecord)
++/** The typed reason a structured model call gave no usable output (`ModelFailure.RuleVersion`,
++  * Phase 11 repair 01, P11-R1-01). It is the stable signal that tells "the model failed" apart from
++  * every evidence or identity abstention: the workflow sets `RagOutcome.modelFailure` to it, and
++  * the abstention reason, the answer summary, the audit's `plannerFailure` and `abstentionReason`
++  * and the failing attempt's `violations` carry its name (and fixed text), never provider or model
++  * text.
++  *
++  * @param retryable
++  *   true only when the attempt bound ran out on throttling, a timeout or a 5xx (a later call may
++  *   succeed); every other code needs a configuration, adapter or model change
++  */
++enum ModelFailure(val retryable: Boolean) {
++
++  /** No language model port (null). No call is made. */
++  case MODEL_MISSING extends ModelFailure(false)
++
++  /** The port reports another model ID than the configured `models.synthesisModel`. No call. */
++  case MODEL_NOT_CONFIGURED extends ModelFailure(false)
++
++  /** A response names another model ID than the configured one. Not retried. */
++  case MODEL_ID_MISMATCH extends ModelFailure(false)
++
++  /** `ModelError.Unavailable`, a `Left(null)`, or a non-fatal throwable from `complete`. */
++  case MODEL_UNAVAILABLE extends ModelFailure(false)
++
++  /** `ModelError.Refused` (content policy, input too long). Not retried. */
++  case MODEL_REFUSED extends ModelFailure(false)
++
++  /** The attempt bound ran out and the last attempt was `ModelError.Transient`. */
++  case MODEL_TRANSIENT extends ModelFailure(true)
++
++  /** The attempt bound ran out and the last attempt was malformed output. */
++  case MODEL_INVALID_OUTPUT extends ModelFailure(false)
++}
++
++object ModelFailure {
++
++  /** The code set and the fixed reason texts. */
++  val RuleVersion: String = "rag-model-failure/1"
++
++  given rw: ScholarPickler.ReadWriter[ModelFailure] =
++    ScholarPickler.enumRW("ModelFailure", values.toSeq)(_.toString)
++
++  /** The fixed reason of a failure after `attempts` attempts: `model failure <CODE>: <text>`. */
++  def reason(code: ModelFailure, attempts: Int): String = {
++    val text = code match {
++      case MODEL_MISSING        => "no language model"
++      case MODEL_NOT_CONFIGURED =>
++        "the language model is not the configured models.synthesisModel; it was not called"
++      case MODEL_ID_MISMATCH => "the response names another model than the configured one"
++      case MODEL_UNAVAILABLE => "the language model is unavailable"
++      case MODEL_REFUSED     => "the language model refused the request"
++      case MODEL_TRANSIENT   =>
++        s"no answer after $attempts attempts (throttled, timed out or a server error)"
++      case MODEL_INVALID_OUTPUT => s"no valid output after $attempts attempts"
++    }
++    s"model failure $code: $text"
++  }
++}
++
++/** Why a structured call failed after its attempts: the typed code and the call record. `reason` is
++  * the fixed text of the code (`ModelFailure.reason`); it holds no provider or model text.
++  */
++final case class StructuredCallFailure(code: ModelFailure, record: ModelCallRecord) {
++  def reason: String = ModelFailure.reason(code, record.attempts.size)
++}
++
++/** The violation codes of a structured call. A code is what `decode` reports, as
++  * `<schema path>: <RULE>` or `<RULE>`, where the path holds only schema field names, `?` for a key
++  * the schema does not have, and `[n]` indices (`ViolationCodes.path`). The policy keeps a code
++  * only when it has that shape; anything else is `UNRECOGNIZED_VIOLATION`, so neither the audit nor
++  * the repair hint can hold model-controlled text even if a decoder forgets the rule (Phase 11
++  * repair 01, P11-R1-02).
++  */
++object ViolationCodes {
++
++  /** A path of identifier segments, `?` segments and `[n]` indices, then an upper-case rule. */
++  private val Code =
++    "^(?:(?:\\$|[A-Za-z][A-Za-z0-9]{0,63}|\\?)(?:\\[[0-9]{1,6}\\])*(?:\\.(?:[A-Za-z][A-Za-z0-9]{0,63}|\\?)(?:\\[[0-9]{1,6}\\])*){0,15}: )?[A-Z][A-Z0-9_]{0,63}$".r
++
++  private val Segment = "^([^\\[]*)((?:\\[[0-9]{1,6}\\])*)$".r
++
++  val Unrecognized: String = "UNRECOGNIZED_VIOLATION"
++
++  /** `raw` when it is a code, else `UNRECOGNIZED_VIOLATION`. */
++  def safe(raw: String): String =
++    if (raw != null && Code.matches(raw)) raw else Unrecognized
++
++  /** A core `Violation` path (`claims[0].bogus`) with every segment that is not in `fields`
++    * replaced by `?` (an unknown key is model text). `$` stays `$`.
++    */
++  def path(raw: String, fields: Set[String]): String =
++    if (raw == null || raw.isEmpty || raw == "$") "$"
++    else
++      raw
++        .split('.')
++        .toVector
++        .take(16)
++        .map {
++          case Segment(name, idx) if fields.contains(name) => name + idx
++          case Segment(_, idx)                             => "?" + idx
++          case _                                           => "?"
++        }
++        .mkString(".")
++}
+ 
+ /** The bounded structured-output policy (`maxAttempts` at most `RagLimits.HardMaxModelAttempts`):
+   *   - an output that is larger than `4 * maxOutputTokens` UTF-8 bytes, not JSON, of another shape
+   *     (unknown keys are refused), or that breaks a rule of `decode`, is MALFORMED and retried with
+-  *     a repair hint naming only the violation codes;
++  *     a repair hint naming only the violation codes (`ViolationCodes`);
+   *   - `ModelError.Transient` is retried; `Refused` and `Unavailable` are not;
+   *   - a response from another model ID than the configured one is refused and not retried;
+-  *   - a thrown non-fatal exception counts as `Unavailable`.
++  *   - a thrown non-fatal exception, or a `Left(null)`, counts as `Unavailable`.
+   * Token counts are the model's when reported, else estimated from the request and output text.
++  *
++  * What leaves the call (Phase 11 repair 01): the typed `ModelFailure` of a failure, its fixed
++  * reason text, and attempt records whose `outcome` is a fixed word and whose `violations` are
++  * codes. `ModelError.detail`, exception text, a response's model ID and the output text never do.
++  * The record's `modelId` is the configured ID when the port reports it, else
++  * `UnconfiguredModelId`.
+   */
+ object StructuredCall {
+ 
++  /** The record's `modelId` when the port is missing or reports another than the configured ID. */
++  val UnconfiguredModelId: String = "not-configured"
++
++  private def errorOf(e: ModelError): (String, ModelFailure) = e match {
++    case ModelError.Transient(_)   => ("ERROR_TRANSIENT", ModelFailure.MODEL_TRANSIENT)
++    case ModelError.Refused(_)     => ("ERROR_REFUSED", ModelFailure.MODEL_REFUSED)
++    case ModelError.Unavailable(_) => ("ERROR_UNAVAILABLE", ModelFailure.MODEL_UNAVAILABLE)
++  }
++
+   def run[T](
+       stage: String,
+       model: LanguageModel,
+@@ -183,11 +305,13 @@ object StructuredCall {
+       maxAttempts: Int,
+       decode: String => Either[Vector[String], T]
+   ): Either[StructuredCallFailure, (T, ModelCallRecord)] = {
++    val portId = Option(model).flatMap(m => Option(m.modelId))
++    val configured = portId.contains(expectedModelId)
+     def record(attempts: Vector[AttemptRecord], ok: Boolean) =
+       ModelCallRecord(
+         stage,
+         base.task,
+-        Option(model).map(_.modelId).getOrElse("none"),
++        if (configured) expectedModelId else UnconfiguredModelId,
+         base.promptId,
+         base.promptSha256,
+         base.inputSchema,
+@@ -195,6 +319,8 @@ object StructuredCall {
+         attempts,
+         ok
+       )
++    def fail(code: ModelFailure, done: Vector[AttemptRecord]) =
++      Left(StructuredCallFailure(code, record(done, false)))
+     val inEstimate = TokenUsage.estimate(base.systemPrompt) + TokenUsage.estimate(base.inputJson)
+     def loop(
+         n: Int,
+@@ -202,41 +328,32 @@ object StructuredCall {
+         done: Vector[AttemptRecord]
+     ): Either[StructuredCallFailure, (T, ModelCallRecord)] =
+       if (n > maxAttempts)
+-        Left(
+-          StructuredCallFailure(s"no valid output after $maxAttempts attempts", record(done, false))
+-        )
+-      else if (model == null)
+-        Left(StructuredCallFailure("no language model", record(done, false)))
+-      else if (model.modelId != expectedModelId)
+-        Left(
+-          StructuredCallFailure(
+-            s"model '${model.modelId}' is not the configured '$expectedModelId'",
+-            record(done, false)
+-          )
++        fail(
++          if (done.lastOption.exists(_.outcome == "ERROR_TRANSIENT")) ModelFailure.MODEL_TRANSIENT
++          else ModelFailure.MODEL_INVALID_OUTPUT,
++          done
+         )
++      else if (model == null) fail(ModelFailure.MODEL_MISSING, done)
++      else if (!configured) fail(ModelFailure.MODEL_NOT_CONFIGURED, done)
+       else {
+         val req = base.copy(attempt = n, repairHint = hint)
+         val answer =
+           try model.complete(req)
+-          catch { case NonFatal(e) => Left(ModelError.Unavailable(e.getClass.getSimpleName)) }
++          catch { case NonFatal(_) => Left(null) }
+         answer match {
+           case Left(e) =>
++            val (outcome, code) =
++              if (e == null) ("ERROR_UNAVAILABLE", ModelFailure.MODEL_UNAVAILABLE) else errorOf(e)
+             val a = AttemptRecord(
+               n,
+-              s"ERROR_${e.getClass.getSimpleName.toUpperCase}",
++              outcome,
+               inEstimate,
+               0,
+               TokenCountSource.ESTIMATE,
+-              Vector(e.detail.take(200))
++              Vector(code.toString)
+             )
+-            if (e.retryable) loop(n + 1, None, done :+ a)
+-            else
+-              Left(
+-                StructuredCallFailure(
+-                  s"model error: ${e.detail.take(200)}",
+-                  record(done :+ a, false)
+-                )
+-              )
++            if (code.retryable) loop(n + 1, None, done :+ a)
++            else fail(code, done :+ a)
+           case Right(null) =>
+             val a = AttemptRecord(
+               n,
+@@ -249,8 +366,9 @@ object StructuredCall {
+             loop(n + 1, Some("NO_RESPONSE"), done :+ a)
+           case Right(r) =>
+             val out = Option(r.outputJson).getOrElse("")
+-            val usage = r.usage
+-              .filter(u => u.inputTokens >= 0 && u.outputTokens >= 0)
++            val usage = Option(r.usage).flatten
++              .filter(u => u != null && u.inputTokens >= 0 && u.outputTokens >= 0)
++              .filter(_.source != null)
+               .getOrElse(
+                 TokenUsage(inEstimate, TokenUsage.estimate(out), TokenCountSource.ESTIMATE)
+               )
+@@ -261,11 +379,9 @@ object StructuredCall {
+                 usage.inputTokens,
+                 usage.outputTokens,
+                 usage.source,
+-                Vector(s"answered by ${r.modelId.take(128)}")
+-              )
+-              Left(
+-                StructuredCallFailure("the response names another model", record(done :+ a, false))
++                Vector(ModelFailure.MODEL_ID_MISMATCH.toString)
+               )
++              fail(ModelFailure.MODEL_ID_MISMATCH, done :+ a)
+             } else {
+               val tooLarge =
+                 out.getBytes(StandardCharsets.UTF_8).length > 4L * base.maxOutputTokens
+@@ -273,7 +389,7 @@ object StructuredCall {
+                 if (tooLarge) Left(Vector("OUTPUT_TOO_LARGE"))
+                 else
+                   try decode(out)
+-                  catch { case NonFatal(e) => Left(Vector("DECODE_FAILED")) }
++                  catch { case NonFatal(_) => Left(Vector("DECODE_FAILED")) }
+               decoded match {
+                 case Right(t) =>
+                   val a = AttemptRecord(
+@@ -286,16 +402,18 @@ object StructuredCall {
+                   )
+                   Right((t, record(done :+ a, true)))
+                 case Left(vs) =>
+-                  val codes = vs.map(_.take(160)).take(8)
++                  val codes =
++                    Option(vs).getOrElse(Vector.empty).take(8).map(ViolationCodes.safe).distinct
++                  val shown = if (codes.isEmpty) Vector("DECODE_FAILED") else codes
+                   val a = AttemptRecord(
+                     n,
+                     "MALFORMED",
+                     usage.inputTokens,
+                     usage.outputTokens,
+                     usage.source,
+-                    codes
++                    shown
+                   )
+-                  loop(n + 1, Some(codes.mkString("; ")), done :+ a)
++                  loop(n + 1, Some(shown.mkString("; ")), done :+ a)
+               }
+             }
+         }
+diff --git a/modules/rag/src/main/scala/org/scholarchain/rag/runtime/AnswerSynthesis.scala b/modules/rag/src/main/scala/org/scholarchain/rag/runtime/AnswerSynthesis.scala
+index f270116..a964dc7 100644
+--- a/modules/rag/src/main/scala/org/scholarchain/rag/runtime/AnswerSynthesis.scala
++++ b/modules/rag/src/main/scala/org/scholarchain/rag/runtime/AnswerSynthesis.scala
+@@ -81,9 +81,19 @@ object SynthesisOutput {
+               c.assertions.zipWithIndex.collect { case (null, j) => s"$at.assertions[$j]: NULL" }
+         }
+ 
++  /** The field names of `rag-synthesis-output-v1` (output, claim, assertion): the only path
++    * segments a violation code may name. Any other key is model text and becomes `?` (P11-R1-02).
++    */
++  val FieldNames: Set[String] =
++    (SynthesisOutput(Vector.empty).productElementNames ++
++      ClaimDraft("", Vector.empty, Vector.empty).productElementNames ++
++      ClaimAssertion(AssertionKind.IDENTITY).productElementNames).toSet
++
++  /** The output, or violation codes `<schema path>: <CODE>` (never model text). */
+   def decode(json: String, maxClaims: Int): Either[Vector[String], SynthesisOutput] =
+     Contracts.parse[SynthesisOutput](json) match {
+-      case Left(vs) => Left(vs.take(4).map(v => s"${v.path}: ${v.code}"))
++      case Left(vs) =>
++        Left(vs.take(4).map(v => s"${ViolationCodes.path(v.path, FieldNames)}: ${v.code}"))
+       case Right(o) =>
+         violations(o, maxClaims) match {
+           case vs if vs.nonEmpty => Left(vs.take(8))
+diff --git a/modules/rag/src/main/scala/org/scholarchain/rag/runtime/CollaborationWorkflow.scala b/modules/rag/src/main/scala/org/scholarchain/rag/runtime/CollaborationWorkflow.scala
+index 49cc624..45630c9 100644
+--- a/modules/rag/src/main/scala/org/scholarchain/rag/runtime/CollaborationWorkflow.scala
++++ b/modules/rag/src/main/scala/org/scholarchain/rag/runtime/CollaborationWorkflow.scala
+@@ -44,6 +44,16 @@ final case class SemanticRetrievalReport(
+ /** Everything one question produced. `response` always passes `Contracts.write`; an abstention is a
+   * response whose summary starts with `ABSTAINED:` and whose claims state only what is verified
+   * (for example the candidates of an ambiguous name).
++  *
++  * @param modelFailure
++  *   the typed signal that the question abstained because a language model call failed (Phase 11
++  *   repair 01, P11-R1-01): `Some(code)` exactly when the planner or the synthesis call ended
++  *   without usable output, `None` for every other outcome (an answer, and every evidence,
++  *   identity, coverage, budget or verification abstention). The abstention reason is then
++  *   `planner: model failure <CODE>: <fixed text>` or `synthesis: model failure <CODE>: <fixed
++  *   text>` (`ModelFailure.reason`); the code is also the failing attempt's only `violations` entry
++  *   in the audit. `code.retryable` is true for `MODEL_TRANSIENT` only. No provider text is in any
++  *   of them.
+   */
+ final case class RagOutcome(
+     queryId: String,
+@@ -59,7 +69,8 @@ final case class RagOutcome(
+     audit: QueryAudit,
+     auditStored: Either[String, Unit],
+     graphRetrieval: GraphRetrievalReport,
+-    semanticRetrieval: SemanticRetrievalReport
++    semanticRetrieval: SemanticRetrievalReport,
++    modelFailure: Option[ModelFailure] = None
+ )
+ 
+ /** The end-to-end entry point of the Phase 9 runtime (`rag-workflow/10`): question to
+@@ -200,6 +211,7 @@ final class CollaborationWorkflow(
+     private var active: Option[ActiveRun] = None
+     private var plan: Option[QueryPlan] = None
+     private var plannerFailure: Option[String] = None
++    private var modelFailure: Option[ModelFailure] = None
+     private var resolutions = Vector.empty[NameResolution]
+     private var semantic: Option[SemanticContext] = None
+     private var semanticFailure: Option[String] = None
+@@ -260,9 +272,10 @@ final class CollaborationWorkflow(
+       }
+       val run = active.get
+       val planned = stage("planner") {
+-        val (p, rec) = QueryPlanner.plan(queryId, req, ports.model, settings, provenance)
+-        rec.foreach(calls += _)
+-        p
++        val r = QueryPlanner.run(queryId, req, ports.model, settings, provenance)
++        r.record.foreach(calls += _)
++        modelFailure = r.modelFailure
++        r.plan
+       }
+       val pq = planned match {
+         case Left(why) =>
+@@ -549,6 +562,7 @@ final class CollaborationWorkflow(
+       val drafts = stage("synthesis")(AnswerSynthesis.run(input, ports.model, settings)) match {
+         case Left(f) =>
+           calls += f.record
++          modelFailure = Some(f.code)
+           return finish(abstain(s"synthesis: ${f.reason}"), Some(bundle), Vector.empty)
+         case Right((out, rec)) => calls += rec; out.claims
+       }
+@@ -786,6 +800,12 @@ final class CollaborationWorkflow(
+           if (callsV.exists(_.modelId == LocalLanguageModel.ModelId))
+             Vector(RagVersions.LocalPlannerRules, RagVersions.LocalSynthesisRules)
+           else Vector.empty
++        ) ++ (
++          // the fixed failure codes and texts, whenever a model call had an attempt that was not
++          // VALID or failed before any attempt (Phase 11 repair 01, P11-R1-01 and -02)
++          if (callsV.exists(c => !c.succeeded || c.attempts.exists(_.outcome != "VALID")))
++            Vector(ModelFailure.RuleVersion)
++          else Vector.empty
+         ),
+         callsV,
+         callsV.map(_.inputTokens).sum,
+@@ -845,7 +865,8 @@ final class CollaborationWorkflow(
+           semantic.toVector.flatMap(_.rejected.map(_.reason)),
+           bundle.toVector.flatMap(_.semanticContext.map(_.evidenceId)),
+           semanticFailure
+-        )
++        ),
++        modelFailure.filter(_ => abstention.isDefined)
+       )
+     }
+   }
+diff --git a/modules/rag/src/main/scala/org/scholarchain/rag/runtime/GraphTemplates.scala b/modules/rag/src/main/scala/org/scholarchain/rag/runtime/GraphTemplates.scala
+index f41d475..d0c8112 100644
+--- a/modules/rag/src/main/scala/org/scholarchain/rag/runtime/GraphTemplates.scala
++++ b/modules/rag/src/main/scala/org/scholarchain/rag/runtime/GraphTemplates.scala
+@@ -1,7 +1,8 @@
+ package org.scholarchain.rag.runtime
+ 
+-import java.util.concurrent.{Callable, ExecutorService, Executors, ThreadFactory, TimeUnit}
+-import java.util.concurrent.{ExecutionException, TimeoutException}
++import java.util.concurrent.{Callable, Future, LinkedBlockingQueue, Semaphore, ThreadFactory}
++import java.util.concurrent.{ExecutionException, ThreadPoolExecutor, TimeUnit, TimeoutException}
++import java.util.concurrent.atomic.AtomicBoolean
+ 
+ import scala.util.control.NonFatal
+ 
+@@ -40,10 +41,11 @@ final case class GraphTemplate(
+   * plus P9-F05 (affiliation years): `institution-researchers/2`. The other five keep their `/1`
+   * text and name. Set `rag-graph-templates/1` is frozen and no longer served. The four replaced
+   * `/1` texts are kept in the frozen record `prompts/graph-templates/rag-graph-templates-v1.md`
+-  * (sha256 pinned by `Repair05Spec`). That record is a reconstruction, not the verbatim bytes:
+-  * Phase 9 is uncommitted, so no commit holds the `/1` file (a Phase 9 repair 05 correction of this
+-  * comment, D7); each text is the `/2` text minus the additions repair 01 documented, checked by
+-  * the spec.
++  * (sha256 pinned by `Repair05Spec`). That record is a reconstruction, not the verbatim bytes: the
++  * `/1` texts were replaced in Phase 9 repair 01, before Phase 9 was first committed (820ee3d,
++  * whose template set is already `/2`), so no commit holds the `/1` file (a Phase 9 repair 05
++  * correction of this comment, D7, restated in Phase 11 repair 01, P11-R1-17); each text is the
++  * `/2` text minus the additions repair 01 documented, checked by the spec.
+   */
+ object GraphTemplates {
+ 
+@@ -192,14 +194,124 @@ object GraphCallRecord {
+ /** Rows of one call; `truncated` when more rows than `limit` exist. */
+ final case class GraphRows(rows: Vector[Map[String, GraphValue]], truncated: Boolean)
+ 
++/** Why a bounded graph call gave no rows (Phase 11 repair 01, P11-R1-11). The audit records each of
++  * them as the call outcome `TIMEOUT_OR_FAILURE` (the outcome word services classify on); the error
++  * text of `BoundedGraph.run` starts with the code (`<template>: <CODE>: <detail>`).
++  */
++enum GraphCallFailure {
++
++  /** No answer within the timeout; the call is cancelled (its thread interrupted). */
++  case GRAPH_TIMEOUT
++
++  /** `GraphCallRunner.maxInFlight` calls are running (calls that ignored the interrupt after their
++    * timeout still hold a thread); the call is refused at once, nothing is started.
++    */
++  case GRAPH_SATURATED
++
++  /** The port threw. */
++  case GRAPH_FAILED
++
++  /** The calling thread was interrupted while it waited; the call is cancelled and the caller's
++    * interrupt flag is set again.
++    */
++  case GRAPH_INTERRUPTED
++}
++
++/** The bounded executor of graph calls: at most `maxInFlight` calls run at once, each on one of at
++  * most `maxInFlight` daemon threads (idle threads end after 30 s). A call holds its slot until its
++  * body really ends, so a port that ignores the interrupt after a timeout keeps its slot, and once
++  * every slot is held a new call fails fast with `GRAPH_SATURATED` instead of starting another
++  * thread (P11-R1-11: the former unbounded cached pool grew one thread per stalled call).
++  */
++final class GraphCallRunner(val maxInFlight: Int, threadName: String) {
++  require(maxInFlight >= 1, "maxInFlight must be at least 1")
++
++  private val slots = new Semaphore(maxInFlight)
++  private val pool: ThreadPoolExecutor = {
++    val p = new ThreadPoolExecutor(
++      maxInFlight,
++      maxInFlight,
++      30L,
++      TimeUnit.SECONDS,
++      new LinkedBlockingQueue[Runnable](),
++      new ThreadFactory {
++        def newThread(r: Runnable): Thread = {
++          val t = new Thread(r, threadName)
++          t.setDaemon(true)
++          t
++        }
++      }
++    )
++    p.allowCoreThreadTimeOut(true)
++    p
++  }
++
++  /** Calls holding a slot now (running, or abandoned after a timeout and not yet ended). */
++  def inFlight: Int = maxInFlight - slots.availablePermits()
++
++  /** Threads of the executor now (never more than `maxInFlight`). */
++  def threads: Int = pool.getPoolSize
++
++  /** `body` on a bounded daemon thread, or the typed failure with a fixed detail. */
++  def call[A](timeoutMs: Int)(body: => A): Either[(GraphCallFailure, String), A] =
++    if (!slots.tryAcquire())
++      Left((GraphCallFailure.GRAPH_SATURATED, s"$maxInFlight graph calls are in flight"))
++    else {
++      val started = new AtomicBoolean(false)
++      val released = new AtomicBoolean(false)
++      def release(): Unit = if (released.compareAndSet(false, true)) slots.release()
++      // a cancelled call that never started never runs its body, so its slot is freed here
++      def cancel(f: Future[A]): Unit = { f.cancel(true); if (!started.get) release() }
++      val task = new Callable[A] {
++        def call(): A = {
++          started.set(true)
++          try body
++          finally release()
++        }
++      }
++      val submitted =
++        try Right(pool.submit(task))
++        catch { case NonFatal(e) => release(); Left(e) }
++      submitted match {
++        case Left(e) =>
++          Left((GraphCallFailure.GRAPH_FAILED, s"the query failed: ${e.getClass.getSimpleName}"))
++        case Right(f) =>
++          try Right(f.get(timeoutMs.toLong, TimeUnit.MILLISECONDS))
++          catch {
++            case _: TimeoutException =>
++              cancel(f); Left((GraphCallFailure.GRAPH_TIMEOUT, s"no answer within $timeoutMs ms"))
++            case e: ExecutionException =>
++              val cause = Option(e.getCause).map(_.getClass.getSimpleName).getOrElse("unknown")
++              Left((GraphCallFailure.GRAPH_FAILED, s"the query failed: $cause"))
++            case _: InterruptedException =>
++              cancel(f)
++              Thread.currentThread().interrupt()
++              Left((GraphCallFailure.GRAPH_INTERRUPTED, "the caller was interrupted"))
++            case NonFatal(e) =>
++              cancel(f)
++              Left(
++                (GraphCallFailure.GRAPH_FAILED, s"the query failed: ${e.getClass.getSimpleName}")
++              )
++          }
++      }
++    }
++}
++
+ /** Runs templates only, with the bounds of each: list parameters at most `maxListSize`, at most
+   * `limit` rows (`limit + 1` fetched to detect truncation, never more than `maxRows`), and the
+   * configured timeout (`neptune.queryTimeoutMs`). The timeout is enforced on the caller's side: the
+-  * call runs on a daemon thread and is abandoned (and interrupted) when it does not answer in time,
+-  * so a slow store cannot hold the workflow. The storageApi `ParameterizedQuery` has no timeout
+-  * field, so the server-side timeout is the adapter's (recorded as a storage-engineer item).
++  * call runs on a bounded daemon thread (`GraphCallRunner`, by default `BoundedGraph.Shared`) and
++  * is abandoned (and interrupted) when it does not answer in time, so a slow store cannot hold the
++  * workflow, and a store that ignores the interrupt cannot grow threads without bound. The
++  * storageApi `ParameterizedQuery` has no timeout field, so the server-side timeout is the
++  * adapter's (recorded as a storage-engineer item).
+   */
+-final class BoundedGraph(graph: GraphQuery, timeoutMs: Int, nanoTime: () => Long) {
++final class BoundedGraph(
++    graph: GraphQuery,
++    timeoutMs: Int,
++    nanoTime: () => Long,
++    runner: GraphCallRunner = BoundedGraph.Shared
++) {
+ 
+   private val calls = Vector.newBuilder[GraphCallRecord]
+   private val runs = scala.collection.mutable.LinkedHashSet.empty[String]
+@@ -248,8 +360,9 @@ final class BoundedGraph(graph: GraphQuery, timeoutMs: Int, nanoTime: () => Long
+       ) match {
+         case Left(e)  => done(0, false, "QUERY_REFUSED"); Left(s"${t.name}: ${e.message}")
+         case Right(q) =>
+-          BoundedGraph.withTimeout(timeoutMs)(graph.run(q)) match {
+-            case Left(why)      => done(0, false, "TIMEOUT_OR_FAILURE"); Left(s"${t.name}: $why")
++          runner.call(timeoutMs)(graph.run(q)) match {
++            case Left((code, why)) =>
++              done(0, false, "TIMEOUT_OR_FAILURE"); Left(s"${t.name}: $code: $why")
+             case Right(Left(e)) => done(0, false, "STORE_ERROR"); Left(s"${t.name}: ${e.message}")
+             case Right(Right(rows)) =>
+               val bounded = rows.take(limit)
+@@ -263,29 +376,17 @@ final class BoundedGraph(graph: GraphQuery, timeoutMs: Int, nanoTime: () => Long
+ 
+ object BoundedGraph {
+ 
+-  private val pool: ExecutorService = Executors.newCachedThreadPool(new ThreadFactory {
+-    def newThread(r: Runnable): Thread = {
+-      val t = new Thread(r, "rag-graph-query")
+-      t.setDaemon(true)
+-      t
+-    }
+-  })
+-
+-  /** `body` on a daemon thread, or `Left` when it does not finish within `timeoutMs`. */
+-  def withTimeout[A](timeoutMs: Int)(body: => A): Either[String, A] = {
+-    val f = pool.submit(new Callable[A] { def call(): A = body })
+-    try Right(f.get(timeoutMs.toLong, TimeUnit.MILLISECONDS))
+-    catch {
+-      case _: TimeoutException =>
+-        f.cancel(true); Left(s"no answer within $timeoutMs ms")
+-      case e: ExecutionException =>
+-        Left(
+-          s"the query failed: ${Option(e.getCause).map(_.getClass.getSimpleName).getOrElse("unknown")}"
+-        )
+-      case NonFatal(e) =>
+-        f.cancel(true); Left(s"the query failed: ${e.getClass.getSimpleName}")
+-    }
+-  }
++  /** Graph calls in flight in one JVM through the shared runner: twice the services' largest
++    * workflow pool (64 workers, `ServiceSettings`), so the graph explorer routes have room too.
++    */
++  val MaxInFlight: Int = 128
++
++  /** The runner of every `BoundedGraph` that is not given one. */
++  val Shared: GraphCallRunner = new GraphCallRunner(MaxInFlight, "rag-graph-query")
++
++  /** `body` on the shared bounded runner, or `Left("<CODE>: <detail>")`. */
++  def withTimeout[A](timeoutMs: Int)(body: => A): Either[String, A] =
++    Shared.call(timeoutMs)(body).left.map((code, why) => s"$code: $why")
+ 
+   /** Text of a string column, when it is one. */
+   def str(row: Map[String, GraphValue], k: String): Option[String] =
+diff --git a/modules/rag/src/main/scala/org/scholarchain/rag/runtime/QueryPlanner.scala b/modules/rag/src/main/scala/org/scholarchain/rag/runtime/QueryPlanner.scala
+index c87e39d..7304e71 100644
+--- a/modules/rag/src/main/scala/org/scholarchain/rag/runtime/QueryPlanner.scala
++++ b/modules/rag/src/main/scala/org/scholarchain/rag/runtime/QueryPlanner.scala
+@@ -61,9 +61,8 @@ object PlanDraft {
+           xs.zipWithIndex.collect {
+             case (x, i) if x.trim.isEmpty || x.length > MaxTermChars => s"$name[$i]: INVALID_TERM"
+           }
+-      ops.collect { case (o, None) =>
+-        s"operations: UNKNOWN_OPERATION ${UntrustedText.clean(o, 40)}"
+-      } ++
++      // codes only: the rejected operation or metric name is model text (P11-R1-02)
++      ops.zipWithIndex.collect { case ((_, None), i) => s"operations[$i]: UNKNOWN_OPERATION" } ++
+         (if (ops.map(_._1).distinct.size != ops.size) Vector("operations: DUPLICATE")
+          else Vector.empty) ++
+         (if (d.researcherNames.size > limits.maxResearcherNames) Vector("researcherNames: TOO_MANY")
+@@ -77,9 +76,7 @@ object PlanDraft {
+           "venues",
+           d.venues
+         ) ++
+-        metric.collect { case (m, None) =>
+-          s"rankingMetric: UNKNOWN_METRIC ${UntrustedText.clean(m, 40)}"
+-        } ++
++        metric.collect { case (_, None) => "rankingMetric: UNKNOWN_METRIC" } ++
+         (if (d.operations.contains("RESEARCHER_RANKING") && d.rankingMetric.isEmpty)
+            Vector("rankingMetric: REQUIRED_FOR_RESEARCHER_RANKING")
+          else Vector.empty) ++
+@@ -89,10 +86,25 @@ object PlanDraft {
+     }
+   }
+ 
+-  /** Parses and checks one model output. */
++  /** The field names of `rag-plan-output-v1`: the only path segments a violation code may name. */
++  val FieldNames: Set[String] =
++    PlanDraft(
++      Vector.empty,
++      Vector.empty,
++      None,
++      None,
++      Vector.empty,
++      Vector.empty,
++      Vector.empty,
++      None,
++      None
++    ).productElementNames.toSet
++
++  /** Parses and checks one model output; violation codes name schema fields only (P11-R1-02). */
+   def decode(json: String, limits: RagLimits): Either[Vector[String], PlanDraft] =
+     Contracts.parse[PlanDraft](json) match {
+-      case Left(vs) => Left(vs.take(4).map(v => s"${v.path}: ${v.code}"))
++      case Left(vs) =>
++        Left(vs.take(4).map(v => s"${ViolationCodes.path(v.path, FieldNames)}: ${v.code}"))
+       case Right(d) =>
+         violations(d, limits) match {
+           case vs if vs.nonEmpty => Left(vs)
+@@ -119,6 +131,15 @@ final case class RagRequest(
+   */
+ final case class PlannedQuery(plan: QueryPlan, limit: Int)
+ 
++/** The planner stage's result: the plan or why there is none, the model call record, and the typed
++  * model failure when the planner model call failed (Phase 11 repair 01).
++  */
++final case class PlannerResult(
++    plan: Either[String, PlannedQuery],
++    record: Option[ModelCallRecord],
++    modelFailure: Option[ModelFailure]
++)
++
+ /** Stage 1, QueryPlannerAgent: question to a typed, validated `QueryPlan`. The model only fills
+   * `rag-plan-output-v1`; operations are mapped to the `QueryOperation` allowlist and metrics to
+   * `CollaborationMetric`, so nothing the user writes reaches a store as code.
+@@ -156,7 +177,22 @@ object QueryPlanner {
+       model: LanguageModel,
+       settings: RagSettings,
+       provenance: Provenance
+-  ): (Either[String, PlannedQuery], Option[ModelCallRecord]) =
++  ): (Either[String, PlannedQuery], Option[ModelCallRecord]) = {
++    val r = run(queryId, req, model, settings, provenance)
++    (r.plan, r.record)
++  }
++
++  /** `plan` with the typed model failure: `modelFailure` is set exactly when the planner model call
++    * failed (the reason is then `planner: <ModelFailure.reason>`); a plan the model produced that
++    * does not validate, or that has no allowlisted operation, is not a model failure.
++    */
++  def run(
++      queryId: String,
++      req: RagRequest,
++      model: LanguageModel,
++      settings: RagSettings,
++      provenance: Provenance
++  ): PlannerResult =
+     StructuredCall.run(
+       "planner",
+       model,
+@@ -165,8 +201,9 @@ object QueryPlanner {
+       settings.limits.maxModelAttempts,
+       PlanDraft.decode(_, settings.limits)
+     ) match {
+-      case Left(f)             => (Left(s"planner: ${f.reason}"), Some(f.record))
+-      case Right((draft, rec)) => (build(queryId, req, draft, settings, provenance), Some(rec))
++      case Left(f) => PlannerResult(Left(s"planner: ${f.reason}"), Some(f.record), Some(f.code))
++      case Right((draft, rec)) =>
++        PlannerResult(build(queryId, req, draft, settings, provenance), Some(rec), None)
+     }
+ 
+   /** The core plan of a draft and the request's typed sections. */
+diff --git a/modules/rag/src/main/scala/org/scholarchain/rag/runtime/RagSettings.scala b/modules/rag/src/main/scala/org/scholarchain/rag/runtime/RagSettings.scala
+index 55189d6..a353ac7 100644
+--- a/modules/rag/src/main/scala/org/scholarchain/rag/runtime/RagSettings.scala
++++ b/modules/rag/src/main/scala/org/scholarchain/rag/runtime/RagSettings.scala
+@@ -40,7 +40,10 @@ object RagVersions {
+     * (repair 19, code review round 5, human decision "Fix R5-1"): coverage `/9` (a pronoun in a
+     * partitive "who among" phrase before its next verb, or directly after an "of" in a copular "who
+     * are" phrase, is the interrogative's own phrase, R5-1; "write", "wrote", "written" are question
+-    * vocabulary, R5-3).
++    * vocabulary, R5-3). Phase 11 repair 01 (P11-R1-01, -02) did not change the stages, the answers
++    * or any non-model abstention, so the workflow stays `/10`; the reason and attempt-record text
++    * of a failed or retried model call is versioned by `ModelFailure.RuleVersion`
++    * (`rag-model-failure/1`), which the audit names whenever an attempt was not VALID.
+     */
+   val Workflow: String = "rag-workflow/10"
+ 
+@@ -263,8 +266,9 @@ object RagSettings {
+         Option.when(config.dynamoDb.isEmpty)("config dynamoDb section is required").toVector ++
+         Option
+           .when(config.retrieval.fusionPolicyVersion != RagVersions.FusionPolicy)(
+-            s"retrieval.fusionPolicyVersion '${config.retrieval.fusionPolicyVersion}' is not " +
+-              s"the implemented ${RagVersions.FusionPolicy}"
++            // the key and the expected value only: the rejected value is never echoed (a value put
++            // in the wrong field could be a secret; core ConfigValidator's rule, P11-R1-03)
++            s"retrieval.fusionPolicyVersion must be the implemented ${RagVersions.FusionPolicy}"
+           )
+           .toVector ++
+         Option.when(config.graph.windows.isEmpty)("graph.windows must list a window").toVector ++
+diff --git a/modules/rag/src/test/scala/org/scholarchain/rag/embedding/ChunkingSpec.scala b/modules/rag/src/test/scala/org/scholarchain/rag/embedding/ChunkingSpec.scala
+index 13f72f5..6ea3c41 100644
+--- a/modules/rag/src/test/scala/org/scholarchain/rag/embedding/ChunkingSpec.scala
++++ b/modules/rag/src/test/scala/org/scholarchain/rag/embedding/ChunkingSpec.scala
+@@ -24,29 +24,31 @@ class ChunkingSpec extends FunSuite {
+   private def chunks(
+       text: String,
+       license: TextLicense = permitted,
+-      p: ChunkingPolicy = ChunkingPolicy.V1
++      p: ChunkingPolicy = ChunkingPolicy.V2
+   ) =
+     Chunker.chunk(work, version, docType, text, license, p)
+ 
+-  test("policy chunking-v1: 2000 characters, 200 overlap, 500 minimum, 64 chunks, valid") {
+-    assertEquals(ChunkingPolicy.V1, ChunkingPolicy("chunking-v1", 2000, 200, 500, 64))
+-    assertEquals(ChunkingPolicy.problems(ChunkingPolicy.V1), Vector.empty)
+-    assert(ChunkingPolicy.V1.maxChars <= EmbeddingDocument.MaxTextLength)
++  test(
++    "policy chunking-v2 (the default since Phase 11 repair 01): 2000 characters, 200 overlap, 500 minimum, 64 chunks, valid"
++  ) {
++    assertEquals(ChunkingPolicy.V2, ChunkingPolicy("chunking-v2", 2000, 200, 500, 64))
++    assertEquals(ChunkingPolicy.problems(ChunkingPolicy.V2), Vector.empty)
++    assert(ChunkingPolicy.V2.maxChars <= EmbeddingDocument.MaxTextLength)
+     assert(
+-      ChunkingPolicy.V1.maxChars * 4 <= 8192,
++      ChunkingPolicy.V2.maxChars * 4 <= 8192,
+       "within Titan V2's 8,192 tokens at 4 tokens/char"
+     )
+   }
+ 
+   test("policy problems: bad bounds are refused") {
+-    val v1 = ChunkingPolicy.V1
+-    assert(ChunkingPolicy.problems(v1.copy(maxChars = 9000)).nonEmpty)
+-    assert(ChunkingPolicy.problems(v1.copy(minChars = 200)).nonEmpty)
+-    assert(ChunkingPolicy.problems(v1.copy(minChars = 2500)).nonEmpty)
+-    assert(ChunkingPolicy.problems(v1.copy(overlapChars = -1)).nonEmpty)
+-    assert(ChunkingPolicy.problems(v1.copy(maxChunks = 0)).nonEmpty)
+-    assert(ChunkingPolicy.problems(v1.copy(version = " ")).nonEmpty)
+-    assert(chunks(abstractText(3), p = v1.copy(minChars = 100)).isLeft)
++    val v2 = ChunkingPolicy.V2
++    assert(ChunkingPolicy.problems(v2.copy(maxChars = 9000)).nonEmpty)
++    assert(ChunkingPolicy.problems(v2.copy(minChars = 200)).nonEmpty)
++    assert(ChunkingPolicy.problems(v2.copy(minChars = 2500)).nonEmpty)
++    assert(ChunkingPolicy.problems(v2.copy(overlapChars = -1)).nonEmpty)
++    assert(ChunkingPolicy.problems(v2.copy(maxChunks = 0)).nonEmpty)
++    assert(ChunkingPolicy.problems(v2.copy(version = " ")).nonEmpty)
++    assert(chunks(abstractText(3), p = v2.copy(minChars = 100)).isLeft)
+   }
+ 
+   test("no license permission: nothing is chunked, for METADATA_ONLY, UNKNOWN or no record") {
+@@ -76,31 +78,31 @@ class ChunkingSpec extends FunSuite {
+       StableIds.chunkId(work, version, docType, Some(0), c.textHash).toOption.get
+     )
+     assert(IdFormat.isChunkId(c.chunkId))
+-    assertEquals((c.policyVersion, c.licenseId), ("chunking-v1", Some("cc-by")))
++    assertEquals((c.policyVersion, c.licenseId), ("chunking-v2", Some("cc-by")))
+   }
+ 
+   test("a long text: bounded chunks, sentence ends, overlap, full coverage, stable IDs") {
+     val text = abstractText(120)
+     val norm = Chunker.normalize(text)
+-    assert(norm.length > 3 * ChunkingPolicy.V1.maxChars)
++    assert(norm.length > 3 * ChunkingPolicy.V2.maxChars)
+     val got = chunks(text).toOption.get
+     assert(got.size >= 4, got.size.toString)
+     assertEquals(got.map(_.ordinal), got.indices.toVector)
+     got.foreach { c =>
+-      assert(c.text.nonEmpty && c.text.length <= ChunkingPolicy.V1.maxChars, c.text.length.toString)
++      assert(c.text.nonEmpty && c.text.length <= ChunkingPolicy.V2.maxChars, c.text.length.toString)
+       assertEquals(norm.substring(c.start, c.end), c.text)
+       assert(IdFormat.isChunkId(c.chunkId))
+     }
+     got
+       .dropRight(1)
+       .foreach(c => assert(c.text.endsWith("."), s"chunk ${c.ordinal} ends mid-sentence"))
+-    got.dropRight(1).foreach(c => assert(c.text.length >= ChunkingPolicy.V1.minChars))
++    got.dropRight(1).foreach(c => assert(c.text.length >= ChunkingPolicy.V2.minChars))
+     assertEquals(got.head.start, 0)
+     assertEquals(got.last.end, norm.length)
+     got.sliding(2).foreach { pair =>
+       val (a, b) = (pair(0), pair(1))
+       assert(b.start < a.end, "consecutive chunks overlap")
+-      assert(a.end - b.start <= ChunkingPolicy.V1.overlapChars, "overlap at most 200")
++      assert(a.end - b.start <= ChunkingPolicy.V2.overlapChars, "overlap at most 200")
+       assert(b.start == 0 || norm.charAt(b.start - 1) == ' ', "a chunk starts at a word")
+     }
+     assertEquals(got.map(_.chunkId).distinct.size, got.size)
+@@ -119,7 +121,7 @@ class ChunkingSpec extends FunSuite {
+     val solid = "😀" * 1500 // 3000 UTF-16 characters, all surrogate pairs
+     val sc = chunks(solid).toOption.get
+     sc.foreach { c =>
+-      assert(c.text.length <= ChunkingPolicy.V1.maxChars)
++      assert(c.text.length <= ChunkingPolicy.V2.maxChars)
+       assert(!Character.isLowSurrogate(c.text.head) && !Character.isHighSurrogate(c.text.last))
+     }
+   }
+diff --git a/modules/rag/src/test/scala/org/scholarchain/rag/llm/LanguageModelSpec.scala b/modules/rag/src/test/scala/org/scholarchain/rag/llm/LanguageModelSpec.scala
+index 2f37022..fbfc23e 100644
+--- a/modules/rag/src/test/scala/org/scholarchain/rag/llm/LanguageModelSpec.scala
++++ b/modules/rag/src/test/scala/org/scholarchain/rag/llm/LanguageModelSpec.scala
+@@ -108,7 +108,10 @@ class LanguageModelSpec extends FunSuite {
+     assertEquals(r.requests.size, 1)
+     val boom = new ScriptedModel(Vector(_ => throw new IllegalStateException("boom")))
+     val f = run(boom).left.toOption.get
+-    assert(f.reason.contains("model error"), f.reason)
++    // the fixed code, not the exception text (Phase 11 repair 01, P11-R1-01)
++    assertEquals(f.code, ModelFailure.MODEL_UNAVAILABLE)
++    assert(f.reason.startsWith("model failure MODEL_UNAVAILABLE"), f.reason)
++    assert(!f.toString.contains("boom"), f.toString)
+     assertEquals(boom.requests.size, 1)
+   }
+ 

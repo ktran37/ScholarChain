@@ -1,0 +1,85 @@
+[info] compiling 8 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/tests/adversarial/target/scala-3.3.9/test-classes ...
+[info] done compiling
+P11 OBSERVATION 15c: submits=3 folders=2 maxSubmitsPerFolder=2 loadIdsReported=2 unreportedAcceptedLoads=1
+P11 PROVENANCE 15b: graph calls=1 timedOut=1 elapsedMs=246
+P11 OBSERVATION 17d: statuses=Vector(200, 200, 200, 200) throttledCalls=3 readyz=503 breaker-semantic=Some(false)
+Test run org.scholarchain.adversarial.p11.P11FaultSpec started
+org.scholarchain.adversarial.p11.P11FaultSpec: finished 6.269s
+Test run org.scholarchain.adversarial.p11.P11FaultSpec finished: 0 failed, 0 ignored, 13 total 6.274s
+P11 PROVENANCE 11a: hits=9 rejected=Map(MODEL_MISMATCH -> 1, RUN_MISMATCH -> 1)
+P11 PROVENANCE 12a: questions=5 modelCalls=9 titleReachedModel=true
+Test run org.scholarchain.adversarial.p11.P11RagSpec started
+==> X org.scholarchain.adversarial.p11.P11RagSpec.P11-12c DEFECT (rag-engineer, LOW): full-text chunk normalization keeps C1 controls (U+0085) and Unicode line separators, against Chunker's own contract 0.012s munit.FailException: tests/adversarial/src/test/scala/org/scholarchain/adversarial/p11/P11RagSpec.scala:375 Chunker.normalize: 'every run of whitespace or control characters becomes one space', yet: chunk 0 offset 400 U+0085, chunk 0 offset 428 U+2028, chunk 0 offset 449 U+2029, chunk 0 offset 450 U+3000
+374:      s"Chunker.normalize: 'every run of whitespace or control characters becomes one space', yet: ${bad.mkString(", ")}"
+375:    )
+376:  }
+    at munit.FunSuite.assert(FunSuite.scala:12)
+    at org.scholarchain.adversarial.p11.P11RagSpec.$init$$$anonfun$9(P11RagSpec.scala:375)
+org.scholarchain.adversarial.p11.P11RagSpec: finished 0.544s
+Test run org.scholarchain.adversarial.p11.P11RagSpec finished: 1 failed, 0 ignored, 14 total 0.544s
+Test run org.scholarchain.adversarial.p11.P11ApiSpec started
+org.scholarchain.adversarial.p11.P11ApiSpec: finished 2.437s
+Test run org.scholarchain.adversarial.p11.P11ApiSpec finished: 0 failed, 0 ignored, 9 total 2.437s
+P11 OBSERVATION fold: 'John Smith' -> 'john smith', 'Jоhn Smith' -> 'jоhn smith', 'Ｊｏｈｎ Ｓｍｉｔｈ' -> 'john smith', 'John Smıth' -> 'john smith', 'Joh​n Smith' -> 'john smith'
+P11 OBSERVATION 03a: works=1 duplicate=2 conflict=1 input=3
+Test run org.scholarchain.adversarial.p11.P11IngestSpec started
+org.scholarchain.adversarial.p11.P11IngestSpec: finished 4.615s
+Test run org.scholarchain.adversarial.p11.P11IngestSpec finished: 0 failed, 0 ignored, 11 total 4.615s
+19:03:26 WARN Utils: Your hostname, Kims-MacBook-Pro.local resolves to a loopback address: 127.0.0.1; using 10.0.0.91 instead (on interface en0)
+19:03:26 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+Test run org.scholarchain.adversarial.p11.P11GraphSpec started
+org.scholarchain.adversarial.p11.P11GraphSpec: finished 9.019s
+Test run org.scholarchain.adversarial.p11.P11GraphSpec finished: 0 failed, 0 ignored, 3 total 9.019s
+Test run org.scholarchain.adversarial.p11.P11RedactionSpec started
+==> X org.scholarchain.adversarial.p11.P11RedactionSpec.P11-20e DEFECT (rag-engineer, MEDIUM): a model provider's error text (which may echo a key) reaches the answer's abstention reason and the persisted audit 0.061s munit.FailException: tests/adversarial/src/test/scala/org/scholarchain/adversarial/p11/P11RedactionSpec.scala:243
+242:    }
+243:    assert(bad.isEmpty, bad.mkString("\n"))
+244:  }
+synthesis Unavailable: the answer holds the provider text: synthesis: model error: 401 invalid api key sk-P11REDACTzQ9
+synthesis Unavailable: the audit holds the provider text
+synthesis Refused: the answer holds the provider text: synthesis: model error: 401 invalid api key sk-P11REDACTzQ9
+synthesis Refused: the audit holds the provider text
+synthesis Transient x3: the audit holds the provider text
+planner Unavailable: the answer holds the provider text: planner: model error: 401 invalid api key sk-P11REDACTzQ9
+planner Unavailable: the audit holds the provider text
+    at munit.FunSuite.assert(FunSuite.scala:12)
+    at org.scholarchain.adversarial.p11.P11RedactionSpec.$init$$$anonfun$5(P11RedactionSpec.scala:243)
+==> X org.scholarchain.adversarial.p11.P11RedactionSpec.P11-20f DEFECT (rag-engineer, LOW): text from malformed model output is persisted in the audit's attempt violations 0.015s munit.FailException: tests/adversarial/src/test/scala/org/scholarchain/adversarial/p11/P11RedactionSpec.scala:259 the audit stores model output text: ...pt":1,"outcome":"MALFORMED","inputTokens":4034,"outputTokens":15,"tokenSource":"ESTIMATE","violations":["claims[0].bogusP11REDACTzQ9.bogusP11REDACTzQ9: MALFORMED_JSON"]},{"attempt"...
+258:      s"the audit stores model output text: ...${audit.substring(math.max(0, at - 120), math.min(audit.length, at + 60))}..."
+259:    )
+260:    assert(!ScholarPickler.write(o.response).contains(Marker), o.abstentionReason.toString)
+    at munit.FunSuite.assert(FunSuite.scala:12)
+    at org.scholarchain.adversarial.p11.P11RedactionSpec.$init$$$anonfun$6(P11RedactionSpec.scala:259)
+org.scholarchain.adversarial.p11.P11RedactionSpec: finished 0.917s
+Test run org.scholarchain.adversarial.p11.P11RedactionSpec finished: 2 failed, 0 ignored, 6 total 0.917s
+P11 OBSERVATION config: neptune.port="8182" accepted
+P11 OBSERVATION services: operations.synchronousDeadlineMs=1, maxConcurrentLlmCalls=100000, maxWorkflowRetries=1000 are clamped to 100 ms, 64 workers, 3 attempts with no violation
+Test run org.scholarchain.adversarial.p11.P11ConfigSpec started
+==> X org.scholarchain.adversarial.p11.P11ConfigSpec.P11-21p DEFECT (domain-engineer, LOW): an environment Long of 2^53+1 is accepted and silently becomes 2^53 (a different bridge seed) 0.003s munit.FailException: tests/adversarial/src/test/scala/org/scholarchain/adversarial/p11/P11ConfigSpec.scala:217 accepted outside +/- 2^53 (FieldKind.Long contract) with a changed value: 9007199254740993 -> stored 9007199254740992; -9007199254740993 -> stored -9007199254740992; the same value as a document string: accepted 9007199254740992
+216:        s"the same value as a document string: ${doc.fold(vs => vs.map(_.code).mkString(","), c => "accepted " + c.bridge.randomSeed)}"
+217:    )
+218:  }
+    at munit.FunSuite.assert(FunSuite.scala:12)
+    at org.scholarchain.adversarial.p11.P11ConfigSpec.$init$$$anonfun$6(P11ConfigSpec.scala:217)
+==> X org.scholarchain.adversarial.p11.P11ConfigSpec.P11-21l DEFECT (rag-engineer, LOW): a rejected retrieval.fusionPolicyVersion is echoed in the RagSettings refusal, which services log as startup_refused 0.002s munit.FailException: tests/adversarial/src/test/scala/org/scholarchain/adversarial/p11/P11ConfigSpec.scala:423 refusal echoes the configured value: rag='retrieval.fusionPolicyVersion 'P11MARKERq7Zx-value-put-in-the-wrong-field' is not the implemented fusion-v1' services='retrieval.fusionPolicyVersion 'P11MARKERq7Zx-value-put-in-the-wrong-field' is not the implemented fusion-v1'
+422:        s"refusal echoes the configured value: rag='${out.left.toOption.get}' services='${composed.left.toOption.get}'"
+423:      )
+424:    } finally Files.deleteIfExists(tf)
+    at munit.FunSuite.assert(FunSuite.scala:12)
+    at org.scholarchain.adversarial.p11.P11ConfigSpec.$init$$$anonfun$13(P11ConfigSpec.scala:423)
+==> X org.scholarchain.adversarial.p11.P11ConfigSpec.P11-21n DEFECT (hadoop-engineer, LOW): a non-integer per-job reducer count is dropped silently instead of refused 0.0s munit.FailException: tests/adversarial/src/test/scala/org/scholarchain/adversarial/p11/P11ConfigSpec.scala:472 accepted: reducers=Some(HashMap()); dblp-extract would run with Some(2) reducers instead of failing closed
+471:        s"${out.toOption.map(_.reducersFor("dblp-extract"))} reducers instead of failing closed"
+472:    )
+473:  }
+    at munit.FunSuite.assert(FunSuite.scala:12)
+    at org.scholarchain.adversarial.p11.P11ConfigSpec.$init$$$anonfun$15(P11ConfigSpec.scala:472)
+org.scholarchain.adversarial.p11.P11ConfigSpec: finished 0.359s
+Test run org.scholarchain.adversarial.p11.P11ConfigSpec finished: 3 failed, 0 ignored, 16 total 0.359s
+[error] Failed: Total 72, Failed 6, Errors 0, Passed 66
+[error] Failed tests:
+[error] 	org.scholarchain.adversarial.p11.P11RagSpec
+[error] 	org.scholarchain.adversarial.p11.P11RedactionSpec
+[error] 	org.scholarchain.adversarial.p11.P11ConfigSpec
+[error] elapsed time: 26 s
+[error] (adversarial / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[0J

@@ -360,8 +360,9 @@ class Repair09Spec extends FunSuite {
   // ---- versions ---------------------------------------------------------------------------------
 
   // repair 11 moved coverage to `/5` and the workflow to `/6` (`Repair11Spec` pins them)
-  test("repair 09 versions: rag-safe-text/2, prompt v6") {
+  // P11 repair 13 moved the prompt to v7 (`P11Repair13Spec`; v6 frozen, `PromptFilesSpec`)
+  test("repair 09 versions: rag-safe-text/2, prompt v7 (v6 frozen)") {
     assertEquals(RagVersions.SafeText, "rag-safe-text/2")
-    assertEquals(Prompts.Synthesis.id, "rag-synthesis-prompt-v6")
+    assertEquals(Prompts.Synthesis.id, "rag-synthesis-prompt-v7")
   }
 }

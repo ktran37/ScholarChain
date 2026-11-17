@@ -33,6 +33,46 @@ four LOW findings, R5-1 (a human decision) and R5-2 to R5-4 (record only) ([rev5
   earlier runs are history.
 - **Not live.** The tree has no live AWS, no Secrets Manager client, no container smoke test and no load test
   ([r03] BLOCKED-ON EVIDENCE; section 18).
+- **Phase 11 repair 03 (P11-REPAIR-03-DOC).** Code review round 1 of Phase 11 found P11-R1-08 (model failures
+  were a cached 200 abstention; model calls were unguarded), P11-R1-09 (`/readyz` 503 while only the optional
+  semantic breaker refused) and P11-R1-10 (out-of-range operations values were clamped silently) ([p11rev1]
+  Findings). service-engineer's P11-REPAIR-03 changes `modules/services` for all three, uncommitted ([p11rr03]).
+  Sections 5, 6, 7, 8, 12, 13 and 17 describe that code where it changed; each such passage names the finding.
+  The repair's evidence is `services/test` "Passed: Total 136, Failed 0, Errors 0, Passed 136" and
+  `P11Repair03Spec` "0 failed, 0 ignored, 18 total" ([p11vr03] lines 30 and 55), not a full `sbt check` (P11-WO-05;
+  [p11rr03] ASSUMPTIONS 6). The "Gate run of record" bullet above, the test counts in section 16 and the expected
+  output of section 20 describe the Phase 10 tree and were not updated in this pass (section 20 lists the checks
+  that now differ).
+- **Phase 11 repairs 13 and 14 (P11-REPAIR-DOCS-4).** rag-engineer's P11-REPAIR-13 (finding P11-R1-12, flagged
+  merges) changed rag rule, schema and prompt versions and therefore evidence IDs ([p11rr13] VERSIONS).
+  service-engineer's P11-REPAIR-14 then regenerated the three contract files that this changes
+  (`query-response-sync.json`, `evidence-response.json`, `explain-response.json`; the other 10 are
+  byte-identical), and the fixture loader now labels each item with its record's own `schemaVersion` under rule
+  `services-fixture-load/2` ([p11rr14] FILES MODIFIED and GOLDEN-EXAMPLE DIFF). Sections 14, 16, 17 and 20 describe
+  that code where it changed. The repair's evidence is `services/test` "Passed: Total 140, Failed 0, Errors 0,
+  Passed 140" ([p11vr14] line 54), not a full `sbt check` ([p11rr14] BLOCKED-ON EVIDENCE). The "Gate run of
+  record" bullet above still describes the Phase 10 tree.
+- **Phase 11 full run (P11-REPAIR-DOCS-5; docs review P11-D1-06, [p11drev1]; updated by P11-REPAIR-DOCS-6).** The
+  orchestrator's P11-WO-05, the first full `sbt check` of the Phase 11 tree that passed, ends `SBT_CHECK_EXIT=0` at
+  2026-11-16T14:37:28Z ([p11wo05] line 2446; [p11wo05end]); it ran **before code repair round 2** (P11-REPAIR-17 to
+  -21). P11-WO-05b, the first full run on the round 2 tree before P11-REPAIR-21, failed on one services test (section
+  19, item 33). P11-WO-06, after P11-REPAIR-21, ends `SBT_CHECK_EXIT=0` ([p11wo06] line 2535); it ran **before code
+  repair round 3** (P11-REPAIR-22 to -24), which changed code after it, so it is not the run of record for the final
+  Phase 11 tree (section 16). **P11-WO-07 is the run of record for Phase 11:** the orchestrator's full `sbt check`
+  on the final code tree, after code repair round 3 (2026-11-16T20:57:55Z to 21:15:59Z, [p11wo07start],
+  [p11wo07end]), ends `SBT_CHECK_EXIT=0` ([p11wo07] line 2538) after "Recorded passing gate" (line 2537), with
+  services "Passed: Total 145, Failed 0" (line 2520) and the adversarial "Passed: Total 1267, Failed 0" (line 2522);
+  4,105 tests, 0 failed, over the ten totals at lines 2514 to 2522 and 2530 ([p11run-status] row P11-WO-07). The
+  code-diff sha256 (excluding `docs/` and `README.md`) is `776001d6…b6f1` at the start ([p11wo07diff]) and after
+  the run ([p11run-status] row P11-WO-07), so no code changed during it. P11-WO-05 and P11-WO-06 predate later
+  repairs. The "Gate run of record" bullet above still describes the Phase 10 tree.
+- **Phase 11 repairs 21 and 23 (P11-REPAIR-DOCS-6; docs review P11-D2-01, [p11rev3]).** service-engineer's
+  P11-REPAIR-21 diagnosed the P11-WO-05b failure as a production race and added one rule for a job's terminal state,
+  the "decision in force" ([p11rr21]; `verification/p11-repair-21/`). Its saved report is an orchestrator summary:
+  the agent's full final report was not kept ([p11rr21] header). P11-REPAIR-23 then changed comments only, so that
+  the `QueryService` comments state that rule exactly ([p11rr23]; [p11diff23]). Sections 6, 7, 8, 13, 16, 18, 19
+  and 20 describe the rule in the same words as the code. This pass also re-read every `[qs]`, `[settings]` and
+  `[comp]` line reference against the current files; a changed reference keeps its old number in brackets.
 
 ## Contents
 
@@ -92,7 +132,7 @@ the human's selected option labels, verbatim; the effect column paraphrases the 
 
 | Question | Human answer (option label) | Effect in this document |
 |---|---|---|
-| R3-3: wording of the finding-4 "pending" cases (repair 02 told the client that a same-key retry returns the recorded outcome) | "Split by case (Recommended)" | the synchronous-timeout pending case now says that a retry needs a new Idempotency-Key, because its outcome is almost always TIMED_OUT; the reconcile-pending case keeps "a same-key retry returns the recorded outcome", which may be the answer (sections 6 and 7) |
+| R3-3: wording of the finding-4 "pending" cases (repair 02 told the client that a same-key retry returns the recorded outcome) | "Split by case (Recommended)" | the synchronous-timeout pending case now says that a retry needs a new Idempotency-Key, because its outcome is almost always TIMED_OUT; the reconcile-pending case keeps "a same-key retry returns the recorded outcome", which may be the answer (sections 6 and 7). Since Phase 11 repair 21 the timeout outcome is fixed by rule: TIMED_OUT, or shutdown's FAILED `NOT_READY` when that was in force first, unless a write already sent to the store lands first (section 8) |
 | Round 3 LOW findings: fix before the gate or carry them | "Fix now, then re-review (Recommended)" | repair 03 by service-engineer, a round-4 re-review, and this final docs pass |
 
 The orchestrator routed repair 03 with R3-3 as decided and the LOW findings R3-1, R3-4, R3-5, R3-6, the code part
@@ -366,7 +406,7 @@ has the README shape" checks that every code maps to one of 400, 401, 403, 404, 
 
 | Status | Code | Retryable | `Retry-After` (s) | Raised when |
 |---|---|---|---|---|
-| 200 | (none) | | | answer or read; an abstention is also a 200 answer ([r03] Assumption 3) |
+| 200 | (none) | | | answer or read; an abstention is also a 200 answer ([r03] Assumption 3), except a model failure, which since Phase 11 repair 03 is a FAILED job with a typed model error (below; P11-R1-08) |
 | 202 | (none) | | | asynchronous query accepted; `Location: /v1/jobs/{jobId}` |
 | 400 | `MALFORMED_JSON` | no | | body not UTF-8 JSON, or its top level not an object |
 | 400 | `INVALID_FIELD` | no | | a body field is unknown, null where not allowed, of the wrong type or out of bounds (message names the JSON path) |
@@ -395,11 +435,46 @@ has the README shape" checks that every code maps to one of 400, 401, 403, 404, 
 | 502 | `DOWNSTREAM_FAILURE` | yes | 2 | a port failed |
 | 503 | `NOT_READY` | yes | 5 | runtime data not loaded, or the service is shutting down (`/v1` routes) |
 | 503 | `AUTH_UNAVAILABLE` | yes | 30 | token source not available |
-| 503 | `DOWNSTREAM_UNAVAILABLE` | yes | 5 | a breaker is refusing calls; since repair 02 also 5 from a stored job error (was 2) |
+| 503 | `DOWNSTREAM_UNAVAILABLE` | yes | 5 | a breaker is refusing calls; since repair 02 also 5 from a stored job error (was 2). The model breaker added in Phase 11 repair 03 gives `MODEL_TRANSIENT_FAILURE` instead (below) |
 | 503 | `SERVER_BUSY` | yes | 1 | the HTTP work pool is full, or an exchange waited over 10 s for a worker (repair 02) (section 3); the bounded downstream pool refused a port call (repair 02: a store refusal, a stored job error, or "the service was too busy to reach the graph"; repair 03: also a workflow whose graph call was refused, section 6) or the graph exploration itself (section 11) |
 | 503 | `CAPACITY_EXCEEDED` | yes | 30 | the in-memory store is full (section 13); since repair 02 also 30 from a stored job error (was 2) |
 | 504 | `WORKFLOW_TIMEOUT` | yes | 2 | synchronous deadline passed, or a job timed out |
 | 504 | `DOWNSTREAM_TIMEOUT` | yes | 2 | a port call or the graph exploration passed its timeout |
+| 502 | `MODEL_FAILURE` | no | | Phase 11 repair 03 (P11-R1-08): the language model gave no usable output and a retry does not help until the model or its configuration changes: rag's `ModelFailure` codes `MODEL_MISSING`, `MODEL_NOT_CONFIGURED`, `MODEL_ID_MISMATCH`, `MODEL_UNAVAILABLE`, `MODEL_REFUSED`, `MODEL_INVALID_OUTPUT` (below) |
+| 503 | `MODEL_TRANSIENT_FAILURE` | yes | 5 | Phase 11 repair 03 (P11-R1-08): rag's `MODEL_TRANSIENT` after rag's attempts (throttling, a timeout or a 5xx), or the model breaker refused the call (below) |
+| 504 | `MODEL_TIMEOUT` | yes | 2 | Phase 11 repair 03 (P11-R1-08): the services model guard timed a model call out, at `modelTimeoutMs` or at the request deadline (section 13) |
+
+**Model failures (Phase 11 repair 03, P11-R1-08).** Before the repair, any model failure gave HTTP 200 "ABSTAINED:
+planner: model failure ...", a SUCCEEDED job and no retry hint ([p11rr03] P11-R1-08 (a); [p11rev1] P11-R1-08).
+Now, when rag's outcome carries a typed `RagOutcome.modelFailure`, the job is FAILED with a typed error, never an
+answer ([qs] `classify`, lines 882 to 883 [was 779 to 780]). The error is chosen in this order from the model
+guard's own monitor, then from rag's code ([qs] `modelFailed`, lines 836 to 858 [was 733 to 755]; rag's codes in
+[modelfailure] `enum ModelFailure`,
+line 179):
+
+1. a model call the guard timed out: 504 `MODEL_TIMEOUT`, "the language model did not answer in time";
+2. a call the open model breaker refused: 503 `MODEL_TRANSIENT_FAILURE`, "the language model is temporarily
+   unavailable (circuit open)";
+3. a call refused because the bounded model pool was full: the existing 503 `SERVER_BUSY`, "the service was too
+   busy to reach the language model";
+4. a retryable rag code (`MODEL_TRANSIENT`): 503 `MODEL_TRANSIENT_FAILURE`, "the language model is temporarily
+   unavailable (MODEL_TRANSIENT)";
+5. every other rag code: 502 `MODEL_FAILURE`, "the language model gave no usable output (<code>)", for example
+   "(MODEL_REFUSED)".
+
+The message is fixed text that names rag's code, never provider text ([httptypes] comment at lines 55 to 59). The
+guard's counters are kept apart from the port counters, so a transient model error that succeeds on rag's retry
+is still a 200 answer, and an evidence abstention (the report's example question is "Tell a joke") is still a 200
+`ABSTAINED` answer ([p11rr03] P11-R1-08 (a); [qs] `ragPorts` comment). Tests ([p11spec03]): "P11-R1-08:
+MODEL_UNAVAILABLE is 502 MODEL_FAILURE, not retryable, no Retry-After", "P11-R1-08: MODEL_TRANSIENT is 503
+MODEL_TRANSIENT_FAILURE, retryable with Retry-After 5", "P11-R1-08: a transient model error that succeeds on retry
+is an answer; an evidence abstention is still 200", "P11-R1-08 (c): a model slower than modelTimeoutMs is 504
+MODEL_TIMEOUT after about modelTimeoutMs, not retried, retryable", and "P11-R1-08: every non-retryable rag model
+failure code is 502 MODEL_FAILURE naming the code; the model breaker counts only real model failures". Before the
+fix, the first 13 tests ran with "Failed: Total 13, Failed 9, Errors 0, Passed 4"; the MODEL_UNAVAILABLE test
+failed with "200 != 502" on a body whose summary was "ABSTAINED: planner: model failure MODEL_UNAVAILABLE: the
+language model is unavailable." ([p11before03] lines 9 and 69; [p11rr03] TEST RESULTS). Client-visible change: a
+model outage that was 200 `ABSTAINED` is now 502, 503 or 504 ([p11rr03] RISKS 3).
 
 **One `Retry-After` table (repair 03, review round 3 R3-5).** `RetryHints.of(code)` in [httptypes] is the only
 table of hints. Every hint in the services comes from it: a direct answer through `ApiError.hinted(code,
@@ -411,8 +486,8 @@ without a hint on purpose are the final-failure answer of the job result route (
 | Code | `RetryHints.of` (seconds) |
 |---|---|
 | `SERVER_BUSY`, `REQUEST_IN_PROGRESS`, `JOB_NOT_FINISHED` | 1 |
-| `QUEUE_FULL`, `DOWNSTREAM_FAILURE`, `DOWNSTREAM_TIMEOUT`, `WORKFLOW_TIMEOUT` | 2 |
-| `NOT_READY`, `DOWNSTREAM_UNAVAILABLE` | 5 |
+| `QUEUE_FULL`, `DOWNSTREAM_FAILURE`, `DOWNSTREAM_TIMEOUT`, `WORKFLOW_TIMEOUT`; since Phase 11 repair 03 `MODEL_TIMEOUT` | 2 |
+| `NOT_READY`, `DOWNSTREAM_UNAVAILABLE`; since Phase 11 repair 03 `MODEL_TRANSIENT_FAILURE` | 5 |
 | `CAPACITY_EXCEEDED`, `AUTH_UNAVAILABLE` | 30 |
 | any other retryable code (none today; the default for a code added later) | 2 |
 | any code that is not retryable | none |
@@ -429,16 +504,18 @@ changes: a stored `AUTH_UNAVAILABLE` error would now be answered with 30, not 2 
 stores that code today, code reading).
 
 Tests: `ReviewRound3Spec` "R3-5: the one table: every retryable code has its contract hint, no other code has one"
-compares every code with pinned values and scans the main sources: no main file other than [httptypes] contains a
-`Some(<n>)` hint. That scan has a limit, which round 4 records as R4-6 (LOW, record only; [rev4] R4-6): it matches
-only the text `Some(<digits>)` (the regex `Some\(\s*\d+\s*\)`, line by line, `ReviewRound3Spec.scala` lines 438 to
-450), so a retryable code answered with a plain `ApiError(code, msg)` and no hint would not be caught. Round 4
-found none in the files it read; it did not re-read `Operations.scala`, `QueryCommand.scala` or `Views.scala`
-([rev4] R4-6). "R3-5: direct answers carry the table's hint: JOB_NOT_FINISHED 1 (three routes), QUEUE_FULL 2
-(sync permit and runner), NOT_READY 5" and "R3-5: direct answers carry the table's hint: AUTH_UNAVAILABLE 30,
-SERVER_BUSY 1 (host)" check direct answers (R3-M35 to R3-M38). The repair-02 loop in `HardeningSpec` "item b: ..."
-that compared `errorOf` with `Downstream.retryAfter` was removed, because `errorOf` calls that function ([rev3]
-R3-5: "a tautology"); the test still asserts the first answer, 503 with `Retry-After: 30` (R2-M24).
+compares every code with pinned values (since Phase 11 repair 03 the pinned table also lists
+`MODEL_TRANSIENT_FAILURE` 5 and `MODEL_TIMEOUT` 2; [p11rr03] FILES MODIFIED) and scans the main sources: no main
+file other than [httptypes] contains a `Some(<n>)` hint. That scan has a limit, which round 4 records as R4-6
+(LOW, record only; [rev4] R4-6): it matches only the text `Some(<digits>)` (the regex `Some\(\s*\d+\s*\)`, line
+by line, `ReviewRound3Spec.scala` lines 438 to 450), so a retryable code answered with a plain `ApiError(code,
+msg)` and no hint would not be caught. Round 4 found none in the files it read; it did not re-read
+`Operations.scala`, `QueryCommand.scala` or `Views.scala` ([rev4] R4-6). "R3-5: direct answers carry the table's
+hint: JOB_NOT_FINISHED 1 (three routes), QUEUE_FULL 2 (sync permit and runner), NOT_READY 5" and "R3-5: direct
+answers carry the table's hint: AUTH_UNAVAILABLE 30, SERVER_BUSY 1 (host)" check direct answers (R3-M35 to
+R3-M38). The repair-02 loop in `HardeningSpec` "item b: ..." that compared `errorOf` with `Downstream.retryAfter`
+was removed, because `errorOf` calls that function ([rev3] R3-5: "a tautology"); the test still asserts the first
+answer, 503 with `Retry-After: 30` (R2-M24).
 
 **`retryable` is per answer, not only per code.** `ApiError.retryableOverride` can replace the code's default
 ([httptypes]). Two cases use it: a same-key replay of a failed, timed-out or cancelled query (repair 01, section 7)
@@ -515,6 +592,11 @@ Mutation M06 accepted a venue constraint, and the spec caught it ([mut03]).
   [qs] `classify`; `HardeningSpec` "LOW 5: a local pool refusal is counted, and an abstention it causes is FAILED,
   not SUCCEEDED"; R2-M18). On this first answer, `retryable` and `Retry-After` follow the code (`errorOf`,
   section 5).
+- **A model failure (Phase 11 repair 03, P11-R1-08).** A workflow whose rag outcome carries a model failure is a
+  FAILED job with 502 `MODEL_FAILURE`, 503 `MODEL_TRANSIENT_FAILURE`, 504 `MODEL_TIMEOUT` or 503 `SERVER_BUSY`,
+  never a 200 abstention; an asynchronous query gets the same typed code in its FAILED job (section 5; [qs]
+  `classify`; [p11spec03] "P11-R1-08: an asynchronous query whose model fails is a FAILED job with the typed
+  code"). An abstention for lack of evidence is still a 200 answer.
 - **A locally refused graph call (repair 03, review round 3 R3-4).** In repair 02 this held for key-value and
   semantic calls only. rag records a graph call that the local pool refused as a `STORE_ERROR` call, and the
   `graphErrors == 0` condition then sent the job to 502 `DOWNSTREAM_FAILURE` ([rev3] R3-4). Since repair 03 the
@@ -551,7 +633,12 @@ Mutation M06 accepted a venue constraint, and the spec caught it ([mut03]).
   decisions, review round 3"). Without a key the message is unchanged. Once the reconcile lands, the same key
   replays a non-retryable failure (section 7) ([rr03] R3-3 row; `ReviewRound3Spec` "R3-3: a sync timeout whose
   TIMED_OUT write is still reconciling says a retry needs a new Idempotency-Key; unkeyed keeps its message";
-  R3-M26).
+  R3-M26). **Since Phase 11 repair 21** "almost always" is a rule: at the timeout TIMED_OUT is the decision in
+  force (or shutdown's FAILED `NOT_READY`, in force first) and no later decision replaces it, so the recorded
+  outcome is TIMED_OUT, or shutdown's FAILED `NOT_READY` when that was in force first, unless a write already sent
+  to the store lands first ([qs] comment at lines 432 to 437; `settle` with `overriding = true` at line 431;
+  section 8). `P11Repair21Spec` R21-2 asserts that the waiter's own timeout is recorded TIMED_OUT and replayed as
+  504 `WORKFLOW_TIMEOUT` even when the store recovers just as the worker's late FAILED write retries.
 
   **Whichever timer ends the wait (repair 04, R4-1, human decision "Fix both now (Recommended)").** In the
   repair-03 code the answer above held only when the waiting request's own timeout fired first. When the deadline
@@ -566,7 +653,9 @@ Mutation M06 accepted a venue constraint, and the spec caught it ([mut03]).
   deadline watchdog answers like the waiter's own timeout: 504 WORKFLOW_TIMEOUT, a new key" asserts that message,
   `retryable`, `Retry-After`, the same shape as a waiter-wins run, the unkeyed message, and, once reconciled, a
   non-retryable TIMED_OUT replay for the same key (R4-M44, R4-M44r, R4-M45). Before the fix that test got 409
-  ([rr04-before]). Shutdown is unchanged: shutdown's own cancellation of a queued slot sets no flag, so it still
+  ([rr04-before]). That "once reconciled, a TIMED_OUT replay" step is the one that failed in the Phase 11 full run
+  P11-WO-05b (one job FAILED `DOWNSTREAM_TIMEOUT`); P11-REPAIR-21 fixed the race behind it, and `P11Repair21Spec`
+  R21-1 asserts the watchdog path (section 19, item 33). Shutdown is unchanged: shutdown's own cancellation of a queued slot sets no flag, so it still
   answers 503 `NOT_READY` ("R4-1: shutdown cancelling a queued keyed sync query still answers 503 NOT_READY, never
   a timeout", R4-M46). A watchdog cancellation during shutdown is still a timeout ("R4-1: a watchdog-ended sync
   timeout during shutdown answers like the waiter's own timeout (failed job read: a new key)", R4-M47).
@@ -589,13 +678,23 @@ Mutation M06 accepted a venue constraint, and the spec caught it ([mut03]).
   the R3-3 decision, which keeps the same-key wording ([run-status], "Human decisions, review round 3"). If the
   write is still refused at the
   deadline, the watchdog moves the job to TIMED_OUT instead. A same-key retry then gets the non-retryable replay of
-  504 `WORKFLOW_TIMEOUT` ("finding 2: the watchdog decides from the stored record; ...").
+  504 `WORKFLOW_TIMEOUT` ("finding 2: the watchdog decides from the stored record; ..."). Since Phase 11 repair 21
+  this holds whatever order the store later accepts the writes in: the refused answer is reconciled only while it
+  is the decision in force, the deadline's TIMED_OUT replaces it if it has not landed by then, and the answer's
+  write is not tried again after that ([qs] comment at lines 441 to 444; section 8). The one exception is a write
+  already sent to the store, which can still land first. `P11Repair21Spec` R21-3: the worker answers inside the
+  deadline, its SUCCEEDED write is refused, the waiter gets `OutcomePendingSuffix`, and once the store recovers the
+  job is TIMED_OUT and the same key replays 504 `WORKFLOW_TIMEOUT`. Before repair 21 that job ended SUCCEEDED or
+  TIMED_OUT depending on which reconcile loop ran first ([p11spec21] R21-3 comment). Code review round 3 asks the
+  human to confirm this behaviour ([p11rev3] MANUAL ACTION REQUIRED; section 18).
 - **Shutdown.** A synchronous caller whose job has not finished when the service stops gets 503 `NOT_READY` with
   `Retry-After: 5` (section 13; [qs] `first`, `stoppingApiError`; `JobLifecycleSpec` "finding 12: graceful
   shutdown ..."). Since repair 02 (review round 2 LOW 8), a request whose job enters the active set after
   shutdown's pass sees the stop flag, moves its own job to FAILED `NOT_READY` and answers 503 the same way
   ([qs] `start`; `HardeningSpec` "LOW 8: a request admitted after shutdown's pass settles its own job (never left
-  QUEUED)"; R2-M19).
+  QUEUED)"; R2-M19). What shutdown writes to the job changed in Phase 11 repair 21 (section 8): a job whose
+  deadline's TIMED_OUT is already in force is written TIMED_OUT, not FAILED `NOT_READY`, and an interrupted
+  worker's late result is dropped.
 
 Each query gets a query ID from rag's `CollaborationWorkflow.queryId(sessionId, question, at)` and one job with ID
 `job-` plus the body of the query ID ([qs] `jobIdOf`). A strictly increasing millisecond clock gives two queries
@@ -648,6 +747,22 @@ Retry-After and asks for a new key" (and a new key then answers 200), and "findi
 not retryable and asks for a new key" (repair mutation R-M08). The asynchronous result route is not a replay; since
 repair 02 it has its own final-failure answer (section 8).
 
+**A model failure under an Idempotency-Key (Phase 11 repair 03, P11-R1-08 (b)).** Before the repair, the 200
+abstention of a model failure was stored and replayed as a success ([p11rr03] P11-R1-08 (b)). A model failure is
+now a FAILED job (section 5), so it follows the existing failed-job rule above; no new rule was added, and
+idempotency items are still never rewritten ([p11rr03] ASSUMPTIONS 3, which records this as the Phase 10 human
+decision "Say 'new key' up front"; [qs] `classify` comment, `replayedFailure`):
+
+| Request | Answer |
+|---|---|
+| first keyed request | the model error's code and status (for example 503 `MODEL_TRANSIENT_FAILURE`); `retryable` as the code has it; `Retry-After` when the code is retryable (5 for `MODEL_TRANSIENT_FAILURE`, 2 for `MODEL_TIMEOUT`, none for `MODEL_FAILURE`); the message ends with "; this Idempotency-Key is used up: retry with a new Idempotency-Key" |
+| same-key replay | the same code and status; `retryable: false`; no `Retry-After`; `Idempotency-Replayed: true`; the replayed-failure message; the model is not called again |
+| new key | a new workflow |
+
+[p11spec03] "P11-R1-08: a retryable model failure under an Idempotency-Key is not cached as a success; a same-key
+replay returns the failure, says 'new key' and never calls the model again" asserts each row for
+`MODEL_TRANSIENT_FAILURE`. [p11rr03] MANUAL ACTION REQUIRED asks the human to review these replay semantics.
+
 **The rule is now a human decision.** Repair 01 applied it as an orchestrator default. On review round 2 finding 4
 the human chose "Say 'new key' up front (Recommended)": "replays stay as in repair 01; the first failure of a keyed
 request also says that a retry needs a new Idempotency-Key. This replaces the orchestrator default of repair 01"
@@ -662,7 +777,7 @@ QueryService`):
 |---|---|---|
 | the key is stored and the job is terminal FAILED or TIMED_OUT; a refused start whose FAILED move landed; shutdown, including a request admitted after shutdown's pass; since repair 03, a synchronous timeout whose TIMED_OUT write is still being reconciled (R3-3, "Split by case"); since repair 04, that timeout also when the watchdog ended the wait (R4-1), and a failed job read after a synchronous timeout (R4-2) | `; this Idempotency-Key is used up: retry with a new Idempotency-Key` (`KeyUsedUpSuffix`) | the replayed failure above (for the timeout cases once the TIMED_OUT write lands; until then 409 `REQUEST_IN_PROGRESS`) |
 | the key write's outcome is unknown, the re-read failed too, and this request's job was cancelled (review round 2 finding 4, sub-point d) | `; this Idempotency-Key may be used up: retry with a new Idempotency-Key` (`KeyMayBeUsedSuffix`) | 409 `JOB_CANCELLED` if the key landed, else a new run |
-| the job's outcome is not recorded yet and may be the answer: a refused terminal write being reconciled, or a refused start whose FAILED move was refused too (the reconcile-pending case of R3-3); the job could not be read outside a synchronous timeout (below); since repair 04, a synchronous call that ended while its job is neither terminal nor timed out (409 `REQUEST_IN_PROGRESS`) only in the defect or stale-read cases listed below | `; the outcome is still being recorded: a retry with the same Idempotency-Key returns it once recorded` (`OutcomePendingSuffix`) | the recorded outcome, which may be the answer |
+| the job's outcome is not recorded yet and may be the answer: a refused terminal write being reconciled, or a refused start whose FAILED move was refused too (the reconcile-pending case of R3-3); the job could not be read outside a synchronous timeout (below); since repair 04, a synchronous call that ended while its job is neither terminal nor timed out (409 `REQUEST_IN_PROGRESS`) only in the defect or stale-read cases listed below | `; the outcome is still being recorded: a retry with the same Idempotency-Key returns it once recorded` (`OutcomePendingSuffix`) | the recorded outcome, which may be the answer; since Phase 11 repair 21 the answer only if its write lands before the deadline, else TIMED_OUT (section 8) |
 | no key of this request is stored: queue full, a refused job creation, a refused key write whose re-read finds no key; a key contended for 3 rounds by other requests (409 `REQUEST_IN_PROGRESS`) | none | a new run, or what the other request's key decides |
 | the request had no key | none | (no replay) |
 
@@ -685,6 +800,14 @@ may be the answer" ([run-status], "Human decisions, review round 3"). Repair 03 
 keeps the shape: `first(unsettled, unrecorded)` takes one wording function for both answers that cannot report a
 recorded outcome (job not terminal; job read failed), `keyed` on the timeout path and `pending` on the
 `REQUEST_IN_PROGRESS` path ([qs] `first`; [rr03] R3-3 rows; [rr04] R4-2 row).
+
+**Phase 11 repair 21: the timeout outcome is decided by rule.** The R3-3 decision and round 4's R4-2 rest on the
+outcome after a sync timeout being "almost always TIMED_OUT". Since P11-REPAIR-21 it is TIMED_OUT, or shutdown's
+FAILED `NOT_READY` when that was in force first, unless a write already sent to the store lands first ([qs]
+comments at lines 328 to 332, 432 to 437 and 925 to 928, the last on `KeyUsedUpSuffix`). So the "new key" wording
+on the timeout path now matches the recorded outcome except in that last case. The reconcile-pending case keeps
+the same-key wording; its outcome is the answer only if the answer's write lands before the deadline (section 6,
+"Result write refused"; section 8).
 
 **Failed job read (repair 04: split by timeout).** Code review round 3 named three pending cases: the refused
 terminal write being reconciled, a failed job read in `first`, and the synchronous timeout ([rev3] section 2).
@@ -729,7 +852,8 @@ cases ([rr04] "Can a keyed sync request still get the same-key wording?"); each 
      deadline for a crash (false job error, false provenance) and answers 504 instead of an internal error"
      ([rev5] section 5).
    - **Round 5's fix, if routed** (service-engineer): on `ExecutionException`, settle the job to FAILED
-     `INTERNAL_ERROR` "the workflow failed unexpectedly" (the move `execute` uses at [qs] lines 600 to 604) and
+     `INTERNAL_ERROR` "the workflow failed unexpectedly" (the move `execute` uses at [qs] lines 754 to 758 [was
+     600 to 604]) and
      answer with `keyed`. A wording-only alternative: pass `keyed` to `first` on that path ([rev5] section 5).
    - **Round 5's recommendation:** accept as residual, because it "needs a JVM fatal error or a code defect; the
      client is not trapped: 409 until the deadline, then a non-retryable replay saying 'send a new
@@ -818,7 +942,8 @@ at most 8 rounds ([jobstore] `move`). It never repeats the same write blind. A Q
 RUNNING or SUCCEEDED job has one. `finishedAt` is set exactly on a terminal state and equals `updatedAt` ([jobs]
 `violations`).
 
-**What the service writes** ([qs] `start`, `execute`, `deadlineReached`, `settle`, `reconcile`, `shutdown`):
+**What the service writes** ([qs] `start`, `execute`, `deadlineReached`, `settle`, `claim`, `decisions`,
+`reconcile`, `shutdown`; [runner] `drain`):
 
 | Move | When | Stage |
 |---|---|---|
@@ -826,15 +951,17 @@ RUNNING or SUCCEEDED job has one. `finishedAt` is set exactly on a terminal stat
 | QUEUED -> RUNNING | a worker starts it | `GRAPH_RAG_WORKFLOW` |
 | RUNNING -> RUNNING | the workflow returned an answer | `RESULT_STORE` |
 | RUNNING -> SUCCEEDED | the answer is stored inline (at most 300 KB, `MaxAnswerRecordBytes`) | stays `RESULT_STORE` |
-| -> FAILED | workflow exception (`INTERNAL_ERROR`), downstream-caused abstention or unstored bundle or audit (`DOWNSTREAM_*`; since repair 02 `SERVER_BUSY` when only local pool refusals caused it), answer contract or size failure | |
+| -> FAILED | workflow exception (`INTERNAL_ERROR`), downstream-caused abstention or unstored bundle or audit (`DOWNSTREAM_*`; since repair 02 `SERVER_BUSY` when only local pool refusals caused it), answer contract or size failure; since Phase 11 repair 03 a model failure (`MODEL_FAILURE`, `MODEL_TRANSIENT_FAILURE`, `MODEL_TIMEOUT`, or `SERVER_BUSY` for a full model pool; section 5, P11-R1-08) | |
 | QUEUED -> FAILED (the store's code, for example `DOWNSTREAM_FAILURE`, `SERVER_BUSY` or `CAPACITY_EXCEEDED`) | repair 01: the store refused the QUEUED -> RUNNING write. The workflow is not run, and the job has no `startedAt` | |
-| -> TIMED_OUT (`WORKFLOW_TIMEOUT`) | the job's deadline passes (synchronous or asynchronous) while the **stored** record is not terminal | |
-| -> FAILED (`NOT_READY`) | repair 01: the service shut down before the job finished; since repair 02 also a job admitted after shutdown's pass, settled by its own request (section 13) | |
+| -> TIMED_OUT (`WORKFLOW_TIMEOUT`) | the job's deadline passes (synchronous or asynchronous) while the **stored** record is not terminal. Since Phase 11 repair 21 this decision is overriding: it replaces any decision whose write has not landed, including a computed answer whose write was refused, and the worker's late result is dropped (below). Also written by shutdown for a job whose TIMED_OUT is already in force | |
+| -> FAILED (`NOT_READY`) | repair 01: the service shut down before the job finished; since repair 02 also a job admitted after shutdown's pass, settled by its own request (section 13). Since Phase 11 repair 21 shutdown's decision is overriding like TIMED_OUT, unless TIMED_OUT is already in force (then the job is written TIMED_OUT); it is made before the running workflows are interrupted (below) | |
 | -> CANCELLED | the service withdraws its own job (lost key race, or a failed key or job write; only a job it owns, section 7) | |
 
 A worker starts only a job that is still QUEUED. A late result cannot overwrite a job that already timed out,
 because every move is decided from the re-read state ([qs] `execute` comment; `ResilienceSpec` "timeout: a
-synchronous query over its deadline is 504 WORKFLOW_TIMEOUT; the late result is dropped"). No route lets a client
+synchronous query over its deadline is 504 WORKFLOW_TIMEOUT; the late result is dropped"). Since Phase 11 repair 21
+a late result is also never written or reconciled while the deadline's TIMED_OUT, or shutdown's FAILED
+`NOT_READY`, is in force and its write has not landed (below). No route lets a client
 cancel a job. The stages are coarse. The workflow has no progress callback, so a RUNNING job shows only
 `GRAPH_RAG_WORKFLOW` or `RESULT_STORE` ([r03] RISKS).
 
@@ -846,11 +973,64 @@ stay QUEUED or RUNNING until its 24 h TTL when its terminal write was refused ([
   when the stored record is not terminal, whatever the worker did ([qs] `deadlineReached`; `JobLifecycleSpec`
   "finding 2: the watchdog decides from the stored record; sync and async jobs whose result write keeps failing
   end TIMED_OUT"; R-M04, R-M05).
-- **Reconcile.** A job write that the store refuses is decided again later from the stored record. It is never
-  dropped, and the same write is never repeated blind. The delays start at `reconcileBaseMs` (200 ms) and double
-  up to `reconcileMaxMs` (30,000 ms). Reconciling stops when the job is terminal or absent, or when more than the
-  job TTL (24 h) has passed since the first refusal ([qs] `settle`, `reconcile`; "finding 2: a refused terminal
-  write is reconciled; ..."; R-M03). `/metrics` shows the jobs waiting in `scholarchain_jobs_reconciling`.
+- **Reconcile.** A refused write of the job's decision in force (next bullet) is decided again later from the
+  stored record. The same write is never repeated blind. The delays start at `reconcileBaseMs` (200 ms) and
+  double up to `reconcileMaxMs` (30,000 ms). Reconciling stops when the job is terminal or absent, when more than
+  the job TTL (24 h) has passed since the first refusal, or, since Phase 11 repair 21, when the decision was
+  replaced: only the decision in force is reconciled, and a reconcile loop whose decision was replaced stops ([qs]
+  `settle`, `reconcile`, lines 589 to 640; "finding 2: a refused terminal write is reconciled; ..."; R-M03).
+  Shutdown's decisions are not reconciled; the shutdown pass writes each once. `/metrics` shows the jobs waiting
+  in `scholarchain_jobs_reconciling`.
+- **One decision in force per job (Phase 11 repair 21).** The rule, in the words of the code ([qs] class
+  comment, lines 170 to 176; `decisions` and `claim`, lines 544 to 576): "before the deadline the first decision
+  is in force, and it stands only if its write lands before the deadline; at the deadline TIMED_OUT replaces any
+  decision whose write has not landed (shutdown's FAILED `NOT_READY` likewise, unless TIMED_OUT is already in
+  force); once one of those two is in force no other decision is written or reconciled (the worker's late result
+  is dropped). The one exception: a write already sent to the store when its decision is replaced can still land
+  first." In detail:
+  - the deadline's TIMED_OUT (the watchdog, or a synchronous waiter's own timeout) and shutdown's FAILED
+    `NOT_READY` are overriding decisions. An overriding decision replaces a decision that is not; between two
+    overriding decisions the first stays, so a job timed out before shutdown stays TIMED_OUT ([qs] `claim`, lines
+    573 to 576, `compute` for an overriding decision, `putIfAbsent` for another);
+  - any other decision (the worker's SUCCEEDED or FAILED, a cancellation) is in force only when no decision is;
+    it stays in force until it lands, is released, or an overriding decision replaces it ([qs] lines 553 to 555);
+  - a decision that is not in force writes the decision in force once more and is never reconciled in its own
+    right ([qs] lines 557 to 558; `settle`, lines 596 to 614, which reconciles only when `inForce eq mine`);
+  - a write already sent to the store when its decision is replaced can still land first; the store's
+    conditional put orders it, and the replacing decision then finds the job terminal ([qs] lines 563 to 565;
+    [jobstore] `move`);
+  - the entry for a job goes when the job is seen terminal or is gone, when the decision does not apply to the
+    stored record, or when its reconcile loop gives up at the job's TTL ([qs] lines 565 to 568).
+
+  **Shutdown.** Shutdown's decision is claimed for every job left BEFORE the running workflows are interrupted
+  (`WorkflowRunner.drain` runs `beforeInterrupt` before `shutdownNow`, [runner] lines 127 to 143) and again after
+  the drain for the jobs whose workflows ended within the bound or never started; then one pass writes each job's
+  decision in force, with no reconcile ([qs] `shutdown`, lines 685 to 718). So an interrupted worker's result
+  (typically FAILED `DOWNSTREAM_TIMEOUT`, its graph call cut short) is dropped, and a job whose deadline's
+  TIMED_OUT is in force is written TIMED_OUT, not FAILED `NOT_READY` ([qs] lines 692 to 698).
+
+  **Why (P11-WO-05b, R4-1).** Before repair 21 every refused terminal decision had its own reconcile loop, and
+  the loop that ran first after the store recovered decided the state: in the full run P11-WO-05b one job ended
+  FAILED `DOWNSTREAM_TIMEOUT` after the waiter had answered 504 `WORKFLOW_TIMEOUT` ([qs] lines 561 to 563;
+  [p11wo05b] line 1648; section 19, item 33).
+
+  **Tests** (`P11Repair21Spec`, 5 tests, new in repair 21): R21-1 (the watchdog's TIMED_OUT is recorded even
+  when the store recovers just as the worker's late FAILED write retries), R21-2 (the same for the waiter's own
+  timeout), R21-3 (a worker result still unrecorded at the deadline loses to TIMED_OUT), R21-4 (shutdown records
+  the deadline's TIMED_OUT that is still being reconciled, not FAILED `NOT_READY`) and R21-5 (shutdown's FAILED
+  `NOT_READY` is recorded even when the interrupted worker's FAILED write is attempted first) ([p11spec21] test
+  titles). Before the fix all 5 failed ("Failed: Total 5, Failed 5, Errors 0, Passed 0", [p11before21] line 75);
+  after it they pass in the repair gate ("0 failed, 0 ignored, 5 total", [p11gate21] line 42). Each test drives the
+  store with a `RecoveryGate` that lets the status the old code could record wrongly land first, so the result
+  does not depend on which reconcile thread runs first ([p11spec21] class comment). R21-1, R21-2 and R21-3 also
+  assert that the same-key replay is 504 `WORKFLOW_TIMEOUT` with `Idempotency-Replayed: true`, as the first answer
+  said ([p11spec21] lines 136 to 139 and 179 to 181); R21-4 and R21-5 use asynchronous queries and assert the
+  stored job only. Not tested: that the `decisions` map is empty after jobs end ([p11rev3] gate condition G2).
+
+  **Changed behaviour for the human to confirm.** An answer computed before the deadline whose job write has not
+  landed at the deadline now always ends TIMED_OUT; a TIMED_OUT or `NOT_READY` decision is final for the client
+  even if the worker's own outcome arrives later ([p11rev3] opening paragraph and MANUAL ACTION REQUIRED; [p11rr21]
+  ASSUMPTIONS, "per the agent's summary"). Section 18 lists it.
 - **Split schedulers (repair 02, review round 2 LOW 9).** Deadlines and reconciles run on two separate
   schedulers, `services-watchdog` and `services-reconcile`, with 2 threads each (`timerThreads`, default 2). A
   slow reconcile, which does store I/O, therefore never delays a deadline. Both remove a cancelled timer from their
@@ -1093,14 +1273,43 @@ Sources: [routes], [ops], [comp].
 | Endpoint | Auth | Meaning | Body |
 |---|---|---|---|
 | `GET` or `HEAD /healthz` | open | liveness: the process serves HTTP; always 200 | `{"status":"UP"}`; `HEAD`: no body |
-| `GET` or `HEAD /readyz` | open | readiness: 200 `READY` only when every check passes, else 503 `NOT_READY` | 200: `status` and `checks` (`name`, `ok`); 503: the same plus `traceId` and `requestId` (repair 01); no values; `HEAD`: same status and headers, no body |
+| `GET` or `HEAD /readyz` | open | readiness (Phase 11 repair 03, P11-R1-09): 200 `READY` when every check passes; 200 `DEGRADED` when every required check passes and an optional one does not; 503 `NOT_READY` when a required check fails | 200: `status` and `checks` (`name`, `ok`, `required`); 503: the same plus `traceId` and `requestId` (repair 01); no values; `HEAD`: same status and headers, no body |
 | `GET /metrics` | `metrics:read` | Prometheus text, version 0.0.4 | counters and gauges below |
 
 A bodyless `GET` or `HEAD` probe is answered on the front pool, so it never waits behind API requests. `HEAD` is
 answered since repair 03 (section 3). A probe can wait behind 64 or more stalled connections on the main port; the
 optional probe listener avoids that when clients cannot reach its port (section 3, residual risk R3-2).
 
-**Readiness checks**, in this order (`readiness-response.json`, changed in repair 02):
+**Readiness verdict (Phase 11 repair 03, P11-R1-09).** Every check is `{name, ok, required}` ([ops] `Check`, line
+44). `Readiness.of` gives `NOT_READY` (503) when a required check fails, else `DEGRADED` (200) when any check
+fails, else `READY` (200) ([ops] `enum Readiness` and `Readiness.of`, lines 49 to 60; [routes] `readyz`, lines 161
+to 172). Required: `runtime-data`, `token-source`, `workers`, `store-capacity`, `breaker-graph` and
+`breaker-key-value`. Optional (`required: false`): `breaker-semantic` and `breaker-model`, the breakers named in
+`QueryRuntime.optionalBreakers` ([qs] line 77; [ops] `readiness`, lines 84 to 87). `Operations.ready` is true for
+`READY` and `DEGRADED` ([ops] line 92).
+
+- **This supersedes the Phase 10 readiness rule for the semantic breaker.** Before the repair, any refusing
+  breaker, the semantic one included, made `/readyz` 503 `NOT_READY` ([p11rev1] P11-R1-09; [p11rr03] P11-R1-09).
+  On P11-R1-09 the human chose "Stay ready (Recommended)". The record says: "service-engineer changes `/readyz` to
+  stay 200 and report the semantic dependency as degraded while graph answers work; required dependencies (graph,
+  job store) still give 503. This supersedes the Phase 10 readiness rule for the semantic breaker only"
+  ([p11run-status], "Human decisions in the repair loop"). Tests ([p11spec03]): "P11-R1-09: only the semantic
+  breaker open: /readyz is 200 DEGRADED, graph answers still work", "P11-R1-09: the graph breaker open
+  (required) is 503 NOT_READY even with the semantic one open too", "P11-R1-09: the key-value (job store) breaker
+  open (required) is 503 NOT_READY" and "P11-R1-09 unit: the readiness verdict of required and optional checks".
+  Before the fix the first of these failed ([p11before03] line 47).
+- **The model breaker is optional by service-engineer's choice, not by a human decision.** The human decision
+  above names the semantic breaker only. service-engineer's reasoning: only `POST /v1/query` needs the model; the
+  model is one external service shared by every task, so failing readiness "would pull every task for an outage a
+  restart cannot fix"; queries instead fail fast with a retryable 503 `MODEL_TRANSIENT_FAILURE` ([p11rr03] P11-R1-08
+  (c); [qs] `optionalBreakers` comment, lines 63 to 76). The report flags this for human review: "Model breaker
+  optional for readiness (DEGRADED, 200); the human can make it required by removing "model" from
+  QueryRuntime.optionalBreakers" ([p11rr03] ASSUMPTIONS 1 and MANUAL ACTION REQUIRED). [p11spec03] "P11-R1-08 (c):
+  repeated model failures open the model breaker: calls fail fast with 503 MODEL_TRANSIENT_FAILURE and never reach
+  the model; /readyz stays 200 DEGRADED" asserts 200 `DEGRADED`, `breaker-model` false, and a graph node route
+  still 200.
+
+**Readiness checks**, in this order (`readiness-response.json`, changed in repair 02 and in Phase 11 repair 03):
 
 - `runtime-data`: the fixtures loaded and passed their sha256 check;
 - `token-source`: the token source is available;
@@ -1113,15 +1322,19 @@ optional probe listener avoids that when clients cannot reach its port (section 
   again after the TTL has passed; R2-M07, R2-M08). Only `/readyz` uses this check. The `/v1` routes are gated on
   the runtime data and shutdown only ([comp] `acceptsWork`), so a store above 90 % still serves reads and
   accepts writes until a write does not fit (503 `CAPACITY_EXCEEDED`, section 13) (code reading);
-- `breaker-graph`, `breaker-key-value`, `breaker-semantic`: the breaker is **not refusing calls** (repair 01,
-  review finding 1). It is refusing while it is OPEN within its open interval (5,000 ms), and while it is
-  HALF_OPEN with its one trial call in flight. A HALF_OPEN breaker with no trial in flight is ready, because the
-  next call would pass ([ops] `readiness`; [res] `CircuitBreaker.refusing`).
+- `breaker-graph`, `breaker-key-value`, `breaker-semantic` and, since Phase 11 repair 03, `breaker-model`: the
+  breaker is **not refusing calls** (repair 01, review finding 1). It is refusing while it is OPEN within its open
+  interval (5,000 ms), and while it is HALF_OPEN with its one trial call in flight. A HALF_OPEN breaker with no
+  trial in flight is passing, because the next call would pass ([ops] `readiness`; [res]
+  `CircuitBreaker.refusing`). A refusing `breaker-graph` or `breaker-key-value` makes readiness `NOT_READY`; a
+  refusing `breaker-semantic` or `breaker-model` makes it `DEGRADED` (above).
 
 **A trial is never lost.** A trial whose caller is interrupted, or which the local pool cannot start, is given
 back (`release`), so the next call becomes the trial. A trial that is never resolved at all is reclaimed after its
 lease, `max(breakerOpenMs, 2 x timeout + 1000)`. Since repair 02 that is 10,000 ms for the graph breaker (graph
-timeout 4,500 ms) and 5,000 ms for the key-value and semantic breakers (2,000 ms) ([qs] `breaker`). Before repair
+timeout 4,500 ms) and 5,000 ms for the key-value and semantic breakers (2,000 ms) ([qs] `breaker`). Since Phase 11
+repair 03 the model breaker is built with `modelTimeoutMs`, so its lease is `max(5,000, 2 x 10,000 + 1,000)` =
+21,000 ms ([qs] `breaker`, lines 43 to 49, and `modelBreaker`, line 53; arithmetic, code reading). Before repair
 01, an interrupted trial kept the breaker refusing until restart while `/readyz` stayed 200 ([rev1] finding 1).
 `ResilienceSpec` "finding 1: an interrupted half-open trial is given back; the next call is the trial" and
 "finding 1: readiness is false while a breaker refuses calls; a lost trial is reclaimed" (R-M01, R-M02).
@@ -1137,8 +1350,9 @@ trial's release after a lease reclaim cannot admit a second trial"; R2-M22). The
 same values as the `X-Trace-Id` and `X-Request-Id` headers, as every error body does. Its fields are `status`
 (`NOT_READY`), `checks`, `traceId` and `requestId`. It is not the five-field error body of section 5: it has no
 `error`, `message` or `retryable` field ([routes] `readyz`; `OperationsSpec` "a fixture that fails verification
-keeps the service live but not ready"; R-M19). The 200 body is unchanged and has neither field
-(`readiness-response.json`).
+keeps the service live but not ready"; R-M19). The 200 body, `READY` or, since Phase 11 repair 03, `DEGRADED`, has
+neither field ([routes] lines 169 to 171; `readiness-response.json`). Since Phase 11 repair 03 every check in
+both bodies also carries `required` (P11-R1-09).
 
 All checks are cheap in-process checks and none calls an external service ([ops] `Operations` comment). Until the
 runtime data is loaded, `/healthz` is 200, `/readyz` is 503, and every `/v1` route is 503 `NOT_READY` (`OperationsSpec`
@@ -1180,16 +1394,17 @@ the docs pass", checked against the code).
 
 | Item | Rule | Local value |
 |---|---|---|
-| Synchronous deadline | `operations.synchronousDeadlineMs`, clamped to 100..120,000; covers queue wait plus workflow. When it passes: 504 `WORKFLOW_TIMEOUT`, job TIMED_OUT, worker interrupted. Since repair 01, a watchdog at the same deadline also decides from the stored record (section 8) | 15,000 ms |
+| Synchronous deadline | `operations.synchronousDeadlineMs`, copied unchanged; a value outside 100..120,000 refuses startup (Phase 11 repair 03, P11-R1-10; below); covers queue wait plus workflow. When it passes: 504 `WORKFLOW_TIMEOUT`, job TIMED_OUT, worker interrupted. Since repair 01, a watchdog at the same deadline also decides from the stored record (section 8) | 15,000 ms |
 | Asynchronous watchdog | `min(600,000, 4 x sync deadline)`, from creation to a terminal state; then TIMED_OUT when the stored record is not terminal | 60,000 ms |
 | Graph port call (repair 02, human decision "No retry on timeout (Recommended)") | one budget for the whole guarded call, `GraphBudget.of`: `neptune.queryTimeoutMs` minus a margin of `max(10 ms, a tenth)` = 5,000 − 500 = 4,500 ms. The first attempt may use all of it. **A timed-out attempt is never retried** and counts once against the graph breaker (`retryTimeouts = false`). A failed attempt is retried only when it failed fast: the budget left after the backoff must be at least half of the graph timeout (2,250 ms locally), and each retry's timeout is the smaller of the graph timeout and what is left of the budget, so a guarded call never outlasts 4,500 ms ([res] `Guard`; [qs] `graphGuard`). At most `graphAttempts` attempts, a fixed services default of 3 that no longer reads `operations.maxWorkflowRetries`. `ServiceComposition` refuses settings whose budget is not below rag's timeout. rag's `BoundedGraph` still runs each template call under `neptune.queryTimeoutMs` | 4,500 ms budget; at most 3 attempts, fast failures only |
 | Key-value and semantic port calls | `kvTimeoutMs` per attempt; unchanged in repair 02: a timed-out attempt is retried, and there is no whole-call budget | 2,000 ms |
-| Retries | reads only (key-value `get`, `batchGet` and `query`; vector `describe`, `get` and `query`; object `get`, `head` and `list`; graph `run`); writes never. Key-value and semantic attempts `readAttempts` = `max(1, min(3, 1 + operations.maxWorkflowRetries))`; graph attempts `graphAttempts` (above). Backoff 20 ms doubling, at most 200 ms; no retry while the breaker is OPEN or the caller is interrupted | 3 attempts each |
-| Circuit breakers | one each for graph, key-value and semantic. 5 consecutive failures open it; open for 5,000 ms; then one HALF_OPEN trial, whose success closes it and whose failure reopens it. A refused call never reaches the port. A non-retryable store answer (NotFound, ConditionFailed, Invalid, LimitExceeded) counts as a success. Since repair 01, every acquired call is resolved exactly once: an interrupted caller, or a call the local pool refuses, releases the trial without counting a success or a failure. Since repair 02, only the current trial can be released (ticket). An unresolved trial is reclaimed after its lease, `max(breakerOpenMs, 2 x timeout + 1000)` (section 12) | 5 / 5,000 ms; lease graph 10,000 ms, key-value and semantic 5,000 ms |
-| Reconcile of refused job writes (repair 01) | first delay `reconcileBaseMs`, doubling, at most `reconcileMaxMs`; until the job is terminal or absent, or the job TTL has passed | 200 ms doubling to 30,000 ms |
-| Shutdown (repair 01) | idempotent. `/v1` answers 503 `NOT_READY` at once, and readiness is false. Workflow tasks not yet started are cancelled; running ones get `shutdownDrainMs`, then are interrupted. Every job of this process still QUEUED or RUNNING then moves to FAILED (`NOT_READY`) in one pass, without reconcile. In-flight HTTP exchanges get `min(2,000 ms, shutdownDrainMs)` before the listener closes; the watchdog stops last | drain 10,000 ms; HTTP grace 2,000 ms |
+| Retries | reads only (key-value `get`, `batchGet` and `query`; vector `describe`, `get` and `query`; object `get`, `head` and `list`; graph `run`); writes never. Key-value and semantic attempts `readAttempts` = `1 + operations.maxWorkflowRetries`, computed in `Long` and saturated to `Int`; a value outside 0..2 refuses startup (Phase 11 repair 03, P11-R1-10; below); graph attempts `graphAttempts` (above). Backoff 20 ms doubling, at most 200 ms; no retry while the breaker is OPEN or the caller is interrupted | 3 attempts each |
+| Circuit breakers | one each for graph, key-value and semantic, and since Phase 11 repair 03 one for the model (next row). 5 consecutive failures open it; open for 5,000 ms; then one HALF_OPEN trial, whose success closes it and whose failure reopens it. A refused call never reaches the port. A non-retryable store answer (NotFound, ConditionFailed, Invalid, LimitExceeded) counts as a success. Since repair 01, every acquired call is resolved exactly once: an interrupted caller, or a call the local pool refuses, releases the trial without counting a success or a failure. Since repair 02, only the current trial can be released (ticket). An unresolved trial is reclaimed after its lease, `max(breakerOpenMs, 2 x timeout + 1000)` (section 12) | 5 / 5,000 ms; lease graph 10,000 ms, key-value and semantic 5,000 ms, model 21,000 ms |
+| Model calls (Phase 11 repair 03, P11-R1-08 (c)) | every language model call goes through `GuardedModel`, built per request, with its own breaker `model`, its own bounded pool `modelThreads` (apart from the port pool `timedThreads`) and its own monitor. Each call runs on that pool, never on the workflow worker, for at most the smaller of `modelTimeoutMs` and the time left until the model deadline ([res] `GuardedModel`, lines 379 to 440, `limitMs` at line 408; [qs] `guardedModel`, lines 111 to 113). The model deadline is the job's deadline minus a margin of `min(200 ms, a tenth of the time left)` (`ModelDeadlineMarginMs` = 200), so the workflow records a model timeout itself before the watchdog times the job out ([qs] lines 747 to 749 and 821 [were 644 to 646 and 718]). A call past that deadline, refused by the open breaker, timed out, refused by a full pool, interrupted, or that threw, returns a fixed `ModelError.Unavailable` to rag, so rag does not retry it. A `Refused` reply and every response count as breaker successes; `Transient` and `Unavailable` count as failures; a timeout counts as a failure; an interrupted or pool-refused call releases its ticket. rag's structured-call policy owns the attempts, so a `Transient` error is retried by rag and each attempt passes the guard ([res] `GuardedModel` comment). Answers: section 5. Settings checks: `modelTimeoutMs` 100..600,000 and `modelThreads` from `workers` to 4,096 ([settings] lines 205 to 206 [were 204 to 205]). Both are fixed services defaults, because config-v1 has no model timeout key ([settings] class comment, lines 90 to 97 [were 89 to 96]; [p11rr03] ASSUMPTIONS 4) | `modelTimeoutMs` 10,000 ms; `modelThreads` 128 ([settings] lines 134 to 135 [were 133 to 134]); margin 200 ms |
+| Reconcile of refused job writes (repair 01; Phase 11 repair 21) | first delay `reconcileBaseMs`, doubling, at most `reconcileMaxMs`; until the job is terminal or absent, or the job TTL has passed. Since Phase 11 repair 21 only the job's decision in force is reconciled; a loop whose decision was replaced stops, and shutdown's decisions are not reconciled (section 8; [settings] `reconcileBaseMs` comment) | 200 ms doubling to 30,000 ms |
+| Shutdown (repair 01; Phase 11 repair 21) | idempotent. `/v1` answers 503 `NOT_READY` at once, and readiness is false. Workflow tasks not yet started are cancelled; running ones get `shutdownDrainMs`, then are interrupted. Every job of this process still QUEUED or RUNNING then moves to FAILED (`NOT_READY`) in one pass, without reconcile, or, since Phase 11 repair 21, to TIMED_OUT when the deadline's TIMED_OUT is already in force. Since repair 21 shutdown's decision is made before the running workflows are interrupted (`WorkflowRunner.drain`'s `beforeInterrupt`) and again after the drain, so an interrupted worker's late result is dropped (section 8). In-flight HTTP exchanges get `min(2,000 ms, shutdownDrainMs)` before the listener closes; the watchdog stops last | drain 10,000 ms; HTTP grace 2,000 ms |
 | Graph exploration | `max(1000, 2 x neptune.queryTimeoutMs)` overall; 16 calls; 500 nodes; runs on the downstream pool below | 10,000 ms |
-| Workflow queue | `workers` = `operations.maxConcurrentLlmCalls` (clamped 1..64), plus `queueCapacity` 32 waiting. Admission takes a permit before anything is written; when full: 429 `QUEUE_FULL`, nothing written | 4 + 32 |
+| Workflow queue | `workers` = `operations.maxConcurrentLlmCalls`, copied unchanged; a value outside 1..64 refuses startup (Phase 11 repair 03, P11-R1-10; below), plus `queueCapacity` 32 waiting. Admission takes a permit before anything is written; when full: 429 `QUEUE_FULL`, nothing written | 4 + 32 |
 | Synchronous waits (repair 01) | at most `maxSyncWaits` synchronous queries hold an HTTP worker at once, strictly fewer than `httpThreads` (a settings check refuses `maxSyncWaits >= httpThreads`). Beyond it: 429 `QUEUE_FULL`, `Retry-After: 2` (from `RetryHints` since repair 03), nothing written. Since repair 02 only a query that starts a workflow takes a permit; a same-key replay takes none (section 6) | 12 of 16 |
 | HTTP pools (repair 01; repair 02) | front pool `frontThreads` (queue 1,024, idle threads end after 60 s): the JDK reads request lines and headers there; it answers bodyless `GET` and, since repair 03, `HEAD` probes and hands every other request on without reading a body. Work pool `httpThreads` with `httpQueue` waiting exchanges; beyond that, 503 `SERVER_BUSY`, `Retry-After: 1`. No caller-runs. Listener backlog 64. Settings check `frontThreads` 2..512 | 64 front; 16 workers, 64 waiting |
 | Queue wait (repair 02) | an exchange that waited longer than `httpQueueWaitMs` when a worker takes it is answered 503 `SERVER_BUSY`, `Retry-After: 1`, instead of being run. Settings checks: `2 x httpQueueWaitMs <= httpMaxRequestSeconds`, and `httpQueueWaitMs + max(syncDeadlineMs, explorerTimeoutMs) < httpMaxResponseSeconds` (10 + 15 = 25 s < 120 s locally) | 10,000 ms |
@@ -1202,7 +1417,40 @@ the docs pass", checked against the code).
 | JDK server properties (repair 02) | `sun.net.httpserver.maxReqTime`, `maxRspTime` and `idleInterval` from `httpMaxRequestSeconds`, `httpMaxResponseSeconds` and `httpIdleSeconds` (`HttpHost.jdkLimitProperties`); `Main.main` sets them after composing and before `start`, because the JDK reads them once, when its first server is created. `HardeningSpec` "LOW 7: the queue wait is bounded below the JDK request timer; Main sets the JDK limits from the settings" checks the list `jdkLimitProperties` returns; that `Main` sets them is code reading. No test sets them, so the tests do not run with them | 30 / 120 / 30 s |
 | TTLs | job 24 h; idempotency key 24 h, never longer than its job. Since repair 03 a settings check refuses a job TTL that is not longer than the asynchronous deadline plus 60 s (`JobTtlMarginMs`; section 8) | 24 h / 24 h; job TTL > 120 s required locally |
 
-Each request gets its own `DownstreamMonitor`, and the breakers are shared. The case-class defaults of the derived
+**Out-of-range operations values refuse startup (Phase 11 repair 03, P11-R1-10).** Before the repair,
+`ServiceSettings.from` clamped `operations.synchronousDeadlineMs`, `operations.maxConcurrentLlmCalls` and
+`operations.maxWorkflowRetries` silently, so the effective value differed from the configured one with no
+violation and no log line ([p11rev1] P11-R1-10). Now `from` copies the three values unchanged ([settings] lines
+274 to 279 [were 273 to 278]), and `problems` refuses an out-of-range value with fixed text that names the
+setting, its configuration key and the allowed range, never the value ([settings] lines 148 to 207 [were 147 to
+206]):
+
+| Configuration key | Range | Problem text |
+|---|---|---|
+| `operations.synchronousDeadlineMs` | 100..120,000 | "syncDeadlineMs (operations.synchronousDeadlineMs) 100..120000" |
+| `operations.maxConcurrentLlmCalls` | 1..64 | "workers (operations.maxConcurrentLlmCalls) 1..64" |
+| `operations.maxWorkflowRetries` | 0..2 | "operations.maxWorkflowRetries 0..2 (readAttempts is one more)" |
+
+`ServiceComposition.build` returns "service settings: " followed by the problems joined with "; " and builds no
+runtime ([comp] lines 237 to 241 [were 236 to 240]); `Main` logs one `startup_refused` line with that reason and
+exits 2 ([main] lines 148 to 151). core's `ConfigValidator` checks only the lower bounds ([settings] `from`
+comment, lines 257 to 269 [were 256 to 268]). The other settings checks still apply to an accepted value: [p11spec03] "P11-R1-10: the boundary values are
+accepted unchanged" uses a synchronous deadline of 100,000 ms, not 120,000, with the comment "a 120 s deadline is
+refused by the httpMaxResponseSeconds rule". Tests ([p11spec03]): "P11-R1-10: each out-of-range operations value
+is a startup violation naming the key and range, never the value" and the boundary test; before the fix the first
+failed with "operations.synchronousDeadlineMs=1/4/2 accepted: Vector()" ([p11before03] line 59). On the
+repair-03 tree, test-engineer's adversarial test `P11ConfigSpec` "P11-21j OBSERVATION ... ServiceSettings.from
+clamps out-of-range operations values instead of refusing them" still pinned the clamped values and failed;
+[p11rr03] routed its inversion to test-engineer ([p11vr03] lines 96 and 663; [p11rr03] BLOCKED-ON OWNER).
+test-engineer's P11-REPAIR-08 inverted it ([p11rr08] TASK 2: "21j: values copied unchanged, startup refused via
+ServiceComposition.build and Startup.compose ..."): the test is now "P11-21j (service-engineer P11-REPAIR-03 guard):
+out-of-range operations values are copied unchanged and refused at startup, naming the key and range, never the
+value" ([p11cfg] lines 418 to 493). In P11-WO-05's full run `P11ConfigSpec` finished "0 failed, 0 ignored, 16
+total" and the adversarial suite "Passed: Total 1263, Failed 0" ([p11wo05] lines 2329 and 2430; docs review
+P11-D1-02, [p11drev1]).
+
+Each request gets its own `DownstreamMonitor` (since Phase 11 repair 03 a second one for its model calls; [qs]
+`ragPorts`), and the breakers are shared. The case-class defaults of the derived
 values equal what `ServiceSettings.from(config)` (used by `Startup`) derives for the local configuration on the
 running JVM: `graphTimeoutMs` 4,500 ms since repair 02 (1,480 ms after repair 01, 5,000 ms before),
 `explorerTimeoutMs` 10,000 ms, and, since repair 02, `storeMaxBytes` from `Runtime.maxMemory` ([settings] class
@@ -1288,9 +1536,16 @@ Source: [source] (provenance record), [fxload], [semfx], [memkv].
 - **Transformation.** None. The services do not copy the affiliation-edges, researcher-uncertainty,
   work-topic-links, `PUBLISHED_IN` and `Venue` files or the two manifests, because the rag workflow never reads
   them ([source]).
-- **Rules.** `services-fixture-load/1` (`FixtureGraph`, `MemoryKeyValueStore`) and `services-semantic-load/1`
+- **Rules.** `services-fixture-load/2` (`FixtureGraph`, `MemoryKeyValueStore`) and `services-semantic-load/1`
   (`MemoryVectorIndex`, `MemoryObjectStore`; rag `TemplateRenderer`, the local hash embedder at dimension 256)
-  ([fxload] line 54; [semfx] line 188).
+  ([fxload] line 58; [semfx] line 188). P11-REPAIR-14 changed the fixture rule from `/1` to `/2`: each key-value
+  item now carries its record's `schemaVersion`, read from the line's `provenance.schemaVersion`
+  (`FixtureLoader.itemSchemaVersion`, [fxload] lines 71 and 299), where it used to carry the table's current
+  writer version. Only a line whose `provenance` has no `schemaVersion` falls back to that writer version. A
+  blank or non-string version, a version the table's contract cannot read, or a line without `provenance`
+  fails the load ([p11rr14] FILES MODIFIED and ASSUMPTIONS 1 and 2). All 1,619 vendored lines carry their
+  version, each the v1 version of its table, so the fallback is never taken with the shipped fixtures ([p11rr14]
+  VALIDATION RESULTS).
 - **Checks.** The sha256 of each file is pinned in the loaders and checked at load time. A differing file fails
   the load, and the service stays not ready (fail closed; `PortsSpec` "a tampered fixture fails the load"). Each
   file is limited to 1 MiB and 5,000 rows. All 17 listed sha256 values match the files (check H).
@@ -1407,6 +1662,55 @@ P10-WO-02 ([v02]); 3,752 after P10-WO-03 ([v03]; services 57, `[success] Total t
 services 100); 3,808 after repair 03 ([vr03]; services 113). Repair 01 added 23 services tests (57 to 80), repair
 02 added 20 (80 to 100), repair 03 added 13 (100 to 113), repair 04 added 5 (113 to 118), and none of them changed
 a test count outside services.
+
+**Phase 11 services count (P11-REPAIR-DOCS-4; not a full check).** P11-REPAIR-14's gate log is a targeted gate,
+not a full `sbt check`. It has `services/test` "Passed: Total 140, Failed 0, Errors 0, Passed 140" ([p11vr14] line
+54). Its per-spec lines sum to 140: the 14 specs of the table below with the same counts (118), plus
+`P11Repair03Spec` 18 (P11-REPAIR-03) and `P11Repair14Spec` 4 (P11-REPAIR-14); `ContractExamplesSpec` passes 3 of 3
+([p11vr14] line 17). The same gate log ends `GATE_EXIT=1` on two adversarial tests owned by test-engineer
+("Failed: Total 185, Failed 2", line 848; [p11rr14] TEST RESULTS). The table below and the "Gate run of record"
+above still describe the Phase 10 tree; no full `sbt check` figure for the Phase 11 tree is claimed here.
+
+**Phase 11 full run, before code repair round 2 (P11-REPAIR-DOCS-5; docs review P11-D1-06, [p11drev1]).** The
+orchestrator's P11-WO-05 is the first full `sbt check` of the Phase 11 tree that passed: it ran from
+2026-11-16T14:20:14Z to 14:37:28Z ([p11wo05end]) and its log ([p11wo05], 2,446 lines, 0 `[error]` lines, no
+`BindException` line) has a project line "Passed: Total 140, Failed 0, Errors 0, Passed 140" (line 2429), the
+adversarial line "Passed: Total 1263, Failed 0" (line 2430), the meta-build "Passed: Total 93" (line 2438) and
+`SBT_CHECK_EXIT=0` (line 2446). The orchestrator labels the project lines (services 140) and gives 4,066 tests, 0
+failed ([p11run-status] row P11-WO-05). That run is **before code repair round 2** (P11-REPAIR-17 to -21), so it
+is not the run of record for the final Phase 11 tree.
+
+**Phase 11 services count after P11-REPAIR-21 (P11-REPAIR-DOCS-6).** The services module now has 145 tests: the
+140 above plus `P11Repair21Spec` 5 (`test(` count in the source, check C). Evidence:
+
+- the repair-21 gate (a targeted gate, not a full `sbt check`): `P11Repair21Spec` "0 failed, 0 ignored, 5 total"
+  (line 42), services "Passed: Total 145, Failed 0, Errors 0, Passed 145" (line 61), the adversarial API subset
+  "Passed: Total 16, Failed 0" (line 86), `GATE_EXIT=0` (line 88) ([p11gate21]). Code review round 3 notes that the
+  two 20-run load runs of repair 21 ran before the final scalafmt rewrite of `QueryService.scala` and
+  `P11Repair21Spec.scala`, so only this gate run covers the final bytes of repair 21 ([p11rev3] P11-R3-05);
+- the full run P11-WO-05b, before P11-REPAIR-21 (2026-11-16T16:18:29Z to 16:36:40Z, [p11wo05bstart],
+  [p11wo05bend]): services "Failed: Total 140, Failed 1, Errors 0, Passed 139" (line 2519), the one failure being
+  `ReviewRound4Spec` R4-1 (line 1648), and `SBT_CHECK_EXIT=1` (line 2525) ([p11wo05b]; section 19, item 33). Not a
+  pass;
+- the full run P11-WO-06, after P11-REPAIR-21 (2026-11-16T20:17:57Z to 20:36:13Z, [p11wo06start], [p11wo06end]):
+  `P11Repair21Spec` "0 failed, 0 ignored, 5 total" (line 1674), services "Passed: Total 145, Failed 0, Errors 0,
+  Passed 145" (line 2518), adversarial "Passed: Total 1267, Failed 0" (line 2519), the meta-build "Passed: Total
+  93" (line 2527), "Recorded passing gate" (line 2534) and `SBT_CHECK_EXIT=0` (line 2535); the log has 2,535 lines,
+  0 `[error]` lines and no `BindException` line (check X). The orchestrator gives 4,103 tests, 0 failed
+  ([p11run-status] row P11-WO-06). It ran **before code repair round 3**: P11-REPAIR-22 (storage) and P11-REPAIR-23
+  (services comments only) changed code after it ([p11run-status] repair round 3 rows; [p11rr23] VALIDATION
+  RESULTS: "CODE IDENTICAL" in all 4 files after stripping comments), so it is not the run of record for the final
+  tree.
+- the full run P11-WO-07, the run of record for Phase 11, on the final code tree after code repair round 3
+  (2026-11-16T20:57:55Z to 21:15:59Z, [p11wo07start], [p11wo07end]): `P11Repair21Spec` "0 failed, 0 ignored, 5
+  total" (line 1678), services "Passed: Total 145, Failed 0, Errors 0, Passed 145" (line 2520), adversarial
+  "Passed: Total 1267, Failed 0" (line 2522), "Recorded passing gate" (line 2537) and `SBT_CHECK_EXIT=0` (line
+  2538); the log has 2,538 lines, 0 `[error]` lines and no `BindException` line ([p11wo07]). The orchestrator
+  gives 4,105 tests, 0 failed, and the same code-diff sha256 at the start and after the run ([p11run-status] row
+  P11-WO-07; [p11wo07diff]). P11-WO-05 and P11-WO-06 predate later repairs.
+
+The per-spec table below still lists the 14 Phase 10 specs (118); the Phase 11 specs are `P11Repair03Spec` 18,
+`P11Repair14Spec` 4 and `P11Repair21Spec` 5 (check C).
 
 **Services tests per spec** (118; [vr04] per-spec lines; the `test(` counts in the sources agree, check C):
 
@@ -1645,7 +1949,23 @@ passes `ContractExamplesSpec` 3/3, so the service produces the new readiness bod
 and 04 changed no contract file** ([rr03] "Contract examples: none changed"; [rr04] FILES MODIFIED, "no ...
 contract-example change"): no test resource differs from `verification/p10-repair-04/baseline-src/` (check B), and
 that baseline is the repair-03 final tree, whose 15 contract entries are in both final lists
-(`repair03-final-vs-baseline.diff`, `TREE-IDENTICAL`; check U). The blocks below are copies of the files, and check A
+(`repair03-final-vs-baseline.diff`, `TREE-IDENTICAL`; check U). **Phase 11 repair 03 changed one contract file
+again, `readiness-response.json`**: every check gains `required`, and `breaker-model` follows `breaker-semantic`.
+service-engineer regenerated it in write mode (`SERVICES_WRITE_EXAMPLES=1`); "only that file of 13 differed"
+([p11rr03] CONTRACT CHANGES and COMMANDS RUN; the file's hunk in [p11diff03]). The pinned compact body in
+`OperationsSpec` changed with it ([p11rr03] FILES MODIFIED). **Phase 11 repair 14 changed three contract files**:
+`query-response-sync.json`, `evidence-response.json` and `explain-response.json`. service-engineer regenerated them
+in write mode after rag-engineer's P11-REPAIR-13 (P11-R1-12) and found the other 10 byte-identical ([p11rr14]
+GOLDEN-EXAMPLE DIFF and COMMANDS RUN). Only evidence IDs, rule, schema and prompt versions, run IDs, the bundle ID,
+hashes, the identity fact text and the explain input-token count changed; no answer text, claim text, status
+code, `verificationStatus` or count changed ([p11rr14] GOLDEN-EXAMPLE DIFF). The identity fact text inside
+`evidence-response.json` gained a new `mergeUncertainty` key (`{"assessed":false,...}`, not assessed for this v1
+record) that is absent at HEAD 134f8a3, so that example grew by 120 bytes, from 1,930 bytes at HEAD to 2,050 bytes;
+`query-response-sync.json` (8,196 bytes) and `explain-response.json` (8,661 bytes) keep their sizes (`git show
+HEAD:<file> | wc -c` and `wc -c <file>`, run read-only on 2026-11-16 in P11-REPAIR-DOCS-5). The saved report says
+"sizes unchanged" (listing the evidence file at its current 2,050 bytes) and describes the change as
+"mergeUncertainty null -> {...}"; neither holds for the evidence file, which had no such key before ([p11drev1]
+P11-D1-01 and P11-D1-10; the saved report is evidence and is not edited). The blocks below are copies of the files, and check A
 compares each block with its file.
 
 **How `ContractExamplesSpec` checks them** ([cspec]; [testkit] `example`, `pretty`):
@@ -1689,7 +2009,8 @@ Requests that produced the error examples: `POST /v1/query` with the body `{"que
   - 4 graph templates (`coauthor-context/2`, `coauthor-edges/1`, `researcher-affiliations/1`,
     `researchers-by-name/1`);
   - `retrievalModes` `graph` and `semantic`;
-  - prompts `rag-planner-prompt-v1` and `rag-synthesis-prompt-v6`;
+  - prompts `rag-planner-prompt-v1` and `rag-synthesis-prompt-v7` (`v6` before P11-REPAIR-13 and -14,
+    [p11rr14] GOLDEN-EXAMPLE DIFF);
   - verification counts `VERIFIED` 4 and `PARTIALLY_SUPPORTED` 1;
   - `"hiddenReasoning": "not recorded and not returned"`.
 
@@ -1775,7 +2096,7 @@ claims):
 
 ```json
 {
-  "evidenceId": "ev-identity-resolution-6dd26fd20afceadf3e304e161a9aa9c7",
+  "evidenceId": "ev-identity-resolution-21b51d6454d2f79520434307e3af9d33",
   "evidenceType": "IDENTITY_RESOLUTION",
   "workId": null,
   "sourceDataset": "derived",
@@ -1785,7 +2106,7 @@ claims):
   "chunkId": null,
   "graphPath": null,
   "score": 1,
-  "text": "{\"$type\":\"IdentityFact\",\"queryName\":\"Randal E. Bryant\",\"researcherId\":\"orcid:0000-0001-5024-6613\",\"displayName\":\"Randal E. Bryant\",\"normalizedName\":\"randal e bryant\",\"decision\":\"RESOLVED\",\"matchKind\":\"EXACT\",\"matchScore\":1,\"resolutionStatus\":\"LINKED\",\"resolutionPolicyVersion\":\"researcher-identity-policy/2\",\"nodeIdentityConfidence\":0,\"sourceIdentifiers\":[\"orcid:0000-0001-5024-6613\"],\"mentionCount\":1,\"canonicalLinkIds\":[\"cl-v1:294270e77d21a26e87812307ed2adf2c\"],\"decisionIds\":[\"rd-v1:930c186fde674cc0229561ddfc592aa3\",\"rd-v1:9425eee3bcb0aacbf9e0a6af1df2517e\"],\"affiliations\":[],\"topCoauthors\":[{\"researcherId\":\"orcid:0000-0001-6190-8707\",\"displayName\":\"Sanjit A. Seshia\",\"jointPublicationCount\":1},{\"researcherId\":\"orcid:0000-0002-4446-4777\",\"displayName\":\"Shuvendu K. Lahiri\",\"jointPublicationCount\":1}],\"graphRunId\":\"run-9e35908d2405e70f02d7e11b7fb56137\"}",
+  "text": "{\"$type\":\"IdentityFact\",\"queryName\":\"Randal E. Bryant\",\"researcherId\":\"orcid:0000-0001-5024-6613\",\"displayName\":\"Randal E. Bryant\",\"normalizedName\":\"randal e bryant\",\"decision\":\"RESOLVED\",\"matchKind\":\"EXACT\",\"matchScore\":1,\"resolutionStatus\":\"LINKED\",\"resolutionPolicyVersion\":\"researcher-identity-policy/2\",\"nodeIdentityConfidence\":0,\"sourceIdentifiers\":[\"orcid:0000-0001-5024-6613\"],\"mentionCount\":1,\"canonicalLinkIds\":[\"cl-v1:294270e77d21a26e87812307ed2adf2c\"],\"decisionIds\":[\"rd-v1:930c186fde674cc0229561ddfc592aa3\",\"rd-v1:9425eee3bcb0aacbf9e0a6af1df2517e\"],\"affiliations\":[],\"topCoauthors\":[{\"researcherId\":\"orcid:0000-0001-6190-8707\",\"displayName\":\"Sanjit A. Seshia\",\"jointPublicationCount\":1},{\"researcherId\":\"orcid:0000-0002-4446-4777\",\"displayName\":\"Shuvendu K. Lahiri\",\"jointPublicationCount\":1}],\"graphRunId\":\"run-9e35908d2405e70f02d7e11b7fb56137\",\"mergeUncertainty\":{\"assessed\":false,\"reasons\":[],\"rejectedPairDecisionIds\":[],\"rejectedPairDecisionCount\":0}}",
   "textS3Uri": null,
   "provenance": {
     "schemaVersion": "evidence-v1",
@@ -1793,11 +2114,11 @@ claims):
     "sourceVersion": "snapshot-2026-11-05",
     "sourceRecordId": "identity/orcid:0000-0001-5024-6613/538f215743aad6d7da7295dff39cf444",
     "inputPath": "neptune:Researcher,AFFILIATED_WITH,COAUTHORED_WITH;dynamodb:researcher-resolution",
-    "ruleVersion": "rag-evidence-builder/2+rag-evidence-fact-v3",
+    "ruleVersion": "rag-evidence-builder/2+rag-evidence-fact-v4",
     "runId": "run-9e35908d2405e70f02d7e11b7fb56137",
     "outputPath": null,
     "counters": {},
-    "textHash": "sha256:25e4c805c613a02706c673b540b818f28ffe4907f48b4d1a7bd77e9a1c325a57"
+    "textHash": "sha256:839954485e07635b1e8cd6c5732558f1edc2ee76d9b208d1d46ad7b79b45eaaa"
   }
 }
 ```
@@ -1946,7 +2267,8 @@ claims):
 ```
 
 <!-- example: readiness-response.json -->
-`readiness-response.json` (200; `store-capacity` added in repair 02):
+`readiness-response.json` (200; `store-capacity` added in repair 02; `required` on every check and `breaker-model`
+added in Phase 11 repair 03, P11-R1-08 and P11-R1-09):
 
 ```json
 {
@@ -1954,31 +2276,43 @@ claims):
   "checks": [
     {
       "name": "runtime-data",
-      "ok": true
+      "ok": true,
+      "required": true
     },
     {
       "name": "token-source",
-      "ok": true
+      "ok": true,
+      "required": true
     },
     {
       "name": "workers",
-      "ok": true
+      "ok": true,
+      "required": true
     },
     {
       "name": "store-capacity",
-      "ok": true
+      "ok": true,
+      "required": true
     },
     {
       "name": "breaker-graph",
-      "ok": true
+      "ok": true,
+      "required": true
     },
     {
       "name": "breaker-key-value",
-      "ok": true
+      "ok": true,
+      "required": true
     },
     {
       "name": "breaker-semantic",
-      "ok": true
+      "ok": true,
+      "required": false
+    },
+    {
+      "name": "breaker-model",
+      "ok": true,
+      "required": false
     }
   ]
 }
@@ -2086,7 +2420,8 @@ Detail of the points this document covers:
      5; [run-status], code review round 5 entry: "not the agent's offered one-line change, which would store a
      false TIMED_OUT").
    - **Round 5's fix, if routed** (service-engineer): on `ExecutionException`, settle the job to FAILED
-     `INTERNAL_ERROR` "the workflow failed unexpectedly", the move `execute` uses ([qs] lines 600 to 604), and
+     `INTERNAL_ERROR` "the workflow failed unexpectedly", the move `execute` uses ([qs] lines 754 to 758 [was 600
+     to 604]), and
      answer with `keyed`. Wording-only alternative: pass `keyed` to `first` on that path ([rev5] section 5).
    - **Round 5's recommendation:** ask the human only as accept-or-route, and accept as residual, because it
      "needs a JVM fatal error or a code defect; the client is not trapped: 409 until the deadline, then a
@@ -2097,7 +2432,10 @@ Detail of the points this document covers:
 7. **R5-2, R5-3, R5-4 (record only)** ([rev5] Findings 2 to 4). R5-2: the timeout path ignores `writeFailure`, so
    a refused terminal write followed by a watchdog cancellation in the short window before the task is done
    answers 504 "new key" although the reconciled outcome may be SUCCEEDED (one unnecessary rerun); the waiter-wins
-   path behaves the same; round 5: "Accept". R5-3: the `syncWaitGraceMs` test seam is a public main-scope field;
+   path behaves the same; round 5: "Accept". **Changed by Phase 11 repair 21:** the timeout's TIMED_OUT now
+   replaces the refused answer, so the recorded outcome in that window is TIMED_OUT, unless the answer's write
+   was already sent to the store and lands first; the "new key" answer then matches the recorded outcome except
+   in that case (section 8; [p11spec21] R21-3). R5-3: the `syncWaitGraceMs` test seam is a public main-scope field;
    no main-scope caller sets it, and the docs must not present it as a setting (section 16 describes it only as a
    test seam). R5-4: `before-fix-run.log` ran an earlier 4-test `ReviewRound4Spec`, so "fails before the fix" for
    the final spec rests on mutations R4-M44, R4-M44r, R4-M45 and R4-M48; round 5: "Adequate".
@@ -2106,6 +2444,16 @@ Code review round 3 also lists for the human "the orchestrator's host-network at
 of repair 02 ([rev3] Reviewer notes, MANUAL ACTION REQUIRED; section 16); round 4 repeats it ([rev4] section 5), and
 so does round 5 ([rev5] section 7 item 5).
 
+**Phase 11 services item for the human gate (P11-REPAIR-21).** Phase 11 code review round 3 asks the human to
+confirm "the repair-21 behaviour (a TIMED_OUT or NOT_READY decision is final even when the worker's answer was
+computed before the deadline but not yet recorded)" ([p11rev3] MANUAL ACTION REQUIRED); the orchestrator lists it
+among the open human items ([p11run-status], "Open human items for the gate", "Added on resume"). Residuals of
+the rule, from the same review: a write already sent to the store can still land first (section 8); at process
+end, a `decisions` entry claimed for a job that leaves `active` at the same moment is not removed ([p11rev3]
+"P11-REPAIR-21: decision-in-force rule", shutdown bullet); nothing tests that the `decisions` map is empty after
+jobs end ([p11rev3] G2). The timing-based R4-1 tests failed under load before repair 21 and passed 20 of 20 runs
+under load after it (section 19, item 33).
+
 ## 19. Differences between the reports and the code
 
 Each item was checked against the code or a log on 2026-11-15. Items 1 to 6 are the draft pass's list, with their
@@ -2113,7 +2461,8 @@ state after repair 01. Items 7 to 15 compare the repair 01 report ([rr01]) with 
 each item's state after repair 02. Items 16 to 23 compare the repair 02 report ([rr02]) with the repaired code and
 evidence; pass 4 adds each item's state after repair 03. Items 24 and 25 compare the repair 03 report ([rr03]) with
 the code and evidence. Items 26 to 29 are code review round 4 findings that concern the text of this document.
-Items 30 to 32 compare the repair 04 report ([rr04]) with the code and evidence (pass 5).
+Items 30 to 32 compare the repair 04 report ([rr04]) with the code and evidence (pass 5). Item 33 compares the
+Phase 11 repair 21 report ([p11rr21]) with the code and evidence (P11-REPAIR-DOCS-6, 2026-11-16).
 
 **Closed by repair 04** ([rr04] per-finding table; checked in the code on 2026-11-15, check V): item 26 (R4-1,
 the watchdog-wins sync timeout), item 27 (R4-2, the failed job read after a sync timeout), item 21 (the store
@@ -2322,6 +2671,41 @@ stated in the message itself). Item 13 still holds (the front queue is still 1,0
     `first`, `resultOf`). This is a completeness note on the report's wording, not a defect; no evidence cited here
     shows that race.
 
+**Phase 11 repair 21 report versus the code and evidence** (P11-REPAIR-DOCS-6, checked on 2026-11-16):
+
+33. **The R4-1 failure of P11-WO-05b was a production race. Fixed by P11-REPAIR-21.** In the orchestrator's full
+    run P11-WO-05b, `ReviewRound4Spec` R4-1 failed at `ReviewRound4Spec.scala:122`: one of its jobs ended FAILED
+    `DOWNSTREAM_TIMEOUT` ("a downstream store did not answer in time") instead of TIMED_OUT ([p11wo05b] line 1648),
+    and services ended "Failed: Total 140, Failed 1" (line 2519). The orchestrator's five reruns of
+    `ReviewRound4Spec` alone each passed 5 of 5 ([p11wo05brerun] `r4-rerun-1.log` to `r4-rerun-5.log`;
+    [p11run-status] row P11-WO-05b). service-engineer diagnosed "a real production race. After a job deadline two
+    reconcile paths compete: the watchdog writes TIMED_OUT, and the worker's late FAILED (DOWNSTREAM_TIMEOUT) could
+    land after it and replace it. Not a test-only timing artifact; CPU load only widens the window" ([p11rr21]
+    DIAGNOSIS, "per the agent's summary"). The code comment says the same ([qs] lines 561 to 563).
+    - **Before and after, under load** (12x CPU load, `hw.ncpu=12`, 20 runs each): with the pre-fix
+      `QueryService`, `ReviewRound4Spec` gave "RESULT pass=11 fail=9 of 20", every failure R4-1 ([p11prefix21]
+      line 23; failed runs 2, 5, 6, 8, 12, 14, 15, 16 and 18); with the fix, `ReviewRound4Spec`,
+      `P11Repair21Spec` and `JobLifecycleSpec` (19 tests per run) gave "RESULT pass=20 fail=0 of 20"
+      ([p11fixed21] line 22). Code review round 3 notes that both load runs ran before the final scalafmt rewrite
+      of `QueryService.scala` and `P11Repair21Spec.scala`, and that only the single gate run ([p11gate21], line
+      88 `GATE_EXIT=0`) covers the final bytes ([p11rev3] P11-R3-05). The failed first gate attempt (scalafmt) is
+      in `target/`, not in the saved evidence ([p11rr21] COMMANDS RUN; [p11rev3] P11-R3-05).
+    - **Fail-before test:** `P11Repair21Spec`, 5 of 5 failed before the fix ([p11before21] lines 74 and 75); for
+      R21-1 the job ended FAILED `DOWNSTREAM_TIMEOUT` after the attempts `TIMED_OUT, TIMED_OUT, TIMED_OUT,
+      TIMED_OUT, FAILED` (line 11).
+    - **The report is an orchestrator summary.** The agent's full final report was not kept; the saved report is
+      built from [p11run-status] and the saved evidence, and marks the lines not in that evidence "per the
+      agent's summary" ([p11rr21] header). Code review round 3 found that the evidence supports its diagnosis,
+      fix, test and gate claims ([p11rev3] gate condition G5). The report's disclosures: one python edit of
+      `QueryService.scala` to swap in the pre-fix file for the load run, then restored, and three scratch files
+      outside the repository (Known gap 1A) ([p11rr21] RISKS / DISCLOSURES).
+    - **Comments versus code (P11-R3-03, fixed by P11-REPAIR-23).** After repair 21 some `QueryService` comments
+      still said "almost always TIMED_OUT" or that the first decision before the deadline stands ([p11rev3]
+      P11-R3-03). P11-REPAIR-23 changed comment text only ("CODE IDENTICAL" in all 4 files after stripping
+      comments, [p11rr23] VALIDATION RESULTS; [p11diff23]); this document uses its wording. The P11-REPAIR-21
+      evidence copy of `P11Repair21Spec.scala` therefore differs from today's file in the class comment only
+      (lines 16 to 21; check X).
+
 Checked and consistent with [rr04] (pass 5, against today's tree):
 
 - the test counts: 3,813 in total, services 118, `ReviewRound4Spec` 5, `ReviewRound3Spec` still 13; the gate log's
@@ -2441,6 +2825,93 @@ expected line. The whole block, run with the comparison command below, printed `
 16:08 local time against today's tree, and again at 16:09 after this note was added (314 output lines, equal to
 the 314 comment lines, both times).
 
+**Phase 11 repair 03 replay (not re-pointed).** The block's expected lines still describe the Phase 10 repair-04
+tree; P11-REPAIR-03-DOC did not re-point them. Replayed on 2026-11-15 with the comparison command below against
+the uncommitted Phase 11 tree, after this pass updated the readiness example, it does not print `REPLAY-MATCH`.
+Check A matches (the readiness block equals the regenerated file). These checks differ: B (`13 13` instead of `13
+12`, and the repair-04 baseline comparison now also lists `Routes.scala`, `Operations.scala`,
+`ServiceSettings.scala`, `HttpTypes.scala`, `Resilience.scala`, `readiness-response.json`, `OperationsSpec.scala`
+and `new:P11Repair03Spec.scala`), C (`P11Repair03Spec 18`), F (the three `MODEL_*` codes), G
+(`modelTimeoutMs=10000L modelThreads=128`; the `math.min(3, 1 + c.operations.maxWorkflowRetries)` line gone), K
+(`11` files newer than the repair-04 log instead of `0`), M (`214-  .dependsOn(core, rag)` instead of `209-`, and
+`2` changed files under `build.sbt` and `project` instead of `0`; the services edge itself is still `core, rag`),
+N (the old `Check(...)` and `if (!ok)` lines gone), P (`52 71`), R (`60 13`), T (two new `RetryHints` lines) and U
+(`64 10`). Every difference except M follows from the services diff in [p11diff03]; M follows from the uncommitted
+`build.sbt` and `project/` changes, which are not part of P11-REPAIR-03.
+
+**Phase 11 repair 14 replay (P11-REPAIR-DOCS-4; only check H re-pointed).** This pass changed one expected line:
+check H now expects `services-fixture-load/2` ([p11rr14] BLOCKED-ON OWNER item (d)). It also replaced the evidence
+block in section 17. Every other expected line still describes the Phase 10 repair-04 tree. Replayed on 2026-11-16 at
+08:23 local time with the comparison command below against the uncommitted Phase 11 tree, the block printed 323
+output lines against 314 comment lines and did not print `REPLAY-MATCH`. Checks A and H now match. These checks
+differ:
+
+- B: `DIFF` lines for `evidence-response.json`, `explain-response.json` and `query-response-sync.json` as well as
+  `readiness-response.json` against the P10-WO-03 copies; `13 13` instead of `13 12`; the repair-04 baseline
+  comparison also lists `SOURCE.txt`, `Routes.scala`, `Operations.scala`, `ServiceSettings.scala`,
+  `HttpTypes.scala`, `FixtureLoader.scala`, `Resilience.scala`, the four changed contract files,
+  `OperationsSpec.scala`, `new:P11Repair03Spec.scala` and `new:P11Repair14Spec.scala`.
+- C: `P11Repair03Spec 18` and `P11Repair14Spec 4`.
+- F, G, M, N and T: the same differences as in the repair 03 note above.
+- K: `35` files newer than the repair-04 log instead of `0`.
+- O: `41` and `29` instead of `46` and `24`.
+- P, R and U: `47 71`, `55 18` and `59 15`.
+
+The new lines in B and C come from P11-REPAIR-14 ([p11rr14] FILES CREATED and FILES MODIFIED). The counts in K, O,
+P, R and U also changed; this pass did not attribute them file by file. The block is to be re-pointed in full once
+the Phase 11 tree is final.
+
+**Replay after code repair round 2 (P11-REPAIR-DOCS-5; docs review P11-D1-09, [p11drev1]; not re-pointed).**
+Replayed read-only on 2026-11-16 at 10:41 local time with the comparison command below, after P11-REPAIR-17 to -20,
+the block again printed 323 output lines against 314 comment lines and did not print `REPLAY-MATCH`. The differing
+checks and values are the ones listed in the repair 14 note above (for example `13 13`, K `35`, O `41` and `29`, P,
+R and U `47 71`, `55 18` and `59 15`). The block was not re-pointed, because the services tree is not final:
+the full run on the round 2 tree failed on one services test and service-engineer's P11-REPAIR-21 is diagnosing it
+([p11run-status] rows P11-WO-05b and P11-REPAIR-21). Re-pointing is left for the final docs pass; until then the
+gap stays disclosed here.
+
+**Phase 11 re-point (P11-REPAIR-DOCS-6; docs review P11-D1-09, [p11drev1]).** The services, rag and storage
+production code is final for Phase 11 ([p11run-status] repair round 3 routing). Before re-pointing, the block
+printed 324 output lines against 314 comment lines. This pass changed the expected lines of these checks to the
+output on the Phase 11 tree; every change follows from a recorded Phase 11 change:
+
+- A: unchanged (every example block equals its contract file).
+- B: the P10-WO-03 copies now also differ from `evidence-response.json`, `explain-response.json` and
+  `query-response-sync.json` (regenerated by P11-REPAIR-14, [p11rr14]); the write-mode directory holds `13 13`
+  (13 files, all equal to the contract, instead of `13 12`); the repair-04 baseline comparison also lists the files
+  Phase 11 changed in services: `SOURCE.txt`, `Routes.scala`, `Operations.scala`, `ServiceSettings.scala`,
+  `HttpTypes.scala`, `FixtureLoader.scala`, `Resilience.scala`, the four contract files and `OperationsSpec.scala`
+  (P11-REPAIR-03 and -14, [p11diff03], [p11rr14]), `WorkflowRunner.scala` (P11-REPAIR-21, [p11rr21] FILES
+  MODIFIED), and the new `P11Repair03Spec.scala`, `P11Repair14Spec.scala` and `P11Repair21Spec.scala`.
+- C: `P11Repair03Spec 18`, `P11Repair14Spec 4` and `P11Repair21Spec 5` added (section 16). The per-spec lines of
+  the Phase 10 repair-04 log are unchanged; they describe that log.
+- F: the three `MODEL_*` codes (P11-REPAIR-03).
+- G: `modelTimeoutMs=10000L modelThreads=128` added, and the `math.min(3, 1 + c.operations.maxWorkflowRetries)`
+  line gone (P11-REPAIR-03, P11-R1-10: the value is copied, not clamped; section 13).
+- K: `37` source files newer than the repair-04 log, instead of `0`: the Phase 11 changes under
+  `modules/services/src`, `modules/storage-api/src` and `modules/core/src`. Not attributed file by file.
+- M: `214-  .dependsOn(core, rag)` instead of `209-`, and `2` changed paths under `build.sbt` and `project`
+  instead of `0`; the services edge itself is still `core, rag`. These are the uncommitted Phase 11 build changes,
+  not services changes.
+- N: the `Check(s"breaker-${b.name}", !b.refusing)` and `if (!ok) ...` lines gone (P11-REPAIR-03, readiness).
+- O, P, R and U: `41` and `29`, `46 71`, `54 19` and `58 16`: the Phase 10 sha256 lists against the Phase 11
+  services tree; the drop follows from the services files that Phase 11 changed. Not attributed file by file.
+- T: the two `RetryHints` lines for `MODEL_TRANSIENT_FAILURE` and `MODEL_TIMEOUT` (P11-REPAIR-03).
+- X (new): the Phase 11 repair 21 and 23 evidence and source lines that sections 6 to 8, 13, 16, 18 and 19 cite.
+
+Every other check prints its old comments. The checks that read Phase 10 evidence (C's log lines, D, J, P's
+logs, S, W) still describe the Phase 10 tree and its evidence, as before. Check K and the second part of check B
+still read `modules/services/target/`; check K also reads file times, so a later edit of a source file under the
+three directories changes its count. No check reads `tests/**`. Replayed read-only on 2026-11-16 with the
+comparison command below after this re-point: the block printed `REPLAY-MATCH` (359 output lines, equal to the 359
+comment lines). That replay ran at 15:11 local time, while P11-WO-07 was running ([p11run-status] row
+P11-REPAIR-DOCS-6). **P11-WO-07 is the run of record for Phase 11** (`SBT_CHECK_EXIT=0`, [p11wo07] line 2538;
+services 145, line 2520; adversarial 1267, line 2522; 4,105 tests, 0 failed, [p11run-status] row P11-WO-07);
+P11-WO-05 and P11-WO-06 predate later repairs. P11-WO-07 rebuilt `modules/services/target/`, which the second part
+of check B reads. Replayed again read-only on 2026-11-16 at 15:18 local time, after the run, with the comparison
+command below, and again at 15:20 after this note was added: the block printed `REPLAY-MATCH` both times (359
+output lines, equal to the 359 comment lines), so no expected line changed.
+
 ```sh
 D=docs/rest-api.md
 C=modules/services/src/test/resources/contract
@@ -2484,12 +2955,18 @@ diff -rq $R/baseline-src/src modules/services/src | sed -E 's/^Files .*\/([^/]+)
   | paste -sd' ' - | fold -w 112 -s | sed 's/ *$//'
 # 2
 # 13
+# DIFF evidence-response.json
+# DIFF explain-response.json
+# DIFF query-response-sync.json
 # DIFF readiness-response.json
 # cmp-done
-# 13 12
+# 13 13
 # local-same
-# ServiceComposition.scala QueryService.scala HttpHost.scala MemoryKeyValueStore.scala ReviewRound3Spec.scala
-# new:ReviewRound4Spec.scala TestKit.scala
+# SOURCE.txt ServiceComposition.scala Routes.scala Operations.scala QueryService.scala ServiceSettings.scala
+# WorkflowRunner.scala HttpHost.scala HttpTypes.scala FixtureLoader.scala MemoryKeyValueStore.scala
+# Resilience.scala evidence-response.json explain-response.json query-response-sync.json readiness-response.json
+# OperationsSpec.scala new:P11Repair03Spec.scala new:P11Repair14Spec.scala new:P11Repair21Spec.scala
+# ReviewRound3Spec.scala new:ReviewRound4Spec.scala TestKit.scala
 
 ## C. gate logs: exit line, [error] count, sum of totals; per-project totals, line count, BindException lines and
 ## services per spec in the repair-04 log; test( counts in the sources
@@ -2535,6 +3012,9 @@ grep -c '^ *test(' modules/storage-api/src/test/scala/org/scholarchain/storage/a
 # JobLifecycleSpec 9
 # LifecycleSpec 3
 # OperationsSpec 4
+# P11Repair03Spec 18
+# P11Repair14Spec 4
+# P11Repair21Spec 5
 # PortsSpec 8
 # QueryApiSpec 11
 # ResilienceSpec 15
@@ -2590,6 +3070,7 @@ grep -o 'case [A-Z_]* extends ErrorCode([0-9]*, [a-z]*)' $S/http/HttpTypes.scala
 # UNSUPPORTED_NODE_TYPE 422 false UNSUPPORTED_EDGE_TYPE 422 false QUEUE_FULL 429 true INTERNAL_ERROR 500 false
 # DOWNSTREAM_FAILURE 502 true NOT_READY 503 true AUTH_UNAVAILABLE 503 true DOWNSTREAM_UNAVAILABLE 503 true
 # SERVER_BUSY 503 true CAPACITY_EXCEEDED 503 true WORKFLOW_TIMEOUT 504 true DOWNSTREAM_TIMEOUT 504 true
+# MODEL_FAILURE 502 false MODEL_TRANSIENT_FAILURE 503 true MODEL_TIMEOUT 504 true
 
 ## G. policy values (repair 03): service defaults (no retryAfterSeconds; JobTtlMarginMs new), derived settings and
 ## settings checks, the graph guard, breaker lease, HTTP grace, readiness fill, sweep interval, sweep cap and item
@@ -2613,7 +3094,8 @@ python3 -I -c 'r=5000; b=max(1,r-max(10,r//10)); print(b, b//2, max(5000,2*b+100
 # idempotencyTtlSeconds=24L*3600 kvTimeoutMs=2000L graphAttempts=3 readAttempts=3 backoffMs=20L maxBackoffMs=200L
 # breakerFailures=5 breakerOpenMs=5000L explorerTimeoutMs=10000L explorerMaxVisited=500 explorerMaxCalls=16
 # evidenceIndexEntries=100000 reconcileBaseMs=200L reconcileMaxMs=30000L shutdownDrainMs=10000L timedThreads=256
-# storeMaxItems=500000 storeReadyFillPercent=90 CeilingBytes=512L*1024*1024 HeapDivisor=8L JobTtlMarginMs=60000L
+# storeMaxItems=500000 storeReadyFillPercent=90 modelTimeoutMs=10000L modelThreads=128
+# CeilingBytes=512L*1024*1024 HeapDivisor=8L JobTtlMarginMs=60000L
 # graphTimeoutMs: Long = GraphBudget.of(5000L)
 # storeMaxBytes: Long = StoreBudget.bytes(Runtime.getRuntime.maxMemory)
 # def graphBudgetMs: Long = graphTimeoutMs
@@ -2621,7 +3103,6 @@ python3 -I -c 'r=5000; b=max(1,r-max(10,r//10)); print(b, b//2, max(5000,2*b+100
 # graphBudgetMs >= ragQueryTimeoutMs.toLong
 # math.max(1L, ragTimeoutMs - math.max(10L, ragTimeoutMs / 10))
 # math.max(1L, math.min(ceiling, maxHeapBytes / HeapDivisor))
-# math.min(3, 1 + c.operations.maxWorkflowRetries)
 # asyncDeadlineMs = math.min(600000L, sync * 4)
 # queueCapacity = 32
 # explorerTimeoutMs = math.max(1000L, 2L * c.neptune.queryTimeoutMs)
@@ -2659,7 +3140,7 @@ grep -o 'RuleVersion: String = "[a-z/0-9-]*"' $S/ports/FixtureLoader.scala $S/po
 # 17
 # 17
 # 2324852
-# FixtureLoader.scala:RuleVersion: String = "services-fixture-load/1"
+# FixtureLoader.scala:RuleVersion: String = "services-fixture-load/2"
 # SemanticFixtures.scala:RuleVersion: String = "services-semantic-load/1"
 
 ## I. the approved local placeholder: its only non-comment line; the placeholder prefix refused by the code
@@ -2703,15 +3184,16 @@ fl $R2
 # M01 1/20 M02 1/20 M03 1/20 M04 1/20 M05 1/20 M06 1/20 M07 1/20 M08 1/20 M09 1/11 M10 1/20 M11 1/20 M12 1/20 M13
 # 1/20 M14 1/20 M15 1/20 M16 1/20 M17 1/9 M18 1/20 M19 1/20 M20 1/20 M21 1/20 M22 1/20 M23 1/20 M24 1/20 M25 1/20
 
-## K. no Phase 10 source file is newer than service-engineer's repair-04 gate log; that log and the saved copy
-## have one sha256 (count, hash); the repair-03, repair-02 and repair-01 pairs, likewise
+## K. source files newer than service-engineer's repair-04 gate log (0 on the Phase 10 tree; 37 on the Phase 11
+## tree, P11-REPAIR-DOCS-6); that log and the saved copy have one sha256 (count, hash); the repair-03, repair-02
+## and repair-01 pairs, likewise
 find modules/services/src modules/services/local modules/storage-api/src modules/core/src -type f \
   -newer modules/services/target/p10-repair-04/sbt-check.log | wc -l | tr -d ' '
 for w in p10-repair-04 p10-repair-03 p10-repair-02 p10-repair-01; do
   shasum -a 256 modules/services/target/$w/sbt-check.log $X/$w/sbt-check.log | cut -d' ' -f1 | uniq -c \
     | tr -s ' ' | sed 's/^ //'
 done
-# 0
+# 37
 # 2 925b3a8bcab79f551d8e6c91b180c355a5d92e55327ec0fd8a96576113c2899a
 # 2 ab98dc6b97314107d926b9b41b03895eb50767e652e8a8d1088320dfdf661b36
 # 2 a83eb160ff66d5031f03d43e43e66fb35a2c92bb068546521fffad7f7647fb0b
@@ -2727,8 +3209,8 @@ grep -c '^- \[x\] ACCEPT WITH CONDITIONS' docs/agent-runs/phase-09/human-gate.md
 grep -n 'lazy val services' -A1 build.sbt | tail -1
 git diff --name-only -- build.sbt project | wc -l | tr -d ' '
 grep -rh '^import org.scholarchain.storage' modules/services/src | grep -vc 'storage\.api'
-# 209-  .dependsOn(core, rag)
-# 0
+# 214-  .dependsOn(core, rag)
+# 2
 # 0
 
 ## N. repair 01 behaviour in the source: SERVER_BUSY (host, explorer; the hint from the table since repair 03),
@@ -2756,8 +3238,6 @@ grep -o 'val from = math.min(q.offset, all.size)' $S/app/GraphExplorer.scala
 # "the original request with this Idempotency-Key did not succeed and is not run again; " +
 # "send a new Idempotency-Key to try again"
 # 0
-# Check(s"breaker-${b.name}", !b.refusing)
-# if (!ok) { body("traceId") = req.traceId; body("requestId") = req.requestId }
 # evidence.put(job.principal, i.evidenceId, b.bundleId)
 # val from = math.min(q.offset, all.size)
 
@@ -2772,8 +3252,8 @@ grep -rl 'TREE-IDENTICAL' $R1 | wc -l | tr -d ' '
 # fails by design
 # Failed: Total 3, Failed 1, Errors 0, Passed 2
 # Passed: Total 3, Failed 0, Errors 0, Passed 3
-# 46
-# 24
+# 41
+# 29
 # 0
 
 ## P. repair 02 evidence: the two failed runs (lines, exit line, sparkDriver BindException lines, meta-build lines;
@@ -2805,7 +3285,7 @@ print(" ".join("%s:%d" % (i, open("modules/services/" + f, encoding="utf-8").rea
 # Passed: Total 100, Failed: Total 1106, Failed 7
 # SparkGraphAdversarialSpec P7VectorMetadataSpec P7ExportToLoaderSpec P7AffiliationAdversarialSpec
 # SparkEndToEndAdversarialSpec SparkIdentityAdversarialSpec P7LoaderContentionSpec
-# 56 71
+# 46 71
 # ServiceSettings.scala
 # HardeningSpec.scala
 # 0
@@ -2876,7 +3356,7 @@ grep '^[<>]' $R3/baseline-vs-pre-mutation.diff | awk '{print $3}' | sort -u | wc
 # TREE-IDENTICAL
 # TREE-IDENTICAL
 # 15
-# 67 6
+# 54 19
 
 ## S. repair 03 mutations: data rows, CAUGHT rows, RESTORED rows, rows with sha256_before = sha256_after, the run
 ## log's last line; the IDs; per log failed/total; the three reruns' sha256_before of ServiceSettings.scala and its
@@ -2936,6 +3416,8 @@ grep -o 'while (visited < maxSweepRemovals && byExpiry.headOption.exists(_._1 <=
 # else if (m.rejected.get > 0 && m.failures.get == 0)
 # case ErrorCode.CAPACITY_EXCEEDED | ErrorCode.AUTH_UNAVAILABLE => Some(30)
 # case ErrorCode.DOWNSTREAM_UNAVAILABLE | ErrorCode.NOT_READY => Some(5)
+# case ErrorCode.MODEL_TRANSIENT_FAILURE => Some(5)
+# case ErrorCode.MODEL_TIMEOUT => Some(2)
 # case ErrorCode.SERVER_BUSY | ErrorCode.REQUEST_IN_PROGRESS => Some(1)
 # case ErrorCode.JOB_NOT_FINISHED => Some(1)
 # case ErrorCode.QUEUE_FULL | ErrorCode.DOWNSTREAM_FAILURE => Some(2)
@@ -2957,7 +3439,8 @@ grep -o 'while (visited < maxSweepRemovals && byExpiry.headOption.exists(_._1 <=
 ## U. repair 04 sha256 lists and tree comparisons: entries in the baseline, pre-mutation, post-mutation and final
 ## lists; the three later lists share one sha256 (count, hash); the three comparison files (the start tree equals
 ## the repair-03 final tree; pre against post mutation; pre-mutation against final); files in the baseline-to-final
-## comparison, and that they are changed-files.txt; final list against today's services tree (OK, not OK)
+## comparison, and that they are changed-files.txt; final list against today's services tree (OK, not OK; 74 and
+## 0 on the Phase 10 tree, 58 and 16 on the Phase 11 tree)
 for f in baseline pre-mutation post-mutation final; do printf '%s ' "$(wc -l < $R/$f-sha256.txt | tr -d ' ')"; done | sed 's/ $//'; echo
 shasum -a 256 $R/pre-mutation-sha256.txt $R/post-mutation-sha256.txt $R/final-sha256.txt | cut -d' ' -f1 | uniq -c \
   | tr -s ' ' | sed 's/^ //'
@@ -2972,7 +3455,7 @@ grep '^[<>]' $R/baseline-vs-final.diff | awk '{print $3}' | sort -u | diff - <(s
 # TREE-IDENTICAL
 # 7
 # changed-files-same
-# 74 0
+# 58 16
 
 ## V. repair 04 behaviour in the source: the wording parameter of first and the failed-read line (R4-2), the
 ## watchdog flag, the cancellation and ExecutionException cases, the flag set before the cancel (R4-1); the
@@ -3039,6 +3522,73 @@ print(" ".join("%s:%s" % (i, ",".join(str(open("modules/services/" + f, encoding
 # M48 ReviewRound3Spec 1/13 ReviewRound4Spec 2/5
 # M49 ReviewRound4Spec 1/5
 # M44:1 M44r:1 M45:1 M46:1 M47:1 M48:1 M49:1
+
+## X. Phase 11 repairs 21 and 23 (P11-REPAIR-DOCS-6; sections 6 to 8, 13, 16, 18, 19): the repair-21, P11-WO-05b
+## and P11-WO-06 evidence checksums (entries that verify / entries); repair 21's fail-before lines and R21-1's
+## job; its gate lines; the two load summaries and the pre-fix runs that failed R4-1; P11-WO-05b's R4-1 failure,
+## services and exit lines, and its five rerun logs (passing lines each); P11-WO-06's lines, [error],
+## BindException and gate-marker counts, and its P11Repair21Spec, services, adversarial, meta-build and exit
+## lines; the rule in the source (two overriding TIMED_OUT settles, claim, the reconcile guards, shutdown's drain
+## with its claim, drain's hook); "almost always" gone; the repair-21 evidence copy of P11Repair21Spec against
+## today's file (hunk headers); the sha256 of repair 23's comment diff
+P11=docs/agent-runs/phase-11/verification
+for w in p11-repair-21 p11-wo-05b p11-wo-06; do
+  echo "$w $(cd $P11/$w && shasum -a 256 -c SHA256SUMS 2>/dev/null | grep -c ': OK$') $(wc -l < $P11/$w/SHA256SUMS | tr -d ' ')"
+done
+sed -n '74,75p' $P11/p11-repair-21/before-fix-r21-v3.plain.log | sed 's/ [0-9.]*s$//'
+sed -n '11p' $P11/p11-repair-21/before-fix-r21-v3.plain.log \
+  | grep -o 'R21-1\|JobError(DOWNSTREAM_TIMEOUT\|Vector(TIMED_OUT, TIMED_OUT, TIMED_OUT, TIMED_OUT, FAILED)' | paste -sd' ' -
+sed -n '42p;61p;86p;88p' $P11/p11-repair-21/gate.plain.log | sed 's/ [0-9.]*s$//'
+for f in prefix-r4-load-summary fixed-load-summary; do echo "$f $(tail -1 $P11/p11-repair-21/$f.txt | grep -o 'RESULT.*')"; done
+grep 'failed=\[R4-1|\]' $P11/p11-repair-21/prefix-r4-load-summary.txt | sed 's/^run=\([0-9]*\).*/\1/' | paste -sd' ' -
+L=$P11/p11-wo-05b/sbt-check.plain.log
+sed -n '1648p' $L | grep -o 'R4-1\|ReviewRound4Spec.scala:122\|JobError(DOWNSTREAM_TIMEOUT' | paste -sd' ' -
+sed -n '2519p;2525p' $L
+for f in $P11/p11-wo-05b/r4-rerun-*.log; do grep -c 'Passed: Total 5, Failed 0' $f; done | paste -sd' ' -
+L=$P11/p11-wo-06/sbt-check.plain.log
+echo "$(wc -l < $L | tr -d ' ') $(grep -c '\[error\]' $L) $(grep -c BindException $L) $(grep -c 'Recorded passing gate' $L)"
+sed 's/\x1b\[[0-9;]*m//g' $L | sed -n '1674p' | sed 's/ [0-9.]*s$//'
+sed -n '2518p;2519p;2527p;2535p' $L
+grep -o 'decisions.compute(jobId, (_, cur) => if (cur != null && cur.overriding) cur else mine)\|else Option(decisions.putIfAbsent(jobId, mine)).getOrElse(mine)\|if ((inForce eq mine) && (decisions.get(jobId) eq mine))\|if (decisions.get(jobId) eq d)\|settle(jobId, timeOutDecide, overriding = true)\|runner.drain(settings.shutdownDrainMs, () => decideShutdown())' $S/app/QueryService.scala
+grep -o 'def drain(boundMs: Long, beforeInterrupt: () => Unit = () => ()): Boolean = {\|try beforeInterrupt()' $S/app/WorkflowRunner.scala
+grep -c 'almost always' $S/app/QueryService.scala
+diff $P11/p11-repair-21/P11Repair21Spec.scala $T/P11Repair21Spec.scala | grep -v '^[<>-]'
+shasum -a 256 $P11/p11-repair-23/comments.diff | cut -c1-64
+# p11-repair-21 6 6
+# p11-wo-05b 10 10
+# p11-wo-06 6 6
+# Test run org.scholarchain.services.P11Repair21Spec finished: 5 failed, 0 ignored, 5 total
+# [error] Failed: Total 5, Failed 5, Errors 0, Passed 0
+# R21-1 JobError(DOWNSTREAM_TIMEOUT Vector(TIMED_OUT, TIMED_OUT, TIMED_OUT, TIMED_OUT, FAILED)
+# Test run org.scholarchain.services.P11Repair21Spec finished: 0 failed, 0 ignored, 5 total
+# [info] Passed: Total 145, Failed 0, Errors 0, Passed 145
+# [info] Passed: Total 16, Failed 0, Errors 0, Passed 16
+# GATE_EXIT=0
+# prefix-r4-load-summary RESULT pass=11 fail=9 of 20
+# fixed-load-summary RESULT pass=20 fail=0 of 20
+# 2 5 6 8 12 14 15 16 18
+# R4-1 ReviewRound4Spec.scala:122 JobError(DOWNSTREAM_TIMEOUT
+# [error] Failed: Total 140, Failed 1, Errors 0, Passed 139
+# SBT_CHECK_EXIT=1
+# 1 1 1 1 1
+# 2535 0 0 1
+# Test run org.scholarchain.services.P11Repair21Spec finished: 0 failed, 0 ignored, 5 total
+# [info] Passed: Total 145, Failed 0, Errors 0, Passed 145
+# [info] Passed: Total 1267, Failed 0, Errors 0, Passed 1267
+# [info] Passed: Total 93, Failed 0, Errors 0, Passed 93
+# SBT_CHECK_EXIT=0
+# settle(jobId, timeOutDecide, overriding = true)
+# settle(jobId, timeOutDecide, overriding = true)
+# decisions.compute(jobId, (_, cur) => if (cur != null && cur.overriding) cur else mine)
+# else Option(decisions.putIfAbsent(jobId, mine)).getOrElse(mine)
+# if ((inForce eq mine) && (decisions.get(jobId) eq mine))
+# if (decisions.get(jobId) eq d)
+# runner.drain(settings.shutdownDrainMs, () => decideShutdown())
+# def drain(boundMs: Long, beforeInterrupt: () => Unit = () => ()): Boolean = {
+# try beforeInterrupt()
+# 0
+# 16,18c16,21
+# d9aff3b74b8b6768a6b12bd40586b90c25d686e8880a562f53996828264a6441
 ```
 
 The comparison: the block above, run with `bash`, prints exactly the `# ` lines of the block (without the `# `
@@ -3127,3 +3677,39 @@ diff <(printf '%s\n' "$B" | bash 2>&1) <(printf '%s\n' "$B" | sed -n 's/^# //p')
 [idem]: ../modules/storage-api/src/main/scala/org/scholarchain/storage/api/schema/IdempotencyKeys.scala
 [configmodel]: ../modules/core/src/main/scala/org/scholarchain/core/config/ConfigModel.scala
 [build]: ../build.sbt
+[p11rev1]: agent-runs/phase-11/reviews/round-01-p11-wo-03-code-reviewer.md
+[p11rr03]: agent-runs/phase-11/agent-reports/p11-repair-03-service-engineer-report.md
+[p11run-status]: agent-runs/phase-11/run-status.md
+[p11vr03]: agent-runs/phase-11/verification/p11-repair-03/gate.log
+[p11before03]: agent-runs/phase-11/verification/p11-repair-03/before.log
+[p11diff03]: agent-runs/phase-11/verification/p11-repair-03/diff.patch
+[p11spec03]: ../modules/services/src/test/scala/org/scholarchain/services/P11Repair03Spec.scala
+[p11rr13]: agent-runs/phase-11/agent-reports/p11-repair-13-rag-engineer-report.md
+[p11rr14]: agent-runs/phase-11/agent-reports/p11-repair-14-service-engineer-report.md
+[p11vr14]: agent-runs/phase-11/verification/p11-repair-14/gate.log
+[p11drev1]: agent-runs/phase-11/reviews/docs-round-01-p11-wo-03-code-reviewer.md
+[p11wo05]: agent-runs/phase-11/verification/p11-wo-05/sbt-check.plain.log
+[p11wo05end]: agent-runs/phase-11/verification/p11-wo-05/end.txt
+[p11rr08]: agent-runs/phase-11/agent-reports/p11-repair-08-test-engineer-report.md
+[p11cfg]: ../tests/adversarial/src/test/scala/org/scholarchain/adversarial/p11/P11ConfigSpec.scala
+[modelfailure]: ../modules/rag/src/main/scala/org/scholarchain/rag/llm/LanguageModel.scala
+[p11rev3]: agent-runs/phase-11/reviews/round-03-p11-wo-03-code-reviewer.md
+[p11rr21]: agent-runs/phase-11/agent-reports/p11-repair-21-service-engineer-report.md
+[p11rr23]: agent-runs/phase-11/agent-reports/p11-repair-23-service-engineer-report.md
+[p11diff23]: agent-runs/phase-11/verification/p11-repair-23/comments.diff
+[p11spec21]: ../modules/services/src/test/scala/org/scholarchain/services/P11Repair21Spec.scala
+[p11before21]: agent-runs/phase-11/verification/p11-repair-21/before-fix-r21-v3.plain.log
+[p11gate21]: agent-runs/phase-11/verification/p11-repair-21/gate.plain.log
+[p11prefix21]: agent-runs/phase-11/verification/p11-repair-21/prefix-r4-load-summary.txt
+[p11fixed21]: agent-runs/phase-11/verification/p11-repair-21/fixed-load-summary.txt
+[p11wo05b]: agent-runs/phase-11/verification/p11-wo-05b/sbt-check.plain.log
+[p11wo05bstart]: agent-runs/phase-11/verification/p11-wo-05b/start.txt
+[p11wo05bend]: agent-runs/phase-11/verification/p11-wo-05b/end.txt
+[p11wo05brerun]: agent-runs/phase-11/verification/p11-wo-05b/
+[p11wo06]: agent-runs/phase-11/verification/p11-wo-06/sbt-check.plain.log
+[p11wo06start]: agent-runs/phase-11/verification/p11-wo-06/start.txt
+[p11wo06end]: agent-runs/phase-11/verification/p11-wo-06/end.txt
+[p11wo07]: agent-runs/phase-11/verification/p11-wo-07/sbt-check.plain.log
+[p11wo07start]: agent-runs/phase-11/verification/p11-wo-07/start.txt
+[p11wo07end]: agent-runs/phase-11/verification/p11-wo-07/end.txt
+[p11wo07diff]: agent-runs/phase-11/verification/p11-wo-07/code-diff-sha256.txt

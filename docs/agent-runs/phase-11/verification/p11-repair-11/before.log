@@ -1,0 +1,165 @@
+### before fix, run 1: storage RecordVersionSpec
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/storage/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.storage.load.RecordVersionSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.RecordVersionSpec[0m.[91ma v2 run loads and COMPLETES; items carry v2 and the flagged merge is readable from them[0m [90m0.092s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/RecordVersionSpec.scala:164
+163:    val notLoaded = r.entries.filterNot(e => Set(EntryStatus.NOT_SELECTED, EntryStatus.LOADED)(e.status))
+[7m164:    assertEquals(r.status, RunStatus.COMPLETED, s"${r.refusal} $notLoaded")[0m
+165:    assertEquals(r.refusal, None)
+Some(ENTRY_SCHEMA_MISMATCH at entries[33].schemaVersion: researcher-resolution holds researcher-resolution-v1, the entry says researcher-resolution-v2) Vector()
+[1m=> Obtained[0m
+REFUSED()
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-COMPLETED()[0m
+[92m+REFUSED()[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RecordVersionSpec.$init$$$anonfun$3[0m[1m([0m[1mRecordVersionSpec.scala[0m:[1m164[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.RecordVersionSpec[0m.[91ma line whose version is not the entry's is a rejected record, never a mislabelled item[0m [90m0.007s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/RecordVersionSpec.scala:270
+269:    val mixed2 = build(Resolution, ResolutionV2, Vector(v2(0), v1(1), v2(2)))
+[7m270:    assertEquals(mixed2.items.map(_.line.number), Vector(1L, 3L))[0m
+271:    assertEquals(mixed2.rejected.map(r => (r.line.number, r.reason)), Vector((2L, RejectReason.RECORD_INVALID)))
+values are not the same
+[1m=> Obtained[0m
+Vector(
+  1,
+  2,
+  3
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+   1,
+[92m+  2,[0m
+   3
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RecordVersionSpec.$init$$$anonfun$5[0m[1m([0m[1mRecordVersionSpec.scala[0m:[1m270[0m[1m)[0m
+[32morg.scholarchain.storage.load.RecordVersionSpec[0m: finished [90m0.819s[0m
+Test run [36morg.scholarchain.storage.load.RecordVersionSpec[0m finished: [91m2 failed[0m, 0 ignored, 4 total [90m0.824s[0m
+[error] Failed: Total 4, Failed 2, Errors 0, Passed 2
+[error] Failed tests:
+[error] 	org.scholarchain.storage.load.RecordVersionSpec
+[error] (storage / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 3 s, completed Nov 16, 2026, 12:09:51 AM
+EXIT=1
+### before fix, run 2: storageApi LoaderVersionsSpec
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/storage-api/target/scala-3.3.9/test-classes ...
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/storage-api/src/test/scala/org/scholarchain/storage/api/LoaderVersionsSpec.scala:31:15 
+[error] 31 |      assert(t.recordContract.exists(_ eq expected(t.id)), t.id)
+[error]    |             ^^^^^^^^^^^^^^^^
+[error]    |value recordContract is not a member of org.scholarchain.storage.api.schema.TableSchema, but could be made available as an extension method.
+[error]    |
+[error]    |The following import might make progress towards fixing the problem:
+[error]    |
+[error]    |  import munit.Clue.generate
+[error]    |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/storage-api/src/test/scala/org/scholarchain/storage/api/LoaderVersionsSpec.scala:33:21 
+[error] 33 |      assertEquals(t.readableRecordVersions, expected(t.id).readable.toVector.sorted, t.id)
+[error]    |                   ^^^^^^^^^^^^^^^^^^^^^^^^
+[error]    |value readableRecordVersions is not a member of org.scholarchain.storage.api.schema.TableSchema, but could be made available as an extension method.
+[error]    |
+[error]    |The following import might make progress towards fixing the problem:
+[error]    |
+[error]    |  import munit.Clue.generate
+[error]    |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/storage-api/src/test/scala/org/scholarchain/storage/api/LoaderVersionsSpec.scala:37:21 
+[error] 37 |      assertEquals(t.recordContract, None, t.id)
+[error]    |                   ^^^^^^^^^^^^^^^^
+[error]    |value recordContract is not a member of org.scholarchain.storage.api.schema.TableSchema, but could be made available as an extension method.
+[error]    |
+[error]    |The following import might make progress towards fixing the problem:
+[error]    |
+[error]    |  import munit.Clue.generate
+[error]    |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/storage-api/src/test/scala/org/scholarchain/storage/api/LoaderVersionsSpec.scala:39:16 
+[error] 39 |      assert(!t.readsRecordVersion(SchemaVersions.ResearcherResolution.current), t.id)
+[error]    |              ^^^^^^^^^^^^^^^^^^^^
+[error]    |value readsRecordVersion is not a member of org.scholarchain.storage.api.schema.TableSchema, but could be made available as an extension method.
+[error]    |
+[error]    |The following import might make progress towards fixing the problem:
+[error]    |
+[error]    |  import munit.Clue.generate
+[error]    |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/storage-api/src/test/scala/org/scholarchain/storage/api/LoaderVersionsSpec.scala:48:21 
+[error] 48 |    assertEquals(res.readableRecordVersions, Vector("researcher-resolution-v1", "researcher-resolution-v2"))
+[error]    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]    |value readableRecordVersions is not a member of org.scholarchain.storage.api.schema.TableSchema, but could be made available as an extension method.
+[error]    |
+[error]    |The following import might make progress towards fixing the problem:
+[error]    |
+[error]    |  import munit.Clue.generate
+[error]    |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/storage-api/src/test/scala/org/scholarchain/storage/api/LoaderVersionsSpec.scala:49:21 
+[error] 49 |    assertEquals(unc.readableRecordVersions, Vector("researcher-uncertainty-v1", "researcher-uncertainty-v2"))
+[error]    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]    |value readableRecordVersions is not a member of org.scholarchain.storage.api.schema.TableSchema, but could be made available as an extension method.
+[error]    |
+[error]    |The following import might make progress towards fixing the problem:
+[error]    |
+[error]    |  import munit.Clue.generate
+[error]    |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/storage-api/src/test/scala/org/scholarchain/storage/api/LoaderVersionsSpec.scala:50:91 
+[error] 50 |    Vector("researcher-resolution-v1", "researcher-resolution-v2").foreach(v => assert(res.readsRecordVersion(v), v))
+[error]    |                                                                                       ^^^^^^^^^^^^^^^^^^^^^^
+[error]    |value readsRecordVersion is not a member of org.scholarchain.storage.api.schema.TableSchema, but could be made available as an extension method.
+[error]    |
+[error]    |The following import might make progress towards fixing the problem:
+[error]    |
+[error]    |  import munit.Clue.generate
+[error]    |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/storage-api/src/test/scala/org/scholarchain/storage/api/LoaderVersionsSpec.scala:51:93 
+[error] 51 |    Vector("researcher-uncertainty-v1", "researcher-uncertainty-v2").foreach(v => assert(unc.readsRecordVersion(v), v))
+[error]    |                                                                                         ^^^^^^^^^^^^^^^^^^^^^^
+[error]    |value readsRecordVersion is not a member of org.scholarchain.storage.api.schema.TableSchema, but could be made available as an extension method.
+[error]    |
+[error]    |The following import might make progress towards fixing the problem:
+[error]    |
+[error]    |  import munit.Clue.generate
+[error]    |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/storage-api/src/test/scala/org/scholarchain/storage/api/LoaderVersionsSpec.scala:60:31 
+[error] 60 |    ).foreach(v => assert(!res.readsRecordVersion(v), String.valueOf(v)))
+[error]    |                           ^^^^^^^^^^^^^^^^^^^^^^
+[error]    |value readsRecordVersion is not a member of org.scholarchain.storage.api.schema.TableSchema, but could be made available as an extension method.
+[error]    |
+[error]    |The following import might make progress towards fixing the problem:
+[error]    |
+[error]    |  import munit.Clue.generate
+[error]    |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/storage-api/src/test/scala/org/scholarchain/storage/api/LoaderVersionsSpec.scala:62:32 
+[error] 62 |      .foreach(v => assert(!unc.readsRecordVersion(v), String.valueOf(v)))
+[error]    |                            ^^^^^^^^^^^^^^^^^^^^^^
+[error]    |value readsRecordVersion is not a member of org.scholarchain.storage.api.schema.TableSchema, but could be made available as an extension method.
+[error]    |
+[error]    |The following import might make progress towards fixing the problem:
+[error]    |
+[error]    |  import munit.Clue.generate
+[error]    |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/storage-api/src/test/scala/org/scholarchain/storage/api/LoaderVersionsSpec.scala:68:39 
+[error] 68 |      c.readable.foreach(v => assert(t.readsRecordVersion(v), s"${t.id} $v"))
+[error]    |                                     ^^^^^^^^^^^^^^^^^^^^
+[error]    |value readsRecordVersion is not a member of org.scholarchain.storage.api.schema.TableSchema, but could be made available as an extension method.
+[error]    |
+[error]    |The following import might make progress towards fixing the problem:
+[error]    |
+[error]    |  import munit.Clue.generate
+[error]    |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/storage-api/src/test/scala/org/scholarchain/storage/api/LoaderVersionsSpec.scala:70:18 
+[error] 70 |        assert(!t.readsRecordVersion(v), s"${t.id} must not read $v")
+[error]    |                ^^^^^^^^^^^^^^^^^^^^
+[error]    |value readsRecordVersion is not a member of org.scholarchain.storage.api.schema.TableSchema, but could be made available as an extension method.
+[error]    |
+[error]    |The following import might make progress towards fixing the problem:
+[error]    |
+[error]    |  import munit.Clue.generate
+[error]    |
+[error] 12 errors found
+[error] (storageApi / Test / compileIncremental) Compilation failed
+[error] Total time: 3 s, completed Nov 16, 2026, 12:09:55 AM
+EXIT=1

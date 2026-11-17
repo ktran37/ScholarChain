@@ -1,0 +1,49 @@
+== pattern: AWS_PROFILE
+modules/core/src/test/scala/org/scholarchain/core/config/ConfigResolverSpec.scala:482:    Seq("HOME", "PATH", "STAGE", "AWS_PROFILE").foreach { name =>
+count=1
+== pattern: \-\-profile
+count=0
+== pattern: scholarchain-readonly
+count=0
+== pattern: software\.amazon
+count=0
+== pattern: amazonaws
+count=0
+== pattern: com\.amazon
+count=0
+== pattern: aws CLI invocation (aws <subcommand>)
+== outbound sockets and HTTP clients in tests/**
+tests/adversarial/src/test/scala/org/scholarchain/adversarial/p11/P11Http.scala:24:    val sock = new Socket()
+tests/adversarial/src/test/scala/org/scholarchain/adversarial/p11/P11Http.scala:26:      sock.connect(new InetSocketAddress("127.0.0.1", port), timeoutMs)
+tests/adversarial/src/test/scala/org/scholarchain/adversarial/p11/P11Http.scala:67:    val sock = new Socket()
+tests/adversarial/src/test/scala/org/scholarchain/adversarial/p11/P11Http.scala:69:      sock.connect(new InetSocketAddress("127.0.0.1", port), 20000)
+== the same in modules/** (main and test)
+modules/services/src/test/scala/org/scholarchain/services/HardeningSpec.scala:66:          .newBuilder(URI.create(s"http://127.0.0.1:$port$path"))
+modules/services/src/test/scala/org/scholarchain/services/HardeningSpec.scala:78:    val so = new Socket()
+modules/services/src/test/scala/org/scholarchain/services/HardeningSpec.scala:79:    so.connect(new InetSocketAddress("127.0.0.1", port), 5000)
+modules/services/src/test/scala/org/scholarchain/services/CapacitySpec.scala:42:        .newBuilder(URI.create(s"http://127.0.0.1:$port$path"))
+modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:4:import java.net.{InetAddress, InetSocketAddress, ServerSocket, Socket, URI}
+modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:161:        .newBuilder(URI.create(s"http://127.0.0.1:$port$path"))
+modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:170:    val so = new Socket()
+modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:172:      so.connect(new InetSocketAddress("127.0.0.1", port), 5000)
+modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:254:    val so = new ServerSocket(0, 1, InetAddress.getLoopbackAddress)
+modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:262:      val so = new ServerSocket()
+modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:263:      try so.bind(new InetSocketAddress(InetAddress.getLoopbackAddress, port), 1)
+modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:281:    val taken = new ServerSocket(0, 1, InetAddress.getLoopbackAddress)
+modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:303:    val taken = new ServerSocket(0, 1, InetAddress.getLoopbackAddress)
+modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:535:            HttpRequest.newBuilder(URI.create(s"http://127.0.0.1:$port/slow")).GET().build(),
+modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:542:        HttpRequest.newBuilder(URI.create(s"http://127.0.0.1:$port/slow")).GET().build(),
+modules/services/src/test/scala/org/scholarchain/services/TestKit.scala:160:    private val client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build()
+modules/services/src/test/scala/org/scholarchain/services/TestKit.scala:171:        .newBuilder(URI.create(s"http://127.0.0.1:$port$path"))
+modules/services/src/main/scala/org/scholarchain/services/http/HttpHost.scala:70:  * selector runs (`ServerSocketChannelImpl` defers the close of a registered channel). Either
+modules/services/src/main/scala/org/scholarchain/services/http/HttpHost.scala:146:      try HttpServer.create(new InetSocketAddress(probeHost.getOrElse(host), p), 16)
+modules/services/src/main/scala/org/scholarchain/services/http/HttpHost.scala:154:    try HttpServer.create(new InetSocketAddress(host, port), 64)
+== hosts named in tests/** connect calls
+       2
+== munit aws tag
+count=0
+== arn:aws literals in the new P11 specs (synthetic marker text only)
+tests/adversarial/src/test/scala/org/scholarchain/adversarial/p11/P11SemanticDetailSpec.scala:38:    s"AccessDenied $Marker arn:aws:sts::123456789012:assumed-role/p11-reader/i-0abc request 51f2"
+tests/adversarial/src/test/scala/org/scholarchain/adversarial/p11/P11SemanticDetailSpec.scala:39:  private val Forbidden = Vector(Marker, "123456789012", "arn:aws")
+tests/adversarial/src/test/scala/org/scholarchain/adversarial/p11/P11ModelHttpSpec.scala:42:    s"AccessDeniedException $Marker arn:aws:iam::123456789012:role/p11-model request 9e1c"
+tests/adversarial/src/test/scala/org/scholarchain/adversarial/p11/P11ModelHttpSpec.scala:51:  private val Forbidden = Vector(Marker, "123456789012", "arn:aws", "AccessDenied")

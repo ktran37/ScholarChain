@@ -1,0 +1,118 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 2 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/core/target/scala-3.3.9/test-classes ...
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/CanonicalLinkUncertaintySpec.scala:26:21 
+[error] 26 |  private val flag = LinkUncertainty(
+[error]    |                     ^^^^^^^^^^^^^^^
+[error]    |                     Not found: LinkUncertainty
+[error]    |
+[error]    | longer explanation available when compiling with `-explain`
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/CanonicalLinkUncertaintySpec.scala:27:4 
+[error] 27 |    LinkUncertaintyReason.CLUSTER_CONTAINS_REJECTED_PAIR,
+[error]    |    ^^^^^^^^^^^^^^^^^^^^^
+[error]    |    Not found: LinkUncertaintyReason
+[error]    |
+[error]    | longer explanation available when compiling with `-explain`
+[error] -- Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/CanonicalLinkUncertaintySpec.scala:43:46 
+[error] 43 |  private val flagged = link.copy(uncertainty = Vector(flag))
+[error]    |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]    |method copy in class CanonicalLink: (linkId: String, task: org.scholarchain.core.ResolutionTask,
+[error]    |  canonicalId: String, memberId: String, sourceQualifiedIds: Vector[String],
+[error]    |  exactIdentifiers: Vector[org.scholarchain.core.ExactIdentifier],
+[error]    |  decisionIds: Vector[String], linkStatus: org.scholarchain.core.LinkStatus,
+[error]    |  policyVersion: String, provenance: org.scholarchain.core.Provenance):
+[error]    |  org.scholarchain.core.CanonicalLink does not have a parameter uncertainty
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/CanonicalLinkUncertaintySpec.scala:79:22 
+[error] 79 |    assertEquals(link.uncertainty, Vector.empty[LinkUncertainty])
+[error]    |                 ^^^^^^^^^^^^^^^^
+[error]    |value uncertainty is not a member of org.scholarchain.core.CanonicalLink, but could be made available as an extension method.
+[error]    |
+[error]    |The following import might make progress towards fixing the problem:
+[error]    |
+[error]    |  import munit.Clue.generate
+[error]    |
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/CanonicalLinkUncertaintySpec.scala:79:48 
+[error] 79 |    assertEquals(link.uncertainty, Vector.empty[LinkUncertainty])
+[error]    |                                                ^^^^^^^^^^^^^^^
+[error]    |                                         Not found: type LinkUncertainty
+[error]    |
+[error]    | longer explanation available when compiling with `-explain`
+[error] -- [E007] Type Mismatch Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/CanonicalLinkUncertaintySpec.scala:80:33 
+[error] 80 |    val plain = ujson.read(okAll(Contracts.write(link)))
+[error]    |                                 ^^^^^^^^^^^^^^^^^^^^^
+[error]    |Found:    Either[Vector[org.scholarchain.core.Violation], String]
+[error]    |Required: Either[Vector[org.scholarchain.core.Violation], ujson.Readable]
+[error]    |
+[error]    |The following import might make progress towards fixing the problem:
+[error]    |
+[error]    |  import munit.Clue.generate
+[error]    |
+[error]    |
+[error]    | longer explanation available when compiling with `-explain`
+[error] -- [E171] Type Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/CanonicalLinkUncertaintySpec.scala:81:16 
+[error] 81 |    assertEquals(plain("uncertainty"), ujson.Arr())
+[error]    |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]    |missing argument for parameter clue of method assertEquals in trait Assertions: (obtained: A, expected: B, clue: => Any)
+[error]    |  (implicit loc: munit.Location, compare: munit.Compare[A, B], diffOptions:
+[error]    |    munit.diff.DiffOptions): Unit
+[error] -- [E172] Type Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/CanonicalLinkUncertaintySpec.scala:83:45 
+[error] 83 |    val json = okAll(Contracts.write(flagged))
+[error]    |                                             ^
+[error]    |No best given instance of type org.scholarchain.core.ScholarPickler.ReadWriter[T] was found for parameter rw of method write in object Contracts.
+[error]    |I found:
+[error]    |
+[error]    |    org.scholarchain.core.ScholarPickler.ReadWriter.join[T](
+[error]    |      /* ambiguous: both value ByteReader in object ScholarPickler and value IntReader in object ScholarPickler match type org.scholarchain.core.ScholarPickler.Reader[T] */
+[error]    |        summon[org.scholarchain.core.ScholarPickler.Reader[T]],
+[error]    |      /* ambiguous: both method JsFalseW in trait JsReadWriters and method JsArrW in trait JsReadWriters match type org.scholarchain.core.ScholarPickler.Writer[T] */
+[error]    |        summon[org.scholarchain.core.ScholarPickler.Writer[T]]
+[error]    |    )
+[error]    |
+[error]    |But both value ByteReader in object ScholarPickler and value IntReader in object ScholarPickler match type org.scholarchain.core.ScholarPickler.Reader[T].
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/CanonicalLinkUncertaintySpec.scala:120:22 
+[error] 120 |    assertEquals(read.uncertainty, Vector.empty[LinkUncertainty])
+[error]     |                 ^^^^^^^^^^^^^^^^
+[error]     |value uncertainty is not a member of org.scholarchain.core.CanonicalLink, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/CanonicalLinkUncertaintySpec.scala:120:48 
+[error] 120 |    assertEquals(read.uncertainty, Vector.empty[LinkUncertainty])
+[error]     |                                                ^^^^^^^^^^^^^^^
+[error]     |                                       Not found: type LinkUncertainty
+[error]     |
+[error]     | longer explanation available when compiling with `-explain`
+[error] -- [E172] Type Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/CanonicalLinkUncertaintySpec.scala:128:45 
+[error] 128 |    val json = okAll(Contracts.write(flagged))
+[error]     |                                             ^
+[error]     |No best given instance of type org.scholarchain.core.ScholarPickler.ReadWriter[T] was found for parameter rw of method write in object Contracts.
+[error]     |I found:
+[error]     |
+[error]     |    org.scholarchain.core.ScholarPickler.ReadWriter.join[T](
+[error]     |      /* ambiguous: both value ByteReader in object ScholarPickler and value IntReader in object ScholarPickler match type org.scholarchain.core.ScholarPickler.Reader[T] */
+[error]     |        summon[org.scholarchain.core.ScholarPickler.Reader[T]],
+[error]     |      /* ambiguous: both method JsFalseW in trait JsReadWriters and method JsArrW in trait JsReadWriters match type org.scholarchain.core.ScholarPickler.Writer[T] */
+[error]     |        summon[org.scholarchain.core.ScholarPickler.Writer[T]]
+[error]     |    )
+[error]     |
+[error]     |But both value ByteReader in object ScholarPickler and value IntReader in object ScholarPickler match type org.scholarchain.core.ScholarPickler.Reader[T].
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/CanonicalLinkUncertaintySpec.scala:225:6 
+[error] 225 |      LinkUncertaintyReason.values.toVector.map(_.toString),
+[error]     |      ^^^^^^^^^^^^^^^^^^^^^
+[error]     |      Not found: LinkUncertaintyReason
+[error]     |
+[error]     | longer explanation available when compiling with `-explain`
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/CanonicalLinkUncertaintySpec.scala:228:4 
+[error] 228 |    LinkUncertaintyReason.values.foreach { r =>
+[error]     |    ^^^^^^^^^^^^^^^^^^^^^
+[error]     |    Not found: LinkUncertaintyReason
+[error]     |
+[error]     | longer explanation available when compiling with `-explain`
+[error] 13 errors found
+[error] (core / Test / compileIncremental) Compilation failed
+[error] Total time: 2 s, completed Nov 15, 2026, 8:35:01 PM

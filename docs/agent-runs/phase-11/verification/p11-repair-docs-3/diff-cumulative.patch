@@ -1,0 +1,1534 @@
+diff --git a/docs/entity-resolution.md b/docs/entity-resolution.md
+index a2dc3eb..370e6e0 100644
+--- a/docs/entity-resolution.md
++++ b/docs/entity-resolution.md
+@@ -5,9 +5,12 @@ yet, so this document states no precision, recall, F1 or accuracy, and nothing h
+ below are run counts, not correctness measures. Every statement cites the file it comes from (paths relative to
+ the repository root).
+ 
+-Versions described (current, checked against the code on 2026-11-07): resolver `er-resolve/9`
+-(`Resolver.CodeVersion`, `run/Resolver.scala:98`), run manifest `resolution-manifest-v2` (`Resolver.ManifestSchema`,
+-`run/Resolver.scala:99`), `id-rules/2`, `norm/1`, `features/1`, policies `researcher-identity-policy/2` and
++Versions described (current, checked against the code on 2026-11-07; the resolver version, the run manifest
++line and the canonical-link schema re-checked against the code on 2026-11-15 for Phase 11): resolver `er-resolve/10`
++(`Resolver.CodeVersion`, `run/Resolver.scala:109`; `er-resolve/9` until Phase 11 repair P11-REPAIR-07, section 6a),
++run manifest `resolution-manifest-v2` (`Resolver.ManifestSchema`, `run/Resolver.scala:110`), canonical link
++`canonical-link-v2` (`SchemaVersions.CanonicalLink`, `core/SchemaVersions.scala` lines 72-73, re-read 2026-11-16; `canonical-link-v1`
++stays readable), `id-rules/2`, `norm/1`, `features/1`, policies `researcher-identity-policy/2` and
+ `work-policy/2`, evaluation `er-evaluation/5` (`EvaluationTool.Version`, `review/Evaluation.scala:52`),
+ `er-candidate-recall/5` (`CandidateRecallTool.Version`, `review/CandidateRecallTool.scala:45`; P5-WO-30 all-source change, module README "Version bumps"),
+ `entity-work-grouped-split/6` (`review/Split.scala` line 64, `SplitDesign.Version`), `labeling-batch/1`, `phase4-intake/2`
+@@ -16,7 +19,9 @@ Versions described (current, checked against the code on 2026-11-07): resolver `
+ (section 10.1). Figures from `er-resolve/3` to `er-resolve/8`, `resolution-manifest-v1`, `er-evaluation/4` and
+ earlier, `er-candidate-recall/4` and earlier, `phase4-intake/1`, and `entity-work-grouped-split/5` (still readable, no longer current) and `entity-work-grouped-split/4` and earlier are
+ marked SUPERSEDED where they are still quoted; do not use them. The run figures in sections 9 and 9b are for
+-`er-resolve/7` unless a sentence says `er-resolve/9`; the `er-resolve/9` replays are in section 11.
++`er-resolve/7` unless a sentence says `er-resolve/9`; the `er-resolve/9` replays are in section 11. No run under the
++current `er-resolve/10` was replayed by `documentation-engineer` (section 6a), so no run figure in this document is an
++`er-resolve/10` figure.
+ 
+ Evidence labels used below:
+ 
+@@ -45,6 +50,13 @@ changes", "Round 15 decisions", "Reviewer name rules", "Round 15 changes"). The
+ `TEST-ONLY` synthetic fixtures generated into temporary directories; it has never run on human labels. **No human
+ label exists, no metric exists, real-model metrics are NOT RUN, and no recall or quality claim is made.**
+ 
++The update of 2026-11-15 (Phase 11 work order P11-REPAIR-DOCS-2, `documentation-engineer`) adds `er-resolve/10`,
++`canonical-link-v2` and the cluster rejected-pair flag (review finding P11-R1-12; section 6a, section 9 outputs, the
++canonical-link contract, section 12). Sources: the code in `modules/core` and `modules/entity-resolution`, the
++module README ("Cluster rejected-pair flag"), `docs/agent-runs/phase-11/agent-reports/p11-repair-04-domain-engineer-report.md`,
++`docs/agent-runs/phase-11/agent-reports/p11-repair-07-entity-resolution-engineer-report.md` and
++`docs/agent-runs/phase-11/run-status.md` ("Human decisions in the repair loop"). No sbt command was run for it.
++
+ ## 1. Purpose and the two separate tasks
+ 
+ Entity resolution decides which records refer to the same real-world entity. There are two tasks, each
+@@ -100,7 +112,7 @@ Human decision 1 of 2026-11-07 (FORBID; `docs/agent-runs/phase-05/human-decision
+ `modules/entity-resolution/README.md`, "Round 15 decisions", decision 1; `resolve/Pipelines.scala` lines 276-285 (the
+ `IdVerdict.AGREE if sameRecordDistinct` branch, `CONFLICT` at line 280, reason at line 283);
+ `cluster/Clusterer.scala` line 268 (hard cannot-link `SAME_SOURCE_RECORD_DIFFERENT_POSITIONS`); `run/Resolver.scala`
+-line 554 (review kind `SAME_RECORD`).
++line 594 (review kind `SAME_RECORD`; line 554 before P11-REPAIR-07).
+ 
+ - Two distinct author positions of ONE source record are different people, even when they share an exact researcher
+   identifier (ORCID, OpenAlex author id or Semantic Scholar author id). An identifier agreement between such a pair is
+@@ -109,7 +121,8 @@ line 554 (review kind `SAME_RECORD`).
+ - Clustering enforces the same rule: two mentions of one source record are a hard cannot-link, so the clusterer keeps
+   them apart and a merge that would join them is refused (section 6, rule (b)).
+ - An exact repeated copy of one author mention is a different case. It is one endpoint pair; a second pair with the
+-  same endpoints is refused at intake as `DUPLICATE_PAIR` (`run/Intake.scala` line 404; `run/Resolver.scala` line 206).
++  same endpoints is refused at intake as `DUPLICATE_PAIR` (`run/Intake.scala` line 404; `run/Resolver.scala` line 217;
++  line 206 before P11-REPAIR-07).
+   **This is de-duplication of a repeated input line. It is NOT the identity rule**: it says nothing about whether two
+   distinct positions are one person, and the identity rule above is not a dedup.
+ - Version: decisions from `er-resolve/9` carry `er-resolve/9` in their `ruleVersion` string (replayed 2026-11-07, see
+@@ -282,8 +295,11 @@ README records these rules as unchanged in `er-resolve/3` to `er-resolve/7`; the
+ pair-level, see sections 2a, 5.1 and 9, and the clusterer was not re-read against them here), "Canonical ID stability
+ policy", "Review decisions of 2026-11-06"; repair report F2, F3, F9, F10, F11.
+ 
+-Resolver code version is `er-resolve/9` (`run/Resolver.scala`, `CodeVersion`, line 98; version history in the module
+-README). `er-resolve/9` was bumped from `er-resolve/8` for the same-record identifier rule (section 2a): the module
++Resolver code version is `er-resolve/10` (`run/Resolver.scala`, `CodeVersion`, line 109; version history in the module
++README). `er-resolve/10` was bumped from `er-resolve/9` in Phase 11 for the cluster rejected-pair flag (section 6a):
++the clusterer and every decision outcome are unchanged, but the link bytes and the manifest counters differ, so the
++run ID and `ruleVersion` differ (`run/Resolver.scala` lines 102-108; the change does not touch `cluster/Clusterer.scala`,
++P11-REPAIR-07 report). The rules in this section therefore apply unchanged under `er-resolve/10`. `er-resolve/9` was bumped from `er-resolve/8` for the same-record identifier rule (section 2a): the module
+ README states that a run made with `er-resolve/8` decides those pairs differently. `er-resolve/8` was bumped from
+ `er-resolve/7` for the `GUARD_<class>` reason code on held in-band cross-script decisions (round 12, module README
+ "Round 12 changes"). `er-resolve/7` was bumped from `er-resolve/6` because persisted bytes and guard behaviour changed (section 5.1);
+@@ -335,6 +351,124 @@ lower-sorting member joins, and every `cl-v1` link ID of the cluster changes wit
+ stable across runs; persist member IDs (mention and source-record work IDs) instead. The link provenance
+ counter `canonicalBasisExternalId` (1/0) and the manifest key `canonicalIdPolicy` say which applies.
+ 
++## 6a. Cluster rejected-pair flag (`er-resolve/10`, Phase 11)
++
++Sources: review finding P11-R1-12 (MINOR, `docs/agent-runs/phase-11/reviews/round-01-p11-wo-03-code-reviewer.md`);
++the human decision in `docs/agent-runs/phase-11/run-status.md`, "Human decisions in the repair loop"; the reports
++`docs/agent-runs/phase-11/agent-reports/p11-repair-04-domain-engineer-report.md` (core contract, PART 2) and
++`docs/agent-runs/phase-11/agent-reports/p11-repair-07-entity-resolution-engineer-report.md` (resolver); the module
++README, "Cluster rejected-pair flag"; and the code cited below (code reading, working tree of 2026-11-15, not run by
++`documentation-engineer`).
++
++**Finding.** A cluster is formed transitively through ACCEPTED decisions. The reviewer's input: A~B ACCEPTED, B~C
++ACCEPTED, A~C REJECTED, all by score. Under `er-resolve/9` A and C ended in one cluster, every member got
++`LinkStatus.LINKED`, and the link records carried no uncertainty; only the review queue signalled it (P11-R1-12).
++
++**Human decision.** For P11-R1-12 the human selected "Flag it (Recommended)": entity-resolution-engineer marks the
++links of a cluster that contains a score-rejected pair as uncertain, without changing clustering; domain-engineer
++adds the core field first (`run-status.md`, "Human decisions in the repair loop", recorded there under 2026-11-16).
++
++**Core contract, `canonical-link-v2` (P11-REPAIR-04, domain-engineer).** `CanonicalLink` gains a last parameter
++`uncertainty: Vector[LinkUncertainty] = Vector.empty` (`core/ResolutionModel.scala` line 467), with
++`LinkUncertainty(reason, decisionIds)` (line 90) and the single reason `LinkUncertaintyReason.CLUSTER_CONTAINS_REJECTED_PAIR`
++(lines 67-76). The schema version is `canonical-link-v2`; `canonical-link-v1` stays readable
++(`core/SchemaVersions.scala` lines 67-73, re-read 2026-11-16, an "additive, read-compatible bump"). The contract rules are in the
++canonical-link contract below (section 9).
++
++**What the resolver does (`er-resolve/10`, P11-REPAIR-07).** `Resolver.rejectedInCluster` (`run/Resolver.scala` lines
++418-432) collects, per cluster, the REJECTED decisions whose two endpoints are in that cluster (distinct, ascending).
++Every LINKED link of such a cluster carries one entry `LinkUncertainty(CLUSTER_CONTAINS_REJECTED_PAIR, <those
++decision IDs>)`, the same entry on every link of the cluster, and those IDs are removed from the link's `decisionIds`
++(lines 668-703). The member's other decisions stay in `decisionIds`, including REJECTED decisions with a member
++outside the cluster. SINGLETON, UNRESOLVED and CONFLICTED links are never flagged (lines 685-687). The run fails if the
++number of flagged links differs from the number of members of flagged clusters (lines 732-736).
++
++**Clustering is unchanged.** The clusterer does not split the cluster and no decision outcome changes; the pair stays a
++`CLUSTER_NEGATIVE_EDGE` review item, as before (`run/Resolver.scala` lines 625-628; P11-REPAIR-07 report AFTER).
++
++**Which decision paths can produce the flag** (P11-REPAIR-07 report "DECISION PATHS"; `run/Resolver.scala` lines
++403-417; module README, "Cluster rejected-pair flag"):
++
++| Path | Flag possible? | Why | Evidence |
++|---|---|---|---|
++| `RI-D1`, `RI-D2`, `RI-D4` (hard rules) | No | They are cannot-links (`HardRejectRules`, `run/Resolver.scala` line 403; `RI-D1` is also a same-record refusal), so their pair never shares a cluster (section 6 (b)) | `RI-D2` case tested ("a hard-rule rejection (RI-D2) is a cannot-link") |
++| `EXACT_IDENTIFIER` | No | It never rejects; an identifier disagreement is `CONFLICT` | code reading |
++| Guarded cross-script pair | No | It is UNRESOLVED, not REJECTED (section 5.1) | code reading |
++| PROBABILISTIC rejection, either task | Yes | score at or below the reject threshold | tested |
++| `LLM_ADJUDICATED` rejection (verdict REJECT), either task | Yes | a model verdict is not a cannot-link | code reading only (report RISKS) |
++| WORK `WK-D2` (unrelated titles, `DETERMINISTIC_BIBLIOGRAPHIC` path) | Yes | `WK-D2` is not in `HardRejectRules` | tested ("WORK: a WK-D2 rejection (not a cannot-link) inside a cluster is flagged too") |
++
++**WK-D2 correction.** The finding and the human's wording speak of a score-rejected pair. Not every in-cluster
++rejection is a score rejection: a WORK `WK-D2` rejection is a deterministic rule rejection and is flagged too, because
++the code flags every REJECTED decision inside a cluster, whatever its path (P11-REPAIR-07 report "Correction to the
++work order's premise"). Whether `WK-D2` should become a WORK cannot-link is left to the human (report MANUAL ACTION
++REQUIRED). The module owner also states that a triangle whose three decisions are all PROBABILISTIC is not expected
++under the current hand-set weights (an accept needs a feature mean of about 0.92 or more, a reject about 0.22 or less);
++this is the owner's reasoning, not a measurement. The tested researcher case is A~B by ORCID, B~C PROBABILISTIC
++ACCEPTED, A~C PROBABILISTIC REJECTED.
++
++**Counters and manifest block.** Per task, in `TaskCounters` (`run/Resolver.scala` lines 44-46) and in the manifest
++`counters` (lines 914-916): `clustersWithRejectedPair`, `linksFlaggedRejectedPair` (equal to the members of those
++clusters) and `rejectedDecisionsInCluster`. The manifest block `linkUncertainty` (lines 1065-1075) holds `reason`,
++`linkSchema` (`SchemaVersions.CanonicalLink.current`, so `canonical-link-v2`), `definition` and `counters`.
++
++**Tests and run evidence (AGENT-RAN; the orchestrator read the logs).** `ClusterRejectedPairFlagSpec`
++(`modules/entity-resolution/src/test/scala/org/scholarchain/entityresolution/ClusterRejectedPairFlagSpec.scala`,
++10 tests; the report says 9, the file and the gate log say 10): before the fix "Failed: Total 54, Failed 9, Errors 0,
++Passed 45" (`docs/agent-runs/phase-11/verification/p11-repair-07/before.log` line 140); in the repair gate the spec
++ran 10 with 0 failed (`gate.log` line 365), entityResolution "Passed: Total 692, Failed 0, Errors 0, Passed 691,
++Skipped 1" (line 1088), sparkAnalytics 88/0 (line 1131), the adversarial subset "Passed: Total 717, Failed 0" (line
++1218) and `GATE_EXIT=0` (line 1220). Core contract tests: `CanonicalLinkUncertaintySpec` 11 tests, 0 failed
++(`docs/agent-runs/phase-11/verification/p11-repair-04/gate.log` line 8). `documentation-engineer` ran no sbt command
++for this section.
++
++**Phase 5 item U2.** The Phase 5 draft `docs/agent-runs/phase-05/drafts/human-actions/PREPARED-unresolved-decisions.md`
++(U2, "Bridge-cluster characterization") recommended "flag the cluster for review, rather than changing the
++clustering"; it was left open at the Phase 5 gate (`run-status.md`, P11-R1-12 decision). The human's Phase 11
++decision implements that recommendation for clusters that contain a REJECTED pair. Limit: U2's quoted state has an
++A-C edge that is "guarded UNRESOLVED", not REJECTED, and the flag counts REJECTED decisions only
++(`rejectedInCluster`, `run/Resolver.scala` line 423), so a cluster whose only in-cluster negative edge is UNRESOLVED
++carries no uncertainty entry. Whether U2 is closed is for the human (P11-REPAIR-07 report, MANUAL ACTION REQUIRED).
++
++**Not done (recorded; historical for the downstream part).** At the time of P11-REPAIR-07 this section said:
++"Nothing downstream reads `uncertainty` yet: Spark treats LINKED as certain, and rag and services do not surface it"
++(sources: P11-REPAIR-04 report "FOR SPARK-ENGINEER"; P11-REPAIR-07 report RISKS). The Spark side was routed as P11-REPAIR-09 (`run-status.md`). That
++statement no longer holds for analytics and rag; see "Carried downstream" below. Older reader binaries refuse v2 records (unknown keys are refused),
++so writer and reader must be deployed together (P11-REPAIR-04 report RISKS). Run IDs change for every input
++resolved under `er-resolve/9`; stored `er-resolve/9`, `canonical-link-v1` fixtures stay readable but are historical
++(P11-REPAIR-07 report RISKS). The `code-reviewer` re-review of P11-R1-12 is the next gate; no review verdict on this
++change is recorded here.
++
++**Carried downstream (Phase 11, after P11-REPAIR-09; added 2026-11-16 under P11-REPAIR-DOCS-3).** P11-REPAIR-09
++reported that Spark ignores the flag. The human then answered "Carry it through (Recommended)": domain-engineer adds
++a field to the analytics resolution contract, and spark-engineer sets it so that flagged merges count as uncertain in
++researcher-resolution and researcher-uncertainty (`docs/agent-runs/phase-11/run-status.md`). Since then:
++
++- **Analytics** (P11-REPAIR-10, domain-engineer; P11-REPAIR-12, spark-engineer).
++  - `researcher-resolution-v2` adds `rejectedPairDecisionIds`. A LINKED node whose links carry
++    `CLUSTER_CONTAINS_REJECTED_PAIR` lists the REJECTED decision IDs there and is `isUncertain`. It keeps the status
++    `LINKED` and is not split.
++  - `researcher-uncertainty-v2` adds three flagged-merge fields and counts flagged coauthors in its shares.
++  - Disclosure 3, the known-limitation advice and `researcher-profile/1` name flagged merges.
++  - Details: `docs/graph-analytics.md`, section 16.
++  - Still open: the Neptune researcher node has no flag column, and a flagged WORK link is still merged like any
++    LINKED WORK link (`docs/agent-runs/phase-11/agent-reports/p11-repair-12-spark-engineer-report.md`, RISKS;
++    `modules/spark/README.md`, "Flagged links").
++- **Storage** (P11-REPAIR-11). The loader accepts both versions of both contracts and stores each line verbatim, so
++  the v2 fields reach the DynamoDB items (`docs/storage.md`, section 6.2).
++- **rag** (P11-REPAIR-13). A flagged merge is an uncertain identity: status factor 0.5.
++  - A question that names a flagged merge abstains with the candidates, the reason and the rejected decision IDs,
++    by the human's "Abstain (Recommended)".
++  - A flagged merge listed in an answer is marked "(identity unresolved)".
++  - Evidence facts carry it as `MergeUncertainty` (`rag-evidence-fact-v4`).
++  - Details: `docs/runtime-agents.md`, section 0.
++- **Services.** Not described here. The services golden examples that pin rag outputs are still to be
++  regenerated by service-engineer
++  (`docs/agent-runs/phase-11/agent-reports/p11-repair-13-rag-engineer-report.md`, BLOCKED-ON OWNER).
++- **Input versions.** None of the recorded runs used `canonical-link-v2` input. The Phase 11 Spark sample run read
++  `canonical-link-v1` links (nothing flagged; 15 LINKED positions not assessed), so a flagged merge downstream is
++  shown on test fixtures only (P11-REPAIR-12 report, VALIDATION RESULTS).
++
+ ## 7. H2: CJK name blocking keys and their limits
+ 
+ Key policy `name-keys-cjk/1`. The pure reference is `.../blocking/CjkNameKeys.scala`; the Hadoop blocking job
+@@ -392,10 +526,10 @@ Run directory `modules/entity-resolution/resolution-output/run-<runId>/` by defa
+ | Path | Content |
+ |---|---|
+ | `decisions/task=T/outcome=O/decisions.jsonl` | core `resolution-decision-v1`, sorted by (leftId, rightId); all 8 task/outcome files always exist |
+-| `links/task=T/canonical-links.jsonl` | core `canonical-link-v1`, one per endpoint |
++| `links/task=T/canonical-links.jsonl` | core `canonical-link-v2` (written since `er-resolve/10`; `canonical-link-v1` files stay readable), one per endpoint; a LINKED link may carry `uncertainty` `CLUSTER_CONTAINS_REJECTED_PAIR` (section 6a) |
+ | `review/resolution-review-queue.jsonl` | `resolution-review-v1` items (unresolved, conflicts, chain conflicts, evidence disagreements, LLM-decided, size-refused); label fields empty |
+ | `invalid/invalid-input.jsonl`, `overflow/overflow-input.jsonl`, `adjudication/adjudications.jsonl` | non-decided input lines with reason codes; LLM calls |
+-| `manifest.json` | versions, policy hashes, input sha256, counters, invariants, output sha256, known limits |
++| `manifest.json` | versions, policy hashes, input sha256, counters, invariants, output sha256, known limits; since `er-resolve/10` the `linkUncertainty` block and three flag counters per task (section 6a) |
+ 
+ Decision fields are defined by `ResolutionDecision` in `ResolutionModel.scala` (`decisionId`, `task`,
+ `leftId < rightId`, `path`, `outcome`, `score`, `thresholds`, `evidence`, `rulesFired`, `reasonCodes`,
+@@ -411,7 +545,10 @@ Exit codes: 0 ok, 1 processing error, 2 usage error. Replay is idempotent: the s
+ give the same run directory and byte-identical files; an existing run directory with different content is
+ never overwritten.
+ 
+-**Current code, `er-resolve/9` (REPLAYED by `documentation-engineer`, 2026-11-07).** `ResolveCli --out-dir <scratch>`
++**`er-resolve/9` (REPLAYED by `documentation-engineer`, 2026-11-07; the current code until Phase 11, SUPERSEDED as the
++current version by `er-resolve/10`, section 6a).** No `er-resolve/10` run of this queue is recorded: the module owner
++states that clustering and every decision outcome are unchanged by `er-resolve/10` (AGENT-RAN, P11-REPAIR-07 report),
++but the run id, link bytes and manifest hash differ and were not replayed. `ResolveCli --out-dir <scratch>`
+ run twice into two fresh scratchpad directories, exit 0 each, `diff -r` of the two output directories identical (15
+ files each). Run `run-d5b096f6e1416874d9a46f7484cbf73f`, manifest
+ `sha256:fa6bcd870218f22d72638c65fb36d6cda377911613e69acc97742e69f4a282fb`, `manifestSchemaVersion`
+@@ -544,7 +681,8 @@ sbt "entityResolution/runMain org.scholarchain.entityresolution.run.ResolveCli \
+ identical, 15 files each):** run `run-26f057f378782be96f244eb8f41b891c`, manifest
+ `sha256:6bd9b743fb1cf6082ff6e5ecbf40eb3c6d6f9dd589a35a8dc45359c33dab9823`; RESEARCHER_IDENTITY input=95 accepted=1
+ rejected=2 unresolved=43 conflict=0 overflow=0 invalid=49; WORK input=38 accepted=0 rejected=0 unresolved=0 conflict=36
+-overflow=0 invalid=2; reviewItems=79.
++overflow=0 invalid=2; reviewItems=79. This was the current version until Phase 11; no fixture run under the current
++`er-resolve/10` is recorded (module README, the HISTORICAL paragraph on the fixture run, says the same).
+ 
+ Result under `er-resolve/7` (not re-run; superseded as the current version): run `run-be0dc2aa21e8e8ea2830a16bb2143d2d`, manifest
+ `sha256:3a912a40829d2e35ceb13ae1fad172838a5ec5a5425a89af54581a54bbdce061`; RESEARCHER_IDENTITY input=95 accepted=1
+@@ -580,7 +718,8 @@ venue name or repository URL (above).
+ ### 9c. Run manifest schema and evidence cap (`er-resolve/9`)
+ 
+ **Run manifest (human decision 4, 2026-11-07).** The run manifest schema is `resolution-manifest-v2`
+-(`run/Resolver.scala` line 99, `ManifestSchema`; written as `manifestSchemaVersion`, line 857). The reader in
++(`run/Resolver.scala` line 110, `ManifestSchema`; written as `manifestSchemaVersion`, line 925; lines 99 and 857
++before P11-REPAIR-07). The reader in
+ `review/Evaluation.scala` (`runManifestShape`, line 156; schema check at lines 174-183), used by `evaluate` and by
+ `candidate-recall --run-dir` (`review/CandidateRecallTool.scala` line 354), accepts v2 only. A `resolution-manifest-v1`
+ run is REFUSED with a message to re-run `resolve`; it is not migrated.
+@@ -605,16 +744,32 @@ default).** There are two different limits. Do not confuse them.
+ 
+ ### Canonical-link contract for Phase 6
+ 
+-`canonical-link-v1` (`ResolutionModel.scala`, `CanonicalLink`): one link per
+-`(task, canonicalId, memberId, policyVersion)`; `linkId` is `StableIds.canonicalLinkId(...)`. Fields:
++`canonical-link-v2` (`ResolutionModel.scala`, `CanonicalLink`, lines 423-468; written since `er-resolve/10`;
++`canonical-link-v1` was the contract through `er-resolve/9` and stays readable, `SchemaVersions.scala` lines 67-73, re-read 2026-11-16):
++one link per `(task, canonicalId, memberId, policyVersion)`; `linkId` is `StableIds.canonicalLinkId(...)` and does not
++depend on `uncertainty`. Fields:
+ `canonicalId` (researcher ID for the researcher task, work ID for the work task), `memberId` (mention ID or
+ work ID), `sourceQualifiedIds` (strictly ascending, at least one), `exactIdentifiers` (raw preserved, only the
+ task's namespace), `decisionIds` (strictly ascending; at least one for `LINKED` and `CONFLICTED`),
+-`linkStatus`, `policyVersion`, `provenance`. Status semantics: `LINKED` (merged by an accepted decision),
++`linkStatus`, `policyVersion`, `provenance`, and (v2, last field) `uncertainty`. Status semantics: `LINKED` (merged by an accepted decision),
+ `SINGLETON` (its own entity), `UNRESOLVED` (kept, not merged or dropped), `CONFLICTED` (an authoritative
+ conflict keeps it out of the merge). Phase 6 must treat `UNRESOLVED` and `CONFLICTED` links as not merged and
+ must not assume a `LINKED` link is human-verified.
+ 
++`uncertainty` rules (Phase 11, P11-REPAIR-04; `ResolutionModel.scala` lines 423-454 and `uncertaintyRules`, lines
++502-550, re-read 2026-11-16; P11-REPAIR-DOCS-2 cited lines 481-529, and P11-REPAIR-10 then added two derived methods to `CanonicalLink`): allowed only on a `LINKED` link; reasons distinct and in `LinkUncertaintyReason` declaration order; each
++entry needs a reason and at least one valid, strictly ascending decision ID; no listed decision may also be in
++`decisionIds` (a rejected pair does not support the link); a `canonical-link-v1` record must not carry an
++uncertainty. On the wire the field is always written, `"uncertainty":[]` when empty, last in the JSON; a null field,
++a null entry, an unknown reason or an unknown key is refused (P11-REPAIR-04 report, PART 2). A v1 record reads with
++`uncertainty` empty, which for v1 means NOT ASSESSED; in a v2 record an empty list means assessed, with no
++uncertainty found (`ResolutionModel.scala` lines 429-432). The only reason today is `CLUSTER_CONTAINS_REJECTED_PAIR`
++(section 6a). A consumer must not treat a `LINKED` link with a non-empty `uncertainty` as certain. At P11-REPAIR-04
++the Spark side still did (P11-REPAIR-04 report "FOR SPARK-ENGINEER"; routed as P11-REPAIR-09,
++`docs/agent-runs/phase-11/run-status.md`). That is historical. Since P11-REPAIR-12, Spark carries the flag into
++`researcher-resolution-v2` and `researcher-uncertainty-v2` for researcher identity links (section 6a, "Carried
++downstream").
++
+ **Phase 6 must build entities from `CanonicalLink`s, never from `ACCEPTED` decisions** (round-2 finding N9;
+ `docs/agent-runs/phase-05/reviews/review-round-2.md`). An `ACCEPTED` pairwise decision can have its two
+ endpoints in DIFFERENT canonical entities: the pair stays `ACCEPTED` while the merge is refused by a hard
+@@ -631,7 +786,8 @@ matches it. What the code does (current tree):
+ 
+ - Every link is built from one view `v` with `memberId = v.id` and `sourceQualifiedIds = Vector(v.sourceQualified)`
+   (`modules/entity-resolution/src/main/scala/org/scholarchain/entityresolution/run/Resolver.scala`, the
+-  `CanonicalLink(` call, lines 643-648). So each link has exactly one `sourceQualifiedIds` entry.
++  `CanonicalLink(` call, lines 696-701; lines 643-648 before P11-REPAIR-07). So each link has exactly one
++  `sourceQualifiedIds` entry.
+ - RESEARCHER_IDENTITY: a mention view's ID is `MentionIds.mentionId(source, recordId, position)`
+   (`model/Views.scala` line 23), which is `StableIds.mentionId(StableIds.workId(source.id, recordId), position - 1)`;
+   its `sourceQualified` is `<source id>:<sourceRecordId>#<position>`, with a one-based position (`Views.scala`
+@@ -1064,11 +1220,19 @@ Limits (from `modules/entity-resolution/README.md`, the WO-03 report and `review
+ - Cross-record bridge (N3, pinned limit; manifest `knownLimits`; `RepairRound2Spec` pins the behaviour): the
+   cannot-link between two positions is keyed on the source record. The same work, different positions, in
+   different source records can join through a cross-work bridge; no work+position cannot-link is enforced
+-  because author positions are not comparable across sources. Work-task `WK-D2` rejects are only
+-  `CLUSTER_NEGATIVE_EDGE` review items. Since round 3 a cluster holding two mentions of one work key at
++  because author positions are not comparable across sources. Work-task `WK-D2` rejects are not cannot-links: they
++  are `CLUSTER_NEGATIVE_EDGE` review items and, since `er-resolve/10` (Phase 11, P11-R1-12), they also flag every
++  LINKED link of the cluster with `CLUSTER_CONTAINS_REJECTED_PAIR`; the cluster is still not split (section 6a). Since round 3 a cluster holding two mentions of one work key at
+   different positions in different source records raises the review reason `CLUSTER_SAME_WORK_MULTI_POSITION`
+   (a review item, not a refusal; the repair record reports none raised on the sample run); the human still
+   acknowledges the limit.
++- Transitive merge across a rejected pair (Phase 11 finding P11-R1-12; human decision "Flag it (Recommended)"): such a
++  cluster is flagged on its LINKED links (`CLUSTER_CONTAINS_REJECTED_PAIR`, `canonical-link-v2`), not split (section
++  6a). Limits: at P11-REPAIR-07, nothing downstream read the flag (Spark, rag, services). That is historical: by the
++  human's "Carry it through (Recommended)", analytics (P11-REPAIR-10, -12) and rag (P11-REPAIR-13) now carry it for
++  researcher identity, and services is not described (section 6a, "Carried downstream"). An in-cluster pair that is UNRESOLVED (for
++  example a guarded cross-script pair, the Phase 5 U2 shape) is not flagged; the `LLM_ADJUDICATED` reject path is
++  covered by code reading only (P11-REPAIR-07 report RISKS).
+ - Latent DOI limit (R4-6): FIXED by `id-rules/2` (section 2). A record carrying one arXiv-preprint DOI plus one
+   publisher DOI is no longer self-inconsistent. Two non-preprint DOIs, or two different preprint DOIs, on one
+   record still are.
+@@ -1131,6 +1295,11 @@ RI-D2 cross-script treatment (section 5); the cross-script guard scope, option (
+ earlier wording SUPERSEDED by that decision); the 60/40 grouped-split design and UNSURE handling (section 10);
+ JSON-lines Phase 4 intake for this phase (section 9b). Nothing in this document is approved.
+ 
++Phase 11 (`docs/agent-runs/phase-11/run-status.md`, "Human decisions in the repair loop"): decided, the transitive
++merge across a score-rejected pair (P11-R1-12) is flagged, not split ("Flag it (Recommended)", section 6a). Open for
++the human (P11-REPAIR-07 report, MANUAL ACTION REQUIRED): whether `WK-D2` should become a WORK cannot-link, and
++whether Phase 5 item U2 is now closed (section 6a, U2 limit).
++
+ Open for the human, not decided by this document (surname policy; section 10.1, reviewer names). The rules refuse these words today, and a real surname or given name equal to one of them would be refused: (a) as the whole value: Na, Bard, Opus, Haiku, Human, Model, Name, System, Test, Auto, Entity, Resolution, Claude, Mistral, Bot, Agent, Tool, Gemini, Copilot (sets: `PlaceholderValues` lines 88-109, `ModelFamilies` lines 117-127, `ToolIdentityTokens` lines 52-81, `RoleWords` lines 242-266, `ProjectWords` line 298); (b) as any whole token of the value: Mock, Dummy, Synthetic, Fixture (`FixtureTokens`, `Labels.scala` line 231; token equality, so `Mockingbird` and `Fixturella` are accepted). Whether these stay refused is a policy decision for the human.
+ 
+ ### Acknowledged limitations of the local evaluation (human decisions, 2026-11-06)
+@@ -1146,7 +1315,10 @@ the known limits above.
+    real gold set; the test-only variant is `private[review]` (Scala visibility, not a build-level separation).
+    (This agrees with the limits list above.)
+ 4. Cross-record bridge review flags (`CLUSTER_SAME_WORK_MULTI_POSITION`, `CLUSTER_CANNOT_LINK:<kind>`,
+-   `CLUSTER_NEGATIVE_EDGE`) are review items, not refusals.
++   `CLUSTER_NEGATIVE_EDGE`) are review items, not refusals. (Phase 11 note, not part of the 2026-11-06
++   acknowledgement; wording from the module README's current item 4: since `er-resolve/10`, P11-R1-12, a
++   `CLUSTER_NEGATIVE_EDGE` cluster is also flagged on its links, `uncertainty` `CLUSTER_CONTAINS_REJECTED_PAIR`,
++   section 6a; it is still not split.)
+ 5. Measured scale limit: 30,000 pairs (60,000 mentions) resolved in 6.2 s on one machine, one run (single measurement quoted from the module README; no raw log file); 100,000
+    pairs, 200,000 items and memory are NOT measured.
+ 6. Phase 6 must consume `CanonicalLink`s (never ACCEPTED decisions: accepted pairs can have endpoints in
+diff --git a/docs/graph-analytics.md b/docs/graph-analytics.md
+index bc1e4b5..392542b 100644
+--- a/docs/graph-analytics.md
++++ b/docs/graph-analytics.md
+@@ -14,6 +14,13 @@ awaiting review round 4.** Written by `documentation-engineer` on 2026-11-11.
+   Values that this document computes from recorded numbers are marked **derived**.
+ - **History.** Older evidence (P6-WO-02 to P6-WO-04, R2, R3, R8, and the round-2 and round-3 gates) is cited
+   only for history, and is labelled as such.
++- **Phase 11 update (finding P11-R1-12; uncommitted working tree).** Phase 11 changed the analytics contracts
++  and Spark code so that a flagged merge (a LINKED researcher whose resolver cluster contains a REJECTED pair)
++  counts as uncertain, and changed the label rule of the pass-through links table. Section 16 describes these
++  changes, written by `documentation-engineer` on 2026-11-16 under work order P11-REPAIR-DOCS-3 (prose only, no
++  sbt). Sections 1 to 15 still describe the Phase 6 R11 tree and run. Where a Phase 11 change makes one of
++  their statements no longer current, the statement is kept as history and points to section 16. This
++  document makes no Phase 11 gate claim.
+ 
+ Tree read: HEAD `3321533f1be6d77ea619df1e6882357c5c7ab836` plus the uncommitted Phase 6 working tree after
+ R11. Spark code is cited by file and symbol, not by line number.
+@@ -35,6 +42,7 @@ R11. Spark code is cited by file and symbol, not by line number.
+ 13. Reproduction
+ 14. Read-only checks replayed by `documentation-engineer`
+ 15. Command replay status
++16. Phase 11 update: flagged merges and the pass-through label (P11-R1-12)
+ 
+ ## 1. Evidence
+ 
+@@ -160,6 +168,12 @@ as the statistics. It counts the coauthors and the edge weight whose other endpo
+ `UNRESOLVED` or `CONFLICT`, and the share of `C_r` and `W_r` that rests on them. A share is `None` when its
+ denominator is 0.
+ 
++**Phase 11 (P11-R1-12): `researcher-uncertainty-v2`.** The paragraph above describes `researcher-uncertainty-v1`
++(the R11 run), and is kept as history. v1 stays readable. v2 adds three last fields,
++`researcherFlaggedMerge`, `flaggedLinkedCoauthorCount` and `flaggedLinkedEdgeWeight`, which are present together
++or absent together. v2 also counts flagged-merge coauthors in both shares. Job 3 sets the new fields. The
++presence rule, the v2 share formula and the new job 3 counters are in section 16.3 and 16.4.
++
+ **Job 3 invariants:**
+ 
+ - every edge endpoint has a publication in the window;
+@@ -181,6 +195,12 @@ finding 2, human decision option (b)). Spark does not recluster, re-score or re-
+ | `UNRESOLVED` | `UNRESOLVED` link | as above | never |
+ | `CONFLICT` | `CONFLICTED` link | as above | never |
+ 
++**Phase 11 (P11-R1-12): `researcher-resolution-v2`.** The four statuses and the table above are unchanged;
++v1 stays readable. v2 adds a last field, `rejectedPairDecisionIds`. On a LINKED node it holds the REJECTED
++decision IDs of a flagged merge. A flagged merge keeps the status `LINKED` and is not split. A consumer must
++therefore use `ResearcherResolution.isUncertain` (a non-LINKED status, or a flagged merge), not the status
++alone. See section 16.3 for the field's three states and section 16.4 for how job 1 sets it.
++
+ **Unusable links and rejected mappings keep the position.** In each case below, the position stays its own
+ provisional UNLINKED singleton (`MentionState.unlinked`). It keeps its AUTHORED row and its pairs with
+ other positions, and an INTEGRITY drop row (record kind `identity-link`) names the problem. For a rejected
+@@ -458,6 +478,13 @@ calls no model").
+ The exact text patterns are in the module README, "Job 10". Known wording defect: `collaboration-path/1`
+ says "1 joint publications" when the count is one. Fixing it needs `collaboration-path/2`.
+ 
++**Phase 11 (P11-R1-12): the `RESEARCHER_PROFILE` row.** `researcher-profile/1` now also reads the
++researcher's `ResearcherResolution.uncertaintyReasons` (job 10 left-joins them). For a flagged merge only, it
++renders the optional clause `, flagged merge CLUSTER_CONTAINS_REJECTED_PAIR` after the status, so the text
++reads `(LINKED, flagged merge CLUSTER_CONTAINS_REJECTED_PAIR)` and never a bare `(LINKED)`. It also adds the fact
++`mergeUncertainty` (origin `ResearcherResolution.rejectedPairDecisionIds`). Every other profile text is
++unchanged, so the template stays at version 1 (section 16.4).
++
+ ## 7. Export, pass-through tables, load manifest and run manifest (job 11)
+ 
+ ### 7.1 Parquet export (29 tables)
+@@ -521,6 +548,12 @@ outputs, unchanged". They are JSON lines, partitioned by `task`, and listed in r
+ | `resolution-conflict-decisions` | every CONFLICT decision file, both tasks | `resolution-decision-v1` | 5 / 5; 25 / 25 (30 records) |
+ | `resolution-non-linked-links` | the non-blank lines with `linkStatus != LINKED` of each links file | `canonical-link-v1` | 464 / 57; 130 / 18 (75 records) |
+ 
++**Phase 11 (P11-REPAIR-09): the label of `resolution-non-linked-links`.** The `canonical-link-v1` in the table
++above is the R11 label. It is history and still the label for those resolver files. Since `canonical-link-v2`
++became core's current version (P11-REPAIR-04), this table's label is the version of the records it copies,
++not the reader's current version. Copied records of two versions refuse the run. The rule and its counters
++are in section 16.2.
++
+ `documentation-engineer` checked the R11 copies against the resolver files at the byte level (section 14.4):
+ 
+ - each of the 4 decision copies has the sha256 of its resolver file;
+@@ -921,7 +954,9 @@ disclosed.
+    | HELD_OUT / WORK | 0 (0/5) | 0.6 (3/5) |
+ 
+ 3. **Inherited uncertainty, in both directions** (`inheritedUncertainty`, verbatim; repair R11 for round-3
+-   finding 1): "Graph metrics inherit the uncertainty of entity resolution in BOTH directions. UNLINKED,
++   finding 1). **Historical: this is the R11 run's text.** Since P11-REPAIR-12 the code writes a longer
++   text. It names flagged merges and counts their LINKED positions as uncertain. Section 16.4 quotes it from
++   the Phase 11 sample run. The R11 text: "Graph metrics inherit the uncertainty of entity resolution in BOTH directions. UNLINKED,
+    UNRESOLVED and CONFLICT positions stay unmerged singleton nodes, so one person can appear as several nodes:
+    that person's own C_r, W_r, components, communities, paths, bridges and coreness can be split or
+    understated, AND each coauthor of that person sees several coauthor nodes for one person, which OVERSTATES
+@@ -1059,7 +1094,9 @@ disclosed.
+ - [6] "Distance estimates: 0 of 48 component estimate(s) come from a sample of sources (distanceSampleSize)
+   and have no confidence interval."
+ - [7] "AuthorshipRecord.resolutionConfidence and CanonicalResearcher.identityConfidence are 0.0: the resolver
+-  produces no calibrated confidence; use ResearcherResolution.status."
++  produces no calibrated confidence; use ResearcherResolution.status." (Historical, the R11 text. Since
++  P11-REPAIR-12 the advice ends "use ResearcherResolution.isUncertain / rejectedPairDecisionIds (the status
++  alone shows a flagged merge as LINKED)."; section 16.4.)
+ - [8] "The configured windows do not overlap; a work counts in at most one window."
+ 
+ Repair R3 notes that the twin detection counts only direct WORK CONFLICT decisions. Twins that no direct
+@@ -1293,3 +1330,298 @@ Output: `RESEARCHER_IDENTITY` is `researcher-identity-policy/2`, `UNCALIBRATED`,
+   `_table-digests.json` equalled P6-WO-04 run 1 on all 29 tables once `contentHash` was ignored. TableDump
+   was also replayed on that run (logs: `verification/p6-wo-08-replay-localrun.log`,
+   `verification/p6-wo-08-replay-tabledump.log`). That tree is superseded.
++
++## 16. Phase 11 update: flagged merges and the pass-through label (P11-R1-12)
++
++Written by `documentation-engineer` on 2026-11-16 under work order P11-REPAIR-DOCS-3 (prose only, no sbt). It
++describes the uncommitted Phase 11 working tree. No Phase 11 gate claim is made: the code review and the human
++gate decide.
++
++**Sources.** All paths are relative to `docs/agent-runs/phase-11/`.
++
++- The run status: [`run-status.md`](agent-runs/phase-11/run-status.md), including the human decisions.
++- The orchestrator-saved agent reports:
++  - [P11-REPAIR-09](agent-runs/phase-11/agent-reports/p11-repair-09-spark-engineer-report.md), spark-engineer;
++  - [P11-REPAIR-10](agent-runs/phase-11/agent-reports/p11-repair-10-domain-engineer-report.md), domain-engineer;
++  - [P11-REPAIR-12](agent-runs/phase-11/agent-reports/p11-repair-12-spark-engineer-report.md), spark-engineer.
++- Their evidence folders `verification/p11-repair-09/`, `verification/p11-repair-10/` and
++  `verification/p11-repair-12/`.
++- The module README, [`modules/spark/README.md`](../modules/spark/README.md), section "Flagged merges".
++- The code, re-read by `documentation-engineer` on 2026-11-16:
++  - core `AnalyticsModel.scala` (`ResearcherResolution`, `ResearcherUncertainty`) and `SchemaVersions.scala`;
++  - Spark `RunOutputs.scala` (`inheritedUncertainty`, `knownLimitations`, `PassThroughTables`);
++  - Spark `jobs/CanonicalTablesJob.scala`, `jobs/CollaborationStatsJob.scala` and
++    `jobs/SemanticSummariesJob.scala` (`researcherProfile`).
++
++As in the rest of this document, Spark code is cited by file and symbol.
++
++**Labels.** Test totals come from the agents' logs, read by `documentation-engineer`. Claims that rest only
++on an agent report are marked **AGENT-RAN**.
++
++### 16.1 Human decisions
++
++From [`run-status.md`](agent-runs/phase-11/run-status.md). Each answer is the human's selected button label,
++verbatim.
++
++- **P11-R1-12** (a transitive merge across a score-rejected pair): "Flag it (Recommended)".
++  - entity-resolution-engineer marks the links in such a cluster as uncertain, without changing the
++    clustering.
++  - The resolver side is in [`entity-resolution.md`](entity-resolution.md), section 6a: `er-resolve/10` and
++    `canonical-link-v2`, reason `CLUSTER_CONTAINS_REJECTED_PAIR`.
++- **After P11-REPAIR-09 reported that Spark ignores the flag**: "Carry it through (Recommended)".
++  - domain-engineer adds a field to the analytics resolution contract (P11-REPAIR-10).
++  - spark-engineer then sets it, so that flagged merges count as uncertain in researcher-resolution and
++    researcher-uncertainty (P11-REPAIR-12).
++
++The rag side of the same decision is in [`runtime-agents.md`](runtime-agents.md), section 0. That includes
++the human's "Abstain (Recommended)" for a question that names a flagged merge.
++
++### 16.2 Pass-through label of `resolution-non-linked-links` (P11-REPAIR-09)
++
++**Before.** The table was always labelled `SchemaVersions.CanonicalLink.current`, which is
++`canonical-link-v2` after P11-REPAIR-04. That held even when the table was a byte copy of v1 records. On the
++`real-minimized` fixture (resolver run `run-0109b636da94fba846cb97d3dc893c64`, 31 link lines, all v1, 13 not
++LINKED), both manifests said `canonical-link-v2` (P11-REPAIR-09 report, BEFORE).
++
++**After** (`PassThroughTables.linkLabel` and `labelOf`; the object comment of `PassThroughTables`). A byte copy
++keeps each record's own `provenance.schemaVersion`. The table's label is therefore picked in this order:
++
++1. the one version that every copied (non-LINKED, valid) link carries;
++2. if no link is copied, the one version of every valid link record in the two link files;
++3. if there is no link record at all, the current version.
++
++If the deciding set holds two versions, the run is refused with an `InputException`. The refusal comes before
++the preflight and before any write; the table is not split. The decision tables keep `resolution-decision-v1`,
++their only readable version.
++
++**Counters and result.**
++
++- New counters (job `export`): `passThrough/resolution-non-linked-links/copiedSchemaVersion/<v>` and
++  `.../inputSchemaVersion/<v>`.
++- The `real-minimized` fixture is now labelled `canonical-link-v1` in both manifests: 13 copied v1, 31 input
++  v1 (P11-REPAIR-09 report, AFTER).
++
++**Tests.** `RepairP11R09Spec` has 5 tests.
++
++- Before the fix: "Failed: Total 5, Failed 4, Errors 0, Passed 1" (`verification/p11-repair-09/before.log`,
++  line 54).
++- After the fix: "Passed: Total 5, Failed 0" (`after-spec.log`, line 18).
++- In the gate: sparkAnalytics 93/0 (`gate.log`, line 51) and `GATE_EXIT=0` (line 169).
++
++### 16.3 Core contracts (P11-REPAIR-10)
++
++Both are additive, read-compatible bumps (`SchemaVersions.ResearcherResolution` and
++`SchemaVersions.ResearcherUncertainty`). Each has v2 as its current version and reads both v1 and v2. A v1
++record reads the new fields as absent ("not assessed"). A v1 record that carries them is refused. Both
++contracts stay outside `SchemaVersions.all`, so Hadoop run IDs do not change (P11-REPAIR-10 report, VALIDATION
++RESULTS).
++
++**`researcher-resolution-v2`** adds a last field, `rejectedPairDecisionIds: Option[Vector[String]]`. It has
++three states (`ResearcherResolution` scaladoc):
++
++| Value | Meaning |
++|---|---|
++| `None` | Not assessed. Required on every non-LINKED node. On a LINKED node it means that the node's canonical links were `canonical-link-v1`. |
++| `Some(empty)` | A LINKED node, assessed and certain. |
++| `Some(ids)` | A LINKED node that is a flagged merge. `ids` are the REJECTED decisions between members of its cluster: valid, strictly ascending, and none of them in `decisionIds`. |
++
++**The producer's rule** for a LINKED node is `ResearcherResolution.rejectedPairDecisionIdsOf`, applied to the
++node's links:
++
++- `Some(the union of the flagged decision IDs)` if any link is flagged;
++- `Some(empty)` if every link is `canonical-link-v2`;
++- otherwise `None`.
++
++**Derived methods** (none of them serialized):
++
++- `mergeUncertaintyAssessed`;
++- `uncertaintyReasons`, which is `CLUSTER_CONTAINS_REJECTED_PAIR` for a flagged LINKED node;
++- `isFlaggedMerge`;
++- `isUncertain`, which is true for a non-LINKED status or a flagged merge.
++
++`ResearcherResolutionStatus.isUncertain` is still a test of the status alone. The enum and its wire values are
++unchanged, so a flagged merge is still `LINKED`.
++
++**`researcher-uncertainty-v2`** adds three last fields:
++
++- `researcherFlaggedMerge: Option[Boolean]`;
++- `flaggedLinkedCoauthorCount: Option[Long]`;
++- `flaggedLinkedEdgeWeight: Option[Long]`.
++
++The rules (`ResearcherUncertainty` scaladoc):
++
++- **Presence.** The three fields are present together or absent together. They are present exactly when the
++  researcher's own `ResearcherResolution` (if LINKED) and that of every LINKED coauthor in the window have
++  `mergeUncertaintyAssessed`. Non-LINKED nodes do not affect this. A partial set is refused.
++- **Uncertain kinds.** There are four: unlinked, unresolved, conflict and flagged. They are disjoint, because
++  flagged coauthors are LINKED. `uncertainCoauthorCount` and `uncertainEdgeWeight` sum all four; an absent
++  flagged count is taken as 0.
++- **Shares (v2).** `uncertainCoauthorShare = uncertainCoauthorCount / C_r` and `uncertainWeightShare =
++  uncertainEdgeWeight / W_r`. A share is `None` when its denominator is 0. When the three fields are absent,
++  this is the v1 formula. The validator rejects the v1 formula when the flagged count is above 0
++  (P11-REPAIR-10 report, contract D).
++- **The researcher itself.** `researcherIsUncertain` is true for a non-LINKED status or the researcher's own
++  flagged merge.
++
++`CollaborationStatsRecord` (`collaboration-stats-v1`) is unchanged: its status stays `LINKED`.
++
++**Tests.** `FlaggedMergeContractSpec` has 23 tests.
++
++- Before the fix: "71 errors found" (`verification/p11-repair-10/before.log`, line 685), a compile failure on
++  the missing API.
++- After the fix: 23 total, 0 failed (`gate.log`, line 90).
++- In the gate: core 933/0 (line 112) and `GATE_EXIT=0` (line 1642).
++
++### 16.4 Spark adoption (P11-REPAIR-12)
++
++**What stays the same.** A flagged merge stays merged: the status is `LINKED`, the node is not split, and the
++loader edges are kept. What changes is that it is no longer presented as certain (module README, "Flagged
++merges").
++
++**Job 1 (`CanonicalTablesJob`).**
++
++- `MentionState` keeps the flag of the LINKED link that each position is merged through
++  (`linkUncertaintyAssessed`, `linkRejectedPairDecisionIds`).
++- Every demotion through `MentionState.unlinked` clears it: link issues, F1 and `NODE_ID_COLLISION`.
++- A non-LINKED node gets `None`. A LINKED node gets `MentionState.mergeUncertaintyOf`, which applies the core
++  rule above.
++
++**New job 1 invariant:** "non-LINKED node carries no merge assessment (rejectedPairDecisionIds absent)".
++
++**Job 3 (`CollaborationStatsJob`).**
++
++- `NodeUncertainty(status, flaggedMerge, assessed)` replaces the plain status in both joins.
++- A flagged LINKED coauthor now counts as flagged, not as certain: `DegreeAggregate` gains `flagged` and
++  `assessed`.
++- The three v2 fields follow the presence rule.
++- The shares come from the record's `uncertainCoauthorCount` and `uncertainEdgeWeight`. They are unchanged
++  when the flagged count is 0.
++
++**Counters.** All are recorded even when 0.
++
++| Job | Counter | Meaning |
++|---|---|---|
++| `canonical-tables` | `nodes/LINKED/CLUSTER_CONTAINS_REJECTED_PAIR`, `positions/LINKED/CLUSTER_CONTAINS_REJECTED_PAIR` | flagged merges. A position counts by its node's record. |
++| `canonical-tables` | `nodes/LINKED/mergeUncertaintyNotAssessed`, `positions/LINKED/mergeUncertaintyNotAssessed` | LINKED nodes on `canonical-link-v1` links |
++| `collaboration-stats` | `flaggedCoauthorRows/<window>`, `mergeUncertaintyNotAssessedRows/<window>` | rows with a flagged-merge coauthor; rows that were not assessed |
++| `collaboration-stats` | `uncertainCoauthorRows/<window>` (existing) | now also counts flagged-merge coauthors. The R11 values in section 10 predate this. |
++
++The `canonical-tables` counters are subsets of `nodes/LINKED` and `positions/LINKED`.
++
++**Disclosure 3** (`inheritedUncertainty`). It now counts the flagged LINKED positions as uncertain. It names
++the LINKED positions on `canonical-link-v1` links as not assessed; that sentence appears only when their
++count is above 0. The Phase 11 sample run (below) wrote this text, verbatim from its run manifest:
++
++> "Graph metrics inherit the uncertainty of entity resolution in BOTH directions. UNLINKED, UNRESOLVED and
++> CONFLICT positions stay unmerged singleton nodes, so one person can appear as several nodes: that person's
++> own C_r, W_r, components, communities, paths, bridges and coreness can be split or understated, AND each
++> coauthor of that person sees several coauthor nodes for one person, which OVERSTATES the coauthor's C_r and
++> W_r (and can add edges and paths between nodes of one person). A flagged merge (a LINKED node whose resolver
++> cluster contains a REJECTED pair, CLUSTER_CONTAINS_REJECTED_PAIR; ResearcherResolution.isFlaggedMerge, its
++> REJECTED decisions in rejectedPairDecisionIds) is kept merged, so one node can be two or more people: its
++> own C_r, W_r and structural metrics can be OVERSTATED, and it can join coauthors of different people. In
++> this run 10 of 25 graph positions are uncertain: 10 are not LINKED (UNLINKED 3, UNRESOLVED 7, CONFLICT 0)
++> and 0 are LINKED positions of flagged merges (CLUSTER_CONTAINS_REJECTED_PAIR). 15 LINKED position(s) rest
++> on canonical-link-v1 links, which were not assessed for flagged merges
++> (ResearcherResolution.rejectedPairDecisionIds absent); they are counted as LINKED and may include flagged
++> merges. Rejected mappings: 0 position(s) had their identity mapping rejected because it put two positions
++> of one record on one researcher (F1, INTEGRITY/SAME_RECORD_POSITIONS_ONE_RESEARCHER) and 0 because their
++> canonical ID equals a singleton's node ID (INTEGRITY/NODE_ID_COLLISION); they stay separate UNLINKED
++> singletons, so the record's other authors count them as separate coauthors (an OVERSTATED C_r and W_r for
++> those coauthors), and 0 mutual pair(s) between positions that would be one researcher were dropped and
++> counted as POLICY/RESOLUTION_SELF_PAIR, never kept as edges. The researcher-uncertainty table states, per
++> researcher and window, the share of C_r and W_r resting on such coauthors (non-LINKED coauthors and, where
++> assessed, flagged-merge coauthors; researcherFlaggedMerge marks the researcher's own flag)."
++
++**Known limitation [7]**, verbatim from the same manifest: "AuthorshipRecord.resolutionConfidence and
++CanonicalResearcher.identityConfidence are 0.0: the resolver produces no calibrated confidence; use
++ResearcherResolution.isUncertain / rejectedPairDecisionIds (the status alone shows a flagged merge as
++LINKED)." That manifest has 10 `knownLimitations` entries; this document does not describe the tenth.
++
++**`researcher-profile/1`.** A flagged merge renders as `Researcher {name} (LINKED, flagged merge
++CLUSTER_CONTAINS_REJECTED_PAIR) in window ...`, with the fact `mergeUncertainty` (section 6). The template
++version stays 1. That is spark-engineer's assumption 2. Whether this wording change needs
++`researcher-profile/2` is "the human's or reviewer's call" (P11-REPAIR-12 report, ASSUMPTIONS).
++
++**Still open** (P11-REPAIR-12 report, RISKS; module README, "Flagged links"):
++
++- the Neptune researcher node has no status or flag column;
++- a flagged WORK link merges its record like any LINKED WORK link, because the contract covers researcher
++  identity only;
++- LINKED links and REJECTED decisions are still not passed through, so neither pass-through table carries
++  the flag.
++
++### 16.5 Evidence
++
++**Tests** (`RepairP11R12Spec`, 8 tests).
++
++- Before the fix: "Failed: Total 7, Failed 6, Errors 0, Passed 1" (`verification/p11-repair-12/before.log`,
++  line 275). The 8th test was added after the fix, because it uses the new API.
++- After the fix: "Passed: Total 13, Failed 0" (`after-spec.log`, line 27), for this spec and the
++  P11-REPAIR-09 spec.
++- Gate, from `gate.log`:
++
++  | Suite | Result | Line |
++  |---|---|---|
++  | sparkAnalytics | 101/0 | 51 |
++  | storage | 187/0 | 128 |
++  | rag | 279/0 | 309 |
++  | adversarial subset (spark, storage, P11GraphSpec, runtime) | 249/0 | 891 |
++  | gate exit | `GATE_EXIT=0` | 893 |
++
++- spark-engineer's background `sbt check`, on the tree before P11-REPAIR-13: adversarial "Failed: Total 1248,
++  Failed 2" (P11-15c and P11-21j, test-engineer's observation tests) and `CHECK_EXIT=1`
++  (`sbt-check-background.log`, lines 2415 and 2421). Per [`run-status.md`](agent-runs/phase-11/run-status.md),
++  every other module had 0 failed.
++
++**The flagged fixture** (AGENT-RAN, P11-REPAIR-12 report, VALIDATION RESULTS; `RepairP11R12Spec`).
++
++- Setup: window 2000-2005 with three works, w1 (A, B), w2 (A, s:Z) and w3 (B, C). A's links cite Z's REJECTED
++  decision.
++- Resolution: A is `Some([rd])` and `isUncertain`. B and C are `Some([])`. Z is `None`.
++- Uncertainty rows:
++  - B has 1 flagged coauthor and share 0.5/0.5, where the v1 formula gives 0;
++  - Z has share 1/1, where the v1 formula gives 0;
++  - A has `researcherFlaggedMerge = true`.
++- Disclosure 3 reads "3 of 6 graph positions are uncertain".
++- A's profile is not a bare "(LINKED)". B's still is.
++
++**The Phase 11 sample run** (AGENT-RAN for the counts; P11-REPAIR-12 report, VALIDATION RESULTS).
++
++- Command: `sparkAnalytics/Test/runMain org.scholarchain.spark.LocalRun`, run by spark-engineer.
++- Inputs: the committed `real-minimized` fixture, with Hadoop run `run-b0a79192d40ed5333bdd078e11be8650` and
++  resolver run `run-0109b636da94fba846cb97d3dc893c64` (`canonical-link-v1`).
++- Log: `verification/p11-repair-12/sample-run.log`. It ends `[success]` and `EXIT=0`, and line 10 names the
++  output, `target/p11-repair-12/sample-run/run-a9cf28620da5709bd2956512a0d86280`.
++- Records: `researcher-resolution-v2` 19 and `researcher-uncertainty-v2` 19.
++- Counters: positions/LINKED 15, not assessed 15, flagged 0; invariantFailures 0.
++
++This is not the 86-work R11 sample. Its input links are v1, so nothing in it is flagged. No Spark run on
++`er-resolve/10` (`canonical-link-v2`) resolver output is recorded, so a flagged merge is shown on test
++fixtures only. The run directory is build output under `target/`, not committed. The quotes in section 16.4
++were read from its `_run-manifest.json` (sha256
++`4548bef9ef5ddf66a0cd9e1bc1247dfe7848dbecdb8ad2a2ecfbbd57b9e78840` when read on 2026-11-16).
++
++### 16.6 Read-only replay (`documentation-engineer`, 2026-11-16)
++
++Run from the repository root. The manifest exists only while `target/` is kept.
++
++```sh
++M=target/p11-repair-12/sample-run/run-a9cf28620da5709bd2956512a0d86280/_run-manifest.json
++shasum -a 256 "$M" | cut -c1-64
++# 4548bef9ef5ddf66a0cd9e1bc1247dfe7848dbecdb8ad2a2ecfbbd57b9e78840
++jq -r '.disclosures.inheritedUncertainty' "$M" | grep -o 'In this run [0-9]* of [0-9]* graph positions are uncertain'
++# In this run 10 of 25 graph positions are uncertain
++jq -r '.knownLimitations[7]' "$M" | grep -o 'use ResearcherResolution.isUncertain / rejectedPairDecisionIds'
++# use ResearcherResolution.isUncertain / rejectedPairDecisionIds
++jq '.knownLimitations | length' "$M"
++# 10
++jq '.invariantFailures | length' "$M"
++# 0
++grep -c 'carries no merge assessment' modules/spark/src/main/scala/org/scholarchain/spark/jobs/CanonicalTablesJob.scala
++# 1
++```
++
++One further read was blocked. A `jq` call over the manifest's job counters that used `.key` was refused by
++the guard ("command references secret material: .key"), as in P11-REPAIR-12. That path was not retried, and
++the counter values above come from the P11-REPAIR-12 report.
+diff --git a/docs/runtime-agents.md b/docs/runtime-agents.md
+index ab8e12b..22d66d6 100644
+--- a/docs/runtime-agents.md
++++ b/docs/runtime-agents.md
+@@ -28,7 +28,8 @@ document ([run-status] "Scope applied": "Only one agent runs sbt at a time").
+   and "write", "wrote", "written" in the question vocabulary; `rag-question-coverage/9`, `rag-workflow/10`)
+   ([rep19]; section 7.4), and the adversarial tests after repair 20 (test-engineer: the R06-0 pin, its own R20-1
+   to R20-6 cases, and one shared refusal check `P9Kit.PersonRefusal` for R14, R16, R18 and R20) ([rep20];
+-  [p9r20spec]; section 1.1).
++  [p9r20spec]; section 1.1). Phase 11 repair 13 changed the rag code, prompts and schemas after this state
++  (section 0).
+ - **Gate run of record: repair 20.** test-engineer's full `sbt check` of the current tree ends
+   `SBT_CHECK_EXIT=0`: rag 267, adversarial 1176, meta-build `VersionLedgerSpec` 93, "Recorded passing gate" once
+   ([v20]; [rep20] header and TEST RESULTS; section 1.1). The previous passing full check is repair 18 ([v18];
+@@ -52,6 +53,15 @@ document ([run-status] "Scope applied": "Only one agent runs sbt at a time").
+   after code review round 6").
+ - **Nothing here runs on AWS.** Every result is over in-memory fakes with the deterministic local model
+   (section 5). There is no Bedrock, Neptune or S3 Vectors call (section 2).
++- **Phase 11 update (P11-REPAIR-13, finding P11-R1-12; uncommitted working tree).** rag now treats a flagged
++  merge as an uncertain identity. A flagged merge is a `researcher-resolution-v2` LINKED record whose merge
++  spans a pair the entity resolver rejected. Several versions moved with this change: `rag-workflow/11`,
++  `rag-identity-resolution/3`, `rag-ranking/3`, `rag-claim-render/4`, `rag-claim-verifier/6`,
++  `rag-evidence-fact-v4`, `rag-synthesis-input-v4` and `rag-synthesis-prompt-v7`. Section 0 describes the
++  change. It was written by `documentation-engineer` on 2026-11-16 under work order P11-REPAIR-DOCS-3 (prose
++  only, no sbt). Sections 1 to 20 still describe the Phase 9 state. Where a Phase 11 change makes one of their
++  statements no longer current, the statement is kept as history and points to section 0. This document
++  makes no Phase 11 gate claim.
+ 
+ Related documents: [`graph-analytics.md`](graph-analytics.md) (the Spark metrics, paths, communities and bridges
+ the runtime reads), [`storage.md`](storage.md) (the tables, indexes and the read contract, section 5.5) and
+@@ -98,6 +108,7 @@ the runtime reads), [`storage.md`](storage.md) (the tables, indexes and the read
+ 
+ ## Contents
+ 
++0. Phase 11 update: flagged merges are uncertain identities (P11-REPAIR-13)
+ 1. Evidence
+ 2. Scope and human decisions
+ 3. Entry point and ports
+@@ -119,6 +130,224 @@ the runtime reads), [`storage.md`](storage.md) (the tables, indexes and the read
+ 19. Not measured
+ 20. Read-only checks replayed by `documentation-engineer`
+ 
++## 0. Phase 11 update: flagged merges are uncertain identities (P11-REPAIR-13)
++
++Written by `documentation-engineer` on 2026-11-16 under work order P11-REPAIR-DOCS-3 (prose only, no sbt).
++
++**Scope.** This section covers rag-engineer's P11-REPAIR-13 only ([p11rep13]). It does not describe the
++earlier Phase 11 rag repair P11-REPAIR-01 ([p11rep01]: `rag-model-failure/1` and `chunking-v2`; for the latter
++see [`embeddings.md`](embeddings.md)). Line numbers refer to the uncommitted Phase 11 tree, read on 2026-11-16.
++
++**Sources.**
++
++- the Phase 11 run status ([p11rs]) and the rag-engineer report ([p11rep13]);
++- the P11-REPAIR-13 logs [p11b13], [p11g13] and [p11ga13];
++- the code: [resolver], [facts], [render], [cv], [wf], [settings] and [prompts];
++- the files [psyn7], [ef4] and [si4].
++
++### 0.1 Human decisions
++
++From [p11rs]. Each answer is the human's selected button label, verbatim.
++
++- **P11-R1-12** (a transitive merge across a score-rejected pair): "Flag it (Recommended)".
++  - The resolver flags the LINKED links of a cluster that contains a REJECTED pair, without changing the
++    clustering ([`entity-resolution.md`](entity-resolution.md), section 6a).
++- **"Carry it through (Recommended)"**.
++  - domain-engineer adds the field to the analytics resolution contract (`researcher-resolution-v2`,
++    `rejectedPairDecisionIds`), and Spark sets it ([`graph-analytics.md`](graph-analytics.md), section 16).
++  - The orchestrator's scope note on the P11-REPAIR-13 row: rag was "routed as part of 'Carry it through'
++    because rag consumes the analytics tables the decision names" ([p11rs]).
++- **"Abstain (Recommended)"** (2026-11-16, asked after P11-REPAIR-13): "A question that names a flagged-merge
++  researcher abstains with candidates, the reason and the rejected decision IDs, as for UNRESOLVED and
++  CONFLICT" ([p11rs]).
++  - This is the behaviour that P11-REPAIR-13 implemented and left to the human as its "DECISION FOR THE
++    HUMAN" ([p11rep13]).
++  - The other option was to answer RESOLVED with confidence 0.5 and a marked answer, as a policy change
++    `rag-identity-resolution/4`. It was not chosen.
++
++### 0.2 Which identities count as flagged merges
++
++rag reads `researcher-resolution` items through the read contract (section 10). The loader stores each line
++verbatim, so a v2 item carries `rejectedPairDecisionIds` ([`storage.md`](storage.md), section 6.2).
++
++- **Flagged merge.** A record is a flagged merge when `ResearcherResolution.isFlaggedMerge` holds: the status is
++  LINKED and `rejectedPairDecisionIds` is non-empty.
++- **The usable-identity rule.** An identity is usable (resolved) only when its status is `LINKED` or `UNLINKED`
++  **and** it is not a flagged merge (`RankEntry.resolved`, [facts] lines 148 to 149). A flagged merge is
++  therefore handled like `UNRESOLVED` and `CONFLICT`.
++- **Not assessed** (`MergeUncertainty.NotAssessed`, [facts] line 61). These cases behave as under `/2`
++  ([resolver] class comment): a `researcher-resolution-v1` record, a node that is not LINKED, no run-scoped
++  record, and an assessed but unflagged v2 record.
++
++### 0.3 Identity resolution (`rag-identity-resolution/3`)
++
++**Named in the question.** Exactly one candidate scores 1.0 and its identity is a flagged merge.
++
++- The decision is `IDENTITY_UNCERTAIN` ([resolver] lines 213 to 219), and the workflow abstains with the
++  candidates, as for `UNRESOLVED` and `CONFLICT` (section 8.2).
++- The reason, as the report gives it: "the matching researcher's identity is a flagged merge (resolution
++  status LINKED; CLUSTER_CONTAINS_REJECTED_PAIR: rejected decisions rd-v1:..., rd-v1:...)". The decision list is
++  `MergeUncertainty.describe`, which adds "and N more" when the list was cut ([facts] lines 82 to 88).
++- The candidate line adds ", flagged merge CLUSTER_CONTAINS_REJECTED_PAIR: rejected decisions ..." ([wf]
++  lines 953 to 956).
++- The candidate claim reads "... may refer to NAME (ID, identity unresolved)." ([p11rep13] AFTER).
++
++**Status factor and confidence** ([resolver] `statusFactor` and `UncertainFactor`, lines 319 to 329).
++
++- The factors are 1.0 for `LINKED`, 0.9 for `UNLINKED`, and 0.5 for any other status. A flagged merge takes
++  0.5 whatever its status, the same factor as `UNRESOLVED`, `CONFLICT` and no record.
++- The bundle's `identityConfidence` is the match score times the factor, so an exact match on a flagged merge
++  gives 0.5 ([p11rep13] AFTER; [resolver] class comment).
++- The reason for 0.5 is in the class comment: core, Spark and the entity resolver put a flagged merge in one
++  uncertain class. "no calibration exists to score it between 0.5 and 0.9, and a value above 0.5 would rank a
++  merge across a rejected pair above an `UNRESOLVED` mention" ([resolver]).
++
++### 0.4 Flagged merges listed in an answer
++
++A flagged coauthor, ranking entry or path hop stays in the answer and is marked "(identity unresolved)", as
++for `UNRESOLVED` and `CONFLICT` (P9-F17, section 9.5) ([p11rep13] AFTER).
++
++- **Rankings.** `rag-ranking/3` keeps the pool, the values and the order. Each entry also carries the merge
++  uncertainty of its record ([settings] `Ranking` comment).
++- **The unresolved-identity note.** From `rag-workflow/11` the note also names flagged merges ([wf] lines 916
++  to 917, verbatim): "Researchers marked (identity unresolved) have no resolved canonical identity under the
++  active run, or one that is a flagged merge (records merged across a pair the entity resolver rejected; the
++  cited evidence lists the rejected decisions); their stored values may belong to a record that is split from,
++  or merged with, another person's."
++
++### 0.5 Evidence facts `rag-evidence-fact-v4`: `MergeUncertainty`
++
++`MergeUncertainty` ([facts] lines 25 to 61) has four fields:
++
++| Field | Meaning |
++|---|---|
++| `assessed` | the record carries the merge assessment (`researcher-resolution-v2`) |
++| `reasons` | `CLUSTER_CONTAINS_REJECTED_PAIR` for a flagged merge, otherwise empty |
++| `rejectedPairDecisionIds` | the REJECTED `ResolutionDecision` IDs: the first `MaxDecisionIds` = 10, ascending |
++| `rejectedPairDecisionCount` | how many IDs the record lists |
++
++It is carried on four facts, each as a new last parameter with a default:
++
++- `IdentityFact.mergeUncertainty`;
++- `RankEntry.identityMergeUncertainty`;
++- `CoauthorEdgeFact.coauthorMergeUncertainty`;
++- `HopRef.toMergeUncertainty`.
++
++The frozen formats `rag-evidence-fact-v1` to `-v3` are kept ([settings] `frozenSchemas`). Fact text written
++before v4 reads as "not assessed" ([p11rep13] EVIDENCE AND CLAIMS).
++
++### 0.6 Rendering (`rag-claim-render/4`) and verification (`rag-claim-verifier/6`)
++
++**`rag-claim-render/4`** ([render] object comment; `RuleVersion`, line 143).
++
++- The "identity unresolved" mark comes from the cited fact's status **or** its merge flag (`unresolvedIn`).
++- A RESOLVED identity fact that is also a flagged merge has no rendering ([render] lines 448 to 452: "a
++  flagged merge is never stated as resolved"), so the certainty of a flagged merge is never stated.
++- With no flagged merge in the cited facts, every text is unchanged.
++
++**`rag-claim-verifier/6`** ([cv] lines 532 to 544).
++
++- A claim that writes a researcher whose identity the bundle states as unresolved must cite a fact that
++  states it **as unresolved**. Under `/5`, any fact that stated some status was enough.
++- Otherwise the claim is UNSUPPORTED with the reason "it writes ID, whose identity the bundle states as
++  unresolved, and cites no fact that states it as unresolved (rag-claim-render/4)".
++- The reason for the change: a flagged merge keeps the status LINKED, so a cited fact that states LINKED
++  without the flag would render it unmarked.
++
++### 0.7 Versions
++
++Read from the constants ([settings] lines 57, 69, 88, 110, 127 and 129; [render] line 143; [prompts] line 101)
++and from [p11rep13] VERSIONS:
++
++| Rule or format | Phase 9 (sections 1 to 20) | Now | What `/new` adds |
++|---|---|---|---|
++| Workflow | `rag-workflow/10` | `rag-workflow/11` | flagged merges in decisions, reasons, notes and facts |
++| Identity resolution | `rag-identity-resolution/2` | `/3` | a flagged merge is not usable: `IDENTITY_UNCERTAIN`, factor 0.5 |
++| Ranking | `rag-ranking/2` | `/3` | each entry carries its merge uncertainty; pool, values and order unchanged |
++| Canonical rendering | `rag-claim-render/3` | `/4` | the mark from the merge flag; no RESOLVED form for a flagged merge |
++| Verifier | `rag-claim-verifier/5` | `/6` | the cited fact must state the identity as unresolved |
++| Evidence fact | `rag-evidence-fact-v3` | `-v4` (v3 frozen) | `MergeUncertainty` |
++| Synthesis input | `rag-synthesis-input-v3` | `-v4` (v3 frozen) | its graph facts are `rag-evidence-fact-v4` |
++| Synthesis prompt | `rag-synthesis-prompt-v6` | `-v7` (v6 frozen) | input v4, `rag-claim-render/4`, the mark for a flagged merge |
++
++**Unchanged** ([p11rep13] VERSIONS): `rag-evidence-builder/2`, `rag-graph-templates/2`,
++`rag-question-coverage/9`, `rag-safe-text/2`, `rag-gap-notes/1` and `local-synthesis-rules/4`.
++
++**Files and pins.** These hashes were computed with `shasum -a 256` on 2026-11-16 and equal the pins in
++[pfspec] (lines 365, 369 and 371):
++
++| File | sha256 | Note |
++|---|---|---|
++| [psyn7] | `7a6e97ecb3525a67614fbd266923d489d55bd32a5d07afd2e0e3b9cb54fdbc57` | 15,865 bytes |
++| [si4] | `77cb142c18d43302c0c8f60ed5127d4487e6079017b74ad8b9f44fbccecc5fb1` | |
++| [ef4] | `7b737185dc739f2448abc7e447d03ce2c6f7fdf80d0f6c0927916ce673221772` | |
++
++The frozen v6 prompt keeps the pin `aaf3176c…6dd2` ([pfspec] line 92). The v3 schemas keep theirs
++(`05519dca…936a` and `5fdd6eba…ba6d`, [pfspec] lines 296 to 297). `RagVersions.frozenSchemas` now lists six
++files (v1 to v3 of both formats) ([settings]).
++
++**Effect on outputs.** When no flagged merge is present (every v1 record, and every assessed, unflagged v2
++record), "the decisions, confidences, claims and answer text equal `/10`'s". The fact texts, and so the
++evidence IDs, differ by the new merge-uncertainty field ([settings] `Workflow` comment; [p11rep13] VERSIONS).
++
++### 0.8 Tests and evidence
++
++| Run | Result | Source |
++|---|---|---|
++| Before the fix (`P11Repair13Spec`, 6 tests) | "Failed: Total 6, Failed 5, Errors 0, Passed 1" | [p11b13] line 57 |
++| Gate: rag (13 new tests, in `P11Repair13Spec` and `P11Repair13TypedSpec`) | "Passed: Total 292, Failed 0" | [p11g13] line 193 |
++| Gate: services | "Failed: Total 136, Failed 1"; `GATE_EXIT=1` | [p11g13] lines 310 and 315 |
++| Gate: adversarial subset | "Failed: Total 236, Failed 1" | [p11ga13] line 662 |
++
++The two failures are other owners' pinned files ([p11rep13] BLOCKED-ON OWNER):
++
++- the services failure is `ContractExamplesSpec`, on service-engineer's golden examples, which carry the old
++  evidence IDs and versions;
++- the adversarial failure is `P9Repair06Spec` R06-0, test-engineer's version pin.
++
++**Not shown.**
++
++- No full `sbt check` was run after this repair.
++- No retrieval or groundedness metric was measured.
++- The v2 test records are synthetic rewrites of the vendored v1 lines, with fake `rd-v1` IDs ([p11rep13]
++  ASSUMPTIONS 4).
++- No real Spark v2 output has gone through rag ([p11rep13] BLOCKED-ON EVIDENCE).
++
++**Disagreement, recorded and not resolved here.** Two class comments still name the old versions:
++
++- the `ClaimVerifier` class comment names `rag-claim-verifier/5` ([cv] line 29), while `RagVersions.Verifier`
++  is `rag-claim-verifier/6` ([settings] line 88);
++- the `SafeText` comment on the rendering words names `rag-claim-render/3` (`safety/SafeText.scala` line 95),
++  while `ClaimRender.RuleVersion` is `rag-claim-render/4`.
++
++These are comments, not constants. They are reported to rag-engineer.
++
++### 0.9 Read-only replay (`documentation-engineer`, 2026-11-16)
++
++Run from the repository root:
++
++```sh
++S=modules/rag/src/main/scala/org/scholarchain/rag/runtime/RagSettings.scala
++grep -o '"rag-workflow/[0-9]*"\|"rag-identity-resolution/[0-9]*"\|"rag-claim-verifier/[0-9]*"\|"rag-ranking/[0-9]*"\|"rag-synthesis-input-v[0-9]*"\|"rag-evidence-fact-v[0-9]*"' "$S" | head -6
++# "rag-workflow/11"
++# "rag-identity-resolution/3"
++# "rag-claim-verifier/6"
++# "rag-ranking/3"
++# "rag-synthesis-input-v4"
++# "rag-evidence-fact-v4"
++grep -c 'val RuleVersion: String = "rag-claim-render/4"' modules/rag/src/main/scala/org/scholarchain/rag/runtime/ClaimRender.scala
++# 1
++grep -c 'val UncertainFactor: Double = 0.5' modules/rag/src/main/scala/org/scholarchain/rag/runtime/ResearcherResolver.scala
++# 1
++shasum -a 256 prompts/synthesis/answer-synthesis-v7.md prompts/schemas/rag-synthesis-input-v4.schema.json prompts/schemas/rag-evidence-fact-v4.schema.json | cut -c1-64
++# 7a6e97ecb3525a67614fbd266923d489d55bd32a5d07afd2e0e3b9cb54fdbc57
++# 77cb142c18d43302c0c8f60ed5127d4487e6079017b74ad8b9f44fbccecc5fb1
++# 7b737185dc739f2448abc7e447d03ce2c6f7fdf80d0f6c0927916ce673221772
++```
++
++The checks in section 20 are the Phase 9 replay. They were not re-run for this section, and some expected
++lines there (for example the workflow and prompt versions) describe the Phase 9 tree.
++
+ ## 1. Evidence
+ 
+ | Item | Source |
+@@ -563,6 +792,18 @@ after repair 17 and 267 after repair 19 ([run-status] P9-WO-01 note; [rep01], [r
+ | Benchmark | three runs recorded | twenty runs recorded; known failures v3 with `failureMode` | section 17 |
+ | Prompt-injection gate test G5e | the question reaches synthesis | abstains before synthesis (N2), and its reason check is N2-specific (R3-4); the variant G5e2 keeps a question that reaches synthesis and bounds the content of removed-claim reasons (R3-3) | [injgate]; section 11 |
+ 
++**Phase 11 (P11-REPAIR-13).** The "Now" column above is the Phase 9 state, kept as history. Since Phase 11
++repair 13, these values have changed:
++
++- the workflow is `rag-workflow/11`;
++- the synthesis prompt is `rag-synthesis-prompt-v7` (v6 frozen);
++- the current schemas are `rag-evidence-fact-v4` and `rag-synthesis-input-v4` (v3 frozen);
++- claim text follows `rag-claim-render/4`;
++- identity resolution is `rag-identity-resolution/3`, under which a flagged merge is an uncertain identity;
++- rankings are `rag-ranking/3`, where each entry also carries its merge uncertainty.
++
++See section 0.7.
++
+ ## 2. Scope and human decisions
+ 
+ From [run-status] "Authorization and human decisions (2026-11-14)":
+@@ -764,6 +1005,16 @@ CollaborationWorkflow(RagPorts(graph, store, model, semantic), settings, clock,
+ The workflow version is `rag-workflow/10` ([settings] `RagVersions.Workflow`). The stage list is the class comment of
+ `CollaborationWorkflow` ([wf]); the work order names the stages as agents ([prompt]).
+ 
++**Phase 11 (P11-REPAIR-13).** The workflow is now `rag-workflow/11`, and the stage list is unchanged. In the
++table below, some rows name the Phase 9 versions, kept as history:
++
++- stage 2 resolves a flagged merge as `IDENTITY_UNCERTAIN` (`rag-identity-resolution/3`);
++- stage 4 facts and ranking entries carry a merge uncertainty (`rag-evidence-fact-v4`, `rag-ranking/3`);
++- stage 8 sends `rag-synthesis-input-v4` with prompt `rag-synthesis-prompt-v7`;
++- stage 9 applies `rag-claim-verifier/6` and `rag-claim-render/4`.
++
++See sections 0.3 to 0.7.
++
+ | # | Work-order agent | Code | Consumes | Produces |
+ |---|---|---|---|---|
+ | 1 | QueryPlannerAgent | `QueryPlanner` ([planner]) | the question (cleaned), the operation and metric allowlists, the configured windows, the typed request sections | a validated core `QueryPlan` and a result limit, or a planner failure (abstain). One model call, `rag-planner-input-v1` to `rag-plan-output-v1` |
+@@ -916,7 +1167,8 @@ unchanged" ([rep13]); repair 15 "`prompts/**` untouched" ([rep15] "Versions"); r
+ | Prompt ID | File | File sha256 (replayed, check O) | Bytes | State |
+ |---|---|---|---|---|
+ | `rag-planner-prompt-v1` | [`prompts/planner/query-plan-v1.md`][pplan] | `13774979341bfce8017f2b6a418fb39b01226ab5a25f2635d572af73842b10b1` | 2398 | current, stage 1; pinned as a current file |
+-| `rag-synthesis-prompt-v6` | [`prompts/synthesis/answer-synthesis-v6.md`][psyn6] | `aaf3176c20ee4f6f605c3cf5500cf3a81dcf9084e93b82d5b19e4321c3116dd2` | 14502 | current, stage 8 (repair 09); pinned as a current file; embeds the `semantic-context-prompt-v2` fragment after its version line |
++| `rag-synthesis-prompt-v7` | [`prompts/synthesis/answer-synthesis-v7.md`][psyn7] | `7a6e97ecb3525a67614fbd266923d489d55bd32a5d07afd2e0e3b9cb54fdbc57` | 15865 | **Phase 11:** current, stage 8 (P11-REPAIR-13); pinned as a current file ([pfspec] line 365); hash and size read by `documentation-engineer` on 2026-11-16, not by check O (section 0.7) |
++| `rag-synthesis-prompt-v6` | [`prompts/synthesis/answer-synthesis-v6.md`][psyn6] | `aaf3176c20ee4f6f605c3cf5500cf3a81dcf9084e93b82d5b19e4321c3116dd2` | 14502 | current, stage 8 (repair 09), until Phase 11 repair 13; now frozen, with its sha256 pinned ([pfspec] line 92); embeds the `semantic-context-prompt-v2` fragment after its version line |
+ | `rag-synthesis-prompt-v5` | [`answer-synthesis-v5.md`][psyn5] | `740678604a93979e8b4101b31fef9505fd68096b71cac877b916607a1530066f` | 13163 | frozen (served in repair 07 and 08); sha256 pinned |
+ | `rag-synthesis-prompt-v4` | [`answer-synthesis-v4.md`][psyn4] | `2dad0761643ff54862452efe4d46f131071e07e4b02a7260cf73a5eb7c9b5e9d` | 11124 | frozen (served in repair 05 and 06); sha256 pinned |
+ | `rag-synthesis-prompt-v3` | [`answer-synthesis-v3.md`][psyn3] | `af71df653e27f8acc75d412ce0bdbb0b292eb1a54cea8e403ee4efb73e942df4` | 9481 | frozen (served in repair 03 and 04); sha256 pinned |
+@@ -967,6 +1219,14 @@ unchanged" ([rep13]); repair 15 "`prompts/**` untouched" ([rep15] "Versions"); r
+   letter inside one script (LATIN SMALL LETTER ALPHA, small capitals) or a script made of Latin shapes is never
+   written as a name. Every other rule, the canonical forms, the input `rag-synthesis-input-v3`, the output
+   `rag-synthesis-output-v1` and the semantic fragment are unchanged from v5" ([psyn6] header).
++- v7 (Phase 11 repair 13; human decisions "Flag it" on P11-R1-12, then "Carry it through"), from the v7 file
++  header ([psyn7]) and `diff` against v6:
++  - the first line names input `rag-synthesis-input-v4`;
++  - rule 4 names `rag-claim-render/4`;
++  - rule 5 marks "NAME (ID, identity unresolved)" when the cited fact "states the identity as unresolved". v6
++    tied that mark to a `resolutionStatus` other than LINKED or UNLINKED.
++
++  "What prompt v6 tells the model" above is the Phase 9 text, kept as history.
+ 
+ Cost recorded by rag-engineer: "Prompt v3 is ~5.5 KB of rules (~600 tokens of the context budget)" ([rep03]
+ RISKS); "Prompt v4 ~8.7 KB (v3 ~5.5 KB); budget tests pass" ([rep05] RISKS). No figure is recorded for v5 or v6
+@@ -977,15 +1237,19 @@ beyond the file sizes in the table.
+ Each rag format is a file under `prompts/schemas/` ([schemas]). The version rule in every file: "a field added,
+ removed or changed in meaning is a new $id". `RagVersions.schemas` names the current six and
+ `RagVersions.frozenSchemas` the four kept as history ([settings]; check Q). `PromptFilesSpec` pins all ten
+-(lines 283 to 286 for the frozen four, lines 356 to 361 for the current six).
++(lines 283 to 286 for the frozen four, lines 356 to 361 for the current six). (Phase 9 counts and lines. Since
++Phase 11 repair 13, `frozenSchemas` lists six, adding the v3 fact and synthesis-input schemas, so twelve files
++are pinned; section 0.7.)
+ 
+ | Schema `$id` | State | sha256 (check O) | What it adds (from the file's title) |
+ |---|---|---|---|
+ | `rag-planner-input-v1` | current | `6d28874a…8e7b` | "Planner model input (QueryPlanner.input)" |
+ | `rag-plan-output-v1` | current | `8b2bb4d2…e0a` | "Planner model output (PlanDraft); every key is required, null where allowed; no other key" |
+-| `rag-synthesis-input-v3` | current (repair 07) | `5fdd6eba…ba6d` | "graph facts are rag-evidence-fact-v3; each gap is a rendered gap note whose numbers cite their sources" |
++| `rag-synthesis-input-v4` | **Phase 11:** current (P11-REPAIR-13) | `77cb142c…fb1` (read 2026-11-16, not by check O; [pfspec] line 369) | "graph facts are rag-evidence-fact-v4, which state the merge uncertainty of each researcher's stored identity" ([si4]) |
++| `rag-synthesis-input-v3` | current (repair 07) until Phase 11 repair 13; now frozen, pin unchanged ([pfspec] line 297) | `5fdd6eba…ba6d` | "graph facts are rag-evidence-fact-v3; each gap is a rendered gap note whose numbers cite their sources" |
+ | `rag-synthesis-output-v1` | current | `b615e59e…d716` | "claims only, no summary, no reasoning" |
+-| `rag-evidence-fact-v3` | current (repair 07) | `05519dca…936a` | "a coauthor edge carries the coauthor's stored identity resolution status, a path hop the status of its researcher (P9-F17 on every claim), and the neighbouring communities carry completeness flags (review round 1 finding 6)" |
++| `rag-evidence-fact-v4` | **Phase 11:** current (P11-REPAIR-13) | `7b737185…1772` (read 2026-11-16, not by check O; [pfspec] line 371) | "an identity fact, a ranking entry, a coauthor edge and a path hop carry the merge uncertainty of the researcher's stored identity ($defs/MergeUncertainty, from researcher-resolution-v2)" ([ef4]; section 0.5) |
++| `rag-evidence-fact-v3` | current (repair 07) until Phase 11 repair 13; now frozen, pin unchanged ([pfspec] line 296) | `05519dca…936a` | "a coauthor edge carries the coauthor's stored identity resolution status, a path hop the status of its researcher (P9-F17 on every claim), and the neighbouring communities carry completeness flags (review round 1 finding 6)" |
+ | `rag-query-audit-v1` | current | `ec28453b…a656` | the audit record; "it holds the cleaned question inside the persisted plan, cleaned query names in abstentionReason, claim text only as hashes" (title corrected in place in repair 01, D2; `$id` unchanged; pinned in that state from repair 07, [rep07] item 8) |
+ | `rag-synthesis-input-v2` | frozen (repair 05 to 06) | `3222cefe…5f` | "graph facts are rag-evidence-fact-v2" |
+ | `rag-evidence-fact-v2` | frozen (repair 05 to 06) | `228767ea…3618` | "a ranking entry carries the stored identity resolution status of its researcher" (P9-F17) |
+@@ -1011,23 +1275,24 @@ as they did when the fact format changed in repair 05 ([rep05] RISKS).
+ 
+ Current values are read from the code constants (check Q): [settings] `RagVersions`, [render], [ctext],
+ [coverage], [covlists], [safe], [gapnotes] and [untrusted]. History is from the reports and the constants'
+-comments.
++comments. The five values marked "Phase 11 repair 13" were read by `documentation-engineer` on 2026-11-16
++(section 0.9). Check Q, the Phase 9 replay, did not read them.
+ 
+ | Rule | Current | Earlier | Changed in | Governs |
+ |---|---|---|---|---|
+-| Workflow | `rag-workflow/10` | `/1`; `/2` (repair 01); `/3` (repair 05); `/4` (repair 07); `/5` (repair 09: coverage `/4`, safe text `/2`, neighbour-note causes); `/6` (repair 11: coverage `/5`; summary note order and count, N3; the unread-words note whatever the constraints, N4); `/7` (repair 13: coverage `/6`, the person-reference abstention, R3-1; "1 more note is not shown.", R3-5); `/8` (repair 15: coverage `/7`, the person-reference abstention also inside a global who/which question, with a who/which wording of its reason; R14-4, "Extend the rule"); `/9` (repair 17: coverage `/8`: clause locality of an object pronoun, R4-1; the own phrase directly after the copula or partitive, R4-2; the who/which wording of the person reason from the question, not from `Probing.global`, R4-4; "Fix R4-1 and R4-2") | repair 19 (coverage `/9`, "with no change to this file's code": the partitive own phrase up to the next verb and a pronoun directly after a copular "of", R5-1; "write", "wrote", "written" as vocabulary, R5-3; "Fix R5-1"; bumped "because workflow outcomes change through coverage `/9`", [rep19] ASSUMPTIONS 3) | the ten stages ([wf] class comment; [settings] `Workflow` comment) |
++| Workflow | `rag-workflow/11` (Phase 11 repair 13: flagged merges, section 0; `/10` was current through Phase 9, from repair 19 as described in the "Changed in" cell) | `/1`; `/2` (repair 01); `/3` (repair 05); `/4` (repair 07); `/5` (repair 09: coverage `/4`, safe text `/2`, neighbour-note causes); `/6` (repair 11: coverage `/5`; summary note order and count, N3; the unread-words note whatever the constraints, N4); `/7` (repair 13: coverage `/6`, the person-reference abstention, R3-1; "1 more note is not shown.", R3-5); `/8` (repair 15: coverage `/7`, the person-reference abstention also inside a global who/which question, with a who/which wording of its reason; R14-4, "Extend the rule"); `/9` (repair 17: coverage `/8`: clause locality of an object pronoun, R4-1; the own phrase directly after the copula or partitive, R4-2; the who/which wording of the person reason from the question, not from `Probing.global`, R4-4; "Fix R4-1 and R4-2") | repair 19 (coverage `/9`, "with no change to this file's code": the partitive own phrase up to the next verb and a pronoun directly after a copular "of", R5-1; "write", "wrote", "written" as vocabulary, R5-3; "Fix R5-1"; bumped "because workflow outcomes change through coverage `/9`", [rep19] ASSUMPTIONS 3) | the ten stages ([wf] class comment; [settings] `Workflow` comment) |
+ | Local planner | `local-planner-rules/3` | `/1`; `/2` (repair 01) | repair 05 (P9-F21) | section 7.3 |
+ | Local synthesis | `local-synthesis-rules/4` | `/1`; `/2` (repair 01); `/3` (repair 03) | repair 05 | section 5.3 |
+-| Verifier | `rag-claim-verifier/5` | `/1`; `/2` (repair 01); `/3` (repair 03); `/4` (repair 05) | repair 07 | section 12.6 |
+-| Canonical rendering | `rag-claim-render/3` | `/1` (repair 03); `/2` (repair 05) | repair 07 | section 12.2 |
++| Verifier | `rag-claim-verifier/6` (Phase 11 repair 13) | `/1`; `/2` (repair 01); `/3` (repair 03); `/4` (repair 05); `/5` (repair 07, the "Changed in" cell) | repair 07; `/6` in Phase 11 repair 13 (section 0.6) | section 12.6; section 0.6 |
++| Canonical rendering | `rag-claim-render/4` (Phase 11 repair 13) | `/1` (repair 03); `/2` (repair 05); `/3` (repair 07, the "Changed in" cell) | repair 07; `/4` in Phase 11 repair 13 (section 0.6) | section 12.2; section 0.6 |
+ | Safe text | `rag-safe-text/2` | `/1` (repair 07, new) | repair 09 (P9-F31) | section 12.3 |
+ | Claim text | `rag-claim-text/3` | `/1` (repair 01); `/2` (repair 03) | repair 05 ("number masking only") | section 12.4 |
+ | Gap notes | `rag-gap-notes/1` | none (new) | repair 07 (P9-F10) | section 12.7 |
+ | Question coverage | `rag-question-coverage/9` | `/1` (repair 01); `/2` (repair 05); `/3` (repair 07); `/4` (repair 09, P9-F32); `/5` (repair 11, N1, N2); `/6` (repair 13, R3-1 narrowed: `PersonWords`, `personReferences`, `personReason`; the lower-case comma form); `/7` (repair 15, R14-4: four new `PersonWords` sets, the interrogative antecedent and its own-phrase exception, `personReason(refs, whoWhich)`); `/8` (repair 17, R4-1: the new `PersonWords` sets `ObjectPronouns`, `CoParticipants`, `ObjectFollowers`, `QuestionWords` and `Coordinators`, and the relation-noun "of"; R4-2: `PhraseDeterminers`, the own phrase only directly after the copula or partitive, `ClauseBoundaries` removed; R4-4: `asksForResearchers`) | repair 19 (R5-1: `ownPhrase` = `direct || partitive || copularOf`; `ClauseBoundaries` restored, the new sets `Modals` and `PhraseVerbs`; R5-3: "write", "wrote", "written" added to `Known`) | section 7.4 |
+ | Word lists | `common-words-v1`, `places-v1` | none (new) | repair 05 | section 7.4 |
+-| Identity resolution | `rag-identity-resolution/2` | `/1` | repair 07 (finding 5) | section 8.1 |
++| Identity resolution | `rag-identity-resolution/3` (Phase 11 repair 13) | `/1`; `/2` (repair 07, the "Changed in" cell) | repair 07 (finding 5); `/3` in Phase 11 repair 13 (section 0.3) | section 8.1; section 0.3 |
+ | Evidence builder | `rag-evidence-builder/2` | `/1` | repair 07 (gap notes with sources, a new counter) | section 11 |
+-| Ranking | `rag-ranking/2` | `/1` (repair 01); before that, part of `rag-workflow/1` | repair 05 (P9-F17) | section 9.5 |
++| Ranking | `rag-ranking/3` (Phase 11 repair 13) | `/1` (repair 01); before that, part of `rag-workflow/1`; `/2` (repair 05, the "Changed in" cell) | repair 05 (P9-F17); `/3` in Phase 11 repair 13 (section 0.4) | section 9.5; section 0.4 |
+ | Template set | `rag-graph-templates/2` (four templates at `/2`) | `/1` | repair 01 (D1, P9-F05) | section 9 |
+ | Unchanged | `rag-name-fold/1`, `fusion-v1`, `rag-token-estimate/1`, `rag-untrusted-text/1` | | | |
+ 
+@@ -1873,6 +2138,10 @@ R5-1 and R5-3, and [rep19] "Design":
+ 
+ ### 8.1 Resolution (`rag-identity-resolution/2`)
+ 
++**Phase 11:** this subsection describes `/2`, kept as history. Under `/3` (Phase 11 repair 13), a flagged
++merge is not a usable identity. It resolves as `IDENTITY_UNCERTAIN` with status factor 0.5. Section 0.3 has
++the details.
++
+ From the `ResearcherResolver` class comment and code ([resolver]) and [r01] "Identity resolution":
+ 
+ - **Lookup.** A researcher ID is looked up by ID (`researcher-by-id/1`). A name is folded with `NameFold` and
+@@ -1918,7 +2187,13 @@ is AMBIGUOUS; "Y. Liu", "Liu" and "R. Bryant" are AMBIGUOUS; "T. Elkind" (UNRESO
+ 
+ An abstaining response has a summary that starts with `ABSTAINED:`, and the audit is still written ([wf]
+ `AnswerAssembler.abstention`; [wf] class comment; test "an uncertain identity and a missing active run abstain;
+-the audit is still stored", [wfspec]). The workflow abstains when ([wf] class comment and `steps`):
++the audit is still stored", [wfspec]).
++
++(Phase 11: since `rag-workflow/11`, a name that resolves to one flagged merge is also an uncertain identity
++under item 4 below. It abstains with the candidates, the reason and the rejected decision IDs, as the human
++decided ("Abstain (Recommended)"; sections 0.1 and 0.3).)
++
++The workflow abstains when ([wf] class comment and `steps`):
+ 
+ 1. the request is invalid: no request, a bad session ID, a blank question, or a question over `maxQuestionChars`
+    (default 2000);
+@@ -2060,6 +2335,10 @@ From `BoundedGraph.run` ([tpl]):
+ 
+ ### 9.5 Ranking rules (`rag-ranking/2`)
+ 
++**Phase 11:** under `/3` (Phase 11 repair 13) each entry also carries its merge uncertainty. A flagged merge
++stays in the ranking and is marked "(identity unresolved)". The pool, values and order are unchanged
++(section 0.4).
++
+ From `GraphStages.ranking` and its comment ([stages]) and `RagVersions.Ranking` ([settings]).
+ 
+ - **Pool.** The pool is enumerated from the graph (`window-researchers/2`, or `topic-researchers/2` per topic)
+@@ -2344,6 +2623,10 @@ canonicalControl=VERIFIED" (line 1817).
+ 
+ ### 12.2 The canonical-rendering rule (`rag-claim-render/3`)
+ 
++**Phase 11:** this subsection describes `/3`, kept as history. Under `/4` (Phase 11 repair 13) the
++"identity unresolved" mark also comes from a cited fact's merge flag. A RESOLVED identity fact that is a
++flagged merge has no rendering (section 0.6).
++
+ From the `ClaimRender` object comment ([render]); it closes P9-F18 and P9-F19 (repair 03), P9-F22, F23, F24, F25,
+ F26 and F09 (repair 05), and review findings 1, 5 and 6 and P9-F29 (repair 07).
+ 
+@@ -2541,6 +2824,10 @@ From `rag-claim-render/2` (repair 05, P9-F24; "not stated, only labelled context
+ 
+ ### 12.6 Claim status
+ 
++**Phase 11:** under `rag-claim-verifier/6` (Phase 11 repair 13), a claim that writes a researcher the bundle
++states as unresolved must cite a fact that states it as unresolved, not only one that states a status
++(section 0.6).
++
+ In this order ([cv] object comment and `verify`):
+ 
+ 1. cites no evidence ID of the bundle: **UNSUPPORTED**;
+@@ -5114,3 +5401,12 @@ refusal message of `embedderFor` ([lm]; [models]). No Bedrock client is called.
+ [p9r18spec]: ../tests/adversarial/src/test/scala/org/scholarchain/adversarial/runtime/P9Repair18Spec.scala
+ [p9r20spec]: ../tests/adversarial/src/test/scala/org/scholarchain/adversarial/runtime/P9Repair20Spec.scala
+ [injgate]: ../tests/adversarial/src/test/scala/org/scholarchain/adversarial/runtime/P9GateInjectionSpec.scala
++[p11rs]: agent-runs/phase-11/run-status.md
++[p11rep01]: agent-runs/phase-11/agent-reports/p11-repair-01-rag-engineer-report.md
++[p11rep13]: agent-runs/phase-11/agent-reports/p11-repair-13-rag-engineer-report.md
++[p11b13]: agent-runs/phase-11/verification/p11-repair-13/before.log
++[p11g13]: agent-runs/phase-11/verification/p11-repair-13/gate.log
++[p11ga13]: agent-runs/phase-11/verification/p11-repair-13/gate-adversarial.log
++[psyn7]: ../prompts/synthesis/answer-synthesis-v7.md
++[ef4]: ../prompts/schemas/rag-evidence-fact-v4.schema.json
++[si4]: ../prompts/schemas/rag-synthesis-input-v4.schema.json
+diff --git a/docs/storage.md b/docs/storage.md
+index cba1537..fad0c98 100644
+--- a/docs/storage.md
++++ b/docs/storage.md
+@@ -1,5 +1,30 @@
+ # Storage adapters and loading (Phase 7, with the Phase 8 vector changes)
+ 
++**Phase 11 status (P11-REPAIR-06, storage side; uncommitted working tree).** Phase 11 code review finding P11-R1-07
++(MINOR) showed that a Neptune bulk-load submit whose response is lost after Neptune accepted it was retried blindly, so
++the accepted load was never recorded or polled ([p11rv1]). storage-engineer's repair records every submit with an
++unknown outcome in a new ledger step `neptune-submit#<kind>#<nnn>`, moves the Neptune step to `SUBMIT_UNKNOWN`,
++reconciles through a load listing before any retry, lists every attempt in `LoadReport.neptuneSubmitAttempts`, adds
++the backward-compatible port method `GraphBulkLoader.listLoads`, and raises the loader rule version to
++`storage-loader/6` ([p11s06] DESIGN; [model] line 39). These changes are in sections 5.1, 5.3 (new subsection 5.3.1),
++9.3, 10, 11 and 13.1; the read-only checks are replayed in section 15. Open: the Neptune listing order for loads that are not queued is not confirmed by AWS documentation
++(section 5.3.1). Written by `documentation-engineer` on 2026-11-15 under work order P11-REPAIR-DOCS-2 (prose only, no
++sbt). This document makes no Phase 11 gate claim; the `code-reviewer` re-review of P11-R1-07 is pending ([p11s06]
++NEXT GATE).
++
++**Phase 11 status (P11-REPAIR-11, storage side of finding P11-R1-12; uncommitted working tree).** Two contracts
++gained a v2 under the human's "Carry it through (Recommended)" decision on P11-R1-12 ([p11-status]):
++`researcher-resolution-v2` and `researcher-uncertainty-v2` (P11-REPAIR-10). The loader pinned their v1 names, so it
++refused every fresh Spark run. storage-engineer's repair makes three changes ([p11s11]):
++
++- each loader table now names its core contract, and the loader accepts every version that the contract can read,
++  with no version literal;
++- each JSON line's own version must equal its entry's version;
++- items are unchanged, so the v2 fields are stored verbatim.
++
++Details are in sections 6.2 and 8. Written by `documentation-engineer` on 2026-11-16 under work order
++P11-REPAIR-DOCS-3 (prose only, no sbt). No gate claim.
++
+ **Phase 8 status (P8-WO-01 and repair 03, storage side).** Phase 8 changed the vector path: the `Embedder` and a new
+ `DocumentRenderer` port now live in `storageApi`; embeddings run in manifest-driven batches tracked in the
+ RunLedger; embeddings are reused by text hash, model and dimension under `curated/embeddings/`; vector metadata has
+@@ -144,6 +169,22 @@ Phase 8 evidence (P8-WO-01, repair 01, P8-WO-03, repairs 03 and 04):
+ | [p8r1] | `agent-runs/phase-08/reviews/round-01-p8-wo-05-code-reviewer.md` | P8-WO-05 review round 1 (code and build): APPROVE; findings 1 to 10 are LOW or INFO conditions |
+ | [p8r2] | `agent-runs/phase-08/reviews/round-02-p8-wo-05-docs-code-reviewer.md` | P8-WO-05 review round 2 (docs): CHANGES REQUIRED, applied in this revision |
+ 
++Phase 11 evidence (P11-REPAIR-06):
++
++| Label | File | What it gives |
++|---|---|---|
++| [p11-status] | `agent-runs/phase-11/run-status.md` | Phase 11 run status: P11-REPAIR-06 row; live AWS integration tests not run in Phase 11 |
++| [p11rv1] | `agent-runs/phase-11/reviews/round-01-p11-wo-03-code-reviewer.md` | Phase 11 code review round 1: finding P11-R1-07 (MINOR, storage-engineer), lost submit response |
++| [p11s06] | `agent-runs/phase-11/agent-reports/p11-repair-06-storage-engineer-report.md` | Storage repair P11-REPAIR-06: design, port change, tests, risks; the orchestrator's AWS-docs check of the Neptune listing |
++| [p11b06] | `agent-runs/phase-11/verification/p11-repair-06/before.log` | P11-REPAIR-06 fail-before: "Failed: Total 4, Failed 3, Errors 0, Passed 1" (line 68) |
++| [p11g06] | `agent-runs/phase-11/verification/p11-repair-06/gate.log` | P11-REPAIR-06 repair gate: storageApi 44/0 (line 15), storage 183/0 (line 86), `GATE_EXIT=1` (line 424), only the 15c observation failing |
++
++Phase 11 code cited directly (read, not run, by `documentation-engineer`; uncommitted working tree of 2026-11-15):
++[submit] = `modules/storage/src/main/scala/org/scholarchain/storage/load/NeptuneSubmit.scala`; [svclimits] =
++`modules/storage-api/src/main/scala/org/scholarchain/storage/api/ServiceLimits.scala`; [p11spec] =
++`modules/storage/src/test/scala/org/scholarchain/storage/load/NeptuneSubmitOutcomeSpec.scala`; and [graph], [model],
++[loader] and [ledger] as named above and below, at their 2026-11-15 line numbers in section 5.3.1.
++
+ Code cited directly (read, not run, by `documentation-engineer`): [graph] =
+ `modules/storage-api/src/main/scala/org/scholarchain/storage/api/Graph.scala`; [tables] =
+ `modules/storage-api/src/main/scala/org/scholarchain/storage/api/schema/Tables.scala`; [sample] =
+@@ -369,7 +410,7 @@ N3 and README fields "Settings"):
+ | Run lease | `leaseSeconds` default 900 (allowed 60 to 86400) | [s03] ASSUMPTIONS 8 |
+ | Poll-versus-lease check | settings refused when `statusPollMillis + 5 x retry.maxTotalDelayMillis + 30 s >= leaseSeconds` | [s04] N3; see the round 12 finding 1 condition below |
+ | Credential | IAM role (`iamRoleArn`); config key `neptune.loaderRoleArn` | `iamRoleArn` is recommended, access keys are deprecated ([limits]); [01e] |
+-| Loader rule version | `storage-loader/5` (Phase 8, P8-WO-01: embedding batches, renderer, embedding reuse, four new metadata keys); was `storage-loader/4` after repair 05 and `storage-loader/3` after repair 04 | [p8s01] "Phase 7 behaviour changed" item 1; [model] lines 17 to 34; [s05] DESIGN; [s04] README fields "Load report" |
++| Loader rule version | `storage-loader/6` (Phase 11, P11-REPAIR-06, finding P11-R1-07: unknown-outcome Neptune submits recorded and reconciled before any retry, `SUBMIT_UNKNOWN`, `neptune-submit#<kind>#<nnn>`, `neptuneSubmitAttempts`; section 5.3.1); was `storage-loader/5` after Phase 8 (P8-WO-01: embedding batches, renderer, embedding reuse, four new metadata keys), `storage-loader/4` after repair 05 and `storage-loader/3` after repair 04 | [p11s06] DESIGN; [model] lines 17 to 39; [p8s01] "Phase 7 behaviour changed" item 1; [s05] DESIGN; [s04] README fields "Load report" |
+ 
+ The loader builds its settings from config-v1 (`LoadSettings.fromConfig(cfg, loaderId, clock)`). A missing
+ `neptune.loaderRoleArn` is a CONFIGURATION refusal at that key, never a fallback; the role-ARN rule is core's,
+@@ -425,6 +466,90 @@ Part A: a FAILED Neptune job is modelled as loading nothing (a real one may comm
+ IDs), load-status retention is assumed forever, and the conservative RESUME reading is unverified against live
+ Neptune ([r11] "Judgments"; [s03] RISKS).
+ 
++#### 5.3.1 Unknown submit outcome: reconcile before retry (Phase 11, `storage-loader/6`)
++
++Finding P11-R1-07 (MINOR, storage-engineer): `RunLoader` retried a transient submit error, but the Neptune loader API
++takes no client token. When the submit response was lost after Neptune accepted the job, the same folder was
++submitted twice with mode NEW, and the first accepted load ID was never recorded in the RunLedger or the load report
++and never polled (observed submits=3, folders=2, unreportedAcceptedLoads=1). The final graph state was not affected;
++provenance missed a Neptune load ([p11rv1] P11-R1-07).
++
++Repair P11-REPAIR-06 chose option (a), reconcile before any retry, with every unknown attempt recorded ([p11s06]
++DESIGN). What the loader does now ([loader] lines 765 to 772 and 881 to 1097; [submit]; [ledger] lines 62 to 64,
++423 to 448):
++
++- **Listing before every submit.** Before each submit the loader takes one load listing of at most
++  `ServiceLimits.NeptuneLoadListMax` = 100 IDs (`SubmitReconcile.listing`, [loader] line 935; [svclimits] line 99).
++- **Unknown outcome.** A transient error from `submit` means the outcome is unknown: Neptune may have accepted the job.
++  It is never retried blindly. The attempt is written to its own ledger step `neptune-submit#<kind>#<nnn>`
++  (`RunLedger.neptuneSubmitStep`, [ledger] line 448; numbered from 1 per kind, at most 999 steps,
++  `MaxSubmitAttemptSteps`, line 447). The step's `detail` is a `SubmitAttemptRecord` JSON: the attempt, the request as
++  sent and the listing taken before the submit ([submit] lines 60 to 68). The Neptune step moves to
++  `SUBMIT_UNKNOWN` (`RunLedger.SubmitUnknown`, [ledger] line 428) and keeps its earlier load ID, if any.
++- **Reconcile.** `SubmitReconcile.reconcile` ([submit] lines 75 to 157) takes one listing after the failed submit. The
++  loads newer than the submit are the IDs before the first one already known to the ledger for that folder or present
++  in the "before" listing; each is attributed by `status(...).source`. Its three results:
++
++| Result | When | Recorded as | What happens next |
++|---|---|---|---|
++| Found | one or more newer loads have the folder as source | attempt step `RECONCILED` with the load ID | the accepted ID(s) are recorded, reported and polled like a returned ID |
++| NotAccepted | no newer load is from the folder, and the listing provably reaches back past the submit: it is shorter than the limit (the whole history), or it holds a known or "before" ID | attempt step `NOT_ACCEPTED` | the folder is submitted again after the same backoff and within the same attempt limit |
++| Unresolved | the listing failed or is unsupported, or a newer load's status fails or carries no source, or a full listing does not reach back to the submit | the step stays `SUBMIT_UNKNOWN` | the set becomes FAILED and the run PARTIAL; the folder is not submitted again; the next pass reconciles the stored attempt, with its stored "before" listing, before it submits anything for the folder ([loader] line 1096) |
++
++- **Load report.** `LoadReport.neptuneSubmitAttempts` ([model] line 356) lists every submit attempt of the pass, and
++  every earlier unknown-outcome attempt the pass reconciled, with outcome `ACCEPTED`, `REFUSED`, `UNKNOWN`,
++  `RECONCILED` or `NOT_ACCEPTED` ([submit] lines 6 to 18). An accepted ID is added to `neptuneLoadIds` even if
++  recording it in the ledger fails ([p11s06] DESIGN). A load report stored before `storage-loader/6` (no
++  `neptuneSubmitAttempts`) still reads ([p11spec] test "a load report stored before storage-loader/6 ... still reads").
++- **Port change in `storageApi`, backward compatible.** `GraphBulkLoader.listLoads(limit)` ([graph] lines 166 to 174)
++  returns load IDs most recent first, queued jobs included; its default returns a permanent `Invalid`, so existing
++  implementations compile unchanged. `GraphLoadStatus.source: Option[String] = None` ([graph] lines 135 to 146) carries
++  the job's source folder (Neptune `overallStatus.fullUri`). rag and services do not use `GraphBulkLoader` ([p11s06]
++  STORAGEAPI PORT CHANGE).
++- **Unchanged** ([p11s06] DESIGN): the ledger on the normal path, resume, RESUME after FAILED, polling, leases and
++  content binding; the 168 storage tests that existed before the repair pass without edits.
++
++Tests and run evidence (AGENT-RAN; the orchestrator read the gate log, [p11s06]): `NeptuneSubmitOutcomeSpec` ([p11spec])
++ran 15 tests with 0 failed ([p11g06] line 20; the report's FILES CREATED says 14). Before the fix, the 4 tests that use
++the old API gave "Failed: Total 4, Failed 3, Errors 0, Passed 1" ([p11b06] line 68): a lost response gave 3 submits
++(the nodes folder twice) and COMPLETED. After: 2 submits, one per folder. The 15c mirror line reads "P11-REPAIR-06
++15c-mirror: submits=2 folders=2 maxSubmitsPerFolder=1 loadIdsReported=2 unreportedAcceptedLoads=0" ([p11g06] line 17).
++Repair gate: storageApi "Passed: Total 44, Failed 0" (line 15), storage "Passed: Total 183, Failed 0" (line 86), rag
++279/0 (line 267), services 136/0 (line 314); adversarial "Failed: Total 120, Failed 1, Errors 0, Passed 119" (line
++419), the one failure being the observation test P11FaultSpec P11-15c, whose fault wrapper does not forward
++`listLoads` (routed to test-engineer); `GATE_EXIT=1` (line 424). A full `sbt check` was not run by storage-engineer
++([p11s06] TEST RESULTS).
++
++**Open item: Neptune listing order (not confirmed).** The reconcile rule relies on `listLoads` listing most recent
++first ([submit] lines 77 to 85). storage-engineer wrote the Neptune behaviour from memory ([p11s06] ASSUMPTIONS 1):
++[svclimits] lines 94 to 98 mark the listing limit as not captured through the aws-docs server and to be verified
++before the live adapter is written, and the port doc ([graph] lines 166 to 172) states the order without a source. The orchestrator checked it against AWS documentation (aws-docs
++MCP, read as recorded in [p11s06]; https://docs.aws.amazon.com/neptune/latest/userguide/load-api-reference-status-requests.html
++and https://docs.aws.amazon.com/neptune/latest/userguide/load-api-reference-status-examples.html):
++
++| Premise | Result of the check |
++|---|---|
++| `limit` is 1 to 100, default 100 | CONFIRMED |
++| `overallStatus.fullUri` carries the load's source URI | CONFIRMED (example response) |
++| queued (`LOAD_IN_QUEUE`) load IDs come first, sorted from most recent to earliest | CONFIRMED, for queued loads only |
++| order of the load IDs that are not queued | NOT CONFIRMED: not stated on these pages |
++
++So the "most recent first" premise rests on documentation only for queued loads. This stays open for the live adapter
++(Phase 12 or later) ([p11s06] orchestrator check; [p11-status] P11-REPAIR-06 row). `documentation-engineer` did not
++read these pages for this pass.
++
++Residual risks ([p11s06] RISKS, BLOCKED-ON EVIDENCE):
++
++- Any loader that cannot list, including every current test wrapper, leaves an unknown-outcome submit unresolved: the
++  run stays PARTIAL and the folder is not resubmitted until a listing-capable loader reconciles it or a human acts.
++- One extra `listLoads` call before every submit.
++- Not covered: a crash after Neptune accepts but before the ledger records (the existing crash bullet above).
++- A `SUBMIT_UNKNOWN` step whose set hash differs from the current set is not reconciled; its attempt stays recorded
++  ([loader] line 1096 checks `e.contentHash == set.setHash`).
++- No bounded load test against a real environment: no live adapter, no approved environment, no AWS call.
++- Manual action, only if a live run stays unresolved: a human checks the Neptune loads for the folder named in the
++  `neptune-submit#...` step (`incident-responder` with human approval) ([p11s06] MANUAL ACTION REQUIRED).
++
+ ### 5.4 Cross-run policy: latest run wins
+ 
+ One shared Neptune graph holds the union of every loaded run, and every load replaces the single-cardinality
+@@ -667,6 +792,66 @@ with 1,946 items ([05a] VALIDATION RESULTS) plus `affiliation-edges` 50. Each of
+ exactly `jointPublicationCount` edge-support items, and the 120 HAS_TOPIC `:ID`s equal the work-topic-links keys
+ ([05a]).
+ 
++**Record versions per loader table (Phase 11, P11-REPAIR-11).**
++
++- **Before.** The loader tables pinned `researcher-resolution-v1` and `researcher-uncertainty-v1` as literals. The
++  DynamoDB table check required the load entry's `schemaVersion` to equal that literal. So a run of the current
++  Spark, which writes v2 since P11-REPAIR-10, was refused with ENTRY_SCHEMA_MISMATCH ([p11s11]). The fail-before
++  run shows "ENTRY_SCHEMA_MISMATCH at entries[33].schemaVersion: researcher-resolution holds
++  researcher-resolution-v1, the entry says researcher-resolution-v2" ([p11b11] line 14).
++- **Now** ([tables] lines 27 to 53 and 298 to 385):
++  - `TableSchema.recordContract: Option[SchemaVersion]` holds the core contract object and replaces the version
++    string.
++  - All 11 loader tables name `SchemaVersions.<contract>`, and no version literal is left.
++  - `readableRecordVersions` lists the contract's readable set, and `readsRecordVersion(v)` is an exact match
++    against it.
++  - `recordSchemaVersion` now means the version that a writer emits now (`recordContract.current`). It is not the
++    version of every stored item.
++- **The DynamoDB entry check** ([loader] lines 261 to 272) uses `readsRecordVersion`. For example,
++  `researcher-resolution` and `researcher-uncertainty` take both v1 (stored runs) and v2.
++  - An entry carrying another contract's version is refused before any write. The refusal is
++    ENTRY_SCHEMA_MISMATCH, with the detail "<table> holds <v1> or <v2>, the entry says <v>".
++  - A version that core cannot read at all (for example v3) is refused earlier, with MANIFEST_INVALID /
++    UNSUPPORTED_SCHEMA_VERSION.
++  - For every loader table, `readsRecordVersion` accepts exactly the core contract's readable set. It refuses
++    other versions, case variants, padded, empty and null values ([p11s11] VALIDATION RESULTS).
++- **The S3_VECTORS entry check** ([loader] lines 419 to 429) uses `SchemaVersions.SemanticSummary.supports`. That
++  contract has one readable version, so the behaviour is unchanged.
++- **Items are unchanged.** Each line is stored verbatim as `record`. A v2 item therefore holds every v2 field,
++  including `rejectedPairDecisionIds` and the three flagged-merge fields of `researcher-uncertainty-v2`. The
++  item's `schemaVersion` attribute is the entry's version, which the per-line check (section 8) makes equal to the
++  line's own. The keys are unchanged ([p11s11] ITEMS AND RUNTIME VISIBILITY; `LoaderItems.scala` lines 45 to 49).
++- **On the read side**, rag decodes `record` with `Contracts.read`, which reads v1 and v2, and never compares the
++  `schemaVersion` attribute ([p11s11]). What rag does with the v2 fields is in
++  [`runtime-agents.md`](runtime-agents.md), section 0.
++- **Neptune.** The `Researcher` node is unchanged: it has no flag property ([p11s11]).
++- **CanonicalLink.** No loader table uses `CanonicalLink`. Its only entry, S3 `resolution-non-linked-links`, is
++  NOT_SELECTED ([p11s11] CHANGES).
++
++**Tests and evidence** ([p11s11] TEST RESULTS).
++
++- New tests: `RecordVersionSpec` (storage, 4 tests) and `LoaderVersionsSpec` (storageApi, 3 tests).
++- Before the fix:
++  - `RecordVersionSpec`: "Failed: Total 4, Failed 2, Errors 0, Passed 2" ([p11b11] line 41);
++  - `LoaderVersionsSpec`: "12 errors found", a compile failure on the missing API (line 162).
++- After the fix: 3/3 and 4/4 ([p11a11] lines 25 and 34).
++- Gate:
++
++  | Suite | Result | [p11g11] line |
++  |---|---|---|
++  | storageApi | 47/0 | 18 |
++  | storage | 187/0 | 92 |
++  | rag | 279/0 | 277 |
++  | services | 136/0 | 341 |
++  | adversarial subset | "Failed: Total 120, Failed 1" (P11-15c, test-engineer's observation test) | 445 |
++  | gate exit | `GATE_EXIT=1` | 450 |
++
++- The v2 test run is the real p7-wo-02b sample rewritten through core `Contracts.write`, so its v2 records are
++  synthetic, not Spark output ([p11s11] ASSUMPTIONS 1). It COMPLETES with 205 and 207 lines LOADED and 0
++  rejected.
++- Not run: a real Spark v2 run through the loader, a bounded load test, and a full `sbt check` ([p11s11]
++  BLOCKED-ON EVIDENCE).
++
+ Config: physical table names come from the config-v1 `dynamoDb` section through
+ `TableNames.of(dynamoDb.physicalByLogicalId)`; a missing `dynamoDb` section is a CONFIGURATION refusal; a
+ storage-api test checks that `DynamoDbConfig.LogicalTableIds` equals the `Tables.all` IDs; no literal table names
+@@ -1171,6 +1356,19 @@ TEST RESULTS). The tests are in `VectorBatchSpec` (18) and `Phase8IngestionSpec`
+ | (repair 03) Renderer throws a non-fatal throwable, checked exceptions included | RENDER_FAILED; batch FAILED | [vload] `rendered`; `PortFaultSpec` |
+ | (repair 03) A key whose stored vector has other metadata, or whose GetVectors state is unknown | EXISTING_VECTOR_CONFLICT or READ_FAILED before any embedding or reuse object (same reason and detail as before) | [vbatch] `process`; [vload] `existing`; `VectorBatchSpec` G1b tests |
+ 
++Checks changed or added in Phase 11 (P11-REPAIR-11; [p11s11]; tests `RecordVersionSpec` and `LoaderVersionsSpec`,
++section 6.2). The report ran no mutation round.
++
++| Check | Outcome | Source |
++|---|---|---|
++| A DYNAMODB entry's `schemaVersion` is not a version that its table's core contract reads (`TableSchema.readsRecordVersion`; before P11-REPAIR-11, the entry had to equal one pinned literal) | ENTRY_SCHEMA_MISMATCH refusal before any write, detail "<table> holds <v1> or <v2>, the entry says <v>" | [loader] lines 261 to 272; [p11b11] line 14 (the v2 refusal before the fix) |
++| A JSON line whose own `provenance.schemaVersion` is not its entry's `schemaVersion` (new) | the line is a rejected record, RECORD_INVALID, detail "the record is <v>, the entry says <v'>: every line of an entry carries the entry's schemaVersion"; the other lines load | `LoaderItems.scala` lines 143 to 152; "a line whose version is not the entry's is a rejected record" in `RecordVersionSpec` |
++
++The per-line check closes a gap. After P11-REPAIR-10, a v1 entry holding a v2 line was loaded and labelled v1
++([p11s11] CHANGES). Rejecting such a line, rather than refusing the run, follows the invalid-line policy (section
++10; [p11s11] ASSUMPTIONS 2). Before the fix, the test got items 1, 2 and 3 where it expected 1 and 3 ([p11s11]
++TEST RESULTS).
++
+ Neptune part files go through the core file check (`NeptuneCsv.validateFile` with the run's
+ `graphPolicyVersion`: strict UTF-8, header, value ranges, cross-field rules, duplicate `:ID` within a file)
+ ([05a] WORK ORDER "strict UTF-8 core file check"; [rep01] findings 1, 4, 5 and RISKS).
+@@ -1345,6 +1543,10 @@ Added by repair 03 and repair 04:
+   `ConditionalPut`. A retried attempt that its own condition refuses reads the item back, and if the item is this
+   call's item, the put counts as done (a lost response). A refusal on the first attempt is a real conflict and is
+   never re-read ([s04] N5; tests in `ActivationSpec`, mutations M9, M10).
++- Phase 11 (P11-REPAIR-06, `storage-loader/6`): a transient error from a Neptune `submit` is no longer retried
++  blindly, because the loader API takes no client token. The attempt is recorded and reconciled through the load
++  listing first; only a proven non-acceptance is submitted again, after the same backoff and within the same attempt
++  limit (section 5.3.1; [p11s06] DESIGN).
+ 
+ Condition before Part B (round 12 finding 3, LOW): read-back is safe only if `loaderId` is unique per process; it
+ breaks if two processes share a `loaderId` under a coarse or fixed clock. Fix: state the precondition in
+@@ -1377,7 +1579,9 @@ Load report ([s03] finding 7; [s04] README fields "Load report"): content-addres
+ **before** the run step is COMPLETED; a failure leaves the run PARTIAL, and ALREADY_LOADED checks that both exist.
+ Repair 04 added the field `activation`, the status UNREGISTERED and rule version `storage-loader/3`; repair 05 raised
+ the rule version to `storage-loader/4` ([s05] DESIGN). Phase 8 raised it to `storage-loader/5` and added the
+-optional entry field `vectorBatches` ([model] lines 26 to 34 and 254; [p8s01] items 1 and 7). Round 11
++optional entry field `vectorBatches` ([model] lines 26 to 34 and 254; [p8s01] items 1 and 7). Phase 11
++(P11-REPAIR-06) raised it to `storage-loader/6` and added the report field `neptuneSubmitAttempts`; a report stored
++before `storage-loader/6` still reads (section 5.3.1; [model] lines 32 to 39 and 356; [p11s06] DESIGN). Round 11
+ notes a crash after register and before release writes a second report, while the registry still points at the
+ first (LOW) ([r11] "Judgments").
+ 
+@@ -1437,6 +1641,12 @@ Neptune RESUME (files added later are not picked up) ([s03] RISKS); and whether
+ first out ([r12] finding 2). The loader no longer uses AUTO, so Part A's open question about AUTO and added files
+ no longer applies (section 5.2).
+ 
++Phase 11 (P11-REPAIR-06): the Neptune load listing (`GET /loader`) that `storageApi` now models as
++`GraphBulkLoader.listLoads` uses `ServiceLimits.NeptuneLoadListMax` = 100 ([svclimits] line 99). The orchestrator's
++AWS-docs check confirmed the `limit` range 1 to 100 (default 100), `overallStatus.fullUri` as the load's source and
++the order of queued loads (most recent first); it did NOT confirm the order of loads that are not queued, which the
++reconcile rule relies on. That stays open (section 5.3.1; [p11s06] orchestrator check).
++
+ ## 12. Cleanup procedures (human only)
+ 
+ None has been run. Each needs human approval and runs through `infra-engineer` scripts or
+@@ -1494,6 +1704,9 @@ Data destruction is always a human decision ([agents], Escalation rules).
+ | Phase 8: embedder or renderer throw escaping the load (P8-WO-03 G7f) | **Fixed in repair 03:** a non-fatal throw becomes EMBEDDING_FAILED or RENDER_FAILED, and the lease is not left held (section 7.4). Still escaping, by design: fatal errors and throws from the other ports, pinned by `P7LoaderContentionSpec`. The future Bedrock adapter must wrap every SDK exception | [p8rp03]; [p8tt04] lines 38 to 41; [p8t03] RISKS |
+ | Phase 8: embedder calls for keys that are then refused (P8-WO-03 G1b) | **Fixed in repair 03:** the GetVectors conflict check runs before the embedder; G1b went from 357 calls to 1 (section 7.5) | [p8tt03] line 54; [p8tt04] line 48; [p8rp03] |
+ | Phase 8: review | **Code and build: done.** P8-WO-05 round 1 reviewed P8-WO-01 to P8-REPAIR-04: "**Verdict: APPROVE**". Findings 1 to 10 are LOW or INFO conditions, and the storage ones are rows in this table. **Docs:** round 2 asked for changes; this revision applies them, and a re-review of the changed lines is pending | [p8r1]; [p8r2] |
++| Phase 11: Neptune listing order for loads that are not queued (P11-R1-07 follow-up) | Open, for the live adapter (Phase 12 or later). The reconcile rule assumes `listLoads` is most recent first; AWS documentation confirms that only for queued loads (section 5.3.1) | [p11s06] orchestrator check, ASSUMPTIONS 1, BLOCKED-ON EVIDENCE; [p11-status] P11-REPAIR-06 row |
++| Phase 11: observation test P11-15c (test-engineer) | Open. Its lossy wrapper forwards only `submit` and `status`, so the accepted ID cannot be found and the run stays PARTIAL (expected COMPLETED, obtained PARTIAL). storage-engineer's options: forward `listLoads` in the wrapper, or expect PARTIAL with one submit and the `SUBMIT_UNKNOWN` step | [p11s06] WHAT 15c PRINTS NOW, BLOCKED-ON OWNER 1; [p11g06] lines 324 and 419 |
++| Phase 11: re-review of P11-R1-07 and a bounded load test | Pending: `code-reviewer` re-review; no bounded load test (no live adapter, no approved environment, no AWS call) | [p11s06] NEXT GATE, BLOCKED-ON EVIDENCE |
+ 
+ ### 13.2 README Phase 7 gate items: final table of round 15
+ 
+@@ -1863,6 +2076,53 @@ grep -h 'OBSERVATION G1b' $P/p8-wo-03/targeted.log $P/p8-repair-04/targeted.log
+ # P8-WO-03 OBSERVATION G1b: pass 2 (renderer changed) made 1 embedder calls and wa
+ ```
+ 
++Phase 11 (P11-REPAIR-DOCS-2, replayed on 2026-11-15 from the repository root against the uncommitted working tree;
++every command exited 0 and the outputs matched [p11s06] and section 5.3.1):
++
++```bash
++# rule version and report field (sections 5.1, 5.3.1, 10)
++grep -n 'LoaderRuleVersion: String\|neptuneSubmitAttempts: Vector' \
++  modules/storage/src/main/scala/org/scholarchain/storage/load/LoadModel.scala
++# 39:val LoaderRuleVersion: String = "storage-loader/6"
++# 356:    neptuneSubmitAttempts: Vector[NeptuneSubmitAttempt] = Vector.empty
++# ledger status and attempt step name (section 5.3.1)
++grep -n 'val SubmitUnknown\|def neptuneSubmitStep' \
++  modules/storage/src/main/scala/org/scholarchain/storage/load/RunLedger.scala
++# 428:  val SubmitUnknown: String = "SUBMIT_UNKNOWN"
++# 448:  def neptuneSubmitStep(kind: String, n: Int): String = f"$NeptuneSubmitPrefix$kind#$n%03d"
++# the port change and the listing limit (sections 5.3.1, 11)
++grep -n 'def listLoads\|source: Option\[String\] = None' \
++  modules/storage-api/src/main/scala/org/scholarchain/storage/api/Graph.scala
++# 145:    source: Option[String] = None
++# 173:  def listLoads(limit: Int): Either[StorageError, Vector[String]] =
++grep -n 'NeptuneLoadListMax: Int' modules/storage-api/src/main/scala/org/scholarchain/storage/api/ServiceLimits.scala
++# 99:  val NeptuneLoadListMax: Int = 100
++# repair gate totals and the fail-before run (section 5.3.1; ANSI colour codes removed)
++P=docs/agent-runs/phase-11/verification/p11-repair-06
++grep -n 'Passed: Total\|Failed: Total\|GATE_EXIT\|15c-mirror' $P/gate.log | sed 's/\x1b\[[0-9;]*m//g'
++# 15:[info] Passed: Total 44, Failed 0, Errors 0, Passed 44
++# 17:P11-REPAIR-06 15c-mirror: submits=2 folders=2 maxSubmitsPerFolder=1 loadIdsReported=2 unreportedAcceptedLoads=0
++# 86:[info] Passed: Total 183, Failed 0, Errors 0, Passed 183
++# 267:[info] Passed: Total 279, Failed 0, Errors 0, Passed 279
++# 314:[info] Passed: Total 136, Failed 0, Errors 0, Passed 136
++# 419:[error] Failed: Total 120, Failed 1, Errors 0, Passed 119
++# 424:GATE_EXIT=1
++grep -n 'Failed: Total' $P/before.log | sed 's/\x1b\[[0-9;]*m//g'
++# 68:[error] Failed: Total 4, Failed 3, Errors 0, Passed 1
++```
++
++[p11-status]: agent-runs/phase-11/run-status.md
++[p11rv1]: agent-runs/phase-11/reviews/round-01-p11-wo-03-code-reviewer.md
++[p11s06]: agent-runs/phase-11/agent-reports/p11-repair-06-storage-engineer-report.md
++[p11b06]: agent-runs/phase-11/verification/p11-repair-06/before.log
++[p11g06]: agent-runs/phase-11/verification/p11-repair-06/gate.log
++[p11s11]: agent-runs/phase-11/agent-reports/p11-repair-11-storage-engineer-report.md
++[p11b11]: agent-runs/phase-11/verification/p11-repair-11/before.log
++[p11a11]: agent-runs/phase-11/verification/p11-repair-11/after-new.log
++[p11g11]: agent-runs/phase-11/verification/p11-repair-11/gate.log
++[submit]: ../modules/storage/src/main/scala/org/scholarchain/storage/load/NeptuneSubmit.scala
++[svclimits]: ../modules/storage-api/src/main/scala/org/scholarchain/storage/api/ServiceLimits.scala
++[p11spec]: ../modules/storage/src/test/scala/org/scholarchain/storage/load/NeptuneSubmitOutcomeSpec.scala
+ [p8-prompt]: agent-runs/phase-08/work-orders/prompt.md
+ [p8-status]: agent-runs/phase-08/run-status.md
+ [p8-assign]: agent-runs/phase-08/work-orders/assignments.md

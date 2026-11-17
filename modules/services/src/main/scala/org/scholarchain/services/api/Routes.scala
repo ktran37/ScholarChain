@@ -155,15 +155,21 @@ object Routes {
       "readyz",
       None,
       (req, _) => {
+        // READY and DEGRADED (only optional checks fail: the semantic or model breaker) are 200;
+        // NOT_READY (a required check fails) is 503 (Phase 11 repair 03, P11-R1-09)
         val checks = s.operations.readiness
-        val ok = checks.forall(_.ok)
+        val verdict = Readiness.of(checks)
         val body = ujson.Obj(
-          "status" -> (if (ok) "READY" else "NOT_READY"),
-          "checks" -> ujson.Arr.from(checks.map(c => ujson.Obj("name" -> c.name, "ok" -> c.ok)))
+          "status" -> verdict.toString,
+          "checks" -> ujson.Arr.from(
+            checks.map(c => ujson.Obj("name" -> c.name, "ok" -> c.ok, "required" -> c.required))
+          )
         )
         // a 503 probe answer carries the trace and request IDs like every error body (finding 11)
-        if (!ok) { body("traceId") = req.traceId; body("requestId") = req.requestId }
-        Right(ApiResponse.json(if (ok) 200 else 503, body))
+        if (verdict == Readiness.NOT_READY) {
+          body("traceId") = req.traceId; body("requestId") = req.requestId
+        }
+        Right(ApiResponse.json(verdict.status, body))
       }
     ),
     Route(

@@ -237,6 +237,10 @@ object EdgeSupportRecord {
   * `C_r <= T_r`; `M_r <= T_r`; `A_r = T_r / P_r`; `W_r >= C_r`; `maximumTeamWorkIds` at least one,
   * strictly ascending, at most `maximumTeamWorkCount`; `maximumTeamWorkCount` within [1, P_r].
   *
+  * @param status
+  *   the researcher's `ResearcherResolution.status` (status only, unchanged in
+  *   `collaboration-stats-v1`): a flagged merge is `LINKED` here; whether it is flagged is in
+  *   `ResearcherResolution` (v2) and `ResearcherUncertainty.researcherFlaggedMerge` (v2)
   * @param maximumTeamWorkCount
   *   number of the researcher's works with `M_r` coauthors (the list may be a bounded prefix)
   * @param weightedDegree

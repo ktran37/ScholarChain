@@ -17,7 +17,17 @@ final case class SchemaVersion(current: String, readable: Set[String]) {
   * record is decoded). A reader therefore cannot choose an older decoder from the version: a
   * `work-v2` writer cannot be read by a `work-v1` reader, and `work-v1` files already stored cannot
   * be read by a `work-v2` codec whose fields differ. `SchemaVersion.readable` can list more than
-  * one version only while every listed version has the same fields.
+  * one version only while every listed version has the same fields, with one exception:
+  *
+  * Additive, read-compatible bump (first used by `canonical-link-v2`; also
+  * `researcher-resolution-v2` and `researcher-uncertainty-v2`). A new version that only adds fields
+  * with a default (an empty collection or `None`) keeps the older version readable, because the one
+  * codec reads an older record (which lacks the field) into the default. Conditions: the field's
+  * scaladoc says what the default means in an older record (usually "not assessed"); the validator
+  * refuses a non-default value in a record of the older version; writers always emit the current
+  * version (and, with `serializeDefaults`, the new field). Readers of the older version's code
+  * still cannot read new records (an unknown key is refused), so writer and reader code still
+  * deploy together; only the stored older files need no rewrite.
   *
   * A future v2 is therefore a planned, coordinated migration: the writer, the reader, and every
   * stored file change together (rewrite or reprocess the stored files), and the new reader is
@@ -53,13 +63,29 @@ object SchemaVersions {
 
   /** Phase 5 entity-resolution contracts. `MatchDecision` (`match-decision-v1`) is unchanged. */
   val ResolutionDecision: SchemaVersion = only("resolution-decision-v1")
-  val CanonicalLink: SchemaVersion = only("canonical-link-v1")
+
+  /** `canonical-link-v2` (Phase 11, P11-REPAIR-04) adds `CanonicalLink.uncertainty`. It is an
+    * additive, read-compatible bump (see the rule above): `canonical-link-v1` stays readable, a v1
+    * record reads with `uncertainty` empty (meaning not assessed), and a v1 record that carries an
+    * uncertainty is refused.
+    */
+  val CanonicalLink: SchemaVersion =
+    SchemaVersion("canonical-link-v2", Set("canonical-link-v1", "canonical-link-v2"))
 
   /** Phase 6 Spark analytics contracts (`AnalyticsModel`, `SemanticSummaryModel`,
     * `SparkManifestModel`). Kept out of `all`, like `resolution`, so the Hadoop producer versions
     * and run IDs that fold `all` are unchanged.
     */
-  val ResearcherResolution: SchemaVersion = only("researcher-resolution-v1")
+  /** `researcher-resolution-v2` (Phase 11, P11-REPAIR-10) adds
+    * `ResearcherResolution.rejectedPairDecisionIds`. Additive and read-compatible (see the rule
+    * above): `researcher-resolution-v1` stays readable and reads with the field `None` (not
+    * assessed); a v1 record that carries the field is refused.
+    */
+  val ResearcherResolution: SchemaVersion =
+    SchemaVersion(
+      "researcher-resolution-v2",
+      Set("researcher-resolution-v1", "researcher-resolution-v2")
+    )
   val ComponentMembership: SchemaVersion = only("component-membership-v1")
   val ComponentRecord: SchemaVersion = only("component-v1")
   val CommunityMembership: SchemaVersion = only("community-membership-v1")
@@ -68,7 +94,18 @@ object SchemaVersions {
   val PathEvidence: SchemaVersion = only("path-evidence-v1")
   val BridgeRecord: SchemaVersion = only("bridge-v1")
   val CorenessRecord: SchemaVersion = only("coreness-v1")
-  val ResearcherUncertainty: SchemaVersion = only("researcher-uncertainty-v1")
+
+  /** `researcher-uncertainty-v2` (Phase 11, P11-REPAIR-10) adds `researcherFlaggedMerge`,
+    * `flaggedLinkedCoauthorCount` and `flaggedLinkedEdgeWeight`, and counts flagged LINKED
+    * coauthors in the two shares when they are present. Additive and read-compatible:
+    * `researcher-uncertainty-v1` stays readable and reads with the three fields `None` (not
+    * assessed), for which the shares keep the v1 formula; a v1 record that carries them is refused.
+    */
+  val ResearcherUncertainty: SchemaVersion =
+    SchemaVersion(
+      "researcher-uncertainty-v2",
+      Set("researcher-uncertainty-v1", "researcher-uncertainty-v2")
+    )
   val SemanticSummary: SchemaVersion = only("semantic-summary-v1")
   val SparkRunManifest: SchemaVersion = only("spark-run-manifest-v1")
   val LoadManifest: SchemaVersion = only("load-manifest-v1")

@@ -1,0 +1,688 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/core/target/scala-3.3.9/test-classes ...
+[error] -- Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:60:80 
+[error] 60 |  private val clean: ResearcherResolution = linked.copy(rejectedPairDecisionIds = Some(Vector.empty))
+[error]    |                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]    |method copy in class ResearcherResolution: (researcherId: String,
+[error]    |  status: org.scholarchain.core.ResearcherResolutionStatus,
+[error]    |  mentionIds: Vector[String], canonicalLinkIds: Vector[String],
+[error]    |  decisionIds: Vector[String], resolutionPolicyVersion: String, provenance:
+[error]    |  org.scholarchain.core.Provenance): org.scholarchain.core.ResearcherResolution does not have a parameter rejectedPairDecisionIds
+[error] -- Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:63:82 
+[error] 63 |  private val flagged: ResearcherResolution = linked.copy(rejectedPairDecisionIds = Some(RejectedIds))
+[error]    |                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]    |method copy in class ResearcherResolution: (researcherId: String,
+[error]    |  status: org.scholarchain.core.ResearcherResolutionStatus,
+[error]    |  mentionIds: Vector[String], canonicalLinkIds: Vector[String],
+[error]    |  decisionIds: Vector[String], resolutionPolicyVersion: String, provenance:
+[error]    |  org.scholarchain.core.Provenance): org.scholarchain.core.ResearcherResolution does not have a parameter rejectedPairDecisionIds
+[error] -- Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:69:27 
+[error] 69 |    researcherFlaggedMerge = Some(false),
+[error]    |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]    |method copy in class ResearcherUncertainty: (researcherId: String, window: org.scholarchain.core.TimeWindow,
+[error]    |  policyVersion: String,
+[error]    |  researcherStatus: org.scholarchain.core.ResearcherResolutionStatus,
+[error]    |  distinctCoauthorCount: Long, weightedDegree: Long,
+[error]    |  unlinkedCoauthorCount: Long, unresolvedCoauthorCount: Long,
+[error]    |  conflictCoauthorCount: Long, unlinkedEdgeWeight: Long,
+[error]    |  unresolvedEdgeWeight: Long, conflictEdgeWeight: Long,
+[error]    |  uncertainCoauthorShare: Option[Double], uncertainWeightShare: Option[Double],
+[error]    |  metricVersion: String, provenance: org.scholarchain.core.Provenance):
+[error]    |  org.scholarchain.core.ResearcherUncertainty does not have a parameter researcherFlaggedMerge
+[error] -- Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:70:31 
+[error] 70 |    flaggedLinkedCoauthorCount = Some(1L),
+[error]    |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]    |method copy in class ResearcherUncertainty: (researcherId: String, window: org.scholarchain.core.TimeWindow,
+[error]    |  policyVersion: String,
+[error]    |  researcherStatus: org.scholarchain.core.ResearcherResolutionStatus,
+[error]    |  distinctCoauthorCount: Long, weightedDegree: Long,
+[error]    |  unlinkedCoauthorCount: Long, unresolvedCoauthorCount: Long,
+[error]    |  conflictCoauthorCount: Long, unlinkedEdgeWeight: Long,
+[error]    |  unresolvedEdgeWeight: Long, conflictEdgeWeight: Long,
+[error]    |  uncertainCoauthorShare: Option[Double], uncertainWeightShare: Option[Double],
+[error]    |  metricVersion: String, provenance: org.scholarchain.core.Provenance):
+[error]    |  org.scholarchain.core.ResearcherUncertainty does not have a parameter flaggedLinkedCoauthorCount
+[error] -- Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:71:28 
+[error] 71 |    flaggedLinkedEdgeWeight = Some(1L)
+[error]    |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]    |method copy in class ResearcherUncertainty: (researcherId: String, window: org.scholarchain.core.TimeWindow,
+[error]    |  policyVersion: String,
+[error]    |  researcherStatus: org.scholarchain.core.ResearcherResolutionStatus,
+[error]    |  distinctCoauthorCount: Long, weightedDegree: Long,
+[error]    |  unlinkedCoauthorCount: Long, unresolvedCoauthorCount: Long,
+[error]    |  conflictCoauthorCount: Long, unlinkedEdgeWeight: Long,
+[error]    |  unresolvedEdgeWeight: Long, conflictEdgeWeight: Long,
+[error]    |  uncertainCoauthorShare: Option[Double], uncertainWeightShare: Option[Double],
+[error]    |  metricVersion: String, provenance: org.scholarchain.core.Provenance):
+[error]    |  org.scholarchain.core.ResearcherUncertainty does not have a parameter flaggedLinkedEdgeWeight
+[error] -- Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:76:27 
+[error] 76 |    researcherFlaggedMerge = Some(false),
+[error]    |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]    |method copy in class ResearcherUncertainty: (researcherId: String, window: org.scholarchain.core.TimeWindow,
+[error]    |  policyVersion: String,
+[error]    |  researcherStatus: org.scholarchain.core.ResearcherResolutionStatus,
+[error]    |  distinctCoauthorCount: Long, weightedDegree: Long,
+[error]    |  unlinkedCoauthorCount: Long, unresolvedCoauthorCount: Long,
+[error]    |  conflictCoauthorCount: Long, unlinkedEdgeWeight: Long,
+[error]    |  unresolvedEdgeWeight: Long, conflictEdgeWeight: Long,
+[error]    |  uncertainCoauthorShare: Option[Double], uncertainWeightShare: Option[Double],
+[error]    |  metricVersion: String, provenance: org.scholarchain.core.Provenance):
+[error]    |  org.scholarchain.core.ResearcherUncertainty does not have a parameter researcherFlaggedMerge
+[error] -- Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:77:31 
+[error] 77 |    flaggedLinkedCoauthorCount = Some(0L),
+[error]    |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]    |method copy in class ResearcherUncertainty: (researcherId: String, window: org.scholarchain.core.TimeWindow,
+[error]    |  policyVersion: String,
+[error]    |  researcherStatus: org.scholarchain.core.ResearcherResolutionStatus,
+[error]    |  distinctCoauthorCount: Long, weightedDegree: Long,
+[error]    |  unlinkedCoauthorCount: Long, unresolvedCoauthorCount: Long,
+[error]    |  conflictCoauthorCount: Long, unlinkedEdgeWeight: Long,
+[error]    |  unresolvedEdgeWeight: Long, conflictEdgeWeight: Long,
+[error]    |  uncertainCoauthorShare: Option[Double], uncertainWeightShare: Option[Double],
+[error]    |  metricVersion: String, provenance: org.scholarchain.core.Provenance):
+[error]    |  org.scholarchain.core.ResearcherUncertainty does not have a parameter flaggedLinkedCoauthorCount
+[error] -- Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:78:28 
+[error] 78 |    flaggedLinkedEdgeWeight = Some(0L)
+[error]    |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]    |method copy in class ResearcherUncertainty: (researcherId: String, window: org.scholarchain.core.TimeWindow,
+[error]    |  policyVersion: String,
+[error]    |  researcherStatus: org.scholarchain.core.ResearcherResolutionStatus,
+[error]    |  distinctCoauthorCount: Long, weightedDegree: Long,
+[error]    |  unlinkedCoauthorCount: Long, unresolvedCoauthorCount: Long,
+[error]    |  conflictCoauthorCount: Long, unlinkedEdgeWeight: Long,
+[error]    |  unresolvedEdgeWeight: Long, conflictEdgeWeight: Long,
+[error]    |  uncertainCoauthorShare: Option[Double], uncertainWeightShare: Option[Double],
+[error]    |  metricVersion: String, provenance: org.scholarchain.core.Provenance):
+[error]    |  org.scholarchain.core.ResearcherUncertainty does not have a parameter flaggedLinkedEdgeWeight
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:129:24 
+[error] 129 |    assertEquals(linked.rejectedPairDecisionIds, None)
+[error]     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value rejectedPairDecisionIds is not a member of org.scholarchain.core.ResearcherResolution, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E007] Type Mismatch Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:156:34 
+[error] 156 |    assertEquals(ujson.read(okAll(Contracts.write(clean)))("rejectedPairDecisionIds"), ujson.Arr())
+[error]     |                                  ^^^^^^^^^^^^^^^^^^^^^^
+[error]     |Found:    Either[Vector[org.scholarchain.core.Violation], String]
+[error]     |Required: Either[Vector[org.scholarchain.core.Violation], ujson.Readable]
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error]     |
+[error]     | longer explanation available when compiling with `-explain`
+[error] -- [E007] Type Mismatch Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:158:23 
+[error] 158 |      ujson.read(okAll(Contracts.write(flagged)))("rejectedPairDecisionIds"),
+[error]     |                       ^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |Found:    Either[Vector[org.scholarchain.core.Violation], String]
+[error]     |Required: Either[Vector[org.scholarchain.core.Violation], ujson.Readable]
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error]     |
+[error]     | longer explanation available when compiling with `-explain`
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:182:22 
+[error] 182 |    assertEquals(read.rejectedPairDecisionIds, None)
+[error]     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value rejectedPairDecisionIds is not a member of org.scholarchain.core.ResearcherResolution, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:184:17 
+[error] 184 |    assert(!read.mergeUncertaintyAssessed)
+[error]     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value mergeUncertaintyAssessed is not a member of org.scholarchain.core.ResearcherResolution, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:185:17 
+[error] 185 |    assert(!read.isUncertain)
+[error]     |            ^^^^^^^^^^^^^^^^
+[error]     |value isUncertain is not a member of org.scholarchain.core.ResearcherResolution, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:216:48 
+[error] 216 |        unresolved.copy(rejectedPairDecisionIds = field),
+[error]     |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |method copy in class ResearcherResolution: (researcherId: String,
+[error]     |  status: org.scholarchain.core.ResearcherResolutionStatus,
+[error]     |  mentionIds: Vector[String], canonicalLinkIds: Vector[String],
+[error]     |  decisionIds: Vector[String], resolutionPolicyVersion: String, provenance:
+[error]     |  org.scholarchain.core.Provenance): org.scholarchain.core.ResearcherResolution does not have a parameter rejectedPairDecisionIds
+[error] -- Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:224:34 
+[error] 224 |          rejectedPairDecisionIds = field
+[error]     |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |method copy in class ResearcherResolution: (researcherId: String,
+[error]     |  status: org.scholarchain.core.ResearcherResolutionStatus,
+[error]     |  mentionIds: Vector[String], canonicalLinkIds: Vector[String],
+[error]     |  decisionIds: Vector[String], resolutionPolicyVersion: String, provenance:
+[error]     |  org.scholarchain.core.Provenance): org.scholarchain.core.ResearcherResolution does not have a parameter rejectedPairDecisionIds
+[error] -- Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:235:42 
+[error] 235 |      linked.copy(rejectedPairDecisionIds = Some(Vector("rd-v1:zz"))),
+[error]     |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |method copy in class ResearcherResolution: (researcherId: String,
+[error]     |  status: org.scholarchain.core.ResearcherResolutionStatus,
+[error]     |  mentionIds: Vector[String], canonicalLinkIds: Vector[String],
+[error]     |  decisionIds: Vector[String], resolutionPolicyVersion: String, provenance:
+[error]     |  org.scholarchain.core.Provenance): org.scholarchain.core.ResearcherResolution does not have a parameter rejectedPairDecisionIds
+[error] -- Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:240:42 
+[error] 240 |      linked.copy(rejectedPairDecisionIds = Some(RejectedIds.reverse)),
+[error]     |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |method copy in class ResearcherResolution: (researcherId: String,
+[error]     |  status: org.scholarchain.core.ResearcherResolutionStatus,
+[error]     |  mentionIds: Vector[String], canonicalLinkIds: Vector[String],
+[error]     |  decisionIds: Vector[String], resolutionPolicyVersion: String, provenance:
+[error]     |  org.scholarchain.core.Provenance): org.scholarchain.core.ResearcherResolution does not have a parameter rejectedPairDecisionIds
+[error] -- Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:245:42 
+[error] 245 |      linked.copy(rejectedPairDecisionIds = Some(Vector(Rejected, Rejected))),
+[error]     |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |method copy in class ResearcherResolution: (researcherId: String,
+[error]     |  status: org.scholarchain.core.ResearcherResolutionStatus,
+[error]     |  mentionIds: Vector[String], canonicalLinkIds: Vector[String],
+[error]     |  decisionIds: Vector[String], resolutionPolicyVersion: String, provenance:
+[error]     |  org.scholarchain.core.Provenance): org.scholarchain.core.ResearcherResolution does not have a parameter rejectedPairDecisionIds
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:269:19 
+[error] 269 |    assert(flagged.isUncertain)
+[error]     |           ^^^^^^^^^^^^^^^^^^^
+[error]     |value isUncertain is not a member of org.scholarchain.core.ResearcherResolution, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:270:19 
+[error] 270 |    assert(flagged.isFlaggedMerge)
+[error]     |           ^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value isFlaggedMerge is not a member of org.scholarchain.core.ResearcherResolution, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:271:19 
+[error] 271 |    assert(flagged.mergeUncertaintyAssessed)
+[error]     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value mergeUncertaintyAssessed is not a member of org.scholarchain.core.ResearcherResolution, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:273:14 
+[error] 273 |      flagged.uncertaintyReasons,
+[error]     |      ^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value uncertaintyReasons is not a member of org.scholarchain.core.ResearcherResolution, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:277:18 
+[error] 277 |    assert(!clean.isUncertain)
+[error]     |            ^^^^^^^^^^^^^^^^^
+[error]     |value isUncertain is not a member of org.scholarchain.core.ResearcherResolution, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:278:18 
+[error] 278 |    assert(!clean.isFlaggedMerge)
+[error]     |            ^^^^^^^^^^^^^^^^^^^^
+[error]     |value isFlaggedMerge is not a member of org.scholarchain.core.ResearcherResolution, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:279:17 
+[error] 279 |    assert(clean.mergeUncertaintyAssessed)
+[error]     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value mergeUncertaintyAssessed is not a member of org.scholarchain.core.ResearcherResolution, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:280:23 
+[error] 280 |    assertEquals(clean.uncertaintyReasons, Vector.empty[LinkUncertaintyReason])
+[error]     |                 ^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value uncertaintyReasons is not a member of org.scholarchain.core.ResearcherResolution, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:282:19 
+[error] 282 |    assert(!linked.isUncertain)
+[error]     |            ^^^^^^^^^^^^^^^^^^
+[error]     |value isUncertain is not a member of org.scholarchain.core.ResearcherResolution, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:283:19 
+[error] 283 |    assert(!linked.mergeUncertaintyAssessed)
+[error]     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value mergeUncertaintyAssessed is not a member of org.scholarchain.core.ResearcherResolution, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:285:22 
+[error] 285 |    assert(unresolved.isUncertain)
+[error]     |           ^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value isUncertain is not a member of org.scholarchain.core.ResearcherResolution, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:286:23 
+[error] 286 |    assert(!unresolved.isFlaggedMerge)
+[error]     |            ^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value isFlaggedMerge is not a member of org.scholarchain.core.ResearcherResolution, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:295:20 
+[error] 295 |    assert(link(M0).uncertaintyAssessed)
+[error]     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value uncertaintyAssessed is not a member of org.scholarchain.core.CanonicalLink, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:296:42 
+[error] 296 |    assert(!link(M0, "canonical-link-v1").uncertaintyAssessed)
+[error]     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value uncertaintyAssessed is not a member of org.scholarchain.core.CanonicalLink, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:297:26 
+[error] 297 |    assertEquals(link(M0).rejectedPairDecisionIds, Vector.empty[String])
+[error]     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value rejectedPairDecisionIds is not a member of org.scholarchain.core.CanonicalLink, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:298:46 
+[error] 298 |    assertEquals(flaggedLink(M0, RejectedIds).rejectedPairDecisionIds, RejectedIds)
+[error]     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value rejectedPairDecisionIds is not a member of org.scholarchain.core.CanonicalLink, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:302:32 
+[error] 302 |    import ResearcherResolution.rejectedPairDecisionIdsOf
+[error]     |                                ^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value rejectedPairDecisionIdsOf is not a member of object org.scholarchain.core.ResearcherResolution
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:304:17 
+[error] 304 |    assertEquals(rejectedPairDecisionIdsOf(Vector(link(M0), link(M1))), Some(Vector.empty))
+[error]     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |                 Not found: rejectedPairDecisionIdsOf
+[error]     |
+[error]     | longer explanation available when compiling with `-explain`
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:307:6 
+[error] 307 |      rejectedPairDecisionIdsOf(
+[error]     |      ^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |      Not found: rejectedPairDecisionIdsOf
+[error]     |
+[error]     | longer explanation available when compiling with `-explain`
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:313:6 
+[error] 313 |      rejectedPairDecisionIdsOf(
+[error]     |      ^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |      Not found: rejectedPairDecisionIdsOf
+[error]     |
+[error]     | longer explanation available when compiling with `-explain`
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:319:17 
+[error] 319 |    assertEquals(rejectedPairDecisionIdsOf(Vector(link(M0, "canonical-link-v1"))), None)
+[error]     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |                 Not found: rejectedPairDecisionIdsOf
+[error]     |
+[error]     | longer explanation available when compiling with `-explain`
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:320:17 
+[error] 320 |    assertEquals(rejectedPairDecisionIdsOf(Vector(link(M0), link(M1, "canonical-link-v1"))), None)
+[error]     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |                 Not found: rejectedPairDecisionIdsOf
+[error]     |
+[error]     | longer explanation available when compiling with `-explain`
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:323:6 
+[error] 323 |      rejectedPairDecisionIdsOf(
+[error]     |      ^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |      Not found: rejectedPairDecisionIdsOf
+[error]     |
+[error]     | longer explanation available when compiling with `-explain`
+[error] -- [E006] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:329:17 
+[error] 329 |    assertEquals(rejectedPairDecisionIdsOf(Vector.empty), None)
+[error]     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |                 Not found: rejectedPairDecisionIdsOf
+[error]     |
+[error]     | longer explanation available when compiling with `-explain`
+[error] -- [E007] Type Mismatch Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:361:30 
+[error] 361 |    val js = ujson.read(okAll(Contracts.write(flaggedUncertainty)))
+[error]     |                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |Found:    Either[Vector[org.scholarchain.core.Violation], String]
+[error]     |Required: Either[Vector[org.scholarchain.core.Violation], ujson.Readable]
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error]     |
+[error]     | longer explanation available when compiling with `-explain`
+[error] -- [E171] Type Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:362:16 
+[error] 362 |    assertEquals(js("researcherFlaggedMerge"), ujson.False)
+[error]     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |missing argument for parameter clue of method assertEquals in trait Assertions: (obtained: A, expected: B, clue: => Any)
+[error]     |  (implicit loc: munit.Location, compare: munit.Compare[A, B], diffOptions:
+[error]     |    munit.diff.DiffOptions): Unit
+[error] -- [E171] Type Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:363:16 
+[error] 363 |    assertEquals(js("flaggedLinkedCoauthorCount"), ujson.Num(1))
+[error]     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |missing argument for parameter clue of method assertEquals in trait Assertions: (obtained: A, expected: B, clue: => Any)
+[error]     |  (implicit loc: munit.Location, compare: munit.Compare[A, B], diffOptions:
+[error]     |    munit.diff.DiffOptions): Unit
+[error] -- [E171] Type Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:364:16 
+[error] 364 |    assertEquals(js("flaggedLinkedEdgeWeight"), ujson.Num(1))
+[error]     |    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |missing argument for parameter clue of method assertEquals in trait Assertions: (obtained: A, expected: B, clue: => Any)
+[error]     |  (implicit loc: munit.Location, compare: munit.Compare[A, B], diffOptions:
+[error]     |    munit.diff.DiffOptions): Unit
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:397:22 
+[error] 397 |    assertEquals(read.flaggedLinkedCoauthorCount, None)
+[error]     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value flaggedLinkedCoauthorCount is not a member of org.scholarchain.core.ResearcherUncertainty, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:398:17 
+[error] 398 |    assert(!read.mergeUncertaintyAssessed)
+[error]     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value mergeUncertaintyAssessed is not a member of org.scholarchain.core.ResearcherUncertainty, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:399:22 
+[error] 399 |    assertEquals(read.uncertainCoauthorCount, 1L)
+[error]     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value uncertainCoauthorCount is not a member of org.scholarchain.core.ResearcherUncertainty, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:400:22 
+[error] 400 |    assertEquals(read.uncertainEdgeWeight, 2L)
+[error]     |                 ^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value uncertainEdgeWeight is not a member of org.scholarchain.core.ResearcherUncertainty, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:401:17 
+[error] 401 |    assert(!read.researcherIsUncertain)
+[error]     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value researcherIsUncertain is not a member of org.scholarchain.core.ResearcherUncertainty, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:415:52 
+[error] 415 |      cleanUncertainty.copy(flaggedLinkedEdgeWeight = None),
+[error]     |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |method copy in class ResearcherUncertainty: (researcherId: String, window: org.scholarchain.core.TimeWindow,
+[error]     |  policyVersion: String,
+[error]     |  researcherStatus: org.scholarchain.core.ResearcherResolutionStatus,
+[error]     |  distinctCoauthorCount: Long, weightedDegree: Long,
+[error]     |  unlinkedCoauthorCount: Long, unresolvedCoauthorCount: Long,
+[error]     |  conflictCoauthorCount: Long, unlinkedEdgeWeight: Long,
+[error]     |  unresolvedEdgeWeight: Long, conflictEdgeWeight: Long,
+[error]     |  uncertainCoauthorShare: Option[Double], uncertainWeightShare: Option[Double],
+[error]     |  metricVersion: String, provenance: org.scholarchain.core.Provenance):
+[error]     |  org.scholarchain.core.ResearcherUncertainty does not have a parameter flaggedLinkedEdgeWeight
+[error] -- Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:420:51 
+[error] 420 |      cleanUncertainty.copy(researcherFlaggedMerge = None),
+[error]     |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |method copy in class ResearcherUncertainty: (researcherId: String, window: org.scholarchain.core.TimeWindow,
+[error]     |  policyVersion: String,
+[error]     |  researcherStatus: org.scholarchain.core.ResearcherResolutionStatus,
+[error]     |  distinctCoauthorCount: Long, weightedDegree: Long,
+[error]     |  unlinkedCoauthorCount: Long, unresolvedCoauthorCount: Long,
+[error]     |  conflictCoauthorCount: Long, unlinkedEdgeWeight: Long,
+[error]     |  unresolvedEdgeWeight: Long, conflictEdgeWeight: Long,
+[error]     |  uncertainCoauthorShare: Option[Double], uncertainWeightShare: Option[Double],
+[error]     |  metricVersion: String, provenance: org.scholarchain.core.Provenance):
+[error]     |  org.scholarchain.core.ResearcherUncertainty does not have a parameter researcherFlaggedMerge
+[error] -- Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:425:50 
+[error] 425 |      uncertainty.copy(flaggedLinkedCoauthorCount = Some(0L)),
+[error]     |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |method copy in class ResearcherUncertainty: (researcherId: String, window: org.scholarchain.core.TimeWindow,
+[error]     |  policyVersion: String,
+[error]     |  researcherStatus: org.scholarchain.core.ResearcherResolutionStatus,
+[error]     |  distinctCoauthorCount: Long, weightedDegree: Long,
+[error]     |  unlinkedCoauthorCount: Long, unresolvedCoauthorCount: Long,
+[error]     |  conflictCoauthorCount: Long, unlinkedEdgeWeight: Long,
+[error]     |  unresolvedEdgeWeight: Long, conflictEdgeWeight: Long,
+[error]     |  uncertainCoauthorShare: Option[Double], uncertainWeightShare: Option[Double],
+[error]     |  metricVersion: String, provenance: org.scholarchain.core.Provenance):
+[error]     |  org.scholarchain.core.ResearcherUncertainty does not have a parameter flaggedLinkedCoauthorCount
+[error] -- Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:445:55 
+[error] 445 |    valid(cleanUncertainty.copy(researcherFlaggedMerge = Some(true)))
+[error]     |                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |method copy in class ResearcherUncertainty: (researcherId: String, window: org.scholarchain.core.TimeWindow,
+[error]     |  policyVersion: String,
+[error]     |  researcherStatus: org.scholarchain.core.ResearcherResolutionStatus,
+[error]     |  distinctCoauthorCount: Long, weightedDegree: Long,
+[error]     |  unlinkedCoauthorCount: Long, unresolvedCoauthorCount: Long,
+[error]     |  conflictCoauthorCount: Long, unlinkedEdgeWeight: Long,
+[error]     |  unresolvedEdgeWeight: Long, conflictEdgeWeight: Long,
+[error]     |  uncertainCoauthorShare: Option[Double], uncertainWeightShare: Option[Double],
+[error]     |  metricVersion: String, provenance: org.scholarchain.core.Provenance):
+[error]     |  org.scholarchain.core.ResearcherUncertainty does not have a parameter researcherFlaggedMerge
+[error] -- Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:449:31 
+[error] 449 |        researcherFlaggedMerge = Some(true)
+[error]     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |method copy in class ResearcherUncertainty: (researcherId: String, window: org.scholarchain.core.TimeWindow,
+[error]     |  policyVersion: String,
+[error]     |  researcherStatus: org.scholarchain.core.ResearcherResolutionStatus,
+[error]     |  distinctCoauthorCount: Long, weightedDegree: Long,
+[error]     |  unlinkedCoauthorCount: Long, unresolvedCoauthorCount: Long,
+[error]     |  conflictCoauthorCount: Long, unlinkedEdgeWeight: Long,
+[error]     |  unresolvedEdgeWeight: Long, conflictEdgeWeight: Long,
+[error]     |  uncertainCoauthorShare: Option[Double], uncertainWeightShare: Option[Double],
+[error]     |  metricVersion: String, provenance: org.scholarchain.core.Provenance):
+[error]     |  org.scholarchain.core.ResearcherUncertainty does not have a parameter researcherFlaggedMerge
+[error] -- Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:459:57 
+[error] 459 |      flaggedUncertainty.copy(flaggedLinkedCoauthorCount = Some(-1L)),
+[error]     |                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |method copy in class ResearcherUncertainty: (researcherId: String, window: org.scholarchain.core.TimeWindow,
+[error]     |  policyVersion: String,
+[error]     |  researcherStatus: org.scholarchain.core.ResearcherResolutionStatus,
+[error]     |  distinctCoauthorCount: Long, weightedDegree: Long,
+[error]     |  unlinkedCoauthorCount: Long, unresolvedCoauthorCount: Long,
+[error]     |  conflictCoauthorCount: Long, unlinkedEdgeWeight: Long,
+[error]     |  unresolvedEdgeWeight: Long, conflictEdgeWeight: Long,
+[error]     |  uncertainCoauthorShare: Option[Double], uncertainWeightShare: Option[Double],
+[error]     |  metricVersion: String, provenance: org.scholarchain.core.Provenance):
+[error]     |  org.scholarchain.core.ResearcherUncertainty does not have a parameter flaggedLinkedCoauthorCount
+[error] -- Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:464:54 
+[error] 464 |      flaggedUncertainty.copy(flaggedLinkedEdgeWeight = Some(0L)),
+[error]     |                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |method copy in class ResearcherUncertainty: (researcherId: String, window: org.scholarchain.core.TimeWindow,
+[error]     |  policyVersion: String,
+[error]     |  researcherStatus: org.scholarchain.core.ResearcherResolutionStatus,
+[error]     |  distinctCoauthorCount: Long, weightedDegree: Long,
+[error]     |  unlinkedCoauthorCount: Long, unresolvedCoauthorCount: Long,
+[error]     |  conflictCoauthorCount: Long, unlinkedEdgeWeight: Long,
+[error]     |  unresolvedEdgeWeight: Long, conflictEdgeWeight: Long,
+[error]     |  uncertainCoauthorShare: Option[Double], uncertainWeightShare: Option[Double],
+[error]     |  metricVersion: String, provenance: org.scholarchain.core.Provenance):
+[error]     |  org.scholarchain.core.ResearcherUncertainty does not have a parameter flaggedLinkedEdgeWeight
+[error] -- Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:469:52 
+[error] 469 |      cleanUncertainty.copy(flaggedLinkedEdgeWeight = Some(1L)),
+[error]     |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |method copy in class ResearcherUncertainty: (researcherId: String, window: org.scholarchain.core.TimeWindow,
+[error]     |  policyVersion: String,
+[error]     |  researcherStatus: org.scholarchain.core.ResearcherResolutionStatus,
+[error]     |  distinctCoauthorCount: Long, weightedDegree: Long,
+[error]     |  unlinkedCoauthorCount: Long, unresolvedCoauthorCount: Long,
+[error]     |  conflictCoauthorCount: Long, unlinkedEdgeWeight: Long,
+[error]     |  unresolvedEdgeWeight: Long, conflictEdgeWeight: Long,
+[error]     |  uncertainCoauthorShare: Option[Double], uncertainWeightShare: Option[Double],
+[error]     |  metricVersion: String, provenance: org.scholarchain.core.Provenance):
+[error]     |  org.scholarchain.core.ResearcherUncertainty does not have a parameter flaggedLinkedEdgeWeight
+[error] -- Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:476:35 
+[error] 476 |        flaggedLinkedCoauthorCount = Some(2L),
+[error]     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |method copy in class ResearcherUncertainty: (researcherId: String, window: org.scholarchain.core.TimeWindow,
+[error]     |  policyVersion: String,
+[error]     |  researcherStatus: org.scholarchain.core.ResearcherResolutionStatus,
+[error]     |  distinctCoauthorCount: Long, weightedDegree: Long,
+[error]     |  unlinkedCoauthorCount: Long, unresolvedCoauthorCount: Long,
+[error]     |  conflictCoauthorCount: Long, unlinkedEdgeWeight: Long,
+[error]     |  unresolvedEdgeWeight: Long, conflictEdgeWeight: Long,
+[error]     |  uncertainCoauthorShare: Option[Double], uncertainWeightShare: Option[Double],
+[error]     |  metricVersion: String, provenance: org.scholarchain.core.Provenance):
+[error]     |  org.scholarchain.core.ResearcherUncertainty does not have a parameter flaggedLinkedCoauthorCount
+[error] -- Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:477:32 
+[error] 477 |        flaggedLinkedEdgeWeight = Some(2L)
+[error]     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |method copy in class ResearcherUncertainty: (researcherId: String, window: org.scholarchain.core.TimeWindow,
+[error]     |  policyVersion: String,
+[error]     |  researcherStatus: org.scholarchain.core.ResearcherResolutionStatus,
+[error]     |  distinctCoauthorCount: Long, weightedDegree: Long,
+[error]     |  unlinkedCoauthorCount: Long, unresolvedCoauthorCount: Long,
+[error]     |  conflictCoauthorCount: Long, unlinkedEdgeWeight: Long,
+[error]     |  unresolvedEdgeWeight: Long, conflictEdgeWeight: Long,
+[error]     |  uncertainCoauthorShare: Option[Double], uncertainWeightShare: Option[Double],
+[error]     |  metricVersion: String, provenance: org.scholarchain.core.Provenance):
+[error]     |  org.scholarchain.core.ResearcherUncertainty does not have a parameter flaggedLinkedEdgeWeight
+[error] -- Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:483:54 
+[error] 483 |      flaggedUncertainty.copy(flaggedLinkedEdgeWeight = Some(2L)),
+[error]     |                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |method copy in class ResearcherUncertainty: (researcherId: String, window: org.scholarchain.core.TimeWindow,
+[error]     |  policyVersion: String,
+[error]     |  researcherStatus: org.scholarchain.core.ResearcherResolutionStatus,
+[error]     |  distinctCoauthorCount: Long, weightedDegree: Long,
+[error]     |  unlinkedCoauthorCount: Long, unresolvedCoauthorCount: Long,
+[error]     |  conflictCoauthorCount: Long, unlinkedEdgeWeight: Long,
+[error]     |  unresolvedEdgeWeight: Long, conflictEdgeWeight: Long,
+[error]     |  uncertainCoauthorShare: Option[Double], uncertainWeightShare: Option[Double],
+[error]     |  metricVersion: String, provenance: org.scholarchain.core.Provenance):
+[error]     |  org.scholarchain.core.ResearcherUncertainty does not have a parameter flaggedLinkedEdgeWeight
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:504:36 
+[error] 504 |    assertEquals(flaggedUncertainty.uncertainCoauthorCount, 2L)
+[error]     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value uncertainCoauthorCount is not a member of org.scholarchain.core.ResearcherUncertainty, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:505:36 
+[error] 505 |    assertEquals(flaggedUncertainty.uncertainEdgeWeight, 3L)
+[error]     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value uncertainEdgeWeight is not a member of org.scholarchain.core.ResearcherUncertainty, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:506:34 
+[error] 506 |    assertEquals(cleanUncertainty.uncertainCoauthorCount, 1L)
+[error]     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value uncertainCoauthorCount is not a member of org.scholarchain.core.ResearcherUncertainty, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:510:29 
+[error] 510 |    assert(!cleanUncertainty.researcherIsUncertain)
+[error]     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value researcherIsUncertain is not a member of org.scholarchain.core.ResearcherUncertainty, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:511:56 
+[error] 511 |    assert(cleanUncertainty.copy(researcherFlaggedMerge = Some(true)).researcherIsUncertain)
+[error]     |                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |method copy in class ResearcherUncertainty: (researcherId: String, window: org.scholarchain.core.TimeWindow,
+[error]     |  policyVersion: String,
+[error]     |  researcherStatus: org.scholarchain.core.ResearcherResolutionStatus,
+[error]     |  distinctCoauthorCount: Long, weightedDegree: Long,
+[error]     |  unlinkedCoauthorCount: Long, unresolvedCoauthorCount: Long,
+[error]     |  conflictCoauthorCount: Long, unlinkedEdgeWeight: Long,
+[error]     |  unresolvedEdgeWeight: Long, conflictEdgeWeight: Long,
+[error]     |  uncertainCoauthorShare: Option[Double], uncertainWeightShare: Option[Double],
+[error]     |  metricVersion: String, provenance: org.scholarchain.core.Provenance):
+[error]     |  org.scholarchain.core.ResearcherUncertainty does not have a parameter researcherFlaggedMerge
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:513:79 
+[error] 513 |      uncertainty.copy(researcherStatus = ResearcherResolutionStatus.CONFLICT).researcherIsUncertain
+[error]     |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value researcherIsUncertain is not a member of org.scholarchain.core.ResearcherUncertainty, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:515:28 
+[error] 515 |    assert(cleanUncertainty.mergeUncertaintyAssessed)
+[error]     |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value mergeUncertaintyAssessed is not a member of org.scholarchain.core.ResearcherUncertainty, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] -- [E008] Not Found Error: /Users/ktran/Downloads/cs441/ScholarChain/modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala:516:24 
+[error] 516 |    assert(!uncertainty.mergeUncertaintyAssessed)
+[error]     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[error]     |value mergeUncertaintyAssessed is not a member of org.scholarchain.core.ResearcherUncertainty, but could be made available as an extension method.
+[error]     |
+[error]     |The following import might make progress towards fixing the problem:
+[error]     |
+[error]     |  import munit.Clue.generate
+[error]     |
+[error] 71 errors found
+[error] (core / Test / compileIncremental) Compilation failed
+[error] Total time: 5 s, completed Nov 15, 2026, 11:41:56 PM
+EXIT=1

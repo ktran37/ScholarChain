@@ -1,0 +1,86 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 2 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/storage/target/scala-3.3.9/test-classes ...
+[info] done compiling
+P11-REPAIR-17 PROVENANCE test=late-in-pass source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/6 output=in-memory fakes only counters=submitsAccepted=3 folders=2 maxSubmitsPerFolder=2 lateInFlight=0 unreportedAcceptedLoads=1 listings=4
+P11-REPAIR-17 PROVENANCE test=late-across-passes source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/6 output=in-memory fakes only counters=submitsAccepted=3 folders=2 maxSubmitsPerFolder=2 lateInFlight=0 unreportedAcceptedLoads=1 listings=12
+P11-REPAIR-17 PROVENANCE test=superseded-unknown-reconciled source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/6 output=in-memory fakes only counters=submitsAccepted=3 folders=3 maxSubmitsPerFolder=1 lateInFlight=0 unreportedAcceptedLoads=1 listings=1
+Test run [36morg.scholarchain.storage.load.NeptuneLateAcceptanceSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.NeptuneLateAcceptanceSpec[0m.[91mlate acceptance within one pass: found before the resubmit, recorded, reported, polled[0m [90m0.62s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/NeptuneLateAcceptanceSpec.scala:82
+81:    assertEquals(f.graph.lateInFlight, 0)
+[7m82:    assertEquals(f.graph.requests.size, 2, f.graph.requests.map(_.source).toString)[0m
+83:    assertEquals(bySource(f).values.max, 1, "one load per staged folder")
+Vector(s3://test-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/nodes/f3c3c4cfb6f182ec/, s3://test-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/nodes/f3c3c4cfb6f182ec/, s3://test-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/relationships/fc4f4eaa259cb1dd/)
+[1m=> Obtained[0m
+3
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-2[0m
+[92m+3[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.NeptuneLateAcceptanceSpec.$init$$$anonfun$1[0m[1m([0m[1mNeptuneLateAcceptanceSpec.scala[0m:[1m82[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.NeptuneLateAcceptanceSpec[0m.[91mlate acceptance after the retry bound: the next pass adopts it instead of submitting[0m [90m0.326s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/NeptuneLateAcceptanceSpec.scala:138
+137:    assertEquals(r2.status, RunStatus.COMPLETED, r2.entries.map(e => e.name -> e.status).toString)
+[7m138:    assertEquals(f.graph.requests.size, 2, f.graph.requests.map(_.source).toString)[0m
+139:    assertEquals(bySource(f).values.max, 1, "the folder is not submitted again")
+Vector(s3://test-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/nodes/f3c3c4cfb6f182ec/, s3://test-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/nodes/f3c3c4cfb6f182ec/, s3://test-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/relationships/fc4f4eaa259cb1dd/)
+[1m=> Obtained[0m
+3
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-2[0m
+[92m+3[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.NeptuneLateAcceptanceSpec.$init$$$anonfun$2[0m[1m([0m[1mNeptuneLateAcceptanceSpec.scala[0m:[1m138[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.NeptuneLateAcceptanceSpec[0m.[91mthe late-acceptance check cannot list loads: the folder is not submitted again[0m [90m0.169s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/NeptuneLateAcceptanceSpec.scala:175
+174:      .load(location, fullInputs)
+[7m175:    assertEquals(r1.status, RunStatus.PARTIAL, r1.entries.map(e => e.name -> e.status).toString)[0m
+176:    assertEquals(submits, 1, "no resubmit while a late load cannot be excluded")
+Vector((Researcher,NOT_SELECTED), (Work,NOT_SELECTED), (Venue,NOT_SELECTED), (Topic,NOT_SELECTED), (Institution,NOT_SELECTED), (AUTHORED,NOT_SELECTED), (PUBLISHED_IN,NOT_SELECTED), (COAUTHORED_WITH,NOT_SELECTED), (HAS_TOPIC,NOT_SELECTED), (AFFILIATED_WITH,NOT_SELECTED), (researcher-metrics,NOT_SELECTED), (researcher-resolution,NOT_SELECTED), (researcher-uncertainty,NOT_SELECTED), (component-membership,NOT_SELECTED), (community-membership,NOT_SELECTED), (bridges,NOT_SELECTED), (coreness,NOT_SELECTED), (path-evidence,NOT_SELECTED), (edge-support,NOT_SELECTED), (affiliation-edges,NOT_SELECTED), (work-topic-links,NOT_SELECTED), (semantic-summaries,NOT_SELECTED), (Researcher,LOADED), (Work,LOADED), (Venue,LOADED), (Topic,LOADED), (Institution,LOADED), (AUTHORED,LOADED), (PUBLISHED_IN,LOADED), (COAUTHORED_WITH,LOADED), (HAS_TOPIC,LOADED), (AFFILIATED_WITH,LOADED), (researcher-metrics,LOADED), (researcher-resolution,LOADED), (researcher-uncertainty,LOADED), (component-membership,LOADED), (community-membership,LOADED), (bridges,LOADED), (coreness,LOADED), (path-evidence,LOADED), (edge-support,LOADED), (affiliation-edges,LOADED), (work-topic-links,LOADED), (semantic-summaries,LOADED), (researchers,NOT_SELECTED), (researcher-resolution,NOT_SELECTED), (works,NOT_SELECTED), (work-resolution,NOT_SELECTED), (venues,NOT_SELECTED), (topics,NOT_SELECTED), (institutions,NOT_SELECTED), (authored,NOT_SELECTED), (published-in,NOT_SELECTED), (coauthor-edges,NOT_SELECTED), (edge-support,NOT_SELECTED), (collaboration-stats,NOT_SELECTED), (researcher-uncertainty,NOT_SELECTED), (researcher-metrics,NOT_SELECTED), (component-membership,NOT_SELECTED), (components,NOT_SELECTED), (component-summaries,NOT_SELECTED), (path-evidence,NOT_SELECTED), (distance-estimates,NOT_SELECTED), (community-membership,NOT_SELECTED), (communities,NOT_SELECTED), (cross-community-edges,NOT_SELECTED), (bridges,NOT_SELECTED), (coreness,NOT_SELECTED), (temporal-changes,NOT_SELECTED), (community-matches,NOT_SELECTED), (window-summaries,NOT_SELECTED), (semantic-summaries,NOT_SELECTED), (drop-records,NOT_SELECTED), (work-topic-links,NOT_SELECTED), (affiliation-edges,NOT_SELECTED), (loader-drop-records,NOT_SELECTED), (resolution-unresolved-decisions,NOT_SELECTED), (resolution-conflict-decisions,NOT_SELECTED), (resolution-non-linked-links,NOT_SELECTED))
+[1m=> Obtained[0m
+COMPLETED()
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-PARTIAL()[0m
+[92m+COMPLETED()[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.NeptuneLateAcceptanceSpec.$init$$$anonfun$3[0m[1m([0m[1mNeptuneLateAcceptanceSpec.scala[0m:[1m175[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.NeptuneLateAcceptanceSpec[0m.[91mSUBMIT_UNKNOWN of a superseded set: its attempt is reconciled against its own folder first[0m [90m0.216s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/NeptuneLateAcceptanceSpec.scala:240
+239:    // The old attempt is reconciled to the lost load and keeps its own set hash.
+[7m240:    assertEquals(stepStatus(f, "neptune-submit#relationships#001"), Some("RECONCILED"))[0m
+241:    assertEquals(stepLoadId(f, "neptune-submit#relationships#001"), Some("load-0002"))
+values are not the same
+[1m=> Obtained[0m
+Some(
+  value = "UNKNOWN"
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+ Some(
+[91m-  value = "RECONCILED"[0m
+[92m+  value = "UNKNOWN"[0m
+ )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.NeptuneLateAcceptanceSpec.$init$$$anonfun$5[0m[1m([0m[1mNeptuneLateAcceptanceSpec.scala[0m:[1m240[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.NeptuneLateAcceptanceSpec[0m.[91mSUBMIT_UNKNOWN of a superseded set that cannot be reconciled: PARTIAL, nothing submitted[0m [90m0.212s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/NeptuneLateAcceptanceSpec.scala:278
+277:      .load(location, fullInputs)
+[7m278:    assertEquals(r2.status, RunStatus.PARTIAL, r2.entries.map(e => e.name -> e.status).toString)[0m
+279:    assertEquals(f.graph.requests.size, 2, "the new set is not submitted")
+Vector((Researcher,NOT_SELECTED), (Work,NOT_SELECTED), (Venue,NOT_SELECTED), (Topic,NOT_SELECTED), (Institution,NOT_SELECTED), (AUTHORED,NOT_SELECTED), (PUBLISHED_IN,NOT_SELECTED), (COAUTHORED_WITH,NOT_SELECTED), (HAS_TOPIC,NOT_SELECTED), (AFFILIATED_WITH,NOT_SELECTED), (researcher-metrics,NOT_SELECTED), (researcher-resolution,NOT_SELECTED), (researcher-uncertainty,NOT_SELECTED), (component-membership,NOT_SELECTED), (community-membership,NOT_SELECTED), (bridges,NOT_SELECTED), (coreness,NOT_SELECTED), (path-evidence,NOT_SELECTED), (edge-support,NOT_SELECTED), (affiliation-edges,NOT_SELECTED), (work-topic-links,NOT_SELECTED), (semantic-summaries,NOT_SELECTED), (Researcher,ALREADY_LOADED), (Work,ALREADY_LOADED), (Venue,ALREADY_LOADED), (Topic,ALREADY_LOADED), (Institution,ALREADY_LOADED), (AUTHORED,LOADED), (PUBLISHED_IN,LOADED), (COAUTHORED_WITH,LOADED), (HAS_TOPIC,LOADED), (AFFILIATED_WITH,LOADED), (researcher-metrics,ALREADY_LOADED), (researcher-resolution,ALREADY_LOADED), (researcher-uncertainty,ALREADY_LOADED), (component-membership,ALREADY_LOADED), (community-membership,ALREADY_LOADED), (bridges,ALREADY_LOADED), (coreness,ALREADY_LOADED), (path-evidence,ALREADY_LOADED), (edge-support,ALREADY_LOADED), (affiliation-edges,LOADED), (work-topic-links,ALREADY_LOADED), (semantic-summaries,ALREADY_LOADED), (researchers,NOT_SELECTED), (researcher-resolution,NOT_SELECTED), (works,NOT_SELECTED), (work-resolution,NOT_SELECTED), (venues,NOT_SELECTED), (topics,NOT_SELECTED), (institutions,NOT_SELECTED), (authored,NOT_SELECTED), (published-in,NOT_SELECTED), (coauthor-edges,NOT_SELECTED), (edge-support,NOT_SELECTED), (collaboration-stats,NOT_SELECTED), (researcher-uncertainty,NOT_SELECTED), (researcher-metrics,NOT_SELECTED), (component-membership,NOT_SELECTED), (components,NOT_SELECTED), (component-summaries,NOT_SELECTED), (path-evidence,NOT_SELECTED), (distance-estimates,NOT_SELECTED), (community-membership,NOT_SELECTED), (communities,NOT_SELECTED), (cross-community-edges,NOT_SELECTED), (bridges,NOT_SELECTED), (coreness,NOT_SELECTED), (temporal-changes,NOT_SELECTED), (community-matches,NOT_SELECTED), (window-summaries,NOT_SELECTED), (semantic-summaries,NOT_SELECTED), (drop-records,NOT_SELECTED), (work-topic-links,NOT_SELECTED), (affiliation-edges,NOT_SELECTED), (loader-drop-records,NOT_SELECTED), (resolution-unresolved-decisions,NOT_SELECTED), (resolution-conflict-decisions,NOT_SELECTED), (resolution-non-linked-links,NOT_SELECTED))
+[1m=> Obtained[0m
+COMPLETED()
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-PARTIAL()[0m
+[92m+COMPLETED()[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.NeptuneLateAcceptanceSpec.$init$$$anonfun$6[0m[1m([0m[1mNeptuneLateAcceptanceSpec.scala[0m:[1m278[0m[1m)[0m
+[32morg.scholarchain.storage.load.NeptuneLateAcceptanceSpec[0m: finished [90m1.712s[0m
+Test run [36morg.scholarchain.storage.load.NeptuneLateAcceptanceSpec[0m finished: [91m5 failed[0m, 0 ignored, 6 total [90m1.718s[0m
+P11-REPAIR-06 15c-mirror: submits=2 folders=2 maxSubmitsPerFolder=1 loadIdsReported=2 unreportedAcceptedLoads=0
+Test run [36morg.scholarchain.storage.load.NeptuneSubmitOutcomeSpec[0m started
+[32morg.scholarchain.storage.load.NeptuneSubmitOutcomeSpec[0m: finished [90m1.484s[0m
+Test run [36morg.scholarchain.storage.load.NeptuneSubmitOutcomeSpec[0m finished: 0 failed, 0 ignored, 15 total [90m1.484s[0m
+[error] Failed: Total 21, Failed 5, Errors 0, Passed 16
+[error] Failed tests:
+[error] 	org.scholarchain.storage.load.NeptuneLateAcceptanceSpec
+[error] (storage / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 6 s, completed Nov 16, 2026, 8:48:01 AM

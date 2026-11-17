@@ -31,6 +31,18 @@ final case class ConfigLayer(name: String, tree: ujson.Value)
   *
   * To build a configuration from the environment alone, use `ConfigLoader.fromEnvironment`.
   *
+  * `FieldKind.Long` (an integer within +/- 2^53, P11-R1-05): an environment value or a document
+  * string is parsed as an exact 64-bit integer and compared with +/- 2^53 before any conversion to
+  * a double, so an in-range value is stored exactly and `2^53 + 1` is `INVALID_VALUE` (never
+  * rounded to 2^53). A document number is a `ujson.Num`, that is, a double: `HoconDocumentParser`
+  * checks the raw token and turns a token beyond +/- 2^53, or a fractional token that a double
+  * would round to a whole number, into the `+Infinity` sentinel, which this resolver refuses.
+  * LIMIT: a `ConfigLayer` tree that a caller builds with another JSON reader (for example
+  * `ujson.read`) has already rounded the token, so `9007199254740993` in such a tree arrives as
+  * `9007199254740992.0` and is accepted as 2^53; only whole doubles within +/- 2^53 are accepted
+  * from a tree, and those are exact. Load documents through `HoconDocumentParser` (as
+  * `ConfigLoader.load` does), or pass such a value as a string, to have the written value checked.
+  *
   * The same rules resolve the separate Spark analytics document (`resolveSparkAnalytics`,
   * `spark-analytics-config-v1`): each document kind is a `ConfigContract` (its field list, schema
   * version, codec, and value rules), and nothing else differs.
@@ -40,6 +52,15 @@ object ConfigResolver {
   private val Placeholder: Regex = """\$\{([A-Za-z_][A-Za-z0-9_]*)\}""".r
   private val WindowText: Regex = """^(\d{4})-(\d{4})$""".r
   private val MaxSafeLong: Double = 9007199254740992.0 // 2^53
+
+  /** 2^53 as a `Long`. A `FieldKind.Long` text value is compared with this BEFORE it is converted
+    * to a double, so `9007199254740993` is refused instead of rounding to 2^53 and passing.
+    */
+  private val MaxSafeLongExact: Long = 1L << 53
+
+  /** The text as an exact integer within +/- 2^53, or `None`. */
+  private def safeLong(text: String): Option[Long] =
+    text.trim.toLongOption.filter(l => l >= -MaxSafeLongExact && l <= MaxSafeLongExact)
 
   def resolve(
       layers: Vector[ConfigLayer],
@@ -304,8 +325,7 @@ object ConfigResolver {
         if (integral(n.value, -MaxSafeLong, MaxSafeLong)) Right(n)
         else Left(invalid(spec, "must be an integer within +/- 2^53"))
       case (FieldKind.Long, ujson.Str(s)) =>
-        s.trim.toLongOption
-          .filter(l => Math.abs(l.toDouble) <= MaxSafeLong)
+        safeLong(s)
           .map(l => ujson.Num(l.toDouble))
           .toRight(invalid(spec, "must be an integer within +/- 2^53"))
       case (FieldKind.Decimal, n: ujson.Num) =>
@@ -470,7 +490,7 @@ object ConfigResolver {
           case None    => wrong("a 32-bit integer")
         }
       case FieldKind.Long =>
-        raw.trim.toLongOption.filter(l => Math.abs(l.toDouble) <= MaxSafeLong) match {
+        safeLong(raw) match {
           case Some(l) => Right(ujson.Num(l.toDouble))
           case None    => wrong("an integer within +/- 2^53")
         }

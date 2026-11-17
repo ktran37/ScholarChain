@@ -1,0 +1,21 @@
+# AWS profile, SDK and network grep (orchestrator, 2026-11-16T01:36:48Z, HEAD 134f8a3 + working tree)
+== git grep AWS_PROFILE|--profile|software.amazon|amazonaws|scholarchain-readonly in modules tests prompts build.sbt project
+modules/core/src/test/scala/org/scholarchain/core/config/ConfigResolverSpec.scala:482:    Seq("HOME", "PATH", "STAGE", "AWS_PROFILE").foreach { name =>
+== same over untracked p11 tests
+(none)
+== aws CLI invocations in modules/tests
+(none)
+== socket/http connect targets in test sources (target/ excluded)
+tests/adversarial/src/test/scala/org/scholarchain/adversarial/p11/P11Http.scala:26:      sock.connect(new InetSocketAddress("127.0.0.1", port), timeoutMs)
+tests/adversarial/src/test/scala/org/scholarchain/adversarial/p11/P11Http.scala:69:      sock.connect(new InetSocketAddress("127.0.0.1", port), 20000)
+modules/services/src/test/scala/org/scholarchain/services/HardeningSpec.scala:66:          .newBuilder(URI.create(s"http://127.0.0.1:$port$path"))
+modules/services/src/test/scala/org/scholarchain/services/HardeningSpec.scala:79:    so.connect(new InetSocketAddress("127.0.0.1", port), 5000)
+modules/services/src/test/scala/org/scholarchain/services/CapacitySpec.scala:42:        .newBuilder(URI.create(s"http://127.0.0.1:$port$path"))
+modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:161:        .newBuilder(URI.create(s"http://127.0.0.1:$port$path"))
+modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:172:      so.connect(new InetSocketAddress("127.0.0.1", port), 5000)
+modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:533:            HttpRequest.newBuilder(URI.create(s"http://127.0.0.1:$port/slow")).GET().build(),
+modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:540:        HttpRequest.newBuilder(URI.create(s"http://127.0.0.1:$port/slow")).GET().build(),
+modules/services/src/test/scala/org/scholarchain/services/TestKit.scala:171:        .newBuilder(URI.create(s"http://127.0.0.1:$port$path"))
+== production network code
+modules/services/src/main/scala/org/scholarchain/services/http/HttpHost.scala:146:      try HttpServer.create(new InetSocketAddress(probeHost.getOrElse(host), p), 16)
+modules/services/src/main/scala/org/scholarchain/services/http/HttpHost.scala:154:    try HttpServer.create(new InetSocketAddress(host, port), 64)

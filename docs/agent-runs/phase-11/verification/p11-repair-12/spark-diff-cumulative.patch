@@ -1,0 +1,862 @@
+diff --git a/modules/spark/README.md b/modules/spark/README.md
+index 9d9c859..0ab98c6 100644
+--- a/modules/spark/README.md
++++ b/modules/spark/README.md
+@@ -311,7 +311,10 @@ Inputs (schema versions are checked by `Contracts.read`). From the Hadoop run di
+ (`coauthor-pair-candidate-v2`, one-based positions), `venues` (`venue-v1`), `topics` (`topic-v1`),
+ `institutions` (`institution-v1`); `_SUCCESS` is required, and `_run-manifest.json` must have `runId`
+ equal to the directory name. From the resolver run directory: `links/task=*/canonical-links.jsonl`
+-(`canonical-link-v1`), `decisions/task=*/outcome=*/decisions.jsonl` (`resolution-decision-v1`) and
++(`canonical-link-v1` or `canonical-link-v2`; both are readable after the additive Phase 11 bump, a
++v1 record reads with `uncertainty` empty, meaning not assessed; since P11-REPAIR-12 job 1 reads the
++`CLUSTER_CONTAINS_REJECTED_PAIR` entries of the LINKED identity links it merges through, see
++"Flagged merges" below), `decisions/task=*/outcome=*/decisions.jsonl` (`resolution-decision-v1`) and
+ `manifest.json`. Configuration: `config-v1` `graph` (policy version and windows) and
+ `spark-analytics-config-v1` (partitions, `maxRepresentativeWorkIds`, `maxTeamSize`,
+ `driverRowLimit`).
+@@ -319,7 +322,7 @@ equal to the directory name. From the resolver run directory: `links/task=*/cano
+ | Job | Output | Record |
+ |---|---|---|
+ | 1 | `researchers` | core `CanonicalResearcher` (`researcher-v1`) |
+-| 1 | `researcher-resolution` | core `ResearcherResolution` (`researcher-resolution-v1`), one per node |
++| 1 | `researcher-resolution` | core `ResearcherResolution` (`researcher-resolution-v2`; v1 stays readable), one per node, with `rejectedPairDecisionIds` (flagged merges, below) |
+ | 1 | `works` | core `WorkRecord` (`work-v1`), one per selected work ID |
+ | 1 | `work-resolution` | core `WorkResolutionRecord` (`work-resolution-v1`): canonical work ID, WORK link, representative flag |
+ | 1 | `authored` | core `AuthorshipRecord` (`authorship-v1`) with the node ID as `researcherId` |
+@@ -328,7 +331,7 @@ equal to the directory name. From the resolver run directory: `links/task=*/cano
+ | 2 | `coauthor-edges` | core `CoauthorEdge` (`coauthor-edge-v1`) per canonical pair and window |
+ | 2 | `edge-support` | core `EdgeSupportRecord` (`edge-support-v1`): the full support set, one row per (edge, work) |
+ | 3 | `collaboration-stats` | core `CollaborationStatsRecord` (`collaboration-stats-v1`): P, C, T, A, M, W per researcher and window |
+-| 3 | `researcher-uncertainty` | core `ResearcherUncertainty` (`researcher-uncertainty-v1`) |
++| 3 | `researcher-uncertainty` | core `ResearcherUncertainty` (`researcher-uncertainty-v2`; v1 stays readable), with the three flagged-merge fields |
+ | all | `drop-records` | core `DropRecord` (`drop-record-v1`): stage, category (`INTEGRITY` or `POLICY`), reason code, key, detail, source reference |
+ 
+ Edge fields: `jointPublicationCount` is the number of distinct supporting works in the window.
+@@ -367,10 +370,54 @@ needs `componentId` and `componentSize` (job 4). `CollaborationStatsJob.toMetric
+ a `CollaborationStatsRecord` and the `ComponentMembership` of the same researcher and window. A row
+ without a membership is rejected (`METRICS_WITHOUT_COMPONENT`); it never gets a placeholder.
+ 
+-`ResearcherUncertainty` (`researcher-uncertainty/1`) has the same key set. It counts the coauthors
+-and edge weight whose other endpoint is `UNLINKED`, `UNRESOLVED` or `CONFLICT`, and the share of
+-`C_r` and `W_r` resting on them. A share is `None` when its denominator is 0. One consolidated edge
+-per coauthor means the edge count equals the coauthor count.
++`ResearcherUncertainty` (`researcher-uncertainty/1`, record `researcher-uncertainty-v2`) has the
++same key set. It counts the coauthors and edge weight whose other endpoint is `UNLINKED`,
++`UNRESOLVED` or `CONFLICT`, and (v2) whose other endpoint is a `LINKED` flagged merge
++(`flaggedLinkedCoauthorCount`, `flaggedLinkedEdgeWeight`), and the share of `C_r` and `W_r` resting
++on all of them: `uncertainCoauthorShare = uncertainCoauthorCount / C_r` and
++`uncertainWeightShare = uncertainEdgeWeight / W_r` (unlinked + unresolved + conflict + flagged).
++A share is `None` when its denominator is 0. One consolidated edge per coauthor means the edge count
++equals the coauthor count. See "Flagged merges" for when the three v2 fields are present.
++
++### Flagged merges (P11-REPAIR-12, contract P11-REPAIR-10 sections C to E)
++
++A `canonical-link-v2` LINKED identity link can carry `CLUSTER_CONTAINS_REJECTED_PAIR`: the resolver
++cluster it belongs to contains a pair it decided REJECTED. Spark keeps the merge (the status stays
++`LINKED`, the node is not split, job 12 keeps its edges, `collaboration-stats-v1` keeps `LINKED`),
++but no longer presents it as certain.
++
++- Job 1. Each position keeps the flag of the LINKED link it is merged through
++  (`MentionState.linkUncertaintyAssessed`, `linkRejectedPairDecisionIds`); a demoted position
++  (every `MentionState.unlinked` case: link issues, F1, `NODE_ID_COLLISION`) carries none.
++  `ResearcherResolution.rejectedPairDecisionIds` is `None` for every non-LINKED node; for a LINKED
++  node it is `MentionState.mergeUncertaintyOf` over its positions, the rule of
++  `ResearcherResolution.rejectedPairDecisionIdsOf` over the node's links: `Some(union of the REJECTED
++  decision IDs, ascending)` if any link is flagged, `Some(empty)` if every link is
++  `canonical-link-v2`, else `None` (not assessed). Consumers use `isUncertain` (non-LINKED, or a
++  flagged merge), `isFlaggedMerge` and `mergeUncertaintyAssessed`.
++- Job 3. `researcherFlaggedMerge`, `flaggedLinkedCoauthorCount` and `flaggedLinkedEdgeWeight` are
++  present together exactly when the researcher's own node (if LINKED) and every LINKED coauthor in
++  the window were assessed; otherwise all three are absent and the shares are the v1 formula. A
++  non-LINKED researcher with only non-LINKED coauthors is therefore assessed (`false`, 0, 0) even on
++  a `canonical-link-v1` run.
++- Counters (job `canonical-tables`): `nodes/LINKED/CLUSTER_CONTAINS_REJECTED_PAIR` and
++  `positions/LINKED/CLUSTER_CONTAINS_REJECTED_PAIR` (a position counts by its node's record), and
++  `nodes/LINKED/mergeUncertaintyNotAssessed` and `positions/LINKED/mergeUncertaintyNotAssessed`;
++  all are subsets of `nodes/LINKED` and `positions/LINKED` and are always recorded (0 included).
++  Job `collaboration-stats`: `uncertainCoauthorRows/<window>` now includes flagged-merge coauthors,
++  `flaggedCoauthorRows/<window>` and `mergeUncertaintyNotAssessedRows/<window>`. Invariant (job 1):
++  a non-LINKED node carries no merge assessment.
++- Disclosure 3 counts the flagged LINKED positions as uncertain ("N of M graph positions are
++  uncertain: X are not LINKED (...) and Y are LINKED positions of flagged merges") and names the
++  LINKED positions on `canonical-link-v1` links as not assessed. The known limitation on the 0.0
++  confidences says "use ResearcherResolution.isUncertain / rejectedPairDecisionIds".
++- `researcher-profile/1` renders a flagged merge as `(LINKED, flagged merge
++  CLUSTER_CONTAINS_REJECTED_PAIR)`, with the fact `mergeUncertainty`. This is an optional clause
++  like the component and coreness clauses; every other profile text is unchanged, so the template
++  version stays 1.
++- On `canonical-link-v1` input (the `real-minimized` fixture) every LINKED node is not assessed,
++  nothing is flagged, and every v1-era number is unchanged (`RepairP11R12Spec`; local sample run
++  P11-REPAIR-12: 15 of 15 LINKED positions not assessed, 0 flagged).
+ 
+ ### Counters and invariants
+ 
+@@ -385,7 +432,8 @@ to 20 sample keys as a core `InvariantFailure`):
+ 
+ - job 1: each selected work is present in all-source works; each AUTHORED row points to an existing
+   researcher and to an existing work; one AUTHORED row per (researcher, work); each non-LINKED node
+-  is the provisional singleton of one position; each topic parent exists;
++  is the provisional singleton of one position; each non-LINKED node carries no merge assessment
++  (`rejectedPairDecisionIds` absent; P11-REPAIR-12); each topic parent exists;
+ - job 2: pair expansion is complete for every representative work with 2 to `maxTeamSize` authors;
+   no self-loop; canonical pair order; positive weight; one edge per (pair, window);
+   `jointPublicationCount` equals the support-set size; support rows are distinct per (edge, work);
+@@ -657,7 +705,7 @@ is called, and no metric is invented.
+ 
+ | Kind | Template | Built from | Text pattern |
+ |---|---|---|---|
+-| `RESEARCHER_PROFILE` | `researcher-profile/1` | `CollaborationStatsRecord`, `CanonicalResearcher.displayName`, `ResearcherResolution.status`, `ResearcherMetrics` (component size, coreness) | "Researcher {name} ({status}) in window {w}: {P} publications, {C} distinct coauthors, weighted degree {W}, {A} average coauthors per paper, at most {M} coauthors on one paper[, component of {n} researchers][, coreness {k}]." |
++| `RESEARCHER_PROFILE` | `researcher-profile/1` | `CollaborationStatsRecord`, `CanonicalResearcher.displayName`, `ResearcherResolution.status` and (P11-REPAIR-12) `ResearcherResolution.rejectedPairDecisionIds`, `ResearcherMetrics` (component size, coreness) | "Researcher {name} ({status}[, flagged merge {reason}]) in window {w}: {P} publications, {C} distinct coauthors, weighted degree {W}, {A} average coauthors per paper, at most {M} coauthors on one paper[, component of {n} researchers][, coreness {k}]." |
+ | `COMMUNITY` | `community/1` | `CommunityRecord`, anchor display name | "Community of {size} researchers in window {w}, found by {algorithm} (converged {true or false} after {n} rounds): {internal} internal coauthor edges and {cross} edges to other communities; smallest member {name}." |
+ | `COLLABORATION_PATH` | `collaboration-path/1` | `PathEvidence` and the display names of its researchers | "Collaboration path in window {w} from {source} to {target}: {status}, bound {b} hops[, distance {d}]. [Hop {i}: {from} to {to}, {n} joint publications, {first} to {last}.]" |
+ | `PAPER_OR_TOPIC` | `paper-or-topic/1` | representative `WorkRecord` and its `Venue` (works only; topics not summarized in this version) | "Work \"{title}\"[ ({year})], {n} authors[, venue {venue}], source {dataset}." |
+@@ -716,7 +764,7 @@ through the Hadoop `FileSystem` API, splits it at `\n` keeping each line's own t
+ |---|---|---|
+ | `resolution-unresolved-decisions` | every line of `decisions/task=*/outcome=UNRESOLVED/decisions.jsonl` | `resolution-decision-v1` |
+ | `resolution-conflict-decisions` | every line of `decisions/task=*/outcome=CONFLICT/decisions.jsonl` | `resolution-decision-v1` |
+-| `resolution-non-linked-links` | the lines of `links/task=*/canonical-links.jsonl` whose `linkStatus` is SINGLETON, UNRESOLVED or CONFLICTED | `canonical-link-v1` |
++| `resolution-non-linked-links` | the lines of `links/task=*/canonical-links.jsonl` whose `linkStatus` is SINGLETON, UNRESOLVED or CONFLICTED | the version of the copied records: `canonical-link-v1` or `canonical-link-v2` (label rule below) |
+ 
+ - The two decision tables keep the WHOLE file (blank lines and terminators included), so each
+   `part-00000` has the same sha256 as the resolver file it copies; Phase 7 can compare the file
+@@ -725,6 +773,30 @@ through the Hadoop `FileSystem` API, splits it at `\n` keeping each line's own t
+   its terminator. Blank lines are not records and are not kept.
+ - `recordCount` counts records (non-blank lines). Counters
+   `passThrough/<table>/task=<TASK>/sourceLines` and `.../keptRecords` are in the `export` job.
++- Label rule (P11-REPAIR-09). A byte copy keeps each record's `provenance.schemaVersion`, so the
++  table's `schemaVersion` in the run and load manifests is the version of the records it copies,
++  not the reader's current version. The decision tables are always `resolution-decision-v1` (the
++  only readable version). For `resolution-non-linked-links` (`PassThroughTables.linkLabel`): the
++  one version that every copied non-LINKED link carries; with no link to copy, the one version of
++  every valid link record in the two link files; with no link record at all, the current version
++  (`canonical-link-v2`). Copied records (or, with none, the records read) of two versions are
++  refused with an input error (exit 2) before the preflight and before anything is written; the
++  table is not split by version. A resolver run written before the bump (for example the
++  `real-minimized` fixture, resolver run `run-0109b636da94fba846cb97d3dc893c64`) therefore gives a
++  `canonical-link-v1` table. Counters `passThrough/resolution-non-linked-links/copiedSchemaVersion/<v>`
++  and `.../inputSchemaVersion/<v>` (job `export`) record the counts per version.
++- Flagged links (the P11-REPAIR-09 limitation; resolved for identity links by P11-REPAIR-12).
++  LINKED links are still never copied, so a LINKED link that carries a `canonical-link-v2`
++  uncertainty (`CLUSTER_CONTAINS_REJECTED_PAIR`) is in none of these tables, and REJECTED decisions
++  are not passed through either. The flag now reaches the analytics outputs instead: the mention is
++  still merged into the link's `canonicalId` (status `LINKED`), and its `researcher-resolution`
++  row lists the REJECTED decision IDs in `rejectedPairDecisionIds` (`isUncertain` true); it counts
++  as uncertain in disclosure 3 and in its coauthors' `researcher-uncertainty` rows, and
++  `researcher-profile/1` renders it as `(LINKED, flagged merge CLUSTER_CONTAINS_REJECTED_PAIR)`
++  (see "Flagged merges"). Still open: the Neptune researcher node carries no status or flag column
++  (its `identityConfidence` is 0.0 for every node, disclosed in the known limitations), and a
++  flagged WORK link merges its record like any LINKED WORK link (the contract covers researcher
++  identity only).
+ 
+ They are in the run manifest `outputs` (format `JSON_LINES`) and in the load manifest under `S3`.
+ Invariant `pass-through <table> files are byte copies of the kept source lines (sha256)`: per file,
+@@ -1173,7 +1245,8 @@ Earlier local runs (history; four decade windows, one benchmark pair):
+   selected by Phase 4.
+ - `AuthorshipRecord.resolutionConfidence` and `CanonicalResearcher.identityConfidence` are 0.0. The
+   resolver produces no calibrated confidence, so status lives in `ResearcherResolution`, not in a
+-  number.
++  number. Use `ResearcherResolution.isUncertain` / `rejectedPairDecisionIds`, not the status
++  alone: a flagged merge keeps the status `LINKED` (P11-REPAIR-12).
+ - Merged works: only the representative record counts; the others are `POLICY` drop records. The
+   sample has 0 such merges.
+ - Communities use a monotone label-propagation rule that depends on the ID order. On this sparse
+diff --git a/modules/spark/src/main/scala/org/scholarchain/spark/Export.scala b/modules/spark/src/main/scala/org/scholarchain/spark/Export.scala
+index ad32668..d4c1442 100644
+--- a/modules/spark/src/main/scala/org/scholarchain/spark/Export.scala
++++ b/modules/spark/src/main/scala/org/scholarchain/spark/Export.scala
+@@ -404,10 +404,14 @@ final case class PassThroughCopy(
+   */
+ object PassThrough {
+ 
++  /** @param schemaVersion
++    *   the schema version of the records the table copies (the caller decides it from the records,
++    *   not from the reader's current version: a byte copy keeps the source's version)
++    */
+   def spec(
+       spark: SparkSession,
+       name: String,
+-      schemaVersion: SchemaVersion,
++      schemaVersion: String,
+       sources: Vector[PassThroughSource]
+   ): (TableSpec, Vector[PassThroughSource]) = {
+     val sc = spark.sparkContext
+@@ -415,7 +419,7 @@ object PassThrough {
+     (
+       TableSpec(
+         name,
+-        schemaVersion.current,
++        schemaVersion,
+         StructType(Nil),
+         Vector("task"),
+         Vector.empty,
+diff --git a/modules/spark/src/main/scala/org/scholarchain/spark/LocalRun.scala b/modules/spark/src/main/scala/org/scholarchain/spark/LocalRun.scala
+index e70b2a0..afe421b 100644
+--- a/modules/spark/src/main/scala/org/scholarchain/spark/LocalRun.scala
++++ b/modules/spark/src/main/scala/org/scholarchain/spark/LocalRun.scala
+@@ -157,7 +157,7 @@ object AnalyticsRunner {
+     sc.setJobGroup(LoaderEdgesJob.Job, LoaderEdgesJob.Job, false)
+     val loaderEdges = LoaderEdgesJob.run(e.pipeline, hadoop)
+     sc.setJobGroup(ParquetExport.Job, ParquetExport.Job, false)
+-    val passThrough = PassThroughTables.specs(spark, resolution)
++    val passThrough = PassThroughTables.specs(spark, resolution, ledger)
+     val parquetSpecs = RunOutputs.tables(e) ++ RunOutputs.loaderEdgeTables(loaderEdges)
+     val specs = parquetSpecs ++ passThrough.map(_._1)
+     // Job 13 (Phase 7): the loader-ready CSV and JSON-lines tables, written after the Parquet.
+diff --git a/modules/spark/src/main/scala/org/scholarchain/spark/RunOutputs.scala b/modules/spark/src/main/scala/org/scholarchain/spark/RunOutputs.scala
+index 44770bf..58f6dfd 100644
+--- a/modules/spark/src/main/scala/org/scholarchain/spark/RunOutputs.scala
++++ b/modules/spark/src/main/scala/org/scholarchain/spark/RunOutputs.scala
+@@ -719,7 +719,11 @@ object RunOutputs {
+       ". A different threshold would change which positions merge and therefore every graph metric."
+   }
+ 
+-  /** Disclosure 3, with this run's share of non-LINKED positions. */
++  /** Disclosure 3, with this run's share of uncertain positions: the non-LINKED positions and
++    * (P11-REPAIR-12, contract P11-REPAIR-10 E) the LINKED positions of flagged merges (counter
++    * `positions/LINKED/CLUSTER_CONTAINS_REJECTED_PAIR`); LINKED positions whose merge was not
++    * assessed (`positions/LINKED/mergeUncertaintyNotAssessed`, canonical-link-v1 links) are named.
++    */
+   def inheritedUncertainty(e: EndToEnd): String = {
+     val l = e.pipeline.ledger
+     val c = CanonicalTablesJob.Job
+@@ -727,12 +731,20 @@ object RunOutputs {
+       .map(s => s -> l.counterValue(c, s"positions/$s"))
+       .toMap
+     val all = by.values.sum
+-    val uncertain = all - by(ResearcherResolutionStatus.LINKED)
++    val notLinked = all - by(ResearcherResolutionStatus.LINKED)
++    val reason = LinkUncertaintyReason.CLUSTER_CONTAINS_REJECTED_PAIR
++    val flagged = l.counterValue(c, s"positions/LINKED/$reason")
++    val notAssessed = l.counterValue(c, "positions/LINKED/mergeUncertaintyNotAssessed")
++    val uncertain = notLinked + flagged
+     val r = RejectedMappings.of(e)
+     "Graph metrics inherit the uncertainty of entity resolution in BOTH directions. UNLINKED, UNRESOLVED and CONFLICT positions stay unmerged singleton nodes, so one person can appear as several nodes: that person's own C_r, W_r, components, communities, paths, bridges and coreness can be split or understated, AND each coauthor of that person sees several coauthor nodes for one person, which OVERSTATES the coauthor's C_r and W_r (and can add edges and paths between nodes of one person). " +
+-      s"In this run $uncertain of $all graph positions are not LINKED (UNLINKED ${by(ResearcherResolutionStatus.UNLINKED)}, UNRESOLVED ${by(ResearcherResolutionStatus.UNRESOLVED)}, CONFLICT ${by(ResearcherResolutionStatus.CONFLICT)}). " +
++      s"A flagged merge (a LINKED node whose resolver cluster contains a REJECTED pair, $reason; ResearcherResolution.isFlaggedMerge, its REJECTED decisions in rejectedPairDecisionIds) is kept merged, so one node can be two or more people: its own C_r, W_r and structural metrics can be OVERSTATED, and it can join coauthors of different people. " +
++      s"In this run $uncertain of $all graph positions are uncertain: $notLinked are not LINKED (UNLINKED ${by(ResearcherResolutionStatus.UNLINKED)}, UNRESOLVED ${by(ResearcherResolutionStatus.UNRESOLVED)}, CONFLICT ${by(ResearcherResolutionStatus.CONFLICT)}) and $flagged are LINKED positions of flagged merges ($reason). " +
++      (if (notAssessed > 0)
++         s"$notAssessed LINKED position(s) rest on canonical-link-v1 links, which were not assessed for flagged merges (ResearcherResolution.rejectedPairDecisionIds absent); they are counted as LINKED and may include flagged merges. "
++       else "") +
+       s"${r.sentence} " +
+-      "The researcher-uncertainty table states, per researcher and window, the share of C_r and W_r resting on such coauthors."
++      "The researcher-uncertainty table states, per researcher and window, the share of C_r and W_r resting on such coauthors (non-LINKED coauthors and, where assessed, flagged-merge coauthors; researcherFlaggedMerge marks the researcher's own flag)."
+   }
+ 
+   /** Disclosure 4. Each metric names the partitions whose precision supports it. Every metric of
+@@ -798,7 +810,7 @@ object RunOutputs {
+       s"Communities use monotone label propagation (a node moves only to a smaller label), so the result depends on the researcher ID order. In this run communities equal components in $equalWindows of ${windows.size} window(s); where they do, community and bridge results add little beyond connectivity.",
+       "Sampled betweenness is an estimate with relative sampling error of order 1/sqrt(sampleSize), not reported per researcher; it equals exact betweenness only when every node is a source and no BFS was truncated (a truncated BFS is recorded as converged=false).",
+       s"Distance estimates: ${f.nonExactDistanceEstimates} of ${f.distanceEstimates} component estimate(s) come from a sample of sources (distanceSampleSize) and have no confidence interval.",
+-      "AuthorshipRecord.resolutionConfidence and CanonicalResearcher.identityConfidence are 0.0: the resolver produces no calibrated confidence; use ResearcherResolution.status.",
++      "AuthorshipRecord.resolutionConfidence and CanonicalResearcher.identityConfidence are 0.0: the resolver produces no calibrated confidence; use ResearcherResolution.isUncertain / rejectedPairDecisionIds (the status alone shows a flagged merge as LINKED).",
+       if (overlapping)
+         "The configured windows overlap, so works in the overlap count in both and temporal changes between them are not independent."
+       else "The configured windows do not overlap; a work counts in at most one window.",
+@@ -948,21 +960,97 @@ object Preflight {
+ }
+ 
+ /** The pass-through tables of the resolver run (repair R3), byte-equal JSON lines partitioned by
+-  * `task`:
++  * `task`. A byte copy keeps each record's own `provenance.schemaVersion`, so a table's
++  * schema-version label is the version of the records it copies, not the reader's current version
++  * (P11-REPAIR-09):
+   *   - `resolution-unresolved-decisions`: every UNRESOLVED decision of both tasks
+-  *     (`resolution-decision-v1`);
+-  *   - `resolution-conflict-decisions`: every CONFLICT decision of both tasks;
++  *     (`resolution-decision-v1`, the only readable version, so the label is always that one);
++  *   - `resolution-conflict-decisions`: every CONFLICT decision of both tasks (same label);
+   *   - `resolution-non-linked-links`: every canonical link of both tasks whose `linkStatus` is not
+-  *     LINKED (SINGLETON, UNRESOLVED, CONFLICTED; `canonical-link-v1`).
++  *     LINKED (SINGLETON, UNRESOLVED, CONFLICTED). `canonical-link-v1` and `canonical-link-v2` are
++  *     both readable (additive bump), so the label comes from the copied records (`linkLabel`): the
++  *     one version they all carry; with no record copied, the one version of every link record read
++  *     from the two link files; with no link record at all, the current version. A set of two
++  *     versions is refused with an `InputException` before the preflight and before anything is
++  *     written (one table, one schema version; the run is not split). Counters
++  *     `passThrough/resolution-non-linked-links/copiedSchemaVersion/<v>` and
++  *     `.../inputSchemaVersion/<v>` (job `export`) record the counts per version.
+   */
+ object PassThroughTables {
+ 
++  val NonLinkedLinks = "resolution-non-linked-links"
++
+   def nonLinked(line: String): Boolean =
+     Contracts.read[CanonicalLink](line).exists(_.linkStatus != LinkStatus.LINKED)
+ 
++  /** `copied\t<version>` for a valid non-LINKED link line, `linked\t<version>` for a valid LINKED
++    * one, `None` for a blank or invalid line (an invalid line is not copied: `nonLinked` is false).
++    */
++  def versionKey(line: String): Option[String] =
++    if (line.trim.isEmpty) None
++    else
++      Contracts
++        .read[CanonicalLink](line)
++        .toOption
++        .map(l =>
++          (if (l.linkStatus != LinkStatus.LINKED) "copied" else "linked") + "\t" +
++            l.provenance.schemaVersion
++        )
++
++  /** The label rule of `resolution-non-linked-links` (see the object comment) from the counts per
++    * schema version of the copied records and of every link record read. `Left`: the refusal.
++    */
++  def labelOf(copied: Map[String, Long], read: Map[String, Long]): Either[String, String] = {
++    val (basis, of) =
++      if (copied.nonEmpty) (copied, "the non-LINKED links it would copy")
++      else (read, "the resolver links read (no non-LINKED link to copy)")
++    basis.keys.toVector.sorted match {
++      case Vector()  => Right(SchemaVersions.CanonicalLink.current)
++      case Vector(v) => Right(v)
++      case vs        =>
++        Left(
++          s"$NonLinkedLinks: $of carry ${vs.size} schema versions " +
++            vs.map(v => s"$v (${basis(v)})").mkString(", ") +
++            "; a pass-through table is a byte copy with one schema version, so the run is refused"
++        )
++    }
++  }
++
++  /** Reads the two link files once, records the counters, and returns the table's label. */
++  def linkLabel(spark: SparkSession, resolution: ResolutionRunInput, ledger: Ledger): String = {
++    val files = ResolutionTask.values.toVector.map(resolution.linksFile)
++    // one row per (copied or linked, schema version): at most 2 x readable versions keys
++    val counts = ledger.countByKey(
++      ParquetExport.Job,
++      spark.sparkContext.textFile(files.mkString(","), 1).flatMap(versionKey),
++      s"$NonLinkedLinks: link records per schema version"
++    )
++    def byVersion(kept: Boolean) =
++      counts.toVector
++        .flatMap { (k, n) =>
++          val tab = k.indexOf('\t')
++          val (kind, v) = (k.take(tab), k.drop(tab + 1))
++          if (!kept || kind == "copied") Vector(v -> n) else Vector.empty
++        }
++        .groupMapReduce(_._1)(_._2)(_ + _)
++    val copied = byVersion(kept = true)
++    val read = byVersion(kept = false)
++    copied.foreach((v, n) =>
++      ledger.counter(ParquetExport.Job, s"passThrough/$NonLinkedLinks/copiedSchemaVersion/$v", n)
++    )
++    read.foreach((v, n) =>
++      ledger.counter(ParquetExport.Job, s"passThrough/$NonLinkedLinks/inputSchemaVersion/$v", n)
++    )
++    labelOf(copied, read).fold(
++      why => throw new InputException(s"${resolution.runDir.stripSuffix("/")}: $why"),
++      identity
++    )
++  }
++
+   def specs(
+       spark: SparkSession,
+-      resolution: ResolutionRunInput
++      resolution: ResolutionRunInput,
++      ledger: Ledger
+   ): Vector[(TableSpec, Vector[PassThroughSource])] = {
+     def decisions(outcome: MatchOutcome) = ResolutionTask.values.toVector.map { t =>
+       PassThroughSource(
+@@ -974,20 +1062,22 @@ object PassThroughTables {
+     val links = ResolutionTask.values.toVector.map(t =>
+       PassThroughSource(s"task=$t", resolution.linksFile(t), Some(nonLinked))
+     )
++    // resolution-decision-v1 is the only readable version: every copied decision carries it
++    val decisionVersion = SchemaVersions.ResolutionDecision.current
+     Vector(
+       PassThrough.spec(
+         spark,
+         "resolution-unresolved-decisions",
+-        SchemaVersions.ResolutionDecision,
++        decisionVersion,
+         decisions(MatchOutcome.UNRESOLVED)
+       ),
+       PassThrough.spec(
+         spark,
+         "resolution-conflict-decisions",
+-        SchemaVersions.ResolutionDecision,
++        decisionVersion,
+         decisions(MatchOutcome.CONFLICT)
+       ),
+-      PassThrough.spec(spark, "resolution-non-linked-links", SchemaVersions.CanonicalLink, links)
++      PassThrough.spec(spark, NonLinkedLinks, linkLabel(spark, resolution, ledger), links)
+     )
+   }
+ }
+diff --git a/modules/spark/src/main/scala/org/scholarchain/spark/jobs/CanonicalTablesJob.scala b/modules/spark/src/main/scala/org/scholarchain/spark/jobs/CanonicalTablesJob.scala
+index 75cf5d6..dab635a 100644
+--- a/modules/spark/src/main/scala/org/scholarchain/spark/jobs/CanonicalTablesJob.scala
++++ b/modules/spark/src/main/scala/org/scholarchain/spark/jobs/CanonicalTablesJob.scala
+@@ -31,6 +31,14 @@ import org.scholarchain.spark.*
+   * @param rejectedNodeId
+   *   for a rejected mapping (F1 or node-ID collision), the canonical researcher ID the link would
+   *   have given (repair R8); recorded in the INTEGRITY row, never used as a node
++  * @param linkUncertaintyAssessed
++  *   (P11-REPAIR-12) `CanonicalLink.uncertaintyAssessed` of the LINKED identity link this position
++  *   is merged through (`canonical-link-v2`); false for every other position, including every
++  *   demotion (`MentionState.unlinked`)
++  * @param linkRejectedPairDecisionIds
++  *   (P11-REPAIR-12) `CanonicalLink.rejectedPairDecisionIds` of that link: the REJECTED decisions
++  *   of its `CLUSTER_CONTAINS_REJECTED_PAIR` entries (empty when not flagged, and for every
++  *   position that is not merged through a LINKED link: a demoted position carries no flag)
+   */
+ final case class MentionState(
+     mentionId: String,
+@@ -49,21 +57,53 @@ final case class MentionState(
+     rawName: String,
+     normalizedName: String,
+     linkIssue: Option[String] = None,
+-    rejectedNodeId: Option[String] = None
+-)
++    rejectedNodeId: Option[String] = None,
++    linkUncertaintyAssessed: Boolean = false,
++    linkRejectedPairDecisionIds: Vector[String] = Vector.empty
++) {
++
++  /** This position with the merge uncertainty of the LINKED link it is merged through. */
++  def withLink(l: CanonicalLink): MentionState =
++    copy(
++      linkUncertaintyAssessed = l.uncertaintyAssessed,
++      linkRejectedPairDecisionIds = l.rejectedPairDecisionIds
++    )
++}
+ 
+ object MentionState {
+   given rw: ScholarPickler.ReadWriter[MentionState] = ScholarPickler.macroRW
+ 
+-  /** The position as its provisional singleton (UNLINKED), with the link issue recorded. */
++  /** The position as its provisional singleton (UNLINKED), with the link issue recorded. A demoted
++    * position carries no merge flag.
++    */
+   def unlinked(m: MentionState, linkId: Option[String], issue: String): MentionState =
+     m.copy(
+       rawNodeId = Some(m.provisionalId),
+       status = Some(ResearcherResolutionStatus.UNLINKED),
+       linkId = linkId,
+       decisionIds = Vector.empty,
+-      linkIssue = Some(issue)
++      linkIssue = Some(issue),
++      linkUncertaintyAssessed = false,
++      linkRejectedPairDecisionIds = Vector.empty
+     )
++
++  /** `ResearcherResolution.rejectedPairDecisionIds` of a LINKED node from its positions: the rule
++    * of `ResearcherResolution.rejectedPairDecisionIdsOf` over the positions' links (each position
++    * of a LINKED node is merged through exactly one link, the one in `linkId`), applied to the two
++    * values each position keeps:
++    *   - some link flagged: `Some(union of the REJECTED decision IDs, distinct, ascending)`;
++    *   - no flag and every link assessed (`canonical-link-v2`): `Some(empty)`;
++    *   - otherwise (no position, or a `canonical-link-v1` link): `None`, not assessed.
++    *
++    * Never call it for a non-LINKED node: that node carries `None`.
++    */
++  def mergeUncertaintyOf(ms: Iterable[MentionState]): Option[Vector[String]] = {
++    val xs = ms.iterator.toVector
++    val flagged = xs.flatMap(_.linkRejectedPairDecisionIds).distinct.sorted
++    if (flagged.nonEmpty) Some(flagged)
++    else if (xs.nonEmpty && xs.forall(_.linkUncertaintyAssessed)) Some(Vector.empty)
++    else None
++  }
+ }
+ 
+ /** One mention ID's result in the AUTHORED step of job 1 (Spark-internal). */
+@@ -311,7 +351,7 @@ object CanonicalTablesJob {
+                   status = Some(ResearcherResolutionStatus.LINKED),
+                   linkId = Some(l.linkId),
+                   decisionIds = ds
+-                )
++                ).withLink(l)
+             case Some((l, _)) =>
+               m.copy(
+                 rawNodeId = Some(m.provisionalId),
+@@ -507,6 +547,8 @@ object CanonicalTablesJob {
+           identityPolicy,
+           prov(SchemaVersions.CanonicalResearcher)
+         )
++        // contract P11-REPAIR-10 C: None for a non-LINKED node (never a merge); for a LINKED node
++        // the rule of ResearcherResolution.rejectedPairDecisionIdsOf over its positions' links
+         val resolution = ResearcherResolution(
+           id,
+           status,
+@@ -514,7 +556,9 @@ object CanonicalTablesJob {
+           ms.flatMap(_.linkId).distinct.sorted,
+           ms.flatMap(_.decisionIds).distinct.sorted,
+           identityPolicy,
+-          prov(SchemaVersions.ResearcherResolution)
++          prov(SchemaVersions.ResearcherResolution),
++          if (status == ResearcherResolutionStatus.LINKED) MentionState.mergeUncertaintyOf(ms)
++          else None
+         )
+         val problems =
+           (if (ms.exists(_.status != ms.head.status)) Vector("mixed statuses") else Vector.empty) ++
+@@ -757,6 +801,31 @@ object CanonicalTablesJob {
+         "accepted positions by resolution status"
+       )
+       .foreach((k, n) => ledger.counter(Job, k, n))
++    // Flagged merges (P11-REPAIR-12, contract P11-REPAIR-10 E): LINKED nodes, and the positions on
++    // them, whose merge spans a REJECTED pair (CLUSTER_CONTAINS_REJECTED_PAIR), and those not
++    // assessed (canonical-link-v1 links). Both are subsets of nodes/LINKED and positions/LINKED;
++    // a position counts by its node's record (`ResearcherResolution.isFlaggedMerge`).
++    val flaggedKey = s"LINKED/${LinkUncertaintyReason.CLUSTER_CONTAINS_REJECTED_PAIR}"
++    val notAssessedKey = "LINKED/mergeUncertaintyNotAssessed"
++    Seq(flaggedKey, notAssessedKey).foreach { k =>
++      ledger.counter(Job, s"nodes/$k", 0L)
++      ledger.counter(Job, s"positions/$k", 0L)
++    }
++    ledger
++      .countByKey(
++        Job,
++        resolutions
++          .filter(_.status == ResearcherResolutionStatus.LINKED)
++          .flatMap { r =>
++            val key =
++              if (r.isFlaggedMerge) Some(flaggedKey)
++              else if (!r.mergeUncertaintyAssessed) Some(notAssessedKey)
++              else None
++            key.toVector.flatMap(k => Vector(s"nodes/$k") ++ r.mentionIds.map(_ => s"positions/$k"))
++          },
++        "LINKED nodes and their positions: flagged merges and merges not assessed"
++      )
++      .foreach((k, n) => ledger.counter(Job, k, n))
+     val nAuthored = ledger.count(Job, authored, "AUTHORED rows")
+     ledger.counter(Job, "authored", nAuthored)
+     ledger.counter(Job, "venues", ledger.count(Job, venues, "venue rows"))
+@@ -821,6 +890,15 @@ object CanonicalTablesJob {
+         )
+         .map(_.researcherId)
+     )
++    ledger.invariant(
++      Job,
++      "non-LINKED node carries no merge assessment (rejectedPairDecisionIds absent)",
++      resolutions
++        .filter(r =>
++          r.status != ResearcherResolutionStatus.LINKED && r.rejectedPairDecisionIds.isDefined
++        )
++        .map(_.researcherId)
++    )
+     ledger.invariant(Job, "topic parent exists", danglingParentTopic)
+ 
+     CanonicalTables(
+diff --git a/modules/spark/src/main/scala/org/scholarchain/spark/jobs/CollaborationStatsJob.scala b/modules/spark/src/main/scala/org/scholarchain/spark/jobs/CollaborationStatsJob.scala
+index dd21034..59e6bd5 100644
+--- a/modules/spark/src/main/scala/org/scholarchain/spark/jobs/CollaborationStatsJob.scala
++++ b/modules/spark/src/main/scala/org/scholarchain/spark/jobs/CollaborationStatsJob.scala
+@@ -39,15 +39,40 @@ object AuthorshipAggregate {
+   val Zero: AuthorshipAggregate = AuthorshipAggregate(0L, 0L, 0L, TreeSet.empty[String], 0L)
+ }
+ 
++/** What job 3 needs of one researcher node's `ResearcherResolution` (P11-REPAIR-12): its status,
++  * whether it is a flagged merge (`isFlaggedMerge`), and whether its merge uncertainty was assessed
++  * in the sense of the `ResearcherUncertainty` presence rule: a non-`LINKED` node is never a merge
++  * and does not affect presence (true); a `LINKED` node is assessed when
++  * `mergeUncertaintyAssessed`.
++  */
++final case class NodeUncertainty(
++    status: ResearcherResolutionStatus,
++    flaggedMerge: Boolean,
++    assessed: Boolean
++)
++
++object NodeUncertainty {
++  def of(r: ResearcherResolution): NodeUncertainty =
++    NodeUncertainty(
++      r.status,
++      r.isFlaggedMerge,
++      r.status != ResearcherResolutionStatus.LINKED || r.mergeUncertaintyAssessed
++    )
++}
++
+ /** Running edge aggregate of one (researcher, window): degree and weight, split by the status of
+-  * the other endpoint.
++  * the other endpoint. Since P11-REPAIR-12 a `LINKED` other endpoint that is a flagged merge counts
++  * in `flagged` (not as certain), and `assessed` is true while every `LINKED` other endpoint was
++  * assessed (`NodeUncertainty.assessed`). The four kinds are disjoint.
+   */
+ final case class DegreeAggregate(
+     degree: Long,
+     weight: Long,
+     unlinked: (Long, Long),
+     unresolved: (Long, Long),
+-    conflict: (Long, Long)
++    conflict: (Long, Long),
++    flagged: (Long, Long) = (0L, 0L),
++    assessed: Boolean = true
+ ) {
+   def merge(o: DegreeAggregate): DegreeAggregate =
+     DegreeAggregate(
+@@ -55,24 +80,35 @@ final case class DegreeAggregate(
+       weight + o.weight,
+       (unlinked._1 + o.unlinked._1, unlinked._2 + o.unlinked._2),
+       (unresolved._1 + o.unresolved._1, unresolved._2 + o.unresolved._2),
+-      (conflict._1 + o.conflict._1, conflict._2 + o.conflict._2)
++      (conflict._1 + o.conflict._1, conflict._2 + o.conflict._2),
++      (flagged._1 + o.flagged._1, flagged._2 + o.flagged._2),
++      assessed && o.assessed
+     )
+ }
+ 
+ object DegreeAggregate {
+   val Zero: DegreeAggregate = DegreeAggregate(0L, 0L, (0L, 0L), (0L, 0L), (0L, 0L))
+ 
+-  def one(otherStatus: ResearcherResolutionStatus, weight: Long): DegreeAggregate = {
++  def one(other: NodeUncertainty, weight: Long): DegreeAggregate = {
+     val hit = (1L, weight)
+-    otherStatus match {
++    val none = (0L, 0L)
++    other.status match {
+       case ResearcherResolutionStatus.UNLINKED =>
+-        DegreeAggregate(1L, weight, hit, (0L, 0L), (0L, 0L))
++        DegreeAggregate(1L, weight, hit, none, none, none, other.assessed)
+       case ResearcherResolutionStatus.UNRESOLVED =>
+-        DegreeAggregate(1L, weight, (0L, 0L), hit, (0L, 0L))
++        DegreeAggregate(1L, weight, none, hit, none, none, other.assessed)
+       case ResearcherResolutionStatus.CONFLICT =>
+-        DegreeAggregate(1L, weight, (0L, 0L), (0L, 0L), hit)
++        DegreeAggregate(1L, weight, none, none, hit, none, other.assessed)
+       case ResearcherResolutionStatus.LINKED =>
+-        DegreeAggregate(1L, weight, (0L, 0L), (0L, 0L), (0L, 0L))
++        DegreeAggregate(
++          1L,
++          weight,
++          none,
++          none,
++          none,
++          if (other.flaggedMerge) hit else none,
++          other.assessed
++        )
+     }
+   }
+ }
+@@ -95,6 +131,15 @@ final case class CollaborationOutputs(
+   * `ResearcherMetrics` also needs `componentId` and `componentSize`, which job 4 (P6-WO-03)
+   * computes; `toMetrics` assembles the final record from these statistics and a
+   * `ComponentMembership` of the same researcher and window.
++  *
++  * `researcher-uncertainty-v2` (P11-REPAIR-12, contract P11-REPAIR-10 D): a `LINKED` coauthor that
++  * is a flagged merge (`ResearcherResolution.isFlaggedMerge`) counts in
++  * `flaggedLinkedCoauthorCount` and `flaggedLinkedEdgeWeight`, not as certain;
++  * `researcherFlaggedMerge` is the researcher's own flag. The three fields are present together
++  * exactly when the researcher's own node (if `LINKED`) and every `LINKED` coauthor in the window
++  * were assessed, else all absent; the shares are `uncertainCoauthorCount / C_r` and
++  * `uncertainEdgeWeight / W_r` (absent flagged fields count 0). `CollaborationStatsRecord` keeps
++  * the plain status (a flagged merge stays `LINKED`).
+   */
+ object CollaborationStatsJob {
+ 
+@@ -111,7 +156,9 @@ object CollaborationStatsJob {
+     val windows = ctx.windows
+     val policy = ctx.graphPolicyVersion
+     val statusById =
+-      tables.resolutions.map(r => (r.researcherId, r.status)).persist(StorageLevel.MEMORY_AND_DISK)
++      tables.resolutions
++        .map(r => (r.researcherId, NodeUncertainty.of(r)))
++        .persist(StorageLevel.MEMORY_AND_DISK)
+ 
+     // ---- authorship side (shuffle: researcher ID, then (researcher, window)) ----------------
+     val authorship = tables.authored
+@@ -124,7 +171,7 @@ object CollaborationStatsJob {
+             .map(i => ((r, i), (status, a.workId, (a.teamSize - 1).toLong)))
+         )
+       }
+-      .aggregateByKey((Option.empty[ResearcherResolutionStatus], AuthorshipAggregate.Zero), part)(
++      .aggregateByKey((Option.empty[NodeUncertainty], AuthorshipAggregate.Zero), part)(
+         (acc, x) => (acc._1.orElse(Some(x._1)), acc._2.add(x._2, x._3, k)),
+         (a, b) => (a._1.orElse(b._1), a._2.merge(b._2, k))
+       )
+@@ -154,7 +201,8 @@ object CollaborationStatsJob {
+       .map { case ((r, i), ((status, agg), deg)) =>
+         val d = deg.getOrElse(DegreeAggregate.Zero)
+         val w = windows(i)
+-        val st = status.get
++        val own = status.get
++        val st = own.status
+         val stats = CollaborationStatsRecord(
+           r,
+           w,
+@@ -176,9 +224,13 @@ object CollaborationStatsJob {
+             SparkVersions.CollaborationStatsRule
+           )
+         )
+-        val uncertainCount = d.unlinked._1 + d.unresolved._1 + d.conflict._1
+-        val uncertainWeight = d.unlinked._2 + d.unresolved._2 + d.conflict._2
+-        val uncertainty = ResearcherUncertainty(
++        // contract P11-REPAIR-10 D: the three v2 fields are present exactly when the researcher's
++        // own node (if LINKED) and every LINKED coauthor in the window were assessed; flagged
++        // LINKED coauthors then count as uncertain. The shares are the record's own numerators
++        // (uncertainCoauthorCount / uncertainEdgeWeight: unlinked + unresolved + conflict +
++        // flagged, absent flagged = 0, the v1 formula) over C_r and W_r.
++        val assessed = own.assessed && d.assessed
++        val base = ResearcherUncertainty(
+           r,
+           w,
+           policy,
+@@ -191,15 +243,26 @@ object CollaborationStatsJob {
+           d.unlinked._2,
+           d.unresolved._2,
+           d.conflict._2,
+-          if (d.degree > 0) Some(uncertainCount.toDouble / d.degree.toDouble) else None,
+-          if (d.weight > 0) Some(uncertainWeight.toDouble / d.weight.toDouble) else None,
++          None,
++          None,
+           SparkVersions.UncertaintyVersion,
+           ctx.derivedProvenance(
+             SchemaVersions.ResearcherUncertainty,
+             s"$r@${w.label}",
+             "authored,coauthor-edges",
+             SparkVersions.CollaborationStatsRule
+-          )
++          ),
++          if (assessed) Some(own.flaggedMerge) else None,
++          if (assessed) Some(d.flagged._1) else None,
++          if (assessed) Some(d.flagged._2) else None
++        )
++        val uncertainty = base.copy(
++          uncertainCoauthorShare =
++            if (d.degree > 0) Some(base.uncertainCoauthorCount.toDouble / d.degree.toDouble)
++            else None,
++          uncertainWeightShare =
++            if (d.weight > 0) Some(base.uncertainEdgeWeight.toDouble / d.weight.toDouble)
++            else None
+         )
+         val problems = ResearcherUncertainty.validator.validate(uncertainty)
+         if (problems.isEmpty) Right((stats, uncertainty))
+@@ -278,20 +341,27 @@ object CollaborationStatsJob {
+         }
+         .map(_._1)
+     )
+-    windows.foreach { w =>
+-      val label = w.label
+-      ledger.counter(Job, s"uncertainCoauthorRows/$label", 0L)
+-    }
+-    val uncertainRows = ledger.countByKey(
+-      Job,
+-      uncertainty
+-        .filter(u =>
+-          u.unlinkedCoauthorCount + u.unresolvedCoauthorCount + u.conflictCoauthorCount > 0
+-        )
+-        .map(_.window.label),
+-      "rows with at least one uncertain coauthor, per window"
+-    )
+-    uncertainRows.foreach((label, n) => ledger.counter(Job, s"uncertainCoauthorRows/$label", n))
++    // per window: rows with at least one uncertain coauthor (unlinked, unresolved, conflict or,
++    // since P11-REPAIR-12, a flagged merge), rows with at least one flagged-merge coauthor, and
++    // rows whose flagged-merge fields are absent (not assessed: a canonical-link-v1 LINKED node)
++    val rowKinds =
++      Vector("uncertainCoauthorRows", "flaggedCoauthorRows", "mergeUncertaintyNotAssessedRows")
++    windows.foreach(w => rowKinds.foreach(k => ledger.counter(Job, s"$k/${w.label}", 0L)))
++    ledger
++      .countByKey(
++        Job,
++        uncertainty.flatMap { u =>
++          val label = u.window.label
++          (if (u.uncertainCoauthorCount > 0) Vector(s"uncertainCoauthorRows/$label")
++           else Vector.empty) ++
++            (if (u.flaggedLinkedCoauthorCount.exists(_ > 0)) Vector(s"flaggedCoauthorRows/$label")
++             else Vector.empty) ++
++            (if (!u.mergeUncertaintyAssessed) Vector(s"mergeUncertaintyNotAssessedRows/$label")
++             else Vector.empty)
++        },
++        "uncertainty rows per window: with an uncertain coauthor, with a flagged-merge coauthor, not assessed"
++      )
++      .foreach((k, n) => ledger.counter(Job, k, n))
+ 
+     CollaborationOutputs(stats, uncertainty, dropped)
+   }
+diff --git a/modules/spark/src/main/scala/org/scholarchain/spark/jobs/SemanticSummariesJob.scala b/modules/spark/src/main/scala/org/scholarchain/spark/jobs/SemanticSummariesJob.scala
+index 09f6c86..cb009c8 100644
+--- a/modules/spark/src/main/scala/org/scholarchain/spark/jobs/SemanticSummariesJob.scala
++++ b/modules/spark/src/main/scala/org/scholarchain/spark/jobs/SemanticSummariesJob.scala
+@@ -34,24 +34,48 @@ object SummaryTemplates {
+     def result: Vector[SummaryFact] = facts.result().sortBy(_.key)
+   }
+ 
+-  /** `researcher-profile/1`: "Researcher {displayName} ({status}) in window {window}: {P}
+-    * publications, {C} distinct coauthors, weighted degree {W}, {A} average coauthors per paper, at
+-    * most {M} coauthors on one paper[, component of {size} researchers][, coreness {k}]."
++  /** `researcher-profile/1`: "Researcher {displayName} ({status}[, flagged merge {reason}]) in
++    * window {window}: {P} publications, {C} distinct coauthors, weighted degree {W}, {A} average
++    * coauthors per paper, at most {M} coauthors on one paper[, component of {size} researchers][,
++    * coreness {k}]."
++    *
++    * The optional clause `, flagged merge CLUSTER_CONTAINS_REJECTED_PAIR` (P11-REPAIR-12, contract
++    * P11-REPAIR-10 E) is rendered exactly when the researcher's `ResearcherResolution` is a flagged
++    * merge (`isFlaggedMerge`), with the fact `mergeUncertainty` (origin
++    * `ResearcherResolution.rejectedPairDecisionIds`), so a flagged merge is never a bare
++    * "(LINKED)". It is an optional clause like the component and coreness clauses: the text of
++    * every researcher that is not a flagged merge is unchanged, so the template version stays 1.
++    *
++    * @param mergeUncertainty
++    *   `ResearcherResolution.uncertaintyReasons` of the researcher (empty: not flagged, or not
++    *   assessed)
+     */
+   def researcherProfile(
+       s: CollaborationStatsRecord,
+       displayName: String,
+-      m: Option[ResearcherMetrics]
++      m: Option[ResearcherMetrics],
++      mergeUncertainty: Vector[LinkUncertaintyReason] = Vector.empty
+   ): Rendered = {
+     val b = Builder()
+     val name =
+       b.add("displayName", FactValueType.TEXT, displayName, "CanonicalResearcher.displayName")
+-    val status = b.add(
++    val plainStatus = b.add(
+       "resolutionStatus",
+       FactValueType.TEXT,
+       s.status.toString,
+       "ResearcherResolution.status"
+     )
++    val status =
++      if (mergeUncertainty.isEmpty) plainStatus
++      else {
++        val reasons = b.add(
++          "mergeUncertainty",
++          FactValueType.TEXT,
++          mergeUncertainty.map(_.toString).distinct.mkString(", "),
++          "ResearcherResolution.rejectedPairDecisionIds"
++        )
++        s"$plainStatus, flagged merge $reasons"
++      }
+     val w = b.add("window", FactValueType.WINDOW, s.window.label, "CollaborationStatsRecord.window")
+     val p = b.add(
+       "publicationCount",
+@@ -343,18 +367,22 @@ object SemanticSummariesJob {
+     // researcher profiles (shuffle: (researcher, window) for metrics; researcher for the name)
+     val metricsByKey =
+       a.metrics.map(m => ((m.researcherId, s"${m.windowStartYear}-${m.windowEndYear}"), m))
++    // the flagged-merge reasons of each researcher (P11-REPAIR-12; empty unless isFlaggedMerge)
++    val profileNames = names
++      .leftOuterJoin(tables.resolutions.map(x => (x.researcherId, x.uncertaintyReasons)), part)
++      .mapValues((name, reasons) => (name, reasons.getOrElse(Vector.empty)))
+     val profiles = stats
+       .map(s => ((s.researcherId, s.window.label), s))
+       .leftOuterJoin(metricsByKey, part)
+       .map { case ((r, _), (s, m)) => (r, (s, m)) }
+-      .join(names, part)
+-      .map { case (_, ((s, m), name)) =>
++      .join(profileNames, part)
++      .map { case (_, ((s, m), (name, reasons))) =>
+         build(
+           SummaryKind.RESEARCHER_PROFILE,
+           SummaryTemplates.ResearcherProfile,
+           Some(s.window),
+           Vector(s.researcherId),
+-          SummaryTemplates.researcherProfile(s, name, m)
++          SummaryTemplates.researcherProfile(s, name, m, reasons)
+         )
+       }
+     // communities (shuffle: anchor researcher)
+diff --git a/modules/spark/src/test/scala/org/scholarchain/spark/ExportSpec.scala b/modules/spark/src/test/scala/org/scholarchain/spark/ExportSpec.scala
+index 46ddc2c..53d80c9 100644
+--- a/modules/spark/src/test/scala/org/scholarchain/spark/ExportSpec.scala
++++ b/modules/spark/src/test/scala/org/scholarchain/spark/ExportSpec.scala
+@@ -212,8 +212,9 @@ class ExportSpec extends SparkSuite {
+     assertEquals(manifest.invariantFailures, Vector.empty[InvariantFailure])
+     assertEquals(
+       manifest.invariantsChecked.size,
+-      25 + 29 + 3 + 6 + 3 + 3 * 10 + 1 + 12
+-    ) // 24 from jobs 1 to 9, 1 from job 10, 1 round trip per Phase 6 Parquet table (29), 1 per
++      26 + 29 + 3 + 6 + 3 + 3 * 10 + 1 + 12
++    ) // 25 from jobs 1 to 9 (P11-REPAIR-12: job 1 "non-LINKED node carries no merge
++    // assessment"), 1 from job 10, 1 round trip per Phase 6 Parquet table (29), 1 per
+     // pass-through table (3); P7-WO-02: 6 from job 12 (3, plus repair 02 step B: HAS_TOPIC on the
+     // representative work, join basis recorded, MENTION_MAPPING cross-check), 1 round trip per new
+     // Parquet table (3), 3 per Neptune CSV layout (10), 1 COAUTHORED_WITH support check, 1 per

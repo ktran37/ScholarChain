@@ -29,7 +29,8 @@ final case class Candidate(
   *     this is the second fence);
   *   - `DOCUMENT_UNAVAILABLE`: the document at `textRef` could not be read (no or a non-S3
   *     `textRef`, an invalid object key, or the object store did not return it;
-  *     `DocumentFault.Unavailable`);
+  *     `DocumentFault.Unavailable`; its detail is fixed text, never the storage error message,
+  *     because rejections are part of the synthesis input: Phase 11 repair 15, P11-R08-3d-2);
   *   - `DOCUMENT_INVALID`: the object was read but is not a valid `semantic-context-v1` document
   *     (`DocumentFault.Invalid`, from `SemanticDocuments.get`), or a document passed in directly
   *     fails the validator;

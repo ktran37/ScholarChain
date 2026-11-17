@@ -1,0 +1,121 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[success] Total time: 0 s, completed Nov 16, 2026, 2:54:33 PM
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/tests/adversarial/target/scala-3.3.9/test-classes ...
+[info] done compiling
+P11 PROVENANCE 15c: submits=2 folders=2 maxSubmitsPerFolder=1 loadIdsReported=2 unreportedAcceptedLoads=0
+P11 PROVENANCE 15b: graph calls=1 timedOut=1 elapsedMs=240
+P11 PROVENANCE 17d: statuses=Vector(200, 200, 200, 200) throttledCalls=3 readyz=200 status=DEGRADED breaker-semantic=Some(false)
+Test run org.scholarchain.adversarial.p11.P11FaultSpec started
+org.scholarchain.adversarial.p11.P11FaultSpec: finished 6.785s
+Test run org.scholarchain.adversarial.p11.P11FaultSpec finished: 0 failed, 0 ignored, 14 total 6.791s
+P11 PROVENANCE 11a: hits=9 rejected=Map(MODEL_MISMATCH -> 1, RUN_MISMATCH -> 1)
+P11 PROVENANCE 12a: questions=5 modelCalls=9 titleReachedModel=true
+Test run org.scholarchain.adversarial.p11.P11RagSpec started
+org.scholarchain.adversarial.p11.P11RagSpec: finished 0.688s
+Test run org.scholarchain.adversarial.p11.P11RagSpec finished: 0 failed, 0 ignored, 14 total 0.688s
+14:54:43 WARN Utils: Your hostname, Kims-MacBook-Pro.local resolves to a loopback address: 127.0.0.1; using 10.49.207.215 instead (on interface en0)
+14:54:43 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+14:54:52 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+P11 PROVENANCE 3c: er=run-4c75f0ae0ae8e95cef7ab8d000eb9e52 (er-resolve/10) rejected=rd-v1:1223c6bae85a92f19afdba9043c55f32 P=orcid:0000-0002-1825-0097 K=orcid:0000-0001-5109-3700 spark=run-faebc4f0acd604d284af91da7de4adca load=COMPLETED named.abstained=true named.reason=the matching researcher's identity is a flagged merge (resolution status LINKED; CLUSTER_CONTAINS_REJECTED_PAIR: rejected decisions rd-v1:1223c6bae85a92f19afdba9043c55f32) listed.abstained=false listed.kept=Kenji Tanaka is researcher orcid:0000-0001-5109-3700 (resolution LINKED). | In 1996-2009, Kenji Tanaka has 2 publications, 1 distinct coauthors, 2 total coauthor occurrences, 1 average coauthors per paper, 1 coauthors on the largest team and weighted degree 2 [researcher IDs: Kenji Tanaka (orcid:0000-0001-5109-3700)]. | In 1996-2009, Kenji Tanaka coauthored 2 publications with Hanako Sato (2001-20
+P11 PROVENANCE 3e-2: refused='/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/scholarchain-spark-p11r08-3e-input-6194771814363897440/er/run-18b65a7e23fe2610c9ac5c0d18e222fa: resolution-non-linked-links: the non-LINKED links it would copy carry 2 schema versions canonical-link-v1 (1), canonical-link-v2 (2); a pass-through table '
+P11 PROVENANCE 3e-3: copiedV2=Some(2) schemaInvalid=Some(1) dropRecords=Some(1) otherCopied=Vector(copiedSchemaVersion/canonical-link-v2)
+Test run org.scholarchain.adversarial.p11.P11FlaggedMergeSpec started
+org.scholarchain.adversarial.p11.P11FlaggedMergeSpec: finished 30.889s
+Test run org.scholarchain.adversarial.p11.P11FlaggedMergeSpec finished: 0 failed, 0 ignored, 3 total 30.889s
+P11 PROVENANCE 19e: 'question of zero-width spaces only' -> 200
+P11 PROVENANCE 19e: 'question of Unicode white space only (U+3000, U+00A0, U+2028)' -> 200
+Test run org.scholarchain.adversarial.p11.P11ApiSpec started
+org.scholarchain.adversarial.p11.P11ApiSpec: finished 2.628s
+Test run org.scholarchain.adversarial.p11.P11ApiSpec finished: 0 failed, 0 ignored, 9 total 2.628s
+P11 OBSERVATION fold: 'John Smith' -> 'john smith', 'Jоhn Smith' -> 'jоhn smith', 'Ｊｏｈｎ Ｓｍｉｔｈ' -> 'john smith', 'John Smıth' -> 'john smith', 'Joh​n Smith' -> 'john smith'
+P11 PROVENANCE 03a: works=1 duplicate=2 conflict=1 input=3 conflictLines=1 worksConflictLines=1
+Test run org.scholarchain.adversarial.p11.P11IngestSpec started
+org.scholarchain.adversarial.p11.P11IngestSpec: finished 4.764s
+Test run org.scholarchain.adversarial.p11.P11IngestSpec finished: 0 failed, 0 ignored, 11 total 4.764s
+Test run org.scholarchain.adversarial.p11.P11GraphSpec started
+org.scholarchain.adversarial.p11.P11GraphSpec: finished 7.107s
+Test run org.scholarchain.adversarial.p11.P11GraphSpec finished: 0 failed, 0 ignored, 3 total 7.107s
+P11 PROVENANCE 3a-2: statuses=Vector(504:MODEL_TIMEOUT:1355ms, 429:QUEUE_FULL:1ms, 504:MODEL_TIMEOUT:1355ms, 503:SERVER_BUSY:1357ms, 429:QUEUE_FULL:1ms, 429:QUEUE_FULL:1ms, 503:SERVER_BUSY:1357ms, 429:QUEUE_FULL:1ms) modelEntered=2 modelPeak=2 modelPoolThreadsPeak=14 baseline=12
+Test run org.scholarchain.adversarial.p11.P11ModelHttpSpec started
+org.scholarchain.adversarial.p11.P11ModelHttpSpec: finished 4.027s
+Test run org.scholarchain.adversarial.p11.P11ModelHttpSpec finished: 0 failed, 0 ignored, 4 total 4.027s
+P11 PROVENANCE 3b-1: calls=160 timeouts=4 saturated=156 portEntered=4 portPeak=4 runnerThreads=4 namedThreads=4 inFlight=4 interrupts=4 slowestSaturatedMs=2
+P11 PROVENANCE 3b-2: outcomes=Map(GRAPH_TIMEOUT -> 30, OK -> 11, GRAPH_SATURATED -> 3159) peakBodies=2 threads=2 inFlightAfter=0
+P11 PROVENANCE 3b-3: sharedInFlight=128 sharedThreads=128 named=128 portEntered=128 portPeak=128
+Test run org.scholarchain.adversarial.p11.P11GraphRunnerSpec started
+org.scholarchain.adversarial.p11.P11GraphRunnerSpec: finished 1.949s
+Test run org.scholarchain.adversarial.p11.P11GraphRunnerSpec finished: 0 failed, 0 ignored, 3 total 1.95s
+P11 PROVENANCE R19-a index Transient: query=200 portCalls=3 modelRequests=2 sinks=22 statesNoSemanticContext=true logLines=7
+P11 PROVENANCE R19-a index Invalid: query=200 portCalls=1 modelRequests=2 sinks=22 statesNoSemanticContext=true logLines=7
+P11 PROVENANCE R19-a index NotFound: query=200 portCalls=1 modelRequests=2 sinks=22 statesNoSemanticContext=true logLines=7
+P11 PROVENANCE R19-a index LimitExceeded: query=200 portCalls=1 modelRequests=2 sinks=22 statesNoSemanticContext=true logLines=7
+P11 PROVENANCE R19-a index ConditionFailed: query=200 portCalls=1 modelRequests=2 sinks=22 statesNoSemanticContext=true logLines=7
+P11 PROVENANCE R19-a embedder Transient: query=200 portCalls=1 modelRequests=2 sinks=22 statesNoSemanticContext=true logLines=7
+P11 PROVENANCE R19-a embedder InvalidInput: query=200 portCalls=1 modelRequests=2 sinks=22 statesNoSemanticContext=true logLines=7
+P11 PROVENANCE R19-a embedder Unavailable: query=200 portCalls=1 modelRequests=2 sinks=22 statesNoSemanticContext=true logLines=7
+P11 PROVENANCE R19-c1: query=200 modelRequests=4 tasks=PLAN_QUERY#1,PLAN_QUERY#2,SYNTHESIZE_ANSWER#1,SYNTHESIZE_ANSWER#2 repairHints=PLAN_QUERY: ?.?: MALFORMED_JSON | SYNTHESIZE_ANSWER: ?.?: MALFORMED_JSON
+Test run org.scholarchain.adversarial.p11.P11PortTextHttpSpec started
+org.scholarchain.adversarial.p11.P11PortTextHttpSpec: finished 0.897s
+Test run org.scholarchain.adversarial.p11.P11PortTextHttpSpec finished: 0 failed, 0 ignored, 3 total 0.898s
+Test run org.scholarchain.adversarial.p11.P11RedactionSpec started
+org.scholarchain.adversarial.p11.P11RedactionSpec: finished 0.419s
+Test run org.scholarchain.adversarial.p11.P11RedactionSpec finished: 0 failed, 0 ignored, 6 total 0.419s
+P11 OBSERVATION config: neptune.port="8182" accepted
+Test run org.scholarchain.adversarial.p11.P11ConfigSpec started
+org.scholarchain.adversarial.p11.P11ConfigSpec: finished 0.378s
+Test run org.scholarchain.adversarial.p11.P11ConfigSpec finished: 0 failed, 0 ignored, 16 total 0.378s
+P11 PROVENANCE R19-b1: source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 rule=storage-loader/9 late=1 after=0 passes=COMPLETED listings=3 inFlightAtEnd=0 guardedLoadsPerFolder=(nodes,1),(relationships,1) duplicateFolders= violations=0 loadsInNoReport=0 unpolledLateLoads=0 lateRefused=0 residualWindow=[] trace=ls T(nodes) ls L(nodes load-0001) ls A(rels load-0002)
+P11 PROVENANCE R19-b1: source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 rule=storage-loader/9 late=1 after=1 passes=COMPLETED listings=4 inFlightAtEnd=0 guardedLoadsPerFolder=(nodes,1),(relationships,1) duplicateFolders= violations=0 loadsInNoReport=0 unpolledLateLoads=0 lateRefused=0 residualWindow=[] trace=ls T(nodes) ls ls L(nodes load-0001) ls A(rels load-0002)
+P11 PROVENANCE R19-b1: source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 rule=storage-loader/9 late=1 after=2 passes=COMPLETED listings=4 inFlightAtEnd=0 guardedLoadsPerFolder=(relationships,1) duplicateFolders=(nodes,2) violations=0 loadsInNoReport=0 unpolledLateLoads=0 lateRefused=0 residualWindow=[] trace=ls T(nodes) ls ls A(nodes load-0001) ls L(nodes load-0002) A(rels load-0003)
+P11 PROVENANCE R19-b1: source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 rule=storage-loader/9 late=1 after=3 passes=COMPLETED listings=5 inFlightAtEnd=0 guardedLoadsPerFolder=(relationships,1) duplicateFolders=(nodes,2) violations=0 loadsInNoReport=0 unpolledLateLoads=0 lateRefused=0 residualWindow=[] trace=ls T(nodes) ls ls A(nodes load-0001) ls A(rels load-0002) ls L(nodes load-0003)
+P11 PROVENANCE R19-b1: source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 rule=storage-loader/9 late=1 after=4 passes=COMPLETED listings=5 inFlightAtEnd=1 guardedLoadsPerFolder=(relationships,1) duplicateFolders=(nodes,2) violations=0 loadsInNoReport=1 unpolledLateLoads=0 lateRefused=0 residualWindow=[nodes load-0003] trace=ls T(nodes) ls ls A(nodes load-0001) ls A(rels load-0002) ls L(nodes load-0003)
+P11 PROVENANCE R19-b1: source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 rule=storage-loader/9 late=1 after=5 passes=COMPLETED listings=5 inFlightAtEnd=1 guardedLoadsPerFolder=(relationships,1) duplicateFolders=(nodes,2) violations=0 loadsInNoReport=1 unpolledLateLoads=0 lateRefused=0 residualWindow=[nodes load-0003] trace=ls T(nodes) ls ls A(nodes load-0001) ls A(rels load-0002) ls L(nodes load-0003)
+P11 PROVENANCE R19-b1: source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 rule=storage-loader/9 late=1 after=6 passes=COMPLETED listings=5 inFlightAtEnd=1 guardedLoadsPerFolder=(relationships,1) duplicateFolders=(nodes,2) violations=0 loadsInNoReport=1 unpolledLateLoads=0 lateRefused=0 residualWindow=[nodes load-0003] trace=ls T(nodes) ls ls A(nodes load-0001) ls A(rels load-0002) ls L(nodes load-0003)
+P11 PROVENANCE R19-b1: source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 rule=storage-loader/9 late=1 after=8 passes=COMPLETED listings=5 inFlightAtEnd=1 guardedLoadsPerFolder=(relationships,1) duplicateFolders=(nodes,2) violations=0 loadsInNoReport=1 unpolledLateLoads=0 lateRefused=0 residualWindow=[nodes load-0003] trace=ls T(nodes) ls ls A(nodes load-0001) ls A(rels load-0002) ls L(nodes load-0003)
+P11 PROVENANCE R19-b1: source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 rule=storage-loader/9 late=1 after=12 passes=COMPLETED listings=5 inFlightAtEnd=1 guardedLoadsPerFolder=(relationships,1) duplicateFolders=(nodes,2) violations=0 loadsInNoReport=1 unpolledLateLoads=0 lateRefused=0 residualWindow=[nodes load-0003] trace=ls T(nodes) ls ls A(nodes load-0001) ls A(rels load-0002) ls L(nodes load-0003)
+P11 PROVENANCE R19-b1: source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 rule=storage-loader/9 late=2 after=0 passes=COMPLETED listings=4 inFlightAtEnd=0 guardedLoadsPerFolder=(nodes,1),(relationships,1) duplicateFolders= violations=0 loadsInNoReport=0 unpolledLateLoads=0 lateRefused=0 residualWindow=[] trace=ls T(nodes) ls L(nodes load-0001) ls T(rels) ls L(rels load-0002)
+P11 PROVENANCE R19-b1: source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 rule=storage-loader/9 late=2 after=1 passes=COMPLETED listings=6 inFlightAtEnd=0 guardedLoadsPerFolder=(nodes,1),(relationships,1) duplicateFolders= violations=0 loadsInNoReport=0 unpolledLateLoads=0 lateRefused=0 residualWindow=[] trace=ls T(nodes) ls ls L(nodes load-0001) ls T(rels) ls ls L(rels load-0002)
+P11 PROVENANCE R19-b1: source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 rule=storage-loader/9 late=2 after=2 passes=COMPLETED listings=6 inFlightAtEnd=0 guardedLoadsPerFolder=(relationships,1) duplicateFolders=(nodes,2) violations=0 loadsInNoReport=0 unpolledLateLoads=0 lateRefused=0 residualWindow=[] trace=ls T(nodes) ls ls T(nodes) ls L(nodes load-0001) ls A(rels load-0002) ls L(nodes load-0003)
+P11 PROVENANCE R19-b1: source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 rule=storage-loader/9 late=2 after=3 passes=COMPLETED listings=7 inFlightAtEnd=0 guardedLoadsPerFolder=(relationships,1) duplicateFolders=(nodes,2) violations=0 loadsInNoReport=0 unpolledLateLoads=0 lateRefused=0 residualWindow=[] trace=ls T(nodes) ls ls T(nodes) ls ls L(nodes load-0001) ls A(rels load-0002) ls L(nodes load-0003)
+P11 PROVENANCE R19-b1: source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 rule=storage-loader/9 late=2 after=4 passes=COMPLETED listings=7 inFlightAtEnd=1 guardedLoadsPerFolder=(relationships,1) duplicateFolders=(nodes,3) violations=0 loadsInNoReport=1 unpolledLateLoads=0 lateRefused=0 residualWindow=[nodes load-0004] trace=ls T(nodes) ls ls T(nodes) ls ls A(nodes load-0001) ls L(nodes load-0002) A(rels load-0003) ls L(nodes load-0004)
+P11 PROVENANCE R19-b1: source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 rule=storage-loader/9 late=2 after=5 passes=COMPLETED listings=7 inFlightAtEnd=1 guardedLoadsPerFolder=(relationships,1) duplicateFolders=(nodes,3) violations=0 loadsInNoReport=1 unpolledLateLoads=0 lateRefused=0 residualWindow=[nodes load-0004] trace=ls T(nodes) ls ls T(nodes) ls ls A(nodes load-0001) ls A(rels load-0002) ls L(nodes load-0003) L(nodes load-0004)
+P11 PROVENANCE R19-b1: source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 rule=storage-loader/9 late=2 after=6 passes=COMPLETED listings=7 inFlightAtEnd=2 guardedLoadsPerFolder=(relationships,1) duplicateFolders=(nodes,3) violations=0 loadsInNoReport=2 unpolledLateLoads=0 lateRefused=0 residualWindow=[nodes load-0003,nodes load-0004] trace=ls T(nodes) ls ls T(nodes) ls ls A(nodes load-0001) ls A(rels load-0002) ls L(nodes load-0003) L(nodes load-0004)
+P11 PROVENANCE R19-b1: source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 rule=storage-loader/9 late=2 after=8 passes=COMPLETED listings=7 inFlightAtEnd=2 guardedLoadsPerFolder=(relationships,1) duplicateFolders=(nodes,3) violations=0 loadsInNoReport=2 unpolledLateLoads=0 lateRefused=0 residualWindow=[nodes load-0003,nodes load-0004] trace=ls T(nodes) ls ls T(nodes) ls ls A(nodes load-0001) ls A(rels load-0002) ls L(nodes load-0003) L(nodes load-0004)
+P11 PROVENANCE R19-b1: source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 rule=storage-loader/9 late=2 after=12 passes=COMPLETED listings=7 inFlightAtEnd=2 guardedLoadsPerFolder=(relationships,1) duplicateFolders=(nodes,3) violations=0 loadsInNoReport=2 unpolledLateLoads=0 lateRefused=0 residualWindow=[nodes load-0003,nodes load-0004] trace=ls T(nodes) ls ls T(nodes) ls ls A(nodes load-0001) ls A(rels load-0002) ls L(nodes load-0003) L(nodes load-0004)
+P11 PROVENANCE R19-b1 summary: cases=18 casesInResidualWindow=10 residualLoadsInNoReport=13 inFlightAtEnd=13 casesWithDuplicateFolder=14 violations=0
+Test run org.scholarchain.adversarial.p11.P11LateAcceptanceSpec started
+org.scholarchain.adversarial.p11.P11LateAcceptanceSpec: finished 2.181s
+Test run org.scholarchain.adversarial.p11.P11LateAcceptanceSpec finished: 0 failed, 0 ignored, 1 total 2.181s
+P11 PROVENANCE 3e-1: run=COMPLETED entry=LOADED records=205 written=197 rejected=8 items=197 labels=Set(researcher-resolution-v1) input=storage fixture p7-wo-02b run-9e35908d2405e70f02d7e11b7fb56137
+Test run org.scholarchain.adversarial.p11.P11StorageVersionSpec started
+org.scholarchain.adversarial.p11.P11StorageVersionSpec: finished 0.134s
+Test run org.scholarchain.adversarial.p11.P11StorageVersionSpec finished: 0 failed, 0 ignored, 1 total 0.134s
+P11 PROVENANCE 3d-1: gets=1 rejected=1 reasons=Vector(DOCUMENT_UNAVAILABLE) detailHoldsProviderText=false abstained=false
+P11 PROVENANCE 3d-1: gets=1 rejected=1 reasons=Vector(DOCUMENT_UNAVAILABLE) detailHoldsProviderText=false abstained=false
+P11 PROVENANCE 3d-2: rag transient gets=1 requests=2 leakingRequests=0; rag permanent gets=1 requests=2 leakingRequests=0; services transient gets=3 requests=2 leakingRequests=0; services permanent gets=1 requests=2 leakingRequests=0
+P11 PROVENANCE 3d-3 Transient: query=200 explain=200 evidence=200 evidenceItems=2 logLines=7
+P11 PROVENANCE 3d-3 Invalid: query=200 explain=200 evidence=200 evidenceItems=2 logLines=7
+Test run org.scholarchain.adversarial.p11.P11SemanticDetailSpec started
+org.scholarchain.adversarial.p11.P11SemanticDetailSpec: finished 0.562s
+Test run org.scholarchain.adversarial.p11.P11SemanticDetailSpec finished: 0 failed, 0 ignored, 3 total 0.562s
+Test run org.scholarchain.adversarial.storage.P7VectorMetadataSpec started
+org.scholarchain.adversarial.storage.P7VectorMetadataSpec: finished 14.229s
+Test run org.scholarchain.adversarial.storage.P7VectorMetadataSpec finished: 0 failed, 0 ignored, 10 total 14.229s
+Test run org.scholarchain.adversarial.storage.P7ExportToLoaderSpec started
+org.scholarchain.adversarial.storage.P7ExportToLoaderSpec: finished 5.028s
+Test run org.scholarchain.adversarial.storage.P7ExportToLoaderSpec finished: 0 failed, 0 ignored, 25 total 5.029s
+Test run org.scholarchain.adversarial.storage.P7AffiliationAdversarialSpec started
+org.scholarchain.adversarial.storage.P7AffiliationAdversarialSpec: finished 2.032s
+Test run org.scholarchain.adversarial.storage.P7AffiliationAdversarialSpec finished: 0 failed, 0 ignored, 6 total 2.032s
+P7-WO-06b observation (DynamoDB mid-entry): 2 load-report objects; unreferenced: Vector(s3://test-curated/reports/load-reports/run-0cd5430ed077216f10eb316cf1973ed4/load-report.34e745d810cacf08.json status COMPLETED attempt 17); taker attempt 25, late loader report attempt 16
+P7-WO-06b observation (vector mid-entry): 1 load-report objects; unreferenced: Vector(); taker attempt 26, late loader report attempt 20
+Test run org.scholarchain.adversarial.storage.P7LoaderContentionSpec started
+org.scholarchain.adversarial.storage.P7LoaderContentionSpec: finished 3.013s
+Test run org.scholarchain.adversarial.storage.P7LoaderContentionSpec finished: 0 failed, 0 ignored, 16 total 3.013s
+[info] Passed: Total 148, Failed 0, Errors 0, Passed 148
+[success] Total time: 91 s (0:01:31.0), completed Nov 16, 2026, 2:56:03 PM
+EXIT=0

@@ -1,0 +1,72 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/hadoop/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.hadoop.RunConfigSpec[0m started
+[91m==> X [0m[91morg.scholarchain.hadoop.RunConfigSpec[0m.[91mP11-R1-06: a per-job reducer count that is not an integer in range is refused[0m [90m0.005s[0m munit.FailException: modules/hadoop/src/test/scala/org/scholarchain/hadoop/RunConfigSpec.scala:75 accepted: HashMap()
+74:  private def refusal(props: Map[String, String]): String =
+[7m75:    RunConfig.fromProperties(props).fold(identity, cfg => fail(s"accepted: ${cfg.reducers}"))[0m
+76:
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.hadoop.RunConfigSpec.refusal$$anonfun$2[0m[1m([0m[1mRunConfigSpec.scala[0m:[1m75[0m[1m)[0m
+[90m    at [0m[90mscala.util.Either.fold[0m[90m([0m[90mEither.scala[0m:[90m197[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.hadoop.RunConfigSpec.refusal[0m[1m([0m[1mRunConfigSpec.scala[0m:[1m75[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.hadoop.RunConfigSpec.$init$$$anonfun$6$$anonfun$1[0m[1m([0m[1mRunConfigSpec.scala[0m:[1m81[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.hadoop.RunConfigSpec.$init$$$anonfun$6[0m[1m([0m[1mRunConfigSpec.scala[0m:[1m80[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.hadoop.RunConfigSpec[0m.[91mP11-R1-06: a refused per-job reducer value is never echoed[0m [90m0.001s[0m munit.FailException: modules/hadoop/src/test/scala/org/scholarchain/hadoop/RunConfigSpec.scala:75 accepted: HashMap()
+74:  private def refusal(props: Map[String, String]): String =
+[7m75:    RunConfig.fromProperties(props).fold(identity, cfg => fail(s"accepted: ${cfg.reducers}"))[0m
+76:
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.hadoop.RunConfigSpec.refusal$$anonfun$2[0m[1m([0m[1mRunConfigSpec.scala[0m:[1m75[0m[1m)[0m
+[90m    at [0m[90mscala.util.Either.fold[0m[90m([0m[90mEither.scala[0m:[90m197[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.hadoop.RunConfigSpec.refusal[0m[1m([0m[1mRunConfigSpec.scala[0m:[1m75[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.hadoop.RunConfigSpec.$init$$$anonfun$7$$anonfun$1[0m[1m([0m[1mRunConfigSpec.scala[0m:[1m89[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.hadoop.RunConfigSpec.$init$$$anonfun$7[0m[1m([0m[1mRunConfigSpec.scala[0m:[1m88[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.hadoop.RunConfigSpec[0m.[91mP11-R1-06: other numeric run properties are refused without echoing the value[0m [90m0.001s[0m munit.FailException: modules/hadoop/src/test/scala/org/scholarchain/hadoop/RunConfigSpec.scala:99 defaultReducers: value echoed in: run property 'defaultReducers' is not an integer: 'x9q-not-a-number'
+98:         assert(why.contains(s"'$k'"), s"$k: key not named in: $why")
+[7m99:         assert(!why.contains("x9q-not-a-number"), s"$k: value echoed in: $why")[0m
+100:      }
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.hadoop.RunConfigSpec.$init$$$anonfun$8$$anonfun$1[0m[1m([0m[1mRunConfigSpec.scala[0m:[1m99[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.hadoop.RunConfigSpec.$init$$$anonfun$8[0m[1m([0m[1mRunConfigSpec.scala[0m:[1m96[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.hadoop.RunConfigSpec[0m.[91mP11-R1-06: the reducer bounds 1 and 10000 are accepted and round trip[0m [90m0.002s[0m munit.FailException: modules/hadoop/src/test/scala/org/scholarchain/hadoop/RunConfigSpec.scala:110 assertion failed
+109:    }
+[7m110:    assert(rc.copy(defaultReducers = 10001).problems.exists(_.contains("1 to 10000")))[0m
+111:  }
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.hadoop.RunConfigSpec.$init$$$anonfun$9[0m[1m([0m[1mRunConfigSpec.scala[0m:[1m110[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.hadoop.RunConfigSpec[0m.[91mP11-R1-06: a reducer count for an unknown job is refused, not ignored[0m [90m0.0s[0m munit.FailException: modules/hadoop/src/test/scala/org/scholarchain/hadoop/RunConfigSpec.scala:75 accepted: HashMap(dblp-extrct -> 4, dblp-extract -> 5)
+74:  private def refusal(props: Map[String, String]): String =
+[7m75:    RunConfig.fromProperties(props).fold(identity, cfg => fail(s"accepted: ${cfg.reducers}"))[0m
+76:
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.hadoop.RunConfigSpec.refusal$$anonfun$2[0m[1m([0m[1mRunConfigSpec.scala[0m:[1m75[0m[1m)[0m
+[90m    at [0m[90mscala.util.Either.fold[0m[90m([0m[90mEither.scala[0m:[90m197[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.hadoop.RunConfigSpec.refusal[0m[1m([0m[1mRunConfigSpec.scala[0m:[1m75[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.hadoop.RunConfigSpec.$init$$$anonfun$10[0m[1m([0m[1mRunConfigSpec.scala[0m:[1m114[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.hadoop.RunConfigSpec[0m.[91mP11-R1-06: several bad reducer keys are all named, in a stable order[0m [90m0.001s[0m munit.FailException: modules/hadoop/src/test/scala/org/scholarchain/hadoop/RunConfigSpec.scala:129 reducer counts must be at least 1
+128:    val (b, t) = (why.indexOf("'reducers.blocking'"), why.indexOf("'reducers.team-pair'"))
+[7m129:    assert(b >= 0 && t > b, why)[0m
+130:    assertEquals(refusal(props), why)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.hadoop.RunConfigSpec.$init$$$anonfun$11[0m[1m([0m[1mRunConfigSpec.scala[0m:[1m129[0m[1m)[0m
+[32morg.scholarchain.hadoop.RunConfigSpec[0m: finished [90m0.223s[0m
+Test run [36morg.scholarchain.hadoop.RunConfigSpec[0m finished: [91m6 failed[0m, 0 ignored, 14 total [90m0.228s[0m
+[error] Failed: Total 14, Failed 6, Errors 0, Passed 8
+[error] Failed tests:
+[error] 	org.scholarchain.hadoop.RunConfigSpec
+[error] (hadoop / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 2 s, completed Nov 15, 2026, 8:55:09 PM

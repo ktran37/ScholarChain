@@ -9,7 +9,9 @@ enum FieldKind {
   /** A 32-bit integer; a numeric string is accepted. */
   case Integer
 
-  /** A 64-bit integer within +/- 2^53; a numeric string is accepted. */
+  /** A 64-bit integer within +/- 2^53; a numeric string is accepted. The bound is checked on the
+    * exact written value, never after rounding to a double (`ConfigResolver`).
+    */
   case Long
 
   /** A finite decimal number; a numeric string is accepted. */

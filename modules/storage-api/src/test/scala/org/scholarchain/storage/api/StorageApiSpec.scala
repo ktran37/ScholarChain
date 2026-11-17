@@ -68,6 +68,22 @@ class StorageApiSpec extends FunSuite {
 
   // ---- object keys and the S3 layout ---------------------------------------------------------
 
+  test(
+    "GraphBulkLoader (P11-REPAIR-06): an implementation written before listLoads still compiles; " +
+      "its listing is a permanent error and GraphLoadStatus.source defaults to None"
+  ) {
+    val old = new GraphBulkLoader {
+      def submit(r: GraphLoadRequest): Either[StorageError, String] = Right("load-1")
+      def status(id: String): Either[StorageError, GraphLoadStatus] =
+        Right(GraphLoadStatus(id, GraphLoadState.COMPLETED, 1L, Vector.empty))
+    }
+    val listed = old.listLoads(ServiceLimits.NeptuneLoadListMax)
+    assert(listed.isLeft, listed.toString)
+    assert(listed.left.exists(e => !e.retryable), "a missing listing is not retried")
+    assertEquals(old.status("load-1").map(_.source), Right(None))
+    assertEquals(ServiceLimits.NeptuneLoadListMax, 100)
+  }
+
   test("ObjectKey refuses empty, absolute, dot and over-long keys") {
     assert(invalid(ObjectKey.of("b", "")))
     assert(invalid(ObjectKey.of("b", "/a")))

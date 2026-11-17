@@ -1,0 +1,602 @@
+diff --git a/modules/storage-api/src/main/scala/org/scholarchain/storage/api/Graph.scala b/modules/storage-api/src/main/scala/org/scholarchain/storage/api/Graph.scala
+index df67d74..1bc1c9d 100644
+--- a/modules/storage-api/src/main/scala/org/scholarchain/storage/api/Graph.scala
++++ b/modules/storage-api/src/main/scala/org/scholarchain/storage/api/Graph.scala
+@@ -132,21 +132,44 @@ enum GraphLoadState {
+   case QUEUED, IN_PROGRESS, COMPLETED, FAILED
+ }
+ 
++/** @param source
++  *   the job's S3 source folder (`overallStatus.fullUri`), when the adapter reports it; `None` from
++  *   an adapter that does not (the default, so existing callers compile unchanged). The storage
++  *   loader needs it to attribute a load found by `GraphBulkLoader.listLoads` to a staged folder.
++  */
+ final case class GraphLoadStatus(
+     loadId: String,
+     state: GraphLoadState,
+     recordsLoaded: Long,
+-    errors: Vector[String]
++    errors: Vector[String],
++    source: Option[String] = None
+ )
+ 
+-/** The Neptune bulk loader. Loading needs the loader role, never the runtime query credentials. */
++/** The Neptune bulk loader. Loading needs the loader role, never the runtime query credentials.
++  *
++  * The loader API takes no client token, so a `submit` that fails with a transient error (a timeout
++  * after the request was sent) has an UNKNOWN outcome: Neptune may have accepted the job. A caller
++  * must not submit again blindly; it reconciles first with `listLoads` and `status` (P11-REPAIR-06,
++  * review finding P11-R1-07).
++  */
+ trait GraphBulkLoader {
+ 
+   /** Submits one request and returns its load ID. A returned ID means only that the job was
+-    * accepted, never that it loaded anything.
++    * accepted, never that it loaded anything. A permanent error means the job was not accepted; a
++    * transient error leaves the outcome unknown (see the trait comment).
+     */
+   def submit(request: GraphLoadRequest): Either[StorageError, String]
+ 
+   /** The current state of one job (`NotFound` for an unknown ID). */
+   def status(loadId: String): Either[StorageError, GraphLoadStatus]
++
++  /** The IDs of the most recent load jobs, MOST RECENT FIRST, at most `limit` (1 to
++    * `ServiceLimits.NeptuneLoadListMax`), queued jobs included (`GET /loader?limit=<limit>&
++    * includeQueuedLoads=TRUE`). An adapter that cannot list returns a permanent error; the default
++    * does, so implementations written before this method compile unchanged. Without a listing, a
++    * submit with an unknown outcome cannot be reconciled and the storage loader does not resubmit
++    * that folder.
++    */
++  def listLoads(limit: Int): Either[StorageError, Vector[String]] =
++    Left(StorageError.Invalid("this GraphBulkLoader does not list load jobs"))
+ }
+diff --git a/modules/storage-api/src/main/scala/org/scholarchain/storage/api/ServiceLimits.scala b/modules/storage-api/src/main/scala/org/scholarchain/storage/api/ServiceLimits.scala
+index 972a90a..1d73b7f 100644
+--- a/modules/storage-api/src/main/scala/org/scholarchain/storage/api/ServiceLimits.scala
++++ b/modules/storage-api/src/main/scala/org/scholarchain/storage/api/ServiceLimits.scala
+@@ -91,6 +91,13 @@ object ServiceLimits {
+   /** Load jobs that may wait in the queue with `queueRequest` TRUE. */
+   val NeptuneQueuedLoads: Int = 64
+ 
++  /** Largest `limit` of one `GET /loader` load-ID listing: 1 to 100, default 100 (Neptune loader
++    * Get-Status API, load-api-reference-status-requests.html). P11-REPAIR-06: NOT captured through
++    * the aws-docs MCP server like the values above (the storage agent has no MCP grant); verify it
++    * before the live adapter is written.
++    */
++  val NeptuneLoadListMax: Int = 100
++
+   // ---- S3 ---------------------------------------------------------------------------------------
+ 
+   /** Longest S3 object key in UTF-8 bytes (S3 object key naming guidelines). */
+diff --git a/modules/storage-api/src/test/scala/org/scholarchain/storage/api/StorageApiSpec.scala b/modules/storage-api/src/test/scala/org/scholarchain/storage/api/StorageApiSpec.scala
+index 45a3d6f..426b56d 100644
+--- a/modules/storage-api/src/test/scala/org/scholarchain/storage/api/StorageApiSpec.scala
++++ b/modules/storage-api/src/test/scala/org/scholarchain/storage/api/StorageApiSpec.scala
+@@ -68,6 +68,22 @@ class StorageApiSpec extends FunSuite {
+ 
+   // ---- object keys and the S3 layout ---------------------------------------------------------
+ 
++  test(
++    "GraphBulkLoader (P11-REPAIR-06): an implementation written before listLoads still compiles; " +
++      "its listing is a permanent error and GraphLoadStatus.source defaults to None"
++  ) {
++    val old = new GraphBulkLoader {
++      def submit(r: GraphLoadRequest): Either[StorageError, String] = Right("load-1")
++      def status(id: String): Either[StorageError, GraphLoadStatus] =
++        Right(GraphLoadStatus(id, GraphLoadState.COMPLETED, 1L, Vector.empty))
++    }
++    val listed = old.listLoads(ServiceLimits.NeptuneLoadListMax)
++    assert(listed.isLeft, listed.toString)
++    assert(listed.left.exists(e => !e.retryable), "a missing listing is not retried")
++    assertEquals(old.status("load-1").map(_.source), Right(None))
++    assertEquals(ServiceLimits.NeptuneLoadListMax, 100)
++  }
++
+   test("ObjectKey refuses empty, absolute, dot and over-long keys") {
+     assert(invalid(ObjectKey.of("b", "")))
+     assert(invalid(ObjectKey.of("b", "/a")))
+diff --git a/modules/storage/src/main/scala/org/scholarchain/storage/load/LoadModel.scala b/modules/storage/src/main/scala/org/scholarchain/storage/load/LoadModel.scala
+index f80c4af..d54a8b5 100644
+--- a/modules/storage/src/main/scala/org/scholarchain/storage/load/LoadModel.scala
++++ b/modules/storage/src/main/scala/org/scholarchain/storage/load/LoadModel.scala
+@@ -29,9 +29,14 @@ import org.scholarchain.storage.api.schema.{TableNames, VectorIndexes}
+   * COMPLETED batches); a `DocumentRenderer` may render the embedded text, whose document is stored
+   * at `textRef`; embeddings are reused by text hash, model and dimension (`curated/embeddings/`),
+   * so unchanged text is never embedded twice; vector metadata adds `sourceDataset`,
+-  * `sourceVersion`, `templateId` and `templateVersion`.
++  * `sourceVersion`, `templateId` and `templateVersion`. `storage-loader/6` (P11-REPAIR-06, review
++  * finding P11-R1-07): a Neptune submit that fails with a transient error is never retried blindly;
++  * it is recorded (`neptune-submit#<kind>#<nnn>` ledger step, Neptune step `SUBMIT_UNKNOWN`) and
++  * reconciled through the load listing first; an accepted load found that way is recorded, reported
++  * and polled; an unresolved one blocks a resubmit of its folder and keeps the run PARTIAL; the
++  * load report lists every submit attempt (`neptuneSubmitAttempts`).
+   */
+-val LoaderRuleVersion: String = "storage-loader/5"
++val LoaderRuleVersion: String = "storage-loader/6"
+ 
+ /** Why a run or one of its entries is refused. A refusal stops before any write of that scope. */
+ enum RefusalCode {
+@@ -326,6 +331,12 @@ object ActivationReport {
+   * @param activation
+   *   set only on the returned report of a COMPLETED or ALREADY_LOADED run; the stored report is
+   *   written before activation and always has `None`
++  * @param neptuneLoadIds
++  *   every load ID Neptune accepted for this pass, including one found by reconciling a submit with
++  *   an unknown outcome (P11-REPAIR-06)
++  * @param neptuneSubmitAttempts
++  *   every Neptune submit attempt of this pass, and every earlier unknown-outcome attempt this pass
++  *   reconciled, in order (P11-REPAIR-06)
+   */
+ final case class LoadReport(
+     runId: String,
+@@ -341,12 +352,14 @@ final case class LoadReport(
+     neptuneLoadIds: Vector[String],
+     rejectionObjects: Vector[String],
+     refusal: Option[String],
+-    activation: Option[ActivationReport] = None
++    activation: Option[ActivationReport] = None,
++    neptuneSubmitAttempts: Vector[NeptuneSubmitAttempt] = Vector.empty
+ )
+ 
+ object LoadReport {
+   import EntryReport.given
+   import ActivationReport.given
++  import NeptuneSubmitAttempt.given
+   given statusRw: ScholarPickler.ReadWriter[RunStatus] =
+     ScholarPickler.enumRW("RunStatus", RunStatus.values.toSeq)(_.toString)
+   given rw: ScholarPickler.ReadWriter[LoadReport] = ScholarPickler.macroRW
+diff --git a/modules/storage/src/main/scala/org/scholarchain/storage/load/RunLedger.scala b/modules/storage/src/main/scala/org/scholarchain/storage/load/RunLedger.scala
+index 6651e73..b8dfc8a 100644
+--- a/modules/storage/src/main/scala/org/scholarchain/storage/load/RunLedger.scala
++++ b/modules/storage/src/main/scala/org/scholarchain/storage/load/RunLedger.scala
+@@ -59,6 +59,10 @@ final case class LedgerEntry(
+   * STARTED, FAILED and COMPLETED (terminal), carrying attempts, cumulative retries, member counts
+   * and the failure reasons of the last attempt. Only the run lease holder writes them.
+   *
++  * Neptune submit attempts (P11-REPAIR-06): a submit with an unknown outcome is recorded in its own
++  * `neptune-submit#<kind>#<nnn>` step, and the Neptune step moves to `SUBMIT_UNKNOWN` until the
++  * attempt is reconciled (`SubmitReconcile`), so no load Neptune may have accepted goes unrecorded.
++  *
+   * Residual (review round 8 finding 2C): after a human repair of the graph, a Neptune step still
+   * says LOADED and is not resubmitted; the repair runbook resets the run's ledger steps by hand.
+   */
+@@ -416,6 +420,13 @@ object RunLedger {
+     */
+   val Loaded: String = "LOADED"
+ 
++  /** A Neptune step whose last submit has an unknown outcome (P11-REPAIR-06): the submit failed
++    * with a transient error after it may have reached Neptune. `detail` names the
++    * `neptune-submit#...` attempt step; `loadId` keeps the step's earlier load ID, if any. The
++    * folder is not submitted again until the attempt is reconciled.
++    */
++  val SubmitUnknown: String = "SUBMIT_UNKNOWN"
++
+   /** The status of the `content` step: written once and never changed (repair 05). */
+   val Pinned: String = "PINNED"
+ 
+@@ -427,6 +438,15 @@ object RunLedger {
+     s"entry#$target#$name#$format"
+   def neptuneStep(kind: String): String = s"neptune#$kind"
+ 
++  /** Sort-key prefix of the Neptune submit-attempt steps (P11-REPAIR-06): one step per submit
++    * attempt with an unknown outcome, numbered from 1 per kind, created with `IfAbsent`; status is
++    * a `SubmitOutcome` name (`UNKNOWN`, then `RECONCILED` or `NOT_ACCEPTED`), `loadId` the adopted
++    * load, `detail` a `SubmitAttemptRecord` JSON.
++    */
++  val NeptuneSubmitPrefix: String = "neptune-submit#"
++  val MaxSubmitAttemptSteps: Int = 999
++  def neptuneSubmitStep(kind: String, n: Int): String = f"$NeptuneSubmitPrefix$kind#$n%03d"
++
+   /** The content-binding step (`Pinned`): contentHash = `RunContent.hash`, detail = the
+     * `RunContent.lines` it was computed from, so a refusal can name the entries that differ.
+     */
+diff --git a/modules/storage/src/main/scala/org/scholarchain/storage/load/RunLoader.scala b/modules/storage/src/main/scala/org/scholarchain/storage/load/RunLoader.scala
+index 740484a..fd59381 100644
+--- a/modules/storage/src/main/scala/org/scholarchain/storage/load/RunLoader.scala
++++ b/modules/storage/src/main/scala/org/scholarchain/storage/load/RunLoader.scala
+@@ -761,6 +761,18 @@ final class RunLoader(ports: LoadPorts, settings: LoadSettings, sleeper: Sleeper
+     * `hold` renews the run lease and the graph-writer lease; it runs before every submit and every
+     * status poll (review round 11 N3). When it fails, nothing more is submitted, polled or recorded
+     * for this set.
++    *
++    * Unknown submit outcomes (P11-REPAIR-06, review finding P11-R1-07): the loader API takes no
++    * client token, so a submit that fails with a transient error may still have been accepted. It
++    * is never retried blindly: the attempt is recorded in a `neptune-submit#<kind>#<nnn>` ledger
++    * step, the Neptune step moves to `SUBMIT_UNKNOWN`, and `SubmitReconcile` decides from the load
++    * listing taken before the submit and one taken after it. An accepted load found that way is
++    * recorded, reported and polled like a returned one; a proven non-acceptance is resubmitted
++    * within the retry bound; an unresolved outcome stops the set (FAILED, run PARTIAL) and the next
++    * pass reconciles the stored attempt before it submits anything for the folder.
++    *
++    * Returns the outcome, every load ID accepted for the set in this pass, and every submit
++    * attempt.
+     */
+   private def neptuneSet(
+       ledger: RunLedger,
+@@ -768,9 +780,199 @@ final class RunLoader(ports: LoadPorts, settings: LoadSettings, sleeper: Sleeper
+       set: NeptuneLoad.StagedSet,
+       dependency: Either[String, Vector[String]],
+       hold: () => Option[LoadRefusal]
+-  ): (KindOutcome, Vector[String]) = {
+-    val step = RunLedger.neptuneStep(S3Layout.kindSegment(set.kind))
++  ): (KindOutcome, Vector[String], Vector[NeptuneSubmitAttempt]) = {
++    val kind = S3Layout.kindSegment(set.kind)
++    val step = RunLedger.neptuneStep(kind)
+     var submitted = Vector.empty[String]
++    var attempts = Vector.empty[NeptuneSubmitAttempt]
++    val prior = ledger.get(runId, step)
++    // The load ID the Neptune step holds now; kept when the step moves to SUBMIT_UNKNOWN.
++    var stepLoadId: Option[String] = prior.toOption.flatten.flatMap(_.loadId)
++
++    def ledgerError(e: StorageError) = s"ledger: ${e.message}"
++
++    def recordSubmitted(request: String, id: String): Either[String, String] =
++      ledger
++        .record(runId, step, RunLedger.Submitted, set.setHash, request, Some(id))
++        .left
++        .map(ledgerError)
++        .map { _ =>
++          stepLoadId = Some(id); id
++        }
++
++    def recordAttempt(name: String, rec: SubmitAttemptRecord): Either[String, Unit] =
++      ledger
++        .record(
++          runId,
++          name,
++          rec.attempt.outcome.toString,
++          set.setHash,
++          ScholarPickler.write(rec),
++          rec.attempt.loadIds.headOption
++        )
++        .left
++        .map(ledgerError)
++        .map(_ => ())
++
++    def attemptRecord(e: LedgerEntry): Option[SubmitAttemptRecord] =
++      Contracts.parse[SubmitAttemptRecord](e.detail)(using SubmitAttemptRecord.rw).toOption
++
++    /** The stored submit-attempt steps of this kind, in order (read only on the unknown path). */
++    def attemptSteps(): Either[String, Vector[(String, LedgerEntry)]] = {
++      var out = Vector.empty[(String, LedgerEntry)]
++      var err: Option[String] = None
++      var done = false
++      while (!done && err.isEmpty && out.size < RunLedger.MaxSubmitAttemptSteps) {
++        val name = RunLedger.neptuneSubmitStep(kind, out.size + 1)
++        ledger.get(runId, name) match {
++          case Left(e)        => err = Some(ledgerError(e))
++          case Right(None)    => done = true
++          case Right(Some(e)) => out :+= (name -> e)
++        }
++      }
++      err.toLeft(out)
++    }
++
++    /** Every load ID this run has recorded for the folder (the reconciliation's `known`). */
++    def knownIds(steps: Vector[(String, LedgerEntry)]): Set[String] =
++      stepLoadId.toSet ++ submitted ++ steps.flatMap { (_, e) =>
++        e.loadId.toVector ++ attemptRecord(e).toVector.flatMap(_.attempt.loadIds)
++      }
++
++    /** Reconciles the attempt stored in step `name`: `Right(Some(id))` adopts the accepted load
++      * `id`; `Right(None)` means Neptune accepted nothing (the caller may submit again); `Left`
++      * means the outcome is still unknown, or the ledger failed, and nothing may be submitted.
++      */
++    def resolve(
++        name: String,
++        rec: SubmitAttemptRecord,
++        known: Set[String]
++    ): Either[String, Option[String]] =
++      SubmitReconcile.reconcile(
++        ports.graph,
++        settings.retry,
++        sleeper,
++        rec.attempt.source,
++        known,
++        rec.listedBefore
++      ) match {
++        case SubmitReconcile.Result.Found(ids) =>
++          val a = rec.attempt.copy(
++            outcome = SubmitOutcome.RECONCILED,
++            loadIds = ids,
++            detail = s"accepted load(s) found in the load listing: ${ids.mkString(", ")}"
++          )
++          submitted ++= ids.filterNot(submitted.contains)
++          attempts :+= a
++          recordAttempt(name, rec.copy(attempt = a)).map(_ => Some(ids.head))
++        case SubmitReconcile.Result.NotAccepted(d) =>
++          val a = rec.attempt.copy(outcome = SubmitOutcome.NOT_ACCEPTED, detail = d)
++          attempts :+= a
++          recordAttempt(name, rec.copy(attempt = a)).map(_ => None)
++        case SubmitReconcile.Result.Unresolved(why) =>
++          attempts :+= rec.attempt.copy(detail = s"unresolved: $why")
++          Left(
++            s"submit outcome unknown for ${rec.attempt.source} (RunLedger step $name): $why; " +
++              "the folder is not submitted again until the attempt is reconciled"
++          )
++      }
++
++    /** A submit failed with a transient error: record the attempt, then reconcile it. */
++    def unknown(
++        req: GraphLoadRequest,
++        mode: LoadMode,
++        attempt: Int,
++        error: StorageError,
++        before: Option[Vector[String]]
++    ): Either[String, Option[String]] =
++      attemptSteps().flatMap { steps =>
++        val n = steps.size + 1
++        if (n > RunLedger.MaxSubmitAttemptSteps)
++          Left(s"more than ${RunLedger.MaxSubmitAttemptSteps} unknown-outcome submits of $kind")
++        else {
++          val name = RunLedger.neptuneSubmitStep(kind, n)
++          val rec = SubmitAttemptRecord(
++            NeptuneSubmitAttempt(
++              kind,
++              req.source,
++              mode.toString,
++              attempt,
++              SubmitOutcome.UNKNOWN,
++              Vector.empty,
++              error.message,
++              Some(name),
++              "transient submit error: Neptune may have accepted the job"
++            ),
++            NeptuneLoad.requestJson(req),
++            before
++          )
++          for {
++            _ <- recordAttempt(name, rec)
++            _ <- ledger
++              .record(runId, step, RunLedger.SubmitUnknown, set.setHash, name, stepLoadId)
++              .left
++              .map(ledgerError)
++            r <- resolve(name, rec, knownIds(steps))
++          } yield r
++        }
++      }
++
++    /** Submits `req` until Neptune accepts it, a permanent error, an unresolved unknown outcome or
++      * the retry bound; a transient error is retried only after the reconciliation proved that
++      * Neptune accepted nothing. Returns the accepted load ID.
++      */
++    def accept(req: GraphLoadRequest, mode: LoadMode): Either[String, String] = {
++      var attempt = 0
++      var out: Option[Either[String, String]] = None
++      while (out.isEmpty) {
++        attempt += 1
++        val stop =
++          if (attempt == 1) None
++          else { sleeper.sleep(settings.retry.delayBefore(attempt)); hold() }
++        stop match {
++          case Some(s) => out = Some(Left(s"not submitted again: $s"))
++          case None    =>
++            val before = SubmitReconcile.listing(ports.graph, settings.retry, sleeper)
++            val base = NeptuneSubmitAttempt(
++              kind,
++              req.source,
++              mode.toString,
++              attempt,
++              SubmitOutcome.ACCEPTED,
++              Vector.empty,
++              "",
++              None,
++              ""
++            )
++            ports.graph.submit(req) match {
++              case Right(id) =>
++                attempts :+= base.copy(loadIds = Vector(id), detail = "Neptune returned a load ID")
++                submitted :+= id
++                out = Some(Right(id))
++              case Left(e) if !e.retryable =>
++                attempts :+= base.copy(
++                  outcome = SubmitOutcome.REFUSED,
++                  error = e.message,
++                  detail = "permanent error: not accepted"
++                )
++                out = Some(Left(s"submit failed: ${e.message}"))
++              case Left(e) =>
++                unknown(req, mode, attempt, e, before) match {
++                  case Left(why)                                            => out = Some(Left(why))
++                  case Right(Some(id))                                      => out = Some(Right(id))
++                  case Right(None) if attempt >= settings.retry.maxAttempts =>
++                    out = Some(
++                      Left(
++                        s"submit failed: ${e.message} (after $attempt attempts; Neptune accepted none)"
++                      )
++                    )
++                  case Right(None) => ()
++                }
++            }
++        }
++      }
++      out.get
++    }
+ 
+     def submit(mode: LoadMode, note: String): KindOutcome =
+       (dependency, dependency.toOption.flatMap(_ => hold())) match {
+@@ -778,28 +980,50 @@ final class RunLoader(ports: LoadPorts, settings: LoadSettings, sleeper: Sleeper
+         case (Right(_), Some(stop)) => KindOutcome.Failed(s"not submitted: $stop")
+         case (Right(deps), None)    =>
+           val req = NeptuneLoad.request(settings, set.folder, mode, deps)
+-          (for {
+-            id <- Retry
+-              .run(settings.retry, sleeper)(ports.graph.submit(req))
+-              .result
+-              .left
+-              .map(e => s"submit failed: ${e.message}")
+-            _ <- ledger
+-              .record(
+-                runId,
+-                step,
+-                RunLedger.Submitted,
+-                set.setHash,
+-                NeptuneLoad.requestJson(req),
+-                Some(id)
+-              )
+-              .left
+-              .map(e => s"ledger: ${e.message}")
+-          } yield id) match {
++          accept(req, mode).flatMap(id => recordSubmitted(NeptuneLoad.requestJson(req), id)) match {
+             case Left(why) => KindOutcome.Failed(why)
+-            case Right(id) =>
+-              submitted :+= id
+-              poll(id, resubmitted = mode == LoadMode.RESUME, note)
++            case Right(id) => poll(id, resubmitted = mode == LoadMode.RESUME, note)
++          }
++      }
++
++    /** The Neptune step is SUBMIT_UNKNOWN: reconcile its attempt before anything is submitted. */
++    def resumeUnknown(e: LedgerEntry): KindOutcome =
++      hold() match {
++        case Some(stop) => KindOutcome.Failed(s"unknown-outcome submit not reconciled: $stop")
++        case None       =>
++          (for {
++            steps <- attemptSteps()
++            named <- steps
++              .find(_._1 == e.detail)
++              .toRight(s"ledger: the attempt step ${e.detail} named by $step is missing")
++            rec <- attemptRecord(named._2).toRight(s"ledger: ${e.detail} holds no attempt record")
++            mode <- LoadMode.values
++              .find(_.toString == rec.attempt.mode)
++              .toRight(s"ledger: ${e.detail} names the mode ${rec.attempt.mode}")
++          } yield (steps, named._2, rec, mode)) match {
++            case Left(why)                        => KindOutcome.Failed(why)
++            case Right((steps, entry, rec, mode)) =>
++              val note = s"after the unknown-outcome submit ${e.detail}"
++              def adopt(id: String): KindOutcome =
++                recordSubmitted(rec.request, id)
++                  .fold(KindOutcome.Failed(_), poll(_, mode == LoadMode.RESUME, note))
++              entry.status match {
++                case s if s == SubmitOutcome.UNKNOWN.toString =>
++                  resolve(e.detail, rec, knownIds(steps)) match {
++                    case Left(why)       => KindOutcome.Failed(why)
++                    case Right(Some(id)) => adopt(id)
++                    case Right(None)     => submit(mode, s"submitted again $note was not accepted")
++                  }
++                case s if s == SubmitOutcome.RECONCILED.toString && rec.attempt.loadIds.nonEmpty =>
++                  attempts :+= rec.attempt
++                  submitted ++= rec.attempt.loadIds.filterNot(submitted.contains)
++                  adopt(rec.attempt.loadIds.head)
++                case s if s == SubmitOutcome.NOT_ACCEPTED.toString =>
++                  attempts :+= rec.attempt
++                  submit(mode, s"submitted again $note was not accepted")
++                case other =>
++                  KindOutcome.Failed(s"ledger: the attempt step ${e.detail} has status $other")
++              }
+           }
+       }
+ 
+@@ -867,8 +1091,10 @@ final class RunLoader(ports: LoadPorts, settings: LoadSettings, sleeper: Sleeper
+       outcome.getOrElse(KindOutcome.Pending(id, (if (note.isEmpty) "" else note + "; ") + last))
+     }
+ 
+-    val outcome = ledger.get(runId, step) match {
++    val outcome = prior match {
+       case Left(e) => KindOutcome.Failed(e.message)
++      case Right(Some(e)) if e.status == RunLedger.SubmitUnknown && e.contentHash == set.setHash =>
++        resumeUnknown(e)
+       case Right(Some(e)) if e.contentHash == set.setHash && e.loadId.isDefined =>
+         e.status match {
+           case RunLedger.Loaded    => KindOutcome.Loaded(e.loadId, before = true)
+@@ -879,7 +1105,7 @@ final class RunLoader(ports: LoadPorts, settings: LoadSettings, sleeper: Sleeper
+         }
+       case Right(_) => submit(LoadMode.NEW, "")
+     }
+-    (outcome, submitted)
++    (outcome, submitted, attempts)
+   }
+ 
+   private def write(
+@@ -896,6 +1122,7 @@ final class RunLoader(ports: LoadPorts, settings: LoadSettings, sleeper: Sleeper
+       .empty[(LoadTarget, String, OutputFormat, Option[TimeWindow]), EntryReport]
+     val rejectionObjects = Vector.newBuilder[String]
+     val loadIds = Vector.newBuilder[String]
++    val submitAttempts = Vector.newBuilder[NeptuneSubmitAttempt]
+     var failure: Option[String] = None
+     def fail(what: String, e: StorageError): Unit = failure =
+       failure.orElse(Some(s"$what: ${e.message}"))
+@@ -1012,8 +1239,9 @@ final class RunLoader(ports: LoadPorts, settings: LoadSettings, sleeper: Sleeper
+                   case Some(KindOutcome.Failed(why))         =>
+                     Left(s"not submitted: the nodes load is not complete ($why)")
+                 }
+-            val (o, ids) = neptuneSet(ledger, runId, set, dependency, () => holdGraph())
++            val (o, ids, tried) = neptuneSet(ledger, runId, set, dependency, () => holdGraph())
+             loadIds ++= ids
++            submitAttempts ++= tried
+             outcomes.update(set.kind, o)
+           }
+           neptuneLoad.foreach { t =>
+@@ -1264,8 +1492,10 @@ final class RunLoader(ports: LoadPorts, settings: LoadSettings, sleeper: Sleeper
+       )
+       .map(r => s"${r.target}/${r.name}/${r.format}=${r.status}")
+     val ids = loadIds.result()
++    val tried = submitAttempts.result()
+     def result(status: RunStatus, attempt: Long, refusal: Option[String]) =
+       report(runId, status, Some(m), entries, ids, rejectionObjects.result(), refusal, attempt)
++        .copy(neptuneSubmitAttempts = tried)
+ 
+     leaseLost match {
+       case Some(r) => result(RunStatus.PARTIAL, lease.version, Some(r.toString))
+diff --git a/modules/storage/src/test/scala/org/scholarchain/storage/fake/InMemoryVectorIndex.scala b/modules/storage/src/test/scala/org/scholarchain/storage/fake/InMemoryVectorIndex.scala
+index b69c008..c47f1ac 100644
+--- a/modules/storage/src/test/scala/org/scholarchain/storage/fake/InMemoryVectorIndex.scala
++++ b/modules/storage/src/test/scala/org/scholarchain/storage/fake/InMemoryVectorIndex.scala
+@@ -189,6 +189,17 @@ final class RecordingGraphBulkLoader(objects: InMemoryObjectStore) extends Graph
+   def transientNext(n: Int): Unit = failNextSubmits = n
+   def failNextLoads(n: Int): Unit = failNextLoadCount = n
+ 
++  /** P11-REPAIR-06: the next `n` submits matching `when` are ACCEPTED (the job exists and runs) but
++    * their response is lost: the caller gets `Transient`, as on a timeout after Neptune took the
++    * request. Every accepted job ID is in `acceptedIds`, lost or not.
++    */
++  def loseNextResponses(n: Int, when: GraphLoadRequest => Boolean = _ => true): Unit = {
++    loseResponses = n; loseWhen = when
++  }
++  private var loseResponses = 0
++  private var loseWhen: GraphLoadRequest => Boolean = _ => true
++  var acceptedIds: Vector[String] = Vector.empty
++
+   /** The files a job was asked to process. */
+   def filesOf(loadId: String): Set[String] =
+     jobs.find(_.id == loadId).map(_.files).getOrElse(Set.empty)
+@@ -257,7 +268,11 @@ final class RecordingGraphBulkLoader(objects: InMemoryObjectStore) extends Graph
+       jobs :+= j
+       val deps = jobs.filter(d => request.dependencies.contains(d.id))
+       if (deps.forall(_.state == GraphLoadState.COMPLETED)) start(j) else advance()
+-      Right(j.id)
++      acceptedIds :+= j.id
++      if (loseResponses > 0 && loseWhen(request)) {
++        loseResponses -= 1
++        Left(StorageError.Transient("neptune-loader", "timeout: response lost after acceptance"))
++      } else Right(j.id)
+     }
+   }
+ 
+@@ -271,12 +286,25 @@ final class RecordingGraphBulkLoader(objects: InMemoryObjectStore) extends Graph
+             loadId,
+             j.state,
+             if (j.state == GraphLoadState.COMPLETED) j.files.size.toLong else 0L,
+-            j.errors
++            j.errors,
++            Some(j.request.source)
+           )
+         )
+       case None => Left(StorageError.NotFound(loadId))
+     }
+   }
++
++  var listCalls: Int = 0
++
++  /** Every accepted job, most recent first, at most `limit` (1 to `NeptuneLoadListMax`), queued
++    * jobs included, as `GET /loader` lists them (P11-REPAIR-06).
++    */
++  override def listLoads(limit: Int): Either[StorageError, Vector[String]] = {
++    listCalls += 1
++    if (limit < 1 || limit > ServiceLimits.NeptuneLoadListMax)
++      Left(StorageError.Invalid(s"limit must be within 1..${ServiceLimits.NeptuneLoadListMax}"))
++    else Right(jobs.reverse.take(limit).map(_.id))
++  }
+ }
+ 
+ /** A read-only graph that answers from a fixed function and records every query. */

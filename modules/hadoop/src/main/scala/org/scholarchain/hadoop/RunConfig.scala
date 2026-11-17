@@ -22,8 +22,14 @@ import org.scholarchain.core.{IdFormat, StableIds}
   *   dataset id -> source version recorded in provenance (for example `dblp` -> `2026-11-01`)
   * @param inputPaths
   *   logical input name -> path (local or `s3://`/`hdfs://` URI); read by the job that names it
+  * @param defaultReducers
+  *   reducer count of a job not listed in `reducers`; from 1 to `MaxReducers`
   * @param reducers
-  *   explicit reducer count per job name; a job not listed uses `defaultReducers`
+  *   explicit reducer count per job name; a job not listed uses `defaultReducers`. Every key must
+  *   be one of `JobNames` (an unknown name, such as a misspelt job, is REFUSED rather than ignored)
+  *   and every count must be from 1 to `MaxReducers`. In properties (`reducers.<job>`) a value that
+  *   is not an integer is refused too; refusals name the key and the allowed range, never the
+  *   value.
   * @param maxTeamSize
   *   largest team that is expanded to coauthor pairs. DEFAULT 100 (4,950 pairs): DBLP computer
   *   science records rarely exceed it, while a team of 1,000 would emit 499,500 pairs for one work.
@@ -73,9 +79,10 @@ final case class RunConfig(
       ),
       Option.when(codeVersion.trim.isEmpty)("codeVersion must not be blank"),
       Option.when(outputRoot.trim.isEmpty)("outputRoot must not be blank"),
-      Option.when(defaultReducers < 1 || reducers.values.exists(_ < 1))(
-        "reducer counts must be at least 1"
-      ),
+      Option.when(!RunConfig.reducerCountOk(defaultReducers))(
+        s"run property 'defaultReducers' ${RunConfig.ReducerRange}"
+      )
+    ).flatten ++ RunConfig.reducerProblems(reducers) ++ Vector(
       Option.when(maxTeamSize < 2)("maxTeamSize must be at least 2"),
       Option.when(maxTeamSize > RunConfig.MaxTeamSizeCeiling)(
         s"maxTeamSize $maxTeamSize is above the hard ceiling ${RunConfig.MaxTeamSizeCeiling} (memory bound)"
@@ -127,6 +134,44 @@ object RunConfig {
   val DefaultMaxLinkMembers = 1000
   val PropertyPrefix = "scholarchain.run."
 
+  /** Largest reducer count of one job (default or per job). A guard against a mistyped count (for
+    * example an extra digit) launching an unbounded number of reduce tasks and output parts.
+    */
+  val MaxReducers = 10000
+
+  /** Job names a `reducers.<job>` key may name. Literal here (no object initialisation coupling);
+    * `RunConfigSpec` checks it equals the jobs of `PipelineDriver.RuleVersions`.
+    */
+  val JobNames: Vector[String] =
+    Vector("blocking", "dblp-extract", "identifier-join", "source-normalize", "team-pair")
+
+  private val ReducersPrefix = "reducers."
+  private[hadoop] val ReducerRange = s"must be an integer from 1 to $MaxReducers"
+
+  private[hadoop] def reducerCountOk(n: Int): Boolean = n >= 1 && n <= MaxReducers
+
+  /** One message per bad per-job entry (unknown job or count out of range), sorted by key. The
+    * value is never part of the message.
+    */
+  private[hadoop] def reducerProblems(reducers: Map[String, Int]): Vector[String] =
+    reducers.toVector.sortBy(_._1).flatMap((job, n) => reducerEntryProblem(job, Some(n)))
+
+  private def reducerEntryProblem(job: String, count: Option[Int]): Option[String] = {
+    val key = s"'$ReducersPrefix$job'"
+    if (!JobNames.contains(job))
+      Some(s"run property $key names no known job (known: ${JobNames.mkString(", ")})")
+    else if (!count.exists(reducerCountOk)) Some(s"run property $key $ReducerRange")
+    else None
+  }
+
+  /** Parses every `reducers.<job>` property; all bad entries are reported, sorted by key. */
+  private def parseReducers(raw: Map[String, String]): Either[String, Map[String, Int]] = {
+    val entries = raw.toVector.sortBy(_._1).map((job, v) => (job, v.toIntOption))
+    val bad = entries.flatMap((job, n) => reducerEntryProblem(job, n))
+    if (bad.isEmpty) Right(entries.collect { case (job, Some(n)) => job -> n }.toMap)
+    else Left(bad.mkString("; "))
+  }
+
   /** A run ID for a job from its digests, using the one core formula. */
   def makeRunId(
       job: String,
@@ -144,7 +189,8 @@ object RunConfig {
       props
         .get(k)
         .fold[Either[String, Int]](Right(default))(v =>
-          v.toIntOption.toRight(s"run property '$k' is not an integer: '$v'")
+          // the value is not echoed: a misplaced property could carry anything
+          v.toIntOption.toRight(s"run property '$k' is not an integer")
         )
     def sub(prefix: String): Map[String, String] =
       props.collect { case (k, v) if k.startsWith(prefix) => k.stripPrefix(prefix) -> v }
@@ -158,7 +204,7 @@ object RunConfig {
       mb <- int("maxBlockSize", DefaultMaxBlockSize)
       mr <- int("maxRecordBytes", DefaultMaxRecordBytes)
       ml <- int("maxLinkMembers", DefaultMaxLinkMembers)
-      reducerMap = sub("reducers.").flatMap((k, v) => v.toIntOption.map(k -> _))
+      reducerMap <- parseReducers(sub(ReducersPrefix))
       cfg = RunConfig(
         run,
         snap,

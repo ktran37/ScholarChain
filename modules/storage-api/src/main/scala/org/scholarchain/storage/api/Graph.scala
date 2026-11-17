@@ -132,21 +132,44 @@ enum GraphLoadState {
   case QUEUED, IN_PROGRESS, COMPLETED, FAILED
 }
 
+/** @param source
+  *   the job's S3 source folder (`overallStatus.fullUri`), when the adapter reports it; `None` from
+  *   an adapter that does not (the default, so existing callers compile unchanged). The storage
+  *   loader needs it to attribute a load found by `GraphBulkLoader.listLoads` to a staged folder.
+  */
 final case class GraphLoadStatus(
     loadId: String,
     state: GraphLoadState,
     recordsLoaded: Long,
-    errors: Vector[String]
+    errors: Vector[String],
+    source: Option[String] = None
 )
 
-/** The Neptune bulk loader. Loading needs the loader role, never the runtime query credentials. */
+/** The Neptune bulk loader. Loading needs the loader role, never the runtime query credentials.
+  *
+  * The loader API takes no client token, so a `submit` that fails with a transient error (a timeout
+  * after the request was sent) has an UNKNOWN outcome: Neptune may have accepted the job. A caller
+  * must not submit again blindly; it reconciles first with `listLoads` and `status` (P11-REPAIR-06,
+  * review finding P11-R1-07).
+  */
 trait GraphBulkLoader {
 
   /** Submits one request and returns its load ID. A returned ID means only that the job was
-    * accepted, never that it loaded anything.
+    * accepted, never that it loaded anything. A permanent error means the job was not accepted; a
+    * transient error leaves the outcome unknown (see the trait comment).
     */
   def submit(request: GraphLoadRequest): Either[StorageError, String]
 
   /** The current state of one job (`NotFound` for an unknown ID). */
   def status(loadId: String): Either[StorageError, GraphLoadStatus]
+
+  /** The IDs of the most recent load jobs, MOST RECENT FIRST, at most `limit` (1 to
+    * `ServiceLimits.NeptuneLoadListMax`), queued jobs included (`GET /loader?limit=<limit>&
+    * includeQueuedLoads=TRUE`). An adapter that cannot list returns a permanent error; the default
+    * does, so implementations written before this method compile unchanged. Without a listing, a
+    * submit with an unknown outcome cannot be reconciled and the storage loader does not resubmit
+    * that folder.
+    */
+  def listLoads(limit: Int): Either[StorageError, Vector[String]] =
+    Left(StorageError.Invalid("this GraphBulkLoader does not list load jobs"))
 }

@@ -3,31 +3,43 @@
   "checks": [
     {
       "name": "runtime-data",
-      "ok": true
+      "ok": true,
+      "required": true
     },
     {
       "name": "token-source",
-      "ok": true
+      "ok": true,
+      "required": true
     },
     {
       "name": "workers",
-      "ok": true
+      "ok": true,
+      "required": true
     },
     {
       "name": "store-capacity",
-      "ok": true
+      "ok": true,
+      "required": true
     },
     {
       "name": "breaker-graph",
-      "ok": true
+      "ok": true,
+      "required": true
     },
     {
       "name": "breaker-key-value",
-      "ok": true
+      "ok": true,
+      "required": true
     },
     {
       "name": "breaker-semantic",
-      "ok": true
+      "ok": true,
+      "required": false
+    },
+    {
+      "name": "breaker-model",
+      "ok": true,
+      "required": false
     }
   ]
 }

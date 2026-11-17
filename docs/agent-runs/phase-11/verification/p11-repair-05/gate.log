@@ -1,0 +1,152 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/hadoop/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/hadoop/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.hadoop.RepairPassSpec[0m started
+[32morg.scholarchain.hadoop.RepairPassSpec[0m: finished [90m1.281s[0m
+Test run [36morg.scholarchain.hadoop.RepairPassSpec[0m finished: 0 failed, 0 ignored, 31 total [90m1.286s[0m
+Test run [36morg.scholarchain.hadoop.SamplesLogicSpec[0m started
+[32morg.scholarchain.hadoop.SamplesLogicSpec[0m: finished [90m0.175s[0m
+Test run [36morg.scholarchain.hadoop.SamplesLogicSpec[0m finished: 0 failed, 0 ignored, 9 total [90m0.176s[0m
+Test run [36morg.scholarchain.hadoop.EdgeCasesSpec[0m started
+[32morg.scholarchain.hadoop.EdgeCasesSpec[0m: finished [90m0.068s[0m
+Test run [36morg.scholarchain.hadoop.EdgeCasesSpec[0m finished: 0 failed, 0 ignored, 13 total [90m0.068s[0m
+Test run [36morg.scholarchain.hadoop.IdentifierJoinLogicSpec[0m started
+[32morg.scholarchain.hadoop.IdentifierJoinLogicSpec[0m: finished [90m0.018s[0m
+Test run [36morg.scholarchain.hadoop.IdentifierJoinLogicSpec[0m finished: 0 failed, 0 ignored, 11 total [90m0.018s[0m
+Test run [36morg.scholarchain.hadoop.BoundedInputSpec[0m started
+[32morg.scholarchain.hadoop.BoundedInputSpec[0m: finished [90m0.569s[0m
+Test run [36morg.scholarchain.hadoop.BoundedInputSpec[0m finished: 0 failed, 0 ignored, 8 total [90m0.569s[0m
+Test run [36morg.scholarchain.hadoop.BlockingLogicSpec[0m started
+[32morg.scholarchain.hadoop.BlockingLogicSpec[0m: finished [90m2.028s[0m
+Test run [36morg.scholarchain.hadoop.BlockingLogicSpec[0m finished: 0 failed, 0 ignored, 17 total [90m2.028s[0m
+Test run [36morg.scholarchain.hadoop.PairExpansionSpec[0m started
+[32morg.scholarchain.hadoop.PairExpansionSpec[0m: finished [90m0.007s[0m
+Test run [36morg.scholarchain.hadoop.PairExpansionSpec[0m finished: 0 failed, 0 ignored, 7 total [90m0.007s[0m
+SAMPLE-RUN observed: {"maxTeamSize":9,"largestPairExpansion":36,"largestEmittedPairsForOneWork":36,"largestBlockingGroup":{"size":4,"blockType":"NAME_INITIALS","blockKey":"borriello|g"},"oversizedBlocks":0,"peakBufferedMembersInOneReducer":4}
+SAMPLE-RUN conflicts by kind: (SAME_MENTION_DIFFERENT_IDS,2), (same-id-different-content:teams,40), (same-id-different-content:venues,1)
+SAMPLE-RUN identifier conflicts: 
+SAMPLE-RUN counters: {"dblp-extract":{"ACCEPTED":73,"CONFLICT":1,"DBLPNOTE_STUB":3,"DUPLICATE":49,"EDITORS_NOT_AUTHORS":25,"EVIDENCE_EMITTED":2,"INPUT_RECORDS":76,"MENTIONS_EMITTED":187,"REJECTED":3,"VENUES_EMITTED":5,"WORKS_EMITTED":73},"source-normalize":{"ACCEPTED":115,"AUTHOR_ENRICHMENT_EMITTED":30,"DOI_INVALID":4,"DUPLICATE":1218,"EVIDENCE_EMITTED":452,"INPUT_RECORDS":113,"INSTITUTIONS_EMITTED":239,"MENTIONS_EMITTED":313,"ROR_NORMALIZED":448,"TOPICS_EMITTED":101,"VENUES_EMITTED":28,"WORKS_EMITTED":85,"WORK_TOPIC_LINKS_EMITTED":120},"identifier-join":{"ACCEPTED":427,"CONFLICT":2,"IDENTIFIER_KEYS_SEEN":710,"IDENTIFIER_KEYS_SINGLETON":742,"IDENTIFIER_LINKS_EMITTED":121,"INPUT_RECORDS":427},"team-pair":{"AUTHOR_PAPERS_EMITTED":220,"CROSS_SOURCE_WORK":40,"EMITTED_PAIRS":370,"EMPTY_TEAM":14,"INPUT_RECORDS":158,"SELECTED_WORKS_EMITTED":86,"TEAMS_EMITTED":72},"blocking":{"ACCEPTED":86,"BLOCKING_KEYS_EMITTED":1446,"BLOCKS_SEEN":1278,"BLOCK_MEMBERS":1446,"BLOCK_SINGLETON":1124,"INPUT_RECORDS":86,"MATCH_CANDIDATES_EMITTED":133,"PAIR_DEDUP_SKIPPED":52}}
+Test run [36morg.scholarchain.hadoop.PipelineSpec[0m started
+[32morg.scholarchain.hadoop.PipelineSpec[0m: finished [90m10.787s[0m
+Test run [36morg.scholarchain.hadoop.PipelineSpec[0m finished: 0 failed, 0 ignored, 14 total [90m10.787s[0m
+Test run [36morg.scholarchain.hadoop.GroupResolverSpec[0m started
+[32morg.scholarchain.hadoop.GroupResolverSpec[0m: finished [90m0.019s[0m
+Test run [36morg.scholarchain.hadoop.GroupResolverSpec[0m finished: 0 failed, 0 ignored, 9 total [90m0.019s[0m
+Test run [36morg.scholarchain.hadoop.RunConfigSpec[0m started
+[32morg.scholarchain.hadoop.RunConfigSpec[0m: finished [90m0.007s[0m
+Test run [36morg.scholarchain.hadoop.RunConfigSpec[0m finished: 0 failed, 0 ignored, 15 total [90m0.007s[0m
+Test run [36morg.scholarchain.hadoop.PipelineDriverArgsSpec[0m started
+[32morg.scholarchain.hadoop.PipelineDriverArgsSpec[0m: finished [90m6.83s[0m
+Test run [36morg.scholarchain.hadoop.PipelineDriverArgsSpec[0m finished: 0 failed, 0 ignored, 8 total [90m6.832s[0m
+Test run [36morg.scholarchain.hadoop.EnrichmentLinksSpec[0m started
+[32morg.scholarchain.hadoop.EnrichmentLinksSpec[0m: finished [90m0.034s[0m
+Test run [36morg.scholarchain.hadoop.EnrichmentLinksSpec[0m finished: 0 failed, 0 ignored, 8 total [90m0.034s[0m
+Test run [36morg.scholarchain.hadoop.TextNormSpec[0m started
+[32morg.scholarchain.hadoop.TextNormSpec[0m: finished [90m0.003s[0m
+Test run [36morg.scholarchain.hadoop.TextNormSpec[0m finished: 0 failed, 0 ignored, 9 total [90m0.003s[0m
+Test run [36morg.scholarchain.hadoop.XmlRecordInputFormatSpec[0m started
+[32morg.scholarchain.hadoop.XmlRecordInputFormatSpec[0m: finished [90m0.586s[0m
+Test run [36morg.scholarchain.hadoop.XmlRecordInputFormatSpec[0m finished: 0 failed, 0 ignored, 6 total [90m0.587s[0m
+Test run [36morg.scholarchain.hadoop.MapReduceHarnessSpec[0m started
+[32morg.scholarchain.hadoop.MapReduceHarnessSpec[0m: finished [90m2.814s[0m
+Test run [36morg.scholarchain.hadoop.MapReduceHarnessSpec[0m finished: 0 failed, 0 ignored, 12 total [90m2.814s[0m
+Test run [36morg.scholarchain.hadoop.StageBJobsSpec[0m started
+[32morg.scholarchain.hadoop.StageBJobsSpec[0m: finished [90m0.009s[0m
+Test run [36morg.scholarchain.hadoop.StageBJobsSpec[0m finished: 0 failed, 0 ignored, 5 total [90m0.009s[0m
+Test run [36morg.scholarchain.hadoop.LocalJobRunnerSpec[0m started
+[32morg.scholarchain.hadoop.LocalJobRunnerSpec[0m: finished [90m20.072s[0m
+Test run [36morg.scholarchain.hadoop.LocalJobRunnerSpec[0m finished: 0 failed, 0 ignored, 3 total [90m20.073s[0m
+Test run [36morg.scholarchain.hadoop.IdentifiersSpec[0m started
+[32morg.scholarchain.hadoop.IdentifiersSpec[0m: finished [90m0.004s[0m
+Test run [36morg.scholarchain.hadoop.IdentifiersSpec[0m finished: 0 failed, 0 ignored, 7 total [90m0.004s[0m
+Test run [36morg.scholarchain.hadoop.SecureXmlHostileSpec[0m started
+[32morg.scholarchain.hadoop.SecureXmlHostileSpec[0m: finished [90m0.401s[0m
+Test run [36morg.scholarchain.hadoop.SecureXmlHostileSpec[0m finished: 0 failed, 0 ignored, 2 total [90m0.401s[0m
+Test run [36morg.scholarchain.hadoop.Phase4JsonlExportSpec[0m started
+[32morg.scholarchain.hadoop.Phase4JsonlExportSpec[0m: finished [90m3.558s[0m
+Test run [36morg.scholarchain.hadoop.Phase4JsonlExportSpec[0m finished: 0 failed, 0 ignored, 20 total [90m3.558s[0m
+Test run [36morg.scholarchain.hadoop.XmlRecordScannerSpec[0m started
+[32morg.scholarchain.hadoop.XmlRecordScannerSpec[0m: finished [90m0.263s[0m
+Test run [36morg.scholarchain.hadoop.XmlRecordScannerSpec[0m finished: 0 failed, 0 ignored, 16 total [90m0.263s[0m
+Test run [36morg.scholarchain.hadoop.DblpRecordParserSpec[0m started
+[32morg.scholarchain.hadoop.DblpRecordParserSpec[0m: finished [90m0.005s[0m
+Test run [36morg.scholarchain.hadoop.DblpRecordParserSpec[0m finished: 0 failed, 0 ignored, 9 total [90m0.005s[0m
+Test run [36morg.scholarchain.hadoop.CjkBlockingSpec[0m started
+[32morg.scholarchain.hadoop.CjkBlockingSpec[0m: finished [90m0.677s[0m
+Test run [36morg.scholarchain.hadoop.CjkBlockingSpec[0m finished: 0 failed, 0 ignored, 14 total [90m0.677s[0m
+Test run [36morg.scholarchain.hadoop.TeamLogicSpec[0m started
+[32morg.scholarchain.hadoop.TeamLogicSpec[0m: finished [90m0.109s[0m
+Test run [36morg.scholarchain.hadoop.TeamLogicSpec[0m finished: 0 failed, 0 ignored, 18 total [90m0.11s[0m
+Test run [36morg.scholarchain.hadoop.CjkGoldenParitySpec[0m started
+[32morg.scholarchain.hadoop.CjkGoldenParitySpec[0m: finished [90m0.001s[0m
+Test run [36morg.scholarchain.hadoop.CjkGoldenParitySpec[0m finished: 0 failed, 0 ignored, 28 total [90m0.001s[0m
+[info] Passed: Total 299, Failed 0, Errors 0, Passed 299
+[success] Total time: 53 s, completed Nov 15, 2026, 8:58:03 PM
+[success] Total time: 0 s, completed Nov 15, 2026, 8:58:03 PM
+[success] Total time: 0 s, completed Nov 15, 2026, 8:58:03 PM
+P11 OBSERVATION config: neptune.port="8182" accepted
+Test run [36morg.scholarchain.adversarial.p11.P11ConfigSpec[0m started
+[91m==> X [0m[91morg.scholarchain.adversarial.p11.P11ConfigSpec[0m.[91mP11-21j OBSERVATION (service-engineer, LOW): ServiceSettings.from clamps out-of-range operations values instead of refusing them[0m [90m0.008s[0m munit.ComparisonFailException: tests/adversarial/src/test/scala/org/scholarchain/adversarial/p11/P11ConfigSpec.scala:370
+369:    // core accepts these values (each is >= its minimum); the services clamp them silently
+[7m370:    assertEquals((s.syncDeadlineMs, s.workers, s.readAttempts), (100L, 64, 3))[0m
+371:    assert(s.problems.isEmpty, s.problems.toString)
+values are not the same
+[1m=> Obtained[0m
+Tuple3(
+  _1 = 1,
+  _2 = 100000,
+  _3 = 1001
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+ Tuple3(
+[91m-  _1 = 100,[0m
+[91m-  _2 = 64,[0m
+[91m-  _3 = 3[0m
+[92m+  _1 = 1,[0m
+[92m+  _2 = 100000,[0m
+[92m+  _3 = 1001[0m
+ )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.adversarial.p11.P11ConfigSpec.$init$$$anonfun$11[0m[1m([0m[1mP11ConfigSpec.scala[0m:[1m370[0m[1m)[0m
+[32morg.scholarchain.adversarial.p11.P11ConfigSpec[0m: finished [90m1.109s[0m
+Test run [36morg.scholarchain.adversarial.p11.P11ConfigSpec[0m finished: [91m1 failed[0m, 0 ignored, 16 total [90m1.112s[0m
+P11 OBSERVATION fold: 'John Smith' -> 'john smith', 'Jоhn Smith' -> 'jоhn smith', 'Ｊｏｈｎ Ｓｍｉｔｈ' -> 'john smith', 'John Smıth' -> 'john smith', 'Joh​n Smith' -> 'john smith'
+P11 OBSERVATION 03a: works=1 duplicate=2 conflict=1 input=3
+Test run [36morg.scholarchain.adversarial.p11.P11IngestSpec[0m started
+[32morg.scholarchain.adversarial.p11.P11IngestSpec[0m: finished [90m5.011s[0m
+Test run [36morg.scholarchain.adversarial.p11.P11IngestSpec[0m finished: 0 failed, 0 ignored, 11 total [90m5.012s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.GiantTeamSpec[0m started
+[32morg.scholarchain.hadoop.adversarial.GiantTeamSpec[0m: finished [90m3.182s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.GiantTeamSpec[0m finished: 0 failed, 0 ignored, 22 total [90m3.182s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.MissingFieldSpec[0m started
+[32morg.scholarchain.hadoop.adversarial.MissingFieldSpec[0m: finished [90m0.078s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.MissingFieldSpec[0m finished: 0 failed, 0 ignored, 74 total [90m0.078s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.XmlAdversarialSpec[0m started
+[32morg.scholarchain.hadoop.adversarial.XmlAdversarialSpec[0m: finished [90m138.779s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.XmlAdversarialSpec[0m finished: 0 failed, 0 ignored, 49 total [90m138.779s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.CrossModuleSpec[0m started
+[32morg.scholarchain.hadoop.adversarial.CrossModuleSpec[0m: finished [90m9.914s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.CrossModuleSpec[0m finished: 0 failed, 0 ignored, 10 total [90m9.914s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.UnicodeAdversarialSpec[0m started
+[32morg.scholarchain.hadoop.adversarial.UnicodeAdversarialSpec[0m: finished [90m0.019s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.UnicodeAdversarialSpec[0m finished: 0 failed, 0 ignored, 21 total [90m0.019s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.CommonNameSpec[0m started
+[32morg.scholarchain.hadoop.adversarial.CommonNameSpec[0m: finished [90m7.16s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.CommonNameSpec[0m finished: 0 failed, 0 ignored, 7 total [90m7.161s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.DuplicateIdSpec[0m started
+[32morg.scholarchain.hadoop.adversarial.DuplicateIdSpec[0m: finished [90m2.542s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.DuplicateIdSpec[0m finished: 0 failed, 0 ignored, 14 total [90m2.542s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.DefectsSpec[0m started
+[32morg.scholarchain.hadoop.adversarial.DefectsSpec[0m: finished [90m53.626s[0m
+Test run [36morg.scholarchain.hadoop.adversarial.DefectsSpec[0m finished: 0 failed, 0 ignored, 9 total [90m53.626s[0m
+[error] Failed: Total 233, Failed 1, Errors 0, Passed 232
+[error] Failed tests:
+[error] 	org.scholarchain.adversarial.p11.P11ConfigSpec
+[error] (adversarial / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 223 s (0:03:43.0), completed Nov 15, 2026, 9:01:46 PM

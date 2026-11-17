@@ -1,0 +1,679 @@
+diff --git a/modules/services/src/main/scala/org/scholarchain/services/ServiceComposition.scala b/modules/services/src/main/scala/org/scholarchain/services/ServiceComposition.scala
+index 3bffb64..7ba14b4 100644
+--- a/modules/services/src/main/scala/org/scholarchain/services/ServiceComposition.scala
++++ b/modules/services/src/main/scala/org/scholarchain/services/ServiceComposition.scala
+@@ -387,7 +387,8 @@ object ServiceComposition {
+               "Byte capacity of the in-memory store.",
+               store.maxBytes
+             )
+-          )
++          ),
++        runtime.optionalBreakers
+       )
+       val services =
+         Services(queries, jobs, evidence, explorer, explain, operations, rag.windows, acceptsWork)
+diff --git a/modules/services/src/main/scala/org/scholarchain/services/api/Routes.scala b/modules/services/src/main/scala/org/scholarchain/services/api/Routes.scala
+index b969073..6438399 100644
+--- a/modules/services/src/main/scala/org/scholarchain/services/api/Routes.scala
++++ b/modules/services/src/main/scala/org/scholarchain/services/api/Routes.scala
+@@ -155,15 +155,21 @@ object Routes {
+       "readyz",
+       None,
+       (req, _) => {
++        // READY and DEGRADED (only optional checks fail: the semantic or model breaker) are 200;
++        // NOT_READY (a required check fails) is 503 (Phase 11 repair 03, P11-R1-09)
+         val checks = s.operations.readiness
+-        val ok = checks.forall(_.ok)
++        val verdict = Readiness.of(checks)
+         val body = ujson.Obj(
+-          "status" -> (if (ok) "READY" else "NOT_READY"),
+-          "checks" -> ujson.Arr.from(checks.map(c => ujson.Obj("name" -> c.name, "ok" -> c.ok)))
++          "status" -> verdict.toString,
++          "checks" -> ujson.Arr.from(
++            checks.map(c => ujson.Obj("name" -> c.name, "ok" -> c.ok, "required" -> c.required))
++          )
+         )
+         // a 503 probe answer carries the trace and request IDs like every error body (finding 11)
+-        if (!ok) { body("traceId") = req.traceId; body("requestId") = req.requestId }
+-        Right(ApiResponse.json(if (ok) 200 else 503, body))
++        if (verdict == Readiness.NOT_READY) {
++          body("traceId") = req.traceId; body("requestId") = req.requestId
++        }
++        Right(ApiResponse.json(verdict.status, body))
+       }
+     ),
+     Route(
+diff --git a/modules/services/src/main/scala/org/scholarchain/services/app/Operations.scala b/modules/services/src/main/scala/org/scholarchain/services/app/Operations.scala
+index f3e4808..5604a52 100644
+--- a/modules/services/src/main/scala/org/scholarchain/services/app/Operations.scala
++++ b/modules/services/src/main/scala/org/scholarchain/services/app/Operations.scala
+@@ -37,16 +37,39 @@ final class RequestMetrics {
+     latency.asScala.toVector.map((k, v) => k -> v.sum()).sortBy(_._1)
+ }
+ 
+-/** One readiness check: a fixed name and whether it passes. No value, path or secret. */
+-final case class Check(name: String, ok: Boolean)
++/** One readiness check: a fixed name, whether it passes, and whether readiness requires it. No
++  * value, path or secret. A failing check that is not `required` makes readiness `DEGRADED` (still
++  * 200), not `NOT_READY` (Phase 11 repair 03, P11-R1-09).
++  */
++final case class Check(name: String, ok: Boolean, required: Boolean = true)
++
++/** The readiness verdict: `READY` (200, every check passes), `DEGRADED` (200, every required check
++  * passes and some optional one does not) or `NOT_READY` (503, a required check fails).
++  */
++enum Readiness(val status: Int) {
++  case READY extends Readiness(200)
++  case DEGRADED extends Readiness(200)
++  case NOT_READY extends Readiness(503)
++}
++
++object Readiness {
++  def of(checks: Vector[Check]): Readiness =
++    if (!checks.filter(_.required).forall(_.ok)) NOT_READY
++    else if (!checks.forall(_.ok)) DEGRADED
++    else READY
++}
+ 
+ /** Liveness and readiness. Liveness (`/healthz`) only says the process serves HTTP. Readiness
+-  * (`/readyz`) is true only when every check passes: the runtime data loaded and verified, the
+-  * token source available, the worker pool running (and not shutting down), the in-memory store not
+-  * fuller than `storeReadyFillPercent` (`store-capacity`; the check also runs the store's periodic
+-  * sweep when one is due, so a store without writes still recovers as items expire; P10-repair-02
+-  * finding 2), and no downstream breaker refusing calls (OPEN, or HALF_OPEN with its one trial in
+-  * flight; finding 1). Both are cheap in-process checks; neither calls a paid or external service.
++  * (`/readyz`) is ready (200) only when every REQUIRED check passes: the runtime data loaded and
++  * verified, the token source available, the worker pool running (and not shutting down), the
++  * in-memory store not fuller than `storeReadyFillPercent` (`store-capacity`; the check also runs
++  * the store's periodic sweep when one is due, so a store without writes still recovers as items
++  * expire; P10-repair-02 finding 2), and no required downstream breaker refusing calls (OPEN, or
++  * HALF_OPEN with its one trial in flight; finding 1): `graph` and `key-value` (the job store). A
++  * refusing breaker named in `optionalBreakers` (`semantic`, `model`; `QueryRuntime`) is reported
++  * with `required: false` and makes readiness `DEGRADED`, still 200 (Phase 11 repair 03, P11-R1-09,
++  * human decision "Stay ready"; before, every refusing breaker gave 503). Every check is a cheap
++  * in-process check; none calls a paid or external service.
+   */
+ final class Operations(
+     checks: () => Vector[Check],
+@@ -54,13 +77,19 @@ final class Operations(
+     breakers: Vector[CircuitBreaker],
+     runner: WorkflowRunner,
+     jobsGauge: () => Map[String, Long],
+-    gauges: () => Vector[(String, String, Long)] = () => Vector.empty
++    gauges: () => Vector[(String, String, Long)] = () => Vector.empty,
++    optionalBreakers: Set[String] = Set.empty
+ ) {
+ 
+   def readiness: Vector[Check] =
+-    checks() ++ breakers.map(b => Check(s"breaker-${b.name}", !b.refusing))
++    checks() ++ breakers.map(b =>
++      Check(s"breaker-${b.name}", !b.refusing, required = !optionalBreakers.contains(b.name))
++    )
++
++  def verdict: Readiness = Readiness.of(readiness)
+ 
+-  def ready: Boolean = readiness.forall(_.ok)
++  /** Readiness is 200: every required check passes (`DEGRADED` is ready). */
++  def ready: Boolean = verdict != Readiness.NOT_READY
+ 
+   /** Prometheus text exposition (version 0.0.4). */
+   def prometheus: String = {
+diff --git a/modules/services/src/main/scala/org/scholarchain/services/app/QueryService.scala b/modules/services/src/main/scala/org/scholarchain/services/app/QueryService.scala
+index 7552585..9d52255 100644
+--- a/modules/services/src/main/scala/org/scholarchain/services/app/QueryService.scala
++++ b/modules/services/src/main/scala/org/scholarchain/services/app/QueryService.scala
+@@ -16,7 +16,7 @@ import java.util.concurrent.atomic.{AtomicBoolean, AtomicInteger, AtomicReferenc
+ import scala.util.control.NonFatal
+ 
+ import org.scholarchain.core.*
+-import org.scholarchain.rag.llm.LanguageModel
++import org.scholarchain.rag.llm.{LanguageModel, ModelFailure}
+ import org.scholarchain.rag.runtime.*
+ import org.scholarchain.services.auth.Principal
+ import org.scholarchain.services.http.{ApiError, ErrorCode}
+@@ -50,8 +50,31 @@ final class QueryRuntime(
+   val graphBreaker: CircuitBreaker = breaker("graph", settings.graphTimeoutMs)
+   val storeBreaker: CircuitBreaker = breaker("key-value", settings.kvTimeoutMs)
+   val semanticBreaker: CircuitBreaker = breaker("semantic", settings.kvTimeoutMs)
++  val modelBreaker: CircuitBreaker = breaker("model", settings.modelTimeoutMs)
+ 
+-  def breakers: Vector[CircuitBreaker] = Vector(graphBreaker, storeBreaker, semanticBreaker)
++  /** The bounded pool that runs every language model call under its deadline, apart from the port
++    * pool (Phase 11 repair 03, P11-R1-08).
++    */
++  val modelPool: TimedPool = new TimedPool(settings.modelThreads, "services-model")
++
++  def breakers: Vector[CircuitBreaker] =
++    Vector(graphBreaker, storeBreaker, semanticBreaker, modelBreaker)
++
++  /** Breakers whose refusal makes readiness `DEGRADED` (200), not `NOT_READY` (503).
++    *
++    * `semantic` (Phase 11 repair 03, P11-R1-09, human decision "Stay ready"): S3 Vectors context is
++    * optional; graph answers still work while it is refused. This supersedes the Phase 10 rule
++    * (every breaker refusing made `/readyz` 503) for the semantic breaker.
++    *
++    * `model` (P11-R1-08 (c)): every `POST /v1/query` needs the model, but no other `/v1` route does
++    * (jobs, results, evidence, explain, graph nodes and neighbours keep working), and the model is
++    * one external service shared by every task: a 503 would take every task out of the load
++    * balancer for an outage no restart fixes, and remove those routes too. Each query instead fails
++    * fast with a typed retryable error (503 `MODEL_TRANSIENT_FAILURE`, Retry-After 5).
++    *
++    * `graph` and `key-value` (the job store) stay required: every `/v1` route needs one of them.
++    */
++  val optionalBreakers: Set[String] = Set(semanticBreaker.name, modelBreaker.name)
+ 
+   private val retry = RetryPolicy(settings.readAttempts, settings.backoffMs, settings.maxBackoffMs)
+ 
+@@ -81,8 +104,29 @@ final class QueryRuntime(
+       )
+     )
+ 
+-  def ragPorts(m: DownstreamMonitor): RagPorts =
+-    RagPorts(guardedGraph(m), guardedStore(m), model, guardedSemantic(m))
++  /** The model under its breaker, `modelTimeoutMs` and the request deadline `deadlineNanos`
++    * (`System.nanoTime`), with its own monitor `m`. A missing model (null) stays null, so rag
++    * reports `MODEL_MISSING` as before.
++    */
++  def guardedModel(m: DownstreamMonitor, deadlineNanos: Long): LanguageModel =
++    if (model == null) null
++    else new GuardedModel(model, modelBreaker, settings.modelTimeoutMs, modelPool, deadlineNanos, m)
++
++  /** The ports of one workflow: `m` monitors the graph, store and semantic calls, `modelMonitor`
++    * the model calls (kept apart, so a model retry that succeeded never makes an evidence
++    * abstention look like a downstream failure).
++    */
++  def ragPorts(
++      m: DownstreamMonitor,
++      modelMonitor: DownstreamMonitor,
++      deadlineNanos: Long
++  ): RagPorts =
++    RagPorts(
++      guardedGraph(m),
++      guardedStore(m),
++      guardedModel(modelMonitor, deadlineNanos),
++      guardedSemantic(m)
++    )
+ }
+ 
+ /** The outcome of `POST /v1/query` for the route to render. */
+@@ -299,7 +343,7 @@ final class QueryService(
+     val writeFailure = new AtomicReference[Option[(ApiError, Boolean)]](None)
+     runner.trySubmit { () =>
+       if (gate.await(settings.asyncDeadlineMs, TimeUnit.MILLISECONDS))
+-        admitted.get.foreach(job => writeFailure.set(execute(job, cmd, at)))
++        admitted.get.foreach(job => writeFailure.set(execute(job, cmd, at, deadline)))
+     } match {
+       case None =>
+         Left(
+@@ -584,7 +628,8 @@ final class QueryService(
+   private def execute(
+       job: QueryJobRecord,
+       cmd: QueryCommand,
+-      at: Instant
++      at: Instant,
++      deadline: Long
+   ): Option[(ApiError, Boolean)] = {
+     val started = jobs.move(job.jobId)(j =>
+       Option.when(j.state == JobState.QUEUED)(Move(JobState.RUNNING, Some(StageWorkflow)))
+@@ -593,8 +638,14 @@ final class QueryService(
+       case Right(j)
+           if j.state == JobState.RUNNING && j.stage.contains(StageWorkflow) && j.version == 2 =>
+         val monitor = new DownstreamMonitor
++        val modelMonitor = new DownstreamMonitor
++        // every model call ends a margin before the job's deadline, so the workflow can record a
++        // model timeout itself before the watchdog times the job out (P11-R1-08 (c))
++        val leftMs = (deadline - clock.nanoTime()) / 1000000L
++        val modelLeftMs = leftMs - math.min(QueryService.ModelDeadlineMarginMs, leftMs / 10)
++        val modelDeadline = System.nanoTime() + math.max(0L, modelLeftMs) * 1000000L
+         val outcome =
+-          try Right(runWorkflow(cmd, j, at, monitor))
++          try Right(runWorkflow(cmd, j, at, monitor, modelMonitor, modelDeadline))
+           catch { case NonFatal(_) => Left(()) }
+         val move: Move = outcome match {
+           case Left(_) =>
+@@ -602,7 +653,7 @@ final class QueryService(
+               JobState.FAILED,
+               error = Some(JobError("INTERNAL_ERROR", "the workflow failed unexpectedly"))
+             )
+-          case Right(o) => classify(o, j, monitor)
++          case Right(o) => QueryService.classify(o, j, monitor, modelMonitor)
+         }
+         val result =
+           if (move.to == JobState.SUCCEEDED) {
+@@ -638,10 +689,12 @@ final class QueryService(
+       cmd: QueryCommand,
+       job: QueryJobRecord,
+       at: Instant,
+-      monitor: DownstreamMonitor
++      monitor: DownstreamMonitor,
++      modelMonitor: DownstreamMonitor,
++      modelDeadline: Long
+   ): RagOutcome =
+     new CollaborationWorkflow(
+-      runtime.ragPorts(monitor),
++      runtime.ragPorts(monitor, modelMonitor, modelDeadline),
+       runtime.rag,
+       () => at,
+       () => clock.nanoTime()
+@@ -655,29 +708,76 @@ final class QueryService(
+         cmd.output
+       )
+     )
+-
+-  private def classify(o: RagOutcome, job: QueryJobRecord, m: DownstreamMonitor): Move =
+-    QueryService.classify(o, job, m)
+ }
+ 
+ object QueryService {
+ 
+-  /** The job result of a workflow outcome. An abstention caused by a failing downstream port
++  /** How long before the job deadline every model call ends (at most a tenth of what is left), so
++    * the workflow records a model timeout itself before the watchdog times the job out.
++    */
++  val ModelDeadlineMarginMs: Long = 200L
++
++  /** The job error of a model failure (Phase 11 repair 03, P11-R1-08 (a)): rag's typed
++    * `RagOutcome.modelFailure`, read with the model guard's own monitor `mm`. The message is fixed
++    * text naming rag's `ModelFailure` code, never provider text.
++    *   - a model call the guard timed out (its `modelTimeoutMs` or the request deadline): 504
++    *     `MODEL_TIMEOUT`, retryable;
++    *   - a call refused by the open model breaker: 503 `MODEL_TRANSIENT_FAILURE`, retryable;
++    *   - a call refused because the bounded model pool was full: 503 `SERVER_BUSY`;
++    *   - `code.retryable` (`MODEL_TRANSIENT`: throttling, a timeout or a 5xx after rag's attempts):
++    *     503 `MODEL_TRANSIENT_FAILURE`, retryable, Retry-After 5;
++    *   - every other code (`MODEL_MISSING`, `MODEL_NOT_CONFIGURED`, `MODEL_ID_MISMATCH`,
++    *     `MODEL_UNAVAILABLE`, `MODEL_REFUSED`, `MODEL_INVALID_OUTPUT`): 502 `MODEL_FAILURE`, not
++    *     retryable, no Retry-After.
++    */
++  private def modelFailed(code: ModelFailure, mm: DownstreamMonitor): JobError =
++    if (mm.timeouts.get > 0)
++      JobError(ErrorCode.MODEL_TIMEOUT.toString, "the language model did not answer in time")
++    else if (mm.refusedOpen.get > 0)
++      JobError(
++        ErrorCode.MODEL_TRANSIENT_FAILURE.toString,
++        "the language model is temporarily unavailable (circuit open)"
++      )
++    else if (mm.rejected.get > 0)
++      JobError(
++        ErrorCode.SERVER_BUSY.toString,
++        "the service was too busy to reach the language model"
++      )
++    else if (code.retryable)
++      JobError(
++        ErrorCode.MODEL_TRANSIENT_FAILURE.toString,
++        s"the language model is temporarily unavailable ($code)"
++      )
++    else
++      JobError(
++        ErrorCode.MODEL_FAILURE.toString,
++        s"the language model gave no usable output ($code)"
++      )
++
++  /** The job result of a workflow outcome. A model failure (`RagOutcome.modelFailure`, Phase 11
++    * repair 03, P11-R1-08) is a FAILED job with a typed model error (`modelFailed`), never an
++    * answer: before, it was a SUCCEEDED 200 "ABSTAINED: ..." that the Idempotency-Key replayed as a
++    * success. A same-key replay of it now follows the failed-job rule (`replayedFailure`): the
++    * original code and status, `retryable: false`, no Retry-After, a message that asks for a new
++    * Idempotency-Key, and no new workflow. An abstention caused by a failing downstream port
+     * (breaker refusal, port timeout, transient store or graph failure, a local refusal of the
+     * bounded downstream pool, or a graph template call that failed or timed out) is a FAILED job
+     * with a typed error, not an answer; so is an answer whose evidence bundle or audit record could
+-    * not be stored (its links would be dead).
++    * not be stored (its links would be dead). `m` monitors the ports, `mm` the model.
+     */
+   private[services] def classify(
+       o: RagOutcome,
+       job: QueryJobRecord,
+-      m: DownstreamMonitor
++      m: DownstreamMonitor,
++      mm: DownstreamMonitor = new DownstreamMonitor
+   ): Move = {
+     val graphTimeouts = o.audit.graphCalls.count(_.outcome == "TIMEOUT_OR_FAILURE")
+     val graphErrors = o.audit.graphCalls.count(_.outcome == "STORE_ERROR")
+     val troubled = m.troubled || graphTimeouts > 0 || graphErrors > 0
+     def failed(code: String, msg: String) = Move(JobState.FAILED, error = Some(JobError(code, msg)))
+     if (o.queryId != job.queryId) failed("INTERNAL_ERROR", "the workflow returned another query")
++    else if (o.modelFailure.isDefined)
++      Move(JobState.FAILED, error = o.modelFailure.map(modelFailed(_, mm)))
+     else if ((o.abstained && troubled) || o.auditStored.isLeft) {
+       if (m.refusedOpen.get > 0)
+         failed("DOWNSTREAM_UNAVAILABLE", "a downstream store is temporarily unavailable")
+diff --git a/modules/services/src/main/scala/org/scholarchain/services/app/ServiceSettings.scala b/modules/services/src/main/scala/org/scholarchain/services/app/ServiceSettings.scala
+index d5d3983..352e5c2 100644
+--- a/modules/services/src/main/scala/org/scholarchain/services/app/ServiceSettings.scala
++++ b/modules/services/src/main/scala/org/scholarchain/services/app/ServiceSettings.scala
+@@ -42,8 +42,8 @@ import org.scholarchain.core.config.ScholarChainConfig
+   *   attempts of a graph read whose earlier attempts failed fast (fixed services default 3; not
+   *   read from `operations.maxWorkflowRetries`)
+   * @param readAttempts
+-  *   attempts of a retryable key-value or semantic read (1 + `operations.maxWorkflowRetries`, at
+-  *   most 3); these per-attempt timeouts are retried
++  *   attempts of a retryable key-value or semantic read (1 + `operations.maxWorkflowRetries`; a
++  *   value above 3 is refused at startup, not clamped); these per-attempt timeouts are retried
+   * @param httpThreads
+   *   HTTP worker threads for the `/v1` and `/metrics` routes
+   * @param httpQueue
+@@ -86,6 +86,14 @@ import org.scholarchain.core.config.ScholarChainConfig
+   * @param storeReadyFillPercent
+   *   readiness reports `store-capacity` false while the in-memory store is fuller than this (items
+   *   or bytes, percent of capacity)
++  * @param modelTimeoutMs
++  *   one language model call (one attempt of rag's structured-call policy); every call also ends by
++  *   the request deadline, whichever comes first (`GuardedModel`; Phase 11 repair 03, P11-R1-08). A
++  *   fixed services default (config-v1 has no model timeout key)
++  * @param modelThreads
++  *   bound of the thread pool that runs language model calls, apart from the port pool
++  *   (`timedThreads`), so hung model calls cannot starve graph and store calls; at least `workers`,
++  *   so every running workflow can make its model call
+   */
+ final case class ServiceSettings(
+     syncDeadlineMs: Long,
+@@ -121,7 +129,9 @@ final case class ServiceSettings(
+     timedThreads: Int = 256,
+     storeMaxItems: Int = 500000,
+     storeMaxBytes: Long = StoreBudget.bytes(Runtime.getRuntime.maxMemory),
+-    storeReadyFillPercent: Int = 90
++    storeReadyFillPercent: Int = 90,
++    modelTimeoutMs: Long = 10000L,
++    modelThreads: Int = 128
+ ) {
+ 
+   /** The longest a guarded graph call can take, every attempt and backoff included: the guard
+@@ -129,12 +139,19 @@ final case class ServiceSettings(
+     */
+   def graphBudgetMs: Long = graphTimeoutMs
+ 
++  /** Every rule these settings break, as fixed text naming the setting (and, for a value read from
++    * `config-v1`, its configuration key) and the allowed range; never the value itself. `from`
++    * copies the configured values unchanged, so an out-of-range configuration value is refused here
++    * at startup, never clamped (Phase 11 repair 03, P11-R1-10).
++    */
+   def problems: Vector[String] = Vector(
+-    Option.when(syncDeadlineMs < 100 || syncDeadlineMs > 120000)("syncDeadlineMs 100..120000"),
++    Option.when(syncDeadlineMs < 100 || syncDeadlineMs > 120000)(
++      "syncDeadlineMs (operations.synchronousDeadlineMs) 100..120000"
++    ),
+     Option.when(asyncDeadlineMs < syncDeadlineMs || asyncDeadlineMs > 600000)(
+       "asyncDeadlineMs syncDeadlineMs..600000"
+     ),
+-    Option.when(workers < 1 || workers > 64)("workers 1..64"),
++    Option.when(workers < 1 || workers > 64)("workers (operations.maxConcurrentLlmCalls) 1..64"),
+     Option.when(queueCapacity < 0 || queueCapacity > 1024)("queueCapacity 0..1024"),
+     Option.when(httpThreads < 2 || httpThreads > 256)("httpThreads 2..256"),
+     Option.when(httpQueue < 0 || httpQueue > 4096)("httpQueue 0..4096"),
+@@ -170,7 +187,9 @@ final case class ServiceSettings(
+     Option.when(idempotencyTtlSeconds < 60 || idempotencyTtlSeconds > 7L * 24 * 3600)(
+       "idempotencyTtlSeconds 60..7 days"
+     ),
+-    Option.when(readAttempts < 1 || readAttempts > 3)("readAttempts 1..3"),
++    Option.when(readAttempts < 1 || readAttempts > 3)(
++      "operations.maxWorkflowRetries 0..2 (readAttempts is one more)"
++    ),
+     Option.when(graphAttempts < 1 || graphAttempts > 3)("graphAttempts 1..3"),
+     Option.when(graphTimeoutMs < 1)("graphTimeoutMs must be positive"),
+     Option.when(reconcileBaseMs < 1 || reconcileMaxMs < reconcileBaseMs)(
+@@ -181,7 +200,9 @@ final case class ServiceSettings(
+     Option.when(storeMaxItems < 1 || storeMaxBytes < 1)("storeMaxItems and storeMaxBytes positive"),
+     Option.when(storeReadyFillPercent < 1 || storeReadyFillPercent > 100)(
+       "storeReadyFillPercent 1..100"
+-    )
++    ),
++    Option.when(modelTimeoutMs < 100 || modelTimeoutMs > 600000)("modelTimeoutMs 100..600000"),
++    Option.when(modelThreads < workers || modelThreads > 4096)("modelThreads workers..4096")
+   ).flatten
+ 
+   /** Problems against rag's per-template graph timeout: a guarded graph call (all attempts) must
+@@ -232,17 +253,29 @@ object ServiceSettings {
+     */
+   val JobTtlMarginMs: Long = 60000L
+ 
+-  /** The settings of a configuration on a JVM whose maximum heap is `maxHeapBytes`. */
++  /** The settings of a configuration on a JVM whose maximum heap is `maxHeapBytes`.
++    *
++    * The three `operations` values are copied unchanged (Phase 11 repair 03, P11-R1-10): before, an
++    * out-of-range `synchronousDeadlineMs`, `maxConcurrentLlmCalls` or `maxWorkflowRetries` was
++    * clamped silently, so the effective value differed from the configured one with no violation.
++    * Now `problems` refuses it at startup (`ServiceComposition.build`, logged by `Main` as
++    * `startup_refused`), naming the key and the allowed range, never the value. core's
++    * `ConfigValidator` checks only the lower bounds (at least 1, 0 and 1); the services ranges are
++    * `synchronousDeadlineMs` 100..120000, `maxConcurrentLlmCalls` 1..64, `maxWorkflowRetries` 0..2.
++    * `readAttempts` is computed in `Long` and saturated to `Int`, so a huge value is refused, not
++    * wrapped into range. The async deadline is derived (four times the synchronous one, at most
++    * 600,000 ms; the bound never applies to an accepted synchronous deadline).
++    */
+   def from(
+       c: ScholarChainConfig,
+       maxHeapBytes: Long = Runtime.getRuntime.maxMemory
+   ): ServiceSettings = {
+-    val sync = math.max(100L, math.min(120000L, c.operations.synchronousDeadlineMs.toLong))
+-    val attempts = math.max(1, math.min(3, 1 + c.operations.maxWorkflowRetries))
++    val sync = c.operations.synchronousDeadlineMs.toLong
++    val attempts = math.min(Int.MaxValue.toLong, 1L + c.operations.maxWorkflowRetries).toInt
+     ServiceSettings(
+       syncDeadlineMs = sync,
+       asyncDeadlineMs = math.min(600000L, sync * 4),
+-      workers = math.max(1, math.min(64, c.operations.maxConcurrentLlmCalls)),
++      workers = c.operations.maxConcurrentLlmCalls,
+       queueCapacity = 32,
+       graphTimeoutMs = GraphBudget.of(math.max(1L, c.neptune.queryTimeoutMs.toLong)),
+       readAttempts = attempts,
+diff --git a/modules/services/src/main/scala/org/scholarchain/services/http/HttpTypes.scala b/modules/services/src/main/scala/org/scholarchain/services/http/HttpTypes.scala
+index c54f8b0..1372b5c 100644
+--- a/modules/services/src/main/scala/org/scholarchain/services/http/HttpTypes.scala
++++ b/modules/services/src/main/scala/org/scholarchain/services/http/HttpTypes.scala
+@@ -52,6 +52,14 @@ enum ErrorCode(val status: Int, val retryable: Boolean) {
+   case CAPACITY_EXCEEDED extends ErrorCode(503, true)
+   case WORKFLOW_TIMEOUT extends ErrorCode(504, true)
+   case DOWNSTREAM_TIMEOUT extends ErrorCode(504, true)
++  // the language model (Phase 11 repair 03, P11-R1-08): rag's `RagOutcome.modelFailure`, or the
++  // services model guard (breaker, deadline). The message names rag's `ModelFailure` code, never
++  // provider text. MODEL_FAILURE: a retry does not help until the model or its configuration
++  // changes; MODEL_TRANSIENT_FAILURE: throttling, a 5xx, or the model breaker open;
++  // MODEL_TIMEOUT: the model did not answer within its timeout or the request deadline
++  case MODEL_FAILURE extends ErrorCode(502, false)
++  case MODEL_TRANSIENT_FAILURE extends ErrorCode(503, true)
++  case MODEL_TIMEOUT extends ErrorCode(504, true)
+ }
+ 
+ object ErrorCode {
+@@ -68,6 +76,8 @@ object RetryHints {
+   def of(code: ErrorCode): Option[Int] = code match {
+     case ErrorCode.CAPACITY_EXCEEDED | ErrorCode.AUTH_UNAVAILABLE  => Some(30)
+     case ErrorCode.DOWNSTREAM_UNAVAILABLE | ErrorCode.NOT_READY    => Some(5)
++    case ErrorCode.MODEL_TRANSIENT_FAILURE                         => Some(5)
++    case ErrorCode.MODEL_TIMEOUT                                   => Some(2)
+     case ErrorCode.SERVER_BUSY | ErrorCode.REQUEST_IN_PROGRESS     => Some(1)
+     case ErrorCode.JOB_NOT_FINISHED                                => Some(1)
+     case ErrorCode.QUEUE_FULL | ErrorCode.DOWNSTREAM_FAILURE       => Some(2)
+diff --git a/modules/services/src/main/scala/org/scholarchain/services/resilience/Resilience.scala b/modules/services/src/main/scala/org/scholarchain/services/resilience/Resilience.scala
+index 90d1a50..2653641 100644
+--- a/modules/services/src/main/scala/org/scholarchain/services/resilience/Resilience.scala
++++ b/modules/services/src/main/scala/org/scholarchain/services/resilience/Resilience.scala
+@@ -14,6 +14,7 @@ import java.util.concurrent.atomic.{AtomicInteger, AtomicLong}
+ 
+ import scala.util.control.NonFatal
+ 
++import org.scholarchain.rag.llm.{LanguageModel, ModelError, ModelRequest, ModelResponse}
+ import org.scholarchain.storage.api.*
+ 
+ enum BreakerState {
+@@ -57,7 +58,8 @@ final class CircuitBreaker(
+   }
+ 
+   /** True when a call made now would be refused (OPEN within `openMs`, or a live half-open trial in
+-    * flight). Readiness reports a refusing breaker as not ready.
++    * flight). Readiness reports a refusing required breaker as not ready, and a refusing optional
++    * one (`QueryRuntime.optionalBreakers`) as degraded (Phase 11 repair 03, P11-R1-09).
+     */
+   def refusing: Boolean = synchronized {
+     st match {
+@@ -356,6 +358,87 @@ final class GuardedVectorIndex(underlying: VectorIndex, guard: Guard, monitor: D
+     )
+ }
+ 
++/** The language model port under its own breaker, a per-call timeout and the request deadline
++  * (Phase 11 repair 03, P11-R1-08). Each `complete` runs on the bounded `pool`, never on the
++  * workflow worker, for at most the smaller of `timeoutMs` and what is left until `deadlineNanos`
++  * (`System.nanoTime`), so a model that hangs, even one that ignores interrupts, cannot hold a
++  * worker past the request deadline; a hung call holds one thread of the bounded model pool, and a
++  * call beyond that bound is refused locally. One `GuardedModel` is built per request, with its own
++  * `monitor`, which `QueryService.classify` reads to tell the services' own refusals apart.
++  *
++  *   - A call after the deadline, a refused call (breaker open), a timed-out call, a local refusal
++  *     (pool full), an interrupted call and a call that threw answer `ModelError.Unavailable` with
++  *     a fixed detail, so rag does not retry them; the monitor records which it was.
++  *   - The model's own answer passes through unchanged. `Transient` and `Unavailable` (and a
++  *     `Left(null)`, which becomes `Unavailable`) count as failures for the breaker; `Refused` and
++  *     every response count as a success (the model answered; rag validates the output).
++  *
++  * The breaker is not retried here: rag's structured-call policy (`StructuredCall`) owns the
++  * attempts, so a transient error is retried by rag, each attempt passing through this guard.
++  */
++final class GuardedModel(
++    underlying: LanguageModel,
++    breaker: CircuitBreaker,
++    timeoutMs: Long,
++    pool: TimedPool,
++    deadlineNanos: Long,
++    monitor: DownstreamMonitor
++) extends LanguageModel {
++
++  /** The port's model ID; a port whose `modelId` throws reports none (rag: not configured). */
++  val modelId: String =
++    try underlying.modelId
++    catch { case NonFatal(_) => null }
++
++  private def unavailable(detail: String): Either[ModelError, ModelResponse] =
++    Left(ModelError.Unavailable(detail))
++
++  def complete(request: ModelRequest): Either[ModelError, ModelResponse] = {
++    val leftMs = (deadlineNanos - System.nanoTime()) / 1000000L
++    if (leftMs <= 0) {
++      monitor.timeouts.incrementAndGet()
++      unavailable("model request deadline passed")
++    } else {
++      val ticket = breaker.admit()
++      if (ticket == CircuitBreaker.Refused) {
++        monitor.refusedOpen.incrementAndGet()
++        unavailable(s"${breaker.name} circuit open")
++      } else {
++        monitor.calls.incrementAndGet()
++        val limitMs = math.max(1L, math.min(timeoutMs, leftMs))
++        // every admitted call is resolved exactly once: success, failure or release
++        var resolved = false
++        def resolve(f: => Unit): Unit = { resolved = true; f }
++        try
++          pool.call(limitMs)(underlying.complete(request)) match {
++            case Left(Timed.Failure.TimedOut) =>
++              resolve(breaker.failure()); monitor.timeouts.incrementAndGet()
++              unavailable(s"${breaker.name} timeout after $limitMs ms")
++            case Left(Timed.Failure.Interrupted) =>
++              resolve(breaker.release(ticket))
++              unavailable("caller interrupted")
++            case Left(Timed.Failure.Rejected) =>
++              resolve(breaker.release(ticket)); monitor.rejected.incrementAndGet()
++              unavailable(s"${breaker.name} local capacity exhausted")
++            case Left(Timed.Failure.Threw) =>
++              resolve(breaker.failure()); monitor.failures.incrementAndGet()
++              unavailable(s"${breaker.name} call failed")
++            case Right(Left(null)) =>
++              resolve(breaker.failure()); monitor.failures.incrementAndGet()
++              unavailable(s"${breaker.name} call failed")
++            case Right(Left(e @ ModelError.Refused(_))) =>
++              resolve(breaker.success()); Left(e)
++            case Right(Left(e)) =>
++              resolve(breaker.failure()); monitor.failures.incrementAndGet()
++              Left(e)
++            case Right(ok) => resolve(breaker.success()); ok
++          }
++        finally if (!resolved) breaker.release(ticket)
++      }
++    }
++  }
++}
++
+ /** `ObjectStore` under the same semantic `Guard`: reads retried, the create-only put never. */
+ final class GuardedObjectStore(underlying: ObjectStore, guard: Guard, monitor: DownstreamMonitor)
+     extends ObjectStore {
+diff --git a/modules/services/src/test/resources/contract/readiness-response.json b/modules/services/src/test/resources/contract/readiness-response.json
+index 64f7283..664ff32 100644
+--- a/modules/services/src/test/resources/contract/readiness-response.json
++++ b/modules/services/src/test/resources/contract/readiness-response.json
+@@ -3,31 +3,43 @@
+   "checks": [
+     {
+       "name": "runtime-data",
+-      "ok": true
++      "ok": true,
++      "required": true
+     },
+     {
+       "name": "token-source",
+-      "ok": true
++      "ok": true,
++      "required": true
+     },
+     {
+       "name": "workers",
+-      "ok": true
++      "ok": true,
++      "required": true
+     },
+     {
+       "name": "store-capacity",
+-      "ok": true
++      "ok": true,
++      "required": true
+     },
+     {
+       "name": "breaker-graph",
+-      "ok": true
++      "ok": true,
++      "required": true
+     },
+     {
+       "name": "breaker-key-value",
+-      "ok": true
++      "ok": true,
++      "required": true
+     },
+     {
+       "name": "breaker-semantic",
+-      "ok": true
++      "ok": true,
++      "required": false
++    },
++    {
++      "name": "breaker-model",
++      "ok": true,
++      "required": false
+     }
+   ]
+ }
+\ No newline at end of file
+diff --git a/modules/services/src/test/scala/org/scholarchain/services/OperationsSpec.scala b/modules/services/src/test/scala/org/scholarchain/services/OperationsSpec.scala
+index 2628471..de9e78a 100644
+--- a/modules/services/src/test/scala/org/scholarchain/services/OperationsSpec.scala
++++ b/modules/services/src/test/scala/org/scholarchain/services/OperationsSpec.scala
+@@ -65,7 +65,7 @@ class OperationsSpec extends FunSuite {
+       assertEquals(ready.status, 200, ready.body)
+       assertEquals(
+         ready.body,
+-        """{"status":"READY","checks":[{"name":"runtime-data","ok":true},{"name":"token-source","ok":true},{"name":"workers","ok":true},{"name":"store-capacity","ok":true},{"name":"breaker-graph","ok":true},{"name":"breaker-key-value","ok":true},{"name":"breaker-semantic","ok":true}]}"""
++        """{"status":"READY","checks":[{"name":"runtime-data","ok":true,"required":true},{"name":"token-source","ok":true,"required":true},{"name":"workers","ok":true,"required":true},{"name":"store-capacity","ok":true,"required":true},{"name":"breaker-graph","ok":true,"required":true},{"name":"breaker-key-value","ok":true,"required":true},{"name":"breaker-semantic","ok":true,"required":false},{"name":"breaker-model","ok":true,"required":false}]}"""
+       )
+       assertEquals(s.query(BryantMetrics).status, 200)
+     } finally { release.countDown(); s.close() }
+diff --git a/modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala b/modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala
+index 6ca6db0..200e095 100644
+--- a/modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala
++++ b/modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala
+@@ -417,6 +417,8 @@ class ReviewRound3Spec extends FunSuite {
+     ErrorCode.WORKFLOW_TIMEOUT -> 2,
+     ErrorCode.NOT_READY -> 5,
+     ErrorCode.DOWNSTREAM_UNAVAILABLE -> 5,
++    ErrorCode.MODEL_TRANSIENT_FAILURE -> 5,
++    ErrorCode.MODEL_TIMEOUT -> 2,
+     ErrorCode.CAPACITY_EXCEEDED -> 30,
+     ErrorCode.AUTH_UNAVAILABLE -> 30
+   )

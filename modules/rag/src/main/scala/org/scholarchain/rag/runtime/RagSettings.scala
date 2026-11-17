@@ -40,9 +40,34 @@ object RagVersions {
     * (repair 19, code review round 5, human decision "Fix R5-1"): coverage `/9` (a pronoun in a
     * partitive "who among" phrase before its next verb, or directly after an "of" in a copular "who
     * are" phrase, is the interrogative's own phrase, R5-1; "write", "wrote", "written" are question
-    * vocabulary, R5-3).
+    * vocabulary, R5-3). Phase 11 repair 01 (P11-R1-01, -02) did not change the stages, the answers
+    * or any non-model abstention, so the workflow stays `/10`; the reason and attempt-record text
+    * of a failed or retried model call is versioned by `ModelFailure.RuleVersion`
+    * (`rag-model-failure/1`), which the audit names whenever an attempt was not VALID. `/11` (Phase
+    * 11 repair 13, human decision "Flag it" on P11-R1-12, then "Carry it through"): a flagged merge
+    * (`researcher-resolution-v2`, `ResearcherResolution.isFlaggedMerge`) is an uncertain identity
+    * everywhere: a name that matches one abstains (`rag-identity-resolution/3`), its candidate line
+    * and reason state the flag and the rejected decision IDs, every fact carries its merge
+    * uncertainty (`rag-evidence-fact-v4`, `rag-ranking/3`), the rendering marks it
+    * (`rag-claim-render/4`, `rag-claim-verifier/6`, prompt v7) and the unresolved-identity note
+    * names it. With no flagged merge (every v1 record, every assessed and unflagged v2 record) the
+    * decisions, confidences, claims and answer text equal `/10`'s; the fact texts, and so the
+    * evidence IDs, differ by the new merge-uncertainty field. Phase 11 repair 16 did not change the
+    * stages, the decisions, the claims or any answer of a run whose ports answer, so the workflow
+    * stays `/11`; the text that a failed port call (graph, key-value, vector index, embedder,
+    * physical index name) gives in an abstention reason, a gap note, a store fault or `auditStored`
+    * is a fixed text of `PortFaults` or `SemanticFailure`, versioned by `PortFailure`
+    * (`rag-port-failure/1`), which the audit names whenever such a call failed. Phase 11 repair 18
+    * (P11-R2-03) changed only which runs the audit names `rag-port-failure/1` on (also a failed
+    * bounded graph call and a semantic hit rejected with a fixed object-store text); stages,
+    * decisions, claims and answers are unchanged, so the workflow stays `/11`.
     */
-  val Workflow: String = "rag-workflow/10"
+  val Workflow: String = "rag-workflow/11"
+
+  /** The fixed texts of failed port calls (`PortFaults`, `SemanticFailure`; Phase 11 repair 16;
+    * also `GraphCallFailure` and `SemanticDocuments.StorageFaultTexts` since repair 18, P11-R2-03).
+    */
+  val PortFailure: String = org.scholarchain.rag.safety.PortFaults.RuleVersion
 
   /** The deterministic keyword rules of `LocalLanguageModel` (planner side). */
   val LocalPlannerRules: String = "local-planner-rules/3"
@@ -51,9 +76,10 @@ object RagVersions {
   val LocalSynthesisRules: String = "local-synthesis-rules/4"
 
   /** `ResearcherResolver` decision policy (`/2`, Phase 9 repair 07: `NameFold.compatible` bounds
-    * the query's extra given-name tokens, review round 1 finding 5).
+    * the query's extra given-name tokens, review round 1 finding 5; `/3`, Phase 11 repair 13: a
+    * flagged merge is not usable, IDENTITY_UNCERTAIN, status factor 0.5).
     */
-  val IdentityPolicy: String = "rag-identity-resolution/2"
+  val IdentityPolicy: String = "rag-identity-resolution/3"
 
   /** `NameFold`, a mirror of hadoop `TextNorm.normalizeName` (the stored `normalizedName`). */
   val NameFold: String = "rag-name-fold/1"
@@ -67,9 +93,12 @@ object RagVersions {
     * repair 05: an UNVERIFIED assertion removes its claim, numbers in canonical form, descriptive
     * claims are the context label; `/5`, repair 07: `rag-claim-render/3`, a claim naming a
     * researcher whose identity the bundle states as unresolved cites a fact that states it, and a
-    * model-written value is quoted in a reason only when it is number-like).
+    * model-written value is quoted in a reason only when it is number-like; `/6`, Phase 11 repair
+    * 13: `rag-claim-render/4`, a flagged merge is an unresolved identity, and a claim that writes a
+    * researcher the bundle states as unresolved cites a fact that states it as unresolved, not only
+    * one that states some status).
     */
-  val Verifier: String = "rag-claim-verifier/5"
+  val Verifier: String = "rag-claim-verifier/6"
 
   /** The number masking and descriptive-claim rule of the verifier (`ClaimText`). */
   val ClaimText: String = org.scholarchain.rag.runtime.ClaimText.RuleVersion
@@ -88,9 +117,10 @@ object RagVersions {
     * affiliation counts only when its years overlap the window; one without years is excluded and
     * reported), stored values only, order by value then researcher ID, positions 1..n, ties stated.
     * Before `/1` these rules were part of `rag-workflow/1`. `/2` (Phase 9 repair 05, P9-F17): each
-    * entry carries its stored identity resolution status.
+    * entry carries its stored identity resolution status. `/3` (Phase 11 repair 13): each entry
+    * also carries the merge uncertainty of that record; the pool, values and order are unchanged.
     */
-  val Ranking: String = "rag-ranking/2"
+  val Ranking: String = "rag-ranking/3"
 
   /** The fixed graph query template set (`GraphTemplates`). */
   val GraphTemplateSet: String = "rag-graph-templates/2"
@@ -107,9 +137,9 @@ object RagVersions {
   /** The JSON formats rag defines (each a `prompts/schemas/<id>.schema.json` file). */
   val PlannerInputSchema: String = "rag-planner-input-v1"
   val PlanOutputSchema: String = "rag-plan-output-v1"
-  val SynthesisInputSchema: String = "rag-synthesis-input-v3"
+  val SynthesisInputSchema: String = "rag-synthesis-input-v4"
   val SynthesisOutputSchema: String = "rag-synthesis-output-v1"
-  val EvidenceFactSchema: String = "rag-evidence-fact-v3"
+  val EvidenceFactSchema: String = "rag-evidence-fact-v4"
   val QueryAuditSchema: String = "rag-query-audit-v1"
 
   val schemas: Vector[String] = Vector(
@@ -123,13 +153,16 @@ object RagVersions {
 
   /** Schema files kept unchanged as history and no longer produced (pinned by `PromptFilesSpec`):
     * `rag-evidence-fact-v1` and `rag-synthesis-input-v1` (replaced in Phase 9 repair 05),
-    * `rag-evidence-fact-v2` and `rag-synthesis-input-v2` (replaced in repair 07).
+    * `rag-evidence-fact-v2` and `rag-synthesis-input-v2` (replaced in repair 07),
+    * `rag-evidence-fact-v3` and `rag-synthesis-input-v3` (replaced in Phase 11 repair 13).
     */
   val frozenSchemas: Vector[String] = Vector(
     "rag-evidence-fact-v1",
     "rag-synthesis-input-v1",
     "rag-evidence-fact-v2",
-    "rag-synthesis-input-v2"
+    "rag-synthesis-input-v2",
+    "rag-evidence-fact-v3",
+    "rag-synthesis-input-v3"
   )
 }
 
@@ -263,8 +296,9 @@ object RagSettings {
         Option.when(config.dynamoDb.isEmpty)("config dynamoDb section is required").toVector ++
         Option
           .when(config.retrieval.fusionPolicyVersion != RagVersions.FusionPolicy)(
-            s"retrieval.fusionPolicyVersion '${config.retrieval.fusionPolicyVersion}' is not " +
-              s"the implemented ${RagVersions.FusionPolicy}"
+            // the key and the expected value only: the rejected value is never echoed (a value put
+            // in the wrong field could be a secret; core ConfigValidator's rule, P11-R1-03)
+            s"retrieval.fusionPolicyVersion must be the implemented ${RagVersions.FusionPolicy}"
           )
           .toVector ++
         Option.when(config.graph.windows.isEmpty)("graph.windows must list a window").toVector ++

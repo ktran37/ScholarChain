@@ -1,0 +1,888 @@
+diff --git a/modules/core/src/main/scala/org/scholarchain/core/AnalyticsModel.scala b/modules/core/src/main/scala/org/scholarchain/core/AnalyticsModel.scala
+index 95e7e96..76ffee0 100644
+--- a/modules/core/src/main/scala/org/scholarchain/core/AnalyticsModel.scala
++++ b/modules/core/src/main/scala/org/scholarchain/core/AnalyticsModel.scala
+@@ -130,11 +130,19 @@ private[core] object AnalyticsCheck {
+   *     (`LinkStatus.CONFLICTED`).
+   *
+   * A node that is not `LINKED` is the singleton of its one mention and is never merged.
++  *
++  * A merge whose cluster contains a `REJECTED` pair (`LinkUncertaintyReason`
++  * `CLUSTER_CONTAINS_REJECTED_PAIR`) keeps the status `LINKED`: it is not split and has no status
++  * of its own. The flag travels in `ResearcherResolution.rejectedPairDecisionIds` and
++  * `ResearcherUncertainty` (v2), not in this enum, whose wire values are unchanged.
+   */
+ enum ResearcherResolutionStatus {
+   case LINKED, UNLINKED, UNRESOLVED, CONFLICT
+ 
+-  /** True for the three statuses whose node is an unmerged singleton mention. */
++  /** True for the three statuses whose node is an unmerged singleton mention. STATUS ONLY: a
++    * `LINKED` node can still be uncertain (a flagged merge); use `ResearcherResolution.isUncertain`
++    * or `ResearcherUncertainty.researcherIsUncertain` for the record-level answer.
++    */
+   def isUncertain: Boolean = this != LINKED
+ }
+ 
+@@ -232,10 +240,10 @@ object AlgorithmParameters {
+       })
+ }
+ 
+-/** Resolution status of one researcher node (`researcher-resolution-v1`), keyed by `researcherId`.
+-  * It is a separate record so that `CanonicalResearcher` (`researcher-v1`) keeps its schema
+-  * version; join on `researcherId`. A graph-node property carrying the status uses the key
+-  * `ResearcherResolution.NodePropertyKey`.
++/** Resolution status of one researcher node (`researcher-resolution-v2`; `researcher-resolution-v1`
++  * stays readable), keyed by `researcherId`. It is a separate record so that `CanonicalResearcher`
++  * (`researcher-v1`) keeps its schema version; join on `researcherId`. A graph-node property
++  * carrying the status uses the key `ResearcherResolution.NodePropertyKey`.
+   *
+   * Invariants:
+   *   - `mentionIds` strictly ascending, at least one;
+@@ -246,7 +254,28 @@ object AlgorithmParameters {
+   *     silently merged into, a `LINKED` node;
+   *   - `LINKED` needs at least one canonical link ID; `UNRESOLVED` and `CONFLICT` need at least one
+   *     decision ID (the decisions that left the mention undecided);
+-  *   - `canonicalLinkIds` and `decisionIds` strictly ascending.
++  *   - `canonicalLinkIds` and `decisionIds` strictly ascending;
++  *   - `rejectedPairDecisionIds` (v2): see the parameter.
++  *
++  * Uncertainty of the node: `isUncertain` is true for a non-`LINKED` status AND for a flagged merge
++  * (a `LINKED` node whose cluster contains a `REJECTED` pair). Consumers that must not present a
++  * flagged merge as certain use `isUncertain`, not `status.isUncertain`.
++  *
++  * @param rejectedPairDecisionIds
++  *   (v2; the LAST parameter, so positional constructor calls written for v1 still compile) whether
++  *   this node's merge spans a `REJECTED` pair (`LinkUncertaintyReason`
++  *   `CLUSTER_CONTAINS_REJECTED_PAIR`), as three states:
++  *   - `None`: not assessed. Required for every non-`LINKED` node (not a merge); for a `LINKED`
++  *     node it means the node's canonical links were `canonical-link-v1` (written before clusters
++  *     were checked). A `researcher-resolution-v1` record always reads as `None`, and a v1 record
++  *     that carries `Some` is refused;
++  *   - `Some(empty)`: a `LINKED` node, assessed and certain;
++  *   - `Some(ids)`: a `LINKED` node that is a flagged merge; `ids` are the `ResolutionDecision` IDs
++  *     of the `REJECTED` decisions between two members of its cluster, valid, strictly ascending,
++  *     and none of them in `decisionIds` (a rejected pair does not support the merge).
++  *
++  * The producer's rule for a `LINKED` node is `ResearcherResolution.rejectedPairDecisionIdsOf` over
++  * the node's canonical links (those named in `canonicalLinkIds`).
+   */
+ final case class ResearcherResolution(
+     researcherId: String,
+@@ -255,8 +284,34 @@ final case class ResearcherResolution(
+     canonicalLinkIds: Vector[String] = Vector.empty,
+     decisionIds: Vector[String] = Vector.empty,
+     resolutionPolicyVersion: String,
+-    provenance: Provenance
+-)
++    provenance: Provenance,
++    rejectedPairDecisionIds: Option[Vector[String]] = None
++) {
++
++  /** True when the merge uncertainty was assessed (`rejectedPairDecisionIds` is present). */
++  def mergeUncertaintyAssessed: Boolean =
++    rejectedPairDecisionIds != null && rejectedPairDecisionIds.isDefined
++
++  /** Why this node's merge is uncertain: `CLUSTER_CONTAINS_REJECTED_PAIR` for a flagged `LINKED`
++    * node, otherwise empty. Not serialized (derived from `rejectedPairDecisionIds`).
++    */
++  def uncertaintyReasons: Vector[LinkUncertaintyReason] =
++    if (
++      status == ResearcherResolutionStatus.LINKED && rejectedPairDecisionIds != null &&
++      rejectedPairDecisionIds.exists(ids => ids != null && ids.nonEmpty)
++    )
++      Vector(LinkUncertaintyReason.CLUSTER_CONTAINS_REJECTED_PAIR)
++    else Vector.empty
++
++  /** True for a `LINKED` node whose merge spans a `REJECTED` pair. */
++  def isFlaggedMerge: Boolean = uncertaintyReasons.nonEmpty
++
++  /** True when the node must not be presented as certain: a non-`LINKED` status or a flagged merge.
++    * A `LINKED` node that was not assessed (`None`) is not uncertain by this test (the v1
++    * behaviour); `mergeUncertaintyAssessed` tells the two apart.
++    */
++  def isUncertain: Boolean = (status != null && status.isUncertain) || isFlaggedMerge
++}
+ 
+ object ResearcherResolution {
+   import AnalyticsCheck.*
+@@ -266,6 +321,65 @@ object ResearcherResolution {
+   /** Graph-node property key for the status (value: the status's wire name). */
+   val NodePropertyKey: String = "resolutionStatus"
+ 
++  /** Readable versions written before `rejectedPairDecisionIds` existed. */
++  private val BeforeMergeUncertainty = Set("researcher-resolution-v1")
++
++  /** The `rejectedPairDecisionIds` of a `LINKED` node from its `RESEARCHER_IDENTITY` canonical
++    * links (the links named in `canonicalLinkIds`; every link of one flagged cluster carries the
++    * same entry, so the union equals each link's list):
++    *   - some link flagged: `Some(the union of their CLUSTER_CONTAINS_REJECTED_PAIR decision IDs,
++    *     distinct and ascending)`; a flag is never hidden by an unassessed sibling link;
++    *   - no link flagged and every link assessed (`CanonicalLink.uncertaintyAssessed`, that is
++    *     `canonical-link-v2`): `Some(empty)`;
++    *   - otherwise (no links, or a `canonical-link-v1` link and no flag): `None`.
++    *
++    * A non-`LINKED` node always carries `None`; do not call this for it.
++    */
++  def rejectedPairDecisionIdsOf(links: Iterable[CanonicalLink]): Option[Vector[String]] = {
++    val ls = links.iterator.filter(_ != null).toVector
++    val flagged = ls.flatMap(_.rejectedPairDecisionIds).distinct.sorted
++    if (flagged.nonEmpty) Some(flagged)
++    else if (ls.nonEmpty && ls.forall(_.uncertaintyAssessed)) Some(Vector.empty)
++    else None
++  }
++
++  private def mergeUncertaintyRules(r: ResearcherResolution): Vector[Violation] =
++    r.rejectedPairDecisionIds match {
++      case null => v(MISSING_FIELD, "rejectedPairDecisionIds", "must be None, not a null reference")
++      case None => Vector.empty
++      case Some(ids) =>
++        val path = "rejectedPairDecisionIds"
++        val linked =
++          if (r.status == null || r.status == ResearcherResolutionStatus.LINKED) Vector.empty
++          else
++            v(
++              INCONSISTENT_RECORD,
++              path,
++              s"must be absent (null) on a ${r.status} node: only a LINKED node is a merge"
++            )
++        val wellFormed =
++          if (ids == null) v(MISSING_FIELD, path, "must not be null inside Some")
++          else
++            Check.ids(path, ids, IdFormat.isResolutionDecisionId, "decision ID") ++
++              (if (ids.contains(null)) Vector.empty else Check.strictlyAscending(path, ids)) ++
++              (if (r.decisionIds != null && ids.exists(r.decisionIds.contains))
++                 v(
++                   INCONSISTENT_RECORD,
++                   path,
++                   "must not list a decision that is also in decisionIds (a rejected pair does not support the merge)"
++                 )
++               else Vector.empty)
++        val version =
++          if (r.provenance != null && BeforeMergeUncertainty.contains(r.provenance.schemaVersion))
++            v(
++              INCONSISTENT_RECORD,
++              path,
++              s"is a researcher-resolution-v2 field; a ${r.provenance.schemaVersion} record must not carry it"
++            )
++          else Vector.empty
++        linked ++ wellFormed ++ version
++    }
++
+   given validator: Validator[ResearcherResolution] = r => {
+     val statusOk = r.status != null
+     val mentions =
+@@ -308,6 +422,7 @@ object ResearcherResolution {
+       Check.ids("decisionIds", r.decisionIds, IdFormat.isResolutionDecisionId, "decision ID") ++
+       Check.strictlyAscending("decisionIds", r.decisionIds) ++
+       Check.nonBlank("resolutionPolicyVersion", r.resolutionPolicyVersion) ++
++      mergeUncertaintyRules(r) ++
+       Check.provenance(r.provenance, SchemaVersions.ResearcherResolution)
+   }
+ }
+@@ -825,22 +940,48 @@ object CorenessRecord {
+       Check.provenance(c.provenance, SchemaVersions.CorenessRecord)
+ }
+ 
+-/** How much of one researcher's breadth and intensity in one window rests on coauthors whose node
+-  * is not `LINKED` (`researcher-uncertainty-v1`). In a consolidated window graph there is one
+-  * coauthor edge per coauthor, so the number of such edges equals the number of such coauthors; the
+-  * record stores the coauthor counts once and the joint-publication weight on those edges.
++/** How much of one researcher's breadth and intensity in one window rests on uncertain coauthors
++  * (`researcher-uncertainty-v2`; `researcher-uncertainty-v1` stays readable): coauthors whose node
++  * is not `LINKED`, and (v2) `LINKED` coauthors that are flagged merges
++  * (`ResearcherResolution.isFlaggedMerge`). In a consolidated window graph there is one coauthor
++  * edge per coauthor, so the number of such edges equals the number of such coauthors; the record
++  * stores the coauthor counts once and the joint-publication weight on those edges.
++  *
++  * Uncertain coauthor kinds are disjoint: unlinked, unresolved and conflict coauthors are non-
++  * `LINKED`; flagged coauthors are `LINKED`. `uncertainCoauthorCount` and `uncertainEdgeWeight` sum
++  * all present kinds.
+   *
+-  * Invariants: the three coauthor counts sum to at most `distinctCoauthorCount` (`C_r`); the three
++  * Invariants: the uncertain coauthor counts sum to at most `distinctCoauthorCount` (`C_r`); their
+   * weights sum to at most `weightedDegree` (`W_r`, the sum of `jointPublicationCount` over the
+   * coauthors); each weight is at least its count (every edge weighs at least 1) and is 0 when its
+-  * count is 0. `uncertainCoauthorShare` is `(unlinked + unresolved + conflict coauthors) / C_r` and
+-  * `uncertainWeightShare` is `(their weights) / W_r`; each is `None` exactly when its denominator
+-  * is 0 (undefined, not 0). Shares are plain `Double`s within [0, 1]: core has no ratio type
+-  * (`Percent` is the ID percent-encoder, not a ratio).
++  * count is 0. `uncertainCoauthorShare` is `uncertainCoauthorCount / C_r` and
++  * `uncertainWeightShare` is `uncertainEdgeWeight / W_r`; each is `None` exactly when its
++  * denominator is 0 (undefined, not 0). When the three v2 fields are absent (not assessed, and
++  * always in a v1 record) the flagged count is taken as 0, which is the v1 formula. Shares are
++  * plain `Double`s within [0, 1]: core has no ratio type (`Percent` is the ID percent-encoder, not
++  * a ratio).
++  *
++  * The three v2 fields (`researcherFlaggedMerge`, `flaggedLinkedCoauthorCount`,
++  * `flaggedLinkedEdgeWeight`) are the LAST parameters (positional calls written for v1 still
++  * compile) and are present together or absent together:
++  *   - present (assessed) exactly when the `ResearcherResolution` of the researcher, if it is
++  *     `LINKED`, and of every `LINKED` coauthor in the window is assessed
++  *     (`mergeUncertaintyAssessed`); non-`LINKED` nodes are never flagged, so they do not affect
++  *     this;
++  *   - absent (`None`, written as null) otherwise; a `researcher-uncertainty-v1` record always
++  *     reads them as absent, and a v1 record that carries any of them is refused.
+   *
+   * @param researcherStatus
+   *   the status of the researcher itself; when it is not `LINKED`, every metric of the researcher
+-  *   rests on an unmerged singleton mention
++  *   rests on an unmerged singleton mention. A flagged merge keeps `LINKED` here
++  * @param researcherFlaggedMerge
++  *   (v2) `Some(true)` exactly when the researcher's own `ResearcherResolution.isFlaggedMerge`
++  *   (only possible with `researcherStatus` `LINKED`); `Some(false)` otherwise when assessed
++  * @param flaggedLinkedCoauthorCount
++  *   (v2) number of the researcher's coauthors in the window whose `ResearcherResolution` is a
++  *   flagged merge
++  * @param flaggedLinkedEdgeWeight
++  *   (v2) the sum of `jointPublicationCount` over the edges to those coauthors
+   */
+ final case class ResearcherUncertainty(
+     researcherId: String,
+@@ -858,8 +999,35 @@ final case class ResearcherUncertainty(
+     uncertainCoauthorShare: Option[Double] = None,
+     uncertainWeightShare: Option[Double] = None,
+     metricVersion: String,
+-    provenance: Provenance
+-)
++    provenance: Provenance,
++    researcherFlaggedMerge: Option[Boolean] = None,
++    flaggedLinkedCoauthorCount: Option[Long] = None,
++    flaggedLinkedEdgeWeight: Option[Long] = None
++) {
++
++  /** True when the three v2 fields are present (flagged merges were assessed). */
++  def mergeUncertaintyAssessed: Boolean =
++    flaggedLinkedCoauthorCount != null && flaggedLinkedCoauthorCount.isDefined
++
++  private def flagged(o: Option[Long]): Long = if (o == null) 0L else o.getOrElse(0L)
++
++  /** Unlinked + unresolved + conflict + flagged coauthors (absent flagged count: 0). */
++  def uncertainCoauthorCount: Long =
++    unlinkedCoauthorCount + unresolvedCoauthorCount + conflictCoauthorCount +
++      flagged(flaggedLinkedCoauthorCount)
++
++  /** The joint-publication weight on the edges to the `uncertainCoauthorCount` coauthors. */
++  def uncertainEdgeWeight: Long =
++    unlinkedEdgeWeight + unresolvedEdgeWeight + conflictEdgeWeight +
++      flagged(flaggedLinkedEdgeWeight)
++
++  /** True when the researcher itself must not be presented as certain: a non-`LINKED` status or its
++    * own flagged merge.
++    */
++  def researcherIsUncertain: Boolean =
++    (researcherStatus != null && researcherStatus.isUncertain) ||
++      (researcherFlaggedMerge != null && researcherFlaggedMerge.contains(true))
++}
+ 
+ object ResearcherUncertainty {
+   import AnalyticsCheck.*
+@@ -868,6 +1036,74 @@ object ResearcherUncertainty {
+ 
+   private val Epsilon = 1e-9
+ 
++  /** Readable versions written before the three flagged-merge fields existed. */
++  private val BeforeMergeUncertainty = Set("researcher-uncertainty-v1")
++
++  private def mergeUncertaintyRules(u: ResearcherUncertainty): Vector[Violation] = {
++    val fields = Vector(
++      "researcherFlaggedMerge" -> u.researcherFlaggedMerge,
++      "flaggedLinkedCoauthorCount" -> u.flaggedLinkedCoauthorCount,
++      "flaggedLinkedEdgeWeight" -> u.flaggedLinkedEdgeWeight
++    )
++    val nulls = fields.collect { case (name, null) =>
++      Violation(MISSING_FIELD, name, "must be None, not a null reference")
++    }
++    if (nulls.nonEmpty) nulls
++    else {
++      val present = fields.filter(_._2.isDefined).map(_._1)
++      if (present.isEmpty) Vector.empty
++      else if (present.size != fields.size)
++        fields.filterNot(f => present.contains(f._1)).flatMap { (name, _) =>
++          v(
++            INCONSISTENT_RECORD,
++            name,
++            s"must be present when ${present.mkString(", ")} is: the three flagged-merge fields are present together or absent together"
++          )
++        }
++      else {
++        val count = u.flaggedLinkedCoauthorCount.get
++        val weight = u.flaggedLinkedEdgeWeight.get
++        val counts =
++          Check.nonNegative("flaggedLinkedCoauthorCount", count) ++
++            Check.nonNegative("flaggedLinkedEdgeWeight", weight) ++
++            (if (weight < count)
++               v(
++                 INCONSISTENT_RECORD,
++                 "flaggedLinkedEdgeWeight",
++                 "is below flaggedLinkedCoauthorCount"
++               )
++             else Vector.empty) ++
++            (if (count == 0L && weight != 0L)
++               v(
++                 INCONSISTENT_RECORD,
++                 "flaggedLinkedEdgeWeight",
++                 "must be 0 when flaggedLinkedCoauthorCount is 0"
++               )
++             else Vector.empty)
++        val own =
++          if (
++            u.researcherFlaggedMerge.contains(true) && u.researcherStatus != null &&
++            u.researcherStatus != ResearcherResolutionStatus.LINKED
++          )
++            v(
++              INCONSISTENT_RECORD,
++              "researcherFlaggedMerge",
++              s"must be false for a ${u.researcherStatus} researcher: only a LINKED node is a merge"
++            )
++          else Vector.empty
++        val version =
++          if (u.provenance != null && BeforeMergeUncertainty.contains(u.provenance.schemaVersion))
++            v(
++              INCONSISTENT_RECORD,
++              "flaggedLinkedCoauthorCount",
++              s"is a researcher-uncertainty-v2 field; a ${u.provenance.schemaVersion} record must not carry it"
++            )
++          else Vector.empty
++        counts ++ own ++ version
++      }
++    }
++  }
++
+   private def shareOf(
+       path: String,
+       value: Option[Double],
+@@ -901,8 +1137,10 @@ object ResearcherUncertainty {
+            v(INCONSISTENT_RECORD, s"${name}EdgeWeight", s"must be 0 when ${name}CoauthorCount is 0")
+          else Vector.empty)
+     }
+-    val uncertainCount = counts.map(_._2._1).sum
+-    val uncertainWeight = counts.map(_._2._2).sum
++    val merge = mergeUncertaintyRules(u)
++    // flagged LINKED coauthors count as uncertain when assessed (absent: 0, the v1 formula)
++    val uncertainCount = u.uncertainCoauthorCount
++    val uncertainWeight = u.uncertainEdgeWeight
+     val totals =
+       Check.nonNegative("distinctCoauthorCount", u.distinctCoauthorCount) ++
+         Check.nonNegative("weightedDegree", u.weightedDegree) ++
+@@ -913,20 +1151,20 @@ object ResearcherUncertainty {
+            v(
+              INCONSISTENT_RECORD,
+              "distinctCoauthorCount",
+-             "is below the unlinked, unresolved and conflict coauthors together"
++             "is below the unlinked, unresolved, conflict and flagged coauthors together"
+            )
+          else Vector.empty) ++
+         (if (uncertainWeight > u.weightedDegree)
+            v(
+              INCONSISTENT_RECORD,
+              "weightedDegree",
+-             "is below the unlinked, unresolved and conflict edge weights together"
++             "is below the unlinked, unresolved, conflict and flagged edge weights together"
+            )
+          else Vector.empty)
+     researcher("researcherId", u.researcherId) ++ window("window", u.window) ++
+       Check.nonBlank("policyVersion", u.policyVersion) ++
+       (if (u.researcherStatus == null) v(MISSING_FIELD, "researcherStatus", "is required")
+-       else Vector.empty) ++ totals ++ each ++
++       else Vector.empty) ++ totals ++ each ++ merge ++
+       shareOf(
+         "uncertainCoauthorShare",
+         u.uncertainCoauthorShare,
+diff --git a/modules/core/src/main/scala/org/scholarchain/core/AnalyticsTablesModel.scala b/modules/core/src/main/scala/org/scholarchain/core/AnalyticsTablesModel.scala
+index dd3bb12..0ccda0f 100644
+--- a/modules/core/src/main/scala/org/scholarchain/core/AnalyticsTablesModel.scala
++++ b/modules/core/src/main/scala/org/scholarchain/core/AnalyticsTablesModel.scala
+@@ -237,6 +237,10 @@ object EdgeSupportRecord {
+   * `C_r <= T_r`; `M_r <= T_r`; `A_r = T_r / P_r`; `W_r >= C_r`; `maximumTeamWorkIds` at least one,
+   * strictly ascending, at most `maximumTeamWorkCount`; `maximumTeamWorkCount` within [1, P_r].
+   *
++  * @param status
++  *   the researcher's `ResearcherResolution.status` (status only, unchanged in
++  *   `collaboration-stats-v1`): a flagged merge is `LINKED` here; whether it is flagged is in
++  *   `ResearcherResolution` (v2) and `ResearcherUncertainty.researcherFlaggedMerge` (v2)
+   * @param maximumTeamWorkCount
+   *   number of the researcher's works with `M_r` coauthors (the list may be a bounded prefix)
+   * @param weightedDegree
+diff --git a/modules/core/src/main/scala/org/scholarchain/core/CollaborationModel.scala b/modules/core/src/main/scala/org/scholarchain/core/CollaborationModel.scala
+index 7aaa571..b9e49df 100644
+--- a/modules/core/src/main/scala/org/scholarchain/core/CollaborationModel.scala
++++ b/modules/core/src/main/scala/org/scholarchain/core/CollaborationModel.scala
+@@ -155,11 +155,12 @@ object CoauthorEdge {
+   * author count breaks (a single-author paper would give `M_r = 1` with `T_r = 0`). The record
+   * carries no field naming the convention; changing it would be `researcher-metrics-v2`.
+   *
+-  * Joins: the researcher's resolution status is in `ResearcherResolution` and the share of `C_r`
+-  * and `W_r` resting on unresolved coauthors in `ResearcherUncertainty` (same `researcherId` and
+-  * window). `componentId` is recommended to be the `comp-v1` ID of `ComponentRecord` and
+-  * `communityId` the `comm-v1` ID of `CommunityRecord`; this contract checks only that they are not
+-  * blank.
++  * Joins: the researcher's resolution status (and, from `researcher-resolution-v2`, whether a
++  * `LINKED` researcher is a flagged merge: `ResearcherResolution.isUncertain`) is in
++  * `ResearcherResolution` and the share of `C_r` and `W_r` resting on uncertain coauthors in
++  * `ResearcherUncertainty` (same `researcherId` and window). `componentId` is recommended to be the
++  * `comp-v1` ID of `ComponentRecord` and `communityId` the `comm-v1` ID of `CommunityRecord`; this
++  * contract checks only that they are not blank.
+   *
+   * @param publicationCount
+   *   `P_r`
+diff --git a/modules/core/src/main/scala/org/scholarchain/core/ResolutionModel.scala b/modules/core/src/main/scala/org/scholarchain/core/ResolutionModel.scala
+index d9bd2ee..6add9ac 100644
+--- a/modules/core/src/main/scala/org/scholarchain/core/ResolutionModel.scala
++++ b/modules/core/src/main/scala/org/scholarchain/core/ResolutionModel.scala
+@@ -60,6 +60,48 @@ enum LinkStatus {
+   case LINKED, SINGLETON, UNRESOLVED, CONFLICTED
+ }
+ 
++/** Why a `LINKED` canonical link is uncertain (`canonical-link-v2`). Wire value: the case name. New
++  * reasons are appended at the end; the declaration order is the required order of
++  * `CanonicalLink.uncertainty`.
++  */
++enum LinkUncertaintyReason {
++
++  /** The link's cluster (every member linked to the same `canonicalId` in the same task under the
++    * same policy version) contains two members whose pair has a `REJECTED` `ResolutionDecision`
++    * (Phase 11 human decision on finding P11-R1-12: for example a probabilistic score at or below
++    * the reject threshold). The cluster was formed transitively through `ACCEPTED` decisions and is
++    * NOT split; the flag records that the merge spans a rejected pair.
++    */
++  case CLUSTER_CONTAINS_REJECTED_PAIR
++}
++
++object LinkUncertaintyReason {
++  given rw: ScholarPickler.ReadWriter[LinkUncertaintyReason] =
++    ScholarPickler.enumRW("LinkUncertaintyReason", values.toSeq)(_.toString)
++}
++
++/** One uncertainty of a `LINKED` canonical link and the decisions behind it (evidence).
++  *
++  * @param decisionIds
++  *   for `CLUSTER_CONTAINS_REJECTED_PAIR`: the `ResolutionDecision` IDs of the `REJECTED` decisions
++  *   between two members of the link's cluster; at least one, strictly ascending. They do not
++  *   support the link, so none of them is in `CanonicalLink.decisionIds`.
++  */
++final case class LinkUncertainty(reason: LinkUncertaintyReason, decisionIds: Vector[String])
++
++object LinkUncertainty {
++  given rw: ScholarPickler.ReadWriter[LinkUncertainty] = ScholarPickler.macroRW
++
++  given validator: Validator[LinkUncertainty] = u =>
++    (if (u.reason == null) Vector(Violation(MISSING_FIELD, "reason", "is required"))
++     else Vector.empty) ++
++      (if (u.decisionIds.isEmpty)
++         Vector(Violation(INVALID_VALUE, "decisionIds", "must list at least one decision"))
++       else Vector.empty) ++
++      Check.ids("decisionIds", u.decisionIds, IdFormat.isResolutionDecisionId, "decision ID") ++
++      Check.strictlyAscending("decisionIds", u.decisionIds)
++}
++
+ object ResolutionTask {
+   given rw: ScholarPickler.ReadWriter[ResolutionTask] =
+     ScholarPickler.enumRW("ResolutionTask", values.toSeq)(_.toString)
+@@ -378,10 +420,16 @@ object ResolutionDecision {
+   }
+ }
+ 
+-/** One auditable canonical link for Phase 6 (`canonical-link-v1`): a member (author mention or
+-  * work) belongs to a canonical entity under one policy version. There is one link per
+-  * `(task, canonicalId, memberId, policyVersion)`; `linkId` is
+-  * `StableIds.canonicalLinkId(task, canonicalId, memberId, policyVersion)`.
++/** One auditable canonical link for Phase 6 (`canonical-link-v2`; `canonical-link-v1` stays
++  * readable): a member (author mention or work) belongs to a canonical entity under one policy
++  * version. There is one link per `(task, canonicalId, memberId, policyVersion)`; `linkId` is
++  * `StableIds.canonicalLinkId(task, canonicalId, memberId, policyVersion)` and does not depend on
++  * `uncertainty`.
++  *
++  * `canonical-link-v2` (Phase 11, P11-REPAIR-04) adds `uncertainty`. A `canonical-link-v1` record
++  * has no such field and reads with `uncertainty` empty, which for v1 means NOT ASSESSED (v1
++  * writers did not check clusters for rejected pairs); in a v2 record an empty list means assessed
++  * and certain. A v1 record that carries an uncertainty is refused.
+   *
+   * @param canonicalId
+   *   `RESEARCHER_IDENTITY`: a researcher ID (validated external ID or `scid-v1`); `WORK`: a work ID
+@@ -398,6 +446,12 @@ object ResolutionDecision {
+   * @param decisionIds
+   *   `ResolutionDecision` IDs supporting the link, strictly ascending; at least one for `LINKED`
+   *   and `CONFLICTED`
++  * @param uncertainty
++  *   (v2; the LAST parameter, so existing positional constructor calls still compile) why this link
++  *   is uncertain although the member is merged; default empty. Allowed only on a `LINKED` link and
++  *   only in a `canonical-link-v2` record; reasons distinct and in `LinkUncertaintyReason`
++  *   declaration order; each entry valid (`LinkUncertainty`); no listed decision may also be in
++  *   `decisionIds`. Every link of a flagged cluster carries the same entry.
+   */
+ final case class CanonicalLink(
+     linkId: String,
+@@ -409,8 +463,30 @@ final case class CanonicalLink(
+     decisionIds: Vector[String] = Vector.empty,
+     linkStatus: LinkStatus,
+     policyVersion: String,
+-    provenance: Provenance
+-)
++    provenance: Provenance,
++    uncertainty: Vector[LinkUncertainty] = Vector.empty
++) {
++
++  /** True when this record's schema version assessed `uncertainty` (`canonical-link-v2` or later),
++    * so an empty list means certain; false for a `canonical-link-v1` record (not assessed) or a
++    * record without a provenance version. Not serialized.
++    */
++  def uncertaintyAssessed: Boolean =
++    provenance != null && provenance.schemaVersion != null &&
++      SchemaVersions.CanonicalLink.supports(provenance.schemaVersion) &&
++      !CanonicalLink.BeforeUncertainty.contains(provenance.schemaVersion)
++
++  /** The `REJECTED` decision IDs of the `CLUSTER_CONTAINS_REJECTED_PAIR` entries, distinct and
++    * ascending (empty when the link is not flagged). Not serialized.
++    */
++  def rejectedPairDecisionIds: Vector[String] =
++    uncertainty
++      .filter(u => u != null && u.reason == LinkUncertaintyReason.CLUSTER_CONTAINS_REJECTED_PAIR)
++      .flatMap(u => Option(u.decisionIds).getOrElse(Vector.empty))
++      .filter(_ != null)
++      .distinct
++      .sorted
++}
+ 
+ object CanonicalLink {
+   given rw: ScholarPickler.ReadWriter[CanonicalLink] = ScholarPickler.macroRW
+@@ -418,6 +494,61 @@ object CanonicalLink {
+   /** Registrant space of arXiv-minted DOIs (lower case); mirrors entity-resolution `IdRules`. */
+   private val PreprintDoiPrefix = "10.48550/arxiv."
+ 
++  /** Readable versions written before `uncertainty` existed (`canonical-link-v2`); a record of one
++    * of these versions must not carry an uncertainty.
++    */
++  private[core] val BeforeUncertainty = Set("canonical-link-v1")
++
++  private def uncertaintyRules(l: CanonicalLink): Vector[Violation] = {
++    def v(code: ViolationCode, path: String, message: String) =
++      Vector(Violation(code, path, message))
++    val us = l.uncertainty
++    if (us.isEmpty) Vector.empty
++    else {
++      val entries = us.zipWithIndex.flatMap { (u, i) =>
++        val path = s"uncertainty[$i]"
++        if (u == null) v(MISSING_FIELD, path, "is required")
++        else
++          Check.at(path, LinkUncertainty.validator.validate(u)) ++ {
++            val supporting = u.decisionIds.filter(l.decisionIds.contains)
++            if (supporting.isEmpty) Vector.empty
++            else
++              v(
++                INCONSISTENT_RECORD,
++                s"$path.decisionIds",
++                "must not list a decision that is also in decisionIds (a rejected pair does not support the link)"
++              )
++          }
++      }
++      val status =
++        if (l.linkStatus == null || l.linkStatus == LinkStatus.LINKED) Vector.empty
++        else
++          v(
++            INCONSISTENT_RECORD,
++            "uncertainty",
++            s"is only allowed on a LINKED link, not ${l.linkStatus}"
++          )
++      val ordinals = us.filter(u => u != null && u.reason != null).map(_.reason.ordinal)
++      val order =
++        if (ordinals.sliding(2).forall(p => p.size < 2 || p(0) < p(1))) Vector.empty
++        else
++          v(
++            INCONSISTENT_RECORD,
++            "uncertainty",
++            "reasons must be distinct and in LinkUncertaintyReason declaration order"
++          )
++      val version =
++        if (l.provenance != null && BeforeUncertainty.contains(l.provenance.schemaVersion))
++          v(
++            INCONSISTENT_RECORD,
++            "uncertainty",
++            s"is a canonical-link-v2 field; a ${l.provenance.schemaVersion} record must not carry it"
++          )
++        else Vector.empty
++      entries ++ status ++ order ++ version
++    }
++  }
++
+   given validator: Validator[CanonicalLink] = l => {
+     def v(code: ViolationCode, path: String, message: String) =
+       Vector(Violation(code, path, message))
+@@ -515,7 +646,7 @@ object CanonicalLink {
+     ids ++ linkId ++ sources ++ exact ++
+       (if (exactKeys.distinct.size == exactKeys.size) Vector.empty
+        else v(INVALID_VALUE, "exactIdentifiers", "must not contain the same identifier twice")) ++
+-      authoritativeConflict ++ decisions ++
++      authoritativeConflict ++ decisions ++ uncertaintyRules(l) ++
+       (if (l.linkStatus == null) v(MISSING_FIELD, "linkStatus", "is required") else Vector.empty) ++
+       Check.nonBlank("policyVersion", l.policyVersion) ++
+       Check.provenance(l.provenance, SchemaVersions.CanonicalLink)
+diff --git a/modules/core/src/main/scala/org/scholarchain/core/SchemaVersions.scala b/modules/core/src/main/scala/org/scholarchain/core/SchemaVersions.scala
+index fe08516..7243221 100644
+--- a/modules/core/src/main/scala/org/scholarchain/core/SchemaVersions.scala
++++ b/modules/core/src/main/scala/org/scholarchain/core/SchemaVersions.scala
+@@ -17,7 +17,17 @@ final case class SchemaVersion(current: String, readable: Set[String]) {
+   * record is decoded). A reader therefore cannot choose an older decoder from the version: a
+   * `work-v2` writer cannot be read by a `work-v1` reader, and `work-v1` files already stored cannot
+   * be read by a `work-v2` codec whose fields differ. `SchemaVersion.readable` can list more than
+-  * one version only while every listed version has the same fields.
++  * one version only while every listed version has the same fields, with one exception:
++  *
++  * Additive, read-compatible bump (first used by `canonical-link-v2`; also
++  * `researcher-resolution-v2` and `researcher-uncertainty-v2`). A new version that only adds fields
++  * with a default (an empty collection or `None`) keeps the older version readable, because the one
++  * codec reads an older record (which lacks the field) into the default. Conditions: the field's
++  * scaladoc says what the default means in an older record (usually "not assessed"); the validator
++  * refuses a non-default value in a record of the older version; writers always emit the current
++  * version (and, with `serializeDefaults`, the new field). Readers of the older version's code
++  * still cannot read new records (an unknown key is refused), so writer and reader code still
++  * deploy together; only the stored older files need no rewrite.
+   *
+   * A future v2 is therefore a planned, coordinated migration: the writer, the reader, and every
+   * stored file change together (rewrite or reprocess the stored files), and the new reader is
+@@ -53,13 +63,29 @@ object SchemaVersions {
+ 
+   /** Phase 5 entity-resolution contracts. `MatchDecision` (`match-decision-v1`) is unchanged. */
+   val ResolutionDecision: SchemaVersion = only("resolution-decision-v1")
+-  val CanonicalLink: SchemaVersion = only("canonical-link-v1")
++
++  /** `canonical-link-v2` (Phase 11, P11-REPAIR-04) adds `CanonicalLink.uncertainty`. It is an
++    * additive, read-compatible bump (see the rule above): `canonical-link-v1` stays readable, a v1
++    * record reads with `uncertainty` empty (meaning not assessed), and a v1 record that carries an
++    * uncertainty is refused.
++    */
++  val CanonicalLink: SchemaVersion =
++    SchemaVersion("canonical-link-v2", Set("canonical-link-v1", "canonical-link-v2"))
+ 
+   /** Phase 6 Spark analytics contracts (`AnalyticsModel`, `SemanticSummaryModel`,
+     * `SparkManifestModel`). Kept out of `all`, like `resolution`, so the Hadoop producer versions
+     * and run IDs that fold `all` are unchanged.
+     */
+-  val ResearcherResolution: SchemaVersion = only("researcher-resolution-v1")
++  /** `researcher-resolution-v2` (Phase 11, P11-REPAIR-10) adds
++    * `ResearcherResolution.rejectedPairDecisionIds`. Additive and read-compatible (see the rule
++    * above): `researcher-resolution-v1` stays readable and reads with the field `None` (not
++    * assessed); a v1 record that carries the field is refused.
++    */
++  val ResearcherResolution: SchemaVersion =
++    SchemaVersion(
++      "researcher-resolution-v2",
++      Set("researcher-resolution-v1", "researcher-resolution-v2")
++    )
+   val ComponentMembership: SchemaVersion = only("component-membership-v1")
+   val ComponentRecord: SchemaVersion = only("component-v1")
+   val CommunityMembership: SchemaVersion = only("community-membership-v1")
+@@ -68,7 +94,18 @@ object SchemaVersions {
+   val PathEvidence: SchemaVersion = only("path-evidence-v1")
+   val BridgeRecord: SchemaVersion = only("bridge-v1")
+   val CorenessRecord: SchemaVersion = only("coreness-v1")
+-  val ResearcherUncertainty: SchemaVersion = only("researcher-uncertainty-v1")
++
++  /** `researcher-uncertainty-v2` (Phase 11, P11-REPAIR-10) adds `researcherFlaggedMerge`,
++    * `flaggedLinkedCoauthorCount` and `flaggedLinkedEdgeWeight`, and counts flagged LINKED
++    * coauthors in the two shares when they are present. Additive and read-compatible:
++    * `researcher-uncertainty-v1` stays readable and reads with the three fields `None` (not
++    * assessed), for which the shares keep the v1 formula; a v1 record that carries them is refused.
++    */
++  val ResearcherUncertainty: SchemaVersion =
++    SchemaVersion(
++      "researcher-uncertainty-v2",
++      Set("researcher-uncertainty-v1", "researcher-uncertainty-v2")
++    )
+   val SemanticSummary: SchemaVersion = only("semantic-summary-v1")
+   val SparkRunManifest: SchemaVersion = only("spark-run-manifest-v1")
+   val LoadManifest: SchemaVersion = only("load-manifest-v1")
+diff --git a/modules/core/src/main/scala/org/scholarchain/core/SparkManifestModel.scala b/modules/core/src/main/scala/org/scholarchain/core/SparkManifestModel.scala
+index 78e7ac0..1d388c4 100644
+--- a/modules/core/src/main/scala/org/scholarchain/core/SparkManifestModel.scala
++++ b/modules/core/src/main/scala/org/scholarchain/core/SparkManifestModel.scala
+@@ -92,9 +92,12 @@ private[core] object ManifestCheck {
+   def hash(path: String, s: String): Vector[Violation] =
+     Check.id(path, s, IdFormat.isTextHash, "content hash (sha256: and 64 lowercase hex)")
+ 
+-  /** True if `version` is the current version of a known core contract or file layout. */
++  /** True if `version` is the current version of a known core contract or file layout, or an older
++    * version that the contract still reads (for example `canonical-link-v1` after the additive bump
++    * to `canonical-link-v2`, so a table of stored v1 records stays describable).
++    */
+   def knownSchema(version: String): Boolean =
+-    (SchemaVersions.allKnown ++ SchemaVersions.fileLayouts).exists(_.current == version)
++    (SchemaVersions.allKnown ++ SchemaVersions.fileLayouts).exists(_.supports(version))
+ 
+   /** Format and schema agree: the Neptune openCypher CSV layout is the only CSV contract in core,
+     * so a CSV table carries `neptune-opencypher-csv-v1`, and that version is carried by CSV only.
+@@ -153,7 +156,8 @@ private[core] object ManifestCheck {
+ 
+   def schema(path: String, version: String): Vector[Violation] =
+     if (knownSchema(version)) Vector.empty
+-    else v(UNSUPPORTED_SCHEMA_VERSION, path, "is not the current version of a core contract")
++    else
++      v(UNSUPPORTED_SCHEMA_VERSION, path, "is not a current or readable version of a core contract")
+ 
+   def counters(path: String, m: Map[String, Long]): Vector[Violation] =
+     m.toVector.sortBy(_._1).flatMap { (k, n) =>
+diff --git a/modules/core/src/main/scala/org/scholarchain/core/config/ConfigResolver.scala b/modules/core/src/main/scala/org/scholarchain/core/config/ConfigResolver.scala
+index cf9a879..23ffe8b 100644
+--- a/modules/core/src/main/scala/org/scholarchain/core/config/ConfigResolver.scala
++++ b/modules/core/src/main/scala/org/scholarchain/core/config/ConfigResolver.scala
+@@ -31,6 +31,18 @@ final case class ConfigLayer(name: String, tree: ujson.Value)
+   *
+   * To build a configuration from the environment alone, use `ConfigLoader.fromEnvironment`.
+   *
++  * `FieldKind.Long` (an integer within +/- 2^53, P11-R1-05): an environment value or a document
++  * string is parsed as an exact 64-bit integer and compared with +/- 2^53 before any conversion to
++  * a double, so an in-range value is stored exactly and `2^53 + 1` is `INVALID_VALUE` (never
++  * rounded to 2^53). A document number is a `ujson.Num`, that is, a double: `HoconDocumentParser`
++  * checks the raw token and turns a token beyond +/- 2^53, or a fractional token that a double
++  * would round to a whole number, into the `+Infinity` sentinel, which this resolver refuses.
++  * LIMIT: a `ConfigLayer` tree that a caller builds with another JSON reader (for example
++  * `ujson.read`) has already rounded the token, so `9007199254740993` in such a tree arrives as
++  * `9007199254740992.0` and is accepted as 2^53; only whole doubles within +/- 2^53 are accepted
++  * from a tree, and those are exact. Load documents through `HoconDocumentParser` (as
++  * `ConfigLoader.load` does), or pass such a value as a string, to have the written value checked.
++  *
+   * The same rules resolve the separate Spark analytics document (`resolveSparkAnalytics`,
+   * `spark-analytics-config-v1`): each document kind is a `ConfigContract` (its field list, schema
+   * version, codec, and value rules), and nothing else differs.
+@@ -41,6 +53,15 @@ object ConfigResolver {
+   private val WindowText: Regex = """^(\d{4})-(\d{4})$""".r
+   private val MaxSafeLong: Double = 9007199254740992.0 // 2^53
+ 
++  /** 2^53 as a `Long`. A `FieldKind.Long` text value is compared with this BEFORE it is converted
++    * to a double, so `9007199254740993` is refused instead of rounding to 2^53 and passing.
++    */
++  private val MaxSafeLongExact: Long = 1L << 53
++
++  /** The text as an exact integer within +/- 2^53, or `None`. */
++  private def safeLong(text: String): Option[Long] =
++    text.trim.toLongOption.filter(l => l >= -MaxSafeLongExact && l <= MaxSafeLongExact)
++
+   def resolve(
+       layers: Vector[ConfigLayer],
+       env: Map[String, String]
+@@ -304,8 +325,7 @@ object ConfigResolver {
+         if (integral(n.value, -MaxSafeLong, MaxSafeLong)) Right(n)
+         else Left(invalid(spec, "must be an integer within +/- 2^53"))
+       case (FieldKind.Long, ujson.Str(s)) =>
+-        s.trim.toLongOption
+-          .filter(l => Math.abs(l.toDouble) <= MaxSafeLong)
++        safeLong(s)
+           .map(l => ujson.Num(l.toDouble))
+           .toRight(invalid(spec, "must be an integer within +/- 2^53"))
+       case (FieldKind.Decimal, n: ujson.Num) =>
+@@ -470,7 +490,7 @@ object ConfigResolver {
+           case None    => wrong("a 32-bit integer")
+         }
+       case FieldKind.Long =>
+-        raw.trim.toLongOption.filter(l => Math.abs(l.toDouble) <= MaxSafeLong) match {
++        safeLong(raw) match {
+           case Some(l) => Right(ujson.Num(l.toDouble))
+           case None    => wrong("an integer within +/- 2^53")
+         }
+diff --git a/modules/core/src/main/scala/org/scholarchain/core/config/ConfigSchema.scala b/modules/core/src/main/scala/org/scholarchain/core/config/ConfigSchema.scala
+index b9e12dc..eb1580b 100644
+--- a/modules/core/src/main/scala/org/scholarchain/core/config/ConfigSchema.scala
++++ b/modules/core/src/main/scala/org/scholarchain/core/config/ConfigSchema.scala
+@@ -9,7 +9,9 @@ enum FieldKind {
+   /** A 32-bit integer; a numeric string is accepted. */
+   case Integer
+ 
+-  /** A 64-bit integer within +/- 2^53; a numeric string is accepted. */
++  /** A 64-bit integer within +/- 2^53; a numeric string is accepted. The bound is checked on the
++    * exact written value, never after rounding to a double (`ConfigResolver`).
++    */
+   case Long
+ 
+   /** A finite decimal number; a numeric string is accepted. */
+diff --git a/modules/core/src/main/scala/org/scholarchain/core/config/HoconDocumentParser.scala b/modules/core/src/main/scala/org/scholarchain/core/config/HoconDocumentParser.scala
+index 7da1937..234b309 100644
+--- a/modules/core/src/main/scala/org/scholarchain/core/config/HoconDocumentParser.scala
++++ b/modules/core/src/main/scala/org/scholarchain/core/config/HoconDocumentParser.scala
+@@ -69,7 +69,14 @@ import scala.util.control.NonFatal
+   *     so no environment variable or system property is read.
+   *   - an integer beyond +/- 2^53 is returned as `+Infinity` (a `Right`), never rounded. The PARSER
+   *     does not reject it; direct callers of the parser get that sentinel. The RESOLVER rejects it
+-  *     with the field path.
++  *     with the field path. The exact value of the written token decides (P11-R1-05): the same
++  *     sentinel is returned for ANY number token beyond +/- 2^53, in decimal or exponent form too
++  *     (`9007199254740993.0` and `9.007199254740993e15`, which a double would round to 2^53, and
++  *     `1e20`), and for a fractional token whose double is a whole number (`9007199254740991.5`,
++  *     `42.000000000000000001`), so an integer field never receives a value that differs from the
++  *     one written. Such tokens are therefore refused in decimal fields too (no decimal field has a
++  *     meaningful value beyond 2^53); ordinary decimals (`0.93`, `1.5`, `2.0`, `1e2`) are
++  *     unchanged.
+   *   - a number too large for a double (for example 100,000 digits) is returned by the library as a
+   *     plain string (a `Right`). The RESOLVER then rejects it for numeric fields (wrong type) and
+   *     for text fields that have a format check.
+@@ -81,6 +88,9 @@ object HoconDocumentParser extends ConfigDocumentParser {
+   /** Highest integer magnitude a JSON double holds exactly (2^53). */
+   private val MaxSafeLong: Long = 1L << 53
+ 
++  /** 2^53 as an exact decimal, for number tokens the library returns as a double. */
++  private val MaxSafeDecimal: java.math.BigDecimal = java.math.BigDecimal.valueOf(MaxSafeLong)
++
+   /** Maximum accepted document length, in characters (1 MiB of text). */
+   val MaxDocumentChars: Int = 1024 * 1024
+ 
+@@ -241,12 +251,46 @@ object HoconDocumentParser extends ConfigDocumentParser {
+       value.unwrapped() match {
+         // An integer beyond 2^53 cannot be held exactly; infinity makes the resolver reject it for
+         // every numeric field and for a text field, instead of silently rounding it.
++        // The library also returns a whole-valued decimal token (`9007199254740993.0`) as a Long,
++        // after rounding it through a double, so the written token is compared too.
+         case n @ (_: java.lang.Long | _: java.lang.Integer) =>
+           val l = n.asInstanceOf[Number].longValue()
+-          if (l > MaxSafeLong || l < -MaxSafeLong) ujson.Num(Double.PositiveInfinity)
+-          else ujson.Num(l.toDouble)
+-        case n: Number => ujson.Num(n.doubleValue())
++          val inRange = l <= MaxSafeLong && l >= -MaxSafeLong
++          if (inRange && writtenAs(value, java.math.BigDecimal.valueOf(l))) ujson.Num(l.toDouble)
++          else ujson.Num(Double.PositiveInfinity)
++        case n: Number => fractional(value, n.doubleValue())
+         case _         => throw new Unsupported("number")
+       }
+   }
++
++  /** True unless the written token of `value` is a number whose exact value differs from `x`. A
++    * token that cannot be read as a decimal keeps the library's value (the earlier behaviour).
++    *
++    * The token text comes from the public string conversion of a number (`getString` on the value,
++    * which the library implements with the number's original text; probed with config 1.4.9:
++    * `9007199254740993.0` reads back as that text, while `render` and `unwrapped` give the rounded
++    * `9007199254740992`).
++    */
++  private def writtenAs(value: ConfigValue, x: java.math.BigDecimal): Boolean =
++    try new java.math.BigDecimal(value.atKey(TokenKey).getString(TokenKey).trim).compareTo(x) == 0
++    catch { case NonFatal(_) => true }
++
++  private val TokenKey = "token"
++
++  /** A number token that the library returned as a double (a decimal or exponent token that is not
++    * a whole number within the long range). A whole double beyond +/- 2^53 (for example `1e20`), or
++    * a whole double that differs from the written token (for example `9007199254740991.5` or
++    * `42.000000000000000001`), becomes the `+Infinity` sentinel, like an integer beyond 2^53
++    * (P11-R1-05). Any other value keeps its double, so ordinary decimals such as `0.93` are
++    * unchanged and are not re-parsed.
++    */
++  private def fractional(value: ConfigValue, d: Double): ujson.Value =
++    // Only a whole, finite double can differ from its token in the way the resolver would miss
++    // (every double above 2^53 is whole); a non-whole double is kept without parsing the token.
++    if (d.isNaN || d.isInfinite || !d.isWhole) ujson.Num(d)
++    else if (
++      new java.math.BigDecimal(d).abs.compareTo(MaxSafeDecimal) > 0 ||
++      !writtenAs(value, new java.math.BigDecimal(d))
++    ) ujson.Num(Double.PositiveInfinity)
++    else ujson.Num(d)
+ }
+diff --git a/modules/core/src/test/scala/org/scholarchain/core/ResolutionContractsSpec.scala b/modules/core/src/test/scala/org/scholarchain/core/ResolutionContractsSpec.scala
+index ef8960b..7a18945 100644
+--- a/modules/core/src/test/scala/org/scholarchain/core/ResolutionContractsSpec.scala
++++ b/modules/core/src/test/scala/org/scholarchain/core/ResolutionContractsSpec.scala
+@@ -793,7 +793,7 @@ class ResolutionContractsSpec extends FunSuite with TestSupport {
+ 
+   test("schema versions: new contracts are registered, unique, and `all` is unchanged") {
+     assertEquals(SchemaVersions.ResolutionDecision.current, "resolution-decision-v1")
+-    assertEquals(SchemaVersions.CanonicalLink.current, "canonical-link-v1")
++    assertEquals(SchemaVersions.CanonicalLink.current, "canonical-link-v2")
+     assert(!SchemaVersions.all.exists(s => SchemaVersions.resolution.contains(s)))
+     val currents = SchemaVersions.allKnown.map(_.current)
+     assertEquals(currents.distinct.size, currents.size)

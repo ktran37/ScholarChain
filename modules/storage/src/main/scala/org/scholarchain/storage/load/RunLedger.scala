@@ -59,6 +59,10 @@ final case class LedgerEntry(
   * STARTED, FAILED and COMPLETED (terminal), carrying attempts, cumulative retries, member counts
   * and the failure reasons of the last attempt. Only the run lease holder writes them.
   *
+  * Neptune submit attempts (P11-REPAIR-06): a submit with an unknown outcome is recorded in its own
+  * `neptune-submit#<kind>#<nnn>` step, and the Neptune step moves to `SUBMIT_UNKNOWN` until the
+  * attempt is reconciled (`SubmitReconcile`), so no load Neptune may have accepted goes unrecorded.
+  *
   * Residual (review round 8 finding 2C): after a human repair of the graph, a Neptune step still
   * says LOADED and is not resubmitted; the repair runbook resets the run's ledger steps by hand.
   */
@@ -416,6 +420,17 @@ object RunLedger {
     */
   val Loaded: String = "LOADED"
 
+  /** A Neptune step whose last submit has an unknown outcome (P11-REPAIR-06): the submit failed
+    * with a transient error after it may have reached Neptune. `detail` names the
+    * `neptune-submit#...` attempt step; `loadId` keeps the step's earlier load ID, if any. The
+    * folder is not submitted again until the attempt is reconciled. When the staged set has changed
+    * meanwhile (another `contentHash`), the attempt is reconciled against its own folder before the
+    * new set is submitted (`storage-loader/7`, P11-REPAIR-17). From `storage-loader/8`
+    * (P11-REPAIR-20) the attempt steps of every folder are also checked on every load listing of a
+    * pass, including a final listing after its last submit.
+    */
+  val SubmitUnknown: String = "SUBMIT_UNKNOWN"
+
   /** The status of the `content` step: written once and never changed (repair 05). */
   val Pinned: String = "PINNED"
 
@@ -426,6 +441,15 @@ object RunLedger {
   def entryStep(target: String, name: String, format: String): String =
     s"entry#$target#$name#$format"
   def neptuneStep(kind: String): String = s"neptune#$kind"
+
+  /** Sort-key prefix of the Neptune submit-attempt steps (P11-REPAIR-06): one step per submit
+    * attempt with an unknown outcome, numbered from 1 per kind, created with `IfAbsent`; status is
+    * a `SubmitOutcome` name (`UNKNOWN`, then `RECONCILED` or `NOT_ACCEPTED`), `loadId` the adopted
+    * load, `detail` a `SubmitAttemptRecord` JSON.
+    */
+  val NeptuneSubmitPrefix: String = "neptune-submit#"
+  val MaxSubmitAttemptSteps: Int = 999
+  def neptuneSubmitStep(kind: String, n: Int): String = f"$NeptuneSubmitPrefix$kind#$n%03d"
 
   /** The content-binding step (`Pinned`): contentHash = `RunContent.hash`, detail = the
     * `RunContent.lines` it was computed from, so a refusal can name the entries that differ.

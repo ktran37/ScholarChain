@@ -1,0 +1,195 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/rag/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.rag.runtime.P11Repair16Spec[0m started
+[91m==> X [0m[91morg.scholarchain.rag.runtime.P11Repair16Spec[0m.[91mvector index query error (each kind): the provider text leaves rag nowhere[0m [90m0.549s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/P11Repair16Spec.scala:162
+161:      assert(m.requests.asScala.nonEmpty, s"${name(e)}: the model was never called")
+[7m162:      assertEquals(found(s, o, m), Vector.empty, s"${name(e)}: ${o.gaps}")[0m
+163:    }
+Transient: Vector(No semantic context: transient failure in AccessDenied P11R16PORTx9Q arn:aws:sts::123456789012:assumed-role/p11-reader/i-0abc request 51f2: AccessDenied P11R16PORTx9Q arn:aws:sts::123456789012:assumed-role/p11-reader/i-0abc request 51f2. [source: stage semantic (audit graphCalls and storeFaults)])
+[1m=> Obtained[0m
+Vector(
+  "answer",
+  "gaps",
+  "semantic retrieval report",
+  "model requests"
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Nil[0m
+[92m+Vector([0m
+[92m+  "answer",[0m
+[92m+  "gaps",[0m
+[92m+  "semantic retrieval report",[0m
+[92m+  "model requests"[0m
+[92m+)[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P11Repair16Spec.$init$$$anonfun$1$$anonfun$1[0m[1m([0m[1mP11Repair16Spec.scala[0m:[1m162[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P11Repair16Spec.$init$$$anonfun$1[0m[1m([0m[1mP11Repair16Spec.scala[0m:[1m158[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.P11Repair16Spec[0m.[91membedder error (each kind): the provider text leaves rag nowhere[0m [90m0.047s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/P11Repair16Spec.scala:171
+170:      assert(o.semanticRetrieval.failure.isDefined, s"${name(e)}: ${o.semanticRetrieval}")
+[7m171:      assertEquals(found(s, o, m), Vector.empty, s"${name(e)}: ${o.gaps}")[0m
+172:    }
+Transient: Vector(No semantic context: query not embedded: AccessDenied P11R16PORTx9Q arn:aws:sts::123456789012:assumed-role/p11-reader/i-0abc request 51f2. [source: stage semantic (audit graphCalls and storeFaults)])
+[1m=> Obtained[0m
+Vector(
+  "answer",
+  "gaps",
+  "semantic retrieval report",
+  "model requests"
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Nil[0m
+[92m+Vector([0m
+[92m+  "answer",[0m
+[92m+  "gaps",[0m
+[92m+  "semantic retrieval report",[0m
+[92m+  "model requests"[0m
+[92m+)[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P11Repair16Spec.$init$$$anonfun$2$$anonfun$1[0m[1m([0m[1mP11Repair16Spec.scala[0m:[1m171[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P11Repair16Spec.$init$$$anonfun$2[0m[1m([0m[1mP11Repair16Spec.scala[0m:[1m167[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.P11Repair16Spec[0m.[91mSemanticRetriever: a vector index, embedder or physical-name error is never in its Left[0m [90m0.001s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/P11Repair16Spec.scala:193
+192:    got.foreach((what, r) => assert(r.isLeft, s"$what: $r"))
+[7m193:    assertEquals(got.collect { case (w, Left(t)) if leaks(t) => s"$w: $t" }, Vector.empty)[0m
+194:    // control: the same retriever over healthy ports answers
+values are not the same
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Nil[0m
+[92m+Vector([0m
+[92m+  "index Transient: transient failure in AccessDenied P11R16PORTx9Q arn:aws:sts::123456789012:assumed-role/p11-reader/i-0abc request 51f2: AccessDenied P11R16PORTx9Q arn:aws:sts::123456789012:assumed-role/p11-reader/i-0abc request 51f2",[0m
+[92m+  "index Invalid: invalid request: AccessDenied P11R16PORTx9Q arn:aws:sts::123456789012:assumed-role/p11-reader/i-0abc request 51f2",[0m
+[92m+  "index NotFound: not found: AccessDenied P11R16PORTx9Q arn:aws:sts::123456789012:assumed-role/p11-reader/i-0abc request 51f2",[0m
+[92m+  "index LimitExceeded: limit AccessDenied P11R16PORTx9Q arn:aws:sts::123456789012:assumed-role/p11-reader/i-0abc request 51f2 exceeded: AccessDenied P11R16PORTx9Q arn:aws:sts::123456789012:assumed-role/p11-reader/i-0abc request 51f2",[0m
+[92m+  "index ConditionFailed: condition failed for AccessDenied P11R16PORTx9Q arn:aws:sts::123456789012:assumed-role/p11-reader/i-0abc request 51f2: AccessDenied P11R16PORTx9Q arn:aws:sts::123456789012:assumed-role/p11-reader/i-0abc request 51f2",[0m
+[92m+  "embedder Transient: query not embedded: AccessDenied P11R16PORTx9Q arn:aws:sts::123456789012:assumed-role/p11-reader/i-0abc request 51f2",[0m
+[92m+  "embedder InvalidInput: query not embedded: AccessDenied P11R16PORTx9Q arn:aws:sts::123456789012:assumed-role/p11-reader/i-0abc request 51f2",[0m
+[92m+  "embedder Unavailable: query not embedded: AccessDenied P11R16PORTx9Q arn:aws:sts::123456789012:assumed-role/p11-reader/i-0abc request 51f2",[0m
+[92m+  "physicalName: AccessDenied P11R16PORTx9Q arn:aws:sts::123456789012:assumed-role/p11-reader/i-0abc request 51f2"[0m
+[92m+)[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P11Repair16Spec.$init$$$anonfun$3[0m[1m([0m[1mP11Repair16Spec.scala[0m:[1m193[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.P11Repair16Spec[0m.[91mgraph error on every call (each kind): the abstention carries no provider text[0m [90m0.037s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/P11Repair16Spec.scala:205
+204:      assert(o.audit.graphCalls.exists(_.outcome == "STORE_ERROR"), o.audit.graphCalls.toString)
+[7m205:      assertEquals(found(s, o, m), Vector.empty, s"${name(e)}: ${o.abstentionReason}")[0m
+206:    }
+Transient: Some(identity resolution failed: researchers-by-name/1: transient failure in AccessDenied P11R16PORTx9Q arn:aws:sts::123456789012:assumed-role/p11-reader/i-0abc request 51f2: AccessDenied P11R16PORTx9Q arn:aws:sts::123456789012:assumed-role/p11-reader/i-0abc request 51f2)
+[1m=> Obtained[0m
+Vector(
+  "answer",
+  "abstentionReason",
+  "audit",
+  "stored audit"
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Nil[0m
+[92m+Vector([0m
+[92m+  "answer",[0m
+[92m+  "abstentionReason",[0m
+[92m+  "audit",[0m
+[92m+  "stored audit"[0m
+[92m+)[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P11Repair16Spec.$init$$$anonfun$4$$anonfun$1[0m[1m([0m[1mP11Repair16Spec.scala[0m:[1m205[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P11Repair16Spec.$init$$$anonfun$4[0m[1m([0m[1mP11Repair16Spec.scala[0m:[1m201[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.P11Repair16Spec[0m.[91mgraph error in one stage (each kind): the gap note and the model input carry no provider text[0m [90m0.059s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/P11Repair16Spec.scala:216
+215:      assert(o.audit.graphCalls.exists(_.outcome == "STORE_ERROR"), o.audit.graphCalls.toString)
+[7m216:      assertEquals(found(s, o, m), Vector.empty, s"${name(e)}: ${o.gaps}")[0m
+217:    }
+Transient: Vector(coauthors: coauthor-edges/1: transient failure in AccessDenied P11R16PORTx9Q arn:aws:sts::123456789012:assumed-role/p11-reader/i-0abc request 51f2: AccessDenied P11R16PORTx9Q arn:aws:sts::123456789012:assumed-role/p11-reader/i-0abc requ... [source: stage coauthors (audit graphCalls and storeFaults)])
+[1m=> Obtained[0m
+Vector(
+  "answer",
+  "gaps",
+  "model requests"
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Nil[0m
+[92m+Vector([0m
+[92m+  "answer",[0m
+[92m+  "gaps",[0m
+[92m+  "model requests"[0m
+[92m+)[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P11Repair16Spec.$init$$$anonfun$5$$anonfun$1[0m[1m([0m[1mP11Repair16Spec.scala[0m:[1m216[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P11Repair16Spec.$init$$$anonfun$5[0m[1m([0m[1mP11Repair16Spec.scala[0m:[1m210[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.P11Repair16Spec[0m.[91mkey-value error on the active run pointer (each kind): the abstention carries no provider text[0m [90m0.047s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/P11Repair16Spec.scala:238
+237:      assert(o.abstained && o.abstentionReason.exists(_.contains("no active run")), o.toString)
+[7m238:      assertEquals(found(s, o, m), Vector.empty, s"${name(e)}: ${o.abstentionReason}")[0m
+239:    }
+Transient: Some(no active run: active run pointer: transient failure in AccessDenied P11R16PORTx9Q arn:aws:sts::123456789012:assumed-role/p11-reader/i-0abc request 51f2: AccessDenied P11R16PORTx9Q arn:aws:sts::123456789012:assumed-role/p11-reader/i-0abc request 51f2)
+[1m=> Obtained[0m
+Vector(
+  "answer",
+  "abstentionReason",
+  "audit",
+  "stored audit"
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Nil[0m
+[92m+Vector([0m
+[92m+  "answer",[0m
+[92m+  "abstentionReason",[0m
+[92m+  "audit",[0m
+[92m+  "stored audit"[0m
+[92m+)[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P11Repair16Spec.$init$$$anonfun$7$$anonfun$1[0m[1m([0m[1mP11Repair16Spec.scala[0m:[1m238[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P11Repair16Spec.$init$$$anonfun$7[0m[1m([0m[1mP11Repair16Spec.scala[0m:[1m234[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.P11Repair16Spec[0m.[91mkey-value error on a loader table (each kind): gap notes, faults and model input carry no provider text[0m [90m0.059s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/P11Repair16Spec.scala:250
+249:      )
+[7m250:      assertEquals(found(s, o, m), Vector.empty, s"${name(e)} '$q': ${o.gaps} ${o.abstentionReason}")[0m
+251:    }
+Transient 'How many distinct coauthors does Randal E. Bryant have between 1996 and 2009?': Vector(metrics: researcher-metrics: transient failure in AccessDenied P11R16PORTx9Q arn:aws:sts::123456789012:assumed-role/p11-reader/i-0abc request 51f2: AccessDenied P11R16PORTx9Q arn:aws:sts::123456789012:assumed-role/p11-reader/i-0abc reques... [source: stage metrics (audit graphCalls and storeFaults)]) Some(insufficient evidence: no stored graph fact answers the question)
+[1m=> Obtained[0m
+Vector(
+  "gaps"
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Nil[0m
+[92m+Vector([0m
+[92m+  "gaps"[0m
+[92m+)[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P11Repair16Spec.$init$$$anonfun$8$$anonfun$1$$anonfun$1[0m[1m([0m[1mP11Repair16Spec.scala[0m:[1m250[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P11Repair16Spec.$init$$$anonfun$8$$anonfun$1[0m[1m([0m[1mP11Repair16Spec.scala[0m:[1m245[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P11Repair16Spec.$init$$$anonfun$8[0m[1m([0m[1mP11Repair16Spec.scala[0m:[1m245[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.P11Repair16Spec[0m.[91mkey-value error on the evidence bundle and audit writes (each kind): audit and auditStored carry no provider text[0m [90m0.039s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/P11Repair16Spec.scala:262
+261:      assert(o.audit.storeFaults.exists(_.contains("evidence bundle")), o.audit.storeFaults.toString)
+[7m262:      assertEquals(found(s, o, m), Vector.empty, s"${name(e)}: ${o.audit.storeFaults}")[0m
+263:      val (s2, o2, m2) = run(
+Transient: Vector(evidence bundle write failed: transient failure in AccessDenied P11R16PORTx9Q arn:aws:sts::123456789012:assumed-role/p11-reader/i-0abc request 51f2: AccessDenied P11R16PORTx9Q arn:aws:sts::123456789012:assumed-role/p11-reader/i-0abc request 51f2)
+[1m=> Obtained[0m
+Vector(
+  "audit",
+  "stored audit",
+  "auditStored"
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Nil[0m
+[92m+Vector([0m
+[92m+  "audit",[0m
+[92m+  "stored audit",[0m
+[92m+  "auditStored"[0m
+[92m+)[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P11Repair16Spec.$init$$$anonfun$9$$anonfun$1[0m[1m([0m[1mP11Repair16Spec.scala[0m:[1m262[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P11Repair16Spec.$init$$$anonfun$9[0m[1m([0m[1mP11Repair16Spec.scala[0m:[1m258[0m[1m)[0m
+[32morg.scholarchain.rag.runtime.P11Repair16Spec[0m: finished [90m0.882s[0m
+Test run [36morg.scholarchain.rag.runtime.P11Repair16Spec[0m finished: [91m8 failed[0m, 0 ignored, 9 total [90m0.887s[0m
+[error] Failed: Total 9, Failed 8, Errors 0, Passed 1
+[error] Failed tests:
+[error] 	org.scholarchain.rag.runtime.P11Repair16Spec
+[error] (rag / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 3 s, completed Nov 16, 2026, 8:04:20 AM

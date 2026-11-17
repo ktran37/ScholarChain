@@ -92,9 +92,12 @@ private[core] object ManifestCheck {
   def hash(path: String, s: String): Vector[Violation] =
     Check.id(path, s, IdFormat.isTextHash, "content hash (sha256: and 64 lowercase hex)")
 
-  /** True if `version` is the current version of a known core contract or file layout. */
+  /** True if `version` is the current version of a known core contract or file layout, or an older
+    * version that the contract still reads (for example `canonical-link-v1` after the additive bump
+    * to `canonical-link-v2`, so a table of stored v1 records stays describable).
+    */
   def knownSchema(version: String): Boolean =
-    (SchemaVersions.allKnown ++ SchemaVersions.fileLayouts).exists(_.current == version)
+    (SchemaVersions.allKnown ++ SchemaVersions.fileLayouts).exists(_.supports(version))
 
   /** Format and schema agree: the Neptune openCypher CSV layout is the only CSV contract in core,
     * so a CSV table carries `neptune-opencypher-csv-v1`, and that version is carried by CSV only.
@@ -153,7 +156,8 @@ private[core] object ManifestCheck {
 
   def schema(path: String, version: String): Vector[Violation] =
     if (knownSchema(version)) Vector.empty
-    else v(UNSUPPORTED_SCHEMA_VERSION, path, "is not the current version of a core contract")
+    else
+      v(UNSUPPORTED_SCHEMA_VERSION, path, "is not a current or readable version of a core contract")
 
   def counters(path: String, m: Map[String, Long]): Vector[Violation] =
     m.toVector.sortBy(_._1).flatMap { (k, n) =>

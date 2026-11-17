@@ -42,8 +42,8 @@ import org.scholarchain.core.config.ScholarChainConfig
   *   attempts of a graph read whose earlier attempts failed fast (fixed services default 3; not
   *   read from `operations.maxWorkflowRetries`)
   * @param readAttempts
-  *   attempts of a retryable key-value or semantic read (1 + `operations.maxWorkflowRetries`, at
-  *   most 3); these per-attempt timeouts are retried
+  *   attempts of a retryable key-value or semantic read (1 + `operations.maxWorkflowRetries`; a
+  *   value above 3 is refused at startup, not clamped); these per-attempt timeouts are retried
   * @param httpThreads
   *   HTTP worker threads for the `/v1` and `/metrics` routes
   * @param httpQueue
@@ -70,11 +70,12 @@ import org.scholarchain.core.config.ScholarChainConfig
   *   synchronous queries that may hold an HTTP worker at once (strictly below `httpThreads`);
   *   beyond that a synchronous query is 429 `QUEUE_FULL` before anything is written
   * @param reconcileBaseMs
-  *   first delay before a job state change that the store refused is decided again (doubling, at
-  *   most `reconcileMaxMs`, until the job is terminal or expired; finding 2)
+  *   first delay before a refused write of a job's decision in force is decided again (doubling, at
+  *   most `reconcileMaxMs`, until the job is terminal or expired; finding 2, Phase 11 repair 21)
   * @param shutdownDrainMs
   *   on shutdown, how long running workflows and in-flight responses may take before every job
-  *   still QUEUED or RUNNING is moved to FAILED (finding 12)
+  *   still QUEUED or RUNNING is moved to FAILED, or to TIMED_OUT when the deadline's TIMED_OUT is
+  *   already in force (finding 12, Phase 11 repair 21)
   * @param timedThreads
   *   bound of the thread pool that runs port calls under their deadlines
   * @param storeMaxItems
@@ -86,6 +87,14 @@ import org.scholarchain.core.config.ScholarChainConfig
   * @param storeReadyFillPercent
   *   readiness reports `store-capacity` false while the in-memory store is fuller than this (items
   *   or bytes, percent of capacity)
+  * @param modelTimeoutMs
+  *   one language model call (one attempt of rag's structured-call policy); every call also ends by
+  *   the request deadline, whichever comes first (`GuardedModel`; Phase 11 repair 03, P11-R1-08). A
+  *   fixed services default (config-v1 has no model timeout key)
+  * @param modelThreads
+  *   bound of the thread pool that runs language model calls, apart from the port pool
+  *   (`timedThreads`), so hung model calls cannot starve graph and store calls; at least `workers`,
+  *   so every running workflow can make its model call
   */
 final case class ServiceSettings(
     syncDeadlineMs: Long,
@@ -121,7 +130,9 @@ final case class ServiceSettings(
     timedThreads: Int = 256,
     storeMaxItems: Int = 500000,
     storeMaxBytes: Long = StoreBudget.bytes(Runtime.getRuntime.maxMemory),
-    storeReadyFillPercent: Int = 90
+    storeReadyFillPercent: Int = 90,
+    modelTimeoutMs: Long = 10000L,
+    modelThreads: Int = 128
 ) {
 
   /** The longest a guarded graph call can take, every attempt and backoff included: the guard
@@ -129,12 +140,19 @@ final case class ServiceSettings(
     */
   def graphBudgetMs: Long = graphTimeoutMs
 
+  /** Every rule these settings break, as fixed text naming the setting (and, for a value read from
+    * `config-v1`, its configuration key) and the allowed range; never the value itself. `from`
+    * copies the configured values unchanged, so an out-of-range configuration value is refused here
+    * at startup, never clamped (Phase 11 repair 03, P11-R1-10).
+    */
   def problems: Vector[String] = Vector(
-    Option.when(syncDeadlineMs < 100 || syncDeadlineMs > 120000)("syncDeadlineMs 100..120000"),
+    Option.when(syncDeadlineMs < 100 || syncDeadlineMs > 120000)(
+      "syncDeadlineMs (operations.synchronousDeadlineMs) 100..120000"
+    ),
     Option.when(asyncDeadlineMs < syncDeadlineMs || asyncDeadlineMs > 600000)(
       "asyncDeadlineMs syncDeadlineMs..600000"
     ),
-    Option.when(workers < 1 || workers > 64)("workers 1..64"),
+    Option.when(workers < 1 || workers > 64)("workers (operations.maxConcurrentLlmCalls) 1..64"),
     Option.when(queueCapacity < 0 || queueCapacity > 1024)("queueCapacity 0..1024"),
     Option.when(httpThreads < 2 || httpThreads > 256)("httpThreads 2..256"),
     Option.when(httpQueue < 0 || httpQueue > 4096)("httpQueue 0..4096"),
@@ -170,7 +188,9 @@ final case class ServiceSettings(
     Option.when(idempotencyTtlSeconds < 60 || idempotencyTtlSeconds > 7L * 24 * 3600)(
       "idempotencyTtlSeconds 60..7 days"
     ),
-    Option.when(readAttempts < 1 || readAttempts > 3)("readAttempts 1..3"),
+    Option.when(readAttempts < 1 || readAttempts > 3)(
+      "operations.maxWorkflowRetries 0..2 (readAttempts is one more)"
+    ),
     Option.when(graphAttempts < 1 || graphAttempts > 3)("graphAttempts 1..3"),
     Option.when(graphTimeoutMs < 1)("graphTimeoutMs must be positive"),
     Option.when(reconcileBaseMs < 1 || reconcileMaxMs < reconcileBaseMs)(
@@ -181,7 +201,9 @@ final case class ServiceSettings(
     Option.when(storeMaxItems < 1 || storeMaxBytes < 1)("storeMaxItems and storeMaxBytes positive"),
     Option.when(storeReadyFillPercent < 1 || storeReadyFillPercent > 100)(
       "storeReadyFillPercent 1..100"
-    )
+    ),
+    Option.when(modelTimeoutMs < 100 || modelTimeoutMs > 600000)("modelTimeoutMs 100..600000"),
+    Option.when(modelThreads < workers || modelThreads > 4096)("modelThreads workers..4096")
   ).flatten
 
   /** Problems against rag's per-template graph timeout: a guarded graph call (all attempts) must
@@ -232,17 +254,29 @@ object ServiceSettings {
     */
   val JobTtlMarginMs: Long = 60000L
 
-  /** The settings of a configuration on a JVM whose maximum heap is `maxHeapBytes`. */
+  /** The settings of a configuration on a JVM whose maximum heap is `maxHeapBytes`.
+    *
+    * The three `operations` values are copied unchanged (Phase 11 repair 03, P11-R1-10): before, an
+    * out-of-range `synchronousDeadlineMs`, `maxConcurrentLlmCalls` or `maxWorkflowRetries` was
+    * clamped silently, so the effective value differed from the configured one with no violation.
+    * Now `problems` refuses it at startup (`ServiceComposition.build`, logged by `Main` as
+    * `startup_refused`), naming the key and the allowed range, never the value. core's
+    * `ConfigValidator` checks only the lower bounds (at least 1, 0 and 1); the services ranges are
+    * `synchronousDeadlineMs` 100..120000, `maxConcurrentLlmCalls` 1..64, `maxWorkflowRetries` 0..2.
+    * `readAttempts` is computed in `Long` and saturated to `Int`, so a huge value is refused, not
+    * wrapped into range. The async deadline is derived (four times the synchronous one, at most
+    * 600,000 ms; the bound never applies to an accepted synchronous deadline).
+    */
   def from(
       c: ScholarChainConfig,
       maxHeapBytes: Long = Runtime.getRuntime.maxMemory
   ): ServiceSettings = {
-    val sync = math.max(100L, math.min(120000L, c.operations.synchronousDeadlineMs.toLong))
-    val attempts = math.max(1, math.min(3, 1 + c.operations.maxWorkflowRetries))
+    val sync = c.operations.synchronousDeadlineMs.toLong
+    val attempts = math.min(Int.MaxValue.toLong, 1L + c.operations.maxWorkflowRetries).toInt
     ServiceSettings(
       syncDeadlineMs = sync,
       asyncDeadlineMs = math.min(600000L, sync * 4),
-      workers = math.max(1, math.min(64, c.operations.maxConcurrentLlmCalls)),
+      workers = c.operations.maxConcurrentLlmCalls,
       queueCapacity = 32,
       graphTimeoutMs = GraphBudget.of(math.max(1L, c.neptune.queryTimeoutMs.toLong)),
       readAttempts = attempts,

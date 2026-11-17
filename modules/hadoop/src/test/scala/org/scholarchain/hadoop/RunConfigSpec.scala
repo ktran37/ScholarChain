@@ -68,6 +68,77 @@ class RunConfigSpec extends munit.FunSuite {
     assert(RunConfig.fromProperties(rc.toProperties.updated("maxTeamSize", "x")).isLeft)
   }
 
+  // P11-R1-06: per-job reducer counts fail closed like every other numeric run property.
+  private val reducerKey = "reducers.dblp-extract"
+
+  private def refusal(props: Map[String, String]): String =
+    RunConfig.fromProperties(props).fold(identity, cfg => fail(s"accepted: ${cfg.reducers}"))
+
+  test("P11-R1-06: a per-job reducer count that is not an integer in range is refused") {
+    val bad =
+      Vector("four", "", " ", " 4", "1.5", "0x4", "2147483648", "-2147483649", "0", "-3", "10001")
+    bad.foreach { v =>
+      val why = refusal(rc.toProperties.updated(reducerKey, v))
+      assert(why.contains(s"'$reducerKey'"), s"value '$v': key not named in: $why")
+      assert(why.contains("1 to 10000"), s"value '$v': allowed range not named in: $why")
+    }
+  }
+
+  test("P11-R1-06: a refused per-job reducer value is never echoed") {
+    Vector("four", "x9q-not-a-number", "1.5", "2147483648", "10001", "-3").foreach { v =>
+      val why = refusal(rc.toProperties.updated(reducerKey, v))
+      assert(!why.contains(v), s"value '$v' echoed in: $why")
+    }
+  }
+
+  test("P11-R1-06: other numeric run properties are refused without echoing the value") {
+    Vector("defaultReducers", "maxTeamSize", "maxBlockSize", "maxRecordBytes", "maxLinkMembers")
+      .foreach { k =>
+        val why = refusal(rc.toProperties.updated(k, "x9q-not-a-number"))
+        assert(why.contains(s"'$k'"), s"$k: key not named in: $why")
+        assert(!why.contains("x9q-not-a-number"), s"$k: value echoed in: $why")
+      }
+  }
+
+  test("P11-R1-06: the reducer bounds 1 and 10000 are accepted and round trip") {
+    Vector(1, 10000).foreach { n =>
+      val cfg = rc.copy(defaultReducers = n, reducers = Map("dblp-extract" -> n, "blocking" -> n))
+      assertEquals(cfg.problems, Vector.empty)
+      assertEquals(RunConfig.fromProperties(cfg.toProperties), Right(cfg))
+      assertEquals(cfg.reducersFor("blocking"), n)
+    }
+    assert(rc.copy(defaultReducers = 10001).problems.exists(_.contains("1 to 10000")))
+  }
+
+  test("P11-R1-06: a reducer count for an unknown job is refused, not ignored") {
+    val why = refusal(rc.toProperties.updated("reducers.dblp-extrct", "4"))
+    assert(why.contains("'reducers.dblp-extrct'"), why)
+    assert(why.contains("dblp-extract"), s"known jobs not listed in: $why")
+    assert(rc.copy(reducers = Map("dblp-extrct" -> 4)).problems.nonEmpty)
+    val known =
+      Vector("dblp-extract", "source-normalize", "identifier-join", "blocking", "team-pair")
+    val all = rc.copy(reducers = known.map(_ -> 4).toMap)
+    assertEquals(all.problems, Vector.empty)
+    assertEquals(RunConfig.fromProperties(all.toProperties), Right(all))
+  }
+
+  test("P11-R1-06: several bad reducer keys are all named, in a stable order") {
+    val props =
+      rc.toProperties.updated("reducers.team-pair", "x").updated("reducers.blocking", "0")
+    val why = refusal(props)
+    val (b, t) = (why.indexOf("'reducers.blocking'"), why.indexOf("'reducers.team-pair'"))
+    assert(b >= 0 && t > b, why)
+    assertEquals(refusal(props), why)
+  }
+
+  test("P11-R1-06: the known reducer job names are exactly the pipeline's jobs") {
+    assertEquals(RunConfig.JobNames.toSet, PipelineDriver.RuleVersions.keySet)
+    assertEquals(RunConfig.JobNames, RunConfig.JobNames.sorted)
+    assertEquals(RunConfig.MaxReducers, 10000)
+    val bad = rc.copy(reducers = Map("dblp-extract" -> 0))
+    assert(PipelineDriver.run(new Configuration(), bad, HadoopExecutor).isLeft)
+  }
+
   test("an existing output directory is refused, not overwritten") {
     val dir = TestSupport.tempDir("fresh")
     val conf = new Configuration(false)

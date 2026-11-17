@@ -1,0 +1,57 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+22:30:16 WARN Utils: Your hostname, Kims-MacBook-Pro.local resolves to a loopback address: 127.0.0.1; using 10.0.0.91 instead (on interface en0)
+22:30:16 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+22:30:33 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+Test run [36morg.scholarchain.spark.RepairR2Spec[0m started
+[32morg.scholarchain.spark.RepairR2Spec[0m: finished [90m33.521s[0m
+Test run [36morg.scholarchain.spark.RepairR2Spec[0m finished: 0 failed, 0 ignored, 8 total [90m33.526s[0m
+Test run [36morg.scholarchain.spark.LoaderEdgesSpec[0m started
+[32morg.scholarchain.spark.LoaderEdgesSpec[0m: finished [90m2.802s[0m
+Test run [36morg.scholarchain.spark.LoaderEdgesSpec[0m finished: 0 failed, 0 ignored, 12 total [90m2.802s[0m
+Test run [36morg.scholarchain.spark.AnalyticsFixturesSpec[0m started
+[32morg.scholarchain.spark.AnalyticsFixturesSpec[0m: finished [90m21.756s[0m
+Test run [36morg.scholarchain.spark.AnalyticsFixturesSpec[0m finished: 0 failed, 0 ignored, 9 total [90m21.756s[0m
+Test run [36morg.scholarchain.spark.RepairR11Spec[0m started
+[32morg.scholarchain.spark.RepairR11Spec[0m: finished [90m18.736s[0m
+Test run [36morg.scholarchain.spark.RepairR11Spec[0m finished: 0 failed, 0 ignored, 3 total [90m18.736s[0m
+Test run [36morg.scholarchain.spark.ExportSpec[0m started
+[32morg.scholarchain.spark.ExportSpec[0m: finished [90m34.121s[0m
+Test run [36morg.scholarchain.spark.ExportSpec[0m finished: 0 failed, 0 ignored, 6 total [90m34.121s[0m
+Test run [36morg.scholarchain.spark.GraphFixturesSpec[0m started
+[32morg.scholarchain.spark.GraphFixturesSpec[0m: finished [90m10.086s[0m
+Test run [36morg.scholarchain.spark.GraphFixturesSpec[0m finished: 0 failed, 0 ignored, 15 total [90m10.086s[0m
+Test run [36morg.scholarchain.spark.RealMinimizedSpec[0m started
+[32morg.scholarchain.spark.RealMinimizedSpec[0m: finished [90m0.663s[0m
+Test run [36morg.scholarchain.spark.RealMinimizedSpec[0m finished: 0 failed, 0 ignored, 5 total [90m0.663s[0m
+Test run [36morg.scholarchain.spark.RepairP11R09Spec[0m started
+[32morg.scholarchain.spark.RepairP11R09Spec[0m: finished [90m31.915s[0m
+Test run [36morg.scholarchain.spark.RepairP11R09Spec[0m finished: 0 failed, 0 ignored, 5 total [90m31.915s[0m
+Test run [36morg.scholarchain.spark.RepairR3Spec[0m started
+[32morg.scholarchain.spark.RepairR3Spec[0m: finished [90m89.468s[0m
+Test run [36morg.scholarchain.spark.RepairR3Spec[0m finished: 0 failed, 0 ignored, 11 total [90m89.468s[0m
+Test run [36morg.scholarchain.spark.LoaderExportSpec[0m started
+[32morg.scholarchain.spark.LoaderExportSpec[0m: finished [90m21.034s[0m
+Test run [36morg.scholarchain.spark.LoaderExportSpec[0m finished: 0 failed, 0 ignored, 9 total [90m21.034s[0m
+Test run [36morg.scholarchain.spark.RepairR8Spec[0m started
+[32morg.scholarchain.spark.RepairR8Spec[0m: finished [90m10.945s[0m
+Test run [36morg.scholarchain.spark.RepairR8Spec[0m finished: 0 failed, 0 ignored, 5 total [90m10.945s[0m
+Test run [36morg.scholarchain.spark.InputsSpec[0m started
+[32morg.scholarchain.spark.InputsSpec[0m: finished [90m0.07s[0m
+Test run [36morg.scholarchain.spark.InputsSpec[0m finished: 0 failed, 0 ignored, 5 total [90m0.07s[0m
+[info] Passed: Total 93, Failed 0, Errors 0, Passed 93
+[success] Total time: 276 s (0:04:36.0), completed Nov 15, 2026, 10:34:51 PM
+[info] scalafmt: Checking 3 Scala sources (/Users/ktran/Downloads/cs441/ScholarChain/modules/spark)...
+[info] scalafmt: Checking 1 Scala sources (/Users/ktran/Downloads/cs441/ScholarChain/modules/spark)...
+[warn] scalafmt: /Users/ktran/Downloads/cs441/ScholarChain/modules/spark/src/test/scala/org/scholarchain/spark/RepairP11R09Spec.scala isn't formatted properly!
+[warn] scalafmt: /Users/ktran/Downloads/cs441/ScholarChain/modules/spark/src/main/scala/org/scholarchain/spark/RunOutputs.scala isn't formatted properly!
+[warn] scalafmt: /Users/ktran/Downloads/cs441/ScholarChain/modules/spark/src/main/scala/org/scholarchain/spark/Export.scala isn't formatted properly!
+[error] scalafmt: 1 files must be formatted (/Users/ktran/Downloads/cs441/ScholarChain/modules/spark)
+[error] scalafmt: 2 files must be formatted (/Users/ktran/Downloads/cs441/ScholarChain/modules/spark)
+[error] (sparkAnalytics / Test / scalafmtCheck) scalafmt: 1 files must be formatted (/Users/ktran/Downloads/cs441/ScholarChain/modules/spark)
+[error] (sparkAnalytics / Compile / scalafmtCheck) scalafmt: 2 files must be formatted (/Users/ktran/Downloads/cs441/ScholarChain/modules/spark)
+[error] Total time: 1 s, completed Nov 15, 2026, 10:34:52 PM
+GATE_EXIT=1

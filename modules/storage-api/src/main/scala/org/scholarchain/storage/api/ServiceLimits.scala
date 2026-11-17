@@ -91,6 +91,13 @@ object ServiceLimits {
   /** Load jobs that may wait in the queue with `queueRequest` TRUE. */
   val NeptuneQueuedLoads: Int = 64
 
+  /** Largest `limit` of one `GET /loader` load-ID listing: 1 to 100, default 100 (Neptune loader
+    * Get-Status API, load-api-reference-status-requests.html). P11-REPAIR-06: NOT captured through
+    * the aws-docs MCP server like the values above (the storage agent has no MCP grant); verify it
+    * before the live adapter is written.
+    */
+  val NeptuneLoadListMax: Int = 100
+
   // ---- S3 ---------------------------------------------------------------------------------------
 
   /** Longest S3 object key in UTF-8 bytes (S3 object key naming guidelines). */

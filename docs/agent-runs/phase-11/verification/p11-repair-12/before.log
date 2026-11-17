@@ -1,0 +1,280 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/spark/target/scala-3.3.9/test-classes ...
+[info] done compiling
+00:30:01 WARN Utils: Your hostname, Kims-MacBook-Pro.local resolves to a loopback address: 127.0.0.1; using 10.0.0.91 instead (on interface en0)
+00:30:01 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+Test run [36morg.scholarchain.spark.RepairP11R12Spec[0m started
+[91m==> X [0m[91morg.scholarchain.spark.RepairP11R12Spec[0m.[91mC: a flagged merge stays LINKED and merged, and carries its REJECTED pair decision IDs[0m [90m4.12s[0m munit.ComparisonFailException: modules/spark/src/test/scala/org/scholarchain/spark/RepairP11R12Spec.scala:134
+133:    assertEquals(a.mentionIds.size, 2)
+[7m134:    assertEquals(a.rejectedPairDecisionIds, Some(Vector(rejected)))[0m
+135:    assert(a.isFlaggedMerge && a.isUncertain && a.mergeUncertaintyAssessed)
+values are not the same
+[1m=> Obtained[0m
+None
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Some([0m
+[91m-  value = Vector([0m
+[91m-    "rd-v1:c94abe3fd8e25f51de08ef2884d32ed1"[0m
+[91m-  )[0m
+[91m-)[0m
+[92m+None[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.spark.RepairP11R12Spec.$init$$$anonfun$1[0m[1m([0m[1mRepairP11R12Spec.scala[0m:[1m134[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.spark.RepairP11R12Spec[0m.[91mD: flagged LINKED coauthors count as uncertain; the shares use the v2 formula[0m [90m2.375s[0m munit.ComparisonFailException: modules/spark/src/test/scala/org/scholarchain/spark/RepairP11R12Spec.scala:209
+208:      )
+[7m209:    )[0m
+210:    assert(u("A").researcherIsUncertain && !u("B").researcherIsUncertain)
+values are not the same
+[1m=> Obtained[0m
+Map(
+  "B" -> Tuple8(
+    _1 = 2,
+    _2 = 2,
+    _3 = 0,
+    _4 = None,
+    _5 = None,
+    _6 = None,
+    _7 = Some(
+      value = 0.0
+    ),
+    _8 = Some(
+      value = 0.0
+    )
+  ),
+  "s:Z@w2" -> Tuple8(
+    _1 = 1,
+    _2 = 1,
+    _3 = 0,
+    _4 = None,
+    _5 = None,
+    _6 = None,
+    _7 = Some(
+      value = 0.0
+    ),
+    _8 = Some(
+      value = 0.0
+    )
+  ),
+  "A" -> Tuple8(
+    _1 = 2,
+    _2 = 2,
+    _3 = 1,
+    _4 = None,
+    _5 = None,
+    _6 = None,
+    _7 = Some(
+      value = 0.5
+    ),
+    _8 = Some(
+      value = 0.5
+    )
+  ),
+  "C" -> Tuple8(
+    _1 = 1,
+    _2 = 1,
+    _3 = 0,
+    _4 = None,
+    _5 = None,
+    _6 = None,
+    _7 = Some(
+      value = 0.0
+    ),
+    _8 = Some(
+      value = 0.0
+    )
+  )
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+ Map(
+[91m-  "A" -> Tuple8([0m
+[92m+  "B" -> Tuple8([0m
+     _1 = 2,
+     _2 = 2,
+[91m-    _3 = 1,[0m
+[91m-    _4 = Some([0m
+[91m-      value = true[0m
+[92m+    _3 = 0,[0m
+[92m+    _4 = None,[0m
+[92m+    _5 = None,[0m
+[92m+    _6 = None,[0m
+[92m+    _7 = Some([0m
+[92m+      value = 0.0[0m
+     ),
+[91m-    _5 = Some([0m
+[91m-      value = 0[0m
+[91m-    ),[0m
+[91m-    _6 = Some([0m
+[91m-      value = 0[0m
+[91m-    ),[0m
+[92m+    _8 = Some([0m
+[92m+      value = 0.0[0m
+[92m+    )[0m
+[92m+  ),[0m
+[92m+  "s:Z@w2" -> Tuple8([0m
+[92m+    _1 = 1,[0m
+[92m+    _2 = 1,[0m
+[92m+    _3 = 0,[0m
+[92m+    _4 = None,[0m
+[92m+    _5 = None,[0m
+[92m+    _6 = None,[0m
+     _7 = Some(
+[91m-      value = 0.5[0m
+[92m+      value = 0.0[0m
+     ),
+     _8 = Some(
+[91m-      value = 0.5[0m
+[92m+      value = 0.0[0m
+     )
+   ),
+[91m-  "B" -> Tuple8([0m
+[92m+  "A" -> Tuple8([0m
+     _1 = 2,
+     _2 = 2,
+[91m-    _3 = 0,[0m
+[91m-    _4 = Some([0m
+[91m-      value = false[0m
+[91m-    ),[0m
+[91m-    _5 = Some([0m
+[91m-      value = 1[0m
+[91m-    ),[0m
+[91m-    _6 = Some([0m
+[91m-      value = 1[0m
+[91m-    ),[0m
+[92m+    _3 = 1,[0m
+[92m+    _4 = None,[0m
+[92m+    _5 = None,[0m
+[92m+    _6 = None,[0m
+     _7 = Some(
+     _3 = 0,
+[91m-    _4 = Some([0m
+[91m-      value = false[0m
+[91m-    ),[0m
+[91m-    _5 = Some([0m
+[91m-      value = 0[0m
+[91m-    ),[0m
+[91m-    _6 = Some([0m
+[91m-      value = 0[0m
+[91m-    ),[0m
+[92m+    _4 = None,[0m
+[92m+    _5 = None,[0m
+[92m+    _6 = None,[0m
+     _7 = Some(
+     )
+[91m-  ),[0m
+[91m-  "s:Z@w2" -> Tuple8([0m
+[91m-    _1 = 1,[0m
+[91m-    _2 = 1,[0m
+[91m-    _3 = 0,[0m
+[91m-    _4 = Some([0m
+[91m-      value = false[0m
+[91m-    ),[0m
+[91m-    _5 = Some([0m
+[91m-      value = 1[0m
+[91m-    ),[0m
+[91m-    _6 = Some([0m
+[91m-      value = 1[0m
+[91m-    ),[0m
+[91m-    _7 = Some([0m
+[91m-      value = 1.0[0m
+[91m-    ),[0m
+[91m-    _8 = Some([0m
+[91m-      value = 1.0[0m
+[91m-    )[0m
+   )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.spark.RepairP11R12Spec.$init$$$anonfun$3[0m[1m([0m[1mRepairP11R12Spec.scala[0m:[1m209[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.spark.RepairP11R12Spec[0m.[91mE: counters, disclosure 3, the researcher-profile/1 text and the known limitation[0m [90m2.273s[0m munit.ComparisonFailException: modules/spark/src/test/scala/org/scholarchain/spark/RepairP11R12Spec.scala:255
+254:      )
+[7m255:    )[0m
+256:    val d3 = RunOutputs.inheritedUncertainty(e)
+values are not the same
+[1m=> Obtained[0m
+Vector(
+  Tuple2(
+    _1 = "positions/LINKED",
+    _2 = 5
+  ),
+  Tuple2(
+    _1 = "positions/LINKED/CLUSTER_CONTAINS_REJECTED_PAIR",
+    _2 = 0
+  ),
+  Tuple2(
+    _1 = "positions/LINKED/mergeUncertaintyNotAssessed",
+    _2 = 0
+  ),
+  Tuple2(
+    _1 = "positions/UNLINKED",
+    _2 = 1
+  ),
+  Tuple2(
+    _1 = "nodes/LINKED",
+    _2 = 3
+  ),
+  Tuple2(
+    _1 = "nodes/LINKED/CLUSTER_CONTAINS_REJECTED_PAIR",
+    _2 = 0
+  ),
+  Tuple2(
+    _1 = "nodes/LINKED/mergeUncertaintyNotAssessed",
+    _2 = 0
+  )
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+     _1 = "positions/LINKED/CLUSTER_CONTAINS_REJECTED_PAIR",
+[91m-    _2 = 2[0m
+[92m+    _2 = 0[0m
+   ),
+     _1 = "nodes/LINKED/CLUSTER_CONTAINS_REJECTED_PAIR",
+[91m-    _2 = 1[0m
+[92m+    _2 = 0[0m
+   ),
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.spark.RepairP11R12Spec.$init$$$anonfun$4[0m[1m([0m[1mRepairP11R12Spec.scala[0m:[1m255[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.spark.RepairP11R12Spec[0m.[91mv1 links: LINKED nodes are not assessed (None) and every number is the v1-era value[0m [90m2.256s[0m munit.ComparisonFailException: modules/spark/src/test/scala/org/scholarchain/spark/RepairP11R12Spec.scala:310
+309:    assertEquals(l.counterValue(Job1, s"positions/LINKED/$Flag"), 0L)
+[7m310:    assertEquals(l.counterValue(Job1, "positions/LINKED/mergeUncertaintyNotAssessed"), 5L)[0m
+311:    assertEquals(l.counterValue(Job1, "nodes/LINKED/mergeUncertaintyNotAssessed"), 3L)
+values are not the same
+[1m=> Obtained[0m
+0
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-5[0m
+[92m+0[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.spark.RepairP11R12Spec.$init$$$anonfun$5[0m[1m([0m[1mRepairP11R12Spec.scala[0m:[1m310[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.spark.RepairP11R12Spec[0m.[91mv1 links (real-minimized): no LINKED node is assessed, statuses and counts unchanged[0m [90m0.684s[0m munit.ComparisonFailException: modules/spark/src/test/scala/org/scholarchain/spark/RepairP11R12Spec.scala:343
+342:    assert(rs.forall(_.rejectedPairDecisionIds.isEmpty), rs)
+[7m343:    assertEquals(p.ledger.counterValue(Job1, "positions/LINKED/mergeUncertaintyNotAssessed"), 15L)[0m
+344:    assertEquals(p.ledger.counterValue(Job1, s"positions/LINKED/$Flag"), 0L)
+values are not the same
+[1m=> Obtained[0m
+0
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-15[0m
+[92m+0[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.spark.RepairP11R12Spec.$init$$$anonfun$6[0m[1m([0m[1mRepairP11R12Spec.scala[0m:[1m343[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.spark.RepairP11R12Spec[0m.[91mdeterminism: two runs on the flagged fixture give identical resolution and uncertainty[0m [90m1.17s[0m munit.FailException: modules/spark/src/test/scala/org/scholarchain/spark/RepairP11R12Spec.scala:376
+375:    assertEquals(snapshot(), first)
+[7m376:    assert(first._1.exists(_.contains("rejectedPairDecisionIds\":[\"")), first._1)[0m
+377:  }
+Vector(
+  "{\"researcherId\":\"openalex:A065000000000\",\"status\":\"LINKED\",\"mentionIds\":[\"am-v1:45cdab4b7aea7b2f3ba3960c34134340\",\"am-v1:6732affe7bb7e1437b92ec96cb4d6221\"],\"canonicalLinkIds\":[\"cl-v1:6127ce2821afdfbff4627e64b5f9f1c6\",\"cl-v1:b46da5fd46ddd923d52ce1d9f1336999\"],\"decisionIds\":[\"rd-v1:9c465ba685372a879fa4dcb3faf21879\"],\"resolutionPolicyVersion\":\"researcher-identity-policy/2\",\"provenance\":{\"schemaVersion\":\"researcher-resolution-v2\",\"sourceDataset\":\"derived\",\"sourceVersion\":\"snapshot-fixture\",\"sourceRecordId\":\"openalex:A065000000000\",\"inputPath\":\"/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/scholarchain-spark-p11r12-det-18132280039353383591/resolve/run-40ffbe9d70312b2fbec22324fd3eaf5e/links/task=RESEARCHER_IDENTITY/canonical-links.jsonl\",\"ruleVersion\":\"spark-canonical-tables/1\",\"runId\":\"run-ffe704cacc5d70449943bb31b2d16381\",\"outputPath\":null,\"counters\":{\"mentions\":2},\"textHash\":null},\"rejectedPairDecisionIds\":null}",
+  "{\"researcherId\":\"openalex:A066000000000\",\"status\":\"LINKED\",\"mentionIds\":[\"am-v1:0bd63ee166d47de5fa1df41a6b5b4156\",\"am-v1:5e5a0a21824ca6ea69c693e1cd9fe96a\"],\"canonicalLinkIds\":[\"cl-v1:73bf34341d69c19785de5660f23f56ca\",\"cl-v1:bdb911642006e845c4871ee59a86a995\"],\"decisionIds\":[\"rd-v1:550cee1174ad167ea7aa6b739677f728\"],\"resolutionPolicyVersion\":\"researcher-identity-policy/2\",\"provenance\":{\"schemaVersion\":\"researcher-resolution-v2\",\"sourceDataset\":\"derived\",\"sourceVersion\":\"snapshot-fixture\",\"sourceRecordId\":\"openalex:A066000000000\",\"inputPath\":\"/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/scholarchain-spark-p11r12-det-18132280039353383591/resolve/run-40ffbe9d70312b2fbec22324fd3eaf5e/links/task=RESEARCHER_IDENTITY/canonical-links.jsonl\",\"ruleVersion\":\"spark-canonical-tables/1\",\"runId\":\"run-ffe704cacc5d70449943bb31b2d16381\",\"outputPath\":null,\"counters\":{\"mentions\":2},\"textHash\":null},\"rejectedPairDecisionIds\":null}",
+  "{\"researcherId\":\"openalex:A067000000000\",\"status\":\"LINKED\",\"mentionIds\":[\"am-v1:d192fdd5ced9028669a41481d58108e5\"],\"canonicalLinkIds\":[\"cl-v1:335e2be492a892f2c6c6eda565edb21f\"],\"decisionIds\":[\"rd-v1:d4e9688154ba5e53367138839a752cbb\"],\"resolutionPolicyVersion\":\"researcher-identity-policy/2\",\"provenance\":{\"schemaVersion\":\"researcher-resolution-v2\",\"sourceDataset\":\"derived\",\"sourceVersion\":\"snapshot-fixture\",\"sourceRecordId\":\"openalex:A067000000000\",\"inputPath\":\"/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/scholarchain-spark-p11r12-det-18132280039353383591/resolve/run-40ffbe9d70312b2fbec22324fd3eaf5e/links/task=RESEARCHER_IDENTITY/canonical-links.jsonl\",\"ruleVersion\":\"spark-canonical-tables/1\",\"runId\":\"run-ffe704cacc5d70449943bb31b2d16381\",\"outputPath\":null,\"counters\":{\"mentions\":1},\"textHash\":null},\"rejectedPairDecisionIds\":null}",
+  "{\"researcherId\":\"scid-v1:e5f7def47e43019605b38535dd2ee9d2\",\"status\":\"UNLINKED\",\"mentionIds\":[\"am-v1:8220d4ad3f156ef5129fa8b54e47f780\"],\"canonicalLinkIds\":[\"cl-v1:df238058b9dc9f19af8778af04570b46\"],\"decisionIds\":[\"rd-v1:c94abe3fd8e25f51de08ef2884d32ed1\"],\"resolutionPolicyVersion\":\"researcher-identity-policy/2\",\"provenance\":{\"schemaVersion\":\"researcher-resolution-v2\",\"sourceDataset\":\"derived\",\"sourceVersion\":\"snapshot-fixture\",\"sourceRecordId\":\"scid-v1:e5f7def47e43019605b38535dd2ee9d2\",\"inputPath\":\"/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/scholarchain-spark-p11r12-det-18132280039353383591/resolve/run-40ffbe9d70312b2fbec22324fd3eaf5e/links/task=RESEARCHER_IDENTITY/canonical-links.jsonl\",\"ruleVersion\":\"spark-canonical-tables/1\",\"runId\":\"run-ffe704cacc5d70449943bb31b2d16381\",\"outputPath\":null,\"counters\":{\"mentions\":1},\"textHash\":null},\"rejectedPairDecisionIds\":null}"
+)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.spark.RepairP11R12Spec.$init$$$anonfun$7[0m[1m([0m[1mRepairP11R12Spec.scala[0m:[1m376[0m[1m)[0m
+[32morg.scholarchain.spark.RepairP11R12Spec[0m: finished [90m14.211s[0m
+Test run [36morg.scholarchain.spark.RepairP11R12Spec[0m finished: [91m6 failed[0m, 0 ignored, 7 total [90m14.215s[0m
+[error] Failed: Total 7, Failed 6, Errors 0, Passed 1
+[error] Failed tests:
+[error] 	org.scholarchain.spark.RepairP11R12Spec
+[error] (sparkAnalytics / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 17 s, completed Nov 16, 2026, 12:30:15 AM
+EXIT=1

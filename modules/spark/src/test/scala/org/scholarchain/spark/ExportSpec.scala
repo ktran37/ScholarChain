@@ -212,8 +212,9 @@ class ExportSpec extends SparkSuite {
     assertEquals(manifest.invariantFailures, Vector.empty[InvariantFailure])
     assertEquals(
       manifest.invariantsChecked.size,
-      25 + 29 + 3 + 6 + 3 + 3 * 10 + 1 + 12
-    ) // 24 from jobs 1 to 9, 1 from job 10, 1 round trip per Phase 6 Parquet table (29), 1 per
+      26 + 29 + 3 + 6 + 3 + 3 * 10 + 1 + 12
+    ) // 25 from jobs 1 to 9 (P11-REPAIR-12: job 1 "non-LINKED node carries no merge
+    // assessment"), 1 from job 10, 1 round trip per Phase 6 Parquet table (29), 1 per
     // pass-through table (3); P7-WO-02: 6 from job 12 (3, plus repair 02 step B: HAS_TOPIC on the
     // representative work, join basis recorded, MENTION_MAPPING cross-check), 1 round trip per new
     // Parquet table (3), 3 per Neptune CSV layout (10), 1 COAUTHORED_WITH support check, 1 per

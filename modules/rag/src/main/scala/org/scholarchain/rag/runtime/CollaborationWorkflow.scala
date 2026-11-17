@@ -6,9 +6,9 @@ import scala.collection.mutable
 import scala.util.control.NonFatal
 
 import org.scholarchain.core.*
-import org.scholarchain.rag.context.SemanticContext
+import org.scholarchain.rag.context.{SemanticContext, SemanticDocuments, SemanticFailure}
 import org.scholarchain.rag.llm.*
-import org.scholarchain.rag.safety.{SafeText, UntrustedText}
+import org.scholarchain.rag.safety.{PortFaults, SafeText, UntrustedText}
 import org.scholarchain.storage.api.*
 
 /** The storageApi ports and the language model the workflow runs on. Tests and local runs pass
@@ -31,19 +31,36 @@ final case class GraphRetrievalReport(
     storeFaults: Vector[String]
 )
 
-/** Semantic retrieval, reported apart from graph retrieval. */
+/** Semantic retrieval, reported apart from graph retrieval.
+  *
+  * @param failure
+  *   the fixed text of `failureKind` (never a port error's text, Phase 11 repair 16)
+  * @param failureKind
+  *   why there is no semantic context, as a typed code (`rag-port-failure/1`)
+  */
 final case class SemanticRetrievalReport(
     indexes: Vector[String],
     hits: Int,
     omittedHits: Int,
     rejected: Vector[String],
     evidenceIds: Vector[String],
-    failure: Option[String]
+    failure: Option[String],
+    failureKind: Option[SemanticFailure] = None
 )
 
 /** Everything one question produced. `response` always passes `Contracts.write`; an abstention is a
   * response whose summary starts with `ABSTAINED:` and whose claims state only what is verified
   * (for example the candidates of an ambiguous name).
+  *
+  * @param modelFailure
+  *   the typed signal that the question abstained because a language model call failed (Phase 11
+  *   repair 01, P11-R1-01): `Some(code)` exactly when the planner or the synthesis call ended
+  *   without usable output, `None` for every other outcome (an answer, and every evidence,
+  *   identity, coverage, budget or verification abstention). The abstention reason is then
+  *   `planner: model failure <CODE>: <fixed text>` or `synthesis: model failure <CODE>: <fixed
+  *   text>` (`ModelFailure.reason`); the code is also the failing attempt's only `violations` entry
+  *   in the audit. `code.retryable` is true for `MODEL_TRANSIENT` only. No provider text is in any
+  *   of them.
   */
 final case class RagOutcome(
     queryId: String,
@@ -59,10 +76,11 @@ final case class RagOutcome(
     audit: QueryAudit,
     auditStored: Either[String, Unit],
     graphRetrieval: GraphRetrievalReport,
-    semanticRetrieval: SemanticRetrievalReport
+    semanticRetrieval: SemanticRetrievalReport,
+    modelFailure: Option[ModelFailure] = None
 )
 
-/** The end-to-end entry point of the Phase 9 runtime (`rag-workflow/10`): question to
+/** The end-to-end entry point of the Phase 9 runtime (`rag-workflow/11`): question to
   * `AnswerResponse` plus audit record, through the ten stages:
   *
   * {{{
@@ -200,9 +218,10 @@ final class CollaborationWorkflow(
     private var active: Option[ActiveRun] = None
     private var plan: Option[QueryPlan] = None
     private var plannerFailure: Option[String] = None
+    private var modelFailure: Option[ModelFailure] = None
     private var resolutions = Vector.empty[NameResolution]
     private var semantic: Option[SemanticContext] = None
-    private var semanticFailure: Option[String] = None
+    private var semanticFailure: Option[SemanticFailure] = None
     private var semanticIndexes = Vector.empty[String]
 
     private def stage[A](name: String)(body: => A): A = {
@@ -260,9 +279,10 @@ final class CollaborationWorkflow(
       }
       val run = active.get
       val planned = stage("planner") {
-        val (p, rec) = QueryPlanner.plan(queryId, req, ports.model, settings, provenance)
-        rec.foreach(calls += _)
-        p
+        val r = QueryPlanner.run(queryId, req, ports.model, settings, provenance)
+        r.record.foreach(calls += _)
+        modelFailure = r.modelFailure
+        r.plan
       }
       val pq = planned match {
         case Left(why) =>
@@ -491,9 +511,10 @@ final class CollaborationWorkflow(
           run,
           settings
         ) match {
-          case Left(why) =>
-            semanticFailure = Some(why);
-            gaps += GapNote(s"No semantic context: $why.", Vector(GapSource.Stage("semantic")))
+          // a fixed code and text only, never a port error's text (rag-port-failure/1, repair 16)
+          case Left(f) =>
+            semanticFailure = Some(f);
+            gaps += GapNote(s"No semantic context: ${f.text}.", Vector(GapSource.Stage("semantic")))
           case Right(c) => semantic = Some(c)
         }
       }
@@ -549,6 +570,7 @@ final class CollaborationWorkflow(
       val drafts = stage("synthesis")(AnswerSynthesis.run(input, ports.model, settings)) match {
         case Left(f) =>
           calls += f.record
+          modelFailure = Some(f.code)
           return finish(abstain(s"synthesis: ${f.reason}"), Some(bundle), Vector.empty)
         case Right((out, rec)) => calls += rec; out.claims
       }
@@ -786,6 +808,34 @@ final class CollaborationWorkflow(
           if (callsV.exists(_.modelId == LocalLanguageModel.ModelId))
             Vector(RagVersions.LocalPlannerRules, RagVersions.LocalSynthesisRules)
           else Vector.empty
+        ) ++ (
+          // the fixed failure codes and texts, whenever a model call had an attempt that was not
+          // VALID or failed before any attempt (Phase 11 repair 01, P11-R1-01 and -02)
+          if (callsV.exists(c => !c.succeeded || c.attempts.exists(_.outcome != "VALID")))
+            Vector(ModelFailure.RuleVersion)
+          else Vector.empty
+        ) ++ (
+          // the fixed port-failure texts, whenever a port call failed and one was stated (Phase 11
+          // repair 16): a semantic failure other than "not configured", a refused or failed graph
+          // call, a failed key-value read, or a failed evidence-bundle write; since repair 18
+          // (P11-R2-03) also a bounded graph call that timed out, was refused as saturated, threw
+          // or was interrupted (`<template>: <GraphCallFailure>: <detail>`), and a semantic hit
+          // rejected with a fixed object-store text (`SemanticDocuments.StorageFaultTexts`)
+          if (
+            semanticFailure.exists(_ != SemanticFailure.NOT_CONFIGURED) ||
+            graphCalls.exists(c =>
+              c.outcome == "STORE_ERROR" || c.outcome == "QUERY_REFUSED" ||
+                c.outcome == "TIMEOUT_OR_FAILURE"
+            ) ||
+            semantic.exists(
+              _.rejected.exists(r =>
+                r.reason == "DOCUMENT_UNAVAILABLE" &&
+                  SemanticDocuments.StorageFaultTexts.contains(r.detail)
+              )
+            ) ||
+            store.portFailures > 0 || bundleWrite.isLeft
+          ) Vector(PortFaults.RuleVersion)
+          else Vector.empty
         ),
         callsV,
         callsV.map(_.inputTokens).sum,
@@ -844,8 +894,10 @@ final class CollaborationWorkflow(
           semantic.map(_.omittedHits).getOrElse(0),
           semantic.toVector.flatMap(_.rejected.map(_.reason)),
           bundle.toVector.flatMap(_.semanticContext.map(_.evidenceId)),
+          semanticFailure.map(_.text),
           semanticFailure
-        )
+        ),
+        modelFailure.filter(_ => abstention.isDefined)
       )
     }
   }
@@ -888,10 +940,12 @@ object AnswerAssembler {
   val TieNote: String =
     "Ties: researchers with equal stored values are listed in researcher ID order; that order is not a ranking among them."
 
-  /** Stated when a kept ranking claim lists a researcher whose identity is not resolved (P9-F17).
+  /** Stated when a kept ranking claim lists a researcher whose identity is not resolved (P9-F17);
+    * from `rag-workflow/11` (Phase 11 repair 13) it also names a flagged merge, which is marked the
+    * same way.
     */
   val UnresolvedNote: String =
-    "Researchers marked (identity unresolved) have no resolved canonical identity under the active run; their stored values may belong to a record that is split from, or merged with, another person's."
+    "Researchers marked (identity unresolved) have no resolved canonical identity under the active run, or one that is a flagged merge (records merged across a pair the entity resolver rejected; the cited evidence lists the rejected decisions); their stored values may belong to a record that is split from, or merged with, another person's."
 
   def claim(v: VerifiedClaim, run: ActiveRun, prov: Provenance): AnswerClaim = {
     val uncertainty = v.status match {
@@ -927,8 +981,13 @@ object AnswerAssembler {
             s"${ClaimRender.written(Some(c.displayName), c.researcherId)} (${c.researcherId})"
           )
           .mkString(", ")
+    // a flagged merge states its reason and rejected decisions after its status (rag-workflow/11)
+    val merge =
+      if (f.mergeUncertainty != null && f.mergeUncertainty.flagged)
+        s", flagged merge ${MergeUncertainty.describe(f.mergeUncertainty)}"
+      else ""
     UntrustedText.clean(
-      s"${ClaimRender.written(Some(f.displayName), f.researcherId)} (${f.researcherId}; match ${f.matchKind}; resolution ${f.resolutionStatus}; $aff; $co)",
+      s"${ClaimRender.written(Some(f.displayName), f.researcherId)} (${f.researcherId}; match ${f.matchKind}; resolution ${f.resolutionStatus}$merge; $aff; $co)",
       600
     )
   }

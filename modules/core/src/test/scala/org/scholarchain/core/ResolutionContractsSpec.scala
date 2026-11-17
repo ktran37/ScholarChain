@@ -793,7 +793,7 @@ class ResolutionContractsSpec extends FunSuite with TestSupport {
 
   test("schema versions: new contracts are registered, unique, and `all` is unchanged") {
     assertEquals(SchemaVersions.ResolutionDecision.current, "resolution-decision-v1")
-    assertEquals(SchemaVersions.CanonicalLink.current, "canonical-link-v1")
+    assertEquals(SchemaVersions.CanonicalLink.current, "canonical-link-v2")
     assert(!SchemaVersions.all.exists(s => SchemaVersions.resolution.contains(s)))
     val currents = SchemaVersions.allKnown.map(_.current)
     assertEquals(currents.distinct.size, currents.size)

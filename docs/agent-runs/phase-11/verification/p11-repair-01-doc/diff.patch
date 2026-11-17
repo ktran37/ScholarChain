@@ -1,0 +1,162 @@
+diff --git a/docs/embeddings.md b/docs/embeddings.md
+index 4f69c81..1e4fc01 100644
+--- a/docs/embeddings.md
++++ b/docs/embeddings.md
+@@ -66,7 +66,7 @@ sections 7, 9 and 13.
+ 7. Cost and object counts
+ 8. Embedding templates
+ 9. Number policy
+-10. Chunking policy `chunking-v1`
++10. Chunking policy `chunking-v2`
+ 11. Embedding model registry and versioning
+ 12. Semantic-context format for the synthesis agent (`rag-semantic-context-v1`)
+ 13. Retrieval smoke tests (in-memory fakes, local embedder; not Titan)
+@@ -112,12 +112,17 @@ sections 7, 9 and 13.
+ | [v04] | `agent-runs/phase-08/verification/p8-repair-04/sbt-check.log` | **Gate run of record**: `sbt -batch check` on the current tree, `SBT_CHECK_EXIT=0` (line 1556) |
+ | [rv1] | `agent-runs/phase-08/reviews/round-01-p8-wo-05-code-reviewer.md` | P8-WO-05 review round 1 (code and build): APPROVE; findings 1 to 10 (LOW or INFO) are conditions; README gate table (item 7) |
+ | [rv2] | `agent-runs/phase-08/reviews/round-02-p8-wo-05-docs-code-reviewer.md` | P8-WO-05 review round 2 (docs): CHANGES REQUIRED, 11 findings, applied in this revision |
++| [rv11] | `agent-runs/phase-11/reviews/round-01-p11-wo-03-code-reviewer.md` | Phase 11 code review round 1: finding P11-R1-04 (MINOR, rag-engineer), `Chunker.normalize` keeps Unicode separators |
++| [rp11] | `agent-runs/phase-11/agent-reports/p11-repair-01-rag-engineer-report.md` | rag repair P11-REPAIR-01: finding 4 (`chunking-v2`, `chunking-v1` retired), tests added, assumptions, risks |
++| [fb11] | `agent-runs/phase-11/verification/p11-repair-01/before.log` | P11-REPAIR-01 fail-before: the P11-R1-04 test fails (line 94); "Failed: Total 5, Failed 4" (line 111) |
++| [gate11] | `agent-runs/phase-11/verification/p11-repair-01/gate.log` | P11-REPAIR-01 repair gate: rag "Passed: Total 279, Failed 0" (line 189) |
+ | [limits] | `agent-runs/phase-07/verification/p7-wo-00-service-limits.md` | AWS service limits with URLs (Phase 7) |
+ | [storage] | [`storage.md`](storage.md) | Storage design, Phase 7 and Phase 8 |
+ | [ga] | [`graph-analytics.md`](graph-analytics.md) | Spark job 10 semantic summaries (Phase 6) |
+ 
+ Code cited (read, not run, by `documentation-engineer`; uncommitted working tree, re-read on 2026-11-13 after
+-repairs 02 to 04, so line numbers are those of that tree).
++repairs 02 to 04, so line numbers are those of that tree). Exception: [chunk] was re-read on 2026-11-15, after
++Phase 11 repair 01 (uncommitted), and its line numbers are those of that tree.
+ 
+ Storage side:
+ 
+@@ -775,15 +780,27 @@ Tests (rag, all passing in [v02] and again in the gate run [v04]):
+ - **Mutation 1.** The excerpt was taken from Spark's `renderedText`. Two `SemanticContextSpec` tests failed, as
+   intended ("Failed: Total 9, Failed 2", [mut1] line 29; [r02] COMMANDS RUN). The mutation was reverted.
+ 
+-## 10. Chunking policy `chunking-v1`
++## 10. Chunking policy `chunking-v2`
+ 
+ Purpose: permitted abstracts or other longer text ([chunk] `Chunker` comment; [r02] VALIDATION RESULTS). The
+ current data has no abstracts: `WorkRecord.abstractTextRef` is empty in the Phase 7 sample, so the policy is
+-tested on fixtures only ([chunk] lines 134 to 135; [chunkspec]).
++tested on fixtures only ([chunk] lines 149 to 150; [chunkspec]).
++
++Versions ([chunk] lines 67 to 73; [rp11] finding 4):
++
++- **`chunking-v2` (current).** Phase 11 repair 01 (P11-REPAIR-01) introduced it to fix code-review finding
++  P11-R1-04 ([rv11]). It has the same bounds as `chunking-v1` (table below); only the normalization (step 2)
++  changed. `ChunkingPolicy.Current = V2` is the default policy of `Chunker.chunk` ([chunk] lines 75, 78 and 166).
++- **`chunking-v1` (Phase 8, retired).** Its normalization used the ASCII classes (`[\s\p{Cntrl}]` without
++  `UNICODE_CHARACTER_CLASS`), so U+0085, U+00A0, U+2028, U+2029, U+3000 and the other Unicode spaces stayed in
++  the chunk text, against its documented step 2. The fix changes chunk text, `textHash` and `chunkId` for such
++  input, so it needed a new policy version. `chunking-v1` is retired, not served. No chunk was ever stored under
++  it: no runtime or pipeline code calls `Chunker`, and the Phase 7 sample has no abstracts ([rp11] finding 4 and
++  ASSUMPTIONS 3; section 18.2 replay).
+ 
+ | Parameter | Value | Source |
+ |---|---|---|
+-| Version | `chunking-v1` | [chunk] line 66 |
++| Version | `chunking-v2` | [chunk] line 75 |
+ | Longest chunk | 2,000 characters (UTF-16, normalized text) | same |
+ | Overlap | 200 characters, snapped forward to a word start | same; [chunk] `cut` |
+ | Shortest cut | a boundary closer than 500 characters to the chunk start is ignored (the last chunk may be shorter) | same |
+@@ -793,11 +810,18 @@ Steps ([chunk] `Chunker` comment):
+ 
+ 1. **License first.** Only `EMBEDDING_PERMITTED` text is chunked. `METADATA_ONLY`, `UNKNOWN` or no license record
+    gives `NotPermitted`, and nothing is chunked, stored or embedded.
+-2. **Normalize.** Unicode NFC, then every run of `[\s\p{Cntrl}]` becomes one space, trimmed. Offsets refer to
+-   the normalized text ([chunk] lines 139 to 142). **Open follow-up:** this is the same ASCII-only control rule
+-   that repair 02 fixed in the templates (section 8). NEL, U+2028 and U+2029 would survive in chunk text. No data
+-   path reaches `Chunker` today. Fixing it changes `chunking-v1` output, so it needs a chunking version decision.
+-   rag-engineer recommends a later rag-engineer work order ([rp02] RISKS, BLOCKED-ON OWNER).
++2. **Normalize.** Unicode NFC, then every run of `(?U)[\s\p{Cntrl}]` becomes one space, trimmed. `(?U)` is
++   `UNICODE_CHARACTER_CLASS`: `\s` is Unicode `White_Space` (including U+0085, U+00A0, U+1680, U+2000 to U+200A,
++   U+2028, U+2029, U+202F, U+205F and U+3000) and `\p{Cntrl}` is general category `Cc` (C0, DEL, C1). Format
++   characters such as U+200B are kept. Offsets refer to the normalized text ([chunk] lines 136 to 140 and 154 to
++   158). **Follow-up resolved (Phase 11).** Phase 8 left this step open: `chunking-v1` used the ASCII-only control
++   rule that repair 02 fixed in the templates (section 8), so NEL, U+2028 and U+2029 survived in chunk text, and a
++   fix needed a chunking version decision ([rp02] RISKS, BLOCKED-ON OWNER). P11-REPAIR-01 fixed it as finding
++   P11-R1-04 and made the change `chunking-v2` ([rv11]; [rp11] finding 4). Tests: `P11Repair01Spec` checks 29
++   separator characters, trimming, format characters kept, and chunk text, and `P11Repair01TypedSpec` checks
++   that `chunking-v2` is the default ([rp11] TESTS ADDED). The `P11Repair01Spec` P11-R1-04 test failed before the
++   fix ([fb11] lines 94 and 111). After the fix, rag passed "Total 279, Failed 0" in the repair gate ([gate11]
++   line 189).
+ 3. **Cut.** A chunk ends at the last sentence end (`.`, `!` or `?` followed by a space) within the bound. Failing
+    that, it ends at the last space. Failing that, it ends at `maxChars`, never inside a surrogate pair.
+ 4. **IDs.** `chunkId = StableIds.chunkId(entity, sourceVersion, documentType, ordinal, chunk textHash)`, with the
+@@ -1228,12 +1252,12 @@ Recorded, not failing. None is a Phase 8 defect, and each is owned outside this
+   data observation, not a rag defect. The owner (hadoop-engineer or entity-resolution-engineer) is for the
+   orchestrator to decide ([r02] BLOCKED-ON OWNER).
+ - **One document per summary.** The `DocumentRenderer` port gives one document per summary, so multi-chunk text
+-  from `chunking-v1` cannot flow through the current loader. A multi-document renderer (chunk ID and ordinal per
++  from `chunking-v2` cannot flow through the current loader. A multi-document renderer (chunk ID and ordinal per
+   vector) is a storage-engineer follow-up ([r02] RISKS, BLOCKED-ON OWNER).
+ - **Titan V2 facts not re-verified.** Titan V2 facts beyond the human's choice of 1,024 dimensions and cosine were
+   "from memory and were not re-verified". That covers the 8,192-token input limit and the `normalize` flag ([r02]
+-  ASSUMPTIONS 1). The same unverified facts appear in code comments ([models] lines 47 to 50; [chunk] lines 61 to
+-  64). This document does not repeat them as facts.
++  ASSUMPTIONS 1). The same unverified facts appear in code comments ([models] lines 47 to 50; [chunk] lines 62 to
++  65). This document does not repeat them as facts.
+ - **Only one rag mutation round.** Mutation 1 was caught by 2 tests ([mut1]). Mutation 2, which switched off the
+   text-hash admission check, was denied by the permission classifier and not run. `TEXT_HASH_MISMATCH` has a
+   direct rag test and the adversarial G3d test, but no fail-before run ([r02] TEST RESULTS, RISKS; section 14.1).
+@@ -1243,9 +1267,10 @@ Recorded, not failing. None is a Phase 8 defect, and each is owned outside this
+   and repair 02 added them (section 13.2). The mirror still copies storage's metadata instead of calling the
+   loader, so it can drift again if storage changes `VectorLoad.metadata` ([rp02] ASSUMPTIONS 3). G4g compares
+   the two in every adversarial run.
+-- **Chunking control rule (open follow-up).** `Chunker.normalize` still uses the ASCII-only
+-  `[\s\p{Cntrl}]+` ([chunk] line 139), the rule repair 02 replaced in the templates. No data path reaches it
+-  today, and fixing it needs a `chunking-v1` version decision (section 10; [rp02] RISKS).
++- **Chunking control rule (resolved in Phase 11).** `Chunker.normalize` used the ASCII-only
++  `[\s\p{Cntrl}]+` in `chunking-v1`, the rule repair 02 replaced in the templates ([rp02] RISKS). P11-REPAIR-01
++  changed it to `(?U)[\s\p{Cntrl}]+` ([chunk] line 155) and versioned the change as `chunking-v2`; `chunking-v1`
++  is retired, with no chunk stored under it (section 10; [rv11] P11-R1-04; [rp11] finding 4).
+ - **Port faults outside the guard.** A fatal error from the embedder or renderer, or a throw from any other port,
+   still escapes `RunLoader.load` with the run lease held until it expires (900 s). This is by design, and
+   `P7LoaderContentionSpec` pins it. The future Bedrock adapter must wrap every SDK exception (section 4; [rp03]
+@@ -1275,7 +1300,8 @@ Recorded, not failing. None is a Phase 8 defect, and each is owned outside this
+   - **Finding 6, retrieval is not limited to one run** (rag-engineer, Phase 9 condition). `SemanticRetriever` adds
+     only the `embeddingModel` filter ([sret] lines 93 to 94). Hits from an older run can therefore mix with the
+     current run's hits. Each hit is consistent on its own, but one answer can mix runs.
+-  - **Finding 7, `Chunker.normalize`** (rag-engineer). Above, and in section 10.
++  - **Finding 7, `Chunker.normalize`** (rag-engineer). Resolved in Phase 11 repair 01 as `chunking-v2` (above,
++    and in section 10; [rp11] finding 4).
+   - **Finding 8, reuse-cache integrity rests on bucket access** (infra-engineer, Phase 12 IAM). Write access to
+     `curated/embeddings/` must be limited to the loader role (section 14.3; [storage] section 13.1).
+   - **Finding 10, template freeze** (rag-engineer). Keeping the templates at version 1 after the cleaning change is
+@@ -1335,7 +1361,8 @@ Other conditions for the human gate, from the reports:
+ - The docs re-review of this revision (after round 2, [rv2]) is done: round 3 returned APPROVE
+   ([round 3](agent-runs/phase-08/reviews/round-03-p8-wo-05-docs-code-reviewer.md)).
+ - The round 1 conditions in section 15 stay open for the Bedrock adapter, Phase 9 and Phase 12.
+-- A later rag-engineer work order for the `Chunker.normalize` follow-up (section 10).
++- The `Chunker.normalize` follow-up (section 10) is resolved: rag-engineer fixed it in Phase 11 repair 01 as
++  `chunking-v2` ([rp11] finding 4).
+ 
+ ## 17. Reproduction
+ 
+@@ -1487,6 +1514,13 @@ grep -n 'RegistryVersion: String\|Id: String = \|implemented = ' $E/embedding/Em
+ # 103:          implemented = true
+ grep -n 'val V1' $E/embedding/Chunking.scala
+ # 66:  val V1: ChunkingPolicy = ChunkingPolicy("chunking-v1", 2000, 200, 500, 64)
++# Phase 11 repair 01 retired chunking-v1 (section 10): replayed on 2026-11-15, the grep above prints nothing
++# (exit 1), and these give the current policy and the only main source that names Chunker
++grep -n 'val V2\|val Current' $E/embedding/Chunking.scala
++# 75:  val V2: ChunkingPolicy = ChunkingPolicy("chunking-v2", 2000, 200, 500, 64)
++# 78:  val Current: ChunkingPolicy = V2
++grep -rl 'Chunker' modules/*/src/main
++# modules/rag/src/main/scala/org/scholarchain/rag/embedding/Chunking.scala
+ grep -n 'SchemaVersion: String\|PromptVersion: String\|val Default' $E/context/SemanticContext.scala
+ # 112:  val SchemaVersion: String = "rag-semantic-context-v1"
+ # 115:  val PromptVersion: String = "semantic-context-prompt-v1"
+@@ -1631,6 +1665,10 @@ A second note: [rp03] says the new DEFERRED detail is at `RunLoader.scala` line
+ [v04]: agent-runs/phase-08/verification/p8-repair-04/sbt-check.log
+ [rv1]: agent-runs/phase-08/reviews/round-01-p8-wo-05-code-reviewer.md
+ [rv2]: agent-runs/phase-08/reviews/round-02-p8-wo-05-docs-code-reviewer.md
++[rv11]: agent-runs/phase-11/reviews/round-01-p11-wo-03-code-reviewer.md
++[rp11]: agent-runs/phase-11/agent-reports/p11-repair-01-rag-engineer-report.md
++[fb11]: agent-runs/phase-11/verification/p11-repair-01/before.log
++[gate11]: agent-runs/phase-11/verification/p11-repair-01/gate.log
+ [limits]: agent-runs/phase-07/verification/p7-wo-00-service-limits.md
+ [storage]: storage.md
+ [ga]: graph-analytics.md

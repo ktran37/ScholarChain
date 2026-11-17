@@ -55,7 +55,7 @@ final case class EmbeddingModelSpec(
   *
   * Both cap the text at `EmbeddingDocument.MaxTextLength` (8,192 characters) because that is the
   * longest document the renderer and the loader accept; chunks of longer text follow
-  * `ChunkingPolicy.V1` (at most 2,000 characters).
+  * `ChunkingPolicy.Current` (`chunking-v2`, at most 2,000 characters).
   */
 object EmbeddingModels {
 

@@ -5,8 +5,9 @@ import java.time.Instant
 
 import org.scholarchain.core.*
 import org.scholarchain.rag.llm.ModelCallRecord
+import org.scholarchain.rag.safety.PortFaults
 import org.scholarchain.storage.api.*
-import org.scholarchain.storage.api.schema.{TableNames, Tables}
+import org.scholarchain.storage.api.schema.{TableNames, TableSchema, Tables}
 
 /** One name's resolution as the audit records it. */
 final case class IdentityAudit(
@@ -41,7 +42,8 @@ object ClaimAudit {
   * persisted plan and as `questionHash` of the raw question, and an identity abstention's
   * `abstentionReason` holds the cleaned query names (the schema title says so since repair 01, D2;
   * the format is unchanged). A failed evidence-bundle write is recorded in `storeFaults` (`evidence
-  * bundle write failed: ...`) and the audit is still written (O4).
+  * bundle write failed: ...`, with a fixed text of `PortFaults` or `AuditWriter`, never the store's
+  * message: Phase 11 repair 16) and the audit is still written (O4).
   *
   * @param graphElementRunIds
   *   the `runId`s of the graph elements read: those of the facts and, from `rag-workflow/2`, every
@@ -111,6 +113,13 @@ object QueryAudit {
   */
 final class AuditWriter(store: KeyValueStore, tables: TableNames) {
 
+  // fixed texts only: the store's message and the contract's violation messages never leave rag
+  // (rag-port-failure/1, Phase 11 repair 16)
+  private def table(t: TableSchema): Either[String, String] =
+    tables.of(t).left.map(_ => s"no table name is configured for ${t.id}")
+
+  private def failed(e: StorageError): String = PortFaults.text(PortFaults.Port.KEY_VALUE, e)
+
   private def common(
       record: String,
       schema: String,
@@ -124,8 +133,11 @@ final class AuditWriter(store: KeyValueStore, tables: TableNames) {
 
   def writeBundle(b: EvidenceBundle, runId: Option[String]): Either[String, ItemPutOutcome] =
     for {
-      name <- tables.of(Tables.EvidenceBundle).left.map(_.message)
-      json <- Contracts.write(b).left.map(vs => s"bundle invalid: ${vs.take(2).mkString("; ")}")
+      name <- table(Tables.EvidenceBundle)
+      json <- Contracts
+        .write(b)
+        .left
+        .map(vs => s"bundle invalid: ${vs.take(2).map(v => s"${v.path} ${v.code}").mkString("; ")}")
       item = Item(
         common(json, SchemaVersions.EvidenceBundle.current, runId) + ("bundleId" -> AttributeValue
           .S(b.bundleId))
@@ -138,12 +150,12 @@ final class AuditWriter(store: KeyValueStore, tables: TableNames) {
       out <- store
         .put(name, item, PutCondition.IfAbsentOrEqual(Tables.ContentHash))
         .left
-        .map(_.message)
+        .map(failed)
     } yield out
 
   def writeAudit(a: QueryAudit, at: Instant, ttlSeconds: Long): Either[String, ItemPutOutcome] =
     for {
-      name <- tables.of(Tables.QuerySession).left.map(_.message)
+      name <- table(Tables.QuerySession)
       json = QueryAudit.write(a)
       _ <- Either.cond(
         json.getBytes(StandardCharsets.UTF_8).length <= QueryAudit.MaxBytes,
@@ -157,6 +169,6 @@ final class AuditWriter(store: KeyValueStore, tables: TableNames) {
           Tables.ExpiresAt -> AttributeValue.num(at.getEpochSecond + ttlSeconds)
         )
       )
-      out <- store.put(name, item, PutCondition.IfAbsent).left.map(_.message)
+      out <- store.put(name, item, PutCondition.IfAbsent).left.map(failed)
     } yield out
 }

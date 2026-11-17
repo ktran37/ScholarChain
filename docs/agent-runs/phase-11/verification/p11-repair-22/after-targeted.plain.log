@@ -1,0 +1,23 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] scalafmt: Formatting 3 Scala sources (/Users/ktran/Downloads/cs441/ScholarChain/modules/storage)...
+[info] scalafmt: Reformatted 2 Scala sources
+[success] Total time: 2 s, completed Nov 16, 2026, 2:43:12 PM
+[info] scalafmt: Formatting 5 Scala sources (/Users/ktran/Downloads/cs441/ScholarChain/modules/storage)...
+[info] scalafmt: Reformatted 1 Scala sources
+[success] Total time: 0 s, completed Nov 16, 2026, 2:43:13 PM
+[info] compiling 3 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/storage/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 5 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/storage/target/scala-3.3.9/test-classes ...
+[info] done compiling
+P11-REPAIR-22 PROVENANCE test=p11-r3-01-final-sweep source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/9 output=in-memory fakes only counters=passes=PARTIAL,COMPLETED submitsAccepted=3 attemptSteps=2 loadsClaimedTwice=0 listings=7
+P11-REPAIR-22 PROVENANCE test=p11-r3-01-before-submit source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/9 output=in-memory fakes only counters=passes=PARTIAL,COMPLETED submitsAccepted=4 attemptSteps=2 loadsClaimedTwice=0 listings=8
+Test run org.scholarchain.storage.load.LateKnownLoadSpec started
+org.scholarchain.storage.load.LateKnownLoadSpec: finished 1.138s
+Test run org.scholarchain.storage.load.LateKnownLoadSpec finished: 0 failed, 0 ignored, 2 total 1.144s
+[info] Passed: Total 2, Failed 0, Errors 0, Passed 2
+[success] Total time: 7 s, completed Nov 16, 2026, 2:43:20 PM
+SBT_EXIT=0

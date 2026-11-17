@@ -104,10 +104,11 @@ object P9Kit {
     * 13's full check wrote there too); repair 14 wrote `p9-repair-14` (and rag repair 15's
     * adversarial runs wrote there too); repair 16 wrote `p9-repair-16` (and rag repair 17's
     * adversarial runs wrote there too); repair 18 wrote `p9-repair-18` (and rag repair 19's
-    * adversarial runs wrote there too); repair 20 writes `p9-repair-20`; earlier directories are
-    * left as they were).
+    * adversarial runs wrote there too); repair 20 wrote `p9-repair-20` (and every Phase 11
+    * adversarial run before P11-REPAIR-08 wrote there too); Phase 11 P11-REPAIR-08 writes
+    * `p11-repair-08`; earlier directories are left as they were).
     */
-  val RunTag: String = "p9-repair-20"
+  val RunTag: String = "p11-repair-08"
 
   /** `tests/adversarial/target/<RunTag>/`, found from the test classes directory. */
   lazy val outDir: File = {
@@ -136,12 +137,12 @@ object P9Kit {
     * repair 08: rag repair 07's versions plus its new safe-text, gap-note and evidence-builder
     * rules; repair 10: rag repair 09's versions; repair 12: rag repair 11's versions; repair 14:
     * rag repair 13's versions; repair 16: rag repair 15's versions; repair 18: rag repair 17's
-    * versions; repair 20: rag repair 19's versions). Repair 20 expects `local-planner-rules/3`,
-    * `local-synthesis-rules/4`, `rag-identity-resolution/2`, `rag-claim-verifier/5`,
-    * `rag-claim-render/3`, `rag-claim-text/3`, `rag-safe-text/2`, `rag-gap-notes/1`,
-    * `rag-evidence-builder/2`, `rag-question-coverage/9`, `common-words-v1`, `places-v1`,
-    * `rag-ranking/2`, `rag-graph-templates/2`, `rag-workflow/10`, `rag-synthesis-prompt-v6`
-    * (`P9Repair06Spec` R06-0 checks the list).
+    * versions; repair 20: rag repair 19's versions; Phase 11 P11-REPAIR-08: rag P11-REPAIR-13's
+    * versions). P11-REPAIR-08 expects `local-planner-rules/3`, `local-synthesis-rules/4`,
+    * `rag-identity-resolution/3`, `rag-claim-verifier/6`, `rag-claim-render/4`, `rag-claim-text/3`,
+    * `rag-safe-text/2`, `rag-gap-notes/1`, `rag-evidence-builder/2`, `rag-question-coverage/9`,
+    * `common-words-v1`, `places-v1`, `rag-ranking/3`, `rag-graph-templates/2`, `rag-workflow/11`,
+    * `rag-synthesis-prompt-v7` (`P9Repair06Spec` R06-0 checks the list).
     */
   val Rules: Vector[String] = Vector(
     RagVersions.LocalPlannerRules,

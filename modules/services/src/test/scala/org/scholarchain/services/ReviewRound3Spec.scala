@@ -417,6 +417,8 @@ class ReviewRound3Spec extends FunSuite {
     ErrorCode.WORKFLOW_TIMEOUT -> 2,
     ErrorCode.NOT_READY -> 5,
     ErrorCode.DOWNSTREAM_UNAVAILABLE -> 5,
+    ErrorCode.MODEL_TRANSIENT_FAILURE -> 5,
+    ErrorCode.MODEL_TIMEOUT -> 2,
     ErrorCode.CAPACITY_EXCEEDED -> 30,
     ErrorCode.AUTH_UNAVAILABLE -> 30
   )

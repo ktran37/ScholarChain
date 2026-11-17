@@ -347,13 +347,20 @@ final class MemoryKeyValueStore(names: TableNames) extends KeyValueStore {
   ): Unit = {
     val t = Tables.loaderTable(entry).get
     val physical = names.of(t).toOption.get
+    // the loader labels an item with its line's own version (a v1 line stays v1 after the table's
+    // current version moved to v2; P11-REPAIR-11 / P11-REPAIR-13); a line that is not a record
+    // (fault tests) keeps the table's current version
+    val version = scala.util
+      .Try(ujson.read(line)("provenance")("schemaVersion").str)
+      .toOption
+      .getOrElse(t.recordSchemaVersion.getOrElse(""))
     tables.getOrElseUpdate(physical, mutable.TreeMap.empty)((partition, runKey)) = Item(
       Map(
         t.partitionKey.name -> AttributeValue.S(partition),
         Tables.RunKey -> AttributeValue.S(runKey),
         Tables.Record -> AttributeValue.S(line),
         Tables.ContentHash -> AttributeValue.S(hash.getOrElse(Hashing.textHash(line))),
-        Tables.SchemaVersionAttr -> AttributeValue.S(t.recordSchemaVersion.getOrElse("")),
+        Tables.SchemaVersionAttr -> AttributeValue.S(version),
         Tables.RunIdAttr -> AttributeValue.S(runId)
       )
     )

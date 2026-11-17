@@ -453,8 +453,11 @@ class VersionLedgerSpec extends FunSuite {
     // approved by the human on 2026-11-12 (docs/agent-runs/phase-07/run-status.md, Module-graph
     // decision: tests/adversarial -> storage (test scope)). The rag edge is test-only; approved by
     // the human on 2026-11-12 (docs/agent-runs/phase-08/run-status.md, Module-graph decision:
-    // tests/adversarial -> rag (test scope)).
-    "adversarial" -> Set("core", "hadoop", "entityResolution", "sparkAnalytics", "storage", "rag")
+    // tests/adversarial -> rag (test scope)). The services edge is test-only; approved by the
+    // human on 2026-11-15 (docs/agent-runs/phase-11/run-status.md, Module-graph decision:
+    // tests/adversarial -> services (test scope)).
+    "adversarial" ->
+      Set("core", "hadoop", "entityResolution", "sparkAnalytics", "storage", "rag", "services")
   )
 
   /** The projects that ship. Only the test-only adversarial project is left out. */
@@ -1071,6 +1074,7 @@ class VersionLedgerSpec extends FunSuite {
     assert(block.contains("sparkAnalytics % \"compile->compile;test->test\""))
     assert(block.contains("storage % \"compile->compile;test->test\""))
     assert(block.contains("rag % \"compile->compile;test->test\""))
+    assert(block.contains("services % \"compile->compile;test->test\""))
     val providedApis =
       "libraryDependencies ++= Seq(hadoopCommon, hadoopMapReduce, sparkCore, sparkSql)"
     assert(block.contains(providedApis), "adversarial must list the Provided Hadoop and Spark APIs")

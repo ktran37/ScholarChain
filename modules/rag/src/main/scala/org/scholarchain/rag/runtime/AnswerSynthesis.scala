@@ -81,9 +81,25 @@ object SynthesisOutput {
               c.assertions.zipWithIndex.collect { case (null, j) => s"$at.assertions[$j]: NULL" }
         }
 
+  /** The field names of `rag-synthesis-output-v1` (output, claim, assertion): the only path
+    * segments a violation code may name. Any other key is model text and becomes `?` (P11-R1-02).
+    */
+  val FieldNames: Set[String] =
+    (SynthesisOutput(Vector.empty).productElementNames ++
+      ClaimDraft("", Vector.empty, Vector.empty).productElementNames ++
+      ClaimAssertion(AssertionKind.IDENTITY).productElementNames).toSet
+
+  /** `FieldNames` and every rule code of `violations`; a code outside it is rewritten by
+    * `StructuredCall.run` (Phase 11 repair 18, P11-R2-02).
+    */
+  val ViolationVocabulary: ViolationCodes.Vocabulary =
+    ViolationCodes.Vocabulary.of(FieldNames, Set("MISSING", "TOO_MANY", "NULL", "INVALID"))
+
+  /** The output, or violation codes `<schema path>: <CODE>` (never model text). */
   def decode(json: String, maxClaims: Int): Either[Vector[String], SynthesisOutput] =
     Contracts.parse[SynthesisOutput](json) match {
-      case Left(vs) => Left(vs.take(4).map(v => s"${v.path}: ${v.code}"))
+      case Left(vs) =>
+        Left(vs.take(4).map(v => s"${ViolationCodes.path(v.path, FieldNames)}: ${v.code}"))
       case Right(o) =>
         violations(o, maxClaims) match {
           case vs if vs.nonEmpty => Left(vs.take(8))
@@ -99,9 +115,9 @@ object EvidenceView {
   given rw: ScholarPickler.ReadWriter[EvidenceView] = ScholarPickler.macroRW
 }
 
-/** The synthesis model's input (`rag-synthesis-input-v3`; `-v1` frozen in repair 05, `-v2` in
-  * repair 07; `RagVersions.frozenSchemas`). Graph facts and semantic context are separate fields;
-  * every dataset string in them is cleaned untrusted text.
+/** The synthesis model's input (`rag-synthesis-input-v4`; `-v1` frozen in repair 05, `-v2` in
+  * repair 07, `-v3` in Phase 11 repair 13; `RagVersions.frozenSchemas`). Graph facts and semantic
+  * context are separate fields; every dataset string in them is cleaned untrusted text.
   */
 final case class SynthesisInput(
     schemaVersion: String,
@@ -205,6 +221,7 @@ object AnswerSynthesis {
       settings.synthesisModel,
       request(in, settings),
       settings.limits.maxModelAttempts,
-      SynthesisOutput.decode(_, settings.limits.maxClaims)
+      SynthesisOutput.decode(_, settings.limits.maxClaims),
+      SynthesisOutput.ViolationVocabulary
     )
 }

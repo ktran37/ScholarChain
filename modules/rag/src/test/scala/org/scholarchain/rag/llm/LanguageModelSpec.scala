@@ -25,7 +25,8 @@ class LanguageModelSpec extends FunSuite {
       expected,
       base,
       attempts,
-      PlanDraft.decode(_, settings.limits)
+      PlanDraft.decode(_, settings.limits),
+      PlanDraft.ViolationVocabulary
     )
 
   test("the local model is deterministic and its plan validates") {
@@ -108,7 +109,10 @@ class LanguageModelSpec extends FunSuite {
     assertEquals(r.requests.size, 1)
     val boom = new ScriptedModel(Vector(_ => throw new IllegalStateException("boom")))
     val f = run(boom).left.toOption.get
-    assert(f.reason.contains("model error"), f.reason)
+    // the fixed code, not the exception text (Phase 11 repair 01, P11-R1-01)
+    assertEquals(f.code, ModelFailure.MODEL_UNAVAILABLE)
+    assert(f.reason.startsWith("model failure MODEL_UNAVAILABLE"), f.reason)
+    assert(!f.toString.contains("boom"), f.toString)
     assertEquals(boom.requests.size, 1)
   }
 

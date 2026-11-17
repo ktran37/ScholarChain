@@ -31,6 +31,14 @@ import org.scholarchain.spark.*
   * @param rejectedNodeId
   *   for a rejected mapping (F1 or node-ID collision), the canonical researcher ID the link would
   *   have given (repair R8); recorded in the INTEGRITY row, never used as a node
+  * @param linkUncertaintyAssessed
+  *   (P11-REPAIR-12) `CanonicalLink.uncertaintyAssessed` of the LINKED identity link this position
+  *   is merged through (`canonical-link-v2`); false for every other position, including every
+  *   demotion (`MentionState.unlinked`)
+  * @param linkRejectedPairDecisionIds
+  *   (P11-REPAIR-12) `CanonicalLink.rejectedPairDecisionIds` of that link: the REJECTED decisions
+  *   of its `CLUSTER_CONTAINS_REJECTED_PAIR` entries (empty when not flagged, and for every
+  *   position that is not merged through a LINKED link: a demoted position carries no flag)
   */
 final case class MentionState(
     mentionId: String,
@@ -49,21 +57,53 @@ final case class MentionState(
     rawName: String,
     normalizedName: String,
     linkIssue: Option[String] = None,
-    rejectedNodeId: Option[String] = None
-)
+    rejectedNodeId: Option[String] = None,
+    linkUncertaintyAssessed: Boolean = false,
+    linkRejectedPairDecisionIds: Vector[String] = Vector.empty
+) {
+
+  /** This position with the merge uncertainty of the LINKED link it is merged through. */
+  def withLink(l: CanonicalLink): MentionState =
+    copy(
+      linkUncertaintyAssessed = l.uncertaintyAssessed,
+      linkRejectedPairDecisionIds = l.rejectedPairDecisionIds
+    )
+}
 
 object MentionState {
   given rw: ScholarPickler.ReadWriter[MentionState] = ScholarPickler.macroRW
 
-  /** The position as its provisional singleton (UNLINKED), with the link issue recorded. */
+  /** The position as its provisional singleton (UNLINKED), with the link issue recorded. A demoted
+    * position carries no merge flag.
+    */
   def unlinked(m: MentionState, linkId: Option[String], issue: String): MentionState =
     m.copy(
       rawNodeId = Some(m.provisionalId),
       status = Some(ResearcherResolutionStatus.UNLINKED),
       linkId = linkId,
       decisionIds = Vector.empty,
-      linkIssue = Some(issue)
+      linkIssue = Some(issue),
+      linkUncertaintyAssessed = false,
+      linkRejectedPairDecisionIds = Vector.empty
     )
+
+  /** `ResearcherResolution.rejectedPairDecisionIds` of a LINKED node from its positions: the rule
+    * of `ResearcherResolution.rejectedPairDecisionIdsOf` over the positions' links (each position
+    * of a LINKED node is merged through exactly one link, the one in `linkId`), applied to the two
+    * values each position keeps:
+    *   - some link flagged: `Some(union of the REJECTED decision IDs, distinct, ascending)`;
+    *   - no flag and every link assessed (`canonical-link-v2`): `Some(empty)`;
+    *   - otherwise (no position, or a `canonical-link-v1` link): `None`, not assessed.
+    *
+    * Never call it for a non-LINKED node: that node carries `None`.
+    */
+  def mergeUncertaintyOf(ms: Iterable[MentionState]): Option[Vector[String]] = {
+    val xs = ms.iterator.toVector
+    val flagged = xs.flatMap(_.linkRejectedPairDecisionIds).distinct.sorted
+    if (flagged.nonEmpty) Some(flagged)
+    else if (xs.nonEmpty && xs.forall(_.linkUncertaintyAssessed)) Some(Vector.empty)
+    else None
+  }
 }
 
 /** One mention ID's result in the AUTHORED step of job 1 (Spark-internal). */
@@ -311,7 +351,7 @@ object CanonicalTablesJob {
                   status = Some(ResearcherResolutionStatus.LINKED),
                   linkId = Some(l.linkId),
                   decisionIds = ds
-                )
+                ).withLink(l)
             case Some((l, _)) =>
               m.copy(
                 rawNodeId = Some(m.provisionalId),
@@ -507,6 +547,8 @@ object CanonicalTablesJob {
           identityPolicy,
           prov(SchemaVersions.CanonicalResearcher)
         )
+        // contract P11-REPAIR-10 C: None for a non-LINKED node (never a merge); for a LINKED node
+        // the rule of ResearcherResolution.rejectedPairDecisionIdsOf over its positions' links
         val resolution = ResearcherResolution(
           id,
           status,
@@ -514,7 +556,9 @@ object CanonicalTablesJob {
           ms.flatMap(_.linkId).distinct.sorted,
           ms.flatMap(_.decisionIds).distinct.sorted,
           identityPolicy,
-          prov(SchemaVersions.ResearcherResolution)
+          prov(SchemaVersions.ResearcherResolution),
+          if (status == ResearcherResolutionStatus.LINKED) MentionState.mergeUncertaintyOf(ms)
+          else None
         )
         val problems =
           (if (ms.exists(_.status != ms.head.status)) Vector("mixed statuses") else Vector.empty) ++
@@ -757,6 +801,31 @@ object CanonicalTablesJob {
         "accepted positions by resolution status"
       )
       .foreach((k, n) => ledger.counter(Job, k, n))
+    // Flagged merges (P11-REPAIR-12, contract P11-REPAIR-10 E): LINKED nodes, and the positions on
+    // them, whose merge spans a REJECTED pair (CLUSTER_CONTAINS_REJECTED_PAIR), and those not
+    // assessed (canonical-link-v1 links). Both are subsets of nodes/LINKED and positions/LINKED;
+    // a position counts by its node's record (`ResearcherResolution.isFlaggedMerge`).
+    val flaggedKey = s"LINKED/${LinkUncertaintyReason.CLUSTER_CONTAINS_REJECTED_PAIR}"
+    val notAssessedKey = "LINKED/mergeUncertaintyNotAssessed"
+    Seq(flaggedKey, notAssessedKey).foreach { k =>
+      ledger.counter(Job, s"nodes/$k", 0L)
+      ledger.counter(Job, s"positions/$k", 0L)
+    }
+    ledger
+      .countByKey(
+        Job,
+        resolutions
+          .filter(_.status == ResearcherResolutionStatus.LINKED)
+          .flatMap { r =>
+            val key =
+              if (r.isFlaggedMerge) Some(flaggedKey)
+              else if (!r.mergeUncertaintyAssessed) Some(notAssessedKey)
+              else None
+            key.toVector.flatMap(k => Vector(s"nodes/$k") ++ r.mentionIds.map(_ => s"positions/$k"))
+          },
+        "LINKED nodes and their positions: flagged merges and merges not assessed"
+      )
+      .foreach((k, n) => ledger.counter(Job, k, n))
     val nAuthored = ledger.count(Job, authored, "AUTHORED rows")
     ledger.counter(Job, "authored", nAuthored)
     ledger.counter(Job, "venues", ledger.count(Job, venues, "venue rows"))
@@ -818,6 +887,15 @@ object CanonicalTablesJob {
         .filter(r => r.status != ResearcherResolutionStatus.LINKED)
         .filter(r =>
           r.mentionIds.size != 1 || StableIds.identityId(r.mentionIds.head) != Right(r.researcherId)
+        )
+        .map(_.researcherId)
+    )
+    ledger.invariant(
+      Job,
+      "non-LINKED node carries no merge assessment (rejectedPairDecisionIds absent)",
+      resolutions
+        .filter(r =>
+          r.status != ResearcherResolutionStatus.LINKED && r.rejectedPairDecisionIds.isDefined
         )
         .map(_.researcherId)
     )

@@ -34,9 +34,22 @@ max-cost-usd: 10
 
 ## Limits
 
-The runtime bound is client-side (polling loop plus trap). SIGKILL of the script leaves the cluster running until
-its single step ends. Server-side step timeout or idle auto-termination is a recorded follow-up (not added; the
-CLI option was not verified).
+Server-side bounds (hold after a SIGKILL of the script or a lost network; review finding P11-R1-16):
+
+- step timeout: the single step is a `command-runner.jar` step running
+  `timeout --kill-after=60 <step seconds> bash -c <copy jar to the master; exec hadoop jar ...>` with
+  `ActionOnFailure=TERMINATE_CLUSTER`. `--step-timeout-minutes` (1..max-minutes - 1) sets it; the default is
+  max-minutes - 10 when max-minutes > 10, else max-minutes - 1.
+- idle auto-termination: `--auto-termination-policy IdleTimeout=min(600, max-minutes*60)` plus `--auto-terminate`.
+- fail closed: an EMR release below `emr-6.14.0` is refused in every mode; after `create-cluster` the script reads
+  back `get-auto-termination-policy`, `Cluster.AutoTerminate` and the step `Args`, and terminates the cluster it
+  created if any of them differs from the plan.
+- tags `BoundMaxMinutes`, `BoundStepTimeoutMinutes`, `BoundDeadlineUtc` are set for a future server-side reaper.
+
+The `--max-minutes` wall-clock bound stays client-side (polling loop plus trap). Not covered server-side:
+provisioning and bootstrapping before the step starts, and anything a Terraform-managed reaper would add (Phase 12).
+
+Offline test (no AWS call): `bash scripts/emr/test-run-bounded-pipeline.sh`.
 
 ## Spark step (Phase 6): `scripts/run-bounded-spark.sh`
 

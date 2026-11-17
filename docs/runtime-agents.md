@@ -28,7 +28,8 @@ document ([run-status] "Scope applied": "Only one agent runs sbt at a time").
   and "write", "wrote", "written" in the question vocabulary; `rag-question-coverage/9`, `rag-workflow/10`)
   ([rep19]; section 7.4), and the adversarial tests after repair 20 (test-engineer: the R06-0 pin, its own R20-1
   to R20-6 cases, and one shared refusal check `P9Kit.PersonRefusal` for R14, R16, R18 and R20) ([rep20];
-  [p9r20spec]; section 1.1).
+  [p9r20spec]; section 1.1). Phase 11 repair 13 changed the rag code, prompts and schemas after this state
+  (section 0).
 - **Gate run of record: repair 20.** test-engineer's full `sbt check` of the current tree ends
   `SBT_CHECK_EXIT=0`: rag 267, adversarial 1176, meta-build `VersionLedgerSpec` 93, "Recorded passing gate" once
   ([v20]; [rep20] header and TEST RESULTS; section 1.1). The previous passing full check is repair 18 ([v18];
@@ -52,6 +53,33 @@ document ([run-status] "Scope applied": "Only one agent runs sbt at a time").
   after code review round 6").
 - **Nothing here runs on AWS.** Every result is over in-memory fakes with the deterministic local model
   (section 5). There is no Bedrock, Neptune or S3 Vectors call (section 2).
+- **Phase 11 update (P11-REPAIR-13, finding P11-R1-12; uncommitted working tree).** rag now treats a flagged
+  merge as an uncertain identity. A flagged merge is a `researcher-resolution-v2` LINKED record whose merge
+  spans a pair the entity resolver rejected. Several versions moved with this change: `rag-workflow/11`,
+  `rag-identity-resolution/3`, `rag-ranking/3`, `rag-claim-render/4`, `rag-claim-verifier/6`,
+  `rag-evidence-fact-v4`, `rag-synthesis-input-v4` and `rag-synthesis-prompt-v7`. Section 0 describes the
+  change. It was written by `documentation-engineer` on 2026-11-16 under work order P11-REPAIR-DOCS-3 (prose
+  only, no sbt). Sections 1 to 20 still describe the Phase 9 state. Where a Phase 11 change makes one of their
+  statements no longer current, the statement is kept as history and points to section 0. This document
+  makes no Phase 11 gate claim.
+- **Phase 11 update (P11-REPAIR-01, -15 and -16; uncommitted working tree).** A failed language-model call or a
+  failed port call now gives only a fixed code and a fixed text, never the provider's or the store's message:
+  `ModelFailure` and `rag-model-failure/1` (P11-REPAIR-01, findings P11-R1-01 and P11-R1-02), fixed object-store
+  texts (P11-REPAIR-15, P11-R08-3d-2), and `PortFaults`, `SemanticFailure` and `rag-port-failure/1`
+  (P11-REPAIR-16). Section 0A describes them. It was written by `documentation-engineer` on 2026-11-16 under
+  work order P11-REPAIR-DOCS-4 (prose only, no sbt). Sections 3, 4, 5.2, 6.3 and 13 point to it where the
+  failure text they describe changed.
+- **Phase 11 update (P11-REPAIR-18, code repair round 2; uncommitted working tree).** Violation codes are enforced
+  per call through `ViolationCodes.Vocabulary`, `rag-port-failure/1` also covers graph `TIMEOUT_OR_FAILURE` texts
+  and the storage-fault texts of rejected semantic hits, and `GraphCallRunner` keeps one atomic state per call
+  (section 0A.5). Written by `documentation-engineer` on 2026-11-16 under work order P11-REPAIR-DOCS-5 (prose
+  only, no sbt). **Phase 11 full run:** the orchestrator's P11-WO-05 passed (`SBT_CHECK_EXIT=0`) before code
+  repair round 2, and P11-WO-06 passed before code repair round 3 (section 0A.4, "Full run"; docs review
+  P11-D1-06, [p11drev1]). **P11-WO-07 is the run of record for Phase 11:** the full `sbt check` on the final code
+  tree, after code repair round 3, ended `SBT_CHECK_EXIT=0` ([p11wo07] line 2538) with rag "Passed: Total 319,
+  Failed 0" (line 2521) and the adversarial "Passed: Total 1267, Failed 0" (line 2522); 4,105 tests, 0 failed
+  ([p11rs] row P11-WO-07; section 0A.4, "Full run"). P11-WO-05 and P11-WO-06 predate later repairs. The "Gate run
+  of record" bullet above is the Phase 9 run.
 
 Related documents: [`graph-analytics.md`](graph-analytics.md) (the Spark metrics, paths, communities and bridges
 the runtime reads), [`storage.md`](storage.md) (the tables, indexes and the read contract, section 5.5) and
@@ -98,6 +126,8 @@ the runtime reads), [`storage.md`](storage.md) (the tables, indexes and the read
 
 ## Contents
 
+0. Phase 11 update: flagged merges are uncertain identities (P11-REPAIR-13)
+0A. Phase 11 update: fixed failure codes and texts (P11-REPAIR-01, -15 and -16)
 1. Evidence
 2. Scope and human decisions
 3. Entry point and ports
@@ -118,6 +148,505 @@ the runtime reads), [`storage.md`](storage.md) (the tables, indexes and the read
 18. Open items for the human gate
 19. Not measured
 20. Read-only checks replayed by `documentation-engineer`
+
+## 0. Phase 11 update: flagged merges are uncertain identities (P11-REPAIR-13)
+
+Written by `documentation-engineer` on 2026-11-16 under work order P11-REPAIR-DOCS-3 (prose only, no sbt).
+
+**Scope.** This section covers rag-engineer's P11-REPAIR-13 only ([p11rep13]). It does not describe the
+earlier Phase 11 rag repair P11-REPAIR-01 ([p11rep01]: `rag-model-failure/1` and `chunking-v2`; for the latter
+see [`embeddings.md`](embeddings.md)). Section 0A, added under P11-REPAIR-DOCS-4, describes `rag-model-failure/1`.
+Line numbers refer to the uncommitted Phase 11 tree, read on 2026-11-16.
+
+**Sources.**
+
+- the Phase 11 run status ([p11rs]) and the rag-engineer report ([p11rep13]);
+- the P11-REPAIR-13 logs [p11b13], [p11g13] and [p11ga13];
+- the code: [resolver], [facts], [render], [cv], [wf], [settings] and [prompts];
+- the files [psyn7], [ef4] and [si4].
+
+### 0.1 Human decisions
+
+From [p11rs]. Each answer is the human's selected button label, verbatim.
+
+- **P11-R1-12** (a transitive merge across a score-rejected pair): "Flag it (Recommended)".
+  - The resolver flags the LINKED links of a cluster that contains a REJECTED pair, without changing the
+    clustering ([`entity-resolution.md`](entity-resolution.md), section 6a).
+- **"Carry it through (Recommended)"**.
+  - domain-engineer adds the field to the analytics resolution contract (`researcher-resolution-v2`,
+    `rejectedPairDecisionIds`), and Spark sets it ([`graph-analytics.md`](graph-analytics.md), section 16).
+  - The orchestrator's scope note on the P11-REPAIR-13 row: rag was "routed as part of 'Carry it through'
+    because rag consumes the analytics tables the decision names" ([p11rs]).
+- **"Abstain (Recommended)"** (2026-11-16, asked after P11-REPAIR-13): "A question that names a flagged-merge
+  researcher abstains with candidates, the reason and the rejected decision IDs, as for UNRESOLVED and
+  CONFLICT" ([p11rs]).
+  - This is the behaviour that P11-REPAIR-13 implemented and left to the human as its "DECISION FOR THE
+    HUMAN" ([p11rep13]).
+  - The other option was to answer RESOLVED with confidence 0.5 and a marked answer, as a policy change
+    `rag-identity-resolution/4`. It was not chosen.
+
+### 0.2 Which identities count as flagged merges
+
+rag reads `researcher-resolution` items through the read contract (section 10). The loader stores each line
+verbatim, so a v2 item carries `rejectedPairDecisionIds` ([`storage.md`](storage.md), section 6.2).
+
+- **Flagged merge.** A record is a flagged merge when `ResearcherResolution.isFlaggedMerge` holds: the status is
+  LINKED and `rejectedPairDecisionIds` is non-empty.
+- **The usable-identity rule.** An identity is usable (resolved) only when its status is `LINKED` or `UNLINKED`
+  **and** it is not a flagged merge (`RankEntry.resolved`, [facts] lines 148 to 149). A flagged merge is
+  therefore handled like `UNRESOLVED` and `CONFLICT`.
+- **Not assessed** (`MergeUncertainty.NotAssessed`, [facts] lines 60 to 61): a `researcher-resolution-v1`
+  record, a node that is not LINKED, and no run-scoped record. These cases behave as under `/2` ([resolver] class
+  comment).
+- **Assessed, not flagged.** An assessed but unflagged v2 record is not "not assessed": `MergeUncertainty.of`
+  gives it `assessed` = true with no reasons and no decision IDs ([facts] lines 63 to 75). It also behaves as
+  under `/2` (section 0.7, "Effect on outputs"). (Corrected in P11-REPAIR-DOCS-5, docs review P11-D1-07,
+  [p11drev1]: this case used to be listed under "Not assessed".)
+
+### 0.3 Identity resolution (`rag-identity-resolution/3`)
+
+**Named in the question.** Exactly one candidate scores 1.0 and its identity is a flagged merge.
+
+- The decision is `IDENTITY_UNCERTAIN` ([resolver] lines 213 to 219), and the workflow abstains with the
+  candidates, as for `UNRESOLVED` and `CONFLICT` (section 8.2).
+- The reason, as the report gives it: "the matching researcher's identity is a flagged merge (resolution
+  status LINKED; CLUSTER_CONTAINS_REJECTED_PAIR: rejected decisions rd-v1:..., rd-v1:...)". The decision list is
+  `MergeUncertainty.describe`, which adds "and N more" when the list was cut ([facts] lines 82 to 88).
+- The candidate line adds ", flagged merge CLUSTER_CONTAINS_REJECTED_PAIR: rejected decisions ..." ([wf]
+  lines 984 to 988, read on 2026-11-16 after P11-REPAIR-18; corrected in P11-REPAIR-DOCS-5, docs review P11-D1-05,
+  [p11drev1]: the earlier "953 to 956" was the end of `claim`).
+- The candidate claim reads "... may refer to NAME (ID, identity unresolved)." ([p11rep13] AFTER).
+
+**Status factor and confidence** ([resolver] `statusFactor` and `UncertainFactor`, lines 319 to 329).
+
+- The factors are 1.0 for `LINKED`, 0.9 for `UNLINKED`, and 0.5 for any other status. A flagged merge takes
+  0.5 whatever its status, the same factor as `UNRESOLVED`, `CONFLICT` and no record.
+- The bundle's `identityConfidence` is the match score times the factor, so an exact match on a flagged merge
+  gives 0.5 ([p11rep13] AFTER; [resolver] class comment).
+- The reason for 0.5 is in the class comment: core, Spark and the entity resolver put a flagged merge in one
+  uncertain class. "no calibration exists to score it between 0.5 and 0.9, and a value above 0.5 would rank a
+  merge across a rejected pair above an `UNRESOLVED` mention" ([resolver]).
+
+### 0.4 Flagged merges listed in an answer
+
+A flagged coauthor, ranking entry or path hop stays in the answer and is marked "(identity unresolved)", as
+for `UNRESOLVED` and `CONFLICT` (P9-F17, section 9.5) ([p11rep13] AFTER).
+
+- **Rankings.** `rag-ranking/3` keeps the pool, the values and the order. Each entry also carries the merge
+  uncertainty of its record ([settings] `Ranking` comment).
+- **The unresolved-identity note.** From `rag-workflow/11` the note also names flagged merges (`UnresolvedNote`,
+  [wf] lines 947 to 948, verbatim; read on 2026-11-16 after P11-REPAIR-18; corrected in P11-REPAIR-DOCS-5, docs
+  review P11-D1-05, [p11drev1]: the earlier "916 to 917" was the Glossary text): "Researchers marked (identity unresolved) have no resolved canonical identity under the
+  active run, or one that is a flagged merge (records merged across a pair the entity resolver rejected; the
+  cited evidence lists the rejected decisions); their stored values may belong to a record that is split from,
+  or merged with, another person's."
+
+### 0.5 Evidence facts `rag-evidence-fact-v4`: `MergeUncertainty`
+
+`MergeUncertainty` ([facts] lines 25 to 61) has four fields:
+
+| Field | Meaning |
+|---|---|
+| `assessed` | the record carries the merge assessment (`researcher-resolution-v2`) |
+| `reasons` | `CLUSTER_CONTAINS_REJECTED_PAIR` for a flagged merge, otherwise empty |
+| `rejectedPairDecisionIds` | the REJECTED `ResolutionDecision` IDs: the first `MaxDecisionIds` = 10, ascending |
+| `rejectedPairDecisionCount` | how many IDs the record lists |
+
+It is carried on four facts, each as a new last parameter with a default:
+
+- `IdentityFact.mergeUncertainty`;
+- `RankEntry.identityMergeUncertainty`;
+- `CoauthorEdgeFact.coauthorMergeUncertainty`;
+- `HopRef.toMergeUncertainty`.
+
+The frozen formats `rag-evidence-fact-v1` to `-v3` are kept ([settings] `frozenSchemas`). Fact text written
+before v4 reads as "not assessed" ([p11rep13] EVIDENCE AND CLAIMS).
+
+### 0.6 Rendering (`rag-claim-render/4`) and verification (`rag-claim-verifier/6`)
+
+**`rag-claim-render/4`** ([render] object comment; `RuleVersion`, line 143).
+
+- The "identity unresolved" mark comes from the cited fact's status **or** its merge flag (`unresolvedIn`).
+- A RESOLVED identity fact that is also a flagged merge has no rendering ([render] lines 448 to 452: "a
+  flagged merge is never stated as resolved"), so the certainty of a flagged merge is never stated.
+- With no flagged merge in the cited facts, every text is unchanged.
+
+**`rag-claim-verifier/6`** ([cv] lines 532 to 544).
+
+- A claim that writes a researcher whose identity the bundle states as unresolved must cite a fact that
+  states it **as unresolved**. Under `/5`, any fact that stated some status was enough.
+- Otherwise the claim is UNSUPPORTED with the reason "it writes ID, whose identity the bundle states as
+  unresolved, and cites no fact that states it as unresolved (rag-claim-render/4)".
+- The reason for the change: a flagged merge keeps the status LINKED, so a cited fact that states LINKED
+  without the flag would render it unmarked.
+
+### 0.7 Versions
+
+Read from the constants ([settings] lines 62, 77, 96, 118, 135 and 137; [render] line 143; [prompts] line 101)
+and from [p11rep13] VERSIONS. (The [settings] lines were 57, 69, 88, 110, 127 and 129 when section 0 was
+written; P11-REPAIR-16's comment changes moved them, and P11-REPAIR-DOCS-4 re-read them on 2026-11-16.)
+
+| Rule or format | Phase 9 (sections 1 to 20) | Now | What `/new` adds |
+|---|---|---|---|
+| Workflow | `rag-workflow/10` | `rag-workflow/11` | flagged merges in decisions, reasons, notes and facts |
+| Identity resolution | `rag-identity-resolution/2` | `/3` | a flagged merge is not usable: `IDENTITY_UNCERTAIN`, factor 0.5 |
+| Ranking | `rag-ranking/2` | `/3` | each entry carries its merge uncertainty; pool, values and order unchanged |
+| Canonical rendering | `rag-claim-render/3` | `/4` | the mark from the merge flag; no RESOLVED form for a flagged merge |
+| Verifier | `rag-claim-verifier/5` | `/6` | the cited fact must state the identity as unresolved |
+| Evidence fact | `rag-evidence-fact-v3` | `-v4` (v3 frozen) | `MergeUncertainty` |
+| Synthesis input | `rag-synthesis-input-v3` | `-v4` (v3 frozen) | its graph facts are `rag-evidence-fact-v4` |
+| Synthesis prompt | `rag-synthesis-prompt-v6` | `-v7` (v6 frozen) | input v4, `rag-claim-render/4`, the mark for a flagged merge |
+
+**Unchanged** ([p11rep13] VERSIONS): `rag-evidence-builder/2`, `rag-graph-templates/2`,
+`rag-question-coverage/9`, `rag-safe-text/2`, `rag-gap-notes/1` and `local-synthesis-rules/4`.
+
+**Files and pins.** These hashes were computed with `shasum -a 256` on 2026-11-16 and equal the pins in
+[pfspec] (lines 365, 369 and 371):
+
+| File | sha256 | Note |
+|---|---|---|
+| [psyn7] | `7a6e97ecb3525a67614fbd266923d489d55bd32a5d07afd2e0e3b9cb54fdbc57` | 15,865 bytes |
+| [si4] | `77cb142c18d43302c0c8f60ed5127d4487e6079017b74ad8b9f44fbccecc5fb1` | |
+| [ef4] | `7b737185dc739f2448abc7e447d03ce2c6f7fdf80d0f6c0927916ce673221772` | |
+
+The frozen v6 prompt keeps the pin `aaf3176c…6dd2` ([pfspec] line 92). The v3 schemas keep theirs
+(`05519dca…936a` and `5fdd6eba…ba6d`, [pfspec] lines 296 to 297). `RagVersions.frozenSchemas` now lists six
+files (v1 to v3 of both formats) ([settings]).
+
+**Effect on outputs.** When no flagged merge is present (every v1 record, and every assessed, unflagged v2
+record), "the decisions, confidences, claims and answer text equal `/10`'s". The fact texts, and so the
+evidence IDs, differ by the new merge-uncertainty field ([settings] `Workflow` comment; [p11rep13] VERSIONS).
+
+### 0.8 Tests and evidence
+
+| Run | Result | Source |
+|---|---|---|
+| Before the fix (`P11Repair13Spec`, 6 tests) | "Failed: Total 6, Failed 5, Errors 0, Passed 1" | [p11b13] line 57 |
+| Gate: rag (13 new tests, in `P11Repair13Spec` and `P11Repair13TypedSpec`) | "Passed: Total 292, Failed 0" | [p11g13] line 193 |
+| Gate: services | "Failed: Total 136, Failed 1"; `GATE_EXIT=1` | [p11g13] lines 310 and 315 |
+| Gate: adversarial subset | "Failed: Total 236, Failed 1" | [p11ga13] line 662 |
+
+The two failures are other owners' pinned files ([p11rep13] BLOCKED-ON OWNER):
+
+- the services failure is `ContractExamplesSpec`, on service-engineer's golden examples, which carry the old
+  evidence IDs and versions;
+- the adversarial failure is `P9Repair06Spec` R06-0, test-engineer's version pin.
+
+**Not shown.**
+
+- No full `sbt check` was run after this repair. (True when written. The orchestrator's P11-WO-05 later passed
+  before code repair round 2, and the final full run is pending: section 0A.4, "Full run"; docs review P11-D1-06,
+  [p11drev1].)
+- No retrieval or groundedness metric was measured.
+- The v2 test records are synthetic rewrites of the vendored v1 lines, with fake `rd-v1` IDs ([p11rep13]
+  ASSUMPTIONS 4).
+- No real Spark v2 output has gone through rag ([p11rep13] BLOCKED-ON EVIDENCE).
+
+**Disagreement, recorded and not resolved here.** Two class comments still name the old versions:
+
+- the `ClaimVerifier` class comment names `rag-claim-verifier/5` ([cv] line 29), while `RagVersions.Verifier`
+  is `rag-claim-verifier/6` ([settings] line 88);
+- the `SafeText` comment on the rendering words names `rag-claim-render/3` (`safety/SafeText.scala` line 95),
+  while `ClaimRender.RuleVersion` is `rag-claim-render/4`.
+
+These are comments, not constants. They are reported to rag-engineer.
+
+**Resolved since (P11-REPAIR-15; read by P11-REPAIR-DOCS-4 on 2026-11-16).** rag-engineer corrected both comments
+([p11rep15] FILES MODIFIED). The `ClaimVerifier` class comment now names `rag-claim-verifier/6` ([cv] line 29),
+equal to `RagVersions.Verifier` ([settings] line 96; line 88 when the paragraph above was written), and the
+`SafeText` comment names `rag-claim-render/4` (`safety/SafeText.scala` line 95).
+
+### 0.9 Read-only replay (`documentation-engineer`, 2026-11-16)
+
+Run from the repository root:
+
+```sh
+S=modules/rag/src/main/scala/org/scholarchain/rag/runtime/RagSettings.scala
+grep -o '"rag-workflow/[0-9]*"\|"rag-identity-resolution/[0-9]*"\|"rag-claim-verifier/[0-9]*"\|"rag-ranking/[0-9]*"\|"rag-synthesis-input-v[0-9]*"\|"rag-evidence-fact-v[0-9]*"' "$S" | head -6
+# "rag-workflow/11"
+# "rag-identity-resolution/3"
+# "rag-claim-verifier/6"
+# "rag-ranking/3"
+# "rag-synthesis-input-v4"
+# "rag-evidence-fact-v4"
+grep -c 'val RuleVersion: String = "rag-claim-render/4"' modules/rag/src/main/scala/org/scholarchain/rag/runtime/ClaimRender.scala
+# 1
+grep -c 'val UncertainFactor: Double = 0.5' modules/rag/src/main/scala/org/scholarchain/rag/runtime/ResearcherResolver.scala
+# 1
+shasum -a 256 prompts/synthesis/answer-synthesis-v7.md prompts/schemas/rag-synthesis-input-v4.schema.json prompts/schemas/rag-evidence-fact-v4.schema.json | cut -c1-64
+# 7a6e97ecb3525a67614fbd266923d489d55bd32a5d07afd2e0e3b9cb54fdbc57
+# 77cb142c18d43302c0c8f60ed5127d4487e6079017b74ad8b9f44fbccecc5fb1
+# 7b737185dc739f2448abc7e447d03ce2c6f7fdf80d0f6c0927916ce673221772
+```
+
+The checks in section 20 are the Phase 9 replay. They were not re-run for this section, and some expected
+lines there (for example the workflow and prompt versions) describe the Phase 9 tree.
+
+## 0A. Phase 11 update: fixed failure codes and texts (P11-REPAIR-01, -15 and -16)
+
+Written by `documentation-engineer` on 2026-11-16 under work order P11-REPAIR-DOCS-4 (prose only, no sbt). Line
+numbers refer to the uncommitted Phase 11 tree, read on 2026-11-16.
+
+**Scope.** This section covers three rag-engineer repairs: P11-REPAIR-01 (findings P11-R1-01 and P11-R1-02,
+[p11rep01]), P11-REPAIR-15 (P11-R08-3d-2, [p11rep15]) and P11-REPAIR-16 ([p11rep16]). They apply one rule. A port
+error's own text never leaves rag; with a live adapter that text is the provider's error, "which can name the
+account, a role ARN or key material". It reaches "no answer, abstention reason, gap note, audit field, evidence
+item, retrieval report or model request". Only the error's kind is kept, as a fixed code and text ([pfaults]
+object comment). The `chunking-v2` part of P11-REPAIR-01 is described in [`embeddings.md`](embeddings.md), not
+here.
+
+**Sources.** The Phase 11 run status ([p11rs], rows P11-REPAIR-01, -15 and -16), the three reports, the logs
+[p11b01], [p11g01], [p11b15], [p11g15], [p11b16] and [p11g16], and the code [lm], [wf], [settings], [sret],
+[sfail], [pfaults], [rss], [tpl] and [audit].
+
+### 0A.1 Model failures: `ModelFailure` and `rag-model-failure/1` (P11-REPAIR-01)
+
+**Before.** `ModelError.detail` went into `AttemptRecord.violations` and into the reason `model error: <detail>`.
+From there it reached the abstention, the summary, the audit's `plannerFailure` and `abstentionReason`, and
+`modelCalls`. The pre-fix run showed a provider message with an API key fragment and an account number in the
+synthesis reason ([p11rep01] PER FINDING 1).
+
+**After.** A structured call that ends without usable output gives one `ModelFailure` code ([lm] `enum
+ModelFailure`, line 179). The provider's detail never leaves `StructuredCall`. The failing attempt's only
+violation is the code. The reason is the fixed text `model failure <CODE>: <text>` (`ModelFailure.reason`, [lm]
+line 212), which the workflow prefixes with `planner: ` or `synthesis: ` ([wf] `RagOutcome` comment):
+
+| Code | `retryable` | When | Fixed text |
+|---|---|---|---|
+| `MODEL_MISSING` | false | no language model port (null); no call | "no language model" |
+| `MODEL_NOT_CONFIGURED` | false | the port reports another model ID than `models.synthesisModel`; no call | "the language model is not the configured models.synthesisModel; it was not called" |
+| `MODEL_ID_MISMATCH` | false | a response names another model ID; not retried (the attempt's outcome stays `MODEL_MISMATCH`) | "the response names another model than the configured one" |
+| `MODEL_UNAVAILABLE` | false | `ModelError.Unavailable`, a `Left(null)`, or a non-fatal throwable from `complete` | "the language model is unavailable" |
+| `MODEL_REFUSED` | false | `ModelError.Refused`; not retried | "the language model refused the request" |
+| `MODEL_TRANSIENT` | true | the attempt bound ran out and the last attempt was `ModelError.Transient` | "no answer after <n> attempts (throttled, timed out or a server error)" |
+| `MODEL_INVALID_OUTPUT` | false | the attempt bound ran out and the last attempt was malformed | "no valid output after <n> attempts" |
+
+Source: [lm] lines 179 to 225. `<n>` is the number of attempts.
+
+- **The signal.** `RagOutcome.modelFailure` is `Some(code)` "exactly when the planner or the synthesis call ended
+  without usable output", and `None` for an answer and for every evidence, identity, coverage, budget or
+  verification abstention ([wf] `RagOutcome` comment; `finish` passes `modelFailure.filter(_ =>
+  abstention.isDefined)`, line 900; line 888 before P11-REPAIR-18 moved it). The services read it as a model failure ([`rest-api.md`](rest-api.md)
+  section 5; [p11rep01] SIGNAL FOR SERVICE-ENGINEER).
+- **Violation codes (P11-R1-02; enforced per call since P11-REPAIR-18, P11-R2-02).** `ViolationCodes` keeps only
+  schema paths and rule codes. The planner reports `operations[i]: UNKNOWN_OPERATION` and `rankingMetric:
+  UNKNOWN_METRIC` ([planner] lines 65 and 79; [p11rep01] PER FINDING 2). Since P11-REPAIR-18 every structured
+  call takes a required `ViolationCodes.Vocabulary(fields, rules)` ([lm] lines 251 to 266, and the `run`
+  parameter at line 343); `Vocabulary.of` adds `BaseRules`, which are every core `ViolationCode` plus
+  `OUTPUT_TOO_LARGE`, `DECODE_FAILED` and `NO_RESPONSE`. `StructuredCall.run` passes every decoder code through
+  `ViolationCodes.safe` ([lm] lines 280 and 446), even when a decoder skips `ViolationCodes.path`:
+  - a code without the `<schema path>: <RULE>` or `<RULE>` shape becomes `UNRECOGNIZED_VIOLATION`;
+  - a rule that is not in the vocabulary makes the whole code `UNRECOGNIZED_VIOLATION`;
+  - every path segment that is not a vocabulary field becomes `?` (indices and `$` stay).
+
+  The vocabularies are `PlanDraft.ViolationVocabulary` ([planner] line 108: the planner's field names, plus
+  `years`, `from`, `to`, `startYear` and `endYear`, and its 10 rule codes) and `SynthesisOutput.ViolationVocabulary`
+  ([syn] line 95: its field names, and the rule codes `MISSING`, `TOO_MANY`, `NULL` and `INVALID`) ([p11rep18]
+  P11-R2-02). The comment states the guarantee: the audit and the repair hint hold only vocabulary names, `?`, `$`, indices and
+  `UNRECOGNIZED_VIOLATION`, and "The model can still influence WHICH of those names and indices appear (by what
+  it writes), never their text" ([lm] `ViolationCodes` comment, lines 235 to 245; corrected in P11-REPAIR-DOCS-5,
+  docs review P11-D1-08, [p11drev1]: the earlier "line 250" was `val Unrecognized`, now line 275). The reviewer's
+  example `claims[0].skLiveKEY123: UNKNOWN_KEY` becomes `UNRECOGNIZED_VIOLATION`, and `claims[0].skLiveKEY123:
+  MALFORMED_JSON` becomes `claims[0].?: MALFORMED_JSON`; for both real decoders the output is byte-identical
+  ([p11rep18] P11-R2-02). `ModelCallRecord.modelId` is the configured ID or `not-configured`
+  (`StructuredCall.UnconfiguredModelId`, [lm] line 328).
+- **In the audit.** `ruleVersions` gains `rag-model-failure/1` whenever a model call had an attempt that was not
+  VALID, or failed before any attempt ([wf] `finish`, lines 812 to 816). The repair did not change the workflow
+  version, which stayed `rag-workflow/10`; the changed failure text is versioned by `rag-model-failure/1`
+  ([p11rep01] ASSUMPTIONS 1; [settings] `Workflow` comment). `/11` came later, with P11-REPAIR-13 (section 0.7).
+
+Sections 5.1, 5.2 and 8.2 (item 3) describe the Phase 9 port. The error kinds and the retry policy there still
+hold; the failure text they produce is now the fixed text above.
+
+### 0A.2 Object-store faults in the semantic context (P11-REPAIR-15)
+
+**Before** (P11-R08-3d-2). `SemanticDocuments.get` built `DocumentFault.Unavailable(e.message)` from the
+`ObjectKey.of` and `ObjectStore.get` failures. `SemanticContextBuilder` copied it, cleaned and cut to 160
+characters, into `RejectedHit.detail`, and from there it reached the synthesis input ([p11rep15] BEFORE).
+
+**After.** The detail is a fixed text chosen by the kind of failure; the store's message is never read ([sret]
+`SemanticDocuments`, lines 40 to 47, 55 to 60 and 71):
+
+| Failure | `RejectedHit.detail` |
+|---|---|
+| `ObjectKey.of` refuses the key | "textRef names an invalid object key" |
+| `StorageError.NotFound` | "the object store has no object at textRef" |
+| `StorageError.Transient` | "the object store read failed (retryable)" |
+| any other kind (`Invalid`, `LimitExceeded`, `ConditionFailed`, `Left(null)`) | "the object store refused the read" |
+
+The reason label stays `DOCUMENT_UNAVAILABLE`. The texts "textRef is not an s3:// pointer" and "metadata textRef
+is missing", and the `DOCUMENT_INVALID` detail (validator path and code pairs), are unchanged. No version changed:
+no version covers the wording of a rejection detail, and a run without a storage fault is identical ([p11rep15]
+AFTER and VERSIONS).
+
+### 0A.3 Port failures: `PortFaults`, `SemanticFailure` and `rag-port-failure/1` (P11-REPAIR-16)
+
+P11-REPAIR-15 reported a related leak path by code reading (semantic-stage failure text into the gap notes), and
+the orchestrator routed it as P11-REPAIR-16 ([p11rep15] RISKS 1 and NEXT GATE; [p11rs] row P11-REPAIR-16).
+
+**Before.** The semantic stage stated the vector index's message, the embedder's detail (`query not embedded:
+<detail>`), the physical-name lookup's error, or the embedding-model check text that named the embedder's model
+ID. That text went into `semanticFailure` and the gap note "No semantic context: <text>.". Key-value and graph
+errors reached abstention reasons ("no active run: ...", "identity resolution failed: ..."), gap notes, the audit
+and the synthesis input ([p11rep16] FILES MODIFIED and SITES CHECKED 1 to 9).
+
+**`PortFaults`** ([pfaults]). It names each port by a fixed label (`GRAPH` "graph store", `KEY_VALUE` "key-value
+store", `VECTOR_INDEX` "vector index", `OBJECT_STORE` "object store") and keeps only the kind of the
+`StorageError`:
+
+| Kind | Code | Retryable | Text (`<port>` is the label) |
+|---|---|---|---|
+| `TRANSIENT` | `STORE_TRANSIENT` | yes | "the <port> call failed (retryable)" |
+| `NOT_FOUND` | `STORE_NOT_FOUND` | no | "the <port> has no such resource" |
+| `LIMIT_EXCEEDED` | `STORE_LIMIT_EXCEEDED` | no | "the <port> refused the call: a service limit was exceeded" |
+| `CONDITION_FAILED` | `STORE_CONDITION_FAILED` | no | "the <port> refused a conditional write" |
+| `REFUSED` | `STORE_REFUSED` | no | "the <port> refused the call"; also an invalid request, an unknown error or `null` |
+
+Source: [pfaults] lines 15 to 58.
+
+**`SemanticFailure`** ([sfail]). It says why semantic retrieval gave no context, with a fixed code and text:
+
+| Case | Code | Text |
+|---|---|---|
+| `NOT_CONFIGURED` | `SEMANTIC_NOT_CONFIGURED` | "no semantic retrieval is configured" (unchanged) |
+| `EMBEDDER_MISMATCH` | `EMBEDDER_MISMATCH` | "the query embedder is missing or is not the configured embedding model" |
+| `RUN_ID_INVALID` | `RUN_ID_INVALID` | "the active run ID is required" |
+| `TOP_K_OUT_OF_RANGE` | `TOP_K_OUT_OF_RANGE` | "topK must be within 1..10000" (`ServiceLimits.VectorQueryMaxTopK`) |
+| `EMBEDDING_INVALID_INPUT` | `EMBEDDING_INVALID_INPUT` | "the query was not embedded: the embedder refused the input" |
+| `EMBEDDING_TRANSIENT` | `EMBEDDING_TRANSIENT` | "the query was not embedded: the embedder call failed (retryable)" |
+| `EMBEDDING_UNAVAILABLE` | `EMBEDDING_UNAVAILABLE` | "the query was not embedded: the embedder is unavailable" |
+| `INDEX_NAME_INVALID` | `INDEX_NAME_INVALID` | "a vector index has no valid configured physical name" |
+| `INDEX_TRANSIENT` | `INDEX_TRANSIENT` | "the vector index call failed (retryable)" |
+| `INDEX_NOT_FOUND` | `INDEX_NOT_FOUND` | "the vector index has no such resource" |
+| `INDEX_REFUSED` | `INDEX_REFUSED` | "the vector index refused the call" |
+| `CONTEXT_INVALID` | `CONTEXT_INVALID` | "the semantic context could not be built" |
+
+Source: [sfail] lines 12 to 90. The three `INDEX_*` texts are the `PortFaults` texts for the vector index. Only
+`EMBEDDING_TRANSIENT` and `INDEX_TRANSIENT` are retryable (line 89). `ofEmbed` and `ofIndex` choose a case by the
+error's kind only (lines 97 and 104).
+
+**Where the fixed texts are stated.**
+
+- **Gap note.** `No semantic context: <fixed text>.` ([wf] line 517). The note "No semantic context: no semantic
+  retrieval is configured." (section 3) is the `SEMANTIC_NOT_CONFIGURED` case, with its text unchanged.
+- **Semantic retrieval report.** `SemanticRetrievalReport.failure` is the fixed text, and the new trailing field
+  `failureKind: Option[SemanticFailure]` carries the case ([wf] `SemanticRetrievalReport`, line 41).
+- **Retriever.** `SemanticRetriever.retrieveEachTyped` returns `Either[SemanticFailure, SemanticContext]`.
+  `retrieveEach` and `retrieveInRun` keep their `Either[String, ...]` signatures, and their `Left` is the fixed
+  text ([sret] lines 109, 122 and 136; [p11rep16] FILES MODIFIED).
+- **Key-value reads.** `RunScopedStore` states a failed read of the active-run pointer, `get`, `batchGet` or
+  `query` as `PortFaults.text(KEY_VALUE, e)` and counts it in `portFailures` ([rss] lines 52 to 58).
+- **Graph calls.** `BoundedGraph.run` states `STORE_ERROR` as `<template>: <the graph store text>` and
+  `QUERY_REFUSED` as `<template>: the parameterized query was refused before it was sent` ([tpl] lines 362 to 371
+  and 385). A timeout or a failure in the graph runner keeps the P11-REPAIR-01 form `<template>: <CODE>: <detail>`.
+  rag-engineer checked that its detail is only an exception class's simple name, and left it unchanged
+  ([p11rep16] SITES CHECKED 7 and ASSUMPTIONS 1).
+- **Audit writes.** `AuditWriter` states a failed put as `PortFaults.text(KEY_VALUE, e)`, so `storeFaults` holds
+  "evidence bundle write failed: <fixed text>" (section 13; [audit] lines 45 and 121).
+
+**In the audit.** `ruleVersions` names `rag-port-failure/1` only when a port-failure text was stated: a semantic
+failure other than `SEMANTIC_NOT_CONFIGURED`, a graph call with outcome `STORE_ERROR` or `QUERY_REFUSED`, a
+failed key-value read (`portFailures > 0`), or a failed bundle write ([wf] `finish`, lines 818 to 826 when
+P11-REPAIR-16 was described). Since P11-REPAIR-18 (P11-R2-03) it is also named for two text forms that existed
+before the rule but were named by no version: a graph call with outcome `TIMEOUT_OR_FAILURE` (the bounded graph
+call failure `<template>: <GraphCallFailure>: <detail>`), and a shown semantic hit rejected with reason
+`DOCUMENT_UNAVAILABLE` whose detail is one of `SemanticDocuments.StorageFaultTexts` (the object-store texts of
+section 0A.2) ([wf] `finish`, lines 818 to 836; [sret] line 48; [p11rep18] P11-R2-03). No text changed, so the
+version stays `/1` ([pfaults] object comment, lines 14 to 21; [p11rep18] VERSIONS and ASSUMPTIONS 1). Runs with
+healthy ports and runs without semantic ports do not name it, so the services explain example is unchanged
+([p11rep16] VERSIONS; [p11rep18] VALIDATION RESULTS: "no services golden example changed").
+
+**Versions.** New: `rag-port-failure/1` ([pfaults] line 22, line 15 before P11-REPAIR-18 added its member list;
+`RagVersions.PortFailure`, [settings] line 70). Unchanged: `rag-workflow/11` ("healthy-port runs identical") and
+`rag-gap-notes/1` (it "versions source-citation rendering, not note wording"). No prompt, schema or audit format
+changed ([p11rep16] VERSIONS). P11-REPAIR-18 changed no version either ([p11rep18] VERSIONS).
+
+**Not changed** ([p11rep16] SITES CHECKED 5, 7 and 12 to 16): the run-scoped store's fault log (fixed integrity
+reasons plus partition and run key); the graph runner's exception class names; `TEMPLATE_MISMATCH` and
+`DOCUMENT_INVALID` in the semantic context builder; core ID validation messages in the evidence builder;
+start-up configuration messages for table names; chunking messages at build time; and "internal fault: <class
+simple name>".
+
+### 0A.4 Tests and evidence
+
+| Run | Result | Source |
+|---|---|---|
+| P11-REPAIR-01, before the fix (`P11Repair01Spec`, 5 tests) | "Failed: Total 5, Failed 4, Errors 0, Passed 1" | [p11b01] line 111 |
+| P11-REPAIR-01 gate: rag (`P11Repair01TypedSpec` 7, `P11Repair01Spec` 5) | "Passed: Total 279, Failed 0" | [p11g01] lines 12, 151 and 189 |
+| P11-REPAIR-01 gate: adversarial subset | "Failed: Total 243, Failed 2" (P11-21p and P11-21n, other owners) | [p11g01] line 864; [p11rep01] TEST RESULTS |
+| P11-REPAIR-15, before the fix (`P11Repair15Spec`, 3 tests) | "Failed: Total 3, Failed 3, Errors 0, Passed 0" | [p11b15] line 71 |
+| P11-REPAIR-15 gate: rag | "Passed: Total 295, Failed 0" | [p11g15] line 196 |
+| P11-REPAIR-15 gate: adversarial subset (`P11SemanticDetailSpec` 3 of 3) | "Passed: Total 294, Failed 0" | [p11g15] lines 311 and 912 |
+| P11-REPAIR-16, before the fix (`P11Repair16Spec`, 9 tests) | "Failed: Total 9, Failed 8, Errors 0, Passed 1" | [p11b16] line 191 |
+| P11-REPAIR-16 gate: rag (`P11Repair16Spec` 9, `P11Repair16TypedSpec` 7) | "Passed: Total 311, Failed 0" | [p11g16] lines 17, 56 and 200 |
+| P11-REPAIR-16 gate: services | "Passed: Total 140, Failed 0" | [p11g16] line 252 |
+| P11-REPAIR-16 gate: adversarial subset (p11, runtime, embedding) | "Passed: Total 294, Failed 0" | [p11g16] line 918 |
+
+In the P11-REPAIR-16 tests each failing port returns a marker together with a synthetic account number and ARN.
+The marker is absent from the answer JSON, `abstentionReason`, the gaps, the audit (outcome and stored), the
+evidence bundle, the semantic context, both retrieval reports, `auditStored` and every model request
+([p11rep16] COVERAGE).
+
+**Not shown.**
+
+- No full `sbt check` was run in these repairs; each ran a targeted gate ([p11rep01] BLOCKED-ON EVIDENCE;
+  [p11rep15] TEST RESULTS; [p11rep16] TEST RESULTS).
+- No live provider error was used; the markers are synthetic.
+- No retrieval or groundedness metric was measured ([p11rep15] VALIDATION RESULTS).
+
+**Full run (update, P11-REPAIR-DOCS-5; docs review P11-D1-06, [p11drev1]).** The orchestrator's P11-WO-05, the
+first full `sbt check` of the Phase 11 tree that passed, ended `SBT_CHECK_EXIT=0` at 2026-11-16T14:37:28Z
+([p11wo05] line 2446; [p11wo05end]); its project lines include "Passed: Total 311, Failed 0" (line 2424; rag 311
+in [p11rs] row P11-WO-05) and the adversarial "Passed: Total 1263, Failed 0" (line 2430). That run is after
+P11-REPAIR-01, -13, -15 and -16 and **before code repair round 2** (P11-REPAIR-17 to -21, section 0A.5), so it is
+not the run of record of the final tree. (Update, P11-REPAIR-DOCS-6.) P11-WO-05b, on the round 2 tree before
+P11-REPAIR-21, ended `SBT_CHECK_EXIT=1` on one services test ([p11wo05b] line 2525; [`rest-api.md`](rest-api.md)
+section 19, item 33). P11-WO-06, after P11-REPAIR-21, ended `SBT_CHECK_EXIT=0` ([p11wo06] line 2535), with
+"Passed: Total 319, Failed 0" (line 2516; rag 319 in [p11rs] row P11-WO-06) and the adversarial "Passed: Total
+1267, Failed 0" (line 2519); it ran **before code repair round 3** (P11-REPAIR-22 to -24), which changed code after
+it, so it is not the run of record either. No rag file is in repair round 3 ([p11rs] repair round 3 rows).
+**P11-WO-07 is the run of record for Phase 11:** the orchestrator's full `sbt check` on the final code tree, after
+code repair round 3 (2026-11-16T20:57:55Z to 21:15:59Z, [p11wo07start], [p11wo07end]), ended `SBT_CHECK_EXIT=0`
+([p11wo07] line 2538) after "Recorded passing gate" (line 2537), with "Passed: Total 319, Failed 0" (line 2521; rag
+319 in [p11rs] row P11-WO-07) and the adversarial "Passed: Total 1267, Failed 0" (line 2522); 4,105 tests, 0
+failed, over the ten totals at lines 2514 to 2522 and 2530 ([p11rs] row P11-WO-07). The code-diff sha256
+(excluding `docs/` and `README.md`) is `776001d6…b6f1` at the start ([p11wo07diff]) and after the run ([p11rs] row
+P11-WO-07), so no code changed during it. P11-WO-05 and P11-WO-06 predate later repairs.
+
+### 0A.5 Code repair round 2: violation vocabulary, port-failure audit and graph-call slots (P11-REPAIR-18)
+
+Written by `documentation-engineer` on 2026-11-16 under work order P11-REPAIR-DOCS-5 (prose only, no sbt), from
+rag-engineer's report [p11rep18] and its logs [p11b18] and [p11g18]. Code review round 2 raised P11-R2-02,
+P11-R2-03 and P11-R2-05 as NITs ([p11rv2]).
+
+- **P11-R2-02, violation codes enforced.** Section 0A.1, "Violation codes".
+- **P11-R2-03, `rag-port-failure/1` names two more text forms.** Section 0A.3, "In the audit".
+- **P11-R2-05, one atomic state per graph call.** `GraphCallRunner` runs at most `maxInFlight` graph calls at once,
+  and a call holds its slot until its body really ends ([tpl] class comment, lines 225 to 230). Before the repair,
+  a cancel that came after the executor's state check but before the body started could release the slot while
+  the body still ran, so the slot count could briefly undercount ([p11rv2] P11-R2-05). Now each call has one atomic
+  state ([tpl] lines 274 to 295): `PENDING`, then exactly one of `RUNNING` (the worker won: the body runs and only
+  its own `finally` frees the slot) or `ABANDONED` (the caller won, by a cancel or a failed submit: the caller frees
+  the slot and the body never runs; it ends with a `CancellationException`). So each call releases its slot exactly
+  once ([p11rep18] P11-R2-05). The test-only seam `beforeStart` is on a `private[runtime]` primary constructor; the
+  public `(maxInFlight, threadName)` constructor is unchanged ([tpl] lines 231 to 241).
+- **Versions.** None changed: `rag-workflow/11`, `rag-model-failure/1` and `rag-port-failure/1` stay; no prompt or
+  schema changed; retrieval and groundedness were not measured, and no improvement is claimed ([p11rep18]
+  VERSIONS).
+
+| Run | Result | Source |
+|---|---|---|
+| P11-REPAIR-18, before the fix (`P11Repair18Spec`, 8 tests, against a scaffold with the new signatures and the old logic) | "Failed: Total 8, Failed 5, Errors 0, Passed 3" | [p11b18] line 76; [p11rep18] TEST RESULTS |
+| P11-REPAIR-18 gate: rag (`P11Repair18Spec` 8 of 8) | "Passed: Total 319, Failed 0" | [p11g18] lines 169 and 207 |
+| P11-REPAIR-18 gate: services | "Passed: Total 140, Failed 0" | [p11g18] line 261 |
+| P11-REPAIR-18 gate: adversarial subset (p11, runtime, embedding) | "Passed: Total 294, Failed 0" | [p11g18] line 927 |
+| P11-REPAIR-19 gate (test-engineer's guards; R19-c1 for P11-REPAIR-18 through the workflow and HTTP) | "Passed: Total 355, Failed 0, Errors 0, Passed 355" | [p11g19] line 717; [p11t19] TEST RESULTS |
+
+test-engineer's R19-c1 gives the planner and synthesis first outputs fabricated identifier-shaped keys; both tasks
+are repaired at attempt 2, the repair hints read `?.?: MALFORMED_JSON` ([p11g19] line 58), and the marker is
+absent from repair hints, model inputs, the response, explain, the evidence route, store items, logs and metrics
+([p11t19] item 4). None of these is a full `sbt check`; [p11rep18] NEXT GATE names the orchestrator's full `sbt
+check`, which is pending (see "Full run" above).
 
 ## 1. Evidence
 
@@ -563,6 +1092,18 @@ after repair 17 and 267 after repair 19 ([run-status] P9-WO-01 note; [rep01], [r
 | Benchmark | three runs recorded | twenty runs recorded; known failures v3 with `failureMode` | section 17 |
 | Prompt-injection gate test G5e | the question reaches synthesis | abstains before synthesis (N2), and its reason check is N2-specific (R3-4); the variant G5e2 keeps a question that reaches synthesis and bounds the content of removed-claim reasons (R3-3) | [injgate]; section 11 |
 
+**Phase 11 (P11-REPAIR-13).** The "Now" column above is the Phase 9 state, kept as history. Since Phase 11
+repair 13, these values have changed:
+
+- the workflow is `rag-workflow/11`;
+- the synthesis prompt is `rag-synthesis-prompt-v7` (v6 frozen);
+- the current schemas are `rag-evidence-fact-v4` and `rag-synthesis-input-v4` (v3 frozen);
+- claim text follows `rag-claim-render/4`;
+- identity resolution is `rag-identity-resolution/3`, under which a flagged merge is an uncertain identity;
+- rankings are `rag-ranking/3`, where each entry also carries its merge uncertainty.
+
+See section 0.7.
+
 ## 2. Scope and human decisions
 
 From [run-status] "Authorization and human decisions (2026-11-14)":
@@ -743,7 +1284,9 @@ CollaborationWorkflow(RagPorts(graph, store, model, semantic), settings, clock, 
 - `RagPorts`: `graph: GraphQuery`, `store: KeyValueStore`, `model: LanguageModel`, and an optional
   `semantic: SemanticPorts` (vector index, object store, embedder, embedding model spec) ([wf]; [eb]
   `SemanticPorts`). Without semantic ports the answer states "No semantic context: no semantic retrieval is
-  configured." ([eb] `SemanticStage.run`; [wf] stage "semantic").
+  configured." ([eb] `SemanticStage.run`; [wf] stage "semantic"). Since P11-REPAIR-16 this is the fixed text of
+  `SemanticFailure.NOT_CONFIGURED`, and every other semantic failure is stated as "No semantic context: <fixed
+  text>." from the same enum, never with a port's message (section 0A.3).
 - `RagSettings.from(config, limits)` checks the configuration once. It refuses a configuration without a
   `dynamoDb` section, with a `retrieval.fusionPolicyVersion` other than `fusion-v1`, without graph windows, with
   `retrieval.contextTokenBudget` below 1000, or with a non-positive `neptune.queryTimeoutMs` ([settings]
@@ -764,6 +1307,16 @@ CollaborationWorkflow(RagPorts(graph, store, model, semantic), settings, clock, 
 The workflow version is `rag-workflow/10` ([settings] `RagVersions.Workflow`). The stage list is the class comment of
 `CollaborationWorkflow` ([wf]); the work order names the stages as agents ([prompt]).
 
+**Phase 11 (P11-REPAIR-13).** The workflow is now `rag-workflow/11`, and the stage list is unchanged. In the
+table below, some rows name the Phase 9 versions, kept as history:
+
+- stage 2 resolves a flagged merge as `IDENTITY_UNCERTAIN` (`rag-identity-resolution/3`);
+- stage 4 facts and ranking entries carry a merge uncertainty (`rag-evidence-fact-v4`, `rag-ranking/3`);
+- stage 8 sends `rag-synthesis-input-v4` with prompt `rag-synthesis-prompt-v7`;
+- stage 9 applies `rag-claim-verifier/6` and `rag-claim-render/4`.
+
+See sections 0.3 to 0.7.
+
 | # | Work-order agent | Code | Consumes | Produces |
 |---|---|---|---|---|
 | 1 | QueryPlannerAgent | `QueryPlanner` ([planner]) | the question (cleaned), the operation and metric allowlists, the configured windows, the typed request sections | a validated core `QueryPlan` and a result limit, or a planner failure (abstain). One model call, `rag-planner-input-v1` to `rag-plan-output-v1` |
@@ -772,7 +1325,7 @@ The workflow version is `rag-workflow/10` ([settings] `RagVersions.Workflow`). T
 | 4 | PathFinderAgent | `GraphStages.path`, `coauthors` ([stages]) | two resolved IDs (path) or one (coauthors); table `path-evidence`; template `coauthor-edges/1`; table `edge-support` | `PathFact` (FOUND, NO_PATH, BEYOND_SEARCH_BOUND, or a stored status) and `CoauthorEdgeFact` with supporting work IDs and, from `rag-evidence-fact-v3`, the stored identity status of each researcher; withheld edges become gap notes |
 | 5 | CommunityAnalystAgent | `GraphStages.community`, `neighborCommunities`, `bridge`, `coreness` ([stages]) | resolved IDs; tables `community-membership`, `bridges`, `coreness`; template `coauthor-edges/1` | `CommunityFact`, `NeighborCommunitiesFact` (with completeness flags from `-v3`), `BridgeFact` (degree apart from participation coefficient and sampled betweenness), `CorenessFact` |
 | (3 to 5) | ranking | `GraphStages.ranking` ([stages]), rules `rag-ranking/2` | one metric, one window, the filters; templates `window-researchers/2`, `topic-researchers/2`, `institution-researchers/2`, `researcher-by-id/1`; table `researcher-metrics` | one `RankingFact` whose entries carry their stored identity status, plus the `MetricFact` of each ranked researcher; for `BRIDGE_SCORE`, their `BridgeFact`s (section 9.5) |
-| 6 | SemanticContextAgent | `SemanticStage` ([eb]), `SemanticRetriever.retrieveEach` ([sret]) | the cleaned question, the plan's operations, resolved IDs, the primary window, the active run | one bounded `rag-semantic-context-v2` context, `SEMANTIC_ONLY`, or a failure stated as a gap note |
+| 6 | SemanticContextAgent | `SemanticStage` ([eb]), `SemanticRetriever.retrieveEach` ([sret]) | the cleaned question, the plan's operations, resolved IDs, the primary window, the active run | one bounded `rag-semantic-context-v2` context, `SEMANTIC_ONLY`, or a `SemanticFailure` (since P11-REPAIR-16: a fixed code and text, never a port's message; `SemanticRetriever.retrieveEachTyped`) stated as the gap note "No semantic context: <fixed text>." (section 0A.3) |
 | 7 | EvidenceBuilderAgent | `EvidenceBuilder.build` ([eb]), `rag-evidence-builder/2` | identity and graph facts, the semantic context, identity confidences | one bounded core `EvidenceBundle`: graph facts in `graphEvidence`, semantic hits in `semanticContext` (section 11) |
 | 8 | AnswerSynthesisAgent | `AnswerSynthesis` ([syn]) | the bundle's graph facts, the semantic context, the rendered gap notes, within the context budget | claim drafts, each with evidence IDs and typed assertions. One model call, `rag-synthesis-input-v3` to `rag-synthesis-output-v1`, prompt `rag-synthesis-prompt-v6`; no call when no evidence item fits the budget |
 | 9 | ClaimVerificationAgent | `ClaimVerifier.verify` ([cv]) with `ClaimRender` ([render]), `SafeText` ([safe]) and `ClaimText` ([ctext]) | the bundle and the claim drafts | one `VerifiedClaim` per draft with status VERIFIED, PARTIALLY_SUPPORTED, UNSUPPORTED or CONFLICTING (section 12); no model call |
@@ -802,7 +1355,7 @@ Order and control in `CollaborationWorkflow` ([wf]):
   when no researcher is named. With named researchers, a metric question reports their stored values ([wf]
   comment before `val ranking`; [r01] "Allowed plan operations").
 - The semantic stage runs after the graph stages. Its failure is a gap note, not an abstention ([wf] stage
-  "semantic").
+  "semantic"). Since P11-REPAIR-16 the note's text is a fixed `SemanticFailure` text (section 0A.3).
 - Gap notes are `GapNote` values with sources. They are rendered after the bundle is built, so a note can cite
   the evidence IDs of the bundle ([wf] `renderedGaps`; [gapnotes]; section 12.7).
 - The answer summary is assembled by `AnswerAssembler.answer` from kept claims, a fixed glossary, a tie note, an
@@ -852,6 +1405,10 @@ The primary window, used by every stage except the temporal metrics, is the last
 - Token counts are the model's when it reports them. Otherwise rag estimates them as `ceil(utf8 bytes / 4)`
   (`rag-token-estimate/1`, [lm] `TokenUsage.estimate`). Every attempt is recorded (`AttemptRecord`: outcome,
   tokens, token source, violation codes).
+- (Phase 11, P11-REPAIR-01.) A call that ends without usable output now gives one `ModelFailure` code and the
+  fixed reason `model failure <CODE>: <text>`. The failing attempt's only violation is that code, and the
+  provider's error detail never leaves `StructuredCall` ([p11rep01] PER FINDING 1). A response that names another model gives the code
+  `MODEL_ID_MISMATCH`; its attempt outcome is still `MODEL_MISMATCH` (section 0A.1).
 
 Tests, each passing in [v20] ([lmspec]): "malformed output is retried with violation codes only, then accepted",
 "the retry is bounded: three malformed outputs fail the call", "a field outside the format (query text,
@@ -916,7 +1473,8 @@ unchanged" ([rep13]); repair 15 "`prompts/**` untouched" ([rep15] "Versions"); r
 | Prompt ID | File | File sha256 (replayed, check O) | Bytes | State |
 |---|---|---|---|---|
 | `rag-planner-prompt-v1` | [`prompts/planner/query-plan-v1.md`][pplan] | `13774979341bfce8017f2b6a418fb39b01226ab5a25f2635d572af73842b10b1` | 2398 | current, stage 1; pinned as a current file |
-| `rag-synthesis-prompt-v6` | [`prompts/synthesis/answer-synthesis-v6.md`][psyn6] | `aaf3176c20ee4f6f605c3cf5500cf3a81dcf9084e93b82d5b19e4321c3116dd2` | 14502 | current, stage 8 (repair 09); pinned as a current file; embeds the `semantic-context-prompt-v2` fragment after its version line |
+| `rag-synthesis-prompt-v7` | [`prompts/synthesis/answer-synthesis-v7.md`][psyn7] | `7a6e97ecb3525a67614fbd266923d489d55bd32a5d07afd2e0e3b9cb54fdbc57` | 15865 | **Phase 11:** current, stage 8 (P11-REPAIR-13); pinned as a current file ([pfspec] line 365); hash and size read by `documentation-engineer` on 2026-11-16, not by check O (section 0.7) |
+| `rag-synthesis-prompt-v6` | [`prompts/synthesis/answer-synthesis-v6.md`][psyn6] | `aaf3176c20ee4f6f605c3cf5500cf3a81dcf9084e93b82d5b19e4321c3116dd2` | 14502 | current, stage 8 (repair 09), until Phase 11 repair 13; now frozen, with its sha256 pinned ([pfspec] line 92); embeds the `semantic-context-prompt-v2` fragment after its version line |
 | `rag-synthesis-prompt-v5` | [`answer-synthesis-v5.md`][psyn5] | `740678604a93979e8b4101b31fef9505fd68096b71cac877b916607a1530066f` | 13163 | frozen (served in repair 07 and 08); sha256 pinned |
 | `rag-synthesis-prompt-v4` | [`answer-synthesis-v4.md`][psyn4] | `2dad0761643ff54862452efe4d46f131071e07e4b02a7260cf73a5eb7c9b5e9d` | 11124 | frozen (served in repair 05 and 06); sha256 pinned |
 | `rag-synthesis-prompt-v3` | [`answer-synthesis-v3.md`][psyn3] | `af71df653e27f8acc75d412ce0bdbb0b292eb1a54cea8e403ee4efb73e942df4` | 9481 | frozen (served in repair 03 and 04); sha256 pinned |
@@ -967,6 +1525,14 @@ unchanged" ([rep13]); repair 15 "`prompts/**` untouched" ([rep15] "Versions"); r
   letter inside one script (LATIN SMALL LETTER ALPHA, small capitals) or a script made of Latin shapes is never
   written as a name. Every other rule, the canonical forms, the input `rag-synthesis-input-v3`, the output
   `rag-synthesis-output-v1` and the semantic fragment are unchanged from v5" ([psyn6] header).
+- v7 (Phase 11 repair 13; human decisions "Flag it" on P11-R1-12, then "Carry it through"), from the v7 file
+  header ([psyn7]) and `diff` against v6:
+  - the first line names input `rag-synthesis-input-v4`;
+  - rule 4 names `rag-claim-render/4`;
+  - rule 5 marks "NAME (ID, identity unresolved)" when the cited fact "states the identity as unresolved". v6
+    tied that mark to a `resolutionStatus` other than LINKED or UNLINKED.
+
+  "What prompt v6 tells the model" above is the Phase 9 text, kept as history.
 
 Cost recorded by rag-engineer: "Prompt v3 is ~5.5 KB of rules (~600 tokens of the context budget)" ([rep03]
 RISKS); "Prompt v4 ~8.7 KB (v3 ~5.5 KB); budget tests pass" ([rep05] RISKS). No figure is recorded for v5 or v6
@@ -977,15 +1543,19 @@ beyond the file sizes in the table.
 Each rag format is a file under `prompts/schemas/` ([schemas]). The version rule in every file: "a field added,
 removed or changed in meaning is a new $id". `RagVersions.schemas` names the current six and
 `RagVersions.frozenSchemas` the four kept as history ([settings]; check Q). `PromptFilesSpec` pins all ten
-(lines 283 to 286 for the frozen four, lines 356 to 361 for the current six).
+(lines 283 to 286 for the frozen four, lines 356 to 361 for the current six). (Phase 9 counts and lines. Since
+Phase 11 repair 13, `frozenSchemas` lists six, adding the v3 fact and synthesis-input schemas, so twelve files
+are pinned; section 0.7.)
 
 | Schema `$id` | State | sha256 (check O) | What it adds (from the file's title) |
 |---|---|---|---|
 | `rag-planner-input-v1` | current | `6d28874a…8e7b` | "Planner model input (QueryPlanner.input)" |
 | `rag-plan-output-v1` | current | `8b2bb4d2…e0a` | "Planner model output (PlanDraft); every key is required, null where allowed; no other key" |
-| `rag-synthesis-input-v3` | current (repair 07) | `5fdd6eba…ba6d` | "graph facts are rag-evidence-fact-v3; each gap is a rendered gap note whose numbers cite their sources" |
+| `rag-synthesis-input-v4` | **Phase 11:** current (P11-REPAIR-13) | `77cb142c…fb1` (read 2026-11-16, not by check O; [pfspec] line 369) | "graph facts are rag-evidence-fact-v4, which state the merge uncertainty of each researcher's stored identity" ([si4]) |
+| `rag-synthesis-input-v3` | current (repair 07) until Phase 11 repair 13; now frozen, pin unchanged ([pfspec] line 297) | `5fdd6eba…ba6d` | "graph facts are rag-evidence-fact-v3; each gap is a rendered gap note whose numbers cite their sources" |
 | `rag-synthesis-output-v1` | current | `b615e59e…d716` | "claims only, no summary, no reasoning" |
-| `rag-evidence-fact-v3` | current (repair 07) | `05519dca…936a` | "a coauthor edge carries the coauthor's stored identity resolution status, a path hop the status of its researcher (P9-F17 on every claim), and the neighbouring communities carry completeness flags (review round 1 finding 6)" |
+| `rag-evidence-fact-v4` | **Phase 11:** current (P11-REPAIR-13) | `7b737185…1772` (read 2026-11-16, not by check O; [pfspec] line 371) | "an identity fact, a ranking entry, a coauthor edge and a path hop carry the merge uncertainty of the researcher's stored identity ($defs/MergeUncertainty, from researcher-resolution-v2)" ([ef4]; section 0.5) |
+| `rag-evidence-fact-v3` | current (repair 07) until Phase 11 repair 13; now frozen, pin unchanged ([pfspec] line 296) | `05519dca…936a` | "a coauthor edge carries the coauthor's stored identity resolution status, a path hop the status of its researcher (P9-F17 on every claim), and the neighbouring communities carry completeness flags (review round 1 finding 6)" |
 | `rag-query-audit-v1` | current | `ec28453b…a656` | the audit record; "it holds the cleaned question inside the persisted plan, cleaned query names in abstentionReason, claim text only as hashes" (title corrected in place in repair 01, D2; `$id` unchanged; pinned in that state from repair 07, [rep07] item 8) |
 | `rag-synthesis-input-v2` | frozen (repair 05 to 06) | `3222cefe…5f` | "graph facts are rag-evidence-fact-v2" |
 | `rag-evidence-fact-v2` | frozen (repair 05 to 06) | `228767ea…3618` | "a ranking entry carries the stored identity resolution status of its researcher" (P9-F17) |
@@ -1011,23 +1581,24 @@ as they did when the fact format changed in repair 05 ([rep05] RISKS).
 
 Current values are read from the code constants (check Q): [settings] `RagVersions`, [render], [ctext],
 [coverage], [covlists], [safe], [gapnotes] and [untrusted]. History is from the reports and the constants'
-comments.
+comments. The five values marked "Phase 11 repair 13" were read by `documentation-engineer` on 2026-11-16
+(section 0.9). Check Q, the Phase 9 replay, did not read them.
 
 | Rule | Current | Earlier | Changed in | Governs |
 |---|---|---|---|---|
-| Workflow | `rag-workflow/10` | `/1`; `/2` (repair 01); `/3` (repair 05); `/4` (repair 07); `/5` (repair 09: coverage `/4`, safe text `/2`, neighbour-note causes); `/6` (repair 11: coverage `/5`; summary note order and count, N3; the unread-words note whatever the constraints, N4); `/7` (repair 13: coverage `/6`, the person-reference abstention, R3-1; "1 more note is not shown.", R3-5); `/8` (repair 15: coverage `/7`, the person-reference abstention also inside a global who/which question, with a who/which wording of its reason; R14-4, "Extend the rule"); `/9` (repair 17: coverage `/8`: clause locality of an object pronoun, R4-1; the own phrase directly after the copula or partitive, R4-2; the who/which wording of the person reason from the question, not from `Probing.global`, R4-4; "Fix R4-1 and R4-2") | repair 19 (coverage `/9`, "with no change to this file's code": the partitive own phrase up to the next verb and a pronoun directly after a copular "of", R5-1; "write", "wrote", "written" as vocabulary, R5-3; "Fix R5-1"; bumped "because workflow outcomes change through coverage `/9`", [rep19] ASSUMPTIONS 3) | the ten stages ([wf] class comment; [settings] `Workflow` comment) |
+| Workflow | `rag-workflow/11` (Phase 11 repair 13: flagged merges, section 0; `/10` was current through Phase 9, from repair 19 as described in the "Changed in" cell) | `/1`; `/2` (repair 01); `/3` (repair 05); `/4` (repair 07); `/5` (repair 09: coverage `/4`, safe text `/2`, neighbour-note causes); `/6` (repair 11: coverage `/5`; summary note order and count, N3; the unread-words note whatever the constraints, N4); `/7` (repair 13: coverage `/6`, the person-reference abstention, R3-1; "1 more note is not shown.", R3-5); `/8` (repair 15: coverage `/7`, the person-reference abstention also inside a global who/which question, with a who/which wording of its reason; R14-4, "Extend the rule"); `/9` (repair 17: coverage `/8`: clause locality of an object pronoun, R4-1; the own phrase directly after the copula or partitive, R4-2; the who/which wording of the person reason from the question, not from `Probing.global`, R4-4; "Fix R4-1 and R4-2") | repair 19 (coverage `/9`, "with no change to this file's code": the partitive own phrase up to the next verb and a pronoun directly after a copular "of", R5-1; "write", "wrote", "written" as vocabulary, R5-3; "Fix R5-1"; bumped "because workflow outcomes change through coverage `/9`", [rep19] ASSUMPTIONS 3) | the ten stages ([wf] class comment; [settings] `Workflow` comment) |
 | Local planner | `local-planner-rules/3` | `/1`; `/2` (repair 01) | repair 05 (P9-F21) | section 7.3 |
 | Local synthesis | `local-synthesis-rules/4` | `/1`; `/2` (repair 01); `/3` (repair 03) | repair 05 | section 5.3 |
-| Verifier | `rag-claim-verifier/5` | `/1`; `/2` (repair 01); `/3` (repair 03); `/4` (repair 05) | repair 07 | section 12.6 |
-| Canonical rendering | `rag-claim-render/3` | `/1` (repair 03); `/2` (repair 05) | repair 07 | section 12.2 |
+| Verifier | `rag-claim-verifier/6` (Phase 11 repair 13) | `/1`; `/2` (repair 01); `/3` (repair 03); `/4` (repair 05); `/5` (repair 07, the "Changed in" cell) | repair 07; `/6` in Phase 11 repair 13 (section 0.6) | section 12.6; section 0.6 |
+| Canonical rendering | `rag-claim-render/4` (Phase 11 repair 13) | `/1` (repair 03); `/2` (repair 05); `/3` (repair 07, the "Changed in" cell) | repair 07; `/4` in Phase 11 repair 13 (section 0.6) | section 12.2; section 0.6 |
 | Safe text | `rag-safe-text/2` | `/1` (repair 07, new) | repair 09 (P9-F31) | section 12.3 |
 | Claim text | `rag-claim-text/3` | `/1` (repair 01); `/2` (repair 03) | repair 05 ("number masking only") | section 12.4 |
 | Gap notes | `rag-gap-notes/1` | none (new) | repair 07 (P9-F10) | section 12.7 |
 | Question coverage | `rag-question-coverage/9` | `/1` (repair 01); `/2` (repair 05); `/3` (repair 07); `/4` (repair 09, P9-F32); `/5` (repair 11, N1, N2); `/6` (repair 13, R3-1 narrowed: `PersonWords`, `personReferences`, `personReason`; the lower-case comma form); `/7` (repair 15, R14-4: four new `PersonWords` sets, the interrogative antecedent and its own-phrase exception, `personReason(refs, whoWhich)`); `/8` (repair 17, R4-1: the new `PersonWords` sets `ObjectPronouns`, `CoParticipants`, `ObjectFollowers`, `QuestionWords` and `Coordinators`, and the relation-noun "of"; R4-2: `PhraseDeterminers`, the own phrase only directly after the copula or partitive, `ClauseBoundaries` removed; R4-4: `asksForResearchers`) | repair 19 (R5-1: `ownPhrase` = `direct || partitive || copularOf`; `ClauseBoundaries` restored, the new sets `Modals` and `PhraseVerbs`; R5-3: "write", "wrote", "written" added to `Known`) | section 7.4 |
 | Word lists | `common-words-v1`, `places-v1` | none (new) | repair 05 | section 7.4 |
-| Identity resolution | `rag-identity-resolution/2` | `/1` | repair 07 (finding 5) | section 8.1 |
+| Identity resolution | `rag-identity-resolution/3` (Phase 11 repair 13) | `/1`; `/2` (repair 07, the "Changed in" cell) | repair 07 (finding 5); `/3` in Phase 11 repair 13 (section 0.3) | section 8.1; section 0.3 |
 | Evidence builder | `rag-evidence-builder/2` | `/1` | repair 07 (gap notes with sources, a new counter) | section 11 |
-| Ranking | `rag-ranking/2` | `/1` (repair 01); before that, part of `rag-workflow/1` | repair 05 (P9-F17) | section 9.5 |
+| Ranking | `rag-ranking/3` (Phase 11 repair 13) | `/1` (repair 01); before that, part of `rag-workflow/1`; `/2` (repair 05, the "Changed in" cell) | repair 05 (P9-F17); `/3` in Phase 11 repair 13 (section 0.4) | section 9.5; section 0.4 |
 | Template set | `rag-graph-templates/2` (four templates at `/2`) | `/1` | repair 01 (D1, P9-F05) | section 9 |
 | Unchanged | `rag-name-fold/1`, `fusion-v1`, `rag-token-estimate/1`, `rag-untrusted-text/1` | | | |
 
@@ -1073,6 +1644,11 @@ pinned in [r05spec]; check U). It closes D7 as far as the evidence allows (secti
   `rag-question-coverage` version" ([coverage] `PersonWords`).
 - The final pass's count of 13, and the review's count of 15 after repair 05, are both superseded ([review]
   finding 3).
+- (Phase 11.) Two more values can appear, each only when it was used: `rag-model-failure/1` when a model call
+  had an attempt that was not VALID or failed before any attempt (P11-REPAIR-01), and `rag-port-failure/1` when a port-failure text was
+  stated (P11-REPAIR-16; since P11-REPAIR-18 also for a graph call with outcome `TIMEOUT_OR_FAILURE` and for a
+  shown `DOCUMENT_UNAVAILABLE` rejected hit whose detail is one of `SemanticDocuments.StorageFaultTexts`, [wf]
+  lines 818 to 836, [p11rep18] P11-R2-03) (section 0A; [wf] `finish`).
 
 ## 7. Allowed plan operations and how question text maps to them
 
@@ -1873,6 +2449,10 @@ R5-1 and R5-3, and [rep19] "Design":
 
 ### 8.1 Resolution (`rag-identity-resolution/2`)
 
+**Phase 11:** this subsection describes `/2`, kept as history. Under `/3` (Phase 11 repair 13), a flagged
+merge is not a usable identity. It resolves as `IDENTITY_UNCERTAIN` with status factor 0.5. Section 0.3 has
+the details.
+
 From the `ResearcherResolver` class comment and code ([resolver]) and [r01] "Identity resolution":
 
 - **Lookup.** A researcher ID is looked up by ID (`researcher-by-id/1`). A name is folded with `NameFold` and
@@ -1918,7 +2498,13 @@ is AMBIGUOUS; "Y. Liu", "Liu" and "R. Bryant" are AMBIGUOUS; "T. Elkind" (UNRESO
 
 An abstaining response has a summary that starts with `ABSTAINED:`, and the audit is still written ([wf]
 `AnswerAssembler.abstention`; [wf] class comment; test "an uncertain identity and a missing active run abstain;
-the audit is still stored", [wfspec]). The workflow abstains when ([wf] class comment and `steps`):
+the audit is still stored", [wfspec]).
+
+(Phase 11: since `rag-workflow/11`, a name that resolves to one flagged merge is also an uncertain identity
+under item 4 below. It abstains with the candidates, the reason and the rejected decision IDs, as the human
+decided ("Abstain (Recommended)"; sections 0.1 and 0.3).)
+
+The workflow abstains when ([wf] class comment and `steps`):
 
 1. the request is invalid: no request, a bad session ID, a blank question, or a question over `maxQuestionChars`
    (default 2000);
@@ -2059,6 +2645,10 @@ From `BoundedGraph.run` ([tpl]):
   joint publication count equals its `edge-support` count.
 
 ### 9.5 Ranking rules (`rag-ranking/2`)
+
+**Phase 11:** under `/3` (Phase 11 repair 13) each entry also carries its merge uncertainty. A flagged merge
+stays in the ranking and is marked "(identity unresolved)". The pool, values and order are unchanged
+(section 0.4).
 
 From `GraphStages.ranking` and its comment ([stages]) and `RagVersions.Ranking` ([settings]).
 
@@ -2344,6 +2934,10 @@ canonicalControl=VERIFIED" (line 1817).
 
 ### 12.2 The canonical-rendering rule (`rag-claim-render/3`)
 
+**Phase 11:** this subsection describes `/3`, kept as history. Under `/4` (Phase 11 repair 13) the
+"identity unresolved" mark also comes from a cited fact's merge flag. A RESOLVED identity fact that is a
+flagged merge has no rendering (section 0.6).
+
 From the `ClaimRender` object comment ([render]); it closes P9-F18 and P9-F19 (repair 03), P9-F22, F23, F24, F25,
 F26 and F09 (repair 05), and review findings 1, 5 and 6 and P9-F29 (repair 07).
 
@@ -2541,6 +3135,10 @@ From `rag-claim-render/2` (repair 05, P9-F24; "not stated, only labelled context
 
 ### 12.6 Claim status
 
+**Phase 11:** under `rag-claim-verifier/6` (Phase 11 repair 13), a claim that writes a researcher the bundle
+states as unresolved must cite a fact that states it as unresolved, not only one that states a status
+(section 0.6).
+
 In this order ([cv] object comment and `verify`):
 
 1. cites no evidence ID of the bundle: **UNSUPPORTED**;
@@ -2696,7 +3294,9 @@ must be at most 400 KiB (`ServiceLimits.DynamoItemBytes = 400 * 1024`, [svc-limi
 **Write order (repair 01, O4).** ([wf] `finish`; [audit] comment; [rep01] O4):
 
 1. The bundle write is attempted first (when there is a bundle).
-2. If it fails, the fault is cleaned and added to `storeFaults` as "evidence bundle write failed: ...".
+2. If it fails, the fault is cleaned and added to `storeFaults` as "evidence bundle write failed: ...". Since
+   P11-REPAIR-16 the "..." is a fixed `PortFaults` or `AuditWriter` text, never the store's message (section
+   0A.3; [audit] line 45).
 3. The audit record is then built and always written.
 4. `RagOutcome.auditStored` is `Right` only when both writes succeed. Otherwise it is `Left`: "evidence bundle not
    stored (audit stored): ...", or the audit failure, or both.
@@ -4887,6 +5487,30 @@ Scala files, as expected, because repair 04 added
 included. The comments were again left as pass 9 recorded them; only the AB row above, this paragraph and the
 P10-WO-04 sentence in the header list changed.
 
+**Replay note, P11-REPAIR-DOCS-5 (2026-11-16; docs review P11-D1-09, [p11drev1]; not re-pointed).** The block
+was replayed read-only at 10:53 local time with the comparison command above, against the uncommitted Phase 11
+tree after code repair round 2. It printed 963 output lines against 782 comment lines and did not print
+`REPLAY-MATCH`. The differing expected lines belong to checks G, O, Q, R, T, U, V, W, Y, AB and AH; for example,
+the first difference is a count of `65` instead of `0`, followed by the Phase 11 adversarial `p11/` specs and the
+rag main, test and prompt files that Phase 11 changed. The block was not re-pointed: it is the Phase 9 replay,
+sections 1 to 20 describe the Phase 9 state, and the Phase 11 tree is not final (the full run on the round 2
+tree failed on one services test and is being diagnosed, [p11rs] rows P11-WO-05b and P11-REPAIR-21). Section 0.9
+has its own read-only replay of some Phase 11 values; replayed in the same pass, it printed `REPLAY-MATCH`. The
+comments were left as pass 9 recorded them; only this paragraph changed in section 20.
+
+**Replay note, P11-REPAIR-DOCS-6 (2026-11-16; docs review P11-D1-09, [p11drev1]; not re-pointed, by decision).**
+Replayed read-only with the comparison command above on the Phase 11 tree whose rag, services and storage
+production code is final: 963 output lines against 782 comment lines, no `REPLAY-MATCH`; the first difference is
+again check G's count, `65` instead of `0`. This block is not meant to replay the current tree: it is the Phase 9
+replay, and sections 1 to 20 describe the Phase 9 state. At the time of that replay it also could not be
+made to match a stable Phase 11 tree: check G lists, with modification times, every rag, prompt and adversarial
+test file modified after 2026-11-15 02:18:33 local, and on the Phase 11 tree that includes
+`tests/adversarial/.../p11/P11LateAcceptanceSpec.scala`, which test-engineer's P11-REPAIR-24 was then editing
+([p11rs] repair round 3 rows). P11-REPAIR-24 has since finished, DONE, on 2026-11-16 ([p11t24]; [p11rs] row
+P11-REPAIR-24). The Phase 11 values of this
+document are replayed by section 0.9, which printed `REPLAY-MATCH` in the same pass. The comments were left as
+pass 9 recorded them; only this paragraph changed in section 20.
+
 The two `bedrock` files are the port, whose only match is the comment "There is no Bedrock adapter in this
 build", and the embedding registry, whose matches are the Titan entry's provider name, its comments and the
 refusal message of `embedderFor` ([lm]; [models]). No Bedrock client is called.
@@ -5114,3 +5738,38 @@ refusal message of `embedderFor` ([lm]; [models]). No Bedrock client is called.
 [p9r18spec]: ../tests/adversarial/src/test/scala/org/scholarchain/adversarial/runtime/P9Repair18Spec.scala
 [p9r20spec]: ../tests/adversarial/src/test/scala/org/scholarchain/adversarial/runtime/P9Repair20Spec.scala
 [injgate]: ../tests/adversarial/src/test/scala/org/scholarchain/adversarial/runtime/P9GateInjectionSpec.scala
+[p11rs]: agent-runs/phase-11/run-status.md
+[p11rep01]: agent-runs/phase-11/agent-reports/p11-repair-01-rag-engineer-report.md
+[p11rep13]: agent-runs/phase-11/agent-reports/p11-repair-13-rag-engineer-report.md
+[p11b13]: agent-runs/phase-11/verification/p11-repair-13/before.log
+[p11g13]: agent-runs/phase-11/verification/p11-repair-13/gate.log
+[p11ga13]: agent-runs/phase-11/verification/p11-repair-13/gate-adversarial.log
+[p11rep15]: agent-runs/phase-11/agent-reports/p11-repair-15-rag-engineer-report.md
+[p11rep16]: agent-runs/phase-11/agent-reports/p11-repair-16-rag-engineer-report.md
+[p11b01]: agent-runs/phase-11/verification/p11-repair-01/before.log
+[p11g01]: agent-runs/phase-11/verification/p11-repair-01/gate.log
+[p11b15]: agent-runs/phase-11/verification/p11-repair-15/before.log
+[p11g15]: agent-runs/phase-11/verification/p11-repair-15/gate.log
+[p11b16]: agent-runs/phase-11/verification/p11-repair-16/before.log
+[p11g16]: agent-runs/phase-11/verification/p11-repair-16/gate.log
+[p11rep18]: agent-runs/phase-11/agent-reports/p11-repair-18-rag-engineer-report.md
+[p11b18]: agent-runs/phase-11/verification/p11-repair-18/before.log
+[p11g18]: agent-runs/phase-11/verification/p11-repair-18/gate.log
+[p11t19]: agent-runs/phase-11/agent-reports/p11-repair-19-test-engineer-report.md
+[p11t24]: agent-runs/phase-11/agent-reports/p11-repair-24-test-engineer-report.md
+[p11g19]: agent-runs/phase-11/verification/p11-repair-19/gate.plain.log
+[p11rv2]: agent-runs/phase-11/reviews/round-02-p11-wo-03-code-reviewer.md
+[p11drev1]: agent-runs/phase-11/reviews/docs-round-01-p11-wo-03-code-reviewer.md
+[p11wo05]: agent-runs/phase-11/verification/p11-wo-05/sbt-check.plain.log
+[p11wo05end]: agent-runs/phase-11/verification/p11-wo-05/end.txt
+[p11wo05b]: agent-runs/phase-11/verification/p11-wo-05b/sbt-check.plain.log
+[p11wo06]: agent-runs/phase-11/verification/p11-wo-06/sbt-check.plain.log
+[p11wo07]: agent-runs/phase-11/verification/p11-wo-07/sbt-check.plain.log
+[p11wo07start]: agent-runs/phase-11/verification/p11-wo-07/start.txt
+[p11wo07end]: agent-runs/phase-11/verification/p11-wo-07/end.txt
+[p11wo07diff]: agent-runs/phase-11/verification/p11-wo-07/code-diff-sha256.txt
+[sfail]: ../modules/rag/src/main/scala/org/scholarchain/rag/context/SemanticFailure.scala
+[pfaults]: ../modules/rag/src/main/scala/org/scholarchain/rag/safety/PortFaults.scala
+[psyn7]: ../prompts/synthesis/answer-synthesis-v7.md
+[ef4]: ../prompts/schemas/rag-evidence-fact-v4.schema.json
+[si4]: ../prompts/schemas/rag-synthesis-input-v4.schema.json

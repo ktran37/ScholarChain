@@ -1,0 +1,80 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/core/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.core.config.LongBoundSpec[0m started
+[91m==> X [0m[91morg.scholarchain.core.config.LongBoundSpec[0m.[91menvironment: 2^53+1 and -(2^53+1) are refused at the key without echoing the value[0m [90m0.009s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/config/LongBoundSpec.scala:30 expected INVALID_VALUE at bridge.randomSeed for 9007199254740993, got a configuration: ScholarChainConfig(config-v1,ApplicationConfig(dev,us-east-1,123456789012),StorageConfig(example-raw,example-curated,example-graph,example-rag,None,None),NeptuneConfig(neptune.example.invalid,8182,5000,None),S3VectorsConfig(example-vectors,S3VectorsIndexes(researcher-profile-v1,collaboration-community-v1,paper-abstract-v1,collaboration-path-v1,topic-institution-summary-v1),None,None),EntityResolutionConfig(er-v1,0.93,0.35,0.65,0.93,64),GraphConfig(coauthor-v1,Vector(TimeWindow(2000,2005), TimeWindow(2006,2010))),BridgeConfig(approxBetweenness,64,10,9007199254740992),RetrievalConfig(100,50,12000,fusion-v1),ModelsConfig(example-embedding-model,example-synthesis-model,example-verification-model),OperationsConfig(15000,2,8),SecretsConfig(modelEndpointSecretId=<set>, openSearchSecretId=<set>, apiTokenSecretId=<unset>),None)
+29:    r match {
+[7m30:      case Right(c) => fail(s"expected INVALID_VALUE at $path for $raw, got a configuration: $c")[0m
+31:      case Left(vs) =>
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.config.LongBoundSpec.assertRefused[0m[1m([0m[1mLongBoundSpec.scala[0m:[1m30[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.config.LongBoundSpec.$init$$$anonfun$2$$anonfun$1[0m[1m([0m[1mLongBoundSpec.scala[0m:[1m55[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.config.LongBoundSpec.$init$$$anonfun$2[0m[1m([0m[1mLongBoundSpec.scala[0m:[1m53[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.config.LongBoundSpec[0m.[91menvironment: the Spark analytics distance seed follows the same bound[0m [90m0.002s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/config/LongBoundSpec.scala:32 Vector(MISSING_FIELD at sparkAnalytics.iterations.components: is required; set it in a configuration document or in environment variable SCHOLARCHAIN_SPARK_ANALYTICS_ITERATIONS_COMPONENTS, MISSING_FIELD at sparkAnalytics.iterations.labelPropagation: is required; set it in a configuration document or in environment variable SCHOLARCHAIN_SPARK_ANALYTICS_ITERATIONS_LABEL_PROPAGATION, MISSING_FIELD at sparkAnalytics.iterations.kCore: is required; set it in a configuration document or in environment variable SCHOLARCHAIN_SPARK_ANALYTICS_ITERATIONS_K_CORE, MISSING_FIELD at sparkAnalytics.iterations.bfs: is required; set it in a configuration document or in environment variable SCHOLARCHAIN_SPARK_ANALYTICS_ITERATIONS_BFS, MISSING_FIELD at sparkAnalytics.sampling.distanceSampleSize: is required; set it in a configuration document or in environment variable SCHOLARCHAIN_SPARK_ANALYTICS_SAMPLING_DISTANCE_SAMPLE_SIZE, MISSING_FIELD at sparkAnalytics.paths.depthBound: is required; set it in a configuration document or in environment variable SCHOLARCHAIN_SPARK_ANALYTICS_PATHS_DEPTH_BOUND, MISSING_FIELD at sparkAnalytics.paths.benchmarkPairs: is required; set it in a configuration document or in environment variable SCHOLARCHAIN_SPARK_ANALYTICS_PATHS_BENCHMARK_PAIRS, MISSING_FIELD at sparkAnalytics.partitions.graph: is required; set it in a configuration document or in environment variable SCHOLARCHAIN_SPARK_ANALYTICS_PARTITIONS_GRAPH, MISSING_FIELD at sparkAnalytics.partitions.output: is required; set it in a configuration document or in environment variable SCHOLARCHAIN_SPARK_ANALYTICS_PARTITIONS_OUTPUT, MISSING_FIELD at sparkAnalytics.partitions.shuffle: is required; set it in a configuration document or in environment variable SCHOLARCHAIN_SPARK_ANALYTICS_PARTITIONS_SHUFFLE, MISSING_FIELD at sparkAnalytics.checkpointDir: is required; set it in a configuration document or in environment variable SCHOLARCHAIN_SPARK_ANALYTICS_CHECKPOINT_DIR, MISSING_FIELD at sparkAnalytics.maxRepresentativeWorkIds: is required; set it in a configuration document or in environment variable SCHOLARCHAIN_SPARK_ANALYTICS_MAX_REPRESENTATIVE_WORK_IDS, MISSING_FIELD at sparkAnalytics.maxTeamSize: is required; set it in a configuration document or in environment variable SCHOLARCHAIN_SPARK_ANALYTICS_MAX_TEAM_SIZE, MISSING_FIELD at sparkAnalytics.driverRowLimit: is required; set it in a configuration document or in environment variable SCHOLARCHAIN_SPARK_ANALYTICS_DRIVER_ROW_LIMIT)
+31:      case Left(vs) =>
+[7m32:        assert(vs.exists(v => v.code == INVALID_VALUE && v.path == path), vs.toString)[0m
+33:        val digits = raw.stripPrefix("-").stripPrefix("+")
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.config.LongBoundSpec.assertRefused[0m[1m([0m[1mLongBoundSpec.scala[0m:[1m32[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.config.LongBoundSpec.$init$$$anonfun$3$$anonfun$1[0m[1m([0m[1mLongBoundSpec.scala[0m:[1m69[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.config.LongBoundSpec.$init$$$anonfun$3[0m[1m([0m[1mLongBoundSpec.scala[0m:[1m67[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.config.LongBoundSpec[0m.[91mdocument string: 2^53+1 and -(2^53+1) are refused at the key without echoing the value[0m [90m0.002s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/config/LongBoundSpec.scala:30 expected INVALID_VALUE at bridge.randomSeed for 9007199254740993, got a configuration: ScholarChainConfig(config-v1,ApplicationConfig(dev,us-east-1,123456789012),StorageConfig(example-raw,example-curated,example-graph,example-rag,None,None),NeptuneConfig(neptune.example.invalid,8182,5000,None),S3VectorsConfig(example-vectors,S3VectorsIndexes(researcher-profile-v1,collaboration-community-v1,paper-abstract-v1,collaboration-path-v1,topic-institution-summary-v1),None,None),EntityResolutionConfig(er-v1,0.93,0.35,0.65,0.93,64),GraphConfig(coauthor-v1,Vector(TimeWindow(2000,2005), TimeWindow(2006,2010))),BridgeConfig(approxBetweenness,64,10,9007199254740992),RetrievalConfig(100,50,12000,fusion-v1),ModelsConfig(example-embedding-model,example-synthesis-model,example-verification-model),OperationsConfig(15000,2,8),SecretsConfig(modelEndpointSecretId=<set>, openSearchSecretId=<set>, apiTokenSecretId=<unset>),None)
+29:    r match {
+[7m30:      case Right(c) => fail(s"expected INVALID_VALUE at $path for $raw, got a configuration: $c")[0m
+31:      case Left(vs) =>
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.config.LongBoundSpec.assertRefused[0m[1m([0m[1mLongBoundSpec.scala[0m:[1m30[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.config.LongBoundSpec.$init$$$anonfun$5$$anonfun$1[0m[1m([0m[1mLongBoundSpec.scala[0m:[1m86[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.config.LongBoundSpec.$init$$$anonfun$5[0m[1m([0m[1mLongBoundSpec.scala[0m:[1m85[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.config.LongBoundSpec[0m.[91mdocument number: a decimal or exponent token beyond 2^53 that a double rounds to 2^53 is refused[0m [90m0.002s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/config/LongBoundSpec.scala:30 expected INVALID_VALUE at bridge.randomSeed for 9007199254740993, got a configuration: ScholarChainConfig(config-v1,ApplicationConfig(dev,us-east-1,123456789012),StorageConfig(example-raw,example-curated,example-graph,example-rag,None,None),NeptuneConfig(neptune.example.invalid,8182,5000,None),S3VectorsConfig(example-vectors,S3VectorsIndexes(researcher-profile-v1,collaboration-community-v1,paper-abstract-v1,collaboration-path-v1,topic-institution-summary-v1),None,None),EntityResolutionConfig(er-v1,0.93,0.35,0.65,0.93,64),GraphConfig(coauthor-v1,Vector(TimeWindow(2000,2005), TimeWindow(2006,2010))),BridgeConfig(approxBetweenness,64,10,9007199254740992),RetrievalConfig(100,50,12000,fusion-v1),ModelsConfig(example-embedding-model,example-synthesis-model,example-verification-model),OperationsConfig(15000,2,8),SecretsConfig(modelEndpointSecretId=<set>, openSearchSecretId=<set>, apiTokenSecretId=<unset>),None)
+29:    r match {
+[7m30:      case Right(c) => fail(s"expected INVALID_VALUE at $path for $raw, got a configuration: $c")[0m
+31:      case Left(vs) =>
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.config.LongBoundSpec.assertRefused[0m[1m([0m[1mLongBoundSpec.scala[0m:[1m30[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.config.LongBoundSpec.$init$$$anonfun$8$$anonfun$1[0m[1m([0m[1mLongBoundSpec.scala[0m:[1m125[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.config.LongBoundSpec.$init$$$anonfun$8[0m[1m([0m[1mLongBoundSpec.scala[0m:[1m118[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.config.LongBoundSpec[0m.[91mdocument number: a fractional token that a double rounds to a whole number is refused[0m [90m0.002s[0m munit.FailException: modules/core/src/test/scala/org/scholarchain/core/config/LongBoundSpec.scala:30 expected INVALID_VALUE at bridge.randomSeed for 9007199254740991.5, got a configuration: ScholarChainConfig(config-v1,ApplicationConfig(dev,us-east-1,123456789012),StorageConfig(example-raw,example-curated,example-graph,example-rag,None,None),NeptuneConfig(neptune.example.invalid,8182,5000,None),S3VectorsConfig(example-vectors,S3VectorsIndexes(researcher-profile-v1,collaboration-community-v1,paper-abstract-v1,collaboration-path-v1,topic-institution-summary-v1),None,None),EntityResolutionConfig(er-v1,0.93,0.35,0.65,0.93,64),GraphConfig(coauthor-v1,Vector(TimeWindow(2000,2005), TimeWindow(2006,2010))),BridgeConfig(approxBetweenness,64,10,9007199254740992),RetrievalConfig(100,50,12000,fusion-v1),ModelsConfig(example-embedding-model,example-synthesis-model,example-verification-model),OperationsConfig(15000,2,8),SecretsConfig(modelEndpointSecretId=<set>, openSearchSecretId=<set>, apiTokenSecretId=<unset>),None)
+29:    r match {
+[7m30:      case Right(c) => fail(s"expected INVALID_VALUE at $path for $raw, got a configuration: $c")[0m
+31:      case Left(vs) =>
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.config.LongBoundSpec.assertRefused[0m[1m([0m[1mLongBoundSpec.scala[0m:[1m30[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.core.config.LongBoundSpec.$init$$$anonfun$9$$anonfun$1[0m[1m([0m[1mLongBoundSpec.scala[0m:[1m131[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.config.LongBoundSpec.$init$$$anonfun$9[0m[1m([0m[1mLongBoundSpec.scala[0m:[1m130[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.core.config.LongBoundSpec[0m.[91mparser: the exact value of a number token decides, not its double[0m [90m0.004s[0m munit.ComparisonFailException: modules/core/src/test/scala/org/scholarchain/core/config/LongBoundSpec.scala:137
+136:    assertEquals(num("9007199254740992.0"), 9007199254740992.0)
+[7m137:    assertEquals(num("9007199254740993.0"), Double.PositiveInfinity)[0m
+138:    assertEquals(num("-9.007199254740993e15"), Double.PositiveInfinity)
+values are not the same
+[1m=> Obtained[0m
+9.007199254740992E15
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Infinity[0m
+[92m+9.007199254740992E15[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.config.LongBoundSpec.$init$$$anonfun$10[0m[1m([0m[1mLongBoundSpec.scala[0m:[1m137[0m[1m)[0m
+[32morg.scholarchain.core.config.LongBoundSpec[0m: finished [90m0.141s[0m
+Test run [36morg.scholarchain.core.config.LongBoundSpec[0m finished: [91m6 failed[0m, 0 ignored, 12 total [90m0.147s[0m
+[error] Failed: Total 12, Failed 6, Errors 0, Passed 6
+[error] Failed tests:
+[error] 	org.scholarchain.core.config.LongBoundSpec
+[error] (core / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 2 s, completed Nov 15, 2026, 8:30:15 PM

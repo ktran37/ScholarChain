@@ -1,0 +1,23 @@
+label=prefix-r4-load (PRE-FIX QueryService) runs=20 class=ReviewRound4Spec load=12x yes, hw.ncpu=12 started=2026-11-16T16:50:14Z
+run=1 exit=0 [info] Passed: Total 5, Failed 0, Errors 0, Passed 5 failed=[]
+run=2 exit=1 [error] Failed: Total 5, Failed 1, Errors 0, Passed 4 failed=[R4-1|]
+run=3 exit=0 [info] Passed: Total 5, Failed 0, Errors 0, Passed 5 failed=[]
+run=4 exit=0 [info] Passed: Total 5, Failed 0, Errors 0, Passed 5 failed=[]
+run=5 exit=1 [error] Failed: Total 5, Failed 1, Errors 0, Passed 4 failed=[R4-1|]
+run=6 exit=1 [error] Failed: Total 5, Failed 1, Errors 0, Passed 4 failed=[R4-1|]
+run=7 exit=0 [info] Passed: Total 5, Failed 0, Errors 0, Passed 5 failed=[]
+run=8 exit=1 [error] Failed: Total 5, Failed 1, Errors 0, Passed 4 failed=[R4-1|]
+run=9 exit=0 [info] Passed: Total 5, Failed 0, Errors 0, Passed 5 failed=[]
+run=10 exit=0 [info] Passed: Total 5, Failed 0, Errors 0, Passed 5 failed=[]
+run=11 exit=0 [info] Passed: Total 5, Failed 0, Errors 0, Passed 5 failed=[]
+run=12 exit=1 [error] Failed: Total 5, Failed 1, Errors 0, Passed 4 failed=[R4-1|]
+run=13 exit=0 [info] Passed: Total 5, Failed 0, Errors 0, Passed 5 failed=[]
+run=14 exit=1 [error] Failed: Total 5, Failed 1, Errors 0, Passed 4 failed=[R4-1|]
+run=15 exit=1 [error] Failed: Total 5, Failed 1, Errors 0, Passed 4 failed=[R4-1|]
+run=16 exit=1 [error] Failed: Total 5, Failed 1, Errors 0, Passed 4 failed=[R4-1|]
+run=17 exit=0 [info] Passed: Total 5, Failed 0, Errors 0, Passed 5 failed=[]
+run=18 exit=1 [error] Failed: Total 5, Failed 1, Errors 0, Passed 4 failed=[R4-1|]
+run=19 exit=0 [info] Passed: Total 5, Failed 0, Errors 0, Passed 5 failed=[]
+run=20 exit=0 [info] Passed: Total 5, Failed 0, Errors 0, Passed 5 failed=[]
+fixed QueryService restored
+finished=2026-11-16T16:54:27Z RESULT pass=11 fail=9 of 20

@@ -1,0 +1,62 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/rag/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.rag.runtime.P11Repair13Spec[0m started
+[91m==> X [0m[91morg.scholarchain.rag.runtime.P11Repair13Spec[0m.[91ma flagged merge named in the question is not presented as certain: lower identity confidence, flag and rejected decision IDs in the evidence and the answer[0m [90m0.571s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/P11Repair13Spec.scala:97 NameResolution(Randal E. Bryant,RESOLVED,Some(IdentityFact(Randal E. Bryant,orcid:0000-0001-5024-6613,Randal E. Bryant,randal e bryant,RESOLVED,EXACT,1.0,LINKED,researcher-identity-policy/2,0.0,Vector(orcid:0000-0001-5024-6613),1,Vector(cl-v1:294270e77d21a26e87812307ed2adf2c),Vector(rd-v1:930c186fde674cc0229561ddfc592aa3, rd-v1:9425eee3bcb0aacbf9e0a6af1df2517e),Vector(),Vector(CoauthorRef(orcid:0000-0001-6190-8707,Sanjit A. Seshia,1), CoauthorRef(orcid:0000-0002-4446-4777,Shuvendu K. Lahiri,1)),run-9e35908d2405e70f02d7e11b7fb56137)),Vector(IdentityFact(Randal E. Bryant,orcid:0000-0001-5024-6613,Randal E. Bryant,randal e bryant,RESOLVED,EXACT,1.0,LINKED,researcher-identity-policy/2,0.0,Vector(orcid:0000-0001-5024-6613),1,Vector(cl-v1:294270e77d21a26e87812307ed2adf2c),Vector(rd-v1:930c186fde674cc0229561ddfc592aa3, rd-v1:9425eee3bcb0aacbf9e0a6af1df2517e),Vector(),Vector(CoauthorRef(orcid:0000-0001-6190-8707,Sanjit A. Seshia,1), CoauthorRef(orcid:0000-0002-4446-4777,Shuvendu K. Lahiri,1)),run-9e35908d2405e70f02d7e11b7fb56137)),false,one researcher matches exactly), expected 2 different values: RESOLVED is equal to RESOLVED
+96:    // not resolved as certain: the workflow abstains as it does for UNRESOLVED and CONFLICT
+[7m97:    assertNotEquals(r.decision, NameDecision.RESOLVED, r.toString)[0m
+98:    assert(o.abstained, o.response.answer.summary)
+[90m    at [0m[90mmunit.FunSuite.assertNotEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P11Repair13Spec.$init$$$anonfun$1[0m[1m([0m[1mP11Repair13Spec.scala[0m:[1m97[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.P11Repair13Spec[0m.[91ma flagged coauthor is marked in the claim that writes it, and its coauthor-edge evidence carries the flag and the rejected decision IDs[0m [90m0.082s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/P11Repair13Spec.scala:146 {"$type":"CoauthorEdgeFact","edgeId":"coedge-v1:25bb4ef1464df5dd73cfac408856b82f","researcherId":"orcid:0000-0001-5024-6613","coauthorId":"orcid:0000-0001-6190-8707","coauthorName":"Sanjit A. Seshia","window":"1996-2009","jointPublicationCount":1,"firstYear":2003,"lastYear":2003,"supportingWorkIds":["doi:10.1145/775832.775945"],"supportComplete":true,"coauthorIdentityStatus":"LINKED","graphRunId":"run-9e35908d2405e70f02d7e11b7fb56137"}
+145:    edge.foreach { t =>
+[7m146:      assert(t.contains(Reason), t)[0m
+147:      rejected.foreach(id => assert(t.contains(id), t))
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P11Repair13Spec.$init$$$anonfun$2$$anonfun$11[0m[1m([0m[1mP11Repair13Spec.scala[0m:[1m146[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P11Repair13Spec.$init$$$anonfun$2[0m[1m([0m[1mP11Repair13Spec.scala[0m:[1m145[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.P11Repair13Spec[0m.[91ma flagged researcher in a ranking is marked and the ranking evidence carries the flag; the answer states the note[0m [90m0.093s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/P11Repair13Spec.scala:169 Vector({"$type":"RankingFact","metric":"DISTINCT_COAUTHOR_COUNT","window":"2010-2029","filters":[],"candidateCount":117,"complete":true,"entries":[{"rank":1,"researcherId":"orcid:0000-0001-5349-1825","displayName":"Tianshu Hou","value":8,"identityStatus":"LINKED"},{"rank":2,"researcherId":"orcid:0000-0002-0726-0468","displayName":"Yuyang Ye","value":8,"identityStatus":"LINKED"},{"rank":3,"researcherId":"orcid:0000-0002-1581-3536","displayName":"Jianwang Zhai","value":8,"identityStatus":"LINKED"},{"rank":4,"researcherId":"orcid:0000-0002-3734-0266","displayName":"Chuan Shi","value":8,"identityStatus":"LINKED"},{"rank":5,"researcherId":"orcid:0000-0003-0502-8523","displayName":"Kang Zhao","value":8,"identityStatus":"LINKED"},{"rank":6,"researcherId":"orcid:0000-0003-2437-0455","displayName":"Jiawei Liu","value":8,"identityStatus":"LINKED"},{"rank":7,"researcherId":"orcid:0009-0001-6027-4842","displayName":"Jingyu Jia","value":8,"identityStatus":"LINKED"},{"rank":8,"researcherId":"orcid:0009-0006-5450-4951","displayName":"Feng Guo","value":8,"identityStatus":"LINKED"},{"rank":9,"researcherId":"orcid:0009-0007-0318-0907","displayName":"Yueyue Xi","value":8,"identityStatus":"LINKED"},{"rank":10,"researcherId":"orcid:0000-0001-5832-0347","displayName":"Quan Chen","value":7,"identityStatus":"LINKED"}],"runId":"run-9e35908d2405e70f02d7e11b7fb56137"})
+168:    val rf = texts(o).filter(_.contains("\"RankingFact\""))
+[7m169:    assert(rf.exists(t => t.contains(Reason) && rejected.forall(t.contains)), rf.toString)[0m
+170:    val c = kept(o).filter(_.draft.text.contains(top))
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P11Repair13Spec.$init$$$anonfun$3[0m[1m([0m[1mP11Repair13Spec.scala[0m:[1m169[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.P11Repair13Spec[0m.[91ma flagged researcher inside a path (stored path evidence and bounded search) is unresolved in the path fact, whose hop carries the flag[0m [90m0.038s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/P11Repair13Spec.scala:232 {"$type":"PathFact","sourceId":"scid-v1:b97f9f0688f221648795ef94939213ee","targetId":"scid-v1:f0ba2cb1f5a1e6d04e571384d6ce9d43","window":"1996-2009","depthBound":6,"status":"FOUND","distance":2,"hops":[{"edgeId":"coedge-v1:d3b2272675f83eeda6fae3617186bfd2","fromId":"scid-v1:b97f9f0688f221648795ef94939213ee","toId":"openalex:A5071709691","toName":"openalex:A5071709691","jointPublicationCount":1,"firstYear":2005,"lastYear":2005,"supportingWorkIds":["doi:10.1109/dac.2005.193824"],"toIdentityStatus":"LINKED"},{"edgeId":"coedge-v1:8a41cb947b34916798aec720232f02ee","fromId":"openalex:A5071709691","toId":"scid-v1:f0ba2cb1f5a1e6d04e571384d6ce9d43","toName":"scid-v1:f0ba2cb1f5a1e6d04e571384d6ce9d43","jointPublicationCount":1,"firstYear":2005,"lastYear":2005,"supportingWorkIds":["doi:10.1145/1065579.1065662"],"toIdentityStatus":"LINKED"}],"origin":"path-evidence","recordHash":"sha256:e79efcb7263fab0dab54e57c695dcbdf96eaec8b21af8501486a84e91de9d1ef","runId":"run-9e35908d2405e70f02d7e11b7fb56137"}
+231:      val json = ScholarPickler.write(p)
+[7m232:      assert(json.contains(Reason) && rejected.forall(json.contains), json)[0m
+233:      // the rendering marks a researcher the cited path fact states as unresolved
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P11Repair13Spec.$init$$$anonfun$4$$anonfun$1[0m[1m([0m[1mP11Repair13Spec.scala[0m:[1m232[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P11Repair13Spec.$init$$$anonfun$4[0m[1m([0m[1mP11Repair13Spec.scala[0m:[1m223[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.P11Repair13Spec[0m.[91mthe fake loader labels each item with its line's own provenance.schemaVersion[0m [90m0.02s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/P11Repair13Spec.scala:269
+268:    assert(labels.nonEmpty)
+[7m269:    labels.foreach((attr, own) => assertEquals(attr, own))[0m
+270:    assert(labels.forall(_._1.contains("researcher-resolution-v1")))
+values are not the same
+[1m=> Obtained[0m
+Some(
+  value = "researcher-resolution-v2"
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+ Some(
+[91m-  value = "researcher-resolution-v1"[0m
+[92m+  value = "researcher-resolution-v2"[0m
+ )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P11Repair13Spec.$init$$$anonfun$6$$anonfun$3[0m[1m([0m[1mP11Repair13Spec.scala[0m:[1m269[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P11Repair13Spec.$init$$$anonfun$6[0m[1m([0m[1mP11Repair13Spec.scala[0m:[1m269[0m[1m)[0m
+[32morg.scholarchain.rag.runtime.P11Repair13Spec[0m: finished [90m0.913s[0m
+Test run [36morg.scholarchain.rag.runtime.P11Repair13Spec[0m finished: [91m5 failed[0m, 0 ignored, 6 total [90m0.918s[0m
+[error] Failed: Total 6, Failed 5, Errors 0, Passed 1
+[error] Failed tests:
+[error] 	org.scholarchain.rag.runtime.P11Repair13Spec
+[error] (rag / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 3 s, completed Nov 16, 2026, 1:11:56 AM
+BEFORE_EXIT=1

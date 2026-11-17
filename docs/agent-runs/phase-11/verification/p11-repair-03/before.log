@@ -1,0 +1,73 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.P11Repair03Spec[0m started
+[91m==> X [0m[91morg.scholarchain.services.P11Repair03Spec[0m.[91mP11-R1-08: MODEL_UNAVAILABLE is 502 MODEL_FAILURE, not retryable, no Retry-After[0m [90m0.741s[0m java.lang.AssertionError: 200 != 502: {"queryId":"qry-17947949978036ada31ece42103d2","mode":"synchronous","answer":{"summary":"ABSTAINED: planner: model failure MODEL_UNAVAILABLE: the language model is unavailable.","researchers":[]},"claims":[],"links":{"evidence":"/v1/queries/qry-17947949978036ada31ece42103d2/evidence","explain":"/v1/explain/qry-17947949978036ada31ece42103d2"},"window":null,"provenance":{"schemaVersion":"answer-response-v1","sourceDataset":"derived","sourceVersion":"snapshot-2026-11-05","sourceRecordId":"qry-17947949978036ada31ece42103d2","inputPath":"query:qry-17947949978036ada31ece42103d2","ruleVersion":"rag-workflow/10","runId":"run-bb453d5465f0a743d17a1f8338123baa","outputPath":null,"counters":{},"textHash":null}}
+[1m    at [0m[1morg.scholarchain.services.TestKit$.assertEq[0m[1m([0m[1mTestKit.scala[0m:[1m284[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.TestKit$.assertErrorShape[0m[1m([0m[1mTestKit.scala[0m:[1m266[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.P11Repair03Spec.$init$$$anonfun$1[0m[1m([0m[1mP11Repair03Spec.scala[0m:[1m101[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.services.P11Repair03Spec[0m.[91mP11-R1-08: MODEL_REFUSED is 502 MODEL_FAILURE, not retryable, no Retry-After[0m [90m0.19s[0m java.lang.AssertionError: 200 != 502: {"queryId":"qry-1794794998053ed39ae5852b4fc64","mode":"synchronous","answer":{"summary":"ABSTAINED: planner: model failure MODEL_REFUSED: the language model refused the request.","researchers":[]},"claims":[],"links":{"evidence":"/v1/queries/qry-1794794998053ed39ae5852b4fc64/evidence","explain":"/v1/explain/qry-1794794998053ed39ae5852b4fc64"},"window":null,"provenance":{"schemaVersion":"answer-response-v1","sourceDataset":"derived","sourceVersion":"snapshot-2026-11-05","sourceRecordId":"qry-1794794998053ed39ae5852b4fc64","inputPath":"query:qry-1794794998053ed39ae5852b4fc64","ruleVersion":"rag-workflow/10","runId":"run-40654cb7fdd9961f0cfd1d3b84e3658b","outputPath":null,"counters":{},"textHash":null}}
+[1m    at [0m[1morg.scholarchain.services.TestKit$.assertEq[0m[1m([0m[1mTestKit.scala[0m:[1m284[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.TestKit$.assertErrorShape[0m[1m([0m[1mTestKit.scala[0m:[1m266[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.P11Repair03Spec.$init$$$anonfun$2[0m[1m([0m[1mP11Repair03Spec.scala[0m:[1m115[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.services.P11Repair03Spec[0m.[91mP11-R1-08: MODEL_TRANSIENT is 503 MODEL_TRANSIENT_FAILURE, retryable with Retry-After 5[0m [90m0.153s[0m java.lang.AssertionError: 200 != 503: {"queryId":"qry-17947949982063b21ad3be95123b3","mode":"synchronous","answer":{"summary":"ABSTAINED: planner: model failure MODEL_TRANSIENT: no answer after 3 attempts (throttled, timed out or a server error).","researchers":[]},"claims":[],"links":{"evidence":"/v1/queries/qry-17947949982063b21ad3be95123b3/evidence","explain":"/v1/explain/qry-17947949982063b21ad3be95123b3"},"window":null,"provenance":{"schemaVersion":"answer-response-v1","sourceDataset":"derived","sourceVersion":"snapshot-2026-11-05","sourceRecordId":"qry-17947949982063b21ad3be95123b3","inputPath":"query:qry-17947949982063b21ad3be95123b3","ruleVersion":"rag-workflow/10","runId":"run-798beda7f6934330e85f9130dc942c3f","outputPath":null,"counters":{},"textHash":null}}
+[1m    at [0m[1morg.scholarchain.services.TestKit$.assertEq[0m[1m([0m[1mTestKit.scala[0m:[1m284[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.TestKit$.assertErrorShape[0m[1m([0m[1mTestKit.scala[0m:[1m266[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.P11Repair03Spec.$init$$$anonfun$3[0m[1m([0m[1mP11Repair03Spec.scala[0m:[1m130[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.services.P11Repair03Spec[0m.[91mP11-R1-08: an asynchronous query whose model fails is a FAILED job with the typed code[0m [90m0.129s[0m munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/P11Repair03Spec.scala:150
+149:      val job = s.awaitJob(ack.json("jobId").str)
+[7m150:      assertEquals(job("state").str, "FAILED", job.toString)[0m
+151:      assertEquals(job("error")("code").str, "MODEL_TRANSIENT_FAILURE", job.toString)
+{"jobId":"job-17947949983281a5354897cc5fc54","queryId":"qry-17947949983281a5354897cc5fc54","state":"SUCCEEDED","stage":"RESULT_STORE","createdAt":"2026-11-16T02:09:58.328Z","updatedAt":"2026-11-16T02:09:58.330146Z","startedAt":"2026-11-16T02:09:58.328957Z","finishedAt":"2026-11-16T02:09:58.330146Z","resultUrl":"/v1/jobs/job-17947949983281a5354897cc5fc54/result","error":null}
+[1m=> Obtained[0m
+SUCCEEDED
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-FAILED[0m
+[92m+SUCCEEDED[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.P11Repair03Spec.$init$$$anonfun$4[0m[1m([0m[1mP11Repair03Spec.scala[0m:[1m150[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.services.P11Repair03Spec[0m.[91mP11-R1-08: a retryable model failure under an Idempotency-Key is not cached as a success; a same-key replay returns the failure, says 'new key' and never calls the model again[0m [90m0.124s[0m java.lang.AssertionError: 200 != 503: {"queryId":"qry-1794794998459225358e765a229e4","mode":"synchronous","answer":{"summary":"ABSTAINED: planner: model failure MODEL_TRANSIENT: no answer after 3 attempts (throttled, timed out or a server error).","researchers":[]},"claims":[],"links":{"evidence":"/v1/queries/qry-1794794998459225358e765a229e4/evidence","explain":"/v1/explain/qry-1794794998459225358e765a229e4"},"window":null,"provenance":{"schemaVersion":"answer-response-v1","sourceDataset":"derived","sourceVersion":"snapshot-2026-11-05","sourceRecordId":"qry-1794794998459225358e765a229e4","inputPath":"query:qry-1794794998459225358e765a229e4","ruleVersion":"rag-workflow/10","runId":"run-071d73dfa8373cea9e91aea05a1c9891","outputPath":null,"counters":{},"textHash":null}}
+[1m    at [0m[1morg.scholarchain.services.TestKit$.assertEq[0m[1m([0m[1mTestKit.scala[0m:[1m284[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.TestKit$.assertErrorShape[0m[1m([0m[1mTestKit.scala[0m:[1m266[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.P11Repair03Spec.$init$$$anonfun$5[0m[1m([0m[1mP11Repair03Spec.scala[0m:[1m170[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.services.P11Repair03Spec[0m.[91mP11-R1-08 (c): repeated model failures open the model breaker: calls fail fast with 503 MODEL_TRANSIENT_FAILURE and never reach the model; /readyz stays 200 DEGRADED[0m [90m0.126s[0m java.lang.AssertionError: 200 != 502: {"queryId":"qry-1794794998802230ee30fa9531fac","mode":"synchronous","answer":{"summary":"ABSTAINED: planner: model failure MODEL_UNAVAILABLE: the language model is unavailable.","researchers":[]},"claims":[],"links":{"evidence":"/v1/queries/qry-1794794998802230ee30fa9531fac/evidence","explain":"/v1/explain/qry-1794794998802230ee30fa9531fac"},"window":null,"provenance":{"schemaVersion":"answer-response-v1","sourceDataset":"derived","sourceVersion":"snapshot-2026-11-05","sourceRecordId":"qry-1794794998802230ee30fa9531fac","inputPath":"query:qry-1794794998802230ee30fa9531fac","ruleVersion":"rag-workflow/10","runId":"run-44193e7555c3bf726b1d30d57336b7da","outputPath":null,"counters":{},"textHash":null}}
+[1m    at [0m[1morg.scholarchain.services.TestKit$.assertEq[0m[1m([0m[1mTestKit.scala[0m:[1m284[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.TestKit$.assertErrorShape[0m[1m([0m[1mTestKit.scala[0m:[1m266[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.P11Repair03Spec.$init$$$anonfun$7[0m[1m([0m[1mP11Repair03Spec.scala[0m:[1m212[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.services.P11Repair03Spec[0m.[91mP11-R1-08 (c): a model that hangs and ignores interrupts: 504 within the deadline, the worker is released, the next query is served[0m [90m3.149s[0m munit.FailException: modules/services/src/test/scala/org/scholarchain/services/P11Repair03Spec.scala:257 the worker is still held: running=1
+256:        s"the worker is still held: running=${s.rt.runner.runningCount}"
+[7m257:      )[0m
+258:      // the model recovers: the single worker serves the next query (before the fix: 429)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.P11Repair03Spec.$init$$$anonfun$8[0m[1m([0m[1mP11Repair03Spec.scala[0m:[1m257[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.services.P11Repair03Spec[0m.[91mP11-R1-09: only the semantic breaker open: /readyz is 200 DEGRADED, graph answers still work[0m [90m0.211s[0m munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/P11Repair03Spec.scala:295
+294:      assertEquals(sem("ok").bool, false, s"the semantic breaker is open: ${ready.body}")
+[7m295:      assertEquals(ready.status, 200, ready.body)[0m
+296:      assertEquals(ready.json("status").str, "DEGRADED", ready.body)
+{"status":"NOT_READY","checks":[{"name":"runtime-data","ok":true},{"name":"token-source","ok":true},{"name":"workers","ok":true},{"name":"store-capacity","ok":true},{"name":"breaker-graph","ok":true},{"name":"breaker-key-value","ok":true},{"name":"breaker-semantic","ok":false}],"traceId":"trace-42e84f89e78286c8934d46ba1020726d","requestId":"req-5b1196c10d044937d044f83af6febfb3"}
+[1m=> Obtained[0m
+503
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-200[0m
+[92m+503[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.P11Repair03Spec.$init$$$anonfun$9[0m[1m([0m[1mP11Repair03Spec.scala[0m:[1m295[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.services.P11Repair03Spec[0m.[91mP11-R1-10: each out-of-range operations value is a startup violation naming the key and range, never the value[0m [90m0.001s[0m munit.FailException: modules/services/src/test/scala/org/scholarchain/services/P11Repair03Spec.scala:384 operations.synchronousDeadlineMs=1/4/2 accepted: Vector()
+383:      val named = s.problems.filter(_.contains(key))
+[7m384:      assert(named.nonEmpty, s"$key=$sync/$calls/$retries accepted: ${s.problems}")[0m
+385:      assert(named.forall(_.contains(range)), named.toString)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.P11Repair03Spec.$init$$$anonfun$12$$anonfun$1[0m[1m([0m[1mP11Repair03Spec.scala[0m:[1m384[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.P11Repair03Spec.$init$$$anonfun$12[0m[1m([0m[1mP11Repair03Spec.scala[0m:[1m374[0m[1m)[0m
+[32morg.scholarchain.services.P11Repair03Spec[0m: finished [90m5.328s[0m
+Test run [36morg.scholarchain.services.P11Repair03Spec[0m finished: [91m9 failed[0m, 0 ignored, 13 total [90m5.332s[0m
+[error] Failed: Total 13, Failed 9, Errors 0, Passed 4
+[error] Failed tests:
+[error] 	org.scholarchain.services.P11Repair03Spec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 8 s, completed Nov 15, 2026, 8:10:02 PM

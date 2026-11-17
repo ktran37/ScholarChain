@@ -26,7 +26,7 @@ final case class VerifiedClaim(
     status == VerificationStatus.VERIFIED || status == VerificationStatus.PARTIALLY_SUPPORTED
 }
 
-/** Stage 9, ClaimVerificationAgent (`rag-claim-verifier/5`): deterministic, no model call. Each
+/** Stage 9, ClaimVerificationAgent (`rag-claim-verifier/6`): deterministic, no model call. Each
   * claim is checked against the evidence bundle only (facts read back from the bundle's items).
   *
   * Per assertion (against the facts of the items the claim cites):
@@ -529,15 +529,18 @@ object ClaimVerifier {
                 s"its verified assertions have no canonical rendering (${ClaimRender.RuleVersion}): $why"
               )
             case Right(r) if ClaimRender.same(d.text, r) =>
-              // the unresolved mark comes from a cited fact; one the bundle holds is cited
+              // the unresolved mark comes from a cited fact; one the bundle holds is cited. From
+              // rag-claim-verifier/6 (Phase 11 repair 13) the cited facts must state the identity
+              // as unresolved, not only state a status: a flagged merge keeps the status LINKED, so
+              // a cited fact that states LINKED without the flag would render it unmarked
               val written = verified.flatMap(a => a.researcherId.toVector ++ a.otherResearcherId)
               written.distinct
                 .filter(id =>
                   ClaimRender.unresolvedIn(id, bundleFacts) &&
-                    ClaimRender.identityStatuses(id, facts).isEmpty
+                    !ClaimRender.unresolvedIn(id, facts)
                 )
                 .map(id =>
-                  s"it writes $id, whose identity the bundle states as unresolved, and cites no fact that states it (${ClaimRender.RuleVersion})"
+                  s"it writes $id, whose identity the bundle states as unresolved, and cites no fact that states it as unresolved (${ClaimRender.RuleVersion})"
                 )
             case Right(_) =>
               Vector(

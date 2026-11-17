@@ -1,0 +1,64 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] scalafmt: Formatting 4 Scala sources (/Users/ktran/Downloads/cs441/ScholarChain/modules/storage)...
+[info] scalafmt: Reformatted 2 Scala sources
+[success] Total time: 2 s, completed Nov 16, 2026, 10:03:18 AM
+[info] scalafmt: Formatting 3 Scala sources (/Users/ktran/Downloads/cs441/ScholarChain/modules/storage)...
+[success] Total time: 0 s, completed Nov 16, 2026, 10:03:19 AM
+[info] compiling 4 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/storage/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 3 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/storage/target/scala-3.3.9/test-classes ...
+[info] done compiling
+P11-REPAIR-20 PROVENANCE test=r19b1-late1-after2 source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/8 output=in-memory fakes only counters=passes=COMPLETED submitsAccepted=3 folders=2 lateInFlight=0 unreportedAcceptedLoads=0 unpolledAcceptedLoads=0 listings=4
+P11-REPAIR-20 PROVENANCE test=r19b1-late1-after3 source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/8 output=in-memory fakes only counters=passes=COMPLETED submitsAccepted=3 folders=2 lateInFlight=0 unreportedAcceptedLoads=0 unpolledAcceptedLoads=0 listings=5
+P11-REPAIR-20 PROVENANCE test=r19b1-late2-after2 source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/8 output=in-memory fakes only counters=passes=COMPLETED submitsAccepted=3 folders=2 lateInFlight=0 unreportedAcceptedLoads=0 unpolledAcceptedLoads=0 listings=6
+P11-REPAIR-20 PROVENANCE test=r19b1-late1-after4-residual source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/8 output=in-memory fakes only counters=passes=COMPLETED submitsAccepted=2 folders=2 lateInFlight=1 unreportedAcceptedLoads=0 unpolledAcceptedLoads=0 listings=5
+P11-REPAIR-20 PROVENANCE test=final-listing-unavailable source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/8 output=in-memory fakes only counters=passes=PARTIAL,COMPLETED submitsAccepted=2 folders=2 lateInFlight=0 unreportedAcceptedLoads=0 unpolledAcceptedLoads=0 listings=5
+P11-REPAIR-20 PROVENANCE test=late-load-still-running source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/8 output=in-memory fakes only counters=passes=PARTIAL,COMPLETED submitsAccepted=3 folders=2 lateInFlight=0 unreportedAcceptedLoads=0 unpolledAcceptedLoads=0 listings=5
+P11-REPAIR-20 PROVENANCE grid late=1 after=0 rule=storage-loader/8 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=2 unreported=0 unpolled=0 inFlightAfterRun=0 listings=3
+P11-REPAIR-20 PROVENANCE grid late=1 after=1 rule=storage-loader/8 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=2 unreported=0 unpolled=0 inFlightAfterRun=0 listings=4
+P11-REPAIR-20 PROVENANCE grid late=1 after=2 rule=storage-loader/8 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=3 unreported=0 unpolled=0 inFlightAfterRun=0 listings=4
+P11-REPAIR-20 PROVENANCE grid late=1 after=3 rule=storage-loader/8 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=3 unreported=0 unpolled=0 inFlightAfterRun=0 listings=5
+P11-REPAIR-20 PROVENANCE grid late=1 after=4 rule=storage-loader/8 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=2 unreported=0 unpolled=0 inFlightAfterRun=1 listings=5
+P11-REPAIR-20 PROVENANCE grid late=1 after=5 rule=storage-loader/8 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=2 unreported=0 unpolled=0 inFlightAfterRun=1 listings=5
+P11-REPAIR-20 PROVENANCE grid late=1 after=6 rule=storage-loader/8 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=2 unreported=0 unpolled=0 inFlightAfterRun=1 listings=5
+P11-REPAIR-20 PROVENANCE grid late=1 after=7 rule=storage-loader/8 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=2 unreported=0 unpolled=0 inFlightAfterRun=1 listings=5
+P11-REPAIR-20 PROVENANCE grid late=1 after=8 rule=storage-loader/8 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=2 unreported=0 unpolled=0 inFlightAfterRun=1 listings=5
+P11-REPAIR-20 PROVENANCE grid late=1 after=9 rule=storage-loader/8 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=2 unreported=0 unpolled=0 inFlightAfterRun=1 listings=5
+P11-REPAIR-20 PROVENANCE grid late=1 after=10 rule=storage-loader/8 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=2 unreported=0 unpolled=0 inFlightAfterRun=1 listings=5
+P11-REPAIR-20 PROVENANCE grid late=1 after=11 rule=storage-loader/8 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=2 unreported=0 unpolled=0 inFlightAfterRun=1 listings=5
+P11-REPAIR-20 PROVENANCE grid late=1 after=12 rule=storage-loader/8 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=2 unreported=0 unpolled=0 inFlightAfterRun=1 listings=5
+P11-REPAIR-20 PROVENANCE grid late=2 after=0 rule=storage-loader/8 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=2 unreported=0 unpolled=0 inFlightAfterRun=0 listings=3
+P11-REPAIR-20 PROVENANCE grid late=2 after=1 rule=storage-loader/8 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=2 unreported=0 unpolled=0 inFlightAfterRun=0 listings=4
+P11-REPAIR-20 PROVENANCE grid late=2 after=2 rule=storage-loader/8 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=3 unreported=0 unpolled=0 inFlightAfterRun=0 listings=6
+P11-REPAIR-20 PROVENANCE grid late=2 after=3 rule=storage-loader/8 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=3 unreported=0 unpolled=0 inFlightAfterRun=0 listings=7
+P11-REPAIR-20 PROVENANCE grid late=2 after=4 rule=storage-loader/8 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=3 unreported=0 unpolled=0 inFlightAfterRun=1 listings=7
+P11-REPAIR-20 PROVENANCE grid late=2 after=5 rule=storage-loader/8 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=3 unreported=0 unpolled=0 inFlightAfterRun=1 listings=7
+P11-REPAIR-20 PROVENANCE grid late=2 after=6 rule=storage-loader/8 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=2 unreported=0 unpolled=0 inFlightAfterRun=2 listings=7
+P11-REPAIR-20 PROVENANCE grid late=2 after=7 rule=storage-loader/8 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=2 unreported=0 unpolled=0 inFlightAfterRun=2 listings=7
+P11-REPAIR-20 PROVENANCE grid late=2 after=8 rule=storage-loader/8 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=2 unreported=0 unpolled=0 inFlightAfterRun=2 listings=7
+P11-REPAIR-20 PROVENANCE grid late=2 after=9 rule=storage-loader/8 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=2 unreported=0 unpolled=0 inFlightAfterRun=2 listings=7
+P11-REPAIR-20 PROVENANCE grid late=2 after=10 rule=storage-loader/8 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=2 unreported=0 unpolled=0 inFlightAfterRun=2 listings=7
+P11-REPAIR-20 PROVENANCE grid late=2 after=11 rule=storage-loader/8 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=2 unreported=0 unpolled=0 inFlightAfterRun=2 listings=7
+P11-REPAIR-20 PROVENANCE grid late=2 after=12 rule=storage-loader/8 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=2 unreported=0 unpolled=0 inFlightAfterRun=2 listings=7
+P11-REPAIR-20 PROVENANCE grid summary: cases=26 bad=0 casesWithLoadAfterFinalListing=18
+Test run [36morg.scholarchain.storage.load.NeptuneLateSweepSpec[0m started
+[32morg.scholarchain.storage.load.NeptuneLateSweepSpec[0m: finished [90m4.352s[0m
+Test run [36morg.scholarchain.storage.load.NeptuneLateSweepSpec[0m finished: 0 failed, 0 ignored, 7 total [90m4.357s[0m
+P11-REPAIR-17 PROVENANCE test=late-in-pass source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/8 output=in-memory fakes only counters=submitsAccepted=2 folders=2 maxSubmitsPerFolder=1 lateInFlight=0 unreportedAcceptedLoads=0 listings=4
+P11-REPAIR-17 PROVENANCE test=late-across-passes source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/8 output=in-memory fakes only counters=submitsAccepted=2 folders=2 maxSubmitsPerFolder=1 lateInFlight=0 unreportedAcceptedLoads=0 listings=14
+P11-REPAIR-17 PROVENANCE test=late-check-unavailable source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/8 output=in-memory fakes only counters=submitsAccepted=2 folders=2 maxSubmitsPerFolder=1 lateInFlight=0 unreportedAcceptedLoads=0 listings=4
+P11-REPAIR-17 PROVENANCE test=superseded-unknown-reconciled source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/8 output=in-memory fakes only counters=submitsAccepted=3 folders=3 maxSubmitsPerFolder=1 lateInFlight=0 unreportedAcceptedLoads=0 listings=2
+P11-REPAIR-17 PROVENANCE test=superseded-unknown-refused-then-reconciled source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/8 output=in-memory fakes only counters=submitsAccepted=3 folders=3 maxSubmitsPerFolder=1 lateInFlight=0 unreportedAcceptedLoads=0 listings=2
+Test run [36morg.scholarchain.storage.load.NeptuneLateAcceptanceSpec[0m started
+[32morg.scholarchain.storage.load.NeptuneLateAcceptanceSpec[0m: finished [90m0.819s[0m
+Test run [36morg.scholarchain.storage.load.NeptuneLateAcceptanceSpec[0m finished: 0 failed, 0 ignored, 6 total [90m0.819s[0m
+P11-REPAIR-06 15c-mirror: submits=2 folders=2 maxSubmitsPerFolder=1 loadIdsReported=2 unreportedAcceptedLoads=0
+Test run [36morg.scholarchain.storage.load.NeptuneSubmitOutcomeSpec[0m started
+[32morg.scholarchain.storage.load.NeptuneSubmitOutcomeSpec[0m: finished [90m1.18s[0m
+Test run [36morg.scholarchain.storage.load.NeptuneSubmitOutcomeSpec[0m finished: 0 failed, 0 ignored, 15 total [90m1.18s[0m
+[info] Passed: Total 28, Failed 0, Errors 0, Passed 28
+[success] Total time: 12 s, completed Nov 16, 2026, 10:03:31 AM

@@ -1,0 +1,993 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rag-evidence-fact-v4",
+  "title": "One deterministic fact of an evidence bundle: the text of its core EvidenceItem (EvidenceFact). Discriminated by $type. Version 4 (Phase 11 repair 13, human decision \"Carry it through\" on finding P11-R1-12): an identity fact, a ranking entry, a coauthor edge and a path hop carry the merge uncertainty of the researcher's stored identity ($defs/MergeUncertainty, from researcher-resolution-v2); a flagged merge states the reason CLUSTER_CONTAINS_REJECTED_PAIR and the REJECTED decision IDs, and is an unresolved identity, like a status other than LINKED or UNLINKED. Version 3 (Phase 9 repair 07): a coauthor edge carries the coauthor's stored identity resolution status, a path hop the status of its researcher (P9-F17 on every claim), and the neighbouring communities carry completeness flags (review round 1 finding 6). Version 2 (repair 05): a ranking entry carries the stored identity resolution status of its researcher.",
+  "x-owner": "rag-engineer",
+  "x-version-rule": "a field added, removed or changed in meaning is a new $id",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/IdentityFact"
+    },
+    {
+      "$ref": "#/$defs/MetricFact"
+    },
+    {
+      "$ref": "#/$defs/ComponentFact"
+    },
+    {
+      "$ref": "#/$defs/CommunityFact"
+    },
+    {
+      "$ref": "#/$defs/BridgeFact"
+    },
+    {
+      "$ref": "#/$defs/CorenessFact"
+    },
+    {
+      "$ref": "#/$defs/CoauthorEdgeFact"
+    },
+    {
+      "$ref": "#/$defs/PathFact"
+    },
+    {
+      "$ref": "#/$defs/PublicationFact"
+    },
+    {
+      "$ref": "#/$defs/NeighborCommunitiesFact"
+    },
+    {
+      "$ref": "#/$defs/RankingFact"
+    }
+  ],
+  "$defs": {
+    "IdentityFact": {
+      "type": "object",
+      "properties": {
+        "$type": {
+          "type": "string",
+          "const": "IdentityFact"
+        },
+        "queryName": {
+          "type": "string"
+        },
+        "researcherId": {
+          "type": "string"
+        },
+        "displayName": {
+          "type": "string"
+        },
+        "normalizedName": {
+          "type": "string"
+        },
+        "decision": {
+          "type": "string",
+          "enum": [
+            "RESOLVED",
+            "CANDIDATE"
+          ]
+        },
+        "matchKind": {
+          "type": "string",
+          "enum": [
+            "ID",
+            "EXACT",
+            "COMPATIBLE",
+            "SURNAME_ONLY"
+          ]
+        },
+        "matchScore": {
+          "type": "number"
+        },
+        "resolutionStatus": {
+          "type": "string",
+          "description": "stored researcher-resolution status under the active run, or NO_RUN_SCOPED_RECORD; the identity is unresolved, and rendered (identity unresolved), when it is not LINKED or UNLINKED or when mergeUncertainty lists a reason (a flagged merge)"
+        },
+        "resolutionPolicyVersion": {
+          "type": "string"
+        },
+        "nodeIdentityConfidence": {
+          "type": "number"
+        },
+        "sourceIdentifiers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "mentionCount": {
+          "type": "integer"
+        },
+        "canonicalLinkIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 5
+        },
+        "decisionIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 5
+        },
+        "affiliations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "institutionId": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "lastKnown": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "firstYear": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "lastYear": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "institutionId",
+              "name",
+              "lastKnown",
+              "firstYear",
+              "lastYear"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 3
+        },
+        "topCoauthors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "researcherId": {
+                "type": "string"
+              },
+              "displayName": {
+                "type": "string"
+              },
+              "jointPublicationCount": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "researcherId",
+              "displayName",
+              "jointPublicationCount"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 5
+        },
+        "graphRunId": {
+          "type": "string"
+        },
+        "mergeUncertainty": {
+          "$ref": "#/$defs/MergeUncertainty"
+        }
+      },
+      "required": [
+        "$type",
+        "queryName",
+        "researcherId",
+        "displayName",
+        "normalizedName",
+        "decision",
+        "matchKind",
+        "matchScore",
+        "resolutionStatus",
+        "resolutionPolicyVersion",
+        "nodeIdentityConfidence",
+        "sourceIdentifiers",
+        "mentionCount",
+        "canonicalLinkIds",
+        "decisionIds",
+        "affiliations",
+        "topCoauthors",
+        "graphRunId",
+        "mergeUncertainty"
+      ],
+      "additionalProperties": false
+    },
+    "MergeUncertainty": {
+      "type": "object",
+      "description": "Merge uncertainty of a researcher's stored identity under the active run, read from its researcher-resolution record (MergeUncertainty.scala). Not a fact kind: a field of IdentityFact, of a RankingFact entry, of CoauthorEdgeFact and of a PathFact hop.",
+      "properties": {
+        "assessed": {
+          "type": "boolean",
+          "description": "true when the record carries the merge assessment (researcher-resolution-v2 rejectedPairDecisionIds present, ResearcherResolution.mergeUncertaintyAssessed); false for a researcher-resolution-v1 record, a node that is not LINKED, and no run-scoped record (not assessed)"
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "CLUSTER_CONTAINS_REJECTED_PAIR"
+            ]
+          },
+          "description": "ResearcherResolution.uncertaintyReasons: CLUSTER_CONTAINS_REJECTED_PAIR for a flagged merge (a LINKED node whose cluster contains a pair the entity resolver REJECTED), else empty"
+        },
+        "rejectedPairDecisionIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^rd-v1:[0-9a-f]{32}$"
+          },
+          "maxItems": 10,
+          "description": "evidence identifiers of the flag: the REJECTED ResolutionDecision IDs of a flagged merge, the first 10 in ascending order; empty when reasons is empty"
+        },
+        "rejectedPairDecisionCount": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "how many REJECTED decision IDs the record lists for a flagged merge (more than rejectedPairDecisionIds holds when that list was cut), else 0"
+        }
+      },
+      "required": [
+        "assessed",
+        "reasons",
+        "rejectedPairDecisionIds",
+        "rejectedPairDecisionCount"
+      ],
+      "additionalProperties": false
+    },
+    "MetricFact": {
+      "type": "object",
+      "properties": {
+        "$type": {
+          "type": "string",
+          "const": "MetricFact"
+        },
+        "researcherId": {
+          "type": "string"
+        },
+        "window": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{4}$"
+        },
+        "publicationCount": {
+          "type": "integer"
+        },
+        "distinctCoauthorCount": {
+          "type": "integer"
+        },
+        "totalCoauthorOccurrences": {
+          "type": "integer"
+        },
+        "averageCoauthorsPerPaper": {
+          "type": "number"
+        },
+        "maximumCoauthorsOnOnePaper": {
+          "type": "integer"
+        },
+        "maximumTeamWorkIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 10
+        },
+        "weightedDegree": {
+          "type": "number"
+        },
+        "componentId": {
+          "type": "string"
+        },
+        "componentSize": {
+          "type": "integer"
+        },
+        "communityId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "bridgeScore": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "bridgeAlgorithm": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "coreness": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "metricVersion": {
+          "type": "string"
+        },
+        "table": {
+          "type": "string"
+        },
+        "runKey": {
+          "type": "string"
+        },
+        "recordHash": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "runId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "$type",
+        "researcherId",
+        "window",
+        "publicationCount",
+        "distinctCoauthorCount",
+        "totalCoauthorOccurrences",
+        "averageCoauthorsPerPaper",
+        "maximumCoauthorsOnOnePaper",
+        "maximumTeamWorkIds",
+        "weightedDegree",
+        "componentId",
+        "componentSize",
+        "communityId",
+        "bridgeScore",
+        "bridgeAlgorithm",
+        "coreness",
+        "metricVersion",
+        "table",
+        "runKey",
+        "recordHash",
+        "runId"
+      ],
+      "additionalProperties": false
+    },
+    "ComponentFact": {
+      "type": "object",
+      "properties": {
+        "$type": {
+          "type": "string",
+          "const": "ComponentFact"
+        },
+        "researcherId": {
+          "type": "string"
+        },
+        "window": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{4}$"
+        },
+        "componentId": {
+          "type": "string"
+        },
+        "componentSize": {
+          "type": "integer"
+        },
+        "policyVersion": {
+          "type": "string"
+        },
+        "table": {
+          "type": "string"
+        },
+        "runKey": {
+          "type": "string"
+        },
+        "recordHash": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "runId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "$type",
+        "researcherId",
+        "window",
+        "componentId",
+        "componentSize",
+        "policyVersion",
+        "table",
+        "runKey",
+        "recordHash",
+        "runId"
+      ],
+      "additionalProperties": false
+    },
+    "CommunityFact": {
+      "type": "object",
+      "properties": {
+        "$type": {
+          "type": "string",
+          "const": "CommunityFact"
+        },
+        "researcherId": {
+          "type": "string"
+        },
+        "window": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{4}$"
+        },
+        "communityId": {
+          "type": "string"
+        },
+        "communitySize": {
+          "type": "integer"
+        },
+        "policyVersion": {
+          "type": "string"
+        },
+        "table": {
+          "type": "string"
+        },
+        "runKey": {
+          "type": "string"
+        },
+        "recordHash": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "runId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "$type",
+        "researcherId",
+        "window",
+        "communityId",
+        "communitySize",
+        "policyVersion",
+        "table",
+        "runKey",
+        "recordHash",
+        "runId"
+      ],
+      "additionalProperties": false
+    },
+    "BridgeFact": {
+      "type": "object",
+      "properties": {
+        "$type": {
+          "type": "string",
+          "const": "BridgeFact"
+        },
+        "researcherId": {
+          "type": "string"
+        },
+        "window": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{4}$"
+        },
+        "communityId": {
+          "type": "string"
+        },
+        "communityAlgorithm": {
+          "type": "string"
+        },
+        "degree": {
+          "type": "integer"
+        },
+        "crossCommunityDegree": {
+          "type": "integer"
+        },
+        "otherCommunitiesTouched": {
+          "type": "integer"
+        },
+        "participationCoefficient": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "sampledBetweenness": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "betweennessAlgorithm": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "measureVersion": {
+          "type": "string"
+        },
+        "table": {
+          "type": "string"
+        },
+        "runKey": {
+          "type": "string"
+        },
+        "recordHash": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "runId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "$type",
+        "researcherId",
+        "window",
+        "communityId",
+        "communityAlgorithm",
+        "degree",
+        "crossCommunityDegree",
+        "otherCommunitiesTouched",
+        "participationCoefficient",
+        "sampledBetweenness",
+        "betweennessAlgorithm",
+        "measureVersion",
+        "table",
+        "runKey",
+        "recordHash",
+        "runId"
+      ],
+      "additionalProperties": false
+    },
+    "CorenessFact": {
+      "type": "object",
+      "properties": {
+        "$type": {
+          "type": "string",
+          "const": "CorenessFact"
+        },
+        "researcherId": {
+          "type": "string"
+        },
+        "window": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{4}$"
+        },
+        "coreness": {
+          "type": "integer"
+        },
+        "degree": {
+          "type": "integer"
+        },
+        "algorithm": {
+          "type": "string"
+        },
+        "table": {
+          "type": "string"
+        },
+        "runKey": {
+          "type": "string"
+        },
+        "recordHash": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "runId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "$type",
+        "researcherId",
+        "window",
+        "coreness",
+        "degree",
+        "algorithm",
+        "table",
+        "runKey",
+        "recordHash",
+        "runId"
+      ],
+      "additionalProperties": false
+    },
+    "CoauthorEdgeFact": {
+      "type": "object",
+      "properties": {
+        "$type": {
+          "type": "string",
+          "const": "CoauthorEdgeFact"
+        },
+        "edgeId": {
+          "type": "string"
+        },
+        "researcherId": {
+          "type": "string"
+        },
+        "coauthorId": {
+          "type": "string"
+        },
+        "coauthorName": {
+          "type": "string"
+        },
+        "window": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{4}$"
+        },
+        "jointPublicationCount": {
+          "type": "integer"
+        },
+        "firstYear": {
+          "type": "integer"
+        },
+        "lastYear": {
+          "type": "integer"
+        },
+        "supportingWorkIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 10
+        },
+        "supportComplete": {
+          "type": "boolean"
+        },
+        "coauthorIdentityStatus": {
+          "type": "string",
+          "description": "stored researcher-resolution status under the active run, or NO_RUN_SCOPED_RECORD; any status other than LINKED or UNLINKED is rendered (identity unresolved), and so is a flagged merge (coauthorMergeUncertainty lists a reason)"
+        },
+        "graphRunId": {
+          "type": "string"
+        },
+        "coauthorMergeUncertainty": {
+          "$ref": "#/$defs/MergeUncertainty"
+        }
+      },
+      "required": [
+        "$type",
+        "edgeId",
+        "researcherId",
+        "coauthorId",
+        "coauthorName",
+        "window",
+        "jointPublicationCount",
+        "firstYear",
+        "lastYear",
+        "supportingWorkIds",
+        "supportComplete",
+        "coauthorIdentityStatus",
+        "graphRunId",
+        "coauthorMergeUncertainty"
+      ],
+      "additionalProperties": false
+    },
+    "PathFact": {
+      "type": "object",
+      "properties": {
+        "$type": {
+          "type": "string",
+          "const": "PathFact"
+        },
+        "sourceId": {
+          "type": "string"
+        },
+        "targetId": {
+          "type": "string"
+        },
+        "window": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{4}$"
+        },
+        "depthBound": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "FOUND",
+            "NO_PATH",
+            "BEYOND_DEPTH_BOUND",
+            "ENDPOINT_NOT_IN_GRAPH",
+            "BEYOND_SEARCH_BOUND"
+          ]
+        },
+        "distance": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "hops": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "edgeId": {
+                "type": "string"
+              },
+              "fromId": {
+                "type": "string"
+              },
+              "toId": {
+                "type": "string"
+              },
+              "toName": {
+                "type": "string"
+              },
+              "jointPublicationCount": {
+                "type": "integer"
+              },
+              "firstYear": {
+                "type": "integer"
+              },
+              "lastYear": {
+                "type": "integer"
+              },
+              "supportingWorkIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 10
+              },
+              "toIdentityStatus": {
+                "type": "string",
+                "description": "stored researcher-resolution status under the active run, or NO_RUN_SCOPED_RECORD; any status other than LINKED or UNLINKED is rendered (identity unresolved), and so is a flagged merge (toMergeUncertainty lists a reason)"
+              },
+              "toMergeUncertainty": {
+                "$ref": "#/$defs/MergeUncertainty"
+              }
+            },
+            "required": [
+              "edgeId",
+              "fromId",
+              "toId",
+              "toName",
+              "jointPublicationCount",
+              "firstYear",
+              "lastYear",
+              "supportingWorkIds",
+              "toIdentityStatus",
+              "toMergeUncertainty"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "origin": {
+          "type": "string",
+          "enum": [
+            "path-evidence",
+            "graph-search"
+          ]
+        },
+        "recordHash": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "runId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "$type",
+        "sourceId",
+        "targetId",
+        "window",
+        "depthBound",
+        "status",
+        "distance",
+        "hops",
+        "origin",
+        "recordHash",
+        "runId"
+      ],
+      "additionalProperties": false
+    },
+    "PublicationFact": {
+      "type": "object",
+      "properties": {
+        "$type": {
+          "type": "string",
+          "const": "PublicationFact"
+        },
+        "workId": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "year": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "authorCount": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "graphRunId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "$type",
+        "workId",
+        "title",
+        "year",
+        "authorCount",
+        "graphRunId"
+      ],
+      "additionalProperties": false
+    },
+    "NeighborCommunitiesFact": {
+      "type": "object",
+      "properties": {
+        "$type": {
+          "type": "string",
+          "const": "NeighborCommunitiesFact"
+        },
+        "researcherId": {
+          "type": "string"
+        },
+        "window": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{4}$"
+        },
+        "ownCommunityId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "neighbors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "communityId": {
+                "type": "string"
+              },
+              "coauthorCount": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "communityId",
+              "coauthorCount"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 10
+        },
+        "coauthorsConsidered": {
+          "type": "integer"
+        },
+        "coauthorsWithoutCommunity": {
+          "type": "integer"
+        },
+        "neighborsComplete": {
+          "type": "boolean",
+          "description": "false when the coauthors are in more communities than neighbors lists"
+        },
+        "coauthorsComplete": {
+          "type": "boolean",
+          "description": "false when the coauthor list was cut at its bound"
+        },
+        "runId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "$type",
+        "researcherId",
+        "window",
+        "ownCommunityId",
+        "neighbors",
+        "coauthorsConsidered",
+        "coauthorsWithoutCommunity",
+        "neighborsComplete",
+        "coauthorsComplete",
+        "runId"
+      ],
+      "additionalProperties": false
+    },
+    "RankingFact": {
+      "type": "object",
+      "properties": {
+        "$type": {
+          "type": "string",
+          "const": "RankingFact"
+        },
+        "metric": {
+          "type": "string",
+          "enum": [
+            "PUBLICATION_COUNT",
+            "DISTINCT_COAUTHOR_COUNT",
+            "TOTAL_COAUTHOR_OCCURRENCES",
+            "AVERAGE_COAUTHORS_PER_PAPER",
+            "MAXIMUM_COAUTHORS_ON_ONE_PAPER",
+            "WEIGHTED_DEGREE",
+            "BRIDGE_SCORE",
+            "CORENESS"
+          ]
+        },
+        "window": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{4}$"
+        },
+        "filters": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "candidateCount": {
+          "type": "integer"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "rank": {
+                "type": "integer"
+              },
+              "researcherId": {
+                "type": "string"
+              },
+              "displayName": {
+                "type": "string"
+              },
+              "value": {
+                "type": "number"
+              },
+              "identityStatus": {
+                "type": "string",
+                "description": "researcher-resolution status under the active run (LINKED, UNLINKED, UNRESOLVED, CONFLICT) or NO_RUN_SCOPED_RECORD; any status other than LINKED or UNLINKED is rendered \"(identity unresolved)\", and so is a flagged merge (identityMergeUncertainty lists a reason)"
+              },
+              "identityMergeUncertainty": {
+                "$ref": "#/$defs/MergeUncertainty"
+              }
+            },
+            "required": [
+              "rank",
+              "researcherId",
+              "displayName",
+              "value",
+              "identityStatus",
+              "identityMergeUncertainty"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "runId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "$type",
+        "metric",
+        "window",
+        "filters",
+        "candidateCount",
+        "complete",
+        "entries",
+        "runId"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

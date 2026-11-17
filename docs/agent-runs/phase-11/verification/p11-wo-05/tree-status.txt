@@ -1,0 +1,121 @@
+ M build.sbt
+ M docs/embeddings.md
+ M docs/entity-resolution.md
+ M docs/graph-analytics.md
+ M docs/rest-api.md
+ M docs/runtime-agents.md
+ M docs/storage.md
+ M modules/core/src/main/scala/org/scholarchain/core/AnalyticsModel.scala
+ M modules/core/src/main/scala/org/scholarchain/core/AnalyticsTablesModel.scala
+ M modules/core/src/main/scala/org/scholarchain/core/CollaborationModel.scala
+ M modules/core/src/main/scala/org/scholarchain/core/ResolutionModel.scala
+ M modules/core/src/main/scala/org/scholarchain/core/SchemaVersions.scala
+ M modules/core/src/main/scala/org/scholarchain/core/SparkManifestModel.scala
+ M modules/core/src/main/scala/org/scholarchain/core/config/ConfigResolver.scala
+ M modules/core/src/main/scala/org/scholarchain/core/config/ConfigSchema.scala
+ M modules/core/src/main/scala/org/scholarchain/core/config/HoconDocumentParser.scala
+ M modules/core/src/test/scala/org/scholarchain/core/ResolutionContractsSpec.scala
+ M modules/entity-resolution/README.md
+ M modules/entity-resolution/src/main/scala/org/scholarchain/entityresolution/run/Resolver.scala
+ M modules/entity-resolution/src/test/scala/org/scholarchain/entityresolution/GuardOptionBSpec.scala
+ M modules/hadoop/src/main/scala/org/scholarchain/hadoop/RunConfig.scala
+ M modules/hadoop/src/test/scala/org/scholarchain/hadoop/RunConfigSpec.scala
+ M modules/rag/src/main/scala/org/scholarchain/rag/context/SemanticContextBuilder.scala
+ M modules/rag/src/main/scala/org/scholarchain/rag/context/SemanticRetriever.scala
+ M modules/rag/src/main/scala/org/scholarchain/rag/embedding/Chunking.scala
+ M modules/rag/src/main/scala/org/scholarchain/rag/embedding/EmbeddingModels.scala
+ M modules/rag/src/main/scala/org/scholarchain/rag/llm/LanguageModel.scala
+ M modules/rag/src/main/scala/org/scholarchain/rag/llm/LocalLanguageModel.scala
+ M modules/rag/src/main/scala/org/scholarchain/rag/runtime/AnswerSynthesis.scala
+ M modules/rag/src/main/scala/org/scholarchain/rag/runtime/ClaimRender.scala
+ M modules/rag/src/main/scala/org/scholarchain/rag/runtime/ClaimVerifier.scala
+ M modules/rag/src/main/scala/org/scholarchain/rag/runtime/CollaborationWorkflow.scala
+ M modules/rag/src/main/scala/org/scholarchain/rag/runtime/EvidenceBuilder.scala
+ M modules/rag/src/main/scala/org/scholarchain/rag/runtime/EvidenceFacts.scala
+ M modules/rag/src/main/scala/org/scholarchain/rag/runtime/GapNotes.scala
+ M modules/rag/src/main/scala/org/scholarchain/rag/runtime/GraphStages.scala
+ M modules/rag/src/main/scala/org/scholarchain/rag/runtime/GraphTemplates.scala
+ M modules/rag/src/main/scala/org/scholarchain/rag/runtime/Prompts.scala
+ M modules/rag/src/main/scala/org/scholarchain/rag/runtime/QueryAudit.scala
+ M modules/rag/src/main/scala/org/scholarchain/rag/runtime/QueryPlanner.scala
+ M modules/rag/src/main/scala/org/scholarchain/rag/runtime/RagSettings.scala
+ M modules/rag/src/main/scala/org/scholarchain/rag/runtime/ResearcherResolver.scala
+ M modules/rag/src/main/scala/org/scholarchain/rag/runtime/RunScopedStore.scala
+ M modules/rag/src/main/scala/org/scholarchain/rag/safety/SafeText.scala
+ M modules/rag/src/test/scala/org/scholarchain/rag/PromptFilesSpec.scala
+ M modules/rag/src/test/scala/org/scholarchain/rag/embedding/ChunkingSpec.scala
+ M modules/rag/src/test/scala/org/scholarchain/rag/llm/LanguageModelSpec.scala
+ M modules/rag/src/test/scala/org/scholarchain/rag/runtime/CollaborationWorkflowSpec.scala
+ M modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair09Spec.scala
+ M modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair11Spec.scala
+ M modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair13Spec.scala
+ M modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair15Spec.scala
+ M modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair17Spec.scala
+ M modules/rag/src/test/scala/org/scholarchain/rag/runtime/Repair19Spec.scala
+ M modules/rag/src/test/scala/org/scholarchain/rag/runtime/RuntimeFakes.scala
+ M modules/services/src/main/resources/fixtures/SOURCE.txt
+ M modules/services/src/main/scala/org/scholarchain/services/ServiceComposition.scala
+ M modules/services/src/main/scala/org/scholarchain/services/api/Routes.scala
+ M modules/services/src/main/scala/org/scholarchain/services/app/Operations.scala
+ M modules/services/src/main/scala/org/scholarchain/services/app/QueryService.scala
+ M modules/services/src/main/scala/org/scholarchain/services/app/ServiceSettings.scala
+ M modules/services/src/main/scala/org/scholarchain/services/http/HttpTypes.scala
+ M modules/services/src/main/scala/org/scholarchain/services/ports/FixtureLoader.scala
+ M modules/services/src/main/scala/org/scholarchain/services/resilience/Resilience.scala
+ M modules/services/src/test/resources/contract/evidence-response.json
+ M modules/services/src/test/resources/contract/explain-response.json
+ M modules/services/src/test/resources/contract/query-response-sync.json
+ M modules/services/src/test/resources/contract/readiness-response.json
+ M modules/services/src/test/scala/org/scholarchain/services/OperationsSpec.scala
+ M modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala
+ M modules/spark/README.md
+ M modules/spark/src/main/scala/org/scholarchain/spark/Export.scala
+ M modules/spark/src/main/scala/org/scholarchain/spark/LocalRun.scala
+ M modules/spark/src/main/scala/org/scholarchain/spark/RunOutputs.scala
+ M modules/spark/src/main/scala/org/scholarchain/spark/jobs/CanonicalTablesJob.scala
+ M modules/spark/src/main/scala/org/scholarchain/spark/jobs/CollaborationStatsJob.scala
+ M modules/spark/src/main/scala/org/scholarchain/spark/jobs/SemanticSummariesJob.scala
+ M modules/spark/src/test/scala/org/scholarchain/spark/ExportSpec.scala
+ M modules/storage-api/src/main/scala/org/scholarchain/storage/api/Graph.scala
+ M modules/storage-api/src/main/scala/org/scholarchain/storage/api/ServiceLimits.scala
+ M modules/storage-api/src/main/scala/org/scholarchain/storage/api/schema/Tables.scala
+ M modules/storage-api/src/test/scala/org/scholarchain/storage/api/StorageApiSpec.scala
+ M modules/storage/src/main/scala/org/scholarchain/storage/load/LoadModel.scala
+ M modules/storage/src/main/scala/org/scholarchain/storage/load/LoaderItems.scala
+ M modules/storage/src/main/scala/org/scholarchain/storage/load/RunLedger.scala
+ M modules/storage/src/main/scala/org/scholarchain/storage/load/RunLoader.scala
+ M modules/storage/src/test/scala/org/scholarchain/storage/fake/InMemoryVectorIndex.scala
+ M project/src/test/scala/VersionLedgerSpec.scala
+ M scripts/emr/README.md
+ M scripts/run-bounded-pipeline.sh
+ M tests/adversarial/src/test/scala/org/scholarchain/adversarial/runtime/P9Kit.scala
+ M tests/adversarial/src/test/scala/org/scholarchain/adversarial/runtime/P9Repair06Spec.scala
+ M tests/adversarial/src/test/scala/org/scholarchain/adversarial/runtime/P9Repair08Spec.scala
+ M tests/adversarial/src/test/scala/org/scholarchain/adversarial/runtime/P9Repair20Spec.scala
+?? docs/agent-runs/phase-11/
+?? modules/core/src/test/scala/org/scholarchain/core/CanonicalLinkUncertaintySpec.scala
+?? modules/core/src/test/scala/org/scholarchain/core/FlaggedMergeContractSpec.scala
+?? modules/core/src/test/scala/org/scholarchain/core/config/LongBoundSpec.scala
+?? modules/entity-resolution/src/test/scala/org/scholarchain/entityresolution/ClusterRejectedPairFlagSpec.scala
+?? modules/rag/src/main/scala/org/scholarchain/rag/context/SemanticFailure.scala
+?? modules/rag/src/main/scala/org/scholarchain/rag/safety/PortFaults.scala
+?? modules/rag/src/test/scala/org/scholarchain/rag/runtime/P11Repair01Spec.scala
+?? modules/rag/src/test/scala/org/scholarchain/rag/runtime/P11Repair01TypedSpec.scala
+?? modules/rag/src/test/scala/org/scholarchain/rag/runtime/P11Repair13Spec.scala
+?? modules/rag/src/test/scala/org/scholarchain/rag/runtime/P11Repair13TypedSpec.scala
+?? modules/rag/src/test/scala/org/scholarchain/rag/runtime/P11Repair15Spec.scala
+?? modules/rag/src/test/scala/org/scholarchain/rag/runtime/P11Repair16Spec.scala
+?? modules/rag/src/test/scala/org/scholarchain/rag/runtime/P11Repair16TypedSpec.scala
+?? modules/services/src/test/scala/org/scholarchain/services/P11Repair03Spec.scala
+?? modules/services/src/test/scala/org/scholarchain/services/P11Repair14Spec.scala
+?? modules/spark/src/test/scala/org/scholarchain/spark/RepairP11R09Spec.scala
+?? modules/spark/src/test/scala/org/scholarchain/spark/RepairP11R12Spec.scala
+?? modules/storage-api/src/test/scala/org/scholarchain/storage/api/LoaderVersionsSpec.scala
+?? modules/storage/src/main/scala/org/scholarchain/storage/load/NeptuneSubmit.scala
+?? modules/storage/src/test/scala/org/scholarchain/storage/load/NeptuneSubmitOutcomeSpec.scala
+?? modules/storage/src/test/scala/org/scholarchain/storage/load/RecordVersionSpec.scala
+?? prompts/schemas/rag-evidence-fact-v4.schema.json
+?? prompts/schemas/rag-synthesis-input-v4.schema.json
+?? prompts/synthesis/answer-synthesis-v7.md
+?? scripts/emr/test-run-bounded-pipeline.sh
+?? tests/adversarial/src/test/scala/org/scholarchain/adversarial/p11/

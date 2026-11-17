@@ -1,0 +1,261 @@
+diff --git a/modules/entity-resolution/README.md b/modules/entity-resolution/README.md
+index 58e1cf2..2fc8cc0 100644
+--- a/modules/entity-resolution/README.md
++++ b/modules/entity-resolution/README.md
+@@ -581,7 +581,7 @@ relative `--out-dir` is relative to the process working directory, its default i
+ | normalisation | `norm/1` |
+ | features | `features/1` (`features/FeatureDefs.scala` documents each feature) |
+ | policies | `policy/researcher-identity-policy-2.json`, `policy/work-policy-2.json` (resources; policy versions `researcher-identity-policy/2`, `work-policy/2`: the policy JSON names `id-rules/2`); version + sha256 of the file bytes are recorded in every manifest; P5-WO-26 leaves both files byte-identical (not checked here against a committed baseline: `modules/entity-resolution/` is untracked in git except two 0-byte `.gitkeep` placeholders, so no committed baseline exists) |
+-| resolver / clustering | `er-resolve/9` (round 15 human decision 1: two distinct author positions of one source record that share an identifier are a CONFLICT for review, not ACCEPTED; a run made with `er-resolve/8` decides those pairs differently, so its decisions carry the old `ruleVersion`). The run manifest is `resolution-manifest-v2` (round 15 decision 4); see "Round 15 decisions". Earlier text: `er-resolve/8` (P5-WO-26: see "Round 12 changes"; the text that follows describes `er-resolve/7`, round 15) (round 15: H3 option b, see "Round 15 changes"; `er-resolve/6` was bumped from `er-resolve/5` in P5-WO-09 round 11: no cross-script pair that no identifier or rule decided is sent to the LLM stage, also not inside the unresolved band; new counters `crossScriptInBand`, `crossScriptInBandSkippedLlm`; the manifest policy entries carry `calibration`; see "Round 11 changes"; `er-resolve/5` was bumped from `er-resolve/4` in P5-WO-09 round 10: guarded pairs skip the LLM stage, the audit shadow applies the guard, script sets are computed on the cleaned name, initials count code points, new guard counters and a reworded manifest limit, see "Cross-script guard scope" below; `er-resolve/4` was bumped from `er-resolve/3` for the all-scripts cross-script guard; `er-resolve/3` was bumped from `er-resolve/2` for id-rules/2 DOI handling and the RI-D2 script restriction; `er-resolve/2` was bumped from `er-resolve/1`: hard cannot-links, preprint DOI exception, LLM merge priority, kept path of chain conflicts, canonical-id basis; run IDs differ from `er-resolve/1` runs) |
++| resolver / clustering | `er-resolve/10` (P11-REPAIR-07, finding P11-R1-12, human decision "Flag it": LINKED links of a cluster that contains a REJECTED pair carry the uncertainty `CLUSTER_CONTAINS_REJECTED_PAIR`; clustering and decision outcomes are unchanged, link bytes and manifest counters differ, so run IDs and `ruleVersion` differ from `er-resolve/9` runs; see "Cluster rejected-pair flag"). Earlier text: `er-resolve/9` (round 15 human decision 1: two distinct author positions of one source record that share an identifier are a CONFLICT for review, not ACCEPTED; a run made with `er-resolve/8` decides those pairs differently, so its decisions carry the old `ruleVersion`). The run manifest is `resolution-manifest-v2` (round 15 decision 4); see "Round 15 decisions". Earlier text: `er-resolve/8` (P5-WO-26: see "Round 12 changes"; the text that follows describes `er-resolve/7`, round 15) (round 15: H3 option b, see "Round 15 changes"; `er-resolve/6` was bumped from `er-resolve/5` in P5-WO-09 round 11: no cross-script pair that no identifier or rule decided is sent to the LLM stage, also not inside the unresolved band; new counters `crossScriptInBand`, `crossScriptInBandSkippedLlm`; the manifest policy entries carry `calibration`; see "Round 11 changes"; `er-resolve/5` was bumped from `er-resolve/4` in P5-WO-09 round 10: guarded pairs skip the LLM stage, the audit shadow applies the guard, script sets are computed on the cleaned name, initials count code points, new guard counters and a reworded manifest limit, see "Cross-script guard scope" below; `er-resolve/4` was bumped from `er-resolve/3` for the all-scripts cross-script guard; `er-resolve/3` was bumped from `er-resolve/2` for id-rules/2 DOI handling and the RI-D2 script restriction; `er-resolve/2` was bumped from `er-resolve/1`: hard cannot-links, preprint DOI exception, LLM merge priority, kept path of chain conflicts, canonical-id basis; run IDs differ from `er-resolve/1` runs) |
+ | Phase 4 intake | `phase4-intake/2` (P5-WO-26: every invalid record names its `file`; a `pair-candidates` line is unattributed unless the coauthor pairs are included; identical duplicate work lines are one record; was `phase4-intake/1`) |
+ | labeling batch / evaluation | `labeling-batch/1`, `er-evaluation/5`, `er-candidate-recall/5` and `entity-work-grouped-split/6` (the current identifiers; `/6` is `SplitDesign.Version`). Earlier identifiers and the changes made with each are in "Version bumps" and the round sections; they are not repeated here |
+ | CJK name keys (H2) | `name-keys-cjk/1` |
+@@ -605,7 +605,7 @@ pair order canonical; edges merged by (priority, score desc, ids asc).
+ | File | Content |
+ |---|---|
+ | `decisions/task=T/outcome=O/decisions.jsonl` | core `resolution-decision-v1`, sorted by (leftId, rightId); all 8 files always exist |
+-| `links/task=T/canonical-links.jsonl` | core `canonical-link-v1`, one per endpoint: LINKED, SINGLETON, UNRESOLVED or CONFLICTED |
++| `links/task=T/canonical-links.jsonl` | core `canonical-link-v2` (written since `er-resolve/10`; `canonical-link-v1` files stay readable, with `uncertainty` read as empty, meaning not assessed), one per endpoint: LINKED, SINGLETON, UNRESOLVED or CONFLICTED; a LINKED link may carry `uncertainty` `CLUSTER_CONTAINS_REJECTED_PAIR` (see "Cluster rejected-pair flag") |
+ | `review/resolution-review-queue.jsonl` | `resolution-review-v1` items for UNRESOLVED, CONFLICT, chain conflicts, evidence disagreements, LLM-decided and size-refused pairs; label fields empty |
+ | `invalid/invalid-input.jsonl`, `overflow/overflow-input.jsonl`, `adjudication/adjudications.jsonl` | every non-decided input line with a reason code; LLM calls with untrusted rationale text |
+ | `manifest.json` | versions, policy hashes, input sha256, counters, invariants, output sha256, known limits |
+@@ -635,6 +635,36 @@ DOI exception, as in `IdRules` and the core link validator: one preprint DOI (`1
+ DOI may share a cluster; a second publisher DOI is a conflict. Two DIFFERENT preprint DOIs are no pair-level
+ verdict under `id-rules/1`; under `id-rules/2` they CONFLICT at pair level and the cluster refuses to join them (core allows one preprint DOI per link).
+ 
++#### Cluster rejected-pair flag (`er-resolve/10`, P11-REPAIR-07)
++
++Finding P11-R1-12; human decision "Flag it" (`docs/agent-runs/phase-11/run-status.md`, "Human decisions in the
++repair loop"; Phase 5 open item U2). A cluster is formed transitively through ACCEPTED decisions, so A~B
++ACCEPTED and B~C ACCEPTED put A and C in one cluster even when A~C is REJECTED. The clusterer does NOT split such
++a cluster and no decision outcome changes. Instead every LINKED link of the cluster carries one entry
++`uncertainty: [{"reason": "CLUSTER_CONTAINS_REJECTED_PAIR", "decisionIds": [...]}]` listing the IDs of every
++REJECTED decision between two members of that cluster (distinct, ascending; the same entry on every link of the
++cluster). Those IDs are removed from the link's `decisionIds` (core rule: a rejected pair does not support the
++link); the other decisions of the member, including REJECTED decisions with members outside the cluster, stay.
++SINGLETON, UNRESOLVED and CONFLICTED links are never flagged. The pair also stays a `CLUSTER_NEGATIVE_EDGE`
++review item, as before.
++
++Which decisions can produce the flag (by code reading of `resolve/Pipelines.scala` and `run/Resolver.scala`):
++the hard rules `RI-D1`, `RI-D2` and `RI-D4` are cannot-links (and `RI-D1` is also a same-record refusal), so
++their pairs never share a cluster. The flag therefore comes only from a PROBABILISTIC rejection (score at or
++below the reject threshold, either task), an LLM_ADJUDICATED rejection (verdict REJECT, either task), or a WORK
++`WK-D2` rejection (unrelated titles, DETERMINISTIC_BIBLIOGRAPHIC path; `WK-D2` is not a cannot-link).
++EXACT_IDENTIFIER never rejects (a disagreement is CONFLICT), and a guarded cross-script pair is UNRESOLVED. With
++the current hand-set weights a triangle whose three decisions are all PROBABILISTIC (two accepts, one reject) is
++not expected: the features are similarities, and an accept needs a feature mean of about 0.92 or more while a
++reject needs about 0.22 or less, so the reachable cases have at least one accept by an identifier, a rule or a
++model verdict. That is reasoning, not a measurement; the code flags any REJECTED decision inside a cluster,
++whatever its path.
++
++Counters, per task in the manifest `counters` (and `TaskCounters`): `clustersWithRejectedPair`,
++`linksFlaggedRejectedPair` (asserted at run time to equal the number of members of those clusters) and
++`rejectedDecisionsInCluster`. The manifest block `linkUncertainty` names the reason, the link schema and the
++definition. Tests: `ClusterRejectedPairFlagSpec`.
++
+ #### Canonical ID stability policy
+ 
+ Run-level invariant (N1, in the manifest as `canonicalIdUniqueness` and asserted at run time): one canonical ID maps to one cluster. Clusters kept apart by a cannot-link or size refusal that share one external identifier each get the cluster-unique smallest-member-ID basis instead (`canonicalBasisWithheldCollision=1`, counted per task); the run fails if the invariant is ever broken.
+@@ -786,7 +816,7 @@ These are the human's acknowledged decisions, also part of the known limits abov
+ 1. Canonical IDs are run-scoped (and a colliding external-ID cluster gets a run-scoped min-member ID).
+ 2. The label guard of `queue` / `freeze-batch` is best effort (name, location and header based).
+ 3. Reviewer authenticity is a manual check (the validator checks form; `evaluate` lists the reviewers).
+-4. Cross-record bridge review flags (`CLUSTER_SAME_WORK_MULTI_POSITION`, `CLUSTER_CANNOT_LINK:<kind>`, `CLUSTER_NEGATIVE_EDGE`) are review items, not refusals.
++4. Cross-record bridge review flags (`CLUSTER_SAME_WORK_MULTI_POSITION`, `CLUSTER_CANNOT_LINK:<kind>`, `CLUSTER_NEGATIVE_EDGE`) are review items, not refusals. Since `er-resolve/10` (Phase 11, P11-R1-12) a `CLUSTER_NEGATIVE_EDGE` cluster is also flagged on its links (`uncertainty` `CLUSTER_CONTAINS_REJECTED_PAIR`, see "Cluster rejected-pair flag"); it is still not split.
+ 5. Measured scale limit: 30,000 pairs (60,000 mentions) resolved in 6.2 s on one machine; 100,000 pairs, 200,000 items and memory are NOT measured.
+ 6. Phase 6 must consume `CanonicalLink`s (never ACCEPTED decisions: accepted pairs can have endpoints in different canonical entities) and must retain the review flags.
+ 7. Real-model (LLM) metrics are NOT RUN; only deterministic doubles exist.
+@@ -877,7 +907,7 @@ sbt "entityResolution/runMain org.scholarchain.entityresolution.run.ResolveCli \
+   --phase4-pair-candidates <jsonl>/pair-candidates.jsonl --out-dir <resolution-output>"
+ ```
+ 
+-HISTORICAL, SUPERSEDED: this paragraph describes an earlier measurement made on 2026-11-06 over the working-tree fixture (untracked in git at the time of the check) (the full export of run `run-b0a79192d40ed5333bdd078e11be8650`, `hadoop-blocking/2`; the fixture is `src/test/resources/phase4-sample/`): the `ResolveCli --phase4-*` run (under `er-resolve/4`, SUPERSEDED by `er-resolve/5` run `run-726e19ba14e028fd62c6401e1e3a7bef`, itself SUPERSEDED by `er-resolve/6` run `run-f59ffeb2fea5b5ff70cfdb22cc4db35b`, see "Round 10 changes" and "Round 11 changes"; re-measured 2026-11-06 with repository-relative fixture paths, `diff -r` of two runs identical) was `run-037ac26881fc2792f959867f9ed7ca7d` (historical, not the current fixture run), manifest `sha256:13e48139fb028828ed5c3df744a81761a93cb694d0d7dfe74b1b6109e0b44e69`. The later runs for the same fixture that this README names are `run-f59ffeb2fea5b5ff70cfdb22cc4db35b` (`er-resolve/6`, repository-relative fixture paths, see line 696) and `run-8f76b05d2a75aba19e888bfcce8d7cc1` (`er-resolve/8`, manifest sha256 `e5b21813b687a8f5bc1d0e7f0351cb93908fd5c354bfc04a60925f762803f7f2`, Round 12 changes, lines 874-875); the `er-resolve/8` run is the later of the two and is not the current resolver version; this README does not record a fixture run under the current resolver version `er-resolve/9` (line 470), so the current fixture run is not recorded in this README. The manifest hash depends on the fixture paths as passed: absolute paths give the same run id but a different manifest hash, so compare manifest hashes only for runs made with the same (repository-relative) paths. SUPERSEDED (`er-resolve/3`, not current): run `run-2986e59e5724de71549a338c0393bef4`, manifest `sha256:98185cf3b7d0370b3ea4cc51092dcac4efafef4b6b3999f1525f865eb470d3eb`. The counts are unchanged by the bump: RESEARCHER_IDENTITY input=95 accepted=1 rejected=2 unresolved=43 conflict=0 invalid=49; WORK input=38 accepted=0 rejected=0 unresolved=0 conflict=36 invalid=2; review items 79; the disposition invariant holds for both tasks and the 133 candidates are all accounted for. (The 36 WORK conflicts are different DOIs of the same normalized pair: an automated conservative outcome, not a claim of different works.) The test `Phase4IntakeSpec` (second class, "Phase 4 end-to-end intake") asserts the exit code, the invariants, the 133-candidate accounting and identical outputs on a repeat.
++HISTORICAL, SUPERSEDED: this paragraph describes an earlier measurement made on 2026-11-06 over the working-tree fixture (untracked in git at the time of the check) (the full export of run `run-b0a79192d40ed5333bdd078e11be8650`, `hadoop-blocking/2`; the fixture is `src/test/resources/phase4-sample/`): the `ResolveCli --phase4-*` run (under `er-resolve/4`, SUPERSEDED by `er-resolve/5` run `run-726e19ba14e028fd62c6401e1e3a7bef`, itself SUPERSEDED by `er-resolve/6` run `run-f59ffeb2fea5b5ff70cfdb22cc4db35b`, see "Round 10 changes" and "Round 11 changes"; re-measured 2026-11-06 with repository-relative fixture paths, `diff -r` of two runs identical) was `run-037ac26881fc2792f959867f9ed7ca7d` (historical, not the current fixture run), manifest `sha256:13e48139fb028828ed5c3df744a81761a93cb694d0d7dfe74b1b6109e0b44e69`. The later runs for the same fixture that this README names are `run-f59ffeb2fea5b5ff70cfdb22cc4db35b` (`er-resolve/6`, repository-relative fixture paths, see line 696) and `run-8f76b05d2a75aba19e888bfcce8d7cc1` (`er-resolve/8`, manifest sha256 `e5b21813b687a8f5bc1d0e7f0351cb93908fd5c354bfc04a60925f762803f7f2`, Round 12 changes, lines 874-875); the `er-resolve/8` run is the later of the two and is not the current resolver version; this README does not record a fixture run under `er-resolve/9` or under the current resolver version `er-resolve/10` (see "Versions"), so the current fixture run is not recorded in this README. The manifest hash depends on the fixture paths as passed: absolute paths give the same run id but a different manifest hash, so compare manifest hashes only for runs made with the same (repository-relative) paths. SUPERSEDED (`er-resolve/3`, not current): run `run-2986e59e5724de71549a338c0393bef4`, manifest `sha256:98185cf3b7d0370b3ea4cc51092dcac4efafef4b6b3999f1525f865eb470d3eb`. The counts are unchanged by the bump: RESEARCHER_IDENTITY input=95 accepted=1 rejected=2 unresolved=43 conflict=0 invalid=49; WORK input=38 accepted=0 rejected=0 unresolved=0 conflict=36 invalid=2; review items 79; the disposition invariant holds for both tasks and the 133 candidates are all accounted for. (The 36 WORK conflicts are different DOIs of the same normalized pair: an automated conservative outcome, not a claim of different works.) The test `Phase4IntakeSpec` (second class, "Phase 4 end-to-end intake") asserts the exit code, the invariants, the 133-candidate accounting and identical outputs on a repeat.
+ 
+ Versions changed on 2026-11-06: Phase 4 `hadoop-blocking/1` -> `hadoop-blocking/2` (every Phase 4 run id changes: old `run-c9388290e8065f09adda6c98c98a9af5`, new `run-b0a79192d40ed5333bdd078e11be8650` on the committed samples); this module `er-resolve/2` -> `er-resolve/3`, `id-rules/1` -> `id-rules/2`, policies `/1` -> `/2`, split `entity-work-grouped-split/1` -> `/2`. Review-queue path (`ResolveCli` default) run after the change: old `run-0f0da7774a5faee9d2f99aa67207c910` (manifest `sha256:e0a9bc0ac89b783f8ca8d7a23486702dc6e77623d4bc1210486b230d81933512`; researcher accepted 369 / rejected 9 / unresolved 75 / conflict 4, 95 review items) -> new `run-37825dcbe2a20812dada7c7b9667beaf` (manifest `sha256:ca0fff86e71b404bd369af8c9bf2d379c76392169cd6e048989c10694be6ee49`; researcher accepted 369 / rejected 8 / unresolved 76 / conflict 4, 94 review items; WORK unchanged: accepted 104, conflict 7), run twice, identical. The one pair that moved from REJECTED to UNRESOLVED is the cross-script (Latin vs Cyrillic) pair formerly rejected by RI-D2.
+ 
+diff --git a/modules/entity-resolution/src/main/scala/org/scholarchain/entityresolution/run/Resolver.scala b/modules/entity-resolution/src/main/scala/org/scholarchain/entityresolution/run/Resolver.scala
+index c151401..0a6d48e 100644
+--- a/modules/entity-resolution/src/main/scala/org/scholarchain/entityresolution/run/Resolver.scala
++++ b/modules/entity-resolution/src/main/scala/org/scholarchain/entityresolution/run/Resolver.scala
+@@ -40,7 +40,10 @@ final case class TaskCounters(
+     crossScriptGuardSkippedLlm: Long = 0L,
+     crossScriptInBand: Long = 0L,
+     crossScriptInBandSkippedLlm: Long = 0L,
+-    crossScriptGuardWithheldAccept: Long = 0L
++    crossScriptGuardWithheldAccept: Long = 0L,
++    clustersWithRejectedPair: Long = 0L,
++    linksFlaggedRejectedPair: Long = 0L,
++    rejectedDecisionsInCluster: Long = 0L
+ )
+ 
+ final case class ReviewItem(decisionId: String, json: String)
+@@ -95,7 +98,15 @@ object Resolver {
+         )
+         unresolved
+     }
+-  val CodeVersion = "er-resolve/9"
++
++  /** `er-resolve/10` (P11-REPAIR-07, finding P11-R1-12, human decision "Flag it"): every LINKED
++    * link of a cluster that contains a REJECTED decision between two of its members carries
++    * `LinkUncertainty(CLUSTER_CONTAINS_REJECTED_PAIR, <those decision IDs>)`, and those IDs leave
++    * the link's `decisionIds` (a rejected pair does not support the link). Clustering and every
++    * decision outcome are unchanged from `er-resolve/9`; the link bytes and the manifest counters
++    * differ, so the run ID and `ruleVersion` differ too.
++    */
++  val CodeVersion = "er-resolve/10"
+   val ManifestSchema = "resolution-manifest-v2"
+   val ReviewSchema = "resolution-review-v1"
+ 
+@@ -391,6 +402,35 @@ object Resolver {
+ 
+   private val HardRejectRules = Set("RI-D1", "RI-D2", "RI-D4")
+ 
++  /** P11-R1-12 (`er-resolve/10`): the REJECTED decisions whose two endpoints ended in the same
++    * cluster, by cluster root; each list is distinct and ascending. The clusterer is not changed: a
++    * cluster is formed transitively through ACCEPTED decisions and is not split by such a decision.
++    *
++    * Which REJECTED decisions can be inside a cluster (by code reading of `Pipelines` and the
++    * cannot-links built in `assemble`): a hard rule (RI-D1, RI-D2, RI-D4, on the
++    * DETERMINISTIC_BIBLIOGRAPHIC path) is a `CannotLink`, and RI-D1 is also a same-record refusal,
++    * so the clusterer never puts its pair in one cluster. What remains is a PROBABILISTIC rejection
++    * (score at or below the reject threshold, either task), an LLM_ADJUDICATED rejection (verdict
++    * REJECT, either task) and, for the WORK task, a WK-D2 rejection (unrelated titles, on the
++    * DETERMINISTIC_BIBLIOGRAPHIC path; not in `HardRejectRules`). EXACT_IDENTIFIER never rejects
++    * (an identifier disagreement is CONFLICT), and a guarded cross-script pair is UNRESOLVED.
++    */
++  private[entityresolution] def rejectedInCluster(
++      clusterOf: Map[String, String],
++      decisions: Vector[ResolutionDecision]
++  ): Map[String, Vector[String]] =
++    decisions
++      .filter(d => d.outcome == MatchOutcome.REJECTED)
++      .flatMap(d =>
++        for {
++          l <- clusterOf.get(d.leftId)
++          r <- clusterOf.get(d.rightId)
++          if l == r
++        } yield l -> d.decisionId
++      )
++      .groupBy(_._1)
++      .map((root, xs) => root -> xs.map(_._2).distinct.sorted)
++
+   private def recordKeyOf(v: ResolvableView): Option[String] = v match {
+     case m: MentionView => Some(m.source.id + "|" + m.sourceRecordId)
+     case _              => None
+@@ -625,6 +665,9 @@ object Resolver {
+       val clustersPerCanonical =
+         canonicalOfCluster.toVector.groupBy(_._2._1._1).view.mapValues(_.size)
+       collisionViolations(t) = clustersPerCanonical.count(_._2 > 1).toLong
++      // P11-R1-12: clusters that hold a REJECTED pair; their LINKED links are flagged as uncertain
++      val rejectedByCluster = rejectedInCluster(cr.clusterOf, decs)
++      var linksFlagged = 0L
+       tr.views.values.toVector.sortBy(_.id).foreach { v =>
+         val root = cr.clusterOf(v.id)
+         val size = cr.members(root).size
+@@ -637,6 +680,16 @@ object Resolver {
+           else LinkStatus.SINGLETON
+         val ((canonical, basis), withheld) = canonicalOfCluster(root)
+         val exact = v.ids.valid.groupBy(_.qualified).toVector.sortBy(_._1).map(_._2.head)
++        // only a LINKED link is flagged (a cluster with a rejected pair has two or more members, so
++        // every one of its links is LINKED); the rejected IDs move from decisionIds to the flag
++        val flagIds =
++          if (status == LinkStatus.LINKED) rejectedByCluster.getOrElse(root, Vector.empty)
++          else Vector.empty
++        val uncertainty =
++          if (flagIds.isEmpty) Vector.empty[LinkUncertainty]
++          else
++            Vector(LinkUncertainty(LinkUncertaintyReason.CLUSTER_CONTAINS_REJECTED_PAIR, flagIds))
++        val flagSet = flagIds.toSet
+         StableIds.canonicalLinkId(t, canonical, v.id, lp.policy.version) match {
+           case Left(viol) => errors += s"link id for ${v.id}: $viol"
+           case Right(lid) =>
+@@ -647,7 +700,7 @@ object Resolver {
+               v.id,
+               Vector(v.sourceQualified),
+               exact,
+-              mine.toVector,
++              mine.toVector.filterNot(flagSet.contains),
+               status,
+               lp.policy.version,
+               Provenance(
+@@ -666,12 +719,21 @@ object Resolver {
+                   "canonicalBasisWithheldCollision" -> (if (withheld) 1L else 0L)
+                 ),
+                 None
+-              )
++              ),
++              uncertainty
+             )
+             val vs = summon[Validator[CanonicalLink]].validate(link)
+-            if (vs.isEmpty) links += link else errors += s"link ${v.id} invalid: ${vs.take(2)}"
++            if (vs.isEmpty) {
++              links += link
++              if (uncertainty.nonEmpty) linksFlagged += 1
++            } else errors += s"link ${v.id} invalid: ${vs.take(2)}"
+         }
+       }
++      // every member of a flagged cluster has a LINKED link, so the flagged links are exactly the
++      // members of the flagged clusters
++      val flaggedMembers = rejectedByCluster.keys.toVector.map(cr.members(_).size.toLong).sum
++      if (linksFlagged != flaggedMembers)
++        errors += s"link uncertainty invariant broken for $t: $linksFlagged flagged links, $flaggedMembers members of flagged clusters"
+ 
+       val intakeInvalid = intake.invalid.count(_.task.contains(t)).toLong
+       val inputN = intake.pairs.count(_.task == t).toLong + intakeInvalid
+@@ -697,7 +759,10 @@ object Resolver {
+         tr.crossScriptGuardSkippedLlm,
+         tr.crossScriptInBand,
+         tr.crossScriptInBandSkippedLlm,
+-        tr.crossScriptGuardWithheldAccept
++        tr.crossScriptGuardWithheldAccept,
++        rejectedByCluster.size.toLong,
++        linksFlagged,
++        rejectedByCluster.values.map(_.size.toLong).sum
+       )
+     }
+     val errs = errors.result()
+@@ -846,6 +911,9 @@ object Resolver {
+         "crossScriptInBand" -> n(c.crossScriptInBand),
+         "crossScriptInBandSkippedLlm" -> n(c.crossScriptInBandSkippedLlm),
+         "crossScriptGuardWithheldAccept" -> n(c.crossScriptGuardWithheldAccept),
++        "clustersWithRejectedPair" -> n(c.clustersWithRejectedPair),
++        "linksFlaggedRejectedPair" -> n(c.linksFlaggedRejectedPair),
++        "rejectedDecisionsInCluster" -> n(c.rejectedDecisionsInCluster),
+         "byPathOutcome" -> ujson.Obj.from(
+           c.byPathOutcome.toVector
+             .sortBy(_._1)
+@@ -994,6 +1062,17 @@ object Resolver {
+             "lines" -> n(c.linesIterator.count(_.nonEmpty).toLong)
+           )
+         }),
++        // P11-R1-12 (er-resolve/10, human decision "Flag it"): the flag and its counters
++        "linkUncertainty" -> ujson.Obj(
++          "reason" -> LinkUncertaintyReason.CLUSTER_CONTAINS_REJECTED_PAIR.toString,
++          "linkSchema" -> SchemaVersions.CanonicalLink.current,
++          "definition" -> ("a cluster is formed transitively through ACCEPTED decisions and is not split by a REJECTED decision between two of its members; " +
++            "every LINKED link of such a cluster carries one uncertainty entry with reason CLUSTER_CONTAINS_REJECTED_PAIR listing the IDs of those REJECTED decisions " +
++            "(distinct, ascending), and those IDs are not in the link's decisionIds. Hard-rule rejections (RI-D1, RI-D2, RI-D4) are cannot-links and never share a cluster; " +
++            "the flag comes from score rejections, model-verdict (LLM stage) rejections and WORK WK-D2 rejections. Clustering and decision outcomes are unchanged; " +
++            "the pair is still a CLUSTER_NEGATIVE_EDGE review item"),
++          "counters" -> "per task in counters: clustersWithRejectedPair, linksFlaggedRejectedPair (= members of those clusters), rejectedDecisionsInCluster"
++        ),
+         "canonicalIdPolicy" -> ujson.Str(
+           "canonical IDs rest on a single external identifier when the cluster has one (stable under added members) " +
+             "and otherwise on the smallest member ID (run-scoped: changes when a lower-sorting member joins). " +
+diff --git a/modules/entity-resolution/src/test/scala/org/scholarchain/entityresolution/GuardOptionBSpec.scala b/modules/entity-resolution/src/test/scala/org/scholarchain/entityresolution/GuardOptionBSpec.scala
+index cb33ba1..c591c30 100644
+--- a/modules/entity-resolution/src/test/scala/org/scholarchain/entityresolution/GuardOptionBSpec.scala
++++ b/modules/entity-resolution/src/test/scala/org/scholarchain/entityresolution/GuardOptionBSpec.scala
+@@ -557,7 +557,8 @@ class GuardOptionBSpec extends munit.FunSuite {
+     assert(!limits.exists(_.contains("H3")), limits.toString)
+     assert(!limits.exists(_.toLowerCase.contains("pending")), limits.toString)
+     assert(limits.exists(_.contains("no precision, recall, F1 or other accuracy")), limits.toString)
+-    // round 15 human decision 1 changed decision outcomes: the code version is er-resolve/9
+-    assertEquals(Resolver.CodeVersion, "er-resolve/9")
++    // round 15 human decision 1 changed decision outcomes (er-resolve/9); P11-REPAIR-07 changed the
++    // link bytes (uncertainty CLUSTER_CONTAINS_REJECTED_PAIR, P11-R1-12): the code version is er-resolve/10
++    assertEquals(Resolver.CodeVersion, "er-resolve/10")
+   }
+ }

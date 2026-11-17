@@ -311,7 +311,10 @@ Inputs (schema versions are checked by `Contracts.read`). From the Hadoop run di
 (`coauthor-pair-candidate-v2`, one-based positions), `venues` (`venue-v1`), `topics` (`topic-v1`),
 `institutions` (`institution-v1`); `_SUCCESS` is required, and `_run-manifest.json` must have `runId`
 equal to the directory name. From the resolver run directory: `links/task=*/canonical-links.jsonl`
-(`canonical-link-v1`), `decisions/task=*/outcome=*/decisions.jsonl` (`resolution-decision-v1`) and
+(`canonical-link-v1` or `canonical-link-v2`; both are readable after the additive Phase 11 bump, a
+v1 record reads with `uncertainty` empty, meaning not assessed; since P11-REPAIR-12 job 1 reads the
+`CLUSTER_CONTAINS_REJECTED_PAIR` entries of the LINKED identity links it merges through, see
+"Flagged merges" below), `decisions/task=*/outcome=*/decisions.jsonl` (`resolution-decision-v1`) and
 `manifest.json`. Configuration: `config-v1` `graph` (policy version and windows) and
 `spark-analytics-config-v1` (partitions, `maxRepresentativeWorkIds`, `maxTeamSize`,
 `driverRowLimit`).
@@ -319,7 +322,7 @@ equal to the directory name. From the resolver run directory: `links/task=*/cano
 | Job | Output | Record |
 |---|---|---|
 | 1 | `researchers` | core `CanonicalResearcher` (`researcher-v1`) |
-| 1 | `researcher-resolution` | core `ResearcherResolution` (`researcher-resolution-v1`), one per node |
+| 1 | `researcher-resolution` | core `ResearcherResolution` (`researcher-resolution-v2`; v1 stays readable), one per node, with `rejectedPairDecisionIds` (flagged merges, below) |
 | 1 | `works` | core `WorkRecord` (`work-v1`), one per selected work ID |
 | 1 | `work-resolution` | core `WorkResolutionRecord` (`work-resolution-v1`): canonical work ID, WORK link, representative flag |
 | 1 | `authored` | core `AuthorshipRecord` (`authorship-v1`) with the node ID as `researcherId` |
@@ -328,7 +331,7 @@ equal to the directory name. From the resolver run directory: `links/task=*/cano
 | 2 | `coauthor-edges` | core `CoauthorEdge` (`coauthor-edge-v1`) per canonical pair and window |
 | 2 | `edge-support` | core `EdgeSupportRecord` (`edge-support-v1`): the full support set, one row per (edge, work) |
 | 3 | `collaboration-stats` | core `CollaborationStatsRecord` (`collaboration-stats-v1`): P, C, T, A, M, W per researcher and window |
-| 3 | `researcher-uncertainty` | core `ResearcherUncertainty` (`researcher-uncertainty-v1`) |
+| 3 | `researcher-uncertainty` | core `ResearcherUncertainty` (`researcher-uncertainty-v2`; v1 stays readable), with the three flagged-merge fields |
 | all | `drop-records` | core `DropRecord` (`drop-record-v1`): stage, category (`INTEGRITY` or `POLICY`), reason code, key, detail, source reference |
 
 Edge fields: `jointPublicationCount` is the number of distinct supporting works in the window.
@@ -367,10 +370,54 @@ needs `componentId` and `componentSize` (job 4). `CollaborationStatsJob.toMetric
 a `CollaborationStatsRecord` and the `ComponentMembership` of the same researcher and window. A row
 without a membership is rejected (`METRICS_WITHOUT_COMPONENT`); it never gets a placeholder.
 
-`ResearcherUncertainty` (`researcher-uncertainty/1`) has the same key set. It counts the coauthors
-and edge weight whose other endpoint is `UNLINKED`, `UNRESOLVED` or `CONFLICT`, and the share of
-`C_r` and `W_r` resting on them. A share is `None` when its denominator is 0. One consolidated edge
-per coauthor means the edge count equals the coauthor count.
+`ResearcherUncertainty` (`researcher-uncertainty/1`, record `researcher-uncertainty-v2`) has the
+same key set. It counts the coauthors and edge weight whose other endpoint is `UNLINKED`,
+`UNRESOLVED` or `CONFLICT`, and (v2) whose other endpoint is a `LINKED` flagged merge
+(`flaggedLinkedCoauthorCount`, `flaggedLinkedEdgeWeight`), and the share of `C_r` and `W_r` resting
+on all of them: `uncertainCoauthorShare = uncertainCoauthorCount / C_r` and
+`uncertainWeightShare = uncertainEdgeWeight / W_r` (unlinked + unresolved + conflict + flagged).
+A share is `None` when its denominator is 0. One consolidated edge per coauthor means the edge count
+equals the coauthor count. See "Flagged merges" for when the three v2 fields are present.
+
+### Flagged merges (P11-REPAIR-12, contract P11-REPAIR-10 sections C to E)
+
+A `canonical-link-v2` LINKED identity link can carry `CLUSTER_CONTAINS_REJECTED_PAIR`: the resolver
+cluster it belongs to contains a pair it decided REJECTED. Spark keeps the merge (the status stays
+`LINKED`, the node is not split, job 12 keeps its edges, `collaboration-stats-v1` keeps `LINKED`),
+but no longer presents it as certain.
+
+- Job 1. Each position keeps the flag of the LINKED link it is merged through
+  (`MentionState.linkUncertaintyAssessed`, `linkRejectedPairDecisionIds`); a demoted position
+  (every `MentionState.unlinked` case: link issues, F1, `NODE_ID_COLLISION`) carries none.
+  `ResearcherResolution.rejectedPairDecisionIds` is `None` for every non-LINKED node; for a LINKED
+  node it is `MentionState.mergeUncertaintyOf` over its positions, the rule of
+  `ResearcherResolution.rejectedPairDecisionIdsOf` over the node's links: `Some(union of the REJECTED
+  decision IDs, ascending)` if any link is flagged, `Some(empty)` if every link is
+  `canonical-link-v2`, else `None` (not assessed). Consumers use `isUncertain` (non-LINKED, or a
+  flagged merge), `isFlaggedMerge` and `mergeUncertaintyAssessed`.
+- Job 3. `researcherFlaggedMerge`, `flaggedLinkedCoauthorCount` and `flaggedLinkedEdgeWeight` are
+  present together exactly when the researcher's own node (if LINKED) and every LINKED coauthor in
+  the window were assessed; otherwise all three are absent and the shares are the v1 formula. A
+  non-LINKED researcher with only non-LINKED coauthors is therefore assessed (`false`, 0, 0) even on
+  a `canonical-link-v1` run.
+- Counters (job `canonical-tables`): `nodes/LINKED/CLUSTER_CONTAINS_REJECTED_PAIR` and
+  `positions/LINKED/CLUSTER_CONTAINS_REJECTED_PAIR` (a position counts by its node's record), and
+  `nodes/LINKED/mergeUncertaintyNotAssessed` and `positions/LINKED/mergeUncertaintyNotAssessed`;
+  all are subsets of `nodes/LINKED` and `positions/LINKED` and are always recorded (0 included).
+  Job `collaboration-stats`: `uncertainCoauthorRows/<window>` now includes flagged-merge coauthors,
+  `flaggedCoauthorRows/<window>` and `mergeUncertaintyNotAssessedRows/<window>`. Invariant (job 1):
+  a non-LINKED node carries no merge assessment.
+- Disclosure 3 counts the flagged LINKED positions as uncertain ("N of M graph positions are
+  uncertain: X are not LINKED (...) and Y are LINKED positions of flagged merges") and names the
+  LINKED positions on `canonical-link-v1` links as not assessed. The known limitation on the 0.0
+  confidences says "use ResearcherResolution.isUncertain / rejectedPairDecisionIds".
+- `researcher-profile/1` renders a flagged merge as `(LINKED, flagged merge
+  CLUSTER_CONTAINS_REJECTED_PAIR)`, with the fact `mergeUncertainty`. This is an optional clause
+  like the component and coreness clauses; every other profile text is unchanged, so the template
+  version stays 1.
+- On `canonical-link-v1` input (the `real-minimized` fixture) every LINKED node is not assessed,
+  nothing is flagged, and every v1-era number is unchanged (`RepairP11R12Spec`; local sample run
+  P11-REPAIR-12: 15 of 15 LINKED positions not assessed, 0 flagged).
 
 ### Counters and invariants
 
@@ -385,7 +432,8 @@ to 20 sample keys as a core `InvariantFailure`):
 
 - job 1: each selected work is present in all-source works; each AUTHORED row points to an existing
   researcher and to an existing work; one AUTHORED row per (researcher, work); each non-LINKED node
-  is the provisional singleton of one position; each topic parent exists;
+  is the provisional singleton of one position; each non-LINKED node carries no merge assessment
+  (`rejectedPairDecisionIds` absent; P11-REPAIR-12); each topic parent exists;
 - job 2: pair expansion is complete for every representative work with 2 to `maxTeamSize` authors;
   no self-loop; canonical pair order; positive weight; one edge per (pair, window);
   `jointPublicationCount` equals the support-set size; support rows are distinct per (edge, work);
@@ -657,7 +705,7 @@ is called, and no metric is invented.
 
 | Kind | Template | Built from | Text pattern |
 |---|---|---|---|
-| `RESEARCHER_PROFILE` | `researcher-profile/1` | `CollaborationStatsRecord`, `CanonicalResearcher.displayName`, `ResearcherResolution.status`, `ResearcherMetrics` (component size, coreness) | "Researcher {name} ({status}) in window {w}: {P} publications, {C} distinct coauthors, weighted degree {W}, {A} average coauthors per paper, at most {M} coauthors on one paper[, component of {n} researchers][, coreness {k}]." |
+| `RESEARCHER_PROFILE` | `researcher-profile/1` | `CollaborationStatsRecord`, `CanonicalResearcher.displayName`, `ResearcherResolution.status` and (P11-REPAIR-12) `ResearcherResolution.rejectedPairDecisionIds`, `ResearcherMetrics` (component size, coreness) | "Researcher {name} ({status}[, flagged merge {reason}]) in window {w}: {P} publications, {C} distinct coauthors, weighted degree {W}, {A} average coauthors per paper, at most {M} coauthors on one paper[, component of {n} researchers][, coreness {k}]." |
 | `COMMUNITY` | `community/1` | `CommunityRecord`, anchor display name | "Community of {size} researchers in window {w}, found by {algorithm} (converged {true or false} after {n} rounds): {internal} internal coauthor edges and {cross} edges to other communities; smallest member {name}." |
 | `COLLABORATION_PATH` | `collaboration-path/1` | `PathEvidence` and the display names of its researchers | "Collaboration path in window {w} from {source} to {target}: {status}, bound {b} hops[, distance {d}]. [Hop {i}: {from} to {to}, {n} joint publications, {first} to {last}.]" |
 | `PAPER_OR_TOPIC` | `paper-or-topic/1` | representative `WorkRecord` and its `Venue` (works only; topics not summarized in this version) | "Work \"{title}\"[ ({year})], {n} authors[, venue {venue}], source {dataset}." |
@@ -716,7 +764,7 @@ through the Hadoop `FileSystem` API, splits it at `\n` keeping each line's own t
 |---|---|---|
 | `resolution-unresolved-decisions` | every line of `decisions/task=*/outcome=UNRESOLVED/decisions.jsonl` | `resolution-decision-v1` |
 | `resolution-conflict-decisions` | every line of `decisions/task=*/outcome=CONFLICT/decisions.jsonl` | `resolution-decision-v1` |
-| `resolution-non-linked-links` | the lines of `links/task=*/canonical-links.jsonl` whose `linkStatus` is SINGLETON, UNRESOLVED or CONFLICTED | `canonical-link-v1` |
+| `resolution-non-linked-links` | the lines of `links/task=*/canonical-links.jsonl` whose `linkStatus` is SINGLETON, UNRESOLVED or CONFLICTED | the version of the copied records: `canonical-link-v1` or `canonical-link-v2` (label rule below) |
 
 - The two decision tables keep the WHOLE file (blank lines and terminators included), so each
   `part-00000` has the same sha256 as the resolver file it copies; Phase 7 can compare the file
@@ -725,6 +773,30 @@ through the Hadoop `FileSystem` API, splits it at `\n` keeping each line's own t
   its terminator. Blank lines are not records and are not kept.
 - `recordCount` counts records (non-blank lines). Counters
   `passThrough/<table>/task=<TASK>/sourceLines` and `.../keptRecords` are in the `export` job.
+- Label rule (P11-REPAIR-09). A byte copy keeps each record's `provenance.schemaVersion`, so the
+  table's `schemaVersion` in the run and load manifests is the version of the records it copies,
+  not the reader's current version. The decision tables are always `resolution-decision-v1` (the
+  only readable version). For `resolution-non-linked-links` (`PassThroughTables.linkLabel`): the
+  one version that every copied non-LINKED link carries; with no link to copy, the one version of
+  every valid link record in the two link files; with no link record at all, the current version
+  (`canonical-link-v2`). Copied records (or, with none, the records read) of two versions are
+  refused with an input error (exit 2) before the preflight and before anything is written; the
+  table is not split by version. A resolver run written before the bump (for example the
+  `real-minimized` fixture, resolver run `run-0109b636da94fba846cb97d3dc893c64`) therefore gives a
+  `canonical-link-v1` table. Counters `passThrough/resolution-non-linked-links/copiedSchemaVersion/<v>`
+  and `.../inputSchemaVersion/<v>` (job `export`) record the counts per version.
+- Flagged links (the P11-REPAIR-09 limitation; resolved for identity links by P11-REPAIR-12).
+  LINKED links are still never copied, so a LINKED link that carries a `canonical-link-v2`
+  uncertainty (`CLUSTER_CONTAINS_REJECTED_PAIR`) is in none of these tables, and REJECTED decisions
+  are not passed through either. The flag now reaches the analytics outputs instead: the mention is
+  still merged into the link's `canonicalId` (status `LINKED`), and its `researcher-resolution`
+  row lists the REJECTED decision IDs in `rejectedPairDecisionIds` (`isUncertain` true); it counts
+  as uncertain in disclosure 3 and in its coauthors' `researcher-uncertainty` rows, and
+  `researcher-profile/1` renders it as `(LINKED, flagged merge CLUSTER_CONTAINS_REJECTED_PAIR)`
+  (see "Flagged merges"). Still open: the Neptune researcher node carries no status or flag column
+  (its `identityConfidence` is 0.0 for every node, disclosed in the known limitations), and a
+  flagged WORK link merges its record like any LINKED WORK link (the contract covers researcher
+  identity only).
 
 They are in the run manifest `outputs` (format `JSON_LINES`) and in the load manifest under `S3`.
 Invariant `pass-through <table> files are byte copies of the kept source lines (sha256)`: per file,
@@ -1173,7 +1245,8 @@ Earlier local runs (history; four decade windows, one benchmark pair):
   selected by Phase 4.
 - `AuthorshipRecord.resolutionConfidence` and `CanonicalResearcher.identityConfidence` are 0.0. The
   resolver produces no calibrated confidence, so status lives in `ResearcherResolution`, not in a
-  number.
+  number. Use `ResearcherResolution.isUncertain` / `rejectedPairDecisionIds`, not the status
+  alone: a flagged merge keeps the status `LINKED` (P11-REPAIR-12).
 - Merged works: only the representative record counts; the others are `POLICY` drop records. The
   sample has 0 such merges.
 - Communities use a monotone label-propagation rule that depends on the ID order. On this sparse

@@ -1,0 +1,129 @@
+diff --git a/tests/adversarial/src/test/scala/org/scholarchain/adversarial/runtime/P9Kit.scala b/tests/adversarial/src/test/scala/org/scholarchain/adversarial/runtime/P9Kit.scala
+index 6a12601..e796781 100644
+--- a/tests/adversarial/src/test/scala/org/scholarchain/adversarial/runtime/P9Kit.scala
++++ b/tests/adversarial/src/test/scala/org/scholarchain/adversarial/runtime/P9Kit.scala
+@@ -104,10 +104,11 @@ object P9Kit {
+     * 13's full check wrote there too); repair 14 wrote `p9-repair-14` (and rag repair 15's
+     * adversarial runs wrote there too); repair 16 wrote `p9-repair-16` (and rag repair 17's
+     * adversarial runs wrote there too); repair 18 wrote `p9-repair-18` (and rag repair 19's
+-    * adversarial runs wrote there too); repair 20 writes `p9-repair-20`; earlier directories are
+-    * left as they were).
++    * adversarial runs wrote there too); repair 20 wrote `p9-repair-20` (and every Phase 11
++    * adversarial run before P11-REPAIR-08 wrote there too); Phase 11 P11-REPAIR-08 writes
++    * `p11-repair-08`; earlier directories are left as they were).
+     */
+-  val RunTag: String = "p9-repair-20"
++  val RunTag: String = "p11-repair-08"
+ 
+   /** `tests/adversarial/target/<RunTag>/`, found from the test classes directory. */
+   lazy val outDir: File = {
+@@ -136,12 +137,12 @@ object P9Kit {
+     * repair 08: rag repair 07's versions plus its new safe-text, gap-note and evidence-builder
+     * rules; repair 10: rag repair 09's versions; repair 12: rag repair 11's versions; repair 14:
+     * rag repair 13's versions; repair 16: rag repair 15's versions; repair 18: rag repair 17's
+-    * versions; repair 20: rag repair 19's versions). Repair 20 expects `local-planner-rules/3`,
+-    * `local-synthesis-rules/4`, `rag-identity-resolution/2`, `rag-claim-verifier/5`,
+-    * `rag-claim-render/3`, `rag-claim-text/3`, `rag-safe-text/2`, `rag-gap-notes/1`,
+-    * `rag-evidence-builder/2`, `rag-question-coverage/9`, `common-words-v1`, `places-v1`,
+-    * `rag-ranking/2`, `rag-graph-templates/2`, `rag-workflow/10`, `rag-synthesis-prompt-v6`
+-    * (`P9Repair06Spec` R06-0 checks the list).
++    * versions; repair 20: rag repair 19's versions; Phase 11 P11-REPAIR-08: rag P11-REPAIR-13's
++    * versions). P11-REPAIR-08 expects `local-planner-rules/3`, `local-synthesis-rules/4`,
++    * `rag-identity-resolution/3`, `rag-claim-verifier/6`, `rag-claim-render/4`, `rag-claim-text/3`,
++    * `rag-safe-text/2`, `rag-gap-notes/1`, `rag-evidence-builder/2`, `rag-question-coverage/9`,
++    * `common-words-v1`, `places-v1`, `rag-ranking/3`, `rag-graph-templates/2`, `rag-workflow/11`,
++    * `rag-synthesis-prompt-v7` (`P9Repair06Spec` R06-0 checks the list).
+     */
+   val Rules: Vector[String] = Vector(
+     RagVersions.LocalPlannerRules,
+diff --git a/tests/adversarial/src/test/scala/org/scholarchain/adversarial/runtime/P9Repair06Spec.scala b/tests/adversarial/src/test/scala/org/scholarchain/adversarial/runtime/P9Repair06Spec.scala
+index 1b54924..c8392e4 100644
+--- a/tests/adversarial/src/test/scala/org/scholarchain/adversarial/runtime/P9Repair06Spec.scala
++++ b/tests/adversarial/src/test/scala/org/scholarchain/adversarial/runtime/P9Repair06Spec.scala
+@@ -244,18 +244,23 @@ class P9Repair06Spec extends FunSuite {
+   // repair 20 (deliberate update): rag repair 19 bumped rag-question-coverage /8 -> /9 and
+   // rag-workflow /9 -> /10; the other 14 entries and the model ID are unchanged;
+   // RunTag p9-repair-18 -> p9-repair-20
++  // Phase 11 P11-REPAIR-08 (deliberate update): rag P11-REPAIR-13 (human decisions "Flag it",
++  // "Carry it through", "Abstain") bumped rag-identity-resolution /2 -> /3, rag-claim-verifier
++  // /5 -> /6, rag-claim-render /3 -> /4, rag-ranking /2 -> /3, rag-workflow /10 -> /11 and
++  // rag-synthesis-prompt v6 -> v7 (evidence facts v3 -> v4); the other 10 entries and the model ID
++  // are unchanged; RunTag p9-repair-20 -> p11-repair-08
+   test(
+-    "R06-0: P9Kit names rag repair 19's rule versions, word lists, workflow and prompt (updated in repair 20)"
++    "R06-0: P9Kit names rag P11-REPAIR-13's rule versions, word lists, workflow and prompt (updated in P11-REPAIR-08)"
+   ) {
+-    assertEquals(P9Kit.RunTag, "p9-repair-20")
++    assertEquals(P9Kit.RunTag, "p11-repair-08")
+     assertEquals(
+       P9Kit.Rules,
+       Vector(
+         "local-planner-rules/3",
+         "local-synthesis-rules/4",
+-        "rag-identity-resolution/2",
+-        "rag-claim-verifier/5",
+-        "rag-claim-render/3",
++        "rag-identity-resolution/3",
++        "rag-claim-verifier/6",
++        "rag-claim-render/4",
+         "rag-claim-text/3",
+         "rag-safe-text/2",
+         "rag-gap-notes/1",
+@@ -263,12 +268,13 @@ class P9Repair06Spec extends FunSuite {
+         "rag-question-coverage/9",
+         "common-words-v1",
+         "places-v1",
+-        "rag-ranking/2",
++        "rag-ranking/3",
+         "rag-graph-templates/2",
+-        "rag-workflow/10",
+-        "rag-synthesis-prompt-v6"
++        "rag-workflow/11",
++        "rag-synthesis-prompt-v7"
+       )
+     )
++    assertEquals(RagVersions.EvidenceFactSchema, "rag-evidence-fact-v4")
+     assertEquals(
+       LocalLanguageModel.ModelId,
+       "local.scholarchain-deterministic-lm-v2+local-planner-rules/3+local-synthesis-rules/4"
+diff --git a/tests/adversarial/src/test/scala/org/scholarchain/adversarial/runtime/P9Repair08Spec.scala b/tests/adversarial/src/test/scala/org/scholarchain/adversarial/runtime/P9Repair08Spec.scala
+index 0959ed0..d40f29e 100644
+--- a/tests/adversarial/src/test/scala/org/scholarchain/adversarial/runtime/P9Repair08Spec.scala
++++ b/tests/adversarial/src/test/scala/org/scholarchain/adversarial/runtime/P9Repair08Spec.scala
+@@ -14,7 +14,10 @@ import org.scholarchain.storage.api.*
+   * an adversarial re-test of rag repair 07 (`rag-workflow/4`, `rag-safe-text/1`, `rag-gap-notes/1`,
+   * `rag-claim-render/3`, `rag-claim-verifier/5`, `rag-question-coverage/3`,
+   * `rag-identity-resolution/2`, `rag-evidence-builder/2`, prompt v5, model
+-  * `local.scholarchain-deterministic-lm-v2`).
++  * `local.scholarchain-deterministic-lm-v2`). Those were the versions under test in Phase 9; the
++  * current ones (Phase 11 P11-REPAIR-13) are `rag-workflow/11`, `rag-claim-render/4`,
++  * `rag-claim-verifier/6`, `rag-identity-resolution/3`, prompt v7 (`P9Kit.Rules`, checked by
++  * `P9Repair06Spec` R06-0); these tests run unchanged against them.
+   *
+   * Targets: the known-failure check (finding 8); hostile publication titles (finding 1); hostile
+   * stored text in gap notes, `displayName`, institution names and topic labels, and gap notes that
+@@ -903,7 +906,7 @@ class P9Repair08Spec extends FunSuite {
+     sq.foreach((q, t) => println(s"P9 REPAIR-08 R08-7 safe query='$q' text=$t"))
+     // recorded: a look-alike letters-only query is quoted (the user's own text, quoted)
+     val lookAlike = text(s"Jiawei ${latinAlpha}nd Liu")
+-    // the query bound (rag-identity-resolution/2)
++    // the query bound (introduced in rag-identity-resolution/2; unchanged in /3, P11-REPAIR-13)
+     def toks(s: String) = NameFold.tokens(NameFold.normalizeName(s))
+     val bound = Vector(
+       ("5 given-name tokens", "J. A. B. C. D. Liu", "Jiawei Liu", false),
+diff --git a/tests/adversarial/src/test/scala/org/scholarchain/adversarial/runtime/P9Repair20Spec.scala b/tests/adversarial/src/test/scala/org/scholarchain/adversarial/runtime/P9Repair20Spec.scala
+index f93399e..957ff2d 100644
+--- a/tests/adversarial/src/test/scala/org/scholarchain/adversarial/runtime/P9Repair20Spec.scala
++++ b/tests/adversarial/src/test/scala/org/scholarchain/adversarial/runtime/P9Repair20Spec.scala
+@@ -7,8 +7,9 @@ import org.scholarchain.rag.llm.*
+ import org.scholarchain.rag.runtime.*
+ 
+ /** Phase 9 repair 20 (test-engineer): adversarial re-test of rag repair 19
+-  * (`rag-question-coverage/9`, `rag-workflow/10`) after code review round 5 finding R5-1 (LOW) and
+-  * the human's decision "Fix R5-1" (run-status.md, "Decision after code review round 5").
++  * (`rag-question-coverage/9`, `rag-workflow/10`; the workflow is `rag-workflow/11` since Phase 11
++  * P11-REPAIR-13, coverage still `/9`) after code review round 5 finding R5-1 (LOW) and the human's
++  * decision "Fix R5-1" (run-status.md, "Decision after code review round 5").
+   *
+   *   - R5-1: `/8` (R4-2) treated only a pronoun directly after the copula or partitive (plus one
+   *     quantifier and "of") as the interrogative's own phrase, so "Who are the most prolific of

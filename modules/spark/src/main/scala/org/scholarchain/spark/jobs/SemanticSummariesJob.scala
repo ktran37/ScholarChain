@@ -34,24 +34,48 @@ object SummaryTemplates {
     def result: Vector[SummaryFact] = facts.result().sortBy(_.key)
   }
 
-  /** `researcher-profile/1`: "Researcher {displayName} ({status}) in window {window}: {P}
-    * publications, {C} distinct coauthors, weighted degree {W}, {A} average coauthors per paper, at
-    * most {M} coauthors on one paper[, component of {size} researchers][, coreness {k}]."
+  /** `researcher-profile/1`: "Researcher {displayName} ({status}[, flagged merge {reason}]) in
+    * window {window}: {P} publications, {C} distinct coauthors, weighted degree {W}, {A} average
+    * coauthors per paper, at most {M} coauthors on one paper[, component of {size} researchers][,
+    * coreness {k}]."
+    *
+    * The optional clause `, flagged merge CLUSTER_CONTAINS_REJECTED_PAIR` (P11-REPAIR-12, contract
+    * P11-REPAIR-10 E) is rendered exactly when the researcher's `ResearcherResolution` is a flagged
+    * merge (`isFlaggedMerge`), with the fact `mergeUncertainty` (origin
+    * `ResearcherResolution.rejectedPairDecisionIds`), so a flagged merge is never a bare
+    * "(LINKED)". It is an optional clause like the component and coreness clauses: the text of
+    * every researcher that is not a flagged merge is unchanged, so the template version stays 1.
+    *
+    * @param mergeUncertainty
+    *   `ResearcherResolution.uncertaintyReasons` of the researcher (empty: not flagged, or not
+    *   assessed)
     */
   def researcherProfile(
       s: CollaborationStatsRecord,
       displayName: String,
-      m: Option[ResearcherMetrics]
+      m: Option[ResearcherMetrics],
+      mergeUncertainty: Vector[LinkUncertaintyReason] = Vector.empty
   ): Rendered = {
     val b = Builder()
     val name =
       b.add("displayName", FactValueType.TEXT, displayName, "CanonicalResearcher.displayName")
-    val status = b.add(
+    val plainStatus = b.add(
       "resolutionStatus",
       FactValueType.TEXT,
       s.status.toString,
       "ResearcherResolution.status"
     )
+    val status =
+      if (mergeUncertainty.isEmpty) plainStatus
+      else {
+        val reasons = b.add(
+          "mergeUncertainty",
+          FactValueType.TEXT,
+          mergeUncertainty.map(_.toString).distinct.mkString(", "),
+          "ResearcherResolution.rejectedPairDecisionIds"
+        )
+        s"$plainStatus, flagged merge $reasons"
+      }
     val w = b.add("window", FactValueType.WINDOW, s.window.label, "CollaborationStatsRecord.window")
     val p = b.add(
       "publicationCount",
@@ -343,18 +367,22 @@ object SemanticSummariesJob {
     // researcher profiles (shuffle: (researcher, window) for metrics; researcher for the name)
     val metricsByKey =
       a.metrics.map(m => ((m.researcherId, s"${m.windowStartYear}-${m.windowEndYear}"), m))
+    // the flagged-merge reasons of each researcher (P11-REPAIR-12; empty unless isFlaggedMerge)
+    val profileNames = names
+      .leftOuterJoin(tables.resolutions.map(x => (x.researcherId, x.uncertaintyReasons)), part)
+      .mapValues((name, reasons) => (name, reasons.getOrElse(Vector.empty)))
     val profiles = stats
       .map(s => ((s.researcherId, s.window.label), s))
       .leftOuterJoin(metricsByKey, part)
       .map { case ((r, _), (s, m)) => (r, (s, m)) }
-      .join(names, part)
-      .map { case (_, ((s, m), name)) =>
+      .join(profileNames, part)
+      .map { case (_, ((s, m), (name, reasons))) =>
         build(
           SummaryKind.RESEARCHER_PROFILE,
           SummaryTemplates.ResearcherProfile,
           Some(s.window),
           Vector(s.researcherId),
-          SummaryTemplates.researcherProfile(s, name, m)
+          SummaryTemplates.researcherProfile(s, name, m, reasons)
         )
       }
     // communities (shuffle: anchor researcher)

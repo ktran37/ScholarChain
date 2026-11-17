@@ -189,6 +189,51 @@ final class RecordingGraphBulkLoader(objects: InMemoryObjectStore) extends Graph
   def transientNext(n: Int): Unit = failNextSubmits = n
   def failNextLoads(n: Int): Unit = failNextLoadCount = n
 
+  /** P11-REPAIR-06: the next `n` submits matching `when` are ACCEPTED (the job exists and runs) but
+    * their response is lost: the caller gets `Transient`, as on a timeout after Neptune took the
+    * request. Every accepted job ID is in `acceptedIds`, lost or not.
+    */
+  def loseNextResponses(n: Int, when: GraphLoadRequest => Boolean = _ => true): Unit = {
+    loseResponses = n; loseWhen = when
+  }
+  private var loseResponses = 0
+  private var loseWhen: GraphLoadRequest => Boolean = _ => true
+  var acceptedIds: Vector[String] = Vector.empty
+
+  /** P11-REPAIR-17 (review finding P11-R2-01): late acceptance. The next `n` submits matching
+    * `when` (after any `transientNext` refusals) answer `Transient` at once, as on a client timeout
+    * while the request is still in flight, and Neptune registers the job only later: it is
+    * invisible to the next `afterListings` calls of `listLoads` and is registered by the one after
+    * them (or by `registerLateNow()`), at which point it joins `requests`, `acceptedIds` and the
+    * listing and starts like any accepted job. A job that would be refused at registration time is
+    * dropped (never accepted).
+    */
+  def acceptLate(
+      n: Int,
+      afterListings: Int,
+      when: GraphLoadRequest => Boolean = _ => true
+  ): Unit = {
+    lateSubmits = n; lateAfter = afterListings; lateWhen = when
+  }
+
+  /** Registers every late job still in flight now (P11-REPAIR-17). */
+  def registerLateNow(): Unit = {
+    val due = inFlight
+    inFlight = Vector.empty
+    due.foreach((r, _) => if (refusal(r).isEmpty) register(r))
+  }
+
+  /** How many late jobs are still in flight (not yet registered). */
+  def lateInFlight: Int = inFlight.size
+
+  private var lateSubmits = 0
+  private var lateAfter = 0
+  private var lateWhen: GraphLoadRequest => Boolean = _ => true
+  private var inFlight = Vector.empty[(GraphLoadRequest, Int)]
+
+  /** Every load ID passed to `status`, in call order (P11-REPAIR-17: shows a load was polled). */
+  var statusIds: Vector[String] = Vector.empty
+
   /** The files a job was asked to process. */
   def filesOf(loadId: String): Set[String] =
     jobs.find(_.id == loadId).map(_.files).getOrElse(Set.empty)
@@ -225,44 +270,69 @@ final class RecordingGraphBulkLoader(objects: InMemoryObjectStore) extends Graph
     } else if (deps.forall(_.state == GraphLoadState.COMPLETED)) start(j)
   }
 
-  def submit(request: GraphLoadRequest): Either[StorageError, String] = {
-    val prior = jobs.filter(_.request.source == request.source)
+  def submit(request: GraphLoadRequest): Either[StorageError, String] =
     if (failNextSubmits > 0) {
       failNextSubmits -= 1; Left(StorageError.Transient("submit", "TooManyRequests"))
-    } else if (request.format != "opencypher")
-      Left(StorageError.Invalid("format must be opencypher"))
+    } else if (lateSubmits > 0 && lateWhen(request) && refusal(request).isEmpty) {
+      lateSubmits -= 1
+      inFlight :+= (request -> lateAfter)
+      Left(StorageError.Transient("neptune-loader", "timeout: request still in flight"))
+    } else
+      refusal(request) match {
+        case Some(e) => Left(e)
+        case None    =>
+          val id = register(request)
+          if (loseResponses > 0 && loseWhen(request)) {
+            loseResponses -= 1
+            Left(
+              StorageError.Transient("neptune-loader", "timeout: response lost after acceptance")
+            )
+          } else Right(id)
+      }
+
+  /** What the loader would refuse `request` with now; `None` when it would accept it. */
+  private def refusal(request: GraphLoadRequest): Option[StorageError] = {
+    val prior = jobs.filter(_.request.source == request.source)
+    if (request.format != "opencypher")
+      Some(StorageError.Invalid("format must be opencypher"))
     else if (
       !request.source.startsWith("s3://") || !request.source.stripPrefix("s3://").contains('/')
     )
-      Left(StorageError.Invalid("source must be an S3 URI"))
+      Some(StorageError.Invalid("source must be an S3 URI"))
     else if (request.iamRoleArn == null || request.iamRoleArn.isEmpty)
-      Left(StorageError.Invalid("iamRoleArn"))
+      Some(StorageError.Invalid("iamRoleArn"))
     else if (!request.dependencies.forall(d => jobs.exists(_.id == d)))
-      Left(StorageError.Invalid("unknown dependency"))
+      Some(StorageError.Invalid("unknown dependency"))
     else if (request.mode == LoadMode.RESUME && prior.isEmpty)
-      Left(StorageError.Invalid("RESUME: no earlier load from this source"))
+      Some(StorageError.Invalid("RESUME: no earlier load from this source"))
     else if (
       jobs.count(j =>
         j.state == GraphLoadState.QUEUED || j.state == GraphLoadState.IN_PROGRESS
       ) >= ServiceLimits.NeptuneQueuedLoads
     )
-      Left(StorageError.LimitExceeded("NeptuneQueuedLoads", "queue full"))
-    else {
-      val resume =
-        request.mode == LoadMode.RESUME || (request.mode == LoadMode.AUTO && prior.nonEmpty)
-      val files =
-        if (resume) prior.flatMap(_.files).toSet -- loaded else filesUnder(request.source)
-      requests :+= request
-      val j = Job(f"load-${requests.size}%04d", request, files, GraphLoadState.QUEUED, Vector.empty)
-      jobs :+= j
-      val deps = jobs.filter(d => request.dependencies.contains(d.id))
-      if (deps.forall(_.state == GraphLoadState.COMPLETED)) start(j) else advance()
-      Right(j.id)
-    }
+      Some(StorageError.LimitExceeded("NeptuneQueuedLoads", "queue full"))
+    else None
+  }
+
+  /** Creates and starts the job of an accepted `request`; returns its load ID. */
+  private def register(request: GraphLoadRequest): String = {
+    val prior = jobs.filter(_.request.source == request.source)
+    val resume =
+      request.mode == LoadMode.RESUME || (request.mode == LoadMode.AUTO && prior.nonEmpty)
+    val files =
+      if (resume) prior.flatMap(_.files).toSet -- loaded else filesUnder(request.source)
+    requests :+= request
+    val j = Job(f"load-${requests.size}%04d", request, files, GraphLoadState.QUEUED, Vector.empty)
+    jobs :+= j
+    val deps = jobs.filter(d => request.dependencies.contains(d.id))
+    if (deps.forall(_.state == GraphLoadState.COMPLETED)) start(j) else advance()
+    acceptedIds :+= j.id
+    j.id
   }
 
   def status(loadId: String): Either[StorageError, GraphLoadStatus] = {
     statusCalls += 1
+    statusIds :+= loadId
     advance()
     jobs.find(_.id == loadId) match {
       case Some(j) =>
@@ -271,11 +341,28 @@ final class RecordingGraphBulkLoader(objects: InMemoryObjectStore) extends Graph
             loadId,
             j.state,
             if (j.state == GraphLoadState.COMPLETED) j.files.size.toLong else 0L,
-            j.errors
+            j.errors,
+            Some(j.request.source)
           )
         )
       case None => Left(StorageError.NotFound(loadId))
     }
+  }
+
+  var listCalls: Int = 0
+
+  /** Every accepted job, most recent first, at most `limit` (1 to `NeptuneLoadListMax`), queued
+    * jobs included, as `GET /loader` lists them (P11-REPAIR-06).
+    */
+  override def listLoads(limit: Int): Either[StorageError, Vector[String]] = {
+    listCalls += 1
+    // P11-REPAIR-17: a late job missing no more listings is registered now; the others miss this one.
+    val (due, waiting) = inFlight.partition(_._2 <= 0)
+    inFlight = waiting.map((r, n) => r -> (n - 1))
+    due.foreach((r, _) => if (refusal(r).isEmpty) register(r))
+    if (limit < 1 || limit > ServiceLimits.NeptuneLoadListMax)
+      Left(StorageError.Invalid(s"limit must be within 1..${ServiceLimits.NeptuneLoadListMax}"))
+    else Right(jobs.reverse.take(limit).map(_.id))
   }
 }
 

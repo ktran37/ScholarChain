@@ -130,11 +130,19 @@ private[core] object AnalyticsCheck {
   *     (`LinkStatus.CONFLICTED`).
   *
   * A node that is not `LINKED` is the singleton of its one mention and is never merged.
+  *
+  * A merge whose cluster contains a `REJECTED` pair (`LinkUncertaintyReason`
+  * `CLUSTER_CONTAINS_REJECTED_PAIR`) keeps the status `LINKED`: it is not split and has no status
+  * of its own. The flag travels in `ResearcherResolution.rejectedPairDecisionIds` and
+  * `ResearcherUncertainty` (v2), not in this enum, whose wire values are unchanged.
   */
 enum ResearcherResolutionStatus {
   case LINKED, UNLINKED, UNRESOLVED, CONFLICT
 
-  /** True for the three statuses whose node is an unmerged singleton mention. */
+  /** True for the three statuses whose node is an unmerged singleton mention. STATUS ONLY: a
+    * `LINKED` node can still be uncertain (a flagged merge); use `ResearcherResolution.isUncertain`
+    * or `ResearcherUncertainty.researcherIsUncertain` for the record-level answer.
+    */
   def isUncertain: Boolean = this != LINKED
 }
 
@@ -232,10 +240,10 @@ object AlgorithmParameters {
       })
 }
 
-/** Resolution status of one researcher node (`researcher-resolution-v1`), keyed by `researcherId`.
-  * It is a separate record so that `CanonicalResearcher` (`researcher-v1`) keeps its schema
-  * version; join on `researcherId`. A graph-node property carrying the status uses the key
-  * `ResearcherResolution.NodePropertyKey`.
+/** Resolution status of one researcher node (`researcher-resolution-v2`; `researcher-resolution-v1`
+  * stays readable), keyed by `researcherId`. It is a separate record so that `CanonicalResearcher`
+  * (`researcher-v1`) keeps its schema version; join on `researcherId`. A graph-node property
+  * carrying the status uses the key `ResearcherResolution.NodePropertyKey`.
   *
   * Invariants:
   *   - `mentionIds` strictly ascending, at least one;
@@ -246,7 +254,28 @@ object AlgorithmParameters {
   *     silently merged into, a `LINKED` node;
   *   - `LINKED` needs at least one canonical link ID; `UNRESOLVED` and `CONFLICT` need at least one
   *     decision ID (the decisions that left the mention undecided);
-  *   - `canonicalLinkIds` and `decisionIds` strictly ascending.
+  *   - `canonicalLinkIds` and `decisionIds` strictly ascending;
+  *   - `rejectedPairDecisionIds` (v2): see the parameter.
+  *
+  * Uncertainty of the node: `isUncertain` is true for a non-`LINKED` status AND for a flagged merge
+  * (a `LINKED` node whose cluster contains a `REJECTED` pair). Consumers that must not present a
+  * flagged merge as certain use `isUncertain`, not `status.isUncertain`.
+  *
+  * @param rejectedPairDecisionIds
+  *   (v2; the LAST parameter, so positional constructor calls written for v1 still compile) whether
+  *   this node's merge spans a `REJECTED` pair (`LinkUncertaintyReason`
+  *   `CLUSTER_CONTAINS_REJECTED_PAIR`), as three states:
+  *   - `None`: not assessed. Required for every non-`LINKED` node (not a merge); for a `LINKED`
+  *     node it means the node's canonical links were `canonical-link-v1` (written before clusters
+  *     were checked). A `researcher-resolution-v1` record always reads as `None`, and a v1 record
+  *     that carries `Some` is refused;
+  *   - `Some(empty)`: a `LINKED` node, assessed and certain;
+  *   - `Some(ids)`: a `LINKED` node that is a flagged merge; `ids` are the `ResolutionDecision` IDs
+  *     of the `REJECTED` decisions between two members of its cluster, valid, strictly ascending,
+  *     and none of them in `decisionIds` (a rejected pair does not support the merge).
+  *
+  * The producer's rule for a `LINKED` node is `ResearcherResolution.rejectedPairDecisionIdsOf` over
+  * the node's canonical links (those named in `canonicalLinkIds`).
   */
 final case class ResearcherResolution(
     researcherId: String,
@@ -255,8 +284,34 @@ final case class ResearcherResolution(
     canonicalLinkIds: Vector[String] = Vector.empty,
     decisionIds: Vector[String] = Vector.empty,
     resolutionPolicyVersion: String,
-    provenance: Provenance
-)
+    provenance: Provenance,
+    rejectedPairDecisionIds: Option[Vector[String]] = None
+) {
+
+  /** True when the merge uncertainty was assessed (`rejectedPairDecisionIds` is present). */
+  def mergeUncertaintyAssessed: Boolean =
+    rejectedPairDecisionIds != null && rejectedPairDecisionIds.isDefined
+
+  /** Why this node's merge is uncertain: `CLUSTER_CONTAINS_REJECTED_PAIR` for a flagged `LINKED`
+    * node, otherwise empty. Not serialized (derived from `rejectedPairDecisionIds`).
+    */
+  def uncertaintyReasons: Vector[LinkUncertaintyReason] =
+    if (
+      status == ResearcherResolutionStatus.LINKED && rejectedPairDecisionIds != null &&
+      rejectedPairDecisionIds.exists(ids => ids != null && ids.nonEmpty)
+    )
+      Vector(LinkUncertaintyReason.CLUSTER_CONTAINS_REJECTED_PAIR)
+    else Vector.empty
+
+  /** True for a `LINKED` node whose merge spans a `REJECTED` pair. */
+  def isFlaggedMerge: Boolean = uncertaintyReasons.nonEmpty
+
+  /** True when the node must not be presented as certain: a non-`LINKED` status or a flagged merge.
+    * A `LINKED` node that was not assessed (`None`) is not uncertain by this test (the v1
+    * behaviour); `mergeUncertaintyAssessed` tells the two apart.
+    */
+  def isUncertain: Boolean = (status != null && status.isUncertain) || isFlaggedMerge
+}
 
 object ResearcherResolution {
   import AnalyticsCheck.*
@@ -265,6 +320,65 @@ object ResearcherResolution {
 
   /** Graph-node property key for the status (value: the status's wire name). */
   val NodePropertyKey: String = "resolutionStatus"
+
+  /** Readable versions written before `rejectedPairDecisionIds` existed. */
+  private val BeforeMergeUncertainty = Set("researcher-resolution-v1")
+
+  /** The `rejectedPairDecisionIds` of a `LINKED` node from its `RESEARCHER_IDENTITY` canonical
+    * links (the links named in `canonicalLinkIds`; every link of one flagged cluster carries the
+    * same entry, so the union equals each link's list):
+    *   - some link flagged: `Some(the union of their CLUSTER_CONTAINS_REJECTED_PAIR decision IDs,
+    *     distinct and ascending)`; a flag is never hidden by an unassessed sibling link;
+    *   - no link flagged and every link assessed (`CanonicalLink.uncertaintyAssessed`, that is
+    *     `canonical-link-v2`): `Some(empty)`;
+    *   - otherwise (no links, or a `canonical-link-v1` link and no flag): `None`.
+    *
+    * A non-`LINKED` node always carries `None`; do not call this for it.
+    */
+  def rejectedPairDecisionIdsOf(links: Iterable[CanonicalLink]): Option[Vector[String]] = {
+    val ls = links.iterator.filter(_ != null).toVector
+    val flagged = ls.flatMap(_.rejectedPairDecisionIds).distinct.sorted
+    if (flagged.nonEmpty) Some(flagged)
+    else if (ls.nonEmpty && ls.forall(_.uncertaintyAssessed)) Some(Vector.empty)
+    else None
+  }
+
+  private def mergeUncertaintyRules(r: ResearcherResolution): Vector[Violation] =
+    r.rejectedPairDecisionIds match {
+      case null => v(MISSING_FIELD, "rejectedPairDecisionIds", "must be None, not a null reference")
+      case None => Vector.empty
+      case Some(ids) =>
+        val path = "rejectedPairDecisionIds"
+        val linked =
+          if (r.status == null || r.status == ResearcherResolutionStatus.LINKED) Vector.empty
+          else
+            v(
+              INCONSISTENT_RECORD,
+              path,
+              s"must be absent (null) on a ${r.status} node: only a LINKED node is a merge"
+            )
+        val wellFormed =
+          if (ids == null) v(MISSING_FIELD, path, "must not be null inside Some")
+          else
+            Check.ids(path, ids, IdFormat.isResolutionDecisionId, "decision ID") ++
+              (if (ids.contains(null)) Vector.empty else Check.strictlyAscending(path, ids)) ++
+              (if (r.decisionIds != null && ids.exists(r.decisionIds.contains))
+                 v(
+                   INCONSISTENT_RECORD,
+                   path,
+                   "must not list a decision that is also in decisionIds (a rejected pair does not support the merge)"
+                 )
+               else Vector.empty)
+        val version =
+          if (r.provenance != null && BeforeMergeUncertainty.contains(r.provenance.schemaVersion))
+            v(
+              INCONSISTENT_RECORD,
+              path,
+              s"is a researcher-resolution-v2 field; a ${r.provenance.schemaVersion} record must not carry it"
+            )
+          else Vector.empty
+        linked ++ wellFormed ++ version
+    }
 
   given validator: Validator[ResearcherResolution] = r => {
     val statusOk = r.status != null
@@ -308,6 +422,7 @@ object ResearcherResolution {
       Check.ids("decisionIds", r.decisionIds, IdFormat.isResolutionDecisionId, "decision ID") ++
       Check.strictlyAscending("decisionIds", r.decisionIds) ++
       Check.nonBlank("resolutionPolicyVersion", r.resolutionPolicyVersion) ++
+      mergeUncertaintyRules(r) ++
       Check.provenance(r.provenance, SchemaVersions.ResearcherResolution)
   }
 }
@@ -825,22 +940,48 @@ object CorenessRecord {
       Check.provenance(c.provenance, SchemaVersions.CorenessRecord)
 }
 
-/** How much of one researcher's breadth and intensity in one window rests on coauthors whose node
-  * is not `LINKED` (`researcher-uncertainty-v1`). In a consolidated window graph there is one
-  * coauthor edge per coauthor, so the number of such edges equals the number of such coauthors; the
-  * record stores the coauthor counts once and the joint-publication weight on those edges.
+/** How much of one researcher's breadth and intensity in one window rests on uncertain coauthors
+  * (`researcher-uncertainty-v2`; `researcher-uncertainty-v1` stays readable): coauthors whose node
+  * is not `LINKED`, and (v2) `LINKED` coauthors that are flagged merges
+  * (`ResearcherResolution.isFlaggedMerge`). In a consolidated window graph there is one coauthor
+  * edge per coauthor, so the number of such edges equals the number of such coauthors; the record
+  * stores the coauthor counts once and the joint-publication weight on those edges.
   *
-  * Invariants: the three coauthor counts sum to at most `distinctCoauthorCount` (`C_r`); the three
+  * Uncertain coauthor kinds are disjoint: unlinked, unresolved and conflict coauthors are non-
+  * `LINKED`; flagged coauthors are `LINKED`. `uncertainCoauthorCount` and `uncertainEdgeWeight` sum
+  * all present kinds.
+  *
+  * Invariants: the uncertain coauthor counts sum to at most `distinctCoauthorCount` (`C_r`); their
   * weights sum to at most `weightedDegree` (`W_r`, the sum of `jointPublicationCount` over the
   * coauthors); each weight is at least its count (every edge weighs at least 1) and is 0 when its
-  * count is 0. `uncertainCoauthorShare` is `(unlinked + unresolved + conflict coauthors) / C_r` and
-  * `uncertainWeightShare` is `(their weights) / W_r`; each is `None` exactly when its denominator
-  * is 0 (undefined, not 0). Shares are plain `Double`s within [0, 1]: core has no ratio type
-  * (`Percent` is the ID percent-encoder, not a ratio).
+  * count is 0. `uncertainCoauthorShare` is `uncertainCoauthorCount / C_r` and
+  * `uncertainWeightShare` is `uncertainEdgeWeight / W_r`; each is `None` exactly when its
+  * denominator is 0 (undefined, not 0). When the three v2 fields are absent (not assessed, and
+  * always in a v1 record) the flagged count is taken as 0, which is the v1 formula. Shares are
+  * plain `Double`s within [0, 1]: core has no ratio type (`Percent` is the ID percent-encoder, not
+  * a ratio).
+  *
+  * The three v2 fields (`researcherFlaggedMerge`, `flaggedLinkedCoauthorCount`,
+  * `flaggedLinkedEdgeWeight`) are the LAST parameters (positional calls written for v1 still
+  * compile) and are present together or absent together:
+  *   - present (assessed) exactly when the `ResearcherResolution` of the researcher, if it is
+  *     `LINKED`, and of every `LINKED` coauthor in the window is assessed
+  *     (`mergeUncertaintyAssessed`); non-`LINKED` nodes are never flagged, so they do not affect
+  *     this;
+  *   - absent (`None`, written as null) otherwise; a `researcher-uncertainty-v1` record always
+  *     reads them as absent, and a v1 record that carries any of them is refused.
   *
   * @param researcherStatus
   *   the status of the researcher itself; when it is not `LINKED`, every metric of the researcher
-  *   rests on an unmerged singleton mention
+  *   rests on an unmerged singleton mention. A flagged merge keeps `LINKED` here
+  * @param researcherFlaggedMerge
+  *   (v2) `Some(true)` exactly when the researcher's own `ResearcherResolution.isFlaggedMerge`
+  *   (only possible with `researcherStatus` `LINKED`); `Some(false)` otherwise when assessed
+  * @param flaggedLinkedCoauthorCount
+  *   (v2) number of the researcher's coauthors in the window whose `ResearcherResolution` is a
+  *   flagged merge
+  * @param flaggedLinkedEdgeWeight
+  *   (v2) the sum of `jointPublicationCount` over the edges to those coauthors
   */
 final case class ResearcherUncertainty(
     researcherId: String,
@@ -858,8 +999,35 @@ final case class ResearcherUncertainty(
     uncertainCoauthorShare: Option[Double] = None,
     uncertainWeightShare: Option[Double] = None,
     metricVersion: String,
-    provenance: Provenance
-)
+    provenance: Provenance,
+    researcherFlaggedMerge: Option[Boolean] = None,
+    flaggedLinkedCoauthorCount: Option[Long] = None,
+    flaggedLinkedEdgeWeight: Option[Long] = None
+) {
+
+  /** True when the three v2 fields are present (flagged merges were assessed). */
+  def mergeUncertaintyAssessed: Boolean =
+    flaggedLinkedCoauthorCount != null && flaggedLinkedCoauthorCount.isDefined
+
+  private def flagged(o: Option[Long]): Long = if (o == null) 0L else o.getOrElse(0L)
+
+  /** Unlinked + unresolved + conflict + flagged coauthors (absent flagged count: 0). */
+  def uncertainCoauthorCount: Long =
+    unlinkedCoauthorCount + unresolvedCoauthorCount + conflictCoauthorCount +
+      flagged(flaggedLinkedCoauthorCount)
+
+  /** The joint-publication weight on the edges to the `uncertainCoauthorCount` coauthors. */
+  def uncertainEdgeWeight: Long =
+    unlinkedEdgeWeight + unresolvedEdgeWeight + conflictEdgeWeight +
+      flagged(flaggedLinkedEdgeWeight)
+
+  /** True when the researcher itself must not be presented as certain: a non-`LINKED` status or its
+    * own flagged merge.
+    */
+  def researcherIsUncertain: Boolean =
+    (researcherStatus != null && researcherStatus.isUncertain) ||
+      (researcherFlaggedMerge != null && researcherFlaggedMerge.contains(true))
+}
 
 object ResearcherUncertainty {
   import AnalyticsCheck.*
@@ -867,6 +1035,74 @@ object ResearcherUncertainty {
   given rw: ScholarPickler.ReadWriter[ResearcherUncertainty] = ScholarPickler.macroRW
 
   private val Epsilon = 1e-9
+
+  /** Readable versions written before the three flagged-merge fields existed. */
+  private val BeforeMergeUncertainty = Set("researcher-uncertainty-v1")
+
+  private def mergeUncertaintyRules(u: ResearcherUncertainty): Vector[Violation] = {
+    val fields = Vector(
+      "researcherFlaggedMerge" -> u.researcherFlaggedMerge,
+      "flaggedLinkedCoauthorCount" -> u.flaggedLinkedCoauthorCount,
+      "flaggedLinkedEdgeWeight" -> u.flaggedLinkedEdgeWeight
+    )
+    val nulls = fields.collect { case (name, null) =>
+      Violation(MISSING_FIELD, name, "must be None, not a null reference")
+    }
+    if (nulls.nonEmpty) nulls
+    else {
+      val present = fields.filter(_._2.isDefined).map(_._1)
+      if (present.isEmpty) Vector.empty
+      else if (present.size != fields.size)
+        fields.filterNot(f => present.contains(f._1)).flatMap { (name, _) =>
+          v(
+            INCONSISTENT_RECORD,
+            name,
+            s"must be present when ${present.mkString(", ")} is: the three flagged-merge fields are present together or absent together"
+          )
+        }
+      else {
+        val count = u.flaggedLinkedCoauthorCount.get
+        val weight = u.flaggedLinkedEdgeWeight.get
+        val counts =
+          Check.nonNegative("flaggedLinkedCoauthorCount", count) ++
+            Check.nonNegative("flaggedLinkedEdgeWeight", weight) ++
+            (if (weight < count)
+               v(
+                 INCONSISTENT_RECORD,
+                 "flaggedLinkedEdgeWeight",
+                 "is below flaggedLinkedCoauthorCount"
+               )
+             else Vector.empty) ++
+            (if (count == 0L && weight != 0L)
+               v(
+                 INCONSISTENT_RECORD,
+                 "flaggedLinkedEdgeWeight",
+                 "must be 0 when flaggedLinkedCoauthorCount is 0"
+               )
+             else Vector.empty)
+        val own =
+          if (
+            u.researcherFlaggedMerge.contains(true) && u.researcherStatus != null &&
+            u.researcherStatus != ResearcherResolutionStatus.LINKED
+          )
+            v(
+              INCONSISTENT_RECORD,
+              "researcherFlaggedMerge",
+              s"must be false for a ${u.researcherStatus} researcher: only a LINKED node is a merge"
+            )
+          else Vector.empty
+        val version =
+          if (u.provenance != null && BeforeMergeUncertainty.contains(u.provenance.schemaVersion))
+            v(
+              INCONSISTENT_RECORD,
+              "flaggedLinkedCoauthorCount",
+              s"is a researcher-uncertainty-v2 field; a ${u.provenance.schemaVersion} record must not carry it"
+            )
+          else Vector.empty
+        counts ++ own ++ version
+      }
+    }
+  }
 
   private def shareOf(
       path: String,
@@ -901,8 +1137,10 @@ object ResearcherUncertainty {
            v(INCONSISTENT_RECORD, s"${name}EdgeWeight", s"must be 0 when ${name}CoauthorCount is 0")
          else Vector.empty)
     }
-    val uncertainCount = counts.map(_._2._1).sum
-    val uncertainWeight = counts.map(_._2._2).sum
+    val merge = mergeUncertaintyRules(u)
+    // flagged LINKED coauthors count as uncertain when assessed (absent: 0, the v1 formula)
+    val uncertainCount = u.uncertainCoauthorCount
+    val uncertainWeight = u.uncertainEdgeWeight
     val totals =
       Check.nonNegative("distinctCoauthorCount", u.distinctCoauthorCount) ++
         Check.nonNegative("weightedDegree", u.weightedDegree) ++
@@ -913,20 +1151,20 @@ object ResearcherUncertainty {
            v(
              INCONSISTENT_RECORD,
              "distinctCoauthorCount",
-             "is below the unlinked, unresolved and conflict coauthors together"
+             "is below the unlinked, unresolved, conflict and flagged coauthors together"
            )
          else Vector.empty) ++
         (if (uncertainWeight > u.weightedDegree)
            v(
              INCONSISTENT_RECORD,
              "weightedDegree",
-             "is below the unlinked, unresolved and conflict edge weights together"
+             "is below the unlinked, unresolved, conflict and flagged edge weights together"
            )
          else Vector.empty)
     researcher("researcherId", u.researcherId) ++ window("window", u.window) ++
       Check.nonBlank("policyVersion", u.policyVersion) ++
       (if (u.researcherStatus == null) v(MISSING_FIELD, "researcherStatus", "is required")
-       else Vector.empty) ++ totals ++ each ++
+       else Vector.empty) ++ totals ++ each ++ merge ++
       shareOf(
         "uncertainCoauthorShare",
         u.uncertainCoauthorShare,

@@ -5,10 +5,20 @@ import java.text.Normalizer
 import org.scholarchain.core.IdFormat
 import org.scholarchain.rag.safety.{SafeText, UntrustedText}
 
-/** The canonical rendering rule (`rag-claim-render/3`), part of `ClaimVerifier`
-  * (`rag-claim-verifier/5`; Phase 9 repair 03, P9-F18 and P9-F19; repair 05, P9-F22, P9-F24,
+/** The canonical rendering rule (`rag-claim-render/4`), part of `ClaimVerifier`
+  * (`rag-claim-verifier/6`; Phase 9 repair 03, P9-F18 and P9-F19; repair 05, P9-F22, P9-F24,
   * P9-F09, P9-F26, P9-F17, P9-F23, P9-F25; repair 07, review round 1 findings 1, 5 and 6, P9-F29,
-  * P9-F17 for every statement).
+  * P9-F17 for every statement; Phase 11 repair 13, flagged merges).
+  *
+  * Changes from `/3` (Phase 11 repair 13; human decision "Flag it" on P11-R1-12, then "Carry it
+  * through"): a researcher is also marked "identity unresolved" (key, "may refer to", ranking
+  * entry) when a cited fact states that its stored identity is a flagged merge
+  * (`MergeUncertainty.flagged`: a `LINKED` identity whose merge spans a pair the entity resolver
+  * rejected); the state is read from the cited fact's merge uncertainty, never from the assertion
+  * (`unresolvedIn`, `RankEntry.resolved`). A RESOLVED identity fact that is a flagged merge has no
+  * rendering (the resolver never produces one), so the certainty of a flagged merge is never
+  * stated. Every other form is unchanged; with no flagged merge in the cited facts every text
+  * equals `/3`'s.
   *
   * Changes from `/2` (repair 07):
   *   - every stored or user string goes through the shared safe-text rule (`SafeText`,
@@ -83,12 +93,12 @@ import org.scholarchain.rag.safety.{SafeText, UntrustedText}
   *     P9-F23), the item says so: `positions A to B (tied at V, listed by researcher ID): NAME1,
   *     NAME2 (part of the tie at positions C to D)`, or for one listed entry
   *     `K. NAME (ID) (V, part of the tie at positions C to D)`. An entry whose stored identity is
-  *     not resolved (`RankEntry.identityResolved` false, P9-F17) writes `NAME (ID, identity
-  *     unresolved)`. No KEY. Without CANDIDATE_COUNT the form is `Ranked by PHRASE in W
-  *     (continued): ENTRIES.`; it is admissible only directly after the statement it continues, in
-  *     the same claim, of the same cited ranking, at the next position (P9-F22). The parser joins
-  *     consecutive entries into one statement, so in practice every ranking statement states its
-  *     scope.
+  *     not resolved (`RankEntry.identityResolved` false, P9-F17; a flagged merge from `/4`) writes
+  *     `NAME (ID, identity unresolved)`. No KEY. Without CANDIDATE_COUNT the form is `Ranked by
+  *     PHRASE in W (continued): ENTRIES.`; it is admissible only directly after the statement it
+  *     continues, in the same claim, of the same cited ranking, at the next position (P9-F22). The
+  *     parser joins consecutive entries into one statement, so in practice every ranking statement
+  *     states its scope.
   *   - COAUTHOR: `In W, NAME1 coauthored V publications with NAME2 (FIRST-LAST) KEY.` (the
   *     parenthesis only with a year range).
   *   - PATH_LENGTH then either nothing or exactly K PATH_HOPs that chain from its first to its
@@ -130,7 +140,7 @@ import org.scholarchain.rag.safety.{SafeText, UntrustedText}
   */
 object ClaimRender {
 
-  val RuleVersion: String = "rag-claim-render/3"
+  val RuleVersion: String = "rag-claim-render/4"
 
   /** How each metric is written. */
   val MetricPhrase: Map[String, String] = Map(
@@ -193,21 +203,33 @@ object ClaimRender {
   def written(name: Option[String], researcherId: String): String =
     name.flatMap(safeName).getOrElse(researcherId)
 
-  /** The identity statuses the cited facts state for a researcher. */
-  def identityStatuses(id: String, facts: Vector[EvidenceFact]): Vector[String] =
+  /** The identity states (stored status and merge uncertainty) the cited facts state for a
+    * researcher.
+    */
+  def identityStates(id: String, facts: Vector[EvidenceFact]): Vector[(String, MergeUncertainty)] =
     facts.flatMap {
-      case f: IdentityFact if f.researcherId == id => Vector(f.resolutionStatus)
-      case f: RankingFact                          =>
-        f.entries.filter(_.researcherId == id).map(_.identityStatus)
-      case f: CoauthorEdgeFact if f.coauthorId == id => Vector(f.coauthorIdentityStatus)
-      case f: PathFact                               =>
-        f.hops.filter(_.toId == id).map(_.toIdentityStatus)
+      case f: IdentityFact if f.researcherId == id =>
+        Vector((f.resolutionStatus, f.mergeUncertainty))
+      case f: RankingFact =>
+        f.entries
+          .filter(_.researcherId == id)
+          .map(e => (e.identityStatus, e.identityMergeUncertainty))
+      case f: CoauthorEdgeFact if f.coauthorId == id =>
+        Vector((f.coauthorIdentityStatus, f.coauthorMergeUncertainty))
+      case f: PathFact =>
+        f.hops.filter(_.toId == id).map(h => (h.toIdentityStatus, h.toMergeUncertainty))
       case _ => Vector.empty
     }.distinct
 
-  /** A cited fact states that the researcher's identity is not LINKED or UNLINKED (P9-F17). */
+  /** The identity statuses the cited facts state for a researcher. */
+  def identityStatuses(id: String, facts: Vector[EvidenceFact]): Vector[String] =
+    identityStates(id, facts).map(_._1).distinct
+
+  /** A cited fact states that the researcher's identity is unresolved: its status is not LINKED or
+    * UNLINKED (P9-F17), or it is a flagged merge (`/4`, Phase 11 repair 13).
+    */
   def unresolvedIn(id: String, facts: Vector[EvidenceFact]): Boolean =
-    identityStatuses(id, facts).exists(s => !RankEntry.ResolvedStatuses(s))
+    identityStates(id, facts).exists((s, m) => !RankEntry.resolved(s, m))
 
   private val Unresolved = "identity unresolved"
 
@@ -420,18 +442,29 @@ object ClaimRender {
         one(
           facts.collect { case f: IdentityFact if f.researcherId == r => f },
           s"identity fact of $r (an IDENTITY that names nobody in the statement after it is an identity statement)"
-        ).map(f =>
+        ).flatMap(f =>
           // the form follows the cited fact's decision, never the assertion (P9-F19)
           if (f.decision == "RESOLVED")
-            s"${written(Some(n), r)} is researcher $r (resolution ${f.resolutionStatus})."
+            // a RESOLVED identity is never a flagged merge (rag-identity-resolution/3); a fact
+            // that states both has no form, so the certainty of a flagged merge is never stated
+            if (f.mergeUncertainty != null && f.mergeUncertainty.flagged)
+              Left(
+                s"the identity fact of $r is RESOLVED and a flagged merge; a flagged merge is never stated as resolved"
+              )
+            else
+              Right(s"${written(Some(n), r)} is researcher $r (resolution ${f.resolutionStatus}).")
           else {
             // the user's query name only when safe (review round 1 finding 5); the mark from the
-            // cited fact's stored status (P9-F17)
+            // cited fact's stored status and merge uncertainty (P9-F17; /4)
             val q = SafeText.queryName(f.queryName).fold(QueryUnsafe)(x => s"The name '$x'")
-            val mark = if (RankEntry.ResolvedStatuses(f.resolutionStatus)) "" else s", $Unresolved"
+            val mark =
+              if (RankEntry.resolved(f.resolutionStatus, f.mergeUncertainty)) ""
+              else s", $Unresolved"
             val nm = written(Some(n), r)
-            if (nm == r) s"$q may refer to $r${if (mark.isEmpty) "" else s" ($Unresolved)"}."
-            else s"$q may refer to $nm ($r$mark)."
+            Right(
+              if (nm == r) s"$q may refer to $r${if (mark.isEmpty) "" else s" ($Unresolved)"}."
+              else s"$q may refer to $nm ($r$mark)."
+            )
           }
         )
       case _ =>

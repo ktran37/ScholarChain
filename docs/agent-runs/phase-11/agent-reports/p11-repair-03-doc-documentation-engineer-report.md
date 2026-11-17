@@ -1,0 +1,21 @@
+# P11-REPAIR-03-DOC documentation-engineer report
+
+Saved by the orchestrator from the agent's final report (summarized field by field; the full diff is `../verification/p11-repair-03-doc/diff.patch`, docs/rest-api.md 205 insertions, 38 deletions).
+
+```text
+STATUS: DONE
+OWNER: documentation-engineer
+WORK ORDER: P11-REPAIR-03-DOC. Update docs/rest-api.md (Edit tool only) for P11-REPAIR-03: error-code table (MODEL_FAILURE, MODEL_TRANSIENT_FAILURE, MODEL_TIMEOUT); idempotency replay of a model failure; /readyz READY/DEGRADED/NOT_READY with `required`, breaker-model, optional semantic and model breakers; section 13 model guard settings; startup refusal instead of clamping; readiness example; citations; link and line checks.
+FILES CREATED: none
+FILES MODIFIED: docs/rest-api.md (Edit tool only)
+COMMANDS RUN: read-only grep/sed/ls/find/awk (0); `git diff -- modules/services` to a scratchpad file, cmp against verification/p11-repair-03/diff.patch: SAME at start and end; `shasum -a 256 -c SHA256SUMS` in verification/p11-repair-03: 4 OK; section 20 replay before and after the edits: exit 1 both times (not REPLAY-MATCH; check A now matches, 29 differing lines in checks B, C, F, G, K, M, N, P, R, T, U from the uncommitted Phase 11 tree, recorded in a new section 20 note); link check: "links-ok"; sed -n of every cited source line (0); git diff --stat and git diff (0). No sbt.
+TEST RESULTS: not run (docs only). Cites services/test "Passed: Total 136, Failed 0" (gate.log line 55), P11Repair03Spec "0 failed, 0 ignored, 18 total" (line 30), adversarial "Failed: Total 229, Failed 3" (line 663), before.log "Failed: Total 13, Failed 9" (line 69).
+VALIDATION RESULTS: 8 new reference definitions resolve; existing definitions still resolve; every code reference checked at the cited line (HttpTypes, QueryService, Operations, Routes, Resilience, ServiceSettings, ServiceComposition, Main, rag LanguageModel); quoted test titles verbatim; human-decision quote verbatim from run-status.md; the readiness example equals contract/readiness-response.json.
+Changes: Phase 11 status bullet; error table rows for the three MODEL_* codes and adjusted 200 and DOWNSTREAM_UNAVAILABLE rows; model-failure selection order and fixed messages; RetryHints table; section 6 model-failure bullet; section 7 idempotency table for a model failure; section 8 -> FAILED row; /readyz row and readiness verdict (required/optional checks, supersedes the Phase 10 rule for the semantic breaker by human decision; model breaker optional by service-engineer's choice, flagged for human review); breaker-model lease 21,000 ms (arithmetic, code reading); section 13 rows (no clamping, model calls row); startup-refusal table; section 17 contract-change note; readiness example updated; section 20 replay note.
+ASSUMPTIONS: 1. Described the services tree byte-identical to the saved diff. 2. Nearby statements made false by the same repair were corrected and marked with the finding ID; "is ready" -> "is passing" for a HALF_OPEN breaker check; three paragraphs reflowed. 3. The 21,000 ms model-breaker lease is arithmetic. 4. Section 20 expected output, the "Gate run of record" bullet and section 16 counts not re-pointed (outside the five items); the doc says so.
+RISKS: 1. Section 20 replay no longer prints REPLAY-MATCH (29 lines from the uncommitted Phase 11 tree); section 16 counts (services 118) and the "Gate run of record" bullet are stale; a later docs pass after P11-WO-05 must re-point them. 2. New links point into untracked docs/agent-runs/phase-11/ and the untracked P11Repair03Spec.scala; they break if not committed together. 3. Two claims rest on open items: model breaker optional for readiness (service-engineer ASSUMPTIONS 1) and model-failure replay semantics (ASSUMPTIONS 3). 4. Two comparison files written to the session scratchpad with Bash redirects (outside the repository); the section 20 block uses one read-only `python3 -I -c` line. No hook block.
+MANUAL ACTION REQUIRED: the human reviews service-engineer ASSUMPTIONS 1 and 3; if either changes, sections 7 and 12 change too.
+BLOCKED-ON OWNER: none (test-engineer still inverts P11ConfigSpec 21j).
+BLOCKED-ON EVIDENCE: no full sbt check on the repaired tree yet (P11-WO-05).
+NEXT GATE: orchestrator evidence review, code-reviewer re-review including this doc diff, then the human gate.
+```

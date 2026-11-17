@@ -24,7 +24,7 @@ import org.scholarchain.rag.runtime.*
   *   - for a ranking with no named researcher, a lower-case topic phrase after `in`, `on` or
   *     `about` up to a stop word, number or punctuation (`/2`, P9-F03);
   *   - no operation when no phrase matches (the runtime then abstains).
-  * Synthesis (`local-synthesis-rules/4`), `rag-synthesis-input-v3` to `rag-synthesis-output-v1`:
+  * Synthesis (`local-synthesis-rules/4`), `rag-synthesis-input-v4` to `rag-synthesis-output-v1`:
   * one claim per graph fact, stating only stored values with one assertion per value, citing the
   * fact and the fact each written name comes from (identity fact, else ranking entry or coauthor
   * edge) with an IDENTITY assertion for every name it writes; a ranking lists at most

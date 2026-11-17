@@ -1,0 +1,23 @@
+label=fixed-load (P11-REPAIR-25 rerun on final bytes, tree 776001d6) runs=20 classes=ReviewRound4Spec P11Repair21Spec JobLifecycleSpec load=12x yes, hw.ncpu=12 started=2026-11-16T23:32:56Z
+run=1 exit=0 [info] Passed: Total 19, Failed 0, Errors 0, Passed 19 failedAt=[]
+run=2 exit=0 [info] Passed: Total 19, Failed 0, Errors 0, Passed 19 failedAt=[]
+run=3 exit=0 [info] Passed: Total 19, Failed 0, Errors 0, Passed 19 failedAt=[]
+run=4 exit=0 [info] Passed: Total 19, Failed 0, Errors 0, Passed 19 failedAt=[]
+run=5 exit=0 [info] Passed: Total 19, Failed 0, Errors 0, Passed 19 failedAt=[]
+run=6 exit=0 [info] Passed: Total 19, Failed 0, Errors 0, Passed 19 failedAt=[]
+run=7 exit=0 [info] Passed: Total 19, Failed 0, Errors 0, Passed 19 failedAt=[]
+run=8 exit=0 [info] Passed: Total 19, Failed 0, Errors 0, Passed 19 failedAt=[]
+run=9 exit=0 [info] Passed: Total 19, Failed 0, Errors 0, Passed 19 failedAt=[]
+run=10 exit=0 [info] Passed: Total 19, Failed 0, Errors 0, Passed 19 failedAt=[]
+run=11 exit=0 [info] Passed: Total 19, Failed 0, Errors 0, Passed 19 failedAt=[]
+run=12 exit=0 [info] Passed: Total 19, Failed 0, Errors 0, Passed 19 failedAt=[]
+run=13 exit=0 [info] Passed: Total 19, Failed 0, Errors 0, Passed 19 failedAt=[]
+run=14 exit=0 [info] Passed: Total 19, Failed 0, Errors 0, Passed 19 failedAt=[]
+run=15 exit=0 [info] Passed: Total 19, Failed 0, Errors 0, Passed 19 failedAt=[]
+run=16 exit=0 [info] Passed: Total 19, Failed 0, Errors 0, Passed 19 failedAt=[]
+run=17 exit=0 [info] Passed: Total 19, Failed 0, Errors 0, Passed 19 failedAt=[]
+run=18 exit=0 [info] Passed: Total 19, Failed 0, Errors 0, Passed 19 failedAt=[]
+run=19 exit=0 [info] Passed: Total 19, Failed 0, Errors 0, Passed 19 failedAt=[]
+run=20 exit=0 [info] Passed: Total 19, Failed 0, Errors 0, Passed 19 failedAt=[]
+finished=2026-11-16T23:43:27Z RESULT pass=20 fail=0 of 20
+load stopped: 0 yes processes remain

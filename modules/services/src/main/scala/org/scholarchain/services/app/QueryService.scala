@@ -16,7 +16,7 @@ import java.util.concurrent.atomic.{AtomicBoolean, AtomicInteger, AtomicReferenc
 import scala.util.control.NonFatal
 
 import org.scholarchain.core.*
-import org.scholarchain.rag.llm.LanguageModel
+import org.scholarchain.rag.llm.{LanguageModel, ModelFailure}
 import org.scholarchain.rag.runtime.*
 import org.scholarchain.services.auth.Principal
 import org.scholarchain.services.http.{ApiError, ErrorCode}
@@ -50,8 +50,31 @@ final class QueryRuntime(
   val graphBreaker: CircuitBreaker = breaker("graph", settings.graphTimeoutMs)
   val storeBreaker: CircuitBreaker = breaker("key-value", settings.kvTimeoutMs)
   val semanticBreaker: CircuitBreaker = breaker("semantic", settings.kvTimeoutMs)
+  val modelBreaker: CircuitBreaker = breaker("model", settings.modelTimeoutMs)
 
-  def breakers: Vector[CircuitBreaker] = Vector(graphBreaker, storeBreaker, semanticBreaker)
+  /** The bounded pool that runs every language model call under its deadline, apart from the port
+    * pool (Phase 11 repair 03, P11-R1-08).
+    */
+  val modelPool: TimedPool = new TimedPool(settings.modelThreads, "services-model")
+
+  def breakers: Vector[CircuitBreaker] =
+    Vector(graphBreaker, storeBreaker, semanticBreaker, modelBreaker)
+
+  /** Breakers whose refusal makes readiness `DEGRADED` (200), not `NOT_READY` (503).
+    *
+    * `semantic` (Phase 11 repair 03, P11-R1-09, human decision "Stay ready"): S3 Vectors context is
+    * optional; graph answers still work while it is refused. This supersedes the Phase 10 rule
+    * (every breaker refusing made `/readyz` 503) for the semantic breaker.
+    *
+    * `model` (P11-R1-08 (c)): every `POST /v1/query` needs the model, but no other `/v1` route does
+    * (jobs, results, evidence, explain, graph nodes and neighbours keep working), and the model is
+    * one external service shared by every task: a 503 would take every task out of the load
+    * balancer for an outage no restart fixes, and remove those routes too. Each query instead fails
+    * fast with a typed retryable error (503 `MODEL_TRANSIENT_FAILURE`, Retry-After 5).
+    *
+    * `graph` and `key-value` (the job store) stay required: every `/v1` route needs one of them.
+    */
+  val optionalBreakers: Set[String] = Set(semanticBreaker.name, modelBreaker.name)
 
   private val retry = RetryPolicy(settings.readAttempts, settings.backoffMs, settings.maxBackoffMs)
 
@@ -81,8 +104,29 @@ final class QueryRuntime(
       )
     )
 
-  def ragPorts(m: DownstreamMonitor): RagPorts =
-    RagPorts(guardedGraph(m), guardedStore(m), model, guardedSemantic(m))
+  /** The model under its breaker, `modelTimeoutMs` and the request deadline `deadlineNanos`
+    * (`System.nanoTime`), with its own monitor `m`. A missing model (null) stays null, so rag
+    * reports `MODEL_MISSING` as before.
+    */
+  def guardedModel(m: DownstreamMonitor, deadlineNanos: Long): LanguageModel =
+    if (model == null) null
+    else new GuardedModel(model, modelBreaker, settings.modelTimeoutMs, modelPool, deadlineNanos, m)
+
+  /** The ports of one workflow: `m` monitors the graph, store and semantic calls, `modelMonitor`
+    * the model calls (kept apart, so a model retry that succeeded never makes an evidence
+    * abstention look like a downstream failure).
+    */
+  def ragPorts(
+      m: DownstreamMonitor,
+      modelMonitor: DownstreamMonitor,
+      deadlineNanos: Long
+  ): RagPorts =
+    RagPorts(
+      guardedGraph(m),
+      guardedStore(m),
+      guardedModel(modelMonitor, deadlineNanos),
+      guardedSemantic(m)
+    )
 }
 
 /** The outcome of `POST /v1/query` for the route to render. */
@@ -120,9 +164,16 @@ final class EvidenceIndex(maxEntries: Int) {
   *
   * Every admitted job reaches a terminal state (finding 2): each one, synchronous or asynchronous,
   * has a watchdog at its deadline that moves it to TIMED_OUT when the STORED record is not terminal
-  * (whatever the worker did); every job write the store refuses is decided again later from the
-  * stored record (`reconcile`, doubling delays up to `reconcileMaxMs`, until the job is terminal or
-  * expired), never dropped and never retried blind; shutdown moves what is left to FAILED.
+  * (whatever the worker did); a refused write of the job's decision in force is decided again later
+  * from the stored record (`reconcile`, doubling delays up to `reconcileMaxMs`, until the job is
+  * terminal or expired), never retried blind; shutdown moves what is left to FAILED, or to
+  * TIMED_OUT when the deadline's TIMED_OUT is already in force. One rule decides the terminal state
+  * whatever order the store accepts writes in (`decisions`, Phase 11 repair 21): before the
+  * deadline the first decision is in force, and it stands only if its write lands before the
+  * deadline; at the deadline TIMED_OUT replaces any decision whose write has not landed (shutdown's
+  * FAILED `NOT_READY` likewise, unless TIMED_OUT is already in force); once one of those two is in
+  * force no other decision is written or reconciled (the worker's late result is dropped). The one
+  * exception: a write already sent to the store when its decision is replaced can still land first.
   *
   * `syncWaitGraceMs` is a test seam (P10-repair-04, R4-1), 0 in service: a synchronous waiter waits
   * that much longer than its deadline before its own timeout fires, so a test can make the deadline
@@ -274,9 +325,11 @@ final class QueryService(
     def pending(e: ApiError): ApiError = if (key.isDefined) QueryService.outcomePending(e) else e
     // the first response from the stored job. `unrecorded` words both answers that cannot give the
     // recorded outcome: `unsettled` when the job is not terminal yet, and a failed read of the job.
-    // After a sync timeout it is `keyed` (the TIMED_OUT write is landing or being reconciled, so
-    // the outcome is almost always TIMED_OUT: R3-3, and R4-2 for the failed read); otherwise
-    // `pending` (the outcome is unknown and may be the answer, P10-repair-04)
+    // After a sync timeout it is `keyed`: TIMED_OUT is the decision in force (or shutdown's FAILED
+    // NOT_READY, in force first) and no later decision replaces it (repair 21), so the recorded
+    // outcome is that failure unless a write already sent to the store lands first (R3-3, and R4-2
+    // for the failed read); otherwise `pending` (the outcome is unknown and may be the answer,
+    // P10-repair-04)
     def first(
         unsettled: ApiError,
         unrecorded: ApiError => ApiError
@@ -286,7 +339,7 @@ final class QueryService(
         case Right(None) =>
           Left(ApiError(ErrorCode.INTERNAL_ERROR, "the job disappeared"))
         case Right(Some(j)) if !j.state.terminal && stopping.get =>
-          Left(keyed(QueryService.stoppingApiError)) // shutdown moves it to FAILED
+          Left(keyed(QueryService.stoppingApiError)) // shutdown writes its decision in force
         case Right(Some(j)) if !j.state.terminal => Left(unrecorded(unsettled))
         case Right(Some(j))                      => resultOf(j, replayed = false).left.map(keyed)
       }
@@ -295,11 +348,11 @@ final class QueryService(
     val gate = new CountDownLatch(1)
     val admitted = new AtomicReference[Option[QueryJobRecord]](None)
     // (error, pending): a job write the store refused; `pending` when the job's outcome is not
-    // recorded yet (it is reconciled later), false when the job did land terminal (a refused start)
+    // recorded yet (reconciled while in force), false when the job landed terminal (refused start)
     val writeFailure = new AtomicReference[Option[(ApiError, Boolean)]](None)
     runner.trySubmit { () =>
       if (gate.await(settings.asyncDeadlineMs, TimeUnit.MILLISECONDS))
-        admitted.get.foreach(job => writeFailure.set(execute(job, cmd, at)))
+        admitted.get.foreach(job => writeFailure.set(execute(job, cmd, at, deadline)))
     } match {
       case None =>
         Left(
@@ -329,7 +382,11 @@ final class QueryService(
         created match {
           case Created.Failed(e, _, _) if e eq stoppedError =>
             // admitted after shutdown's pass: this request settles its own job (LOW 8)
-            settle(jobId, j => Option.when(!j.state.terminal && owns(j))(shutDownMove))
+            settle(
+              jobId,
+              j => Option.when(!j.state.terminal && owns(j))(shutDownMove),
+              overriding = true
+            )
             Left(keyed(QueryService.stoppingApiError))
           case Created.Failed(e, cancelOwnJob, keyMayBeUsed) =>
             if (cancelOwnJob) { settle(jobId, cancelOwn); () }
@@ -371,17 +428,20 @@ final class QueryService(
                       Thread.currentThread().interrupt(); true
                   }
                 if (timedOut) {
-                  settle(jobId, timeOutDecide); slot.cancel(true)
-                  // not terminal, or not readable: the TIMED_OUT write is being reconciled, so the
-                  // recorded outcome is almost always TIMED_OUT and a same-key retry would replay
-                  // that failure; the message says a retry needs a new key (human decisions R3-3,
-                  // "Split by case", and round 4, "Fix both now")
+                  settle(jobId, timeOutDecide, overriding = true); slot.cancel(true)
+                  // not terminal, or not readable: TIMED_OUT is the decision in force (or
+                  // shutdown's FAILED NOT_READY, in force first) and no later decision replaces it
+                  // (repair 21), so the recorded outcome is that failure unless a write already
+                  // sent to the store lands first (the worker's answer, say), and a same-key retry
+                  // would replay it; the message says a retry needs a new key (human decisions
+                  // R3-3, "Split by case", and round 4, "Fix both now")
                   first(QueryService.timeoutApiError, keyed)
                 } else
                   writeFailure.get match {
-                    // the workflow ended but its job write was refused: the job is reconciled
-                    // later; a same-key retry then replays the reconciled outcome (which may be
-                    // the answer), so this response does not say the key is used up
+                    // the workflow ended but its job write was refused: it is reconciled while it
+                    // is the decision in force (the deadline's TIMED_OUT replaces it if it has not
+                    // landed by then); a same-key retry then replays the recorded outcome (which
+                    // may be the answer), so this response does not say the key is used up
                     case Some((e, true))  => Left(pending(e))
                     case Some((e, false)) => Left(keyed(e))
                     case None             =>
@@ -466,50 +526,114 @@ final class QueryService(
       cancelled: AtomicBoolean
   ): Unit = {
     active.computeIfPresent(jobId, (_, _) => None)
-    settle(jobId, timeOutDecide)
+    settle(jobId, timeOutDecide, overriding = true)
     if (!slot.isDone) { cancelled.set(true); slot.cancel(true) }
   }
 
   // ---- settling job writes --------------------------------------------------------------------
 
-  private def landed(j: QueryJobRecord): Unit =
-    if (j.state.terminal) Option(active.remove(j.jobId)).flatten.foreach(_.cancel(false))
+  /** One terminal decision of a job: its move, decided from the stored record, what runs once it
+    * lands, and whether it is `overriding` (the deadline's TIMED_OUT, shutdown's FAILED NOT_READY).
+    */
+  private final class Decision(
+      val decide: QueryJobRecord => Option[Move],
+      val onLanded: QueryJobRecord => Unit,
+      val overriding: Boolean
+  )
 
-  /** One move of a job, decided from the stored record. A refused write is reconciled later. */
+  /** The terminal decision in force for each job whose terminal state has not landed yet (Phase 11
+    * repair 21). One rule decides a job's terminal state, whatever order the store later accepts
+    * writes in:
+    *   - an overriding decision, the deadline's TIMED_OUT (the watchdog, or a synchronous waiter's
+    *     own timeout) or shutdown's FAILED `NOT_READY`, replaces any other decision whose write has
+    *     not landed (finding 2: at the deadline the stored record decides, whatever the worker did;
+    *     finding 12: shutdown moves what is left to FAILED);
+    *   - between overriding decisions, the first stays (a job timed out before shutdown stays
+    *     TIMED_OUT);
+    *   - any other decision (the worker's result, a cancellation) is in force only when no decision
+    *     is: the first one stays in force until it lands, is released, or an overriding decision
+    *     replaces it, and a later one never replaces it.
+    *
+    * A decision that is not in force writes the decision in force once more and is never reconciled
+    * in its own right; only the decision in force is reconciled (shutdown's decisions are not: the
+    * shutdown pass writes each once), and a reconcile loop whose decision was replaced stops. So
+    * the worker's late result after the deadline, or after shutdown interrupted it, is dropped.
+    * Before this, each refused decision had its own reconcile loop, and the loop that ran first
+    * after the store recovered decided the state (the R4-1 full-suite failure: the worker's late
+    * FAILED `DOWNSTREAM_TIMEOUT` landed after the waiter had answered 504 `WORKFLOW_TIMEOUT`). A
+    * write already sent to the store when its decision is replaced can still land first; the
+    * store's conditional put orders it, and the replacing decision then finds the job terminal. The
+    * entry goes when the job is seen terminal or is gone, when the decision does not apply to the
+    * stored record (a later decision may then take its place), or when its reconcile loop gives up
+    * at the job's TTL.
+    */
+  private val decisions = new ConcurrentHashMap[String, Decision]()
+
+  /** Makes `mine` the decision in force for `jobId`, or keeps the one in force (the rule above). */
+  private def claim(jobId: String, mine: Decision): Decision =
+    if (mine.overriding)
+      decisions.compute(jobId, (_, cur) => if (cur != null && cur.overriding) cur else mine)
+    else Option(decisions.putIfAbsent(jobId, mine)).getOrElse(mine)
+
+  private def landed(j: QueryJobRecord): Unit =
+    if (j.state.terminal) {
+      decisions.remove(j.jobId)
+      Option(active.remove(j.jobId)).flatten.foreach(_.cancel(false))
+    }
+
+  /** A terminal decision of a job: the decision in force for the job (`decisions`) is written, from
+    * the stored record. A refused write is reconciled later when `decide` is the decision in force;
+    * otherwise the writer of the decision in force records it (that decision's own reconcile loop,
+    * or the shutdown pass for shutdown's decision).
+    */
   private def settle(
       jobId: String,
       decide: QueryJobRecord => Option[Move],
-      onLanded: QueryJobRecord => Unit = _ => ()
+      onLanded: QueryJobRecord => Unit = _ => (),
+      overriding: Boolean = false,
+      round: Int = 1
   ): Either[ApiError, QueryJobRecord] = {
-    val r = jobs.move(jobId)(decide)
+    val mine = new Decision(decide, onLanded, overriding)
+    val inForce = claim(jobId, mine)
+    val r = jobs.move(jobId)(inForce.decide)
     r match {
-      case Right(j)                                     => landed(j); onLanded(j)
-      case Left(e) if e.code == ErrorCode.JOB_NOT_FOUND => active.remove(jobId); ()
-      case Left(_) => reconcile(jobId, decide, onLanded, 1, clock.nanoTime())
+      case Right(j) if j.state.terminal => landed(j); inForce.onLanded(j); r
+      case Right(j)                     =>
+        // the decision in force does not apply to the stored record: it is released, and a later
+        // decision is tried in its own right (bounded: each round needs a new decision in force)
+        decisions.remove(jobId, inForce)
+        inForce.onLanded(j)
+        if ((inForce ne mine) && round < 3) settle(jobId, decide, onLanded, overriding, round + 1)
+        else r
+      case Left(e) if e.code == ErrorCode.JOB_NOT_FOUND =>
+        decisions.remove(jobId); active.remove(jobId); r
+      case Left(_) =>
+        if ((inForce eq mine) && (decisions.get(jobId) eq mine))
+          reconcile(jobId, mine, 1, clock.nanoTime())
+        r
     }
-    r
   }
 
-  private def reconcile(
-      jobId: String,
-      decide: QueryJobRecord => Option[Move],
-      onLanded: QueryJobRecord => Unit,
-      attempt: Int,
-      since: Long
-  ): Unit = {
+  private def reconcile(jobId: String, d: Decision, attempt: Int, since: Long): Unit = {
     val delay =
       math.min(settings.reconcileMaxMs, settings.reconcileBaseMs << math.min(attempt - 1, 20))
     reconciling.incrementAndGet()
     val scheduled = runner.scheduleReconcile(delay) { () =>
       try
-        jobs.move(jobId)(decide) match {
-          case Right(j)                                     => landed(j); onLanded(j)
-          case Left(e) if e.code == ErrorCode.JOB_NOT_FOUND => active.remove(jobId); ()
-          case Left(_)                                      =>
-            // give up only when the job has certainly expired (its TTL bounds the horizon)
-            if ((clock.nanoTime() - since) / 1000000L < settings.jobTtlSeconds * 1000L)
-              reconcile(jobId, decide, onLanded, attempt + 1, since)
-        }
+        // a replaced decision stops here: the decision in force has its own loop
+        if (decisions.get(jobId) eq d)
+          jobs.move(jobId)(d.decide) match {
+            case Right(j) =>
+              if (j.state.terminal) landed(j) else decisions.remove(jobId, d)
+              d.onLanded(j)
+            case Left(e) if e.code == ErrorCode.JOB_NOT_FOUND =>
+              decisions.remove(jobId); active.remove(jobId); ()
+            case Left(_) =>
+              // give up only when the job has certainly expired (its TTL bounds the horizon)
+              if ((clock.nanoTime() - since) / 1000000L < settings.jobTtlSeconds * 1000L)
+                reconcile(jobId, d, attempt + 1, since)
+              else { decisions.remove(jobId, d); () }
+          }
       finally { reconciling.decrementAndGet(); () }
     }
     if (scheduled.isEmpty) reconciling.decrementAndGet()
@@ -560,31 +684,55 @@ final class QueryService(
 
   /** Graceful stop (finding 12): refuse new work, cancel queued workflows, give running ones up to
     * `shutdownDrainMs`, then move every job of this process still QUEUED or RUNNING to FAILED
-    * (`NOT_READY`, retryable with a new key). One pass, no reconcile (the process is ending). A
-    * request that enters `active` after this pass sees `stopping` and settles its own job the same
-    * way (P10-repair-02, LOW 8).
+    * (`NOT_READY`, retryable with a new key), or to TIMED_OUT when the deadline's TIMED_OUT is
+    * already in force. One pass, no reconcile (the process is ending). A request that enters
+    * `active` after this pass sees `stopping` and settles its own job the same way (P10-repair-02,
+    * LOW 8).
+    *
+    * Shutdown's decision is overriding (repair 21, `decisions`): it is made for every job left
+    * BEFORE the running workflows are interrupted (`WorkflowRunner.drain`'s `beforeInterrupt`), and
+    * again after the drain for the jobs whose workflows ended within the bound or never started. So
+    * an interrupted worker's result (typically FAILED `DOWNSTREAM_TIMEOUT`, its graph call cut
+    * short) is dropped and the pass writes shutdown's decision; a job whose deadline's TIMED_OUT is
+    * in force (still being reconciled) is written TIMED_OUT instead. As everywhere, a write already
+    * sent to the store before shutdown's decision was made can still land first.
     */
   def shutdown(): Unit =
     if (stopping.compareAndSet(false, true)) {
-      runner.drain(settings.shutdownDrainMs)
+      val shutDownDecide: QueryJobRecord => Option[Move] =
+        j => Option.when(!j.state.terminal)(shutDownMove)
+      def decideShutdown(): Unit =
+        active.keySet.forEach { jobId =>
+          claim(jobId, new Decision(shutDownDecide, _ => (), overriding = true)); ()
+        }
+      runner.drain(settings.shutdownDrainMs, () => decideShutdown())
+      decideShutdown() // the jobs whose workflows ended within the bound, or were never started
       active.keySet.forEach { jobId =>
-        jobs.move(jobId)(j => Option.when(!j.state.terminal)(shutDownMove)).foreach(landed)
+        val inForce = Option(decisions.get(jobId))
+        jobs
+          .move(jobId)(inForce.map(_.decide).getOrElse(shutDownDecide))
+          .foreach { j =>
+            if (j.state.terminal) landed(j); inForce.foreach(_.onLanded(j))
+          }
       }
     }
 
   // ---- the worker side ------------------------------------------------------------------------
 
   /** Runs one admitted job on a worker thread: QUEUED -> RUNNING, the workflow, then SUCCEEDED or
-    * FAILED. Each move is decided from the stored state, so a job that the deadline already timed
-    * out (or that was cancelled) is left as it is and its late result is dropped. Returns the error
-    * of a job write the store refused, and whether the job's outcome is still pending (a refused
-    * terminal write, reconciled later, never dropped) or recorded (a refused start whose FAILED
-    * move landed).
+    * FAILED. Each move is decided from the stored state, and each terminal move goes through
+    * `settle`, which writes the decision in force (`decisions`): a job that the deadline timed out,
+    * that shutdown decided, or that was cancelled is left to that decision and the worker's late
+    * result is dropped. Returns the error of a job write the store refused, and whether the job's
+    * outcome is still pending (a refused terminal write, reconciled while it is the decision in
+    * force; the deadline's TIMED_OUT replaces it if it has not landed by then) or recorded (a
+    * refused start whose FAILED move landed).
     */
   private def execute(
       job: QueryJobRecord,
       cmd: QueryCommand,
-      at: Instant
+      at: Instant,
+      deadline: Long
   ): Option[(ApiError, Boolean)] = {
     val started = jobs.move(job.jobId)(j =>
       Option.when(j.state == JobState.QUEUED)(Move(JobState.RUNNING, Some(StageWorkflow)))
@@ -593,8 +741,14 @@ final class QueryService(
       case Right(j)
           if j.state == JobState.RUNNING && j.stage.contains(StageWorkflow) && j.version == 2 =>
         val monitor = new DownstreamMonitor
+        val modelMonitor = new DownstreamMonitor
+        // every model call ends a margin before the job's deadline, so the workflow can record a
+        // model timeout itself before the watchdog times the job out (P11-R1-08 (c))
+        val leftMs = (deadline - clock.nanoTime()) / 1000000L
+        val modelLeftMs = leftMs - math.min(QueryService.ModelDeadlineMarginMs, leftMs / 10)
+        val modelDeadline = System.nanoTime() + math.max(0L, modelLeftMs) * 1000000L
         val outcome =
-          try Right(runWorkflow(cmd, j, at, monitor))
+          try Right(runWorkflow(cmd, j, at, monitor, modelMonitor, modelDeadline))
           catch { case NonFatal(_) => Left(()) }
         val move: Move = outcome match {
           case Left(_) =>
@@ -602,7 +756,7 @@ final class QueryService(
               JobState.FAILED,
               error = Some(JobError("INTERNAL_ERROR", "the workflow failed unexpectedly"))
             )
-          case Right(o) => classify(o, j, monitor)
+          case Right(o) => QueryService.classify(o, j, monitor, modelMonitor)
         }
         val result =
           if (move.to == JobState.SUCCEEDED) {
@@ -638,10 +792,12 @@ final class QueryService(
       cmd: QueryCommand,
       job: QueryJobRecord,
       at: Instant,
-      monitor: DownstreamMonitor
+      monitor: DownstreamMonitor,
+      modelMonitor: DownstreamMonitor,
+      modelDeadline: Long
   ): RagOutcome =
     new CollaborationWorkflow(
-      runtime.ragPorts(monitor),
+      runtime.ragPorts(monitor, modelMonitor, modelDeadline),
       runtime.rag,
       () => at,
       () => clock.nanoTime()
@@ -655,29 +811,76 @@ final class QueryService(
         cmd.output
       )
     )
-
-  private def classify(o: RagOutcome, job: QueryJobRecord, m: DownstreamMonitor): Move =
-    QueryService.classify(o, job, m)
 }
 
 object QueryService {
 
-  /** The job result of a workflow outcome. An abstention caused by a failing downstream port
+  /** How long before the job deadline every model call ends (at most a tenth of what is left), so
+    * the workflow records a model timeout itself before the watchdog times the job out.
+    */
+  val ModelDeadlineMarginMs: Long = 200L
+
+  /** The job error of a model failure (Phase 11 repair 03, P11-R1-08 (a)): rag's typed
+    * `RagOutcome.modelFailure`, read with the model guard's own monitor `mm`. The message is fixed
+    * text naming rag's `ModelFailure` code, never provider text.
+    *   - a model call the guard timed out (its `modelTimeoutMs` or the request deadline): 504
+    *     `MODEL_TIMEOUT`, retryable;
+    *   - a call refused by the open model breaker: 503 `MODEL_TRANSIENT_FAILURE`, retryable;
+    *   - a call refused because the bounded model pool was full: 503 `SERVER_BUSY`;
+    *   - `code.retryable` (`MODEL_TRANSIENT`: throttling, a timeout or a 5xx after rag's attempts):
+    *     503 `MODEL_TRANSIENT_FAILURE`, retryable, Retry-After 5;
+    *   - every other code (`MODEL_MISSING`, `MODEL_NOT_CONFIGURED`, `MODEL_ID_MISMATCH`,
+    *     `MODEL_UNAVAILABLE`, `MODEL_REFUSED`, `MODEL_INVALID_OUTPUT`): 502 `MODEL_FAILURE`, not
+    *     retryable, no Retry-After.
+    */
+  private def modelFailed(code: ModelFailure, mm: DownstreamMonitor): JobError =
+    if (mm.timeouts.get > 0)
+      JobError(ErrorCode.MODEL_TIMEOUT.toString, "the language model did not answer in time")
+    else if (mm.refusedOpen.get > 0)
+      JobError(
+        ErrorCode.MODEL_TRANSIENT_FAILURE.toString,
+        "the language model is temporarily unavailable (circuit open)"
+      )
+    else if (mm.rejected.get > 0)
+      JobError(
+        ErrorCode.SERVER_BUSY.toString,
+        "the service was too busy to reach the language model"
+      )
+    else if (code.retryable)
+      JobError(
+        ErrorCode.MODEL_TRANSIENT_FAILURE.toString,
+        s"the language model is temporarily unavailable ($code)"
+      )
+    else
+      JobError(
+        ErrorCode.MODEL_FAILURE.toString,
+        s"the language model gave no usable output ($code)"
+      )
+
+  /** The job result of a workflow outcome. A model failure (`RagOutcome.modelFailure`, Phase 11
+    * repair 03, P11-R1-08) is a FAILED job with a typed model error (`modelFailed`), never an
+    * answer: before, it was a SUCCEEDED 200 "ABSTAINED: ..." that the Idempotency-Key replayed as a
+    * success. A same-key replay of it now follows the failed-job rule (`replayedFailure`): the
+    * original code and status, `retryable: false`, no Retry-After, a message that asks for a new
+    * Idempotency-Key, and no new workflow. An abstention caused by a failing downstream port
     * (breaker refusal, port timeout, transient store or graph failure, a local refusal of the
     * bounded downstream pool, or a graph template call that failed or timed out) is a FAILED job
     * with a typed error, not an answer; so is an answer whose evidence bundle or audit record could
-    * not be stored (its links would be dead).
+    * not be stored (its links would be dead). `m` monitors the ports, `mm` the model.
     */
   private[services] def classify(
       o: RagOutcome,
       job: QueryJobRecord,
-      m: DownstreamMonitor
+      m: DownstreamMonitor,
+      mm: DownstreamMonitor = new DownstreamMonitor
   ): Move = {
     val graphTimeouts = o.audit.graphCalls.count(_.outcome == "TIMEOUT_OR_FAILURE")
     val graphErrors = o.audit.graphCalls.count(_.outcome == "STORE_ERROR")
     val troubled = m.troubled || graphTimeouts > 0 || graphErrors > 0
     def failed(code: String, msg: String) = Move(JobState.FAILED, error = Some(JobError(code, msg)))
     if (o.queryId != job.queryId) failed("INTERNAL_ERROR", "the workflow returned another query")
+    else if (o.modelFailure.isDefined)
+      Move(JobState.FAILED, error = o.modelFailure.map(modelFailed(_, mm)))
     else if ((o.abstained && troubled) || o.auditStored.isLeft) {
       if (m.refusedOpen.get > 0)
         failed("DOWNSTREAM_UNAVAILABLE", "a downstream store is temporarily unavailable")
@@ -719,8 +922,10 @@ object QueryService {
 
   /** Suffix of the first failure of a keyed request whose key now replays that failure, and of a
     * synchronous timeout whose TIMED_OUT write is still being reconciled or whose job could not be
-    * read, whichever timer ended the wait (R3-3, R4-1, R4-2: the recorded outcome is almost always
-    * TIMED_OUT).
+    * read, whichever timer ended the wait (R3-3, R4-1, R4-2). TIMED_OUT is then the decision in
+    * force (or shutdown's FAILED `NOT_READY`, in force first) and no later decision replaces it
+    * (Phase 11 repair 21), so the recorded outcome is that failure unless a write already sent to
+    * the store lands first.
     */
   val KeyUsedUpSuffix: String =
     "; this Idempotency-Key is used up: retry with a new Idempotency-Key"

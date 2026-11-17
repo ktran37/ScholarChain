@@ -40,7 +40,10 @@ final case class TaskCounters(
     crossScriptGuardSkippedLlm: Long = 0L,
     crossScriptInBand: Long = 0L,
     crossScriptInBandSkippedLlm: Long = 0L,
-    crossScriptGuardWithheldAccept: Long = 0L
+    crossScriptGuardWithheldAccept: Long = 0L,
+    clustersWithRejectedPair: Long = 0L,
+    linksFlaggedRejectedPair: Long = 0L,
+    rejectedDecisionsInCluster: Long = 0L
 )
 
 final case class ReviewItem(decisionId: String, json: String)
@@ -95,7 +98,15 @@ object Resolver {
         )
         unresolved
     }
-  val CodeVersion = "er-resolve/9"
+
+  /** `er-resolve/10` (P11-REPAIR-07, finding P11-R1-12, human decision "Flag it"): every LINKED
+    * link of a cluster that contains a REJECTED decision between two of its members carries
+    * `LinkUncertainty(CLUSTER_CONTAINS_REJECTED_PAIR, <those decision IDs>)`, and those IDs leave
+    * the link's `decisionIds` (a rejected pair does not support the link). Clustering and every
+    * decision outcome are unchanged from `er-resolve/9`; the link bytes and the manifest counters
+    * differ, so the run ID and `ruleVersion` differ too.
+    */
+  val CodeVersion = "er-resolve/10"
   val ManifestSchema = "resolution-manifest-v2"
   val ReviewSchema = "resolution-review-v1"
 
@@ -391,6 +402,35 @@ object Resolver {
 
   private val HardRejectRules = Set("RI-D1", "RI-D2", "RI-D4")
 
+  /** P11-R1-12 (`er-resolve/10`): the REJECTED decisions whose two endpoints ended in the same
+    * cluster, by cluster root; each list is distinct and ascending. The clusterer is not changed: a
+    * cluster is formed transitively through ACCEPTED decisions and is not split by such a decision.
+    *
+    * Which REJECTED decisions can be inside a cluster (by code reading of `Pipelines` and the
+    * cannot-links built in `assemble`): a hard rule (RI-D1, RI-D2, RI-D4, on the
+    * DETERMINISTIC_BIBLIOGRAPHIC path) is a `CannotLink`, and RI-D1 is also a same-record refusal,
+    * so the clusterer never puts its pair in one cluster. What remains is a PROBABILISTIC rejection
+    * (score at or below the reject threshold, either task), an LLM_ADJUDICATED rejection (verdict
+    * REJECT, either task) and, for the WORK task, a WK-D2 rejection (unrelated titles, on the
+    * DETERMINISTIC_BIBLIOGRAPHIC path; not in `HardRejectRules`). EXACT_IDENTIFIER never rejects
+    * (an identifier disagreement is CONFLICT), and a guarded cross-script pair is UNRESOLVED.
+    */
+  private[entityresolution] def rejectedInCluster(
+      clusterOf: Map[String, String],
+      decisions: Vector[ResolutionDecision]
+  ): Map[String, Vector[String]] =
+    decisions
+      .filter(d => d.outcome == MatchOutcome.REJECTED)
+      .flatMap(d =>
+        for {
+          l <- clusterOf.get(d.leftId)
+          r <- clusterOf.get(d.rightId)
+          if l == r
+        } yield l -> d.decisionId
+      )
+      .groupBy(_._1)
+      .map((root, xs) => root -> xs.map(_._2).distinct.sorted)
+
   private def recordKeyOf(v: ResolvableView): Option[String] = v match {
     case m: MentionView => Some(m.source.id + "|" + m.sourceRecordId)
     case _              => None
@@ -625,6 +665,9 @@ object Resolver {
       val clustersPerCanonical =
         canonicalOfCluster.toVector.groupBy(_._2._1._1).view.mapValues(_.size)
       collisionViolations(t) = clustersPerCanonical.count(_._2 > 1).toLong
+      // P11-R1-12: clusters that hold a REJECTED pair; their LINKED links are flagged as uncertain
+      val rejectedByCluster = rejectedInCluster(cr.clusterOf, decs)
+      var linksFlagged = 0L
       tr.views.values.toVector.sortBy(_.id).foreach { v =>
         val root = cr.clusterOf(v.id)
         val size = cr.members(root).size
@@ -637,6 +680,16 @@ object Resolver {
           else LinkStatus.SINGLETON
         val ((canonical, basis), withheld) = canonicalOfCluster(root)
         val exact = v.ids.valid.groupBy(_.qualified).toVector.sortBy(_._1).map(_._2.head)
+        // only a LINKED link is flagged (a cluster with a rejected pair has two or more members, so
+        // every one of its links is LINKED); the rejected IDs move from decisionIds to the flag
+        val flagIds =
+          if (status == LinkStatus.LINKED) rejectedByCluster.getOrElse(root, Vector.empty)
+          else Vector.empty
+        val uncertainty =
+          if (flagIds.isEmpty) Vector.empty[LinkUncertainty]
+          else
+            Vector(LinkUncertainty(LinkUncertaintyReason.CLUSTER_CONTAINS_REJECTED_PAIR, flagIds))
+        val flagSet = flagIds.toSet
         StableIds.canonicalLinkId(t, canonical, v.id, lp.policy.version) match {
           case Left(viol) => errors += s"link id for ${v.id}: $viol"
           case Right(lid) =>
@@ -647,7 +700,7 @@ object Resolver {
               v.id,
               Vector(v.sourceQualified),
               exact,
-              mine.toVector,
+              mine.toVector.filterNot(flagSet.contains),
               status,
               lp.policy.version,
               Provenance(
@@ -666,12 +719,21 @@ object Resolver {
                   "canonicalBasisWithheldCollision" -> (if (withheld) 1L else 0L)
                 ),
                 None
-              )
+              ),
+              uncertainty
             )
             val vs = summon[Validator[CanonicalLink]].validate(link)
-            if (vs.isEmpty) links += link else errors += s"link ${v.id} invalid: ${vs.take(2)}"
+            if (vs.isEmpty) {
+              links += link
+              if (uncertainty.nonEmpty) linksFlagged += 1
+            } else errors += s"link ${v.id} invalid: ${vs.take(2)}"
         }
       }
+      // every member of a flagged cluster has a LINKED link, so the flagged links are exactly the
+      // members of the flagged clusters
+      val flaggedMembers = rejectedByCluster.keys.toVector.map(cr.members(_).size.toLong).sum
+      if (linksFlagged != flaggedMembers)
+        errors += s"link uncertainty invariant broken for $t: $linksFlagged flagged links, $flaggedMembers members of flagged clusters"
 
       val intakeInvalid = intake.invalid.count(_.task.contains(t)).toLong
       val inputN = intake.pairs.count(_.task == t).toLong + intakeInvalid
@@ -697,7 +759,10 @@ object Resolver {
         tr.crossScriptGuardSkippedLlm,
         tr.crossScriptInBand,
         tr.crossScriptInBandSkippedLlm,
-        tr.crossScriptGuardWithheldAccept
+        tr.crossScriptGuardWithheldAccept,
+        rejectedByCluster.size.toLong,
+        linksFlagged,
+        rejectedByCluster.values.map(_.size.toLong).sum
       )
     }
     val errs = errors.result()
@@ -846,6 +911,9 @@ object Resolver {
         "crossScriptInBand" -> n(c.crossScriptInBand),
         "crossScriptInBandSkippedLlm" -> n(c.crossScriptInBandSkippedLlm),
         "crossScriptGuardWithheldAccept" -> n(c.crossScriptGuardWithheldAccept),
+        "clustersWithRejectedPair" -> n(c.clustersWithRejectedPair),
+        "linksFlaggedRejectedPair" -> n(c.linksFlaggedRejectedPair),
+        "rejectedDecisionsInCluster" -> n(c.rejectedDecisionsInCluster),
         "byPathOutcome" -> ujson.Obj.from(
           c.byPathOutcome.toVector
             .sortBy(_._1)
@@ -994,6 +1062,17 @@ object Resolver {
             "lines" -> n(c.linesIterator.count(_.nonEmpty).toLong)
           )
         }),
+        // P11-R1-12 (er-resolve/10, human decision "Flag it"): the flag and its counters
+        "linkUncertainty" -> ujson.Obj(
+          "reason" -> LinkUncertaintyReason.CLUSTER_CONTAINS_REJECTED_PAIR.toString,
+          "linkSchema" -> SchemaVersions.CanonicalLink.current,
+          "definition" -> ("a cluster is formed transitively through ACCEPTED decisions and is not split by a REJECTED decision between two of its members; " +
+            "every LINKED link of such a cluster carries one uncertainty entry with reason CLUSTER_CONTAINS_REJECTED_PAIR listing the IDs of those REJECTED decisions " +
+            "(distinct, ascending), and those IDs are not in the link's decisionIds. Hard-rule rejections (RI-D1, RI-D2, RI-D4) are cannot-links and never share a cluster; " +
+            "the flag comes from score rejections, model-verdict (LLM stage) rejections and WORK WK-D2 rejections. Clustering and decision outcomes are unchanged; " +
+            "the pair is still a CLUSTER_NEGATIVE_EDGE review item"),
+          "counters" -> "per task in counters: clustersWithRejectedPair, linksFlaggedRejectedPair (= members of those clusters), rejectedDecisionsInCluster"
+        ),
         "canonicalIdPolicy" -> ujson.Str(
           "canonical IDs rest on a single external identifier when the cluster has one (stable under added members) " +
             "and otherwise on the smallest member ID (run-scoped: changes when a lower-sorting member joins). " +

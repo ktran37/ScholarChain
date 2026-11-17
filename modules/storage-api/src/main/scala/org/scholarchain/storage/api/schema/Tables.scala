@@ -2,6 +2,7 @@ package org.scholarchain.storage.api.schema
 
 import java.nio.charset.StandardCharsets
 
+import org.scholarchain.core.{SchemaVersion, SchemaVersions}
 import org.scholarchain.storage.api.StorageError
 
 /** DynamoDB key attribute type. */
@@ -23,8 +24,9 @@ final case class KeyAttribute(name: String, tpe: KeyType)
   *   the reads the keys are designed for
   * @param writeRule
   *   the conditional-write rule every writer follows
-  * @param recordSchemaVersion
-  *   for a loader table, the core record version its items hold
+  * @param recordContract
+  *   for a loader table, the core `SchemaVersions` contract of the records its items hold (P11-
+  *   REPAIR-11: the object itself, never a version literal, so a core bump is seen here)
   */
 final case class TableSchema(
     id: String,
@@ -34,8 +36,22 @@ final case class TableSchema(
     disposable: Boolean,
     accessPatterns: Vector[String],
     writeRule: String,
-    recordSchemaVersion: Option[String] = None
-)
+    recordContract: Option[SchemaVersion] = None
+) {
+
+  /** The version a writer of this table's records emits now (`recordContract.current`). Items keep
+    * the version of the record they store (an item loaded from a `researcher-resolution-v1` entry
+    * says `researcher-resolution-v1`), so this is not the version of every stored item.
+    */
+  def recordSchemaVersion: Option[String] = recordContract.map(_.current)
+
+  /** Every record version this table's items may hold, ascending (`recordContract.readable`). */
+  def readableRecordVersions: Vector[String] =
+    recordContract.fold(Vector.empty[String])(_.readable.toVector.sorted)
+
+  /** True when `version` is a version the table's core contract can read (exact match). */
+  def readsRecordVersion(version: String): Boolean = recordContract.exists(_.supports(version))
+}
 
 object TableSchema {
 
@@ -262,7 +278,7 @@ object Tables {
       entry: String,
       partition: String,
       runKey: String,
-      version: String,
+      contract: SchemaVersion,
       patterns: String*
   ): TableSchema =
     TableSchema(
@@ -274,18 +290,22 @@ object Tables {
       patterns.toVector,
       s"loader: BatchGetItem then BatchWriteItem of absent keys only; an existing key with another " +
         s"contentHash is a rejected item, never overwritten. runKey = $runKey",
-      Some(version)
+      Some(contract)
     )
 
   private val windowed = "<runId>#<windowStart>-<windowEnd>"
 
-  /** The Spark loader tables, one per DYNAMODB `LoadEntry.name` of `load-manifest-v1`. */
+  /** The Spark loader tables, one per DYNAMODB `LoadEntry.name` of `load-manifest-v1`. Each names
+    * its core record contract; a load entry is accepted when its `schemaVersion` is one the
+    * contract can read (`TableSchema.readsRecordVersion`), so `researcher-resolution` and
+    * `researcher-uncertainty` take both v1 (stored runs) and v2 (Spark after P11-REPAIR-10).
+    */
   val loaderTables: Vector[TableSchema] = Vector(
     loader(
       "researcher-metrics",
       "researcherId",
       windowed,
-      "researcher-metrics-v1",
+      SchemaVersions.ResearcherMetrics,
       "GetItem(researcherId, run#window): collaboration metrics of one researcher in one window",
       "Query(researcherId, begins_with run#): every window of one researcher"
     ),
@@ -293,56 +313,56 @@ object Tables {
       "researcher-resolution",
       "researcherId",
       "<runId>",
-      "researcher-resolution-v1",
+      SchemaVersions.ResearcherResolution,
       "GetItem(researcherId, run): resolution status, mentions and links of one researcher"
     ),
     loader(
       "researcher-uncertainty",
       "researcherId",
       windowed,
-      "researcher-uncertainty-v1",
+      SchemaVersions.ResearcherUncertainty,
       "GetItem(researcherId, run#window): uncertain-coauthor shares of one researcher"
     ),
     loader(
       "component-membership",
       "researcherId",
       windowed,
-      "component-membership-v1",
+      SchemaVersions.ComponentMembership,
       "GetItem(researcherId, run#window): the component of one researcher"
     ),
     loader(
       "community-membership",
       "researcherId",
       windowed,
-      "community-membership-v1",
+      SchemaVersions.CommunityMembership,
       "GetItem(researcherId, run#window): the community of one researcher"
     ),
     loader(
       "bridges",
       "researcherId",
       windowed,
-      "bridge-v1",
+      SchemaVersions.BridgeRecord,
       "GetItem(researcherId, run#window): bridge measures of one researcher"
     ),
     loader(
       "coreness",
       "researcherId",
       windowed,
-      "coreness-v1",
+      SchemaVersions.CorenessRecord,
       "GetItem(researcherId, run#window): coreness of one researcher"
     ),
     loader(
       "path-evidence",
       "pathId",
       "<runId>",
-      "path-evidence-v1",
+      SchemaVersions.PathEvidence,
       "GetItem(pathId, run): one bounded collaboration path with its hops"
     ),
     loader(
       "edge-support",
       "edgeId",
       "<runId>#<workId>",
-      "edge-support-v1",
+      SchemaVersions.EdgeSupportRecord,
       "Query(edgeId, begins_with run#): the supporting works of one COAUTHORED_WITH edge (the " +
         "representativeWorkIdsRef pointer edge-support/<edgeId>)"
     ),
@@ -350,7 +370,7 @@ object Tables {
       "affiliation-edges",
       "edgeId",
       "<runId>",
-      "affiliation-edge-v1",
+      SchemaVersions.AffiliationEdge,
       "GetItem(edgeId, run): the AFFILIATED_WITH edge record with its join basis (edgeId = the " +
         "Neptune AFFILIATED_WITH :ID)"
     ),
@@ -358,7 +378,7 @@ object Tables {
       "work-topic-links",
       "edgeId",
       "<runId>",
-      "work-topic-link-v1",
+      SchemaVersions.WorkTopicLink,
       "GetItem(edgeId, run): the HAS_TOPIC link record (edgeId = the Neptune HAS_TOPIC :ID, " +
         "StableIds.hasTopicEdgeId)"
     )

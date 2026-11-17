@@ -1,0 +1,145 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 2 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/entity-resolution/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.entityresolution.ClusterRejectedPairFlagSpec[0m started
+[91m==> X [0m[91morg.scholarchain.entityresolution.ClusterRejectedPairFlagSpec[0m.[91mA~B, B~C accepted and A~C rejected: all three LINKED links carry the rejected decision[0m [90m0.013s[0m munit.ComparisonFailException: modules/entity-resolution/src/test/scala/org/scholarchain/entityresolution/ClusterRejectedPairFlagSpec.scala:142
+141:      assertEquals(l.linkStatus, LinkStatus.LINKED)
+[7m142:      assertEquals(l.uncertainty, expected, s"link of ${v.id}")[0m
+143:      assert(!l.decisionIds.contains(ac), s"${v.id}: a rejected pair does not support the link")
+link of am-v1:2fb6afdfcc419cd07f20b0fb16100459
+[1m=> Obtained[0m
+Nil
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Vector([0m
+[91m-  LinkUncertainty([0m
+[91m-    reason = CLUSTER_CONTAINS_REJECTED_PAIR(),[0m
+[91m-    decisionIds = Vector([0m
+[91m-      "rd-v1:a58c1321b2db2616653626c6f17fb74a"[0m
+[91m-    )[0m
+[91m-  )[0m
+[91m-)[0m
+[92m+Nil[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.entityresolution.ClusterRejectedPairFlagSpec.$init$$$anonfun$2$$anonfun$1[0m[1m([0m[1mClusterRejectedPairFlagSpec.scala[0m:[1m142[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.entityresolution.ClusterRejectedPairFlagSpec.$init$$$anonfun$2[0m[1m([0m[1mClusterRejectedPairFlagSpec.scala[0m:[1m139[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.entityresolution.ClusterRejectedPairFlagSpec[0m.[91mthe serialized flagged link carries the uncertainty entry and reads back[0m [90m0.001s[0m munit.FailException: modules/entity-resolution/src/test/scala/org/scholarchain/entityresolution/ClusterRejectedPairFlagSpec.scala:172 {"linkId":"cl-v1:162a6c193cb3a1429d0f7c0ae47cc967","task":"RESEARCHER_IDENTITY","canonicalId":"orcid:0000-0002-1825-0097","memberId":"am-v1:2fb6afdfcc419cd07f20b0fb16100459","sourceQualifiedIds":["dblp:journals/x/a#1"],"exactIdentifiers":[{"kind":"ORCID","raw":"0000-0002-1825-0097","canonical":"0000-0002-1825-0097","version":null}],"decisionIds":["rd-v1:8b4c704954dd90e872afd642edc93b3c","rd-v1:a58c1321b2db2616653626c6f17fb74a","rd-v1:ae67071e232d006ff777c9e69a0f57e3"],"linkStatus":"LINKED","policyVersion":"researcher-identity-policy/2","provenance":{"schemaVersion":"canonical-link-v2","sourceDataset":"derived","sourceVersion":"sha256:p11-repair-07","sourceRecordId":"dblp:journals/x/a#1","inputPath":"synthetic.jsonl","ruleVersion":"researcher-identity-policy/2+features/1+id-rules/2+er-resolve/9+norm/1+name-keys-cjk/1","runId":"run-46032853531d5017a5a2aad2ba62bfd8","outputPath":"links/task=RESEARCHER_IDENTITY/canonical-links.jsonl","counters":{"canonicalBasisExternalId":1,"canonicalBasisWithheldCollision":0,"clusterSize":3},"textHash":null},"uncertainty":[]}
+171:      line
+[7m172:    )[0m
+173:    assertEquals(Contracts.read[CanonicalLink](line), Right(link(o, a)))
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.entityresolution.ClusterRejectedPairFlagSpec.$init$$$anonfun$3[0m[1m([0m[1mClusterRejectedPairFlagSpec.scala[0m:[1m172[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.entityresolution.ClusterRejectedPairFlagSpec[0m.[91mcounters: one flagged cluster, three flagged links, one rejected decision inside it[0m [90m0.001s[0m java.util.NoSuchElementException: key not found: clustersWithRejectedPair
+[90m    at [0m[90mscala.collection.MapOps.default[0m[90m([0m[90mMap.scala[0m:[90m289[0m[90m)[0m
+[90m    at [0m[90mscala.collection.MapOps.default$[0m[90m([0m[90mMap.scala[0m:[90m288[0m[90m)[0m
+[90m    at [0m[90mupickle.core.LinkedHashMap.default[0m[90m([0m[90mLinkedHashMap.scala[0m:[90m12[0m[90m)[0m
+[90m    at [0m[90mscala.collection.MapOps.apply[0m[90m([0m[90mMap.scala[0m:[90m176[0m[90m)[0m
+[90m    at [0m[90mscala.collection.MapOps.apply$[0m[90m([0m[90mMap.scala[0m:[90m175[0m[90m)[0m
+[90m    at [0m[90mupickle.core.LinkedHashMap.apply[0m[90m([0m[90mLinkedHashMap.scala[0m:[90m12[0m[90m)[0m
+[90m    at [0m[90mujson.Value$Selector$StringSelector.apply[0m[90m([0m[90mValue.scala[0m:[90m138[0m[90m)[0m
+[90m    at [0m[90mujson.Value.apply[0m[90m([0m[90mValue.scala[0m:[90m98[0m[90m)[0m
+[90m    at [0m[90mujson.Value.apply$[0m[90m([0m[90mValue.scala[0m:[90m9[0m[90m)[0m
+[90m    at [0m[90mujson.Obj.apply[0m[90m([0m[90mValue.scala[0m:[90m207[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.entityresolution.ClusterRejectedPairFlagSpec.flagCounters[0m[1m([0m[1mClusterRejectedPairFlagSpec.scala[0m:[1m84[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.entityresolution.ClusterRejectedPairFlagSpec.$init$$$anonfun$5[0m[1m([0m[1mClusterRejectedPairFlagSpec.scala[0m:[1m195[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.entityresolution.ClusterRejectedPairFlagSpec[0m.[91mdeterministic: a repeat and a reversed input order give byte-identical files[0m [90m0.023s[0m munit.FailException: modules/entity-resolution/src/test/scala/org/scholarchain/entityresolution/ClusterRejectedPairFlagSpec.scala:223 the compared runs carry a flag
+222:    triangle.files.foreach((p, text) => assertEquals(again.files(p), text, p))
+[7m223:    assert(triangle.links.exists(_.uncertainty.nonEmpty), "the compared runs carry a flag")[0m
+224:  }
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.entityresolution.ClusterRejectedPairFlagSpec.$init$$$anonfun$6[0m[1m([0m[1mClusterRejectedPairFlagSpec.scala[0m:[1m223[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.entityresolution.ClusterRejectedPairFlagSpec[0m.[91mtwo rejected pairs in one cluster: one entry, decision IDs distinct and ascending[0m [90m0.013s[0m munit.ComparisonFailException: modules/entity-resolution/src/test/scala/org/scholarchain/entityresolution/ClusterRejectedPairFlagSpec.scala:239
+238:    for (v <- Vector(a, b, c, c2))
+[7m239:      assertEquals(link(o, v).uncertainty, Vector(LinkUncertainty(Flag, ids)), v.id)[0m
+240:    assertEquals(flagCounters(o, R), (1L, 4L, 2L))
+am-v1:2fb6afdfcc419cd07f20b0fb16100459
+[1m=> Obtained[0m
+Nil
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Vector([0m
+[91m-  LinkUncertainty([0m
+[91m-    reason = CLUSTER_CONTAINS_REJECTED_PAIR(),[0m
+[91m-    decisionIds = Vector([0m
+[91m-      "rd-v1:7219552a1002744ec27230682e0fb43a",[0m
+[91m-      "rd-v1:a58c1321b2db2616653626c6f17fb74a"[0m
+[91m-    )[0m
+[91m-  )[0m
+[91m-)[0m
+[92m+Nil[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.entityresolution.ClusterRejectedPairFlagSpec.$init$$$anonfun$7$$anonfun$1[0m[1m([0m[1mClusterRejectedPairFlagSpec.scala[0m:[1m239[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.entityresolution.ClusterRejectedPairFlagSpec.$init$$$anonfun$7[0m[1m([0m[1mClusterRejectedPairFlagSpec.scala[0m:[1m238[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.entityresolution.ClusterRejectedPairFlagSpec[0m.[91mWORK: a WK-D2 rejection (not a cannot-link) inside a cluster is flagged too[0m [90m0.012s[0m munit.ComparisonFailException: modules/entity-resolution/src/test/scala/org/scholarchain/entityresolution/ClusterRejectedPairFlagSpec.scala:265
+264:      assertEquals(link(o, v).linkStatus, LinkStatus.LINKED)
+[7m265:      assertEquals(link(o, v).uncertainty, Vector(LinkUncertainty(Flag, Vector(ac.decisionId))))[0m
+266:    }
+values are not the same
+[1m=> Obtained[0m
+Nil
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Vector([0m
+[91m-  LinkUncertainty([0m
+[91m-    reason = CLUSTER_CONTAINS_REJECTED_PAIR(),[0m
+[91m-    decisionIds = Vector([0m
+[91m-      "rd-v1:e2f6b3f5b5f86fb0a7f08c3416a1a61b"[0m
+[91m-    )[0m
+[91m-  )[0m
+[91m-)[0m
+[92m+Nil[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.entityresolution.ClusterRejectedPairFlagSpec.$init$$$anonfun$8$$anonfun$6[0m[1m([0m[1mClusterRejectedPairFlagSpec.scala[0m:[1m265[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.entityresolution.ClusterRejectedPairFlagSpec.$init$$$anonfun$8[0m[1m([0m[1mClusterRejectedPairFlagSpec.scala[0m:[1m263[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.entityresolution.ClusterRejectedPairFlagSpec[0m.[91ma hard-rule rejection (RI-D2) is a cannot-link: no shared cluster, nothing flagged[0m [90m0.01s[0m java.util.NoSuchElementException: key not found: clustersWithRejectedPair
+[90m    at [0m[90mscala.collection.MapOps.default[0m[90m([0m[90mMap.scala[0m:[90m289[0m[90m)[0m
+[90m    at [0m[90mscala.collection.MapOps.default$[0m[90m([0m[90mMap.scala[0m:[90m288[0m[90m)[0m
+[90m    at [0m[90mupickle.core.LinkedHashMap.default[0m[90m([0m[90mLinkedHashMap.scala[0m:[90m12[0m[90m)[0m
+[90m    at [0m[90mscala.collection.MapOps.apply[0m[90m([0m[90mMap.scala[0m:[90m176[0m[90m)[0m
+[90m    at [0m[90mscala.collection.MapOps.apply$[0m[90m([0m[90mMap.scala[0m:[90m175[0m[90m)[0m
+[90m    at [0m[90mupickle.core.LinkedHashMap.apply[0m[90m([0m[90mLinkedHashMap.scala[0m:[90m12[0m[90m)[0m
+[90m    at [0m[90mujson.Value$Selector$StringSelector.apply[0m[90m([0m[90mValue.scala[0m:[90m138[0m[90m)[0m
+[90m    at [0m[90mujson.Value.apply[0m[90m([0m[90mValue.scala[0m:[90m98[0m[90m)[0m
+[90m    at [0m[90mujson.Value.apply$[0m[90m([0m[90mValue.scala[0m:[90m9[0m[90m)[0m
+[90m    at [0m[90mujson.Obj.apply[0m[90m([0m[90mValue.scala[0m:[90m207[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.entityresolution.ClusterRejectedPairFlagSpec.flagCounters[0m[1m([0m[1mClusterRejectedPairFlagSpec.scala[0m:[1m84[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.entityresolution.ClusterRejectedPairFlagSpec.$init$$$anonfun$9[0m[1m([0m[1mClusterRejectedPairFlagSpec.scala[0m:[1m282[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.entityresolution.ClusterRejectedPairFlagSpec[0m.[91mthe resolver code version is er-resolve/10 (link bytes changed: uncertainty)[0m [90m0.001s[0m munit.ComparisonFailException: modules/entity-resolution/src/test/scala/org/scholarchain/entityresolution/ClusterRejectedPairFlagSpec.scala:286
+285:  test("the resolver code version is er-resolve/10 (link bytes changed: uncertainty)") {
+[7m286:    assertEquals(Resolver.CodeVersion, "er-resolve/10")[0m
+287:  }
+values are not the same
+[1m=> Obtained[0m
+er-resolve/9
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-er-resolve/10[0m
+[92m+er-resolve/9[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.entityresolution.ClusterRejectedPairFlagSpec.$init$$$anonfun$10[0m[1m([0m[1mClusterRejectedPairFlagSpec.scala[0m:[1m286[0m[1m)[0m
+[32morg.scholarchain.entityresolution.ClusterRejectedPairFlagSpec[0m: finished [90m0.225s[0m
+Test run [36morg.scholarchain.entityresolution.ClusterRejectedPairFlagSpec[0m finished: [91m8 failed[0m, 0 ignored, 10 total [90m0.229s[0m
+Test run [36morg.scholarchain.entityresolution.GuardOptionBSpec[0m started
+[91m==> X [0m[91morg.scholarchain.entityresolution.GuardOptionBSpec[0m.[91mthe persisted knownLimits state the scope, the qualifying identifiers and no accuracy[0m [90m0.004s[0m munit.ComparisonFailException: modules/entity-resolution/src/test/scala/org/scholarchain/entityresolution/GuardOptionBSpec.scala:562
+561:    // link bytes (uncertainty CLUSTER_CONTAINS_REJECTED_PAIR, P11-R1-12): the code version is er-resolve/10
+[7m562:    assertEquals(Resolver.CodeVersion, "er-resolve/10")[0m
+563:  }
+values are not the same
+[1m=> Obtained[0m
+er-resolve/9
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-er-resolve/10[0m
+[92m+er-resolve/9[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.entityresolution.GuardOptionBSpec.$init$$$anonfun$26[0m[1m([0m[1mGuardOptionBSpec.scala[0m:[1m562[0m[1m)[0m
+[32morg.scholarchain.entityresolution.GuardOptionBSpec[0m: finished [90m0.154s[0m
+Test run [36morg.scholarchain.entityresolution.GuardOptionBSpec[0m finished: [91m1 failed[0m, 0 ignored, 44 total [90m0.154s[0m
+[error] Failed: Total 54, Failed 9, Errors 0, Passed 45
+[error] Failed tests:
+[error] 	org.scholarchain.entityresolution.GuardOptionBSpec
+[error] 	org.scholarchain.entityresolution.ClusterRejectedPairFlagSpec
+[error] (entityResolution / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 3 s, completed Nov 15, 2026, 9:27:06 PM

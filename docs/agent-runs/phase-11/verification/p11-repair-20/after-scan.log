@@ -1,0 +1,16 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] scalafmt: Formatting 1 Scala sources (/Users/ktran/Downloads/cs441/ScholarChain/modules/storage)...
+[info] scalafmt: Reformatted 1 Scala sources
+[success] Total time: 1 s, completed Nov 16, 2026, 10:04:41 AM
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/storage/target/scala-3.3.9/test-classes ...
+[info] done compiling
+P11-REPAIR-20 PROVENANCE test=late-load-failed-not-adopted source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 rule=storage-loader/8 output=in-memory fakes only counters=passes=COMPLETED submitsAccepted=3 reported=3 accepted=3
+Test run [36morg.scholarchain.storage.load.LateScanSpec[0m started
+[32morg.scholarchain.storage.load.LateScanSpec[0m: finished [90m0.621s[0m
+Test run [36morg.scholarchain.storage.load.LateScanSpec[0m finished: 0 failed, 0 ignored, 7 total [90m0.628s[0m
+[info] Passed: Total 7, Failed 0, Errors 0, Passed 7
+[success] Total time: 3 s, completed Nov 16, 2026, 10:04:44 AM

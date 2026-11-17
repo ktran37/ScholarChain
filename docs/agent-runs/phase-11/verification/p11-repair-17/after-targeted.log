@@ -1,0 +1,23 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 4 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/storage/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/storage/target/scala-3.3.9/test-classes ...
+[info] done compiling
+P11-REPAIR-17 PROVENANCE test=late-in-pass source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/7 output=in-memory fakes only counters=submitsAccepted=2 folders=2 maxSubmitsPerFolder=1 lateInFlight=0 unreportedAcceptedLoads=0 listings=4
+P11-REPAIR-17 PROVENANCE test=late-across-passes source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/7 output=in-memory fakes only counters=submitsAccepted=2 folders=2 maxSubmitsPerFolder=1 lateInFlight=0 unreportedAcceptedLoads=0 listings=12
+P11-REPAIR-17 PROVENANCE test=late-check-unavailable source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/7 output=in-memory fakes only counters=submitsAccepted=2 folders=2 maxSubmitsPerFolder=1 lateInFlight=0 unreportedAcceptedLoads=0 listings=4
+P11-REPAIR-17 PROVENANCE test=superseded-unknown-reconciled source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/7 output=in-memory fakes only counters=submitsAccepted=3 folders=3 maxSubmitsPerFolder=1 lateInFlight=0 unreportedAcceptedLoads=0 listings=2
+P11-REPAIR-17 PROVENANCE test=superseded-unknown-refused-then-reconciled source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/7 output=in-memory fakes only counters=submitsAccepted=3 folders=3 maxSubmitsPerFolder=1 lateInFlight=0 unreportedAcceptedLoads=1 listings=2
+Test run [36morg.scholarchain.storage.load.NeptuneLateAcceptanceSpec[0m started
+[32morg.scholarchain.storage.load.NeptuneLateAcceptanceSpec[0m: finished [90m1.744s[0m
+Test run [36morg.scholarchain.storage.load.NeptuneLateAcceptanceSpec[0m finished: 0 failed, 0 ignored, 6 total [90m1.75s[0m
+P11-REPAIR-06 15c-mirror: submits=2 folders=2 maxSubmitsPerFolder=1 loadIdsReported=2 unreportedAcceptedLoads=0
+Test run [36morg.scholarchain.storage.load.NeptuneSubmitOutcomeSpec[0m started
+[32morg.scholarchain.storage.load.NeptuneSubmitOutcomeSpec[0m: finished [90m1.323s[0m
+Test run [36morg.scholarchain.storage.load.NeptuneSubmitOutcomeSpec[0m finished: 0 failed, 0 ignored, 15 total [90m1.323s[0m
+[info] Passed: Total 21, Failed 0, Errors 0, Passed 21
+[success] Total time: 8 s, completed Nov 16, 2026, 8:50:30 AM
