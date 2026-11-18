@@ -28,7 +28,7 @@ sbt "entityResolution/runMain org.scholarchain.entityresolution.review.ReviewCli
 #      compared. For a directory OUTSIDE the repository the full resolved path is compared, so an outside
 #      ancestor named `review-queue` is refused too (a conservative over-refusal, pinned by a test). A path
 #      that cannot be resolved (a symbolic link loop, or more links than the limit of 40) is refused with
-#      exit 2 ("cannot resolve --out-dir") and nothing is written; evaluate reports the review-queue refusal
+#      exit 2 ("cannot resolve --out-dir") and nothing is written; evaluate-held-out reports the review-queue refusal
 #      with exit 1 and queue with exit 2, as before. The default regeneration (NO --out-dir) writes the
 #      working-tree queue (untracked in git at the time of the check) as before.
 #      Duplicates: an expansion work whose canonical DOI equals a non-synthetic DBLP, Crossref or OpenAlex
@@ -73,23 +73,59 @@ sbt "entityResolution/runMain org.scholarchain.entityresolution.review.ReviewCli
   --queue modules/entity-resolution/review-queue/review-queue.jsonl \
   --out-dir modules/entity-resolution/review-queue [--size 200]"
 
-# 6. Evaluate a resolver run against human labels (see "Evaluation" below)
-sbt "entityResolution/runMain org.scholarchain.entityresolution.review.ReviewCli evaluate \
-  --queue ... --labels <labels.csv> --split-manifest <split-manifest.json> \
-  --run-dir <resolution-output>/run-<runId> --out-dir <evaluation-dir> \
-  [--batch-manifest <batch-manifest.json>] [--allow-invalid-held-out]"
+# 6, 7. RETIRED (P13B-A3a, human decision D-C (b) in docs/agent-runs/phase-13b/human-gate-er-split-v7.md):
+#    `evaluate` and `candidate-recall` refuse EVERY split manifest outright (exit 1, nothing written, no flag
+#    parsed). A FROZEN entity-work-grouped-split/7 split is evaluated only by `evaluate-held-out` (step 10).
+#    /5 and /6 splits are history: their results stay in the committed Phase 5 reports and are not recomputed.
+#    The report code stays as a LIBRARY over a verified frozen /7 split only (see "Evaluation" below).
+#    `freeze-split` and `check-split` (/6) stay, to verify the Phase 5 history split.
 
-# 7. Candidate-generation recall against real Phase 4 match-candidates (see "Evaluation" below)
-sbt "entityResolution/runMain org.scholarchain.entityresolution.review.ReviewCli candidate-recall \
-  --queue ... --labels ... --split-manifest ... --works <works.jsonl> --match-candidates <mc.jsonl> --out-dir <dir> [--all-source-works <all-source-works.jsonl>] [--run-dir <resolution-output>/run-<runId>] [--allow-invalid-held-out]"
-# (--works is the WINNERS (selected-works) export; --all-source-works is the optional ALL-SOURCE stream, see "Evaluation")
+# 8. P13B-A1: stratified split /7, DRY RUN (manifest + Markdown report beside it; no metric). See "Split /7" below.
+#    P13B-A3c: every /7 command (8-10) anchors the repository root from the module's code location, which must lie
+#    under modules/entity-resolution/. Plain `sbt runMain` runs a COPY of the module jar under target/bg-jobs/ at
+#    the build root and is refused; "set ThisBuild / bgCopyClasspath := false" (a command-line setting, no build
+#    change) keeps the module jar in place. Measured 2026-11-17 (P13B-A3e) by check-split-v7 of the dry run of
+#    record with --approval-record, launched that way: the code location relative to the root is
+#    modules/entity-resolution/target/scala-3.3.9/scholarchain-entity-resolution_3-0.1.0-SNAPSHOT.jar (anchor
+#    production); NOT the classes directory, which only the forked test classpath uses. The jar name follows the
+#    Scala and project versions. check-split-v7 of a DRY_RUN given --approval-record prints this value before any
+#    freeze, then freeze line 4 verbatim (the same function).
+sbt "set ThisBuild / bgCopyClasspath := false" "entityResolution/runMain org.scholarchain.entityresolution.review.ReviewCli dry-run-split-v7 \
+  --queue <queue.jsonl> --labels <labels.csv> --rule2-labels <rule2-labels.csv> --out <dir>/<name>.json"
+sbt "set ThisBuild / bgCopyClasspath := false" "entityResolution/runMain org.scholarchain.entityresolution.review.ReviewCli check-split-v7 \
+  --queue ... --labels ... --rule2-labels ... --manifest <manifest.json> \
+  [--approval-record docs/agent-runs/phase-13b/human-gate-er-split-v7.md]"   # required for a FROZEN manifest;
+#    for a DRY_RUN it adds two lines: the record loaded (sha256), the anchor kind and the code location a freeze
+#    launched the same way records, then "code location <loc> relative to the repository root (anchor: <kind>)"
+# 9. Freeze (ONLY after the human approval record exists; not run on real data in P13B-A1 or P13B-A3a)
+#    Only the canonical record docs/agent-runs/phase-13b/human-gate-er-split-v7.md is accepted, resolved against
+#    the anchored repository root, and it must hold the line
+#    "APPROVED dry-run manifestSha256: <the dry-run manifestSha256>" (see "Approval record").
+sbt "set ThisBuild / bgCopyClasspath := false" "entityResolution/runMain org.scholarchain.entityresolution.review.ReviewCli freeze-split-v7 \
+  --queue ... --labels ... --rule2-labels ... --dry-run-manifest <dry-run.json> \
+  --approval-record docs/agent-runs/phase-13b/human-gate-er-split-v7.md --out <frozen.json>"
+# 10. Calibration firewall, label corrections, held-out evaluation (all refuse a DRY_RUN manifest, and all
+#     verify the frozen manifest IN FULL against the queue, the split's labels, the rule-2 labels and the record)
+sbt "set ThisBuild / bgCopyClasspath := false" "entityResolution/runMain org.scholarchain.entityresolution.review.ReviewCli calibration-inputs \
+  --queue ... --split-labels <labels the split was made from> --rule2-labels ... \
+  --approval-record docs/agent-runs/phase-13b/human-gate-er-split-v7.md --split-manifest <frozen.json> \
+  --labels <CALIBRATION-only labels.csv> --out <calibration-inputs.json>"
+sbt "set ThisBuild / bgCopyClasspath := false" "entityResolution/runMain org.scholarchain.entityresolution.review.ReviewCli apply-corrections \
+  --queue ... --rule2-labels ... --approval-record docs/agent-runs/phase-13b/human-gate-er-split-v7.md \
+  --labels <labels.csv> --corrections <label-corrections.csv> --split-manifest <frozen.json> --out <labels-vN.csv> \
+  [--split-labels <labels the split was made from; default --labels>] \
+  [--previous-provenance <labels-vN-1.provenance.json>]"
+sbt "set ThisBuild / bgCopyClasspath := false" "entityResolution/runMain org.scholarchain.entityresolution.review.ReviewCli evaluate-held-out \
+  --queue ... --labels <original labels> --rule2-labels ... --split-manifest <frozen.json> \
+  --approval-record docs/agent-runs/phase-13b/human-gate-er-split-v7.md --run-dir <run-dir> --out-dir <dir> \
+  [--corrected-labels <labels-vN.csv> --corrections-provenance <labels-vN.provenance.json>]"
 
 sbt entityResolution/test
 ```
 
 Each command accepts only its own flags (P5-WO-26): `queue` takes `--repo-root`, `--out-dir`, `--with-suggestions`, `--force-regenerate`; `validate-labels` takes `--queue`, `--labels`, `--batch-manifest`; `freeze-split` takes `--queue`, `--labels`, `--out`, `--batch-manifest`; `check-split` takes `--queue`, `--labels`, `--manifest`, `--batch-manifest`; `freeze-batch` takes `--queue`, `--out-dir`, `--size`, `--force-regenerate`. A flag that belongs to another command is a usage error (exit 2, nothing read or written). A repeated flag takes the LAST value in the `ReviewCli` commands (only `ResolveCli` refuses a repeated flag).
 
-Exit codes (P5-WO-26 states them per command; this table replaces the one-line summary, which contradicted itself on `evaluate`/`candidate-recall` versus the other commands). Rule: an INPUT path that cannot be read (missing, a directory, not UTF-8, an invalid path string) is always 2; a validation or binding rule that says no is 1 (3 for the explicit INVALID diagnostic); every command accepts only its own flags, and a flag that belongs to another command, an unknown flag, a flag without its value and a stray argument are 2 with nothing read or written.
+Exit codes (P5-WO-26 states them per command; this table replaces the one-line summary, which contradicted itself on `evaluate`/`candidate-recall` versus the other commands; P13B-A3a retired those two commands and with them exit code 3, the INVALID diagnostic). Rule: an INPUT path that cannot be read (missing, a directory, not UTF-8, an invalid path string) is always 2; a validation or binding rule that says no is 1; every command accepts only its own flags, and a flag that belongs to another command, an unknown flag, a flag without its value and a stray argument are 2 with nothing read or written.
 
 | Command | 0 | 1 (refusal) | 2 (usage or input error) | 3 |
 |---|---|---|---|---|
@@ -98,12 +134,11 @@ Exit codes (P5-WO-26 states them per command; this table replaces the one-line s
 | `freeze-split` | split written, or the same bytes already at `--out` | leakage found; a DIFFERENT frozen split already at `--out` | usage; unreadable input; label file with rejected rows; **no decisive label** (nothing written); batch manifest unreadable or binds another queue; I/O error while writing | - |
 | `check-split` | split verified | verification problems (hash, recomputed assignments, a recomputed descriptive field, leakage); the manifest reads but is not JSON, too deep or ill-typed; a supplied `--batch-manifest` is not the one the split records (or it records none) | usage; unreadable `--queue`, `--labels`, `--manifest` (a missing file is 2) or `--batch-manifest`; label file with rejected rows; batch manifest binds another queue | - |
 | `freeze-batch` | batch written (all-or-nothing) | a DIFFERENT frozen batch exists, or filled label files sit beside it | usage; unreadable or malformed `--queue`; `--size` invalid; I/O error while writing | - |
-| `evaluate` | valid report written | label, split, queue or run-manifest validation; queue, split manifest or run manifest malformed or too deeply nested; HELD_OUT binding invalid without `--allow-invalid-held-out`; `--out-dir` inside `review-queue`; unwritable output | usage; unreadable `--queue`, `--labels`, `--split-manifest`, `--run-dir` (not a directory, no `manifest.json`, over the 256 MiB cap) or `--batch-manifest`; invalid path string | INVALID diagnostic written |
-| `candidate-recall` | report written (VALID, or `UNBOUND` without `--run-dir`) | as `evaluate`, plus a `--run-dir` made from another queue; a malformed JSON line in `--works` or in `--all-source-works` (exit 1; the ordinary report file is not written; AUTHOR-REPORTED, owning test `CandidateRecallToolSpec`, "characterization: a malformed JSON line in --works or --all-source-works exits 1 and the report file is not written", which the author states also checks no other output file; not re-run in this pass) | as `evaluate` | INVALID diagnostic written |
-| `candidate-recall --all-source-works` (review fix B4, P5-WO-30) | report written with `lookupSource = allSource` | a winners record (`--works`) that is NOT in the all-source stream with the same workId and author mention IDs (REFUSED, nothing written); one record with two workIds or two author lists in the all-source stream (refused, as for `--works`) | as `candidate-recall`; an unreadable `--all-source-works` file is 2 | as `candidate-recall` |
+| `evaluate`, `candidate-recall` (RETIRED, P13B-A3a) | - | EVERY invocation: any split manifest (`/5`, `/6`, a `/7` DRY_RUN or FROZEN), any flags, including a usage error; nothing is written. Only a `--split-manifest` that is a regular file of at most 16 MiB (`EvaluateCli.RetiredManifestMaxBytes`, 16777216 bytes) is read, to choose the explanation; a directory, FIFO, device or larger file is never read (P13B-A3c, round 4 finding 8) | - | - |
+| `dry-run-split-v7`, `check-split-v7`, `freeze-split-v7`, `calibration-inputs`, `apply-corrections`, `evaluate-held-out` (P13B-A1) | written or verified | label, rule-2, split, firewall, correction or binding rule; EVERY problem with the approval record FILE that `--approval-record` names (missing file, unreadable, a directory, an empty value, not the canonical path, not approving: the record is the human gate, never an input error; P13B-A3c makes the documentation agree); a FROZEN `check-split-v7` without `--approval-record` (the flag is optional for that command; P13B-A3e); a root that cannot be anchored (P13B-A3c); a DRY_RUN where a frozen split is needed; a pre-/7 manifest for `evaluate-held-out`; an existing different (or, for `calibration-inputs` and `apply-corrections`, any existing) output file; output inside `review-queue`; a HELD_OUT binding that is not valid (`evaluate-held-out` has no diagnostic mode); a run made from another queue; a malformed or too deeply nested split manifest or run manifest | usage (unknown or valueless flag, a missing REQUIRED flag, including a missing `--approval-record` FLAG for `freeze-split-v7`, `calibration-inputs`, `apply-corrections` and `evaluate-held-out` (P13B-A3e, review round 5b finding 5: the flag is exit 2, the file exit 1); `--allow-invalid-held-out` is unknown); an empty `--run-dir` (refused before any directory walk; P13B-A3c) or an empty `--out-dir` of `evaluate-held-out` (it would name the working directory; P13B-A3e, review round 5b finding 4); unreadable input other than the approval record (including a queue it cannot parse, `--run-dir` not a directory or without `manifest.json`); unresolvable output path | - |
 | `ResolveCli` (resolve) | run written (or the identical run directory already exists) | processing error (policy, contract or invariant failure; an existing run directory with different content) | usage (every flag conflict listed under "Resolve CLI flags"); unreadable input file; invalid path string | - |
 
-Note on output failures: an I/O error while WRITING is 2 in the `ReviewCli` commands (`queue`, `freeze-split`, `freeze-batch`: the caught `IOException`) and 1 in `evaluate` and `candidate-recall` (unwritable output); both are kept as they were (the finding asked for one consistent INPUT rule, and tests pin the evaluate code).
+Note on output failures: an I/O error while WRITING is 2 in the `ReviewCli` commands (`queue`, `freeze-split`, `freeze-batch`: the caught `IOException`) and in the /7 commands; the retired `evaluate` and `candidate-recall` wrote with 1 (history).
 
 Changes of an exit code in P5-WO-26 (every one): `check-split` with a missing or unreadable `--manifest` 1 -> 2; a flag of another command (for example `freeze-split --manifest m`, which used to exit 0 and write `./split-manifest.json`; `--with-suggestions` or `--force-regenerate` on a command that does not use them) 0/1 -> 2; `freeze-split` over a label file with no decisive label 0 -> 2; `check-split --batch-manifest` for a split that records another batch (or none) 0 -> 1; `candidate-recall --run-dir` of a run made from another queue 0 -> 1; `evaluate`/`candidate-recall` with an invalid `--out-dir` string uncaught exception -> 2; `evaluate` with an unrelated unreadable file in the run directory 2 -> 0 (only the needed files are read); `evaluate` with a symbolic link where a needed run file belongs 0 -> 2 (not followed); `evaluate` with a deeply nested queue, split manifest or run manifest StackOverflowError -> 1; `queue`/`freeze-batch` over a label file with only `reviewer` or `reviewedAt` filled 0 -> 1; `ResolveCli` with a duplicated flag, `--queue` plus `--phase4-*`, `--phase4-pair-candidates` alone, or `--phase4-include-coauthor-pairs` without works and candidates 0/1 -> 2; a queue line with an Int-overflowing coauthor prefix uncaught `NumberFormatException` (no manifest) -> 0 with the line read. Reviewer names such as `Open AI` or `G P T` are now rejected rows (`validate-labels` 1 instead of 0). The codes of every other refusal are unchanged.
 
@@ -364,6 +399,249 @@ The batch only selects what to label. A frozen batch file is never overwritten b
 split and not a label; the human decides expansion. Files: `batch-manifest.json`, `batch-labeling-sheet.csv`,
 `batch-labels-template.csv`.
 
+### Split /7: `entity-work-grouped-split/7`, stratified, DRY RUN first (P13B-A1)
+
+Phase 13b decisions 3-7 and the professor's conditions 3 and 4
+(`docs/agent-runs/phase-13b/human-gate-professor-approval-2026-11-17.md`). Implementation
+`review/StratifiedSplit.scala` (design summary also in the `SplitDesign` scaladoc, "Version 7"); commands
+`review/SplitV7Cli.scala`. `/6` stays readable and verifiable unchanged (`freeze-split`, `check-split`,
+`SplitDesign.verify`); the Phase 5 split is history.
+
+- **Seed** `scholarchain-er-split-seed/v2`. **Strata** task x label x source: source `rule-2` when the pairId is in the
+  rule-2 label file (`--rule2-labels`, its sha256 is in the manifest; every rule-2 pairId must be in `--labels` with the
+  same label, else exit 1), otherwise `200-batch`. A MATCH of either source joins its task's MATCH stratum (source
+  `all-sources`; the single rule-2 work MATCH joins the work MATCH stratum). NON_MATCH and UNSURE keep the source apart.
+- **Targets** per stratum: round half up of 40 %, `(80n + 100) / 200` in integers (no tie can occur at 40 %).
+  Acceptance: achieved = target or differs by at most 1; the manifest gives target, achieved and difference per stratum.
+- **Components** over the whole queue (as in /5-/6). Every component stays whole except the DIVIDED one: the component
+  with the most labelled pairs (ties: smallest key). Units: a whole component, or one labelled pair of the divided one.
+- **"Minimising" is a stated heuristic, not an exact optimum.** Cost, lexicographic: (1) per-stratum deviation,
+  (2) number of group keys (entity or work) carried by at least one CALIBRATION and one HELD_OUT labelled pair,
+  (3) number of HELD_OUT pairs carrying such a key. For each of 8 restarts r: a greedy start (units in
+  `SHA-256(seed NUL "order" NUL r NUL unitId)` order, ties by unitId; a unit goes HELD_OUT while every stratum it holds
+  stays at or below its target), then 200,000 steps of simulated annealing (`java.util.Random` seeded by the first 8
+  bytes of `SHA-256(seed NUL "anneal" NUL r)`, `StrictMath`) whose moves keep every per-stratum HELD_OUT count fixed:
+  a same-stratum swap inside the divided component, or (probability 0.1) a whole-component flip compensated by
+  divided-component pairs of the same strata. Annealing scalar `S x W + L` (W = labelled pairs + 1), temperature
+  2 W -> 0.05 W geometric. The best state per restart is kept; the best restart wins by (deviation, S, L, r). Same inputs
+  and seed give byte-identical output.
+- **Leakage under /7.** `StratifiedSplit.leakage` refuses: a pair assigned twice, a component key that is not the
+  queue's, a NON-divided component in both splits, a key shared outside the divided component, a duplicate or
+  swapped-orientation pair in both splits (also inside the divided component). The manifest lists EVERY shared group key
+  (`sharedGroupKeys`: key, kind entity/work, CALIBRATION and HELD_OUT labelled pairs carrying it); `verify` requires the
+  listed set to equal the set recomputed from the recorded assignments, regenerates every field from the inputs, and
+  runs the leakage check.
+- **Leak-free subset**: HELD_OUT pairs none of whose group keys appears on a CALIBRATION pair; size per stratum and per
+  task, the pairId list, and a `leakFree` flag on every assignment.
+- **Status.** `DRY_RUN` (from `dry-run-split-v7`) or `FROZEN` (only from `freeze-split-v7`; see "Approval record"
+  below). The frozen manifest records `freeze.approvalRecordPath` (always the canonical path),
+  `freeze.approvalRecordSha256`, `freeze.dryRunManifestSha256` (sha256 of the dry-run FILE bytes),
+  `freeze.approvedManifestSha256` (the dry-run `manifestSha256` the record approves),
+  `freeze.repositoryRootAnchor` (`production` or `TEST-ONLY temporary root`; P13B-A3a) and (P13B-A3c, human decision
+  H2) `freeze.codeLocationRelativeToRoot`, the module's compiled-code location relative to the anchored root (under
+  `sbt -batch "set ThisBuild / bgCopyClasspath := false" "entityResolution/runMain ..."`, measured 2026-11-17 in
+  P13B-A3e: `modules/entity-resolution/target/scala-3.3.9/scholarchain-entity-resolution_3-0.1.0-SNAPSHOT.jar`; the
+  forked test classpath gives `modules/entity-resolution/target/scala-3.3.9/classes`; for a TEST-ONLY root the fixed text
+  `none (TEST-ONLY temporary root: the code does not lie under it)`). No absolute path is recorded: the P13B-A3a field
+  `freeze.repositoryRoot` (the absolute real path) is removed, and a manifest that still carries it does not verify.
+  Every held-out metric command refuses a
+  DRY_RUN with a message naming the missing record: `evaluate-held-out`, `calibration-inputs`, `apply-corrections`,
+  and the retired `evaluate` and `candidate-recall` (`EvaluationTool.retiredCommandRefusal`; they refuse EVERY manifest
+  and name `evaluate-held-out`).
+
+#### Approval record (P13B-A1 repair, review finding 1; P13B-A3a, review round 2 findings 2 and 3)
+
+`freeze-split-v7`, `check-split-v7` of a FROZEN manifest, `evaluate-held-out`, `calibration-inputs` and
+`apply-corrections` accept ONLY the canonical record `docs/agent-runs/phase-13b/human-gate-er-split-v7.md`
+(`StratifiedSplit.ApprovalRecord.load`). `--approval-record` is resolved against the ANCHORED repository root (an
+absolute path, or a path relative to that root), normalized, and its root-relative form must equal that path exactly
+(case included). It is refused when any component below the root is a symbolic link, when it is not a regular file, or
+when it has more than one hard link. A file with the right NAME anywhere else (for example under
+`modules/entity-resolution/target/`, inside this agent's territory) is refused. The guard protects
+`docs/agent-runs/**/human-gate*.md` against agent writes (`EVIDENCE_RE`), so the path check is what makes the record
+human-written; the guard's limits (Bash writes, non-normalized paths, the human override) are in `docs/agents.md`,
+Known gaps.
+
+- **Anchored root (P13B-A3a, round 2 finding 2).** The production root (`StratifiedSplit.ApprovalRoot.production`) is
+  derived from the CODE SOURCE LOCATION of this module (its compiled classes or jar), never from the working directory
+  or a flag: the first ancestor holding `build.sbt` must also hold `.git` (a directory or a worktree file),
+  `CLAUDE.md` and `docs/agents.md`, else it is refused (a directory holding only `build.sbt` and a same-named record is
+  not a root), and the working directory must lie inside it. The only other root is a TEST-ONLY one
+  (`ApprovalRoot.forTests`, reached only through `SplitV7Cli.runForTests`, which no command line reaches): a directory
+  under `java.io.tmpdir`, never the repository or a directory inside it. The anchor kind and the code location relative
+  to the root are recorded in `freeze` and in the held-out report `inputs` (`repositoryRootAnchor`,
+  `codeLocationRelativeToRoot`; P13B-A3c, human decision H2: no absolute path). Verify requires the recorded anchor
+  kind to equal the kind of the root the record was loaded from (a manifest frozen against a TEST-ONLY root never
+  verifies in production); the recorded code location must be relative (no leading `/`, no `..`) and, for a
+  production freeze, lie under `modules/entity-resolution/`; it is for audit and is not compared with the verifying
+  checkout's, so another checkout or build layout of the same commit still verifies.
+- **Shadow root (P13B-A3c, round 4 finding 2).** Production REFUSES an anchored root whose code location relative to
+  it is not under `modules/entity-resolution/` (`ApprovalRoot.productionAnchorOf`; option "refuse", not "outermost
+  marked ancestor"). Marker files (`build.sbt`, `.git`, `CLAUDE.md`, `docs/agents.md`) written into, for example,
+  `modules/entity-resolution/target/` make that directory the FIRST ancestor holding `build.sbt`; the code location
+  relative to it then does not start with `modules/entity-resolution/` (for example `scala-3.3.9/<module jar>` under
+  `runMain`, or `scala-3.3.9/classes` on the test classpath), and the root is refused, so no record is resolved against
+  it. sbt's background-job copy (plain `sbt runMain`: the module jar under `target/bg-jobs/sbt_<id>/...` at the build
+  root) is refused the same way, with a message naming the fix: run the /7 commands as
+  `sbt -batch "set ThisBuild / bgCopyClasspath := false" "entityResolution/runMain ..."` (`ApprovalRoot.BgCopyOff`).
+- **What the prefix rule does NOT close (P13B-A3e, review round 5b finding 2; by code reading, not run).** The prefix
+  rule refuses the simple shadow root above and the bg-jobs copy. It does NOT refuse a constructed shadow root with a
+  relocated target: marker files and a fake record written under a directory D (for example
+  `modules/entity-resolution/target/shadow/`, through Bash), with the module code placed at
+  `D/modules/entity-resolution/target/scala-3.3.9/...` (an sbt `target` setting, or a copied jar run with `java -cp`)
+  and the JVM started inside D. D is then the first ancestor holding `build.sbt`, the relative code location is the
+  same as from the real root, and a freeze or `evaluate-held-out` would run against the fake record. Because no
+  absolute path is recorded (H2), no recorded field tells such a freeze from a real one. The residual rests on
+  `freeze.approvalRecordSha256` (a fake record has another sha256 unless it is byte-identical to the human's record,
+  and then the freeze is equivalent to a real one) and on `check-split-v7 --approval-record` run from the real root,
+  which refuses a manifest whose recorded record sha256 is not the real record's. The human decides whether to accept
+  this residual.
+- **One root per command (P13B-A3c, round 4 finding 3).** The same anchored root is used for every root-relative path
+  of a /7 command: the recorded input and output paths, the review-queue output check (only the components below the
+  anchored root are compared) and the relative paths of a provenance chain. The working directory is not used (in
+  production it must lie inside the root). A command that needs the root and cannot anchor it is refused (exit 1);
+  `check-split-v7` without `--approval-record` needs no root.
+- **No absolute path on success (P13B-A3c, human decision H2).** The success lines of `dry-run-split-v7`,
+  `freeze-split-v7`, `check-split-v7`, `calibration-inputs`, `apply-corrections` and `evaluate-held-out` print paths
+  in their recorded (root-relative) form; `freeze-split-v7` line 4 reads
+  `code location <codeLocationRelativeToRoot> relative to the repository root (anchor: <kind>)`, and `check-split-v7`
+  of a DRY_RUN given `--approval-record` prints the same line (the same function) as its last line, before any
+  freeze (P13B-A3e, review round 5b finding 1). A path the user gives
+  outside the root is echoed as given. Refusal messages about the root or the record no longer print the root path.
+- **Fixed approval line (P13B-A3a, round 2 finding 3).** The record approves a dry run only through a line that is
+  exactly `APPROVED dry-run manifestSha256: <64 lower-case hex>` (trailing whitespace, including a CR, allowed; no
+  leading whitespace, one space after the colon). The hash elsewhere in the text (prose, a quotation, an indented or
+  quoted line) is not an approval; a line that starts with `APPROVED dry-run manifestSha256:` but is not in that exact
+  form, or names another hash, refuses the record (`StratifiedSplit.approvalProblem`). The human's record has this line
+  at its line 5 for `aa49b8fdae929d5966294fba25bcd2ca08ed7ed32512c71691d791e1efa19872`.
+- **Freeze** requires that line for the dry run it approves, and the dry-run file bytes to equal the rendered
+  regenerated dry run (review finding 5: a reformatted file with equal fields would freeze and then never verify). It
+  then verifies the frozen manifest it is about to write.
+- **Verify (FROZEN)** requires the record (none given: refused), re-checks the canonical path of the given record and of
+  `freeze.approvalRecordPath`, the record's CURRENT sha256 against `freeze.approvalRecordSha256` (a record edited after
+  the freeze is refused), the approval line inside it, `freeze.dryRunManifestSha256` against the regenerated dry-run
+  file, `freeze.approvedManifestSha256` against the regenerated `manifestSha256`, `freeze.repositoryRootAnchor`
+  against the root, and the form of `freeze.codeLocationRelativeToRoot` (above). A forged FROZEN manifest (status edited, a `freeze` object added, rehashed) therefore needs the
+  canonical, human-written record to approve the dry run.
+- A FROZEN manifest becomes a `StratifiedSplit.VerifiedSplit` only through `verifiedFrozen` (full `verify`). The
+  calibration firewall, `apply-corrections` and `evaluate-held-out` take that type (review finding 3), so a manifest that
+  merely hashes to itself (for example HELD_OUT rows flipped to CALIBRATION and rehashed) is refused by all of them.
+- **Paths** in the manifest are relative to the anchored root when the file is inside it (P13B-A3c: the anchored
+  root, not the working directory; in production the two are the same directory, so the dry run of record is
+  byte-identical); the output path is not recorded, so the same command into another directory gives the same bytes.
+- **Trade-off** (also in every dry-run report): the giant component holds most labelled pairs and every identity hard
+  negative, so no whole-component split can be stratified; dividing it lets the listed entities and works appear on both
+  sides; held-out metrics are reported on all HELD_OUT pairs and on the leak-free subset.
+
+#### Firewall (decision 5)
+
+The frozen /7 manifest is the only input that names HELD_OUT pairs. Inventory of module paths that read a split
+(corrected in the P13B-A1 repair, review finding 2):
+
+- **`/6` and earlier are HISTORY, superseded by `/7`, and their CALIBRATION partition is NOT a firewall under `/7`.**
+  Measured 2026-11-17 on split assignments only (no label, prediction or metric read; `jq` over
+  `docs/agent-runs/phase-05/verification/rule2-evaluation/split-manifest-283.json`, sha256 `b532ff17…cf58d`, and the dry
+  run of record `docs/agent-runs/phase-13b/verification/split-manifest-v7-dry-run.json`, sha256 `2b2549bc…b7a4fa`):
+  92 of the 114 `/7` HELD_OUT pairs are `/6` CALIBRATION pairs and the other 22 are `/6` HELD_OUT pairs (/6: 260
+  CALIBRATION, 23 HELD_OUT). Therefore (P13B-A3a, human decision D-C (b)) `evaluate` and `candidate-recall` are
+  RETIRED: they refuse every split manifest outright, `/5`, `/6` and `/7` alike (exit 1, nothing written, the message
+  names `evaluate-held-out` and says that `/5`-`/6` results stay in the committed Phase 5 reports). No command in this
+  module evaluates a `/6` (or earlier) split any more; `freeze-split` and `check-split` still verify it. The
+  CALIBRATION sections and sensitivity tables of the Phase 5 evaluation reports already cover most `/7` HELD_OUT pairs
+  and must not inform any threshold or prompt decision; the Phase 5 HELD_OUT per-pair listings cover 22 `/7` HELD_OUT
+  pairs and are held-out results, not tuning inputs either.
+- The report code of the retired commands is a LIBRARY (`er-evaluation/7`, `er-candidate-recall/7`):
+  `EvaluationTool.prepare` and `prepareLabelsOnly` take only a `StratifiedSplit.VerifiedSplit`, so no `/6` manifest can
+  reach them; `EvaluationTool.evaluate` and `CandidateRecallTool.report` report the HELD_OUT partition only: no
+  CALIBRATION metric section, no threshold-sensitivity table (`calibrationThresholdSensitivity` is a `withheld` marker),
+  no prediction line, score or error listing of a CALIBRATION pair (`calibrationWithheld`). One exception, by design and
+  without any score or outcome: with a supplied batch manifest, `batchBinding.outsideBatchPairIds` lists the labelled
+  pair IDs outside the batch (capped at 100) from EITHER partition; a `/7` manifest records no batch, so such a report is
+  always INVALID. `BatchBinding.problems` also marks INVALID a supplied batch whose sha256 is not the
+  `batchManifestSha256` the split records (P13B-A3c, test-engineer A3b RISK 4; reachable only from Scala code that
+  builds `Inputs` by hand, the same exact comparison as `suppliedBatchManifestMatches`). No command calls the library
+  today.
+- `EvaluationTool.CalibrationLabels.from`, `sensitivityScored` and `sensitivity` remain library functions; NO command
+  uses them. `sensitivityScored` is THE input rule of any threshold-sensitivity table (restated in P13B-A3a, round 2
+  finding 5): only CALIBRATION pairs whose ORIGINATING path is PROBABILISTIC, not CONFLICT, with a score, and NOT a
+  guarded in-band cross-script decision (`GUARD_<class>` reason code) are re-thresholded. `requirePartition` words the
+  HELD_OUT refusal without naming any flag value (round 3 finding 3).
+- `PolicyLoader` (`policy/Policy.scala`): a CALIBRATED policy must record `calibration.partition = CALIBRATION`;
+  `PolicyBinding` refuses a CALIBRATED policy bound to another split (it cannot detect thresholds read off a `/6` table
+  and then recorded against `/7`; the withheld tables close that path in this module).
+- No calibration, threshold-selection, prompt or recheck COMMAND exists (every policy is UNCALIBRATED). Any future one
+  must take its pairs from `CalibrationInputs.require` / `requirePairs` (`review/CalibrationInputs.scala`), which take a
+  `StratifiedSplit.VerifiedSplit` (a FROZEN /7 manifest that passed the FULL verification, see "Approval record"), and
+  refuse the whole input when one pair is HELD_OUT (or unknown), original or corrected file alike.
+  `calibration-inputs` is its command (exit 1, message, nothing written on refusal); it needs `--split-labels` (the
+  label file the split was made from, read only to verify the split; nothing from it is written), `--rule2-labels`,
+  `--queue` and `--approval-record`, besides the CALIBRATION-only `--labels`.
+
+#### Label corrections (decision 6, condition 4)
+
+Log `label-corrections.csv`, header exactly `pairId,oldLabel,newLabel,justification,evidence,date,reviewer,split`,
+human-written under `docs/agent-runs/<phase>/`. `apply-corrections` checks every row (pairId in the label file and once
+in the log; oldLabel = current label; newLabel a label and different; justification non-empty; date `YYYY-MM-DD`, not in
+the future; reviewer passes the validator's reviewer rule; split = the pair's split in the FROZEN manifest) and writes a
+NEW `<out>.csv` plus `<out>.provenance.json` (input labels, log and split manifest sha256, `originalLabelsSha256`, output
+sha256, rows applied, per-split counts, every change). It never writes over an input or any existing file. HELD_OUT
+rule (TEXT RULE ONLY; it cannot prove independence, the human reviewer is the authority): evidence non-empty, and
+justification + evidence lower-cased must not contain `predict`, `model`, `resolver`, `score`, `llm`, `adjudicat`,
+`classifier`, `threshold`, `assistant`, `suggest`, `agent`, nor (review finding 7) a model or product name: the
+families of `LabelFile.ModelFamilies` minus its generic tool and test words (which as substrings would refuse ordinary
+text: `bot` in `both`, `script` in `manuscript`), that is `anthropic`, `chatgpt`, `claude`, `copilot`, `deepseek`,
+`gemini`, `gpt`, `grok`, `haiku`, `llama`, `mistral`, `openai`, `opus`, `qwen`, `sonnet`, plus `bedrock`, `titan`,
+`voyage`, and the words `embedding`, `similarity`, `confidence` (`LabelCorrections.PredictionWords`). A person's name
+that contains one of these (for example a cited author named Claude) is refused too; rephrase the row. A correction
+never moves a pair between splits (assignments are keyed by pairId). `apply-corrections` needs `--queue`,
+`--rule2-labels` and `--approval-record` and verifies the frozen split in FULL before it trusts a pair's split (review
+finding 3); `--split-labels` (default `--labels`) names the label file the split was made from.
+
+Binding (review finding 4: REPLAYED, not trusted). `--labels` must be the split's labels (`labelsSha256`), or the
+REPLAYED output of `--previous-provenance`. `evaluate-held-out --corrected-labels F --corrections-provenance P` replays
+the chain: for `P` and every `previousProvenance` it names (path and sha256), back to the original label file of the
+frozen manifest, it reads the correction log (`corrections.path`, which must still have `corrections.sha256`), checks
+`splitManifest.sha256` (the frozen manifest file), `originalLabelsSha256` and `inputLabels.sha256` (the replayed input),
+validates the log again with `LabelCorrections.validate` against the VERIFIED frozen split (independence rule, split,
+oldLabel), applies it again and requires the recorded `output.sha256`; the final replayed text must equal `F` byte for
+byte. A hand-edited labels file with a hand-written provenance carrying matching hashes is refused. Relative paths in a
+provenance file are relative to the anchored repository root (new files record root-relative paths when inside it;
+P13B-A3c: replay resolves them against the same anchored root, never the working directory). The chain is capped at 64 links. The report records `correctionsReplayed = true` and shows before and after.
+
+#### Held-out report (decision 7, condition 3)
+
+`review/HeldOutReport.scala`, written by `evaluate-held-out` as `held-out-evaluation-report.json` and `.md`: per task and
+partition the confusion (TP, FP, TN, FN, UNRESOLVED and CONFLICT per gold label, no-decision counts), precision, recall,
+end-to-end recall (numerators, denominators, Wilson 95 % intervals) and F1 (no interval: not a proportion); the same
+for the leak-free HELD_OUT subset; a before-and-after section when corrections are supplied; a fixed limitations
+paragraph filled with the n of every cell; and a line labelling Phase 5 results as from the old /6 split (23 HELD_OUT
+pairs). The limitations paragraph (review finding 6) derives its reviewer statement from the label rows (the number of
+distinct reviewer values and the count per adjudication status; no name is printed), says that pairs are clustered
+(they share entities, works and whole-queue components), so the Wilson intervals, which assume independent trials, are
+optimistic, and gives the "one pair moves up to X points" figure for the smallest positive precision or recall
+denominator over the HELD_OUT AND the leak-free HELD_OUT cells, naming that cell. Wilson, z = 1.959963984540054: centre = (p + z^2/2n)/(1 + z^2/n), half = z/(1 + z^2/n) sqrt(p(1-p)/n + z^2/4n^2),
+clamped to [0, 1], null for n = 0. Reused: `eval.Confusion`, `eval.StratumMetrics`, `EvaluationTool.loadRun`,
+`PolicyBinding`, the exclusion of UNSURE and DISPUTED labels. New: Wilson, leak-free cells, before/after,
+limitations, history line, Markdown. Tested only on TEST-ONLY rows and TEST-ONLY synthetic labels. The report
+`inputs` record the approval record path and sha256, `repositoryRootAnchor` (P13B-A3a) and
+`codeLocationRelativeToRoot` (P13B-A3c, human decision H2; the absolute `repositoryRoot` is removed).
+
+Ambiguous joins (`er-held-out-report/2`, `held-out-report-v2`; P13B-A3c, review round 4 finding 4). A labelled pair
+is scored only from EXACTLY ONE run decision of its task (joined by `provenance.sourceRecordId`). A pair with more than
+one decision (`multipleDecisions`) or with one decision of another task (`wrongTaskDecision`) is an ambiguous join: it
+is never scored, it is counted in its cell under `ambiguousJoin` (`MATCH`, `NON_MATCH`, and per kind) and NOT under
+`noDecision`, and `recallEndToEnd` counts an ambiguous MATCH as a miss (denominator: MATCH with a decision + MATCH with
+no decision + MATCH with an ambiguous join). The report section `ambiguousJoins` gives the counts per partition and
+task and lists the HELD_OUT pairs (pairId, task, kind; CALIBRATION pairs are counted, never listed); the Markdown has an
+"Ambiguous join" column and an "Ambiguous joins" section; `evaluate-held-out` prints
+`HELD_OUT ambiguous joins: N (multipleDecisions M, wrongTaskDecision W); never scored, listed in the report`. It does
+not invalidate the report. `/1` (P13B-A1) folded such pairs silently into `noDecision`; it was never produced on real
+data.
+`evaluate-held-out` validates the labels before it loads the record (so the production reviewer check refuses
+TEST-ONLY labels first). It has no diagnostic mode and no batch-manifest or threshold-sensitivity option; the rules
+of the retired `evaluate` that it does not carry (by-path breakdown, guard breakout, candidate-generation coverage,
+error listings, predictions file, label counts, INVALID marking) are proved on the library (`EvaluationTool.evaluate`).
+
 ### Split design `entity-work-grouped-split/6`
 
 P5-WO-42 (split version /5 -> /6, metadata and provenance ONLY). The manifest adds the field
@@ -583,7 +861,7 @@ relative `--out-dir` is relative to the process working directory, its default i
 | policies | `policy/researcher-identity-policy-2.json`, `policy/work-policy-2.json` (resources; policy versions `researcher-identity-policy/2`, `work-policy/2`: the policy JSON names `id-rules/2`); version + sha256 of the file bytes are recorded in every manifest; P5-WO-26 leaves both files byte-identical (not checked here against a committed baseline: `modules/entity-resolution/` is untracked in git except two 0-byte `.gitkeep` placeholders, so no committed baseline exists) |
 | resolver / clustering | `er-resolve/10` (P11-REPAIR-07, finding P11-R1-12, human decision "Flag it": LINKED links of a cluster that contains a REJECTED pair carry the uncertainty `CLUSTER_CONTAINS_REJECTED_PAIR`; clustering and decision outcomes are unchanged, link bytes and manifest counters differ, so run IDs and `ruleVersion` differ from `er-resolve/9` runs; see "Cluster rejected-pair flag"). Earlier text: `er-resolve/9` (round 15 human decision 1: two distinct author positions of one source record that share an identifier are a CONFLICT for review, not ACCEPTED; a run made with `er-resolve/8` decides those pairs differently, so its decisions carry the old `ruleVersion`). The run manifest is `resolution-manifest-v2` (round 15 decision 4); see "Round 15 decisions". Earlier text: `er-resolve/8` (P5-WO-26: see "Round 12 changes"; the text that follows describes `er-resolve/7`, round 15) (round 15: H3 option b, see "Round 15 changes"; `er-resolve/6` was bumped from `er-resolve/5` in P5-WO-09 round 11: no cross-script pair that no identifier or rule decided is sent to the LLM stage, also not inside the unresolved band; new counters `crossScriptInBand`, `crossScriptInBandSkippedLlm`; the manifest policy entries carry `calibration`; see "Round 11 changes"; `er-resolve/5` was bumped from `er-resolve/4` in P5-WO-09 round 10: guarded pairs skip the LLM stage, the audit shadow applies the guard, script sets are computed on the cleaned name, initials count code points, new guard counters and a reworded manifest limit, see "Cross-script guard scope" below; `er-resolve/4` was bumped from `er-resolve/3` for the all-scripts cross-script guard; `er-resolve/3` was bumped from `er-resolve/2` for id-rules/2 DOI handling and the RI-D2 script restriction; `er-resolve/2` was bumped from `er-resolve/1`: hard cannot-links, preprint DOI exception, LLM merge priority, kept path of chain conflicts, canonical-id basis; run IDs differ from `er-resolve/1` runs) |
 | Phase 4 intake | `phase4-intake/2` (P5-WO-26: every invalid record names its `file`; a `pair-candidates` line is unattributed unless the coauthor pairs are included; identical duplicate work lines are one record; was `phase4-intake/1`) |
-| labeling batch / evaluation | `labeling-batch/1`, `er-evaluation/5`, `er-candidate-recall/5` and `entity-work-grouped-split/6` (the current identifiers; `/6` is `SplitDesign.Version`). Earlier identifiers and the changes made with each are in "Version bumps" and the round sections; they are not repeated here |
+| labeling batch / evaluation | `labeling-batch/1`, `er-evaluation/7`, `er-candidate-recall/7` (P13B-A3a: the commands are retired and refuse every split manifest; the libraries take a verified frozen /7 split and report HELD_OUT only, see the superseding note in "Evaluation"; `/6` was the P13B-A1 repair) and `entity-work-grouped-split/6` (the current `freeze-split` design; `/6` is `SplitDesign.Version`). The stratified `entity-work-grouped-split/7` (`StratifiedSplit.Version`) has `calibration-inputs/2`, `label-corrections/2` and `er-held-out-report/2` (P13B-A3c: ambiguous joins counted apart; `/1` was P13B-A1). Earlier identifiers and the changes made with each are in "Version bumps" and the round sections; they are not repeated here |
 | CJK name keys (H2) | `name-keys-cjk/1` |
 | LLM prompt / response schema | `adjudication-prompt/1` / `adjudication-response/1` |
 
@@ -711,14 +989,29 @@ mirrors RI-D3, so a measurement on queue pairs says nothing about pair-generatio
 
 #### Evaluation (`review/Evaluation.scala`, `review/EvaluateCli.scala`; reads labels, so it is in the review package)
 
+**Superseding note, P13B-A3a (human decision D-C (b); `er-evaluation/7`, `er-candidate-recall/7`).** The
+`evaluate` and `candidate-recall` COMMANDS are retired: they refuse every split manifest outright (exit 1, nothing
+written, no flag parsed; `EvaluationTool.retiredCommandRefusal` names `evaluate-held-out` and says that `/5`-`/6`
+results stay in the committed Phase 5 reports). A FROZEN `/7` split is evaluated only by `evaluate-held-out`. The
+report code stays as a LIBRARY: `EvaluationTool.prepare` (and `prepareLabelsOnly`) take only a
+`StratifiedSplit.VerifiedSplit`, plus the label file and queue the split was made from; `EvaluationTool.evaluate` and
+`CandidateRecallTool.report` return the reports below, HELD_OUT partition only (`results` has no `CALIBRATION` key,
+`calibrationThresholdSensitivity` is `{"withheld": true, ...}`, the predictions have no CALIBRATION line,
+`calibrationWithheld` replaces `splitHistory`). An invalid binding gives only the `*.INVALID.*` artifacts, marked
+throughout; no command writes them (the `--allow-invalid-held-out` diagnostic, its exit code 3, `--batch-manifest`
+binding on a command and `--sensitivity-partition` went with the retired commands). Where the text below describes
+command flags, exit codes, CALIBRATION sections, CALIBRATION prediction lines or the threshold-sensitivity table, it
+describes `er-evaluation/6` and earlier (history). The specs that proved those rules were migrated onto the `/7`
+path (`evaluate-held-out` over TEST-ONLY frozen `/7` fixtures in temporary roots) or onto the library; the migration
+table is in the P13B-A3a report.
+
 ```text
+# history only (P13B-A3a): `evaluate` refuses every manifest; use evaluate-held-out on a FROZEN /7 split
 sbt "entityResolution/runMain org.scholarchain.entityresolution.run.ResolveCli --out-dir <resolution-output>"
-sbt "entityResolution/runMain org.scholarchain.entityresolution.review.ReviewCli freeze-split \
-  --queue <queue.jsonl> --labels <labels.csv> --out <split-manifest.json>"
-sbt "entityResolution/runMain org.scholarchain.entityresolution.review.ReviewCli evaluate \
-  --queue <queue.jsonl> --labels <labels.csv> --split-manifest <split-manifest.json> \
-  --run-dir <resolution-output>/run-<runId> --out-dir <evaluation-dir> \
-  [--sensitivity-partition CALIBRATION] [--batch-manifest <batch-manifest.json>] [--allow-invalid-held-out]"
+sbt "set ThisBuild / bgCopyClasspath := false" "entityResolution/runMain org.scholarchain.entityresolution.review.ReviewCli evaluate-held-out \
+  --queue <queue.jsonl> --labels <labels.csv> --rule2-labels <rule2-labels.csv> --split-manifest <frozen.json> \
+  --approval-record docs/agent-runs/phase-13b/human-gate-er-split-v7.md \
+  --run-dir <resolution-output>/run-<runId> --out-dir <evaluation-dir>"
 ```
 
 Labels are taken from the validated label file; `check-split`/`evaluate` fail when the label recorded in a split manifest differs from the file, even if the manifest hash was recomputed (N4).

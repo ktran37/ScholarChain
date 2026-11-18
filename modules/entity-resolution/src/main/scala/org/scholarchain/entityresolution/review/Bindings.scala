@@ -165,14 +165,22 @@ object BatchBinding {
   final case class Batch(sha256: String, queueSha256: Option[String], pairIds: Set[String])
 
   /** Reasons a supplied batch manifest cannot be bound to the evaluated queue and split (empty when
-    * it can). `recorded` is the split manifest's `batchManifestSha256`.
+    * it can). `recorded` is the split manifest's `batchManifestSha256`: none recorded, or a
+    * recorded sha256 other than the supplied file's (P13B-A3c: the same exact comparison as the
+    * report's `suppliedBatchManifestMatches`), is a reason; so is any queue problem.
     */
   def problems(b: Batch, recorded: Option[String], queueSha256: String): Vector[String] =
-    Option
-      .when(recorded.isEmpty)(
-        "the split manifest records no batchManifestSha256 (the split was frozen without --batch-manifest): the supplied batch manifest cannot be bound to the split"
-      )
-      .toVector ++ queueProblems(b, queueSha256)
+    (recorded match {
+      case None =>
+        Vector(
+          "the split manifest records no batchManifestSha256 (the split was frozen without --batch-manifest): the supplied batch manifest cannot be bound to the split"
+        )
+      case Some(r) if r != b.sha256 =>
+        Vector(
+          s"the supplied batch manifest (sha256 ${b.sha256}) is not the batch the split was frozen with (batchManifestSha256 $r)"
+        )
+      case Some(_) => Vector.empty
+    }) ++ queueProblems(b, queueSha256)
 
   /** THE queue rule for a batch manifest (P5-WO-29 F5; one implementation, used by `evaluate` and
     * by `freeze-split`): a batch that records no queueSha256 binds to no queue and is refused, and

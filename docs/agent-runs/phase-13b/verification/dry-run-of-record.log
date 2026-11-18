@@ -1,0 +1,18 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] running org.scholarchain.entityresolution.review.ReviewCli dry-run-split-v7 --queue modules/entity-resolution/review-queue/review-queue.jsonl --labels docs/agent-runs/phase-05/verification/rule2-evaluation/combined-labels-283.csv --rule2-labels docs/agent-runs/phase-05/verification/rule2-evaluation/rule2-labels-approved.csv --out docs/agent-runs/phase-13b/verification/split-manifest-v7-dry-run.json
+status DRY_RUN: wrote docs/agent-runs/phase-13b/verification/split-manifest-v7-dry-run.json and docs/agent-runs/phase-13b/verification/split-manifest-v7-dry-run.md (no metric computed)
+sha256 2b2549bc38ed5193425f61d3b107245d7060dd6d5b8259662186288356b7a4fa  split-manifest-v7-dry-run.json
+sha256 3641fa32fe4c7ea01e2044c2359ed57d4ab6cb57402a67c3e01b593401a49482  split-manifest-v7-dry-run.md
+manifestSha256 aa49b8fdae929d5966294fba25bcd2ca08ed7ed32512c71691d791e1efa19872
+labelled 283, CALIBRATION 169, HELD_OUT 114
+shared group keys 15 (entity 7, work 8); leak-free HELD_OUT 77
+stratum RESEARCHER_IDENTITY|MATCH|all-sources: total 159, target 64, achieved 64, difference 0, leak-free 56
+stratum RESEARCHER_IDENTITY|NON_MATCH|200-batch: total 14, target 6, achieved 6, difference 0, leak-free 1
+stratum RESEARCHER_IDENTITY|NON_MATCH|rule-2: total 59, target 24, achieved 24, difference 0, leak-free 0
+stratum WORK_RESOLUTION|MATCH|all-sources: total 28, target 11, achieved 11, difference 0, leak-free 11
+stratum WORK_RESOLUTION|NON_MATCH|rule-2: total 23, target 9, achieved 9, difference 0, leak-free 9
+[success] Total time: 3 s, completed Nov 17, 2026, 3:30:06 PM

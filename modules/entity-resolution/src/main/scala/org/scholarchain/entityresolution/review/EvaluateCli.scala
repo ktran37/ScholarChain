@@ -2,55 +2,27 @@ package org.scholarchain.entityresolution.review
 
 import java.nio.charset.StandardCharsets
 import java.nio.file.{Files, Path, Paths}
-import java.time.Instant
 
 import org.scholarchain.entityresolution.model.SafeJson
 import scala.jdk.CollectionConverters.*
 import scala.util.{Try, Using}
 
-/** Command line for the gold-set evaluation. Reads human labels, so it lives in the review package.
+/** The RETIRED gold-set evaluation command `evaluate`, plus the run-directory and output-path
+  * helpers that `evaluate-held-out` (`SplitV7Cli`) and `ReviewCli` share.
   *
-  * {{{
-  * evaluate --queue FILE --labels FILE --split-manifest FILE --run-dir DIR --out-dir DIR
-  *          [--sensitivity-partition CALIBRATION] [--batch-manifest FILE]
-  *          [--allow-invalid-held-out]
-  * }}}
-  * The report carries the run's policy calibration binding (`policyCalibration`, `heldOutValid`,
-  * `status`, `invalidReasons`). When the binding is not valid (policy calibrated on another split
-  * or labels, wrong recorded partition, policy hash not the bundled one, a supplied batch manifest
-  * that cannot be bound) `evaluate` REFUSES: exit 1, the reasons on stderr, and NOTHING is written
-  * (no overall, by-path, error-list or prediction artifact). `--allow-invalid-held-out` is the only
-  * way to get output in that situation: it writes `evaluation-report.INVALID.json` and
-  * `predictions.INVALID.jsonl` (never the ordinary names), every metrics node and every prediction
-  * record carries `status = INVALID` and the reasons, and the exit code is 3, distinct from a valid
-  * pass (0). Such output never satisfies a gate (`EvaluationTool.passesGate`). With a valid binding
-  * the flag changes nothing. With `--batch-manifest` the labelled pairs outside the frozen batch
-  * are reported (not refused). An existing file with different content is never overwritten. The
-  * output directory may not be inside a `review-queue` directory.
+  * P13B-A3a, human decision D-C (b) (record `docs/agent-runs/phase-13b/human-gate-er-split-v7.md`):
+  * `evaluate` refuses EVERY split manifest outright: exit 1, the reason on stderr, nothing written,
+  * whatever the flags (no flag is parsed, so a usage error is exit 1 too). A FROZEN
+  * entity-work-grouped-split/7 split is evaluated only by `evaluate-held-out`; `/5` and `/6` splits
+  * are history whose results stay in the committed Phase 5 reports
+  * (`EvaluationTool.retiredCommandRefusal`). The report-building code stays as a library
+  * (`EvaluationTool.prepare` takes only a verified frozen `/7` split; `EvaluationTool.evaluate`).
   *
-  * Exit codes: 0 valid report written, 1 refused by validation or binding (invalid labels, split
-  * mismatch, queue mismatch, tuning on HELD_OUT, a malformed or too deeply nested queue, split
-  * manifest or run manifest, invalid HELD_OUT binding without the flag, an output directory inside
-  * `review-queue`, unwritable output), 2 usage or input error (including a flag without its value,
-  * an unknown flag, an unreadable --queue, --labels, --split-manifest, --run-dir (a file, a
-  * directory without a `manifest.json`, a run over [[MaxRunBytes]]) or --batch-manifest, and an
-  * invalid --out-dir or --run-dir path), 3 INVALID diagnostic written.
-  *
-  * Run directory: only the manifest, the decision files and the overflow and invalid-input records
-  * are read, symbolic links are not followed, and their total size is capped at [[MaxRunBytes]].
+  * Run directory (read by `evaluate-held-out` through [[runFiles]]): only the manifest, the
+  * decision files and the overflow and invalid-input records are read, symbolic links are not
+  * followed, and their total size is capped at [[MaxRunBytes]].
   */
 object EvaluateCli {
-
-  private val ValueFlags = Set(
-    "--queue",
-    "--labels",
-    "--split-manifest",
-    "--run-dir",
-    "--out-dir",
-    "--sensitivity-partition",
-    "--batch-manifest"
-  )
-  private val BoolFlags = Set("--allow-invalid-held-out")
 
   private def read(p: Path) = Files.readString(p, StandardCharsets.UTF_8)
 
@@ -59,8 +31,8 @@ object EvaluateCli {
     */
   val MaxRunBytes: Long = 256L * 1024 * 1024
 
-  /** The run files `evaluate` uses: the manifest, every `decisions/**/decisions.jsonl` and the
-    * overflow and invalid-input records. Nothing else in the directory is read.
+  /** The run files `evaluate-held-out` uses: the manifest, every `decisions/**/decisions.jsonl` and
+    * the overflow and invalid-input records. Nothing else in the directory is read.
     */
   private def needed(rel: String): Boolean =
     rel == "manifest.json" || rel == "overflow/overflow-input.jsonl" ||
@@ -69,12 +41,21 @@ object EvaluateCli {
 
   /** Reads the needed files of a run directory. Symbolic links are NOT followed (neither a link to
     * a directory nor a link to a file is read: a link where a needed file belongs is a missing
-    * file), and the total size of the needed files is capped at `maxBytes`.
+    * file), and the total size of the needed files is capped at `maxBytes`. An empty path (which
+    * would name the working directory) is refused before any directory walk (P13B-A3c).
     */
   private[review] def runFiles(
       dir: Path,
       maxBytes: Long = MaxRunBytes
   ): Either[String, Map[String, String]] =
+    if (dir.toString.isEmpty)
+      Left(
+        "--run-dir is empty: name the run directory (an empty path is never the working directory)"
+      )
+    else
+      runFilesOf(dir, maxBytes)
+
+  private def runFilesOf(dir: Path, maxBytes: Long): Either[String, Map[String, String]] =
     Try {
       Using.resource(Files.walk(dir)) { st =>
         val wanted = st
@@ -188,133 +169,49 @@ object EvaluateCli {
 
   def exec(args: Vector[String]): Int = run(args, LabelFile.reviewerProblem)
 
-  /** Library-level entry with an explicit reviewer check, for tests only (no CLI path reaches it).
+  /** Cap on the `--split-manifest` file a RETIRED command reads to explain its refusal (16 MiB; the
+    * /7 dry run of record is about 105 KB). P13B-A3c, review round 4 finding 8.
     */
-  private[review] def run(args: Vector[String], reviewerCheck: String => Option[String]): Int =
-    CliArgs.parse(args, ValueFlags, BoolFlags) match {
-      case Left(e)  => System.err.println(s"evaluate: usage error: $e"); 2
-      case Right(o) => runParsed(o, reviewerCheck)
-    }
+  val RetiredManifestMaxBytes: Long = 16L * 1024 * 1024
 
-  private def runParsed(o: Map[String, String], reviewerCheck: String => Option[String]): Int = {
-    val missing = Vector("--queue", "--labels", "--split-manifest", "--run-dir", "--out-dir")
-      .filterNot(o.contains)
-    if (missing.nonEmpty) {
-      System.err.println(s"evaluate: missing ${missing.mkString(", ")}"); 2
-    } else {
-      val allowInvalid = o.contains("--allow-invalid-held-out")
-      val outE = Try(Paths.get(o("--out-dir"))).toEither
-      if (outE.isLeft) {
-        System.err.println("evaluate: --out-dir is not a valid path"); 2
-      } else if (cannotResolve(outE.toOption.get)) {
-        System.err.println(
-          "evaluate: cannot resolve --out-dir (symbolic link loop, too many links, or step budget exceeded); nothing written"
-        ); 2
-      } else if (insideReviewQueue(outE.toOption.get)) {
-        System.err.println("evaluate: refusing to write inside a review-queue directory"); 1
-      } else {
-        // input phase: an unreadable input path is a usage/input error (exit 2)
-        val inputs: Either[String, (String, String, String, Map[String, String], Option[String])] =
-          for {
-            q <- Try(read(Paths.get(o("--queue")))).toEither.left.map(e =>
-              s"--queue: ${e.getMessage}"
-            )
-            l <- Try(read(Paths.get(o("--labels")))).toEither.left
-              .map(e => s"--labels: ${e.getMessage}")
-            s <- Try(read(Paths.get(o("--split-manifest")))).toEither.left
-              .map(e => s"--split-manifest: ${e.getMessage}")
-            files <- Try(Paths.get(o("--run-dir"))).toEither.left
-              .map(e => s"--run-dir: ${e.getMessage}")
-              .flatMap(runFiles(_))
-            batch <- o.get("--batch-manifest") match {
-              case None    => Right(None)
-              case Some(b) =>
-                Try(read(Paths.get(b))).toEither.left
-                  .map(e => s"--batch-manifest: ${e.getMessage}")
-                  .map(Some(_))
-            }
-          } yield (q, l, s, files, batch)
-        inputs match {
-          case Left(e) => System.err.println(s"evaluate: cannot read input: $e"); 2
-          case Right((q, l, s, files, batchText)) =>
-            runInputs(o, outE.toOption.get, allowInvalid, reviewerCheck, q, l, s, files, batchText)
+  /** The `--split-manifest` text a RETIRED command (`evaluate`, `candidate-recall`) reads to choose
+    * its explanation: only when the flag names a regular file (a directory, FIFO, device or socket
+    * is never opened) of at most [[RetiredManifestMaxBytes]] bytes; at most that many bytes plus
+    * one are ever read, so a file that grows while it is read is refused too. None otherwise. Never
+    * throws; nothing is written.
+    */
+  private[review] def retiredManifestText(
+      args: Vector[String],
+      maxBytes: Long = RetiredManifestMaxBytes
+  ): Option[String] =
+    args.indexOf("--split-manifest") match {
+      case -1 => None
+      case i  =>
+        args.lift(i + 1).flatMap { p =>
+          Try {
+            val path = Paths.get(p)
+            if (p.isEmpty || !Files.isRegularFile(path) || Files.size(path) > maxBytes) None
+            else
+              Using.resource(Files.newInputStream(path)) { in =>
+                val bytes = in.readNBytes(math.min(maxBytes + 1, Int.MaxValue - 8).toInt)
+                Option.when(bytes.length <= maxBytes)(new String(bytes, StandardCharsets.UTF_8))
+              }
+          }.toOption.flatten
         }
-      }
     }
-  }
 
-  private def runInputs(
-      o: Map[String, String],
-      out: Path,
-      allowInvalid: Boolean,
-      reviewerCheck: String => Option[String],
-      q: String,
-      l: String,
-      s: String,
-      files: Map[String, String],
-      batch: Option[String]
-  ): Int = {
-    val r: Either[String, (EvaluationTool.Output, Option[Vector[String]])] = for {
-      in <- EvaluationTool.prepare(
-        q,
-        l,
-        s,
-        files,
-        Instant.now(),
-        o.getOrElse("--sensitivity-partition", "CALIBRATION"),
-        reviewerCheck,
-        batch
-      )
-      result <- Try(EvaluationTool.evaluate(in)).toEither.left
-        .map(e => s"evaluation failed: ${e.getMessage}")
-      written <-
-        if (!result.valid && !allowInvalid) Right(None)
-        else write(result.files, out).map(Some(_))
-    } yield (result, written)
-    r match {
-      case Left(e)               => System.err.println(s"evaluate: $e"); 1
-      case Right((result, None)) =>
-        System.err.println(
-          "evaluate: REFUSED: the HELD_OUT binding is INVALID, so no metrics are published and nothing was written. Reasons:"
-        )
-        result.invalidReasons.foreach(x => System.err.println(s"evaluate:   - $x"))
-        System.err.println(
-          "evaluate: to write a diagnostic (every artifact marked INVALID, never a valid pass) pass --allow-invalid-held-out; the exit code is then 3"
-        )
-        1
-      case Right((result, Some(w))) if !result.valid =>
-        result.invalidReasons.foreach(x => System.err.println(s"evaluate: WARNING INVALID $x"))
-        println(
-          s"INVALID diagnostic written to $out (${w.mkString(", ")}); it never satisfies a gate"
-        )
-        EvaluationTool.InvalidDiagnosticExit
-      case Right((_, Some(w))) =>
-        println(s"evaluation written to $out (${w.mkString(", ")})"); 0
-    }
-  }
-
-  /** P5-WO-29 F8: all-or-nothing, through the same temporary-file and rollback helper that
-    * `ReviewCli` uses (`AtomicFiles.writeAll`). `beforeMove` is a test seam.
+  /** The retired command: refuses whatever it is given (exit 1, nothing written). Only the
+    * `--split-manifest` file, when one is named and is a regular file of at most
+    * [[RetiredManifestMaxBytes]], is read, to explain the refusal ([[retiredManifestText]]). The
+    * reviewer check is not used (no label is read); the parameter keeps the `ReviewCli` dispatch.
     */
-  private[review] def write(
-      files: Map[String, String],
-      dir: Path,
-      beforeMove: String => Unit = _ => ()
-  ): Either[String, Vector[String]] =
-    Try {
-      Files.createDirectories(dir)
-      val clash = files.collect {
-        case (n, c) if Files.exists(dir.resolve(n)) && read(dir.resolve(n)) != c => n
-      }
-      if (clash.nonEmpty)
-        Left(
-          s"refusing to overwrite different existing file(s): ${clash.toVector.sorted.mkString(", ")}"
-        )
-      else {
-        AtomicFiles.writeAll(dir, files, beforeMove)
-        Right(files.keys.toVector.sorted)
-      }
-    }.toEither.left.map(e => s"cannot write ${dir}: ${e.getMessage}").flatten
+  private[review] def run(args: Vector[String], reviewerCheck: String => Option[String]): Int = {
+    val manifest = retiredManifestText(args)
+    EvaluationTool
+      .retiredCommandRefusal("evaluate", manifest)
+      .foreach(l => System.err.println(s"evaluate: $l"))
+    1
+  }
 
   def main(args: Array[String]): Unit = {
     val code = exec(args.toVector)

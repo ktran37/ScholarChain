@@ -1,0 +1,16 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] Defining ThisBuild / bgCopyClasspath
+[info] The new value will be used by Compile / bgRun, Compile / bgRunMain and 37 others.
+[info] 	Run `last` for details.
+[info] Reapplying settings...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] running org.scholarchain.entityresolution.review.ReviewCli check-split-v7 --queue modules/entity-resolution/review-queue/review-queue.jsonl --labels docs/agent-runs/phase-05/verification/rule2-evaluation/combined-labels-283.csv --rule2-labels docs/agent-runs/phase-05/verification/rule2-evaluation/rule2-labels-approved.csv --manifest docs/agent-runs/phase-13b/verification/split-manifest-v7-dry-run.json --approval-record docs/agent-runs/phase-13b/human-gate-er-split-v7.md
+split verified: entity-work-grouped-split/7 status DRY_RUN; listed shared keys equal the recomputed keys; no refused leak
+approval record docs/agent-runs/phase-13b/human-gate-er-split-v7.md loaded (sha256 439596a8924967e67826f0c4ea3753dd38c94945abc9d388ec0856daec71aad5); not frozen. A freeze-split-v7 launched the same way records freeze.repositoryRootAnchor 'production' and freeze.codeLocationRelativeToRoot 'modules/entity-resolution/target/scala-3.3.9/scholarchain-entity-resolution_3-0.1.0-SNAPSHOT.jar', and prints as its line 4:
+code location modules/entity-resolution/target/scala-3.3.9/scholarchain-entity-resolution_3-0.1.0-SNAPSHOT.jar relative to the repository root (anchor: production)
+[success] Total time: 3 s, completed Nov 17, 2026, 10:45:21 PM
+exit 0

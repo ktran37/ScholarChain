@@ -59,6 +59,31 @@ final case class Assignment(
   * records no validator version, and `labelValidatorVersion` reports "validator version not
   * recorded". A /6 manifest must carry the field, and a value other than
   * `LabelFile.ValidatorVersion` is reported.
+  *
+  * Version 7 (P13B-A1, Phase 13b decision 3; implementation [[StratifiedSplit]]): a NEW design with
+  * its own seed `scholarchain-er-split-seed/v2`; /6 stays readable and verifiable through this
+  * object (`Version`, `Seed`, `verify` are unchanged and remain the /6 rules). /7 is stratified by
+  * task x label x source (source `rule-2` when the pairId is in the rule-2 label file, else
+  * `200-batch`; a MATCH of either source joins its task's MATCH stratum), with a 40 % HELD_OUT
+  * target per stratum (`(80n + 100) / 200`, round half up). Components are whole-queue components
+  * as in /5-/6; every component stays whole except the one with the most labelled pairs (ties:
+  * smallest key), which is DIVIDED pair by pair. The division is a stated heuristic, not an exact
+  * optimum: per restart (8 restarts) a seeded greedy start, then 200,000 steps of seeded simulated
+  * annealing whose moves keep every per-stratum HELD_OUT count fixed, minimising lexicographically
+  * (per-stratum deviation, number of group keys carried by both a CALIBRATION and a HELD_OUT pair,
+  * number of HELD_OUT pairs carrying such a key); best restart by that cost, then lowest restart
+  * number. Same inputs and seed give byte-identical output. Every shared key is listed in the
+  * manifest with its kind and per-split pair counts, and verification requires the listed set to
+  * equal the recomputed set. The leak-free subset (HELD_OUT pairs none of whose keys is on a
+  * CALIBRATION pair) is recorded per stratum, per task and per pair. A /7 manifest carries
+  * `status`: `DRY_RUN` (refused by every held-out metric command) or `FROZEN` (made only by
+  * `freeze-split-v7` from a verified dry run and the canonical human approval record
+  * `docs/agent-runs/phase-13b/human-gate-er-split-v7.md`, which must hold the fixed line
+  * `APPROVED dry-run manifestSha256: <the dry run's manifestSha256>` and no other line starting
+  * with that prefix (`StratifiedSplit.approvalProblem`; the hash elsewhere in the text is not an
+  * approval); the frozen manifest records the record's sha256 and the dry-run manifest's sha256,
+  * and its verification re-checks all of them, the approval line included: see
+  * `StratifiedSplit.verify`).
   */
 object SplitDesign {
   val Version = "entity-work-grouped-split/6"
@@ -66,6 +91,11 @@ object SplitDesign {
   val NotRecorded = "validator version not recorded"
   val Seed = "scholarchain-er-split-seed/v1"
   val CalibrationPercent = 60
+
+  /** The stratified design (P13B-A1); see [[StratifiedSplit]]. Not the default of `freeze-split`.
+    */
+  val Version7 = "entity-work-grouped-split/7"
+  val Seed7 = "scholarchain-er-split-seed/v2"
 
   def bucket(seed: String, componentKey: String): Int = {
     val md = MessageDigest.getInstance("SHA-256")

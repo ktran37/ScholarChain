@@ -11,6 +11,8 @@ object TestSupport {
   /** Library-level CLI variants for tests only (the production CLIs reject the fixture reviewer).
     */
   def cli(args: Vector[String]): Int = ReviewCli.execWith(args, AllowTestOnly)
+
+  /** The retired `evaluate` command (P13B-A3a): it refuses every call with exit 1. */
   def evalCli(args: Vector[String]): Int = EvaluateCli.run(args, AllowTestOnly)
 
   /** Repository root, found from the working directory (sbt forks tests in the module directory).

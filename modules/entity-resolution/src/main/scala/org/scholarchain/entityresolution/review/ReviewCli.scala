@@ -614,9 +614,13 @@ object QueueBuilder {
   *     records)
   *   - `freeze-batch --queue FILE --out-dir DIR [--size N] [--force-regenerate]` (stratified
   *     labeling batch, queue only)
-  *   - `evaluate --queue F --labels F --split-manifest F --run-dir D --out-dir D` (see
-  *     `EvaluateCli`)
-  *   - `candidate-recall ...` (see `CandidateRecallTool`)
+  *   - `evaluate`, `candidate-recall`: RETIRED (P13B-A3a, human decision D-C (b)); they refuse
+  *     every split manifest (exit 1, nothing written; see `EvaluateCli`, `CandidateRecallTool`)
+  *   - `dry-run-split-v7`, `check-split-v7`, `freeze-split-v7`, `calibration-inputs`,
+  *     `apply-corrections`, `evaluate-held-out` (P13B-A1; see `SplitV7Cli`)
+  *
+  * `freeze-split` and `check-split` (`entity-work-grouped-split/6`) stay, to verify the Phase 5
+  * history split; no command evaluates a `/6` (or earlier) split any more.
   *
   * Each command accepts only its own flags: a flag that belongs to another command is a usage error
   * (exit 2, nothing read or written), like an unknown flag, a flag without its value and a stray
@@ -626,8 +630,9 @@ object QueueBuilder {
   * validation or binding rule said no: rejected label rows, leakage, a verification problem, a
   * different frozen file already exists, labelling has begun); 2 a usage or input error (a flag
   * that is unknown, valueless or belongs to another command, an INPUT path that cannot be read, a
-  * label file with no decisive label for `freeze-split`, an I/O error while writing); 3 only for
-  * `evaluate` and `candidate-recall` (an INVALID diagnostic was written).
+  * label file with no decisive label for `freeze-split`, an I/O error while writing). Exit code 3
+  * (the INVALID diagnostic of `evaluate` and `candidate-recall`) is no longer produced: both
+  * commands are retired and exit 1.
   */
 object ReviewCli {
 
@@ -643,8 +648,9 @@ object ReviewCli {
     else real.toString
   }
 
-  /** Flags per command: (value flags, boolean flags). `evaluate` and `candidate-recall` parse their
-    * own flags (`EvaluateCli`, `CandidateRecallTool`).
+  /** Flags per command: (value flags, boolean flags). The retired `evaluate` and `candidate-recall`
+    * parse no flag (`EvaluateCli`, `CandidateRecallTool`); the /7 commands parse theirs
+    * (`SplitV7Cli`).
     */
   private val CommandFlags: Map[String, (Set[String], Set[String])] = Map(
     "queue" -> (
@@ -808,7 +814,7 @@ object ReviewCli {
   def exec(args: Vector[String]): Int = execWith(args, LabelFile.reviewerProblem)
 
   private val Usage =
-    "usage: queue | validate-labels | freeze-split | check-split | freeze-batch | evaluate | candidate-recall (see modules/entity-resolution/README.md)"
+    "usage: queue | validate-labels | freeze-split | check-split | freeze-batch | evaluate | candidate-recall | dry-run-split-v7 | check-split-v7 | freeze-split-v7 | calibration-inputs | apply-corrections | evaluate-held-out (see modules/entity-resolution/README.md)"
 
   /** Library-level entry with an explicit reviewer check, for tests only (no CLI path reaches it).
     */
@@ -819,6 +825,9 @@ object ReviewCli {
     args.headOption match {
       case Some("evaluate")         => EvaluateCli.run(args.drop(1), reviewerCheck)
       case Some("candidate-recall") => CandidateRecallTool.run(args.drop(1), reviewerCheck)
+      // P13B-A1: the /7 split, the calibration firewall, label corrections, held-out evaluation
+      case Some(cmd) if SplitV7Cli.Commands.contains(cmd) =>
+        SplitV7Cli.run(cmd, args.drop(1), reviewerCheck)
       case Some(cmd) if CommandFlags.contains(cmd) =>
         val (valueFlags, boolFlags) = CommandFlags(cmd)
         CliArgs.parse(args.drop(1), valueFlags, boolFlags) match {
@@ -826,7 +835,7 @@ object ReviewCli {
             System.err.println(s"$cmd: usage error: $e"); 2
           case Right(o) =>
             // an unreadable, missing, directory or empty input path is a clean exit 2, like
-            // evaluate / candidate-recall / ResolveCli (the read happens before any write)
+            // evaluate-held-out / ResolveCli (the read happens before any write)
             try execParsed(args, o, reviewerCheck)
             catch {
               case e @ (_: java.io.IOException | _: java.nio.file.InvalidPathException) =>

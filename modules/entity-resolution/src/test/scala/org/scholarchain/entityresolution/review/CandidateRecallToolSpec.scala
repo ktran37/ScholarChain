@@ -7,6 +7,10 @@ import org.scholarchain.core.*
 import TestSupport.root
 
 class CandidateRecallToolSpec extends munit.FunSuite {
+  // P13B-A3a: the first test of a JVM builds the shared TEST-ONLY /7 fixtures (dry runs, freezes
+  // and a resolver run), which can take longer than the 30 s default
+  override val munitTimeout = scala.concurrent.duration.Duration(300, "s")
+
   private def res(name: String): Vector[String] = {
     val in = getClass.getClassLoader.getResourceAsStream("phase4-sample/" + name)
     try new String(in.readAllBytes(), "UTF-8").linesIterator.toVector
@@ -139,76 +143,92 @@ class CandidateRecallToolSpec extends munit.FunSuite {
     )
   }
 
-  test(
-    "the command refuses an output directory inside review-queue and reports on TEST-ONLY labels"
-  ) {
-    val queuePath = root.resolve("modules/entity-resolution/review-queue/review-queue.jsonl")
-    val queue = QueueIO.read(Files.readString(queuePath)).toOption.get
-    val dir = Files.createTempDirectory("er-cr")
-    val labels = dir.resolve("TEST-ONLY-labels.csv")
-    Files.writeString(labels, TestOnlySyntheticLabels.csv(queue))
-    val split = dir.resolve("TEST-ONLY-split.json")
-    assertEquals(
-      TestSupport.cli(
-        Vector(
-          "freeze-split",
-          "--queue",
-          queuePath.toString,
-          "--labels",
-          labels.toString,
-          "--out",
-          split.toString
-        )
-      ),
-      0
+  // ---- the report library (P13B-A3a: the candidate-recall command is retired) -----------------
+
+  private lazy val d = root.resolve("modules/entity-resolution/src/test/resources/phase4-sample")
+  private def text(p: java.nio.file.Path) = Files.readString(p)
+  private lazy val full = V7TestFixtures.full
+  private lazy val labelsInputs: EvaluationTool.LabelsInputs = EvaluationTool
+    .prepareLabelsOnly(
+      text(full.queue),
+      text(full.labels),
+      V7TestFixtures.fullVerified,
+      java.time.Instant.now(),
+      TestSupport.AllowTestOnly
     )
-    val d = root.resolve("modules/entity-resolution/src/test/resources/phase4-sample")
-    def args(out: Path) = Vector(
-      "candidate-recall",
-      "--queue",
-      queuePath.toString,
-      "--labels",
-      labels.toString,
-      "--split-manifest",
-      split.toString,
-      "--works",
-      d.resolve("selected-works.jsonl").toString,
-      "--match-candidates",
-      d.resolve("match-candidates.jsonl").toString,
-      "--out-dir",
-      out.toString
+    .fold(e => fail(e), identity)
+  private def paths(extra: (String, String)*): Map[String, String] = Map(
+    "--queue" -> full.queue.toString,
+    "--labels" -> full.labels.toString,
+    "--split-manifest" -> full.frozen.toString,
+    "--works" -> d.resolve("selected-works.jsonl").toString,
+    "--match-candidates" -> d.resolve("match-candidates.jsonl").toString
+  ) ++ extra
+
+  /** The library report of [[full]] with the phase4 sample, optionally the all-source stream. */
+  private def libReport(
+      allSource: Option[String] = None,
+      worksText: String = text(d.resolve("selected-works.jsonl")),
+      in: EvaluationTool.LabelsInputs = labelsInputs,
+      inputs: ujson.Obj = ujson.Obj()
+  ) = CandidateRecallTool.report(
+    in,
+    text(full.queue),
+    worksText,
+    text(d.resolve("match-candidates.jsonl")),
+    allSource,
+    None,
+    inputs
+  )
+
+  test("the report on TEST-ONLY labels of a verified /7 split names every input (library)") {
+    val prov = CandidateRecallTool.provenance(
+      paths(),
+      text(full.queue),
+      text(full.labels),
+      text(full.frozen),
+      text(d.resolve("selected-works.jsonl")),
+      text(d.resolve("match-candidates.jsonl")),
+      None,
+      None
     )
-    assertEquals(TestSupport.cli(args(dir.resolve("review-queue").resolve("x"))), 1)
-    val out = dir.resolve("out")
-    assertEquals(TestSupport.cli(args(out)), 0)
-    val j = ujson.read(Files.readString(out.resolve("candidate-recall-report.json")))
+    val (j, reasons) = libReport(inputs = prov).fold(e => fail(e), identity)
+    assertEquals(reasons, Vector.empty[String])
     // the report counts the fixture's match-candidates lines (derived, not hard-coded)
     assertEquals(j("matchCandidates").num.toInt, candLines.count(_.trim.nonEmpty))
+    assertEquals(j("tool").str, "er-candidate-recall/7")
+    assertEquals(j("results").obj.keySet.toSet, Set("HELD_OUT"))
     assert(j("results")("HELD_OUT").obj.contains("RESEARCHER_IDENTITY"))
+    assert(j("calibrationWithheld")("withheld").bool)
     // P5-WO-29 F2: the report names the path and sha256 of every input it was computed from
     val inputs = j("inputs")
-    def sha(text: String) = Hashing.textHash(text)
-    assertEquals(inputs("queue")("path").str, queuePath.toString)
-    assertEquals(inputs("queue")("sha256").str, sha(Files.readString(queuePath)))
-    assertEquals(inputs("labels")("path").str, labels.toString)
-    assertEquals(inputs("labels")("sha256").str, sha(Files.readString(labels)))
-    assertEquals(inputs("splitManifest")("path").str, split.toString)
-    assertEquals(inputs("splitManifest")("sha256").str, sha(Files.readString(split)))
-    assertEquals(
-      inputs("works")("sha256").str,
-      sha(Files.readString(d.resolve("selected-works.jsonl")))
-    )
+    def sha(t: String) = Hashing.textHash(t)
+    assertEquals(inputs("queue")("path").str, full.queue.toString)
+    assertEquals(inputs("queue")("sha256").str, sha(text(full.queue)))
+    assertEquals(inputs("labels")("path").str, full.labels.toString)
+    assertEquals(inputs("labels")("sha256").str, sha(text(full.labels)))
+    assertEquals(inputs("splitManifest")("path").str, full.frozen.toString)
+    assertEquals(inputs("splitManifest")("sha256").str, sha(text(full.frozen)))
+    assertEquals(inputs("works")("sha256").str, sha(text(d.resolve("selected-works.jsonl"))))
     assertEquals(
       inputs("matchCandidates")("sha256").str,
-      sha(Files.readString(d.resolve("match-candidates.jsonl")))
+      sha(text(d.resolve("match-candidates.jsonl")))
     )
-    assertEquals(inputs("runManifest"), ujson.Null) // UNBOUND: no --run-dir was given
-    // review round 12 item 7: the report names the path it is written to
-    assertEquals(
-      j("reportPath").str,
-      out.resolve("candidate-recall-report.json").toString
-    )
-    assertEquals(TestSupport.cli(args(out)), 0) // idempotent
+    assertEquals(inputs("runManifest"), ujson.Null) // UNBOUND: no run was given
+    // a pure function: the same inputs give the same report
+    assertEquals(libReport(inputs = prov).map(_._1), Right(j))
+  }
+
+  // P13B-A3a, review round 2 finding 5: a WHOLE-TEXT absence check for CALIBRATION pairIds, with a
+  // positive control (the same search finds HELD_OUT pair ids in the report's pair lists)
+  test("the report names no CALIBRATION pair anywhere in its text; it does name HELD_OUT pairs") {
+    val (j, _) = libReport().fold(e => fail(e), identity)
+    val t = ujson.write(j)
+    val cal = V7TestFixtures.idsIn(full, Split.CALIBRATION)
+    val held = V7TestFixtures.idsIn(full, Split.HELD_OUT)
+    assert(cal.nonEmpty)
+    assertEquals(cal.filter(t.contains).toVector, Vector.empty[String])
+    assert(held.exists(t.contains), "the report lists no HELD_OUT pair id at all")
   }
 
   test("P5-WO-29 round 14 F5: a WORK record id that ends with #digits is found, not stripped") {
@@ -349,61 +369,27 @@ class CandidateRecallToolSpec extends munit.FunSuite {
     }
   }
 
-  test("P5-WO-30: candidate-recall --all-source-works names the all-source input and uses it") {
-    val queuePath = root.resolve("modules/entity-resolution/review-queue/review-queue.jsonl")
-    val queue = QueueIO.read(Files.readString(queuePath)).toOption.get
-    val dir = Files.createTempDirectory("er-cr-all")
-    val labels = dir.resolve("TEST-ONLY-labels.csv")
-    Files.writeString(labels, TestOnlySyntheticLabels.csv(queue))
-    val split = dir.resolve("TEST-ONLY-split.json")
-    assertEquals(
-      TestSupport.cli(
-        Vector(
-          "freeze-split",
-          "--queue",
-          queuePath.toString,
-          "--labels",
-          labels.toString,
-          "--out",
-          split.toString
-        )
-      ),
-      0
-    )
-    val d = root.resolve("modules/entity-resolution/src/test/resources/phase4-sample")
+  test("P5-WO-30: the report with the all-source stream names that input and uses it (library)") {
     val (_, loserLine) = crossSourceLoser(works.indexWhere(_.doi.isDefined))
-    val allSource = dir.resolve("all-source-works.jsonl")
-    Files.writeString(allSource, (workLines :+ loserLine).mkString("", "\n", "\n"))
-    def args(out: Path, extra: Vector[String]) = Vector(
-      "candidate-recall",
-      "--queue",
-      queuePath.toString,
-      "--labels",
-      labels.toString,
-      "--split-manifest",
-      split.toString,
-      "--works",
-      d.resolve("selected-works.jsonl").toString,
-      "--match-candidates",
-      d.resolve("match-candidates.jsonl").toString,
-      "--out-dir",
-      out.toString
-    ) ++ extra
-    val withAll = dir.resolve("with-all-source")
-    assertEquals(
-      TestSupport.cli(args(withAll, Vector("--all-source-works", allSource.toString))),
-      0
+    val allText = (workLines :+ loserLine).mkString("", "\n", "\n")
+    val allPath = "TEST-ONLY/all-source-works.jsonl"
+    def prov(all: Option[String]) = CandidateRecallTool.provenance(
+      paths("--all-source-works" -> allPath),
+      text(full.queue),
+      text(full.labels),
+      text(full.frozen),
+      text(d.resolve("selected-works.jsonl")),
+      text(d.resolve("match-candidates.jsonl")),
+      all,
+      None
     )
-    val j1 = ujson.read(Files.readString(withAll.resolve("candidate-recall-report.json")))
+    val (j1, _) =
+      libReport(allSource = Some(allText), inputs = prov(Some(allText)))
+        .fold(e => fail(e), identity)
     assertEquals(j1("lookupSource").str, "allSource")
-    assertEquals(j1("inputs")("allSourceWorks")("path").str, allSource.toString)
-    assertEquals(
-      j1("inputs")("allSourceWorks")("sha256").str,
-      Hashing.textHash(Files.readString(allSource))
-    )
-    val winnersOnly = dir.resolve("winners-only")
-    assertEquals(TestSupport.cli(args(winnersOnly, Vector.empty)), 0)
-    val j2 = ujson.read(Files.readString(winnersOnly.resolve("candidate-recall-report.json")))
+    assertEquals(j1("inputs")("allSourceWorks")("path").str, allPath)
+    assertEquals(j1("inputs")("allSourceWorks")("sha256").str, Hashing.textHash(allText))
+    val (j2, _) = libReport(inputs = prov(None)).fold(e => fail(e), identity)
     assertEquals(j2("lookupSource").str, "winners")
     assertEquals(j2("inputs")("allSourceWorks"), ujson.Null)
   }
@@ -448,17 +434,15 @@ class CandidateRecallToolSpec extends munit.FunSuite {
     assertEquals(b("evaluated").num.toInt, 0)
   }
 
-  /** Review fix A(1): the CLI must change the endpoint result when `--all-source-works` is given.
-    * The committed queue holds no loser, so the fixture is the committed queue plus ONE queue entry
-    * whose side is the cross-source loser (its pairId derived by `ReviewPair.idOf`, labelled MATCH
-    * by the TEST-ONLY rule). Only that pair can change between the two runs.
+  /** Review fix A(1), at library level since P13B-A3a (the command is retired): the report must
+    * change the endpoint result when the all-source stream is given. The fixture is the labels
+    * input of the verified TEST-ONLY /7 split of the committed queue plus ONE queue entry whose
+    * side is the cross-source loser, labelled MATCH and assigned HELD_OUT. Only that pair can
+    * change between the two reports.
     */
   test(
-    "review fix A(1): candidate-recall --all-source-works changes the endpoint result of the loser pair"
+    "review fix A(1): the report with the all-source stream changes the endpoint result of the loser pair"
   ) {
-    val queuePath = root.resolve("modules/entity-resolution/review-queue/review-queue.jsonl")
-    val queueLines = Files.readString(queuePath).linesIterator.filter(_.trim.nonEmpty).toVector
-    val dir = Files.createTempDirectory("er-cr-all-cli")
     val i = works.indexWhere(w => w.doi.isDefined && w.authors.nonEmpty)
     val w0 = works(i)
     val (rec, loserLine) = crossSourceLoser(i)
@@ -467,68 +451,24 @@ class CandidateRecallToolSpec extends munit.FunSuite {
     val otherRef = refOf(otherWork.authors.head)
     val (sideA, sideB) = if (loserRef < otherRef) (loserRef, otherRef) else (otherRef, loserRef)
     val pid = ReviewPair.idOf(Task.RESEARCHER_IDENTITY, sideA, sideB)
-    val template = queueLines
-      .map(ujson.read(_))
-      .find(o => o("task").str == "RESEARCHER_IDENTITY" && o("countsTowardTarget").bool)
-      .get
-    template("pairId") = pid
-    template("sideA")("ref") = sideA
-    template("sideB")("ref") = sideB
-    template("groupKeys") = ujson.Arr.from(Vector(ujson.Str("crossref-loser:" + rec)))
-    val queueFile = dir.resolve("queue-with-loser.jsonl")
-    Files.writeString(queueFile, (queueLines :+ ujson.write(template)).mkString("", "\n", "\n"))
-    val queue =
-      QueueIO.read(Files.readString(queueFile)).fold(p => fail(p.mkString("; ")), identity)
-    val labels = dir.resolve("TEST-ONLY-labels.csv")
-    Files.writeString(labels, TestOnlySyntheticLabels.csv(queue, Set(pid)))
-    val split = dir.resolve("TEST-ONLY-split.json")
-    assertEquals(
-      TestSupport.cli(
-        Vector(
-          "freeze-split",
-          "--queue",
-          queueFile.toString,
-          "--labels",
-          labels.toString,
-          "--out",
-          split.toString
-        )
-      ),
-      0
+    assert(!labelsInputs.queue.exists(_.pairId == pid))
+    val in = labelsInputs.copy(
+      queue = labelsInputs.queue :+ entry(pid, sideA, sideB),
+      assignments = labelsInputs.assignments :+ gold(pid)
     )
-    val d = root.resolve("modules/entity-resolution/src/test/resources/phase4-sample")
-    val allFile = dir.resolve("all-source-works.jsonl")
-    Files.writeString(allFile, (workLines :+ loserLine).mkString("", "\n", "\n"))
-    def args(out: Path, extra: Vector[String]) = Vector(
-      "candidate-recall",
-      "--queue",
-      queueFile.toString,
-      "--labels",
-      labels.toString,
-      "--split-manifest",
-      split.toString,
-      "--works",
-      d.resolve("selected-works.jsonl").toString,
-      "--match-candidates",
-      d.resolve("match-candidates.jsonl").toString,
-      "--out-dir",
-      out.toString
-    ) ++ extra
-    val winnersDir = dir.resolve("winners")
-    val allDir = dir.resolve("all-source")
-    assertEquals(TestSupport.cli(args(winnersDir, Vector.empty)), 0)
-    assertEquals(TestSupport.cli(args(allDir, Vector("--all-source-works", allFile.toString))), 0)
-    val jw = ujson.read(Files.readString(winnersDir.resolve("candidate-recall-report.json")))
-    val ja = ujson.read(Files.readString(allDir.resolve("candidate-recall-report.json")))
+    val allText = (workLines :+ loserLine).mkString("", "\n", "\n")
+    val (jw, _) = libReport(in = in).fold(e => fail(e), identity)
+    val (ja, _) = libReport(in = in, allSource = Some(allText)).fold(e => fail(e), identity)
+    for (j <- Seq(jw, ja)) {
+      assert(!j("results").obj.contains("CALIBRATION"), j("results").obj.keys.toString)
+      assert(j("calibrationWithheld")("withheld").bool)
+    }
     def sections(j: ujson.Value): Vector[ujson.Value] =
-      for (
-        sp <- Vector("CALIBRATION", "HELD_OUT");
-        t <- Vector("WORK_RESOLUTION", "RESEARCHER_IDENTITY")
-      )
-        yield j("results")(sp)(t)
+      for (t <- Vector("WORK_RESOLUTION", "RESEARCHER_IDENTITY"))
+        yield j("results")("HELD_OUT")(t)
     def total(j: ujson.Value, key: String): Int = sections(j).map(_(key).num.toInt).sum
     // the by-reason counts are not capped (the pair list is capped at MissedCap and sorted by pairId,
-    // and this fixture has more missing pairs than the cap), so the assertions use the counts
+    // and this fixture can have more missing pairs than the cap), so the assertions use the counts
     def reasonTotal(j: ujson.Value, reason: String): Int =
       sections(j)
         .map(_("endpointNotInWorksByReason").obj.get(reason).map(_.num.toInt).getOrElse(0))
@@ -580,24 +520,25 @@ class CandidateRecallToolSpec extends munit.FunSuite {
     )
   }
 
-  // VERSION PIN for er-candidate-recall/5 (the P5-WO-30 all-source change). The assertion on
-  // CandidateRecallTool.Version and on the "tool" field is the pin. The key checks (lookupSource,
-  // allSourceRecords, endpointNotInWorksByReason, endpointNotInWorksPairs, goldMatchPairsNotInQueue)
-  // only check that the keys are present. They cannot by themselves distinguish /4 from /5: the
-  // earlier /4 reports already carry most of these keys.
-  test("version pin: er-candidate-recall/5 is the tool version; the all-source keys are present") {
-    assertEquals(CandidateRecallTool.Version, "er-candidate-recall/5")
+  // VERSION PIN for er-candidate-recall/7 (P13B-A3a: the command is retired; the library reports the
+  // HELD_OUT partition of a verified /7 split only; /6 was P13B-A1 repair finding 2, /5 the
+  // P5-WO-30 all-source change). The assertion on CandidateRecallTool.Version and on the "tool" field
+  // is the pin. The key checks (lookupSource, allSourceRecords, endpointNotInWorksByReason,
+  // endpointNotInWorksPairs, goldMatchPairsNotInQueue) only check that the keys are present;
+  // `measure` called directly still reports the partitions it is given (both by default).
+  test("version pin: er-candidate-recall/7 is the tool version; the all-source keys are present") {
+    assertEquals(CandidateRecallTool.Version, "er-candidate-recall/7")
     val none = Map.empty[String, QueueEntry]
     val all = CandidateRecallTool
       .measure(Vector.empty, none, workLines, candLines, Some(workLines))
       .fold(m => fail(m), identity)
-    assertEquals(all("tool").str, "er-candidate-recall/5")
+    assertEquals(all("tool").str, "er-candidate-recall/7")
     assertEquals(all("lookupSource").str, "allSource")
     assertEquals(all("allSourceRecords").num.toInt, workLines.count(_.trim.nonEmpty))
     val winners = CandidateRecallTool
       .measure(Vector.empty, none, workLines, candLines)
       .fold(m => fail(m), identity)
-    assertEquals(winners("tool").str, "er-candidate-recall/5")
+    assertEquals(winners("tool").str, "er-candidate-recall/7")
     assertEquals(winners("lookupSource").str, "winners")
     assertEquals(winners("allSourceRecords"), ujson.Null)
     for (sp <- Vector(Split.CALIBRATION, Split.HELD_OUT); t <- Task.values.toVector) {
@@ -608,67 +549,13 @@ class CandidateRecallToolSpec extends munit.FunSuite {
     }
   }
 
-  // CHARACTERIZATION TEST. A malformed JSON line in --works or in --all-source-works exits 1, and
-  // the ordinary candidate-recall-report.json is not written in the output directory. Other files
-  // in that directory are not checked.
+  // CHARACTERIZATION TEST (library since P13B-A3a). A malformed JSON line in the works export or in
+  // the all-source stream refuses the report (Left): nothing is returned that could be written.
   test(
-    "characterization: a malformed JSON line in --works or --all-source-works exits 1 and the report file is not written"
+    "characterization: a malformed JSON line in the works export or the all-source stream refuses the report"
   ) {
-    val queuePath = root.resolve("modules/entity-resolution/review-queue/review-queue.jsonl")
-    val queue = QueueIO.read(Files.readString(queuePath)).toOption.get
-    val dir = Files.createTempDirectory("er-cr-malformed")
-    val labels = dir.resolve("TEST-ONLY-labels.csv")
-    Files.writeString(labels, TestOnlySyntheticLabels.csv(queue))
-    val split = dir.resolve("TEST-ONLY-split.json")
-    assertEquals(
-      TestSupport.cli(
-        Vector(
-          "freeze-split",
-          "--queue",
-          queuePath.toString,
-          "--labels",
-          labels.toString,
-          "--out",
-          split.toString
-        )
-      ),
-      0
-    )
-    val d = root.resolve("modules/entity-resolution/src/test/resources/phase4-sample")
     val badLines = (workLines :+ "{broken").mkString("", "\n", "\n")
-    val badWorks = dir.resolve("bad-works.jsonl")
-    Files.writeString(badWorks, badLines)
-    val badAll = dir.resolve("bad-all-source-works.jsonl")
-    Files.writeString(badAll, badLines)
-    def args(works: Path, out: Path, extra: Vector[String]) = Vector(
-      "candidate-recall",
-      "--queue",
-      queuePath.toString,
-      "--labels",
-      labels.toString,
-      "--split-manifest",
-      split.toString,
-      "--works",
-      works.toString,
-      "--match-candidates",
-      d.resolve("match-candidates.jsonl").toString,
-      "--out-dir",
-      out.toString
-    ) ++ extra
-    val o1 = dir.resolve("out-works")
-    assertEquals(TestSupport.cli(args(badWorks, o1, Vector.empty)), 1)
-    assert(!Files.exists(o1.resolve("candidate-recall-report.json")))
-    val o2 = dir.resolve("out-all-source")
-    assertEquals(
-      TestSupport.cli(
-        args(
-          d.resolve("selected-works.jsonl"),
-          o2,
-          Vector("--all-source-works", badAll.toString)
-        )
-      ),
-      1
-    )
-    assert(!Files.exists(o2.resolve("candidate-recall-report.json")))
+    assert(libReport(worksText = badLines).isLeft)
+    assert(libReport(allSource = Some(badLines)).isLeft)
   }
 }

@@ -8,6 +8,9 @@ import TestSupport.{author, root, work}
 
 /** Review round 2 repairs in the review tooling: N2, N4, N5, N6. */
 class RepairRound2ReviewSpec extends munit.FunSuite {
+  // P13B-A3a: the first test of a JVM builds the shared TEST-ONLY /7 fixtures (dry runs, freezes
+  // and a resolver run), which can take longer than the 30 s default
+  override val munitTimeout = scala.concurrent.duration.Duration(300, "s")
 
   private val queuePath = root.resolve("modules/entity-resolution/review-queue/review-queue.jsonl")
   private lazy val queueText = Files.readString(queuePath)
@@ -182,15 +185,40 @@ class RepairRound2ReviewSpec extends munit.FunSuite {
       ),
       1
     )
-    val r = EvaluationTool.prepare(
-      queueText,
-      Files.readString(labels),
-      Files.readString(edited),
-      Map.empty,
-      java.time.Instant.now(),
-      reviewerCheck = TestSupport.AllowTestOnly
+    val probs = SplitDesign.verify(
+      ujson.read(Files.readString(edited)),
+      LabelFile
+        .validateWith(
+          Files.readString(labels),
+          queue,
+          java.time.Instant.now(),
+          TestSupport.AllowTestOnly
+        )
+        .toOption
+        .get
+        .accepted,
+      queue,
+      SourceRecords.sha256(Files.readString(labels).getBytes("UTF-8")),
+      SourceRecords.sha256(queueText.getBytes("UTF-8"))
     )
-    assert(r.left.exists(_.contains("labels recorded in the manifest differ")), r.toString)
+    assert(probs.exists(_.contains("labels recorded in the manifest differ")), probs.toString)
+    // P13B-A3a: the evaluation side is /7; the same hand edit of a FROZEN /7 manifest (one label
+    // flipped, hash recomputed) is refused by the full verification, so evaluate-held-out refuses
+    // it and the library cannot be given it (EvaluationTool.prepare takes only a VerifiedSplit)
+    val s7 = V7TestFixtures.setup
+    val m7 = ujson.read(Files.readString(s7.frozen))
+    val row7 = m7("assignments").arr.head
+    row7("label") = if (row7("label").str == "MATCH") "NON_MATCH" else "MATCH"
+    val edited7 = dir.resolve("edited-split-v7.json")
+    Files.writeString(edited7, StratifiedSplit.render(V7TestFixtures.rehash(m7)))
+    val (c7, e7) = V7TestFixtures.heldOut(
+      s7.copy(frozen = edited7),
+      V7TestFixtures.runDir,
+      dir.resolve("n4-v7-out")
+    )
+    assertEquals(c7, 1, e7)
+    assert(e7.contains("split check failed"), e7)
+    assert(!Files.exists(dir.resolve("n4-v7-out")))
     // unedited manifest passes the same check
     assertEquals(
       TestSupport.cli(
@@ -503,78 +531,35 @@ class RepairRound2ReviewSpec extends munit.FunSuite {
       2
     )
     assert(!Files.exists(split))
-    // evaluate: refused (exit 1) FOR THE REVIEWER, not for a missing input. The split manifest is a
-    // real one (frozen through the library-level test variant) and the run directory is a real
-    // resolver run, so the only defect left is the TEST-ONLY reviewer.
-    val testSplit = dir.resolve("TEST-ONLY-split.json")
+    // evaluate-held-out (P13B-A3a: the /7 evaluation command; the retired evaluate refuses every
+    // call): refused (exit 1) FOR THE REVIEWER, not for a missing input. The split manifest is a
+    // real TEST-ONLY frozen /7 one and the run directory is a real resolver run, so the only defect
+    // left on the production entry is the TEST-ONLY reviewer (checked before the approval record).
+    val s7 = V7TestFixtures.setup
+    val out = dir.resolve("out")
+    val args = V7TestFixtures.heldOutArgs(s7, V7TestFixtures.runDir, out)
+    // control: the same inputs through the TEST-ONLY entry succeed, so the inputs are complete
     assertEquals(
-      TestSupport.cli(
-        Vector(
-          "freeze-split",
-          "--queue",
-          queuePath.toString,
-          "--labels",
-          labels.toString,
-          "--out",
-          testSplit.toString
-        )
-      ),
+      V7TestFixtures.heldOut(s7, V7TestFixtures.runDir, dir.resolve("out-control"))._1,
       0
     )
-    val runOut = dir.resolve("run-out")
-    assertEquals(
-      org.scholarchain.entityresolution.run.ResolveCli.exec(
-        Array(
-          "--repo-root",
-          root.toString,
-          "--queue",
-          root.relativize(queuePath).toString,
-          "--out-dir",
-          runOut.toString
-        )
-      ),
-      0
-    )
-    val runDir = {
-      val ds = Files.list(runOut)
-      try
-        scala.jdk.CollectionConverters
-          .IteratorHasAsScala(ds.iterator)
-          .asScala
-          .filter(_.getFileName.toString.startsWith("run-"))
-          .next()
-      finally ds.close()
-    }
-    def evalArgs(out: String) = Vector(
-      "--queue",
-      queuePath.toString,
-      "--labels",
-      labels.toString,
-      "--split-manifest",
-      testSplit.toString,
-      "--run-dir",
-      runDir.toString,
-      "--out-dir",
-      dir.resolve(out).toString
-    )
-    // control: the same inputs through the test-only variant succeed, so inputs are complete
-    assertEquals(TestSupport.evalCli(evalArgs("out-control")), 0)
-    // production evaluate: exit 1 with the rejected-rows message, and nothing written
+    // production evaluate-held-out: exit 1 with the rejected-rows message, and nothing written
     val err = new java.io.ByteArrayOutputStream()
     val oldErr = System.err
     val code =
       try {
         System.setErr(new java.io.PrintStream(err, true, "UTF-8"))
-        EvaluateCli.exec(evalArgs("out"))
+        ReviewCli.exec(args)
       } finally System.setErr(oldErr)
     assertEquals(code, 1, err.toString("UTF-8"))
-    // the refusal is the rejected-rows refusal (every row names the TEST-ONLY reviewer), not an input error
+    // the refusal is the rejected-rows refusal (every row names the TEST-ONLY reviewer), not an
+    // input error and not the approval record
     assert(
-      err.toString("UTF-8").contains("label file has") &&
-        err.toString("UTF-8").contains("rejected rows"),
+      err.toString("UTF-8").contains("--labels") &&
+        err.toString("UTF-8").contains("rejected row"),
       err.toString("UTF-8")
     )
-    assert(!Files.exists(dir.resolve("out")))
+    assert(!Files.exists(out))
     // the library-level test variant accepts it, and it is not reachable from a CLI flag
     val ok = LabelFile.validateWith(
       TestOnlySyntheticLabels.csv(queue),

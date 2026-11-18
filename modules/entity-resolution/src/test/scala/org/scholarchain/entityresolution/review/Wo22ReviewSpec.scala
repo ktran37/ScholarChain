@@ -1,148 +1,61 @@
 package org.scholarchain.entityresolution.review
 
-import java.io.{ByteArrayOutputStream, PrintStream}
 import java.nio.charset.StandardCharsets
 import java.nio.file.{Files, Path}
 
-import scala.jdk.CollectionConverters.*
-import scala.util.{Try, Using}
-
-import org.scholarchain.entityresolution.run.ResolveCli
+import scala.util.Try
 
 import TestSupport.root
+import V7TestFixtures.{copyDir, heldOut, runDir, setup, setupVerified}
 
-/** P5-WO-22 (shared labelsRead check; missing manifest and directory-as-file are exit 2). TEST-ONLY
-  * synthetic labels in temporary directories.
+/** P5-WO-22 (shared labelsRead check; missing manifest and directory-as-file are exit 2), migrated
+  * in P13B-A3a (human decision D-C (b)) onto the `/7` path: `evaluate-held-out` for the command
+  * rules, the candidate-recall LIBRARY (`CandidateRecallTool.report`) for the run-manifest rule of
+  * the retired `candidate-recall` command. TEST-ONLY synthetic labels in temporary directories.
   */
 class Wo22ReviewSpec extends munit.FunSuite {
+  // P13B-A3a: the first test of a JVM builds the shared TEST-ONLY /7 fixtures (dry runs, freezes
+  // and a resolver run), which can take longer than the 30 s default
+  override val munitTimeout = scala.concurrent.duration.Duration(300, "s")
 
-  private val queuePath = root.resolve("modules/entity-resolution/review-queue/review-queue.jsonl")
-  private lazy val queueText = Files.readString(queuePath)
-  private lazy val queue = QueueIO.read(queueText).toOption.get
   private def read(p: Path) = Files.readString(p, StandardCharsets.UTF_8)
-  private def sha(t: String) = SourceRecords.sha256(t.getBytes(StandardCharsets.UTF_8))
-
-  private def withStderr[T](f: => T): (T, String) = {
-    val old = System.err
-    val buf = new ByteArrayOutputStream()
-    System.setErr(new PrintStream(buf, true, "UTF-8"))
-    try { val r = f; (r, buf.toString("UTF-8")) }
-    finally System.setErr(old)
-  }
 
   private lazy val dir = Files.createTempDirectory("er-wo22")
-  private lazy val labelsText = TestOnlySyntheticLabels.csv(queue)
-  private lazy val labels: Path = {
-    val p = dir.resolve("TEST-ONLY-labels.csv")
-    Files.writeString(p, labelsText)
-    p
-  }
-  private lazy val accepted: Vector[Label] =
-    LabelFile
-      .validateWith(labelsText, queue, java.time.Instant.now(), TestSupport.AllowTestOnly)
-      .fold(e => fail(e), _.accepted)
-  private lazy val split: Path = {
-    val p = dir.resolve("TEST-ONLY-split.json")
-    assertEquals(
-      TestSupport.cli(
-        Vector(
-          "freeze-split",
-          "--queue",
-          queuePath.toString,
-          "--labels",
-          labels.toString,
-          "--out",
-          p.toString
-        )
-      ),
-      0
-    )
-    p
-  }
-  private lazy val run: Path = {
-    val out = dir.resolve("run-out")
-    assertEquals(
-      ResolveCli.exec(
-        Array(
-          "--repo-root",
-          root.toString,
-          "--queue",
-          root.relativize(queuePath).toString,
-          "--out-dir",
-          out.toString
-        )
-      ),
-      0
-    )
-    Using.resource(Files.list(out))(
-      _.iterator.asScala.filter(_.getFileName.toString.startsWith("run-")).next()
-    )
-  }
-
-  private def evalArgs(splitP: Path, out: Path, runDir: Path = run) =
-    Vector(
-      "--queue",
-      queuePath.toString,
-      "--labels",
-      labels.toString,
-      "--split-manifest",
-      splitP.toString,
-      "--run-dir",
-      runDir.toString,
-      "--out-dir",
-      out.toString
-    )
-
   private val works = root.resolve("modules/entity-resolution/src/test/resources/phase4-sample")
-  private def crArgs(splitP: Path, out: Path, runDir: Option[Path] = None) =
-    Vector(
-      "candidate-recall",
-      "--queue",
-      queuePath.toString,
-      "--labels",
-      labels.toString,
-      "--split-manifest",
-      splitP.toString,
-      "--works",
-      works.resolve("selected-works.jsonl").toString,
-      "--match-candidates",
-      works.resolve("match-candidates.jsonl").toString,
-      "--out-dir",
-      out.toString
-    ) ++ runDir.toVector.flatMap(d => Vector("--run-dir", d.toString))
-
-  /** A fully self-consistent manifest: assignments RECOMPUTED for (seed, pct) and re-hashed. */
-  private def consistent(name: String, seed: String, pct: Int): Path = {
-    val m = SplitDesign.manifest(
-      SplitDesign.assign(accepted, queue, seed, pct),
-      accepted,
-      sha(queueText),
-      sha(labelsText),
-      seed,
-      pct,
-      queue
-    )
-    val p = dir.resolve(name)
-    Files.writeString(p, ujson.write(m, indent = 2) + "\n")
-    p
-  }
 
   private def written(d: Path): Boolean = Files.exists(d) && Files.list(d).iterator.hasNext
 
   private def badRun(name: String, manifest: Option[String]): Path = {
     val bad = dir.resolve(name)
-    Using.resource(Files.walk(run)) { st =>
-      st.iterator.asScala.foreach { p =>
-        val t = bad.resolve(run.relativize(p).toString)
-        if (Files.isDirectory(p)) Files.createDirectories(t) else Files.copy(p, t)
-      }
-    }
+    copyDir(runDir, bad)
     manifest.foreach(t => Files.writeString(bad.resolve("manifest.json"), t))
     bad
   }
 
-  test("labelsRead that is not absent or boolean false is exit 1 in BOTH tools, nothing written") {
-    val good = ujson.read(read(run.resolve("manifest.json"))).asInstanceOf[ujson.Obj]
+  private lazy val labelsInputs = EvaluationTool
+    .prepareLabelsOnly(
+      read(setup.queue),
+      read(setup.labels),
+      setupVerified,
+      java.time.Instant.now(),
+      TestSupport.AllowTestOnly
+    )
+    .fold(e => fail(e), identity)
+
+  /** The candidate-recall library report with the run manifest `text`. */
+  private def crReport(text: String) =
+    CandidateRecallTool.report(
+      labelsInputs,
+      read(setup.queue),
+      read(works.resolve("selected-works.jsonl")),
+      read(works.resolve("match-candidates.jsonl")),
+      None,
+      Some(text),
+      ujson.Obj()
+    )
+
+  test("labelsRead that is not absent or boolean false is refused by BOTH paths, nothing written") {
+    val good = ujson.read(read(runDir.resolve("manifest.json"))).asInstanceOf[ujson.Obj]
     def withLR(v: ujson.Value): String = {
       val m = ujson.read(ujson.write(good)).asInstanceOf[ujson.Obj]
       m("labelsRead") = v; ujson.write(m)
@@ -158,14 +71,12 @@ class Wo22ReviewSpec extends munit.FunSuite {
     for ((n, v) <- variants) {
       val bad = badRun(s"w22-run-$n", Some(withLR(v)))
       val eo = dir.resolve(s"w22-eval-$n")
-      val e = withStderr(TestSupport.evalCli(evalArgs(split, eo, bad)))
-      assertEquals(e._1, 1, s"evaluate $n")
-      assert(!written(eo), s"evaluate $n wrote")
-      val co = dir.resolve(s"w22-cr-$n")
-      val c = withStderr(TestSupport.cli(crArgs(split, co, Some(bad))))
-      assertEquals(c._1, 1, s"candidate-recall $n")
-      assert(c._2.contains("labelsRead"), s"candidate-recall $n message: ${c._2}")
-      assert(!written(co), s"candidate-recall $n wrote")
+      val (code, err) = heldOut(setup, bad, eo)
+      assertEquals(code, 1, s"evaluate-held-out $n: $err")
+      assert(err.contains("labelsRead"), s"evaluate-held-out $n message: $err")
+      assert(!written(eo), s"evaluate-held-out $n wrote")
+      val c = crReport(withLR(v))
+      assert(c.left.exists(_.contains("labelsRead")), s"candidate-recall report $n: $c")
     }
     // boolean false and an absent key are still accepted by both
     val absent = {
@@ -174,11 +85,13 @@ class Wo22ReviewSpec extends munit.FunSuite {
     }
     for ((n, t) <- Seq("false" -> withLR(ujson.False), "absent" -> absent)) {
       val bad = badRun(s"w22-ok-$n", Some(t))
-      val co = dir.resolve(s"w22-ok-cr-$n")
-      val c = withStderr(TestSupport.cli(crArgs(split, co, Some(bad))))._1
+      val eo = dir.resolve(s"w22-ok-eval-$n")
       // round 16 F7: the labelsRead value does not refuse a valid run; the exit code is exact
-      assertEquals(c, 0, s"candidate-recall $n")
-      assert(written(co), s"candidate-recall $n wrote nothing")
+      val (code, err) = heldOut(setup, bad, eo)
+      assertEquals(code, 0, s"evaluate-held-out $n: $err")
+      assert(written(eo), s"evaluate-held-out $n wrote nothing")
+      val c = crReport(t)
+      assert(c.exists(_._2.isEmpty), s"candidate-recall report $n: $c")
     }
   }
 
@@ -204,47 +117,34 @@ class Wo22ReviewSpec extends munit.FunSuite {
       )
   }
 
-  test("a --run-dir without manifest.json is exit 2 in both tools, nothing written") {
+  // P13B-A3a: the candidate-recall half (its --run-dir read) went with the retired command
+  test("a --run-dir without manifest.json is exit 2 in evaluate-held-out, nothing written") {
     val bad = badRun("w22-no-manifest", None)
     Files.delete(bad.resolve("manifest.json"))
     val eo = dir.resolve("w22-nm-eval")
-    val e = withStderr(TestSupport.evalCli(evalArgs(split, eo, bad)))
-    assertEquals(e._1, 2)
-    assert(e._2.contains("manifest.json"), e._2)
+    val (code, err) = heldOut(setup, bad, eo)
+    assertEquals(code, 2, err)
+    assert(err.contains("manifest.json"), err)
     assert(!written(eo))
-    val co = dir.resolve("w22-nm-cr")
-    val c = withStderr(TestSupport.cli(crArgs(split, co, Some(bad))))
-    assertEquals(c._1, 2)
-    assert(!written(co))
   }
 
-  test("a directory passed as a file input flag, or a file as --run-dir, is exit 2 in both tools") {
+  test("a directory passed as a file input flag, or a file as --run-dir, is exit 2") {
     val d = dir.resolve("w22-a-directory")
     Files.createDirectories(d)
     val out = dir.resolve("w22-dir-out")
-    def swap(a: Vector[String], flag: String, v: String) = a.updated(a.indexOf(flag) + 1, v)
-    for (flag <- Seq("--queue", "--labels", "--split-manifest"))
-      assertEquals(
-        withStderr(TestSupport.evalCli(swap(evalArgs(split, out), flag, d.toString)))._1,
-        2,
-        s"evaluate $flag"
+    for (
+      (flag, s) <- Seq(
+        "--queue" -> setup.copy(queue = d),
+        "--labels" -> setup.copy(labels = d),
+        "--rule2-labels" -> setup.copy(rule2 = d),
+        "--split-manifest" -> setup.copy(frozen = d)
       )
-    assertEquals(
-      withStderr(TestSupport.evalCli(swap(evalArgs(split, out), "--run-dir", labels.toString)))._1,
-      2,
-      "evaluate --run-dir is a file"
-    )
-    for (flag <- Seq("--queue", "--labels", "--split-manifest", "--works", "--match-candidates"))
-      assertEquals(
-        withStderr(TestSupport.cli(swap(crArgs(split, out), flag, d.toString)))._1,
-        2,
-        s"candidate-recall $flag"
-      )
-    assertEquals(
-      withStderr(TestSupport.cli(crArgs(split, out, Some(labels))))._1,
-      2,
-      "candidate-recall --run-dir is a file"
-    )
+    ) {
+      val r = Try(heldOut(s, runDir, out))
+      assert(r.isSuccess, s"evaluate-held-out $flag threw ${r.failed.toOption}")
+      assertEquals(r.get._1, 2, s"evaluate-held-out $flag: ${r.get._2}")
+    }
+    assertEquals(heldOut(setup, setup.labels, out)._1, 2, "evaluate-held-out --run-dir is a file")
     assert(!written(out))
   }
 }

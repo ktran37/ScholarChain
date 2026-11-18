@@ -7,25 +7,33 @@ import scala.jdk.CollectionConverters.*
 // P5-WO-29 review round 11 repairs: F5 (batch manifest without queueSha256), F8 (evaluate writes are
 // all-or-nothing).
 class Wo29ReviewSpec extends munit.FunSuite {
+  // P13B-A3a: the first test of a JVM builds the shared TEST-ONLY /7 fixtures (dry runs, freezes
+  // and a resolver run), which can take longer than the 30 s default
+  override val munitTimeout = scala.concurrent.duration.Duration(300, "s")
 
   test("P5-WO-29 F5: a batch manifest without queueSha256 is refused for any queue") {
     val noQueue = BatchBinding.Batch("sha256:b", None, Set("p1"))
     val problems = BatchBinding.problems(noQueue, Some("sha256:s"), "sha256:q")
     assert(problems.exists(_.contains("no queueSha256")), problems.toString)
-    // a batch that names the evaluated queue is still accepted
+    // a batch that names the evaluated queue, and is the batch the split recorded, is still
+    // accepted (P13B-A3c: the recorded sha256 is now compared too, so the fixture records "b")
     val bound = BatchBinding.Batch("sha256:b", Some("sha256:q"), Set("p1"))
-    assertEquals(BatchBinding.problems(bound, Some("sha256:s"), "sha256:q"), Vector.empty[String])
+    assertEquals(BatchBinding.problems(bound, Some("sha256:b"), "sha256:q"), Vector.empty[String])
   }
 
-  test("P5-WO-29 F8: a failed evaluate write rolls back every file (all-or-nothing)") {
+  // P13B-A3a: the retired evaluate wrote through EvaluateCli.write, which is gone; evaluate-held-out
+  // writes its report files through the same all-or-nothing helper, AtomicFiles.writeAll
+  test("P5-WO-29 F8: a failed report write rolls back every file (all-or-nothing)") {
     val dir = Files.createTempDirectory("er-eval-8")
     Files.writeString(dir.resolve("a.json"), "old")
-    val r = EvaluateCli.write(
-      Map("a.json" -> "new", "b.json" -> "x"),
-      dir,
-      n => if (n == "b.json") throw new java.io.IOException("injected failure")
+    val r = scala.util.Try(
+      AtomicFiles.writeAll(
+        dir,
+        Map("a.json" -> "new", "b.json" -> "x"),
+        n => if (n == "b.json") throw new java.io.IOException("injected failure")
+      )
     )
-    assert(r.isLeft, r.toString)
+    assert(r.isFailure, r.toString)
     assertEquals(Files.readString(dir.resolve("a.json")), "old")
     assert(!Files.exists(dir.resolve("b.json")))
     val names = Files.list(dir).iterator().asScala.map(_.getFileName.toString).toSet
@@ -408,8 +416,10 @@ class Wo29ReviewSpec extends munit.FunSuite {
     finally System.setErr(old)
   }
 
+  // P13B-A3a: on the /7 path (evaluate-held-out over the TEST-ONLY frozen split of
+  // V7TestFixtures.setup); the retired evaluate refuses every call before it looks at --out-dir
   test(
-    "round 20 N-7: evaluate refuses the link/.. form through a link into review-queue/deep; nothing changes"
+    "round 20 N-7: evaluate-held-out refuses the link/.. form through a link into review-queue/deep; nothing changes"
   ) {
     import java.nio.file.{Files => F}
     val repo = F.createTempDirectory("er-wo29-n7").resolve("repo")
@@ -419,26 +429,20 @@ class Wo29ReviewSpec extends munit.FunSuite {
     F.createSymbolicLink(repo.resolve("link"), deep)
     val before = snapshotDir(frozen)
     val out = repo.resolve("link").resolve("..")
-    val args = Vector(
-      "--queue",
-      repo.resolve("q.jsonl").toString,
-      "--labels",
-      repo.resolve("l.csv").toString,
-      "--split-manifest",
-      repo.resolve("s.json").toString,
-      "--run-dir",
-      repo.resolve("run").toString,
-      "--out-dir",
-      out.toString
-    )
-    val (code, err) = captureErr(EvaluateCli.exec(args))
-    assertEquals(code, 1)
+    val (code, err) =
+      V7TestFixtures.heldOut(V7TestFixtures.setup, V7TestFixtures.runDir, out)
+    assertEquals(code, 1, err)
     assert(err.contains("refusing to write inside a review-queue directory"), err)
+    assertEquals(snapshotDir(frozen), before)
+    // the retired command refuses the same call outright
+    val (c2, e2) = captureErr(EvaluateCli.exec(Vector("--out-dir", out.toString)))
+    assertEquals(c2, 1)
+    assert(e2.contains("evaluate is retired"), e2)
     assertEquals(snapshotDir(frozen), before)
   }
 
   test(
-    "round 20 N-1: a symbolic link loop is an unresolvable output directory: queue and evaluate exit 2, nothing written"
+    "round 20 N-1: a symbolic link loop is an unresolvable output directory: queue and evaluate-held-out exit 2, nothing written"
   ) {
     import java.nio.file.{Files => F}
     val base = F.createTempDirectory("er-wo29-n1loop")
@@ -451,27 +455,11 @@ class Wo29ReviewSpec extends munit.FunSuite {
     )
     assertEquals(qc, 2)
     assert(qerr.contains("cannot resolve --out-dir"), qerr)
-    val (ec, eerr) = captureErr(
-      EvaluateCli.exec(
-        Vector(
-          "--queue",
-          repo.resolve("q.jsonl").toString,
-          "--labels",
-          repo.resolve("l.csv").toString,
-          "--split-manifest",
-          repo.resolve("s.json").toString,
-          "--run-dir",
-          repo.resolve("run").toString,
-          "--out-dir",
-          out.toString
-        )
-      )
-    )
-    assertEquals(ec, 2)
+    val (ec, eerr) = V7TestFixtures.heldOut(V7TestFixtures.setup, V7TestFixtures.runDir, out)
+    assertEquals(ec, 2, eerr)
     assert(eerr.contains("cannot resolve --out-dir"), eerr)
     assert(!F.exists(base.resolve("b").resolve("x")), "nothing may be created through the loop")
   }
-
   test(
     "round 20 N-2: an output directory OUTSIDE the repository is compared by its full resolved path (pinned over-refusal)"
   ) {

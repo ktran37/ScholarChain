@@ -1,0 +1,17 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] Defining ThisBuild / bgCopyClasspath
+[info] The new value will be used by Compile / bgRun, Compile / bgRunMain and 37 others.
+[info] 	Run `last` for details.
+[info] Reapplying settings...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] running org.scholarchain.entityresolution.review.ReviewCli freeze-split-v7 --queue modules/entity-resolution/review-queue/review-queue.jsonl --labels docs/agent-runs/phase-05/verification/rule2-evaluation/combined-labels-283.csv --rule2-labels docs/agent-runs/phase-05/verification/rule2-evaluation/rule2-labels-approved.csv --dry-run-manifest docs/agent-runs/phase-13b/verification/split-manifest-v7-dry-run.json --approval-record docs/agent-runs/phase-13b/human-gate-er-split-v7.md --out docs/agent-runs/phase-13b/verification/split-manifest-v7.json
+status FROZEN: wrote docs/agent-runs/phase-13b/verification/split-manifest-v7.json
+sha256 5425fc499d638387281773fa46fef554b6629f51bd5da253d441d4c13dbf52bb  split-manifest-v7.json
+approval record docs/agent-runs/phase-13b/human-gate-er-split-v7.md sha256 439596a8924967e67826f0c4ea3753dd38c94945abc9d388ec0856daec71aad5; dry-run manifest file sha256 2b2549bc38ed5193425f61d3b107245d7060dd6d5b8259662186288356b7a4fa; approved manifestSha256 aa49b8fdae929d5966294fba25bcd2ca08ed7ed32512c71691d791e1efa19872
+code location modules/entity-resolution/target/scala-3.3.9/scholarchain-entity-resolution_3-0.1.0-SNAPSHOT.jar relative to the repository root (anchor: production)
+[success] Total time: 9 s, completed Nov 17, 2026, 10:45:38 PM
+exit 0

@@ -12,8 +12,16 @@ import org.scholarchain.hadoop.adversarial.AdvSuite
   * REJECT (a TEST-ONLY reviewer can never be accepted by a production validator), and the split and
   * batch tools are driven with in-memory `Label` values that never pass through a CLI.
   */
-class ErpReviewToolsSpec extends AdvSuite {
+class ErpReviewToolsSpec extends AdvSuite with ErpV7Asserts {
+  // P13B-A3b: two tests build a TEST-ONLY frozen /7 split (dry run, freeze, verification)
+  override val munitTimeout = scala.concurrent.duration.Duration(300, "s")
   import ErpKit.*
+
+  /** P13B-A3b: a TEST-ONLY frozen /7 split of a two-pair queue (no resolver run), for the
+    * `evaluate-held-out` guards that refuse before any run is read.
+    */
+  private lazy val small: ErpV7Kit.Fx =
+    ErpV7Kit.build("rev-small", Seq(qline(1), qline(2)).mkString("\n") + "\n", withRun = false)
 
   // ---- helpers ----------------------------------------------------------------------------------------
 
@@ -213,100 +221,168 @@ class ErpReviewToolsSpec extends AdvSuite {
     assertEquals(cs, 2, csOut)
     assert(csOut.contains("check-split: label file has 2 rejected rows"), csOut)
 
-    val (ev, evOut) = captured(
+    // P13B-A3b (human decision D-C (b)): `evaluate` and `candidate-recall` are RETIRED. Through the
+    // production dispatcher both refuse this call, like every call, with exit 1 and write nothing
+    // (their retirement message, not a label refusal: they read no label any more).
+    val evalArgs = Vector(
+      "--queue",
+      q.toString,
+      "--labels",
+      labels.toString,
+      "--split-manifest",
+      split.toString,
+      "--run-dir",
+      runDir.toString,
+      "--out-dir",
+      evalOut.toString
+    )
+    assertRetired("evaluate", ErpV7Kit.retiredProd("evaluate", evalArgs), Some(evalOut))
+    val recallOut = dir.resolve("recall-out")
+    val recallArgs = Vector(
+      "--queue",
+      q.toString,
+      "--labels",
+      labels.toString,
+      "--split-manifest",
+      split.toString,
+      "--works",
+      phase4.resolve("selected-works.jsonl").toString,
+      "--match-candidates",
+      phase4.resolve("match-candidates.jsonl").toString,
+      "--out-dir",
+      recallOut.toString
+    )
+    assertRetired(
+      "candidate-recall",
+      ErpV7Kit.retiredProd("candidate-recall", recallArgs),
+      Some(recallOut)
+    )
+
+    // The evaluation entry point now is `evaluate-held-out`. Over a GENUINE TEST-ONLY frozen /7
+    // split of the same queue (built by the module's TEST-ONLY helper, frozen against a TEST-ONLY
+    // approval root), the PRODUCTION entry refuses the fixture reviewer in `labels`: exit 1
+    // exactly, the label refusal with its row count, and no output path.
+    val fx = small
+    assertEquals(fx.queueText, Files.readString(q), "fixture: the /7 split is of the same queue")
+    val heldOutOut = dir.resolve("held-out-out")
+    val (eh, ehOut) = captured(
       ReviewCli.exec(
         Vector(
-          "evaluate",
+          "evaluate-held-out",
           "--queue",
-          q.toString,
+          fx.queue.toString,
           "--labels",
           labels.toString,
+          "--rule2-labels",
+          fx.s.rule2.toString,
           "--split-manifest",
-          split.toString,
+          fx.frozen.toString,
+          "--approval-record",
+          fx.s.approval.toString,
           "--run-dir",
           runDir.toString,
           "--out-dir",
-          evalOut.toString
+          heldOutOut.toString
         )
       )
     )
-    // N4: exit 1 exactly (a usage error, exit 2, must NOT satisfy this case), the refusal message
-    // with its row count, and the absence of the output path, all asserted separately.
-    assertEquals(ev, 1, evOut)
-    assert(evOut.contains("label file has 2 rejected rows"), evOut)
-    // refusal (exit 1, asserted above) writes nothing: the output path itself must not exist
-    assert(!Files.exists(evalOut), s"evaluate wrote $evalOut despite refusing: $evOut")
-
-    val recallOut = dir.resolve("recall-out")
-    val (cr, crOut) = captured(
-      ReviewCli.exec(
-        Vector(
-          "candidate-recall",
-          "--queue",
-          q.toString,
-          "--labels",
-          labels.toString,
-          "--split-manifest",
-          split.toString,
-          "--works",
-          phase4.resolve("selected-works.jsonl").toString,
-          "--match-candidates",
-          phase4.resolve("match-candidates.jsonl").toString,
-          "--out-dir",
-          recallOut.toString
-        )
-      )
-    )
-    // N4: exit 1 exactly, the refusal message, and the absence of the output path, separately.
-    assertEquals(cr, 1, crOut)
-    assert(crOut.contains("label file has 2 rejected rows"), crOut)
-    // refusal (exit 1, asserted above) writes nothing: the output path itself must not exist
-    assert(!Files.exists(recallOut), s"candidate-recall wrote $recallOut despite refusing: $crOut")
+    assertEquals(eh, 1, ehOut)
+    assert(ehOut.contains("evaluate-held-out: --labels: 2 rejected row(s)"), ehOut)
+    assert(!Files.exists(heldOutOut), s"evaluate-held-out wrote $heldOutOut despite refusing")
+    // control: with the TEST-ONLY labels the split was made from (TEST-ONLY entry), the same
+    // command gets past the label check and stops later, at the placeholder run directory.
+    // P13B-A3d (round 5a finding 4): this control changes TWO things at once (the entry point,
+    // production -> TEST-ONLY, and the label file), so on its own it does not isolate the cause.
+    // What identifies the refusal above as the label refusal is its pinned text
+    // ("--labels: 2 rejected row(s)") together with the absence of "rejected row" here.
+    val ctlOut = dir.resolve("held-out-control")
+    val (ck, ckOut) = ErpV7Kit.eho(fx, runDir, ctlOut)
+    assertEquals(ck, 1, ckOut)
+    assert(!ckOut.contains("rejected row"), ckOut)
+    assert(ckOut.contains("run manifest.json is not a readable run manifest"), ckOut)
+    assert(!Files.exists(ctlOut), s"evaluate-held-out wrote $ctlOut despite refusing")
   }
 
-  test("evaluate refuses to write inside a review-queue directory") {
+  test(
+    "evaluate-held-out refuses to write inside a review-queue directory (the retired evaluate refuses too); nothing is created"
+  ) {
+    // P13B-A3b: the review-queue output guard is proved on evaluate-held-out, over a GENUINE
+    // TEST-ONLY frozen /7 split (the guard runs before any input or run is read)
     val dir = tmp("rev-eval-guard")
-    val q = queueFile(dir, Seq(qline(1)))
-    val labels = write(dir, "labels.csv", csv(s"${pid(1)},,,,,"))
-    val split = write(dir, "split.json", "{}")
-    val runDir = Files.createDirectories(dir.resolve("run"))
+    val runDir =
+      dir.resolve("run") // deliberately NOT created: the guard must fire before it is read
     val target = dir.resolve("review-queue").resolve("eval")
-    val (code, out) = captured(
-      EvaluateCli.exec(
-        Vector(
-          "--queue",
-          q.toString,
-          "--labels",
-          labels.toString,
-          "--split-manifest",
-          split.toString,
-          "--run-dir",
-          runDir.toString,
-          "--out-dir",
-          target.toString
-        )
-      )
-    )
+    val (code, out) = ErpV7Kit.eho(small, runDir, target)
     // N4: exit 1 exactly (the review-queue guard), NOT merely non-zero: the same command line with
     // a missing option exits 2 and must not satisfy this case. The refusal message pins which
     // refusal fired, and the output path must not exist.
     assertEquals(code, 1, out)
-    assert(out.contains("evaluate: refusing to write inside a review-queue directory"), out)
-    assert(!Files.exists(target), s"evaluate created $target inside a review-queue directory")
+    assert(
+      out.contains("evaluate-held-out: refusing to write inside a review-queue directory"),
+      out
+    )
+    assert(
+      !Files.exists(target),
+      s"evaluate-held-out created $target inside a review-queue directory"
+    )
     // the guard refuses before anything is created, so not even the review-queue parent appears
-    assert(!Files.exists(dir.resolve("review-queue")), "evaluate created the review-queue parent")
+    assert(
+      !Files.exists(dir.resolve("review-queue")),
+      "evaluate-held-out created the review-queue parent"
+    )
+    // control: the same command with an out-dir outside any review-queue directory gets past the
+    // guard and stops at the missing run directory (input error, exit 2), so exit 1 above was the
+    // guard
+    val outside = dir.resolve("not-a-queue-dir").resolve("eval")
+    val (c2, o2) = ErpV7Kit.eho(small, runDir, outside)
+    assertEquals(c2, 2, o2)
+    assert(!o2.contains("review-queue"), o2)
+    assert(!Files.exists(outside), s"evaluate-held-out created $outside")
+    // the retired `evaluate` refuses the review-queue target like every call: exit 1, nothing made
+    val q = queueFile(dir, Seq(qline(1)))
+    val labels = write(dir, "labels.csv", csv(s"${pid(1)},,,,,"))
+    val split = write(dir, "split.json", "{}")
+    assertRetired(
+      "evaluate",
+      captured(
+        EvaluateCli.exec(
+          Vector(
+            "--queue",
+            q.toString,
+            "--labels",
+            labels.toString,
+            "--split-manifest",
+            split.toString,
+            "--run-dir",
+            runDir.toString,
+            "--out-dir",
+            target.toString
+          )
+        )
+      ),
+      Some(dir.resolve("review-queue"))
+    )
   }
 
-  test("evaluate with a missing option is a usage error and writes nothing") {
+  test(
+    "evaluate-held-out with a missing option is a usage error (exit 2) and writes nothing; the retired evaluate is exit 1"
+  ) {
     val dir = tmp("rev-eval-usage")
     val out = dir.resolve("usage-out")
     val (code, msg) = captured(
-      EvaluateCli.exec(Vector("--queue", "x", "--out-dir", out.toString))
+      ReviewCli.exec(Vector("evaluate-held-out", "--queue", "x", "--out-dir", out.toString))
     )
     // N4: exit 2 exactly (usage), the usage message, and the absence of the named --out-dir
     assertEquals(code, 2, msg)
-    assert(msg.contains("evaluate: missing"), msg)
+    assert(msg.contains("evaluate-held-out: missing"), msg)
     assert(!Files.exists(out), s"a usage error created $out")
+    // P13B-A3b: the retired `evaluate` parses no flag, so the same incomplete line is its ordinary
+    // refusal (exit 1), never a usage error, and writes nothing either
+    assertRetired(
+      "evaluate",
+      captured(EvaluateCli.exec(Vector("--queue", "x", "--out-dir", out.toString))),
+      Some(out)
+    )
   }
 
   // ---- label file validation (rejections only) ----------------------------------------------------------
@@ -739,6 +815,27 @@ class ErpReviewToolsSpec extends AdvSuite {
     val cal = a.count(_.split == Split.CALIBRATION)
     // frozen reference value of the SHA-256 bucket function for these 200 ids (target 60 %)
     assertEquals(cal, 112, s"60% target over 200 independent pairs gave $cal")
+    // P13B-A3b (review round 3 finding 2): 112 is the module's own output, so it is also checked
+    // against an independent computation of the documented rule (Split.scala: bucket = first 8
+    // bytes of SHA-256(seed NUL componentKey), unsigned, mod 100; CALIBRATION when bucket < 60; the
+    // component key of a one-key pair is that key), written here without calling SplitDesign
+    def indepBucket(seed: String, key: String): Int = {
+      val d = java.security.MessageDigest
+        .getInstance("SHA-256")
+        .digest((seed + "\u0000" + key).getBytes(java.nio.charset.StandardCharsets.UTF_8))
+      java.lang.Long.remainderUnsigned(java.nio.ByteBuffer.wrap(d, 0, 8).getLong, 100L).toInt
+    }
+    val indepCal = q.count(e => indepBucket("scholarchain-er-split-seed/v1", e.groupKeys.head) < 60)
+    assertEquals(indepCal, cal, "independent bucket count differs from the module's assignment")
+    a.foreach { x =>
+      val key = q.find(_.pairId == x.pairId).get.groupKeys.head
+      assertEquals(x.componentKey, key, x.pairId)
+      assertEquals(
+        x.split == Split.CALIBRATION,
+        indepBucket("scholarchain-er-split-seed/v1", key) < 60,
+        x.pairId
+      )
+    }
     (0 until 3000).foreach { i =>
       val b = SplitDesign.bucket("seed", s"key-$i")
       assert(b >= 0 && b < 100, s"bucket $b out of range")

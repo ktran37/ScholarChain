@@ -1,0 +1,18 @@
+# Work order P13B-A3c: freeze-record privacy and round 4 cleanups (entity-resolution-engineer)
+
+Issued by: the orchestrator, 2026-11-17. Phase 13b Part A. Source: code-reviewer round 4, `docs/agent-runs/phase-13b/reviews/round-04-p13b-a3a-code-reviewer.md`, and the human's decisions of 2026-11-17 recorded in `run-status.md` (H1-H3). All limits and host rules of the earlier P13B-A1 / A3a orders still apply: $0, no network, **no freeze and no held-out metric on real data**, territory `modules/entity-resolution/**`, inputs read-only, one plain Bash command per call, sbt in the foreground, one at a time, no full `sbt check`, the dry-run JSON and `.md` byte-identical (`2b2549bc…b7a4fa`, `3641fa32…49482`).
+
+Context: test-engineer has just migrated `tests/adversarial` (P13B-A3b, `docs/agent-runs/phase-13b/agent-reports/p13b-a3b-test-engineer-report.md` once saved). If a change below alters a field or message those specs assert, list the spec and assertion in your report (do not edit `tests/**`); the orchestrator routes the follow-up.
+
+## Changes
+
+1. **H2 (round 4 finding 6 and finding 2): no absolute path in the freeze record or held-out report.** Remove `repositoryRoot` (absolute path) from `freeze` and from the held-out report `inputs`. Record instead `codeLocationRelativeToRoot` (the module's compiled-code location relative to the anchored root; expected `modules/entity-resolution/target/scala-3.3.9/classes` under sbt) next to `repositoryRootAnchor`. Production refuses an anchored root whose relative code location is not under `modules/entity-resolution/` (closes the shadow-root case of finding 2), or use the outermost marked ancestor; state which and test it. Verify keeps comparing the anchor kind. Make sure no other field of the frozen manifest, the CLI output of `freeze-split-v7` / `check-split-v7` / `evaluate-held-out`, or the held-out report prints an absolute path (inputs are already repository-relative); test with a whole-text check that the temporary-root path does not appear.
+2. **Round 4 finding 3:** use the anchored root everywhere in `SplitV7Cli` (recorded paths, the review-queue output check, provenance-chain path resolution); keep the dry-run bytes identical.
+3. **Round 4 finding 4:** `evaluate-held-out` counts and reports ambiguous joins (a HELD_OUT pair with more than one decision, or a decision of the wrong task) instead of folding them silently into `noDecision`; test.
+4. **Round 4 finding 8:** the retired `evaluate` / `candidate-recall` stubs read `--split-manifest` only if it is a regular file under a size cap (state it); test a directory and an oversize file.
+5. **Round 4 finding 9:** fix the stale wording in `Split.scala:79-80` (the record needs the fixed `APPROVED dry-run manifestSha256:` line). Do not touch the human's record.
+6. **test-engineer A3b RISKS 4 and 6** (`agent-reports/p13b-a3b-test-engineer-report.md`): `BatchBinding.problems` should mark INVALID a supplied batch whose sha differs from a batch the split recorded (library-only path); make the `SplitV7Cli` exit-code documentation agree with behaviour for an unreadable `--approval-record`; `--run-dir ""` must be refused before any directory walk. Tests for each.
+
+## Commands and report
+
+As in P13B-A3a: `entityResolution/scalafmt`, `entityResolution/Test/scalafmt`, `entityResolution/test` (output into `modules/entity-resolution/target/p13b-a3c/`), `entityResolution/scalafmtCheckAll`, the dry-run rerun into a new scratch directory and `check-split-v7` on it with `--approval-record docs/agent-runs/phase-13b/human-gate-er-split-v7.md`. Restate the exact `freeze-split-v7` and `check-split-v7` commands and their expected output lines after your change. End with the report contract and a FIXED / NOT FIXED line per change.

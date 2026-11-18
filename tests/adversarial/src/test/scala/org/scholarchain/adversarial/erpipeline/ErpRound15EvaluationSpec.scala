@@ -2,6 +2,7 @@ package org.scholarchain.adversarial.erpipeline
 
 import java.nio.charset.StandardCharsets
 import java.nio.file.{Files, Path}
+import java.time.Instant
 
 import scala.jdk.CollectionConverters.*
 import scala.util.{Try, Using}
@@ -10,61 +11,34 @@ import org.scholarchain.entityresolution.review.*
 import org.scholarchain.entityresolution.run.ResolveCli
 import org.scholarchain.hadoop.adversarial.AdvSuite
 
-/** P5-WO-12 Part B (5): `evaluate` / `candidate-recall` refusal and INVALID diagnostics
-  * (`er-evaluation/4`, `er-candidate-recall/3`), the gate predicate, strict command lines and
-  * wrong-typed re-hashed split manifests. Black-box through the CLI entry points. Everything is
-  * TEST-ONLY synthetic data in temp directories (reviewer "TEST-ONLY Synthetic Fixture": the
-  * module's `TestSupport.cli` / `evalCli` variants are used because production CLIs refuse it).
+/** P5-WO-12 Part B (5): evaluation refusal and INVALID diagnostics, the gate predicate, strict
+  * command lines and wrong-typed re-hashed split manifests. Black-box through the CLI entry points
+  * where a command still has the capability, and through the library where it does not. Everything
+  * is TEST-ONLY synthetic data in temp directories (reviewer "TEST-ONLY Synthetic Fixture": the
+  * module's TEST-ONLY entry points are used because production CLIs refuse it).
+  *
+  * P13B-A3b (human decision D-C (b), P13B-A3a): `evaluate` and `candidate-recall` are retired and
+  * refuse every call (exit 1, nothing written); this spec asserts that for every command line it
+  * used to drive. The fixture split is a TEST-ONLY FROZEN `entity-work-grouped-split/7` split
+  * (`ErpV7Kit`). Command rules (exit codes, refusal, nothing written, strict parsing, input errors)
+  * are proved on `evaluate-held-out` and `check-split-v7`; report rules (INVALID marking, every
+  * reason named, batch binding, the gate on real output) on the library (`EvaluationTool.prepare` /
+  * `evaluate`, `CandidateRecallTool.report`); the `/6` history commands (`validate-labels`,
+  * `check-split`, `freeze-split`, `freeze-batch`) are unchanged.
   */
-class ErpRound15EvaluationSpec extends AdvSuite {
+class ErpRound15EvaluationSpec extends AdvSuite with ErpV7Asserts {
+  // P13B-A3b: the first test builds the TEST-ONLY /7 fixture (dry run, freeze, resolver run)
+  override val munitTimeout = scala.concurrent.duration.Duration(300, "s")
+
   import ErpKit.{captured, write as kitWrite, fakeRoot, line, mentionSide, workSide}
+  import ErpV7Kit.{Fx, Split7, eho, ehoArgs}
 
   // ---- helpers -----------------------------------------------------------------------------------------
 
   private def read(p: Path) = Files.readString(p, StandardCharsets.UTF_8)
   private def sha(text: String) = SourceRecords.sha256(text.getBytes(StandardCharsets.UTF_8))
 
-  private def snapshot(dir: Path): Map[String, String] =
-    if (!Files.exists(dir)) Map.empty
-    else
-      Using.resource(Files.walk(dir))(
-        _.iterator.asScala
-          .filter(Files.isRegularFile(_))
-          .map(p => dir.relativize(p).toString -> read(p))
-          .toMap
-      )
-
-  /** P5-WO-29 review round 12 item 7: a candidate-recall report names the path it is written to
-    * (`reportPath`), so one run written to two out-dirs differs in that field and in nothing else.
-    * Asserts that each report names its own out-dir, then compares the two snapshots with that
-    * field removed. Every other byte of every file must still match.
-    */
-  private def sameExceptReportPath(a: Path, b: Path): Unit = {
-    val sa = snapshot(a)
-    val sb = snapshot(b)
-    assertEquals(sa.keySet, sb.keySet, "different files written")
-    for (k <- sa.keySet.toVector.sorted)
-      if (k.startsWith("candidate-recall-report")) {
-        val ja = ujson.read(sa(k))
-        val jb = ujson.read(sb(k))
-        val pa = a.resolve(k).toString
-        val pb = b.resolve(k).toString
-        assertEquals(ja("reportPath").str, pa, s"$k in a")
-        assertEquals(jb("reportPath").str, pb, s"$k in b")
-        // byte-for-byte outside reportPath: replace only its JSON-encoded value (the exact text the
-        // writer emitted, key order and number spelling kept), then compare the strings
-        def blank(text: String, p: String): String = {
-          val enc = ujson.write(ujson.Str(p))
-          assertEquals(
-            text.split(java.util.regex.Pattern.quote(enc), -1).length - 1,
-            1,
-            s"$k: $enc"
-          )
-          text.replace(enc, "<REPORT_PATH>")
-        }
-        assertEquals(blank(sa(k), pa), blank(sb(k), pb), s"$k differs beyond reportPath")
-      } else assertEquals(sa(k), sb(k), k)
-  }
+  private def snapshot(dir: Path): Map[String, String] = ErpV7Kit.snapshot(dir)
 
   private val N = 24
 
@@ -100,60 +74,29 @@ class ErpRound15EvaluationSpec extends AdvSuite {
     )
   }
 
+  /** The TEST-ONLY fixture: synthetic queue, TEST-ONLY labels, FROZEN /7 split, /6 history split of
+    * the same queue and labels, and a resolver run.
+    */
+  private lazy val fx: Fx =
+    ErpV7Kit.build("r15e", ((1 to N).map(rLine) ++ (1 to N).map(wLine)).mkString("\n") + "\n")
+
   private final case class Setup(
       dir: Path,
       queue: Path,
       queueText: String,
       labels: Path,
-      split: Path,
+      split6: Path,
       run: Path
   )
 
-  private lazy val s0: Setup = {
-    val root = fakeRoot("r15e")
-    val queueText = ((1 to N).map(rLine) ++ (1 to N).map(wLine)).mkString("\n") + "\n"
-    val queue = kitWrite(root, "q/queue.jsonl", queueText)
-    val entries = QueueIO.read(queueText).fold(e => sys.error(e.mkString("; ")), identity)
-    val labels = kitWrite(root, "q/TEST-ONLY-labels.csv", TestOnlySyntheticLabels.csv(entries))
-    val split = root.resolve("q/TEST-ONLY-split.json")
-    val (c, o) = captured(
-      TestSupport.cli(
-        Vector(
-          "freeze-split",
-          "--queue",
-          queue.toString,
-          "--labels",
-          labels.toString,
-          "--out",
-          split.toString
-        )
-      )
-    )
-    assertEquals(c, 0, o)
-    val out = root.resolve("run-out")
-    val (rc, ro) = captured(
-      ResolveCli.exec(
-        Array("--repo-root", root.toString, "--queue", "q/queue.jsonl", "--out-dir", out.toString)
-      )
-    )
-    assertEquals(rc, 0, ro)
-    val run = Using.resource(Files.list(out))(
-      _.iterator.asScala.filter(_.getFileName.toString.startsWith("run-")).next()
-    )
-    Setup(root, queue, queueText, labels, split, run)
-  }
+  private lazy val s0: Setup =
+    Setup(fx.root, fx.queue, fx.queueText, fx.labels, fx.split6, fx.run)
 
   private lazy val entries = QueueIO.read(s0.queueText).toOption.get
   private var counter = 0
   private def fresh(tag: String): Path = { counter += 1; s0.dir.resolve(s"$tag-$counter") }
 
-  private def copyDir(from: Path, to: Path): Unit =
-    Using.resource(Files.walk(from)) { st =>
-      st.iterator.asScala.foreach { p =>
-        val t = to.resolve(from.relativize(p).toString)
-        if (Files.isDirectory(p)) Files.createDirectories(t) else Files.copy(p, t)
-      }
-    }
+  private def copyDir(from: Path, to: Path): Unit = ErpV7Kit.copyDir(from, to)
 
   /** A copy of the run directory whose manifest is edited (`edit(taskName, policyObject)`). */
   private def fabricated(edit: (String, ujson.Value) => Unit): Path = {
@@ -165,29 +108,29 @@ class ErpRound15EvaluationSpec extends AdvSuite {
     to
   }
 
-  private lazy val goodLabels = "sha256:" + sha(read(s0.labels))
-  private lazy val goodSplit = "sha256:" + ujson.read(read(s0.split))("manifestSha256").str
+  private lazy val goodLabels = fx.labelsBinding
+  private lazy val goodSplit = fx.splitBinding
 
   // ---- the independent reason families -----------------------------------------------------------------------------
 
-  private sealed trait Reason { def tag: String; def marker: String }
+  private sealed trait Reason { def tag: String; def marker: String; def policy: Boolean }
   private case object PartitionHeldOut extends Reason {
-    val tag = "partition"; val marker = "calibration.partition is 'HELD_OUT'"
+    val tag = "partition"; val marker = "calibration.partition is 'HELD_OUT'"; val policy = true
   }
   private case object HashAbsent extends Reason {
-    val tag = "hash-absent"; val marker = "records no policy hash"
+    val tag = "hash-absent"; val marker = "records no policy hash"; val policy = true
   }
   private case object HashNonString extends Reason {
-    val tag = "hash-nonstring"; val marker = "records no policy hash"
+    val tag = "hash-nonstring"; val marker = "records no policy hash"; val policy = true
   }
   private case object HashWrong extends Reason {
-    val tag = "hash-wrong"; val marker = "not the policy bundled with this build"
+    val tag = "hash-wrong"; val marker = "not the policy bundled with this build"; val policy = true
   }
   private case object BatchNotBound extends Reason {
-    val tag = "batch-not-bound"; val marker = "records no batchManifestSha256"
+    val tag = "batch-not-bound"; val marker = "records no batchManifestSha256"; val policy = false
   }
   private case object BatchQueueMismatch extends Reason {
-    val tag = "batch-queue"; val marker = "binds queue sha256"
+    val tag = "batch-queue"; val marker = "binds queue sha256"; val policy = false
   }
 
   private def batchText(queueSha: String): String =
@@ -201,20 +144,16 @@ class ErpRound15EvaluationSpec extends AdvSuite {
       indent = 2
     ) + "\n"
 
-  /** A split manifest whose body is edited and whose manifest hash is recomputed. */
-  private def rehashed(name: String, from: Path = s0.split)(f: ujson.Obj => Unit): Path = {
-    val m = ujson.read(read(from)).obj
-    val body = ujson.Obj.from(m.toSeq.filterNot(_._1 == "manifestSha256"))
-    f(body)
-    val withHash =
-      ujson.Obj.from(body.value.toSeq :+ ("manifestSha256" -> ujson.Str(sha(ujson.write(body)))))
-    val p = fresh(name)
-    Files.writeString(p, ujson.write(withHash, indent = 2) + "\n")
-    p
-  }
+  /** A scenario: the run directory, the supplied batch manifest text, and whether the evaluated
+    * split records that batch. A `/7` manifest never records a batch (it is not a `/7` field, and a
+    * FROZEN manifest carrying one does not verify), so `BatchQueueMismatch` (a batch recorded by
+    * the split but bound to another queue) is realised on the library `Inputs` directly, like the
+    * module's Round15ReviewSpec does.
+    */
+  private final case class Scenario(run: Path, batch: Option[String], recordBatch: Boolean)
 
-  /** (run dir, split manifest, extra args) realising exactly the given reasons. */
-  private def scenario(rs: Set[Reason]): (Path, Path, Vector[String]) = {
+  /** The scenario realising exactly the given reasons. */
+  private def scenario(rs: Set[Reason]): Scenario = {
     val calibratedBad = rs.contains(PartitionHeldOut)
     val hashEdit: Option[ujson.Value => Unit] =
       if (rs.contains(HashAbsent)) Some(p => { p.obj.remove("hash"); () })
@@ -236,34 +175,22 @@ class ErpRound15EvaluationSpec extends AdvSuite {
           }
           hashEdit.foreach(_(p))
         }
-    if (rs.contains(BatchNotBound)) {
-      val bf = kitWrite(
-        s0.dir,
-        s"b/not-bound-${fresh("x").getFileName}.json",
-        batchText(sha(s0.queueText))
-      )
-      (run, s0.split, Vector("--batch-manifest", bf.toString))
-    } else if (rs.contains(BatchQueueMismatch)) {
-      val text = batchText("e" * 64)
-      val bf = kitWrite(s0.dir, s"b/qmis-${fresh("x").getFileName}.json", text)
-      val split = rehashed("split-qmis")(o => o("batchManifestSha256") = sha(text))
-      (run, split, Vector("--batch-manifest", bf.toString))
-    } else (run, s0.split, Vector.empty)
+    if (rs.contains(BatchNotBound)) Scenario(run, Some(batchText(sha(s0.queueText))), false)
+    else if (rs.contains(BatchQueueMismatch)) Scenario(run, Some(batchText("e" * 64)), true)
+    else Scenario(run, None, false)
   }
 
-  private def evalArgs(run: Path, split: Path, out: Path, extra: Vector[String]) =
-    Vector(
-      "--queue",
-      s0.queue.toString,
-      "--labels",
-      s0.labels.toString,
-      "--split-manifest",
-      split.toString,
-      "--run-dir",
-      run.toString,
-      "--out-dir",
-      out.toString
-    ) ++ extra
+  /** The library evaluation of a scenario. */
+  private def libOf(sc: Scenario): EvaluationTool.Output = {
+    val in =
+      ErpV7Kit.prepare(fx, sc.run, sc.batch).fold(e => fail(s"preparation refused: $e"), identity)
+    if (!sc.recordBatch) EvaluationTool.evaluate(in)
+    else {
+      val m = ujson.read(ujson.write(in.splitManifest))
+      m("batchManifestSha256") = sha(sc.batch.get)
+      EvaluationTool.evaluate(in.copy(splitManifest = m))
+    }
+  }
 
   private val families: Seq[Set[Reason]] = {
     val a = Seq[Set[Reason]](Set.empty, Set(PartitionHeldOut))
@@ -272,14 +199,52 @@ class ErpRound15EvaluationSpec extends AdvSuite {
     for (x <- a; y <- h; z <- b if (x ++ y ++ z).nonEmpty) yield x ++ y ++ z
   }
 
+  /** The policy part of the families: what `evaluate-held-out` can be given (it takes no batch). */
+  private val policyFamilies: Seq[Set[Reason]] =
+    families.map(_.filter(_.policy)).filter(_.nonEmpty).distinct
+
+  private def nameOf(rs: Set[Reason]) = rs.toSeq.map(_.tag).sorted.mkString(" + ")
+
+  /** `evaluate-held-out` refuses (exit 1) into a missing, an empty and a non-empty output directory
+    * and leaves each as it was. Returns the refusal text.
+    */
+  private def assertCommandRefuses(run: Path, extra: (String, String)*): String = {
+    // the output directory does not exist beforehand and must not exist afterwards
+    val out1 = fresh("ref")
+    val (c1, t1) = eho(fx, run, out1, extra*)
+    assertEquals(c1, 1, t1)
+    assert(!Files.exists(out1), "refusal created the output directory")
+    // refusal into a pre-existing, EMPTY directory leaves it empty
+    val out2 = fresh("ref-pre")
+    Files.createDirectories(out2)
+    val (c2, t2) = eho(fx, run, out2, extra*)
+    assertEquals(c2, 1, t2)
+    assertEquals(snapshot(out2), Map.empty[String, String])
+    // refusal into a pre-existing directory holding other files leaves them byte-identical
+    val out3 = fresh("ref-keep")
+    kitWrite(out3, "keep.txt", "unrelated")
+    kitWrite(out3, SplitV7Cli.ReportFile, "{\"old\":true}")
+    val before = snapshot(out3)
+    val (c3, t3) = eho(fx, run, out3, extra*)
+    assertEquals(c3, 1, t3)
+    assertEquals(snapshot(out3), before)
+    assertEquals(t2, t1, "the refusal depends on the output directory")
+    t1
+  }
+
   // ---- every INVALID reason alone and in combination -------------------------------------------------------
 
-  test("fixture: the clean scenario (no reason) is VALID and exit 0") {
-    val (run, split, extra) = scenario(Set.empty)
+  test(
+    "fixture: the clean scenario (no reason) is VALID: evaluate-held-out exit 0, library VALID"
+  ) {
+    val sc = scenario(Set.empty)
     val out = fresh("valid")
-    val (c, t) = captured(TestSupport.evalCli(evalArgs(run, split, out, extra)))
+    val (c, t) = eho(fx, sc.run, out)
     assertEquals(c, 0, t)
-    val r = ujson.read(read(out.resolve("evaluation-report.json")))
+    assertEquals(snapshot(out).keySet, Set(SplitV7Cli.ReportFile, SplitV7Cli.ReportMarkdown))
+    val o = libOf(sc)
+    assert(o.valid, o.invalidReasons.toString)
+    val r = ujson.read(o.files(EvaluationTool.ReportFile))
     assertEquals(r("status").str, "VALID")
     assert(EvaluationTool.passesGate(r))
   }
@@ -300,44 +265,33 @@ class ErpRound15EvaluationSpec extends AdvSuite {
         BatchQueueMismatch
       )
     )
+    // the command can be given exactly the 7 non-empty policy combinations
+    assertEquals(policyFamilies.size, 2 * 4 - 1)
+  }
+
+  for (ps <- policyFamilies) {
+    test(
+      s"policy reason(s) [${nameOf(ps)}]: evaluate-held-out refuses (exit 1) and writes nothing into a missing, empty or non-empty out-dir; the refusal names every reason"
+    ) {
+      val sc = scenario(ps)
+      val t = assertCommandRefuses(sc.run)
+      assert(t.contains("evaluate-held-out: HELD_OUT binding INVALID"), t)
+      ps.foreach(x => assert(t.contains(x.marker), s"refusal text lacks '${x.marker}': $t"))
+    }
   }
 
   for (rs <- families) {
-    val name = rs.toSeq.map(_.tag).sorted.mkString(" + ")
     test(
-      s"INVALID reason(s) [$name]: refused (exit 1, nothing written); diagnostic exit 3 names every reason"
+      s"INVALID reason(s) [${nameOf(rs)}]: the library diagnostic names every reason, marks every line and never passes the gate; a batch cannot be given to the command (exit 2)"
     ) {
-      val (run, split, extra) = scenario(rs)
-      // refusal: the output directory does not exist beforehand and must not exist afterwards
-      val out1 = fresh("ref")
-      val (c1, t1) = captured(TestSupport.evalCli(evalArgs(run, split, out1, extra)))
-      assertEquals(c1, 1, t1)
-      assert(!Files.exists(out1), "refusal created the output directory")
-      // refusal into a pre-existing, EMPTY directory leaves it empty
-      val out2 = fresh("ref-pre")
-      Files.createDirectories(out2)
-      val (c2, t2) = captured(TestSupport.evalCli(evalArgs(run, split, out2, extra)))
-      assertEquals(c2, 1, t2)
-      assertEquals(snapshot(out2), Map.empty[String, String])
-      // refusal into a pre-existing directory holding other files leaves them byte-identical
-      val out3 = fresh("ref-keep")
-      kitWrite(out3, "keep.txt", "unrelated")
-      kitWrite(out3, "evaluation-report.json", "{\"old\":true}")
-      val before = snapshot(out3)
-      val (c3, _) = captured(TestSupport.evalCli(evalArgs(run, split, out3, extra)))
-      assertEquals(c3, 1)
-      assertEquals(snapshot(out3), before)
-      // diagnostic
-      val out4 = fresh("diag")
-      val (c4, t4) = captured(
-        TestSupport.evalCli(evalArgs(run, split, out4, extra :+ "--allow-invalid-held-out"))
-      )
-      assertEquals(c4, 3, t4)
+      val sc = scenario(rs)
+      val o = libOf(sc)
+      assert(!o.valid, "an INVALID scenario was evaluated as valid")
       assertEquals(
-        snapshot(out4).keySet,
-        Set("evaluation-report.INVALID.json", "predictions.INVALID.jsonl")
+        o.files.keySet,
+        Set(EvaluationTool.InvalidReportFile, EvaluationTool.InvalidPredictionsFile)
       )
-      val r = ujson.read(read(out4.resolve("evaluation-report.INVALID.json")))
+      val r = ujson.read(o.files(EvaluationTool.InvalidReportFile))
       assertEquals(r("status").str, "INVALID")
       assertEquals(r("heldOutValid").bool, false)
       assert(!EvaluationTool.passesGate(r))
@@ -345,77 +299,95 @@ class ErpRound15EvaluationSpec extends AdvSuite {
       rs.foreach(x =>
         assert(why.contains(x.marker), s"reason '${x.tag}' (${x.marker}) missing from: $why")
       )
-      // stderr repeats every reason
-      rs.foreach(x => assert(t1.contains(x.marker), s"refusal text lacks '${x.marker}': $t1"))
+      // the warnings repeat every reason (was: the command's stderr)
+      rs.foreach(x =>
+        assert(
+          o.warnings.exists(_.contains(x.marker)),
+          s"no warning names '${x.marker}': ${o.warnings}"
+        )
+      )
+      // a batch recorded by the split but bound to another queue is not also "not recorded"
+      if (sc.recordBatch) assert(!why.contains(BatchNotBound.marker), why)
       // every prediction line carries the marker and the reasons
-      read(out4.resolve("predictions.INVALID.jsonl")).linesIterator.filter(_.nonEmpty).foreach {
-        l =>
-          val j = ujson.read(l)
-          assertEquals(j("status").str, "INVALID")
-          assert(j("invalidReasons").arr.nonEmpty)
+      o.files(EvaluationTool.InvalidPredictionsFile).linesIterator.filter(_.nonEmpty).foreach { l =>
+        val j = ujson.read(l)
+        assertEquals(j("status").str, "INVALID")
+        assert(j("invalidReasons").arr.nonEmpty)
+      }
+      // evaluate-held-out takes no batch manifest: the flag is a usage error and writes nothing
+      sc.batch.foreach { text =>
+        val bf = kitWrite(s0.dir, s"b/${fresh("x").getFileName}.json", text)
+        for (pre <- Seq(false, true)) {
+          val out = fresh("batch-flag")
+          if (pre) Files.createDirectories(out)
+          val (c, t) = eho(fx, sc.run, out, "--batch-manifest" -> bf.toString)
+          assertEquals(c, 2, t)
+          assert(t.contains("unknown argument '--batch-manifest'"), t)
+          assertEquals(snapshot(out), Map.empty[String, String])
+          assertEquals(Files.exists(out), pre)
+        }
       }
     }
   }
 
   test(
-    "the INVALID hash reasons are task-specific: editing only WORK's policy hash names WORK only"
+    "the INVALID hash reasons are task-specific: editing only WORK's policy hash names WORK only (library and command)"
   ) {
     val run = fabricated((t, p) => if (t == "WORK") p("hash") = "sha256:" + "d" * 64)
-    val out = fresh("work-only")
-    val (c, t) = captured(
-      TestSupport.evalCli(evalArgs(run, s0.split, out, Vector("--allow-invalid-held-out")))
-    )
-    assertEquals(c, 3, t)
-    val r = ujson.read(read(out.resolve("evaluation-report.INVALID.json")))
+    val o = ErpV7Kit.lib(fx, run).fold(e => fail(e), identity)
+    val r = ujson.read(o.files(EvaluationTool.InvalidReportFile))
     val rs = r("invalidReasons").arr.map(_.str)
-    assert(rs.forall(_.startsWith("WORK:")), rs.toString)
+    assert(rs.nonEmpty && rs.forall(_.startsWith("WORK:")), rs.toString)
     assertEquals(r("results")("HELD_OUT")("RESEARCHER_IDENTITY")("valid").bool, true)
     assertEquals(r("results")("HELD_OUT")("WORK")("valid").bool, false)
+    val t = assertCommandRefuses(run)
+    assert(t.contains("WORK: HELD_OUT results are INVALID"), t)
+    assert(!t.contains("RESEARCHER_IDENTITY: HELD_OUT results are INVALID"), t)
   }
 
-  // ---- INVALID file idempotence and overwrite protection ------------------------------------------------------
+  // ---- idempotence and overwrite protection --------------------------------------------------------------------
 
   test(
-    "re-running the diagnostic into the same directory is idempotent (exit 3 twice, bytes unchanged)"
+    "a refusal is repeatable into the same directory (exit 1 twice, nothing created); the library diagnostic is deterministic; a valid run re-run into its directory is idempotent"
   ) {
-    val (run, split, extra) = scenario(Set(HashWrong))
+    val sc = scenario(Set(HashWrong))
     val out = fresh("idem")
-    val args = evalArgs(run, split, out, extra :+ "--allow-invalid-held-out")
-    val (c1, _) = captured(TestSupport.evalCli(args))
-    val first = snapshot(out)
-    val (c2, t2) = captured(TestSupport.evalCli(args))
-    assertEquals((c1, c2), (3, 3), t2)
-    assertEquals(snapshot(out), first)
+    val (c1, t1) = eho(fx, sc.run, out)
+    val (c2, t2) = eho(fx, sc.run, out)
+    assertEquals((c1, c2), (1, 1), t2)
+    assertEquals(t1, t2)
+    assert(!Files.exists(out))
+    assertEquals(libOf(sc).files, libOf(sc).files)
+    val ok = fresh("idem-ok")
+    assertEquals(eho(fx, s0.run, ok)._1, 0)
+    val first = snapshot(ok)
+    val (c3, t3) = eho(fx, s0.run, ok)
+    assertEquals(c3, 0, t3)
+    assertEquals(snapshot(ok), first)
   }
 
   test(
-    "a different pre-existing INVALID file is never overwritten: exit nonzero, both files untouched, no sibling written"
+    "a different pre-existing report file is never overwritten: exit 1, both files untouched, no sibling written"
   ) {
-    val (run, split, extra) = scenario(Set(HashWrong))
-    for (victim <- Seq("evaluation-report.INVALID.json", "predictions.INVALID.jsonl")) {
+    for (victim <- Seq(SplitV7Cli.ReportFile, SplitV7Cli.ReportMarkdown)) {
       val out = fresh("clash")
       kitWrite(out, victim, "{\"somebody\":\"else\"}\n")
       val before = snapshot(out)
-      val (c, t) = captured(
-        TestSupport.evalCli(evalArgs(run, split, out, extra :+ "--allow-invalid-held-out"))
-      )
+      val (c, t) = eho(fx, s0.run, out)
       assertEquals(c, 1, t)
-      assert(t.contains("refusing to overwrite"), t)
+      assert(t.contains("refusing to write over an existing different file"), t)
       assertEquals(snapshot(out), before, s"$victim: directory changed")
     }
   }
 
   test(
-    "a valid run does not collide with, and never touches, an earlier INVALID diagnostic (and vice versa)"
+    "a valid run never touches earlier INVALID diagnostic files in its directory; the INVALID and the ordinary names are disjoint and only the ordinary one passes the gate"
   ) {
     val out = fresh("mixed-out")
-    val (rr, ss, ee) = scenario(Set(HashWrong))
-    assertEquals(
-      captured(TestSupport.evalCli(evalArgs(rr, ss, out, ee :+ "--allow-invalid-held-out")))._1,
-      3
-    )
+    val diagOut = libOf(scenario(Set(HashWrong)))
+    diagOut.files.foreach((k, v) => kitWrite(out, k, v))
     val diag = snapshot(out)
-    assertEquals(captured(TestSupport.evalCli(evalArgs(s0.run, s0.split, out, Vector.empty)))._1, 0)
+    assertEquals(eho(fx, s0.run, out)._1, 0)
     val both = snapshot(out)
     diag.foreach((k, v) => assertEquals(both(k), v, s"$k changed"))
     assertEquals(
@@ -423,89 +395,95 @@ class ErpRound15EvaluationSpec extends AdvSuite {
       Set(
         "evaluation-report.INVALID.json",
         "predictions.INVALID.jsonl",
-        "evaluation-report.json",
-        "predictions.jsonl"
+        SplitV7Cli.ReportFile,
+        SplitV7Cli.ReportMarkdown
       )
     )
-    // the ordinary report is VALID, the INVALID one is not: names alone decide which gate sees what
-    assert(EvaluationTool.passesGate(ujson.read(both("evaluation-report.json"))))
+    val valid = libOf(scenario(Set.empty))
+    assertEquals(valid.files.keySet intersect diagOut.files.keySet, Set.empty[String])
+    // names alone decide which gate sees what
+    assert(EvaluationTool.passesGate(ujson.read(valid.files("evaluation-report.json"))))
     assert(!EvaluationTool.passesGate(ujson.read(both("evaluation-report.INVALID.json"))))
   }
 
+  private def recallArgs(run: Path, out: Path, extra: Vector[String] = Vector.empty) = Vector(
+    "--queue",
+    s0.queue.toString,
+    "--labels",
+    s0.labels.toString,
+    "--split-manifest",
+    fx.frozen.toString,
+    "--works",
+    ErpV7Kit.phase4.resolve("selected-works.jsonl").toString,
+    "--match-candidates",
+    ErpV7Kit.phase4.resolve("match-candidates.jsonl").toString,
+    "--run-dir",
+    run.toString,
+    "--out-dir",
+    out.toString
+  ) ++ extra
+
   test(
-    "candidate-recall: refusal writes nothing, diagnostic exit 3, re-run idempotent, different INVALID file never overwritten"
+    "candidate-recall: the retired command refuses (exit 1) and leaves every out-dir as it was; the library report names every reason, never passes the gate and is deterministic"
   ) {
-    val d = TestSupport.root.resolve("modules/entity-resolution/src/test/resources/phase4-sample")
-    def args(run: Path, out: Path, extra: Vector[String]) = Vector(
-      "candidate-recall",
-      "--queue",
-      s0.queue.toString,
-      "--labels",
-      s0.labels.toString,
-      "--split-manifest",
-      s0.split.toString,
-      "--works",
-      d.resolve("selected-works.jsonl").toString,
-      "--match-candidates",
-      d.resolve("match-candidates.jsonl").toString,
-      "--run-dir",
-      run.toString,
-      "--out-dir",
-      out.toString
-    ) ++ extra
-    val (run, _, _) = scenario(Set(PartitionHeldOut, HashWrong))
+    val sc = scenario(Set(PartitionHeldOut, HashWrong))
     val o1 = fresh("cr-ref")
     Files.createDirectories(o1)
-    val (c1, t1) = captured(TestSupport.cli(args(run, o1, Vector.empty)))
-    assertEquals(c1, 1, t1)
+    assertRetired("candidate-recall", ErpV7Kit.retired("candidate-recall", recallArgs(sc.run, o1)))
     assertEquals(snapshot(o1), Map.empty[String, String])
     val o2 = fresh("cr-diag")
-    val (c2, t2) = captured(TestSupport.cli(args(run, o2, Vector("--allow-invalid-held-out"))))
-    assertEquals(c2, 3, t2)
-    assertEquals(snapshot(o2).keySet, Set("candidate-recall-report.INVALID.json"))
-    val first = snapshot(o2)
-    assertEquals(captured(TestSupport.cli(args(run, o2, Vector("--allow-invalid-held-out"))))._1, 3)
-    assertEquals(snapshot(o2), first)
-    val j = ujson.read(first("candidate-recall-report.INVALID.json"))
-    assert(!EvaluationTool.passesGate(j))
-    val why = j("invalidReasons").arr.map(_.str).mkString("\n")
-    assert(why.contains(PartitionHeldOut.marker) && why.contains(HashWrong.marker), why)
+    assertRetired(
+      "candidate-recall",
+      ErpV7Kit
+        .retired("candidate-recall", recallArgs(sc.run, o2, Vector("--allow-invalid-held-out"))),
+      Some(o2)
+    )
     val o3 = fresh("cr-clash")
     kitWrite(o3, "candidate-recall-report.INVALID.json", "{\"somebody\":\"else\"}")
     val before = snapshot(o3)
-    val (c3, t3) = captured(TestSupport.cli(args(run, o3, Vector("--allow-invalid-held-out"))))
-    assertNotEquals(c3, 0, t3)
-    assertNotEquals(c3, 3, t3)
+    assertRetired(
+      "candidate-recall",
+      ErpV7Kit.retired(
+        "candidate-recall",
+        recallArgs(sc.run, o3, Vector("--allow-invalid-held-out"))
+      )
+    )
     assertEquals(snapshot(o3), before)
+    val text = Some(read(sc.run.resolve("manifest.json")))
+    val (j, reasons) = ErpV7Kit.recall(fx, text).fold(e => fail(e), identity)
+    assert(!EvaluationTool.passesGate(j))
+    assertEquals(j("status").str, "INVALID")
+    val why = j("invalidReasons").arr.map(_.str).mkString("\n")
+    assert(why.contains(PartitionHeldOut.marker) && why.contains(HashWrong.marker), why)
+    assertEquals(reasons.mkString("\n"), why)
+    val (j2, _) = ErpV7Kit.recall(fx, text).fold(e => fail(e), identity)
+    assertEquals(ujson.write(j2), ujson.write(j))
   }
 
   test(
-    "candidate-recall: batch reasons are not part of it, but a valid run-dir with the flag changes nothing (exit 0, VALID)"
+    "candidate-recall: batch reasons are not part of it; a valid run gives a VALID library report; the retired command refuses it with and without the former flag"
   ) {
-    val d = TestSupport.root.resolve("modules/entity-resolution/src/test/resources/phase4-sample")
-    def args(out: Path, extra: Vector[String]) = Vector(
-      "candidate-recall",
-      "--queue",
-      s0.queue.toString,
-      "--labels",
-      s0.labels.toString,
-      "--split-manifest",
-      s0.split.toString,
-      "--works",
-      d.resolve("selected-works.jsonl").toString,
-      "--match-candidates",
-      d.resolve("match-candidates.jsonl").toString,
-      "--run-dir",
-      s0.run.toString,
-      "--out-dir",
-      out.toString
-    ) ++ extra
-    val a = fresh("cr-v"); val b = fresh("cr-vf")
-    assertEquals(captured(TestSupport.cli(args(a, Vector.empty)))._1, 0)
-    assertEquals(captured(TestSupport.cli(args(b, Vector("--allow-invalid-held-out"))))._1, 0)
-    // the flag changes nothing but the out-dir the report names (reportPath); no other byte differs
-    sameExceptReportPath(a, b)
-    assertEquals(ujson.read(snapshot(a)("candidate-recall-report.json"))("status").str, "VALID")
+    for (extra <- Seq(Vector.empty[String], Vector("--allow-invalid-held-out"))) {
+      val out = fresh("cr-v")
+      assertRetired(
+        "candidate-recall",
+        ErpV7Kit.retired("candidate-recall", recallArgs(s0.run, out, extra)),
+        Some(out)
+      )
+    }
+    val (j, reasons) =
+      ErpV7Kit.recall(fx, Some(read(s0.run.resolve("manifest.json")))).fold(e => fail(e), identity)
+    assertEquals(reasons, Vector.empty[String])
+    assertEquals(j("status").str, "VALID")
+    assert(!ujson.write(j).contains("batchManifest"), "candidate-recall reports a batch")
+    // P13B-A3d (round 5a finding 5): positive control: the same search finds the batch binding
+    // in a batch-bearing library EVALUATION report of the same run
+    val withBatch =
+      ErpV7Kit.lib(fx, s0.run, batch = Some(batchText(sha(s0.queueText)))).fold(fail(_), identity)
+    assert(
+      ErpV7Kit.reportText(withBatch).contains("batchManifest"),
+      "positive control: the search finds no batchManifest key in a batch-bearing evaluation report"
+    )
   }
 
   // ---- the gate predicate ---------------------------------------------------------------------------------------
@@ -596,8 +574,8 @@ class ErpRound15EvaluationSpec extends AdvSuite {
     "passesGate fails closed on a wrong-typed heldOutValid (\"false\", 0, null, [false]) next to status VALID (D1)"
   ) {
     // Reproducer: EvaluationTool.passesGate(ujson.read("""{"status":"VALID","heldOutValid":"false"}"""))
-    // returns false: passesGate (Evaluation.scala:69-77) requires heldOutValid to be the JSON boolean
-    // true, so a string value fails closed. The test below asserts no wrong-typed value passes.
+    // returns false: passesGate requires heldOutValid to be the JSON boolean true, so a string
+    // value fails closed. The test below asserts no wrong-typed value passes.
     val leaks = for {
       (hn, h) <- heldVals if h.exists(v => v != ujson.True && v != ujson.False)
       (rn, r) <- reasonVals if r.forall(_ == ujson.Arr())
@@ -622,11 +600,10 @@ class ErpRound15EvaluationSpec extends AdvSuite {
   }
 
   test(
-    "passesGate on real output: tampering a VALID report (status, heldOutValid, reasons) makes it fail; the pristine one passes"
+    "passesGate on real output (library report of the /7 fixture): tampering a VALID report (status, heldOutValid, reasons) makes it fail; the pristine one passes"
   ) {
-    val out = fresh("gate")
-    assertEquals(captured(TestSupport.evalCli(evalArgs(s0.run, s0.split, out, Vector.empty)))._1, 0)
-    val r = ujson.read(read(out.resolve("evaluation-report.json")))
+    val o = libOf(scenario(Set.empty))
+    val r = ujson.read(o.files(EvaluationTool.ReportFile))
     assert(EvaluationTool.passesGate(r))
     def mut(f: ujson.Obj => Unit): ujson.Value = ujson.read(ujson.write(r)) match {
       case o: ujson.Obj => f(o); o
@@ -654,23 +631,40 @@ class ErpRound15EvaluationSpec extends AdvSuite {
 
   private lazy val q = s0.queue.toString
   private lazy val lab = s0.labels.toString
-  private lazy val spl = s0.split.toString
+  private lazy val spl = s0.split6.toString
+  private lazy val r2 = fx.s.rule2.toString
+  private lazy val frz = fx.frozen.toString
+  private lazy val appr = fx.s.approval.toString
 
-  /** Full valid argument vectors (sub-command first), with the file/dir each writes. */
-  private def validCommands(out: Path): Seq[(String, Vector[String], Path)] = {
+  private def viaCli(a: Vector[String]): (Int, String) = captured(TestSupport.cli(a))
+  private def viaV7(a: Vector[String]): (Int, String) = ErpV7Kit.v7(fx, a)
+
+  private final case class Cmd(
+      name: String,
+      args: Vector[String],
+      product: Path,
+      run: Vector[String] => (Int, String)
+  )
+
+  /** Full valid argument vectors (sub-command first), with the file/dir each writes and the entry
+    * point it runs through (the /7 commands through the TEST-ONLY entry of the fixture's root).
+    */
+  private def validCommands(out: Path): Seq[Cmd] = {
     Files.createDirectories(out)
     Seq(
-      (
+      Cmd(
         "validate-labels",
         Vector("validate-labels", "--queue", q, "--labels", lab),
-        out.resolve("never")
+        out.resolve("never"),
+        viaCli
       ),
-      (
+      Cmd(
         "check-split",
         Vector("check-split", "--queue", q, "--labels", lab, "--manifest", spl),
-        out.resolve("never")
+        out.resolve("never"),
+        viaCli
       ),
-      (
+      Cmd(
         "freeze-split",
         Vector(
           "freeze-split",
@@ -681,9 +675,10 @@ class ErpRound15EvaluationSpec extends AdvSuite {
           "--out",
           out.resolve("TEST-ONLY-s.json").toString
         ),
-        out.resolve("TEST-ONLY-s.json")
+        out.resolve("TEST-ONLY-s.json"),
+        viaCli
       ),
-      (
+      Cmd(
         "freeze-batch",
         Vector(
           "freeze-batch",
@@ -694,100 +689,157 @@ class ErpRound15EvaluationSpec extends AdvSuite {
           "--size",
           "10"
         ),
-        out.resolve("fb")
+        out.resolve("fb"),
+        viaCli
       ),
-      (
-        "evaluate",
+      Cmd(
+        "check-split-v7",
         Vector(
-          "evaluate",
+          "check-split-v7",
           "--queue",
           q,
           "--labels",
           lab,
-          "--split-manifest",
-          spl,
-          "--run-dir",
-          s0.run.toString,
-          "--out-dir",
-          out.resolve("ev").toString
+          "--rule2-labels",
+          r2,
+          "--manifest",
+          frz,
+          "--approval-record",
+          appr
         ),
-        out.resolve("ev")
+        out.resolve("never"),
+        viaV7
+      ),
+      Cmd(
+        "evaluate-held-out",
+        ehoArgs(fx, s0.run, out.resolve("ev")),
+        out.resolve("ev"),
+        viaV7
       )
     )
   }
 
+  /** The command lines of the retired commands, each with its out-dir. */
+  private def retiredLines(out: Path): Seq[(String, Vector[String], Path)] = Seq(
+    (
+      "evaluate",
+      Vector(
+        "evaluate",
+        "--queue",
+        q,
+        "--labels",
+        lab,
+        "--split-manifest",
+        frz,
+        "--run-dir",
+        s0.run.toString,
+        "--out-dir",
+        out.resolve("ev-retired").toString
+      ),
+      out.resolve("ev-retired")
+    ),
+    (
+      "candidate-recall",
+      "candidate-recall" +: recallArgs(s0.run, out.resolve("cr-retired")),
+      out.resolve("cr-retired")
+    )
+  )
+
+  /** Every variant of a retired command line is its refusal: exit 1, never a usage error, nothing
+    * written (D-C (b): the retired commands parse no flag).
+    */
+  private def assertRetiredVariants(out: Path, variants: Vector[String] => Seq[Vector[String]]) =
+    for ((name, args, product) <- retiredLines(out); v <- variants(args)) {
+      assertRetired(name, viaCli(v))
+      assert(!Files.exists(product), s"retired $name wrote $product for $v")
+    }
+
   test("fixture: every full valid command line succeeds (exit 0) before it is made invalid") {
     val out = fresh("strict-base")
-    for ((name, args, product) <- validCommands(out)) {
-      val (c, t) = captured(TestSupport.cli(args))
-      assertEquals(c, 0, s"$name: $t")
+    for (c <- validCommands(out)) {
+      val (code, t) = c.run(c.args)
+      assertEquals(code, 0, s"${c.name}: $t")
     }
+    // and the retired commands refuse even their full lines
+    assertRetiredVariants(out, a => Seq(a))
   }
 
   test(
-    "every review command: a stray positional argument is exit 2 and writes nothing (valid line + 'stray')"
+    "every review command: a stray positional argument is exit 2 and writes nothing (valid line + 'stray'); the retired commands are exit 1"
   ) {
     val before = cwdListing
     val out = fresh("strict-stray")
-    for ((name, args, product) <- validCommands(out)) {
-      for (stray <- Seq(args :+ "stray", args.patch(1, Vector("stray"), 0), args :+ "extra.json")) {
-        val (c, t) = captured(TestSupport.cli(stray))
-        assertEquals(c, 2, s"$name $stray: $t")
+    def strays(args: Vector[String]) =
+      Seq(args :+ "stray", args.patch(1, Vector("stray"), 0), args :+ "extra.json")
+    for (c <- validCommands(out)) {
+      for (stray <- strays(c.args)) {
+        val (code, t) = c.run(stray)
+        assertEquals(code, 2, s"${c.name} $stray: $t")
         assert(t.contains("usage error") || t.contains("unexpected"), t)
       }
-      assert(!Files.exists(product), s"$name wrote ${product}")
+      assert(!Files.exists(c.product), s"${c.name} wrote ${c.product}")
     }
-    assertNoNewFilesInCwd(before)
-  }
-
-  test("every review command: --flag=value form is an unknown argument (exit 2), nothing written") {
-    val before = cwdListing
-    val out = fresh("strict-eq")
-    for ((name, args, product) <- validCommands(out)) {
-      val i = args.indexWhere(_.startsWith("--"))
-      val eq = args.patch(i, Vector(args(i) + "=" + args(i + 1)), 2)
-      val (c, t) = captured(TestSupport.cli(eq))
-      assertEquals(c, 2, s"$name ${eq.mkString(" ")}: $t")
-      assert(!Files.exists(product), s"$name wrote ${product}")
-    }
-    assertNoNewFilesInCwd(before)
-  }
-
-  test("every review command: an unknown flag (with or without value) is exit 2, nothing written") {
-    val before = cwdListing
-    val out = fresh("strict-unknown")
-    for ((name, args, product) <- validCommands(out)) {
-      for (
-        extra <- Seq(
-          Vector("--bogus"),
-          Vector("--bogus", "1"),
-          Vector("-q", "x"),
-          Vector("--QUEUE", q)
-        )
-      ) {
-        val (c, t) = captured(TestSupport.cli(args ++ extra))
-        assertEquals(c, 2, s"$name +$extra: $t")
-      }
-      assert(!Files.exists(product))
-    }
+    assertRetiredVariants(out, strays)
     assertNoNewFilesInCwd(before)
   }
 
   test(
-    "every review command: each value flag given without a value (before another flag, or last) is exit 2"
+    "every review command: --flag=value form is an unknown argument (exit 2), nothing written; the retired commands are exit 1"
+  ) {
+    val before = cwdListing
+    val out = fresh("strict-eq")
+    def eqForm(args: Vector[String]) = {
+      val i = args.indexWhere(_.startsWith("--"))
+      Seq(args.patch(i, Vector(args(i) + "=" + args(i + 1)), 2))
+    }
+    for (c <- validCommands(out)) {
+      val eq = eqForm(c.args).head
+      val (code, t) = c.run(eq)
+      assertEquals(code, 2, s"${c.name} ${eq.mkString(" ")}: $t")
+      assert(!Files.exists(c.product), s"${c.name} wrote ${c.product}")
+    }
+    assertRetiredVariants(out, eqForm)
+    assertNoNewFilesInCwd(before)
+  }
+
+  test(
+    "every review command: an unknown flag (with or without value) is exit 2, nothing written; the retired commands are exit 1"
+  ) {
+    val before = cwdListing
+    val out = fresh("strict-unknown")
+    def unknown(args: Vector[String]) = Seq(
+      args :+ "--bogus",
+      args ++ Vector("--bogus", "1"),
+      args ++ Vector("-q", "x"),
+      args ++ Vector("--QUEUE", q)
+    )
+    for (c <- validCommands(out)) {
+      for (u <- unknown(c.args)) {
+        val (code, t) = c.run(u)
+        assertEquals(code, 2, s"${c.name} $u: $t")
+      }
+      assert(!Files.exists(c.product))
+    }
+    assertRetiredVariants(out, unknown)
+    assertNoNewFilesInCwd(before)
+  }
+
+  test(
+    "every review command: each value flag given without a value (before another flag, or last) is exit 2; the retired commands are exit 1"
   ) {
     val before = cwdListing
     val out = fresh("strict-valueless")
-    for ((name, args, product) <- validCommands(out)) {
-      for (i <- args.indices.filter(i => args(i).startsWith("--"))) {
-        val dropped = args.patch(i + 1, Nil, 1)
-        val (c, t) = captured(TestSupport.cli(dropped))
-        assertEquals(c, 2, s"$name without value of ${args(i)}: $t")
+    def valueless(args: Vector[String]) =
+      args.indices.filter(i => args(i).startsWith("--")).map(i => args.patch(i + 1, Nil, 1)) :+
+        args.dropRight(1)
+    for (c <- validCommands(out)) {
+      for (dropped <- valueless(c.args)) {
+        val (code, t) = c.run(dropped)
+        assertEquals(code, 2, s"${c.name} $dropped: $t")
       }
-      val (c, t) = captured(TestSupport.cli(args.dropRight(1)))
-      assertEquals(c, 2, s"$name truncated: $t")
-      assert(!Files.exists(product))
+      assert(!Files.exists(c.product))
     }
+    assertRetiredVariants(out, valueless)
     assertNoNewFilesInCwd(before)
   }
 
@@ -798,166 +850,122 @@ class ErpRound15EvaluationSpec extends AdvSuite {
       captured(TestSupport.cli(Vector("validate-labels", "--queue", "--labels", "x")))._1,
       2
     )
-    val args = Vector(
-      "--queue",
-      "-nope.jsonl",
-      "--labels",
-      lab,
-      "--split-manifest",
-      spl,
-      "--run-dir",
-      s0.run.toString
-    )
     val out = fresh("dash")
-    val (c, t) = captured(TestSupport.evalCli(args ++ Vector("--out-dir", out.toString)))
-    assertEquals(c, 2, t) // unreadable INPUT path
+    val args = ehoArgs(fx, s0.run, out)
+    val qi = args.indexOf("--queue")
+    // single-dash value: read literally as a path (unreadable INPUT, exit 2), not parsed as a flag
+    val (c, t) = viaV7(args.patch(qi + 1, Vector("-nope.jsonl"), 1))
+    assertEquals(c, 2, t)
+    assert(t.contains("evaluate-held-out: --queue: cannot read -nope.jsonl"), t)
     assert(!Files.exists(out))
-    // single-dash value for a flag whose file exists: the dash path is read literally, not parsed as a flag
-    val (c2, t2) = captured(
-      TestSupport.evalCli(
-        args.patch(1, Vector("--queue-is-fine"), 1) ++ Vector("--out-dir", out.toString)
-      )
-    )
-    assertEquals(c2, 2, t2) // '--queue-is-fine' starts with '--' -> valueless --queue
+    // '--queue-is-fine' starts with '--' -> valueless --queue
+    val (c2, t2) = viaV7(args.patch(qi + 1, Vector("--queue-is-fine"), 1))
+    assertEquals(c2, 2, t2)
+    assert(t2.contains("usage error"), t2)
+    assert(!Files.exists(out))
   }
 
   test(
-    "an empty-string value is a value (input error, clean nonzero), never a silent default, for input-file flags of evaluate and candidate-recall"
+    "an empty-string value is a value (clean nonzero, never a silent default) for every input flag of evaluate-held-out; the retired candidate-recall refuses it"
   ) {
-    val d = TestSupport.root.resolve("modules/entity-resolution/src/test/resources/phase4-sample")
-    for (flag <- Seq("--queue", "--labels", "--split-manifest", "--run-dir")) {
-      val full =
-        Vector("--queue", q, "--labels", lab, "--split-manifest", spl, "--run-dir", s0.run.toString)
-      val i = full.indexOf(flag)
+    for (flag <- Seq("--queue", "--labels", "--rule2-labels", "--split-manifest", "--run-dir")) {
       val out = fresh("empty")
-      val (c, t) = captured(
-        TestSupport.evalCli(full.patch(i + 1, Vector(""), 1) ++ Vector("--out-dir", out.toString))
-      )
+      val args = ehoArgs(fx, s0.run, out)
+      val (c, t) = viaV7(args.patch(args.indexOf(flag) + 1, Vector(""), 1))
+      // an unreadable input is an input error, exit 2
       assertEquals(c, 2, s"empty $flag: $t")
+      // P13B-A3c (A3b RISK 6): an empty --run-dir is now refused by name before any walk
+      assert(t.contains(flag), s"empty $flag: $t")
+      if (flag == "--run-dir") assert(t.contains("--run-dir is empty"), t)
       assert(!Files.exists(out))
     }
+    // the approval record is the human gate, not an input file: an empty path is not the
+    // canonical record, a refusal (exit 1), never a default
+    val out = fresh("empty-approval")
+    val args = ehoArgs(fx, s0.run, out)
+    val (ca, ta) = viaV7(args.patch(args.indexOf("--approval-record") + 1, Vector(""), 1))
+    assertEquals(ca, 1, ta)
+    assert(ta.contains("approval record"), ta)
+    assert(!Files.exists(out))
     val outR = fresh("empty-cr")
-    val (c, t) = captured(
-      TestSupport.cli(
-        Vector(
-          "candidate-recall",
-          "--queue",
-          "",
-          "--labels",
-          lab,
-          "--split-manifest",
-          spl,
-          "--works",
-          d.resolve("selected-works.jsonl").toString,
-          "--match-candidates",
-          d.resolve("match-candidates.jsonl").toString,
-          "--out-dir",
-          outR.toString
-        )
-      )
+    val ra = recallArgs(s0.run, outR)
+    assertRetired(
+      "candidate-recall",
+      ErpV7Kit.retired("candidate-recall", ra.patch(1, Vector(""), 1)),
+      Some(outR)
     )
-    assertEquals(c, 2, t)
-    assert(!Files.exists(outR))
   }
 
   test(
-    "repeated flags: the later occurrence replaces the earlier one (documented), for evaluate and ResolveCli"
+    "repeated flags: the later occurrence replaces the earlier one (documented), for evaluate-held-out"
   ) {
     val o1 = fresh("rep-first"); val o2 = fresh("rep-last")
-    val args = evalArgs(s0.run, s0.split, o1, Vector.empty) ++ Vector("--out-dir", o2.toString)
-    val (ce, te) = captured(TestSupport.evalCli(args))
+    val (ce, te) = viaV7(ehoArgs(fx, s0.run, o1) ++ Vector("--out-dir", o2.toString))
     assertEquals(ce, 0, te)
     assert(!Files.exists(o1), "the replaced --out-dir was created")
-    assert(Files.exists(o2.resolve("evaluation-report.json")))
+    assert(Files.exists(o2.resolve(SplitV7Cli.ReportFile)))
     // bad first, good last -> good; good first, bad last -> bad
-    val full = Vector("--labels", lab, "--split-manifest", spl, "--run-dir", s0.run.toString)
     val o3 = fresh("rep-q-good-last")
     assertEquals(
-      captured(
-        TestSupport.evalCli(
-          Vector("--queue", "/nonexistent/q.jsonl", "--queue", q) ++ full ++ Vector(
-            "--out-dir",
-            o3.toString
-          )
-        )
+      viaV7(
+        Vector("evaluate-held-out", "--queue", "/nonexistent/q.jsonl") ++ ehoArgs(
+          fx,
+          s0.run,
+          o3
+        ).tail
       )._1,
       0
     )
     val o4 = fresh("rep-q-bad-last")
-    assertEquals(
-      captured(
-        TestSupport.evalCli(
-          Vector("--queue", q, "--queue", "/nonexistent/q.jsonl") ++ full ++ Vector(
-            "--out-dir",
-            o4.toString
-          )
-        )
-      )._1,
-      2
-    )
+    assertEquals(viaV7(ehoArgs(fx, s0.run, o4) ++ Vector("--queue", "/nonexistent/q.jsonl"))._1, 2)
     assert(!Files.exists(o4))
   }
 
   test(
-    "repeated --allow-invalid-held-out is harmless; a value after it, or the '=' form, is exit 2"
+    "the boolean-flag rules on the shared parser: a repeated boolean flag is harmless, a value after it or the '=' form is an error; evaluate-held-out has no boolean flag (every form of the former --allow-invalid-held-out is exit 2, nothing written)"
   ) {
-    val (run, split, extra) = scenario(Set(HashWrong))
-    val o1 = fresh("flag-rep")
-    val (c1, t1) = captured(
-      TestSupport.evalCli(
-        evalArgs(
-          run,
-          split,
-          o1,
-          extra ++ Vector("--allow-invalid-held-out", "--allow-invalid-held-out")
-        )
+    // P13B-A3a: no /7 command has a boolean flag (the only one went with the retired evaluate);
+    // the rule stays on the parser the review commands share, and on `queue` and ResolveCli below
+    val b = Set("--allow-invalid-held-out")
+    assertEquals(
+      CliArgs.parse(Vector("--allow-invalid-held-out", "--allow-invalid-held-out"), Set.empty, b),
+      Right(Map("--allow-invalid-held-out" -> "true"))
+    )
+    assert(CliArgs.parse(Vector("--allow-invalid-held-out", "true"), Set.empty, b).isLeft)
+    assert(CliArgs.parse(Vector("--allow-invalid-held-out=true"), Set.empty, b).isLeft)
+    val sc = scenario(Set(HashWrong))
+    for (
+      extra <- Seq(
+        Vector("--allow-invalid-held-out", "--allow-invalid-held-out"),
+        Vector("--allow-invalid-held-out", "true"),
+        Vector("--allow-invalid-held-out=true")
       )
-    )
-    assertEquals(c1, 3, t1)
-    val o2 = fresh("flag-val")
-    val (c2, t2) = captured(
-      TestSupport.evalCli(
-        evalArgs(run, split, o2, extra ++ Vector("--allow-invalid-held-out", "true"))
-      )
-    )
-    assertEquals(c2, 2, t2)
-    assert(!Files.exists(o2))
-    val o3 = fresh("flag-eq")
-    val (c3, t3) = captured(
-      TestSupport.evalCli(evalArgs(run, split, o3, extra :+ "--allow-invalid-held-out=true"))
-    )
-    assertEquals(c3, 2, t3)
-    assert(!Files.exists(o3))
+    ) {
+      val o = fresh("flag")
+      val (c, t) = viaV7(ehoArgs(fx, sc.run, o) ++ extra)
+      assertEquals(c, 2, s"$extra: $t")
+      assert(!Files.exists(o))
+    }
   }
 
   test(
-    "candidate-recall: stray, unknown, '=' form and valueless flags are exit 2 (nothing written); the unmodified line succeeds"
+    "candidate-recall: stray, unknown, '=' form, valueless flags and the unmodified line are all its refusal (exit 1, nothing written)"
   ) {
-    val d = TestSupport.root.resolve("modules/entity-resolution/src/test/resources/phase4-sample")
     val out = fresh("cr-strict")
-    val base = Vector(
-      "candidate-recall",
-      "--queue",
-      q,
-      "--labels",
-      lab,
-      "--split-manifest",
-      spl,
-      "--works",
-      d.resolve("selected-works.jsonl").toString,
-      "--match-candidates",
-      d.resolve("match-candidates.jsonl").toString,
-      "--out-dir",
-      out.toString
-    )
-    assertEquals(captured(TestSupport.cli(base :+ "stray"))._1, 2)
-    assertEquals(captured(TestSupport.cli(base ++ Vector("--bogus", "1")))._1, 2)
-    assertEquals(captured(TestSupport.cli(base.patch(2, Vector("--queue=" + q), 2)))._1, 2)
-    assertEquals(captured(TestSupport.cli(base :+ "--run-dir"))._1, 2)
-    assertEquals(captured(TestSupport.cli(base ++ Vector("--allow-invalid-held-out", "x")))._1, 2)
-    assertEquals(captured(TestSupport.cli(base :+ "--allow-invalid-held-out=1"))._1, 2)
-    assert(!Files.exists(out))
-    assertEquals(captured(TestSupport.cli(base))._1, 0)
+    // the former full line without --run-dir (recallArgs ends with --run-dir R --out-dir O)
+    val base = Vector("candidate-recall") ++ recallArgs(s0.run, out).dropRight(4) ++
+      Vector("--out-dir", out.toString)
+    for (
+      v <- Seq(
+        base :+ "stray",
+        base ++ Vector("--bogus", "1"),
+        base.patch(1, Vector("--queue=" + q), 2),
+        base :+ "--run-dir",
+        base ++ Vector("--allow-invalid-held-out", "x"),
+        base :+ "--allow-invalid-held-out=1",
+        base
+      )
+    ) assertRetired("candidate-recall", viaCli(v), Some(out))
   }
 
   test(
@@ -1050,64 +1058,45 @@ class ErpRound15EvaluationSpec extends AdvSuite {
   }
 
   test(
-    "evaluate, candidate-recall, check-split --manifest and ResolveCli handle a missing input file cleanly (all exit 2, no exception)"
+    "evaluate-held-out, check-split, check-split-v7 and ResolveCli handle a missing input file cleanly (all exit 2, no exception); the retired commands are exit 1"
   ) {
-    val d = TestSupport.root.resolve("modules/entity-resolution/src/test/resources/phase4-sample")
-    val outs = (1 to 4).map(i => fresh(s"missing-$i"))
-    val cases: Seq[Vector[String]] = Seq(
+    val outs = (1 to 3).map(i => fresh(s"missing-$i"))
+    def patched(out: Path, flag: String) = {
+      val a = ehoArgs(fx, s0.run, out)
+      a.patch(a.indexOf(flag) + 1, Vector(missing), 1)
+    }
+    val cases: Seq[(Vector[String], Vector[String] => (Int, String))] = Seq(
+      patched(outs(0), "--queue") -> viaV7,
+      patched(outs(1), "--run-dir") -> viaV7,
+      patched(outs(2), "--split-manifest") -> viaV7,
+      Vector("check-split", "--queue", q, "--labels", lab, "--manifest", missing) -> viaCli,
       Vector(
-        "evaluate",
-        "--queue",
-        missing,
-        "--labels",
-        lab,
-        "--split-manifest",
-        spl,
-        "--run-dir",
-        s0.run.toString,
-        "--out-dir",
-        outs(0).toString
-      ),
-      Vector(
-        "evaluate",
+        "check-split-v7",
         "--queue",
         q,
         "--labels",
         lab,
-        "--split-manifest",
-        spl,
-        "--run-dir",
+        "--rule2-labels",
+        r2,
+        "--manifest",
         missing,
-        "--out-dir",
-        outs(1).toString
-      ),
-      Vector(
-        "candidate-recall",
-        "--queue",
-        q,
-        "--labels",
-        lab,
-        "--split-manifest",
-        spl,
-        "--works",
-        missing,
-        "--match-candidates",
-        d.resolve("match-candidates.jsonl").toString,
-        "--out-dir",
-        outs(2).toString
-      ),
-      Vector("check-split", "--queue", q, "--labels", lab, "--manifest", missing)
+        "--approval-record",
+        appr
+      ) -> viaV7
     )
-    for (a <- cases) {
-      val r = Try(captured(TestSupport.cli(a)))
+    for ((a, run) <- cases) {
+      val r = Try(run(a))
       assert(r.isSuccess, s"uncaught ${r.failed.toOption} for $a")
-      assertEquals(
-        r.get._1,
-        2,
-        s"exit for $a: ${r.get._2.take(200)}"
-      )
+      assertEquals(r.get._1, 2, s"exit for $a: ${r.get._2.take(200)}")
     }
     outs.foreach(o => assert(!Files.exists(o)))
+    val outR = fresh("missing-cr")
+    val ra = recallArgs(s0.run, outR)
+    assertRetired(
+      "candidate-recall",
+      ErpV7Kit.retired("candidate-recall", ra.patch(ra.indexOf("--works") + 1, Vector(missing), 1)),
+      Some(outR)
+    )
     val root = fakeRoot("r15-missing")
     for (
       a <- Seq(
@@ -1124,49 +1113,68 @@ class ErpRound15EvaluationSpec extends AdvSuite {
   }
 
   // ---- re-hashed split manifests with wrong-typed fields -----------------------------------------------------------------
-
-  private val phase4 =
-    TestSupport.root.resolve("modules/entity-resolution/src/test/resources/phase4-sample")
+  //
+  // P13B-A3b: the manifest is the FROZEN /7 manifest of the fixture. Each tampered copy is driven
+  // through evaluate-held-out and check-split-v7 (exit 1, clean, nothing written) and through the
+  // library gate `StratifiedSplit.verifiedFrozen` (the only way to the `VerifiedSplit` that
+  // `EvaluationTool.prepare` and `CandidateRecallTool.report` need: Left). The retired
+  // candidate-recall refuses each one too.
 
   private final case class Res(code: Int, text: String, wrote: Boolean)
 
   private def runEvaluate(split: Path): Try[Res] = {
     val out = fresh("rh-eval")
-    Try(captured(TestSupport.evalCli(evalArgs(s0.run, split, out, Vector.empty)))).map((c, t) =>
-      Res(c, t, snapshot(out).nonEmpty)
+    Try(eho(fx.copy(s = fx.s.copy(frozen = split)), s0.run, out)).map((c, t) =>
+      Res(c, t, snapshot(out).nonEmpty || Files.exists(out))
     )
   }
   private def runCheck(split: Path): Try[Res] =
     Try(
-      captured(
-        TestSupport.cli(
-          Vector("check-split", "--queue", q, "--labels", lab, "--manifest", split.toString)
+      viaV7(
+        Vector(
+          "check-split-v7",
+          "--queue",
+          q,
+          "--labels",
+          lab,
+          "--rule2-labels",
+          r2,
+          "--manifest",
+          split.toString,
+          "--approval-record",
+          appr
         )
       )
     ).map((c, t) => Res(c, t, false))
+
+  /** The library gate: the tampered manifest cannot become a VerifiedSplit. It is driven through
+    * the module's TEST-ONLY `V7TestFixtures.verifiedOf` (`StratifiedSplit.verifiedFrozen` with the
+    * fixture's labels, rule-2 labels, queue and TEST-ONLY approval record), which reports a refusal
+    * as `sys.error` with the problems. A text that is not JSON cannot even be given to it.
+    */
+  private def runLibraryGate(split: Path): Try[Res] =
+    Try(ujson.read(read(split))) match {
+      case scala.util.Failure(_) =>
+        scala.util.Success(Res(1, "not JSON: cannot be given to verifiedFrozen", false))
+      case scala.util.Success(_) =>
+        Try(V7TestFixtures.verifiedOf(fx.s.copy(frozen = split))) match {
+          case scala.util.Success(_) => scala.util.Success(Res(0, "", false))
+          case scala.util.Failure(e) if e.getClass == classOf[RuntimeException] =>
+            scala.util.Success(Res(1, e.getMessage, false))
+          case scala.util.Failure(e) => scala.util.Failure(e)
+        }
+    }
+
   private def runRecall(split: Path): Try[Res] = {
     val out = fresh("rh-cr")
+    val ra = recallArgs(s0.run, out)
     Try(
-      captured(
-        TestSupport.cli(
-          Vector(
-            "candidate-recall",
-            "--queue",
-            q,
-            "--labels",
-            lab,
-            "--split-manifest",
-            split.toString,
-            "--works",
-            phase4.resolve("selected-works.jsonl").toString,
-            "--match-candidates",
-            phase4.resolve("match-candidates.jsonl").toString,
-            "--out-dir",
-            out.toString
-          )
-        )
+      ErpV7Kit.retired(
+        "candidate-recall",
+        ra.patch(ra.indexOf("--split-manifest") + 1, Vector(split.toString), 1)
       )
-    ).map((c, t) => Res(c, t, snapshot(out).nonEmpty))
+    )
+      .map((c, t) => Res(c, t, Files.exists(out)))
   }
 
   private def assertCleanRefusal(name: String, label: String, r: Try[Res]): Unit = {
@@ -1180,15 +1188,21 @@ class ErpRound15EvaluationSpec extends AdvSuite {
     assert(!x.wrote, s"$name: $label wrote output")
   }
 
-  /** evaluate and candidate-recall must refuse cleanly; check-split is asserted separately (D3). */
+  /** evaluate-held-out, the library gate and the retired candidate-recall refuse cleanly;
+    * check-split-v7 is asserted separately where the case needs it (D3).
+    */
   private def assertEvalAndRecallRefuse(name: String, split: Path): Unit = {
-    assertCleanRefusal(name, "evaluate", runEvaluate(split))
-    assertCleanRefusal(name, "candidate-recall", runRecall(split))
+    assertCleanRefusal(name, "evaluate-held-out", runEvaluate(split))
+    assertCleanRefusal(name, "library gate", runLibraryGate(split))
+    val cr = runRecall(split)
+    assert(cr.isSuccess, s"$name: candidate-recall threw")
+    assertRetired("candidate-recall", (cr.get.code, cr.get.text))
+    assert(!cr.get.wrote, s"$name: candidate-recall wrote output")
   }
 
   private def assertAllThreeRefuse(name: String, split: Path): Unit = {
     assertEvalAndRecallRefuse(name, split)
-    assertCleanRefusal(name, "check-split", runCheck(split))
+    assertCleanRefusal(name, "check-split-v7", runCheck(split))
   }
 
   private val wrongTypes: Seq[(String, ujson.Value)] = Seq(
@@ -1200,30 +1214,69 @@ class ErpRound15EvaluationSpec extends AdvSuite {
     "object" -> ujson.Obj("a" -> 1)
   )
 
-  private def origOf(field: String) = ujson.read(read(s0.split))(field)
+  private def origOf(field: String) = fx.manifest(field)
+
+  /** A copy of the frozen /7 manifest with `f` applied and the manifest hash recomputed
+    * (`StratifiedSplit.withHash`), so only the edited value (not the hash) can be the problem.
+    */
+  private def rehashed(name: String, from: Path = fx.frozen)(f: ujson.Obj => Unit): Path = {
+    val m = ujson.read(read(from)).asInstanceOf[ujson.Obj]
+    f(m)
+    val p = fresh(name)
+    Files.writeString(p, StratifiedSplit.render(V7TestFixtures.rehash(m)))
+    p
+  }
+
+  /** A copy with `manifestSha256` itself replaced (no re-hash: that would overwrite it). */
+  private def withManifestSha(name: String, v: ujson.Value): Path = {
+    val m = ujson.read(read(fx.frozen)).asInstanceOf[ujson.Obj]
+    m("manifestSha256") = v
+    val p = fresh(name)
+    Files.writeString(p, ujson.write(m, indent = 2) + "\n")
+    p
+  }
 
   for (
     field <- Seq(
       "seed",
       "calibrationPercent",
+      "heldOutPercent",
+      "algorithm",
       "assignments",
       "queueSha256",
       "labelsSha256",
+      "rule2LabelsSha256",
+      "status",
+      "freeze",
       "manifestSha256"
     )
   ) {
     test(
-      s"re-hashed split with wrong-typed '$field' is a clean exit 1 in evaluate, candidate-recall AND check-split (never an exception)"
+      s"re-hashed /7 split with wrong-typed '$field' is a clean exit 1 in evaluate-held-out AND check-split-v7, is refused by the library gate, and the retired candidate-recall refuses it (never an exception)"
     ) {
-      for ((tn, v) <- wrongTypes if v != origOf(field))
-        assertAllThreeRefuse(s"$field as $tn", rehashed(s"rh-$field-$tn")(o => o(field) = v))
+      for ((tn, v) <- wrongTypes if v != origOf(field)) {
+        val p =
+          if (field == "manifestSha256") withManifestSha(s"rh-$field-$tn", v)
+          else rehashed(s"rh-$field-$tn")(o => o(field) = v)
+        assertAllThreeRefuse(s"$field as $tn", p)
+      }
     }
   }
 
   test(
-    "re-hashed split missing seed / calibrationPercent / assignments / queueSha256 / labelsSha256 is a clean exit 1 in all three commands"
+    "re-hashed /7 split missing seed / calibrationPercent / assignments / queueSha256 / labelsSha256 / rule2LabelsSha256 / freeze is a clean exit 1 in all commands and refused by the library gate"
   ) {
-    for (field <- Seq("seed", "calibrationPercent", "assignments", "queueSha256", "labelsSha256"))
+    for (
+      field <- Seq(
+        "seed",
+        "calibrationPercent",
+        "assignments",
+        "queueSha256",
+        "labelsSha256",
+        "rule2LabelsSha256",
+        "freeze"
+      )
+    )
       assertAllThreeRefuse(
         s"missing $field",
         rehashed(s"rh-missing-$field")(o => { o.value.remove(field); () })
@@ -1231,7 +1284,7 @@ class ErpRound15EvaluationSpec extends AdvSuite {
   }
 
   test(
-    "re-hashed split with a non-string / missing splitVersion is a clean exit 1 in evaluate and candidate-recall"
+    "re-hashed /7 split with a non-string / missing splitVersion is a clean exit 1 in evaluate-held-out and refused by the library gate"
   ) {
     for ((tn, v) <- wrongTypes if tn != "string")
       assertEvalAndRecallRefuse(
@@ -1245,11 +1298,8 @@ class ErpRound15EvaluationSpec extends AdvSuite {
   }
 
   test(
-    "check-split refuses a re-hashed split with a non-string / missing splitVersion, like evaluate does (D3)"
+    "check-split-v7 refuses a re-hashed /7 split with a non-string / missing splitVersion, like evaluate-held-out does (D3)"
   ) {
-    // Reproducer: re-hash the frozen manifest with "splitVersion": 5, then
-    //   ReviewCli check-split --queue Q --labels L --manifest <that>   -> "split verified" exit 0
-    // while `evaluate` and `candidate-recall` refuse the same file with exit 1.
     val bad = for {
       (tn, v) <- wrongTypes if tn != "string"
       r = runCheck(rehashed(s"rh-svc-$tn")(_("splitVersion") = v))
@@ -1264,7 +1314,7 @@ class ErpRound15EvaluationSpec extends AdvSuite {
   }
 
   test(
-    "re-hashed split with a wrong-typed or missing assignment.task is a clean exit 1 in evaluate and candidate-recall"
+    "re-hashed /7 split with a wrong-typed or missing assignment.task is a clean exit 1 in evaluate-held-out and refused by the library gate"
   ) {
     for ((tn, v) <- wrongTypes)
       assertEvalAndRecallRefuse(
@@ -1278,7 +1328,7 @@ class ErpRound15EvaluationSpec extends AdvSuite {
   }
 
   test(
-    "check-split refuses a re-hashed split whose assignment.task is wrong-typed or missing, like evaluate does (D3)"
+    "check-split-v7 refuses a re-hashed /7 split whose assignment.task is wrong-typed or missing, like evaluate-held-out does (D3)"
   ) {
     val bad = for {
       (tn, v) <- wrongTypes
@@ -1289,10 +1339,13 @@ class ErpRound15EvaluationSpec extends AdvSuite {
   }
 
   test(
-    "re-hashed split with a wrong-typed / missing field of an assignment (pairId, split, label, componentKey) or a non-object assignment is a clean exit 1 in all three commands"
+    "re-hashed /7 split with a wrong-typed / missing field of an assignment (pairId, split, label, componentKey, source, stratum, leakFree) or a non-object assignment is a clean exit 1 in all commands"
   ) {
     val keys = origOf("assignments").arr.head.obj.keys.toVector.filterNot(_ == "task")
-    assert(keys.nonEmpty)
+    assertEquals(
+      keys.toSet,
+      Set("pairId", "split", "label", "source", "stratum", "componentKey", "leakFree")
+    )
     for (k <- keys; (tn, v) <- wrongTypes if v != origOf("assignments").arr.head(k))
       assertAllThreeRefuse(
         s"assignment.$k as $tn",
@@ -1311,12 +1364,14 @@ class ErpRound15EvaluationSpec extends AdvSuite {
   }
 
   test(
-    "re-hashed split with calibrationPercent -1, 0, 100, 101, 1e30 or a dropped / invented assignment is a clean exit 1 in all three commands"
+    "re-hashed /7 split with calibrationPercent / heldOutPercent -1, 0, 100, 101, 1e30 or a dropped / invented assignment is a clean exit 1 in all commands"
   ) {
-    for (v <- Seq[Double](-1, 0, 100, 101, 1e30))
+    for (
+      v <- Seq[Double](-1, 0, 100, 101, 1e30); field <- Seq("calibrationPercent", "heldOutPercent")
+    )
       assertAllThreeRefuse(
-        s"calibrationPercent=$v",
-        rehashed("rh-pct")(_("calibrationPercent") = v)
+        s"$field=$v",
+        rehashed("rh-pct")(_(field) = v)
       )
     assertAllThreeRefuse(
       "dropped assignment",
@@ -1333,7 +1388,7 @@ class ErpRound15EvaluationSpec extends AdvSuite {
   }
 
   test(
-    "a split manifest that is not a JSON object (array, string, number, empty, null, truncated) is a clean exit 1 in all three commands"
+    "a split manifest that is not a JSON object (array, string, number, empty, null, truncated) is a clean exit 1 in all commands"
   ) {
     for (
       (n, text) <- Seq(
@@ -1342,7 +1397,7 @@ class ErpRound15EvaluationSpec extends AdvSuite {
         "number" -> "5",
         "empty" -> "",
         "null" -> "null",
-        "truncated" -> read(s0.split).take(200)
+        "truncated" -> read(fx.frozen).take(200)
       )
     ) {
       val p = fresh("rh-root")
@@ -1352,116 +1407,165 @@ class ErpRound15EvaluationSpec extends AdvSuite {
   }
 
   test(
-    "evaluate refuses a re-hashed split with a DUPLICATED assignment entry instead of double counting it (D4)"
+    "evaluate-held-out refuses a re-hashed /7 split with a DUPLICATED assignment entry instead of double counting it (D4)"
   ) {
-    // Reproducer: append a copy of assignments[0] to the frozen manifest, re-hash it. SplitDesign.verify
-    // compares the assignments as a Map keyed by pairId, so the duplicate collapses and the manifest
-    // verifies; evaluate / check-split / candidate-recall then accept it (exit 0).
     val dup = rehashed("rh-dup")(o => o("assignments").arr.append(o("assignments").arr.head))
     val r = runEvaluate(dup)
     assert(r.isSuccess)
     assertEquals(r.get.code, 1, "duplicated assignment accepted: " + r.get.text.take(200))
-    assertNotEquals(runCheck(dup).get.code, 0, "check-split verified a duplicated assignment")
+    assert(r.get.text.contains("duplicated assignments"), r.get.text.take(300))
+    assertNotEquals(runCheck(dup).get.code, 0, "check-split-v7 verified a duplicated assignment")
+    assertEquals(runLibraryGate(dup).get.code, 1, "the library gate verified a duplicate")
   }
 
   test(
-    "DECISION MADE (D5): calibrationPercent 60.5 is rejected (exit 1) by evaluate, check-split and candidate-recall; an unknown splitVersion \"x\" is refused (exit 1) by all three, naming splitVersion"
+    "DECISION MADE (D5) on /7: calibrationPercent 60.5 is rejected (exit 1) by evaluate-held-out and check-split-v7; an unknown splitVersion \"x\" is refused (exit 1) by both and by the library gate, naming splitVersion"
   ) {
     val frac = rehashed("rh-pct605")(_("calibrationPercent") = 60.5)
     assertEquals(runEvaluate(frac).get.code, 1)
     assertEquals(runCheck(frac).get.code, 1)
-    assertEquals(runRecall(frac).get.code, 1)
+    assertEquals(runLibraryGate(frac).get.code, 1)
     val sv = rehashed("rh-sv-x")(_("splitVersion") = "x")
-    // splitVersion "x" carries the /6 labelValidatorVersion field, which is not defined for "x", so
-    // the frozen manifest is refused by every command (the printed texts were captured in the run)
+    val expected = s"split manifest splitVersion is not $Split7"
     val svEval = runEvaluate(sv).get
     assertEquals(svEval.code, 1, svEval.text)
-    assert(svEval.text.contains("not defined for splitVersion x"), svEval.text)
+    assert(svEval.text.contains(expected), svEval.text)
     val svCheck = runCheck(sv).get
     assertEquals(svCheck.code, 1, svCheck.text)
-    assert(svCheck.text.contains("not defined for splitVersion x"), svCheck.text)
-    val svRecall = runRecall(sv).get
-    assertEquals(svRecall.code, 1, svRecall.text)
-    assert(svRecall.text.contains("not defined for splitVersion x"), svRecall.text)
+    assert(svCheck.text.contains(expected), svCheck.text)
+    val svLib = runLibraryGate(sv).get
+    assertEquals(svLib.code, 1, svLib.text)
+    assert(svLib.text.contains(expected), svLib.text)
   }
 
   test(
-    "the unmodified split manifest, and a re-hashed identical copy, pass all three commands (control for the wrong-typed cases)"
+    "the unmodified /7 split manifest, and a re-hashed identical copy, pass evaluate-held-out, check-split-v7 and the library gate (control for the wrong-typed cases); the retired candidate-recall refuses even them"
   ) {
-    for (split <- Seq(s0.split, rehashed("rh-same")(_ => ()))) {
+    for (split <- Seq(fx.frozen, rehashed("rh-same")(_ => ()))) {
       assertEquals(runEvaluate(split).get.code, 0)
       assertEquals(runCheck(split).get.code, 0)
-      assertEquals(runRecall(split).get.code, 0)
+      assertEquals(runLibraryGate(split).get.code, 0)
+      // P13B-A3d (round 5a finding 6): also "nothing written", as in assertEvalAndRecallRefuse
+      val cr = runRecall(split).get
+      assertRetired("candidate-recall", (cr.code, cr.text))
+      assert(!cr.wrote, s"candidate-recall wrote output for $split")
     }
   }
 
-  // ---- P5-WO-21: frozen split design, malformed run manifests, gate without --run-dir, input matrix ---------
+  // ---- P5-WO-21 on /7: the split design, malformed run manifests, gate without a run, input matrix ---------
 
-  /** A split manifest built by the production writer for the same queue and labels, but with the
-    * assignments RECOMPUTED by `SplitDesign.assign` for the given seed and calibration percent (the
-    * manifest hash is therefore genuine for its content).
+  /** A FROZEN /7 manifest built by the production writer for the same queue, labels and rule-2
+    * labels, but with the assignments RECOMPUTED by `StratifiedSplit.assign` for the given seed
+    * (and the `seed` field set to it), then frozen with the fixture's own freeze record: the
+    * manifest hash is therefore genuine for its content. (`/7` has no calibration-percent
+    * parameter: the percentages are design constants, so a different percentage is covered by the
+    * re-hashed cases above.)
     */
-  private def recomputedSplit(name: String, seed: String, pct: Int): Path = {
-    val orig = ujson.read(read(s0.split))
-    // the genuine adjudicationStatus mix: SplitDesign.verify compares countsByAdjudicationStatus,
-    // so the labels carry exactly the statuses the frozen manifest counted
-    val statuses: Vector[String] = orig("countsByAdjudicationStatus").obj.toVector
-      .sortBy(_._1)
-      .flatMap((st, n) => Vector.fill(n.num.toInt)(st))
-    val rows = orig("assignments").arr.toVector
-    assertEquals(statuses.size, rows.size, "adjudication counts do not cover every reviewed label")
-    val labels = rows.zip(statuses).map { (a, st) =>
-      Label(
-        a("pairId").str,
-        Task.valueOf(a("task").str),
-        LabelValue.valueOf(a("label").str),
-        "TEST-ONLY",
-        java.time.Instant.parse("2026-01-01T00:00:00Z"),
-        st,
-        ""
+  private def recomputedSplit(name: String, seed: String): Path = {
+    val queue = QueueIO.read(s0.queueText).fold(e => sys.error(e.mkString), identity)
+    val taskOf = queue.map(e => e.pairId -> e.task).toMap
+    // the TEST-ONLY label rows as Label values (the rows are all complete; the control test below
+    // shows the recomputation with the design seed reproduces the frozen manifest exactly)
+    def labels(p: Path) = V7TestFixtures
+      .rowsOf(read(p))
+      .map(r =>
+        Label(r(0), taskOf(r(0)), LabelValue.valueOf(r(1)), r(2), Instant.parse(r(3)), r(4), r(5))
       )
-    }
-    val a = SplitDesign.assign(labels, entries, seed, pct)
-    val m = SplitDesign.manifest(
-      a,
-      labels,
-      orig("queueSha256").str,
-      orig("labelsSha256").str,
-      seed,
-      pct,
-      entries
+    val rule2 = labels(fx.s.rule2)
+    val ps =
+      StratifiedSplit.labelled(labels(s0.labels), queue, rule2).fold(e => sys.error(e), identity)
+    val orig = fx.manifest
+    def in(k: String) =
+      StratifiedSplit.InputFile(orig("inputs")(k)("path").str, orig("inputs")(k)("sha256").str)
+    val body = StratifiedSplit.dryRunBody(
+      StratifiedSplit.assign(ps, seed),
+      StratifiedSplit.InputFiles(in("queue"), in("labels"), in("rule2Labels")),
+      rule2.size
+    )
+    body("seed") = seed
+    val f = orig("freeze")
+    val frozen = StratifiedSplit.frozenFromDryRun(
+      StratifiedSplit.withHash(body),
+      f("dryRunManifestSha256").str,
+      f("approvalRecordPath").str,
+      f("approvalRecordSha256").str,
+      f("codeLocationRelativeToRoot").str,
+      f("repositoryRootAnchor").str
     )
     val p = fresh(name)
-    Files.writeString(p, ujson.write(m, indent = 2) + "\n")
+    Files.writeString(p, StratifiedSplit.render(frozen))
     p
   }
 
   test(
-    "control: a manifest recomputed with the frozen seed and 60 % verifies in all three commands"
+    "control: a /7 manifest recomputed with the design seed equals the frozen manifest and verifies in every command"
   ) {
-    val p = recomputedSplit("rc-genuine", SplitDesign.Seed, 60)
+    val p = recomputedSplit("rc-genuine", StratifiedSplit.Seed)
+    assertEquals(ujson.read(read(p)), fx.manifest, "the recomputation is not the production writer")
     assertEquals(runCheck(p).get.code, 0)
     assertEquals(runEvaluate(p).get.code, 0)
-    assertEquals(runRecall(p).get.code, 0)
+    assertEquals(runLibraryGate(p).get.code, 0)
+  }
+
+  /** Every object key anywhere in `v`. */
+  private def keysOf(v: ujson.Value): Iterator[String] = v match {
+    case o: ujson.Obj => o.value.iterator.flatMap((k, x) => Iterator(k) ++ keysOf(x))
+    case a: ujson.Arr => a.value.iterator.flatMap(keysOf)
+    case _            => Iterator.empty
+  }
+
+  /** The three forms of a temporary path (as created, absolute normalized, real). */
+  private def pathForms(p: Path): Set[String] =
+    Set(p.toString, p.toAbsolutePath.normalize.toString, p.toRealPath().toString)
+
+  // P13B-A3d (P13B-A3c H2; review round 5a finding 1): the freeze record names no root.
+  test(
+    "P13B-A3d: a TEST-ONLY frozen /7 manifest (the fixture and its recomputation) has no repositoryRoot field anywhere and names no path of its temporary approval root; it records the TEST-ONLY anchor and code location"
+  ) {
+    val root = fx.s.approvalRoot
+    val rootForms = pathForms(root)
+    for (p <- Seq(fx.frozen, recomputedSplit("rc-noroot", StratifiedSplit.Seed))) {
+      val text = read(p)
+      val j = ujson.read(text)
+      val keys = keysOf(j).toSet
+      assert(!keys.contains("repositoryRoot"), s"$p: a repositoryRoot field: $keys")
+      // positive control for the key walk: it does see the freeze record's own keys
+      assert(keys.contains("repositoryRootAnchor") && keys.contains("codeLocationRelativeToRoot"))
+      val f = j("freeze")
+      assertEquals(f("repositoryRootAnchor").str, StratifiedSplit.ApprovalRoot.TestAnchor)
+      assertEquals(
+        f("codeLocationRelativeToRoot").str,
+        StratifiedSplit.ApprovalRoot.TestCodeLocation
+      )
+      for (form <- rootForms)
+        assert(!text.contains(form), s"$p names the temporary approval root $form")
+      // the approval record path is recorded relative to that root and names the fixture record
+      val rec = f("approvalRecordPath").str
+      assert(!rec.startsWith("/") && !rec.split('/').contains(".."), rec)
+      assertEquals(root.resolve(rec).toRealPath(), fx.s.approval.toRealPath())
+      // positive control for the path search: inputs outside the approval root (the queue in the
+      // fixture's own temporary directory) ARE recorded with an absolute temporary path, and the
+      // same search finds it in the same text
+      assert(
+        pathForms(fx.root).exists(text.contains),
+        s"positive control: no form of ${fx.root} in $p, so the absence check would prove nothing"
+      )
+    }
   }
 
   test(
-    "a re-hashed split recomputed for another seed or calibrationPercent 50/0/100/101/-1 is exit 1 and writes nothing in check-split, evaluate and candidate-recall"
+    "a /7 split recomputed for another seed (genuine hash) is exit 1 and writes nothing in check-split-v7 and evaluate-held-out, and the library gate refuses it"
   ) {
-    val variants: Seq[(String, String, Int)] =
-      Seq(
-        ("other-seed", "scholarchain-er-split-seed/v2", 60),
-        ("empty-seed", "", 60),
-        ("pct50", SplitDesign.Seed, 50),
-        ("pct0", SplitDesign.Seed, 0),
-        ("pct100", SplitDesign.Seed, 100),
-        ("pct101", SplitDesign.Seed, 101),
-        ("pct-1", SplitDesign.Seed, -1),
-        ("other-seed-pct50", "x", 50)
+    for (
+      (n, seed) <- Seq(
+        "other-seed" -> "scholarchain-er-split-seed/v1",
+        "empty-seed" -> "",
+        "x-seed" -> "x"
       )
-    for ((n, seed, pct) <- variants) {
-      val p = recomputedSplit(s"rc-$n", seed, pct)
+    ) {
+      val p = recomputedSplit(s"rc-$n", seed)
       assertAllThreeRefuse(n, p)
+      assert(runEvaluate(p).get.text.contains("seed"), n)
     }
   }
 
@@ -1485,42 +1589,24 @@ class ErpRound15EvaluationSpec extends AdvSuite {
 
   private def evalOnRun(run: Path): Try[Res] = {
     val out = fresh("bm-eval")
-    Try(captured(TestSupport.evalCli(evalArgs(run, s0.split, out, Vector.empty)))).map((c, t) =>
-      Res(c, t, Files.exists(out))
-    )
+    Try(eho(fx, run, out)).map((c, t) => Res(c, t, Files.exists(out)))
   }
 
-  private def recallOnRun(run: Path): Try[Res] = {
-    val out = fresh("bm-cr")
-    Try(
-      captured(
-        TestSupport.cli(
-          Vector(
-            "candidate-recall",
-            "--queue",
-            q,
-            "--labels",
-            lab,
-            "--split-manifest",
-            spl,
-            "--works",
-            phase4.resolve("selected-works.jsonl").toString,
-            "--match-candidates",
-            phase4.resolve("match-candidates.jsonl").toString,
-            "--run-dir",
-            run.toString,
-            "--out-dir",
-            out.toString
-          )
-        )
-      )
-    ).map((c, t) => Res(c, t, Files.exists(out)))
-  }
+  /** Library outcome of an evaluation over `run`: refused (`prepare` Left) or not valid. */
+  private def libRefuses(run: Path): Boolean =
+    ErpV7Kit.lib(fx, run).fold(_ => true, o => !o.valid)
+
+  /** Library outcome of a candidate-recall report over `run`'s manifest: refused or with reasons.
+    */
+  private def recallRefuses(run: Path): Boolean =
+    ErpV7Kit
+      .recall(fx, Some(read(run.resolve("manifest.json"))))
+      .fold(_ => true, (_, reasons) => reasons.nonEmpty)
 
   private lazy val origRunManifest = read(s0.run.resolve("manifest.json"))
 
   test(
-    "a malformed run manifest.json is a clean exit 1 with nothing written, for evaluate and candidate-recall"
+    "a malformed run manifest.json is a clean exit 1 with nothing written for evaluate-held-out, and refused or INVALID in the library evaluation and candidate-recall report"
   ) {
     val textCases: Seq[(String, String)] = Seq(
       "truncated" -> origRunManifest.take(origRunManifest.length / 2),
@@ -1558,29 +1644,32 @@ class ErpRound15EvaluationSpec extends AdvSuite {
         editCases.map((n, f) => n -> runWithEdit(f))
     assertEquals(runs.size, 27)
     val bad = Vector.newBuilder[String]
-    for (
-      (tool, f) <- Seq[(String, Path => Try[Res])](
-        ("evaluate", evalOnRun),
-        ("candidate-recall", recallOnRun)
-      ); (n, run) <- runs
-    ) {
-      val r = f(run)
-      if (r.isFailure) bad += s"$tool/$n threw ${r.failed.toOption}"
+    for ((n, run) <- runs) {
+      val r = evalOnRun(run)
+      if (r.isFailure) bad += s"evaluate-held-out/$n threw ${r.failed.toOption}"
       else {
         val x = r.get
-        if (x.code != 1) bad += s"$tool/$n exit ${x.code}: ${x.text.take(120)}"
-        if (x.text.contains("\n\tat ")) bad += s"$tool/$n printed a stack trace"
-        if (x.wrote) bad += s"$tool/$n created the output directory"
+        if (x.code != 1) bad += s"evaluate-held-out/$n exit ${x.code}: ${x.text.take(120)}"
+        if (x.text.contains("\n\tat ")) bad += s"evaluate-held-out/$n printed a stack trace"
+        if (x.wrote) bad += s"evaluate-held-out/$n created the output directory"
+      }
+      Try(libRefuses(run)) match {
+        case scala.util.Success(true)  => ()
+        case scala.util.Success(false) => bad += s"library evaluation/$n accepted it"
+        case scala.util.Failure(e)     => bad += s"library evaluation/$n threw $e"
+      }
+      Try(recallRefuses(run)) match {
+        case scala.util.Success(true)  => ()
+        case scala.util.Success(false) => bad += s"candidate-recall report/$n accepted it"
+        case scala.util.Failure(e)     => bad += s"candidate-recall report/$n threw $e"
       }
     }
     assertEquals(bad.result(), Vector.empty[String])
   }
 
   test(
-    "candidate-recall --run-dir refuses a run manifest whose labelsRead is not the boolean false (exit 1, nothing written), like evaluate"
+    "a run manifest whose labelsRead is not the boolean false is refused by evaluate-held-out (exit 1, nothing written) and by the candidate-recall library"
   ) {
-    // Reproducer: set "labelsRead": "false" (or true) in a run manifest.json; `candidate-recall ... --run-dir <it>`
-    // exits 0 and writes candidate-recall-report.json; `evaluate` refuses the same run (exit 1).
     val bad = Vector.newBuilder[String]
     for (
       (n, f) <- Seq[(String, ujson.Obj => Unit)](
@@ -1590,43 +1679,50 @@ class ErpRound15EvaluationSpec extends AdvSuite {
         "null" -> (o => o("labelsRead") = ujson.Null)
       )
     ) {
-      assertEquals(evalOnRun(runWithEdit(f)).get.code, 1, s"evaluate labelsRead $n")
-      val r = recallOnRun(runWithEdit(f)).get
-      if (r.code != 1 || r.wrote) bad += s"labelsRead $n: exit ${r.code} wrote=${r.wrote}"
+      val e = evalOnRun(runWithEdit(f)).get
+      assertEquals(e.code, 1, s"evaluate-held-out labelsRead $n: ${e.text}")
+      assert(e.text.contains("labels were read"), e.text)
+      assert(!e.wrote)
+      val r = ErpV7Kit.recall(fx, Some(read(runWithEdit(f).resolve("manifest.json"))))
+      if (!r.left.toOption.exists(_.contains("labels were read")))
+        bad += s"candidate-recall labelsRead $n: $r"
     }
     assertEquals(bad.result(), Vector.empty[String])
   }
 
-  test("control: an unmodified copy of the run manifest still evaluates (exit 0)") {
-    assertEquals(evalOnRun(runWithManifest(origRunManifest)).get.code, 0)
-    assertEquals(recallOnRun(runWithManifest(origRunManifest)).get.code, 0)
+  test("control: an unmodified copy of the run manifest still evaluates (exit 0; library VALID)") {
+    val run = runWithManifest(origRunManifest)
+    assertEquals(evalOnRun(run).get.code, 0)
+    assert(!libRefuses(run))
+    assert(!recallRefuses(run))
   }
 
   test(
-    "a run directory without manifest.json is exit 2 for BOTH evaluate and candidate-recall and writes nothing"
+    "a run directory without manifest.json is exit 2 for evaluate-held-out and writes nothing; the library cannot read its manifest"
   ) {
     val to = fresh("nomanifest")
     copyDir(s0.run, to)
     Files.delete(to.resolve("manifest.json"))
     val e = evalOnRun(to).get
-    val r = recallOnRun(to).get
-    assertEquals((e.code, r.code), (2, 2), e.text.take(200) + r.text.take(200))
-    assert(!e.wrote && !r.wrote)
+    assertEquals(e.code, 2, e.text.take(200))
+    assert(e.text.contains("has no manifest.json"), e.text)
+    assert(!e.wrote)
+    assert(EvaluateCli.runManifest(to).isLeft)
   }
 
   test(
-    "a regular file given as --run-dir is exit 2 for both tools and writes nothing"
+    "a regular file given as --run-dir is exit 2 for evaluate-held-out and writes nothing; the library cannot read it"
   ) {
     val f = fresh("runfile")
     Files.writeString(f, "not a directory")
     val e = evalOnRun(f).get
-    val r = recallOnRun(f).get
-    assertEquals((e.code, r.code), (2, 2), e.text.take(200) + r.text.take(200))
-    assert(!e.wrote && !r.wrote)
+    assertEquals(e.code, 2, e.text.take(200))
+    assert(!e.wrote)
+    assert(EvaluateCli.runManifest(f).isLeft)
   }
 
   test(
-    "a run manifest with labelsRead absent or boolean false is still accepted by both tools (exit 0)"
+    "a run manifest with labelsRead absent or boolean false is still accepted (evaluate-held-out exit 0; library VALID)"
   ) {
     val bad = Vector.newBuilder[String]
     for (
@@ -1635,149 +1731,78 @@ class ErpRound15EvaluationSpec extends AdvSuite {
         "false" -> (o => o("labelsRead") = false)
       )
     ) {
-      val e = evalOnRun(runWithEdit(f)).get
-      val r = recallOnRun(runWithEdit(f)).get
-      // no --allow-invalid-held-out is passed, so exit 3 (the INVALID diagnostic) cannot occur here
-      if (e.code != 0) bad += s"evaluate labelsRead $n: exit ${e.code}"
-      if (r.code != 0) bad += s"candidate-recall labelsRead $n: exit ${r.code}"
+      val run = runWithEdit(f)
+      val e = evalOnRun(run).get
+      if (e.code != 0) bad += s"evaluate-held-out labelsRead $n: exit ${e.code}"
+      if (libRefuses(run)) bad += s"library evaluation labelsRead $n refused"
+      if (recallRefuses(run)) bad += s"candidate-recall report labelsRead $n refused"
     }
     assertEquals(bad.result(), Vector.empty[String])
   }
 
-  // ---- (iii) the gate without --run-dir -------------------------------------------------------------------------
+  // ---- (iii) the gate without a run -------------------------------------------------------------------------
 
   test(
-    "a candidate-recall report made WITHOUT --run-dir never passes the gate; with --run-dir it does"
+    "a candidate-recall report made WITHOUT a run never passes the gate; with the run it does (library); the retired command refuses both"
   ) {
-    val out = fresh("cr-norun")
-    val (c, t) = captured(
-      TestSupport.cli(
-        Vector(
-          "candidate-recall",
-          "--queue",
-          q,
-          "--labels",
-          lab,
-          "--split-manifest",
-          spl,
-          "--works",
-          phase4.resolve("selected-works.jsonl").toString,
-          "--match-candidates",
-          phase4.resolve("match-candidates.jsonl").toString,
-          "--out-dir",
-          out.toString
-        )
-      )
-    )
-    assertEquals(c, 0, t)
-    val rep = ujson.read(read(out.resolve("candidate-recall-report.json")))
+    val (rep, _) = ErpV7Kit.recall(fx, None).fold(e => fail(e), identity)
+    assertEquals(rep("status").str, CandidateRecallTool.StatusUnbound)
     assert(
       !EvaluationTool.passesGate(rep),
-      "report without --run-dir passed the gate: heldOutValid=" + rep.obj.get("heldOutValid")
+      "report without a run passed the gate: heldOutValid=" + rep.obj.get("heldOutValid")
     )
     assert(!rep.obj.get("heldOutValid").contains(ujson.True), "heldOutValid true without a run")
-    // with a run directory the same command's report passes
-    val out2 = fresh("cr-run")
-    assertEquals(runRecallInto(s0.run, out2), 0)
-    assert(
-      EvaluationTool.passesGate(ujson.read(read(out2.resolve("candidate-recall-report.json"))))
+    val (withRun, _) =
+      ErpV7Kit.recall(fx, Some(origRunManifest)).fold(e => fail(e), identity)
+    assert(EvaluationTool.passesGate(withRun))
+    val out = fresh("cr-norun")
+    val ra = recallArgs(s0.run, out)
+    assertRetired(
+      "candidate-recall",
+      ErpV7Kit.retired("candidate-recall", ra.patch(ra.indexOf("--run-dir"), Nil, 2)),
+      Some(out)
     )
+    assertRetired("candidate-recall", ErpV7Kit.retired("candidate-recall", ra), Some(out))
   }
-
-  private def runRecallInto(run: Path, out: Path): Int =
-    captured(
-      TestSupport.cli(
-        Vector(
-          "candidate-recall",
-          "--queue",
-          q,
-          "--labels",
-          lab,
-          "--split-manifest",
-          spl,
-          "--works",
-          phase4.resolve("selected-works.jsonl").toString,
-          "--match-candidates",
-          phase4.resolve("match-candidates.jsonl").toString,
-          "--run-dir",
-          run.toString,
-          "--out-dir",
-          out.toString
-        )
-      )
-    )._1
 
   // ---- (iv) every INPUT flag: unreadable path is exit 2 -----------------------------------------------------------
 
   test(
-    "an unreadable INPUT path (missing, empty string, directory-for-file) is exit 2 for every input flag of evaluate and candidate-recall; nothing written"
+    "an unreadable INPUT path (missing, empty string, directory-for-file) is exit 2 for every input flag of evaluate-held-out (the approval record: exit 1); nothing written; the retired commands are exit 1"
   ) {
-    val batch = kitWrite(s0.dir, "b/p5wo21-batch.json", batchText(sha(s0.queueText)))
-    val works = phase4.resolve("selected-works.jsonl").toString
-    val mc = phase4.resolve("match-candidates.jsonl").toString
-    def evalBase(out: Path) = Vector(
-      "evaluate",
-      "--queue",
-      q,
-      "--labels",
-      lab,
-      "--split-manifest",
-      spl,
-      "--run-dir",
-      s0.run.toString,
-      "--batch-manifest",
-      batch.toString,
-      "--out-dir",
-      out.toString
-    )
-    def recallBase(out: Path) = Vector(
-      "candidate-recall",
-      "--queue",
-      q,
-      "--labels",
-      lab,
-      "--split-manifest",
-      spl,
-      "--works",
-      works,
-      "--match-candidates",
-      mc,
-      "--run-dir",
-      s0.run.toString,
-      "--batch-manifest",
-      batch.toString,
-      "--out-dir",
-      out.toString
-    )
-    val evalFlags = Seq("--queue", "--labels", "--split-manifest", "--run-dir", "--batch-manifest")
-    val recallFlags = evalFlags ++ Seq("--works", "--match-candidates")
+    val readFlags = Seq("--queue", "--labels", "--rule2-labels", "--split-manifest", "--run-dir")
     val before = cwdListing
     var n = 0
     for (
-      (tool, base, flags) <- Seq[(String, Path => Vector[String], Seq[String])](
-        ("evaluate", evalBase, evalFlags),
-        ("candidate-recall", recallBase, recallFlags)
-      );
-      flag <- flags;
+      flag <- readFlags :+ "--approval-record";
       bad <- Seq(missing, "") ++ (if (flag == "--run-dir") Nil
                                   else Seq(s0.dir.resolve("q").toString))
     ) {
       val out = fresh("iv")
-      val full = base(out)
+      val full = ehoArgs(fx, s0.run, out)
       val i = full.indexOf(flag)
       assert(i >= 0, flag)
-      val args = full.patch(i + 1, Vector(bad), 1)
-      val r = Try(captured(TestSupport.cli(args)))
-      assert(r.isSuccess, s"$tool $flag='$bad' threw ${r.failed.toOption}")
-      assertEquals(r.get._1, 2, s"$tool $flag='$bad': ${r.get._2.take(300)}")
-      assert(!Files.exists(out), s"$tool $flag='$bad' created the output directory")
+      val r = Try(viaV7(full.patch(i + 1, Vector(bad), 1)))
+      assert(r.isSuccess, s"$flag='$bad' threw ${r.failed.toOption}")
+      // the approval record is the human gate: a missing or non-canonical one is a refusal (1)
+      val expected = if (flag == "--approval-record") 1 else 2
+      assertEquals(r.get._1, expected, s"$flag='$bad': ${r.get._2.take(300)}")
+      assert(!Files.exists(out), s"$flag='$bad' created the output directory")
       n += 1
     }
-    assertEquals(n, (5 + 7) * 2 + 4 + 6)
-    // control: the unmodified lines succeed
-    val noBatch = (v: Vector[String]) => v.patch(v.indexOf("--batch-manifest"), Nil, 2)
-    assertEquals(captured(TestSupport.cli(noBatch(evalBase(fresh("iv-ok")))))._1, 0)
-    assertEquals(captured(TestSupport.cli(noBatch(recallBase(fresh("iv-ok")))))._1, 0)
+    assertEquals(n, 6 * 3 - 1)
+    // the retired commands: every flag given an unreadable path is still their refusal (exit 1)
+    val o = fresh("iv-retired")
+    assertRetiredVariants(
+      o,
+      args =>
+        for {
+          i <- args.indices.filter(i => args(i).startsWith("--") && args(i) != "--out-dir")
+          bad <- Seq(missing, "")
+        } yield args.patch(i + 1, Vector(bad), 1)
+    )
+    // control: the unmodified line succeeds
+    assertEquals(viaV7(ehoArgs(fx, s0.run, fresh("iv-ok")))._1, 0)
     assertNoNewFilesInCwd(before)
   }
 }

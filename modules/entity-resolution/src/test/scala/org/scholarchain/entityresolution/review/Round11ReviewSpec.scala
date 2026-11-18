@@ -3,22 +3,34 @@ package org.scholarchain.entityresolution.review
 import java.nio.charset.StandardCharsets
 import java.nio.file.{Files, Path}
 
-import scala.jdk.CollectionConverters.*
-import scala.util.Using
-
-import org.scholarchain.entityresolution.run.ResolveCli
-
 import TestSupport.root
+import V7TestFixtures.{
+  fabricatedRun,
+  files,
+  full,
+  fullOutput,
+  fullVerified,
+  heldOut,
+  labelsBinding,
+  libEvaluate,
+  reportOf,
+  runDir,
+  splitBinding
+}
 
-/** P5-WO-09 round 11: R9-3 (policy calibration binding in evaluate and candidate-recall), R9-4
-  * (split bound to the frozen batch; labelled pairs outside the batch), R9-5 (strict queue reader).
-  * All label files here are TEST-ONLY synthetic fixtures in temporary directories.
+/** P5-WO-09 round 11: R9-3 (policy calibration binding), R9-4 (split bound to the frozen batch;
+  * labelled pairs outside the batch), R9-5 (strict queue reader). P13B-A3a (human decision D-C
+  * (b)): the binding tests run on the `/7` path (`evaluate-held-out` for the refusal, the library
+  * for the report contents); the `/6` `freeze-split` and `validate-labels` tests stay (history
+  * verification). All label files here are TEST-ONLY synthetic fixtures in temporary directories.
   */
 class Round11ReviewSpec extends munit.FunSuite {
+  // P13B-A3a: the first test of a JVM builds the shared TEST-ONLY /7 fixtures (dry runs, freezes
+  // and a resolver run), which can take longer than the 30 s default
+  override val munitTimeout = scala.concurrent.duration.Duration(300, "s")
 
   // P5-WO-ADOPT-RULE2: the batch manifest binds the rule-1 queue it was frozen from, which is kept
-  // byte for byte under review-queue-rule1/ (review-queue/ holds the adopted rule-2 queue, to which
-  // no batch is bound). The binding tests here therefore run on the frozen rule-1 queue.
+  // byte for byte under review-queue-rule1/. The /6 freeze-split batch tests run on that queue.
   private val queuePath =
     root.resolve("modules/entity-resolution/review-queue-rule1/review-queue.jsonl")
   private val batchPath = root.resolve("modules/entity-resolution/review-queue/batch-manifest.json")
@@ -28,9 +40,10 @@ class Round11ReviewSpec extends munit.FunSuite {
   private def read(p: Path) = Files.readString(p, StandardCharsets.UTF_8)
   private def sha(text: String) = SourceRecords.sha256(text.getBytes(StandardCharsets.UTF_8))
 
-  private final case class Setup(dir: Path, labels: Path, split: Path, run: Path)
+  /** The `/6` history split of the rule-1 queue (freeze-split and validate-labels only). */
+  private final case class Setup6(dir: Path, labels: Path, split: Path)
 
-  private lazy val s0: Setup = {
+  private lazy val s6: Setup6 = {
     val dir = Files.createTempDirectory("er-r11")
     val labels = dir.resolve("TEST-ONLY-labels.csv")
     Files.writeString(labels, TestOnlySyntheticLabels.csv(queue))
@@ -49,91 +62,28 @@ class Round11ReviewSpec extends munit.FunSuite {
       ),
       0
     )
-    val runOut = dir.resolve("run-out")
-    assertEquals(
-      ResolveCli.exec(
-        Array(
-          "--repo-root",
-          root.toString,
-          "--queue",
-          root.relativize(queuePath).toString,
-          "--out-dir",
-          runOut.toString
-        )
-      ),
-      0
-    )
-    val run = Using.resource(Files.list(runOut))(
-      _.iterator.asScala.filter(_.getFileName.toString.startsWith("run-")).next()
-    )
-    Setup(dir, labels, split, run)
+    Setup6(dir, labels, split)
   }
 
-  private def copyDir(from: Path, to: Path): Unit =
-    Using.resource(Files.walk(from)) { st =>
-      st.iterator.asScala.foreach { p =>
-        val t = to.resolve(from.relativize(p).toString)
-        if (Files.isDirectory(p)) Files.createDirectories(t)
-        else Files.copy(p, t)
-      }
-    }
-
-  /** A fabricated copy of the run directory whose manifest claims the given calibration binding for
-    * both policies.
-    */
-  private def fabricatedRun(
+  private def fabricated(
       name: String,
       status: String,
       labelsSha: Option[String],
       splitSha: Option[String]
-  ): Path = {
-    val to = s0.dir.resolve(name)
-    copyDir(s0.run, to)
-    val m = ujson.read(read(to.resolve("manifest.json")))
-    for ((_, p) <- m("policies").obj) {
-      val cal = ujson.Obj("status" -> status, "partition" -> "CALIBRATION")
-      labelsSha.foreach(h => cal("labelsSha256") = h)
-      splitSha.foreach(h => cal("splitManifestSha256") = h)
-      p("calibration") = cal
-      p("status") = status
-    }
-    Files.writeString(to.resolve("manifest.json"), ujson.write(m, indent = 2) + "\n")
-    to
-  }
+  ): Path = fabricatedRun(runDir, full.dir.resolve(name), status, labelsSha, splitSha)
 
-  private def evalArgs(run: Path, out: Path, extra: Vector[String] = Vector.empty) =
-    Vector(
-      "--queue",
-      queuePath.toString,
-      "--labels",
-      s0.labels.toString,
-      "--split-manifest",
-      s0.split.toString,
-      "--run-dir",
-      run.toString,
-      "--out-dir",
-      out.toString
-    ) ++ extra
-
-  private def report(out: Path) = ujson.read(read(out.resolve("evaluation-report.json")))
-
-  /** The INVALID diagnostic report of `--allow-invalid-held-out` (round 15: an invalid HELD_OUT
-    * binding is refused by default, so these tests read the diagnostic, exit code 3).
-    */
-  private def diagnostic(out: Path) =
-    ujson.read(read(out.resolve("evaluation-report.INVALID.json")))
-  private val Allow = Vector("--allow-invalid-held-out")
-
-  private lazy val goodLabelsSha = "sha256:" + sha(read(s0.labels))
-  private lazy val goodSplitSha = "sha256:" + ujson.read(read(s0.split))("manifestSha256").str
+  private lazy val goodLabelsSha = labelsBinding(full)
+  private lazy val goodSplitSha = splitBinding(full)
   private val other = "sha256:" + "b" * 64
+
+  /** The library report for `run` (the INVALID name when the binding is not valid). */
+  private def libReport(run: Path): ujson.Value =
+    reportOf(libEvaluate(full, fullVerified, run).fold(e => fail(e), identity))
 
   // ---- R9-3 -----------------------------------------------------------------------------------
 
-  test("R9-3: evaluate reports the run's policy status and calibration binding") {
-    val out = s0.dir.resolve("eval-plain")
-    assertEquals(TestSupport.evalCli(evalArgs(s0.run, out)), 0)
-    val r = report(out)
+  test("R9-3: the report records the run's policy status and calibration binding") {
+    val r = reportOf(fullOutput)
     val pc = r("policyCalibration")
     for (t <- Seq("RESEARCHER_IDENTITY", "WORK")) {
       assertEquals(pc(t)("status").str, "UNCALIBRATED")
@@ -141,27 +91,26 @@ class Round11ReviewSpec extends munit.FunSuite {
     }
     assertEquals(r("heldOutValid").bool, true)
     assertEquals(r("results")("HELD_OUT")("WORK")("valid").bool, true)
+    assertEquals(heldOut(full, runDir, full.dir.resolve("r11-plain"))._1, 0)
   }
 
-  test("R9-3: a CALIBRATED policy bound to THESE labels and split keeps HELD_OUT valid") {
-    val run = fabricatedRun("run-good", "CALIBRATED", Some(goodLabelsSha), Some(goodSplitSha))
-    val out = s0.dir.resolve("eval-good")
-    assertEquals(TestSupport.evalCli(evalArgs(run, out)), 0)
-    val r = report(out)
+  test("R9-3: a CALIBRATED policy bound to THESE labels and /7 split keeps HELD_OUT valid") {
+    val run = fabricated("r11-run-good", "CALIBRATED", Some(goodLabelsSha), Some(goodSplitSha))
+    val (code, err) = heldOut(full, run, full.dir.resolve("r11-good"))
+    assertEquals(code, 0, err)
+    val r = libReport(run)
     assertEquals(r("policyCalibration")("WORK")("status").str, "CALIBRATED")
     assertEquals(r("policyCalibration")("WORK")("bindingMatchesInputs").bool, true)
     assertEquals(r("heldOutValid").bool, true)
   }
 
-  test(
-    "R9-3: a CALIBRATED policy bound to another split makes HELD_OUT invalid (diagnostic only)"
-  ) {
-    val run = fabricatedRun("run-bad-split", "CALIBRATED", Some(goodLabelsSha), Some(other))
-    val out = s0.dir.resolve("eval-bad-split")
-    assertEquals(TestSupport.evalCli(evalArgs(run, out)), 1)
-    assert(!Files.exists(out.resolve("evaluation-report.json")))
-    assertEquals(TestSupport.evalCli(evalArgs(run, out, Allow)), 3)
-    val r = diagnostic(out)
+  test("R9-3: a CALIBRATED policy bound to another split makes HELD_OUT invalid") {
+    val run = fabricated("r11-run-bad-split", "CALIBRATED", Some(goodLabelsSha), Some(other))
+    val out = full.dir.resolve("r11-bad-split")
+    val (code, err) = heldOut(full, run, out)
+    assertEquals(code, 1, err)
+    assertEquals(files(out), Vector.empty[String])
+    val r = libReport(run)
     assertEquals(r("heldOutValid").bool, false)
     assertEquals(r("policyCalibration")("WORK")("bindingMatchesInputs").bool, false)
     for (t <- Seq("RESEARCHER_IDENTITY", "WORK")) {
@@ -173,11 +122,11 @@ class Round11ReviewSpec extends munit.FunSuite {
   }
 
   test("R9-3: a CALIBRATED policy bound to other labels is invalid the same way") {
-    val run = fabricatedRun("run-bad-labels", "CALIBRATED", Some(other), Some(goodSplitSha))
-    val out = s0.dir.resolve("eval-bad-labels")
-    assertEquals(TestSupport.evalCli(evalArgs(run, out)), 1)
-    assertEquals(TestSupport.evalCli(evalArgs(run, out, Allow)), 3)
-    val r = diagnostic(out)
+    val run = fabricated("r11-run-bad-labels", "CALIBRATED", Some(other), Some(goodSplitSha))
+    val (code, err) = heldOut(full, run, full.dir.resolve("r11-bad-labels"))
+    assertEquals(code, 1, err)
+    assert(err.contains("labelsSha256"), err)
+    val r = libReport(run)
     assertEquals(r("heldOutValid").bool, false)
     assert(
       r("results")("HELD_OUT")("WORK")("invalidReason").str.contains("labelsSha256"),
@@ -186,37 +135,35 @@ class Round11ReviewSpec extends munit.FunSuite {
   }
 
   test("R9-3: a CALIBRATED policy with no recorded binding is invalid, not assumed valid") {
-    val run = fabricatedRun("run-no-binding", "CALIBRATED", None, None)
-    val out = s0.dir.resolve("eval-no-binding")
-    assertEquals(TestSupport.evalCli(evalArgs(run, out)), 1)
-    assertEquals(TestSupport.evalCli(evalArgs(run, out, Allow)), 3)
-    assertEquals(diagnostic(out)("heldOutValid").bool, false)
+    val run = fabricated("r11-run-no-binding", "CALIBRATED", None, None)
+    assertEquals(heldOut(full, run, full.dir.resolve("r11-no-binding"))._1, 1)
+    assertEquals(libReport(run)("heldOutValid").bool, false)
   }
 
-  test("R9-3: candidate-recall with --run-dir reports the same binding") {
+  test("R9-3: the candidate-recall report with a run reports the same binding (library)") {
     val d = root.resolve("modules/entity-resolution/src/test/resources/phase4-sample")
-    def args(run: Path, out: Path) = Vector(
-      "candidate-recall",
-      "--queue",
-      queuePath.toString,
-      "--labels",
-      s0.labels.toString,
-      "--split-manifest",
-      s0.split.toString,
-      "--works",
-      d.resolve("selected-works.jsonl").toString,
-      "--match-candidates",
-      d.resolve("match-candidates.jsonl").toString,
-      "--run-dir",
-      run.toString,
-      "--out-dir",
-      out.toString
-    )
-    val bad = fabricatedRun("run-cr-bad", "CALIBRATED", Some(goodLabelsSha), Some(other))
-    val out = s0.dir.resolve("cr-bad")
-    assertEquals(TestSupport.cli(args(bad, out)), 1)
-    assertEquals(TestSupport.cli(args(bad, out) :+ "--allow-invalid-held-out"), 3)
-    val j = ujson.read(read(out.resolve("candidate-recall-report.INVALID.json")))
+    val bad = fabricated("r11-run-cr-bad", "CALIBRATED", Some(goodLabelsSha), Some(other))
+    val in = EvaluationTool
+      .prepareLabelsOnly(
+        read(full.queue),
+        read(full.labels),
+        fullVerified,
+        java.time.Instant.now(),
+        TestSupport.AllowTestOnly
+      )
+      .fold(e => fail(e), identity)
+    val (j, reasons) = CandidateRecallTool
+      .report(
+        in,
+        read(full.queue),
+        read(d.resolve("selected-works.jsonl")),
+        read(d.resolve("match-candidates.jsonl")),
+        None,
+        Some(read(bad.resolve("manifest.json"))),
+        ujson.Obj()
+      )
+      .fold(e => fail(e), identity)
+    assert(reasons.nonEmpty)
     assertEquals(j("policyCalibration")("WORK")("bindingMatchesInputs").bool, false)
     assertEquals(j("heldOutValid").bool, false)
   }
@@ -224,9 +171,9 @@ class Round11ReviewSpec extends munit.FunSuite {
   // ---- R9-4 -----------------------------------------------------------------------------------
 
   test("R9-4: freeze-split records batchManifestSha256 only when a batch manifest is supplied") {
-    val plain = ujson.read(read(s0.split))
+    val plain = ujson.read(read(s6.split))
     assert(!plain.obj.contains("batchManifestSha256"))
-    val out = s0.dir.resolve("TEST-ONLY-split-batch.json")
+    val out = s6.dir.resolve("TEST-ONLY-split-batch.json")
     assertEquals(
       TestSupport.cli(
         Vector(
@@ -234,7 +181,7 @@ class Round11ReviewSpec extends munit.FunSuite {
           "--queue",
           queuePath.toString,
           "--labels",
-          s0.labels.toString,
+          s6.labels.toString,
           "--batch-manifest",
           batchPath.toString,
           "--out",
@@ -251,7 +198,7 @@ class Round11ReviewSpec extends munit.FunSuite {
     assertNotEquals(m("manifestSha256").str, plain("manifestSha256").str)
   }
 
-  test("R9-4: validate-labels and evaluate report labelled pairs outside the batch, not refuse") {
+  test("R9-4: validate-labels and the evaluation report labelled pairs outside the batch") {
     val batchIds = ujson.read(read(batchPath))("pairs").arr.map(_("pairId").str).toSet
     val outside = queue.filter(e => e.countsTowardTarget && !batchIds.contains(e.pairId))
     assert(outside.nonEmpty)
@@ -264,7 +211,7 @@ class Round11ReviewSpec extends munit.FunSuite {
           "--queue",
           queuePath.toString,
           "--labels",
-          s0.labels.toString,
+          s6.labels.toString,
           "--batch-manifest",
           batchPath.toString
         )
@@ -275,47 +222,24 @@ class Round11ReviewSpec extends munit.FunSuite {
     assert(text.contains("labelledPairsOutsideBatch="), text)
     assert(!text.contains("labelledPairsOutsideBatch=0"), text)
 
-    val splitOut = s0.dir.resolve("TEST-ONLY-split-batch2.json")
-    assertEquals(
-      TestSupport.cli(
-        Vector(
-          "freeze-split",
-          "--queue",
-          queuePath.toString,
-          "--labels",
-          s0.labels.toString,
-          "--batch-manifest",
-          batchPath.toString,
-          "--out",
-          splitOut.toString
-        )
-      ),
-      0
-    )
-    val out = s0.dir.resolve("eval-batch")
-    val args = Vector(
-      "--queue",
-      queuePath.toString,
-      "--labels",
-      s0.labels.toString,
-      "--split-manifest",
-      splitOut.toString,
-      "--run-dir",
-      s0.run.toString,
-      "--out-dir",
-      out.toString,
-      "--batch-manifest",
-      batchPath.toString
-    )
-    assertEquals(TestSupport.evalCli(args), 0)
-    val b = report(out)("batchBinding")
-    assertEquals(b("recordedBatchManifestSha256").str, sha(read(batchPath)))
-    assertEquals(b("suppliedBatchManifestMatches").bool, true)
+    // the library on a /7 split: the pairs outside the batch are counted and listed (bare ids of
+    // either partition, no score); a /7 manifest records no batch, so the binding is INVALID
+    val o = libEvaluate(full, fullVerified, runDir, batch = Some(read(batchPath)))
+      .fold(e => fail(e), identity)
+    val b = reportOf(o)("batchBinding")
+    assertEquals(b("recordedBatchManifestSha256"), ujson.Null)
+    assertEquals(b("batchManifestSupplied").bool, true)
+    assertEquals(b("suppliedBatchManifestMatches").bool, false)
     assert(b("labelledPairsOutsideBatch").num.toInt > 0, b.toString)
-    // a different batch manifest than the one the split was frozen with is refused
-    val wrong = s0.dir.resolve("wrong-batch.json")
-    Files.writeString(wrong, read(batchPath) + "\n")
-    assertEquals(TestSupport.evalCli(args.dropRight(1) :+ wrong.toString), 1)
+    val listed = b("outsideBatchPairIds").arr.map(_.str).toVector
+    assertEquals(
+      listed.size,
+      math.min(EvaluationTool.ListCap, b("labelledPairsOutsideBatch").num.toInt)
+    )
+    assert(listed.forall(id => !batchIds.contains(id)))
+    assert(!o.valid)
+    // without a batch manifest nothing is listed
+    assertEquals(reportOf(fullOutput)("batchBinding")("outsideBatchPairIds"), ujson.Null)
   }
 
   // ---- R9-5 -----------------------------------------------------------------------------------

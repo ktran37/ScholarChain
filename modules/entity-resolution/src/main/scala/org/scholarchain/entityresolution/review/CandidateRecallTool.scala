@@ -1,8 +1,7 @@
 package org.scholarchain.entityresolution.review
 
 import java.nio.charset.StandardCharsets
-import java.nio.file.{Files, Path, Paths}
-import java.time.Instant
+import java.nio.file.{Files, Paths}
 
 import scala.util.Try
 
@@ -13,8 +12,8 @@ import org.scholarchain.entityresolution.model.SafeJson
   * generation (did blocking bring the two records together?) is measured here, apart from the
   * classification metrics of `EvaluationTool`.
   *
-  * Inputs: the queue, the label file and the frozen split (as for `evaluate`), the Phase 4 `works`
-  * export (JSON lines of core `WorkRecord`: the WINNERS (selected-works) export, not the all-source
+  * Inputs: the queue, the label file and the verified frozen split, the Phase 4 `works` export
+  * (JSON lines of core `WorkRecord`: the WINNERS (selected-works) export, not the all-source
   * stream; used only as a crosswalk from a queue reference `SOURCE:recordId#position` to the Phase
   * 4 mention or work ID) and the Phase 4 `match-candidates` export (JSON lines of core
   * `MatchCandidate`). A line copied with `hadoop fs -text` (`key<TAB>json`) is accepted.
@@ -50,20 +49,22 @@ import org.scholarchain.entityresolution.model.SafeJson
   *     do not sum to `recalled` and are not a pair count.
   * Recall = recalled / evaluated, null when `evaluated` is 0.
   *
-  * With the optional `--run-dir DIR` (a ResolveCli run) the report adds `policyCalibration` and
-  * `heldOutValid`: the run's policy status and calibration binding compared with these labels and
-  * this split (`PolicyBinding`), plus `status` and `invalidReasons`; the run must have been made
-  * from THIS queue (its manifest `input.sha256`), as `evaluate` requires, else the command is
-  * REFUSED (exit 1). Without `--run-dir` the report is written under the ordinary name with
-  * `status = UNBOUND` (and no `heldOutValid`): it can never pass the gate. This tool's version is
-  * `er-candidate-recall/5` (`Version`). As for `evaluate`, a binding that is not valid is REFUSED
-  * by default (exit 1, reasons on stderr, nothing written; an unreadable input path, including
-  * --run-dir, is exit 2); `--allow-invalid-held-out` writes `candidate-recall-report.INVALID.json`
-  * instead (never the ordinary name), with `status = INVALID` and the reasons on the report and on
-  * every result section, and exits 3.
+  * With a run manifest (a ResolveCli run) [[report]] adds `policyCalibration` and `heldOutValid`:
+  * the run's policy status and calibration binding compared with these labels and this split
+  * (`PolicyBinding`), plus `status` and `invalidReasons`; the run must have been made from THIS
+  * queue (its manifest `input.sha256`), else it is refused (Left). Without a run the report has
+  * `status = UNBOUND` (and no `heldOutValid`): it can never pass the gate. A binding that is not
+  * valid marks the report and every object under `results` INVALID.
+  *
+  * P13B-A3a, human decision D-C (b): the `candidate-recall` COMMAND is retired ([[run]] refuses
+  * every split manifest, exit 1, nothing written). This object is a library: [[report]] takes
+  * `EvaluationTool.LabelsInputs`, which `EvaluationTool.prepareLabelsOnly` builds only from a
+  * verified frozen `/7` split, and reports the HELD_OUT partition only (`calibrationWithheld`).
+  * `measure` itself still takes the partitions to report, for its library tests. Tool version
+  * `er-candidate-recall/7` (`Version`).
   */
 object CandidateRecallTool {
-  val Version = "er-candidate-recall/5"
+  val Version = "er-candidate-recall/7"
   val StatusUnbound = "UNBOUND"
 
   /** Longest list of missed gold pair ids in a section; `missedPairIdsTruncated` says when it cut.
@@ -71,18 +72,6 @@ object CandidateRecallTool {
   val MissedCap = 100
   val ReportFile = "candidate-recall-report.json"
   val InvalidReportFile = "candidate-recall-report.INVALID.json"
-
-  private val ValueFlags = Set(
-    "--queue",
-    "--labels",
-    "--split-manifest",
-    "--works",
-    "--all-source-works",
-    "--match-candidates",
-    "--out-dir",
-    "--run-dir"
-  )
-  private val BoolFlags = Set("--allow-invalid-held-out")
 
   private def jsonOf(line: String): String =
     if (line.startsWith("{")) line
@@ -132,7 +121,8 @@ object CandidateRecallTool {
       entries: Map[String, QueueEntry],
       workLines: Vector[String],
       candidateLines: Vector[String],
-      allSourceLines: Option[Vector[String]] = None
+      allSourceLines: Option[Vector[String]] = None,
+      partitions: Vector[Split] = Vector(Split.CALIBRATION, Split.HELD_OUT)
   ): Either[String, ujson.Obj] = {
     def readAll[T](ls: Vector[String], what: String)(using
         rw: ScholarPickler.ReadWriter[T],
@@ -204,7 +194,7 @@ object CandidateRecallTool {
         }
       def side(r: Either[String, String]): String = r.fold(identity, _ => "ok")
       val sections =
-        for (sp <- Vector(Split.CALIBRATION, Split.HELD_OUT); t <- Task.values.toVector) yield {
+        for (sp <- partitions; t <- Task.values.toVector) yield {
           val g = gold.filter(a => a.split == sp && a.task == t && a.label == LabelValue.MATCH)
           val rs = g.flatMap { a =>
             entries.get(a.pairId).map { e =>
@@ -289,59 +279,25 @@ object CandidateRecallTool {
 
   def exec(args: Vector[String]): Int = run(args, LabelFile.reviewerProblem)
 
-  private[review] def run(args: Vector[String], reviewerCheck: String => Option[String]): Int =
-    CliArgs.parse(args, ValueFlags, BoolFlags) match {
-      case Left(e)  => System.err.println(s"candidate-recall: usage error: $e"); 2
-      case Right(o) => runParsed(o, reviewerCheck)
-    }
-
-  private def runParsed(o: Map[String, String], reviewerCheck: String => Option[String]): Int = {
-    val need = Vector(
-      "--queue",
-      "--labels",
-      "--split-manifest",
-      "--works",
-      "--match-candidates",
-      "--out-dir"
-    )
-    val missing = need.filterNot(o.contains)
-    if (missing.nonEmpty) {
-      System.err.println(s"candidate-recall: missing ${missing.mkString(", ")}"); 2
-    } else if (Try(Paths.get(o("--out-dir"))).isFailure) {
-      System.err.println("candidate-recall: --out-dir is not a valid path"); 2
-    } else if (EvaluateCli.insideReviewQueue(Paths.get(o("--out-dir")))) {
-      System.err.println("candidate-recall: refusing to write inside a review-queue directory"); 1
-    } else {
-      def read(k: String) = Try(
-        Files.readString(Paths.get(o(k)), StandardCharsets.UTF_8)
-      ).toEither.left.map(e => s"${o(k)}: ${e.getMessage}")
-      val allowInvalid = o.contains("--allow-invalid-held-out")
-      // input phase: an unreadable input path is a usage/input error (exit 2)
-      val inputs = for {
-        q <- read("--queue")
-        l <- read("--labels")
-        s <- read("--split-manifest")
-        w <- read("--works")
-        m <- read("--match-candidates")
-        allSource <- o.get("--all-source-works") match {
-          case None    => Right(None)
-          case Some(_) => read("--all-source-works").map(Some(_))
-        }
-        rm <- o.get("--run-dir") match {
-          case None      => Right(None)
-          case Some(dir) =>
-            Try(
-              Files.readString(Paths.get(dir).resolve("manifest.json"), StandardCharsets.UTF_8)
-            ).toEither.left.map(e => s"$dir: ${e.getMessage}").map(Some(_))
-        }
-      } yield (q, l, s, w, m, allSource, rm)
-      inputs match {
-        case Left(e) => System.err.println(s"candidate-recall: cannot read input: $e"); 2
-        case Right((q, l, s, w, m, allSource, runManifestText)) =>
-          finish(o, allowInvalid, reviewerCheck, q, l, s, w, m, allSource, runManifestText)
-      }
-    }
+  /** The RETIRED command (P13B-A3a, human decision D-C (b)): refuses whatever it is given (exit 1,
+    * nothing written; no flag is parsed). Only the `--split-manifest` file, when one is named and
+    * is a regular file of at most `EvaluateCli.RetiredManifestMaxBytes` (16 MiB), is read, to
+    * explain the refusal (`EvaluateCli.retiredManifestText`,
+    * `EvaluationTool.retiredCommandRefusal`; P13B-A3c). The reviewer check is not used; the
+    * parameter keeps the `ReviewCli` dispatch.
+    */
+  private[review] def run(args: Vector[String], reviewerCheck: String => Option[String]): Int = {
+    val manifest = EvaluateCli.retiredManifestText(args)
+    EvaluationTool
+      .retiredCommandRefusal("candidate-recall", manifest)
+      .foreach(l => System.err.println(s"candidate-recall: $l"))
+    1
   }
+
+  /** The text lines of a works or match-candidates export (blank lines dropped; a `key<TAB>json`
+    * line is accepted).
+    */
+  def exportLines(text: String): Vector[String] = lines(text)
 
   /** P5-WO-29 F9: one (source, sourceRecordId) must name one work. With two different workIds the
     * endpoint lookup would depend on file order, so the works export is refused. Identical repeated
@@ -404,11 +360,13 @@ object CandidateRecallTool {
       )
   }
 
-  /** Input provenance of a report: the path as given on the command line and the `sha256:` hash of
-    * the exact text read. `runManifest` is null when no `--run-dir` was given (UNBOUND report).
+  /** Input provenance of a report: for each input, the path as given (`paths`, keyed by the former
+    * flag names `--queue`, `--labels`, `--split-manifest`, `--works`, `--match-candidates`,
+    * `--all-source-works`, `--run-dir`) and the `sha256:` hash of the exact text read.
+    * `runManifest` is null when no run was given (UNBOUND report).
     */
-  private[review] def provenance(
-      o: Map[String, String],
+  def provenance(
+      paths: Map[String, String],
       q: String,
       l: String,
       s: String,
@@ -419,49 +377,59 @@ object CandidateRecallTool {
   ): ujson.Obj = {
     def file(path: String, text: String): ujson.Obj =
       ujson.Obj("path" -> ujson.Str(path), "sha256" -> ujson.Str(Hashing.textHash(text)))
+    def at(k: String) = paths.getOrElse(k, "(not given)")
     ujson.Obj(
-      "queue" -> file(o("--queue"), q),
-      "labels" -> file(o("--labels"), l),
-      "splitManifest" -> file(o("--split-manifest"), s),
-      "works" -> file(o("--works"), w),
+      "queue" -> file(at("--queue"), q),
+      "labels" -> file(at("--labels"), l),
+      "splitManifest" -> file(at("--split-manifest"), s),
+      "works" -> file(at("--works"), w),
       "allSourceWorks" -> allSource.fold[ujson.Value](ujson.Null)(t =>
-        file(o("--all-source-works"), t)
+        file(at("--all-source-works"), t)
       ),
-      "matchCandidates" -> file(o("--match-candidates"), m),
+      "matchCandidates" -> file(at("--match-candidates"), m),
       "runManifest" -> runManifestText.fold[ujson.Value](ujson.Null) { t =>
-        file(o("--run-dir") + "/manifest.json", t)
+        file(at("--run-dir") + "/manifest.json", t)
       }
     )
   }
 
-  private def finish(
-      o: Map[String, String],
-      allowInvalid: Boolean,
-      reviewerCheck: String => Option[String],
-      q: String,
-      l: String,
-      s: String,
-      w: String,
-      m: String,
-      allSource: Option[String],
-      runManifestText: Option[String]
-  ): Int = {
-    val r = for {
-      in <- EvaluationTool.prepareLabelsOnly(q, l, s, Instant.now(), reviewerCheck)
+  /** The candidate-recall report (LIBRARY; P13B-A3a: the command is retired, so nothing writes it).
+    * `in` comes from `EvaluationTool.prepareLabelsOnly`, which takes only a verified frozen `/7`
+    * split. Only the HELD_OUT partition is measured and reported; the CALIBRATION sections are
+    * withheld (`calibrationWithheld`). Without `runManifestText` the report is `UNBOUND` (no
+    * `heldOutValid`), so it never passes the gate. With it, the run must be made from `queueText`
+    * (else Left) and its policy calibration is bound to these labels and this split
+    * (`PolicyBinding`): `status` VALID or INVALID, `heldOutValid`, `invalidReasons`, and when the
+    * binding is not valid EVERY object under `results` is marked INVALID. `inputs` (see
+    * [[provenance]]) is recorded as given. Returns the report and the invalid reasons; a report
+    * with reasons must never be published under [[ReportFile]].
+    */
+  def report(
+      in: EvaluationTool.LabelsInputs,
+      queueText: String,
+      worksText: String,
+      candidatesText: String,
+      allSourceText: Option[String],
+      runManifestText: Option[String],
+      inputs: ujson.Obj
+  ): Either[String, (ujson.Obj, Vector[String])] =
+    for {
       rep0 <- measure(
-        in.assignments,
+        in.assignments.filter(_.split == Split.HELD_OUT),
         in.queue.map(e => e.pairId -> e).toMap,
-        lines(w),
-        lines(m),
-        allSource.map(a => lines(a))
+        lines(worksText),
+        lines(candidatesText),
+        allSourceText.map(a => lines(a)),
+        Vector(Split.HELD_OUT)
       )
+      _ = rep0("calibrationWithheld") = EvaluationTool.withheldJson(in.splitVersion)
       bound <- runManifestText match {
         case None =>
           // no run: nothing binds the report to a policy calibration, so it is UNBOUND and can
           // never pass the gate (`passesGate` needs status VALID and heldOutValid true)
           rep0("status") = StatusUnbound
           rep0("statusNote") =
-            "UNBOUND: no --run-dir was given, so the policy calibration binding was not checked; this report never satisfies a gate"
+            "UNBOUND: no run was given, so the policy calibration binding was not checked; this report never satisfies a gate"
           Right((rep0, Vector.empty[String]))
         case Some(text) =>
           EvaluationTool
@@ -469,9 +437,9 @@ object CandidateRecallTool {
             .flatMap { rm =>
               val runInput = rm.obj("input").obj("sha256").str.stripPrefix("sha256:")
               Either.cond(
-                runInput == Hashing.textHash(q).stripPrefix("sha256:"),
+                runInput == Hashing.textHash(queueText).stripPrefix("sha256:"),
                 rm,
-                s"run was made from a different queue (run input sha256 $runInput, queue ${Hashing.textHash(q)})"
+                s"run was made from a different queue (run input sha256 $runInput, queue ${Hashing.textHash(queueText)})"
               )
             }
             .map { rm =>
@@ -494,49 +462,7 @@ object CandidateRecallTool {
               (rep0, reasons)
             }
       }
-      (rep, reasons) = bound
       // P5-WO-29 F2: every report, UNBOUND or run-bound, names the sha256 and path of each input
-      _ = rep.update("inputs", provenance(o, q, l, s, w, m, allSource, runManifestText))
-      // P5-WO-29 review round 12 item 7: the path the report is written to (not an input of verify)
-      _ = rep.update(
-        "reportPath",
-        ujson.Str(
-          Paths
-            .get(o("--out-dir"))
-            .resolve(if (reasons.isEmpty) ReportFile else InvalidReportFile)
-            .toString
-        )
-      )
-      out <- Try(Paths.get(o("--out-dir"))).toEither.left.map(_ => "--out-dir is not a valid path")
-      body = ujson.write(rep, indent = 2) + "\n"
-      written <-
-        if (reasons.nonEmpty && !allowInvalid) Right(false)
-        else
-          Try {
-            Files.createDirectories(out)
-            val f = out.resolve(if (reasons.isEmpty) ReportFile else InvalidReportFile)
-            if (Files.exists(f) && Files.readString(f) != body)
-              throw new IllegalStateException("refusing to overwrite a different existing report")
-            Files.writeString(f, body, StandardCharsets.UTF_8)
-            true
-          }.toEither.left.map(_.getMessage)
-    } yield (out, reasons, written)
-    r match {
-      case Left(e)                    => System.err.println(s"candidate-recall: $e"); 1
-      case Right((_, reasons, false)) =>
-        System.err.println(
-          "candidate-recall: REFUSED: the HELD_OUT binding is INVALID, nothing was written. Reasons:"
-        )
-        reasons.foreach(x => System.err.println(s"candidate-recall:   - $x"))
-        System.err.println(
-          "candidate-recall: pass --allow-invalid-held-out to write an INVALID-marked diagnostic (exit 3)"
-        )
-        1
-      case Right((out, reasons, true)) if reasons.nonEmpty =>
-        reasons.foreach(x => System.err.println(s"candidate-recall: WARNING INVALID $x"))
-        println(s"candidate-recall INVALID diagnostic written to $out")
-        EvaluationTool.InvalidDiagnosticExit
-      case Right((out, _, _)) => println(s"candidate-recall written to $out"); 0
-    }
-  }
+      _ = bound._1.update("inputs", inputs)
+    } yield bound
 }

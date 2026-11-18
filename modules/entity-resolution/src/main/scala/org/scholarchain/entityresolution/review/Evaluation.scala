@@ -32,28 +32,38 @@ import org.scholarchain.entityresolution.run.Resolver
   *     recall denominator, never silently dropped;
   *   - candidate-generation coverage (did the pair reach the classifier?) is separate from
   *     classification recall (did the classifier accept it?);
-  *   - threshold sensitivity is computed from CALIBRATION labels only (`CalibrationLabels`); a
-  *     request to use HELD_OUT labels for tuning is refused.
+  *   - `er-evaluation/7` (P13B-A3a, human decision D-C (b)): the `evaluate` command is RETIRED
+  *     (`EvaluateCli` refuses every split manifest, [[retiredCommandRefusal]]). This object is a
+  *     LIBRARY: [[prepare]] takes only a `StratifiedSplit.VerifiedSplit` (a FROZEN
+  *     entity-work-grouped-split/7 manifest that passed the full verification), so no `/5` or `/6`
+  *     manifest can reach it. The report carries the HELD_OUT partition only; the CALIBRATION
+  *     sections, the threshold-sensitivity table (`calibrationThresholdSensitivity`, a `withheld`
+  *     marker) and every prediction line of a CALIBRATION pair are withheld
+  *     (`calibrationWithheld`): no calibration or threshold feature is in scope. The `/7` held-out
+  *     command is `evaluate-held-out` (`SplitV7Cli`, `HeldOutReport`). (`CalibrationLabels`,
+  *     [[sensitivityScored]] and [[sensitivity]] stay as library functions; no command uses them.)
   *   - the report is a pure function of its inputs: nothing in it is read from a clock or a random
-  *     source. (The command line validates `reviewedAt` against the current time before it calls
-  *     this tool, so whether a label file is accepted can depend on when the command is run.)
+  *     source. ([[prepare]] validates `reviewedAt` against the time it is given, so whether a label
+  *     file is accepted can depend on that time.)
   *   - the policy calibration of the run is reported per task and compared with the labels and
   *     split evaluated here (`PolicyBinding`; limits documented there). A run whose binding is not
   *     valid (`status = INVALID`: policy calibrated on another split or labels, wrong recorded
   *     partition, policy hash not the bundled one, a supplied batch manifest that cannot be bound
-  *     to the split and the queue) is NEVER published as an ordinary report: `evaluate` refuses
-  *     unless `--allow-invalid-held-out` is given, and then every artifact is named `*.INVALID.*`
-  *     and carries `status = INVALID` with the reasons. `passesGate` is the only gate predicate and
-  *     treats INVALID, a missing status and `heldOutValid = false` as failing.
+  *     to the split and the queue) is NEVER returned under the ordinary names: [[evaluate]] returns
+  *     only `*.INVALID.*` artifacts, every one of which carries `status = INVALID` with the reasons
+  *     (`Output.valid = false`). `passesGate` is the only gate predicate and treats INVALID, a
+  *     missing status and `heldOutValid = false` as failing.
   *   - the split's binding to the frozen labeling batch is reported (`BatchBinding`); labelled
-  *     pairs outside the batch are listed, not refused.
+  *     pairs outside the batch are counted and listed (`outsideBatchPairIds`: bare pair IDs,
+  *     capped, of EITHER partition, with no score or outcome), not refused. A `/7` manifest records
+  *     no `batchManifestSha256`, so a supplied batch manifest always makes the binding INVALID.
   *   - a DISPUTED label with a decisive value (MATCH / NON_MATCH) is EXCLUDED from every decisive
   *     metric (precision, recall, F1, confusion, coverage, threshold sensitivity, and the gold of
   *     candidate recall). It is counted in `labelCounts.disputedExcluded`. It is scored only when
   *     its label row carries a final status (for example ADJUDICATED, given by a human).
   */
 object EvaluationTool {
-  val Version = "er-evaluation/5"
+  val Version = "er-evaluation/7"
   val ReportFile = "evaluation-report.json"
   val PredictionsFile = "predictions.jsonl"
   val InvalidReportFile = "evaluation-report.INVALID.json"
@@ -61,9 +71,6 @@ object EvaluationTool {
   val ListCap = 100
   val StatusValid = "VALID"
   val StatusInvalid = "INVALID"
-
-  /** Exit code of `evaluate --allow-invalid-held-out` when it wrote an INVALID diagnostic. */
-  val InvalidDiagnosticExit = 3
 
   /** The one gate predicate over a parsed report (evaluation or candidate recall): true only when
     * `status` is `VALID`, `heldOutValid` is PRESENT and the JSON boolean true (absent, any other
@@ -123,13 +130,34 @@ object EvaluationTool {
   }
 
   /** A PROBABILISTIC decision the resolver recorded as an in-band cross-script decision (a
-    * `GUARD_<class>` reason code, `er-resolve/8`). The sensitivity table does not re-threshold it:
-    * a higher accept threshold would count a pair the safety guard holds as ACCEPTED, like the
-    * guarded rows on the deterministic path (never re-thresholded). A run made before
-    * `er-resolve/8` has no such code, and its in-band rows cannot be told apart.
+    * `GUARD_<class>` reason code, `er-resolve/8`). A threshold-sensitivity table never
+    * re-thresholds it: a higher accept threshold would count a pair the safety guard holds as
+    * ACCEPTED, like the guarded rows on the deterministic path (never re-thresholded). A run made
+    * before `er-resolve/8` has no such code, and its in-band rows cannot be told apart.
     */
   def isGuardedInBand(d: ResolutionDecision): Boolean =
     d.reasonCodes.exists(_.startsWith("GUARD_"))
+
+  /** THE input rule of any threshold-sensitivity table (P13B-A3a restates it, review round 2
+    * finding 5: no command produces such a table today, and [[sensitivity]] is the only remaining
+    * table function, so its input is built here and nowhere else). From `(pairId, decision)` rows
+    * it keeps a pair only when its ORIGINATING path ([[originPath]]) is PROBABILISTIC, its outcome
+    * is not CONFLICT, it has a score, it is NOT a guarded in-band cross-script decision
+    * ([[isGuardedInBand]]) and it is a CALIBRATION pair (`labels`; there is no way to build
+    * [[CalibrationLabels]] from HELD_OUT rows). Returns the scored pairs and the number of
+    * CALIBRATION pairs left out because the guard holds them.
+    */
+  def sensitivityScored(
+      rows: Vector[(String, ResolutionDecision)],
+      labels: CalibrationLabels
+  ): (Vector[(String, Double)], Int) = {
+    val eligible = rows.filter { (id, d) =>
+      labels.gold.contains(id) && originPath(d)._1 == ResolutionPath.PROBABILISTIC &&
+      d.outcome != MatchOutcome.CONFLICT && d.score.isDefined
+    }
+    val (guarded, kept) = eligible.partition((_, d) => isGuardedInBand(d))
+    (kept.map((id, d) => id -> d.score.get), guarded.size)
+  }
 
   /** Accept and reject threshold grid for the CALIBRATION sensitivity table. */
   val SensitivityGrid: Vector[(Double, Double)] =
@@ -273,20 +301,27 @@ object EvaluationTool {
           .toMap
       )
 
-    /** The CLI/partition guard: tuning is allowed on CALIBRATION only. */
+    /** The partition guard: tuning is allowed on CALIBRATION only. P13B-A3a (review round 3 finding
+      * 3): the messages name no command-line flag value, because no command takes a tuning
+      * partition any more (`--sensitivity-partition` went with the retired `evaluate`).
+      */
     def requirePartition(requested: String): Either[String, Unit] =
       requested match {
         case "CALIBRATION" => Right(())
         case "HELD_OUT"    =>
           Left(
-            "refused: HELD_OUT labels are never used for threshold or rule tuning; " +
-              "use --sensitivity-partition CALIBRATION"
+            "refused: HELD_OUT labels are never used for threshold or rule tuning; tuning may read only the CALIBRATION pairs of a fully verified FROZEN entity-work-grouped-split/7 manifest (calibration-inputs)"
           )
-        case other => Left(s"unknown partition '$other'; only CALIBRATION is allowed for tuning")
+        case other =>
+          Left(
+            s"unknown partition '$other': the partitions are CALIBRATION and HELD_OUT, and only CALIBRATION pairs may be used for tuning"
+          )
       }
   }
 
-  /** Threshold sensitivity of the PROBABILISTIC decisions of one task, from CALIBRATION labels. */
+  /** Threshold sensitivity of the PROBABILISTIC decisions of one task, from CALIBRATION labels.
+    * `scored` must come from [[sensitivityScored]] (the guarded in-band rule).
+    */
   def sensitivity(
       scored: Vector[(String, Double)],
       labels: CalibrationLabels,
@@ -365,14 +400,13 @@ object EvaluationTool {
       splitManifest: ujson.Value,
       assignments: Vector[Assignment],
       run: LoadedRun,
-      sensitivityPartition: String = "CALIBRATION",
       allAssignments: Vector[Assignment] = Vector.empty,
       batch: Option[BatchBinding.Batch] = None
   )
 
   /** `valid` is false (and `invalidReasons` non-empty) when the HELD_OUT binding is not valid; then
-    * `files` holds only `*.INVALID.*` artifacts, each marked, and the caller decides whether to
-    * write them (`--allow-invalid-held-out`).
+    * `files` holds only `*.INVALID.*` artifacts, each marked. No command writes them (the
+    * `--allow-invalid-held-out` diagnostic went with the retired `evaluate`, P13B-A3a).
     */
   final case class Output(
       files: Map[String, String],
@@ -381,21 +415,81 @@ object EvaluationTool {
       invalidReasons: Vector[String] = Vector.empty
   )
 
-  /** Validates the inputs (label file, split manifest binding, run/queue binding) and evaluates. */
+  /** P13B-A3a. What this library withholds from every report (`calibrationWithheld` and the
+    * `calibrationThresholdSensitivity` marker): no calibration or threshold feature is in scope,
+    * and calibration reads CALIBRATION pairs only through `calibration-inputs`.
+    */
+  val WithheldNote: String =
+    "This library reports the HELD_OUT partition of a fully verified FROZEN entity-work-grouped-split/7 manifest only. Every CALIBRATION metric section, the threshold-sensitivity table and every per-pair score, prediction line or error listing of a CALIBRATION pair are withheld: no calibration or threshold feature is in scope, and calibration reads CALIBRATION pairs only through calibration-inputs. entity-work-grouped-split/6 and every earlier split version are HISTORY (their results stay in the committed Phase 5 reports); no command evaluates them."
+
+  /** The withheld-section marker used in place of a CALIBRATION section or the sensitivity table.
+    */
+  def withheldJson(splitVersion: String): ujson.Obj =
+    ujson.Obj("withheld" -> true, "splitVersion" -> splitVersion, "note" -> WithheldNote)
+
+  /** Why a threshold-sensitivity request is refused. No command takes one any more (the
+    * `--sensitivity-partition` flag went with the retired `evaluate`, P13B-A3a); a HELD_OUT request
+    * keeps the partition guard's own message, and no message names a flag value (review round 3
+    * finding 3).
+    */
+  def sensitivityRefusal(requested: String): String =
+    CalibrationLabels
+      .requirePartition(requested)
+      .fold(
+        identity,
+        _ =>
+          "refused: no command produces a threshold-sensitivity table (the evaluate command is retired, P13B-A3a; no calibration or threshold feature is in scope). " + WithheldNote
+      )
+
+  /** P13B-A3a, human decision D-C (b): the refusal of the RETIRED commands `evaluate` and
+    * `candidate-recall`. They refuse every split manifest, whatever its version or status (exit 1,
+    * nothing written): a `/7` split is evaluated only by `evaluate-held-out`, and `/5`-`/6` splits
+    * are history whose results stay in the committed Phase 5 reports. `splitManifestText` (when the
+    * `--split-manifest` file could be read) only selects the explanation; nothing else is read.
+    */
+  def retiredCommandRefusal(command: String, splitManifestText: Option[String]): Vector[String] = {
+    val parsed =
+      splitManifestText.flatMap(t => scala.util.Try(SafeJson.parse(t)).toOption.flatMap(_.objOpt))
+    val status = parsed.flatMap(_.get("status").flatMap(_.strOpt))
+    val version = parsed.flatMap(_.get("splitVersion").flatMap(_.strOpt))
+    val specific = (splitManifestText, parsed) match {
+      case (None, _) =>
+        s"no readable --split-manifest was given (only a regular file of at most ${EvaluateCli.RetiredManifestMaxBytes} bytes is read)."
+      case (_, None)    => "the --split-manifest is not a readable JSON object."
+      case (_, Some(o)) =>
+        if (status.contains(StratifiedSplit.StatusDryRun)) StratifiedSplit.DryRunRefusal
+        else if (o.contains("status") || version.contains(StratifiedSplit.Version))
+          s"the split manifest is ${StratifiedSplit.Version} (status ${status.getOrElse("missing")}): a /7 split is evaluated only by evaluate-held-out."
+        else
+          s"the split manifest is ${version.getOrElse("of an unknown version")}, a pre-/7 history split: it is refused outright."
+    }
+    Vector(
+      s"REFUSED: $command is retired (P13B-A3a, human decision D-C (b)); it computes no metric from any split manifest and writes nothing.",
+      specific,
+      s"A FROZEN ${StratifiedSplit.Version} split is evaluated only by evaluate-held-out (ReviewCli evaluate-held-out, see the module README).",
+      "entity-work-grouped-split/5 and /6 are history: their results stay in the committed Phase 5 reports and are not recomputed."
+    )
+  }
+
+  /** Validates the inputs and builds [[Inputs]] from a VERIFIED frozen `/7` split (the only split
+    * this library accepts; `StratifiedSplit.verifiedFrozen` is the only way to one). `labelsText`
+    * and `queueText` must be the files the split was made from (their sha256 are compared with the
+    * manifest); a supplied batch manifest is parsed and bound in [[evaluate]] (a `/7` manifest
+    * records no batch, so it makes the binding INVALID); the run must be made from this queue.
+    */
   def prepare(
       queueText: String,
       labelsText: String,
-      splitManifestText: String,
+      split: StratifiedSplit.VerifiedSplit,
       runFiles: Map[String, String],
       now: java.time.Instant,
-      sensitivityPartition: String = "CALIBRATION",
       reviewerCheck: String => Option[String] = LabelFile.reviewerProblem,
       batchManifestText: Option[String] = None
   ): Either[String, Inputs] = {
     val qSha = SourceRecords.sha256(queueText.getBytes(StandardCharsets.UTF_8))
     val lSha = SourceRecords.sha256(labelsText.getBytes(StandardCharsets.UTF_8))
+    val manifest = split.manifest
     for {
-      _ <- CalibrationLabels.requirePartition(sensitivityPartition)
       queue <- QueueIO.read(queueText).left.map(_.take(3).mkString("; "))
       rep <- LabelFile.validateWith(labelsText, queue, now, reviewerCheck)
       _ <- Either.cond(
@@ -403,34 +497,10 @@ object EvaluationTool {
         (),
         s"label file has ${rep.rejected.size} rejected rows; fix them first (validate-labels)"
       )
-      manifest <- scala.util
-        .Try(SafeJson.parse(splitManifestText))
-        .toEither
-        .left
-        .map(e => s"split manifest is not JSON: ${e.getMessage}")
-      problems <- scala.util
-        .Try(SplitDesign.verify(manifest, rep.accepted, queue, lSha, qSha))
-        .toEither
-        .left
-        .map(e => s"split manifest unreadable: ${e.getMessage}")
-      _ <- Either.cond(
-        problems.isEmpty,
-        (),
-        "split check failed: " + problems.take(3).mkString("; ")
-      )
+      _ <- splitBinding(manifest, lSha, qSha)
       batch <- batchManifestText match {
         case None    => Right(None)
         case Some(t) => BatchBinding.parse(t).map(Some(_))
-      }
-      _ <- splitFieldProblem(manifest).toLeft(())
-      _ <- batch.fold[Either[String, Unit]](Right(())) { b =>
-        manifest.obj.get("batchManifestSha256").flatMap(_.strOpt) match {
-          case Some(rec) if rec != b.sha256 =>
-            Left(
-              s"the supplied batch manifest (sha256 ${b.sha256}) is not the one the split was frozen with (sha256 $rec)"
-            )
-          case _ => Right(())
-        }
       }
       run <- loadRun(runFiles)
       runInput = run.manifest("input")("sha256").str.stripPrefix("sha256:")
@@ -468,7 +538,6 @@ object EvaluationTool {
             manifest,
             assigns.filter(a => a.label != LabelValue.UNSURE && !disputed.contains(a.pairId)),
             run,
-            sensitivityPartition,
             assigns,
             batch
           )
@@ -479,31 +548,39 @@ object EvaluationTool {
     } yield inputs
   }
 
-  /** A wrong-typed `splitVersion` or `batchManifestSha256` in a (re-hashed) split manifest is a
-    * clean error, not an uncaught exception later.
+  /** The label file and queue must be the ones the verified split was made from (its recorded
+    * `labelsSha256` and `queueSha256`; a corrected label file is evaluated by `evaluate-held-out`
+    * through its replayed provenance chain, not here).
     */
-  private def splitFieldProblem(manifest: ujson.Value): Option[String] =
-    scala.util
-      .Try {
-        val o = manifest.obj
-        if (!o.get("splitVersion").exists(_.strOpt.isDefined))
-          Some("split manifest field 'splitVersion' must be a string")
-        else if (o.get("batchManifestSha256").exists(_.strOpt.isEmpty))
-          Some("split manifest field 'batchManifestSha256' must be a string")
-        else None
-      }
-      .getOrElse(Some("split manifest is not a JSON object"))
+  private def splitBinding(
+      manifest: ujson.Value,
+      labelsSha256: String,
+      queueSha256: String
+  ): Either[String, Unit] = {
+    def rec(k: String) = scala.util.Try(manifest(k).str).toOption
+    if (!rec("labelsSha256").contains(labelsSha256))
+      Left(
+        s"split check failed: the label file (sha256 $labelsSha256) is not the one the verified split was made from"
+      )
+    else if (!rec("queueSha256").contains(queueSha256))
+      Left(
+        s"split check failed: the queue (sha256 $queueSha256) is not the one the verified split was made from"
+      )
+    else Right(())
+  }
 
-  /** Label file + split manifest validation only (no run), for the candidate-recall command. */
+  /** Label file + verified split only (no run): the library input of `CandidateRecallTool.report`.
+    */
   def prepareLabelsOnly(
       queueText: String,
       labelsText: String,
-      splitManifestText: String,
+      split: StratifiedSplit.VerifiedSplit,
       now: java.time.Instant,
       reviewerCheck: String => Option[String] = LabelFile.reviewerProblem
   ): Either[String, LabelsInputs] = {
     val qSha = SourceRecords.sha256(queueText.getBytes(StandardCharsets.UTF_8))
     val lSha = SourceRecords.sha256(labelsText.getBytes(StandardCharsets.UTF_8))
+    val manifest = split.manifest
     for {
       queue <- QueueIO.read(queueText).left.map(_.take(3).mkString("; "))
       rep <- LabelFile.validateWith(labelsText, queue, now, reviewerCheck)
@@ -512,22 +589,7 @@ object EvaluationTool {
         (),
         s"label file has ${rep.rejected.size} rejected rows"
       )
-      manifest <- scala.util
-        .Try(SafeJson.parse(splitManifestText))
-        .toEither
-        .left
-        .map(e => s"split manifest is not JSON: ${e.getMessage}")
-      problems <- scala.util
-        .Try(SplitDesign.verify(manifest, rep.accepted, queue, lSha, qSha))
-        .toEither
-        .left
-        .map(e => s"split manifest unreadable: ${e.getMessage}")
-      _ <- Either.cond(
-        problems.isEmpty,
-        (),
-        "split check failed: " + problems.take(3).mkString("; ")
-      )
-      _ <- splitFieldProblem(manifest).toLeft(())
+      _ <- splitBinding(manifest, lSha, qSha)
       inputs <- scala.util
         .Try(
           LabelsInputs(
@@ -535,7 +597,8 @@ object EvaluationTool {
             assignmentsOf(manifest, queue)
               .filterNot(a => disputedDecisiveIds(rep.accepted).contains(a.pairId)),
             lSha,
-            manifest("manifestSha256").str
+            split.manifestSha256,
+            manifest("splitVersion").str
           )
         )
         .toEither
@@ -548,7 +611,8 @@ object EvaluationTool {
       queue: Vector[QueueEntry],
       assignments: Vector[Assignment],
       labelsSha256: String,
-      splitManifestSha256: String
+      splitManifestSha256: String,
+      splitVersion: String = StratifiedSplit.Version
   )
 
   private def assignmentsOf(manifest: ujson.Value, queue: Vector[QueueEntry]): Vector[Assignment] =
@@ -604,9 +668,11 @@ object EvaluationTool {
       else "ABSENT"
 
     val recordedBatch0 = in.splitManifest.obj.get("batchManifestSha256").flatMap(_.strOpt)
-    val partitions = Vector(Split.CALIBRATION, Split.HELD_OUT)
+    // P13B-A3a: the library reports the HELD_OUT partition only (calibrationWithheld)
+    val partitions = Vector(Split.HELD_OUT)
     val tasks = ResolutionTask.values.toVector
-    val calibration = CalibrationLabels.from(assignments)
+    val splitVersion =
+      scala.util.Try(in.splitManifest("splitVersion").str).getOrElse("(unknown)")
 
     def section(t: ResolutionTask, sp: Split): ujson.Obj = {
       val rs = rows.filter(r => taskOf(r.a.task) == t && r.a.split == sp)
@@ -748,36 +814,9 @@ object EvaluationTool {
         )
         .getOrElse(Map.empty)
 
-    val sens = ujson.Obj.from(tasks.map { t =>
-      val scored = rows.collect {
-        case r
-            if taskOf(r.a.task) == t && r.origin == ResolutionPath.PROBABILISTIC &&
-              r.d.outcome != MatchOutcome.CONFLICT && r.d.score.isDefined &&
-              !isGuardedInBand(r.d) =>
-          r.a.pairId -> r.d.score.get
-      }
-      val excludedInBand = rows.count(r =>
-        taskOf(r.a.task) == t && r.origin == ResolutionPath.PROBABILISTIC &&
-          r.d.outcome != MatchOutcome.CONFLICT && r.d.score.isDefined && isGuardedInBand(r.d) &&
-          calibration.gold.contains(r.a.pairId)
-      )
-      val calScored = scored.filter(s => calibration.gold.contains(s._1))
-      val rowsOut = sensitivity(calScored, calibration)
-        .map { row =>
-          ujson.Obj(
-            "accept" -> row.accept,
-            "reject" -> row.reject,
-            "result" -> stratumJson(StratumMetrics(row.confusion))
-          )
-        }
-      t.toString -> (ujson.Obj(
-        "partition" -> "CALIBRATION",
-        "pairsScored" -> num(calScored.size),
-        "excludedCrossScriptInBand" -> num(excludedInBand),
-        "scope" -> "PROBABILISTIC-path decisions only; deterministic and identifier decisions are not re-thresholded; in-band cross-script decisions (GUARD_ reason code) are held by the safety guard and are not re-thresholded either",
-        "rows" -> ujson.Arr.from(rowsOut)
-      ): ujson.Value)
-    })
+    // P13B-A3a: no threshold-sensitivity table is produced (no threshold feature is in scope);
+    // the key stays, marked as withheld
+    val sens = withheldJson(splitVersion)
 
     def stamp(base: Seq[(String, ujson.Value)]): ujson.Obj =
       ujson.Obj.from(
@@ -785,7 +824,8 @@ object EvaluationTool {
           (if (valid) Seq.empty[(String, ujson.Value)]
            else Seq[(String, ujson.Value)]("invalidReasons" -> reasonsJson)) ++ base.drop(1)
       )
-    val predictionLines = rows.map { r =>
+    // P13B-A3a: no prediction line (score) of a CALIBRATION pair
+    val predictionLines = rows.filter(_.a.split == Split.HELD_OUT).map { r =>
       ujson.write(
         stamp(
           Seq[(String, ujson.Value)](
@@ -874,7 +914,8 @@ object EvaluationTool {
       "tool" -> Version,
       "status" -> statusJson,
       "invalidReasons" -> reasonsJson,
-      "statusNote" -> "VALID: the HELD_OUT binding checks passed (recorded metadata only; see PolicyBinding limits). INVALID: the report is a diagnostic only and must never satisfy a gate; `passesGate` treats INVALID, a missing status and heldOutValid=false as failing. CALIBRATION numbers of a CALIBRATED policy are in-sample.",
+      "statusNote" -> "VALID: the HELD_OUT binding checks passed (recorded metadata only; see PolicyBinding limits). INVALID: the report is a diagnostic only and must never satisfy a gate; `passesGate` treats INVALID, a missing status and heldOutValid=false as failing. CALIBRATION sections are withheld (calibrationWithheld).",
+      "calibrationWithheld" -> withheldJson(splitVersion),
       "metricScope" -> "PAIRWISE DECISION METRICS: every number scores one pairwise decision against one pair label. They are NOT cluster metrics (no B-cubed, cluster precision/recall or link-level evaluation of the final canonical entities), and transitive merges, cannot-link or size refusals and canonical IDs are not evaluated here.",
       "labelCounts" -> labelCounts,
       "labelCoverage" -> ujson.Arr.from(LabelReporting.coverage(all, in.queue, disputed)),

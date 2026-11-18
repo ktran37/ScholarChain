@@ -1,0 +1,16 @@
+# Freeze D(4) and assignment checks, re-captured by the orchestrator at 2026-11-18T04:57:41Z (after the freeze; the same read-only commands as at 2026-11-18T04:45Z)
+$ jq -c {status,splitVersion,seed,freeze,hasRepositoryRoot} split-manifest-v7.json
+{"status":"FROZEN","splitVersion":"entity-work-grouped-split/7","seed":"scholarchain-er-split-seed/v2","freeze":{"approvalRecordPath":"docs/agent-runs/phase-13b/human-gate-er-split-v7.md","approvalRecordSha256":"439596a8924967e67826f0c4ea3753dd38c94945abc9d388ec0856daec71aad5","dryRunManifestSha256":"2b2549bc38ed5193425f61d3b107245d7060dd6d5b8259662186288356b7a4fa","approvedManifestSha256":"aa49b8fdae929d5966294fba25bcd2ca08ed7ed32512c71691d791e1efa19872","repositoryRootAnchor":"production","codeLocationRelativeToRoot":"modules/entity-resolution/target/scala-3.3.9/scholarchain-entity-resolution_3-0.1.0-SNAPSHOT.jar"},"hasRepositoryRoot":false}
+$ grep -c /Users/ split-manifest-v7.json
+0
+$ jq -cS .assignments split-manifest-v7-dry-run.json | shasum -a 256
+60ce79a801bf551df3217ab93d9b0c0d99f363fd50ba93d41e6c7389a2526cf4  -
+$ jq -cS .assignments split-manifest-v7.json | shasum -a 256
+60ce79a801bf551df3217ab93d9b0c0d99f363fd50ba93d41e6c7389a2526cf4  -
+$ jq split counts
+CALIBRATION 169
+HELD_OUT 114
+# Freeze command lines (exact, run from the repository root)
+sbt -batch "set ThisBuild / bgCopyClasspath := false" "entityResolution/runMain org.scholarchain.entityresolution.review.ReviewCli check-split-v7 --queue modules/entity-resolution/review-queue/review-queue.jsonl --labels docs/agent-runs/phase-05/verification/rule2-evaluation/combined-labels-283.csv --rule2-labels docs/agent-runs/phase-05/verification/rule2-evaluation/rule2-labels-approved.csv --manifest docs/agent-runs/phase-13b/verification/split-manifest-v7-dry-run.json --approval-record docs/agent-runs/phase-13b/human-gate-er-split-v7.md"   # step 0, > freeze-step0-premeasure.log
+sbt -batch "set ThisBuild / bgCopyClasspath := false" "entityResolution/runMain org.scholarchain.entityresolution.review.ReviewCli freeze-split-v7 --queue modules/entity-resolution/review-queue/review-queue.jsonl --labels docs/agent-runs/phase-05/verification/rule2-evaluation/combined-labels-283.csv --rule2-labels docs/agent-runs/phase-05/verification/rule2-evaluation/rule2-labels-approved.csv --dry-run-manifest docs/agent-runs/phase-13b/verification/split-manifest-v7-dry-run.json --approval-record docs/agent-runs/phase-13b/human-gate-er-split-v7.md --out docs/agent-runs/phase-13b/verification/split-manifest-v7.json"   # step 1, > freeze-step1-freeze.log
+sbt -batch "set ThisBuild / bgCopyClasspath := false" "entityResolution/runMain org.scholarchain.entityresolution.review.ReviewCli check-split-v7 --queue modules/entity-resolution/review-queue/review-queue.jsonl --labels docs/agent-runs/phase-05/verification/rule2-evaluation/combined-labels-283.csv --rule2-labels docs/agent-runs/phase-05/verification/rule2-evaluation/rule2-labels-approved.csv --manifest docs/agent-runs/phase-13b/verification/split-manifest-v7.json --approval-record docs/agent-runs/phase-13b/human-gate-er-split-v7.md"   # step 2, > freeze-step2-check.log

@@ -9,6 +9,9 @@ import TestSupport.root
 
 /** Human decisions of 2026-11-06, items 4 and 5: UNSURE handling and reporting, reviewers list. */
 class Round7ReviewSpec extends munit.FunSuite {
+  // P13B-A3a: the first test of a JVM builds the shared TEST-ONLY /7 fixtures (dry runs, freezes
+  // and a resolver run), which can take longer than the 30 s default
+  override val munitTimeout = scala.concurrent.duration.Duration(300, "s")
 
   private def entry(id: String, task: Task, cats: Vector[String], keys: Vector[String]) =
     QueueEntry(id, task, "A:" + id, "B:" + id, false, true, cats, keys)
@@ -85,7 +88,15 @@ class Round7ReviewSpec extends munit.FunSuite {
   }
 }
 
+/** Items 4 and 5 on the evaluation side, migrated in P13B-A3a (human decision D-C (b)) from the
+  * retired `/6` `evaluate` command to the LIBRARY over a TEST-ONLY frozen `/7` split of the
+  * committed queue (`V7TestFixtures.full`).
+  */
 class Round7EvaluationSpec extends munit.FunSuite {
+  // P13B-A3a: the first test of a JVM builds the shared TEST-ONLY /7 fixtures (dry runs, freezes
+  // and a resolver run), which can take longer than the 30 s default
+  override val munitTimeout = scala.concurrent.duration.Duration(300, "s")
+
   private val queuePath = root.resolve("modules/entity-resolution/review-queue/review-queue.jsonl")
   private lazy val queueText = Files.readString(queuePath)
   private lazy val queue = QueueIO.read(queueText).toOption.get
@@ -93,66 +104,18 @@ class Round7EvaluationSpec extends munit.FunSuite {
   test(
     "item 4/5: evaluate-side inputs separate UNSURE, and the report lists reviewers and coverage"
   ) {
-    val dir = Files.createTempDirectory("er-r7eval")
-    val labels = dir.resolve("TEST-ONLY-labels.csv")
     val csv = TestOnlySyntheticLabels.csv(queue)
-    Files.writeString(labels, csv)
-    val split = dir.resolve("TEST-ONLY-split.json")
     assertEquals(
-      TestSupport.cli(
-        Vector(
-          "freeze-split",
-          "--queue",
-          queuePath.toString,
-          "--labels",
-          labels.toString,
-          "--out",
-          split.toString
-        )
-      ),
-      0
+      Files.readString(V7TestFixtures.full.labels),
+      Csv.render(Csv.parse(csv).toOption.get)
     )
-    val m = ujson.read(Files.readString(split))
+    val m = ujson.read(Files.readString(V7TestFixtures.full.frozen))
     val unsure = Csv.parse(csv).toOption.get.tail.count(_(1) == "UNSURE")
     assert(unsure > 0)
     assertEquals(m("assignments").arr.count(_("label").str == "UNSURE"), unsure)
     assertEquals(m("countsByTaskAndSplit").arr.map(_("UNSURE").num.toInt).sum, unsure)
-    // a run to evaluate
-    val runOut = dir.resolve("run-out")
-    assertEquals(
-      org.scholarchain.entityresolution.run.ResolveCli.exec(
-        Array(
-          "--repo-root",
-          root.toString,
-          "--queue",
-          root.relativize(queuePath).toString,
-          "--out-dir",
-          runOut.toString
-        )
-      ),
-      0
-    )
-    val runDir =
-      Files.list(runOut).iterator.asScala.find(_.getFileName.toString.startsWith("run-")).get
-    val out = dir.resolve("eval")
-    assertEquals(
-      TestSupport.evalCli(
-        Vector(
-          "--queue",
-          queuePath.toString,
-          "--labels",
-          labels.toString,
-          "--split-manifest",
-          split.toString,
-          "--run-dir",
-          runDir.toString,
-          "--out-dir",
-          out.toString
-        )
-      ),
-      0
-    )
-    val rep = ujson.read(Files.readString(out.resolve("evaluation-report.json")))
+    val o = V7TestFixtures.fullOutput
+    val rep = V7TestFixtures.reportOf(o)
     // reviewers: distinct values with pair counts
     val reviewers = rep("reviewers").arr
     assertEquals(
@@ -169,7 +132,9 @@ class Round7EvaluationSpec extends munit.FunSuite {
     )
     assert(rep("labelCoverage").arr.nonEmpty)
     // UNSURE pairs are not in any metric stratum: n of overall = decisive with a decision
-    for (sp <- Seq("CALIBRATION", "HELD_OUT"); t <- Seq("RESEARCHER_IDENTITY", "WORK")) {
+    // (the library reports the HELD_OUT partition only)
+    assert(!rep("results").obj.contains("CALIBRATION"))
+    for (sp <- Seq("HELD_OUT"); t <- Seq("RESEARCHER_IDENTITY", "WORK")) {
       val sec = rep("results")(sp)(t)
       val decisive = lc("perTaskPartition").arr
         .find(r => r("task").str == t && r("partition").str == sp)
@@ -179,12 +144,8 @@ class Round7EvaluationSpec extends munit.FunSuite {
       assertEquals(sec("labelledPairs").num.toInt, decisive, s"$sp/$t")
     }
     // the predictions file holds no UNSURE row
-    val preds = Files
-      .readString(out.resolve("predictions.jsonl"))
-      .linesIterator
-      .drop(1)
-      .map(ujson.read(_))
-      .toVector
+    val preds = V7TestFixtures.predictionsOf(o).linesIterator.drop(1).map(ujson.read(_)).toVector
+    assert(preds.nonEmpty)
     assert(preds.forall(_("label").str != "UNSURE"))
   }
 }

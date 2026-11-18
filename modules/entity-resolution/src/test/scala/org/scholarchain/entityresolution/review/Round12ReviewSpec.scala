@@ -15,6 +15,9 @@ import TestSupport.root
   * TEST-ONLY synthetic fixtures in temporary directories; nothing is written under `review-queue/`.
   */
 class Round12ReviewSpec extends munit.FunSuite {
+  // P13B-A3a: the first test of a JVM builds the shared TEST-ONLY /7 fixtures (dry runs, freezes
+  // and a resolver run), which can take longer than the 30 s default
+  override val munitTimeout = scala.concurrent.duration.Duration(300, "s")
 
   // P5-WO-ADOPT-RULE2: the batch manifest binds the rule-1 queue it was frozen from, which is kept
   // byte for byte under review-queue-rule1/ (review-queue/ holds the adopted rule-2 queue, to which
@@ -59,7 +62,8 @@ class Round12ReviewSpec extends munit.FunSuite {
       }
     }
 
-  private final case class Setup(dir: Path, labels: Path, split: Path, run: Path)
+  /** The `/6` history split (check-split, freeze-split, verify tests only). */
+  private final case class Setup(dir: Path, labels: Path, split: Path)
 
   private def freeze(
       dir: Path,
@@ -88,78 +92,46 @@ class Round12ReviewSpec extends munit.FunSuite {
     val labels = dir.resolve("TEST-ONLY-labels.csv")
     Files.writeString(labels, TestOnlySyntheticLabels.csv(queue))
     val split = freeze(dir, labels, "TEST-ONLY-split.json")
-    val runOut = dir.resolve("run-out")
-    assertEquals(
-      ResolveCli.exec(
-        Array(
-          "--repo-root",
-          root.toString,
-          "--queue",
-          root.relativize(queuePath).toString,
-          "--out-dir",
-          runOut.toString
-        )
-      ),
-      0
-    )
-    val run = Using.resource(Files.list(runOut))(
-      _.iterator.asScala.filter(_.getFileName.toString.startsWith("run-")).next()
-    )
-    Setup(dir, labels, split, run)
+    Setup(dir, labels, split)
   }
 
-  private def evalArgs(
-      run: Path,
-      out: Path,
-      split: Path = s0.split,
-      extra: Vector[String] = Vector.empty
-  ) =
-    Vector(
-      "--queue",
-      queuePath.toString,
-      "--labels",
-      s0.labels.toString,
-      "--split-manifest",
-      split.toString,
-      "--run-dir",
-      run.toString,
-      "--out-dir",
-      out.toString
-    ) ++ extra
+  // ---- the /7 path (P13B-A3a, human decision D-C (b)) -----------------------------------------
 
-  private def crArgs(out: Path, run: Option[Path], extra: Vector[String] = Vector.empty) =
-    Vector(
-      "candidate-recall",
-      "--queue",
-      queuePath.toString,
-      "--labels",
-      s0.labels.toString,
-      "--split-manifest",
-      s0.split.toString,
-      "--works",
-      phase4.resolve("selected-works.jsonl").toString,
-      "--match-candidates",
-      phase4.resolve("match-candidates.jsonl").toString,
-      "--out-dir",
-      out.toString
-    ) ++ run.toVector.flatMap(r => Vector("--run-dir", r.toString)) ++ extra
+  import V7TestFixtures.{full, fullVerified, heldOut, libEvaluate, reportOf, runDir}
 
-  private def fabricatedBadSplitRun(name: String): Path = {
-    val to = s0.dir.resolve(name)
-    copyDir(s0.run, to)
-    val m = ujson.read(read(to.resolve("manifest.json")))
-    for ((_, p) <- m("policies").obj) {
-      p("calibration") = ujson.Obj(
-        "status" -> "CALIBRATED",
-        "partition" -> "CALIBRATION",
-        "labelsSha256" -> ("sha256:" + sha(read(s0.labels))),
-        "splitManifestSha256" -> ("sha256:" + "b" * 64)
-      )
-      p("status") = "CALIBRATED"
-    }
-    Files.writeString(to.resolve("manifest.json"), ujson.write(m, indent = 2) + "\n")
-    to
-  }
+  /** A run fabricated from the committed-queue run whose policies claim a calibration on another
+    * split (TEST-ONLY recorded metadata).
+    */
+  private def fabricatedBadSplitRun(name: String): Path =
+    V7TestFixtures.fabricatedRun(
+      runDir,
+      full.dir.resolve(name),
+      "CALIBRATED",
+      Some(V7TestFixtures.labelsBinding(full)),
+      Some("sha256:" + "b" * 64)
+    )
+
+  private lazy val labelsInputs: EvaluationTool.LabelsInputs = EvaluationTool
+    .prepareLabelsOnly(
+      read(full.queue),
+      read(full.labels),
+      fullVerified,
+      java.time.Instant.now(),
+      TestSupport.AllowTestOnly
+    )
+    .fold(e => fail(e), identity)
+
+  /** The library candidate-recall report of [[full]] (with an optional run manifest). */
+  private def crReport(runManifest: Option[String]) =
+    CandidateRecallTool.report(
+      labelsInputs,
+      read(full.queue),
+      read(phase4.resolve("selected-works.jsonl")),
+      read(phase4.resolve("match-candidates.jsonl")),
+      None,
+      runManifest,
+      ujson.Obj()
+    )
 
   // ---- B1 ----
 
@@ -287,14 +259,10 @@ class Round12ReviewSpec extends munit.FunSuite {
   test(
     "B3: in an INVALID evaluation report EVERY object under results and the sensitivity carries status"
   ) {
-    val out = s0.dir.resolve("b3-eval")
-    val (code, _, _) = withIo(
-      TestSupport.evalCli(
-        evalArgs(fabricatedBadSplitRun("b3-run"), out, extra = Vector("--allow-invalid-held-out"))
-      )
-    )
-    assertEquals(code, 3)
-    val r = ujson.read(read(out.resolve("evaluation-report.INVALID.json")))
+    val o = libEvaluate(full, fullVerified, fabricatedBadSplitRun("r12-b3-run"))
+      .fold(e => fail(e), identity)
+    assert(!o.valid)
+    val r = ujson.read(o.files("evaluation-report.INVALID.json"))
     for (k <- Seq("results", "calibrationThresholdSensitivity")) {
       val unmarked = objects(r(k)).filterNot(o =>
         o.value.get("status").exists(_.strOpt.contains("INVALID")) && o.value.contains(
@@ -306,15 +274,10 @@ class Round12ReviewSpec extends munit.FunSuite {
   }
 
   test("B3: in an INVALID candidate-recall report every object under results carries status") {
-    val out = s0.dir.resolve("b3-cr")
-    val (code, _, _) =
-      withIo(
-        TestSupport.cli(
-          crArgs(out, Some(fabricatedBadSplitRun("b3-cr-run")), Vector("--allow-invalid-held-out"))
-        )
-      )
-    assertEquals(code, 3)
-    val r = ujson.read(read(out.resolve("candidate-recall-report.INVALID.json")))
+    val bad = fabricatedBadSplitRun("r12-b3-cr-run")
+    val (r, reasons) =
+      crReport(Some(read(bad.resolve("manifest.json")))).fold(e => fail(e), identity)
+    assert(reasons.nonEmpty)
     val unmarked = objects(r("results")).filterNot(o =>
       o.value.get("status").exists(_.strOpt.contains("INVALID")) && o.value.contains(
         "invalidReasons"
@@ -347,23 +310,23 @@ class Round12ReviewSpec extends munit.FunSuite {
     assertEquals(total, m("reviewedPairs").num.toInt)
     assert(counts("DISPUTED").num.toInt > 0)
     assertEquals(m("splitVersion").str, SplitDesign.Version)
-    val out = dir.resolve("out")
-    val args = Vector(
-      "--queue",
-      queuePath.toString,
-      "--labels",
-      labels.toString,
-      "--split-manifest",
-      split.toString,
-      "--run-dir",
-      s0.run.toString,
-      "--out-dir",
-      out.toString
-    )
-    assertEquals(withIo(TestSupport.evalCli(args))._1, 0)
-    val rep = ujson.read(read(out.resolve("evaluation-report.json")))
+    // the evaluation side, on a TEST-ONLY frozen /7 split of the committed queue with the same
+    // status rule (library; the `evaluate` command is retired)
+    val rows = V7TestFixtures
+      .rowsOf(TestOnlySyntheticLabels.csv(V7TestFixtures.realQueue))
+      .zipWithIndex
+      .map { (r, i) =>
+        r.updated(
+          4,
+          if (i % 5 == 0) "DISPUTED" else if (i % 5 == 1) "ADJUDICATED" else "SINGLE_REVIEWER"
+        )
+      }
+    val s7 = V7TestFixtures.freezeFixture("er-r12-b4-v7", rows)
+    val o = libEvaluate(s7, V7TestFixtures.verifiedOf(s7), runDir).fold(e => fail(e), identity)
+    val rep = reportOf(o)
     val lc = rep("labelCounts")("perAdjudicationStatus")
-    assertEquals(lc("DISPUTED").num.toInt, counts("DISPUTED").num.toInt)
+    assertEquals(lc("DISPUTED").num.toInt, rows.count(_(4) == "DISPUTED"))
+    assertEquals(lc("ADJUDICATED").num.toInt, rows.count(_(4) == "ADJUDICATED"))
     assert(rep("labelCounts")("adjudicationNote").str.contains("DISPUTED"))
   }
 
@@ -485,132 +448,92 @@ class Round12ReviewSpec extends munit.FunSuite {
 
   // ---- B9 ----
 
-  test("B9: evaluate reads only the run files it needs and does not follow symlinks") {
-    val run = s0.dir.resolve("b9-run")
-    copyDir(s0.run, run)
+  test("B9: evaluate-held-out reads only the run files it needs and does not follow symlinks") {
+    val run = full.dir.resolve("r12-b9-run")
+    V7TestFixtures.copyDir(runDir, run)
     // an unrelated file that is not valid UTF-8 must not make the run unreadable
     Files.write(run.resolve("junk.bin"), Array[Byte](0xff.toByte, 0xfe.toByte, 0xfd.toByte))
-    val (code, err, _) = withIo(TestSupport.evalCli(evalArgs(run, s0.dir.resolve("b9-out"))))
+    val (code, err) = heldOut(full, run, full.dir.resolve("r12-b9-out"))
     assertEquals(code, 0, err)
     // a symlinked manifest.json is not followed: the run has no manifest
-    val linked = s0.dir.resolve("b9-linked")
-    copyDir(s0.run, linked)
-    val real = s0.dir.resolve("b9-real-manifest.json")
+    val linked = full.dir.resolve("r12-b9-linked")
+    V7TestFixtures.copyDir(runDir, linked)
+    val real = full.dir.resolve("r12-b9-real-manifest.json")
     Files.move(linked.resolve("manifest.json"), real)
     Files.createSymbolicLink(linked.resolve("manifest.json"), real)
-    val (c2, e2, _) = withIo(TestSupport.evalCli(evalArgs(linked, s0.dir.resolve("b9-out2"))))
+    val (c2, e2) = heldOut(full, linked, full.dir.resolve("r12-b9-out2"))
     assertEquals(c2, 2, e2)
-    assert(!Files.exists(s0.dir.resolve("b9-out2")))
+    assert(e2.contains("manifest.json"), e2)
+    assert(!Files.exists(full.dir.resolve("r12-b9-out2")))
   }
 
-  test("B9: an invalid --out-dir path is exit 2 in evaluate and candidate-recall") {
+  // P13B-A3a: the candidate-recall half of this test went with the retired command (it exits 1
+  // before reading any flag, SplitV7CliSpec "every invocation of the retired commands is exit 1")
+  test("B9: an invalid --out-dir path is exit 2 in evaluate-held-out") {
     val bad = "out\u0000dir"
-    val (c1, _, _) = withIo(
-      TestSupport.evalCli(
-        evalArgs(s0.run, Paths.get("x"), extra = Vector()).patch(9, Vector(bad), 1)
-      )
-    )
-    assertEquals(c1, 2)
-    val (c2, _, _) = withIo(
-      TestSupport.cli(
-        crArgs(Paths.get("x"), None)
-          .patch(crArgs(Paths.get("x"), None).indexOf("--out-dir") + 1, Vector(bad), 1)
-      )
-    )
-    assertEquals(c2, 2)
+    val a = V7TestFixtures
+      .heldOutArgs(full, runDir, Paths.get("x"))
+      .map(x => if (x == "x") bad else x)
+    val (c1, e1) = V7TestFixtures.withStderr(V7TestFixtures.v7(a, full.approvalRoot))
+    assertEquals(c1, 2, e1)
+    assert(e1.contains("--out-dir"), e1)
   }
 
-  test("B9: a deeply nested queue or split manifest is a clean refusal") {
+  test("B9: a deeply nested queue or split manifest is a clean refusal, nothing written") {
     val dir = Files.createTempDirectory("er-r12-b9")
     val deepQueue = dir.resolve("deep-queue.jsonl")
     Files.writeString(deepQueue, "[" * 500000 + "]" * 500000 + "\n")
-    val args = evalArgs(s0.run, dir.resolve("o")).patch(1, Vector(deepQueue.toString), 1)
-    val (c, err, _) = withIo(TestSupport.evalCli(args))
-    assertEquals(c, 1, err)
+    val (c, err) = heldOut(full.copy(queue = deepQueue), runDir, dir.resolve("o"))
+    // the /7 command reads the queue as an input: a queue it cannot read is an input error (2)
+    assertEquals(c, 2, err)
+    assert(!Files.exists(dir.resolve("o")))
     val deepSplit = dir.resolve("deep-split.json")
     Files.writeString(deepSplit, "[" * 500000 + "]" * 500000)
-    val (c2, e2, _) =
-      withIo(TestSupport.evalCli(evalArgs(s0.run, dir.resolve("o2"), split = deepSplit)))
+    val (c2, e2) = heldOut(full.copy(frozen = deepSplit), runDir, dir.resolve("o2"))
     assertEquals(c2, 1, e2)
+    assert(e2.contains("not JSON") || e2.contains("FROZEN"), e2)
+    assert(!Files.exists(dir.resolve("o2")))
   }
 
   // ---- B10 ----
 
+  // P13B-A3a: the library reports the HELD_OUT partition only and withholds the
+  // threshold-sensitivity table. The F1 denominator part stays; the rule that a sensitivity table
+  // never re-thresholds a guarded in-band cross-script decision is restated in
+  // `EvaluationTool.sensitivityScored` and tested in EvaluationSpec ("sensitivityScored").
   test(
-    "B10: the F1 denominator is documented in the report and the sensitivity skips in-band cross-script rows"
+    "B10: the F1 denominator is documented in the report; the sensitivity table is withheld"
   ) {
-    val out = s0.dir.resolve("b10-base")
-    assertEquals(withIo(TestSupport.evalCli(evalArgs(s0.run, out)))._1, 0)
-    val rep = ujson.read(read(out.resolve("evaluation-report.json")))
+    val rep = reportOf(V7TestFixtures.fullOutput)
     assert(rep("denominators").obj.contains("f1"), rep("denominators").toString)
-    val ov = rep("results")("CALIBRATION")("RESEARCHER_IDENTITY")("overall")
+    val ov = rep("results")("HELD_OUT")("RESEARCHER_IDENTITY")("overall")
     assert(ov.obj.contains("f1Denominators"), ov.toString)
-    val base =
-      rep("calibrationThresholdSensitivity")("RESEARCHER_IDENTITY")("pairsScored").num.toInt
-    assert(base > 0)
-    // mark ONE CALIBRATION-labelled PROBABILISTIC decision as the resolver marks an in-band
-    // cross-script decision (a GUARD_ reason code): the sensitivity table must stop re-thresholding it
-    val labels = LabelFile
-      .validateWith(read(s0.labels), queue, java.time.Instant.now(), TestSupport.AllowTestOnly)
-      .toOption
-      .get
-      .accepted
-    val cal = ujson
-      .read(read(s0.split))("assignments")
-      .arr
-      .filter(a => a("split").str == "CALIBRATION" && a("label").str != "UNSURE")
-      .map(_("pairId").str)
-      .toSet
-    val marked = s0.dir.resolve("b10-marked")
-    copyDir(s0.run, marked)
-    var done = false
-    Using.resource(Files.walk(marked.resolve("decisions"))) { st =>
-      st.iterator.asScala.filter(_.getFileName.toString == "decisions.jsonl").foreach { p =>
-        val lines = read(p).linesIterator.filter(_.nonEmpty).toVector.map { l =>
-          val j = ujson.read(l)
-          if (
-            !done && j("task").str == "RESEARCHER_IDENTITY" && j("path").str == "PROBABILISTIC" &&
-            j("outcome").str != "CONFLICT" && !j("score").isNull && cal(
-              j("provenance")("sourceRecordId").str
-            )
-          ) {
-            done = true
-            j("reasonCodes").arr.append("GUARD_DIFFERENT_SCRIPT_SETS")
-            ujson.write(j)
-          } else l
-        }
-        if (lines.nonEmpty) Files.writeString(p, lines.mkString("", "\n", "\n"))
-      }
-    }
-    assert(done, "no suitable decision to mark")
-    assert(labels.nonEmpty)
-    val out2 = s0.dir.resolve("b10-marked-out")
-    assertEquals(withIo(TestSupport.evalCli(evalArgs(marked, out2)))._1, 0)
-    val rep2 = ujson.read(read(out2.resolve("evaluation-report.json")))
-    assertEquals(
-      rep2("calibrationThresholdSensitivity")("RESEARCHER_IDENTITY")("pairsScored").num.toInt,
-      base - 1
-    )
+    val sens = rep("calibrationThresholdSensitivity")
+    assert(sens("withheld").bool, sens.toString)
+    assert(!sens.obj.contains("RESEARCHER_IDENTITY"), sens.toString)
   }
 
   // ---- B11 ----
 
-  test("B11: candidate-recall without --run-dir is UNBOUND and never passes the gate") {
-    val out = s0.dir.resolve("b11-unbound")
-    assertEquals(withIo(TestSupport.cli(crArgs(out, None)))._1, 0)
-    val rep = ujson.read(read(out.resolve("candidate-recall-report.json")))
+  test("B11: a candidate-recall report without a run is UNBOUND and never passes the gate") {
+    val (rep, reasons) = crReport(None).fold(e => fail(e), identity)
+    assertEquals(reasons, Vector.empty[String])
     assertEquals(rep("status").str, "UNBOUND")
+    assert(!rep.obj.contains("heldOutValid"))
     assertEquals(EvaluationTool.passesGate(rep), false)
   }
 
-  test("B11: candidate-recall refuses a run made from a different queue") {
-    val other = s0.dir.resolve("b11-run")
-    copyDir(s0.run, other)
-    val m = ujson.read(read(other.resolve("manifest.json")))
+  test("B11: a candidate-recall report refuses a run made from a different queue") {
+    val m = ujson.read(read(runDir.resolve("manifest.json")))
     m("input")("sha256") = "sha256:" + "d" * 64
+    val r = crReport(Some(ujson.write(m, indent = 2) + "\n"))
+    assert(r.left.exists(_.contains("different queue")), r.toString)
+    // the /7 command refuses the same run, nothing written
+    val other = full.dir.resolve("r12-b11-run")
+    V7TestFixtures.copyDir(runDir, other)
     Files.writeString(other.resolve("manifest.json"), ujson.write(m, indent = 2) + "\n")
-    val out = s0.dir.resolve("b11-refused")
-    val (code, err, _) = withIo(TestSupport.cli(crArgs(out, Some(other))))
+    val out = full.dir.resolve("r12-b11-refused")
+    val (code, err) = heldOut(full, other, out)
     assertEquals(code, 1, err)
     assert(err.contains("different queue"), err)
     assertEquals(files(out), Vector.empty[String])
@@ -619,8 +542,8 @@ class Round12ReviewSpec extends munit.FunSuite {
   // ---- B12 ----
 
   test("B12: an ambiguous join marks the HELD_OUT section with a warning but does not invalidate") {
-    val run = s0.dir.resolve("b12-run")
-    copyDir(s0.run, run)
+    val run = full.dir.resolve("r12-b12-run")
+    V7TestFixtures.copyDir(runDir, run)
     val p = Using.resource(Files.walk(run.resolve("decisions")))(
       _.iterator.asScala
         .find(x => x.getFileName.toString == "decisions.jsonl" && read(x).nonEmpty)
@@ -628,9 +551,7 @@ class Round12ReviewSpec extends munit.FunSuite {
     )
     val first = read(p).linesIterator.next()
     Files.writeString(p, read(p) + first + "\n")
-    val out = s0.dir.resolve("b12-out")
-    assertEquals(withIo(TestSupport.evalCli(evalArgs(run, out)))._1, 0)
-    val rep = ujson.read(read(out.resolve("evaluation-report.json")))
+    val rep = reportOf(libEvaluate(full, fullVerified, run).fold(e => fail(e), identity))
     assertEquals(rep("status").str, "VALID")
     assertEquals(rep("counts")("ambiguousJoinKeys").num.toInt, 1)
     for (t <- Seq("RESEARCHER_IDENTITY", "WORK")) {
@@ -640,9 +561,8 @@ class Round12ReviewSpec extends munit.FunSuite {
   }
 
   test("B12: the candidate-recall missed list says when it is truncated") {
-    val out = s0.dir.resolve("b12-cr")
-    assertEquals(withIo(TestSupport.cli(crArgs(out, None)))._1, 0)
-    val rep = ujson.read(read(out.resolve("candidate-recall-report.json")))
+    val (rep, _) = crReport(None).fold(e => fail(e), identity)
+    assertEquals(rep("results").obj.keySet.toSet, Set("HELD_OUT"))
     for (sp <- rep("results").obj.values; sec <- sp.obj.values) {
       val missed = sec("evaluated").num.toInt - sec("recalled").num.toInt
       assertEquals(sec("missedPairIdsTruncated").bool, missed > sec("missedPairIds").arr.size)

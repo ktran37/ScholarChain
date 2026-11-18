@@ -4,31 +4,27 @@ import java.io.{ByteArrayOutputStream, PrintStream}
 import java.nio.charset.StandardCharsets
 import java.nio.file.{Files, Path}
 
-import scala.jdk.CollectionConverters.*
-import scala.util.{Try, Using}
-
-import org.scholarchain.entityresolution.run.ResolveCli
+import scala.util.Try
 
 import TestSupport.root
+import V7TestFixtures.{copyDir, heldOut, rehash, runDir, setup, setupVerified, withStderr}
 
-/** P5-WO-17 (review round 11, module items 1 to 4). TEST-ONLY synthetic labels in temporary
+/** P5-WO-17 (review round 11, module items 1 to 4). P13B-A3a (human decision D-C (b)): the `/6`
+  * `check-split` and `SplitDesign.verify` parts stay (history verification); the evaluation parts
+  * run on the `/7` path (`evaluate-held-out`, and the candidate-recall LIBRARY for the run-manifest
+  * rule of the retired `candidate-recall` command). TEST-ONLY synthetic labels in temporary
   * directories.
   */
 class Wo17ReviewSpec extends munit.FunSuite {
+  // P13B-A3a: the first test of a JVM builds the shared TEST-ONLY /7 fixtures (dry runs, freezes
+  // and a resolver run), which can take longer than the 30 s default
+  override val munitTimeout = scala.concurrent.duration.Duration(300, "s")
 
   private val queuePath = root.resolve("modules/entity-resolution/review-queue/review-queue.jsonl")
   private lazy val queueText = Files.readString(queuePath)
   private lazy val queue = QueueIO.read(queueText).toOption.get
   private def read(p: Path) = Files.readString(p, StandardCharsets.UTF_8)
   private def sha(t: String) = SourceRecords.sha256(t.getBytes(StandardCharsets.UTF_8))
-
-  private def withStderr[T](f: => T): (T, String) = {
-    val old = System.err
-    val buf = new ByteArrayOutputStream()
-    System.setErr(new PrintStream(buf, true, "UTF-8"))
-    try { val r = f; (r, buf.toString("UTF-8")) }
-    finally System.setErr(old)
-  }
 
   private lazy val dir = Files.createTempDirectory("er-wo17")
   private lazy val labelsText = TestOnlySyntheticLabels.csv(queue)
@@ -59,57 +55,8 @@ class Wo17ReviewSpec extends munit.FunSuite {
     )
     p
   }
-  private lazy val run: Path = {
-    val out = dir.resolve("run-out")
-    assertEquals(
-      ResolveCli.exec(
-        Array(
-          "--repo-root",
-          root.toString,
-          "--queue",
-          root.relativize(queuePath).toString,
-          "--out-dir",
-          out.toString
-        )
-      ),
-      0
-    )
-    Using.resource(Files.list(out))(
-      _.iterator.asScala.filter(_.getFileName.toString.startsWith("run-")).next()
-    )
-  }
-
-  private def evalArgs(splitP: Path, out: Path, runDir: Path = run) =
-    Vector(
-      "--queue",
-      queuePath.toString,
-      "--labels",
-      labels.toString,
-      "--split-manifest",
-      splitP.toString,
-      "--run-dir",
-      runDir.toString,
-      "--out-dir",
-      out.toString
-    )
 
   private val works = root.resolve("modules/entity-resolution/src/test/resources/phase4-sample")
-  private def crArgs(splitP: Path, out: Path, runDir: Option[Path] = None) =
-    Vector(
-      "candidate-recall",
-      "--queue",
-      queuePath.toString,
-      "--labels",
-      labels.toString,
-      "--split-manifest",
-      splitP.toString,
-      "--works",
-      works.resolve("selected-works.jsonl").toString,
-      "--match-candidates",
-      works.resolve("match-candidates.jsonl").toString,
-      "--out-dir",
-      out.toString
-    ) ++ runDir.toVector.flatMap(d => Vector("--run-dir", d.toString))
 
   /** A fully self-consistent manifest: assignments RECOMPUTED for (seed, pct) and re-hashed. */
   private def consistent(name: String, seed: String, pct: Int): Path = {
@@ -174,11 +121,26 @@ class Wo17ReviewSpec extends munit.FunSuite {
         sha(queueText)
       )
       assert(problems.exists(x => x.contains("seed") || x.contains("calibrationPercent")), n)
+      // the retired commands refuse it outright (D-C (b)), writing nothing
       val eo = dir.resolve(s"w17-eval-$n")
-      assertEquals(withStderr(TestSupport.evalCli(evalArgs(p, eo)))._1, 1, n)
+      val e = withStderr(
+        TestSupport.evalCli(
+          Vector("--split-manifest", p.toString, "--out-dir", eo.toString)
+        )
+      )
+      assertEquals(e._1, 1, n)
+      assert(e._2.contains("pre-/7 history split"), e._2)
       assert(!written(eo), s"$n evaluate wrote output")
       val co = dir.resolve(s"w17-cr-$n")
-      assertEquals(withStderr(TestSupport.cli(crArgs(p, co)))._1, 1, n)
+      assertEquals(
+        withStderr(
+          TestSupport.cli(
+            Vector("candidate-recall", "--split-manifest", p.toString, "--out-dir", co.toString)
+          )
+        )._1,
+        1,
+        n
+      )
       assert(!written(co), s"$n candidate-recall wrote output")
     }
     // the frozen 60/40 split itself still passes check-split
@@ -189,22 +151,46 @@ class Wo17ReviewSpec extends munit.FunSuite {
     )
   }
 
+  test("1 (/7): a self-consistent re-hashed FROZEN /7 split with another seed or algorithm") {
+    for (
+      (n, f) <- Seq[(String, ujson.Obj => Unit)](
+        "seed" -> (o => o("seed") = "another-seed/v9"),
+        "algorithm" -> (o => o("algorithm") = "another-algorithm/1")
+      )
+    ) {
+      val m = ujson.read(read(setup.frozen)).asInstanceOf[ujson.Obj]
+      f(m)
+      val p = dir.resolve(s"w17-v7-$n.json")
+      Files.writeString(p, StratifiedSplit.render(rehash(m)))
+      val out = dir.resolve(s"w17-v7-eval-$n")
+      val (c, err) = heldOut(setup.copy(frozen = p), runDir, out)
+      assertEquals(c, 1, s"$n: $err")
+      assert(err.contains(n), s"$n: $err")
+      assert(!written(out), s"$n wrote output")
+    }
+  }
+
   // ---- item 2 -----------------------------------------------------------------------------------
 
   private def badRun(name: String, manifest: Option[String]): Path = {
     val bad = dir.resolve(name)
-    Using.resource(Files.walk(run)) { st =>
-      st.iterator.asScala.foreach { p =>
-        val t = bad.resolve(run.relativize(p).toString)
-        if (Files.isDirectory(p)) Files.createDirectories(t) else Files.copy(p, t)
-      }
-    }
+    copyDir(runDir, bad)
     manifest.foreach(t => Files.writeString(bad.resolve("manifest.json"), t))
     bad
   }
 
-  test("2: a truncated, non-JSON or wrong-typed run manifest is a clean exit 1, nothing written") {
-    val good = read(run.resolve("manifest.json"))
+  private lazy val labelsInputs = EvaluationTool
+    .prepareLabelsOnly(
+      read(setup.queue),
+      read(setup.labels),
+      setupVerified,
+      java.time.Instant.now(),
+      TestSupport.AllowTestOnly
+    )
+    .fold(e => fail(e), identity)
+
+  test("2: a truncated, non-JSON or wrong-typed run manifest is a clean refusal, nothing written") {
+    val good = read(runDir.resolve("manifest.json"))
     def mut(f: ujson.Obj => Unit): String = {
       val m = ujson.read(good).asInstanceOf[ujson.Obj]
       f(m); ujson.write(m)
@@ -226,19 +212,26 @@ class Wo17ReviewSpec extends munit.FunSuite {
     for ((n, text) <- variants) {
       val bad = badRun(s"w17-run-$n", Some(text))
       val eo = dir.resolve(s"w17-run-eval-$n")
-      val r = Try(withStderr(TestSupport.evalCli(evalArgs(split, eo, bad))))
-      assert(r.isSuccess, s"evaluate $n threw ${r.failed.toOption}")
-      assertEquals(r.get._1, 1, s"evaluate $n")
-      assert(r.get._2.nonEmpty, s"evaluate $n printed no message")
-      assert(!written(eo), s"evaluate $n wrote output")
-      val co = dir.resolve(s"w17-run-cr-$n")
-      val c = Try(withStderr(TestSupport.cli(crArgs(split, co, Some(bad)))))
-      assert(c.isSuccess, s"candidate-recall $n threw ${c.failed.toOption}")
-      // round 16 F6: no skip. Every bad run is refused by candidate-recall too (labelsRead is checked
-      // by both tools since P5-WO-22; the policy hash is checked by candidate-recall through the
-      // same run-manifest reader)
-      assertEquals(c.get._1, 1, s"candidate-recall $n")
-      assert(!written(co), s"candidate-recall $n wrote output")
+      val r = Try(heldOut(setup, bad, eo))
+      assert(r.isSuccess, s"evaluate-held-out $n threw ${r.failed.toOption}")
+      assertEquals(r.get._1, 1, s"evaluate-held-out $n: ${r.get._2}")
+      assert(r.get._2.nonEmpty, s"evaluate-held-out $n printed no message")
+      assert(!written(eo), s"evaluate-held-out $n wrote output")
+      // round 16 F6: no skip. Every bad run is refused by the candidate-recall library too: the
+      // shape by runManifestShape (Left), a wrong policy record by the binding (INVALID reasons)
+      val c = Try(
+        CandidateRecallTool.report(
+          labelsInputs,
+          read(setup.queue),
+          read(works.resolve("selected-works.jsonl")),
+          read(works.resolve("match-candidates.jsonl")),
+          None,
+          Some(text),
+          ujson.Obj()
+        )
+      )
+      assert(c.isSuccess, s"candidate-recall report $n threw ${c.failed.toOption}")
+      assert(c.get.fold(_ => true, _._2.nonEmpty), s"candidate-recall report $n accepted: ${c.get}")
     }
   }
 
@@ -255,33 +248,32 @@ class Wo17ReviewSpec extends munit.FunSuite {
 
   // ---- item 4 -----------------------------------------------------------------------------------
 
+  // P13B-A3a: the candidate-recall half (its input reads) went with the retired command
   test(
-    "4: an unreadable --queue/--labels/--split-manifest/--run-dir/--works is exit 2; refusal stays 1"
+    "4: an unreadable --queue/--labels/--rule2-labels/--split-manifest/--run-dir is exit 2; refusal stays 1"
   ) {
     val out = dir.resolve("w17-unread")
     val nope = dir.resolve("does-not-exist")
-    val ea = evalArgs(split, out)
-    def swap(a: Vector[String], flag: String, v: String) = a.updated(a.indexOf(flag) + 1, v)
-    for (flag <- Seq("--queue", "--labels", "--split-manifest", "--run-dir")) {
-      val (c, err) = withStderr(TestSupport.evalCli(swap(ea, flag, nope.toString)))
-      assertEquals(c, 2, s"evaluate $flag")
+    for (
+      (flag, s) <- Seq(
+        "--queue" -> setup.copy(queue = nope),
+        "--labels" -> setup.copy(labels = nope),
+        "--rule2-labels" -> setup.copy(rule2 = nope),
+        "--split-manifest" -> setup.copy(frozen = nope)
+      )
+    ) {
+      val (c, err) = heldOut(s, runDir, out)
+      assertEquals(c, 2, s"evaluate-held-out $flag: $err")
       assert(err.nonEmpty)
     }
-    val ca = crArgs(split, out)
-    for (flag <- Seq("--queue", "--labels", "--split-manifest", "--works", "--match-candidates")) {
-      val (c, _) = withStderr(TestSupport.cli(swap(ca, flag, nope.toString)))
-      assertEquals(c, 2, s"candidate-recall $flag")
-    }
-    val (c2, _) =
-      withStderr(TestSupport.cli(crArgs(split, out, Some(nope))))
-    assertEquals(c2, 2, "candidate-recall --run-dir")
+    val (c2, e2) = heldOut(setup, nope, out)
+    assertEquals(c2, 2, s"evaluate-held-out --run-dir: $e2")
     assert(!written(out))
     // refusal by validation or binding stays 1: label file that no longer matches the split
     val other = dir.resolve("w17-other-labels.csv")
-    Files.writeString(other, labelsText.replace("MATCH", "NON_MATCH"))
-    val (c3, _) = withStderr(
-      TestSupport.evalCli(swap(ea, "--labels", other.toString))
-    )
-    assertEquals(c3, 1)
+    Files.writeString(other, read(setup.labels).replace("MATCH", "NON_MATCH"))
+    val (c3, e3) = heldOut(setup.copy(labels = other), runDir, out)
+    assertEquals(c3, 1, e3)
+    assert(!written(out))
   }
 }
