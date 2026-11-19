@@ -432,6 +432,59 @@ run "task_model_limits_win_over_common_env" {
   }
 }
 
+# P14-WO-01: every S3 object write each task role's process makes (ObjectStore.putIfAbsent, the
+# only S3 write in the code: a create-only PutObject, S3ObjectStore.scala:78-117), pinned to the
+# keys the Scala code builds (storage-api S3Layout). Phase 14 loader attempt 5 failed every
+# semantic summary with TEXT_STORE_FAILED "s3.PutObject: AccessDenied (HTTP 403)": the loader
+# writes semantic-context/<index id>/<spark run>/<summary id>.json in the rag bucket
+# (S3Layout.semanticContext; VectorLoad.scala:372-375 builds the key, 590-612 puts it) and its
+# role had no PutObject there.
+#   loader: graph/neptune-load/* (NeptuneLoad.scala:367-378), curated/embeddings/*
+#     (EmbeddingCache.scala:49, 82), reports/load-rejections/* (RunLoader.scala:728-741),
+#     reports/load-reports/* (RunLoader.scala:2142-2152), semantic-context/* (above);
+#   entity-resolution: curated/entity-resolution/* (EntityResolutionJob.scala:424-436);
+#   runtime and embedding: none (the API reads semantic-context documents only: rag
+#     SemanticRetriever get, no put in modules/rag; the embedding worker is built without the
+#     object store, BatchMain.scala:893 EmbeddingWorker.create(config, queue, vectors, ...)).
+run "task_role_s3_writes" {
+  command = plan
+
+  assert {
+    condition = length([for s in jsondecode(aws_iam_role_policy.task["loader"].policy).Statement : s
+      if s.Effect == "Allow" && contains(flatten([s.Action]), "s3:PutObject") && contains(flatten([s.Resource]), "arn:aws:s3:::rg/semantic-context/*")
+    ]) == 1
+    error_message = "P14-WO-01: the loader role must allow s3:PutObject on <rag bucket>/semantic-context/* (VectorLoad keepText, S3Layout.semanticContext)."
+  }
+  assert {
+    condition = { for r in ["runtime", "loader", "embedding", "entity-resolution"] : r => toset(flatten([
+      for s in jsondecode(aws_iam_role_policy.task[r].policy).Statement : flatten([s.Resource])
+      if s.Effect == "Allow" && contains(flatten([s.Action]), "s3:PutObject")
+      ])) } == {
+      runtime = toset([])
+      loader = toset([
+        "arn:aws:s3:::g/graph/neptune-load/*",
+        "arn:aws:s3:::c/curated/embeddings/*",
+        "arn:aws:s3:::rp/reports/load-rejections/*",
+        "arn:aws:s3:::rp/reports/load-reports/*",
+        "arn:aws:s3:::rg/semantic-context/*",
+      ])
+      embedding         = toset([])
+      entity-resolution = toset(["arn:aws:s3:::c/curated/entity-resolution/*"])
+    }
+    error_message = "P14-WO-01: each task role's s3:PutObject resources are exactly the keys its code writes (least privilege; only the loader writes semantic-context/*)."
+  }
+  # A create-only put that gets 412 reads the stored object back with HeadObject, which needs
+  # s3:GetObject on the key (S3ObjectStore.scala:103-110), so every put prefix is also readable.
+  assert {
+    condition = alltrue([for r in ["loader", "entity-resolution"] : alltrue([
+      for p in flatten([for s in jsondecode(aws_iam_role_policy.task[r].policy).Statement : flatten([s.Resource]) if contains(flatten([s.Action]), "s3:PutObject")]) :
+      anytrue([for g in flatten([for s in jsondecode(aws_iam_role_policy.task[r].policy).Statement : flatten([s.Resource]) if contains(flatten([s.Action]), "s3:GetObject")]) :
+      startswith(p, trimsuffix(g, "*"))])
+    ])])
+    error_message = "P14-WO-01: every s3:PutObject prefix of a role is also an s3:GetObject prefix (the 412 HeadObject read-back)."
+  }
+}
+
 # P13B-R5-07: the log groups of every task definition, for the model-usage widget.
 run "log_group_names_output" {
   command = plan

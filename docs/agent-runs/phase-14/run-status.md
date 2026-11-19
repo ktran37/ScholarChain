@@ -49,6 +49,25 @@ Gate status: services healthy and ready, revision verified; the smoke query need
 - Dry run (no AWS call): task definition `scholarchain-course-loader:2`, command-sha256 `73d67629…42d3` (`--max-seconds 1680` appended). Record `human-gate-batch-loader-a1.md` signed by the human.
 - Phase 15 risk found on the way: the EMR chain cannot yet produce loader input (entity resolution needs `curated/hadoop/<S>/<R>/phase4-jsonl/`, which nothing stages; the workflow's Hadoop output goes to `bounded-run/course/out/attempt-N`, not `curated/hadoop/`; scripts/README.md:169), and Phase 15 runs must use a snapshot later than `snapshot-2026-11-05` (run order).
 
+## 2026-11-19: loader attempts 1-5
+
+| Attempt | Record (commit) | Result |
+|---|---|---|
+| 1 | `human-gate-batch-loader-a1.md` (`eae7b4c`) | 05:56-06:24Z TIMEOUT (exit 7): almost every Voyage call HTTP 429 (account without a payment method); 2 Neptune loads, 2048 items, 0 vectors. Human added a Voyage payment method. |
+| 2 | `-a2.md` (`b28c683`) | 06:30Z REFUSED (exit 6), nothing written: `LOAD_IN_PROGRESS_ELSEWHERE`, attempt 1's run lease held until 06:36:57Z (the loader does not release its 900 s lease on exit). |
+| 3 | `-a3.md` (`e5fbdf2`) | 06:34Z REFUSED, same lease (started too early). |
+| 4 | `-a4.md` (`f7df80a`) | 06:38-06:50Z INCOMPLETE (exit 5): 21 entries done (11 already, 10 loaded), 1 FAILED (vectors), 57 not selected; 224 Voyage 200, 871 Voyage 429. Human checked the Voyage dashboard: limits raised. |
+| 5 | `-a5.md` (`bcea448`) | 07:06-07:09Z INCOMPLETE (exit 5): Voyage 49 of 49 calls 200; 21 entries already loaded, the vector entry FAILED again, 0 vectors. Rejection report `reports/load-rejections/run-9e35…/S3_VECTORS/semantic-summaries.JSON_LINES.5137596cde7f1c31.jsonl` (reports bucket): every record `TEXT_STORE_FAILED`, "s3.PutObject: AccessDenied (HTTP 403)". |
+
+Root cause (orchestrator, by code reading): the loader stores each summary's text at `semantic-context/<index>/<run>/<summary>.json` in the rag bucket before the vector put (`S3Layout.scala:30`, `VectorLoad.scala:595-612`), but the loader task role grants `s3:PutObject` only on `graph/neptune-load/*`, `curated/embeddings/*` and `reports/load-{rejections,reports}/*` (`infra/terraform/modules/runtime/main.tf` `s3_put.loader`); `rag/semantic-context/*` is in its get and list maps only. Offline tests use stubs and never evaluated IAM, so the gap shipped. Retrying cannot fix it: an infra-engineer Terraform change, review, plan and apply are needed before loader attempt 6.
+
+## 2026-11-19: P14-WO-01 (loader write permission)
+
+- Human decision (chat): "Yes, fix it". Work order `work-orders/P14-WO-01-infra-engineer.md`.
+- infra-engineer DONE (`agent-reports/p14-wo-01-infra-engineer-report.md`): `s3_put.loader` gains `rag/semantic-context/*`; new offline test run `task_role_s3_writes` (fails before: "Failure! 23 passed, 1 failed"; passes after); audit of every task-role S3 write against the code found no other gap.
+- code-reviewer: APPROVE WITH CONDITIONS (`reviews/p14-wo-01-code-reviewer.md`); C1 check.sh output before commit, C2 the real plan shows only the loader policy update besides the image change. Two optional LOW hardening follow-ups (reject `s3:Put*`/`s3:*` in the test; a rag-bucket conditional-write Deny).
+- C1 met: `scripts/check.sh` at the uncommitted fix, 2026-11-19T07:22:57Z, ALL GATES PASSED (13 steps); sbt 4,514 module tests + meta-build 127, 0 failed, 0 `[error]`; terraform-test "PASS: 98 terraform test runs", `task_role_s3_writes ... pass`; script tests PASS. Evidence: `verification/p14-wo-01-check/`.
+
 ## Open
 
 - Follow-up (infra-engineer): codify the `ScholarChainReadOnly` s3vectors read policy in `modules/foundation`; document the `credential_process` profile for long applies and the persistent-terminal pitfall (exported keys override `AWS_PROFILE`).

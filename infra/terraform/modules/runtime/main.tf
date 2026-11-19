@@ -247,6 +247,12 @@ locals {
     ]
   } : k => v }
 
+  # Every key here is one the role's code writes with ObjectStore.putIfAbsent (a create-only
+  # PutObject, storage S3ObjectStore); the module test task_role_s3_writes pins the set (P14-WO-01).
+  # P14-WO-01: the loader writes each semantic summary's text document to
+  # semantic-context/<index id>/<spark run>/<summary id>.json in the rag bucket before the vector
+  # put (S3Layout.semanticContext; VectorLoad keepText). Without it every summary was rejected with
+  # TEXT_STORE_FAILED "s3.PutObject: AccessDenied" (Phase 14 loader attempt 5).
   s3_put = {
     runtime = []
     loader = [
@@ -254,6 +260,7 @@ locals {
       "${local.b["curated"]}/curated/embeddings/*",
       "${local.b["reports"]}/reports/load-rejections/*",
       "${local.b["reports"]}/reports/load-reports/*",
+      "${local.b["rag"]}/semantic-context/*",
     ]
     embedding         = []
     entity-resolution = ["${local.b["curated"]}/curated/entity-resolution/*"]
