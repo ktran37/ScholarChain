@@ -1,0 +1,98 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuite hostname="Kims-MacBook-Pro.local" name="org.scholarchain.entityresolution.GuardOptionBSpec" tests="44" errors="0" failures="0" skipped="0" time="0.038" timestamp="2026-11-19T04:45:41">
+          <properties>
+      <property name="java.specification.version" value="17"/><property name="sun.jnu.encoding" value="UTF-8"/><property name="sun.arch.data.model" value="64"/><property name="java.vendor.url" value="https://github.com/Homebrew/homebrew-core/issues"/><property name="sun.boot.library.path" value="/opt/homebrew/Cellar/openjdk@17/17.0.20.1/libexec/openjdk.jdk/Contents/Home/lib"/><property name="sun.java.command" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt-launch.jar check"/><property name="jdk.debug" value="release"/><property name="java.specification.vendor" value="Oracle Corporation"/><property name="java.version.date" value="2026-08-18"/><property name="java.home" value="/opt/homebrew/Cellar/openjdk@17/17.0.20.1/libexec/openjdk.jdk/Contents/Home"/><property name="file.separator" value="/"/><property name="java.vm.compressedOopsMode" value="Non-zero disjoint base"/><property name="line.separator" value="
+"/><property name="java.vm.specification.vendor" value="Oracle Corporation"/><property name="java.specification.name" value="Java Platform API Specification"/><property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/><property name="java.runtime.version" value="17.0.20.1+0"/><property name="user.name" value="ktran"/><property name="log4j.ignoreTCL" value="true"/><property name="file.encoding" value="UTF-8"/><property name="java.vendor.version" value="Homebrew"/><property name="java.io.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/"/><property name="java.version" value="17.0.20.1"/><property name="java.vm.specification.name" value="Java Virtual Machine Specification"/><property name="native.encoding" value="UTF-8"/><property name="java.library.path" value="/Users/ktran/Library/Java/Extensions:/Library/Java/Extensions:/Network/Library/Java/Extensions:/System/Library/Java/Extensions:/usr/lib/java:."/><property name="java.vendor" value="Homebrew"/><property name="java.specification.maintenance.version" value="1"/><property name="scala.ext.dirs" value="/Users/ktran/.sbt/1.0/java9-rt-ext-homebrew_17_0_20_1"/><property name="sun.io.unicode.encoding" value="UnicodeBig"/><property name="socksNonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="java.class.path" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt-launch.jar"/><property name="java.vm.vendor" value="Homebrew"/><property name="jline.shutdownhook" value="false"/><property name="user.timezone" value="America/Chicago"/><property name="java.vm.specification.version" value="17"/><property name="os.name" value="Mac OS X"/><property name="sun.java.launcher" value="SUN_STANDARD"/><property name="user.country" value="US"/><property name="http.nonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="sun.cpu.endian" value="little"/><property name="user.home" value="/Users/ktran"/><property name="user.language" value="en"/><property name="sbt.script" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt"/><property name="sbt.ipcsocket.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/.sbt3fd33f1e/ipcsocket"/><property name="swoval.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/.sbt3fd33f1e/swoval"/><property name="jline.esc.timeout" value="0"/><property name="ftp.nonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="path.separator" value=":"/><property name="os.version" value="27.2.1"/><property name="jna.nosys" value="true"/><property name="java.runtime.name" value="OpenJDK Runtime Environment"/><property name="sbt.log.noformat" value="true"/><property name="java.vm.name" value="OpenJDK 64-Bit Server VM"/><property name="java.vendor.url.bug" value="https://github.com/Homebrew/homebrew-core/issues"/><property name="user.dir" value="/Users/ktran/Downloads/cs441/ScholarChain"/><property name="os.arch" value="aarch64"/><property name="java.vm.info" value="mixed mode, sharing"/><property name="java.vm.version" value="17.0.20.1+0"/><property name="java.class.version" value="61.0"/>
+    </properties>
+          <testcase classname="org.scholarchain.entityresolution.GuardOptionBSpec" name="a cross-script pair with Latin-equal features is held, not decided by score: Han spaced vs Latin" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.GuardOptionBSpec" name="a cross-script pair with Latin-equal features is held, not decided by score: Han spaceless vs Latin" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.GuardOptionBSpec" name="a cross-script pair with Latin-equal features is held, not decided by score: Kana (hiragana) vs Latin" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.GuardOptionBSpec" name="a cross-script pair with Latin-equal features is held, not decided by score: Katakana vs Latin" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.GuardOptionBSpec" name="a cross-script pair with Latin-equal features is held, not decided by score: Hangul vs Latin" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.GuardOptionBSpec" name="a cross-script pair with Latin-equal features is held, not decided by score: Arabic vs Latin" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.GuardOptionBSpec" name="a cross-script pair with Latin-equal features is held, not decided by score: Hebrew vs Latin" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.GuardOptionBSpec" name="a cross-script pair with Latin-equal features is held, not decided by score: Thai vs Latin" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.GuardOptionBSpec" name="a cross-script pair with Latin-equal features is held, not decided by score: Devanagari vs Latin" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.GuardOptionBSpec" name="a cross-script pair with Latin-equal features is held, not decided by score: Cyrillic vs Latin" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.GuardOptionBSpec" name="fixture: the other features of the matrix pairs reach the accept level of the low policy" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.GuardOptionBSpec" name="mixed-script names are guarded, whatever the score: Han+Latin vs Latin (both orders)" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.GuardOptionBSpec" name="mixed-script names are guarded, whatever the score: Han+Latin vs Han (both orders)" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.GuardOptionBSpec" name="mixed-script names are guarded, whatever the score: Han+Latin vs Han+Kana (both orders)" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.GuardOptionBSpec" name="mixed-script names are guarded, whatever the score: Kana+Latin vs Latin (both orders)" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.GuardOptionBSpec" name="mixed-script names are guarded, whatever the score: Greek+Latin (homoglyph) vs Latin (both orders)" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.GuardOptionBSpec" name="mixed-script names are guarded, whatever the score: Cyrillic+Latin (homoglyph) vs Latin (both orders)" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.GuardOptionBSpec" name="a mixed-script pair that scores at or above accept was a score-only ACCEPT before" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.GuardOptionBSpec" name="control: two identical mixed Han+Latin names are not different-script (scored)" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.GuardOptionBSpec" name="a name with no classifiable script is guarded: digits (vs Latin and vs itself)" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.GuardOptionBSpec" name="a name with no classifiable script is guarded: symbols (vs Latin and vs itself)" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.GuardOptionBSpec" name="a name with no classifiable script is guarded: digits and punctuation (vs Latin and vs itself)" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.GuardOptionBSpec" name="a name with no classifiable script is guarded: emoji (vs Latin and vs itself)" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.GuardOptionBSpec" name="a valid ORCID agreement still ACCEPTS across scripts (EXACT_IDENTIFIER)" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.GuardOptionBSpec" name="an OpenAlex author id agreement (already implemented exact rule) ACCEPTS across scripts" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.GuardOptionBSpec" name="an ORCID that fails its checksum is not an identifier: the guarded pair stays UNRESOLVED" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.GuardOptionBSpec" name="two different valid ORCIDs are a CONFLICT across scripts, never UNRESOLVED" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.GuardOptionBSpec" name="a conflict beats an agreement of another kind across scripts" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.GuardOptionBSpec" name="control: RI-D3 still accepts a same-script pair (same DOI, same position, same surname)" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.GuardOptionBSpec" name="RI-D3 does not accept a guarded pair: same DOI and position, no ORCID, stays UNRESOLVED" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.GuardOptionBSpec" name="RI-D3 pair with a valid ORCID agreement across scripts is accepted by the ORCID" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.GuardOptionBSpec" name="RI-D1 (one source record, two positions) still REJECTS across scripts: not a name rule" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.GuardOptionBSpec" name="same-script behaviour is unchanged: Latin low score REJECTS, Han vs Han is scored" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.GuardOptionBSpec" name="a Katakana name with the prolonged sound mark is one script (Common is not a script)" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.GuardOptionBSpec" name="determinism and symmetry: a guarded decision does not depend on call order or repetition" time="0.007">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.GuardOptionBSpec" name="an LLM ACCEPT double cannot decide any guarded pair" time="0.007">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.GuardOptionBSpec" name="an LLM REJECT double cannot decide any guarded pair" time="0.007">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.GuardOptionBSpec" name="control: the same double does decide a same-script in-band pair, so the guard is what stops it" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.GuardOptionBSpec" name="an ORCID-agreeing guarded pair is accepted by the identifier and the model is not asked" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.GuardOptionBSpec" name="WORK task: the name guard does not apply (work titles and author lists are not guarded)" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.GuardOptionBSpec" name="scriptGuard classifies by the sets of classifiable letter scripts" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.GuardOptionBSpec" name="effectiveScripts drops Common, Inherited and Unknown; letterScripts keeps them" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.GuardOptionBSpec" name="counters: a withheld ACCEPT is counted apart from the withheld REJECT" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.GuardOptionBSpec" name="the persisted knownLimits state the scope, the qualifying identifiers and no accuracy" time="0.001">
+                      
+                    </testcase>
+          <system-out><![CDATA[]]></system-out>
+          <system-err><![CDATA[]]></system-err>
+        </testsuite>

@@ -1,0 +1,9 @@
+HTTP/1.1 200 OK
+X-trace-id: trace-53762639653d6e051949b965f8635951
+Date: Tue, 17 Nov 2026 15:57:03 GMT
+Content-type: application/json; charset=utf-8
+X-request-id: req-736e0823a89205d957a26d580c452ec4
+Content-length: 15
+X-content-type-options: nosniff
+Cache-control: no-store
+

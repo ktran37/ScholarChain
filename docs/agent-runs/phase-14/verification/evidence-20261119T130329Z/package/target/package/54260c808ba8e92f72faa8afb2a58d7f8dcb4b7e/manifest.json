@@ -1,0 +1,65 @@
+{
+  "manifestVersion": 2,
+  "commitSha": "54260c808ba8e92f72faa8afb2a58d7f8dcb4b7e",
+  "headSha": "91d1bc0d447ff98e9807307fe7a88d4dc750c762",
+  "dirty": false,
+  "tag": "54260c808ba8e92f72faa8afb2a58d7f8dcb4b7e",
+  "builtAt": "2026-11-19T12:38:19Z",
+  "tools": {
+    "sbt": "1.12.15",
+    "java": "openjdk version \"17.0.20.1\" 2026-08-18",
+    "dockerClient": "29.1.3",
+    "dockerServer": "29.1.3"
+  },
+  "jars": [
+    {
+      "module": "hadoop",
+      "sbtOutput": "modules/hadoop/target/scala-3.3.9/scholarchain-hadoop-assembly-0.1.0-SNAPSHOT.jar",
+      "path": "jars/scholarchain-hadoop-assembly-0.1.0-SNAPSHOT.jar",
+      "bytes": 12574131,
+      "sha256": "8fe87a6c7af859bf05303660d74b726818a95a583285b2a59cff3a653430b068"
+    },
+    {
+      "module": "sparkAnalytics",
+      "sbtOutput": "modules/spark/target/scala-3.3.9/scholarchain-spark-assembly-0.1.0-SNAPSHOT.jar",
+      "path": "jars/scholarchain-spark-assembly-0.1.0-SNAPSHOT.jar",
+      "bytes": 12763588,
+      "sha256": "c18c66d4062e1440e3c70304326f9b0f29ff1364b336ad1513d2342acfb4a521"
+    },
+    {
+      "module": "services",
+      "sbtOutput": "modules/services/target/scala-3.3.9/scholarchain-services-assembly-0.1.0-SNAPSHOT.jar",
+      "path": "jars/scholarchain-services-assembly-0.1.0-SNAPSHOT.jar",
+      "bytes": 40192581,
+      "sha256": "79dfc2646e29a0a518c7da1f2606bed214cef2a099cfa18ea1ead610a04a994d"
+    }
+  ],
+  "image": {
+    "name": "scholarchain-services",
+    "tag": "54260c808ba8e92f72faa8afb2a58d7f8dcb4b7e",
+    "reference": "scholarchain-services:54260c808ba8e92f72faa8afb2a58d7f8dcb4b7e",
+    "platform": "linux/arm64",
+    "localImageId": "sha256:d09960dbd5dc11a5c01d35da6da2d062df75991de8c17ef377fa112c50f28d16",
+    "dockerfile": "docker/services/Dockerfile",
+    "dockerfileSha256": "f53e1266a956dde20ea951d0e274ca955e6e95d6a609d1f1f8f792a088067d47",
+    "servicesJar": "jars/scholarchain-services-assembly-0.1.0-SNAPSHOT.jar",
+    "servicesJarSha256": "79dfc2646e29a0a518c7da1f2606bed214cef2a099cfa18ea1ead610a04a994d"
+  },
+  "batchImage": {
+    "name": "scholarchain-batch",
+    "tag": "54260c808ba8e92f72faa8afb2a58d7f8dcb4b7e",
+    "reference": "scholarchain-batch:54260c808ba8e92f72faa8afb2a58d7f8dcb4b7e",
+    "platform": "linux/arm64",
+    "localImageId": "sha256:8ac36d46669d232d0e4b72778afd8923cb019685043784819dc76ad980e7d817",
+    "dockerfile": "docker/batch/Dockerfile",
+    "dockerfileSha256": "05ad97a3cd53deb2c0086048042d8e199876a7c23126082c0732b2ec7cfe7683",
+    "servicesJar": "jars/scholarchain-services-assembly-0.1.0-SNAPSHOT.jar",
+    "servicesJarSha256": "79dfc2646e29a0a518c7da1f2606bed214cef2a099cfa18ea1ead610a04a994d"
+  },
+  "logs": [
+    "sbt.log",
+    "docker-build.log",
+    "docker-build-batch.log"
+  ],
+  "sha256sums": "SHA256SUMS"
+}

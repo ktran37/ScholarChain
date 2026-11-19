@@ -1,0 +1,97 @@
+{
+  "schema": "release-record-v1",
+  "schemaNote": "No release-record format is defined in the repository (scripts/README.md, infra/terraform/README.md, README.md, docs/agent-runs/README.md searched); this format is introduced by deploy-engineer under P14-WO-08. The evidence archive's release.json (schema evidence-release-v1) is an archive record, not a release record.",
+  "environment": "course",
+  "region": "us-east-1",
+  "account": "********8009",
+  "commit": "54260c808ba8e92f72faa8afb2a58d7f8dcb4b7e",
+  "commitShort": "54260c8",
+  "packageHeadSha": "91d1bc0d447ff98e9807307fe7a88d4dc750c762",
+  "packageDirty": false,
+  "packageManifest": "target/package/54260c808ba8e92f72faa8afb2a58d7f8dcb4b7e/manifest.json",
+  "images": {
+    "services": {
+      "repository": "scholarchain-course/services",
+      "tag": "54260c808ba8e92f72faa8afb2a58d7f8dcb4b7e",
+      "digest": "sha256:d09960dbd5dc11a5c01d35da6da2d062df75991de8c17ef377fa112c50f28d16",
+      "platform": "linux/arm64"
+    },
+    "batch": {
+      "repository": "scholarchain-course/batch",
+      "tag": "54260c808ba8e92f72faa8afb2a58d7f8dcb4b7e",
+      "digest": "sha256:8ac36d46669d232d0e4b72778afd8923cb019685043784819dc76ad980e7d817",
+      "platform": "linux/arm64"
+    },
+    "digestNote": "Registry-side digests: scripts/deploy.sh:376-383 reads imageDigest and batchImageDigest from ECR (aws ecr describe-images, imageDetails[0].imageDigest, tag 54260c8...) after the push and before the apply, and scripts/deploy.sh:420-427 writes them to target/deployments/course-20261119T123806Z/deployment.json. They equal the image IDs of the clean 54260c8 package (manifest image.localImageId and batchImage.localImageId; dirty false). ECR tags are immutable (infra/terraform/modules/runtime/main.tf:94). Not recorded locally: the digest each running task actually resolved."
+  },
+  "servicesJarSha256": "79dfc2646e29a0a518c7da1f2606bed214cef2a099cfa18ea1ead610a04a994d",
+  "taskDefinitions": {
+    "services": "scholarchain-course-services:4",
+    "embedding": "scholarchain-course-embedding:4",
+    "entity-resolution": "scholarchain-course-entity-resolution:4",
+    "loader": "scholarchain-course-loader:4",
+    "embedding-worker": "replaced from scholarchain-course-embedding-worker:3; new revision not recorded locally"
+  },
+  "ecs": {
+    "cluster": "scholarchain-course",
+    "services": ["services", "embedding-worker"]
+  },
+  "cloudfrontUrl": "https://dyixl71492p4.cloudfront.net",
+  "plan": {
+    "file": "target/plans/course/course-54260c808ba8-infra-20261119T123549Z.tfplan",
+    "sha256": "cd5c23df14492eae8d34acb2c9bed016a893819e778a47438bff4b52a9dab5ff",
+    "record": "target/plans/course/course-54260c808ba8-infra-20261119T123549Z.plan-record.json",
+    "createdAt": "2026-11-19T12:36:03Z",
+    "callerRole": "ScholarChainReadOnly",
+    "counts": { "create": 0, "update": 3, "replace": 5, "delete": 0, "import": 0 },
+    "destructive": 0,
+    "iamChanges": 0,
+    "archivedChecksum": "docs/agent-runs/phase-14/verification/evidence-20261119T130329Z/plans/plan-checksums.txt"
+  },
+  "approvalRecord": "docs/agent-runs/phase-14/human-gate-deploy-prompts-54260c8.md",
+  "approvalRecordCommit": "91d1bc0",
+  "deployment": {
+    "record": "target/deployments/course-20261119T123806Z/deployment.json",
+    "applyLog": "target/deployments/course-20261119T123806Z/apply.log",
+    "applyResult": "Apply complete! Resources: 5 added, 3 changed, 5 destroyed.",
+    "finishedAt": "2026-11-19T12:41:53Z"
+  },
+  "data": {
+    "kind": "bounded sample (Phase 7 local pipeline output), not Phase 15 EMR output",
+    "sparkRun": "run-9e35908d2405e70f02d7e11b7fb56137",
+    "hadoopEnrichmentRun": "run-b0a79192d40ed5333bdd078e11be8650",
+    "snapshot": "snapshot-2026-11-05",
+    "loaderRecord": "target/batch-tasks/course-loader-20261119T080114Z/batch-task.json",
+    "loaderApprovalRecord": "docs/agent-runs/phase-14/human-gate-batch-loader-a6.md",
+    "loaderStatus": "SUCCEEDED",
+    "loaderFinishedAt": "2026-11-19T08:03:20Z"
+  },
+  "smoke": {
+    "directory": "target/smoke/course-20261119T130155Z/",
+    "startedAt": "2026-11-19T13:01:55Z",
+    "scriptCommit": "b0a51ff",
+    "result": "passed",
+    "queryId": "qry-1795093317166cc99068c8d070629",
+    "jobId": "job-1795093317166cc99068c8d070629",
+    "jobState": "SUCCEEDED",
+    "claims": 3,
+    "claimsVerified": 3,
+    "evidenceIdsPerClaim": [1, 2, 2],
+    "evidenceFetched": "ev-identity-resolution-21b51d6454d2f79520434307e3af9d33",
+    "idempotencyReplay": "same queryId, Idempotency-Replayed: true",
+    "unauthenticated": "401 UNAUTHENTICATED",
+    "source": "docs/agent-runs/phase-14/run-status.md (smoke test PASSED section)"
+  },
+  "alarms": {
+    "ok": 11,
+    "alarm": ["scholarchain-course-embedding-queue-empty (designed scale-in control; treat_missing_data = breaching)"],
+    "criticalActive": 0,
+    "source": "docs/agent-runs/phase-14/run-status.md (alarm check by the human, read-only)"
+  },
+  "rollback": "none performed; no rollback approval recorded; not needed (final revision passed smoke)",
+  "deploymentReport": "reports/deployments/phase-14-course-2026-11-19.md",
+  "evidenceArchive": "docs/agent-runs/phase-14/verification/evidence-20261119T130329Z/",
+  "recordedAt": "2026-11-19T13:07:03Z",
+  "recordedBy": "deploy-engineer (P14-WO-08)",
+  "correction": "deploy-engineer (P14-WO-08a, 2026-11-19): images.digestNote rewritten per final gate review finding 2 (docs/agent-runs/phase-14/reviews/p14-final-gate-code-reviewer.md); no AWS call and no script run"
+}

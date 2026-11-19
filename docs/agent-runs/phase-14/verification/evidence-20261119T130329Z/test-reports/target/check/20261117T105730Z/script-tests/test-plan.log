@@ -1,0 +1,40 @@
+ok - plan.sh writes the plan file and prints its sha256 and the git-sha a record quotes
+ok - plan arguments: committed tfvars, image_tag = HEAD, -lock=false, no -destroy, saved to a file
+ok - fmt -check, init -lockfile=readonly and validate run; nothing is applied
+ok - the only AWS call is the read-only sts get-caller-identity
+ok - --bootstrap plans only the ECR repositories and their lifecycle policies (item 29 deploy order)
+ok - no plan passes the removed 0-task switch (runtime_service_enabled)
+ok - plan.sh flags destructive, protected-role and scale-down changes
+ok - P12-R5-06: a plan of a new image tag (5 task-definition replacements) is not flagged destructive
+ok - plan from a dirty tree: refused (source tree is dirty (above): commit first, or pass --review-only)
+ok - a dirty-tree plan is refused before any Terraform or AWS call
+ok - --review-only plans a dirty tree with plan_review_only = true in the plan's variables and a -review- file name
+ok - a plan from a clean tree is a normal (deployable) plan
+ok - plan with infra/terraform/modules/runtime/debug_override.tf: refused (gitignored Terraform files that Terraform loads automatically exist)
+ok - plan with infra/terraform/envs/course/override.tf.json: refused (gitignored Terraform files that Terraform loads automatically exist)
+ok - plan with infra/terraform/envs/course/x.auto.tfvars: refused (gitignored Terraform files that Terraform loads automatically exist)
+ok - an ignored *_override.tf, override.tf.json or *.auto.tfvars is refused before any Terraform or AWS call
+ok - --review-only still plans with such a file present, and says so
+ok - a gitignored *.local.tfvars passes the check and reaches the plan only through --var-file
+ok - P12-R6-03: plan.sh checks the workspace after init and before the plan
+ok - plan in a non-default workspace (normal): refused (the selected Terraform workspace is 'empty', not 'default')
+ok - plan in a non-default workspace (--review-only): refused (the selected Terraform workspace is 'empty', not 'default')
+ok - terraform workspace show fails: refused (terraform workspace show failed)
+ok - P12-R6-03: a non-default workspace (normal and --review-only), or a failing workspace show, is refused before validate and plan
+ok - no --env: refused (--env is required)
+ok - unknown environment: refused (unknown environment 'staging')
+ok - bad --image-tag: refused (--image-tag must be a 40-character lowercase Git SHA)
+ok - --var-file that is not *.local.tfvars: refused (--var-file must be a gitignored *.local.tfvars file)
+ok - --bootstrap with --destroy: refused (--bootstrap and --destroy cannot be combined)
+ok - the removed --enable-service option: refused (unknown argument: --enable-service)
+ok - unknown argument: refused (unknown argument: --auto-approve)
+ok - TF_VAR_ set: refused (Terraform environment inputs are set)
+ok - TF_CLI_ARGS_plan set: refused (Terraform environment inputs are set)
+ok - TF_WORKSPACE set (P12-R5-02): refused (Terraform environment inputs are set)
+ok - TF_CLI_CONFIG_FILE set (P12-R5-02): refused (Terraform environment inputs are set)
+ok - TF_CLI_ARGS set with --review-only: refused (Terraform environment inputs are set)
+ok - input refusals happen before any terraform or AWS call
+ok - caller is not the read-only role: refused (caller is not the ScholarChainReadOnly role (got role 'AdminRole'))
+ok - no plan runs under another identity
+ok - terraform plan fails: refused (terraform plan failed (exit 1))
+PASS: 39 checks (scripts/plan.sh; offline, fakes only)

@@ -1,0 +1,5 @@
+version: 0.11.0
+shellcheck -x (every severity): 33 file(s) under scripts/
+shellcheck -x -S warning: 4 hook file(s) under .claude/hooks/ (owner factory-engineer)
+note: the hooks have 7 finding(s) below severity warning at the default severity (reported, not fixed: factory-engineer's files)
+shellcheck: passed

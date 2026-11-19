@@ -1,0 +1,105 @@
+ok - dry run: prints the execution input, the task definition and the command-sha256 a record quotes; no AWS call
+ok - execute: start-execution of the batch-task state machine, named <family>-a<attempt>-<record sha256>, input {family, taskDefinition, command, maxSeconds}
+ok - every call carries --profile scholarchain-deployer and is states:StartExecution or DescribeExecution (no ecs run-task, stop-task or PassRole)
+ok - polls describe-execution until SUCCEEDED and writes batch-task.json (command-sha256, execution, task output)
+ok - the same record again: refused (this record already started execution loader-a1-0f62bfc28858deda4300aee5a43ca03fdb282bf5 (a record runs one task); write a new record (for example attempt: 2))
+ok - task exit code 1: refused (execution FAILED: TaskFailed: exit code 1: Essential container in task exited)
+ok - execution timed out (server backstop): refused (execution TIMED_OUT)
+ok - a failed or timed-out execution fails the script and is reported
+ok - execution still running past the bound and margin: refused (the execution is still RUNNING after 22 polls; stopped waiting)
+ok - time bound: the server bound (maxSeconds 60) is in the input; the client gives up after bound + margin polls and stops nothing itself
+ok - TERM: the script exits 130 and says the execution keeps running and stops the task at its server-side bound
+FAIL: INT: exit 1: ::step:: check inputs
+::ok:: family loader; task definition scholarchain-course-loader:3; bound 30 min (server-side, at most 120 min)
+batch-task execution:
+  state machine    : scholarchain-course-batch-task
+  task definition  : scholarchain-course-loader:3 (image, roles, CPU, memory and network from Terraform; not overridden)
+  input            : {"family":"loader","taskDefinition":"arn:aws:ecs:us-east-1:111122223333:task-definition/scholarchain-course-loader:3","command":["java","-cp","/app/batch.jar","org.scholarchain.storage.load.Main","--run","run-1"],"maxSeconds":1800}
+  record lines     : task-definition: scholarchain-course-loader:3
+                     command-sha256: 04d8923ac035f7b83ee055141858d4fdad0f32ee0af6b254cc258b471313aaed
+::step:: check approval record
+::ok:: approval record /private/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/tmp.kGywRAmGNi/repo/docs/agent-runs/test/human-gate-batch-6.md; execution name loader-a6-82bf1ba30b22f0597388aff9127a4bea18fb0a16
+::step:: aws stepfunctions start-execution (loader)
+::ok:: execution loader-a6-82bf1ba30b22f0597388aff9127a4bea18fb0a16 started
+::step:: wait for the execution (server-side bound 30 min; polling every 30 s, at most 80 polls)
+  14:07:23Z status=RUNNING poll=1/80
+  14:07:25Z status=RUNNING poll=2/80
+  14:07:27Z status=RUNNING poll=3/80
+  14:07:29Z status=RUNNING poll=4/80
+  14:07:31Z status=RUNNING poll=5/80
+  14:07:33Z status=RUNNING poll=6/80
+  14:07:35Z status=RUNNING poll=7/80
+  14:07:37Z status=RUNNING poll=8/80
+  14:07:39Z status=RUNNING poll=9/80
+  14:07:41Z status=RUNNING poll=10/80
+  14:07:43Z status=RUNNING poll=11/80
+  14:07:45Z status=RUNNING poll=12/80
+  14:07:47Z status=RUNNING poll=13/80
+  14:07:50Z status=RUNNING poll=14/80
+  14:07:52Z status=RUNNING poll=15/80
+  14:07:54Z status=RUNNING poll=16/80
+  14:07:56Z status=RUNNING poll=17/80
+  14:07:58Z status=RUNNING poll=18/80
+  14:08:00Z status=RUNNING poll=19/80
+  14:08:02Z status=RUNNING poll=20/80
+  14:08:04Z status=RUNNING poll=21/80
+  14:08:06Z status=RUNNING poll=22/80
+  14:08:08Z status=RUNNING poll=23/80
+  14:08:10Z status=RUNNING poll=24/80
+  14:08:12Z status=RUNNING poll=25/80
+  14:08:14Z status=RUNNING poll=26/80
+  14:08:16Z status=RUNNING poll=27/80
+  14:08:18Z status=RUNNING poll=28/80
+  14:08:20Z status=RUNNING poll=29/80
+  14:08:22Z status=RUNNING poll=30/80
+  14:08:24Z status=RUNNING poll=31/80
+  14:08:26Z status=RUNNING poll=32/80
+  14:08:28Z status=RUNNING poll=33/80
+  14:08:30Z status=RUNNING poll=34/80
+  14:08:32Z status=RUNNING poll=35/80
+  14:08:34Z status=RUNNING poll=36/80
+  14:08:36Z status=RUNNING poll=37/80
+  14:08:39Z status=RUNNING poll=38/80
+  14:08:41Z status=RUNNING poll=39/80
+  14:08:43Z status=RUNNING poll=40/80
+  14:08:45Z status=RUNNING poll=41/80
+  14:08:47Z status=RUNNING poll=42/80
+  14:08:49Z status=RUNNING poll=43/80
+  14:08:51Z status=RUNNING poll=44/80
+  14:08:53Z status=RUNNING poll=45/80
+  14:08:55Z status=RUNNING poll=46/80
+  14:08:57Z status=RUNNING poll=47/80
+  14:08:59Z status=RUNNING poll=48/80
+  14:09:01Z status=RUNNING poll=49/80
+  14:09:03Z status=RUNNING poll=50/80
+  14:09:05Z status=RUNNING poll=51/80
+  14:09:07Z status=RUNNING poll=52/80
+  14:09:09Z status=RUNNING poll=53/80
+  14:09:11Z status=RUNNING poll=54/80
+  14:09:13Z status=RUNNING poll=55/80
+  14:09:15Z status=RUNNING poll=56/80
+  14:09:17Z status=RUNNING poll=57/80
+  14:09:19Z status=RUNNING poll=58/80
+  14:09:21Z status=RUNNING poll=59/80
+  14:09:24Z status=RUNNING poll=60/80
+  14:09:26Z status=RUNNING poll=61/80
+  14:09:28Z status=RUNNING poll=62/80
+  14:09:30Z status=RUNNING poll=63/80
+  14:09:32Z status=RUNNING poll=64/80
+  14:09:34Z status=RUNNING poll=65/80
+  14:09:36Z status=RUNNING poll=66/80
+  14:09:38Z status=RUNNING poll=67/80
+  14:09:40Z status=RUNNING poll=68/80
+  14:09:42Z status=RUNNING poll=69/80
+  14:09:44Z status=RUNNING poll=70/80
+  14:09:46Z status=RUNNING poll=71/80
+  14:09:48Z status=RUNNING poll=72/80
+  14:09:50Z status=RUNNING poll=73/80
+  14:09:52Z status=RUNNING poll=74/80
+  14:09:54Z status=RUNNING poll=75/80
+  14:09:56Z status=RUNNING poll=76/80
+  14:09:58Z status=RUNNING poll=77/80
+  14:10:00Z status=RUNNING poll=78/80
+  14:10:02Z status=RUNNING poll=79/80
+  14:10:04Z status=RUNNING poll=80/80
+::fail:: the execution is still RUNNING after 80 polls; stopped waiting (its own timeout ends it; check it with describe-execution)

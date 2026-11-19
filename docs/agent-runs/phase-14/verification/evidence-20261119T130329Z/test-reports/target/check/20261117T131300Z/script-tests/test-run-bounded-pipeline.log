@@ -1,0 +1,37 @@
+ok - default dry run prints the server-side step timeout and idle auto-termination policy, no AWS call
+ok - --max-minutes 5: idle timeout capped by the wall-clock bound (300s), step timeout 240s
+ok - explicit --step-timeout-minutes 15 gives 900s; idle timeout capped at 600s
+ok - --max-minutes 1 refused
+ok - step timeout equal to max-minutes refused
+ok - step timeout zero refused
+ok - release emr-6.13.0 refused
+ok - release emr-5.36.0 refused
+ok - execute release emr-6.3.1 refused
+ok - release emr-6.14.0 accepted
+ok - steps.json: one command-runner.jar step, Args start with timeout --kill-after=60 1200, TERMINATE_CLUSTER
+ok - step script copies the jar then execs hadoop jar with the argv unchanged (no glob, no eval)
+ok - step script refuses when the node jar already exists
+ok - a hung step is ended by the timeout wrapper (exit 124), so ActionOnFailure=TERMINATE_CLUSTER applies
+ok - verify: all bounds present -> pass
+ok - verify: policy IdleTimeout differs -> fail
+ok - verify: no policy (None) -> fail
+ok - verify: policy read fails -> fail
+ok - verify: AutoTerminate false -> fail
+ok - verify: step without timeout -> fail
+ok - verify: step timeout differs -> fail
+ok - verify: two steps -> fail
+ok - workflow dry run: no AWS call; execution input matches the state machine input contract
+ok - workflow spark-only dry run builds sparkJarKey and sparkArgs, no Hadoop keys
+ok - workflow env dev refused
+ok - workflow step timeout refused
+ok - workflow type mismatch refused
+ok - workflow nodes mismatch refused
+ok - workflow bound too short refused
+ok - workflow spark arg chars refused
+ok - workflow spark key traversal refused
+ok - workflow nothing to run refused
+ok - workflow unset vars on execute refused
+ok - spark flags on direct engine refused
+ok - unknown engine refused
+ok - state machine step script equals STEP_SCRIPT; its Hadoop step starts with timeout --kill-after
+PASS: 36 checks (server-side step timeout and idle auto-termination are planned, built and verified; no AWS call)

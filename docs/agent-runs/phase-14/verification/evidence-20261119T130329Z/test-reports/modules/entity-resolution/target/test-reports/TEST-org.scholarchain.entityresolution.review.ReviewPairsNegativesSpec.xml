@@ -1,0 +1,42 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuite hostname="Kims-MacBook-Pro.local" name="org.scholarchain.entityresolution.review.ReviewPairsNegativesSpec" tests="16" errors="0" failures="0" skipped="0" time="0.165" timestamp="2026-11-19T04:45:40">
+          <properties>
+      <property name="java.specification.version" value="17"/><property name="sun.jnu.encoding" value="UTF-8"/><property name="sun.arch.data.model" value="64"/><property name="java.vendor.url" value="https://github.com/Homebrew/homebrew-core/issues"/><property name="sun.boot.library.path" value="/opt/homebrew/Cellar/openjdk@17/17.0.20.1/libexec/openjdk.jdk/Contents/Home/lib"/><property name="sun.java.command" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt-launch.jar check"/><property name="jdk.debug" value="release"/><property name="java.specification.vendor" value="Oracle Corporation"/><property name="java.version.date" value="2026-08-18"/><property name="java.home" value="/opt/homebrew/Cellar/openjdk@17/17.0.20.1/libexec/openjdk.jdk/Contents/Home"/><property name="file.separator" value="/"/><property name="java.vm.compressedOopsMode" value="Non-zero disjoint base"/><property name="line.separator" value="
+"/><property name="java.vm.specification.vendor" value="Oracle Corporation"/><property name="java.specification.name" value="Java Platform API Specification"/><property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/><property name="java.runtime.version" value="17.0.20.1+0"/><property name="user.name" value="ktran"/><property name="log4j.ignoreTCL" value="true"/><property name="file.encoding" value="UTF-8"/><property name="java.vendor.version" value="Homebrew"/><property name="java.io.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/"/><property name="java.version" value="17.0.20.1"/><property name="java.vm.specification.name" value="Java Virtual Machine Specification"/><property name="native.encoding" value="UTF-8"/><property name="java.library.path" value="/Users/ktran/Library/Java/Extensions:/Library/Java/Extensions:/Network/Library/Java/Extensions:/System/Library/Java/Extensions:/usr/lib/java:."/><property name="java.vendor" value="Homebrew"/><property name="java.specification.maintenance.version" value="1"/><property name="scala.ext.dirs" value="/Users/ktran/.sbt/1.0/java9-rt-ext-homebrew_17_0_20_1"/><property name="sun.io.unicode.encoding" value="UnicodeBig"/><property name="socksNonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="java.class.path" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt-launch.jar"/><property name="java.vm.vendor" value="Homebrew"/><property name="jline.shutdownhook" value="false"/><property name="user.timezone" value="America/Chicago"/><property name="java.vm.specification.version" value="17"/><property name="os.name" value="Mac OS X"/><property name="sun.java.launcher" value="SUN_STANDARD"/><property name="user.country" value="US"/><property name="http.nonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="sun.cpu.endian" value="little"/><property name="user.home" value="/Users/ktran"/><property name="user.language" value="en"/><property name="sbt.script" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt"/><property name="sbt.ipcsocket.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/.sbt3fd33f1e/ipcsocket"/><property name="swoval.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/.sbt3fd33f1e/swoval"/><property name="jline.esc.timeout" value="0"/><property name="ftp.nonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="path.separator" value=":"/><property name="os.version" value="27.2.1"/><property name="jna.nosys" value="true"/><property name="java.runtime.name" value="OpenJDK Runtime Environment"/><property name="sbt.log.noformat" value="true"/><property name="java.vm.name" value="OpenJDK 64-Bit Server VM"/><property name="java.vendor.url.bug" value="https://github.com/Homebrew/homebrew-core/issues"/><property name="user.dir" value="/Users/ktran/Downloads/cs441/ScholarChain"/><property name="os.arch" value="aarch64"/><property name="java.vm.info" value="mixed mode, sharing"/><property name="java.vm.version" value="17.0.20.1+0"/><property name="java.class.version" value="61.0"/>
+    </properties>
+          <testcase classname="org.scholarchain.entityresolution.review.ReviewPairsNegativesSpec" name="pairId derivation is pinned (the committed labels join by pairId)" time="0.02">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.ReviewPairsNegativesSpec" name="every rule-1 pair is still generated, with the same fields (only the rules may grow)" time="0.038">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.ReviewPairsNegativesSpec" name="the new rules only ADD pairs: the rule-1 pair set is a subset of the new one" time="0.009">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.ReviewPairsNegativesSpec" name="each new rule fires on the committed samples, with the measured counts" time="0.002">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.ReviewPairsNegativesSpec" name="every R5 pair really is a cross-work, same-surname, incompatible-given-name pair" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.ReviewPairsNegativesSpec" name="every new work pair is below the positive-candidate title threshold" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.ReviewPairsNegativesSpec" name="R5 fires on a same-surname, different-given-name pair with corroborating context" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.ReviewPairsNegativesSpec" name="R5 keeps shared-identifier pairs out: a shared ORCID or OpenAlex author id is a match case" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.ReviewPairsNegativesSpec" name="R5 needs corroborating context and given names on both sides" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.ReviewPairsNegativesSpec" name="W3 fires inside the title band and nowhere else" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.ReviewPairsNegativesSpec" name="W4 fires on the same venue and year with partial title overlap only" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.ReviewPairsNegativesSpec" name="W5 fires on the same author set with unrelated titles" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.ReviewPairsNegativesSpec" name="generation stays deterministic and input-order independent with the new rules" time="0.069">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.ReviewPairsNegativesSpec" name="the new pairs are UNREVIEWED, unlabelled, and carry no suggestion by default" time="0.014">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.ReviewPairsNegativesSpec" name="no category and no suggestion reaches the human sheets" time="0.008">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.ReviewPairsNegativesSpec" name="the bumped rule version is reported by the builder and the manifest" time="0.001">
+                      
+                    </testcase>
+          <system-out><![CDATA[]]></system-out>
+          <system-err><![CDATA[]]></system-err>
+        </testsuite>

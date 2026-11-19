@@ -1,0 +1,15 @@
+version: 0.11.0
+shellcheck -x (every severity): 41 file(s) under scripts/
+
+In scripts/archive-evidence.sh line 149:
+readonly REDACT_UNIQUE_ID='s/\b(AROA|AIDA|AKIA|ASIA)[A-Z0-9]{12,}\b/${1}<REDACTED>/g'
+                          ^-- SC2016 (info): Expressions don't expand in single quotes, use double quotes for that.
+
+
+In scripts/lib/common.sh line 250:
+  [[ -z "$acct" ]] || SC_CALLER_ACCOUNT_MASKED="********${acct:8:4}"
+                      ^----------------------^ SC2034 (warning): SC_CALLER_ACCOUNT_MASKED appears unused. Verify use (or export if used externally).
+
+For more information:
+  https://www.shellcheck.net/wiki/SC2034 -- SC_CALLER_ACCOUNT_MASKED appears ...
+  https://www.shellcheck.net/wiki/SC2016 -- Expressions don't expand in singl...

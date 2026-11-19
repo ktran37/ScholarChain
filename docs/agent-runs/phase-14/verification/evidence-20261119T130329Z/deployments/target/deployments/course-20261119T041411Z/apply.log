@@ -1,0 +1,29 @@
+module.runtime.aws_ecr_repository.this["batch"]: Creating...
+module.runtime.aws_ecr_repository.this["services"]: Creating...
+
+Warning: Applied changes may be incomplete
+
+The plan was created with the -target option in effect, so some changes
+requested in the configuration may have been ignored and the output values
+may not be fully updated. Run the following command to verify that no other
+changes are pending:
+    terraform plan
+
+Note that the -target option is not suitable for routine use, and is provided
+only for exceptional situations such as recovering from errors or mistakes,
+or when Terraform specifically suggests to use it as part of an error
+message.
+
+Error: creating ECR Repository (scholarchain-course/services): operation error ECR: CreateRepository, https response error StatusCode: 400, RequestID: 5ae9a841-a7b3-4dfb-8be1-e21aa37a3626, api error AccessDeniedException: User: arn:aws:sts::<ACCOUNT-ID>:assumed-role/AccountFullAccessRole/34c83438-90c1-7026-d011-9ce01c3ab9c5 is not authorized to perform: ecr:CreateRepository on resource: arn:aws:ecr:us-east-1:<ACCOUNT-ID>:repository/scholarchain-course/services with an explicit deny in a service control policy: arn:aws:organizations::<ACCOUNT-ID>:policy/o-uyu3ksvt6h/service_control_policy/p-3wxhh0vz. Go to https://us-east-1.console.aws.amazon.com/iam/home?region=us-east-1#/authorization-details/8hk515ipx918jf46qf1siqlef for complete details, or call the GetRequestAuthorizationDetails API with the following authorization id: 8hk515ipx918jf46qf1siqlef
+
+  with module.runtime.aws_ecr_repository.this["services"],
+  on ../../modules/runtime/main.tf line 91, in resource "aws_ecr_repository" "this":
+  91: resource "aws_ecr_repository" "this" {
+
+
+Error: creating ECR Repository (scholarchain-course/batch): operation error ECR: CreateRepository, https response error StatusCode: 400, RequestID: 11edab23-a69a-4084-8d70-d51f37e3edc8, api error AccessDeniedException: User: arn:aws:sts::<ACCOUNT-ID>:assumed-role/AccountFullAccessRole/34c83438-90c1-7026-d011-9ce01c3ab9c5 is not authorized to perform: ecr:CreateRepository on resource: arn:aws:ecr:us-east-1:<ACCOUNT-ID>:repository/scholarchain-course/batch with an explicit deny in a service control policy: arn:aws:organizations::<ACCOUNT-ID>:policy/o-uyu3ksvt6h/service_control_policy/p-3wxhh0vz. Go to https://us-east-1.console.aws.amazon.com/iam/home?region=us-east-1#/authorization-details/b72xeptbalj1in5yhrs36xhre for complete details, or call the GetRequestAuthorizationDetails API with the following authorization id: b72xeptbalj1in5yhrs36xhre
+
+  with module.runtime.aws_ecr_repository.this["batch"],
+  on ../../modules/runtime/main.tf line 91, in resource "aws_ecr_repository" "this":
+  91: resource "aws_ecr_repository" "this" {
+

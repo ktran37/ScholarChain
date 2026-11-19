@@ -1,0 +1,168 @@
+module.embedding_worker.aws_ecs_task_definition.worker: Destroying... [id=scholarchain-course-embedding-worker]
+module.runtime.aws_ecs_task_definition.batch["entity-resolution"]: Destroying... [id=scholarchain-course-entity-resolution]
+module.runtime.aws_ecs_task_definition.batch["embedding"]: Destroying... [id=scholarchain-course-embedding]
+module.runtime.aws_ecs_task_definition.batch["loader"]: Destroying... [id=scholarchain-course-loader]
+module.runtime.aws_ecs_task_definition.services: Destroying... [id=scholarchain-course-services]
+module.runtime.aws_iam_role_policy.task["loader"]: Modifying... [id=scholarchain-course-loader-task:loader-least-privilege]
+module.runtime.aws_ecs_task_definition.batch["embedding"]: Destruction complete after 0s
+module.embedding_worker.aws_ecs_task_definition.worker: Destruction complete after 0s
+module.runtime.aws_ecs_task_definition.batch["loader"]: Destruction complete after 0s
+module.runtime.aws_ecs_task_definition.batch["entity-resolution"]: Destruction complete after 0s
+module.runtime.aws_ecs_task_definition.services: Destruction complete after 0s
+module.runtime.aws_ecs_task_definition.batch["embedding"]: Creating...
+module.embedding_worker.aws_ecs_task_definition.worker: Creating...
+module.runtime.aws_ecs_task_definition.batch["entity-resolution"]: Creating...
+module.runtime.aws_ecs_task_definition.batch["loader"]: Creating...
+module.runtime.aws_ecs_task_definition.services: Creating...
+module.runtime.aws_iam_role_policy.task["loader"]: Modifications complete after 0s [id=scholarchain-course-loader-task:loader-least-privilege]
+module.runtime.aws_ecs_task_definition.batch["entity-resolution"]: Creation complete after 1s [id=scholarchain-course-entity-resolution]
+module.runtime.aws_ecs_task_definition.batch["loader"]: Creation complete after 1s [id=scholarchain-course-loader]
+module.runtime.aws_ecs_task_definition.batch["embedding"]: Creation complete after 1s [id=scholarchain-course-embedding]
+module.runtime.aws_ecs_task_definition.services: Creation complete after 1s [id=scholarchain-course-services]
+module.embedding_worker.aws_ecs_task_definition.worker: Creation complete after 1s [id=scholarchain-course-embedding-worker]
+module.runtime.aws_ecs_service.services: Modifying... [id=arn:aws:ecs:us-east-1:<ACCOUNT-ID>:service/scholarchain-course/services]
+module.embedding_worker.aws_ecs_service.worker: Modifying... [id=arn:aws:ecs:us-east-1:<ACCOUNT-ID>:service/scholarchain-course/embedding-worker]
+module.batch_runner.aws_sfn_state_machine.batch: Modifying... [id=arn:aws:states:us-east-1:<ACCOUNT-ID>:stateMachine:scholarchain-course-batch-task]
+module.embedding_worker.aws_ecs_service.worker: Modifications complete after 0s [id=arn:aws:ecs:us-east-1:<ACCOUNT-ID>:service/scholarchain-course/embedding-worker]
+module.runtime.aws_ecs_service.services: Modifications complete after 1s [id=arn:aws:ecs:us-east-1:<ACCOUNT-ID>:service/scholarchain-course/services]
+module.batch_runner.aws_sfn_state_machine.batch: Modifications complete after 1s [id=arn:aws:states:us-east-1:<ACCOUNT-ID>:stateMachine:scholarchain-course-batch-task]
+
+Apply complete! Resources: 5 added, 4 changed, 5 destroyed.
+
+Outputs:
+
+alb_dns_name = "internal-scholarchain-course-alb-1950230554.us-east-1.elb.amazonaws.com"
+alb_internal = true
+alerts_topic_arn = "arn:aws:sns:us-east-1:<ACCOUNT-ID>:scholarchain-course-alerts"
+api_token_secret_arn = "arn:aws:secretsmanager:us-east-1:<ACCOUNT-ID>:secret:scholarchain-course/api-token-AMS6dy"
+artifact_prefix = "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/"
+batch_task_bounds = {
+  "execution_timeout_seconds" = 7800
+  "max_task_seconds" = 7200
+  "poll_seconds" = 30
+}
+batch_task_definition_arns = {
+  "embedding" = "arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-embedding:3"
+  "entity-resolution" = "arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-entity-resolution:3"
+  "loader" = "arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-loader:3"
+}
+batch_task_state_machine_arn = "arn:aws:states:us-east-1:<ACCOUNT-ID>:stateMachine:scholarchain-course-batch-task"
+bucket_names = {
+  "artifact" = "scholarchain-course-dd22322b-artifact"
+  "curated" = "scholarchain-course-dd22322b-curated"
+  "graph" = "scholarchain-course-dd22322b-graph"
+  "logs" = "scholarchain-course-dd22322b-logs"
+  "rag" = "scholarchain-course-dd22322b-rag"
+  "raw" = "scholarchain-course-dd22322b-raw"
+  "reports" = "scholarchain-course-dd22322b-reports"
+}
+budget_names = [
+  "scholarchain-course-charges-after-credits",
+  "scholarchain-course-cost-before-credits",
+]
+cloudfront_url = "https://dyixl71492p4.cloudfront.net"
+dashboard_names = [
+  "scholarchain-course-runtime",
+  "scholarchain-course-data",
+  "scholarchain-course-pipeline",
+]
+deployer_role_arn = "arn:aws:iam::<ACCOUNT-ID>:role/scholarchain-course-deployer"
+dynamodb_config_table_names = {
+  "affiliationEdges" = "scholarchain-course-affiliation-edges"
+  "artifactRegistry" = "scholarchain-course-artifact-registry"
+  "bridges" = "scholarchain-course-bridges"
+  "communityMembership" = "scholarchain-course-community-membership"
+  "componentMembership" = "scholarchain-course-component-membership"
+  "coreness" = "scholarchain-course-coreness"
+  "edgeSupport" = "scholarchain-course-edge-support"
+  "entityLinkCache" = "scholarchain-course-entity-link-cache"
+  "evidenceBundle" = "scholarchain-course-evidence-bundle"
+  "idempotencyKey" = "scholarchain-course-idempotency-key"
+  "pathEvidence" = "scholarchain-course-path-evidence"
+  "queryJob" = "scholarchain-course-query-job"
+  "querySession" = "scholarchain-course-query-session"
+  "researcherMetrics" = "scholarchain-course-researcher-metrics"
+  "researcherResolution" = "scholarchain-course-researcher-resolution"
+  "researcherUncertainty" = "scholarchain-course-researcher-uncertainty"
+  "runLedger" = "scholarchain-course-run-ledger"
+  "workTopicLinks" = "scholarchain-course-work-topic-links"
+}
+dynamodb_table_names = {
+  "ArtifactRegistry" = "scholarchain-course-artifact-registry"
+  "EntityLinkCache" = "scholarchain-course-entity-link-cache"
+  "EvidenceBundle" = "scholarchain-course-evidence-bundle"
+  "IdempotencyKey" = "scholarchain-course-idempotency-key"
+  "QueryJob" = "scholarchain-course-query-job"
+  "QuerySession" = "scholarchain-course-query-session"
+  "RunLedger" = "scholarchain-course-run-ledger"
+  "affiliation-edges" = "scholarchain-course-affiliation-edges"
+  "bridges" = "scholarchain-course-bridges"
+  "community-membership" = "scholarchain-course-community-membership"
+  "component-membership" = "scholarchain-course-component-membership"
+  "coreness" = "scholarchain-course-coreness"
+  "edge-support" = "scholarchain-course-edge-support"
+  "path-evidence" = "scholarchain-course-path-evidence"
+  "researcher-metrics" = "scholarchain-course-researcher-metrics"
+  "researcher-resolution" = "scholarchain-course-researcher-resolution"
+  "researcher-uncertainty" = "scholarchain-course-researcher-uncertainty"
+  "work-topic-links" = "scholarchain-course-work-topic-links"
+}
+ecr_repository_urls = {
+  "batch" = "<ACCOUNT-ID>.dkr.ecr.us-east-1.amazonaws.com/scholarchain-course/batch"
+  "services" = "<ACCOUNT-ID>.dkr.ecr.us-east-1.amazonaws.com/scholarchain-course/services"
+}
+ecs_cluster_name = "scholarchain-course"
+ecs_events_log_group_name = "/aws/events/scholarchain-course-ecs"
+ecs_service_name = "services"
+embedding_dlq_url = "https://sqs.us-east-1.amazonaws.com/<ACCOUNT-ID>/scholarchain-course-embedding-jobs-dlq"
+embedding_job_submitter_role_arn = "arn:aws:iam::<ACCOUNT-ID>:role/scholarchain-course-embedding-job-submitter"
+embedding_queue_url = "https://sqs.us-east-1.amazonaws.com/<ACCOUNT-ID>/scholarchain-course-embedding-jobs"
+embedding_worker_service_name = "embedding-worker"
+emr_bounds = {
+  "core_nodes" = 1
+  "execution_timeout_seconds" = 3600
+  "hadoop_step_timeout_seconds" = 900
+  "idle_timeout_seconds" = 600
+  "instance_type" = "m6g.xlarge"
+  "max_nodes" = 2
+  "provision_timeout_seconds" = 840
+  "release" = "emr-7.12.0"
+  "spark_step_timeout_seconds" = 840
+  "spot_task_max_nodes" = 0
+}
+emr_instance_profile_name = "scholarchain-course-emr-ec2"
+emr_log_uri = "s3://scholarchain-course-dd22322b-logs/logs/emr/"
+emr_service_role_name = "scholarchain-course-emr-service"
+emr_subnet_ids = [
+  "subnet-0d34fd1833b21218e",
+  "subnet-086fd52ee1b467247",
+]
+environment = "course"
+image_tag = "0f7a9e8134e888bf473bc2456db796c1728cf8d4"
+neptune_bulk_loader_role_arn = "arn:aws:iam::<ACCOUNT-ID>:role/scholarchain-course-neptune-bulk-loader"
+neptune_cluster_identifier = "scholarchain-course-graph"
+neptune_endpoint = "scholarchain-course-graph.cluster-cgpsgy0ew6hs.us-east-1.neptune.amazonaws.com"
+neptune_port = 8182
+neptune_reader_endpoint = "scholarchain-course-graph.cluster-ro-cgpsgy0ew6hs.us-east-1.neptune.amazonaws.com"
+pipeline_state_machine_arn = "arn:aws:states:us-east-1:<ACCOUNT-ID>:stateMachine:scholarchain-course-bounded-pipeline"
+region = "us-east-1"
+secret_arns = {
+  "anthropic" = "arn:aws:secretsmanager:us-east-1:<ACCOUNT-ID>:secret:scholarchain-course/anthropic-UvljXZ"
+  "api-token" = "arn:aws:secretsmanager:us-east-1:<ACCOUNT-ID>:secret:scholarchain-course/api-token-AMS6dy"
+  "voyage" = "arn:aws:secretsmanager:us-east-1:<ACCOUNT-ID>:secret:scholarchain-course/voyage-J8NYYM"
+}
+services_task_definition_arn = "arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-services:3"
+task_role_arns = {
+  "embedding" = "arn:aws:iam::<ACCOUNT-ID>:role/scholarchain-course-embedding-task"
+  "entity-resolution" = "arn:aws:iam::<ACCOUNT-ID>:role/scholarchain-course-entity-resolution-task"
+  "loader" = "arn:aws:iam::<ACCOUNT-ID>:role/scholarchain-course-loader-task"
+  "runtime" = "arn:aws:iam::<ACCOUNT-ID>:role/scholarchain-course-runtime-task"
+}
+vector_bucket_name = "scholarchain-course-dd22322b-vectors"
+vector_index_names = {
+  "collaboration-community-v1" = "collaboration-community-v1"
+  "collaboration-path-v1" = "collaboration-path-v1"
+  "paper-abstract-v1" = "paper-abstract-v1"
+  "researcher-profile-v1" = "researcher-profile-v1"
+  "topic-institution-summary-v1" = "topic-institution-summary-v1"
+}

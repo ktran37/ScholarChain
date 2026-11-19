@@ -1,0 +1,380 @@
+module.workflow.terraform_data.bounds: Refreshing state... [id=8ead36f1-71fd-10bd-f295-694f4ae8bd14]
+data.aws_partition.current: Reading...
+data.aws_caller_identity.current: Reading...
+module.runtime.data.aws_cloudfront_cache_policy.disabled: Reading...
+module.runtime.data.aws_cloudfront_origin_request_policy.all_viewer_except_host: Reading...
+module.workflow.aws_iam_service_linked_role.emr_cleanup: Refreshing state... [id=arn:aws:iam::<ACCOUNT-ID>:role/aws-service-role/elasticmapreduce.amazonaws.com/AWSServiceRoleForEMRCleanup]
+module.runtime.aws_cloudwatch_log_group.this["loader"]: Refreshing state... [id=/scholarchain-course/loader]
+module.runtime.aws_ecs_cluster.this: Refreshing state... [id=arn:aws:ecs:us-east-1:<ACCOUNT-ID>:cluster/scholarchain-course]
+module.runtime.aws_cloudwatch_log_group.this["services"]: Refreshing state... [id=/scholarchain-course/services]
+module.runtime.aws_cloudwatch_log_group.this["embedding"]: Refreshing state... [id=/scholarchain-course/embedding]
+module.runtime.aws_cloudwatch_log_group.this["entity-resolution"]: Refreshing state... [id=/scholarchain-course/entity-resolution]
+data.aws_partition.current: Read complete after 0s [id=aws]
+module.neptune.aws_neptune_parameter_group.this: Refreshing state... [id=scholarchain-course-neptune-instance]
+data.aws_caller_identity.current: Read complete after 0s [id=<ACCOUNT-ID>]
+module.network.aws_vpc.this: Refreshing state... [id=vpc-0769f2b5086a4283d]
+module.identity.aws_secretsmanager_secret.this["api-token"]: Refreshing state... [id=arn:aws:secretsmanager:us-east-1:<ACCOUNT-ID>:secret:scholarchain-course/api-token-AMS6dy]
+module.identity.aws_secretsmanager_secret.this["anthropic"]: Refreshing state... [id=arn:aws:secretsmanager:us-east-1:<ACCOUNT-ID>:secret:scholarchain-course/anthropic-UvljXZ]
+module.identity.aws_secretsmanager_secret.this["voyage"]: Refreshing state... [id=arn:aws:secretsmanager:us-east-1:<ACCOUNT-ID>:secret:scholarchain-course/voyage-J8NYYM]
+module.foundation.aws_sns_topic.alerts: Refreshing state... [id=arn:aws:sns:us-east-1:<ACCOUNT-ID>:scholarchain-course-alerts]
+module.workflow.aws_cloudwatch_log_group.sfn: Refreshing state... [id=/aws/vendedlogs/states/scholarchain-course-bounded-pipeline]
+module.runtime.aws_ecr_repository.this["batch"]: Refreshing state... [id=scholarchain-course/batch]
+module.runtime.data.aws_cloudfront_origin_request_policy.all_viewer_except_host: Read complete after 0s [id=b689b0a8-53d0-40ab-baf2-68738e2966ac]
+module.runtime.aws_ecr_repository.this["services"]: Refreshing state... [id=scholarchain-course/services]
+module.runtime.data.aws_cloudfront_cache_policy.disabled: Read complete after 0s [id=4135ea2d-6df8-44a3-9df3-4b5a84be39ad]
+module.neptune.aws_neptune_cluster_parameter_group.this: Refreshing state... [id=scholarchain-course-neptune-cluster]
+module.data_lake.data.aws_elb_service_account.this: Reading...
+module.data_lake.data.aws_elb_service_account.this: Read complete after 0s [id=127311923021]
+module.observability.aws_cloudwatch_log_group.ecs_events: Refreshing state... [id=/aws/events/scholarchain-course-ecs]
+module.embedding_worker.aws_sqs_queue.dlq: Refreshing state... [id=https://sqs.us-east-1.amazonaws.com/<ACCOUNT-ID>/scholarchain-course-embedding-jobs-dlq]
+module.embedding_worker.aws_cloudwatch_log_group.worker: Refreshing state... [id=/scholarchain-course/embedding-worker]
+module.workflow.aws_iam_role.emr_ec2: Refreshing state... [id=scholarchain-course-emr-ec2]
+module.batch_runner.aws_cloudwatch_log_group.sfn: Refreshing state... [id=/aws/vendedlogs/states/scholarchain-course-batch-task]
+module.neptune.aws_cloudwatch_log_group.audit: Refreshing state... [id=/aws/neptune/scholarchain-course-graph/audit]
+module.dynamodb.aws_dynamodb_table.this["component-membership"]: Refreshing state... [id=scholarchain-course-component-membership]
+module.dynamodb.aws_dynamodb_table.this["researcher-resolution"]: Refreshing state... [id=scholarchain-course-researcher-resolution]
+module.dynamodb.aws_dynamodb_table.this["community-membership"]: Refreshing state... [id=scholarchain-course-community-membership]
+module.dynamodb.aws_dynamodb_table.this["researcher-metrics"]: Refreshing state... [id=scholarchain-course-researcher-metrics]
+module.dynamodb.aws_dynamodb_table.this["work-topic-links"]: Refreshing state... [id=scholarchain-course-work-topic-links]
+module.dynamodb.aws_dynamodb_table.this["ArtifactRegistry"]: Refreshing state... [id=scholarchain-course-artifact-registry]
+module.dynamodb.aws_dynamodb_table.this["edge-support"]: Refreshing state... [id=scholarchain-course-edge-support]
+module.dynamodb.aws_dynamodb_table.this["EvidenceBundle"]: Refreshing state... [id=scholarchain-course-evidence-bundle]
+module.dynamodb.aws_dynamodb_table.this["QuerySession"]: Refreshing state... [id=scholarchain-course-query-session]
+module.dynamodb.aws_dynamodb_table.this["bridges"]: Refreshing state... [id=scholarchain-course-bridges]
+module.dynamodb.aws_dynamodb_table.this["coreness"]: Refreshing state... [id=scholarchain-course-coreness]
+module.dynamodb.aws_dynamodb_table.this["researcher-uncertainty"]: Refreshing state... [id=scholarchain-course-researcher-uncertainty]
+module.dynamodb.aws_dynamodb_table.this["EntityLinkCache"]: Refreshing state... [id=scholarchain-course-entity-link-cache]
+module.dynamodb.aws_dynamodb_table.this["affiliation-edges"]: Refreshing state... [id=scholarchain-course-affiliation-edges]
+module.dynamodb.aws_dynamodb_table.this["path-evidence"]: Refreshing state... [id=scholarchain-course-path-evidence]
+module.dynamodb.aws_dynamodb_table.this["IdempotencyKey"]: Refreshing state... [id=scholarchain-course-idempotency-key]
+module.dynamodb.aws_dynamodb_table.this["QueryJob"]: Refreshing state... [id=scholarchain-course-query-job]
+module.dynamodb.aws_dynamodb_table.this["RunLedger"]: Refreshing state... [id=scholarchain-course-run-ledger]
+module.runtime.aws_ecs_cluster_capacity_providers.this: Refreshing state... [id=scholarchain-course]
+module.foundation.aws_sns_topic_subscription.email["<EMAIL>"]: Refreshing state... [id=arn:aws:sns:us-east-1:<ACCOUNT-ID>:scholarchain-course-alerts:0b9d70ba-77f9-4823-b7c8-1bb923ebe0dc]
+module.runtime.aws_ecr_lifecycle_policy.this["batch"]: Refreshing state... [id=scholarchain-course/batch]
+module.runtime.aws_ecr_lifecycle_policy.this["services"]: Refreshing state... [id=scholarchain-course/services]
+module.workflow.aws_iam_instance_profile.emr_ec2: Refreshing state... [id=scholarchain-course-emr-ec2]
+module.embedding_worker.aws_sqs_queue.jobs: Refreshing state... [id=https://sqs.us-east-1.amazonaws.com/<ACCOUNT-ID>/scholarchain-course-embedding-jobs]
+module.network.aws_route_table.public: Refreshing state... [id=rtb-0de6ae77e7127e010]
+module.network.aws_default_security_group.this: Refreshing state... [id=sg-00499c3617303c314]
+module.network.aws_route_table.private: Refreshing state... [id=rtb-0f07f249651d7cdd6]
+module.network.aws_internet_gateway.this: Refreshing state... [id=igw-0b9fc731c10f32ba8]
+module.network.aws_security_group.this["emr_primary"]: Refreshing state... [id=sg-0e1b77b74ffa266e0]
+module.network.aws_subnet.public[1]: Refreshing state... [id=subnet-014cfaf38073c066d]
+module.network.aws_subnet.public[0]: Refreshing state... [id=subnet-02d1e4efd84d4bc7d]
+module.network.aws_security_group.this["embedding_worker"]: Refreshing state... [id=sg-02b4386a1b06aae04]
+module.network.aws_security_group.this["service"]: Refreshing state... [id=sg-048548d1d6be43adf]
+module.network.aws_security_group.this["neptune"]: Refreshing state... [id=sg-064de61447677ee66]
+module.network.aws_security_group.this["alb"]: Refreshing state... [id=sg-0396bb0847c9a245f]
+module.network.aws_security_group.this["emr_core"]: Refreshing state... [id=sg-0925be305a809cd1e]
+module.network.aws_security_group.this["emr_service_access"]: Refreshing state... [id=sg-0d8950a1dd7136c29]
+module.network.aws_security_group.this["batch_neptune"]: Refreshing state... [id=sg-0870a7cfb79d05bb0]
+module.network.aws_security_group.this["batch_internet"]: Refreshing state... [id=sg-0dec13c25740d642b]
+module.network.aws_subnet.private[0]: Refreshing state... [id=subnet-0d34fd1833b21218e]
+module.network.aws_subnet.private[1]: Refreshing state... [id=subnet-086fd52ee1b467247]
+module.neptune.aws_iam_role.loader: Refreshing state... [id=scholarchain-course-neptune-bulk-loader]
+module.runtime.data.aws_iam_policy_document.ecs_tasks_trust: Reading...
+module.runtime.data.aws_iam_policy_document.ecs_tasks_trust: Read complete after 0s [id=3631344351]
+module.embedding_worker.aws_iam_role.submitter: Refreshing state... [id=scholarchain-course-embedding-job-submitter]
+module.identity.data.aws_iam_policy_document.deployer_trust: Reading...
+module.identity.data.aws_iam_policy_document.deployer_trust: Read complete after 0s [id=3536162092]
+module.workflow.aws_iam_role.emr_service: Refreshing state... [id=scholarchain-course-emr-service]
+module.foundation.data.aws_iam_policy_document.alerts: Reading...
+module.foundation.data.aws_iam_policy_document.alerts: Read complete after 0s [id=1094040252]
+module.workflow.aws_iam_role.sfn: Refreshing state... [id=scholarchain-course-pipeline-sfn]
+module.foundation.aws_iam_role.readonly: Refreshing state... [id=ScholarChainReadOnly]
+module.embedding_worker.aws_sqs_queue_redrive_allow_policy.dlq: Refreshing state... [id=https://sqs.us-east-1.amazonaws.com/<ACCOUNT-ID>/scholarchain-course-embedding-jobs-dlq]
+module.network.aws_vpc_endpoint.s3: Refreshing state... [id=vpce-0ca46c897e570ca3d]
+module.network.aws_vpc_endpoint.dynamodb: Refreshing state... [id=vpce-02f351e2f203859fb]
+module.network.aws_route.public_internet: Refreshing state... [id=r-rtb-0de6ae77e7127e0101080289494]
+module.embedding_worker.aws_cloudwatch_metric_alarm.dlq: Refreshing state... [id=scholarchain-course-embedding-dlq-not-empty]
+module.runtime.aws_lb_target_group.services: Refreshing state... [id=arn:aws:elasticloadbalancing:us-east-1:<ACCOUNT-ID>:targetgroup/scholarchain-course-svc/bda649d785e9174f]
+module.vectors.aws_s3vectors_vector_bucket.this: Refreshing state...
+module.batch_runner.aws_iam_role.sfn: Refreshing state... [id=scholarchain-course-batch-task-sfn]
+module.runtime.aws_iam_role.execution: Refreshing state... [id=scholarchain-course-ecs-execution]
+module.runtime.aws_iam_role.task["embedding"]: Refreshing state... [id=scholarchain-course-embedding-task]
+module.runtime.aws_iam_role.task["runtime"]: Refreshing state... [id=scholarchain-course-runtime-task]
+module.runtime.aws_iam_role.task["loader"]: Refreshing state... [id=scholarchain-course-loader-task]
+module.runtime.aws_iam_role.task["entity-resolution"]: Refreshing state... [id=scholarchain-course-entity-resolution-task]
+module.embedding_worker.aws_iam_role.worker: Refreshing state... [id=scholarchain-course-embedding-worker-task]
+module.embedding_worker.aws_iam_role.execution: Refreshing state... [id=scholarchain-course-embedding-worker-execution]
+module.identity.aws_iam_role.deployer: Refreshing state... [id=scholarchain-course-deployer]
+module.network.aws_route_table_association.public[0]: Refreshing state... [id=rtbassoc-0faafa21acb34c4ed]
+module.network.aws_route_table_association.public[1]: Refreshing state... [id=rtbassoc-00086c2201331adcc]
+module.foundation.aws_sns_topic_policy.alerts: Refreshing state... [id=arn:aws:sns:us-east-1:<ACCOUNT-ID>:scholarchain-course-alerts]
+module.network.aws_route_table_association.private[1]: Refreshing state... [id=rtbassoc-02cee19fae3577e44]
+module.network.aws_route_table_association.private[0]: Refreshing state... [id=rtbassoc-071ae77625b5e5c5d]
+module.data_lake.aws_s3_bucket.this["rag"]: Refreshing state... [id=scholarchain-course-dd22322b-rag]
+module.data_lake.aws_s3_bucket.this["raw"]: Refreshing state... [id=scholarchain-course-dd22322b-raw]
+module.data_lake.aws_s3_bucket.this["artifact"]: Refreshing state... [id=scholarchain-course-dd22322b-artifact]
+module.data_lake.aws_s3_bucket.this["logs"]: Refreshing state... [id=scholarchain-course-dd22322b-logs]
+module.data_lake.aws_s3_bucket.this["graph"]: Refreshing state... [id=scholarchain-course-dd22322b-graph]
+module.data_lake.aws_s3_bucket.this["reports"]: Refreshing state... [id=scholarchain-course-dd22322b-reports]
+module.data_lake.aws_s3_bucket.this["curated"]: Refreshing state... [id=scholarchain-course-dd22322b-curated]
+module.foundation.aws_iam_role_policy_attachment.readonly: Refreshing state... [id=ScholarChainReadOnly/arn:aws:iam::aws:policy/ReadOnlyAccess]
+module.observability.aws_cloudwatch_event_rule.ecs: Refreshing state... [id=scholarchain-course-ecs-events]
+module.embedding_worker.aws_iam_role_policy.submitter: Refreshing state... [id=scholarchain-course-embedding-job-submitter:send-embedding-jobs]
+module.workflow.aws_iam_role_policy.emr_service_pass: Refreshing state... [id=scholarchain-course-emr-service:pass-scholarchain-instance-role]
+module.workflow.aws_iam_role_policy_attachment.emr_service: Refreshing state... [id=scholarchain-course-emr-service/arn:aws:iam::aws:policy/service-role/AmazonEMRServicePolicy_v2]
+module.workflow.aws_iam_role_policy.sfn: Refreshing state... [id=scholarchain-course-pipeline-sfn:bounded-emr-pipeline]
+module.runtime.aws_iam_role_policy.execution: Refreshing state... [id=scholarchain-course-ecs-execution:pull-images-write-logs]
+module.foundation.aws_budgets_budget.monthly["cost-before-credits"]: Refreshing state... [id=<ACCOUNT-ID>:scholarchain-course-cost-before-credits]
+module.foundation.aws_budgets_budget.monthly["charges-after-credits"]: Refreshing state... [id=<ACCOUNT-ID>:scholarchain-course-charges-after-credits]
+module.network.aws_vpc_security_group_ingress_rule.service_access_from_primary: Refreshing state... [id=sgr-08a99286123128bb6]
+module.network.aws_vpc_security_group_egress_rule.alb_to_probe: Refreshing state... [id=sgr-0fb245c2337e89982]
+module.network.aws_vpc_security_group_ingress_rule.alb_from_cloudfront: Refreshing state... [id=sgr-074f72f1af110251d]
+module.network.aws_vpc_security_group_egress_rule.emr_intra["primary_to_core"]: Refreshing state... [id=sgr-071edb4e9cc8633ae]
+module.network.aws_vpc_security_group_egress_rule.emr_intra["primary_to_primary"]: Refreshing state... [id=sgr-0ea6261486b9da8ba]
+module.network.aws_vpc_security_group_egress_rule.emr_intra["core_to_primary"]: Refreshing state... [id=sgr-010b6f41c2f4d749d]
+module.network.aws_vpc_security_group_egress_rule.emr_intra["core_to_core"]: Refreshing state... [id=sgr-0666b6bb4506c4573]
+module.network.aws_vpc_security_group_egress_rule.emr_to_service_access["primary_443"]: Refreshing state... [id=sgr-0997c710cfa9b6012]
+module.network.aws_vpc_security_group_egress_rule.emr_to_service_access["primary_9443"]: Refreshing state... [id=sgr-062743516847f5c41]
+module.network.aws_vpc_security_group_egress_rule.emr_to_service_access["core_9443"]: Refreshing state... [id=sgr-0a6fc8a7818af32c8]
+module.network.aws_vpc_security_group_egress_rule.emr_to_service_access["core_443"]: Refreshing state... [id=sgr-0efa7a7f2c97d2915]
+module.network.aws_vpc_security_group_ingress_rule.service_from_alb: Refreshing state... [id=sgr-03f9c6d9c4dce1c43]
+module.network.aws_vpc_security_group_egress_rule.to_neptune["batch_neptune"]: Refreshing state... [id=sgr-098f881adb780a663]
+module.network.aws_vpc_security_group_egress_rule.to_neptune["service"]: Refreshing state... [id=sgr-09f57af3f61b36cf4]
+module.network.aws_vpc_security_group_ingress_rule.emr_from_service_access["emr_core"]: Refreshing state... [id=sgr-0d3876384d032855e]
+module.network.aws_vpc_security_group_ingress_rule.emr_from_service_access["emr_primary"]: Refreshing state... [id=sgr-0f177528c9d73b327]
+module.network.aws_vpc_security_group_egress_rule.alb_to_service: Refreshing state... [id=sgr-03b12d5c2d96a2fce]
+module.network.aws_vpc_security_group_egress_rule.https_out["embedding_worker"]: Refreshing state... [id=sgr-034366d8ad7cdf947]
+module.network.aws_vpc_security_group_egress_rule.https_out["service"]: Refreshing state... [id=sgr-035c0da7420dcf80f]
+module.network.aws_vpc_security_group_egress_rule.https_out["batch_internet"]: Refreshing state... [id=sgr-00c7eeaf3bd85715e]
+module.network.aws_vpc_security_group_egress_rule.https_out["batch_neptune"]: Refreshing state... [id=sgr-0ff8f192546662181]
+module.network.aws_vpc_security_group_ingress_rule.service_probe_from_alb: Refreshing state... [id=sgr-0ac4449a3018d65fa]
+module.network.aws_vpc_security_group_ingress_rule.neptune_from["service"]: Refreshing state... [id=sgr-06a5fcd05c437aed9]
+module.network.aws_vpc_security_group_ingress_rule.neptune_from["batch_neptune"]: Refreshing state... [id=sgr-0b0b66ff054ccdca6]
+module.network.aws_vpc_security_group_ingress_rule.emr_intra["core_from_core"]: Refreshing state... [id=sgr-0c75e23fb32cc09fc]
+module.network.aws_vpc_security_group_ingress_rule.emr_intra["primary_from_primary"]: Refreshing state... [id=sgr-01b009d638ff0e869]
+module.network.aws_vpc_security_group_ingress_rule.emr_intra["primary_from_core"]: Refreshing state... [id=sgr-07e9327472ae6d2b5]
+module.network.aws_vpc_security_group_ingress_rule.emr_intra["core_from_primary"]: Refreshing state... [id=sgr-086907ef21c7b15cd]
+module.network.aws_vpc_security_group_egress_rule.service_access_to_nodes["emr_core"]: Refreshing state... [id=sgr-0324fe93980dfe07a]
+module.network.aws_vpc_security_group_egress_rule.service_access_to_nodes["emr_primary"]: Refreshing state... [id=sgr-0174df75397310c05]
+module.embedding_worker.aws_sqs_queue_policy.jobs: Refreshing state... [id=https://sqs.us-east-1.amazonaws.com/<ACCOUNT-ID>/scholarchain-course-embedding-jobs]
+module.embedding_worker.aws_sqs_queue_policy.dlq: Refreshing state... [id=https://sqs.us-east-1.amazonaws.com/<ACCOUNT-ID>/scholarchain-course-embedding-jobs-dlq]
+module.embedding_worker.aws_iam_role_policy.execution: Refreshing state... [id=scholarchain-course-embedding-worker-execution:pull-image-write-logs]
+module.observability.aws_cloudwatch_log_resource_policy.ecs_events: Refreshing state... [id=scholarchain-course-ecs-events]
+module.observability.aws_cloudwatch_event_target.ecs_logs: Refreshing state... [id=scholarchain-course-ecs-events-terraform-yoUuapp2okA2RZsu5YSAcOZGhb]
+module.network.aws_vpc_security_group_egress_rule.neptune_to_s3: Refreshing state... [id=sgr-07d8e9eb8ee4b3316]
+module.network.aws_vpc_security_group_egress_rule.emr_to_s3["emr_core"]: Refreshing state... [id=sgr-0ca2667ee3a67b49d]
+module.network.aws_vpc_security_group_egress_rule.emr_to_s3["emr_primary"]: Refreshing state... [id=sgr-091b44893ffed6dfb]
+module.neptune.aws_neptune_subnet_group.this: Refreshing state... [id=scholarchain-course-neptune]
+module.data_lake.aws_s3_bucket_ownership_controls.this["curated"]: Refreshing state... [id=scholarchain-course-dd22322b-curated]
+module.data_lake.aws_s3_bucket_ownership_controls.this["artifact"]: Refreshing state... [id=scholarchain-course-dd22322b-artifact]
+module.data_lake.data.aws_iam_policy_document.logs: Reading...
+module.data_lake.data.aws_iam_policy_document.logs: Read complete after 0s [id=3062502947]
+module.data_lake.aws_s3_bucket_ownership_controls.this["rag"]: Refreshing state... [id=scholarchain-course-dd22322b-rag]
+module.data_lake.aws_s3_bucket_ownership_controls.this["logs"]: Refreshing state... [id=scholarchain-course-dd22322b-logs]
+module.data_lake.aws_s3_bucket_ownership_controls.this["raw"]: Refreshing state... [id=scholarchain-course-dd22322b-raw]
+module.data_lake.aws_s3_bucket_ownership_controls.this["graph"]: Refreshing state... [id=scholarchain-course-dd22322b-graph]
+module.data_lake.aws_s3_bucket_ownership_controls.this["reports"]: Refreshing state... [id=scholarchain-course-dd22322b-reports]
+module.data_lake.aws_s3_bucket_server_side_encryption_configuration.this["artifact"]: Refreshing state... [id=scholarchain-course-dd22322b-artifact]
+module.data_lake.aws_s3_bucket_server_side_encryption_configuration.this["logs"]: Refreshing state... [id=scholarchain-course-dd22322b-logs]
+module.data_lake.aws_s3_bucket_server_side_encryption_configuration.this["graph"]: Refreshing state... [id=scholarchain-course-dd22322b-graph]
+module.data_lake.aws_s3_bucket_server_side_encryption_configuration.this["rag"]: Refreshing state... [id=scholarchain-course-dd22322b-rag]
+module.data_lake.aws_s3_bucket_server_side_encryption_configuration.this["reports"]: Refreshing state... [id=scholarchain-course-dd22322b-reports]
+module.data_lake.aws_s3_bucket_server_side_encryption_configuration.this["curated"]: Refreshing state... [id=scholarchain-course-dd22322b-curated]
+module.data_lake.aws_s3_bucket_server_side_encryption_configuration.this["raw"]: Refreshing state... [id=scholarchain-course-dd22322b-raw]
+module.data_lake.aws_s3_bucket_public_access_block.this["raw"]: Refreshing state... [id=scholarchain-course-dd22322b-raw]
+module.data_lake.aws_s3_bucket_public_access_block.this["reports"]: Refreshing state... [id=scholarchain-course-dd22322b-reports]
+module.data_lake.aws_s3_bucket_public_access_block.this["graph"]: Refreshing state... [id=scholarchain-course-dd22322b-graph]
+module.data_lake.aws_s3_bucket_public_access_block.this["rag"]: Refreshing state... [id=scholarchain-course-dd22322b-rag]
+module.data_lake.aws_s3_bucket_public_access_block.this["logs"]: Refreshing state... [id=scholarchain-course-dd22322b-logs]
+module.data_lake.aws_s3_bucket_public_access_block.this["artifact"]: Refreshing state... [id=scholarchain-course-dd22322b-artifact]
+module.data_lake.aws_s3_bucket_public_access_block.this["curated"]: Refreshing state... [id=scholarchain-course-dd22322b-curated]
+module.data_lake.aws_s3_bucket_versioning.this["logs"]: Refreshing state... [id=scholarchain-course-dd22322b-logs]
+module.data_lake.aws_s3_bucket_versioning.this["artifact"]: Refreshing state... [id=scholarchain-course-dd22322b-artifact]
+module.data_lake.aws_s3_bucket_versioning.this["rag"]: Refreshing state... [id=scholarchain-course-dd22322b-rag]
+module.data_lake.aws_s3_bucket_versioning.this["raw"]: Refreshing state... [id=scholarchain-course-dd22322b-raw]
+module.data_lake.aws_s3_bucket_versioning.this["reports"]: Refreshing state... [id=scholarchain-course-dd22322b-reports]
+module.data_lake.aws_s3_bucket_versioning.this["curated"]: Refreshing state... [id=scholarchain-course-dd22322b-curated]
+module.data_lake.aws_s3_bucket_versioning.this["graph"]: Refreshing state... [id=scholarchain-course-dd22322b-graph]
+module.data_lake.data.aws_iam_policy_document.tls["curated"]: Reading...
+module.data_lake.data.aws_iam_policy_document.tls["curated"]: Read complete after 0s [id=787162204]
+module.data_lake.data.aws_iam_policy_document.tls["graph"]: Reading...
+module.data_lake.data.aws_iam_policy_document.tls["graph"]: Read complete after 0s [id=2842748581]
+module.data_lake.data.aws_iam_policy_document.tls["rag"]: Reading...
+module.data_lake.data.aws_iam_policy_document.tls["rag"]: Read complete after 0s [id=1396325490]
+module.data_lake.data.aws_iam_policy_document.tls["raw"]: Reading...
+module.data_lake.data.aws_iam_policy_document.tls["raw"]: Read complete after 0s [id=4093706722]
+module.data_lake.data.aws_iam_policy_document.tls["reports"]: Reading...
+module.data_lake.data.aws_iam_policy_document.tls["reports"]: Read complete after 0s [id=2841354818]
+module.data_lake.data.aws_iam_policy_document.tls["artifact"]: Reading...
+module.data_lake.data.aws_iam_policy_document.tls["artifact"]: Read complete after 0s [id=3037182306]
+module.data_lake.aws_s3_bucket_policy.logs: Refreshing state... [id=scholarchain-course-dd22322b-logs]
+module.data_lake.aws_s3_bucket_policy.tls["curated"]: Refreshing state... [id=scholarchain-course-dd22322b-curated]
+module.data_lake.aws_s3_bucket_policy.tls["raw"]: Refreshing state... [id=scholarchain-course-dd22322b-raw]
+module.data_lake.aws_s3_bucket_policy.tls["reports"]: Refreshing state... [id=scholarchain-course-dd22322b-reports]
+module.data_lake.aws_s3_bucket_policy.tls["artifact"]: Refreshing state... [id=scholarchain-course-dd22322b-artifact]
+module.data_lake.aws_s3_bucket_policy.tls["graph"]: Refreshing state... [id=scholarchain-course-dd22322b-graph]
+module.data_lake.aws_s3_bucket_policy.tls["rag"]: Refreshing state... [id=scholarchain-course-dd22322b-rag]
+module.neptune.aws_iam_role_policy.loader: Refreshing state... [id=scholarchain-course-neptune-bulk-loader:read-neptune-staging]
+module.data_lake.aws_s3_bucket_logging.this["curated"]: Refreshing state... [id=scholarchain-course-dd22322b-curated]
+module.data_lake.aws_s3_bucket_logging.this["raw"]: Refreshing state... [id=scholarchain-course-dd22322b-raw]
+module.data_lake.aws_s3_bucket_logging.this["reports"]: Refreshing state... [id=scholarchain-course-dd22322b-reports]
+module.data_lake.aws_s3_bucket_logging.this["artifact"]: Refreshing state... [id=scholarchain-course-dd22322b-artifact]
+module.data_lake.aws_s3_bucket_logging.this["rag"]: Refreshing state... [id=scholarchain-course-dd22322b-rag]
+module.data_lake.aws_s3_bucket_logging.this["graph"]: Refreshing state... [id=scholarchain-course-dd22322b-graph]
+module.neptune.aws_neptune_cluster.this: Refreshing state... [id=scholarchain-course-graph]
+module.runtime.aws_lb.this: Refreshing state... [id=arn:aws:elasticloadbalancing:us-east-1:<ACCOUNT-ID>:loadbalancer/app/scholarchain-course-alb/23c6bd14b5f3d866]
+module.network.aws_flow_log.this: Refreshing state... [id=fl-0cbeebbf39dc052d1]
+module.workflow.aws_iam_role_policy.emr_ec2: Refreshing state... [id=scholarchain-course-emr-ec2:bounded-pipeline-data]
+module.workflow.aws_sfn_state_machine.pipeline: Refreshing state... [id=arn:aws:states:us-east-1:<ACCOUNT-ID>:stateMachine:scholarchain-course-bounded-pipeline]
+module.neptune.aws_neptune_cluster_instance.writer: Refreshing state... [id=scholarchain-course-graph-1]
+module.runtime.aws_lb_listener.http: Refreshing state... [id=arn:aws:elasticloadbalancing:us-east-1:<ACCOUNT-ID>:listener/app/scholarchain-course-alb/23c6bd14b5f3d866/cbd98735863b480f]
+module.runtime.aws_cloudfront_vpc_origin.alb[0]: Refreshing state... [id=vo_DTuVENAPQybG5c3fkZLWa9]
+module.observability.aws_cloudwatch_dashboard.data: Refreshing state... [id=scholarchain-course-data]
+module.data_lake.aws_s3_bucket_lifecycle_configuration.this["rag"]: Refreshing state... [id=scholarchain-course-dd22322b-rag]
+module.data_lake.aws_s3_bucket_lifecycle_configuration.this["curated"]: Refreshing state... [id=scholarchain-course-dd22322b-curated]
+module.data_lake.aws_s3_bucket_lifecycle_configuration.this["graph"]: Refreshing state... [id=scholarchain-course-dd22322b-graph]
+module.data_lake.aws_s3_bucket_lifecycle_configuration.this["logs"]: Refreshing state... [id=scholarchain-course-dd22322b-logs]
+module.data_lake.aws_s3_bucket_lifecycle_configuration.this["raw"]: Refreshing state... [id=scholarchain-course-dd22322b-raw]
+module.data_lake.aws_s3_bucket_lifecycle_configuration.this["artifact"]: Refreshing state... [id=scholarchain-course-dd22322b-artifact]
+module.data_lake.aws_s3_bucket_lifecycle_configuration.this["reports"]: Refreshing state... [id=scholarchain-course-dd22322b-reports]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+-/+ destroy and then create replacement
+
+Terraform planned the following actions, but then encountered a problem:
+
+  # module.neptune.aws_neptune_cluster_instance.writer is tainted, so must be replaced
+-/+ resource "aws_neptune_cluster_instance" "writer" {
+      ~ address                      = "scholarchain-course-graph-1.cgpsgy0ew6hs.us-east-1.neptune.amazonaws.com" -> (known after apply)
+      ~ arn                          = "arn:aws:rds:us-east-1:<ACCOUNT-ID>:db:scholarchain-course-graph-1" -> (known after apply)
+      ~ availability_zone            = "us-east-1b" -> (known after apply)
+      ~ dbi_resource_id              = "db-QCVF6ODF3YJLCSII3COGAHBLAE" -> (known after apply)
+      ~ endpoint                     = "scholarchain-course-graph-1.cgpsgy0ew6hs.us-east-1.neptune.amazonaws.com:8182" -> (known after apply)
+      ~ engine_version               = "1.4.8.1" -> (known after apply)
+      ~ id                           = "scholarchain-course-graph-1" -> (known after apply)
+      + identifier_prefix            = (known after apply)
+      ~ kms_key_arn                  = "arn:aws:kms:us-east-1:<ACCOUNT-ID>:key/1a1d6baa-b467-4b47-8ed0-fe03871740fb" -> (known after apply)
+      ~ neptune_subnet_group_name    = "scholarchain-course-neptune" -> (known after apply)
+      ~ preferred_backup_window      = "07:00-07:30" -> (known after apply)
+      ~ preferred_maintenance_window = "sun:08:05-sun:08:35" -> (known after apply)
+      ~ storage_encrypted            = true -> (known after apply)
+      ~ storage_type                 = "standard" -> (known after apply)
+      - tags                         = {} -> null
+      ~ writer                       = true -> (known after apply)
+        # (12 unchanged attributes hidden)
+    }
+
+  # module.runtime.aws_cloudfront_distribution.this will be created
+  + resource "aws_cloudfront_distribution" "this" {
+      + arn                             = (known after apply)
+      + caller_reference                = (known after apply)
+      + comment                         = "scholarchain-course API"
+      + continuous_deployment_policy_id = (known after apply)
+      + domain_name                     = (known after apply)
+      + enabled                         = true
+      + etag                            = (known after apply)
+      + hosted_zone_id                  = (known after apply)
+      + http_version                    = "http2"
+      + id                              = (known after apply)
+      + in_progress_validation_batches  = (known after apply)
+      + is_ipv6_enabled                 = true
+      + last_modified_time              = (known after apply)
+      + logging_v1_enabled              = (known after apply)
+      + price_class                     = "PriceClass_100"
+      + retain_on_delete                = false
+      + staging                         = false
+      + status                          = (known after apply)
+      + tags_all                        = {
+          + "Course"      = "CS441"
+          + "Environment" = "course"
+          + "ExpiresOn"   = "2026-12-30"
+          + "ManagedBy"   = "terraform"
+          + "Owner"       = "scholarchain-team"
+          + "Project"     = "ScholarChain"
+        }
+      + trusted_key_groups              = (known after apply)
+      + trusted_signers                 = (known after apply)
+      + wait_for_deployment             = true
+
+      + default_cache_behavior {
+          + allowed_methods          = [
+              + "DELETE",
+              + "GET",
+              + "HEAD",
+              + "OPTIONS",
+              + "PATCH",
+              + "POST",
+              + "PUT",
+            ]
+          + cache_policy_id          = "4135ea2d-6df8-44a3-9df3-4b5a84be39ad"
+          + cached_methods           = [
+              + "GET",
+              + "HEAD",
+            ]
+          + compress                 = true
+          + default_ttl              = (known after apply)
+          + max_ttl                  = (known after apply)
+          + min_ttl                  = 0
+          + origin_request_policy_id = "b689b0a8-53d0-40ab-baf2-68738e2966ac"
+          + target_origin_id         = "alb"
+          + trusted_key_groups       = (known after apply)
+          + trusted_signers          = (known after apply)
+          + viewer_protocol_policy   = "redirect-to-https"
+
+          + grpc_config (known after apply)
+        }
+
+      + origin {
+          + connection_attempts         = 3
+          + connection_timeout          = 10
+          + domain_name                 = "internal-scholarchain-course-alb-1950230554.us-east-1.elb.amazonaws.com"
+          + origin_id                   = "alb"
+          + response_completion_timeout = (known after apply)
+            # (2 unchanged attributes hidden)
+
+          + vpc_origin_config {
+              + origin_keepalive_timeout = 5
+              + origin_read_timeout      = 30
+              + vpc_origin_id            = (known after apply)
+                # (1 unchanged attribute hidden)
+            }
+        }
+
+      + restrictions {
+          + geo_restriction {
+              + locations        = (known after apply)
+              + restriction_type = "none"
+            }
+        }
+
+      + viewer_certificate {
+          + cloudfront_default_certificate = true
+          + minimum_protocol_version       = "TLSv1"
+        }
+    }
+
+  # module.runtime.aws_cloudfront_vpc_origin.alb[0] is tainted, so must be replaced
+-/+ resource "aws_cloudfront_vpc_origin" "alb" {
+      ~ arn      = "arn:aws:cloudfront::<ACCOUNT-ID>:vpcorigin/vo_DTuVENAPQybG5c3fkZLWa9" -> (known after apply)
+      ~ etag     = "ETVPDKIKX0DER" -> (known after apply)
+      ~ id       = "vo_DTuVENAPQybG5c3fkZLWa9" -> (known after apply)
+        # (1 unchanged attribute hidden)
+
+        # (1 unchanged block hidden)
+    }
+
+Plan: 3 to add, 0 to change, 2 to destroy.
+
+Changes to Outputs:
+  + cloudfront_url                   = (known after apply)
+  ~ image_tag                        = "3b59a0c627408e842a82d15f1ffbf887f40f43c9" -> "8758b710e2a1141961f9db9b393c5178749a16de"
+
+Error: listing tags for S3 Vectors Vector Bucket (arn:aws:s3vectors:us-east-1:<ACCOUNT-ID>:bucket/scholarchain-course-dd22322b-vectors)
+
+  with module.vectors.aws_s3vectors_vector_bucket.this,
+  on ../../modules/vectors/main.tf line 31, in resource "aws_s3vectors_vector_bucket" "this":
+  31: resource "aws_s3vectors_vector_bucket" "this" {
+
+operation error S3Vectors: ListTagsForResource, https response error
+StatusCode: 403, RequestID: , AccessDeniedException: User:
+arn:aws:sts::<ACCOUNT-ID>:assumed-role/ScholarChainReadOnly/botocore-session-1795063389
+is not authorized to perform: s3vectors:ListTagsForResource on resource:
+arn:aws:s3vectors:us-east-1:<ACCOUNT-ID>:bucket/scholarchain-course-dd22322b-vectors
+because no identity-based policy allows the s3vectors:ListTagsForResource
+action

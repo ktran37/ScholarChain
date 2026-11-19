@@ -1,0 +1,10 @@
+HTTP/1.1 401 Unauthorized
+X-trace-id: trace-40fa29d3d9edbd9e1fba6ec288655167
+Www-authenticate: Bearer <redacted>"scholarchain"
+Date: Tue, 17 Nov 2026 15:57:03 GMT
+Content-type: application/json; charset=utf-8
+X-request-id: req-d3131c4f4c28a8751340f623a4929e29
+Content-length: 192
+X-content-type-options: nosniff
+Cache-control: no-store
+

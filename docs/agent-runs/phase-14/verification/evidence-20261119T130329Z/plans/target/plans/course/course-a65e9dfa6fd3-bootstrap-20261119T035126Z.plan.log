@@ -1,0 +1,168 @@
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # module.runtime.aws_ecr_lifecycle_policy.this["batch"] will be created
+  + resource "aws_ecr_lifecycle_policy" "this" {
+      + id          = (known after apply)
+      + policy      = jsonencode(
+            {
+              + rules = [
+                  + {
+                      + action       = {
+                          + type = "expire"
+                        }
+                      + description  = "Expire untagged images after 1 day"
+                      + rulePriority = 1
+                      + selection    = {
+                          + countNumber = 1
+                          + countType   = "sinceImagePushed"
+                          + countUnit   = "days"
+                          + tagStatus   = "untagged"
+                        }
+                    },
+                  + {
+                      + action       = {
+                          + type = "expire"
+                        }
+                      + description  = "Keep the 5 most recent images (rollback targets)"
+                      + rulePriority = 2
+                      + selection    = {
+                          + countNumber = 5
+                          + countType   = "imageCountMoreThan"
+                          + tagStatus   = "any"
+                        }
+                    },
+                ]
+            }
+        )
+      + region      = "us-east-1"
+      + registry_id = (known after apply)
+      + repository  = "scholarchain-course/batch"
+    }
+
+  # module.runtime.aws_ecr_lifecycle_policy.this["services"] will be created
+  + resource "aws_ecr_lifecycle_policy" "this" {
+      + id          = (known after apply)
+      + policy      = jsonencode(
+            {
+              + rules = [
+                  + {
+                      + action       = {
+                          + type = "expire"
+                        }
+                      + description  = "Expire untagged images after 1 day"
+                      + rulePriority = 1
+                      + selection    = {
+                          + countNumber = 1
+                          + countType   = "sinceImagePushed"
+                          + countUnit   = "days"
+                          + tagStatus   = "untagged"
+                        }
+                    },
+                  + {
+                      + action       = {
+                          + type = "expire"
+                        }
+                      + description  = "Keep the 5 most recent images (rollback targets)"
+                      + rulePriority = 2
+                      + selection    = {
+                          + countNumber = 5
+                          + countType   = "imageCountMoreThan"
+                          + tagStatus   = "any"
+                        }
+                    },
+                ]
+            }
+        )
+      + region      = "us-east-1"
+      + registry_id = (known after apply)
+      + repository  = "scholarchain-course/services"
+    }
+
+  # module.runtime.aws_ecr_repository.this["batch"] will be created
+  + resource "aws_ecr_repository" "this" {
+      + arn                  = (known after apply)
+      + force_delete         = true
+      + id                   = (known after apply)
+      + image_tag_mutability = "IMMUTABLE"
+      + name                 = "scholarchain-course/batch"
+      + region               = "us-east-1"
+      + registry_id          = (known after apply)
+      + repository_url       = (known after apply)
+      + tags_all             = {
+          + "Course"      = "CS441"
+          + "Environment" = "course"
+          + "ExpiresOn"   = "2026-12-30"
+          + "ManagedBy"   = "terraform"
+          + "Owner"       = "scholarchain-team"
+          + "Project"     = "ScholarChain"
+        }
+
+      + encryption_configuration {
+          + encryption_type = "AES256"
+          + kms_key         = (known after apply)
+        }
+
+      + image_scanning_configuration {
+          + scan_on_push = true
+        }
+    }
+
+  # module.runtime.aws_ecr_repository.this["services"] will be created
+  + resource "aws_ecr_repository" "this" {
+      + arn                  = (known after apply)
+      + force_delete         = true
+      + id                   = (known after apply)
+      + image_tag_mutability = "IMMUTABLE"
+      + name                 = "scholarchain-course/services"
+      + region               = "us-east-1"
+      + registry_id          = (known after apply)
+      + repository_url       = (known after apply)
+      + tags_all             = {
+          + "Course"      = "CS441"
+          + "Environment" = "course"
+          + "ExpiresOn"   = "2026-12-30"
+          + "ManagedBy"   = "terraform"
+          + "Owner"       = "scholarchain-team"
+          + "Project"     = "ScholarChain"
+        }
+
+      + encryption_configuration {
+          + encryption_type = "AES256"
+          + kms_key         = (known after apply)
+        }
+
+      + image_scanning_configuration {
+          + scan_on_push = true
+        }
+    }
+
+Plan: 4 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + ecr_repository_urls = {
+      + batch    = (known after apply)
+      + services = (known after apply)
+    }
+
+Warning: Resource targeting is in effect
+
+You are creating a plan with the -target option, which means that the result
+of this plan may not represent all of the changes requested by the current
+configuration.
+
+The -target option is not for routine use, and is provided only for
+exceptional situations such as recovering from errors or mistakes, or when
+Terraform specifically suggests to use it as part of an error message.
+
+─────────────────────────────────────────────────────────────────────────────
+
+Saved the plan to:
+/Users/ktran/Downloads/cs441/ScholarChain/target/plans/course/course-a65e9dfa6fd3-bootstrap-20261119T035126Z.tfplan
+
+To perform exactly these actions, run the following command to apply:
+    terraform apply "/Users/ktran/Downloads/cs441/ScholarChain/target/plans/course/course-a65e9dfa6fd3-bootstrap-20261119T035126Z.tfplan"

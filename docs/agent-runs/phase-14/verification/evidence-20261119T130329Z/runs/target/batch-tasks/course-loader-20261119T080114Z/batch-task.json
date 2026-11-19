@@ -1,0 +1,28 @@
+{
+  "environment": "course",
+  "family": "loader",
+  "taskDefinition": "arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-loader:3",
+  "command": [
+    "loader",
+    "--snapshot",
+    "snapshot-2026-11-05",
+    "--run-id",
+    "run-9e35908d2405e70f02d7e11b7fb56137",
+    "--max-seconds",
+    "1680"
+  ],
+  "commandSha256": "73d67629e3f0d2a3c82930308966a3ebea9ef6750299ffaf290ae1b9f37142d3",
+  "executionArn": "arn:aws:states:us-east-1:<ACCOUNT-ID>:execution:scholarchain-course-batch-task:loader-a6-729332e4a857b34bd51e309dc00a4fd4fe51fe77",
+  "status": "SUCCEEDED",
+  "maxSeconds": 1800,
+  "output": {
+    "taskArn": "arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task/scholarchain-course/7df612f0df084dc8b40a8fdb36139837",
+    "exitCode": 0,
+    "stoppedReason": "Essential container in task exited",
+    "family": "loader"
+  },
+  "error": null,
+  "cause": null,
+  "approvalRecord": "docs/agent-runs/phase-14/human-gate-batch-loader-a6.md",
+  "finishedAt": "2026-11-19T08:03:20Z"
+}

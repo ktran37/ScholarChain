@@ -1,0 +1,73 @@
+ok - dry run: record committed after the plan (HEAD = source + record commit) is accepted; full plan shown; no AWS call, no apply
+ok - terraform init uses -lockfile=readonly (P12-R1-13)
+ok - bootstrap plan (ECR repositories only): applied without an image, a revision check or a smoke test
+ok - --push-image with the bootstrap plan: refused (--push-image goes with the full plan)
+ok - full plan before the bootstrap apply: refused (apply the bootstrap plan first (plan.sh --bootstrap))
+ok - full plan, image not in ECR, no --push-image: refused (is not in ECR; nothing was applied (pass --push-image))
+ok - a full plan is never applied before its image exists
+ok - execute: applies the approved plan, verifies revision 3eb38007430a, runs the smoke test, records source and HEAD
+ok - deploy order: docker push of 3eb38007430a happens before terraform apply (item 29)
+ok - the image is built by package.sh, labelled and tagged with the approved source SHA (not HEAD), then tagged for ECR
+ok - D4: deploy.sh --push-image builds through scripts/package.sh (commit 3eb38007430a, HEAD 39f56fdbbbf6) and records the manifest and local image ID
+ok - the full plan (terraform show) is shown before the apply of the same file (P12-R1-12)
+ok - the smoke test reads the token from Secrets Manager; it never appears on a command line or in the output (item 21)
+ok - idempotent image step: an existing immutable tag is not rebuilt or pushed
+ok - without --push-image an existing image is accepted (checked read-only before the apply)
+ok - every AWS CLI call but the identity check (image lookup, revision read-back, smoke token) runs under --profile scholarchain-deployer and is a deployer action
+ok - terraform init, show, apply and output run under the caller's own credentials, never the deployment profile
+ok - --push-image with --deployer-profile: ecr get-login-password and every ECR lookup run under the profile; login, push, then apply
+ok - bad deployer profile name: refused (--deployer-profile must be 1..64)
+ok - D4: --package-manifest reuses a package.sh build (no sbt, no docker build) and pushes its image
+ok - --package-manifest without --push-image: refused (--package-manifest goes with --push-image and a full plan)
+ok - a -dirty package: refused (is a -dirty build (package.sh --allow-dirty); deploy.sh never deploys a dirty build)
+ok - a manifest that says dirty: true: refused (the package manifest says dirty: true)
+ok - a package of another commit: refused (is not of the approved source 3eb38007430ad0fbfcfb3979112aa57d1f08e579)
+ok - a package for another platform: refused (is not the plan's linux/arm64)
+ok - a packaged jar that differs from the manifest: refused (differs from the manifest's sha256)
+ok - a manifest outside target/package/: refused (must be under target/package/)
+ok - local image differs from the manifest: refused (not the manifest's sha256:2604cbd313ce6cc942d8f0b878a0cc2affef352601ef5dbe1f924faef0808c78)
+ok - D4: deploy.sh refuses a -dirty build, dirty: true, another commit or platform, a tampered jar, a manifest outside target/package/ and a changed local image; nothing is pushed or applied
+ok - deploy in a non-default workspace: refused (the selected Terraform workspace is 'empty', not 'default')
+ok - P12-R6-03: deploy.sh refuses a non-default workspace after init, before showing, pushing or applying the plan
+ok - a plan.sh --review-only plan: refused (made with plan.sh --review-only (from a dirty tree); it can be read, never applied)
+ok - a review-only plan is refused before any push, AWS call or apply, even with a matching signed record
+ok - no --env: refused (--env is required)
+ok - unknown environment: refused (unknown environment 'prod')
+ok - missing plan file: refused (--plan-file is required and must exist)
+ok - the removed --token-file option: refused (unknown argument: --token-file)
+ok - unknown argument: refused (unknown argument: --force)
+ok - TF_VAR_ set: refused (Terraform environment inputs are set)
+ok - TF_CLI_ARGS_apply set: refused (Terraform environment inputs are set)
+ok - dirty tree: refused (source tree is dirty)
+ok - ignored *_override.tf: refused (gitignored Terraform files that Terraform loads automatically exist)
+ok - ignored *.auto.tfvars: refused (gitignored Terraform files that Terraform loads automatically exist)
+ok - deploy.sh refuses an ignored override or auto.tfvars before any Terraform or AWS call
+ok - a gitignored *.local.tfvars (not auto-loaded) does not block deploy.sh
+ok - untracked record: refused (source tree is dirty)
+ok - record for another plan file: refused (record plan-sha256 differs from the plan file)
+ok - wrong approval kind: refused (record lacks 'approval: deploy')
+ok - estimate above the ceiling: refused (estimated-cost-usd 6 exceeds max-cost-usd 5)
+ok - bad allow-destructive value: refused (allow-destructive must be yes or no)
+ok - record without allow-scale-down: refused (exactly one 'allow-scale-down:' line (found 0))
+ok - a plan that changes nothing: refused (the plan changes nothing)
+ok - plan image_tag is not the approved source: refused (plan image_tag 0123456789abcdef0123456789abcdef01234567 is not the approved source 3eb38007430ad0fbfcfb3979112aa57d1f08e579)
+ok - record git-sha unknown: refused (is not a commit in this repository)
+ok - destructive plan with allow-destructive: no: refused (deletes or replaces 1 resource(s) and the record says allow-destructive: no)
+ok - destructive plan passes the dry run only with allow-destructive: yes
+ok - P12-R5-06: a new image tag (5 task-definition replacements) passes without allow-destructive: yes
+ok - redeploy plus delete,create of aws_s3_bucket: refused (deletes or replaces 1 resource(s) and the record says allow-destructive: no)
+ok - redeploy plus delete of aws_dynamodb_table: refused (deletes or replaces 1 resource(s) and the record says allow-destructive: no)
+ok - redeploy plus delete of aws_ecs_task_definition: refused (deletes or replaces 1 resource(s) and the record says allow-destructive: no)
+ok - P12-R5-06: a stateful replace or delete, or a task definition deleted without a replacement, still needs allow-destructive: yes
+ok - plan deleting ScholarChainReadOnly, even with allow-destructive: yes: refused (no approval record can allow that)
+ok - plan that lowers api_max_tasks on the running service: refused (lowers a running service's capacity)
+ok - a scale-down passes only with allow-scale-down: yes, and is listed
+ok - HEAD changed Terraform after the approved plan: refused (differs from the approved source 3eb38007430ad0fbfcfb3979112aa57d1f08e579 outside docs/agent-runs/)
+ok - no refusal reached terraform apply
+ok - execute with Terraform as ScholarChainReadOnly: refused (Terraform would run as the ScholarChainReadOnly role, which cannot apply)
+ok - execute with Terraform as scholarchain-course-deployer: refused (Terraform would run as the scholarchain-course-deployer role, which cannot apply)
+ok - --execute refuses Terraform as ScholarChainReadOnly or the deployment role before any build, push, ECR call or apply
+ok - a dry run (no AWS call) is not refused for the read-only role
+ok - apply fails: refused (terraform apply failed (exit 1))
+ok - service runs another image: refused (is not tagged 3eb38007430ad0fbfcfb3979112aa57d1f08e579)
+PASS: 72 checks (scripts/deploy.sh; offline, fakes only)

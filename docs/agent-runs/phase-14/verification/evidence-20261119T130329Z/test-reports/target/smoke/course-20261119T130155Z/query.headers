@@ -1,0 +1,14 @@
+HTTP/2 202 
+content-type: application/json; charset=utf-8
+content-length: 189
+date: Thu, 19 Nov 2026 13:02:12 GMT
+location: /v1/jobs/job-1795093317166cc99068c8d070629
+x-trace-id: trace-3b322bcd05a39a7b0c05c08f846ec206
+x-request-id: req-d7d32610326548fff404e99213870674
+x-content-type-options: nosniff
+cache-control: no-store
+x-cache: Miss from cloudfront
+via: 1.1 73552abbaf31717af86cb9621017148a.cloudfront.net (CloudFront)
+x-amz-cf-pop: ORD56-P16
+x-amz-cf-id: nkPH-tGjUv8Q3b56ZL02JCTdaa1xToqWmYHtxPLhbdzk7IxE_N4VwA==
+

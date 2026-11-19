@@ -1,0 +1,7 @@
+ok:   JSON parses: .claude/settings.json
+ok:   JSON parses: .mcp.json
+ok:   agent names unique
+ok:   agent frontmatter checked (18 agents)
+ok:   hooks checked
+ok:   commands checked
+VALIDATION PASSED

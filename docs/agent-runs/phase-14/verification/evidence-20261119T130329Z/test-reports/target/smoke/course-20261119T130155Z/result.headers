@@ -1,0 +1,13 @@
+HTTP/2 200 
+content-type: application/json; charset=utf-8
+content-length: 4630
+date: Thu, 19 Nov 2026 13:02:15 GMT
+cache-control: no-store
+x-trace-id: trace-812f36063cd1b4bef4be29a3dbc67522
+x-request-id: req-1176e513c10fed401fd7a059697a47c9
+x-content-type-options: nosniff
+x-cache: Miss from cloudfront
+via: 1.1 5832b5fdd2adfe6366bc21e80c08da56.cloudfront.net (CloudFront)
+x-amz-cf-pop: ORD56-P16
+x-amz-cf-id: XidNZXVVSsfVWtwzVxYUdpxycJwrzs8mYBp5GlsSBcNCwb350s46mA==
+

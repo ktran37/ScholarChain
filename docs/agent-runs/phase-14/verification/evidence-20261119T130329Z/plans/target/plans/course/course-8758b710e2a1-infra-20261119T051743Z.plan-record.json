@@ -1,0 +1,38 @@
+{
+  "schema": "plan-record-v1",
+  "environment": "course",
+  "kind": "infra",
+  "planFile": "course-8758b710e2a1-infra-20261119T051743Z.tfplan",
+  "planSha256": "f4b331db7fc543a536e2aa8560b782ff04f05e1a973bf1b74805917a45d502c4",
+  "gitSha": "8758b710e2a1141961f9db9b393c5178749a16de",
+  "headSha": "8758b710e2a1141961f9db9b393c5178749a16de",
+  "tree": "clean",
+  "targetAccount": "********8009",
+  "region": "us-east-1",
+  "callerRole": "ScholarChainReadOnly",
+  "createdAt": "2026-11-19T05:17:56Z",
+  "planLog": "course-8758b710e2a1-infra-20261119T051743Z.plan.log",
+  "counts": {
+    "create": 2,
+    "update": 3,
+    "replace": 7,
+    "delete": 0,
+    "import": 0
+  },
+  "destructive": 2,
+  "taskDefinitionReplacements": 5,
+  "scaleDown": 0,
+  "protectedRoleDeletes": 0,
+  "iamChanges": [],
+  "statefulChanges": [
+    {
+      "address": "module.neptune.aws_neptune_cluster_instance.writer",
+      "type": "aws_neptune_cluster_instance",
+      "actions": [
+        "delete",
+        "create"
+      ]
+    }
+  ],
+  "applied": false
+}

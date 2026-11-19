@@ -1,0 +1,25 @@
+ok - manifest: commit = HEAD = tag (full 40-hex SHA), dirty false, UTC build time
+ok - manifest: tool versions (sbt from project/build.properties, java -version, docker client and server)
+ok - three jars (hadoop, sparkAnalytics, services) copied with size and sha256; SHA256SUMS verifies with shasum -c
+ok - one sbt invocation assembles hadoop, sparkAnalytics and services (build.sbt project ids)
+ok - image built from docker/services/Dockerfile for linux/arm64, tagged scholarchain-services:<full sha>, labelled with the revision; local image ID recorded
+ok - no push, no registry login, no AWS call; the source tree stays clean (output only under gitignored target/)
+ok - rebuilding the same tag replaces target/package/<sha>/ and leaves no temporary directory
+ok - --platform linux/amd64 is passed to docker build and recorded
+ok - dirty tree: refused (source tree is dirty (above); commit first, or pass --allow-dirty)
+ok - a dirty tree is refused before any sbt or docker call
+ok - --allow-dirty builds <sha>-dirty with dirty: true in the manifest and the image label
+ok - --allow-dirty with --source-sha: refused (--allow-dirty cannot be combined with --source-sha)
+ok - --source-sha <sha>: HEAD differs only under docs/agent-runs/, so the build is tagged <sha> and records HEAD
+ok - --source-sha with a code change after it: refused (differs from the approved source 8ee9d1b3407c10b99579b8af3227ed1bc79bc8d3 outside docs/agent-runs/)
+ok - --source-sha not a sha: refused (record git-sha must be a 40-character lowercase Git SHA)
+ok - docker daemon down: refused (the docker daemon is not reachable)
+ok - a stopped docker daemon is refused before the sbt build
+ok - sbt fails: refused (sbt assembly failed (exit 1)
+ok - sbt prints only two jar paths: refused (expected 3 assembly jar paths from sbt, got 2)
+ok - docker build fails: refused (docker build failed (exit 1)
+ok - a failed sbt or docker build leaves no package directory and no temporary directory
+ok - bad --platform: refused (--platform must be linux/arm64 or linux/amd64)
+ok - unknown argument: refused (unknown argument: --push)
+ok - --help documents exit codes and what is never done
+PASS: 24 checks (scripts/package.sh; offline, fakes only)

@@ -1,0 +1,98 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuite hostname="Kims-MacBook-Pro.local" name="org.scholarchain.core.config.LiveClientConfigSpec" tests="44" errors="0" failures="0" skipped="0" time="0.112" timestamp="2026-11-19T04:41:06">
+          <properties>
+      <property name="java.specification.version" value="17"/><property name="sun.jnu.encoding" value="UTF-8"/><property name="sun.arch.data.model" value="64"/><property name="java.vendor.url" value="https://github.com/Homebrew/homebrew-core/issues"/><property name="sun.boot.library.path" value="/opt/homebrew/Cellar/openjdk@17/17.0.20.1/libexec/openjdk.jdk/Contents/Home/lib"/><property name="sun.java.command" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt-launch.jar check"/><property name="jdk.debug" value="release"/><property name="java.specification.vendor" value="Oracle Corporation"/><property name="java.version.date" value="2026-08-18"/><property name="java.home" value="/opt/homebrew/Cellar/openjdk@17/17.0.20.1/libexec/openjdk.jdk/Contents/Home"/><property name="file.separator" value="/"/><property name="java.vm.compressedOopsMode" value="Non-zero disjoint base"/><property name="line.separator" value="
+"/><property name="java.vm.specification.vendor" value="Oracle Corporation"/><property name="java.specification.name" value="Java Platform API Specification"/><property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/><property name="java.runtime.version" value="17.0.20.1+0"/><property name="user.name" value="ktran"/><property name="log4j.ignoreTCL" value="true"/><property name="file.encoding" value="UTF-8"/><property name="java.vendor.version" value="Homebrew"/><property name="java.io.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/"/><property name="java.version" value="17.0.20.1"/><property name="java.vm.specification.name" value="Java Virtual Machine Specification"/><property name="native.encoding" value="UTF-8"/><property name="java.library.path" value="/Users/ktran/Library/Java/Extensions:/Library/Java/Extensions:/Network/Library/Java/Extensions:/System/Library/Java/Extensions:/usr/lib/java:."/><property name="java.vendor" value="Homebrew"/><property name="java.specification.maintenance.version" value="1"/><property name="scala.ext.dirs" value="/Users/ktran/.sbt/1.0/java9-rt-ext-homebrew_17_0_20_1"/><property name="sun.io.unicode.encoding" value="UnicodeBig"/><property name="socksNonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="java.class.path" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt-launch.jar"/><property name="java.vm.vendor" value="Homebrew"/><property name="jline.shutdownhook" value="false"/><property name="user.timezone" value="America/Chicago"/><property name="java.vm.specification.version" value="17"/><property name="os.name" value="Mac OS X"/><property name="sun.java.launcher" value="SUN_STANDARD"/><property name="user.country" value="US"/><property name="http.nonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="sun.cpu.endian" value="little"/><property name="user.home" value="/Users/ktran"/><property name="user.language" value="en"/><property name="sbt.script" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt"/><property name="sbt.ipcsocket.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/.sbt3fd33f1e/ipcsocket"/><property name="swoval.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/.sbt3fd33f1e/swoval"/><property name="jline.esc.timeout" value="0"/><property name="ftp.nonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="path.separator" value=":"/><property name="os.version" value="27.2.1"/><property name="jna.nosys" value="true"/><property name="java.runtime.name" value="OpenJDK Runtime Environment"/><property name="sbt.log.noformat" value="true"/><property name="java.vm.name" value="OpenJDK 64-Bit Server VM"/><property name="java.vendor.url.bug" value="https://github.com/Homebrew/homebrew-core/issues"/><property name="user.dir" value="/Users/ktran/Downloads/cs441/ScholarChain"/><property name="os.arch" value="aarch64"/><property name="java.vm.info" value="mixed mode, sharing"/><property name="java.vm.version" value="17.0.20.1+0"/><property name="java.class.version" value="61.0"/>
+    </properties>
+          <testcase classname="org.scholarchain.core.config.LiveClientConfigSpec" name="every added field: path, environment name, kind; optional and env-overridable" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.config.LiveClientConfigSpec" name="the typed defaults are the documented values" time="0.002">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.config.LiveClientConfigSpec" name="Bedrock invocation ID: the inference profile when set, else the model ID" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.config.LiveClientConfigSpec" name="a Phase 12 task environment, with none of the new names, still loads with the defaults" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.config.LiveClientConfigSpec" name="an earlier config-v1 document loads to the same values; the codec reads it too" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.config.LiveClientConfigSpec" name="an earlier dynamoDb section without the query runtime tables still loads" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.config.LiveClientConfigSpec" name="no MISSING_FIELD for any added value when nothing sets it" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.config.LiveClientConfigSpec" name="the full document resolves to the typed configuration, every added value set" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.config.LiveClientConfigSpec" name="a HOCON document selects the providers and sets the new values" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.config.LiveClientConfigSpec" name="every added value can be set from its environment variable alone" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.config.LiveClientConfigSpec" name="an environment variable overrides a document value; an empty one counts as unset" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.config.LiveClientConfigSpec" name="an integer from the environment is parsed; a non-integer is INVALID_VALUE by name" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.config.LiveClientConfigSpec" name="null for a defaulted value or section means unset: the typed default applies" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.config.LiveClientConfigSpec" name="a later document can unset an earlier value with null" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.config.LiveClientConfigSpec" name="secrets set to null is the empty SecretsConfig, not a null reference" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.config.LiveClientConfigSpec" name="unknown keys in the new sections are UNKNOWN_CONFIG_KEY; a section must be an object" time="0.002">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.config.LiveClientConfigSpec" name="llmProvider and embeddingProvider accept only their listed values" time="0.004">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.config.LiveClientConfigSpec" name="numeric limits: accepted at their bounds, rejected outside them" time="0.004">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.config.LiveClientConfigSpec" name="model IDs have no whitespace; Bedrock IDs are checked only when set" time="0.004">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.config.LiveClientConfigSpec" name="endpointUrlAllowed: https anywhere, plain http only to localhost or 127.0.0.1" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.config.LiveClientConfigSpec" name="the base URLs and every endpoint override follow the URL rule" time="0.06">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.config.LiveClientConfigSpec" name="a deployed configuration sets no endpoint override: the sample has none" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.config.LiveClientConfigSpec" name="the anthropic provider needs an Anthropic key reference; modelEndpointSecretId is no fallback" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.config.LiveClientConfigSpec" name="the voyage provider needs a Voyage key reference; modelEndpointSecretId is no fallback" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.config.LiveClientConfigSpec" name="local providers and the bedrock provider need no API key reference" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.config.LiveClientConfigSpec" name="anthropic provider: synthesisModel and verificationModel must equal anthropic.modelId" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.config.LiveClientConfigSpec" name="bedrock provider: needs bedrock.modelId; the recorded IDs equal the invocation ID" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.config.LiveClientConfigSpec" name="voyage provider: embeddingModel must equal voyage.modelId" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.config.LiveClientConfigSpec" name="local providers tie no recorded ID to a provider section" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.config.LiveClientConfigSpec" name="embeddingDimension must equal s3Vectors.dimension when both are set" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.config.LiveClientConfigSpec" name="the voyage provider with no embeddingDimension uses 256, which must equal the index" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.config.LiveClientConfigSpec" name="the dimension rule does not fire without an index dimension, or for an unset local one" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.config.LiveClientConfigSpec" name="the two key references follow the secret reference rule" time="0.003">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.config.LiveClientConfigSpec" name="the API token and the two key references must name different entries" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.config.LiveClientConfigSpec" name="toString never prints the key references" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.config.LiveClientConfigSpec" name="queue URLs: SQS regional, legacy and local stub forms are accepted" time="0.003">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.config.LiveClientConfigSpec" name="queue URLs: anything else is rejected" time="0.005">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.config.LiveClientConfigSpec" name="the queue and its dead-letter queue must differ; either may be set alone" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.config.LiveClientConfigSpec" name="queryJob and idempotencyKey follow the table name rule and must be distinct" time="0.003">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.config.LiveClientConfigSpec" name="a query runtime name alone makes the dynamoDb section present: the sixteen are required" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.config.LiveClientConfigSpec" name="the query runtime tables stay out of the sixteen-table views" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.config.LiveClientConfigSpec" name="violations of the added values report every problem and never echo a rejected value" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.config.LiveClientConfigSpec" name="round trip: every added section through the codec and the resolver" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.config.LiveClientConfigSpec" name="wire form: the defaulted values are always written, an unset Option as null" time="0.0">
+                      
+                    </testcase>
+          <system-out><![CDATA[]]></system-out>
+          <system-err><![CDATA[]]></system-err>
+        </testsuite>

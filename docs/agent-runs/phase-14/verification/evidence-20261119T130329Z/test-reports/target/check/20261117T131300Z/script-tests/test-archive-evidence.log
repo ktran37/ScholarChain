@@ -1,0 +1,19 @@
+ok - INDEX.md and SHA256SUMS are written; SHA256SUMS lists and verifies every file of the archive
+ok - without --upload no AWS call is made
+ok - 12-digit account IDs are redacted in contents, metric exports and destination paths; 127311923021 and 111122223333 survive; AROA IDs are masked; a 13-digit number is untouched
+ok - INDEX.md lists source, destination, sha256 after redaction and the redaction count (2 in summary.txt: one account ID, one AROA ID)
+ok - a --metrics file outside the repository is named by its basename only
+ok - state, plan JSON, .env, token, .terraform files and symlinks are never copied, and each is listed with its rule
+ok - the plan file's sha256 is recorded (plans/plan-checksums.txt) without copying it; plan log and plan record are gathered
+ok - package manifests and image IDs, deployment records, experiment run records and outputs, and smoke evidence are gathered
+ok - every absent item (script tests, sbt reports, rollback, cleanup, pipeline and batch records) is listed under Absent
+ok - release metadata: HEAD, tree state with git status --porcelain, tool versions
+ok - non-empty --out: refused (is not empty; evidence directories are never overwritten)
+ok - --out inside a gathered directory: refused (--out may not be inside target/check/)
+ok - missing --metrics file: refused (--metrics file not found)
+ok - usage errors exit 2: no --out, --upload without --profile, an upload prefix outside evidence/ or without a trailing /
+ok - --upload lists the prefix (read-only), then copies the finished archive once with the given profile
+ok - a prefix that already holds objects is refused with exit 3 (never overwritten); the local archive stays
+ok - a failed upload exits 3 and is not retried
+ok - a denied listing exits 3 without showing the CLI error
+PASS: 18 checks (scripts/archive-evidence.sh; offline, fake aws only)

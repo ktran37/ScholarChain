@@ -1,0 +1,9 @@
+{"event":"fixture_load","rule":"services-fixture-load/2","runId":"run-9e35908d2405e70f02d7e11b7fb56137","sourceVersion":"snapshot-2026-11-05","nodes":631,"relationships":750,"items":1619,"semanticRule":"services-semantic-load/1","semanticSummaries":368,"semanticObjects":368}
+{"event":"started","port":60472,"probePort":null}
+{"event":"http_request","method":"GET","route":"readyz","status":200,"latencyMs":18,"requestId":"req-2827785cb0b89b2cb76a9e2335df0ea3","traceId":"trace-6f499ef190d33c9720c7f60729ec2f65","principal":null,"error":null}
+{"event":"http_request","method":"GET","route":"healthz","status":200,"latencyMs":0,"requestId":"req-58ee27b52ae90c15bb5433381abbb75d","traceId":"trace-04934e90267f388ea87f39ecca467705","principal":null,"error":null}
+{"event":"http_request","method":"GET","route":"readyz","status":200,"latencyMs":0,"requestId":"req-41bce344873b2997e7cfb6d2c4ccf0c7","traceId":"trace-31a9a9b381f4dc9b381f0bf9217189c4","principal":null,"error":null}
+{"event":"http_request","method":"POST","route":"query.v1","status":200,"latencyMs":156,"requestId":"req-364200d16ec3b84d8b731c0ff6249304","traceId":"trace-3fbbbbd04becc4f0cbd2a2951a2fc420","principal":"local-developer","error":null}
+{"event":"http_request","method":"GET","route":"evidence.get.v1","status":200,"latencyMs":2,"requestId":"req-573c278c1c22330ebad8f0ed5cc419c8","traceId":"trace-47fd85ed34f9599070ad16278a356d1c","principal":"local-developer","error":null}
+{"event":"http_request","method":"POST","route":"query.v1","status":200,"latencyMs":3,"requestId":"req-fe2e208893102b5c710be9023fa8c3b2","traceId":"trace-b12de94c3b119e332466c62793c54801","principal":"local-developer","error":null}
+{"event":"http_request","method":"POST","route":"query.v1","status":401,"latencyMs":2,"requestId":"req-7d5e994d8622e186c42ed4904ad4d9a3","traceId":"trace-af9927a0af0332b6c29adfcb78a5732c","principal":null,"error":"UNAUTHENTICATED"}

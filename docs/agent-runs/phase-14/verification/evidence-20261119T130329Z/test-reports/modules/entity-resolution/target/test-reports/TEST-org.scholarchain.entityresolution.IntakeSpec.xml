@@ -1,0 +1,38 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuite hostname="Kims-MacBook-Pro.local" name="org.scholarchain.entityresolution.IntakeSpec" tests="14" errors="0" failures="0" skipped="0" time="0.006" timestamp="2026-11-19T04:42:16">
+          <properties>
+      <property name="java.specification.version" value="17"/><property name="sun.jnu.encoding" value="UTF-8"/><property name="sun.arch.data.model" value="64"/><property name="java.vendor.url" value="https://github.com/Homebrew/homebrew-core/issues"/><property name="sun.boot.library.path" value="/opt/homebrew/Cellar/openjdk@17/17.0.20.1/libexec/openjdk.jdk/Contents/Home/lib"/><property name="sun.java.command" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt-launch.jar check"/><property name="jdk.debug" value="release"/><property name="java.specification.vendor" value="Oracle Corporation"/><property name="java.version.date" value="2026-08-18"/><property name="java.home" value="/opt/homebrew/Cellar/openjdk@17/17.0.20.1/libexec/openjdk.jdk/Contents/Home"/><property name="file.separator" value="/"/><property name="java.vm.compressedOopsMode" value="Non-zero disjoint base"/><property name="line.separator" value="
+"/><property name="java.vm.specification.vendor" value="Oracle Corporation"/><property name="java.specification.name" value="Java Platform API Specification"/><property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/><property name="java.runtime.version" value="17.0.20.1+0"/><property name="user.name" value="ktran"/><property name="log4j.ignoreTCL" value="true"/><property name="file.encoding" value="UTF-8"/><property name="java.vendor.version" value="Homebrew"/><property name="java.io.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/"/><property name="java.version" value="17.0.20.1"/><property name="java.vm.specification.name" value="Java Virtual Machine Specification"/><property name="native.encoding" value="UTF-8"/><property name="java.library.path" value="/Users/ktran/Library/Java/Extensions:/Library/Java/Extensions:/Network/Library/Java/Extensions:/System/Library/Java/Extensions:/usr/lib/java:."/><property name="java.vendor" value="Homebrew"/><property name="java.specification.maintenance.version" value="1"/><property name="scala.ext.dirs" value="/Users/ktran/.sbt/1.0/java9-rt-ext-homebrew_17_0_20_1"/><property name="sun.io.unicode.encoding" value="UnicodeBig"/><property name="socksNonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="java.class.path" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt-launch.jar"/><property name="java.vm.vendor" value="Homebrew"/><property name="jline.shutdownhook" value="false"/><property name="user.timezone" value="America/Chicago"/><property name="java.vm.specification.version" value="17"/><property name="os.name" value="Mac OS X"/><property name="sun.java.launcher" value="SUN_STANDARD"/><property name="user.country" value="US"/><property name="http.nonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="sun.cpu.endian" value="little"/><property name="user.home" value="/Users/ktran"/><property name="user.language" value="en"/><property name="sbt.script" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt"/><property name="sbt.ipcsocket.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/.sbt3fd33f1e/ipcsocket"/><property name="swoval.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/.sbt3fd33f1e/swoval"/><property name="jline.esc.timeout" value="0"/><property name="ftp.nonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="path.separator" value=":"/><property name="os.version" value="27.2.1"/><property name="jna.nosys" value="true"/><property name="java.runtime.name" value="OpenJDK Runtime Environment"/><property name="sbt.log.noformat" value="true"/><property name="java.vm.name" value="OpenJDK 64-Bit Server VM"/><property name="java.vendor.url.bug" value="https://github.com/Homebrew/homebrew-core/issues"/><property name="user.dir" value="/Users/ktran/Downloads/cs441/ScholarChain"/><property name="os.arch" value="aarch64"/><property name="java.vm.info" value="mixed mode, sharing"/><property name="java.vm.version" value="17.0.20.1+0"/><property name="java.class.version" value="61.0"/>
+    </properties>
+          <testcase classname="org.scholarchain.entityresolution.IntakeSpec" name="H3: one-based positions are converted with AuthorPosition; the mention ordinal is zero-based" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.IntakeSpec" name="H3: position 0, negative positions and a position/ordinal mismatch are refused as invalid" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.IntakeSpec" name="H4: pair candidate schema v1 is refused; v2 requires both positions" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.IntakeSpec" name="queue lines with an unsupported schema version are invalid, not guessed" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.IntakeSpec" name="H5: same work and position from two sources get different mention ids; both keep the shared work key" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.IntakeSpec" name="a pair of identical sides (same ref) is invalid" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.IntakeSpec" name="unknown task, missing side, invalid JSON, blank name are invalid with a reason code" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.IntakeSpec" name="duplicate pairs (same sides, either orientation) are invalid after the first in line order" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.IntakeSpec" name="labels, reviewer fields, categories and queue features are never read" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.IntakeSpec" name="work pairs are read into work views with source-record work ids" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.IntakeSpec" name="an invalid DOI on a work is kept as an invalid identifier, not dropped silently" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.IntakeSpec" name="mention coauthors drop the own position and the numeric prefix" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.IntakeSpec" name="an OpenAlex source author id becomes an OPENALEX_AUTHOR identifier; a bad ORCID is invalid, raw kept" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.IntakeSpec" name="input position convention helpers refuse out-of-range values" time="0.0">
+                      
+                    </testcase>
+          <system-out><![CDATA[]]></system-out>
+          <system-err><![CDATA[]]></system-err>
+        </testsuite>

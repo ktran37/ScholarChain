@@ -1,0 +1,16 @@
+{
+  "environment": "course",
+  "region": "us-east-1",
+  "planKind": "bootstrap",
+  "gitSha": "50822d1a88c022290a96bbec585d723e4d402136",
+  "headSha": "2b3ebe38db11198ea72054193be06e7fbdbed946",
+  "planSha256": "721fcd99c6972b552a71d695359919e26129e5d02d66a3b18ae844517ab8abba",
+  "taskDefinition": "n/a",
+  "imageDigest": "n/a",
+  "batchImageDigest": "n/a",
+  "approvalRecord": "docs/agent-runs/phase-14/human-gate-deploy-bootstrap-50822d1.md",
+  "finishedAt": "2026-11-19T04:29:57Z",
+  "packageManifest": null,
+  "localImageId": null,
+  "batchLocalImageId": null
+}

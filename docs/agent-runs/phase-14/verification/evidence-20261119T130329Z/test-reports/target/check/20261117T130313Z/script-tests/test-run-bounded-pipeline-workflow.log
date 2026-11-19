@@ -1,0 +1,32 @@
+ok - every one of the 12 AWS CLI calls of the execute path runs under timeout --foreground 120
+ok - execute: one start-execution with the reported input, polled every 30 s until SUCCEEDED (3 polls, 2 sleeps)
+ok - the only write is start-execution; outputs checked read-only (_SUCCESS, manifest copy)
+ok - report: run-summary.json (execution, record, cost) and _run-manifest.json
+ok - item 6: run-summary.json records the commit, Region, state machine, configuration (bounds, steps, jar, input file), run IDs and output locations
+ok - execution FAILED: refused (execution ended FAILED)
+ok - a failed execution leaves execution.json as evidence
+ok - two run directories: refused (expected exactly one run directory)
+ok - no _SUCCESS: refused (_SUCCESS missing under)
+ok - manifest executor: refused (manifest executor is not hadoop-job-runner)
+ok - manifest snapshot: refused (manifest datasetSnapshot differs)
+ok - output prefix not empty: refused (is not empty; use a new --attempt)
+ok - missing input: refused (missing input in S3: s3://example-artifact-bucket/bounded-run/course/inputs/dtd/dblp-2023-06-28.dtd)
+ok - record without engine: workflow: refused (record lacks 'engine: workflow')
+ok - unset variables: refused (unset environment variables: SC_PIPELINE_STATE_MACHINE_ARN)
+ok - no approval record: refused (--approval-record is required with --execute)
+ok - attempt above the state machine's bound (P12-R1-16): refused (--attempt 100 is outside the state machine's range 1..99)
+ok - attempt far above the bound: refused (outside the state machine's range 1..99)
+ok - snapshot longer than 64: refused (--snapshot is longer than the state machine's 64 characters)
+ok - a '.' key segment: refused (may not contain a '.' segment)
+ok - no refusal started an execution
+ok - --attempt 99 (the bound) is accepted
+ok - the script emits exactly the input fields the Validate state reads: attempt bootstrapKey dtdKey hadoopArgs hadoopJarKey runHadoop runSpark snapshot sparkArgs sparkJarKey 
+ok - every emitted key satisfies the Validate key rule (bounded-run/ prefix, [A-Za-z0-9._=-] segments, no . or ..)
+ok - the script's bounds equal the Validate state's: attempt <= 99, snapshot <= 64 chars, <= 64 args
+ok - Hadoop and Spark argument arrays fit the bound
+ok - direct engine dry run accepts --env course and --instance-type m6g.xlarge; no AWS call
+ok - direct engine type outside the allowlist: refused (instance type 'm6g.2xlarge' not in allowlist)
+ok - direct engine unknown env: refused (unknown environment 'prod')
+ok - direct engine course without a record: refused (--approval-record is required with --execute)
+ok - direct engine refusals make no AWS call
+PASS: 31 checks (run-bounded-pipeline.sh workflow --execute and direct widening; offline, fakes only)

@@ -1,0 +1,64 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuite hostname="Kims-MacBook-Pro.local" name="org.scholarchain.core.ResolutionContractsSpec" tests="27" errors="0" failures="0" skipped="0" time="0.022" timestamp="2026-11-19T04:41:05">
+          <properties>
+      <property name="java.specification.version" value="17"/><property name="sun.jnu.encoding" value="UTF-8"/><property name="sun.arch.data.model" value="64"/><property name="java.vendor.url" value="https://github.com/Homebrew/homebrew-core/issues"/><property name="sun.boot.library.path" value="/opt/homebrew/Cellar/openjdk@17/17.0.20.1/libexec/openjdk.jdk/Contents/Home/lib"/><property name="sun.java.command" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt-launch.jar check"/><property name="jdk.debug" value="release"/><property name="java.specification.vendor" value="Oracle Corporation"/><property name="java.version.date" value="2026-08-18"/><property name="java.home" value="/opt/homebrew/Cellar/openjdk@17/17.0.20.1/libexec/openjdk.jdk/Contents/Home"/><property name="file.separator" value="/"/><property name="java.vm.compressedOopsMode" value="Non-zero disjoint base"/><property name="line.separator" value="
+"/><property name="java.vm.specification.vendor" value="Oracle Corporation"/><property name="java.specification.name" value="Java Platform API Specification"/><property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/><property name="java.runtime.version" value="17.0.20.1+0"/><property name="user.name" value="ktran"/><property name="log4j.ignoreTCL" value="true"/><property name="file.encoding" value="UTF-8"/><property name="java.vendor.version" value="Homebrew"/><property name="java.io.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/"/><property name="java.version" value="17.0.20.1"/><property name="java.vm.specification.name" value="Java Virtual Machine Specification"/><property name="native.encoding" value="UTF-8"/><property name="java.library.path" value="/Users/ktran/Library/Java/Extensions:/Library/Java/Extensions:/Network/Library/Java/Extensions:/System/Library/Java/Extensions:/usr/lib/java:."/><property name="java.vendor" value="Homebrew"/><property name="java.specification.maintenance.version" value="1"/><property name="scala.ext.dirs" value="/Users/ktran/.sbt/1.0/java9-rt-ext-homebrew_17_0_20_1"/><property name="sun.io.unicode.encoding" value="UnicodeBig"/><property name="socksNonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="java.class.path" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt-launch.jar"/><property name="java.vm.vendor" value="Homebrew"/><property name="jline.shutdownhook" value="false"/><property name="user.timezone" value="America/Chicago"/><property name="java.vm.specification.version" value="17"/><property name="os.name" value="Mac OS X"/><property name="sun.java.launcher" value="SUN_STANDARD"/><property name="user.country" value="US"/><property name="http.nonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="sun.cpu.endian" value="little"/><property name="user.home" value="/Users/ktran"/><property name="user.language" value="en"/><property name="sbt.script" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt"/><property name="sbt.ipcsocket.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/.sbt3fd33f1e/ipcsocket"/><property name="swoval.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/.sbt3fd33f1e/swoval"/><property name="jline.esc.timeout" value="0"/><property name="ftp.nonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="path.separator" value=":"/><property name="os.version" value="27.2.1"/><property name="jna.nosys" value="true"/><property name="java.runtime.name" value="OpenJDK Runtime Environment"/><property name="sbt.log.noformat" value="true"/><property name="java.vm.name" value="OpenJDK 64-Bit Server VM"/><property name="java.vendor.url.bug" value="https://github.com/Homebrew/homebrew-core/issues"/><property name="user.dir" value="/Users/ktran/Downloads/cs441/ScholarChain"/><property name="os.arch" value="aarch64"/><property name="java.vm.info" value="mixed mode, sharing"/><property name="java.vm.version" value="17.0.20.1+0"/><property name="java.class.version" value="61.0"/>
+    </properties>
+          <testcase classname="org.scholarchain.core.ResolutionContractsSpec" name="identifier kinds: namespaces are as documented" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ResolutionContractsSpec" name="identifier: valid values, raw preserved, canonical key" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ResolutionContractsSpec" name="identifier: arXiv versions share a canonical and keep the version apart" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ResolutionContractsSpec" name="identifier: repository URL keeps path, query, slash, .git and www; lower-cases scheme and host only" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ResolutionContractsSpec" name="identifier: invalid values are MALFORMED_ID, never thrown" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ResolutionContractsSpec" name="identifier: a work ID is rejected as a researcher ID and vice versa" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ResolutionContractsSpec" name="identifier: DOI parse equals Doi.canonical (H1 edge cases, current code)" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ResolutionContractsSpec" name="ExactIdentifier: round trip, and a canonical or version that disagrees with raw is refused" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ResolutionContractsSpec" name="DecisionEvidence: present and missing are distinct, missing is never 0" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ResolutionContractsSpec" name="DecisionEvidence: negatives" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ResolutionContractsSpec" name="ResolutionDecision: ids match the independent hash literals" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ResolutionContractsSpec" name="ResolutionDecision: valid decisions of every outcome and path, round trips" time="0.004">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ResolutionContractsSpec" name="ResolutionDecision: writing is deterministic (byte-identical)" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ResolutionContractsSpec" name="ResolutionDecision: ids, pair order, task endpoints" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ResolutionContractsSpec" name="ResolutionDecision: evidence rules" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ResolutionContractsSpec" name="ResolutionDecision: probabilistic band, thresholds and path rules" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ResolutionContractsSpec" name="ResolutionDecision: reasons, versions, time, run id, provenance" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ResolutionContractsSpec" name="ResolutionDecision: nulls are reported, never thrown" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ResolutionContractsSpec" name="ResolutionDecision: read negatives (malformed, unknown, null, wrong version, unordered)" time="0.003">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ResolutionContractsSpec" name="MatchDecision v1 is unchanged and still round-trips (no breaking change)" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ResolutionContractsSpec" name="CanonicalLink: id literal, valid variants and round trips" time="0.002">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ResolutionContractsSpec" name="CanonicalLink: negatives" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ResolutionContractsSpec" name="CanonicalLink: at most one canonical value per authoritative kind unless CONFLICTED" time="0.002">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ResolutionContractsSpec" name="CanonicalLink: nulls and read negatives" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ResolutionContractsSpec" name="schema versions: new contracts are registered, unique, and `all` is unchanged" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ResolutionContractsSpec" name="rd-v1 and cl-v1 are not work, researcher or node ids" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ResolutionContractsSpec" name="H3: one-based pair positions convert to zero-based ordinals only via AuthorPosition" time="0.0">
+                      
+                    </testcase>
+          <system-out><![CDATA[]]></system-out>
+          <system-err><![CDATA[]]></system-err>
+        </testsuite>

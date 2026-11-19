@@ -1,0 +1,98 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuite hostname="Kims-MacBook-Pro.local" name="org.scholarchain.core.StableIdsSpec" tests="44" errors="0" failures="0" skipped="0" time="0.027" timestamp="2026-11-19T04:40:59">
+          <properties>
+      <property name="java.specification.version" value="17"/><property name="sun.jnu.encoding" value="UTF-8"/><property name="sun.arch.data.model" value="64"/><property name="java.vendor.url" value="https://github.com/Homebrew/homebrew-core/issues"/><property name="sun.boot.library.path" value="/opt/homebrew/Cellar/openjdk@17/17.0.20.1/libexec/openjdk.jdk/Contents/Home/lib"/><property name="sun.java.command" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt-launch.jar check"/><property name="jdk.debug" value="release"/><property name="java.specification.vendor" value="Oracle Corporation"/><property name="java.version.date" value="2026-08-18"/><property name="java.home" value="/opt/homebrew/Cellar/openjdk@17/17.0.20.1/libexec/openjdk.jdk/Contents/Home"/><property name="file.separator" value="/"/><property name="java.vm.compressedOopsMode" value="Non-zero disjoint base"/><property name="line.separator" value="
+"/><property name="java.vm.specification.vendor" value="Oracle Corporation"/><property name="java.specification.name" value="Java Platform API Specification"/><property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/><property name="java.runtime.version" value="17.0.20.1+0"/><property name="user.name" value="ktran"/><property name="log4j.ignoreTCL" value="true"/><property name="file.encoding" value="UTF-8"/><property name="java.vendor.version" value="Homebrew"/><property name="java.io.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/"/><property name="java.version" value="17.0.20.1"/><property name="java.vm.specification.name" value="Java Virtual Machine Specification"/><property name="native.encoding" value="UTF-8"/><property name="java.library.path" value="/Users/ktran/Library/Java/Extensions:/Library/Java/Extensions:/Network/Library/Java/Extensions:/System/Library/Java/Extensions:/usr/lib/java:."/><property name="java.vendor" value="Homebrew"/><property name="java.specification.maintenance.version" value="1"/><property name="scala.ext.dirs" value="/Users/ktran/.sbt/1.0/java9-rt-ext-homebrew_17_0_20_1"/><property name="sun.io.unicode.encoding" value="UnicodeBig"/><property name="socksNonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="java.class.path" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt-launch.jar"/><property name="java.vm.vendor" value="Homebrew"/><property name="jline.shutdownhook" value="false"/><property name="user.timezone" value="America/Chicago"/><property name="java.vm.specification.version" value="17"/><property name="os.name" value="Mac OS X"/><property name="sun.java.launcher" value="SUN_STANDARD"/><property name="user.country" value="US"/><property name="http.nonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="sun.cpu.endian" value="little"/><property name="user.home" value="/Users/ktran"/><property name="user.language" value="en"/><property name="sbt.script" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt"/><property name="sbt.ipcsocket.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/.sbt3fd33f1e/ipcsocket"/><property name="swoval.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/.sbt3fd33f1e/swoval"/><property name="jline.esc.timeout" value="0"/><property name="ftp.nonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="path.separator" value=":"/><property name="os.version" value="27.2.1"/><property name="jna.nosys" value="true"/><property name="java.runtime.name" value="OpenJDK Runtime Environment"/><property name="sbt.log.noformat" value="true"/><property name="java.vm.name" value="OpenJDK 64-Bit Server VM"/><property name="java.vendor.url.bug" value="https://github.com/Homebrew/homebrew-core/issues"/><property name="user.dir" value="/Users/ktran/Downloads/cs441/ScholarChain"/><property name="os.arch" value="aarch64"/><property name="java.vm.info" value="mixed mode, sharing"/><property name="java.vm.version" value="17.0.20.1+0"/><property name="java.class.version" value="61.0"/>
+    </properties>
+          <testcase classname="org.scholarchain.core.StableIdsSpec" name="hash32 is 32 lowercase hex characters and deterministic" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.StableIdsSpec" name="hash32 length-prefixes every part so part boundaries cannot be forged" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.StableIdsSpec" name="hash32 separates formulas by tag" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.StableIdsSpec" name="textHash is sha256 with a prefix (known answer)" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.StableIdsSpec" name="work ID is namespace plus authoritative source ID" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.StableIdsSpec" name="work ID lowercases DOIs and percent-encodes characters outside the ID alphabet" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.StableIdsSpec" name="work ID rejects a bad namespace and an empty or oversize source ID" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.StableIdsSpec" name="fallback work ID is a hash of normalized title, year, and first author key (golden)" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.StableIdsSpec" name="ORCID researcher ID validates the ISO 7064 mod 11-2 check digit" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.StableIdsSpec" name="OpenAlex and Semantic Scholar researcher IDs accept only their own shapes" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.StableIdsSpec" name="ScholarChain identity ID is versioned and hashes the anchor key (golden)" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.StableIdsSpec" name="author mention ID hashes work ID and ordinal (golden)" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.StableIdsSpec" name="coauthor edge ID hashes canonical ordered IDs, graph window, and policy (golden)" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.StableIdsSpec" name="coauthor edge ID is independent of argument order" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.StableIdsSpec" name="coauthor edge ID changes with the window and the policy version" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.StableIdsSpec" name="coauthor edge ID rejects a self pair and a malformed researcher ID" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.StableIdsSpec" name="graph edge ID hashes type, endpoints, policy, and sorted source evidence (golden)" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.StableIdsSpec" name="graph edge ID canonicalizes endpoints of undirected edge types only" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.StableIdsSpec" name="graph edge ID ignores source-evidence order and duplicates but not content" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.StableIdsSpec" name="graph edge ID changes with edge type and policy version" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.StableIdsSpec" name="graph edge ID rejects an undirected self pair and empty endpoints" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.StableIdsSpec" name="evidence ID is ev-&lt;type slug&gt;-&lt;hash&gt; over type, dataset, record, snapshot, text hash" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.StableIdsSpec" name="evidence ID rejects a text hash that is not sha256-prefixed lowercase hex" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.StableIdsSpec" name="chunk or profile ID hashes entity, source version, document type, ordinal, text (golden)" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.StableIdsSpec" name="bundle ID hashes the query ID and the sorted evidence IDs (golden)" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.StableIdsSpec" name="run ID is a timestamp-independent hash of the manifest key (golden)" time="0.002">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.StableIdsSpec" name="run ID differs per attempt and rejects empty manifest fields" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.StableIdsSpec" name="synthetic venue, institution, and topic IDs are versioned hashes (golden)" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.StableIdsSpec" name="format predicates accept generated IDs and reject malformed ones" time="0.002">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.StableIdsSpec" name="README placeholder IDs are not stable IDs" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.StableIdsSpec" name="query and claim IDs follow the documented token shapes" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.StableIdsSpec" name="node ID format is checked per node type" time="0.004">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.StableIdsSpec" name="researcher ID inputs accept the documented URL prefixes" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.StableIdsSpec" name="snapshot IDs are the dataset ID and the percent-encoded version" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.StableIdsSpec" name="every ID function is a pure function of its arguments (repeat calls agree)" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.StableIdsSpec" name="any node ID format is accepted for a graph path and malformed ones are not" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.StableIdsSpec" name="work ID: URL, percent-encoded, and plain forms of one DOI give one ID" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.StableIdsSpec" name="work ID: a DOI is percent-decoded once, then encoded for the ID alphabet" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.StableIdsSpec" name="work ID: a DOI that is not of the shape 10.&lt;4-9 digits&gt;/&lt;suffix&gt; is rejected" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.StableIdsSpec" name="work ID: doi:, bare, and doi.org URL forms of a real OpenAlex DOI give one ID (decision D1)" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.StableIdsSpec" name="isWorkId stays strict: only the canonical doi:&lt;bare doi&gt; is a DOI work ID" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.StableIdsSpec" name="work ID: an upper-case or non-canonical DOI work ID is not a work ID" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.StableIdsSpec" name="percent-encoding in a work ID must be canonical: only characters outside the alphabet" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.StableIdsSpec" name="OpenAlex work IDs strip the openalex.org URL prefix like researcher IDs do" time="0.0">
+                      
+                    </testcase>
+          <system-out><![CDATA[]]></system-out>
+          <system-err><![CDATA[]]></system-err>
+        </testsuite>

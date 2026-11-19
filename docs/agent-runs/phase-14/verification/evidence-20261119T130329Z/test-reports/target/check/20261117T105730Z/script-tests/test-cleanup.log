@@ -1,0 +1,38 @@
+ok - the read-only role and its attachment carry prevent_destroy = true in modules/foundation
+ok - list mode: preview on a deleted state copy, 5 to destroy, role KEEP, real state untouched, no apply
+ok - D7: list mode prints the preserve list (state, evidence/ and log-exports/ with counts, run logs, role) before any plan or DESTROY line, and downloads nothing
+ok - D7: --help says what is kept and what is removed
+ok - cleanup in a non-default workspace: refused (the selected Terraform workspace is 'empty', not 'default')
+ok - P12-R6-03: cleanup.sh refuses a non-default workspace before any output read, plan, state change or AWS call
+ok - list mode with resources outside state: refused (4 resource(s) outside Terraform state would break the destroy)
+ok - list mode lists the pipeline and batch-task executions (P12-R3-04), the ScholarChain cluster (not the other one) and the loader task, and exits non-zero
+ok - the out-of-state check uses only list/describe calls
+ok - execute with resources outside state: refused (nothing was changed)
+ok - execute refuses before any state change while resources outside state exist (P12-R1-09)
+ok - out-of-state check cannot list clusters: refused (cannot list active EMR clusters (read-only call failed); refusing)
+ok - record count differs: refused (the destroy plan has 5 resources; the record approved 7; nothing was changed)
+ok - a count mismatch refuses BEFORE any state rm; a rerun of list mode still prints the same count (P12-R1-09)
+ok - record without data-loss acknowledgement: refused (record lacks data-loss-acknowledged: yes)
+ok - execute without a record: refused (--approval-record is required)
+ok - TF_VAR_ set (list mode): refused (Terraform environment inputs are set)
+ok - TF_CLI_ARGS set (execute): refused (Terraform environment inputs are set)
+ok - ignored *_override.tf (list mode): refused (gitignored Terraform files that Terraform loads automatically exist)
+ok - ignored *_override.tf (execute): refused (gitignored Terraform files that Terraform loads automatically exist)
+ok - cleanup.sh refuses TF_VAR_*/TF_CLI_ARGS* and ignored override files before any Terraform or AWS call, in both modes
+ok - cleanup with a failing git: refused (cannot list gitignored files under infra/terraform (git ls-files failed); refusing)
+ok - cleanup without git on PATH: refused (required tool not found: git)
+ok - cleanup.sh requires git and refuses when git fails, before any Terraform or AWS call
+ok - cleanup --execute as ScholarChainReadOnly: refused (Terraform would run as the ScholarChainReadOnly role, which cannot apply)
+ok - cleanup --execute as scholarchain-course-deployer: refused (Terraform would run as the scholarchain-course-deployer role, which cannot apply)
+ok - cleanup --execute refuses Terraform as ScholarChainReadOnly or the deployment role before any Terraform call
+ok - evidence download incomplete: refused (lists 2 object(s) but 1 file(s) are in)
+ok - evidence download fails: refused (download of s3://scholarchain-course-reports-abc123/evidence/ failed)
+ok - evidence prefix cannot be listed: refused (cannot list s3://scholarchain-course-reports-abc123/evidence/ (read-only call failed); refusing)
+ok - D7: an incomplete or failed download of a preserved prefix, or an unlistable prefix, refuses before any state rm or apply
+ok - D7: execute prints the preserve list, downloads evidence/ (2) and log-exports/ (1) before the state rm and the apply, keeps the state file, and never writes to S3
+ok - execute order: preview (copy) -> count check -> state rm of the role -> real destroy plan -> apply; state empty
+ok - only the two read-only role addresses are removed from state; they are never planned for destroy
+ok - no --env: refused (--env is required)
+ok - unknown env: refused (unknown environment 'dev')
+ok - nothing deployed: refused (no image_tag output: nothing is deployed in course)
+PASS: 37 checks (scripts/cleanup.sh; offline, fakes only)

@@ -1,0 +1,58 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuite hostname="Kims-MacBook-Pro.local" name="org.scholarchain.entityresolution.AdjudicationSpec" tests="24" errors="0" failures="0" skipped="0" time="0.064" timestamp="2026-11-19T04:45:40">
+          <properties>
+      <property name="java.specification.version" value="17"/><property name="sun.jnu.encoding" value="UTF-8"/><property name="sun.arch.data.model" value="64"/><property name="java.vendor.url" value="https://github.com/Homebrew/homebrew-core/issues"/><property name="sun.boot.library.path" value="/opt/homebrew/Cellar/openjdk@17/17.0.20.1/libexec/openjdk.jdk/Contents/Home/lib"/><property name="sun.java.command" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt-launch.jar check"/><property name="jdk.debug" value="release"/><property name="java.specification.vendor" value="Oracle Corporation"/><property name="java.version.date" value="2026-08-18"/><property name="java.home" value="/opt/homebrew/Cellar/openjdk@17/17.0.20.1/libexec/openjdk.jdk/Contents/Home"/><property name="file.separator" value="/"/><property name="java.vm.compressedOopsMode" value="Non-zero disjoint base"/><property name="line.separator" value="
+"/><property name="java.vm.specification.vendor" value="Oracle Corporation"/><property name="java.specification.name" value="Java Platform API Specification"/><property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/><property name="java.runtime.version" value="17.0.20.1+0"/><property name="user.name" value="ktran"/><property name="log4j.ignoreTCL" value="true"/><property name="file.encoding" value="UTF-8"/><property name="java.vendor.version" value="Homebrew"/><property name="java.io.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/"/><property name="java.version" value="17.0.20.1"/><property name="java.vm.specification.name" value="Java Virtual Machine Specification"/><property name="native.encoding" value="UTF-8"/><property name="java.library.path" value="/Users/ktran/Library/Java/Extensions:/Library/Java/Extensions:/Network/Library/Java/Extensions:/System/Library/Java/Extensions:/usr/lib/java:."/><property name="java.vendor" value="Homebrew"/><property name="java.specification.maintenance.version" value="1"/><property name="scala.ext.dirs" value="/Users/ktran/.sbt/1.0/java9-rt-ext-homebrew_17_0_20_1"/><property name="sun.io.unicode.encoding" value="UnicodeBig"/><property name="socksNonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="java.class.path" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt-launch.jar"/><property name="java.vm.vendor" value="Homebrew"/><property name="jline.shutdownhook" value="false"/><property name="user.timezone" value="America/Chicago"/><property name="java.vm.specification.version" value="17"/><property name="os.name" value="Mac OS X"/><property name="sun.java.launcher" value="SUN_STANDARD"/><property name="user.country" value="US"/><property name="http.nonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="sun.cpu.endian" value="little"/><property name="user.home" value="/Users/ktran"/><property name="user.language" value="en"/><property name="sbt.script" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt"/><property name="sbt.ipcsocket.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/.sbt3fd33f1e/ipcsocket"/><property name="swoval.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/.sbt3fd33f1e/swoval"/><property name="jline.esc.timeout" value="0"/><property name="ftp.nonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="path.separator" value=":"/><property name="os.version" value="27.2.1"/><property name="jna.nosys" value="true"/><property name="java.runtime.name" value="OpenJDK Runtime Environment"/><property name="sbt.log.noformat" value="true"/><property name="java.vm.name" value="OpenJDK 64-Bit Server VM"/><property name="java.vendor.url.bug" value="https://github.com/Homebrew/homebrew-core/issues"/><property name="user.dir" value="/Users/ktran/Downloads/cs441/ScholarChain"/><property name="os.arch" value="aarch64"/><property name="java.vm.info" value="mixed mode, sharing"/><property name="java.vm.version" value="17.0.20.1+0"/><property name="java.class.version" value="61.0"/>
+    </properties>
+          <testcase classname="org.scholarchain.entityresolution.AdjudicationSpec" name="disabled by default: the default config never calls a provider" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.AdjudicationSpec" name="a well formed accept is returned with its versions" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.AdjudicationSpec" name="reject and abstain are accepted verdicts" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.AdjudicationSpec" name="malformed output fails closed: not JSON, wrong schema, unknown verdict, extra keys, missing keys" time="0.002">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.AdjudicationSpec" name="an ID that is not in the candidate is rejected (leftId, rightId, evidence, rationale)" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.AdjudicationSpec" name="accept or reject without evidence references fails closed" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.AdjudicationSpec" name="size bounds: rationale, evidence count and response length" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.AdjudicationSpec" name="provider unavailable and timeout fail closed" time="0.055">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.AdjudicationSpec" name="a throwing provider fails closed" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.AdjudicationSpec" name="P5-WO-29 F6: a provider that returns null, or a Right(null), fails closed" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.AdjudicationSpec" name="an authoritative conflict is never sent to the model and cannot be overridden" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.AdjudicationSpec" name="call budget: after maxCalls the adjudicator skips with an explicit code" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.AdjudicationSpec" name="prompt: untrusted text is JSON-encoded inside a delimited block and cannot close it" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.AdjudicationSpec" name="prompt: fields are truncated to maxFieldChars and the prompt to maxPromptChars, deterministically" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.AdjudicationSpec" name="prompt injection: a double that obeys injected text cannot accept with an invented id or evidence" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.AdjudicationSpec" name="prompt injection: the response cannot carry source rewrites or new fields" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.AdjudicationSpec" name="cache: second identical request is a hit and does not call the provider" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.AdjudicationSpec" name="cache key changes with canonical input, prompt version, model version and policy version" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.AdjudicationSpec" name="cache key is independent of map insertion order (canonical input hash)" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.AdjudicationSpec" name="cache invalidation: a changed model, prompt or policy version misses and calls the provider again" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.AdjudicationSpec" name="failures are not cached, so a later healthy provider is consulted" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.AdjudicationSpec" name="a cached entry that no longer validates against the candidate is ignored" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.AdjudicationSpec" name="doubles are labelled as doubles" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.AdjudicationSpec" name="a provider factory refuses a real provider unless explicitly enabled by a later policy" time="0.0">
+                      
+                    </testcase>
+          <system-out><![CDATA[]]></system-out>
+          <system-err><![CDATA[]]></system-err>
+        </testsuite>

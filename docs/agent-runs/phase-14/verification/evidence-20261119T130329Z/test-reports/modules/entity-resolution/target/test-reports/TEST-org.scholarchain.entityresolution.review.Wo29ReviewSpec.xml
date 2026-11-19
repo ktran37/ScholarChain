@@ -1,0 +1,54 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuite hostname="Kims-MacBook-Pro.local" name="org.scholarchain.entityresolution.review.Wo29ReviewSpec" tests="22" errors="0" failures="0" skipped="0" time="0.709" timestamp="2026-11-19T04:44:56">
+          <properties>
+      <property name="java.specification.version" value="17"/><property name="sun.jnu.encoding" value="UTF-8"/><property name="sun.arch.data.model" value="64"/><property name="java.vendor.url" value="https://github.com/Homebrew/homebrew-core/issues"/><property name="sun.boot.library.path" value="/opt/homebrew/Cellar/openjdk@17/17.0.20.1/libexec/openjdk.jdk/Contents/Home/lib"/><property name="sun.java.command" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt-launch.jar check"/><property name="jdk.debug" value="release"/><property name="java.specification.vendor" value="Oracle Corporation"/><property name="java.version.date" value="2026-08-18"/><property name="java.home" value="/opt/homebrew/Cellar/openjdk@17/17.0.20.1/libexec/openjdk.jdk/Contents/Home"/><property name="file.separator" value="/"/><property name="java.vm.compressedOopsMode" value="Non-zero disjoint base"/><property name="line.separator" value="
+"/><property name="java.vm.specification.vendor" value="Oracle Corporation"/><property name="java.specification.name" value="Java Platform API Specification"/><property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/><property name="java.runtime.version" value="17.0.20.1+0"/><property name="user.name" value="ktran"/><property name="log4j.ignoreTCL" value="true"/><property name="file.encoding" value="UTF-8"/><property name="java.vendor.version" value="Homebrew"/><property name="java.io.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/"/><property name="java.version" value="17.0.20.1"/><property name="java.vm.specification.name" value="Java Virtual Machine Specification"/><property name="native.encoding" value="UTF-8"/><property name="java.library.path" value="/Users/ktran/Library/Java/Extensions:/Library/Java/Extensions:/Network/Library/Java/Extensions:/System/Library/Java/Extensions:/usr/lib/java:."/><property name="java.vendor" value="Homebrew"/><property name="java.specification.maintenance.version" value="1"/><property name="scala.ext.dirs" value="/Users/ktran/.sbt/1.0/java9-rt-ext-homebrew_17_0_20_1"/><property name="sun.io.unicode.encoding" value="UnicodeBig"/><property name="socksNonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="java.class.path" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt-launch.jar"/><property name="java.vm.vendor" value="Homebrew"/><property name="jline.shutdownhook" value="false"/><property name="user.timezone" value="America/Chicago"/><property name="java.vm.specification.version" value="17"/><property name="os.name" value="Mac OS X"/><property name="sun.java.launcher" value="SUN_STANDARD"/><property name="user.country" value="US"/><property name="http.nonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="sun.cpu.endian" value="little"/><property name="user.home" value="/Users/ktran"/><property name="user.language" value="en"/><property name="sbt.script" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt"/><property name="sbt.ipcsocket.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/.sbt3fd33f1e/ipcsocket"/><property name="swoval.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/.sbt3fd33f1e/swoval"/><property name="jline.esc.timeout" value="0"/><property name="ftp.nonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="path.separator" value=":"/><property name="os.version" value="27.2.1"/><property name="jna.nosys" value="true"/><property name="java.runtime.name" value="OpenJDK Runtime Environment"/><property name="sbt.log.noformat" value="true"/><property name="java.vm.name" value="OpenJDK 64-Bit Server VM"/><property name="java.vendor.url.bug" value="https://github.com/Homebrew/homebrew-core/issues"/><property name="user.dir" value="/Users/ktran/Downloads/cs441/ScholarChain"/><property name="os.arch" value="aarch64"/><property name="java.vm.info" value="mixed mode, sharing"/><property name="java.vm.version" value="17.0.20.1+0"/><property name="java.class.version" value="61.0"/>
+    </properties>
+          <testcase classname="org.scholarchain.entityresolution.review.Wo29ReviewSpec" name="P5-WO-29 F5: a batch manifest without queueSha256 is refused for any queue" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.Wo29ReviewSpec" name="P5-WO-29 F8: a failed report write rolls back every file (all-or-nothing)" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.Wo29ReviewSpec" name="P5-WO-29 round 12 item 4: a pair with an empty groupKeys list is refused, not keyed by pairId" time="0.003">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.Wo29ReviewSpec" name="P5-WO-29 round 12 item 5: freeze-split refuses a batch manifest without queueSha256" time="0.053">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.Wo29ReviewSpec" name="P5-WO-29 round 12 item 5: the F4 guard counts a notes-only label cell as begun labelling" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.Wo29ReviewSpec" name="P5-WO-29 round 12 item 6: a failed restore neither masks the original exception nor skips files" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.Wo29ReviewSpec" name="P5-WO-29 round 16 F9: a deeply nested line is refused cleanly by the Crossref and OpenAlex loaders" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.Wo29ReviewSpec" name="round 17 N5: a refused line is counted with its reason (NOT_JSON) as well as unusable" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.Wo29ReviewSpec" name="round 16 C-1: the review-queue guard refuses case variants, a symlink into review-queue, and a dangling one" time="0.002">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.Wo29ReviewSpec" name="round 16 C-5: the bytes entry point parses exactly the records the path entry point reads" time="0.005">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.Wo29ReviewSpec" name="round 16 C-2: an opt-in expansion run records its output directory in the expansion block" time="0.122">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.Wo29ReviewSpec" name="round 19 F-1/F-2: the queue command refuses a case variant and a symlink to review-queue, default and opt-in, and writes nothing" time="0.002">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.Wo29ReviewSpec" name="round 19 F-5: a directory under an ancestor named review-queue is not refused; the root's own name is compared below the root" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.Wo29ReviewSpec" name="round 20 NEW-1: an out-dir of the form link/.. through a link into review-queue/deep is refused; nothing changes" time="0.002">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.Wo29ReviewSpec" name="round 20 NEW-5: the default queue run over the labelled committed queue is a byte-identical no-op; the frozen listing is unchanged" time="0.102">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.Wo29ReviewSpec" name="round 20 NEW-5: the default queue run over a labelled queue the builder no longer reproduces is REFUSED; nothing changes" time="0.097">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.Wo29ReviewSpec" name="P5-WO-POST-ACCEPT-B B1: label guard alone (no binding file) refuses the rule-1 labelled copy; nothing changes" time="0.098">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.Wo29ReviewSpec" name="P5-WO-POST-ACCEPT-B B1: binding guard alone (no label file) refuses the rule-1 copy bound by batch-manifest.json; nothing changes" time="0.094">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.Wo29ReviewSpec" name="round 20 N-7: evaluate-held-out refuses the link/.. form through a link into review-queue/deep; nothing changes" time="0.002">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.Wo29ReviewSpec" name="round 20 N-1: a symbolic link loop is an unresolvable output directory: queue and evaluate-held-out exit 2, nothing written" time="0.005">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.Wo29ReviewSpec" name="round 20 N-2: an output directory OUTSIDE the repository is compared by its full resolved path (pinned over-refusal)" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.Wo29ReviewSpec" name="round 22 F-1: the expansion outputDir records the RESOLVED out-dir of a link/.. form, not a lexical normalisation" time="0.117">
+                      
+                    </testcase>
+          <system-out><![CDATA[]]></system-out>
+          <system-err><![CDATA[]]></system-err>
+        </testsuite>

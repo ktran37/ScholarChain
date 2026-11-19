@@ -1,0 +1,4 @@
+ok - the least-privilege table cites no script line numbers
+ok - each of the 12 action rows cites at least one script step or function
+ok - each of the 22 citations names an existing step or function that contains the cited call
+PASS: 3 checks (infra/terraform/README.md deployment-role citations; read-only)

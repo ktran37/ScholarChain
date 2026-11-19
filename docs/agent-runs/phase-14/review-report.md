@@ -1,0 +1,19 @@
+# Phase 14 review report (code-reviewer verdicts, assembled by the orchestrator)
+
+code-reviewer is read-only and never reviewed its own work. Each verdict below is saved in full excerpt under `reviews/`; the full texts are in the session transcript.
+
+| # | Scope | Verdict | Conditions | Status |
+|---|---|---|---|---|
+| 1 | P14-WO-01, loader `s3:PutObject` on `rag/semantic-context/*` and test `task_role_s3_writes` (`reviews/p14-wo-01-code-reviewer.md`) | APPROVE WITH CONDITIONS | C1 `check.sh` output before commit; C2 the real plan shows only the loader policy update besides the image change | C1 met (`verification/p14-wo-01-check/`, 4,641 tests, 0 failed); C2 met (plan `662acf5d…a23e`: one IAM in-place update, 0 destructive) |
+| 2 | P14-WO-02 and -03, planner prompt v2, `limit` range, `ModelFailureLog`, services failure-log line (`reviews/p14-wo-02-03-code-reviewer.md`) | APPROVE WITH CONDITIONS | C1 raw fail-before and green check logs; C2 route the synthesis prompt fix (finding 1, MEDIUM) before the next live smoke counts; C3 record the failure-log line if the next live smoke fails | C1 met (`verification/p14-wo-02-03/`); C2 met (P14-WO-04, human decision "Yes, fix S1 first"); C3 did not trigger (no model failure) |
+| 3 | P14-WO-04 and -05a/b, synthesis prompt v8, `FormatStatements`, pins (`reviews/p14-wo-04-05-code-reviewer.md`) | APPROVE WITH CONDITIONS | C1 full-tree `sbt check` saved; C2 docs prompt ids; C3 carried | C1 met (`verification/p14-wo-02-05-check/`, 4,673 tests, 0 failed); C2 met (P14-WO-06); C3 did not trigger |
+| 4 | P14-WO-07, smoke test accepts `"asynchronous"`, plus the never-run job-following path (`reviews/p14-wo-07-code-reviewer.md`) | APPROVE WITH CONDITIONS | C1 raw script-test logs; C2 the live smoke re-run is the real gate | C1 met (`verification/p14-wo-07/`); C2 met (smoke passed 2026-11-19T13:01:55Z) |
+| 5 | Final gate: deployment report, release record, run status, evidence archive (`reviews/p14-final-gate-code-reviewer.md`) | APPROVE WITH CONDITIONS | 1 archive committed in full and verified in a fresh clone; 2 report corrections (registry digest recorded; HEAD `91d1bc0` also adds the draft); 3 `human-gate.md` covers `--skip-smoke`, the alarm check and the teardown decision; 4 full scan of the archive and documents | 1 in the phase commit (force-added) with the fresh-clone check after it; 2 met (P14-WO-08a); 3 met (`human-gate.md`); 4 met (992 files, 0 hits; two documented key prefixes in `run-status.md` only) |
+
+## Findings carried as follow-ups (none blocks the gate)
+
+- Review 1: LOW, the test's assertion (b) does not catch `s3:Put*` or `s3:*` wildcards (infra-engineer); LOW, `s3:PutObject` also allows plain overwrite, create-only is client-side (human decision, optional rag-bucket Deny); INFO, HeadObject on a missing key returns 403 (pre-existing).
+- Review 2: LOW, the live root cause was inferred (confirmed afterwards: planner v2 accepted first time live); LOW, a lowered ranking limit is not disclosed (rag-engineer); INFO items 5-9 (doubled path segment `?.?`, no timestamp or correlation key on the failure line, structured outputs unverified, planner thinking-truncation risk, `MiniJsonSchema` ignores keywords beside `$ref`).
+- Review 3: LOW, the fail-before log came from an earlier spec revision; INFO, `FormatStatements` word heuristics, placeholder values in the shape example, R06-0 assertion.
+- Review 4: LOW, the `Views.scala` drift check is a substring grep; LOW, no new mutant for the mode check; LOW, the evidence index is per API task (service-engineer, infra-engineer).
+- Review 5: LOW, `archive-evidence.sh` leaves nested `SHA256SUMS` out and writes `target/` path segments that `.gitignore` excludes (infra-engineer); INFO, two small inaccuracies in the human's own records (noted in `human-gate.md`); INFO, identifiers the redaction does not cover (organization ID, a role-session UUID, ARN suffixes, subnet IDs; none is a secret).

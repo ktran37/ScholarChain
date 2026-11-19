@@ -1,0 +1,464 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuite hostname="Kims-MacBook-Pro.local" name="org.scholarchain.core.ValidationSpec" tests="227" errors="0" failures="0" skipped="0" time="0.092" timestamp="2026-11-19T04:41:05">
+          <properties>
+      <property name="java.specification.version" value="17"/><property name="sun.jnu.encoding" value="UTF-8"/><property name="sun.arch.data.model" value="64"/><property name="java.vendor.url" value="https://github.com/Homebrew/homebrew-core/issues"/><property name="sun.boot.library.path" value="/opt/homebrew/Cellar/openjdk@17/17.0.20.1/libexec/openjdk.jdk/Contents/Home/lib"/><property name="sun.java.command" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt-launch.jar check"/><property name="jdk.debug" value="release"/><property name="java.specification.vendor" value="Oracle Corporation"/><property name="java.version.date" value="2026-08-18"/><property name="java.home" value="/opt/homebrew/Cellar/openjdk@17/17.0.20.1/libexec/openjdk.jdk/Contents/Home"/><property name="file.separator" value="/"/><property name="java.vm.compressedOopsMode" value="Non-zero disjoint base"/><property name="line.separator" value="
+"/><property name="java.vm.specification.vendor" value="Oracle Corporation"/><property name="java.specification.name" value="Java Platform API Specification"/><property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/><property name="java.runtime.version" value="17.0.20.1+0"/><property name="user.name" value="ktran"/><property name="log4j.ignoreTCL" value="true"/><property name="file.encoding" value="UTF-8"/><property name="java.vendor.version" value="Homebrew"/><property name="java.io.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/"/><property name="java.version" value="17.0.20.1"/><property name="java.vm.specification.name" value="Java Virtual Machine Specification"/><property name="native.encoding" value="UTF-8"/><property name="java.library.path" value="/Users/ktran/Library/Java/Extensions:/Library/Java/Extensions:/Network/Library/Java/Extensions:/System/Library/Java/Extensions:/usr/lib/java:."/><property name="java.vendor" value="Homebrew"/><property name="java.specification.maintenance.version" value="1"/><property name="scala.ext.dirs" value="/Users/ktran/.sbt/1.0/java9-rt-ext-homebrew_17_0_20_1"/><property name="sun.io.unicode.encoding" value="UnicodeBig"/><property name="socksNonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="java.class.path" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt-launch.jar"/><property name="java.vm.vendor" value="Homebrew"/><property name="jline.shutdownhook" value="false"/><property name="user.timezone" value="America/Chicago"/><property name="java.vm.specification.version" value="17"/><property name="os.name" value="Mac OS X"/><property name="sun.java.launcher" value="SUN_STANDARD"/><property name="user.country" value="US"/><property name="http.nonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="sun.cpu.endian" value="little"/><property name="user.home" value="/Users/ktran"/><property name="user.language" value="en"/><property name="sbt.script" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt"/><property name="sbt.ipcsocket.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/.sbt3fd33f1e/ipcsocket"/><property name="swoval.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/.sbt3fd33f1e/swoval"/><property name="jline.esc.timeout" value="0"/><property name="ftp.nonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="path.separator" value=":"/><property name="os.version" value="27.2.1"/><property name="jna.nosys" value="true"/><property name="java.runtime.name" value="OpenJDK Runtime Environment"/><property name="sbt.log.noformat" value="true"/><property name="java.vm.name" value="OpenJDK 64-Bit Server VM"/><property name="java.vendor.url.bug" value="https://github.com/Homebrew/homebrew-core/issues"/><property name="user.dir" value="/Users/ktran/Downloads/cs441/ScholarChain"/><property name="os.arch" value="aarch64"/><property name="java.vm.info" value="mixed mode, sharing"/><property name="java.vm.version" value="17.0.20.1+0"/><property name="java.class.version" value="61.0"/>
+    </properties>
+          <testcase classname="org.scholarchain.core.ValidationSpec" name="AuthorMention: the fixture is valid and nothing in it is a violation" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="WorkRecord: the fixture is valid and nothing in it is a violation" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="CanonicalResearcher: the fixture is valid and nothing in it is a violation" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="AuthorshipRecord: the fixture is valid and nothing in it is a violation" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="PublicationTeam: the fixture is valid and nothing in it is a violation" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="CoauthorPairCandidate: the fixture is valid and nothing in it is a violation" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="CoauthorEdge: the fixture is valid and nothing in it is a violation" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="ResearcherMetrics: the fixture is valid and nothing in it is a violation" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="Venue: the fixture is valid and nothing in it is a violation" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="Institution: the fixture is valid and nothing in it is a violation" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="Topic: the fixture is valid and nothing in it is a violation" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="MatchCandidate: the fixture is valid and nothing in it is a violation" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="WorkTopicLink: the fixture is valid and nothing in it is a violation" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="AuthorEnrichment: the fixture is valid and nothing in it is a violation" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="MatchDecision: the fixture is valid and nothing in it is a violation" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="GraphNode: the fixture is valid and nothing in it is a violation" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="GraphEdge: the fixture is valid and nothing in it is a violation" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="EvidenceItem: the fixture is valid and nothing in it is a violation" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="EvidenceBundle: the fixture is valid and nothing in it is a violation" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="QueryPlan: the fixture is valid and nothing in it is a violation" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="AnswerClaim: the fixture is valid and nothing in it is a violation" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="AnswerResponse: the fixture is valid and nothing in it is a violation" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="the metric evidence fixture and the provenance of a work are valid too" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="AuthorMention: null provenance is rejected as MISSING_PROVENANCE" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="AuthorMention: JSON without a provenance key is rejected as MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="WorkRecord: null provenance is rejected as MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="WorkRecord: JSON without a provenance key is rejected as MISSING_PROVENANCE" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="CanonicalResearcher: null provenance is rejected as MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="CanonicalResearcher: JSON without a provenance key is rejected as MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="AuthorshipRecord: null provenance is rejected as MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="AuthorshipRecord: JSON without a provenance key is rejected as MISSING_PROVENANCE" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="PublicationTeam: null provenance is rejected as MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="PublicationTeam: JSON without a provenance key is rejected as MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="CoauthorPairCandidate: null provenance is rejected as MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="CoauthorPairCandidate: JSON without a provenance key is rejected as MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="CoauthorEdge: null provenance is rejected as MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="CoauthorEdge: JSON without a provenance key is rejected as MISSING_PROVENANCE" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="ResearcherMetrics: null provenance is rejected as MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="ResearcherMetrics: JSON without a provenance key is rejected as MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="Venue: null provenance is rejected as MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="Venue: JSON without a provenance key is rejected as MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="Institution: null provenance is rejected as MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="Institution: JSON without a provenance key is rejected as MISSING_PROVENANCE" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="Topic: null provenance is rejected as MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="Topic: JSON without a provenance key is rejected as MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="MatchCandidate: null provenance is rejected as MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="MatchCandidate: JSON without a provenance key is rejected as MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="WorkTopicLink: null provenance is rejected as MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="WorkTopicLink: JSON without a provenance key is rejected as MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="AuthorEnrichment: null provenance is rejected as MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="AuthorEnrichment: JSON without a provenance key is rejected as MISSING_PROVENANCE" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="MatchDecision: null provenance is rejected as MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="MatchDecision: JSON without a provenance key is rejected as MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="GraphNode: null provenance is rejected as MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="GraphNode: JSON without a provenance key is rejected as MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="GraphEdge: null provenance is rejected as MISSING_PROVENANCE" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="GraphEdge: JSON without a provenance key is rejected as MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="EvidenceItem: null provenance is rejected as MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="EvidenceItem: JSON without a provenance key is rejected as MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="EvidenceBundle: null provenance is rejected as MISSING_PROVENANCE" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="EvidenceBundle: JSON without a provenance key is rejected as MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="QueryPlan: null provenance is rejected as MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="QueryPlan: JSON without a provenance key is rejected as MISSING_PROVENANCE" time="0.002">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="AnswerClaim: null provenance is rejected as MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="AnswerClaim: JSON without a provenance key is rejected as MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="AnswerResponse: null provenance is rejected as MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="AnswerResponse: JSON without a provenance key is rejected as MISSING_PROVENANCE" time="0.002">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="an absent provenance key inside a nested record is MISSING_PROVENANCE with its path" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="AuthorMention: an absent key inside provenance is MISSING_PROVENANCE, not MISSING_FIELD" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="AuthorMention: JSON &quot;provenance&quot;: null is MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="AuthorMention: JSON null in any top-level field never throws and never becomes a defaulted value" time="0.002">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="WorkRecord: an absent key inside provenance is MISSING_PROVENANCE, not MISSING_FIELD" time="0.002">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="WorkRecord: JSON &quot;provenance&quot;: null is MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="WorkRecord: JSON null in any top-level field never throws and never becomes a defaulted value" time="0.004">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="CanonicalResearcher: an absent key inside provenance is MISSING_PROVENANCE, not MISSING_FIELD" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="CanonicalResearcher: JSON &quot;provenance&quot;: null is MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="CanonicalResearcher: JSON null in any top-level field never throws and never becomes a defaulted value" time="0.002">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="AuthorshipRecord: an absent key inside provenance is MISSING_PROVENANCE, not MISSING_FIELD" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="AuthorshipRecord: JSON &quot;provenance&quot;: null is MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="AuthorshipRecord: JSON null in any top-level field never throws and never becomes a defaulted value" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="PublicationTeam: an absent key inside provenance is MISSING_PROVENANCE, not MISSING_FIELD" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="PublicationTeam: JSON &quot;provenance&quot;: null is MISSING_PROVENANCE" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="PublicationTeam: JSON null in any top-level field never throws and never becomes a defaulted value" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="CoauthorPairCandidate: an absent key inside provenance is MISSING_PROVENANCE, not MISSING_FIELD" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="CoauthorPairCandidate: JSON &quot;provenance&quot;: null is MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="CoauthorPairCandidate: JSON null in any top-level field never throws and never becomes a defaulted value" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="CoauthorEdge: an absent key inside provenance is MISSING_PROVENANCE, not MISSING_FIELD" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="CoauthorEdge: JSON &quot;provenance&quot;: null is MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="CoauthorEdge: JSON null in any top-level field never throws and never becomes a defaulted value" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="ResearcherMetrics: an absent key inside provenance is MISSING_PROVENANCE, not MISSING_FIELD" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="ResearcherMetrics: JSON &quot;provenance&quot;: null is MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="ResearcherMetrics: JSON null in any top-level field never throws and never becomes a defaulted value" time="0.002">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="Venue: an absent key inside provenance is MISSING_PROVENANCE, not MISSING_FIELD" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="Venue: JSON &quot;provenance&quot;: null is MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="Venue: JSON null in any top-level field never throws and never becomes a defaulted value" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="Institution: an absent key inside provenance is MISSING_PROVENANCE, not MISSING_FIELD" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="Institution: JSON &quot;provenance&quot;: null is MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="Institution: JSON null in any top-level field never throws and never becomes a defaulted value" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="Topic: an absent key inside provenance is MISSING_PROVENANCE, not MISSING_FIELD" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="Topic: JSON &quot;provenance&quot;: null is MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="Topic: JSON null in any top-level field never throws and never becomes a defaulted value" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="MatchCandidate: an absent key inside provenance is MISSING_PROVENANCE, not MISSING_FIELD" time="0.002">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="MatchCandidate: JSON &quot;provenance&quot;: null is MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="MatchCandidate: JSON null in any top-level field never throws and never becomes a defaulted value" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="WorkTopicLink: an absent key inside provenance is MISSING_PROVENANCE, not MISSING_FIELD" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="WorkTopicLink: JSON &quot;provenance&quot;: null is MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="WorkTopicLink: JSON null in any top-level field never throws and never becomes a defaulted value" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="AuthorEnrichment: an absent key inside provenance is MISSING_PROVENANCE, not MISSING_FIELD" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="AuthorEnrichment: JSON &quot;provenance&quot;: null is MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="AuthorEnrichment: JSON null in any top-level field never throws and never becomes a defaulted value" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="MatchDecision: an absent key inside provenance is MISSING_PROVENANCE, not MISSING_FIELD" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="MatchDecision: JSON &quot;provenance&quot;: null is MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="MatchDecision: JSON null in any top-level field never throws and never becomes a defaulted value" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="GraphNode: an absent key inside provenance is MISSING_PROVENANCE, not MISSING_FIELD" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="GraphNode: JSON &quot;provenance&quot;: null is MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="GraphNode: JSON null in any top-level field never throws and never becomes a defaulted value" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="GraphEdge: an absent key inside provenance is MISSING_PROVENANCE, not MISSING_FIELD" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="GraphEdge: JSON &quot;provenance&quot;: null is MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="GraphEdge: JSON null in any top-level field never throws and never becomes a defaulted value" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="EvidenceItem: an absent key inside provenance is MISSING_PROVENANCE, not MISSING_FIELD" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="EvidenceItem: JSON &quot;provenance&quot;: null is MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="EvidenceItem: JSON null in any top-level field never throws and never becomes a defaulted value" time="0.002">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="EvidenceBundle: an absent key inside provenance is MISSING_PROVENANCE, not MISSING_FIELD" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="EvidenceBundle: JSON &quot;provenance&quot;: null is MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="EvidenceBundle: JSON null in any top-level field never throws and never becomes a defaulted value" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="QueryPlan: an absent key inside provenance is MISSING_PROVENANCE, not MISSING_FIELD" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="QueryPlan: JSON &quot;provenance&quot;: null is MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="QueryPlan: JSON null in any top-level field never throws and never becomes a defaulted value" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="AnswerClaim: an absent key inside provenance is MISSING_PROVENANCE, not MISSING_FIELD" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="AnswerClaim: JSON &quot;provenance&quot;: null is MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="AnswerClaim: JSON null in any top-level field never throws and never becomes a defaulted value" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="AnswerResponse: an absent key inside provenance is MISSING_PROVENANCE, not MISSING_FIELD" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="AnswerResponse: JSON &quot;provenance&quot;: null is MISSING_PROVENANCE" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="AnswerResponse: JSON null in any top-level field never throws and never becomes a defaulted value" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="each blank mandatory provenance field is rejected as MISSING_PROVENANCE" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="a malformed provenance run ID, text hash, or counter is rejected" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="a match-decision confidence outside [0, 1] or not a number is rejected" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="a researcher identity confidence outside [0, 1] is rejected" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="an authorship resolution confidence outside [0, 1] is rejected" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="an evidence score outside [0, 1] is rejected" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="a bundle identity confidence outside [0, 1] is rejected" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="the boundary confidences 0 and 1 are accepted" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="a confidence outside [0, 1] in JSON is rejected on read" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="AuthorMention: an unsupported schema version is rejected as UNSUPPORTED_SCHEMA_VERSION" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="WorkRecord: an unsupported schema version is rejected as UNSUPPORTED_SCHEMA_VERSION" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="CanonicalResearcher: an unsupported schema version is rejected as UNSUPPORTED_SCHEMA_VERSION" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="AuthorshipRecord: an unsupported schema version is rejected as UNSUPPORTED_SCHEMA_VERSION" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="PublicationTeam: an unsupported schema version is rejected as UNSUPPORTED_SCHEMA_VERSION" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="CoauthorPairCandidate: an unsupported schema version is rejected as UNSUPPORTED_SCHEMA_VERSION" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="CoauthorEdge: an unsupported schema version is rejected as UNSUPPORTED_SCHEMA_VERSION" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="ResearcherMetrics: an unsupported schema version is rejected as UNSUPPORTED_SCHEMA_VERSION" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="Venue: an unsupported schema version is rejected as UNSUPPORTED_SCHEMA_VERSION" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="Institution: an unsupported schema version is rejected as UNSUPPORTED_SCHEMA_VERSION" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="Topic: an unsupported schema version is rejected as UNSUPPORTED_SCHEMA_VERSION" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="MatchCandidate: an unsupported schema version is rejected as UNSUPPORTED_SCHEMA_VERSION" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="WorkTopicLink: an unsupported schema version is rejected as UNSUPPORTED_SCHEMA_VERSION" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="AuthorEnrichment: an unsupported schema version is rejected as UNSUPPORTED_SCHEMA_VERSION" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="MatchDecision: an unsupported schema version is rejected as UNSUPPORTED_SCHEMA_VERSION" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="GraphNode: an unsupported schema version is rejected as UNSUPPORTED_SCHEMA_VERSION" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="GraphEdge: an unsupported schema version is rejected as UNSUPPORTED_SCHEMA_VERSION" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="EvidenceItem: an unsupported schema version is rejected as UNSUPPORTED_SCHEMA_VERSION" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="EvidenceBundle: an unsupported schema version is rejected as UNSUPPORTED_SCHEMA_VERSION" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="QueryPlan: an unsupported schema version is rejected as UNSUPPORTED_SCHEMA_VERSION" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="AnswerClaim: an unsupported schema version is rejected as UNSUPPORTED_SCHEMA_VERSION" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="AnswerResponse: an unsupported schema version is rejected as UNSUPPORTED_SCHEMA_VERSION" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="another contract's schema version is not accepted" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="a schema version listed as readable is accepted" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="a malformed work ID is rejected" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="a malformed researcher ID is rejected wherever one appears" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="a mention ID that is malformed or does not match work ID and ordinal is rejected" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="an edge ID that is well formed but not the recomputed hash is rejected" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="an evidence ID that is the README placeholder or not the recomputed hash is rejected" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="malformed chunk, bundle, query, claim, and run IDs are rejected" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="a node ID must match the ID format of its node type" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="venue, institution, topic, and affiliation IDs must be namespaced IDs" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="the CoauthorPairCandidate constructor rejects a pair that is out of order" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="the CoauthorPairCandidate constructor rejects a self pair" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="the CoauthorEdge constructor rejects a pair that is out of order and a self pair" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="a reversed pair in JSON is rejected on read for the candidate and the edge" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="a COAUTHORED_WITH graph edge with endpoints out of order or equal is rejected" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="a directed graph edge is not subject to pair order" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="canonical factories order the pair; the edge builder computes the edge ID" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="a COAUTHORED_WITH graph edge must carry the documented properties" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="a TimeWindow with start year after end year cannot be constructed or read" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="researcher metrics reject a window whose start year exceeds its end year" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="a query plan rejects yearFrom after yearTo and accepts open-ended ranges" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="collaboration years must be ordered and inside the edge window" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="work years outside the four-digit range are rejected" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="a work record's authors must belong to it, in order, with matching provenance" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="work identifiers must be normalized: lower-case DOI and a valid arXiv ID" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="a mention's ORCID, when present, must be a valid iD" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="a canonical researcher needs a name, mentions, and a policy version" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="authorship needs an ordinal inside the team" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="a publication team lists researchers strictly ascending and within the author count" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="a coauthor pair candidate needs a team of at least two" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="a coauthor edge needs a positive count and sorted, distinct, supporting works" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="researcher metrics reject impossible combinations" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="venues, institutions, and topics need names; a country code is two upper-case letters" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="a match decision keeps its reason codes, run ID, policy version, and timestamp" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="a graph edge needs evidence, a policy version, and endpoints" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="graph node and edge property keys must not be blank" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="evidence must carry text or a text pointer, and a text hash that matches the text" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="evidence fields that duplicate provenance must agree with it" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="evidence type decides which locator fields are required" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="a GRAPH_PATH evidence item with a valid path is accepted" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="a bundle keeps graph facts and semantic context apart" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="a bundle's evidence IDs are unique and its bundle ID is the recomputed hash" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="a query plan needs operations, a prompt version, and positive retrieval limits" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="a researcher-ranking plan needs a ranking metric" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="a verified or partially supported claim cites evidence" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="a claim that is not verified states its uncertainty" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="a response is synchronous, has unique claims, and every cited claim exists" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="a researcher answer has a valid ID, consistent counts, and a bridge metric with a name" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="a response window that starts after it ends is rejected on read" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="validation reports every violation, in field order" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="write refuses an invalid record and read refuses invalid JSON" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="a DOI-namespaced work ID must equal the work ID of the doi field" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="a work ID in the source's own namespace must equal the work ID of the source record" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="a fallback work ID is not tied to a source record" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="the doi field must be the canonical bare DOI" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="canonicalOrcid returns the bare upper-case iD and normalises URL and lower-case x" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="a mention's ORCID must be stored bare, upper-case, with a valid check digit" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="external IDs of known schemes are validated on researchers and mentions" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="a researcher's external IDs must agree with its own ID where they overlap" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="a GRAPH edge year that overflows Int is rejected by the range check, not truncated to 2000" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="yearRange accepts a Long only inside the four-digit range" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.ValidationSpec" name="bundle identity confidences of exactly 0 and 1 are accepted" time="0.0">
+                      
+                    </testcase>
+          <system-out><![CDATA[]]></system-out>
+          <system-err><![CDATA[]]></system-err>
+        </testsuite>

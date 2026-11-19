@@ -1,0 +1,14 @@
+HTTP/2 401 
+content-type: application/json; charset=utf-8
+content-length: 192
+date: Thu, 19 Nov 2026 13:02:16 GMT
+cache-control: no-store
+x-trace-id: trace-65c8640cd859afbeae6ba1287794a80a
+www-authenticate: Bearer <redacted>"scholarchain"
+x-request-id: req-ba29ec418654e036f205488198a96998
+x-content-type-options: nosniff
+x-cache: Error from cloudfront
+via: 1.1 73552abbaf31717af86cb9621017148a.cloudfront.net (CloudFront)
+x-amz-cf-pop: ORD56-P16
+x-amz-cf-id: pjG4j4MhPTYElUx1cEAbd2T3tgJDaUUyLucy-kKDvzFI_Tx6e3bHYw==
+

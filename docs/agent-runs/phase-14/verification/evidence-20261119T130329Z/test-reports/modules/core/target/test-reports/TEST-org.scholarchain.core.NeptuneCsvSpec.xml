@@ -1,0 +1,74 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuite hostname="Kims-MacBook-Pro.local" name="org.scholarchain.core.NeptuneCsvSpec" tests="32" errors="0" failures="0" skipped="0" time="0.03" timestamp="2026-11-19T04:41:06">
+          <properties>
+      <property name="java.specification.version" value="17"/><property name="sun.jnu.encoding" value="UTF-8"/><property name="sun.arch.data.model" value="64"/><property name="java.vendor.url" value="https://github.com/Homebrew/homebrew-core/issues"/><property name="sun.boot.library.path" value="/opt/homebrew/Cellar/openjdk@17/17.0.20.1/libexec/openjdk.jdk/Contents/Home/lib"/><property name="sun.java.command" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt-launch.jar check"/><property name="jdk.debug" value="release"/><property name="java.specification.vendor" value="Oracle Corporation"/><property name="java.version.date" value="2026-08-18"/><property name="java.home" value="/opt/homebrew/Cellar/openjdk@17/17.0.20.1/libexec/openjdk.jdk/Contents/Home"/><property name="file.separator" value="/"/><property name="java.vm.compressedOopsMode" value="Non-zero disjoint base"/><property name="line.separator" value="
+"/><property name="java.vm.specification.vendor" value="Oracle Corporation"/><property name="java.specification.name" value="Java Platform API Specification"/><property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/><property name="java.runtime.version" value="17.0.20.1+0"/><property name="user.name" value="ktran"/><property name="log4j.ignoreTCL" value="true"/><property name="file.encoding" value="UTF-8"/><property name="java.vendor.version" value="Homebrew"/><property name="java.io.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/"/><property name="java.version" value="17.0.20.1"/><property name="java.vm.specification.name" value="Java Virtual Machine Specification"/><property name="native.encoding" value="UTF-8"/><property name="java.library.path" value="/Users/ktran/Library/Java/Extensions:/Library/Java/Extensions:/Network/Library/Java/Extensions:/System/Library/Java/Extensions:/usr/lib/java:."/><property name="java.vendor" value="Homebrew"/><property name="java.specification.maintenance.version" value="1"/><property name="scala.ext.dirs" value="/Users/ktran/.sbt/1.0/java9-rt-ext-homebrew_17_0_20_1"/><property name="sun.io.unicode.encoding" value="UnicodeBig"/><property name="socksNonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="java.class.path" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt-launch.jar"/><property name="java.vm.vendor" value="Homebrew"/><property name="jline.shutdownhook" value="false"/><property name="user.timezone" value="America/Chicago"/><property name="java.vm.specification.version" value="17"/><property name="os.name" value="Mac OS X"/><property name="sun.java.launcher" value="SUN_STANDARD"/><property name="user.country" value="US"/><property name="http.nonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="sun.cpu.endian" value="little"/><property name="user.home" value="/Users/ktran"/><property name="user.language" value="en"/><property name="sbt.script" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt"/><property name="sbt.ipcsocket.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/.sbt3fd33f1e/ipcsocket"/><property name="swoval.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/.sbt3fd33f1e/swoval"/><property name="jline.esc.timeout" value="0"/><property name="ftp.nonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="path.separator" value=":"/><property name="os.version" value="27.2.1"/><property name="jna.nosys" value="true"/><property name="java.runtime.name" value="OpenJDK Runtime Environment"/><property name="sbt.log.noformat" value="true"/><property name="java.vm.name" value="OpenJDK 64-Bit Server VM"/><property name="java.vendor.url.bug" value="https://github.com/Homebrew/homebrew-core/issues"/><property name="user.dir" value="/Users/ktran/Downloads/cs441/ScholarChain"/><property name="os.arch" value="aarch64"/><property name="java.vm.info" value="mixed mode, sharing"/><property name="java.vm.version" value="17.0.20.1+0"/><property name="java.class.version" value="61.0"/>
+    </properties>
+          <testcase classname="org.scholarchain.core.NeptuneCsvSpec" name="header order of every layout is fixed" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.NeptuneCsvSpec" name="layouts cover the implemented labels and types, named as the graph enums and entries" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.NeptuneCsvSpec" name="header names have no space, comma, CR, LF or quote; property names are distinct" time="0.003">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.NeptuneCsvSpec" name="node rows render from the core records with :ID equal to the StableIds value" time="0.002">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.NeptuneCsvSpec" name="COAUTHORED_WITH row: coauthor edge ID, counts, years, window, evidence pointer" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.NeptuneCsvSpec" name="AUTHORED and PUBLISHED_IN rows use the documented ge-v1 relationship IDs" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.NeptuneCsvSpec" name="RFC 4180 quoting: commas, quotes, CR, LF and non-ASCII round-trip through parse" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.NeptuneCsvSpec" name="empty optional values are empty fields; required values are never empty" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.NeptuneCsvSpec" name="a blank, null, or malformed ID is refused, not rendered" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.NeptuneCsvSpec" name="PUBLISHED_IN refuses another edge type, wrong endpoints, and properties it would drop" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.NeptuneCsvSpec" name="text with an unpaired surrogate is refused (it has no UTF-8 encoding)" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.NeptuneCsvSpec" name="checkHeader accepts the exact header and refuses every other one" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.NeptuneCsvSpec" name="parse: LF and CRLF records, doubled quotes, empty fields, optional final terminator" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.NeptuneCsvSpec" name="parse refuses malformed CSV" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.NeptuneCsvSpec" name="validateFile accepts files of rendered rows and counts the data records" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.NeptuneCsvSpec" name="validateFile refuses bad headers and bad records" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.NeptuneCsvSpec" name="COAUTHORED_WITH rows: :ID recomputed, pair order, window, years, works, pointer, policy" time="0.004">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.NeptuneCsvSpec" name="AUTHORED rows: :ID recomputed with the run's graph policy, mention bound to the work" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.NeptuneCsvSpec" name="PUBLISHED_IN rows: :ID recomputed from endpoints, policy and sorted source evidence" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.NeptuneCsvSpec" name="a value with leading or trailing whitespace is quoted, and refused unquoted" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.NeptuneCsvSpec" name="a blank value is refused: MISSING_FIELD when required, INVALID_VALUE when optional" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.NeptuneCsvSpec" name="numbers: exponent and negative-zero doubles accepted; Int and Long overflow refused" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.NeptuneCsvSpec" name="a repeated :ID within one file is refused at the later record" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.NeptuneCsvSpec" name="checkHeader and validateFile agree on every header, including quoted names" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.NeptuneCsvSpec" name="validateFile on bytes decodes UTF-8 strictly instead of replacing bad bytes" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.NeptuneCsvSpec" name="authoredRow and authoredEdgeIdOf report each failure at the argument it concerns" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.NeptuneCsvSpec" name="no ID spaces are needed: node IDs of the five labels are disjoint by format" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.NeptuneCsvSpec" name="the CSV layout version is a file layout: outside all and allKnown, refused in provenance" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.NeptuneCsvSpec" name="LoadManifest: CSV NEPTUNE and JSON_LINES entries validate next to PARQUET and round-trip" time="0.002">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.NeptuneCsvSpec" name="LoadManifest: CSV and the CSV layout version go together; NEPTUNE CSV names a layout" time="0.002">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.NeptuneCsvSpec" name="LoadManifest: entries holding other files never share or nest paths (finding 6)" time="0.002">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.NeptuneCsvSpec" name="SparkRunManifest: one table may be listed in two formats; CSV needs the layout version" time="0.001">
+                      
+                    </testcase>
+          <system-out><![CDATA[]]></system-out>
+          <system-err><![CDATA[]]></system-err>
+        </testsuite>

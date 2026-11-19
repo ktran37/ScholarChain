@@ -1,0 +1,51 @@
+{
+  "manifestVersion": 1,
+  "commitSha": "1a82592fb309176db9dd30410039ae82fa69e306",
+  "headSha": "1a82592fb309176db9dd30410039ae82fa69e306",
+  "dirty": false,
+  "tag": "1a82592fb309176db9dd30410039ae82fa69e306",
+  "builtAt": "2026-11-17T19:49:21Z",
+  "tools": {
+    "sbt": "1.12.15",
+    "java": "openjdk version \"17.0.20.1\" 2026-08-18",
+    "dockerClient": "29.1.3",
+    "dockerServer": "29.1.3"
+  },
+  "jars": [
+    {
+      "module": "hadoop",
+      "sbtOutput": "modules/hadoop/target/scala-3.3.9/scholarchain-hadoop-assembly-0.1.0-SNAPSHOT.jar",
+      "path": "jars/scholarchain-hadoop-assembly-0.1.0-SNAPSHOT.jar",
+      "bytes": 12468269,
+      "sha256": "23376bdb28fc36aa56e55323ddacf28c0328b6748f4e3a86e014a8414ffab5f0"
+    },
+    {
+      "module": "sparkAnalytics",
+      "sbtOutput": "modules/spark/target/scala-3.3.9/scholarchain-spark-assembly-0.1.0-SNAPSHOT.jar",
+      "path": "jars/scholarchain-spark-assembly-0.1.0-SNAPSHOT.jar",
+      "bytes": 12657733,
+      "sha256": "493366b9be561ecbf58995f2a0f390b68357a1976558549e74e524ff1fd6d233"
+    },
+    {
+      "module": "services",
+      "sbtOutput": "modules/services/target/scala-3.3.9/scholarchain-services-assembly-0.1.0-SNAPSHOT.jar",
+      "path": "jars/scholarchain-services-assembly-0.1.0-SNAPSHOT.jar",
+      "bytes": 17887990,
+      "sha256": "5cd88f5931f07828bffa7b37eb050dcfbdb74894faab5bd117e1af84c4b577a2"
+    }
+  ],
+  "image": {
+    "name": "scholarchain-services",
+    "tag": "1a82592fb309176db9dd30410039ae82fa69e306",
+    "reference": "scholarchain-services:1a82592fb309176db9dd30410039ae82fa69e306",
+    "platform": "linux/arm64",
+    "localImageId": "sha256:71fe87de1ac45bed88e97be1657b797298b404a968cb321268efe05c017c8ac9",
+    "dockerfile": "docker/services/Dockerfile",
+    "dockerfileSha256": "9e65692fbe0558c70542ffb9ecb8c1c2ef1b98997fd79b0ecfc8645420ada27c"
+  },
+  "logs": [
+    "sbt.log",
+    "docker-build.log"
+  ],
+  "sha256sums": "SHA256SUMS"
+}

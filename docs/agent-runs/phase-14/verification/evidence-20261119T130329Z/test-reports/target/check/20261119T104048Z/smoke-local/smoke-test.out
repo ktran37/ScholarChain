@@ -1,0 +1,21 @@
+::step:: check inputs
+::ok:: target local; base URL http://127.0.0.1:65170; report /Users/ktran/Downloads/cs441/ScholarChain/target/check/20261119T104048Z/smoke-local/responses
+::step:: read the API token from the local token file (the value is never shown)
+::ok:: API token read from the local token file into a mode-600 header file
+::step:: HTTP is redirected to HTTPS
+::note:: SKIPPED for the local target: the redirect is CloudFront's (no CloudFront locally)
+::step:: GET /healthz
+::ok:: healthz UP
+::step:: GET /readyz
+[{"name":"runtime-data","ok":true,"required":true},{"name":"token-source","ok":true,"required":true},{"name":"workers","ok":true,"required":true},{"name":"store-capacity","ok":true,"required":true},{"name":"breaker-graph","ok":true,"required":true},{"name":"breaker-key-value","ok":true,"required":true},{"name":"breaker-semantic","ok":true,"required":false},{"name":"breaker-model","ok":true,"required":false}]
+::ok:: readyz READY
+::step:: POST /v1/query (bounded, synchronous, Idempotency-Key)
+::note:: query: {"question":"Who are the coauthors of Randal E. Bryant between 1996 and 2009?","constraints":{"yearFrom":1996,"yearTo":2009},"retrieval":{"graphLimit":10,"vectorLimit":5,"maxPathDepth":2}}
+::ok:: query qry-17950862899012b33d4c5d719540e; first evidence ev-identity-resolution-21b51d6454d2f79520434307e3af9d33
+::step:: GET /v1/evidence/{evidenceId}
+::ok:: evidence ev-identity-resolution-21b51d6454d2f79520434307e3af9d33 fetched
+::step:: Idempotency-Key replay
+::ok:: replay returned qry-17950862899012b33d4c5d719540e with Idempotency-Replayed: true
+::step:: expected error path: POST /v1/query without a token
+::ok:: 401 UNAUTHENTICATED
+::ok:: smoke test passed against http://127.0.0.1:65170 (responses in /Users/ktran/Downloads/cs441/ScholarChain/target/check/20261119T104048Z/smoke-local/responses)

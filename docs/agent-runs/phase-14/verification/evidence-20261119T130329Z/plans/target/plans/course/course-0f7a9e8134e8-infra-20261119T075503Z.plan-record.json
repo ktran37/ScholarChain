@@ -1,0 +1,37 @@
+{
+  "schema": "plan-record-v1",
+  "environment": "course",
+  "kind": "infra",
+  "planFile": "course-0f7a9e8134e8-infra-20261119T075503Z.tfplan",
+  "planSha256": "662acf5d8a522ba3c66ce61f32f210903ba99eab9b8ae6f2b6ff49ae5907a23e",
+  "gitSha": "0f7a9e8134e888bf473bc2456db796c1728cf8d4",
+  "headSha": "0f7a9e8134e888bf473bc2456db796c1728cf8d4",
+  "tree": "clean",
+  "targetAccount": "********8009",
+  "region": "us-east-1",
+  "callerRole": "ScholarChainReadOnly",
+  "createdAt": "2026-11-19T07:55:15Z",
+  "planLog": "course-0f7a9e8134e8-infra-20261119T075503Z.plan.log",
+  "counts": {
+    "create": 0,
+    "update": 4,
+    "replace": 5,
+    "delete": 0,
+    "import": 0
+  },
+  "destructive": 0,
+  "taskDefinitionReplacements": 5,
+  "scaleDown": 0,
+  "protectedRoleDeletes": 0,
+  "iamChanges": [
+    {
+      "address": "module.runtime.aws_iam_role_policy.task[\"loader\"]",
+      "type": "aws_iam_role_policy",
+      "actions": [
+        "update"
+      ]
+    }
+  ],
+  "statefulChanges": [],
+  "applied": false
+}

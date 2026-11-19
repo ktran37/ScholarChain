@@ -1,0 +1,148 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuite hostname="Kims-MacBook-Pro.local" name="org.scholarchain.core.AnalyticsContractsSpec" tests="69" errors="0" failures="0" skipped="0" time="0.037" timestamp="2026-11-19T04:41:05">
+          <properties>
+      <property name="java.specification.version" value="17"/><property name="sun.jnu.encoding" value="UTF-8"/><property name="sun.arch.data.model" value="64"/><property name="java.vendor.url" value="https://github.com/Homebrew/homebrew-core/issues"/><property name="sun.boot.library.path" value="/opt/homebrew/Cellar/openjdk@17/17.0.20.1/libexec/openjdk.jdk/Contents/Home/lib"/><property name="sun.java.command" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt-launch.jar check"/><property name="jdk.debug" value="release"/><property name="java.specification.vendor" value="Oracle Corporation"/><property name="java.version.date" value="2026-08-18"/><property name="java.home" value="/opt/homebrew/Cellar/openjdk@17/17.0.20.1/libexec/openjdk.jdk/Contents/Home"/><property name="file.separator" value="/"/><property name="java.vm.compressedOopsMode" value="Non-zero disjoint base"/><property name="line.separator" value="
+"/><property name="java.vm.specification.vendor" value="Oracle Corporation"/><property name="java.specification.name" value="Java Platform API Specification"/><property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/><property name="java.runtime.version" value="17.0.20.1+0"/><property name="user.name" value="ktran"/><property name="log4j.ignoreTCL" value="true"/><property name="file.encoding" value="UTF-8"/><property name="java.vendor.version" value="Homebrew"/><property name="java.io.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/"/><property name="java.version" value="17.0.20.1"/><property name="java.vm.specification.name" value="Java Virtual Machine Specification"/><property name="native.encoding" value="UTF-8"/><property name="java.library.path" value="/Users/ktran/Library/Java/Extensions:/Library/Java/Extensions:/Network/Library/Java/Extensions:/System/Library/Java/Extensions:/usr/lib/java:."/><property name="java.vendor" value="Homebrew"/><property name="java.specification.maintenance.version" value="1"/><property name="scala.ext.dirs" value="/Users/ktran/.sbt/1.0/java9-rt-ext-homebrew_17_0_20_1"/><property name="sun.io.unicode.encoding" value="UnicodeBig"/><property name="socksNonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="java.class.path" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt-launch.jar"/><property name="java.vm.vendor" value="Homebrew"/><property name="jline.shutdownhook" value="false"/><property name="user.timezone" value="America/Chicago"/><property name="java.vm.specification.version" value="17"/><property name="os.name" value="Mac OS X"/><property name="sun.java.launcher" value="SUN_STANDARD"/><property name="user.country" value="US"/><property name="http.nonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="sun.cpu.endian" value="little"/><property name="user.home" value="/Users/ktran"/><property name="user.language" value="en"/><property name="sbt.script" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt"/><property name="sbt.ipcsocket.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/.sbt3fd33f1e/ipcsocket"/><property name="swoval.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/.sbt3fd33f1e/swoval"/><property name="jline.esc.timeout" value="0"/><property name="ftp.nonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="path.separator" value=":"/><property name="os.version" value="27.2.1"/><property name="jna.nosys" value="true"/><property name="java.runtime.name" value="OpenJDK Runtime Environment"/><property name="sbt.log.noformat" value="true"/><property name="java.vm.name" value="OpenJDK 64-Bit Server VM"/><property name="java.vendor.url.bug" value="https://github.com/Homebrew/homebrew-core/issues"/><property name="user.dir" value="/Users/ktran/Downloads/cs441/ScholarChain"/><property name="os.arch" value="aarch64"/><property name="java.vm.info" value="mixed mode, sharing"/><property name="java.vm.version" value="17.0.20.1+0"/><property name="java.class.version" value="61.0"/>
+    </properties>
+          <testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="component ID hashes window, policy and anchor (golden)" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="community ID hashes window, policy, algorithm and anchor (golden)" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="path evidence ID is an ordered query hash including the depth bound (golden)" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="semantic summary ID hashes sorted distinct subjects, not the text (golden)" time="0.003">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="the fixture's coauthor edge and provisional identity IDs match the Python goldens" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="analytics ID builders return violations instead of throwing" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="the analytics namespaces are reserved: their IDs are not work or researcher IDs" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="SchemaVersions.all is unchanged by Phase 6, so Hadoop producer versions and run IDs hold" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="analytics schema versions are new, unique, shaped name-vN, and in allKnown" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="enum ResearcherResolutionStatus: wire values are frozen and round-trip" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="enum PathStatus: wire values are frozen and round-trip" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="enum SummaryKind: wire values are frozen and round-trip" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="enum FactValueType: wire values are frozen and round-trip" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="enum LoadTarget: wire values are frozen and round-trip" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="enum OutputFormat: wire values are frozen and round-trip" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="enum DriverActionKind: wire values are frozen and round-trip" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="resolution status from the canonical link status" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="ResearcherResolution (LINKED) is valid and round-trips through Contracts byte for byte" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="ResearcherResolution (UNRESOLVED) is valid and round-trips through Contracts byte for byte" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="ResearcherResolution (UNLINKED, no link) is valid and round-trips through Contracts byte for byte" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="ComponentMembership is valid and round-trips through Contracts byte for byte" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="ComponentRecord is valid and round-trips through Contracts byte for byte" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="ComponentRecord (singleton) is valid and round-trips through Contracts byte for byte" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="CommunityMembership is valid and round-trips through Contracts byte for byte" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="CommunityRecord is valid and round-trips through Contracts byte for byte" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="CommunityRecord (label propagation did not converge) is valid and round-trips through Contracts byte for byte" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="CrossCommunityEdge is valid and round-trips through Contracts byte for byte" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="PathEvidence (FOUND, two hops) is valid and round-trips through Contracts byte for byte" time="0.002">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="PathEvidence (NO_PATH) is valid and round-trips through Contracts byte for byte" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="BridgeRecord is valid and round-trips through Contracts byte for byte" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="BridgeRecord (isolated researcher, no betweenness) is valid and round-trips through Contracts byte for byte" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="CorenessRecord is valid and round-trips through Contracts byte for byte" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="ResearcherUncertainty is valid and round-trips through Contracts byte for byte" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="ResearcherUncertainty (no coauthors: shares undefined) is valid and round-trips through Contracts byte for byte" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="SemanticSummary is valid and round-trips through Contracts byte for byte" time="0.002">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="SparkRunManifest is valid and round-trips through Contracts byte for byte" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="LoadManifest is valid and round-trips through Contracts byte for byte" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="ResearcherResolution: a non-LINKED node is the provisional singleton of one mention" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="ResearcherResolution: an unknown status string is UNKNOWN_ENUM_VALUE on read" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="ComponentMembership and CommunityMembership reject bad IDs and sizes" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="ComponentRecord: recomputed ID, spanning-tree edge bounds, and convergence" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="AlgorithmParameters: names, bounds, and convergence bookkeeping" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="CommunityRecord: recomputed ID including the algorithm, edge bound, convergence recorded" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="CrossCommunityEdge: pair order, recomputed edge ID, two different communities" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="PathEvidence: hops chain from source to target and carry their edge evidence" time="0.002">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="PathEvidence: a path that revisits a researcher is not a shortest path" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="PathEvidence: statuses other than FOUND carry no hops and no distance; no self query" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="BridgeRecord: degree relations and the participation-coefficient bound" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="BridgeRecord: a sampled betweenness needs its algorithm, seed and sample size" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="CorenessRecord: within [0, degree] and the peeling converged" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="ResearcherUncertainty: counts bounded by C_r and W_r, shares equal their ratios" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="ResearcherUncertainty: a null status is MISSING_FIELD on write" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="SemanticSummary: subjects, window, template and ID rules" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="SemanticSummary: every stated value parses as its type and appears in the text" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="SemanticSummary: a stated value must be a whole token of the text, not a fragment" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="SemanticSummary: the text hash must match and the text is bounded" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="SemanticSummary: there is no LLM field; a model field on the wire is rejected" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="SemanticSummary: a paper-or-topic summary may have several subjects and no window" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="ContentHash: one definition over relative names and file hashes (golden)" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="SparkRunManifest: inputs, hashes, windows, seeds and run ID" time="0.002">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="SparkRunManifest: outputs, jobs, algorithms, failures and driver actions" time="0.002">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="SparkRunManifest: the four disclosures are required and checked" time="0.002">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="ResolutionRate: a task with no decisions round-trips as denominator 0 with noDecisions" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="ResolutionRate: denominator 0 is accepted only with zero counts, 0.0 rates and the marker" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="ResolutionRate: a task with no decisions must still be listed" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="ResolutionRate: a manifest written before the marker existed still reads (noDecisions false)" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="SparkRunManifest: a manifest without its disclosures does not decode" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="LoadManifest: every target present, unique entries, known schema versions" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.core.AnalyticsContractsSpec" name="ResearcherMetrics: T_r, A_r and M_r count coauthors, which the validator already enforces" time="0.001">
+                      
+                    </testcase>
+          <system-out><![CDATA[]]></system-out>
+          <system-err><![CDATA[]]></system-err>
+        </testsuite>

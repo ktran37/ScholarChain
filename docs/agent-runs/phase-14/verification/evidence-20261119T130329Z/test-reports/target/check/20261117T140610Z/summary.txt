@@ -1,0 +1,14 @@
+check.sh: agent-files PASSED (1 s; log target/check/20261117T140610Z/01-agent-files.log)
+check.sh: json-config PASSED (0 s; log target/check/20261117T140610Z/02-json-config.log)
+check.sh: shell-syntax PASSED (0 s; log target/check/20261117T140610Z/03-shell-syntax.log)
+check.sh: shell-lint PASSED (6 s; log target/check/20261117T140610Z/04-shell-lint.log)
+check.sh: sbt-check SKIPPED
+check.sh: smoke-local SKIPPED
+check.sh: datasets PASSED (1 s; log target/check/20261117T140610Z/07-datasets.log)
+check.sh: terraform-fmt PASSED (0 s; log target/check/20261117T140610Z/08-terraform-fmt.log)
+check.sh: terraform-init PASSED (0 s; log target/check/20261117T140610Z/09-terraform-init.log)
+check.sh: terraform-validate PASSED (1 s; log target/check/20261117T140610Z/10-terraform-validate.log)
+check.sh: terraform-test PASSED (13 s; log target/check/20261117T140610Z/11-terraform-test.log)
+check.sh: trivy PASSED (1 s; log target/check/20261117T140610Z/12-trivy.log)
+check.sh: script-tests FAILED (exit 1; 239 s; log target/check/20261117T140610Z/13-script-tests.log)
+check.sh: FAILED at script-tests; later steps did not run

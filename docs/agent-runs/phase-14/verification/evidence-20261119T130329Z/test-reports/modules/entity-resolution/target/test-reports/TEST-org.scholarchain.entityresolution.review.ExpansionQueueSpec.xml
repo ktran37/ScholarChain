@@ -1,0 +1,40 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuite hostname="Kims-MacBook-Pro.local" name="org.scholarchain.entityresolution.review.ExpansionQueueSpec" tests="15" errors="0" failures="0" skipped="0" time="0.423" timestamp="2026-11-19T04:42:48">
+          <properties>
+      <property name="java.specification.version" value="17"/><property name="sun.jnu.encoding" value="UTF-8"/><property name="sun.arch.data.model" value="64"/><property name="java.vendor.url" value="https://github.com/Homebrew/homebrew-core/issues"/><property name="sun.boot.library.path" value="/opt/homebrew/Cellar/openjdk@17/17.0.20.1/libexec/openjdk.jdk/Contents/Home/lib"/><property name="sun.java.command" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt-launch.jar check"/><property name="jdk.debug" value="release"/><property name="java.specification.vendor" value="Oracle Corporation"/><property name="java.version.date" value="2026-08-18"/><property name="java.home" value="/opt/homebrew/Cellar/openjdk@17/17.0.20.1/libexec/openjdk.jdk/Contents/Home"/><property name="file.separator" value="/"/><property name="java.vm.compressedOopsMode" value="Non-zero disjoint base"/><property name="line.separator" value="
+"/><property name="java.vm.specification.vendor" value="Oracle Corporation"/><property name="java.specification.name" value="Java Platform API Specification"/><property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/><property name="java.runtime.version" value="17.0.20.1+0"/><property name="user.name" value="ktran"/><property name="log4j.ignoreTCL" value="true"/><property name="file.encoding" value="UTF-8"/><property name="java.vendor.version" value="Homebrew"/><property name="java.io.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/"/><property name="java.version" value="17.0.20.1"/><property name="java.vm.specification.name" value="Java Virtual Machine Specification"/><property name="native.encoding" value="UTF-8"/><property name="java.library.path" value="/Users/ktran/Library/Java/Extensions:/Library/Java/Extensions:/Network/Library/Java/Extensions:/System/Library/Java/Extensions:/usr/lib/java:."/><property name="java.vendor" value="Homebrew"/><property name="java.specification.maintenance.version" value="1"/><property name="scala.ext.dirs" value="/Users/ktran/.sbt/1.0/java9-rt-ext-homebrew_17_0_20_1"/><property name="sun.io.unicode.encoding" value="UnicodeBig"/><property name="socksNonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="java.class.path" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt-launch.jar"/><property name="java.vm.vendor" value="Homebrew"/><property name="jline.shutdownhook" value="false"/><property name="user.timezone" value="America/Chicago"/><property name="java.vm.specification.version" value="17"/><property name="os.name" value="Mac OS X"/><property name="sun.java.launcher" value="SUN_STANDARD"/><property name="user.country" value="US"/><property name="http.nonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="sun.cpu.endian" value="little"/><property name="user.home" value="/Users/ktran"/><property name="user.language" value="en"/><property name="sbt.script" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt"/><property name="sbt.ipcsocket.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/.sbt3fd33f1e/ipcsocket"/><property name="swoval.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/.sbt3fd33f1e/swoval"/><property name="jline.esc.timeout" value="0"/><property name="ftp.nonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="path.separator" value=":"/><property name="os.version" value="27.2.1"/><property name="jna.nosys" value="true"/><property name="java.runtime.name" value="OpenJDK Runtime Environment"/><property name="sbt.log.noformat" value="true"/><property name="java.vm.name" value="OpenJDK 64-Bit Server VM"/><property name="java.vendor.url.bug" value="https://github.com/Homebrew/homebrew-core/issues"/><property name="user.dir" value="/Users/ktran/Downloads/cs441/ScholarChain"/><property name="os.arch" value="aarch64"/><property name="java.vm.info" value="mixed mode, sharing"/><property name="java.vm.version" value="17.0.20.1+0"/><property name="java.class.version" value="61.0"/>
+    </properties>
+          <testcase classname="org.scholarchain.entityresolution.review.ExpansionQueueSpec" name="flag off: queue, manifest and label template reproduce the rule-2 bytes" time="0.1">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.ExpansionQueueSpec" name="the frozen batch bytes reproduce from the frozen rule-1 queue (written to a temp dir)" time="0.039">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.ExpansionQueueSpec" name="the manifest command names the opt-in only when the opt-in is used" time="0.128">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.ExpansionQueueSpec" name="flag off: no expansion input, counter or block appears in the manifest" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.ExpansionQueueSpec" name="flag on: the 30 expansion works are loaded and appended to the Crossref source" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.ExpansionQueueSpec" name="flag on: the manifest records the expansion path, sha256, bytes, records and provenance" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.ExpansionQueueSpec" name="duplicate DOIs are removed and counted: against a base work and within the expansion" time="0.078">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.ExpansionQueueSpec" name="a missing expansion file, a wrong data sha or a wrong provenance sha is refused" time="0.033">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.ExpansionQueueSpec" name="CLI: a tampered expansion file exits 2 and writes nothing" time="0.015">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.ExpansionQueueSpec" name="CLI: a missing expansion file exits 2 and writes nothing" time="0.011">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.ExpansionQueueSpec" name="CLI: the opt-in needs an explicit out dir, and refuses the frozen review-queue directory" time="0.01">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.ExpansionQueueSpec" name="flag on: every flag-off queue line is reproduced byte for byte (pair IDs unchanged)" time="0.005">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.ExpansionQueueSpec" name="flag on: the expansion works reach candidate generation (measured, rule version 2)" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.ExpansionQueueSpec" name="flag on: 14 of the 15 stratum-B selection pairs reach W2; the 15th is below the builder threshold" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.ExpansionQueueSpec" name="flag on: the 30 expansion works add two researcher-identity hard negatives (rule 2)" time="0.001">
+                      
+                    </testcase>
+          <system-out><![CDATA[]]></system-out>
+          <system-err><![CDATA[]]></system-err>
+        </testsuite>

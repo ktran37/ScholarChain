@@ -1,0 +1,14 @@
+version: 0.11.0
+shellcheck -x (every severity): 43 file(s) under scripts/
+
+In scripts/test/test-check.sh line 71:
+printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$*" >>"${FAKE_DIR}/timeout.log"\nexec %q "$@"\n' "$(command -v timeout)" >"${T}/bin/timeout"
+       ^-- SC2016 (info): Expressions don't expand in single quotes, use double quotes for that.
+
+
+In scripts/test/test-deploy.sh line 196:
+printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$*" >>"${FAKE_DIR}/timeout.log"\nexec %q "$@"\n' "$REAL_TIMEOUT" >"${T}/tshim/timeout"
+       ^-- SC2016 (info): Expressions don't expand in single quotes, use double quotes for that.
+
+For more information:
+  https://www.shellcheck.net/wiki/SC2016 -- Expressions don't expand in singl...

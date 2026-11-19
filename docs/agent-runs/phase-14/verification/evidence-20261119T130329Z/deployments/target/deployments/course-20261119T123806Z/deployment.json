@@ -1,0 +1,16 @@
+{
+  "environment": "course",
+  "region": "us-east-1",
+  "planKind": "full",
+  "gitSha": "54260c808ba8e92f72faa8afb2a58d7f8dcb4b7e",
+  "headSha": "91d1bc0d447ff98e9807307fe7a88d4dc750c762",
+  "planSha256": "cd5c23df14492eae8d34acb2c9bed016a893819e778a47438bff4b52a9dab5ff",
+  "taskDefinition": "arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-services:4",
+  "imageDigest": "sha256:d09960dbd5dc11a5c01d35da6da2d062df75991de8c17ef377fa112c50f28d16",
+  "batchImageDigest": "sha256:8ac36d46669d232d0e4b72778afd8923cb019685043784819dc76ad980e7d817",
+  "approvalRecord": "docs/agent-runs/phase-14/human-gate-deploy-prompts-54260c8.md",
+  "finishedAt": "2026-11-19T12:41:53Z",
+  "packageManifest": "target/package/54260c808ba8e92f72faa8afb2a58d7f8dcb4b7e/manifest.json",
+  "localImageId": "sha256:d09960dbd5dc11a5c01d35da6da2d062df75991de8c17ef377fa112c50f28d16",
+  "batchLocalImageId": "sha256:8ac36d46669d232d0e4b72778afd8923cb019685043784819dc76ad980e7d817"
+}

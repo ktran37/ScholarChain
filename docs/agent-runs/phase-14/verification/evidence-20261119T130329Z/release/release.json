@@ -1,0 +1,18 @@
+{
+  "schema": "evidence-release-v1",
+  "headSha": "b0a51ff515fb126f238cd43ea7e47dfb63785b70",
+  "branch": "main",
+  "tree": "dirty",
+  "changedPaths": 2,
+  "archivedAt": "2026-11-19T13:04:05Z",
+  "tools": {
+    "bash": "3.2.57(1)-release",
+    "git": "git version 2.39.5 (Apple Git-154)",
+    "jq": "jq-1.7.1-apple",
+    "perl": "v5.34.1",
+    "java": "openjdk version \"17.0.20.1\" 2026-08-18",
+    "sbt": "1.12.15",
+    "terraform": "1.16.5"
+  },
+  "archivedBy": "scripts/archive-evidence.sh"
+}

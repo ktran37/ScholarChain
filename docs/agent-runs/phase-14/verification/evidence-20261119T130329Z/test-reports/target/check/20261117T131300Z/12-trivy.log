@@ -1,0 +1,66 @@
+Version: 0.76.2
+Check Bundle:
+  Digest: sha256:b591e9190cff4aa4e385b1a25bccfd9ecf178d3c77fd194e1410b7ce7e1df058
+  DownloadedAt: 2026-11-17 02:23:44.870993 +0000 UTC
+2026-11-17T07:31:06-06:00	INFO	[misconfig] Misconfiguration scanning is enabled
+2026-11-17T07:31:06-06:00	INFO	[checks-client] No downloadable checks were loaded as --skip-check-update is enabled, loading from existing cache...
+2026-11-17T07:31:06-06:00	INFO	[terraform scanner] Scanning root module	file_path="envs/course"
+2026-11-17T07:31:06-06:00	WARN	[terraform parser] Variable values were not found in the environment or variable files. Evaluating may not work correctly.	module="root" variables="app_config, environment, expires_on, image_tag, owner"
+2026-11-17T07:31:06-06:00	INFO	[terraform executor] Ignore finding	rule="aws-elb-http-not-used" range="modules/runtime/main.tf:509-518"
+2026-11-17T07:31:06-06:00	INFO	[terraform executor] Ignore finding	rule="aws-neptune-encryption-customer-key" range="modules/neptune/main.tf:101-121"
+2026-11-17T07:31:06-06:00	INFO	[terraform executor] Ignore finding	rule="aws-ecs-enable-container-insight" range="modules/runtime/main.tf:328"
+2026-11-17T07:31:06-06:00	INFO	[terraform executor] Ignore finding	rule="aws-ecs-no-plaintext-secrets" range="modules/embedding-worker/main.tf:297-336"
+2026-11-17T07:31:06-06:00	INFO	[terraform executor] Ignore finding	rule="aws-s3-enable-versioning" range="modules/data-lake/main.tf:104"
+2026-11-17T07:31:06-06:00	INFO	[terraform executor] Ignore finding	rule="aws-ecr-repository-customer-key" range="modules/runtime/main.tf:78"
+2026-11-17T07:31:06-06:00	INFO	[terraform executor] Ignore finding	rule="aws-ecr-repository-customer-key" range="modules/runtime/main.tf:78"
+2026-11-17T07:31:06-06:00	INFO	[terraform executor] Ignore finding	rule="aws-ssm-secret-use-customer-key" range="modules/identity/main.tf:53-58"
+2026-11-17T07:31:06-06:00	INFO	[terraform executor] Ignore finding	rule="aws-ssm-secret-use-customer-key" range="modules/identity/main.tf:53-58"
+2026-11-17T07:31:06-06:00	INFO	[terraform executor] Ignore finding	rule="aws-ssm-secret-use-customer-key" range="modules/identity/main.tf:53-58"
+2026-11-17T07:31:06-06:00	INFO	[terraform executor] Ignore finding	rule="aws-cloudfront-enable-logging" range="modules/runtime/main.tf:555-605"
+2026-11-17T07:31:06-06:00	INFO	[terraform executor] Ignore finding	rule="aws-sns-enable-topic-encryption" range="modules/foundation/main.tf:24-26"
+2026-11-17T07:31:06-06:00	INFO	[terraform executor] Ignore finding	rule="aws-s3-encryption-customer-key" range="modules/data-lake/main.tf:87-95"
+2026-11-17T07:31:06-06:00	INFO	[terraform executor] Ignore finding	rule="aws-dynamodb-table-customer-key" range="modules/dynamodb/main.tf:89"
+2026-11-17T07:31:06-06:00	INFO	[terraform executor] Ignore finding	rule="aws-cloudfront-enable-waf" range="modules/runtime/main.tf:555-605"
+2026-11-17T07:31:06-06:00	INFO	[terraform executor] Ignore finding	rule="aws-cloudwatch-log-group-customer-key" range="modules/neptune/main.tf:57-60"
+2026-11-17T07:31:06-06:00	INFO	[terraform executor] Ignore finding	rule="aws-cloudwatch-log-group-customer-key" range="modules/observability/main.tf:67-70"
+2026-11-17T07:31:06-06:00	INFO	[terraform executor] Ignore finding	rule="aws-cloudwatch-log-group-customer-key" range="modules/runtime/main.tf:111-115"
+2026-11-17T07:31:06-06:00	INFO	[terraform executor] Ignore finding	rule="aws-cloudwatch-log-group-customer-key" range="modules/runtime/main.tf:111-115"
+2026-11-17T07:31:06-06:00	INFO	[terraform executor] Ignore finding	rule="aws-cloudwatch-log-group-customer-key" range="modules/runtime/main.tf:111-115"
+2026-11-17T07:31:06-06:00	INFO	[terraform executor] Ignore finding	rule="aws-cloudwatch-log-group-customer-key" range="modules/runtime/main.tf:111-115"
+2026-11-17T07:31:06-06:00	INFO	[terraform executor] Ignore finding	rule="aws-cloudwatch-log-group-customer-key" range="modules/embedding-worker/main.tf:276-279"
+2026-11-17T07:31:06-06:00	INFO	[terraform executor] Ignore finding	rule="aws-cloudwatch-log-group-customer-key" range="modules/batch-runner/main.tf:337-340"
+2026-11-17T07:31:06-06:00	INFO	[terraform executor] Ignore finding	rule="aws-cloudwatch-log-group-customer-key" range="modules/workflow/main.tf:345-348"
+2026-11-17T07:31:06-06:00	INFO	Detected config files	num=11
+
+Report Summary
+
+┌──────────────────────────────────┬───────────┬───────────────────┐
+│              Target              │   Type    │ Misconfigurations │
+├──────────────────────────────────┼───────────┼───────────────────┤
+│ envs/course                      │ terraform │         0         │
+├──────────────────────────────────┼───────────┼───────────────────┤
+│ modules/batch-runner/main.tf     │ terraform │         0         │
+├──────────────────────────────────┼───────────┼───────────────────┤
+│ modules/data-lake/main.tf        │ terraform │         0         │
+├──────────────────────────────────┼───────────┼───────────────────┤
+│ modules/dynamodb/main.tf         │ terraform │         0         │
+├──────────────────────────────────┼───────────┼───────────────────┤
+│ modules/embedding-worker/main.tf │ terraform │         0         │
+├──────────────────────────────────┼───────────┼───────────────────┤
+│ modules/foundation/main.tf       │ terraform │         0         │
+├──────────────────────────────────┼───────────┼───────────────────┤
+│ modules/identity/main.tf         │ terraform │         0         │
+├──────────────────────────────────┼───────────┼───────────────────┤
+│ modules/neptune/main.tf          │ terraform │         0         │
+├──────────────────────────────────┼───────────┼───────────────────┤
+│ modules/observability/main.tf    │ terraform │         0         │
+├──────────────────────────────────┼───────────┼───────────────────┤
+│ modules/runtime/main.tf          │ terraform │         0         │
+├──────────────────────────────────┼───────────┼───────────────────┤
+│ modules/workflow/main.tf         │ terraform │         0         │
+└──────────────────────────────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+note: trivy used its local checks cache; nothing was downloaded (--skip-check-update)

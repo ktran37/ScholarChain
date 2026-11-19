@@ -1,0 +1,32 @@
+ok - full run: 13 steps in order, each with a ::step:: marker and a PASSED line; last line 'check.sh: ALL GATES PASSED'; exit 0
+ok - smoke-local runs right after sbt-check, as scripts/test/smoke-local.sh --build with its evidence under the run's log directory
+ok - logs: one per step under target/check/<utc>/ and summary.txt with the 14 result lines
+ok - the steps call validate-agent-files --all, jq, bash -n, shellcheck -x (hooks at -S warning), sbt check, the dataset validator, terraform fmt/init -backend=false -lockfile=readonly/validate, trivy --exit-code 1 --skip-check-update and run-all.sh
+ok - P13-R1-10: every bounded step runs under timeout -k 30 without --foreground (its whole process group is stopped at the bound)
+ok - check.sh writes no test marker, makes no AWS call and never plans or applies
+ok - a failure at agent-files stops the run: exit 1, 'FAILED at agent-files', no later step runs
+ok - a failure at json-config stops the run: exit 1, 'FAILED at json-config', no later step runs
+ok - a failure at shell-syntax stops the run: exit 1, 'FAILED at shell-syntax', no later step runs
+ok - a failure at shell-lint stops the run: exit 1, 'FAILED at shell-lint', no later step runs
+ok - a failure at sbt-check stops the run: exit 1, 'FAILED at sbt-check', no later step runs
+ok - a failure at smoke-local stops the run: exit 1, 'FAILED at smoke-local', no later step runs
+ok - a failure at datasets stops the run: exit 1, 'FAILED at datasets', no later step runs
+ok - a failure at terraform-fmt stops the run: exit 1, 'FAILED at terraform-fmt', no later step runs
+ok - a failure at terraform-init stops the run: exit 1, 'FAILED at terraform-init', no later step runs
+ok - a failure at terraform-validate stops the run: exit 1, 'FAILED at terraform-validate', no later step runs
+ok - a failure at terraform-test stops the run: exit 1, 'FAILED at terraform-test', no later step runs
+ok - a failure at trivy stops the run: exit 1, 'FAILED at trivy', no later step runs
+ok - a failure at script-tests stops the run: exit 1, 'FAILED at script-tests', no later step runs
+ok - a failure at json-config stops the run: exit 1, 'FAILED at json-config', no later step runs
+ok - a failure at datasets stops the run: exit 1, 'FAILED at datasets', no later step runs
+ok - a missing .mcp.json, or a dataset manifest without its validator, fails its step
+ok - --skip sbt-check: the step prints SKIPPED, the others run, exit 3 and a 'PARTIAL RUN - NOT A PASS' last line
+ok - --only shell-syntax --only json-config: 2 steps run, 11 SKIPPED, exit 3
+ok - --skip smoke-local: SKIPPED, not run, exit 3
+ok - a failure in a partial run still exits 1 (FAILED at trivy)
+ok - usage errors (unknown step, missing step name, unknown option, --skip with --only) exit 2
+ok - --help documents the exit codes, the partial mode, the hook severity and the marker rule; --list prints the 13 steps
+ok - without datasets/ (and none at HEAD) the datasets step says NOT PRESENT (nothing invented) and passes
+ok - a failure at datasets stops the run: exit 1, 'FAILED at datasets', no later step runs
+ok - P13-R1-06: a validator tracked at HEAD but missing on disk fails the datasets step (no NOT PRESENT pass)
+PASS: 31 checks (scripts/check.sh; offline, fakes and stubs only)

@@ -1,0 +1,60 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuite hostname="Kims-MacBook-Pro.local" name="org.scholarchain.entityresolution.review.StratifiedSplitSpec" tests="25" errors="0" failures="0" skipped="0" time="17.062" timestamp="2026-11-19T04:42:16">
+          <properties>
+      <property name="java.specification.version" value="17"/><property name="sun.jnu.encoding" value="UTF-8"/><property name="sun.arch.data.model" value="64"/><property name="java.vendor.url" value="https://github.com/Homebrew/homebrew-core/issues"/><property name="sun.boot.library.path" value="/opt/homebrew/Cellar/openjdk@17/17.0.20.1/libexec/openjdk.jdk/Contents/Home/lib"/><property name="sun.java.command" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt-launch.jar check"/><property name="jdk.debug" value="release"/><property name="java.specification.vendor" value="Oracle Corporation"/><property name="java.version.date" value="2026-08-18"/><property name="java.home" value="/opt/homebrew/Cellar/openjdk@17/17.0.20.1/libexec/openjdk.jdk/Contents/Home"/><property name="file.separator" value="/"/><property name="java.vm.compressedOopsMode" value="Non-zero disjoint base"/><property name="line.separator" value="
+"/><property name="java.vm.specification.vendor" value="Oracle Corporation"/><property name="java.specification.name" value="Java Platform API Specification"/><property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/><property name="java.runtime.version" value="17.0.20.1+0"/><property name="user.name" value="ktran"/><property name="log4j.ignoreTCL" value="true"/><property name="file.encoding" value="UTF-8"/><property name="java.vendor.version" value="Homebrew"/><property name="java.io.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/"/><property name="java.version" value="17.0.20.1"/><property name="java.vm.specification.name" value="Java Virtual Machine Specification"/><property name="native.encoding" value="UTF-8"/><property name="java.library.path" value="/Users/ktran/Library/Java/Extensions:/Library/Java/Extensions:/Network/Library/Java/Extensions:/System/Library/Java/Extensions:/usr/lib/java:."/><property name="java.vendor" value="Homebrew"/><property name="java.specification.maintenance.version" value="1"/><property name="scala.ext.dirs" value="/Users/ktran/.sbt/1.0/java9-rt-ext-homebrew_17_0_20_1"/><property name="sun.io.unicode.encoding" value="UnicodeBig"/><property name="socksNonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="java.class.path" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt-launch.jar"/><property name="java.vm.vendor" value="Homebrew"/><property name="jline.shutdownhook" value="false"/><property name="user.timezone" value="America/Chicago"/><property name="java.vm.specification.version" value="17"/><property name="os.name" value="Mac OS X"/><property name="sun.java.launcher" value="SUN_STANDARD"/><property name="user.country" value="US"/><property name="http.nonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="sun.cpu.endian" value="little"/><property name="user.home" value="/Users/ktran"/><property name="user.language" value="en"/><property name="sbt.script" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt"/><property name="sbt.ipcsocket.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/.sbt3fd33f1e/ipcsocket"/><property name="swoval.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/.sbt3fd33f1e/swoval"/><property name="jline.esc.timeout" value="0"/><property name="ftp.nonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="path.separator" value=":"/><property name="os.version" value="27.2.1"/><property name="jna.nosys" value="true"/><property name="java.runtime.name" value="OpenJDK Runtime Environment"/><property name="sbt.log.noformat" value="true"/><property name="java.vm.name" value="OpenJDK 64-Bit Server VM"/><property name="java.vendor.url.bug" value="https://github.com/Homebrew/homebrew-core/issues"/><property name="user.dir" value="/Users/ktran/Downloads/cs441/ScholarChain"/><property name="os.arch" value="aarch64"/><property name="java.vm.info" value="mixed mode, sharing"/><property name="java.vm.version" value="17.0.20.1+0"/><property name="java.class.version" value="61.0"/>
+    </properties>
+          <testcase classname="org.scholarchain.entityresolution.review.StratifiedSplitSpec" name="targets: round half up of 40 %, the work order table (159, 14, 59, 28, 23 -&gt; 114)" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.StratifiedSplitSpec" name="strata: task x label x source; a rule-2 MATCH joins its task's MATCH stratum" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.StratifiedSplitSpec" name="the source must come from the recorded rule-2 file: unknown or differing rows refuse" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.StratifiedSplitSpec" name="every stratum meets its target exactly; whole components stay whole; no refused leak" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.StratifiedSplitSpec" name="leak-free subset: HELD_OUT pairs none of whose keys is on a CALIBRATION pair" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.StratifiedSplitSpec" name="deterministic: the same inputs and seed give byte-identical manifests" time="1.786">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.StratifiedSplitSpec" name="the annealing never ends worse than its greedy start (shared keys)" time="0.002">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.StratifiedSplitSpec" name="manifest: status DRY_RUN, seed, rounding rule, algorithm, inputs and per-stratum rows" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.StratifiedSplitSpec" name="report tables: every row has as many cells as its header (stratum ids hold '|')" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.StratifiedSplitSpec" name="leakage: a whole component in both splits is refused, with its keys" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.StratifiedSplitSpec" name="leakage: a pair assigned twice and a swapped-orientation duplicate are refused" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.StratifiedSplitSpec" name="verify: the dry run and the frozen manifest recompute; input changes are reported" time="2.688">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.StratifiedSplitSpec" name="verify (FROZEN, review finding 1): the record is required, must be the one frozen with and must hold the hash" time="8.977">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.StratifiedSplitSpec" name="ApprovalRecord.load: canonical path only, relative to the root, no link, regular file" time="0.006">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.StratifiedSplitSpec" name="approval line: the hash only in prose does not approve" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.StratifiedSplitSpec" name="approval line: a wrong or malformed hash on the line, or a second line, is refused" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.StratifiedSplitSpec" name="approval line: the exact line approves; trailing whitespace and CRLF are allowed" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.StratifiedSplitSpec" name="anchor: a fake root holding only build.sbt and a record is refused" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.StratifiedSplitSpec" name="anchor: the production root is the repository, from the code location, with the markers" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.StratifiedSplitSpec" name="P13B-A3c (review round 4 finding 2): a shadow root whose relative code location is not under modules/entity-resolution/ is refused for production" time="0.004">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.StratifiedSplitSpec" name="anchor: a TEST-ONLY root must be a temporary directory outside the repository" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.StratifiedSplitSpec" name="verify: the listed shared keys must equal the recomputed keys exactly" time="0.897">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.StratifiedSplitSpec" name="verify: a re-hashed manifest that splits a whole component is refused as a leak" time="1.792">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.StratifiedSplitSpec" name="verify: another seed, a DRY_RUN without status or a /6 manifest is refused" time="0.9">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.review.StratifiedSplitSpec" name="freeze record: status FROZEN, the approval record and the dry-run manifest by sha256" time="0.001">
+                      
+                    </testcase>
+          <system-out><![CDATA[]]></system-out>
+          <system-err><![CDATA[]]></system-err>
+        </testsuite>

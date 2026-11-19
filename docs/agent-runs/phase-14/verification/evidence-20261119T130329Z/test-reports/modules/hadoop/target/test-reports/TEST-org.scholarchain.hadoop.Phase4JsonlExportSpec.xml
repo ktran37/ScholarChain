@@ -1,0 +1,50 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuite hostname="Kims-MacBook-Pro.local" name="org.scholarchain.hadoop.Phase4JsonlExportSpec" tests="20" errors="0" failures="0" skipped="0" time="3.403" timestamp="2026-11-19T04:51:39">
+          <properties>
+      <property name="java.specification.version" value="17"/><property name="sun.jnu.encoding" value="UTF-8"/><property name="sun.arch.data.model" value="64"/><property name="java.vendor.url" value="https://github.com/Homebrew/homebrew-core/issues"/><property name="sun.boot.library.path" value="/opt/homebrew/Cellar/openjdk@17/17.0.20.1/libexec/openjdk.jdk/Contents/Home/lib"/><property name="sun.java.command" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt-launch.jar check"/><property name="jdk.debug" value="release"/><property name="java.specification.vendor" value="Oracle Corporation"/><property name="java.version.date" value="2026-08-18"/><property name="java.home" value="/opt/homebrew/Cellar/openjdk@17/17.0.20.1/libexec/openjdk.jdk/Contents/Home"/><property name="file.separator" value="/"/><property name="java.vm.compressedOopsMode" value="Non-zero disjoint base"/><property name="line.separator" value="
+"/><property name="java.vm.specification.vendor" value="Oracle Corporation"/><property name="java.specification.name" value="Java Platform API Specification"/><property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/><property name="java.runtime.version" value="17.0.20.1+0"/><property name="user.name" value="ktran"/><property name="log4j.ignoreTCL" value="true"/><property name="file.encoding" value="UTF-8"/><property name="java.vendor.version" value="Homebrew"/><property name="java.io.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/"/><property name="java.version" value="17.0.20.1"/><property name="java.vm.specification.name" value="Java Virtual Machine Specification"/><property name="native.encoding" value="UTF-8"/><property name="java.library.path" value="/Users/ktran/Library/Java/Extensions:/Library/Java/Extensions:/Network/Library/Java/Extensions:/System/Library/Java/Extensions:/usr/lib/java:."/><property name="java.vendor" value="Homebrew"/><property name="java.specification.maintenance.version" value="1"/><property name="scala.ext.dirs" value="/Users/ktran/.sbt/1.0/java9-rt-ext-homebrew_17_0_20_1"/><property name="sun.io.unicode.encoding" value="UnicodeBig"/><property name="socksNonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="java.class.path" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt-launch.jar"/><property name="java.vm.vendor" value="Homebrew"/><property name="jline.shutdownhook" value="false"/><property name="user.timezone" value="America/Chicago"/><property name="java.vm.specification.version" value="17"/><property name="os.name" value="Mac OS X"/><property name="sun.java.launcher" value="SUN_STANDARD"/><property name="user.country" value="US"/><property name="http.nonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="sun.cpu.endian" value="little"/><property name="user.home" value="/Users/ktran"/><property name="user.language" value="en"/><property name="sbt.script" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt"/><property name="sbt.ipcsocket.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/.sbt3fd33f1e/ipcsocket"/><property name="swoval.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/.sbt3fd33f1e/swoval"/><property name="jline.esc.timeout" value="0"/><property name="ftp.nonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="path.separator" value=":"/><property name="os.version" value="27.2.1"/><property name="jna.nosys" value="true"/><property name="java.runtime.name" value="OpenJDK Runtime Environment"/><property name="sbt.log.noformat" value="true"/><property name="java.vm.name" value="OpenJDK 64-Bit Server VM"/><property name="java.vendor.url.bug" value="https://github.com/Homebrew/homebrew-core/issues"/><property name="user.dir" value="/Users/ktran/Downloads/cs441/ScholarChain"/><property name="os.arch" value="aarch64"/><property name="java.vm.info" value="mixed mode, sharing"/><property name="java.vm.version" value="17.0.20.1+0"/><property name="java.class.version" value="61.0"/>
+    </properties>
+          <testcase classname="org.scholarchain.hadoop.Phase4JsonlExportSpec" name="golden: line counts and key digests over the committed samples" time="2.386">
+                      
+                    </testcase><testcase classname="org.scholarchain.hadoop.Phase4JsonlExportSpec" name="each line is a bare core-contract JSON object, sorted, and carries the new rule version" time="0.043">
+                      
+                    </testcase><testcase classname="org.scholarchain.hadoop.Phase4JsonlExportSpec" name="running the export twice on one run gives identical bytes" time="0.075">
+                      
+                    </testcase><testcase classname="org.scholarchain.hadoop.Phase4JsonlExportSpec" name="export manifest records run id, rule version, line counts and sha256 of each file" time="0.032">
+                      
+                    </testcase><testcase classname="org.scholarchain.hadoop.Phase4JsonlExportSpec" name="fails clearly on a missing, foreign, partial or non-empty-output case" time="0.003">
+                      
+                    </testcase><testcase classname="org.scholarchain.hadoop.Phase4JsonlExportSpec" name="L3: a valid stream with part files but zero records exports as an empty file" time="0.102">
+                      
+                    </testcase><testcase classname="org.scholarchain.hadoop.Phase4JsonlExportSpec" name="L3: a stream directory with no part files at all is refused (a broken run, not empty)" time="0.064">
+                      
+                    </testcase><testcase classname="org.scholarchain.hadoop.Phase4JsonlExportSpec" name="--output that is an existing regular file returns Left and leaves the file unchanged" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.hadoop.Phase4JsonlExportSpec" name="--output whose parent is a regular file returns Left and writes nothing" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.hadoop.Phase4JsonlExportSpec" name="a run directory that is a regular file, and an unreadable run directory, return Left" time="0.002">
+                      
+                    </testcase><testcase classname="org.scholarchain.hadoop.Phase4JsonlExportSpec" name="main exits nonzero with a clear stderr message when --output is a regular file" time="0.128">
+                      
+                    </testcase><testcase classname="org.scholarchain.hadoop.Phase4JsonlExportSpec" name="parseArgs is strict: unknown flag, = form, stray, valueless, repeated, missing" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.hadoop.Phase4JsonlExportSpec" name="main: a stray argument or --output=... is a usage error, exit 2, nothing written" time="0.241">
+                      
+                    </testcase><testcase classname="org.scholarchain.hadoop.Phase4JsonlExportSpec" name="write failure: files and directories created by this run are removed, nothing else" time="0.029">
+                      
+                    </testcase><testcase classname="org.scholarchain.hadoop.Phase4JsonlExportSpec" name="write failure into a pre-existing empty directory keeps the directory, removes files" time="0.054">
+                      
+                    </testcase><testcase classname="org.scholarchain.hadoop.Phase4JsonlExportSpec" name="write failure when removal is impossible reports the partial path and leaves it" time="0.025">
+                      
+                    </testcase><testcase classname="org.scholarchain.hadoop.Phase4JsonlExportSpec" name="works.jsonl holds every source's WorkRecord, including both sides of a same-DOI work" time="0.043">
+                      
+                    </testcase><testcase classname="org.scholarchain.hadoop.Phase4JsonlExportSpec" name="works.jsonl is additive: the three earlier files keep their exact bytes" time="0.056">
+                      
+                    </testcase><testcase classname="org.scholarchain.hadoop.Phase4JsonlExportSpec" name="the export manifest declares the works stream, its contract and the bumped version" time="0.03">
+                      
+                    </testcase><testcase classname="org.scholarchain.hadoop.Phase4JsonlExportSpec" name="an invalid record in the works stream fails the whole export and writes nothing" time="0.089">
+                      
+                    </testcase>
+          <system-out><![CDATA[]]></system-out>
+          <system-err><![CDATA[]]></system-err>
+        </testsuite>

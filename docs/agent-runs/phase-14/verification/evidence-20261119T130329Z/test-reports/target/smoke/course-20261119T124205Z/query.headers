@@ -1,0 +1,14 @@
+HTTP/2 504 
+content-type: application/json; charset=utf-8
+content-length: 270
+date: Thu, 19 Nov 2026 12:42:17 GMT
+cache-control: no-store
+x-trace-id: trace-b4fbb23d6114362ac1df262437141739
+retry-after: 2
+x-request-id: req-380a8883f2a96eb529410eff273fc280
+x-content-type-options: nosniff
+x-cache: Error from cloudfront
+via: 1.1 27973a4945309e3d2ad6b4c6570e2e9c.cloudfront.net (CloudFront)
+x-amz-cf-pop: ORD56-P16
+x-amz-cf-id: jnTipscBgn84Gsw2qY4y_ys8bN0XH_I6p-zyqPluxREoUPTgMw_0-Q==
+

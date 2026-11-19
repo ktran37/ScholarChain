@@ -1,0 +1,1 @@
+{"family":"loader","taskDefinition":"arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-loader:2","command":["loader","--snapshot","snapshot-2026-11-05","--run-id","run-9e35908d2405e70f02d7e11b7fb56137","--max-seconds","1680"],"maxSeconds":1800}

@@ -1,0 +1,46 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuite hostname="Kims-MacBook-Pro.local" name="org.scholarchain.entityresolution.FeaturesSpec" tests="18" errors="0" failures="0" skipped="0" time="0.003" timestamp="2026-11-19T04:44:57">
+          <properties>
+      <property name="java.specification.version" value="17"/><property name="sun.jnu.encoding" value="UTF-8"/><property name="sun.arch.data.model" value="64"/><property name="java.vendor.url" value="https://github.com/Homebrew/homebrew-core/issues"/><property name="sun.boot.library.path" value="/opt/homebrew/Cellar/openjdk@17/17.0.20.1/libexec/openjdk.jdk/Contents/Home/lib"/><property name="sun.java.command" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt-launch.jar check"/><property name="jdk.debug" value="release"/><property name="java.specification.vendor" value="Oracle Corporation"/><property name="java.version.date" value="2026-08-18"/><property name="java.home" value="/opt/homebrew/Cellar/openjdk@17/17.0.20.1/libexec/openjdk.jdk/Contents/Home"/><property name="file.separator" value="/"/><property name="java.vm.compressedOopsMode" value="Non-zero disjoint base"/><property name="line.separator" value="
+"/><property name="java.vm.specification.vendor" value="Oracle Corporation"/><property name="java.specification.name" value="Java Platform API Specification"/><property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/><property name="java.runtime.version" value="17.0.20.1+0"/><property name="user.name" value="ktran"/><property name="log4j.ignoreTCL" value="true"/><property name="file.encoding" value="UTF-8"/><property name="java.vendor.version" value="Homebrew"/><property name="java.io.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/"/><property name="java.version" value="17.0.20.1"/><property name="java.vm.specification.name" value="Java Virtual Machine Specification"/><property name="native.encoding" value="UTF-8"/><property name="java.library.path" value="/Users/ktran/Library/Java/Extensions:/Library/Java/Extensions:/Network/Library/Java/Extensions:/System/Library/Java/Extensions:/usr/lib/java:."/><property name="java.vendor" value="Homebrew"/><property name="java.specification.maintenance.version" value="1"/><property name="scala.ext.dirs" value="/Users/ktran/.sbt/1.0/java9-rt-ext-homebrew_17_0_20_1"/><property name="sun.io.unicode.encoding" value="UnicodeBig"/><property name="socksNonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="java.class.path" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt-launch.jar"/><property name="java.vm.vendor" value="Homebrew"/><property name="jline.shutdownhook" value="false"/><property name="user.timezone" value="America/Chicago"/><property name="java.vm.specification.version" value="17"/><property name="os.name" value="Mac OS X"/><property name="sun.java.launcher" value="SUN_STANDARD"/><property name="user.country" value="US"/><property name="http.nonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="sun.cpu.endian" value="little"/><property name="user.home" value="/Users/ktran"/><property name="user.language" value="en"/><property name="sbt.script" value="/opt/homebrew/Cellar/sbt/2.0.10/libexec/bin/sbt"/><property name="sbt.ipcsocket.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/.sbt3fd33f1e/ipcsocket"/><property name="swoval.tmpdir" value="/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/.sbt3fd33f1e/swoval"/><property name="jline.esc.timeout" value="0"/><property name="ftp.nonProxyHosts" value="local|*.local|169.254/16|*.169.254/16"/><property name="path.separator" value=":"/><property name="os.version" value="27.2.1"/><property name="jna.nosys" value="true"/><property name="java.runtime.name" value="OpenJDK Runtime Environment"/><property name="sbt.log.noformat" value="true"/><property name="java.vm.name" value="OpenJDK 64-Bit Server VM"/><property name="java.vendor.url.bug" value="https://github.com/Homebrew/homebrew-core/issues"/><property name="user.dir" value="/Users/ktran/Downloads/cs441/ScholarChain"/><property name="os.arch" value="aarch64"/><property name="java.vm.info" value="mixed mode, sharing"/><property name="java.vm.version" value="17.0.20.1+0"/><property name="java.class.version" value="61.0"/>
+    </properties>
+          <testcase classname="org.scholarchain.entityresolution.FeaturesSpec" name="feature set is versioned and names are fixed" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.FeaturesSpec" name="every defined feature is emitted exactly once, as PRESENT or MISSING" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.FeaturesSpec" name="missing evidence is MISSING with a reason and no value; it is never 0" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.FeaturesSpec" name="name features: exact, initials, order variant, different" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.FeaturesSpec" name="name.initials is MISSING when a side has no given name" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.FeaturesSpec" name="author order: same work compares one-based positions; different works are not comparable" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.FeaturesSpec" name="H5: shared work is not independent evidence, so coauthor overlap, title, year, venue are MISSING" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.FeaturesSpec" name="different works: coauthor overlap uses surname + first initial keys" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.FeaturesSpec" name="different works: year distance, venue and title use the policy window" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.FeaturesSpec" name="affiliations: best token overlap across the two lists" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.FeaturesSpec" name="external ids feature: agreement is PRESENT 1.0, conflict is PRESENT 0.0, one-sided is MISSING" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.FeaturesSpec" name="citation neighbourhood is computed only when both sides carry citation data" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.FeaturesSpec" name="source reliability uses the weaker source and is MISSING for an unknown source" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.FeaturesSpec" name="work features: title, year, venue, author overlap, author count" time="0.001">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.FeaturesSpec" name="work features: weak repository URL agreement is PRESENT but below 1" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.FeaturesSpec" name="work with markup in the title compares equal to the plain title" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.FeaturesSpec" name="params come from the policy file" time="0.0">
+                      
+                    </testcase><testcase classname="org.scholarchain.entityresolution.FeaturesSpec" name="an exact feature value is always finite and within [0, 1]" time="0.0">
+                      
+                    </testcase>
+          <system-out><![CDATA[]]></system-out>
+          <system-err><![CDATA[]]></system-err>
+        </testsuite>

@@ -1,0 +1,633 @@
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+  ~ update in-place
+-/+ destroy and then create replacement
+
+Terraform will perform the following actions:
+
+  # module.batch_runner.aws_sfn_state_machine.batch will be updated in-place
+  ~ resource "aws_sfn_state_machine" "batch" {
+      ~ definition                = jsonencode(
+            {
+              - Comment        = "ScholarChain one-off batch task with a server-side bound; stops every task whose ARN it knows"
+              - QueryLanguage  = "JSONata"
+              - StartAt        = "Init"
+              - States         = {
+                  - DescribeTask     = {
+                      - Arguments      = {
+                          - Cluster = "arn:aws:ecs:us-east-1:<ACCOUNT-ID>:cluster/scholarchain-course"
+                          - Tasks   = "{% [$TaskArn] %}"
+                        }
+                      - Assign         = {
+                          - ExitCode      = "{% $exists($states.result.Tasks[0].Containers[0].ExitCode) ? $states.result.Tasks[0].Containers[0].ExitCode : -1 %}"
+                          - LastStatus    = "{% $exists($states.result.Tasks[0].LastStatus) ? $states.result.Tasks[0].LastStatus : 'UNKNOWN' %}"
+                          - StoppedReason = "{% $exists($states.result.Tasks[0].StoppedReason) ? $states.result.Tasks[0].StoppedReason : '' %}"
+                        }
+                      - Catch          = [
+                          - {
+                              - Assign      = {
+                                  - Failure = "{% $states.errorOutput %}"
+                                }
+                              - ErrorEquals = [
+                                  - "States.ALL",
+                                ]
+                              - Next        = "StopTask"
+                            },
+                        ]
+                      - Next           = "TaskDone"
+                      - Resource       = "arn:aws:states:::aws-sdk:ecs:describeTasks"
+                      - Retry          = [
+                          - {
+                              - BackoffRate     = 2
+                              - ErrorEquals     = [
+                                  - "States.ALL",
+                                ]
+                              - IntervalSeconds = 5
+                              - MaxAttempts     = 3
+                            },
+                        ]
+                      - TimeoutSeconds = 30
+                      - Type           = "Task"
+                    }
+                  - FindStartedTask  = {
+                      - Arguments      = {
+                          - Cluster   = "arn:aws:ecs:us-east-1:<ACCOUNT-ID>:cluster/scholarchain-course"
+                          - StartedBy = "{% $states.context.Execution.Name %}"
+                        }
+                      - Assign         = {
+                          - Lookups = "{% $Lookups + 1 %}"
+                          - TaskArn = "{% $exists($states.result.TaskArns[0]) ? $states.result.TaskArns[0] : '' %}"
+                        }
+                      - Catch          = [
+                          - {
+                              - Assign      = {
+                                  - Lookups = "{% $Lookups + 1 %}"
+                                }
+                              - ErrorEquals = [
+                                  - "States.ALL",
+                                ]
+                              - Next        = "StopIfStarted"
+                            },
+                        ]
+                      - Next           = "StopIfStarted"
+                      - Resource       = "arn:aws:states:::aws-sdk:ecs:listTasks"
+                      - Retry          = [
+                          - {
+                              - BackoffRate     = 2
+                              - ErrorEquals     = [
+                                  - "States.ALL",
+                                ]
+                              - IntervalSeconds = 5
+                              - MaxAttempts     = 3
+                            },
+                        ]
+                      - TimeoutSeconds = 30
+                      - Type           = "Task"
+                    }
+                  - Init             = {
+                      - Assign = {
+                          - Deadline      = 0
+                          - ExitCode      = -1
+                          - Failure       = ""
+                          - LastStatus    = ""
+                          - Lookups       = 0
+                          - StoppedReason = ""
+                          - TaskArn       = ""
+                        }
+                      - Next   = "Validate"
+                      - Type   = "Pass"
+                    }
+                  - InvalidInput     = {
+                      - Cause = "The execution input does not match the batch task input contract; no task was started."
+                      - Error = "InvalidInput"
+                      - Type  = "Fail"
+                    }
+                  - RunTask          = {
+                      - Arguments      = {
+                          - Cluster              = "arn:aws:ecs:us-east-1:<ACCOUNT-ID>:cluster/scholarchain-course"
+                          - Count                = 1
+                          - LaunchType           = "FARGATE"
+                          - NetworkConfiguration = "{% $lookup({\"embedding\":{\"container\":\"embedding\",\"network\":{\"AwsvpcConfiguration\":{\"AssignPublicIp\":\"ENABLED\",\"SecurityGroups\":[\"sg-0dec13c25740d642b\"],\"Subnets\":[\"subnet-02d1e4efd84d4bc7d\",\"subnet-014cfaf38073c066d\"]}},\"taskDefinition\":\"arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-embedding:1\"},\"entity-resolution\":{\"container\":\"entity-resolution\",\"network\":{\"AwsvpcConfiguration\":{\"AssignPublicIp\":\"ENABLED\",\"SecurityGroups\":[\"sg-0dec13c25740d642b\"],\"Subnets\":[\"subnet-02d1e4efd84d4bc7d\",\"subnet-014cfaf38073c066d\"]}},\"taskDefinition\":\"arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-entity-resolution:1\"},\"loader\":{\"container\":\"loader\",\"network\":{\"AwsvpcConfiguration\":{\"AssignPublicIp\":\"ENABLED\",\"SecurityGroups\":[\"sg-0870a7cfb79d05bb0\"],\"Subnets\":[\"subnet-02d1e4efd84d4bc7d\",\"subnet-014cfaf38073c066d\"]}},\"taskDefinition\":\"arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-loader:1\"}}, $states.context.Execution.Input.family).network %}"
+                          - Overrides            = "{% {'ContainerOverrides': [{'Name': $lookup({\"embedding\":{\"container\":\"embedding\",\"network\":{\"AwsvpcConfiguration\":{\"AssignPublicIp\":\"ENABLED\",\"SecurityGroups\":[\"sg-0dec13c25740d642b\"],\"Subnets\":[\"subnet-02d1e4efd84d4bc7d\",\"subnet-014cfaf38073c066d\"]}},\"taskDefinition\":\"arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-embedding:1\"},\"entity-resolution\":{\"container\":\"entity-resolution\",\"network\":{\"AwsvpcConfiguration\":{\"AssignPublicIp\":\"ENABLED\",\"SecurityGroups\":[\"sg-0dec13c25740d642b\"],\"Subnets\":[\"subnet-02d1e4efd84d4bc7d\",\"subnet-014cfaf38073c066d\"]}},\"taskDefinition\":\"arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-entity-resolution:1\"},\"loader\":{\"container\":\"loader\",\"network\":{\"AwsvpcConfiguration\":{\"AssignPublicIp\":\"ENABLED\",\"SecurityGroups\":[\"sg-0870a7cfb79d05bb0\"],\"Subnets\":[\"subnet-02d1e4efd84d4bc7d\",\"subnet-014cfaf38073c066d\"]}},\"taskDefinition\":\"arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-loader:1\"}}, $states.context.Execution.Input.family).container, 'Command': $states.context.Execution.Input.command}]} %}"
+                          - StartedBy            = "{% $states.context.Execution.Name %}"
+                          - TaskDefinition       = "{% $lookup({\"embedding\":{\"container\":\"embedding\",\"network\":{\"AwsvpcConfiguration\":{\"AssignPublicIp\":\"ENABLED\",\"SecurityGroups\":[\"sg-0dec13c25740d642b\"],\"Subnets\":[\"subnet-02d1e4efd84d4bc7d\",\"subnet-014cfaf38073c066d\"]}},\"taskDefinition\":\"arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-embedding:1\"},\"entity-resolution\":{\"container\":\"entity-resolution\",\"network\":{\"AwsvpcConfiguration\":{\"AssignPublicIp\":\"ENABLED\",\"SecurityGroups\":[\"sg-0dec13c25740d642b\"],\"Subnets\":[\"subnet-02d1e4efd84d4bc7d\",\"subnet-014cfaf38073c066d\"]}},\"taskDefinition\":\"arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-entity-resolution:1\"},\"loader\":{\"container\":\"loader\",\"network\":{\"AwsvpcConfiguration\":{\"AssignPublicIp\":\"ENABLED\",\"SecurityGroups\":[\"sg-0870a7cfb79d05bb0\"],\"Subnets\":[\"subnet-02d1e4efd84d4bc7d\",\"subnet-014cfaf38073c066d\"]}},\"taskDefinition\":\"arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-loader:1\"}}, $states.context.Execution.Input.family).taskDefinition %}"
+                        }
+                      - Assign         = {
+                          - Deadline = "{% $millis() + $states.context.Execution.Input.maxSeconds * 1000 %}"
+                          - Failure  = "{% $exists($states.result.Failures) ? $string($states.result.Failures) : '' %}"
+                          - TaskArn  = "{% $exists($states.result.Tasks[0].TaskArn) ? $states.result.Tasks[0].TaskArn : '' %}"
+                        }
+                      - Catch          = [
+                          - {
+                              - Assign      = {
+                                  - Failure = "{% $states.errorOutput %}"
+                                }
+                              - ErrorEquals = [
+                                  - "States.ALL",
+                                ]
+                              - Next        = "FindStartedTask"
+                            },
+                        ]
+                      - Next           = "Started"
+                      - Resource       = "arn:aws:states:::aws-sdk:ecs:runTask"
+                      - TimeoutSeconds = 60
+                      - Type           = "Task"
+                    }
+                  - RunTaskFailed    = {
+                      - Cause = "{% 'no task was found after the RunTask error; if one started, find it by startedBy = ' & $states.context.Execution.Name & ' and stop it by hand: ' & $string($Failure) %}"
+                      - Error = "RunTaskFailed"
+                      - Type  = "Fail"
+                    }
+                  - Started          = {
+                      - Choices = [
+                          - {
+                              - Condition = "{% $TaskArn != '' %}"
+                              - Next      = "WaitForTask"
+                            },
+                        ]
+                      - Default = "RunTaskFailed"
+                      - Type    = "Choice"
+                    }
+                  - StopFailed       = {
+                      - Cause = "{% 'stop the task by hand (aws ecs stop-task) and check it: ' & $TaskArn %}"
+                      - Error = "StopTaskFailed"
+                      - Type  = "Fail"
+                    }
+                  - StopIfStarted    = {
+                      - Choices = [
+                          - {
+                              - Condition = "{% $TaskArn != '' %}"
+                              - Next      = "StopTask"
+                            },
+                          - {
+                              - Condition = "{% $Lookups < 4 %}"
+                              - Next      = "WaitBeforeLookup"
+                            },
+                        ]
+                      - Default = "RunTaskFailed"
+                      - Type    = "Choice"
+                    }
+                  - StopTask         = {
+                      - Arguments      = {
+                          - Cluster = "arn:aws:ecs:us-east-1:<ACCOUNT-ID>:cluster/scholarchain-course"
+                          - Reason  = "{% 'scholarchain batch-task bound: ' & $states.context.Execution.Name %}"
+                          - Task    = "{% $TaskArn %}"
+                        }
+                      - Catch          = [
+                          - {
+                              - ErrorEquals = [
+                                  - "States.ALL",
+                                ]
+                              - Next        = "StopFailed"
+                            },
+                        ]
+                      - Next           = "Stopped"
+                      - Resource       = "arn:aws:states:::aws-sdk:ecs:stopTask"
+                      - Retry          = [
+                          - {
+                              - BackoffRate     = 2
+                              - ErrorEquals     = [
+                                  - "States.ALL",
+                                ]
+                              - IntervalSeconds = 5
+                              - MaxAttempts     = 4
+                            },
+                        ]
+                      - TimeoutSeconds = 30
+                      - Type           = "Task"
+                    }
+                  - Stopped          = {
+                      - Cause = "{% $string($Failure) %}"
+                      - Error = "BatchTaskStopped"
+                      - Type  = "Fail"
+                    }
+                  - Succeeded        = {
+                      - Output = "{% {'taskArn': $TaskArn, 'exitCode': $ExitCode, 'stoppedReason': $StoppedReason, 'family': $states.context.Execution.Input.family} %}"
+                      - Type   = "Succeed"
+                    }
+                  - TaskDone         = {
+                      - Choices = [
+                          - {
+                              - Condition = "{% $LastStatus = 'STOPPED' and $ExitCode = 0 %}"
+                              - Next      = "Succeeded"
+                            },
+                          - {
+                              - Condition = "{% $LastStatus = 'STOPPED' %}"
+                              - Next      = "TaskFailed"
+                            },
+                          - {
+                              - Assign    = {
+                                  - Failure = "{% 'bound reached: ' & $string($states.context.Execution.Input.maxSeconds) & ' s after RunTask' %}"
+                                }
+                              - Condition = "{% $millis() >= $Deadline %}"
+                              - Next      = "StopTask"
+                            },
+                        ]
+                      - Default = "WaitForTask"
+                      - Type    = "Choice"
+                    }
+                  - TaskFailed       = {
+                      - Cause = "{% 'exit code ' & $string($ExitCode) & ': ' & $StoppedReason %}"
+                      - Error = "TaskFailed"
+                      - Type  = "Fail"
+                    }
+                  - Validate         = {
+                      - Choices = [
+                          - {
+                              - Condition = <<-EOT
+                                    {% (
+                                      $in := $states.context.Execution.Input;
+                                      $t := {"embedding":{"container":"embedding","network":{"AwsvpcConfiguration":{"AssignPublicIp":"ENABLED","SecurityGroups":["sg-0dec13c25740d642b"],"Subnets":["subnet-02d1e4efd84d4bc7d","subnet-014cfaf38073c066d"]}},"taskDefinition":"arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-embedding:1"},"entity-resolution":{"container":"entity-resolution","network":{"AwsvpcConfiguration":{"AssignPublicIp":"ENABLED","SecurityGroups":["sg-0dec13c25740d642b"],"Subnets":["subnet-02d1e4efd84d4bc7d","subnet-014cfaf38073c066d"]}},"taskDefinition":"arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-entity-resolution:1"},"loader":{"container":"loader","network":{"AwsvpcConfiguration":{"AssignPublicIp":"ENABLED","SecurityGroups":["sg-0870a7cfb79d05bb0"],"Subnets":["subnet-02d1e4efd84d4bc7d","subnet-014cfaf38073c066d"]}},"taskDefinition":"arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-loader:1"}};
+                                      $count($keys($in)) = 4
+                                      and $type($in.family) = 'string' and $in.family in $keys($t)
+                                      and $type($in.taskDefinition) = 'string' and $in.taskDefinition = $lookup($t, $in.family).taskDefinition
+                                      and $type($in.command) = 'array' and $count($in.command) >= 1 and $count($in.command) <= 64
+                                      and $count($in.command[$type($) != 'string' or $length($) < 1 or $length($) > 1024]) = 0
+                                      and $in.command[0] = $in.family
+                                      and $type($in.maxSeconds) = 'number' and $in.maxSeconds = $floor($in.maxSeconds)
+                                      and $in.maxSeconds >= 60 and $in.maxSeconds <= 7200
+                                    ) %}
+                                EOT
+                              - Next      = "RunTask"
+                            },
+                        ]
+                      - Default = "InvalidInput"
+                      - Type    = "Choice"
+                    }
+                  - WaitBeforeLookup = {
+                      - Next    = "FindStartedTask"
+                      - Seconds = 15
+                      - Type    = "Wait"
+                    }
+                  - WaitForTask      = {
+                      - Next    = "DescribeTask"
+                      - Seconds = 30
+                      - Type    = "Wait"
+                    }
+                }
+              - TimeoutSeconds = 7800
+            }
+        ) -> (known after apply)
+        id                        = "arn:aws:states:us-east-1:<ACCOUNT-ID>:stateMachine:scholarchain-course-batch-task"
+        name                      = "scholarchain-course-batch-task"
+        tags                      = {}
+        # (12 unchanged attributes hidden)
+
+        # (3 unchanged blocks hidden)
+    }
+
+  # module.embedding_worker.aws_ecs_service.worker will be updated in-place
+  ~ resource "aws_ecs_service" "worker" {
+        id                                 = "arn:aws:ecs:us-east-1:<ACCOUNT-ID>:service/scholarchain-course/embedding-worker"
+        name                               = "embedding-worker"
+        tags                               = {}
+      ~ task_definition                    = "arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-embedding-worker:1" -> (known after apply)
+        # (18 unchanged attributes hidden)
+
+        # (5 unchanged blocks hidden)
+    }
+
+  # module.embedding_worker.aws_ecs_task_definition.worker must be replaced
+-/+ resource "aws_ecs_task_definition" "worker" {
+      ~ arn                      = "arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-embedding-worker:1" -> (known after apply)
+      ~ arn_without_revision     = "arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-embedding-worker" -> (known after apply)
+      ~ container_definitions    = jsonencode(
+          ~ [
+              ~ {
+                  ~ image                  = "<ACCOUNT-ID>.dkr.ecr.us-east-1.amazonaws.com/scholarchain-course/batch:3b59a0c627408e842a82d15f1ffbf887f40f43c9" -> "<ACCOUNT-ID>.dkr.ecr.us-east-1.amazonaws.com/scholarchain-course/batch:8758b710e2a1141961f9db9b393c5178749a16de"
+                    name                   = "embedding-worker"
+                  - portMappings           = []
+                  - systemControls         = []
+                  - volumesFrom            = []
+                    # (8 unchanged attributes hidden)
+                },
+            ] # forces replacement
+        )
+      ~ enable_fault_injection   = false -> (known after apply)
+      ~ id                       = "scholarchain-course-embedding-worker" -> (known after apply)
+      ~ revision                 = 1 -> (known after apply)
+      - tags                     = {} -> null
+        # (13 unchanged attributes hidden)
+
+      - volume {
+          - configure_at_launch = false -> null
+          - name                = "tmp" -> null
+            # (1 unchanged attribute hidden)
+        }
+      + volume {
+          + configure_at_launch = (known after apply)
+          + name                = "tmp"
+            # (1 unchanged attribute hidden)
+        }
+
+        # (1 unchanged block hidden)
+    }
+
+  # module.neptune.aws_neptune_cluster_instance.writer is tainted, so must be replaced
+-/+ resource "aws_neptune_cluster_instance" "writer" {
+      ~ address                      = "scholarchain-course-graph-1.cgpsgy0ew6hs.us-east-1.neptune.amazonaws.com" -> (known after apply)
+      ~ arn                          = "arn:aws:rds:us-east-1:<ACCOUNT-ID>:db:scholarchain-course-graph-1" -> (known after apply)
+      ~ availability_zone            = "us-east-1b" -> (known after apply)
+      ~ dbi_resource_id              = "db-QCVF6ODF3YJLCSII3COGAHBLAE" -> (known after apply)
+      ~ endpoint                     = "scholarchain-course-graph-1.cgpsgy0ew6hs.us-east-1.neptune.amazonaws.com:8182" -> (known after apply)
+      ~ engine_version               = "1.4.8.1" -> (known after apply)
+      ~ id                           = "scholarchain-course-graph-1" -> (known after apply)
+      + identifier_prefix            = (known after apply)
+      ~ kms_key_arn                  = "arn:aws:kms:us-east-1:<ACCOUNT-ID>:key/1a1d6baa-b467-4b47-8ed0-fe03871740fb" -> (known after apply)
+      ~ neptune_subnet_group_name    = "scholarchain-course-neptune" -> (known after apply)
+      ~ preferred_backup_window      = "07:00-07:30" -> (known after apply)
+      ~ preferred_maintenance_window = "sun:08:05-sun:08:35" -> (known after apply)
+      ~ storage_encrypted            = true -> (known after apply)
+      ~ storage_type                 = "standard" -> (known after apply)
+      - tags                         = {} -> null
+      ~ writer                       = true -> (known after apply)
+        # (12 unchanged attributes hidden)
+    }
+
+  # module.observability.aws_cloudwatch_dashboard.runtime will be created
+  + resource "aws_cloudwatch_dashboard" "runtime" {
+      + dashboard_arn  = (known after apply)
+      + dashboard_body = (known after apply)
+      + dashboard_name = "scholarchain-course-runtime"
+      + id             = (known after apply)
+      + region         = "us-east-1"
+    }
+
+  # module.runtime.aws_cloudfront_distribution.this will be created
+  + resource "aws_cloudfront_distribution" "this" {
+      + arn                             = (known after apply)
+      + caller_reference                = (known after apply)
+      + comment                         = "scholarchain-course API"
+      + continuous_deployment_policy_id = (known after apply)
+      + domain_name                     = (known after apply)
+      + enabled                         = true
+      + etag                            = (known after apply)
+      + hosted_zone_id                  = (known after apply)
+      + http_version                    = "http2"
+      + id                              = (known after apply)
+      + in_progress_validation_batches  = (known after apply)
+      + is_ipv6_enabled                 = true
+      + last_modified_time              = (known after apply)
+      + logging_v1_enabled              = (known after apply)
+      + price_class                     = "PriceClass_100"
+      + retain_on_delete                = false
+      + staging                         = false
+      + status                          = (known after apply)
+      + tags_all                        = {
+          + "Course"      = "CS441"
+          + "Environment" = "course"
+          + "ExpiresOn"   = "2026-12-30"
+          + "ManagedBy"   = "terraform"
+          + "Owner"       = "scholarchain-team"
+          + "Project"     = "ScholarChain"
+        }
+      + trusted_key_groups              = (known after apply)
+      + trusted_signers                 = (known after apply)
+      + wait_for_deployment             = true
+
+      + default_cache_behavior {
+          + allowed_methods          = [
+              + "DELETE",
+              + "GET",
+              + "HEAD",
+              + "OPTIONS",
+              + "PATCH",
+              + "POST",
+              + "PUT",
+            ]
+          + cache_policy_id          = "4135ea2d-6df8-44a3-9df3-4b5a84be39ad"
+          + cached_methods           = [
+              + "GET",
+              + "HEAD",
+            ]
+          + compress                 = true
+          + default_ttl              = (known after apply)
+          + max_ttl                  = (known after apply)
+          + min_ttl                  = 0
+          + origin_request_policy_id = "b689b0a8-53d0-40ab-baf2-68738e2966ac"
+          + target_origin_id         = "alb"
+          + trusted_key_groups       = (known after apply)
+          + trusted_signers          = (known after apply)
+          + viewer_protocol_policy   = "redirect-to-https"
+
+          + grpc_config (known after apply)
+        }
+
+      + origin {
+          + connection_attempts         = 3
+          + connection_timeout          = 10
+          + domain_name                 = "internal-scholarchain-course-alb-1950230554.us-east-1.elb.amazonaws.com"
+          + origin_id                   = "alb"
+          + response_completion_timeout = (known after apply)
+            # (2 unchanged attributes hidden)
+
+          + vpc_origin_config {
+              + origin_keepalive_timeout = 5
+              + origin_read_timeout      = 30
+              + vpc_origin_id            = (known after apply)
+                # (1 unchanged attribute hidden)
+            }
+        }
+
+      + restrictions {
+          + geo_restriction {
+              + locations        = (known after apply)
+              + restriction_type = "none"
+            }
+        }
+
+      + viewer_certificate {
+          + cloudfront_default_certificate = true
+          + minimum_protocol_version       = "TLSv1"
+        }
+    }
+
+  # module.runtime.aws_cloudfront_vpc_origin.alb[0] is tainted, so must be replaced
+-/+ resource "aws_cloudfront_vpc_origin" "alb" {
+      ~ arn      = "arn:aws:cloudfront::<ACCOUNT-ID>:vpcorigin/vo_DTuVENAPQybG5c3fkZLWa9" -> (known after apply)
+      ~ etag     = "ETVPDKIKX0DER" -> (known after apply)
+      ~ id       = "vo_DTuVENAPQybG5c3fkZLWa9" -> (known after apply)
+        # (1 unchanged attribute hidden)
+
+        # (1 unchanged block hidden)
+    }
+
+  # module.runtime.aws_ecs_service.services will be updated in-place
+  ~ resource "aws_ecs_service" "services" {
+        id                                 = "arn:aws:ecs:us-east-1:<ACCOUNT-ID>:service/scholarchain-course/services"
+        name                               = "services"
+        tags                               = {}
+      ~ task_definition                    = "arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-services:1" -> (known after apply)
+        # (18 unchanged attributes hidden)
+
+        # (6 unchanged blocks hidden)
+    }
+
+  # module.runtime.aws_ecs_task_definition.batch["embedding"] must be replaced
+-/+ resource "aws_ecs_task_definition" "batch" {
+      ~ arn                      = "arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-embedding:1" -> (known after apply)
+      ~ arn_without_revision     = "arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-embedding" -> (known after apply)
+      ~ container_definitions    = jsonencode(
+          ~ [
+              ~ {
+                  ~ image                  = "<ACCOUNT-ID>.dkr.ecr.us-east-1.amazonaws.com/scholarchain-course/batch:3b59a0c627408e842a82d15f1ffbf887f40f43c9" -> "<ACCOUNT-ID>.dkr.ecr.us-east-1.amazonaws.com/scholarchain-course/batch:8758b710e2a1141961f9db9b393c5178749a16de"
+                    name                   = "embedding"
+                  - portMappings           = []
+                  - systemControls         = []
+                  - volumesFrom            = []
+                    # (6 unchanged attributes hidden)
+                },
+            ] # forces replacement
+        )
+      ~ enable_fault_injection   = false -> (known after apply)
+      ~ id                       = "scholarchain-course-embedding" -> (known after apply)
+      ~ revision                 = 1 -> (known after apply)
+      - tags                     = {} -> null
+        # (13 unchanged attributes hidden)
+
+      - volume {
+          - configure_at_launch = false -> null
+          - name                = "tmp" -> null
+            # (1 unchanged attribute hidden)
+        }
+      + volume {
+          + configure_at_launch = (known after apply)
+          + name                = "tmp"
+            # (1 unchanged attribute hidden)
+        }
+
+        # (1 unchanged block hidden)
+    }
+
+  # module.runtime.aws_ecs_task_definition.batch["entity-resolution"] must be replaced
+-/+ resource "aws_ecs_task_definition" "batch" {
+      ~ arn                      = "arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-entity-resolution:1" -> (known after apply)
+      ~ arn_without_revision     = "arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-entity-resolution" -> (known after apply)
+      ~ container_definitions    = jsonencode(
+          ~ [
+              ~ {
+                  ~ image                  = "<ACCOUNT-ID>.dkr.ecr.us-east-1.amazonaws.com/scholarchain-course/batch:3b59a0c627408e842a82d15f1ffbf887f40f43c9" -> "<ACCOUNT-ID>.dkr.ecr.us-east-1.amazonaws.com/scholarchain-course/batch:8758b710e2a1141961f9db9b393c5178749a16de"
+                    name                   = "entity-resolution"
+                  - portMappings           = []
+                  - systemControls         = []
+                  - volumesFrom            = []
+                    # (6 unchanged attributes hidden)
+                },
+            ] # forces replacement
+        )
+      ~ enable_fault_injection   = false -> (known after apply)
+      ~ id                       = "scholarchain-course-entity-resolution" -> (known after apply)
+      ~ revision                 = 1 -> (known after apply)
+      - tags                     = {} -> null
+        # (13 unchanged attributes hidden)
+
+      - volume {
+          - configure_at_launch = false -> null
+          - name                = "tmp" -> null
+            # (1 unchanged attribute hidden)
+        }
+      + volume {
+          + configure_at_launch = (known after apply)
+          + name                = "tmp"
+            # (1 unchanged attribute hidden)
+        }
+
+        # (1 unchanged block hidden)
+    }
+
+  # module.runtime.aws_ecs_task_definition.batch["loader"] must be replaced
+-/+ resource "aws_ecs_task_definition" "batch" {
+      ~ arn                      = "arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-loader:1" -> (known after apply)
+      ~ arn_without_revision     = "arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-loader" -> (known after apply)
+      ~ container_definitions    = jsonencode(
+          ~ [
+              ~ {
+                  ~ image                  = "<ACCOUNT-ID>.dkr.ecr.us-east-1.amazonaws.com/scholarchain-course/batch:3b59a0c627408e842a82d15f1ffbf887f40f43c9" -> "<ACCOUNT-ID>.dkr.ecr.us-east-1.amazonaws.com/scholarchain-course/batch:8758b710e2a1141961f9db9b393c5178749a16de"
+                    name                   = "loader"
+                  - portMappings           = []
+                  - systemControls         = []
+                  - volumesFrom            = []
+                    # (6 unchanged attributes hidden)
+                },
+            ] # forces replacement
+        )
+      ~ enable_fault_injection   = false -> (known after apply)
+      ~ id                       = "scholarchain-course-loader" -> (known after apply)
+      ~ revision                 = 1 -> (known after apply)
+      - tags                     = {} -> null
+        # (13 unchanged attributes hidden)
+
+      - volume {
+          - configure_at_launch = false -> null
+          - name                = "tmp" -> null
+            # (1 unchanged attribute hidden)
+        }
+      + volume {
+          + configure_at_launch = (known after apply)
+          + name                = "tmp"
+            # (1 unchanged attribute hidden)
+        }
+
+        # (1 unchanged block hidden)
+    }
+
+  # module.runtime.aws_ecs_task_definition.services must be replaced
+-/+ resource "aws_ecs_task_definition" "services" {
+      ~ arn                      = "arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-services:1" -> (known after apply)
+      ~ arn_without_revision     = "arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-services" -> (known after apply)
+      ~ container_definitions    = jsonencode(
+          ~ [
+              ~ {
+                  ~ image                  = "<ACCOUNT-ID>.dkr.ecr.us-east-1.amazonaws.com/scholarchain-course/services:3b59a0c627408e842a82d15f1ffbf887f40f43c9" -> "<ACCOUNT-ID>.dkr.ecr.us-east-1.amazonaws.com/scholarchain-course/services:8758b710e2a1141961f9db9b393c5178749a16de"
+                    name                   = "services"
+                  ~ portMappings           = [
+                      ~ {
+                          - hostPort      = 8080
+                            name          = "http"
+                            # (2 unchanged attributes hidden)
+                        },
+                      ~ {
+                          - hostPort      = 8081
+                            name          = "probe"
+                            # (2 unchanged attributes hidden)
+                        },
+                    ]
+                  - systemControls         = []
+                  - volumesFrom            = []
+                    # (7 unchanged attributes hidden)
+                },
+            ] # forces replacement
+        )
+      ~ enable_fault_injection   = false -> (known after apply)
+      ~ id                       = "scholarchain-course-services" -> (known after apply)
+      ~ revision                 = 1 -> (known after apply)
+      - tags                     = {} -> null
+        # (13 unchanged attributes hidden)
+
+      - volume {
+          - configure_at_launch = false -> null
+          - name                = "tmp" -> null
+            # (1 unchanged attribute hidden)
+        }
+      + volume {
+          + configure_at_launch = (known after apply)
+          + name                = "tmp"
+            # (1 unchanged attribute hidden)
+        }
+
+        # (1 unchanged block hidden)
+    }
+
+Plan: 9 to add, 3 to change, 7 to destroy.
+
+Changes to Outputs:
+  ~ batch_task_definition_arns       = {
+      ~ embedding         = "arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-embedding:1" -> (known after apply)
+      ~ entity-resolution = "arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-entity-resolution:1" -> (known after apply)
+      ~ loader            = "arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-loader:1" -> (known after apply)
+    }
+  + cloudfront_url                   = (known after apply)
+  ~ image_tag                        = "3b59a0c627408e842a82d15f1ffbf887f40f43c9" -> "8758b710e2a1141961f9db9b393c5178749a16de"
+  ~ services_task_definition_arn     = "arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-services:1" -> (known after apply)
