@@ -1,0 +1,13 @@
+utc,epoch,message_id,job_id,receive_count,valid,action,delete_exit
+2026-11-19T00:00:10Z,1795046410,mid-m000001,job-emu-aaaaaaaa-emu-000001,1,yes,deleted,0
+2026-11-19T00:00:12Z,1795046412,mid-m000002,job-emu-aaaaaaaa-emu-000002,1,yes,deleted,0
+2026-11-19T00:00:14Z,1795046414,mid-m000003,job-emu-aaaaaaaa-emu-000003,1,yes,deleted,0
+2026-11-19T00:00:16Z,1795046416,mid-m000004,job-emu-aaaaaaaa-emu-000004,1,yes,deleted,0
+2026-11-19T00:00:18Z,1795046418,mid-m000005,job-emu-aaaaaaaa-emu-000005,1,yes,deleted,0
+2026-11-19T00:00:19Z,1795046419,mid-poison,,1,no,left-on-queue,-
+2026-11-19T00:00:20Z,1795046420,mid-m000006,job-emu-aaaaaaaa-emu-000006,1,yes,deleted,254
+2026-11-19T00:00:22Z,1795046422,mid-m000007,job-emu-aaaaaaaa-emu-000007,1,yes,deleted,0
+2026-11-19T00:00:24Z,1795046424,mid-m000008,job-emu-aaaaaaaa-emu-000008,1,yes,deleted,0
+2026-11-19T00:00:26Z,1795046426,mid-m000009,job-emu-aaaaaaaa-emu-000009,1,yes,deleted,0
+2026-11-19T00:00:28Z,1795046428,mid-m000010,job-emu-aaaaaaaa-emu-000010,1,yes,deleted,0
+2026-11-19T00:00:30Z,1795046430,mid-m000011,job-emu-aaaaaaaa-emu-000011,1,yes,deleted,0

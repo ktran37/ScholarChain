@@ -1,0 +1,18 @@
+{
+  "schema": "aws-emulator-iam-probe-v1",
+  "expectedOnAws": {
+    "A": "AccessDenied (HTTP 403)",
+    "source": "docs/agent-runs/phase-14/run-status.md:74 (loader attempt 5), :76 (cause); fix 5e0242b (P14-WO-01)"
+  },
+  "emulator": {
+    "roleArn": "arn:aws:iam::000000000000:role/scholarchain-emu-probe-0000-loader-prefix",
+    "assumeRole": "yes",
+    "callerAfterAssume": "arn:aws:sts::000000000000:assumed-role/scholarchain-emu-probe-0000-loader-prefix/emu-iam-probe",
+    "A_putSemanticContext": {"exit": "0", "errorCode": "", "outcome": "ALLOWED (emulator did not enforce the role policy)"},
+    "B_putLoadReports": {"exit": "0"},
+    "C_getLoadReports": {"exit": "0"},
+    "D_putUngrantedPrefix": {"exit": "0"}
+  },
+  "deviation": "probe role trusts arn:aws:iam::000000000000:root, not ecs-tasks.amazonaws.com",
+  "note": "FIXTURE for test/run-tests.sh, not a result."
+}

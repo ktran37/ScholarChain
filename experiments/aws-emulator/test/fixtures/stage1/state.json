@@ -1,0 +1,11 @@
+{"format_version":"1.0","terraform_version":"1.16.5","values":{"root_module":{"resources":[
+{"address":"data.aws_caller_identity.current","mode":"data","type":"aws_caller_identity","name":"current","values":{"account_id":"000000000000"}}
+],"child_modules":[
+{"address":"module.foundation","resources":[
+{"address":"module.foundation.aws_sns_topic.alerts","mode":"managed","type":"aws_sns_topic","name":"alerts","values":{"name":"scholarchain-emulator-alerts"}},
+{"address":"module.foundation.aws_iam_role.readonly","mode":"managed","type":"aws_iam_role","name":"readonly","values":{"name":"ScholarChainReadOnly","inline_policy":[{"resources":["not a resource list"]}]}}
+]},
+{"address":"module.data_lake","resources":[
+{"address":"module.data_lake.aws_s3_bucket.this[\"raw\"]","mode":"managed","type":"aws_s3_bucket","name":"this","index":"raw","tainted":true,"values":{"bucket":"scholarchain-emulator-raw"}}
+]}
+]}}}

@@ -1,0 +1,21 @@
+{
+  "schema": "aws-emulator-manifest-v1",
+  "id": "bonus-emu-f-poison",
+  "workOrder": "BONUS-EMU-WO-01 item 7",
+  "hypothesis": "Rehearsal of Phase 15 Experiment F tooling: one malformed message, received without delete, moves to the DLQ after maxReceiveCount = 3 receives (modules/embedding-worker/main.tf:159-162), and StartMessageMoveTask returns it to the job queue. Whether the emulator matches is recorded; any 501 is recorded. Real SQS behaviour is pending Phase 15.",
+  "parameters": {
+    "maxReceiveCount": 3,
+    "visibilityTimeoutSeconds": 10,
+    "maxSeconds": 180,
+    "message": "truncated JSON with the embedding-job-v1 schemaVersion attribute"
+  },
+  "dataset": {"name": "one synthetic malformed message", "version": "n/a"},
+  "commitSha": "authored on 0b1d7d39b09790bf97336b7d467fbfc1fb03536d; each run records its own HEAD in provenance.json",
+  "environment": {"emulator": "AWS Emulator 1.0.523, https://127.0.0.1:9297, account 000000000000", "awsAccount": "none (--target aws is refused)"},
+  "costBoundUsd": 0,
+  "wallClockBoundSeconds": 240,
+  "runCommand": ["experiments/aws-emulator/bin/f-poison.sh --target emulator --endpoint-url <url> --region <r> --queue-url <q> --dlq-url <d> --queue-arn <qa> --dlq-arn <da>"],
+  "runBy": "the human (rail R7)",
+  "rawResults": "experiments/aws-emulator/results/<UTC>/f-poison/run/",
+  "llmQueries": 0
+}

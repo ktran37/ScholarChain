@@ -1,0 +1,16 @@
+{
+  "schema": "aws-emulator-f-result-v1",
+  "messageId": "poison-mid-1",
+  "receivesBeforeDlq": 3,
+  "reachedDlq": true,
+  "sameMessageIdInDlq": true,
+  "maxReceiveCount": "3",
+  "moveTaskStatus": "COMPLETED",
+  "backInSourceQueue": true,
+  "errorCodes": [],
+  "notImplemented501": false,
+  "expectedOnAws": {
+    "receivesBeforeDlq": 3,
+    "source": "modules/embedding-worker/main.tf:159-162 maxReceiveCount 3; SQS redrive semantics; real behaviour pending Phase 15 Experiment F"
+  }
+}

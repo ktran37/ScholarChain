@@ -1,0 +1,4 @@
+step	name	targets	plan_exit	apply_exit	started_utc	ended_utc
+01	foundation	module.foundation	0	1	2026-11-19T00:00:00Z	2026-11-19T00:00:20Z
+02	runtime	module.runtime	1	-	2026-11-19T00:00:20Z	2026-11-19T00:00:25Z
+03	all	-	0	0	2026-11-19T00:00:25Z	2026-11-19T00:00:40Z
