@@ -67,3 +67,5 @@ Date: 2026-11-19
 
 ## Commit
 - One commit, staged by path: `reports/deployments/phase-14-course-2026-11-19.md`, `releases/course-54260c8.json`, `docs/agent-runs/phase-14/` (this record, run status, reports, reviews, work orders, drafts, verification including the force-added evidence archive). Then I record the hash in `docs/agent-runs/phase-14/commit.txt`.
+
+Accepted commit: 224d41ba70e812c689ac063157fa2f6faa5b81d6
