@@ -2,6 +2,20 @@
 
 Orchestrator log for Phase 14. Work order: `README.md`, "Phase 14: apply and deploy through human approval". Account IDs are masked here (`********8009` for the ScholarChain project account; the management account and organization are named by role only). Raw logs stay in gitignored `target/`; `scripts/archive-evidence.sh` produces the redacted evidence directory at the end of the phase.
 
+## Evidence layout (format: `docs/agent-runs/README.md`; same structure as Phase 13)
+
+| Format item | Phase 14 file(s) |
+|---|---|
+| `prompt.md` (work order: purpose, exact text, inputs, acceptance tests) | `work-orders/prompt.md`: README.md lines 2004-2047 ("Phase 14: apply and deploy through human approval", including "Before starting" inputs and the "Gate" acceptance tests), copied verbatim; sha256 `62163c3c813322f775f7fbf2339013d136d348915d136706074badb3acc957dd`. Repair work orders: `work-orders/P14-WO-*.md` |
+| `<agent>-report.md` | `agent-reports/` (infra-engineer P14-WO-01; deploy-engineer deployment report to come) |
+| `verification.md` (deterministic output) | `verification/` (check runs) and the per-step results quoted in this file; raw plan and deploy logs stay in gitignored `target/` until `scripts/archive-evidence.sh` writes the redacted archive |
+| `review.md` | `reviews/` |
+| `repair-NN.md` | the repair sections of this file (cause, owner, fix commit, re-review), e.g. P14-WO-01 |
+| `human-gate.md` | the phase gate record (human-written, at the end); the per-action approval records `human-gate-deploy-*.md` and `human-gate-batch-*.md` are the human's step approvals |
+| `commit.txt` | the accepted commit hash (human, after the gate commit) |
+
+No chain-of-thought, scratch reasoning or secret is stored here; key values were checked by prefix only.
+
 ## 2026-11-18: prerequisites
 
 - Phase 13b post-commit evidence (clean-commit `package.sh` and fresh-clone `check.sh` at `8e3e748`, ALL GATES PASSED) committed as `a65e9df`.
