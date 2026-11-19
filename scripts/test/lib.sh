@@ -48,14 +48,15 @@ ok() {
 has() { grep -F -- "$2" "$1" >/dev/null || fail "expected '$2' in $(basename "$1"): $(tail -n 30 "$1")"; }
 hasnt() { if grep -F -- "$2" "$1" >/dev/null; then fail "did not expect '$2' in $(basename "$1")"; fi; }
 
-# The test repository: the scripts under test, the committed tfvars, .gitignore, Dockerfile and
-# project/build.properties (the sbt version package.sh records).
+# The test repository: the scripts under test, the committed tfvars, .gitignore, the services and
+# batch Dockerfiles and project/build.properties (the sbt version package.sh records).
 setup_repo() {
-  mkdir -p "${REPO}/infra/terraform/envs/course" "${REPO}/docker/services" "${REPO}/docs/agent-runs/test" "${REPO}/project"
+  mkdir -p "${REPO}/infra/terraform/envs/course" "${REPO}/docker/services" "${REPO}/docker/batch" "${REPO}/docs/agent-runs/test" "${REPO}/project"
   cp -R "$SCRIPTS_SRC" "${REPO}/scripts"
   cp "${REAL_ROOT}/infra/terraform/envs/course/course.tfvars" "${REPO}/infra/terraform/envs/course/"
   cp "${REAL_ROOT}/.gitignore" "${REPO}/.gitignore"
   cp "${REAL_ROOT}/docker/services/Dockerfile" "${REPO}/docker/services/Dockerfile"
+  cp "${REAL_ROOT}/docker/batch/Dockerfile" "${REPO}/docker/batch/Dockerfile"
   cp "${REAL_ROOT}/project/build.properties" "${REPO}/project/build.properties"
   echo "test repository" >"${REPO}/docs/agent-runs/test/README.md"
   git -C "$REPO" init -q -b main

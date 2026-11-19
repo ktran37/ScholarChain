@@ -26,6 +26,7 @@ variables {
   region                  = "us-east-1"
   cleanup_mode            = true
   services_repository_arn = "arn:aws:ecr:us-east-1:111122223333:repository/scholarchain-course/services"
+  batch_repository_arn    = "arn:aws:ecr:us-east-1:111122223333:repository/scholarchain-course/batch"
   ecs_cluster_arn         = "arn:aws:ecs:us-east-1:111122223333:cluster/scholarchain-course"
   api_service_arn         = "arn:aws:ecs:us-east-1:111122223333:service/scholarchain-course/services"
   batch_state_machine_arn = "arn:aws:states:us-east-1:111122223333:stateMachine:scholarchain-course-batch-task"
@@ -94,6 +95,24 @@ run "batch_tasks_through_the_state_machine" {
     condition = alltrue([for s in jsondecode(aws_iam_role_policy.deployer.policy).Statement :
     !anytrue([for r in flatten([s.Resource]) : strcontains(r, "runtime-task") || strcontains(r, ":role/")])])
     error_message = "P12-R2-01/R3-04: no statement names any IAM role."
+  }
+}
+
+run "scoped_image_push" {
+  command = plan
+  # P13B-B7: deploy.sh pushes and looks up the services image and the batch image; ECR push and
+  # describe actions name exactly those two repositories.
+  assert {
+    condition = alltrue([for s in jsondecode(aws_iam_role_policy.deployer.policy).Statement :
+      toset(flatten([s.Resource])) == toset([var.services_repository_arn, var.batch_repository_arn])
+    if anytrue([for a in flatten([s.Action]) : startswith(a, "ecr:") && a != "ecr:GetAuthorizationToken"])])
+    error_message = "ECR push and lookup: the services and batch repositories only."
+  }
+  assert {
+    condition = length([for s in jsondecode(aws_iam_role_policy.deployer.policy).Statement : s
+      if contains(flatten([s.Action]), "ecr:PutImage")]) == 1 && length([for s in jsondecode(aws_iam_role_policy.deployer.policy).Statement : s
+    if contains(flatten([s.Action]), "ecr:DescribeImages")]) == 1
+    error_message = "One push statement and one lookup statement."
   }
 }
 

@@ -129,6 +129,7 @@ module "identity" {
 
   # Human decision P12-R2-01 (option b): the deployment role keeps only the non-Terraform steps.
   services_repository_arn = module.runtime.services_repository_arn
+  batch_repository_arn    = module.runtime.batch_repository_arn
   ecs_cluster_arn         = module.runtime.ecs_cluster_arn
   api_service_arn         = module.runtime.ecs_service_arn
   batch_state_machine_arn = module.batch_runner.state_machine_arn
@@ -161,8 +162,9 @@ locals {
       "s3Vectors.indexes.topicInstitutions" = module.vectors.index_names["topic-institution-summary-v1"]
       "s3Vectors.dimension"                 = tostring(var.vector_dimension)
       "s3Vectors.distanceMetric"            = "cosine"
-      "secrets.apiTokenSecretId"            = module.identity.secret_arns["api-token"]
-      "secrets.modelEndpointSecretId"       = module.identity.secret_arns["anthropic"]
+      # P13B-R2-01: no secrets.* here. The Secrets Manager key IDs and the model provider switches
+      # are set per task, matching each task role's reads (modules/runtime task_model_env,
+      # modules/embedding-worker worker_env); secrets.modelEndpointSecretId is set nowhere.
       # Item 30: operations limits from Terraform variables (ConfigSchema.scala:154, :159-161).
       "operations.maxConcurrentLlmCalls" = tostring(var.operations_max_concurrent_llm_calls)
       "operations.synchronousDeadlineMs" = tostring(var.operations_synchronous_deadline_ms)
@@ -250,6 +252,40 @@ module "batch_runner" {
   } }
 }
 
+# P13B-B7-FOLLOW-02 (review P13B-R3-04 c): the worker's default container command, the BatchMain
+# `embedding` family with its P13B-B6 arguments, so a worker started by the scaling policy runs
+# instead of exiting 2 (USAGE) and crash-looping. Course values, each a per-run bound (BatchMain
+# exits 0 at the first empty receive or when it reaches --max-receives or --max-messages with every
+# message handled, and 7 (TIMEOUT, BatchMain.scala) when --max-seconds passes first, P13B-R8-03;
+# either way the ECS service starts a new task while the scaling policy keeps the desired count
+# above 0):
+#   --max-messages 2000  messages embedded per task run. Upper bound of one run's Voyage cost at the
+#                        model-price-table/2 list price ($0.02 per million tokens, voyage-4-lite;
+#                        prompts/models/models-v3.md; free tier not subtracted): an embedding-job-v1
+#                        text is at most 8192 characters, so at most 2000 x 8192 = 16.4M tokens if
+#                        a token were one character, $0.33; about 4 characters per token gives
+#                        about $0.08. Total Voyage spend is bounded by what is put on the queue,
+#                        not by this value.
+#   --max-receives 500   ReceiveMessage calls per run (10 messages each, so 2000 messages need at
+#                        least 200); SQS requests cost $0.40 per million beyond the free tier.
+#   --wait-seconds 20    long polling, as the queue's receive_wait_time_seconds: fewer empty receives.
+#   --visibility-timeout-seconds  = embedding_visibility_timeout_seconds (300), the queue's own
+#                        value, so a message hidden by the worker reappears on the queue's schedule.
+#   --max-seconds 3600   one run lasts at most 1 h (Fargate 0.25 vCPU / 1 GB ARM is about $0.012 an
+#                        hour by the public us-east-1 price list, not re-verified here); in-flight
+#                        messages reappear after the visibility timeout.
+# Concurrency stays 1 inside BatchMain (R5-09); max_workers = 1 keeps one task (P13B-R6-01).
+locals {
+  embedding_worker_command = var.embedding_worker_command != null ? var.embedding_worker_command : [
+    "embedding",
+    "--max-receives", "500",
+    "--max-messages", "2000",
+    "--wait-seconds", "20",
+    "--visibility-timeout-seconds", tostring(var.embedding_visibility_timeout_seconds),
+    "--max-seconds", "3600",
+  ]
+}
+
 # Item 23: SQS embedding queue, DLQ and the embedding-worker service (same ECS cluster).
 module "embedding_worker" {
   source = "../../modules/embedding-worker"
@@ -266,13 +302,15 @@ module "embedding_worker" {
   security_group_id    = module.network.security_group_ids["embedding_worker"]
   batch_repository_arn = module.runtime.batch_repository_arn
   worker_image         = var.embedding_worker_image != "" ? var.embedding_worker_image : "${module.runtime.batch_repository_url}:${var.image_tag}"
-  worker_command       = var.embedding_worker_command
+  worker_command       = local.embedding_worker_command
   cpu_architecture     = var.cpu_architecture
   worker_cpu           = var.embedding_worker_cpu
   worker_memory        = var.embedding_worker_memory
   config_env           = local.config_env
 
-  voyage_secret_arn    = module.identity.secret_arns["voyage"]
+  # P13B-R3-06: the worker's key IDs and its secret grant from the runtime module's role_secrets map
+  # (the same entry as the one-off embedding task).
+  model_env            = module.runtime.task_model_env["embedding"]
   vector_index_arns    = values(module.vectors.index_arns)
   rag_bucket_arn       = local.b["rag"].arn
   curated_bucket_arn   = local.b["curated"].arn
@@ -344,4 +382,12 @@ module "observability" {
   embedding_dlq_name      = module.embedding_worker.dlq_name
   worker_service_name     = module.embedding_worker.service_name
   ecs_services_arn_prefix = module.runtime.ecs_services_arn_prefix
+
+  # P13B-R5-07: every task that can log rag model_call events (the four task definitions and the
+  # embedding worker).
+  model_call_log_groups = concat(values(module.runtime.log_group_names), [module.embedding_worker.log_group_name])
+  # P13B-B7-FOLLOW-02: every task that logs vector_call events (P13B-B6: the API service, the
+  # loader and the embedding worker; the entity-resolution job uses no vector index, and the
+  # one-off embedding family is refused by run-batch-task.sh).
+  vector_call_log_groups = [module.runtime.log_group_names["services"], module.runtime.log_group_names["loader"], module.embedding_worker.log_group_name]
 }

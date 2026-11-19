@@ -1,0 +1,34 @@
+ok - the fixture manifest validates against scripts/experiment-manifest.schema.json
+ok - every field the work order names is required, and a manifest without any one of them is refused
+ok - the validator refuses unknown fields, wrong types and every out-of-range bound, absolute or '..' paths and non-printable argv
+ok - a schema keyword outside the supported subset is reported, never silently ignored
+ok - without --execute every check runs, the command is printed and nothing runs
+ok - --execute runs the command once; the run record has commit, manifest and record sha256s, bounds, Region, UTC times, exit code, timeout flag, query count, metric and output locations
+ok - the command gets the bounds in its environment (SC_EXPERIMENT_REGION, SC_EXPERIMENT_MAX_TOTAL_QUERIES, SC_EXPERIMENT_MAX_CLIENTS)
+ok - a second run into the same, non-empty outputDir is refused before the command runs
+ok - command fails: exit 3, status FAILED, the command ran exactly once
+ok - no counters.json: exit 5, status QUERY_BOUND_UNVERIFIED, the command ran exactly once
+ok - query count above maxTotalQueries: exit 5, status QUERY_BOUND_EXCEEDED, the command ran exactly once
+ok - the run record says queryBoundRespected false when the command reports more queries than the bound
+ok - a command that runs past wallClockBoundSeconds is stopped by timeout: exit 4, timedOut true, not retried
+ok - dirty tree: refused before the command (source tree is dirty)
+ok - manifest not tracked (gitignored path): refused before the command (the manifest is not tracked by git)
+ok - manifest outside the repository: refused before the command (the manifest must be inside the repository)
+ok - manifest missing: refused before the command (manifest not found)
+ok - manifest without a bound: refused before the command (does not validate against the schema)
+ok - no such record: refused before the command (approval record missing)
+ok - record for another id: refused before the command (must be docs/agent-runs/<phase>/human-gate-experiment-fixture-echo.md)
+ok - record outside a phase directory: refused before the command (must be docs/agent-runs/<phase>/human-gate-experiment-fixture-echo.md)
+ok - record not named human-gate*: refused before the command (approval record name must match human-gate*.md)
+ok - record quotes another manifest sha256: refused before the command (record manifest-sha256 differs from the manifest at HEAD)
+ok - cost bound above the record's max-cost-usd: refused before the command (costBoundUsd 0.01 exceeds the record's max-cost-usd 0)
+ok - record git-sha is not a commit: refused before the command (is not a commit in this repository)
+ok - record experiment-id differs: refused before the command (record experiment-id differs from the manifest id fixture-echo)
+ok - record names another manifest: refused before the command (record manifest differs from scripts/test/fixtures/experiment-manifest.fixture.json)
+ok - record is not an experiment approval: refused before the command (record lacks 'approval: experiment')
+ok - record without max-cost-usd: refused before the command (exactly one 'max-cost-usd:' line (found 0))
+ok - code changed after the approved commit: refused before the command (differs from the approved source b039eead7881fb269870853bdc1c813e72ab6e14 outside docs/agent-runs/)
+ok - with the change reverted (HEAD equals the approved commit outside docs/agent-runs/) the dry run passes again
+ok - record modified (not committed): refused before the command (source tree is dirty)
+ok - usage errors exit 2; --help documents the record format and the exit codes
+PASS: 33 checks (scripts/run-experiment.sh; offline, fixture command only)

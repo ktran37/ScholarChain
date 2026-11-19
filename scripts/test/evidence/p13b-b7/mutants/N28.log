@@ -1,0 +1,59 @@
+ok - dry run: record committed after the plan (HEAD = source + record commit) is accepted; full plan shown; no AWS call, no apply
+ok - terraform init uses -lockfile=readonly (P12-R1-13)
+ok - bootstrap plan (ECR repositories only): applied without an image, a revision check or a smoke test
+ok - --push-image with the bootstrap plan: refused (--push-image goes with the full plan)
+ok - full plan before the bootstrap apply: refused (apply the bootstrap plan first (plan.sh --bootstrap))
+ok - full plan, image not in ECR, no --push-image: refused (is not in ECR; nothing was applied (pass --push-image))
+ok - full plan, only the services image in ECR, no --push-image: refused (batch image scholarchain-course/batch:e654ab5d02d43a38958e7c6dcd498d902bc88cb6 is not in ECR; nothing was applied (pass --push-image))
+ok - a full plan is never applied before both of its images exist
+ok - execute: applies the approved plan, verifies revision e654ab5d02d4, runs the smoke test, records source, HEAD, plan sha256, Region and the ECR digests of both images at the tag
+ok - deploy order: docker push of the services and batch images e654ab5d02d4 happens before terraform apply (item 29, P13B-B7)
+ok - both images are built by package.sh, labelled and tagged with the approved source SHA (not HEAD), label-checked, then tagged for their ECR repositories (one login)
+ok - D4: deploy.sh --push-image builds through scripts/package.sh (commit e654ab5d02d4, HEAD c6ab2c840246) and records the manifest and local image ID
+ok - the full plan (terraform show) is shown before the apply of the same file (P12-R1-12)
+ok - the smoke test reads the token from Secrets Manager; it never appears on a command line or in the output (item 21)
+ok - idempotent image step: existing immutable tags are not rebuilt or pushed
+ok - P13B-B7: with the services tag present, --push-image pushes only the missing batch image, then applies
+ok - without --push-image an existing image is accepted (checked read-only before the apply)
+ok - every AWS CLI call but the identity check (image lookup, revision read-back, smoke token) runs under --profile scholarchain-deployer and is a deployer action
+ok - terraform init, show, apply and output run under the caller's own credentials, never the deployment profile
+ok - P13-R1-10: every bounded call has -k 30; only the AWS CLI calls keep --foreground (MFA prompt); docker login and push, sbt and docker info are signalled as a process group
+ok - --push-image with --deployer-profile: ecr get-login-password and every ECR lookup run under the profile; login, push, then apply
+ok - bad deployer profile name: refused (--deployer-profile must be 1..64)
+ok - D4: --package-manifest reuses a package.sh build (no sbt, no docker build), checks the image's labels (P13-R1-11) and pushes its image
+ok - --package-manifest without --push-image: refused (--package-manifest goes with --push-image and a full plan)
+ok - a -dirty package: refused (is a -dirty build (package.sh --allow-dirty); deploy.sh never deploys a dirty build)
+ok - a manifest that says dirty: true: refused (the package manifest says dirty: true)
+ok - a package of another commit: refused (is not of the approved source e654ab5d02d43a38958e7c6dcd498d902bc88cb6)
+ok - a package for another platform: refused (is not the plan's linux/arm64)
+ok - a version 1 manifest (no batch image): refused (the package manifest is version '1', not 2)
+ok - a manifest without the batch image: refused (the package manifest lacks the services image or the batch image)
+ok - a batch image for another platform: refused (the package batch image platform 'linux/amd64' is not the plan's linux/arm64)
+ok - a -dirty batch image tag: refused (is a -dirty build (package.sh --allow-dirty))
+ok - a batch image of another commit: refused (is not of the approved source e654ab5d02d43a38958e7c6dcd498d902bc88cb6)
+ok - the services image named as the batch image: refused (unexpected package batch image reference 'scholarchain-services:e654ab5d02d43a38958e7c6dcd498d902bc88cb6')
+ok - one image ID for both images: refused (the package's services and batch images have the same image ID)
+ok - a packaged jar that differs from the manifest: refused (differs from the manifest's sha256)
+ok - a manifest outside target/package/: refused (must be under target/package/)
+ok - local image differs from the manifest: refused (not the manifest's sha256:faa5359a2838d422e1ef38f1210e441b9182249f1cb4b4417c60d85945911948)
+ok - local batch image differs from the manifest: refused (the local image scholarchain-batch:e654ab5d02d43a38958e7c6dcd498d902bc88cb6 is sha256:)
+FAIL: batch image labelled dirty: expected a refusal, got exit 0: ::ok:: full plan for e654ab5d02d43a38958e7c6dcd498d902bc88cb6 (HEAD a372cefa33bd154068d09a51d54c6d8b4f0994eb); platform linux/arm64; region us-east-1
+::step:: check the package manifest
+::ok:: package e654ab5d02d43a38958e7c6dcd498d902bc88cb6 (linux/arm64; 3 jars match the manifest; image scholarchain-services:e654ab5d02d43a38958e7c6dcd498d902bc88cb6 sha256:faa5359a2838d422e1ef38f1210e441b9182249f1cb4b4417c60d85945911948; batch image scholarchain-batch:e654ab5d02d43a38958e7c6dcd498d902bc88cb6 sha256:24e46d3d8712c5ad6727bd911d503ee530f12506bfa456492e53224eaeedd7eb)
+::step:: check the Terraform identity
+::ok:: Terraform identity is not the read-only or the deployment role
+::step:: push the services and batch images e654ab5d02d43a38958e7c6dcd498d902bc88cb6
+::step:: push the services and batch images to ECR (services batch: local image checks, docker login, tag, push)
+::ok:: image labels: org.scholarchain.dirty=false, org.opencontainers.image.revision=e654ab5d02d43a38958e7c6dcd498d902bc88cb6
+::ok:: image labels: org.scholarchain.dirty=false, org.opencontainers.image.revision=e654ab5d02d43a38958e7c6dcd498d902bc88cb6
+pushed (fake)
+pushed (fake)
+::step:: check that the images exist before the apply (item 29 deploy order)
+::ok:: image scholarchain-course/services:e654ab5d02d43a38958e7c6dcd498d902bc88cb6 digest sha256:05391054b9a114af01234a62a4073461bbe115a0996f662890eb1acd7884779e
+::ok:: batch image scholarchain-course/batch:e654ab5d02d43a38958e7c6dcd498d902bc88cb6 digest sha256:05391054b9a114af01234a62a4073461bbe115a0996f662890eb1acd7884779e
+::step:: terraform apply (the reviewed plan file)
+Apply complete! (fake: nothing was changed anywhere)
+::ok:: applied (full plan)
+::step:: verify the deployed revision
+::ok:: deployed revision e654ab5d02d43a38958e7c6dcd498d902bc88cb6 (arn:aws:ecs:us-east-1:111122223333:task-definition/scholarchain-course-services:7)
+::ok:: deployment record /private/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/tmp.meOSHQZovi/r-blab/deployment.json

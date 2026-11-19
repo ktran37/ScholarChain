@@ -14,7 +14,13 @@ import java.util.concurrent.atomic.{AtomicInteger, AtomicLong}
 
 import scala.util.control.NonFatal
 
-import org.scholarchain.rag.llm.{LanguageModel, ModelError, ModelRequest, ModelResponse}
+import org.scholarchain.rag.llm.{
+  ClientDescriptor,
+  LanguageModel,
+  ModelError,
+  ModelRequest,
+  ModelResponse
+}
 import org.scholarchain.storage.api.*
 
 enum BreakerState {
@@ -389,6 +395,14 @@ final class GuardedModel(
   val modelId: String =
     try underlying.modelId
     catch { case NonFatal(_) => null }
+
+  /** Forwarded (review P13B-R6-03): a wrapper that dropped it would turn a live query back into a
+    * `rag-query-audit-v1` record with a local-style run ID. A port whose descriptor throws reports
+    * `ClientDescriptor.Invalid`.
+    */
+  override val clientDescriptor: Option[ClientDescriptor] =
+    try underlying.clientDescriptor
+    catch { case NonFatal(_) => Some(ClientDescriptor.Invalid) }
 
   private def unavailable(detail: String): Either[ModelError, ModelResponse] =
     Left(ModelError.Unavailable(detail))

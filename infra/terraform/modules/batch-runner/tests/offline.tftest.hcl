@@ -136,6 +136,10 @@ run "fixed_by_terraform" {
     error_message = "maxSeconds is bounded server side, and no extra input key is accepted."
   }
   assert {
+    condition     = strcontains(jsondecode(aws_sfn_state_machine.batch.definition).States.Validate.Choices[0].Condition, "and $in.command[0] = $in.family")
+    error_message = "P13B-B7: the command's first element (the BatchMain family) must be the input's family."
+  }
+  assert {
     condition     = strcontains(jsondecode(aws_sfn_state_machine.batch.definition).States.Validate.Choices[0].Condition, "task-definition/scholarchain-course-loader:3") && strcontains(jsondecode(aws_sfn_state_machine.batch.definition).States.Validate.Choices[0].Condition, "sg-0000000000000000c")
     error_message = "The task definitions and networks are Terraform's, embedded in the definition."
   }

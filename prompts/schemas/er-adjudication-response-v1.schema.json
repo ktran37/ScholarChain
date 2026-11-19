@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "er-adjudication-response-v1",
+  "title": "Entity-resolution adjudication model output (wire format adjudication-response/1, checked by the entity-resolution ResponseCheck); every key is required; no other key",
+  "x-owner": "rag-engineer",
+  "x-version-rule": "a field added, removed or changed in meaning is a new $id",
+  "x-checked-by": "modules/entity-resolution adjudicate/Adjudication.scala ResponseCheck (identifiers and evidence must be the candidate's)",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "adjudication-response/1"
+    },
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "accept",
+        "reject",
+        "abstain"
+      ]
+    },
+    "leftId": {
+      "type": "string",
+      "description": "copied exactly from the input"
+    },
+    "rightId": {
+      "type": "string",
+      "description": "copied exactly from the input"
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 8,
+      "description": "names from allowedEvidence; at least one for accept and reject"
+    },
+    "rationale": {
+      "type": "string",
+      "maxLength": 300
+    }
+  },
+  "required": [
+    "schema",
+    "verdict",
+    "leftId",
+    "rightId",
+    "evidence",
+    "rationale"
+  ],
+  "additionalProperties": false
+}

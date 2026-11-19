@@ -1,0 +1,518 @@
+Initializing provider plugins...
+- Finding latest version of hashicorp/aws...
+- Installing hashicorp/aws v6.73.0...
+- Installed hashicorp/aws v6.73.0 (unauthenticated)
+
+Terraform has created a lock file .terraform.lock.hcl to record the provider
+selections it made above. Include this file in your version control repository
+so that Terraform can guarantee to make the same selections by default when
+you run "terraform init" in the future.
+
+
+Warning: Incomplete lock file information for providers
+
+Due to your customized provider installation methods, Terraform was forced to
+calculate lock file checksums locally for the following providers:
+  - hashicorp/aws
+
+The current .terraform.lock.hcl file only includes checksums for
+darwin_arm64, so Terraform running on another platform will fail to install
+these providers.
+
+To calculate additional checksums for another platform, run:
+  terraform providers lock -platform=linux_amd64
+(where linux_amd64 is the platform to generate)
+Terraform has been successfully initialized!
+
+You may now begin working with Terraform. Try running "terraform plan" to see
+any changes that are required for your infrastructure. All Terraform commands
+should now work.
+
+If you ever set or change modules or backend configuration for Terraform,
+rerun this command to reinitialize your working directory. If you forget, other
+commands will detect it and remind you to do so if necessary.
+tests/offline.tftest.hcl... in progress
+  run "vpc_origin_internal_alb"... pass
+  run "public_alb_fallback"... pass
+  run "api_scaling"... pass
+  run "api_scaling_bounds_follow_variables"... pass
+  run "ecr_lifecycle"... pass
+  run "task_model_env"... fail
+
+Error: Test assertion failed
+
+  on tests/offline.tftest.hcl line 180, in run "task_model_env":
+ 180:     condition = {
+ 181:       for e in jsondecode(aws_ecs_task_definition.services.container_definitions)[0].environment : e.name => e.value
+ 182:       if can(regex("^SCHOLARCHAIN_(SECRETS_|QUEUES_|MODELS_LLM_PROVIDER$|MODELS_EMBEDDING_PROVIDER$)", e.name))
+ 183:       } == {
+ 184:       SCHOLARCHAIN_SECRETS_API_TOKEN_SECRET_ID         = "arn:aws:secretsmanager:us-east-1:111122223333:secret:a"
+ 185:       SCHOLARCHAIN_SECRETS_ANTHROPIC_API_KEY_SECRET_ID = "arn:aws:secretsmanager:us-east-1:111122223333:secret:b"
+ 186:       SCHOLARCHAIN_SECRETS_VOYAGE_API_KEY_SECRET_ID    = "arn:aws:secretsmanager:us-east-1:111122223333:secret:c"
+ 187:       SCHOLARCHAIN_MODELS_LLM_PROVIDER                 = "anthropic"
+ 188:       SCHOLARCHAIN_MODELS_EMBEDDING_PROVIDER           = "voyage"
+ 189:     }
+    ├────────────────
+    │ Warning: LHS and RHS values are of different types
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - {}
+    │ + {
+    │ +   "SCHOLARCHAIN_MODELS_EMBEDDING_PROVIDER": "voyage",
+    │ +   "SCHOLARCHAIN_MODELS_LLM_PROVIDER": "anthropic",
+    │ +   "SCHOLARCHAIN_SECRETS_ANTHROPIC_API_KEY_SECRET_ID": "arn:aws:secretsmanager:us-east-1:111122223333:secret:b",
+    │ +   "SCHOLARCHAIN_SECRETS_API_TOKEN_SECRET_ID": "arn:aws:secretsmanager:us-east-1:111122223333:secret:a",
+    │ +   "SCHOLARCHAIN_SECRETS_VOYAGE_API_KEY_SECRET_ID": "arn:aws:secretsmanager:us-east-1:111122223333:secret:c"
+    │ + }
+
+
+services: llmProvider anthropic, embeddingProvider voyage, and the api-token,
+Anthropic and Voyage key IDs.
+
+Error: Test assertion failed
+
+  on tests/offline.tftest.hcl line 193, in run "task_model_env":
+ 193:     condition = alltrue([for f in ["loader", "embedding"] : {
+ 194:       for e in jsondecode(aws_ecs_task_definition.batch[f].container_definitions)[0].environment : e.name => e.value
+ 195:       if can(regex("^SCHOLARCHAIN_(SECRETS_|QUEUES_|MODELS_LLM_PROVIDER$|MODELS_EMBEDDING_PROVIDER$)", e.name))
+ 196:       } == {
+ 197:       SCHOLARCHAIN_SECRETS_VOYAGE_API_KEY_SECRET_ID = "arn:aws:secretsmanager:us-east-1:111122223333:secret:c"
+ 198:       SCHOLARCHAIN_MODELS_EMBEDDING_PROVIDER        = "voyage"
+ 199:     }])
+    ├────────────────
+    │ aws_ecs_task_definition.batch is {
+    │     "embedding": {
+    │       "arn": "arn:aws:ecs:us-east-1:111122223333:task-definition/mock:1",
+    │       "arn_without_revision": "ehfow57m",
+    │       "container_definitions": "[{\"environment\":[{\"name\":\"SCHOLARCHAIN_OPERATIONS_MAX_CONCURRENT_LLM_CALLS\",\"value\":\"4\"},{\"name\":\"SCHOLARCHAIN_SECRETS_MODEL_ENDPOINT_SECRET_ID\",\"value\":\"arn:aws:secretsmanager:us-east-1:111122223333:secret:c\"},{\"name\":\"SCHOLARCHAIN_SERVICES_MODE\",\"value\":\"deployed\"}],\"essential\":true,\"image\":\"111122223333.dkr.ecr.us-east-1.amazonaws.com/mock:0123456789abcdef0123456789abcdef01234567\",\"logConfiguration\":{\"logDriver\":\"awslogs\",\"options\":{\"awslogs-group\":\"/scholarchain-course/embedding\",\"awslogs-region\":\"us-east-1\",\"awslogs-stream-prefix\":\"embedding\"}},\"mountPoints\":[{\"containerPath\":\"/tmp\",\"readOnly\":false,\"sourceVolume\":\"tmp\"}],\"name\":\"embedding\",\"readonlyRootFilesystem\":true,\"user\":\"10001:10001\"}]",
+    │       "cpu": "256",
+    │       "enable_fault_injection": false,
+    │       "ephemeral_storage": [],
+    │       "execution_role_arn": "arn:aws:iam::111122223333:role/mock-role",
+    │       "family": "scholarchain-course-embedding",
+    │       "id": "fwtn9gg9",
+    │       "ipc_mode": null,
+    │       "memory": "1024",
+    │       "network_mode": "awsvpc",
+    │       "pid_mode": null,
+    │       "placement_constraints": [],
+    │       "proxy_configuration": [],
+    │       "region": "jqtagk41",
+    │       "requires_compatibilities": [
+    │         "FARGATE"
+    │       ],
+    │       "revision": 0,
+    │       "runtime_platform": [
+    │         {
+    │           "cpu_architecture": "ARM64",
+    │           "operating_system_family": "LINUX"
+    │         }
+    │       ],
+    │       "skip_destroy": null,
+    │       "tags": null,
+    │       "tags_all": {},
+    │       "task_role_arn": "arn:aws:iam::111122223333:role/mock-role",
+    │       "track_latest": null,
+    │       "volume": [
+    │         {
+    │           "configure_at_launch": false,
+    │           "docker_volume_configuration": [],
+    │           "efs_volume_configuration": [],
+    │           "fsx_windows_file_server_volume_configuration": [],
+    │           "host_path": null,
+    │           "name": "tmp",
+    │           "s3files_volume_configuration": []
+    │         }
+    │       ]
+    │     },
+    │     "entity-resolution": {
+    │       "arn": "arn:aws:ecs:us-east-1:111122223333:task-definition/mock:1",
+    │       "arn_without_revision": "5ecpc15m",
+    │       "container_definitions": "[{\"environment\":[{\"name\":\"SCHOLARCHAIN_OPERATIONS_MAX_CONCURRENT_LLM_CALLS\",\"value\":\"4\"},{\"name\":\"SCHOLARCHAIN_SECRETS_MODEL_ENDPOINT_SECRET_ID\",\"value\":\"arn:aws:secretsmanager:us-east-1:111122223333:secret:b\"},{\"name\":\"SCHOLARCHAIN_SERVICES_MODE\",\"value\":\"deployed\"}],\"essential\":true,\"image\":\"111122223333.dkr.ecr.us-east-1.amazonaws.com/mock:0123456789abcdef0123456789abcdef01234567\",\"logConfiguration\":{\"logDriver\":\"awslogs\",\"options\":{\"awslogs-group\":\"/scholarchain-course/entity-resolution\",\"awslogs-region\":\"us-east-1\",\"awslogs-stream-prefix\":\"entity-resolution\"}},\"mountPoints\":[{\"containerPath\":\"/tmp\",\"readOnly\":false,\"sourceVolume\":\"tmp\"}],\"name\":\"entity-resolution\",\"readonlyRootFilesystem\":true,\"user\":\"10001:10001\"}]",
+    │       "cpu": "512",
+    │       "enable_fault_injection": false,
+    │       "ephemeral_storage": [],
+    │       "execution_role_arn": "arn:aws:iam::111122223333:role/mock-role",
+    │       "family": "scholarchain-course-entity-resolution",
+    │       "id": "ejo7i6m4",
+    │       "ipc_mode": null,
+    │       "memory": "2048",
+    │       "network_mode": "awsvpc",
+    │       "pid_mode": null,
+    │       "placement_constraints": [],
+    │       "proxy_configuration": [],
+    │       "region": "9166meam",
+    │       "requires_compatibilities": [
+    │         "FARGATE"
+    │       ],
+    │       "revision": 0,
+    │       "runtime_platform": [
+    │         {
+    │           "cpu_architecture": "ARM64",
+    │           "operating_system_family": "LINUX"
+    │         }
+    │       ],
+    │       "skip_destroy": null,
+    │       "tags": null,
+    │       "tags_all": {},
+    │       "task_role_arn": "arn:aws:iam::111122223333:role/mock-role",
+    │       "track_latest": null,
+    │       "volume": [
+    │         {
+    │           "configure_at_launch": false,
+    │           "docker_volume_configuration": [],
+    │           "efs_volume_configuration": [],
+    │           "fsx_windows_file_server_volume_configuration": [],
+    │           "host_path": null,
+    │           "name": "tmp",
+    │           "s3files_volume_configuration": []
+    │         }
+    │       ]
+    │     },
+    │     "loader": {
+    │       "arn": "arn:aws:ecs:us-east-1:111122223333:task-definition/mock:1",
+    │       "arn_without_revision": "vhuf4xgp",
+    │       "container_definitions": "[{\"environment\":[{\"name\":\"SCHOLARCHAIN_NEPTUNE_LOADER_ROLE_ARN\",\"value\":\"arn:aws:iam::111122223333:role/loader\"},{\"name\":\"SCHOLARCHAIN_OPERATIONS_MAX_CONCURRENT_LLM_CALLS\",\"value\":\"4\"},{\"name\":\"SCHOLARCHAIN_SECRETS_MODEL_ENDPOINT_SECRET_ID\",\"value\":\"arn:aws:secretsmanager:us-east-1:111122223333:secret:c\"},{\"name\":\"SCHOLARCHAIN_SERVICES_MODE\",\"value\":\"deployed\"}],\"essential\":true,\"image\":\"111122223333.dkr.ecr.us-east-1.amazonaws.com/mock:0123456789abcdef0123456789abcdef01234567\",\"logConfiguration\":{\"logDriver\":\"awslogs\",\"options\":{\"awslogs-group\":\"/scholarchain-course/loader\",\"awslogs-region\":\"us-east-1\",\"awslogs-stream-prefix\":\"loader\"}},\"mountPoints\":[{\"containerPath\":\"/tmp\",\"readOnly\":false,\"sourceVolume\":\"tmp\"}],\"name\":\"loader\",\"readonlyRootFilesystem\":true,\"user\":\"10001:10001\"}]",
+    │       "cpu": "512",
+    │       "enable_fault_injection": false,
+    │       "ephemeral_storage": [],
+    │       "execution_role_arn": "arn:aws:iam::111122223333:role/mock-role",
+    │       "family": "scholarchain-course-loader",
+    │       "id": "n24gmpxr",
+    │       "ipc_mode": null,
+    │       "memory": "2048",
+    │       "network_mode": "awsvpc",
+    │       "pid_mode": null,
+    │       "placement_constraints": [],
+    │       "proxy_configuration": [],
+    │       "region": "ad8rqf9u",
+    │       "requires_compatibilities": [
+    │         "FARGATE"
+    │       ],
+    │       "revision": 0,
+    │       "runtime_platform": [
+    │         {
+    │           "cpu_architecture": "ARM64",
+    │           "operating_system_family": "LINUX"
+    │         }
+    │       ],
+    │       "skip_destroy": null,
+    │       "tags": null,
+    │       "tags_all": {},
+    │       "task_role_arn": "arn:aws:iam::111122223333:role/mock-role",
+    │       "track_latest": null,
+    │       "volume": [
+    │         {
+    │           "configure_at_launch": false,
+    │           "docker_volume_configuration": [],
+    │           "efs_volume_configuration": [],
+    │           "fsx_windows_file_server_volume_configuration": [],
+    │           "host_path": null,
+    │           "name": "tmp",
+    │           "s3files_volume_configuration": []
+    │         }
+    │       ]
+    │     }
+    │   }
+
+loader and embedding: embeddingProvider voyage and the Voyage key ID only.
+
+Error: Test assertion failed
+
+  on tests/offline.tftest.hcl line 203, in run "task_model_env":
+ 203:     condition = {
+ 204:       for e in jsondecode(aws_ecs_task_definition.batch["entity-resolution"].container_definitions)[0].environment : e.name => e.value
+ 205:       if can(regex("^SCHOLARCHAIN_(SECRETS_|QUEUES_|MODELS_LLM_PROVIDER$|MODELS_EMBEDDING_PROVIDER$)", e.name))
+ 206:       } == {
+ 207:       SCHOLARCHAIN_SECRETS_ANTHROPIC_API_KEY_SECRET_ID = "arn:aws:secretsmanager:us-east-1:111122223333:secret:b"
+ 208:       SCHOLARCHAIN_MODELS_LLM_PROVIDER                 = "anthropic"
+ 209:     }
+    ├────────────────
+    │ Warning: LHS and RHS values are of different types
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │   {
+    │ -   "SCHOLARCHAIN_SECRETS_MODEL_ENDPOINT_SECRET_ID": "arn:aws:secretsmanager:us-east-1:111122223333:secret:b"
+    │ - }
+    │ +   "SCHOLARCHAIN_MODELS_LLM_PROVIDER": "anthropic",
+    │ +   "SCHOLARCHAIN_SECRETS_ANTHROPIC_API_KEY_SECRET_ID": "arn:aws:secretsmanager:us-east-1:111122223333:secret:b"
+    │ + }
+
+
+entity-resolution: llmProvider anthropic and the Anthropic key ID only.
+
+Error: Test assertion failed
+
+  on tests/offline.tftest.hcl line 213, in run "task_model_env":
+ 213:     condition = alltrue([for t in [
+ 214:       { env = jsondecode(aws_ecs_task_definition.services.container_definitions)[0].environment, role = "runtime" },
+ 215:       { env = jsondecode(aws_ecs_task_definition.batch["loader"].container_definitions)[0].environment, role = "loader" },
+ 216:       { env = jsondecode(aws_ecs_task_definition.batch["embedding"].container_definitions)[0].environment, role = "embedding" },
+ 217:       { env = jsondecode(aws_ecs_task_definition.batch["entity-resolution"].container_definitions)[0].environment, role = "entity-resolution" },
+ 218:       ] : toset([for e in t.env : e.value if endswith(e.name, "_SECRET_ID")]) == toset(flatten([
+ 219:         for s in jsondecode(aws_iam_role_policy.task[t.role].policy).Statement : flatten([s.Resource])
+ 220:         if contains(flatten([s.Action]), "secretsmanager:GetSecretValue")
+ 221:     ]))])
+    ├────────────────
+    │ aws_ecs_task_definition.batch["embedding"].container_definitions is "[{\"environment\":[{\"name\":\"SCHOLARCHAIN_OPERATIONS_MAX_CONCURRENT_LLM_CALLS\",\"value\":\"4\"},{\"name\":\"SCHOLARCHAIN_SECRETS_MODEL_ENDPOINT_SECRET_ID\",\"value\":\"arn:aws:secretsmanager:us-east-1:111122223333:secret:c\"},{\"name\":\"SCHOLARCHAIN_SERVICES_MODE\",\"value\":\"deployed\"}],\"essential\":true,\"image\":\"111122223333.dkr.ecr.us-east-1.amazonaws.com/mock:0123456789abcdef0123456789abcdef01234567\",\"logConfiguration\":{\"logDriver\":\"awslogs\",\"options\":{\"awslogs-group\":\"/scholarchain-course/embedding\",\"awslogs-region\":\"us-east-1\",\"awslogs-stream-prefix\":\"embedding\"}},\"mountPoints\":[{\"containerPath\":\"/tmp\",\"readOnly\":false,\"sourceVolume\":\"tmp\"}],\"name\":\"embedding\",\"readonlyRootFilesystem\":true,\"user\":\"10001:10001\"}]"
+    │ aws_ecs_task_definition.batch["entity-resolution"].container_definitions is "[{\"environment\":[{\"name\":\"SCHOLARCHAIN_OPERATIONS_MAX_CONCURRENT_LLM_CALLS\",\"value\":\"4\"},{\"name\":\"SCHOLARCHAIN_SECRETS_MODEL_ENDPOINT_SECRET_ID\",\"value\":\"arn:aws:secretsmanager:us-east-1:111122223333:secret:b\"},{\"name\":\"SCHOLARCHAIN_SERVICES_MODE\",\"value\":\"deployed\"}],\"essential\":true,\"image\":\"111122223333.dkr.ecr.us-east-1.amazonaws.com/mock:0123456789abcdef0123456789abcdef01234567\",\"logConfiguration\":{\"logDriver\":\"awslogs\",\"options\":{\"awslogs-group\":\"/scholarchain-course/entity-resolution\",\"awslogs-region\":\"us-east-1\",\"awslogs-stream-prefix\":\"entity-resolution\"}},\"mountPoints\":[{\"containerPath\":\"/tmp\",\"readOnly\":false,\"sourceVolume\":\"tmp\"}],\"name\":\"entity-resolution\",\"readonlyRootFilesystem\":true,\"user\":\"10001:10001\"}]"
+    │ aws_ecs_task_definition.batch["loader"].container_definitions is "[{\"environment\":[{\"name\":\"SCHOLARCHAIN_NEPTUNE_LOADER_ROLE_ARN\",\"value\":\"arn:aws:iam::111122223333:role/loader\"},{\"name\":\"SCHOLARCHAIN_OPERATIONS_MAX_CONCURRENT_LLM_CALLS\",\"value\":\"4\"},{\"name\":\"SCHOLARCHAIN_SECRETS_MODEL_ENDPOINT_SECRET_ID\",\"value\":\"arn:aws:secretsmanager:us-east-1:111122223333:secret:c\"},{\"name\":\"SCHOLARCHAIN_SERVICES_MODE\",\"value\":\"deployed\"}],\"essential\":true,\"image\":\"111122223333.dkr.ecr.us-east-1.amazonaws.com/mock:0123456789abcdef0123456789abcdef01234567\",\"logConfiguration\":{\"logDriver\":\"awslogs\",\"options\":{\"awslogs-group\":\"/scholarchain-course/loader\",\"awslogs-region\":\"us-east-1\",\"awslogs-stream-prefix\":\"loader\"}},\"mountPoints\":[{\"containerPath\":\"/tmp\",\"readOnly\":false,\"sourceVolume\":\"tmp\"}],\"name\":\"loader\",\"readonlyRootFilesystem\":true,\"user\":\"10001:10001\"}]"
+    │ aws_ecs_task_definition.services.container_definitions is "[{\"environment\":[{\"name\":\"JAVA_TOOL_OPTIONS\",\"value\":\"-Djava.io.tmpdir=/tmp\"},{\"name\":\"SCHOLARCHAIN_OPERATIONS_MAX_CONCURRENT_LLM_CALLS\",\"value\":\"4\"},{\"name\":\"SCHOLARCHAIN_SERVICES_MODE\",\"value\":\"deployed\"},{\"name\":\"SCHOLARCHAIN_SERVICES_PORT\",\"value\":\"8080\"},{\"name\":\"SCHOLARCHAIN_SERVICES_PROBE_PORT\",\"value\":\"8081\"}],\"essential\":true,\"image\":\"111122223333.dkr.ecr.us-east-1.amazonaws.com/mock:0123456789abcdef0123456789abcdef01234567\",\"logConfiguration\":{\"logDriver\":\"awslogs\",\"options\":{\"awslogs-group\":\"/scholarchain-course/services\",\"awslogs-region\":\"us-east-1\",\"awslogs-stream-prefix\":\"services\"}},\"mountPoints\":[{\"containerPath\":\"/tmp\",\"readOnly\":false,\"sourceVolume\":\"tmp\"}],\"name\":\"services\",\"portMappings\":[{\"containerPort\":8080,\"name\":\"http\",\"protocol\":\"tcp\"},{\"containerPort\":8081,\"name\":\"probe\",\"protocol\":\"tcp\"}],\"readonlyRootFilesystem\":true,\"stopTimeout\":30,\"user\":\"10001:10001\"}]"
+    │ aws_iam_role_policy.task is {
+    │     "embedding": {
+    │       "id": "(not yet known)",
+    │       "name": "embedding-least-privilege",
+    │       "name_prefix": "(not yet known)",
+    │       "policy": "{\"Statement\":[{\"Action\":[\"dynamodb:GetItem\",\"dynamodb:BatchGetItem\",\"dynamodb:Query\",\"dynamodb:DescribeTable\",\"dynamodb:PutItem\",\"dynamodb:UpdateItem\",\"dynamodb:ConditionCheckItem\"],\"Effect\":\"Allow\",\"Resource\":[\"arn:aws:dynamodb:us-east-1:111122223333:table/RunLedger\"],\"Sid\":\"VectorBatchLedger\"},{\"Action\":[\"s3vectors:PutVectors\",\"s3vectors:GetVectors\",\"s3vectors:ListVectors\"],\"Effect\":\"Allow\",\"Resource\":[\"arn:aws:s3vectors:us-east-1:111122223333:bucket/v/index/i\"],\"Sid\":\"WriteVectors\"},{\"Action\":\"secretsmanager:GetSecretValue\",\"Effect\":\"Allow\",\"Resource\":[\"arn:aws:secretsmanager:us-east-1:111122223333:secret:c\"],\"Sid\":\"ReadEmbeddingSecret\"},{\"Action\":\"s3:GetObject\",\"Effect\":\"Allow\",\"Resource\":[\"arn:aws:s3:::rg/semantic-context/*\",\"arn:aws:s3:::c/curated/embeddings/*\"],\"Sid\":\"GetObjects\"},{\"Action\":\"s3:ListBucket\",\"Condition\":{\"StringLike\":{\"s3:prefix\":[\"curated/embeddings/*\"]}},\"Effect\":\"Allow\",\"Resource\":\"arn:aws:s3:::c\",\"Sid\":\"List05be4a5e\"},{\"Action\":\"s3:ListBucket\",\"Condition\":{\"StringLike\":{\"s3:prefix\":[\"semantic-context/*\"]}},\"Effect\":\"Allow\",\"Resource\":\"arn:aws:s3:::rg\",\"Sid\":\"List3e39cb15\"}],\"Version\":\"2012-10-17\"}",
+    │       "role": "t0anldkr"
+    │     },
+    │     "entity-resolution": {
+    │       "id": "(not yet known)",
+    │       "name": "entity-resolution-least-privilege",
+    │       "name_prefix": "(not yet known)",
+    │       "policy": "{\"Statement\":[{\"Action\":\"secretsmanager:GetSecretValue\",\"Effect\":\"Allow\",\"Resource\":[\"arn:aws:secretsmanager:us-east-1:111122223333:secret:b\"],\"Sid\":\"ReadAdjudicationSecret\"},{\"Action\":\"s3:GetObject\",\"Effect\":\"Allow\",\"Resource\":[\"arn:aws:s3:::c/curated/hadoop/*\",\"arn:aws:s3:::c/curated/entity-resolution/*\"],\"Sid\":\"GetObjects\"},{\"Action\":\"s3:PutObject\",\"Effect\":\"Allow\",\"Resource\":[\"arn:aws:s3:::c/curated/entity-resolution/*\"],\"Sid\":\"PutObjects\"},{\"Action\":\"s3:ListBucket\",\"Condition\":{\"StringLike\":{\"s3:prefix\":[\"curated/hadoop/*\",\"curated/entity-resolution/*\"]}},\"Effect\":\"Allow\",\"Resource\":\"arn:aws:s3:::c\",\"Sid\":\"List05be4a5e\"}],\"Version\":\"2012-10-17\"}",
+    │       "role": "bi1vahc0"
+    │     },
+    │     "loader": {
+    │       "id": "(not yet known)",
+    │       "name": "loader-least-privilege",
+    │       "name_prefix": "(not yet known)",
+    │       "policy": "{\"Statement\":[{\"Action\":[\"dynamodb:GetItem\",\"dynamodb:BatchGetItem\",\"dynamodb:Query\",\"dynamodb:DescribeTable\",\"dynamodb:PutItem\",\"dynamodb:UpdateItem\",\"dynamodb:ConditionCheckItem\",\"dynamodb:BatchWriteItem\"],\"Effect\":\"Allow\",\"Resource\":[\"arn:aws:dynamodb:us-east-1:111122223333:table/RunLedger\",\"arn:aws:dynamodb:us-east-1:111122223333:table/ArtifactRegistry\",\"arn:aws:dynamodb:us-east-1:111122223333:table/EntityLinkCache\",\"arn:aws:dynamodb:us-east-1:111122223333:table/researcher-metrics\",\"arn:aws:dynamodb:us-east-1:111122223333:table/researcher-resolution\",\"arn:aws:dynamodb:us-east-1:111122223333:table/researcher-uncertainty\",\"arn:aws:dynamodb:us-east-1:111122223333:table/component-membership\",\"arn:aws:dynamodb:us-east-1:111122223333:table/community-membership\",\"arn:aws:dynamodb:us-east-1:111122223333:table/bridges\",\"arn:aws:dynamodb:us-east-1:111122223333:table/coreness\",\"arn:aws:dynamodb:us-east-1:111122223333:table/path-evidence\",\"arn:aws:dynamodb:us-east-1:111122223333:table/edge-support\",\"arn:aws:dynamodb:us-east-1:111122223333:table/affiliation-edges\",\"arn:aws:dynamodb:us-east-1:111122223333:table/work-topic-links\"],\"Sid\":\"LoadTables\"},{\"Action\":[\"s3vectors:PutVectors\",\"s3vectors:GetVectors\",\"s3vectors:ListVectors\",\"s3vectors:QueryVectors\"],\"Effect\":\"Allow\",\"Resource\":[\"arn:aws:s3vectors:us-east-1:111122223333:bucket/v/index/i\"],\"Sid\":\"LoadVectors\"},{\"Action\":[\"neptune-db:StartLoaderJob\",\"neptune-db:GetLoaderJobStatus\",\"neptune-db:ListLoaderJobs\",\"neptune-db:CancelLoaderJob\",\"neptune-db:ReadDataViaQuery\",\"neptune-db:WriteDataViaQuery\",\"neptune-db:GetEngineStatus\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:neptune-db:us-east-1:111122223333:cluster-ABC/*\",\"Sid\":\"LoadGraph\"},{\"Action\":\"secretsmanager:GetSecretValue\",\"Effect\":\"Allow\",\"Resource\":[\"arn:aws:secretsmanager:us-east-1:111122223333:secret:c\"],\"Sid\":\"ReadEmbeddingSecret\"},{\"Action\":\"s3:GetObject\",\"Effect\":\"Allow\",\"Resource\":[\"arn:aws:s3:::g/graph/spark/*\",\"arn:aws:s3:::g/graph/neptune-load/*\",\"arn:aws:s3:::c/curated/hadoop/*\",\"arn:aws:s3:::c/curated/embeddings/*\",\"arn:aws:s3:::rg/semantic-context/*\",\"arn:aws:s3:::rp/reports/*\"],\"Sid\":\"GetObjects\"},{\"Action\":\"s3:PutObject\",\"Effect\":\"Allow\",\"Resource\":[\"arn:aws:s3:::g/graph/neptune-load/*\",\"arn:aws:s3:::c/curated/embeddings/*\",\"arn:aws:s3:::rp/reports/load-rejections/*\",\"arn:aws:s3:::rp/reports/load-reports/*\"],\"Sid\":\"PutObjects\"},{\"Action\":\"s3:ListBucket\",\"Condition\":{\"StringLike\":{\"s3:prefix\":[\"curated/hadoop/*\",\"curated/embeddings/*\"]}},\"Effect\":\"Allow\",\"Resource\":\"arn:aws:s3:::c\",\"Sid\":\"List05be4a5e\"},{\"Action\":\"s3:ListBucket\",\"Condition\":{\"StringLike\":{\"s3:prefix\":[\"graph/spark/*\",\"graph/neptune-load/*\"]}},\"Effect\":\"Allow\",\"Resource\":\"arn:aws:s3:::g\",\"Sid\":\"Listd7012dee\"},{\"Action\":\"s3:ListBucket\",\"Condition\":{\"StringLike\":{\"s3:prefix\":[\"semantic-context/*\"]}},\"Effect\":\"Allow\",\"Resource\":\"arn:aws:s3:::rg\",\"Sid\":\"List3e39cb15\"},{\"Action\":\"s3:ListBucket\",\"Condition\":{\"StringLike\":{\"s3:prefix\":[\"reports/*\"]}},\"Effect\":\"Allow\",\"Resource\":\"arn:aws:s3:::rp\",\"Sid\":\"Listf33876d5\"}],\"Version\":\"2012-10-17\"}",
+    │       "role": "rejuapdf"
+    │     },
+    │     "runtime": {
+    │       "id": "(not yet known)",
+    │       "name": "runtime-least-privilege",
+    │       "name_prefix": "(not yet known)",
+    │       "policy": "{\"Statement\":[{\"Action\":[\"dynamodb:GetItem\",\"dynamodb:BatchGetItem\",\"dynamodb:Query\",\"dynamodb:DescribeTable\"],\"Effect\":\"Allow\",\"Resource\":[\"arn:aws:dynamodb:us-east-1:111122223333:table/ArtifactRegistry\",\"arn:aws:dynamodb:us-east-1:111122223333:table/EntityLinkCache\",\"arn:aws:dynamodb:us-east-1:111122223333:table/EvidenceBundle\",\"arn:aws:dynamodb:us-east-1:111122223333:table/IdempotencyKey\",\"arn:aws:dynamodb:us-east-1:111122223333:table/QueryJob\",\"arn:aws:dynamodb:us-east-1:111122223333:table/QuerySession\",\"arn:aws:dynamodb:us-east-1:111122223333:table/RunLedger\",\"arn:aws:dynamodb:us-east-1:111122223333:table/affiliation-edges\",\"arn:aws:dynamodb:us-east-1:111122223333:table/bridges\",\"arn:aws:dynamodb:us-east-1:111122223333:table/community-membership\",\"arn:aws:dynamodb:us-east-1:111122223333:table/component-membership\",\"arn:aws:dynamodb:us-east-1:111122223333:table/coreness\",\"arn:aws:dynamodb:us-east-1:111122223333:table/edge-support\",\"arn:aws:dynamodb:us-east-1:111122223333:table/path-evidence\",\"arn:aws:dynamodb:us-east-1:111122223333:table/researcher-metrics\",\"arn:aws:dynamodb:us-east-1:111122223333:table/researcher-resolution\",\"arn:aws:dynamodb:us-east-1:111122223333:table/researcher-uncertainty\",\"arn:aws:dynamodb:us-east-1:111122223333:table/work-topic-links\"],\"Sid\":\"ReadDynamoDb\"},{\"Action\":[\"dynamodb:PutItem\",\"dynamodb:UpdateItem\",\"dynamodb:ConditionCheckItem\"],\"Effect\":\"Allow\",\"Resource\":[\"arn:aws:dynamodb:us-east-1:111122223333:table/QueryJob\",\"arn:aws:dynamodb:us-east-1:111122223333:table/IdempotencyKey\",\"arn:aws:dynamodb:us-east-1:111122223333:table/QuerySession\",\"arn:aws:dynamodb:us-east-1:111122223333:table/EvidenceBundle\"],\"Sid\":\"WriteQueryRuntimeTables\"},{\"Action\":[\"s3vectors:QueryVectors\",\"s3vectors:GetVectors\"],\"Effect\":\"Allow\",\"Resource\":[\"arn:aws:s3vectors:us-east-1:111122223333:bucket/v/index/i\"],\"Sid\":\"QueryVectors\"},{\"Action\":[\"neptune-db:ReadDataViaQuery\",\"neptune-db:GetQueryStatus\",\"neptune-db:GetEngineStatus\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:neptune-db:us-east-1:111122223333:cluster-ABC/*\",\"Sid\":\"ReadGraph\"},{\"Action\":\"secretsmanager:GetSecretValue\",\"Effect\":\"Allow\",\"Resource\":[\"arn:aws:secretsmanager:us-east-1:111122223333:secret:a\",\"arn:aws:secretsmanager:us-east-1:111122223333:secret:b\",\"arn:aws:secretsmanager:us-east-1:111122223333:secret:c\"],\"Sid\":\"ReadRuntimeSecrets\"},{\"Action\":\"s3:GetObject\",\"Effect\":\"Allow\",\"Resource\":[\"arn:aws:s3:::rg/semantic-context/*\",\"arn:aws:s3:::g/graph/spark/*\",\"arn:aws:s3:::c/curated/hadoop/*\"],\"Sid\":\"GetObjects\"},{\"Action\":\"s3:ListBucket\",\"Condition\":{\"StringLike\":{\"s3:prefix\":[\"curated/hadoop/*\"]}},\"Effect\":\"Allow\",\"Resource\":\"arn:aws:s3:::c\",\"Sid\":\"List05be4a5e\"},{\"Action\":\"s3:ListBucket\",\"Condition\":{\"StringLike\":{\"s3:prefix\":[\"graph/spark/*\"]}},\"Effect\":\"Allow\",\"Resource\":\"arn:aws:s3:::g\",\"Sid\":\"Listd7012dee\"},{\"Action\":\"s3:ListBucket\",\"Condition\":{\"StringLike\":{\"s3:prefix\":[\"semantic-context/*\"]}},\"Effect\":\"Allow\",\"Resource\":\"arn:aws:s3:::rg\",\"Sid\":\"List3e39cb15\"}],\"Version\":\"2012-10-17\"}",
+    │       "role": "45dx2452"
+    │     }
+    │   }
+
+A task carries exactly the key IDs of the secrets its role may read (no key
+ID its role cannot read).
+
+Error: Test assertion failed
+
+  on tests/offline.tftest.hcl line 225, in run "task_model_env":
+ 225:     condition = alltrue([for td in concat([aws_ecs_task_definition.services], values(aws_ecs_task_definition.batch)) :
+ 226:       alltrue([for e in jsondecode(td.container_definitions)[0].environment :
+ 227:         e.name != "SCHOLARCHAIN_SECRETS_MODEL_ENDPOINT_SECRET_ID" && !startswith(e.name, "SCHOLARCHAIN_AWS_ENDPOINTS_") &&
+ 228:         !endswith(e.name, "_BASE_URL") && !startswith(e.name, "SCHOLARCHAIN_QUEUES_") && !contains(["EMBEDDING_QUEUE_URL", "EMBEDDING_DLQ_URL"], e.name) &&
+ 229:         !can(regex("(?i)://(localhost|127\\.0\\.0\\.1)([:/]|$)", e.value))
+ 230:     ])])
+    ├────────────────
+    │ aws_ecs_task_definition.batch is {
+    │     "embedding": {
+    │       "arn": "arn:aws:ecs:us-east-1:111122223333:task-definition/mock:1",
+    │       "arn_without_revision": "ehfow57m",
+    │       "container_definitions": "[{\"environment\":[{\"name\":\"SCHOLARCHAIN_OPERATIONS_MAX_CONCURRENT_LLM_CALLS\",\"value\":\"4\"},{\"name\":\"SCHOLARCHAIN_SECRETS_MODEL_ENDPOINT_SECRET_ID\",\"value\":\"arn:aws:secretsmanager:us-east-1:111122223333:secret:c\"},{\"name\":\"SCHOLARCHAIN_SERVICES_MODE\",\"value\":\"deployed\"}],\"essential\":true,\"image\":\"111122223333.dkr.ecr.us-east-1.amazonaws.com/mock:0123456789abcdef0123456789abcdef01234567\",\"logConfiguration\":{\"logDriver\":\"awslogs\",\"options\":{\"awslogs-group\":\"/scholarchain-course/embedding\",\"awslogs-region\":\"us-east-1\",\"awslogs-stream-prefix\":\"embedding\"}},\"mountPoints\":[{\"containerPath\":\"/tmp\",\"readOnly\":false,\"sourceVolume\":\"tmp\"}],\"name\":\"embedding\",\"readonlyRootFilesystem\":true,\"user\":\"10001:10001\"}]",
+    │       "cpu": "256",
+    │       "enable_fault_injection": false,
+    │       "ephemeral_storage": [],
+    │       "execution_role_arn": "arn:aws:iam::111122223333:role/mock-role",
+    │       "family": "scholarchain-course-embedding",
+    │       "id": "fwtn9gg9",
+    │       "ipc_mode": null,
+    │       "memory": "1024",
+    │       "network_mode": "awsvpc",
+    │       "pid_mode": null,
+    │       "placement_constraints": [],
+    │       "proxy_configuration": [],
+    │       "region": "jqtagk41",
+    │       "requires_compatibilities": [
+    │         "FARGATE"
+    │       ],
+    │       "revision": 0,
+    │       "runtime_platform": [
+    │         {
+    │           "cpu_architecture": "ARM64",
+    │           "operating_system_family": "LINUX"
+    │         }
+    │       ],
+    │       "skip_destroy": null,
+    │       "tags": null,
+    │       "tags_all": {},
+    │       "task_role_arn": "arn:aws:iam::111122223333:role/mock-role",
+    │       "track_latest": null,
+    │       "volume": [
+    │         {
+    │           "configure_at_launch": false,
+    │           "docker_volume_configuration": [],
+    │           "efs_volume_configuration": [],
+    │           "fsx_windows_file_server_volume_configuration": [],
+    │           "host_path": null,
+    │           "name": "tmp",
+    │           "s3files_volume_configuration": []
+    │         }
+    │       ]
+    │     },
+    │     "entity-resolution": {
+    │       "arn": "arn:aws:ecs:us-east-1:111122223333:task-definition/mock:1",
+    │       "arn_without_revision": "5ecpc15m",
+    │       "container_definitions": "[{\"environment\":[{\"name\":\"SCHOLARCHAIN_OPERATIONS_MAX_CONCURRENT_LLM_CALLS\",\"value\":\"4\"},{\"name\":\"SCHOLARCHAIN_SECRETS_MODEL_ENDPOINT_SECRET_ID\",\"value\":\"arn:aws:secretsmanager:us-east-1:111122223333:secret:b\"},{\"name\":\"SCHOLARCHAIN_SERVICES_MODE\",\"value\":\"deployed\"}],\"essential\":true,\"image\":\"111122223333.dkr.ecr.us-east-1.amazonaws.com/mock:0123456789abcdef0123456789abcdef01234567\",\"logConfiguration\":{\"logDriver\":\"awslogs\",\"options\":{\"awslogs-group\":\"/scholarchain-course/entity-resolution\",\"awslogs-region\":\"us-east-1\",\"awslogs-stream-prefix\":\"entity-resolution\"}},\"mountPoints\":[{\"containerPath\":\"/tmp\",\"readOnly\":false,\"sourceVolume\":\"tmp\"}],\"name\":\"entity-resolution\",\"readonlyRootFilesystem\":true,\"user\":\"10001:10001\"}]",
+    │       "cpu": "512",
+    │       "enable_fault_injection": false,
+    │       "ephemeral_storage": [],
+    │       "execution_role_arn": "arn:aws:iam::111122223333:role/mock-role",
+    │       "family": "scholarchain-course-entity-resolution",
+    │       "id": "ejo7i6m4",
+    │       "ipc_mode": null,
+    │       "memory": "2048",
+    │       "network_mode": "awsvpc",
+    │       "pid_mode": null,
+    │       "placement_constraints": [],
+    │       "proxy_configuration": [],
+    │       "region": "9166meam",
+    │       "requires_compatibilities": [
+    │         "FARGATE"
+    │       ],
+    │       "revision": 0,
+    │       "runtime_platform": [
+    │         {
+    │           "cpu_architecture": "ARM64",
+    │           "operating_system_family": "LINUX"
+    │         }
+    │       ],
+    │       "skip_destroy": null,
+    │       "tags": null,
+    │       "tags_all": {},
+    │       "task_role_arn": "arn:aws:iam::111122223333:role/mock-role",
+    │       "track_latest": null,
+    │       "volume": [
+    │         {
+    │           "configure_at_launch": false,
+    │           "docker_volume_configuration": [],
+    │           "efs_volume_configuration": [],
+    │           "fsx_windows_file_server_volume_configuration": [],
+    │           "host_path": null,
+    │           "name": "tmp",
+    │           "s3files_volume_configuration": []
+    │         }
+    │       ]
+    │     },
+    │     "loader": {
+    │       "arn": "arn:aws:ecs:us-east-1:111122223333:task-definition/mock:1",
+    │       "arn_without_revision": "vhuf4xgp",
+    │       "container_definitions": "[{\"environment\":[{\"name\":\"SCHOLARCHAIN_NEPTUNE_LOADER_ROLE_ARN\",\"value\":\"arn:aws:iam::111122223333:role/loader\"},{\"name\":\"SCHOLARCHAIN_OPERATIONS_MAX_CONCURRENT_LLM_CALLS\",\"value\":\"4\"},{\"name\":\"SCHOLARCHAIN_SECRETS_MODEL_ENDPOINT_SECRET_ID\",\"value\":\"arn:aws:secretsmanager:us-east-1:111122223333:secret:c\"},{\"name\":\"SCHOLARCHAIN_SERVICES_MODE\",\"value\":\"deployed\"}],\"essential\":true,\"image\":\"111122223333.dkr.ecr.us-east-1.amazonaws.com/mock:0123456789abcdef0123456789abcdef01234567\",\"logConfiguration\":{\"logDriver\":\"awslogs\",\"options\":{\"awslogs-group\":\"/scholarchain-course/loader\",\"awslogs-region\":\"us-east-1\",\"awslogs-stream-prefix\":\"loader\"}},\"mountPoints\":[{\"containerPath\":\"/tmp\",\"readOnly\":false,\"sourceVolume\":\"tmp\"}],\"name\":\"loader\",\"readonlyRootFilesystem\":true,\"user\":\"10001:10001\"}]",
+    │       "cpu": "512",
+    │       "enable_fault_injection": false,
+    │       "ephemeral_storage": [],
+    │       "execution_role_arn": "arn:aws:iam::111122223333:role/mock-role",
+    │       "family": "scholarchain-course-loader",
+    │       "id": "n24gmpxr",
+    │       "ipc_mode": null,
+    │       "memory": "2048",
+    │       "network_mode": "awsvpc",
+    │       "pid_mode": null,
+    │       "placement_constraints": [],
+    │       "proxy_configuration": [],
+    │       "region": "ad8rqf9u",
+    │       "requires_compatibilities": [
+    │         "FARGATE"
+    │       ],
+    │       "revision": 0,
+    │       "runtime_platform": [
+    │         {
+    │           "cpu_architecture": "ARM64",
+    │           "operating_system_family": "LINUX"
+    │         }
+    │       ],
+    │       "skip_destroy": null,
+    │       "tags": null,
+    │       "tags_all": {},
+    │       "task_role_arn": "arn:aws:iam::111122223333:role/mock-role",
+    │       "track_latest": null,
+    │       "volume": [
+    │         {
+    │           "configure_at_launch": false,
+    │           "docker_volume_configuration": [],
+    │           "efs_volume_configuration": [],
+    │           "fsx_windows_file_server_volume_configuration": [],
+    │           "host_path": null,
+    │           "name": "tmp",
+    │           "s3files_volume_configuration": []
+    │         }
+    │       ]
+    │     }
+    │   }
+    │ aws_ecs_task_definition.services is {
+    │     "arn": "arn:aws:ecs:us-east-1:111122223333:task-definition/mock:1",
+    │     "arn_without_revision": "clz23fqt",
+    │     "container_definitions": "[{\"environment\":[{\"name\":\"JAVA_TOOL_OPTIONS\",\"value\":\"-Djava.io.tmpdir=/tmp\"},{\"name\":\"SCHOLARCHAIN_OPERATIONS_MAX_CONCURRENT_LLM_CALLS\",\"value\":\"4\"},{\"name\":\"SCHOLARCHAIN_SERVICES_MODE\",\"value\":\"deployed\"},{\"name\":\"SCHOLARCHAIN_SERVICES_PORT\",\"value\":\"8080\"},{\"name\":\"SCHOLARCHAIN_SERVICES_PROBE_PORT\",\"value\":\"8081\"}],\"essential\":true,\"image\":\"111122223333.dkr.ecr.us-east-1.amazonaws.com/mock:0123456789abcdef0123456789abcdef01234567\",\"logConfiguration\":{\"logDriver\":\"awslogs\",\"options\":{\"awslogs-group\":\"/scholarchain-course/services\",\"awslogs-region\":\"us-east-1\",\"awslogs-stream-prefix\":\"services\"}},\"mountPoints\":[{\"containerPath\":\"/tmp\",\"readOnly\":false,\"sourceVolume\":\"tmp\"}],\"name\":\"services\",\"portMappings\":[{\"containerPort\":8080,\"name\":\"http\",\"protocol\":\"tcp\"},{\"containerPort\":8081,\"name\":\"probe\",\"protocol\":\"tcp\"}],\"readonlyRootFilesystem\":true,\"stopTimeout\":30,\"user\":\"10001:10001\"}]",
+    │     "cpu": "256",
+    │     "enable_fault_injection": false,
+    │     "ephemeral_storage": [],
+    │     "execution_role_arn": "arn:aws:iam::111122223333:role/mock-role",
+    │     "family": "scholarchain-course-services",
+    │     "id": "a3k3kc98",
+    │     "ipc_mode": null,
+    │     "memory": "1024",
+    │     "network_mode": "awsvpc",
+    │     "pid_mode": null,
+    │     "placement_constraints": [],
+    │     "proxy_configuration": [],
+    │     "region": "vsvwx70p",
+    │     "requires_compatibilities": [
+    │       "FARGATE"
+    │     ],
+    │     "revision": 0,
+    │     "runtime_platform": [
+    │       {
+    │         "cpu_architecture": "ARM64",
+    │         "operating_system_family": "LINUX"
+    │       }
+    │     ],
+    │     "skip_destroy": null,
+    │     "tags": null,
+    │     "tags_all": {},
+    │     "task_role_arn": "arn:aws:iam::111122223333:role/mock-role",
+    │     "track_latest": null,
+    │     "volume": [
+    │       {
+    │         "configure_at_launch": false,
+    │         "docker_volume_configuration": [],
+    │         "efs_volume_configuration": [],
+    │         "fsx_windows_file_server_volume_configuration": [],
+    │         "host_path": null,
+    │         "name": "tmp",
+    │         "s3files_volume_configuration": []
+    │       }
+    │     ]
+    │   }
+
+No task sets modelEndpointSecretId, an endpoint override, a base URL, a queue
+URL (no task here produces embedding jobs) or a localhost URL.
+
+Error: Reference to undeclared output value
+
+  on tests/offline.tftest.hcl line 252, in run "task_model_env":
+ 252:     condition     = output.task_environments["services"]["SCHOLARCHAIN_MODELS_LLM_PROVIDER"] == "anthropic" && length(output.task_environments) == 4
+
+An output value with the name "task_environments" has not been declared.
+
+Error: Reference to undeclared output value
+
+  on tests/offline.tftest.hcl line 252, in run "task_model_env":
+ 252:     condition     = output.task_environments["services"]["SCHOLARCHAIN_MODELS_LLM_PROVIDER"] == "anthropic" && length(output.task_environments) == 4
+
+An output value with the name "task_environments" has not been declared.
+  run "provider_switch_in_common_env_refused"... skip
+  run "model_endpoint_secret_in_common_env_refused"... skip
+  run "endpoint_override_refused"... skip
+  run "base_url_refused"... skip
+  run "localhost_url_refused"... skip
+  run "aws_endpoint_url_refused"... skip
+  run "aws_endpoint_url_service_refused"... skip
+  run "java_tool_options_refused"... skip
+  run "java_opts_refused"... skip
+  run "jdk_java_options_refused"... skip
+  run "lower_case_endpoint_name_refused"... skip
+  run "task_model_env_output"... skip
+  run "task_environment"... skip
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... fail
+
+Failure! 5 passed, 1 failed, 13 skipped.

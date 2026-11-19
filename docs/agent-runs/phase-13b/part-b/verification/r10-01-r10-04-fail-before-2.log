@@ -1,0 +1,29 @@
+P13B-B6-REPAIR-02 fail-before, second run (service-engineer, 2026-11-18).
+State: BatchMain had the test seam `gatedPorts` and the (not yet used) `argumentProblems` hook;
+LanguageModelAdjudicator had the new optional parameters (defaults keep the old behaviour) and its
+RuleVersion constant bumped to /3; EntityResolutionJob was UNCHANGED (policy timeout 10000 ms, no
+admission check, llmClient "none" without a descriptor).
+Command: sbt -batch "services/testOnly org.scholarchain.services.ErBatchJobSpec"   (exit 1)
+Failures (ANSI codes removed; assertion text verbatim):
+
+1. ErBatchJobSpec.scala:448 and :521 ruleVersion: obtained services-er-adjudicator/3, expected
+   services-er-adjudicator/2 (the expected literal in the old tests; updated afterwards).
+
+2. ==> X ErBatchJobSpec.R10-01: a live adjudication slower than the policy's 10 s but within the
+   derived bound is decided, and its model_call line is logged before the summary 10.099s
+   munit.FailException: ErBatchJobSpec.scala:824 timed out: {... "adjudicationProviderCalls":1,
+   ... "llm.LLM_TIMEOUT":1,"llm.llmFailedClosed":1,"llm.llmSkipped":2, ...}
+
+3. ==> X ErBatchJobSpec.R10-01: after --max-seconds interrupts the job, no further model call is
+   started (the remaining pairs send nothing) 2.531s
+   ErBatchJobSpec.scala:846 only the call in flight at the interrupt was started
+   => Obtained 3   (- expected 1, + obtained 3)
+
+4. ==> X ErBatchJobSpec.R10-04: llmClient is 'invalid' for a non-local model ID with no
+   descriptor; 'none' only for the local model 0.024s
+   ErBatchJobSpec.scala:857 a live-style ID without a descriptor
+   => Obtained none   (- expected invalid, + obtained none)
+
+Test run org.scholarchain.services.ErBatchJobSpec finished: 5 failed, 0 ignored, 12 total 14.038s
+[error] Failed: Total 12, Failed 5, Errors 0, Passed 7
+[error] Total time: 19 s, completed Nov 18, 2026, 12:58:49 PM

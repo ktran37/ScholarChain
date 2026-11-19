@@ -1,0 +1,23 @@
+ok - dry run: record committed after the plan (HEAD = source + record commit) is accepted; full plan shown; no AWS call, no apply
+ok - terraform init uses -lockfile=readonly (P12-R1-13)
+ok - bootstrap plan (ECR repositories only): applied without an image, a revision check or a smoke test
+ok - --push-image with the bootstrap plan: refused (--push-image goes with the full plan)
+ok - full plan before the bootstrap apply: refused (apply the bootstrap plan first (plan.sh --bootstrap))
+ok - full plan, image not in ECR, no --push-image: refused (is not in ECR; nothing was applied (pass --push-image))
+ok - full plan, only the services image in ECR, no --push-image: refused (batch image scholarchain-course/batch:7943e87a2277339200d3e0fcf6b0b703d00cf5fe is not in ECR; nothing was applied (pass --push-image))
+ok - a full plan is never applied before both of its images exist
+FAIL: deployment.json: {
+  "environment": "course",
+  "planKind": "full",
+  "gitSha": "7943e87a2277339200d3e0fcf6b0b703d00cf5fe",
+  "headSha": "8180dda4841e27eb4482306ffc3be4458f9df7ba",
+  "planSha256": "69eaca96a334671d61295d8eb8cf88717479a68fcadb58dbab6e34ac1e3dcb8f",
+  "taskDefinition": "arn:aws:ecs:us-east-1:111122223333:task-definition/scholarchain-course-services:7",
+  "imageDigest": "sha256:e5cb1696edec864c8edbdc65bf309cbed0d803bdc8b7817d25121f18f7bf4d8d",
+  "batchImageDigest": "sha256:e5cb1696edec864c8edbdc65bf309cbed0d803bdc8b7817d25121f18f7bf4d8d",
+  "approvalRecord": "docs/agent-runs/test/human-gate-deploy-4.md",
+  "finishedAt": "2026-11-18T09:43:28Z",
+  "packageManifest": "target/package/7943e87a2277339200d3e0fcf6b0b703d00cf5fe/manifest.json",
+  "localImageId": "sha256:7954fa9302b5245ee3caa12050d32243e2bd9defb9e024a7d1be05013ccaa9c7",
+  "batchLocalImageId": "sha256:573f4a55abc2ed6da4dc4e3f83de30ee45a2c9ad199a2770fdb8e8f98d797979"
+}

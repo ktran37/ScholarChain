@@ -80,6 +80,15 @@ document ([run-status] "Scope applied": "Only one agent runs sbt at a time").
   Failed 0" (line 2521) and the adversarial "Passed: Total 1267, Failed 0" (line 2522); 4,105 tests, 0 failed
   ([p11rs] row P11-WO-07; section 0A.4, "Full run"). P11-WO-05 and P11-WO-06 predate later repairs. The "Gate run
   of record" bullet above is the Phase 9 run.
+- **Phase 13b Part B update (P13B-B10-DOCS, 2026-11-18; uncommitted working tree).** The workflow can now be run
+  over live clients: the Anthropic, Voyage and Bedrock clients behind `ModelClients`, a client descriptor in the
+  audit (`rag-query-audit-v2`) and in the run ID, and the deployed storage adapters behind `LiveClients`. Section 0B
+  summarises what changed for the runtime and points to the models page and to [`storage.md`](storage.md) section 16
+  (`storage-loader/10`, live adapters). **Nothing has been called live yet:** Part B is tested offline only, against
+  local stubs on 127.0.0.1, at $0; the first live calls are Phase 14 ([p13bstatus] "Cost rule for Part B";
+  [models4] "Nothing on this page has been verified against a live endpoint"). The bullet "Nothing here runs on AWS"
+  above stays true of every result in this document. Written by `documentation-engineer` under work order
+  P13B-B10-DOCS (prose only, no sbt). No gate claim.
 
 Related documents: [`graph-analytics.md`](graph-analytics.md) (the Spark metrics, paths, communities and bridges
 the runtime reads), [`storage.md`](storage.md) (the tables, indexes and the read contract, section 5.5) and
@@ -128,6 +137,7 @@ the runtime reads), [`storage.md`](storage.md) (the tables, indexes and the read
 
 0. Phase 11 update: flagged merges are uncertain identities (P11-REPAIR-13)
 0A. Phase 11 update: fixed failure codes and texts (P11-REPAIR-01, -15 and -16)
+0B. Phase 13b Part B update: live clients (P13B-B4, -B5, -B6)
 1. Evidence
 2. Scope and human decisions
 3. Entry point and ports
@@ -647,6 +657,82 @@ are repaired at attempt 2, the repair hints read `?.?: MALFORMED_JSON` ([p11g19]
 absent from repair hints, model inputs, the response, explain, the evidence route, store items, logs and metrics
 ([p11t19] item 4). None of these is a full `sbt check`; [p11rep18] NEXT GATE names the orchestrator's full `sbt
 check`, which is pending (see "Full run" above).
+
+## 0B. Phase 13b Part B update: live clients (P13B-B4, -B5, -B6)
+
+Written by `documentation-engineer` on 2026-11-18 under work order P13B-B10-DOCS (prose only, no sbt). Sources:
+rag-engineer's reports ([p13b5]; [p13b5r1]; [p13b5r2]), the current models page ([models4]), storage-engineer's
+P13B-B4 report ([p13b4]), service-engineer's P13B-B6 reports ([p13b6]; [p13b6r1]) and the Part B run log
+([p13bstatus]). Updated on 2026-11-18 under work order P13B-B10-DOCS-02 (prose only, no sbt) with the ER per-call
+timeout, from service-engineer's P13B-B6-REPAIR-02 report ([p13b6r2]), infra-engineer's P13B-B7-FOLLOW-06 report
+([p13b7f6]) and rag-engineer's P13B-B5-REPAIR-03 report ([p13b5r3]); the current models page is now
+`prompts/models/models-v4.md` ([models4]). Updated again under work order P13B-B10-DOCS-03 (prose only, no sbt)
+with the call-admission reserve and the single-prefix prompt version, from service-engineer's P13B-B6-REPAIR-03/04
+report ([p13b6r34]). Updated again under work order P13B-B10-DOCS-05 (prose only, no sbt) with the passing
+`sbt check` evidence for B6-REPAIR-04, from the archived check logs ([p13bchk54]; [p13bchk8r1]), the Part B run log
+([p13bstatus] RESUMED entry) and test-engineer's P13B-B8-REPAIR-01 report ([p13b8r1]). **Nothing here has been
+called live.** Every client is tested offline only, against local stubs on
+127.0.0.1, at $0; the first live calls are Phase 14 ([p13bstatus] "Cost rule for Part B"; [models4]). Sections 1 to
+20 and every result in them still describe the deterministic local model over in-memory fakes.
+
+- **Language-model port, live implementations.** `ModelClients` is the only way to build a client
+  (`AnthropicLanguageModel.create`, `VoyageEmbedder.create` and `BedrockLanguageModel.create` are
+  `private[clients]`). `models.llmProvider` selects `anthropic` (`claude-haiku-5-5`, `AnthropicLanguageModel`),
+  `bedrock` (`BedrockLanguageModel`, configuration-only model ID; quotas are 0 in the course account and its retry
+  gap is not fixed, so it must not be enabled yet) or `local` (the default, `LocalLanguageModel`, unchanged)
+  ([models4] "Models", "Bedrock"; [p13b5r1] R5-11). The request shape, stop-reason mapping, retry rule
+  `model-retry/2` (at most 9 HTTP requests per structured call with the defaults) and the price table are on the
+  models page ([models4]).
+- **Adjudication task.** `ModelTask.ADJUDICATE_MATCH` and the prompt `rag-er-adjudication-prompt-v1` are new; the
+  local model refuses `ADJUDICATE_MATCH`, so with the local model a pair stays UNRESOLVED ([p13b5] FILES MODIFIED and
+  ASSUMPTIONS 9). The ER batch job's firewall is in [`entity-resolution.md`](entity-resolution.md) section 14.
+- **ER per-call timeout** (by code reading and offline tests only; not run live). The per-call timeout of a live
+  adjudication follows rule `services-er-call-timeout/1` (human decision of 2026-11-18, "Derive from model budget"):
+  `(1 + maxRetries) × (requestTimeoutMs + 10000) + Σ max(20000, backoff) + 5000` ms, which is **435 s** at the
+  deployed settings (120000 ms, `maxRetries` 2: 3 × 130000 + 2 × 20000 + 5000) ([p13b6r2] "The rule", "Derived
+  values"; [models4] "Time bounds at the deployed values"). The job needs `--max-seconds` of at least **495** (one
+  call plus a 60 s reserve), or it exits 2 before any client is built; `scripts/run-batch-task.sh` refuses an
+  `entity-resolution` run below `--max-minutes` **11** (or with a given `--max-seconds` below 495) before any AWS
+  call ([p13b6r2] item 2; [p13b7f6] "The floor"). No call starts after an interrupt or when less than one call's
+  timeout plus the 60 s reserve (435 + 60 = 495 s) is left; such a pair is `LLM_UNAVAILABLE: not started`
+  ([p13b6r2] item 3; the reserve is P13B-B6-REPAIR-03, review P13B-R11-01, the human's "Fix it now (Recommended)",
+  [p13b6r34] "REPAIR-03, what changed"). So at exactly `--max-seconds 495` no call starts in practice; the script
+  floor `--max-minutes 11` gives 540 s, which leaves about 45 s for reading the input before the first call
+  ([p13b6r34] ASSUMPTIONS 3). The ER `promptVersion` now has a single prefix, `<id>@sha256:<hex>` (P13B-B6-REPAIR-04,
+  review P13B-R12-03; [p13b6r34] "REPAIR-04, what changed"). Worst case per 100 counted calls: 300 HTTP requests and
+  614,400 output tokens, with input tokens on top ([p13b6r2] "Derived values"). A call abandoned at the bound may
+  still be billed ([p13b6r2] "Billed calls and the cost log"). Versions now in force: `services-er-adjudicator/4`,
+  `services-er-job/3`, `services-batch-main/3` ([p13b6r34]; `/3`, `/2` and `/3` at [p13b6r2] items 1 and 4).
+  service-engineer's own check for B6-REPAIR-04 exited 1 on a full disk ([p13b6r34] TEST RESULTS), but a later
+  full `sbt check` on the tree that holds both B6-REPAIR-04 and B5-REPAIR-04 exited 0 at 18:42:02 on 2026-11-18,
+  with services 215 and rag 399 and every module Failed 0 ([p13bchk54] lines 3037, 3039 and 3042; module names from
+  [p13bstatus] RESUMED entry). No Part B agent started that run: another Claude process on this machine did, and
+  the orchestrator archived its log and let it stand as the check for B5-REPAIR-04 and B6-REPAIR-04 ([p13bstatus]
+  RESUMED entry). test-engineer's later check under P13B-B8-REPAIR-01 also covers this tree: exit 0 at 19:27:59,
+  adversarial 1317, every module Failed 0 ([p13bchk8r1] lines 3048 and 3049; [p13b8r1] TEST RESULTS). Neither is
+  the B10 check of record. Details and the replayed code lines are in [`entity-resolution.md`](entity-resolution.md) sections 14.4, 14.5 and
+  14.7.
+- **Client descriptor in the audit and the run ID** (review P13B-R5-03, P13B-R6-03). A live model reports a
+  `ClientDescriptor` (`rag-client-descriptor/1`: provider, API version, effort, structured outputs, turn rule,
+  repair-hint version, base-URL rule, and the embedding provider and model when not local). A query answered by a
+  live client is audited as `rag-query-audit-v2` (v1 plus `client`), and the descriptor enters the query run ID. With
+  the local model there is no descriptor: the audit is `rag-query-audit-v1`, byte for byte as before, and the run ID
+  is unchanged. A live model (any ID other than `LocalLanguageModel.ModelId`) that reports no descriptor is recorded
+  with the fixed `invalid` descriptor ([models4] "Client descriptor in the audit"; [p13b5r1] R5-03; [p13b5r2]; review
+  round 10, R6-03 row in [p13bv10]). `rag-workflow/11` was not bumped, because the local path did not change
+  ([p13b5r1] R5-03).
+- **Deployed time bounds.** In the deployed services task every model call goes through services' `GuardedModel`
+  under the job deadline `min(600 s, max(4 × sync, 3 × requestTimeoutMs))` (360 s at the proposed deployed values);
+  details in [`rest-api.md`](rest-api.md) section 21.3 and [models4] "Time bounds at the deployed values".
+- **Storage ports.** The deployed composition reads the graph, tables and vector indexes through the live storage
+  adapters built by `LiveClients.deployed`; the loader rule version is now `storage-loader/10` ([p13b4]; details in
+  [`storage.md`](storage.md) section 16). This document never named a loader rule version, so nothing in sections 1
+  to 20 changed for `/10`.
+- **Tests.** rag went from 319 to 376, 393 and 398 tests across P13B-B5 and its two repairs; local answers, audits and
+  run IDs stayed byte-identical (services goldens unchanged) ([p13b5] TEST RESULTS; [p13b5r1] TEST RESULTS and
+  "Retrieval and groundedness numbers"; [p13bstatus] P13B-B5-REPAIR-02 entry). P13B-B5-REPAIR-03 added one test (the
+  `models-v3` history test), giving 399 ([p13b5r3] TEST RESULTS). No retrieval or groundedness number was
+  re-measured ([p13b5r3] NEXT GATE).
 
 ## 1. Evidence
 
@@ -5773,3 +5859,19 @@ refusal message of `embedderFor` ([lm]; [models]). No Bedrock client is called.
 [psyn7]: ../prompts/synthesis/answer-synthesis-v7.md
 [ef4]: ../prompts/schemas/rag-evidence-fact-v4.schema.json
 [si4]: ../prompts/schemas/rag-synthesis-input-v4.schema.json
+[p13b4]: agent-runs/phase-13b/agent-reports/p13b-b4-storage-engineer-report.md
+[p13b5]: agent-runs/phase-13b/agent-reports/p13b-b5-rag-engineer-report.md
+[p13b5r1]: agent-runs/phase-13b/agent-reports/p13b-b5-repair-01-rag-engineer-report.md
+[p13b5r2]: agent-runs/phase-13b/agent-reports/p13b-b5-repair-02-rag-engineer-report.md
+[p13b6]: agent-runs/phase-13b/agent-reports/p13b-b6-service-engineer-report.md
+[p13b6r1]: agent-runs/phase-13b/agent-reports/p13b-b6-repair-01-service-engineer-report.md
+[p13bstatus]: agent-runs/phase-13b/part-b/run-status.md
+[p13bv10]: agent-runs/phase-13b/reviews/part-b-round-10-repairs-code-reviewer.md
+[models4]: ../prompts/models/models-v4.md
+[p13b6r2]: agent-runs/phase-13b/agent-reports/p13b-b6-repair-02-service-engineer-report.md
+[p13b6r34]: agent-runs/phase-13b/agent-reports/p13b-b6-repair-03-04-service-engineer-report.md
+[p13b7f6]: agent-runs/phase-13b/agent-reports/p13b-b7-follow-06-infra-engineer-report.md
+[p13b5r3]: agent-runs/phase-13b/agent-reports/p13b-b5-repair-03-rag-engineer-report.md
+[p13bchk54]: agent-runs/phase-13b/part-b/verification/p13b-b5-repair-04-b6-repair-04-sbt-check.txt
+[p13bchk8r1]: agent-runs/phase-13b/part-b/verification/p13b-b8-repair-01-sbt-check.txt
+[p13b8r1]: agent-runs/phase-13b/agent-reports/p13b-b8-repair-01-test-engineer-report.md

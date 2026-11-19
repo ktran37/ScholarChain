@@ -1,0 +1,62 @@
+ok - dry run: a committed record works; plan image_tag = target (the API runs api_min_tasks by default); only a read-only ECR lookup; no apply
+ok - P12-R4-01: the real image_tag-change plan (5 task definitions replaced, 2 services and the batch-task state machine updated) passes the filter
+ok - P12-R5-01: HEAD is planned at the deployed image_tag first (no change), then at the target
+ok - P13B-R3-01: present: rollback.sh looks up <batch repository>:<target> (read-only) before any plan
+ok - rollback runs the smoke test, which reads the API token from Secrets Manager (item 21)
+ok - rollback: every AWS CLI call but the identity check runs under the deployment profile and is a deployer action; terraform plan and apply do not
+ok - --var-file *.local.tfvars reaches the rollback plan after the committed tfvars, as in plan.sh
+ok - --var-file that is not *.local.tfvars: refused (--var-file must be a gitignored *.local.tfvars file)
+ok - --var-file missing: refused (--var-file not found: nowhere.local.tfvars)
+ok - ignored *_override.tf: refused (gitignored Terraform files that Terraform loads automatically exist)
+ok - ignored *.auto.tfvars: refused (gitignored Terraform files that Terraform loads automatically exist)
+ok - rollback.sh refuses an ignored override or auto.tfvars before any Terraform or AWS call
+ok - rollback --execute as ScholarChainReadOnly: refused (Terraform would run as the ScholarChainReadOnly role, which cannot apply)
+ok - rollback --execute as scholarchain-course-deployer: refused (Terraform would run as the scholarchain-course-deployer role, which cannot apply)
+ok - rollback --execute refuses Terraform as ScholarChainReadOnly or the deployment role before any Terraform or other AWS call
+ok - a rollback dry run (a plan) is still possible as the read-only role
+ok - execute: applies exactly the restricted plan file, verifies the target revision, writes rollback.json
+ok - P13B-R3-01: rollback.json records batchImage present and its digest
+ok - P12-R6-04: rollback.json records headSha 11fdc9097cda (configuration applied) and previousImageTag a618366ea0e2 (deployed before)
+ok - no --env: refused (--env is required)
+ok - unknown env: refused (unknown environment 'prod')
+ok - bad --to-sha: refused (--to-sha must be a 40-character lowercase Git SHA)
+ok - the removed --token-file option: refused (unknown argument: --token-file)
+ok - record for another target: refused (record target-sha differs from --to-sha)
+ok - wrong approval kind: refused (record lacks 'approval: rollback')
+ok - estimate above the ceiling: refused (estimated-cost-usd exceeds max-cost-usd)
+ok - dirty tree: refused (source tree is dirty)
+ok - target image not in ECR: refused (not found in ECR)
+ok - batch image not in ECR: refused (batch image scholarchain-course/batch:e66df0464b037833ba878527d4dc5f2d0bc9b1f3 not found in ECR)
+ok - P13B-R3-01: missing, refused: no plan and no apply without the batch image when the record does not allow it
+ok - batch image missing, record says no: refused (batch image scholarchain-course/batch:e66df0464b037833ba878527d4dc5f2d0bc9b1f3 not found in ECR)
+ok - P13B-R3-01: missing, allowed: 'allow-missing-batch-image: yes' lets the rollback go ahead, with a note and batchImage missing-allowed in rollback.json
+ok - services image missing, missing batch image allowed: refused (image scholarchain-course/services:e66df0464b037833ba878527d4dc5f2d0bc9b1f3 not found in ECR)
+ok - batch image lookup denied, missing allowed: refused (cannot look up batch image scholarchain-course/batch:e66df0464b037833ba878527d4dc5f2d0bc9b1f3 (AccessDeniedException;)
+ok - allow-missing-batch-image: maybe: refused (approval record 'allow-missing-batch-image:' must be yes or no (got 'maybe'))
+ok - allow-missing-batch-image twice: refused (approval record must contain at most one 'allow-missing-batch-image:' line (found 2))
+ok - P13B-R3-01: a bad allow-missing-batch-image value or a repeated key is refused before any Terraform or AWS call
+ok - rollback plan touching the ALB: refused (the rollback plan changes more than an image_tag change may)
+ok - rollback plan updating the batch-task IAM policy: refused (the rollback plan changes more than an image_tag change may)
+ok - state machine update that also changes its role: refused (the rollback plan changes more than an image_tag change may)
+ok - state machine update that adds an attribute: refused (the rollback plan changes more than an image_tag change may)
+ok - state machine replaced: refused (the rollback plan changes more than an image_tag change may)
+ok - a task definition at another address: refused (the rollback plan changes more than an image_tag change may)
+ok - rollback plan replacing the service: refused (the rollback plan changes more than an image_tag change may)
+ok - a task definition deleted, not replaced: refused (the rollback plan changes more than an image_tag change may)
+ok - no refusal reached terraform apply
+ok - HEAD differs from what is deployed: refused (HEAD's configuration differs from what is deployed (the plan at the deployed image_tag a618366ea0e2703d968e3d80cae125be6f0fbdd2)
+ok - P12-R5-01: a drift (even at allowed addresses) is refused before the rollback plan and any apply
+ok - drift at another address: refused (HEAD's configuration differs from what is deployed)
+ok - no-drift plan with an import-only entry: refused (HEAD's configuration differs from what is deployed)
+ok - P12-R6-05: an import-only (no-op) entry in the no-drift plan is refused as drift, before the rollback plan
+ok - rollback plan importing at an allowed address: refused (the rollback plan changes more than an image_tag change may)
+ok - rollback plan with an import-only entry: refused (the rollback plan changes more than an image_tag change may)
+ok - P12-R6-05: the rollback filter refuses any importing entry, at an allowed address or as a no-op
+ok - rollback in a non-default workspace: refused (the selected Terraform workspace is 'empty', not 'default')
+ok - P12-R6-03: rollback.sh refuses a non-default workspace before any output read, plan or apply
+ok - deployed image_tag output not a SHA: refused (the deployed image_tag output is not a Git SHA)
+ok - TF_VAR_ set: refused (Terraform environment inputs are set)
+ok - TF_CLI_ARGS_plan set: refused (Terraform environment inputs are set)
+ok - rollback.sh refuses TF_VAR_* and TF_CLI_ARGS* before any Terraform or AWS call
+ok - service still on another image after apply: refused (is not tagged e66df0464b037833ba878527d4dc5f2d0bc9b1f3)
+PASS: 61 checks (scripts/rollback.sh; offline, fakes only)

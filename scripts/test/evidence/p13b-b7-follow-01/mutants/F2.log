@@ -1,0 +1,25 @@
+envs/course:   run "deployed_task_environments"... pass
+envs/course:   run "deploy_revision_a"... pass
+envs/course:   run "renamed_run"... pass
+envs/course:   run "rollback_plan_to_revision_b"... pass
+envs/course:   run "defaults"... pass
+envs/course:   run "secret_id_in_app_config_refused"... pass
+envs/course:   run "provider_switch_in_app_config_refused"... pass
+envs/course:   run "endpoint_override_in_app_config_refused"... pass
+envs/course:   run "base_url_in_app_config_refused"... pass
+envs/course:   run "localhost_queue_in_app_config_refused"... pass
+envs/course:   run "worker_command_of_another_family_refused"... pass
+envs/course:   run "operations_limits_follow_variables"... pass
+envs/course:   run "api_min_tasks_zero_refused"... pass
+envs/course:   run "api_min_above_max_refused"... pass
+envs/course:   run "api_max_tasks_four_refused"... pass
+envs/course:   run "max_workers_four_refused"... pass
+envs/course:   run "max_workers_zero_refused"... pass
+envs/course:   run "operations_key_in_app_config_refused"... pass
+envs/course:   run "moving_worker_image_tag_refused"... pass
+envs/course:   run "deadline_above_cloudfront_timeout_refused"... pass
+envs/course:   run "slow_scale_in_cooldown_refused"... pass
+envs/course:   run "scale_in_window_below_start_cooldown_refused"... pass
+envs/course:   run "longer_start_cooldown_needs_a_longer_scale_in_window"... pass
+jq: error (at /private/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/tmp.Jt9YrTytX8/image-tag.json:16): expected exactly one test_plan message for run no_drift_plan_at_revision_a, found 0
+FAIL: no plan for run no_drift_plan_at_revision_a in tests/image_tag_change.tftest.hcl

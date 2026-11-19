@@ -230,12 +230,37 @@ final class CollaborationWorkflow(
       finally latency(name) = latency.getOrElse(name, 0L) + (nanoTime() - s) / 1000000L
     }
 
+    // the live client's choices outside the configuration (review P13B-R5-03); None for the local
+    // model, so a local query's audit and run ID are unchanged. A descriptor that is not valid, or
+    // a client that throws, is recorded as the fixed `ClientDescriptor.Invalid`. A model whose ID
+    // is not `LocalLanguageModel.ModelId` (null, or an ID that throws, included) and that reports
+    // no descriptor, for example a wrapper that does not forward it, is also recorded as
+    // `ClientDescriptor.Invalid` (review P13B-R6-03): never a silent v1 audit with a local-style
+    // run ID.
+    private val client: Option[ClientDescriptor] =
+      Option(ports.model).flatMap { m =>
+        val reported =
+          (try Option(m.clientDescriptor).flatten
+          catch { case NonFatal(_) => Some(ClientDescriptor.Invalid) })
+            .map(d => if (ClientDescriptor.valid(d)) d else ClientDescriptor.Invalid)
+        def local: Boolean =
+          try m.modelId == LocalLanguageModel.ModelId
+          catch { case NonFatal(_) => false }
+        reported.orElse(Option.when(!local)(ClientDescriptor.Invalid))
+      }
+
+    // with a live client the descriptor enters the run ID: two answers made with other client
+    // choices (effort, structured outputs, API version, turn or hint rules) get other run IDs
+    private val runDigest: String = client.fold(settings.configDigest)(d =>
+      Hashing.textHash(s"${settings.configDigest}\n${ClientDescriptor.canonical(d)}")
+    )
+
     private val queryRunId: String = StableIds
       .runId(
         "rag-query",
         RagVersions.Workflow,
         Hashing.textHash(s"$sessionId\n$queryId\n$question"),
-        settings.configDigest,
+        runDigest,
         1
       )
       .getOrElse("run-" + Hashing.hash32("rag-query-fallback/v1", queryId))
@@ -731,8 +756,10 @@ final class CollaborationWorkflow(
       val facts = bundle.toVector.flatMap(_.graphEvidence).flatMap(EvidenceFact.decode)
       val callsV = calls.result()
       val graphCalls = graph.records
+      val auditSchema =
+        if (client.isDefined) RagVersions.QueryAuditSchemaV2 else RagVersions.QueryAuditSchema
       val audit = QueryAudit(
-        RagVersions.QueryAuditSchema,
+        auditSchema,
         queryId,
         sessionId,
         queryRunId,
@@ -777,7 +804,9 @@ final class CollaborationWorkflow(
           .distinct
           .sorted,
         callsV.map(c => PromptUse(c.promptId, c.promptSha256)).distinct,
-        (RagVersions.schemas ++ Vector(
+        (RagVersions.schemas.map(s =>
+          if (s == RagVersions.QueryAuditSchema) auditSchema else s
+        ) ++ Vector(
           SchemaVersions.QueryPlan.current,
           SchemaVersions.EvidenceItem.current,
           SchemaVersions.EvidenceBundle.current,
@@ -856,7 +885,8 @@ final class CollaborationWorkflow(
         verified.groupBy(_.status.toString).map((k, v) => k -> v.size.toLong),
         abstention.isDefined,
         abstention.map(UntrustedText.clean(_, 1000)),
-        Hashing.textHash(responseJson)
+        Hashing.textHash(responseJson),
+        client
       )
       val auditWrite = stage("audit") {
         new AuditWriter(ports.store, settings.tables)

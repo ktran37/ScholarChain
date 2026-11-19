@@ -1,0 +1,82 @@
+tests/deployment_env.tftest.hcl... in progress
+  run "deployed_task_environments"... fail
+
+Error: Invalid value for variable
+
+  on main.tf line 311, in module "embedding_worker":
+ 311:   model_env            = module.runtime.task_model_env["runtime"]
+    ├────────────────
+    │ var.model_env is map of string with 7 elements
+
+model_env may hold only SCHOLARCHAIN_SECRETS_*_SECRET_ID key IDs and the
+SCHOLARCHAIN_MODELS_LLM_PROVIDER / SCHOLARCHAIN_MODELS_EMBEDDING_PROVIDER
+switches (P13B-R3-06).
+
+This was checked by the validation rule at
+../../modules/embedding-worker/main.tf:80,3-13.
+tests/deployment_env.tftest.hcl... tearing down
+tests/deployment_env.tftest.hcl... fail
+tests/image_tag_change.tftest.hcl... in progress
+  run "deploy_revision_a"... fail
+
+Error: Invalid value for variable
+
+  on main.tf line 311, in module "embedding_worker":
+ 311:   model_env            = module.runtime.task_model_env["runtime"]
+    ├────────────────
+    │ var.model_env is map of string with 7 elements
+
+model_env may hold only SCHOLARCHAIN_SECRETS_*_SECRET_ID key IDs and the
+SCHOLARCHAIN_MODELS_LLM_PROVIDER / SCHOLARCHAIN_MODELS_EMBEDDING_PROVIDER
+switches (P13B-R3-06).
+
+This was checked by the validation rule at
+../../modules/embedding-worker/main.tf:80,3-13.
+  run "no_drift_plan_at_revision_a"... skip
+  run "rollback_plan_to_revision_b"... skip
+tests/image_tag_change.tftest.hcl... tearing down
+tests/image_tag_change.tftest.hcl... fail
+tests/offline.tftest.hcl... in progress
+  run "defaults"... fail
+
+Error: Invalid value for variable
+
+  on main.tf line 311, in module "embedding_worker":
+ 311:   model_env            = module.runtime.task_model_env["runtime"]
+    ├────────────────
+    │ var.model_env is map of string with 7 elements
+
+model_env may hold only SCHOLARCHAIN_SECRETS_*_SECRET_ID key IDs and the
+SCHOLARCHAIN_MODELS_LLM_PROVIDER / SCHOLARCHAIN_MODELS_EMBEDDING_PROVIDER
+switches (P13B-R3-06).
+
+This was checked by the validation rule at
+../../modules/embedding-worker/main.tf:80,3-13.
+  run "secret_id_in_app_config_refused"... skip
+  run "provider_switch_in_app_config_refused"... skip
+  run "endpoint_override_in_app_config_refused"... skip
+  run "base_url_in_app_config_refused"... skip
+  run "localhost_queue_in_app_config_refused"... skip
+  run "worker_command_of_another_family_refused"... skip
+  run "worker_command_default"... skip
+  run "worker_command_follows_the_queue_visibility_timeout"... skip
+  run "worker_command_empty_refused"... skip
+  run "worker_command_without_bounds_refused"... skip
+  run "max_workers_one"... skip
+  run "operations_limits_follow_variables"... skip
+  run "api_min_tasks_zero_refused"... skip
+  run "api_min_above_max_refused"... skip
+  run "api_max_tasks_four_refused"... skip
+  run "max_workers_four_refused"... skip
+  run "max_workers_zero_refused"... skip
+  run "operations_key_in_app_config_refused"... skip
+  run "moving_worker_image_tag_refused"... skip
+  run "deadline_above_cloudfront_timeout_refused"... skip
+  run "slow_scale_in_cooldown_refused"... skip
+  run "scale_in_window_below_start_cooldown_refused"... skip
+  run "longer_start_cooldown_needs_a_longer_scale_in_window"... skip
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... fail
+
+Failure! 0 passed, 3 failed, 25 skipped.
+FAIL: terraform test in envs/course

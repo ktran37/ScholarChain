@@ -5,12 +5,17 @@
 #   embedding-worker ECS Fargate service (same cluster, public subnet, 443 egress only) polls the
 #   queue: ReceiveMessage, DeleteMessage, ChangeMessageVisibility.
 #
-# The worker program does not exist yet (rag-engineer): image and command are variables, and the
-# service starts at desired count 0, so nothing runs until a worker image exists and messages
-# arrive. Step scaling on the queue depth (no backlog-per-task ratio, which is undefined while the
-# running count is 0); nothing lowers capacity while a message is visible or in flight (P12-R2-02):
+# The worker program is the `embedding` family of the batch image's fixed dispatcher
+# (org.scholarchain.services.batch.BatchMain, P13B-B5/B6): the image defaults to the batch
+# repository at image_tag, and the command is [embedding, <args>...] (worker_command; the P13B-B6
+# arguments --max-receives, --max-messages, --wait-seconds, --visibility-timeout-seconds and
+# --max-seconds; the course root sets a bounded default, P13B-B7-FOLLOW-02). The service starts at
+# desired count 0, so nothing runs until messages arrive. Step scaling on the queue depth (no
+# backlog-per-task ratio, which is undefined while the running count is 0); nothing lowers
+# capacity while a message is visible or in flight (P12-R2-02):
 #   messages visible and no live worker                       -> +1 worker (0 -> 1; 300 s cooldown)
-#   ApproximateNumberOfMessagesVisible >= scale_out_backlog   -> max_workers (1 -> 2 by default)
+#   ApproximateNumberOfMessagesVisible >= scale_out_backlog   -> max_workers (the course root sets
+#                                                                1, P13B-R6-01: one worker task)
 #   visible + in flight = 0 for scale_in_minutes              -> 0 workers
 # The worker program needs no ECS task scale-in protection for this, because scale-in happens only
 # when no message is in flight.
@@ -33,12 +38,60 @@ variable "public_subnet_ids" { type = list(string) }
 variable "security_group_id" { type = string }
 variable "batch_repository_arn" { type = string }
 variable "worker_image" { type = string }
-variable "worker_command" { type = list(string) }
+# Empty (the image has no CMD, so BatchMain exits with its usage), or the dispatcher command
+# [embedding, <args>...] (P13B-R1-06: the first argument is the family).
+variable "worker_command" {
+  type = list(string)
+  validation {
+    condition     = length(var.worker_command) == 0 || try(var.worker_command[0] == "embedding", false)
+    error_message = "worker_command must be empty or start with the BatchMain family \"embedding\"."
+  }
+}
 variable "cpu_architecture" { type = string }
 variable "worker_cpu" { type = number }
 variable "worker_memory" { type = number }
-variable "config_env" { type = map(string) }
-variable "voyage_secret_arn" { type = string }
+# The common config environment; the same rules as modules/runtime (P13B-R2-01): no secret key
+# ID, provider switch, queue URL, endpoint override, *_BASE_URL or localhost URL in it.
+variable "config_env" {
+  type = map(string)
+  validation {
+    condition = length([for k in keys(var.config_env) : k
+    if can(regex("^SCHOLARCHAIN_(SECRETS_|QUEUES_|AWS_ENDPOINTS_|MODELS_LLM_PROVIDER$|MODELS_EMBEDDING_PROVIDER$)|_BASE_URL$", k))]) == 0
+    error_message = "config_env must not set SCHOLARCHAIN_SECRETS_*, SCHOLARCHAIN_QUEUES_*, SCHOLARCHAIN_AWS_ENDPOINTS_*, the model provider switches or any *_BASE_URL (P13B-R2-01)."
+  }
+  validation {
+    condition     = length([for v in values(var.config_env) : v if can(regex("(?i)^[a-z][a-z0-9+.-]*://(localhost|127\\.0\\.0\\.1)([:/]|$)", v))]) == 0
+    error_message = "config_env must not hold a localhost URL (P13B-R2-01 item 7)."
+  }
+  # P13B-R3-05: as in modules/runtime (AWS SDK endpoint overrides; JVM options that can carry
+  # -Daws.* properties). The worker module sets no JVM option of its own.
+  validation {
+    condition     = length([for k in keys(var.config_env) : k if can(regex("(?i)^AWS_ENDPOINT_URL($|_)|^(JAVA_TOOL_OPTIONS|JAVA_OPTS|JDK_JAVA_OPTIONS)$", k))]) == 0
+    error_message = "config_env must not set AWS_ENDPOINT_URL or AWS_ENDPOINT_URL_<SERVICE> (AWS SDK endpoint overrides), JAVA_TOOL_OPTIONS, JAVA_OPTS or JDK_JAVA_OPTIONS (JVM options can carry -Daws.* properties) (P13B-R3-05)."
+  }
+}
+# P13B-R3-06: the worker's provider switches and Secrets Manager key IDs, the "embedding" entry of
+# modules/runtime task_model_env (built from its role_secrets map). Both the worker's environment and
+# its GetSecretValue grant (ReadEmbeddingSecret) are built from this one map, so the worker never
+# carries a key ID its role cannot read, nor reads a secret whose ID it does not carry. Values are
+# Secrets Manager ARNs (references), never secret values.
+variable "model_env" {
+  type = map(string)
+  validation {
+    condition     = alltrue([for k in keys(var.model_env) : can(regex("^SCHOLARCHAIN_(SECRETS_[A-Z0-9_]+_SECRET_ID|MODELS_(LLM|EMBEDDING)_PROVIDER)$", k))])
+    error_message = "model_env may hold only SCHOLARCHAIN_SECRETS_*_SECRET_ID key IDs and the SCHOLARCHAIN_MODELS_LLM_PROVIDER / SCHOLARCHAIN_MODELS_EMBEDDING_PROVIDER switches (P13B-R3-06)."
+  }
+  validation {
+    condition     = !contains(keys(var.model_env), "SCHOLARCHAIN_SECRETS_MODEL_ENDPOINT_SECRET_ID")
+    error_message = "model_env must not set secrets.modelEndpointSecretId (no alias and no fallback, P13B-B3)."
+  }
+  # The value shape is not checked here: the values are modules/identity ARNs, and the mock provider
+  # of the offline tests computes non-ARN strings for them.
+  validation {
+    condition     = length([for k in keys(var.model_env) : k if endswith(k, "_SECRET_ID")]) > 0 && alltrue([for v in values(var.model_env) : trimspace(v) != ""])
+    error_message = "model_env must hold at least one key ID, and no empty value (P13B-R3-06)."
+  }
+}
 variable "vector_index_arns" { type = list(string) }
 variable "rag_bucket_arn" { type = string }
 variable "curated_bucket_arn" { type = string }
@@ -83,6 +136,8 @@ locals {
     }]
   })
   consume_actions = ["sqs:ReceiveMessage", "sqs:DeleteMessage", "sqs:ChangeMessageVisibility"]
+  # P13B-R3-06: the secrets the worker role reads are exactly the key IDs in its environment.
+  worker_secret_arns = sort(distinct([for k, v in var.model_env : v if endswith(k, "_SECRET_ID")]))
 }
 
 # ------------------------------------------------------------------ queues
@@ -231,7 +286,7 @@ resource "aws_iam_role_policy" "worker" {
         Resource = [var.run_ledger_table_arn]
       },
       { Sid = "WriteVectors", Effect = "Allow", Action = ["s3vectors:PutVectors", "s3vectors:GetVectors", "s3vectors:ListVectors"], Resource = var.vector_index_arns },
-      { Sid = "ReadEmbeddingSecret", Effect = "Allow", Action = "secretsmanager:GetSecretValue", Resource = [var.voyage_secret_arn] },
+      { Sid = "ReadEmbeddingSecret", Effect = "Allow", Action = "secretsmanager:GetSecretValue", Resource = local.worker_secret_arns },
       { Sid = "GetObjects", Effect = "Allow", Action = "s3:GetObject", Resource = ["${var.rag_bucket_arn}/semantic-context/*", "${var.curated_bucket_arn}/curated/embeddings/*"] },
       {
         Sid       = "ListSummaryText"
@@ -279,20 +334,27 @@ resource "aws_cloudwatch_log_group" "worker" {
 }
 
 locals {
-  # The queue URLs are infrastructure values with no config-v1 field yet; they are passed as
-  # EMBEDDING_QUEUE_URL and EMBEDDING_DLQ_URL (outside the SCHOLARCHAIN_ config namespace), a
-  # contract proposal for the worker program's owner (rag-engineer).
-  worker_env = merge(var.config_env, {
-    SCHOLARCHAIN_SERVICES_MODE                    = "deployed"
-    SCHOLARCHAIN_SECRETS_MODEL_ENDPOINT_SECRET_ID = var.voyage_secret_arn
-    EMBEDDING_QUEUE_URL                           = aws_sqs_queue.jobs.id
-    EMBEDDING_DLQ_URL                             = aws_sqs_queue.dlq.id
+  # P13B-R2-01 (config-v1 fields of P13B-B3). The queue URLs are config-v1 queues.embeddingQueueUrl
+  # and queues.embeddingDlqUrl (SCHOLARCHAIN_QUEUES_*; the old EMBEDDING_QUEUE_URL and
+  # EMBEDDING_DLQ_URL are no longer read). The worker is the only ECS task that gets them: it
+  # consumes the job queue and reads the DLQ; the only producer is the submitter role (the job
+  # queue policy denies SendMessage to every other principal). The model provider switches and the
+  # key IDs are var.model_env (P13B-R3-06: modules/runtime task_model_env["embedding"], from its
+  # role_secrets map; for the course root models.embeddingProvider = voyage and
+  # secrets.voyageApiKeySecretId), the same map the ReadEmbeddingSecret grant below is built from. No
+  # secrets.modelEndpointSecretId (no alias and no fallback, P13B-B3; refused in model_env).
+  worker_env = merge(var.config_env, var.model_env, {
+    SCHOLARCHAIN_SERVICES_MODE              = "deployed"
+    SCHOLARCHAIN_QUEUES_EMBEDDING_QUEUE_URL = aws_sqs_queue.jobs.id
+    SCHOLARCHAIN_QUEUES_EMBEDDING_DLQ_URL   = aws_sqs_queue.dlq.id
   })
 }
 
-# AVD-AWS-0036 flags the variable NAME SCHOLARCHAIN_SECRETS_MODEL_ENDPOINT_SECRET_ID. Its value is
-# the Secrets Manager ARN (a reference, config-v1 secrets.modelEndpointSecretId,
-# ConfigSchema.scala), never a secret value; the task reads the value at run time with its role.
+# AVD-AWS-0036 (aws-ecs-no-plaintext-secrets) flags environment variable NAMES that contain
+# SECRET, such as SCHOLARCHAIN_SECRETS_VOYAGE_API_KEY_SECRET_ID (and, in modules/runtime,
+# SCHOLARCHAIN_SECRETS_ANTHROPIC_API_KEY_SECRET_ID and SCHOLARCHAIN_SECRETS_API_TOKEN_SECRET_ID).
+# Each value is a Secrets Manager ARN (a reference; config-v1 secrets.*SecretId, ConfigSchema.scala),
+# never a secret value; the task reads the value at run time with its role.
 #trivy:ignore:AVD-AWS-0036
 resource "aws_ecs_task_definition" "worker" {
   family                   = "${var.name_prefix}-embedding-worker"
@@ -333,6 +395,15 @@ resource "aws_ecs_task_definition" "worker" {
     },
     length(var.worker_command) == 0 ? {} : { command = var.worker_command }
   )])
+
+  lifecycle {
+    # P13B-B7-FOLLOW-02: a --visibility-timeout-seconds in the command (the per-receive value the
+    # worker passes to ReceiveMessage) equals the queue's own visibility timeout.
+    precondition {
+      condition     = !contains(var.worker_command, "--visibility-timeout-seconds") || try(var.worker_command[index(var.worker_command, "--visibility-timeout-seconds") + 1] == tostring(var.visibility_timeout_seconds), false)
+      error_message = "worker_command --visibility-timeout-seconds must equal visibility_timeout_seconds (the queue's visibility timeout)."
+    }
+  }
 }
 
 resource "aws_ecs_service" "worker" {
@@ -392,7 +463,8 @@ resource "aws_appautoscaling_target" "worker" {
 #   scale_in (alarm "empty"):  visible + in flight = 0 for scale_in_minutes -> ExactCapacity 0.
 # Only the empty-queue policy lowers capacity, and only when no message is visible or in flight.
 #
-# P12-R3-02: 0 -> 1 only, and 1 -> 2 only at the backlog threshold (item 23). The start alarm stays
+# P12-R3-02: 0 -> 1 only, and 1 -> max_workers only at the backlog threshold (item 23; the course
+# root sets max_workers 1, P13B-R6-01, so it never adds a worker there). The start alarm stays
 # in ALARM until LiveTaskCount shows the new worker, and "the adjustments can continue for
 # additional alarm breaches until the alarm state returns to OK"; but "a scaling policy won't
 # increase the desired capacity again unless either a larger scale out is triggered or the
@@ -596,8 +668,14 @@ output "service_name" { value = aws_ecs_service.worker.name }
 output "service_arn" { value = aws_ecs_service.worker.id }
 output "task_family" { value = aws_ecs_task_definition.worker.family }
 output "task_definition_arn" { value = aws_ecs_task_definition.worker.arn }
+# P13B-B7-FOLLOW-02 and P13B-R6-01: the container command and the autoscaling maximum the module
+# was given, for the root offline tests.
+output "worker_command" { value = try(jsondecode(aws_ecs_task_definition.worker.container_definitions)[0].command, []) }
+output "max_workers" { value = aws_appautoscaling_target.worker.max_capacity }
 output "worker_role_arn" { value = aws_iam_role.worker.arn }
 output "execution_role_arn" { value = aws_iam_role.execution.arn }
 output "submitter_role_arn" { value = aws_iam_role.submitter.arn }
 output "log_group_arn" { value = aws_cloudwatch_log_group.worker.arn }
 output "log_group_name" { value = aws_cloudwatch_log_group.worker.name }
+# P13B-R2-01: the worker task's environment (names and non-secret values), for the root offline tests.
+output "worker_environment" { value = local.worker_env }

@@ -48,7 +48,31 @@ variable "cloudfront_vpc_origin_enabled" { type = bool }
 variable "services_port" { type = number }
 variable "services_probe_port" { type = number }
 variable "cpu_architecture" { type = string }
-variable "config_env" { type = map(string) }
+# The common config environment (envs/course config_env). P13B-R2-01: the model provider switches,
+# every Secrets Manager key ID and every queue URL are per task (task_model_env below), never
+# common. P13B-R2-01 item 7: a deployment never sets an endpoint override, a model base URL or a
+# localhost URL.
+variable "config_env" {
+  type = map(string)
+  validation {
+    condition = length([for k in keys(var.config_env) : k
+    if can(regex("^SCHOLARCHAIN_(SECRETS_|QUEUES_|AWS_ENDPOINTS_|MODELS_LLM_PROVIDER$|MODELS_EMBEDDING_PROVIDER$)|_BASE_URL$", k))]) == 0
+    error_message = "config_env must not set SCHOLARCHAIN_SECRETS_*, SCHOLARCHAIN_QUEUES_*, SCHOLARCHAIN_AWS_ENDPOINTS_*, the model provider switches or any *_BASE_URL (P13B-R2-01: per task, or never in a deployment)."
+  }
+  validation {
+    condition     = length([for v in values(var.config_env) : v if can(regex("(?i)^[a-z][a-z0-9+.-]*://(localhost|127\\.0\\.0\\.1)([:/]|$)", v))]) == 0
+    error_message = "config_env must not hold a localhost URL (P13B-R2-01 item 7)."
+  }
+  # P13B-R3-05 (defence in depth; envs/course prefixes every key with SCHOLARCHAIN_, another root
+  # might not): the AWS SDK for Java v2 also reads AWS_ENDPOINT_URL and AWS_ENDPOINT_URL_<SERVICE>,
+  # and the JVM reads JAVA_TOOL_OPTIONS, JAVA_OPTS (start scripts) and JDK_JAVA_OPTIONS (the java
+  # launcher), which can carry -Daws.* system properties. A caller may set none of them; the module's
+  # own JAVA_TOOL_OPTIONS (services_env, java_tool_options below) is not a caller value.
+  validation {
+    condition     = length([for k in keys(var.config_env) : k if can(regex("(?i)^AWS_ENDPOINT_URL($|_)|^(JAVA_TOOL_OPTIONS|JAVA_OPTS|JDK_JAVA_OPTIONS)$", k))]) == 0
+    error_message = "config_env must not set AWS_ENDPOINT_URL or AWS_ENDPOINT_URL_<SERVICE> (AWS SDK endpoint overrides), JAVA_TOOL_OPTIONS, JAVA_OPTS or JDK_JAVA_OPTIONS (JVM options can carry -Daws.* properties) (P13B-R3-05)."
+  }
+}
 variable "neptune_loader_role_arn" { type = string }
 variable "enable_bedrock_invoke" { type = bool }
 variable "bedrock_model_ids" { type = list(string) }
@@ -58,7 +82,7 @@ variable "bedrock_inference_profile_ids" { type = list(string) }
 locals {
   repositories = {
     services = "${var.name_prefix}/services" # docker/services/Dockerfile (build-engineer)
-    batch    = "${var.name_prefix}/batch"    # loader, embedding and entity-resolution jobs (image not built yet)
+    batch    = "${var.name_prefix}/batch"    # docker/batch/Dockerfile (BatchMain dispatcher; scripts/package.sh builds it)
   }
 }
 
@@ -173,6 +197,17 @@ locals {
   ]
   runtime_write_tables = ["QueryJob", "IdempotencyKey", "QuerySession", "EvidenceBundle"]
 
+  # The Secrets Manager entries (modules/identity) each task role may read (decision 17). The one
+  # list that both the role policies below and the task environments (task_model_env) are built
+  # from, so a task never carries a key ID its role cannot read (P13B-R2-01).
+  role_secrets = {
+    runtime           = ["api-token", "anthropic", "voyage"]
+    loader            = ["voyage"]
+    embedding         = ["voyage"]
+    entity-resolution = ["anthropic"]
+  }
+  role_secret_arns = { for r, names in local.role_secrets : r => [for n in names : var.secret_arns[n]] }
+
   ddb_read  = ["dynamodb:GetItem", "dynamodb:BatchGetItem", "dynamodb:Query", "dynamodb:DescribeTable"]
   ddb_write = ["dynamodb:PutItem", "dynamodb:UpdateItem", "dynamodb:ConditionCheckItem"]
 
@@ -254,28 +289,33 @@ locals {
         # Decision 18: neptune-db read actions only (no neptune-db:connect, the pre-1.2.0.0
         # all-actions grant; https://docs.aws.amazon.com/neptune/latest/userguide/iam-dp-actions.html).
         { Sid = "ReadGraph", Effect = "Allow", Action = ["neptune-db:ReadDataViaQuery", "neptune-db:GetQueryStatus", "neptune-db:GetEngineStatus"], Resource = var.neptune_resource_arn },
-        { Sid = "ReadRuntimeSecrets", Effect = "Allow", Action = "secretsmanager:GetSecretValue", Resource = [var.secret_arns["api-token"], var.secret_arns["anthropic"], var.secret_arns["voyage"]] },
+        { Sid = "ReadRuntimeSecrets", Effect = "Allow", Action = "secretsmanager:GetSecretValue", Resource = local.role_secret_arns["runtime"] },
       ],
       local.bedrock_statement
     )
     loader = [
       { Sid = "LoadTables", Effect = "Allow", Action = concat(local.ddb_read, local.ddb_write, ["dynamodb:BatchWriteItem"]), Resource = [for n in local.loader_tables : local.t[n]] },
-      { Sid = "LoadVectors", Effect = "Allow", Action = ["s3vectors:PutVectors", "s3vectors:GetVectors", "s3vectors:ListVectors", "s3vectors:QueryVectors"], Resource = local.index_arns },
+      # P13B-R4-01: GetIndex for the loader's index check (VectorLoad.checkIndexes -> index.describe,
+      # S3VectorsIndex sends GetIndex), on the index ARNs only (access level Read, resource type
+      # Index: https://docs.aws.amazon.com/service-authorization/latest/reference/list_s3vectors.html).
+      # Not on the embedding task or the worker: the B5 worker calls only get and putBatch
+      # (P13B-R5-13; B6 confirms its family).
+      { Sid = "LoadVectors", Effect = "Allow", Action = ["s3vectors:PutVectors", "s3vectors:GetVectors", "s3vectors:ListVectors", "s3vectors:QueryVectors", "s3vectors:GetIndex"], Resource = local.index_arns },
       { Sid = "LoadGraph", Effect = "Allow", Action = ["neptune-db:StartLoaderJob", "neptune-db:GetLoaderJobStatus", "neptune-db:ListLoaderJobs", "neptune-db:CancelLoaderJob", "neptune-db:ReadDataViaQuery", "neptune-db:WriteDataViaQuery", "neptune-db:GetEngineStatus"], Resource = var.neptune_resource_arn },
-      { Sid = "ReadEmbeddingSecret", Effect = "Allow", Action = "secretsmanager:GetSecretValue", Resource = [var.secret_arns["voyage"]] },
+      { Sid = "ReadEmbeddingSecret", Effect = "Allow", Action = "secretsmanager:GetSecretValue", Resource = local.role_secret_arns["loader"] },
     ]
     embedding = concat(
       [
         { Sid = "VectorBatchLedger", Effect = "Allow", Action = concat(local.ddb_read, local.ddb_write), Resource = [local.t["RunLedger"]] },
         { Sid = "WriteVectors", Effect = "Allow", Action = ["s3vectors:PutVectors", "s3vectors:GetVectors", "s3vectors:ListVectors"], Resource = local.index_arns },
-        { Sid = "ReadEmbeddingSecret", Effect = "Allow", Action = "secretsmanager:GetSecretValue", Resource = [var.secret_arns["voyage"]] },
+        { Sid = "ReadEmbeddingSecret", Effect = "Allow", Action = "secretsmanager:GetSecretValue", Resource = local.role_secret_arns["embedding"] },
       ],
       local.bedrock_statement
     )
     entity-resolution = concat(
       [
         # Decision 17: read on the Anthropic secret only.
-        { Sid = "ReadAdjudicationSecret", Effect = "Allow", Action = "secretsmanager:GetSecretValue", Resource = [var.secret_arns["anthropic"]] },
+        { Sid = "ReadAdjudicationSecret", Effect = "Allow", Action = "secretsmanager:GetSecretValue", Resource = local.role_secret_arns["entity-resolution"] },
       ],
       local.bedrock_statement
     )
@@ -346,25 +386,71 @@ locals {
 
   common_env = merge(var.config_env, { SCHOLARCHAIN_SERVICES_MODE = "deployed" })
 
-  services_env = merge(local.common_env, {
+  # P13B-R2-01: per-task model providers and Secrets Manager key IDs (config-v1 fields from P13B-B3:
+  # secrets.apiTokenSecretId, secrets.anthropicApiKeySecretId, secrets.voyageApiKeySecretId,
+  # models.llmProvider, models.embeddingProvider). Each task gets exactly the key IDs of the secrets
+  # its role reads (role_secrets above) and selects the provider of each model key; core
+  # ConfigValidator refuses a selected provider without its key ID, and the key IDs are names of
+  # Secrets Manager entries (ARNs), never values. secrets.modelEndpointSecretId is not set
+  # anywhere: it is no alias and no fallback for either key (P13B-B3), and it used to hold a
+  # different provider's key per task.
+  #   services          (runtime role: api-token, anthropic, voyage): llm anthropic, embedding voyage
+  #   loader, embedding (voyage)                                    : embedding voyage
+  #   entity-resolution (anthropic)                                 : llm anthropic
+  # The embedding worker (modules/embedding-worker) is set the same way as the embedding task.
+  # No task here produces embedding jobs (only the submitter role may SendMessage; the job queue
+  # policy denies every other principal), so none gets the SCHOLARCHAIN_QUEUES_* URLs.
+  secret_env_names = {
+    "api-token" = "SCHOLARCHAIN_SECRETS_API_TOKEN_SECRET_ID"
+    anthropic   = "SCHOLARCHAIN_SECRETS_ANTHROPIC_API_KEY_SECRET_ID"
+    voyage      = "SCHOLARCHAIN_SECRETS_VOYAGE_API_KEY_SECRET_ID"
+  }
+  secret_provider_env = {
+    "api-token" = {}
+    anthropic   = { SCHOLARCHAIN_MODELS_LLM_PROVIDER = "anthropic" }
+    voyage      = { SCHOLARCHAIN_MODELS_EMBEDDING_PROVIDER = "voyage" }
+  }
+  # P13B-R5-01 (the orchestrator's proposal; the human accepts or reverts it at the Part B gate,
+  # README "Model output budget"): the language-model tasks (services, entity-resolution) get a
+  # per-request output cap of 16000 tokens (the synthesis request budget, RagSettings) and a 120 s
+  # request timeout, instead of the config-v1 defaults 1024 and 30000 ms, under which a synthesis
+  # stops at max_tokens and abstains. Bounds (core ConfigValidator): models.maxOutputTokens
+  # 1..64000, models.requestTimeoutMs 1..600000. Per task, like the provider switches: the loader,
+  # the embedding task and the worker make no language-model call and keep the defaults. These
+  # values win over an app_config value of the same path on these two tasks (merged after the
+  # common env).
+  task_model_limits = {
+    runtime = {
+      SCHOLARCHAIN_MODELS_MAX_OUTPUT_TOKENS  = "16000"
+      SCHOLARCHAIN_MODELS_REQUEST_TIMEOUT_MS = "120000"
+    }
+    entity-resolution = {
+      SCHOLARCHAIN_MODELS_MAX_OUTPUT_TOKENS  = "16000"
+      SCHOLARCHAIN_MODELS_REQUEST_TIMEOUT_MS = "120000"
+    }
+  }
+  task_model_env = { for r, names in local.role_secrets : r => merge(
+    { for n in names : local.secret_env_names[n] => var.secret_arns[n] },
+    merge([for n in names : local.secret_provider_env[n]]...),
+    lookup(local.task_model_limits, r, {})
+  ) }
+
+  # The module's own JVM options (the read-only root file system needs /tmp). P13B-R3-05: no -Daws.*
+  # property here (the offline tests assert it); a caller cannot set JAVA_TOOL_OPTIONS (config_env).
+  java_tool_options = "-Djava.io.tmpdir=/tmp"
+
+  services_env = merge(local.common_env, local.task_model_env["runtime"], {
     SCHOLARCHAIN_SERVICES_PORT       = tostring(var.services_port)
     SCHOLARCHAIN_SERVICES_PROBE_PORT = tostring(var.services_probe_port)
-    JAVA_TOOL_OPTIONS                = "-Djava.io.tmpdir=/tmp"
+    JAVA_TOOL_OPTIONS                = local.java_tool_options
   })
 
-  # One-off jobs: the model secret of each job is its provider (config-v1 has one model secret
-  # field, secrets.modelEndpointSecretId; a second field is a domain-engineer follow-up).
   batch_env = {
-    loader = merge(local.common_env, {
-      SCHOLARCHAIN_NEPTUNE_LOADER_ROLE_ARN          = var.neptune_loader_role_arn
-      SCHOLARCHAIN_SECRETS_MODEL_ENDPOINT_SECRET_ID = var.secret_arns["voyage"]
+    loader = merge(local.common_env, local.task_model_env["loader"], {
+      SCHOLARCHAIN_NEPTUNE_LOADER_ROLE_ARN = var.neptune_loader_role_arn
     })
-    embedding = merge(local.common_env, {
-      SCHOLARCHAIN_SECRETS_MODEL_ENDPOINT_SECRET_ID = var.secret_arns["voyage"]
-    })
-    entity-resolution = merge(local.common_env, {
-      SCHOLARCHAIN_SECRETS_MODEL_ENDPOINT_SECRET_ID = var.secret_arns["anthropic"]
-    })
+    embedding         = merge(local.common_env, local.task_model_env["embedding"])
+    entity-resolution = merge(local.common_env, local.task_model_env["entity-resolution"])
   }
 
   batch_sizes = {
@@ -381,6 +467,13 @@ locals {
   }
 }
 
+# AVD-AWS-0036 (aws-ecs-no-plaintext-secrets) matches environment variable NAMES containing SECRET:
+# SCHOLARCHAIN_SECRETS_API_TOKEN_SECRET_ID, _ANTHROPIC_API_KEY_SECRET_ID and _VOYAGE_API_KEY_SECRET_ID
+# (P13B-R2-01). Each value is a Secrets Manager ARN (a reference, config-v1 secrets.*SecretId),
+# never a secret value; the task reads the value at run time with its role. Trivy does not evaluate
+# the for-expression names here today (the scan passes without this), so the ignore is kept for a
+# scanner that does, with the same reason as modules/embedding-worker.
+#trivy:ignore:AVD-AWS-0036
 resource "aws_ecs_task_definition" "services" {
   family                   = "${var.name_prefix}-services"
   requires_compatibilities = ["FARGATE"]
@@ -419,6 +512,10 @@ resource "aws_ecs_task_definition" "services" {
   })])
 }
 
+# AVD-AWS-0036: as for the services task definition above (the loader and embedding tasks carry
+# SCHOLARCHAIN_SECRETS_VOYAGE_API_KEY_SECRET_ID, entity-resolution
+# SCHOLARCHAIN_SECRETS_ANTHROPIC_API_KEY_SECRET_ID; ARNs, not values).
+#trivy:ignore:AVD-AWS-0036
 resource "aws_ecs_task_definition" "batch" {
   for_each                 = local.batch_env
   family                   = "${var.name_prefix}-${each.key}"
@@ -438,8 +535,10 @@ resource "aws_ecs_task_definition" "batch" {
     name = "tmp"
   }
 
-  # The job entry point is given at run time (containerOverrides.command); no job main class exists
-  # yet in modules/storage, modules/rag or modules/entity-resolution packaging for the batch image.
+  # The batch image's ENTRYPOINT always runs the fixed dispatcher
+  # org.scholarchain.services.batch.BatchMain (docker/batch/Dockerfile, P13B-R1-06); the run-time
+  # containerOverrides.command is [<family>, <args>...] (scripts/run-batch-task.sh builds it, the
+  # batch-task state machine checks command[0] = family). No command is set here.
   container_definitions = jsonencode([merge(local.container_defaults, {
     name        = each.key
     image       = local.batch_image
@@ -717,9 +816,21 @@ output "task_role_arns" { value = { for k, r in aws_iam_role.task : k => r.arn }
 output "execution_role_arn" { value = aws_iam_role.execution.arn }
 output "log_group_arns" { value = [for g in aws_cloudwatch_log_group.this : g.arn] }
 output "services_log_group_name" { value = aws_cloudwatch_log_group.this["services"].name }
+# P13B-R5-07: every task log group by task (services, loader, embedding, entity-resolution); each of
+# these tasks can log rag model_call events, so the model-usage widget queries all of them.
+output "log_group_names" { value = { for k, g in aws_cloudwatch_log_group.this : k => g.name } }
 output "alb_arn_suffix" { value = aws_lb.this.arn_suffix }
 output "alb_dns_name" { value = aws_lb.this.dns_name }
 output "target_group_arn_suffix" { value = aws_lb_target_group.services.arn_suffix }
 output "cloudfront_domain_name" { value = aws_cloudfront_distribution.this.domain_name }
 output "cloudfront_distribution_id" { value = aws_cloudfront_distribution.this.id }
 output "services_task_definition_arn" { value = aws_ecs_task_definition.services.arn }
+# P13B-R2-01: the environment of each task definition (names and non-secret values: config values,
+# resource names and Secrets Manager ARNs), for the root offline tests.
+output "task_environments" { value = merge({ services = local.services_env }, local.batch_env) }
+# P13B-R3-06: the per-role provider switches and Secrets Manager key IDs (ARNs, not values), built
+# from role_secrets, plus the P13B-R5-01 model limits of the runtime and entity-resolution roles
+# (task_model_limits; the embedding entry has none). envs/course passes task_model_env["embedding"] to modules/embedding-worker, which
+# builds both the worker's environment and its GetSecretValue grant from it, so every task's key IDs
+# and grants come from the one role_secrets map.
+output "task_model_env" { value = local.task_model_env }

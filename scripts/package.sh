@@ -12,8 +12,12 @@
 #   - the services image from docker/services/Dockerfile (read only) with the services jar as
 #     services.jar, for --platform (default linux/arm64, the course environment's cpu_architecture
 #     ARM64 in infra/terraform/envs/course/course.tfvars), tagged scholarchain-services:<tag> and
-#     labelled org.opencontainers.image.revision=<commit>.
-# The batch image does not exist yet (build-engineer, Phase 13b; run-status.md override O3).
+#     labelled org.opencontainers.image.revision=<commit>;
+#   - the batch image from docker/batch/Dockerfile (read only; build-engineer, P13B-B2: its
+#     ENTRYPOINT runs the fixed dispatcher org.scholarchain.services.batch.BatchMain) with the SAME
+#     services jar as services.jar, for the same --platform, tagged scholarchain-batch:<tag> and
+#     labelled the same way. The ECS batch task definitions and the embedding worker run it
+#     (infra/terraform/modules/runtime, modules/embedding-worker).
 #
 # Tag: the full 40-character Git SHA of the source commit. The source commit is HEAD, or
 # --source-sha <sha> when HEAD is a descendant of <sha> whose only changes are under
@@ -26,13 +30,15 @@
 # --source-sha.
 #
 # Output (gitignored target/): target/package/<tag>/
-#   manifest.json   commitSha, headSha, dirty, tag, builtAt (UTC), tools (sbt from
-#                   project/build.properties, java, docker client and server), each jar
-#                   (module, sbt output path, packaged path, size in bytes, sha256), the image (name,
-#                   tag, platform, local image ID, Dockerfile sha256) and the build logs;
+#   manifest.json   manifestVersion 2: commitSha, headSha, dirty, tag, builtAt (UTC), tools (sbt
+#                   from project/build.properties, java, docker client and server), each jar
+#                   (module, sbt output path, packaged path, size in bytes, sha256), the services
+#                   image ("image") and the batch image ("batchImage"), each with name, tag,
+#                   reference, platform, local image ID, Dockerfile path and sha256, and the
+#                   sha256 of the services jar it contains; and the build logs;
 #   SHA256SUMS      sha256 of every packaged jar (check with: cd target/package/<tag> && shasum -a 256 -c SHA256SUMS);
 #   jars/           copies of the three assembly jars;
-#   sbt.log, docker-build.log.
+#   sbt.log, docker-build.log (services image), docker-build-batch.log (batch image).
 # An existing target/package/<tag>/ is replaced (rebuilding the same tag is idempotent).
 #
 # Never pushes (ECR push is deploy.sh's), never calls AWS, never prints a secret. Network use is
@@ -61,6 +67,7 @@ SOURCE_ARG=""
 PLATFORM="linux/arm64"
 ALLOW_DIRTY=0
 readonly IMAGE_NAME="scholarchain-services"
+readonly BATCH_IMAGE_NAME="scholarchain-batch"
 # build.sbt project ids, in this order; the jar list in the manifest follows it.
 readonly SBT_PROJECTS=(hadoop sparkAnalytics services)
 
@@ -87,6 +94,8 @@ DOCKER_TIMEOUT="${SC_PACKAGE_DOCKER_TIMEOUT:-1800}"
   die "SC_PACKAGE_SBT_TIMEOUT and SC_PACKAGE_DOCKER_TIMEOUT must be whole seconds"
 DOCKERFILE="${SC_REPO_ROOT}/docker/services/Dockerfile"
 [[ -f "$DOCKERFILE" ]] || die "missing ${DOCKERFILE}"
+BATCH_DOCKERFILE="${SC_REPO_ROOT}/docker/batch/Dockerfile"
+[[ -f "$BATCH_DOCKERFILE" ]] || die "missing ${BATCH_DOCKERFILE}"
 BUILD_PROPS="${SC_REPO_ROOT}/project/build.properties"
 [[ -f "$BUILD_PROPS" ]] || die "missing ${BUILD_PROPS} (the sbt version of the build)"
 HEAD="$(head_sha)"
@@ -166,38 +175,62 @@ for i in "${!SBT_PROJECTS[@]}"; do
   ok "${SBT_PROJECTS[$i]}: jars/${name} ${size} bytes sha256 ${sum}"
 done
 
-step "docker build ${IMAGE_NAME}:${TAG} (${PLATFORM})"
+# build_image <image name> <Dockerfile> <log file name>: one docker build of the services jar as
+# services.jar with that Dockerfile, for $PLATFORM, tagged <image name>:$TAG and labelled with the
+# commit and the dirty flag. Sets BUILT_IMAGE_ID (the local image ID) and BUILT_DOCKERFILE_SHA (the
+# sha256 of the Dockerfile in the build context, so the manifest records what was built).
 SERVICES_JAR="${WORK}/jars/$(basename "${JARS[2]}")"
-cp "$SERVICES_JAR" "${WORK}/docker-context/services.jar"
-cp "$DOCKERFILE" "${WORK}/docker-context/Dockerfile"
-set +e
-run_timed "$DOCKER_TIMEOUT" docker build --platform "$PLATFORM" \
-  --label "org.opencontainers.image.revision=${COMMIT}" --label "org.scholarchain.dirty=${DIRTY}" \
-  -t "${IMAGE_NAME}:${TAG}" "${WORK}/docker-context" >"${WORK}/docker-build.log" 2>&1
-rc=$?
-set -e
-if ((rc != 0)); then
-  tail -n 60 "${WORK}/docker-build.log" >&2
-  ((rc != 124 && rc != 137)) || die "docker build timed out after ${DOCKER_TIMEOUT} s (exit ${rc}; log above)"
-  die "docker build failed (exit ${rc}; log above)"
-fi
-IMAGE_ID="$(docker image inspect --format '{{.Id}}' "${IMAGE_NAME}:${TAG}" 2>/dev/null | tr -d '\r')" ||
-  die "docker image inspect ${IMAGE_NAME}:${TAG} failed after the build"
-[[ "$IMAGE_ID" =~ ^sha256:[0-9a-f]{64}$ ]] || die "unexpected local image ID '${IMAGE_ID}'"
-ok "image ${IMAGE_NAME}:${TAG} ${IMAGE_ID}"
-rm -rf "${WORK}/docker-context"
+SERVICES_JAR_SHA="$(sha256_of "$SERVICES_JAR")"
+build_image() {
+  local name="$1" dockerfile="$2" log="${WORK}/$3" ctx="${WORK}/docker-context" rc
+  rm -rf "$ctx"
+  mkdir -p "$ctx"
+  cp "$SERVICES_JAR" "${ctx}/services.jar"
+  cp "$dockerfile" "${ctx}/Dockerfile"
+  BUILT_DOCKERFILE_SHA="$(sha256_of "${ctx}/Dockerfile")"
+  set +e
+  run_timed "$DOCKER_TIMEOUT" docker build --platform "$PLATFORM" \
+    --label "org.opencontainers.image.revision=${COMMIT}" --label "org.scholarchain.dirty=${DIRTY}" \
+    -t "${name}:${TAG}" "$ctx" >"$log" 2>&1
+  rc=$?
+  set -e
+  if ((rc != 0)); then
+    tail -n 60 "$log" >&2
+    ((rc != 124 && rc != 137)) || die "docker build of ${name} timed out after ${DOCKER_TIMEOUT} s (exit ${rc}; log above)"
+    die "docker build of ${name} failed (exit ${rc}; log above)"
+  fi
+  BUILT_IMAGE_ID="$(docker image inspect --format '{{.Id}}' "${name}:${TAG}" 2>/dev/null | tr -d '\r')" ||
+    die "docker image inspect ${name}:${TAG} failed after the build"
+  [[ "$BUILT_IMAGE_ID" =~ ^sha256:[0-9a-f]{64}$ ]] || die "unexpected local image ID '${BUILT_IMAGE_ID}' of ${name}:${TAG}"
+  rm -rf "$ctx"
+  ok "image ${name}:${TAG} ${BUILT_IMAGE_ID}"
+}
+
+step "docker build ${IMAGE_NAME}:${TAG} (${PLATFORM})"
+build_image "$IMAGE_NAME" "$DOCKERFILE" docker-build.log
+IMAGE_ID="$BUILT_IMAGE_ID"
+IMAGE_DOCKERFILE_SHA="$BUILT_DOCKERFILE_SHA"
+
+step "docker build ${BATCH_IMAGE_NAME}:${TAG} (${PLATFORM}; the same services jar)"
+build_image "$BATCH_IMAGE_NAME" "$BATCH_DOCKERFILE" docker-build-batch.log
+BATCH_IMAGE_ID="$BUILT_IMAGE_ID"
+BATCH_DOCKERFILE_SHA="$BUILT_DOCKERFILE_SHA"
 
 step "write manifest"
 jq -n --arg commit "$COMMIT" --arg head "$HEAD" --argjson dirty "$DIRTY" --arg tag "$TAG" \
   --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --arg sbt "$SBT_BUILD_VERSION" \
   --arg java "$JAVA_VERSION" --arg dc "${DOCKER_CLIENT:-unknown}" --arg ds "$DOCKER_SERVER" --argjson jars "$jar_json" \
-  --arg image "$IMAGE_NAME" --arg platform "$PLATFORM" --arg id "$IMAGE_ID" --arg df "$(sha256_of "$DOCKERFILE")" \
-  '{manifestVersion: 1, commitSha: $commit, headSha: $head, dirty: $dirty, tag: $tag, builtAt: $at,
+  --arg image "$IMAGE_NAME" --arg platform "$PLATFORM" --arg id "$IMAGE_ID" --arg df "$IMAGE_DOCKERFILE_SHA" \
+  --arg bimage "$BATCH_IMAGE_NAME" --arg bid "$BATCH_IMAGE_ID" --arg bdf "$BATCH_DOCKERFILE_SHA" \
+  --arg jar "jars/$(basename "$SERVICES_JAR")" --arg jarsha "$SERVICES_JAR_SHA" \
+  '{manifestVersion: 2, commitSha: $commit, headSha: $head, dirty: $dirty, tag: $tag, builtAt: $at,
     tools: {sbt: $sbt, java: $java, dockerClient: $dc, dockerServer: $ds},
     jars: $jars,
     image: {name: $image, tag: $tag, reference: ($image + ":" + $tag), platform: $platform, localImageId: $id,
-            dockerfile: "docker/services/Dockerfile", dockerfileSha256: $df},
-    logs: ["sbt.log", "docker-build.log"], sha256sums: "SHA256SUMS"}' >"${WORK}/manifest.json"
+            dockerfile: "docker/services/Dockerfile", dockerfileSha256: $df, servicesJar: $jar, servicesJarSha256: $jarsha},
+    batchImage: {name: $bimage, tag: $tag, reference: ($bimage + ":" + $tag), platform: $platform, localImageId: $bid,
+                 dockerfile: "docker/batch/Dockerfile", dockerfileSha256: $bdf, servicesJar: $jar, servicesJarSha256: $jarsha},
+    logs: ["sbt.log", "docker-build.log", "docker-build-batch.log"], sha256sums: "SHA256SUMS"}' >"${WORK}/manifest.json"
 # Replace the package directory of this tag in one step (a rebuild of the same tag is idempotent).
 if [[ -d "$PKG" ]]; then
   [[ "$PKG" == "${SC_REPO_ROOT}/target/package/"?* ]] || die "refusing to replace ${PKG}"
@@ -209,5 +242,6 @@ ok "manifest ${PKG}/manifest.json"
 echo "package dir : ${PKG}"
 echo "manifest    : ${PKG}/manifest.json"
 echo "image       : ${IMAGE_NAME}:${TAG} ${IMAGE_ID}"
+echo "batch image : ${BATCH_IMAGE_NAME}:${TAG} ${BATCH_IMAGE_ID}"
 echo "commit      : ${COMMIT} (dirty ${DIRTY})"
 ok "package built; nothing was pushed"

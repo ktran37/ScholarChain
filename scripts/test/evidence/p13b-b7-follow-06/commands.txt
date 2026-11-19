@@ -1,0 +1,32 @@
+P13B-B7-FOLLOW-06 (infra-engineer), 2026-11-18. Offline only: no AWS call of any kind, no plan against AWS,
+no apply or destroy, no AWS CLI, no aws-api MCP, no sbt. infra/terraform/modules/observability/main.tf not edited.
+Each command was run as one plain command with absolute paths (no redirects: the host rules forbid them).
+run-all-logs/ and mutants-scripts/ were written by the scripts themselves (their log-dir argument).
+run-all.out and doc-citations.out are the console output of those commands, copied verbatim by the agent
+with the Write tool. Commands that printed nothing have no log file. Exit statuses as reported by the harness.
+
+bash scripts/test/test-run-batch-task.sh (first run)              exit 1: a missing space in the edited
+                                                                   "ER call budget   : " echo (my edit); fixed
+bash scripts/test/test-run-batch-task.sh                           exit 0 (PASS: 99 checks; was 90)
+bash -n scripts/run-batch-task.sh                                  (no output)                              exit 0
+bash -n scripts/test/test-run-batch-task.sh                        (no output)                              exit 0
+bash -n scripts/test/mutants.sh                                    (no output)                              exit 0
+shellcheck -x scripts/run-batch-task.sh scripts/test/test-run-batch-task.sh scripts/test/mutants.sh
+                                                                   (no output)                              exit 0
+bash scripts/test/mutants.sh --log-dir scripts/test/evidence/p13b-b7-follow-06/mutants-scripts test-run-batch-task.sh
+                                                                   -> mutants-scripts/ (summary.txt)        exit 0 (42 mutants, 42 killed;
+                                                                      new: V41-V50 for the ER run-time floor)
+bash scripts/test/run-all.sh scripts/test/evidence/p13b-b7-follow-06/run-all-logs
+                                                                   -> run-all.out, run-all-logs/            exit 0 (17 files, 0 failed;
+                                                                      includes test-terraform-offline: 97 runs pass)
+bash scripts/test/test-doc-citations.sh                            -> doc-citations.out                     exit 0 (PASS: 3 checks)
+terraform -chdir=infra/terraform fmt -check -recursive            (no output)                              exit 0
+terraform -chdir=infra/terraform/envs/course validate -no-color    "Success! The configuration is valid."   exit 0
+
+Not run: trivy config (no Terraform configuration file changed; only infra/terraform/README.md, a
+documentation file, and scripts changed). terraform plan: not run (host rules; no .tf change, so no plan delta).
+
+Account-ID check before hashing (grep -r -n -o -E "(^|[^0-9])[0-9]{12}([^0-9]|$)" on this directory):
+every 12-digit number is the documentation example 111122223333 (mutant and test logs) or the
+test-archive-evidence.sh fixture constant 127311923021 (run-all-logs/test-archive-evidence.log line 3,
+a test input). No real account ID.

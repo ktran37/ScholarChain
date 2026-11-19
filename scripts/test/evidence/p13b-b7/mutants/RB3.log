@@ -1,0 +1,43 @@
+ok - dry run: a committed record works; plan image_tag = target (the API runs api_min_tasks by default); only a read-only ECR lookup; no apply
+ok - P12-R4-01: the real image_tag-change plan (5 task definitions replaced, 2 services and the batch-task state machine updated) passes the filter
+ok - P12-R5-01: HEAD is planned at the deployed image_tag first (no change), then at the target
+ok - P13B-R3-01: present: rollback.sh looks up <batch repository>:<target> (read-only) before any plan
+ok - rollback runs the smoke test, which reads the API token from Secrets Manager (item 21)
+ok - rollback: every AWS CLI call but the identity check runs under the deployment profile and is a deployer action; terraform plan and apply do not
+ok - --var-file *.local.tfvars reaches the rollback plan after the committed tfvars, as in plan.sh
+ok - --var-file that is not *.local.tfvars: refused (--var-file must be a gitignored *.local.tfvars file)
+ok - --var-file missing: refused (--var-file not found: nowhere.local.tfvars)
+ok - ignored *_override.tf: refused (gitignored Terraform files that Terraform loads automatically exist)
+ok - ignored *.auto.tfvars: refused (gitignored Terraform files that Terraform loads automatically exist)
+ok - rollback.sh refuses an ignored override or auto.tfvars before any Terraform or AWS call
+ok - rollback --execute as ScholarChainReadOnly: refused (Terraform would run as the ScholarChainReadOnly role, which cannot apply)
+ok - rollback --execute as scholarchain-course-deployer: refused (Terraform would run as the scholarchain-course-deployer role, which cannot apply)
+ok - rollback --execute refuses Terraform as ScholarChainReadOnly or the deployment role before any Terraform or other AWS call
+ok - a rollback dry run (a plan) is still possible as the read-only role
+ok - execute: applies exactly the restricted plan file, verifies the target revision, writes rollback.json
+ok - P13B-R3-01: rollback.json records batchImage present and its digest
+ok - P12-R6-04: rollback.json records headSha 1783125ef828 (configuration applied) and previousImageTag 603b052082d5 (deployed before)
+ok - no --env: refused (--env is required)
+ok - unknown env: refused (unknown environment 'prod')
+ok - bad --to-sha: refused (--to-sha must be a 40-character lowercase Git SHA)
+ok - the removed --token-file option: refused (unknown argument: --token-file)
+ok - record for another target: refused (record target-sha differs from --to-sha)
+ok - wrong approval kind: refused (record lacks 'approval: rollback')
+ok - estimate above the ceiling: refused (estimated-cost-usd exceeds max-cost-usd)
+ok - dirty tree: refused (source tree is dirty)
+ok - target image not in ECR: refused (not found in ECR)
+ok - batch image not in ECR: refused (batch image scholarchain-course/batch:a5551ad152d7691c202a5d0a8e383b58875f281d not found in ECR)
+ok - P13B-R3-01: missing, refused: no plan and no apply without the batch image when the record does not allow it
+ok - batch image missing, record says no: refused (batch image scholarchain-course/batch:a5551ad152d7691c202a5d0a8e383b58875f281d not found in ECR)
+FAIL: batch image missing, allowed (dry run): expected exit 0, got 1: ::step:: check inputs
+::step:: check source tree
+::ok:: clean source tree at d594c7e365b0c2f914e44d83f0826fb701d77fac
+::ok:: no gitignored override or auto-loaded variable file under infra/terraform
+::ok:: no Terraform environment inputs (TF_VAR_*, TF_CLI_ARGS*, TF_WORKSPACE, TF_CLI_CONFIG_FILE, TERRAFORM_CONFIG, TF_DATA_DIR)
+::step:: check approval record
+::ok:: approval record /private/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/tmp.PtzJrDQTBP/repo/docs/agent-runs/test/human-gate-rollback-5.md (allow-missing-batch-image: yes)
+::ok:: Terraform workspace default
+::step:: check that the target image exists (read-only)
+::ok:: target image scholarchain-course/services:a5551ad152d7691c202a5d0a8e383b58875f281d sha256:a673002f82cbfccd87971b9594daaa9460fbed6b1f2f8fef1ebc7a801cf4860b
+::step:: check that the target batch image exists (read-only)
+::fail:: batch image scholarchain-course/batch:a5551ad152d7691c202a5d0a8e383b58875f281d not found in ECR: the rollback would point the batch task definitions and the embedding worker at a missing image (no batch tag exists for a commit before P13B-B7; only the 5 most recent images are kept). Refusing; the human may accept it with 'allow-missing-batch-image: yes' in the approval record

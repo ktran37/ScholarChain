@@ -210,6 +210,6 @@ class LateScanSpec extends FunSuite {
     val late = r.neptuneSubmitAttempts.filter(_.outcome == SubmitOutcome.RECONCILED)
     assertEquals(late.map(_.loadIds), Vector(Vector("load-0001")))
     assert(late.head.detail.contains("polled: Neptune FAILED"), late.head.detail)
-    assertEquals(r.ruleVersion, "storage-loader/9")
+    assertEquals(r.ruleVersion, "storage-loader/10")
   }
 }

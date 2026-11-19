@@ -1,0 +1,104 @@
+envs/course:   run "deployed_task_environments"... pass
+envs/course:   run "deploy_revision_a"... pass
+envs/course:   run "no_drift_plan_at_revision_a"... pass
+envs/course:   run "rollback_plan_to_revision_b"... pass
+envs/course:   run "defaults"... pass
+envs/course:   run "secret_id_in_app_config_refused"... pass
+envs/course:   run "provider_switch_in_app_config_refused"... pass
+envs/course:   run "endpoint_override_in_app_config_refused"... pass
+envs/course:   run "base_url_in_app_config_refused"... pass
+envs/course:   run "localhost_queue_in_app_config_refused"... pass
+envs/course:   run "worker_command_of_another_family_refused"... pass
+envs/course:   run "operations_limits_follow_variables"... pass
+envs/course:   run "api_min_tasks_zero_refused"... pass
+envs/course:   run "api_min_above_max_refused"... pass
+envs/course:   run "api_max_tasks_four_refused"... pass
+envs/course:   run "max_workers_four_refused"... pass
+envs/course:   run "max_workers_zero_refused"... pass
+envs/course:   run "operations_key_in_app_config_refused"... pass
+envs/course:   run "moving_worker_image_tag_refused"... pass
+envs/course:   run "deadline_above_cloudfront_timeout_refused"... pass
+envs/course:   run "slow_scale_in_cooldown_refused"... pass
+envs/course:   run "scale_in_window_below_start_cooldown_refused"... pass
+envs/course:   run "longer_start_cooldown_needs_a_longer_scale_in_window"... pass
+envs/course: the no-drift plan (revision A planned again after its apply) changes nothing (P12-R6-02)
+envs/course: image_tag change plans exactly the 8 changes of the rollback fixture:
+  update	module.batch_runner.aws_sfn_state_machine.batch
+  update	module.embedding_worker.aws_ecs_service.worker
+  delete,create	module.embedding_worker.aws_ecs_task_definition.worker
+  update	module.runtime.aws_ecs_service.services
+  delete,create	module.runtime.aws_ecs_task_definition.batch["embedding"]
+  delete,create	module.runtime.aws_ecs_task_definition.batch["entity-resolution"]
+  delete,create	module.runtime.aws_ecs_task_definition.batch["loader"]
+  delete,create	module.runtime.aws_ecs_task_definition.services
+tests/offline.tftest.hcl... in progress
+  run "vpc_origin_internal_alb"... pass
+  run "public_alb_fallback"... pass
+  run "api_scaling"... pass
+  run "api_scaling_bounds_follow_variables"... pass
+  run "ecr_lifecycle"... pass
+  run "task_model_env"... pass
+  run "provider_switch_in_common_env_refused"... pass
+  run "model_endpoint_secret_in_common_env_refused"... pass
+  run "endpoint_override_refused"... pass
+  run "base_url_refused"... pass
+  run "localhost_url_refused"... pass
+  run "aws_endpoint_url_refused"... pass
+  run "aws_endpoint_url_service_refused"... pass
+  run "java_tool_options_refused"... pass
+  run "java_opts_refused"... pass
+  run "jdk_java_options_refused"... pass
+  run "lower_case_endpoint_name_refused"... pass
+  run "task_model_env_output"... pass
+  run "task_environment"... pass
+  run "loader_get_index"... fail
+
+Error: Test assertion failed
+
+  on tests/offline.tftest.hcl line 383, in run "loader_get_index":
+ 383:     condition = alltrue([for r in ["loader", "embedding", "runtime", "entity-resolution"] : alltrue([
+ 384:       for s in jsondecode(aws_iam_role_policy.task[r].policy).Statement :
+ 385:       !contains(flatten([s.Action]), "s3vectors:GetIndex") || (r == "loader" && s.Sid == "LoadVectors")
+ 386:     ])])
+    ├────────────────
+    │ aws_iam_role_policy.task is {
+    │     "embedding": {
+    │       "id": "(not yet known)",
+    │       "name": "embedding-least-privilege",
+    │       "name_prefix": "(not yet known)",
+    │       "policy": "{\"Statement\":[{\"Action\":[\"dynamodb:GetItem\",\"dynamodb:BatchGetItem\",\"dynamodb:Query\",\"dynamodb:DescribeTable\",\"dynamodb:PutItem\",\"dynamodb:UpdateItem\",\"dynamodb:ConditionCheckItem\"],\"Effect\":\"Allow\",\"Resource\":[\"arn:aws:dynamodb:us-east-1:111122223333:table/RunLedger\"],\"Sid\":\"VectorBatchLedger\"},{\"Action\":[\"s3vectors:PutVectors\",\"s3vectors:GetVectors\",\"s3vectors:ListVectors\",\"s3vectors:GetIndex\"],\"Effect\":\"Allow\",\"Resource\":[\"arn:aws:s3vectors:us-east-1:111122223333:bucket/v/index/i\"],\"Sid\":\"WriteVectors\"},{\"Action\":\"secretsmanager:GetSecretValue\",\"Effect\":\"Allow\",\"Resource\":[\"arn:aws:secretsmanager:us-east-1:111122223333:secret:c\"],\"Sid\":\"ReadEmbeddingSecret\"},{\"Action\":\"s3:GetObject\",\"Effect\":\"Allow\",\"Resource\":[\"arn:aws:s3:::rg/semantic-context/*\",\"arn:aws:s3:::c/curated/embeddings/*\"],\"Sid\":\"GetObjects\"},{\"Action\":\"s3:ListBucket\",\"Condition\":{\"StringLike\":{\"s3:prefix\":[\"curated/embeddings/*\"]}},\"Effect\":\"Allow\",\"Resource\":\"arn:aws:s3:::c\",\"Sid\":\"List05be4a5e\"},{\"Action\":\"s3:ListBucket\",\"Condition\":{\"StringLike\":{\"s3:prefix\":[\"semantic-context/*\"]}},\"Effect\":\"Allow\",\"Resource\":\"arn:aws:s3:::rg\",\"Sid\":\"List3e39cb15\"}],\"Version\":\"2012-10-17\"}",
+    │       "role": "zimceyfs"
+    │     },
+    │     "entity-resolution": {
+    │       "id": "(not yet known)",
+    │       "name": "entity-resolution-least-privilege",
+    │       "name_prefix": "(not yet known)",
+    │       "policy": "{\"Statement\":[{\"Action\":\"secretsmanager:GetSecretValue\",\"Effect\":\"Allow\",\"Resource\":[\"arn:aws:secretsmanager:us-east-1:111122223333:secret:b\"],\"Sid\":\"ReadAdjudicationSecret\"},{\"Action\":\"s3:GetObject\",\"Effect\":\"Allow\",\"Resource\":[\"arn:aws:s3:::c/curated/hadoop/*\",\"arn:aws:s3:::c/curated/entity-resolution/*\"],\"Sid\":\"GetObjects\"},{\"Action\":\"s3:PutObject\",\"Effect\":\"Allow\",\"Resource\":[\"arn:aws:s3:::c/curated/entity-resolution/*\"],\"Sid\":\"PutObjects\"},{\"Action\":\"s3:ListBucket\",\"Condition\":{\"StringLike\":{\"s3:prefix\":[\"curated/hadoop/*\",\"curated/entity-resolution/*\"]}},\"Effect\":\"Allow\",\"Resource\":\"arn:aws:s3:::c\",\"Sid\":\"List05be4a5e\"}],\"Version\":\"2012-10-17\"}",
+    │       "role": "9cri8dm3"
+    │     },
+    │     "loader": {
+    │       "id": "(not yet known)",
+    │       "name": "loader-least-privilege",
+    │       "name_prefix": "(not yet known)",
+    │       "policy": "{\"Statement\":[{\"Action\":[\"dynamodb:GetItem\",\"dynamodb:BatchGetItem\",\"dynamodb:Query\",\"dynamodb:DescribeTable\",\"dynamodb:PutItem\",\"dynamodb:UpdateItem\",\"dynamodb:ConditionCheckItem\",\"dynamodb:BatchWriteItem\"],\"Effect\":\"Allow\",\"Resource\":[\"arn:aws:dynamodb:us-east-1:111122223333:table/RunLedger\",\"arn:aws:dynamodb:us-east-1:111122223333:table/ArtifactRegistry\",\"arn:aws:dynamodb:us-east-1:111122223333:table/EntityLinkCache\",\"arn:aws:dynamodb:us-east-1:111122223333:table/researcher-metrics\",\"arn:aws:dynamodb:us-east-1:111122223333:table/researcher-resolution\",\"arn:aws:dynamodb:us-east-1:111122223333:table/researcher-uncertainty\",\"arn:aws:dynamodb:us-east-1:111122223333:table/component-membership\",\"arn:aws:dynamodb:us-east-1:111122223333:table/community-membership\",\"arn:aws:dynamodb:us-east-1:111122223333:table/bridges\",\"arn:aws:dynamodb:us-east-1:111122223333:table/coreness\",\"arn:aws:dynamodb:us-east-1:111122223333:table/path-evidence\",\"arn:aws:dynamodb:us-east-1:111122223333:table/edge-support\",\"arn:aws:dynamodb:us-east-1:111122223333:table/affiliation-edges\",\"arn:aws:dynamodb:us-east-1:111122223333:table/work-topic-links\"],\"Sid\":\"LoadTables\"},{\"Action\":[\"s3vectors:PutVectors\",\"s3vectors:GetVectors\",\"s3vectors:ListVectors\",\"s3vectors:QueryVectors\",\"s3vectors:GetIndex\"],\"Effect\":\"Allow\",\"Resource\":[\"arn:aws:s3vectors:us-east-1:111122223333:bucket/v/index/i\"],\"Sid\":\"LoadVectors\"},{\"Action\":[\"neptune-db:StartLoaderJob\",\"neptune-db:GetLoaderJobStatus\",\"neptune-db:ListLoaderJobs\",\"neptune-db:CancelLoaderJob\",\"neptune-db:ReadDataViaQuery\",\"neptune-db:WriteDataViaQuery\",\"neptune-db:GetEngineStatus\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:neptune-db:us-east-1:111122223333:cluster-ABC/*\",\"Sid\":\"LoadGraph\"},{\"Action\":\"secretsmanager:GetSecretValue\",\"Effect\":\"Allow\",\"Resource\":[\"arn:aws:secretsmanager:us-east-1:111122223333:secret:c\"],\"Sid\":\"ReadEmbeddingSecret\"},{\"Action\":\"s3:GetObject\",\"Effect\":\"Allow\",\"Resource\":[\"arn:aws:s3:::g/graph/spark/*\",\"arn:aws:s3:::g/graph/neptune-load/*\",\"arn:aws:s3:::c/curated/hadoop/*\",\"arn:aws:s3:::c/curated/embeddings/*\",\"arn:aws:s3:::rg/semantic-context/*\",\"arn:aws:s3:::rp/reports/*\"],\"Sid\":\"GetObjects\"},{\"Action\":\"s3:PutObject\",\"Effect\":\"Allow\",\"Resource\":[\"arn:aws:s3:::g/graph/neptune-load/*\",\"arn:aws:s3:::c/curated/embeddings/*\",\"arn:aws:s3:::rp/reports/load-rejections/*\",\"arn:aws:s3:::rp/reports/load-reports/*\"],\"Sid\":\"PutObjects\"},{\"Action\":\"s3:ListBucket\",\"Condition\":{\"StringLike\":{\"s3:prefix\":[\"curated/hadoop/*\",\"curated/embeddings/*\"]}},\"Effect\":\"Allow\",\"Resource\":\"arn:aws:s3:::c\",\"Sid\":\"List05be4a5e\"},{\"Action\":\"s3:ListBucket\",\"Condition\":{\"StringLike\":{\"s3:prefix\":[\"graph/spark/*\",\"graph/neptune-load/*\"]}},\"Effect\":\"Allow\",\"Resource\":\"arn:aws:s3:::g\",\"Sid\":\"Listd7012dee\"},{\"Action\":\"s3:ListBucket\",\"Condition\":{\"StringLike\":{\"s3:prefix\":[\"semantic-context/*\"]}},\"Effect\":\"Allow\",\"Resource\":\"arn:aws:s3:::rg\",\"Sid\":\"List3e39cb15\"},{\"Action\":\"s3:ListBucket\",\"Condition\":{\"StringLike\":{\"s3:prefix\":[\"reports/*\"]}},\"Effect\":\"Allow\",\"Resource\":\"arn:aws:s3:::rp\",\"Sid\":\"Listf33876d5\"}],\"Version\":\"2012-10-17\"}",
+    │       "role": "5vt5352p"
+    │     },
+    │     "runtime": {
+    │       "id": "(not yet known)",
+    │       "name": "runtime-least-privilege",
+    │       "name_prefix": "(not yet known)",
+    │       "policy": "{\"Statement\":[{\"Action\":[\"dynamodb:GetItem\",\"dynamodb:BatchGetItem\",\"dynamodb:Query\",\"dynamodb:DescribeTable\"],\"Effect\":\"Allow\",\"Resource\":[\"arn:aws:dynamodb:us-east-1:111122223333:table/ArtifactRegistry\",\"arn:aws:dynamodb:us-east-1:111122223333:table/EntityLinkCache\",\"arn:aws:dynamodb:us-east-1:111122223333:table/EvidenceBundle\",\"arn:aws:dynamodb:us-east-1:111122223333:table/IdempotencyKey\",\"arn:aws:dynamodb:us-east-1:111122223333:table/QueryJob\",\"arn:aws:dynamodb:us-east-1:111122223333:table/QuerySession\",\"arn:aws:dynamodb:us-east-1:111122223333:table/RunLedger\",\"arn:aws:dynamodb:us-east-1:111122223333:table/affiliation-edges\",\"arn:aws:dynamodb:us-east-1:111122223333:table/bridges\",\"arn:aws:dynamodb:us-east-1:111122223333:table/community-membership\",\"arn:aws:dynamodb:us-east-1:111122223333:table/component-membership\",\"arn:aws:dynamodb:us-east-1:111122223333:table/coreness\",\"arn:aws:dynamodb:us-east-1:111122223333:table/edge-support\",\"arn:aws:dynamodb:us-east-1:111122223333:table/path-evidence\",\"arn:aws:dynamodb:us-east-1:111122223333:table/researcher-metrics\",\"arn:aws:dynamodb:us-east-1:111122223333:table/researcher-resolution\",\"arn:aws:dynamodb:us-east-1:111122223333:table/researcher-uncertainty\",\"arn:aws:dynamodb:us-east-1:111122223333:table/work-topic-links\"],\"Sid\":\"ReadDynamoDb\"},{\"Action\":[\"dynamodb:PutItem\",\"dynamodb:UpdateItem\",\"dynamodb:ConditionCheckItem\"],\"Effect\":\"Allow\",\"Resource\":[\"arn:aws:dynamodb:us-east-1:111122223333:table/QueryJob\",\"arn:aws:dynamodb:us-east-1:111122223333:table/IdempotencyKey\",\"arn:aws:dynamodb:us-east-1:111122223333:table/QuerySession\",\"arn:aws:dynamodb:us-east-1:111122223333:table/EvidenceBundle\"],\"Sid\":\"WriteQueryRuntimeTables\"},{\"Action\":[\"s3vectors:QueryVectors\",\"s3vectors:GetVectors\"],\"Effect\":\"Allow\",\"Resource\":[\"arn:aws:s3vectors:us-east-1:111122223333:bucket/v/index/i\"],\"Sid\":\"QueryVectors\"},{\"Action\":[\"neptune-db:ReadDataViaQuery\",\"neptune-db:GetQueryStatus\",\"neptune-db:GetEngineStatus\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:neptune-db:us-east-1:111122223333:cluster-ABC/*\",\"Sid\":\"ReadGraph\"},{\"Action\":\"secretsmanager:GetSecretValue\",\"Effect\":\"Allow\",\"Resource\":[\"arn:aws:secretsmanager:us-east-1:111122223333:secret:a\",\"arn:aws:secretsmanager:us-east-1:111122223333:secret:b\",\"arn:aws:secretsmanager:us-east-1:111122223333:secret:c\"],\"Sid\":\"ReadRuntimeSecrets\"},{\"Action\":\"s3:GetObject\",\"Effect\":\"Allow\",\"Resource\":[\"arn:aws:s3:::rg/semantic-context/*\",\"arn:aws:s3:::g/graph/spark/*\",\"arn:aws:s3:::c/curated/hadoop/*\"],\"Sid\":\"GetObjects\"},{\"Action\":\"s3:ListBucket\",\"Condition\":{\"StringLike\":{\"s3:prefix\":[\"curated/hadoop/*\"]}},\"Effect\":\"Allow\",\"Resource\":\"arn:aws:s3:::c\",\"Sid\":\"List05be4a5e\"},{\"Action\":\"s3:ListBucket\",\"Condition\":{\"StringLike\":{\"s3:prefix\":[\"graph/spark/*\"]}},\"Effect\":\"Allow\",\"Resource\":\"arn:aws:s3:::g\",\"Sid\":\"Listd7012dee\"},{\"Action\":\"s3:ListBucket\",\"Condition\":{\"StringLike\":{\"s3:prefix\":[\"semantic-context/*\"]}},\"Effect\":\"Allow\",\"Resource\":\"arn:aws:s3:::rg\",\"Sid\":\"List3e39cb15\"}],\"Version\":\"2012-10-17\"}",
+    │       "role": "d6u446dw"
+    │     }
+    │   }
+
+P13B-R4-01/R5-13: only the loader's LoadVectors statement grants
+s3vectors:GetIndex.
+  run "task_model_limits"... pass
+  run "task_model_limits_win_over_common_env"... pass
+  run "log_group_names_output"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... fail
+
+Failure! 22 passed, 1 failed.
+FAIL: terraform test in modules/runtime

@@ -53,6 +53,10 @@ class IndependenceSpec extends munit.FunSuite {
     "run/Outputs.scala",
     "run/Phase4Intake.scala",
     "run/ResolveCli.scala",
+    // P13B-ER1: the in-memory resolver entry shared with ResolveCli; it refers to no review code
+    // (the held-out firewall it requires lives in the review package and reaches the matching side
+    // only through the adjudicate.AdjudicationGate trait)
+    "run/ResolveEntry.scala",
     "run/Resolver.scala"
   ).map("org/scholarchain/entityresolution/" + _)
 
@@ -177,9 +181,17 @@ class IndependenceSpec extends munit.FunSuite {
   }
 
   test(
-    "Resolver, Intake, Outputs and ResolveCli never reference a label, split or evaluator type"
+    "Resolver, Intake, Outputs, ResolveCli and ResolveEntry never reference a label, split or evaluator type"
   ) {
-    for (n <- Seq("Resolver.scala", "Intake.scala", "Outputs.scala", "ResolveCli.scala")) {
+    for (
+      n <- Seq(
+        "Resolver.scala",
+        "Intake.scala",
+        "Outputs.scala",
+        "ResolveCli.scala",
+        "ResolveEntry.scala"
+      )
+    ) {
       val src = named(n)
       assertEquals(src.size, 1, n)
       val hits = LabelTypes.r

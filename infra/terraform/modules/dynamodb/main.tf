@@ -5,7 +5,10 @@
 #   Tables.queryRuntime QueryJob (jobId), IdempotencyKey (scopedKey)
 # Key names: TableSchema.partitionKey/sortKey (all type S); TTL attribute Tables.ExpiresAt
 # ("expiresAt") on the disposable tables. config_key is the core config-v1 dynamoDb field
-# (ConfigSchema.dynamoDbTable); the two query runtime tables have no config field yet (I3).
+# (ConfigSchema.dynamoDbTable for the 16 tables; P13B-B3 added the optional dynamoDb.queryJob and
+# dynamoDb.idempotencyKey fields for the two query runtime tables, which closes I3). All 18 flow
+# through config_table_names; setting any dynamoDb field makes the section present, so the 16
+# required names must be set too, and they are.
 #
 # PAY_PER_REQUEST: no idle cost and no capacity to size for short live windows. PITR on every table
 # without TTL (decision 8). Encryption: the default AWS-owned key (free; override O6).
@@ -37,8 +40,8 @@ locals {
     "edge-support"           = { hash = "edgeId", range = "runKey", ttl = null, config_key = "edgeSupport" }
     "affiliation-edges"      = { hash = "edgeId", range = "runKey", ttl = null, config_key = "affiliationEdges" }
     "work-topic-links"       = { hash = "edgeId", range = "runKey", ttl = null, config_key = "workTopicLinks" }
-    "QueryJob"               = { hash = "jobId", range = null, ttl = "expiresAt", config_key = null }
-    "IdempotencyKey"         = { hash = "scopedKey", range = null, ttl = "expiresAt", config_key = null }
+    "QueryJob"               = { hash = "jobId", range = null, ttl = "expiresAt", config_key = "queryJob" }
+    "IdempotencyKey"         = { hash = "scopedKey", range = null, ttl = "expiresAt", config_key = "idempotencyKey" }
   }
 
   # RunLedger -> run-ledger; loader table IDs are already kebab-case.
@@ -95,7 +98,8 @@ resource "aws_dynamodb_table" "this" {
 output "table_names" { value = { for k, v in aws_dynamodb_table.this : k => v.name } }
 output "table_arns" { value = { for k, v in aws_dynamodb_table.this : k => v.arn } }
 
-# config-v1 dynamoDb.<field> -> physical name, for the 16 tables core configuration names.
+# config-v1 dynamoDb.<field> -> physical name, for all 18 tables (16 required with the section,
+# plus the optional queryJob and idempotencyKey of P13B-B3).
 output "config_table_names" {
   value = { for k, t in local.tables : t.config_key => aws_dynamodb_table.this[k].name if t.config_key != null }
 }

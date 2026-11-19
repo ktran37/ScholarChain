@@ -1,0 +1,53 @@
+tests/deployment_env.tftest.hcl... in progress
+  run "deployed_task_environments"... fail
+
+Error: Test assertion failed
+
+  on tests/deployment_env.tftest.hcl line 194, in run "deployed_task_environments":
+ 194:     condition = module.observability.model_call_log_groups == sort(concat(values(module.runtime.log_group_names), [module.embedding_worker.log_group_name])) && toset(module.observability.model_call_log_groups) == toset([
+ 195:       "/scholarchain-course/services", "/scholarchain-course/loader", "/scholarchain-course/embedding",
+ 196:       "/scholarchain-course/entity-resolution", "/scholarchain-course/embedding-worker",
+ 197:     ])
+    ├────────────────
+
+
+P13B-R5-07: the model-usage widget must query the services, loader,
+embedding, entity-resolution and embedding-worker log groups.
+tests/deployment_env.tftest.hcl... tearing down
+tests/deployment_env.tftest.hcl... fail
+tests/image_tag_change.tftest.hcl... in progress
+  run "deploy_revision_a"... pass
+  run "no_drift_plan_at_revision_a"... pass
+  run "rollback_plan_to_revision_b"... pass
+tests/image_tag_change.tftest.hcl... tearing down
+tests/image_tag_change.tftest.hcl... pass
+tests/offline.tftest.hcl... in progress
+  run "defaults"... pass
+  run "secret_id_in_app_config_refused"... pass
+  run "provider_switch_in_app_config_refused"... pass
+  run "endpoint_override_in_app_config_refused"... pass
+  run "base_url_in_app_config_refused"... pass
+  run "localhost_queue_in_app_config_refused"... pass
+  run "worker_command_of_another_family_refused"... pass
+  run "worker_command_default"... pass
+  run "worker_command_follows_the_queue_visibility_timeout"... pass
+  run "worker_command_empty_refused"... pass
+  run "worker_command_without_bounds_refused"... pass
+  run "max_workers_one"... pass
+  run "operations_limits_follow_variables"... pass
+  run "api_min_tasks_zero_refused"... pass
+  run "api_min_above_max_refused"... pass
+  run "api_max_tasks_four_refused"... pass
+  run "max_workers_four_refused"... pass
+  run "max_workers_zero_refused"... pass
+  run "operations_key_in_app_config_refused"... pass
+  run "moving_worker_image_tag_refused"... pass
+  run "deadline_above_cloudfront_timeout_refused"... pass
+  run "slow_scale_in_cooldown_refused"... pass
+  run "scale_in_window_below_start_cooldown_refused"... pass
+  run "longer_start_cooldown_needs_a_longer_scale_in_window"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Failure! 27 passed, 1 failed.
+FAIL: terraform test in envs/course

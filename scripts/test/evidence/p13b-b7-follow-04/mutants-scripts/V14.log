@@ -1,0 +1,25 @@
+ok - dry run: prints the execution input, the task definition and the command-sha256 a record quotes; no AWS call
+ok - P13B-B7: command = [<family>, <args>...] for loader and entity-resolution; command-sha256 covers the family
+ok - P13B-B7-FOLLOW-04: the entity-resolution dry run states the firewalled adjudication, the phase4-jsonl input of --run-id, exit 6 only for an absent export, the create-only output, and a call budget of min(100, --max-pairs) at 2048 output tokens each; the loader dry run states none of it
+ok - loader without arguments: refused (--args-json for loader: --snapshot is required)
+ok - loader without --run-id: refused (--args-json for loader: --run-id is required)
+ok - entity-resolution without --snapshot: refused (--args-json for entity-resolution: --snapshot is required)
+ok - an odd number of arguments: refused (--args-json for loader: the arguments must be --name value pairs)
+ok - a repeated name: refused (--args-json for loader: --snapshot is given more than once)
+ok - an unknown name: refused (--args-json for loader: argument 5 is not an allowed name for this family)
+ok - the entity-resolution bound on the loader: refused (--args-json for loader: argument 5 is not an allowed name)
+ok - the loader bound on entity-resolution: refused (--args-json for entity-resolution: argument 5 is not an allowed name)
+ok - an embedding argument on the loader: refused (--args-json for loader: argument 5 is not an allowed name)
+ok - a --name=value form: refused (--args-json for loader: argument 1 is not an allowed name)
+ok - a JVM option as a name: refused (--args-json for loader: argument 1 is not an allowed name)
+FAIL: a flag as the value: expected a refusal, got exit 0: ::step:: check inputs
+::ok:: family loader; task definition scholarchain-course-loader:3; bound 30 min (server-side, at most 120 min)
+batch-task execution:
+  state machine    : scholarchain-course-batch-task
+  task definition  : scholarchain-course-loader:3 (image, roles, CPU, memory and network from Terraform; not overridden)
+  command          : ["loader","--snapshot","--run-id","--run-id","run-0123456789abcdef0123456789abcdef","--max-seconds","1680"] (BatchMain family loader, then its arguments)
+  input            : {"family":"loader","taskDefinition":"arn:aws:ecs:us-east-1:111122223333:task-definition/scholarchain-course-loader:3","command":["loader","--snapshot","--run-id","--run-id","run-0123456789abcdef0123456789abcdef","--max-seconds","1680"],"maxSeconds":1800}
+  BatchMain bound  : --max-seconds 1680 s (appended: maxSeconds 1800 - 120 s stop margin)
+  record lines     : task-definition: scholarchain-course-loader:3
+                     command-sha256: df516be0cd2cd2cc17c091b450d80650e8976d058f1510090173fbfb999ca488
+DRY RUN: nothing was started (no AWS call). Pass --approval-record and --execute to run it.

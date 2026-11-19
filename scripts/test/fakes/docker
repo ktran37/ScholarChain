@@ -8,13 +8,15 @@
 #                              the --label k=v pairs of that ID as one JSON object in
 #                              $FAKE_DIR/docker-labels ("<image id>\t<json>"; the last line of an
 #                              ID wins, so a test can relabel an image by appending a line);
-#                              $FAKE_DOCKER_BUILD_RC fails it; the context must hold a Dockerfile
+#                              $FAKE_DOCKER_BUILD_RC fails it ($FAKE_DOCKER_BUILD_FAIL_NAME=<name>
+#                              fails only the build of <name>:<tag>); the context must hold a Dockerfile
 #   image inspect --format '{{.Id}}' <ref>                 prints the image ID; exit 1 when absent
 #   image inspect --format '{{json .Config.Labels}}' <ref> prints its labels (JSON), or null
 #   tag <src> <dst>            records <dst> with the image ID of <src>; exit 1 when <src> is absent
 #   login                      reads the password from stdin; prints nothing secret
-#   push <repo>:<tag>          requires <repo>:<tag> locally; records <tag> in $FAKE_DIR/ecr-tags so
-#                              the fake aws then finds the image
+#   push <registry>/<repository>:<tag>  requires it locally; records "<repository>:<tag>" in
+#                              $FAKE_DIR/ecr-tags so the fake aws then finds the image in that
+#                              repository only
 set -euo pipefail
 : "${FAKE_DIR:?FAKE_DIR is not set}"
 printf '%s\n' "$*" >>"${FAKE_DIR}/docker.log"
@@ -41,6 +43,9 @@ case "${1:-}" in
       esac
     done
     [[ "${FAKE_DOCKER_BUILD_RC:-0}" == 0 ]] || { echo "ERROR: fake build failure" >&2; exit "$FAKE_DOCKER_BUILD_RC"; }
+    # $FAKE_DOCKER_BUILD_FAIL_NAME=<image name> fails only the build of <image name>:<tag>.
+    [[ -z "${FAKE_DOCKER_BUILD_FAIL_NAME:-}" || "${ref%%:*}" != "$FAKE_DOCKER_BUILD_FAIL_NAME" ]] ||
+      { echo "ERROR: fake build failure of ${ref}" >&2; exit 1; }
     [[ -n "$ref" && -f "${ctx}/Dockerfile" ]] || { echo "fake docker: build without -t or Dockerfile" >&2; exit 2; }
     n="$(($(cat "${FAKE_DIR}/docker-build-count" 2>/dev/null || echo 0) + 1))"
     echo "$n" >"${FAKE_DIR}/docker-build-count"
@@ -66,7 +71,7 @@ case "${1:-}" in
     ;;
   push)
     image_id "$2" >/dev/null || { echo "An image does not exist locally with the tag: $2 (fake)" >&2; exit 1; }
-    printf '%s\n' "${2##*:}" >>"${FAKE_DIR}/ecr-tags"
+    printf '%s\n' "${2#*/}" >>"${FAKE_DIR}/ecr-tags"
     printf 'docker push %s\n' "$2" >>"${FAKE_DIR}/events.log"
     echo "pushed (fake)"
     ;;

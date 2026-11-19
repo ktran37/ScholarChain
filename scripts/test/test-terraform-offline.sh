@@ -5,7 +5,9 @@
 # directory from the provider binary that `terraform init` already installed in envs/course
 # (-plugin-dir; no registry download), so nothing is written under infra/.
 #
-# Tested directories: envs/course (root plan: variable validations, operations env, envName),
+# Tested directories: envs/course (root plan: variable validations, operations env, envName;
+# tests/deployment_env.tftest.hcl applies to the mock provider and checks every task's environment,
+# P13B-R2-01),
 # modules/identity (the deployment role), modules/observability (events pattern, task counts),
 # modules/runtime, modules/embedding-worker, modules/batch-runner (the batch-task state machine,
 # P12-R3-04).
@@ -85,4 +87,4 @@ run_dir modules/embedding-worker
 run_dir modules/batch-runner
 run_dir modules/identity
 run_dir modules/observability
-echo "PASS: ${PASS} terraform test runs (mock provider: plans, plus one apply to the mock provider in image_tag_change; no AWS call)"
+echo "PASS: ${PASS} terraform test runs (mock provider: plans, plus one apply to the mock provider in image_tag_change and one in deployment_env; no AWS call)"

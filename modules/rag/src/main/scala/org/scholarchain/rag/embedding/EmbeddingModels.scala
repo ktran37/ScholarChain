@@ -16,7 +16,8 @@ enum Normalization {
   *   the exact model ID stored on every vector (`embeddingModel` metadata) and equal to `config-v1`
   *   `models.embeddingModel`
   * @param provider
-  *   `bedrock` for an Amazon Bedrock model, `local` for the deterministic in-process embedder
+  *   `bedrock` for an Amazon Bedrock model, `voyage` for a Voyage AI model, `local` for the
+  *   deterministic in-process embedder
   * @param dimension
   *   the vector length; equal to `config-v1` `s3Vectors.dimension`
   * @param metric
@@ -52,17 +53,48 @@ final case class EmbeddingModelSpec(
   *     any dimension in 8..4096 (one entry per dimension, `localHash`), cosine, unit-normalized;
   *     for local tests and nearest-neighbour smoke tests only. Its ID is in the `local.` namespace,
   *     which no Bedrock model uses, so a locally made vector is never stored under the Titan ID.
+  *   - `voyage-4-lite` (Voyage AI, `org.scholarchain.rag.clients.VoyageEmbedder`; P13B-B5,
+  *     professor approval condition 5): one entry per documented output dimension (256, 512, 1024,
+  *     2048; `voyageLite`), cosine, unit-normalized by the client. The course indexes use 256.
   *
-  * Both cap the text at `EmbeddingDocument.MaxTextLength` (8,192 characters) because that is the
-  * longest document the renderer and the loader accept; chunks of longer text follow
+  * Every entry caps the text at `EmbeddingDocument.MaxTextLength` (8,192 characters) because that
+  * is the longest document the renderer and the loader accept; chunks of longer text follow
   * `ChunkingPolicy.Current` (`chunking-v2`, at most 2,000 characters).
+  *
+  * `/2` (P13B-B5): adds the `voyage-4-lite` entries and the provider switch of `embedderFor`; the
+  * Titan and local entries are unchanged.
   */
 object EmbeddingModels {
 
-  val RegistryVersion: String = "embedding-model-registry/1"
+  val RegistryVersion: String = "embedding-model-registry/2"
 
   val TitanTextV2Id: String = "amazon.titan-embed-text-v2:0"
   val LocalHashId: String = "local.scholarchain-feature-hash-v1"
+  val VoyageLiteId: String = "voyage-4-lite"
+
+  /** The output dimensions Voyage documents for `voyage-4-lite` (2026-11-17, work order P13B-B5).
+    */
+  val VoyageLiteDimensions: Vector[Int] = Vector(256, 512, 1024, 2048)
+
+  /** The `voyage-4-lite` entry at one dimension. */
+  def voyageLite(dimension: Int): Either[String, EmbeddingModelSpec] =
+    if (!VoyageLiteDimensions.contains(dimension))
+      Left(
+        s"$VoyageLiteId supports dimensions ${VoyageLiteDimensions.mkString(", ")}, not $dimension"
+      )
+    else
+      Right(
+        EmbeddingModelSpec(
+          VoyageLiteId,
+          "voyage",
+          dimension,
+          DistanceMetric.COSINE,
+          Normalization.L2_UNIT,
+          s"$VoyageLiteId/$dimension/cosine/l2-unit/1",
+          MaxChars,
+          implemented = true
+        )
+      )
 
   /** Smallest and largest dimension the local embedder accepts. */
   val LocalMinDimension: Int = 8
@@ -127,8 +159,9 @@ object EmbeddingModels {
             TitanTextV2,
             s"$TitanTextV2Id is registered at ${TitanTextV2.dimension} dimensions, not $d"
           )
-        case LocalHashId => localHash(d)
-        case other       => Left(s"embedding model '$other' is not in $RegistryVersion")
+        case LocalHashId  => localHash(d)
+        case VoyageLiteId => voyageLite(d)
+        case other        => Left(s"embedding model '$other' is not in $RegistryVersion")
       }
       _ <- Either.cond(
         spec.metric == m,
@@ -160,16 +193,74 @@ object EmbeddingModels {
       Left(s"embedder dimension ${embedder.dimension} differs from configured ${spec.dimension}")
     else Right(())
 
-  /** The embedder for a configuration. Only implemented entries yield one: the Titan target is
-    * refused here because this build has no Bedrock client.
+  /** The embedder for a configuration whose `models.embeddingProvider` is `local` (the default).
+    * Only the local entry yields one, at `s3Vectors.dimension`: the local embedder is never sized
+    * from `models.embeddingDimension` / `effectiveEmbeddingDimension` (review P13B-R2-05 (d): for
+    * the local provider core does not tie that value to the index). The Titan target has no client
+    * in this build; `voyage-4-lite` needs `embeddingProvider = voyage` and the Voyage client, which
+    * the other `embedderFor` builds.
     */
   def embedderFor(models: ModelsConfig, vectors: S3VectorsConfig): Either[String, Embedder] =
-    resolve(models, vectors).flatMap { spec =>
-      if (!spec.implemented)
-        Left(
-          s"${spec.modelId} has no client in this build (a Bedrock runtime client needs a " +
-            "human-approved library); configure a local model for local runs"
-        )
-      else LocalHashEmbedder.of(spec.dimension)
-    }
+    if (models == null || vectors == null) Left("no models or s3Vectors section")
+    else if (models.embeddingProvider == ModelsConfig.Voyage)
+      Left(
+        "models.embeddingProvider is voyage: the Voyage embedder needs its API key " +
+          "(org.scholarchain.rag.clients.ModelClients builds it)"
+      )
+    else if (models.embeddingProvider != ModelsConfig.Local)
+      Left("models.embeddingProvider must be voyage or local")
+    else
+      resolve(models, vectors).flatMap { spec =>
+        if (!spec.implemented)
+          Left(
+            s"${spec.modelId} has no client in this build; configure a local model for local runs"
+          )
+        else if (spec.provider != "local")
+          Left(s"${spec.modelId} needs models.embeddingProvider = ${spec.provider}")
+        else LocalHashEmbedder.of(spec.dimension)
+      }
+
+  /** The embedder for a configuration under the provider switch (`models.embeddingProvider`):
+    *   - `local`: `embedderFor(models, vectors)` (the local hash embedder at
+    *     `s3Vectors.dimension`);
+    *   - `voyage`: `models.embeddingModel` must be `voyage-4-lite` and equal
+    *     `models.voyage.modelId`, `models.effectiveEmbeddingDimension` must be one of
+    *     `VoyageLiteDimensions` and equal `s3Vectors.dimension`, and the metric cosine; then
+    *     `voyage(spec)` builds the client.
+    * Anything else is refused, never replaced by a default.
+    */
+  def embedderFor(
+      models: ModelsConfig,
+      vectors: S3VectorsConfig,
+      voyage: EmbeddingModelSpec => Either[String, Embedder]
+  ): Either[String, Embedder] =
+    if (models == null || vectors == null) Left("no models or s3Vectors section")
+    else
+      models.embeddingProvider match {
+        case ModelsConfig.Local  => embedderFor(models, vectors)
+        case ModelsConfig.Voyage =>
+          val d = models.effectiveEmbeddingDimension
+          for {
+            _ <- Either.cond(
+              models.embeddingModel == VoyageLiteId,
+              (),
+              s"models.embeddingModel must be $VoyageLiteId for the voyage provider"
+            )
+            _ <- Either.cond(
+              models.voyage.modelId == models.embeddingModel,
+              (),
+              "models.voyage.modelId must equal models.embeddingModel"
+            )
+            _ <- voyageLite(d).map(_ => ())
+            _ <- Either.cond(
+              vectors.dimension.contains(d),
+              (),
+              "models.embeddingDimension (default 256) must equal s3Vectors.dimension"
+            )
+            spec <- resolve(models, vectors)
+            e <- voyage(spec)
+            _ <- check(spec, e)
+          } yield e
+        case _ => Left("models.embeddingProvider must be voyage or local")
+      }
 }

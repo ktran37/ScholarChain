@@ -1,0 +1,24 @@
+P13B-B7-FOLLOW-03 (infra-engineer), 2026-11-18. Offline only: no AWS call, no plan against AWS, no sbt.
+Each command was run from the repository root as one plain command; its output went to the file named.
+An empty log means the command printed nothing. Exit statuses as reported by the harness.
+
+terraform -chdir=infra/terraform fmt -check -recursive            -> terraform-fmt-check.log (empty)       exit 0
+terraform -chdir=infra/terraform/envs/course validate -no-color    -> terraform-validate-envs-course.log   exit 0
+shellcheck -x scripts/run-batch-task.sh scripts/smoke-test.sh scripts/test/test-run-batch-task.sh scripts/test/test-smoke-test.sh scripts/test/mutants.sh
+                                                                   -> shellcheck.log (empty)                exit 0
+bash -n scripts/run-batch-task.sh                                  (no output)                              exit 0
+bash -n scripts/smoke-test.sh                                      (no output)                              exit 0
+bash -n scripts/test/test-run-batch-task.sh                        (no output)                              exit 0
+bash -n scripts/test/test-smoke-test.sh                            (no output)                              exit 0
+bash -n scripts/test/mutants.sh                                    (no output)                              exit 0
+bash scripts/test/test-terraform-offline.sh                        -> test-terraform-offline.log            exit 0 (97 runs pass)
+bash scripts/test/run-all.sh scripts/test/evidence/p13b-b7-follow-03/run-all-logs
+                                                                   -> run-all.out, run-all-logs/            exit 0 (17 files, 0 failed)
+trivy config --exit-code 1 --skip-check-update infra/terraform     -> trivy-config.log                      exit 0
+bash scripts/test/mutants.sh --log-dir scripts/test/evidence/p13b-b7-follow-03/mutants-scripts test-run-batch-task.sh test-smoke-test.sh
+                                                                   -> mutants-scripts.out, mutants-scripts/ exit 0 (37 mutants, 37 killed;
+                                                                      new: V21-V27 for item 1, S16-S18 for item 2)
+
+Account-ID check before hashing: every 12-digit number in this directory is the documentation example
+111122223333 or the test-archive-evidence.sh fixture constant 127311923021 (a test input, also in the
+p13b-b7-follow-02 evidence); no real account ID.

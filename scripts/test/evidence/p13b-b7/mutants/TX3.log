@@ -1,0 +1,90 @@
+envs/course:   run "deployed_task_environments"... pass
+envs/course:   run "deploy_revision_a"... pass
+envs/course:   run "no_drift_plan_at_revision_a"... pass
+envs/course:   run "rollback_plan_to_revision_b"... pass
+envs/course:   run "defaults"... pass
+envs/course:   run "secret_id_in_app_config_refused"... pass
+envs/course:   run "provider_switch_in_app_config_refused"... pass
+envs/course:   run "endpoint_override_in_app_config_refused"... pass
+envs/course:   run "base_url_in_app_config_refused"... pass
+envs/course:   run "localhost_queue_in_app_config_refused"... pass
+envs/course:   run "worker_command_of_another_family_refused"... pass
+envs/course:   run "operations_limits_follow_variables"... pass
+envs/course:   run "api_min_tasks_zero_refused"... pass
+envs/course:   run "api_min_above_max_refused"... pass
+envs/course:   run "api_max_tasks_four_refused"... pass
+envs/course:   run "max_workers_four_refused"... pass
+envs/course:   run "max_workers_zero_refused"... pass
+envs/course:   run "operations_key_in_app_config_refused"... pass
+envs/course:   run "moving_worker_image_tag_refused"... pass
+envs/course:   run "deadline_above_cloudfront_timeout_refused"... pass
+envs/course:   run "slow_scale_in_cooldown_refused"... pass
+envs/course:   run "scale_in_window_below_start_cooldown_refused"... pass
+envs/course:   run "longer_start_cooldown_needs_a_longer_scale_in_window"... pass
+envs/course: the no-drift plan (revision A planned again after its apply) changes nothing (P12-R6-02)
+envs/course: image_tag change plans exactly the 8 changes of the rollback fixture:
+  update	module.batch_runner.aws_sfn_state_machine.batch
+  update	module.embedding_worker.aws_ecs_service.worker
+  delete,create	module.embedding_worker.aws_ecs_task_definition.worker
+  update	module.runtime.aws_ecs_service.services
+  delete,create	module.runtime.aws_ecs_task_definition.batch["embedding"]
+  delete,create	module.runtime.aws_ecs_task_definition.batch["entity-resolution"]
+  delete,create	module.runtime.aws_ecs_task_definition.batch["loader"]
+  delete,create	module.runtime.aws_ecs_task_definition.services
+modules/runtime:   run "vpc_origin_internal_alb"... pass
+modules/runtime:   run "public_alb_fallback"... pass
+modules/runtime:   run "api_scaling"... pass
+modules/runtime:   run "api_scaling_bounds_follow_variables"... pass
+modules/runtime:   run "ecr_lifecycle"... pass
+modules/runtime:   run "task_model_env"... pass
+modules/runtime:   run "provider_switch_in_common_env_refused"... pass
+modules/runtime:   run "model_endpoint_secret_in_common_env_refused"... pass
+modules/runtime:   run "endpoint_override_refused"... pass
+modules/runtime:   run "base_url_refused"... pass
+modules/runtime:   run "localhost_url_refused"... pass
+modules/runtime:   run "aws_endpoint_url_refused"... pass
+modules/runtime:   run "aws_endpoint_url_service_refused"... pass
+modules/runtime:   run "java_tool_options_refused"... pass
+modules/runtime:   run "java_opts_refused"... pass
+modules/runtime:   run "jdk_java_options_refused"... pass
+modules/runtime:   run "lower_case_endpoint_name_refused"... pass
+modules/runtime:   run "task_model_env_output"... pass
+modules/runtime:   run "task_environment"... pass
+tests/offline.tftest.hcl... in progress
+  run "queues"... pass
+  run "queue_policies"... pass
+  run "worker_service_and_scaling"... pass
+  run "busy_queue_never_lowers_capacity"... pass
+  run "one_message_with_a_starting_worker_stays_at_one"... pass
+  run "start_cooldown_below_the_live_delay_bound_is_rejected"... pass
+  run "start_cooldown_above_the_scale_in_window_is_rejected"... pass
+  run "the_old_60_second_cooldown_is_rejected"... pass
+  run "single_worker_bound"... pass
+  run "iam_split"... pass
+  run "worker_task"... pass
+  run "worker_command_variable"... pass
+  run "worker_command_not_the_embedding_family_refused"... pass
+  run "worker_provider_switch_in_common_env_refused"... pass
+  run "worker_localhost_queue_refused"... pass
+  run "worker_aws_endpoint_url_refused"... fail
+
+Error: Missing expected failure
+
+  on tests/offline.tftest.hcl line 421, in run "worker_aws_endpoint_url_refused":
+ 421:   expect_failures = [var.config_env]
+
+The checkable object, var.config_env, was expected to report an error but did
+not.
+  run "worker_aws_endpoint_url_service_refused"... skip
+  run "worker_java_tool_options_refused"... skip
+  run "worker_java_opts_refused"... skip
+  run "worker_jdk_java_options_refused"... skip
+  run "worker_model_env_other_name_refused"... skip
+  run "worker_model_env_endpoint_secret_refused"... skip
+  run "worker_model_env_empty_key_id_refused"... skip
+  run "worker_model_env_without_key_id_refused"... skip
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... fail
+
+Failure! 15 passed, 1 failed, 8 skipped.
+FAIL: terraform test in modules/embedding-worker

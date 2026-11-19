@@ -1,0 +1,20 @@
+Initializing modules...
+- dynamodb in ../../modules/dynamodb
+- network in ../../modules/network
+- observability in ../../modules/observability
+- neptune in ../../modules/neptune
+- batch_runner in ../../modules/batch-runner
+- identity in ../../modules/identity
+- vectors in ../../modules/vectors
+- data_lake in ../../modules/data-lake
+- foundation in ../../modules/foundation
+- workflow in ../../modules/workflow
+- embedding_worker in ../../modules/embedding-worker
+- runtime in ../../modules/runtime
+
+Error: Unsupported argument
+
+  on main.tf line 279, in module "embedding_worker":
+ 279:   model_env            = module.runtime.task_model_env["embedding"]
+
+An argument named "model_env" is not expected here.

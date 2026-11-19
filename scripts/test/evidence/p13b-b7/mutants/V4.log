@@ -1,0 +1,48 @@
+ok - dry run: record committed after the plan (HEAD = source + record commit) is accepted; full plan shown; no AWS call, no apply
+ok - terraform init uses -lockfile=readonly (P12-R1-13)
+ok - bootstrap plan (ECR repositories only): applied without an image, a revision check or a smoke test
+ok - --push-image with the bootstrap plan: refused (--push-image goes with the full plan)
+ok - full plan before the bootstrap apply: refused (apply the bootstrap plan first (plan.sh --bootstrap))
+ok - full plan, image not in ECR, no --push-image: refused (is not in ECR; nothing was applied (pass --push-image))
+ok - full plan, only the services image in ECR, no --push-image: refused (batch image scholarchain-course/batch:9eee4d1d3f0a3817d512fe2d1cc8d2342236fb03 is not in ECR; nothing was applied (pass --push-image))
+ok - a full plan is never applied before both of its images exist
+FAIL: execute: expected exit 0, got 1: -- destructive entries (delete or replace) --
+task-definition replacements: 0
+destructive entries: 0
+---------------------------------------------------
+-- capacity reductions of the running service (scale-down) --
+scale-down entries: 0
+::ok:: full plan for 9eee4d1d3f0a3817d512fe2d1cc8d2342236fb03 (HEAD 29aaae12fea4adb4c7142cb383519df5cfd4022f); platform linux/arm64; region us-east-1
+::step:: check the Terraform identity
+::ok:: Terraform identity is not the read-only or the deployment role
+::step:: push the services and batch images 9eee4d1d3f0a3817d512fe2d1cc8d2342236fb03
+::step:: package (scripts/package.sh --source-sha 9eee4d1d3f0a3817d512fe2d1cc8d2342236fb03 --platform linux/arm64)
+::step:: check inputs
+::step:: check source tree
+::ok:: approved source 9eee4d1d3f0a3817d512fe2d1cc8d2342236fb03; HEAD 29aaae12fea4adb4c7142cb383519df5cfd4022f differs from it only under docs/agent-runs/ (4 path(s))
+::ok:: clean source tree; commit 9eee4d1d3f0a3817d512fe2d1cc8d2342236fb03 (HEAD 29aaae12fea4adb4c7142cb383519df5cfd4022f)
+::step:: record tool versions
+::ok:: sbt 1.12.15; openjdk version "17.0.0-fake"; docker client 29.1.3-fake, server 29.1.3-fake
+::step:: sbt assembly (hadoop, sparkAnalytics, services)
+::ok:: hadoop: jars/scholarchain-hadoop-assembly-0.1.0.jar 26 bytes sha256 59bc3f5ae748cc29baa5fcf881a54d88b0e050fb9158efa8d51f54de3235bbb7
+::ok:: sparkAnalytics: jars/scholarchain-sparkAnalytics-assembly-0.1.0.jar 34 bytes sha256 df4809aef94f09532a4e6e72b61eaf277951543332192d45f5326921040c13e2
+::ok:: services: jars/scholarchain-services-assembly-0.1.0.jar 28 bytes sha256 acdfee9149b295d92610a31a0eb4304ebdf97cb403268d43c6e6471a3e4e7194
+::step:: docker build scholarchain-services:9eee4d1d3f0a3817d512fe2d1cc8d2342236fb03 (linux/arm64)
+::ok:: image scholarchain-services:9eee4d1d3f0a3817d512fe2d1cc8d2342236fb03 sha256:1b4c5d1bed7a8054fb5cbc142688b884729d97a1b6785f413bfd5241819f8d59
+::step:: docker build scholarchain-batch:9eee4d1d3f0a3817d512fe2d1cc8d2342236fb03 (linux/arm64; the same services jar)
+::ok:: image scholarchain-batch:9eee4d1d3f0a3817d512fe2d1cc8d2342236fb03 sha256:6f0aed44f64645d8250609f453d48f52903582a87682fa125de9b6f6ebd04cba
+::step:: write manifest
+::ok:: manifest /private/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/tmp.vG8MY0wvFh/repo/target/package/9eee4d1d3f0a3817d512fe2d1cc8d2342236fb03/manifest.json
+package dir : /private/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/tmp.vG8MY0wvFh/repo/target/package/9eee4d1d3f0a3817d512fe2d1cc8d2342236fb03
+manifest    : /private/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/tmp.vG8MY0wvFh/repo/target/package/9eee4d1d3f0a3817d512fe2d1cc8d2342236fb03/manifest.json
+image       : scholarchain-services:9eee4d1d3f0a3817d512fe2d1cc8d2342236fb03 sha256:1b4c5d1bed7a8054fb5cbc142688b884729d97a1b6785f413bfd5241819f8d59
+batch image : scholarchain-batch:9eee4d1d3f0a3817d512fe2d1cc8d2342236fb03 sha256:6f0aed44f64645d8250609f453d48f52903582a87682fa125de9b6f6ebd04cba
+commit      : 9eee4d1d3f0a3817d512fe2d1cc8d2342236fb03 (dirty false)
+::ok:: package built; nothing was pushed
+::ok:: package 9eee4d1d3f0a3817d512fe2d1cc8d2342236fb03 (linux/arm64; 3 jars match the manifest; image scholarchain-services:9eee4d1d3f0a3817d512fe2d1cc8d2342236fb03 sha256:1b4c5d1bed7a8054fb5cbc142688b884729d97a1b6785f413bfd5241819f8d59; batch image scholarchain-batch:9eee4d1d3f0a3817d512fe2d1cc8d2342236fb03 sha256:6f0aed44f64645d8250609f453d48f52903582a87682fa125de9b6f6ebd04cba)
+::step:: push the services and batch images to ECR (services: local image checks, docker login, tag, push)
+::ok:: image labels: org.scholarchain.dirty=false, org.opencontainers.image.revision=9eee4d1d3f0a3817d512fe2d1cc8d2342236fb03
+pushed (fake)
+::step:: check that the images exist before the apply (item 29 deploy order)
+::ok:: image scholarchain-course/services:9eee4d1d3f0a3817d512fe2d1cc8d2342236fb03 digest sha256:3318a395d75062c29bc1b4cdb09ffa03de7273dd9839f3d99ddfab41086a7708
+::fail:: batch image scholarchain-course/batch:9eee4d1d3f0a3817d512fe2d1cc8d2342236fb03 is not in ECR; nothing was applied (pass --push-image)

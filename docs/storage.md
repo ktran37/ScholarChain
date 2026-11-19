@@ -1,5 +1,16 @@
 # Storage adapters and loading (Phase 7, with the Phase 8 vector changes)
 
+**Phase 13b Part B status (P13B-B4, -B4-REPAIR-01 and -B4-REPAIR-02, storage side; uncommitted working tree).**
+The live AWS adapters now exist: S3, DynamoDB, S3 Vectors, Neptune (openCypher queries and the bulk loader), SQS and
+Secrets Manager, built by one factory `LiveClients` over the configuration, plus two new `storageApi` ports,
+`SecretReader` and `MessageQueue` ([p13b4] WORK ORDER and the port table). The loader rule version is now
+`storage-loader/10`: it closes P11-R4-01 with the new optional attempt-record field `acceptedAfter` ([p13b4]
+ASSUMPTIONS 1; [model] line 67). **Nothing has been called live yet.** Part B is tested offline only, against local
+stubs on 127.0.0.1, at $0; the first live calls are a Phase 14 step under a human approval record ([p13bstatus] "Cost
+rule for Part B"; [p13b4] VALIDATION RESULTS). Details, the rollback limit across `/10` and the replayed checks are
+in section 16. Written by `documentation-engineer` on 2026-11-18 under work order P13B-B10-DOCS (prose only, no
+sbt). No gate claim: the Part B human gate is open ([p13brv10] verdict and NEXT GATE).
+
 **Phase 11 status (P11-REPAIR-06, storage side; uncommitted working tree).** Phase 11 code review finding P11-R1-07
 (MINOR) showed that a Neptune bulk-load submit whose response is lost after Neptune accepted it was retried blindly, so
 the accepted load was never recorded or polled ([p11rv1]). storage-engineer's repair records every submit with an
@@ -154,6 +165,7 @@ round 14 findings 1 and 2 ([r14]), and again for test-engineer's step 2, the P7-
 13. Not done yet
 14. Reproduction
 15. Read-only checks replayed by `documentation-engineer`
+16. Live AWS adapters (Phase 13b Part B)
 
 ## 1. Evidence
 
@@ -473,7 +485,7 @@ N3 and README fields "Settings"):
 | Run lease | `leaseSeconds` default 900 (allowed 60 to 86400) | [s03] ASSUMPTIONS 8 |
 | Poll-versus-lease check | settings refused when `statusPollMillis + 5 x retry.maxTotalDelayMillis + 30 s >= leaseSeconds` | [s04] N3; see the round 12 finding 1 condition below |
 | Credential | IAM role (`iamRoleArn`); config key `neptune.loaderRoleArn` | `iamRoleArn` is recommended, access keys are deprecated ([limits]); [01e] |
-| Loader rule version | `storage-loader/9` (Phase 11, P11-REPAIR-22, finding P11-R3-01: the late-acceptance scan takes the load IDs of every attempt step of the run, RECONCILED ones included, as the run's own; no schema change; section 5.3.1); was `storage-loader/8` after P11-REPAIR-20 (continuation of finding P11-R2-01: every load listing checked against the open attempts of every folder, a final sweep after the pass's last submit, every late load polled, the attempt record's optional `checkedThrough`), `storage-loader/7` after P11-REPAIR-17 (P11-R2-01: late-acceptance check before each submit of a folder, superseded `SUBMIT_UNKNOWN` reconciled against its own folder), `storage-loader/6` after P11-REPAIR-06 (finding P11-R1-07: unknown-outcome Neptune submits recorded and reconciled before any retry, `SUBMIT_UNKNOWN`, `neptune-submit#<kind>#<nnn>`, `neptuneSubmitAttempts`), `storage-loader/5` after Phase 8 (P8-WO-01: embedding batches, renderer, embedding reuse, four new metadata keys), `storage-loader/4` after repair 05 and `storage-loader/3` after repair 04 | [p11s22] RULE VERSION; [p11s20] VERSION; [p11s17] VERSION; [p11s06] DESIGN; [model] lines 17 to 60 [were 17 to 54]; [p8s01] "Phase 7 behaviour changed" item 1; [s05] DESIGN; [s04] README fields "Load report" |
+| Loader rule version | `storage-loader/10` (Phase 13b, P13B-B4, finding P11-R4-01: a load ID that a submit returns directly while the folder has a NOT_ACCEPTED attempt is recorded in that attempt's optional `acceptedAfter` and is the run's own for every later scan; section 16.2; P13B-B4-REPAIR-01 kept `/10`, because no record shape changed); was `storage-loader/9` (Phase 11, P11-REPAIR-22, finding P11-R3-01: the late-acceptance scan takes the load IDs of every attempt step of the run, RECONCILED ones included, as the run's own; no schema change; section 5.3.1); was `storage-loader/8` after P11-REPAIR-20 (continuation of finding P11-R2-01: every load listing checked against the open attempts of every folder, a final sweep after the pass's last submit, every late load polled, the attempt record's optional `checkedThrough`), `storage-loader/7` after P11-REPAIR-17 (P11-R2-01: late-acceptance check before each submit of a folder, superseded `SUBMIT_UNKNOWN` reconciled against its own folder), `storage-loader/6` after P11-REPAIR-06 (finding P11-R1-07: unknown-outcome Neptune submits recorded and reconciled before any retry, `SUBMIT_UNKNOWN`, `neptune-submit#<kind>#<nnn>`, `neptuneSubmitAttempts`), `storage-loader/5` after Phase 8 (P8-WO-01: embedding batches, renderer, embedding reuse, four new metadata keys), `storage-loader/4` after repair 05 and `storage-loader/3` after repair 04 | [p13b4] FILES MODIFIED and ASSUMPTIONS 1; [p13b4r1] P13B-R4-04; [model] lines 59 to 67 (P13B-B10-DOCS); [p11s22] RULE VERSION; [p11s20] VERSION; [p11s17] VERSION; [p11s06] DESIGN; [model] lines 17 to 60 [were 17 to 54] (Phase 11); [p8s01] "Phase 7 behaviour changed" item 1; [s05] DESIGN; [s04] README fields "Load report" |
 
 The loader builds its settings from config-v1 (`LoadSettings.fromConfig(cfg, loaderId, clock)`). A missing
 `neptune.loaderRoleArn` is a CONFIGURATION refusal at that key, never a fallback; the role-ARN rule is core's,
@@ -1994,7 +2006,9 @@ Data destruction is always a human decision ([agents], Escalation rules).
 | Phase 11: observation test P11-15c (test-engineer) | **Closed by test-engineer's P11-REPAIR-08** (docs review P11-D1-03). History: on the P11-REPAIR-06 tree its lossy wrapper forwarded only `submit` and `status`, so the accepted ID could not be found and the run stayed PARTIAL (expected COMPLETED, obtained PARTIAL). Now `LossyBulkLoader(inner, listing)` forwards `listLoads` when `listing` is true; 15c asserts COMPLETED, two submits, one per folder, and no orphaned load, and the new 15c' (no listing) asserts PARTIAL with one submit and the `SUBMIT_UNKNOWN` step (section 5.3.1, residual risks). `P11FaultSpec` "0 failed, 0 ignored, 14 total" in P11-WO-05 | [p11s06] WHAT 15c PRINTS NOW, BLOCKED-ON OWNER 1; [p11g06] lines 324 and 419; [p11fault] lines 130 to 213; [p11wo05] line 1660; [p11drev1] P11-D1-03 |
 | Phase 11: re-review of P11-R1-07 and a bounded load test | Re-review of P11-R1-07 **done**: code review round 2, "CLOSED, residual R2-01" (docs review P11-D1-06). Re-review of P11-R2-01 at `storage-loader/8` **done**: code review round 3, "CLOSED, with residuals", with new findings P11-R3-01 and -02 (P11-REPAIR-DOCS-6). **Pending**: the `code-reviewer` re-review of P11-R3-01 and -02 at `storage-loader/9` (P11-REPAIR-22); no bounded load test (no live adapter, no approved environment, no AWS call) | [p11s06] NEXT GATE, BLOCKED-ON EVIDENCE; [p11rv2] closure table, row R1-07; [p11rv3] closure table, row R2-01; [p11s22] NEXT GATE |
 | Phase 11: late loads after the final listing and FAILED late loads (`storage-loader/8`; unchanged in `/9`) | Open. Windows (a) to (c) remain (section 5.3.1, "Late acceptance"); the real registration delay and the listing order need a Phase 12 live check. Whether a FAILED late load may let a run end COMPLETED is a design choice for the human | [p11s20] REMAINING WINDOW, ASSUMPTIONS 2, MANUAL ACTION REQUIRED, BLOCKED-ON EVIDENCE; [p11s22] RISKS 3 |
-| Phase 11: a load accepted directly mislabelled as a late load (`storage-loader/9`, P11-REPAIR-22 RISKS 2; added by P11-REPAIR-DOCS-6) | Open, MINOR, a human gate item: accept as residual, or a `SubmitAttemptRecord` schema change in a new work order. No wrong adoption by code reading (section 5.3.1, "Late acceptance", Risk 2) | [p11s22] RISKS 2, MANUAL ACTION REQUIRED; [p11probe22] line 10; [p11-status] P11-REPAIR-22 row |
+| Phase 11: a load accepted directly mislabelled as a late load (`storage-loader/9`, P11-REPAIR-22 RISKS 2; added by P11-REPAIR-DOCS-6) | **Fixed in Phase 13b by P13B-B4 (`storage-loader/10`)**, with the `SubmitAttemptRecord` schema change: the directly returned load ID is written into the open NOT_ACCEPTED attempts' `acceptedAfter`; P13B-B4-REPAIR-01 (review P13B-R4-04) closed the window in which that note write could fail, with `noteHeld()` before any listing is scanned (section 16.2). History: Open, MINOR, a human gate item: accept as residual, or a `SubmitAttemptRecord` schema change in a new work order. No wrong adoption by code reading (section 5.3.1, "Late acceptance", Risk 2) | [p13b4] ASSUMPTIONS 1 and COMMANDS RUN 1; [p13b4r1] P13B-R4-04; [p11s22] RISKS 2, MANUAL ACTION REQUIRED; [p11probe22] line 10; [p11-status] P11-REPAIR-22 row |
+| Phase 13b: rollback of the batch image across `storage-loader/10` (review P13B-R4-05) | Open, LOW, documented (section 16.3): a pre-`/10` loader cannot read a `/10` attempt record, so a rollback across `/10` blocks every loader run with open Neptune attempts, failing closed | [p13brv4] P13B-R4-05; [scriptsreadme] `rollback.sh`, "Loader rule across a rollback" |
+| Phase 13b: bounded load test against real AWS | Not run: Part B is $0 with no AWS call; the storage gate's bounded load test needs Phase 14 | [p13b4] NEXT GATE; [p13b4r1] VALIDATION RESULTS |
 
 ### 13.2 README Phase 7 gate items: final table of round 15
 
@@ -2461,6 +2475,188 @@ grep -c 'accepted late: found in the final load listing of the pass: load-0001; 
 (cd $Q/p11-repair-22 && shasum -a 256 -c SHA256SUMS 2>/dev/null | grep -c ': OK$')
 # 7
 ```
+
+**Phase 13b note (P13B-B10-DOCS, 2026-11-18).** The first expected line of the block above no longer holds:
+P13B-B4 raised the rule version to `storage-loader/10`, which is now at `LoadModel.scala` line 67, and
+`neptuneSubmitAttempts` moved to line 384. The Phase 11 block is kept as history; the current lines are replayed in
+section 16.5. The other lines of this block were not replayed in this pass.
+
+## 16. Live AWS adapters (Phase 13b Part B)
+
+Written by `documentation-engineer` on 2026-11-18 under work order P13B-B10-DOCS (prose only, no sbt). Sources:
+storage-engineer's reports P13B-B4 ([p13b4]), P13B-B4-REPAIR-01 ([p13b4r1]) and P13B-B4-REPAIR-02 ([p13b4r2]);
+code review rounds 4, 6 and 10 ([p13brv4]; [p13brv6]; [p13brv10]); the Part B run log ([p13bstatus]); the code
+lines replayed in section 16.5. Statements marked **(code reading)** were checked only by reading the code.
+
+**Nothing in this section has been called live.** Every adapter is tested offline against local stubs on 127.0.0.1;
+no test resolved a real AWS endpoint or used the default credentials chain ([p13b4] VALIDATION RESULTS). Part B
+spends $0 with no AWS, Anthropic or Voyage call; the first live call is a Phase 14 step under its own human approval
+record ([p13bstatus] "Cost rule for Part B"). No bounded load test was run ([p13b4] NEXT GATE).
+
+### 16.1 Ports and the live adapters
+
+`storageApi` gains two ports ([p13b4] FILES CREATED; check 16.5):
+
+- `SecretReader.read(secretId)` returns a `Redacted` value or a `SecretError`. A `Redacted` value prints without its
+  content through `toString`, interpolation, collections and the JSON writer; error texts carry only the service
+  error code, never the service message or the ID ([p13b4] VALIDATION RESULTS, "Secret hygiene").
+- `MessageQueue` has `send`, `receive`, `delete` and `changeVisibility`, with the SQS input rules checked before any
+  request. `send` on a standard queue is not idempotent: a Transient send may deliver the message twice, as the port
+  documents ([p13b4] RISKS).
+
+Their in-memory implementations (`InMemorySecretReader`, `InMemoryMessageQueue`) live in `storageApi` main sources
+under `org.scholarchain.storage.api.memory`, so other modules and the tests can use them without a build change; they
+must never be wired into a deployed composition ([p13b4] "Ports that stay fixture-only").
+
+Every storage port now has a live class in `org.scholarchain.storage.aws` ([p13b4] port table):
+
+| Port | Live class | SDK operations ([p13b4]) |
+|---|---|---|
+| `ObjectStore` | `S3ObjectStore` | PutObject (`If-None-Match: *`, `x-amz-checksum-sha256`), GetObject, HeadObject, ListObjectsV2 |
+| `KeyValueStore` | `DynamoKeyValueStore` | PutItem (conditional), GetItem, BatchGetItem, BatchWriteItem (puts only), Query; every read with `ConsistentRead=true` |
+| `VectorIndex` | `S3VectorsIndex` | GetIndex, PutVectors, GetVectors, QueryVectors (`nextToken` capped at 10 pages) |
+| `GraphQuery` | `NeptuneGraphQuery` | ExecuteOpenCypherQuery |
+| `GraphBulkLoader` | `NeptuneBulkLoader` | StartLoaderJob, GetLoaderJobStatus, ListLoaderJobs |
+| `MessageQueue` | `SqsMessageQueue` | SendMessage, ReceiveMessage, DeleteMessage, ChangeMessageVisibility |
+| `SecretReader` | `SecretsManagerReader` | GetSecretValue of `AWSCURRENT`, `SecretString` only (check 16.5) |
+
+How every client is built ([p13b4] "How every client is built"; [p13b4r1] P13B-R4-03; check 16.5):
+
+- **Sync clients over one HTTP client.** Every SDK client is a synchronous client on one shared
+  `UrlConnectionHttpClient` (connect timeout 5 s; socket timeout the larger of 30 s and `neptune.queryTimeoutMs` + 5
+  s), in `application.region`. The build's `httpClientFence` step checks that no other HTTP client is on the class
+  path ([p13b4] TEST RESULTS, "httpClientFence: passed"; [p13bstatus] P13B-B2 entry).
+- **SDK retries are off** (`AwsRetryStrategy.doNotRetry`). Callers retry idempotent calls with `load/Retry`; an SDK
+  retry could also let a timed-out `StartLoaderJob` start a second load. The factory spec shows exactly one request
+  per call, even on a 500 ([p13b4] VALIDATION RESULTS).
+- The SDK profile file is an empty in-memory file, so `~/.aws` is not read for client settings.
+- **Two ways to build.** `LiveClients.deployed(config)` refuses to build while MUnit is on the class path.
+  `LiveClients.stubbed(config, identity = StubIdentity.Default)` requires every storage endpoint override to be an
+  `http://127.0.0.1` or `http://localhost` URL and signs with a storage-owned `StubIdentity` (key ID pattern
+  `AKIDSTUB` plus 12 of `[A-Z0-9]`); no AWS SDK type appears in this public API, shown by a reflection test that
+  failed before the repair with 9 leaks ([p13b4r1] P13B-R4-03).
+- Error mapping: 404 is NotFound; a 400 validation or access error is Invalid; 429, throttling codes, 5xx and a
+  client-side failure are Transient (retryable) ([p13b4], the paragraph after the port table).
+
+**Canonical DynamoDB numbers and duplicate keys** ([p13b4r1] P13B-R4-06; [p13b4r2]):
+
+- `AttributeValue.canonicalNumber` (storageApi) trims leading and trailing zeroes, writes plain notation and returns
+  zero as "0"; text that is not a number, or is outside DynamoDB's 38 digits or the range 1E-130 to 9.99E+125, is
+  sent unchanged, so DynamoDB refuses it as before. `DynamoKeyValueStore` sends every N value in canonical form, in
+  items at any depth and in keys, and `ConditionalPut.put` compares `stored.canonical == item.canonical`. So a
+  retried put whose response was lost no longer reports ConditionFailed for a non-canonical number. On the wire,
+  "0002" is sent as "2", "1.50" as "1.5", "-0040.10" as "-40.1" and "0.0" as "0" ([p13b4r1]). DynamoDB's stored form
+  for exponent input and a leading "+" is assumed, not verified against the service ([p13b4r1] ASSUMPTIONS 4).
+- BatchGetItem and BatchWriteItem refuse keys that are equal in canonical form ("1" and "1.0") as duplicates, with
+  `StorageError.Invalid("duplicate keys in one BatchGetItem")` or `"BatchWriteItem"`, before any request is sent; both
+  tests failed before the change (1 request sent, expected 0) ([p13b4r2] COMMANDS RUN 2 and TEST RESULTS). No
+  configured table has an N key attribute today ([p13b4r2] ASSUMPTIONS 1).
+
+**The `curated/entity-resolution/` prefix.** `S3Layout.curatedEntityResolutionRun(storage, snapshot, runId)` is the
+folder `curated/entity-resolution/<snapshot>/<run>/`, and `S3Layout.curatedEntityResolution(storage, snapshot,
+runId, path)` one file in it, written create-only (`ObjectStore.putIfAbsent`) ([p13b4] FILES MODIFIED; [layout]
+lines 132 to 164). It is the output root of one entity-resolution run; its writer is the services
+`entity-resolution` batch family ([`entity-resolution.md`](entity-resolution.md) section 14).
+
+### 16.2 Loader rule `storage-loader/10` (P11-R4-01 fixed)
+
+- **What `/10` changed** ([p13b4] ASSUMPTIONS 1; [model] lines 59 to 67). When a submit returns a load ID directly
+  while the folder has NOT_ACCEPTED attempts that the check before that submit left open, that ID is written into
+  each of those attempt records, in the new optional field `SubmitAttemptRecord.acceptedAfter`. Every later scan then
+  treats the ID as the run's own: `SubmitAttemptRecord.ownLoadIds` is the attempt's load IDs plus `acceptedAfter`, and
+  the late-acceptance scan's known IDs include `ownLoadIds` ([p13b4] FILES MODIFIED). So after the Neptune step
+  moves on to another load (the direct load FAILED and the folder was resubmitted with RESUME), the scan never records
+  the direct load as a late load of that attempt. Older records read the field as `None`; no load-report field is
+  added.
+- **Fail-before** ([p13b4] COMMANDS RUN 1): with `noteAccepted` made a no-op, `DirectAcceptKnownSpec` failed with
+  "obtained RECONCILED, expected NOT_ACCEPTED" for `neptune-submit#nodes#001`, the P11-R4-01 failure itself; the
+  probe edit was reverted. Provenance line: `source=dblp-derived Phase 7 sample run
+  run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/10 output=in-memory fakes only
+  counters=passes=PARTIAL,COMPLETED submitsAccepted=3 listings=6` ([p13b4] VALIDATION RESULTS).
+- **The note-write window (review P13B-R4-04, P13B-B4-REPAIR-01).** A new `noteHeld()` runs first for each set,
+  before any listing is scanned: it takes the load ID the Neptune step holds and, when no attempt step of that kind
+  owns it, notes it in the `acceptedAfter` of every open NOT_ACCEPTED attempt of the same kind and set hash. A ledger
+  error or a lost lease fails the set before anything is submitted. The fault-injection test (5 refused note writes,
+  a FAILED load, a RESUME) failed before the repair with a RECONCILED misattribution and passes after it: passes
+  PARTIAL, PARTIAL, COMPLETED, nothing RECONCILED, 3 submits. The rule version stays `/10`, because no record shape
+  changed ([p13b4r1] P13B-R4-04 and TEST RESULTS).
+
+### 16.3 Rollback limit across `/10` (review P13B-R4-05)
+
+Every `/10` attempt record carries `"acceptedAfter": null`, because the core pickler writes defaults and refuses
+unknown keys. A loader from before `/10` cannot parse such a record: `LateWatch.open` then reports that the run
+"holds no attempt record" and stops every submit of that run ([p13brv4] P13B-R4-05). So a rollback of the batch
+image to a SHA from before `storage-loader/10` blocks every loader run that has open Neptune attempt records. This
+**fails closed**: the loader stops instead of submitting. Those runs continue only after the batch image is rolled
+forward. Do such a rollback only when no loader run is open; `rollback.sh` does not check this, and the human checks
+it before writing the rollback approval record ([scriptsreadme] `rollback.sh`, "Loader rule across a rollback").
+Reading old (`/9`) records under `/10` works and is tested (`DirectAcceptKnownSpec.scala` lines 95 to 103, [p13brv4]
+P13B-R4-05).
+
+### 16.4 Tests and gate evidence
+
+- Module totals: storageApi went from 47 to 63 tests (P13B-B4), 69 (P13B-B4-REPAIR-01); storage from 209 to 309,
+  321 and 323 (P13B-B4-REPAIR-02) ([p13b4] TEST RESULTS; [p13b4r1] TEST RESULTS; [p13b4r2] TEST RESULTS).
+- The latest saved storage gate log: `sbt -batch check` in P13B-B4-REPAIR-02, "Passed: Total 69, Failed 0" (line
+  3008), "Passed: Total 323, Failed 0" (line 3013), `[success] Total time: 1421 s (0:23:41.0), completed Nov 18,
+  2026, 12:22:30 PM` (line 3016), "Recorded passing gate" (line 3030) ([p13bv4r2]; check 16.5). It is not the Part B
+  check of record: that runs on the final combined tree (B10) ([p13brv10] Conditions).
+- IAM actions each adapter needs are listed in [p13b4] "IAM actions each adapter needs"; the comparison against the
+  Terraform roles is infra-engineer's ([p13bstatus] P13B-B7-FOLLOW-01 entry; `infra/terraform/README.md`).
+- Open for Phase 14 live checks: whether Neptune lists loads most recent first, and the exact error codes Neptune and
+  S3 Vectors return ([p13b4] RISKS; ASSUMPTIONS 6). Over plain HTTP the S3 SDK signs the payload in aws-chunked
+  framing, which the stub decodes; deployed HTTPS behaviour is not exercised offline ([p13b4] RISKS).
+
+### 16.5 Read-only checks replayed by `documentation-engineer`
+
+Replayed on 2026-11-18 against the uncommitted working tree, one plain command each; every command exited 0 and
+printed the lines shown. The host rules of this pass allowed no `cd`, so each command was run with the absolute form
+of the repository-relative path shown; the two-file grep therefore printed absolute file names, shown here relative
+to the repository root. Nothing else differed.
+
+```bash
+grep -n "LoaderRuleVersion: String\|neptuneSubmitAttempts: Vector" modules/storage/src/main/scala/org/scholarchain/storage/load/LoadModel.scala
+# 67:val LoaderRuleVersion: String = "storage-loader/10"
+# 384:    neptuneSubmitAttempts: Vector[NeptuneSubmitAttempt] = Vector.empty
+grep -n "acceptedAfter: Option\|def ownLoadIds" modules/storage/src/main/scala/org/scholarchain/storage/load/NeptuneSubmit.scala
+# 88:    acceptedAfter: Option[Vector[String]] = None
+# 92:  def ownLoadIds: Vector[String] = attempt.loadIds ++ acceptedAfter.toVector.flatten
+grep -n "def noteHeld\|def noteAccepted\|def noteIn" modules/storage/src/main/scala/org/scholarchain/storage/load/RunLoader.scala
+# 1295:    def noteAccepted(): Either[String, Unit] = {
+# 1306:    def noteIn(a: OpenAttempt, id: String): Either[String, Unit] = {
+# 1339:    def noteHeld(): Either[String, Unit] =
+grep -n "doNotRetry()\|val ConnectTimeout\|def deployed(\|def stubbed(" modules/storage/src/main/scala/org/scholarchain/storage/aws/LiveClients.scala
+# 105:  val ConnectTimeout: Duration = Duration.ofSeconds(5)
+# 117:  def deployed(config: ScholarChainConfig): Either[StorageError, LiveClients] =
+# 123:  def stubbed(
+# 231:      .retryStrategy(AwsRetryStrategy.doNotRetry())
+grep -n "def canonicalKey\|def hasDuplicateKeys" modules/storage/src/main/scala/org/scholarchain/storage/aws/DynamoKeyValueStore.scala
+# 96:  private def canonicalKey(k: ItemKey): ItemKey =
+# 102:  private def hasDuplicateKeys(ks: Vector[ItemKey]): Boolean =
+grep -n "def curatedEntityResolution" modules/storage-api/src/main/scala/org/scholarchain/storage/api/schema/S3Layout.scala
+# 138:  def curatedEntityResolutionRun(
+# 151:  def curatedEntityResolution(
+grep -n "^trait SecretReader\|^trait MessageQueue" modules/storage-api/src/main/scala/org/scholarchain/storage/api/SecretReader.scala modules/storage-api/src/main/scala/org/scholarchain/storage/api/MessageQueue.scala
+# modules/storage-api/src/main/scala/org/scholarchain/storage/api/SecretReader.scala:98:trait SecretReader {
+# modules/storage-api/src/main/scala/org/scholarchain/storage/api/MessageQueue.scala:53:trait MessageQueue {
+grep -n "AWSCURRENT" modules/storage/src/main/scala/org/scholarchain/storage/aws/SecretsManagerReader.scala
+# 19:  * SDK operation: `GetSecretValue` of the `AWSCURRENT` version (no version stage or ID is sent).
+grep -n -E "Passed: Total 69,|Passed: Total 323|Total time: 1421|Recorded passing gate" docs/agent-runs/phase-13b/part-b/verification/p13b-b4-repair-02-sbt-check.txt
+# 3008:[info] Passed: Total 69, Failed 0, Errors 0, Passed 69
+# 3013:[info] Passed: Total 323, Failed 0, Errors 0, Passed 323
+# 3016:[success] Total time: 1421 s (0:23:41.0), completed Nov 18, 2026, 12:22:30 PM
+# 3030:[info] Recorded passing gate: /Users/ktran/Downloads/cs441/ScholarChain/.claude/.last-test-run
+```
+
+[p13b4]: agent-runs/phase-13b/agent-reports/p13b-b4-storage-engineer-report.md
+[p13b4r1]: agent-runs/phase-13b/agent-reports/p13b-b4-repair-01-storage-engineer-report.md
+[p13b4r2]: agent-runs/phase-13b/agent-reports/p13b-b4-repair-02-storage-engineer-report.md
+[p13bv4r2]: agent-runs/phase-13b/part-b/verification/p13b-b4-repair-02-sbt-check.txt
+[p13bstatus]: agent-runs/phase-13b/part-b/run-status.md
+[p13brv4]: agent-runs/phase-13b/reviews/part-b-round-04-b4-b7r-b1r-code-reviewer.md
+[p13brv6]: agent-runs/phase-13b/reviews/part-b-round-06-repairs-code-reviewer.md
+[p13brv10]: agent-runs/phase-13b/reviews/part-b-round-10-repairs-code-reviewer.md
+[scriptsreadme]: ../scripts/README.md
 
 [p11-status]: agent-runs/phase-11/run-status.md
 [p11rv1]: agent-runs/phase-11/reviews/round-01-p11-wo-03-code-reviewer.md

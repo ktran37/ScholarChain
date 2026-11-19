@@ -1,0 +1,25 @@
+P13B-B6-REPAIR-03 fail-before (job unchanged; new test added). Transcribed verbatim from the sbt console output (host rules forbid redirects).
+Command: sbt -batch "services/testOnly org.scholarchain.services.ErBatchJobSpec"   exit 1
+
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run org.scholarchain.services.ErBatchJobSpec started
+==> X org.scholarchain.services.ErBatchJobSpec.R11-01: a call starts only when one call's derived timeout plus ReserveMs is left (simulated clock, boundary) 0.013s munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/ErBatchJobSpec.scala:1080
+1079:    val (shortCalls, short) = runWithLeft(needMs - 1L)
+1080:    assertEquals(shortCalls, 0, "callTimeoutMs + ReserveMs - 1 left: no call is started")
+1081:    assertEquals(c(short, "adjudicationModelCallsStarted"), 0.0)
+callTimeoutMs + ReserveMs - 1 left: no call is started
+=> Obtained
+3
+=> Diff (- expected, + obtained)
+-0
++3
+    at munit.FunSuite.assertEquals(FunSuite.scala:12)
+    at org.scholarchain.services.ErBatchJobSpec.$init$$$anonfun$17(ErBatchJobSpec.scala:1080)
+org.scholarchain.services.ErBatchJobSpec: finished 14.681s
+Test run org.scholarchain.services.ErBatchJobSpec finished: 1 failed, 0 ignored, 17 total 14.684s
+[error] Failed: Total 17, Failed 1, Errors 0, Passed 16
+[error] Failed tests:
+[error] 	org.scholarchain.services.ErBatchJobSpec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 19 s, completed Nov 18, 2026, 2:58:22 PM

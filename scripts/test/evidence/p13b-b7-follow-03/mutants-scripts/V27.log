@@ -1,0 +1,43 @@
+ok - dry run: prints the execution input, the task definition and the command-sha256 a record quotes; no AWS call
+ok - P13B-B7: command = [<family>, <args>...] for loader and entity-resolution; command-sha256 covers the family; the entity-resolution dry run says it exits 6 today
+ok - loader without arguments: refused (--args-json for loader: --snapshot is required)
+ok - loader without --run-id: refused (--args-json for loader: --run-id is required)
+ok - entity-resolution without --snapshot: refused (--args-json for entity-resolution: --snapshot is required)
+ok - an odd number of arguments: refused (--args-json for loader: the arguments must be --name value pairs)
+ok - a repeated name: refused (--args-json for loader: --snapshot is given more than once)
+ok - an unknown name: refused (--args-json for loader: argument 5 is not an allowed name for this family)
+ok - the entity-resolution bound on the loader: refused (--args-json for loader: argument 5 is not an allowed name)
+ok - the loader bound on entity-resolution: refused (--args-json for entity-resolution: argument 5 is not an allowed name)
+ok - an embedding argument on the loader: refused (--args-json for loader: argument 5 is not an allowed name)
+ok - a --name=value form: refused (--args-json for loader: argument 1 is not an allowed name)
+ok - a JVM option as a name: refused (--args-json for loader: argument 1 is not an allowed name)
+ok - a flag as the value: refused (--args-json for loader: --snapshot must match ^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$)
+ok - a path in the snapshot: refused (--args-json for loader: --snapshot must match)
+ok - an identifier starting with a dot: refused (--args-json for loader: --run-id must match)
+ok - a 129-character identifier: refused (--args-json for loader: --snapshot must match)
+ok - a space in an identifier: refused (--args-json for entity-resolution: --snapshot must match)
+ok - --max-vectors 0: refused (--args-json for loader: --max-vectors must be an integer within 1..100000)
+ok - --max-vectors 100001: refused (--args-json for loader: --max-vectors must be an integer within 1..100000)
+ok - --max-vectors with a leading zero: refused (--args-json for loader: --max-vectors must be an integer within 1..100000)
+ok - --max-vectors with a sign: refused (--args-json for loader: --max-vectors must be an integer within 1..100000)
+ok - --max-vectors in exponent form: refused (--args-json for loader: --max-vectors must be an integer within 1..100000)
+ok - --max-vectors with ten digits: refused (--args-json for loader: --max-vectors must be an integer within 1..100000)
+ok - --max-seconds 86401: refused (--args-json for loader: --max-seconds must be an integer within 1..86400)
+ok - --max-pairs 10001: refused (--args-json for entity-resolution: --max-pairs must be an integer within 1..10000)
+ok - --max-pairs 0: refused (--args-json for entity-resolution: --max-pairs must be an integer within 1..10000)
+ok - --max-seconds 0 on entity-resolution: refused (--args-json for entity-resolution: --max-seconds must be an integer within 1..86400)
+ok - embedding as a one-off task: refused (the embedding family runs only as the embedding-worker service)
+ok - embedding without arguments: refused (the embedding family runs only as the embedding-worker service)
+ok - P13B-B7-FOLLOW-02: loader and entity-resolution take exactly their BatchMain arguments (pairs, each once, identifiers, integer bounds); embedding is refused; every refusal is before any AWS call and names no value
+FAIL: expected 'command          : ["entity-resolution","--snapshot","s","--run-id","r","--max-seconds","60"] (BatchMain family entity-resolution, then its arguments)' in margin.out: ::step:: check inputs
+::ok:: family entity-resolution; task definition scholarchain-course-entity-resolution:3; bound 3 min (server-side, at most 120 min)
+batch-task execution:
+  state machine    : scholarchain-course-batch-task
+  task definition  : scholarchain-course-entity-resolution:3 (image, roles, CPU, memory and network from Terraform; not overridden)
+  command          : ["entity-resolution","--snapshot","s","--run-id","r","--max-seconds","1680"] (BatchMain family entity-resolution, then its arguments)
+  input            : {"family":"entity-resolution","taskDefinition":"arn:aws:ecs:us-east-1:111122223333:task-definition/scholarchain-course-entity-resolution:3","command":["entity-resolution","--snapshot","s","--run-id","r","--max-seconds","1680"],"maxSeconds":180}
+  BatchMain bound  : --max-seconds 1680 s (appended: maxSeconds 180 - 120 s stop margin)
+  record lines     : task-definition: scholarchain-course-entity-resolution:3
+                     command-sha256: 60ed24f3da31becf855472718dc1293ebefad193b080f50df8d78e35bc55868c
+::note:: entity-resolution: BatchMain exits 6 (REFUSED, the held-out firewall is not available yet; P13B-B6) before any client is built, so an execution today ends FAILED
+DRY RUN: nothing was started (no AWS call). Pass --approval-record and --execute to run it.

@@ -32,7 +32,12 @@
 #      target-sha, estimated-cost-usd <= max-cost-usd (each key exactly once); with --execute,
 #      refuses Terraform running as ScholarChainReadOnly or the deployment role before any AWS
 #      or Terraform call (P12-R3-09);
-#   2. read-only: the target image <services repository>:<target-sha> must exist in ECR;
+#   2. read-only: the target image <services repository>:<target-sha> must exist in ECR; so must
+#      <batch repository>:<target-sha> (P13B-R3-01: the rollback plan points the three batch task
+#      definitions and the embedding worker at it, and no batch tag was pushed for a commit before
+#      P13B-B7). A missing batch tag is refused unless the record says
+#      `allow-missing-batch-image: yes`; any other lookup error (access denied, timeout) is refused
+#      in every case;
 #   3. no-drift check (P12-R5-01): terraform plan at the deployed image_tag (same tfvars and
 #      --var-file); refuses unless it has no resource change, where an entry that would import a
 #      resource (change.importing set, even with action no-op) counts as a change (P12-R6-05;
@@ -49,7 +54,8 @@
 #   5. --execute: terraform apply of that plan file; waits for services-stable; verifies the
 #      service runs the target SHA; runs the smoke test; writes rollback.json (environment, target
 #      SHA, the previously deployed image tag previousImageTag, the HEAD commit whose
-#      configuration was applied headSha (P12-R6-04), task definition, image digest, record path).
+#      configuration was applied headSha (P12-R6-04), task definition, image digest, the batch
+#      image's status and digest batchImage / batchImageDigest (P13B-R3-01), record path).
 #
 # Credentials (human decision P12-R2-01, option b; README "Deployment role"): terraform init,
 # plan, show, apply and output run under the human's own credentials (the caller's environment);
@@ -68,6 +74,11 @@
 #   target-sha: <40-hex>
 #   estimated-cost-usd: <n>
 #   max-cost-usd: <n>
+# Optional key (at most once; absent means no; P13B-R3-01):
+#   allow-missing-batch-image: yes | no
+#     yes: the human accepts that <batch repository>:<target-sha> is not in ECR. The rollback then
+#     goes ahead and the batch tasks and the embedding worker point at a missing image: a batch run
+#     and any worker that starts (or runs during the rollback) fail to pull it until a later deploy.
 set -euo pipefail
 
 # shellcheck source=scripts/lib/common.sh
@@ -85,6 +96,21 @@ readonly ROLLBACK_TASK_DEFINITIONS=(
 )
 readonly ROLLBACK_SERVICES=('module.runtime.aws_ecs_service.services' 'module.embedding_worker.aws_ecs_service.worker')
 readonly ROLLBACK_STATE_MACHINE='module.batch_runner.aws_sfn_state_machine.batch'
+
+# record_flag <file> <key>: an optional yes/no record key. Prints "yes" or "no" (absent: "no");
+# dies when the key is repeated or has another value.
+record_flag() {
+  local n v
+  n="$(grep -cE "^$2:" "$1" || true)"
+  case "$n" in
+    0) echo no; return 0 ;;
+    1) ;;
+    *) die "approval record must contain at most one '$2:' line (found ${n})" ;;
+  esac
+  v="$(record_value "$1" "$2")"
+  [[ "$v" == yes || "$v" == no ]] || die "approval record '$2:' must be yes or no (got '${v}')"
+  echo "$v"
+}
 
 ENVIRONMENT=""
 TARGET=""
@@ -136,7 +162,8 @@ EST="$(record_value "$SC_RECORD_CANON" estimated-cost-usd)"
 MAX="$(record_value "$SC_RECORD_CANON" max-cost-usd)"
 [[ "$EST" =~ ^[0-9]+(\.[0-9]{1,2})?$ && "$MAX" =~ ^[0-9]+(\.[0-9]{1,2})?$ ]] || die "cost values must be numeric"
 awk -v a="$EST" -v b="$MAX" 'BEGIN { exit !(a + 0 <= b + 0) }' || die "estimated-cost-usd exceeds max-cost-usd"
-ok "approval record ${SC_RECORD_CANON}"
+ALLOW_MISSING_BATCH="$(record_flag "$SC_RECORD_CANON" allow-missing-batch-image)"
+ok "approval record ${SC_RECORD_CANON} (allow-missing-batch-image: ${ALLOW_MISSING_BATCH})"
 
 if ((EXECUTE == 1)); then
   # P12-R3-09: the plan made below is applied in this run, so its identity must be able to apply.
@@ -157,6 +184,28 @@ REPO_NAME="${REPO_URL#*/}"
 DIGEST="$(awsd ecr describe-images --repository-name "$REPO_NAME" --image-ids "imageTag=${TARGET}" --query 'imageDetails[0].imageDigest' --output text 2>/dev/null)" ||
   die "image ${REPO_NAME}:${TARGET} not found in ECR (only the 5 most recent images are kept; item 27)"
 ok "target image ${REPO_NAME}:${TARGET} ${DIGEST}"
+
+# P13B-R3-01: the rollback plan also points the batch task definitions and the embedding worker at
+# <batch repository>:<target>. Only ImageNotFoundException counts as missing; the AWS CLI's error
+# text stays in the report directory (it can name the caller's ARN) and only its code is printed.
+step "check that the target batch image exists (read-only)"
+BATCH_URL="$(tf_output "$ROOT" ecr_repository_urls | jq -r '.batch // empty')"
+[[ -n "$BATCH_URL" ]] || die "the ecr_repository_urls output has no batch repository"
+BATCH_REPO_NAME="${BATCH_URL#*/}"
+BATCH_ERR="${REPORT_DIR}/batch-image-lookup.err"
+if BATCH_DIGEST="$(awsd ecr describe-images --repository-name "$BATCH_REPO_NAME" --image-ids "imageTag=${TARGET}" --query 'imageDetails[0].imageDigest' --output text 2>"$BATCH_ERR")"; then
+  BATCH_IMAGE_STATUS="present"
+  ok "target batch image ${BATCH_REPO_NAME}:${TARGET} ${BATCH_DIGEST}"
+elif grep -q 'ImageNotFoundException' "$BATCH_ERR"; then
+  BATCH_DIGEST=""
+  [[ "$ALLOW_MISSING_BATCH" == yes ]] ||
+    die "batch image ${BATCH_REPO_NAME}:${TARGET} not found in ECR: the rollback would point the batch task definitions and the embedding worker at a missing image (no batch tag exists for a commit before P13B-B7; only the 5 most recent images are kept). Refusing; the human may accept it with 'allow-missing-batch-image: yes' in the approval record"
+  BATCH_IMAGE_STATUS="missing-allowed"
+  note "batch image ${BATCH_REPO_NAME}:${TARGET} not found in ECR; going ahead because the record says allow-missing-batch-image: yes. Batch runs and any embedding worker that starts will fail to pull their image until a deploy pushes it"
+else
+  code="$(sed -nE 's/.*An error occurred \(([A-Za-z]+)\).*/\1/p' "$BATCH_ERR" | head -n 1)"
+  die "cannot look up batch image ${BATCH_REPO_NAME}:${TARGET} (${code:-no error code}; full text in ${BATCH_ERR}); refusing whatever the record says"
+fi
 
 # rollback_plan <image tag> <plan file> <log>: the plan this script makes, at one image tag.
 rollback_plan() {
@@ -225,7 +274,7 @@ unexpected="$(jq -r \
 ok "rollback plan only replaces the image task definitions, updates the two services and the batch-task state machine's definition"
 
 if ((EXECUTE == 0)); then
-  echo "DRY RUN: nothing applied. --execute applies ${PLAN_FILE} and verifies revision ${TARGET}."
+  echo "DRY RUN: nothing applied. --execute applies ${PLAN_FILE} and verifies revision ${TARGET} (batch image: ${BATCH_IMAGE_STATUS})."
   exit 0
 fi
 
@@ -257,8 +306,10 @@ fi
 # the record keeps both: headSha (whose configuration was applied) and previousImageTag (the
 # image tag deployed before this rollback).
 jq -n --arg env "$ENVIRONMENT" --arg sha "$TARGET" --arg head "$HEAD" --arg prev "$DEPLOYED_TAG" --arg td "$TASK_DEF" \
-  --arg digest "$DIGEST" --arg record "${SC_RECORD_CANON#"${SC_REPO_ROOT}/"}" --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+  --arg digest "$DIGEST" --arg bstatus "$BATCH_IMAGE_STATUS" --arg bdigest "$BATCH_DIGEST" \
+  --arg record "${SC_RECORD_CANON#"${SC_REPO_ROOT}/"}" --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
   '{environment:$env, rolledBackTo:$sha, previousImageTag:$prev, headSha:$head, taskDefinition:$td, imageDigest:$digest,
+    batchImage:$bstatus, batchImageDigest:(if $bdigest == "" then null else $bdigest end),
     approvalRecord:$record, finishedAt:$at}' \
   >"${REPORT_DIR}/rollback.json"
 ok "rollback record ${REPORT_DIR}/rollback.json"

@@ -1,0 +1,11 @@
+# Work order P13B-B9 round 5: review of P13B-B5 (code-reviewer)
+
+Issued by: the orchestrator, 2026-11-18. Phase 13b Part B. Read-only; you write nothing.
+
+Scope (uncommitted working tree): `modules/rag/**` and `prompts/**` changes from P13B-B5. Work order `work-orders/P13B-B5-rag-engineer.md` (items 1-9); report `agent-reports/p13b-b5-rag-engineer-report.md`; check log `part-b/verification/p13b-b5-sbt-check.txt`. Also read `docs/agent-runs/phase-13b/human-gate-professor-approval-2026-11-17.md` condition 3 (firewall) and condition 5 (models), and the round 2 findings R2-05 and R2-07 (`reviews/part-b-round-02-b3-code-reviewer.md`).
+
+Check at least: the Anthropic request contract as stated in the work order (headers, no sampling fields, no prefill, last turn user, text past thinking blocks, every stop reason, retryable vs not, `retry-after` bound); the key never in logs, errors, `toString`; Voyage dimension, ordering, batching, refusal of unsupported dimensions; Bedrock on the sync client with SDK retries off; no test can reach a live endpoint (Stub/Deployed guards); rag still depends only on `core` and `storageApi` and does not import storage's `LiveClients` (it does name `AwsCredentialsProvider` in `ClientAccess.Stub`: same question as R4-03); the embedding worker's idempotency, delete-only-on-success, conflict handling; the log record shape against the Phase 12 dashboard query; the price table (source, date, the `cacheCreation` 1.0x assumption) and the null cost for Voyage and Bedrock against the $25 cost ledger; `RagVersions.clientSchemas` kept out of `RagVersions.schemas` (run IDs unchanged) and whether that hides a provenance change; the adjudication prompt is written from synthetic examples only and nothing in rag reads the split manifest or labels (condition 3); retries multiplying with `StructuredCall` attempts (up to 9 HTTP requests per call) and its cost; `maxOutputTokens` default 1024 versus synthesis needs.
+
+Bash: only your allowlisted read-only commands, one plain command per call; do not run sbt (storage-engineer's sbt is running). Never run a Bash command containing "secret", "credentials" or ".key"; use Read for such files.
+
+Report: verdict; findings `P13B-R5-NN` with severity, file:line, owner, fix; report contract (STATUS ... NEXT GATE).

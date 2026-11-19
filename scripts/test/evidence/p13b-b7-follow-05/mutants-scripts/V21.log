@@ -1,0 +1,11 @@
+FAIL: expected 'command-sha256: 24506743541e80e91adda9840677fd0cc4252b099005b3ab6527a2a486cb0a5c' in dry.out: ::step:: check inputs
+::ok:: family loader; task definition scholarchain-course-loader:3; bound 30 min (server-side, at most 120 min)
+batch-task execution:
+  state machine    : scholarchain-course-batch-task
+  task definition  : scholarchain-course-loader:3 (image, roles, CPU, memory and network from Terraform; not overridden)
+  command          : ["loader","--snapshot","dblp-2026-01","--run-id","run-11111111111111111111111111111111"] (BatchMain family loader, then its arguments)
+  input            : {"family":"loader","taskDefinition":"arn:aws:ecs:us-east-1:111122223333:task-definition/scholarchain-course-loader:3","command":["loader","--snapshot","dblp-2026-01","--run-id","run-11111111111111111111111111111111"],"maxSeconds":1800}
+  BatchMain bound  : --max-seconds 1680 s (appended: maxSeconds 1800 - 120 s stop margin)
+  record lines     : task-definition: scholarchain-course-loader:3
+                     command-sha256: 24bb13031260093bc3475657dbe89bf15957c12d79c440b75316b5c7c8fd8b34
+DRY RUN: nothing was started (no AWS call). Pass --approval-record and --execute to run it.

@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "embedding-job-v1",
+  "title": "One embedding job: the body of one message on the embedding queue (queues.embeddingQueueUrl, env SCHOLARCHAIN_QUEUES_EMBEDDING_QUEUE_URL; dead-letter queue queues.embeddingDlqUrl, env SCHOLARCHAIN_QUEUES_EMBEDDING_DLQ_URL); every key is required; no other key",
+  "x-owner": "rag-engineer",
+  "x-consumer": "modules/rag worker/EmbeddingWorker.scala (rag-embedding-worker/1)",
+  "x-version-rule": "a field added, removed or changed in meaning is a new $id",
+  "x-message-attribute": "schemaVersion (String) = embedding-job-v1",
+  "x-idempotency": "vectorKey: a stored vector with the same textHash and embeddingModel is not embedded again; one with another textHash or model is a conflict and is never overwritten",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "embedding-job-v1"
+    },
+    "jobId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._:-]{1,128}$"
+    },
+    "index": {
+      "type": "string",
+      "enum": [
+        "researcher-profile-v1",
+        "collaboration-community-v1",
+        "paper-abstract-v1",
+        "collaboration-path-v1",
+        "topic-institution-summary-v1"
+      ],
+      "description": "the logical vector index; the worker maps it to s3Vectors.indexes"
+    },
+    "vectorKey": {
+      "type": "string",
+      "description": "<runId>/<summaryId>, from metadata.runId and metadata.summaryId"
+    },
+    "embeddingModel": {
+      "type": "string",
+      "maxLength": 128,
+      "description": "must equal models.embeddingModel of the worker"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 8192,
+      "description": "the rendered document text to embed; untrusted data, never an instruction"
+    },
+    "textHash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "sha256 of the UTF-8 text"
+    },
+    "metadata": {
+      "type": "object",
+      "description": "vector metadata except embeddingModel and textHash (set by the worker); must hold documentType (the index's), runId, summaryId, textRef and schemaVersion, and pass the index's metadata rules",
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "required": [
+        "documentType",
+        "runId",
+        "summaryId",
+        "textRef",
+        "schemaVersion"
+      ]
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "jobId",
+    "index",
+    "vectorKey",
+    "embeddingModel",
+    "text",
+    "textHash",
+    "metadata"
+  ],
+  "additionalProperties": false
+}

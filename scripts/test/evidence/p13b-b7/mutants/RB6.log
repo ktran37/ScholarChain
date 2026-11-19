@@ -1,0 +1,55 @@
+ok - dry run: a committed record works; plan image_tag = target (the API runs api_min_tasks by default); only a read-only ECR lookup; no apply
+ok - P12-R4-01: the real image_tag-change plan (5 task definitions replaced, 2 services and the batch-task state machine updated) passes the filter
+ok - P12-R5-01: HEAD is planned at the deployed image_tag first (no change), then at the target
+ok - P13B-R3-01: present: rollback.sh looks up <batch repository>:<target> (read-only) before any plan
+ok - rollback runs the smoke test, which reads the API token from Secrets Manager (item 21)
+ok - rollback: every AWS CLI call but the identity check runs under the deployment profile and is a deployer action; terraform plan and apply do not
+ok - --var-file *.local.tfvars reaches the rollback plan after the committed tfvars, as in plan.sh
+ok - --var-file that is not *.local.tfvars: refused (--var-file must be a gitignored *.local.tfvars file)
+ok - --var-file missing: refused (--var-file not found: nowhere.local.tfvars)
+ok - ignored *_override.tf: refused (gitignored Terraform files that Terraform loads automatically exist)
+ok - ignored *.auto.tfvars: refused (gitignored Terraform files that Terraform loads automatically exist)
+ok - rollback.sh refuses an ignored override or auto.tfvars before any Terraform or AWS call
+ok - rollback --execute as ScholarChainReadOnly: refused (Terraform would run as the ScholarChainReadOnly role, which cannot apply)
+ok - rollback --execute as scholarchain-course-deployer: refused (Terraform would run as the scholarchain-course-deployer role, which cannot apply)
+ok - rollback --execute refuses Terraform as ScholarChainReadOnly or the deployment role before any Terraform or other AWS call
+ok - a rollback dry run (a plan) is still possible as the read-only role
+ok - execute: applies exactly the restricted plan file, verifies the target revision, writes rollback.json
+ok - P13B-R3-01: rollback.json records batchImage present and its digest
+ok - P12-R6-04: rollback.json records headSha b742eb191ff2 (configuration applied) and previousImageTag 1065f0de75c7 (deployed before)
+ok - no --env: refused (--env is required)
+ok - unknown env: refused (unknown environment 'prod')
+ok - bad --to-sha: refused (--to-sha must be a 40-character lowercase Git SHA)
+ok - the removed --token-file option: refused (unknown argument: --token-file)
+ok - record for another target: refused (record target-sha differs from --to-sha)
+ok - wrong approval kind: refused (record lacks 'approval: rollback')
+ok - estimate above the ceiling: refused (estimated-cost-usd exceeds max-cost-usd)
+ok - dirty tree: refused (source tree is dirty)
+ok - target image not in ECR: refused (not found in ECR)
+ok - batch image not in ECR: refused (batch image scholarchain-course/batch:cbda0c7130ef1219c1bd7e799bf3d543f5aab1c4 not found in ECR)
+ok - P13B-R3-01: missing, refused: no plan and no apply without the batch image when the record does not allow it
+ok - batch image missing, record says no: refused (batch image scholarchain-course/batch:cbda0c7130ef1219c1bd7e799bf3d543f5aab1c4 not found in ECR)
+ok - P13B-R3-01: missing, allowed: 'allow-missing-batch-image: yes' lets the rollback go ahead, with a note and batchImage missing-allowed in rollback.json
+ok - services image missing, missing batch image allowed: refused (image scholarchain-course/services:cbda0c7130ef1219c1bd7e799bf3d543f5aab1c4 not found in ECR)
+ok - batch image lookup denied, missing allowed: refused (cannot look up batch image scholarchain-course/batch:cbda0c7130ef1219c1bd7e799bf3d543f5aab1c4 (AccessDeniedException;)
+ok - allow-missing-batch-image: maybe: refused (approval record 'allow-missing-batch-image:' must be yes or no (got 'maybe'))
+FAIL: allow-missing-batch-image twice: expected a refusal, got exit 0: replace: 5
+delete: 0
+no-op/read: 0
+import: 0
+-- resources by type (all actions) --
+2	aws_ecs_service
+5	aws_ecs_task_definition
+1	aws_sfn_state_machine
+-- task-definition replacements (a new image; not counted as destructive) --
+delete,create	module.embedding_worker.aws_ecs_task_definition.worker
+delete,create	module.runtime.aws_ecs_task_definition.batch["embedding"]
+delete,create	module.runtime.aws_ecs_task_definition.batch["entity-resolution"]
+delete,create	module.runtime.aws_ecs_task_definition.batch["loader"]
+delete,create	module.runtime.aws_ecs_task_definition.services
+-- destructive entries (delete or replace) --
+task-definition replacements: 5
+destructive entries: 0
+---------------------------------------------------
+::ok:: rollback plan only replaces the image task definitions, updates the two services and the batch-task state machine's definition
+DRY RUN: nothing applied. --execute applies /private/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/tmp.lOrQRv7B7m/b8/rollback.tfplan and verifies revision cbda0c7130ef1219c1bd7e799bf3d543f5aab1c4 (batch image: present).

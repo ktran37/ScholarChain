@@ -117,7 +117,7 @@ class NeptuneLateSweepSpec extends FunSuite {
     )
     assertEquals(summary(r), expected)
     assertEquals(storedReports(f).map(summary), Vector(expected))
-    assertEquals(r.ruleVersion, "storage-loader/9")
+    assertEquals(r.ruleVersion, "storage-loader/10")
   }
 
   test(

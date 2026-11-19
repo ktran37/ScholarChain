@@ -184,7 +184,35 @@ object ConfigSchema {
     dynamoDbTable("pathEvidence"),
     dynamoDbTable("edgeSupport"),
     dynamoDbTable("affiliationEdges"),
-    dynamoDbTable("workTopicLinks")
+    dynamoDbTable("workTopicLinks"),
+    // P13B-B3: live-client configuration, added in place to config-v1. Every field is optional;
+    // the typed defaults are on the case classes (ConfigModel.scala).
+    field("secrets.anthropicApiKeySecretId", Text, required = false),
+    field("secrets.voyageApiKeySecretId", Text, required = false),
+    field("models.llmProvider", Text, required = false),
+    field("models.embeddingProvider", Text, required = false),
+    field("models.embeddingDimension", Integer, required = false),
+    field("models.maxOutputTokens", Integer, required = false),
+    field("models.requestTimeoutMs", Integer, required = false),
+    field("models.maxRetries", Integer, required = false),
+    field("models.anthropic.modelId", Text, required = false),
+    field("models.anthropic.baseUrl", Text, required = false),
+    field("models.voyage.modelId", Text, required = false),
+    field("models.voyage.baseUrl", Text, required = false),
+    field("models.bedrock.modelId", Text, required = false),
+    field("models.bedrock.inferenceProfileId", Text, required = false),
+    // Optional and NOT required with the dynamoDb section, so earlier sections still load.
+    field("dynamoDb.queryJob", Text, required = false),
+    field("dynamoDb.idempotencyKey", Text, required = false),
+    field("queues.embeddingQueueUrl", Text, required = false),
+    field("queues.embeddingDlqUrl", Text, required = false),
+    field("awsEndpoints.s3", Text, required = false),
+    field("awsEndpoints.dynamoDb", Text, required = false),
+    field("awsEndpoints.s3Vectors", Text, required = false),
+    field("awsEndpoints.neptuneData", Text, required = false),
+    field("awsEndpoints.sqs", Text, required = false),
+    field("awsEndpoints.secretsManager", Text, required = false),
+    field("awsEndpoints.bedrockRuntime", Text, required = false)
   )
 
   /** True if `path` is a value (not a section) in the schema. */

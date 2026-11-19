@@ -16,6 +16,13 @@ enum ModelTask {
     * (answer synthesis).
     */
   case SYNTHESIZE_ANSWER
+
+  /** `er-adjudication-input-v1` to `er-adjudication-response-v1` (the entity-resolution wire format
+    * `adjudication-response/1`; P13B-B5). Used only by the ER adjudicator adapter that
+    * service-engineer builds over this port; the query workflow never sends it, so no query audit
+    * records it.
+    */
+  case ADJUDICATE_MATCH
 }
 
 object ModelTask {
@@ -108,8 +115,17 @@ sealed trait ModelError {
 
 object ModelError {
 
-  /** Throttling, a timeout or a 5xx: retried within the attempt bound. */
-  final case class Transient(detail: String) extends ModelError {
+  /** Throttling, a timeout or a 5xx: retried within the attempt bound.
+    *
+    * @param reattempt
+    *   false when the client already knows an immediate new attempt is wrong (review P13B-R5-04):
+    *   the server asked to wait (`retry-after`) and the client did not wait it out, or the client's
+    *   HTTP chain had a timed-out request (a timed-out request may still be billed).
+    *   `StructuredCall` then stops with `MODEL_TRANSIENT` (still retryable: a LATER call may
+    *   succeed) instead of sending its next attempt at once. Default true, so every other
+    *   `Transient` is unchanged.
+    */
+  final case class Transient(detail: String, reattempt: Boolean = true) extends ModelError {
     override def retryable: Boolean = true
   }
 
@@ -123,12 +139,86 @@ object ModelError {
 /** The language model port. Contract: `complete` never throws (as a guard only, the caller turns a
   * non-fatal throwable into `Unavailable`); it is given one structured request and returns raw
   * output that the caller validates; it keeps no state between calls that changes later answers.
-  * There is no Bedrock adapter in this build (no new library; human decision 2026-11-14); tests and
-  * local runs use `LocalLanguageModel`.
+  * Implementations: `LocalLanguageModel` (tests and local runs), and since P13B-B5
+  * `org.scholarchain.rag.clients.AnthropicLanguageModel` (Messages API over `java.net.http`) and
+  * `BedrockLanguageModel` (Bedrock `Converse`), built by `ModelClients` from the provider switch.
   */
 trait LanguageModel {
   def modelId: String
   def complete(request: ModelRequest): Either[ModelError, ModelResponse]
+
+  /** The client choices of a live client that change answers and that the configuration digest does
+    * not cover (review P13B-R5-03). `None` (the default, and `LocalLanguageModel`): the query audit
+    * stays `rag-query-audit-v1` and the run ID is unchanged, but only when `modelId` is
+    * `LocalLanguageModel.ModelId`. For any other model ID, `None` is recorded as
+    * `ClientDescriptor.Invalid` (`rag-query-audit-v2`; review P13B-R6-03), so a wrapper of a live
+    * client must forward this method.
+    */
+  def clientDescriptor: Option[ClientDescriptor] = None
+}
+
+/** The live-client choices outside the configuration (`rag-client-descriptor/1`; review P13B-R5-03,
+  * the orchestrator's proposed option). A query answered by a client that reports one is audited as
+  * `rag-query-audit-v2` with this record in `client`, and the record's canonical JSON enters the
+  * query run ID. It holds versions and fixed choices only: no key, URL, prompt or account value.
+  *
+  * @param provider
+  *   `models.llmProvider` of the client (`anthropic` or `bedrock`)
+  * @param apiVersion
+  *   the `anthropic-version` header (Anthropic only)
+  * @param effort
+  *   `output_config.effort` (Anthropic only)
+  * @param structuredOutputs
+  *   whether `output_config.format` is sent (always false for Bedrock)
+  * @param turnsRule
+  *   `ModelTurns.RuleVersion` (how a request becomes the turns sent)
+  * @param repairHintVersion
+  *   the repair-hint text version (`ModelTurns.RepairHintVersion`)
+  * @param baseUrlRule
+  *   `BaseUrls.RuleVersion` when a base URL is joined (Anthropic, or Voyage embeddings)
+  * @param embeddingProvider
+  *   `models.embeddingProvider` when it is not `local`
+  * @param embeddingModel
+  *   the embedding model ID when the embedding provider is not `local`
+  */
+final case class ClientDescriptor(
+    descriptorVersion: String,
+    provider: String,
+    apiVersion: Option[String],
+    effort: Option[String],
+    structuredOutputs: Boolean,
+    turnsRule: String,
+    repairHintVersion: String,
+    baseUrlRule: Option[String],
+    embeddingProvider: Option[String],
+    embeddingModel: Option[String]
+)
+
+object ClientDescriptor {
+  given rw: ScholarPickler.ReadWriter[ClientDescriptor] = ScholarPickler.macroRW
+
+  val Version: String = "rag-client-descriptor/1"
+
+  private val Token = "^[A-Za-z0-9._:/-]{1,128}$".r
+
+  /** What the workflow records for a descriptor that breaks `valid` (or a client that threw): fixed
+    * words, so no client text reaches the audit.
+    */
+  val Invalid: ClientDescriptor =
+    ClientDescriptor(Version, "invalid", None, None, false, "invalid", "invalid", None, None, None)
+
+  /** True when every text is a short token of `[A-Za-z0-9._:/-]` and the version is `Version`. */
+  def valid(d: ClientDescriptor): Boolean =
+    d != null && d.descriptorVersion == Version &&
+      Vector(d.provider, d.turnsRule, d.repairHintVersion).forall(s =>
+        s != null && Token.matches(s)
+      ) &&
+      Vector(d.apiVersion, d.effort, d.baseUrlRule, d.embeddingProvider, d.embeddingModel).forall(
+        o => o != null && o.forall(s => s != null && Token.matches(s))
+      )
+
+  /** The canonical JSON of `d` (field order fixed), as hashed into the run ID. */
+  def canonical(d: ClientDescriptor): String = ScholarPickler.write(d)
 }
 
 /** One attempt of a structured call, as the audit records it. */
@@ -311,7 +401,8 @@ object ViolationCodes {
   *     (unknown keys are refused), or that breaks a rule of `decode`, is MALFORMED and retried with
   *     a repair hint naming only the violation codes, each checked against the call's `vocabulary`
   *     (`ViolationCodes.safe`);
-  *   - `ModelError.Transient` is retried; `Refused` and `Unavailable` are not;
+  *   - `ModelError.Transient` is retried, unless it is marked `reattempt = false` (the call then
+  *     ends with `MODEL_TRANSIENT` at once); `Refused` and `Unavailable` are not;
   *   - a response from another model ID than the configured one is refused and not retried;
   *   - a thrown non-fatal exception, or a `Left(null)`, counts as `Unavailable`.
   * Token counts are the model's when reported, else estimated from the request and output text.
@@ -328,7 +419,7 @@ object StructuredCall {
   val UnconfiguredModelId: String = "not-configured"
 
   private def errorOf(e: ModelError): (String, ModelFailure) = e match {
-    case ModelError.Transient(_)   => ("ERROR_TRANSIENT", ModelFailure.MODEL_TRANSIENT)
+    case _: ModelError.Transient   => ("ERROR_TRANSIENT", ModelFailure.MODEL_TRANSIENT)
     case ModelError.Refused(_)     => ("ERROR_REFUSED", ModelFailure.MODEL_REFUSED)
     case ModelError.Unavailable(_) => ("ERROR_UNAVAILABLE", ModelFailure.MODEL_UNAVAILABLE)
   }
@@ -389,7 +480,13 @@ object StructuredCall {
               TokenCountSource.ESTIMATE,
               Vector(code.toString)
             )
-            if (code.retryable) loop(n + 1, None, done :+ a)
+            // a Transient the client marked as not to be re-attempted now (a retry-after it did not
+            // wait out, or a timed-out chain) ends the call (review P13B-R5-04)
+            val now = e match {
+              case t: ModelError.Transient => t.reattempt
+              case _                       => true
+            }
+            if (code.retryable && now) loop(n + 1, None, done :+ a)
             else fail(code, done :+ a)
           case Right(null) =>
             val a = AttemptRecord(

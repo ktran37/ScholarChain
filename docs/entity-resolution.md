@@ -1,9 +1,35 @@
 # Entity resolution (Phase 5)
 
-Status: implemented and tested on synthetic fixtures; **uncalibrated and unevaluated**. No human labels exist
-yet, so this document states no precision, recall, F1 or accuracy, and nothing here is approved. Counters quoted
-below are run counts, not correctness measures. Every statement cites the file it comes from (paths relative to
-the repository root).
+Status: implemented and tested on synthetic fixtures; **uncalibrated and unevaluated**. (Phase 5 history: "No
+human labels exist yet" was true in Phase 5 and is no longer current; human labels now exist and the split `/7` is
+frozen, see the Phase 13b update below.) This document states no precision, recall, F1 or accuracy, and nothing here
+is approved. Counters quoted below are run counts, not correctness measures. Every statement cites the file it comes
+from (paths relative to the repository root).
+
+**Phase 13b update (P13B-B10-DOCS, 2026-11-18; uncommitted working tree).** Two Phase 13b changes postdate the
+statements below. (1) Part A (committed `9835ea9`) froze the stratified split `entity-work-grouped-split/7`
+(CALIBRATION 169, HELD_OUT 114; frozen manifest `docs/agent-runs/phase-13b/verification/split-manifest-v7.json`,
+sha256 `5425fc499d638387281773fa46fef554b6629f51bd5da253d441d4c13dbf52bb`), and no held-out metric has been computed
+(`docs/agent-runs/phase-13b/run-status.md`, Steps table and "Freeze of record"). So the "no human labels" and split
+`/6` statements below are history for Phase 5. (2) Part B adds a firewalled live adjudication path for the deployed
+`entity-resolution` batch job, described in section 14. **Nothing has been called live yet:** Part B is tested
+offline only, with synthetic data and local stubs, at $0; the first live model call is Phase 14
+(`docs/agent-runs/phase-13b/part-b/run-status.md`, "Cost rule for Part B"). The held-out evaluation stays one
+separate, later run (human decision H1; section 14.6). Written by `documentation-engineer` under work order
+P13B-B10-DOCS (prose only, no sbt). No gate claim.
+
+**Phase 5 history, not current (P13B-B10-DOCS-02, 2026-11-18).** Every statement in this file that calls the split
+`entity-work-grouped-split/6` "current", or says that no human label exists or that no split has been frozen (the
+status line above, the version list below, the update history, and section 10), describes Phase 5 and is history.
+The current split is the frozen `entity-work-grouped-split/7` (`SplitDesign.Version7` in
+`modules/entity-resolution/src/main/scala/org/scholarchain/entityresolution/review/Split.scala`; `SplitDesign.Version`
+there stays `/6`, kept readable for the Phase 5 rules). The human approved it in
+`docs/agent-runs/phase-13b/human-gate-er-split-v7.md` (decision D-A, 2026-11-17; 283 human labels, CALIBRATION 169,
+HELD_OUT 114), and the frozen manifest is `docs/agent-runs/phase-13b/verification/split-manifest-v7.json`
+(`"splitVersion": "entity-work-grouped-split/7"`, `"status": "FROZEN"`; file sha256 as above). Under the same record's
+decision D-C (b), `evaluate` and `candidate-recall` refuse pre-`/7` manifests; the Phase 5 results stay in the
+committed reports (implemented by P13B-A3a, DONE in the Steps table of `docs/agent-runs/phase-13b/run-status.md`;
+not re-checked in the code here). **No metric is given here:** no held-out evaluation has run (human decision H1; section 14.6).
 
 Versions described (current, checked against the code on 2026-11-07; the resolver version, the run manifest
 line and the canonical-link schema re-checked against the code on 2026-11-15 for Phase 11): resolver `er-resolve/10`
@@ -13,7 +39,7 @@ run manifest `resolution-manifest-v2` (`Resolver.ManifestSchema`, `run/Resolver.
 stays readable), `id-rules/2`, `norm/1`, `features/1`, policies `researcher-identity-policy/2` and
 `work-policy/2`, evaluation `er-evaluation/5` (`EvaluationTool.Version`, `review/Evaluation.scala:52`),
 `er-candidate-recall/5` (`CandidateRecallTool.Version`, `review/CandidateRecallTool.scala:45`; P5-WO-30 all-source change, module README "Version bumps"),
-`entity-work-grouped-split/6` (`review/Split.scala` line 64, `SplitDesign.Version`), `labeling-batch/1`, `phase4-intake/2`
+`entity-work-grouped-split/6` (`review/Split.scala`, `SplitDesign.Version`; Phase 5 history: the current split is the frozen `/7`, see "Phase 5 history, not current" above), `labeling-batch/1`, `phase4-intake/2`
 (`Phase4Intake.Version`, `run/Phase4Intake.scala:36`), `name-keys-cjk/1`, and the review tool `er-review-tooling/1` (artifact generation), with the label validator `review-label-validator/1` recorded separately (`review/Labels.scala` line 50, `LabelFile.ValidatorVersion`)
 (`review/ReviewCli.scala:183`). The review tool version is NOT bumped for the reviewer-name change of 2026-11-07
 (section 10.1). Figures from `er-resolve/3` to `er-resolve/8`, `resolution-manifest-v1`, `er-evaluation/4` and
@@ -48,7 +74,10 @@ to 4, the human decisions of 2026-11-06 (`docs/agent-runs/phase-05/run-status.md
 `core/ResolutionModel.scala`, `core/Violation.scala`, `core/config/*.scala`) and the module README ("Round 12
 changes", "Round 15 decisions", "Reviewer name rules", "Round 15 changes"). The evaluation tooling was exercised only on
 `TEST-ONLY` synthetic fixtures generated into temporary directories; it has never run on human labels. **No human
-label exists, no metric exists, real-model metrics are NOT RUN, and no recall or quality claim is made.**
+label exists, no metric exists, real-model metrics are NOT RUN, and no recall or quality claim is made.** (Phase 5
+history for "no human label exists": see "Phase 5 history, not current" above. No held-out metric has been
+computed (`docs/agent-runs/phase-13b/run-status.md`, "No held-out metric has been computed (H1)"), and this document
+still makes no recall or quality claim.)
 
 The update of 2026-11-15 (Phase 11 work order P11-REPAIR-DOCS-2, `documentation-engineer`) adds `er-resolve/10`,
 `canonical-link-v2` and the cluster rejected-pair flag (review finding P11-R1-12; section 6a, section 9 outputs, the
@@ -524,6 +553,8 @@ in the manifest. With the shipped `enabled=false`, `--adjudicator` is a usage er
 default. LLM-accepted edges merge last (priority 2). A cross-script pair held by the guard, or inside the band, is
 never offered to an adjudicator, and a model verdict is never independent evidence for it (section 5.1).
 **Real-model metrics: NOT RUN.** (`modules/entity-resolution/README.md`, "LLM adjudication".)
+Phase 13b: a real model is reachable only through the firewalled services batch job, and the CLI accepts test
+doubles only (section 14); still no real-model metric and no live call.
 
 ## 9. Outputs, conventions, counters, invariants
 
@@ -823,6 +854,14 @@ matches it. What the code does (current tree):
 
 ## 10. Review queue, labels and split
 
+**Phase 5 history (P13B-B10-DOCS-02, 2026-11-18).** This section describes Phase 5. Where it calls split `/6`
+"current", or says that no label exists, that the queue awaits human labels or that no split has been frozen, it is
+history. The current split is the frozen `entity-work-grouped-split/7`, approved in
+`docs/agent-runs/phase-13b/human-gate-er-split-v7.md` (decision D-A) and recorded in the frozen manifest
+`docs/agent-runs/phase-13b/verification/split-manifest-v7.json` (see "Phase 5 history, not current" at the top of
+this file, and section 14.1 for the held-out firewall derived from it). No held-out evaluation has run (H1, section
+14.6), so no metric is given.
+
 All of this is human review tooling; **nothing in it is a label** (`modules/entity-resolution/README.md`,
 "Human review tooling").
 
@@ -849,7 +888,7 @@ All of this is human review tooling; **nothing in it is a label** (`modules/enti
   follow it there and do not copy it from this document. The labeling instruction and the work-version convention
   were adopted by the human on 2026-11-06.
   Do not copy any agent suggestion into a label.
-- Split `entity-work-grouped-split/6` (current; `review/Split.scala` line 64, `SplitDesign.Version`; the description below was written for
+- Split `entity-work-grouped-split/6` (current in Phase 5, now history; the current split is the frozen `/7`, see the note at the top of this section; `review/Split.scala`, `SplitDesign.Version`; the description below was written for
   `/3`; the `/4` and `/5` changes, and the `/6` field `labelValidatorVersion` (`Split.scala` lines 50-62), are in the module README and in section 10.1): seed `scholarchain-er-split-seed/v1`,
   `calibrationPercent` 60. Pairs that share any group key (work, ORCID, OpenAlex author, folded name) across
   both tasks form one connected component assigned together by SHA-256 bucket (< 60 CALIBRATION, else
@@ -1364,6 +1403,326 @@ The human approved the build edge `adversarial -> entityResolution` for independ
 (`build.sbt` line 12 comment: `adversarial -> core, hadoop, entityResolution`), and
 `project/src/test/scala/VersionLedgerSpec.scala` expects the same edge set. `adversarial` is a test-only
 project; the edge adds no cycle (entityResolution depends on `core` only) and no library or version change.
+(Phase 13b note: Part B added the edge `services -> entityResolution`, section 14; `build.sbt` line 238 now reads
+`.dependsOn(core, rag, storage, entityResolution)` for `services`.)
 Adversarial suites for this module exist under `tests/adversarial` (for example `ErDecisionAdversarialSpec` and `ErpCrossScriptGuardSpec`, both source files exist in the current tree; whether they match `er-resolve/9` behaviour was not checked here); this document makes no quality claim from them and cites no test totals. Risk recorded by the build report: `CLAUDE.md` and `docs/agents.md` do not list the `adversarial`
 project or this edge; recording it there is a separate `factory-engineer` change needing human ratification and
 was not made here.
+
+## 14. Firewalled live adjudication (Phase 13b Part B)
+
+Written by `documentation-engineer` on 2026-11-18 under work order P13B-B10-DOCS (prose only, no sbt). Sources,
+all under `docs/agent-runs/phase-13b/`: entity-resolution-engineer's reports
+`agent-reports/p13b-er1-entity-resolution-engineer-report.md` (ER1) and
+`agent-reports/p13b-er1-repair-01-entity-resolution-engineer-report.md` (ER1-REPAIR-01); service-engineer's
+`agent-reports/p13b-b6-er-01-service-engineer-report.md` (B6-ER-01); code review rounds 9 and 10
+(`reviews/part-b-round-09-er-firewall-code-reviewer.md`, `reviews/part-b-round-10-repairs-code-reviewer.md`); the
+work order `work-orders/P13B-B6-REPAIR-02-service-engineer.md`; the Part B run log `part-b/run-status.md`; the
+Part A gate record `human-gate-part-a.md`; `infra/terraform/README.md`; and the code lines replayed in section 14.7.
+Updated on 2026-11-18 under work order P13B-B10-DOCS-02 (prose only, no sbt) with the ER per-call timeout, from
+service-engineer's `agent-reports/p13b-b6-repair-02-service-engineer-report.md` (B6-REPAIR-02), infra-engineer's
+`agent-reports/p13b-b7-follow-06-infra-engineer-report.md` (B7-FOLLOW-06), rag-engineer's
+`agent-reports/p13b-b5-repair-03-rag-engineer-report.md` (B5-REPAIR-03) and the current models page
+`prompts/models/models-v4.md`. Updated again on 2026-11-18 under work order P13B-B10-DOCS-03 (prose only, no sbt)
+with the call-admission reserve and the single-prefix prompt version, from service-engineer's
+`agent-reports/p13b-b6-repair-03-04-service-engineer-report.md` (B6-REPAIR-03/04; work orders
+`work-orders/P13B-B6-REPAIR-03-service-engineer.md` and `work-orders/P13B-B6-REPAIR-04-service-engineer.md`).
+Updated again on 2026-11-18 under work order P13B-B10-DOCS-04 (prose only, no sbt) with the new `models-v4.md`
+sha256 after rag-engineer's in-place edit of that page, from `agent-reports/p13b-b5-repair-04-rag-engineer-report.md`
+(B5-REPAIR-04). Updated again on 2026-11-18 under work order P13B-B10-DOCS-05 (prose only, no sbt) with the
+passing `sbt check` evidence for B6-REPAIR-04 in section 14.5, from the archived logs
+`part-b/verification/p13b-b5-repair-04-b6-repair-04-sbt-check.txt` and
+`part-b/verification/p13b-b8-repair-01-sbt-check.txt`, the RESUMED entry of `part-b/run-status.md` and
+test-engineer's `agent-reports/p13b-b8-repair-01-test-engineer-report.md` (B8-REPAIR-01).
+
+**Nothing in this section has been called live.** No model was called, no label file was read and no metric was
+computed: the work used synthetic pairs, the committed `phase4-sample` export and the bundled firewall artifact only
+(ER1 VALIDATION RESULTS; B6-ER-01 VALIDATION RESULTS, "Condition 3"). Part B spends $0; the first live model call is
+a Phase 14 step under a human approval record (`part-b/run-status.md`, "Cost rule for Part B").
+
+### 14.1 The held-out firewall
+
+- **Artifact.** `modules/entity-resolution/src/main/resources/firewall/adjudication-firewall-split-v7.json`, bundled
+  in the module jar, sha256 `5d9c8052983b1b6d9bd477fbd36f66707eeda0cbd7b9f87d2d4ca7218a032caf`, pinned as
+  `AdjudicationFirewall.PinnedArtifactSha256`; schema `adjudication-firewall-v1`, code `adjudication-firewall/1`. It
+  holds 283 pairs (169 CALIBRATION, 114 HELD_OUT), each row only `pairId`, `endpointKey` and `partition`: no label
+  field and no label value (ER1 ARTIFACT; check 14.7).
+- **Derived from the frozen split `/7`.** `ReviewCli firewall-artifact-v7` derives it from the frozen manifest
+  `docs/agent-runs/phase-13b/verification/split-manifest-v7.json` (file sha256
+  `5425fc499d638387281773fa46fef554b6629f51bd5da253d441d4c13dbf52bb`, pinned as
+  `FirewallArtifact.FrozenManifestFileSha256`) and the review queue (sha256
+  `33532e28d658b3068037e0a90242784e4ded067a187518283c2a02124366bc2e`); the approval record it checks has sha256
+  `439596a8924967e67826f0c4ea3753dd38c94945abc9d388ec0856daec71aad5` (ER1 ARTIFACT and COMMANDS RUN). A test
+  recomputes the artifact from the frozen manifest and finds it byte-equal to the bundled one; a tampered artifact is
+  refused, also after a content rehash (ER1 TEST RESULTS). The binding is the pinned manifest sha256, not a full split
+  verification, which would need the label files (ER1 ASSUMPTIONS 3).
+- **Load.** `AdjudicationFirewall.load()` reads only the bundled class-path resource and checks the pinned sha256,
+  the schema, `contentSha256`, that the split is FROZEN `entity-work-grouped-split/7`, and the frozen manifest's file
+  sha256. It needs no repository, label file, approval record or S3 read, so it works inside the container (ER1 "API
+  THAT SERVICE-ENGINEER WILL CALL").
+- **Matching rule** (ER1 MATCHING RULE). Rule 1, pair ID: the same `review-pair/v1` pair ID as a gold pair. Rule 2,
+  endpoint key: `ek-v1:` + hash32(`adjudication-firewall-endpoint/v1`, task, min endpoint ID, max endpoint ID), over
+  the resolver's view IDs, computed by the same `Intake.readQueue` code a production run uses; it catches a gold pair
+  under another pair ID, in either orientation, or with a reference spelling that the ID rules normalise. The resolver
+  gate applies rule 2 only, because candidates carry no pair ID; Phase 4 pair IDs are `mc-v1:` IDs, so only rule 2
+  protects the batch path (ER1-REPAIR-01 VALIDATION RESULTS).
+- **Endpoint-key agreement** (review P13B-R9-02, ER1-REPAIR-01): 7 synthetic tests show equal keys on the queue path
+  and the Phase 4 export path for DBLP vs OpenAlex and DBLP vs Crossref (RESEARCHER_IDENTITY) and DBLP vs Crossref
+  (WORK), with swapped orientation and a URL-prefixed OpenAlex ID. A counts-only run of the real firewall over the
+  committed `phase4-sample` printed `[counts-only] phase4-sample: candidatePairs=82 coauthorPairs=370
+  endpointKeyMatches: candidate CALIBRATION=1 HELD_OUT=1; coauthor CALIBRATION=0 HELD_OUT=0; gateRefused=1`
+  (`part-b/verification/p13b-er1-repair-01-sbt-check.txt` line 769; check 14.7). It shows that rule 2 matches real
+  Phase 4 pairs and that the gate refuses the one HELD_OUT match; it does not show that every gold pair would be
+  caught, because most gold pairs are not in that 82-pair sample (ER1-REPAIR-01 TEST RESULTS).
+
+### 14.2 HELD_OUT pairs are skipped, never sent to a model
+
+`BoundedAdjudicator.firewalled(cfg, provider, cache, firewall)` checks every pair with the firewall gate first. A
+refused pair, or a gate that throws, is `Skipped("HELD_OUT_FIREWALL")` **before any prompt, cache read or provider
+call**; the pair stays UNRESOLVED, and the skip is recorded in `adjudications.jsonl` and in the manifest's
+`llm.counts`. The firewall descriptor is part of `describe`, so it reaches the configuration digest, the run ID and
+the manifest's `llm.provider` (ER1 API section). `ResolveEntry.runInMemory` refuses an adjudicator that is not
+firewalled (`ResolveEntry.UnfirewalledRefusal`). Code review round 9 found "no production path where a HELD_OUT gold
+pair reaches a model call or cache read" (`part-b/run-status.md`, review round 9 entry; condition 3), and round 10
+confirmed that the counts-only run reads only the artifact and the `phase4-sample` files and prints only counts
+(round 10 verdict).
+
+Two policy points are Part B gate items for the human (ER1 ASSUMPTIONS 1 and 2, MANUAL ACTION REQUIRED; B6-ER-01
+ASSUMPTIONS 1): a production pair counts as a gold pair only when both endpoints match (a pair that shares one
+endpoint or a group key with a HELD_OUT pair is admitted); and a HELD_OUT pair is skipped and the run continues,
+rather than the whole run being refused.
+
+### 14.3 The ER CLI accepts test doubles only
+
+`ResolveCli --adjudicator` accepts exactly `none`, `double:abstain` and `double:threshold` (`Doubles.Names`); its
+path is not firewalled, so a real provider comes only through `BoundedAdjudicator.firewalled`, which the services
+batch job uses. Any other name (`provider:anthropic`, `anthropic`, `bedrock`, `claude`, `double:scripted`, and more
+than 100 names and near-misses in `ResolveCliDoublesOnlySpec`) exits 2 and writes nothing, with or without
+`--llm-policy-override`; the refusal comes before any input is read, and the usage error ends with the
+`ResolveCli.AdjudicatorScope` statement (ER1-REPAIR-01 FILES MODIFIED and VALIDATION RESULTS; round 10 R9-03 row;
+check 14.7). Section 8 above still describes the doubles.
+
+### 14.4 The `entity-resolution` batch job (services)
+
+- **Command** (B6-ER-01 VALIDATION RESULTS, "The family as built"): `entity-resolution --snapshot <S> --run-id <R>
+  [--max-pairs 1..10000, default 100] [--max-seconds 1..86400, default 3600]`, through the batch image's
+  `BatchMain`. `--run-id` is the Hadoop run whose Phase 4 export is read, a `run-<32 hex>` ID.
+- **Order.** Nothing is built before two checks: the deployed provider check (`llmProvider` anthropic or bedrock,
+  else exit 3), which B6-REPAIR-01 item 4 says runs before the firewall refusal ([`rest-api.md`](rest-api.md)
+  section 21.1); and the firewall load, which exits 6 (REFUSED) with nothing built, no port call and no model call if
+  the firewall does not load (B6-ER-01 WORK ORDER and ErBatchJobSpec item 3).
+- **Input:** `s3://<curatedBucket>/curated/hadoop/<S>/<R>/phase4-jsonl/`: `export-manifest.json` (`jsonl-export-v1`,
+  from Hadoop's `Phase4JsonlExport`), `selected-works.jsonl`, `match-candidates.jsonl` and `pair-candidates.jsonl` if
+  listed; each object at most 64 MiB. The manifest's `inputRunId` must equal `--run-id` and its `datasetSnapshot`
+  `--snapshot`, and every file is checked against the manifest's sha256 and line count; any mismatch or a missing file
+  exits 6 with nothing written. Coauthor pairs are validated but not resolved (B6-ER-01).
+- **Output, create-only, `manifest.json` last:** `s3://<curatedBucket>/curated/entity-resolution/<S>/<erRunId>/`,
+  the exact bytes of the resolver's in-memory run, written with `putIfAbsent`, `manifest.json` last; a folder without
+  `manifest.json` is incomplete. A key that already holds other bytes exits 6 with nothing overwritten and no
+  manifest; a rerun into a finished folder exits 0 with every object Unchanged. The ER run ID is the resolver's,
+  derived from the input digest, the adjudicator and firewall descriptors and `decidedAt` (B6-ER-01; storage layout in
+  [`storage.md`](storage.md) section 16.1).
+- **Exit codes:** 0 OK; 2 usage; 3 configuration, provider check or policies; 4 ports not built or no language model;
+  5 transient read or upload failure; 6 firewall, input, resolver or output conflict; 7 timeout; 8 internal
+  (B6-ER-01).
+- **No producer stages the input yet.** Nothing writes `curated/hadoop/<S>/<R>/phase4-jsonl/` to S3 today, so a live
+  run today ends REFUSED (exit 6) at no model cost; who stages it is UNASSIGNED (review P13B-R9-05, a human gate
+  item) (B6-ER-01 RISKS; `infra/terraform/README.md` batch image row).
+- **IAM** (no change to the role): `s3:GetObject` on `curated/hadoop/*` and `curated/entity-resolution/*`,
+  `s3:PutObject` on `curated/entity-resolution/*`, `s3:ListBucket` on those prefixes, `secretsmanager:GetSecretValue`
+  on the Anthropic secret only, Bedrock only when that provider is chosen; no DynamoDB, S3 Vectors, SQS or Neptune
+  (B6-ER-01 "IAM actions"; confirmed by reading in round 10, "ER role IAM").
+- **Provenance:** one `batch_run` summary as the last log line, with the static values (snapshot, run ID, input and
+  output paths, rule, job and resolver versions) and, after a run, the source export, input and manifest sha256
+  values, `decidedAt`, model and prompt versions, client and firewall descriptors, the ER run ID and manifest sha256,
+  and counters including `adjudicationCallBudget`, `adjudicationProviderCalls` and `pairsSkippedHeldOutFirewall`
+  (B6-ER-01 "Summary provenance", "Summary counters"). The versions in force at B6-ER-01 were `services-er-job/1`,
+  `er-resolve-entry/1` and `services-er-adjudicator/2`. P13B-B6-REPAIR-02 bumped them to `services-er-job/2`
+  (`EntityResolutionJob.Version`) and `services-er-adjudicator/3` (`LanguageModelAdjudicator.RuleVersion`), and the
+  dispatcher to `services-batch-main/3` (`BatchMain.CodeVersion`; new `BatchFamily.argumentProblems` hook, exit 2);
+  the summary now also records `adjudicationCallTimeoutMs`, `adjudicationCallTimeoutRule`,
+  `adjudicationModelCallsStarted`, `adjudicationCallsNotStarted` and the worst-case counters of section 14.5
+  (B6-REPAIR-02 "What changed" items 1, 3 and 4; check 14.7). P13B-B6-REPAIR-03 then bumped the job to
+  **`services-er-job/3`** (the call-admission reserve of section 14.5), and P13B-B6-REPAIR-04 bumped the adapter to
+  **`services-er-adjudicator/4`** (the single-prefix prompt version below); `services-batch-main/3` is unchanged
+  (B6-REPAIR-03/04 "REPAIR-03, what changed" and "REPAIR-04, what changed"; check 14.7).
+- **Prompt version: one `sha256:` prefix.** The ER `promptVersion` is now `<id>@sha256:<hex>`, built as
+  `s"${prompt.id}@${prompt.sha256}"`, because `PromptSpec.sha256` already returns `sha256:<hex>`. Before
+  P13B-B6-REPAIR-04 (review P13B-R12-03) it carried the prefix twice, `<id>@sha256:sha256:<hex>`; the fail-before
+  test obtained `rag-er-adjudication-prompt-v1@sha256:sha256:0c72e55b…3978` (B6-REPAIR-03/04 "REPAIR-04, what
+  changed"; check 14.7). Because `promptVersion` changed, the ER cache key, the configuration digest and so the ER
+  run ID change; nothing persists them yet (B6-REPAIR-03/04 ASSUMPTIONS 2).
+
+### 14.5 Call budget and per-call timeout
+
+- **Budget:** `min(100, --max-pairs)` counted calls, where 100 is the task policies' `llm.maxCalls`; a larger
+  `--max-pairs` has no further effect (B6-ER-01 "Call budget" and ASSUMPTIONS 4). Each counted call is one
+  `model.complete`, inside which the Anthropic client sends **up to 3 HTTP requests** (1 + `models.maxRetries` 2),
+  each of up to 2048 output tokens (adjudication's own budget, which the deployed 16000 cap does not lift) (review
+  P13B-R10-01; `prompts/models/models-v4.md`, "Output budgets under the deployed cap"). So at most 100 × 3 × 2048 =
+  614400 output tokens per run, with input tokens on top; infra-engineer prices that at $0.31 of output at the
+  `model-price-table/2` Haiku output rate (`infra/terraform/README.md` batch image row; a calculation, not a
+  measurement). A request abandoned at the per-call timeout may still be billed (review P13B-R10-01, fix (c)).
+- **Per-call timeout: rule `services-er-call-timeout/1`, 435 s at the deployed settings.** Human decision of
+  2026-11-18 on review P13B-R10-01, verbatim "Derive from model budget (Recommended)"
+  (`work-orders/P13B-B6-REPAIR-02-service-engineer.md`; `part-b/run-status.md`, R10-01 decision). service-engineer's
+  `ErCallTimeout` derives the per-call timeout of a live adjudication (`anthropic` or `bedrock`; the local provider
+  keeps the policy's `timeoutMillis`, section 8) as `(1 + maxRetries) × (requestTimeoutMs + 10000) + Σ max(20000,
+  backoff) + 5000` ms, the sum taken over each retry. The 10000 covers connect time beyond `requestTimeoutMs`, 20000
+  is the longest `retry-after` the client honours, and 5000 is a safety margin. At the deployed settings
+  (`models.requestTimeoutMs` 120000, `models.maxRetries` 2, the default) that is 3 × 130000 + 2 × 20000 + 5000 =
+  **435000 ms (435 s)** (B6-REPAIR-02 "The rule" and "Derived values"; `prompts/models/models-v4.md`, "Time bounds at
+  the deployed values"; check 14.7). By code reading and offline tests only; not run live.
+- **`--max-seconds` floor: at least 495, or the job exits 2.** One 435 s call plus a 60 s reserve for reading the
+  input, resolving and uploading gives 495 s. A smaller `--max-seconds` exits **2 (USAGE)** after the configuration
+  loads and before the firewall check, so no client is built, no input is read and no model call is made; the
+  default 3600 passes (B6-REPAIR-02 "What changed" item 2). `scripts/run-batch-task.sh` refuses such a run before any
+  AWS call: for `entity-resolution`, `--max-minutes` must be at least **11** (BatchMain then gets 540 s appended)
+  and a given `--max-seconds` at least 495 (B7-FOLLOW-06 "The floor"; `scripts/README.md`, `run-batch-task.sh`
+  section; check 14.7). The script constants hold only for the deployed settings (`requestTimeoutMs` 120000,
+  `maxRetries` 2) and must change with them (B7-FOLLOW-06 RISKS; `infra/terraform/README.md`, "Model output budget"
+  row).
+- **No call is started that cannot finish.** Right before each model call the job sends no request if the job
+  thread has been interrupted (`--max-seconds` passed) or if less job time is left than one call's timeout plus the
+  60 s reserve (435 + 60 = **495 s** at the deployed settings; in code `leftMs >= callTimeoutMs +
+  ErCallTimeout.ReserveMs`, 435000 + 60000 = 495000 ms). Such a pair fails closed as `LLM_UNAVAILABLE: not started`
+  and still uses one slot of the call budget; the counters `adjudicationModelCallsStarted` and
+  `adjudicationCallsNotStarted` count it, and the refusal reason names the reserve (B6-REPAIR-02 "What changed" item
+  3 and ASSUMPTIONS 5; B6-REPAIR-03/04 "REPAIR-03, what changed"). The reserve in the admission rule is
+  P13B-B6-REPAIR-03, review P13B-R11-01, on the human's decision "Fix it now (Recommended)"
+  (`work-orders/P13B-B6-REPAIR-03-service-engineer.md`; `part-b/run-status.md`, R11-01 decision); before it, a call
+  could start with only one call's timeout (435 s) left. The simulated-clock boundary test, run with `--max-seconds
+  495`, starts 0 calls with 494999 ms left (`adjudicationCallsNotStarted` 3) and 3 calls with exactly 495000 ms left;
+  fail-before, with the job unchanged, it obtained 3 calls where 0 were expected (B6-REPAIR-03/04 "REPAIR-03, what
+  changed"). At 435 s per call, 100 calls do not fit in a 3600 s run; the job stops starting calls instead
+  (B6-REPAIR-02 RISKS, "Wall-clock bound").
+- **At the exact floor no call starts.** Because the admission need (495 s) equals the `--max-seconds` floor, a run
+  at exactly `--max-seconds 495` will in practice start no model call: some milliseconds pass before the first call.
+  It ends exit 0 with every pair `LLM_UNAVAILABLE: not started` (B6-REPAIR-03/04 ASSUMPTIONS 3; the floor
+  `minMaxSeconds` stays 495 per the work order). The script floor `--max-minutes 11` gives BatchMain 540 s, which
+  leaves about 45 s (540 − 495) for reading the input before the first call (B6-REPAIR-03/04 ASSUMPTIONS 3). By code
+  reading and offline tests only; not run live.
+- **Worst case per 100 counted calls: 300 HTTP requests and 614,400 output tokens** (100 × 3 requests of up to 2048
+  output tokens each), with input tokens on top. The summary carries them as `adjudicationWorstCaseRequests` 300 and
+  `adjudicationWorstCaseOutputTokens` 614400 (B6-REPAIR-02 "Derived values"; `prompts/models/models-v4.md`, "Time
+  bounds at the deployed values").
+- **A call abandoned at the bound may still be billed** (B6-REPAIR-02 "Billed calls and the cost log"; by code
+  reading, not tested). This should happen only if a response body stalls after its headers arrive or the host
+  stalls. The ER module records `LLM_TIMEOUT` and cancels without interrupting, so the HTTP request keeps running in
+  the background and may be billed; any `model_call` line written after the run's `GatedLog` closes is dropped.
+  Whether the JDK HTTP client cancels an interrupted request on the server side was not verified.
+- **Where the value is recorded.** The adapter's name ends with `;callTimeoutMs=435000;services-er-call-timeout/1`,
+  and that string reaches the ER manifest (`llm.provider`, `llm.descriptor`), the configuration digest and the ER run
+  ID; the summary records `adjudicationCallTimeoutMs` and `adjudicationCallTimeoutRule` (B6-REPAIR-02 "What changed"
+  items 1 and 4). The ER manifest's `policies.<task>.llm.timeoutMillis` still shows the policy value 10000
+  (B6-REPAIR-02 RISKS).
+- **Version bumps:** `services-er-adjudicator/3`, `services-er-job/2`, `services-batch-main/3` at B6-REPAIR-02;
+  now `services-er-adjudicator/4`, `services-er-job/3`, `services-batch-main/3` after B6-REPAIR-03/04 (section 14.4;
+  check 14.7). `ErCallTimeout.RuleVersion` stays `services-er-call-timeout/1` (B6-REPAIR-03/04 "REPAIR-03, what
+  changed").
+- **Current models page: `prompts/models/models-v4.md`.** It replaces the `models-v3.md` ER bullet ("no job
+  deadline", "9 × 120 s"), which review P13B-R10-01 found wrong; `models-v3.md` and `models-v2.md` are kept unchanged
+  as history (B5-REPAIR-03 "What v4 changes" and "Pins"; check 14.7). rag-engineer then edited v4 in place, before
+  it was first committed, under P13B-B5-REPAIR-04: its ER bullet now states the admission rule of
+  `services-er-job/3` (435 s + 60 s = 495 s left), that no call starts in practice at exactly `--max-seconds 495`,
+  the `--max-minutes 11` floor giving 540 s and so 45 s for reading the input, and the versions
+  `services-er-job/3` and `services-er-adjudicator/4` with the single-prefix `promptVersion`; v3 and v2 are
+  unchanged (B5-REPAIR-04 "Changes to `models-v4.md`"). That changed the page's sha256 (check 14.7).
+- **Test evidence** (agent-run, not re-run here): services 213 tests, 0 failed, and `sbt -batch check` exit 0
+  (`part-b/verification/p13b-b6-repair-02-sbt-check.txt` line 3011 "Passed: Total 213, Failed 0" and line 3014
+  "[success] Total time: 1484 s"); B7-FOLLOW-06's script tests passed 99 checks in `test-run-batch-task.sh` and
+  killed 42 of 42 mutants (B7-FOLLOW-06 TEST RESULTS). For B6-REPAIR-03: `sbt -batch check` exit 0, services 214
+  tests, 0 failed (log copy `modules/services/target/p13b-b6-repair-03/sbt-check.log`, a build directory, not
+  archived evidence). For B6-REPAIR-04: `services/test` passed 215, 0 failed, but service-engineer's own
+  `sbt -batch check` exited 1 because the disk filled up ("No space left on device") (B6-REPAIR-03/04 TEST RESULTS
+  and BLOCKED-ON EVIDENCE). **A later full `sbt check` covers B6-REPAIR-04.** It ran on the tree that holds both
+  B6-REPAIR-04 and B5-REPAIR-04, started at 18:17:57 and exited 0 at 18:42:02 on 2026-11-18
+  (`part-b/verification/p13b-b5-repair-04-b6-repair-04-sbt-check.txt` line 3042 "[success] Total time: 1444 s
+  (0:24:04.0), completed Nov 18, 2026, 6:42:02 PM"). Services passed 215 (line 3037 "Passed: Total 215, Failed 0")
+  and rag 399 (line 3039 "Passed: Total 399, Failed 0"); every module line (3033 to 3041) shows Failed 0, and the
+  meta-build passed 127 (line 3049). The module names come from the run log, because the log lines carry totals
+  only (`part-b/run-status.md`, RESUMED entry: "core 977, storageApi 69, hadoop 101, spark 299, storage 323, rag
+  399, services 215, entityResolution 814 (1 skipped), adversarial 1315, all Failed 0"). **No Part B agent started
+  that run:** another Claude process on this machine did, not this session, and the orchestrator archived its log
+  and let it stand as the check for B5-REPAIR-04 and B6-REPAIR-04 (`part-b/run-status.md`, RESUMED entry; the
+  orchestrator note at the top of `agent-reports/p13b-b5-repair-04-rag-engineer-report.md`). test-engineer's later
+  `sbt -batch check` under P13B-B8-REPAIR-01 also covers this tree: exit 0 at 19:27:59, every module Failed 0, and
+  adversarial 1317 (`part-b/verification/p13b-b8-repair-01-sbt-check.txt` line 3048 "Passed: Total 1317, Failed 0"
+  and line 3049 "[success] Total time: 1464 s (0:24:24.0), completed Nov 18, 2026, 7:27:59 PM";
+  `agent-reports/p13b-b8-repair-01-test-engineer-report.md` TEST RESULTS and BLOCKED-ON EVIDENCE). Neither is the
+  B10 check of record, which the orchestrator runs on the final tree.
+
+### 14.6 The held-out evaluation stays one separate, later run
+
+Nothing in Part B evaluates the held-out set. The human's decision H1, "Freeze now, evaluate once later
+(Recommended)", stands: `evaluate-held-out` runs once, for the final configuration fixed from CALIBRATION only, after
+Part B, and never again after a policy, prompt or threshold change without a new human record (`human-gate-part-a.md`,
+item 1; `run-status.md`, "Human decisions 2026-11-17"). The firewall only keeps HELD_OUT pairs away from the model;
+it computes no metric.
+
+### 14.7 Tests and read-only checks
+
+- Module totals: entityResolution 786 → 803 (ER1) → 814 (ER1-REPAIR-01), 1 skipped each time; services 194 → 203
+  (B6-ER-01). The ER1-REPAIR-01 gate log shows services "Passed: Total 203" (line 3006), entityResolution "Passed:
+  Total 814, ... Skipped 1" (line 3010) and `[success] Total time: 1419 s` (line 3013)
+  (`part-b/verification/p13b-er1-repair-01-sbt-check.txt`).
+- ER1 has no mutation fail-before: the temporary edit was denied by the permission classifier and not retried (ER1
+  RISKS). The firewall mutants are test-engineer's B8 item 9 (review R9-06; round 10 open list).
+
+Replayed by `documentation-engineer` on 2026-11-18 against the uncommitted working tree, one plain command each,
+with the absolute form of each path (no `cd`); every command exited 0 and printed the lines shown (paths shown
+relative to the repository root). The whole block was replayed again under P13B-B10-DOCS-03, after B6-REPAIR-03/04;
+the `ErCallTimeout` lines moved (42-46 to 44-48), the adapter and job versions changed, and the `promptVersion`,
+`Hashing.scala` and `needMs` lines are new. Under P13B-B10-DOCS-04 the `models-v4.md` sha256 line was replayed again
+after B5-REPAIR-04 (it changed from `a2e16c29…cd44`), and the `PromptFilesSpec` pin line is new.
+
+```bash
+shasum -a 256 modules/entity-resolution/src/main/resources/firewall/adjudication-firewall-split-v7.json docs/agent-runs/phase-13b/verification/split-manifest-v7.json
+# 5d9c8052983b1b6d9bd477fbd36f66707eeda0cbd7b9f87d2d4ca7218a032caf  modules/entity-resolution/src/main/resources/firewall/adjudication-firewall-split-v7.json
+# 5425fc499d638387281773fa46fef554b6629f51bd5da253d441d4c13dbf52bb  docs/agent-runs/phase-13b/verification/split-manifest-v7.json
+grep -n -E "val PinnedArtifactSha256|val FrozenManifestFileSha256" modules/entity-resolution/src/main/scala/org/scholarchain/entityresolution/review/AdjudicationFirewall.scala
+# 68:  val FrozenManifestFileSha256 = "5425fc499d638387281773fa46fef554b6629f51bd5da253d441d4c13dbf52bb"
+# 418:  val PinnedArtifactSha256 = "5d9c8052983b1b6d9bd477fbd36f66707eeda0cbd7b9f87d2d4ca7218a032caf"
+grep -n "val Names" modules/entity-resolution/src/main/scala/org/scholarchain/entityresolution/adjudicate/Adjudication.scala
+# 478:  val Names: Vector[String] = Vector("none", "double:abstain", "double:threshold")
+grep -n -F "[counts-only]" docs/agent-runs/phase-13b/part-b/verification/p13b-er1-repair-01-sbt-check.txt
+# 769:[counts-only] phase4-sample: candidatePairs=82 coauthorPairs=370 endpointKeyMatches: candidate CALIBRATION=1 HELD_OUT=1; coauthor CALIBRATION=0 HELD_OUT=0; gateRefused=1
+grep -n "val RuleVersion\|val PerRequestOverheadMs\|val MarginMs\|val ReserveMs" modules/services/src/main/scala/org/scholarchain/services/er/ErCallTimeout.scala
+# 44:  val RuleVersion: String = "services-er-call-timeout/1"
+# 46:  val PerRequestOverheadMs: Long = 10000L
+# 47:  val MarginMs: Long = 5000L
+# 48:  val ReserveMs: Long = 60000L
+grep -n "val RuleVersion: String" modules/services/src/main/scala/org/scholarchain/services/er/LanguageModelAdjudicator.scala
+# 43:  val RuleVersion: String = "services-er-adjudicator/4"
+grep -n "def promptVersion" modules/services/src/main/scala/org/scholarchain/services/er/LanguageModelAdjudicator.scala
+# 46:  def promptVersion(prompt: PromptSpec): String = s"${prompt.id}@${prompt.sha256}"
+grep -n -F "\"sha256:\" + hex(digest)" modules/core/src/main/scala/org/scholarchain/core/Hashing.scala
+# 50:    "sha256:" + hex(digest)
+grep -n "val Version: String = \"services-er-job" modules/services/src/main/scala/org/scholarchain/services/batch/EntityResolutionJob.scala
+# 590:  val Version: String = "services-er-job/3"
+grep -n "val needMs" modules/services/src/main/scala/org/scholarchain/services/batch/EntityResolutionJob.scala
+# 272:              val needMs = b.callTimeoutMs.toLong + ErCallTimeout.ReserveMs
+grep -n "val CodeVersion: String" modules/services/src/main/scala/org/scholarchain/services/batch/BatchMain.scala
+# 354:  val CodeVersion: String = "services-batch-main/3"
+grep -n "^readonly ER_" scripts/run-batch-task.sh
+# 124:readonly ER_POLICY_MAX_CALLS=100
+# 125:readonly ER_DEFAULT_MAX_PAIRS=100
+# 126:readonly ER_MAX_OUTPUT_TOKENS=2048
+# 130:readonly ER_HTTP_REQUESTS_PER_CALL=3
+# 140:readonly ER_CALL_TIMEOUT_SECONDS=435
+# 141:readonly ER_MIN_BATCH_MAX_SECONDS=495
+# 144:readonly ER_MIN_MAX_MINUTES=$(((ER_MIN_BATCH_MAX_SECONDS + STOP_MARGIN_SECONDS + 59) / 60))
+shasum -a 256 prompts/models/models-v4.md
+# e0399dcd7acc60e282550955611407fa3b0d918734a38e23c38a4e74bd22ab54  prompts/models/models-v4.md
+grep -n -F "\"prompts/models/models-v4.md\" ->" modules/rag/src/test/scala/org/scholarchain/rag/PromptFilesSpec.scala
+# 382:    "prompts/models/models-v4.md" -> "e0399dcd7acc60e282550955611407fa3b0d918734a38e23c38a4e74bd22ab54",
+```
+
+Six commands were added under P13B-B10-DOCS-02 (`ErCallTimeout`, the adjudicator, job and `BatchMain` versions, the
+`ER_` constants in `run-batch-task.sh`, and the `models-v4.md` sha256), three under P13B-B10-DOCS-03
+(`promptVersion`, `Hashing.scala`, `needMs`) and one under P13B-B10-DOCS-04 (the `PromptFilesSpec` pin). The line
+numbers they print are those of the working tree on 2026-11-18 and may move; the text cites the names (`ErCallTimeout.RuleVersion`,
+`LanguageModelAdjudicator.RuleVersion`, `EntityResolutionJob.Version`, `BatchMain.CodeVersion`), not the lines. The
+`models-v4.md` sha256 equals the pin in `PromptFilesSpec`'s `currentPins` (the last command above), as rag-engineer
+reports after the in-place edit (B5-REPAIR-04 "Result"); the earlier pin `a2e16c29…cd44` (B5-REPAIR-03 "Pins") no
+longer holds.

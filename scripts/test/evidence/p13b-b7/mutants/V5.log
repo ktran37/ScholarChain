@@ -1,0 +1,36 @@
+ok - dry run: record committed after the plan (HEAD = source + record commit) is accepted; full plan shown; no AWS call, no apply
+ok - terraform init uses -lockfile=readonly (P12-R1-13)
+ok - bootstrap plan (ECR repositories only): applied without an image, a revision check or a smoke test
+ok - --push-image with the bootstrap plan: refused (--push-image goes with the full plan)
+ok - full plan before the bootstrap apply: refused (apply the bootstrap plan first (plan.sh --bootstrap))
+ok - full plan, image not in ECR, no --push-image: refused (is not in ECR; nothing was applied (pass --push-image))
+FAIL: expected 'batch image scholarchain-course/batch:4f4f5243debe4c43fec2492eaca5a9da7e254f24 is not in ECR; nothing was applied (pass --push-image)' in refused.out: FAKE FULL PLAN TEXT (/private/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/tmp.CqKU1FqYo7/repo/target/plans/course/service.tfplan)
+  # module.runtime.aws_ecs_service.services will be create
+---- end of full plan ----
+---- plan summary (from terraform show -json) ----
+create: 1
+update: 0
+replace: 0
+delete: 0
+no-op/read: 0
+import: 0
+-- resources by type (all actions) --
+1	aws_ecs_service
+-- task-definition replacements (a new image; not counted as destructive) --
+-- destructive entries (delete or replace) --
+task-definition replacements: 0
+destructive entries: 0
+---------------------------------------------------
+-- capacity reductions of the running service (scale-down) --
+scale-down entries: 0
+::ok:: full plan for 4f4f5243debe4c43fec2492eaca5a9da7e254f24 (HEAD 4a3c9e162670959df159463937f1d514e5be08cd); platform linux/arm64; region us-east-1
+::step:: check the Terraform identity
+::ok:: Terraform identity is not the read-only or the deployment role
+::step:: check that the images exist before the apply (item 29 deploy order)
+::ok:: image scholarchain-course/services:4f4f5243debe4c43fec2492eaca5a9da7e254f24 digest sha256:69c568dbefa88335bb6bc5fe1f93a9caeab958dab0bff3ef844228f13f9224a1
+::ok:: batch image scholarchain-course/batch:4f4f5243debe4c43fec2492eaca5a9da7e254f24 digest sha256:69c568dbefa88335bb6bc5fe1f93a9caeab958dab0bff3ef844228f13f9224a1
+::step:: terraform apply (the reviewed plan file)
+Apply complete! (fake: nothing was changed anywhere)
+::ok:: applied (full plan)
+::step:: verify the deployed revision
+::fail:: service runs , expected arn:aws:ecs:us-east-1:111122223333:task-definition/scholarchain-course-services:7

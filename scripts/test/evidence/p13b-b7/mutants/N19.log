@@ -1,0 +1,37 @@
+ok - dry run: record committed after the plan (HEAD = source + record commit) is accepted; full plan shown; no AWS call, no apply
+ok - terraform init uses -lockfile=readonly (P12-R1-13)
+ok - bootstrap plan (ECR repositories only): applied without an image, a revision check or a smoke test
+ok - --push-image with the bootstrap plan: refused (--push-image goes with the full plan)
+ok - full plan before the bootstrap apply: refused (apply the bootstrap plan first (plan.sh --bootstrap))
+ok - full plan, image not in ECR, no --push-image: refused (is not in ECR; nothing was applied (pass --push-image))
+ok - full plan, only the services image in ECR, no --push-image: refused (batch image scholarchain-course/batch:d2377cbcf235701736f3f2085229a9f7b43cdd90 is not in ECR; nothing was applied (pass --push-image))
+ok - a full plan is never applied before both of its images exist
+ok - execute: applies the approved plan, verifies revision d2377cbcf235, runs the smoke test, records source, HEAD, plan sha256, Region and the ECR digests of both images at the tag
+ok - deploy order: docker push of the services and batch images d2377cbcf235 happens before terraform apply (item 29, P13B-B7)
+ok - both images are built by package.sh, labelled and tagged with the approved source SHA (not HEAD), label-checked, then tagged for their ECR repositories (one login)
+ok - D4: deploy.sh --push-image builds through scripts/package.sh (commit d2377cbcf235, HEAD b6b5444fc32d) and records the manifest and local image ID
+ok - the full plan (terraform show) is shown before the apply of the same file (P12-R1-12)
+ok - the smoke test reads the token from Secrets Manager; it never appears on a command line or in the output (item 21)
+ok - idempotent image step: existing immutable tags are not rebuilt or pushed
+ok - P13B-B7: with the services tag present, --push-image pushes only the missing batch image, then applies
+ok - without --push-image an existing image is accepted (checked read-only before the apply)
+ok - every AWS CLI call but the identity check (image lookup, revision read-back, smoke token) runs under --profile scholarchain-deployer and is a deployer action
+ok - terraform init, show, apply and output run under the caller's own credentials, never the deployment profile
+FAIL: not bounded as '-k 30 1800 docker push 111122223333.dkr.ecr.us-east-1.amazonaws.com/scholarchain-course/services:d2377cbcf235701736f3f2085229a9f7b43cdd90': --foreground -k 30 120 aws sts get-caller-identity --query Arn --output text
+--foreground -k 30 120 aws --profile scholarchain-deployer ecr describe-images --repository-name scholarchain-course/services --image-ids imageTag=d2377cbcf235701736f3f2085229a9f7b43cdd90
+--foreground -k 30 120 aws --profile scholarchain-deployer ecr describe-images --repository-name scholarchain-course/batch --image-ids imageTag=d2377cbcf235701736f3f2085229a9f7b43cdd90
+-k 30 60 docker info --format {{.ServerVersion}}
+-k 30 3600 sbt -batch -no-colors print hadoop/assembly print sparkAnalytics/assembly print services/assembly
+-k 30 1800 docker build --platform linux/arm64 --label org.opencontainers.image.revision=d2377cbcf235701736f3f2085229a9f7b43cdd90 --label org.scholarchain.dirty=false -t scholarchain-services:d2377cbcf235701736f3f2085229a9f7b43cdd90 /private/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/tmp.J70IYo0lZx/repo/target/package/.build-d2377cbcf235701736f3f2085229a9f7b43cdd90.oRWmkw/docker-context
+-k 30 1800 docker build --platform linux/arm64 --label org.opencontainers.image.revision=d2377cbcf235701736f3f2085229a9f7b43cdd90 --label org.scholarchain.dirty=false -t scholarchain-batch:d2377cbcf235701736f3f2085229a9f7b43cdd90 /private/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/tmp.J70IYo0lZx/repo/target/package/.build-d2377cbcf235701736f3f2085229a9f7b43cdd90.oRWmkw/docker-context
+-k 30 120 docker login --username AWS --password-stdin 111122223333.dkr.ecr.us-east-1.amazonaws.com
+--foreground -k 30 120 aws --profile scholarchain-deployer ecr get-login-password
+--foreground 1800 docker push 111122223333.dkr.ecr.us-east-1.amazonaws.com/scholarchain-course/services:d2377cbcf235701736f3f2085229a9f7b43cdd90
+--foreground 1800 docker push 111122223333.dkr.ecr.us-east-1.amazonaws.com/scholarchain-course/batch:d2377cbcf235701736f3f2085229a9f7b43cdd90
+--foreground -k 30 120 aws --profile scholarchain-deployer ecr describe-images --repository-name scholarchain-course/services --image-ids imageTag=d2377cbcf235701736f3f2085229a9f7b43cdd90 --query imageDetails[0].imageDigest --output text
+--foreground -k 30 120 aws --profile scholarchain-deployer ecr describe-images --repository-name scholarchain-course/batch --image-ids imageTag=d2377cbcf235701736f3f2085229a9f7b43cdd90 --query imageDetails[0].imageDigest --output text
+--foreground -k 30 1200 aws --profile scholarchain-deployer ecs wait services-stable --cluster scholarchain-course --services services
+--foreground -k 30 120 aws --profile scholarchain-deployer ecs describe-services --cluster scholarchain-course --services services --query services[0].taskDefinition --output text
+--foreground -k 30 120 aws --profile scholarchain-deployer ecs describe-task-definition --task-definition arn:aws:ecs:us-east-1:111122223333:task-definition/scholarchain-course-services:7 --query taskDefinition.containerDefinitions[0].image --output text
+--foreground -k 30 120 aws --profile scholarchain-deployer ecs list-tasks --cluster scholarchain-course --service-name services --desired-status RUNNING --query taskArns --output text
+--foreground -k 30 120 aws --profile scholarchain-deployer ecs describe-tasks --cluster scholarchain-course --tasks arn:aws:ecs:us-east-1:111122223333:task/scholarchain-course/0123456789abcdef --query tasks[?taskDefinitionArn!='arn:aws:ecs:us-east-1:111122223333:task-definition/scholarchain-course-services:7'].taskArn --output text

@@ -154,7 +154,7 @@ class NeptuneSubmitOutcomeSpec extends FunSuite {
     assert(rec.request.contains(rec.attempt.source), rec.request)
     assertEquals(stepStatus(f, "neptune-submit#nodes#002"), None)
     assertEquals(stepStatus(f, "neptune-submit#relationships#001"), None)
-    assertEquals(r.ruleVersion, "storage-loader/9")
+    assertEquals(r.ruleVersion, "storage-loader/10")
   }
 
   test("a proven non-acceptance is recorded NOT_ACCEPTED, then submitted again after the backoff") {

@@ -66,6 +66,145 @@ run "defaults" {
     condition     = output.alb_internal == true
     error_message = "Item 28: the ALB must be internal behind the CloudFront VPC origin by default."
   }
+
+  # P13B-R2-01 item 3: all 18 DynamoDB names flow through config_table_names, the two query
+  # runtime tables under their P13B-B3 env names.
+  assert {
+    condition = (
+      local.config_env["SCHOLARCHAIN_DYNAMO_DB_QUERY_JOB"] == "scholarchain-course-query-job" &&
+      local.config_env["SCHOLARCHAIN_DYNAMO_DB_IDEMPOTENCY_KEY"] == "scholarchain-course-idempotency-key" &&
+      length([for k in keys(local.config_env) : k if startswith(k, "SCHOLARCHAIN_DYNAMO_DB_")]) == 18 &&
+      alltrue([for k in [
+        "RUN_LEDGER", "ENTITY_LINK_CACHE", "QUERY_SESSION", "EVIDENCE_BUNDLE", "ARTIFACT_REGISTRY", "RESEARCHER_METRICS",
+        "RESEARCHER_RESOLUTION", "RESEARCHER_UNCERTAINTY", "COMPONENT_MEMBERSHIP", "COMMUNITY_MEMBERSHIP", "BRIDGES", "CORENESS",
+        "PATH_EVIDENCE", "EDGE_SUPPORT", "AFFILIATION_EDGES", "WORK_TOPIC_LINKS", "QUERY_JOB", "IDEMPOTENCY_KEY",
+      ] : startswith(local.config_env["SCHOLARCHAIN_DYNAMO_DB_${k}"], "scholarchain-course-")])
+    )
+    error_message = "P13B-R2-01: the 16 required dynamoDb names plus queryJob and idempotencyKey must all be set."
+  }
+
+  # P13B-R2-01 items 1 and 4: nothing secret-related, no provider switch and no queue URL in the
+  # common env (each task sets its own), and modelEndpointSecretId nowhere.
+  assert {
+    condition     = length([for k in keys(local.config_env) : k if can(regex("^SCHOLARCHAIN_(SECRETS_|QUEUES_|MODELS_LLM_PROVIDER$|MODELS_EMBEDDING_PROVIDER$)", k))]) == 0
+    error_message = "The common config env must not carry key IDs, provider switches or queue URLs."
+  }
+  # The names (known at plan; most values are known only after an apply to the mock provider, so
+  # the values are checked in tests/deployment_env.tftest.hcl).
+  assert {
+    condition = alltrue([for env in concat(values(module.runtime.task_environments), [module.embedding_worker.worker_environment]) :
+      alltrue([for k in keys(env) :
+        !startswith(k, "SCHOLARCHAIN_AWS_ENDPOINTS_") && !endswith(k, "_BASE_URL") &&
+        !contains(["SCHOLARCHAIN_SECRETS_MODEL_ENDPOINT_SECRET_ID", "EMBEDDING_QUEUE_URL", "EMBEDDING_DLQ_URL"], k)
+    ])]) && length(module.runtime.task_environments) == 4
+    error_message = "A deployment sets an endpoint override, a base URL, an old queue name or modelEndpointSecretId."
+  }
+  # P13B-R3-05: every common config env name is SCHOLARCHAIN_*, so the root cannot produce an AWS SDK
+  # endpoint override or a JVM option variable (the modules also refuse them in config_env).
+  assert {
+    condition = alltrue([for k in keys(local.config_env) : startswith(k, "SCHOLARCHAIN_")]) && alltrue([
+      for env in concat(values(module.runtime.task_environments), [module.embedding_worker.worker_environment]) :
+      alltrue([for k in keys(env) : !can(regex("(?i)^AWS_ENDPOINT_URL($|_)", k)) && !contains(["JAVA_OPTS", "JDK_JAVA_OPTIONS"], upper(k))])
+    ])
+    error_message = "P13B-R3-05: a task sets AWS_ENDPOINT_URL*, JAVA_OPTS or JDK_JAVA_OPTIONS, or a common env name lacks the SCHOLARCHAIN_ prefix."
+  }
+}
+
+run "secret_id_in_app_config_refused" {
+  command = plan
+  variables {
+    app_config = { "secrets.modelEndpointSecretId" = "arn:aws:secretsmanager:us-east-1:111122223333:secret:x" }
+  }
+  expect_failures = [var.app_config]
+}
+
+run "provider_switch_in_app_config_refused" {
+  command = plan
+  variables {
+    app_config = { "models.llmProvider" = "anthropic" }
+  }
+  expect_failures = [var.app_config]
+}
+
+run "endpoint_override_in_app_config_refused" {
+  command = plan
+  variables {
+    app_config = { "awsEndpoints.s3" = "https://s3.example.invalid" }
+  }
+  expect_failures = [var.app_config]
+}
+
+run "base_url_in_app_config_refused" {
+  command = plan
+  variables {
+    app_config = { "models.voyage.baseUrl" = "https://proxy.example.invalid" }
+  }
+  expect_failures = [var.app_config]
+}
+
+run "localhost_queue_in_app_config_refused" {
+  command = plan
+  variables {
+    app_config = { "queues.embeddingQueueUrl" = "http://localhost:4566/000000000000/q" }
+  }
+  expect_failures = [var.app_config]
+}
+
+run "worker_command_of_another_family_refused" {
+  command = plan
+  variables {
+    embedding_worker_command = ["loader"]
+  }
+  expect_failures = [var.embedding_worker_command]
+}
+
+# P13B-B7-FOLLOW-02 (P13B-R3-04 c): the default worker command is the bounded BatchMain embedding
+# command (P13B-B6 arguments), with the queue's visibility timeout; an empty command is refused.
+run "worker_command_default" {
+  command = plan
+  assert {
+    condition = tolist(local.embedding_worker_command) == tolist([
+      "embedding", "--max-receives", "500", "--max-messages", "2000", "--wait-seconds", "20",
+      "--visibility-timeout-seconds", "300", "--max-seconds", "3600",
+    ]) && var.embedding_worker_command == null
+    error_message = "P13B-B7-FOLLOW-02: the worker's default command is [embedding, --max-receives 500, --max-messages 2000, --wait-seconds 20, --visibility-timeout-seconds 300, --max-seconds 3600]."
+  }
+}
+
+run "worker_command_follows_the_queue_visibility_timeout" {
+  command = plan
+  variables {
+    embedding_visibility_timeout_seconds = 600
+  }
+  assert {
+    condition     = local.embedding_worker_command[index(local.embedding_worker_command, "--visibility-timeout-seconds") + 1] == "600"
+    error_message = "P13B-B7-FOLLOW-02: the worker's per-receive visibility timeout is the queue's."
+  }
+}
+
+run "worker_command_empty_refused" {
+  command = plan
+  variables {
+    embedding_worker_command = []
+  }
+  expect_failures = [var.embedding_worker_command]
+}
+
+run "worker_command_without_bounds_refused" {
+  command = plan
+  variables {
+    embedding_worker_command = ["embedding", "--max-receives", "5"]
+  }
+  expect_failures = [var.embedding_worker_command]
+}
+
+# P13B-R6-01 (gate decision): one worker task by default and in course.tfvars.
+run "max_workers_one" {
+  command = plan
+  assert {
+    condition     = var.max_workers == 1 && module.embedding_worker.max_workers == 1
+    error_message = "P13B-R6-01: the course root runs at most ONE embedding-worker task (R5-09)."
+  }
 }
 
 run "operations_limits_follow_variables" {

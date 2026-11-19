@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "model-call-log-v2",
+  "title": "One structured log record per provider HTTP request of the Anthropic, Bedrock and Voyage clients; every key is required; no other key. Never holds the API key, the prompt, the input text or the answer text",
+  "$comment": "P13B-B5 repair 01 (review P13B-R5-06): model-call-log-v1 with priceTableVersion model-price-table/2 (voyage-4-lite priced; cache creation at the stated 2x upper bound). Fields, keys and meanings are otherwise as in model-call-log-v1, which was never emitted outside tests. The $25 cost ledger sums estimatedCostUsd of these records (one per HTTP request), never the query audit.",
+  "x-owner": "rag-engineer",
+  "x-producer": "modules/rag clients/ModelCallLog.scala (AnthropicLanguageModel, BedrockLanguageModel, VoyageEmbedder)",
+  "x-version-rule": "a field added, removed or changed in meaning is a new $id",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "model-call-log-v2"
+    },
+    "event": {
+      "type": "string",
+      "const": "model_call"
+    },
+    "provider": {
+      "type": "string",
+      "enum": [
+        "anthropic",
+        "bedrock",
+        "voyage"
+      ]
+    },
+    "modelId": {
+      "type": "string"
+    },
+    "task": {
+      "type": "string",
+      "enum": [
+        "PLAN_QUERY",
+        "SYNTHESIZE_ANSWER",
+        "ADJUDICATE_MATCH",
+        "EMBED_DOCUMENT",
+        "EMBED_QUERY"
+      ]
+    },
+    "promptId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "the versioned prompt ID, never the prompt text; null for embeddings"
+    },
+    "requestId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "the structured-call attempt (ModelRequest.attempt); 1 for embeddings"
+    },
+    "httpAttempt": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "1, then 2 and up for client retries (models.maxRetries)"
+    },
+    "inputCount": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "inputTokens": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "outputTokens": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "cacheCreationInputTokens": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "cacheReadInputTokens": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "tokenSource": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "MODEL",
+        "ESTIMATE",
+        null
+      ],
+      "description": "MODEL: reported by the provider; null: no usage applies (HTTP error, connection failure)"
+    },
+    "latencyMs": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "OK",
+        "TRUNCATED",
+        "REFUSED",
+        "UNEXPECTED_STOP",
+        "HTTP_RETRYABLE",
+        "HTTP_ERROR",
+        "CONNECTION_ERROR",
+        "INVALID_RESPONSE"
+      ]
+    },
+    "httpStatus": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "stopReason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "estimatedCostUsd": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "from priceTableVersion, at list prices (an upper bound: free tiers are not subtracted); null when the table has no verified price (every Bedrock model) or no usage applies"
+    },
+    "priceTableVersion": {
+      "type": "string",
+      "const": "model-price-table/2"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "event",
+    "provider",
+    "modelId",
+    "task",
+    "promptId",
+    "requestId",
+    "attempt",
+    "httpAttempt",
+    "inputCount",
+    "inputTokens",
+    "outputTokens",
+    "cacheCreationInputTokens",
+    "cacheReadInputTokens",
+    "tokenSource",
+    "latencyMs",
+    "outcome",
+    "httpStatus",
+    "stopReason",
+    "estimatedCostUsd",
+    "priceTableVersion"
+  ],
+  "additionalProperties": false
+}

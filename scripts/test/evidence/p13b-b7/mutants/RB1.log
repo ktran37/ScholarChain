@@ -1,0 +1,5 @@
+ok - dry run: a committed record works; plan image_tag = target (the API runs api_min_tasks by default); only a read-only ECR lookup; no apply
+ok - P12-R4-01: the real image_tag-change plan (5 task definitions replaced, 2 services and the batch-task state machine updated) passes the filter
+ok - P12-R5-01: HEAD is planned at the deployed image_tag first (no change), then at the target
+FAIL: no batch image lookup: ecr describe-images --repository-name scholarchain-course/services --image-ids imageTag=23c06d89e304963793116531294247389d43e0a4 --query imageDetails[0].imageDigest --output text
+ecr describe-images --repository-name scholarchain-course/services --image-ids imageTag=23c06d89e304963793116531294247389d43e0a4 --query imageDetails[0].imageDigest --output text

@@ -17,7 +17,9 @@ import org.scholarchain.entityresolution.policy.PolicyLoader
   *   --queue PATH        default modules/entity-resolution/review-queue/review-queue.jsonl (relative to root)
   *   --out-dir DIR       default modules/entity-resolution/resolution-output
   *   --decided-at ISO    logical timestamp stamped on decisions, default 2026-11-06T00:00:00Z
-  *   --adjudicator NAME  none (default) | double:abstain | double:threshold   (real providers are refused)
+  *   --adjudicator NAME  none (default) | double:abstain | double:threshold
+  *                       TEST DOUBLES ONLY: every other name, including every real provider, is a
+  *                       usage error (exit 2); see "Adjudicator scope" below
   *   --phase4-works F --phase4-match-candidates F [--phase4-pair-candidates F]
   *   [--phase4-include-coauthor-pairs]
   *                       read Phase 4 exports (JSON lines of selected-works, match-candidates and
@@ -30,11 +32,28 @@ import org.scholarchain.entityresolution.policy.PolicyLoader
   * and `enabled=false` (the shipped value) refuses `--adjudicator` unless the override flag is
   * given. Exit codes: 0 ok, 1 processing error, 2 usage error. It reads only the pair file: no
   * label file.
+  *
+  * Adjudicator scope ([[AdjudicatorScope]]; P13B-ER1-REPAIR-01, review round 9 finding R9-03): the
+  * CLI adjudicator path accepts TEST DOUBLES ONLY (`Doubles.byName`, names `Doubles.Names`). That
+  * path is NOT firewalled: it wraps the double in a plain `BoundedAdjudicator` with no held-out
+  * gate, and the default queue is the gold review queue. It is safe only because no real provider
+  * can be named here. A real model provider must come through `BoundedAdjudicator.firewalled` with
+  * the production `AdjudicationFirewall` (as the services `entity-resolution` batch job does, and
+  * as `ResolveEntry.runInMemory` requires), never through this CLI.
   */
 object ResolveCli {
+
+  /** The statement of the CLI adjudicator scope; printed with every refused `--adjudicator`. */
+  val AdjudicatorScope: String =
+    "ResolveCli accepts test doubles only (--adjudicator " + Doubles.Names.mkString(" | ") +
+      "); its adjudicator path is not firewalled, so a real model provider must come through BoundedAdjudicator.firewalled with the production AdjudicationFirewall, never through this CLI"
+
   val DefaultQueue = "modules/entity-resolution/review-queue/review-queue.jsonl"
   val DefaultOut = "modules/entity-resolution/resolution-output"
   val DefaultDecidedAt = "2026-11-06T00:00:00Z"
+
+  /** The usage-error line of a refused `--adjudicator` name. */
+  def adjudicatorUsageError(reason: String): String = s"usage error: $reason. $AdjudicatorScope"
 
   def main(args: Array[String]): Unit = sys.exit(exec(args))
 
@@ -91,7 +110,7 @@ object ResolveCli {
       case Left(e)  => System.err.println("usage error: " + e); 2
       case Right(o) =>
         Doubles.byName(o.getOrElse("--adjudicator", "none")) match {
-          case Left(e)       => System.err.println("usage error: " + e); 2
+          case Left(e)       => System.err.println(adjudicatorUsageError(e)); 2
           case Right(adjOpt) =>
             val decidedAt = o.getOrElse("--decided-at", DefaultDecidedAt)
             if (Try(java.time.Instant.parse(decidedAt)).isFailure) {
@@ -120,8 +139,10 @@ object ResolveCli {
       Try(new String(Files.readAllBytes(root.resolve(rel)), StandardCharsets.UTF_8)).toEither.left
         .map(e => s"cannot read $rel: ${e.getMessage}")
     // (queue text, input name, parsed intake when Phase 4, input digest)
-    val loaded: Either[String, (String, String, Option[IntakeResult], String)] =
-      if (!phase4) readText(queueRel).map(t => (t, queueRel, None, Hashing.textHash(t)))
+    // P13B-ER1: the input is prepared by ResolveEntry.prepare, shared with the in-memory entry
+    val loaded: Either[String, PreparedInput] =
+      if (!phase4)
+        readText(queueRel).map(t => ResolveEntry.prepare(ResolveSource.Queue(t, queueRel)))
       else
         for {
           wp <- o.get("--phase4-works").toRight("--phase4-works is required with Phase 4 input")
@@ -132,28 +153,20 @@ object ResolveCli {
           c <- readText(cp)
           pp = o.get("--phase4-pair-candidates")
           p <- pp.fold[Either[String, String]](Right(""))(readText)
-        } yield {
-          val r =
-            Phase4Intake.build(w.linesIterator.toSeq, c.linesIterator.toSeq, p.linesIterator.toSeq)
-          val intake =
-            if (o.contains("--phase4-include-coauthor-pairs")) r.asIntakeWithCoauthorPairs
-            else r.asIntake
-          val digest = Hashing.textHash(
-            Vector(
-              Phase4Intake.Version,
-              Hashing.textHash(w),
-              Hashing.textHash(c),
-              Hashing.textHash(p),
-              o.contains("--phase4-include-coauthor-pairs").toString
-            ).mkString("\n")
+        } yield ResolveEntry.prepare(
+          ResolveSource.Phase4(
+            w,
+            c,
+            Some(p),
+            o.contains("--phase4-include-coauthor-pairs"),
+            s"phase4:$wp;$cp;${pp.getOrElse("-")}"
           )
-          ("", s"phase4:$wp;$cp;${pp.getOrElse("-")}", Some(intake), digest)
-        }
+        )
     loaded match {
       case _ if outE.isLeft =>
         System.err.println("usage error: --out-dir is not a valid path"); 2
-      case Left(e)                                     => System.err.println(e); 2
-      case Right((text, inputName, intakeOpt, digest)) =>
+      case Left(e)         => System.err.println(e); 2
+      case Right(prepared) =>
         val out = outE.toOption.get
         val policies = org.scholarchain.core.ResolutionTask.values.toVector.map(PolicyLoader.load)
         val llm = policies.flatMap(_.toOption).map(_.policy.llm)
@@ -164,7 +177,7 @@ object ResolveCli {
           )
           2
         } else
-          run(root, adjOpt, decidedAt, text, llm, override_, inputName, out, intakeOpt, digest)
+          run(root, adjOpt, decidedAt, llm, override_, out, prepared)
     }
   }
 
@@ -172,38 +185,16 @@ object ResolveCli {
       root: Path,
       adjOpt: Option[Adjudicator],
       decidedAt: String,
-      text: String,
       llm: Vector[org.scholarchain.entityresolution.policy.LlmPolicy],
       override_ : Boolean,
-      inputName: String,
       out: Path,
-      intakeOpt: Option[IntakeResult],
-      digest: String
+      prepared: PreparedInput
   ): Int = {
     val adj = adjOpt.map { p =>
-      val cfg = AdjudicationConfig(
-        enabled = true,
-        maxCalls = if (llm.isEmpty) 100 else llm.map(_.maxCalls).min,
-        maxFieldChars = if (llm.isEmpty) 200 else llm.map(_.maxFieldChars).min,
-        maxPromptChars = if (llm.isEmpty) 6000 else llm.map(_.maxPromptChars).min,
-        timeoutMillis = if (llm.isEmpty) 10000 else llm.map(_.timeoutMillis).min,
-        modelVersion = p.describe,
-        promptVersion = PromptV1.Version,
-        policyVersion = "per-task"
-      )
+      val cfg = ResolveEntry.adjudicationConfig(llm, p.describe)
       new BoundedAdjudicator(cfg, p, new InMemoryAdjudicationCache)
     }
-    val result = Resolver.run(
-      ResolveInput(
-        text,
-        inputName,
-        digest,
-        decidedAt,
-        adj,
-        llmPolicyOverride = override_,
-        intake = intakeOpt
-      )
-    )
+    val result = Resolver.run(ResolveEntry.input(prepared, decidedAt, adj, override_))
     adj.foreach(_.close())
     result.flatMap(Outputs.write(_, out)) match {
       case Left(e)  => System.err.println("error: " + e); 1

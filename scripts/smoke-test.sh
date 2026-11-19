@@ -20,7 +20,15 @@
 #     200 answer = core AnswerResponse via Contracts.write          api/Views.scala:19-22, core AnswerModel.scala:208-216
 #       queryId "qry-" + 13 digits + 16 hex                         rag/runtime/CollaborationWorkflow.scala:911-915, core IdFormat.scala:64
 #       claims[].evidenceIds (ev-<kind>-<32 hex>)                   core AnswerModel.scala:149-156, core IdFormat.scala:63
+#     202 hand-off (deployed, P13B-B6 R6-05: a synchronous query not answered within
+#       operations.synchronousDeadlineMs keeps running as a job)    app/QueryService.scala:318-324, 419-436
+#       body {queryId, mode "async", jobId, status, statusUrl}
+#       + Location: /v1/jobs/<jobId>; jobId = "job-" + the queryId body  api/Views.scala:23-36, app/QueryService.scala:212-213
+#   GET /v1/jobs/{jobId}, scope results:read: 200 {jobId, queryId, state, ..., error}  api/Routes.scala:71-79, api/Views.scala:40-56
+#     state QUEUED | RUNNING | SUCCEEDED | FAILED | TIMED_OUT | CANCELLED   storage-api schema/QueryJobs.scala:19-20
+#   GET /v1/jobs/{jobId}/result, scope results:read: 200 the AnswerResponse  api/Routes.scala:80-90
 #     replay (same key, same body) -> 200 + Idempotency-Replayed: true  api/Views.scala:20-22
+#       (a synchronous key replays the job's result once it SUCCEEDED; app/QueryService.scala:696-717)
 #   GET /v1/evidence/{evidenceId}, scope results:read               api/Routes.scala:102-112, auth/Auth.scala:21
 #   error body {"error","message","traceId","requestId","retryable"} http/HttpTypes.scala:157-171
 #   401 UNAUTHENTICATED + WWW-Authenticate: Bearer realm=...        auth/Auth.scala:173-183, http/HttpTypes.scala:20
@@ -31,13 +39,19 @@
 #
 # Usage:
 #   scripts/smoke-test.sh --env course [--secret-id <api-token secret ARN>] [--deployer-profile <AWS CLI profile>]
-#                         [--base-url https://<id>.cloudfront.net] [--max-seconds 20] [--report-dir <dir>]
-#                         [query options]
+#                         [--base-url https://<id>.cloudfront.net] [--max-seconds 20] [--job-max-seconds 420]
+#                         [--report-dir <dir>] [query options]
 #   (--secret-id and --base-url default to the Terraform outputs api_token_secret_arn and
 #   cloudfront_url; --deployer-profile makes the token read run under the deployment role, which
 #   may read that one secret, P12-R2-01; it is passed to that AWS CLI call only)
 #   scripts/smoke-test.sh --local-base-url http://127.0.0.1:<port> --local-token-file <path>
-#                         [--max-seconds 20] [--report-dir <dir>] [query options]
+#                         [--max-seconds 20] [--job-max-seconds 420] [--report-dir <dir>] [query options]
+#   --max-seconds bounds each HTTP request (1..99). --job-max-seconds (1..900, default 420) bounds the
+#   wait for a handed-off query job (step 3): at most ceil(job-max-seconds / 3) polls, 3 s apart,
+#   and the wait stops once job-max-seconds of wall time have passed. 420 s covers the deployed
+#   job's own deadline at the course values (P13B-R7-01, R8-02), min(600 s, max(4 x
+#   synchronousDeadlineMs 15000, 3 x SCHOLARCHAIN_MODELS_REQUEST_TIMEOUT_MS 120000)) = 360 s, plus a
+#   60 s margin for the hand-off and the last polls.
 #   (local target, decision D10: the services process started with SCHOLARCHAIN_SERVICES_MODE=local
 #   on a loopback address, for example by scripts/test/smoke-local.sh. No AWS and no Terraform call:
 #   the token comes from the local token file, a copy of modules/services/local/api-token.example
@@ -67,15 +81,20 @@
 #   3. POST /v1/query           bounded synchronous query (mode synchronous, graphLimit 10,
 #                               vectorLimit 5, maxPathDepth 2, all three output flags) with an
 #                               Idempotency-Key: 200, a qry- queryId, at least one claim with an
-#                               evidence ID
+#                               evidence ID. Or 202 (P13B-B6 R6-05 hand-off): the body says mode
+#                               async with the job, the job ID belongs to the queryId, Location is
+#                               the statusUrl; then GET /v1/jobs/{jobId} every 3 s until SUCCEEDED
+#                               (FAILED, TIMED_OUT or CANCELLED fail with the job's error code), at
+#                               most --job-max-seconds, and GET /v1/jobs/{jobId}/result gives the
+#                               answer checked as above, with the same queryId
 #   4. GET  /v1/evidence/{id}   200 for the first evidence ID of the first claim
 #   5. POST /v1/query again     same Idempotency-Key and body: 200, header Idempotency-Replayed:
 #                               true, the same queryId
 #   6. expected error path      POST /v1/query without Authorization: 401 with the error body
 #                               {"error","message","traceId","requestId","retryable"} and a
 #                               WWW-Authenticate Bearer challenge
-# Known limitation: until service-engineer implements SecretsManagerTokenSource, step 3 gets 503
-# AUTH_UNAVAILABLE (auth/Auth.scala:185-190) and the smoke test fails, as it should.
+# The deployed SecretsManagerTokenSource exists since P13B-B6 (auth/Auth.scala); until it has read
+# the api-token secret the service answers 503 (not ready), and the smoke test fails, as it should.
 #
 # Token (item 21): read at run time from the api-token Secrets Manager entry
 # (`aws secretsmanager get-secret-value`; the caller needs GetSecretValue on that secret only, which
@@ -97,6 +116,8 @@ ENVIRONMENT=""
 SECRET_ID=""
 BASE_URL=""
 MAX_SECONDS=20
+JOB_MAX_SECONDS=420
+readonly JOB_POLL_SECONDS=3
 REPORT_DIR=""
 LOCAL_BASE_URL=""
 LOCAL_TOKEN_FILE=""
@@ -114,6 +135,7 @@ while [[ $# -gt 0 ]]; do
     --deployer-profile) set_deployer_profile "${2:-}"; DEPLOYER_PROFILE_GIVEN=1; shift 2 ;;
     --base-url) BASE_URL="${2:-}"; shift 2 ;;
     --max-seconds) MAX_SECONDS="${2:-}"; shift 2 ;;
+    --job-max-seconds) JOB_MAX_SECONDS="${2:-}"; shift 2 ;;
     --report-dir) REPORT_DIR="${2:-}"; shift 2 ;;
     --local-base-url) LOCAL_BASE_URL="${2:-}"; shift 2 ;;
     --local-token-file) LOCAL_TOKEN_FILE="${2:-}"; shift 2 ;;
@@ -137,6 +159,7 @@ LOCAL=0
 
 step "check inputs"
 [[ "$MAX_SECONDS" =~ ^[1-9][0-9]?$ ]] || die "--max-seconds must be 1..99"
+if ! [[ "$JOB_MAX_SECONDS" =~ ^[1-9][0-9]{0,2}$ ]] || ((JOB_MAX_SECONDS > 900)); then die "--job-max-seconds must be 1..900"; fi
 ((${#QUESTION} >= 1 && ${#QUESTION} <= 500)) || die "--question must be 1..500 characters"
 [[ "$YEAR_FROM" =~ ^(19|20)[0-9]{2}$ && "$YEAR_TO" =~ ^(19|20)[0-9]{2}$ ]] || die "--year-from and --year-to must be years 1900..2099"
 ((YEAR_FROM <= YEAR_TO)) || die "--year-from ${YEAR_FROM} is after --year-to ${YEAR_TO}"
@@ -314,10 +337,56 @@ jq -n --arg q "$QUESTION" --argjson yf "$YEAR_FROM" --argjson yt "$YEAR_TO" --ar
 }' >"$QUERY"
 note "query: $(jq -c '{question, constraints, retrieval}' "$QUERY")"
 code="$(req query POST /v1/query auth "$QUERY" "Idempotency-Key: ${KEY}")"
-expect_status query "$code" 200
-QUERY_ID="$(jq -r '.queryId // empty' "${REPORT_DIR}/query.body")"
+ANSWER="query" # the response that holds the answer: query, or result after a 202 hand-off
+HANDED_OFF_QUERY_ID=""
+if [[ "$code" == 202 ]]; then
+  # P13B-B6 R6-05: the synchronous wait ended at operations.synchronousDeadlineMs and the query
+  # was handed off to its job, which runs on to its own (async) deadline.
+  jq -e '.mode == "async" and (.queryId | type == "string") and (.jobId | type == "string")
+    and (.status | type == "string") and .statusUrl == ("/v1/jobs/" + .jobId)' "${REPORT_DIR}/query.body" >/dev/null ||
+    die "query: the 202 body does not follow the hand-off contract {queryId, mode: async, jobId, status, statusUrl: /v1/jobs/<jobId>}"
+  HANDED_OFF_QUERY_ID="$(jq -r '.queryId' "${REPORT_DIR}/query.body")"
+  JOB_ID="$(jq -r '.jobId' "${REPORT_DIR}/query.body")"
+  [[ "$HANDED_OFF_QUERY_ID" =~ ^qry-[0-9A-Za-z]{8,64}$ ]] || die "query: the 202 body has no qry- queryId"
+  [[ "$JOB_ID" == "job-${HANDED_OFF_QUERY_ID#qry-}" ]] || die "query: the 202 jobId is not the job of queryId ${HANDED_OFF_QUERY_ID}"
+  [[ "$(header_value query Location)" == "/v1/jobs/${JOB_ID}" ]] || die "query: the 202 lacks Location: /v1/jobs/${JOB_ID}"
+  MAX_POLLS=$(((JOB_MAX_SECONDS + JOB_POLL_SECONDS - 1) / JOB_POLL_SECONDS))
+  note "query ${HANDED_OFF_QUERY_ID} handed off (202, mode async, status $(jq -r '.status' "${REPORT_DIR}/query.body")); polling job ${JOB_ID} every ${JOB_POLL_SECONDS} s, at most ${MAX_POLLS} polls and ${JOB_MAX_SECONDS} s"
+  step "GET /v1/jobs/{jobId} until the handed-off query finishes"
+  polls=0
+  wait_start=$SECONDS
+  while true; do
+    code="$(req job GET "/v1/jobs/${JOB_ID}" auth "")"
+    expect_status job "$code" 200
+    polls=$((polls + 1))
+    [[ "$(jq -r '.jobId' "${REPORT_DIR}/job.body")" == "$JOB_ID" ]] || die "job: the response names another job"
+    state="$(jq -r '.state' "${REPORT_DIR}/job.body")"
+    echo "  $(date -u +%H:%M:%S)Z job ${JOB_ID} state=${state} poll=${polls}/${MAX_POLLS}"
+    case "$state" in
+      SUCCEEDED) break ;;
+      QUEUED | RUNNING) ;;
+      FAILED | TIMED_OUT | CANCELLED)
+        die "job ${JOB_ID} ended ${state}: $(jq -r '[.error.code // "no error code", .error.message // ""] | join(": ")' "${REPORT_DIR}/job.body" | redact)"
+        ;;
+      *) die "job ${JOB_ID}: unknown state '${state}'" ;;
+    esac
+    if ((polls >= MAX_POLLS || SECONDS - wait_start >= JOB_MAX_SECONDS)); then
+      die "job ${JOB_ID} is still ${state} after ${polls} polls (--job-max-seconds ${JOB_MAX_SECONDS}); stopped waiting (the job runs on to its own deadline)"
+    fi
+    sleep "$JOB_POLL_SECONDS"
+  done
+  ok "job ${JOB_ID} SUCCEEDED after ${polls} polls"
+  code="$(req result GET "/v1/jobs/${JOB_ID}/result" auth "")"
+  expect_status result "$code" 200
+  ANSWER="result"
+elif [[ "$code" != 200 ]]; then
+  expect_status query "$code" "200 or 202"
+fi
+QUERY_ID="$(jq -r '.queryId // empty' "${REPORT_DIR}/${ANSWER}.body")"
 [[ "$QUERY_ID" == qry-* ]] || die "query response has no qry- queryId"
-EVIDENCE_ID="$(jq -r '[.claims[]?.evidenceIds[]?][0] // empty' "${REPORT_DIR}/query.body")"
+[[ -z "$HANDED_OFF_QUERY_ID" || "$QUERY_ID" == "$HANDED_OFF_QUERY_ID" ]] ||
+  die "the job result is for query ${QUERY_ID}, not the handed-off ${HANDED_OFF_QUERY_ID}"
+EVIDENCE_ID="$(jq -r '[.claims[]?.evidenceIds[]?][0] // empty' "${REPORT_DIR}/${ANSWER}.body")"
 [[ -n "$EVIDENCE_ID" ]] || die "query ${QUERY_ID} returned no claim with an evidence ID (an abstention is not a smoke pass)"
 ok "query ${QUERY_ID}; first evidence ${EVIDENCE_ID}"
 

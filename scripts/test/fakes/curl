@@ -16,6 +16,17 @@
 # Overrides: $FAKE_DIR/answer.json (the 200 answer), unauth-body.json, no-replay-header (file),
 # echo-auth (file: the query answers 400 with the request's Authorization header in the body and
 # in a response header, to test redaction).
+# Hand-off mode (P13B-B6 R6-05; file $FAKE_DIR/async): the first keyed POST /v1/query answers 202
+# {queryId, mode "async", jobId, status "RUNNING", statusUrl} with Location (api/Views.scala:23-36);
+# jobId = "job-" + the answer's queryId body. Then
+#   GET /v1/jobs/{jobId}         200 {jobId, queryId, state, ..., error}; the state of poll n is line n
+#                                of $FAKE_DIR/job-states (default RUNNING then SUCCEEDED; the last
+#                                line repeats); polls are counted in $FAKE_DIR/job-polls
+#   GET /v1/jobs/{jobId}/result  200 the answer once SUCCEEDED was served, else 409 REQUEST_IN_PROGRESS
+#   same-key replay              200 + Idempotency-Replayed once SUCCEEDED was served, else 409
+# Hand-off overrides: async-body.json (the 202 body), no-location (file), job-error.json (the job's
+# error object), job-other-id (file: the job response names another job), result.json (the result
+# body).
 set -euo pipefail
 : "${FAKE_DIR:?FAKE_DIR is not set}"
 printf '%s\n' "$*" >>"${FAKE_DIR}/curl.log"
@@ -88,6 +99,9 @@ default_answer() {
     provenance: {}}'
 }
 answer() { if [[ -f "${FAKE_DIR}/answer.json" ]]; then cat "${FAKE_DIR}/answer.json"; else default_answer; fi; }
+job_id() { local q; q="$(answer | jq -r '.queryId // ""')"; printf 'job-%s' "${q#qry-}"; }
+job_done() { [[ -f "${FAKE_DIR}/job-done" ]]; }
+in_progress() { respond 409 "$(error_body REQUEST_IN_PROGRESS "the original request is still running" true)" "retry-after: 1"; }
 
 case "$url" in
   http://127.0.0.1:* | http://localhost:*) path="/${url#http://*/}" ;; # the local target (D10): the service itself
@@ -131,12 +145,58 @@ case "${method} ${path}" in
       if [[ -f "$kfile" ]]; then
         [[ "$(cat "$kfile")" == "$digest" ]] ||
           respond 409 "$(error_body IDEMPOTENCY_CONFLICT "the Idempotency-Key was already used for a different request" false)"
+        # A synchronous key replays the job's result only once the job SUCCEEDED (QueryService.replay).
+        if [[ -f "${FAKE_DIR}/async" ]] && ! job_done; then in_progress; fi
         if [[ -f "${FAKE_DIR}/no-replay-header" ]]; then respond 200 "$(answer)"; fi
         respond 200 "$(answer)" "idempotency-replayed: true"
       fi
       printf '%s' "$digest" >"$kfile"
     fi
+    if [[ -f "${FAKE_DIR}/async" ]]; then
+      jid="$(job_id)"
+      if [[ -f "${FAKE_DIR}/async-body.json" ]]; then
+        respond 202 "$(cat "${FAKE_DIR}/async-body.json")" "location: /v1/jobs/${jid}"
+      fi
+      body202="$(answer | jq -c --arg j "$jid" '{queryId, mode: "async", jobId: $j, status: "RUNNING", statusUrl: ("/v1/jobs/" + $j)}')"
+      if [[ -f "${FAKE_DIR}/no-location" ]]; then respond 202 "$body202"; fi
+      respond 202 "$body202" "location: /v1/jobs/${jid}"
+    fi
     respond 200 "$(answer)"
+    ;;
+  "GET /v1/jobs/"*/result)
+    authorized || respond 401 "$(error_body UNAUTHENTICATED "a valid bearer token is required" false)" 'www-authenticate: Bearer realm="scholarchain"'
+    id="${path#/v1/jobs/}"
+    id="${id%/result}"
+    [[ -f "${FAKE_DIR}/async" && "$id" == "$(job_id)" ]] || respond 404 "$(error_body JOB_NOT_FOUND "no such job" false)"
+    job_done || in_progress
+    if [[ -f "${FAKE_DIR}/result.json" ]]; then respond 200 "$(cat "${FAKE_DIR}/result.json")"; fi
+    respond 200 "$(answer)"
+    ;;
+  "GET /v1/jobs/"*)
+    authorized || respond 401 "$(error_body UNAUTHENTICATED "a valid bearer token is required" false)" 'www-authenticate: Bearer realm="scholarchain"'
+    id="${path#/v1/jobs/}"
+    [[ -f "${FAKE_DIR}/async" && "$id" == "$(job_id)" ]] || respond 404 "$(error_body JOB_NOT_FOUND "no such job" false)"
+    n=$(($(cat "${FAKE_DIR}/job-polls" 2>/dev/null || echo 0) + 1))
+    echo "$n" >"${FAKE_DIR}/job-polls"
+    if [[ -f "${FAKE_DIR}/job-states" ]]; then
+      state="$(sed -n "${n}p" "${FAKE_DIR}/job-states")"
+      [[ -n "$state" ]] || state="$(sed -n '$p' "${FAKE_DIR}/job-states")"
+    elif ((n >= 2)); then
+      state=SUCCEEDED
+    else
+      state=RUNNING
+    fi
+    [[ "$state" != SUCCEEDED ]] || touch "${FAKE_DIR}/job-done"
+    err='null'
+    case "$state" in FAILED | TIMED_OUT | CANCELLED)
+      if [[ -f "${FAKE_DIR}/job-error.json" ]]; then err="$(cat "${FAKE_DIR}/job-error.json")"; else err='{"code":"QUERY_TIMEOUT","message":"the query did not finish before its deadline"}'; fi ;;
+    esac
+    shown="$id"
+    [[ ! -f "${FAKE_DIR}/job-other-id" ]] || shown="job-00000000other"
+    respond 200 "$(answer | jq -c --arg j "$shown" --arg s "$state" --argjson e "$err" '{jobId: $j, queryId, state: $s, stage: null,
+      createdAt: "2026-11-18T00:00:00Z", updatedAt: "2026-11-18T00:00:01Z", startedAt: "2026-11-18T00:00:00Z",
+      finishedAt: (if ($s == "QUEUED" or $s == "RUNNING") then null else "2026-11-18T00:00:02Z" end),
+      resultUrl: (if $s == "SUCCEEDED" then "/v1/jobs/" + $j + "/result" else null end), error: $e}')"
     ;;
   "GET /v1/evidence/"*)
     authorized || respond 401 "$(error_body UNAUTHENTICATED "a valid bearer token is required" false)" 'www-authenticate: Bearer realm="scholarchain"'

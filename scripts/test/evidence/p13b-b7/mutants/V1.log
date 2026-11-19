@@ -1,0 +1,9 @@
+ok - manifest: commit = HEAD = tag (full 40-hex SHA), dirty false, UTC build time
+ok - manifest: tool versions (sbt from project/build.properties, java -version, docker client and server)
+ok - three jars (hadoop, sparkAnalytics, services) copied with size and sha256; SHA256SUMS verifies with shasum -c
+ok - one sbt invocation assembles hadoop, sparkAnalytics and services (build.sbt project ids)
+ok - image built from docker/services/Dockerfile for linux/arm64, tagged scholarchain-services:<full sha>, labelled with the revision; local image ID recorded
+FAIL: docker build of the batch image: version --format {{.Client.Version}}
+info --format {{.ServerVersion}}
+build --platform linux/arm64 --label org.opencontainers.image.revision=d331a9ce0a3c96deac3e8ddc6222cf76d109624b --label org.scholarchain.dirty=false -t scholarchain-services:d331a9ce0a3c96deac3e8ddc6222cf76d109624b /private/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/tmp.Ng2MLoHXB1/repo/target/package/.build-d331a9ce0a3c96deac3e8ddc6222cf76d109624b.xqOCFP/docker-context
+image inspect --format {{.Id}} scholarchain-services:d331a9ce0a3c96deac3e8ddc6222cf76d109624b

@@ -121,7 +121,10 @@ locals {
   # Input contract (built and checked again by scripts/run-batch-task.sh): exactly the keys family,
   # taskDefinition, command, maxSeconds; family is a key of the map and taskDefinition is
   # Terraform's ARN for it (so a record for an older revision fails here); command is 1..64
-  # strings of 1..1024 characters; maxSeconds is a whole number 60..max_task_seconds.
+  # strings of 1..1024 characters whose first is the family itself (P13B-B7: the batch image runs
+  # the fixed dispatcher BatchMain, whose first argument selects the job, so a family's task
+  # definition and role only ever run that family's job); maxSeconds is a whole number
+  # 60..max_task_seconds.
   validate = <<-EOT
     {% (
       $in := ${local.input};
@@ -131,6 +134,7 @@ locals {
       and $type($in.taskDefinition) = 'string' and $in.taskDefinition = $lookup($t, $in.family).taskDefinition
       and $type($in.command) = 'array' and $count($in.command) >= 1 and $count($in.command) <= 64
       and $count($in.command[$type($) != 'string' or $length($) < 1 or $length($) > 1024]) = 0
+      and $in.command[0] = $in.family
       and $type($in.maxSeconds) = 'number' and $in.maxSeconds = $floor($in.maxSeconds)
       and $in.maxSeconds >= 60 and $in.maxSeconds <= ${var.max_task_seconds}
     ) %}

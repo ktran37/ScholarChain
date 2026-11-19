@@ -1,0 +1,11 @@
+ok - dry run: prints the execution input, the task definition and the command-sha256 a record quotes; no AWS call
+FAIL: expected 'entity-resolution: BatchMain exits 6 (REFUSED, the held-out firewall is not available yet; P13B-B6)' in dry-entity-resolution.out: ::step:: check inputs
+::ok:: family entity-resolution; task definition scholarchain-course-entity-resolution:3; bound 30 min (server-side, at most 120 min)
+batch-task execution:
+  state machine    : scholarchain-course-batch-task
+  task definition  : scholarchain-course-entity-resolution:3 (image, roles, CPU, memory and network from Terraform; not overridden)
+  command          : ["entity-resolution","--snapshot","s-1","--run-id","r:2.x_y-z","--max-seconds","86400"] (BatchMain family entity-resolution, then its arguments)
+  input            : {"family":"entity-resolution","taskDefinition":"arn:aws:ecs:us-east-1:111122223333:task-definition/scholarchain-course-entity-resolution:3","command":["entity-resolution","--snapshot","s-1","--run-id","r:2.x_y-z","--max-seconds","86400"],"maxSeconds":1800}
+  record lines     : task-definition: scholarchain-course-entity-resolution:3
+                     command-sha256: 96ea0cc652281d9db3a431eb1a7b1c45ac39fc6fbb4159fa6b15a181640042c3
+DRY RUN: nothing was started (no AWS call). Pass --approval-record and --execute to run it.

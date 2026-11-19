@@ -95,6 +95,15 @@ import org.scholarchain.core.config.ScholarChainConfig
   *   bound of the thread pool that runs language model calls, apart from the port pool
   *   (`timedThreads`), so hung model calls cannot starve graph and store calls; at least `workers`,
   *   so every running workflow can make its model call
+  * @param syncHandOff
+  *   (P13B-B6, review P13B-R6-05; true in the deployed composition, false in local mode) a
+  *   synchronous `POST /v1/query` runs under the ASYNCHRONOUS job deadline and its HTTP wait ends
+  *   at `syncDeadlineMs`: an answer ready by then is returned (200); otherwise the request is
+  *   handed off to the asynchronous QueryJob path (202 with the job, which keeps running to
+  *   `asyncDeadlineMs`), so no connection is held past the synchronous deadline (CloudFront
+  *   `origin_read_timeout` 30 s, ALB `idle_timeout` 60 s) while a live model call may take up to
+  *   `models.requestTimeoutMs`. False: the Phase 10 rule (a synchronous job times out at
+  *   `syncDeadlineMs`, 504)
   */
 final case class ServiceSettings(
     syncDeadlineMs: Long,
@@ -132,7 +141,8 @@ final case class ServiceSettings(
     storeMaxBytes: Long = StoreBudget.bytes(Runtime.getRuntime.maxMemory),
     storeReadyFillPercent: Int = 90,
     modelTimeoutMs: Long = 10000L,
-    modelThreads: Int = 128
+    modelThreads: Int = 128,
+    syncHandOff: Boolean = false
 ) {
 
   /** The longest a guarded graph call can take, every attempt and backoff included: the guard

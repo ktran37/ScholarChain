@@ -1,0 +1,48 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.11kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/eclipse-temurin:17.0.20_8-jre-noble@sha256:39d618b8fda3408cfe792db2b666c0e3db8ea4ae263ab4d0c3805933e5355f45
+#2 ...
+
+#3 [auth] library/eclipse-temurin:pull token for registry-1.docker.io
+#3 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/eclipse-temurin:17.0.20_8-jre-noble@sha256:39d618b8fda3408cfe792db2b666c0e3db8ea4ae263ab4d0c3805933e5355f45
+#2 DONE 0.6s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [1/4] FROM docker.io/library/eclipse-temurin:17.0.20_8-jre-noble@sha256:39d618b8fda3408cfe792db2b666c0e3db8ea4ae263ab4d0c3805933e5355f45
+#5 resolve docker.io/library/eclipse-temurin:17.0.20_8-jre-noble@sha256:39d618b8fda3408cfe792db2b666c0e3db8ea4ae263ab4d0c3805933e5355f45 done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 40.15MB 0.3s done
+#6 DONE 0.3s
+
+#7 [2/4] RUN groupadd --gid 10001 scholarchain  && useradd --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin scholarchain
+#7 CACHED
+
+#8 [3/4] WORKDIR /opt/scholarchain
+#8 CACHED
+
+#9 [4/4] COPY --chown=10001:10001 services.jar /opt/scholarchain/services.jar
+#9 DONE 0.0s
+
+#10 exporting to image
+#10 exporting layers
+#10 exporting layers 0.6s done
+#10 exporting manifest sha256:ae56a1d75697044045442ca8d16288ebfeed4d629f15f4d6759f3a5c278142bc done
+#10 exporting config sha256:d5c93a2ceb1eab978a956f93c83a0613e830af3a81019c8056aaa247ccd7abce done
+#10 exporting attestation manifest sha256:ca9073d9412960afa462e366a05c93c0284855f675f0ac975a8ec79d57782cd8 done
+#10 exporting manifest list sha256:06e959535843181dff08749b2fdbe2428cd65c4ffee6f98fe7a6196328823913 done
+#10 naming to docker.io/library/scholarchain-services:208f60707459e3dd46659f21668fbe9154e4557c-dirty done
+#10 unpacking to docker.io/library/scholarchain-services:208f60707459e3dd46659f21668fbe9154e4557c-dirty 0.1s done
+#10 DONE 0.8s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/6lt1ivclpubaol1wkhrvv2h6w

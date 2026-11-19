@@ -1,0 +1,74 @@
+ok - dry run: a committed record works; plan image_tag = target (the API runs api_min_tasks by default); only a read-only ECR lookup; no apply
+ok - P12-R4-01: the real image_tag-change plan (5 task definitions replaced, 2 services and the batch-task state machine updated) passes the filter
+ok - P12-R5-01: HEAD is planned at the deployed image_tag first (no change), then at the target
+ok - P13B-R3-01: present: rollback.sh looks up <batch repository>:<target> (read-only) before any plan
+ok - rollback runs the smoke test, which reads the API token from Secrets Manager (item 21)
+ok - rollback: every AWS CLI call but the identity check runs under the deployment profile and is a deployer action; terraform plan and apply do not
+ok - --var-file *.local.tfvars reaches the rollback plan after the committed tfvars, as in plan.sh
+ok - --var-file that is not *.local.tfvars: refused (--var-file must be a gitignored *.local.tfvars file)
+ok - --var-file missing: refused (--var-file not found: nowhere.local.tfvars)
+ok - ignored *_override.tf: refused (gitignored Terraform files that Terraform loads automatically exist)
+ok - ignored *.auto.tfvars: refused (gitignored Terraform files that Terraform loads automatically exist)
+ok - rollback.sh refuses an ignored override or auto.tfvars before any Terraform or AWS call
+ok - rollback --execute as ScholarChainReadOnly: refused (Terraform would run as the ScholarChainReadOnly role, which cannot apply)
+ok - rollback --execute as scholarchain-course-deployer: refused (Terraform would run as the scholarchain-course-deployer role, which cannot apply)
+ok - rollback --execute refuses Terraform as ScholarChainReadOnly or the deployment role before any Terraform or other AWS call
+ok - a rollback dry run (a plan) is still possible as the read-only role
+ok - execute: applies exactly the restricted plan file, verifies the target revision, writes rollback.json
+ok - P13B-R3-01: rollback.json records batchImage present and its digest
+ok - P12-R6-04: rollback.json records headSha 6f7c131a99e1 (configuration applied) and previousImageTag 3fc4174602e5 (deployed before)
+ok - no --env: refused (--env is required)
+ok - unknown env: refused (unknown environment 'prod')
+ok - bad --to-sha: refused (--to-sha must be a 40-character lowercase Git SHA)
+ok - the removed --token-file option: refused (unknown argument: --token-file)
+ok - record for another target: refused (record target-sha differs from --to-sha)
+ok - wrong approval kind: refused (record lacks 'approval: rollback')
+ok - estimate above the ceiling: refused (estimated-cost-usd exceeds max-cost-usd)
+ok - dirty tree: refused (source tree is dirty)
+ok - target image not in ECR: refused (not found in ECR)
+ok - batch image not in ECR: refused (batch image scholarchain-course/batch:186caba2f64e8e6d16cd10f9b6c70ac6a67bb8da not found in ECR)
+ok - P13B-R3-01: missing, refused: no plan and no apply without the batch image when the record does not allow it
+ok - batch image missing, record says no: refused (batch image scholarchain-course/batch:186caba2f64e8e6d16cd10f9b6c70ac6a67bb8da not found in ECR)
+ok - P13B-R3-01: missing, allowed: 'allow-missing-batch-image: yes' lets the rollback go ahead, with a note and batchImage missing-allowed in rollback.json
+ok - services image missing, missing batch image allowed: refused (image scholarchain-course/services:186caba2f64e8e6d16cd10f9b6c70ac6a67bb8da not found in ECR)
+ok - batch image lookup denied, missing allowed: refused (cannot look up batch image scholarchain-course/batch:186caba2f64e8e6d16cd10f9b6c70ac6a67bb8da (AccessDeniedException;)
+ok - allow-missing-batch-image: maybe: refused (approval record 'allow-missing-batch-image:' must be yes or no (got 'maybe'))
+ok - allow-missing-batch-image twice: refused (approval record must contain at most one 'allow-missing-batch-image:' line (found 2))
+ok - P13B-R3-01: a bad allow-missing-batch-image value or a repeated key is refused before any Terraform or AWS call
+ok - rollback plan touching the ALB: refused (the rollback plan changes more than an image_tag change may)
+ok - rollback plan updating the batch-task IAM policy: refused (the rollback plan changes more than an image_tag change may)
+ok - state machine update that also changes its role: refused (the rollback plan changes more than an image_tag change may)
+ok - state machine update that adds an attribute: refused (the rollback plan changes more than an image_tag change may)
+ok - state machine replaced: refused (the rollback plan changes more than an image_tag change may)
+ok - a task definition at another address: refused (the rollback plan changes more than an image_tag change may)
+ok - rollback plan replacing the service: refused (the rollback plan changes more than an image_tag change may)
+ok - a task definition deleted, not replaced: refused (the rollback plan changes more than an image_tag change may)
+ok - no refusal reached terraform apply
+ok - HEAD differs from what is deployed: refused (HEAD's configuration differs from what is deployed (the plan at the deployed image_tag 3fc4174602e5b4c0fb777eca4e3cf8c590e40309)
+ok - P12-R5-01: a drift (even at allowed addresses) is refused before the rollback plan and any apply
+ok - drift at another address: refused (HEAD's configuration differs from what is deployed)
+ok - no-drift plan with an import-only entry: refused (HEAD's configuration differs from what is deployed)
+ok - P12-R6-05: an import-only (no-op) entry in the no-drift plan is refused as drift, before the rollback plan
+ok - rollback plan importing at an allowed address: refused (the rollback plan changes more than an image_tag change may)
+ok - rollback plan with an import-only entry: refused (the rollback plan changes more than an image_tag change may)
+ok - P12-R6-05: the rollback filter refuses any importing entry, at an allowed address or as a no-op
+FAIL: rollback in a non-default workspace: expected a refusal, got exit 0: ::step:: read the API token from Secrets Manager (api-token secret; the value is never shown)
+::ok:: API token read into a mode-600 header file
+::step:: HTTP is redirected to HTTPS
+::ok:: http redirect 301
+::step:: GET /healthz
+::ok:: healthz UP
+::step:: GET /readyz
+[{"name":"graph","ok":true,"required":true}]
+::ok:: readyz READY
+::step:: POST /v1/query (bounded, synchronous, Idempotency-Key)
+::note:: query: {"question":"Who are the most collaborative researchers in distributed systems?","constraints":{"yearFrom":2015,"yearTo":2026,"topics":["distributed systems"]},"retrieval":{"graphLimit":10,"vectorLimit":5,"maxPathDepth":2}}
+::ok:: query qry-17633000000001a2b3c4d5e6f7a8b; first evidence ev-coauthor-edge-0123456789abcdef0123456789abcdef
+::step:: GET /v1/evidence/{evidenceId}
+::ok:: evidence ev-coauthor-edge-0123456789abcdef0123456789abcdef fetched
+::step:: Idempotency-Key replay
+::ok:: replay returned qry-17633000000001a2b3c4d5e6f7a8b with Idempotency-Replayed: true
+::step:: expected error path: POST /v1/query without a token
+::ok:: 401 UNAUTHENTICATED
+::ok:: smoke test passed against https://d1234abcd.cloudfront.net (responses in /private/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/tmp.5yYRnnsKfx/repo/target/smoke/course-20261118T094124Z)
+::ok:: rollback record /private/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/tmp.5yYRnnsKfx/ws/rollback.json

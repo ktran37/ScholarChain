@@ -1,8 +1,9 @@
 # Local services image (owner: build-engineer).
 # Pins: Temurin JRE 17.0.20_8 on Ubuntu noble, by tag and digest (mirrored in project/Versions.scala).
 # Runs as numeric non-root UID/GID 10001. Heap is a percentage of the container memory limit.
-# Note: services has no main class yet. `java -jar` needs Main-Class in the assembly manifest, so the
-# container cannot start until the services module declares one (owner: service-engineer).
+# `java -jar` starts the assembly manifest's Main-Class, org.scholarchain.services.Main (the HTTP
+# service). build.sbt sets it for services (Compile / mainClass and assembly / mainClass), because sbt
+# discovers two mains there; the batch image runs batch.BatchMain with -cp instead.
 FROM eclipse-temurin:17.0.20_8-jre-noble@sha256:39d618b8fda3408cfe792db2b666c0e3db8ea4ae263ab4d0c3805933e5355f45
 
 RUN groupadd --gid 10001 scholarchain \

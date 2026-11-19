@@ -80,6 +80,21 @@ class StorageLoadConfigSpec extends FunSuite with TestSupport {
       |  edgeSupport = example-edge-support
       |  affiliationEdges = example-affiliation-edges
       |  workTopicLinks = example-work-topic-links
+      |  queryJob = example-query-job
+      |  idempotencyKey = example-idempotency-key
+      |}
+      |queues {
+      |  embeddingQueueUrl = "https://sqs.us-east-1.amazonaws.com/123456789012/example-embedding"
+      |  embeddingDlqUrl = "https://sqs.us-east-1.amazonaws.com/123456789012/example-embedding-dlq"
+      |}
+      |awsEndpoints {
+      |  s3 = "http://localhost:4566"
+      |  dynamoDb = "http://127.0.0.1:8000"
+      |  s3Vectors = "http://localhost:4567/vectors"
+      |  neptuneData = "http://127.0.0.1:8182"
+      |  sqs = "http://localhost:9324"
+      |  secretsManager = "http://localhost:4568"
+      |  bedrockRuntime = "https://bedrock.example.invalid"
       |}
       |entityResolution { policyVersion = er-v1, acceptThreshold = 0.93, rejectThreshold = 0.35,
       |  llmBandMin = 0.65, llmBandMax = 0.93, maxEvidencePerDecision = 64 }
@@ -92,13 +107,27 @@ class StorageLoadConfigSpec extends FunSuite with TestSupport {
       |models {
       |  embeddingModel = example-embedding-model
       |  synthesisModel = example-synthesis-model
-      |  verificationModel = example-verification-model
+      |  verificationModel = example-synthesis-model
+      |  llmProvider = anthropic
+      |  embeddingProvider = voyage
+      |  embeddingDimension = 1024
+      |  maxOutputTokens = 2048
+      |  requestTimeoutMs = 20000
+      |  maxRetries = 3
+      |  anthropic { modelId = example-synthesis-model, baseUrl = "https://anthropic.example.invalid" }
+      |  voyage { modelId = example-embedding-model, baseUrl = "https://voyage.example.invalid" }
+      |  bedrock {
+      |    modelId = "example.synthesis-model-v1:0"
+      |    inferenceProfileId = "us.example.synthesis-model-v1:0"
+      |  }
       |}
       |operations { synchronousDeadlineMs = 15000, maxWorkflowRetries = 2, maxConcurrentLlmCalls = 8 }
       |secrets {
       |  modelEndpointSecretId = "scholarchain/dev/model-endpoint"
       |  openSearchSecretId = "arn:aws:secretsmanager:us-east-1:123456789012:secret:scholarchain/dev/opensearch-AbCdEf"
       |  apiTokenSecretId = "scholarchain/dev/api-token"
+      |  anthropicApiKeySecretId = "scholarchain/dev/anthropic-api-key"
+      |  voyageApiKeySecretId = "scholarchain/dev/voyage-api-key"
       |}
       |""".stripMargin
 
@@ -176,10 +205,12 @@ class StorageLoadConfigSpec extends FunSuite with TestSupport {
   }
 
   test("the DynamoDB section maps each configuration key to one logical table ID") {
+    // P13B-B3 appended the two optional query runtime tables after the sixteen.
     assertEquals(
-      DynamoDbConfig.Tables.map(_._1),
+      DynamoDbConfig.Tables.map(_._1) ++ DynamoDbConfig.QueryRuntimeTables.map(_._1),
       sampleDynamoDb.productElementNames.toVector
     )
+    assertEquals(sampleDynamoDb.byFieldName.map(_._1), DynamoDbConfig.Tables.map(_._1))
     assertEquals(
       DynamoDbConfig.ControlTableIds,
       Vector("RunLedger", "EntityLinkCache", "QuerySession", "EvidenceBundle", "ArtifactRegistry")
@@ -209,7 +240,7 @@ class StorageLoadConfigSpec extends FunSuite with TestSupport {
     assertEquals(m("work-topic-links"), "example-work-topic-links")
     assertEquals(
       ConfigSchema.fields.filter(_.path.head == "dynamoDb").map(_.path(1)),
-      DynamoDbConfig.Tables.map(_._1)
+      DynamoDbConfig.Tables.map(_._1) ++ DynamoDbConfig.QueryRuntimeTables.map(_._1)
     )
   }
 
@@ -383,11 +414,12 @@ class StorageLoadConfigSpec extends FunSuite with TestSupport {
   // ---- (c) S3 Vectors dimension and distance metric -------------------------------------------
 
   test("s3Vectors.dimension is accepted within 1..4096 and rejected outside it") {
+    // The full sample sets models.embeddingDimension, which must equal s3Vectors.dimension
+    // (P13B-B3), so an accepted index dimension is set in both places.
     Seq(1, 8, 1024, 4096).foreach { d =>
-      assertEquals(
-        resolve(full("s3Vectors.dimension", ujson.Num(d))).map(_.s3Vectors.dimension),
-        Right(Some(d))
-      )
+      val t = full("s3Vectors.dimension", ujson.Num(d))
+      t("models")("embeddingDimension") = ujson.Num(d)
+      assertEquals(resolve(t).map(_.s3Vectors.dimension), Right(Some(d)))
     }
     Seq(0, -1, 4097, Int.MaxValue).foreach { d =>
       rejects(full("s3Vectors.dimension", ujson.Num(d)), INVALID_VALUE, "s3Vectors.dimension")

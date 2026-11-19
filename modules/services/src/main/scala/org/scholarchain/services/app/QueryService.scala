@@ -315,8 +315,13 @@ final class QueryService(
     val sessionId = cmd.sessionId.getOrElse(defaultSession(p))
     val queryId = CollaborationWorkflow.queryId(sessionId, cmd.question, at)
     val jobId = jobIdOf(queryId).get
-    val deadline = clock.nanoTime() + (if (cmd.mode == ResponseMode.SYNC) settings.syncDeadlineMs
-                                       else settings.asyncDeadlineMs) * 1000000L
+    // syncHandOff (P13B-B6, R6-05): a synchronous job runs under the async deadline; only the HTTP
+    // wait is bounded by syncDeadlineMs, after which the request is handed off (202)
+    val handOff = settings.syncHandOff && cmd.mode == ResponseMode.SYNC
+    val waitStart = clock.nanoTime()
+    val deadline = waitStart + (if (cmd.mode == ResponseMode.SYNC && !handOff)
+                                  settings.syncDeadlineMs
+                                else settings.asyncDeadlineMs) * 1000000L
     // the first failure of a keyed request whose key is stored: the key replays this failure, so the
     // message says a retry needs a new key (P10-repair-02 finding 4, human decision "Say 'new key'
     // up front"); `retryable` and Retry-After stay as they are (retry, with a new key)
@@ -411,6 +416,37 @@ final class QueryService(
             cmd.mode match {
               case ResponseMode.ASYNC =>
                 Right(QueryResult.Accepted(queryId, jobId, JobState.QUEUED, replayed = false))
+              case ResponseMode.SYNC if handOff =>
+                val waitMs =
+                  math.max(1L, settings.syncDeadlineMs - (clock.nanoTime() - waitStart) / 1000000L)
+                val finished =
+                  try { slot.get(waitMs, TimeUnit.MILLISECONDS); true }
+                  catch {
+                    case _: TimeoutException      => false
+                    case _: CancellationException => true
+                    case _: ExecutionException    => true
+                    case _: InterruptedException  =>
+                      Thread.currentThread().interrupt(); false
+                  }
+                if (!finished) {
+                  // handed off: the job keeps running to its async deadline (its watchdog is set)
+                  val state =
+                    jobs.read(jobId).toOption.flatten.map(_.state).getOrElse(JobState.QUEUED)
+                  if (state.terminal) first(QueryService.timeoutApiError, keyed)
+                  else Right(QueryResult.Accepted(queryId, jobId, state, replayed = false))
+                } else
+                  writeFailure.get match {
+                    case Some((e, true))  => Left(pending(e))
+                    case Some((e, false)) => Left(keyed(e))
+                    case None             =>
+                      first(
+                        ApiError.hinted(
+                          ErrorCode.REQUEST_IN_PROGRESS,
+                          "the original request is still running"
+                        ),
+                        pending
+                      )
+                  }
               case ResponseMode.SYNC =>
                 val remaining = math.max(1L, (deadline - clock.nanoTime()) / 1000000L) +
                   math.max(0L, syncWaitGraceMs)

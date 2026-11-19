@@ -1,0 +1,30 @@
+FAIL: expected 'require <services repository>:0a40e8da1fb27fcb4bb7fec44deaba6afd68af53 and <batch repository>:0a40e8da1fb27fcb4bb7fec44deaba6afd68af53 to exist in ECR (read-only); refuse otherwise' in dry.out: ::ok:: approved source 0a40e8da1fb27fcb4bb7fec44deaba6afd68af53; HEAD d2b261266947593650443cc5a8399eebd55dbf33 differs from it only under docs/agent-runs/ (1 path(s))
+::ok:: approval record /private/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/tmp.Z8kjXEx1qK/repo/docs/agent-runs/test/human-gate-deploy-1.md (estimated 2.50 <= max 5 USD)
+::step:: check plan
+::ok:: Terraform workspace default
+---- full plan (terraform show /private/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/tmp.Z8kjXEx1qK/repo/target/plans/course/infra.tfplan) ----
+FAKE FULL PLAN TEXT (/private/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/tmp.Z8kjXEx1qK/repo/target/plans/course/infra.tfplan)
+  # module.data_lake.aws_s3_bucket.this["raw"] will be create
+---- end of full plan ----
+---- plan summary (from terraform show -json) ----
+create: 1
+update: 0
+replace: 0
+delete: 0
+no-op/read: 0
+import: 0
+-- resources by type (all actions) --
+1	aws_s3_bucket
+-- task-definition replacements (a new image; not counted as destructive) --
+-- destructive entries (delete or replace) --
+task-definition replacements: 0
+destructive entries: 0
+---------------------------------------------------
+-- capacity reductions of the running service (scale-down) --
+scale-down entries: 0
+::ok:: full plan for 0a40e8da1fb27fcb4bb7fec44deaba6afd68af53 (HEAD d2b261266947593650443cc5a8399eebd55dbf33); platform linux/arm64; region us-east-1
+DRY RUN: nothing built, pushed or applied. With --execute:
+  1. require <services repository>:0a40e8da1fb27fcb4bb7fec44deaba6afd68af53 to exist in ECR (read-only); refuse otherwise
+  2. terraform apply /private/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/tmp.Z8kjXEx1qK/repo/target/plans/course/infra.tfplan
+  3. wait for ECS services-stable and verify the running revision is 0a40e8da1fb27fcb4bb7fec44deaba6afd68af53
+  4. scripts/smoke-test.sh --env course through the CloudFront URL

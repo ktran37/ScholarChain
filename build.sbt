@@ -8,7 +8,13 @@
 //   storageApi        -> core          (storage interfaces; rag depends on this, not storage)
 //   storage           -> core, storageApi
 //   rag               -> core, storageApi
-//   services          -> core, rag
+//   services          -> core, rag, storage, entityResolution
+//                        (composition root for the HTTP service and the batch entry points).
+//                        The storage and entityResolution edges are decision 11 of
+//                        docs/agent-runs/phase-13b/drafts/preparation.md, accepted by the human
+//                        on 2026-11-17 ("accept all decisions, implement bedrock client").
+//                        rag still depends only on core and storageApi and does not reach storage;
+//                        entityResolution still depends only on core.
 //   adversarial       -> core, hadoop, entityResolution, sparkAnalytics, storage, rag, services
 //                        (test-only project, including their test helpers).
 //                        The sparkAnalytics edge was approved by the human on 2026-11-11,
@@ -22,9 +28,14 @@
 //                        The services edge (test scope only) was approved by the human on
 //                        2026-11-15, docs/agent-runs/phase-11/run-status.md, section
 //                        "Module-graph decision: tests/adversarial -> services (test scope)".
-//                        storageApi reaches adversarial through storage and rag. No production
-//                        module depends on storage, and rag does not depend on storage.
-//                        services still depends only on core and rag.
+//                        storageApi reaches adversarial through storage and rag. The only
+//                        production module that depends on storage is services; rag does not
+//                        depend on storage, directly or through another module.
+//
+// AWS SDK for Java v2 (Phase 13b): storage declares s3, dynamodb, s3vectors, neptunedata, sqs,
+// secretsmanager and url-connection-client; rag declares bedrockruntime and url-connection-client.
+// No other module declares an AWS SDK artifact. The `httpClientFence` gate step checks the resolved
+// Runtime classpaths (project/ClasspathFence.scala).
 //
 // Environment input read by build code: SCHOLARCHAIN_IMAGE_TAG (optional), the image reference for
 // `dockerLocal`. Default: scholarchain-services:local. No other variable is read by build code.
@@ -200,21 +211,39 @@ lazy val storage = (project in file("modules/storage"))
   .dependsOn(core, storageApi)
   .settings(
     commonSettings,
-    name := "scholarchain-storage"
+    name := "scholarchain-storage",
+    libraryDependencies ++= Seq(
+      Dependencies.awsS3,
+      Dependencies.awsDynamoDb,
+      Dependencies.awsS3Vectors,
+      Dependencies.awsNeptuneData,
+      Dependencies.awsSqs,
+      Dependencies.awsSecretsManager,
+      Dependencies.awsUrlConnectionClient
+    )
   )
 
 lazy val rag = (project in file("modules/rag"))
   .dependsOn(core, storageApi)
   .settings(
     commonSettings,
-    name := "scholarchain-rag"
+    name := "scholarchain-rag",
+    libraryDependencies ++= Seq(
+      Dependencies.awsBedrockRuntime,
+      Dependencies.awsUrlConnectionClient
+    )
   )
 
 lazy val services = (project in file("modules/services"))
-  .dependsOn(core, rag)
+  .dependsOn(core, rag, storage, entityResolution)
   .settings(
     commonSettings,
-    name := "scholarchain-services"
+    name := "scholarchain-services",
+    // sbt discovers two mains here (Main and batch.BatchMain), so neither is chosen by default. The
+    // services jar's Main-Class is the HTTP service (docker/services/Dockerfile runs `java -jar`);
+    // the batch image names BatchMain on its `java -cp` command line (docker/batch/Dockerfile).
+    Compile / mainClass := Some("org.scholarchain.services.Main"),
+    assembly / mainClass := Some("org.scholarchain.services.Main")
   )
 
 // ---- The gate --------------------------------------------------------------------------------
@@ -239,6 +268,7 @@ lazy val gateCommands: Seq[String] = Seq(
   "scalafmtCheckAll",
   "scalafmtSbtCheck",
   "Test/compile",
+  "httpClientFence", // resolved Runtime classpaths: one AWS HTTP client, no Netty/Apache/Mockito
   "test", // aggregated module tests, including the adversarial project
   "reload plugins",
   "test", // meta-build tests (project/src/test)
@@ -307,6 +337,25 @@ lazy val markTestRunRecordCommand: Command =
     cleared
   }
 
+lazy val httpClientFence = taskKey[Unit](
+  "Fails when Netty, the AWS CRT, an AWS SDK HTTP client other than url-connection-client, an " +
+    "Apache HTTP client or Mockito is on the Runtime classpath of storage, rag or services, when " +
+    "another production module carries the AWS SDK, or when a classpath entry has no moduleID"
+)
+
+/** Every entry of a project's Runtime classpath, one fence entry per file. An entry without a
+  * moduleID is kept (as `None`) so that the fence reports it instead of skipping it. Each entry
+  * also records the AWS SDK HTTP service interfaces its jar registers (review P13B-R3-09).
+  */
+def runtimeEntries(cp: Classpath): Seq[ClasspathFence.Entry] =
+  cp.map { a =>
+    ClasspathFence.Entry(
+      a.data.getName,
+      a.get(moduleID.key).map(m => ClasspathFence.Module(m.organization, m.name, m.revision)),
+      ClasspathFence.httpServices(a.data)
+    )
+  }
+
 lazy val dockerLocalBuild = taskKey[Unit](
   "Builds the local services image from docker/services with the assembled services jar"
 )
@@ -328,6 +377,28 @@ lazy val root = (project in file("."))
     publish / skip := true,
     repoRoot := baseDirectory.value,
     commands ++= Seq(markTestRunCommand, markTestRunGatePassedCommand, markTestRunRecordCommand),
+    httpClientFence := {
+      val log = streams.value.log
+      val fenced: Map[String, Seq[ClasspathFence.Entry]] = Map(
+        "storage" -> runtimeEntries((storage / Runtime / managedClasspath).value),
+        "rag" -> runtimeEntries((rag / Runtime / managedClasspath).value),
+        "services" -> runtimeEntries((services / Runtime / managedClasspath).value)
+      )
+      val awsFree: Map[String, Seq[ClasspathFence.Entry]] = Map(
+        "core" -> runtimeEntries((core / Runtime / managedClasspath).value),
+        "storageApi" -> runtimeEntries((storageApi / Runtime / managedClasspath).value),
+        "entityResolution" -> runtimeEntries((entityResolution / Runtime / managedClasspath).value),
+        "hadoop" -> runtimeEntries((hadoop / Runtime / managedClasspath).value),
+        "sparkAnalytics" -> runtimeEntries((sparkAnalytics / Runtime / managedClasspath).value)
+      )
+      (fenced ++ awsFree).toSeq.sortBy(_._1).foreach { case (p, es) =>
+        ClasspathFence.report(p, es).foreach(line => log.info(line))
+      }
+      val problems = ClasspathFence.problems(fenced, awsFree)
+      problems.foreach(p => log.error(s"httpClientFence: $p"))
+      if (problems.nonEmpty) sys.error(s"httpClientFence failed with ${problems.size} problem(s)")
+      log.info("httpClientFence: passed")
+    },
     dockerLocalBuild := {
       val jar = (services / assembly).value
       val context = (services / target).value / "docker-context"

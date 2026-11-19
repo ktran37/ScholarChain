@@ -40,7 +40,7 @@ class ConfigSchemaSpec extends FunSuite {
     assert(!spec.envOverridable)
   }
 
-  test("only the secret references and the P7-WO-01e storage-load values are optional") {
+  test("only the secret references, the P7-WO-01e and the P13B-B3 values are optional") {
     val dynamoDb = DynamoDbConfig.Tables.map((f, _) => s"dynamoDb.$f").toSet
     assertEquals(
       ConfigSchema.fields.filterNot(_.required).map(_.dotted).toSet,
@@ -53,7 +53,7 @@ class ConfigSchemaSpec extends FunSuite {
         "neptune.loaderRoleArn",
         "s3Vectors.dimension",
         "s3Vectors.distanceMetric"
-      ) ++ dynamoDb
+      ) ++ dynamoDb ++ LiveClientConfigSpec.AddedPaths
     )
     // Only the dynamoDb names are required with their section.
     assertEquals(

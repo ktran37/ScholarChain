@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Offline tests of scripts/package.sh (decision D4; README Phase 13 work order item 2): one sbt
 # call builds the Hadoop, Spark and services assemblies; the services image is built from
-# docker/services/Dockerfile for the platform, tagged with the full Git SHA and labelled; the
+# docker/services/Dockerfile and the batch image from docker/batch/Dockerfile (P13B-B7; the same
+# services jar) for the platform, each tagged with the full Git SHA and labelled; the
 # manifest (commit, dirty flag, UTC time, sbt/java/docker versions, each jar with size and sha256,
 # image tag and local image ID) and SHA256SUMS are written to target/package/<tag>/; a dirty tree
 # is refused unless --allow-dirty, which tags <sha>-dirty; --source-sha binds an ancestor that
@@ -25,7 +26,7 @@ M="${PKG}/manifest.json"
 [[ -f "$M" ]] || fail "no manifest at ${M}"
 has "$out" "manifest    : ${M}"
 has "$out" "package built; nothing was pushed"
-jq -e --arg s "$HEAD_SHA" '.manifestVersion == 1 and .commitSha == $s and .headSha == $s and .dirty == false and .tag == $s
+jq -e --arg s "$HEAD_SHA" '.manifestVersion == 2 and .commitSha == $s and .headSha == $s and .dirty == false and .tag == $s
   and (.builtAt | test("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"))' "$M" >/dev/null || fail "manifest identity: $(cat "$M")"
 ok "manifest: commit = HEAD = tag (full 40-hex SHA), dirty false, UTC build time"
 jq -e --arg sbt "$(sed -n 's/^sbt.version=//p' "${REAL_ROOT}/project/build.properties")" \
@@ -53,6 +54,25 @@ jq -e --arg s "$HEAD_SHA" --arg id "$IMAGE_ID" '.image.reference == ("scholarcha
   fail "manifest image: $(jq .image "$M")"
 [[ "$(jq -r .image.dockerfileSha256 "$M")" == "$(shasum -a 256 docker/services/Dockerfile | cut -c1-64)" ]] || fail "Dockerfile sha256"
 ok "image built from docker/services/Dockerfile for linux/arm64, tagged scholarchain-services:<full sha>, labelled with the revision; local image ID recorded"
+
+# P13B-B7: the batch image, from docker/batch/Dockerfile with the same services jar, same platform.
+grep -q -- "^build --platform linux/arm64 --label org.opencontainers.image.revision=${HEAD_SHA} --label org.scholarchain.dirty=false -t scholarchain-batch:${HEAD_SHA} ${REPO}/target/package/.build-" \
+  "${FAKE_DIR}/docker.log" || fail "docker build of the batch image: $(cat "${FAKE_DIR}/docker.log")"
+[[ "$(grep -c '^build ' "${FAKE_DIR}/docker.log")" == 2 ]] || fail "expected two docker builds: $(cat "${FAKE_DIR}/docker.log")"
+BATCH_ID="$(awk -F '\t' -v r="scholarchain-batch:${HEAD_SHA}" '$1 == r { id = $2 } END { print id }' "${FAKE_DIR}/docker-images")"
+[[ "$BATCH_ID" =~ ^sha256:[0-9a-f]{64}$ && "$BATCH_ID" != "$IMAGE_ID" ]] || fail "batch image ID '${BATCH_ID}'"
+SERVICES_SUM="$(jq -r '.jars[] | select(.module == "services") | .sha256' "$M")"
+jq -e --arg s "$HEAD_SHA" --arg id "$BATCH_ID" --arg sum "$SERVICES_SUM" --arg df "$(shasum -a 256 docker/batch/Dockerfile | cut -c1-64)" '
+  .batchImage.name == "scholarchain-batch" and .batchImage.reference == ("scholarchain-batch:" + $s) and .batchImage.tag == $s
+  and .batchImage.platform == "linux/arm64" and .batchImage.localImageId == $id
+  and .batchImage.dockerfile == "docker/batch/Dockerfile" and .batchImage.dockerfileSha256 == $df
+  and .batchImage.servicesJarSha256 == $sum and .image.servicesJarSha256 == $sum
+  and .batchImage.servicesJar == .image.servicesJar and (.batchImage.servicesJar | startswith("jars/"))
+  and .logs == ["sbt.log", "docker-build.log", "docker-build-batch.log"]' "$M" >/dev/null ||
+  fail "manifest batchImage: $(jq '{image, batchImage, logs}' "$M")"
+[[ -s "${PKG}/docker-build-batch.log" && -s "${PKG}/docker-build.log" ]] || fail "docker build logs"
+has "$out" "batch image : scholarchain-batch:${HEAD_SHA} ${BATCH_ID}"
+ok "batch image built from docker/batch/Dockerfile with the same services jar (sha256 recorded for both images), for linux/arm64, tagged scholarchain-batch:<full sha>, labelled; recorded next to the services image"
 if grep -Eq '^(push|login|tag) ' "${FAKE_DIR}/docker.log"; then fail "package.sh pushed, logged in or tagged for a registry: $(cat "${FAKE_DIR}/docker.log")"; fi
 no_aws_calls "package"
 [[ -z "$(git_repo status --porcelain --untracked-files=normal)" ]] || fail "package.sh left the tree dirty"
@@ -74,9 +94,9 @@ run_ok "package again" "${T}/pkg2.out" bash scripts/package.sh
 ok "rebuilding the same tag replaces target/package/<sha>/ and leaves no temporary directory"
 
 run_ok "package --platform linux/amd64" "${T}/pkg3.out" bash scripts/package.sh --platform linux/amd64
-[[ "$(jq -r .image.platform "$M")" == linux/amd64 ]] || fail "platform not recorded"
-grep -q -- '^build --platform linux/amd64 ' "${FAKE_DIR}/docker.log" || fail "docker build platform"
-ok "--platform linux/amd64 is passed to docker build and recorded"
+[[ "$(jq -r .image.platform "$M")" == linux/amd64 && "$(jq -r .batchImage.platform "$M")" == linux/amd64 ]] || fail "platform not recorded"
+[[ "$(grep -c -- '^build --platform linux/amd64 ' "${FAKE_DIR}/docker.log")" == 2 ]] || fail "docker build platform"
+ok "--platform linux/amd64 is passed to both docker builds and recorded for both images"
 
 # ---------------------------------------------------------------- dirty tree
 echo "# local edit" >>infra/terraform/envs/course/course.tfvars
@@ -86,9 +106,10 @@ run_refused "dirty tree" "source tree is dirty (above); commit first, or pass --
 ok "a dirty tree is refused before any sbt or docker call"
 run_ok "package --allow-dirty" "${T}/dirty.out" bash scripts/package.sh --allow-dirty
 DM="${REPO}/target/package/${HEAD_SHA}-dirty/manifest.json"
-jq -e --arg s "$HEAD_SHA" '.dirty == true and .tag == ($s + "-dirty") and .commitSha == $s and .image.tag == ($s + "-dirty")' "$DM" >/dev/null ||
+jq -e --arg s "$HEAD_SHA" '.dirty == true and .tag == ($s + "-dirty") and .commitSha == $s and .image.tag == ($s + "-dirty") and .batchImage.tag == ($s + "-dirty")' "$DM" >/dev/null ||
   fail "dirty manifest: $(cat "$DM")"
 grep -q -- "--label org.scholarchain.dirty=true -t scholarchain-services:${HEAD_SHA}-dirty " "${FAKE_DIR}/docker.log" || fail "dirty image tag"
+grep -q -- "--label org.scholarchain.dirty=true -t scholarchain-batch:${HEAD_SHA}-dirty " "${FAKE_DIR}/docker.log" || fail "dirty batch image tag"
 has "${T}/dirty.out" "DIRTY build: tag ${HEAD_SHA}-dirty; deploy.sh refuses it"
 ok "--allow-dirty builds <sha>-dirty with dirty: true in the manifest and the image label"
 run_refused "--allow-dirty with --source-sha" "--allow-dirty cannot be combined with --source-sha" bash scripts/package.sh --allow-dirty --source-sha "$HEAD_SHA"
@@ -121,8 +142,19 @@ export FAKE_SBT_SKIP_PRINT=services
 run_refused "sbt prints only two jar paths" "expected 3 assembly jar paths from sbt, got 2" bash scripts/package.sh
 unset FAKE_SBT_SKIP_PRINT
 export FAKE_DOCKER_BUILD_RC=1
-run_refused "docker build fails" "docker build failed (exit 1" bash scripts/package.sh
+run_refused "docker build fails" "docker build of scholarchain-services failed (exit 1" bash scripts/package.sh
 unset FAKE_DOCKER_BUILD_RC
+export FAKE_DOCKER_BUILD_FAIL_NAME=scholarchain-batch
+run_refused "only the batch image build fails" "docker build of scholarchain-batch failed (exit 1" bash scripts/package.sh
+unset FAKE_DOCKER_BUILD_FAIL_NAME
+# The batch Dockerfile is required (P13B-B7); a missing one is refused before any build.
+git_repo rm -q docker/batch/Dockerfile
+commit_all "no batch Dockerfile" >/dev/null
+reset_fake_logs
+run_refused "no docker/batch/Dockerfile" "missing ${REPO}/docker/batch/Dockerfile" bash scripts/package.sh
+[[ ! -s "${FAKE_DIR}/sbt.log" && ! -s "${FAKE_DIR}/docker.log" ]] || fail "built something without the batch Dockerfile"
+git_repo revert --no-edit HEAD >/dev/null
+ok "a missing batch Dockerfile is refused before any sbt or docker call"
 [[ ! -e "$NEW" ]] || fail "a failed build left target/package/<sha>/"
 [[ -z "$(find "${REPO}/target/package" -maxdepth 1 -name '.build-*')" ]] || fail "a failed build left a temporary directory"
 ok "a failed sbt or docker build leaves no package directory and no temporary directory"

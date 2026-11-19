@@ -1,0 +1,26 @@
+P13B-B7-FOLLOW-04 (infra-engineer), 2026-11-18. Offline only: no AWS call of any kind, no plan against AWS,
+no apply or destroy, no AWS CLI, no aws-api MCP, no sbt. infra/terraform/modules/observability/main.tf not edited.
+Each command was run from the repository root as one plain command; its output went to the file named.
+An empty log means the command printed nothing. Exit statuses as reported by the harness.
+
+bash scripts/test/test-run-batch-task.sh                           (stdout to the session)                  exit 0 (PASS: 90 checks)
+terraform -chdir=infra/terraform fmt -check -recursive            -> terraform-fmt-check.log (empty)       exit 0
+terraform -chdir=infra/terraform/envs/course validate -no-color    -> terraform-validate-envs-course.log   exit 0
+shellcheck -x scripts/run-batch-task.sh scripts/test/test-run-batch-task.sh scripts/test/mutants.sh
+                                                                   -> shellcheck.log (empty)                exit 0
+bash -n scripts/run-batch-task.sh                                  (no output)                              exit 0
+bash -n scripts/test/test-run-batch-task.sh                        (no output)                              exit 0
+bash -n scripts/test/mutants.sh                                    (no output)                              exit 0
+bash scripts/test/test-terraform-offline.sh                        -> test-terraform-offline.log            exit 0 (97 runs pass)
+bash scripts/test/run-all.sh scripts/test/evidence/p13b-b7-follow-04/run-all-logs
+                                                                   -> run-all.out, run-all-logs/            exit 0 (17 files, 0 failed)
+trivy config --exit-code 1 --skip-check-update infra/terraform     -> trivy-config.log                      exit 0
+bash scripts/test/mutants.sh --log-dir scripts/test/evidence/p13b-b7-follow-04/mutants-scripts test-run-batch-task.sh
+                                                                   -> mutants-scripts.out, mutants-scripts/ exit 0 (29 mutants, 29 killed;
+                                                                      V20 updated; new: V28-V32 for the --run-id rule,
+                                                                      V33-V37 for the entity-resolution dry-run text and call budget)
+
+Account-ID check before hashing: every 12-digit number in this directory is the documentation example
+111122223333 or the test-archive-evidence.sh fixture constant 127311923021 (a test input, also in the
+p13b-b7-follow-02 and -03 evidence); the only other 12-digit run is inside a sha256 hex string in
+run-all-logs/test-deploy.log line 38. No real account ID.

@@ -137,7 +137,7 @@ class LateKnownLoadSpec extends FunSuite {
       ),
       r2.neptuneSubmitAttempts.toString
     )
-    assertEquals(r2.ruleVersion, "storage-loader/9")
+    assertEquals(r2.ruleVersion, "storage-loader/10")
   }
 
   test(
@@ -164,6 +164,6 @@ class LateKnownLoadSpec extends FunSuite {
       ),
       r2.neptuneSubmitAttempts.toString
     )
-    assertEquals(r2.ruleVersion, "storage-loader/9")
+    assertEquals(r2.ruleVersion, "storage-loader/10")
   }
 }

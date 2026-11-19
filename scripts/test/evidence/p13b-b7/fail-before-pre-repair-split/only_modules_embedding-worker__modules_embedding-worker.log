@@ -1,0 +1,423 @@
+Initializing provider plugins...
+- Finding latest version of hashicorp/aws...
+- Installing hashicorp/aws v6.73.0...
+- Installed hashicorp/aws v6.73.0 (unauthenticated)
+
+Terraform has created a lock file .terraform.lock.hcl to record the provider
+selections it made above. Include this file in your version control repository
+so that Terraform can guarantee to make the same selections by default when
+you run "terraform init" in the future.
+
+
+Warning: Incomplete lock file information for providers
+
+Due to your customized provider installation methods, Terraform was forced to
+calculate lock file checksums locally for the following providers:
+  - hashicorp/aws
+
+The current .terraform.lock.hcl file only includes checksums for
+darwin_arm64, so Terraform running on another platform will fail to install
+these providers.
+
+To calculate additional checksums for another platform, run:
+  terraform providers lock -platform=linux_amd64
+(where linux_amd64 is the platform to generate)
+Terraform has been successfully initialized!
+
+You may now begin working with Terraform. Try running "terraform plan" to see
+any changes that are required for your infrastructure. All Terraform commands
+should now work.
+
+If you ever set or change modules or backend configuration for Terraform,
+rerun this command to reinitialize your working directory. If you forget, other
+commands will detect it and remind you to do so if necessary.
+tests/offline--001.tftest.hcl... in progress
+  run "queues"... fail
+
+Error: No value for required variable
+
+  on main.tf line 64:
+  64: variable "voyage_secret_arn" { type = string }
+
+The module under test for run block "queues" has a required variable
+"voyage_secret_arn" with no set value. Use a -var or -var-file command line
+argument or add this variable into a "variables" block within the test file
+or run block.
+tests/offline--001.tftest.hcl... tearing down
+tests/offline--001.tftest.hcl... fail
+tests/offline--002.tftest.hcl... in progress
+  run "queue_policies"... fail
+
+Error: No value for required variable
+
+  on main.tf line 64:
+  64: variable "voyage_secret_arn" { type = string }
+
+The module under test for run block "queue_policies" has a required variable
+"voyage_secret_arn" with no set value. Use a -var or -var-file command line
+argument or add this variable into a "variables" block within the test file
+or run block.
+tests/offline--002.tftest.hcl... tearing down
+tests/offline--002.tftest.hcl... fail
+tests/offline--003.tftest.hcl... in progress
+  run "worker_service_and_scaling"... fail
+
+Error: No value for required variable
+
+  on main.tf line 64:
+  64: variable "voyage_secret_arn" { type = string }
+
+The module under test for run block "worker_service_and_scaling" has a
+required variable "voyage_secret_arn" with no set value. Use a -var or
+-var-file command line argument or add this variable into a "variables" block
+within the test file or run block.
+tests/offline--003.tftest.hcl... tearing down
+tests/offline--003.tftest.hcl... fail
+tests/offline--004.tftest.hcl... in progress
+  run "busy_queue_never_lowers_capacity"... fail
+
+Error: No value for required variable
+
+  on main.tf line 64:
+  64: variable "voyage_secret_arn" { type = string }
+
+The module under test for run block "busy_queue_never_lowers_capacity" has a
+required variable "voyage_secret_arn" with no set value. Use a -var or
+-var-file command line argument or add this variable into a "variables" block
+within the test file or run block.
+tests/offline--004.tftest.hcl... tearing down
+tests/offline--004.tftest.hcl... fail
+tests/offline--005.tftest.hcl... in progress
+  run "one_message_with_a_starting_worker_stays_at_one"... fail
+
+Error: No value for required variable
+
+  on main.tf line 64:
+  64: variable "voyage_secret_arn" { type = string }
+
+The module under test for run block
+"one_message_with_a_starting_worker_stays_at_one" has a required variable
+"voyage_secret_arn" with no set value. Use a -var or -var-file command line
+argument or add this variable into a "variables" block within the test file
+or run block.
+tests/offline--005.tftest.hcl... tearing down
+tests/offline--005.tftest.hcl... fail
+tests/offline--006.tftest.hcl... in progress
+  run "start_cooldown_below_the_live_delay_bound_is_rejected"... fail
+
+Error: No value for required variable
+
+  on main.tf line 64:
+  64: variable "voyage_secret_arn" { type = string }
+
+The module under test for run block
+"start_cooldown_below_the_live_delay_bound_is_rejected" has a required
+variable "voyage_secret_arn" with no set value. Use a -var or -var-file
+command line argument or add this variable into a "variables" block within
+the test file or run block.
+tests/offline--006.tftest.hcl... tearing down
+tests/offline--006.tftest.hcl... fail
+tests/offline--007.tftest.hcl... in progress
+  run "start_cooldown_above_the_scale_in_window_is_rejected"... fail
+
+Error: No value for required variable
+
+  on main.tf line 64:
+  64: variable "voyage_secret_arn" { type = string }
+
+The module under test for run block
+"start_cooldown_above_the_scale_in_window_is_rejected" has a required
+variable "voyage_secret_arn" with no set value. Use a -var or -var-file
+command line argument or add this variable into a "variables" block within
+the test file or run block.
+tests/offline--007.tftest.hcl... tearing down
+tests/offline--007.tftest.hcl... fail
+tests/offline--008.tftest.hcl... in progress
+  run "the_old_60_second_cooldown_is_rejected"... fail
+
+Error: No value for required variable
+
+  on main.tf line 64:
+  64: variable "voyage_secret_arn" { type = string }
+
+The module under test for run block "the_old_60_second_cooldown_is_rejected"
+has a required variable "voyage_secret_arn" with no set value. Use a -var or
+-var-file command line argument or add this variable into a "variables" block
+within the test file or run block.
+tests/offline--008.tftest.hcl... tearing down
+tests/offline--008.tftest.hcl... fail
+tests/offline--009.tftest.hcl... in progress
+  run "single_worker_bound"... fail
+
+Error: No value for required variable
+
+  on main.tf line 64:
+  64: variable "voyage_secret_arn" { type = string }
+
+The module under test for run block "single_worker_bound" has a required
+variable "voyage_secret_arn" with no set value. Use a -var or -var-file
+command line argument or add this variable into a "variables" block within
+the test file or run block.
+tests/offline--009.tftest.hcl... tearing down
+tests/offline--009.tftest.hcl... fail
+tests/offline--010.tftest.hcl... in progress
+  run "iam_split"... fail
+
+Error: No value for required variable
+
+  on main.tf line 64:
+  64: variable "voyage_secret_arn" { type = string }
+
+The module under test for run block "iam_split" has a required variable
+"voyage_secret_arn" with no set value. Use a -var or -var-file command line
+argument or add this variable into a "variables" block within the test file
+or run block.
+tests/offline--010.tftest.hcl... tearing down
+tests/offline--010.tftest.hcl... fail
+tests/offline--011.tftest.hcl... in progress
+  run "worker_task"... fail
+
+Error: No value for required variable
+
+  on main.tf line 64:
+  64: variable "voyage_secret_arn" { type = string }
+
+The module under test for run block "worker_task" has a required variable
+"voyage_secret_arn" with no set value. Use a -var or -var-file command line
+argument or add this variable into a "variables" block within the test file
+or run block.
+tests/offline--011.tftest.hcl... tearing down
+tests/offline--011.tftest.hcl... fail
+tests/offline--012.tftest.hcl... in progress
+  run "worker_command_variable"... fail
+
+Error: No value for required variable
+
+  on main.tf line 64:
+  64: variable "voyage_secret_arn" { type = string }
+
+The module under test for run block "worker_command_variable" has a required
+variable "voyage_secret_arn" with no set value. Use a -var or -var-file
+command line argument or add this variable into a "variables" block within
+the test file or run block.
+tests/offline--012.tftest.hcl... tearing down
+tests/offline--012.tftest.hcl... fail
+tests/offline--013.tftest.hcl... in progress
+  run "worker_command_not_the_embedding_family_refused"... fail
+
+Error: No value for required variable
+
+  on main.tf line 64:
+  64: variable "voyage_secret_arn" { type = string }
+
+The module under test for run block
+"worker_command_not_the_embedding_family_refused" has a required variable
+"voyage_secret_arn" with no set value. Use a -var or -var-file command line
+argument or add this variable into a "variables" block within the test file
+or run block.
+tests/offline--013.tftest.hcl... tearing down
+tests/offline--013.tftest.hcl... fail
+tests/offline--014.tftest.hcl... in progress
+  run "worker_provider_switch_in_common_env_refused"... fail
+
+Error: No value for required variable
+
+  on main.tf line 64:
+  64: variable "voyage_secret_arn" { type = string }
+
+The module under test for run block
+"worker_provider_switch_in_common_env_refused" has a required variable
+"voyage_secret_arn" with no set value. Use a -var or -var-file command line
+argument or add this variable into a "variables" block within the test file
+or run block.
+tests/offline--014.tftest.hcl... tearing down
+tests/offline--014.tftest.hcl... fail
+tests/offline--015.tftest.hcl... in progress
+  run "worker_localhost_queue_refused"... fail
+
+Error: No value for required variable
+
+  on main.tf line 64:
+  64: variable "voyage_secret_arn" { type = string }
+
+The module under test for run block "worker_localhost_queue_refused" has a
+required variable "voyage_secret_arn" with no set value. Use a -var or
+-var-file command line argument or add this variable into a "variables" block
+within the test file or run block.
+tests/offline--015.tftest.hcl... tearing down
+tests/offline--015.tftest.hcl... fail
+tests/offline--016.tftest.hcl... in progress
+  run "worker_aws_endpoint_url_refused"... fail
+
+Error: No value for required variable
+
+  on main.tf line 64:
+  64: variable "voyage_secret_arn" { type = string }
+
+The module under test for run block "worker_aws_endpoint_url_refused" has a
+required variable "voyage_secret_arn" with no set value. Use a -var or
+-var-file command line argument or add this variable into a "variables" block
+within the test file or run block.
+tests/offline--016.tftest.hcl... tearing down
+tests/offline--016.tftest.hcl... fail
+tests/offline--017.tftest.hcl... in progress
+  run "worker_aws_endpoint_url_service_refused"... fail
+
+Error: No value for required variable
+
+  on main.tf line 64:
+  64: variable "voyage_secret_arn" { type = string }
+
+The module under test for run block "worker_aws_endpoint_url_service_refused"
+has a required variable "voyage_secret_arn" with no set value. Use a -var or
+-var-file command line argument or add this variable into a "variables" block
+within the test file or run block.
+tests/offline--017.tftest.hcl... tearing down
+tests/offline--017.tftest.hcl... fail
+tests/offline--018.tftest.hcl... in progress
+  run "worker_java_tool_options_refused"... fail
+
+Error: No value for required variable
+
+  on main.tf line 64:
+  64: variable "voyage_secret_arn" { type = string }
+
+The module under test for run block "worker_java_tool_options_refused" has a
+required variable "voyage_secret_arn" with no set value. Use a -var or
+-var-file command line argument or add this variable into a "variables" block
+within the test file or run block.
+tests/offline--018.tftest.hcl... tearing down
+tests/offline--018.tftest.hcl... fail
+tests/offline--019.tftest.hcl... in progress
+  run "worker_java_opts_refused"... fail
+
+Error: No value for required variable
+
+  on main.tf line 64:
+  64: variable "voyage_secret_arn" { type = string }
+
+The module under test for run block "worker_java_opts_refused" has a required
+variable "voyage_secret_arn" with no set value. Use a -var or -var-file
+command line argument or add this variable into a "variables" block within
+the test file or run block.
+tests/offline--019.tftest.hcl... tearing down
+tests/offline--019.tftest.hcl... fail
+tests/offline--020.tftest.hcl... in progress
+  run "worker_jdk_java_options_refused"... fail
+
+Error: No value for required variable
+
+  on main.tf line 64:
+  64: variable "voyage_secret_arn" { type = string }
+
+The module under test for run block "worker_jdk_java_options_refused" has a
+required variable "voyage_secret_arn" with no set value. Use a -var or
+-var-file command line argument or add this variable into a "variables" block
+within the test file or run block.
+tests/offline--020.tftest.hcl... tearing down
+tests/offline--020.tftest.hcl... fail
+tests/offline--021.tftest.hcl... in progress
+  run "worker_model_env_other_name_refused"... fail
+
+Warning: Value for undeclared variable
+
+  on tests/offline--021.tftest.hcl line 131, in run "worker_model_env_other_name_refused":
+ 131:     model_env = {
+ 132:       SCHOLARCHAIN_MODELS_EMBEDDING_PROVIDER        = "voyage"
+ 133:       SCHOLARCHAIN_SECRETS_VOYAGE_API_KEY_SECRET_ID = "arn:aws:secretsmanager:us-east-1:111122223333:secret:voyage"
+ 134:       AWS_ENDPOINT_URL                              = "https://sqs.example.invalid"
+ 135:     }
+
+The module under test does not declare a variable named "model_env", but it
+is declared in run block "worker_model_env_other_name_refused".
+
+Error: No value for required variable
+
+  on main.tf line 64:
+  64: variable "voyage_secret_arn" { type = string }
+
+The module under test for run block "worker_model_env_other_name_refused" has
+a required variable "voyage_secret_arn" with no set value. Use a -var or
+-var-file command line argument or add this variable into a "variables" block
+within the test file or run block.
+
+tests/offline--021.tftest.hcl... tearing down
+tests/offline--021.tftest.hcl... fail
+tests/offline--022.tftest.hcl... in progress
+  run "worker_model_env_endpoint_secret_refused"... fail
+
+Warning: Value for undeclared variable
+
+  on tests/offline--022.tftest.hcl line 131, in run "worker_model_env_endpoint_secret_refused":
+ 131:     model_env = {
+ 132:       SCHOLARCHAIN_SECRETS_VOYAGE_API_KEY_SECRET_ID = "arn:aws:secretsmanager:us-east-1:111122223333:secret:voyage"
+ 133:       SCHOLARCHAIN_SECRETS_MODEL_ENDPOINT_SECRET_ID = "arn:aws:secretsmanager:us-east-1:111122223333:secret:b"
+ 134:     }
+
+The module under test does not declare a variable named "model_env", but it
+is declared in run block "worker_model_env_endpoint_secret_refused".
+
+Error: No value for required variable
+
+  on main.tf line 64:
+  64: variable "voyage_secret_arn" { type = string }
+
+The module under test for run block
+"worker_model_env_endpoint_secret_refused" has a required variable
+"voyage_secret_arn" with no set value. Use a -var or -var-file command line
+argument or add this variable into a "variables" block within the test file
+or run block.
+
+tests/offline--022.tftest.hcl... tearing down
+tests/offline--022.tftest.hcl... fail
+tests/offline--023.tftest.hcl... in progress
+  run "worker_model_env_empty_key_id_refused"... fail
+
+Warning: Value for undeclared variable
+
+  on tests/offline--023.tftest.hcl line 131, in run "worker_model_env_empty_key_id_refused":
+ 131:     model_env = {
+ 132:       SCHOLARCHAIN_MODELS_EMBEDDING_PROVIDER        = "voyage"
+ 133:       SCHOLARCHAIN_SECRETS_VOYAGE_API_KEY_SECRET_ID = ""
+ 134:     }
+
+The module under test does not declare a variable named "model_env", but it
+is declared in run block "worker_model_env_empty_key_id_refused".
+
+Error: No value for required variable
+
+  on main.tf line 64:
+  64: variable "voyage_secret_arn" { type = string }
+
+The module under test for run block "worker_model_env_empty_key_id_refused"
+has a required variable "voyage_secret_arn" with no set value. Use a -var or
+-var-file command line argument or add this variable into a "variables" block
+within the test file or run block.
+
+tests/offline--023.tftest.hcl... tearing down
+tests/offline--023.tftest.hcl... fail
+tests/offline--024.tftest.hcl... in progress
+  run "worker_model_env_without_key_id_refused"... fail
+
+Warning: Value for undeclared variable
+
+  on tests/offline--024.tftest.hcl line 131, in run "worker_model_env_without_key_id_refused":
+ 131:     model_env = { SCHOLARCHAIN_MODELS_EMBEDDING_PROVIDER = "voyage" }
+
+The module under test does not declare a variable named "model_env", but it
+is declared in run block "worker_model_env_without_key_id_refused".
+
+Error: No value for required variable
+
+  on main.tf line 64:
+  64: variable "voyage_secret_arn" { type = string }
+
+The module under test for run block "worker_model_env_without_key_id_refused"
+has a required variable "voyage_secret_arn" with no set value. Use a -var or
+-var-file command line argument or add this variable into a "variables" block
+within the test file or run block.
+
+tests/offline--024.tftest.hcl... tearing down
+tests/offline--024.tftest.hcl... fail
+
+Failure! 0 passed, 24 failed.

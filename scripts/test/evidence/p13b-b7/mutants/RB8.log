@@ -1,0 +1,35 @@
+ok - dry run: a committed record works; plan image_tag = target (the API runs api_min_tasks by default); only a read-only ECR lookup; no apply
+ok - P12-R4-01: the real image_tag-change plan (5 task definitions replaced, 2 services and the batch-task state machine updated) passes the filter
+ok - P12-R5-01: HEAD is planned at the deployed image_tag first (no change), then at the target
+ok - P13B-R3-01: present: rollback.sh looks up <batch repository>:<target> (read-only) before any plan
+ok - rollback runs the smoke test, which reads the API token from Secrets Manager (item 21)
+ok - rollback: every AWS CLI call but the identity check runs under the deployment profile and is a deployer action; terraform plan and apply do not
+ok - --var-file *.local.tfvars reaches the rollback plan after the committed tfvars, as in plan.sh
+ok - --var-file that is not *.local.tfvars: refused (--var-file must be a gitignored *.local.tfvars file)
+ok - --var-file missing: refused (--var-file not found: nowhere.local.tfvars)
+ok - ignored *_override.tf: refused (gitignored Terraform files that Terraform loads automatically exist)
+ok - ignored *.auto.tfvars: refused (gitignored Terraform files that Terraform loads automatically exist)
+ok - rollback.sh refuses an ignored override or auto.tfvars before any Terraform or AWS call
+ok - rollback --execute as ScholarChainReadOnly: refused (Terraform would run as the ScholarChainReadOnly role, which cannot apply)
+ok - rollback --execute as scholarchain-course-deployer: refused (Terraform would run as the scholarchain-course-deployer role, which cannot apply)
+ok - rollback --execute refuses Terraform as ScholarChainReadOnly or the deployment role before any Terraform or other AWS call
+ok - a rollback dry run (a plan) is still possible as the read-only role
+ok - execute: applies exactly the restricted plan file, verifies the target revision, writes rollback.json
+ok - P13B-R3-01: rollback.json records batchImage present and its digest
+ok - P12-R6-04: rollback.json records headSha 697a6768e91a (configuration applied) and previousImageTag 69be8aa9767a (deployed before)
+ok - no --env: refused (--env is required)
+ok - unknown env: refused (unknown environment 'prod')
+ok - bad --to-sha: refused (--to-sha must be a 40-character lowercase Git SHA)
+ok - the removed --token-file option: refused (unknown argument: --token-file)
+ok - record for another target: refused (record target-sha differs from --to-sha)
+ok - wrong approval kind: refused (record lacks 'approval: rollback')
+ok - estimate above the ceiling: refused (estimated-cost-usd exceeds max-cost-usd)
+ok - dirty tree: refused (source tree is dirty)
+ok - target image not in ECR: refused (not found in ECR)
+ok - batch image not in ECR: refused (batch image scholarchain-course/batch:91d3393f61ba3d4c01c03ffeec199022daf1d3f2 not found in ECR)
+ok - P13B-R3-01: missing, refused: no plan and no apply without the batch image when the record does not allow it
+ok - batch image missing, record says no: refused (batch image scholarchain-course/batch:91d3393f61ba3d4c01c03ffeec199022daf1d3f2 not found in ECR)
+ok - P13B-R3-01: missing, allowed: 'allow-missing-batch-image: yes' lets the rollback go ahead, with a note and batchImage missing-allowed in rollback.json
+ok - services image missing, missing batch image allowed: refused (image scholarchain-course/services:91d3393f61ba3d4c01c03ffeec199022daf1d3f2 not found in ECR)
+ok - batch image lookup denied, missing allowed: refused (cannot look up batch image scholarchain-course/batch:91d3393f61ba3d4c01c03ffeec199022daf1d3f2 (AccessDeniedException;)
+FAIL: did not expect 'when calling the DescribeImages operation' in refused.out

@@ -1,0 +1,34 @@
+ok - dry run: prints the execution input, the task definition and the command-sha256 a record quotes; no AWS call
+ok - P13B-B7: command = [<family>, <args>...] for loader, embedding and entity-resolution; no --args-json gives [<family>]; command-sha256 covers the family
+ok - execute: start-execution of the batch-task state machine, named <family>-a<attempt>-<record sha256>, input {family, taskDefinition, command, maxSeconds}
+ok - every call carries --profile scholarchain-deployer and is states:StartExecution or DescribeExecution (no ecs run-task, stop-task or PassRole)
+ok - polls describe-execution until SUCCEEDED and writes batch-task.json (command-sha256, execution, task output)
+ok - the same record again: refused (this record already started execution loader-a1-e2e6aa44b1309b0e4e29b1a2d36b383df8f184f7 (a record runs one task); write a new record (for example attempt: 2))
+ok - task exit code 1: refused (execution FAILED: TaskFailed: exit code 1: Essential container in task exited)
+ok - execution timed out (server backstop): refused (execution TIMED_OUT)
+ok - a failed or timed-out execution fails the script and is reported
+ok - execution still running past the bound and margin: refused (the execution is still RUNNING after 22 polls; stopped waiting)
+ok - time bound: the server bound (maxSeconds 60) is in the input; the client gives up after bound + margin polls and stops nothing itself
+ok - TERM: the script exits 130 and says the execution keeps running and stops the task at its server-side bound
+ok - INT: the script exits 130 and says the execution keeps running and stops the task at its server-side bound
+ok - record for another revision: refused (record task-definition differs from the current scholarchain-course-loader:3)
+ok - record for another family: refused (record task-definition differs from the current scholarchain-course-loader:3)
+ok - record for other arguments: refused (record command-sha256 differs from the sha256 of the command [<family>, <args>...])
+ok - bad attempt: refused (record attempt must be 1..99)
+ok - bound above the record: refused (--max-minutes 45 exceeds the approved 30)
+ok - execute without a record: refused (--approval-record is required)
+ok - every record refusal happens before any AWS call
+ok - unknown env: refused (unknown environment 'dev')
+ok - unknown family: refused (--family must be one of: loader embedding entity-resolution)
+ok - a family that is a JVM option: refused (--family must be one of: loader embedding entity-resolution)
+ok - the removed --command-json: refused (--command-json was removed (P13B-B7))
+ok - args not a string array: refused (--args-json must be a JSON array of 0..63 non-empty strings)
+ok - args not an array: refused (--args-json must be a JSON array)
+ok - an empty argument: refused (--args-json must be a JSON array)
+ok - a control character: refused (--args-json must be a JSON array)
+ok - 64 arguments (65 with the family): refused (--args-json must be a JSON array of 0..63)
+ok - bound above the server bound: refused (--max-minutes 121 exceeds the server bound of 120 min)
+ok - bound not a number: refused (--max-minutes must be a whole number of minutes)
+ok - bad deployer profile name: refused (--deployer-profile must be 1..64)
+ok - every input refusal happens before any AWS call
+PASS: 33 checks (scripts/run-batch-task.sh; offline, fakes only)

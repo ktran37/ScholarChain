@@ -151,10 +151,42 @@ object RagVersions {
     QueryAuditSchema
   )
 
+  /** The audit format of a query answered by a live client (review P13B-R5-03):
+    * `rag-query-audit-v1` plus the required `client` (`ClientDescriptor`). A local-model query is
+    * still audited as `QueryAuditSchema`, byte for byte as before; a live one lists this ID in its
+    * `schemaVersions` instead of `QueryAuditSchema`.
+    */
+  val QueryAuditSchemaV2: String = "rag-query-audit-v2"
+
+  /** The descriptor rule of `QueryAuditSchemaV2` (`ClientDescriptor.Version`). */
+  val ClientDescriptorRule: String = org.scholarchain.rag.llm.ClientDescriptor.Version
+
+  /** The JSON formats of the live clients and the embedding worker (P13B-B5). They are not formats
+    * of a local-model query, so they are kept out of `schemas` (which every query audit lists):
+    * `embedding-job-v1` (the embedding queue message), `model-call-log-v2` (one log record per
+    * provider request; `/1` priced with `model-price-table/1`, never emitted outside tests, is
+    * frozen), `er-adjudication-input-v1` and `er-adjudication-response-v1` (the adjudication call),
+    * and `rag-query-audit-v2` (the audit of a live-client query).
+    */
+  val EmbeddingJobSchema: String = "embedding-job-v1"
+  val ModelCallLogSchema: String = "model-call-log-v2"
+  val AdjudicationInputSchema: String = "er-adjudication-input-v1"
+  val AdjudicationOutputSchema: String = "er-adjudication-response-v1"
+
+  val clientSchemas: Vector[String] = Vector(
+    EmbeddingJobSchema,
+    ModelCallLogSchema,
+    AdjudicationInputSchema,
+    AdjudicationOutputSchema,
+    QueryAuditSchemaV2
+  )
+
   /** Schema files kept unchanged as history and no longer produced (pinned by `PromptFilesSpec`):
     * `rag-evidence-fact-v1` and `rag-synthesis-input-v1` (replaced in Phase 9 repair 05),
     * `rag-evidence-fact-v2` and `rag-synthesis-input-v2` (replaced in repair 07),
-    * `rag-evidence-fact-v3` and `rag-synthesis-input-v3` (replaced in Phase 11 repair 13).
+    * `rag-evidence-fact-v3` and `rag-synthesis-input-v3` (replaced in Phase 11 repair 13),
+    * `model-call-log-v1` (replaced by `model-call-log-v2` with `model-price-table/2`, P13B-B5
+    * repair 01).
     */
   val frozenSchemas: Vector[String] = Vector(
     "rag-evidence-fact-v1",
@@ -162,7 +194,8 @@ object RagVersions {
     "rag-evidence-fact-v2",
     "rag-synthesis-input-v2",
     "rag-evidence-fact-v3",
-    "rag-synthesis-input-v3"
+    "rag-synthesis-input-v3",
+    "model-call-log-v1"
   )
 }
 

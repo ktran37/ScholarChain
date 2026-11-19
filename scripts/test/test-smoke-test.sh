@@ -155,6 +155,123 @@ echo '{"error":"UNAUTHENTICATED","message":"no"}' >"${FAKE_DIR}/unauth-body.json
 run_refused "401 without the full error contract" "401 body does not follow the error contract" "${S[@]}"
 rm -f "${FAKE_DIR}/unauth-body.json" "${FAKE_DIR}"/idem-*
 
+# ---------------------------------------------------------------- P13B-B6 R6-05: 202 hand-off, then poll the job
+# A deployed synchronous query not answered within operations.synchronousDeadlineMs answers 202
+# (mode async) and keeps running as its job; the smoke test polls GET /v1/jobs/{jobId} (bounded by
+# --job-max-seconds) and reads GET /v1/jobs/{jobId}/result.
+JOB="job-17633000000001a2b3c4d5e6f7a8b"
+async_reset() { rm -f "${FAKE_DIR}"/{async,async-body.json,no-location,job-states,job-polls,job-done,job-error.json,job-other-id,result.json} "${FAKE_DIR}"/idem-*; }
+async_reset
+touch "${FAKE_DIR}/async"
+reset_fake_logs
+out="${T}/smoke-async.out"
+run_ok "202 hand-off" "$out" "${S[@]}" --report-dir "${T}/report-async"
+for s in "query qry-17633000000001a2b3c4d5e6f7a8b handed off (202, mode async, status RUNNING); polling job ${JOB} every 3 s, at most 140 polls and 420 s" \
+  "job ${JOB} state=RUNNING poll=1/140" "job ${JOB} state=SUCCEEDED poll=2/140" "job ${JOB} SUCCEEDED after 2 polls" \
+  "query qry-17633000000001a2b3c4d5e6f7a8b; first evidence ev-coauthor-edge-" "evidence ev-coauthor-edge-" \
+  "with Idempotency-Replayed: true" "401 UNAUTHENTICATED" "smoke test passed"; do
+  has "$out" "$s"
+done
+[[ "$(grep -c -- "https://d1234abcd.cloudfront.net/v1/jobs/${JOB}\$" "${FAKE_DIR}/curl.log")" == 2 &&
+  "$(grep -c -- "https://d1234abcd.cloudfront.net/v1/jobs/${JOB}/result\$" "${FAKE_DIR}/curl.log")" == 1 ]] ||
+  fail "job requests: $(grep -- /v1/jobs "${FAKE_DIR}/curl.log")"
+[[ "$(grep -c . "${FAKE_DIR}/sleep.log")" == 1 && "$(cat "${FAKE_DIR}/sleep.log")" == 3 ]] || fail "sleeps: $(cat "${FAKE_DIR}/sleep.log")"
+[[ "$(grep -c -- '--data-binary' "${FAKE_DIR}/curl.log")" == 3 ]] || fail "expected 3 POST requests (query, replay, unauth)"
+if grep -F "$FAKE_TOKEN" "${FAKE_DIR}/curl.log" "$out" >/dev/null || grep -rF "$FAKE_TOKEN" "${T}/report-async" >/dev/null; then
+  fail "the token appeared in curl's argv, the output or the report (hand-off path)"
+fi
+grep -q 'GET.*--header @' "${FAKE_DIR}/curl.log" || fail "the job polls do not send the token from the header file"
+[[ -f "${T}/report-async/job.body" && -f "${T}/report-async/result.body" ]] || fail "the job and result responses are not saved"
+ok "202 hand-off: the job is polled every 3 s until SUCCEEDED (2 polls, 1 sleep), the answer comes from /v1/jobs/{jobId}/result, and evidence, replay and the 401 path follow; the token stays off argv and out of the report"
+
+# A longer job: QUEUED, RUNNING, RUNNING, then SUCCEEDED.
+async_reset
+touch "${FAKE_DIR}/async"
+printf 'QUEUED\nRUNNING\nRUNNING\nSUCCEEDED\n' >"${FAKE_DIR}/job-states"
+reset_fake_logs
+run_ok "202 hand-off, 4 polls" "${T}/smoke-async-4.out" "${S[@]}" --report-dir "${T}/report-async-4"
+has "${T}/smoke-async-4.out" "job ${JOB} SUCCEEDED after 4 polls"
+[[ "$(grep -c . "${FAKE_DIR}/sleep.log")" == 3 ]] || fail "sleeps: $(cat "${FAKE_DIR}/sleep.log")"
+ok "QUEUED and RUNNING keep polling; each poll but the last is followed by one 3 s sleep"
+
+# The bound: a job that never finishes. --job-max-seconds 7 gives ceil(7 / 3) = 3 polls.
+async_reset
+touch "${FAKE_DIR}/async"
+echo RUNNING >"${FAKE_DIR}/job-states"
+reset_fake_logs
+run_refused "job never finishes (--job-max-seconds 7)" "job ${JOB} is still RUNNING after 3 polls (--job-max-seconds 7); stopped waiting (the job runs on to its own deadline)" \
+  "${S[@]}" --job-max-seconds 7
+[[ "$(grep -c -- "/v1/jobs/${JOB}\$" "${FAKE_DIR}/curl.log")" == 3 && "$(grep -c . "${FAKE_DIR}/sleep.log")" == 2 ]] ||
+  fail "bounded wait: $(grep -c -- /v1/jobs "${FAKE_DIR}/curl.log") job requests, $(grep -c . "${FAKE_DIR}/sleep.log") sleeps"
+if grep -q -- '/result' "${FAKE_DIR}/curl.log"; then fail "the result was requested for an unfinished job"; fi
+async_reset
+touch "${FAKE_DIR}/async"
+echo RUNNING >"${FAKE_DIR}/job-states"
+reset_fake_logs
+run_refused "job never finishes (default bound)" "is still RUNNING after 140 polls (--job-max-seconds 420)" "${S[@]}"
+[[ "$(grep -c -- "/v1/jobs/${JOB}\$" "${FAKE_DIR}/curl.log")" == 140 ]] || fail "default bound: $(grep -c -- /v1/jobs "${FAKE_DIR}/curl.log") job requests"
+ok "the job wait is bounded: ceil(--job-max-seconds / 3) polls (140 by default: the 360 s deployed job deadline plus 60 s, R8-02), then the script stops waiting and fails"
+# P13B-R8-02: the help states the default and the deployed job deadline it covers.
+run_ok "help" "${T}/smoke-help.out" bash scripts/smoke-test.sh --help
+has "${T}/smoke-help.out" "--job-max-seconds (1..900, default 420)"
+has "${T}/smoke-help.out" "3 x SCHOLARCHAIN_MODELS_REQUEST_TIMEOUT_MS 120000)) = 360 s, plus a"
+hasnt "${T}/smoke-help.out" "= 60 s, plus margin"
+ok "R8-02: --help gives the 420 s default and the 360 s deployed job deadline it covers"
+
+# A job that ends without an answer fails with the job's error code.
+for st in FAILED TIMED_OUT CANCELLED; do
+  async_reset
+  touch "${FAKE_DIR}/async"
+  printf 'RUNNING\n%s\n' "$st" >"${FAKE_DIR}/job-states"
+  echo '{"code":"MODEL_UNAVAILABLE","message":"the model provider is unavailable"}' >"${FAKE_DIR}/job-error.json"
+  run_refused "job ends ${st}" "job ${JOB} ended ${st}: MODEL_UNAVAILABLE: the model provider is unavailable" "${S[@]}"
+done
+async_reset
+touch "${FAKE_DIR}/async"
+echo PAUSED >"${FAKE_DIR}/job-states"
+run_refused "job in an unknown state" "job ${JOB}: unknown state 'PAUSED'" "${S[@]}"
+
+# The 202 must follow the hand-off contract (api/Views.scala:23-36).
+async_reset
+touch "${FAKE_DIR}/async"
+jq -nc --arg j "$JOB" '{queryId: "qry-17633000000001a2b3c4d5e6f7a8b", mode: "synchronous", jobId: $j, status: "RUNNING", statusUrl: ("/v1/jobs/" + $j)}' >"${FAKE_DIR}/async-body.json"
+run_refused "202 without mode async" "the 202 body does not follow the hand-off contract" "${S[@]}"
+jq -nc --arg j "$JOB" '{queryId: "qry-17633000000001a2b3c4d5e6f7a8b", mode: "async", jobId: $j, status: "RUNNING", statusUrl: "/v1/jobs/other"}' >"${FAKE_DIR}/async-body.json"
+rm -f "${FAKE_DIR}"/idem-*
+run_refused "202 with another statusUrl" "the 202 body does not follow the hand-off contract" "${S[@]}"
+jq -nc '{queryId: "qry-17633000000001a2b3c4d5e6f7a8b", mode: "async", jobId: "job-00000000other", status: "RUNNING", statusUrl: "/v1/jobs/job-00000000other"}' >"${FAKE_DIR}/async-body.json"
+rm -f "${FAKE_DIR}"/idem-*
+run_refused "202 for another query's job" "the 202 jobId is not the job of queryId qry-17633000000001a2b3c4d5e6f7a8b" "${S[@]}"
+jq -nc '{queryId: "q-1", mode: "async", jobId: "job-1", status: "RUNNING", statusUrl: "/v1/jobs/job-1"}' >"${FAKE_DIR}/async-body.json"
+rm -f "${FAKE_DIR}"/idem-*
+run_refused "202 without a qry- queryId" "the 202 body has no qry- queryId" "${S[@]}"
+async_reset
+touch "${FAKE_DIR}/async" "${FAKE_DIR}/no-location"
+run_refused "202 without Location" "the 202 lacks Location: /v1/jobs/${JOB}" "${S[@]}"
+async_reset
+touch "${FAKE_DIR}/async" "${FAKE_DIR}/job-other-id"
+run_refused "job response for another job" "job: the response names another job" "${S[@]}"
+ok "a 202 that breaks the hand-off contract (mode, statusUrl, jobId of the queryId, qry- queryId, Location) or a job response for another job fails"
+
+# The result must be the handed-off query's answer, with evidence.
+async_reset
+touch "${FAKE_DIR}/async"
+default_job_answer() { jq -nc '{queryId: "qry-17633000000001a2b3c4d5e6f7a8b", claims: [{evidenceIds: []}]}'; }
+default_job_answer >"${FAKE_DIR}/answer.json"
+run_refused "job result without evidence" "returned no claim with an evidence ID" "${S[@]}"
+rm -f "${FAKE_DIR}/answer.json"
+async_reset
+touch "${FAKE_DIR}/async"
+jq -nc '{queryId: "qry-99999999999990000000000000000000", claims: [{evidenceIds: ["ev-coauthor-edge-0123456789abcdef0123456789abcdef"]}]}' >"${FAKE_DIR}/result.json"
+run_refused "job result for another query" "the job result is for query qry-99999999999990000000000000000000, not the handed-off qry-17633000000001a2b3c4d5e6f7a8b" "${S[@]}"
+async_reset
+ok "the job result is checked like a 200 answer"
+
+run_refused "--job-max-seconds 0" "--job-max-seconds must be 1..900" "${S[@]}" --job-max-seconds 0
+run_refused "--job-max-seconds 901" "--job-max-seconds must be 1..900" "${S[@]}" --job-max-seconds 901
+run_refused "--job-max-seconds not a number" "--job-max-seconds must be 1..900" "${S[@]}" --job-max-seconds 1m
+async_reset
+
 # ---------------------------------------------------------------- local target (D10)
 # The token file is a copy of the shipped placeholder, outside the repository, with the placeholder
 # line replaced (modules/services/local/api-token.example, steps 1-3).
@@ -193,6 +310,13 @@ jq -e '.constraints.topics == ["formal methods", "logic"] and .constraints.yearF
   fail "--topic: $(cat "${FAKE_DIR}/last-query.json")"
 ok "--topic is repeatable and replaces the default topic"
 rm -f "${FAKE_DIR}"/idem-*
+async_reset
+touch "${FAKE_DIR}/async"
+run_ok "local target, 202 hand-off" "$out" "${L[@]}" "${BRYANT[@]}" --report-dir "${T}/report-local-async"
+has "$out" "handed off (202, mode async"
+has "$out" "smoke test passed against http://127.0.0.1:18080"
+async_reset
+ok "the local target follows a 202 hand-off the same way"
 
 reset_fake_logs
 printf '# comment\n\n%s\n' "$FAKE_TOKEN" >"${T}/tok-min"

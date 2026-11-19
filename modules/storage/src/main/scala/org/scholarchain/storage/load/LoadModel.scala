@@ -56,8 +56,15 @@ import org.scholarchain.storage.api.schema.{TableNames, VectorIndexes}
   * recorded again as a late load of an older NOT_ACCEPTED attempt of its folder (and so never
   * adopted instead of a submit); that attempt stays NOT_ACCEPTED and a final listing that reaches
   * back past it is stored as its `checkedThrough`. No schema change; no report field is added.
+  * `storage-loader/10` (P13B-B4, review finding P11-R4-01): a load ID a submit returns DIRECTLY
+  * while the folder has a NOT_ACCEPTED attempt (one the check before that submit left open) is
+  * recorded in that attempt step (`SubmitAttemptRecord.acceptedAfter`) and is the run's own for
+  * every later scan, so after the Neptune step moves on to another load (the direct load FAILED and
+  * the folder was resubmitted with RESUME) the late-acceptance scan never records it as a late load
+  * of that attempt (wrong attribution, attempt closed early). Schema: the attempt record gains the
+  * optional `acceptedAfter` (absent in older records, read as `None`); no report field is added.
   */
-val LoaderRuleVersion: String = "storage-loader/9"
+val LoaderRuleVersion: String = "storage-loader/10"
 
 /** Why a run or one of its entries is refused. A refusal stops before any write of that scope. */
 enum RefusalCode {

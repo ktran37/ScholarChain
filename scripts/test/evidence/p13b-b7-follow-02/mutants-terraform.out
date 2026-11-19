@@ -1,0 +1,32 @@
+^DBASELINE PASS test-terraform-offline.sh
+KILLED F1 (test-terraform-offline.sh exit 1: FAIL: the no-drift plan (revision A again after the apply of revision A) changes resources (above); every rollback would be refused): the no-drift run plans another revision
+KILLED F2 (test-terraform-offline.sh exit 1: FAIL: no plan for run no_drift_plan_at_revision_a in tests/image_tag_change.tftest.hcl): the no-drift run is missing
+KILLED TX1 (test-terraform-offline.sh exit 1: FAIL: terraform test in modules/runtime): runtime config_env accepts AWS_ENDPOINT_URL*
+KILLED TX2 (test-terraform-offline.sh exit 1: FAIL: terraform test in modules/runtime): runtime config_env accepts JVM option variables
+KILLED TX3 (test-terraform-offline.sh exit 1: FAIL: terraform test in modules/embedding-worker): worker config_env accepts AWS_ENDPOINT_URL* and JVM option variables
+KILLED TX4 (test-terraform-offline.sh exit 1: FAIL: terraform test in envs/course): the module's own JAVA_TOOL_OPTIONS carries a -Daws.* property
+KILLED TX5 (test-terraform-offline.sh exit 1: FAIL: terraform test in envs/course): a batch task sets an AWS_ENDPOINT_URL_<SERVICE> override
+KILLED TX6 (test-terraform-offline.sh exit 1: FAIL: terraform test in modules/embedding-worker): the worker's secret grant is not built from model_env
+KILLED TX7 (test-terraform-offline.sh exit 1: FAIL: terraform test in envs/course): the root passes another role's key IDs (the API role's three) to the worker
+KILLED TX8 (test-terraform-offline.sh exit 1: FAIL: terraform test in modules/embedding-worker): model_env accepts modelEndpointSecretId
+KILLED TX9 (test-terraform-offline.sh exit 1: FAIL: terraform test in modules/runtime): the loader cannot call GetIndex (its index check is refused)
+KILLED TX10 (test-terraform-offline.sh exit 1: FAIL: terraform test in modules/runtime): the embedding task role is widened with GetIndex
+KILLED TX11 (test-terraform-offline.sh exit 1: FAIL: terraform test in envs/course): no task gets the model limits (the 1024-token default stays)
+KILLED TX12 (test-terraform-offline.sh exit 1: FAIL: terraform test in envs/course): the limits go to the loader instead of the services task
+KILLED TX13 (test-terraform-offline.sh exit 1: FAIL: terraform test in envs/course): entity-resolution keeps a 1024-token cap
+KILLED TX14 (test-terraform-offline.sh exit 1: FAIL: terraform test in envs/course): the timeout is set in the common env (every task)
+KILLED TX15 (test-terraform-offline.sh exit 1: FAIL: terraform test in modules/observability): the widget counts any record with token fields, not model_call records
+KILLED TX16 (test-terraform-offline.sh exit 1: FAIL: terraform test in modules/observability): Haiku and Voyage models and failed attempts are not separated
+KILLED TX17 (test-terraform-offline.sh exit 1: FAIL: terraform test in modules/observability): the widget reads the services log group only
+KILLED TX18 (test-terraform-offline.sh exit 1: FAIL: terraform test in envs/course): the embedding worker's log group is not queried
+KILLED TX19 (test-terraform-offline.sh exit 1: FAIL: terraform test in envs/course): the worker gets no command and crash-loops (BatchMain exits 2)
+KILLED TX20 (test-terraform-offline.sh exit 1: FAIL: terraform test in envs/course): the worker's per-receive visibility timeout ignores the queue's
+KILLED TX21 (test-terraform-offline.sh exit 1: FAIL: terraform test in envs/course): the per-run message bound is 10x the stated cost bound
+KILLED TX22 (test-terraform-offline.sh exit 1: FAIL: terraform test in envs/course): an override without BatchMain's required bounds is accepted
+KILLED TX23 (test-terraform-offline.sh exit 1: FAIL: terraform test in modules/embedding-worker): the module accepts a command visibility timeout other than the queue's
+KILLED TX24 (test-terraform-offline.sh exit 1: FAIL: terraform test in envs/course): two worker tasks by default (R5-09 broken)
+KILLED TX25 (test-terraform-offline.sh exit 1: FAIL: terraform test in modules/observability): the vector widget reads the services log group only
+KILLED TX26 (test-terraform-offline.sh exit 1: FAIL: terraform test in modules/observability): vector calls are not split by index, operation and outcome
+KILLED TX27 (test-terraform-offline.sh exit 1: FAIL: terraform test in modules/observability): the widget counts any record mentioning vector
+KILLED TX28 (test-terraform-offline.sh exit 1: FAIL: terraform test in envs/course): the embedding worker's vector calls are not queried
+mutants: 30; killed: 30; problems (survived, not applied, failed baselines): 0 (logs scripts/test/evidence/p13b-b7-follow-02/mutants)

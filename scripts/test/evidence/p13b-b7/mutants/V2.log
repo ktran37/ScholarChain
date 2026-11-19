@@ -1,0 +1,34 @@
+ok - manifest: commit = HEAD = tag (full 40-hex SHA), dirty false, UTC build time
+ok - manifest: tool versions (sbt from project/build.properties, java -version, docker client and server)
+ok - three jars (hadoop, sparkAnalytics, services) copied with size and sha256; SHA256SUMS verifies with shasum -c
+ok - one sbt invocation assembles hadoop, sparkAnalytics and services (build.sbt project ids)
+ok - image built from docker/services/Dockerfile for linux/arm64, tagged scholarchain-services:<full sha>, labelled with the revision; local image ID recorded
+FAIL: manifest batchImage: {
+  "image": {
+    "name": "scholarchain-services",
+    "tag": "27a04efabae772dd5b72df6d2ca013e2ebba1367",
+    "reference": "scholarchain-services:27a04efabae772dd5b72df6d2ca013e2ebba1367",
+    "platform": "linux/arm64",
+    "localImageId": "sha256:dab5df56bd40e68ebaba4abb8ffc099ef59acd748f738e9b36f3054dec916ac5",
+    "dockerfile": "docker/services/Dockerfile",
+    "dockerfileSha256": "9e65692fbe0558c70542ffb9ecb8c1c2ef1b98997fd79b0ecfc8645420ada27c",
+    "servicesJar": "jars/scholarchain-services-assembly-0.1.0.jar",
+    "servicesJarSha256": "acdfee9149b295d92610a31a0eb4304ebdf97cb403268d43c6e6471a3e4e7194"
+  },
+  "batchImage": {
+    "name": "scholarchain-batch",
+    "tag": "27a04efabae772dd5b72df6d2ca013e2ebba1367",
+    "reference": "scholarchain-batch:27a04efabae772dd5b72df6d2ca013e2ebba1367",
+    "platform": "linux/arm64",
+    "localImageId": "sha256:385864288e6c2371ae68130f82672cc7e56ce752fc67feb41cf05ecae7fde5c1",
+    "dockerfile": "docker/batch/Dockerfile",
+    "dockerfileSha256": "9e65692fbe0558c70542ffb9ecb8c1c2ef1b98997fd79b0ecfc8645420ada27c",
+    "servicesJar": "jars/scholarchain-services-assembly-0.1.0.jar",
+    "servicesJarSha256": "acdfee9149b295d92610a31a0eb4304ebdf97cb403268d43c6e6471a3e4e7194"
+  },
+  "logs": [
+    "sbt.log",
+    "docker-build.log",
+    "docker-build-batch.log"
+  ]
+}

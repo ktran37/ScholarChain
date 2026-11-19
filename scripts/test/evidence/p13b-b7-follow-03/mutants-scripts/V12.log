@@ -1,0 +1,17 @@
+ok - dry run: prints the execution input, the task definition and the command-sha256 a record quotes; no AWS call
+ok - P13B-B7: command = [<family>, <args>...] for loader and entity-resolution; command-sha256 covers the family; the entity-resolution dry run says it exits 6 today
+ok - loader without arguments: refused (--args-json for loader: --snapshot is required)
+ok - loader without --run-id: refused (--args-json for loader: --run-id is required)
+ok - entity-resolution without --snapshot: refused (--args-json for entity-resolution: --snapshot is required)
+ok - an odd number of arguments: refused (--args-json for loader: the arguments must be --name value pairs)
+FAIL: a repeated name: expected a refusal, got exit 0: ::step:: check inputs
+::ok:: family loader; task definition scholarchain-course-loader:3; bound 30 min (server-side, at most 120 min)
+batch-task execution:
+  state machine    : scholarchain-course-batch-task
+  task definition  : scholarchain-course-loader:3 (image, roles, CPU, memory and network from Terraform; not overridden)
+  command          : ["loader","--snapshot","s","--run-id","r","--snapshot","t","--max-seconds","1680"] (BatchMain family loader, then its arguments)
+  input            : {"family":"loader","taskDefinition":"arn:aws:ecs:us-east-1:111122223333:task-definition/scholarchain-course-loader:3","command":["loader","--snapshot","s","--run-id","r","--snapshot","t","--max-seconds","1680"],"maxSeconds":1800}
+  BatchMain bound  : --max-seconds 1680 s (appended: maxSeconds 1800 - 120 s stop margin)
+  record lines     : task-definition: scholarchain-course-loader:3
+                     command-sha256: d76615e937ec3a86892f508161fe832b861560ed1489ca94fb84a3a04f8b5c72
+DRY RUN: nothing was started (no AWS call). Pass --approval-record and --execute to run it.

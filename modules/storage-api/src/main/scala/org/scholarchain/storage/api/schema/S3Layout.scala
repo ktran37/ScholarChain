@@ -24,6 +24,7 @@ enum DataPrefix(val segment: String) {
   * {{{
   * raw/<source id>/<source version>/<relative path>                         rawBucket
   * curated/hadoop/<snapshot>/<hadoop run>/<table>/<part file>               curatedBucket
+  * curated/entity-resolution/<snapshot>/<er run>/<relative path>           curatedBucket
   * graph/spark/<snapshot>/<spark run>/<relative path in the run root>       graphBucket
   * graph/neptune-load/<spark run>/<nodes|relationships>/<set tag>/<layout>/<file> graphBucket
   * semantic-context/<index id>/<spark run>/<summary id>.json                ragBucket
@@ -126,6 +127,40 @@ object S3Layout {
   ): Either[StorageError, ObjectKey] =
     run(hadoopRunId).flatMap(r =>
       build(storage, DataPrefix.Curated, Vector("hadoop", snapshot, r, table), folder = true)
+    )
+
+  /** Folder `curated/entity-resolution/<snapshot>/<entity-resolution run>/`: the output root of one
+    * entity-resolution run (decisions, adjudications, review queue exports) in `curatedBucket`. The
+    * Phase 12 entity-resolution task role reads and writes exactly the keys under
+    * `curated/entity-resolution/` (`infra/terraform/modules/runtime/main.tf`), and the loader and
+    * runtime roles cannot write them.
+    */
+  def curatedEntityResolutionRun(
+      storage: StorageConfig,
+      snapshot: String,
+      runId: String
+  ): Either[StorageError, ObjectKey] =
+    run(runId).flatMap(r =>
+      build(storage, DataPrefix.Curated, Vector("entity-resolution", snapshot, r), folder = true)
+    )
+
+  /** One file `curated/entity-resolution/<snapshot>/<run>/<relative path>`; each segment of `path`
+    * is encoded with `segment`. Written create-only (`ObjectStore.putIfAbsent`), like every other
+    * versioned key.
+    */
+  def curatedEntityResolution(
+      storage: StorageConfig,
+      snapshot: String,
+      runId: String,
+      path: String
+  ): Either[StorageError, ObjectKey] =
+    run(runId).flatMap(r =>
+      build(
+        storage,
+        DataPrefix.Curated,
+        Vector("entity-resolution", snapshot, r, path),
+        folder = false
+      )
     )
 
   /** Folder `graph/spark/<snapshot>/<spark run>/`: the Spark run root as written by Spark. */

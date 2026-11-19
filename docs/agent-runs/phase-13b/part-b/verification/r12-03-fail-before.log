@@ -1,0 +1,27 @@
+P13B-B6-REPAIR-04 fail-before (adapter unchanged; new test added). Transcribed verbatim from the sbt console output (host rules forbid redirects).
+Command: sbt -batch "services/testOnly org.scholarchain.services.ErAdjudicatorSpec"   exit 1
+
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run org.scholarchain.services.ErAdjudicatorSpec started
+==> X org.scholarchain.services.ErAdjudicatorSpec.R12-03: the prompt version carries exactly one sha256: prefix 0.013s munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/ErAdjudicatorSpec.scala:112
+111:      assert(p.sha256.startsWith("sha256:"), p.sha256)
+112:      assertEquals(v, s"${p.id}@${p.sha256}")
+113:      assertEquals("sha256:".r.findAllMatchIn(v).size, 1, v)
+values are not the same
+=> Obtained
+rag-er-adjudication-prompt-v1@sha256:sha256:0c72e55b62a45b9d9fc5d03a4936516f33315c4b7ec23e0b18fee9db00703978
+=> Diff (- expected, + obtained)
+-rag-er-adjudication-prompt-v1@sha256:0c72e55b62a45b9d9fc5d03a4936516f33315c4b7ec23e0b18fee9db00703978
++rag-er-adjudication-prompt-v1@sha256:sha256:0c72e55b62a45b9d9fc5d03a4936516f33315c4b7ec23e0b18fee9db00703978
+    at munit.FunSuite.assertEquals(FunSuite.scala:12)
+    at org.scholarchain.services.ErAdjudicatorSpec.$init$$$anonfun$3$$anonfun$1(ErAdjudicatorSpec.scala:112)
+    at scala.collection.immutable.Vector.foreach(Vector.scala:2125)
+    at org.scholarchain.services.ErAdjudicatorSpec.$init$$$anonfun$3(ErAdjudicatorSpec.scala:108)
+org.scholarchain.services.ErAdjudicatorSpec: finished 0.087s
+Test run org.scholarchain.services.ErAdjudicatorSpec finished: 1 failed, 0 ignored, 11 total 0.095s
+[error] Failed: Total 11, Failed 1, Errors 0, Passed 10
+[error] Failed tests:
+[error] 	org.scholarchain.services.ErAdjudicatorSpec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 3 s, completed Nov 18, 2026, 3:26:12 PM

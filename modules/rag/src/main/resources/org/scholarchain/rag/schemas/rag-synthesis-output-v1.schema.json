@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rag-synthesis-output-v1",
+  "title": "Synthesis model output (SynthesisOutput): claims only, no summary, no reasoning",
+  "x-owner": "rag-engineer",
+  "x-version-rule": "a field added, removed or changed in meaning is a new $id",
+  "type": "object",
+  "properties": {
+    "claims": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/claim"
+      }
+    }
+  },
+  "required": [
+    "claims"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "claim": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "evidenceIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^ev-[a-z]+(?:-[a-z]+)*-[0-9a-f]{32}$"
+          },
+          "maxItems": 24
+        },
+        "assertions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/assertion"
+          },
+          "maxItems": 48
+        }
+      },
+      "required": [
+        "text",
+        "evidenceIds",
+        "assertions"
+      ],
+      "additionalProperties": false
+    },
+    "assertion": {
+      "type": "object",
+      "description": "one value a claim states, copied from a cited fact; see ClaimVerifier for the fields each kind needs",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "IDENTITY",
+            "METRIC",
+            "RANK",
+            "CANDIDATE_COUNT",
+            "COAUTHOR",
+            "PATH_LENGTH",
+            "PATH_HOP",
+            "NO_PATH",
+            "COMPONENT",
+            "COMPONENT_SIZE",
+            "COMMUNITY",
+            "COMMUNITY_SIZE",
+            "NEIGHBOR_COMMUNITY",
+            "BRIDGE",
+            "CORENESS",
+            "PUBLICATION",
+            "DESCRIPTION"
+          ]
+        },
+        "researcherId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "otherResearcherId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "metric": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "window": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{4}-[0-9]{4}$"
+        },
+        "value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "yearRange": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{4}-[0-9]{4}$"
+        },
+        "workId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

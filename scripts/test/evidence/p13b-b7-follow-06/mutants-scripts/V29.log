@@ -1,0 +1,35 @@
+ok - dry run: prints the execution input, the task definition and the command-sha256 a record quotes; no AWS call
+ok - P13B-B7: command = [<family>, <args>...] for loader and entity-resolution; command-sha256 covers the family
+ok - P13B-B7-FOLLOW-04: the entity-resolution dry run states the firewalled adjudication, the phase4-jsonl input of --run-id, exit 6 only for an absent export, the create-only output, and a call budget of min(100, --max-pairs) counted calls, up to 3 HTTP requests each at 2048 output tokens per request, input tokens on top (P13B-B7-FOLLOW-05); the loader dry run states none of it
+ok - loader without arguments: refused (--args-json for loader: --snapshot is required)
+ok - loader without --run-id: refused (--args-json for loader: --run-id is required)
+ok - entity-resolution without --snapshot: refused (--args-json for entity-resolution: --snapshot is required)
+ok - an odd number of arguments: refused (--args-json for loader: the arguments must be --name value pairs)
+ok - a repeated name: refused (--args-json for loader: --snapshot is given more than once)
+ok - an unknown name: refused (--args-json for loader: argument 5 is not an allowed name for this family)
+ok - the entity-resolution bound on the loader: refused (--args-json for loader: argument 5 is not an allowed name)
+ok - the loader bound on entity-resolution: refused (--args-json for entity-resolution: argument 5 is not an allowed name)
+ok - an embedding argument on the loader: refused (--args-json for loader: argument 5 is not an allowed name)
+ok - a --name=value form: refused (--args-json for loader: argument 1 is not an allowed name)
+ok - a JVM option as a name: refused (--args-json for loader: argument 1 is not an allowed name)
+ok - a flag as the value: refused (--args-json for loader: --snapshot must match ^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$)
+ok - a path in the snapshot: refused (--args-json for loader: --snapshot must match)
+ok - an identifier starting with a dot: refused (--args-json for loader: --snapshot must match)
+ok - a 129-character identifier: refused (--args-json for loader: --snapshot must match)
+ok - entity-resolution: a short identifier as --run-id: refused (--args-json for entity-resolution: --run-id must be a run ID matching ^run-[0-9a-f]{32}$)
+ok - entity-resolution: run- with 31 hex digits: refused (--args-json for entity-resolution: --run-id must be a run ID matching ^run-[0-9a-f]{32}$)
+ok - entity-resolution: run- with 33 hex digits: refused (--args-json for entity-resolution: --run-id must be a run ID matching ^run-[0-9a-f]{32}$)
+FAIL: entity-resolution: upper-case hex: expected a refusal, got exit 0: ::step:: check inputs
+::ok:: family entity-resolution; task definition scholarchain-course-entity-resolution:3; bound 30 min (server-side, at most 120 min)
+batch-task execution:
+  state machine    : scholarchain-course-batch-task
+  task definition  : scholarchain-course-entity-resolution:3 (image, roles, CPU, memory and network from Terraform; not overridden)
+  command          : ["entity-resolution","--snapshot","s","--run-id","run-0123456789ABCDEF0123456789abcdef","--max-seconds","1680"] (BatchMain family entity-resolution, then its arguments)
+  input            : {"family":"entity-resolution","taskDefinition":"arn:aws:ecs:us-east-1:111122223333:task-definition/scholarchain-course-entity-resolution:3","command":["entity-resolution","--snapshot","s","--run-id","run-0123456789ABCDEF0123456789abcdef","--max-seconds","1680"],"maxSeconds":1800}
+  BatchMain bound  : --max-seconds 1680 s (appended: maxSeconds 1800 - 120 s stop margin)
+  record lines     : task-definition: scholarchain-course-entity-resolution:3
+                     command-sha256: 1ca25e3eceb27b0a60ec149c65b88b5349ccf0819b43ba47907dd49e8fd33199
+  ER run-time floor: BatchMain --max-seconds at least 495 s (one call's derived timeout of 435 s plus a 60 s reserve at requestTimeoutMs 120000, maxRetries 2; --max-minutes at least 11; P13B-B6-REPAIR-02)
+  ER call budget   : at most 100 counted Anthropic adjudication calls (min(100 llm.maxCalls, --max-pairs 100)), up to 3 HTTP requests each (1 + maxRetries), each request with up to 2048 output tokens: at most 614400 output tokens (100 x 3 x 2048), input tokens on top
+::note:: entity-resolution (P13B-B6-ER-01): firewalled adjudication, HELD_OUT gold pairs are skipped and never sent to a model; --run-id is the Hadoop run whose curated/hadoop/<snapshot>/<run-id>/phase4-jsonl/ export is read, and if that export is absent BatchMain exits 6 (REFUSED) with nothing written and no model call; output is create-only under curated/entity-resolution/<snapshot>/<erRunId>/, manifest.json last
+DRY RUN: nothing was started (no AWS call). Pass --approval-record and --execute to run it.

@@ -33,6 +33,9 @@ object Versions {
   /** HOCON configuration parser (Typesafe Config). Library only; Compile scope, `modules/core`. */
   val typesafeConfig = "1.4.9"
 
+  /** AWS SDK for Java v2; shared by the eight Phase 13b artifacts; url-connection-client only. */
+  val awsSdk = "2.57.8"
+
   /** Build plugins. */
   val sbtAssembly = "2.5.0"
   val sbtScalafmt = "2.6.2"

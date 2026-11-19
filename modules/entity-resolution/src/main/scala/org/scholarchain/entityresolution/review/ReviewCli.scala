@@ -814,7 +814,7 @@ object ReviewCli {
   def exec(args: Vector[String]): Int = execWith(args, LabelFile.reviewerProblem)
 
   private val Usage =
-    "usage: queue | validate-labels | freeze-split | check-split | freeze-batch | evaluate | candidate-recall | dry-run-split-v7 | check-split-v7 | freeze-split-v7 | calibration-inputs | apply-corrections | evaluate-held-out (see modules/entity-resolution/README.md)"
+    "usage: queue | validate-labels | freeze-split | check-split | freeze-batch | evaluate | candidate-recall | dry-run-split-v7 | check-split-v7 | freeze-split-v7 | calibration-inputs | apply-corrections | evaluate-held-out | firewall-artifact-v7 (see modules/entity-resolution/README.md)"
 
   /** Library-level entry with an explicit reviewer check, for tests only (no CLI path reaches it).
     */

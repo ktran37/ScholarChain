@@ -1,0 +1,6 @@
+ShellCheck - shell script analysis tool
+version: 0.11.0
+license: GNU General Public License, version 3
+website: https://www.shellcheck.net
+command (from the repository root): shellcheck -x scripts/deploy.sh scripts/package.sh scripts/rollback.sh scripts/run-batch-task.sh scripts/test/fakes/aws scripts/test/fakes/docker scripts/test/lib.sh scripts/test/mutants.sh scripts/test/test-deploy.sh scripts/test/test-package.sh scripts/test/test-rollback.sh scripts/test/test-run-batch-task.sh scripts/test/test-terraform-offline.sh scripts/test/fail-before-terraform.sh; its output follows (empty means no finding), then its exit status
+exit status: 0 (shellcheck returned 0; this line is written by a separate call that runs only after it, reported in the P13B-B7-REPAIR-01 report)

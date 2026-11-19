@@ -1,0 +1,20 @@
+Initializing modules...
+- dynamodb in ../../modules/dynamodb
+- identity in ../../modules/identity
+- observability in ../../modules/observability
+- network in ../../modules/network
+- batch_runner in ../../modules/batch-runner
+- neptune in ../../modules/neptune
+- foundation in ../../modules/foundation
+- workflow in ../../modules/workflow
+- vectors in ../../modules/vectors
+- data_lake in ../../modules/data-lake
+- embedding_worker in ../../modules/embedding-worker
+- runtime in ../../modules/runtime
+
+Error: Unsupported argument
+
+  on main.tf line 132, in module "identity":
+ 132:   batch_repository_arn    = module.runtime.batch_repository_arn
+
+An argument named "batch_repository_arn" is not expected here.

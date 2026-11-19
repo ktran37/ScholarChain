@@ -1,0 +1,20 @@
+Initializing modules...
+- dynamodb in ../../modules/dynamodb
+- identity in ../../modules/identity
+- batch_runner in ../../modules/batch-runner
+- network in ../../modules/network
+- observability in ../../modules/observability
+- neptune in ../../modules/neptune
+- vectors in ../../modules/vectors
+- data_lake in ../../modules/data-lake
+- workflow in ../../modules/workflow
+- foundation in ../../modules/foundation
+- embedding_worker in ../../modules/embedding-worker
+- runtime in ../../modules/runtime
+
+Error: Unsupported argument
+
+  on main.tf line 275, in module "embedding_worker":
+ 275:   voyage_secret_arn    = module.identity.secret_arns["voyage"]
+
+An argument named "voyage_secret_arn" is not expected here.

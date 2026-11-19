@@ -1,5 +1,15 @@
 # Embeddings and S3 Vectors (Phase 8)
 
+**Phase 13b Part B update (P13B-B10-DOCS, 2026-11-18; uncommitted working tree).** The live embedding path is now
+written: Voyage `voyage-4-lite` at 256 dimensions, cosine, replaces the Phase 8 Titan target ([prep] decision 12;
+[models4] "Models"); rag's `VoyageEmbedder`, the embedding worker with its queue message `embedding-job-v1`, and the
+call log `model-call-log-v2` with a per-call cost estimate from `model-price-table/2` ([p13b5]; [p13b5r1]). Section 19
+describes them. **Nothing has been called live yet:** Part B is tested offline only, against local stubs on 127.0.0.1,
+at $0; the first live calls are Phase 14 ([p13bstatus] "Cost rule for Part B"; [models4] "Nothing on this page has
+been verified against a live endpoint"). Sections 1 to 18 still describe the Phase 8 state (Titan as the target, the
+local and stand-in embedders), except the loader rule version in section 4, which is now `storage-loader/10`. Written by
+`documentation-engineer` under work order P13B-B10-DOCS (prose only, no sbt). No gate claim.
+
 **Status: pass 3, final (P8-WO-04).**
 
 - Pass 1 documented storage-engineer's P8-WO-01 work: the embedding batches, embedding reuse and vector ingestion.
@@ -75,6 +85,7 @@ sections 7, 9 and 13.
 16. README Phase 8 gate items: evidence status
 17. Reproduction
 18. Read-only checks replayed by `documentation-engineer`
+19. Live embedding path (Phase 13b Part B)
 
 ## 1. Evidence
 
@@ -344,9 +355,10 @@ observations). This is an open observation for the later composition root, not a
   - The document at `textRef` holds the summary's provenance.
   - A stored embedding records `runId` and `sourceRef` (the `textRef`) in `ObjectMeta`.
   - A rejected record holds `inputPath`, `recordNumber`, `sourceDataset`, `sourceVersion`, `outputPath` and
-    `ruleVersion` = `storage-loader/9` (`storage-loader/5` in Phase 8; raised in Phase 11 to `storage-loader/6` by
-    P11-REPAIR-06, to `/7` by P11-REPAIR-17, to `/8` by P11-REPAIR-20 and to `/9` by P11-REPAIR-22, [model] line
-    60; [p11s17] VERSION; [p11s20] VERSION; [p11s22] RULE VERSION).
+    `ruleVersion` = `storage-loader/10` (`storage-loader/5` in Phase 8; raised in Phase 11 to `storage-loader/6` by
+    P11-REPAIR-06, to `/7` by P11-REPAIR-17, to `/8` by P11-REPAIR-20 and to `/9` by P11-REPAIR-22, [p11s17]
+    VERSION; [p11s20] VERSION; [p11s22] RULE VERSION; and in Phase 13b to `/10` by P13B-B4, a Neptune-path change,
+    [`storage.md`](storage.md) section 16.2; [model] line 67, replayed in section 19.6).
 
   Sources: [vi]; [emb]; [cache] `keep`; [model] `RejectedRecord`, `LoaderRuleVersion`. With rag's templates,
   `templateId` and `templateVersion` name an `embed-*` template (section 8).
@@ -1671,6 +1683,149 @@ report's "passed both before and after" is inaccurate wording, not a code issue 
 
 A second note: [rp03] says the new DEFERRED detail is at `RunLoader.scala` line 413. The string itself is at line
 411, inside the `Right(...)` that spans lines 408 to 413 (above).
+
+## 19. Live embedding path (Phase 13b Part B)
+
+Written by `documentation-engineer` on 2026-11-18 under work order P13B-B10-DOCS (prose only, no sbt). Sources:
+rag-engineer's P13B-B5 reports ([p13b5]; [p13b5r1]; [p13b5r2]), the current models page `prompts/models/models-v4.md`
+([models4]; repointed from `models-v3.md` under work order P13B-B10-DOCS-02: v4 changes only the entity-resolution
+time-bound bullet, and every section cited here is unchanged, [p13b5r3] "What v4 changes"), service-engineer's P13B-B6 reports ([p13b6]; [p13b6r1]), the Terraform README ([tfreadme]), the
+Part B run log ([p13bstatus]) and the code lines replayed in section 19.6.
+
+**Nothing in this section has been called live.** Every client is tested offline only, against local stubs on
+127.0.0.1; the API facts on the models page come from the orchestrator's reference reads, not from a live call
+([models4] "Nothing on this page has been verified against a live endpoint"). Part B spends $0; the first live
+Voyage call is a Phase 14 step under a human approval record ([p13bstatus] "Cost rule for Part B").
+
+### 19.1 Model: Voyage `voyage-4-lite`, 256 dimensions, cosine
+
+| Item | Value | Source |
+|---|---|---|
+| Decision | embeddings `voyage-4-lite`, 256 dimensions, cosine (matches the S3 Vectors indexes); accepted by the human on 2026-11-17 | [prep] decision 12 and "Human acceptance" |
+| Provider switch | `models.embeddingProvider` = `voyage`; model ID `models.voyage.modelId` = `models.embeddingModel`; client `VoyageEmbedder`. The offline default stays `local` (`local.scholarchain-feature-hash-v1` at `s3Vectors.dimension`) | [models4] "Models" |
+| Index dimension | `vector_dimension = 256` in the course Terraform variables (check 19.6); Phase 12 decision 9, "dimension 256 (voyage-4-lite), cosine" | [p12status] decision 9 |
+| Request | `POST {models.voyage.baseUrl}/v1/embeddings` with `input_type` `document` for indexing (the loader and the worker) and `query` for retrieval, `output_dimension` = `models.embeddingDimension` (default 256), `truncation: false` | [models4] "Voyage embeddings" |
+| Dimension check | the client refuses at start any dimension other than 256, 512, 1024 or 2048, and any value other than `s3Vectors.dimension` (`VoyageEmbedder.SupportedDimensions`, check 19.6) | [models4]; [p13b5] VALIDATION RESULTS |
+| Batching | at most 1000 inputs and at most 1,000,000 bytes of UTF-8 text per request (a stand-in for the 1M-token limit; no tokenizer); no text is split | [models4]; [p13b5] ASSUMPTIONS 6 |
+| Response checks | ordered by `index`, each index once, exact dimension, finite values, not all zero; each vector scaled to unit length (cosine distance unchanged); a bad response is refused (`EmbedError.Unavailable`) | [models4]; [p13b5] ASSUMPTIONS 5 |
+| Retries | connection failures, 429 and 5xx, at most `models.maxRetries` (default 2) retries under `model-retry/2`; a 400 is invalid input | [models4] "Retry rule" |
+| Registry | `embedding-model-registry/2`, with `voyage-4-lite` entries at 256, 512, 1024 and 2048 | [p13b5] FILES MODIFIED |
+
+### 19.2 The embedding worker (`embedding-job-v1`, `rag-embedding-worker/2`)
+
+- **Message.** Schema `embedding-job-v1` (`prompts/schemas/embedding-job-v1.schema.json`; message attribute
+  `schemaVersion=embedding-job-v1`). Keys: `schemaVersion`, `jobId`, `index` (one of the 5 logical indexes),
+  `vectorKey` (`<runId>/<summaryId>`), `embeddingModel`, `text` (1 to 8192 characters), `textHash` (sha256 of the
+  text) and `metadata` (documentType, runId, summaryId, textRef, schemaVersion; never `embeddingModel` or
+  `textHash`, which the worker sets) ([p13b5] "Message schema").
+- **Behaviour** ([p13b5] VALIDATION RESULTS, "Worker"; [models4] "Embedding worker"). Success deletes the message;
+  a failure leaves it to come back after the visibility timeout. A replay is idempotent: a stored key with the same
+  hash and model is deleted with no embedding call. A stored key with a different text is a conflict: never
+  overwritten, not deleted. When Voyage refuses a batch as invalid input, each text is embedded alone and only the
+  refused messages stay on the queue (`embedRefused`). The worker never sends to a queue and never deletes a vector.
+- **It runs only as the worker service.** The `embedding` family of `BatchMain` runs only as the embedding-worker
+  service; `scripts/run-batch-task.sh` refuses it as a one-off task, because the one-off task's role cannot receive
+  from the queue ([p13b6] "Main classes and arguments", item 2; [tfreadme] batch image row). Inside the task the
+  concurrency is fixed at 1 (`BatchMain`, check 19.6). The worker's default command is `embedding --max-receives 500
+  --max-messages 2000 --wait-seconds 20 --visibility-timeout-seconds <embedding_visibility_timeout_seconds>
+  --max-seconds 3600` ([tfreadme] batch image row).
+- **`max_workers = 1` is a gate decision.** The look-up of a key and its write are not atomic (S3 Vectors has no
+  conditional put), so with two worker tasks two jobs for the same key with different texts can both find the key
+  not stored, and the later write wins ([models4] "Embedding worker"). So `max_workers` defaults to 1 and at most
+  ONE worker task runs. This is the orchestrator's proposal under review P13B-R6-01, marked GATE DECISION: the human
+  confirms or reverts it at the Part B gate ([tfreadme] "Embedding worker count"; [p13bstatus] review round 6,
+  R6-01).
+- **Producers.** Today no ECS task can produce embedding jobs; whether any task should is a Part B gate item
+  ([p13bstatus] P13B-B7 entry, "Gate items": "whether any ECS task should produce embedding jobs (today none
+  can)").
+- **IAM** (service-engineer's list): `sqs:ReceiveMessage`, `sqs:DeleteMessage`, `s3vectors:GetVectors`,
+  `s3vectors:PutVectors` and `secretsmanager:GetSecretValue` on the Voyage secret; the worker never calls
+  `VectorIndex.describe` ([p13b6] item 2; review R5-13 in [p13bstatus]).
+
+### 19.3 Call log and the per-call cost estimate (`model-call-log-v2`, `model-price-table/2`)
+
+- **One record per provider HTTP request**, failed and retried requests included, schema
+  `prompts/schemas/model-call-log-v2.schema.json`. For Voyage, `usage.total_tokens` is logged as `inputTokens`, with
+  `tokenSource` `MODEL`. A record never holds the API key, a header other than the request ID, the input text or the
+  answer ([models4] "Voyage embeddings", "Call log").
+- **Cost estimate.** Each record's `estimatedCostUsd` is priced from `model-price-table/2` and the record names it in
+  `priceTableVersion`. `voyage-4-lite` is priced at $0.02 per million input tokens (no output), read from
+  https://docs.voyageai.com/docs/pricing by the orchestrator on 2026-11-18 (page updatedAt 2026-09-29). The 200
+  million free tokens per account are NOT subtracted, so the estimate is the list price and the ledger an upper
+  bound ([models4] "Price table"; [p13bstatus] P13B-B5 entry, "Voyage price"; check 19.6). The `model-call-log-v1`
+  records of P13B-B5 logged `estimatedCostUsd: null` for Voyage; v1 was never emitted outside tests and is frozen
+  ([p13b5] RISKS; [p13b5r1] R5-06).
+- **The $25 cost ledger** is the sum of `estimatedCostUsd` over the `model_call` records, never the query audit
+  ([models4] "Cost ledger"). The deployed tasks write these records as `model_call` lines on stderr, shipped to the
+  task's log group; the worker writes Voyage lines ([p13b6] "Log groups"). If a batch thread outlives the 10 s stop
+  wait after a timeout, its later `model_call` lines are dropped ([p13b6r1] item 5 and RISKS).
+- **Worker cost bound** (infra-engineer's calculation, not a measurement): at most 2000 messages per worker run, so
+  at most $0.33 of Voyage tokens per run if a token were one character, about $0.08 at 4 characters per token, plus at
+  most 1 h of a 0.25 vCPU / 1 GB Fargate task ([tfreadme] batch image row).
+
+### 19.4 Tests
+
+- rag tests went from 319 to 376 (P13B-B5), 393 (P13B-B5-REPAIR-01) and 398 (P13B-B5-REPAIR-02); each full
+  `sbt -batch check` exited 0 ([p13b5] TEST RESULTS; [p13b5r1] TEST RESULTS; [p13bstatus] P13B-B5-REPAIR-02 entry).
+  The logs are saved in `agent-runs/phase-13b/part-b/verification/` (`p13b-b5-sbt-check.txt`,
+  `p13b-b5-repair-01-sbt-check.txt`, `p13b-b5-repair-02-sbt-check.txt`). P13B-B5-REPAIR-03 (the `models-v4.md`
+  page) added one test, giving 399, and its `sbt -batch check` exited 0 ([p13b5r3] TEST RESULTS; log
+  `agent-runs/phase-13b/part-b/verification/p13b-b5-repair-03-sbt-check.txt`).
+- New in P13B-B5: `VoyageEmbedderSpec` (8 tests) and `EmbeddingWorkerSpec` (10) ([p13b5] FILES CREATED).
+  Fail-before for the B5-REPAIR-01 changes is shown by code reading only, because the new tests use new API symbols
+  ([p13b5r1] RISKS).
+- No retrieval or groundedness number was re-measured in Part B ([p13b5r1] "Retrieval and groundedness numbers").
+
+### 19.5 Not verified live (Phase 14 smoke checks)
+
+The Voyage request and response shape, the `request-id` header name and the token limit; and the cost figures
+against real invoices ([p13b5] RISKS). Whether Voyage accepts `output_dimension` 256 for `voyage-4-lite` is not shown
+on the pricing page the orchestrator read ([p13bstatus] P13B-B5 entry, "the page does not mention output
+dimension").
+
+### 19.6 Read-only checks replayed by `documentation-engineer`
+
+Replayed on 2026-11-18 against the uncommitted working tree, one plain command each, with the absolute form of
+each path (no `cd`); every command exited 0 and printed the lines shown.
+
+```bash
+grep -n "val SchemaVersion: String" modules/rag/src/main/scala/org/scholarchain/rag/worker/EmbeddingJob.scala
+# 52:  val SchemaVersion: String = "embedding-job-v1"
+grep -n "val CodeVersion: String" modules/rag/src/main/scala/org/scholarchain/rag/worker/EmbeddingWorker.scala
+# 450:  val CodeVersion: String = "rag-embedding-worker/2"
+grep -n "val SchemaVersion: String\|val Version: String\|inputUsdPerMTok = 0.02" modules/rag/src/main/scala/org/scholarchain/rag/clients/ModelCallLog.scala
+# 102:  val SchemaVersion: String = "model-call-log-v2"
+# 196:  val Version: String = "model-price-table/2"
+# 218:    inputUsdPerMTok = 0.02,
+grep -n "AllowedDimensions\|Vector(256, 512, 1024, 2048)\|Set(256, 512, 1024, 2048)" modules/rag/src/main/scala/org/scholarchain/rag/clients/VoyageEmbedder.scala
+# 207:  val SupportedDimensions: Vector[Int] = Vector(256, 512, 1024, 2048)
+grep -n "concurrency = 1" modules/services/src/main/scala/org/scholarchain/services/batch/BatchMain.scala
+# 889:      concurrency = 1
+grep -n "^vector_dimension\|^max_workers" infra/terraform/envs/course/course.tfvars
+# 68:vector_dimension = 256
+grep -n "LoaderRuleVersion: String\|neptuneSubmitAttempts: Vector" modules/storage/src/main/scala/org/scholarchain/storage/load/LoadModel.scala
+# 67:val LoaderRuleVersion: String = "storage-loader/10"
+# 384:    neptuneSubmitAttempts: Vector[NeptuneSubmitAttempt] = Vector.empty
+```
+
+`course.tfvars` sets no `max_workers`, so the variable default applies ([tfreadme] "Embedding worker count").
+`BatchMain.scala` was being edited by service-engineer's P13B-B6-REPAIR-02 while the P13B-B10-DOCS pass ran: the
+first replay printed line 872, the final replay line 889. P13B-B6-REPAIR-02 has since reported ([p13b6r2]), and the
+P13B-B10-DOCS-02 replay on 2026-11-18 printed line 889 again (shown). The text above cites the name (`BatchMain`, the
+`embedding` family's fixed `concurrency = 1`), not the line, which may move before the commit.
+
+[p13b5]: agent-runs/phase-13b/agent-reports/p13b-b5-rag-engineer-report.md
+[p13b5r1]: agent-runs/phase-13b/agent-reports/p13b-b5-repair-01-rag-engineer-report.md
+[p13b5r2]: agent-runs/phase-13b/agent-reports/p13b-b5-repair-02-rag-engineer-report.md
+[p13b6]: agent-runs/phase-13b/agent-reports/p13b-b6-service-engineer-report.md
+[p13b6r1]: agent-runs/phase-13b/agent-reports/p13b-b6-repair-01-service-engineer-report.md
+[p13b6r2]: agent-runs/phase-13b/agent-reports/p13b-b6-repair-02-service-engineer-report.md
+[p13b5r3]: agent-runs/phase-13b/agent-reports/p13b-b5-repair-03-rag-engineer-report.md
+[p13bstatus]: agent-runs/phase-13b/part-b/run-status.md
+[prep]: agent-runs/phase-13b/drafts/preparation.md
+[p12status]: agent-runs/phase-12/run-status.md
+[models4]: ../prompts/models/models-v4.md
+[tfreadme]: ../infra/terraform/README.md
 
 [prompt]: agent-runs/phase-08/work-orders/prompt.md
 [run-status]: agent-runs/phase-08/run-status.md

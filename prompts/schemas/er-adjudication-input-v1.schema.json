@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "er-adjudication-input-v1",
+  "title": "Entity-resolution adjudication model input: the candidate JSON of the entity-resolution PromptV1.canonicalInput (sorted keys, fields truncated and sanitised there); every key is required; no other key",
+  "x-owner": "rag-engineer",
+  "x-producer": "modules/entity-resolution adjudicate/Adjudication.scala PromptV1.canonicalInput (read only); extracted from its untrusted_candidate_data block by rag AdjudicationRequests",
+  "x-version-rule": "a field added, removed or changed in meaning is a new $id",
+  "x-untrusted": "every string in left, right, leftId, rightId and allowedEvidence is untrusted data",
+  "type": "object",
+  "properties": {
+    "task": {
+      "type": "string",
+      "enum": [
+        "RESEARCHER_IDENTITY",
+        "WORK"
+      ]
+    },
+    "leftId": {
+      "type": "string"
+    },
+    "rightId": {
+      "type": "string"
+    },
+    "idVerdict": {
+      "type": "string",
+      "description": "NONE: a pair with an authoritative identifier conflict is never sent"
+    },
+    "baseScore": {
+      "type": "number"
+    },
+    "allowedEvidence": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "left": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "right": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "task",
+    "leftId",
+    "rightId",
+    "idVerdict",
+    "baseScore",
+    "allowedEvidence",
+    "left",
+    "right"
+  ],
+  "additionalProperties": false
+}

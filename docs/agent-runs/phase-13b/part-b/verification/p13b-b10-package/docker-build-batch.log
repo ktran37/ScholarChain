@@ -1,0 +1,41 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.83kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/eclipse-temurin:17.0.20_8-jre-noble@sha256:39d618b8fda3408cfe792db2b666c0e3db8ea4ae263ab4d0c3805933e5355f45
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/4] FROM docker.io/library/eclipse-temurin:17.0.20_8-jre-noble@sha256:39d618b8fda3408cfe792db2b666c0e3db8ea4ae263ab4d0c3805933e5355f45
+#4 resolve docker.io/library/eclipse-temurin:17.0.20_8-jre-noble@sha256:39d618b8fda3408cfe792db2b666c0e3db8ea4ae263ab4d0c3805933e5355f45 done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 40.15MB 0.2s done
+#5 DONE 0.2s
+
+#6 [2/4] RUN groupadd --gid 10001 scholarchain  && useradd --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin scholarchain
+#6 CACHED
+
+#7 [3/4] WORKDIR /opt/scholarchain
+#7 CACHED
+
+#8 [4/4] COPY --chown=10001:10001 services.jar /opt/scholarchain/services.jar
+#8 CACHED
+
+#9 exporting to image
+#9 exporting layers done
+#9 exporting manifest sha256:591cdab69d96e2290edcc73ecf4178d9e20db93a73d6b60219f394f3b4fbbf0d done
+#9 exporting config sha256:723a64a446523c5289e5a6e5f37fe6fd00eb238c2dc36f38aaa4390496a27fce done
+#9 exporting attestation manifest sha256:80692a51ed49e8640437385297841f022e1b3dee300ec23df7a30b84972bb670 done
+#9 exporting manifest list sha256:55455d33e9124a386079a65f6f78dbd6e92b30713fac3384a4aa49a0d92625e8 done
+#9 naming to docker.io/library/scholarchain-batch:208f60707459e3dd46659f21668fbe9154e4557c-dirty done
+#9 unpacking to docker.io/library/scholarchain-batch:208f60707459e3dd46659f21668fbe9154e4557c-dirty done
+#9 DONE 0.0s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/oepssrrh3mpjnhb3nd2p5bzz4

@@ -7,6 +7,7 @@ import java.security.MessageDigest
 import scala.util.control.NonFatal
 
 import org.scholarchain.services.http.{ApiError, ErrorCode}
+import org.scholarchain.storage.api.{Redacted, SecretError, SecretReader}
 
 /** Authorization scopes of the REST surface (README "403: authenticated caller lacks permission").
   */
@@ -87,6 +88,20 @@ trait TokenSource {
   def kind: String
 
   def load(): Either[String, Vector[Credential]]
+
+  /** True for a source whose credentials change while the process runs (P13B-B6: the Secrets
+    * Manager source). The `Authenticator` then never calls `load` on a request or a probe: it reads
+    * `cached` only, and a background refresher calls `load` every `refreshCheckMillis` (the source
+    * itself decides whether a read is due, so the read rate stays bounded). False (the default):
+    * `load` is called once, at construction, as before.
+    */
+  def refreshing: Boolean = false
+
+  /** The credentials last loaded, without any read (refreshing sources only). */
+  def cached: Either[String, Vector[Credential]] = load()
+
+  /** How often the `Authenticator`'s refresher asks a refreshing source to `load`. */
+  def refreshCheckMillis: Long = 5000L
 }
 
 /** Credentials given in code: tests and fixture tokens only. */
@@ -135,19 +150,115 @@ object LocalFileTokenSource {
 }
 
 /** Deployed runs: the token is the value of the Secrets Manager entry named by
-  * `ScholarChainConfig.secrets.apiTokenSecretId` (a name or ARN, never a value).
+  * `ScholarChainConfig.secrets.apiTokenSecretId` (a name or ARN, never a value), read through the
+  * storage `SecretReader` port (`LiveClients.secrets`, Secrets Manager `GetSecretValue`, P13B-B6).
+  * The value is the bare token (`scripts/smoke-test.sh` reads it the same way): surrounding
+  * whitespace and line ends are removed, and it must be a well-formed token of at least
+  * `Credential.MinTokenChars` characters. The caller it authenticates is `principalName` with every
+  * scope (the smoke test needs `query:write` and `results:read`).
   *
-  * STUB (human decision D2, P10-WO-03): reading Secrets Manager needs an AWS SDK client, which is a
-  * new library (human-written approval record, `dependency-updater` and `build-engineer`) or a
-  * storage-owned adapter; neither exists in this phase. Until then this source reports itself
-  * unavailable, so a deployed service stays not ready and every authenticated route answers 503
-  * `AUTH_UNAVAILABLE`. It never falls back to another token.
+  * Bounded refresh (rule `services-token-refresh/1`), on the `nanoTime` clock:
+  *   - after a successful read, the next read is due `refreshSeconds` later;
+  *   - after a failed read, the next read is due `retrySeconds` later (never a tight loop);
+  *   - a THROTTLED or retryable failure keeps the last good credentials for at most
+  *     `maxStaleSeconds` after that good read, then fails closed;
+  *   - `NotFound`, `AccessDenied`, a non-retryable failure or a value that is not a well-formed
+  *     token fails closed at once (the secret was removed, access was revoked or the value is
+  *     wrong): no last-good fallback, and never another token.
+  *
+  * Fail closed: until a read succeeds the source is unavailable, so readiness reports
+  * `token-source` false (503) and every authenticated route answers 503 `AUTH_UNAVAILABLE`. No
+  * message, `toString` or log line contains the token or the secret ID: messages are fixed text
+  * plus the service error code of `SecretError`.
   */
-final class SecretsManagerTokenSource(secretId: String) extends TokenSource {
+final class SecretsManagerTokenSource(
+    secretId: String,
+    reader: SecretReader,
+    principalName: String = SecretsManagerTokenSource.DefaultPrincipal,
+    refreshSeconds: Long = SecretsManagerTokenSource.DefaultRefreshSeconds,
+    retrySeconds: Long = SecretsManagerTokenSource.DefaultRetrySeconds,
+    maxStaleSeconds: Long = SecretsManagerTokenSource.DefaultMaxStaleSeconds,
+    nanoTime: () => Long = () => System.nanoTime(),
+    checkEveryMillis: Long = 5000L
+) extends TokenSource {
+  import SecretsManagerTokenSource.*
+
   val kind: String = "secrets-manager"
-  def load(): Either[String, Vector[Credential]] =
-    Left("the Secrets Manager token source is not implemented in this build")
+  override def refreshing: Boolean = true
+  override def refreshCheckMillis: Long = checkEveryMillis
+
+  private var state: Either[String, Vector[Credential]] = Left(NotYetRead)
+  private var lastGood: Option[(Vector[Credential], Long)] = None
+  private var nextReadAt: Option[Long] = None
+  private var readCount = 0L
+
+  /** Secrets Manager reads made so far (tests and the refresh bound). */
+  def reads: Long = synchronized(readCount)
+
+  override def cached: Either[String, Vector[Credential]] = synchronized(state)
+
+  /** Reads the secret when a read is due (the first call always reads), then returns the current
+    * credentials or the fixed reason they are unavailable. Never throws.
+    */
+  def load(): Either[String, Vector[Credential]] = synchronized {
+    val now = nanoTime()
+    if (nextReadAt.forall(at => now - at >= 0)) read(now)
+    state
+  }
+
+  private def secs(s: Long): Long = s * 1000000000L
+
+  private def read(now: Long): Unit = {
+    readCount += 1
+    val result: Either[SecretError, Redacted] =
+      if (secretId == null || secretId.isEmpty || reader == null)
+        Left(SecretError.Failed("NotConfigured", retryable = false))
+      else
+        try Option(reader.read(secretId)).getOrElse(Left(SecretError.Failed("Null", false)))
+        catch { case NonFatal(_) => Left(SecretError.Failed("Thrown", retryable = true)) }
+    result match {
+      case Right(value) =>
+        credentialOf(value) match {
+          case Right(c) =>
+            state = Right(Vector(c))
+            lastGood = Some((Vector(c), now))
+            nextReadAt = Some(now + secs(refreshSeconds))
+          case Left(why) =>
+            state = Left(why); lastGood = None; nextReadAt = Some(now + secs(retrySeconds))
+        }
+      case Left(e) =>
+        val why = s"the API token secret was not read: ${e.message}"
+        val keep = e.retryable && lastGood.exists((_, at) => now - at < secs(maxStaleSeconds))
+        state = if (keep) Right(lastGood.get._1) else Left(why)
+        if (!keep) lastGood = if (e.retryable) lastGood else None
+        nextReadAt = Some(now + secs(retrySeconds))
+    }
+  }
+
+  private def credentialOf(value: Redacted): Either[String, Credential] =
+    if (value == null) Left(InvalidValue)
+    else {
+      val token = value.reveal.trim
+      if (!Credential.wellFormed(token) || token.length < Credential.MinTokenChars)
+        Left(InvalidValue)
+      else
+        Credential.of(Principal(principalName, Scope.All), token).left.map(_ => InvalidValue)
+    }
+
   override def toString: String = "SecretsManagerTokenSource(<reference>)"
+}
+
+object SecretsManagerTokenSource {
+  val RuleVersion: String = "services-token-refresh/1"
+  val DefaultPrincipal: String = "api-client"
+  val DefaultRefreshSeconds: Long = 300L
+  val DefaultRetrySeconds: Long = 15L
+  val DefaultMaxStaleSeconds: Long = 900L
+
+  val NotYetRead: String = "the API token secret has not been read yet"
+  val InvalidValue: String =
+    s"the API token secret value is not a well-formed token (${Credential.MinTokenChars} to " +
+      s"${Credential.MaxTokenChars} characters of [A-Za-z0-9._~+/-]; value not shown)"
 }
 
 /** Bearer authentication: `Authorization: Bearer <token>`, exactly one header. The presented token
@@ -159,9 +270,34 @@ final class SecretsManagerTokenSource(secretId: String) extends TokenSource {
   */
 final class Authenticator(source: TokenSource) {
 
-  private val loaded: Either[String, Vector[Credential]] =
-    try source.load()
+  private def guarded(f: => Either[String, Vector[Credential]]) =
+    try Option(f).getOrElse(Left("token source returned nothing"))
     catch { case NonFatal(e) => Left(s"token source failed (${e.getClass.getSimpleName})") }
+
+  private val initial: Either[String, Vector[Credential]] = guarded(source.load())
+
+  /** A refreshing source (P13B-B6) is refreshed by one daemon thread, never on a request or a probe
+    * (readiness stays an in-process check; the read rate is bounded by the source).
+    */
+  private val refresher: Option[java.util.concurrent.ScheduledExecutorService] =
+    Option.when(source.refreshing) {
+      val ex = java.util.concurrent.Executors.newSingleThreadScheduledExecutor { r =>
+        val t = new Thread(r, "services-token-refresh")
+        t.setDaemon(true)
+        t
+      }
+      val every = math.max(10L, source.refreshCheckMillis)
+      ex.scheduleWithFixedDelay(
+        () => { guarded(source.load()); () },
+        every,
+        every,
+        java.util.concurrent.TimeUnit.MILLISECONDS
+      )
+      ex
+    }
+
+  private def loaded: Either[String, Vector[Credential]] =
+    if (source.refreshing) guarded(source.cached) else initial
 
   def available: Boolean = loaded.isRight
 
@@ -169,6 +305,9 @@ final class Authenticator(source: TokenSource) {
   def problem: Option[String] = loaded.left.toOption
 
   def sourceKind: String = source.kind
+
+  /** Stops the refresher (shutdown). */
+  def close(): Unit = refresher.foreach(_.shutdownNow())
 
   private val challenge = "WWW-Authenticate" -> "Bearer realm=\"scholarchain\""
 

@@ -1,0 +1,31 @@
+P13B-B7-FOLLOW-05 (infra-engineer), 2026-11-18. Offline only: no AWS call of any kind, no plan against AWS,
+no apply or destroy, no AWS CLI, no aws-api MCP, no sbt. infra/terraform/modules/observability/main.tf not edited.
+Each command was run from the repository root as one plain command (no redirects: the host rules forbid
+them). run-all-logs/ and mutants-scripts/ were written by the scripts themselves (their log-dir argument).
+run-all.out is the console output of run-all.sh, copied verbatim by the agent with the Write tool.
+Commands that printed nothing have no log file. Exit statuses as reported by the harness.
+
+bash -n scripts/run-batch-task.sh                                  (no output)                              exit 0
+bash -n scripts/test/test-run-batch-task.sh                        (no output)                              exit 0
+bash -n scripts/test/mutants.sh                                    (no output)                              exit 0
+shellcheck -x scripts/run-batch-task.sh scripts/test/test-run-batch-task.sh scripts/test/mutants.sh
+                                                                   (no output)                              exit 0
+bash scripts/test/test-run-batch-task.sh                           (console; same as run-all-logs/test-run-batch-task.log)
+                                                                                                            exit 0 (PASS: 90 checks)
+terraform -chdir=infra/terraform fmt -check -recursive            (no output)                              exit 0
+terraform -chdir=infra/terraform/envs/course validate -no-color    "Success! The configuration is valid."   exit 0
+bash scripts/test/run-all.sh scripts/test/evidence/p13b-b7-follow-05/run-all-logs
+                                                                   -> run-all.out, run-all-logs/            exit 0 (17 files, 0 failed;
+                                                                      includes test-terraform-offline: 97 runs pass)
+bash scripts/test/mutants.sh --log-dir scripts/test/evidence/p13b-b7-follow-05/mutants-scripts test-run-batch-task.sh
+                                                                   -> mutants-scripts/ (summary.txt)        exit 0 (32 mutants, 32 killed;
+                                                                      new: V38-V40 for the R10-02 call-budget line;
+                                                                      V34-V37 now killed against the new line)
+
+Not run: trivy config (no Terraform configuration file changed; only infra/terraform/README.md, a
+documentation file, and scripts changed).
+
+Account-ID check before hashing (grep -r -n -o -E "(^|[^0-9])[0-9]{12}([^0-9]|$)" on this directory):
+every 12-digit number is the documentation example 111122223333 (mutant and test logs) or the
+test-archive-evidence.sh fixture constant 127311923021 (run-all-logs/test-archive-evidence.log line 3,
+a test input). No real account ID.

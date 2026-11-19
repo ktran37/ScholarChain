@@ -20,6 +20,39 @@ object AttributeValue {
   /** A number attribute from a `Long`. */
   def num(n: Long): AttributeValue = N(n.toString)
 
+  /** DynamoDB's own number limits: at most 38 significant digits, magnitude 1E-130 to 9.99E+125. */
+  private val MaxDigits = 38
+  private val MinExponent = -130
+  private val MaxExponent = 125
+
+  /** The text DynamoDB stores and returns for the number `text` (P13B-R4-06): leading and trailing
+    * zeroes trimmed, plain notation, zero as `"0"` (`"1.50"` is `"1.5"`, `"007"` is `"7"`,
+    * `"-0040.10"` is `"-40.1"`, `"0.000"` is `"0"`). Text that is not a decimal number, or a number
+    * outside DynamoDB's precision or range, is returned unchanged: the service refuses it
+    * (`ValidationException`), so there is no stored form to match.
+    */
+  def canonicalNumber(text: String): String =
+    if (text == null || text.isEmpty || text.length > 200) text
+    else
+      try {
+        val bd = new java.math.BigDecimal(text)
+        if (bd.signum == 0) "0"
+        else {
+          val s = bd.stripTrailingZeros
+          val exponent = s.precision - s.scale - 1
+          if (s.precision > MaxDigits || exponent < MinExponent || exponent > MaxExponent) text
+          else s.toPlainString
+        }
+      } catch { case _: NumberFormatException | _: ArithmeticException => text }
+
+  /** `v` with every `N` value, at any depth of `L` and `M`, in `canonicalNumber` form. */
+  def canonical(v: AttributeValue): AttributeValue = v match {
+    case N(n)  => N(canonicalNumber(n))
+    case L(vs) => L(vs.map(canonical))
+    case M(m)  => M(m.map((k, x) => k -> canonical(x)))
+    case other => other
+  }
+
   /** Size in bytes as DynamoDB counts it, rounded up where the service's rule is approximate: a
     * string is its UTF-8 length, a number at most 21 bytes, a boolean 1 byte, a list or map 3 bytes
     * plus its elements (and, for a map, its key names).
@@ -47,6 +80,11 @@ final case class Item(attributes: Map[String, AttributeValue]) {
   def long(name: String): Option[Long] = attributes.get(name).collect {
     case AttributeValue.N(n) if n.toLongOption.isDefined => n.toLong
   }
+
+  /** The item as DynamoDB stores it: every number in `AttributeValue.canonicalNumber` form. Two
+    * items are the same stored item when their canonical forms are equal (P13B-R4-06).
+    */
+  def canonical: Item = Item(attributes.map((k, v) => k -> AttributeValue.canonical(v)))
 
   /** Item size: attribute name UTF-8 bytes plus value sizes (`AttributeValue.size`). */
   def sizeBytes: Long =

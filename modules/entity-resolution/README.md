@@ -119,6 +119,13 @@ sbt "set ThisBuild / bgCopyClasspath := false" "entityResolution/runMain org.sch
   --queue ... --labels <original labels> --rule2-labels ... --split-manifest <frozen.json> \
   --approval-record docs/agent-runs/phase-13b/human-gate-er-split-v7.md --run-dir <run-dir> --out-dir <dir> \
   [--corrected-labels <labels-vN.csv> --corrections-provenance <labels-vN.provenance.json>]"
+# 11. P13B-ER1: the production adjudication firewall artifact (pair IDs, endpoint keys, partitions only;
+#     no label file read, no metric). See "Production adjudication firewall" below.
+sbt -batch "set ThisBuild / bgCopyClasspath := false" "entityResolution/runMain org.scholarchain.entityresolution.review.ReviewCli firewall-artifact-v7 \
+  --split-manifest docs/agent-runs/phase-13b/verification/split-manifest-v7.json \
+  --queue modules/entity-resolution/review-queue/review-queue.jsonl \
+  --approval-record docs/agent-runs/phase-13b/human-gate-er-split-v7.md \
+  --out modules/entity-resolution/src/main/resources/firewall/adjudication-firewall-split-v7.json"
 
 sbt entityResolution/test
 ```
@@ -135,7 +142,7 @@ Exit codes (P5-WO-26 states them per command; this table replaces the one-line s
 | `check-split` | split verified | verification problems (hash, recomputed assignments, a recomputed descriptive field, leakage); the manifest reads but is not JSON, too deep or ill-typed; a supplied `--batch-manifest` is not the one the split records (or it records none) | usage; unreadable `--queue`, `--labels`, `--manifest` (a missing file is 2) or `--batch-manifest`; label file with rejected rows; batch manifest binds another queue | - |
 | `freeze-batch` | batch written (all-or-nothing) | a DIFFERENT frozen batch exists, or filled label files sit beside it | usage; unreadable or malformed `--queue`; `--size` invalid; I/O error while writing | - |
 | `evaluate`, `candidate-recall` (RETIRED, P13B-A3a) | - | EVERY invocation: any split manifest (`/5`, `/6`, a `/7` DRY_RUN or FROZEN), any flags, including a usage error; nothing is written. Only a `--split-manifest` that is a regular file of at most 16 MiB (`EvaluateCli.RetiredManifestMaxBytes`, 16777216 bytes) is read, to choose the explanation; a directory, FIFO, device or larger file is never read (P13B-A3c, round 4 finding 8) | - | - |
-| `dry-run-split-v7`, `check-split-v7`, `freeze-split-v7`, `calibration-inputs`, `apply-corrections`, `evaluate-held-out` (P13B-A1) | written or verified | label, rule-2, split, firewall, correction or binding rule; EVERY problem with the approval record FILE that `--approval-record` names (missing file, unreadable, a directory, an empty value, not the canonical path, not approving: the record is the human gate, never an input error; P13B-A3c makes the documentation agree); a FROZEN `check-split-v7` without `--approval-record` (the flag is optional for that command; P13B-A3e); a root that cannot be anchored (P13B-A3c); a DRY_RUN where a frozen split is needed; a pre-/7 manifest for `evaluate-held-out`; an existing different (or, for `calibration-inputs` and `apply-corrections`, any existing) output file; output inside `review-queue`; a HELD_OUT binding that is not valid (`evaluate-held-out` has no diagnostic mode); a run made from another queue; a malformed or too deeply nested split manifest or run manifest | usage (unknown or valueless flag, a missing REQUIRED flag, including a missing `--approval-record` FLAG for `freeze-split-v7`, `calibration-inputs`, `apply-corrections` and `evaluate-held-out` (P13B-A3e, review round 5b finding 5: the flag is exit 2, the file exit 1); `--allow-invalid-held-out` is unknown); an empty `--run-dir` (refused before any directory walk; P13B-A3c) or an empty `--out-dir` of `evaluate-held-out` (it would name the working directory; P13B-A3e, review round 5b finding 4); unreadable input other than the approval record (including a queue it cannot parse, `--run-dir` not a directory or without `manifest.json`); unresolvable output path | - |
+| `dry-run-split-v7`, `check-split-v7`, `freeze-split-v7`, `calibration-inputs`, `apply-corrections`, `evaluate-held-out` (P13B-A1), `firewall-artifact-v7` (P13B-ER1: also exit 1 for a `--split-manifest` that is not the canonical frozen manifest, a `--queue` that is not the queue it records, or a manifest or queue whose sha256 differs) | written or verified | label, rule-2, split, firewall, correction or binding rule; EVERY problem with the approval record FILE that `--approval-record` names (missing file, unreadable, a directory, an empty value, not the canonical path, not approving: the record is the human gate, never an input error; P13B-A3c makes the documentation agree); a FROZEN `check-split-v7` without `--approval-record` (the flag is optional for that command; P13B-A3e); a root that cannot be anchored (P13B-A3c); a DRY_RUN where a frozen split is needed; a pre-/7 manifest for `evaluate-held-out`; an existing different (or, for `calibration-inputs` and `apply-corrections`, any existing) output file; output inside `review-queue`; a HELD_OUT binding that is not valid (`evaluate-held-out` has no diagnostic mode); a run made from another queue; a malformed or too deeply nested split manifest or run manifest | usage (unknown or valueless flag, a missing REQUIRED flag, including a missing `--approval-record` FLAG for `freeze-split-v7`, `calibration-inputs`, `apply-corrections` and `evaluate-held-out` (P13B-A3e, review round 5b finding 5: the flag is exit 2, the file exit 1); `--allow-invalid-held-out` is unknown); an empty `--run-dir` (refused before any directory walk; P13B-A3c) or an empty `--out-dir` of `evaluate-held-out` (it would name the working directory; P13B-A3e, review round 5b finding 4); unreadable input other than the approval record (including a queue it cannot parse, `--run-dir` not a directory or without `manifest.json`); unresolvable output path | - |
 | `ResolveCli` (resolve) | run written (or the identical run directory already exists) | processing error (policy, contract or invariant failure; an existing run directory with different content) | usage (every flag conflict listed under "Resolve CLI flags"); unreadable input file; invalid path string | - |
 
 Note on output failures: an I/O error while WRITING is 2 in the `ReviewCli` commands (`queue`, `freeze-split`, `freeze-batch`: the caught `IOException`) and in the /7 commands; the retired `evaluate` and `candidate-recall` wrote with 1 (history).
@@ -577,6 +584,76 @@ The frozen /7 manifest is the only input that names HELD_OUT pairs. Inventory of
   label file the split was made from, read only to verify the split; nothing from it is written), `--rule2-labels`,
   `--queue` and `--approval-record`, besides the CALIBRATION-only `--labels`.
 
+#### Production adjudication firewall (P13B-ER1, condition 3)
+
+The services `entity-resolution` batch family adjudicates production pairs with a real model, inside a container
+that has no repository, label file or approval record. `CalibrationInputs` cannot serve it (it needs a
+`VerifiedSplit` and refuses every pair the split does not know), so a separate, label-free firewall exists
+(`review/AdjudicationFirewall.scala`):
+
+- **Artifact** `adjudication-firewall-v1` (code `adjudication-firewall/1`), class-path resource
+  `firewall/adjudication-firewall-split-v7.json` (file
+  `modules/entity-resolution/src/main/resources/firewall/adjudication-firewall-split-v7.json`), written by
+  `firewall-artifact-v7` (command 11) on 2026-11-18. sha256 `5d9c8052983b1b6d9bd477fbd36f66707eeda0cbd7b9f87d2d4ca7218a032caf`
+  (pinned in `AdjudicationFirewall.PinnedArtifactSha256`), contentSha256
+  `7f550db6d700d3fb55e004cfb71ffcb2b6aea2b55a3b0efc2dafe08725e9b85b`; 283 pairs, 169 CALIBRATION, 114 HELD_OUT.
+  Derived from the frozen manifest (file sha256 `5425fc49…52bb`, pinned in `FirewallArtifact.FrozenManifestFileSha256`;
+  manifestSha256 `bcba7157…9c90`) and the queue it records (sha256 `33532e28…bc2e`). Each row is `pairId`,
+  `endpointKey`, `partition`; no label, stratum, source, component, group key, feature or side text. The command
+  also checks the approval record's sha256 (`439596a8…aad5`) and its approval line. It is NOT a full split
+  verification (that needs the label files): the manifest file sha256 pin is what binds it to the frozen split.
+  `AdjudicationFirewallSpec` recomputes the artifact from the frozen manifest and the queue and compares bytes
+  and both pins.
+- **Matching rule.** A production pair is a gold pair when (1) its pair ID is the gold pair ID (`review-pair/v1`
+  over task and side references), or (2) its endpoint key `ek-v1:` + hash32(`adjudication-firewall-endpoint/v1`,
+  task, smaller endpoint ID, larger endpoint ID) equals the gold pair's. The endpoint IDs are the resolver's view IDs
+  (`am-v1:` mention IDs, source-record work IDs), computed from each gold pair's queue line by `Intake.readQueue`,
+  so rule 2 catches a gold pair under any other pair ID, in either orientation, or with a reference spelling that
+  the ID rules normalise (padding, URL prefixes). A pair that shares only one endpoint, or only a group key, with a
+  HELD_OUT pair is a different pair and is admitted.
+- **API** (`org.scholarchain.entityresolution.review`; the firewall reads the split, so it is on the review
+  side of the `IndependenceSpec` leakage rule, and the matching side sees only `adjudicate.AdjudicationGate`):
+  `AdjudicationFirewall.load(): Either[String,
+  AdjudicationFirewall]` (bundled resource, pinned sha256, schema, content hash, FROZEN `/7`, frozen manifest
+  sha256); `firewall.admit(pairIds): Either[String, Vector[String]]` (rule 1); `firewall.admitPairs(queries:
+  Seq[FirewallQuery]): Either[String, Vector[FirewallQuery]]` (rules 1 and 2); `firewall.refuses(task, leftId,
+  rightId)` (rule 2, the `AdjudicationGate`). A HELD_OUT pair is refused; CALIBRATION pairs and pairs outside the
+  gold set are admitted; a refusal names counts only, never a pair ID or text. The class returns no
+  `VerifiedSplit`, no label and no HELD_OUT list, so it cannot feed `evaluate-held-out` or any calibration path.
+- **Adjudication gate.** `BoundedAdjudicator.firewalled(cfg, provider, cache, firewall)`: a pair the gate refuses
+  (or a gate that throws) is `Skipped("HELD_OUT_FIREWALL")` before any prompt, cache read or provider call; the
+  pair stays UNRESOLVED, the skip is an `adjudications.jsonl` record and a manifest `llm.counts` entry, and the
+  firewall descriptor is part of the adjudicator's `describe` (so of the configuration digest, the run ID and the
+  manifest `llm.provider`). Without a gate nothing changes.
+- **Test constructor.** `AdjudicationFirewall.synthetic(entries)` / `syntheticFromText(text)`: TEST-ONLY (refused
+  unless MUnit is on the class path), marked `synthetic` with a TEST-ONLY descriptor, and refused for the frozen
+  manifest text, the bundled artifact text, a re-hashed copy that names the frozen manifest, and any entry whose pair
+  ID or endpoint key is a real gold pair.
+- **In-memory resolver entry** (`run/ResolveEntry.scala`, `er-resolve-entry/1`): `ResolveEntry.runInMemory(src:
+  ResolveSource, decidedAt, adjudicator, llmPolicyOverride): Either[String, InMemoryRun]` over a
+  `ResolveSource.Queue(text, name)` or `ResolveSource.Phase4(works, matchCandidates, pairCandidates,
+  includeCoauthorPairs, name)`; `InMemoryRun.files` are the exact bytes `Outputs.write` writes under
+  `<out>/<runId>/`. It refuses an adjudicator that is not firewalled, applies the CLI's LLM-policy rule, and reads
+  or writes no file. `ResolveCli` now prepares its input through the same `ResolveEntry.prepare` and `input`, so its
+  outputs are unchanged and equal the in-memory bytes (tested for a queue and a Phase 4 input).
+- **The `ResolveCli` adjudicator path accepts test doubles only** (P13B-ER1-REPAIR-01, review round 9 finding
+  R9-03). `--adjudicator` takes only `Doubles.Names` (`none`, `double:abstain`, `double:threshold`); every other
+  name, including every real provider name in any spelling, is a usage error (exit 2, nothing read or written; the
+  message ends with `ResolveCli.AdjudicatorScope`). That path is NOT firewalled: it wraps the double in a plain
+  `BoundedAdjudicator` with no held-out gate, and its default input is the gold review queue, so it is safe only
+  because no real provider can be named there. A real model provider must come through
+  `BoundedAdjudicator.firewalled` with the production `AdjudicationFirewall` (the services `entity-resolution`
+  batch job; `ResolveEntry.runInMemory` refuses anything else), never through `ResolveCli`. Pinned by
+  `ResolveCliDoublesOnlySpec`.
+- **Endpoint-key agreement of the two intakes** (P13B-ER1-REPAIR-01, finding R9-02). `EndpointKeyAgreementSpec`
+  writes the same SYNTHETIC pairs as review-queue lines (`Intake.readQueue`, what the derivation reads) and as a
+  Phase 4 export (`Phase4Intake`, what the batch job reads): DBLP vs OpenAlex and DBLP vs Crossref
+  (RESEARCHER_IDENTITY; the OpenAlex and Crossref records carry DOI work IDs, as the real export does) and DBLP vs
+  Crossref (WORK). The endpoint keys are equal on both paths, also for the swapped orientation and a URL-prefixed
+  OpenAlex record ID, and a synthetic firewall built from the queue-path key refuses the Phase 4 pair (whose pair ID
+  is the candidate ID, so only rule 2 can catch it). The same spec runs the real firewall over the committed
+  `phase4-sample` export and prints counts only (no pair ID, key or text; no label file read, no adjudicator).
+
 #### Label corrections (decision 6, condition 4)
 
 Log `label-corrections.csv`, header exactly `pairId,oldLabel,newLabel,justification,evidence,date,reviewer,split`,
@@ -824,6 +901,9 @@ never forced. Local, deterministic, no network.
 ```text
 sbt "entityResolution/runMain org.scholarchain.entityresolution.run.ResolveCli"
 #   --repo-root DIR  --queue PATH  --out-dir DIR  --decided-at ISO  --adjudicator none|double:abstain|double:threshold
+#                                              (TEST DOUBLES ONLY; this path is not firewalled, a real provider
+#                                              must come through BoundedAdjudicator.firewalled, see
+#                                              "Production adjudication firewall")
 #   --llm-policy-override                      (needed for --adjudicator while a policy has llm.enabled=false)
 #   --phase4-works F --phase4-match-candidates F [--phase4-pair-candidates F] [--phase4-include-coauthor-pairs]
 #                                              read Phase 4 exports INSTEAD OF --queue (below)

@@ -1,0 +1,54 @@
+ok - dry run: record committed after the plan (HEAD = source + record commit) is accepted; full plan shown; no AWS call, no apply
+ok - terraform init uses -lockfile=readonly (P12-R1-13)
+ok - bootstrap plan (ECR repositories only): applied without an image, a revision check or a smoke test
+ok - --push-image with the bootstrap plan: refused (--push-image goes with the full plan)
+ok - full plan before the bootstrap apply: refused (apply the bootstrap plan first (plan.sh --bootstrap))
+ok - full plan, image not in ECR, no --push-image: refused (is not in ECR; nothing was applied (pass --push-image))
+ok - full plan, only the services image in ECR, no --push-image: refused (batch image scholarchain-course/batch:9515d8e1d93411fee1088f8dd1c7ff331bc416c2 is not in ECR; nothing was applied (pass --push-image))
+ok - a full plan is never applied before both of its images exist
+ok - execute: applies the approved plan, verifies revision 9515d8e1d934, runs the smoke test, records source, HEAD, plan sha256, Region and the ECR digests of both images at the tag
+ok - deploy order: docker push of the services and batch images 9515d8e1d934 happens before terraform apply (item 29, P13B-B7)
+ok - both images are built by package.sh, labelled and tagged with the approved source SHA (not HEAD), label-checked, then tagged for their ECR repositories (one login)
+ok - D4: deploy.sh --push-image builds through scripts/package.sh (commit 9515d8e1d934, HEAD b9b71f83afa6) and records the manifest and local image ID
+ok - the full plan (terraform show) is shown before the apply of the same file (P12-R1-12)
+ok - the smoke test reads the token from Secrets Manager; it never appears on a command line or in the output (item 21)
+ok - idempotent image step: existing immutable tags are not rebuilt or pushed
+ok - P13B-B7: with the services tag present, --push-image pushes only the missing batch image, then applies
+ok - without --push-image an existing image is accepted (checked read-only before the apply)
+ok - every AWS CLI call but the identity check (image lookup, revision read-back, smoke token) runs under --profile scholarchain-deployer and is a deployer action
+ok - terraform init, show, apply and output run under the caller's own credentials, never the deployment profile
+ok - P13-R1-10: every bounded call has -k 30; only the AWS CLI calls keep --foreground (MFA prompt); docker login and push, sbt and docker info are signalled as a process group
+ok - --push-image with --deployer-profile: ecr get-login-password and every ECR lookup run under the profile; login, push, then apply
+ok - bad deployer profile name: refused (--deployer-profile must be 1..64)
+ok - D4: --package-manifest reuses a package.sh build (no sbt, no docker build), checks the image's labels (P13-R1-11) and pushes its image
+ok - --package-manifest without --push-image: refused (--package-manifest goes with --push-image and a full plan)
+FAIL: expected 'is a -dirty build (package.sh --allow-dirty); deploy.sh never deploys a dirty build' in refused.out: ::ok:: no gitignored override or auto-loaded variable file under infra/terraform
+::ok:: no Terraform environment inputs (TF_VAR_*, TF_CLI_ARGS*, TF_WORKSPACE, TF_CLI_CONFIG_FILE, TERRAFORM_CONFIG, TF_DATA_DIR)
+::step:: check approval record
+::ok:: approved source 9515d8e1d93411fee1088f8dd1c7ff331bc416c2; HEAD 47a5dfae7ebcccf764f532e3e4defc5d4ebda7fb differs from it only under docs/agent-runs/ (5 path(s))
+::ok:: approval record /private/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/tmp.j5EkNHuAiT/repo/docs/agent-runs/test/human-gate-deploy-5.md (estimated 2.50 <= max 5 USD)
+::step:: check plan
+::ok:: Terraform workspace default
+---- full plan (terraform show /private/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/tmp.j5EkNHuAiT/repo/target/plans/course/service.tfplan) ----
+FAKE FULL PLAN TEXT (/private/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/tmp.j5EkNHuAiT/repo/target/plans/course/service.tfplan)
+  # module.runtime.aws_ecs_service.services will be create
+---- end of full plan ----
+---- plan summary (from terraform show -json) ----
+create: 1
+update: 0
+replace: 0
+delete: 0
+no-op/read: 0
+import: 0
+-- resources by type (all actions) --
+1	aws_ecs_service
+-- task-definition replacements (a new image; not counted as destructive) --
+-- destructive entries (delete or replace) --
+task-definition replacements: 0
+destructive entries: 0
+---------------------------------------------------
+-- capacity reductions of the running service (scale-down) --
+scale-down entries: 0
+::ok:: full plan for 9515d8e1d93411fee1088f8dd1c7ff331bc416c2 (HEAD 47a5dfae7ebcccf764f532e3e4defc5d4ebda7fb); platform linux/arm64; region us-east-1
+::step:: check the package manifest
+::fail:: the package manifest says dirty: true; deploy.sh never deploys a dirty build

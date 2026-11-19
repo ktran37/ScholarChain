@@ -8,7 +8,7 @@ import scala.util.control.NonFatal
 import org.scholarchain.core.config.*
 import org.scholarchain.rag.embedding.EmbeddingModels
 import org.scholarchain.rag.llm.{LanguageModel, LocalLanguageModel}
-import org.scholarchain.rag.runtime.{RagLimits, RagSettings}
+import org.scholarchain.rag.runtime.{RagLimits, RagSettings, SemanticPorts}
 import org.scholarchain.services.api.{Routes, Services}
 import org.scholarchain.services.app.*
 import org.scholarchain.services.auth.*
@@ -29,6 +29,8 @@ final class SwitchGraph(initial: GraphQuery) extends GraphQuery {
 /** Everything the composition needs. Tests replace the token source, settings, clock, log sink,
   * model, fixture loader, and wrap the base ports to inject faults. `syncWaitGraceMs` is a test
   * seam only (`QueryService`; P10-repair-04, R4-1): `Main` never sets it, so it is 0 in service.
+  * `afterAuthenticator` is a test seam as well (review P13B-R7-08): it runs right after the
+  * `Authenticator` is built, so a test can fail the composition there; `Main` never sets it.
   */
 final case class RuntimeInputs(
     config: ScholarChainConfig,
@@ -44,7 +46,28 @@ final case class RuntimeInputs(
     loadSemantic: (StorageConfig, Int) => Either[String, SemanticLoad] = SemanticFixtures.load,
     loadInBackground: Boolean = false,
     runtimeTables: Map[String, String] = ServiceComposition.DefaultRuntimeTables,
-    syncWaitGraceMs: Long = 0L
+    syncWaitGraceMs: Long = 0L,
+    live: Option[LivePorts] = None,
+    afterAuthenticator: () => Unit = () => ()
+)
+
+/** The live ports of a deployed composition (P13B-B6, `deployed.DeployedComposition`): Neptune,
+  * DynamoDB, S3 Vectors and S3 from storage `LiveClients`, the query embedder from rag
+  * `ModelClients`. With them `ServiceComposition.build` loads no fixture and builds no in-memory
+  * store: the job, idempotency, session and evidence tables are the configured DynamoDB tables, and
+  * the graph and semantic context are the loaded Neptune graph and S3 Vectors indexes.
+  *
+  * @param checks
+  *   extra readiness checks (in-process only: no call to any service)
+  * @param closers
+  *   closed once, in order, when the runtime stops (the model clients, then the storage clients)
+  */
+final case class LivePorts(
+    graph: GraphQuery,
+    store: KeyValueStore,
+    semantic: Option[SemanticPorts],
+    checks: () => Vector[Check] = () => Vector.empty,
+    closers: Vector[AutoCloseable] = Vector.empty
 )
 
 /** A composed, startable service: router, host and the readiness state. */
@@ -54,13 +77,24 @@ final class ServiceRuntime private[services] (
     val operations: Operations,
     val authenticator: Authenticator,
     val runner: WorkflowRunner,
-    val store: MemoryKeyValueStore,
+    memory: Option[MemoryKeyValueStore],
     val tables: TableNames,
     fixtures: AtomicReference[Either[String, FixtureLoad]],
     inputs: RuntimeInputs,
     loader: () => Unit
 ) {
   @volatile private var host: Option[HttpHost] = None
+
+  /** The in-memory store of a local composition. A deployed composition (`RuntimeInputs.live`) has
+    * none: its tables are the live DynamoDB tables.
+    */
+  def store: MemoryKeyValueStore =
+    memory.getOrElse(
+      throw new IllegalStateException("a deployed runtime has no in-memory store")
+    )
+
+  /** True when this runtime serves the live ports (deployed mode). */
+  def isLive: Boolean = inputs.live.isDefined
 
   def fixtureState: Either[String, FixtureLoad] = fixtures.get
 
@@ -163,10 +197,21 @@ final class ServiceRuntime private[services] (
     services.queries.shutdown()
     host.foreach(_.stop(math.min(2000L, inputs.settings.shutdownDrainMs)))
     runner.shutdown()
+    authenticator.close()
+    // the live clients last (P13B-B6): nothing uses them once the runner has stopped
+    inputs.live.toVector
+      .flatMap(_.closers)
+      .foreach(c =>
+        try c.close()
+        catch { case NonFatal(_) => () }
+      )
   }
 }
 
 object ServiceComposition {
+
+  /** `fixtureState` of a deployed runtime: it serves the live stores and loads no fixture. */
+  val LiveNoFixtures: String = "deployed mode serves the live stores; no fixture is loaded"
 
   /** Local retention of the in-memory store (P10-repair-02 finding 2): evidence bundles and audit
     * records are removed one job TTL after they were written. They are written after their job was
@@ -253,64 +298,82 @@ object ServiceComposition {
       bundleTable <- tables.of(Tables.EvidenceBundle).left.map(_.message)
       retention = localRetention(in.settings, bundleTable, sessionTable)
       _ <- Either.cond(
-        retentionProblems(retention, in.settings).isEmpty,
+        in.live.isDefined || retentionProblems(retention, in.settings).isEmpty,
         (),
         "service settings: " + retentionProblems(retention, in.settings).mkString("; ")
       )
     } yield {
       // local retention (finding 2): bundles and audit records are reachable only through their
-      // job, which has expired one job TTL after they were written (MemoryKeyValueStore)
-      val store = new MemoryKeyValueStore(
-        tables,
-        () => in.clock.now(),
-        in.settings.storeMaxItems,
-        in.settings.storeMaxBytes,
-        localRetentionSeconds = retention
+      // job, which has expired one job TTL after they were written (MemoryKeyValueStore). A
+      // deployed composition (P13B-B6) has no in-memory store: DynamoDB TTL expires its items.
+      val memory = Option.when(in.live.isEmpty)(
+        new MemoryKeyValueStore(
+          tables,
+          () => in.clock.now(),
+          in.settings.storeMaxItems,
+          in.settings.storeMaxBytes,
+          localRetentionSeconds = retention
+        )
       )
       val switch = new SwitchGraph(new FixtureGraph(Vector.empty, Vector.empty))
       val fixtures =
-        new AtomicReference[Either[String, FixtureLoad]](Left("the runtime data is loading"))
-      val semantic = new AtomicReference[Option[SemanticLoad]](None)
-      val dimension = in.config.s3Vectors.dimension.getOrElse(256)
-      val loader = () => {
-        val r =
-          try
-            for {
-              l <- in.loadFixtures(store, tables)
-              sl <- in.loadSemantic(in.config.storage, dimension)
-            } yield { semantic.set(Some(sl)); l }
-          catch { case NonFatal(e) => Left(s"fixture load failed (${e.getClass.getSimpleName})") }
-        r.foreach(l => switch.set(l.graph))
-        fixtures.set(r)
-        r.left.foreach(why =>
-          in.log.line(ujson.write(ujson.Obj("event" -> "fixture_load_failed", "reason" -> why)))
-        )
-        r.foreach(l =>
-          in.log.line(
-            ujson.write(
-              ujson.Obj(
-                "event" -> "fixture_load",
-                "rule" -> FixtureLoader.RuleVersion,
-                "runId" -> l.runId,
-                "sourceVersion" -> l.sourceVersion,
-                "nodes" -> l.nodes,
-                "relationships" -> l.relationships,
-                "items" -> l.items,
-                "semanticRule" -> SemanticFixtures.RuleVersion,
-                "semanticSummaries" -> semantic.get.map(_.summaries).getOrElse(0),
-                "semanticObjects" -> semantic.get.map(_.objects).getOrElse(0)
-              )
-            )
+        new AtomicReference[Either[String, FixtureLoad]](
+          Left(
+            if (in.live.isDefined) ServiceComposition.LiveNoFixtures
+            else "the runtime data is loading"
           )
         )
-      }
-      if (!in.loadInBackground) loader()
+      val semantic = new AtomicReference[Option[SemanticLoad]](None)
+      val dimension = in.config.s3Vectors.dimension.getOrElse(256)
+      val loader: () => Unit =
+        if (in.live.isDefined) () => ()
+        else
+          () => {
+            val store = memory.get
+            val r =
+              try
+                for {
+                  l <- in.loadFixtures(store, tables)
+                  sl <- in.loadSemantic(in.config.storage, dimension)
+                } yield { semantic.set(Some(sl)); l }
+              catch {
+                case NonFatal(e) => Left(s"fixture load failed (${e.getClass.getSimpleName})")
+              }
+            r.foreach(l => switch.set(l.graph))
+            fixtures.set(r)
+            r.left.foreach(why =>
+              in.log.line(ujson.write(ujson.Obj("event" -> "fixture_load_failed", "reason" -> why)))
+            )
+            r.foreach(l =>
+              in.log.line(
+                ujson.write(
+                  ujson.Obj(
+                    "event" -> "fixture_load",
+                    "rule" -> FixtureLoader.RuleVersion,
+                    "runId" -> l.runId,
+                    "sourceVersion" -> l.sourceVersion,
+                    "nodes" -> l.nodes,
+                    "relationships" -> l.relationships,
+                    "items" -> l.items,
+                    "semanticRule" -> SemanticFixtures.RuleVersion,
+                    "semanticSummaries" -> semantic.get.map(_.summaries).getOrElse(0),
+                    "semanticObjects" -> semantic.get.map(_.objects).getOrElse(0)
+                  )
+                )
+              )
+            )
+          }
+      if (!in.loadInBackground && in.live.isEmpty) loader()
 
+      val baseGraph: GraphQuery = in.live.fold[GraphQuery](switch)(_.graph)
+      val baseStore: KeyValueStore = in.live.fold[KeyValueStore](memory.get)(_.store)
+      val semanticPorts: () => Option[SemanticPorts] =
+        in.live.fold(() => semantic.get.map(_.ports))(l => () => l.semantic)
       val runtime = new QueryRuntime(
-        in.wrapGraph(switch),
-        in.wrapStore(store),
+        in.wrapGraph(baseGraph),
+        in.wrapStore(baseStore),
         in.model,
-        () => semantic.get.map(_.ports),
+        semanticPorts,
         rag,
         in.settings,
         in.clock
@@ -339,72 +402,104 @@ object ServiceComposition {
         runtime.timed
       )
       val auth = new Authenticator(in.tokens)
-      val loaded = () => fixtures.get.isRight
-      val acceptsWork = () => loaded() && !queries.isStopping
-      val operations = new Operations(
-        () =>
-          Vector(
-            Check("runtime-data", loaded()),
-            Check("token-source", auth.available),
-            Check("workers", runner.isRunning && !queries.isStopping),
-            Check("store-capacity", { store.maintain(); storeHasRoom(store, in.settings) })
-          ),
-        new RequestMetrics,
-        runtime.breakers,
-        runner,
-        () =>
-          Vector(Tables.QueryJob, Tables.IdempotencyKey, Tables.QuerySession, Tables.EvidenceBundle)
-            .flatMap(t => tables.of(t).toOption.map(p => t.id -> store.size(p).toLong))
-            .toMap,
-        () =>
-          Vector(
-            (
-              "scholarchain_jobs_reconciling",
-              "Job writes the store refused that wait to be decided again.",
-              queries.reconcilingJobs.toLong
+      // review P13B-R7-08: a composition that fails from here on stops what it started (the
+      // token refresher thread and the workflow runner) before `build` returns the failure
+      try {
+        in.afterAuthenticator()
+        val loaded = () => in.live.isDefined || fixtures.get.isRight
+        val acceptsWork = () => loaded() && !queries.isStopping
+        val operations = new Operations(
+          () =>
+            in.live match {
+              case Some(l) =>
+                // deployed: in-process checks only (law 12: no call to any service on a probe)
+                Vector(
+                  Check("token-source", auth.available),
+                  Check("workers", runner.isRunning && !queries.isStopping)
+                ) ++ l.checks()
+              case None =>
+                val store = memory.get
+                Vector(
+                  Check("runtime-data", loaded()),
+                  Check("token-source", auth.available),
+                  Check("workers", runner.isRunning && !queries.isStopping),
+                  Check("store-capacity", { store.maintain(); storeHasRoom(store, in.settings) })
+                )
+            },
+          new RequestMetrics,
+          runtime.breakers,
+          runner,
+          () =>
+            memory.fold(Map.empty[String, Long])(store =>
+              Vector(
+                Tables.QueryJob,
+                Tables.IdempotencyKey,
+                Tables.QuerySession,
+                Tables.EvidenceBundle
+              )
+                .flatMap(t => tables.of(t).toOption.map(p => t.id -> store.size(p).toLong))
+                .toMap
             ),
-            (
-              "scholarchain_sync_waits",
-              "Synchronous queries holding an HTTP worker.",
-              queries.syncWaitsInUse.toLong
+          () =>
+            Vector(
+              (
+                "scholarchain_jobs_reconciling",
+                "Job writes the store refused that wait to be decided again.",
+                queries.reconcilingJobs.toLong
+              ),
+              (
+                "scholarchain_sync_waits",
+                "Synchronous queries holding an HTTP worker.",
+                queries.syncWaitsInUse.toLong
+              )
+            ) ++ memory.toVector.flatMap(store =>
+              Vector(
+                (
+                  "scholarchain_store_purged",
+                  "Items removed from the in-memory store by TTL sweeps and local retention.",
+                  store.purged
+                ),
+                (
+                  "scholarchain_store_fill_percent",
+                  "Fill of the in-memory store, the fuller of items and bytes, in percent.",
+                  store.fillPercent.toLong
+                ),
+                (
+                  "scholarchain_store_bytes",
+                  "Accounted bytes held by the in-memory store.",
+                  store.totalBytes
+                ),
+                (
+                  "scholarchain_store_capacity_bytes",
+                  "Byte capacity of the in-memory store.",
+                  store.maxBytes
+                )
+              )
             ),
-            (
-              "scholarchain_store_purged",
-              "Items removed from the in-memory store by TTL sweeps and local retention.",
-              store.purged
-            ),
-            (
-              "scholarchain_store_fill_percent",
-              "Fill of the in-memory store, the fuller of items and bytes, in percent.",
-              store.fillPercent.toLong
-            ),
-            (
-              "scholarchain_store_bytes",
-              "Accounted bytes held by the in-memory store.",
-              store.totalBytes
-            ),
-            (
-              "scholarchain_store_capacity_bytes",
-              "Byte capacity of the in-memory store.",
-              store.maxBytes
-            )
-          ),
-        runtime.optionalBreakers
-      )
-      val services =
-        Services(queries, jobs, evidence, explorer, explain, operations, rag.windows, acceptsWork)
-      val router = new Router(Routes.all(services), auth, Routes.HeadAsGet)
-      new ServiceRuntime(
-        router,
-        services,
-        operations,
-        auth,
-        runner,
-        store,
-        tables,
-        fixtures,
-        in,
-        loader
-      )
+          runtime.optionalBreakers
+        )
+        val services =
+          Services(queries, jobs, evidence, explorer, explain, operations, rag.windows, acceptsWork)
+        val router = new Router(Routes.all(services), auth, Routes.HeadAsGet)
+        new ServiceRuntime(
+          router,
+          services,
+          operations,
+          auth,
+          runner,
+          memory,
+          tables,
+          fixtures,
+          in,
+          loader
+        )
+      } catch {
+        case NonFatal(e) =>
+          try auth.close()
+          catch { case NonFatal(_) => () }
+          try runner.shutdown()
+          catch { case NonFatal(_) => () }
+          throw e
+      }
     }
 }

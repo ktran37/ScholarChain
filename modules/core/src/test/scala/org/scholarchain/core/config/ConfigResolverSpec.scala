@@ -51,13 +51,15 @@ class ConfigResolverSpec extends FunSuite with TestSupport {
   }
 
   test(
-    "a configuration without the P7-WO-01e and P10-WO-01 values encodes as the earlier wire example plus nulls"
+    "a configuration without the P7-WO-01e, P10-WO-01 and P13B-B3 values encodes as the earlier wire example plus nulls and defaults"
   ) {
-    // The codec writes every field (serializeDefaults); an unset optional value is null.
+    // The codec writes every field (serializeDefaults); an unset optional value is null, and a
+    // P13B-B3 defaulted value is written with its default.
     val expected = sampleTree
-    (addedKeysUnset ++ p10AddedKeysUnset).foreach { dotted =>
-      val parts = dotted.split('.').toVector
-      parts.init.foldLeft(expected)((n, k) => n(k))(parts.last) = ujson.Null
+    ((addedKeysUnset ++ p10AddedKeysUnset).map(_ -> ujson.Null) ++ p13bAddedForSample).foreach {
+      (dotted, value) =>
+        val parts = dotted.split('.').toVector
+        parts.init.foldLeft(expected)((n, k) => n(k))(parts.last) = value
     }
     assertEquals(ujson.read(org.scholarchain.core.ScholarPickler.write(sample)), expected)
   }
@@ -501,7 +503,8 @@ class ConfigResolverSpec extends FunSuite with TestSupport {
     assert(text.contains("modelEndpointSecretId=<set>"), text)
     assertEquals(
       SecretsConfig().toString,
-      "SecretsConfig(modelEndpointSecretId=<unset>, openSearchSecretId=<unset>, apiTokenSecretId=<unset>)"
+      "SecretsConfig(modelEndpointSecretId=<unset>, openSearchSecretId=<unset>, apiTokenSecretId=<unset>, " +
+        "anthropicApiKeySecretId=<unset>, voyageApiKeySecretId=<unset>)"
     )
     assertEquals(SecretsConfig(Some("a"), None), SecretsConfig(Some("a"), None))
     assertNotEquals(SecretsConfig(Some("a"), None), SecretsConfig(Some("b"), None))

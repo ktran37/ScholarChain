@@ -1,0 +1,30 @@
+^DBASELINE PASS test-smoke-test.sh
+KILLED S1 (test-smoke-test.sh exit 1: FAIL: token file inside the repository: expected a refusal, got exit 0: ::ok:: target local; base URL http://127.0.0.1:18080; report /private/var/folders/p0/0pl): a token file inside the repository is accepted
+KILLED S2 (test-smoke-test.sh exit 1: FAIL: expected 'still holds the REPLACE_WITH placeholder' in refused.out: ::step:: check inputs): the placeholder token line is not recognised
+KILLED S3 (test-smoke-test.sh exit 1: FAIL: two token lines: expected a refusal, got exit 0: ::ok:: target local; base URL http://127.0.0.1:18080; report /private/var/folders/p0/0plyd50937qcqd5d72yr): a token file with two token lines is accepted
+KILLED S4 (test-smoke-test.sh exit 1: FAIL: expected '--local-base-url must be http://127.0.0.1:<port> or http://localhost:<port>' in refused.out: ::step:: check inputs): a non-loopback local URL is accepted
+KILLED S5 (test-smoke-test.sh exit 1: FAIL: local target with --env: expected a refusal, got exit 0: ::ok:: target local; base URL http://127.0.0.1:18080; report /private/var/folders/p0/0plyd50937qc): the local target mixes with deployed options
+KILLED S6 (test-smoke-test.sh exit 1: FAIL: local query body: {): --no-topic still sends the default topic
+BASELINE PASS test-run-batch-task.sh
+KILLED V9 (test-run-batch-task.sh exit 1: FAIL: expected 'command-sha256: 278731cde481516c3f6afda1769475c0122e3823edcbb833757b2723e281303f' in dry.out: ::step:: check inputs): the family is not the command's first element
+KILLED V10 (test-run-batch-task.sh exit 1: FAIL: expected '--args-json must be a JSON array of 0..63' in refused.out: ::step:: check inputs): 65 command elements are sent (the state machine allows 64)
+KILLED V11 (test-run-batch-task.sh exit 1: FAIL: loader without arguments: expected a refusal, got exit 0: ::step:: check inputs): a required argument (--snapshot, --run-id) may be missing
+KILLED V12 (test-run-batch-task.sh exit 1: FAIL: a repeated name: expected a refusal, got exit 0: ::step:: check inputs): a name may be given twice
+KILLED V13 (test-run-batch-task.sh exit 1: FAIL: an unknown name: expected a refusal, got exit 0: ::step:: check inputs): any name is accepted (another family's bound, a JVM option, --name=value)
+KILLED V14 (test-run-batch-task.sh exit 1: FAIL: a flag as the value: expected a refusal, got exit 0: ::step:: check inputs): an identifier may hold a path, a space or 129 characters
+KILLED V15 (test-run-batch-task.sh exit 1: FAIL: --max-vectors 100001: expected a refusal, got exit 0: ::step:: check inputs): an integer above its upper bound is accepted
+KILLED V16 (test-run-batch-task.sh exit 1: FAIL: --max-vectors with a leading zero: expected a refusal, got exit 0: ::step:: check inputs): a sign, a leading zero or an exponent is accepted
+KILLED V17 (test-run-batch-task.sh exit 1: FAIL: --max-vectors 100001: expected a refusal, got exit 0: ::step:: check inputs): the loader's --max-vectors bound is 10x BatchMain's
+KILLED V18 (test-run-batch-task.sh exit 1: FAIL: --max-pairs 10001: expected a refusal, got exit 0: ::step:: check inputs): the entity-resolution --max-pairs bound is 10x BatchMain's
+KILLED V19 (test-run-batch-task.sh exit 1: FAIL: embedding as a one-off task: expected a refusal, got exit 0: ::step:: check inputs): the one-off embedding task is accepted
+KILLED V20 (test-run-batch-task.sh exit 1: FAIL: expected 'entity-resolution: BatchMain exits 6 (REFUSED, the held-out firewall is not available yet; P13B-B6)' in dry-entity-resolution.out: ::step:: chec): the entity-resolution dry run does not say it exits 6 today
+KILLED S7 (test-smoke-test.sh exit 1: FAIL: 202 hand-off: expected exit 0, got 1: ::step:: check inputs): a 202 hand-off fails the smoke test
+KILLED S8 (test-smoke-test.sh exit 1: FAIL: expected 'query qry-17633000000001a2b3c4d5e6f7a8b handed off (202, mode async, status RUNNING); polling job job-17633000000001a2b3c4d5e6f7a8b every 3 s, a): the job wait is not bounded by --job-max-seconds
+KILLED S9 (test-smoke-test.sh exit 1: FAIL: expected 'job job-17633000000001a2b3c4d5e6f7a8b ended FAILED: MODEL_UNAVAILABLE: the model provider is unavailable' in refused.out: ::step:: check inputs): a failed job is not reported with its error code
+KILLED S10 (test-smoke-test.sh exit 1: FAIL: 202 hand-off: expected exit 0, got 1: ::step:: check inputs): the job result is never read (the 202 body is taken as the answer)
+KILLED S11 (test-smoke-test.sh exit 1: FAIL: expected 'the job result is for query qry-99999999999990000000000000000000, not the handed-off qry-17633000000001a2b3c4d5e6f7a8b' in refused.out: ::step::): the result of another query passes
+KILLED S12 (test-smoke-test.sh exit 1: FAIL: expected 'the 202 jobId is not the job of queryId qry-17633000000001a2b3c4d5e6f7a8b' in refused.out: ::step:: check inputs): a 202 naming another query's job is followed
+KILLED S13 (test-smoke-test.sh exit 1: FAIL: 202 without Location: expected a refusal, got exit 0: ::step:: GET /healthz): a 202 without Location passes
+KILLED S14 (test-smoke-test.sh exit 1: FAIL: --job-max-seconds 901: expected a refusal, got exit 0: ::ok:: target course; base URL https://d1234abcd.cloudfront.net; report /private/var/folders/p0/0pl): --job-max-seconds above 900 is accepted
+KILLED S15 (test-smoke-test.sh exit 1: FAIL: sleeps: ): the job is polled without a pause
+mutants: 27; killed: 27; problems (survived, not applied, failed baselines): 0 (logs scripts/test/evidence/p13b-b7-follow-02/mutants-scripts)

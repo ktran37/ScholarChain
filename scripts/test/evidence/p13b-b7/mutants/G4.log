@@ -1,0 +1,28 @@
+ok - manifest: commit = HEAD = tag (full 40-hex SHA), dirty false, UTC build time
+ok - manifest: tool versions (sbt from project/build.properties, java -version, docker client and server)
+ok - three jars (hadoop, sparkAnalytics, services) copied with size and sha256; SHA256SUMS verifies with shasum -c
+ok - one sbt invocation assembles hadoop, sparkAnalytics and services (build.sbt project ids)
+ok - image built from docker/services/Dockerfile for linux/arm64, tagged scholarchain-services:<full sha>, labelled with the revision; local image ID recorded
+ok - batch image built from docker/batch/Dockerfile with the same services jar (sha256 recorded for both images), for linux/arm64, tagged scholarchain-batch:<full sha>, labelled; recorded next to the services image
+ok - no push, no registry login, no AWS call; the source tree stays clean (output only under gitignored target/)
+ok - rebuilding the same tag replaces target/package/<sha>/ and leaves no temporary directory
+ok - --platform linux/amd64 is passed to both docker builds and recorded for both images
+ok - dirty tree: refused (source tree is dirty (above); commit first, or pass --allow-dirty)
+ok - a dirty tree is refused before any sbt or docker call
+ok - --allow-dirty builds <sha>-dirty with dirty: true in the manifest and the image label
+ok - --allow-dirty with --source-sha: refused (--allow-dirty cannot be combined with --source-sha)
+ok - --source-sha <sha>: HEAD differs only under docs/agent-runs/, so the build is tagged <sha> and records HEAD
+ok - --source-sha with a code change after it: refused (differs from the approved source d2d9ee0102e8b4d01c10417e226a586af423111f outside docs/agent-runs/)
+ok - --source-sha not a sha: refused (record git-sha must be a 40-character lowercase Git SHA)
+ok - docker daemon down: refused (the docker daemon is not reachable)
+ok - a stopped docker daemon is refused before the sbt build
+ok - sbt fails: refused (sbt assembly failed (exit 1)
+FAIL: sbt prints only two jar paths: expected a refusal, got exit 0: ::step:: check inputs
+::step:: check source tree
+::ok:: clean source tree; commit 08f6e2b389a0fca9ffd9f1ed1288dae44e552ae4 (HEAD 08f6e2b389a0fca9ffd9f1ed1288dae44e552ae4)
+::step:: record tool versions
+::ok:: sbt 1.12.15; openjdk version "17.0.0-fake"; docker client 29.1.3-fake, server 29.1.3-fake
+::step:: sbt assembly (hadoop, sparkAnalytics, services)
+::ok:: hadoop: jars/scholarchain-hadoop-assembly-0.1.0.jar 26 bytes sha256 59bc3f5ae748cc29baa5fcf881a54d88b0e050fb9158efa8d51f54de3235bbb7
+::ok:: sparkAnalytics: jars/scholarchain-sparkAnalytics-assembly-0.1.0.jar 34 bytes sha256 df4809aef94f09532a4e6e72b61eaf277951543332192d45f5326921040c13e2
+scripts/package.sh: line 165: JARS[$i]: unbound variable

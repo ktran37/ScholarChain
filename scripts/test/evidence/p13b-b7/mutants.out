@@ -1,0 +1,52 @@
+BASELINE PASS test-deploy.sh
+KILLED W2 (test-deploy.sh exit 1: FAIL: deploy in a non-default workspace: expected a refusal, got exit 0: 1	aws_ecs_service): deploy.sh skips the workspace check
+BASELINE PASS test-rollback.sh
+KILLED W3 (test-rollback.sh exit 1: FAIL: rollback in a non-default workspace: expected a refusal, got exit 0: ::step:: read the API token from Secrets Manager (api-token secret; the value is neve): rollback.sh skips the workspace check
+KILLED B1 (test-rollback.sh exit 1: FAIL: rollback.json lacks headSha or previousImageTag: {): rollback.json lacks headSha and previousImageTag
+KILLED B2 (test-rollback.sh exit 1: FAIL: no-drift plan with an import-only entry: expected a refusal, got exit 0: ::step:: read the API token from Secrets Manager (api-token secret; the value is ): an importing entry is not drift
+KILLED B3 (test-rollback.sh exit 1: FAIL: rollback plan importing at an allowed address: expected a refusal, got exit 0: replace: 5): an importing entry passes the rollback filter
+BASELINE PASS test-package.sh
+KILLED G1 (test-package.sh exit 1: FAIL: dirty tree: expected a refusal, got exit 0:  M infra/terraform/envs/course/course.tfvars): a dirty tree is packaged without --allow-dirty
+KILLED G2 (test-package.sh exit 1: FAIL: no manifest at /private/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/tmp.sjy0XSwUMF/repo/target/package/770358686e34b2cc87475d6db89d1399272529cf/manife): the tag is a short SHA
+KILLED G3 (test-package.sh exit 1: FAIL: dirty manifest: ): a dirty build has no -dirty tag
+KILLED G4 (test-package.sh exit 1: FAIL: sbt prints only two jar paths: expected a refusal, got exit 0: ::step:: check inputs): a missing assembly jar is not noticed
+KILLED D2 (test-deploy.sh exit 1: FAIL: expected 'is a -dirty build (package.sh --allow-dirty); deploy.sh never deploys a dirty build' in refused.out: ::ok:: no gitignored override or auto-loade): a -dirty tag is deployed
+KILLED D3 (test-deploy.sh exit 1: FAIL: a manifest that says dirty: true: expected a refusal, got exit 0: replace: 0): a manifest saying dirty: true is deployed
+KILLED D4 (test-deploy.sh exit 1: FAIL: expected 'not the manifest's sha256:ffe7ac58628e3754ce1f09ea3fe5bde44061533c195ba0a34785a1c578e5af2a' in refused.out: ::step:: check plan): a changed local image is pushed
+KILLED D5 (test-deploy.sh exit 1: FAIL: a packaged jar that differs from the manifest: expected a refusal, got exit 0: replace: 0): a tampered jar is accepted
+BASELINE PASS test-terraform-offline.sh
+KILLED F1 (test-terraform-offline.sh exit 1: FAIL: the no-drift plan (revision A again after the apply of revision A) changes resources (above); every rollback would be refused): the no-drift run plans another revision
+KILLED F2 (test-terraform-offline.sh exit 1: FAIL: no plan for run no_drift_plan_at_revision_a in tests/image_tag_change.tftest.hcl): the no-drift run is missing
+KILLED D1 (test-deploy.sh exit 1: FAIL: deployment.json: {): deployment.json lacks the Region
+KILLED N19 (test-deploy.sh exit 1: FAIL: not bounded as '-k 30 1800 docker push 111122223333.dkr.ecr.us-east-1.amazonaws.com/scholarchain-course/services:d2377cbcf235701736f3f2085229a9f7b43cdd90'): docker push runs with --foreground and no kill-after
+KILLED N21 (test-deploy.sh exit 1: FAIL: the batch image labels were not read): the image labels are not checked
+KILLED N22 (test-deploy.sh exit 1: FAIL: an image labelled with another commit: expected a refusal, got exit 0: ::ok:: full plan for ab9f883e7982a4db4b0fe021bed1294f43e294f1 (HEAD 39568303374e346): an image labelled with another commit is pushed
+KILLED N28 (test-deploy.sh exit 1: FAIL: batch image labelled dirty: expected a refusal, got exit 0: ::ok:: full plan for e654ab5d02d43a38958e7c6dcd498d902bc88cb6 (HEAD a372cefa33bd154068d09a51d5): an image labelled org.scholarchain.dirty=true is pushed
+KILLED V1 (test-package.sh exit 1: FAIL: docker build of the batch image: version --format {{.Client.Version}}): the batch image is not built
+KILLED V2 (test-package.sh exit 1: FAIL: manifest batchImage: {): the batch image is built from the services Dockerfile
+KILLED V3 (test-package.sh exit 1: FAIL: expected 'missing /private/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/tmp.Y4LD2i7gq5/repo/docker/batch/Dockerfile' in refused.out: ::step:: check inp): a missing batch Dockerfile is noticed only at the build
+KILLED V4 (test-deploy.sh exit 1: FAIL: execute: expected exit 0, got 1: -- destructive entries (delete or replace) --): the batch image is never pushed
+KILLED V5 (test-deploy.sh exit 1: FAIL: expected 'batch image scholarchain-course/batch:4f4f5243debe4c43fec2492eaca5a9da7e254f24 is not in ECR; nothing was applied (pass --push-image)' in refuse): the apply goes ahead without the batch image in ECR
+KILLED V6 (test-deploy.sh exit 1: FAIL: a batch image for another platform: expected a refusal, got exit 0: replace: 0): a batch image for another platform is pushed
+KILLED V7 (test-deploy.sh exit 1: FAIL: expected 'the package manifest is version '1', not 2' in refused.out: ::ok:: no gitignored override or auto-loaded variable file under infra/terraform): a manifest of version 1 is accepted
+KILLED V8 (test-deploy.sh exit 1: FAIL: one image ID for both images: expected a refusal, got exit 0: replace: 0): the services image is pushed as the batch image
+BASELINE PASS test-run-batch-task.sh
+KILLED V9 (test-run-batch-task.sh exit 1: FAIL: expected 'command-sha256: 8db6cb1e03ddb253148493c1d1c027adf23997fdc91d681031a285a559758472' in dry.out: ::step:: check inputs): the family is not the command's first element
+KILLED V10 (test-run-batch-task.sh exit 1: FAIL: 64 arguments (65 with the family): expected a refusal, got exit 0: ::step:: check inputs): 65 command elements are sent (the state machine allows 64)
+KILLED RB1 (test-rollback.sh exit 1: FAIL: no batch image lookup: ecr describe-images --repository-name scholarchain-course/services --image-ids imageTag=23c06d89e304963793116531294247389d43e0a4 --): the batch image is never looked up (the services repository twice)
+KILLED RB2 (test-rollback.sh exit 1: FAIL: batch image not in ECR: expected a refusal, got exit 0: ::step:: read the API token from Secrets Manager (api-token secret; the value is never shown)): a missing batch image is accepted without the record key
+KILLED RB3 (test-rollback.sh exit 1: FAIL: batch image missing, allowed (dry run): expected exit 0, got 1: ::step:: check inputs): 'allow-missing-batch-image: yes' is ignored
+KILLED RB4 (test-rollback.sh exit 1: FAIL: batch image lookup denied, missing allowed: expected a refusal, got exit 0: ::step:: read the API token from Secrets Manager (api-token secret; the value ): a denied lookup counts as a missing image
+KILLED RB5 (test-rollback.sh exit 1: FAIL: allow-missing-batch-image: maybe: expected a refusal, got exit 0: replace: 5): any allow-missing-batch-image value is accepted
+KILLED RB6 (test-rollback.sh exit 1: FAIL: allow-missing-batch-image twice: expected a refusal, got exit 0: replace: 5): a repeated allow-missing-batch-image key is ignored
+KILLED RB7 (test-rollback.sh exit 1: FAIL: rollback.json lacks the batch image status: {): rollback.json lacks the batch image status
+KILLED RB8 (test-rollback.sh exit 1: FAIL: did not expect 'when calling the DescribeImages operation' in refused.out): the AWS CLI error text is printed
+KILLED TX1 (test-terraform-offline.sh exit 1: FAIL: terraform test in modules/runtime): runtime config_env accepts AWS_ENDPOINT_URL*
+KILLED TX2 (test-terraform-offline.sh exit 1: FAIL: terraform test in modules/runtime): runtime config_env accepts JVM option variables
+KILLED TX3 (test-terraform-offline.sh exit 1: FAIL: terraform test in modules/embedding-worker): worker config_env accepts AWS_ENDPOINT_URL* and JVM option variables
+KILLED TX4 (test-terraform-offline.sh exit 1: FAIL: terraform test in envs/course): the module's own JAVA_TOOL_OPTIONS carries a -Daws.* property
+KILLED TX5 (test-terraform-offline.sh exit 1: FAIL: terraform test in envs/course): a batch task sets an AWS_ENDPOINT_URL_<SERVICE> override
+KILLED TX6 (test-terraform-offline.sh exit 1: FAIL: terraform test in modules/embedding-worker): the worker's secret grant is not built from model_env
+KILLED TX7 (test-terraform-offline.sh exit 1: FAIL: terraform test in envs/course): the root passes another role's key IDs (the API role's three) to the worker
+KILLED TX8 (test-terraform-offline.sh exit 1: FAIL: terraform test in modules/embedding-worker): model_env accepts modelEndpointSecretId
+mutants: 46; killed: 46; problems (survived, not applied, failed baselines): 0 (logs /Users/ktran/Downloads/cs441/ScholarChain/scripts/test/evidence/p13b-b7/mutants)

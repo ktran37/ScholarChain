@@ -1,0 +1,1443 @@
+{
+  "schemaVersion": "adjudication-firewall-v1",
+  "codeVersion": "adjudication-firewall/1",
+  "rule": "derived from the FROZEN entity-work-grouped-split/7 manifest (file sha256 pinned) and the review queue it records (sha256 checked), and from nothing else: per assignment only the pair ID, the endpoint key and the partition are kept, every other assignment field is dropped. Not a full split verification (see check-split-v7 --approval-record).",
+  "endpointKeyRule": "endpointKey = ek-v1: + hash32(adjudication-firewall-endpoint/v1, task, smaller endpoint ID, larger endpoint ID); task is the resolver task (RESEARCHER_IDENTITY or WORK); the endpoint IDs are the resolver view IDs of the two sides (Intake.readQueue of the pair's queue line), so the key is orientation-free and independent of the caller's pair ID",
+  "splitVersion": "entity-work-grouped-split/7",
+  "seed": "scholarchain-er-split-seed/v2",
+  "splitStatus": "FROZEN",
+  "splitManifest": {
+    "path": "docs/agent-runs/phase-13b/verification/split-manifest-v7.json",
+    "fileSha256": "5425fc499d638387281773fa46fef554b6629f51bd5da253d441d4c13dbf52bb",
+    "manifestSha256": "bcba715715503e9084e695b9f9628c678a2e03d241ea37ed8c9c02d6235d9c90",
+    "approvalRecordPath": "docs/agent-runs/phase-13b/human-gate-er-split-v7.md",
+    "approvalRecordSha256": "439596a8924967e67826f0c4ea3753dd38c94945abc9d388ec0856daec71aad5"
+  },
+  "queue": {
+    "path": "modules/entity-resolution/review-queue/review-queue.jsonl",
+    "sha256": "33532e28d658b3068037e0a90242784e4ded067a187518283c2a02124366bc2e"
+  },
+  "counts": {
+    "pairs": 283,
+    "CALIBRATION": 169,
+    "HELD_OUT": 114
+  },
+  "pairs": [
+    {
+      "pairId": "pair-002d9c128f063ff059444a364429672f",
+      "endpointKey": "ek-v1:a8abc62ef759364f0ec0c2090579ded4",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-012a78f6cd27e42f958e1c461e0225e8",
+      "endpointKey": "ek-v1:2780987c5f1f27719b550d051dd04f3b",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-026acc37f6e8b8630823b4fbe13483a3",
+      "endpointKey": "ek-v1:5f5c97f3ac957e63501e2f868ea80de2",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-035fd164a9bf05accbbf64d7b424cc15",
+      "endpointKey": "ek-v1:65eb9562a62f221030afa74e65ce7877",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-04abeb3cc8a125df32d990f4619cb9f2",
+      "endpointKey": "ek-v1:4953ad761d04e2e7f5ba222ba1cf9ab5",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-06005598ecb69c798968aee52e2846b3",
+      "endpointKey": "ek-v1:b4243bf80181568eb8cf6bcedf81fbd5",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-08e3a1c5825b2095b775bf7d98d84dcc",
+      "endpointKey": "ek-v1:8212ce00b810220a099aaccbb7d738ad",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-09044e20c3586d82f9be04d7d264d48c",
+      "endpointKey": "ek-v1:211871fc7f138868eaceb0b34fab52c9",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-0c72eda645405d29ad83603e24330565",
+      "endpointKey": "ek-v1:f75db9998166372da4889851b3adac72",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-0cce9ca9e9d709a970a4a1273e704dd2",
+      "endpointKey": "ek-v1:bababd5a5ea535d1f91be933087fd9dd",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-0de1830df91a77d9fd2d43aa7474bdee",
+      "endpointKey": "ek-v1:c61cca3d380daa763d10e8d8a1862dae",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-0e43ba859d8449b2d8cd281dc8bc0817",
+      "endpointKey": "ek-v1:7ac6bd69cb6db987a957c42d74a6a9c5",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-0e9a5ab9917aa504afb7f3c4cdecdb6f",
+      "endpointKey": "ek-v1:b9f00f11d4912d6535408ed17e63efea",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-11253ca056e7a67aadd5f37ddb35afab",
+      "endpointKey": "ek-v1:cd6e3a813deefb654722834e814e461b",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-119a3caf37bb6d802bdf625b8c325b87",
+      "endpointKey": "ek-v1:527f9fc227778eda0f139bd348d5ddd1",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-1269dae160cd2717f05d8b085c8123d3",
+      "endpointKey": "ek-v1:17803f2b480ed92d208cb016205f3a9c",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-1422fcc2595d4f7aa366eb81bf98ded7",
+      "endpointKey": "ek-v1:5b296362c344bd79affeba2a3b6721b3",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-14346269bf4a6e9bab9d6f305cfc69b6",
+      "endpointKey": "ek-v1:7cc2ef18244126c285fdebc9f5373abc",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-14947e7fba03c0c5f3d61a35ed25023b",
+      "endpointKey": "ek-v1:e18f3afe0c1e0e7290d7fe9e8362b5c6",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-1508367fdb778f81ad147c36badaa906",
+      "endpointKey": "ek-v1:16d6623b05f28aeb48c04ce84d652fe0",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-189f4ad0cc94663809c207bf3a679835",
+      "endpointKey": "ek-v1:26a85d5a0960bcb2d281cc5ead5fce99",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-1b0ab7b4459f3b88ae759180b40ffc88",
+      "endpointKey": "ek-v1:3c9fecf7b4fd84ceab73d630a5bd378b",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-1b5ed9bc71aaa1faed992798b7190992",
+      "endpointKey": "ek-v1:92625d996beef34f9fc00c8b2443d732",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-1def04230067ff943fe6426b6c096d7e",
+      "endpointKey": "ek-v1:465978dcca52b0db33864bd63e3db0d4",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-1e45af8e7b008e30a71d4a9a1fbf4e8b",
+      "endpointKey": "ek-v1:55370aded69eb3792848069e860e82cc",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-1e5244cd55dca20389341db230d64613",
+      "endpointKey": "ek-v1:b0acd108d680f6c3a313d0990dbe5f90",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-1eec030ecb3db87af61924c7240e02db",
+      "endpointKey": "ek-v1:2cfeeffacc3dea8b227bd5f29199cfa0",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-1f6ab8bd8ac536117a4d592b3815bae0",
+      "endpointKey": "ek-v1:c4cafe0f2081393ec81ce81d65281f51",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-2031ab0149aaa9e40428ce5cb160a97d",
+      "endpointKey": "ek-v1:d88c18e784b4d3ad5166eb080c69082d",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-2069528a92af84c86e1e503b620fc78c",
+      "endpointKey": "ek-v1:edb5b1873ac30a1ac73349aeab3733ab",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-21e23d88abdfc0d1484be66c1df36ae4",
+      "endpointKey": "ek-v1:24bd6634b5f687e7fcac235fe6da15ac",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-21f744489398052614f9839f4bc10a92",
+      "endpointKey": "ek-v1:06afb13facfbbce7d3ad1741ebcdbb70",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-229ecb62747a09f51e234a492bc12273",
+      "endpointKey": "ek-v1:4f8ec01c9ead69aa61a633ad07d87890",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-237264b9bd3bdc45c09cac936a853469",
+      "endpointKey": "ek-v1:60ad5ef185f7a41b2a98d92edce64d39",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-24272a8d5748d3e825152e6b73cb76f9",
+      "endpointKey": "ek-v1:4d3d60f69e5beaeffd8a15068b625352",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-26110f629d9d85e576941f74a5eac7be",
+      "endpointKey": "ek-v1:4a97844666a6da658301ddbf70baf736",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-26f82b45fb22b793b8a86d6eb6269084",
+      "endpointKey": "ek-v1:c44d849276d1c6f3ec4906c835bcdbf0",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-2b20870c1ce7eb7e04964952ccbc2e5c",
+      "endpointKey": "ek-v1:1354624b35ba30792c865fd4cb4a4222",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-2b35757372512ffad075b96f20d4eb69",
+      "endpointKey": "ek-v1:f508b186d40a2223a4a1ced8a47c001e",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-2bc1a5fd42363f2310513462d3cee04b",
+      "endpointKey": "ek-v1:84321672655d7bd2be6a65ee019d7e9d",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-2be0ba19706c505806a0459636c8c311",
+      "endpointKey": "ek-v1:71480590aa3cc3fd6366cb0ae65939ac",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-2c9a7c717ee255a08c91d45467f855fb",
+      "endpointKey": "ek-v1:fd92b5a642bde15e7c8c587bc2454ea4",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-2cf13ef6bc222de07480af6da7204fe2",
+      "endpointKey": "ek-v1:2d6b464748103c0aaaa6b34c6718659b",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-2d37de8f70f316e2118273db7c2249bc",
+      "endpointKey": "ek-v1:f0d8dc66c9e179279b2d0bcb5f300bdb",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-2deb74f88ef1904c5a65774a80f259d3",
+      "endpointKey": "ek-v1:dd164229bc66e28870952eb9b7e0d5bc",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-2e02f1798ec979efac91782e17d3b2e5",
+      "endpointKey": "ek-v1:0b516d02bd457c6adcadd5f0c039f77a",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-2e2d6eff5de22462c3b253e649457ce1",
+      "endpointKey": "ek-v1:ccf44f280e33db8cd751c06dd6c09a90",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-2eec415c9f55b0f863426f4cc9b82ba7",
+      "endpointKey": "ek-v1:c5ab2c8bf7b3d0742aa029c1315a60df",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-301427f0d61dd5d1a50730cbd64eb470",
+      "endpointKey": "ek-v1:1d559bb5d0a67c95154f5f87b569e2df",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-30aa96fc2ff86ad3661631e979a30cf1",
+      "endpointKey": "ek-v1:82cd1bdec687914d5b83c8e9d14ff2db",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-30c3f325f70a8510dde68f70439f9c5c",
+      "endpointKey": "ek-v1:b19d0158de63be96574547fd6d388d62",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-32140378f89d09df51d0e619c58ea253",
+      "endpointKey": "ek-v1:48366cd91bb648f0b27b98aeb034b928",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-325650ba6cc34c72fd4960c377a60b73",
+      "endpointKey": "ek-v1:e514d951ea50874f2bf5bf116aa7af0f",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-327bdadc5e3b31fe523e9fdb716151a4",
+      "endpointKey": "ek-v1:a94d4e0156e479ea615a6fdeebee0831",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-335e7103bb4a6d194ba7b641cfcfa464",
+      "endpointKey": "ek-v1:d42c69936f1e3b7c3427897e22a4c16d",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-395f6088e8486102f9042d267ce8b6f2",
+      "endpointKey": "ek-v1:47717117be2f5eb0936ae00d9e2be36e",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-3bfc42fcced1e0e64875e8e439f015fc",
+      "endpointKey": "ek-v1:52036c84433d6d3ee2e2dfb8e21626d5",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-3dd0f43db58bbe180687454cf2b59f1d",
+      "endpointKey": "ek-v1:1b7344a936557b8f521f8fb41434526d",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-3ed7ea225d7bdf89df2f46108f3f8d88",
+      "endpointKey": "ek-v1:e0957b359f361650dcf4c25e2d45b594",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-3eedee75b3fa65dd488dfae8bf28928a",
+      "endpointKey": "ek-v1:05848728803212c89a8289cb9af268b8",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-3f0c378e338c4c0ffeab374372497c3a",
+      "endpointKey": "ek-v1:e0f1aba4adcebbecafbe602e25adf63a",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-3f92db81bf8011557722245e01f02e96",
+      "endpointKey": "ek-v1:66404da51b86a2c4615a1239809c3f45",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-3fd10f3a1805451a4e0d34071bd8d3aa",
+      "endpointKey": "ek-v1:2a80d80cf2f3903da19cd2d73e367129",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-40bfe20f803a669433701c2e8e1dae7f",
+      "endpointKey": "ek-v1:324bda925ff8b901a62e4f7b71a7e738",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-41cdffd2af4ea00d076fea2b8e9f0e52",
+      "endpointKey": "ek-v1:e45b555f4c308a7f3891424b1994e34f",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-420a2c32b0d09cf52730160770ba8292",
+      "endpointKey": "ek-v1:37e97057a4cd4c4c1a7c2edbabb03102",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-4214b32b7a6a7fa75533814d746ec621",
+      "endpointKey": "ek-v1:9ac9fc8ea670eb03f4079e87b04c6e72",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-4372abf79ed8a1b95339337fd9ab3c58",
+      "endpointKey": "ek-v1:f7ee84a7f2a6776aa0cdb3015985333a",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-4372e910cff25bfd71f82385e1aa2ebb",
+      "endpointKey": "ek-v1:04dbdbd244ac654d27504a1548470fde",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-4559aee798e0aac9d6d75f1859ba7f56",
+      "endpointKey": "ek-v1:19420440c01c4b1921682288f25cdc44",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-456cc0390525875adacd410bca8fd2c1",
+      "endpointKey": "ek-v1:b51901d16aa857d123511f6eb0b85642",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-4689527d6a1b2f96b37f282d95a3f238",
+      "endpointKey": "ek-v1:682ccda1afe4bd70f39683697f4a1142",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-479afdeec2d245512967baa86245b732",
+      "endpointKey": "ek-v1:2a951fa3dc446bab893d8bbaae69218a",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-48e2d35839017e6a100867329477948e",
+      "endpointKey": "ek-v1:bd53d434aa1993808682ced4010ae8a5",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-49a6f0bd18e6777be2a485de4ecb65f5",
+      "endpointKey": "ek-v1:57122e017f3ae4a3f5f29de7c815cb95",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-4b3db105538be5f5ce9ddb59adf36a11",
+      "endpointKey": "ek-v1:b26151e8f64e4455bc130ccafa256b80",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-4e156878234aacafd6a02328ef3d7420",
+      "endpointKey": "ek-v1:b6788c955403a4e2d028e2ac9be11aad",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-4f508f797725ec47f270b6a5ea6241f5",
+      "endpointKey": "ek-v1:0baa0b55868fbc83dc279de768670107",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-4f595776eb73237b1b8337981f82f952",
+      "endpointKey": "ek-v1:c57b88bc68ec3ec41b8f795f10563dba",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-4ffc0a205ecbd94430d54fd102556b29",
+      "endpointKey": "ek-v1:4b09d284cc8f7715ea59f7aa3c687b27",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-508a65522f9bc2a0f3c1acfe835121c5",
+      "endpointKey": "ek-v1:a6f46ae7913c1576e206ba25b576ce2c",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-537bda5a7b0da0bfce41f9a47b4ee06a",
+      "endpointKey": "ek-v1:d7218a3893ea14a5f022fd73a57371fb",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-53cd912d41ab023501fd2906f0980f30",
+      "endpointKey": "ek-v1:f82d70e937087f936d49f75c640cde2f",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-570bab643b191f59fbdf1666d2e32725",
+      "endpointKey": "ek-v1:86227fd354e147215573c2533a8f75d9",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-571e67eef12551f06507fe4336f26fc8",
+      "endpointKey": "ek-v1:3bf114ac72d72c1e48fff449301950a6",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-5742d7a7506b7b2ef7cd8f370d3140dc",
+      "endpointKey": "ek-v1:fe0622bd58a7a43bb7c7560aa979b918",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-57cdd386f61a96446506fbfc219b6594",
+      "endpointKey": "ek-v1:f6dc959576dc9aeafe938f60218554ce",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-588dfe856dff4e8efe8374df612b3b94",
+      "endpointKey": "ek-v1:1412aa6afba044e9840c36cb8fa46f27",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-59f95d9e46ea759fd9727e5f22e69782",
+      "endpointKey": "ek-v1:d49653057edc29aa639eabfea2424c76",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-5a3f98168bf4568454ec0d4e38ad14ae",
+      "endpointKey": "ek-v1:2c2cc9d6dc96846acaaeed31b583a851",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-5a644ac8f3eddcfb842506bd02f47ca5",
+      "endpointKey": "ek-v1:b2a5d10ea7a19e63ef8c4d64375c4f01",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-5b6c275ce893b1656a5e3e4208ff0d23",
+      "endpointKey": "ek-v1:6fa6438d732a3c4f7e371579a92d1bf0",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-5cc51651aa104e6897a59f769118f664",
+      "endpointKey": "ek-v1:4fcaaddb307fcf4b2094cc1495ce3498",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-5d393dc0f31d28e1d532c758459ac9e3",
+      "endpointKey": "ek-v1:cafcfd0a55cd9f8eedb32926f2941af1",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-5d8a2f67bb4770379bf58d8ef81b93dc",
+      "endpointKey": "ek-v1:33ab20a4e75f05cec65b5015931b3bd7",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-5dc440679a2965913264c1981a977ac8",
+      "endpointKey": "ek-v1:b5d9e4db1061393096e8b88b6f2d11af",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-5e050ffeac348c81fdc3f4017f1c870e",
+      "endpointKey": "ek-v1:f064fccff102cc802aee0386bc2ea078",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-5e0e04186bf3fbb19b890a9c721ee7a2",
+      "endpointKey": "ek-v1:677732ba82e5ae5877c3f5cd60009604",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-5f4a04b3980889fc110368b4800c31d0",
+      "endpointKey": "ek-v1:641e2f297a36fc528eb796a1ad47585f",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-5ff29bff938a73c81132d4371ce5a9cd",
+      "endpointKey": "ek-v1:9dd0c024e9bd76e7ab213dee8a9eb976",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-5ff9137ee914f1a3fa7e02a02aa6be27",
+      "endpointKey": "ek-v1:26c6fe1753201f383b1556e0a4e6dcc3",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-5ffa945d002091c62613dc33c87e2e1f",
+      "endpointKey": "ek-v1:cb31d39df86879e228abea6bf56e9aee",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-60eaac81ee555b4625dc705fc976167a",
+      "endpointKey": "ek-v1:597bfc61aa6da9eaf6e230e102c57055",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-61c15470da82abde67b69db05fed2636",
+      "endpointKey": "ek-v1:a9f3b82271629e42a6b7d62021993674",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-61d3d1d4a5d7054808db19cdead2d0b3",
+      "endpointKey": "ek-v1:66759db8d500075a6dc7ad8b363de4be",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-62c0f8674a387cf4cd3d167815496ec9",
+      "endpointKey": "ek-v1:d6b3e6db3394a0fb1ef818a80cb1f258",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-6546e8bbc74b25632ca1634a76bdaba3",
+      "endpointKey": "ek-v1:beb181883f96397563d1849c5854a761",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-666382607715f82a35aadf9ae4175bfd",
+      "endpointKey": "ek-v1:65eb8d1aeb2fd3a369a54511655e8b49",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-6693e360cc3aaa8fb07ecb65ea813df7",
+      "endpointKey": "ek-v1:1f9e7c911a8c9a1c66453f9bec208571",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-66ac7879859f5a9461f10a05d5d74ed6",
+      "endpointKey": "ek-v1:2bf343ab9db35e9126ecfedec58938b0",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-673d2c8f773c7a72822e758d2f58c8cf",
+      "endpointKey": "ek-v1:6ce0150041fcbe2e543f8deec6167b9d",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-680a12d3b9124b3ac1434d7f36a481c4",
+      "endpointKey": "ek-v1:6c61d25c696d14275c6c6801cc6b6254",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-68ef4ae4f28c43eb8ab84651549cb58c",
+      "endpointKey": "ek-v1:be408f66c6cc1178b342da640ffa7f4b",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-6930ae1835876510a79843e93f7010c5",
+      "endpointKey": "ek-v1:5cadf1556322b79fb1c0798795af8510",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-695f7a60ca538c0055b48dc04be14c8d",
+      "endpointKey": "ek-v1:3733670312807a1c69432e79c4bfd529",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-69664dfa046c39427ddfe97c9fef55b4",
+      "endpointKey": "ek-v1:b02f6f4e64fa048db6679eeec96c5a0c",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-6a20eb0093c55cea67c2eba266a62a2f",
+      "endpointKey": "ek-v1:9abab1e7ac1c727797bf8d0a0ff1f70e",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-6aad32f5f5b0b01ccbf954bc1ab2d903",
+      "endpointKey": "ek-v1:5e28f2fd33fe03d200d782de0f0d90d7",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-6b0c9776a98fdb3284e98c435c4fb4e9",
+      "endpointKey": "ek-v1:9ba4ff40e328089bc8c1db8117e8e74e",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-6d9fda0c705952858cee306ca3866af5",
+      "endpointKey": "ek-v1:ab96a248cec16034a1b1933ce4e351bb",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-6e3c6071fa8f015d73ad6377b9d8ee1e",
+      "endpointKey": "ek-v1:3432ca6ad4f5491bcf68419b1b5f878e",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-6f5cb36f8d8da9535e5732822c7fee8c",
+      "endpointKey": "ek-v1:401d3ba8f1d61574171167c2d7376b3c",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-705a8fca2b9d83d4c19aab07c6f118ea",
+      "endpointKey": "ek-v1:b4ed91235b872bda4ff87b3822d51869",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-70c0db9b4bc7ddb5177c47ba2cf3973b",
+      "endpointKey": "ek-v1:80a75ccba60c432c392bb9a0e4de361e",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-73aeb4edf0e9d973fcccc54b1e3e7578",
+      "endpointKey": "ek-v1:5321b17ba7f6b376cea5c1f1d3adbe10",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-74aa3678200754457cd975802e4e1d5a",
+      "endpointKey": "ek-v1:368657cc9e1cbc04ab78200ae1a0cf07",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-7579efdd6c96a383d877d4235cd8b6d2",
+      "endpointKey": "ek-v1:3ba0551d34563d8c038c180d93c58e2f",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-773ce8df0df98283069cea43cde02f00",
+      "endpointKey": "ek-v1:6eba838812895a3b602e0a83189f97d8",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-797fa8330c5bed277a59fec8179228bf",
+      "endpointKey": "ek-v1:26b74e13f1fcf58a4de46be5401796b4",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-79a29eb1bf28d0880c2bdd40a8a0665f",
+      "endpointKey": "ek-v1:e253feebc3c8d5eaba787689cd9a925b",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-7a35e15239629ce3e5a385e9a7d9638f",
+      "endpointKey": "ek-v1:be1b5a8f5a9dbc827ffe9b44b3933a80",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-7a49f759fc508b5ba2817341bafe2ec4",
+      "endpointKey": "ek-v1:0b9541f863adab7906b99ed5024cd7a4",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-7b0aca1538a73853ccd75689c1b83fe0",
+      "endpointKey": "ek-v1:59c8ce4ee3f8b77bdeffad7d7d6edbf0",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-7b901c5794d57b312ace07368de66120",
+      "endpointKey": "ek-v1:fb26d05a2029db3b3c6b4d8db87b1dc6",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-7c895f3c35cc3c50cc83dfbcedc6ed56",
+      "endpointKey": "ek-v1:7128992dde41ae1bd5367ae2a19b7f1a",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-7ca972cd9f645ad4644a20aa188ecf2c",
+      "endpointKey": "ek-v1:0d0238d3f0fa72d25f42c65f21d6a11b",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-7d8165098853d37ef0381a78b715c7d2",
+      "endpointKey": "ek-v1:ad9155f328e793328994cd004fc63e72",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-815ec3ea8759bf435cb94f2b80f70c79",
+      "endpointKey": "ek-v1:1b7148e4193a35261ebe319dd896627c",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-828a166e071c83d3a03e9699803199d6",
+      "endpointKey": "ek-v1:07670678ec5dcbff32e37134289cb74b",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-8578c9ffd7ce2aeaa7417a294767ae7c",
+      "endpointKey": "ek-v1:be8a4d82455eb0b27c8252970c14fa3a",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-85ca414a514061daf3ab8d4e45f51351",
+      "endpointKey": "ek-v1:fceadac5f58593f493854cd6bb98a4e8",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-85eb075a19d1e58e35de834a4cf7fa81",
+      "endpointKey": "ek-v1:c8415edddb701a9fb48f4be04908efab",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-86bfd02754ccf9bfcf66c35031a6cf5f",
+      "endpointKey": "ek-v1:c88bdedaf32c852b8455ca13946fa0b9",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-87528e1ed2ff169e08e9d74d1ed7bbdb",
+      "endpointKey": "ek-v1:c7e8daad6500de5ce92a89de3eced48c",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-87e82bc85f90d8808a025b71f3c3d10b",
+      "endpointKey": "ek-v1:75a85ae2ead49fc80632ced7484e826a",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-890e99758fb64a2ff955837899884488",
+      "endpointKey": "ek-v1:d09a331ee511997602acdd7418891bc5",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-89aa1413ba4ac44d74c70a174c39b295",
+      "endpointKey": "ek-v1:eccd0660fea0dd15e6f7bfe38e469851",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-8aa5bf75ebe007fa1a6be0c2f228057e",
+      "endpointKey": "ek-v1:14c0017249faf35deb5a3365a18cc11c",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-8e5e2d8768910941869308f3f3bd21ec",
+      "endpointKey": "ek-v1:e1e8b63e9b2de10474d5b8cbdb854cb2",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-8e858beabb8a8e6e25ad53ef6ebe2552",
+      "endpointKey": "ek-v1:4931928158a0c0749a6000339c5245e8",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-8f0ce31cb8e6c1b105219cd30139790d",
+      "endpointKey": "ek-v1:ab09aa22800d5796ee7906aedb7791ee",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-8f903c522323c05b0d573bbea9d6d81d",
+      "endpointKey": "ek-v1:b86648ee02ede0b1ab993cd1c2dda27c",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-8f951ddf72231dee687f7ff391c686a3",
+      "endpointKey": "ek-v1:15aecf807866d506144cb38d41304fbb",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-905e78ad195638c9553034dfb541e13a",
+      "endpointKey": "ek-v1:9c99431f8008535bb89ad0e53385a0c3",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-91d5117c19ae30ff118c929dc3a8f519",
+      "endpointKey": "ek-v1:dad21d694fca7c9846834960df6a184e",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-94cce49006158d2c1873d889389a9e0e",
+      "endpointKey": "ek-v1:d89bdd3d041a2aa5acfea7dd798ed091",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-95fc484b599634b0f396ba42bc2be10c",
+      "endpointKey": "ek-v1:448d63af31748dbf68b624971c7dbbf0",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-9849e89d73276db114a4bc0bc45f1f41",
+      "endpointKey": "ek-v1:590164ade90f1f05df101f0c032e2e8a",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-990fe71315e16fea2868ad3c41ecd68f",
+      "endpointKey": "ek-v1:575f440956086398f880530560b605b8",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-9b18c5036058118a9e39a2e3bc118519",
+      "endpointKey": "ek-v1:87ddbee90ab57d13f2cd4e8f23f85e12",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-9b4c5cbd1b6c876870155fa826d01c79",
+      "endpointKey": "ek-v1:58a7a9ffe324d42f1bacb0da1c7888fa",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-9b9e6dbfc030ea5033b0e091ed638250",
+      "endpointKey": "ek-v1:d67233b9a0aa67605a4a72444c1b64c6",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-9c3a32993b3e3b418d0fa787bd3452ec",
+      "endpointKey": "ek-v1:206c75c355940fab87b3681fcd1067f8",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-9cd5aace6477995f3f77bbdb763f1010",
+      "endpointKey": "ek-v1:dde08cc8a6a2eb03ef57adec724730c1",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-9d3ef3c08fb3648e1916e28e1b22253c",
+      "endpointKey": "ek-v1:356500517dedf6d6ab4a0176847a34f9",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-9d8da5d526502adca3efd629bbe79ad0",
+      "endpointKey": "ek-v1:d5e4c3ce068345ce260bcced74c7dcc5",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-9ead563173e3fde3587bfd5bff31eebc",
+      "endpointKey": "ek-v1:913be66a534d3a40b3ffb075356b0824",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-9f6897c77c3a35e91e8e95535d0d1397",
+      "endpointKey": "ek-v1:efd8f88498400aaf19fd022b35b6ff81",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-a1da4aef47c8f918c337b13ce335ce63",
+      "endpointKey": "ek-v1:6e529d15a950372adbf90f7be1729b7a",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-a2d93039714a62472e3a42f4a0d21953",
+      "endpointKey": "ek-v1:f007707b308b53c58939a744aa325975",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-a4a8f2e9c00ede01c386f1989b588f52",
+      "endpointKey": "ek-v1:fc517a41e0821bcb5a8ae3b35e62f407",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-a57964a5469e1d1670deed0e0eedb942",
+      "endpointKey": "ek-v1:cbc9c93a6d27b9c95e663d5836d64b97",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-a593443c31d4da3a17ebcefaf76a24f2",
+      "endpointKey": "ek-v1:d3bcc8990338209bc6db2fc09347280d",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-a67e513b1769c3600b6c2250ae82d4a5",
+      "endpointKey": "ek-v1:7719239c98b19e4607bc32e4433a9bf5",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-a6c63dcf3fc565cb68379aae7450777e",
+      "endpointKey": "ek-v1:158537931ef771689d6e180097545370",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-a76269c0d99663a379a2b2e24d9e8beb",
+      "endpointKey": "ek-v1:7619fc44cee688ee06034439ec97150e",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-a77283549a3d4777143144e40a870f40",
+      "endpointKey": "ek-v1:e09127d6681f8345fc45ef80f3663a14",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-a835ccfdc8bcbbe6def404cf390422eb",
+      "endpointKey": "ek-v1:56ed7c71cb0f43a68fac8b004ae67031",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-a885a3d747f3df63b7c07d9cc9aa9506",
+      "endpointKey": "ek-v1:32e76617fdda5eb1ce6b486f064a1aed",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-a8ea6f0c4451fa1d0f1a5e8b6c512057",
+      "endpointKey": "ek-v1:a24778268c03236c482dfbed982cf8e3",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-a912de84cdc27f74dda78af952e872f3",
+      "endpointKey": "ek-v1:ce8c26d3668e7094f497289e88b92054",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-a9678504a6e64b75073ec09837b586d7",
+      "endpointKey": "ek-v1:22a6093a3ee9633fa73087c322fd63b9",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-a98430333f00ea89693bf8fc5802eaea",
+      "endpointKey": "ek-v1:85a827cf0e7edc8303d487de8a737cbf",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-ab5dc85a28108bb0518b24c96ba448e8",
+      "endpointKey": "ek-v1:3f26caadf1b52dd7c34c994e42ee8c6b",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-abd061db5593c3732a47b41d98e2867a",
+      "endpointKey": "ek-v1:622d3f97fc87f55c6bb04da369abb6a1",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-ac9b34d902e2779367a767658e09995c",
+      "endpointKey": "ek-v1:af7457a6f4d4fa062e93e86606dd31ad",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-aeebe8614df31e67bd486cc5dd494d7d",
+      "endpointKey": "ek-v1:f77306da96ce3d71489c849e38c513a1",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-af876276253d819eb3d0c1fa359127f2",
+      "endpointKey": "ek-v1:a969b649ec59ad04a154e56236927e4f",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-b05c2fbb703d1aa1f529f391c738c134",
+      "endpointKey": "ek-v1:9a29879effddadc94c1f2620961f2898",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-b100c0f7a08b3e92962e6447248e7bea",
+      "endpointKey": "ek-v1:b237f22a9708c4d7217e2e30cd55cb38",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-b16cc84180bcafeac9052e0119cb961e",
+      "endpointKey": "ek-v1:81d0a8409ee31196671c82f9599e90ae",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-b20d5e6828c90e207315e167111ed741",
+      "endpointKey": "ek-v1:f4156bc914222d554b2e0414f28e1fd1",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-b37d83a3cd5e7f18a2c5ecd7d008c6be",
+      "endpointKey": "ek-v1:9c3c49c0ecb1cd3ddc8e737c803e3cb2",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-b43f86481e43736c232b34d8017254c1",
+      "endpointKey": "ek-v1:8216cbd8b40dd27703db852c76b05eac",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-b484d053a35190b45a1663ab758037a5",
+      "endpointKey": "ek-v1:193562e553771b925a44b65ca3f83488",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-b4b404f591bcd4387ef5dfc74a53302f",
+      "endpointKey": "ek-v1:265a46be1af6bc06cdbd8c1a8da113cc",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-b4d67691363a2b43b9438a1fa7391ad0",
+      "endpointKey": "ek-v1:5d8bee538b595f6fde73c861bc6d90ab",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-b6c0ea71577617e33c55dd8efd301e04",
+      "endpointKey": "ek-v1:44bf6c203d6bcc33161d667c64a91154",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-b7a957690f4a5dee1c22c871cdf1f205",
+      "endpointKey": "ek-v1:4cbd123e0298987e581778405c536096",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-b8231a7611d60c0026896434f75ab86a",
+      "endpointKey": "ek-v1:83aa3b873ec4201b63e1cc1c8b6fc232",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-b86d9b8f667ab5bddb39c185f9b03a0d",
+      "endpointKey": "ek-v1:acd8272f3908764557962d5f9a6bf08b",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-b96403e4b96cd508aaccb191caac6543",
+      "endpointKey": "ek-v1:74085c970f0779c0d41aa6e07e8f41a1",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-b97aa856a1056b8795cb69d4d81b83cb",
+      "endpointKey": "ek-v1:686cfb040493afa5641a13a6b8f466de",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-b989e0a6e5f9785ec849e17573b4ab82",
+      "endpointKey": "ek-v1:3c7ccc9bff5897cb5b90cff26ac561b1",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-b9bfefa5c24c4f0bfc8e63fb64b4d3ea",
+      "endpointKey": "ek-v1:e96042d4dcdcb20350e4630b1587a446",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-ba96e21e1bb801236bb64495672bd45c",
+      "endpointKey": "ek-v1:808dc2069191376954f383de32315918",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-bccdb5260e13ff07675202fb40892ffa",
+      "endpointKey": "ek-v1:6b1e7191d5b2bcb4b6c7cf855236b7e0",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-be1c029e68dd1c69b852d1b0f22693f1",
+      "endpointKey": "ek-v1:d7574e80b68336a3ae1781ad87c41e96",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-be2ea1fec3d9f2da4644d6368c5c83fe",
+      "endpointKey": "ek-v1:3f6f4df004ab722df5be6d9551ebdde3",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-be46099d422cd549d14eb802c769c8f9",
+      "endpointKey": "ek-v1:5de37c7dbe83236eb3d4a9868c4c6ba7",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-bf8eaa4fd0f5cf887edef0d4bdc6c45d",
+      "endpointKey": "ek-v1:51e108013319add2c346c36d634def7f",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-bfff6b72a3bbc1a82bc3956ab575070a",
+      "endpointKey": "ek-v1:e23ef8a2b81bc521516924ea14655593",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-c13e7303b4a129e37c909d858129d80d",
+      "endpointKey": "ek-v1:a59123f8f75a0ea8bd432bdbb803a9c2",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-c22992b0000ed9b18b7a55fd09f40789",
+      "endpointKey": "ek-v1:e059ded9d8d3b6d91806ba6f807f345d",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-c2ea8b8ec1b970968c8bbc22e681ffa5",
+      "endpointKey": "ek-v1:b77432b4290215429c4aed7a4ab10751",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-c31cec9e81de6c33c2e35707670c4563",
+      "endpointKey": "ek-v1:15f622f66e936e78b25fd27e6e6d73cd",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-c3fa34162989cca9e538fce7f493af55",
+      "endpointKey": "ek-v1:113adcdac47b2ee041388c49d46ae998",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-c4b3937aa6604960238cd553ff02fec3",
+      "endpointKey": "ek-v1:5c78e3a6f9e460655d402d5067b34e71",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-c56757a495f37b180f2afec1beda110c",
+      "endpointKey": "ek-v1:daf7e3cd222a8cf16dc4639c47518c9a",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-c56cb52325b5e95fefdc1686de70c920",
+      "endpointKey": "ek-v1:91e8b23c1aea24d854fec8d9a12e8224",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-c70f49fdf71c4411bda76489bf5aba32",
+      "endpointKey": "ek-v1:b836cb6605951c2cb8bb4360f9eecf0b",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-c7a3533dabf3f54ff9f11864ff84ae27",
+      "endpointKey": "ek-v1:ba0d6999c0967c9897fa17e84c8538ae",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-c7c1b00821f4c425f180834a9a817215",
+      "endpointKey": "ek-v1:24119fa4be80c4b1a3ea328da67166e9",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-c7ce3901c72488f1022c72449a000221",
+      "endpointKey": "ek-v1:4b46d06740a00fa7946404e119c93b93",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-c8384396a2d7eb30848ec3f7547126d2",
+      "endpointKey": "ek-v1:3b3e6acd809b23b1956c936096951255",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-c9d804168fdb28e10ba525e392e3fb34",
+      "endpointKey": "ek-v1:f1c23f93fafe0a2b36e45aca71c2a221",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-c9e5cb967850e9b3621becb6aebace44",
+      "endpointKey": "ek-v1:49ac55b4cc23319fe170b70adae05d7e",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-caf8e203471a435c1b993db2ce566bd4",
+      "endpointKey": "ek-v1:52563f19263ee79b4a317220eabf126a",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-cc75c9ccd5f5099dd0aae414ad84c8f1",
+      "endpointKey": "ek-v1:cbf1c6ae1e3fd0c7b85dee96e00a88ce",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-cddb60c7fb6fcc3af8488d528dcfc0a6",
+      "endpointKey": "ek-v1:11c8e176a6fd2084f376a82ecdb2c6cd",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-cdde48fa19b8d938a548ccc43b6a0e56",
+      "endpointKey": "ek-v1:60d6906c3ce197248a3f0911a607154a",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-cf2a469fdcfbc8071d48c058fe2f7f0c",
+      "endpointKey": "ek-v1:b109e55802942c4e49305006f81c6366",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-cf66e5c76b95de12f14484b2c4dcaed8",
+      "endpointKey": "ek-v1:4a963b7154869c8571c52c4606bb5517",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-cfc76471ef924137c06979a9a1f2abd7",
+      "endpointKey": "ek-v1:137b90a8ed9a7a74642af405978f2aba",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-d020f86388f5e52f1618fc9497e3d40d",
+      "endpointKey": "ek-v1:2026154df7f89ddc088a47d4ac83d1f6",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-d1b9bdf7b5de9a512b3d267e445f3ab6",
+      "endpointKey": "ek-v1:a3eb51cad2bdd26f03d9ed56acc4bd68",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-d34d25327b2c7f5d228fc2e0627767aa",
+      "endpointKey": "ek-v1:72828fb2068391a1e577926a9f8839ca",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-d35c990ab4153dfe1e1510641754f264",
+      "endpointKey": "ek-v1:618afbd3cb2559316a4ccac1ea8b4805",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-d3a7a0709da4371a9d591b13ff1888b4",
+      "endpointKey": "ek-v1:810154b6048d8858559fe1ce65896ea6",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-d5ca4396c9a696d80019c1260f239ded",
+      "endpointKey": "ek-v1:bebdc0869ea49fc4b41f8872e02ead63",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-d6611c98ca8a4a4b2b9ad26453d1c0ac",
+      "endpointKey": "ek-v1:e46cf07be2cc06b5507464c495fc2845",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-d6b926826513eb3dcefbf5a1b8314278",
+      "endpointKey": "ek-v1:fc8dab678b59337c8221ac289d034e8b",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-d70c1bebfb1154005a34d2e2821d1efa",
+      "endpointKey": "ek-v1:f00e0c67dce3961264abdd734c92ced8",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-d7a695e5ff10c5199718c114ff77b962",
+      "endpointKey": "ek-v1:e7b203bf5f2ff9379bdc457e41f109e9",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-d95863d13036c3fdf731e85de25a1917",
+      "endpointKey": "ek-v1:eb7f4d9c247b9074361c645ec8b9fdcd",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-d9bc0751fe7df40b8aac823be2d5b00e",
+      "endpointKey": "ek-v1:bca91f7e8ec44f1b43ffc335204d4a58",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-da3f21865b4b55c993b64021b1809641",
+      "endpointKey": "ek-v1:ddb0a2cab28db52e5c57220a17629cd1",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-dad8bb71fd7b53762b3d6f41d2bfdbdc",
+      "endpointKey": "ek-v1:1119457891b67babb820df9b01919be3",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-dae4f91a78a4e037f3596762b95e5715",
+      "endpointKey": "ek-v1:cec32a6f6c46c46c4816491733deb463",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-db10ed23e9d453880d96e45d6a421885",
+      "endpointKey": "ek-v1:b453910513420a426bfc754854e9225a",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-db83f086c52891d9df80d41eca8886fd",
+      "endpointKey": "ek-v1:6c83cfd915cb4fc6ede11e6c8abbdd4f",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-de6f8a784625530bf7ae19dd4802dec8",
+      "endpointKey": "ek-v1:16d385c218df64f37dab2d1bc1e18edd",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-e0b454d27fe034f5e79736bfb2485ff5",
+      "endpointKey": "ek-v1:6b218d550f378c8b1c08056bbff94d9b",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-e110fd6d317b4eef3285b698054c23c3",
+      "endpointKey": "ek-v1:821aaffd9b51f036237cff45475b6d23",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-e161e77af0d196fcf6233cc56c3438b6",
+      "endpointKey": "ek-v1:cb03ef7fbe5fa16128b0bafe720993de",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-e18d9c0c2f6348baf80487a8c34b3144",
+      "endpointKey": "ek-v1:475cca252762aaff7c22280775ea02c4",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-e2641d76ca2e0cc2b19186f2ae6c0116",
+      "endpointKey": "ek-v1:ccde948f1c8c1fa7e923faf87a17b0e9",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-e2bdb3542b346e0be572dc74a43c5d53",
+      "endpointKey": "ek-v1:e7666662b7d978396b5c71842c542bcc",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-e35e8d329f3f5e681ca7352889ce86c3",
+      "endpointKey": "ek-v1:44a9eb40bdc9849dea06b5623c59e4af",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-e36bdd5c649f80d0edd17ae55704af31",
+      "endpointKey": "ek-v1:5888d4d7b77523db724bcef930610bc5",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-e3971a27d95d6e2442cf59d0c7b027a6",
+      "endpointKey": "ek-v1:e3f089d101e68de63b78a25f6700c50b",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-e46283706cf245964c3c590b3ee043ae",
+      "endpointKey": "ek-v1:72e33804dfef10a2ae7a3dc0c239f733",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-e4de53ef7bd92714f0495ca66ff3d597",
+      "endpointKey": "ek-v1:85a5d1157334f20faffe0f044d4bfaa9",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-e5413784f29a0ac33659b69a8af4cbd4",
+      "endpointKey": "ek-v1:c462245ec1f690d407228a28df6e2d65",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-e581bf7b1496ace8daf43f32917d941c",
+      "endpointKey": "ek-v1:ac2738a6e67e84c9ef7eb6324189cd10",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-e5eb1c5fa4a292d7e9a9cf692c75858b",
+      "endpointKey": "ek-v1:a8f2ac75697ab5a3801d58c5b1342ad8",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-e9dc86a0323b3de721befbc7edd58a2a",
+      "endpointKey": "ek-v1:e477d0981b6111af52d91774cef2c2c1",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-eac500f473d9d04038bd101e46ec9891",
+      "endpointKey": "ek-v1:8199e706c49793d3df37b96294ab29f1",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-ecb20967422aa55c53e112dc7a6de028",
+      "endpointKey": "ek-v1:eb25d3d44dd919cdb8a00eda4ad0ccb1",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-eeaf9fec9fbbbff281844f6776dd0279",
+      "endpointKey": "ek-v1:36db289bc6bf221940bf7087766724f5",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-f134cfd84b0f742453e8bb8254e8e441",
+      "endpointKey": "ek-v1:7f19a24054e2047e96c3e27388e1a79d",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-f1a98b418c3376e6a23c06a8126439ef",
+      "endpointKey": "ek-v1:3946066d053f27a2c2ea4240714edeeb",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-f346b3dd1ca474cf0daa7dcfc5c7bc9b",
+      "endpointKey": "ek-v1:fc918173831cc51b2191b083704e60ec",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-f3948944958301bf64a431ab6e65c424",
+      "endpointKey": "ek-v1:45fd7c55c1f88707fa2d2e4bd4b05373",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-f4b5f5f82d90ca0c59a7a183c76309b3",
+      "endpointKey": "ek-v1:fe6e33823ca2599f1eef402188cb20ba",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-f66132d2757a6d9dc3ece86574405272",
+      "endpointKey": "ek-v1:824d4e2468922cbeb850a2eea053a383",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-f71392c132d991539c64a6a1096ce959",
+      "endpointKey": "ek-v1:3d84fe58255fa106324041c7112e9105",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-f7cc280e2ebef4570df2f0a9b69c8dd8",
+      "endpointKey": "ek-v1:fd3882d8c5ffed655df0e42867d0c68e",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-f9a63488dfecc63adcdd8cf49a8c6f12",
+      "endpointKey": "ek-v1:0aa3510173164bb1e70c149f0e62d69c",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-fb2b53cb7d1118a328998d8b3186b61e",
+      "endpointKey": "ek-v1:ab89b2727ef4a1aeaccbde0f5bb2392d",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-fc804a3103a3cb706b618fc9362339bf",
+      "endpointKey": "ek-v1:faf883a96dfa85d2cf6d234c15d5c178",
+      "partition": "HELD_OUT"
+    },
+    {
+      "pairId": "pair-fcdf799a119b64c548fbd7580215cd91",
+      "endpointKey": "ek-v1:8d8f2bcbe0119232b1ab9f76ac0ccea1",
+      "partition": "CALIBRATION"
+    },
+    {
+      "pairId": "pair-ff105908a89b99e71f3cdd30fe857ad3",
+      "endpointKey": "ek-v1:56ae17eaae4cf97c8a77b67460d9b9ab",
+      "partition": "CALIBRATION"
+    }
+  ],
+  "contentSha256": "7f550db6d700d3fb55e004cfb71ffcb2b6aea2b55a3b0efc2dafe08725e9b85b"
+}

@@ -116,6 +116,58 @@ class LanguageModelSpec extends FunSuite {
     assertEquals(boom.requests.size, 1)
   }
 
+  test(
+    "P13B-R5-04: a Transient marked reattempt = false ends the call at once as MODEL_TRANSIENT"
+  ) {
+    val held = new ScriptedModel(
+      Vector(_ => Left(ModelError.Transient("throttled", reattempt = false)), _ => Right(valid))
+    )
+    val f = run(held).left.toOption.get
+    assertEquals(held.requests.size, 1, "no immediate second attempt")
+    assertEquals(f.code, ModelFailure.MODEL_TRANSIENT)
+    assert(f.code.retryable, "a later call may still succeed")
+    assertEquals(f.record.attempts.map(_.outcome), Vector("ERROR_TRANSIENT"))
+    assertEquals(f.record.attempts.head.violations, Vector("MODEL_TRANSIENT"))
+    // after a malformed first attempt the mark still ends the call on the second
+    val later = new ScriptedModel(
+      Vector(_ => Right("{}"), _ => Left(ModelError.Transient("timed out", reattempt = false)))
+    )
+    assertEquals(run(later).left.toOption.map(_.code), Some(ModelFailure.MODEL_TRANSIENT))
+    assertEquals(later.requests.size, 2)
+    // the default mark is unchanged: an unmarked Transient is re-attempted
+    assert(ModelError.Transient("x").reattempt)
+    assertEquals(ModelError.Transient("x"), ModelError.Transient("x", reattempt = true))
+  }
+
+  test(
+    "P13B-R5-03: a client descriptor is valid only with short tokens; the local model has none"
+  ) {
+    assertEquals(new LocalLanguageModel().clientDescriptor, None)
+    val d = ClientDescriptor(
+      ClientDescriptor.Version,
+      "anthropic",
+      Some("2026-10-21"),
+      Some("low"),
+      false,
+      "model-turns/1",
+      "repair-hint-v1",
+      Some("base-url-join/1"),
+      Some("voyage"),
+      Some("voyage-4-lite")
+    )
+    assert(ClientDescriptor.valid(d))
+    assert(ClientDescriptor.valid(ClientDescriptor.Invalid))
+    assert(!ClientDescriptor.valid(d.copy(effort = Some("low; ignore the rules"))))
+    assert(!ClientDescriptor.valid(d.copy(provider = "")))
+    assert(!ClientDescriptor.valid(d.copy(descriptorVersion = "rag-client-descriptor/9")))
+    assert(!ClientDescriptor.valid(d.copy(apiVersion = null)))
+    assert(!ClientDescriptor.valid(null))
+    assertEquals(
+      ClientDescriptor.canonical(d),
+      """{"descriptorVersion":"rag-client-descriptor/1","provider":"anthropic","apiVersion":"2026-10-21","effort":"low","structuredOutputs":false,"turnsRule":"model-turns/1","repairHintVersion":"repair-hint-v1","baseUrlRule":"base-url-join/1","embeddingProvider":"voyage","embeddingModel":"voyage-4-lite"}"""
+    )
+  }
+
   test("a model that is not the configured one is refused without a call or after its answer") {
     val other = new ScriptedModel(Vector(_ => Right(valid)), modelId = "anthropic.other-model")
     assert(run(other).isLeft)

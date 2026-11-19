@@ -847,7 +847,7 @@ Prerequisites (versions are in [scripts/README.md, "Clean checkout"](scripts/REA
 
 ```bash
 scripts/check.sh      # every non-cloud gate, 13 steps, stops at the first failure
-scripts/package.sh    # jars, services image and manifest of HEAD under target/package/<sha>/
+scripts/package.sh    # jars, services and batch images and manifest of HEAD under target/package/<sha>/
 ```
 
 A full green `check.sh` run ends with the line `check.sh: ALL GATES PASSED (13 steps; logs target/check/<UTC>)`. Exit codes: 0 all gates passed (full run only); 1 a gate failed and the run stopped there; 2 usage error; 3 partial run (a step was skipped; never a pass). `package.sh` refuses a dirty tree; with `--allow-dirty` its build is tagged `<sha>-dirty`, which `deploy.sh` refuses. Neither script calls AWS; they need network only for sbt dependency resolution, `terraform init`, and the base image that `docker build` fetches.
@@ -857,11 +857,11 @@ Phase 13 spent $0 on AWS, and nothing is deployed. Every script that changes AWS
 | Script | Purpose | Approval | Shown in Phase 13 |
 |---|---|---|---|
 | `check.sh` | every non-cloud gate | none | offline tests; real partial runs in P13-WO-01 and -02 (exit 3); the full run of record is the orchestrator's P13-WO-04d, whose evidence is archived in [docs/agent-runs/phase-13/verification/p13-wo-04d/](docs/agent-runs/phase-13/verification/p13-wo-04d/) |
-| `package.sh` | jars and services image of one commit, with checksums | none (no push) | offline tests; one real `--allow-dirty` run in P13-WO-01; a clean-commit run comes after the Phase 13 commit (pending) |
+| `package.sh` | jars and services image of one commit, with checksums; since Phase 13b Part B (P13B-B7) also the batch image | none (no push) | offline tests; one real `--allow-dirty` run in P13-WO-01; a clean-commit run comes after the Phase 13 commit (pending) |
 | `plan.sh` | saved, summarised Terraform plan; never applies | none; read-only role | offline tests; the human's review-only plan (below; pending) |
 | `deploy.sh` | apply one reviewed plan file | `human-gate-deploy-<...>.md` | offline only; live run in Phase 14 |
 | `rollback.sh` | roll the ECS service back to an earlier Git-SHA image | `human-gate-rollback-<...>.md` | offline only; live run in Phase 14 |
-| `smoke-test.sh`, `test/smoke-local.sh` | health, readiness, a bounded collaboration query, evidence, idempotent replay, the 401 path | none | offline tests; the run of record is the smoke-local step (`test/smoke-local.sh --build`) of the same full `check.sh` run (P13-WO-04d), against the real services process in `local` mode on localhost with fixtures (O2); the earlier P13-WO-02 run used a previous version of `smoke-local.sh`; deployed run in Phase 14 |
+| `smoke-test.sh`, `test/smoke-local.sh` | health, readiness, a bounded collaboration query, evidence, idempotent replay, the 401 path; since Phase 13b Part B also the deployed 202 hand-off with job polling ([docs/rest-api.md](docs/rest-api.md) section 21.2) | none | offline tests; the run of record is the smoke-local step (`test/smoke-local.sh --build`) of the same full `check.sh` run (P13-WO-04d), against the real services process in `local` mode on localhost with fixtures (O2); the earlier P13-WO-02 run used a previous version of `smoke-local.sh`; deployed run in Phase 14 |
 | `run-bounded-pipeline.sh`, `run-bounded-spark.sh`, `run-batch-task.sh` | bounded EMR pipeline, Spark and Fargate batch runs | `human-gate*.md` (Spark: `phase-06/human-gate-emr-spark-run.md`) | offline only |
 | `run-experiment.sh` | one approved experiment manifest, once, under its bounds | `human-gate-experiment-<id>.md` | offline, with a fixture manifest; real manifests in Phase 15 (O4) |
 | `archive-evidence.sh` | one checksummed, redacted evidence directory | none, `--upload` included (the one exception above) | offline; `--upload` from Phase 14 (O5) |
@@ -875,6 +875,17 @@ AWS_REGION=us-east-1 scripts/plan.sh --env course --review-only
 ```
 
 Environment variables, by name only: `check.sh` needs none; `package.sh` reads the optional `SC_PACKAGE_SBT_TIMEOUT` and `SC_PACKAGE_DOCKER_TIMEOUT`; `plan.sh` uses the caller's `AWS_PROFILE` (or exported session variables) and `AWS_REGION`; `deploy.sh` and `rollback.sh` use the human's own AWS credentials for Terraform and `--deployer-profile` for the other AWS calls. `plan.sh`, `deploy.sh` and `rollback.sh` refuse `TF_VAR_*`, `TF_CLI_ARGS*`, `TF_WORKSPACE`, `TF_CLI_CONFIG_FILE`, `TERRAFORM_CONFIG` and `TF_DATA_DIR`. The `SC_*` variables of `run-bounded-pipeline.sh` are listed in scripts/README.md. No final demonstration script exists yet (Phase 17). When one is written, it is to use these scripts.
+
+### Live clients (Phase 13b Part B, not yet called live)
+
+**Phase 13b Part B (`documentation-engineer`, 2026-11-18, work order P13B-B10-DOCS; uncommitted working tree, no gate claim).** The deployed system now has the clients it lacked, all written and tested offline only. **Nothing has been called live yet:** every client is tested against local stubs on 127.0.0.1, Part B spends $0 with no AWS, Anthropic or Voyage call, and the first live calls are a Phase 14 step under a human approval record ([part-b/run-status.md](docs/agent-runs/phase-13b/part-b/run-status.md), "Cost rule for Part B"). What exists, with the document that describes it:
+
+- Live AWS adapters for S3, DynamoDB, S3 Vectors, Neptune, SQS and Secrets Manager, on synchronous SDK clients over one `UrlConnectionHttpClient` with SDK retries off, built by one factory; loader rule `storage-loader/10` ([docs/storage.md](docs/storage.md) section 16).
+- The Anthropic (`claude-haiku-5-5`), Voyage (`voyage-4-lite`, 256 dimensions, cosine) and Bedrock clients behind one provider switch, the embedding worker and the per-request call log with a cost estimate ([prompts/models/models-v4.md](prompts/models/models-v4.md), the current models page; [docs/embeddings.md](docs/embeddings.md) section 19; [docs/runtime-agents.md](docs/runtime-agents.md) section 0B).
+- The deployed services composition: the Secrets Manager token refresher, the synchronous-to-202 hand-off, the deployed job deadline and `/readyz` checks, and the token rotation procedure ([docs/rest-api.md](docs/rest-api.md) section 21).
+- The batch image's `BatchMain` families `loader`, `embedding` (worker service only) and `entity-resolution`, whose adjudication is firewalled against the frozen held-out split `/7` ([docs/entity-resolution.md](docs/entity-resolution.md) section 14; [scripts/README.md](scripts/README.md), `run-batch-task.sh`).
+
+Module list. The modules under `modules/` are `core`, `hadoop`, `entity-resolution`, `spark`, `storage-api`, `storage`, `rag` and `services`; the test-only project `tests/adversarial` sits outside `modules/` (`build.sbt`). The Recommended repository layout above lists the course's suggested names and omits `storage-api`, which `CLAUDE.md` names as the only storage interface module. Build graph as of Part B: `services -> core, rag, storage, entityResolution` (`build.sbt` line 238, P13B-B2, decision 11 of [drafts/preparation.md](docs/agent-runs/phase-13b/drafts/preparation.md)). **This differs from `CLAUDE.md`, "Module dependency boundaries", which still says `services -> core, rag`. The `CLAUDE.md` text awaits a ratified amendment (Part B gate item G1; review finding P13B-R1-01 in [part-b-round-10-repairs-code-reviewer.md](docs/agent-runs/phase-13b/reviews/part-b-round-10-repairs-code-reviewer.md), "Earlier findings still open").** `CLAUDE.md` is a constitutional file: only `factory-engineer` drafts the change, and the human ratifies it.
 
 ## Phase 0: plant the seed agent
 

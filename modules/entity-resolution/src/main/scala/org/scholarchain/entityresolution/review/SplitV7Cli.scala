@@ -120,6 +120,11 @@ object SplitV7Cli {
         "--corrections-provenance"
       ),
       Set.empty
+    ),
+    // P13B-ER1: the adjudication firewall artifact (pair IDs, endpoint keys and partitions only)
+    "firewall-artifact-v7" -> (
+      Set("--split-manifest", "--queue", "--approval-record", "--out"),
+      Set.empty
     )
   )
 
@@ -160,7 +165,8 @@ object SplitV7Cli {
       "--approval-record",
       "--run-dir",
       "--out-dir"
-    )
+    ),
+    "firewall-artifact-v7" -> Vector("--split-manifest", "--queue", "--approval-record", "--out")
   )
 
   val Commands: Set[String] = Flags.keySet
@@ -317,12 +323,13 @@ object SplitV7Cli {
         else {
           val ctx = Ctx(check, now, approvalRoot)
           val r: R[Vector[String]] = cmd match {
-            case "dry-run-split-v7"   => dryRun(o, ctx)
-            case "check-split-v7"     => checkSplit(o, ctx)
-            case "freeze-split-v7"    => freeze(o, ctx)
-            case "calibration-inputs" => calibrationInputs(o, ctx)
-            case "apply-corrections"  => applyCorrections(o, ctx)
-            case _                    => evaluateHeldOut(o, ctx)
+            case "dry-run-split-v7"     => dryRun(o, ctx)
+            case "check-split-v7"       => checkSplit(o, ctx)
+            case "freeze-split-v7"      => freeze(o, ctx)
+            case "calibration-inputs"   => calibrationInputs(o, ctx)
+            case "apply-corrections"    => applyCorrections(o, ctx)
+            case "firewall-artifact-v7" => firewallArtifact(o, ctx)
+            case _                      => evaluateHeldOut(o, ctx)
           }
           r match {
             case Left(f) =>
@@ -645,6 +652,72 @@ object SplitV7Cli {
     } yield Vector(
       s"calibration inputs: ${set.labels.size} CALIBRATION pairs written to ${recorded(o("--out"), root)} (sha256 ${sha(text)})"
     )
+
+  // ---- firewall-artifact-v7 (P13B-ER1) ---------------------------------------------------------
+
+  private def readBytes(o: Map[String, String], k: String): R[Array[Byte]] =
+    Try(Files.readAllBytes(Paths.get(o(k)))).toEither.left
+      .map(e => input(s"$k: cannot read ${o(k)}: ${e.getClass.getSimpleName}"))
+
+  /** `firewall-artifact-v7 --split-manifest F --queue F --approval-record F --out F`: derives the
+    * adjudication firewall artifact (`review.FirewallArtifact.derive`: pair IDs, endpoint keys and
+    * partitions only) from the canonical FROZEN `/7` manifest and the queue it records, after
+    * checking the approval record's sha256 against `freeze.approvalRecordSha256` and its approval
+    * line for `freeze.approvedManifestSha256`. Reads no label file and computes no metric. An
+    * existing different `--out` file is never replaced; a byte-identical rerun succeeds.
+    */
+  private def firewallArtifact(o: Map[String, String], ctx: Ctx): R[Vector[String]] = {
+    for {
+      root <- ctx.root
+      _ <- Either.cond(
+        recorded(o("--split-manifest"), root) == FirewallArtifact.SplitManifestPath,
+        (),
+        refuse(
+          s"--split-manifest must be the canonical frozen manifest ${FirewallArtifact.SplitManifestPath}"
+        )
+      )
+      out <- outFile(o("--out"), root)
+      mb <- readBytes(o, "--split-manifest")
+      qb <- readBytes(o, "--queue")
+      m <- json("--split-manifest", new String(mb, StandardCharsets.UTF_8))
+      queuePath <- Try(m("inputs")("queue")("path").str).toEither.left
+        .map(_ => refuse("the split manifest records no queue path"))
+      _ <- Either.cond(
+        recorded(o("--queue"), root) == queuePath,
+        (),
+        refuse(s"--queue must be the queue the split records ($queuePath)")
+      )
+      rec <- requiredApproval(o, ctx)
+      frozenSha <- Try(m("freeze")("approvalRecordSha256").str).toEither.left
+        .map(_ => refuse("the split manifest has no freeze record"))
+      approved <- Try(m("freeze")("approvedManifestSha256").str).toEither.left
+        .map(_ => refuse("the split manifest has no freeze record"))
+      _ <- Either.cond(
+        rec.sha256 == frozenSha,
+        (),
+        refuse(
+          s"the approval record (sha256 ${rec.sha256}) is not the one the split was frozen with (sha256 $frozenSha)"
+        )
+      )
+      _ <- StratifiedSplit
+        .approvalProblem(rec.text, approved)
+        .map(p => refuse(s"the approval record does not approve $approved: $p"))
+        .toLeft(())
+      text <- FirewallArtifact.derive(mb, qb).left.map(refuse)
+      _ <- writeFiles(Vector(out -> text), fresh = false)
+    } yield {
+      val a = ujson.read(text)
+      Vector(
+        s"firewall artifact ${FirewallArtifact.SchemaVersion}: wrote ${recorded(o("--out"), root)} (no label file read, no metric computed)",
+        s"sha256 ${sha(text)}  ${out.getFileName}",
+        s"contentSha256 ${a("contentSha256").str}",
+        s"split ${a("splitVersion").str} ${a("splitStatus").str}, seed ${a("seed").str}, manifest file sha256 ${a("splitManifest")("fileSha256").str}, manifestSha256 ${a("splitManifest")("manifestSha256").str}",
+        s"approval record ${rec.path} sha256 ${rec.sha256} (equals freeze.approvalRecordSha256; approves $approved)",
+        s"queue ${a("queue")("path").str} sha256 ${a("queue")("sha256").str}",
+        s"pairs ${a("counts")("pairs").num.toInt}: CALIBRATION ${a("counts")("CALIBRATION").num.toInt}, HELD_OUT ${a("counts")("HELD_OUT").num.toInt}"
+      )
+    }
+  }
 
   // ---- provenance chain replay (review finding 4) ----------------------------------------------
 

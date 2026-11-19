@@ -1,0 +1,161 @@
+Initializing modules...
+- dynamodb in ../../modules/dynamodb
+- neptune in ../../modules/neptune
+- batch_runner in ../../modules/batch-runner
+- identity in ../../modules/identity
+- observability in ../../modules/observability
+- network in ../../modules/network
+- workflow in ../../modules/workflow
+- foundation in ../../modules/foundation
+- data_lake in ../../modules/data-lake
+- vectors in ../../modules/vectors
+- runtime in ../../modules/runtime
+- embedding_worker in ../../modules/embedding-worker
+
+Initializing provider plugins...
+- terraform.io/builtin/terraform is built in to Terraform
+- Finding hashicorp/aws versions matching "6.73.0"...
+- Installing hashicorp/aws v6.73.0...
+- Installed hashicorp/aws v6.73.0 (unauthenticated)
+
+Terraform has created a lock file .terraform.lock.hcl to record the provider
+selections it made above. Include this file in your version control repository
+so that Terraform can guarantee to make the same selections by default when
+you run "terraform init" in the future.
+
+
+Warning: Incomplete lock file information for providers
+
+Due to your customized provider installation methods, Terraform was forced to
+calculate lock file checksums locally for the following providers:
+  - hashicorp/aws
+
+The current .terraform.lock.hcl file only includes checksums for
+darwin_arm64, so Terraform running on another platform will fail to install
+these providers.
+
+To calculate additional checksums for another platform, run:
+  terraform providers lock -platform=linux_amd64
+(where linux_amd64 is the platform to generate)
+Terraform has been successfully initialized!
+
+You may now begin working with Terraform. Try running "terraform plan" to see
+any changes that are required for your infrastructure. All Terraform commands
+should now work.
+
+If you ever set or change modules or backend configuration for Terraform,
+rerun this command to reinitialize your working directory. If you forget, other
+commands will detect it and remind you to do so if necessary.
+tests/deployment_env--001.tftest.hcl... in progress
+  run "deployed_task_environments"... pass
+tests/deployment_env--001.tftest.hcl... tearing down
+tests/deployment_env--001.tftest.hcl... pass
+tests/image_tag_change--001.tftest.hcl... in progress
+  run "deploy_revision_a"... pass
+tests/image_tag_change--001.tftest.hcl... tearing down
+tests/image_tag_change--001.tftest.hcl... pass
+tests/image_tag_change--002.tftest.hcl... in progress
+  run "no_drift_plan_at_revision_a"... pass
+tests/image_tag_change--002.tftest.hcl... tearing down
+tests/image_tag_change--002.tftest.hcl... pass
+tests/image_tag_change--003.tftest.hcl... in progress
+  run "rollback_plan_to_revision_b"... fail
+
+Error: Unknown condition value
+
+  on tests/image_tag_change--003.tftest.hcl line 108, in run "rollback_plan_to_revision_b":
+ 108:     condition = toset([for s in jsondecode(module.batch_runner.sfn_policy).Statement : s.Resource if s.Sid == "RunBatchTaskDefinitions"][0]) == toset([
+ 109:       "arn:aws:ecs:us-east-1:111122223333:task-definition/scholarchain-course-loader:*",
+ 110:       "arn:aws:ecs:us-east-1:111122223333:task-definition/scholarchain-course-embedding:*",
+ 111:       "arn:aws:ecs:us-east-1:111122223333:task-definition/scholarchain-course-entity-resolution:*",
+ 112:     ])
+    ├────────────────
+    │ module.batch_runner.sfn_policy is a string
+
+Condition expression could not be evaluated at this time. This means you have
+executed a `run` block with `command = plan` and one of the values your
+condition depended on is not known until after the plan has been applied.
+Either remove this value from your condition, or execute an `apply` command
+from this `run` block. Alternatively, if there is an override for this value,
+you can make it available during the plan phase by setting `override_during =
+plan` in the `override_` block.
+tests/image_tag_change--003.tftest.hcl... tearing down
+tests/image_tag_change--003.tftest.hcl... fail
+tests/offline--001.tftest.hcl... in progress
+  run "defaults"... pass
+tests/offline--001.tftest.hcl... tearing down
+tests/offline--001.tftest.hcl... pass
+tests/offline--002.tftest.hcl... in progress
+  run "secret_id_in_app_config_refused"... pass
+tests/offline--002.tftest.hcl... tearing down
+tests/offline--002.tftest.hcl... pass
+tests/offline--003.tftest.hcl... in progress
+  run "provider_switch_in_app_config_refused"... pass
+tests/offline--003.tftest.hcl... tearing down
+tests/offline--003.tftest.hcl... pass
+tests/offline--004.tftest.hcl... in progress
+  run "endpoint_override_in_app_config_refused"... pass
+tests/offline--004.tftest.hcl... tearing down
+tests/offline--004.tftest.hcl... pass
+tests/offline--005.tftest.hcl... in progress
+  run "base_url_in_app_config_refused"... pass
+tests/offline--005.tftest.hcl... tearing down
+tests/offline--005.tftest.hcl... pass
+tests/offline--006.tftest.hcl... in progress
+  run "localhost_queue_in_app_config_refused"... pass
+tests/offline--006.tftest.hcl... tearing down
+tests/offline--006.tftest.hcl... pass
+tests/offline--007.tftest.hcl... in progress
+  run "worker_command_of_another_family_refused"... pass
+tests/offline--007.tftest.hcl... tearing down
+tests/offline--007.tftest.hcl... pass
+tests/offline--008.tftest.hcl... in progress
+  run "operations_limits_follow_variables"... pass
+tests/offline--008.tftest.hcl... tearing down
+tests/offline--008.tftest.hcl... pass
+tests/offline--009.tftest.hcl... in progress
+  run "api_min_tasks_zero_refused"... pass
+tests/offline--009.tftest.hcl... tearing down
+tests/offline--009.tftest.hcl... pass
+tests/offline--010.tftest.hcl... in progress
+  run "api_min_above_max_refused"... pass
+tests/offline--010.tftest.hcl... tearing down
+tests/offline--010.tftest.hcl... pass
+tests/offline--011.tftest.hcl... in progress
+  run "api_max_tasks_four_refused"... pass
+tests/offline--011.tftest.hcl... tearing down
+tests/offline--011.tftest.hcl... pass
+tests/offline--012.tftest.hcl... in progress
+  run "max_workers_four_refused"... pass
+tests/offline--012.tftest.hcl... tearing down
+tests/offline--012.tftest.hcl... pass
+tests/offline--013.tftest.hcl... in progress
+  run "max_workers_zero_refused"... pass
+tests/offline--013.tftest.hcl... tearing down
+tests/offline--013.tftest.hcl... pass
+tests/offline--014.tftest.hcl... in progress
+  run "operations_key_in_app_config_refused"... pass
+tests/offline--014.tftest.hcl... tearing down
+tests/offline--014.tftest.hcl... pass
+tests/offline--015.tftest.hcl... in progress
+  run "moving_worker_image_tag_refused"... pass
+tests/offline--015.tftest.hcl... tearing down
+tests/offline--015.tftest.hcl... pass
+tests/offline--016.tftest.hcl... in progress
+  run "deadline_above_cloudfront_timeout_refused"... pass
+tests/offline--016.tftest.hcl... tearing down
+tests/offline--016.tftest.hcl... pass
+tests/offline--017.tftest.hcl... in progress
+  run "slow_scale_in_cooldown_refused"... pass
+tests/offline--017.tftest.hcl... tearing down
+tests/offline--017.tftest.hcl... pass
+tests/offline--018.tftest.hcl... in progress
+  run "scale_in_window_below_start_cooldown_refused"... pass
+tests/offline--018.tftest.hcl... tearing down
+tests/offline--018.tftest.hcl... pass
+tests/offline--019.tftest.hcl... in progress
+  run "longer_start_cooldown_needs_a_longer_scale_in_window"... pass
+tests/offline--019.tftest.hcl... tearing down
+tests/offline--019.tftest.hcl... pass
+
+Failure! 22 passed, 1 failed.

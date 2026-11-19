@@ -1,0 +1,84 @@
+ok - request contract read from QueryCommand.scala: output requires ["includeEvidence","includeScores","includeUncertainty"]
+ok - all smoke steps pass against a service that enforces QueryCommand's contract
+ok - the smoke query is bounded (graphLimit 10, vectorLimit 5, maxPathDepth 2), synchronous, and sends all three output flags
+ok - three POST /v1/query requests: query, replay with the same key and body, unauthenticated
+ok - the token is never on a command line (curl, aws), in the output or in the report
+ok - the Authorization header comes from a temporary header file
+ok - the only AWS call is GetSecretValue on the api-token entry named by the Terraform output (item 21)
+ok - the output shows neither the entry ARN nor the account ID
+ok - under bash -x the full trace never contains the token (set +x in the token subshell)
+ok - with --deployer-profile the only AWS call is GetSecretValue on the api-token entry, under that profile
+ok - a partial output section gets '$.output.includeScores: is required' (QueryCommand.scala:261-269)
+ok - unknown keys are refused at the top level, as QueryCommand does
+ok - no --env: refused (--env is required)
+ok - unknown env: refused (unknown environment 'dev')
+ok - the removed --token-file option: refused (unknown argument: --token-file)
+ok - --secret-id that is not an ARN: refused (--secret-id must be a Secrets Manager secret ARN)
+ok - base URL not CloudFront: refused (--base-url must be https://<id>.cloudfront.net)
+ok - max-seconds out of range: refused (--max-seconds must be 1..99)
+ok - no input refusal sent any request or AWS call
+ok - entry not readable: refused (cannot read the api-token secret (no GetSecretValue permission, no credentials, or no such secret; CLI error not shown))
+ok - the CLI error text (which could carry the account ID) is not shown
+ok - empty value: refused (the api-token secret has no value yet)
+ok - malformed value: refused (is not a well-formed token)
+ok - a malformed value is refused without showing it
+ok - value shorter than 32 characters: refused (is not a well-formed token)
+ok - no request is sent without a usable token
+ok - wrong token: refused (query: HTTP 401, expected 200)
+ok - origin echoes Authorization: refused (query: HTTP 400, expected 200)
+ok - Authorization is redacted in the printed body and in the saved responses (item 21)
+ok - readyz NOT_READY: refused (readyz: HTTP 503, expected 200)
+ok - a 503 readiness body is shown on failure
+ok - answer without evidence: refused (returned no claim with an evidence ID)
+ok - answer without a qry- queryId: refused (has no qry- queryId)
+ok - replay without Idempotency-Replayed: refused (replay lacks Idempotency-Replayed: true)
+ok - 401 without the full error contract: refused (401 body does not follow the error contract)
+ok - 202 hand-off: the job is polled every 3 s until SUCCEEDED (2 polls, 1 sleep), the answer comes from /v1/jobs/{jobId}/result, and evidence, replay and the 401 path follow; the token stays off argv and out of the report
+ok - QUEUED and RUNNING keep polling; each poll but the last is followed by one 3 s sleep
+ok - job never finishes (--job-max-seconds 7): refused (job job-17633000000001a2b3c4d5e6f7a8b is still RUNNING after 3 polls (--job-max-seconds 7); stopped waiting (the job runs on to its own deadline))
+ok - job never finishes (default bound): refused (is still RUNNING after 40 polls (--job-max-seconds 120))
+ok - the job wait is bounded: ceil(--job-max-seconds / 3) polls (40 by default), then the script stops waiting and fails
+ok - job ends FAILED: refused (job job-17633000000001a2b3c4d5e6f7a8b ended FAILED: MODEL_UNAVAILABLE: the model provider is unavailable)
+ok - job ends TIMED_OUT: refused (job job-17633000000001a2b3c4d5e6f7a8b ended TIMED_OUT: MODEL_UNAVAILABLE: the model provider is unavailable)
+ok - job ends CANCELLED: refused (job job-17633000000001a2b3c4d5e6f7a8b ended CANCELLED: MODEL_UNAVAILABLE: the model provider is unavailable)
+ok - job in an unknown state: refused (job job-17633000000001a2b3c4d5e6f7a8b: unknown state 'PAUSED')
+ok - 202 without mode async: refused (the 202 body does not follow the hand-off contract)
+ok - 202 with another statusUrl: refused (the 202 body does not follow the hand-off contract)
+ok - 202 for another query's job: refused (the 202 jobId is not the job of queryId qry-17633000000001a2b3c4d5e6f7a8b)
+ok - 202 without a qry- queryId: refused (the 202 body has no qry- queryId)
+ok - 202 without Location: refused (the 202 lacks Location: /v1/jobs/job-17633000000001a2b3c4d5e6f7a8b)
+ok - job response for another job: refused (job: the response names another job)
+ok - a 202 that breaks the hand-off contract (mode, statusUrl, jobId of the queryId, qry- queryId, Location) or a job response for another job fails
+ok - job result without evidence: refused (returned no claim with an evidence ID)
+ok - job result for another query: refused (the job result is for query qry-99999999999990000000000000000000, not the handed-off qry-17633000000001a2b3c4d5e6f7a8b)
+ok - the job result is checked like a 200 answer
+ok - --job-max-seconds 0: refused (--job-max-seconds must be 1..900)
+ok - --job-max-seconds 901: refused (--job-max-seconds must be 1..900)
+ok - --job-max-seconds not a number: refused (--job-max-seconds must be 1..900)
+ok - local target: every step passes against http://127.0.0.1:<port>; the CloudFront redirect step is reported SKIPPED
+ok - the local target makes no AWS and no Terraform call
+ok - the local token is sent from a header file and is never on a command line, in the output or in the report
+ok - --question, --year-from, --year-to and --no-topic shape the body; retrieval stays bounded; the body meets QueryCommand's contract
+ok - --topic is repeatable and replaces the default topic
+ok - the local target follows a 202 hand-off the same way
+ok - placeholder token file: refused (still holds the REPLACE_WITH placeholder)
+FAIL: two token lines: expected a refusal, got exit 0: ::ok:: target local; base URL http://127.0.0.1:18080; report /private/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/tmp.mqhbuPBYOP/repo/target/smoke/local-20261118T132911Z
+::step:: read the API token from the local token file (the value is never shown)
+::ok:: API token read from the local token file into a mode-600 header file
+::step:: HTTP is redirected to HTTPS
+::note:: SKIPPED for the local target: the redirect is CloudFront's (no CloudFront locally)
+::step:: GET /healthz
+::ok:: healthz UP
+::step:: GET /readyz
+[{"name":"graph","ok":true,"required":true}]
+::ok:: readyz READY
+::step:: POST /v1/query (bounded, synchronous, Idempotency-Key)
+::note:: query: {"question":"Who are the most collaborative researchers in distributed systems?","constraints":{"yearFrom":2015,"yearTo":2026,"topics":["distributed systems"]},"retrieval":{"graphLimit":10,"vectorLimit":5,"maxPathDepth":2}}
+::ok:: query qry-17633000000001a2b3c4d5e6f7a8b; first evidence ev-coauthor-edge-0123456789abcdef0123456789abcdef
+::step:: GET /v1/evidence/{evidenceId}
+::ok:: evidence ev-coauthor-edge-0123456789abcdef0123456789abcdef fetched
+::step:: Idempotency-Key replay
+::ok:: replay returned qry-17633000000001a2b3c4d5e6f7a8b with Idempotency-Replayed: true
+::step:: expected error path: POST /v1/query without a token
+::ok:: 401 UNAUTHENTICATED
+::ok:: smoke test passed against http://127.0.0.1:18080 (responses in /private/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/tmp.mqhbuPBYOP/repo/target/smoke/local-20261118T132911Z)

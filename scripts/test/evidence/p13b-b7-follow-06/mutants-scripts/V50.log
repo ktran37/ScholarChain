@@ -1,0 +1,72 @@
+ok - dry run: prints the execution input, the task definition and the command-sha256 a record quotes; no AWS call
+ok - P13B-B7: command = [<family>, <args>...] for loader and entity-resolution; command-sha256 covers the family
+ok - P13B-B7-FOLLOW-04: the entity-resolution dry run states the firewalled adjudication, the phase4-jsonl input of --run-id, exit 6 only for an absent export, the create-only output, and a call budget of min(100, --max-pairs) counted calls, up to 3 HTTP requests each at 2048 output tokens per request, input tokens on top (P13B-B7-FOLLOW-05); the loader dry run states none of it
+ok - loader without arguments: refused (--args-json for loader: --snapshot is required)
+ok - loader without --run-id: refused (--args-json for loader: --run-id is required)
+ok - entity-resolution without --snapshot: refused (--args-json for entity-resolution: --snapshot is required)
+ok - an odd number of arguments: refused (--args-json for loader: the arguments must be --name value pairs)
+ok - a repeated name: refused (--args-json for loader: --snapshot is given more than once)
+ok - an unknown name: refused (--args-json for loader: argument 5 is not an allowed name for this family)
+ok - the entity-resolution bound on the loader: refused (--args-json for loader: argument 5 is not an allowed name)
+ok - the loader bound on entity-resolution: refused (--args-json for entity-resolution: argument 5 is not an allowed name)
+ok - an embedding argument on the loader: refused (--args-json for loader: argument 5 is not an allowed name)
+ok - a --name=value form: refused (--args-json for loader: argument 1 is not an allowed name)
+ok - a JVM option as a name: refused (--args-json for loader: argument 1 is not an allowed name)
+ok - a flag as the value: refused (--args-json for loader: --snapshot must match ^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$)
+ok - a path in the snapshot: refused (--args-json for loader: --snapshot must match)
+ok - an identifier starting with a dot: refused (--args-json for loader: --snapshot must match)
+ok - a 129-character identifier: refused (--args-json for loader: --snapshot must match)
+ok - entity-resolution: a short identifier as --run-id: refused (--args-json for entity-resolution: --run-id must be a run ID matching ^run-[0-9a-f]{32}$)
+ok - entity-resolution: run- with 31 hex digits: refused (--args-json for entity-resolution: --run-id must be a run ID matching ^run-[0-9a-f]{32}$)
+ok - entity-resolution: run- with 33 hex digits: refused (--args-json for entity-resolution: --run-id must be a run ID matching ^run-[0-9a-f]{32}$)
+ok - entity-resolution: upper-case hex: refused (--args-json for entity-resolution: --run-id must be a run ID matching ^run-[0-9a-f]{32}$)
+ok - entity-resolution: a non-hex letter: refused (--args-json for entity-resolution: --run-id must be a run ID matching ^run-[0-9a-f]{32}$)
+ok - entity-resolution: another prefix: refused (--args-json for entity-resolution: --run-id must be a run ID matching ^run-[0-9a-f]{32}$)
+ok - entity-resolution: the bare hex digits: refused (--args-json for entity-resolution: --run-id must be a run ID matching ^run-[0-9a-f]{32}$)
+ok - entity-resolution: a leading space: refused (--args-json for entity-resolution: --run-id must be a run ID matching ^run-[0-9a-f]{32}$)
+ok - entity-resolution: a trailing suffix: refused (--args-json for entity-resolution: --run-id must be a run ID matching ^run-[0-9a-f]{32}$)
+ok - loader: a short identifier as --run-id: refused (--args-json for loader: --run-id must be a run ID matching ^run-[0-9a-f]{32}$)
+ok - loader: run- with 31 hex digits: refused (--args-json for loader: --run-id must be a run ID matching ^run-[0-9a-f]{32}$)
+ok - loader: run- with 33 hex digits: refused (--args-json for loader: --run-id must be a run ID matching ^run-[0-9a-f]{32}$)
+ok - loader: upper-case hex: refused (--args-json for loader: --run-id must be a run ID matching ^run-[0-9a-f]{32}$)
+ok - loader: a non-hex letter: refused (--args-json for loader: --run-id must be a run ID matching ^run-[0-9a-f]{32}$)
+ok - loader: another prefix: refused (--args-json for loader: --run-id must be a run ID matching ^run-[0-9a-f]{32}$)
+ok - loader: the bare hex digits: refused (--args-json for loader: --run-id must be a run ID matching ^run-[0-9a-f]{32}$)
+ok - loader: a leading space: refused (--args-json for loader: --run-id must be a run ID matching ^run-[0-9a-f]{32}$)
+ok - loader: a trailing suffix: refused (--args-json for loader: --run-id must be a run ID matching ^run-[0-9a-f]{32}$)
+ok - a space in an identifier: refused (--args-json for entity-resolution: --snapshot must match)
+ok - --max-vectors 0: refused (--args-json for loader: --max-vectors must be an integer within 1..100000)
+ok - --max-vectors 100001: refused (--args-json for loader: --max-vectors must be an integer within 1..100000)
+ok - --max-vectors with a leading zero: refused (--args-json for loader: --max-vectors must be an integer within 1..100000)
+ok - --max-vectors with a sign: refused (--args-json for loader: --max-vectors must be an integer within 1..100000)
+ok - --max-vectors in exponent form: refused (--args-json for loader: --max-vectors must be an integer within 1..100000)
+ok - --max-vectors with ten digits: refused (--args-json for loader: --max-vectors must be an integer within 1..100000)
+ok - --max-seconds 86401: refused (--args-json for loader: --max-seconds must be an integer within 1..86400)
+ok - --max-pairs 10001: refused (--args-json for entity-resolution: --max-pairs must be an integer within 1..10000)
+ok - --max-pairs 0: refused (--args-json for entity-resolution: --max-pairs must be an integer within 1..10000)
+ok - --max-seconds 0 on entity-resolution: refused (--args-json for entity-resolution: --max-seconds must be an integer within 1..86400)
+ok - embedding as a one-off task: refused (the embedding family runs only as the embedding-worker service)
+ok - embedding without arguments: refused (the embedding family runs only as the embedding-worker service)
+ok - P13B-B7-FOLLOW-02: loader and entity-resolution take exactly their BatchMain arguments (pairs, each once, identifiers, integer bounds); embedding is refused; every refusal is before any AWS call and names no value
+ok - --max-seconds 1681 at 30 min (119 s margin): refused (--args-json for loader: --max-seconds must be at most 1680 with --max-minutes 30 (maxSeconds 1800 - 120 s stop margin, so BatchMain's TIMEOUT writes its batch_run summary before the state machine stops the task; P13B-R8-01))
+ok - --max-seconds 1800 at 30 min (BatchMain's TIMEOUT races StopTask): refused (--args-json for entity-resolution: --max-seconds must be at most 1680 with --max-minutes 30)
+ok - BatchMain's default 3600 given explicitly at 30 min: refused (--args-json for loader: --max-seconds must be at most 1680 with --max-minutes 30)
+ok - --max-seconds 61 at 3 min: refused (--args-json for loader: --max-seconds must be at most 60 with --max-minutes 3)
+ok - --max-seconds 7081 at 120 min: refused (--args-json for loader: --max-seconds must be at most 7080 with --max-minutes 120)
+ok - --max-minutes 1 leaves no stop margin: refused (--max-minutes 1 is too short: BatchMain's --max-seconds must stay 120 s below the state machine's bound, so --max-minutes must be at least 3 (P13B-R8-01))
+ok - --max-minutes 2 leaves no stop margin: refused (--max-minutes 2 is too short: BatchMain's --max-seconds must stay 120 s below the state machine's bound, so --max-minutes must be at least 3 (P13B-R8-01))
+ok - P13B-R8-01: BatchMain's --max-seconds is at least 120 s below maxSeconds: a larger one is refused, a missing one is appended as maxSeconds - 120 (part of the command and its sha256); --max-minutes below 3 is refused; all before any AWS call
+FAIL: expected 'ER run-time floor: BatchMain --max-seconds at least 495 s (one call's derived timeout of 435 s plus a 60 s reserve at requestTimeoutMs 120000, maxRetries 2; --max-minutes at least 11; P13B-B6-REPAIR-02)' in margin.out: ::step:: check inputs
+::ok:: family entity-resolution; task definition scholarchain-course-entity-resolution:3; bound 11 min (server-side, at most 120 min)
+batch-task execution:
+  state machine    : scholarchain-course-batch-task
+  task definition  : scholarchain-course-entity-resolution:3 (image, roles, CPU, memory and network from Terraform; not overridden)
+  command          : ["entity-resolution","--snapshot","s","--run-id","run-0123456789abcdef0123456789abcdef","--max-seconds","540"] (BatchMain family entity-resolution, then its arguments)
+  input            : {"family":"entity-resolution","taskDefinition":"arn:aws:ecs:us-east-1:111122223333:task-definition/scholarchain-course-entity-resolution:3","command":["entity-resolution","--snapshot","s","--run-id","run-0123456789abcdef0123456789abcdef","--max-seconds","540"],"maxSeconds":660}
+  BatchMain bound  : --max-seconds 540 s (appended: maxSeconds 660 - 120 s stop margin)
+  record lines     : task-definition: scholarchain-course-entity-resolution:3
+                     command-sha256: f4bee62df4b3c132530864a863354e1522ed975d340c684ac06043aafef53b70
+  ER run-time floor: BatchMain --max-seconds at least 495 s (one call's derived timeout of 360 s plus a 60 s reserve at requestTimeoutMs 120000, maxRetries 2; --max-minutes at least 11; P13B-B6-REPAIR-02)
+  ER call budget   : at most 100 counted Anthropic adjudication calls (min(100 llm.maxCalls, --max-pairs 100)), up to 3 HTTP requests each (1 + maxRetries), each request with up to 2048 output tokens: at most 614400 output tokens (100 x 3 x 2048), input tokens on top
+::note:: entity-resolution (P13B-B6-ER-01): firewalled adjudication, HELD_OUT gold pairs are skipped and never sent to a model; --run-id is the Hadoop run whose curated/hadoop/<snapshot>/<run-id>/phase4-jsonl/ export is read, and if that export is absent BatchMain exits 6 (REFUSED) with nothing written and no model call; output is create-only under curated/entity-resolution/<snapshot>/<erRunId>/, manifest.json last
+DRY RUN: nothing was started (no AWS call). Pass --approval-record and --execute to run it.

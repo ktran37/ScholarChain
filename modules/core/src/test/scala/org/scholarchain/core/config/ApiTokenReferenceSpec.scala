@@ -53,7 +53,14 @@ class ApiTokenReferenceSpec extends FunSuite with TestSupport {
   test("the field is the third SecretsConfig field and defaults to None") {
     assertEquals(
       SecretsConfig().productElementNames.toVector,
-      Vector("modelEndpointSecretId", "openSearchSecretId", "apiTokenSecretId")
+      // P13B-B3 appended two references after it.
+      Vector(
+        "modelEndpointSecretId",
+        "openSearchSecretId",
+        "apiTokenSecretId",
+        "anthropicApiKeySecretId",
+        "voyageApiKeySecretId"
+      )
     )
     assertEquals(SecretsConfig().apiTokenSecretId, None)
     // Existing two-argument callers keep compiling and get None.
@@ -219,7 +226,8 @@ class ApiTokenReferenceSpec extends FunSuite with TestSupport {
     assertEquals(
       ujson.read(ScholarPickler.write(SecretsConfig())),
       ujson.read(
-        """{"modelEndpointSecretId":null,"openSearchSecretId":null,"apiTokenSecretId":null}"""
+        """{"modelEndpointSecretId":null,"openSearchSecretId":null,"apiTokenSecretId":null,""" +
+          """"anthropicApiKeySecretId":null,"voyageApiKeySecretId":null}"""
       )
     )
     assertEquals(

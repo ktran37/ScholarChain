@@ -123,7 +123,7 @@ object ConfigResolver {
       else {
         val coerced = fieldResults.collect { case Right((f, Some(v))) => f -> v }
         val tree = coerced.foldLeft(withOverlay)((t, fv) => set(t, fv._1.path, fv._2))
-        decode(contract, tree).flatMap { config =>
+        decode(contract, withoutNulls(tree)).flatMap { config =>
           val semantic = contract.validate(config)
           if (semantic.isEmpty) Right(config) else Left(semantic)
         }
@@ -519,6 +519,20 @@ object ConfigResolver {
   }
 
   // ---- decoding ---------------------------------------------------------------------------------
+
+  /** The tree without object members whose value is `null` (list elements are kept). By this point
+    * every required field has been checked (a `null` required value is already `MISSING_FIELD`), so
+    * a remaining `null` is an unset optional value or an unset optional section. Removing it lets
+    * the decoder apply the typed default: `None` for an `Option`, exactly as before, and the
+    * documented default for a defaulted field or section (P13B-B3), instead of a null reference.
+    */
+  private def withoutNulls(node: ujson.Value): ujson.Value = node match {
+    case o: ujson.Obj =>
+      val out = ujson.Obj()
+      o.obj.foreach { (k, v) => if (v != ujson.Null) out.obj.put(k, withoutNulls(v)) }
+      out
+    case other => other
+  }
 
   private def decode[T](
       contract: ConfigContract[T],

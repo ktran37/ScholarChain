@@ -19,6 +19,9 @@ import org.scholarchain.storage.api.schema.{TableNames, TableSchema}
   * `unprocessedGetNext(n)` makes the next `n` BatchGetItem calls answer only the first key;
   * `failTable(name)` fails every write to it permanently; `beforePut` runs before every `put` (to
   * model another writer racing this one).
+  *
+  * Numbers (P13B-R4-06): like DynamoDB, every `N` value is stored normalised
+  * (`AttributeValue.canonicalNumber`), in keys too, on `put`, `batchPut` and `seed`.
   */
 final class InMemoryKeyValueStore(schemas: Map[String, TableSchema]) extends KeyValueStore {
 
@@ -46,7 +49,7 @@ final class InMemoryKeyValueStore(schemas: Map[String, TableSchema]) extends Key
 
   /** Writes an item directly (fixtures, or another writer), bypassing conditions and counters. */
   def seed(table: String, item: Item): Unit =
-    store(table).update(id(ItemKey.of(schemas(table), item).toOption.get), item)
+    store(table).update(id(ItemKey.of(schemas(table), item).toOption.get), item.canonical)
 
   private def call(op: String): Option[StorageError] = {
     calls = calls.updated(op, calls.getOrElse(op, 0) + 1)
@@ -65,7 +68,7 @@ final class InMemoryKeyValueStore(schemas: Map[String, TableSchema]) extends Key
 
   private def text(v: AttributeValue): String = v match {
     case AttributeValue.S(s) => s"S:$s"
-    case AttributeValue.N(n) => s"N:$n"
+    case AttributeValue.N(n) => s"N:${AttributeValue.canonicalNumber(n)}"
     case other               => other.toString
   }
 
@@ -109,12 +112,14 @@ final class InMemoryKeyValueStore(schemas: Map[String, TableSchema]) extends Key
 
   def put(
       table: String,
-      item: Item,
+      written: Item,
       condition: PutCondition
-  ): Either[StorageError, ItemPutOutcome] =
+  ): Either[StorageError, ItemPutOutcome] = {
+    // DynamoDB stores numbers normalised (P13B-R4-06), so the fake does too.
+    val item = written.canonical
     call("put")
       .toLeft(())
-      .flatMap(_ => { beforePut(table, item); checkItem(table, item) })
+      .flatMap(_ => { beforePut(table, written); checkItem(table, item) })
       .flatMap { (_, k) =>
         val t = store(table)
         val existing = t.get(id(k))
@@ -144,6 +149,7 @@ final class InMemoryKeyValueStore(schemas: Map[String, TableSchema]) extends Key
             }
         }
       }
+  }
 
   def get(table: String, key: ItemKey): Either[StorageError, Option[Item]] =
     call("get")
@@ -207,7 +213,7 @@ final class InMemoryKeyValueStore(schemas: Map[String, TableSchema]) extends Key
                   unprocessed -= 1; (items.take(1), items.drop(1))
                 } else (items, Vector.empty)
               now.foreach { i =>
-                store(table).update(id(ItemKey.of(schemas(table), i).toOption.get), i);
+                store(table).update(id(ItemKey.of(schemas(table), i).toOption.get), i.canonical);
                 mutations += 1
               }
               Right(BatchPutResult(later))
@@ -232,7 +238,7 @@ final class InMemoryKeyValueStore(schemas: Map[String, TableSchema]) extends Key
           .get(table)
           .map(_.values.toVector)
           .getOrElse(Vector.empty)
-          .filter(_.attributes.get(partition._1).contains(partition._2))
+          .filter(_.attributes.get(partition._1).contains(AttributeValue.canonical(partition._2)))
           .filter(i =>
             sortPrefix.forall(p => s.sortKey.flatMap(k => i.string(k.name)).exists(_.startsWith(p)))
           )

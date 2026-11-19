@@ -1,0 +1,5 @@
+ok - dry run: prints the execution input, the task definition and the command-sha256 a record quotes; no AWS call
+ok - P13B-B7: command = [<family>, <args>...] for loader and entity-resolution; command-sha256 covers the family
+ok - P13B-B7-FOLLOW-04: the entity-resolution dry run states the firewalled adjudication, the phase4-jsonl input of --run-id, exit 6 only for an absent export, the create-only output, and a call budget of min(100, --max-pairs) counted calls, up to 3 HTTP requests each at 2048 output tokens per request, input tokens on top (P13B-B7-FOLLOW-05); the loader dry run states none of it
+FAIL: loader, every argument at its lower bound, any order: expected exit 0, got 1: ::step:: check inputs
+::fail:: entity-resolution run-time floor: BatchMain's --max-seconds would be 1 s (given in --args-json; use --max-seconds 495 or more with --max-minutes 11 or more), below 495 s, one adjudication call's derived timeout of 435 s plus a 60 s reserve at the deployed settings (requestTimeoutMs 120000, maxRetries 2), so BatchMain would exit 2 (USAGE) only after the task started (P13B-B6-REPAIR-02)

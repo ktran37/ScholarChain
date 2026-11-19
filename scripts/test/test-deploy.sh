@@ -38,6 +38,7 @@ make_plan "${PLANS}/service.tfplan" "$SRC" "$SERVICE"
 make_plan "${PLANS}/no-repos.tfplan" "$SRC" "$SERVICE" no
 sha() { shasum -a 256 "$1" | cut -c1-64; }
 REPO_URL="111122223333.dkr.ecr.us-east-1.amazonaws.com/scholarchain-course/services"
+BATCH_URL="111122223333.dkr.ecr.us-east-1.amazonaws.com/scholarchain-course/batch"
 
 echo 0 >"${T}/record-count"
 # record <git-sha> <plan file> [allow-destructive] [allow-scale-down] [estimated] [max] [approval]:
@@ -63,7 +64,7 @@ out="${T}/dry.out"
 run_ok "dry run" "$out" bash scripts/deploy.sh --env course --plan-file "${PLANS}/infra.tfplan" --approval-record "$REC"
 has "$out" "approved source ${SRC}; HEAD $(head_of) differs from it only under docs/agent-runs/"
 has "$out" "DRY RUN: nothing built, pushed or applied"
-has "$out" "require <services repository>:${SRC} to exist in ECR (read-only); refuse otherwise"
+has "$out" "require <services repository>:${SRC} and <batch repository>:${SRC} to exist in ECR (read-only); refuse otherwise"
 has "$out" "FAKE FULL PLAN TEXT"
 no_aws_calls "dry run"
 no_apply "dry run"
@@ -96,7 +97,15 @@ reset_fake_logs
 run_refused "full plan, image not in ECR, no --push-image" "is not in ECR; nothing was applied (pass --push-image)" \
   bash scripts/deploy.sh --env course --plan-file "${PLANS}/service.tfplan" --approval-record "$REC" --report-dir "${T}/r0" --execute
 no_apply "image missing"
-ok "a full plan is never applied before its image exists"
+# P13B-B7: the batch image must exist too (the batch task definitions and the worker run it).
+printf '%s\n' "scholarchain-course/services:${SRC}" >"${FAKE_DIR}/ecr-tags"
+reset_fake_logs
+run_refused "full plan, only the services image in ECR, no --push-image" \
+  "batch image scholarchain-course/batch:${SRC} is not in ECR; nothing was applied (pass --push-image)" \
+  bash scripts/deploy.sh --env course --plan-file "${PLANS}/service.tfplan" --approval-record "$REC" --report-dir "${T}/r0b" --execute
+no_apply "batch image missing"
+: >"${FAKE_DIR}/ecr-tags"
+ok "a full plan is never applied before both of its images exist"
 
 HEAD_NOW="$(head_of)"
 TD="$(jq -r .services_task_definition_arn "${FAKE_DIR}/outputs.json")"
@@ -110,19 +119,26 @@ has "$out" "deployed revision ${SRC}"
 has "$out" "smoke test passed"
 jq -e --arg s "$SRC" --arg h "$HEAD_NOW" --arg td "$TD" --arg d "sha256:$(printf '%s' "$SRC" | shasum -a 256 | cut -c1-64)" '
   .planKind == "full" and .gitSha == $s and .headSha == $h and .taskDefinition == $td and .imageDigest == $d
+  and .batchImageDigest == $d
   and .region == "us-east-1" and (.planSha256 | test("^[0-9a-f]{64}$"))' "${T}/report/deployment.json" >/dev/null ||
   fail "deployment.json: $(cat "${T}/report/deployment.json")"
-ok "execute: applies the approved plan, verifies revision ${SRC:0:12}, runs the smoke test, records source, HEAD, plan sha256, Region and the ECR image digest of the tag"
+ok "execute: applies the approved plan, verifies revision ${SRC:0:12}, runs the smoke test, records source, HEAD, plan sha256, Region and the ECR digests of both images at the tag"
 push_line="$(line_of "docker push ${REPO_URL}:${SRC}")"
+batch_push_line="$(line_of "docker push ${BATCH_URL}:${SRC}")"
 apply_line="$(line_of "terraform apply ${PLANS}/service.tfplan")"
-if [[ -z "$push_line" || -z "$apply_line" ]] || ((push_line >= apply_line)); then
-  fail "the image was not pushed before the apply: $(cat "${FAKE_DIR}/events.log")"
+if [[ -z "$push_line" || -z "$batch_push_line" || -z "$apply_line" ]] || ((push_line >= apply_line || batch_push_line >= apply_line)); then
+  fail "the images were not pushed before the apply: $(cat "${FAKE_DIR}/events.log")"
 fi
-ok "deploy order: docker push of ${SRC:0:12} happens before terraform apply (item 29)"
+ok "deploy order: docker push of the services and batch images ${SRC:0:12} happens before terraform apply (item 29, P13B-B7)"
 grep -q -- "^build --platform linux/arm64 --label org.opencontainers.image.revision=${SRC} --label org.scholarchain.dirty=false -t scholarchain-services:${SRC} " "${FAKE_DIR}/docker.log" ||
   fail "docker build: $(cat "${FAKE_DIR}/docker.log")"
+grep -q -- "^build --platform linux/arm64 --label org.opencontainers.image.revision=${SRC} --label org.scholarchain.dirty=false -t scholarchain-batch:${SRC} " "${FAKE_DIR}/docker.log" ||
+  fail "docker build of the batch image: $(cat "${FAKE_DIR}/docker.log")"
 grep -qx -- "tag scholarchain-services:${SRC} ${REPO_URL}:${SRC}" "${FAKE_DIR}/docker.log" || fail "docker tag: $(cat "${FAKE_DIR}/docker.log")"
-ok "the image is built by package.sh, labelled and tagged with the approved source SHA (not HEAD), then tagged for ECR"
+grep -qx -- "tag scholarchain-batch:${SRC} ${BATCH_URL}:${SRC}" "${FAKE_DIR}/docker.log" || fail "docker tag of the batch image: $(cat "${FAKE_DIR}/docker.log")"
+grep -qxF -- "image inspect --format {{json .Config.Labels}} scholarchain-batch:${SRC}" "${FAKE_DIR}/docker.log" || fail "the batch image labels were not read"
+[[ "$(grep -c '^login ' "${FAKE_DIR}/docker.log")" == 1 ]] || fail "expected one registry login: $(cat "${FAKE_DIR}/docker.log")"
+ok "both images are built by package.sh, labelled and tagged with the approved source SHA (not HEAD), label-checked, then tagged for their ECR repositories (one login)"
 # Decision D4: one build path. deploy.sh ran scripts/package.sh --source-sha (one sbt call with
 # the three assemblies) and recorded its manifest.
 grep -qx -- '-batch -no-colors print hadoop/assembly print sparkAnalytics/assembly print services/assembly' "${FAKE_DIR}/sbt.log" ||
@@ -132,8 +148,8 @@ has "$out" "::step:: package (scripts/package.sh --source-sha ${SRC} --platform 
 PKG_M="${REPO}/target/package/${SRC}/manifest.json"
 jq -e --arg s "$SRC" --arg h "$HEAD_NOW" '.commitSha == $s and .headSha == $h and .dirty == false and .tag == $s' "$PKG_M" >/dev/null ||
   fail "package manifest: $(cat "$PKG_M")"
-jq -e --arg m "target/package/${SRC}/manifest.json" --arg id "$(jq -r .image.localImageId "$PKG_M")" \
-  '.packageManifest == $m and .localImageId == $id' "${T}/report/deployment.json" >/dev/null ||
+jq -e --arg m "target/package/${SRC}/manifest.json" --arg id "$(jq -r .image.localImageId "$PKG_M")" --arg bid "$(jq -r .batchImage.localImageId "$PKG_M")" \
+  '.packageManifest == $m and .localImageId == $id and .batchLocalImageId == $bid' "${T}/report/deployment.json" >/dev/null ||
   fail "deployment.json lacks the package: $(cat "${T}/report/deployment.json")"
 ok "D4: deploy.sh --push-image builds through scripts/package.sh (commit ${SRC:0:12}, HEAD ${HEAD_NOW:0:12}) and records the manifest and local image ID"
 show_line="$(tf_calls | grep -n "^show -no-color ${PLANS}/service.tfplan$" | head -n 1 | cut -d: -f1)"
@@ -152,9 +168,22 @@ reset_fake_logs
 out="${T}/exec2.out"
 run_ok "execute again" "$out" bash scripts/deploy.sh --env course --plan-file "${PLANS}/service.tfplan" --approval-record "$REC" \
   --push-image --skip-smoke --report-dir "${T}/report2" --execute
-has "$out" "already exists (immutable tag); not built or pushed again"
+has "$out" "both images already exist (immutable tags); not built or pushed again"
 [[ ! -s "${FAKE_DIR}/docker.log" ]] || fail "an existing tag was pushed again"
-ok "idempotent image step: an existing immutable tag is not rebuilt or pushed"
+ok "idempotent image step: existing immutable tags are not rebuilt or pushed"
+
+# P13B-B7: only the services image is in ECR (for example a tag pushed before the batch image
+# existed): --push-image pushes the batch image only; the services tag is not pushed again.
+printf '%s\n' "scholarchain-course/services:${SRC}" >"${FAKE_DIR}/ecr-tags"
+reset_fake_logs
+out="${T}/exec-batch-only.out"
+run_ok "execute, only the batch image missing" "$out" bash scripts/deploy.sh --env course --plan-file "${PLANS}/service.tfplan" --approval-record "$REC" \
+  --push-image --skip-smoke --report-dir "${T}/report-batch-only" --execute
+has "$out" "image scholarchain-course/services:${SRC} already exists (immutable tag); not pushed again"
+grep -qx -- "push ${BATCH_URL}:${SRC}" "${FAKE_DIR}/docker.log" || fail "the batch image was not pushed: $(cat "${FAKE_DIR}/docker.log")"
+if grep -q "^push ${REPO_URL}:" "${FAKE_DIR}/docker.log"; then fail "the existing services tag was pushed again"; fi
+grep -qx -- "scholarchain-course/batch:${SRC}" "${FAKE_DIR}/ecr-tags" || fail "ecr-tags: $(cat "${FAKE_DIR}/ecr-tags")"
+ok "P13B-B7: with the services tag present, --push-image pushes only the missing batch image, then applies"
 reset_fake_logs
 run_ok "execute without --push-image, image present" "${T}/exec3.out" bash scripts/deploy.sh --env course --plan-file "${PLANS}/service.tfplan" \
   --approval-record "$REC" --skip-smoke --report-dir "${T}/report3" --execute
@@ -202,6 +231,7 @@ run_ok "execute with --deployer-profile and --push-image" "$out" env PATH="${T}/
   --approval-record "$REC" --deployer-profile scholarchain-deployer --push-image --skip-smoke --report-dir "${T}/report5" --execute
 for want in "--foreground -k 30 120 aws --profile scholarchain-deployer ecr get-login-password" \
   "-k 30 120 docker login --username AWS --password-stdin ${REPO_URL%%/*}" "-k 30 1800 docker push ${REPO_URL}:${SRC}" \
+  "-k 30 1800 docker push ${BATCH_URL}:${SRC}" \
   "-k 30 3600 sbt -batch -no-colors print hadoop/assembly print sparkAnalytics/assembly print services/assembly" \
   "-k 30 60 docker info --format {{.ServerVersion}}"; do
   grep -qxF -- "$want" "${FAKE_DIR}/timeout.log" || fail "not bounded as '${want}': $(cat "${FAKE_DIR}/timeout.log")"
@@ -232,7 +262,7 @@ PKG_ID="$(jq -r .image.localImageId "$PKG_M")"
 DP=(bash scripts/deploy.sh --env course --plan-file "${PLANS}/service.tfplan" --approval-record "$REC_PKG" --push-image --skip-smoke)
 reset_fake_logs
 run_ok "dry run with --package-manifest" "${T}/dry-pkg.out" "${DP[@]}" --package-manifest "$PKG_M"
-has "${T}/dry-pkg.out" "push scholarchain-services:${SRC} (package target/package/${SRC}/manifest.json) as <services repository>:${SRC}"
+has "${T}/dry-pkg.out" "push scholarchain-services:${SRC} and scholarchain-batch:${SRC} (package target/package/${SRC}/manifest.json) as <services repository>:${SRC} and <batch repository>:${SRC}"
 no_aws_calls "dry run with --package-manifest"
 : >"${FAKE_DIR}/ecr-tags"
 reset_fake_logs
@@ -241,7 +271,9 @@ run_ok "execute with --package-manifest" "$out" "${DP[@]}" --package-manifest "$
 [[ ! -s "${FAKE_DIR}/sbt.log" ]] || fail "--package-manifest rebuilt the jars: $(cat "${FAKE_DIR}/sbt.log")"
 if grep -q '^build ' "${FAKE_DIR}/docker.log"; then fail "--package-manifest rebuilt the image"; fi
 grep -qx -- "push ${REPO_URL}:${SRC}" "${FAKE_DIR}/docker.log" || fail "no push: $(cat "${FAKE_DIR}/docker.log")"
-jq -e --arg id "$PKG_ID" '.localImageId == $id' "${T}/report-pkg/deployment.json" >/dev/null || fail "deployment.json localImageId"
+grep -qx -- "push ${BATCH_URL}:${SRC}" "${FAKE_DIR}/docker.log" || fail "no batch push: $(cat "${FAKE_DIR}/docker.log")"
+jq -e --arg id "$PKG_ID" --arg bid "$(jq -r .batchImage.localImageId "$PKG_M")" '.localImageId == $id and .batchLocalImageId == $bid' \
+  "${T}/report-pkg/deployment.json" >/dev/null || fail "deployment.json localImageId"
 has "$out" "image labels: org.scholarchain.dirty=false, org.opencontainers.image.revision=${SRC}"
 grep -qxF -- "image inspect --format {{json .Config.Labels}} scholarchain-services:${SRC}" "${FAKE_DIR}/docker.log" ||
   fail "the image labels were not read: $(cat "${FAKE_DIR}/docker.log")"
@@ -271,6 +303,20 @@ run_refused "a manifest that says dirty: true" "the package manifest says dirty:
 run_refused "a package of another commit" "is not of the approved source ${SRC}" \
   "${DP[@]}" --package-manifest "$(variant o '.commitSha = "0123456789abcdef0123456789abcdef01234567" | .tag = .commitSha | .image.tag = .commitSha')"
 run_refused "a package for another platform" "is not the plan's linux/arm64" "${DP[@]}" --package-manifest "$(variant p '.image.platform = "linux/amd64"')"
+# P13B-B7: the batch image in the manifest.
+run_refused "a version 1 manifest (no batch image)" "the package manifest is version '1', not 2" \
+  "${DP[@]}" --package-manifest "$(variant v1 '.manifestVersion = 1 | del(.batchImage)')"
+run_refused "a manifest without the batch image" "the package manifest lacks the services image or the batch image" "${DP[@]}" --package-manifest "$(variant nb 'del(.batchImage)')"
+run_refused "a batch image for another platform" "the package batch image platform 'linux/amd64' is not the plan's linux/arm64" \
+  "${DP[@]}" --package-manifest "$(variant bp '.batchImage.platform = "linux/amd64"')"
+run_refused "a -dirty batch image tag" "is a -dirty build (package.sh --allow-dirty)" \
+  "${DP[@]}" --package-manifest "$(variant bd ".batchImage.tag = \"${SRC}-dirty\"")"
+run_refused "a batch image of another commit" "is not of the approved source ${SRC}" \
+  "${DP[@]}" --package-manifest "$(variant bo '.batchImage.tag = "0123456789abcdef0123456789abcdef01234567"')"
+run_refused "the services image named as the batch image" "unexpected package batch image reference 'scholarchain-services:${SRC}'" \
+  "${DP[@]}" --package-manifest "$(variant bs '.batchImage.reference = .image.reference')"
+run_refused "one image ID for both images" "the package's services and batch images have the same image ID" \
+  "${DP[@]}" --package-manifest "$(variant bi '.batchImage.localImageId = .image.localImageId')"
 TAMPERED="$(variant j '.')"
 echo "tampered" >>"$(dirname "$TAMPERED")/$(jq -r '.jars[2].path' "$TAMPERED")"
 run_refused "a packaged jar that differs from the manifest" "differs from the manifest's sha256" "${DP[@]}" --package-manifest "$TAMPERED"
@@ -283,7 +329,23 @@ run_refused "local image differs from the manifest" "not the manifest's ${PKG_ID
 if grep -q '^push ' "${FAKE_DIR}/docker.log" 2>/dev/null; then fail "pushed a refused package"; fi
 no_apply "refused packages"
 printf 'scholarchain-services:%s\t%s\n' "$SRC" "$PKG_ID" >>"${FAKE_DIR}/docker-images"
-ok "D4: deploy.sh refuses a -dirty build, dirty: true, another commit or platform, a tampered jar, a manifest outside target/package/ and a changed local image; nothing is pushed or applied"
+# P13B-B7: the same checks for the batch image, all before anything is pushed.
+BATCH_PKG_ID="$(jq -r .batchImage.localImageId "$PKG_M")"
+printf 'scholarchain-batch:%s\tsha256:%s\n' "$SRC" "$(printf other-batch | shasum -a 256 | cut -c1-64)" >>"${FAKE_DIR}/docker-images"
+reset_fake_logs
+run_refused "local batch image differs from the manifest" "the local image scholarchain-batch:${SRC} is sha256:" "${DP[@]}" --package-manifest "$PKG_M" --report-dir "${T}/r-bimg" --execute
+has "${T}/refused.out" "not the manifest's ${BATCH_PKG_ID}"
+if grep -q '^push ' "${FAKE_DIR}/docker.log" 2>/dev/null; then fail "pushed although the batch image was refused"; fi
+printf 'scholarchain-batch:%s\t%s\n' "$SRC" "$BATCH_PKG_ID" >>"${FAKE_DIR}/docker-images"
+BATCH_LABELS="$(awk -F '\t' -v i="$BATCH_PKG_ID" '$1 == i { print $2; exit }' "${FAKE_DIR}/docker-labels")"
+printf '%s\t%s\n' "$BATCH_PKG_ID" "{\"org.scholarchain.dirty\":\"true\",\"org.opencontainers.image.revision\":\"${SRC}\"}" >>"${FAKE_DIR}/docker-labels"
+reset_fake_logs
+run_refused "batch image labelled dirty" "the local image scholarchain-batch:${SRC} has the label org.scholarchain.dirty='true', not false" \
+  "${DP[@]}" --package-manifest "$PKG_M" --report-dir "${T}/r-blab" --execute
+if grep -q '^push ' "${FAKE_DIR}/docker.log" 2>/dev/null; then fail "pushed the services image although the batch image labels were refused"; fi
+printf '%s\t%s\n' "$BATCH_PKG_ID" "$BATCH_LABELS" >>"${FAKE_DIR}/docker-labels"
+no_apply "refused packages"
+ok "D4: deploy.sh refuses a -dirty build, dirty: true, another commit or platform, a tampered jar, a manifest outside target/package/, a manifest without the batch image (or of version 1), and a changed or dirty-labelled local services or batch image; nothing is pushed or applied"
 
 # P13-R1-11: the image's own labels tie it to the source. (a) The -dirty build's image (labels
 # dirty=true, revision = the HEAD it was built at), retagged scholarchain-services:<git-sha>, with a

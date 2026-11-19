@@ -3,7 +3,8 @@
 # credential. Every call is appended to $FAKE_DIR/aws.log; answers come from files in $FAKE_DIR
 # (each optional):
 #   caller-arn            sts get-caller-identity --query Arn (default: an assumed ScholarChainReadOnly role)
-#   ecr-tags              one image tag per line that "exists" in ECR (docker push adds to it)
+#   ecr-tags              one image per line that "exists" in ECR: "<tag>" (in every repository) or
+#                         "<repository name>:<tag>" (in that repository only; docker push adds these)
 #   live-task-definition  ecs describe-services ... services[0].taskDefinition
 #   live-image            ecs describe-task-definition ... image
 #   running-tasks-<fam>   ecs list-tasks --family <fam> (task ARNs)
@@ -35,6 +36,8 @@
 #                         The value is printed on stdout only, as the real CLI does; it is never
 #                         in the argv that this fake logs.
 # $FAKE_AWS_FAIL="<service> <operation>" makes that call fail (exit 255, like a denied call).
+# $FAKE_ECR_DENY_REPO=<repository name> makes ecr describe-images in that repository only fail with
+# AccessDeniedException (exit 254), not ImageNotFoundException.
 # Unknown calls exit 99.
 # A leading global `--profile <name>` (the deployment-role profile, P12-R2-01) is logged with the
 # call and then removed, as the real CLI accepts it anywhere.
@@ -71,7 +74,12 @@ case "${1:-} ${2:-}" in
   "ecr describe-images")
     tag="$(arg --image-ids "$@")"
     tag="${tag#imageTag=}"
-    grep -qxF "$tag" "${FAKE_DIR}/ecr-tags" 2>/dev/null || {
+    repo="$(arg --repository-name "$@")"
+    if [[ -n "${FAKE_ECR_DENY_REPO:-}" && "$repo" == "$FAKE_ECR_DENY_REPO" ]]; then # a denied lookup in one repository
+      echo "An error occurred (AccessDeniedException) when calling the DescribeImages operation (fake)" >&2
+      exit 254
+    fi
+    { grep -qxF "$tag" "${FAKE_DIR}/ecr-tags" || grep -qxF "${repo}:${tag}" "${FAKE_DIR}/ecr-tags"; } 2>/dev/null || {
       echo "An error occurred (ImageNotFoundException) (fake)" >&2
       exit 254
     }

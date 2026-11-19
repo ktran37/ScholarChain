@@ -1,0 +1,13 @@
+ok - dry run: prints the execution input, the task definition and the command-sha256 a record quotes; no AWS call
+ok - P13B-B7: command = [<family>, <args>...] for loader and entity-resolution; command-sha256 covers the family
+FAIL: expected 'entity-resolution (P13B-B6-ER-01): firewalled adjudication, HELD_OUT gold pairs are skipped and never sent to a model; --run-id is the Hadoop run whose curated/hadoop/<snapshot>/<run-id>/phase4-jsonl/ export is read, and if that export is absent BatchMain exits 6 (REFUSED) with nothing written and no model call; output is create-only under curated/entity-resolution/<snapshot>/<erRunId>/, manifest.json last' in dry-entity-resolution.out: ::step:: check inputs
+::ok:: family entity-resolution; task definition scholarchain-course-entity-resolution:3; bound 30 min (server-side, at most 120 min)
+batch-task execution:
+  state machine    : scholarchain-course-batch-task
+  task definition  : scholarchain-course-entity-resolution:3 (image, roles, CPU, memory and network from Terraform; not overridden)
+  command          : ["entity-resolution","--snapshot","s:2.x_y-z","--run-id","run-abcdef0123456789abcdef0123456789","--max-seconds","1680"] (BatchMain family entity-resolution, then its arguments)
+  input            : {"family":"entity-resolution","taskDefinition":"arn:aws:ecs:us-east-1:111122223333:task-definition/scholarchain-course-entity-resolution:3","command":["entity-resolution","--snapshot","s:2.x_y-z","--run-id","run-abcdef0123456789abcdef0123456789","--max-seconds","1680"],"maxSeconds":1800}
+  BatchMain bound  : --max-seconds 1680 s (given; at most maxSeconds 1800 - 120 s stop margin)
+  record lines     : task-definition: scholarchain-course-entity-resolution:3
+                     command-sha256: 52274ca2c09b6eda649127cfc76ae6e2f85c74b2784c805df2edc2d3a6e497a8
+DRY RUN: nothing was started (no AWS call). Pass --approval-record and --execute to run it.

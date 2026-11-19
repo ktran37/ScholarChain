@@ -288,11 +288,51 @@ object ResponseCheck {
     }
 }
 
-/** Runs the provider inside the bounds. One instance per run: it holds the call counter. */
+/** A pair-level refusal applied BEFORE a prompt is rendered, the cache is read or the provider is
+  * called (P13B-ER1). The production implementation is `AdjudicationFirewall` of the review package
+  * (the held-out firewall of the frozen `/7` split, professor condition 3).
+  */
+trait AdjudicationGate {
+
+  /** True when the pair of these two endpoint IDs (either orientation) must never be adjudicated on
+    * this path.
+    */
+  def refuses(task: ResolutionTask, leftId: String, rightId: String): Boolean
+
+  /** A stable descriptor of the gate (code version and artifact sha256), recorded in the run. */
+  def descriptor: String
+}
+
+object BoundedAdjudicator {
+
+  /** The skip code of a pair the gate refuses; the pair stays UNRESOLVED. */
+  val HeldOutFirewallCode = "HELD_OUT_FIREWALL"
+
+  /** A bounded adjudicator behind `gate` (P13B-ER1): every pair the gate refuses is `Skipped` with
+    * [[HeldOutFirewallCode]] before any prompt, cache read or provider call.
+    */
+  def firewalled(
+      cfg: AdjudicationConfig,
+      provider: Adjudicator,
+      cache: AdjudicationCache,
+      gate: AdjudicationGate
+  ): BoundedAdjudicator =
+    new BoundedAdjudicator(cfg, provider, cache, Option(gate))
+}
+
+/** Runs the provider inside the bounds. One instance per run: it holds the call counter.
+  *
+  * `gate` (P13B-ER1): when present, a pair it refuses (or a gate that throws) is `Skipped` with
+  * `HELD_OUT_FIREWALL` right after the `enabled` check: no prompt is rendered, the cache is not
+  * read and the provider is not called, so no verdict on such a pair exists or is reused. The
+  * gate's descriptor is part of [[describe]], so it reaches the run's configuration digest, run ID
+  * and manifest. Without a gate the behaviour and every output byte are unchanged.
+  */
 final class BoundedAdjudicator(
     cfg: AdjudicationConfig,
     provider: Adjudicator,
-    cache: AdjudicationCache
+    cache: AdjudicationCache,
+    gate: Option[AdjudicationGate] = None
 ) {
   private var calls = 0
   private val counters = mutable.TreeMap.empty[String, Long]
@@ -305,8 +345,15 @@ final class BoundedAdjudicator(
   })
 
   def config: AdjudicationConfig = cfg
-  def describe: String = provider.describe
+  def describe: String =
+    provider.describe + gate.fold("")(g => "+firewall=" + Try(g.descriptor).getOrElse("unknown"))
+
+  /** True when this adjudicator runs behind an [[AdjudicationGate]]. */
+  def firewalled: Boolean = gate.isDefined
   def callCount: Int = calls
+
+  private def gated(c: AdjudicationCandidate): Boolean =
+    gate.exists(g => Try(g.refuses(c.task, c.leftId, c.rightId)).getOrElse(true))
   def counts: Map[String, Long] = counters.toMap
 
   private def bump(k: String): Unit = counters.update(k, counters.getOrElse(k, 0L) + 1)
@@ -314,6 +361,7 @@ final class BoundedAdjudicator(
   def adjudicate(c: AdjudicationCandidate, idc: IdComparison): AdjudicationOutcome = {
     val out =
       if (!cfg.enabled) AdjudicationOutcome.Skipped("LLM_DISABLED")
+      else if (gated(c)) AdjudicationOutcome.Skipped(BoundedAdjudicator.HeldOutFirewallCode)
       else if (idc.verdict == IdVerdict.CONFLICT)
         AdjudicationOutcome.Skipped("AUTHORITATIVE_CONFLICT")
       else {
@@ -423,6 +471,15 @@ object Doubles {
       )
     )
 
+  /** The only names [[byName]] accepts (P13B-ER1-REPAIR-01, review round 9 finding R9-03): `none`
+    * and the two local test doubles. Every other name, including every real provider name, is
+    * refused; `ResolveCliDoublesOnlySpec` pins this.
+    */
+  val Names: Vector[String] = Vector("none", "double:abstain", "double:threshold")
+
+  /** The `ResolveCli --adjudicator` names: test doubles only (see [[Names]]). A real provider is
+    * never built here; it reaches the resolver only through `BoundedAdjudicator.firewalled`.
+    */
   def byName(name: String): Either[String, Option[Adjudicator]] = name match {
     case "none"                         => Right(None)
     case "double:abstain"               => Right(Some(new AbstainDouble))

@@ -5,7 +5,7 @@
 # scaling alarm; DLQ not empty). The API latency
 # alarm is api-latency-p95 (ALB TargetResponseTime; item 20). NO custom metrics: every widget uses
 # AWS-vended metrics (ALB, CloudFront, ECS service, Neptune, DynamoDB, EMR, Step Functions; free
-# basic metrics) or a CloudWatch Logs Insights query over the services log group (paid per GB
+# basic metrics) or a CloudWatch Logs Insights query over task log groups (paid per GB
 # scanned when a dashboard is viewed, nothing at rest). Metric filters are not used because each
 # one is a custom metric (about $0.30/month).
 #
@@ -21,10 +21,14 @@
 #   scaling evidence (item 24) task counts = AWS/ECS LiveTaskCount (free, vended) for both services
 #                              plus ALB HealthyHostCount; ECS task, service and deployment events
 #                              with timestamps (EventBridge to a log group)
-#   S3 Vectors client, LLM     Logs Insights widgets. The services log has no vector-client or LLM
-#   usage                      usage events yet (only `http_request`), so these widgets stay empty
-#                              until the services log them (service-engineer / rag-engineer
-#                              follow-up); the query-route latency widget covers the calls they make.
+#   S3 Vectors client, LLM     Logs Insights widgets. Model usage (P13B-R5-07): rag `model_call`
+#   usage                      records (model-call-log-v2, one per provider HTTP request, written by
+#                              P13B-B6 to each task's log) by provider, modelId and outcome, over
+#                              the log groups of every task that can call a model
+#                              (model_call_log_groups). Vector calls (P13B-B7-FOLLOW-02): the
+#                              services `vector_call` records (vector-call-log-v1, P13B-B6) by
+#                              index, operation and outcome, over every log group that writes them
+#                              (vector_call_log_groups: API service, loader, embedding worker).
 
 terraform {
   required_providers {
@@ -50,6 +54,28 @@ variable "log_retention_days" { type = number }
 variable "embedding_queue_name" { type = string }
 variable "embedding_dlq_name" { type = string }
 variable "worker_service_name" { type = string }
+# P13B-R5-07: the log groups of every task that can make model calls and so log rag model_call
+# events (model-call-log-v2, one record per provider HTTP request): the API service, the loader,
+# the embedding and entity-resolution one-off tasks, and the embedding worker. The model-usage
+# widget queries all of them; it must include the services log group.
+variable "model_call_log_groups" {
+  type = list(string)
+  validation {
+    condition     = contains(var.model_call_log_groups, var.services_log_group) && length(var.model_call_log_groups) == length(distinct(var.model_call_log_groups)) && alltrue([for g in var.model_call_log_groups : can(regex("^/[A-Za-z0-9_./#-]+$", g))])
+    error_message = "model_call_log_groups must be distinct log group names (each starting with /) and include services_log_group."
+  }
+}
+# P13B-B7-FOLLOW-02: the log groups of every task that logs services `vector_call` events
+# (vector-call-log-v1, P13B-B6 LoggedVectorIndex: index, operation, count, resultCount, latencyMs,
+# outcome): the API service, the loader and the embedding worker. The vector-call widget
+# queries all of them; it must include the services log group.
+variable "vector_call_log_groups" {
+  type = list(string)
+  validation {
+    condition     = contains(var.vector_call_log_groups, var.services_log_group) && length(var.vector_call_log_groups) == length(distinct(var.vector_call_log_groups)) && alltrue([for g in var.vector_call_log_groups : can(regex("^/[A-Za-z0-9_./#-]+$", g))])
+    error_message = "vector_call_log_groups must be distinct log group names (each starting with /) and include services_log_group."
+  }
+}
 variable "ecs_services_arn_prefix" {
   description = "arn:...:service/<cluster>: the prefix of this cluster's service ARNs (deployment events)."
   type        = string
@@ -117,6 +143,11 @@ locals {
   nep = ["DBClusterIdentifier", var.neptune_cluster_id]
   sfn = ["StateMachineArn", var.state_machine_arn]
   lg  = "SOURCE '${var.services_log_group}'"
+  # Several log groups: "SOURCE 'a' | SOURCE 'b' | <query>" (CloudWatch dashboard body structure,
+  # log widget `query`:
+  # https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-Dashboard-Body-Structure.html).
+  model_lg  = join(" | ", [for g in sort(var.model_call_log_groups) : "SOURCE '${g}'"])
+  vector_lg = join(" | ", [for g in sort(var.vector_call_log_groups) : "SOURCE '${g}'"])
 
   runtime_widgets = [
     {
@@ -174,15 +205,21 @@ locals {
     {
       type = "log", x = 0, y = 18, width = 12, height = 6
       properties = {
-        title = "LLM usage (tokens; empty until the services log model usage)", region = local.r, view = "table"
-        query = "${local.lg} | filter ispresent(inputTokens) or ispresent(outputTokens) | stats sum(inputTokens) as inputTokens, sum(outputTokens) as outputTokens, count(*) as calls by bin(1h)"
+        # P13B-R5-07: model_call records only (one per provider HTTP request, so failed attempts
+        # count as requests, by outcome), split by provider and model so Voyage tokens and Haiku
+        # tokens are never summed together. inputTokens excludes cache tokens (model-call-log-v2).
+        title = "Model calls (model_call events; tokens, estimated cost, requests by provider, model, outcome)", region = local.r, view = "table"
+        query = "${local.model_lg} | filter event = 'model_call' | stats sum(inputTokens) as inputTokens, sum(outputTokens) as outputTokens, sum(estimatedCostUsd) as estimatedCostUsd, count(*) as requests by provider, modelId, outcome"
       }
     },
     {
       type = "log", x = 12, y = 18, width = 12, height = 6
       properties = {
-        title = "S3 Vectors client (empty until the services log vector calls)", region = local.r, view = "table"
-        query = "${local.lg} | filter event like /vector/ | stats count(*) as calls, avg(latencyMs) as avgMs by event, status"
+        # P13B-B7-FOLLOW-02: vector_call records only (one per S3 Vectors call; P13B-B6), over the
+        # API service, loader and worker log groups, by logical index, operation and outcome.
+        # resultCount is the number of vectors returned; no vector, key or metadata is logged.
+        title = "S3 Vectors calls (vector_call events; calls, results, latency by index, operation, outcome)", region = local.r, view = "table"
+        query = "${local.vector_lg} | filter event = 'vector_call' | stats count(*) as calls, sum(resultCount) as results, avg(latencyMs) as avgMs, pct(latencyMs, 95) as p95Ms by index, operation, outcome"
       }
     },
   ]
@@ -358,6 +395,10 @@ resource "aws_cloudwatch_metric_alarm" "this" {
 }
 
 output "ecs_events_log_group_arn" { value = aws_cloudwatch_log_group.ecs_events.arn }
+# P13B-R5-07: the log groups the model-usage widget queries (sorted), for the root offline test.
+output "model_call_log_groups" { value = sort(var.model_call_log_groups) }
+# P13B-B7-FOLLOW-02: the log groups the vector-call widget queries (sorted).
+output "vector_call_log_groups" { value = sort(var.vector_call_log_groups) }
 output "ecs_events_log_group_name" { value = aws_cloudwatch_log_group.ecs_events.name }
 
 output "dashboard_names" {

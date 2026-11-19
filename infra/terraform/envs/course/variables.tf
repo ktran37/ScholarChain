@@ -152,9 +152,9 @@ variable "api_max_tasks" {
 }
 
 variable "max_workers" {
-  description = "Embedding-worker autoscaling maximum (item 29: default 2). The worker scales 0 -> 1 -> max_workers and back to 0."
+  description = "Embedding-worker autoscaling maximum. GATE DECISION P13B-R6-01 (orchestrator proposal; the human confirms at the Part B gate): default 1, so ONE worker task runs at concurrency 1, the contract the worker's non-atomic look-up-then-write relies on (review P13B-R5-09; rag EmbeddingWorker, prompts/models/models-v3.md). Item 29 had 2 (course.tfvars no longer sets it). Revert: put max_workers = 2 (or 3) in course.tfvars, only after the human accepts two concurrent writers per key or the worker's write becomes atomic. The worker scales 0 -> 1 (-> max_workers at the backlog threshold) and back to 0."
   type        = number
-  default     = 2
+  default     = 1
   validation {
     condition     = var.max_workers == floor(var.max_workers) && var.max_workers >= 1 && var.max_workers <= 3
     error_message = "max_workers must be a whole number 1..3."
@@ -210,9 +210,16 @@ variable "embedding_worker_image" {
 }
 
 variable "embedding_worker_command" {
-  description = "Worker container command (empty: the image's default). Set when the worker program exists."
+  description = "Worker container command for the batch image's BatchMain dispatcher. null (default): the bounded course command of main.tf local.embedding_worker_command (P13B-B7-FOLLOW-02). Otherwise [\"embedding\", <args>...] with BatchMain's required --max-receives and --max-messages (P13B-B6); an empty list is refused, because BatchMain exits 2 without arguments and the scaled worker would crash-loop (P13B-R3-04 c)."
   type        = list(string)
-  default     = []
+  default     = null
+  validation {
+    condition = var.embedding_worker_command == null ? true : try(
+      var.embedding_worker_command[0] == "embedding" && contains(var.embedding_worker_command, "--max-receives") && contains(var.embedding_worker_command, "--max-messages"),
+      false
+    )
+    error_message = "embedding_worker_command must be null (the course default) or start with the BatchMain family \"embedding\" and give --max-receives and --max-messages (P13B-B6; an empty command crash-loops, P13B-R3-04 c)."
+  }
 }
 
 variable "embedding_worker_cpu" {
@@ -368,6 +375,18 @@ variable "app_config" {
   validation {
     condition     = length([for k in keys(var.app_config) : k if startswith(k, "operations.") || k == "retrieval.contextTokenBudget"]) == 0
     error_message = "operations.* and retrieval.contextTokenBudget come from their Terraform variables (item 30), not app_config."
+  }
+  # P13B-R2-01: Secrets Manager key IDs, the model provider switches and the queue URLs are set per
+  # task by Terraform (modules/runtime, modules/embedding-worker); a deployment never sets an
+  # endpoint override (awsEndpoints.*), a model base URL (*.baseUrl) or a localhost URL.
+  validation {
+    condition = length([for k in keys(var.app_config) : k
+    if startswith(k, "secrets.") || startswith(k, "queues.") || startswith(k, "awsEndpoints.") || endswith(k, ".baseUrl") || contains(["models.llmProvider", "models.embeddingProvider"], k)]) == 0
+    error_message = "app_config must not set secrets.*, queues.*, awsEndpoints.*, any *.baseUrl, models.llmProvider or models.embeddingProvider (P13B-R2-01: per task, or never in a deployment)."
+  }
+  validation {
+    condition     = length([for v in values(var.app_config) : v if can(regex("(?i)^[a-z][a-z0-9+.-]*://(localhost|127\\.0\\.0\\.1)([:/]|$)", v))]) == 0
+    error_message = "app_config must not hold a localhost URL (P13B-R2-01 item 7)."
   }
 }
 

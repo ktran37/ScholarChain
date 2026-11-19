@@ -1,0 +1,48 @@
+tests/deployment_env.tftest.hcl... in progress
+  run "deployed_task_environments"... pass
+tests/deployment_env.tftest.hcl... tearing down
+tests/deployment_env.tftest.hcl... pass
+tests/image_tag_change.tftest.hcl... in progress
+  run "deploy_revision_a"... pass
+  run "no_drift_plan_at_revision_a"... pass
+  run "rollback_plan_to_revision_b"... pass
+tests/image_tag_change.tftest.hcl... tearing down
+tests/image_tag_change.tftest.hcl... pass
+tests/offline.tftest.hcl... in progress
+  run "defaults"... pass
+  run "secret_id_in_app_config_refused"... pass
+  run "provider_switch_in_app_config_refused"... pass
+  run "endpoint_override_in_app_config_refused"... pass
+  run "base_url_in_app_config_refused"... pass
+  run "localhost_queue_in_app_config_refused"... pass
+  run "worker_command_of_another_family_refused"... pass
+  run "worker_command_default"... pass
+  run "worker_command_follows_the_queue_visibility_timeout"... pass
+  run "worker_command_empty_refused"... pass
+  run "worker_command_without_bounds_refused"... fail
+
+Error: Missing expected failure
+
+  on tests/offline.tftest.hcl line 198, in run "worker_command_without_bounds_refused":
+ 198:   expect_failures = [var.embedding_worker_command]
+
+The checkable object, var.embedding_worker_command, was expected to report an
+error but did not.
+  run "max_workers_one"... skip
+  run "operations_limits_follow_variables"... skip
+  run "api_min_tasks_zero_refused"... skip
+  run "api_min_above_max_refused"... skip
+  run "api_max_tasks_four_refused"... skip
+  run "max_workers_four_refused"... skip
+  run "max_workers_zero_refused"... skip
+  run "operations_key_in_app_config_refused"... skip
+  run "moving_worker_image_tag_refused"... skip
+  run "deadline_above_cloudfront_timeout_refused"... skip
+  run "slow_scale_in_cooldown_refused"... skip
+  run "scale_in_window_below_start_cooldown_refused"... skip
+  run "longer_start_cooldown_needs_a_longer_scale_in_window"... skip
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... fail
+
+Failure! 14 passed, 1 failed, 13 skipped.
+FAIL: terraform test in envs/course

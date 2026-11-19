@@ -32,7 +32,19 @@ four LOW findings, R5-1 (a human decision) and R5-2 to R5-4 (record only) ([rev5
   repair-03 run ([vr03], 3,808 tests), the repair-02 run ([vr02], 3,795 tests) with its two failed runs, and the
   earlier runs are history.
 - **Not live.** The tree has no live AWS, no Secrets Manager client, no container smoke test and no load test
-  ([r03] BLOCKED-ON EVIDENCE; section 18).
+  ([r03] BLOCKED-ON EVIDENCE; section 18). (Update, Phase 13b Part B, P13B-B10-DOCS: a real Secrets Manager token
+  source and a deployed composition over live AWS and model clients now exist, tested offline only; nothing has been
+  called live yet. See section 21.)
+- **Phase 13b Part B: deployed mode (P13B-B10-DOCS, 2026-11-18; uncommitted working tree).** service-engineer's
+  P13B-B6, -B6-REPAIR-01 and -B6-ER-01 add the deployed composition: the real `SecretsManagerTokenSource`, a
+  synchronous query that is handed off with 202 when it is not answered by the synchronous deadline, a deployed job
+  deadline derived from the model budget, the replay answers after a hand-off, and deployed `/readyz` checks
+  ([p13b6]; [p13b6r1]). Section 21 describes them, with the token rotation procedure (review P13B-R7-06). **Nothing
+  has been called live yet:** Part B is tested offline only, against local stubs on 127.0.0.1, at $0; the first
+  live calls are Phase 14 ([p13bstatus] "Cost rule for Part B"; [p13b6] RISKS). Local mode is unchanged (section
+  21.1). Sections 1 to 20 still describe the Phase 10 and Phase 11 local service. Written by `documentation-engineer`
+  under work order P13B-B10-DOCS (prose only, no sbt). No gate claim; the human decides the hand-off contract and the
+  rotation procedure at the Part B gate ([p13bv7] MANUAL ACTION REQUIRED).
 - **Phase 11 repair 03 (P11-REPAIR-03-DOC).** Code review round 1 of Phase 11 found P11-R1-08 (model failures
   were a cached 200 abstention; model calls were unguarded), P11-R1-09 (`/readyz` 503 while only the optional
   semantic breaker refused) and P11-R1-10 (out-of-range operations values were clamped silently) ([p11rev1]
@@ -96,6 +108,7 @@ four LOW findings, R5-1 (a human decision) and R5-2 to R5-4 (record only) ([rev5
 18. Known limits and deferred items
 19. Differences between the reports and the code
 20. Read-only checks replayed by `documentation-engineer`
+21. Deployed mode (Phase 13b Part B)
 
 ## 1. Scope and human decisions
 
@@ -1190,7 +1203,9 @@ for the human (section 18; [rev3] R3-7).
 
 - no "metadata filters" and no "indexes queried": rag's audit has no field for them;
 - `cacheHits` is always 0;
-- the score weights are fixed descriptive strings, not computed values.
+- the score weights are fixed descriptive strings, not computed values;
+- no semantic gap note: a degraded semantic retrieval shows in the answer summary ("No semantic context: ..."),
+  not here, where `retrievalModes=graph` looks the same as no semantic hits (section 21.9; Phase 13b Part B).
 
 ## 11. Graph exploration
 
@@ -3599,6 +3614,233 @@ B=$(awk '/^## 20\./{s=1} s&&/^```sh$/{f=1;next} f&&/^```$/{exit} f' docs/rest-ap
 diff <(printf '%s\n' "$B" | bash 2>&1) <(printf '%s\n' "$B" | sed -n 's/^# //p') && echo REPLAY-MATCH
 # REPLAY-MATCH
 ```
+
+**Phase 13b note (P13B-B10-DOCS, 2026-11-18).** The section 20 block was not replayed in this pass, and at least
+one of its expected lines no longer holds: check M expects `214-  .dependsOn(core, rag)`, but the services edge is
+now `.dependsOn(core, rag, storage, entityResolution)` at `build.sbt` line 238 (P13B-B2, decision 11; check 21.8).
+That edge differs from the `CLAUDE.md` text `services -> core, rag`; the `CLAUDE.md` text awaits a ratified
+amendment (Part B gate item G1; [p13bv10] "Earlier findings still open", R1-01). Expect REPLAY-MATCH to fail until
+the block is re-pointed.
+
+**Check M is SUPERSEDED (P13B-B10-DOCS-02, 2026-11-18).** Its title ("build edge of services unchanged; no storage
+implementation import in services") and its three expected lines (`214-  .dependsOn(core, rag)`, `2`, `0`) describe
+the Phase 10 and Phase 11 trees. Part B changed the services edge on purpose (P13B-B2, decision 11), so check M no
+longer describes the build; do not use it. The current module graph is the `.dependsOn(...)` lines of `build.sbt`,
+replayed below. The block above was not edited and was not replayed in this pass: it uses pipes and subshells
+(`|`, `$(...)`, `<(...)`), which this pass's host rules forbid, so it cannot be replayed under them, and
+REPLAY-MATCH is still expected to fail until a later pass with those allowed re-points it. Plain replacement
+commands, one plain command each, no pipe and no subshell, replayed on 2026-11-18 with the absolute path of
+`build.sbt` (no `cd`); both exited 0 and printed the lines shown:
+
+```bash
+grep -n -A1 "lazy val services" build.sbt
+# 237:lazy val services = (project in file("modules/services"))
+# 238-  .dependsOn(core, rag, storage, entityResolution)
+grep -n "\.dependsOn(" build.sbt
+# 153:  .dependsOn(core)
+# 166:  .dependsOn(core)
+# 173:  .dependsOn(
+# 195:  .dependsOn(core)
+# 204:  .dependsOn(core)
+# 211:  .dependsOn(core, storageApi)
+# 227:  .dependsOn(core, storageApi)
+# 238:  .dependsOn(core, rag, storage, entityResolution)
+```
+
+The second command prints each edge's line only; the project each line belongs to is the `lazy val` above it in
+`build.sbt`, and line 173 continues on the following lines. Check M's other two lines have no replacement here: its
+`git diff --name-only -- build.sbt project` count depends on what is committed, and its "no storage implementation
+import in services" line no longer holds as a rule, because services now depends on `storage`. The services edge
+`core, rag, storage, entityResolution` differs from the `CLAUDE.md` text `services -> core, rag`; the `CLAUDE.md`
+text awaits a ratified amendment (Part B gate item G1).
+
+## 21. Deployed mode (Phase 13b Part B)
+
+Written by `documentation-engineer` on 2026-11-18 under work order P13B-B10-DOCS (prose only, no sbt). Sources:
+service-engineer's reports P13B-B6 ([p13b6]), P13B-B6-REPAIR-01 ([p13b6r1]) and P13B-B6-ER-01 ([p13b6er]); code
+review rounds 7 and 10 ([p13bv7]; [p13bv10]); the Part B run log with the human's decisions ([p13bstatus]); the
+models page ([models4]); `scripts/README.md` ([scriptsreadme]); and the code lines replayed in section 21.8.
+Statements marked **(code reading)** were checked only by reading the code. Updated on 2026-11-18 under work order
+P13B-B10-DOCS-05 (prose only, no sbt) with section 21.9, from test-engineer's P13B-B8-REPAIR-01 report ([p13b8r1]).
+
+**Nothing in this section has been called live.** The deployed end-to-end test runs the real storage and model
+factories against stubs on 127.0.0.1 that bridge to in-memory ports; the real wire behaviour of DynamoDB, Neptune,
+S3 Vectors, Anthropic and Voyage is not verified, and the first deployed run is Phase 14 ([p13b6] RISKS;
+[p13bstatus] "Cost rule for Part B").
+
+### 21.1 Deployed and local mode
+
+In deployed mode `Main` builds the service through `DeployedComposition`, over the storage factory
+`LiveClients.deployed` and the model factory `ModelClients.deployed`, with every deployed refusal applied before any
+client is built (rule `services-deployed-refusals/2`): an `awsEndpoints.*` override, a non-default or loopback
+model base URL, an `http://` or loopback queue URL, a local language or embedding provider, a missing
+`apiTokenSecretId`, `queryJob` table or `neptune.endpoint` are each refused, and the message names the key, never
+the value ([p13b6] VALIDATION RESULTS, "Deployed refusals"; [p13b6r1] items 4, 5 and 8 (b)). Local mode is
+unchanged: no hand-off (`syncHandOff` defaults to false), the job deadline stays 4 × the synchronous deadline, and the
+goldens and `ContractExamplesSpec` are unchanged ([p13b6] TEST RESULTS; [p13b6r1] item 2; check 21.8).
+
+### 21.2 The synchronous-to-202 hand-off (review P13B-R6-05; contract text for P13B-R7-02)
+
+- **When.** In deployed mode a synchronous `POST /v1/query` that is not answered within
+  `operations.synchronousDeadlineMs` is handed off: the HTTP wait ends at that deadline, the response is **202** with
+  the job, and the job keeps running to its asynchronous deadline (section 21.3) ([p13bv7] R6-05; `QueryService`
+  lines 318 to 324 and 419 to 449, by code reading). The 202 carries the same accepted-job answer as an
+  asynchronous query: `queryId`, `mode`, `jobId`, `status`, `statusUrl` and `Location: /v1/jobs/{jobId}` (section 6;
+  `QueryResult.Accepted`, by code reading). If the job is already terminal when the wait ends, its real outcome is
+  read back and returned instead of a 202 ([p13bv7] R6-05). A query answered within the deadline is a normal 200.
+- **Why.** No client connection outlives the CloudFront (30 s) and ALB (60 s) timeouts;
+  `operations.synchronousDeadlineMs` must stay below 30000 ms, and its Terraform default is 15000 ms ([p13b6] RISKS;
+  `DeployedComposition.settings` scaladoc; [p13bv7] R7-01 "Where").
+- **How to poll.** Poll `GET /v1/jobs/{jobId}` until the state is terminal: `SUCCEEDED`, or `FAILED`, `TIMED_OUT`
+  or `CANCELLED` with the job's error code (section 8). Then read the answer with `GET /v1/jobs/{jobId}/result`. The
+  deployed smoke test does exactly this: it checks the 202 body and `Location`, polls every 3 s for at most
+  `--job-max-seconds` (default 420 s: the 360 s job deadline below plus 60 s), then reads and checks the result like
+  a 200 answer ([scriptsreadme] `smoke-test.sh`, "202 hand-off").
+- **Tested** (synthetic, stubs only): with a 300 ms synchronous deadline and a 1.2 s Anthropic stub call, the 202
+  came back in under 1.2 s and the job reached SUCCEEDED (`DeployedCompositionSpec`, "R6-05: a synchronous query not
+  answered by the sync deadline is handed off (202), then finishes") ([p13b6] VALIDATION RESULTS).
+- **Gate.** The human decides at the Part B gate whether to accept the hand-off contract with its replay behaviour
+  ([p13bv7] MANUAL ACTION REQUIRED).
+
+### 21.3 The deployed job deadline
+
+- **Rule** (human decision of 2026-11-18 on review P13B-R7-01, "Derive from model budget (Recommended)";
+  [p13bstatus] "reviews and repairs after B6"): `asyncDeadlineMs = min(600 s, max(4 × operations.synchronousDeadlineMs,
+  3 × models.requestTimeoutMs))` (`DeployedComposition.asyncDeadlineMs`; `JobModelCalls` = 3, room for planner,
+  synthesis and verification; check 21.8). At a 15 s synchronous deadline and a 120 s request timeout it is
+  `min(600 s, max(60 s, 360 s))` = **360 s**; at the 30000 ms default request timeout it is 90 s
+  ([p13b6r1] item 2; [tfreadme] "Model output budget" row). The 120 s request timeout on the services task is itself
+  a GATE DECISION pending at the Part B gate (P13B-R5-01; [tfreadme] "Model output budget" row; [models4] "Deployed
+  token cap and timeout"). The `jobTtlSeconds` rule still applies to the derived deadline.
+- **Per model call** (by code reading of `DeployedComposition.settings`, and the arithmetic test in
+  `DeployedCompositionSpec`): `modelTimeoutMs` = `models.requestTimeoutMs` + 5 s (125 s at 120 s, at most 600 s), and
+  each call ends at min(`modelTimeoutMs`, the job time left less a 200 ms margin,
+  `QueryService.ModelDeadlineMarginMs`). So a whole query, every StructuredCall attempt and every HTTP retry included,
+  ends by the job deadline; two full 120 s calls plus a third of up to 119.8 s fit in one 360 s job ([p13b6r1]
+  item 2, which corrects the "125 s per call" of [p13b6]).
+- Tested: sync 15000 with request 120000 gives 360000; also 60000, 119996 and the 600000 cap; and a scaled-down run
+  (sync 300 ms, request 3 s, every stub call 1.3 s) gets a 9000 ms deadline and ends SUCCEEDED, where the old rule
+  gave 1200 ms ([p13b6r1] item 2; `DeployedCompositionSpec` "R7-01" tests).
+
+### 21.4 Replay after the hand-off (P13B-R7-02)
+
+A replay of the same `Idempotency-Key` after a 202 hand-off (tested in `DeployedCompositionSpec`, "R7-02: replay of
+a SYNC key after the hand-off"; [p13b6r1] item 3):
+
+1. While the job is `QUEUED` or `RUNNING`, the replay answers **409 `REQUEST_IN_PROGRESS`** (retryable; error shape
+   checked). It does not wait for the job.
+2. Once the job is `SUCCEEDED`, the replay answers **200** with `Idempotency-Replayed: true`, and its body equals
+   `GET /v1/jobs/{jobId}/result`. A second replay gives the same body.
+3. No replay starts a workflow, and there is one job item.
+
+So a client that got a 202 polls the job (section 21.2) rather than replaying, or replays only after the job ended.
+The smoke test's replay step runs after the job finished, so it expects 200 ([scriptsreadme] `smoke-test.sh`).
+
+### 21.5 Deployed `/readyz`
+
+Deployed readiness reports the checks `token-source`, `workers`, `storage-clients` and `model-clients`; local
+readiness reports `runtime-data`, `token-source`, `workers` and `store-capacity` ([p13b6] RISKS, "Deployed /readyz
+checks differ from local"; `ServiceComposition` lines 413 to 427 and `DeployedComposition` lines 326 and 327, check
+21.8). The deployed checks are in-process only: a probe makes no call to any service, Secrets Manager included
+(code comment "law 12: no call to any service on a probe"; [p13b6] VALIDATION RESULTS). `storage-clients` and
+`model-clients` test only that the client holders are not closed (the exact conditions are the two `Check` lines in
+check 21.8; by code reading). `/readyz` stays 503 with `token-source` false until the first token read succeeds (section 21.6).
+
+### 21.6 Token authentication through the Secrets Manager refresher
+
+- **Source** (`SecretsManagerTokenSource`, rule `services-token-refresh/1`; [p13b6] VALIDATION RESULTS, item 1;
+  `Auth.scala` lines 155 to 262). The API token is read from `secrets.apiTokenSecretId` through storage's
+  `SecretReader` (`SecretsManagerReader`: `GetSecretValue` of the `AWSCURRENT` version only; [`storage.md`](storage.md)
+  section 16.1). The value is the bare token; it authenticates principal `api-client` with every scope ([p13b6]
+  ASSUMPTIONS 1).
+- **Refresh.** One daemon refresher thread reads the secret; probes and requests never read Secrets Manager. After a
+  good read the next read is due 300 s later; after a failed read, 15 s later. A throttled or retryable failure keeps
+  the last good token for at most 900 s after that good read, then fails closed. `NotFound`, `AccessDenied`, a
+  non-retryable failure or a value that is not a well-formed token fail closed at once (check 21.8).
+- **Fail closed.** Until a read succeeds, `/readyz` reports `token-source` false (503) and every authenticated route
+  answers 503 `AUTH_UNAVAILABLE`. No log line, message or `toString` contains the token or the secret ID ([p13b6]
+  VALIDATION RESULTS; `Auth.scala` scaladoc).
+- **Tests** (`SecretsManagerTokenSourceSpec`, 8 tests): success, NotFound, AccessDenied, throttled then ok, refresh and
+  rotation, the stale fallback bounded by `maxStale`, an invalid value, a reader that throws or returns null, and a
+  service that is 503 until the secret reads, then 200 ([p13b6] FILES CREATED and VALIDATION RESULTS).
+
+### 21.7 Token rotation procedure (review P13B-R7-06)
+
+Only the `AWSCURRENT` version is read, and only every 300 s ([p13bv7] P13B-R7-06; check 21.8). So after a rotation
+in Secrets Manager the new token gets 401 and the old one keeps working, each for up to 300 s, until the next
+refresh of each running task ([p13bv7] P13B-R7-06). The procedure:
+
+1. Rotate the token in Secrets Manager (a human action; agents never write or read the value).
+2. Wait at least 5 minutes, so that every running services task has refreshed.
+3. Then switch the clients (the smoke test, any caller) to the new token.
+
+By code reading, if the refresh reads after the rotation fail with a throttled or retryable error, a task keeps the
+old token for up to 900 s after its last good read (the stale bound in section 21.6), so the old token can work for
+longer than 5 minutes in that case. The alternative named by the reviewer, accepting `AWSPREVIOUS` for a bounded
+window, is not implemented. The rotation procedure is a human decision at the Part B gate ([p13bv7] MANUAL ACTION
+REQUIRED; [p13bv10] "Earlier findings still open", R7-06).
+
+### 21.8 Read-only checks replayed by `documentation-engineer`
+
+Replayed on 2026-11-18 against the uncommitted working tree, one plain command each, with the absolute form of each
+repository-relative path (no `cd`); every command exited 0 and printed the lines shown (the two-file grep printed
+absolute file names, shown here relative to the repository root).
+
+```bash
+grep -n "val JobModelCalls\|def asyncDeadlineMs\|syncHandOff = true\|Check(\"storage-clients\"\|Check(\"model-clients\"" modules/services/src/main/scala/org/scholarchain/services/deployed/DeployedComposition.scala
+# 232:  val JobModelCalls: Long = 3L
+# 238:  def asyncDeadlineMs(config: ScholarChainConfig): Long =
+# 274:      syncHandOff = true
+# 326:            Check("storage-clients", !clients.isClosed && !clients.storage.isClosed),
+# 327:            Check("model-clients", !clients.isClosed)
+grep -n "val ModelDeadlineMarginMs\|syncHandOff: Boolean" modules/services/src/main/scala/org/scholarchain/services/app/QueryService.scala modules/services/src/main/scala/org/scholarchain/services/app/ServiceSettings.scala
+# modules/services/src/main/scala/org/scholarchain/services/app/ServiceSettings.scala:145:    syncHandOff: Boolean = false
+# modules/services/src/main/scala/org/scholarchain/services/app/QueryService.scala:857:  val ModelDeadlineMarginMs: Long = 200L
+grep -n "val DefaultRefreshSeconds\|val DefaultRetrySeconds\|val DefaultMaxStaleSeconds\|val RuleVersion: String = \"services-token-refresh" modules/services/src/main/scala/org/scholarchain/services/auth/Auth.scala
+# 252:  val RuleVersion: String = "services-token-refresh/1"
+# 254:  val DefaultRefreshSeconds: Long = 300L
+# 255:  val DefaultRetrySeconds: Long = 15L
+# 256:  val DefaultMaxStaleSeconds: Long = 900L
+grep -n "AWSCURRENT" modules/storage/src/main/scala/org/scholarchain/storage/aws/SecretsManagerReader.scala
+# 19:  * SDK operation: `GetSecretValue` of the `AWSCURRENT` version (no version stage or ID is sent).
+grep -n "\.dependsOn(core, rag, storage, entityResolution)" build.sbt
+# 238:  .dependsOn(core, rag, storage, entityResolution)
+```
+
+### 21.9 Where a degraded semantic retrieval shows (P13B-B8-REPAIR-01, review P13B-R12-02)
+
+Added on 2026-11-18 under work order P13B-B10-DOCS-05 (prose only, no sbt), from test-engineer's P13B-B8-REPAIR-01
+report ([p13b8r1] TEST RESULTS and RISKS) and its archived check log ([p13bchk8r1]). Tested in the deployed
+composition against stubs on 127.0.0.1 only; nothing has been called live.
+
+- **In the answer summary: yes.** When semantic retrieval degrades, the gap note `No semantic context: ...` is in
+  the answer's `summary`. test-engineer's `P13bDeployedQuerySpec` shows it for the Voyage-mismatch case ("No
+  semantic context: the query was not embedded: the embedder is unavailable.") and for a throttled S3 Vectors call
+  ("No semantic context: the vector index call failed (retryable).") ([p13bchk8r1] lines 2739 and 2742; [p13b8r1]
+  TEST RESULTS, "Output from the check"). The note is written by rag's workflow
+  (`modules/rag/src/main/scala/org/scholarchain/rag/runtime/CollaborationWorkflow.scala`, the `GapNote` with
+  `s"No semantic context: ${f.text}."`).
+- **In `GET /v1/explain/{queryId}`: no.** The explain record does not carry the gap note ("in explain=false" in both
+  cases). There the degradation shows only as `retrievalModes=graph` and, by code reading, the port-failure rule
+  version ([p13b8r1] RISKS, INFO item). The test's baseline, with semantic retrieval working, also shows
+  `retrievalModes=graph` and no gap note ([p13bchk8r1] line 2735, "R12-02 baseline: no semantic gap note; explain
+  retrievalModes=graph"). So from `/v1/explain` alone a degraded semantic retrieval looks the same as one that found
+  no semantic hits; read the answer summary to tell them apart ([p13b8r1] RISKS).
+- This is recorded as INFO for the human, service-engineer and rag-engineer, not as a failure; no change was made
+  to the explain record ([p13b8r1] RISKS).
+
+[p13b8r1]: agent-runs/phase-13b/agent-reports/p13b-b8-repair-01-test-engineer-report.md
+[p13bchk8r1]: agent-runs/phase-13b/part-b/verification/p13b-b8-repair-01-sbt-check.txt
+
+[p13b6]: agent-runs/phase-13b/agent-reports/p13b-b6-service-engineer-report.md
+[p13b6r1]: agent-runs/phase-13b/agent-reports/p13b-b6-repair-01-service-engineer-report.md
+[p13b6er]: agent-runs/phase-13b/agent-reports/p13b-b6-er-01-service-engineer-report.md
+[p13bv7]: agent-runs/phase-13b/reviews/part-b-round-07-b6-code-reviewer.md
+[p13bv10]: agent-runs/phase-13b/reviews/part-b-round-10-repairs-code-reviewer.md
+[p13bstatus]: agent-runs/phase-13b/part-b/run-status.md
+[models4]: ../prompts/models/models-v4.md
+[scriptsreadme]: ../scripts/README.md
+[tfreadme]: ../infra/terraform/README.md
 
 [prompt]: agent-runs/phase-10/work-orders/prompt.md
 [assign]: agent-runs/phase-10/work-orders/assignments.md

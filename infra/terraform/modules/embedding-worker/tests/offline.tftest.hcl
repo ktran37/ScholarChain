@@ -55,23 +55,27 @@ override_resource {
 }
 
 variables {
-  name_prefix                = "scholarchain-course"
-  account_id                 = "111122223333"
-  partition                  = "aws"
-  region                     = "us-east-1"
-  log_retention_days         = 3
-  cluster_arn                = "arn:aws:ecs:us-east-1:111122223333:cluster/scholarchain-course"
-  cluster_name               = "scholarchain-course"
-  public_subnet_ids          = ["subnet-0000000000000000a", "subnet-0000000000000000b"]
-  security_group_id          = "sg-0000000000000000e"
-  batch_repository_arn       = "arn:aws:ecr:us-east-1:111122223333:repository/scholarchain-course/batch"
-  worker_image               = "111122223333.dkr.ecr.us-east-1.amazonaws.com/scholarchain-course/batch:0123456789abcdef0123456789abcdef01234567"
-  worker_command             = []
-  cpu_architecture           = "ARM64"
-  worker_cpu                 = 256
-  worker_memory              = 1024
-  config_env                 = { SCHOLARCHAIN_OPERATIONS_MAX_CONCURRENT_LLM_CALLS = "4" }
-  voyage_secret_arn          = "arn:aws:secretsmanager:us-east-1:111122223333:secret:voyage"
+  name_prefix          = "scholarchain-course"
+  account_id           = "111122223333"
+  partition            = "aws"
+  region               = "us-east-1"
+  log_retention_days   = 3
+  cluster_arn          = "arn:aws:ecs:us-east-1:111122223333:cluster/scholarchain-course"
+  cluster_name         = "scholarchain-course"
+  public_subnet_ids    = ["subnet-0000000000000000a", "subnet-0000000000000000b"]
+  security_group_id    = "sg-0000000000000000e"
+  batch_repository_arn = "arn:aws:ecr:us-east-1:111122223333:repository/scholarchain-course/batch"
+  worker_image         = "111122223333.dkr.ecr.us-east-1.amazonaws.com/scholarchain-course/batch:0123456789abcdef0123456789abcdef01234567"
+  worker_command       = []
+  cpu_architecture     = "ARM64"
+  worker_cpu           = 256
+  worker_memory        = 1024
+  config_env           = { SCHOLARCHAIN_OPERATIONS_MAX_CONCURRENT_LLM_CALLS = "4" }
+  # P13B-R3-06: modules/runtime task_model_env["embedding"] (role_secrets embedding = ["voyage"]).
+  model_env = {
+    SCHOLARCHAIN_MODELS_EMBEDDING_PROVIDER        = "voyage"
+    SCHOLARCHAIN_SECRETS_VOYAGE_API_KEY_SECRET_ID = "arn:aws:secretsmanager:us-east-1:111122223333:secret:voyage"
+  }
   vector_index_arns          = ["arn:aws:s3vectors:us-east-1:111122223333:bucket/v/index/i"]
   rag_bucket_arn             = "arn:aws:s3:::rag"
   curated_bucket_arn         = "arn:aws:s3:::curated"
@@ -163,7 +167,7 @@ run "worker_service_and_scaling" {
       one(aws_appautoscaling_policy.backlog.step_scaling_policy_configuration).adjustment_type == "ExactCapacity" &&
       alltrue([for s in one(aws_appautoscaling_policy.backlog.step_scaling_policy_configuration).step_adjustment : s.scaling_adjustment == var.max_workers])
     )
-    error_message = "Backlog policy: exactly max_workers (1 -> 2 by default)."
+    error_message = "Backlog policy: exactly max_workers (1 -> 2 with this test's max_workers = 2)."
   }
   assert {
     condition = (
@@ -314,21 +318,202 @@ run "worker_task" {
   command = plan
   assert {
     condition = (
-      contains([for e in jsondecode(aws_ecs_task_definition.worker.container_definitions)[0].environment : e.name], "EMBEDDING_QUEUE_URL") &&
       !contains(keys(jsondecode(aws_ecs_task_definition.worker.container_definitions)[0]), "command") &&
       jsondecode(aws_ecs_task_definition.worker.container_definitions)[0].image == var.worker_image
     )
-    error_message = "Item 23: image from the variable, queue URL in the environment, no command by default."
+    error_message = "Item 23: image from the variable, no command by default."
+  }
+  # P13B-R2-01: the SCHOLARCHAIN_QUEUES_* names, embeddingProvider voyage and the Voyage key ID
+  # (the worker role's one secret read); nothing else of these families.
+  assert {
+    condition = {
+      for e in jsondecode(aws_ecs_task_definition.worker.container_definitions)[0].environment : e.name => e.value
+      if can(regex("^SCHOLARCHAIN_(SECRETS_|QUEUES_|MODELS_LLM_PROVIDER$|MODELS_EMBEDDING_PROVIDER$)", e.name))
+      } == {
+      SCHOLARCHAIN_QUEUES_EMBEDDING_QUEUE_URL       = "https://sqs.us-east-1.amazonaws.com/111122223333/scholarchain-course-embedding-jobs"
+      SCHOLARCHAIN_QUEUES_EMBEDDING_DLQ_URL         = "https://sqs.us-east-1.amazonaws.com/111122223333/scholarchain-course-embedding-jobs-dlq"
+      SCHOLARCHAIN_MODELS_EMBEDDING_PROVIDER        = "voyage"
+      SCHOLARCHAIN_SECRETS_VOYAGE_API_KEY_SECRET_ID = "arn:aws:secretsmanager:us-east-1:111122223333:secret:voyage"
+    }
+    error_message = "P13B-R2-01: queue URLs under SCHOLARCHAIN_QUEUES_*, embeddingProvider voyage and the Voyage key ID only."
+  }
+  assert {
+    condition = toset([for e in jsondecode(aws_ecs_task_definition.worker.container_definitions)[0].environment : e.value if endswith(e.name, "_SECRET_ID")]) == toset(flatten([
+      for s in jsondecode(aws_iam_role_policy.worker.policy).Statement : flatten([s.Resource]) if contains(flatten([s.Action]), "secretsmanager:GetSecretValue")
+    ]))
+    error_message = "The worker carries exactly the key IDs of the secrets its role may read."
+  }
+  assert {
+    condition = alltrue([for e in jsondecode(aws_ecs_task_definition.worker.container_definitions)[0].environment :
+      e.name != "SCHOLARCHAIN_SECRETS_MODEL_ENDPOINT_SECRET_ID" && !contains(["EMBEDDING_QUEUE_URL", "EMBEDDING_DLQ_URL"], e.name) &&
+      !startswith(e.name, "SCHOLARCHAIN_AWS_ENDPOINTS_") && !endswith(e.name, "_BASE_URL") &&
+      !can(regex("(?i)://(localhost|127\\.0\\.0\\.1)([:/]|$)", e.value))
+    ])
+    error_message = "No modelEndpointSecretId, old queue names, endpoint override, base URL or localhost URL."
+  }
+  # P13B-R3-05: no AWS SDK endpoint override and no JVM option variable (the worker sets none).
+  assert {
+    condition = alltrue([for e in jsondecode(aws_ecs_task_definition.worker.container_definitions)[0].environment :
+      !can(regex("(?i)^AWS_ENDPOINT_URL($|_)", e.name)) && !contains(["JAVA_TOOL_OPTIONS", "JAVA_OPTS", "JDK_JAVA_OPTIONS"], upper(e.name)) &&
+      !can(regex("-Daws\\.", e.value))
+    ])
+    error_message = "P13B-R3-05: the worker sets no AWS_ENDPOINT_URL*, no JAVA_TOOL_OPTIONS / JAVA_OPTS / JDK_JAVA_OPTIONS and no -Daws.* property."
+  }
+  # P13B-R3-06: the environment's key IDs and provider switches are model_env, and the
+  # ReadEmbeddingSecret grant is exactly model_env's key IDs.
+  assert {
+    condition = tomap({
+      for e in jsondecode(aws_ecs_task_definition.worker.container_definitions)[0].environment : e.name => e.value
+      if can(regex("^SCHOLARCHAIN_(SECRETS_|MODELS_LLM_PROVIDER$|MODELS_EMBEDDING_PROVIDER$)", e.name))
+      }) == var.model_env && toset([for s in jsondecode(aws_iam_role_policy.worker.policy).Statement : s if s.Sid == "ReadEmbeddingSecret"][0].Resource) == toset([
+      for k, v in var.model_env : v if endswith(k, "_SECRET_ID")
+    ])
+    error_message = "P13B-R3-06: the worker's key IDs and its secret grant must both come from model_env."
+  }
+  assert {
+    condition     = output.worker_environment["SCHOLARCHAIN_QUEUES_EMBEDDING_QUEUE_URL"] == aws_sqs_queue.jobs.id
+    error_message = "The worker_environment output is the task environment."
   }
 }
 
 run "worker_command_variable" {
   command = plan
   variables {
-    worker_command = ["java", "-cp", "/app/batch.jar", "org.example.Worker"]
+    # P13B-B6 BatchMain embedding arguments (P13B-B7-FOLLOW-02).
+    worker_command = ["embedding", "--max-receives", "5", "--max-messages", "50", "--visibility-timeout-seconds", "300"]
   }
   assert {
-    condition     = jsondecode(aws_ecs_task_definition.worker.container_definitions)[0].command == ["java", "-cp", "/app/batch.jar", "org.example.Worker"]
+    condition     = jsondecode(aws_ecs_task_definition.worker.container_definitions)[0].command == ["embedding", "--max-receives", "5", "--max-messages", "50", "--visibility-timeout-seconds", "300"]
     error_message = "Item 23: the command comes from the variable."
   }
+  assert {
+    condition     = tolist(output.worker_command) == tolist(var.worker_command) && output.max_workers == var.max_workers
+    error_message = "P13B-B7-FOLLOW-02: the worker_command and max_workers outputs are the task definition's command and the scaling maximum."
+  }
+}
+
+# P13B-B7-FOLLOW-02: the per-receive visibility timeout in the command equals the queue's.
+run "worker_command_visibility_differs_from_queue_refused" {
+  command = plan
+  variables {
+    worker_command = ["embedding", "--max-receives", "5", "--max-messages", "50", "--visibility-timeout-seconds", "120"]
+  }
+  expect_failures = [aws_ecs_task_definition.worker]
+}
+
+run "worker_command_visibility_without_value_refused" {
+  command = plan
+  variables {
+    worker_command = ["embedding", "--max-receives", "5", "--max-messages", "50", "--visibility-timeout-seconds"]
+  }
+  expect_failures = [aws_ecs_task_definition.worker]
+}
+
+# P13B-R1-06/B7: the batch image runs BatchMain; the worker's command starts with its family.
+run "worker_command_not_the_embedding_family_refused" {
+  command = plan
+  variables {
+    worker_command = ["java", "-cp", "/app/batch.jar", "org.example.Worker"]
+  }
+  expect_failures = [var.worker_command]
+}
+
+run "worker_provider_switch_in_common_env_refused" {
+  command = plan
+  variables {
+    config_env = { SCHOLARCHAIN_MODELS_EMBEDDING_PROVIDER = "voyage" }
+  }
+  expect_failures = [var.config_env]
+}
+
+run "worker_localhost_queue_refused" {
+  command = plan
+  variables {
+    config_env = { SCHOLARCHAIN_STORAGE_RAW_BUCKET = "http://127.0.0.1:4566/000000000000/q" }
+  }
+  expect_failures = [var.config_env]
+}
+
+# P13B-R3-05: names outside SCHOLARCHAIN_* that the AWS SDK or the JVM reads.
+run "worker_aws_endpoint_url_refused" {
+  command = plan
+  variables {
+    config_env = { AWS_ENDPOINT_URL = "https://sqs.example.invalid" }
+  }
+  expect_failures = [var.config_env]
+}
+
+run "worker_aws_endpoint_url_service_refused" {
+  command = plan
+  variables {
+    config_env = { AWS_ENDPOINT_URL_SQS = "https://sqs.example.invalid" }
+  }
+  expect_failures = [var.config_env]
+}
+
+run "worker_java_tool_options_refused" {
+  command = plan
+  variables {
+    config_env = { JAVA_TOOL_OPTIONS = "-Daws.endpointUrl=https://sqs.example.invalid" }
+  }
+  expect_failures = [var.config_env]
+}
+
+run "worker_java_opts_refused" {
+  command = plan
+  variables {
+    config_env = { JAVA_OPTS = "-Daws.endpointUrl=https://sqs.example.invalid" }
+  }
+  expect_failures = [var.config_env]
+}
+
+run "worker_jdk_java_options_refused" {
+  command = plan
+  variables {
+    config_env = { JDK_JAVA_OPTIONS = "-Daws.endpointUrl=https://sqs.example.invalid" }
+  }
+  expect_failures = [var.config_env]
+}
+
+# P13B-R3-06: model_env holds only key IDs (Secrets Manager ARNs) and provider switches.
+run "worker_model_env_other_name_refused" {
+  command = plan
+  variables {
+    model_env = {
+      SCHOLARCHAIN_MODELS_EMBEDDING_PROVIDER        = "voyage"
+      SCHOLARCHAIN_SECRETS_VOYAGE_API_KEY_SECRET_ID = "arn:aws:secretsmanager:us-east-1:111122223333:secret:voyage"
+      AWS_ENDPOINT_URL                              = "https://sqs.example.invalid"
+    }
+  }
+  expect_failures = [var.model_env]
+}
+
+run "worker_model_env_endpoint_secret_refused" {
+  command = plan
+  variables {
+    model_env = {
+      SCHOLARCHAIN_SECRETS_VOYAGE_API_KEY_SECRET_ID = "arn:aws:secretsmanager:us-east-1:111122223333:secret:voyage"
+      SCHOLARCHAIN_SECRETS_MODEL_ENDPOINT_SECRET_ID = "arn:aws:secretsmanager:us-east-1:111122223333:secret:b"
+    }
+  }
+  expect_failures = [var.model_env]
+}
+
+run "worker_model_env_empty_key_id_refused" {
+  command = plan
+  variables {
+    model_env = {
+      SCHOLARCHAIN_MODELS_EMBEDDING_PROVIDER        = "voyage"
+      SCHOLARCHAIN_SECRETS_VOYAGE_API_KEY_SECRET_ID = ""
+    }
+  }
+  expect_failures = [var.model_env]
+}
+
+run "worker_model_env_without_key_id_refused" {
+  command = plan
+  variables {
+    model_env = { SCHOLARCHAIN_MODELS_EMBEDDING_PROVIDER = "voyage" }
+  }
+  expect_failures = [var.model_env]
 }

@@ -10,6 +10,10 @@ import org.scholarchain.storage.api.*
   * its own condition. So when a RETRIED attempt is refused, the stored item is read back; if it is
   * exactly the item this call wrote, the put counts as done. A refusal on the first attempt is
   * never re-read: it is a real conflict.
+  *
+  * "Exactly the item" is compared in stored form (`Item.canonical`, P13B-R4-06): DynamoDB returns
+  * numbers normalised (`"1.50"` comes back as `"1.5"`), so an item written with a non-canonical
+  * number is still recognised as this call's own write.
   */
 object ConditionalPut {
 
@@ -36,8 +40,8 @@ object ConditionalPut {
       case Right(_)                                                => Right(())
       case Left(e: StorageError.ConditionFailed) if a.attempts > 1 =>
         get(store, table, key, retry, sleeper) match {
-          case Right(Some(stored)) if stored == item => Right(())
-          case _                                     => Left(e)
+          case Right(Some(stored)) if stored.canonical == item.canonical => Right(())
+          case _                                                         => Left(e)
         }
       case Left(e) => Left(e)
     }

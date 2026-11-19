@@ -72,13 +72,25 @@ object NeptuneSubmitAttempt {
   *   Every ID in it is older than any later registration of this attempt, so a later check starts
   *   its window there as well as at `listedBefore`. `None` until such a sweep; absent in records
   *   written before `storage-loader/8` (read as `None`).
+  * @param acceptedAfter
+  *   (`storage-loader/10`, P13B-B4, review finding P11-R4-01) the load IDs Neptune returned
+  *   DIRECTLY for a later submit of the same folder while this attempt was NOT_ACCEPTED. They are
+  *   the run's own loads, so a late-acceptance scan never attributes one of them to this attempt,
+  *   even after the Neptune step moved on to another load (a FAILED load resubmitted with RESUME).
+  *   `None` until such a submit; absent in records written before `storage-loader/10` (read as
+  *   `None`).
   */
 final case class SubmitAttemptRecord(
     attempt: NeptuneSubmitAttempt,
     request: String,
     listedBefore: Option[Vector[String]],
-    checkedThrough: Option[Vector[String]] = None
-)
+    checkedThrough: Option[Vector[String]] = None,
+    acceptedAfter: Option[Vector[String]] = None
+) {
+
+  /** Every load ID this record holds as the run's own: the attempt's and `acceptedAfter`. */
+  def ownLoadIds: Vector[String] = attempt.loadIds ++ acceptedAfter.toVector.flatten
+}
 
 object SubmitAttemptRecord {
   import NeptuneSubmitAttempt.given

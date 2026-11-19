@@ -91,6 +91,237 @@ object ConfigValidator {
          else Vector.empty)
     }
 
+  // ---- P13B-B3: live-client configuration -------------------------------------------------------
+
+  /** `http://localhost` or `http://127.0.0.1` (local stubs only), optional port and path. */
+  private val LocalUrlRe =
+    "^http://(?:localhost|127\\.0\\.0\\.1)(?::([0-9]{1,5}))?(?:/[A-Za-z0-9._~%-]+)*$".r
+
+  /** `https://<host>`, optional port and path. */
+  private val HttpsUrlRe =
+    "^https://([A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?)(?::([0-9]{1,5}))?(?:/[A-Za-z0-9._~%-]+)*$".r
+
+  /** Longest accepted endpoint or base URL. */
+  val MaxUrlLength: Int = 2048
+
+  private def portOk(port: String): Boolean =
+    port == null || port.toIntOption.exists(p => p >= 1 && p <= 65535)
+
+  /** True if `url` may be an API base URL (`models.anthropic.baseUrl`, `models.voyage.baseUrl`) or
+    * an AWS endpoint override (`awsEndpoints.*`): an `https://` URL with a host name, or an
+    * `http://localhost` or `http://127.0.0.1` URL for a local stub; an optional port within
+    * 1..65535; an optional path of non-empty segments of `A-Za-z0-9._~%-`; no user information,
+    * query, fragment, whitespace or trailing `/`; at most `MaxUrlLength` characters. Any other
+    * plain-`http` host is refused, so a configuration cannot send a key or a request unencrypted
+    * off the machine. Public for the consumers that build clients from these values.
+    */
+  def endpointUrlAllowed(url: String): Boolean =
+    url != null && url.length <= MaxUrlLength && (url match {
+      case LocalUrlRe(port)       => portOk(port)
+      case HttpsUrlRe(host, port) => host.length <= 253 && !host.contains("..") && portOk(port)
+      case _                      => false
+    })
+
+  private val UrlRule =
+    "must be an https:// URL, or an http://localhost or http://127.0.0.1 URL, with an optional " +
+      "port and path and no user information, query, fragment or trailing slash"
+
+  private def url(path: String, value: String): Vector[Violation] =
+    text(path, value, endpointUrlAllowed, UrlRule)
+
+  private def optionalUrl(path: String, value: Option[String]): Vector[Violation] =
+    value.toVector.flatMap(url(path, _))
+
+  private val QueueName = "[A-Za-z0-9_-]{1,80}(?:\\.fifo)?"
+
+  /** SQS queue URL: the regional `sqs.` host, the legacy `<region>.queue.` host, or a local stub.
+    */
+  private val QueueUrlRe = (
+    "^(?:https://sqs\\.[a-z]{2}(?:-[a-z]+)+-[0-9]\\.amazonaws\\.com(?:\\.cn)?" +
+      "|https://[a-z]{2}(?:-[a-z]+)+-[0-9]\\.queue\\.amazonaws\\.com(?:\\.cn)?" +
+      "|http://(?:localhost|127\\.0\\.0\\.1)(?::[0-9]{1,5})?)" +
+      s"/[0-9]{12}/$QueueName$$"
+  ).r
+
+  private def queueUrl(path: String, value: Option[String]): Vector[Violation] =
+    value.toVector.flatMap(v =>
+      text(
+        path,
+        v,
+        q => QueueUrlRe.matches(q) && localPortOk(q),
+        "must be an SQS queue URL: https://sqs.<region>.amazonaws.com/<12-digit account>/<queue name>, " +
+          "or http://localhost[:port]/<12-digit account>/<queue name> for a local stub"
+      )
+    )
+
+  private def localPortOk(q: String): Boolean =
+    "^http://[^/:]+:([0-9]+)/".r.findFirstMatchIn(q).forall(m => portOk(m.group(1)))
+
+  private def modelId(path: String, value: String): Vector[Violation] =
+    text(path, value, TokenRe.matches, "must be a model ID without whitespace")
+
+  private def optionalModelId(path: String, value: Option[String]): Vector[Violation] =
+    value.toVector.flatMap(modelId(path, _))
+
+  private def within(path: String, n: Int, min: Int, max: Int): Vector[Violation] =
+    if (n >= min && n <= max) Vector.empty
+    else bad(INVALID_VALUE, path, s"must be within $min..$max")
+
+  private def oneOf(path: String, value: String, allowed: Vector[String]): Vector[Violation] =
+    text(path, value, allowed.contains, s"must be one of: ${allowed.mkString(", ")}")
+
+  private def requiredBy(path: String, env: String, why: String): Vector[Violation] =
+    bad(
+      MISSING_FIELD,
+      path,
+      s"is required when $why; set it in a configuration document or in environment variable $env" +
+        " (secrets.modelEndpointSecretId is not used for this provider)"
+    )
+
+  private def sameAs(path: String, other: String): Vector[Violation] =
+    bad(INCONSISTENT_RECORD, path, s"must equal $other for the selected provider")
+
+  private def models(c: ScholarChainConfig): Vector[Violation] = {
+    val m = c.models
+    val s = c.secrets
+    val basics =
+      oneOf("models.llmProvider", m.llmProvider, ModelsConfig.LlmProviders) ++
+        oneOf("models.embeddingProvider", m.embeddingProvider, ModelsConfig.EmbeddingProviders) ++
+        m.embeddingDimension.toVector.flatMap(
+          within(
+            "models.embeddingDimension",
+            _,
+            S3VectorsConfig.MinDimension,
+            S3VectorsConfig.MaxDimension
+          )
+        ) ++
+        within("models.maxOutputTokens", m.maxOutputTokens, 1, ModelsConfig.MaxOutputTokensLimit) ++
+        within(
+          "models.requestTimeoutMs",
+          m.requestTimeoutMs,
+          1,
+          ModelsConfig.MaxRequestTimeoutMs
+        ) ++
+        within("models.maxRetries", m.maxRetries, 0, ModelsConfig.MaxRetries) ++
+        modelId("models.anthropic.modelId", m.anthropic.modelId) ++
+        url("models.anthropic.baseUrl", m.anthropic.baseUrl) ++
+        modelId("models.voyage.modelId", m.voyage.modelId) ++
+        url("models.voyage.baseUrl", m.voyage.baseUrl) ++
+        optionalModelId("models.bedrock.modelId", m.bedrock.modelId) ++
+        optionalModelId("models.bedrock.inferenceProfileId", m.bedrock.inferenceProfileId)
+
+    // The recorded IDs must be the called IDs.
+    def recordedAre(id: String, other: String): Vector[Violation] =
+      (if (m.synthesisModel == id) Vector.empty else sameAs("models.synthesisModel", other)) ++
+        (if (m.verificationModel == id) Vector.empty
+         else sameAs("models.verificationModel", other))
+
+    val llm = m.llmProvider match {
+      case ModelsConfig.Anthropic =>
+        (if (s.anthropicApiKeySecretId.isDefined) Vector.empty
+         else
+           requiredBy(
+             "secrets.anthropicApiKeySecretId",
+             "SCHOLARCHAIN_SECRETS_ANTHROPIC_API_KEY_SECRET_ID",
+             "models.llmProvider is anthropic"
+           )) ++ recordedAre(m.anthropic.modelId, "models.anthropic.modelId")
+      case ModelsConfig.Bedrock =>
+        (if (m.bedrock.modelId.isDefined) Vector.empty
+         else
+           bad(
+             MISSING_FIELD,
+             "models.bedrock.modelId",
+             "is required when models.llmProvider is bedrock (also with an inference profile); set " +
+               "it in a configuration document or in environment variable " +
+               "SCHOLARCHAIN_MODELS_BEDROCK_MODEL_ID"
+           )) ++
+          m.bedrock.invocationId.toVector.flatMap(
+            recordedAre(
+              _,
+              "models.bedrock.inferenceProfileId when set, else models.bedrock.modelId"
+            )
+          )
+      case _ => Vector.empty
+    }
+
+    val voyage = m.embeddingProvider match {
+      case ModelsConfig.Voyage =>
+        (if (s.voyageApiKeySecretId.isDefined) Vector.empty
+         else
+           requiredBy(
+             "secrets.voyageApiKeySecretId",
+             "SCHOLARCHAIN_SECRETS_VOYAGE_API_KEY_SECRET_ID",
+             "models.embeddingProvider is voyage"
+           )) ++
+          (if (m.embeddingModel == m.voyage.modelId) Vector.empty
+           else sameAs("models.embeddingModel", "models.voyage.modelId"))
+      case _ => Vector.empty
+    }
+
+    // Checked only when both dimensions are themselves valid, so one bad value is one violation.
+    val dimensionOk = (d: Int) =>
+      d >= S3VectorsConfig.MinDimension && d <= S3VectorsConfig.MaxDimension
+    val dimension = c.s3Vectors.dimension match {
+      case Some(index)
+          if dimensionOk(index) && (m.embeddingDimension.isDefined ||
+            m.embeddingProvider == ModelsConfig.Voyage) &&
+            dimensionOk(m.effectiveEmbeddingDimension) &&
+            m.effectiveEmbeddingDimension != index =>
+        bad(
+          INCONSISTENT_RECORD,
+          "models.embeddingDimension",
+          s"must equal s3Vectors.dimension (unset means ${ModelsConfig.DefaultEmbeddingDimension})"
+        )
+      case _ => Vector.empty
+    }
+    basics ++ llm ++ voyage ++ dimension
+  }
+
+  private def keyReferences(s: SecretsConfig): Vector[Violation] =
+    secretRef("secrets.anthropicApiKeySecretId", s.anthropicApiKeySecretId) ++
+      secretRef("secrets.voyageApiKeySecretId", s.voyageApiKeySecretId) ++ {
+        val set =
+          Vector(s.apiTokenSecretId, s.anthropicApiKeySecretId, s.voyageApiKeySecretId).flatten
+        if (set.distinct.size == set.size) Vector.empty
+        else
+          bad(
+            INCONSISTENT_RECORD,
+            "secrets",
+            "apiTokenSecretId, anthropicApiKeySecretId and voyageApiKeySecretId must name different entries"
+          )
+      }
+
+  private def queues(q: QueuesConfig): Vector[Violation] =
+    queueUrl("queues.embeddingQueueUrl", q.embeddingQueueUrl) ++
+      queueUrl("queues.embeddingDlqUrl", q.embeddingDlqUrl) ++
+      ((q.embeddingQueueUrl, q.embeddingDlqUrl) match {
+        case (Some(a), Some(b)) if a == b =>
+          bad(INCONSISTENT_RECORD, "queues", "embeddingQueueUrl and embeddingDlqUrl must differ")
+        case _ => Vector.empty
+      })
+
+  private def endpoints(e: AwsEndpointsConfig): Vector[Violation] =
+    e.byFieldName.flatMap((name, v) => optionalUrl(s"awsEndpoints.$name", v))
+
+  private def queryRuntimeTables(c: Option[DynamoDbConfig]): Vector[Violation] =
+    c.toVector.flatMap { d =>
+      val each = d.queryRuntimeByFieldName.flatMap { (field, name) =>
+        text(
+          s"dynamoDb.$field",
+          name,
+          TableNameRe.matches,
+          "must be a DynamoDB table name: 3 to 255 letters, digits, underscores, dots, or hyphens"
+        )
+      }
+      val sixteen = d.byFieldName.map(_._2)
+      val names = sixteen ++ d.queryRuntimeByFieldName.map(_._2)
+      // The sixteen alone are checked by dynamoDbTables; report only a clash the new names add.
+      each ++
+        (if (sixteen.distinct.size == sixteen.size && names.distinct.size != names.size)
+           bad(INCONSISTENT_RECORD, "dynamoDb", "table names must be distinct")
+         else Vector.empty)
+    }
+
   private def bad(code: ViolationCode, path: String, rule: String): Vector[Violation] =
     Vector(Violation(code, path, rule))
 
@@ -297,6 +528,12 @@ object ConfigValidator {
       optionalBucket("storage.logsBucket", c.storage.logsBucket) ++
       roleArn("neptune.loaderRoleArn", c.neptune.loaderRoleArn) ++
       vectorShape(c.s3Vectors) ++
-      dynamoDbTables(c.dynamoDb)
+      dynamoDbTables(c.dynamoDb) ++
+      // P13B-B3: live-client configuration; every rule is inactive for an earlier document.
+      keyReferences(c.secrets) ++
+      models(c) ++
+      queryRuntimeTables(c.dynamoDb) ++
+      queues(c.queues) ++
+      endpoints(c.awsEndpoints)
   }
 }

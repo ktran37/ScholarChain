@@ -1,0 +1,3 @@
+ok - dry run: prints the execution input, the task definition and the command-sha256 a record quotes; no AWS call
+FAIL: dry run loader: expected exit 0, got 1: ::step:: check inputs
+::fail:: --args-json for loader: --max-seconds must be at most 1680 with --max-minutes 30 (maxSeconds 1800 - 120 s stop margin, so BatchMain's TIMEOUT writes its batch_run summary before the state machine stops the task; P13B-R8-01)

@@ -178,7 +178,12 @@ class AuthSpec extends FunSuite {
     )
     val withRef =
       c.copy(secrets = SecretsConfig(apiTokenSecretId = Some("scholarchain/dev/api-token")))
-    val src = Startup.tokenSource(Startup.Mode.deployed, withRef, Map.empty).toOption.get
+    // P13B-B6: the deployed source reads through the storage secret reader; without one it is
+    // refused, and with one whose secret does not exist it stays unavailable (fail closed)
+    assert(Startup.tokenSource(Startup.Mode.deployed, withRef, Map.empty).isLeft)
+    val empty = new org.scholarchain.storage.api.memory.InMemorySecretReader(Map.empty)
+    val src =
+      Startup.tokenSource(Startup.Mode.deployed, withRef, Map.empty, Some(empty)).toOption.get
     assertEquals(src.kind, "secrets-manager")
     assert(!src.toString.contains("scholarchain/dev/api-token"))
     val s = running(tokenSource = src)

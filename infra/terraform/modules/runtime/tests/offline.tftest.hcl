@@ -170,6 +170,193 @@ run "ecr_lifecycle" {
   }
 }
 
+# P13B-R2-01: per-task provider switches and Secrets Manager key IDs. Pinned per task, and checked
+# against the task role's own secretsmanager:GetSecretValue resources: every *_SECRET_ID value in a
+# task's environment is a secret its role reads, and every secret its role reads has its ID there.
+run "task_model_env" {
+  command = plan
+
+  assert {
+    condition = {
+      for e in jsondecode(aws_ecs_task_definition.services.container_definitions)[0].environment : e.name => e.value
+      if can(regex("^SCHOLARCHAIN_(SECRETS_|QUEUES_|MODELS_LLM_PROVIDER$|MODELS_EMBEDDING_PROVIDER$)", e.name))
+      } == {
+      SCHOLARCHAIN_SECRETS_API_TOKEN_SECRET_ID         = "arn:aws:secretsmanager:us-east-1:111122223333:secret:a"
+      SCHOLARCHAIN_SECRETS_ANTHROPIC_API_KEY_SECRET_ID = "arn:aws:secretsmanager:us-east-1:111122223333:secret:b"
+      SCHOLARCHAIN_SECRETS_VOYAGE_API_KEY_SECRET_ID    = "arn:aws:secretsmanager:us-east-1:111122223333:secret:c"
+      SCHOLARCHAIN_MODELS_LLM_PROVIDER                 = "anthropic"
+      SCHOLARCHAIN_MODELS_EMBEDDING_PROVIDER           = "voyage"
+    }
+    error_message = "services: llmProvider anthropic, embeddingProvider voyage, and the api-token, Anthropic and Voyage key IDs."
+  }
+  assert {
+    condition = alltrue([for f in ["loader", "embedding"] : {
+      for e in jsondecode(aws_ecs_task_definition.batch[f].container_definitions)[0].environment : e.name => e.value
+      if can(regex("^SCHOLARCHAIN_(SECRETS_|QUEUES_|MODELS_LLM_PROVIDER$|MODELS_EMBEDDING_PROVIDER$)", e.name))
+      } == {
+      SCHOLARCHAIN_SECRETS_VOYAGE_API_KEY_SECRET_ID = "arn:aws:secretsmanager:us-east-1:111122223333:secret:c"
+      SCHOLARCHAIN_MODELS_EMBEDDING_PROVIDER        = "voyage"
+    }])
+    error_message = "loader and embedding: embeddingProvider voyage and the Voyage key ID only."
+  }
+  assert {
+    condition = {
+      for e in jsondecode(aws_ecs_task_definition.batch["entity-resolution"].container_definitions)[0].environment : e.name => e.value
+      if can(regex("^SCHOLARCHAIN_(SECRETS_|QUEUES_|MODELS_LLM_PROVIDER$|MODELS_EMBEDDING_PROVIDER$)", e.name))
+      } == {
+      SCHOLARCHAIN_SECRETS_ANTHROPIC_API_KEY_SECRET_ID = "arn:aws:secretsmanager:us-east-1:111122223333:secret:b"
+      SCHOLARCHAIN_MODELS_LLM_PROVIDER                 = "anthropic"
+    }
+    error_message = "entity-resolution: llmProvider anthropic and the Anthropic key ID only."
+  }
+  assert {
+    condition = alltrue([for t in [
+      { env = jsondecode(aws_ecs_task_definition.services.container_definitions)[0].environment, role = "runtime" },
+      { env = jsondecode(aws_ecs_task_definition.batch["loader"].container_definitions)[0].environment, role = "loader" },
+      { env = jsondecode(aws_ecs_task_definition.batch["embedding"].container_definitions)[0].environment, role = "embedding" },
+      { env = jsondecode(aws_ecs_task_definition.batch["entity-resolution"].container_definitions)[0].environment, role = "entity-resolution" },
+      ] : toset([for e in t.env : e.value if endswith(e.name, "_SECRET_ID")]) == toset(flatten([
+        for s in jsondecode(aws_iam_role_policy.task[t.role].policy).Statement : flatten([s.Resource])
+        if contains(flatten([s.Action]), "secretsmanager:GetSecretValue")
+    ]))])
+    error_message = "A task carries exactly the key IDs of the secrets its role may read (no key ID its role cannot read)."
+  }
+  assert {
+    condition = alltrue([for td in concat([aws_ecs_task_definition.services], values(aws_ecs_task_definition.batch)) :
+      alltrue([for e in jsondecode(td.container_definitions)[0].environment :
+        e.name != "SCHOLARCHAIN_SECRETS_MODEL_ENDPOINT_SECRET_ID" && !startswith(e.name, "SCHOLARCHAIN_AWS_ENDPOINTS_") &&
+        !endswith(e.name, "_BASE_URL") && !startswith(e.name, "SCHOLARCHAIN_QUEUES_") && !contains(["EMBEDDING_QUEUE_URL", "EMBEDDING_DLQ_URL"], e.name) &&
+        !can(regex("(?i)://(localhost|127\\.0\\.0\\.1)([:/]|$)", e.value))
+    ])])
+    error_message = "No task sets modelEndpointSecretId, an endpoint override, a base URL, a queue URL (no task here produces embedding jobs) or a localhost URL."
+  }
+  # P13B-R3-05: no AWS SDK endpoint override (AWS_ENDPOINT_URL, AWS_ENDPOINT_URL_<SERVICE>), no
+  # JAVA_OPTS or JDK_JAVA_OPTIONS, and no -Daws.* property in any value. JAVA_TOOL_OPTIONS only on
+  # the API task, and only the module's own value.
+  assert {
+    condition = alltrue([for td in concat([aws_ecs_task_definition.services], values(aws_ecs_task_definition.batch)) :
+      alltrue([for e in jsondecode(td.container_definitions)[0].environment :
+        !can(regex("(?i)^AWS_ENDPOINT_URL($|_)", e.name)) && !contains(["JAVA_OPTS", "JDK_JAVA_OPTIONS"], upper(e.name)) &&
+        !can(regex("-Daws\\.", e.value))
+    ])])
+    error_message = "P13B-R3-05: a task sets AWS_ENDPOINT_URL*, JAVA_OPTS, JDK_JAVA_OPTIONS or a -Daws.* property."
+  }
+  assert {
+    condition = (
+      { for e in jsondecode(aws_ecs_task_definition.services.container_definitions)[0].environment : e.name => e.value if upper(e.name) == "JAVA_TOOL_OPTIONS" } == { JAVA_TOOL_OPTIONS = "-Djava.io.tmpdir=/tmp" } &&
+      alltrue([for td in values(aws_ecs_task_definition.batch) : alltrue([for e in jsondecode(td.container_definitions)[0].environment : upper(e.name) != "JAVA_TOOL_OPTIONS"])])
+    )
+    error_message = "P13B-R3-05: JAVA_TOOL_OPTIONS is the module's own -Djava.io.tmpdir=/tmp on the API task only."
+  }
+  assert {
+    condition     = output.task_environments["services"]["SCHOLARCHAIN_MODELS_LLM_PROVIDER"] == "anthropic" && length(output.task_environments) == 4
+    error_message = "The task_environments output lists the four task definitions."
+  }
+}
+
+run "provider_switch_in_common_env_refused" {
+  command = plan
+  variables {
+    config_env = { SCHOLARCHAIN_MODELS_LLM_PROVIDER = "anthropic" }
+  }
+  expect_failures = [var.config_env]
+}
+
+run "model_endpoint_secret_in_common_env_refused" {
+  command = plan
+  variables {
+    config_env = { SCHOLARCHAIN_SECRETS_MODEL_ENDPOINT_SECRET_ID = "arn:aws:secretsmanager:us-east-1:111122223333:secret:b" }
+  }
+  expect_failures = [var.config_env]
+}
+
+run "endpoint_override_refused" {
+  command = plan
+  variables {
+    config_env = { SCHOLARCHAIN_AWS_ENDPOINTS_S3 = "https://s3.example.invalid" }
+  }
+  expect_failures = [var.config_env]
+}
+
+run "base_url_refused" {
+  command = plan
+  variables {
+    config_env = { SCHOLARCHAIN_MODELS_ANTHROPIC_BASE_URL = "https://proxy.example.invalid/v1" }
+  }
+  expect_failures = [var.config_env]
+}
+
+run "localhost_url_refused" {
+  command = plan
+  variables {
+    config_env = { SCHOLARCHAIN_NEPTUNE_ENDPOINT = "http://localhost:8182" }
+  }
+  expect_failures = [var.config_env]
+}
+
+# P13B-R3-05: names outside SCHOLARCHAIN_* that the AWS SDK for Java v2 or the JVM reads.
+run "aws_endpoint_url_refused" {
+  command = plan
+  variables {
+    config_env = { AWS_ENDPOINT_URL = "https://s3.example.invalid" }
+  }
+  expect_failures = [var.config_env]
+}
+
+run "aws_endpoint_url_service_refused" {
+  command = plan
+  variables {
+    config_env = { AWS_ENDPOINT_URL_DYNAMODB = "https://dynamodb.example.invalid" }
+  }
+  expect_failures = [var.config_env]
+}
+
+# A caller's JAVA_TOOL_OPTIONS is refused even though services_env would overwrite it on the API
+# task: the batch tasks would carry it unchanged.
+run "java_tool_options_refused" {
+  command = plan
+  variables {
+    config_env = { JAVA_TOOL_OPTIONS = "-Daws.endpointUrl=https://s3.example.invalid" }
+  }
+  expect_failures = [var.config_env]
+}
+
+run "java_opts_refused" {
+  command = plan
+  variables {
+    config_env = { JAVA_OPTS = "-Daws.endpointUrl=https://s3.example.invalid" }
+  }
+  expect_failures = [var.config_env]
+}
+
+run "jdk_java_options_refused" {
+  command = plan
+  variables {
+    config_env = { JDK_JAVA_OPTIONS = "-Daws.endpointUrl=https://s3.example.invalid" }
+  }
+  expect_failures = [var.config_env]
+}
+
+run "lower_case_endpoint_name_refused" {
+  command = plan
+  variables {
+    config_env = { aws_endpoint_url_s3 = "https://s3.example.invalid" }
+  }
+  expect_failures = [var.config_env]
+}
+
+# P13B-R3-06: the task_model_env output (envs/course passes its "embedding" entry to the worker).
+run "task_model_env_output" {
+  command = plan
+  assert {
+    condition = output.task_model_env["embedding"] == {
+      SCHOLARCHAIN_MODELS_EMBEDDING_PROVIDER        = "voyage"
+      SCHOLARCHAIN_SECRETS_VOYAGE_API_KEY_SECRET_ID = "arn:aws:secretsmanager:us-east-1:111122223333:secret:c"
+    } && toset(keys(output.task_model_env)) == toset(["runtime", "loader", "embedding", "entity-resolution"])
+    error_message = "P13B-R3-06: task_model_env lists every role's provider switches and key IDs."
+  }
+}
+
 run "task_environment" {
   command = plan
   assert {
@@ -178,5 +365,78 @@ run "task_environment" {
       "SCHOLARCHAIN_OPERATIONS_MAX_CONCURRENT_LLM_CALLS=4"
     )
     error_message = "Item 30: the config environment reaches the API task definition."
+  }
+}
+
+# P13B-R4-01: the loader's index check (VectorLoad.checkIndexes -> describe -> GetIndex) is granted
+# on the index ARNs, in LoadVectors; no other task role gets GetIndex (P13B-R5-13: the embedding
+# path calls only get and putBatch).
+run "loader_get_index" {
+  command = plan
+  assert {
+    condition = length([for s in jsondecode(aws_iam_role_policy.task["loader"].policy).Statement : s
+      if s.Sid == "LoadVectors" && contains(flatten([s.Action]), "s3vectors:GetIndex") && toset(flatten([s.Resource])) == toset(values(var.vector_index_arns))
+    ]) == 1
+    error_message = "P13B-R4-01: LoadVectors grants s3vectors:GetIndex on the index ARNs."
+  }
+  assert {
+    condition = alltrue([for r in ["loader", "embedding", "runtime", "entity-resolution"] : alltrue([
+      for s in jsondecode(aws_iam_role_policy.task[r].policy).Statement :
+      !contains(flatten([s.Action]), "s3vectors:GetIndex") || (r == "loader" && s.Sid == "LoadVectors")
+    ])])
+    error_message = "P13B-R4-01/R5-13: only the loader's LoadVectors statement grants s3vectors:GetIndex."
+  }
+}
+
+# P13B-R5-01 (a gate decision): models.maxOutputTokens 16000 and models.requestTimeoutMs 120000 on
+# the services and entity-resolution tasks only, per task (task_model_env), never in the common env.
+run "task_model_limits" {
+  command = plan
+  assert {
+    condition = alltrue([for td in [aws_ecs_task_definition.services, aws_ecs_task_definition.batch["entity-resolution"]] : {
+      for e in jsondecode(td.container_definitions)[0].environment : e.name => e.value
+      if contains(["SCHOLARCHAIN_MODELS_MAX_OUTPUT_TOKENS", "SCHOLARCHAIN_MODELS_REQUEST_TIMEOUT_MS"], e.name)
+      } == {
+      SCHOLARCHAIN_MODELS_MAX_OUTPUT_TOKENS  = "16000"
+      SCHOLARCHAIN_MODELS_REQUEST_TIMEOUT_MS = "120000"
+    }])
+    error_message = "P13B-R5-01: services and entity-resolution carry MAX_OUTPUT_TOKENS=16000 and REQUEST_TIMEOUT_MS=120000."
+  }
+  assert {
+    condition = alltrue([for f in ["loader", "embedding"] : alltrue([
+      for e in jsondecode(aws_ecs_task_definition.batch[f].container_definitions)[0].environment :
+      !contains(["SCHOLARCHAIN_MODELS_MAX_OUTPUT_TOKENS", "SCHOLARCHAIN_MODELS_REQUEST_TIMEOUT_MS"], e.name)
+    ])]) && !contains(keys(output.task_model_env["embedding"]), "SCHOLARCHAIN_MODELS_MAX_OUTPUT_TOKENS")
+    error_message = "P13B-R5-01: the loader and embedding tasks (and the worker's model_env) keep the default model limits."
+  }
+  assert {
+    condition     = output.task_model_env["runtime"]["SCHOLARCHAIN_MODELS_MAX_OUTPUT_TOKENS"] == "16000" && output.task_model_env["entity-resolution"]["SCHOLARCHAIN_MODELS_REQUEST_TIMEOUT_MS"] == "120000"
+    error_message = "P13B-R5-01: the limits go through the per-task map (task_model_env), like the provider switches."
+  }
+}
+
+# P13B-R5-01: the config_env refusals do not refuse these paths, and the per-task value wins on the
+# two language-model tasks while another task keeps the common value.
+run "task_model_limits_win_over_common_env" {
+  command = plan
+  variables {
+    config_env = { SCHOLARCHAIN_MODELS_MAX_OUTPUT_TOKENS = "2048" }
+  }
+  assert {
+    condition = (
+      { for e in jsondecode(aws_ecs_task_definition.services.container_definitions)[0].environment : e.name => e.value }["SCHOLARCHAIN_MODELS_MAX_OUTPUT_TOKENS"] == "16000" &&
+      { for e in jsondecode(aws_ecs_task_definition.batch["entity-resolution"].container_definitions)[0].environment : e.name => e.value }["SCHOLARCHAIN_MODELS_MAX_OUTPUT_TOKENS"] == "16000" &&
+      { for e in jsondecode(aws_ecs_task_definition.batch["loader"].container_definitions)[0].environment : e.name => e.value }["SCHOLARCHAIN_MODELS_MAX_OUTPUT_TOKENS"] == "2048"
+    )
+    error_message = "P13B-R5-01: the per-task limit overrides a common value on services and entity-resolution only."
+  }
+}
+
+# P13B-R5-07: the log groups of every task definition, for the model-usage widget.
+run "log_group_names_output" {
+  command = plan
+  assert {
+    condition     = output.log_group_names == { for k in ["services", "loader", "embedding", "entity-resolution"] : k => "/scholarchain-course/${k}" }
+    error_message = "P13B-R5-07: log_group_names lists the four task log groups."
   }
 }

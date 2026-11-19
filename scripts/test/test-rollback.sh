@@ -42,6 +42,17 @@ record() { # record <target-sha> [estimated] [max] [approval]: writes and commit
   commit_all "human: rollback record ${n}" >/dev/null
   printf '%s' "$rel"
 }
+# record_with <target-sha> <extra line>...: a rollback record with extra key lines; prints the path.
+record_with() {
+  local n rel sha="$1"
+  shift
+  n=$(($(cat "${T}/n") + 1))
+  echo "$n" >"${T}/n"
+  rel="docs/agent-runs/test/human-gate-rollback-${n}.md"
+  write_record "$rel" "approval: rollback" "environment: course" "target-sha: ${sha}" "estimated-cost-usd: 0.10" "max-cost-usd: 1" "$@"
+  commit_all "human: rollback record ${n}" >/dev/null
+  printf '%s' "$rel"
+}
 R=(bash scripts/rollback.sh --env course --to-sha "$TARGET")
 
 # ---------------------------------------------------------------- positive: dry run and execute
@@ -65,6 +76,15 @@ if [[ -z "$drift_line" || -z "$target_line" ]] || ((drift_line >= target_line));
   fail "no-drift plan not made before the rollback plan: $(tf_calls)"
 fi
 ok "P12-R5-01: HEAD is planned at the deployed image_tag first (no change), then at the target"
+# P13B-R3-01: the batch image is looked up too (read-only), before any plan.
+aws_calls | grep -qF -- "ecr describe-images --repository-name scholarchain-course/batch --image-ids imageTag=${TARGET} " ||
+  fail "no batch image lookup: $(aws_calls)"
+has "$out" "target batch image scholarchain-course/batch:${TARGET} sha256:"
+has "$out" "(batch image: present)"
+batch_line="$(grep -n -F 'target batch image' "$out" | head -n 1 | cut -d: -f1)"
+plan_line="$(grep -n -F 'no-drift check' "$out" | head -n 1 | cut -d: -f1)"
+if [[ -z "$batch_line" || -z "$plan_line" ]] || ((batch_line >= plan_line)); then fail "the batch image is not checked before the plans"; fi
+ok "P13B-R3-01: present: rollback.sh looks up <batch repository>:<target> (read-only) before any plan"
 
 reset_fake_logs
 export FAKE_TOKEN="smoke-token-abcdef0123456789abcdef0123456789"
@@ -140,6 +160,9 @@ jq -e --arg t "$TARGET" --arg td "$TD" '.rolledBackTo == $t and .taskDefinition 
   fail "rollback.json: $(cat "${T}/exec/rollback.json")"
 tf_calls | grep -qx -- "apply -input=false -no-color ${T}/exec/rollback.tfplan" || fail "apply of another file: $(tf_calls)"
 ok "execute: applies exactly the restricted plan file, verifies the target revision, writes rollback.json"
+jq -e '.batchImage == "present" and (.batchImageDigest | startswith("sha256:"))' "${T}/exec/rollback.json" >/dev/null ||
+  fail "rollback.json lacks the batch image status: $(cat "${T}/exec/rollback.json")"
+ok "P13B-R3-01: rollback.json records batchImage present and its digest"
 # P12-R6-04: the record names the configuration commit (HEAD) and the image tag deployed before.
 jq -e --arg h "$(head_of)" --arg p "$DEPLOYED" '.headSha == $h and .previousImageTag == $p' "${T}/exec/rollback.json" >/dev/null ||
   fail "rollback.json lacks headSha or previousImageTag: $(cat "${T}/exec/rollback.json")"
@@ -162,6 +185,51 @@ rm scripts/stray
 : >"${FAKE_DIR}/ecr-tags"
 run_refused "target image not in ECR" "not found in ECR" "${R[@]}" --approval-record "$REC" --report-dir "${T}/r1"
 printf '%s\n' "$TARGET" >"${FAKE_DIR}/ecr-tags"
+
+# P13B-R3-01: <services repository>:<target> exists, <batch repository>:<target> does not (a
+# commit before P13B-B7, or an expired batch tag).
+printf '%s\n' "scholarchain-course/services:${TARGET}" >"${FAKE_DIR}/ecr-tags"
+reset_fake_logs
+run_refused "batch image not in ECR" "batch image scholarchain-course/batch:${TARGET} not found in ECR" \
+  "${R[@]}" --approval-record "$REC" --report-dir "${T}/b1" --execute
+has "${T}/refused.out" "the human may accept it with 'allow-missing-batch-image: yes' in the approval record"
+if tf_calls | grep -Eq '^(plan|apply) '; then fail "planned or applied without the batch image: $(tf_calls)"; fi
+ok "P13B-R3-01: missing, refused: no plan and no apply without the batch image when the record does not allow it"
+run_refused "batch image missing, record says no" "batch image scholarchain-course/batch:${TARGET} not found in ECR" \
+  "${R[@]}" --approval-record "$(record_with "$TARGET" "allow-missing-batch-image: no")" --report-dir "${T}/b2"
+ALLOW_REC="$(record_with "$TARGET" "allow-missing-batch-image: yes")"
+reset_fake_logs
+run_ok "batch image missing, allowed (dry run)" "${T}/b3.out" "${R[@]}" --approval-record "$ALLOW_REC" --report-dir "${T}/b3"
+has "${T}/b3.out" "approval record ${REPO}/${ALLOW_REC} (allow-missing-batch-image: yes)"
+has "${T}/b3.out" "going ahead because the record says allow-missing-batch-image: yes"
+has "${T}/b3.out" "(batch image: missing-allowed)"
+no_apply "batch image missing, allowed (dry run)"
+reset_fake_logs
+run_ok "batch image missing, allowed (execute)" "${T}/b4.out" "${R[@]}" --approval-record "$ALLOW_REC" --skip-smoke --report-dir "${T}/b4" --execute
+tf_calls | grep -qx -- "apply -input=false -no-color ${T}/b4/rollback.tfplan" || fail "allowed rollback did not apply its plan: $(tf_calls)"
+jq -e '.batchImage == "missing-allowed" and .batchImageDigest == null' "${T}/b4/rollback.json" >/dev/null ||
+  fail "rollback.json does not record the allowed missing batch image: $(cat "${T}/b4/rollback.json")"
+ok "P13B-R3-01: missing, allowed: 'allow-missing-batch-image: yes' lets the rollback go ahead, with a note and batchImage missing-allowed in rollback.json"
+# The key does not relax the services image check.
+: >"${FAKE_DIR}/ecr-tags"
+run_refused "services image missing, missing batch image allowed" "image scholarchain-course/services:${TARGET} not found in ECR" \
+  "${R[@]}" --approval-record "$ALLOW_REC" --report-dir "${T}/b5"
+# Only ImageNotFoundException counts as missing: a denied lookup is refused even when allowed, and
+# the CLI's error text (which can name the caller) is not printed.
+printf '%s\n' "$TARGET" >"${FAKE_DIR}/ecr-tags"
+reset_fake_logs
+run_refused "batch image lookup denied, missing allowed" "cannot look up batch image scholarchain-course/batch:${TARGET} (AccessDeniedException;" \
+  env FAKE_ECR_DENY_REPO=scholarchain-course/batch "${R[@]}" --approval-record "$ALLOW_REC" --report-dir "${T}/b6" --execute
+hasnt "${T}/refused.out" "when calling the DescribeImages operation"
+no_apply "batch image lookup denied"
+# The key: yes or no, at most once; checked with the record, before any Terraform or AWS call.
+reset_fake_logs
+run_refused "allow-missing-batch-image: maybe" "approval record 'allow-missing-batch-image:' must be yes or no (got 'maybe')" \
+  "${R[@]}" --approval-record "$(record_with "$TARGET" "allow-missing-batch-image: maybe")" --report-dir "${T}/b7"
+run_refused "allow-missing-batch-image twice" "approval record must contain at most one 'allow-missing-batch-image:' line (found 2)" \
+  "${R[@]}" --approval-record "$(record_with "$TARGET" "allow-missing-batch-image: yes" "allow-missing-batch-image: yes")" --report-dir "${T}/b8"
+[[ ! -s "${FAKE_DIR}/terraform.log" && ! -s "${FAKE_DIR}/aws.log" ]] || fail "a bad allow-missing-batch-image key reached terraform or aws: $(tf_calls) $(aws_calls)"
+ok "P13B-R3-01: a bad allow-missing-batch-image value or a repeated key is refused before any Terraform or AWS call"
 # Each case: the real image_tag-change plan plus or with one change. The refusal names the entry.
 MSG="the rollback plan changes more than an image_tag change may"
 plan_with() { jq --argjson extra "$1" '. + $extra' "$ROLLBACK_PLAN" >"${FAKE_DIR}/plan-changes.json"; }

@@ -1,0 +1,82 @@
+Initializing modules...
+- identity in ../../modules/identity
+- network in ../../modules/network
+- observability in ../../modules/observability
+- dynamodb in ../../modules/dynamodb
+- batch_runner in ../../modules/batch-runner
+- neptune in ../../modules/neptune
+- foundation in ../../modules/foundation
+- workflow in ../../modules/workflow
+- data_lake in ../../modules/data-lake
+- vectors in ../../modules/vectors
+- runtime in ../../modules/runtime
+- embedding_worker in ../../modules/embedding-worker
+
+Initializing provider plugins...
+- terraform.io/builtin/terraform is built in to Terraform
+- Finding hashicorp/aws versions matching "6.73.0"...
+- Installing hashicorp/aws v6.73.0...
+- Installed hashicorp/aws v6.73.0 (unauthenticated)
+
+Terraform has created a lock file .terraform.lock.hcl to record the provider
+selections it made above. Include this file in your version control repository
+so that Terraform can guarantee to make the same selections by default when
+you run "terraform init" in the future.
+
+
+Warning: Incomplete lock file information for providers
+
+Due to your customized provider installation methods, Terraform was forced to
+calculate lock file checksums locally for the following providers:
+  - hashicorp/aws
+
+The current .terraform.lock.hcl file only includes checksums for
+darwin_arm64, so Terraform running on another platform will fail to install
+these providers.
+
+To calculate additional checksums for another platform, run:
+  terraform providers lock -platform=linux_amd64
+(where linux_amd64 is the platform to generate)
+Terraform has been successfully initialized!
+
+You may now begin working with Terraform. Try running "terraform plan" to see
+any changes that are required for your infrastructure. All Terraform commands
+should now work.
+
+If you ever set or change modules or backend configuration for Terraform,
+rerun this command to reinitialize your working directory. If you forget, other
+commands will detect it and remind you to do so if necessary.
+tests/deployment_env.tftest.hcl... in progress
+  run "deployed_task_environments"... pass
+tests/deployment_env.tftest.hcl... tearing down
+tests/deployment_env.tftest.hcl... pass
+tests/image_tag_change.tftest.hcl... in progress
+  run "deploy_revision_a"... pass
+  run "no_drift_plan_at_revision_a"... pass
+  run "rollback_plan_to_revision_b"... pass
+tests/image_tag_change.tftest.hcl... tearing down
+tests/image_tag_change.tftest.hcl... pass
+tests/offline.tftest.hcl... in progress
+  run "defaults"... pass
+  run "secret_id_in_app_config_refused"... pass
+  run "provider_switch_in_app_config_refused"... pass
+  run "endpoint_override_in_app_config_refused"... pass
+  run "base_url_in_app_config_refused"... pass
+  run "localhost_queue_in_app_config_refused"... pass
+  run "worker_command_of_another_family_refused"... pass
+  run "operations_limits_follow_variables"... pass
+  run "api_min_tasks_zero_refused"... pass
+  run "api_min_above_max_refused"... pass
+  run "api_max_tasks_four_refused"... pass
+  run "max_workers_four_refused"... pass
+  run "max_workers_zero_refused"... pass
+  run "operations_key_in_app_config_refused"... pass
+  run "moving_worker_image_tag_refused"... pass
+  run "deadline_above_cloudfront_timeout_refused"... pass
+  run "slow_scale_in_cooldown_refused"... pass
+  run "scale_in_window_below_start_cooldown_refused"... pass
+  run "longer_start_cooldown_needs_a_longer_scale_in_window"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 23 passed, 0 failed.

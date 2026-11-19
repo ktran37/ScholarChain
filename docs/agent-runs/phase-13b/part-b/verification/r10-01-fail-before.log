@@ -1,0 +1,27 @@
+P13B-B6-REPAIR-02 R10-01 fail-before (service-engineer, 2026-11-18).
+State: BatchMain had only the test seam `gatedPorts` added (no behaviour change); EntityResolutionJob
+and LanguageModelAdjudicator were unchanged (the ER per-call timeout was the policy's 10000 ms).
+Command: sbt -batch "services/testOnly org.scholarchain.services.ErBatchJobSpec"   (exit 1)
+Output as printed by sbt (ANSI colour codes removed; the counters line is verbatim):
+
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 2 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run org.scholarchain.services.ErBatchJobSpec started
+==> X org.scholarchain.services.ErBatchJobSpec.R10-01: a live adjudication slower than the policy's 10 s but within the derived bound is decided, and its model_call line is logged before the summary 10.106s munit.FailException: modules/services/src/test/scala/org/scholarchain/services/ErBatchJobSpec.scala:820 timed out: {"inputBytesRead":16194,"inputWorkLines":6,"inputCandidateLines":3,"inputPairLines":0,"maxPairs":1,"adjudicationCallBudget":1,"firewallPairs":1,"firewallHeldOutPairs":1,"adjudicationProviderCalls":1,"pairsSkippedHeldOutFirewall":0,"llm.LLM_CALL_BUDGET_EXHAUSTED":2,"llm.LLM_TIMEOUT":1,"llm.llmFailedClosed":1,"llm.llmSkipped":2,"decisions":3,"canonicalLinks":6,"reviewItems":3,"invalidInputs":0,"overflowPairs":0,"unattributedInvalid":0,"RESEARCHER_IDENTITY.input":3,"RESEARCHER_IDENTITY.accepted":0,"RESEARCHER_IDENTITY.rejected":0,"RESEARCHER_IDENTITY.unresolved":3,"RESEARCHER_IDENTITY.conflict":0,"RESEARCHER_IDENTITY.overflow":0,"RESEARCHER_IDENTITY.invalid":0,"WORK.input":0,"WORK.accepted":0,"WORK.rejected":0,"WORK.unresolved":0,"WORK.conflict":0,"WORK.overflow":0,"WORK.invalid":0,"outputFiles":15,"objectsCreated":15,"objectsUnchanged":0,"outputBytesWritten":36598,"uploadFailures":0,"portItemsWritten":0,"portMessagesDeleted":0,"portMessagesReceived":0,"portMessagesSent":0,"portNeptuneLoadsSubmitted":0,"portNeptuneSubmitsUnknown":0,"portObjectsCreated":15,"portVectorsPut":0}
+819:      assertEquals(c(s, "adjudicationProviderCalls"), 1.0)
+820:      assert(!s("counters").obj.contains("llm.LLM_TIMEOUT"), s"timed out: ${s("counters")}")
+821:      assertEquals(c(s, "llm.llmDecided"), 1.0, s.toString)
+    at munit.FunSuite.assert(FunSuite.scala:12)
+    at org.scholarchain.services.ErBatchJobSpec.$init$$$anonfun$10(ErBatchJobSpec.scala:820)
+org.scholarchain.services.ErBatchJobSpec: finished 11.473s
+Test run org.scholarchain.services.ErBatchJobSpec finished: 1 failed, 0 ignored, 10 total 11.476s
+[error] Failed: Total 10, Failed 1, Errors 0, Passed 9
+[error] Failed tests:
+[error] 	org.scholarchain.services.ErBatchJobSpec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 17 s, completed Nov 18, 2026, 12:55:48 PM

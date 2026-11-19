@@ -25,7 +25,72 @@ class EmbeddingModelsSpec extends FunSuite {
     assertEquals(t.version, "titan-embed-text-v2:0/1024/cosine/l2-unit/1")
     assertEquals(t.maxInputChars, EmbeddingDocument.MaxTextLength)
     assert(!t.implemented, "no Bedrock client in this build")
-    assertEquals(EmbeddingModels.RegistryVersion, "embedding-model-registry/1")
+    assertEquals(EmbeddingModels.RegistryVersion, "embedding-model-registry/2")
+  }
+
+  test("registry /2: voyage-4-lite at 256, 512, 1024 and 2048 only, cosine, provider voyage") {
+    Vector(256, 512, 1024, 2048).foreach { d =>
+      val s =
+        EmbeddingModels.resolve(EmbeddingModels.VoyageLiteId, Some(d), Some("cosine")).toOption.get
+      assertEquals(
+        (s.provider, s.dimension, s.metric, s.implemented),
+        ("voyage", d, DistanceMetric.COSINE, true)
+      )
+      assertEquals(s.version, s"voyage-4-lite/$d/cosine/l2-unit/1")
+    }
+    Vector(128, 300, 768, 4096).foreach(d =>
+      assert(
+        EmbeddingModels.resolve(EmbeddingModels.VoyageLiteId, Some(d), Some("cosine")).isLeft,
+        d.toString
+      )
+    )
+  }
+
+  test(
+    "embedderFor (local provider) refuses voyage-4-lite; the provider switch needs the Voyage client"
+  ) {
+    val v = models(EmbeddingModels.VoyageLiteId)
+    assert(
+      EmbeddingModels
+        .embedderFor(v, vectors(Some(256)))
+        .left
+        .exists(_.contains("embeddingProvider"))
+    )
+    val voyage = v.copy(embeddingProvider = ModelsConfig.Voyage)
+    assert(
+      EmbeddingModels.embedderFor(voyage, vectors(Some(256))).left.exists(_.contains("Voyage"))
+    )
+    val fake = new Embedder {
+      val modelId = EmbeddingModels.VoyageLiteId
+      val dimension = 256
+      def embed(text: String) = Right(Vector.fill(256)(1f))
+    }
+    assertEquals(
+      EmbeddingModels.embedderFor(voyage, vectors(Some(256)), _ => Right(fake)).map(_.modelId),
+      Right(EmbeddingModels.VoyageLiteId)
+    )
+    // the effective dimension (default 256) must equal the index dimension
+    assert(EmbeddingModels.embedderFor(voyage, vectors(Some(1024)), _ => Right(fake)).isLeft)
+    // a client of another dimension is refused by the binding check
+    val wrong = voyage.copy(embeddingDimension = Some(1024))
+    assert(EmbeddingModels.embedderFor(wrong, vectors(Some(1024)), _ => Right(fake)).isLeft)
+  }
+
+  test(
+    "review P13B-R2-05 (d): the local embedder is sized from s3Vectors.dimension, never effectiveEmbeddingDimension"
+  ) {
+    val cfg = models(EmbeddingModels.LocalHashId).copy(embeddingDimension = Some(256))
+    assertEquals(cfg.effectiveEmbeddingDimension, 256)
+    assertEquals(
+      EmbeddingModels.embedderFor(cfg, vectors(Some(1024))).map(_.dimension),
+      Right(1024)
+    )
+    assertEquals(
+      EmbeddingModels
+        .embedderFor(cfg, vectors(Some(1024)), _ => Left("not called"))
+        .map(_.dimension),
+      Right(1024)
+    )
   }
 
   test("registry: the local model ID can never be mistaken for a Titan or Bedrock ID") {
@@ -59,7 +124,7 @@ class EmbeddingModelsSpec extends FunSuite {
     )
   }
 
-  test("embedderFor: Titan is refused (no Bedrock client); the local model gets its dimension") {
+  test("embedderFor: Titan is refused (no Titan client); the local model gets its dimension") {
     val titan =
       EmbeddingModels.embedderFor(models(EmbeddingModels.TitanTextV2Id), vectors(Some(1024)))
     assert(titan.left.exists(_.contains("no client")), titan)

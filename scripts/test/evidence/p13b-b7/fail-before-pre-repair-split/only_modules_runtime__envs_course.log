@@ -1,0 +1,349 @@
+Initializing modules...
+- workflow in ../../modules/workflow
+- data_lake in ../../modules/data-lake
+- identity in ../../modules/identity
+- network in ../../modules/network
+- neptune in ../../modules/neptune
+- foundation in ../../modules/foundation
+- batch_runner in ../../modules/batch-runner
+- vectors in ../../modules/vectors
+- dynamodb in ../../modules/dynamodb
+- observability in ../../modules/observability
+- embedding_worker in ../../modules/embedding-worker
+- runtime in ../../modules/runtime
+
+Initializing provider plugins...
+- terraform.io/builtin/terraform is built in to Terraform
+- Finding hashicorp/aws versions matching "6.73.0"...
+- Installing hashicorp/aws v6.73.0...
+- Installed hashicorp/aws v6.73.0 (unauthenticated)
+
+Terraform has created a lock file .terraform.lock.hcl to record the provider
+selections it made above. Include this file in your version control repository
+so that Terraform can guarantee to make the same selections by default when
+you run "terraform init" in the future.
+
+
+Warning: Incomplete lock file information for providers
+
+Due to your customized provider installation methods, Terraform was forced to
+calculate lock file checksums locally for the following providers:
+  - hashicorp/aws
+
+The current .terraform.lock.hcl file only includes checksums for
+darwin_arm64, so Terraform running on another platform will fail to install
+these providers.
+
+To calculate additional checksums for another platform, run:
+  terraform providers lock -platform=linux_amd64
+(where linux_amd64 is the platform to generate)
+Terraform has been successfully initialized!
+
+You may now begin working with Terraform. Try running "terraform plan" to see
+any changes that are required for your infrastructure. All Terraform commands
+should now work.
+
+If you ever set or change modules or backend configuration for Terraform,
+rerun this command to reinitialize your working directory. If you forget, other
+commands will detect it and remind you to do so if necessary.
+tests/deployment_env--001.tftest.hcl... in progress
+  run "deployed_task_environments"... fail
+
+Error: Unsupported attribute
+
+  on main.tf line 279, in module "embedding_worker":
+ 279:   model_env            = module.runtime.task_model_env["embedding"]
+    ├────────────────
+    │ module.runtime is object with 28 attributes
+
+This object does not have an attribute named "task_model_env".
+tests/deployment_env--001.tftest.hcl... tearing down
+tests/deployment_env--001.tftest.hcl... fail
+tests/image_tag_change--001.tftest.hcl... in progress
+  run "deploy_revision_a"... fail
+
+Error: Unsupported attribute
+
+  on main.tf line 279, in module "embedding_worker":
+ 279:   model_env            = module.runtime.task_model_env["embedding"]
+    ├────────────────
+    │ module.runtime is object with 28 attributes
+
+This object does not have an attribute named "task_model_env".
+tests/image_tag_change--001.tftest.hcl... tearing down
+tests/image_tag_change--001.tftest.hcl... fail
+tests/image_tag_change--002.tftest.hcl... in progress
+  run "no_drift_plan_at_revision_a"... fail
+
+Error: Unsupported attribute
+
+  on main.tf line 279, in module "embedding_worker":
+ 279:   model_env            = module.runtime.task_model_env["embedding"]
+    ├────────────────
+    │ module.runtime is object with 28 attributes
+
+This object does not have an attribute named "task_model_env".
+tests/image_tag_change--002.tftest.hcl... tearing down
+tests/image_tag_change--002.tftest.hcl... fail
+tests/image_tag_change--003.tftest.hcl... in progress
+  run "rollback_plan_to_revision_b"... fail
+
+Error: Unsupported attribute
+
+  on main.tf line 279, in module "embedding_worker":
+ 279:   model_env            = module.runtime.task_model_env["embedding"]
+    ├────────────────
+    │ module.runtime is object with 28 attributes
+
+This object does not have an attribute named "task_model_env".
+tests/image_tag_change--003.tftest.hcl... tearing down
+tests/image_tag_change--003.tftest.hcl... fail
+tests/offline--001.tftest.hcl... in progress
+  run "defaults"... fail
+
+Error: Unsupported attribute
+
+  on main.tf line 279, in module "embedding_worker":
+ 279:   model_env            = module.runtime.task_model_env["embedding"]
+    ├────────────────
+    │ module.runtime is object with 28 attributes
+
+This object does not have an attribute named "task_model_env".
+tests/offline--001.tftest.hcl... tearing down
+tests/offline--001.tftest.hcl... fail
+tests/offline--002.tftest.hcl... in progress
+  run "secret_id_in_app_config_refused"... fail
+
+Error: Unsupported attribute
+
+  on main.tf line 279, in module "embedding_worker":
+ 279:   model_env            = module.runtime.task_model_env["embedding"]
+    ├────────────────
+    │ module.runtime is object with 28 attributes
+
+This object does not have an attribute named "task_model_env".
+tests/offline--002.tftest.hcl... tearing down
+tests/offline--002.tftest.hcl... fail
+tests/offline--003.tftest.hcl... in progress
+  run "provider_switch_in_app_config_refused"... fail
+
+Error: Unsupported attribute
+
+  on main.tf line 279, in module "embedding_worker":
+ 279:   model_env            = module.runtime.task_model_env["embedding"]
+    ├────────────────
+    │ module.runtime is object with 28 attributes
+
+This object does not have an attribute named "task_model_env".
+tests/offline--003.tftest.hcl... tearing down
+tests/offline--003.tftest.hcl... fail
+tests/offline--004.tftest.hcl... in progress
+  run "endpoint_override_in_app_config_refused"... fail
+
+Error: Unsupported attribute
+
+  on main.tf line 279, in module "embedding_worker":
+ 279:   model_env            = module.runtime.task_model_env["embedding"]
+    ├────────────────
+    │ module.runtime is object with 28 attributes
+
+This object does not have an attribute named "task_model_env".
+tests/offline--004.tftest.hcl... tearing down
+tests/offline--004.tftest.hcl... fail
+tests/offline--005.tftest.hcl... in progress
+  run "base_url_in_app_config_refused"... fail
+
+Error: Unsupported attribute
+
+  on main.tf line 279, in module "embedding_worker":
+ 279:   model_env            = module.runtime.task_model_env["embedding"]
+    ├────────────────
+    │ module.runtime is object with 28 attributes
+
+This object does not have an attribute named "task_model_env".
+tests/offline--005.tftest.hcl... tearing down
+tests/offline--005.tftest.hcl... fail
+tests/offline--006.tftest.hcl... in progress
+  run "localhost_queue_in_app_config_refused"... fail
+
+Error: Unsupported attribute
+
+  on main.tf line 279, in module "embedding_worker":
+ 279:   model_env            = module.runtime.task_model_env["embedding"]
+    ├────────────────
+    │ module.runtime is object with 28 attributes
+
+This object does not have an attribute named "task_model_env".
+tests/offline--006.tftest.hcl... tearing down
+tests/offline--006.tftest.hcl... fail
+tests/offline--007.tftest.hcl... in progress
+  run "worker_command_of_another_family_refused"... fail
+
+Error: Unsupported attribute
+
+  on main.tf line 279, in module "embedding_worker":
+ 279:   model_env            = module.runtime.task_model_env["embedding"]
+    ├────────────────
+    │ module.runtime is object with 28 attributes
+
+This object does not have an attribute named "task_model_env".
+tests/offline--007.tftest.hcl... tearing down
+tests/offline--007.tftest.hcl... fail
+tests/offline--008.tftest.hcl... in progress
+  run "operations_limits_follow_variables"... fail
+
+Error: Unsupported attribute
+
+  on main.tf line 279, in module "embedding_worker":
+ 279:   model_env            = module.runtime.task_model_env["embedding"]
+    ├────────────────
+    │ module.runtime is object with 28 attributes
+
+This object does not have an attribute named "task_model_env".
+tests/offline--008.tftest.hcl... tearing down
+tests/offline--008.tftest.hcl... fail
+tests/offline--009.tftest.hcl... in progress
+  run "api_min_tasks_zero_refused"... fail
+
+Error: Unsupported attribute
+
+  on main.tf line 279, in module "embedding_worker":
+ 279:   model_env            = module.runtime.task_model_env["embedding"]
+    ├────────────────
+    │ module.runtime is object with 28 attributes
+
+This object does not have an attribute named "task_model_env".
+tests/offline--009.tftest.hcl... tearing down
+tests/offline--009.tftest.hcl... fail
+tests/offline--010.tftest.hcl... in progress
+  run "api_min_above_max_refused"... fail
+
+Error: Unsupported attribute
+
+  on main.tf line 279, in module "embedding_worker":
+ 279:   model_env            = module.runtime.task_model_env["embedding"]
+    ├────────────────
+    │ module.runtime is object with 28 attributes
+
+This object does not have an attribute named "task_model_env".
+tests/offline--010.tftest.hcl... tearing down
+tests/offline--010.tftest.hcl... fail
+tests/offline--011.tftest.hcl... in progress
+  run "api_max_tasks_four_refused"... fail
+
+Error: Unsupported attribute
+
+  on main.tf line 279, in module "embedding_worker":
+ 279:   model_env            = module.runtime.task_model_env["embedding"]
+    ├────────────────
+    │ module.runtime is object with 28 attributes
+
+This object does not have an attribute named "task_model_env".
+tests/offline--011.tftest.hcl... tearing down
+tests/offline--011.tftest.hcl... fail
+tests/offline--012.tftest.hcl... in progress
+  run "max_workers_four_refused"... fail
+
+Error: Unsupported attribute
+
+  on main.tf line 279, in module "embedding_worker":
+ 279:   model_env            = module.runtime.task_model_env["embedding"]
+    ├────────────────
+    │ module.runtime is object with 28 attributes
+
+This object does not have an attribute named "task_model_env".
+tests/offline--012.tftest.hcl... tearing down
+tests/offline--012.tftest.hcl... fail
+tests/offline--013.tftest.hcl... in progress
+  run "max_workers_zero_refused"... fail
+
+Error: Unsupported attribute
+
+  on main.tf line 279, in module "embedding_worker":
+ 279:   model_env            = module.runtime.task_model_env["embedding"]
+    ├────────────────
+    │ module.runtime is object with 28 attributes
+
+This object does not have an attribute named "task_model_env".
+tests/offline--013.tftest.hcl... tearing down
+tests/offline--013.tftest.hcl... fail
+tests/offline--014.tftest.hcl... in progress
+  run "operations_key_in_app_config_refused"... fail
+
+Error: Unsupported attribute
+
+  on main.tf line 279, in module "embedding_worker":
+ 279:   model_env            = module.runtime.task_model_env["embedding"]
+    ├────────────────
+    │ module.runtime is object with 28 attributes
+
+This object does not have an attribute named "task_model_env".
+tests/offline--014.tftest.hcl... tearing down
+tests/offline--014.tftest.hcl... fail
+tests/offline--015.tftest.hcl... in progress
+  run "moving_worker_image_tag_refused"... fail
+
+Error: Unsupported attribute
+
+  on main.tf line 279, in module "embedding_worker":
+ 279:   model_env            = module.runtime.task_model_env["embedding"]
+    ├────────────────
+    │ module.runtime is object with 28 attributes
+
+This object does not have an attribute named "task_model_env".
+tests/offline--015.tftest.hcl... tearing down
+tests/offline--015.tftest.hcl... fail
+tests/offline--016.tftest.hcl... in progress
+  run "deadline_above_cloudfront_timeout_refused"... fail
+
+Error: Unsupported attribute
+
+  on main.tf line 279, in module "embedding_worker":
+ 279:   model_env            = module.runtime.task_model_env["embedding"]
+    ├────────────────
+    │ module.runtime is object with 28 attributes
+
+This object does not have an attribute named "task_model_env".
+tests/offline--016.tftest.hcl... tearing down
+tests/offline--016.tftest.hcl... fail
+tests/offline--017.tftest.hcl... in progress
+  run "slow_scale_in_cooldown_refused"... fail
+
+Error: Unsupported attribute
+
+  on main.tf line 279, in module "embedding_worker":
+ 279:   model_env            = module.runtime.task_model_env["embedding"]
+    ├────────────────
+    │ module.runtime is object with 28 attributes
+
+This object does not have an attribute named "task_model_env".
+tests/offline--017.tftest.hcl... tearing down
+tests/offline--017.tftest.hcl... fail
+tests/offline--018.tftest.hcl... in progress
+  run "scale_in_window_below_start_cooldown_refused"... fail
+
+Error: Unsupported attribute
+
+  on main.tf line 279, in module "embedding_worker":
+ 279:   model_env            = module.runtime.task_model_env["embedding"]
+    ├────────────────
+    │ module.runtime is object with 28 attributes
+
+This object does not have an attribute named "task_model_env".
+tests/offline--018.tftest.hcl... tearing down
+tests/offline--018.tftest.hcl... fail
+tests/offline--019.tftest.hcl... in progress
+  run "longer_start_cooldown_needs_a_longer_scale_in_window"... fail
+
+Error: Unsupported attribute
+
+  on main.tf line 279, in module "embedding_worker":
+ 279:   model_env            = module.runtime.task_model_env["embedding"]
+    ├────────────────
+    │ module.runtime is object with 28 attributes
+
+This object does not have an attribute named "task_model_env".
+tests/offline--019.tftest.hcl... tearing down
+tests/offline--019.tftest.hcl... fail
+
+Failure! 0 passed, 23 failed.

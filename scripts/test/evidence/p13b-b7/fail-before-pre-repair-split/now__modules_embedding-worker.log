@@ -1,0 +1,131 @@
+Initializing provider plugins...
+- Finding latest version of hashicorp/aws...
+- Installing hashicorp/aws v6.73.0...
+- Installed hashicorp/aws v6.73.0 (unauthenticated)
+
+Terraform has created a lock file .terraform.lock.hcl to record the provider
+selections it made above. Include this file in your version control repository
+so that Terraform can guarantee to make the same selections by default when
+you run "terraform init" in the future.
+
+
+Warning: Incomplete lock file information for providers
+
+Due to your customized provider installation methods, Terraform was forced to
+calculate lock file checksums locally for the following providers:
+  - hashicorp/aws
+
+The current .terraform.lock.hcl file only includes checksums for
+darwin_arm64, so Terraform running on another platform will fail to install
+these providers.
+
+To calculate additional checksums for another platform, run:
+  terraform providers lock -platform=linux_amd64
+(where linux_amd64 is the platform to generate)
+Terraform has been successfully initialized!
+
+You may now begin working with Terraform. Try running "terraform plan" to see
+any changes that are required for your infrastructure. All Terraform commands
+should now work.
+
+If you ever set or change modules or backend configuration for Terraform,
+rerun this command to reinitialize your working directory. If you forget, other
+commands will detect it and remind you to do so if necessary.
+tests/offline--001.tftest.hcl... in progress
+  run "queues"... pass
+tests/offline--001.tftest.hcl... tearing down
+tests/offline--001.tftest.hcl... pass
+tests/offline--002.tftest.hcl... in progress
+  run "queue_policies"... pass
+tests/offline--002.tftest.hcl... tearing down
+tests/offline--002.tftest.hcl... pass
+tests/offline--003.tftest.hcl... in progress
+  run "worker_service_and_scaling"... pass
+tests/offline--003.tftest.hcl... tearing down
+tests/offline--003.tftest.hcl... pass
+tests/offline--004.tftest.hcl... in progress
+  run "busy_queue_never_lowers_capacity"... pass
+tests/offline--004.tftest.hcl... tearing down
+tests/offline--004.tftest.hcl... pass
+tests/offline--005.tftest.hcl... in progress
+  run "one_message_with_a_starting_worker_stays_at_one"... pass
+tests/offline--005.tftest.hcl... tearing down
+tests/offline--005.tftest.hcl... pass
+tests/offline--006.tftest.hcl... in progress
+  run "start_cooldown_below_the_live_delay_bound_is_rejected"... pass
+tests/offline--006.tftest.hcl... tearing down
+tests/offline--006.tftest.hcl... pass
+tests/offline--007.tftest.hcl... in progress
+  run "start_cooldown_above_the_scale_in_window_is_rejected"... pass
+tests/offline--007.tftest.hcl... tearing down
+tests/offline--007.tftest.hcl... pass
+tests/offline--008.tftest.hcl... in progress
+  run "the_old_60_second_cooldown_is_rejected"... pass
+tests/offline--008.tftest.hcl... tearing down
+tests/offline--008.tftest.hcl... pass
+tests/offline--009.tftest.hcl... in progress
+  run "single_worker_bound"... pass
+tests/offline--009.tftest.hcl... tearing down
+tests/offline--009.tftest.hcl... pass
+tests/offline--010.tftest.hcl... in progress
+  run "iam_split"... pass
+tests/offline--010.tftest.hcl... tearing down
+tests/offline--010.tftest.hcl... pass
+tests/offline--011.tftest.hcl... in progress
+  run "worker_task"... pass
+tests/offline--011.tftest.hcl... tearing down
+tests/offline--011.tftest.hcl... pass
+tests/offline--012.tftest.hcl... in progress
+  run "worker_command_variable"... pass
+tests/offline--012.tftest.hcl... tearing down
+tests/offline--012.tftest.hcl... pass
+tests/offline--013.tftest.hcl... in progress
+  run "worker_command_not_the_embedding_family_refused"... pass
+tests/offline--013.tftest.hcl... tearing down
+tests/offline--013.tftest.hcl... pass
+tests/offline--014.tftest.hcl... in progress
+  run "worker_provider_switch_in_common_env_refused"... pass
+tests/offline--014.tftest.hcl... tearing down
+tests/offline--014.tftest.hcl... pass
+tests/offline--015.tftest.hcl... in progress
+  run "worker_localhost_queue_refused"... pass
+tests/offline--015.tftest.hcl... tearing down
+tests/offline--015.tftest.hcl... pass
+tests/offline--016.tftest.hcl... in progress
+  run "worker_aws_endpoint_url_refused"... pass
+tests/offline--016.tftest.hcl... tearing down
+tests/offline--016.tftest.hcl... pass
+tests/offline--017.tftest.hcl... in progress
+  run "worker_aws_endpoint_url_service_refused"... pass
+tests/offline--017.tftest.hcl... tearing down
+tests/offline--017.tftest.hcl... pass
+tests/offline--018.tftest.hcl... in progress
+  run "worker_java_tool_options_refused"... pass
+tests/offline--018.tftest.hcl... tearing down
+tests/offline--018.tftest.hcl... pass
+tests/offline--019.tftest.hcl... in progress
+  run "worker_java_opts_refused"... pass
+tests/offline--019.tftest.hcl... tearing down
+tests/offline--019.tftest.hcl... pass
+tests/offline--020.tftest.hcl... in progress
+  run "worker_jdk_java_options_refused"... pass
+tests/offline--020.tftest.hcl... tearing down
+tests/offline--020.tftest.hcl... pass
+tests/offline--021.tftest.hcl... in progress
+  run "worker_model_env_other_name_refused"... pass
+tests/offline--021.tftest.hcl... tearing down
+tests/offline--021.tftest.hcl... pass
+tests/offline--022.tftest.hcl... in progress
+  run "worker_model_env_endpoint_secret_refused"... pass
+tests/offline--022.tftest.hcl... tearing down
+tests/offline--022.tftest.hcl... pass
+tests/offline--023.tftest.hcl... in progress
+  run "worker_model_env_empty_key_id_refused"... pass
+tests/offline--023.tftest.hcl... tearing down
+tests/offline--023.tftest.hcl... pass
+tests/offline--024.tftest.hcl... in progress
+  run "worker_model_env_without_key_id_refused"... pass
+tests/offline--024.tftest.hcl... tearing down
+tests/offline--024.tftest.hcl... pass
+
+Success! 24 passed, 0 failed.

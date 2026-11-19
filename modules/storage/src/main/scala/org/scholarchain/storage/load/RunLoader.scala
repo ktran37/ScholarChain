@@ -765,6 +765,9 @@ final class RunLoader(ports: LoadPorts, settings: LoadSettings, sleeper: Sleeper
     err.toLeft(out)
   }
 
+  /** One open submit attempt: its RunLedger step, the stored entry and its record. */
+  private type OpenAttempt = (String, LedgerEntry, SubmitAttemptRecord)
+
   /** A late load the scan found and recorded: the attempt step, its stored entry, the record as now
     * stored (RECONCILED, `loadIds` the loads found) and the status read for each load.
     */
@@ -834,7 +837,7 @@ final class RunLoader(ports: LoadPorts, settings: LoadSettings, sleeper: Sleeper
     private def known(
         all: Vector[(String, LedgerEntry, Option[SubmitAttemptRecord])]
     ): Set[String] =
-      noted ++ all.flatMap((_, e, r) => e.loadId.toVector ++ r.toVector.flatMap(_.attempt.loadIds))
+      noted ++ all.flatMap((_, e, r) => e.loadId.toVector ++ r.toVector.flatMap(_.ownLoadIds))
 
     /** Scans `listing` against `open` (`SubmitReconcile.scan`) and records every load found in its
       * attempt step (RECONCILED, the step's own set hash). `all` is every attempt step of the run
@@ -1000,6 +1003,9 @@ final class RunLoader(ports: LoadPorts, settings: LoadSettings, sleeper: Sleeper
     val step = RunLedger.neptuneStep(kind)
     var submitted = Vector.empty[String]
     var attempts = Vector.empty[NeptuneSubmitAttempt]
+    // Open NOT_ACCEPTED attempts of this folder and the load ID a direct submit returned
+    // (`storage-loader/10`, P11-R4-01); written by `noteAccepted` after the Neptune step.
+    var toNote = Vector.empty[(OpenAttempt, String)]
     val prior = ledger.get(runId, step)
     // The load ID the Neptune step holds now; kept when the step moves to SUBMIT_UNKNOWN.
     var stepLoadId: Option[String] = prior.toOption.flatten.flatMap(_.loadId)
@@ -1043,7 +1049,7 @@ final class RunLoader(ports: LoadPorts, settings: LoadSettings, sleeper: Sleeper
     /** Every load ID this run has recorded for the folder (the reconciliation's `known`). */
     def knownIds(steps: Vector[(String, LedgerEntry)]): Set[String] =
       stepLoadId.toSet ++ submitted ++ steps.flatMap { (_, e) =>
-        e.loadId.toVector ++ attemptRecord(e).toVector.flatMap(_.attempt.loadIds)
+        e.loadId.toVector ++ attemptRecord(e).toVector.flatMap(_.ownLoadIds)
       }
 
     /** Reconciles the attempt stored in step `name`: `Right(Some(id))` adopts the accepted load
@@ -1097,12 +1103,15 @@ final class RunLoader(ports: LoadPorts, settings: LoadSettings, sleeper: Sleeper
       * the final sweep decides them.
       *
       * Returns `Left(why)` (do not submit), `Right(Left((id, request)))` (a late load adopted, with
-      * the request as sent), or `Right(Right(before))`: submit, and store `before` with the attempt
-      * (this listing; `None` when it failed and `source` has no NOT_ACCEPTED attempt).
+      * the request as sent), or `Right(Right((before, open)))`: submit, and store `before` with the
+      * attempt (this listing; `None` when it failed and `source` has no NOT_ACCEPTED attempt).
+      * `open` holds the NOT_ACCEPTED attempts of `source` this check left open; a load ID the
+      * submit then returns directly is noted in each of them (`noteAccepted`, `storage-loader/10`,
+      * P11-R4-01).
       */
     def lateCheck(
         source: String
-    ): Either[String, Either[(String, String), Option[Vector[String]]]] = {
+    ): Either[String, Either[(String, String), (Option[Vector[String]], Vector[OpenAttempt])]] = {
       val stopped = s"late-acceptance check before the submit of $source: "
       val notAccepted = SubmitOutcome.NOT_ACCEPTED.toString
       watch
@@ -1114,8 +1123,8 @@ final class RunLoader(ports: LoadPorts, settings: LoadSettings, sleeper: Sleeper
           val listing = SubmitReconcile.listing(ports.graph, settings.retry, sleeper)
           val mine = open.filter((_, e, r) => r.attempt.source == source && e.status == notAccepted)
           (open.isEmpty, listing) match {
-            case (true, _)                     => Right(Right(listing))
-            case (false, None) if mine.isEmpty => Right(Right(None))
+            case (true, _)                     => Right(Right((listing, Vector.empty)))
+            case (false, None) if mine.isEmpty => Right(Right((None, Vector.empty)))
             case (false, None)                 =>
               Left(
                 stopped + "load jobs not listed; the folder is not submitted again until it is " +
@@ -1150,6 +1159,11 @@ final class RunLoader(ports: LoadPorts, settings: LoadSettings, sleeper: Sleeper
                         if r.attempt.source == source && e.status == notAccepted =>
                       s"RunLedger step $n (NOT_ACCEPTED): $why"
                   }
+                  val stillOpen = out.rest.collect {
+                    case (n, e, r, SubmitReconcile.Result.NotAccepted(_))
+                        if r.attempt.source == source && e.status == notAccepted =>
+                      (n, e, r)
+                  }
                   adoptable.headOption match {
                     case Some(a)                    => Right(Left(a))
                     case None if undecided.nonEmpty =>
@@ -1158,7 +1172,7 @@ final class RunLoader(ports: LoadPorts, settings: LoadSettings, sleeper: Sleeper
                           .mkString("; ") + "; the folder is not submitted again " +
                           "until it is checked"
                       )
-                    case None => Right(Right(Some(ls)))
+                    case None => Right(Right((Some(ls), stillOpen)))
                   }
                 }
           }
@@ -1222,9 +1236,9 @@ final class RunLoader(ports: LoadPorts, settings: LoadSettings, sleeper: Sleeper
           case Some(s) => out = Some(Left(s"not submitted again: $s"))
           case None    =>
             lateCheck(req.source) match {
-              case Left(why)            => out = Some(Left(why))
-              case Right(Left(adopted)) => out = Some(Right(adopted))
-              case Right(Right(before)) =>
+              case Left(why)                         => out = Some(Left(why))
+              case Right(Left(adopted))              => out = Some(Right(adopted))
+              case Right(Right((before, stillOpen))) =>
                 val base = NeptuneSubmitAttempt(
                   kind,
                   req.source,
@@ -1243,6 +1257,7 @@ final class RunLoader(ports: LoadPorts, settings: LoadSettings, sleeper: Sleeper
                       detail = "Neptune returned a load ID"
                     )
                     submitted :+= id
+                    toNote = stillOpen.map(a => a -> id)
                     out = Some(Right((id, sent)))
                   case Left(e) if !e.retryable =>
                     attempts :+= base.copy(
@@ -1271,13 +1286,93 @@ final class RunLoader(ports: LoadPorts, settings: LoadSettings, sleeper: Sleeper
       out.get
     }
 
+    /** `storage-loader/10` (P11-R4-01): records the load ID a submit returned directly in every
+      * NOT_ACCEPTED attempt of the same folder the check before it left open (`acceptedAfter`), so
+      * the ID stays the run's own after the Neptune step moves on to another load. Runs after the
+      * Neptune step holds the ID; a ledger failure fails the set (the run stays PARTIAL and the
+      * next pass polls the load the Neptune step holds).
+      */
+    def noteAccepted(): Either[String, Unit] = {
+      val due = toNote
+      toNote = Vector.empty
+      due.foldLeft[Either[String, Unit]](Right(())) { case (acc, (a, id)) =>
+        acc.flatMap(_ => noteIn(a, id))
+      }
+    }
+
+    /** Adds `id` to the `acceptedAfter` of the open attempt `a`; nothing is written when the record
+      * already holds it (idempotent).
+      */
+    def noteIn(a: OpenAttempt, id: String): Either[String, Unit] = {
+      val (n, e, r) = a
+      val ids = r.acceptedAfter.toVector.flatten
+      if (ids.contains(id)) Right(())
+      else
+        ledger
+          .record(
+            runId,
+            n,
+            e.status,
+            e.contentHash,
+            ScholarPickler.write(r.copy(acceptedAfter = Some(ids :+ id))),
+            e.loadId
+          )
+          .left
+          .map(err => s"ledger: ${err.message} (noting $id in $n)")
+          .map(_ => ())
+    }
+
+    /** P13B-R4-04 (closes the window left in the P11-R4-01 fix): `noteAccepted` runs after the
+      * Neptune step records a directly returned load ID, so a failed note write, or a process stop
+      * between the two writes, left an ID that only the Neptune step held. Once the step moved on
+      * (a FAILED load resubmitted with RESUME), no later pass knew the ID, and a scan could take it
+      * for a late load of an older NOT_ACCEPTED attempt of the folder.
+      *
+      * So before anything else for the set (before any listing is scanned and before the step can
+      * move on), the load ID the Neptune step holds, when no attempt step of this kind owns it
+      * (`loadId` or `ownLoadIds`), is noted in every open NOT_ACCEPTED attempt of the same folder
+      * (an attempt step of this kind with the step's set hash). Idempotent: an attempt that already
+      * holds the ID is not written (`noteIn`), and an owned ID writes nothing. The leases are
+      * renewed before a write. A ledger error or a lost lease fails the set before anything is
+      * submitted; the step keeps the ID, so the next pass repairs it again.
+      */
+    def noteHeld(): Either[String, Unit] =
+      prior match {
+        case Right(Some(e)) if e.loadId.isDefined =>
+          val id = e.loadId.get
+          val notAccepted = SubmitOutcome.NOT_ACCEPTED.toString
+          attemptSteps().flatMap { steps =>
+            val recs = steps.map((n, x) => (n, x, attemptRecord(x)))
+            val owned =
+              recs.exists((_, x, r) => x.loadId.contains(id) || r.exists(_.ownLoadIds.contains(id)))
+            val due = recs.collect {
+              case (n, x, Some(r))
+                  if x.status == notAccepted && x.contentHash == e.contentHash &&
+                    !r.ownLoadIds.contains(id) =>
+                (n, x, r)
+            }
+            if (owned || due.isEmpty) Right(())
+            else
+              hold() match {
+                case Some(stop) => Left(s"load $id held by $step not noted: $stop")
+                case None       =>
+                  due.foldLeft[Either[String, Unit]](Right(()))((acc, a) =>
+                    acc.flatMap(_ => noteIn(a, id))
+                  )
+              }
+          }
+        case _ => Right(())
+      }
+
     def submit(mode: LoadMode, note: String): KindOutcome =
       (dependency, dependency.toOption.flatMap(_ => hold())) match {
         case (Left(why), _)         => KindOutcome.Failed(why)
         case (Right(_), Some(stop)) => KindOutcome.Failed(s"not submitted: $stop")
         case (Right(deps), None)    =>
           val req = NeptuneLoad.request(settings, set.folder, mode, deps)
-          accept(req, mode).flatMap((id, request) => recordSubmitted(request, id)) match {
+          accept(req, mode)
+            .flatMap((id, request) => recordSubmitted(request, id))
+            .flatMap(id => noteAccepted().map(_ => id)) match {
             case Left(why) => KindOutcome.Failed(why)
             case Right(id) => poll(id, resubmitted = mode == LoadMode.RESUME, note)
           }
@@ -1437,8 +1532,9 @@ final class RunLoader(ports: LoadPorts, settings: LoadSettings, sleeper: Sleeper
       outcome.getOrElse(KindOutcome.Pending(id, (if (note.isEmpty) "" else note + "; ") + last))
     }
 
-    val outcome = prior match {
-      case Left(e) => KindOutcome.Failed(e.message)
+    // P13B-R4-04: the held load ID is noted first (`noteHeld`); a failure stops the set.
+    val outcome = prior.left.map(_.message).flatMap(p => noteHeld().map(_ => p)) match {
+      case Left(why) => KindOutcome.Failed(why)
       case Right(Some(e)) if e.status == RunLedger.SubmitUnknown && e.contentHash == set.setHash =>
         resumeUnknown(e)
       case Right(Some(e)) if e.status == RunLedger.SubmitUnknown => supersededUnknown(e)

@@ -141,18 +141,102 @@ object ConfigFixtures {
   /** A fictional loader role ARN (the AWS documentation account ID). */
   val sampleLoaderRoleArn: String = "arn:aws:iam::123456789012:role/example-neptune-loader"
 
-  /** `sampleJson` plus every value P7-WO-01e and P10-WO-01 added: the full `config-v1` wire
-    * example.
+  /** The keys P13B-B3 added, as the codec writes them for `sample` (which sets none of them): the
+    * typed defaults, `null` for an unset `Option`. Keys are dotted paths of existing objects; the
+    * three new sections are written whole.
+    */
+  val p13bAddedForSample: Vector[(String, ujson.Value)] = Vector(
+    "secrets.anthropicApiKeySecretId" -> ujson.Null,
+    "secrets.voyageApiKeySecretId" -> ujson.Null,
+    "models.llmProvider" -> ujson.Str("local"),
+    "models.embeddingProvider" -> ujson.Str("local"),
+    "models.embeddingDimension" -> ujson.Null,
+    "models.maxOutputTokens" -> ujson.Num(1024),
+    "models.requestTimeoutMs" -> ujson.Num(30000),
+    "models.maxRetries" -> ujson.Num(2),
+    "models.anthropic" -> ujson.Obj(
+      "modelId" -> "claude-haiku-5-5",
+      "baseUrl" -> "https://api.anthropic.com"
+    ),
+    "models.voyage" -> ujson.Obj(
+      "modelId" -> "voyage-4-lite",
+      "baseUrl" -> "https://api.voyageai.com"
+    ),
+    "models.bedrock" -> ujson.Obj("modelId" -> ujson.Null, "inferenceProfileId" -> ujson.Null),
+    "queues" -> ujson.Obj("embeddingQueueUrl" -> ujson.Null, "embeddingDlqUrl" -> ujson.Null),
+    "awsEndpoints" -> ujson.Obj.from(
+      Seq("s3", "dynamoDb", "s3Vectors", "neptuneData", "sqs", "secretsManager", "bedrockRuntime")
+        .map(_ -> ujson.Null)
+    )
+  )
+
+  /** Fictional Secrets Manager names of the two model API key references of `fullSample`
+    * (placeholder names, never key values).
+    */
+  val sampleAnthropicKeyRef: String = "scholarchain/dev/anthropic-api-key"
+  val sampleVoyageKeyRef: String = "scholarchain/dev/voyage-api-key"
+
+  /** Fictional SQS queue URLs (the AWS documentation account ID). */
+  val sampleQueueUrl: String = "https://sqs.us-east-1.amazonaws.com/123456789012/example-embedding"
+  val sampleDlqUrl: String =
+    "https://sqs.us-east-1.amazonaws.com/123456789012/example-embedding-dlq"
+
+  /** The `models` section of `fullSample`: every P13B-B3 value set, none at its default. The
+    * providers are `anthropic` and `voyage`, so the recorded model IDs equal the called ones.
+    */
+  val fullModels: ModelsConfig = ModelsConfig(
+    embeddingModel = "example-embedding-model",
+    synthesisModel = "example-synthesis-model",
+    verificationModel = "example-synthesis-model",
+    llmProvider = "anthropic",
+    embeddingProvider = "voyage",
+    embeddingDimension = Some(1024),
+    maxOutputTokens = 2048,
+    requestTimeoutMs = 20000,
+    maxRetries = 3,
+    anthropic =
+      AnthropicModelConfig("example-synthesis-model", "https://anthropic.example.invalid"),
+    voyage = VoyageModelConfig("example-embedding-model", "https://voyage.example.invalid"),
+    bedrock = BedrockModelConfig(
+      Some("example.synthesis-model-v1:0"),
+      Some("us.example.synthesis-model-v1:0")
+    )
+  )
+
+  /** The `awsEndpoints` section of `fullSample`: local stub URLs, as a test would set them. */
+  val fullEndpoints: AwsEndpointsConfig = AwsEndpointsConfig(
+    s3 = Some("http://localhost:4566"),
+    dynamoDb = Some("http://127.0.0.1:8000"),
+    s3Vectors = Some("http://localhost:4567/vectors"),
+    neptuneData = Some("http://127.0.0.1:8182"),
+    sqs = Some("http://localhost:9324"),
+    secretsManager = Some("http://localhost:4568"),
+    bedrockRuntime = Some("https://bedrock.example.invalid")
+  )
+
+  /** `sampleJson` plus every value P7-WO-01e, P10-WO-01 and P13B-B3 added: the full `config-v1`
+    * wire example.
     */
   val fullSampleJson: String = {
     val t = ujson.read(sampleJson)
     t("secrets")("apiTokenSecretId") = ujson.Str(sampleApiTokenSecretId)
+    t("secrets")("anthropicApiKeySecretId") = ujson.Str(sampleAnthropicKeyRef)
+    t("secrets")("voyageApiKeySecretId") = ujson.Str(sampleVoyageKeyRef)
     t("storage")("reportsBucket") = ujson.Str("example-reports")
     t("storage")("logsBucket") = ujson.Str("example-logs")
     t("neptune")("loaderRoleArn") = ujson.Str(sampleLoaderRoleArn)
     t("s3Vectors")("dimension") = ujson.Num(1024)
     t("s3Vectors")("distanceMetric") = ujson.Str("cosine")
     t("dynamoDb") = ujson.Obj.from(sampleDynamoDb.byFieldName.map((k, v) => k -> ujson.Str(v)))
+    t("dynamoDb")("queryJob") = ujson.Str("example-query-job")
+    t("dynamoDb")("idempotencyKey") = ujson.Str("example-idempotency-key")
+    t("models") = ujson.read(org.scholarchain.core.ScholarPickler.write(fullModels))
+    t("queues") = ujson.Obj(
+      "embeddingQueueUrl" -> sampleQueueUrl,
+      "embeddingDlqUrl" -> sampleDlqUrl
+    )
+    t("awsEndpoints") =
+      ujson.Obj.from(fullEndpoints.byFieldName.map((k, v) => k -> ujson.Str(v.get)))
     ujson.write(t, indent = 2)
   }
 
@@ -165,8 +249,20 @@ object ConfigFixtures {
     ),
     neptune = sample.neptune.copy(loaderRoleArn = Some(sampleLoaderRoleArn)),
     s3Vectors = sample.s3Vectors.copy(dimension = Some(1024), distanceMetric = Some("cosine")),
-    dynamoDb = Some(sampleDynamoDb),
-    secrets = sample.secrets.copy(apiTokenSecretId = Some(sampleApiTokenSecretId))
+    dynamoDb = Some(
+      sampleDynamoDb.copy(
+        queryJob = Some("example-query-job"),
+        idempotencyKey = Some("example-idempotency-key")
+      )
+    ),
+    secrets = sample.secrets.copy(
+      apiTokenSecretId = Some(sampleApiTokenSecretId),
+      anthropicApiKeySecretId = Some(sampleAnthropicKeyRef),
+      voyageApiKeySecretId = Some(sampleVoyageKeyRef)
+    ),
+    models = fullModels,
+    queues = QueuesConfig(Some(sampleQueueUrl), Some(sampleDlqUrl)),
+    awsEndpoints = fullEndpoints
   )
 
   /** A copy of the full sample tree with the value at a dotted path replaced (or removed). */

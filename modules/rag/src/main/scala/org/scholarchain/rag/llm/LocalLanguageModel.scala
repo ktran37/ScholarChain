@@ -66,6 +66,10 @@ final class LocalLanguageModel extends LanguageModel {
             case Right(in) =>
               Right(ModelResponse(modelId, ScholarPickler.write(LocalSynthesizer.claims(in)), None))
           }
+        // the local rules do not adjudicate entity-resolution pairs (P13B-B5): the pair stays
+        // UNRESOLVED; the model ID and the planner and synthesis rules are unchanged
+        case ModelTask.ADJUDICATE_MATCH =>
+          Left(ModelError.Refused("the local model does not adjudicate entity-resolution pairs"))
       }
 }
 

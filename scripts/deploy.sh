@@ -24,10 +24,12 @@
 # ECR before the service is created or updated):
 #   a. bootstrap plan (plan.sh --bootstrap): only the ECR repositories and their lifecycle
 #      policies. deploy.sh applies it like any plan; no image, no service, no smoke test.
-#   b. full plan (plan.sh): before applying, deploy.sh pushes the image (--push-image) or checks
-#      that <services repository>:<git-sha> already exists, and refuses otherwise. The repository
-#      URL comes from the reviewed plan's planned outputs; if the repositories are not in state the
-#      full plan cannot name them and deploy.sh refuses ("apply the bootstrap plan first").
+#   b. full plan (plan.sh): before applying, deploy.sh pushes the two images (--push-image) or
+#      checks that <services repository>:<git-sha> and <batch repository>:<git-sha> already exist,
+#      and refuses otherwise (the batch task definitions and the embedding worker run the batch
+#      image, P13B-B7). The repository URLs come from the reviewed plan's planned outputs; if the
+#      repositories are not in state the full plan cannot name them and deploy.sh refuses ("apply
+#      the bootstrap plan first").
 #
 # With --execute, in order:
 #   1. refuses a dirty source tree or a gitignored Terraform override or auto.tfvars file under
@@ -45,17 +47,19 @@
 #      or replaces the hand-made ScholarChainReadOnly role (no record can allow it); refuses a
 #      plan that lowers a running service's autoscaling min/max capacity or desired count unless
 #      the record says allow-scale-down: yes; refuses a plan whose image_tag is not git-sha;
-#   3. full plan only: --push-image pushes <services repository>:<git-sha>; an existing tag is not
-#      built or pushed again (tags are immutable). The image comes from scripts/package.sh, the one
-#      build path (decision D4): deploy.sh runs `scripts/package.sh --source-sha <git-sha>
-#      --platform <the plan's CPU architecture>`, or, with --package-manifest, reuses a package
-#      that package.sh built earlier. Either way the manifest must say dirty: false, its tag and
-#      commit must be git-sha (any "-dirty" tag is refused), its platform must be the plan's, its
-#      jars must match its SHA256SUMS, the local image ID must equal the manifest's, and the
-#      image's own labels must say org.scholarchain.dirty=false and
-#      org.opencontainers.image.revision=<git-sha> (P13-R1-11); then the
-#      local image is tagged <services repository>:<git-sha> and pushed. Then, with or without
-#      --push-image, the image must exist in ECR (read-only describe-images) before the apply;
+#   3. full plan only: --push-image pushes <services repository>:<git-sha> and
+#      <batch repository>:<git-sha> (P13B-B7); a tag that already exists in its repository is not
+#      pushed again (tags are immutable), and when both exist nothing is built. The images come from
+#      scripts/package.sh, the one build path (decision D4; both from the same services jar):
+#      deploy.sh runs `scripts/package.sh --source-sha <git-sha> --platform <the plan's CPU
+#      architecture>`, or, with --package-manifest, reuses a package that package.sh built earlier.
+#      Either way the manifest must be manifestVersion 2 (it records both images), say dirty:
+#      false, its tag and commit and both image tags must be git-sha (any "-dirty" tag is
+#      refused), both image platforms must be the plan's, its jars must match its SHA256SUMS, each
+#      local image ID must equal the manifest's, and each image's own labels must say
+#      org.scholarchain.dirty=false and org.opencontainers.image.revision=<git-sha> (P13-R1-11);
+#      then each local image is tagged <its repository>:<git-sha> and pushed. Then, with or without
+#      --push-image, both images must exist in ECR (read-only describe-images) before the apply;
 #   4. terraform apply <plan file> (the reviewed plan, nothing else; output shown in full);
 #   5. full plan only: waits for ECS services-stable, then verifies the deployed revision: the
 #      service's task definition is the one Terraform created and its image tag is git-sha, and
@@ -63,8 +67,8 @@
 #   6. full plan only: runs scripts/smoke-test.sh through the CloudFront URL (unless --skip-smoke;
 #      the smoke test reads the API token from Secrets Manager itself, item 21);
 #   7. writes deployment.json (environment, plan kind, source SHA, HEAD, plan sha256, task
-#      definition, image digest, record path, and, when a package was checked, the package manifest
-#      path and the local image ID) to the report directory.
+#      definition, the services and batch image digests, record path, and, when a package was
+#      checked, the package manifest path and the two local image IDs) to the report directory.
 #
 # Timeouts: each AWS CLI call 120 s, `aws ecs wait services-stable` 1200 s, docker login 120 s,
 # docker push 1800 s, package.sh's own sbt and docker build bounds, each with KILL 30 s after the
@@ -76,8 +80,8 @@
 #   - human's own credentials (the caller's environment): terraform init, show, apply and output,
 #     i.e. every infrastructure, task-definition and service change;
 #   - deployment role, through --deployer-profile <AWS CLI profile> (optional; without it these
-#     calls also use the caller's environment): `aws ecr describe-images`, `aws ecr
-#     get-login-password` + `docker push`, `aws ecs wait services-stable`, `describe-services`,
+#     calls also use the caller's environment): `aws ecr describe-images` (both repositories),
+#     `aws ecr get-login-password` + `docker push` (both images), `aws ecs wait services-stable`, `describe-services`,
 #     `describe-task-definition`, `list-tasks`, `describe-tasks`, and the smoke test's
 #     `secretsmanager get-secret-value`. The profile is passed only to those AWS CLI calls (never
 #     exported), so Terraform never runs under the deployment role, which cannot apply anything.
@@ -195,20 +199,28 @@ case "$ARCH" in
   *) die "unexpected cpu_architecture ${ARCH}" ;;
 esac
 REPO_URL=""
+BATCH_REPO_URL=""
 if [[ "$KIND" == "bootstrap" ]]; then
   ((PUSH_IMAGE == 0)) || die "--push-image goes with the full plan; apply this bootstrap plan first, then plan.sh without --bootstrap"
 else
-  # Item 29: the image must exist before the service is created or updated.
+  # Item 29: the images must exist before the service and the task definitions are created or
+  # updated (P13B-B7: the batch task definitions and the embedding worker run the batch image).
   REPO_URL="$(plan_output "$PLAN_JSON" ecr_repository_urls | jq -r '.services // empty' 2>/dev/null || true)"
   [[ -n "$REPO_URL" ]] ||
     die "the plan does not know the services repository URL: the ECR repositories are not in state; apply the bootstrap plan first (plan.sh --bootstrap)"
+  BATCH_REPO_URL="$(plan_output "$PLAN_JSON" ecr_repository_urls | jq -r '.batch // empty' 2>/dev/null || true)"
+  [[ -n "$BATCH_REPO_URL" ]] ||
+    die "the plan does not know the batch repository URL: the ECR repositories are not in state; apply the bootstrap plan first (plan.sh --bootstrap)"
+  [[ "${BATCH_REPO_URL%%/*}" == "${REPO_URL%%/*}" ]] ||
+    die "the services and batch repositories are in different registries (${REPO_URL%%/*}, ${BATCH_REPO_URL%%/*})"
 fi
 ok "${KIND} plan for ${SOURCE_SHA} (HEAD ${HEAD}); platform ${PLATFORM}; region ${REGION}"
 
 # check_package_manifest <manifest.json> (decision D4): a package that scripts/package.sh built for
 # the approved source. Local checks only (no docker, no AWS call). Refuses a dirty build (a "-dirty"
-# tag or "dirty": true), a package of another commit or platform, and jars that differ from the
-# manifest. Sets PKG_MANIFEST_CANON, PKG_IMAGE_REF and PKG_IMAGE_ID.
+# tag or "dirty": true), a package of another commit or platform, jars that differ from the
+# manifest, and a manifest without the batch image (manifestVersion 1, before P13B-B7). Sets
+# PKG_MANIFEST_CANON, PKG_IMAGE_REF, PKG_IMAGE_ID, PKG_BATCH_IMAGE_REF and PKG_BATCH_IMAGE_ID.
 check_package_manifest() {
   local m="$1" dir tag n=0 sum path
   [[ -f "$m" && ! -L "$m" ]] || die "package manifest not found, or a symlink: ${m}"
@@ -216,16 +228,23 @@ check_package_manifest() {
   dir="$(dirname "$m")"
   [[ "$dir" == "${SC_REPO_ROOT}/target/package/"?* ]] || die "the package manifest must be under target/package/ (got ${m})"
   jq -e 'type == "object"' "$m" >/dev/null 2>&1 || die "the package manifest is not a JSON object: ${m}"
+  [[ "$(jq -r '.manifestVersion // empty' "$m")" == 2 ]] ||
+    die "the package manifest is version '$(jq -r '.manifestVersion // empty' "$m")', not 2 (version 2 records the batch image, P13B-B7); rerun scripts/package.sh"
+  jq -e '(.image | type) == "object" and (.batchImage | type) == "object"' "$m" >/dev/null 2>&1 ||
+    die "the package manifest lacks the services image or the batch image; rerun scripts/package.sh"
   tag="$(jq -r '.tag // empty' "$m")"
-  if [[ "$tag" == *-dirty || "$(jq -r '.image.tag // empty' "$m")" == *-dirty || "$(basename "$dir")" == *-dirty ]]; then
+  if [[ "$tag" == *-dirty || "$(jq -r '.image.tag // empty' "$m")" == *-dirty || "$(jq -r '.batchImage.tag // empty' "$m")" == *-dirty || "$(basename "$dir")" == *-dirty ]]; then
     die "package ${tag} is a -dirty build (package.sh --allow-dirty); deploy.sh never deploys a dirty build"
   fi
   [[ "$(jq -r '.dirty' "$m")" == "false" ]] ||
     die "the package manifest says dirty: $(jq -r '.dirty' "$m"); deploy.sh never deploys a dirty build"
-  [[ "$tag" == "$SOURCE_SHA" && "$(jq -r '.commitSha // empty' "$m")" == "$SOURCE_SHA" && "$(jq -r '.image.tag // empty' "$m")" == "$SOURCE_SHA" ]] ||
+  [[ "$tag" == "$SOURCE_SHA" && "$(jq -r '.commitSha // empty' "$m")" == "$SOURCE_SHA" && "$(jq -r '.image.tag // empty' "$m")" == "$SOURCE_SHA" &&
+    "$(jq -r '.batchImage.tag // empty' "$m")" == "$SOURCE_SHA" ]] ||
     die "the package (tag '${tag}', commit '$(jq -r '.commitSha // empty' "$m")') is not of the approved source ${SOURCE_SHA}"
   [[ "$(jq -r '.image.platform // empty' "$m")" == "$PLATFORM" ]] ||
     die "the package image platform '$(jq -r '.image.platform // empty' "$m")' is not the plan's ${PLATFORM}"
+  [[ "$(jq -r '.batchImage.platform // empty' "$m")" == "$PLATFORM" ]] ||
+    die "the package batch image platform '$(jq -r '.batchImage.platform // empty' "$m")' is not the plan's ${PLATFORM}"
   while IFS=$'\t' read -r sum path; do
     n=$((n + 1))
     [[ "$path" == jars/* && -f "${dir}/${path}" && "$(sha256_of "${dir}/${path}")" == "$sum" ]] ||
@@ -236,8 +255,13 @@ check_package_manifest() {
   [[ "$PKG_IMAGE_REF" == "scholarchain-services:${SOURCE_SHA}" ]] || die "unexpected package image reference '${PKG_IMAGE_REF}'"
   PKG_IMAGE_ID="$(jq -r '.image.localImageId // empty' "$m")"
   [[ "$PKG_IMAGE_ID" =~ ^sha256:[0-9a-f]{64}$ ]] || die "unexpected package image ID '${PKG_IMAGE_ID}'"
+  PKG_BATCH_IMAGE_REF="$(jq -r '.batchImage.reference // empty' "$m")"
+  [[ "$PKG_BATCH_IMAGE_REF" == "scholarchain-batch:${SOURCE_SHA}" ]] || die "unexpected package batch image reference '${PKG_BATCH_IMAGE_REF}'"
+  PKG_BATCH_IMAGE_ID="$(jq -r '.batchImage.localImageId // empty' "$m")"
+  [[ "$PKG_BATCH_IMAGE_ID" =~ ^sha256:[0-9a-f]{64}$ ]] || die "unexpected package batch image ID '${PKG_BATCH_IMAGE_ID}'"
+  [[ "$PKG_BATCH_IMAGE_ID" != "$PKG_IMAGE_ID" ]] || die "the package's services and batch images have the same image ID ${PKG_IMAGE_ID}"
   PKG_MANIFEST_CANON="$m"
-  ok "package ${tag} (${PLATFORM}; 3 jars match the manifest; image ${PKG_IMAGE_REF} ${PKG_IMAGE_ID})"
+  ok "package ${tag} (${PLATFORM}; 3 jars match the manifest; image ${PKG_IMAGE_REF} ${PKG_IMAGE_ID}; batch image ${PKG_BATCH_IMAGE_REF} ${PKG_BATCH_IMAGE_ID})"
 }
 # check_image_labels <local image reference> (P13-R1-11): the image's own labels, which
 # scripts/package.sh sets at build time, must say org.scholarchain.dirty=false and
@@ -259,6 +283,12 @@ check_image_labels() {
 PKG_MANIFEST_CANON=""
 PKG_IMAGE_ID=""
 PKG_IMAGE_REF=""
+PKG_BATCH_IMAGE_ID=""
+PKG_BATCH_IMAGE_REF=""
+# The two images of a full plan, by key (bash 3.2: no associative arrays). P13B-B7.
+repo_url_of() { if [[ "$1" == batch ]]; then printf '%s' "$BATCH_REPO_URL"; else printf '%s' "$REPO_URL"; fi; }
+pkg_ref_of() { if [[ "$1" == batch ]]; then printf '%s' "$PKG_BATCH_IMAGE_REF"; else printf '%s' "$PKG_IMAGE_REF"; fi; }
+pkg_id_of() { if [[ "$1" == batch ]]; then printf '%s' "$PKG_BATCH_IMAGE_ID"; else printf '%s' "$PKG_IMAGE_ID"; fi; }
 if [[ -n "$PACKAGE_MANIFEST" ]]; then
   [[ "$KIND" == "full" && "$PUSH_IMAGE" == 1 ]] || die "--package-manifest goes with --push-image and a full plan"
   step "check the package manifest"
@@ -269,11 +299,11 @@ if ((EXECUTE == 0)); then
   echo "DRY RUN: nothing built, pushed or applied. With --execute:"
   if [[ "$KIND" == "full" ]]; then
     if ((PUSH_IMAGE == 1)) && [[ -n "$PKG_MANIFEST_CANON" ]]; then
-      echo "  1. push ${PKG_IMAGE_REF} (package ${PKG_MANIFEST_CANON#"${SC_REPO_ROOT}/"}) as <services repository>:${SOURCE_SHA} (skip if the tag exists)"
+      echo "  1. push ${PKG_IMAGE_REF} and ${PKG_BATCH_IMAGE_REF} (package ${PKG_MANIFEST_CANON#"${SC_REPO_ROOT}/"}) as <services repository>:${SOURCE_SHA} and <batch repository>:${SOURCE_SHA} (skip each tag that exists)"
     elif ((PUSH_IMAGE == 1)); then
-      echo "  1. scripts/package.sh --source-sha ${SOURCE_SHA} --platform ${PLATFORM}, then push <services repository>:${SOURCE_SHA} (skip both if the tag exists)"
+      echo "  1. scripts/package.sh --source-sha ${SOURCE_SHA} --platform ${PLATFORM}, then push <services repository>:${SOURCE_SHA} and <batch repository>:${SOURCE_SHA} (skip each tag that exists; no build if both exist)"
     else
-      echo "  1. require <services repository>:${SOURCE_SHA} to exist in ECR (read-only); refuse otherwise"
+      echo "  1. require <services repository>:${SOURCE_SHA} and <batch repository>:${SOURCE_SHA} to exist in ECR (read-only); refuse otherwise"
     fi
     echo "  2. terraform apply ${PLAN_FILE}"
     echo "  3. wait for ECS services-stable and verify the running revision is ${SOURCE_SHA}"
@@ -293,13 +323,25 @@ step "check the Terraform identity"
 refuse_terraform_identity "scholarchain-${ENVIRONMENT}-deployer"
 
 IMAGE_DIGEST="n/a"
+BATCH_IMAGE_DIGEST="n/a"
 if [[ "$KIND" == "full" ]]; then
   REPO_NAME="${REPO_URL#*/}"
+  BATCH_REPO_NAME="${BATCH_REPO_URL#*/}"
   if ((PUSH_IMAGE == 1)); then
-    step "push the services image ${SOURCE_SHA}"
+    step "push the services and batch images ${SOURCE_SHA}"
     require_tools docker
-    if awsd ecr describe-images --repository-name "$REPO_NAME" --image-ids "imageTag=${SOURCE_SHA}" >/dev/null 2>&1; then
-      note "image ${REPO_NAME}:${SOURCE_SHA} already exists (immutable tag); not built or pushed again"
+    # P13B-B7: each image is pushed only when its tag is not yet in its repository (immutable tags).
+    TO_PUSH=""
+    for key in services batch; do
+      url="$(repo_url_of "$key")"
+      if awsd ecr describe-images --repository-name "${url#*/}" --image-ids "imageTag=${SOURCE_SHA}" >/dev/null 2>&1; then
+        note "image ${url#*/}:${SOURCE_SHA} already exists (immutable tag); not pushed again"
+      else
+        TO_PUSH="${TO_PUSH:+${TO_PUSH} }${key}"
+      fi
+    done
+    if [[ -z "$TO_PUSH" ]]; then
+      note "both images already exist (immutable tags); not built or pushed again"
     else
       if [[ -z "$PKG_MANIFEST_CANON" ]]; then
         # Decision D4: one build path. The HEAD tree equals SOURCE_SHA outside docs/agent-runs/
@@ -309,23 +351,36 @@ if [[ "$KIND" == "full" ]]; then
           die "scripts/package.sh failed; nothing was pushed or applied"
         check_package_manifest "${SC_REPO_ROOT}/target/package/${SOURCE_SHA}/manifest.json"
       fi
-      step "push the services image ${SOURCE_SHA} to ECR (local image checks, docker login, tag, push)"
-      local_id="$(docker image inspect --format '{{.Id}}' "$PKG_IMAGE_REF" 2>/dev/null | tr -d '\r')" ||
-        die "the local image ${PKG_IMAGE_REF} is not present; rerun scripts/package.sh"
-      [[ "$local_id" == "$PKG_IMAGE_ID" ]] ||
-        die "the local image ${PKG_IMAGE_REF} is ${local_id}, not the manifest's ${PKG_IMAGE_ID}; rerun scripts/package.sh"
-      check_image_labels "$PKG_IMAGE_REF"
+      step "push the services and batch images to ECR (${TO_PUSH}: local image checks, docker login, tag, push)"
+      # Every local image is checked before anything is pushed.
+      for key in $TO_PUSH; do
+        ref="$(pkg_ref_of "$key")"
+        want="$(pkg_id_of "$key")"
+        local_id="$(docker image inspect --format '{{.Id}}' "$ref" 2>/dev/null | tr -d '\r')" ||
+          die "the local image ${ref} is not present; rerun scripts/package.sh"
+        [[ "$local_id" == "$want" ]] ||
+          die "the local image ${ref} is ${local_id}, not the manifest's ${want}; rerun scripts/package.sh"
+        check_image_labels "$ref"
+      done
       awsd ecr get-login-password | timeout -k "$SC_TIMEOUT_KILL_AFTER" "$SC_AWS_CALL_TIMEOUT" docker login --username AWS --password-stdin "${REPO_URL%%/*}" >/dev/null ||
         die "ECR login failed"
-      docker tag "$PKG_IMAGE_REF" "${REPO_URL}:${SOURCE_SHA}" || die "docker tag failed"
-      run_timed "$SC_DOCKER_PUSH_TIMEOUT" docker push "${REPO_URL}:${SOURCE_SHA}" || die "docker push failed (or timed out)"
+      for key in $TO_PUSH; do
+        url="$(repo_url_of "$key")"
+        ref="$(pkg_ref_of "$key")"
+        docker tag "$ref" "${url}:${SOURCE_SHA}" || die "docker tag failed"
+        run_timed "$SC_DOCKER_PUSH_TIMEOUT" docker push "${url}:${SOURCE_SHA}" || die "docker push of ${ref} failed (or timed out)"
+      done
     fi
   fi
-  step "check that the image exists before the apply (item 29 deploy order)"
+  step "check that the images exist before the apply (item 29 deploy order)"
   IMAGE_DIGEST="$(awsd ecr describe-images --repository-name "$REPO_NAME" --image-ids "imageTag=${SOURCE_SHA}" \
     --query 'imageDetails[0].imageDigest' --output text 2>/dev/null)" ||
     die "image ${REPO_NAME}:${SOURCE_SHA} is not in ECR; nothing was applied (pass --push-image)"
   ok "image ${REPO_NAME}:${SOURCE_SHA} digest ${IMAGE_DIGEST}"
+  BATCH_IMAGE_DIGEST="$(awsd ecr describe-images --repository-name "$BATCH_REPO_NAME" --image-ids "imageTag=${SOURCE_SHA}" \
+    --query 'imageDetails[0].imageDigest' --output text 2>/dev/null)" ||
+    die "batch image ${BATCH_REPO_NAME}:${SOURCE_SHA} is not in ECR; nothing was applied (pass --push-image)"
+  ok "batch image ${BATCH_REPO_NAME}:${SOURCE_SHA} digest ${BATCH_IMAGE_DIGEST}"
 fi
 
 step "terraform apply (the reviewed plan file)"
@@ -365,7 +420,9 @@ fi
 jq -n --arg env "$ENVIRONMENT" --arg kind "$KIND" --arg sha "$SOURCE_SHA" --arg head "$HEAD" --arg plan "$PLAN_SHA" --arg td "$TASK_DEF" \
   --arg digest "$IMAGE_DIGEST" --arg record "${SC_RECORD_CANON#"${SC_REPO_ROOT}/"}" --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
   --arg pkg "${PKG_MANIFEST_CANON#"${SC_REPO_ROOT}/"}" --arg lid "$PKG_IMAGE_ID" --arg region "$REGION" \
+  --arg bdigest "$BATCH_IMAGE_DIGEST" --arg blid "$PKG_BATCH_IMAGE_ID" \
   '{environment:$env, region:$region, planKind:$kind, gitSha:$sha, headSha:$head, planSha256:$plan, taskDefinition:$td,
-    imageDigest:$digest, approvalRecord:$record, finishedAt:$at,
-    packageManifest:(if $pkg == "" then null else $pkg end), localImageId:(if $lid == "" then null else $lid end)}' >"${REPORT_DIR}/deployment.json"
+    imageDigest:$digest, batchImageDigest:$bdigest, approvalRecord:$record, finishedAt:$at,
+    packageManifest:(if $pkg == "" then null else $pkg end), localImageId:(if $lid == "" then null else $lid end),
+    batchLocalImageId:(if $blid == "" then null else $blid end)}' >"${REPORT_DIR}/deployment.json"
 ok "deployment record ${REPORT_DIR}/deployment.json"

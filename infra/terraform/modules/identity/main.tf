@@ -28,6 +28,10 @@ variable "services_repository_arn" {
   description = "The services ECR repository (deploy.sh pushes and looks up the services image; rollback.sh looks it up)."
   type        = string
 }
+variable "batch_repository_arn" {
+  description = "The batch ECR repository (deploy.sh pushes and looks up the batch image, P13B-B7)."
+  type        = string
+}
 variable "ecs_cluster_arn" { type = string }
 variable "api_service_arn" {
   description = "The API service (deploy.sh and rollback.sh read it back after the human's apply)."
@@ -75,7 +79,7 @@ data "aws_iam_policy_document" "deployer_trust" {
 
 resource "aws_iam_role" "deployer" {
   name                 = "${var.name_prefix}-deployer"
-  description          = "Deployment (non-Terraform steps): services image push and lookup, revision read-back, smoke-test token, bounded pipeline and batch-task executions. No Terraform apply, no service, task-definition or task writes."
+  description          = "Deployment (non-Terraform steps): services and batch image push and lookup, revision read-back, smoke-test token, bounded pipeline and batch-task executions. No Terraform apply, no service, task-definition or task writes."
   assume_role_policy   = data.aws_iam_policy_document.deployer_trust.json
   max_session_duration = 3600
 }
@@ -90,16 +94,20 @@ locals {
   deployer_statements = [
     # deploy.sh: `aws ecr get-login-password` before `docker push`. No resource-level permission.
     { Sid = "EcrLogin", Effect = "Allow", Action = ["ecr:GetAuthorizationToken"], Resource = "*" },
-    # deploy.sh: `docker push` of the services image; the six push actions of
-    # https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-push-iam.html.
+    # deploy.sh: `docker push` of the services image and the batch image (P13B-B7; both built by
+    # package.sh from the same services jar); the six push actions of
+    # https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-push-iam.html, on these two
+    # repositories only.
     {
-      Sid      = "PushServicesImage"
+      Sid      = "PushImages"
       Effect   = "Allow"
       Action   = ["ecr:BatchCheckLayerAvailability", "ecr:BatchGetImage", "ecr:CompleteLayerUpload", "ecr:InitiateLayerUpload", "ecr:PutImage", "ecr:UploadLayerPart"]
-      Resource = var.services_repository_arn
+      Resource = [var.services_repository_arn, var.batch_repository_arn]
     },
-    # deploy.sh and rollback.sh: `aws ecr describe-images` (does the image exist; its digest).
-    { Sid = "LookUpServicesImage", Effect = "Allow", Action = ["ecr:DescribeImages"], Resource = var.services_repository_arn },
+    # deploy.sh: `aws ecr describe-images` of both images (does the tag exist; its digest);
+    # rollback.sh: of both images too (the target services tag, then the target batch tag,
+    # P13B-R3-01).
+    { Sid = "LookUpImages", Effect = "Allow", Action = ["ecr:DescribeImages"], Resource = [var.services_repository_arn, var.batch_repository_arn] },
     # deploy.sh and rollback.sh: `aws ecs wait services-stable` and `aws ecs describe-services`.
     { Sid = "ReadApiService", Effect = "Allow", Action = ["ecs:DescribeServices"], Resource = var.api_service_arn },
     # deploy.sh and rollback.sh: `aws ecs describe-task-definition`. No resource-level permission.

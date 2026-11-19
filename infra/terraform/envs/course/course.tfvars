@@ -34,16 +34,18 @@ service_cpu                    = 256
 service_memory                 = 1024
 api_min_tasks                  = 1
 api_max_tasks                  = 3
-max_workers                    = 2
 api_requests_per_target        = 60
 api_scale_in_cooldown_seconds  = 120
 api_scale_out_cooldown_seconds = 60
 services_port                  = 8080
 services_probe_port            = 8081
 cpu_architecture               = "ARM64"
+# max_workers is not set here: its variable default 1 applies (P13B-R6-01, a gate decision: ONE
+# embedding-worker task, review P13B-R5-09). The revert path is in variables.tf.
 
-# Item 23 embedding backlog (the worker image and command stay at their defaults until the
-# worker program exists; the service starts at 0 tasks).
+# Item 23 embedding backlog (the worker image and command stay at their defaults: the batch image
+# at image_tag, and the bounded course command of main.tf local.embedding_worker_command,
+# P13B-B7-FOLLOW-02; the service starts at 0 tasks).
 embedding_visibility_timeout_seconds = 300
 embedding_scale_out_backlog          = 100
 embedding_scale_in_minutes           = 5

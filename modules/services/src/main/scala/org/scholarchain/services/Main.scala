@@ -5,7 +5,9 @@ import java.nio.file.Paths as JPaths
 import org.scholarchain.core.config.{ConfigLoader, ScholarChainConfig}
 import org.scholarchain.services.app.{LogSink, ServiceSettings}
 import org.scholarchain.services.auth.{LocalFileTokenSource, SecretsManagerTokenSource, TokenSource}
+import org.scholarchain.services.deployed.{Access, DeployedComposition, DeployedRules}
 import org.scholarchain.services.http.HttpHost
+import org.scholarchain.storage.api.SecretReader
 
 /** How the process is started (environment, read once by `Main`):
   *   - `SCHOLARCHAIN_SERVICES_MODE`: `local` or `deployed` (default `deployed`, the fail-closed
@@ -14,9 +16,12 @@ import org.scholarchain.services.http.HttpHost
   *     token from the file named by `SCHOLARCHAIN_API_TOKEN_FILE` (a copy of
   *     `modules/services/local/api-token.example` kept outside the repository); binds `127.0.0.1`
   *     by default.
-  *   - `deployed`: configuration from `SCHOLARCHAIN_*` variables only; token from Secrets Manager
+  *   - `deployed`: configuration from `SCHOLARCHAIN_*` variables only (the provider switches
+  *     default to `anthropic` and `voyage` when unset, `DeployedRules`); token from Secrets Manager
   *     by `secrets.apiTokenSecretId`. Without that reference the process refuses to start the
-  *     authenticated routes and exits. Binds `0.0.0.0` by default.
+  *     authenticated routes and exits. `DeployedComposition` builds the live ports and model
+  *     clients after the deployed refusals (no endpoint override, default base URLs only, no
+  *     localhost queue URL). Binds `0.0.0.0` by default.
   *   - `SCHOLARCHAIN_SERVICES_HOST`, `SCHOLARCHAIN_SERVICES_PORT` (default 8080).
   *   - `SCHOLARCHAIN_SERVICES_PROBE_PORT` (optional, no default): a second listener that serves
   *     only `/healthz` and `/readyz`, for probes that must not share threads with client
@@ -47,7 +52,7 @@ object Startup {
       case Mode.local    => ServiceComposition.localConfig(env)
       case Mode.deployed =>
         ConfigLoader
-          .fromEnvironment(env)
+          .fromEnvironment(DeployedRules.withServiceProviderDefaults(env))
           .left
           .map(vs =>
             "configuration invalid: " + vs.take(5).map(v => s"${v.path} ${v.code}").mkString("; ")
@@ -60,7 +65,8 @@ object Startup {
   def tokenSource(
       mode: Mode,
       config: ScholarChainConfig,
-      env: Map[String, String]
+      env: Map[String, String],
+      secrets: Option[SecretReader] = None
   ): Either[String, TokenSource] =
     mode match {
       case Mode.local =>
@@ -71,9 +77,11 @@ object Startup {
           .toRight("local mode needs SCHOLARCHAIN_API_TOKEN_FILE (a copy of api-token.example)")
       case Mode.deployed =>
         config.secrets.apiTokenSecretId
-          .map(id => new SecretsManagerTokenSource(id))
-          .toRight(
-            "refusing to start the authenticated /v1 routes: secrets.apiTokenSecretId is not configured"
+          .toRight(DeployedTokenRefusal)
+          .flatMap(id =>
+            secrets
+              .toRight("deployed mode reads the API token through the storage secret reader")
+              .map(r => new SecretsManagerTokenSource(id, r))
           )
     }
 
@@ -127,7 +135,15 @@ object Startup {
     }
   }
 
-  /** Composes a runtime for `env`; the error is a fixed text without values. */
+  /** Composes a runtime for `env`; the error is a fixed text without values.
+    *
+    * Order of the checks (the first failing one is reported): mode, configuration, the token
+    * source, the bind address and port, the probe listener, then the composition. The token source
+    * comes before the bind parsing in both modes, as before P13B-B6 (review P13B-R7-08): local mode
+    * checks `SCHOLARCHAIN_API_TOKEN_FILE`; deployed mode checks that `secrets.apiTokenSecretId` is
+    * configured (the Secrets Manager source itself is built by `DeployedComposition` over the
+    * storage secret reader, after the deployed refusals).
+    */
   def compose(
       env: Map[String, String],
       log: LogSink
@@ -135,12 +151,24 @@ object Startup {
     for {
       m <- mode(env)
       c <- config(m, env)
-      tokens <- tokenSource(m, c, env)
-      settings = ServiceSettings.from(c)
+      localTokens <- m match {
+        case Mode.local    => tokenSource(m, c, env).map(Some(_))
+        case Mode.deployed =>
+          c.secrets.apiTokenSecretId.map(_ => None).toRight(DeployedTokenRefusal)
+      }
       hp <- bind(m, env)
       pp <- probeListener(env, hp._2)
-      rt <- ServiceComposition.build(RuntimeInputs(c, settings, tokens, log = log))
+      rt <- localTokens match {
+        case Some(tokens) =>
+          ServiceComposition.build(RuntimeInputs(c, ServiceSettings.from(c), tokens, log = log))
+        // P13B-B6: the live ports, the model clients and the Secrets Manager token source; the
+        // deployed refusals run before any client is built
+        case None => DeployedComposition.compose(c, Access.Deployed, log)
+      }
     } yield (rt, hp._1, hp._2, pp)
+
+  val DeployedTokenRefusal: String =
+    "refusing to start the authenticated /v1 routes: secrets.apiTokenSecretId is not configured"
 }
 
 /** Process entry point (the assembly's `Main-Class`). */
