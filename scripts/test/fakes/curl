@@ -17,8 +17,10 @@
 # echo-auth (file: the query answers 400 with the request's Authorization header in the body and
 # in a response header, to test redaction).
 # Hand-off mode (P13B-B6 R6-05; file $FAKE_DIR/async): the first keyed POST /v1/query answers 202
-# {queryId, mode "async", jobId, status "RUNNING", statusUrl} with Location (api/Views.scala:23-36);
-# jobId = "job-" + the answer's queryId body. Then
+# {queryId, mode, jobId, status "RUNNING", statusUrl} with Location (api/Views.scala:23-36); mode is
+# the ResponseMode.ASYNC wire value that the test reads from app/QueryCommand.scala into
+# $FAKE_DIR/async-mode ("asynchronous", docs/rest-api.md section 6; P14-WO-07), never a copy kept
+# here; jobId = "job-" + the answer's queryId body. Then
 #   GET /v1/jobs/{jobId}         200 {jobId, queryId, state, ..., error}; the state of poll n is line n
 #                                of $FAKE_DIR/job-states (default RUNNING then SUCCEEDED; the last
 #                                line repeats); polls are counted in $FAKE_DIR/job-polls
@@ -157,7 +159,12 @@ case "${method} ${path}" in
       if [[ -f "${FAKE_DIR}/async-body.json" ]]; then
         respond 202 "$(cat "${FAKE_DIR}/async-body.json")" "location: /v1/jobs/${jid}"
       fi
-      body202="$(answer | jq -c --arg j "$jid" '{queryId, mode: "async", jobId: $j, status: "RUNNING", statusUrl: ("/v1/jobs/" + $j)}')"
+      [[ -s "${FAKE_DIR}/async-mode" ]] || {
+        echo "fake curl: ${FAKE_DIR}/async-mode is missing (the test reads it from QueryCommand.scala)" >&2
+        exit 97
+      }
+      body202="$(answer | jq -c --arg j "$jid" --arg m "$(cat "${FAKE_DIR}/async-mode")" \
+        '{queryId, mode: $m, jobId: $j, status: "RUNNING", statusUrl: ("/v1/jobs/" + $j)}')"
       if [[ -f "${FAKE_DIR}/no-location" ]]; then respond 202 "$body202"; fi
       respond 202 "$body202" "location: /v1/jobs/${jid}"
     fi

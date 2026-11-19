@@ -22,7 +22,7 @@
 #       claims[].evidenceIds (ev-<kind>-<32 hex>)                   core AnswerModel.scala:149-156, core IdFormat.scala:63
 #     202 hand-off (deployed, P13B-B6 R6-05: a synchronous query not answered within
 #       operations.synchronousDeadlineMs keeps running as a job)    app/QueryService.scala:318-324, 419-436
-#       body {queryId, mode "async", jobId, status, statusUrl}
+#       body {queryId, mode "asynchronous" (exactly; app/QueryCommand.scala:10, docs/rest-api.md:596), jobId, status, statusUrl}
 #       + Location: /v1/jobs/<jobId>; jobId = "job-" + the queryId body  api/Views.scala:23-36, app/QueryService.scala:212-213
 #   GET /v1/jobs/{jobId}, scope results:read: 200 {jobId, queryId, state, ..., error}  api/Routes.scala:71-79, api/Views.scala:40-56
 #     state QUEUED | RUNNING | SUCCEEDED | FAILED | TIMED_OUT | CANCELLED   storage-api schema/QueryJobs.scala:19-20
@@ -82,7 +82,7 @@
 #                               vectorLimit 5, maxPathDepth 2, all three output flags) with an
 #                               Idempotency-Key: 200, a qry- queryId, at least one claim with an
 #                               evidence ID. Or 202 (P13B-B6 R6-05 hand-off): the body says mode
-#                               async with the job, the job ID belongs to the queryId, Location is
+#                               "asynchronous" with the job, the job ID belongs to the queryId, Location is
 #                               the statusUrl; then GET /v1/jobs/{jobId} every 3 s until SUCCEEDED
 #                               (FAILED, TIMED_OUT or CANCELLED fail with the job's error code), at
 #                               most --job-max-seconds, and GET /v1/jobs/{jobId}/result gives the
@@ -341,17 +341,19 @@ ANSWER="query" # the response that holds the answer: query, or result after a 20
 HANDED_OFF_QUERY_ID=""
 if [[ "$code" == 202 ]]; then
   # P13B-B6 R6-05: the synchronous wait ended at operations.synchronousDeadlineMs and the query
-  # was handed off to its job, which runs on to its own (async) deadline.
-  jq -e '.mode == "async" and (.queryId | type == "string") and (.jobId | type == "string")
+  # was handed off to its job, which runs on to its own (asynchronous) deadline. P14-WO-07: the mode
+  # is exactly the documented "asynchronous" (ResponseMode.ASYNC, app/QueryCommand.scala:10; api/Views.scala:29;
+  # docs/rest-api.md:596, 2074, 2084); the short "async" is not the contract and is refused.
+  jq -e '.mode == "asynchronous" and (.queryId | type == "string") and (.jobId | type == "string")
     and (.status | type == "string") and .statusUrl == ("/v1/jobs/" + .jobId)' "${REPORT_DIR}/query.body" >/dev/null ||
-    die "query: the 202 body does not follow the hand-off contract {queryId, mode: async, jobId, status, statusUrl: /v1/jobs/<jobId>}"
+    die "query: the 202 body does not follow the hand-off contract {queryId, mode: \"asynchronous\", jobId, status, statusUrl: /v1/jobs/<jobId>}"
   HANDED_OFF_QUERY_ID="$(jq -r '.queryId' "${REPORT_DIR}/query.body")"
   JOB_ID="$(jq -r '.jobId' "${REPORT_DIR}/query.body")"
   [[ "$HANDED_OFF_QUERY_ID" =~ ^qry-[0-9A-Za-z]{8,64}$ ]] || die "query: the 202 body has no qry- queryId"
   [[ "$JOB_ID" == "job-${HANDED_OFF_QUERY_ID#qry-}" ]] || die "query: the 202 jobId is not the job of queryId ${HANDED_OFF_QUERY_ID}"
   [[ "$(header_value query Location)" == "/v1/jobs/${JOB_ID}" ]] || die "query: the 202 lacks Location: /v1/jobs/${JOB_ID}"
   MAX_POLLS=$(((JOB_MAX_SECONDS + JOB_POLL_SECONDS - 1) / JOB_POLL_SECONDS))
-  note "query ${HANDED_OFF_QUERY_ID} handed off (202, mode async, status $(jq -r '.status' "${REPORT_DIR}/query.body")); polling job ${JOB_ID} every ${JOB_POLL_SECONDS} s, at most ${MAX_POLLS} polls and ${JOB_MAX_SECONDS} s"
+  note "query ${HANDED_OFF_QUERY_ID} handed off (202, mode asynchronous, status $(jq -r '.status' "${REPORT_DIR}/query.body")); polling job ${JOB_ID} every ${JOB_POLL_SECONDS} s, at most ${MAX_POLLS} polls and ${JOB_MAX_SECONDS} s"
   step "GET /v1/jobs/{jobId} until the handed-off query finishes"
   polls=0
   wait_start=$SECONDS

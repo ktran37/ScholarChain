@@ -157,8 +157,17 @@ rm -f "${FAKE_DIR}/unauth-body.json" "${FAKE_DIR}"/idem-*
 
 # ---------------------------------------------------------------- P13B-B6 R6-05: 202 hand-off, then poll the job
 # A deployed synchronous query not answered within operations.synchronousDeadlineMs answers 202
-# (mode async) and keeps running as its job; the smoke test polls GET /v1/jobs/{jobId} (bounded by
-# --job-max-seconds) and reads GET /v1/jobs/{jobId}/result.
+# (mode "asynchronous") and keeps running as its job; the smoke test polls GET /v1/jobs/{jobId}
+# (bounded by --job-max-seconds) and reads GET /v1/jobs/{jobId}/result.
+# P14-WO-07: the fake's 202 mode is the ResponseMode.ASYNC wire value read from QueryCommand.scala
+# (the 202 body's "mode" is ResponseMode.ASYNC.wire, api/Views.scala), not a copy kept in the test,
+# so the fake cannot drift from the API again (it used to answer "async").
+VIEWS="${REAL_ROOT}/modules/services/src/main/scala/org/scholarchain/services/api/Views.scala"
+sed -n 's/.*case ASYNC extends ResponseMode("\([^"]*\)").*/\1/p' "$QC" >"${FAKE_DIR}/async-mode"
+[[ "$(cat "${FAKE_DIR}/async-mode")" == asynchronous ]] ||
+  fail "QueryCommand.scala ResponseMode.ASYNC wire value is '$(cat "${FAKE_DIR}/async-mode")', not the documented 'asynchronous' (docs/rest-api.md section 6)"
+grep -qF '"mode" -> ResponseMode.ASYNC.wire' "$VIEWS" || fail "api/Views.scala no longer writes the 202 mode as ResponseMode.ASYNC.wire"
+ok "202 hand-off mode read from QueryCommand.scala: $(cat "${FAKE_DIR}/async-mode") (api/Views.scala writes ResponseMode.ASYNC.wire)"
 JOB="job-17633000000001a2b3c4d5e6f7a8b"
 async_reset() { rm -f "${FAKE_DIR}"/{async,async-body.json,no-location,job-states,job-polls,job-done,job-error.json,job-other-id,result.json} "${FAKE_DIR}"/idem-*; }
 async_reset
@@ -166,7 +175,7 @@ touch "${FAKE_DIR}/async"
 reset_fake_logs
 out="${T}/smoke-async.out"
 run_ok "202 hand-off" "$out" "${S[@]}" --report-dir "${T}/report-async"
-for s in "query qry-17633000000001a2b3c4d5e6f7a8b handed off (202, mode async, status RUNNING); polling job ${JOB} every 3 s, at most 140 polls and 420 s" \
+for s in "query qry-17633000000001a2b3c4d5e6f7a8b handed off (202, mode asynchronous, status RUNNING); polling job ${JOB} every 3 s, at most 140 polls and 420 s" \
   "job ${JOB} state=RUNNING poll=1/140" "job ${JOB} state=SUCCEEDED poll=2/140" "job ${JOB} SUCCEEDED after 2 polls" \
   "query qry-17633000000001a2b3c4d5e6f7a8b; first evidence ev-coauthor-edge-" "evidence ev-coauthor-edge-" \
   "with Idempotency-Replayed: true" "401 UNAUTHENTICATED" "smoke test passed"; do
@@ -234,15 +243,39 @@ run_refused "job in an unknown state" "job ${JOB}: unknown state 'PAUSED'" "${S[
 # The 202 must follow the hand-off contract (api/Views.scala:23-36).
 async_reset
 touch "${FAKE_DIR}/async"
-jq -nc --arg j "$JOB" '{queryId: "qry-17633000000001a2b3c4d5e6f7a8b", mode: "synchronous", jobId: $j, status: "RUNNING", statusUrl: ("/v1/jobs/" + $j)}' >"${FAKE_DIR}/async-body.json"
-run_refused "202 without mode async" "the 202 body does not follow the hand-off contract" "${S[@]}"
-jq -nc --arg j "$JOB" '{queryId: "qry-17633000000001a2b3c4d5e6f7a8b", mode: "async", jobId: $j, status: "RUNNING", statusUrl: "/v1/jobs/other"}' >"${FAKE_DIR}/async-body.json"
+# P14-WO-07: the mode is exactly the documented "asynchronous" (docs/rest-api.md section 6;
+# QueryCommand.scala ResponseMode.ASYNC); the short "async" the script used to require is refused,
+# as are "synchronous" and a case variant. The contract failure names "asynchronous".
+HANDOFF_MSG='the 202 body does not follow the hand-off contract {queryId, mode: "asynchronous", jobId, status, statusUrl: /v1/jobs/<jobId>}'
+for m in async synchronous ASYNCHRONOUS; do
+  jq -nc --arg j "$JOB" --arg m "$m" '{queryId: "qry-17633000000001a2b3c4d5e6f7a8b", mode: $m, jobId: $j, status: "RUNNING", statusUrl: ("/v1/jobs/" + $j)}' >"${FAKE_DIR}/async-body.json"
+  rm -f "${FAKE_DIR}"/idem-*
+  run_refused "202 with mode ${m}" "$HANDOFF_MSG" "${S[@]}"
+done
+jq -nc --arg j "$JOB" '{queryId: "qry-17633000000001a2b3c4d5e6f7a8b", jobId: $j, status: "RUNNING", statusUrl: ("/v1/jobs/" + $j)}' >"${FAKE_DIR}/async-body.json"
 rm -f "${FAKE_DIR}"/idem-*
-run_refused "202 with another statusUrl" "the 202 body does not follow the hand-off contract" "${S[@]}"
-jq -nc '{queryId: "qry-17633000000001a2b3c4d5e6f7a8b", mode: "async", jobId: "job-00000000other", status: "RUNNING", statusUrl: "/v1/jobs/job-00000000other"}' >"${FAKE_DIR}/async-body.json"
+run_refused "202 without mode" "$HANDOFF_MSG" "${S[@]}"
+# The same body with mode "asynchronous" (the live Phase 14 202 body, target/smoke/course-20261119T124307Z/query.body,
+# with this test's IDs) is accepted and followed to the job's result.
+async_reset
+touch "${FAKE_DIR}/async"
+jq -nc --arg j "$JOB" '{queryId: "qry-17633000000001a2b3c4d5e6f7a8b", mode: "asynchronous", jobId: $j, status: "RUNNING", statusUrl: ("/v1/jobs/" + $j)}' >"${FAKE_DIR}/async-body.json"
+reset_fake_logs
+run_ok "202 with mode asynchronous" "${T}/smoke-async-mode.out" "${S[@]}" --report-dir "${T}/report-async-mode"
+has "${T}/smoke-async-mode.out" "handed off (202, mode asynchronous, status RUNNING)"
+has "${T}/smoke-async-mode.out" "job ${JOB} SUCCEEDED after 2 polls"
+has "${T}/smoke-async-mode.out" "smoke test passed"
+jq -e '.mode == "asynchronous"' "${T}/report-async-mode/query.body" >/dev/null || fail "the saved 202 body is not the asynchronous one: $(cat "${T}/report-async-mode/query.body")"
+ok "P14-WO-07: a 202 with mode \"asynchronous\" is followed to its result; \"async\", \"synchronous\", \"ASYNCHRONOUS\" and a missing mode fail the hand-off contract"
+async_reset
+touch "${FAKE_DIR}/async"
+jq -nc --arg j "$JOB" '{queryId: "qry-17633000000001a2b3c4d5e6f7a8b", mode: "asynchronous", jobId: $j, status: "RUNNING", statusUrl: "/v1/jobs/other"}' >"${FAKE_DIR}/async-body.json"
+rm -f "${FAKE_DIR}"/idem-*
+run_refused "202 with another statusUrl" "$HANDOFF_MSG" "${S[@]}"
+jq -nc '{queryId: "qry-17633000000001a2b3c4d5e6f7a8b", mode: "asynchronous", jobId: "job-00000000other", status: "RUNNING", statusUrl: "/v1/jobs/job-00000000other"}' >"${FAKE_DIR}/async-body.json"
 rm -f "${FAKE_DIR}"/idem-*
 run_refused "202 for another query's job" "the 202 jobId is not the job of queryId qry-17633000000001a2b3c4d5e6f7a8b" "${S[@]}"
-jq -nc '{queryId: "q-1", mode: "async", jobId: "job-1", status: "RUNNING", statusUrl: "/v1/jobs/job-1"}' >"${FAKE_DIR}/async-body.json"
+jq -nc '{queryId: "q-1", mode: "asynchronous", jobId: "job-1", status: "RUNNING", statusUrl: "/v1/jobs/job-1"}' >"${FAKE_DIR}/async-body.json"
 rm -f "${FAKE_DIR}"/idem-*
 run_refused "202 without a qry- queryId" "the 202 body has no qry- queryId" "${S[@]}"
 async_reset
@@ -313,7 +346,7 @@ rm -f "${FAKE_DIR}"/idem-*
 async_reset
 touch "${FAKE_DIR}/async"
 run_ok "local target, 202 hand-off" "$out" "${L[@]}" "${BRYANT[@]}" --report-dir "${T}/report-local-async"
-has "$out" "handed off (202, mode async"
+has "$out" "handed off (202, mode asynchronous,"
 has "$out" "smoke test passed against http://127.0.0.1:18080"
 async_reset
 ok "the local target follows a 202 hand-off the same way"
