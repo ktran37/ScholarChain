@@ -1,0 +1,77 @@
+ok - require_env course
+ok - require_env empty: refused (--env is required)
+ok - require_env prod: refused (unknown environment 'prod')
+ok - is_sha accepts 40 lowercase hex
+ok - is_sha refuses a short or upper-case SHA: refused (not-a-sha)
+ok - check_record_file: tracked, unmodified human-gate record
+ok - check_record_file: untracked: refused (not tracked by git)
+ok - check_record_file: modified after commit: refused (differs from HEAD)
+ok - check_record_file: outside docs/agent-runs: refused (must be inside docs/agent-runs/)
+ok - check_record_file: name not human-gate*.md: refused (must match human-gate*.md)
+ok - check_record_file: symlink: refused (must not be a symlink)
+ok - check_record_file: missing: refused (missing, unreadable or empty)
+ok - check_record_file: no path: refused (--approval-record is required)
+ok - record_value trims and reads 'key: value' and 'key:value'
+ok - record_value: key absent: refused (exactly one 'git-sha:' line (found 0))
+ok - record_value: key repeated: refused (exactly one 'dup:' line (found 2))
+ok - require_source_sha: HEAD itself
+ok - require_source_sha: HEAD is a descendant that changes only docs/agent-runs/
+ok - require_source_sha: HEAD changes a script: refused (differs from the approved source f3cfb00c8288961b136253475aaf8a01b971fe17 outside docs/agent-runs/)
+ok - require_source_sha: a rename out of infra/ into docs/agent-runs/ is not hidden: refused (infra/terraform/envs/course/course.tfvars)
+ok - require_source_sha: unknown commit: refused (is not a commit in this repository)
+ok - require_source_sha: not an ancestor of HEAD: refused (neither HEAD nor an ancestor of HEAD)
+ok - require_source_sha: not a SHA: refused (must be a 40-character lowercase Git SHA)
+ok - require_clean_tree: clean
+ok - require_clean_tree: untracked file: refused (source tree is dirty)
+ok - require_clean_tree: gitignored target/ does not count
+ok - plan_summary counts create/update/replace/delete/import and the destructive entries
+ok - plan_summary: a non-task-definition replace and a task-definition delete both count as destructive
+ok - plan_scale_down: autoscaling min/max lowered on a running service
+ok - plan_scale_down: desired_count and max_capacity reductions both count
+ok - plan_scale_down: enabling the service (0 -> 1..3) is not a scale-down
+ok - plan_scale_down: an unknown new capacity counts as a scale-down
+ok - plan_protected_deletes: the read-only role and attachment by value, not by address
+ok - plan_kind: ECR repositories and lifecycle policies only -> bootstrap
+ok - plan_output: absent before the repositories exist
+ok - plan_kind: anything else -> full
+ok - plan_output: the planned services repository URL
+ok - plan_kind: no change -> none
+ok - require_caller_role: assumed ScholarChainReadOnly
+ok - require_caller_role: an IAM user: refused (got role '<not an assumed role>')
+ok - require_caller_role prints no account ID
+ok - require_caller_role: another role: refused (got role 'Admin')
+ok - Terraform identity: the read-only role (fake default): refused (Terraform would run as the ScholarChainReadOnly role, which cannot apply)
+ok - Terraform identity: the deployment role: refused (Terraform would run as the scholarchain-course-deployer role)
+ok - Terraform identity: a human role passes
+ok - Terraform identity: an IAM user passes
+ok - Terraform identity: no credentials: refused (no usable AWS credentials for Terraform)
+ok - no TF_VAR_* or TF_CLI_ARGS*
+ok - TF_VAR_ exported: refused (Terraform environment inputs are set)
+ok - TF_CLI_ARGS exported: refused (Terraform environment inputs are set)
+ok - TF_CLI_ARGS_plan exported: refused (Terraform environment inputs are set)
+ok - an unexported shell variable is not seen by Terraform
+ok - other TF_ variables are not refused
+ok - TF_WORKSPACE exported: refused (Terraform environment inputs are set)
+ok - TF_CLI_CONFIG_FILE exported: refused (Terraform environment inputs are set)
+ok - TERRAFORM_CONFIG exported: refused (Terraform environment inputs are set)
+ok - TF_DATA_DIR exported: refused (Terraform environment inputs are set)
+ok - TF_PLUGIN_CACHE_DIR is not refused (cached providers are checked against the lock file)
+ok - a name that only starts like an input is not refused
+ok - require_no_tf_env prints the names only, never a value
+ok - no ignored Terraform input in a clean tree
+ok - git ls-files fails: refused (cannot list gitignored files under infra/terraform (git ls-files failed); refusing)
+ok - require_no_ignored_tf_inputs refuses (does not print ok) when git fails
+ok - ignored override.tf: refused (gitignored Terraform files that Terraform loads automatically exist)
+ok - ignored a_override.tf.json: refused (gitignored Terraform files that Terraform loads automatically exist)
+ok - ignored b.auto.tfvars: refused (gitignored Terraform files that Terraform loads automatically exist)
+ok - a gitignored *.local.tfvars or plan file is not an auto-loaded input
+ok - resolve_local_var_file: not *.local.tfvars: refused (--var-file must be a gitignored *.local.tfvars file)
+ok - tf_init runs init with -lockfile=readonly
+ok - tf_init passes -lockfile=readonly (no rewrite of .terraform.lock.hcl)
+ok - P13-R1-10: aws_t, awsd and awsd_wait run the AWS CLI under timeout --foreground -k 30 (120 s, 1200 s for the ECS waiter; an MFA prompt needs the terminal); tf_plan_t runs terraform under run_timed: timeout -k 30 1800 without --foreground
+ok - timeout --foreground stops a hanging command with exit 124
+ok - run_timed: at the bound the command and its child are both stopped (exit 124)
+ok - run_timed forwards TERM to the timed group (exit 143, child stopped) and restores the caller's own TERM trap
+ok - P13-R2-04: run_timed forwards INT (Ctrl-C) to the timed group: exit 143 at once, child stopped, the caller's own INT trap restored
+ok - run_timed: the timed command gets INT and runs its own INT trap (exit 42); INT is not left ignored
+PASS: 76 checks (scripts/lib/common.sh; offline, fakes only)

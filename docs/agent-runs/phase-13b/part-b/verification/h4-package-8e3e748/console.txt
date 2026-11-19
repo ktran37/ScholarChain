@@ -1,0 +1,21 @@
+::step:: check inputs
+::step:: check source tree
+::ok:: clean source tree; commit 8e3e748b249315184b76cf609b761a68d38fcaea (HEAD 8e3e748b249315184b76cf609b761a68d38fcaea)
+::step:: record tool versions
+::ok:: sbt 1.12.15; openjdk version "17.0.20.1" 2026-08-18; docker client 29.1.3, server 29.1.3
+::step:: sbt assembly (hadoop, sparkAnalytics, services)
+::ok:: hadoop: jars/scholarchain-hadoop-assembly-0.1.0-SNAPSHOT.jar 12574131 bytes sha256 8fe87a6c7af859bf05303660d74b726818a95a583285b2a59cff3a653430b068
+::ok:: sparkAnalytics: jars/scholarchain-spark-assembly-0.1.0-SNAPSHOT.jar 12763588 bytes sha256 c18c66d4062e1440e3c70304326f9b0f29ff1364b336ad1513d2342acfb4a521
+::ok:: services: jars/scholarchain-services-assembly-0.1.0-SNAPSHOT.jar 40139663 bytes sha256 386beb64ff6fb0d6be7df648149545e7838c558dcdf0de9e7cd745ffc64ea4f1
+::step:: docker build scholarchain-services:8e3e748b249315184b76cf609b761a68d38fcaea (linux/arm64)
+::ok:: image scholarchain-services:8e3e748b249315184b76cf609b761a68d38fcaea sha256:7632d3147db71f7a6b32be152bc8bb579c2371fc153fba65ebcaee7607c84f43
+::step:: docker build scholarchain-batch:8e3e748b249315184b76cf609b761a68d38fcaea (linux/arm64; the same services jar)
+::ok:: image scholarchain-batch:8e3e748b249315184b76cf609b761a68d38fcaea sha256:1574bfec5def33ce4bef06a6864022dee9c222f214a9251cfa46e667093e84b0
+::step:: write manifest
+::ok:: manifest /Users/ktran/Downloads/cs441/ScholarChain/target/package/8e3e748b249315184b76cf609b761a68d38fcaea/manifest.json
+package dir : /Users/ktran/Downloads/cs441/ScholarChain/target/package/8e3e748b249315184b76cf609b761a68d38fcaea
+manifest    : /Users/ktran/Downloads/cs441/ScholarChain/target/package/8e3e748b249315184b76cf609b761a68d38fcaea/manifest.json
+image       : scholarchain-services:8e3e748b249315184b76cf609b761a68d38fcaea sha256:7632d3147db71f7a6b32be152bc8bb579c2371fc153fba65ebcaee7607c84f43
+batch image : scholarchain-batch:8e3e748b249315184b76cf609b761a68d38fcaea sha256:1574bfec5def33ce4bef06a6864022dee9c222f214a9251cfa46e667093e84b0
+commit      : 8e3e748b249315184b76cf609b761a68d38fcaea (dirty false)
+::ok:: package built; nothing was pushed

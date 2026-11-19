@@ -397,3 +397,14 @@ Saved verbatim: `reviews/part-b-round-06-repairs-code-reviewer.md`. CLOSED: R4-0
 - Routed in parallel: **P13B-ER1-REPAIR-01** (entity-resolution-engineer; the only sbt user) and **P13B-B7-FOLLOW-04** (infra-engineer, no sbt, not touching `observability/main.tf`: ER family text, `--run-id` check, models-v3 citations).
 - Routed: **P13B-B5-REPAIR-02** (rag-engineer; the only sbt user) and **P13B-B9 round 9** (code-reviewer on ER1, B6-ER-01, B7-FOLLOW-03; read-only).
 - Routed **P13B-ER1** (entity-resolution-engineer; the only sbt user). Queued after it: service-engineer ER wiring, `P13B-B5-REPAIR-02` (rag), `P13B-B4-REPAIR-02` (storage), B8 (test-engineer), a docs pass, then the check of record and a final review round.
+
+## 2026-11-18: post-commit evidence (H4 pattern)
+
+The human accepted Part B (`human-gate-part-b.md`, ACCEPT WITH CONDITIONS) and committed it as `c6668b9`; the hash record is `8e3e748`. Then, on the human's "Yes, start it", the gate follow-up "After the commit: a clean-commit `scripts/package.sh` and a fresh-clone `scripts/check.sh`, as in Phase 13 H4":
+
+| Run | Result | Evidence |
+|---|---|---|
+| `bash scripts/package.sh` (no `--allow-dirty`) at HEAD `8e3e748` (clean tree; code identical to `c6668b9`) | `PACKAGE_EXIT=0`; `dirty false`; 3 jars OK against SHA256SUMS (services jar sha256 `386beb64…a4f1`, the same as the B10 package jar); `scholarchain-services:8e3e748…` `sha256:7632d314…4f43` and `scholarchain-batch:8e3e748…` `sha256:1574bfec…84b0`, both linux/arm64 with labels `org.opencontainers.image.revision=8e3e748…` and `org.scholarchain.dirty=false`; nothing pushed | `verification/h4-package-8e3e748/` |
+| `bash scripts/check.sh` in a fresh `git clone` of `8e3e748` (no `target/`, no `.terraform/`) | `CHECK_EXIT=0`, "check.sh: ALL GATES PASSED (13 steps; logs target/check/20261119T030431Z)"; sbt-check 1,528 s, 4,514 module tests, 0 failed, 1 skipped (pre-existing), meta-build 127/127, 0 `[error]`; the per-module totals equal B10 line for line; 0 tracked files changed in the clone after the run. The clone's smoke-local jar hash differs from the package jar, as in Phase 13 H4 (not reproducible across checkout paths; not investigated) | `verification/h4-fresh-clone-8e3e748/` |
+
+Uncommitted. Next: the human commits this evidence (Phase 13 precedent: "phase-13 orchestrator: post-commit evidence (H4)"), then the Phase 14 prerequisites.
