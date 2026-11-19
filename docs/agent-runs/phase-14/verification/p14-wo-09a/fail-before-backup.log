@@ -1,0 +1,5 @@
+2026-11-19T14:09:24Z
++ SC_TEST_SCRIPTS_SRC=target/p14-wo-09a/pre-fix-scripts bash scripts/test/test-cleanup.sh   (pre-fix cleanup.sh sha256 c9bdd04683af82eac548365748f165da64c6f08a7893b6ec7b6258acf4a10d8d; new test and fake)
+ok - the read-only role and its attachment carry prevent_destroy = true in modules/foundation
+FAIL: the state copy or its backup was not deleted: /private/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/tmp.oNiARIMdm4/repo/target/cleanup/course-20261119T140925Z/preview.tfstate.1763560000.backup
+exit: 1

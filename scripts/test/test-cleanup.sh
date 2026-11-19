@@ -6,9 +6,24 @@
 # state rm; the real destroy plan must match the preview; the read-only role is kept. The fake
 # terraform refuses a destroy plan while the role is in the state it plans on, like
 # prevent_destroy does.
+#
+# P14-WO-09: the fake `state list` exits 141 when it writes into a pipe, as the real Terraform
+# 1.16.5 does when `grep -q` closes the pipe at the first match (reproduced on a state copy); under
+# pipefail that made the old `state list | grep -qxF` read the role as absent, so the state rm was
+# skipped and the live destroy plan hit prevent_destroy. FAKE_TF_STATE_LIST_SIGPIPE=0 turns this
+# model off (used to show the other fail-before cases separately). A `state rm` that does not remove
+# (or removes too much) must be caught by the script's own check, before any plan.
 set -euo pipefail
 # shellcheck source=scripts/test/lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+export FAKE_TF_STATE_LIST_SIGPIPE="${FAKE_TF_STATE_LIST_SIGPIPE-1}"
+# P14-WO-09a: the fake `state rm` on the copy also writes <copy>.<timestamp>.backup, as Terraform
+# 1.16.5 did with `-backup=-`; whether `-backup=<path>` stops it is not verified, so the tests
+# assume it does not. FAKE_TF_STATE_RM_TS_BACKUP=0 turns this model off.
+export FAKE_TF_STATE_RM_TS_BACKUP="${FAKE_TF_STATE_RM_TS_BACKUP-1}"
+# Every check on a command's output reads the whole output (`grep ... >/dev/null`, never
+# `| grep -q`), so a writer killed by SIGPIPE cannot turn a check into a silent pass under
+# pipefail (P14-WO-09a, review finding 5).
 
 setup_repo
 cd "$REPO"
@@ -74,10 +89,19 @@ has "$out" "blockers: 0"
 state_unchanged "list mode"
 [[ -z "$(real_state_rm)" ]] || fail "list mode removed addresses from the real state: $(real_state_rm)"
 tf_calls | grep -q -- "-state=.*preview.tfstate -out=" || fail "the preview plan did not use the state copy: $(tf_calls)"
-[[ -z "$(find "${REPO}/target/cleanup" -name 'preview.tfstate')" ]] || fail "the state copy was not deleted"
+[[ -z "$(find "${REPO}/target/cleanup" -name 'preview.tfstate*')" ]] || fail "the state copy or its backup was not deleted: $(find "${REPO}/target/cleanup" -name 'preview.tfstate*')"
 tf_calls | grep -qx -- 'init -input=false -no-color -lockfile=readonly' || fail "init without -lockfile=readonly"
 no_apply "list mode"
 ok "list mode: preview on a deleted state copy, 5 to destroy, role KEEP, real state untouched, no apply"
+# P14-WO-09: the trim of the copy is one state rm naming both addresses, with the backup next to
+# the copy (deleted with it), and it is verified before the plan.
+tf_calls | grep -Eq -- '^state rm -no-color -state=[^ ]*/preview\.tfstate -backup=[^ ]*/preview\.tfstate\.backup module\.foundation\.aws_iam_role\.readonly module\.foundation\.aws_iam_role_policy_attachment\.readonly$' ||
+  fail "the copy's state rm: $(tf_calls | grep '^state rm' || true)"
+has "$out" "the state copy no longer holds the 2 read-only role address(es); its other 5 address(es) are unchanged"
+trim_l="$(line_in "$out" "the state copy no longer holds")"
+plan_l="$(line_in "$out" "Plan: 0 to add")"
+if ! { [[ -n "$trim_l" && -n "$plan_l" ]] && ((trim_l < plan_l)); }; then fail "the trim check is not before the preview plan: ${trim_l} ${plan_l}"; fi
+ok "P14-WO-09: with a state list that dies of SIGPIPE in a pipe (real Terraform 1.16.5), the copy still loses both role addresses; the check runs before the plan"
 
 # ---------------------------------------------------------------- decision D7: the preserve list
 has "$out" "PRESERVE	local-state	infra/terraform/envs/course/terraform.tfstate (and terraform.tfstate.backup): never deleted"
@@ -94,8 +118,8 @@ for later in "::step:: check for resources outside Terraform state" "::step:: li
   if ! { [[ -n "$pres_l" && -n "$l" ]] && ((pres_l < l)); }; then fail "the preserve list is not printed before '${later}'"; fi
 done
 [[ -z "$(find "${REPO}/target/cleanup" -path '*/preserved/*' -type f)" ]] || fail "list mode downloaded objects"
-if aws_calls | grep -q '^s3 '; then fail "list mode made an s3 transfer call: $(aws_calls)"; fi
-if grep -F 'DESTROY' "$out" | grep -Fq 'terraform.tfstate'; then fail "the state file is in the destroy list"; fi
+if aws_calls | grep '^s3 ' >/dev/null; then fail "list mode made an s3 transfer call: $(aws_calls)"; fi
+if grep -F 'DESTROY' "$out" | grep -F 'terraform.tfstate' >/dev/null; then fail "the state file is in the destroy list"; fi
 ok "D7: list mode prints the preserve list (state, evidence/ and log-exports/ with counts, run logs, role) before any plan or DESTROY line, and downloads nothing"
 usage_out="${T}/cleanup-help.out"
 run_ok "cleanup --help" "$usage_out" bash scripts/cleanup.sh --help
@@ -109,7 +133,7 @@ ok "D7: --help says what is kept and what is removed"
 echo "empty" >"${FAKE_DIR}/workspace"
 reset_fake_logs
 run_refused "cleanup in a non-default workspace" "the selected Terraform workspace is 'empty', not 'default'" bash scripts/cleanup.sh --env course
-if tf_calls | grep -Eq '^(plan|state|output|apply) '; then fail "cleanup went on in a non-default workspace: $(tf_calls)"; fi
+if tf_calls | grep -E '^(plan|state|output|apply) ' >/dev/null; then fail "cleanup went on in a non-default workspace: $(tf_calls)"; fi
 no_aws_calls "non-default workspace"
 state_unchanged "non-default workspace"
 rm "${FAKE_DIR}/workspace"
@@ -138,7 +162,7 @@ for c in "stepfunctions list-executions --region us-east-1 --state-machine-arn a
   "emr list-clusters --region us-east-1 --active" "ecs list-tasks --region us-east-1 --cluster scholarchain-course --family scholarchain-course-entity-resolution --desired-status RUNNING"; do
   aws_calls | grep -qF -- "$c" || fail "missing read-only call: ${c}"
 done
-if aws_calls | grep -Ev '^(stepfunctions list-executions|emr list-clusters|emr describe-cluster|ecs list-tasks|s3api list-objects-v2) ' | grep -q .; then
+if aws_calls | grep -Ev '^(stepfunctions list-executions|emr list-clusters|emr describe-cluster|ecs list-tasks|s3api list-objects-v2) ' | grep . >/dev/null; then
   fail "non-read AWS call: $(aws_calls)"
 fi
 ok "the out-of-state check uses only list/describe calls"
@@ -231,6 +255,85 @@ state_unchanged "preserve failures"
 no_apply "preserve failures"
 ok "D7: an incomplete or failed download of a preserved prefix, or an unlistable prefix, refuses before any state rm or apply"
 
+# ---------------------------------------------------------------- P14-WO-09a finding 1: rerun with the role already out of state
+# A first --execute removed the two role addresses from the real state and then failed before the
+# apply; the human reruns with the same record. Both modes pass with the same DESTROY count, no
+# state rm call is made (neither on the copy nor on the real state), and both checks say
+# "removed now: 0".
+reset_state
+grep -vE '^module\.foundation\.aws_iam_role(_policy_attachment)?\.readonly$' "$STATE" >"${T}/state.norole"
+cp "${T}/state.norole" "$STATE"
+cp "$STATE" "${T}/state.before"
+no_state_rm() { if tf_calls | grep -E '^state rm ' >/dev/null; then fail "$1: a state rm was made: $(tf_calls | grep -E '^state rm ')"; fi; }
+reset_fake_logs
+out="${T}/rerun-list.out"
+run_ok "list mode, role already out of the real state" "$out" bash scripts/cleanup.sh --env course
+has "$out" "DESTROY count: 5"
+has "$out" "the state copy no longer holds the 2 read-only role address(es); its other 5 address(es) are unchanged (removed now: 0)"
+no_state_rm "list mode rerun"
+no_apply "list mode rerun"
+state_unchanged "list mode rerun"
+reset_fake_logs
+out="${T}/rerun-exec.out"
+run_ok "execute, role already out of the real state (same record, destroy-count 5)" "$out" \
+  bash scripts/cleanup.sh --env course --execute --approval-record "$REC"
+has "$out" "the state copy no longer holds the 2 read-only role address(es); its other 5 address(es) are unchanged (removed now: 0)"
+has "$out" "the real state no longer holds the 2 read-only role address(es); its other 5 address(es) are unchanged (removed now: 0)"
+[[ "$(grep -c -F 'DESTROY count: 5' "$out")" == 2 ]] || fail "expected 'DESTROY count: 5' for the preview and the real plan"
+has "$out" "cleanup complete; ScholarChainReadOnly kept"
+no_state_rm "execute rerun"
+tf_calls | grep -E '^apply -input=false -no-color .*/destroy\.tfplan$' >/dev/null || fail "the rerun did not apply the destroy plan: $(tf_calls)"
+[[ ! -s "$STATE" ]] || fail "state not empty after the rerun: $(cat "$STATE")"
+ok "P14-WO-09a finding 1: with the role already out of the real state, list mode and --execute (same record count) pass, make no state rm call and report removed now: 0"
+reset_state
+
+# ---------------------------------------------------------------- P14-WO-09: unverified state rm
+no_plan() { if tf_calls | grep -E '^plan ' >/dev/null; then fail "$1: a plan ran: $(tf_calls | grep '^plan ')"; fi; }
+reset_fake_logs
+run_refused "list mode, state rm on the copy removes nothing" \
+  "terraform state rm reported success but module.foundation.aws_iam_role.readonly is still in the state copy" \
+  env FAKE_TF_STATE_RM_NOOP=copy bash scripts/cleanup.sh --env course
+has "${T}/refused.out" "the real state was not changed"
+no_plan "no-op state rm on the copy"
+state_unchanged "no-op state rm on the copy"
+reset_fake_logs
+run_refused "list mode, state rm on the copy removes too much" \
+  "the state copy changed beyond the 2 read-only role address(es)" \
+  env FAKE_TF_STATE_RM_EXTRA='module.network.aws_vpc.this' bash scripts/cleanup.sh --env course
+has "${T}/refused.out" "< module.network.aws_vpc.this" # expected, not found
+no_plan "over-removing state rm on the copy"
+state_unchanged "over-removing state rm on the copy"
+reset_fake_logs
+run_refused "list mode, state list fails" "terraform state list of the state copy failed (exit 3)" \
+  env FAKE_TF_STATE_LIST_RC=3 bash scripts/cleanup.sh --env course
+no_plan "failing state list"
+state_unchanged "failing state list"
+ok "P14-WO-09: list mode refuses, before any plan, when the copy's state rm removes nothing or too much, or state list fails"
+
+REC_NOOP="$(record 5)"
+reset_fake_logs
+run_refused "execute, state rm on the real state removes nothing" \
+  "terraform state rm reported success but module.foundation.aws_iam_role.readonly is still in the real state" \
+  env FAKE_TF_STATE_RM_NOOP=real bash scripts/cleanup.sh --env course --execute --approval-record "$REC_NOOP"
+if tf_calls | grep -E '^plan -destroy .*/destroy\.tfplan$' >/dev/null; then fail "the real destroy plan ran after an unverified state rm"; fi
+has "${T}/refused.out" "the real state may still have changed (compare target/cleanup/"
+has "${T}/refused.out" 'see infra/terraform/README.md, section "Teardown recovery"'
+no_apply "no-op state rm on the real state"
+state_unchanged "no-op state rm on the real state"
+reset_fake_logs
+run_refused "execute, state rm on the real state removes too much" \
+  "the real state changed beyond the 2 read-only role address(es)" \
+  env FAKE_TF_STATE_RM_EXTRA='module.network.aws_vpc.this' FAKE_TF_STATE_RM_EXTRA_ON=real bash scripts/cleanup.sh --env course --execute --approval-record "$REC_NOOP"
+has "${T}/refused.out" "nothing was destroyed"
+# P14-WO-09a finding 3: this die fires exactly when MORE than the role was lost, and says so.
+has "${T}/refused.out" "the real state LOST MORE than the read-only role addresses"
+has "${T}/refused.out" "do not rerun: restore the lost addresses first"
+hasnt "${T}/refused.out" "may have lost only the read-only role addresses"
+if tf_calls | grep -E '^plan -destroy .*/destroy\.tfplan$' >/dev/null; then fail "the real destroy plan ran after an over-removing state rm"; fi
+no_apply "over-removing state rm on the real state"
+ok "P14-WO-09: execute refuses before the real destroy plan when the real state rm removes nothing or too much (P14-WO-09a: the messages say what changed and point to Teardown recovery)"
+reset_state
+
 # ---------------------------------------------------------------- execute: positive
 reset_fake_logs
 out="${T}/exec.out"
@@ -257,21 +360,112 @@ apply_l="$(line_in "$out" "::step:: terraform apply (destroy plan)")"
 if ! { [[ -n "$list_l" && -n "$pres_l" && -n "$rm_l" && -n "$apply_l" ]] && ((list_l < pres_l && pres_l < rm_l && rm_l < apply_l)); }; then
   fail "order of preserve list, download, state rm and apply: ${list_l} ${pres_l} ${rm_l} ${apply_l}"
 fi
-if aws_calls | grep '^s3 ' | grep -Ev "^s3 cp --region us-east-1 --recursive --only-show-errors s3://${REPORTS}/(evidence|log-exports)/ ${REPO}/target/cleanup/[^ ]+/preserved/(evidence|log-exports)/$" | grep -q .; then
+if aws_calls | grep '^s3 ' | grep -Ev "^s3 cp --region us-east-1 --recursive --only-show-errors s3://${REPORTS}/(evidence|log-exports)/ ${REPO}/target/cleanup/[^ ]+/preserved/(evidence|log-exports)/$" | grep . >/dev/null; then
   fail "an s3 call other than the two downloads: $(aws_calls | grep '^s3 ')"
 fi
-if tf_calls | grep -F 'terraform.tfstate' | grep -v 'preview.tfstate' | grep -q .; then fail "a terraform call named the real state file: $(tf_calls)"; fi
+if tf_calls | grep -F 'terraform.tfstate' | grep -v 'preview.tfstate' | grep . >/dev/null; then fail "a terraform call named the real state file: $(tf_calls)"; fi
 has "$out" "preserved: infra/terraform/envs/course/terraform.tfstate (no resources)"
 ok "D7: execute prints the preserve list, downloads evidence/ (2) and log-exports/ (1) before the state rm and the apply, keeps the state file, and never writes to S3"
 preview="$(tf_calls | grep -n -- '-state=.*preview.tfstate -out=' | head -n 1 | cut -d: -f1)"
-rm_line="$(tf_calls | grep -n -E '^state rm -no-color module\.foundation\.aws_iam_role\.readonly$' | head -n 1 | cut -d: -f1)"
+rm_line="$(tf_calls | grep -n -E '^state rm -no-color module\.foundation\.aws_iam_role\.readonly module\.foundation\.aws_iam_role_policy_attachment\.readonly$' | head -n 1 | cut -d: -f1)"
 real_plan="$(tf_calls | grep -n -E '^plan -destroy .*-out=.*/destroy\.tfplan$' | head -n 1 | cut -d: -f1)"
 apply_line="$(tf_calls | grep -n -E '^apply -input=false -no-color .*/destroy\.tfplan$' | head -n 1 | cut -d: -f1)"
 [[ -n "$preview" && -n "$rm_line" && -n "$real_plan" && -n "$apply_line" ]] || fail "missing steps: $(tf_calls)"
 ((preview < rm_line && rm_line < real_plan && real_plan < apply_line)) || fail "wrong order: $(tf_calls)"
 ok "execute order: preview (copy) -> count check -> state rm of the role -> real destroy plan -> apply; state empty"
-[[ "$(real_state_rm | wc -l | tr -d ' ')" == 2 ]] || fail "expected exactly two real state rm calls: $(real_state_rm)"
-ok "only the two read-only role addresses are removed from state; they are never planned for destroy"
+[[ "$(real_state_rm | wc -l | tr -d ' ')" == 1 ]] || fail "expected exactly one real state rm call (both addresses): $(real_state_rm)"
+has "$out" "the real state no longer holds the 2 read-only role address(es); its other 5 address(es) are unchanged"
+ok "only the two read-only role addresses are removed from state (one verified state rm); they are never planned for destroy"
+
+RECOVERY_REF='see infra/terraform/README.md, section "Teardown recovery"'
+real_plan_ran() { tf_calls | grep -E '^plan -destroy .*/destroy\.tfplan$' >/dev/null; }
+
+# ---------------------------------------------------------------- P14-WO-09a finding 6: the after-list fails
+# The second `state list` (after the state rm) fails: on the copy (call 2, list mode) and on the
+# real state (call 4, execute). Both die before the plan that follows; on the real state the
+# message says the role may already be out of state, and a rerun then passes (finding 1).
+reset_state
+reset_fake_logs
+run_refused "list mode, the after-list of the copy fails" \
+  "terraform state list of the state copy failed (exit 3); the real state was not changed" \
+  env FAKE_TF_STATE_LIST_RC=3 FAKE_TF_STATE_LIST_FAIL_AT=2 bash scripts/cleanup.sh --env course
+has "${T}/refused.out" "Error: fake state list failure (call 2)"
+no_plan "failing after-list of the copy"
+no_apply "failing after-list of the copy"
+state_unchanged "failing after-list of the copy"
+REC6="$(record 5)"
+reset_fake_logs
+run_refused "execute, the after-list of the real state fails" \
+  "terraform state list of the real state failed (exit 3); the state rm reported success, so the read-only role addresses may already be OUT of the real state" \
+  env FAKE_TF_STATE_LIST_RC=3 FAKE_TF_STATE_LIST_FAIL_AT=4 bash scripts/cleanup.sh --env course --execute --approval-record "$REC6"
+has "${T}/refused.out" "Error: fake state list failure (call 4)"
+has "${T}/refused.out" "$RECOVERY_REF"
+if real_plan_ran; then fail "the real destroy plan ran after a failed after-list"; fi
+no_apply "failing after-list of the real state"
+if grep -E 'readonly$' "$STATE" >/dev/null; then fail "the fake state rm did not remove the role: $(cat "$STATE")"; fi
+reset_fake_logs
+run_ok "execute rerun after the failed after-list" "${T}/rerun6.out" bash scripts/cleanup.sh --env course --execute --approval-record "$REC6"
+has "${T}/rerun6.out" "the real state no longer holds the 2 read-only role address(es); its other 5 address(es) are unchanged (removed now: 0)"
+[[ -z "$(real_state_rm)" ]] || fail "the rerun made a real state rm: $(real_state_rm)"
+has "${T}/rerun6.out" "cleanup complete; ScholarChainReadOnly kept"
+ok "P14-WO-09a finding 6: a failing after-list dies before any plan (copy) or before the real destroy plan (real state, saying the role may already be out of state); the rerun passes"
+
+# ---------------------------------------------------------------- P14-WO-09a finding 4: protected deletes by value
+# A role named ScholarChainReadOnly under another address is refused in the preview (list mode,
+# nothing changed). An attachment to it under another address, seen only in the real plan, is
+# refused after the real state rm and before the apply, with the role-out-of-state note.
+reset_state
+echo 'module.legacy.aws_iam_role.readonly_copy' >>"$STATE"
+cp "$STATE" "${T}/state.before"
+jq -n --arg r ScholarChainReadOnly '{"module.legacy.aws_iam_role.readonly_copy": {name: $r}}' >"${T}/before-role.json"
+reset_fake_logs
+run_refused "list mode, a ScholarChainReadOnly role under another address" \
+  "the destroy plan deletes or replaces the hand-made ScholarChainReadOnly role or its attachment (1 entries, matched by value); refusing; the real state was not changed" \
+  env FAKE_TF_DESTROY_BEFORE="${T}/before-role.json" bash scripts/cleanup.sh --env course
+no_apply "role under another address"
+state_unchanged "role under another address"
+reset_state
+echo 'module.foundation.aws_iam_role_policy_attachment.extra' >>"$STATE"
+cp "$STATE" "${T}/state.before"
+jq -n --arg r ScholarChainReadOnly '{"module.foundation.aws_iam_role_policy_attachment.extra": {role: $r}}' >"${T}/before-att.json"
+REC_ATT="$(record 6)"
+reset_fake_logs
+run_refused "execute, an attachment to ScholarChainReadOnly in the real plan" \
+  "the destroy plan deletes or replaces the hand-made ScholarChainReadOnly role or its attachment (1 entries, matched by value); refusing; the read-only role addresses are now OUT of the real state" \
+  env FAKE_TF_DESTROY_BEFORE="${T}/before-att.json" FAKE_TF_DESTROY_BEFORE_ON=real bash scripts/cleanup.sh --env course --execute --approval-record "$REC_ATT"
+has "${T}/refused.out" "$RECOVERY_REF"
+real_plan_ran || fail "the refusal did not come from the real destroy plan: $(tf_calls)"
+no_apply "attachment under another address"
+ok "P14-WO-09a finding 4: the preview and the real destroy plan are checked with plan_protected_deletes (role and attachment by value, any address)"
+
+# ---------------------------------------------------------------- P14-WO-09a finding 2: a failed apply
+reset_state
+REC_AP="$(record 5)"
+reset_fake_logs
+run_refused "execute, the apply fails" "destroy failed (exit 1); the destroy may be PARTLY APPLIED" \
+  env FAKE_TF_APPLY_RC=1 bash scripts/cleanup.sh --env course --execute --approval-record "$REC_AP"
+has "${T}/refused.out" "the read-only role is out of state (it stays in AWS); a rerun with this record is expected to refuse"
+has "${T}/refused.out" "$RECOVERY_REF"
+ok "P14-WO-09a finding 2: a failed apply says it may be partly applied and points to Teardown recovery"
+
+# ---------------------------------------------------------------- P14-WO-09a item 7: no state copy or backup is left
+# The fake `state rm` on the copy writes <copy>.backup (the -backup path) AND
+# <copy>.1763560000.backup (FAKE_TF_STATE_RM_TS_BACKUP=1). A failed preview plan keeps them (for
+# diagnosis), which shows the fake writes both; a successful preview deletes all of them.
+reset_state
+rm -rf "${REPO}/target/cleanup"
+reset_fake_logs
+run_refused "list mode, the preview plan fails" "terraform plan -destroy failed (exit 1); the real state was not changed" \
+  env FAKE_TF_PLAN_RC=1 bash scripts/cleanup.sh --env course
+kept="$(cd "${REPO}/target/cleanup" && find . -name 'preview.tfstate*' | LC_ALL=C sort | sed 's#^\./[^/]*/##' | tr '\n' ' ')"
+[[ "$kept" == "preview.tfstate preview.tfstate.1763560000.backup preview.tfstate.backup " ]] || fail "after a failed preview: ${kept}"
+rm -rf "${REPO}/target/cleanup"
+reset_fake_logs
+run_ok "list mode with a timestamped backup" "${T}/ts.out" bash scripts/cleanup.sh --env course
+[[ -z "$(find "${REPO}/target/cleanup" -name 'preview.tfstate*')" ]] || fail "a state copy or backup is left: $(find "${REPO}/target/cleanup" -name 'preview.tfstate*')"
+[[ -z "$(find "${REPO}/target/cleanup" -name '*.backup')" ]] || fail "a backup is left: $(find "${REPO}/target/cleanup" -name '*.backup')"
+state_unchanged "timestamped backup"
+ok "P14-WO-09a item 7: the preview deletes the state copy and every <copy>*.backup (also <copy>.<timestamp>.backup) it wrote"
 
 # ---------------------------------------------------------------- inputs
 run_refused "no --env" "--env is required" bash scripts/cleanup.sh

@@ -375,7 +375,105 @@ PROPOSED 0-task override is withdrawn; the human answered P12-R1-04 with item 29
    role and lists every resource. A human record with `destroy-count` and
    `data-loss-acknowledged: yes`, then `--execute`: the same checks again, the count is compared
    with the record BEFORE any state change, then the role is removed from state (kept in AWS), the
-   real destroy plan must match the preview, and it is applied.
+   real destroy plan must match the preview, and it is applied. If `--execute` fails after the
+   role was removed from state, follow "Teardown recovery" below; every such failure message of
+   `cleanup.sh` names that section.
+
+## Teardown recovery
+
+What to do when `scripts/cleanup.sh --env course --execute` fails (P14-WO-09a; review
+`docs/agent-runs/phase-14/reviews/p14-wo-09-code-reviewer.md`, findings 2 and 3). Every step below
+that changes state or AWS is a human action; agents are denied `terraform import`, `apply` and
+`destroy`. Statements marked "(inferred)" come from reading the code, not from a run.
+
+The run directory `target/cleanup/course-<UTC timestamp>/` keeps: `execute.state-before.txt` and
+`execute.state-after.txt` (the real state's addresses before and after the role's state rm),
+`execute.state-rm.log`, `destroy.plan.log`, `destroy.tfplan` and `destroy.tfplan.json`,
+`destroy.apply.log`, and `preserved/` (the `evidence/` and `log-exports/` copies, downloaded at
+step 4 before any state change). Keep it.
+
+Which case applies is in the `::fail::` line:
+
+- "nothing was changed": a failure before step 5 (the record, a blocker, the preview, the count,
+  a download). The real state is untouched. Fix the cause and rerun; a wrong count needs a new
+  list mode and a new record.
+- "the read-only role addresses are now OUT of the real state", "may already be OUT of the real
+  state", "may have lost the read-only role addresses" or "may still have changed": case (a).
+- "the real state LOST MORE than the read-only role addresses": case (a2).
+- "the destroy may be PARTLY APPLIED", "resources remain in state after cleanup", or "the destroy
+  plan was applied; whether resources remain is unknown": case (b).
+
+(a) Failed after step 5, before the apply. The cause is one of: the state rm failed or reported
+success with an address still there, the after-list of the real state failed, the real destroy
+plan (or its `show -json`) failed, the plan deletes the read-only role or an attachment to it
+(matched by value), or its count or addresses differ from the preview and the record. Nothing was
+destroyed. The two addresses `module.foundation.aws_iam_role.readonly` and
+`module.foundation.aws_iam_role_policy_attachment.readonly` are, or may be, no longer in the real
+state; the role and its attachment still exist in AWS. Check with `terraform -chdir=infra/terraform/envs/course
+state list` (read-only).
+
+1. To finish the teardown: fix the cause and rerun `--execute` with the same record. The rerun
+   finds neither address, makes no state rm and prints "removed now: 0" for the copy and the real
+   state, then goes on (offline test: `scripts/test/test-cleanup.sh`, "P14-WO-09a finding 1" and
+   "finding 6"). The DESTROY count never includes the two addresses, so it does not change because
+   they are gone. If the cause was a count or address difference, the record no longer matches:
+   run list mode again and write a new record.
+2. To abandon the teardown: put the two addresses back into state with the human's own
+   credentials, then check with `state list` that both are there:
+
+   ```text
+   terraform -chdir=infra/terraform/envs/course import -var-file=course.tfvars -var=image_tag=<deployed tag> \
+     module.foundation.aws_iam_role.readonly ScholarChainReadOnly
+   terraform -chdir=infra/terraform/envs/course import -var-file=course.tfvars -var=image_tag=<deployed tag> \
+     module.foundation.aws_iam_role_policy_attachment.readonly ScholarChainReadOnly/arn:aws:iam::aws:policy/ReadOnlyAccess
+   ```
+
+   The import IDs are the ones in the `import` blocks of `envs/course/main.tf`; `<deployed tag>` is
+   the `image_tag` output. Without this, (inferred) the next `plan.sh` plan shows the two entries
+   as imports, because those `import` blocks are still in `envs/course/main.tf`, and `rollback.sh`
+   refuses any plan with an importing entry (P12-R6-05) until a reviewed deploy has applied the
+   imports. If those `import` blocks are ever removed, the plan would instead try to create
+   `ScholarChainReadOnly` and the apply would fail with `EntityAlreadyExists` (inferred).
+
+(a2) The state rm removed more than the role. The `<` lines of the printed diff (also the
+difference between `execute.state-before.txt` and `execute.state-after.txt`) are resources that
+still exist in AWS but are no longer in state. Nothing was destroyed. Do not rerun: a rerun's
+preview would not list them, so they would be left in AWS. A human restores them first, either
+with `terraform import` of each lost address, or from `infra/terraform/envs/course/terraform.tfstate.backup`
+after checking with `terraform state list -state=<that file>` that it holds them (inferred: the
+local backend writes that backup when the state rm rewrites the state; not checked by this
+script). Then case (a) applies.
+
+(b) A failed or incomplete apply. Some resources may be destroyed and others remain; the role is
+out of state and stays in AWS. A rerun with the same record is expected to refuse (inferred, by
+reading `cleanup.sh`; not run against a partly destroyed environment) at one of:
+
+- "no image_tag output: nothing is deployed in course", or "no region output" / "no bucket_names
+  output" (the destroy plan sets the root outputs to null, and an output with no remaining
+  dependency may be removed early: inferred, not verified);
+- "cannot list s3://<reports bucket>/evidence/ (read-only call failed); refusing", when the
+  reports bucket is already deleted;
+- "the destroy plan has N resources; the record approved M; nothing was changed", when the
+  outputs and the bucket remain but fewer resources are left.
+
+Recovery, either way under a NEW human record (the old record's `destroy-count` no longer
+describes what is left):
+
+1. If list mode still runs (`scripts/cleanup.sh --env course`): it prints the new DESTROY list
+   and count; the human writes a new record with that count and reruns `--execute`. The
+   `preserved/` directory of the failed run stays the kept copy; the rerun downloads what is left
+   of the two prefixes again.
+2. If list mode refuses (outputs or the reports bucket gone): the human runs `terraform
+   -chdir=infra/terraform/envs/course plan -destroy -var-file=course.tfvars -var=image_tag=<tag>
+   -out=<file>` with their own credentials, reviews it (it cannot contain the two role addresses,
+   which are out of state; check that no `aws_iam_role` named `ScholarChainReadOnly` or attachment
+   to it is in it), records it in a new human record, and applies that plan. `<tag>` is the
+   `image_tag` the failed run used: `.variables.image_tag.value` in
+   `target/cleanup/<run>/destroy.tfplan.json`.
+
+After either path, `terraform state list` should print nothing, and the role stays in AWS out of
+state. To deploy into this account again later, import the two role addresses first (case (a),
+step 2).
 
 ## Deployment role (item 26 as narrowed by human decision P12-R2-01, option b)
 

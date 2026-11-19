@@ -50,7 +50,9 @@
 #      not terminated, RUNNING one-off ECS tasks of the loader, embedding and entity-resolution
 #      families): each is listed, and their presence makes list mode exit non-zero;
 #   3. terraform plan -destroy against a COPY of the state from which the two read-only role
-#      addresses were removed, shown in full; then every resource address that would be destroyed,
+#      addresses were removed (checked by a fresh state list of the copy: neither is left and every
+#      other address is unchanged, else it refuses before the plan, P14-WO-09), shown in full; then
+#      every resource address that would be destroyed,
 #      grouped by type, with the stateful ones marked (S3 buckets and their objects, DynamoDB
 #      tables, Neptune, S3 Vectors, Secrets Manager entries, ECR images, log groups, SQS queues and their messages) and the count
 #      a human approval record must quote.
@@ -61,11 +63,18 @@
 #   3. the destroy plan of list mode (state copy); refuses unless its DESTROY count equals the
 #      record's destroy-count, so the human signed this exact list;
 #   4. downloads preserve items 2 and 3 and checks their object counts;
-#   5. terraform state rm of the two read-only role addresses (state only; the role stays in AWS);
+#   5. terraform state rm of the two read-only role addresses (state only; the role stays in AWS),
+#      checked like the copy in list mode; a failed check refuses before the destroy plan;
 #   6. terraform plan -destroy -out against the real state, shown in full; refuses if it contains
 #      the read-only role, or if its destroy list differs from step 3 in count or addresses;
 #   7. applies that destroy plan; prints what is left in state (should be nothing) and the
 #      preserved paths.
+# A failure from step 5 on leaves the read-only role out of the real state (state only; it stays
+# in AWS); a failed apply may have destroyed part of the list. Every such failure message names
+# infra/terraform/README.md, section "Teardown recovery", which says what to do (P14-WO-09a).
+# The destroy plans (preview and real) are refused when they delete or replace a role named
+# ScholarChainReadOnly or an attachment to it, matched by value (lib/common.sh
+# plan_protected_deletes), so a role under another address is caught too.
 # In cleanup mode (course.tfvars cleanup_mode = true) buckets are destroyed with their objects,
 # Neptune skips its final snapshot, secrets are deleted without a recovery window and ECR
 # repositories are deleted with their images: THIS DESTROYS DATA.
@@ -110,6 +119,9 @@ readonly KEEP_ADDRESSES=(
 # Preserve items 2 and 3: prefixes of the reports bucket, downloaded before any state change.
 readonly PRESERVE_PREFIXES=("evidence/" "log-exports/")
 readonly SC_S3_COPY_TIMEOUT=1800
+readonly RECOVERY='see infra/terraform/README.md, section "Teardown recovery"'
+# The note every failure after the real state rm (execute step 5) and before the apply carries.
+readonly ROLE_OUT_OF_STATE="the read-only role addresses are now OUT of the real state (state only; the role stays in AWS); nothing was destroyed; rerun --execute with the same record, or if the teardown is abandoned terraform import both role addresses (${RECOVERY})"
 readonly STATEFUL_TYPES='aws_s3_bucket|aws_dynamodb_table|aws_neptune_cluster|aws_neptune_cluster_instance|aws_s3vectors_vector_bucket|aws_s3vectors_index|aws_secretsmanager_secret|aws_ecr_repository|aws_cloudwatch_log_group|aws_sqs_queue'
 
 step "check inputs"
@@ -196,7 +208,7 @@ out_of_state_blockers() {
 }
 
 # ------------------------------------------------------------------ destroy plans
-destroy_plan() { # destroy_plan <plan file> <log> [state file]
+destroy_plan() { # destroy_plan <plan file> <log> <state file or ""> <note for a failure>
   local rc state_args=()
   [[ -n "${3:-}" ]] && state_args=("-state=$3")
   set +e
@@ -204,8 +216,18 @@ destroy_plan() { # destroy_plan <plan file> <log> [state file]
     "-var-file=${TFVARS}" "-var=image_tag=${IMAGE_TAG}" ${state_args[@]+"${state_args[@]}"} "-out=$1" 2>&1 | tee "$2"
   rc=${PIPESTATUS[0]}
   set -e
-  ((rc == 0)) || die "terraform plan -destroy failed (exit ${rc})"
-  terraform -chdir="$ROOT" show -json "$1" >"$1.json"
+  ((rc == 0)) || die "terraform plan -destroy failed (exit ${rc}); $4"
+  terraform -chdir="$ROOT" show -json "$1" >"$1.json" || die "terraform show -json of the destroy plan failed; $4"
+}
+
+# refuse_protected <plan json> <note>: dies when the plan deletes or replaces a role named
+# ScholarChainReadOnly or an attachment to it, matched by value (lib/common.sh), so a role or an
+# attachment under an address other than KEEP_ADDRESSES is refused too (P14-WO-09a).
+refuse_protected() {
+  local n
+  n="$(plan_protected_deletes "$1")" || die "cannot read the destroy plan $1; $2"
+  [[ "$n" == 0 ]] ||
+    die "the destroy plan deletes or replaces the hand-made ${SC_READONLY_ROLE} role or its attachment (${n} entries, matched by value); refusing; $2"
 }
 
 list_destroy() { # list_destroy <plan json>: prints the list, sets DESTROY_COUNT and DESTROY_ADDRESSES
@@ -220,19 +242,105 @@ list_destroy() { # list_destroy <plan json>: prints the list, sets DESTROY_COUNT
   echo "----------------------------------------"
 }
 
-# Plan the destroy on a copy of the state without the read-only role addresses (prevent_destroy).
-# The real state is not touched; the copy is deleted afterwards.
-preview_destroy() {
-  local copy="${OUT}/preview.tfstate" a
-  cp "$STATE" "$copy"
+# ------------------------------------------------------------------ state rm of the read-only role
+# state_addresses <out file> <state file or ""> <note>: the whole `terraform state list` of the
+# real state (or of the given state file) into <out file>, sorted; dies when Terraform fails, with
+# <note> saying what has changed so far. The list is never
+# piped into `grep -q`: grep exits at the first match, Terraform then dies of SIGPIPE (exit 141),
+# and under pipefail the address read as absent, so the state rm was skipped and the live destroy
+# plan hit prevent_destroy (P14-WO-09; reproduced with Terraform 1.16.5 on a state copy).
+state_addresses() {
+  local rc args=() what="the real state"
+  if [[ -n "${2:-}" ]]; then
+    args=("-state=$2")
+    what="the state copy"
+  fi
+  set +e
+  terraform -chdir="$ROOT" state list ${args[@]+"${args[@]}"} >"$1.raw" 2>"$1.err"
+  rc=$?
+  set -e
+  if ((rc != 0)); then
+    cat "$1.err" >&2
+    die "terraform state list of ${what} failed (exit ${rc}); $3"
+  fi
+  LC_ALL=C sort "$1.raw" >"$1"
+  rm -f "$1.raw" "$1.err"
+}
+
+# remove_keep_addresses <label> [state file]: removes the KEEP_ADDRESSES that the real state (or
+# the given state file, the preview copy) holds, in one state rm (state only; the role stays in
+# AWS), then checks with a fresh state list that none of them is left and that every other address
+# is unchanged; dies otherwise, before any plan. A rerun after the role is already out of state
+# removes nothing and passes the same check ("removed now: 0"). For the copy, the backup
+# Terraform writes goes to <copy>.backup; preview_destroy deletes it, and any other
+# <copy>*.backup, with the copy (`-backup=-` is not honoured by `state rm` on 1.16.5: it still
+# wrote <copy>.<timestamp>.backup). Lists and the state rm output are kept in the run directory:
+# <label>.state-before.txt, <label>.state-after.txt, <label>.state-rm.log. Each failure message
+# says what has changed so far (P14-WO-09a).
+remove_keep_addresses() {
+  local label="$1" state="${2:-}" before after expected log a rc present=() args=() what
+  local n_before n_rm n_after n_still n_more
+  before="${OUT}/${label}.state-before.txt"
+  after="${OUT}/${label}.state-after.txt"
+  expected="${OUT}/${label}.state-expected.txt"
+  log="${OUT}/${label}.state-rm.log"
+  if [[ -n "$state" ]]; then
+    what="the state copy"
+    args=("-state=${state}" "-backup=${state}.backup")
+    n_before="the real state was not changed"
+    n_rm="$n_before" n_after="$n_before" n_still="$n_before" n_more="$n_before"
+  else
+    what="the real state"
+    n_before="the real state was not changed; nothing was destroyed"
+    n_rm="the real state may have lost the read-only role addresses (state only; the role stays in AWS; see ${log#"${SC_REPO_ROOT}/"}); nothing was destroyed; ${RECOVERY}"
+    n_after="the state rm reported success, so the read-only role addresses may already be OUT of the real state (state only; the role stays in AWS); nothing was destroyed; rerun --execute with the same record, or ${RECOVERY}"
+    n_still="the real state may still have changed (compare ${before#"${SC_REPO_ROOT}/"} with ${after#"${SC_REPO_ROOT}/"}); nothing was destroyed; ${RECOVERY}"
+    n_more="the real state LOST MORE than the read-only role addresses (the lines marked '<' above are gone from it); nothing was destroyed; do not rerun: restore the lost addresses first (${RECOVERY})"
+  fi
+  state_addresses "$before" "$state" "$n_before"
   for a in "${KEEP_ADDRESSES[@]}"; do
-    if terraform -chdir="$ROOT" state list "-state=${copy}" 2>/dev/null | grep -qxF "$a"; then
-      terraform -chdir="$ROOT" state rm -no-color "-state=${copy}" -backup=- "$a" >/dev/null
+    if grep -qxF -- "$a" "$before"; then present+=("$a"); fi
+  done
+  if ((${#present[@]} > 0)); then
+    set +e
+    terraform -chdir="$ROOT" state rm -no-color ${args[@]+"${args[@]}"} "${present[@]}" >"$log" 2>&1
+    rc=$?
+    set -e
+    cat "$log"
+    ((rc == 0)) || die "terraform state rm of the read-only role from ${what} failed (exit ${rc}); ${n_rm}"
+  fi
+  state_addresses "$after" "$state" "$n_after"
+  for a in "${KEEP_ADDRESSES[@]}"; do
+    if grep -qxF -- "$a" "$after"; then
+      die "terraform state rm reported success but ${a} is still in ${what}; refusing before any plan; ${n_still}"
     fi
   done
-  destroy_plan "${OUT}/preview.destroy.tfplan" "${OUT}/preview.plan.log" "$copy"
-  rm -f "$copy"
+  printf '%s\n' "${KEEP_ADDRESSES[@]}" >"${OUT}/keep-addresses.txt"
+  grep -vxF -f "${OUT}/keep-addresses.txt" "$before" >"$expected" || [[ $? == 1 ]] ||
+    die "cannot compute the expected address list of ${what}; ${n_still}"
+  if ! cmp -s "$expected" "$after"; then
+    diff "$expected" "$after" >&2 || true
+    die "${what} changed beyond the ${#KEEP_ADDRESSES[@]} read-only role address(es) (diff above: < expected, > found); refusing before any plan; ${n_more}"
+  fi
+  ok "${what} no longer holds the ${#KEEP_ADDRESSES[@]} read-only role address(es); its other $(wc -l <"$after" | tr -d ' ') address(es) are unchanged (removed now: ${#present[@]})"
+}
+
+# Plan the destroy on a copy of the state without the read-only role addresses (prevent_destroy).
+# The real state is not touched. At the end of the preview the copy and every backup Terraform
+# wrote next to it (<copy>*.backup, whatever the name: <copy>.backup or <copy>.<timestamp>.backup)
+# are deleted, and the run directory is checked to hold no preview.tfstate* file (P14-WO-09a).
+# When a step fails they are kept, for diagnosis (under the gitignored target/; a human deletes
+# them).
+preview_destroy() {
+  local copy="${OUT}/preview.tfstate" left
+  cp "$STATE" "$copy"
+  remove_keep_addresses preview "$copy"
+  destroy_plan "${OUT}/preview.destroy.tfplan" "${OUT}/preview.plan.log" "$copy" "the real state was not changed"
+  rm -f -- "$copy" "$copy"*.backup
+  left="$(find "$OUT" -maxdepth 1 -name 'preview.tfstate*')"
+  [[ -z "$left" ]] || die "state copies or backups are left in the run directory: ${left}; the real state was not changed"
   list_destroy "${OUT}/preview.destroy.tfplan.json"
+  refuse_protected "${OUT}/preview.destroy.tfplan.json" "the real state was not changed"
 }
 
 # ------------------------------------------------------------------ preserve list (decision D7)
@@ -330,34 +438,28 @@ step "preserve the evidence and log-export prefixes (downloaded before any state
 preserve_prefixes
 
 step "remove the hand-made read-only role from state (state only; the role stays in AWS)"
-for a in "${KEEP_ADDRESSES[@]}"; do
-  if terraform -chdir="$ROOT" state list 2>/dev/null | grep -qxF "$a"; then
-    terraform -chdir="$ROOT" state rm -no-color "$a"
-  fi
-done
+remove_keep_addresses execute
 
 step "terraform plan -destroy (execute)"
 PLAN="${OUT}/destroy.tfplan"
-destroy_plan "$PLAN" "${OUT}/destroy.plan.log"
+destroy_plan "$PLAN" "${OUT}/destroy.plan.log" "" "$ROLE_OUT_OF_STATE"
 list_destroy "${PLAN}.json"
-if jq -e --arg r "$SC_READONLY_ROLE" '.resource_changes[]? | select(.type == "aws_iam_role" and .change.before.name == $r)' "${PLAN}.json" >/dev/null; then
-  die "the destroy plan still contains ${SC_READONLY_ROLE}; refusing"
-fi
-[[ "$DESTROY_COUNT" == "$WANT" ]] || die "the destroy plan has ${DESTROY_COUNT} resources; the record approved ${WANT}"
-[[ "$DESTROY_ADDRESSES" == "$PREVIEW_ADDRESSES" ]] || die "the destroy plan's addresses differ from the previewed list; refusing"
+refuse_protected "${PLAN}.json" "$ROLE_OUT_OF_STATE"
+[[ "$DESTROY_COUNT" == "$WANT" ]] || die "the destroy plan has ${DESTROY_COUNT} resources; the record approved ${WANT}; ${ROLE_OUT_OF_STATE}"
+[[ "$DESTROY_ADDRESSES" == "$PREVIEW_ADDRESSES" ]] || die "the destroy plan's addresses differ from the previewed list; refusing; ${ROLE_OUT_OF_STATE}"
 
 step "terraform apply (destroy plan)"
 set +e
 terraform -chdir="$ROOT" apply -input=false -no-color "$PLAN" 2>&1 | tee "${OUT}/destroy.apply.log"
 rc=${PIPESTATUS[0]}
 set -e
-((rc == 0)) || die "destroy failed (exit ${rc}); resources may remain: terraform state list"
+((rc == 0)) || die "destroy failed (exit ${rc}); the destroy may be PARTLY APPLIED: some resources may be destroyed and others remain (terraform state list); the read-only role is out of state (it stays in AWS); a rerun with this record is expected to refuse; ${RECOVERY}"
 
 step "remaining state"
-left="$(terraform -chdir="$ROOT" state list 2>/dev/null || true)"
-if [[ -n "$left" ]]; then
-  echo "$left"
-  die "resources remain in state after cleanup (listed above)"
+state_addresses "${OUT}/remaining.state.txt" "" "the destroy plan was applied; whether resources remain is unknown; ${RECOVERY}"
+if [[ -s "${OUT}/remaining.state.txt" ]]; then
+  cat "${OUT}/remaining.state.txt"
+  die "resources remain in state after cleanup (listed above); ${RECOVERY}"
 fi
 [[ -f "$STATE" ]] || die "the local state file ${STATE} is missing after the destroy (preserve item 1)"
 echo "preserved: ${STATE#"${SC_REPO_ROOT}/"} (no resources), ${PRESERVED_DIR#"${SC_REPO_ROOT}/"}/, ${OUT#"${SC_REPO_ROOT}/"}/"

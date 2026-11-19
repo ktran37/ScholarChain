@@ -18,6 +18,28 @@
 #   apply F                 $FAKE_TF_APPLY_RC (default 0); a destroy plan empties the state file
 #   output -json NAME       .NAME of $FAKE_DIR/outputs.json (exit 1 when absent)
 #   state list|rm           on the state file, which in this fake is one address per line
+#                           (default <chdir>/terraform.tfstate, or -state=<file>). P14-WO-09 modes:
+#                             FAKE_TF_STATE_LIST_SIGPIPE=1: `state list` into a pipe exits 141
+#                               after printing, as the real Terraform 1.16.5 does when the reader
+#                               (`grep -q`) closes the pipe at the first match (reproduced on a
+#                               state copy); into a file it exits 0
+#                             FAKE_TF_STATE_LIST_RC=<n>: `state list` fails with <n>; with
+#                               FAKE_TF_STATE_LIST_FAIL_AT=<k> only the k-th `state list` call
+#                               since the last reset of terraform.log fails (P14-WO-09a: k=2 is
+#                               the after-list of the copy, k=4 the after-list of the real state)
+#                             FAKE_TF_STATE_RM_NOOP=copy|real|all: `state rm` prints "Removed"
+#                               and exits 0 but leaves the file unchanged (copy: with -state=,
+#                               real: without -state=)
+#                             FAKE_TF_STATE_RM_EXTRA=<address>: `state rm` also removes <address>
+#                               (only on copy|real|all per FAKE_TF_STATE_RM_EXTRA_ON, default all)
+#                             FAKE_TF_STATE_RM_TS_BACKUP=1: `state rm` with -state=F also writes
+#                               F.1763560000.backup, the timestamped name Terraform uses besides
+#                               (or instead of) the -backup path (P14-WO-09a)
+#                           -backup=PATH (not "-") makes `state rm` write a copy of the state there
+#   FAKE_TF_DESTROY_BEFORE=<json file>  plan -destroy sets .change.before of each address to
+#                           .[address] of that object ({} when absent), so value-based checks
+#                           (plan_protected_deletes) can be exercised; only on copy|real|all per
+#                           FAKE_TF_DESTROY_BEFORE_ON (default all; copy: with -state=)
 set -euo pipefail
 : "${FAKE_DIR:?FAKE_DIR is not set}"
 
@@ -77,6 +99,15 @@ case "$cmd" in
       fi
       changes="$( (grep -v '^$' "$state" 2>/dev/null || true) | jq -R -s 'split("\n") | map(select(length > 0))
         | map({address: ., type: (sub("\\[.*\\]$"; "") | split(".") | .[-2]), change: {actions: ["delete"], before: {}, after: null}})')"
+      pkind=real
+      [[ "$state" == "${chdir}/terraform.tfstate" ]] || pkind=copy
+      if [[ -n "${FAKE_TF_DESTROY_BEFORE:-}" ]]; then
+        case "${FAKE_TF_DESTROY_BEFORE_ON:-all}" in
+          all | "$pkind")
+            changes="$(jq --slurpfile b "$FAKE_TF_DESTROY_BEFORE" 'map(.change.before = ($b[0][.address] // {}))' <<<"$changes")"
+            ;;
+        esac
+      fi
     elif [[ -n "$tag" && -f "${FAKE_DIR}/plan-changes-${tag}.json" ]]; then
       changes="$(cat "${FAKE_DIR}/plan-changes-${tag}.json")" # a plan at this image tag only
     else
@@ -127,26 +158,45 @@ case "$cmd" in
   state)
     sub="${1:-}"
     shift || true
-    state="${chdir}/terraform.tfstate" addrs=()
+    state="${chdir}/terraform.tfstate" addrs=() kind=real backup=""
     for a in "$@"; do
       case "$a" in
-        -state=*) state="${a#-state=}" ;;
-        -backup=* | -no-color) ;;
+        -state=*) state="${a#-state=}" kind=copy ;;
+        -backup=*) backup="${a#-backup=}" ;;
+        -no-color) ;;
         *) addrs+=("$a") ;;
       esac
     done
     case "$sub" in
       list)
+        if [[ "${FAKE_TF_STATE_LIST_RC:-0}" != 0 ]]; then
+          # This call is already in terraform.log, so the count includes it.
+          nth="$(grep -c '^state list' "${FAKE_DIR}/terraform.log" || true)"
+          if [[ -z "${FAKE_TF_STATE_LIST_FAIL_AT:-}" || "$nth" == "$FAKE_TF_STATE_LIST_FAIL_AT" ]]; then
+            echo "Error: fake state list failure (call ${nth})" >&2
+            exit "$FAKE_TF_STATE_LIST_RC"
+          fi
+        fi
         if ((${#addrs[@]} == 0)); then
           grep -v '^$' "$state" 2>/dev/null || true
         else
           for a in "${addrs[@]}"; do grep -xF "$a" "$state" 2>/dev/null || true; done
         fi
+        if [[ "${FAKE_TF_STATE_LIST_SIGPIPE:-0}" == 1 && -p /dev/stdout ]]; then exit 141; fi
         ;;
       rm)
+        if [[ -n "$backup" && "$backup" != "-" ]]; then cp "$state" "$backup"; fi
+        if [[ "${FAKE_TF_STATE_RM_TS_BACKUP:-0}" == 1 && "$kind" == copy ]]; then cp "$state" "${state}.1763560000.backup"; fi
+        noop=0
+        case "${FAKE_TF_STATE_RM_NOOP:-}" in all | "$kind") noop=1 ;; esac
+        case "${FAKE_TF_STATE_RM_EXTRA_ON:-all}" in
+          all | "$kind") [[ -z "${FAKE_TF_STATE_RM_EXTRA:-}" ]] || addrs+=("$FAKE_TF_STATE_RM_EXTRA") ;;
+        esac
         for a in ${addrs[@]+"${addrs[@]}"}; do
-          grep -vxF "$a" "$state" >"${state}.tmp" || true
-          mv "${state}.tmp" "$state"
+          if ((noop == 0)); then
+            grep -vxF "$a" "$state" >"${state}.tmp" || true
+            mv "${state}.tmp" "$state"
+          fi
           echo "Removed ${a} (fake)"
         done
         ;;

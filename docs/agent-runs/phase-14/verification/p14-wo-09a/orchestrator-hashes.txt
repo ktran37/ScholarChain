@@ -1,0 +1,5 @@
+# written 2026-11-19T14:17:58Z by the orchestrator; command: shasum -a 256 <files>; orchestrator-test-cleanup.log is the output of: bash scripts/test/test-cleanup.sh (exit 0) on these files
+195a4965390263a45e377b1a29c00be784fe7e7661d5d1fd95252248f7abe706  scripts/cleanup.sh
+d36fe3b24a5dc5014848512fd860f8c45f41337d18ef32d433ed0b69c68ae64d  scripts/test/fakes/terraform
+554e74e79f5a0848e835f24807247185948f195cfb75a36ee9497206a9d11d0e  scripts/test/test-cleanup.sh
+d2f4236dfe68f88c0fa1e40a26614af72da85128c41b87d60bb918cbed3ee82a  infra/terraform/README.md

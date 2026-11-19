@@ -1,0 +1,4 @@
+2026-11-19T14:06:27Z
+bash -n scripts/cleanup.sh: exit 0
+bash -n scripts/test/fakes/terraform: exit 0
+bash -n scripts/test/test-cleanup.sh: exit 0
