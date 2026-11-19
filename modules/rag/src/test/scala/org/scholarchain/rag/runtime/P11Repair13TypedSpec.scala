@@ -335,7 +335,7 @@ class P11Repair13TypedSpec extends FunSuite {
     assertEquals(RagVersions.EvidenceFactSchema, "rag-evidence-fact-v4")
     assertEquals(RagVersions.SynthesisInputSchema, "rag-synthesis-input-v4")
     assertEquals(RagVersions.Ranking, "rag-ranking/3")
-    assertEquals(Prompts.Synthesis.id, "rag-synthesis-prompt-v7")
+    assertEquals(Prompts.Synthesis.id, "rag-synthesis-prompt-v8") // P14-WO-04 (v7 frozen)
     assert(RagVersions.frozenSchemas.contains("rag-evidence-fact-v3"))
     assert(RagVersions.frozenSchemas.contains("rag-synthesis-input-v3"))
     // unchanged

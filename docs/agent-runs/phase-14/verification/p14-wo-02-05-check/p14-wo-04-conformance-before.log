@@ -1,0 +1,93 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 2 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/rag/target/scala-3.3.9/test-classes ...
+[info] done compiling
+P14-WO-04 FINDING fenced (decoder alone) -> Left(Vector($: MALFORMED_JSON))
+P14-WO-04 FINDING prose-wrapped -> Vector($: MALFORMED_JSON)
+P14-WO-04 FINDING prose-wrapped -> Vector($: MALFORMED_JSON)
+P14-WO-04 FINDING prose-wrapped -> Vector($: MALFORMED_JSON)
+P14-WO-04 FINDING prose-wrapped -> Vector($: MALFORMED_JSON)
+Test run [36morg.scholarchain.rag.runtime.P14Wo04ConformanceSpec[0m started
+[91m==> X [0m[91morg.scholarchain.rag.runtime.P14Wo04ConformanceSpec[0m.[91mP14-WO-04: the synthesis prompt states every key of rag-synthesis-output-v1 at every level[0m [90m0.014s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/P14Wo04ConformanceSpec.scala:65
+64:  test("P14-WO-04: the synthesis prompt states every key of rag-synthesis-output-v1 at every level") {
+[7m65:    assertEquals(synthesisProblems(Prompts.SynthesisText), Vector.empty)[0m
+66:    assertEquals(synthesisProblems(Prompts.Synthesis.text), Vector.empty)
+values are not the same
+[1m=> Obtained[0m
+Vector(
+  "no rule starting 'N. The format rag-synthesis-output-v1'",
+  "$: no block of key statements lists exactly its keys",
+  "$.claims: no key statement",
+  "claim: no block of key statements lists exactly its keys",
+  "claim.text: no key statement",
+  "claim.evidenceIds: no key statement",
+  "claim.assertions: no key statement",
+  "assertion: no block of key statements lists exactly its keys",
+  "assertion.kind: no key statement",
+  "assertion.researcherId: no key statement",
+  "assertion.otherResearcherId: no key statement",
+  "assertion.metric: no key statement",
+  "assertion.window: no key statement",
+  "assertion.value: no key statement",
+  "assertion.yearRange: no key statement",
+  "assertion.workId: no key statement"
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Nil[0m
+[92m+Vector([0m
+[92m+  "no rule starting 'N. The format rag-synthesis-output-v1'",[0m
+[92m+  "$: no block of key statements lists exactly its keys",[0m
+[92m+  "$.claims: no key statement",[0m
+[92m+  "claim: no block of key statements lists exactly its keys",[0m
+[92m+  "claim.text: no key statement",[0m
+[92m+  "claim.evidenceIds: no key statement",[0m
+[92m+  "claim.assertions: no key statement",[0m
+[92m+  "assertion: no block of key statements lists exactly its keys",[0m
+[92m+  "assertion.kind: no key statement",[0m
+[92m+  "assertion.researcherId: no key statement",[0m
+[92m+  "assertion.otherResearcherId: no key statement",[0m
+[92m+  "assertion.metric: no key statement",[0m
+[92m+  "assertion.window: no key statement",[0m
+[92m+  "assertion.value: no key statement",[0m
+[92m+  "assertion.yearRange: no key statement",[0m
+[92m+  "assertion.workId: no key statement"[0m
+[92m+)[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P14Wo04ConformanceSpec.$init$$$anonfun$2[0m[1m([0m[1mP14Wo04ConformanceSpec.scala[0m:[1m65[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.P14Wo04ConformanceSpec[0m.[91mP14-WO-04: the check is not vacuous: each missing or weakened statement is reported[0m [90m0.001s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/P14Wo04ConformanceSpec.scala:92 - value: a string, never a JSON number,
+91:    def swap(from: String, to: String) = {
+[7m92:      assert(p.contains(from), from); p.replace(from, to)[0m
+93:    }
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P14Wo04ConformanceSpec.swap$1[0m[1m([0m[1mP14Wo04ConformanceSpec.scala[0m:[1m92[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P14Wo04ConformanceSpec.$init$$$anonfun$4[0m[1m([0m[1mP14Wo04ConformanceSpec.scala[0m:[1m99[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.P14Wo04ConformanceSpec[0m.[91mP14-WO-04: the synthesis format rule states each assertion kind with the keys it needs[0m [90m0.001s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/P14Wo04ConformanceSpec.scala:146 no format rule
+145:      .formatRule(Prompts.SynthesisText, RagVersions.SynthesisOutputSchema)
+[7m146:      .getOrElse(fail("no format rule"))[0m
+147:    val statements = FormatStatements.blocks(rule).flatMap(_.statements)
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P14Wo04ConformanceSpec.$anonfun$3[0m[1m([0m[1mP14Wo04ConformanceSpec.scala[0m:[1m146[0m[1m)[0m
+[90m    at [0m[90mscala.Option.getOrElse[0m[90m([0m[90mOption.scala[0m:[90m201[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P14Wo04ConformanceSpec.$init$$$anonfun$5[0m[1m([0m[1mP14Wo04ConformanceSpec.scala[0m:[1m146[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.P14Wo04ConformanceSpec[0m.[91mP14-WO-04 FINDING: a JSON number in value is refused by the schema and the decoder[0m [90m0.002s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/P14Wo04ConformanceSpec.scala:298 accepted
+297:    assert(!MiniJsonSchema.valid(synthesisSchema, numeric))
+[7m298:    val codes = SynthesisOutput.decode(numeric, maxClaims).left.toOption.getOrElse(fail("accepted"))[0m
+299:    println(s"P14-WO-04 FINDING numeric value -> $codes")
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P14Wo04ConformanceSpec.$anonfun$11[0m[1m([0m[1mP14Wo04ConformanceSpec.scala[0m:[1m298[0m[1m)[0m
+[90m    at [0m[90mscala.Option.getOrElse[0m[90m([0m[90mOption.scala[0m:[90m201[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P14Wo04ConformanceSpec.$init$$$anonfun$9[0m[1m([0m[1mP14Wo04ConformanceSpec.scala[0m:[1m298[0m[1m)[0m
+[32morg.scholarchain.rag.runtime.P14Wo04ConformanceSpec[0m: finished [90m0.414s[0m
+Test run [36morg.scholarchain.rag.runtime.P14Wo04ConformanceSpec[0m finished: [91m4 failed[0m, 0 ignored, 10 total [90m0.419s[0m
+[error] Failed: Total 10, Failed 4, Errors 0, Passed 6
+[error] Failed tests:
+[error] 	org.scholarchain.rag.runtime.P14Wo04ConformanceSpec
+[error] (rag / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 3 s, completed Nov 19, 2026, 4:15:23 AM

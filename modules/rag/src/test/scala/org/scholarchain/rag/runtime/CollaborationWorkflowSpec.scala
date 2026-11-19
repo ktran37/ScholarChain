@@ -439,7 +439,7 @@ class CollaborationWorkflowSpec extends FunSuite {
     assertEquals(stored.graphEvidenceIds, o.bundle.get.graphEvidence.map(_.evidenceId))
     assertEquals(
       stored.prompts.map(_.id),
-      Vector("rag-planner-prompt-v1", "rag-synthesis-prompt-v7")
+      Vector("rag-planner-prompt-v2", "rag-synthesis-prompt-v8")
     )
     assertEquals(stored.modelCalls.map(_.modelId).distinct, Vector(LocalLanguageModel.ModelId))
     assert(stored.inputTokens > 0 && stored.outputTokens > 0)

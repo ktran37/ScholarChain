@@ -1,0 +1,72 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.services.P14Wo03Spec[0m started
+[91m==> X [0m[91morg.scholarchain.services.P14Wo03Spec[0m.[91mP14-WO-03: a synchronous query whose planner output never validates is 502 MODEL_FAILURE and logs one rag-model-failure-log-v1 line[0m [90m5.713s[0m munit.FailException: modules/services/src/test/scala/org/scholarchain/services/P14Wo03Spec.scala:65
+64:  private def assertOneFailureLine(log: CapturingLog, queryId: Option[String]): Unit = {
+[7m65:    assert(waitFor(5000)(failureLines(log).nonEmpty), log.all.mkString("\n"))[0m
+66:    val lines = failureLines(log)
+{"event":"fixture_load","rule":"services-fixture-load/2","runId":"run-9e35908d2405e70f02d7e11b7fb56137","sourceVersion":"snapshot-2026-11-05","nodes":631,"relationships":750,"items":1619,"semanticRule":"services-semantic-load/1","semanticSummaries":368,"semanticObjects":368}
+{"event":"http_request","method":"POST","route":"query.v1","status":502,"latencyMs":62,"requestId":"req-d32949056a44f71e00de50c06c94f7d8","traceId":"trace-715c85b8637e1236469c019051051575","principal":"alice","error":"MODEL_FAILURE"}
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.P14Wo03Spec.assertOneFailureLine[0m[1m([0m[1mP14Wo03Spec.scala[0m:[1m65[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.P14Wo03Spec.$init$$$anonfun$1[0m[1m([0m[1mP14Wo03Spec.scala[0m:[1m116[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.services.P14Wo03Spec[0m.[91mP14-WO-03: an asynchronous query (202) whose planner fails is a FAILED job and logs one failure line naming its query[0m [90m5.194s[0m munit.FailException: modules/services/src/test/scala/org/scholarchain/services/P14Wo03Spec.scala:65
+64:  private def assertOneFailureLine(log: CapturingLog, queryId: Option[String]): Unit = {
+[7m65:    assert(waitFor(5000)(failureLines(log).nonEmpty), log.all.mkString("\n"))[0m
+66:    val lines = failureLines(log)
+{"event":"fixture_load","rule":"services-fixture-load/2","runId":"run-9e35908d2405e70f02d7e11b7fb56137","sourceVersion":"snapshot-2026-11-05","nodes":631,"relationships":750,"items":1619,"semanticRule":"services-semantic-load/1","semanticSummaries":368,"semanticObjects":368}
+{"event":"http_request","method":"POST","route":"query.v1","status":202,"latencyMs":1,"requestId":"req-da5b31ca7deab5aef17e9db45b231ea6","traceId":"trace-96cd62eb39bfa33fa2a0f7c05826d197","principal":"alice","error":null}
+{"event":"http_request","method":"GET","route":"jobs.get.v1","status":200,"latencyMs":1,"requestId":"req-5b81aa3613e57626aaf6ed693147e271","traceId":"trace-3953b4296de32abe8e29536a60338ace","principal":"alice","error":null}
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.P14Wo03Spec.assertOneFailureLine[0m[1m([0m[1mP14Wo03Spec.scala[0m:[1m65[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.P14Wo03Spec.$init$$$anonfun$2[0m[1m([0m[1mP14Wo03Spec.scala[0m:[1m131[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.services.P14Wo03Spec[0m.[91mP14-WO-03: a synchronous query handed off to the asynchronous path (202) logs one failure line when its planner fails[0m [90m5.979s[0m munit.FailException: modules/services/src/test/scala/org/scholarchain/services/P14Wo03Spec.scala:65
+64:  private def assertOneFailureLine(log: CapturingLog, queryId: Option[String]): Unit = {
+[7m65:    assert(waitFor(5000)(failureLines(log).nonEmpty), log.all.mkString("\n"))[0m
+66:    val lines = failureLines(log)
+{"event":"fixture_load","rule":"services-fixture-load/2","runId":"run-9e35908d2405e70f02d7e11b7fb56137","sourceVersion":"snapshot-2026-11-05","nodes":631,"relationships":750,"items":1619,"semanticRule":"services-semantic-load/1","semanticSummaries":368,"semanticObjects":368}
+{"event":"http_request","method":"POST","route":"query.v1","status":202,"latencyMs":312,"requestId":"req-62c2b55a205e07b59957716a2888c323","traceId":"trace-13f9e042d961140fd54e22b9016ec142","principal":"alice","error":null}
+{"event":"http_request","method":"GET","route":"jobs.get.v1","status":200,"latencyMs":1,"requestId":"req-5afd23736a211a2abd586a15cc4b1156","traceId":"trace-6f0e29dc891f10cc738a566517ac22f6","principal":"alice","error":null}
+{"event":"http_request","method":"GET","route":"jobs.get.v1","status":200,"latencyMs":1,"requestId":"req-3b8b2adfa465e40b4db483e82c049a97","traceId":"trace-7ad596d3f9e16eb568404aaa67b5590c","principal":"alice","error":null}
+{"event":"http_request","method":"GET","route":"jobs.get.v1","status":200,"latencyMs":0,"requestId":"req-b5b870a8b7316b52cc03886c1fb46368","traceId":"trace-8f35563a098e6ae268ef46d4926d3e74","principal":"alice","error":null}
+{"event":"http_request","method":"GET","route":"jobs.get.v1","status":200,"latencyMs":1,"requestId":"req-3f41f91c6cf6faf23e6b65fd89412fe2","traceId":"trace-3d077eaacdfbfc1a2b990c57f573c959","principal":"alice","error":null}
+{"event":"http_request","method":"GET","route":"jobs.get.v1","status":200,"latencyMs":2,"requestId":"req-0063b0360a2314386d98a85ec8320d9f","traceId":"trace-22bc019b6dc45f3f2171ee4adab8b54d","principal":"alice","error":null}
+{"event":"http_request","method":"GET","route":"jobs.get.v1","status":200,"latencyMs":2,"requestId":"req-8d87639d338c2613bb54cc2b5e2224c6","traceId":"trace-e7cfd15e5655d13b546b7b3a20254ffb","principal":"alice","error":null}
+{"event":"http_request","method":"GET","route":"jobs.get.v1","status":200,"latencyMs":0,"requestId":"req-65b0ea4257814a3daf7b5db0b8e95bbb","traceId":"trace-f1404e9e131ba74a0d18b4ddc2d6f352","principal":"alice","error":null}
+{"event":"http_request","method":"GET","route":"jobs.get.v1","status":200,"latencyMs":0,"requestId":"req-c5b14c1b96c7322cebbbfa1e2dc3b403","traceId":"trace-b9911050c9dce0852578d68c1c178654","principal":"alice","error":null}
+{"event":"http_request","method":"GET","route":"jobs.get.v1","status":200,"latencyMs":0,"requestId":"req-5f3ab91d9c0f20583dc4bb899ad50d94","traceId":"trace-7a1f2451e5e2334cee8ccefdcd08a789","principal":"alice","error":null}
+{"event":"http_request","method":"GET","route":"jobs.get.v1","status":200,"latencyMs":0,"requestId":"req-edd02a76bdc2ecc4be728733e8c7798e","traceId":"trace-3a0577064745c8c0ed6d521787182d95","principal":"alice","error":null}
+{"event":"http_request","method":"GET","route":"jobs.get.v1","status":200,"latencyMs":0,"requestId":"req-a3ccd10aa910d8a7e9c19d3e002e85fb","traceId":"trace-6d63c53d34b0e1ed86252796d9353aeb","principal":"alice","error":null}
+{"event":"http_request","method":"GET","route":"jobs.get.v1","status":200,"latencyMs":0,"requestId":"req-157156ce7faad7b63be46c4e6558f329","traceId":"trace-7a9006b029610a97d90d856d9b03a229","principal":"alice","error":null}
+{"event":"http_request","method":"GET","route":"jobs.get.v1","status":200,"latencyMs":0,"requestId":"req-b356181a7bba3b7d595a7ca73111281f","traceId":"trace-0cc04df76ea323fb75867149650afa97","principal":"alice","error":null}
+{"event":"http_request","method":"GET","route":"jobs.get.v1","status":200,"latencyMs":0,"requestId":"req-b8ac7555ae5e5c330e953ec9de68f0cc","traceId":"trace-fda33f9a32af8809443a25de70c52838","principal":"alice","error":null}
+{"event":"http_request","method":"GET","route":"jobs.get.v1","status":200,"latencyMs":0,"requestId":"req-63a54dfce0cae191c5e7d33b8674b8b9","traceId":"trace-db1397717a02a7efbc505c7fa6bb9658","principal":"alice","error":null}
+{"event":"http_request","method":"GET","route":"jobs.get.v1","status":200,"latencyMs":1,"requestId":"req-b8ebfc8d51c4bbf63fe91f4233bedfa4","traceId":"trace-0e358ac66aef49e822b08364ae527de3","principal":"alice","error":null}
+{"event":"http_request","method":"GET","route":"jobs.get.v1","status":200,"latencyMs":1,"requestId":"req-faac6fe9a4e638037b73c8f37e4f7f05","traceId":"trace-236b9d6efe3eb7a240d1d4ac25f9f5d2","principal":"alice","error":null}
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.P14Wo03Spec.assertOneFailureLine[0m[1m([0m[1mP14Wo03Spec.scala[0m:[1m65[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.services.P14Wo03Spec.$init$$$anonfun$3[0m[1m([0m[1mP14Wo03Spec.scala[0m:[1m149[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.services.P14Wo03Spec[0m.[91mP14-WO-03: a log sink that throws never changes the query's outcome[0m [90m0.129s[0m munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/P14Wo03Spec.scala:184
+183:      assertErrorShape(r, 502, "MODEL_FAILURE")
+[7m184:      assertEquals(refused.get, 1, "the failure line was offered to the sink once")[0m
+185:      assertEquals(failureLines(captured), Vector.empty)
+the failure line was offered to the sink once
+[1m=> Obtained[0m
+0
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-1[0m
+[92m+0[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.P14Wo03Spec.$init$$$anonfun$5[0m[1m([0m[1mP14Wo03Spec.scala[0m:[1m184[0m[1m)[0m
+[32morg.scholarchain.services.P14Wo03Spec[0m: finished [90m17.261s[0m
+Test run [36morg.scholarchain.services.P14Wo03Spec[0m finished: [91m4 failed[0m, 0 ignored, 5 total [90m17.267s[0m
+[error] Failed: Total 5, Failed 4, Errors 0, Passed 1
+[error] Failed tests:
+[error] 	org.scholarchain.services.P14Wo03Spec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 20 s, completed Nov 19, 2026, 3:03:27 AM

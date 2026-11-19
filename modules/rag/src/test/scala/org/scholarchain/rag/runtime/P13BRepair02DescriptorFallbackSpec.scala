@@ -128,6 +128,61 @@ class P13BRepair02DescriptorFallbackSpec extends FunSuite {
   private val LocalRunId = "run-f46c294e23b34189041871351084b410"
   private val LocalAuditSha = "4baf708419f9150341a5b126ce608ff390c7159cc252efce9c33da440c94e65e"
 
+  // P14-WO-02: the planner prompt is v2, so the audit's prompt ID and sha256 differ, and the
+  // planner attempts' estimated input tokens (`TokenUsage.estimate` of the system prompt); with
+  // v1's ID, sha256 and estimate put back, the bytes are those captured above (nothing else changed).
+  // P14-WO-04: the same for the synthesis prompt v8 (v7's ID, sha256 and estimate put back, read
+  // from the frozen v7 file).
+  private val LocalAuditShaCurrentPrompts =
+    "756bfee93bfa45ad9678cb86027a478da83a710e717a6f0a22e226d01052a812"
+  private val PlannerV1 =
+    (
+      "rag-planner-prompt-v1",
+      "sha256:635185f3c0c6adb02a9cdab5034221324eebaa7d8a8641e06aecee5b3976d439"
+    )
+  private lazy val SynthesisV7Text: String = {
+    val root = Iterator
+      .iterate(java.nio.file.Paths.get(sys.props("user.dir")).toAbsolutePath)(_.getParent)
+      .takeWhile(_ != null)
+      .find(p => java.nio.file.Files.isDirectory(p.resolve("prompts")))
+      .getOrElse(fail("repository root with prompts/ not found"))
+    val text = new String(
+      java.nio.file.Files.readAllBytes(root.resolve("prompts/synthesis/answer-synthesis-v7.md")),
+      StandardCharsets.UTF_8
+    )
+    val after = text.substring(text.indexOf("## Prompt text"))
+    val start = after.indexOf("```text\n") + "```text\n".length
+    after.substring(start, after.indexOf("\n```", start))
+  }
+  private def asCapturedPrompts(json: String): String = {
+    val v1Text = Prompts.PlannerText.substring(0, Prompts.PlannerText.indexOf("\n9. "))
+    val v7 = PromptSpec("rag-synthesis-prompt-v7", "", SynthesisV7Text)
+    assertEquals(
+      v7.sha256,
+      "sha256:a6efa26ac6d9050633f9de2aca6fb0e3676983aa07d66e6505843ef6f23c846a"
+    )
+    val deltas = Map(
+      "planner" -> (TokenUsage.estimate(v1Text) - TokenUsage.estimate(Prompts.PlannerText)),
+      "synthesis" -> (TokenUsage.estimate(v7.text) - TokenUsage.estimate(Prompts.Synthesis.text))
+    )
+    val a = ujson.read(
+      json
+        .replace(Prompts.Planner.id, PlannerV1._1)
+        .replace(Prompts.Planner.sha256, PlannerV1._2)
+        .replace(Prompts.Synthesis.id, v7.id)
+        .replace(Prompts.Synthesis.sha256, v7.sha256)
+    )
+    var total = 0
+    a("modelCalls").arr.foreach { c =>
+      val delta = deltas.getOrElse(c("stage").str, 0)
+      c("attempts").arr.foreach { t =>
+        t("inputTokens") = t("inputTokens").num + delta; total += delta
+      }
+    }
+    a("inputTokens") = a("inputTokens").num + total
+    ujson.write(a)
+  }
+
   test("local model and a client-less local wrapper: v1, byte for byte as before the repair") {
     val local = RuntimeFixtures.sample().ask(Question).audit
     assertEquals(local.schemaVersion, RagVersions.QueryAuditSchema)
@@ -135,10 +190,12 @@ class P13BRepair02DescriptorFallbackSpec extends FunSuite {
     val json = QueryAudit.write(local)
     assert(!json.contains("\"client\""))
     assertEquals(local.queryRunId, LocalRunId)
-    assertEquals(sha(json), LocalAuditSha)
+    assertEquals(sha(asCapturedPrompts(json)), LocalAuditSha)
+    assertEquals(sha(json), LocalAuditShaCurrentPrompts)
     val wrapped = RuntimeFixtures.sample().ask(Question, new Dropping(new LocalLanguageModel)).audit
     assertEquals(wrapped.client, None)
     assertEquals(wrapped.queryRunId, LocalRunId)
-    assertEquals(sha(QueryAudit.write(wrapped)), LocalAuditSha)
+    assertEquals(sha(QueryAudit.write(wrapped)), LocalAuditShaCurrentPrompts)
+    assertEquals(sha(asCapturedPrompts(QueryAudit.write(wrapped))), LocalAuditSha)
   }
 }

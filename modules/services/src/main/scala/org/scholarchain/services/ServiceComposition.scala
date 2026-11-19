@@ -391,7 +391,8 @@ object ServiceComposition {
         )
       val runner = new WorkflowRunner(in.settings.workers, in.settings.queueCapacity)
       val index = new EvidenceIndex(in.settings.evidenceIndexEntries)
-      val queries = new QueryService(runtime, jobStore, runner, index, in.syncWaitGraceMs)
+      val queries =
+        new QueryService(runtime, jobStore, runner, index, in.syncWaitGraceMs, in.log)
       val jobs = new JobsService(jobStore)
       val evidence = new EvidenceService(serviceStore, bundleTable, index, jobs, queries.jobIdOf)
       val explain = new ExplainService(serviceStore, sessionTable, evidence, jobs, queries.jobIdOf)

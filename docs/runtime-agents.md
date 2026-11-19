@@ -61,7 +61,8 @@ document ([run-status] "Scope applied": "Only one agent runs sbt at a time").
   change. It was written by `documentation-engineer` on 2026-11-16 under work order P11-REPAIR-DOCS-3 (prose
   only, no sbt). Sections 1 to 20 still describe the Phase 9 state. Where a Phase 11 change makes one of their
   statements no longer current, the statement is kept as history and points to section 0. This document
-  makes no Phase 11 gate claim.
+  makes no Phase 11 gate claim. (Since Phase 14 the synthesis prompt is `rag-synthesis-prompt-v8`: see the
+  Phase 14 update below.)
 - **Phase 11 update (P11-REPAIR-01, -15 and -16; uncommitted working tree).** A failed language-model call or a
   failed port call now gives only a fixed code and a fixed text, never the provider's or the store's message:
   `ModelFailure` and `rag-model-failure/1` (P11-REPAIR-01, findings P11-R1-01 and P11-R1-02), fixed object-store
@@ -89,6 +90,17 @@ document ([run-status] "Scope applied": "Only one agent runs sbt at a time").
   [models4] "Nothing on this page has been verified against a live endpoint"). The bullet "Nothing here runs on AWS"
   above stays true of every result in this document. Written by `documentation-engineer` under work order
   P13B-B10-DOCS (prose only, no sbt). No gate claim.
+- **Phase 14 update (P14-WO-02 and P14-WO-04; uncommitted working tree).** The runtime now sends the planner
+  prompt `rag-planner-prompt-v2` ([pplan2]) and the synthesis prompt `rag-synthesis-prompt-v8` ([psyn8])
+  ([prompts] `Prompts.Planner`, `Prompts.Synthesis`; [p14rep02] CHANGES; [p14rep04] FILES CREATED). v2 is v1
+  plus a rule 9 that states the whole output format `rag-plan-output-v1`; v8 is v7 with rule 3 naming the real
+  assertion keys and a new rule 11 that states the whole output format `rag-synthesis-output-v1` (the change
+  notes in each file's header). No input or output format version changed. `rag-planner-prompt-v1` and
+  `rag-synthesis-prompt-v7` are kept unchanged as history, with their file sha256 pinned ([pfspec] tests
+  "P14-WO-02: the planner prompt v1 is kept unchanged as history" and "P14-WO-04: the synthesis prompt v7 is
+  kept unchanged as history"). Statements below that name planner v1 or synthesis v7 as current describe Phase 9
+  or Phase 11 and are kept as history; section 6.1 lists the current files and hashes. Written by
+  `documentation-engineer` on 2026-11-19 under work order P14-WO-06 (prose only, no sbt). No gate claim.
 
 Related documents: [`graph-analytics.md`](graph-analytics.md) (the Spark metrics, paths, communities and bridges
 the runtime reads), [`storage.md`](storage.md) (the tables, indexes and the read contract, section 5.5) and
@@ -305,7 +317,7 @@ written; P11-REPAIR-16's comment changes moved them, and P11-REPAIR-DOCS-4 re-re
 | Verifier | `rag-claim-verifier/5` | `/6` | the cited fact must state the identity as unresolved |
 | Evidence fact | `rag-evidence-fact-v3` | `-v4` (v3 frozen) | `MergeUncertainty` |
 | Synthesis input | `rag-synthesis-input-v3` | `-v4` (v3 frozen) | its graph facts are `rag-evidence-fact-v4` |
-| Synthesis prompt | `rag-synthesis-prompt-v6` | `-v7` (v6 frozen) | input v4, `rag-claim-render/4`, the mark for a flagged merge |
+| Synthesis prompt | `rag-synthesis-prompt-v6` | `-v7` (v6 frozen; since P14-WO-04 `-v8`, v7 frozen, [p14rep04]) | input v4, `rag-claim-render/4`, the mark for a flagged merge |
 
 **Unchanged** ([p11rep13] VERSIONS): `rag-evidence-builder/2`, `rag-graph-templates/2`,
 `rag-question-coverage/9`, `rag-safe-text/2`, `rag-gap-notes/1` and `local-synthesis-rules/4`.
@@ -315,7 +327,7 @@ written; P11-REPAIR-16's comment changes moved them, and P11-REPAIR-DOCS-4 re-re
 
 | File | sha256 | Note |
 |---|---|---|
-| [psyn7] | `7a6e97ecb3525a67614fbd266923d489d55bd32a5d07afd2e0e3b9cb54fdbc57` | 15,865 bytes |
+| [psyn7] | `7a6e97ecb3525a67614fbd266923d489d55bd32a5d07afd2e0e3b9cb54fdbc57` | 15,865 bytes; frozen since P14-WO-04, the current file is [psyn8] (section 6.1) |
 | [si4] | `77cb142c18d43302c0c8f60ed5127d4487e6079017b74ad8b9f44fbccecc5fb1` | |
 | [ef4] | `7b737185dc739f2448abc7e447d03ce2c6f7fdf80d0f6c0927916ce673221772` | |
 
@@ -388,6 +400,9 @@ shasum -a 256 prompts/synthesis/answer-synthesis-v7.md prompts/schemas/rag-synth
 # 77cb142c18d43302c0c8f60ed5127d4487e6079017b74ad8b9f44fbccecc5fb1
 # 7b737185dc739f2448abc7e447d03ce2c6f7fdf80d0f6c0927916ce673221772
 ```
+
+`documentation-engineer` replayed the `shasum` line on 2026-11-19 (P14-WO-06): the three hashes are unchanged.
+`answer-synthesis-v7.md` is frozen since P14-WO-04; the current synthesis prompt file is [psyn8] (section 6.1).
 
 The checks in section 20 are the Phase 9 replay. They were not re-run for this section, and some expected
 lines there (for example the workflow and prompt versions) describe the Phase 9 tree.
@@ -1182,7 +1197,9 @@ after repair 17 and 267 after repair 19 ([run-status] P9-WO-01 note; [rep01], [r
 repair 13, these values have changed:
 
 - the workflow is `rag-workflow/11`;
-- the synthesis prompt is `rag-synthesis-prompt-v7` (v6 frozen);
+- the synthesis prompt is `rag-synthesis-prompt-v7` (v6 frozen); since Phase 14 it is `rag-synthesis-prompt-v8`
+  (P14-WO-04, v7 frozen; [p14rep04]), and the planner prompt is `rag-planner-prompt-v2` (P14-WO-02, v1 kept as
+  history; [p14rep02]);
 - the current schemas are `rag-evidence-fact-v4` and `rag-synthesis-input-v4` (v3 frozen);
 - claim text follows `rag-claim-render/4`;
 - identity resolution is `rag-identity-resolution/3`, under which a flagged merge is an uncertain identity;
@@ -1398,7 +1415,8 @@ table below, some rows name the Phase 9 versions, kept as history:
 
 - stage 2 resolves a flagged merge as `IDENTITY_UNCERTAIN` (`rag-identity-resolution/3`);
 - stage 4 facts and ranking entries carry a merge uncertainty (`rag-evidence-fact-v4`, `rag-ranking/3`);
-- stage 8 sends `rag-synthesis-input-v4` with prompt `rag-synthesis-prompt-v7`;
+- stage 8 sends `rag-synthesis-input-v4` with prompt `rag-synthesis-prompt-v7` (since P14-WO-04,
+  `rag-synthesis-prompt-v8`, [p14rep04]; and since P14-WO-02 stage 1 sends `rag-planner-prompt-v2`, [p14rep02]);
 - stage 9 applies `rag-claim-verifier/6` and `rag-claim-render/4`.
 
 See sections 0.3 to 0.7.
@@ -1558,8 +1576,10 @@ unchanged" ([rep13]); repair 15 "`prompts/**` untouched" ([rep15] "Versions"); r
 
 | Prompt ID | File | File sha256 (replayed, check O) | Bytes | State |
 |---|---|---|---|---|
-| `rag-planner-prompt-v1` | [`prompts/planner/query-plan-v1.md`][pplan] | `13774979341bfce8017f2b6a418fb39b01226ab5a25f2635d572af73842b10b1` | 2398 | current, stage 1; pinned as a current file |
-| `rag-synthesis-prompt-v7` | [`prompts/synthesis/answer-synthesis-v7.md`][psyn7] | `7a6e97ecb3525a67614fbd266923d489d55bd32a5d07afd2e0e3b9cb54fdbc57` | 15865 | **Phase 11:** current, stage 8 (P11-REPAIR-13); pinned as a current file ([pfspec] line 365); hash and size read by `documentation-engineer` on 2026-11-16, not by check O (section 0.7) |
+| `rag-planner-prompt-v2` | [`prompts/planner/query-plan-v2.md`][pplan2] | `3e678af2f423015c1c471c39e30b9b42a01a9d4b950e6186012ebf0088ab9e1c` | 4460 | **Phase 14:** current, stage 1 (P14-WO-02, [p14rep02]); pinned as a current file ([pfspec] line 372); hash and size read by `documentation-engineer` on 2026-11-19, not by check O |
+| `rag-planner-prompt-v1` | [`prompts/planner/query-plan-v1.md`][pplan] | `13774979341bfce8017f2b6a418fb39b01226ab5a25f2635d572af73842b10b1` | 2398 | current, stage 1, until P14-WO-02; now kept unchanged as history, with its sha256 pinned ([pfspec] line 399) |
+| `rag-synthesis-prompt-v8` | [`prompts/synthesis/answer-synthesis-v8.md`][psyn8] | `64005c99151e23772c5e3b660764fedc8991a2eeaa6727168795c588c2eedbe3` | 18535 | **Phase 14:** current, stage 8 (P14-WO-04, [p14rep04]); pinned as a current file ([pfspec] line 374); hash and size read by `documentation-engineer` on 2026-11-19, not by check O |
+| `rag-synthesis-prompt-v7` | [`prompts/synthesis/answer-synthesis-v7.md`][psyn7] | `7a6e97ecb3525a67614fbd266923d489d55bd32a5d07afd2e0e3b9cb54fdbc57` | 15865 | **Phase 11:** current, stage 8 (P11-REPAIR-13), until P14-WO-04; now frozen, with its sha256 pinned ([pfspec] line 411); hash and size read by `documentation-engineer` on 2026-11-16 and again on 2026-11-19, not by check O (section 0.7) |
 | `rag-synthesis-prompt-v6` | [`prompts/synthesis/answer-synthesis-v6.md`][psyn6] | `aaf3176c20ee4f6f605c3cf5500cf3a81dcf9084e93b82d5b19e4321c3116dd2` | 14502 | current, stage 8 (repair 09), until Phase 11 repair 13; now frozen, with its sha256 pinned ([pfspec] line 92); embeds the `semantic-context-prompt-v2` fragment after its version line |
 | `rag-synthesis-prompt-v5` | [`answer-synthesis-v5.md`][psyn5] | `740678604a93979e8b4101b31fef9505fd68096b71cac877b916607a1530066f` | 13163 | frozen (served in repair 07 and 08); sha256 pinned |
 | `rag-synthesis-prompt-v4` | [`answer-synthesis-v4.md`][psyn4] | `2dad0761643ff54862452efe4d46f131071e07e4b02a7260cf73a5eb7c9b5e9d` | 11124 | frozen (served in repair 05 and 06); sha256 pinned |
@@ -1579,7 +1599,12 @@ unchanged" ([rep13]); repair 15 "`prompts/**` untouched" ([rep15] "Versions"); r
 - **Two different hashes.** The table holds hashes of the files. The audit record holds, per prompt used, the
   `sha256:` of the prompt *text* sent (`PromptSpec.sha256 = Hashing.textHash(text)`, [prompts];
   `QueryAudit.prompts`, [audit]). The two values differ by construction, because a file holds more than its
-  prompt text.
+  prompt text. Since Phase 14 the text hashes sent are
+  `sha256:8b75ea6ac5d06e9df16a13f6c2e49df7c7e87efbce5d0b283a1ce3a901f2e357` (planner v2, 2,473 bytes of text)
+  and `sha256:8bb3f46c19146fe018d0d48b9fa0cc8ce9766216dea849a6145a89813a4ac2da` (synthesis v8, 15,573 bytes
+  of text): the values in the services contract example `explain-response.json`
+  ([p14rep03] FILES MODIFIED; [p14rep05] FILES MODIFIED and VALIDATION), reproduced by `documentation-engineer`
+  on 2026-11-19 from each file's "Prompt text" block (replay below).
 
 **What prompt v6 tells the model** ([psyn6] "Prompt text"):
 
@@ -1619,6 +1644,34 @@ unchanged" ([rep13]); repair 15 "`prompts/**` untouched" ([rep15] "Versions"); r
     tied that mark to a `resolutionStatus` other than LINKED or UNLINKED.
 
   "What prompt v6 tells the model" above is the Phase 9 text, kept as history.
+- v8 (P14-WO-04, gap S1), from the v8 file header ([psyn8]; [p14rep04]): "rule 11 is new and states the whole
+  output format `rag-synthesis-output-v1`", with each key's type, nullability, bounds and patterns, "that no
+  other key is allowed at any level, the seventeen assertion kinds, and the keys each kind uses"; rule 3 "names
+  the real keys". "Rules 1, 2 and 4 to 10, the canonical forms, the input `rag-synthesis-input-v4`, the output
+  `rag-synthesis-output-v1` and the semantic fragment are unchanged from v7." The reason given: "the deployed
+  composition sends no JSON schema ... so this prompt is the only definition of the format a live model sees".
+  Cost recorded by rag-engineer: "v8 is 4228 bytes longer (about +1057 estimated tokens per synthesis attempt,
+  2837 → 3894)"; "whether a real model follows v8 is unproven" ([p14rep04] RISKS).
+- Planner v2 (P14-WO-02), from the v2 file header ([pplan2]; [p14rep02] CHANGES): "rule 9 is new and states the
+  whole output format: the nine keys, that every key is always present, that no other key is allowed", and the
+  type, null or empty value and bounds of each key, including `limit` (1 to 100). "Rules 1 to 8 are unchanged."
+  Input `rag-planner-input-v1` and output `rag-plan-output-v1` are unchanged.
+
+Replay of the Phase 14 hashes (`documentation-engineer`, 2026-11-19, from the repository root; the line ranges
+are the lines inside each file's "Prompt text" fence, and `perl` drops the final newline):
+
+```sh
+shasum -a 256 prompts/planner/query-plan-v2.md prompts/synthesis/answer-synthesis-v8.md | cut -c1-64
+# 3e678af2f423015c1c471c39e30b9b42a01a9d4b950e6186012ebf0088ab9e1c
+# 64005c99151e23772c5e3b660764fedc8991a2eeaa6727168795c588c2eedbe3
+cat prompts/planner/query-plan-v2.md | wc -c | tr -d ' '; cat prompts/synthesis/answer-synthesis-v8.md | wc -c | tr -d ' '
+# 4460
+# 18535
+sed -n 12,31p prompts/planner/query-plan-v2.md | perl -pe 'chomp if eof' | shasum -a 256 | cut -c1-64
+# 8b75ea6ac5d06e9df16a13f6c2e49df7c7e87efbce5d0b283a1ce3a901f2e357
+sed -n 12,78p prompts/synthesis/answer-synthesis-v8.md | perl -pe 'chomp if eof' | shasum -a 256 | cut -c1-64
+# 8bb3f46c19146fe018d0d48b9fa0cc8ce9766216dea849a6145a89813a4ac2da
+```
 
 Cost recorded by rag-engineer: "Prompt v3 is ~5.5 KB of rules (~600 tokens of the context budget)" ([rep03]
 RISKS); "Prompt v4 ~8.7 KB (v3 ~5.5 KB); budget tests pass" ([rep05] RISKS). No figure is recorded for v5 or v6
@@ -5857,6 +5910,12 @@ refusal message of `embedderFor` ([lm]; [models]). No Bedrock client is called.
 [sfail]: ../modules/rag/src/main/scala/org/scholarchain/rag/context/SemanticFailure.scala
 [pfaults]: ../modules/rag/src/main/scala/org/scholarchain/rag/safety/PortFaults.scala
 [psyn7]: ../prompts/synthesis/answer-synthesis-v7.md
+[psyn8]: ../prompts/synthesis/answer-synthesis-v8.md
+[pplan2]: ../prompts/planner/query-plan-v2.md
+[p14rep02]: agent-runs/phase-14/agent-reports/p14-wo-02-rag-engineer-report.md
+[p14rep03]: agent-runs/phase-14/agent-reports/p14-wo-03-service-engineer-report.md
+[p14rep04]: agent-runs/phase-14/agent-reports/p14-wo-04-rag-engineer-report.md
+[p14rep05]: agent-runs/phase-14/agent-reports/p14-wo-05-pin-updates-reports.md
 [ef4]: ../prompts/schemas/rag-evidence-fact-v4.schema.json
 [si4]: ../prompts/schemas/rag-synthesis-input-v4.schema.json
 [p13b4]: agent-runs/phase-13b/agent-reports/p13b-b4-storage-engineer-report.md

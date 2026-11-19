@@ -2024,8 +2024,9 @@ Requests that produced the error examples: `POST /v1/query` with the body `{"que
   - 4 graph templates (`coauthor-context/2`, `coauthor-edges/1`, `researcher-affiliations/1`,
     `researchers-by-name/1`);
   - `retrievalModes` `graph` and `semantic`;
-  - prompts `rag-planner-prompt-v1` and `rag-synthesis-prompt-v7` (`v6` before P11-REPAIR-13 and -14,
-    [p11rr14] GOLDEN-EXAMPLE DIFF);
+  - prompts `rag-planner-prompt-v2` and `rag-synthesis-prompt-v8`, since Phase 14 (planner `v1` before
+    P14-WO-02 and -03, [p14wo03] FILES MODIFIED; synthesis `v7` before P14-WO-04 and -05, [p14wo05] FILES
+    MODIFIED; synthesis `v6` before P11-REPAIR-13 and -14, [p11rr14] GOLDEN-EXAMPLE DIFF);
   - verification counts `VERIFIED` 4 and `PARTIALLY_SUPPORTED` 1;
   - `"hiddenReasoning": "not recorded and not returned"`.
 
@@ -3928,6 +3929,8 @@ composition against stubs on 127.0.0.1 only; nothing has been called live.
 [p11spec03]: ../modules/services/src/test/scala/org/scholarchain/services/P11Repair03Spec.scala
 [p11rr13]: agent-runs/phase-11/agent-reports/p11-repair-13-rag-engineer-report.md
 [p11rr14]: agent-runs/phase-11/agent-reports/p11-repair-14-service-engineer-report.md
+[p14wo03]: agent-runs/phase-14/agent-reports/p14-wo-03-service-engineer-report.md
+[p14wo05]: agent-runs/phase-14/agent-reports/p14-wo-05-pin-updates-reports.md
 [p11vr14]: agent-runs/phase-11/verification/p11-repair-14/gate.log
 [p11drev1]: agent-runs/phase-11/reviews/docs-round-01-p11-wo-03-code-reviewer.md
 [p11wo05]: agent-runs/phase-11/verification/p11-wo-05/sbt-check.plain.log

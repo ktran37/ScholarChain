@@ -173,12 +173,18 @@ object RagVersions {
   val AdjudicationInputSchema: String = "er-adjudication-input-v1"
   val AdjudicationOutputSchema: String = "er-adjudication-response-v1"
 
+  /** The service-log record of a query whose model call failed (`ModelFailureLog`, P14-WO-02): not
+    * a format of the query itself, so it is kept out of `schemas` like the client formats.
+    */
+  val ModelFailureLogSchema: String = ModelFailureLog.SchemaVersion
+
   val clientSchemas: Vector[String] = Vector(
     EmbeddingJobSchema,
     ModelCallLogSchema,
     AdjudicationInputSchema,
     AdjudicationOutputSchema,
-    QueryAuditSchemaV2
+    QueryAuditSchemaV2,
+    ModelFailureLogSchema
   )
 
   /** Schema files kept unchanged as history and no longer produced (pinned by `PromptFilesSpec`):
@@ -262,6 +268,12 @@ object RagLimits {
   val HardMaxPathDepth: Int = 6
   val HardMaxModelAttempts: Int = 3
 
+  /** The largest `maxRankingResults`, and the largest plan `limit` the planner accepts (the
+    * `maximum` of `limit` in `rag-plan-output-v1`; P14-WO-02). A plan's limit above the configured
+    * `maxRankingResults` is lowered to it by `QueryPlanner.build`.
+    */
+  val HardMaxRankingResults: Int = 100
+
   def problems(l: RagLimits): Vector[String] = {
     def within(name: String, v: Long, lo: Long, hi: Long) =
       Option.when(v < lo || v > hi)(s"$name must be within $lo..$hi")
@@ -273,7 +285,7 @@ object RagLimits {
       within("maxPathDepth", l.maxPathDepth, 1, HardMaxPathDepth),
       within("maxFrontierRows", l.maxFrontierRows, 10, 9999),
       within("maxRankingCandidates", l.maxRankingCandidates, 1, 5000),
-      within("maxRankingResults", l.maxRankingResults, 1, 100),
+      within("maxRankingResults", l.maxRankingResults, 1, HardMaxRankingResults),
       within("maxEdgeSupport", l.maxEdgeSupport, 1, 1000),
       within("maxEvidenceItems", l.maxEvidenceItems, 8, 1000),
       within("maxBundleBytes", l.maxBundleBytes, 16 * 1024, 350 * 1024),

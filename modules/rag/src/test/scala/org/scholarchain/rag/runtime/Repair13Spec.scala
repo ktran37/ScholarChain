@@ -272,6 +272,6 @@ class Repair13Spec extends FunSuite {
     assertEquals(RagVersions.Workflow, "rag-workflow/11")
     assertEquals(RagVersions.SafeText, "rag-safe-text/2")
     assertEquals(RagVersions.GapNotes, "rag-gap-notes/1")
-    assertEquals(Prompts.Synthesis.id, "rag-synthesis-prompt-v7")
+    assertEquals(Prompts.Synthesis.id, "rag-synthesis-prompt-v8") // P14-WO-04 (v7 frozen)
   }
 }

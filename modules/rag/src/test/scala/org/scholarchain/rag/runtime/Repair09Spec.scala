@@ -363,6 +363,6 @@ class Repair09Spec extends FunSuite {
   // P11 repair 13 moved the prompt to v7 (`P11Repair13Spec`; v6 frozen, `PromptFilesSpec`)
   test("repair 09 versions: rag-safe-text/2, prompt v7 (v6 frozen)") {
     assertEquals(RagVersions.SafeText, "rag-safe-text/2")
-    assertEquals(Prompts.Synthesis.id, "rag-synthesis-prompt-v7")
+    assertEquals(Prompts.Synthesis.id, "rag-synthesis-prompt-v8") // P14-WO-04 (v7 frozen)
   }
 }

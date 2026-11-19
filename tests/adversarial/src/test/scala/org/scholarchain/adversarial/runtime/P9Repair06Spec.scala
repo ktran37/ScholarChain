@@ -249,8 +249,12 @@ class P9Repair06Spec extends FunSuite {
   // /5 -> /6, rag-claim-render /3 -> /4, rag-ranking /2 -> /3, rag-workflow /10 -> /11 and
   // rag-synthesis-prompt v6 -> v7 (evidence facts v3 -> v4); the other 10 entries and the model ID
   // are unchanged; RunTag p9-repair-20 -> p11-repair-08
+  // Phase 14 P14-WO-05b (deliberate update): rag P14-WO-04 bumped rag-synthesis-prompt v7 -> v8
+  // (v7 kept frozen in prompts/synthesis/answer-synthesis-v7.md); the other 15 entries and the
+  // model ID are unchanged; RunTag unchanged (p11-repair-08). The pin now also checks that an
+  // answered question's runtime audit carries this prompt ID and the hash of Prompts.Synthesis.
   test(
-    "R06-0: P9Kit names rag P11-REPAIR-13's rule versions, word lists, workflow and prompt (updated in P11-REPAIR-08)"
+    "R06-0: P9Kit names rag's rule versions, word lists, workflow and prompt (updated in P11-REPAIR-08; synthesis prompt v8 in P14-WO-05b)"
   ) {
     assertEquals(P9Kit.RunTag, "p11-repair-08")
     assertEquals(
@@ -271,8 +275,16 @@ class P9Repair06Spec extends FunSuite {
         "rag-ranking/3",
         "rag-graph-templates/2",
         "rag-workflow/11",
-        "rag-synthesis-prompt-v7"
+        "rag-synthesis-prompt-v8"
       )
+    )
+    // The runtime, not only the constant: the audit of an answered question names the
+    // synthesis prompt by this ID with the hash of the text the model request carries.
+    val answered = P9Kit.ask(P9Kit.sample(), QCoauthors)
+    assertEquals(
+      answered.audit.prompts.filter(_.id.startsWith("rag-synthesis-prompt-")),
+      Vector(PromptUse("rag-synthesis-prompt-v8", Prompts.Synthesis.sha256)),
+      "the answered question's audit names synthesis prompt v8 exactly once"
     )
     assertEquals(RagVersions.EvidenceFactSchema, "rag-evidence-fact-v4")
     assertEquals(

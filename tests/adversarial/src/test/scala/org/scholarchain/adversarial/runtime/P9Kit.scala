@@ -142,7 +142,8 @@ object P9Kit {
     * `rag-identity-resolution/3`, `rag-claim-verifier/6`, `rag-claim-render/4`, `rag-claim-text/3`,
     * `rag-safe-text/2`, `rag-gap-notes/1`, `rag-evidence-builder/2`, `rag-question-coverage/9`,
     * `common-words-v1`, `places-v1`, `rag-ranking/3`, `rag-graph-templates/2`, `rag-workflow/11`,
-    * `rag-synthesis-prompt-v7` (`P9Repair06Spec` R06-0 checks the list).
+    * `rag-synthesis-prompt-v7`. Phase 14 P14-WO-05b expects the same list with rag P14-WO-04's
+    * `rag-synthesis-prompt-v8` in place of v7 (`P9Repair06Spec` R06-0 checks the list).
     */
   val Rules: Vector[String] = Vector(
     RagVersions.LocalPlannerRules,

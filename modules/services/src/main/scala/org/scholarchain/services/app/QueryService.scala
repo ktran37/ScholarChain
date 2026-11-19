@@ -178,13 +178,19 @@ final class EvidenceIndex(maxEntries: Int) {
   * `syncWaitGraceMs` is a test seam (P10-repair-04, R4-1), 0 in service: a synchronous waiter waits
   * that much longer than its deadline before its own timeout fires, so a test can make the deadline
   * watchdog cancel the workflow first.
+  *
+  * `log` is the service's JSON log sink (the sink of the `http_request` and `model_call` lines): a
+  * workflow outcome whose model call failed writes one `rag-model-failure-log-v1` line on it
+  * (`ModelFailureLog.line`, P14-WO-03), whichever path ran the workflow (synchronous, asynchronous,
+  * or handed off at the synchronous deadline).
   */
 final class QueryService(
     runtime: QueryRuntime,
     jobs: JobStore,
     runner: WorkflowRunner,
     evidence: EvidenceIndex,
-    syncWaitGraceMs: Long = 0L
+    syncWaitGraceMs: Long = 0L,
+    log: LogSink = LogSink.stderr
 ) {
 
   private val settings = runtime.settings
@@ -786,6 +792,8 @@ final class QueryService(
         val outcome =
           try Right(runWorkflow(cmd, j, at, monitor, modelMonitor, modelDeadline))
           catch { case NonFatal(_) => Left(()) }
+        // before the job's terminal write, so the line is on the sink when the job is seen FAILED
+        outcome.foreach(QueryService.logModelFailure(_, log))
         val move: Move = outcome match {
           case Left(_) =>
             Move(
@@ -855,6 +863,16 @@ object QueryService {
     * the workflow records a model timeout itself before the watchdog times the job out.
     */
   val ModelDeadlineMarginMs: Long = 200L
+
+  /** Writes the `rag-model-failure-log-v1` line of `o` (`ModelFailureLog.line`) on `log` when its
+    * model call failed (`o.modelFailure`), else nothing (P14-WO-03). The line holds only rag's
+    * fixed words, version IDs, numbers and safe violation codes: never the model's output, the
+    * question, a prompt or provider text. A sink that throws never changes the job's outcome.
+    */
+  private[services] def logModelFailure(o: RagOutcome, log: LogSink): Unit =
+    try
+      if (o != null && o.modelFailure.isDefined) ModelFailureLog.line(o).foreach(log.line)
+    catch { case NonFatal(_) => () }
 
   /** The job error of a model failure (Phase 11 repair 03, P11-R1-08 (a)): rag's typed
     * `RagOutcome.modelFailure`, read with the model guard's own monitor `mm`. The message is fixed

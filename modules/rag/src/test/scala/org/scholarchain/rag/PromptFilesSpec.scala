@@ -53,7 +53,7 @@ class PromptFilesSpec extends FunSuite {
   }
 
   test(
-    "the frozen rag-synthesis-prompt-v1 to v6 files are unchanged; the runtime sends v7 (P11 repair 13)"
+    "the frozen rag-synthesis-prompt-v1 to v6 files are unchanged; the runtime sends v8 (P14-WO-04)"
   ) {
     val v1 = file("prompts/synthesis/answer-synthesis-v1.md")
     assertEquals(v1.linesIterator.next(), "# rag-synthesis-prompt-v1")
@@ -91,7 +91,7 @@ class PromptFilesSpec extends FunSuite {
       Fixtures.sha256Hex(bytes("prompts/synthesis/answer-synthesis-v6.md")),
       "aaf3176c20ee4f6f605c3cf5500cf3a81dcf9084e93b82d5b19e4321c3116dd2"
     )
-    assertEquals(Prompts.Synthesis.id, "rag-synthesis-prompt-v7")
+    assertEquals(Prompts.Synthesis.id, "rag-synthesis-prompt-v8")
     Vector(
       "is removed",
       ClaimRender.RuleVersion,
@@ -122,7 +122,12 @@ class PromptFilesSpec extends FunSuite {
   }
 
   test("the v6 prompt lists the 13 canonical forms with the renderer's fixed phrases") {
-    val forms = Prompts.SynthesisText.linesIterator.filter(_.startsWith("   - ")).toVector
+    // rule 5's forms (from v8, P14-WO-04, rule 11 also has `   - ` lines: the key statements)
+    val forms = Prompts.SynthesisText.linesIterator
+      .dropWhile(!_.startsWith("5. "))
+      .drop(1)
+      .takeWhile(_.startsWith("   - "))
+      .toVector
     assertEquals(forms.size, 13)
     // the fixed words of each form appear in the renderer's source text
     Vector(
@@ -363,8 +368,10 @@ class PromptFilesSpec extends FunSuite {
     * no field changed); it is pinned in that state.
     */
   private val currentPins: Vector[(String, String)] = Vector(
-    "prompts/planner/query-plan-v1.md" -> "13774979341bfce8017f2b6a418fb39b01226ab5a25f2635d572af73842b10b1",
-    "prompts/synthesis/answer-synthesis-v7.md" -> "7a6e97ecb3525a67614fbd266923d489d55bd32a5d07afd2e0e3b9cb54fdbc57",
+    // P14-WO-02: planner prompt v2 (v1 is pinned as history below)
+    "prompts/planner/query-plan-v2.md" -> "3e678af2f423015c1c471c39e30b9b42a01a9d4b950e6186012ebf0088ab9e1c",
+    // P14-WO-04: synthesis prompt v8 (v7 is pinned as history below)
+    "prompts/synthesis/answer-synthesis-v8.md" -> "64005c99151e23772c5e3b660764fedc8991a2eeaa6727168795c588c2eedbe3",
     "prompts/synthesis/semantic-context-v2.md" -> "8b3bd647e57131e91e28e76d15e0315a6079c372869f8496e2c3c13eb099d40e",
     "prompts/schemas/rag-planner-input-v1.schema.json" -> "6d28874ab4f1b41e324f0e8d7be339f7dbc6c7998bac64a09750bf17ab2d8e7b",
     "prompts/schemas/rag-plan-output-v1.schema.json" -> "8b2bb4d2fcc78948f9558c535f554fa14743dc695b4f099b9c38f3b308e6fe0a",
@@ -381,8 +388,45 @@ class PromptFilesSpec extends FunSuite {
     // models page v4 (v2 and v3 are kept as history below)
     "prompts/models/models-v4.md" -> "e0399dcd7acc60e282550955611407fa3b0d918734a38e23c38a4e74bd22ab54",
     "prompts/schemas/model-call-log-v2.schema.json" -> "6b659c3fd77f522041aa9891aa5fa6af0ab4943360dca6ef09954bdc99e12f6a",
-    "prompts/schemas/rag-query-audit-v2.schema.json" -> "8a9af0d1c55a79fd8b0d583e9417cb94ac5161901a4e20117421feb0b902c0e5"
+    "prompts/schemas/rag-query-audit-v2.schema.json" -> "8a9af0d1c55a79fd8b0d583e9417cb94ac5161901a4e20117421feb0b902c0e5",
+    // P14-WO-02: the service-log record of a failed model call
+    "prompts/schemas/rag-model-failure-log-v1.schema.json" -> "18abee1102c095121e39e2fa3edefdff864cad34035fb5883795248a798f443d"
   )
+
+  test("P14-WO-02: the planner prompt v1 is kept unchanged as history") {
+    assertEquals(
+      Fixtures.sha256Hex(bytes("prompts/planner/query-plan-v1.md")),
+      "13774979341bfce8017f2b6a418fb39b01226ab5a25f2635d572af73842b10b1"
+    )
+    val v1 = file("prompts/planner/query-plan-v1.md")
+    assertEquals(v1.linesIterator.next(), "# rag-planner-prompt-v1")
+    // v2 is v1 plus rule 9 (the whole output format), nothing else
+    assert(Prompts.PlannerText.startsWith(promptBlock(v1) + "\n9. "))
+    assertEquals(Prompts.Planner.id, "rag-planner-prompt-v2")
+  }
+
+  test("P14-WO-04: the synthesis prompt v7 is kept unchanged as history") {
+    assertEquals(
+      Fixtures.sha256Hex(bytes("prompts/synthesis/answer-synthesis-v7.md")),
+      "7a6e97ecb3525a67614fbd266923d489d55bd32a5d07afd2e0e3b9cb54fdbc57"
+    )
+    val v7 = file("prompts/synthesis/answer-synthesis-v7.md")
+    assertEquals(v7.linesIterator.next(), "# rag-synthesis-prompt-v7")
+    // v8 is v7 with rule 3 reworded (the real key names) and rule 11 (the whole output format)
+    // added after rule 10, nothing else
+    val v7Lines = promptBlock(v7).split("\n", -1).toVector
+    val v8Lines = Prompts.Synthesis.text.split("\n", -1).toVector
+    val rule11 = v8Lines.indexWhere(_.startsWith("11. "))
+    val rule11End = v8Lines.indexWhere(_.isEmpty, rule11)
+    val v8WithoutRule11 = v8Lines.take(rule11) ++ v8Lines.drop(rule11End)
+    assertEquals(v8WithoutRule11.size, v7Lines.size)
+    val changed = v7Lines.indices.filter(i => v7Lines(i) != v8WithoutRule11(i)).toVector
+    assertEquals(changed.map(v7Lines(_).take(3)), Vector("3. "))
+    assert(v7Lines(changed.head).contains("with its kind, researcher, metric and window"))
+    assert(!Prompts.SynthesisText.contains("researcher, metric and window"))
+    assert(v8Lines(rule11 - 1).startsWith("10. "))
+    assertEquals(Prompts.Synthesis.id, "rag-synthesis-prompt-v8")
+  }
 
   test("P13B-B5-REPAIR-01: models-v1 and model-call-log-v1 are kept unchanged as history") {
     Vector(

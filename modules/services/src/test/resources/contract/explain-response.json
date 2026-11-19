@@ -39,7 +39,7 @@
       "includeScores": true,
       "includeUncertainty": true
     },
-    "promptVersion": "rag-planner-prompt-v1",
+    "promptVersion": "rag-planner-prompt-v2",
     "provenance": {
       "schemaVersion": "query-plan-v1",
       "sourceDataset": "derived",
@@ -110,12 +110,12 @@
   ],
   "prompts": [
     {
-      "id": "rag-planner-prompt-v1",
-      "sha256": "sha256:635185f3c0c6adb02a9cdab5034221324eebaa7d8a8641e06aecee5b3976d439"
+      "id": "rag-planner-prompt-v2",
+      "sha256": "sha256:8b75ea6ac5d06e9df16a13f6c2e49df7c7e87efbce5d0b283a1ce3a901f2e357"
     },
     {
-      "id": "rag-synthesis-prompt-v7",
-      "sha256": "sha256:a6efa26ac6d9050633f9de2aca6fb0e3676983aa07d66e6505843ef6f23c846a"
+      "id": "rag-synthesis-prompt-v8",
+      "sha256": "sha256:8bb3f46c19146fe018d0d48b9fa0cc8ce9766216dea849a6145a89813a4ac2da"
     }
   ],
   "models": [
@@ -123,7 +123,7 @@
       "stage": "planner",
       "task": "PLAN_QUERY",
       "modelId": "local.scholarchain-deterministic-lm-v2+local-planner-rules/3+local-synthesis-rules/4",
-      "promptId": "rag-planner-prompt-v1",
+      "promptId": "rag-planner-prompt-v2",
       "inputSchema": "rag-planner-input-v1",
       "outputSchema": "rag-plan-output-v1",
       "attempts": 1,
@@ -133,7 +133,7 @@
       "stage": "synthesis",
       "task": "SYNTHESIZE_ANSWER",
       "modelId": "local.scholarchain-deterministic-lm-v2+local-planner-rules/3+local-synthesis-rules/4",
-      "promptId": "rag-synthesis-prompt-v7",
+      "promptId": "rag-synthesis-prompt-v8",
       "inputSchema": "rag-synthesis-input-v4",
       "outputSchema": "rag-synthesis-output-v1",
       "attempts": 1,
@@ -247,7 +247,7 @@
     ]
   },
   "counters": {
-    "inputTokens": 5015,
+    "inputTokens": 6322,
     "outputTokens": 1103,
     "modelCalls": 2,
     "modelAttempts": 2,

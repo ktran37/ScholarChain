@@ -41,7 +41,12 @@ object PlanDraft {
   val MaxTermChars: Int = 100
   val MaxTerms: Int = 5
 
-  /** Every rule of the format; empty when the draft may be used. */
+  /** Every rule of the format; empty when the draft may be used. A draft valid under the schema
+    * file `rag-plan-output-v1` breaks a rule here only for a rule the schema cannot express and the
+    * planner prompt states: a blank name or term, more names than the input's `maxResearcherNames`,
+    * `yearFrom` after `yearTo`, or `RESEARCHER_RANKING` with no metric (`P14Wo02ConformanceSpec`
+    * checks every case against the schema file).
+    */
   def violations(d: PlanDraft, limits: RagLimits): Vector[String] = {
     def nulls[A](name: String, xs: Vector[A]) =
       if (xs == null) Vector(s"$name: MISSING")
@@ -80,8 +85,11 @@ object PlanDraft {
         (if (d.operations.contains("RESEARCHER_RANKING") && d.rankingMetric.isEmpty)
            Vector("rankingMetric: REQUIRED_FOR_RESEARCHER_RANKING")
          else Vector.empty) ++
+        // the schema's range (1..RagLimits.HardMaxRankingResults); `QueryPlanner.build` lowers a
+        // limit above the configured maxRankingResults to it (P14-WO-02: a limit the schema admits
+        // is never a malformed output)
         d.limit.toVector.collect {
-          case n if n < 1 || n > limits.maxRankingResults => "limit: OUT_OF_RANGE"
+          case n if n < 1 || n > RagLimits.HardMaxRankingResults => "limit: OUT_OF_RANGE"
         }
     }
   }

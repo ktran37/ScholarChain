@@ -41,7 +41,7 @@ class LanguageModelSpec extends FunSuite {
     assertEquals(rec.attempts.map(_.outcome), Vector("VALID"))
     assertEquals(rec.attempts.head.tokenSource, TokenCountSource.ESTIMATE)
     assert(rec.inputTokens > 0 && rec.outputTokens > 0)
-    assertEquals(rec.promptId, "rag-planner-prompt-v1")
+    assertEquals(rec.promptId, "rag-planner-prompt-v2")
   }
 
   test("malformed output is retried with violation codes only, then accepted") {

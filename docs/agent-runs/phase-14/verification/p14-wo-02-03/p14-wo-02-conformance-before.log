@@ -1,0 +1,59 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 2 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/rag/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.rag.runtime.P14Wo02ConformanceSpec[0m started
+[91m==> X [0m[91morg.scholarchain.rag.runtime.P14Wo02ConformanceSpec[0m.[91mP14-WO-02: every plan valid under rag-plan-output-v1 decodes and passes the format rules[0m [90m0.022s[0m munit.ComparisonFailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/P14Wo02ConformanceSpec.scala:146
+145:    }
+[7m146:    assertEquals(refused, Vector.empty)[0m
+147:  }
+values are not the same
+[1m=> Obtained[0m
+Vector(
+  "most collaborative, top 50 (above maxRankingResults 20, within the schema's 100) -> limit: OUT_OF_RANGE",
+  "limit at the schema's maximum 100 -> limit: OUT_OF_RANGE"
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Nil[0m
+[92m+Vector([0m
+[92m+  "most collaborative, top 50 (above maxRankingResults 20, within the schema's 100) -> limit: OUT_OF_RANGE",[0m
+[92m+  "limit at the schema's maximum 100 -> limit: OUT_OF_RANGE"[0m
+[92m+)[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P14Wo02ConformanceSpec.$init$$$anonfun$2[0m[1m([0m[1mP14Wo02ConformanceSpec.scala[0m:[1m146[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.P14Wo02ConformanceSpec[0m.[91mP14-WO-02: a limit above maxRankingResults is accepted and the plan is clamped to it[0m [90m0.001s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/P14Wo02ConformanceSpec.scala:160 Vector(limit: OUT_OF_RANGE)
+159:      )
+[7m160:      .fold(vs => fail(vs.toString), identity)[0m
+161:    val pq = QueryPlanner
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P14Wo02ConformanceSpec.$anonfun$3[0m[1m([0m[1mP14Wo02ConformanceSpec.scala[0m:[1m160[0m[1m)[0m
+[90m    at [0m[90mscala.util.Either.fold[0m[90m([0m[90mEither.scala[0m:[90m198[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P14Wo02ConformanceSpec.$init$$$anonfun$3[0m[1m([0m[1mP14Wo02ConformanceSpec.scala[0m:[1m160[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.P14Wo02ConformanceSpec[0m.[91mP14-WO-02: a schema-valid plan the decoder refuses breaks only a rule the prompt states[0m [90m0.005s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/P14Wo02ConformanceSpec.scala:224 not before yearFrom
+223:      "at most maxResearcherNames"
+[7m224:    ).foreach(rule => assert(p.contains(rule), rule))[0m
+225:  }
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P14Wo02ConformanceSpec.$init$$$anonfun$4$$anonfun$2[0m[1m([0m[1mP14Wo02ConformanceSpec.scala[0m:[1m224[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P14Wo02ConformanceSpec.$init$$$anonfun$4[0m[1m([0m[1mP14Wo02ConformanceSpec.scala[0m:[1m224[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.rag.runtime.P14Wo02ConformanceSpec[0m.[91mP14-WO-02: the planner prompt states the whole format: every key, null or [], no other key[0m [90m0.001s[0m munit.FailException: modules/rag/src/test/scala/org/scholarchain/rag/runtime/P14Wo02ConformanceSpec.scala:278 operations
+277:    val keys = planSchema("properties").obj.keys.toVector
+[7m278:    keys.foreach(k => assert(p.contains(s"- $k:") || p.contains(s", $k:") || p.contains(s"$k, "), k))[0m
+279:    Vector(
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P14Wo02ConformanceSpec.$init$$$anonfun$7$$anonfun$1[0m[1m([0m[1mP14Wo02ConformanceSpec.scala[0m:[1m278[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.rag.runtime.P14Wo02ConformanceSpec.$init$$$anonfun$7[0m[1m([0m[1mP14Wo02ConformanceSpec.scala[0m:[1m278[0m[1m)[0m
+[32morg.scholarchain.rag.runtime.P14Wo02ConformanceSpec[0m: finished [90m0.424s[0m
+Test run [36morg.scholarchain.rag.runtime.P14Wo02ConformanceSpec[0m finished: [91m4 failed[0m, 0 ignored, 11 total [90m0.429s[0m
+[error] Failed: Total 11, Failed 4, Errors 0, Passed 7
+[error] Failed tests:
+[error] 	org.scholarchain.rag.runtime.P14Wo02ConformanceSpec
+[error] (rag / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 3 s, completed Nov 19, 2026, 2:18:11 AM

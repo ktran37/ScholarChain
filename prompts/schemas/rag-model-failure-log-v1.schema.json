@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rag-model-failure-log-v1",
+  "title": "One service-log record per query whose structured model call failed: the violation codes of every attempt; every key is required; no other key. Never holds the model output, the question, a prompt or provider text",
+  "$comment": "P14-WO-02. Producer: rag ModelFailureLog.line(RagOutcome); the services module writes the line to its log when RagOutcome.modelFailure is set. Codes are ViolationCodes.safe codes of the call's stage vocabulary.",
+  "x-owner": "rag-engineer",
+  "x-producer": "modules/rag runtime/ModelFailureLog.scala",
+  "x-version-rule": "a field added, removed or changed in meaning is a new $id",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "rag-model-failure-log-v1"
+    },
+    "event": {
+      "type": "string",
+      "const": "model_failure"
+    },
+    "queryId": {
+      "type": "string",
+      "pattern": "^(?:[A-Za-z0-9._:-]{1,128}|\\?)$"
+    },
+    "modelFailure": {
+      "type": "string",
+      "enum": [
+        "MODEL_MISSING",
+        "MODEL_NOT_CONFIGURED",
+        "MODEL_ID_MISMATCH",
+        "MODEL_UNAVAILABLE",
+        "MODEL_REFUSED",
+        "MODEL_TRANSIENT",
+        "MODEL_INVALID_OUTPUT"
+      ]
+    },
+    "failureRule": {
+      "type": "string",
+      "const": "rag-model-failure/1"
+    },
+    "calls": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "$ref": "#/$defs/call"
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "event",
+    "queryId",
+    "modelFailure",
+    "failureRule",
+    "calls"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "call": {
+      "type": "object",
+      "properties": {
+        "stage": {
+          "type": "string",
+          "pattern": "^(?:[a-z][a-z0-9-]{0,63}|\\?)$"
+        },
+        "task": {
+          "type": "string",
+          "enum": [
+            "PLAN_QUERY",
+            "SYNTHESIZE_ANSWER",
+            "ADJUDICATE_MATCH",
+            "?"
+          ]
+        },
+        "promptId": {
+          "type": "string",
+          "pattern": "^(?:[a-z][a-z0-9-]{0,63}|\\?)$"
+        },
+        "outputSchema": {
+          "type": "string",
+          "pattern": "^(?:[a-z][a-z0-9-]{0,63}|\\?)$"
+        },
+        "attempts": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "$ref": "#/$defs/attempt"
+          }
+        }
+      },
+      "required": [
+        "stage",
+        "task",
+        "promptId",
+        "outputSchema",
+        "attempts"
+      ],
+      "additionalProperties": false
+    },
+    "attempt": {
+      "type": "object",
+      "properties": {
+        "attempt": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "VALID",
+            "MALFORMED",
+            "MODEL_MISMATCH",
+            "ERROR_TRANSIENT",
+            "ERROR_REFUSED",
+            "ERROR_UNAVAILABLE",
+            "OTHER"
+          ]
+        },
+        "violations": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:(?:\\$|[A-Za-z][A-Za-z0-9]{0,63}|\\?)(?:\\[[0-9]{1,6}\\])*(?:\\.(?:[A-Za-z][A-Za-z0-9]{0,63}|\\?)(?:\\[[0-9]{1,6}\\])*){0,15}: )?[A-Z][A-Z0-9_]{0,63}$"
+          }
+        }
+      },
+      "required": [
+        "attempt",
+        "outcome",
+        "violations"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
