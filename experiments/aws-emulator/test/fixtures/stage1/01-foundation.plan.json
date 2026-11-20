@@ -1,7 +1,0 @@
-{"format_version":"1.2","terraform_version":"1.16.5","resource_changes":[
-{"address":"module.foundation.aws_sns_topic.alerts","module_address":"module.foundation","mode":"managed","type":"aws_sns_topic","name":"alerts","provider_name":"registry.terraform.io/hashicorp/aws","change":{"actions":["create"]}},
-{"address":"module.foundation.aws_budgets_budget.monthly[\"cost-before-credits\"]","module_address":"module.foundation","mode":"managed","type":"aws_budgets_budget","name":"monthly","index":"cost-before-credits","provider_name":"registry.terraform.io/hashicorp/aws","change":{"actions":["create"]}},
-{"address":"module.foundation.aws_sns_topic_policy.alerts","module_address":"module.foundation","mode":"managed","type":"aws_sns_topic_policy","name":"alerts","provider_name":"registry.terraform.io/hashicorp/aws","change":{"actions":["create"]}},
-{"address":"module.foundation.aws_iam_role.readonly","module_address":"module.foundation","mode":"managed","type":"aws_iam_role","name":"readonly","provider_name":"registry.terraform.io/hashicorp/aws","change":{"actions":["create"]}},
-{"address":"module.foundation.data.aws_iam_policy_document.alerts","module_address":"module.foundation","mode":"data","type":"aws_iam_policy_document","name":"alerts","provider_name":"registry.terraform.io/hashicorp/aws","change":{"actions":["read"]}}
-]}

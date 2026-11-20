@@ -1,7 +1,0 @@
-#!/bin/bash
-# Offline stand-in for curl used ONLY by test/run-tests.sh: answers the emulator health route
-# without any network access. Every call is appended to $STUB_LOG.
-printf 'curl %s\n' "$*" >>"${STUB_LOG:?STUB_LOG must be set}"
-[[ "${STUB_HEALTH_FAIL:-0}" == 1 ]] && exit 7
-printf '%s' "${STUB_HEALTH:-ok}"
-exit 0
