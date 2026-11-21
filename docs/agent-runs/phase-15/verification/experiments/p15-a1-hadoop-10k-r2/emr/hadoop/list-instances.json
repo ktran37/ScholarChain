@@ -1,0 +1,68 @@
+{
+    "Instances": [
+        {
+            "Id": "ci-06783473OS4QOGUWUF47",
+            "Ec2InstanceId": "i-01660af32b9a4da44",
+            "PublicDnsName": "",
+            "PrivateDnsName": "<EC2-HOST>",
+            "PrivateIpAddress": "<IPV4>",
+            "Status": {
+                "State": "TERMINATED",
+                "StateChangeReason": {
+                    "Code": "INSTANCE_FAILURE",
+                    "Message": "Instance was terminated."
+                },
+                "Timeline": {
+                    "CreationDateTime": "2026-11-21T09:51:18.582000-06:00",
+                    "ReadyDateTime": "2026-11-21T09:55:07.965000-06:00",
+                    "EndDateTime": "2026-11-21T10:03:29.328000-06:00"
+                }
+            },
+            "InstanceFleetId": "if-08538691OU628Q4DCGKZ",
+            "Market": "ON_DEMAND",
+            "InstanceType": "m6g.xlarge",
+            "EbsVolumes": [
+                {
+                    "Device": "/dev/sdb",
+                    "VolumeId": "vol-053363157e473d348"
+                },
+                {
+                    "Device": "/dev/sdc",
+                    "VolumeId": "vol-0d49d5d5e35b8caf0"
+                }
+            ]
+        },
+        {
+            "Id": "ci-05680051BISXRZJMV76P",
+            "Ec2InstanceId": "i-01054d1bd3f443931",
+            "PublicDnsName": "",
+            "PrivateDnsName": "<EC2-HOST>",
+            "PrivateIpAddress": "<IPV4>",
+            "Status": {
+                "State": "TERMINATED",
+                "StateChangeReason": {
+                    "Code": "INSTANCE_FAILURE",
+                    "Message": "Instance was terminated."
+                },
+                "Timeline": {
+                    "CreationDateTime": "2026-11-21T09:51:52.204000-06:00",
+                    "ReadyDateTime": "2026-11-21T09:54:31.197000-06:00",
+                    "EndDateTime": "2026-11-21T10:03:29.328000-06:00"
+                }
+            },
+            "InstanceFleetId": "if-03782242AYKPVGT60HDK",
+            "Market": "ON_DEMAND",
+            "InstanceType": "m6g.xlarge",
+            "EbsVolumes": [
+                {
+                    "Device": "/dev/sdb",
+                    "VolumeId": "vol-0ba014f05ee347ad5"
+                },
+                {
+                    "Device": "/dev/sdc",
+                    "VolumeId": "vol-0bc6cd93eab670296"
+                }
+            ]
+        }
+    ]
+}
