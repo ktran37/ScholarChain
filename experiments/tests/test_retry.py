@@ -213,6 +213,41 @@ class LedgerFixesTest(unittest.TestCase):
             "experimentId": "f", "startedAt": "3", "argv": ["experiments/embedding/failure.py", "--chunks", "x"]}})
         self.assertEqual(sc_vectors.ledger(self.root)["used"], 300 + 250 + 3)
 
+    def c_killed_run(self, eid, rows, calls, count=300):
+        d = self.run_dir(eid, {"run-context.json": {"experimentId": eid, "startedAt": "1",
+                                                    "argv": ["experiments/embedding/backlog.py", "--count", str(count)]}})
+        for name, lines in (("sent.jsonl", rows), ("aws-calls.jsonl", calls)):
+            with open(os.path.join(d, name), "w") as f:
+                f.write("".join(json.dumps(x) + "\n" for x in lines))
+        return d
+
+    def test_c_sends_the_cli_refused_before_any_request_count_zero(self):
+        """P15-WO-27: C attempt 1 was killed without a summary after 30 sends that all exited 252
+        (ParamValidation, file:///dev/stdin): ledger /1 counted --count (300), /2 counts 0."""
+        pv = "aws: [ERROR]: An error occurred (ParamValidation): Error parsing parameter 'cli-input-json': Invalid JSON received."
+        rows = [{"entries": ["e%04d" % (10 * b + i) for i in range(1, 11)], "exitCode": 252, "successful": 0} for b in range(30)]
+        calls = [{"operation": "get-queue-attributes", "exitCode": 0, "stderrHead": ""}] + \
+                [{"operation": "send-message-batch", "exitCode": 252, "stderrHead": pv} for _ in range(30)]
+        self.c_killed_run("p15-c-embedding-backlog", rows, calls)
+        led = sc_vectors.ledger(self.root)
+        self.assertEqual(led["used"], 0)
+        self.assertIn("minus 300 entries", led["runs"][0]["basis"])
+
+    def test_c_sends_that_may_have_reached_sqs_still_count(self):
+        pv = "An error occurred (ParamValidation): Invalid JSON received."
+        rows = [{"entries": ["a%d" % i for i in range(10)], "exitCode": 252},     # refused by the CLI: 0
+                {"entries": ["b%d" % i for i in range(10)], "exitCode": 0},       # sent: 10
+                {"entries": ["c%d" % i for i in range(10)], "exitCode": 124},     # client timeout: 10
+                {"entries": ["d%d" % i for i in range(10)], "exitCode": 252}]     # 252 without ParamValidation: 10
+        calls = [{"operation": "send-message-batch", "exitCode": 252, "stderrHead": pv},
+                 {"operation": "send-message-batch", "exitCode": 0, "stderrHead": ""},
+                 {"operation": "send-message-batch", "exitCode": 124, "stderrHead": "client timeout"},
+                 {"operation": "send-message-batch", "exitCode": 252, "stderrHead": "aws: error: argument --x"}]
+        self.c_killed_run("p15-c-embedding-backlog", rows, calls, count=100)
+        self.assertEqual(sc_vectors.ledger(self.root)["used"], 100 - 10)  # 60 never journalled still count
+        self.c_killed_run("p15-c-embedding-backlog-r9", rows, calls[:1], count=100)  # journals do not pair: no deduction
+        self.assertEqual(sc_vectors.ledger(self.root)["used"], 90 + 100)
+
     def test_a_run_record_outputdir_of_any_form_is_counted(self):
         d = os.path.join(self.root, "target", "experiments", A4 + "-r2", "run-01")
         os.makedirs(d)

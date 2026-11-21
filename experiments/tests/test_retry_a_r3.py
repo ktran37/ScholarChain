@@ -20,18 +20,46 @@ sys.path.insert(0, os.path.join(helpers.SCRIPTS_EXPERIMENTS, "pipeline"))
 import stage_run  # noqa: E402
 
 CHAIN = ("p15-a1-hadoop-10k", "p15-a2-er-10k", "p15-a3-spark-10k", "p15-a4-loader-10k")
-R3 = tuple(c + "-r3" for c in CHAIN)
 STAGE = dict(zip(CHAIN, stage_run.STAGES))
-RECORD = {"p15-a1-hadoop-10k": "docs/agent-runs/phase-15/human-gate-pipeline-p15-a-hadoop-r3.md",
-          "p15-a2-er-10k": "docs/agent-runs/phase-15/human-gate-batch-p15-a-er-r3.md",
-          "p15-a3-spark-10k": "docs/agent-runs/phase-15/human-gate-pipeline-p15-a-spark-r3.md",
-          "p15-a4-loader-10k": "docs/agent-runs/phase-15/human-gate-batch-p15-a-loader-r3.md"}
+RECORD_STEM = {"p15-a1-hadoop-10k": "docs/agent-runs/phase-15/human-gate-pipeline-p15-a-hadoop",
+               "p15-a2-er-10k": "docs/agent-runs/phase-15/human-gate-batch-p15-a-er",
+               "p15-a3-spark-10k": "docs/agent-runs/phase-15/human-gate-pipeline-p15-a-spark",
+               "p15-a4-loader-10k": "docs/agent-runs/phase-15/human-gate-batch-p15-a-loader"}
+
+
+def records(n):
+    """The per-stage record names of A's attempt-n restart (rN)."""
+    return {c: "%s-r%d.md" % (RECORD_STEM[c], n) for c in CHAIN}
+
+
+R3 = tuple(c + "-r3" for c in CHAIN)
+RECORD = records(3)
+
+
+class AttemptParams:
+    """The attempt this module's classes check (test_retry_a_r4 subclasses them with N = 4)."""
+    N = 3
+    PRIOR = {"-r2": 2}  # earlier retry manifests that must stay as they were: suffix -> attempt
+
+    @classmethod
+    def suffix(cls):
+        return "-r%d" % cls.N
+
+    @classmethod
+    def ids(cls):
+        return tuple(c + cls.suffix() for c in CHAIN)
+
+    @classmethod
+    def record(cls):
+        return records(cls.N)
 RESTART_FLAGS = stage_run.RETRY_FREE_FLAGS + ("--attempt",)
 RUNTIME_KEY = "bounded-run/course/inputs/spark-runtime/spark-3.5.9-bin-hadoop3-scala2.13.tgz"
 
 
 def path(mid):
-    return os.path.join(helpers.EXPERIMENTS, mid, "manifest.json")
+    # SCRIPTS_EXPERIMENTS: the repository's experiments/ by default, the mutant copy under mutants.py,
+    # so a mutated manifest is what these tests read (M72, M73)
+    return os.path.join(helpers.SCRIPTS_EXPERIMENTS, mid, "manifest.json")
 
 
 def load(mid):
@@ -54,18 +82,18 @@ def strip(cmd, flags):
     return out
 
 
-class AAttempt3ManifestsTest(unittest.TestCase):
+class AAttempt3ManifestsTest(AttemptParams, unittest.TestCase):
     def test_the_four_validate_against_the_runner_schema(self):
-        for mid in R3:
+        for mid in self.ids():
             self.assertEqual(validate(path(mid)), (0, "OK"), mid)
 
     def test_each_differs_from_its_canonical_only_by_attempt_record_and_chain(self):
         for cid in CHAIN:
-            o, r = load(cid), load(cid + "-r3")
-            self.assertEqual(r["id"], cid + "-r3")
+            o, r = load(cid), load(cid + self.suffix())
+            self.assertEqual(r["id"], cid + self.suffix())
             self.assertEqual(stage_run.RETRY_SUFFIX_RE.sub("", r["id"]), cid)
             self.assertEqual(strip(r["command"], RESTART_FLAGS), strip(o["command"], RESTART_FLAGS), cid)
-            self.assertEqual((flag(o["command"], "--attempt"), flag(r["command"], "--attempt")), ("1", "3"), cid)
+            self.assertEqual((flag(o["command"], "--attempt"), flag(r["command"], "--attempt")), ("1", str(self.N)), cid)
             for k in ("schemaVersion", "region", "costBoundUsd", "wallClockBoundSeconds", "maxTotalQueries", "description"):
                 self.assertEqual(r[k], o[k], (cid, k))
             self.assertEqual(r["outputDir"], "target/experiments/%s/raw-run-01" % r["id"])
@@ -73,33 +101,36 @@ class AAttempt3ManifestsTest(unittest.TestCase):
             self.assertNotEqual(r["outputDir"], o["outputDir"])
             self.assertEqual(r["metricLocations"], [r["outputDir"]] + o["metricLocations"][1:])
             rl, ol = r["resourceLimits"], o["resourceLimits"]
-            self.assertEqual((rl["attempt"], rl["retryOf"], rl["snapshotLabel"]), (3, cid, ol["snapshotLabel"]))
+            self.assertEqual((rl["attempt"], rl["retryOf"], rl["snapshotLabel"]), (self.N, cid, ol["snapshotLabel"]))
             self.assertEqual(rl["approvalRecordStage"], flag(r["command"], "--record"))
             allowed = {"attempt", "approvalRecordStage", "previousStage", "retryOf", "retryReason"}
             if STAGE[cid] == "spark":
                 allowed.add("sparkRuntime")  # the stated runtime deviation (P15-WO-23/24), text only
             changed = {k for k in set(rl) | set(ol) if rl.get(k) != ol.get(k)}
             self.assertEqual(changed - allowed, set(), cid)
-            self.assertIn("--attempt 3", rl["retryReason"])
+            self.assertIn("--attempt %d" % self.N, rl["retryReason"])
 
     def test_the_r2_manifests_are_untouched_by_the_restart(self):
         for cid in CHAIN:
-            r2 = load(cid + "-r2")
-            self.assertEqual((flag(r2["command"], "--attempt"), r2["resourceLimits"]["attempt"]), ("2", 2), cid)
+            for suffix, n in self.PRIOR.items():
+                rp = load(cid + suffix)
+                self.assertEqual((flag(rp["command"], "--attempt"), rp["resourceLimits"]["attempt"]), (str(n), n),
+                                 (cid, suffix))
+                self.assertEqual(rp["outputDir"], "target/experiments/%s%s/raw-run-01" % (cid, suffix))
 
     def test_the_chain_reads_only_the_r3_outputs(self):
         for prev, cid in zip(CHAIN, CHAIN[1:]):
-            r, p = load(cid + "-r3"), load(prev + "-r3")
+            r, p = load(cid + self.suffix()), load(prev + self.suffix())
             self.assertEqual(flag(r["command"], "--previous"), p["outputDir"], cid)
             self.assertEqual(flag(r["command"], "--previous-id"), p["id"], cid)
             self.assertEqual(r["resourceLimits"]["previousStage"], p["id"], cid)
-        self.assertIsNone(flag(load(R3[0])["command"], "--previous"))
-        self.assertEqual({flag(load(m)["command"], "--snapshot") for m in R3}, {"snapshot-2026-11-20"})
+        self.assertIsNone(flag(load(self.ids()[0])["command"], "--previous"))
+        self.assertEqual({flag(load(m)["command"], "--snapshot") for m in self.ids()}, {"snapshot-2026-11-20"})
 
     def test_records_are_new_one_per_stage_and_of_the_stage_kind(self):
-        older = {flag(load(c + s)["command"], "--record") for c in CHAIN for s in ("", "-r2")}
-        new = [flag(load(c + "-r3")["command"], "--record") for c in CHAIN]
-        self.assertEqual(new, [RECORD[c] for c in CHAIN])
+        older = {flag(load(c + s)["command"], "--record") for c in CHAIN for s in ("",) + tuple(self.PRIOR)}
+        new = [flag(load(c + self.suffix())["command"], "--record") for c in CHAIN]
+        self.assertEqual(new, [self.record()[c] for c in CHAIN])
         self.assertEqual(len(set(new)), 4)
         self.assertFalse(older & set(new))
         for c, rec in zip(CHAIN, new):
@@ -108,32 +139,37 @@ class AAttempt3ManifestsTest(unittest.TestCase):
             self.assertTrue(os.path.basename(rec).startswith("human-gate-%s-" % kind), rec)
 
     def test_bounds_and_the_vector_cap_share_are_unchanged(self):
-        self.assertEqual([load(m)["costBoundUsd"] for m in R3], [0.45, 0.45, 0.45, 0.25])
-        o, r = load(CHAIN[3])["command"], load(R3[3])["command"]
+        ids = self.ids()
+        self.assertEqual([load(m)["costBoundUsd"] for m in ids], [0.45, 0.45, 0.45, 0.25])
+        o, r = load(CHAIN[3])["command"], load(ids[3])["command"]
         for f in ("--vector-cap", "--loader-max-vectors"):
             self.assertEqual((flag(r, f), flag(o, f)), ("1000", "1000"), f)
-        self.assertEqual(load(R3[3])["resourceLimits"]["vectorCap"], 1000)
-        a3 = load(R3[2])
+        self.assertEqual(load(ids[3])["resourceLimits"]["vectorCap"], 1000)
+        for k in ("snapshotLabel", "capacityMode", "emrNodesMin", "emrNodesMax", "emrInstanceType", "experimentCostBoundUsd",
+                  "batchMaxMinutes", "erMaxPairs", "loaderMaxVectors", "vectorCapShare"):
+            self.assertEqual({load(m)["resourceLimits"][k] for m in ids}, {load(CHAIN[0])["resourceLimits"][k]}, k)
+        a3 = load(ids[2])
         self.assertIn(stage_run.SPARK_RUNTIME_PREFIX, a3["resourceLimits"]["sparkRuntime"])
         self.assertEqual(a3["resourceLimits"]["emrRelease"], load(CHAIN[2])["resourceLimits"]["emrRelease"])
+        self.assertEqual(a3["resourceLimits"]["sparkRuntime"], load(R3[2])["resourceLimits"]["sparkRuntime"])
 
     def test_stage_run_accepts_each_command(self):
         for cid in CHAIN:
-            a = stage_run.parse_args(load(cid + "-r3")["command"][1:])
-            self.assertEqual((a.stage, a.attempt, a.experiment), (STAGE[cid], 3, "a"), cid)
-            self.assertIsNone(a.spark_attempt)  # the Spark run's --attempt follows --attempt (3)
+            a = stage_run.parse_args(load(cid + self.suffix())["command"][1:])
+            self.assertEqual((a.stage, a.attempt, a.experiment), (STAGE[cid], self.N, "a"), cid)
+            self.assertIsNone(a.spark_attempt)  # the Spark run's --attempt follows --attempt (N)
 
     def test_added_between_stages_each_would_be_refused(self):
         """Why the four are committed (with P15-WO-24) BEFORE the A1-r3 run: --attempt is not a free
         retry flag, so any of them added after a stage of the attempt-3 chain refuses the next stage."""
         root = tempfile.mkdtemp(prefix="sc-exp-a-r3-")
         try:
-            for mid in os.listdir(helpers.EXPERIMENTS):
+            for mid in os.listdir(helpers.SCRIPTS_EXPERIMENTS):
                 src = path(mid)
                 if mid.startswith("p15-") and os.path.isfile(src):
                     os.makedirs(os.path.join(root, "experiments", mid))
                     shutil.copyfile(src, os.path.join(root, "experiments", mid, "manifest.json"))
-            for mid in R3:
+            for mid in self.ids():
                 p = stage_run.retry_rule_problems([("A", "experiments/%s/manifest.json" % mid)], "a", root)
                 self.assertTrue(p and "differs" in p[0], (mid, p))
             self.assertEqual(stage_run.retry_rule_problems([], "a", root), [])
@@ -178,20 +214,21 @@ class SparkRuntimeScriptCheckTest(unittest.TestCase):
         self.assertEqual(stage_run.spark_runtime_subset("not recorded"), {})
 
 
-class AAttempt3ChainTest(StageBase):
+class AAttempt3ChainTest(AttemptParams, StageBase):
     """The r3 manifests run through the fakes as one experiment when everything (P15-WO-24, these
     manifests, stage_run.py) is committed before A1-r3 (SC_FAKE_GIT_DIFF empty)."""
 
     def setUp(self):
         super().setUp()
         sb = self.sb
-        sb.record(RECORD[CHAIN[0]], "approval: bounded-pipeline-run\n")
-        sb.record(RECORD[CHAIN[2]], "approval: bounded-pipeline-run\n")
-        sb.record(RECORD[CHAIN[1]], batch_record("entity-resolution", ER_ARGS))
-        sb.record(RECORD[CHAIN[3]], batch_record("loader", LD_ARGS))
+        rec = self.record()
+        sb.record(rec[CHAIN[0]], "approval: bounded-pipeline-run\n")
+        sb.record(rec[CHAIN[2]], "approval: bounded-pipeline-run\n")
+        sb.record(rec[CHAIN[1]], batch_record("entity-resolution", ER_ARGS))
+        sb.record(rec[CHAIN[3]], batch_record("loader", LD_ARGS))
 
     def stage3(self, i, **extra):
-        mid = R3[i]
+        mid = self.ids()[i]
         r = self.sb.run("experiments/pipeline/stage_run.py", load(mid)["command"][1:], self.sb.stage_env(mid, **extra))
         return r, os.path.join(self.sb.root, "target", "experiments", mid, "raw-run-01")
 
@@ -200,19 +237,19 @@ class AAttempt3ChainTest(StageBase):
         for i in range(upto):
             r, d = self.stage3(i)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-            self.sb.run_record(R3[i])
+            self.sb.run_record(self.ids()[i])
             dirs.append(d)
         return dirs
 
     def test_the_attempt3_chain_is_one_experiment_and_compares_the_runtime(self):
         dirs = self.chain3(4)
         sp = helpers.load_json(os.path.join(dirs[2], "stage-result.json"))
-        self.assertEqual((sp["status"], sp["attempt"], sp["sparkAttempt"]), ("SUCCEEDED", 3, 3))
+        self.assertEqual((sp["status"], sp["attempt"], sp["sparkAttempt"]), ("SUCCEEDED", self.N, self.N))
         self.assertEqual(sp["sparkRuntimeChecksums"], {RUNTIME_KEY: "R" * 43 + "="})
         self.assertEqual(sp["stageInputChecksums"], self.spark_inputs)
         args = helpers.load_json(os.path.join(dirs[2], "stages", "spark", "spark-args.json"))["sparkArgs"]
-        self.assertEqual(args[args.index("--attempt") + 1], "3")
-        self.assertIn("/out/attempt-3/%s/" % S, args[args.index("--hadoop-run-dir") + 1])
+        self.assertEqual(args[args.index("--attempt") + 1], str(self.N))
+        self.assertIn("/out/attempt-%d/%s/" % (self.N, S), args[args.index("--hadoop-run-dir") + 1])
         ld = helpers.load_json(os.path.join(dirs[3], "stage-result.json"))
         n = len(self.hadoop_inputs) + len(self.spark_inputs)
         self.assertEqual(ld["inputChecksumCheck"], "equal (%d inputs)" % n)

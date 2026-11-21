@@ -121,6 +121,23 @@ class RedactTest(unittest.TestCase):
         ok, why = R.value_check(raw, json.dumps({"countAsString": "987654321098", "Account": "<ACCOUNT-ID>"}), True, {})
         self.assertTrue(ok, why)
 
+    def test_json_lines_with_a_number_and_text_at_one_path_pass_for_an_identical_copy(self):
+        """P15-WO-27: experiment-redact/1 reported "a numeric string differs at /args[7]" for a
+        byte-identical aws-calls.jsonl (line 1 holds "60" there, line 2 text)."""
+        sys.path.insert(0, os.path.dirname(SCRIPT))
+        import redact_raw as R
+        lines = [{"args": ["a", "b", "c", "d", "e", "f", "--max", "60"]},
+                 {"args": ["a", "b", "c", "d", "e", "f", "--key", "jars/x.jar"]}]
+        raw = "\n".join(json.dumps(x) for x in lines) + "\n"
+        ok, why = R.value_check(raw, raw, True, {})
+        self.assertTrue(ok, why)
+        changed = raw.replace('"60"', '"61"')
+        ok, why = R.value_check(raw, changed, True, {})
+        self.assertFalse(ok)
+        self.assertIn("/args[7] (document 1)", why)
+        ok, why = R.value_check(raw, raw + json.dumps(lines[0]) + "\n", True, {})
+        self.assertFalse(ok)
+
     def test_raw_directory_is_not_an_absolute_home_path_and_offline_runs_are_flagged(self):
         os.chmod(self.raw, 0o755)
         with open(os.path.join(self.raw, "run-context.json"), "w") as f:

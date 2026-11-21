@@ -282,13 +282,13 @@ class RepairR8Spec extends SparkSuite {
     val src = dir.resolve("src.jsonl")
     val line = """{"b": 1, "a": 2}"""
     Files.write(src, s"$line\r\n\r\n$line\n".getBytes(UTF_8))
-    val fs = org.apache.hadoop.fs.FileSystem.getLocal(sc.hadoopConfiguration)
-    val all = PassThrough.copyFile(fs, "task=X", src.toString, dir.resolve("all").toString, None)
+    val conf = sc.hadoopConfiguration
+    val all = PassThrough.copyFile(conf, "task=X", src.toString, dir.resolve("all").toString, None)
     assertEquals(Files.readAllBytes(dir.resolve("all")).toVector, Files.readAllBytes(src).toVector)
     assertEquals(all.keptSha256, all.sourceSha256)
     assertEquals((all.sourceLines, all.keptRecords, all.keptAll), (3L, 2L, true))
     val some = PassThrough.copyFile(
-      fs,
+      conf,
       "task=X",
       src.toString,
       dir.resolve("some").toString,

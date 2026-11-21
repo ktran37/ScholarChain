@@ -16,18 +16,23 @@ Policy enforced here, not only documented:
     outputs at once (an all-outputs read could print values that are not needed).
   * The approved scripts (scripts/run-bounded-pipeline.sh, scripts/run-batch-task.sh) are the
     only programs run with --execute; run_approved() refuses any other script.
+  * SendMessageBatch input goes to the CLI as --cli-input-json file://<private temp file> (mode 600,
+    in a mode-700 temp dir, removed after the call). Never file:///dev/stdin: the AWS CLI v2 on
+    macOS answered "Invalid JSON received" for it (Experiment C raw-run-01, P15-WO-27).
   * No credential or token is read, printed or stored here. The API bearer header file is passed
     to curl by path (--header @file); its content never enters this process.
 """
 
 import json
 import os
+import shutil
 import subprocess
+import tempfile
 import time
 
 from sc_experiment import ExperimentError, iso
 
-TOOLS_VERSION = "experiment-tools/1"
+TOOLS_VERSION = "experiment-tools/2"  # 2: SendMessageBatch input from a private temp file, not /dev/stdin
 AWS_TIMEOUT_SECONDS = 120
 READ_ALLOW = frozenset([
     ("sqs", "get-queue-attributes"), ("ecs", "describe-services"),
@@ -71,7 +76,7 @@ class Tools:
         self.journal.close()
 
     # ------------------------------------------------------------------ AWS CLI
-    def _run_aws(self, service, op, args, profile, kind, stdin_data=None, timeout=AWS_TIMEOUT_SECONDS):
+    def _run_aws(self, service, op, args, profile, kind, timeout=AWS_TIMEOUT_SECONDS):
         if not profile:
             raise ExperimentError("refused: every AWS call names its profile (%s %s)" % (service, op), 3)
         argv = [_aws_bin(), service, op] + list(args) + ["--region", self.region, "--output", "json",
@@ -80,7 +85,7 @@ class Tools:
         started = time.monotonic()
         at = iso()
         try:
-            p = subprocess.run(argv, input=stdin_data, capture_output=True, timeout=timeout, env=env)
+            p = subprocess.run(argv, stdin=subprocess.DEVNULL, capture_output=True, timeout=timeout, env=env)
             rc, out, err = p.returncode, p.stdout, p.stderr
         except subprocess.TimeoutExpired:
             rc, out, err = 124, b"", b"client timeout"
@@ -131,9 +136,17 @@ class Tools:
             raise ExperimentError("the submitter profile is required for SendMessageBatch", 2)
         if not 1 <= len(entries) <= 10:
             raise ExperimentError("SendMessageBatch takes 1..10 entries", 4)
-        payload = json.dumps({"QueueUrl": queue_url, "Entries": entries})
-        rc, out, err = self._run_aws("sqs", "send-message-batch", ["--cli-input-json", "file:///dev/stdin"],
-                                     profile, "write", stdin_data=payload.encode("utf-8"))
+        payload = json.dumps({"QueueUrl": queue_url, "Entries": entries}).encode("utf-8")
+        tmp_dir = tempfile.mkdtemp(prefix="sc-exp-sqs-")  # mode 700
+        try:
+            path = os.path.join(tmp_dir, "send-message-batch.json")
+            fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o600)
+            with os.fdopen(fd, "wb") as f:
+                f.write(payload)
+            rc, out, err = self._run_aws("sqs", "send-message-batch", ["--cli-input-json", "file://" + path],
+                                         profile, "write")
+        finally:
+            shutil.rmtree(tmp_dir, ignore_errors=True)
         parsed = None
         if rc == 0:
             try:

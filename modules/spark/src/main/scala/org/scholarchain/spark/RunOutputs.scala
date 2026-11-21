@@ -437,11 +437,12 @@ object RunOutputs {
       files: Vector[String],
       count: Option[Long]
   ): RunInput = {
-    val fs = new Path(dir).getFileSystem(spark.sparkContext.hadoopConfiguration)
+    val conf = spark.sparkContext.hadoopConfiguration
     val base = new Path(dir).toUri.getPath.stripSuffix("/") + "/"
+    // each file is read with the FileSystem of its own path (S3A binds a FileSystem to one bucket)
     val hashed = files.map { f =>
       val p = new Path(f)
-      (p.toUri.getPath.stripPrefix(base), ParquetExport.sha256(fs, p))
+      (p.toUri.getPath.stripPrefix(base), ParquetExport.sha256(p.getFileSystem(conf), p))
     }
     RunInput(
       name,

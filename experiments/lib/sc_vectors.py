@@ -14,6 +14,11 @@ counted instead:
                 larger; 0 when the stage was refused before its script ran;
   C             summary workerTotals.written; else messagesAcceptedBySqs (one vector per distinct key);
   F             summary observedWorkerTotals.written; else 3 (V1, V2, V3).
+  C without a summary (killed before its finally): --count, minus the entries of every journalled
+                send that the AWS CLI refused BEFORE making a request (exit 252 in sent.jsonl AND
+                the paired send-message-batch line of aws-calls.jsonl, same order, with exit 252
+                and "ParamValidation" in its stderr; ledger /2, P15-WO-27: C attempt 1 sent 0 of
+                300 that way). Every other send, and every entry not journalled, still counts.
 The cap applies to Phase 15's real vectors (the Phase 14 sample index was destroyed at teardown).
 """
 
@@ -23,7 +28,7 @@ import os
 
 from sc_experiment import ExperimentError
 
-LEDGER_VERSION = "experiment-vector-ledger/1"
+LEDGER_VERSION = "experiment-vector-ledger/2"  # 2: C sends refused by the CLI before any request
 PROJECT_CAP = 10000
 MIN_LOADER_CAP = 50  # LoadSettings.vectorBatchSize: --max-vectors must be at least one batch
 
@@ -62,6 +67,34 @@ def run_dirs(root):
             if os.path.isdir(d) and all(os.path.realpath(d) != os.path.realpath(x) for x in out):
                 out.append(d)
     return out
+
+
+def _jsonl(p):
+    try:
+        with open(p, "r", encoding="utf-8") as f:
+            return [json.loads(x) for x in f if x.strip()]
+    except (OSError, ValueError):
+        return None
+
+
+def never_sent(d):
+    """Entries of C's journalled sends that the AWS CLI refused before making any request: exit 252
+    (CLI parameter validation) in sent.jsonl and in the paired send-message-batch journal line
+    (the i-th send of aws-calls.jsonl), whose stderr names ParamValidation. 0 when the journals
+    are missing, unreadable or do not pair (more sent.jsonl lines than journalled sends)."""
+    rows = _jsonl(os.path.join(d, "sent.jsonl"))
+    calls = _jsonl(os.path.join(d, "aws-calls.jsonl"))
+    if not rows or calls is None:
+        return 0
+    sends = [c for c in calls if isinstance(c, dict) and c.get("operation") == "send-message-batch"]
+    if len(rows) > len(sends):
+        return 0
+    n = 0
+    for row, call in zip(rows, sends):
+        if (isinstance(row, dict) and row.get("exitCode") == 252 and call.get("exitCode") == 252
+                and "ParamValidation" in str(call.get("stderrHead") or "") and isinstance(row.get("entries"), list)):
+            n += len(row["entries"])
+    return n
 
 
 def counted(d):
@@ -112,6 +145,10 @@ def counted(d):
     prog = os.path.basename(str(argv[0])) if argv else ""
     if not summ and prog == "backlog.py":
         cnt = int(argv[argv.index("--count") + 1]) if "--count" in argv else PROJECT_CAP
+        refused = min(never_sent(d), cnt)
+        if refused:
+            return key, cnt - refused, ("upper bound: no summary.json; --count %d minus %d entries the AWS CLI refused "
+                                        "before any request (exit 252 ParamValidation)" % (cnt, refused))
         return key, cnt, "upper bound: no summary.json; --count"
     if not summ and prog == "failure.py":
         return key, 3, "upper bound: no summary.json; V1, V2, V3"

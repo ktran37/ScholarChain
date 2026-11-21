@@ -7,25 +7,50 @@ Responses come from SC_FAKE_AWS_DIR:
   <service>.<operation>.json       the answer to every call
   head/<key with / as __>.json     s3api head-object answers by key (absent: exit 254, Not Found)
   objects/<key with / as __>       s3api get-object bodies by key (absent: exit 254, NoSuchKey)
-send-message-batch answers Successful for every entry. Every call is appended to SC_FAKE_AWS_LOG
-as one JSON line (service, operation, argv, AWS_PROFILE, stdin size).
+send-message-batch answers Successful for every entry. Like the AWS CLI v2 on macOS (Experiment C
+raw-run-01, P15-WO-27) it refuses --cli-input-json file:///dev/stdin (exit 252, "Invalid JSON
+received"); it reads the input only from a regular, non-symlink file of mode 600 named by
+--cli-input-json file://<path>, and logs the path, its mode and its parent dir's mode. Every call is
+appended to SC_FAKE_AWS_LOG as one JSON line (service, operation, argv, AWS_PROFILE, stdin size).
 """
 import json
 import os
 import shutil
+import stat
 import sys
 
 argv = sys.argv[1:]
 service, op = argv[0], argv[1]
 d = os.environ["SC_FAKE_AWS_DIR"]
 stdin = b""
-if op == "send-message-batch":
+if op == "send-message-batch" and not sys.stdin.isatty():
     stdin = sys.stdin.buffer.read()
 prof = argv[argv.index("--profile") + 1] if "--profile" in argv else None
+input_doc = None
+input_info = {}
+input_error = None
+if op == "send-message-batch":
+    ref = argv[argv.index("--cli-input-json") + 1] if "--cli-input-json" in argv else ""
+    p = ref[len("file://"):] if ref.startswith("file://") else None
+    if p is None or p.startswith("/dev/") or p.startswith("/proc/"):
+        input_error = "not a file:// path to a regular file"
+    else:
+        try:
+            st = os.lstat(p)
+            input_info = {"inputPath": p, "inputMode": oct(stat.S_IMODE(st.st_mode)),
+                          "inputDirMode": oct(stat.S_IMODE(os.stat(os.path.dirname(p)).st_mode))}
+            if not stat.S_ISREG(st.st_mode) or stat.S_IMODE(st.st_mode) != 0o600:
+                input_error = "not a regular mode-600 file"
+            else:
+                with open(p, "rb") as fh:
+                    input_doc = json.loads(fh.read().decode())
+        except (OSError, ValueError) as e:
+            input_error = "unreadable: %s" % e
 with open(os.environ["SC_FAKE_AWS_LOG"], "a") as f:
-    f.write(json.dumps({"service": service, "operation": op, "argv": argv, "profile": prof,
-                        "envProfile": os.environ.get("AWS_PROFILE"), "envKeyPresent": "AWS_ACCESS_KEY_ID" in os.environ,
-                        "stdinBytes": len(stdin)}) + "\n")
+    f.write(json.dumps(dict({"service": service, "operation": op, "argv": argv, "profile": prof,
+                             "envProfile": os.environ.get("AWS_PROFILE"),
+                             "envKeyPresent": "AWS_ACCESS_KEY_ID" in os.environ,
+                             "stdinBytes": len(stdin), "inputError": input_error}, **input_info)) + "\n")
 
 
 def flag(name):
@@ -37,7 +62,11 @@ def keyname(k):
 
 
 if op == "send-message-batch":
-    doc = json.loads(stdin.decode())
+    if input_error is not None:
+        sys.stderr.write("\naws: [ERROR]: An error occurred (ParamValidation): Error parsing parameter "
+                         "'cli-input-json': Invalid JSON received.\n")
+        sys.exit(252)
+    doc = input_doc
     print(json.dumps({"Successful": [{"Id": e["Id"], "MessageId": "fake-%s" % e["Id"]} for e in doc["Entries"]],
                       "Failed": []}))
     sys.exit(0)

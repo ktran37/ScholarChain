@@ -216,6 +216,34 @@ class ToolPolicyTest(unittest.TestCase):
         with self.assertRaises(E.ExperimentError):
             self.tools.aws_send_jobs("q", [{"Id": str(i)} for i in range(11)], "submit")
 
+    def test_send_input_comes_from_a_private_temp_file_that_is_removed(self):
+        """P15-WO-27: Experiment C raw-run-01 sent 0 of 300 (exit 252, "Invalid JSON received" for
+        --cli-input-json file:///dev/stdin on the AWS CLI v2 on macOS). The fake refuses that form."""
+        entries = [{"Id": str(i), "MessageBody": "{\"n\": %d}" % i} for i in range(10)]
+        rc, res = self.tools.aws_send_jobs("https://sqs.example/q", entries, "submit")
+        self.assertEqual(rc, 0)
+        self.assertEqual((len(res["Successful"]), res["Failed"]), (10, []))
+        calls = self.sb.aws_calls()
+        self.assertEqual(len(calls), 1)  # one call per batch, never retried
+        c = calls[0]
+        ref = c["argv"][c["argv"].index("--cli-input-json") + 1]
+        self.assertTrue(ref.startswith("file:///") and "/dev/" not in ref, ref)
+        self.assertEqual((c["inputError"], c["inputMode"], c["inputDirMode"], c["stdinBytes"]), (None, "0o600", "0o700", 0))
+        self.assertFalse(os.path.exists(c["inputPath"]))
+        self.assertFalse(os.path.exists(os.path.dirname(c["inputPath"])))
+        self.tools.close()
+        with open(self.tools.store.path("aws-calls.jsonl")) as f:
+            j = json.loads(f.readline())
+        self.assertEqual((j["operation"], j["kind"], j["exitCode"], j["profile"]), ("send-message-batch", "write", 0, "submit"))
+
+    def test_the_fake_cli_refuses_dev_stdin_like_the_real_one(self):
+        import subprocess
+        p = subprocess.run([T._aws_bin(), "sqs", "send-message-batch", "--cli-input-json", "file:///dev/stdin",
+                            "--profile", "submit"], input=b'{"QueueUrl": "q", "Entries": [{"Id": "1"}]}',
+                           capture_output=True, env=dict(os.environ))
+        self.assertEqual(p.returncode, 252)
+        self.assertIn(b"Invalid JSON received", p.stderr)
+
 
 class ApiHeaderFileTest(unittest.TestCase):
     def setUp(self):

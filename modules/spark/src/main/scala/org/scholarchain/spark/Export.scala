@@ -5,6 +5,7 @@ import java.security.MessageDigest
 import scala.compiletime.{constValueTuple, summonAll}
 import scala.deriving.Mirror
 
+import org.apache.hadoop.conf.Configuration
 import org.apache.hadoop.fs.{FileSystem, Path}
 import org.apache.spark.rdd.RDD
 import org.apache.spark.sql.{Column, DataFrame, Encoders, SaveMode, SparkSession}
@@ -444,9 +445,15 @@ object PassThrough {
     new String(bytes, 0, end, java.nio.charset.StandardCharsets.UTF_8)
   }
 
-  /** Copies the kept lines of `source` to `target`, raw bytes, on the calling (executor) thread. */
+  /** Copies the kept lines of `source` to `target`, raw bytes, on the calling (executor) thread.
+    *
+    * Repair P15-WO-26: the source and the target each use the `FileSystem` of their OWN path
+    * (`path.getFileSystem(conf)`). The source is in the curated bucket and the target in the graph
+    * bucket; S3A binds one `FileSystem` instance to one bucket and rejects a path of another bucket
+    * ("Wrong FS"), which EMRFS tolerated.
+    */
   def copyFile(
-      fs: FileSystem,
+      conf: Configuration,
       partitionDir: String,
       source: String,
       target: String,
@@ -454,8 +461,9 @@ object PassThrough {
   ): PassThroughCopy = {
     val all = MessageDigest.getInstance("SHA-256")
     val kept = MessageDigest.getInstance("SHA-256")
-    val in = new java.io.BufferedInputStream(fs.open(new Path(source)), 1 << 16)
-    val out = fs.create(new Path(target), false)
+    val (src, dst) = (new Path(source), new Path(target))
+    val in = new java.io.BufferedInputStream(src.getFileSystem(conf).open(src), 1 << 16)
+    val out = dst.getFileSystem(conf).create(dst, false)
     var lines = 0L
     var records = 0L
     var keptAll = true
@@ -507,8 +515,7 @@ object PassThrough {
       .takeOrdered(
         ParquetExport.Job,
         sc.parallelize(jobs, math.max(1, jobs.size)).map { (dir, source, target, keep) =>
-          val c = conf.value
-          copyFile(new Path(target).getFileSystem(c), dir, source, target, keep)
+          copyFile(conf.value, dir, source, target, keep)
         },
         jobs.size,
         s"byte-level copy of the ${spec.name} source files (one row per source file)"

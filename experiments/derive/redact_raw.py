@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Offline: the committed, redacted form of ONE raw experiment output (owner:
-experiment-engineer; rule experiment-redact/1). README D15 requires the raw metrics in the
+experiment-engineer; rule experiment-redact/2). README D15 requires the raw metrics in the
 experiment package; the raw files hold identifiers that must not be committed (account IDs in
 ARNs and URLs, hostnames, IP addresses, access-key IDs, bearer tokens, e-mail addresses).
 
@@ -33,7 +33,7 @@ import os
 import re
 import sys
 
-RULE = "experiment-redact/1"
+RULE = "experiment-redact/2"  # 2: numeric-string check keyed per JSON-lines document (P15-WO-27)
 PATTERNS = [
     ("arn-account", re.compile(r"(arn:aws[a-z-]*:[a-z0-9-]*:[a-z0-9-]*:)(\d{12})(?=[:/])"), r"\1<ACCOUNT-ID>"),
     ("url-account", re.compile(r"(amazonaws\.com/)(\d{12})(?=/)"), r"\1<ACCOUNT-ID>"),
@@ -119,17 +119,21 @@ def value_check(raw, red, is_json, counts=None):
         if ra is not None:
             if rb is None:
                 return False, "redacted JSON does not parse"
+            if len(ra) != len(rb):
+                return False, "the number of JSON documents differs"
             la = [(p, v) for d in ra for p, v in _leaves(d) if not isinstance(v, str)]
             lb = [(p, v) for d in rb for p, v in _leaves(d) if not isinstance(v, str)]
             if la != lb:
                 return False, "a number, boolean or null differs"
-            sa = {p: v for d in ra for p, v in _leaves(d) if isinstance(v, str) and NUMBER_STR.match(v)}
-            sb = dict(p_v for d in rb for p_v in _leaves(d))
-            for p, v in sa.items():
+            # keyed by (document, path): in JSON lines the same path (for example /args[7]) holds a
+            # number in one line and text in another (experiment-redact/1 reported a byte-identical copy)
+            sa = {(i, p): v for i, d in enumerate(ra) for p, v in _leaves(d) if isinstance(v, str) and NUMBER_STR.match(v)}
+            sb = {(i, p): v for i, d in enumerate(rb) for p, v in _leaves(d)}
+            for (i, p), v in sa.items():
                 if p.rsplit("/", 1)[-1] in ACCOUNT_KEYS:
                     continue
-                if sb.get(p) != v:
-                    return False, "a numeric string differs at %s" % p
+                if sb.get((i, p)) != v:
+                    return False, "a numeric string differs at %s (document %d)" % (p, i + 1)
             return True, "json values equal"
     _, _, spans = redact_text(raw)
     stripped = raw
