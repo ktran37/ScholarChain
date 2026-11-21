@@ -1,0 +1,1 @@
+{"family":"entity-resolution","taskDefinition":"arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-entity-resolution:10","command":["entity-resolution","--snapshot","snapshot-2026-11-20","--run-id","run-ffb7ec3c87d530292ca763cd9bc0b418","--max-pairs","100","--max-seconds","1680"],"maxSeconds":1800}

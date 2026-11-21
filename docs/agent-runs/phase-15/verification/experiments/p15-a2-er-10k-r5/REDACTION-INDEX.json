@@ -1,0 +1,173 @@
+{
+  "files": {
+    "SHA256SUMS": {
+      "copied": true,
+      "rawSha256": "c1f490221ec67c211d15de73c856b6c2ea82eb152da1d71c877a494bb2a2c68e",
+      "redactedSha256": "c1f490221ec67c211d15de73c856b6c2ea82eb152da1d71c877a494bb2a2c68e",
+      "replacements": {},
+      "valueCheck": "text values equal",
+      "valueCheckPassed": true
+    },
+    "aws-calls.jsonl": {
+      "copied": true,
+      "rawSha256": "d048999c2c6f7bcb7452e47f36ca90bbfcbdb7a4ae7e5491ce63b696d2f8bea7",
+      "redactedSha256": "d048999c2c6f7bcb7452e47f36ca90bbfcbdb7a4ae7e5491ce63b696d2f8bea7",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "collected-summary.json": {
+      "copied": true,
+      "rawSha256": "36872776bb417f832e8a5db2bf9ec881ded99fe316f16aa5baabb442d30df345",
+      "redactedSha256": "36872776bb417f832e8a5db2bf9ec881ded99fe316f16aa5baabb442d30df345",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "counters.json": {
+      "copied": true,
+      "rawSha256": "8f0a65e9d1e47e020fd017a8d1c8782bfc833a8a119ca464f3e1c82fa802bb2d",
+      "redactedSha256": "8f0a65e9d1e47e020fd017a8d1c8782bfc833a8a119ca464f3e1c82fa802bb2d",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "er/batch-run-events.json": {
+      "copied": true,
+      "rawSha256": "b625324d271dd765b380efa4947834457b34e0f74d4dd1369247c9cb88ac6a9a",
+      "redactedSha256": "b625324d271dd765b380efa4947834457b34e0f74d4dd1369247c9cb88ac6a9a",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "previous-stage.json": {
+      "copied": true,
+      "rawSha256": "ea1704bf62623abb496439e24b95b1a03364256ac4bcbf96122944f25e8dbd6c",
+      "redactedSha256": "ea1704bf62623abb496439e24b95b1a03364256ac4bcbf96122944f25e8dbd6c",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "run-context.json": {
+      "copied": true,
+      "rawSha256": "a4238efa25b13572fa2c096c6e25a4b7a21e795d7951cf018cfe74a5c1148722",
+      "redactedSha256": "a4238efa25b13572fa2c096c6e25a4b7a21e795d7951cf018cfe74a5c1148722",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "runner/command.log": {
+      "copied": true,
+      "rawSha256": "7f943d9d780d17d69470b404a30d27f0d82017cdffdeaf648ed05f77d91aa578",
+      "redactedSha256": "7f943d9d780d17d69470b404a30d27f0d82017cdffdeaf648ed05f77d91aa578",
+      "replacements": {},
+      "valueCheck": "text values equal",
+      "valueCheckPassed": true
+    },
+    "runner/manifest.json": {
+      "copied": true,
+      "rawSha256": "9866863618c1aaafdd8acc40b418f063a60dd19d0a3631e9441b7b2218d36f00",
+      "redactedSha256": "9866863618c1aaafdd8acc40b418f063a60dd19d0a3631e9441b7b2218d36f00",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "runner/run-record.json": {
+      "copied": true,
+      "rawSha256": "2ca906a70bc5d8c78868cf7a6b4fd6fc8d23279f0d111c62ed59232d250b5948",
+      "redactedSha256": "2ca906a70bc5d8c78868cf7a6b4fd6fc8d23279f0d111c62ed59232d250b5948",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "stage-events.jsonl": {
+      "copied": true,
+      "rawSha256": "f5a1d961a8e017cd9f6c56fe470a520908a831c48381aa9b187e1a25bd45207b",
+      "redactedSha256": "f5a1d961a8e017cd9f6c56fe470a520908a831c48381aa9b187e1a25bd45207b",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "stage-result.json": {
+      "copied": true,
+      "rawSha256": "70af00e39e96094da3ae74ba39c8eea9525fcef6f2c498bc1a6c55d8f68e5e24",
+      "redactedSha256": "9c3d899c2709e74cab3730834884f261f492dacbc9cd5d7b0ef67417fb341bc0",
+      "replacements": {
+        "arn-account": 6
+      },
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "stages/er/command.log": {
+      "copied": true,
+      "rawSha256": "e0e872c8a58c24b754dac39da1cde39f646d3aa542447d2ae4241951e67394c1",
+      "redactedSha256": "cf3045507abdd18ade02ab676833eb8bdf82e1dfb63e7988f1abfe830cb602ac",
+      "replacements": {
+        "arn-account": 1
+      },
+      "valueCheck": "text values equal",
+      "valueCheckPassed": true
+    },
+    "stages/er/dry-run.log": {
+      "copied": true,
+      "rawSha256": "293801519283b2b814d10c328ddf23de320b622c0c29e41e6e835cf7e0fd1339",
+      "redactedSha256": "7e3cd17c390bcbaa9c03fbc40e1c4d724b54a59b0d4d28ffefe9598d851c508d",
+      "replacements": {
+        "arn-account": 1
+      },
+      "valueCheck": "text values equal",
+      "valueCheckPassed": true
+    },
+    "stages/er/er-manifest.head.json": {
+      "copied": true,
+      "rawSha256": "1600e5c6bf24c80ccf1991a4463a360c1b311c5d6f7d5a91b58dc57a06c2b666",
+      "redactedSha256": "1600e5c6bf24c80ccf1991a4463a360c1b311c5d6f7d5a91b58dc57a06c2b666",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "stages/er/input-checksum-check.json": {
+      "copied": true,
+      "rawSha256": "4d9c5abe974efa439ecd81e4cb458b6b85f86264c2daa9584290ffdb3c9b8a53",
+      "redactedSha256": "4d9c5abe974efa439ecd81e4cb458b6b85f86264c2daa9584290ffdb3c9b8a53",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "stages/er/report/batch-task.json": {
+      "copied": true,
+      "rawSha256": "9e3ff3544921faedcb135c0fc1cb057cae1daae1cf6ba91107e951f3041694f8",
+      "redactedSha256": "53deaef990d298ef456be7f35bfa4951630999ca6722001d3b1f18e5e9706be2",
+      "replacements": {
+        "arn-account": 3
+      },
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "stages/er/report/input.json": {
+      "copied": true,
+      "rawSha256": "e59563ec0696c0d25fab3da61505545f6e2478867f7af826578c021ed4c3dabf",
+      "redactedSha256": "ab0f836f17c89cfad783c37206dcf27f8d83167fbf97a7710429b735118d7e8b",
+      "replacements": {
+        "arn-account": 1
+      },
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "terraform-outputs-used.json": {
+      "copied": true,
+      "rawSha256": "a12eea6403574a42c9bbc9017718bbe7326448906ad6d4fd655f4fce937dab44",
+      "redactedSha256": "fc53f47ef930d2a4e09d8719dfdfbc92c57ad3da173bcd3021001b88eab2f1ed",
+      "replacements": {
+        "arn-account": 5
+      },
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    }
+  },
+  "knownAccountIdCount": 1,
+  "offlineTestRun": false,
+  "rawDirectory": "target/experiments/p15-a2-er-10k-r5/raw-run-01",
+  "rule": "experiment-redact/3",
+  "toolOverridesPresent": []
+}
