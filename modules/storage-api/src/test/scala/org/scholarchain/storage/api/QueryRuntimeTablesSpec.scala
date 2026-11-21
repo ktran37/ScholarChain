@@ -78,7 +78,7 @@ class QueryRuntimeTablesSpec extends FunSuite {
 
   test("runtime tables are defined, accepted by TableNames, and kept out of the config-v1 set") {
     assertEquals(Tables.queryRuntime.map(_.id), Vector("QueryJob", "IdempotencyKey"))
-    assertEquals(Tables.defined, Tables.all ++ Tables.queryRuntime)
+    assertEquals(Tables.defined, Tables.all ++ Tables.queryRuntime :+ Tables.EvidenceLookup)
     assertEquals(Tables.defined.map(_.id).distinct.size, Tables.defined.size)
     Tables.queryRuntime.foreach { t =>
       assert(!Tables.all.contains(t), t.id)

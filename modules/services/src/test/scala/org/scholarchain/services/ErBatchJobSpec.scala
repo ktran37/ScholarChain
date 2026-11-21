@@ -253,7 +253,7 @@ class ErBatchJobSpec extends FunSuite {
 
   /** Every port call the job makes, by port and operation (IAM facts). */
   final class World(
-      model: Option[LanguageModel],
+      val model: Option[LanguageModel],
       files: Vector[(String, String)] = exportFiles,
       manifest: Option[String] = None
   ) {
@@ -391,6 +391,21 @@ class ErBatchJobSpec extends FunSuite {
 
   private def c(s: ujson.Value, k: String): Double =
     s("counters").obj.get(k).map(_.num).getOrElse(fail(s"counter $k missing: $s"))
+
+  /** A refused run made no model call (P15-WO-05a item 3, review finding 4): the world's counting
+    * model was never called, and the summary counts no provider call.
+    */
+  private def assertNoModelCall(w: World, s: ujson.Value): Unit = {
+    w.model match {
+      case Some(m: AbstainingModel) => assertEquals(m.calls.get, 0, s"model calls: $s")
+      case other                    => fail(s"the world has no counting model: $other")
+    }
+    assertEquals(
+      s("counters").obj.get("adjudicationProviderCalls").map(_.num).getOrElse(0.0),
+      0.0,
+      s.toString
+    )
+  }
 
   // ---- tests ----------------------------------------------------------------------------------
 
@@ -573,6 +588,7 @@ class ErBatchJobSpec extends FunSuite {
       assertEquals(exit, BatchExit.REFUSED, s.toString)
       assert(s("detail").str.contains(expected), s.toString)
       assertEquals(w.outputKeys, Vector.empty)
+      assertNoModelCall(w, s)
     }
     // no export at all
     val empty = new World(Some(new AbstainingModel), files = Vector.empty, manifest = Some(""))
@@ -628,7 +644,132 @@ class ErBatchJobSpec extends FunSuite {
       BatchExit.REFUSED
     )
     assert(log.all.last.contains("export-manifest.json is missing"), log.all.last)
-    assert(EntityResolutionJob.MaxInputBytes == 64L * 1024L * 1024L)
+  }
+
+  // ---- P15-WO-05 item 3: the input limit ------------------------------------------------------
+
+  /** The bytes the job reads from the synthetic export: the manifest and the three files. */
+  private lazy val exportBytes: Long =
+    utf8(exportManifest(exportFiles)).length.toLong + exportFiles.map(f => utf8(f._2).length).sum
+
+  private def limited(heap: Long) = new EntityResolutionJob(
+    () => Right(openFirewall),
+    () => Clock,
+    maxHeapBytes = () => heap
+  )
+
+  test(
+    "P15-WO-05: the input limit is the max heap / HeapPerInputByte, lowered (never raised) by the argument"
+  ) {
+    import EntityResolutionJob.{HeapPerInputByte, MaxInputBytesCeiling, inputLimit}
+    assertEquals(EntityResolutionJob.Version, "services-er-job/4")
+    val taskHeap = 1536L * 1024L * 1024L // 75 % of the 2048 MiB task (docker/batch/Dockerfile)
+    assertEquals(inputLimit(taskHeap, None).bytes, taskHeap / HeapPerInputByte)
+    assertEquals(inputLimit(taskHeap, Some(1000L)).bytes, 1000L, "lowered")
+    assertEquals(
+      inputLimit(taskHeap, Some(MaxInputBytesCeiling)).bytes,
+      taskHeap / HeapPerInputByte,
+      "never raised"
+    )
+    assertEquals(inputLimit(0L, None).bytes, 0L, "an unknown heap refuses every input")
+    assertEquals(inputLimit(-1L, Some(5L)).bytes, 0L)
+    assertEquals(inputLimit(Long.MaxValue, None).bytes, MaxInputBytesCeiling)
+    assert(inputLimit(taskHeap, None).rule.startsWith("services-er-input-limit/1: max heap"))
+    // the ~50k-work export estimate of the P15-WO-01 review (130 MB + 190 MB) is over the 64 MiB
+    // per-object cap this replaces; whether the task can take it is the measured rule
+    assert(taskHeap / HeapPerInputByte > 64L * 1024L * 1024L, "above the old 64 MiB cap")
+  }
+
+  test(
+    "P15-WO-05: an export over the input limit is refused (exit 6) by HEAD, before any data file is read"
+  ) {
+    // the limit one byte short of the export: refused, and no data file was fetched
+    val w = new World(Some(new AbstainingModel))
+    val heap = (exportBytes - 1L) * EntityResolutionJob.HeapPerInputByte
+    val (exit, s, _) = run(w, () => Right(openFirewall), job = limited(heap))
+    assertEquals(exit, BatchExit.REFUSED, s.toString)
+    assert(s("detail").str.contains("more than the input limit of"), s.toString)
+    assert(s("detail").str.contains("services-er-input-limit/1"), s.toString)
+    assertEquals(w.outputKeys, Vector.empty, "nothing written")
+    val gets = w.calls.toArray.toVector.map(_.toString).filter(_.startsWith("s3:GetObject"))
+    assertEquals(gets.size, 1, s"only the manifest is fetched: $gets")
+    assert(gets.head.endsWith("export-manifest.json"), gets.toString)
+    assertEquals(c(s, "inputLimitBytes"), (exportBytes - 1L).toDouble)
+    assertEquals(c(s, "inputLimitMaxHeapBytes"), heap.toDouble)
+    assertNoModelCall(w, s)
+    // exactly the export: the run goes through, with the limit in its counters and provenance
+    val ok = new World(Some(new AbstainingModel))
+    val (e2, s2, _) =
+      run(
+        ok,
+        () => Right(openFirewall),
+        job = limited(exportBytes * EntityResolutionJob.HeapPerInputByte)
+      )
+    assertEquals(e2, BatchExit.OK, s2.toString)
+    assertEquals(c(s2, "inputBytesRead"), exportBytes.toDouble)
+    assertEquals(c(s2, "inputBytesSized"), exportBytes.toDouble)
+    assertEquals(c(s2, "inputLimitBytes"), exportBytes.toDouble)
+    assert(
+      s2("provenance")("inputLimitRule").str.startsWith("services-er-input-limit/1"),
+      s2.toString
+    )
+  }
+
+  test(
+    "P15-WO-05: --max-input-bytes lowers the limit; a heap the JVM does not report refuses the input"
+  ) {
+    val w1 = new World(Some(new AbstainingModel))
+    val (e1, s1, _) = run(
+      w1,
+      () => Right(openFirewall),
+      extra = Seq("--max-input-bytes", (exportBytes - 1L).toString),
+      job = limited(1L << 40)
+    )
+    assertEquals(e1, BatchExit.REFUSED, s1.toString)
+    assert(s1("detail").str.contains("lowered by --max-input-bytes"), s1.toString)
+    assertNoModelCall(w1, s1)
+    val w2 = new World(Some(new AbstainingModel))
+    val (e2, s2, _) = run(w2, () => Right(openFirewall), job = limited(0L))
+    assertEquals(e2, BatchExit.REFUSED, s2.toString)
+    assert(s2("detail").str.contains("input limit of 0 bytes"), s2.toString)
+    assertNoModelCall(w2, s2)
+    // out of range: a usage error before anything is built
+    val w = new World(Some(new AbstainingModel))
+    val (e3, _, _) =
+      run(
+        w,
+        () => Right(openFirewall),
+        extra = Seq("--max-input-bytes", "0"),
+        job = limited(1L << 40)
+      )
+    assertEquals(e3, BatchExit.USAGE)
+    assert(!w.built.get, "no port is built on a usage error")
+  }
+
+  test("P15-WO-05: an object that grew after its HEAD is refused at GET, nothing written") {
+    val w = new World(Some(new AbstainingModel))
+    // every HEAD reports length 0, so the sized total passes and the GET total must catch it
+    val grown: (ScholarChainConfig, BatchFamily, LogSink) => Either[String, BatchPorts] =
+      (cfg, f, _) =>
+        w.ports(cfg, f).map { p =>
+          val o = p.objects
+          p.copy(objects = new ObjectStore {
+            def putIfAbsent(k: ObjectKey, b: Array[Byte], m: ObjectMeta) = o.putIfAbsent(k, b, m)
+            def get(k: ObjectKey) = o.get(k)
+            def head(k: ObjectKey) = o.head(k).map(_.map(m => m.copy(length = 0L)))
+            def list(b: String, pre: String, n: Int, c: Option[String]) = o.list(b, pre, n, c)
+          })
+        }
+    val (exit, s, _) = run(
+      w,
+      () => Right(openFirewall),
+      gated = grown,
+      job = limited((exportBytes - 1L) * EntityResolutionJob.HeapPerInputByte)
+    )
+    assertEquals(exit, BatchExit.REFUSED, s.toString)
+    assert(s("detail").str.contains("more than the input limit of"), s.toString)
+    assertEquals(w.outputKeys, Vector.empty)
+    assertNoModelCall(w, s)
   }
 
   test("no language model (exit 4); an existing output key with other bytes is never overwritten") {
@@ -999,7 +1140,7 @@ class ErBatchJobSpec extends FunSuite {
       assertEquals(p("adjudicationCallTimeoutMs").str, "435000")
       assertEquals(p("adjudicationCallTimeoutRule").str, "services-er-call-timeout/1")
       assertEquals(p("ruleVersion").str, "services-er-adjudicator/4")
-      assertEquals(p("jobVersion").str, "services-er-job/3")
+      assertEquals(p("jobVersion").str, EntityResolutionJob.Version)
       assert(
         p("adjudicator").str.contains("callTimeoutMs=435000;services-er-call-timeout/1"),
         p.toString
@@ -1087,7 +1228,7 @@ class ErBatchJobSpec extends FunSuite {
     assertEquals(c(short, "adjudicationModelCallsStarted"), 0.0)
     assertEquals(c(short, "adjudicationCallsNotStarted"), 3.0)
     assertEquals(c(short, "llm.LLM_UNAVAILABLE"), 3.0)
-    assertEquals(short("provenance")("jobVersion").str, "services-er-job/3")
+    assertEquals(short("provenance")("jobVersion").str, EntityResolutionJob.Version)
     // exactly enough: the call starts
     val (exactCalls, exact) = runWithLeft(needMs)
     assertEquals(exactCalls, 3, "callTimeoutMs + ReserveMs left: the call starts")

@@ -1,0 +1,22 @@
+# P15-WO-07b (experiment-engineer): repairs from the experiment-package review
+
+Owner: experiment-engineer. Paths: `experiments/**`, `load-tests/**`. Offline, no AWS, network or model call, no Scala. Input: `docs/agent-runs/phase-15/reviews/P15-WO-07-16-code-reviewer.md` (findings 1, 2b part, 3-11, 12 part, 13 README parts, 14) and `reviews/P15-WO-13-14-code-reviewer.md` finding 1.
+
+## Do
+
+1. Finding 1: stage-to-stage run IDs come from this chain's own collected outputs (the ER `batch_run` summary; the Spark run's `_run-manifest.json` filtered by this chain's Hadoop and ER run IDs), never "the only run under the snapshot". Write the retry procedure into `experiments/README.md` (which stage restarts, which attempt or snapshot label, and how `modules/storage/.../RunOrder.scala` affects activation of a second run of one snapshot: read it and cite the lines). Test the second-run case.
+2. Finding 2b (your half): compare every staged input's SHA-256 checksum across the stages of one experiment and refuse on a difference. infra-engineer adds the field in P15-WO-16a: `run-summary.json` -> `inputs.checksumsSha256`, a map from S3 key to the base64 `ChecksumSHA256` value. Read that field; until it exists, the comparison reports "not recorded" and refuses for a live run.
+3. Finding 3: refuse in `Context()` when any test-only override variable is set, unless an explicit offline sentinel is also set (for example `SC_EXPERIMENT_OFFLINE_TEST=1` together with a fake region); `combine_stages.py` and `redact_raw.py` flag any run with overrides.
+4. Finding 4: a pre-flight cumulative vector check before every loader stage and before C and F: vectors already written by earlier loader, C and F runs (from collected counters and committed redacted copies) plus this run's cap must be <= 10,000, else refuse; B4's cap is derived from the remaining budget.
+5. Finding 5: (a) text-style relevance by source key / work identity, not by a name inside the serialised item (read how semantic items carry identity; cite the code); (b) record per question whether its target summary was loaded (from the capped-load withheld list, per P15-WO-15); (c) refuse, or label the run, when explain's `graphRunId` is not B's Spark run; (d) if the evidence bundle holds only pointers, fetch `GET /v1/evidence/{id}` per cited ID (reads, not counted as queries, bounded) so Phase 16 has the source text; settle by reading `modules/services` and `modules/rag` which it is, and cite the code.
+6. Finding 6: catch every exception after the approved script ran, set FAILED, always write stage-result and seal.
+7. Findings 7-11 and 14 as the review states (worst-case charge for postStatus 0 and 5xx; E wall-clock reserve or SIGTERM handler; IPv4 in non-address context fails the check, numeric strings checked, repo-relative `rawDirectory`; missing worker totals "not recorded"; service/operation read allowlist and `--profile` on argv; task-definition ARNs among the compared outputs).
+8. Finding 12 (your half): `experiments/README.md` states that experiment raw output is redacted only by `redact_raw.py` (infra makes `archive-evidence.sh` refuse it in P15-WO-16a).
+9. Finding 13 (README parts): commit after each record or redaction before the next stage; stop rule 13 h, plan 11.5 h, idle $2.30 (match `drafts/budget-plan.md`); the stop rule, not the per-run bounds, limits the day; demo item 17 mapped (or marked not shown live, with the reason), item 13 uses the API's semantic items as the query evidence, item 11's route stated, never `curl -v` while recording.
+10. P15-WO-13/14 re-review finding 1: `services-evidence-lookup/1` -> `/2` in `experiments/p15-d-query-load/manifest.json`, `load-tests/query_load.py` (both places) and `experiments/lib/sc_summarize.py`; list the `replaced` counter.
+
+Tests and mutants for every behaviour fix (fail-before by mutation); rerun `experiments/tests/run_tests.sh --mutants` and paste the real output. Re-validate all manifests.
+
+## Do not
+
+No edit outside your paths; no commit; never touch the test marker. storage-engineer (Scala) and infra-engineer (scripts/) work at the same time. If the Stop hook blocks you because another agent's Scala change is pending, run in the foreground `python3 -I /private/tmp/claude-501/-Users-ktran-Downloads-cs441-ScholarChain/f0ab18b3-b94c-4ac6-bfc7-f1f7e7f229c3/scratchpad/wait_gate.py 570` (read-only; repeat up to 8 times) and then stop. Structured report contract.

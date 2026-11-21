@@ -4,6 +4,7 @@ import java.nio.charset.StandardCharsets
 
 import munit.FunSuite
 
+import org.scholarchain.core.{Contracts, Hashing}
 import org.scholarchain.rag.Fixtures
 import org.scholarchain.rag.llm.*
 
@@ -125,8 +126,16 @@ class P13BRepair02DescriptorFallbackSpec extends FunSuite {
   }
 
   // the local audit bytes and run ID, captured from the code before this repair
-  private val LocalRunId = "run-f46c294e23b34189041871351084b410"
-  private val LocalAuditSha = "4baf708419f9150341a5b126ce608ff390c7159cc252efce9c33da440c94e65e"
+  // P15-WO-12: core's optional `dynamoDb.evidenceLookup` (P15-WO-11) serialises as `null`, which
+  // changes `configDigest` and so the run ID; the audit bytes change only by that run ID. The
+  // values before P15-WO-11 are frozen below and the test shows that, with the old run ID put
+  // back, the audit bytes are exactly the old ones.
+  private val LocalRunId = "run-5e9fd7ba9f921c7b4aaf8bd8b96797d4"
+  private val LocalAuditSha = "dec07da046e49b73ee3a1ddd4046d03b079ffd06d0ce507ba4611a4170275e36"
+  private val PreWo11RunId = "run-f46c294e23b34189041871351084b410"
+  private val PreWo11AuditSha = "4baf708419f9150341a5b126ce608ff390c7159cc252efce9c33da440c94e65e"
+  private val PreWo11AuditShaCurrentPrompts =
+    "756bfee93bfa45ad9678cb86027a478da83a710e717a6f0a22e226d01052a812"
 
   // P14-WO-02: the planner prompt is v2, so the audit's prompt ID and sha256 differ, and the
   // planner attempts' estimated input tokens (`TokenUsage.estimate` of the system prompt); with
@@ -134,7 +143,7 @@ class P13BRepair02DescriptorFallbackSpec extends FunSuite {
   // P14-WO-04: the same for the synthesis prompt v8 (v7's ID, sha256 and estimate put back, read
   // from the frozen v7 file).
   private val LocalAuditShaCurrentPrompts =
-    "756bfee93bfa45ad9678cb86027a478da83a710e717a6f0a22e226d01052a812"
+    "1d9ca885442aa5c68783305bbd2048050cbde358c38e83708bbaa63cb064e8e4"
   private val PlannerV1 =
     (
       "rag-planner-prompt-v1",
@@ -184,14 +193,27 @@ class P13BRepair02DescriptorFallbackSpec extends FunSuite {
   }
 
   test("local model and a client-less local wrapper: v1, byte for byte as before the repair") {
-    val local = RuntimeFixtures.sample().ask(Question).audit
+    val outcome = RuntimeFixtures.sample().ask(Question)
+    val local = outcome.audit
     assertEquals(local.schemaVersion, RagVersions.QueryAuditSchema)
     assertEquals(local.client, None)
     val json = QueryAudit.write(local)
     assert(!json.contains("\"client\""))
     assertEquals(local.queryRunId, LocalRunId)
-    assertEquals(sha(asCapturedPrompts(json)), LocalAuditSha)
-    assertEquals(sha(json), LocalAuditShaCurrentPrompts)
+    // P15-WO-12: the run ID and the answer hash (of the response JSON, which carries the run ID)
+    // are the only values derived from the run ID; with both put back to their pre-P15-WO-11
+    // values, the audit bytes are the frozen old ones
+    val responseJson = Contracts.write(outcome.response).fold(vs => fail(vs.toString), identity)
+    assertEquals(Hashing.textHash(responseJson), local.answerHash)
+    val preWo11AnswerHash = Hashing.textHash(responseJson.replace(LocalRunId, PreWo11RunId))
+    def preWo11(s: String): String =
+      s.replace(LocalRunId, PreWo11RunId).replace(local.answerHash, preWo11AnswerHash)
+    assertEquals(sha(preWo11(json)), PreWo11AuditShaCurrentPrompts)
+    assertEquals(sha(preWo11(asCapturedPrompts(json))), PreWo11AuditSha)
+    assertEquals(
+      (sha(asCapturedPrompts(json)), sha(json)),
+      (LocalAuditSha, LocalAuditShaCurrentPrompts)
+    )
     val wrapped = RuntimeFixtures.sample().ask(Question, new Dropping(new LocalLanguageModel)).audit
     assertEquals(wrapped.client, None)
     assertEquals(wrapped.queryRunId, LocalRunId)

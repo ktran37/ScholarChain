@@ -22,7 +22,7 @@ infra/terraform/
     network/                   VPC (2 AZs), subnets, route tables, S3 and DynamoDB gateway endpoints, flow logs, security groups
     identity/                  Secrets Manager entries (metadata only), deployment role (non-Terraform steps only)
     data-lake/                 seven S3 buckets with policies, encryption, versioning, lifecycle, access logs; optional CloudTrail trail
-    dynamodb/                  18 on-demand tables
+    dynamodb/                  19 on-demand tables (P15-WO-10 added EvidenceLookup)
     neptune/                   cluster, writer instance, subnet and parameter groups, bulk-loader role, audit log group
     vectors/                   S3 Vectors bucket and five indexes
     runtime/                   ECR, ECS cluster, API service, one-off task definitions, task roles, internal ALB, CloudFront VPC origin, autoscaling
@@ -50,7 +50,7 @@ Plans (P12-R2-06):
 | Terraform | Comes from |
 |---|---|
 | bucket roles and prefixes (`data-lake`, IAM prefixes everywhere) | `modules/storage-api/.../schema/S3Layout.scala` (`DataPrefix`, the key layout comment) |
-| 18 tables, key names, TTL attribute (`dynamodb`) | `modules/storage-api/.../schema/Tables.scala` (`control`, `loaderTables`, `queryRuntime`; `ExpiresAt`, `RunKey`); `QueryJobs.scala` (`jobId`), `IdempotencyKeys.scala` (`scopedKey`) |
+| 19 tables, key names, TTL attribute (`dynamodb`) | `modules/storage-api/.../schema/Tables.scala` (`control`, `loaderTables`, `queryRuntime`; `ExpiresAt`, `RunKey`); `QueryJobs.scala` (`jobId`), `IdempotencyKeys.scala` (`scopedKey`); `EvidenceLookup` (`lookupKey`, TTL `expiresAt`, config key `evidenceLookup`) from `docs/agent-runs/phase-15/work-orders/P15-WO-EV-shared-evidence-lookup.md` until its storage-api schema lands (P15-WO-04a item 6) |
 | `dynamoDb.<field>` names | `modules/core/.../config/ConfigSchema.scala` (`dynamoDbTable(...)`) |
 | five index names, non-filterable keys (`vectors`) | README "S3 Vectors design"; `VectorIndexes.scala` (`ids`, `common`) |
 | task environment names | `ConfigSchema.envName` (`ConfigSchema.scala:93`, reimplemented in `envs/course/main.tf`, `config_env`; tested offline) and `ConfigSchema.fields` |
@@ -194,6 +194,178 @@ a rollback plan that contains only the eight changes of
 | CloudTrail trail (off by default) | $0 | $0 |
 | **Net** | **about +$0.0075 (no worker, no batch task)** | **about +$0.18** |
 
+## EMR in Phase 15 (P15-WO-06)
+
+**Capacity modes from one stack.** The execution input field `capacityMode` (validated by the
+state machine's Validate state against `capacity_modes`) selects one of two cluster shapes, both
+fixed in Terraform; no input value can change a bound. Course values (`emr_core_nodes = 1`,
+`emr_spot_task_max_nodes = 1`, m6g.xlarge, decision C12: at most 3 nodes, primary and core
+on-demand, Spot only for task nodes):
+
+| `capacityMode` | State | Fleets | Scaling | Node bound (`emr_bounds`) | Experiment |
+|---|---|---|---|---|---|
+| `fixed` | `CreateClusterFixed` | primary 1 + core 1, on-demand | none | `fixed_max_nodes` 2 | A (minimum capacity) |
+| `managed` | `CreateClusterManaged` | the same plus a Spot-only task fleet at target 0 | managed scaling, InstanceFleetUnits min 1, max 2, core max 1, on-demand max 1 | `managed_max_nodes` 3 | B (managed scaling) |
+
+With `emr_spot_task_max_nodes = 0` only `fixed` is accepted (`managed_max_nodes` 0). The cluster
+carries the tag `CapacityMode`, and the execution output names it. `run-bounded-pipeline.sh
+--capacity` requires `--max-instances` equal to the mode's bound and the record line `capacity:`.
+Changing `emr_spot_task_max_nodes` from 0 to 1 adds no idle cost (no cluster exists between runs).
+
+**Spot timeouts (can B lose its cluster?).** `SpotSpecification.TimeoutAction = TERMINATE_CLUSTER`
+applies "only during initial provisioning, when the cluster is first created"
+(https://docs.aws.amazon.com/emr/latest/APIReference/API_SpotProvisioningSpecification.html). The
+task fleet starts at target 0, so nothing is provisioned then and the action cannot fire; a managed
+scaling resize is not initial provisioning. Resizes are bounded by
+`ResizeSpecifications.SpotResizeSpecification.TimeoutDurationMinutes = 10`: "If Spot Instances are
+not provisioned within this time, the resize workflow will stop provisioning of Spot instances",
+for resizes by managed scaling, by a user, or after a Spot reclamation
+(https://docs.aws.amazon.com/emr/latest/APIReference/API_SpotResizingSpecification.html). So B
+cannot lose its cluster to the Spot timeout; with no Spot capacity it runs on its core node, which
+Experiment B must then report (requested but not provisioned). Open risk (unverified live):
+API_InstanceFleetConfig says at least one of `TargetSpotCapacity` and `TargetOnDemandCapacity`
+"should be greater than 0" (https://docs.aws.amazon.com/emr/latest/APIReference/API_InstanceFleetConfig.html).
+If RunJobFlow refuses a target-0 task fleet, `CreateClusterManaged` fails before any cluster exists
+(no cost) and the execution fails; Experiment A is not affected. The alternatives are human
+decisions: a task target of 1 at creation (brings the initial-provisioning timeout back, so
+TERMINATE_CLUSTER could end B before it starts) or `SWITCH_TO_ON_DEMAND` (an on-demand task node,
+against decision C12).
+
+**Capacity evidence for B.** Managed scaling decisions are visible in the CloudWatch EMR metrics
+`TotalUnitsRequested`, `TotalNodesRequested`, `TaskNodesRequested`, `TotalUnitsRunning` and
+`TotalNodesRunning` (https://docs.aws.amazon.com/emr/latest/ManagementGuide/UsingEMR_ViewingMetrics.html),
+read by the experiment collector with the read-only role. Whether managed scaling adds the task node
+during a step of this length is not known in advance; a run without scale-out is a result to report.
+
+**Step timeouts.** Hadoop 900 s and Spark 840 s are unchanged. They are fixed in Terraform, and the
+execution worst case is exactly the 3600 s cap of `run-bounded-pipeline.sh` (HARD_MAX_MINUTES 60):
+840 provisioning + 900 + 60 kill + 840 + 120 kill + 2 x 120 margins + 600 termination. No measured
+evidence exists for about 50k works (the only runs so far are the local sample runs), so whether
+900 s is enough for B is unknown. Raising them needs a Terraform change, a higher script cap and a
+cost approval. Recommendation: Experiment A records the real step durations (`execution.json`,
+the step's `Status.Timeline`); the human decides the B timeouts from those numbers before B.
+
+**Client heap of the Hadoop step.** The step runs `PipelineDriver` and the Phase 4 JSON-lines
+export in the step's client JVM on the primary node, and the export holds four streams in memory
+(P15-WO-01 risk 1 and review finding 2: about 670 MB of files at 50k works, estimated, 1.5-2.5 GB
+peak heap). The step argv sets `HADOOP_CLIENT_OPTS=-Xmx<emr_hadoop_client_heap_mb>m
+-XX:+PrintCommandLineFlags` with `env` inside the server-side `timeout`, for that one command.
+`HADOOP_CLIENT_OPTS` is Hadoop's documented variable for the JVM options of end-user (client)
+commands such as `hadoop jar` (Apache Hadoop "Unix Shell Guide",
+https://hadoop.apache.org/docs/stable/hadoop-project-dist/hadoop-common/UnixShellGuide.html; not
+re-read in this session). The documented EMR way to set Hadoop environment variables cluster-wide is
+the `hadoop-env` classification with an `export` sub-classification
+(https://docs.aws.amazon.com/emr/latest/ReleaseGuide/emr-3x-customizeappconfig.html); it is not used
+because it would apply to every Hadoop command and daemon on the cluster. Default 3072 MiB:
+m6g.xlarge has 16 GiB (https://docs.aws.amazon.com/ec2/latest/instancetypes/gp.html); the primary
+node's Hadoop daemons have at most 8969 MiB of heap (ResourceManager 2401, proxy server 2401, job
+history server 2401, NameNode 1766; https://docs.aws.amazon.com/emr/latest/ReleaseGuide/emr-hadoop-daemons.html),
+which leaves about 7 GiB for the OS, the Spark history server and the client; 3072 is the upper end
+of what fits with margin and above the 2.5 GB peak estimate. The bound is 512..4096 (variable
+validation), so it can never take the primary node's memory. Unverified live: whether EMR's launch
+scripts keep this value (a later `-Xmx`, for example from `HADOOP_HEAPSIZE_MAX`, would win); the
+first line of the step's stdout (`-XX:MaxHeapSize=...`) records the heap the JVM really got, so
+Experiment A shows it. A and B use the same value: it is fixed in Terraform, so a different value
+for B needs a Terraform change (one in-place update of the pipeline state machine) and a human apply.
+hadoop-engineer is bounding the export's memory separately (P15-WO-01a).
+
+**JSON-lines export: location and IAM.** Both engines pass `--export-jsonl-root
+s3://<curated bucket>/curated/hadoop`; the driver writes `curated/hadoop/<S>/<R>/phase4-jsonl/`,
+keyed by (snapshot, run ID) only (P15-WO-01 review finding 7: two output roots with the same
+`--attempt` and snapshot would collide; the driver refuses a non-empty target, so that is refused,
+not overwritten). `run-bounded-pipeline.sh` puts `--attempt` into both the output root and the
+driver argument, and (P15-WO-06a) refuses an attempt that an earlier Hadoop run of the same
+snapshot claimed in this repository's evidence, because the output root expires after 14 days
+while the export folder does not (`scripts/README.md`, "Used attempts"). The EMR role (`modules/workflow`, `emr_rw`) already allows `s3:GetObject`,
+`s3:PutObject`, `s3:AbortMultipartUpload` and `s3:ListMultipartUploadParts` on
+`curated/hadoop/*`, and `s3:ListBucket` on the curated bucket for prefixes `curated/hadoop/*`; the
+bucket uses SSE-S3 (no KMS grant needed). No DeleteObject matches `*.jsonl` or
+`export-manifest.json`, so a failed export leaves its partial objects; recovery is a new
+`--attempt` (a new run ID and folder) or a human cleanup (P15-WO-01 review finding 1). Widening
+DeleteObject is a human security decision and is not made here.
+
+**First-run check: EMRFS probes under `curated/hadoop/` (P15-WO-01 review finding 5; unverified).**
+S3 answers a HEAD of a missing key with 404 only when the caller "has the s3:ListBucket permission
+on the bucket", otherwise with 403 (https://docs.aws.amazon.com/AmazonS3/latest/API/API_HeadObject.html).
+The role's ListBucket carries an `s3:prefix` condition, and a HEAD request has no prefix, so whether
+S3 counts it is not documented. EMRFS checks for a file or a parent "directory" by HEAD (and LIST)
+before it creates one; if such a HEAD of a missing key under `curated/hadoop/` (or of the key
+`curated/hadoop` itself, which `curated/hadoop/*` does not match) returns 403, EMRFS may report
+AccessDenied instead of "not found" and the export fails. The same design covers the
+`bounded-run/` and `graph/spark/` outputs, which have not run live yet either. Check in the first
+real run (Experiment A): the Hadoop step's stderr and `stdout.gz` must show no `AccessDenied` or
+`403` for the curated bucket, and `export-manifest.json` must exist. If it fails that way, the
+options (each an IAM change for the human's security review, not made here) are: allow
+`s3:ListBucket` on the curated bucket without the prefix condition, or add the parent keys
+(`curated/hadoop`, `curated/hadoop/<S>`, ...) to the GetObject resources.
+
+## Phase 15 price inputs (us-east-1)
+
+Per-hour or per-unit public prices of what Phase 15 adds on top of the idle stack, for the budget
+plan. "record" = read on 2026-11-16 into `docs/agent-runs/phase-12/verification/public-pricing-2026-11-16.md`
+(its status column applies: "example" = from a worked example on the AWS page, "consistent" = from
+third-party guides that agree). "UNVERIFIED" = not read from a public page in Phase 12 or in this
+work order (no tool here reaches the pricing pages; retrieval date: none). Derived figures are
+computed from the rates in the same row.
+
+| Resource | Price | Status | Source |
+|---|---|---|---|
+| EMR m6g.xlarge, EC2 on-demand (per node) | about $0.154/hour | UNVERIFIED | https://aws.amazon.com/ec2/pricing/on-demand/ |
+| EMR uplift, m6g.xlarge (per node) | about $0.0385/hour | UNVERIFIED | https://aws.amazon.com/emr/pricing/ |
+| Spot m6g.xlarge (task node, B only) | market price, below on-demand | UNVERIFIED | https://aws.amazon.com/ec2/spot/pricing/ |
+| EMR fixed mode (A): 2 nodes | about $0.385/hour plus EBS | UNVERIFIED (derived from the two rows above) | as above |
+| EMR managed mode (B): up to 3 nodes | about $0.385/hour plus the Spot node's EC2 and EMR uplift while it runs, plus EBS | UNVERIFIED (derived) | as above |
+| Loader batch task (0.5 vCPU, 2 GB, ARM) | $0.0233/hour ($0.03238/vCPU-hour, $0.00356/GB-hour) plus its public IPv4 $0.005/hour | record ("consistent"; IPv4: AWS page) | https://aws.amazon.com/fargate/pricing/ ; https://aws.amazon.com/vpc/pricing/ |
+| Entity-resolution batch task (1 vCPU, 8 GB, ARM; P15-WO-09, human decision 2026-11-20 "bigger ER task") | $0.0609/hour (1 x $0.03238/vCPU-hour + 8 x $0.00356/GB-hour) plus its public IPv4 $0.005/hour, so $0.0659/hour; on demand only, $0 idle | rates re-verified 2026-11-20 (`docs/agent-runs/phase-15/verification/public-pricing-2026-11-20.md`); the sum is derived | https://aws.amazon.com/fargate/pricing/ ; https://aws.amazon.com/vpc/pricing/ |
+| Embedding-worker task (0.25 vCPU, 1 GB, ARM) | $0.0167/hour including its public IPv4 | record (derived, as the API task in "Cost effect of P12-WO-02b") | as above |
+| Neptune I/O (bulk load) | $0.20 per million I/O requests | record ("example") | https://aws.amazon.com/neptune/pricing/ |
+| DynamoDB on-demand | $0.625 per million write request units, $0.125 per million read request units | verified 2026-11-20 (`docs/agent-runs/phase-15/verification/public-pricing-2026-11-20.md`) | https://aws.amazon.com/dynamodb/pricing/on-demand/ |
+| S3 Vectors | PUT $0.20/GB (128 KB minimum per PUT); queries $2.50 per million plus data processed; storage $0.06/GB-month | record ("example") | https://aws.amazon.com/s3/pricing/ |
+| Step Functions Standard | $0.000025 per state transition, 4,000 free per month | record ("example") | https://aws.amazon.com/step-functions/pricing/ |
+| SQS standard queue | about $0.40 per million requests after 1 million free per month | UNVERIFIED | https://aws.amazon.com/sqs/pricing/ |
+| CloudWatch | custom or detailed metrics about $0.30 per metric-month; Logs ingestion about $0.50/GB; GetMetricData about $0.01 per 1,000 metrics requested | UNVERIFIED | https://aws.amazon.com/cloudwatch/pricing/ |
+
+Not in this table: Anthropic and Voyage calls (not AWS; not seen by AWS Budgets), data transfer,
+and S3 request charges (small at this scale; UNVERIFIED). The idle-stack floor ($0.14/hour, Neptune
+an unverified upper estimate) is in the Phase 15 prompt, amendment 7.
+
+## Shared evidence lookup (P15-WO-10)
+
+Human decision 2026-11-20 ("Shared lookup table"), design and binding names in
+`docs/agent-runs/phase-15/work-orders/P15-WO-EV-shared-evidence-lookup.md`: `GET /v1/evidence/{id}`
+read only the answering task's in-memory index, so with more than one API task it could miss.
+
+- Table `EvidenceLookup` (`modules/dynamodb`): physical name `<prefix>-evidence-lookup`, partition
+  key `lookupKey` (string; a hash of caller principal and evidence ID, computed in `modules/core`),
+  no sort key, TTL on `expiresAt`, on-demand, the AWS-owned key (O6), PITR off (a disposable TTL
+  table, decision 8's rule), deletion protection off in cleanup mode like every table.
+- Config: `dynamoDb.evidenceLookup` = the physical name, through `config_table_names` into the
+  common task environment (`SCHOLARCHAIN_DYNAMO_DB_EVIDENCE_LOOKUP`), the same path as
+  `dynamoDb.evidenceBundle`. Until P15-WO-11 adds the field to the core schema the resolver ignores
+  the variable (environment overlays are read per known field), so this change can be applied first.
+- IAM (a security change for human review): the API task role (`<prefix>-runtime-task`) gets one
+  statement, Sid `EvidenceLookup`, `dynamodb:GetItem` and `dynamodb:PutItem` on the table ARN only;
+  the table is taken out of that role's general `ReadDynamoDb` statement, so the role has no
+  `BatchGetItem`, `Query` or `DescribeTable` on it. The loader, embedding and entity-resolution task
+  roles and the embedding-worker role do not name it. The hand-made read-only role keeps its
+  existing account-wide read and gets nothing new.
+- Plan effect against a live stack (by reading the configuration and the rollback fixture, which
+  shows what an environment change of every task does; not planned against AWS): 1 create
+  (`module.dynamodb.aws_dynamodb_table.this["EvidenceLookup"]`), 1 in-place update
+  (`module.runtime.aws_iam_role_policy.task["runtime"]`), and, because the common environment gains
+  one variable, the same eight entries as an `image_tag` change: the five task definitions
+  replaced (delete,create: a new revision registered, the old one deregistered), the API and worker
+  services and the batch-task state machine updated in place. No stateful resource is deleted or
+  replaced. The offline mock plan of a fresh root counts 241 creates (was 240) and 19
+  `aws_dynamodb_table` (was 18).
+- Teardown: `cleanup.sh` destroys the table with the rest; its destroy count is one higher than for
+  the same stack without it, so the human's cleanup record `destroy-count` must match the preview.
+- Cost (verified 2026-11-20): $0 idle (on-demand, no capacity). One lookup item is well under 1 KB:
+  a `PutItem` is 1 write request unit ($0.625 per million) and a strongly consistent `GetItem` 1 read
+  request unit ($0.125 per million); one write and one read per answered query is about $0.00000075,
+  under $0.001 per 1,000 queries. Storage at TTL-bounded size is negligible (storage price not in the
+  2026-11-20 record).
+
 ## Remote state design (not built; O8)
 
 State is local (`envs/course/terraform.tfstate`, gitignored) because the course environment lives
@@ -271,6 +443,52 @@ given explicitly in `course.tfvars`. If the same SCP applies to the apply identi
 fails; the human must lift it (the Paid Plan, item 31) before applying, and a plan with refresh
 after the first apply needs those describe permissions too.
 
+Cause, found in Phase 14 (`docs/agent-runs/phase-14/run-status.md`, "Cause and fix of the
+denials"): the denials came from the organization SCP `AdvancedModeRegionRestrictionSecurityControlPolicy`
+(attached to the organization Root), statement `UsEast1Partitional`, which denied every action
+except a list of global services in us-east-1, because the project's home Region is us-east-2 while
+this configuration deploys to us-east-1 (Phase 12 decision 1). The Paid Plan alone did not lift it
+(the first diagnosis, the project spend limit, was wrong). The human removed only that statement in
+the AWS Organizations console on 2026-11-18 (a security change outside Terraform; it applies to every
+account in the organization); `UsWest2Partitional` and `RegionFloor` (deny every Region except
+us-east-1, us-east-2, us-west-2) stay. If the statement comes back (a new account, a reset of the
+policy), the bootstrap apply is denied again before anything is created.
+
+The read-only role also needs `ScholarChainPlanReadS3Vectors` (see "Read-only role") for every
+refreshing plan once the vector bucket exists: the AWS-managed `ReadOnlyAccess` lacks
+`s3vectors:ListTagsForResource`. A plan of an empty state (the first bootstrap and full plans) does
+not need it.
+
+### Long applies: a self-renewing CLI profile, and the persistent-terminal pitfall
+
+The full apply waits for the Neptune writer and the CloudFront VPC origin and took longer than one
+exported session (Phase 14: `ExpiredToken` after about 7 minutes, two resources left tainted). For
+`deploy.sh --execute`, `rollback.sh --execute` and `cleanup.sh --execute`, use an AWS CLI profile
+whose credentials renew themselves, for example in the human's own `~/.aws/config` (no repository
+file; the profile name `scholarchain-tf` is the Phase 14 one, `scholarchain` the human's login
+profile):
+
+```ini
+[profile scholarchain-tf]
+region = us-east-1
+credential_process = aws configure export-credentials --profile scholarchain --format process
+```
+
+`credential_process` runs the command each time the SDK needs credentials, so Terraform gets fresh
+ones from the underlying login during the apply
+(https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sourcing-external.html). Then run
+`AWS_PROFILE=scholarchain-tf scripts/deploy.sh ... --execute`.
+
+Pitfall (Phase 14, the first rerun of the full deploy): a terminal that still holds the read-only
+role's exported keys (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`, from the
+`eval "$(aws configure export-credentials ...)"` used for `plan.sh`) overrides `AWS_PROFILE`:
+environment credentials come before the profile in the credential chain
+(https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-envvars.html), so Terraform would run
+as `ScholarChainReadOnly`. `deploy.sh`, `rollback.sh` and `cleanup.sh` refuse that identity before
+any change (P12-R3-09), but the clean fix is a fresh terminal for the apply, or
+`unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN` before it. Keep the plan terminal
+(read-only keys) and the apply terminal (`AWS_PROFILE=scholarchain-tf`) apart.
+
 Offline checks that need no credentials: `scripts/test/run-all.sh` (all script tests, including
 `test-terraform-offline.sh`, a mock-provider plan of the root and of five modules: runtime,
 embedding-worker, batch-runner, identity, observability).
@@ -293,8 +511,20 @@ PROPOSED 0-task override is withdrawn; the human answered P12-R1-04 with item 29
    policies (`-target`; Terraform reserves `-target` for exceptional cases, and creating the image
    store before the image is one). Human record; `deploy.sh --plan-file <bootstrap plan> ... --execute`
    (deploy.sh recognises a bootstrap plan: no image, no revision check, no smoke test).
-2. Human puts the three secret values in place outside Terraform (item 31; from local files, for
-   example `aws secretsmanager put-secret-value --secret-id <arn> --secret-string file://<local file>`).
+2. (Corrected after Phase 14.) The three Secrets Manager entries
+   `scholarchain-course/{api-token,anthropic,voyage}` are created only by the FULL apply (step 3;
+   `modules/identity`, the bootstrap targets ECR only), so their values cannot be put in place
+   before the full plan. During the full apply, from a SECOND terminal with the human's own
+   credentials, the human puts the three values in place from local files as soon as the entries
+   exist (`aws secretsmanager put-secret-value --secret-id <arn> --secret-string file://<local file>`,
+   item 31; the ARNs are printed by `aws secretsmanager list-secrets` or, after the apply, by the
+   `secret_arns` output). The entries have no dependencies and are created at the start of the
+   apply, while the API service waits for the Neptune cluster endpoint and is created minutes later.
+   The services read the Anthropic and Voyage keys once at startup and exit with code 2 when
+   either is missing; a missing API token keeps `/readyz` and every `/v1` route at 503 until about
+   15 s after it appears (Phase 14 run-status, "Full deploy, value order"). If the API task started
+   before the keys were in place, the ECS service replaces it; a smoke failure in `deploy.sh` then
+   means "put the values in place and run the smoke test again", not a rollback.
 3. `plan.sh --env course` (everything); human record; `deploy.sh ... --push-image [--deployer-profile <profile>] --execute`
    builds and pushes `<services repo>:<git sha>` and `<batch repo>:<git sha>` (P13B-B7) BEFORE the
    apply, checks read-only that both images exist, applies, verifies the revision and runs
@@ -345,14 +575,28 @@ PROPOSED 0-task override is withdrawn; the human answered P12-R1-04 with item 29
    the Hadoop jar (`sbt hadoop/assembly`; key `jars/scholarchain-hadoop-assembly.jar` unless
    `SC_HADOOP_JAR_KEY` names another), `bootstrap/fetch-dtd.sh`
    (from `scripts/emr/fetch-dtd.sh`), `dtd/dblp-2023-06-28.dtd`, the committed bounded sample
-   files and, for Spark, the Spark jar (`--spark-jar-key`); for example
-   `aws s3 cp scripts/emr/fetch-dtd.sh s3://<bucket>/bounded-run/course/inputs/bootstrap/fetch-dtd.sh`.
+   files and, for Spark, the Spark jar (`jars/scholarchain-spark-assembly.jar`, the default
+   `--spark-jar-key`) and the two configuration documents `config/application.conf` and
+   `config/spark-analytics.conf` (the only keys `run-bounded-pipeline.sh` accepts, P15-WO-16; the
+   ordered list with commands, records and read-only checks is `scripts/README.md`, "Staging
+   before Experiment A"); for example
+   `aws s3api put-object --bucket <bucket> --key bounded-run/course/inputs/bootstrap/fetch-dtd.sh --body scripts/emr/fetch-dtd.sh --checksum-algorithm SHA256`.
+   Every input is uploaded as one PUT with `--checksum-algorithm SHA256` (P15-WO-16a): the
+   workflow engine refuses an input without a whole-object SHA-256 checksum (`aws s3 cp` of a file
+   above 8 MiB gives a composite one) and records each in `run-summary.json` `inputs.checksumsSha256`.
    Everything under `bounded-run/` (inputs and outputs) EXPIRES after 14 days (data-lake lifecycle
    rule), so stage again before a run that is more than 14 days after the upload; the run scripts
    copy each manifest and its counters to a local report. `run-bounded-pipeline.sh` checks every
-   key read-only (`head-object`) before it starts anything.
+   key read-only (`head-object`) before it starts anything. Phase 15 DBLP prefixes (about 10k and
+   50k works of the pinned 2026-11-01 release, `datasets/.cache/`): `scripts/stage-dblp-prefix.sh
+   --env course --file <prefix> --object dblp-2026-11-01-<name>.xml` (dry run: sha256 and bytes),
+   a human record `approval: stage-input`, then `--execute`: create-only, with the SHA-256 checksum
+   S3 verifies (`scripts/README.md`, "stage-dblp-prefix.sh").
 6. Bounded pipeline: `scripts/run-bounded-pipeline.sh --engine workflow --env course ...` starts the
    state machine (values from `terraform output`; see the script header; `--attempt` 1..99).
+   Phase 15: `--capacity fixed --max-instances 2` (Experiment A) or `--capacity managed
+   --max-instances 3` (Experiment B) from the same deployed stack, `--dblp-object <name>
+   --dblp-sha256 <sha256>`, and the record line `capacity: fixed|managed` ("EMR in Phase 15" below).
 7. One-off batch task (loader or entity-resolution; P12-R3-04; `embedding` is not a one-off family:
    it runs only as the embedding-worker service, and `run-batch-task.sh` refuses it because the
    one-off embedding task role cannot receive from the queue, P13B-B7, review P13B-R3-04 b and
@@ -365,7 +609,15 @@ PROPOSED 0-task override is withdrawn; the human answered P12-R1-04 with item 29
    `--max-minutes` even if the script is interrupted. For `entity-resolution`, `--max-minutes` is
    at least 11 and a given `--max-seconds` at least 495 (the run-time floor, P13B-B7-FOLLOW-06:
    one adjudication call's derived 435 s timeout plus a 60 s reserve, P13B-B6-REPAIR-02); the
-   script refuses a lower value before any AWS call.
+   script refuses a lower value before any AWS call. The entity-resolution task is 1 vCPU / 8 GB
+   (P15-WO-09; `modules/runtime` `batch_sizes`): the job holds the whole Phase 4 export in memory,
+   about 5.5 to 7.2 heap bytes per input byte (P15-WO-05), and its input limit is the JVM's maximum
+   heap / 8 (`services-er-input-limit/1`). At `-XX:MaxRAMPercentage=75.0` (`docker/batch/Dockerfile`)
+   the heap is about 6 GiB, so the limit is about 780 MB (at most 805,306,368 bytes; the JVM
+   reports a little less than its maximum heap; an estimate, not measured on the task), against
+   about 403 MB estimated for the ~50k-work export. The 2 GB task (about 1.5 GB heap, limit about
+   195 MB) resolved about 30k works and would refuse the ~50k-work export (exit 6). The dry run
+   prints the size, the hourly price and the cost bound for `--max-minutes`.
 8. Teardown: `scripts/cleanup.sh --env course` first prints the preserve list (decision D7 of
    Phase 13: the local state file, never deleted; the reports bucket prefixes `evidence/` and
    `log-exports/`, which `--execute` downloads to `target/cleanup/<run>/preserved/` and counts
@@ -407,9 +659,10 @@ Which case applies is in the `::fail::` line:
 success with an address still there, the after-list of the real state failed, the real destroy
 plan (or its `show -json`) failed, the plan deletes the read-only role or an attachment to it
 (matched by value), or its count or addresses differ from the preview and the record. Nothing was
-destroyed. The two addresses `module.foundation.aws_iam_role.readonly` and
-`module.foundation.aws_iam_role_policy_attachment.readonly` are, or may be, no longer in the real
-state; the role and its attachment still exist in AWS. Check with `terraform -chdir=infra/terraform/envs/course
+destroyed. The read-only addresses `module.foundation.aws_iam_role.readonly`,
+`module.foundation.aws_iam_role_policy_attachment.readonly` and (P15-WO-06)
+`module.foundation.aws_iam_role_policy.readonly_s3vectors` are, or may be, no longer in the real
+state; the role, its attachment and its inline policy still exist in AWS. Check with `terraform -chdir=infra/terraform/envs/course
 state list` (read-only).
 
 1. To finish the teardown: fix the cause and rerun `--execute` with the same record. The rerun
@@ -418,14 +671,16 @@ state list` (read-only).
    "finding 6"). The DESTROY count never includes the two addresses, so it does not change because
    they are gone. If the cause was a count or address difference, the record no longer matches:
    run list mode again and write a new record.
-2. To abandon the teardown: put the two addresses back into state with the human's own
-   credentials, then check with `state list` that both are there:
+2. To abandon the teardown: put the read-only addresses back into state with the human's own
+   credentials, then check with `state list` that all of them are there:
 
    ```text
    terraform -chdir=infra/terraform/envs/course import -var-file=course.tfvars -var=image_tag=<deployed tag> \
      module.foundation.aws_iam_role.readonly ScholarChainReadOnly
    terraform -chdir=infra/terraform/envs/course import -var-file=course.tfvars -var=image_tag=<deployed tag> \
      module.foundation.aws_iam_role_policy_attachment.readonly ScholarChainReadOnly/arn:aws:iam::aws:policy/ReadOnlyAccess
+   terraform -chdir=infra/terraform/envs/course import -var-file=course.tfvars -var=image_tag=<deployed tag> \
+     module.foundation.aws_iam_role_policy.readonly_s3vectors ScholarChainReadOnly:ScholarChainPlanReadS3Vectors
    ```
 
    The import IDs are the ones in the `import` blocks of `envs/course/main.tf`; `<deployed tag>` is
@@ -504,11 +759,11 @@ that every cited call text occurs inside the cited step or function:
 | `ecs:DescribeTaskDefinition` (`*`, no resource-level permission) | `scripts/deploy.sh` step "verify the deployed revision": `awsd ecs describe-task-definition`; `scripts/rollback.sh` step "verify the deployed revision": `awsd ecs describe-task-definition` |
 | `ecs:ListTasks` (this cluster) | `scripts/deploy.sh` step "verify the deployed revision": `awsd ecs list-tasks` |
 | `ecs:DescribeTasks` (this cluster) | `scripts/deploy.sh` step "verify the deployed revision": `awsd ecs describe-tasks` |
-| `secretsmanager:GetSecretValue` (api-token secret only) | `scripts/smoke-test.sh` step "read the API token from Secrets Manager": `awsd secretsmanager get-secret-value` |
+| `secretsmanager:GetSecretValue` (api-token secret only) | `scripts/smoke-test.sh` step "read the API token from Secrets Manager": `awsd secretsmanager get-secret-value`; `scripts/write-api-auth-header.sh` step "read the API token from Secrets Manager": `awsd secretsmanager get-secret-value` (P15-WO-16, with `--deployer-profile`) |
 | `states:StartExecution` (pipeline state machine; batch-task state machine) | `scripts/run-bounded-pipeline.sh` function "workflow_main": `aws stepfunctions start-execution`; `scripts/run-batch-task.sh` step "aws stepfunctions start-execution": `awsd stepfunctions start-execution` |
 | `states:DescribeExecution` (the executions of those two state machines) | `scripts/run-bounded-pipeline.sh` function "workflow_main": `aws stepfunctions describe-execution` (the poll and the final read); `scripts/run-batch-task.sh` step "wait for the execution": `awsd stepfunctions describe-execution` (the poll and the final read) |
-| `s3:GetObject` (artifact `bounded-run/*`) | `scripts/run-bounded-pipeline.sh` function "workflow_main": `aws s3api head-object` (the inputs and `_SUCCESS`); `scripts/run-bounded-pipeline.sh` function "workflow_main": `aws s3 cp` (`_run-manifest.json`) |
-| `s3:ListBucket` (artifact bucket, prefix `bounded-run/*`) | `scripts/run-bounded-pipeline.sh` function "workflow_main": `aws s3api list-objects-v2` (the empty-output check and the run directory) |
+| `s3:GetObject` (artifact `bounded-run/*`) | `scripts/run-bounded-pipeline.sh` function "workflow_main": `aws s3api head-object` (the inputs and `_SUCCESS`; for a Spark run also the two configuration documents and the Hadoop run's `_SUCCESS` and `_run-manifest.json`, P15-WO-16); `scripts/run-bounded-pipeline.sh` function "workflow_main": `aws s3 cp` (`_run-manifest.json`) |
+| `s3:ListBucket` (artifact bucket, prefix `bounded-run/*`) | `scripts/run-bounded-pipeline.sh` function "workflow_main": `aws s3api list-objects-v2` (the empty-output check of a run with the Hadoop step, and the run directory) |
 
 Not held, so done only with the human's credentials through Terraform: `ecs:RegisterTaskDefinition`,
 `ecs:DeregisterTaskDefinition`, `ecs:UpdateService`, `ecs:TagResource`, and every read a Terraform
@@ -523,9 +778,12 @@ caller's own credentials, the ones Terraform uses; it is not a deployment-role c
 ## Required human actions (item 31)
 
 1. Upgrade the account to the Paid Plan before Phase 14 (the SCP denies Neptune, EMR and many
-   describe calls today; see "Running a plan").
+   describe calls today; see "Running a plan"). Phase 14 showed that the Paid Plan is not enough:
+   the organization region SCP statement `UsEast1Partitional` had to be removed too (done by the
+   human on 2026-11-18; "Running a plan", "Cause, found in Phase 14").
 2. Put the API token, the Anthropic key and the Voyage key into their Secrets Manager entries
-   (`secret_arns` output) after the bootstrap or first apply, outside Terraform. The API token must
+   (`secret_arns` output) during the full apply, as soon as the entries exist (they are created by
+   the full apply, not the bootstrap; "Deploy order" step 2), outside Terraform. The API token must
    be 32..4096 of `[A-Za-z0-9._~+/-]` (Auth.scala) and the token's principal needs the scopes
    `query:write` and `results:read` for the smoke test.
 3. Activate the cost-allocation tags in Billing (management account), because Terraform cannot
@@ -553,8 +811,23 @@ caller's own credentials, the ones Terraform uses; it is not a deployment-role c
   `terraform destroy`;
 - `deploy.sh` refuses any plan that deletes or replaces a role named `ScholarChainReadOnly` (matched
   by value, so a moved address is caught too); no approval record can allow it;
-- `cleanup.sh` plans the teardown on a state copy without the two addresses and removes them from
-  the real state (state only) just before the destroy.
+- `cleanup.sh` plans the teardown on a state copy without the read-only addresses and removes them
+  from the real state (state only) just before the destroy.
+
+Inline policy `ScholarChainPlanReadS3Vectors` (P15-WO-06, Phase 14 follow-up): the human added it by
+hand on 2026-11-19 because `ReadOnlyAccess` lacks `s3vectors:ListTagsForResource`, which every
+refreshing plan needs once the vector bucket exists. It is now `module.foundation.aws_iam_role_policy.readonly_s3vectors`:
+`s3vectors:ListVectorBuckets` on `*` (no resource type) and `GetVectorBucket`, `GetVectorBucketPolicy`,
+`GetIndex`, `ListIndexes`, `ListTagsForResource` on `arn:aws:s3vectors:<region>:<account>:bucket/*` (`var.region`, us-east-1; the
+vector buckets and their indexes, https://docs.aws.amazon.com/service-authorization/latest/reference/list_s3vectors.html);
+no action reads or writes vector data. It is kept like the role: `prevent_destroy`, a third
+`cleanup.sh` KEEP address, and `plan_protected_deletes` refuses any plan that deletes an
+`aws_iam_role_policy` of `ScholarChainReadOnly` (by value). `envs/course` imports the hand-made
+policy (`ScholarChainReadOnly:ScholarChainPlanReadS3Vectors`); it was not in state at the Phase 14
+teardown, so it is still on the kept role. The hand-made version used `*` for all six actions, so
+the first full plan shows the import plus an in-place update that narrows it: an IAM change for the
+human's security review. If the policy no longer exists, the plan fails with "Cannot import
+non-existent remote object": delete that `import` block and plan again (the apply then creates it).
 
 `prevent_destroy` lives in the resource block. A refactor that deletes or moves the block MUST put
 this in its place, so that Terraform forgets the role instead of deleting it:
@@ -569,6 +842,13 @@ removed {
 
 removed {
   from = module.foundation.aws_iam_role_policy_attachment.readonly
+  lifecycle {
+    destroy = false
+  }
+}
+
+removed {
+  from = module.foundation.aws_iam_role_policy.readonly_s3vectors
   lifecycle {
     destroy = false
   }

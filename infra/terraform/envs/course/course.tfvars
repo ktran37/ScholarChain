@@ -67,14 +67,17 @@ neptune_parameter_group_family = "neptune1.4"
 
 vector_dimension = 256
 
+# P15-WO-06: 1 Spot task node offers capacityMode "managed" (Experiment B, at most 1 + 1 + 1 = 3
+# nodes, decision C12); capacityMode "fixed" (Experiment A) runs primary + core only (2 nodes).
 emr_release                     = "emr-7.12.0"
 emr_instance_type               = "m6g.xlarge"
 emr_core_nodes                  = 1
-emr_spot_task_max_nodes         = 0
+emr_spot_task_max_nodes         = 1
 emr_idle_timeout_seconds        = 600
 emr_provision_timeout_seconds   = 840
 emr_hadoop_step_timeout_seconds = 900
 emr_spark_step_timeout_seconds  = 840
+emr_hadoop_client_heap_mb       = 3072
 
 log_retention_days = 3
 

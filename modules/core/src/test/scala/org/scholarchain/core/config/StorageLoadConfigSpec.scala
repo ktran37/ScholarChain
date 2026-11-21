@@ -82,6 +82,7 @@ class StorageLoadConfigSpec extends FunSuite with TestSupport {
       |  workTopicLinks = example-work-topic-links
       |  queryJob = example-query-job
       |  idempotencyKey = example-idempotency-key
+      |  evidenceLookup = example-evidence-lookup
       |}
       |queues {
       |  embeddingQueueUrl = "https://sqs.us-east-1.amazonaws.com/123456789012/example-embedding"
@@ -205,9 +206,11 @@ class StorageLoadConfigSpec extends FunSuite with TestSupport {
   }
 
   test("the DynamoDB section maps each configuration key to one logical table ID") {
-    // P13B-B3 appended the two optional query runtime tables after the sixteen.
+    // P13B-B3 appended the two optional query runtime tables after the sixteen; P15-WO-11 then
+    // appended the optional evidenceLookup.
     assertEquals(
-      DynamoDbConfig.Tables.map(_._1) ++ DynamoDbConfig.QueryRuntimeTables.map(_._1),
+      DynamoDbConfig.Tables.map(_._1) ++ DynamoDbConfig.QueryRuntimeTables.map(_._1) :+
+        DynamoDbConfig.EvidenceLookupTable._1,
       sampleDynamoDb.productElementNames.toVector
     )
     assertEquals(sampleDynamoDb.byFieldName.map(_._1), DynamoDbConfig.Tables.map(_._1))
@@ -240,7 +243,8 @@ class StorageLoadConfigSpec extends FunSuite with TestSupport {
     assertEquals(m("work-topic-links"), "example-work-topic-links")
     assertEquals(
       ConfigSchema.fields.filter(_.path.head == "dynamoDb").map(_.path(1)),
-      DynamoDbConfig.Tables.map(_._1) ++ DynamoDbConfig.QueryRuntimeTables.map(_._1)
+      DynamoDbConfig.Tables.map(_._1) ++ DynamoDbConfig.QueryRuntimeTables.map(_._1) :+
+        DynamoDbConfig.EvidenceLookupTable._1
     )
   }
 

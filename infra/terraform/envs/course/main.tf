@@ -47,11 +47,22 @@ import {
   id = "ScholarChainReadOnly/arn:aws:iam::aws:policy/ReadOnlyAccess"
 }
 
+# The inline policy the human added by hand on 2026-11-19 (Phase 14 follow-up; kept on the role at
+# the Phase 14 teardown because it was not in state). Imported, then narrowed in place (see
+# modules/foundation). If it no longer exists in AWS the plan fails ("Cannot import non-existent
+# remote object"): then delete this block and let the apply create it (infra/terraform/README.md,
+# "Read-only role").
+import {
+  to = module.foundation.aws_iam_role_policy.readonly_s3vectors
+  id = "ScholarChainReadOnly:ScholarChainPlanReadS3Vectors"
+}
+
 module "foundation" {
   source = "../../modules/foundation"
 
   name_prefix                   = local.name_prefix
   account_id                    = local.account_id
+  region                        = var.region
   partition                     = local.partition
   budget_limit_usd              = var.budget_limit_usd
   budget_alert_thresholds_usd   = var.budget_alert_thresholds_usd
@@ -358,6 +369,7 @@ module "workflow" {
   provision_timeout_seconds   = var.emr_provision_timeout_seconds
   hadoop_step_timeout_seconds = var.emr_hadoop_step_timeout_seconds
   spark_step_timeout_seconds  = var.emr_spark_step_timeout_seconds
+  hadoop_client_heap_mb       = var.emr_hadoop_client_heap_mb
 }
 
 module "observability" {

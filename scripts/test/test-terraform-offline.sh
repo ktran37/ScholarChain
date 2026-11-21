@@ -9,8 +9,9 @@
 # tests/deployment_env.tftest.hcl applies to the mock provider and checks every task's environment,
 # P13B-R2-01),
 # modules/identity (the deployment role), modules/observability (events pattern, task counts),
-# modules/runtime, modules/embedding-worker, modules/batch-runner (the batch-task state machine,
-# P12-R3-04).
+# modules/runtime, modules/dynamodb (the tables; P15-WO-10 EvidenceLookup), modules/embedding-worker,
+# modules/batch-runner (the batch-task state machine,
+# P12-R3-04), modules/workflow (EMR capacity modes, snapshot rule, client heap; P15-WO-06).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
@@ -83,8 +84,10 @@ fi
 echo "envs/course: image_tag change plans exactly the $(jq length "$FIXTURE") changes of the rollback fixture:"
 jq -r '.[] | "  \(.change.actions | join(","))\t\(.address)"' "$FIXTURE"
 run_dir modules/runtime
+run_dir modules/dynamodb
 run_dir modules/embedding-worker
 run_dir modules/batch-runner
 run_dir modules/identity
 run_dir modules/observability
+run_dir modules/workflow
 echo "PASS: ${PASS} terraform test runs (mock provider: plans, plus one apply to the mock provider in image_tag_change and one in deployment_env; no AWS call)"

@@ -3,7 +3,8 @@
 # each new test is shown to fail on the defect it guards). It holds the mutants of P13-WO-01
 # (folded in from the former target/p13-wo-01/mutate.sh, P13-R1-07), P13-WO-02, P13-REPAIR-01,
 # P13-REPAIR-02, P13-REPAIR-04, P13B-B7, P13B-B7-REPAIR-01, P13B-B7-FOLLOW-01, P13B-B7-FOLLOW-02,
-# P13B-B7-FOLLOW-03, P13B-B7-FOLLOW-04, P13B-B7-FOLLOW-05 and P13B-B7-FOLLOW-06.
+# P13B-B7-FOLLOW-03, P13B-B7-FOLLOW-04, P13B-B7-FOLLOW-05, P13B-B7-FOLLOW-06, P15-WO-06b,
+# P15-WO-09, P15-WO-10 and P15-WO-16.
 #
 # For each mutant: a fresh copy of scripts/, one or more literal find-and-replace edits in one file
 # (each find text must occur exactly once), then the guarding test runs against the copy
@@ -233,7 +234,7 @@ tf_mutant_in() {
   mutant A6 test-archive-evidence.sh archive-evidence.sh 'note_absent() {' 'note_absent() { return 0;' "absent items are not listed"
   mutant A7 test-archive-evidence.sh archive-evidence.sh '[[ -z "$(ls -A "$OUT")" ]] || die "--out' 'true || die "--out' "a non-empty --out is accepted"
   mutant A8 test-archive-evidence.sh archive-evidence.sh 'if ! [[ "$existing" =~ ^[0-9]+$ && "$existing" == 0 ]]; then' 'if false; then' "an upload overwrites a non-empty evidence prefix"
-  mutant A9 test-archive-evidence.sh archive-evidence.sh 'dest="${cat}/$(redact_path "$src")"' 'dest="${cat}/${src}"' "destination paths are not redacted"
+  mutant A9 test-archive-evidence.sh archive-evidence.sh 'dest="${cat}/$(drop_target_segments "$(redact_path "$src")")"' 'dest="${cat}/$(drop_target_segments "$src")"' "destination paths are not redacted"
   mutant A10 test-archive-evidence.sh archive-evidence.sh '*.plan.json | *.tfplan.json | plan.json | no-drift.json)' '*.plan.json | *.tfplan.json | no-drift.json)' "deploy.sh's plan.json is copied"
   # Gap check, item 3 (plan.sh)
   mutant P1 test-plan.sh plan.sh '>"${BASE}.plan-record.json"' '>/dev/null' "no plan record is written"
@@ -365,7 +366,7 @@ tf_mutant_in() {
   mutant V11 test-run-batch-task.sh run-batch-task.sh 'elif $missing != null then' 'elif false then' "a required argument (--snapshot, --run-id) may be missing"
   mutant V12 test-run-batch-task.sh run-batch-task.sh 'elif $dup != null then' 'elif false then' "a name may be given twice"
   mutant V13 test-run-batch-task.sh run-batch-task.sh 'if $unknown != null then' 'if false then' "any name is accepted (another family's bound, a JVM option, --name=value)"
-  mutant V14 test-run-batch-task.sh run-batch-task.sh '(.v | test("^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")' '(.v | test("^.+$")' "an identifier may hold a path, a space or 129 characters"
+  mutant V14 test-run-batch-task.sh run-batch-task.sh '(.v | test("^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")' '(.v | test("^.+$")' "an identifier may hold a path, a space or 129 characters"
   mutant V15 test-run-batch-task.sh run-batch-task.sh ' or (.v | tonumber) > $s[.n].max)' ')' "an integer above its upper bound is accepted"
   mutant V16 test-run-batch-task.sh run-batch-task.sh '(.v | test("^[1-9][0-9]{0,8}$") | not)' '(.v | test("^[+0-9e]+$") | not)' "a sign, a leading zero or an exponent is accepted"
   mutant V17 test-run-batch-task.sh run-batch-task.sh '"--max-vectors":{"min":1,"max":100000}' '"--max-vectors":{"min":1,"max":1000000}' "the loader's --max-vectors bound is 10x BatchMain's"
@@ -443,6 +444,101 @@ tf_mutant_in() {
   mutant V48 test-run-batch-task.sh run-batch-task.sh '      effective="$3"' '      effective=86400' "an appended --max-seconds below 495 passes (the floor checks only a given value)"
   mutant V49 test-run-batch-task.sh run-batch-task.sh 'echo "  ER run-time floor:' ': "  ER run-time floor:' "the entity-resolution dry run does not state the floor"
   mutant V50 test-run-batch-task.sh run-batch-task.sh 'readonly ER_CALL_TIMEOUT_SECONDS=435' 'readonly ER_CALL_TIMEOUT_SECONDS=360' "the message gives a per-call timeout other than the derived 435 s"
+
+  # ------------------------------------------------------------------ P15-WO-06b (re-review of P15-WO-06a: R1-R4, item 5)
+  # R1: the fixed claim ledger, its scan, and the absolute --report-dir rule
+  mutant_pairs P1 test-run-bounded-pipeline-workflow.sh run-bounded-pipeline.sh "the claim goes to the report dir only (the pre-06b blind spot, review condition C4)" \
+    $'>"$ledger"\n  ) 2>/dev/null || used_attempt_die "$ledger"\n  cp "$ledger" "${REPORT_DIR}/${CLAIM_FILE}"' $'>"${REPORT_DIR}/${CLAIM_FILE}"\n  ) 2>/dev/null || used_attempt_die "$ledger"'
+  mutant P2 test-run-bounded-pipeline-workflow.sh run-bounded-pipeline.sh " -o -path '*/claims/*/attempt-*.json'" '' "the scan does not find archived ledger entries"
+  mutant P3 test-run-bounded-pipeline-workflow.sh run-bounded-pipeline.sh '[[ "$REPORT_DIR" == /* ]] ||' 'true ||' "a relative --report-dir is accepted"
+  # R2: the direct engine's claim write, its .engine == "direct" filter and its declared-heap fields
+  mutant P4 test-run-bounded-pipeline-workflow.sh run-bounded-pipeline.sh $'\nwrite_attempt_claim\necho "-- creating cluster' $'\necho "-- creating cluster' "the direct engine claims no attempt before create-cluster"
+  mutant P5 test-run-bounded-pipeline-workflow.sh run-bounded-pipeline.sh ' or .engine == "direct")' ')' "a direct run-summary.json does not mark its attempt used"
+  mutant P6 test-run-bounded-pipeline-workflow.sh run-bounded-pipeline.sh 'capacityMode:"fixed", hadoopClientHeapMbDeclared:$heap,' 'capacityMode:"fixed",' "the direct run-summary.json lacks the declared client heap"
+  mutant P7 test-run-bounded-pipeline-workflow.sh run-bounded-pipeline.sh \
+    $'    hadoopClientHeapEvidence:"declared: the -Xmx this script put in the step argv (HADOOP_CLIENT_ENV); authoritative: the -XX:MaxHeapSize=<bytes> line at the top of the Hadoop step stdout (stepLogs)",\n' '' \
+    "the direct run-summary.json lacks the heap evidence note"
+  # Item 5: the export's sort-spill record (both engines share export_json)
+  mutant P8 test-run-bounded-pipeline-workflow.sh run-bounded-pipeline.sh ' sortSpill:$spill,' '' "the run summary does not record the sort-spill settings"
+  # R4: a malformed, non-composite checksum
+  mutant P9 test-run-bounded-pipeline-workflow.sh run-bounded-pipeline.sh $'[[ "$b64" =~ ^[A-Za-z0-9+/]{43}=$ ]] || die "s3://${BUCKET}/${DBLP_KEY} has an unexpected' $'true || die "s3://${BUCKET}/${DBLP_KEY} has an unexpected' \
+    "run-bounded-pipeline.sh decodes a malformed DBLP checksum"
+  mutant P10 test-stage-dblp-prefix.sh stage-dblp-prefix.sh '[[ "$b64" =~ ^[A-Za-z0-9+/]{43}=$ ]] || return 1' 'true || return 1' "stage-dblp-prefix.sh decodes a malformed stored checksum"
+  # R3: an already-present object is recorded without a write or a writer it cannot know
+  mutant P11 test-stage-dblp-prefix.sh stage-dblp-prefix.sh 'writtenByThisInvocation:$up,' 'writtenByThisInvocation:true,' "an already-present object is recorded as written by this invocation"
+  mutant P12 test-stage-dblp-prefix.sh stage-dblp-prefix.sh 'writer:"unknown",' 'writer:"scripts/stage-dblp-prefix.sh",' "the record names a writer it cannot know"
+  mutant P13 test-stage-dblp-prefix.sh stage-dblp-prefix.sh 'counters:{objectsWrittenByThisInvocation:(if $up then 1 else 0 end)}' 'counters:{objectsWritten:(if $up then 1 else 0 end)}' "the counter goes back to the ambiguous objectsWritten"
+
+  # ------------------------------------------------------------------ P15-WO-09 (bigger ER task)
+  # The entity-resolution task is 1 vCPU / 8 GB; only that family changes; the dry run states it.
+  tf_mutant_in TX29 infra/terraform/modules/runtime/main.tf '    entity-resolution = { cpu = 1024, memory = 8192 }' '    entity-resolution = { cpu = 512, memory = 2048 }' "the entity-resolution task stays at 0.5 vCPU / 2 GB (the ~50k-work export is refused)"
+  tf_mutant_in TX30 infra/terraform/modules/runtime/main.tf '    entity-resolution = { cpu = 1024, memory = 8192 }' '    entity-resolution = { cpu = 1024, memory = 9216 }' "an invalid Fargate size (1 vCPU takes at most 8 GB)"
+  tf_mutant_in TX31 infra/terraform/modules/runtime/main.tf '    loader            = { cpu = 512, memory = 2048 }' '    loader            = { cpu = 1024, memory = 8192 }' "the loader is resized with the entity-resolution task"
+  # ------------------------------------------------------------------ P15-WO-10 (shared evidence lookup)
+  # The EvidenceLookup table, its config key, and GetItem and PutItem for the API task role only.
+  tf_mutant_in TX32 infra/terraform/modules/runtime/main.tf 'Action = ["dynamodb:GetItem", "dynamodb:PutItem"], Resource = [local.t[local.evidence_lookup_table]]' 'Action = ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:Query"], Resource = [local.t[local.evidence_lookup_table]]' "the API role may also Query the lookup table"
+  tf_mutant_in TX33 infra/terraform/modules/runtime/main.tf 'Resource = [for n, arn in local.t : arn if n != local.evidence_lookup_table] },' 'Resource = values(local.t) },' "the general read covers the lookup table (BatchGetItem, Query, DescribeTable on it)"
+  tf_mutant_in TX34 infra/terraform/modules/runtime/main.tf '    "community-membership", "bridges", "coreness", "path-evidence", "edge-support",' '    "community-membership", "bridges", "coreness", "path-evidence", "edge-support", "EvidenceLookup",' "the loader role gains the lookup table"
+  tf_mutant_in TX35 infra/terraform/modules/dynamodb/main.tf '"EvidenceLookup" = { hash = "lookupKey", range = null, ttl = "expiresAt", config_key = "evidenceLookup" }' '"EvidenceLookup" = { hash = "lookupKey", range = null, ttl = null, config_key = "evidenceLookup" }' "the lookup table has no TTL (and so PITR on)"
+  tf_mutant_in TX36 infra/terraform/modules/dynamodb/main.tf '"EvidenceLookup" = { hash = "lookupKey", range = null, ttl = "expiresAt", config_key = "evidenceLookup" }' '"EvidenceLookup" = { hash = "lookupKey", range = null, ttl = "expiresAt", config_key = "evidenceLookups" }' "the config key differs from the design's evidenceLookup"
+  tf_mutant_in TX37 infra/terraform/modules/dynamodb/main.tf '"EvidenceLookup" = { hash = "lookupKey", range = null, ttl = "expiresAt", config_key = "evidenceLookup" }' '"EvidenceLookup" = { hash = "evidenceId", range = null, ttl = "expiresAt", config_key = "evidenceLookup" }' "the partition key is not the design's lookupKey"
+  mutant ER1 test-run-batch-task.sh run-batch-task.sh 'readonly ER_TASK_MEMORY_MIB=8192' 'readonly ER_TASK_MEMORY_MIB=2048' "the script states the old 2 GB task (differs from Terraform)"
+  mutant ER2 test-run-batch-task.sh run-batch-task.sh 'readonly FARGATE_ARM_GB_HOUR_E5=356' 'readonly FARGATE_ARM_GB_HOUR_E5=445' "the cost line uses another GB-hour price (x86)"
+  mutant ER3 test-run-batch-task.sh run-batch-task.sh 'ER_HOUR_IP_E5=$((ER_HOUR_E5 + PUBLIC_IPV4_HOUR_E5))' 'ER_HOUR_IP_E5=$ER_HOUR_E5' "the cost bound leaves out the public IPv4"
+  mutant ER4 test-run-batch-task.sh run-batch-task.sh 'ER_BOUND_E5=$(((ER_HOUR_IP_E5 * MAX_MINUTES + 59) / 60))' 'ER_BOUND_E5=$(((ER_HOUR_IP_E5 * 30 + 59) / 60))' "the cost bound ignores --max-minutes"
+  mutant ER5 test-run-batch-task.sh run-batch-task.sh 'readonly ER_HEAP_PER_INPUT_BYTE=8' 'readonly ER_HEAP_PER_INPUT_BYTE=4' "the stated input limit uses another divisor than the services rule"
+
+  # ------------------------------------------------------------------ P15-WO-16 (Spark step inputs, stage runs, API header file)
+  # The Spark-only stage run: no Hadoop output-root check, the read-only input checks, the record.
+  mutant S1 test-run-bounded-pipeline-workflow.sh run-bounded-pipeline.sh $'  if ((RUN_HADOOP == 1)); then\n    # The Hadoop output root of this attempt must be empty.' $'  if true; then\n    # The Hadoop output root of this attempt must be empty.' "a Spark-only run refuses the Hadoop stage's filled output root (the pre-16 defect)"
+  mutant S2 test-run-bounded-pipeline-workflow.sh run-bounded-pipeline.sh '"${base_inputs}/${SPARK_APP_CONFIG_KEY}" "${base_inputs}/${SPARK_ANALYTICS_CONFIG_KEY}"' '"${base_inputs}/${SPARK_ANALYTICS_CONFIG_KEY}"' "a missing application.conf is not found before start-execution"
+  mutant S3 test-run-bounded-pipeline-workflow.sh run-bounded-pipeline.sh '    for key in "${SPARK_V_HADOOP_KEY}/_SUCCESS" "${SPARK_V_HADOOP_KEY}/_run-manifest.json"; do' '    for key in "${SPARK_V_HADOOP_KEY}/_run-manifest.json"; do' "an incomplete Hadoop run (no _SUCCESS) is not found before start-execution"
+  mutant S4 test-run-bounded-pipeline-workflow.sh run-bounded-pipeline.sh 'inputs:{dblp:$dblp, spark:$sparkInputs,' 'inputs:{dblp:$dblp,' "run-summary.json does not record the Spark inputs"
+  mutant S5 test-run-bounded-pipeline-workflow.sh run-bounded-pipeline.sh '|| SPARK_JAR_KEY="$SPARK_JAR_KEY_DEFAULT"' '|| SPARK_JAR_KEY="jars/spark.jar"' "the default Spark jar key is not the staged one"
+  # The argv contract (dry-run refusals in test-run-bounded-pipeline.sh).
+  mutant S6 test-run-bounded-pipeline.sh run-bounded-pipeline.sh '[[ "$SPARK_V_HADOOP_FORMAT" == "$SPARK_HADOOP_FORMAT" ]] ||' 'true ||' "--hadoop-format jsonl is accepted for SequenceFile output"
+  mutant S7 test-run-bounded-pipeline.sh run-bounded-pipeline.sh '[[ "$SPARK_V_ATTEMPT" == "$ATTEMPT" ]] ||' 'true ||' "a Spark --attempt other than --attempt is accepted"
+  mutant S8 test-run-bounded-pipeline.sh run-bounded-pipeline.sh '"$hs" == "$SNAPSHOT"' '-n "$hs"' "a Hadoop run of another snapshot is accepted"
+  mutant S9 test-run-bounded-pipeline.sh run-bounded-pipeline.sh '[[ "$SPARK_URI_KEY" == "${inputs}/${SPARK_APP_CONFIG_KEY}" ]]' '[[ "$SPARK_URI_KEY" == "${inputs}/"* ]]' "a configuration document under another key is accepted"
+  mutant S10 test-run-bounded-pipeline.sh run-bounded-pipeline.sh '"$SPARK_URI_KEY" == "graph/spark/${SNAPSHOT}"' '"$SPARK_URI_KEY" == graph/spark/*' "an output root of another snapshot is accepted"
+  mutant S11 test-run-bounded-pipeline.sh run-bounded-pipeline.sh 's3_bucket_ok "$SPARK_URI_BUCKET" "$CURATED"' 's3_bucket_ok "$SPARK_URI_BUCKET" ""' "an ER run outside the curated bucket is accepted"
+  mutant S12 test-run-bounded-pipeline.sh run-bounded-pipeline.sh '[[ "$seen" != *" ${flag} "* ]] || die' 'true || die' "a repeated Spark flag is accepted"
+  mutant S13 test-run-bounded-pipeline.sh run-bounded-pipeline.sh '((known == 1)) || die' 'true || die' "an unknown Spark flag is accepted"
+  mutant S14 test-run-bounded-pipeline.sh run-bounded-pipeline.sh '((RUN_SPARK == 0)) || check_spark_step_args' 'true' "the Spark argv is not checked at all"
+  # write-api-auth-header.sh
+  mutant H1 test-write-api-auth-header.sh write-api-auth-header.sh '[[ "$out_dir_canon" != "$SC_REPO_ROOT" && "$out_dir_canon" != "${SC_REPO_ROOT}/"* ]] ||' 'true ||' "a header file inside the repository is accepted"
+  mutant H2 test-write-api-auth-header.sh write-api-auth-header.sh '\( -perm -020 -o -perm -002 \)' '-perm -002' "a group-writable directory is accepted"
+  mutant H3 test-write-api-auth-header.sh write-api-auth-header.sh '((REPLACE == 1)) || die "--out already exists' 'true || die "--out already exists' "an existing file is not refused before the AWS call"
+  mutant H4 test-write-api-auth-header.sh write-api-auth-header.sh '[[ "$token" =~ ^[A-Za-z0-9._~+/-]+=*$ && ${#token} -ge 32 && ${#token} -le 4096 ]] || exit 5' 'true || exit 5' "a malformed secret is written"
+  mutant H5 test-write-api-auth-header.sh write-api-auth-header.sh '[[ ! -L "$OUT" ]] || die "--out is a symlink; refusing: ${OUT}"' 'true' "a symlink at --out is replaced"
+  # ------------------------------------------------------------------ P15-WO-16a (review findings 12 and 2b)
+  # archive-evidence.sh refuses experiment raw output (one redaction: experiments/derive/redact_raw.py)
+  mutant AR1 test-archive-evidence.sh archive-evidence.sh '  if is_experiment_raw "$p"; then echo "$EXPERIMENT_RAW_RULE"; return; fi' '' "experiment raw output is archived with the bare rule (its 12-digit metrics rewritten)"
+  mutant AR2 test-archive-evidence.sh archive-evidence.sh '( "$1" == target/experiments/* || "$1" != target/* )' '"$1" == target/experiments/*' "a raw-run-* outputDir outside target/ is archived"
+  mutant AR3 test-archive-evidence.sh archive-evidence.sh '((raw_excluded == 0)) || note' 'true || note' "the run does not say that raw files were left out"
+  # run-bounded-pipeline.sh (workflow engine): every staged input carries a whole-object SHA-256
+  mutant C1 test-run-bounded-pipeline-workflow.sh run-bounded-pipeline.sh '  [[ -n "$b64" ]] ||' '  true ||' "an input without a SHA-256 checksum is not refused with its own message"
+  mutant C2 test-run-bounded-pipeline-workflow.sh run-bounded-pipeline.sh $'  [[ ! "$b64" =~ -[0-9]+$ ]] ||\n    die "s3://${BUCKET}/${1} has a composite' $'  true ||\n    die "s3://${BUCKET}/${1} has a composite' "a composite (multipart) checksum is not named as such"
+  mutant C3 test-run-bounded-pipeline-workflow.sh run-bounded-pipeline.sh 'checksumsSha256:$checksums,' 'checksumsSha256:{},' "run-summary.json does not record the input checksums"
+  mutant C4 test-run-bounded-pipeline-workflow.sh run-bounded-pipeline.sh $'    while IFS= read -r key; do staged+=("$key"); done < <(jq -r \'.[]\' <<<"$orcid_keys")' '    :' "the ORCID objects' checksums are not read"
+  mutant C5 test-run-bounded-pipeline-workflow.sh run-bounded-pipeline.sh '  for key in "${staged[@]}"; do input_checksum "$key"; done' '  :' "no staged input is checked (the pre-16a head-object without checksum, or none)"
+  mutant C6 test-run-bounded-pipeline-workflow.sh run-bounded-pipeline.sh '--key "$1" --checksum-mode ENABLED --output json' '--key "$1" --output json' "the checksum is not requested (head-object without --checksum-mode)"
+  # ------------------------------------------------------------------ P15-WO-18 (loader --vector-cap)
+  mutant VC1 test-run-batch-task.sh run-batch-task.sh '"--vector-cap":{"min":1,"max":100000},' '' "the loader refuses --vector-cap (the pre-18 spec)"
+  mutant VC2 test-run-batch-task.sh run-batch-task.sh '"--vector-cap":{"min":1,"max":100000}' '"--vector-cap":{"min":1,"max":1000000}' "--vector-cap above 100000 is accepted"
+  mutant VC3 test-run-batch-task.sh run-batch-task.sh '"--vector-cap":{"min":1,"max":100000}' '"--vector-cap":{"min":0,"max":100000}' "--vector-cap 0 is accepted (0 must never mean no cap)"
+  # ------------------------------------------------------------------ P15-WO-16b (render-spark-config.sh, cloud-config-render/1)
+  mutant RC1 test-render-spark-config.sh render-spark-config.sh '  [[ -n "${!v}" ]] || die' '  true || die' "an empty value is rendered"
+  mutant RC2 test-render-spark-config.sh render-spark-config.sh '[[ "$port" == "$NEPTUNE_PORT" ]] || die' 'true || die' "a neptune_port other than 8182 is accepted"
+  mutant RC3 test-render-spark-config.sh render-spark-config.sh '[[ "$indexes" == "$template_indexes" ]] ||' 'true ||' "index names that differ from the template's are accepted"
+  mutant RC4 test-render-spark-config.sh render-spark-config.sh "! grep -qF '\${' \"\${WORK}/rendered\" ||" "true ||" "a remaining dollar-brace is written"
+  mutant RC5 test-render-spark-config.sh render-spark-config.sh '|NEPTUNE_ENDPOINT|VECTOR_BUCKET|' '|NEPTUNE_ENDPOINT|' "one of the seven tokens is not replaced"
+  mutant RC6 test-render-spark-config.sh render-spark-config.sh '    die "--out is inside the repository and not gitignored' '    true "--out is inside the repository and not gitignored' "the rendered file (with the account ID) may be written into a tracked path"
+  mutant RC7 test-render-spark-config.sh render-spark-config.sh '((REPLACE == 1)) || die "--out already exists' 'true || die "--out already exists' "an existing rendered file is overwritten without --replace"
+  mutant RC8 test-render-spark-config.sh render-spark-config.sh 'git -C "$SC_REPO_ROOT" diff --quiet HEAD -- "$TEMPLATE_REL" ||' 'true ||' "a template modified from HEAD is rendered"
+  mutant RC9 test-render-spark-config.sh render-spark-config.sh '(content not shown: it holds the account ID)"' '(content not shown: it holds the account ID)"; cat "${WORK}/rendered"' "the rendered content (account ID) is printed"
+  mutant RC10 test-render-spark-config.sh render-spark-config.sh '[[ "${!v}" =~ $BUCKET_RE ]] ||' 'true ||' "a bucket value with a quote reaches the HOCON"
+  mutant H6 test-write-api-auth-header.sh write-api-auth-header.sh 'if ((EXECUTE == 0)); then' 'if false; then' "the dry run reads the secret and writes the file"
 }
 
 say "mutants: ${N}; killed: ${KILLED}; problems (survived, not applied, failed baselines): ${BAD} (logs ${LOG_DIR})"

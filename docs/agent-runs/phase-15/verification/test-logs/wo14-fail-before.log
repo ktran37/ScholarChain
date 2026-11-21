@@ -1,0 +1,161 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 12 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/test-classes ...
+[warn] -- Deprecation Warning: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:249:90 
+[warn] 249 |      Startup.probeListener(env("SCHOLARCHAIN_SERVICES_PROBE_PORT" -> "8080"), 8080).left.get
+[warn]     |      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[warn]     |method get in class LeftProjection is deprecated since 2.13.0: use `Either.swap.getOrElse` instead
+[warn] -- Deprecation Warning: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:287:28 
+[warn] 287 |      noStackTrace(out.left.get)
+[warn]     |                   ^^^^^^^^^^^^
+[warn]     |method get in class LeftProjection is deprecated since 2.13.0: use `Either.swap.getOrElse` instead
+[warn] -- Deprecation Warning: /Users/ktran/Downloads/cs441/ScholarChain/modules/services/src/test/scala/org/scholarchain/services/ReviewRound3Spec.scala:309:28 
+[warn] 309 |      noStackTrace(out.left.get)
+[warn]     |                   ^^^^^^^^^^^^
+[warn]     |method get in class LeftProjection is deprecated since 2.13.0: use `Either.swap.getOrElse` instead
+[warn] three warnings found
+[info] done compiling
+Test run [36morg.scholarchain.services.PortsSpec[0m started
+[91m==> X [0m[91morg.scholarchain.services.PortsSpec[0m.[91mP15-WO-14: MemoryKeyValueStore IfAbsentEqualOrLonger: Created, Unchanged, Replaced (an expired item still held too), else ConditionFailed; Invalid before any write[0m [90m0.008s[0m munit.FailException: modules/services/src/test/scala/org/scholarchain/services/PortsSpec.scala:111 assertion failed
+110:    // the new item must carry the hash and a number expiry: Invalid, nothing written, even absent
+[7m111:    assert(invalid(kv.put(t, item("k1", None, n(e0)), cond)))[0m
+112:    assert(invalid(kv.put(t, item("k1", Some("eb-1"), None), cond)))
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.PortsSpec.$init$$$anonfun$2[0m[1m([0m[1mPortsSpec.scala[0m:[1m111[0m[1m)[0m
+[32morg.scholarchain.services.PortsSpec[0m: finished [90m0.764s[0m
+Test run [36morg.scholarchain.services.PortsSpec[0m finished: [91m1 failed[0m, 0 ignored, 9 total [90m0.772s[0m
+Test run [36morg.scholarchain.services.EvidenceLookupsSpec[0m started
+[91m==> X [0m[91morg.scholarchain.services.EvidenceLookupsSpec[0m.[91mP15-WO-14 (amendment 1): the same bundle is Unchanged; a later-expiring bundle replaces the lookup (Replaced); an equal or earlier one is kept[0m [90m0.009s[0m munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/EvidenceLookupsSpec.scala:126
+125:    f.lookups.record("alice", "job-1", b1, Vector(ev1), expiry)
+[7m126:    assertEquals(lastCounts(f), counts(1, created = 1))[0m
+127:    // the same bundle: nothing written, even with a later expiry (the stored expiresAt stays)
+values are not the same
+[1m=> Obtained[0m
+HashMap(
+  "evidenceIds" -> 1,
+  "replaced" -> -1,
+  "failed" -> 0,
+  "invalid" -> 0,
+  "kept" -> 0,
+  "created" -> 1,
+  "unchanged" -> 0,
+  "skipped" -> 0
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+   "evidenceIds" -> 1,
+[91m-  "replaced" -> 0,[0m
+[92m+  "replaced" -> -1,[0m
+   "failed" -> 0,
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.EvidenceLookupsSpec.$init$$$anonfun$2[0m[1m([0m[1mEvidenceLookupsSpec.scala[0m:[1m126[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.services.EvidenceLookupsSpec[0m.[91mP15-WO-14 (amendment 1): an expired lookup still held by the store (TTL deletes lazily) is replaced by a later job's bundle[0m [90m0.003s[0m munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/EvidenceLookupsSpec.scala:162
+161:    f.lookups.record("alice", "job-2", b2, Vector(ev1), later)
+[7m162:    assertEquals(lastCounts(f), counts(1, replaced = 1))[0m
+163:    assertEquals(f.lookups.find("alice", ev1), Right(Some(b2)))
+values are not the same
+[1m=> Obtained[0m
+HashMap(
+  "evidenceIds" -> 1,
+  "replaced" -> -1,
+  "failed" -> 0,
+  "invalid" -> 0,
+  "kept" -> 1,
+  "created" -> 0,
+  "unchanged" -> 0,
+  "skipped" -> 0
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+   "evidenceIds" -> 1,
+[91m-  "replaced" -> 1,[0m
+[92m+  "replaced" -> -1,[0m
+   "failed" -> 0,
+   "invalid" -> 0,
+[91m-  "kept" -> 0,[0m
+[92m+  "kept" -> 1,[0m
+   "created" -> 0,
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.EvidenceLookupsSpec.$init$$$anonfun$3[0m[1m([0m[1mEvidenceLookupsSpec.scala[0m:[1m162[0m[1m)[0m
+[32morg.scholarchain.services.EvidenceLookupsSpec[0m: finished [90m0.024s[0m
+Test run [36morg.scholarchain.services.EvidenceLookupsSpec[0m finished: [91m2 failed[0m, 0 ignored, 8 total [90m0.024s[0m
+Test run [36morg.scholarchain.services.EvidenceAcrossTasksSpec[0m started
+[91m==> X [0m[91morg.scholarchain.services.EvidenceAcrossTasksSpec[0m.[91mP15-WO-14 (finding 1, 3(a)): Q2 re-cites Q1's evidence later; after Q1's job expires and before Q2's, instance 2 serves it from Q2's bundle[0m [90m0.235s[0m munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/EvidenceAcrossTasksSpec.scala:278
+277:        val r = two.get(s"/v1/evidence/${Paths.encode(raw)}")
+[7m278:        assertEquals(r.status, 200, s"$raw on instance 2: ${r.body}")[0m
+279:        assertEquals(
+ev-profile-summary-e5c5009d2662c5c1fc69d486c22fcb7f on instance 2: {"error":"EVIDENCE_NOT_FOUND","message":"no such evidence","traceId":"trace-20c96c83783a8e6d996b5d2f7dd51559","requestId":"req-9c048625de16b1587b42e20847e1a388","retryable":false}
+[1m=> Obtained[0m
+404
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-200[0m
+[92m+404[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.EvidenceAcrossTasksSpec.$init$$$anonfun$5$$anonfun$5[0m[1m([0m[1mEvidenceAcrossTasksSpec.scala[0m:[1m278[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.HashSet.foreach[0m[90m([0m[90mHashSet.scala[0m:[90m951[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.EvidenceAcrossTasksSpec.$init$$$anonfun$5[0m[1m([0m[1mEvidenceAcrossTasksSpec.scala[0m:[1m276[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.services.EvidenceAcrossTasksSpec[0m.[91mP15-WO-14 (finding 1, 3(a)): Q1's expired lookup is still in the table (TTL deletes lazily) when Q2 cites it: replaced, instance 2 serves Q2's bundle[0m [90m0.235s[0m munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/EvidenceAcrossTasksSpec.scala:329
+328:        val r = two.get(s"/v1/evidence/${Paths.encode(raw)}")
+[7m329:        assertEquals(r.status, 200, s"$raw on instance 2: ${r.body}")[0m
+330:        assertEquals(
+ev-profile-summary-e5c5009d2662c5c1fc69d486c22fcb7f on instance 2: {"error":"EVIDENCE_NOT_FOUND","message":"no such evidence","traceId":"trace-48a76f0101f32eca77a8637617147fa6","requestId":"req-93687ead62e03f4c1f4b0fc16b286b16","retryable":false}
+[1m=> Obtained[0m
+404
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-200[0m
+[92m+404[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.EvidenceAcrossTasksSpec.$init$$$anonfun$6$$anonfun$8[0m[1m([0m[1mEvidenceAcrossTasksSpec.scala[0m:[1m329[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.HashSet.foreach[0m[90m([0m[90mHashSet.scala[0m:[90m951[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.EvidenceAcrossTasksSpec.$init$$$anonfun$6[0m[1m([0m[1mEvidenceAcrossTasksSpec.scala[0m:[1m327[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.services.EvidenceAcrossTasksSpec[0m.[91mP15-WO-14 (finding 3(b)): every lookup put fails: the answer is still 200 and recorded, the failure is counted, the next answer is 200 too[0m [90m0.112s[0m java.util.NoSuchElementException: key not found: replaced
+[90m    at [0m[90mscala.collection.MapOps.default[0m[90m([0m[90mMap.scala[0m:[90m289[0m[90m)[0m
+[90m    at [0m[90mscala.collection.MapOps.default$[0m[90m([0m[90mMap.scala[0m:[90m288[0m[90m)[0m
+[90m    at [0m[90mupickle.core.LinkedHashMap.default[0m[90m([0m[90mLinkedHashMap.scala[0m:[90m12[0m[90m)[0m
+[90m    at [0m[90mscala.collection.MapOps.apply[0m[90m([0m[90mMap.scala[0m:[90m176[0m[90m)[0m
+[90m    at [0m[90mscala.collection.MapOps.apply$[0m[90m([0m[90mMap.scala[0m:[90m175[0m[90m)[0m
+[90m    at [0m[90mupickle.core.LinkedHashMap.apply[0m[90m([0m[90mLinkedHashMap.scala[0m:[90m12[0m[90m)[0m
+[90m    at [0m[90mujson.Value$Selector$StringSelector.apply[0m[90m([0m[90mValue.scala[0m:[90m138[0m[90m)[0m
+[90m    at [0m[90mujson.Value.apply[0m[90m([0m[90mValue.scala[0m:[90m98[0m[90m)[0m
+[90m    at [0m[90mujson.Value.apply$[0m[90m([0m[90mValue.scala[0m:[90m9[0m[90m)[0m
+[90m    at [0m[90mujson.Obj.apply[0m[90m([0m[90mValue.scala[0m:[90m207[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.EvidenceAcrossTasksSpec.$init$$$anonfun$7$$anonfun$11[0m[1m([0m[1mEvidenceAcrossTasksSpec.scala[0m:[1m376[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.EvidenceAcrossTasksSpec.$init$$$anonfun$7[0m[1m([0m[1mEvidenceAcrossTasksSpec.scala[0m:[1m375[0m[1m)[0m
+[32morg.scholarchain.services.EvidenceAcrossTasksSpec[0m: finished [90m2.091s[0m
+Test run [36morg.scholarchain.services.EvidenceAcrossTasksSpec[0m finished: [91m3 failed[0m, 0 ignored, 7 total [90m2.091s[0m
+Test run [36morg.scholarchain.services.DeployedCompositionSpec[0m started
+[91m==> X [0m[91morg.scholarchain.services.DeployedCompositionSpec[0m.[91mP15-WO-14: the DynamoDB stub evaluates IfAbsentEqualOrLonger as the adapter sends it: Created, Unchanged, kept, Replaced[0m [90m0.044s[0m munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/DeployedCompositionSpec.scala:326
+325:        assertEquals(storedBundle, Vector(b1))
+[7m326:        assertEquals(put(b2, exp + 10), Right(ItemPutOutcome.Replaced))[0m
+327:        assertEquals(storedBundle, Vector(b2))
+values are not the same
+[1m=> Obtained[0m
+Left(
+  value = ConditionFailed(
+    what = "scholarchain-local-evidence-lookup",
+    detail = "exists with another bundleId and no earlier expiresAt"
+  )
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Right([0m
+[91m-  value = Replaced()[0m
+[92m+Left([0m
+[92m+  value = ConditionFailed([0m
+[92m+    what = "scholarchain-local-evidence-lookup",[0m
+[92m+    detail = "exists with another bundleId and no earlier expiresAt"[0m
+[92m+  )[0m
+ )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.DeployedCompositionSpec.$init$$$anonfun$6[0m[1m([0m[1mDeployedCompositionSpec.scala[0m:[1m326[0m[1m)[0m
+[32morg.scholarchain.services.DeployedCompositionSpec[0m: finished [90m10.016s[0m
+Test run [36morg.scholarchain.services.DeployedCompositionSpec[0m finished: [91m1 failed[0m, 0 ignored, 15 total [90m10.016s[0m
+[error] Failed: Total 39, Failed 7, Errors 0, Passed 32
+[error] Failed tests:
+[error] 	org.scholarchain.services.PortsSpec
+[error] 	org.scholarchain.services.DeployedCompositionSpec
+[error] 	org.scholarchain.services.EvidenceAcrossTasksSpec
+[error] 	org.scholarchain.services.EvidenceLookupsSpec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 19 s, completed Nov 20, 2026, 11:00:06 PM

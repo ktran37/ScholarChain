@@ -1,0 +1,29 @@
+# P15-WO-01 hadoop-engineer (condensed excerpt of the final report; full text in the session transcript)
+
+STATUS: DONE. `sbt check` exit 0 (1489 s; suites 69/977/814 (1 skipped)/313/101/426/323/220/1317/127, 0 failed; "Recorded passing gate"; log `scratchpad/sbt-check.log`, 0 `[error]` lines). No AWS call, no guard block.
+
+- New `PipelineDriver --export-jsonl-root <root>`: after `_run-manifest.json` and `_SUCCESS`, writes `<root>/<S>/<R>/phase4-jsonl/` through the Hadoop FileSystem API; refuses a non-empty target before any job runs; does not change the run ID. `Phase4JsonlExport` now uses the FileSystem API (raw local FS locally, no `.crc`), create-only `create(path, overwrite=false)`; version stays `hadoop-jsonl-export/2`.
+- Byte identity: the orchestrator's 2026-11-20 run (`target/local-pipeline/20261120T175603Z/`) re-exported with the new code gives the same five sha256 values (selected-works 74a6f209…, match-candidates aa935df4…, pair-candidates 46deef3f…, works 0b00bdd3…, export-manifest.json 544762a6…).
+- Provenance addition (no algorithm change): run manifest `variable.frameworkCounters` (task counts, shuffle bytes, failed/killed attempts, task time, FS bytes). `hadoop-pipeline/2` not bumped (assumption 2, for the reviewer).
+- Tests: `PipelineDriverExportSpec` (14) and `FakeObjectStoreFs` (fake `s3://`, IAM prefix limits). "Fail before" not run: the tests call APIs that did not exist.
+- Files: modified `modules/hadoop/src/main/scala/org/scholarchain/hadoop/{Phase4JsonlExport,PipelineDriver,JobSupport}.scala`, `modules/hadoop/README.md`; created `modules/hadoop/src/test/scala/org/scholarchain/hadoop/{PipelineDriverExportSpec,FakeObjectStoreFs}.scala`.
+- Risks: (1) memory unmeasured: the export holds all four streams in the step's client JVM; linear estimate about 135 MB of files at 10k works, about 670 MB at 50k (estimate, not measured), heap about twice that; infra decides `HADOOP_CLIENT_OPTS`; measure at 10k first. (2) create-only is check-then-write on S3 (safe: new attempt = new run ID). (3) a failed export write on S3 leaves `*.jsonl` objects the EMR role cannot delete (human cleanup). (4) local runner reports job-level counters as 0. (5) S3 behaviour tested only through a fake.
+
+## Contract for P15-WO-06 (verbatim summary)
+
+- Driver args: `--output-root s3://<SC_ARTIFACT_BUCKET>/bounded-run/<env>/out/attempt-<n>` (unchanged) plus NEW `--export-jsonl-root s3://<curated bucket>/curated/hadoop`.
+- Run directory unchanged: `.../out/attempt-<n>/<S>/<R>/`, `<R>` = `run-<32 hex>` = `_run-manifest.json` `runId`.
+- Export: `s3://<curated>/curated/hadoop/<S>/<R>/phase4-jsonl/` (four `.jsonl` + `export-manifest.json` last) = `S3Layout.curatedHadoopTable(storage, <S>, <R>, "phase4-jsonl")`; ER task `--snapshot <S> --run-id <R>`.
+- Snapshot regex intersection: `^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$`.
+- Step stdout: `jsonl <file> lines=<n> sha256=<hex>` x4, `jsonl export: <uri>`, last line `complete: <run dir>/_run-manifest.json`; exit 2 on failure.
+- Only the export goes to `curated/hadoop/`; the run directory stays under `bounded-run/` (run-bounded-pipeline.sh lines 302, 514, 542, 703, 832; Spark reads `--hadoop-run-dir`; `curated/hadoop/<S>/<R>/enrichment/` is the loader's copy target, `RunLoader.scala:1619`).
+- IAM (to confirm): `emr_rw` already grants Get/Put on `curated/hadoop/*`; SSE-S3; check `WORKFLOW_MAX_ARGS` and the `$args` validation accept two more hadoopArgs; consider the client heap.
+- Follow-up text: `scripts/README.md:169` and `run-batch-task.sh` still say nothing stages `phase4-jsonl`.
+
+## P15-WO-01a repair round (2026-11-20; review C1, C2, findings 4, 7, 8)
+
+STATUS: DONE. `sbt check` exit 0 (1489 s; suites 69/977/814 (1 skipped)/101/326/426/323/220/1317/127, 0 failed; "Recorded passing gate"; log `scratchpad/wo01a-sbt-check.log`, 0 `[error]` lines, checked by the orchestrator).
+- C2 memory: two-pass streaming export. Pass 1 reads each stream into `ExternalRowSort` (new; bounded external merge sort, 64 MiB estimated sort buffer per stream, config `scholarchain.jsonl-export.sort-buffer-bytes`; spills deflate-1 run files with an end marker into a private temp dir under `scholarchain.jsonl-export.spill-dir`, default `java.io.tmpdir`; merge fan-in 64), validates in sorted order, computes count and sha256. Pass 2 streams each file again and checks count and sha256; manifest last. `verifyExportFs` compares by streamed sha256. Same total order as before (key then value by `String.compareTo`); SequenceFile key order NOT used (reducer parts unordered; Text byte order differs above U+FFFF). Measured peak heap (child JVMs): samples at `-Xmx64m` 46.3 MB; synthetic 100.7 MB `works.jsonl` at `-Xmx64m` with 8 MiB buffer 57.3 MB, exit 0; the whole-stream control OOMs as asserted. Need about 128 MiB heap at defaults, independent of corpus; spill disk about 16% of UTF-8 size (estimate about 22 MB at 10.5k works, about 105 MB at 50k).
+- C1: README and the PARTIAL OUTPUT REMAINS message state the IAM behaviour and recovery (new `--attempt`); `FakeObjectStoreFs` mirrors `emr_delete` patterns, per-instance state (finding 8), race mode. Finding 4: cleanup targets registered only after `create` returns; a file another writer created is left alone and reported. Finding 7: (snapshot, runId) keying stated.
+- Item 6 byte identity on the final code: standalone re-export into `scratchpad/wo01a-reexport-final` vs the old-code export: IDENTICAL on all five files (re-checked by the orchestrator with `cmp`).
+- New: `ExternalRowSort.scala`, `ExternalRowSortSpec.scala`, `ExportHeapProbe.scala`. Disclosed: the harness moved `sbt check` to the background after 180 s; one sleep-like wait loop was also backgrounded and not repeated. Open: EMRFS behaviour only via the fake; spill dir on the EMR primary (infra may set it to `/mnt`).

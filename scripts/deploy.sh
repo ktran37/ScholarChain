@@ -7,7 +7,14 @@
 #   scripts/deploy.sh --env course --plan-file target/plans/course/<...>.tfplan \
 #     --approval-record docs/agent-runs/<phase>/human-gate-deploy-<...>.md \
 #     [--push-image [--package-manifest target/package/<git-sha>/manifest.json]] [--skip-smoke]
+#     [--smoke-question <q> [--smoke-year-from <y> --smoke-year-to <y>] [--smoke-topic <t>]... | --smoke-no-topic]
 #     [--deployer-profile <AWS CLI profile>] [--report-dir <dir>] [--execute]
+#
+# Smoke question (Phase 14 follow-up): --smoke-question, --smoke-year-from, --smoke-year-to,
+# --smoke-topic (repeatable) and --smoke-no-topic are passed to smoke-test.sh as --question,
+# --year-from, --year-to, --topic and --no-topic (its defaults apply to what is not given). They
+# are checked here with smoke-test.sh's own rules BEFORE any build, push or apply (a test ties the
+# rules), so a bad value never fails only after the apply. deployment.json records them.
 #
 # Without --execute it is a dry run: every local check below runs, the full plan is shown and the
 # actions are printed; nothing is built, pushed or applied, and no AWS call is made.
@@ -113,6 +120,14 @@ RECORD=""
 PUSH_IMAGE=0
 PACKAGE_MANIFEST=""
 SKIP_SMOKE=0
+SMOKE_ARGS=()
+SMOKE_QUESTION=""
+SMOKE_QUESTION_COUNT=0
+SMOKE_YEAR_FROM=""
+SMOKE_YEAR_TO=""
+SMOKE_TOPICS=()
+SMOKE_NO_TOPIC=0
+smoke_value() { [[ $# -ge 2 && -n "$2" ]] || die "$1 needs a non-empty value"; }
 DEPLOYER_PROFILE=""
 REPORT_DIR=""
 EXECUTE=0
@@ -125,6 +140,11 @@ while [[ $# -gt 0 ]]; do
     --push-image) PUSH_IMAGE=1; shift ;;
     --package-manifest) PACKAGE_MANIFEST="${2:-}"; shift 2 ;;
     --skip-smoke) SKIP_SMOKE=1; shift ;;
+    --smoke-question) smoke_value "$@"; SMOKE_ARGS+=(--question "$2"); SMOKE_QUESTION="$2"; SMOKE_QUESTION_COUNT=$((SMOKE_QUESTION_COUNT + 1)); shift 2 ;;
+    --smoke-year-from) smoke_value "$@"; SMOKE_ARGS+=(--year-from "$2"); SMOKE_YEAR_FROM="$2"; shift 2 ;;
+    --smoke-year-to) smoke_value "$@"; SMOKE_ARGS+=(--year-to "$2"); SMOKE_YEAR_TO="$2"; shift 2 ;;
+    --smoke-topic) smoke_value "$@"; SMOKE_ARGS+=(--topic "$2"); SMOKE_TOPICS+=("$2"); shift 2 ;;
+    --smoke-no-topic) SMOKE_ARGS+=(--no-topic); SMOKE_NO_TOPIC=1; shift ;;
     --deployer-profile) DEPLOYER_PROFILE="${2:-}"; shift 2 ;;
     --report-dir) REPORT_DIR="${2:-}"; shift 2 ;;
     --execute) EXECUTE=1; shift ;;
@@ -136,6 +156,27 @@ done
 step "check inputs"
 require_env "$ENVIRONMENT"
 [[ -z "$DEPLOYER_PROFILE" ]] || set_deployer_profile "$DEPLOYER_PROFILE"
+# Smoke options: smoke-test.sh's rules (question 1..500 characters, years 1900..2099 in order,
+# topics 1..100 of [A-Za-z0-9 ._-]), checked before anything is built, pushed or applied.
+if ((${#SMOKE_ARGS[@]} > 0)); then
+  ((SKIP_SMOKE == 0)) || die "--smoke-* options and --skip-smoke exclude each other"
+  ((SMOKE_QUESTION_COUNT == 0)) || ((${#SMOKE_QUESTION} >= 1 && ${#SMOKE_QUESTION} <= 500)) || die "--smoke-question must be 1..500 characters"
+  ((SMOKE_QUESTION_COUNT <= 1)) || die "--smoke-question may be given once"
+  for y in "$SMOKE_YEAR_FROM" "$SMOKE_YEAR_TO"; do
+    [[ -z "$y" || "$y" =~ ^(19|20)[0-9]{2}$ ]] || die "--smoke-year-from and --smoke-year-to must be years 1900..2099"
+  done
+  # smoke-test.sh defaults the other year (2015..2026); both or neither keeps the range explicit.
+  [[ -n "$SMOKE_YEAR_FROM" || -z "$SMOKE_YEAR_TO" ]] && [[ -n "$SMOKE_YEAR_TO" || -z "$SMOKE_YEAR_FROM" ]] ||
+    die "--smoke-year-from and --smoke-year-to go together"
+  [[ -z "$SMOKE_YEAR_FROM" || -z "$SMOKE_YEAR_TO" ]] || ((SMOKE_YEAR_FROM <= SMOKE_YEAR_TO)) ||
+    die "--smoke-year-from ${SMOKE_YEAR_FROM} is after --smoke-year-to ${SMOKE_YEAR_TO}"
+  smoke_topic_re='^[A-Za-z0-9 ._-]{1,100}$'
+  for t in ${SMOKE_TOPICS[@]+"${SMOKE_TOPICS[@]}"}; do
+    [[ "$t" =~ $smoke_topic_re ]] || die "--smoke-topic must be 1..100 of [A-Za-z0-9 ._-]"
+  done
+  ((SMOKE_NO_TOPIC == 0 || ${#SMOKE_TOPICS[@]} == 0)) || die "--smoke-topic and --smoke-no-topic exclude each other"
+  ok "smoke options: ${SMOKE_ARGS[*]}"
+fi
 require_tools terraform jq git
 ROOT="$(tf_root "$ENVIRONMENT")"
 [[ -n "$PLAN_FILE" && -f "$PLAN_FILE" ]] || die "--plan-file is required and must exist"
@@ -177,7 +218,7 @@ show_plan_text "$ROOT" "$PLAN_FILE" "${REPORT_DIR}/plan.txt"
 plan_summary "$PLAN_JSON"
 PROTECTED="$(plan_protected_deletes "$PLAN_JSON")"
 ((PROTECTED == 0)) ||
-  die "the plan deletes or replaces the hand-made ${SC_READONLY_ROLE} role or its attachment (${PROTECTED} entries); no approval record can allow that"
+  die "the plan deletes or replaces the hand-made ${SC_READONLY_ROLE} role, its policy attachment or its inline policy (${PROTECTED} entries); no approval record can allow that"
 if ((SC_PLAN_DESTRUCTIVE > 0)) && [[ "$ALLOW_DESTRUCTIVE" != "yes" ]]; then
   die "the plan deletes or replaces ${SC_PLAN_DESTRUCTIVE} resource(s) and the record says allow-destructive: no"
 fi
@@ -307,7 +348,7 @@ if ((EXECUTE == 0)); then
     fi
     echo "  2. terraform apply ${PLAN_FILE}"
     echo "  3. wait for ECS services-stable and verify the running revision is ${SOURCE_SHA}"
-    ((SKIP_SMOKE == 1)) || echo "  4. scripts/smoke-test.sh --env ${ENVIRONMENT} through the CloudFront URL"
+    ((SKIP_SMOKE == 1)) || echo "  4. scripts/smoke-test.sh --env ${ENVIRONMENT}${SMOKE_ARGS[*]:+ ${SMOKE_ARGS[*]}} through the CloudFront URL"
   else
     echo "  1. terraform apply ${PLAN_FILE} (bootstrap: ECR repositories and lifecycle policies only)"
   fi
@@ -412,7 +453,8 @@ if [[ "$KIND" == "full" ]]; then
 
   if ((SKIP_SMOKE == 0)); then
     step "smoke test"
-    "${SC_REPO_ROOT}/scripts/smoke-test.sh" --env "$ENVIRONMENT" ${DEPLOYER_PROFILE:+--deployer-profile "$DEPLOYER_PROFILE"} ||
+    "${SC_REPO_ROOT}/scripts/smoke-test.sh" --env "$ENVIRONMENT" ${DEPLOYER_PROFILE:+--deployer-profile "$DEPLOYER_PROFILE"} \
+      ${SMOKE_ARGS[@]+"${SMOKE_ARGS[@]}"} ||
       die "smoke test failed after deploying ${SOURCE_SHA}; consider scripts/rollback.sh"
   fi
 fi
@@ -421,7 +463,10 @@ jq -n --arg env "$ENVIRONMENT" --arg kind "$KIND" --arg sha "$SOURCE_SHA" --arg 
   --arg digest "$IMAGE_DIGEST" --arg record "${SC_RECORD_CANON#"${SC_REPO_ROOT}/"}" --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
   --arg pkg "${PKG_MANIFEST_CANON#"${SC_REPO_ROOT}/"}" --arg lid "$PKG_IMAGE_ID" --arg region "$REGION" \
   --arg bdigest "$BATCH_IMAGE_DIGEST" --arg blid "$PKG_BATCH_IMAGE_ID" \
+  --argjson smokeArgs "$(printf '%s\0' ${SMOKE_ARGS[@]+"${SMOKE_ARGS[@]}"} | jq -Rs 'split("\u0000") | .[:-1]')" \
+  --argjson skipSmoke "$( ((SKIP_SMOKE == 1)) && echo true || echo false)" \
   '{environment:$env, region:$region, planKind:$kind, gitSha:$sha, headSha:$head, planSha256:$plan, taskDefinition:$td,
+    smoke:(if $kind != "full" then null else {skipped:$skipSmoke, arguments:$smokeArgs} end),
     imageDigest:$digest, batchImageDigest:$bdigest, approvalRecord:$record, finishedAt:$at,
     packageManifest:(if $pkg == "" then null else $pkg end), localImageId:(if $lid == "" then null else $lid end),
     batchLocalImageId:(if $blid == "" then null else $blid end)}' >"${REPORT_DIR}/deployment.json"

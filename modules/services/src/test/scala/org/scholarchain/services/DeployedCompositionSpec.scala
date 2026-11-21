@@ -10,7 +10,9 @@ import org.scholarchain.services.TestKit.*
 import org.scholarchain.services.app.{QueryService, ServiceSettings}
 import org.scholarchain.services.auth.{Credential, TokenSource}
 import org.scholarchain.services.deployed.*
-import org.scholarchain.storage.api.schema.Tables
+import org.scholarchain.storage.api.{ItemPutOutcome, StorageError}
+import org.scholarchain.storage.api.schema.{EvidenceLookupRecord, Tables}
+import org.scholarchain.storage.aws.LiveClients
 
 /** P13B-B6 items 2, 5 and 7, and review findings P13B-R2-05 (a) (b), R5-12, R6-03 and R6-05: the
   * deployed composition over the live adapters, against local stubs only (127.0.0.1; no AWS,
@@ -209,6 +211,21 @@ class DeployedCompositionSpec extends FunSuite {
         assertEquals(audit("client")("provider").str, "anthropic")
         // the job went through DynamoDB as well
         assert(w.memory.size("scholarchain-local-query-job") >= 1)
+        // P15-WO-05a item 4: the shared evidence lookups went through DynamoDB (PutItem with the
+        // IfAbsentEqualOrLonger condition, P15-WO-14), one per evidence ID of the answer's bundle
+        val bundle = ujson.read(ev.body)
+        val ids = Vector("graphEvidence", "semanticContext")
+          .flatMap(k => bundle.obj.get(k).toVector.flatMap(_.arr))
+          .map(_("evidenceId").str)
+          .distinct
+        assert(ids.nonEmpty, ev.body.take(400))
+        assertEquals(w.memory.size(DeployedStubs.EvidenceLookupTable), ids.size)
+        val lookupLine = log.all
+          .flatMap(l => scala.util.Try(ujson.read(l)).toOption)
+          .find(_.obj.get("event").exists(_.str == "evidence_lookup_write"))
+          .getOrElse(fail(log.all.mkString("\n")))
+        assertEquals(lookupLine("created").num.toInt, ids.size, lookupLine.toString)
+        assertEquals(lookupLine("failed").num.toInt, 0, lookupLine.toString)
 
         // the providers were called through the composition, with the keys from their own IDs
         assert(w.anthropic.server.requests.nonEmpty)
@@ -248,6 +265,69 @@ class DeployedCompositionSpec extends FunSuite {
       } finally s.close()
       val after = w.storage.server.requests.size
       assert(after > 0)
+    } finally w.close()
+  }
+
+  test(
+    "P15-WO-05a item 4: two deployed tasks on one DynamoDB: GET /v1/evidence/{id} of task 1's answer is served by task 2"
+  ) {
+    val w = new World()
+    val log1 = new CapturingLog
+    val log2 = new CapturingLog
+    try {
+      val rt1 =
+        DeployedComposition.compose(w.config, Access.Stub, log1).fold(e => fail(e), identity)
+      val s1 = new Running(rt1, log1)
+      try {
+        val rt2 =
+          DeployedComposition.compose(w.config, Access.Stub, log2).fold(e => fail(e), identity)
+        val s2 = new Running(rt2, log2)
+        try {
+          val r =
+            s1.post("/v1/query", ujson.Obj("question" -> BryantMetrics), token = Some(ApiToken))
+          assertEquals(r.status, 200, r.body)
+          val id = r.json("claims").arr.flatMap(_("evidenceIds").arr).head.str
+          val path = s"/v1/evidence/${org.scholarchain.services.http.Paths.encode(id)}"
+          val e1 = s1.get(path, token = Some(ApiToken))
+          assertEquals(e1.status, 200, e1.body)
+          val e2 = s2.get(path, token = Some(ApiToken))
+          assertEquals(e2.status, 200, e2.body)
+          assertEquals(e2.body, e1.body)
+          assertEquals(e2.json("evidenceId").str, id)
+        } finally s2.close()
+      } finally s1.close()
+    } finally w.close()
+  }
+
+  test(
+    "P15-WO-14: the DynamoDB stub evaluates IfAbsentEqualOrLonger as the adapter sends it: Created, Unchanged, kept, Replaced"
+  ) {
+    val w = new World()
+    try {
+      val clients = LiveClients.stubbed(w.config).fold(e => fail(e.toString), identity)
+      try {
+        val kv = clients.keyValues
+        val t = DeployedStubs.EvidenceLookupTable
+        val ev = "ev-text-chunk-" + "7" * 32
+        val (b1, b2) = ("eb-" + "a" * 32, "eb-" + "b" * 32)
+        val exp = java.time.Instant.now().getEpochSecond + 3600
+        def put(bundle: String, expiresAt: Long) =
+          EvidenceLookupRecord
+            .of("alice", ev, bundle, expiresAt)
+            .flatMap(EvidenceLookupRecord.toItem)
+            .flatMap(kv.put(t, _, EvidenceLookupRecord.writeCondition))
+        def storedBundle =
+          w.memory.items(t).flatMap(i => EvidenceLookupRecord.fromItem(i).toOption).map(_.bundleId)
+        assertEquals(put(b1, exp), Right(ItemPutOutcome.Created))
+        assertEquals(put(b1, exp + 10), Right(ItemPutOutcome.Unchanged))
+        assert(put(b2, exp).left.exists(_.isInstanceOf[StorageError.ConditionFailed]))
+        assert(put(b2, exp - 10).left.exists(_.isInstanceOf[StorageError.ConditionFailed]))
+        assertEquals(storedBundle, Vector(b1))
+        assertEquals(put(b2, exp + 10), Right(ItemPutOutcome.Replaced))
+        assertEquals(storedBundle, Vector(b2))
+        assert(put(b1, exp).left.exists(_.isInstanceOf[StorageError.ConditionFailed]))
+        assertEquals(storedBundle, Vector(b2))
+      } finally clients.close()
     } finally w.close()
   }
 

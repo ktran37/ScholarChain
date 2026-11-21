@@ -220,6 +220,7 @@ class LiveClientConfigSpec extends FunSuite with TestSupport {
     val t = fullWith()
     t("dynamoDb").obj.remove("queryJob")
     t("dynamoDb").obj.remove("idempotencyKey")
+    t("dynamoDb").obj.remove("evidenceLookup") // P15-WO-11; see EvidenceLookupConfigSpec
     val d = okAll(resolve(t)).dynamoDb.getOrElse(fail("no dynamoDb"))
     assertEquals(d, sampleDynamoDb)
     assertEquals(d.byFieldName.size, 16)

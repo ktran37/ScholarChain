@@ -243,6 +243,70 @@ object JobSupport {
       .filter(_._2 != 0L)
       .toMap
 
+  /** Hadoop task counters recorded per job as provenance (P15-WO-01; run manifest
+    * `variable.frameworkCounters`). `REDUCE_OUTPUT_RECORDS` counts only `context.write`; the
+    * streams are written through `MultipleOutputs`, so the output record counts are the
+    * ScholarChain `*_EMITTED` counters, not this one.
+    */
+  val FrameworkTaskCounters: Vector[org.apache.hadoop.mapreduce.TaskCounter] = {
+    import org.apache.hadoop.mapreduce.TaskCounter.*
+    Vector(
+      MAP_INPUT_RECORDS,
+      MAP_OUTPUT_RECORDS,
+      MAP_OUTPUT_BYTES,
+      MAP_OUTPUT_MATERIALIZED_BYTES,
+      SPLIT_RAW_BYTES,
+      COMBINE_INPUT_RECORDS,
+      REDUCE_INPUT_GROUPS,
+      REDUCE_INPUT_RECORDS,
+      REDUCE_OUTPUT_RECORDS,
+      REDUCE_SHUFFLE_BYTES,
+      SHUFFLED_MAPS,
+      FAILED_SHUFFLE,
+      SPILLED_RECORDS,
+      CPU_MILLISECONDS,
+      GC_TIME_MILLIS,
+      PHYSICAL_MEMORY_BYTES
+    )
+  }
+
+  /** Hadoop job counters recorded per job (task counts, failed and killed attempts, task time). */
+  val FrameworkJobCounters: Vector[org.apache.hadoop.mapreduce.JobCounter] = {
+    import org.apache.hadoop.mapreduce.JobCounter.*
+    Vector(
+      TOTAL_LAUNCHED_MAPS,
+      TOTAL_LAUNCHED_REDUCES,
+      NUM_FAILED_MAPS,
+      NUM_FAILED_REDUCES,
+      NUM_KILLED_MAPS,
+      NUM_KILLED_REDUCES,
+      DATA_LOCAL_MAPS,
+      RACK_LOCAL_MAPS,
+      OTHER_LOCAL_MAPS,
+      MILLIS_MAPS,
+      MILLIS_REDUCES,
+      VCORES_MILLIS_MAPS,
+      VCORES_MILLIS_REDUCES,
+      MB_MILLIS_MAPS,
+      MB_MILLIS_REDUCES
+    )
+  }
+
+  /** The named task and job counters (zeros kept) and every non-zero file-system counter as
+    * `fs.<NAME>` (for example `fs.S3_BYTES_READ`, `fs.FILE_BYTES_WRITTEN`).
+    */
+  def frameworkCounterMap(c: org.apache.hadoop.mapreduce.Counters): Map[String, Long] = {
+    val named =
+      FrameworkTaskCounters.map(e => e.name -> c.findCounter(e).getValue) ++
+        FrameworkJobCounters.map(e => e.name -> c.findCounter(e).getValue)
+    val fsGroup = Option(c.getGroup(classOf[org.apache.hadoop.mapreduce.FileSystemCounter].getName))
+      .map(_.iterator().asScala.toVector)
+      .getOrElse(Vector.empty)
+      .map(x => s"fs.${x.getName}" -> x.getValue)
+      .filter(_._2 != 0L)
+    (named ++ fsGroup).toMap
+  }
+
   /** Writes `<jobDir>/_job-manifest.json`: provenance of the job (inputs with sha256, counters). */
   def writeJobManifest(
       conf: Configuration,

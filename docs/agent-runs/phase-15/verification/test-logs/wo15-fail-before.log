@@ -1,0 +1,500 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/storage-api/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 2 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/storage/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 6 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/storage/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 40 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/storage/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.storage.load.VectorCapLoadSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.VectorCapLoadSpec[0m.[91ma cap below the total COMPLETEs: 100 of 368 loaded, 268 withheld, the run activated (the per-pass budget equal to the cap)[0m [90m0.51s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/VectorCapLoadSpec.scala:104
+103:    val r = loader(f, s).load(location, fullInputs.copy(embedder = Some(e)))
+[7m104:    assertEquals((r.status, vec(r).status), (RunStatus.COMPLETED, EntryStatus.LOADED), r.refusal)[0m
+105:    assertEquals(r.activation.map(a => (a.status, a.activeRunId)), Some((ActivationStatus.ACTIVATED, Some(RunId))))
+None
+[1m=> Obtained[0m
+Tuple2(
+  _1 = PARTIAL(),
+  _2 = DEFERRED()
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+ Tuple2(
+[91m-  _1 = COMPLETED(),[0m
+[91m-  _2 = LOADED()[0m
+[92m+  _1 = PARTIAL(),[0m
+[92m+  _2 = DEFERRED()[0m
+ )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.VectorCapLoadSpec.$init$$$anonfun$3[0m[1m([0m[1mVectorCapLoadSpec.scala[0m:[1m104[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.VectorCapLoadSpec[0m.[91ma cap equal to the total: COMPLETED, nothing withheld, the vectors of an uncapped load[0m [90m0.241s[0m java.util.NoSuchElementException: None.get
+[90m    at [0m[90mscala.None$.get[0m[90m([0m[90mOption.scala[0m:[90m627[0m[90m)[0m
+[90m    at [0m[90mscala.None$.get[0m[90m([0m[90mOption.scala[0m:[90m626[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.VectorCapLoadSpec.$init$$$anonfun$4[0m[1m([0m[1mVectorCapLoadSpec.scala[0m:[1m147[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.VectorCapLoadSpec[0m.[91ma cap above the total: COMPLETED, nothing withheld, every summary loaded[0m [90m0.195s[0m java.util.NoSuchElementException: None.get
+[90m    at [0m[90mscala.None$.get[0m[90m([0m[90mOption.scala[0m:[90m627[0m[90m)[0m
+[90m    at [0m[90mscala.None$.get[0m[90m([0m[90mOption.scala[0m:[90m626[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.VectorCapLoadSpec.$init$$$anonfun$5[0m[1m([0m[1mVectorCapLoadSpec.scala[0m:[1m162[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.VectorCapLoadSpec[0m.[91mdeterminism: the same subset and the same withheld list for two runs and other batch sizes[0m [90m0.173s[0m java.util.NoSuchElementException: None.get
+[90m    at [0m[90mscala.None$.get[0m[90m([0m[90mOption.scala[0m:[90m627[0m[90m)[0m
+[90m    at [0m[90mscala.None$.get[0m[90m([0m[90mOption.scala[0m:[90m626[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.VectorCapLoadSpec.run$1[0m[1m([0m[1mVectorCapLoadSpec.scala[0m:[1m176[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.VectorCapLoadSpec.$init$$$anonfun$6[0m[1m([0m[1mVectorCapLoadSpec.scala[0m:[1m178[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.VectorCapLoadSpec[0m.[91ma per-pass budget below the cap: DEFERRED passes, then COMPLETED with the same subset[0m [90m0.145s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/VectorCapLoadSpec.scala:198
+197:    assertEquals(r1.activation, None)
+[7m198:    assertEquals(vec(r1).vectorCap.map(_.vectorsWithheldByCap), Some(248L))[0m
+199:    val r2 = loader(f, s).load(location, inputs)
+values are not the same
+[1m=> Obtained[0m
+None
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Some([0m
+[91m-  value = 248[0m
+[91m-)[0m
+[92m+None[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.VectorCapLoadSpec.$init$$$anonfun$7[0m[1m([0m[1mVectorCapLoadSpec.scala[0m:[1m198[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.VectorCapLoadSpec[0m.[91mresume after an interrupt (--max-seconds) loads the same subset and completes[0m [90m0.284s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/VectorCapLoadSpec.scala:224
+223:    assertEquals((r.status, vec(r).status), (RunStatus.COMPLETED, EntryStatus.LOADED), r.refusal)
+[7m224:    assertEquals(vectorKeys(f), firstKeys(120))[0m
+225:    assertEquals(vec(r).vectorCap.map(c => (c.selected, c.vectorsWithheldByCap)), Some((120L, 248L)))
+values are not the same
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+ HashSet(
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:04a709b73d0c4a53cda063c63e75cd65",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:34dcb189d189d6825631b8fc9000e027",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:52be793b8240b0397e5077fd55700f1e",[0m
+   "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:2396cf9253dee5fe3ce5aa931f82206e",
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:a32fd7574cde518d2cab38dabe0cd85b",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:bf471bdee4a0d9023df379aa9e5e3aba",[0m
+   "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:4193f5ac926b3d0ba5517faec72d223f",
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:185ccf973df1d69a82a05f70714804c0",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:9e8a13b81d4d8d75dbaa34fd13c0a433",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:903c95e3c03645a592a487a5a130c0e1",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:b9d427906d16cde9d9a8e990750974e5",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:f83566a918db664049ec5839e2a9196f",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:ab9fbd913a0763b08dfe3f3fd24b4006",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:549c94343b9a3f328cf7d34b65b081f2",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:e155d85289088b2a18d6f09365f2be70",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:5ee0446e5af5393484915997f73c1de1",[0m
+   "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:30d29452e368976f94a2249e3d557064",
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:4eb9955a1ce51bf6da4dc9998e8b21d7",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:185ccf973df1d69a82a05f70714804c0",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:9fb91a01271d5f43404601c0b868d86c",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:792afe5a2e4ce06e2753666811b86ca6",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:c5c361fa2b51dbd7019f7c4f118c26d1",[0m
+   "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:3404bf72a6eff79d516ef7e6133d9568",
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:a23b568418b31d9455a9000066de9f68",[0m
+   "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:2ceb8d0d5f47c78c0873775b87354ca2",
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:de3a400279c632213c53542994b99a26",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:d49c9708aee76de5bf8f0ed19d92816b",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:f3a7ad4f7c7b7b0e2d6fada53da7ddba",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:4eb9955a1ce51bf6da4dc9998e8b21d7",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:86614d0a9c99686b6a8b3200331b83ad",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:f603e531e916c8b9efca874806414d11",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:118310fa5babc024cf4a83eda703199e",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:f0a9f317f940077171d58e67cb30e7b5",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:97a3e4891efa944dd8c9a71f1e0dfc5e",[0m
+   "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:52af6038d9d857b2c270ef2639357573",
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:9638f25bdf92fdaa4543c91c421b2650",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:862f7584b522e8e0c261708f4d8de98d",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:b312178883a8855c8bcec276b062bc2a",[0m
+   "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:318d497065a5360ea1b2a1e9809399fe",
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:118310fa5babc024cf4a83eda703199e",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:87cb5dd7178bd0032bce55eb7aadb679",[0m
+   "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:4e04cf7b7dfe603370258ab555bdd34d",
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:9e24ae898148d816cae6d240e76df365",[0m
+   "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:448e01d93a685a95208e112389d553f6",
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:e165e69a19daa57538f61c6df3fade37",[0m
+   "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:456bb3719afad7c0bd6fadacf143e0f5",
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:624395bf23fef39136b4e6459e8c554d",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:d5501eaf096517a9470770e105bcabd2",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:7bf4559bb8775558af95e1ad1e45df08",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:5a2c107ff89b0e2b8df1753bb5a7e1af",[0m
+   "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:2b265f47cd589cb2debf9bdfbdf00efc",
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:8a4e586696c25b55b8bdb0650a744804",[0m
+   "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:229c1accd383c4791e805bc85bd0d4f5",
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:ca5a2042f80e4129c430b2b70f701b65",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:b8056727a4cddd5e66760eb5af532236",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:f176f6c9d17d72fc7d5cf41a4801bfe0",[0m
+   "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:3c360ee830bb6c93292edd4905061230",
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:e24c4a141793a99bb73e9f691b7f7544",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:e90126c3ef1ddcff618901a55f874f3c",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:c05524bad1b486a3ca1dd768dd0eeeac",[0m
+   "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:23b56adefc6150d432bd491e1841841d",
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:6d5c86b714f311d32d6cd428ce6442bb",[0m
+   "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:36822556a9c29bb46497df447549cb70",
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:b24fb8a551b0a3fdd4962721dcb6379d",[0m
+   "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:4270c9f6e683241cac06adc2779eb51b",
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:84ba4c0f369bcac19e6d8951139f3d33",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:7eb1505d246ce2adcdd7d25eb1c468ce",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:923b0200b8e1a25b5c62f59d88c8746f",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:a92d390f22693eac5d70b8980a3755c3",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:58bb5911977bb76774d1690a6193f5fb",[0m
+   "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:13e30af1e5a81cd99a5270dffa540548",
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:56651a77b40322da22b4fcf7f950f527",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:6ed4702a826668db0511b4cf5a36427c",[0m
+   "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:457b0318d6f5dde1d3b4317ab2d27fd4",
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:87ed31e3ce48c928c59ad2640a6b62c8",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:7d24cff069fb20984dc64961693b640f",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:62c8ed81a35b2e89d123ef9a58f2f562",[0m
+   "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:12edac7602f06ab1443ab5a035e5215b",
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:8b767e14323b22ff7dbe28caf9c3a9ef",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:bfd9dee973b4194121e46557ab80dfe7",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:e501e52300648330281af8c6bc2aa0b7",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:b8364b4025f20f9ba8916c5881b3d8ad",[0m
+   "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:1f5e5b995b67ef51c46dc30261a40b51",
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:0e772da1f82fe4d5eac7b7c50cf9b8df",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:e520f5b7e03fd4476bdf378df9e31bd9",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:9b804ed2905ac426ce7c2bc2d3fd5f75",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:b5fce08d612c3963bb6e8b3c65eede3e",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:ee3bf66de2437b82630081a9d076a5a4",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:ba1cdea4a1904e012581698538d1622b",[0m
+   "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:46bf800707904bfc89c28da259c992ff",
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:0e772da1f82fe4d5eac7b7c50cf9b8df",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:5394e424bbe919a254586a1e8b446360",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:a879c232b71fb29f45ff38ae42569eed",[0m
+   "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:44c4f43650458cf63c44cdc897ffe3a4",
+   "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:5320511e4868b4f3b7698a70ed7c06b3",
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:1b58dbd6b610f68d38d94a050f5f166e",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:d13d3000627bca19e6c2cf5be5a1bde2",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:9aa29262c538da01aa22ffe93978375c",[0m
+   "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:06ef02a1c4dd30601d5d6e11dee00b18",
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:b0807723e3e22ff5bf726927910e6610",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:fe690346e03597fcfc3801142954bbc2",[0m
+   "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:11e4290d87a4d843084bf2a23bd4df82",
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:3f3a2931d7318dfbb6073600d5aaa787",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:52f767e79aaff7d703befc2d43d542b6",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:478d0dd6205982db8d4d3f8a6e57e470",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:379d1fd210be666ef8d2a7152208f653",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:176d415912036374e2b11ee2fda1666a",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:52a07c57f1fb61dbf7506e2856789892",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:0e4e7a6ebf23f5afe6f15289f24137c6",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:2a02b16604c1cef71a410bb8717439ef",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:1cb5d6b9010ad20319fced1f56a317bd",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:2f01f8f10cab4076d639f72ec8cc0165",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:2d17e6c8836050c06dfa16db40ad60af",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:42a2a41888d790b72d56ea015c359a87",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:50b699f55c81aced9d5b4c333b28dc95",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:482f9af895d88dcd684c442414afafb5",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:3073ff3143f90fb0209cee9b989f45b4",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:0e262a98fac19fbbfff45ad62c2808c5",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:2202f866475a047671a12df3617c4012",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:0555c2ad520dab3efba922a4ab37730e",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:4d3531735f675047f20fe7fa7c93a078",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:1417fe8ba74c2c607eb7b17ee1890b7e",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:49bd18d1da7fbb6d092fbae04bb30c1e",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:033623e2c1d8c7343cdfec4e0372f197",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:14c20c3e7af8b870066b5081fd9c1ec8",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:493167ea6d68ddc64144f864a03fa5f8",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:4179a656327ebd3ceee07bf2f39ae8e4",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:0cf9a48cf0068f21b49dd24e003eadf5",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:4c5bc88493c100206934961c2e344dff",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:0fb60603678a3f9bba903756215e65b0",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:23779727fd3782999950c7294ec2deb2",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:3384b47d8efd1d2b1c35811b499c1512",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:008bf4b3095db89c6a36442049b07f4c",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:062d491014e86f068315b1d08b2f6d67",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:36b09e9821e51bd3602754cce09fc5c8",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:3644804ea4320aa7eb936c5831a749a4",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:07e375d4d83126f8b883da0230e27629",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:18fa7274247190648a1de44e123156af",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:3b0eb01daa000e0982d527b156749af9",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:4ffe2d31b266bf0ae7ad2dc280859798",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:261bbbdbce20a94fdd4246e0ba8b9707",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:4b74d0e5fa7b322e34dd7221d3c4d9d1",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:2563985d2b8d7dcca7c0c930eeabfa44",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:213057778fd22aad9199a2285abec038",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:1c08a8de2240e77396763539fe8e02a9",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:23b0bb35b9bda5319e9c2627da8d49fb",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:2aae9396d131fe8ed5d1f335522be58b",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:46a04a24f8c6ed335cf839ae0f213c4d",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:047a4863a8cea818586ddcbc03307c05",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:0974c395f518bedc3f2962b4e94bb89b",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:28cde75e4e8e901fe3cb3f4002d0b048",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:31014071b824b037fdc053b14bba39b6",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:285d28a656faf41b94fbe2dc22365700",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:2955d5d5a5ac022fa681ef634d91c82f",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:32e3e4f65193b657d5af89b148b8dc50",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:16d9525581152a984688ecc3a2a091ce",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:1e4b7c92847362409d33b8ebf41c589e",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:4e41a4697a93e580e49eb17a3e4513b1",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:4483021152486d61e523a9b30aa6a483",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:296da69a50a6495b1849c7c9235df404",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:21fcd837c5cffaf07baab728fe8d32ab",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:0a5c790a8faa2e0aeacb57e787da993d",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:1384ece471995da8bd5a50ce1bd07fa2",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:40aa6703d0581806c368d5ba994620cf",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:46d0ca7dc2c55d51c4e0c472ae07fbaf",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:01eaf613b327dc8a9fb58742a1cef258",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:47e42dae44ae7b8b954655d29db1d69b",[0m
+[91m-  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:1149e0de55991abb9c595ef83fca5d5e",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:d68b9d37d16c3b10e6386bf6d79b8e27",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:b74a943159c6b0e8a2b8f499277dac6e",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:1b58dbd6b610f68d38d94a050f5f166e",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:d798dbbdd62e352e5e306c0177421b7d",[0m
+[92m+  "run-9e35908d2405e70f02d7e11b7fb56137/sum-v1:d860179d9779b357afde8f4ffcd062bc",[0m
+   ...,
+   ...,
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+[92m+  ...,[0m
+   ...
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.VectorCapLoadSpec.$init$$$anonfun$8[0m[1m([0m[1mVectorCapLoadSpec.scala[0m:[1m224[0m[1m)[0m
+[32morg.scholarchain.storage.load.VectorCapLoadSpec[0m: finished [90m1.853s[0m
+Test run [36morg.scholarchain.storage.load.VectorCapLoadSpec[0m finished: [91m6 failed[0m, 0 ignored, 8 total [90m1.86s[0m
+[error] Failed: Total 8, Failed 6, Errors 0, Passed 2
+[error] Failed tests:
+[error] 	org.scholarchain.storage.load.VectorCapLoadSpec
+[error] (storage / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 12 s, completed Nov 20, 2026, 11:41:17 PM

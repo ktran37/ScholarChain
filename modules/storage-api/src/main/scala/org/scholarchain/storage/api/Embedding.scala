@@ -52,6 +52,158 @@ trait Embedder {
   def modelId: String
   def dimension: Int
   def embed(text: String): Either[EmbedError, Vector[Float]]
+
+  /** Many texts at once, in one provider request where the adapter can, with the number of provider
+    * requests made for them (P15-WO-04, counted since P15-WO-04a; the loader calls it with at most
+    * `EmbedLimits.forModel(modelId).maxInputs` texts and `maxTextBytes` UTF-8 bytes).
+    *
+    * Contract, as `embed` per text: exactly one result per input, in input order; every vector has
+    * exactly `dimension` finite values, not all zero; never throws. An error that concerns one text
+    * is that text's result only. A request-level error is every text's result, except that an
+    * `InvalidInput` of a request of several texts must not be reported for every text (it does not
+    * say which text is invalid, and the loader takes `InvalidInput` as the text's own fault): the
+    * adapter then embeds the texts one by one (`Embedder.batching` does this).
+    *
+    * `requests` (see `EmbedAllResult`) is the number of provider requests this call made: one per
+    * call of a single-text or batch operation of the adapter, every one-by-one call of a fallback
+    * included. Retries an adapter makes INSIDE one such call are not counted.
+    *
+    * Default: `embed` once per text, in order (one request per text, so `requests` is the text
+    * count), a non-fatal throwable taken as that text's `Unavailable`, so an adapter without a
+    * batch request behaves exactly as before. An adapter with a batch request overrides this method
+    * (`embedAll` is derived from it and cannot be overridden, so the count always belongs to the
+    * results).
+    */
+  def embedAllCounted(texts: Vector[String]): EmbedAllResult =
+    EmbedAllResult(texts.map(t => Embedder.guarded(embed(t))), texts.size)
+
+  /** The results of `embedAllCounted`, without the request count. */
+  final def embedAll(texts: Vector[String]): Vector[Either[EmbedError, Vector[Float]]] =
+    embedAllCounted(texts).results
+}
+
+/** The answer of `Embedder.embedAllCounted` (P15-WO-04a): one result per text, in input order, and
+  * the provider requests made for them (at least 0).
+  */
+final case class EmbedAllResult(
+    results: Vector[Either[EmbedError, Vector[Float]]],
+    requests: Int
+)
+
+object Embedder {
+
+  /** `op`, with a non-fatal throwable (outside the port contract) as `Unavailable`; a fatal one is
+    * never caught.
+    */
+  private[api] def guarded(
+      op: => Either[EmbedError, Vector[Float]]
+  ): Either[EmbedError, Vector[Float]] =
+    try op
+    catch {
+      case scala.util.control.NonFatal(t) =>
+        Left(EmbedError.Unavailable(s"the embedder threw $t (outside its port contract)"))
+    }
+
+  /** `single` with `embedAllCounted` sent through `batch`, an all-or-nothing request of many texts
+    * (for example rag's `BatchEmbedder.embedBatch`): one call of `batch` per `embedAllCounted` call
+    * with at least one text, none for no text.
+    *   - `Right` with one vector per text: each text gets its vector (the loader still checks each
+    *     one);
+    *   - `Left(InvalidInput)` for several texts: the texts are embedded one by one with
+    *     `single.embed`, so a valid text is never rejected for another text's fault and the invalid
+    *     one is still found;
+    *   - any other `Left` (`Transient`, `Unavailable`): that error for every text (the loader
+    *     retries `Transient` texts and reports each failed text; none is dropped);
+    *   - a `Right` with another number of vectors, `null`, or a non-fatal throwable: `Unavailable`
+    *     for every text.
+    *
+    * Requests counted (P15-WO-04a): 1 for the `batch` call, plus 1 per text in the one-by-one
+    * fallback (so 1 + n for a refused request of n texts); 0 for no text.
+    */
+  def batching(
+      single: Embedder,
+      batch: Vector[String] => Either[EmbedError, Vector[Vector[Float]]]
+  ): Embedder = new Embedder {
+    val modelId: String = single.modelId
+    val dimension: Int = single.dimension
+    def embed(text: String): Either[EmbedError, Vector[Float]] = single.embed(text)
+    override def embedAllCounted(texts: Vector[String]): EmbedAllResult =
+      if (texts.isEmpty) EmbedAllResult(Vector.empty, 0)
+      else {
+        val answer =
+          try batch(texts)
+          catch {
+            case scala.util.control.NonFatal(t) =>
+              Left(EmbedError.Unavailable(s"the embedder threw $t (outside its port contract)"))
+          }
+        answer match {
+          case Right(vs) if vs != null && vs.size == texts.size =>
+            EmbedAllResult(vs.map(Right(_)), 1)
+          case Right(vs) =>
+            val n = Option(vs).map(_.size.toString).getOrElse("no")
+            EmbedAllResult(
+              Vector.fill(texts.size)(
+                Left(
+                  EmbedError.Unavailable(
+                    s"the embedder returned $n vectors for ${texts.size} texts (outside its port contract)"
+                  )
+                )
+              ),
+              1
+            )
+          case Left(EmbedError.InvalidInput(_)) if texts.size > 1 =>
+            EmbedAllResult(texts.map(t => guarded(single.embed(t))), 1 + texts.size)
+          case Left(e) => EmbedAllResult(Vector.fill(texts.size)(Left(e)), 1)
+        }
+      }
+    override def toString: String = s"Embedder.batching($single)"
+  }
+}
+
+/** The request bounds of one embedding model: at most `maxInputs` texts and at most `maxTextBytes`
+  * UTF-8 bytes of input text per `Embedder.embedAllCounted` request. A single text is never split,
+  * so a request always holds at least one text.
+  */
+final case class EmbedRequestLimits(maxInputs: Int, maxTextBytes: Long) {
+  require(maxInputs >= 1 && maxTextBytes >= 1, "request bounds must be positive")
+}
+
+/** Request bounds of `Embedder.embedAllCounted` by embedding model ID (P15-WO-04; keyed by model
+  * since P15-WO-04a, review P15-WO-04 finding 5, because the token limit is model-specific).
+  *
+  * Known models (exact model ID, no case folding):
+  *   - `voyage-4-lite`, the configured embedding model: the Voyage embeddings API limits as read by
+  *     the orchestrator on 2026-11-17 and quoted in work order P13B-B5
+  *     (https://docs.voyageai.com/reference/embeddings-api; not fetched by storage-engineer): at
+  *     most 1,000 inputs and at most 1M tokens per request. No tokenizer is available, so the token
+  *     bound is enforced as 1,000,000 UTF-8 bytes of input text (a token covers at least one byte),
+  *     the same stand-in rag's `VoyageEmbedder` uses.
+  *
+  * Any other model ID gets `UnknownModel`: ONE text per request, the behaviour before P15-WO-04. It
+  * assumes nothing about an unknown provider's batch limits; a model is batched only after its
+  * limits are quoted from its provider and added here. A single text is never split (at most
+  * `EmbeddingDocument.MaxTextLength` UTF-16 characters, at most 3 UTF-8 bytes each, so at most
+  * 24,576 bytes).
+  */
+object EmbedLimits {
+
+  /** `voyage-4-lite`: 1,000 inputs and 1M tokens (as 1,000,000 UTF-8 bytes) per request. */
+  val VoyageFourLite: EmbedRequestLimits = EmbedRequestLimits(1000, 1000000L)
+
+  /** The models whose request limits are known, by exact model ID. */
+  val byModel: Map[String, EmbedRequestLimits] = Map("voyage-4-lite" -> VoyageFourLite)
+
+  /** The conservative default for a model not in `byModel`: one text per request. */
+  val UnknownModel: EmbedRequestLimits =
+    EmbedRequestLimits(1, 3L * EmbeddingDocument.MaxTextLength)
+
+  /** The bounds for `modelId`: its known limits, else `UnknownModel`. */
+  def forModel(modelId: String): EmbedRequestLimits = byModel.getOrElse(modelId, UnknownModel)
+
+  /** The most texts any known model takes per request (1,000): the upper bound of the loader's
+    * `embedBatchSize` setting.
+    */
+  val MaxInputsPerRequest: Int = (byModel.values.map(_.maxInputs) ++ Seq(1)).max
 }
 
 /** Why a summary was not rendered into an embedding document. */

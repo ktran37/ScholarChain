@@ -470,9 +470,30 @@ variable "emr_core_nodes" {
 }
 
 variable "emr_spot_task_max_nodes" {
-  description = "Upper bound of Spot task nodes added by managed scaling (0 = none, no task fleet)."
+  description = "Upper bound of Spot task nodes added by managed scaling in capacityMode \"managed\" (0 = none: only capacityMode \"fixed\" is offered). capacityMode \"fixed\" never has a task fleet."
   type        = number
   default     = 0
+}
+
+variable "emr_hadoop_client_heap_mb" {
+  description = <<-EOT
+    Max heap (MiB) of the Hadoop step's client JVM on the primary node (HADOOP_CLIENT_OPTS=-Xmx<n>m;
+    P15-WO-06 item 3). The Phase 4 JSON-lines export holds four streams in it (P15-WO-01 risk 1:
+    about 670 MB of files at 50k works, estimated, heap about twice that). Default 3072: m6g.xlarge
+    has 16 GiB (https://docs.aws.amazon.com/ec2/latest/instancetypes/gp.html); the primary node's
+    daemons have at most 8969 MiB of heap there (ResourceManager 2401, proxy server 2401, job
+    history server 2401, NameNode 1766;
+    https://docs.aws.amazon.com/emr/latest/ReleaseGuide/emr-hadoop-daemons.html), which leaves
+    about 7 GiB for the OS, the Spark history server and this client. 3072 is about 2.3 times the
+    1.34 GB estimate at 50k. c5.xlarge (8 GiB) is not covered by this reasoning. Changing it is a
+    Terraform change (one in-place update of the pipeline state machine).
+  EOT
+  type        = number
+  default     = 3072
+  validation {
+    condition     = var.emr_hadoop_client_heap_mb >= 512 && var.emr_hadoop_client_heap_mb <= 4096 && var.emr_hadoop_client_heap_mb == floor(var.emr_hadoop_client_heap_mb)
+    error_message = "emr_hadoop_client_heap_mb must be an integer 512..4096."
+  }
 }
 
 variable "emr_idle_timeout_seconds" {

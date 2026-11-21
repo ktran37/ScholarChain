@@ -196,6 +196,11 @@ locals {
     "affiliation-edges", "work-topic-links",
   ]
   runtime_write_tables = ["QueryJob", "IdempotencyKey", "QuerySession", "EvidenceBundle"]
+  # P15-WO-10 (human decision 2026-11-20, "Shared lookup table"): the API task reads and writes the
+  # evidence lookup with GetItem and PutItem (conditional put, IfAbsentOrEqual) and nothing else, so
+  # the table is left out of the runtime role's general read and gets its own statement; no other
+  # role names it (design docs/agent-runs/phase-15/work-orders/P15-WO-EV-shared-evidence-lookup.md).
+  evidence_lookup_table = "EvidenceLookup"
 
   # The Secrets Manager entries (modules/identity) each task role may read (decision 17). The one
   # list that both the role policies below and the task environments (task_model_env) are built
@@ -290,8 +295,9 @@ locals {
   role_statements = {
     runtime = concat(
       [
-        { Sid = "ReadDynamoDb", Effect = "Allow", Action = local.ddb_read, Resource = values(local.t) },
+        { Sid = "ReadDynamoDb", Effect = "Allow", Action = local.ddb_read, Resource = [for n, arn in local.t : arn if n != local.evidence_lookup_table] },
         { Sid = "WriteQueryRuntimeTables", Effect = "Allow", Action = local.ddb_write, Resource = [for n in local.runtime_write_tables : local.t[n]] },
+        { Sid = "EvidenceLookup", Effect = "Allow", Action = ["dynamodb:GetItem", "dynamodb:PutItem"], Resource = [local.t[local.evidence_lookup_table]] },
         { Sid = "QueryVectors", Effect = "Allow", Action = ["s3vectors:QueryVectors", "s3vectors:GetVectors"], Resource = local.index_arns },
         # Decision 18: neptune-db read actions only (no neptune-db:connect, the pre-1.2.0.0
         # all-actions grant; https://docs.aws.amazon.com/neptune/latest/userguide/iam-dp-actions.html).
@@ -460,10 +466,18 @@ locals {
     entity-resolution = merge(local.common_env, local.task_model_env["entity-resolution"])
   }
 
+  # P15-WO-09 (human decision 2026-11-20, "bigger ER task"): entity resolution holds the whole
+  # Phase 4 export in memory (about 5.5 to 7.2 heap bytes per input byte, P15-WO-05), so it runs at
+  # 1 vCPU / 8 GB, a valid Fargate size (1024 CPU units take 2 to 8 GB;
+  # https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-tasks-services.html). With
+  # -XX:MaxRAMPercentage=75.0 (docker/batch/Dockerfile) the heap is about 6 GiB and the services
+  # input limit maxHeap / 8 about 780 MB (was about 195 MB at 2 GB). On demand only: about $0.061
+  # per running hour on ARM ($0.03238/vCPU-hour, $0.00356/GB-hour), nothing while idle. The loader
+  # and embedding sizes are unchanged. scripts/run-batch-task.sh states this size (tied by its test).
   batch_sizes = {
     loader            = { cpu = 512, memory = 2048 }
     embedding         = { cpu = 256, memory = 1024 }
-    entity-resolution = { cpu = 512, memory = 2048 }
+    entity-resolution = { cpu = 1024, memory = 8192 }
   }
 
   container_defaults = {

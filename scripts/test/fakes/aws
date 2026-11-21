@@ -17,8 +17,25 @@
 #                         FAKE_SFN_UNIQUE_NAMES=1 a reused name fails with ExecutionAlreadyExists,
 #                         as a closed Standard execution's name does
 #   active-clusters       emr list-clusters --active
-#   cluster-project-<id>  emr describe-cluster ... Project tag value
+#   cluster-project-<id>  emr describe-cluster ... Project tag value (any other --query than the two below)
+#   (P15-WO-06b, the direct engine of run-bounded-pipeline.sh) emr create-cluster answers j-FAKEDIRECT1
+#                         and keeps its --steps file (created-steps.json), IdleTimeout and
+#                         --auto-terminate; get-auto-termination-policy, describe-cluster --query
+#                         Cluster.AutoTerminate and list-steps (Jar and Args[0..2]) read them back;
+#                         describe-cluster --query Cluster.Status.State answers cluster-state
+#                         (default TERMINATED); list-steps --query Steps[0].Status.State answers
+#                         step-state (default COMPLETED); terminate-clusters succeeds;
+#                         $FAKE_EMR_CREATE_RC makes create-cluster fail
 #   missing-keys          s3api head-object keys that do not exist
+#   head-objects.json     s3api head-object metadata per key ({"<key>": {ContentLength,
+#                         ChecksumSHA256}}; the checksum only with --checksum-mode ENABLED)
+#   existing-keys         s3api put-object --if-none-match "*" keys that exist (PreconditionFailed);
+#                         every put is logged to put-objects.log (bucket, key, --checksum-sha256)
+#                         and its body copied to put-<n> ($FAKE_S3_PUT_RC makes it fail;
+#                         $FAKE_S3_PUT_LOST_RESPONSE=1 stores it and then answers 412); the log line
+#                         also records the caller's AWS_MAX_ATTEMPTS
+#   list-counts.json      s3api list-objects-v2 --query length(...) count per --prefix
+#                         ({"<prefix>": n}); a prefix not listed falls back to existing-count
 #   existing-count        s3api list-objects-v2 --max-keys 1 count (default 0)
 #   run-prefixes          s3api list-objects-v2 --delimiter / common prefixes
 #   manifest.json         content written by s3 cp (single object)
@@ -135,14 +152,68 @@ case "${1:-} ${2:-}" in
     fi
     ;;
   "emr list-clusters") file active-clusters ;;
-  "emr describe-cluster") file "cluster-project-$(arg --cluster-id "$@")" ;;
+  "emr create-cluster") # P15-WO-06b: the direct engine's one cluster; the request is kept for read-back
+    [[ "${FAKE_EMR_CREATE_RC:-0}" == 0 ]] || { echo "create-cluster failed (fake)" >&2; exit "$FAKE_EMR_CREATE_RC"; }
+    steps="$(arg --steps "$@")"
+    cp "${steps#file://}" "${FAKE_DIR}/created-steps.json"
+    policy="$(arg --auto-termination-policy "$@")"
+    printf '%s\n' "${policy#IdleTimeout=}" >"${FAKE_DIR}/created-idle-timeout"
+    if [[ " $* " == *" --auto-terminate "* ]]; then echo True >"${FAKE_DIR}/created-auto-terminate"; else echo False >"${FAKE_DIR}/created-auto-terminate"; fi
+    echo "j-FAKEDIRECT1"
+    ;;
+  "emr get-auto-termination-policy") file created-idle-timeout ;;
+  "emr describe-cluster")
+    case "$(arg --query "$@")" in
+      Cluster.AutoTerminate) file created-auto-terminate ;;
+      Cluster.Status.State) if [[ -f "${FAKE_DIR}/cluster-state" ]]; then file cluster-state; else echo TERMINATED; fi ;;
+      *) file "cluster-project-$(arg --cluster-id "$@")" ;;
+    esac
+    ;;
+  "emr list-steps") # from the steps given to create-cluster
+    case "$(arg --query "$@")" in
+      'Steps[0].Status.State') if [[ -f "${FAKE_DIR}/step-state" ]]; then file step-state; else echo COMPLETED; fi ;;
+      *) jq -r '.[] | [.Jar, .Args[0], .Args[1], .Args[2]] | @tsv' "${FAKE_DIR}/created-steps.json" ;;
+    esac
+    ;;
+  "emr terminate-clusters") : ;;
   "s3api head-object")
     key="$(arg --key "$@")"
     if grep -qxF "$key" "${FAKE_DIR}/missing-keys" 2>/dev/null; then
       echo "An error occurred (404) when calling the HeadObject operation: Not Found (fake)" >&2
       exit 254
     fi
-    echo '{}'
+    # head-objects.json: {"<key>": {ContentLength, ChecksumSHA256, ...}}; ChecksumSHA256 only with
+    # --checksum-mode ENABLED, as the real API returns it.
+    meta='{}'
+    if [[ -f "${FAKE_DIR}/head-objects.json" ]]; then
+      meta="$(jq -c --arg k "$key" '.[$k] // {}' "${FAKE_DIR}/head-objects.json")"
+    fi
+    if [[ "$(arg --checksum-mode "$@")" != ENABLED ]]; then meta="$(jq -c 'del(.ChecksumSHA256)' <<<"$meta")"; fi
+    echo "$meta"
+    ;;
+  "s3api put-object") # $FAKE_DIR/put-objects.log: one line per call; the body is copied to put-<n>
+    key="$(arg --key "$@")"
+    if [[ "$(arg --if-none-match "$@")" == "*" ]] && grep -qxF "$key" "${FAKE_DIR}/existing-keys" 2>/dev/null; then
+      echo "An error occurred (PreconditionFailed) when calling the PutObject operation: At least one of the pre-conditions you specified did not hold (fake)" >&2
+      exit 254
+    fi
+    [[ "${FAKE_S3_PUT_RC:-0}" == 0 ]] || { echo "put failed (fake)" >&2; exit "$FAKE_S3_PUT_RC"; }
+    n=$(($(grep -c . "${FAKE_DIR}/put-objects.log" 2>/dev/null || echo 0) + 1))
+    cp "$(arg --body "$@")" "${FAKE_DIR}/put-${n}"
+    printf '%s\t%s\t%s\tAWS_MAX_ATTEMPTS=%s\n' "$(arg --bucket "$@")" "$key" "$(arg --checksum-sha256 "$@")" "${AWS_MAX_ATTEMPTS:-unset}" >>"${FAKE_DIR}/put-objects.log"
+    # The object now exists: later head-object calls see it (size of the body, the given checksum
+    # unless $FAKE_S3_PUT_STORED_SHA overrides what is "stored").
+    if [[ -f "${FAKE_DIR}/missing-keys" ]]; then grep -vxF "$key" "${FAKE_DIR}/missing-keys" >"${FAKE_DIR}/missing-keys.tmp" || true; mv "${FAKE_DIR}/missing-keys.tmp" "${FAKE_DIR}/missing-keys"; fi
+    printf '%s\n' "$key" >>"${FAKE_DIR}/existing-keys"
+    [[ -f "${FAKE_DIR}/head-objects.json" ]] || echo '{}' >"${FAKE_DIR}/head-objects.json"
+    jq --arg k "$key" --argjson n "$(wc -c <"${FAKE_DIR}/put-${n}" | tr -d ' ')" --arg c "${FAKE_S3_PUT_STORED_SHA:-$(arg --checksum-sha256 "$@")}" \
+      '.[$k] = {ContentLength: $n, ChecksumSHA256: $c}' "${FAKE_DIR}/head-objects.json" >"${FAKE_DIR}/head-objects.tmp"
+    mv "${FAKE_DIR}/head-objects.tmp" "${FAKE_DIR}/head-objects.json"
+    if [[ "${FAKE_S3_PUT_LOST_RESPONSE:-0}" == 1 ]]; then # stored, but the caller sees a 412 (a retried request whose first answer was lost)
+      echo "An error occurred (PreconditionFailed) when calling the PutObject operation: At least one of the pre-conditions you specified did not hold (fake)" >&2
+      exit 254
+    fi
+    jq -n --arg c "$(arg --checksum-sha256 "$@")" '{ETag: "\"fake\"", ChecksumSHA256: $c}'
     ;;
   "s3api list-objects-v2")
     if [[ "$(arg --query "$@")" == "Contents[].Key" ]]; then # keys under --bucket/--prefix
@@ -155,7 +226,10 @@ case "${1:-} ${2:-}" in
         if [[ -n "$keys" ]]; then echo "$keys"; else echo "None"; fi
       fi
     elif [[ " $* " == *" --delimiter "* ]]; then file run-prefixes; else
-      if [[ -f "${FAKE_DIR}/existing-count" ]]; then file existing-count; else echo 0; fi
+      pfx="$(arg --prefix "$@")"
+      if [[ -f "${FAKE_DIR}/list-counts.json" ]] && jq -e --arg p "$pfx" 'has($p)' "${FAKE_DIR}/list-counts.json" >/dev/null; then
+        jq -r --arg p "$pfx" '.[$p]' "${FAKE_DIR}/list-counts.json"
+      elif [[ -f "${FAKE_DIR}/existing-count" ]]; then file existing-count; else echo 0; fi
     fi
     ;;
   "s3 cp")

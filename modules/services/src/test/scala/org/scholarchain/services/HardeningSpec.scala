@@ -330,13 +330,24 @@ class HardeningSpec extends FunSuite {
     // room for q queries (each writes a job, an audit record and an evidence bundle), with q
     // chosen so that the store with the fixtures alone is at most 99 % full
     val q = math.ceil((n / 0.99 - n) / 3).toInt
+    // P15-WO-05a item 4: the first answer also writes one EvidenceLookup item per evidence ID; the
+    // same question asked again cites the same IDs, whose lookups are kept or replaced in place
+    // (P15-WO-14, amendment 1: a later expiresAt replaces), never added: the count stays e
+    val e = {
+      val p = running()
+      try {
+        assertEquals(p.query(BryantMetrics).status, 200)
+        p.rt.store.size(p.rt.tables.of(Tables.EvidenceLookup).toOption.get)
+      } finally p.close()
+    }
+    assert(e > 0, "the answer has evidence")
     val clock = new ShiftedClock
     val s = running(
       // the shortest job TTL the settings accept with the 60 s async deadline (R3-6): > 120 s
       adjust = _.copy(
         jobTtlSeconds = 180,
         idempotencyTtlSeconds = 60,
-        storeMaxItems = n + 3 * q,
+        storeMaxItems = n + 3 * q + e,
         storeReadyFillPercent = 99
       ),
       clock = clock
@@ -348,10 +359,12 @@ class HardeningSpec extends FunSuite {
       assertEquals(ready0.status, 200, ready0.body)
       assert(storeCheck(ready0))
       (1 to q).foreach(k => assertEquals(s.query(BryantMetrics).status, 200, s"query $k"))
-      assertEquals(s.rt.store.totalItems, n + 3 * q)
+      assertEquals(s.rt.store.totalItems, n + 3 * q + e)
       val bundles = s.rt.tables.of(Tables.EvidenceBundle).toOption.get
       val audits = s.rt.tables.of(Tables.QuerySession).toOption.get
+      val lookups = s.rt.tables.of(Tables.EvidenceLookup).toOption.get
       assertEquals((s.rt.store.size(bundles), s.rt.store.size(audits)), (q, q))
+      assertEquals(s.rt.store.size(lookups), e)
       // full: readiness says so, and the next query is refused
       val full = s.get("/readyz", token = None)
       assertEquals(full.status, 503, full.body)
@@ -367,6 +380,7 @@ class HardeningSpec extends FunSuite {
       assertEquals(after.status, 200, after.body)
       assert(storeCheck(after))
       assertEquals((s.rt.store.size(bundles), s.rt.store.size(audits)), (0, 0))
+      assertEquals(s.rt.store.size(lookups), 0, "the lookups expire with their job")
       assertEquals(s.rt.store.totalItems, n)
       assertEquals(s.query(BryantMetrics).status, 200, "the store recovered")
     } finally s.close()

@@ -55,7 +55,7 @@ variables {
     reports = "arn:aws:s3:::rp", logs = "arn:aws:s3:::l", artifact = "arn:aws:s3:::a"
   }
   table_arns = { for n in [
-    "RunLedger", "ArtifactRegistry", "EntityLinkCache", "QuerySession", "EvidenceBundle", "QueryJob", "IdempotencyKey",
+    "RunLedger", "ArtifactRegistry", "EntityLinkCache", "QuerySession", "EvidenceBundle", "QueryJob", "IdempotencyKey", "EvidenceLookup",
     "researcher-metrics", "researcher-resolution", "researcher-uncertainty", "component-membership", "community-membership",
     "bridges", "coreness", "path-evidence", "edge-support", "affiliation-edges", "work-topic-links",
   ] : n => "arn:aws:dynamodb:us-east-1:111122223333:table/${n}" }
@@ -482,6 +482,72 @@ run "task_role_s3_writes" {
       startswith(p, trimsuffix(g, "*"))])
     ])])
     error_message = "P14-WO-01: every s3:PutObject prefix of a role is also an s3:GetObject prefix (the 412 HeadObject read-back)."
+  }
+}
+
+# P15-WO-10 (human decision 2026-11-20, "Shared lookup table"; design
+# docs/agent-runs/phase-15/work-orders/P15-WO-EV-shared-evidence-lookup.md): the API task role, and
+# no other task role, may GetItem and PutItem on the EvidenceLookup table, and nothing else on it
+# (not the general DynamoDB read of the runtime role: no BatchGetItem, Query or DescribeTable).
+run "evidence_lookup_grant" {
+  command = plan
+
+  assert {
+    condition = [for s in jsondecode(aws_iam_role_policy.task["runtime"].policy).Statement : {
+      sid = s.Sid, effect = s.Effect, actions = toset(flatten([s.Action])), resources = flatten([s.Resource])
+      } if contains(flatten([s.Resource]), var.table_arns["EvidenceLookup"])] == [{
+      sid = "EvidenceLookup", effect = "Allow", actions = toset(["dynamodb:GetItem", "dynamodb:PutItem"]), resources = [var.table_arns["EvidenceLookup"]]
+    }]
+    error_message = "P15-WO-10: exactly one runtime statement names the EvidenceLookup ARN: Sid EvidenceLookup, Allow, dynamodb:GetItem and dynamodb:PutItem, on that ARN only."
+  }
+  assert {
+    condition = alltrue([for r in ["loader", "embedding", "entity-resolution"] : alltrue([
+      for s in jsondecode(aws_iam_role_policy.task[r].policy).Statement :
+      !contains(flatten([s.Resource]), var.table_arns["EvidenceLookup"]) && !anytrue([for x in flatten([s.Resource]) : can(regex("(?i)evidencelookup|\\*", x)) && startswith(x, "arn:aws:dynamodb")])
+    ])])
+    error_message = "P15-WO-10: the loader, embedding and entity-resolution roles get no access to EvidenceLookup (by ARN or by a DynamoDB wildcard)."
+  }
+  assert {
+    condition = alltrue([for s in jsondecode(aws_iam_role_policy.task["runtime"].policy).Statement :
+      !contains(flatten([s.Resource]), var.table_arns["EvidenceLookup"]) || s.Sid == "EvidenceLookup"
+    ]) && length([for s in jsondecode(aws_iam_role_policy.task["runtime"].policy).Statement : s if s.Sid == "ReadDynamoDb" && length(flatten([s.Resource])) == length(var.table_arns) - 1]) == 1
+    error_message = "P15-WO-10: the runtime role's general DynamoDB read covers every table except EvidenceLookup."
+  }
+}
+
+# P15-WO-09 (human decision 2026-11-20, "bigger ER task"): the entity-resolution task is 1 vCPU /
+# 8 GB, a valid Fargate size (1024 CPU units: 2 to 8 GB in 1 GB steps; Fargate task CPU and memory,
+# https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-tasks-services.html). The JVM
+# heap follows from -XX:MaxRAMPercentage=75.0 (docker/batch/Dockerfile): about 6 GiB, so the input
+# limit maxHeap / 8 (services EntityResolutionJob) is about 780 MB. Only that family changes: the
+# loader (0.5 vCPU / 2 GB), the embedding task (0.25 vCPU / 1 GB) and the API task (the
+# service_cpu and service_memory variables) keep their sizes, on the same ARM64 platform.
+run "batch_task_sizes" {
+  command = plan
+  assert {
+    condition     = aws_ecs_task_definition.batch["entity-resolution"].cpu == "1024" && aws_ecs_task_definition.batch["entity-resolution"].memory == "8192"
+    error_message = "P15-WO-09: the entity-resolution task is 1 vCPU / 8 GB (cpu 1024, memory 8192)."
+  }
+  assert {
+    condition = (
+      contains([for g in range(2, 9) : tostring(g * 1024)], aws_ecs_task_definition.batch["entity-resolution"].memory) &&
+      aws_ecs_task_definition.batch["entity-resolution"].cpu == "1024"
+    )
+    error_message = "P15-WO-09: 1024 CPU units take 2 to 8 GB in 1 GB steps on Fargate."
+  }
+  assert {
+    condition = (
+      aws_ecs_task_definition.batch["loader"].cpu == "512" && aws_ecs_task_definition.batch["loader"].memory == "2048" &&
+      aws_ecs_task_definition.batch["embedding"].cpu == "256" && aws_ecs_task_definition.batch["embedding"].memory == "1024" &&
+      aws_ecs_task_definition.services.cpu == "256" && aws_ecs_task_definition.services.memory == "1024" &&
+      length(aws_ecs_task_definition.batch) == 3
+    )
+    error_message = "P15-WO-09: only the entity-resolution size changes; loader 512/2048, embedding 256/1024 and the API task (service_cpu 256, service_memory 1024 here) keep theirs."
+  }
+  assert {
+    condition = alltrue([for td in concat([aws_ecs_task_definition.services], values(aws_ecs_task_definition.batch)) :
+    one(td.runtime_platform).cpu_architecture == "ARM64" && td.requires_compatibilities == toset(["FARGATE"])])
+    error_message = "P15-WO-09: every task stays on ARM64 Fargate (the cost line uses the ARM price)."
   }
 }
 

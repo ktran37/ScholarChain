@@ -144,6 +144,15 @@ enum QueryResult {
   * `GET /v1/evidence/{evidenceId}` needs this index; a durable index needs a storage table
   * (recorded follow-up, not in this phase). Keyed by caller: the same evidence ID found by two
   * callers' queries is looked up in each caller's own bundle (finding 9).
+  *
+  * P15-WO-05a item 4: this index is the in-process cache in front of the shared `EvidenceLookup`
+  * table (`EvidenceLookups`), which every API task writes for its answers and reads on an index
+  * miss, so `GET /v1/evidence/{evidenceId}` answers on any task (`EvidenceAcrossTasksSpec`). The
+  * index keeps the most recent bundle per caller and evidence ID on this task; the shared table
+  * keeps the bundle of the job that expires last (`IfAbsentEqualOrLonger`, P15-WO-14, design
+  * amendment 1: a later `expiresAt` replaces the lookup, the same bundle is `Unchanged`, else the
+  * stored one is kept), so a lookup lives as long as the latest job that cites it. Without a
+  * configured lookup table the route answers only on the task that built the answer, as before.
   */
 final class EvidenceIndex(maxEntries: Int) {
   private val map = new java.util.LinkedHashMap[(String, String), String](1024, 0.75f, true) {
@@ -190,7 +199,8 @@ final class QueryService(
     runner: WorkflowRunner,
     evidence: EvidenceIndex,
     syncWaitGraceMs: Long = 0L,
-    log: LogSink = LogSink.stderr
+    log: LogSink = LogSink.stderr,
+    lookups: EvidenceLookups = EvidenceLookups.disabled
 ) {
 
   private val settings = runtime.settings
@@ -810,11 +820,15 @@ final class QueryService(
                 Move(JobState.RUNNING, Some(StageResult))
               )
             )
+            // once the answer has landed: the in-process index, then the shared lookup (one item
+            // per evidence ID, the job's caller, the job's expiry; P15-WO-05a item 4)
             val index: QueryJobRecord => Unit = done =>
               if (done.state == JobState.SUCCEEDED)
                 outcome.toOption.flatMap(_.bundle).foreach { b =>
-                  (b.graphEvidence ++ b.semanticContext)
-                    .foreach(i => evidence.put(job.principal, i.evidenceId, b.bundleId))
+                  val ids = (b.graphEvidence ++ b.semanticContext).map(_.evidenceId)
+                  ids.foreach(i => evidence.put(job.principal, i, b.bundleId))
+                  lookups.record(job.principal, job.jobId, b.bundleId, ids, done.expiresAt)
+                  ()
                 }
             settle(job.jobId, c => Option.when(c.state == JobState.RUNNING)(move), index)
           } else settle(job.jobId, c => Option.when(!c.state.terminal)(move))

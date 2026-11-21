@@ -28,6 +28,7 @@ import java.util.regex.Pattern
   * evidence     ev-<type slug>-<32 hex> bundle         eb-<32 hex>
   * run          run-<32 hex>            query          qry-<8..64 alphanumeric>
   * claim        claim-<positive integer without leading zero>
+  * evidence lookup key  el-<32 hex>     (the `lookupKey` of the `EvidenceLookup` table)
   * }}}
   *
   * There is no single "entity ID" predicate: a venue, institution and topic each have their own
@@ -229,6 +230,11 @@ object IdFormat {
 
   def isBundleId(id: String): Boolean = prefixedHex("eb-", id)
   def isRunId(id: String): Boolean = prefixedHex("run-", id)
+
+  /** `el-` plus 32 lowercase hex: the `lookupKey` of the shared `EvidenceLookup` table
+    * (`StableIds.evidenceLookupKey`, P15-WO-11).
+    */
+  def isEvidenceLookupKey(id: String): Boolean = prefixedHex("el-", id)
   def isQueryId(id: String): Boolean = id != null && matches(QueryRe, id)
   def isClaimId(id: String): Boolean = id != null && matches(ClaimRe, id)
 

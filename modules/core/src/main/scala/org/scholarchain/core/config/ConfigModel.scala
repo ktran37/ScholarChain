@@ -88,6 +88,17 @@ object NeptuneConfig {
   * use `queryRuntimeByLogicalId`. A set name follows the same naming rule and must differ from
   * every other name in the section. Setting one of them (in a document or through its environment
   * variable) makes the section present, so the sixteen names are then required.
+  *
+  * P15-WO-11 added one more optional name the same way: `evidenceLookup` (logical table
+  * `EvidenceLookup`, environment `SCHOLARCHAIN_DYNAMO_DB_EVIDENCE_LOOKUP`;
+  * `DynamoDbConfig.EvidenceLookupTable`), the shared evidence ID to bundle lookup that the API
+  * writes and reads (design `docs/agent-runs/phase-15/work-orders/P15-WO-EV-shared-evidence-
+  * lookup.md`; partition key `StableIds.evidenceLookupKey`). Default `None`, NOT required with the
+  * section, appended after `idempotencyKey` so every positional constructor call still compiles.
+  * Like the query runtime tables it is in none of the sixteen-table views and not in
+  * `queryRuntimeByLogicalId`; use `evidenceLookupByLogicalId`. A set name follows the same naming
+  * rule and must differ from every other name in the section, and setting it makes the section
+  * present.
   */
 final case class DynamoDbConfig(
     runLedger: String,
@@ -107,7 +118,8 @@ final case class DynamoDbConfig(
     affiliationEdges: String,
     workTopicLinks: String,
     queryJob: Option[String] = None,
-    idempotencyKey: Option[String] = None
+    idempotencyKey: Option[String] = None,
+    evidenceLookup: Option[String] = None
 ) {
 
   /** Field name (the configuration key under `dynamoDb`) and physical name of the sixteen required
@@ -133,6 +145,16 @@ final case class DynamoDbConfig(
     val logical = DynamoDbConfig.QueryRuntimeTables.toMap
     queryRuntimeByFieldName.map((field, name) => logical(field) -> name).toMap
   }
+
+  /** Field name and physical name of the shared evidence lookup table (P15-WO-11), when set. */
+  def evidenceLookupByFieldName: Vector[(String, String)] =
+    evidenceLookup.toVector.map(DynamoDbConfig.EvidenceLookupTable._1 -> _)
+
+  /** Physical name by logical table ID (`EvidenceLookup`) of the shared evidence lookup table;
+    * empty when it is not set.
+    */
+  def evidenceLookupByLogicalId: Map[String, String] =
+    evidenceLookup.map(DynamoDbConfig.EvidenceLookupTable._2 -> _).toMap
 
   /** Logical table ID and physical name, in `DynamoDbConfig.Tables` order (sixteen entries). */
   def byLogicalId: Vector[(String, String)] = {
@@ -187,6 +209,13 @@ object DynamoDbConfig {
     "queryJob" -> "QueryJob",
     "idempotencyKey" -> "IdempotencyKey"
   )
+
+  /** Configuration key under `dynamoDb` and logical table ID of the optional shared evidence lookup
+    * table (P15-WO-11). The names are binding: Terraform's `config_key = "evidenceLookup"` for
+    * table `EvidenceLookup` (`infra/terraform/modules/dynamodb/main.tf`), and storage-api's schema
+    * of the same logical ID.
+    */
+  val EvidenceLookupTable: (String, String) = "evidenceLookup" -> "EvidenceLookup"
 }
 
 /** Names of the S3 Vectors indexes, one per semantic document type. */
@@ -617,6 +646,8 @@ object SecretsConfig {
   * deployment-specific value, the provider switches default to `local` (no call), and every
   * deployment-specific value (buckets, endpoints, account, secrets, queue URLs, table names,
   * Bedrock IDs) still has no default.
+  *
+  * P15-WO-11 added `dynamoDb.evidenceLookup` the same way (optional, `None` when absent).
   *
   * A `null` for an optional value or an optional section means "not set": the value then takes its
   * default (`None` for an `Option`).

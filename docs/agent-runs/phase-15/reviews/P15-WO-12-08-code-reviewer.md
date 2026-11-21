@@ -1,0 +1,12 @@
+# Review of P15-WO-12 (run-ID goldens) and P15-WO-08 (`/build/` gitignore), code-reviewer (condensed excerpt; full text in the session transcript)
+
+VERDICT: APPROVE. Owners respected (rag-engineer `modules/rag/**`, service-engineer `modules/services/**`, build-engineer `.gitignore`). Reviewer did not run `sbt check` (read-only); relied on the orchestrator's combined-tree run (exit 0).
+
+1. INFO, rag `P13BRepair02DescriptorFallbackSpec.scala:129-138, 146, 196-216`: golden strengthened. Old values frozen as `PreWo11RunId`, `PreWo11AuditSha`, `PreWo11AuditShaCurrentPrompts` (equal to the removed lines); both sha checks kept (as one tuple assertion); new `answerHash == Hashing.textHash(response JSON)`; restoring only the old run ID and its answer hash reproduces both old audit shas, so only run-ID-derived values changed. No assertion removed.
+2. INFO, services contract JSONs: `query-response-sync.json` lines 49, 71, 93, 115, 136, 158 (`runId` only; HEAD held 6 occurrences, all replaced); `explain-response.json` lines 7, 50, 321 (`queryRunId`, `plan.provenance.runId`, `answerHash`; 3 occurrences, all replaced). `ContractExamplesSpec` unchanged.
+3. LOW (optional, service-engineer): the new `answerHash` (`sha256:848283f3…`) has no mechanical round-trip proof (old run ID -> old hash `f5f63d6b…`); evidence is the code trace and the passing test. Limited to hashed-but-not-shown fields, since no other line changed.
+4. LOW (optional, rag-engineer): stale comment at spec line 128 ("captured from the code before this repair"); lines 129-132 explain the update.
+5. INFO: the old ID `run-840b3ea831e298c77e84972888aded7a` remains only in historical `docs/agent-runs/phase-13b/**` records (kept). Limit: untracked files not searched (outside the reviewer allowlist); a stale frozen run ID there would fail `sbt check`.
+6. INFO, `.gitignore:10-15`: `/build/` is root-anchored and directory-only; no tracked file becomes ignored; matches `run-bounded-pipeline.sh` (ledger under `build/bounded-run-report/claims/`) and `require_clean_tree` (honours `.gitignore`). Note: a fresh clone or `git clean -X` loses the ledger; duplicate detection then relies on the archived copies under `docs/agent-runs`, which the scan includes.
+
+Assumptions: `git check-ignore` not on the reviewer allowlist (gitignore semantics plus empty `git status --ignored` used instead); other services test files and `scripts/**` belong to other reviews.

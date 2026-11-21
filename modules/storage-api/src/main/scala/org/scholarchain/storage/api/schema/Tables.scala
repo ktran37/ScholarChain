@@ -274,6 +274,44 @@ object Tables {
     */
   val queryRuntime: Vector[TableSchema] = Vector(QueryJob, IdempotencyKey)
 
+  // ---- shared evidence lookup (P15-WO-04a item 6) -----------------------------------------------
+
+  /** The shared evidence ID to bundle lookup that the API writes and reads, so
+    * `GET /v1/evidence/{evidenceId}` finds the bundle from any API task (human decision 2026-11-20
+    * "Shared lookup table"; binding design
+    * `docs/agent-runs/phase-15/work-orders/P15-WO-EV-shared-evidence-lookup.md`; table created by
+    * Terraform, P15-WO-10; config key `dynamoDb.evidenceLookup`, core
+    * `DynamoDbConfig.EvidenceLookupTable`). Item contract: `EvidenceLookupRecord`.
+    *
+    *   - Partition key `lookupKey` = core `StableIds.evidenceLookupKey(principal, evidenceId)`
+    *     (`el-<32 hex>`), the one function the writer and the reader both call; no sort key.
+    *   - Attributes `bundleId` (the `EvidenceBundle` key, `eb-...`), `expiresAt` (TTL, epoch
+    *     seconds, at least the job's) and `schemaVersion`.
+    *   - Disposable: operational, like the job tables; the bundle itself stays in `EvidenceBundle`.
+    *
+    * NOT in `all` (the sixteen `config-v1` tables, `DynamoDbConfig.LogicalTableIds`) and not in
+    * `queryRuntime` (core's `queryRuntimeByLogicalId`); `TableNames` accepts it (`defined`) and
+    * does not require it, so a configuration without `dynamoDb.evidenceLookup` still builds its
+    * names.
+    */
+  val EvidenceLookup: TableSchema = TableSchema(
+    "EvidenceLookup",
+    s(EvidenceLookupRecord.LookupKey),
+    None,
+    Some(ExpiresAt),
+    disposable = true,
+    Vector(
+      "GetItem(lookupKey = StableIds.evidenceLookupKey(principal, evidenceId)): the bundle one " +
+        "caller's evidence ID belongs to; the reader treats an item with expiresAt <= now as absent"
+    ),
+    "IfAbsentEqualOrLonger(bundleId, expiresAt) (design amendment 1, P15-WO-13): one evidence ID " +
+      "under one principal maps to one bundle at a time; absent is Created; an equal bundleId is " +
+      "Unchanged (nothing written, expiresAt not moved); another bundleId with a strictly earlier " +
+      "expiresAt is replaced (an expired item not yet deleted by TTL too); another bundleId " +
+      "expiring at the same time or later is refused, never overwritten; one atomic conditional " +
+      "put, so racing writers converge on the longest-lived bundle"
+  )
+
   private def loader(
       entry: String,
       partition: String,
@@ -389,8 +427,9 @@ object Tables {
   /** The sixteen `config-v1` tables: the control tables and the Spark loader tables. */
   val all: Vector[TableSchema] = control ++ loaderTables
 
-  /** Every table storage defines: `all` and the query runtime tables. */
-  val defined: Vector[TableSchema] = all ++ queryRuntime
+  /** Every table storage defines: `all`, the query runtime tables and the shared evidence lookup.
+    */
+  val defined: Vector[TableSchema] = all ++ queryRuntime :+ EvidenceLookup
 }
 
 /** Logical table ID to physical table name, built from configuration by the composition root. A

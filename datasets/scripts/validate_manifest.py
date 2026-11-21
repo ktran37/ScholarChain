@@ -12,7 +12,8 @@ Checks, in order (each prints PASS or FAIL lines; exit status 0 only if nothing 
                   the repository bound; provenance sidecars exist and agree; no unlisted file hides
                   under datasets/samples/; redaction invariants hold; synthetic-only is enforced;
   6. schema       schema notes, observed-field inventories and reference files exist, hashes match;
-  7. commands     every script named in a manifest command exists and knows the flags used;
+  7. commands     every script named in a manifest command exists and knows the flags used, and
+                  every command carries a '# OFFLINE' or '# NETWORK' label;
   8. bounds       no script defaults to a full-corpus download (static AST/text checks);
   9. linkage      the OpenAlex and Crossref provenance point at the committed DBLP DOI order file.
 Optional:  --xml-checks (xmllint DTD/XSD validation, needs xmllint and the cached XSDs),
@@ -44,7 +45,10 @@ DEFAULT_MANIFEST = DATASETS_DIR / "dataset-manifest.yaml"
 
 MAX_BYTES_DEFAULT_CEILING = 16 * 1024 * 1024   # a byte-bound option may not default above 16 MiB
 MAX_COUNT_DEFAULT_CEILING = 100                # a count-bound option may not default above 100
-URLOPEN_ALLOWED_IN = {"sc_common.py", "fetch_dblp_sample.py"}
+# Modules allowed to call urlopen or build_opener directly. build_opener is detected since
+# P15-WO-03a; fetch_crossref_author_retry.py (P5-WO-36, human-approved, its own no-redirect
+# opener) already used it and was not visible to the urlopen-only rule before.
+URLOPEN_ALLOWED_IN = {"sc_common.py", "fetch_dblp_sample.py", "fetch_crossref_author_retry.py"}
 SUBPROCESS_ALLOWED_IN = {"gen_orcid_synthetic.py", "validate_manifest.py"}
 
 
@@ -545,6 +549,11 @@ def check_schema(rep: Report, manifest: Dict[str, Any], root: Path) -> None:
             rep.ok(f"{key}: schema notes, observed fields and {len(sch.get('reference_files') or [])} reference files verified")
 
 
+# Every manifest command ends with a shell comment that says whether it can touch the network:
+# '# OFFLINE ...' or '# NETWORK ...' (a NETWORK command needs a human approval to run).
+COMMAND_LABEL_RE = re.compile(r"\s#\s(OFFLINE|NETWORK)\b")
+
+
 def script_flags(text: str) -> set:
     return set(re.findall(r"""["'](--[a-z][a-z0-9-]*)["']""", text))
 
@@ -561,6 +570,8 @@ def check_commands(rep: Report, manifest: Dict[str, Any], scripts_dir: Path) -> 
             if not isinstance(cmd, str):
                 rep.fail(f"{key}: command is not a string")
                 continue
+            if not COMMAND_LABEL_RE.search(cmd):
+                rep.fail(f"{key}: command has no '# OFFLINE' or '# NETWORK' label: {cmd}")
             for m in re.finditer(r"datasets/scripts/([A-Za-z0-9_]+\.py)((?:\s+--[a-z][a-z0-9-]*(?:\s+[0-9A-Za-z./_-]+)?)*)", cmd):
                 sp = scripts_dir / m.group(1)
                 if not sp.is_file():
@@ -622,10 +633,10 @@ def check_bounds(rep: Report, manifest: Dict[str, Any], scripts_dir: Path) -> No
                     uses_network = True
                     if not any(k.arg == "max_bytes" for k in node.keywords):
                         rep.fail(f"{sp.name}:{node.lineno}: http_get call without an explicit max_bytes")
-                if fname == "urlopen":
+                if fname in ("urlopen", "build_opener"):
                     uses_network = True
                     if sp.name not in URLOPEN_ALLOWED_IN:
-                        rep.fail(f"{sp.name}:{node.lineno}: urlopen outside the allowed modules")
+                        rep.fail(f"{sp.name}:{node.lineno}: {fname} outside the allowed modules")
                 if fname in ("urlretrieve", "system", "popen"):
                     rep.fail(f"{sp.name}:{node.lineno}: forbidden call {fname}")
                 if fname == "add_argument" and node.args and isinstance(node.args[0], ast.Constant):
@@ -699,6 +710,11 @@ def check_linkage(rep: Report, root: Path) -> None:
 _AUTO = object()
 
 
+# Every xmllint call starts with these: --nonet forbids fetching a DTD or XSD over the network, so
+# the XML checks are offline by construction (the schemas come from schemas/ and .cache/ only).
+XMLLINT_BASE_ARGS = ("--nonet", "--noout")
+
+
 def check_xml(rep: Report, root: Path, xmllint: Any = _AUTO, cache_root: Optional[Path] = None) -> None:
     """DTD check of the DBLP sample and XSD check of the synthetic ORCID records.
 
@@ -712,7 +728,7 @@ def check_xml(rep: Report, root: Path, xmllint: Any = _AUTO, cache_root: Optiona
         rep.skip("xmllint not found: the DBLP DTD validation was NOT performed")
         rep.skip("xmllint not found: the ORCID XSD validation was NOT performed")
         return
-    r = subprocess.run([xmllint, "--noout", "--valid", "--path", str(root / "schemas/dblp"),
+    r = subprocess.run([xmllint, *XMLLINT_BASE_ARGS, "--valid", "--path", str(root / "schemas/dblp"),
                         str(root / "samples/dblp/dblp-2026-11-01-sample.xml")], capture_output=True, text=True)
     if r.returncode == 0:
         rep.ok("DBLP sample is valid against dblp-2023-06-28.dtd")
@@ -725,7 +741,7 @@ def check_xml(rep: Report, root: Path, xmllint: Any = _AUTO, cache_root: Optiona
                  "(run: python3 -I datasets/scripts/fetch_orcid_xsd.py, which needs network, 25 files, about 140 KB)")
         return
     for p in sorted((root / "samples/orcid").glob("orcid-synthetic-*.xml")):
-        r = subprocess.run([xmllint, "--noout", "--schema", str(xsd), str(p)], capture_output=True, text=True)
+        r = subprocess.run([xmllint, *XMLLINT_BASE_ARGS, "--schema", str(xsd), str(p)], capture_output=True, text=True)
         if r.returncode == 0:
             rep.ok(f"{p.name} validates against the pinned ORCID record-3.0 XSD")
         else:
@@ -1100,6 +1116,7 @@ def self_test(manifest: Dict[str, Any], root: Path, scripts_dir: Path) -> int:
         ("real sample under synthetic-only license", lambda m: m["datasets"]["orcid"]["integrity"]["samples"][0].__setitem__("kind", "sample"), "synthetic-only"),
         ("command with undefined flag", lambda m: m["datasets"]["dblp"]["retrieval"]["commands"].append("python3 -I datasets/scripts/fetch_dblp_sample.py --download-everything"), "does not define --download-everything"),
         ("reference file hash wrong", lambda m: m["datasets"]["dblp"]["schema"]["reference_files"][0].__setitem__("sha256", "1" * 64), "reference file sha256 mismatch"),
+        ("command without a network label", lambda m: m["datasets"]["crossref"]["validation"]["commands"].append("python3 -I datasets/scripts/validate_manifest.py"), "no '# OFFLINE' or '# NETWORK' label"),
     ]
     failures = 0
     print("self-test: each mutation must make the validator report an error containing the keyword")
@@ -1115,6 +1132,8 @@ def self_test(manifest: Dict[str, Any], root: Path, scripts_dir: Path) -> int:
     # static bound check against synthetic bad scripts
     with tempfile.TemporaryDirectory() as tmp:
         t = Path(tmp)
+        (t / "bad_opener.py").write_text(
+            "import urllib.request\nurllib.request.build_opener()\n", encoding="utf-8")
         (t / "bad_fetch.py").write_text(
             "import argparse\nimport sc_common as sc\nap=argparse.ArgumentParser()\n"
             "import subprocess\nap.add_argument('--max-bytes', type=int, default=10**12)\n"
@@ -1122,7 +1141,8 @@ def self_test(manifest: Dict[str, Any], root: Path, scripts_dir: Path) -> int:
         (t / "run.sh").write_text("#!/bin/sh\npython3 -I fetch.py --refresh\ncurl -O https://example.invalid/x\n", encoding="utf-8")
         rep = Report()
         check_bounds(rep, {"datasets": {}}, t)
-        wanted = ["without an explicit max_bytes", "exceeds", "--dry-run", "--refresh", "downloader", "imports subprocess"]
+        wanted = ["without an explicit max_bytes", "exceeds", "--dry-run", "--refresh", "downloader", "imports subprocess",
+                  "build_opener outside the allowed modules"]
         for w in wanted:
             hit = any(w in e for e in rep.errors)
             print(f"  {'OK  ' if hit else 'MISS'} static bound check flags: {w}")
@@ -1162,6 +1182,28 @@ def self_test_extra(manifest: Dict[str, Any], root: Path, scripts_dir: Path) -> 
     expect("XSD cache absent + --xml-checks: validator FAILS (skipped)", any("SKIPPED" in e for e in r.errors))
     r = validate(copy.deepcopy(manifest), root, scripts_dir, xml_checks=True, cache_root=empty_cache, allow_skip=True)
     expect("XSD cache absent + --allow-skip: no error", not r.errors, f"{len(r.errors)} errors")
+    # ---- every xmllint invocation carries --nonet (recorded with a stand-in subprocess.run)
+    calls = []
+    real_run = subprocess.run
+    fake_cache = Path(tempfile.mkdtemp(prefix="fakexsd-"))
+    pins = json.loads((root / "schemas/orcid/xsd-pins.json").read_text(encoding="utf-8"))
+    fake_xsd = fake_cache / "orcid" / f"xsd-{pins['upstream_commit'][:8]}" / pins["root_schema"]
+    fake_xsd.parent.mkdir(parents=True)
+    fake_xsd.write_text("<schema/>", encoding="utf-8")
+
+    def recorder(argv, **kwargs):
+        calls.append(list(argv))
+        return subprocess.CompletedProcess(argv, 0, "", "")
+    subprocess.run = recorder
+    try:
+        check_xml(Report(), root, xmllint="xmllint-stand-in", cache_root=fake_cache)
+    finally:
+        subprocess.run = real_run
+        shutil.rmtree(fake_cache, ignore_errors=True)
+    orcid_files = len(list((root / "samples/orcid").glob("orcid-synthetic-*.xml")))
+    expect("every xmllint call passes --nonet (DTD and XSD paths)",
+           len(calls) == 1 + orcid_files and all("--nonet" in c for c in calls),
+           f"{len(calls)} calls, {sum('--nonet' in c for c in calls)} with --nonet")
     r = validate(copy.deepcopy(manifest), root, scripts_dir)
     expect("default run states plainly that XML validation was NOT performed",
            any("XML validation" in x and "NOT performed" in x for x in r.not_run) and not r.skips and not r.errors)

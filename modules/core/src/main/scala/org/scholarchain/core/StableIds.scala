@@ -41,6 +41,8 @@ import ViolationCode.*
   * evidence      ev-<type slug>-hash32("evidence/v1", type, dataset id, sourceRecordId, snapshot, textHash)
   * chunk/profile chunk-v1:hash32("chunk/v1", entityId, sourceVersion, documentType, ordinal|"-", textHash)
   * bundle        eb-hash32("bundle/v1", queryId, n, e1..en)             (sorted, de-duplicated evidence IDs)
+  * evidence lookup key  el-hash32("evidence-lookup/v1", principal, evidenceId)
+  *               (the `lookupKey` of the `EvidenceLookup` table; principal hashed exactly as given)
   * run           run-hash32("run/v1", jobName, codeVersion, inputDigest, configDigest, attempt)
   * venue/institution/topic fallback  <kind>-v1:hash32("synthetic-entity/v1", kind, normalizedName)
   * snapshot      snapshot:<dataset id>@<percent-encoded version>
@@ -705,6 +707,36 @@ object StableIds {
         .map(e => Violation(MALFORMED_ID, "evidenceIds", s"'$e' is not a valid evidence ID"))
         .toLeft(())
     } yield "eb-" + Hashing.hash32("bundle/v1", (Seq(queryId, ids.size.toString) ++ ids)*)
+
+  /** The partition key `lookupKey` of the shared `EvidenceLookup` DynamoDB table (P15-WO-11; design
+    * `docs/agent-runs/phase-15/work-orders/P15-WO-EV-shared-evidence-lookup.md`): `el-` +
+    * `hash32("evidence-lookup/v1", principal, evidenceId)`. The writer and the reader of the table
+    * both call this one function, so they cannot compute different keys.
+    *
+    *   - `principal` is the caller's principal name, hashed exactly as given: no trimming and no
+    *     case folding, so `alice` and `Alice` are two callers. A blank value, a value with leading
+    *     or trailing whitespace, a value over 512 characters, or one with an unpaired surrogate is
+    *     `MALFORMED_ID` at `principal`.
+    *   - `evidenceId` must be an evidence ID (`IdFormat.isEvidenceId`); otherwise `MALFORMED_ID` at
+    *     `evidenceId`.
+    *
+    * Neither rejected value is echoed in the violation. The key is one-way: it carries no readable
+    * principal or evidence ID, and the result passes `IdFormat.isEvidenceLookupKey`.
+    */
+  def evidenceLookupKey(principal: String, evidenceId: String): Either[Violation, String] =
+    for {
+      p <- nonBlank("principal", principal)
+      _ <- Either.cond(
+        p == p.trim,
+        (),
+        Violation(MALFORMED_ID, "principal", "must not have leading or trailing whitespace")
+      )
+      _ <- Either.cond(
+        IdFormat.isEvidenceId(evidenceId),
+        (),
+        Violation(MALFORMED_ID, "evidenceId", "not a valid evidence ID")
+      )
+    } yield "el-" + Hashing.hash32("evidence-lookup/v1", p, evidenceId)
 
   /** Run ID for a run manifest key. `attempt` starts at 1 and distinguishes reruns of the same job,
     * code, inputs, and configuration.

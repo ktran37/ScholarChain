@@ -75,10 +75,17 @@ final case class LoadInputs(
   *      graph-writer lease released; DynamoDB items; embeddings (only now, and not at all when the
   *      vector step is already COMPLETED), semantic-context text and vectors, in RunLedger-tracked
   *      batches that a resumed load skips once COMPLETED, with stored embeddings reused
-  *      (`VectorBatches`, `EmbeddingCache`, P8-WO-01); rejected-record files;
+  *      (`VectorBatches`, `EmbeddingCache`, P8-WO-01), with a total vector cap only for the cap's
+  *      subset, after the cap is bound to the run (`VectorCap`, P15-WO-15); rejected-record files
+  *      and the withheld-by-cap list;
   *   8. only when every selected entry is LOADED or ALREADY_LOADED and every Neptune load is
   *      COMPLETED: the load report and its ArtifactRegistry record, then the run step COMPLETED;
-  *      otherwise the run step PARTIAL. Either way the lease is released;
+  *      otherwise the run step PARTIAL. Either way the lease is released, also when a renewal
+  *      failed but the lease is still this loader's, and when the loader thread is interrupted (the
+  *      dispatcher's `--max-seconds` stop: the pass stops at the next renewal, or the interrupt's
+  *      throwable is rethrown after the release), each release only while this loader holds the
+  *      lease (`RunLedger.releaseHeld`, P15-WO-04) and sent once more when a second interrupt
+  *      aborts it (`RunLoader.releasing`, P15-WO-04a); a crash keeps it until it expires;
   *   9. after COMPLETED only: the active-run pointer (`ActiveRun`, human decision "Loader on
   *      completion"), reported in `LoadReport.activation`.
   *
@@ -662,23 +669,31 @@ final class RunLoader(ports: LoadPorts, settings: LoadSettings, sleeper: Sleeper
                 ) match {
                   case Left(r)      => refused(runId, Some(m), r, attempt)
                   case Right(lease) =>
-                    bindContent(ledger, m) match {
-                      case Right(_) =>
-                        write(location, m, inputs, p, Writers(ledger, graph, active), lease)
-                      // Nothing but the run step was written; the lease is released PARTIAL
-                      // and the next pass is refused by checkContent.
-                      case Left(r) =>
-                        val released = ledger.release(lease, RunLedger.Partial, r.toString)
-                        report(
-                          runId,
-                          RunStatus.PARTIAL,
-                          Some(m),
-                          Vector.empty,
-                          Vector.empty,
-                          Vector.empty,
-                          Some((r.toString +: released.left.toSeq.map(_.toString)).mkString("; ")),
-                          released.map(_.version).getOrElse(lease.version)
-                        )
+                    val held = new HeldLeases(lease)
+                    releasedWhenStopped(ledger, graph, held) {
+                      bindContent(ledger, m) match {
+                        case Right(_) =>
+                          write(location, m, inputs, p, Writers(ledger, graph, active), held)
+                        // Nothing but the run step was written; the lease is released PARTIAL
+                        // and the next pass is refused by checkContent.
+                        case Left(r) =>
+                          val released =
+                            RunLoader.releasing(
+                              held.release(ledger, RunLedger.Partial, r.toString)
+                            )
+                          report(
+                            runId,
+                            RunStatus.PARTIAL,
+                            Some(m),
+                            Vector.empty,
+                            Vector.empty,
+                            Vector.empty,
+                            Some(
+                              (r.toString +: released.left.toSeq.map(_.toString)).mkString("; ")
+                            ),
+                            released.map(_.version).getOrElse(held.run.version)
+                          )
+                      }
                     }
                 }
             }
@@ -726,6 +741,64 @@ final class RunLoader(ports: LoadPorts, settings: LoadSettings, sleeper: Sleeper
       val sha = RunFiles.sha256(bytes)
       for {
         key <- S3Layout.loadRejections(
+          settings.storage,
+          m.load.runId,
+          e.target,
+          e.name,
+          e.format,
+          sha.stripPrefix("sha256:").take(16)
+        )
+        _ <- Retry
+          .run(settings.retry, sleeper)(
+            ports.objects.putIfAbsent(
+              key,
+              bytes,
+              ObjectMeta(sha, bytes.length.toLong, Some(m.loadKey.uri), Some(m.load.runId), None)
+            )
+          )
+          .result
+      } yield Some(key.uri)
+    }
+
+  /** Writes the withheld-by-cap list of the vector entry (P15-WO-15): one `RejectedRecord` per
+    * withheld line, in manifest order, reason `VectorCap.WithheldReason`, content-addressed at
+    * `S3Layout.loadCapWithheld` (create-only; the same subset gives the same key and bytes, so a
+    * later pass writes nothing new). Nothing is written when nothing is withheld. Returns the URI.
+    */
+  private def writeCapWithheld(
+      m: RunManifests,
+      e: LoadEntry,
+      output: String,
+      sel: VectorCap.Selection
+  ): Either[StorageError, Option[String]] =
+    if (sel.withheld.isEmpty) Right(None)
+    else {
+      val why =
+        s"${VectorCap.describe(sel.cap)}: ${sel.selected} of ${sel.candidates} candidates loaded; " +
+          "this line is not embedded and not written"
+      val rs = sel.withheld.map(w =>
+        RejectedRecord(
+          m.load.runId,
+          e.target.toString,
+          e.name,
+          e.format.toString,
+          e.schemaVersion,
+          w.line.file.key.uri,
+          w.line.number,
+          w.key,
+          VectorCap.WithheldReason,
+          if (w.repeat) s"$why (an identical repeat of a withheld line)" else why,
+          output,
+          m.load.provenance.sourceDataset.id,
+          m.load.provenance.sourceVersion,
+          LoaderRuleVersion
+        )
+      )
+      val text = rs.map(r => ScholarPickler.write(r)).mkString("", "\n", "\n")
+      val bytes = text.getBytes(StandardCharsets.UTF_8)
+      val sha = RunFiles.sha256(bytes)
+      for {
+        key <- S3Layout.loadCapWithheld(
           settings.storage,
           m.load.runId,
           e.target,
@@ -1557,7 +1630,7 @@ final class RunLoader(ports: LoadPorts, settings: LoadSettings, sleeper: Sleeper
       inputs: LoadInputs,
       p: Plan,
       w: Writers,
-      acquired: LedgerEntry
+      held: HeldLeases
   ): LoadReport = {
     val runId = m.load.runId
     val ledger = w.ledger
@@ -1575,31 +1648,35 @@ final class RunLoader(ports: LoadPorts, settings: LoadSettings, sleeper: Sleeper
       failure.orElse(Some(s"$what: ${e.message}"))
 
     // The run lease is renewed before every write phase; once lost, nothing more is written.
-    // `halted`: the graph writer was refused or its lease lost; nothing more is written either,
-    // but the run lease is still ours and is released with PARTIAL.
-    var lease = acquired
+    // `halted`: the graph writer was refused or its lease lost, or the loader thread was
+    // interrupted (the dispatcher's `--max-seconds` stop, P15-WO-04); nothing more is written
+    // either, but the run lease is still ours and is released with PARTIAL.
+    def lease: LedgerEntry = held.run
     var leaseLost: Option[LoadRefusal] = None
     var halted: Option[LoadRefusal] = None
     def stop: Option[LoadRefusal] = leaseLost.orElse(halted)
-    def hold(): Boolean =
+    def noteInterrupt(): Unit =
+      if (Thread.currentThread().isInterrupted) halted = halted.orElse(Some(interrupted))
+    def hold(): Boolean = {
+      noteInterrupt()
       stop.isEmpty && (ledger.renew(lease, settings.leaseSeconds) match {
-        case Right(e) => lease = e; true
+        case Right(e) => held.run = e; true
         case Left(r)  => leaseLost = Some(r); false
       })
+    }
     def stopped(e: LoadEntry) =
       base(e, EntryStatus.FAILED, s"not written: ${stop.map(_.toString).getOrElse("")}")
 
-    // The graph-writer lease (round 11 N2), held across the Neptune phase only.
-    var graphLease: Option[GraphWriterState] = None
+    // The graph-writer lease (round 11 N2), held across the Neptune phase only (`held.graph`).
     def holdGraph(): Option[LoadRefusal] =
       if (!hold()) stop
       else
-        graphLease match {
+        held.graph match {
           case None    => halted = halted.orElse(Some(graphNotHeld)); halted
           case Some(g) =>
             w.graph.renew(g, settings.leaseSeconds) match {
-              case Right(n) => graphLease = Some(n); None
-              case Left(r)  => graphLease = None; halted = halted.orElse(Some(r)); halted
+              case Right(n) => held.graph = Some(n); None
+              case Left(r)  => held.graph = None; halted = halted.orElse(Some(r)); halted
             }
         }
 
@@ -1659,13 +1736,17 @@ final class RunLoader(ports: LoadPorts, settings: LoadSettings, sleeper: Sleeper
           halted = Some(r)
           neptuneLoad.foreach(t => reports.update(keyOf(t.entry), stopped(t.entry)))
         case Right(g) =>
-          graphLease = Some(g)
+          held.graph = Some(g)
           stageAndLoad()
-          // Free the graph for the next writer; the high-water mark stays on this run.
-          graphLease.foreach(held =>
-            w.graph.release(held).left.foreach(r => failure = failure.orElse(Some(r.toString)))
+          // Free the graph for the next writer; the high-water mark stays on this run. Also after
+          // an interrupt (P15-WO-04): the release runs with the interrupt flag cleared.
+          held.graph.foreach(g =>
+            RunLoader
+              .releasing(w.graph.release(g))
+              .left
+              .foreach(r => failure = failure.orElse(Some(r.toString)))
           )
-          graphLease = None
+          held.graph = None
       }
 
     /** The final late-acceptance sweep of the pass (`storage-loader/8`, P11-REPAIR-20, R19-b1),
@@ -1951,6 +2032,173 @@ final class RunLoader(ports: LoadPorts, settings: LoadSettings, sleeper: Sleeper
     }
     p.dynamo.foreach(dynamoEntry)
 
+    // P15-WO-15: the run's total vector cap and this pass's (`LoadSettings.vectorCap`). The first
+    // capped pass binds its cap to the run (`RunLedger.VectorCapStep`, pinned once) before any
+    // vector batch; a pass whose cap differs from the bound one, a pass without a cap of a capped
+    // run, and a first capped pass of a run whose vectors an uncapped pass already started (a
+    // recorded vector step or any batch step) are refused for the vector entry: nothing is
+    // embedded or written, the entry is FAILED and the run PARTIAL. Without a cap and without a
+    // binding this is one RunLedger read and nothing else. `prior` is the vector step as read.
+    def capBinding(prior: Option[LedgerEntry]): Either[String, Unit] = {
+      def storageFailed(err: StorageError): Either[String, Unit] = {
+        fail(RunLedger.VectorCapStep, err)
+        Left(s"${RunLedger.VectorCapStep}: ${err.message}")
+      }
+      def other(stored: LedgerEntry, now: String) =
+        Left(
+          s"the run is bound to ${stored.detail}; this pass has $now, so nothing is embedded or " +
+            "written for the vector entry (give every pass of a run the same vector cap)"
+        )
+      ledger.get(runId, RunLedger.VectorCapStep) match {
+        case Left(err)     => storageFailed(err)
+        case Right(stored) =>
+          (settings.vectorCap, stored) match {
+            case (None, None)       => Right(())
+            case (None, Some(b))    => other(b, "no vector cap")
+            case (Some(n), Some(b)) =>
+              if (b.contentHash == VectorCap.bindingHash(n)) Right(())
+              else other(b, s"vector cap $n")
+            case (Some(n), None) =>
+              val started: Either[StorageError, Boolean] =
+                if (prior.isDefined) Right(true) else ledger.hasBatchSteps(runId)
+              started match {
+                case Left(err)   => storageFailed(err)
+                case Right(true) =>
+                  Left(
+                    s"an earlier pass started this run's vector entry without a vector cap; " +
+                      s"vector cap $n now would leave its vectors beyond the cap in the index, so " +
+                      "nothing is embedded or written for the vector entry (load the run without a " +
+                      "cap, or use a new Spark run ID)"
+                  )
+                case Right(false) =>
+                  ledger.pin(
+                    runId,
+                    RunLedger.VectorCapStep,
+                    VectorCap.bindingHash(n),
+                    VectorCap.describe(n)
+                  ) match {
+                    case Left(err)      => storageFailed(err)
+                    case Right(None)    => Right(())
+                    case Right(Some(b)) => other(b, s"vector cap $n")
+                  }
+              }
+          }
+      }
+    }
+
+    // The vector entry's write phase, after the lease and the cap binding (`capBinding`).
+    def vectorWrite(v: VectorPlan, e: LoadEntry, step: String, output: String): Unit = {
+      // Round 11 N4: the embeddings are computed only here, after the lease, and never for a
+      // vector step that is already COMPLETED (the case above); within the step, never for an
+      // embedding batch already COMPLETED or a text whose embedding is stored (P8-WO-01).
+      val prepared0 = VectorLoad.prepare(
+        v.lines,
+        v.specs,
+        v.physical,
+        settings,
+        runId,
+        inputs.renderer
+      )
+      // P15-WO-15: with a total vector cap only the selected subset is planned and loaded; without
+      // one, every prepared line (the storage-loader/11 load).
+      val selection = settings.vectorCap.map(n => VectorCap.select(prepared0, n))
+      val prepared = selection.fold(prepared0)(_.kept)
+      val ing = VectorBatches.ingest(
+        ports.objects,
+        ports.vectors,
+        ledger,
+        runId,
+        prepared,
+        v.embedder,
+        settings,
+        sleeper,
+        () => hold()
+      )
+      ing.failure.foreach(f => failure = failure.orElse(Some(f)))
+      val records = rejectedLines(
+        m,
+        e,
+        output,
+        ing.rejected.map((batchId, r) =>
+          (r.line, r.key, r.reason, s"${r.index} [$batchId]: ${r.detail}")
+        )
+      )
+      // Once the run lease is lost nothing more is written (the batch rows already hold the
+      // counts and reasons of every batch this pass finished).
+      val obj =
+        if (ing.leaseLost) Right(None) else writeRejections(m, e, records)
+      obj.left.foreach(fail(s"rejections of ${e.name}", _))
+      obj.toOption.flatten.foreach(rejectionObjects += _)
+      // The withheld-by-cap list: the same for every pass of the run (content-addressed).
+      val capObj: Either[StorageError, Option[String]] = selection match {
+        case Some(sel) if !ing.leaseLost => writeCapWithheld(m, e, output, sel)
+        case _                           => Right(None)
+      }
+      capObj.left.foreach(fail(s"withheld-by-cap list of ${e.name}", _))
+      val notInput = ing.rejected.exists((_, r) => !r.reason.inputInvalid)
+      val c = ing.counters
+      val status =
+        if (
+          notInput || obj.isLeft || capObj.isLeft || ing.failure.isDefined || c.failed > 0 ||
+          ing.leaseLost
+        )
+          EntryStatus.FAILED
+        else if (c.left > 0) EntryStatus.DEFERRED
+        else EntryStatus.LOADED
+      val capCounters = selection.map(sel =>
+        VectorCapCounters(
+          sel.cap,
+          VectorCap.RuleVersion,
+          sel.candidates,
+          sel.selected,
+          sel.vectorsWithheld,
+          sel.linesWithheld,
+          capObj.toOption.flatten
+        )
+      )
+      val detail =
+        s"vectors written ${ing.written}, unchanged ${ing.unchanged}; text written " +
+          s"${ing.textWritten}, unchanged ${ing.textUnchanged}; rejected ${records.size}; " +
+          s"batches of ${c.batchSize}: planned ${c.planned}, completed ${c.completed}, " +
+          s"skipped ${c.skipped}, failed ${c.failed}, left ${c.left}; embedded ${c.embedded} " +
+          s"(${c.embedCalls} provider requests of at most " +
+          s"${LoadSettings.embedRequestLimits(settings).maxInputs} texts), reused " +
+          s"${c.reused}, stored for reuse ${c.cacheWritten}" +
+          (if (c.left > 0 && !ing.leaseLost)
+             s"; left for the next pass (maxVectorsPerLoad ${settings.maxVectorsPerLoad})"
+           else "") +
+          capCounters.fold("")(k =>
+            s"; ${VectorCap.describe(k.cap)}: candidates ${k.candidates}, selected " +
+              s"${k.selected}, withheld ${k.vectorsWithheldByCap} (lines ${k.linesWithheldByCap})"
+          )
+      val ledgerStatus = status match {
+        case EntryStatus.LOADED   => RunLedger.Completed
+        case EntryStatus.DEFERRED => RunLedger.Partial
+        case _                    => RunLedger.Failed
+      }
+      if (!ing.leaseLost)
+        ledger
+          .record(runId, step, ledgerStatus, e.contentHash, detail)
+          .left
+          .foreach(fail(step, _))
+      reports.update(
+        keyOf(e),
+        base(e, status, detail).copy(
+          dataFiles = v.files.data.size,
+          markerFiles = v.files.markers.size,
+          written = ing.written,
+          unchanged = ing.unchanged,
+          rejected = records.size.toLong,
+          duplicatesIdentical = prepared.count((_, o) => o.isInstanceOf[LineOutcome.Folded]).toLong,
+          batches = ing.apiCalls,
+          retries = ing.retries,
+          outputPath = output,
+          vectorBatches = Some(c),
+          vectorCap = capCounters
+        )
+      )
+    }
+
     // Vectors (called below).
     def vectorEntry(v: VectorPlan): Unit = {
       val e = v.entry
@@ -1981,90 +2229,27 @@ final class RunLoader(ports: LoadPorts, settings: LoadSettings, sleeper: Sleeper
             )
           )
         case Right(_) if !hold() => reports.update(keyOf(e), stopped(e))
-        case Right(_)            =>
-          // Round 11 N4: the embeddings are computed only here, after the lease, and never for a
-          // vector step that is already COMPLETED (the case above); within the step, never for an
-          // embedding batch already COMPLETED or a text whose embedding is stored (P8-WO-01).
-          val prepared = VectorLoad.prepare(
-            v.lines,
-            v.specs,
-            v.physical,
-            settings,
-            runId,
-            inputs.renderer
-          )
-          val ing = VectorBatches.ingest(
-            ports.objects,
-            ports.vectors,
-            ledger,
-            runId,
-            prepared,
-            v.embedder,
-            settings,
-            sleeper,
-            () => hold()
-          )
-          ing.failure.foreach(f => failure = failure.orElse(Some(f)))
-          val records = rejectedLines(
-            m,
-            e,
-            output,
-            ing.rejected.map((batchId, r) =>
-              (r.line, r.key, r.reason, s"${r.index} [$batchId]: ${r.detail}")
-            )
-          )
-          // Once the run lease is lost nothing more is written (the batch rows already hold the
-          // counts and reasons of every batch this pass finished).
-          val obj =
-            if (ing.leaseLost) Right(None) else writeRejections(m, e, records)
-          obj.left.foreach(fail(s"rejections of ${e.name}", _))
-          obj.toOption.flatten.foreach(rejectionObjects += _)
-          val notInput = ing.rejected.exists((_, r) => !r.reason.inputInvalid)
-          val c = ing.counters
-          val status =
-            if (notInput || obj.isLeft || ing.failure.isDefined || c.failed > 0 || ing.leaseLost)
-              EntryStatus.FAILED
-            else if (c.left > 0) EntryStatus.DEFERRED
-            else EntryStatus.LOADED
-          val detail =
-            s"vectors written ${ing.written}, unchanged ${ing.unchanged}; text written " +
-              s"${ing.textWritten}, unchanged ${ing.textUnchanged}; rejected ${records.size}; " +
-              s"batches of ${c.batchSize}: planned ${c.planned}, completed ${c.completed}, " +
-              s"skipped ${c.skipped}, failed ${c.failed}, left ${c.left}; embedded ${c.embedded} " +
-              s"(${c.embedCalls} calls), reused ${c.reused}, stored for reuse ${c.cacheWritten}" +
-              (if (c.left > 0 && !ing.leaseLost)
-                 s"; left for the next pass (maxVectorsPerLoad ${settings.maxVectorsPerLoad})"
-               else "")
-          val ledgerStatus = status match {
-            case EntryStatus.LOADED   => RunLedger.Completed
-            case EntryStatus.DEFERRED => RunLedger.Partial
-            case _                    => RunLedger.Failed
+        case Right(prior)        =>
+          capBinding(prior) match {
+            case Left(why) =>
+              // P15-WO-15: the run's vector cap does not fit this pass; nothing is embedded or
+              // written for the vector entry.
+              reports.update(
+                keyOf(e),
+                base(e, EntryStatus.FAILED, why).copy(
+                  dataFiles = v.files.data.size,
+                  markerFiles = v.files.markers.size,
+                  outputPath = output
+                )
+              )
+            case Right(()) => vectorWrite(v, e, step, output)
           }
-          if (!ing.leaseLost)
-            ledger
-              .record(runId, step, ledgerStatus, e.contentHash, detail)
-              .left
-              .foreach(fail(step, _))
-          reports.update(
-            keyOf(e),
-            base(e, status, detail).copy(
-              dataFiles = v.files.data.size,
-              markerFiles = v.files.markers.size,
-              written = ing.written,
-              unchanged = ing.unchanged,
-              rejected = records.size.toLong,
-              duplicatesIdentical =
-                prepared.count((_, o) => o.isInstanceOf[LineOutcome.Folded]).toLong,
-              batches = ing.apiCalls,
-              retries = ing.retries,
-              outputPath = output,
-              vectorBatches = Some(c)
-            )
-          )
       }
     }
+
     p.vectors.foreach(vectorEntry)
 
+    noteInterrupt()
     val entries = m.load.entries.flatMap(e => reports.get(keyOf(e)))
     val complete = failure.isEmpty && stop.isEmpty && entries.forall(r =>
       r.status == EntryStatus.LOADED || r.status == EntryStatus.ALREADY_LOADED ||
@@ -2082,15 +2267,31 @@ final class RunLoader(ports: LoadPorts, settings: LoadSettings, sleeper: Sleeper
       report(runId, status, Some(m), entries, ids, rejectionObjects.result(), refusal, attempt)
         .copy(neptuneSubmitAttempts = tried)
 
+    val partialDetail = open.mkString(", ") + failure.map(f => s" failure: $f").getOrElse("")
+    // Every release below is conditional on this loader still holding the lease
+    // (`RunLedger.releaseHeld`) and runs with the interrupt flag cleared (P15-WO-04).
     leaseLost match {
-      case Some(r) => result(RunStatus.PARTIAL, lease.version, Some(r.toString))
-      case None    =>
-        val partialDetail = open.mkString(", ") + failure.map(f => s" failure: $f").getOrElse("")
+      // A failed renewal: when the lease is still this loader's after all (the renewal failed
+      // for a storage error, or was stored but not acknowledged), it is released PARTIAL now;
+      // another loader's lease is left as it is.
+      case Some(r) =>
+        RunLoader.releasing(
+          held.release(ledger, RunLedger.Partial, s"$partialDetail $r".trim)
+        ) match {
+          case Right(e) =>
+            result(
+              RunStatus.PARTIAL,
+              e.version,
+              Some(s"$r; the lease was still held and is released")
+            )
+          case Left(x) if x.code == RefusalCode.LEASE_LOST =>
+            result(RunStatus.PARTIAL, lease.version, Some(r.toString))
+          case Left(x) => result(RunStatus.PARTIAL, lease.version, Some(s"$r; $x"))
+        }
+      case None =>
         def partial(note: Option[String]) =
-          ledger.release(
-            lease,
-            RunLedger.Partial,
-            partialDetail + note.map(" " + _).getOrElse("")
+          RunLoader.releasing(
+            held.release(ledger, RunLedger.Partial, partialDetail + note.map(" " + _).getOrElse(""))
           ) match {
             case Right(e) => result(RunStatus.PARTIAL, e.version, note)
             case Left(r)  =>
@@ -2107,7 +2308,7 @@ final class RunLoader(ports: LoadPorts, settings: LoadSettings, sleeper: Sleeper
           register(m, done) match {
             case Left(why)        => partial(Some(s"report not stored: $why"))
             case Right(reportRef) =>
-              ledger.release(lease, RunLedger.Completed, "") match {
+              RunLoader.releasing(held.release(ledger, RunLedger.Completed, "")) match {
                 // Human decision "Loader on completion": activate only now, after the report, the
                 // registry record and the COMPLETED run step exist.
                 case Right(_) =>
@@ -2121,6 +2322,75 @@ final class RunLoader(ports: LoadPorts, settings: LoadSettings, sleeper: Sleeper
 
   private def completedElsewhere(l: LedgerEntry, e: LoadEntry): String =
     s"not written: the step was COMPLETED with ${l.contentHash}, this entry is ${e.contentHash}"
+
+  private val interrupted = LoadRefusal(
+    RefusalCode.INTERRUPTED,
+    "loader",
+    "the loader thread was interrupted (the dispatcher's --max-seconds stop); nothing more is " +
+      "written and the lease is released"
+  )
+
+  /** The leases one pass holds, as last written (P15-WO-04), so every exit can release them. */
+  private final class HeldLeases(var run: LedgerEntry) {
+    var graph: Option[GraphWriterState] = None
+    var runReleased: Boolean = false
+
+    /** `RunLedger.releaseHeld` of the run lease, at most once per pass. `Left` when the lease is
+      * not this loader's any more (`LEASE_LOST`) or the ledger failed.
+      */
+    def release(
+        ledger: RunLedger,
+        status: String,
+        detail: String
+    ): Either[LoadRefusal, LedgerEntry] =
+      if (runReleased)
+        Left(LoadRefusal(RefusalCode.LEASE_LOST, s"RunLedger ${run.runId}", "already released"))
+      else
+        ledger.releaseHeld(run, status, detail) match {
+          case Right(Some(e)) => run = e; runReleased = true; Right(e)
+          case Right(None)    =>
+            Left(
+              LoadRefusal(
+                RefusalCode.LEASE_LOST,
+                s"RunLedger ${run.runId}",
+                "the run step is not held by this loader any more; another loader took over"
+              )
+            )
+          case Left(r) => Left(r)
+        }
+  }
+
+  /** `body`, and when it ends with a throwable while the thread is interrupted (or with an
+    * `InterruptedException`; the dispatcher's `--max-seconds` stop, P15-WO-04): the graph-writer
+    * lease and the run lease (PARTIAL) are released, each only while this loader holds it and with
+    * the interrupt flag cleared, before the throwable is rethrown unchanged. Any other throwable is
+    * a crash: the leases are kept until they expire (the P7 crash model; the adversarial
+    * P7LoaderContentionSpec test 5 relies on it). Each release is sent once more when a further
+    * interrupt aborts it (`RunLoader.releasing`, P15-WO-04a); a release that still throws is added
+    * to the throwable as suppressed, and the run lease is released even when the graph-writer
+    * release threw; nothing is swallowed.
+    */
+  private def releasedWhenStopped[A](ledger: RunLedger, graph: GraphWriter, held: HeldLeases)(
+      body: => A
+  ): A =
+    try body
+    catch {
+      case t: Throwable
+          if t.isInstanceOf[InterruptedException] || Thread.currentThread().isInterrupted =>
+        try held.graph.foreach(g => RunLoader.releasing(graph.release(g)))
+        catch { case e: Throwable => t.addSuppressed(e) }
+        held.graph = None
+        try
+          RunLoader.releasing(
+            held.release(
+              ledger,
+              RunLedger.Partial,
+              s"the load was stopped (${t.getClass.getSimpleName}); the lease is released"
+            )
+          )
+        catch { case e: Throwable => t.addSuppressed(e) }
+        throw t
+    }
 
   private val graphNotHeld = LoadRefusal(
     RefusalCode.LEASE_LOST,
@@ -2175,6 +2445,49 @@ final class RunLoader(ports: LoadPorts, settings: LoadSettings, sleeper: Sleeper
         )
         .result
     } yield key.uri).left.map(_.message)
+  }
+}
+
+object RunLoader {
+
+  /** `op` with the thread's interrupt flag cleared, the flag set again afterwards when it was set
+    * (P15-WO-04): a lease release after the dispatcher's `--max-seconds` interrupt must reach the
+    * store (the AWS SDK aborts a call made on an interrupted thread), and the caller still sees the
+    * interrupt.
+    */
+  def uninterrupted[A](op: => A): A = {
+    val was = Thread.interrupted()
+    try op
+    finally if (was) Thread.currentThread().interrupt()
+  }
+
+  /** A lease release `op`, run as `uninterrupted` and sent ONCE more, with the flag cleared again,
+    * when an interrupt arrived during the first attempt and that attempt did not succeed (it
+    * returned `Left` or threw `InterruptedException`; P15-WO-04a, review P15-WO-04 finding 3). The
+    * batch dispatcher interrupts a stopped loader thread twice (`fut.cancel(true)`, then
+    * `pool.shutdownNow()`), and the second interrupt can abort the release's conditional put. The
+    * second attempt's outcome is final (a throwable from it is thrown). Sending a release again
+    * never frees another holder's lease: every release is conditional (`IfVersion` on this holder's
+    * entry; `RunLedger.releaseHeld` recognises its own release stored by the first attempt, and the
+    * graph-writer release of a lease another loader took is refused). A first attempt that
+    * succeeds, or fails without an interrupt, is not repeated. The flag is set again afterwards
+    * when it was set before or an interrupt arrived meanwhile.
+    */
+  def releasing[A](op: => Either[LoadRefusal, A]): Either[LoadRefusal, A] = {
+    val was = Thread.interrupted()
+    var arrived = false
+    try {
+      val first: Either[InterruptedException, Either[LoadRefusal, A]] =
+        try Right(op)
+        catch { case e: InterruptedException => Left(e) }
+      arrived = Thread.interrupted() || first.isLeft
+      first match {
+        case Right(r) if r.isRight || !arrived => r
+        case _                                 => op
+      }
+    } finally
+      if (was || arrived || Thread.currentThread().isInterrupted)
+        Thread.currentThread().interrupt()
   }
 }
 

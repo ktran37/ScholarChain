@@ -230,6 +230,7 @@ object ConfigFixtures {
     t("dynamoDb") = ujson.Obj.from(sampleDynamoDb.byFieldName.map((k, v) => k -> ujson.Str(v)))
     t("dynamoDb")("queryJob") = ujson.Str("example-query-job")
     t("dynamoDb")("idempotencyKey") = ujson.Str("example-idempotency-key")
+    t("dynamoDb")("evidenceLookup") = ujson.Str("example-evidence-lookup")
     t("models") = ujson.read(org.scholarchain.core.ScholarPickler.write(fullModels))
     t("queues") = ujson.Obj(
       "embeddingQueueUrl" -> sampleQueueUrl,
@@ -252,7 +253,8 @@ object ConfigFixtures {
     dynamoDb = Some(
       sampleDynamoDb.copy(
         queryJob = Some("example-query-job"),
-        idempotencyKey = Some("example-idempotency-key")
+        idempotencyKey = Some("example-idempotency-key"),
+        evidenceLookup = Some("example-evidence-lookup")
       )
     ),
     secrets = sample.secrets.copy(

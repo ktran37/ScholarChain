@@ -53,7 +53,7 @@ class ConfigSchemaSpec extends FunSuite {
         "neptune.loaderRoleArn",
         "s3Vectors.dimension",
         "s3Vectors.distanceMetric"
-      ) ++ dynamoDb ++ LiveClientConfigSpec.AddedPaths
+      ) ++ dynamoDb ++ LiveClientConfigSpec.AddedPaths + "dynamoDb.evidenceLookup" // P15-WO-11
     )
     // Only the dynamoDb names are required with their section.
     assertEquals(

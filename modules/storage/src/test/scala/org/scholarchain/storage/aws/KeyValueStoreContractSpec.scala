@@ -75,6 +75,163 @@ abstract class KeyValueStoreContract(name: String) extends FunSuite {
     }
   }
 
+  test(
+    s"$name: EvidenceLookup (P15-WO-04a item 6, P15-WO-13): the write condition creates, confirms the same bundle, refuses another with the same expiry; GetItem reads it back"
+  ) {
+    import org.scholarchain.storage.api.schema.EvidenceLookupRecord as L
+    withStore { s =>
+      val table = "t-evidence-lookup"
+      val ev = "ev-text-chunk-23dd6d0f322777cd66536531914f0de2"
+      val b1 = "eb-0123456789abcdef0123456789abcdef"
+      val b2 = "eb-fedcba9876543210fedcba9876543210"
+      def rec(b: String, x: Long) =
+        L.of("course-client", ev, b, x).fold(e => fail(e.message), identity)
+      def item(r: L) = L.toItem(r).fold(e => fail(e.message), identity)
+      val first = rec(b1, 1800000000L)
+      assertEquals(s.put(table, item(first), L.writeCondition), Right(ItemPutOutcome.Created))
+      // the same bundle again, even with a later expiry: Unchanged, nothing written
+      assertEquals(
+        s.put(table, item(rec(b1, 1900000000L)), L.writeCondition),
+        Right(ItemPutOutcome.Unchanged)
+      )
+      // another bundle for the same caller and evidence ID: refused, never overwritten
+      assert(
+        s.put(table, item(rec(b2, 1800000000L)), L.writeCondition)
+          .left
+          .exists(_.isInstanceOf[StorageError.ConditionFailed])
+      )
+      val k = L.key("course-client", ev).fold(e => fail(e.message), identity)
+      val stored = s.get(table, k).fold(e => fail(e.message), identity)
+      assertEquals(stored, Some(item(first)))
+      val now = java.time.Instant.ofEpochSecond(1700000000L)
+      assertEquals(L.read(stored, "course-client", ev, now), Right(Some(first)))
+      // another caller's key is another item: absent
+      val other = L.key("other-client", ev).fold(e => fail(e.message), identity)
+      assertEquals(s.get(table, other), Right(None))
+    }
+  }
+
+  // ---- P15-WO-13: IfAbsentEqualOrLonger (design amendment 1) ---------------------------------
+
+  private val Longer = PutCondition.IfAbsentEqualOrLonger("contentHash", "expiresAt")
+
+  private def expiring(s: String, hash: String, exp: String) =
+    Item(step("r", s, 1, hash).attributes.updated("expiresAt", AttributeValue.N(exp)))
+
+  private def conditionFailed[A](x: Either[StorageError, A]): Boolean =
+    x.left.exists(_.isInstanceOf[StorageError.ConditionFailed])
+
+  test(
+    s"$name: IfAbsentEqualOrLonger: absent Created; equal hash Unchanged (expiry kept); older stored expiry Replaced; equal or later refused"
+  ) {
+    withStore { s =>
+      val k = key("r", "e")
+      def stored = s.get(ledger, k).fold(e => fail(e.message), identity)
+      assertEquals(s.put(ledger, expiring("e", "h1", "100"), Longer), Right(ItemPutOutcome.Created))
+      // equal hash, even with a later expiry: Unchanged, nothing written, the stored expiry kept
+      assertEquals(
+        s.put(ledger, expiring("e", "h1", "500"), Longer),
+        Right(ItemPutOutcome.Unchanged)
+      )
+      assertEquals(stored, Some(expiring("e", "h1", "100")))
+      // another hash with an equal or an earlier expiry: refused, nothing written
+      assert(conditionFailed(s.put(ledger, expiring("e", "h2", "100"), Longer)), "equal expiry")
+      assert(conditionFailed(s.put(ledger, expiring("e", "h2", "99.5"), Longer)), "earlier")
+      assert(conditionFailed(s.put(ledger, expiring("e", "h2", "100.0"), Longer)), "equal (N form)")
+      assertEquals(stored, Some(expiring("e", "h1", "100")))
+      // another hash with a strictly later expiry: Replaced, the new item is stored
+      assertEquals(
+        s.put(ledger, expiring("e", "h2", "100.5"), Longer),
+        Right(ItemPutOutcome.Replaced)
+      )
+      assertEquals(stored, Some(expiring("e", "h2", "100.5")))
+      // the replaced item is now the one compared: an equal hash is Unchanged, the old one refused
+      assertEquals(
+        s.put(ledger, expiring("e", "h2", "100.5"), Longer),
+        Right(ItemPutOutcome.Unchanged)
+      )
+      assert(conditionFailed(s.put(ledger, expiring("e", "h1", "100"), Longer)))
+      assertEquals(stored, Some(expiring("e", "h2", "100.5")))
+    }
+  }
+
+  test(
+    s"$name: IfAbsentEqualOrLonger: a stored item without a number expiry is never replaced; a new item without hash or number expiry is Invalid"
+  ) {
+    withStore { s =>
+      // stored item with no expiry at all, and one whose expiry is a string
+      assertEquals(
+        s.put(ledger, step("r", "n", 1), PutCondition.IfAbsent),
+        Right(ItemPutOutcome.Created)
+      )
+      assert(conditionFailed(s.put(ledger, expiring("n", "h2", "9999999999"), Longer)))
+      val text = Item(step("r", "t", 1).attributes.updated("expiresAt", AttributeValue.S("1")))
+      assertEquals(s.put(ledger, text, PutCondition.IfAbsent), Right(ItemPutOutcome.Created))
+      assert(conditionFailed(s.put(ledger, expiring("t", "h2", "9999999999"), Longer)))
+      assertEquals(s.get(ledger, key("r", "n")), Right(Some(step("r", "n", 1))))
+      assertEquals(s.get(ledger, key("r", "t")), Right(Some(text)))
+      // a new item without a number expiry, or without the hash: Invalid, nothing written
+      def invalid(i: Item) =
+        assert(s.put(ledger, i, Longer).left.exists(_.isInstanceOf[StorageError.Invalid]), i)
+      invalid(step("r", "x", 1))
+      invalid(Item(step("r", "x", 1).attributes.updated("expiresAt", AttributeValue.S("100"))))
+      invalid(Item(step("r", "x", 1).attributes.updated("expiresAt", AttributeValue.N("soon"))))
+      invalid(Item(expiring("x", "h1", "100").attributes - "contentHash"))
+      assertEquals(s.get(ledger, key("r", "x")), Right(None))
+    }
+  }
+
+  test(
+    s"$name: IfAbsentEqualOrLonger: racing writers converge on the longest-lived item in either order"
+  ) {
+    Vector(true, false).foreach { shortFirst =>
+      withStore { s =>
+        val short = expiring("race", "h-short", "1000")
+        val long = expiring("race", "h-long", "2000")
+        val (a, b) = if (shortFirst) (short, long) else (long, short)
+        assertEquals(s.put(ledger, a, Longer), Right(ItemPutOutcome.Created))
+        val second = s.put(ledger, b, Longer)
+        if (shortFirst) assertEquals(second, Right(ItemPutOutcome.Replaced))
+        else assert(conditionFailed(second), second)
+        assertEquals(s.get(ledger, key("r", "race")), Right(Some(long)), s"shortFirst=$shortFirst")
+      }
+    }
+  }
+
+  test(
+    s"$name: EvidenceLookup (P15-WO-13, review finding 1): Monday's expired-but-present lookup is replaced by Tuesday's bundle"
+  ) {
+    import org.scholarchain.storage.api.schema.EvidenceLookupRecord as L
+    withStore { s =>
+      val table = "t-evidence-lookup"
+      val ev = "ev-text-chunk-23dd6d0f322777cd66536531914f0de2"
+      val monday = "eb-0123456789abcdef0123456789abcdef"
+      val tuesday = "eb-fedcba9876543210fedcba9876543210"
+      val day = 86400L
+      val mon = java.time.Instant.parse("2026-11-16T09:00:00Z")
+      val tue = mon.plusSeconds(day + 3600L) // Monday's job TTL has passed by one hour
+      def item(b: String, x: Long) =
+        L.toItem(L.of("course-client", ev, b, x).fold(e => fail(e.message), identity))
+          .fold(e => fail(e.message), identity)
+      val k = L.key("course-client", ev).fold(e => fail(e.message), identity)
+      def readAt(t: java.time.Instant) =
+        L.read(s.get(table, k).fold(e => fail(e.message), identity), "course-client", ev, t)
+          .map(_.map(_.bundleId))
+      val monItem = item(monday, mon.getEpochSecond + day)
+      val tueItem = item(tuesday, tue.getEpochSecond + day)
+      assertEquals(s.put(table, monItem, L.writeCondition), Right(ItemPutOutcome.Created))
+      assertEquals(readAt(mon), Right(Some(monday)))
+      // Tuesday: Monday's item is expired (a miss for the reader) but DynamoDB has not deleted it
+      assertEquals(readAt(tue), Right(None))
+      assertEquals(s.put(table, tueItem, L.writeCondition), Right(ItemPutOutcome.Replaced))
+      assertEquals(readAt(tue), Right(Some(tuesday)))
+      // a late Monday retry is refused and changes nothing; a Tuesday retry is Unchanged
+      assert(conditionFailed(s.put(table, monItem, L.writeCondition)))
+      assertEquals(s.put(table, tueItem, L.writeCondition), Right(ItemPutOutcome.Unchanged))
+      assertEquals(s.get(table, k), Right(Some(tueItem)))
+    }
+  }
+
   test(s"$name: IfVersion replaces only at the expected version, with version + 1") {
     withStore { s =>
       s.put(ledger, step("r", "a", 1), PutCondition.IfAbsent)
@@ -270,7 +427,8 @@ final class LoseFirstPutResponse(inner: KeyValueStore) extends KeyValueStore {
 }
 
 /** A stateful DynamoDB stub for exactly the expressions `DynamoKeyValueStore` sends
-  * (`attribute_not_exists(#pk)`, `#v = :expected`, `#pk = :pk [AND begins_with(#sk, :prefix)]`),
+  * (`attribute_not_exists(#pk)`, `#v = :expected`, `attribute_not_exists(#pk) OR (#exp < :exp AND
+  * NOT (#h = :h))` with `ReturnValues = ALL_OLD`, `#pk = :pk [AND begins_with(#sk, :prefix)]`),
   * with strongly consistent semantics. Anything else is answered `ValidationException`.
   *
   * Numbers (P13B-R4-06): like DynamoDB, the stub stores every `N` value normalised, with leading
@@ -335,11 +493,29 @@ final class DynamoStub(schemas: Map[String, TableSchema]) {
                 old.exists(o =>
                   o.obj.get(names("#v")).contains(b("ExpressionAttributeValues")(":expected"))
                 )
+              case Some("attribute_not_exists(#pk) OR (#exp < :exp AND NOT (#h = :h))") =>
+                // DynamoDB: a comparison with a missing attribute, or of an N with another type,
+                // is false; numbers compare numerically, other values by type and value.
+                val values = b("ExpressionAttributeValues").obj
+                def num(v: ujson.Value) = v.obj.get("N").map(n => new java.math.BigDecimal(n.str))
+                old.forall(o => !o.obj.contains(names("#pk"))) || old.exists { o =>
+                  val older = (o.obj.get(names("#exp")).flatMap(num), num(values(":exp"))) match {
+                    case (Some(stored), Some(mine)) => stored.compareTo(mine) < 0
+                    case _                          => false
+                  }
+                  val equal = o.obj.get(names("#h")).contains(normalised(values(":h")))
+                  older && !equal
+                }
               case None    => true
               case Some(_) => return err("ValidationException")
             }
-            if (ok) { t.update(id, item); StubResponse.json(200, "{}") }
-            else if (
+            val allOld = b.obj.get("ReturnValues").map(_.str).contains("ALL_OLD")
+            if (ok) {
+              t.update(id, item)
+              if (allOld && old.isDefined)
+                StubResponse.json(200, s"""{"Attributes":${ujson.write(old.get)}}""")
+              else StubResponse.json(200, "{}")
+            } else if (
               b.obj
                 .get("ReturnValuesOnConditionCheckFailure")
                 .map(_.str)

@@ -1,0 +1,183 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 6 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/storage/target/scala-3.3.9/classes ...
+[warn] -- [E029] Pattern Match Exhaustivity Warning: /Users/ktran/Downloads/cs441/ScholarChain/modules/storage/src/main/scala/org/scholarchain/storage/aws/DynamoKeyValueStore.scala:132:13 
+[warn] 132 |      out <- condition match {
+[warn]     |             ^^^^^^^^^
+[warn]     |match may not be exhaustive.
+[warn]     |
+[warn]     |It would fail on pattern case: org.scholarchain.storage.api.PutCondition.IfAbsentEqualOrLonger(_, _)
+[warn]     |
+[warn]     | longer explanation available when compiling with `-explain`
+[warn] one warning found
+[info] done compiling
+[info] compiling 8 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/storage/target/scala-3.3.9/test-classes ...
+[warn] -- [E029] Pattern Match Exhaustivity Warning: /Users/ktran/Downloads/cs441/ScholarChain/modules/storage/src/test/scala/org/scholarchain/storage/fake/InMemoryKeyValueStore.scala:126:8 
+[warn] 126 |        condition match {
+[warn]     |        ^^^^^^^^^
+[warn]     |match may not be exhaustive.
+[warn]     |
+[warn]     |It would fail on pattern case: org.scholarchain.storage.api.PutCondition.IfAbsentEqualOrLonger(_, _)
+[warn]     |
+[warn]     | longer explanation available when compiling with `-explain`
+[warn] one warning found
+[info] done compiling
+Test run [36morg.scholarchain.storage.aws.DynamoKeyValueStoreContractSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.aws.DynamoKeyValueStoreContractSpec[0m.[91mDynamoDB over the stub: IfAbsentEqualOrLonger: absent Created; equal hash Unchanged (expiry kept); older stored expiry Replaced; equal or later refused[0m [90m0.006s[0m scala.MatchError: IfAbsentEqualOrLonger(contentHash,expiresAt) (of class org.scholarchain.storage.api.PutCondition$IfAbsentEqualOrLonger)
+[1m    at [0m[1morg.scholarchain.storage.aws.DynamoKeyValueStore.put$$anonfun$1$$anonfun$1[0m[1m([0m[1mDynamoKeyValueStore.scala[0m:[1m186[0m[1m)[0m
+[90m    at [0m[90mscala.util.Either.flatMap[0m[90m([0m[90mEither.scala[0m:[90m360[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.DynamoKeyValueStore.put$$anonfun$1[0m[1m([0m[1mDynamoKeyValueStore.scala[0m:[1m131[0m[1m)[0m
+[90m    at [0m[90mscala.util.Either.flatMap[0m[90m([0m[90mEither.scala[0m:[90m360[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.DynamoKeyValueStore.put[0m[1m([0m[1mDynamoKeyValueStore.scala[0m:[1m130[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.KeyValueStoreContract.$init$$$anonfun$4$$anonfun$1[0m[1m([0m[1mKeyValueStoreContractSpec.scala[0m:[1m130[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.KeyValueStoreContract.withStore[0m[1m([0m[1mKeyValueStoreContractSpec.scala[0m:[1m24[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.KeyValueStoreContract.$init$$$anonfun$4[0m[1m([0m[1mKeyValueStoreContractSpec.scala[0m:[1m127[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.aws.DynamoKeyValueStoreContractSpec[0m.[91mDynamoDB over the stub: IfAbsentEqualOrLonger: a stored item without a number expiry is never replaced; a new item without hash or number expiry is Invalid[0m [90m0.007s[0m scala.MatchError: IfAbsentEqualOrLonger(contentHash,expiresAt) (of class org.scholarchain.storage.api.PutCondition$IfAbsentEqualOrLonger)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.KeyValueStoreContract.$init$$$anonfun$5$$anonfun$1[0m[1m([0m[1mKeyValueStoreContractSpec.scala[0m:[1m164[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.KeyValueStoreContract.withStore[0m[1m([0m[1mKeyValueStoreContractSpec.scala[0m:[1m24[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.KeyValueStoreContract.$init$$$anonfun$5[0m[1m([0m[1mKeyValueStoreContractSpec.scala[0m:[1m161[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.aws.DynamoKeyValueStoreContractSpec[0m.[91mDynamoDB over the stub: IfAbsentEqualOrLonger: racing writers converge on the longest-lived item in either order[0m [90m0.005s[0m scala.MatchError: IfAbsentEqualOrLonger(contentHash,expiresAt) (of class org.scholarchain.storage.api.PutCondition$IfAbsentEqualOrLonger)
+[1m    at [0m[1morg.scholarchain.storage.aws.DynamoKeyValueStore.put$$anonfun$1$$anonfun$1[0m[1m([0m[1mDynamoKeyValueStore.scala[0m:[1m186[0m[1m)[0m
+[90m    at [0m[90mscala.util.Either.flatMap[0m[90m([0m[90mEither.scala[0m:[90m360[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.DynamoKeyValueStore.put$$anonfun$1[0m[1m([0m[1mDynamoKeyValueStore.scala[0m:[1m131[0m[1m)[0m
+[90m    at [0m[90mscala.util.Either.flatMap[0m[90m([0m[90mEither.scala[0m:[90m360[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.DynamoKeyValueStore.put[0m[1m([0m[1mDynamoKeyValueStore.scala[0m:[1m130[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.KeyValueStoreContract.$init$$$anonfun$6$$anonfun$1$$anonfun$1[0m[1m([0m[1mKeyValueStoreContractSpec.scala[0m:[1m189[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.KeyValueStoreContract.withStore[0m[1m([0m[1mKeyValueStoreContractSpec.scala[0m:[1m24[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.KeyValueStoreContract.$init$$$anonfun$6$$anonfun$1[0m[1m([0m[1mKeyValueStoreContractSpec.scala[0m:[1m185[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.KeyValueStoreContract.$init$$$anonfun$6$$anonfun$adapted$1[0m[1m([0m[1mKeyValueStoreContractSpec.scala[0m:[1m184[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.KeyValueStoreContract.$init$$$anonfun$6[0m[1m([0m[1mKeyValueStoreContractSpec.scala[0m:[1m184[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.aws.DynamoKeyValueStoreContractSpec[0m.[91mDynamoDB over the stub: EvidenceLookup (P15-WO-13, review finding 1): Monday's expired-but-present lookup is replaced by Tuesday's bundle[0m [90m0.024s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/aws/KeyValueStoreContractSpec.scala:223
+222:      assertEquals(readAt(tue), Right(None))
+[7m223:      assertEquals(s.put(table, tueItem, L.writeCondition), Right(ItemPutOutcome.Replaced))[0m
+224:      assertEquals(readAt(tue), Right(Some(tuesday)))
+values are not the same
+[1m=> Obtained[0m
+Left(
+  value = ConditionFailed(
+    what = "t-evidence-lookup",
+    detail = "exists with another bundleId"
+  )
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Right([0m
+[91m-  value = Replaced()[0m
+[92m+Left([0m
+[92m+  value = ConditionFailed([0m
+[92m+    what = "t-evidence-lookup",[0m
+[92m+    detail = "exists with another bundleId"[0m
+[92m+  )[0m
+ )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.KeyValueStoreContract.$init$$$anonfun$7$$anonfun$1[0m[1m([0m[1mKeyValueStoreContractSpec.scala[0m:[1m223[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.KeyValueStoreContract.withStore[0m[1m([0m[1mKeyValueStoreContractSpec.scala[0m:[1m24[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.KeyValueStoreContract.$init$$$anonfun$7[0m[1m([0m[1mKeyValueStoreContractSpec.scala[0m:[1m202[0m[1m)[0m
+[32morg.scholarchain.storage.aws.DynamoKeyValueStoreContractSpec[0m: finished [90m0.602s[0m
+Test run [36morg.scholarchain.storage.aws.DynamoKeyValueStoreContractSpec[0m finished: [91m4 failed[0m, 0 ignored, 14 total [90m0.609s[0m
+Test run [36morg.scholarchain.storage.aws.InMemoryKeyValueStoreContractSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.aws.InMemoryKeyValueStoreContractSpec[0m.[91min-memory: IfAbsentEqualOrLonger: absent Created; equal hash Unchanged (expiry kept); older stored expiry Replaced; equal or later refused[0m [90m0.0s[0m scala.MatchError: IfAbsentEqualOrLonger(contentHash,expiresAt) (of class org.scholarchain.storage.api.PutCondition$IfAbsentEqualOrLonger)
+[1m    at [0m[1morg.scholarchain.storage.fake.InMemoryKeyValueStore.put$$anonfun$3[0m[1m([0m[1mInMemoryKeyValueStore.scala[0m:[1m149[0m[1m)[0m
+[90m    at [0m[90mscala.util.Either.flatMap[0m[90m([0m[90mEither.scala[0m:[90m360[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.fake.InMemoryKeyValueStore.put[0m[1m([0m[1mInMemoryKeyValueStore.scala[0m:[1m123[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.KeyValueStoreContract.$init$$$anonfun$4$$anonfun$1[0m[1m([0m[1mKeyValueStoreContractSpec.scala[0m:[1m130[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.KeyValueStoreContract.withStore[0m[1m([0m[1mKeyValueStoreContractSpec.scala[0m:[1m24[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.KeyValueStoreContract.$init$$$anonfun$4[0m[1m([0m[1mKeyValueStoreContractSpec.scala[0m:[1m127[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.aws.InMemoryKeyValueStoreContractSpec[0m.[91min-memory: IfAbsentEqualOrLonger: a stored item without a number expiry is never replaced; a new item without hash or number expiry is Invalid[0m [90m0.001s[0m scala.MatchError: IfAbsentEqualOrLonger(contentHash,expiresAt) (of class org.scholarchain.storage.api.PutCondition$IfAbsentEqualOrLonger)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.KeyValueStoreContract.$init$$$anonfun$5$$anonfun$1[0m[1m([0m[1mKeyValueStoreContractSpec.scala[0m:[1m164[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.KeyValueStoreContract.withStore[0m[1m([0m[1mKeyValueStoreContractSpec.scala[0m:[1m24[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.KeyValueStoreContract.$init$$$anonfun$5[0m[1m([0m[1mKeyValueStoreContractSpec.scala[0m:[1m161[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.aws.InMemoryKeyValueStoreContractSpec[0m.[91min-memory: IfAbsentEqualOrLonger: racing writers converge on the longest-lived item in either order[0m [90m0.0s[0m scala.MatchError: IfAbsentEqualOrLonger(contentHash,expiresAt) (of class org.scholarchain.storage.api.PutCondition$IfAbsentEqualOrLonger)
+[1m    at [0m[1morg.scholarchain.storage.fake.InMemoryKeyValueStore.put$$anonfun$3[0m[1m([0m[1mInMemoryKeyValueStore.scala[0m:[1m149[0m[1m)[0m
+[90m    at [0m[90mscala.util.Either.flatMap[0m[90m([0m[90mEither.scala[0m:[90m360[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.fake.InMemoryKeyValueStore.put[0m[1m([0m[1mInMemoryKeyValueStore.scala[0m:[1m123[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.KeyValueStoreContract.$init$$$anonfun$6$$anonfun$1$$anonfun$1[0m[1m([0m[1mKeyValueStoreContractSpec.scala[0m:[1m189[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.KeyValueStoreContract.withStore[0m[1m([0m[1mKeyValueStoreContractSpec.scala[0m:[1m24[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.KeyValueStoreContract.$init$$$anonfun$6$$anonfun$1[0m[1m([0m[1mKeyValueStoreContractSpec.scala[0m:[1m185[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.KeyValueStoreContract.$init$$$anonfun$6$$anonfun$adapted$1[0m[1m([0m[1mKeyValueStoreContractSpec.scala[0m:[1m184[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.KeyValueStoreContract.$init$$$anonfun$6[0m[1m([0m[1mKeyValueStoreContractSpec.scala[0m:[1m184[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.aws.InMemoryKeyValueStoreContractSpec[0m.[91min-memory: EvidenceLookup (P15-WO-13, review finding 1): Monday's expired-but-present lookup is replaced by Tuesday's bundle[0m [90m0.002s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/aws/KeyValueStoreContractSpec.scala:223
+222:      assertEquals(readAt(tue), Right(None))
+[7m223:      assertEquals(s.put(table, tueItem, L.writeCondition), Right(ItemPutOutcome.Replaced))[0m
+224:      assertEquals(readAt(tue), Right(Some(tuesday)))
+values are not the same
+[1m=> Obtained[0m
+Left(
+  value = ConditionFailed(
+    what = "S:el-7cf5cac5e7ff209f62d2ab975e42e8ff\u0000",
+    detail = "exists with another bundleId"
+  )
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Right([0m
+[91m-  value = Replaced()[0m
+[92m+Left([0m
+[92m+  value = ConditionFailed([0m
+[92m+    what = "S:el-7cf5cac5e7ff209f62d2ab975e42e8ff\u0000",[0m
+[92m+    detail = "exists with another bundleId"[0m
+[92m+  )[0m
+ )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.KeyValueStoreContract.$init$$$anonfun$7$$anonfun$1[0m[1m([0m[1mKeyValueStoreContractSpec.scala[0m:[1m223[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.KeyValueStoreContract.withStore[0m[1m([0m[1mKeyValueStoreContractSpec.scala[0m:[1m24[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.KeyValueStoreContract.$init$$$anonfun$7[0m[1m([0m[1mKeyValueStoreContractSpec.scala[0m:[1m202[0m[1m)[0m
+[32morg.scholarchain.storage.aws.InMemoryKeyValueStoreContractSpec[0m: finished [90m0.017s[0m
+Test run [36morg.scholarchain.storage.aws.InMemoryKeyValueStoreContractSpec[0m finished: [91m4 failed[0m, 0 ignored, 14 total [90m0.017s[0m
+Test run [36morg.scholarchain.storage.aws.DynamoKeyValueStoreSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.aws.DynamoKeyValueStoreSpec[0m.[91mPutItem IfAbsentEqualOrLonger: one conditional PutItem, the exact expression, names and values, ALL_OLD both ways[0m [90m0.004s[0m scala.MatchError: IfAbsentEqualOrLonger(contentHash,expiresAt) (of class org.scholarchain.storage.api.PutCondition$IfAbsentEqualOrLonger)
+[1m    at [0m[1morg.scholarchain.storage.aws.DynamoKeyValueStore.put$$anonfun$1$$anonfun$1[0m[1m([0m[1mDynamoKeyValueStore.scala[0m:[1m186[0m[1m)[0m
+[90m    at [0m[90mscala.util.Either.flatMap[0m[90m([0m[90mEither.scala[0m:[90m360[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.DynamoKeyValueStore.put$$anonfun$1[0m[1m([0m[1mDynamoKeyValueStore.scala[0m:[1m131[0m[1m)[0m
+[90m    at [0m[90mscala.util.Either.flatMap[0m[90m([0m[90mEither.scala[0m:[90m360[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.DynamoKeyValueStore.put[0m[1m([0m[1mDynamoKeyValueStore.scala[0m:[1m130[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.DynamoKeyValueStoreSpec.$init$$$anonfun$4$$anonfun$2[0m[1m([0m[1mDynamoKeyValueStoreSpec.scala[0m:[1m104[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.DynamoKeyValueStoreSpec.withStub$$anonfun$1[0m[1m([0m[1mDynamoKeyValueStoreSpec.scala[0m:[1m32[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.StubKit$.withClients[0m[1m([0m[1mStubKit.scala[0m:[1m255[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.DynamoKeyValueStoreSpec.withStub[0m[1m([0m[1mDynamoKeyValueStoreSpec.scala[0m:[1m32[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.DynamoKeyValueStoreSpec.$init$$$anonfun$4[0m[1m([0m[1mDynamoKeyValueStoreSpec.scala[0m:[1m103[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.aws.DynamoKeyValueStoreSpec[0m.[91mPutItem IfAbsentEqualOrLonger: no Attributes is Created, ALL_OLD Attributes is Replaced[0m [90m0.004s[0m scala.MatchError: IfAbsentEqualOrLonger(contentHash,expiresAt) (of class org.scholarchain.storage.api.PutCondition$IfAbsentEqualOrLonger)
+[1m    at [0m[1morg.scholarchain.storage.aws.DynamoKeyValueStore.put$$anonfun$1$$anonfun$1[0m[1m([0m[1mDynamoKeyValueStore.scala[0m:[1m186[0m[1m)[0m
+[90m    at [0m[90mscala.util.Either.flatMap[0m[90m([0m[90mEither.scala[0m:[90m360[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.DynamoKeyValueStore.put$$anonfun$1[0m[1m([0m[1mDynamoKeyValueStore.scala[0m:[1m131[0m[1m)[0m
+[90m    at [0m[90mscala.util.Either.flatMap[0m[90m([0m[90mEither.scala[0m:[90m360[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.DynamoKeyValueStore.put[0m[1m([0m[1mDynamoKeyValueStore.scala[0m:[1m130[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.DynamoKeyValueStoreSpec.$init$$$anonfun$5$$anonfun$2[0m[1m([0m[1mDynamoKeyValueStoreSpec.scala[0m:[1m134[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.DynamoKeyValueStoreSpec.withStub$$anonfun$1[0m[1m([0m[1mDynamoKeyValueStoreSpec.scala[0m:[1m32[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.StubKit$.withClients[0m[1m([0m[1mStubKit.scala[0m:[1m255[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.DynamoKeyValueStoreSpec.withStub[0m[1m([0m[1mDynamoKeyValueStoreSpec.scala[0m:[1m32[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.DynamoKeyValueStoreSpec.$init$$$anonfun$5[0m[1m([0m[1mDynamoKeyValueStoreSpec.scala[0m:[1m133[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.aws.DynamoKeyValueStoreSpec[0m.[91mPutItem IfAbsentEqualOrLonger refused: an equal hash is Unchanged, another ConditionFailed; no Item: strongly consistent GetItem[0m [90m0.003s[0m scala.MatchError: IfAbsentEqualOrLonger(contentHash,expiresAt) (of class org.scholarchain.storage.api.PutCondition$IfAbsentEqualOrLonger)
+[1m    at [0m[1morg.scholarchain.storage.aws.DynamoKeyValueStore.put$$anonfun$1$$anonfun$1[0m[1m([0m[1mDynamoKeyValueStore.scala[0m:[1m186[0m[1m)[0m
+[90m    at [0m[90mscala.util.Either.flatMap[0m[90m([0m[90mEither.scala[0m:[90m360[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.DynamoKeyValueStore.put$$anonfun$1[0m[1m([0m[1mDynamoKeyValueStore.scala[0m:[1m131[0m[1m)[0m
+[90m    at [0m[90mscala.util.Either.flatMap[0m[90m([0m[90mEither.scala[0m:[90m360[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.DynamoKeyValueStore.put[0m[1m([0m[1mDynamoKeyValueStore.scala[0m:[1m130[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.DynamoKeyValueStoreSpec.$init$$$anonfun$6$$anonfun$2[0m[1m([0m[1mDynamoKeyValueStoreSpec.scala[0m:[1m155[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.DynamoKeyValueStoreSpec.withStub$$anonfun$1[0m[1m([0m[1mDynamoKeyValueStoreSpec.scala[0m:[1m32[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.StubKit$.withClients[0m[1m([0m[1mStubKit.scala[0m:[1m255[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.DynamoKeyValueStoreSpec.withStub[0m[1m([0m[1mDynamoKeyValueStoreSpec.scala[0m:[1m32[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.DynamoKeyValueStoreSpec.$init$$$anonfun$6[0m[1m([0m[1mDynamoKeyValueStoreSpec.scala[0m:[1m154[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.aws.DynamoKeyValueStoreSpec[0m.[91mPutItem IfAbsentEqualOrLonger: a new item without a number expiry or without the hash is Invalid, no request sent[0m [90m0.003s[0m scala.MatchError: IfAbsentEqualOrLonger(contentHash,expiresAt) (of class org.scholarchain.storage.api.PutCondition$IfAbsentEqualOrLonger)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.DynamoKeyValueStoreSpec.$init$$$anonfun$7$$anonfun$2$$anonfun$1[0m[1m([0m[1mDynamoKeyValueStoreSpec.scala[0m:[1m190[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.DynamoKeyValueStoreSpec.$init$$$anonfun$7$$anonfun$2[0m[1m([0m[1mDynamoKeyValueStoreSpec.scala[0m:[1m189[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.DynamoKeyValueStoreSpec.withStub$$anonfun$1[0m[1m([0m[1mDynamoKeyValueStoreSpec.scala[0m:[1m32[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.StubKit$.withClients[0m[1m([0m[1mStubKit.scala[0m:[1m255[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.DynamoKeyValueStoreSpec.withStub[0m[1m([0m[1mDynamoKeyValueStoreSpec.scala[0m:[1m32[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.aws.DynamoKeyValueStoreSpec.$init$$$anonfun$7[0m[1m([0m[1mDynamoKeyValueStoreSpec.scala[0m:[1m183[0m[1m)[0m
+[32morg.scholarchain.storage.aws.DynamoKeyValueStoreSpec[0m: finished [90m0.124s[0m
+Test run [36morg.scholarchain.storage.aws.DynamoKeyValueStoreSpec[0m finished: [91m4 failed[0m, 0 ignored, 18 total [90m0.124s[0m
+[error] Failed: Total 46, Failed 12, Errors 0, Passed 34
+[error] Failed tests:
+[error] 	org.scholarchain.storage.aws.DynamoKeyValueStoreSpec
+[error] 	org.scholarchain.storage.aws.DynamoKeyValueStoreContractSpec
+[error] 	org.scholarchain.storage.aws.InMemoryKeyValueStoreContractSpec
+[error] (storage / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 7 s, completed Nov 20, 2026, 10:45:00 PM

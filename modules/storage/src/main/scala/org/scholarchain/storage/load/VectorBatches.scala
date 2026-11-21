@@ -16,7 +16,9 @@ import org.scholarchain.storage.api.*
   * made of it (the index, vector key, template, text hash and stored-object hash of a ready unit,
   * or the rejection reason, or the line it folds into). The same run content, renderer and model
   * therefore always give the same batches; any change gives new batch IDs, so a COMPLETED batch is
-  * never taken for different content.
+  * never taken for different content. With a total vector cap (`LoadSettings.vectorCap`, P15-WO-15)
+  * the loader passes only the selected subset (`VectorCap.select`, chosen before this plan), so the
+  * plan, the per-pass budget and every counter here cover the subset only.
   *
   * Execution, per load pass and after the run lease is held (review round 11 N4: nothing is
   * embedded before the lease, and nothing for a vector step already COMPLETED, which the loader
@@ -32,9 +34,15 @@ import org.scholarchain.storage.api.*
   *     other metadata (`EXISTING_VECTOR_CONFLICT`) or whose state is unknown is refused before any
   *     embedding, so it costs no embedder call and no reuse object (P8-REPAIR-03, G1b);
   *   - per distinct text hash of the remaining units: the stored embedding of (text hash, model,
-  *     dimension) is reused when there is one (`EmbeddingCache`), else the embedder is called
-  *     (retried on transient errors; a thrown non-fatal exception is EMBEDDING_FAILED) and its
-  *     result stored for reuse before any vector is written;
+  *     dimension) is reused when there is one (`EmbeddingCache`), else the text is embedded and its
+  *     result stored for reuse before any vector is written. The texts to embed are sent in batch
+  *     order in requests within `LoadSettings.embedRequestLimits` (at most `embedBatchSize` texts
+  *     and the embedding model's own bounds, `EmbedLimits.forModel`; `Embedder.embedAllCounted`,
+  *     P15-WO-04 and P15-WO-04a); a request never spans two batches. Each text keeps its own
+  *     outcome: transient texts are sent again with the retry policy, a thrown non-fatal exception
+  *     or an unusable answer is EMBEDDING_FAILED for every text of that request, invalid input is
+  *     the text's own; each failed text is a rejection of its batch (FAILED, retried by the next
+  *     load), none is dropped;
   *   - the documents and vectors are written (`VectorLoad.write` with that GetVectors result:
   *     create-only, a stored vector with other metadata refused, never replaced);
   *   - the batch step is written COMPLETED when every line was stored, unchanged, folded or
@@ -157,8 +165,12 @@ object VectorBatches {
     var embedded, embedCalls, reused, cacheWritten = 0L
     var embedRetries = 0
     val cacheRetriesBefore = cache.retries
-    // One embedding per distinct text: reused when stored, else embedded once and stored.
+    // One embedding per distinct text: reused when stored, else embedded once and stored. The
+    // texts to embed are sent in requests within `LoadSettings.embedRequestLimits` (at most
+    // `embedBatchSize` texts and what the embedding model takes, P15-WO-04 and P15-WO-04a), in
+    // batch order; each text keeps its own outcome (`VectorLoad.embeddedAll`).
     val data = mutable.LinkedHashMap.empty[String, Either[(RejectReason, String), Vector[Float]]]
+    val toEmbed = Vector.newBuilder[VectorUnit]
     ready.foreach { u =>
       val h = u.document.textHash
       if (!data.contains(h)) {
@@ -170,25 +182,40 @@ object VectorBatches {
               case None    => reused += 1; Right(v)
             }
           case Right(None) =>
-            val (r, retries) = VectorLoad.embedded(embedder, u.document.text, settings, sleeper)
-            embedRetries += retries
-            embedCalls += retries + 1L
-            r.flatMap(v =>
+            toEmbed += u
+            Left((RejectReason.EMBEDDING_FAILED, "not embedded")) // replaced below
+        }
+        data.update(h, result)
+      }
+    }
+    val pending = toEmbed.result()
+    val limits = LoadSettings.embedRequestLimits(settings)
+    VectorLoad
+      .embedRequests(pending.map(_.document.text), limits.maxInputs, limits.maxTextBytes)
+      .foreach { range =>
+        val us = pending.slice(range.start, range.end)
+        val out = VectorLoad.embeddedAll(embedder, us.map(_.document.text), settings, sleeper)
+        embedRetries += out.retries
+        embedCalls += out.requests.toLong
+        us.zip(out.results).foreach { (u, r) =>
+          val h = u.document.textHash
+          val result = r
+            .flatMap(v =>
               VectorLoad
                 .embeddingProblem(u.spec, v)
                 .map(p => (RejectReason.EMBEDDING_INVALID, p))
                 .toLeft(v)
-            ).flatMap { v =>
+            )
+            .flatMap { v =>
               embedded += 1
               cache.keep(h, v, runId, u.textKey.uri).map { (stored, created) =>
                 if (created) cacheWritten += 1
                 stored
               }
             }
+          data.update(h, result)
         }
-        data.update(h, result)
       }
-    }
     val candidates = ready.flatMap { u =>
       data(u.document.textHash) match {
         case Right(v)          => Some(u.withData(v))

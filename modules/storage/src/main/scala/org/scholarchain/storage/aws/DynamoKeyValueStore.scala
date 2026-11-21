@@ -19,8 +19,14 @@ import org.scholarchain.storage.api.schema.TableSchema
   *     the same condition with `ReturnValuesOnConditionCheckFailure = ALL_OLD` and, when refused,
   *     compares the returned item's `h` (equal: `Unchanged`, nothing written; else
   *     `ConditionFailed`); when the refusal carries no item it reads the item back with a strongly
-  *     consistent `GetItem`. `IfVersion(a, n)` sends `#v = :expected` (the new item's `a` must be
-  *     `n + 1`, checked first) and replaces the item. Nothing else overwrites.
+  *     consistent `GetItem`. `IfAbsentEqualOrLonger(h, x)` (P15-WO-13) sends ONE PutItem with
+  *     `attribute_not_exists(#pk) OR (#exp < :exp AND NOT (#h = :h))` (`:exp` and `:h` the new
+  *     item's `x` and `h`), `ReturnValues = ALL_OLD` (an old item returned: `Replaced`, none:
+  *     `Created`) and `ReturnValuesOnConditionCheckFailure = ALL_OLD` (refused: as
+  *     `IfAbsentOrEqual`, equal `h` `Unchanged`, else `ConditionFailed`); a new item without `h` or
+  *     a number `x` is `Invalid` before any request. `IfVersion(a, n)` sends `#v = :expected` (the
+  *     new item's `a` must be `n + 1`, checked first) and replaces the item. Nothing else
+  *     overwrites.
   *   - `get`: `GetItem` with `ConsistentRead = true`.
   *   - `batchGet`: `BatchGetItem` (at most 100 keys, distinct in canonical form, so `N` "1" and
   *     "1.0" are refused locally as duplicates) with `ConsistentRead = true`; `UnprocessedKeys`
@@ -139,29 +145,46 @@ final class DynamoKeyValueStore(ddb: DynamoDbClient, schemas: Map[String, TableS
           }
         case PutCondition.IfAbsentOrEqual(h) =>
           AwsErrors.call[ItemPutOutcome]("dynamodb.PutItem", s"table $table")(
-            ({ case e: ConditionalCheckFailedException =>
-              val old =
-                if (e.hasItem) itemOf(e.item()).map(Some(_)) else get(table, k)
-              val mine = item.attributes.get(h).map(AttributeValue.canonical)
-              old.flatMap {
-                case Some(o)
-                    if o.attributes.get(h).isDefined &&
-                      o.attributes.get(h).map(AttributeValue.canonical) == mine =>
-                  Right(ItemPutOutcome.Unchanged)
-                case Some(_) => Left(StorageError.ConditionFailed(table, s"exists with another $h"))
-                case None    =>
-                  Left(
-                    StorageError.Transient(
-                      "dynamodb.PutItem",
-                      "refused for an item that is not there"
-                    )
-                  )
-              }
-            }: PartialFunction[Throwable, Either[StorageError, ItemPutOutcome]])
-              .orElse(commonFailures)
+            refusedUnlessEqual(table, k, item, h, s"exists with another $h").orElse(commonFailures)
           ) {
             ddb.putItem(absentRequest(table, s, item, returnOld = true))
             Right(ItemPutOutcome.Created)
+          }
+        case PutCondition.IfAbsentEqualOrLonger(h, exp) =>
+          (
+            item.attributes.get(h),
+            item.attributes.get(exp),
+            PutCondition.numberOf(item, exp)
+          ) match {
+            case (None, _, _) => Left(StorageError.Invalid(s"the new item has no $h"))
+            case (Some(hv), Some(ev), Some(_)) =>
+              AwsErrors.call[ItemPutOutcome]("dynamodb.PutItem", s"table $table")(
+                refusedUnlessEqual(table, k, item, h, s"exists with another $h and no earlier $exp")
+                  .orElse(commonFailures)
+              ) {
+                val r = ddb.putItem(
+                  PutItemRequest
+                    .builder()
+                    .tableName(table)
+                    .item(item.attributes.map((n, v) => n -> toSdk(v)).asJava)
+                    .conditionExpression(LongerCondition)
+                    .expressionAttributeNames(
+                      Map("#pk" -> s.partitionKey.name, "#exp" -> exp, "#h" -> h).asJava
+                    )
+                    .expressionAttributeValues(Map(":exp" -> toSdk(ev), ":h" -> toSdk(hv)).asJava)
+                    .returnValues(ReturnValue.ALL_OLD)
+                    .returnValuesOnConditionCheckFailure(
+                      ReturnValuesOnConditionCheckFailure.ALL_OLD
+                    )
+                    .build()
+                )
+                // ALL_OLD: an old item came back only when one was overwritten
+                Right(
+                  if (r.hasAttributes && !r.attributes().isEmpty) ItemPutOutcome.Replaced
+                  else ItemPutOutcome.Created
+                )
+              }
+            case _ => Left(StorageError.Invalid(s"the new $exp must be a number"))
           }
         case PutCondition.IfVersion(attr, expected) =>
           if (!item.canonical.long(attr).contains(expected + 1))
@@ -186,6 +209,36 @@ final class DynamoKeyValueStore(ddb: DynamoDbClient, schemas: Map[String, TableS
             }
       }
     } yield out
+
+  /** `IfAbsentEqualOrLonger`: create, or replace an item with another hash and a strictly earlier
+    * number expiry; a missing or non-number stored expiry compares false, so it is never replaced.
+    */
+  private val LongerCondition = "attribute_not_exists(#pk) OR (#exp < :exp AND NOT (#h = :h))"
+
+  /** A refused put whose stored item (from `ReturnValuesOnConditionCheckFailure = ALL_OLD`, else a
+    * strongly consistent re-read) carries the new item's `h` in canonical form is `Unchanged`;
+    * another stored item is `ConditionFailed` (`what`); no stored item at all is `Transient`.
+    */
+  private def refusedUnlessEqual(
+      table: String,
+      k: ItemKey,
+      item: Item,
+      h: String,
+      what: String
+  ): PartialFunction[Throwable, Either[StorageError, ItemPutOutcome]] = {
+    case e: ConditionalCheckFailedException =>
+      val old = if (e.hasItem) itemOf(e.item()).map(Some(_)) else get(table, k)
+      val mine = item.attributes.get(h).map(AttributeValue.canonical)
+      old.flatMap {
+        case Some(o)
+            if o.attributes.get(h).isDefined &&
+              o.attributes.get(h).map(AttributeValue.canonical) == mine =>
+          Right(ItemPutOutcome.Unchanged)
+        case Some(_) => Left(StorageError.ConditionFailed(table, what))
+        case None    =>
+          Left(StorageError.Transient("dynamodb.PutItem", "refused for an item that is not there"))
+      }
+  }
 
   private def absentRequest(
       table: String,

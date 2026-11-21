@@ -381,13 +381,17 @@ plan_scale_down() {
 }
 
 # plan_protected_deletes <plan json>: the number of plan entries that delete or replace the
-# hand-made ScholarChainReadOnly role or its policy attachment (P12-R1-10). Matched on the
+# hand-made ScholarChainReadOnly role, its policy attachment or its inline policy (P12-R1-10,
+# P15-WO-06; deploy.sh and cleanup.sh name all three in their refusal). Matched on the
 # resource's values, not its address, so a refactor that moves or drops the Terraform block is
 # still caught. No approval record can allow it.
 plan_protected_deletes() {
+  # P15-WO-06: an inline policy of the read-only role (aws_iam_role_policy, e.g.
+  # ScholarChainPlanReadS3Vectors) is protected the same way.
   jq --arg r "$SC_READONLY_ROLE" '[.resource_changes[]? | select(.change.actions | index("delete"))
     | select((.type == "aws_iam_role" and .change.before.name == $r)
-          or (.type == "aws_iam_role_policy_attachment" and .change.before.role == $r))] | length' "$1"
+          or (.type == "aws_iam_role_policy_attachment" and .change.before.role == $r)
+          or (.type == "aws_iam_role_policy" and .change.before.role == $r))] | length' "$1"
 }
 
 # plan_kind <plan json>: "bootstrap" when every change creates or updates only the ECR

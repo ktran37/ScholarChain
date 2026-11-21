@@ -32,8 +32,8 @@ class LoaderVersionsSpec extends FunSuite {
       assertEquals(t.recordSchemaVersion, Some(expected(t.id).current), t.id)
       assertEquals(t.readableRecordVersions, expected(t.id).readable.toVector.sorted, t.id)
     }
-    // Control and query runtime tables hold no loader record.
-    (Tables.control ++ Tables.queryRuntime).foreach { t =>
+    // Control, query runtime and evidence lookup tables hold no loader record.
+    (Tables.control ++ Tables.queryRuntime :+ Tables.EvidenceLookup).foreach { t =>
       assertEquals(t.recordContract, None, t.id)
       assertEquals(t.recordSchemaVersion, None, t.id)
       assert(!t.readsRecordVersion(SchemaVersions.ResearcherResolution.current), t.id)

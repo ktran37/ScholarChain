@@ -53,7 +53,9 @@ printf '%s\n' "$*" >>"${FAKE_DIR}/terraform.log"
 printf 'AWS_PROFILE=%s\n' "${AWS_PROFILE:-}" >>"${FAKE_DIR}/terraform-env.log"
 cmd="${1:-}"
 shift || true
-readonly KEEP_RE='^module\.foundation\.aws_iam_role(_policy_attachment)?\.readonly$'
+# prevent_destroy addresses (modules/foundation): the role, its attachment and (P15-WO-06) its
+# inline policy readonly_s3vectors.
+readonly KEEP_RE='^module\.foundation\.(aws_iam_role(_policy_attachment)?\.readonly|aws_iam_role_policy\.readonly_s3vectors)$'
 
 case "$cmd" in
   version) echo "Terraform v1.16.5 (fake)" ;;

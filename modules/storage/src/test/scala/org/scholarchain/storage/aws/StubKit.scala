@@ -209,7 +209,8 @@ object StubKit {
     "t-affiliation-edges",
     "t-work-topic-links",
     Some("t-query-job"),
-    Some("t-idempotency-key")
+    Some("t-idempotency-key"),
+    Some("t-evidence-lookup")
   )
 
   def queueUrl(url: String): String = s"$url/000000000000/stub-embedding"

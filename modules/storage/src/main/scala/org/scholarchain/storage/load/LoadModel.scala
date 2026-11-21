@@ -7,6 +7,8 @@ import org.scholarchain.core.ScholarPickler
 import org.scholarchain.core.config.{S3VectorsIndexes, ScholarChainConfig, StorageConfig}
 import org.scholarchain.storage.api.{
   DistanceMetric,
+  EmbedLimits,
+  EmbedRequestLimits,
   LoadParallelism,
   ObjectKey,
   ServiceLimits,
@@ -63,8 +65,37 @@ import org.scholarchain.storage.api.schema.{TableNames, VectorIndexes}
   * the folder was resubmitted with RESUME) the late-acceptance scan never records it as a late load
   * of that attempt (wrong attribution, attempt closed early). Schema: the attempt record gains the
   * optional `acceptedAfter` (absent in older records, read as `None`); no report field is added.
+  * `storage-loader/11` (P15-WO-04 with its repair P15-WO-04a, review P15-WO-04 finding 1):
+  * embedding is batched: the texts of one embedding batch are sent in requests of at most
+  * `LoadSettings.embedRequestLimits` texts and bytes (`Embedder.embedAllCounted`, bounds keyed by
+  * the embedding model, one text per request for a model whose limits are not known), never
+  * spanning two batches, so `maxVectorsPerLoad` stays exact; every text keeps its own outcome. The
+  * report counter `vectorBatches.embedCalls` now counts provider requests (one per batched request,
+  * plus each single-text call of the HTTP 400 fallback, and one per text for an embedder without a
+  * batch request) instead of one `embed` call per text. A pass stopped by an interrupt of the
+  * loader thread (the batch dispatcher's `--max-seconds` stop) writes nothing more, is refused with
+  * the new `RefusalCode.INTERRUPTED` and ends PARTIAL, and every exit of a pass that can still
+  * write releases the run lease and the graph-writer lease only while this loader holds them
+  * (`RunLedger.releaseHeld`), each release sent once more when a second interrupt aborts it
+  * (`RunLoader.releasing`). Schema: no record or report field is added; `RefusalCode` gains
+  * `INTERRUPTED`, which appears only in the report's `refusal` text and the run step's detail.
+  * `storage-loader/12` (P15-WO-15, experiment-engineer P15-WO-07 blocker 1): an opt-in total vector
+  * cap of a run (`LoadSettings.vectorCap`, unset by default), distinct from the per-pass budget
+  * `maxVectorsPerLoad`: the vector entry loads the deterministic subset of the first n vector
+  * candidates in manifest order (`VectorCap`, rule `vector-cap-v1`, chosen before the batch plan,
+  * so it depends on neither batch size, timing nor pass), records every other summary line as
+  * withheld (a `WITHHELD_BY_CAP` list under `reports/load-rejections/`, `S3Layout.loadCapWithheld`,
+  * and the counters `EntryReport.vectorCap`, among them `vectorsWithheldByCap`), and COMPLETEs when
+  * the subset is loaded, so the run can be activated. The cap is bound to the run once, before any
+  * vector batch (the RunLedger `vector-cap` step, `RunLedger.pin`); a later pass with another cap,
+  * or without one, embeds and writes nothing for the vector entry (FAILED, the run PARTIAL), and a
+  * first capped pass of a run whose vectors an uncapped pass already started does the same. Without
+  * a cap the vector entry loads as under `storage-loader/11`; the only additions are one RunLedger
+  * read of the `vector-cap` step before the vector entry, and the report field
+  * `EntryReport.vectorCap` (`null` then). Retrieval and the Neptune, DynamoDB and S3 loads are
+  * unchanged.
   */
-val LoaderRuleVersion: String = "storage-loader/10"
+val LoaderRuleVersion: String = "storage-loader/12"
 
 /** Why a run or one of its entries is refused. A refusal stops before any write of that scope. */
 enum RefusalCode {
@@ -78,6 +109,11 @@ enum RefusalCode {
   case ENRICHMENT_NOT_CURATED, ENTRY_SCHEMA_MISMATCH, ENTRY_NOT_SUPPORTED
   case INDEX_MISMATCH, STAGING_MISMATCH, CONFIGURATION, STORAGE_FAILURE
   case LOAD_IN_PROGRESS_ELSEWHERE, LEASE_LOST, RUN_NOT_NEWER_THAN_GRAPH
+
+  /** The loader thread was interrupted (the batch dispatcher's `--max-seconds` stop, P15-WO-04):
+    * nothing more is written and the run lease is released PARTIAL; the next pass resumes.
+    */
+  case INTERRUPTED
 
   /** An earlier pass of the same run ID bound it to other CSV or JSON-lines content (repair 05,
     * defect D1, review round 13). Spark text output is deterministic per run ID, so nothing of the
@@ -239,7 +275,13 @@ enum EntryStatus {
   * @param embedded
   *   texts embedded in this pass (one embedder result per distinct text hash)
   * @param embedCalls
-  *   embedder calls in this pass, retries included
+  *   embedder PROVIDER REQUESTS made in this pass, retries included (`storage-loader/11`,
+  *   P15-WO-04a): the sum of `EmbedAllResult.requests` over every `Embedder.embedAllCounted` call,
+  *   that is one per batched request, plus one per single-text call of the HTTP 400 one-by-one
+  *   fallback of `Embedder.batching`, and one per text under the default (per-text) implementation;
+  *   an answer outside the port contract (a throwable, `null`, a wrong result count or a negative
+  *   count) counts as one request per text sent. Retries an adapter makes inside one call are not
+  *   counted. Under `storage-loader/10` and earlier one `embed` call per text
   * @param reused
   *   texts whose stored embedding was reused (no embedder call)
   * @param cacheWritten
@@ -262,9 +304,48 @@ object VectorBatchCounters {
   given rw: ScholarPickler.ReadWriter[VectorBatchCounters] = ScholarPickler.macroRW
 }
 
+/** The total vector cap of the vector entry (`LoadSettings.vectorCap`, P15-WO-15,
+  * `storage-loader/12`); set only when the pass has a cap. The selection is `VectorCap.select`.
+  *
+  * @param cap
+  *   the run's cap n
+  * @param rule
+  *   the selection rule version (`VectorCap.RuleVersion`)
+  * @param candidates
+  *   vector candidates of the entry: distinct summary lines (by exact line text) that are not
+  *   rejected as plainly invalid input
+  * @param selected
+  *   candidates in the subset, min(cap, candidates); only these are embedded and written (the
+  *   per-pass budget `maxVectorsPerLoad` and the batch counters apply to them)
+  * @param vectorsWithheldByCap
+  *   candidates withheld by the cap (`candidates - selected`): never embedded, never written, never
+  *   reported as loaded
+  * @param linesWithheldByCap
+  *   summary lines withheld by the cap, each listed in `withheldObject`: the withheld candidates
+  *   plus every identical repeat of one (a repeat follows the line it repeats)
+  * @param withheldObject
+  *   the `WITHHELD_BY_CAP` list (`S3Layout.loadCapWithheld`, one `RejectedRecord` JSON line per
+  *   withheld line, content-addressed: the same subset always gives the same key); `None` when
+  *   nothing is withheld, or when the pass stopped before it could be written
+  */
+final case class VectorCapCounters(
+    cap: Int,
+    rule: String,
+    candidates: Long,
+    selected: Long,
+    vectorsWithheldByCap: Long,
+    linesWithheldByCap: Long,
+    withheldObject: Option[String]
+)
+
+object VectorCapCounters {
+  given rw: ScholarPickler.ReadWriter[VectorCapCounters] = ScholarPickler.macroRW
+}
+
 /** Counters and outcome of one entry. `markerFiles` counts the `_SUCCESS` and `.crc` objects seen
   * and left out; `written` new items, objects or vectors; `unchanged` identical ones already
-  * present; `vectorBatches` the embedding batches of the vector entry.
+  * present; `vectorBatches` the embedding batches of the vector entry; `vectorCap` its total cap,
+  * when the pass has one (`storage-loader/12`).
   */
 final case class EntryReport(
     target: String,
@@ -284,13 +365,15 @@ final case class EntryReport(
     retries: Int = 0,
     outputPath: String = "",
     detail: String = "",
-    vectorBatches: Option[VectorBatchCounters] = None
+    vectorBatches: Option[VectorBatchCounters] = None,
+    vectorCap: Option[VectorCapCounters] = None
 )
 
 object EntryReport {
   given rw: ScholarPickler.ReadWriter[EntryStatus] =
     ScholarPickler.enumRW("EntryStatus", EntryStatus.values.toSeq)(_.toString)
   import VectorBatchCounters.given
+  import VectorCapCounters.given
   given entryRw: ScholarPickler.ReadWriter[EntryReport] = ScholarPickler.macroRW
 }
 
@@ -382,7 +465,16 @@ final case class LoadReport(
     refusal: Option[String],
     activation: Option[ActivationReport] = None,
     neptuneSubmitAttempts: Vector[NeptuneSubmitAttempt] = Vector.empty
-)
+) {
+
+  /** Summaries withheld by the run's vector cap (`EntryReport.vectorCap`, `storage-loader/12`): the
+    * sum of `vectorsWithheldByCap` over the entries; 0 without a cap. For a batch summary counter.
+    */
+  def vectorsWithheldByCap: Long = entries.flatMap(_.vectorCap).map(_.vectorsWithheldByCap).sum
+
+  /** The run's vector cap, when this pass had one (`EntryReport.vectorCap`). */
+  def vectorCap: Option[Int] = entries.flatMap(_.vectorCap).headOption.map(_.cap)
+}
 
 object LoadReport {
   import EntryReport.given
@@ -425,11 +517,32 @@ final case class RunLocation(root: ObjectKey, runId: String, snapshot: String)
   *   summaries per embedding batch (1 to `ServiceLimits.VectorsPerPut`); the run lease is renewed
   *   before each batch, so `check` refuses a size whose worst-case batch time
   *   (`vectorBatchGapMillis`) is not below `leaseSeconds`. Default 50: with the default retry
-  *   policy and the 900 s lease its bound is 267 calls x 1.7 s + 30 s = 483.9 s (a size of about
-  *   100 or more needs a longer lease)
+  *   policy and the 900 s lease its bound is 268 calls x 1.7 s + 30 s = 485.6 s for requests of 50
+  *   texts (`voyage-4-lite`) and 267 calls x 1.7 s + 30 s = 483.9 s for one text per request (a
+  *   model with unknown limits); a size of about 100 or more needs a longer lease
   * @param maxVectorsPerLoad
   *   the most summaries one load pass processes (at least `vectorBatchSize`, at most
-  *   `MaxVectorsPerLoadLimit`); batches beyond it are left for the next pass
+  *   `MaxVectorsPerLoadLimit`); batches beyond it are left for the next pass (DEFERRED, the run
+  *   PARTIAL); a per-pass budget, not a total: for a total see `vectorCap`
+  * @param embedBatchSize
+  *   the most texts per embedder request (`Embedder.embedAllCounted`, P15-WO-04), 1 to
+  *   `EmbedLimits.MaxInputsPerRequest` (1,000, the most any known model takes). The request bounds
+  *   actually used are `LoadSettings.embedRequestLimits`: at most this many texts and at most what
+  *   the configured embedding model takes (`EmbedLimits.forModel`, keyed by model ID since
+  *   P15-WO-04a: `voyage-4-lite` 1,000 texts and 1,000,000 UTF-8 bytes, the stand-in for its
+  *   1M-token limit; any other model one text per request). Requests never span embedding batches,
+  *   so the effective size is also at most `vectorBatchSize`. Default 50: for `voyage-4-lite` one
+  *   request per default batch of 50 summaries (10,000 summaries are 200 requests instead of
+  *   10,000); 1 is the one-text-per-request behaviour of `storage-loader/10` and earlier
+  * @param vectorCap
+  *   the opt-in TOTAL vector cap of the run (P15-WO-15, `storage-loader/12`), 1 to
+  *   `MaxVectorsPerLoadLimit`; `None` (the default) is no cap and the `storage-loader/11` vector
+  *   load. Unlike `maxVectorsPerLoad`, a per-pass budget whose excess is DEFERRED to the next pass,
+  *   the cap chooses once which summaries the run ever loads: the first n vector candidates in
+  *   manifest order (`VectorCap`); every other summary is withheld (listed and counted, never
+  *   embedded or written), and the vector entry COMPLETEs when the subset is loaded. The cap is
+  *   bound to the run by its first capped pass (RunLedger step `vector-cap`); every later pass must
+  *   give the same cap
   *
   * Memory bound (review round 8 finding 6 and its round 11 omission; a condition before Part B and
   * any full-scale load): each file is at most `maxFileBytes`, but a load holds at once every
@@ -461,7 +574,9 @@ final case class LoadSettings(
     statusPolls: Int = 1,
     statusPollMillis: Long = 10000,
     vectorBatchSize: Int = 50,
-    maxVectorsPerLoad: Int = 10000
+    maxVectorsPerLoad: Int = 10000,
+    embedBatchSize: Int = 50,
+    vectorCap: Option[Int] = None
 )
 
 object LoadSettings {
@@ -588,6 +703,10 @@ object LoadSettings {
       s.maxVectorsPerLoad < s.vectorBatchSize || s.maxVectorsPerLoad > MaxVectorsPerLoadLimit
     )
       bad("maxVectorsPerLoad", s"must be vectorBatchSize..$MaxVectorsPerLoadLimit")
+    else if (s.embedBatchSize < 1 || s.embedBatchSize > EmbedLimits.MaxInputsPerRequest)
+      bad("embedBatchSize", s"must be 1..${EmbedLimits.MaxInputsPerRequest}")
+    else if (s.vectorCap == null || s.vectorCap.exists(n => n < 1 || n > MaxVectorsPerLoadLimit))
+      bad("vectorCap", s"must be unset or 1..$MaxVectorsPerLoadLimit")
     else if (vectorBatchGapMillis(s) >= s.leaseSeconds * 1000)
       bad(
         "vectorBatchSize",
@@ -616,15 +735,23 @@ object LoadSettings {
   /** Latency allowed per call when bounding one embedding batch (`vectorBatchGapMillis`). */
   val CallLatencyAllowanceMillis: Long = 200
 
-  /** Retried calls of one embedding batch of `n` summaries, an upper bound: per summary the
-    * embedding read, the embedder call, the embedding write, the read-back after a refused write,
-    * and the semantic-context put (5); GetVectors (100 keys) and PutVectors (500 vectors) over at
-    * most `min(n, 5)` indexes; the ledger read, the STARTED and final batch writes and the lease
-    * renewal, each conditional put with its read-back (7).
+  /** Retried calls of one embedding batch of `n` summaries with embedder requests of at most
+    * `embedBatchSize` texts (the effective size, `embedRequestLimits(s).maxInputs`), an upper
+    * bound: per summary the embedding read, one single-text embedder request (the one-by-one
+    * fallback of a request refused as invalid input, `Embedder.batching`), the embedding write, the
+    * read-back after a refused write, and the semantic-context put (5); one batched embedder
+    * request per `embedBatchSize` texts when that is more than one (P15-WO-04; with one text per
+    * request the bound is the `storage-loader/10` one); GetVectors (100 keys) and PutVectors (500
+    * vectors) over at most `min(n, 5)` indexes; the ledger read, the STARTED and final batch writes
+    * and the lease renewal, each conditional put with its read-back (7).
     */
-  def retriedCallsPerVectorBatch(n: Int): Long = {
+  def retriedCallsPerVectorBatch(n: Int, embedBatchSize: Int): Long = {
     val indexes = math.min(n, 5).toLong
-    5L * n + (indexes + n / 100) + (indexes + n / 500) + 7L
+    // Requests of one text are the single-text request already counted per summary (no fallback
+    // exists for them), so only requests of several texts add calls (P15-WO-04a).
+    val requests =
+      if (embedBatchSize <= 1) 0L else (n.toLong + embedBatchSize - 1) / embedBatchSize
+    5L * n + requests + (indexes + n / 100) + (indexes + n / 500) + 7L
   }
 
   /** The longest time one embedding batch can hold the run lease without renewal (round 12 finding
@@ -632,8 +759,19 @@ object LoadSettings {
     * `CallLatencyAllowanceMillis`, plus `LeaseMarginMillis`.
     */
   def vectorBatchGapMillis(s: LoadSettings): Long =
-    retriedCallsPerVectorBatch(s.vectorBatchSize) *
+    retriedCallsPerVectorBatch(s.vectorBatchSize, embedRequestLimits(s).maxInputs) *
       (s.retry.maxTotalDelayMillis + CallLatencyAllowanceMillis) + LeaseMarginMillis
+
+  /** The bounds of one embedder request of a load with `s` (P15-WO-04a, review P15-WO-04 finding
+    * 5): at most `embedBatchSize` texts and at most what the configured embedding model takes
+    * (`EmbedLimits.forModel(s.embeddingModel)`, one text per request for a model whose limits are
+    * not known), and that model's byte bound. The loader refuses an embedder whose `modelId` is not
+    * `embeddingModel`, so this is the embedder's model.
+    */
+  def embedRequestLimits(s: LoadSettings): EmbedRequestLimits = {
+    val model = EmbedLimits.forModel(s.embeddingModel)
+    EmbedRequestLimits(math.max(1, math.min(s.embedBatchSize, model.maxInputs)), model.maxTextBytes)
+  }
 
   /** The longest time between two lease renewals in the Neptune poll loop (round 11 N3). */
   def renewalGapMillis(s: LoadSettings): Long =

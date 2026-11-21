@@ -147,8 +147,17 @@ class VectorBatchSpec extends FunSuite {
         Left((RefusalCode.CONFIGURATION, "maxVectorsPerLoad"))
       )
     )
-    // the default bound: 267 retried calls x (1,500 ms waits + 200 ms latency) + 30 s margin
-    assertEquals(LoadSettings.retriedCallsPerVectorBatch(50), 267L)
+    // the default bound: 268 retried calls x (1,500 ms waits + 200 ms latency) + 30 s margin
+    // (P15-WO-04 adds one batched embedder request per embedBatchSize texts: 267 + 1) for the
+    // deployed model; one text per request (a model with unknown limits, as this test model;
+    // P15-WO-04a) keeps the storage-loader/10 bound of 267 calls
+    assertEquals(LoadSettings.retriedCallsPerVectorBatch(50, 50), 268L)
+    assertEquals(LoadSettings.retriedCallsPerVectorBatch(50, 1), 267L)
+    assertEquals(LoadSettings.retriedCallsPerVectorBatch(50, 7), 275L)
+    assertEquals(
+      LoadSettings.vectorBatchGapMillis(ok.copy(embeddingModel = "voyage-4-lite")),
+      485600L
+    )
     assertEquals(LoadSettings.vectorBatchGapMillis(ok), 483900L)
     // 500 summaries per batch do not fit a 900 s lease, but fit a 4,500 s one
     val wide = ok.copy(vectorBatchSize = 500)

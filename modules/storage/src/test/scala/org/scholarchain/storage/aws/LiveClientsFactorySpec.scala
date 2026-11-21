@@ -187,13 +187,22 @@ class LiveClientsFactorySpec extends FunSuite {
     } finally server.close()
   }
 
-  test("table schemas come from the configured physical names, query runtime tables included") {
+  test(
+    "table schemas come from the configured physical names, query runtime tables and the evidence lookup included"
+  ) {
     val s = LiveClients.tableSchemas(config(local))
-    assertEquals(s.size, 18)
+    assertEquals(s.size, 19)
     assertEquals(s("t-run-ledger").id, "RunLedger")
     assertEquals(s("t-query-job").id, "QueryJob")
     assertEquals(s("t-idempotency-key").id, "IdempotencyKey")
+    assertEquals(s("t-evidence-lookup").id, "EvidenceLookup")
     assertEquals(s("t-work-topic-links").id, "work-topic-links")
+    // P15-WO-04a item 6: without dynamoDb.evidenceLookup the other eighteen are unchanged
+    val without =
+      config(local).copy(dynamoDb = config(local).dynamoDb.map(_.copy(evidenceLookup = None)))
+    val s2 = LiveClients.tableSchemas(without)
+    assertEquals(s2.size, 18)
+    assertEquals(s2, s - "t-evidence-lookup")
   }
 
   test("the configured queue URLs are handed out with the clients") {

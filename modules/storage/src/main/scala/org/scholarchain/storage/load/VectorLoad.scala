@@ -111,7 +111,9 @@ final case class VectorWriteResult(
   *     embedder or the renderer (P8-REPAIR-03; `RENDER_FAILED` for the renderer) is
   *     `EMBEDDING_FAILED`, and an unusable vector `EMBEDDING_INVALID`: both keep the entry FAILED
   *     so the next load retries. The loader embeds in batches with reuse (`VectorBatches`,
-  *     `EmbeddingCache`).
+  *     `EmbeddingCache`), sending the texts of a batch in requests of at most
+  *     `LoadSettings.embedRequestLimits` texts (`embedRequests`, `embeddedAll`, P15-WO-04); `build`
+  *     below is the one-text-per-call path.
   *   - Metadata carries `embeddingModel` (`LoadSettings.embeddingModel`), the document's
   *     `templateId` and `templateVersion`, the summary's `provenance.sourceDataset` and
   *     `sourceVersion`; a summary without a valid `textHash` is invalid input.
@@ -240,6 +242,117 @@ object VectorLoad {
       case EmbedError.Unavailable(d) => (RejectReason.EMBEDDING_FAILED, d)
     }
     (mapped, attempts - 1)
+  }
+
+  /** Consecutive requests of `texts` (P15-WO-04): order kept, each with at most `maxInputs` texts
+    * and at most `maxBytes` UTF-8 bytes of text, except that a single text is never split (a
+    * request always holds at least one text). Returns the index ranges into `texts`.
+    */
+  def embedRequests(texts: Vector[String], maxInputs: Int, maxBytes: Long): Vector[Range] = {
+    require(maxInputs >= 1 && maxBytes >= 1, "bounds must be positive")
+    val out = Vector.newBuilder[Range]
+    var start = 0
+    var bytes = 0L
+    texts.indices.foreach { i =>
+      val b = texts(i).getBytes(StandardCharsets.UTF_8).length.toLong
+      if (i > start && (i - start >= maxInputs || bytes + b > maxBytes)) {
+        out += (start until i); start = i; bytes = 0L
+      }
+      bytes += b
+    }
+    if (texts.nonEmpty) out += (start until texts.size)
+    out.result()
+  }
+
+  /** The result of `embeddedAll`: per text, in input order, the embedding or why there is none; the
+    * provider requests made (retries included; the sum of `EmbedAllResult.requests` of every round,
+    * P15-WO-04a) and the texts sent again (retries).
+    */
+  final case class EmbeddedAll(
+      results: Vector[Either[(RejectReason, String), Vector[Float]]],
+      requests: Int,
+      retries: Int
+  )
+
+  /** One request of `texts` (`Embedder.embedAllCounted`; the caller keeps it within `embedRequests`
+    * bounds), with the load's retry policy per text (P15-WO-04). Each round sends the texts whose
+    * last result was `Transient`, once, after the policy's wait; a text still transient after
+    * `maxAttempts` rounds is `EMBEDDING_FAILED` ("transient after n attempts"). The mapping per
+    * text is that of `embedded`: `InvalidInput` is EMBEDDING_INPUT_INVALID, `Unavailable` (not
+    * retried in the pass) and a transient error after the last attempt EMBEDDING_FAILED. Nothing is
+    * dropped: every text gets a result. A non-fatal throwable from `embedAllCounted`, `null`, or a
+    * result count that is not the text count (all outside its port contract) is `Unavailable` for
+    * every text of that round; a fatal throwable is never caught.
+    *
+    * Requests (P15-WO-04a, review P15-WO-04 finding 2): each round adds the provider requests the
+    * embedder reports (`EmbedAllResult.requests`). An answer outside the port contract (a
+    * throwable, `null`, `null` results, a wrong result count or a negative request count) adds one
+    * request per text of the round, the count of the default per-text implementation.
+    *
+    * With an adapter that keeps the default `embedAll` (one `embed` per text) the calls, retries
+    * and results per text are those of `embedded`; only the waits are shared by a round.
+    */
+  def embeddedAll(
+      embedder: Embedder,
+      texts: Vector[String],
+      settings: LoadSettings,
+      sleeper: Sleeper
+  ): EmbeddedAll = {
+    def call(ts: Vector[String]): (Vector[Either[EmbedError, Vector[Float]]], Int) = {
+      def all(why: String) = Vector.fill(ts.size)(Left(EmbedError.Unavailable(why)))
+      val answer: Either[String, EmbedAllResult] =
+        try Right(embedder.embedAllCounted(ts))
+        catch {
+          case NonFatal(t) => Left(s"the embedder threw $t (outside its port contract)")
+        }
+      answer match {
+        case Left(why) => (all(why), ts.size)
+        case Right(a) if a == null || a.results == null || a.results.size != ts.size =>
+          val n = Option(a).flatMap(x => Option(x.results)).map(_.size.toString).getOrElse("no")
+          (
+            all(
+              s"the embedder returned $n results for ${ts.size} texts (outside its port contract)"
+            ),
+            ts.size
+          )
+        case Right(a) =>
+          (
+            a.results.map(r =>
+              if (r == null)
+                Left(EmbedError.Unavailable("the embedder returned no result for a text"))
+              else r
+            ),
+            if (a.requests >= 0) a.requests else ts.size
+          )
+      }
+    }
+    val results = Array.fill[Either[(RejectReason, String), Vector[Float]]](texts.size)(null)
+    var pending = texts.indices.toVector
+    var attempt = 1
+    var requests, retries = 0
+    while (pending.nonEmpty) {
+      val (answers, made) = call(pending.map(texts))
+      requests += made
+      val again = Vector.newBuilder[Int]
+      pending.zip(answers).foreach {
+        case (i, Left(e)) if e.retryable && attempt < settings.retry.maxAttempts => again += i
+        case (i, Right(v)) => results(i) = Right(v)
+        case (i, Left(e))  =>
+          results(i) = Left(e match {
+            case EmbedError.InvalidInput(d) => (RejectReason.EMBEDDING_INPUT_INVALID, d)
+            case EmbedError.Transient(d)    =>
+              (RejectReason.EMBEDDING_FAILED, s"transient after $attempt attempts: $d")
+            case EmbedError.Unavailable(d) => (RejectReason.EMBEDDING_FAILED, d)
+          })
+      }
+      pending = again.result()
+      if (pending.nonEmpty) {
+        attempt += 1
+        sleeper.sleep(settings.retry.delayBefore(attempt))
+        retries += pending.size
+      }
+    }
+    EmbeddedAll(results.toVector, requests, retries)
   }
 
   /** The summary lines of the vector entry to units ready to embed, in line order (P8-WO-01).

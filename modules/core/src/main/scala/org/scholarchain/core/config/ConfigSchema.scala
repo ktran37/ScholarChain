@@ -204,6 +204,8 @@ object ConfigSchema {
     // Optional and NOT required with the dynamoDb section, so earlier sections still load.
     field("dynamoDb.queryJob", Text, required = false),
     field("dynamoDb.idempotencyKey", Text, required = false),
+    // P15-WO-11: the shared evidence lookup table; optional the same way.
+    field("dynamoDb.evidenceLookup", Text, required = false),
     field("queues.embeddingQueueUrl", Text, required = false),
     field("queues.embeddingDlqUrl", Text, required = false),
     field("awsEndpoints.s3", Text, required = false),

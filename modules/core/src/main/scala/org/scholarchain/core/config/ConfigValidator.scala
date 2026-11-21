@@ -303,9 +303,13 @@ object ConfigValidator {
   private def endpoints(e: AwsEndpointsConfig): Vector[Violation] =
     e.byFieldName.flatMap((name, v) => optionalUrl(s"awsEndpoints.$name", v))
 
+  /** The optional names after the sixteen: the query runtime tables (P13B-B3) and the shared
+    * evidence lookup table (P15-WO-11).
+    */
   private def queryRuntimeTables(c: Option[DynamoDbConfig]): Vector[Violation] =
     c.toVector.flatMap { d =>
-      val each = d.queryRuntimeByFieldName.flatMap { (field, name) =>
+      val optional = d.queryRuntimeByFieldName ++ d.evidenceLookupByFieldName
+      val each = optional.flatMap { (field, name) =>
         text(
           s"dynamoDb.$field",
           name,
@@ -314,7 +318,7 @@ object ConfigValidator {
         )
       }
       val sixteen = d.byFieldName.map(_._2)
-      val names = sixteen ++ d.queryRuntimeByFieldName.map(_._2)
+      val names = sixteen ++ optional.map(_._2)
       // The sixteen alone are checked by dynamoDbTables; report only a clash the new names add.
       each ++
         (if (sixteen.distinct.size == sixteen.size && names.distinct.size != names.size)

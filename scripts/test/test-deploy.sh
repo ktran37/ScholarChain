@@ -190,6 +190,43 @@ run_ok "execute without --push-image, image present" "${T}/exec3.out" bash scrip
 [[ ! -s "${FAKE_DIR}/docker.log" ]] || fail "built without --push-image"
 ok "without --push-image an existing image is accepted (checked read-only before the apply)"
 
+# ---------------------------------------------------------------- Phase 14 follow-up: a smoke question
+Q="Who are the coauthors of Randal E. Bryant between 1996 and 2009?"
+reset_fake_logs
+rm -f "${FAKE_DIR}/last-query.json"
+out="${T}/exec-smoke-q.out"
+run_ok "execute with a smoke question" "$out" bash scripts/deploy.sh --env course --plan-file "${PLANS}/service.tfplan" \
+  --approval-record "$REC" --smoke-question "$Q" --smoke-year-from 1996 --smoke-year-to 2009 --smoke-no-topic \
+  --report-dir "${T}/report-smoke-q" --execute
+has "$out" "smoke test passed"
+jq -e --arg q "$Q" '.question == $q and .constraints == {yearFrom: 1996, yearTo: 2009}' "${FAKE_DIR}/last-query.json" >/dev/null ||
+  fail "the smoke query did not carry the question and years: $(cat "${FAKE_DIR}/last-query.json" 2>/dev/null)"
+jq -e --arg q "$Q" '.smoke == {skipped: false, arguments: ["--question", $q, "--year-from", "1996", "--year-to", "2009", "--no-topic"]}' \
+  "${T}/report-smoke-q/deployment.json" >/dev/null || fail "deployment.json smoke: $(jq .smoke "${T}/report-smoke-q/deployment.json")"
+ok "Phase 14 follow-up: --smoke-question/--smoke-year-from/--smoke-year-to/--smoke-no-topic reach the smoke query and are recorded in deployment.json"
+for bad in "--smoke-year-from 1996" "--smoke-year-from 2010 --smoke-year-to 2009" "--smoke-year-from 96 --smoke-year-to 2009" \
+  "--smoke-topic bad;topic" "--smoke-topic x --smoke-no-topic" "--smoke-question" "--skip-smoke --smoke-no-topic"; do
+  reset_fake_logs
+  st=0
+  # shellcheck disable=SC2086 # word lists on purpose
+  bash scripts/deploy.sh --env course --plan-file "${PLANS}/service.tfplan" --approval-record "$REC" $bad \
+    --report-dir "${T}/r-smoke-bad" --execute >"${T}/smoke-bad.out" 2>&1 || st=$?
+  [[ "$st" != 0 ]] || fail "smoke options '${bad}' were accepted"
+  no_apply "smoke options '${bad}'"
+  [[ ! -s "${FAKE_DIR}/docker.log" ]] || fail "smoke options '${bad}': built before refusing"
+  if grep -q '^ecr ' "${FAKE_DIR}/aws.log" 2>/dev/null; then fail "smoke options '${bad}': an ECR call before refusing"; fi
+done
+long_q="$(printf 'q%.0s' {1..501})"
+run_refused "smoke question of 501 characters" "--smoke-question must be 1..500 characters" \
+  bash scripts/deploy.sh --env course --plan-file "${PLANS}/service.tfplan" --approval-record "$REC" --smoke-question "$long_q"
+# The rules are smoke-test.sh's own (a test ties them): question length, years, topic pattern.
+if ! { grep -qF "((\${#QUESTION} >= 1 && \${#QUESTION} <= 500))" scripts/smoke-test.sh && grep -qF "topic_re='^[A-Za-z0-9 ._-]{1,100}\$'" scripts/smoke-test.sh &&
+  grep -qF "smoke_topic_re='^[A-Za-z0-9 ._-]{1,100}\$'" scripts/deploy.sh && grep -qF '^(19|20)[0-9]{2}$' scripts/smoke-test.sh &&
+  grep -qF '^(19|20)[0-9]{2}$' scripts/deploy.sh; }; then
+  fail "deploy.sh's smoke option rules differ from smoke-test.sh's"
+fi
+ok "bad smoke options are refused before any build, ECR call or apply; the rules equal smoke-test.sh's"
+
 # ---------------------------------------------------------------- P12-R2-01: credentials split
 reset_fake_logs
 rm -f "${FAKE_DIR}/terraform-env.log"
@@ -489,6 +526,14 @@ make_plan "${PLANS}/readonly.tfplan" "$SRC" "$RO"
 run_refused "plan deleting ScholarChainReadOnly, even with allow-destructive: yes" "no approval record can allow that" \
   bash scripts/deploy.sh --env course --plan-file "${PLANS}/readonly.tfplan" --skip-smoke \
   --approval-record "$(record "$SRC" "${PLANS}/readonly.tfplan" yes yes)"
+# P15-WO-06a (review finding 8): deleting the role's inline policy is refused with a message that
+# names it.
+RO_INLINE='[{"address":"module.foundation.aws_iam_role_policy.readonly_s3vectors","type":"aws_iam_role_policy","change":{"actions":["delete"],"before":{"role":"ScholarChainReadOnly","name":"ScholarChainPlanReadS3Vectors"},"after":null}}]'
+make_plan "${PLANS}/readonly-inline.tfplan" "$SRC" "$RO_INLINE"
+run_refused "plan deleting the read-only role's inline policy" \
+  "the plan deletes or replaces the hand-made ScholarChainReadOnly role, its policy attachment or its inline policy (1 entries); no approval record can allow that" \
+  bash scripts/deploy.sh --env course --plan-file "${PLANS}/readonly-inline.tfplan" --skip-smoke \
+  --approval-record "$(record "$SRC" "${PLANS}/readonly-inline.tfplan" yes yes)"
 
 # Item 29 keeps the scale-down refusal (P12-R1-04): lowering api_min/api_max on a running service.
 DOWN='[{"address":"module.runtime.aws_appautoscaling_target.services","type":"aws_appautoscaling_target",

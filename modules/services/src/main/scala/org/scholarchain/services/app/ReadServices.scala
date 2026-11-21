@@ -42,14 +42,16 @@ final class JobsService(jobs: JobStore) {
 }
 
 /** Evidence reads through the `KeyValueStore` port: bundles from `EvidenceBundle` (content hash
-  * checked, record read with `Contracts.read`), single items by ID through the `EvidenceIndex`.
+  * checked, record read with `Contracts.read`), single items by ID through the in-process
+  * `EvidenceIndex`, then the shared `EvidenceLookup` table (`lookups`, P15-WO-05a item 4).
   */
 final class EvidenceService(
     kv: KeyValueStore,
     bundleTable: String,
     index: EvidenceIndex,
     jobs: JobsService,
-    queryJob: String => Option[String]
+    queryJob: String => Option[String],
+    lookups: EvidenceLookups = EvidenceLookups.disabled
 ) {
 
   def bundle(bundleId: String): Either[ApiError, EvidenceBundle] =
@@ -74,35 +76,58 @@ final class EvidenceService(
     }
 
   /** `GET /v1/evidence/{evidenceId}`: the item as the core `EvidenceItem` wire JSON, scoped to the
-    * caller (finding 9): the index is keyed by caller, and the bundle's query must be a job of the
-    * caller (bundle -> query -> job -> principal). Another caller's evidence, and evidence whose
-    * job has expired, is 404 like an unknown ID.
+    * caller (finding 9): the index and the shared lookup are keyed by caller, and the bundle's
+    * query must be a job of the caller (bundle -> query -> job -> principal). Another caller's
+    * evidence, and evidence whose job has expired, is 404 like an unknown ID.
+    *
+    * The bundle is found in this order (P15-WO-05a item 4): the in-process `EvidenceIndex` (the
+    * answers this task built); on a miss, or when the index's bundle does not resolve (404), the
+    * shared `EvidenceLookup` table (the answers any task built); 404 `EVIDENCE_NOT_FOUND` only when
+    * both miss. A lookup hit that resolves is cached in the index. A failing lookup store is its
+    * typed downstream error, never a silent 404.
     */
-  def item(evidenceId: String, p: Principal): Either[ApiError, String] = {
-    val missing = ApiError(ErrorCode.EVIDENCE_NOT_FOUND, "no such evidence")
+  def item(evidenceId: String, p: Principal): Either[ApiError, String] =
     if (!IdFormat.isEvidenceId(evidenceId))
       Left(ApiError(ErrorCode.INVALID_ID, "the evidence ID is not valid"))
-    else
-      index.get(p.name, evidenceId) match {
-        case None           => Left(missing)
-        case Some(bundleId) =>
-          for {
-            b <- bundle(bundleId)
-            jobId <- queryJob(b.queryId).toRight(missing)
-            _ <- jobs
-              .get(jobId, p)
-              .left
-              .map(e => if (e.code == ErrorCode.JOB_NOT_FOUND) missing else e)
-            i <- (b.graphEvidence ++ b.semanticContext)
-              .find(_.evidenceId == evidenceId)
-              .toRight(missing)
-            json <- Contracts
-              .write(i)
-              .left
-              .map(_ => ApiError(ErrorCode.INTERNAL_ERROR, "a stored evidence item is malformed"))
-          } yield json
+    else {
+      val viaIndex = index.get(p.name, evidenceId)
+      viaIndex.map(resolve(_, evidenceId, p)) match {
+        case Some(found @ Right(_))                                          => found
+        case Some(e @ Left(err)) if err.code != ErrorCode.EVIDENCE_NOT_FOUND => e
+        case _                                                               =>
+          lookups.find(p.name, evidenceId).flatMap {
+            case Some(b) if !viaIndex.contains(b) =>
+              resolve(b, evidenceId, p).map { json =>
+                index.put(p.name, evidenceId, b); json
+              }
+            case _ => Left(missing)
+          }
       }
-  }
+    }
+
+  private val missing = ApiError(ErrorCode.EVIDENCE_NOT_FOUND, "no such evidence")
+
+  /** The item `evidenceId` of bundle `bundleId`, when that bundle's query is a job of `p`. */
+  private def resolve(
+      bundleId: String,
+      evidenceId: String,
+      p: Principal
+  ): Either[ApiError, String] =
+    for {
+      b <- bundle(bundleId)
+      jobId <- queryJob(b.queryId).toRight(missing)
+      _ <- jobs
+        .get(jobId, p)
+        .left
+        .map(e => if (e.code == ErrorCode.JOB_NOT_FOUND) missing else e)
+      i <- (b.graphEvidence ++ b.semanticContext)
+        .find(_.evidenceId == evidenceId)
+        .toRight(missing)
+      json <- Contracts
+        .write(i)
+        .left
+        .map(_ => ApiError(ErrorCode.INTERNAL_ERROR, "a stored evidence item is malformed"))
+    } yield json
 
   /** `GET /v1/queries/{queryId}/evidence`: the bundle of a finished query of the caller. */
   def ofQuery(queryId: String, p: Principal): Either[ApiError, String] =

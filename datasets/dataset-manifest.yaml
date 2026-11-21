@@ -101,12 +101,22 @@ datasets:
     retrieval:
       script: "scripts/fetch_dblp_sample.py"
       commands:
-        - "python3 -I datasets/scripts/fetch_dblp_sample.py"
-        - "python3 -I datasets/scripts/capture_evidence.py"
-        - "python3 -I datasets/scripts/fetch_dblp_sample.py --verify"
-        - "python3 -I datasets/scripts/fetch_dblp_sample.py --extract --max-bytes 8388608"
+        - "python3 -I datasets/scripts/fetch_dblp_sample.py  # NETWORK (needs human approval) unless the committed sample matches its provenance; refused while the range cache exists unless --allow-network"
+        - "python3 -I datasets/scripts/capture_evidence.py  # NETWORK (needs human approval) unless every stored evidence file matches the index"
+        - "python3 -I datasets/scripts/fetch_dblp_sample.py --verify  # NETWORK (needs human approval); refused while the range cache exists unless --allow-network; the offline form is --verify --from-range"
+        - "python3 -I datasets/scripts/fetch_dblp_sample.py --extract --max-bytes 8388608  # NETWORK (needs human approval); refused while the range cache exists unless --allow-network; history: the 2026-11-04 extract"
+        - "python3 -I datasets/scripts/fetch_dblp_sample.py --fetch-range --retrieval-date 2026-11-20  # NETWORK: the one request approved on 2026-11-20, spent; with the verified cache present it is an offline no-op, and after an incomplete attempt it refuses"
+        - "python3 -I datasets/scripts/fetch_dblp_sample.py --find-min-records 10000 --measure work  # OFFLINE (range cache)"
+        - "python3 -I datasets/scripts/fetch_dblp_sample.py --find-min-records 50000 --measure work  # OFFLINE (range cache)"
+        - "python3 -I datasets/scripts/fetch_dblp_sample.py --find-min-records 10000 --measure publication  # OFFLINE (range cache)"
+        - "python3 -I datasets/scripts/fetch_dblp_sample.py --find-min-records 50000 --measure publication  # OFFLINE (range cache)"
+        - "python3 -I datasets/scripts/fetch_dblp_sample.py --find-min-records 10500 --measure work  # OFFLINE (range cache)"
+        - "python3 -I datasets/scripts/fetch_dblp_sample.py --extract --from-range --max-bytes 496732 --retrieval-date 2026-11-20  # OFFLINE (range cache)"
+        - "python3 -I datasets/scripts/fetch_dblp_sample.py --extract --from-range --max-bytes 470210 --retrieval-date 2026-11-20  # OFFLINE (range cache)"
+        - "python3 -I datasets/scripts/fetch_dblp_sample.py --extract --from-range --max-bytes 4340672 --retrieval-date 2026-11-20  # OFFLINE (range cache)"
+        - "python3 -I datasets/scripts/fetch_dblp_sample.py --extract --from-range --max-bytes 7804478 --retrieval-date 2026-11-20  # OFFLINE (range cache)"
       full_corpus_default: false
-      default_bound: "HTTP Range request for the first 8388608 compressed bytes (0.75 percent of the file). Hard ceiling 64 MiB. The script refuses a server answer other than HTTP 206 and refuses a changed total size."
+      default_bound: "HTTP Range request for the first 8388608 compressed bytes (0.75 percent of the file). Hard ceiling 64 MiB. The script refuses a server answer other than HTTP 206, a Content-Range that does not end at the requested byte, and a changed total size. Range cache (rule dblp-range-cache/1): --fetch-range makes ONE request (no retry) for a pinned size only (8388608 bytes, sha256 8227bd6ea9a25c9776eda3e53a118a55b72a458e03820bbb9dcbf1986c05def9). Since P15-WO-03a it writes an attempt marker (<range>.request-attempt.json) BEFORE the request and removes it only after the bytes and the provenance are written, so any failure after the request is sent (including a timeout, a reset connection, an incomplete read, an interrupt or a write error) leaves the marker and a rerun refuses without a request; it refuses every HTTP redirect (the opener's redirect handler raises, so the only HTTP request goes to the pinned URL), refuses a final URL other than the pinned one, and records final_url in the provenance; it refuses and discards bytes whose sha256 differs and never refetches over an existing cache. The legacy network paths (default mode when the committed sample does not match, --refresh, --verify, --extract without --from-range) refuse while a range cache or an attempt marker exists, unless --allow-network is given, which needs a human approval. --from-range and --find-min-records derive every smaller prefix offline from the cached bytes."
     format:
       file_format: "xml"
       compression: "gzip (.xml.gz)"
@@ -160,7 +170,123 @@ datasets:
           note: "Cross-dataset personal-data note and sample removal procedure; listed here because the tree check accepts only schema-block references."
     subset_rule:
       sample: "Rule dblp-head-sample/1. Inside the first 8388608 compressed bytes of the pinned release: the first 3 complete records of every (record element, first key segment) group (13 groups), plus the first 40 complete 'inproceedings' records whose key starts with 'conf/' that have at least two author elements and an ee link starting with https://doi.org/. Stream order, record content unmodified. 76 records result."
-      integrated_run: "Rule dblp-head-extract/1 (script --extract): every complete record in a bounded prefix. At 8 MiB this gives 55089 publication records, below the README minimum of 100000 works, so a larger prefix is needed; the yield of a larger prefix is NOT-OBSERVED: no larger prefix was read (about 6.9 thousand publication records per MiB at the head is an observation about the head only, not a forecast). The head is not representative: it is dominated by reference/ and series/ keys. Choosing the final prefix size and any filter is a cost decision for the human."
+      integrated_run: "Rule dblp-head-extract/1 (script --extract): every complete record in a bounded prefix. At 8 MiB this gives 55089 publication records, below the README minimum of 100000 works, so a larger prefix is needed; the yield of a larger prefix is NOT-OBSERVED: no larger prefix was read (about 6.9 thousand publication records per MiB at the head is an observation about the head only, not a forecast). The head is not representative: it is dominated by reference/ and series/ keys. Choosing the final prefix size and any filter is a cost decision for the human. Phase 15 (P15-WO-03): the human kept this rule (phase-15 prompt, amendment 2) and the two Phase 15 prefixes are measured, not forecast, in phase_15_prefixes below; they are sized by Hadoop work elements (human decision of 2026-11-20 relayed by the orchestrator)."
+      phase_15_prefixes:
+        work_order: "P15-WO-03 (docs/agent-runs/phase-15/work-orders/P15-WO-03-dataset-engineer.md)"
+        approval: "One HTTP Range request for the first 8388608 bytes, approved by the human in chat on 2026-11-20 (recorded by the orchestrator in the work order Status line). No human-written gate record of this approval is cited. One request was sent by the script (HTTP 206, no retry). It ran on the code before P15-WO-03a, which followed HTTP redirects silently and did not record the final URL, so whether the server redirected (which would have been a second HTTP request) is NOT-OBSERVED: the final URL was not recorded. The bytes equal the pinned sha256 and the Content-Range total, Last-Modified and ETag equal the captured HEAD response, so the content is the pinned release either way. Since P15-WO-03a the script refuses redirects and records final_url."
+        source_range:
+          cache_path: "datasets/.cache/dblp/range/dblp-2026-11-01.xml.gz.bytes-0-8388607 (gitignored, not committed)"
+          provenance: "datasets/.cache/dblp/range/dblp-2026-11-01.xml.gz.bytes-0-8388607.provenance.json"
+          rule_version: "dblp-range-cache/1"
+          bytes: 8388608
+          sha256: "8227bd6ea9a25c9776eda3e53a118a55b72a458e03820bbb9dcbf1986c05def9"
+          sha256_check: "Equal to input_range_sha256 recorded on 2026-11-05T04:58:09Z in samples/dblp/dblp-2026-11-01-sample.provenance.json, so the bytes are unchanged."
+          http: "Observed 2026-11-20: HTTP 206, Content-Range bytes 0-8388607/1116142729, Content-Length 8388608, Last-Modified Tue, 03 Nov 2026 09:01:15 GMT, ETag 4286fc89-65f5b814192e5 (the same values as the captured HEAD response [ev:dblp-release-head])."
+          sample_reproduced: "python3 -I datasets/scripts/fetch_dblp_sample.py --verify --from-range reported xml identical=True dois identical=True against the committed sample."
+        work_definition: "A Hadoop work element is a record whose element is article, inproceedings, proceedings, book, incollection, phdthesis, mastersthesis or data (modules/hadoop DblpRecordParser.WorkTypes) with a non-empty key that does not start with dblpnote/ (DblpMapLogic rejects those as MISSING_KEY and DBLPNOTE_STUB); www and person are rejected as UNSUPPORTED_RECORD_TYPE. Read-only reading of modules/hadoop on 2026-11-20. The dblp-extract counter WORKS_EMITTED counts one per distinct work id (DOI, else DBLP key), so it can be lower than the work-element count when two records share a DOI: work_elements_repeating_an_earlier_doi is a dataset-side approximation of that gap (first https://doi.org/ ee, lower-cased); Hadoop's DOI normalisation may differ. The dataset-side counts apply only Hadoop's record-type and key rules (WorkTypes, MISSING_KEY, DBLPNOTE_STUB). Later Hadoop checks (key trimming, MISSING_TITLE, BLANK_AUTHOR_NAME, BAD_ID, SCHEMA_FAILURE, RECORD_TOO_LARGE, XML_MALFORMED, BAD_ENCODING) and the DOI de-duplication are not modelled, so hadoop_work_elements is an UPPER BOUND on the Hadoop ACCEPTED and WORKS_EMITTED counters, and the experiment reports must state the Hadoop counters as the actual values."
+        method: "Smallest compressed byte count n whose complete-record extract holds at least the target under the measure: one parse of the cached range gives each record's end offset in the decompressed stream, a binary search over n on the decompressed length finds n, and the real extract parser confirms count(n) >= target > count(n - 1). Each found n was then extracted with --extract --from-range."
+        decision: "Sizing by Hadoop work elements was chosen by the human on 2026-11-20 (the human's words, relayed by the orchestrator in chat: Yes, Hadoop works). No human-written gate record of this decision is cited. The publication-record options are recorded as the alternative not chosen."
+        chosen:
+          - target: "about 10500 Hadoop work elements (Experiment A)"
+            decision: "Experiment A target changed from about 10000 to about 10500 Hadoop work elements by the human on 2026-11-20 (the human's words, relayed by the orchestrator in chat: Run A = 10,500 works). No human-written gate record of this decision is cited."
+            measure: "work"
+            max_bytes: 496732
+            prefix_sha256: "ca939b8a6d1f25e3eb23b9396bb9e44efa800fa75cc5081bc74d48104c21bd48"
+            extract_file: "datasets/.cache/dblp/extract/dblp-2026-11-01-head-496732.xml"
+            extract_sha256: "8fbededa485f1415ea13f98b7130b1c518be993d786b88a3bcb4ab3f15c61280"
+            extract_bytes: 4446033
+            provenance: "datasets/.cache/dblp/extract/dblp-2026-11-01-head-496732.provenance.json"
+            total_records: 10500
+            hadoop_work_elements: 10500
+            publication_records: 10500
+            data_records: 0
+            records_by_element: "book 55, incollection 10444, proceedings 1"
+            rejected_by_hadoop_type_and_key_rules: "dblpnote stubs 0, missing key 0, www or person 0"
+            work_elements_repeating_an_earlier_doi: 0
+            count_at_max_bytes_minus_1: 10499
+            commands: "OFFLINE (range cache, no request): python3 -I datasets/scripts/fetch_dblp_sample.py --find-min-records 10500 --measure work; python3 -I datasets/scripts/fetch_dblp_sample.py --extract --from-range --max-bytes 496732 --retrieval-date 2026-11-20"
+          - target: "about 50000 Hadoop work elements (Experiment B)"
+            measure: "work"
+            max_bytes: 4340672
+            prefix_sha256: "d04b226cbaf0201bdab6d8a3d744fab506552727af59ec612af347496c20e951"
+            extract_file: "datasets/.cache/dblp/extract/dblp-2026-11-01-head-4340672.xml"
+            extract_sha256: "2411bd77c01eb120a914ea2074691b491b095e4e5821e523c7166cee55e660c9"
+            extract_bytes: 25315029
+            provenance: "datasets/.cache/dblp/extract/dblp-2026-11-01-head-4340672.provenance.json"
+            total_records: 50000
+            hadoop_work_elements: 50000
+            publication_records: 28084
+            data_records: 21916
+            records_by_element: "book 113, data 21916, incollection 27963, mastersthesis 6, proceedings 2"
+            rejected_by_hadoop_type_and_key_rules: "dblpnote stubs 0, missing key 0, www or person 0"
+            work_elements_repeating_an_earlier_doi: 1
+            count_at_max_bytes_minus_1: 49999
+            commands: "OFFLINE (range cache, no request): python3 -I datasets/scripts/fetch_dblp_sample.py --find-min-records 50000 --measure work; python3 -I datasets/scripts/fetch_dblp_sample.py --extract --from-range --max-bytes 4340672 --retrieval-date 2026-11-20"
+        alternative_not_chosen:
+          - target: "about 10000 Hadoop work elements"
+            note: "Chosen for Experiment A earlier on 2026-11-20, then replaced by the 10500 work-element prefix by the human on 2026-11-20 (relayed by the orchestrator)."
+            measure: "work"
+            max_bytes: 470210
+            prefix_sha256: "006df42669022f84fd21247753677ec96ba2f410b957ac629f314dd23f7ec35c"
+            extract_file: "datasets/.cache/dblp/extract/dblp-2026-11-01-head-470210.xml"
+            extract_sha256: "706505ad633797f9e6f09fa215f02c88adb1657dc56bb3498a4171db2a9bd8f0"
+            extract_bytes: 4222826
+            provenance: "datasets/.cache/dblp/extract/dblp-2026-11-01-head-470210.provenance.json"
+            total_records: 10000
+            hadoop_work_elements: 10000
+            publication_records: 10000
+            data_records: 0
+            records_by_element: "book 53, incollection 9946, proceedings 1"
+            rejected_by_hadoop_type_and_key_rules: "dblpnote stubs 0, missing key 0, www or person 0"
+            work_elements_repeating_an_earlier_doi: 0
+            count_at_max_bytes_minus_1: 9999
+            commands: "OFFLINE (range cache, no request): python3 -I datasets/scripts/fetch_dblp_sample.py --find-min-records 10000 --measure work; python3 -I datasets/scripts/fetch_dblp_sample.py --extract --from-range --max-bytes 470210 --retrieval-date 2026-11-20"
+          - target: "about 10000 publication records"
+            measure: "publication"
+            max_bytes: 470210
+            note: "Identical to the 10000 work-element prefix above (same bytes, same extract file): the first 10000 records hold no data record and no rejected record."
+            prefix_sha256: "006df42669022f84fd21247753677ec96ba2f410b957ac629f314dd23f7ec35c"
+            extract_file: "datasets/.cache/dblp/extract/dblp-2026-11-01-head-470210.xml"
+            total_records: 10000
+            publication_records: 10000
+            hadoop_work_elements: 10000
+            data_records: 0
+            count_at_max_bytes_minus_1: 9999
+            commands: "OFFLINE (range cache, no request): python3 -I datasets/scripts/fetch_dblp_sample.py --find-min-records 10000 --measure publication; python3 -I datasets/scripts/fetch_dblp_sample.py --extract --from-range --max-bytes 470210 --retrieval-date 2026-11-20"
+          - target: "about 50000 publication records"
+            measure: "publication"
+            max_bytes: 7804478
+            prefix_sha256: "9ba496c7fe73796cb0789b861509f1749ae2f51ea9b12f329bc1dbdb4b633319"
+            extract_file: "datasets/.cache/dblp/extract/dblp-2026-11-01-head-7804478.xml"
+            extract_sha256: "d277d6a394bded38a8108d780e7e69ce2e4bbf8aacdfbb2f493aac9b499827c1"
+            extract_bytes: 42059494
+            provenance: "datasets/.cache/dblp/extract/dblp-2026-11-01-head-7804478.provenance.json"
+            total_records: 80631
+            publication_records: 50000
+            hadoop_work_elements: 80628
+            data_records: 30631
+            records_by_element: "article 3, book 4718, data 30631, incollection 44798, inproceedings 441, mastersthesis 6, phdthesis 3, proceedings 31"
+            rejected_by_hadoop_type_and_key_rules: "dblpnote stubs 3, missing key 0, www or person 0"
+            work_elements_repeating_an_earlier_doi: 1
+            count_at_max_bytes_minus_1: 49999
+            commands: "OFFLINE (range cache, no request): python3 -I datasets/scripts/fetch_dblp_sample.py --find-min-records 50000 --measure publication; python3 -I datasets/scripts/fetch_dblp_sample.py --extract --from-range --max-bytes 7804478 --retrieval-date 2026-11-20"
+            note: "Hadoop would report about 80628 work elements for this input, not 50000, because data records are works in modules/hadoop."
+          - target: "the whole 8 MiB range (8388608 bytes)"
+            measure: "work"
+            max_bytes: 8388608
+            reason_not_chosen: "The human chose about 50000 Hadoop work elements for Experiment B on 2026-11-20 (relayed by the orchestrator; no human-written gate record cited); the full range would give about 85717, not about 50000."
+            prefix_sha256: "8227bd6ea9a25c9776eda3e53a118a55b72a458e03820bbb9dcbf1986c05def9"
+            extract_file: "NOT-OBSERVED: no Phase 15 extract of the full range was written; the 2026-11-04 extract of the same bytes is gone from the cache"
+            total_records: 85720
+            publication_records: 55089
+            data_records: 30631
+            hadoop_work_elements: 85717
+            hadoop_work_elements_note: "Upper bound on Hadoop ACCEPTED and WORKS_EMITTED (see work_definition). Measured offline on 2026-11-20: --find-min-records 85718 --measure work refused with 'the cached range holds only 85717 work records', and --find-min-records 55090 --measure publication refused with 'the cached range holds only 55089 publication records'. --find-min-records 85717 --measure work gives min_bytes 8388599 (count 85717, count at 8388598 is 85716), so the last 9 bytes add no record. Total records and data records are from the 2026-11-04 extract (size.observed_head_extract_8mib) and the 8 MiB sample provenance (complete_records_scanned 85720)."
+            rejected_by_hadoop_type_and_key_rules: "dblpnote stubs 3, missing key 0, www or person 0 (85720 - 85717 = 3)"
+            commands: "OFFLINE (range cache, no request): python3 -I datasets/scripts/fetch_dblp_sample.py --find-min-records 85718 --measure work; python3 -I datasets/scripts/fetch_dblp_sample.py --find-min-records 85717 --measure work; python3 -I datasets/scripts/fetch_dblp_sample.py --find-min-records 55090 --measure publication"
+        snapshot_labels: "Proposed, not decided: Experiment A snapshot-2026-11-20 and Experiment B snapshot-2026-11-25, two labels over the same pinned DBLP 2026-11-01 release. Both are later than snapshot-2026-11-05 (the Phase 14 load) and differ from each other, as RunOrder.mayLoad requires (modules/storage RunOrder.scala, read-only: snapshot-YYYY-MM-DD only, strictly later date; a second run of the same snapshot date is refused permanently). So A and B need two labels, not one label with two run IDs. The gap leaves dates free for a rerun of A. Load order: A must be loaded before B. Once B (snapshot-2026-11-25) is loaded, any A label is older and is refused, so A and any rerun of A must load before B. A rerun of A cannot reuse snapshot-2026-11-20 (same date, different run ID: refused permanently); it needs a new label strictly between the last loaded A label and snapshot-2026-11-25 (for example snapshot-2026-11-21), loaded before B. If B must be rerun after that, it needs a label later than snapshot-2026-11-25. They are ordering labels only; they do not name a DBLP release."
+        bias: "Both chosen prefixes are the head of the file, not a sample of DBLP. Key prefixes counted by line with grep -c on 2026-11-20: the 10500 prefix holds 10500 reference/ keys and nothing else (incollection 10444, book 55, proceedings 1, all reference/); the 50000 prefix holds 28078 reference/ (including all 113 book and 2 proceedings records), 21916 data/ and 6 ms/ keys, 50000 in total, and no conf/ or journals/ key in either. The 10500 prefix is 99.5 percent incollection (10444 of 10500); the 10000 alternative is 99.5 percent incollection (9946 of 10000), all reference/. The 50000 prefix is 55.9 percent incollection (27963) and 43.8 percent data (21916), with 28078 reference/ keys; it holds no article and no inproceedings record, so no conf/ or journals/ venue (the extract counter linked_conf_records_selected is 0 for both chosen prefixes). Title-only dblpnote stubs: none in either chosen prefix (3 in the 7804478 alternative). Collaboration, venue and year statistics from these inputs describe DBLP reference works and data records, not DBLP as a whole."
+        bias_decision: "Keep the dblp-head-extract/1 prefixes and state the skew as a limitation; no filter and no further download. Decision by the human on 2026-11-20 (the human's words, relayed by the orchestrator in chat: Yes, keep them). No human-written gate record of this decision is cited. Consequence recorded with it: both chosen prefixes hold only reference/ and data/ records (plus 6 ms/ mastersthesis records; the book and proceedings records also carry reference/ keys), no conference or journal papers, so collaboration statistics from Experiments A and B do not represent DBLP."
     update_strategy: "Pin one monthly release per experiment. A new release gets a new snapshot_date prefix and is never merged into an old one. Record-level change detection between releases can use the mdate attribute and key of each record (observed on every record). The daily dump is not used."
     linkage_fields:
       - field: "dblp_key"
@@ -182,6 +308,7 @@ datasets:
       - "46 author elements in the sample carry a real ORCID iD in an orcid attribute; DBLP publishes these under CC0. Treat ORCID iDs as personal identifiers: do not combine them with data outside the research purpose."
       - "A matching author name is not sufficient evidence of author identity."
       - "The DBLP head extract that fetch_dblp_sample.py --extract writes to datasets/.cache/dblp/extract/ holds far more real-person data than the committed sample: 235225 author-element lines, 116456 of them with an orcid attribute, against 187 and 46 in the committed sample (counted by line in the extract file). datasets/.cache is untracked and is not for commit."
+      - "Phase 15 extracts (datasets/.cache/dblp/extract/, untracked), counted by line on 2026-11-20 with grep -c: head-496732 (chosen A) has 11515 author-element lines, 569 with an orcid attribute; head-470210 has 10803 author-element lines, 543 with an orcid attribute; head-4340672 has 120603, 74895 with orcid; head-7804478 has 216121, 113547 with orcid. The raw range bytes in datasets/.cache/dblp/range/ (the full 8 MiB head) contain every one of those records and more. None of it is for commit; staging to S3 is a later live step for storage tooling."
     limitations:
       - "Head sample, not a random sample: the first 44 conf/ records all belong to the single venue conf/dac (Design Automation Conference). Venue, topic and year distributions are biased (years 1964 to 2026 appear)."
       - "3 article records are dblpnote placeholder stubs with a title only (for example '(error)'); parsers must not treat them as works with authors."
@@ -189,6 +316,7 @@ datasets:
       - "Names use ISO-8859-1 plus character references; a parser must resolve entities from the DTD."
       - "Author affiliations are absent from the sample records."
       - "Only records with an ee link that starts with https://doi.org/ carry a DOI; the rest cannot be linked by DOI."
+      - "Phase 15 prefixes (subset_rule.phase_15_prefixes) are head prefixes, kept unfiltered by human decision (2026-11-20, relayed): the 10500 prefix (Experiment A) is 99.5 percent incollection with reference/ keys only, and the 50000 prefix is 55.9 percent incollection and 43.8 percent data, with only reference/, data/ and ms/ keys and no article or inproceedings record. Neither holds a conference or journal paper, so collaboration statistics do not represent DBLP. Target versus actual must be reported against the Hadoop counters, not these dataset-side counts."
     evidence:
       captured:
         - "dblp-release-head"
@@ -205,10 +333,12 @@ datasets:
           url: "https://drops.dagstuhl.de/entities/artifact/10.4230/dblp.xml.dtd.2023-06-28"
     validation:
       commands:
-        - "python3 -I datasets/scripts/validate_manifest.py"
-        - "cd datasets && xmllint --noout --valid --path schemas/dblp samples/dblp/dblp-2026-11-01-sample.xml"
-        - "python3 -I datasets/scripts/fetch_dblp_sample.py --verify"
-        - "curl -sI https://drops.dagstuhl.de/storage/artifacts/dblp/xml/2026/dblp-2026-11-01.xml.gz | grep -i content-length"
+        - "python3 -I datasets/scripts/validate_manifest.py  # OFFLINE (its contact-address check talks only to a loopback host)"
+        - "cd datasets && xmllint --nonet --noout --valid --path schemas/dblp samples/dblp/dblp-2026-11-01-sample.xml  # OFFLINE (--nonet: no DTD fetch)"
+        - "python3 -I datasets/scripts/fetch_dblp_sample.py --verify  # NETWORK (needs human approval); refused while the range cache exists unless --allow-network; the offline form is --verify --from-range"
+        - "python3 -I datasets/scripts/fetch_dblp_sample.py --verify --from-range  # OFFLINE (range cache)"
+        - "python3 -I datasets/scripts/test_fetch_dblp_range.py  # OFFLINE (fakes only)"
+        - "curl -sI https://drops.dagstuhl.de/storage/artifacts/dblp/xml/2026/dblp-2026-11-01.xml.gz | grep -i content-length  # NETWORK (needs human approval)"
 
   openalex:
     source_type_id: "openalex"
@@ -245,9 +375,9 @@ datasets:
     retrieval:
       script: "scripts/fetch_openalex_sample.py"
       commands:
-        - "python3 -I datasets/scripts/fetch_openalex_sample.py"
-        - "python3 -I datasets/scripts/capture_evidence.py"
-        - "python3 -I datasets/scripts/fetch_openalex_sample.py --verify"
+        - "python3 -I datasets/scripts/fetch_openalex_sample.py  # NETWORK (needs human approval) unless the committed outputs match their provenance"
+        - "python3 -I datasets/scripts/capture_evidence.py  # NETWORK (needs human approval) unless every stored evidence file matches the index"
+        - "python3 -I datasets/scripts/fetch_openalex_sample.py --verify  # NETWORK (needs human approval)"
       full_corpus_default: false
       default_bound: "Two anonymous API calls: at most 40 works by DOI and 30 authors by ID, each response capped at 8 MiB, each output file capped at 900000 bytes. The snapshot is never fetched."
     format:
@@ -348,10 +478,10 @@ datasets:
       shortfall: "Stratum A target about 150 works and stratum C target about 100 works: 0 of each committed from OpenAlex. The OpenAlex per-dataset sample bound (sample_limits.max_total_bytes 1200000; 807239 bytes already committed, headroom 392761) would also limit OpenAlex-backed coverage to roughly 28 full-density works in total, before any change of limit."
     validation:
       commands:
-        - "python3 -I datasets/scripts/validate_manifest.py"
-        - "python3 -I datasets/scripts/fetch_openalex_sample.py --dry-run"
-        - "shasum -a 256 datasets/samples/openalex/openalex-works-sample.jsonl datasets/samples/openalex/openalex-authors-sample.jsonl"
-        - "curl -sS https://openalex.s3.amazonaws.com/data/jsonl/manifest.json | shasum -a 256"
+        - "python3 -I datasets/scripts/validate_manifest.py  # OFFLINE (its contact-address check talks only to a loopback host)"
+        - "python3 -I datasets/scripts/fetch_openalex_sample.py --dry-run  # OFFLINE"
+        - "shasum -a 256 datasets/samples/openalex/openalex-works-sample.jsonl datasets/samples/openalex/openalex-authors-sample.jsonl  # OFFLINE"
+        - "curl -sS https://openalex.s3.amazonaws.com/data/jsonl/manifest.json | shasum -a 256  # NETWORK (needs human approval)"
 
   orcid:
     source_type_id: "orcid"
@@ -386,10 +516,10 @@ datasets:
     retrieval:
       script: "scripts/gen_orcid_synthetic.py"
       commands:
-        - "python3 -I datasets/scripts/gen_orcid_synthetic.py --validate"
-        - "python3 -I datasets/scripts/fetch_orcid_source_metadata.py"
-        - "python3 -I datasets/scripts/capture_evidence.py"
-        - "python3 -I datasets/scripts/fetch_orcid_xsd.py"
+        - "python3 -I datasets/scripts/gen_orcid_synthetic.py --validate  # OFFLINE"
+        - "python3 -I datasets/scripts/fetch_orcid_source_metadata.py  # NETWORK (needs human approval) unless the committed record matches its provenance"
+        - "python3 -I datasets/scripts/capture_evidence.py  # NETWORK (needs human approval) unless every stored evidence file matches the index"
+        - "python3 -I datasets/scripts/fetch_orcid_xsd.py  # NETWORK (needs human approval) unless the XSD cache already matches the pins"
       full_corpus_default: false
       default_bound: "The synthetic generator makes no network call. The source-metadata script makes one GET capped at 1 MiB. The XSD script restores at most 60 pinned files of at most 1 MiB each. The 291 GB data files are never fetched by any script."
     format:
@@ -487,9 +617,9 @@ datasets:
           url: "https://info.orcid.org/documentation/integration-guide/working-with-bulk-data/"
     validation:
       commands:
-        - "python3 -I datasets/scripts/validate_manifest.py --xml-checks"
-        - "python3 -I datasets/scripts/gen_orcid_synthetic.py --validate"
-        - "python3 -I datasets/scripts/fetch_orcid_xsd.py"
+        - "python3 -I datasets/scripts/validate_manifest.py --xml-checks  # OFFLINE"
+        - "python3 -I datasets/scripts/gen_orcid_synthetic.py --validate  # OFFLINE"
+        - "python3 -I datasets/scripts/fetch_orcid_xsd.py  # NETWORK (needs human approval) unless the XSD cache already matches the pins"
 
   crossref:
     source_type_id: "crossref"
@@ -526,9 +656,9 @@ datasets:
     retrieval:
       script: "scripts/fetch_crossref_sample.py"
       commands:
-        - "python3 -I datasets/scripts/fetch_crossref_sample.py"
-        - "python3 -I datasets/scripts/capture_evidence.py"
-        - "python3 -I datasets/scripts/fetch_crossref_sample.py --verify"
+        - "python3 -I datasets/scripts/fetch_crossref_sample.py  # NETWORK (needs human approval) unless the committed output matches its provenance"
+        - "python3 -I datasets/scripts/capture_evidence.py  # NETWORK (needs human approval) unless every stored evidence file matches the index"
+        - "python3 -I datasets/scripts/fetch_crossref_sample.py --verify  # NETWORK (needs human approval)"
       full_corpus_default: false
       default_bound: "At most 40 sequential anonymous API calls (public pool: the documentation table lists rate 5 and concurrency 1), 0.3 s pause, each response capped at 2 MiB, output capped at 900000 bytes. The public data file is never fetched."
     format:
@@ -627,7 +757,7 @@ datasets:
       shortfall: "Stratum B reached its target: 30 works (15 pairs) against an upper bound of about 30 works. Diversity is limited: 13 of the 15 pairs are AIP journals (DOI prefix 10.1063), one is Pediatric Cardiology and one is Nature Neuroscience. Candidates were rejected for a different venue (1) and for title similarity below 0.5 (2) and 0 (1)."
     validation:
       commands:
-        - "python3 -I datasets/scripts/validate_manifest.py"
-        - "python3 -I datasets/scripts/fetch_crossref_sample.py --dry-run"
-        - "shasum -a 256 datasets/samples/crossref/crossref-works-sample.jsonl"
-        - "shasum -a 256 datasets/samples/expansion/crossref-works-expansion.jsonl"
+        - "python3 -I datasets/scripts/validate_manifest.py  # OFFLINE (its contact-address check talks only to a loopback host)"
+        - "python3 -I datasets/scripts/fetch_crossref_sample.py --dry-run  # OFFLINE"
+        - "shasum -a 256 datasets/samples/crossref/crossref-works-sample.jsonl  # OFFLINE"
+        - "shasum -a 256 datasets/samples/expansion/crossref-works-expansion.jsonl  # OFFLINE"

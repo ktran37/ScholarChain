@@ -22,7 +22,8 @@
 # and before anything is removed:
 #   1. the local Terraform state infra/terraform/envs/<env>/terraform.tfstate and Terraform's own
 #      terraform.tfstate.backup: never deleted, moved or edited by this script except through
-#      Terraform itself (state rm of the two role addresses, then the destroy plan's apply); after
+#      Terraform itself (state rm of the read-only role addresses, KEEP_ADDRESSES: the role, its
+#      attachment and its inline policy; then the destroy plan's apply); after
 #      cleanup the file still exists and holds no resources;
 #   2. the reports bucket evidence prefix s3://<reports bucket>/evidence/ (where evidence archives
 #      are uploaded): --execute downloads every object under it to
@@ -39,7 +40,7 @@
 # in AWS with their bucket (cleanup_mode force_destroy): the local copies are what is kept. List
 # mode only counts those objects (read-only list calls) and downloads nothing.
 #
-# REMOVED by --execute: every resource in the Terraform state except the two role addresses,
+# REMOVED by --execute: every resource in the Terraform state except the read-only role addresses,
 # exactly the DESTROY lines that list mode prints (count and addresses must match the record and
 # the preview), with the data in them (see "THIS DESTROYS DATA" below).
 #
@@ -49,8 +50,8 @@
 #      executions of the pipeline and batch-task state machines, EMR clusters tagged Project=ScholarChain that are
 #      not terminated, RUNNING one-off ECS tasks of the loader, embedding and entity-resolution
 #      families): each is listed, and their presence makes list mode exit non-zero;
-#   3. terraform plan -destroy against a COPY of the state from which the two read-only role
-#      addresses were removed (checked by a fresh state list of the copy: neither is left and every
+#   3. terraform plan -destroy against a COPY of the state from which the read-only role
+#      addresses were removed (checked by a fresh state list of the copy: none is left and every
 #      other address is unchanged, else it refuses before the plan, P14-WO-09), shown in full; then
 #      every resource address that would be destroyed,
 #      grouped by type, with the stateful ones marked (S3 buckets and their objects, DynamoDB
@@ -63,7 +64,7 @@
 #   3. the destroy plan of list mode (state copy); refuses unless its DESTROY count equals the
 #      record's destroy-count, so the human signed this exact list;
 #   4. downloads preserve items 2 and 3 and checks their object counts;
-#   5. terraform state rm of the two read-only role addresses (state only; the role stays in AWS),
+#   5. terraform state rm of the read-only role addresses (state only; the role stays in AWS),
 #      checked like the copy in list mode; a failed check refuses before the destroy plan;
 #   6. terraform plan -destroy -out against the real state, shown in full; refuses if it contains
 #      the read-only role, or if its destroy list differs from step 3 in count or addresses;
@@ -112,9 +113,13 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+# P15-WO-06: the role's inline policy ScholarChainPlanReadS3Vectors (modules/foundation, Phase 14
+# follow-up) is kept with the role. remove_keep_addresses removes only the addresses the state
+# holds, so a state from before this change (two addresses) is handled the same way.
 readonly KEEP_ADDRESSES=(
   "module.foundation.aws_iam_role.readonly"
   "module.foundation.aws_iam_role_policy_attachment.readonly"
+  "module.foundation.aws_iam_role_policy.readonly_s3vectors"
 )
 # Preserve items 2 and 3: prefixes of the reports bucket, downloaded before any state change.
 readonly PRESERVE_PREFIXES=("evidence/" "log-exports/")
@@ -227,7 +232,7 @@ refuse_protected() {
   local n
   n="$(plan_protected_deletes "$1")" || die "cannot read the destroy plan $1; $2"
   [[ "$n" == 0 ]] ||
-    die "the destroy plan deletes or replaces the hand-made ${SC_READONLY_ROLE} role or its attachment (${n} entries, matched by value); refusing; $2"
+    die "the destroy plan deletes or replaces the hand-made ${SC_READONLY_ROLE} role, its policy attachment or its inline policy (${n} entries, matched by value); refusing; $2"
 }
 
 list_destroy() { # list_destroy <plan json>: prints the list, sets DESTROY_COUNT and DESTROY_ADDRESSES

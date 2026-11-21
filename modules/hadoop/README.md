@@ -388,8 +388,20 @@ directory, rule version, reducers, counters), `skippedJobs`, `sourceInputs[]` (p
 each input file), `outputs` (per export stream: sources, part files), `partitionCounts`,
 `observed` (max team size, largest pair expansion, largest emitted pairs for one work, largest
 blocking group with type and key, oversized blocks, peak members buffered in one reducer) and
-`variable` (timings; the only part that differs between runs). Each job directory also has
-`_job-manifest.json` with input sha256 and counters.
+`variable` (timings and, since P15-WO-01, `frameworkCounters`: per job the Hadoop `TaskCounter`
+values `MAP_INPUT_RECORDS`, `MAP_OUTPUT_RECORDS`, `MAP_OUTPUT_BYTES`, `MAP_OUTPUT_MATERIALIZED_BYTES`,
+`SPLIT_RAW_BYTES`, `COMBINE_INPUT_RECORDS`, `REDUCE_INPUT_GROUPS`, `REDUCE_INPUT_RECORDS`,
+`REDUCE_OUTPUT_RECORDS`, `REDUCE_SHUFFLE_BYTES`, `SHUFFLED_MAPS`, `FAILED_SHUFFLE`, `SPILLED_RECORDS`,
+`CPU_MILLISECONDS`, `GC_TIME_MILLIS`, `PHYSICAL_MEMORY_BYTES`, the `JobCounter` values
+`TOTAL_LAUNCHED_MAPS`, `TOTAL_LAUNCHED_REDUCES`, `NUM_FAILED_MAPS`, `NUM_FAILED_REDUCES`,
+`NUM_KILLED_MAPS`, `NUM_KILLED_REDUCES`, `DATA_LOCAL_MAPS`, `RACK_LOCAL_MAPS`, `OTHER_LOCAL_MAPS`,
+`MILLIS_MAPS`, `MILLIS_REDUCES`, `VCORES_MILLIS_*`, `MB_MILLIS_*` (zeros kept) and every non-zero
+`FileSystemCounter` as `fs.<NAME>`; empty objects for the harness; the only part that differs
+between runs). `frameworkCounters` is provenance only: it never enters `jobGraph[].counters` (the
+ScholarChain group), the run ID or the outputs. `REDUCE_OUTPUT_RECORDS` is 0 because the streams are
+written through `MultipleOutputs`; output record counts are the `*_EMITTED` counters. The local job
+runner reports the `JobCounter` values (task counts, task time) as 0; YARN reports them. Each job
+directory also has `_job-manifest.json` with input sha256 and counters.
 
 ## How Spark should consume it
 
@@ -450,13 +462,104 @@ Options: `--max-link-members`, `--code-version`, `--attempt`. Arguments are pars
 `Phase4JsonlExport`): the accepted flags are `--local`, `--output-root`, `--snapshot`, `--dtd`,
 `--dblp`, `--openalex-works`, `--openalex-authors`, `--crossref-works`, `--orcid-xml`, `--sv`,
 `--reducers`, `--max-team-size`, `--max-block-size`, `--max-link-members`, `--code-version`,
-`--attempt`. An unknown flag (also the `--name=value` form), a stray argument, a flag without a
+`--attempt`, `--export-jsonl-root` (below). An unknown flag (also the `--name=value` form), a stray argument, a flag without a
 value (last, or followed by another `--` flag), a malformed `--sv` (not `<dataset>=<version>`, empty
 part), a repeated flag, or an `--sv` dataset given twice is a usage error: `usage error: <why>` and
 the usage line on stderr, exit 2, nothing written. Exit code 0 on success (also when the
 run was already complete), 2 on failure. On success the last line printed is
 `complete: <outputRoot>/<snapshot>/<runId>/_run-manifest.json`; the run directory is the parent of
 that file.
+
+### JSON-lines export in the same run (`--export-jsonl-root`, P15-WO-01)
+
+`PipelineDriver ... --export-jsonl-root <root>` runs the export below inside the same JVM and the
+same EMR step, after `_run-manifest.json` and `_SUCCESS` are written, into
+
+```text
+<root>/<snapshot>/<runId>/phase4-jsonl/
+```
+
+through the Hadoop `FileSystem` API (`s3://` through EMRFS on EMR, local paths or `file:` URIs with
+`--local`). The files and bytes are those of the standalone command for the same run directory
+(`PipelineDriverExportSpec` compares them; the export version stays `hadoop-jsonl-export/2`). A
+local target is written through the raw local file system, so it holds exactly the five files (no
+`.crc`). Rules, in addition to the standalone rules:
+
+- The snapshot must be one plain S3 key segment (`[A-Za-z0-9._=-]`, as `S3Layout.segment` keeps it),
+  and the root must not be blank; otherwise refused before any job runs.
+- Before any job runs, the target must be absent or an empty directory under directory ancestors;
+  otherwise refused (`jsonl export target refused before any job ran: ...`), nothing run or written.
+- A run that is already complete (`_SUCCESS`): an absent or empty target gets the export; a
+  non-empty target is accepted only if it holds exactly the five files with the bytes the export
+  would write now (`jsonl export already present (verified)`, nothing written), otherwise refused.
+- A failed export exits 2 with `jsonl export into <dir> failed; the run itself is complete at
+  <runDir>: <why>`. After a failed write the export tries to remove the files it created (only files
+  whose create-only open returned, so a file another writer created first is never touched) and the
+  directories it created (non-recursive deletes). Where that succeeds (a local target) `<why>` ends
+  in `partial output created by this run was removed`, and re-running the same command retries the
+  export.
+- On S3 that removal is NOT possible. The EMR instance role has `s3:DeleteObject` only on committer
+  temporaries (`*/_temporary/*`), EMRFS markers (`*_$folder$`) and two Spark part-name shapes
+  (`emr_delete` in `infra/terraform/modules/workflow/main.tf`), never on `*.jsonl` or
+  `export-manifest.json`. So after a failed write the partial objects STAY, `<why>` contains
+  `PARTIAL OUTPUT REMAINS at <dir> (could not remove: <uris>...)`, the driver appends
+  `; recovery: re-run with a new --attempt (a new run ID, so a new export folder), or a human
+  removes <dir>`, and the step exits 2. A re-run of the SAME attempt is refused (the folder is not
+  empty and does not hold the export; nothing is written). Recovery is a new `--attempt` (a new run
+  ID, so a new run directory and a new export folder) or a human cleanup of `<dir>`. Any entry of
+  the folder that this run did not create is reported as `not created by this run, left alone`.
+  (`FakeObjectStoreFs`, used by `PipelineDriverExportSpec`, denies deletes with the same patterns.)
+- On an object store (`s3`, `s3a`, `s3n`) no directory is created or removed.
+- The export folder is keyed by (snapshot, run ID) ONLY. Neither `--output-root` nor the export root
+  is part of the run ID, so two runs with different output roots and the same run ID (same inputs,
+  settings and `--attempt`) name the same folder `<root>/<S>/<R>/phase4-jsonl/`. The second is
+  refused (before any job runs, as the folder is not empty; for an already complete run, by the byte
+  check, since `export-manifest.json` records the run directory). Use a distinct `--attempt` per
+  output root that shares an export root.
+
+Memory (P15-WO-01a): the export does not hold a stream, a file or the run in memory, so its heap
+does not grow with the corpus. Pass 1, per stream in file order: the parts are read into a bounded
+external sort (`ExternalRowSort`: a sort buffer of 64 MiB of estimated heap per stream,
+`scholarchain.jsonl-export.sort-buffer-bytes`; when it fills, it is sorted and spilled as a
+deflate-compressed run file into a private temporary directory under
+`scholarchain.jsonl-export.spill-dir`, default `java.io.tmpdir`; runs are merged at most 64 at a
+time); the merged rows are validated in sorted order and the file's line count and sha256 computed.
+Pass 2 writes each file by streaming the merged rows again, then the manifest. Re-run verification
+(`verifyExportFs`) runs pass 1 and compares each existing file by a streamed sha256. The temporary
+directory is deleted when the export ends, also on failure (P15-WO-01b): every run file of every
+stream is attempted, also after a failed delete, then the directory; whatever cannot be removed is
+reported by path as `TEMPORARY FILES REMAIN: could not remove <paths> (remove by hand)`, appended to
+the failure message, or on stderr when the export succeeded (the export is not turned into a
+failure; stdout is unchanged). Pass 2 checks each file's line count and sha256 against pass 1; a
+difference fails the export before `export-manifest.json` is written (`the write pass differs from
+the validation pass`). Each run file is read to its end: the zlib Adler-32 trailer is always
+checked, and any byte after the end marker, inside the compressed stream or after it, is an error
+(`ExternalRowSortSpec`). Order and bytes: the merge uses the same
+total order as before (key, then value, `String.compareTo`); two rows that compare equal are equal
+strings, so the merged sequence equals the earlier in-memory `sortBy` for any buffer size
+(`ExternalRowSortSpec`, and `Phase4JsonlExportSpec` with a 2 KiB buffer and fan-in 2 compares all
+five files with the default export). The SequenceFile key order of the parts is NOT used: parts of
+different reducers are not ordered against each other, values under one key are not sorted, and
+Hadoop orders `Text` by UTF-8 bytes, which differs from `compareTo` for characters above U+FFFF.
+Heap need: about the sort buffer (64 MiB estimated, plus the sort's temporary array) while a stream
+is read, and up to 64 x about 130 KiB of merge buffers while it is merged, plus one row; measured
+peaks are in the P15-WO-01a report (`Phase4JsonlExportSpec` runs the export in a child JVM with
+`-Xmx64m`, also over a synthetic stream larger than that heap). Local disk need in the spill
+directory: about the compressed size of the four streams (pass 1 keeps each stream's runs for
+pass 2).
+
+Output on success: one `jsonl <file> lines=<n> sha256=<hex>` line per file, then
+`jsonl export: <dir>/export-manifest.json`, and the LAST line stays
+`complete: <runDir>/_run-manifest.json`.
+
+Location for the workflow (the entity-resolution batch job reads
+`curated/hadoop/<S>/<R>/phase4-jsonl/` of the curated bucket, `S3Layout.curatedHadoopTable`):
+keep `--output-root s3://<artifact bucket>/bounded-run/<env>/out/attempt-<n>` (the run directory
+`<output-root>/<S>/<R>/` is where `run-bounded-pipeline.sh` finds and checks the run and where the
+Spark step's `--hadoop-run-dir` points), and add
+`--export-jsonl-root s3://<curated bucket>/curated/hadoop`, so the export lands at
+`s3://<curated bucket>/curated/hadoop/<S>/<R>/phase4-jsonl/` with `<R>` the Hadoop run ID
+(`run-<32 hex>`, the run directory's name) that ER's `--run-id` takes.
 
 ### JSON-lines export (`Phase4JsonlExport`)
 
@@ -518,7 +621,8 @@ the sort rule and, per file, `lines` and `sha256`. There is no clock, host name 
 run directory at the same absolute path always gives the same bytes.
 
 Known limitation: the manifest's `inputRunDirectory` is the local absolute path of the run directory
-(`toAbsolutePath.normalize`), and the exported records carry `provenance.inputPath` as written by the
+(`toAbsolutePath.normalize`; for a run on another file system, for example through
+`--export-jsonl-root` on EMR, the qualified URI such as `s3://<bucket>/.../<runId>`), and the exported records carry `provenance.inputPath` as written by the
 pipeline run, also a local absolute path. So `export-manifest.json` and the four `.jsonl` files are
 byte-identical only for the same run directory under the same root; the same run copied or generated
 under another root gives different bytes and different `sha256` values (and a different manifest
@@ -535,9 +639,11 @@ fails the whole export before anything is written; the output directory must not
 Arguments are strict: exactly `--run-dir <v>` and `--output <v>`, each once, space-separated. An unknown flag
 (including `--output=<v>`), a stray argument, a flag without a value or a repeated flag prints
 `usage error: ...` plus the usage line on stderr, exits 2 and writes nothing. If a write fails after this run
-created the output, only the files and directories this run created are removed (a directory that existed
-before is kept; nothing else is touched) and the message ends `partial output created by this run was removed`;
-if a removal itself fails the message says `PARTIAL OUTPUT REMAINS at <dir> (could not remove: ...)` and
+created the output, only the files and directories this run created are removed (a file counts as created
+by this run only after its create-only open returned; a directory that existed before is kept; nothing else
+is touched) and the message ends `partial output created by this run was removed`;
+if a removal itself fails, or the folder holds an entry this run did not create, the message says
+`PARTIAL OUTPUT REMAINS at <dir> (could not remove: ...; not created by this run, left alone: ...)` and
 the leftovers stay for a human. Failure messages:
 (`not a directory`, `no _SUCCESS`, `no _run-manifest.json`, `foreign manifest`, `does not match the
 directory name`, `exists and is not empty`, `exists and is not a directory` (a regular file as `--output`), `has a parent that is not a directory`, `cannot read or write` (unreadable input or other I/O failure), `write failed`, `invalid <contract>`). `Phase4JsonlExportSpec` is the

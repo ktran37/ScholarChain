@@ -1,0 +1,44 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 2 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/hadoop/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/hadoop/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.hadoop.ExternalRowSortSpec[0m started
+[32morg.scholarchain.hadoop.ExternalRowSortSpec[0m: finished [90m2.601s[0m
+Test run [36morg.scholarchain.hadoop.ExternalRowSortSpec[0m finished: 0 failed, 0 ignored, 8 total [90m2.608s[0m
+WO01A-HEAP synthetic works.jsonl=100676314 bytes, rows=13463, {"maxHeapBytes":67108864,"peakHeapPoolsSumBytes":86472192,"pools":{"G1 Eden Space":30408704,"G1 Old Gen":50820608,"G1 Survivor Space":5242880},"sortBufferBytes":8388608,"files":[{"file":"selected-works.jsonl","lines":86,"sha256":"2678f29f049ece23a82604ab6e0d74a945ff0be14a6f680d84cb8dfebdd534f7"},{"file":"match-candidates.jsonl","lines":133,"sha256":"9e19a7139eecaa41c1dd91c568e5f02498ab8597c28b8c28f08d124f5fc92245"},{"file":"pair-candidates.jsonl","lines":370,"sha256":"200f1f2eb4549b1ce3c4d9bbd638688e95d19d230e0f9dc96cf80b1a08030275"},{"file":"works.jsonl","lines":13463,"sha256":"0c47b4e56ba57d3bac88361d1447a58a95ffe62abcdd60e39c8973fef1e36f54"}]}
+WO01A-HEAP synthetic, default buffer: {"maxHeapBytes":134217728,"peakHeapPoolsSumBytes":113189024,"pools":{"G1 Eden Space":53477376,"G1 Old Gen":52854784,"G1 Survivor Space":6856864},"sortBufferBytes":67108864,"files":[{"file":"selected-works.jsonl","lines":86,"sha256":"2678f29f049ece23a82604ab6e0d74a945ff0be14a6f680d84cb8dfebdd534f7"},{"file":"match-candidates.jsonl","lines":133,"sha256":"9e19a7139eecaa41c1dd91c568e5f02498ab8597c28b8c28f08d124f5fc92245"},{"file":"pair-candidates.jsonl","lines":370,"sha256":"200f1f2eb4549b1ce3c4d9bbd638688e95d19d230e0f9dc96cf80b1a08030275"},{"file":"works.jsonl","lines":13463,"sha256":"0c47b4e56ba57d3bac88361d1447a58a95ffe62abcdd60e39c8973fef1e36f54"}]}
+WO01A-HEAP committed samples: {"maxHeapBytes":67108864,"peakHeapPoolsSumBytes":44785664,"pools":{"G1 Eden Space":30408704,"G1 Old Gen":11231232,"G1 Survivor Space":3145728},"sortBufferBytes":67108864,"files":[{"file":"selected-works.jsonl","lines":86,"sha256":"2678f29f049ece23a82604ab6e0d74a945ff0be14a6f680d84cb8dfebdd534f7"},{"file":"match-candidates.jsonl","lines":133,"sha256":"9e19a7139eecaa41c1dd91c568e5f02498ab8597c28b8c28f08d124f5fc92245"},{"file":"pair-candidates.jsonl","lines":370,"sha256":"200f1f2eb4549b1ce3c4d9bbd638688e95d19d230e0f9dc96cf80b1a08030275"},{"file":"works.jsonl","lines":158,"sha256":"290b8626ac9ae4e8985d60bd9257e727b30617239563d39326c3ce25c0108caa"}]}
+Test run [36morg.scholarchain.hadoop.Phase4JsonlExportSpec[0m started
+[91m==> X [0m[91morg.scholarchain.hadoop.Phase4JsonlExportSpec[0m.[91ma write pass that differs from the validation pass fails, and no manifest is written[0m [90m0.05s[0m munit.FailException: modules/hadoop/src/test/scala/org/scholarchain/hadoop/Phase4JsonlExportSpec.scala:549 Right(ExportResult(run-14a341167f9d4e2ed9304aaa652fdd63,Vector(FileInfo(selected-works.jsonl,86,2678f29f049ece23a82604ab6e0d74a945ff0be14a6f680d84cb8dfebdd534f7), FileInfo(match-candidates.jsonl,133,9e19a7139eecaa41c1dd91c568e5f02498ab8597c28b8c28f08d124f5fc92245), FileInfo(pair-candidates.jsonl,370,200f1f2eb4549b1ce3c4d9bbd638688e95d19d230e0f9dc96cf80b1a08030275), FileInfo(works.jsonl,158,290b8626ac9ae4e8985d60bd9257e727b30617239563d39326c3ce25c0108caa)),/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/pass2-works.jsonl15188535089883771439/export-manifest.json))
+548:        r.toString
+[7m549:      )[0m
+550:      assert(r.left.exists(_.contains("partial output created by this run was removed")), r.toString)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.hadoop.Phase4JsonlExportSpec.$init$$$anonfun$20$$anonfun$1[0m[1m([0m[1mPhase4JsonlExportSpec.scala[0m:[1m549[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.hadoop.Phase4JsonlExportSpec.$init$$$anonfun$20[0m[1m([0m[1mPhase4JsonlExportSpec.scala[0m:[1m536[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.hadoop.Phase4JsonlExportSpec[0m.[91mspill files that cannot be removed are reported, on success and on failure[0m [90m0.098s[0m munit.FailException: modules/hadoop/src/test/scala/org/scholarchain/hadoop/Phase4JsonlExportSpec.scala:597 Right(ExportResult(run-14a341167f9d4e2ed9304aaa652fdd63,Vector(FileInfo(selected-works.jsonl,86,2678f29f049ece23a82604ab6e0d74a945ff0be14a6f680d84cb8dfebdd534f7), FileInfo(match-candidates.jsonl,133,9e19a7139eecaa41c1dd91c568e5f02498ab8597c28b8c28f08d124f5fc92245), FileInfo(pair-candidates.jsonl,370,200f1f2eb4549b1ce3c4d9bbd638688e95d19d230e0f9dc96cf80b1a08030275), FileInfo(works.jsonl,158,290b8626ac9ae4e8985d60bd9257e727b30617239563d39326c3ce25c0108caa)),/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/jsonl-stuck-out-true9247862919304370913/out/export-manifest.json))
+596:      assertEquals(leftovers.size, Phase4JsonlExport.Specs.size, "one run file per stream remains")
+[7m597:      val report = if (failWrite) r.left.getOrElse(fail(r.toString)) else stderr[0m
+598:      if (!failWrite) assert(r.isRight, r.toString)
+[90m    at [0m[90mmunit.Assertions.fail[0m[90m([0m[90mAssertions.scala[0m:[90m297[0m[90m)[0m
+[90m    at [0m[90mmunit.Assertions.fail$[0m[90m([0m[90mAssertions.scala[0m:[90m20[0m[90m)[0m
+[90m    at [0m[90mmunit.FunSuite.fail[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.hadoop.Phase4JsonlExportSpec.$anonfun$19[0m[1m([0m[1mPhase4JsonlExportSpec.scala[0m:[1m597[0m[1m)[0m
+[90m    at [0m[90mscala.util.Either$LeftProjection.getOrElse[0m[90m([0m[90mEither.scala[0m:[90m570[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.hadoop.Phase4JsonlExportSpec.$init$$$anonfun$21$$anonfun$1[0m[1m([0m[1mPhase4JsonlExportSpec.scala[0m:[1m597[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.hadoop.Phase4JsonlExportSpec.$init$$$anonfun$21$$anonfun$adapted$1[0m[1m([0m[1mPhase4JsonlExportSpec.scala[0m:[1m571[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.hadoop.Phase4JsonlExportSpec.$init$$$anonfun$21[0m[1m([0m[1mPhase4JsonlExportSpec.scala[0m:[1m571[0m[1m)[0m
+[32morg.scholarchain.hadoop.Phase4JsonlExportSpec[0m: finished [90m15.956s[0m
+Test run [36morg.scholarchain.hadoop.Phase4JsonlExportSpec[0m finished: [91m2 failed[0m, 0 ignored, 28 total [90m15.956s[0m
+[error] Failed: Total 36, Failed 2, Errors 0, Passed 34
+[error] Failed tests:
+[error] 	org.scholarchain.hadoop.Phase4JsonlExportSpec
+[error] (hadoop / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 22 s, completed Nov 20, 2026, 9:16:41 PM

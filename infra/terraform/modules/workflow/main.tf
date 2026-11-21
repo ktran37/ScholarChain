@@ -1,7 +1,8 @@
 # EMR workflow (README modules 5 and 11; decisions 10, 17, 19; Phase 11 residual (a)-(e)).
 #
 # A Standard Step Functions state machine runs ONE bounded EMR cluster:
-#   Init -> Validate (input contract) -> CreateCluster (createCluster, returns the ID at once)
+#   Init -> Validate (input contract) -> SelectCapacity (capacityMode) -> CreateClusterFixed or
+#   CreateClusterManaged (createCluster, returns the ID at once)
 #   -> poll DescribeCluster every 30 s until WAITING, bounded by provision_timeout_seconds
 #   -> Hadoop step (addStep.sync), then Spark step (addStep.sync), each optional by input
 #   -> terminateCluster.sync on success.
@@ -18,10 +19,34 @@
 #   - the execution itself has TimeoutSeconds as a final backstop (no Catch at that level, so the
 #     idle timeout then ends the cluster).
 #
-# Capacity (decision 19): instance fleets. Primary 1 and core N on-demand. When
-# spot_task_max_nodes > 0 a TASK fleet (Spot only, target 0) and a managed scaling policy are
-# added: compute limits apply to core and task nodes only, core is capped at N and on-demand at N,
-# so scaling can add at most spot_task_max_nodes Spot task nodes. 1 + N + spot <= 3.
+# Capacity (decision 19; P15-WO-06 capacity modes): instance fleets. Primary 1 and core N
+# on-demand. The execution input field capacityMode picks one of two cluster shapes, both fixed
+# here (no input value changes a bound):
+#   fixed    primary + core only, no task fleet, no managed scaling: at most 1 + N nodes
+#            (Experiment A, minimum capacity);
+#   managed  (offered only when spot_task_max_nodes > 0) the same plus a TASK fleet (Spot only,
+#            target 0) and a managed scaling policy: compute limits apply to core and task nodes
+#            only, core is capped at N and on-demand at N, so scaling can add at most
+#            spot_task_max_nodes Spot task nodes (Experiment B). 1 + N + spot <= 3.
+# The Validate state refuses any other capacityMode, and "managed" when spot_task_max_nodes = 0, so
+# one deployed state machine runs A and B without an apply.
+#
+# Spot provisioning timeout: SpotSpecification.TimeoutAction applies "only during initial
+# provisioning, when the cluster is first created"
+# (https://docs.aws.amazon.com/emr/latest/APIReference/API_SpotProvisioningSpecification.html); the
+# task fleet starts at target 0, so nothing is provisioned then and TERMINATE_CLUSTER cannot fire.
+# Resizes by managed scaling are bounded by ResizeSpecifications.SpotResizeSpecification
+# (TimeoutDurationMinutes 10): when Spot capacity is not provisioned within it, "the resize
+# workflow will stop provisioning of Spot instances"; the cluster keeps running on its core node
+# (https://docs.aws.amazon.com/emr/latest/APIReference/API_SpotResizingSpecification.html).
+# Unverified live: API_InstanceFleetConfig says at least one target "should be greater than 0"; if
+# RunJobFlow refuses a target-0 task fleet, CreateClusterManaged fails before any cluster exists.
+#
+# Client heap (P15-WO-06 item 3): the Hadoop step runs its client JVM on the primary node, and the
+# Phase 4 JSON-lines export holds four streams in it (P15-WO-01 risk 1). The step argv sets
+# HADOOP_CLIENT_OPTS=-Xmx<hadoop_client_heap_mb>m for that one command (`env` before `bash -c`),
+# the Hadoop client-JVM option variable, and -XX:+PrintCommandLineFlags so the step's stdout shows
+# the heap the JVM really got (a later -Xmx from the EMR launch scripts would win and show there).
 #
 # Spot failure handling (task nodes only): task nodes hold no HDFS blocks (core nodes are
 # on-demand), YARN re-runs containers of a reclaimed node, a step that still fails ends the cluster
@@ -64,9 +89,18 @@ variable "idle_timeout_seconds" { type = number }
 variable "provision_timeout_seconds" { type = number }
 variable "hadoop_step_timeout_seconds" { type = number }
 variable "spark_step_timeout_seconds" { type = number }
+variable "hadoop_client_heap_mb" {
+  type = number
+  validation {
+    condition     = var.hadoop_client_heap_mb >= 512 && var.hadoop_client_heap_mb <= 4096 && var.hadoop_client_heap_mb == floor(var.hadoop_client_heap_mb)
+    error_message = "hadoop_client_heap_mb must be an integer 512..4096 (MiB)."
+  }
+}
 
 locals {
-  total_nodes = 1 + var.core_nodes + var.spot_task_max_nodes
+  total_nodes    = 1 + var.core_nodes + var.spot_task_max_nodes
+  fixed_nodes    = 1 + var.core_nodes
+  capacity_modes = var.spot_task_max_nodes > 0 ? ["fixed", "managed"] : ["fixed"]
 }
 
 resource "terraform_data" "bounds" {
@@ -158,6 +192,12 @@ resource "aws_iam_instance_profile" "emr_ec2" {
 
 locals {
   # Output prefixes: Hadoop and Spark write here (PutObject); nothing else is writable.
+  # curated/hadoop/ receives the Phase 4 JSON-lines export only (PipelineDriver
+  # --export-jsonl-root, P15-WO-01): <S>/<R>/phase4-jsonl/*.jsonl and export-manifest.json, keyed
+  # by (snapshot, run ID) only. The run directory itself stays under bounded-run/. No DeleteObject
+  # matches a *.jsonl or export-manifest.json name (emr_delete below), so a failed export leaves its
+  # partial objects; recovery is a new --attempt (a new run ID, so a new folder) or a human cleanup
+  # (P15-WO-01 review finding 1; widening DeleteObject is a human security decision, not made here).
   emr_out = [
     "${var.artifact_bucket_arn}/bounded-run/*/out/",
     "${var.curated_bucket_arn}/curated/hadoop/",
@@ -368,8 +408,11 @@ locals {
   # parameters, never interpolated into the script).
   step_script = "set -euo pipefail; jar_uri=\"$1\"; node_jar=\"$2\"; shift 2; test ! -e \"$node_jar\"; aws s3 cp \"$jar_uri\" \"$node_jar\" --only-show-errors; exec hadoop jar \"$node_jar\" \"$@\""
 
+  # Same element as HADOOP_CLIENT_ENV in scripts/run-bounded-pipeline.sh (a test ties them).
+  hadoop_client_env = "HADOOP_CLIENT_OPTS=-Xmx${var.hadoop_client_heap_mb}m -XX:+PrintCommandLineFlags"
   hadoop_args_prefix = jsonencode([
     "timeout", "--kill-after=${local.hadoop_kill}", tostring(var.hadoop_step_timeout_seconds),
+    "env", local.hadoop_client_env,
     "bash", "-c", local.step_script, "scholarchain-pipeline-driver",
   ])
   spark_args_prefix = jsonencode([
@@ -384,11 +427,14 @@ locals {
   }) : { Key = k, Value = v }]
 
   fleet_type = { InstanceType = var.instance_type, WeightedCapacity = 1 }
-  fleets = concat(
-    [
-      { Name = "Primary", InstanceFleetType = "MASTER", TargetOnDemandCapacity = 1, InstanceTypeConfigs = [{ InstanceType = var.instance_type }] },
-      { Name = "Core", InstanceFleetType = "CORE", TargetOnDemandCapacity = var.core_nodes, InstanceTypeConfigs = [local.fleet_type] },
-    ],
+  # capacityMode "fixed": primary and core only (no task fleet, no managed scaling policy).
+  fixed_fleets = [
+    { Name = "Primary", InstanceFleetType = "MASTER", TargetOnDemandCapacity = 1, InstanceTypeConfigs = [{ InstanceType = var.instance_type }] },
+    { Name = "Core", InstanceFleetType = "CORE", TargetOnDemandCapacity = var.core_nodes, InstanceTypeConfigs = [local.fleet_type] },
+  ]
+  # capacityMode "managed": the fixed fleets plus a Spot-only task fleet at target 0.
+  managed_fleets = concat(
+    local.fixed_fleets,
     var.spot_task_max_nodes > 0 ? [{
       Name                = "SpotTask"
       InstanceFleetType   = "TASK"
@@ -396,8 +442,15 @@ locals {
       InstanceTypeConfigs = [local.fleet_type]
       # AllocationStrategy valid values are lowercase and hyphenated (P12-R1-11):
       # https://docs.aws.amazon.com/emr/latest/APIReference/API_SpotProvisioningSpecification.html
+      # TimeoutAction applies at initial provisioning only (target 0: nothing to provision).
       LaunchSpecifications = {
         SpotSpecification = { TimeoutDurationMinutes = 10, TimeoutAction = "TERMINATE_CLUSTER", AllocationStrategy = "price-capacity-optimized" }
+      }
+      # Bounds every managed-scaling resize of this fleet: unprovisioned Spot capacity stops the
+      # resize after 10 minutes, the cluster keeps running
+      # (https://docs.aws.amazon.com/emr/latest/APIReference/API_SpotResizingSpecification.html).
+      ResizeSpecifications = {
+        SpotResizeSpecification = { TimeoutDurationMinutes = 10, AllocationStrategy = "price-capacity-optimized" }
       }
     }] : []
   )
@@ -415,7 +468,10 @@ locals {
   } : {}
 
   # Input contract (built and checked again by scripts/run-bounded-pipeline.sh --engine workflow):
-  #   snapshot [A-Za-z0-9._-]{1,64}; attempt integer 1..99; runHadoop, runSpark booleans (one true);
+  #   snapshot ^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$ (1..64 characters, first one a letter or digit;
+  #   within the P15-WO-01 intersection ^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$);
+  #   capacityMode one of capacity_modes ("fixed", plus "managed" when spot_task_max_nodes > 0);
+  #   attempt integer 1..99; runHadoop, runSpark booleans (one true);
   #   with runHadoop: hadoopJarKey (.jar), bootstrapKey, dtdKey under bounded-run/, hadoopArgs;
   #   with runSpark: sparkJarKey (.jar) under bounded-run/, sparkArgs.
   #   Keys are artifact-bucket keys; every segment is [A-Za-z0-9._=-]+ and never "." or "..";
@@ -425,7 +481,8 @@ locals {
       $in := ${local.input};
       $seg := function($k) { $type($k) = 'string' and $substring($k, 0, 12) = 'bounded-run/' and $count($split($k, '/')[$not($contains($, /^[A-Za-z0-9._=-]+$/)) or $ = '.' or $ = '..']) = 0 };
       $args := function($a) { $type($a) = 'array' and $count($a) <= 64 and $count($a[$type($) != 'string']) = 0 };
-      $type($in.snapshot) = 'string' and $contains($in.snapshot, /^[A-Za-z0-9._-]{1,64}$/)
+      $type($in.snapshot) = 'string' and $contains($in.snapshot, /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/)
+      and $type($in.capacityMode) = 'string' and $in.capacityMode in ${jsonencode(local.capacity_modes)}
       and $type($in.attempt) = 'number' and $in.attempt >= 1 and $in.attempt <= 99 and $in.attempt = $floor($in.attempt)
       and $type($in.runHadoop) = 'boolean' and $type($in.runSpark) = 'boolean' and ($in.runHadoop or $in.runSpark)
       and ($not($in.runHadoop) or ($seg($in.hadoopJarKey) and $substring($in.hadoopJarKey, -4) = '.jar' and $seg($in.bootstrapKey) and $seg($in.dtdKey) and $args($in.hadoopArgs)))
@@ -434,6 +491,48 @@ locals {
   EOT
 
   terminate_catch = [{ ErrorEquals = ["States.ALL"], Next = "TerminateAfterFailure", Assign = { Failure = "{% $states.errorOutput %}" } }]
+
+  # createCluster arguments shared by both capacity shapes; only InstanceFleets and the managed
+  # scaling policy differ (create_cluster below).
+  create_arguments = {
+    Name                  = "{% '${var.name_prefix}-' & ${local.input}.snapshot & '-a' & $string(${local.input}.attempt) %}"
+    ReleaseLabel          = var.emr_release
+    Applications          = [{ Name = "Hadoop" }, { Name = "Spark" }]
+    ServiceRole           = aws_iam_role.emr_service.name
+    JobFlowRole           = aws_iam_instance_profile.emr_ec2.name
+    LogUri                = "s3://${var.logs_bucket_name}/logs/emr/"
+    VisibleToAllUsers     = true
+    StepConcurrencyLevel  = 1
+    ScaleDownBehavior     = "TERMINATE_AT_TASK_COMPLETION"
+    AutoTerminationPolicy = { IdleTimeout = var.idle_timeout_seconds }
+    Tags                  = "{% $append(${jsonencode(local.cluster_tags)}, [{'Key': 'Snapshot', 'Value': ${local.input}.snapshot}, {'Key': 'Execution', 'Value': $states.context.Execution.Name}, {'Key': 'CapacityMode', 'Value': ${local.input}.capacityMode}]) %}"
+    BootstrapActions      = "{% ${local.input}.runHadoop ? [{'Name': 'fetch-dtd', 'ScriptBootstrapAction': {'Path': '${local.s3_base}' & ${local.input}.bootstrapKey, 'Args': ['${local.s3_base}' & ${local.input}.dtdKey, '${local.dtd_path}']}}] : [] %}"
+  }
+  instances = {
+    KeepJobFlowAliveWhenNoSteps   = true
+    TerminationProtected          = false
+    Ec2SubnetIds                  = var.private_subnet_ids
+    EmrManagedMasterSecurityGroup = var.emr_security_group_ids["primary"]
+    EmrManagedSlaveSecurityGroup  = var.emr_security_group_ids["core"]
+    ServiceAccessSecurityGroup    = var.emr_security_group_ids["service_access"]
+  }
+  create_cluster_task = {
+    Type           = "Task"
+    Resource       = "arn:${var.partition}:states:::elasticmapreduce:createCluster"
+    TimeoutSeconds = 120
+    Assign         = { ClusterId = "{% $states.result.ClusterId %}" }
+    Catch          = local.terminate_catch
+    Next           = "WaitForCluster"
+  }
+  create_cluster = {
+    fixed = merge(local.create_cluster_task, {
+      Arguments = merge(local.create_arguments, { Instances = merge(local.instances, { InstanceFleets = local.fixed_fleets }) })
+    })
+    # With spot_task_max_nodes = 0 this equals "fixed" and the Validate state never routes to it.
+    managed = merge(local.create_cluster_task, {
+      Arguments = merge(local.create_arguments, { Instances = merge(local.instances, { InstanceFleets = local.managed_fleets }) }, local.managed_scaling)
+    })
+  }
 
   definition = {
     Comment        = "ScholarChain bounded EMR pipeline (Hadoop then Spark); always terminates its cluster"
@@ -448,45 +547,21 @@ locals {
       }
       Validate = {
         Type    = "Choice"
-        Choices = [{ Condition = trimspace(local.validate), Next = "CreateCluster" }]
+        Choices = [{ Condition = trimspace(local.validate), Next = "SelectCapacity" }]
         Default = "InvalidInput"
+      }
+      SelectCapacity = {
+        Type    = "Choice"
+        Choices = [{ Condition = "{% ${local.input}.capacityMode = 'managed' %}", Next = "CreateClusterManaged" }]
+        Default = "CreateClusterFixed"
       }
       InvalidInput = {
         Type  = "Fail"
         Error = "InvalidInput"
         Cause = "The execution input does not match the bounded pipeline input contract; no cluster was created."
       }
-      CreateCluster = {
-        Type           = "Task"
-        Resource       = "arn:${var.partition}:states:::elasticmapreduce:createCluster"
-        TimeoutSeconds = 120
-        Arguments = merge({
-          Name                  = "{% '${var.name_prefix}-' & ${local.input}.snapshot & '-a' & $string(${local.input}.attempt) %}"
-          ReleaseLabel          = var.emr_release
-          Applications          = [{ Name = "Hadoop" }, { Name = "Spark" }]
-          ServiceRole           = aws_iam_role.emr_service.name
-          JobFlowRole           = aws_iam_instance_profile.emr_ec2.name
-          LogUri                = "s3://${var.logs_bucket_name}/logs/emr/"
-          VisibleToAllUsers     = true
-          StepConcurrencyLevel  = 1
-          ScaleDownBehavior     = "TERMINATE_AT_TASK_COMPLETION"
-          AutoTerminationPolicy = { IdleTimeout = var.idle_timeout_seconds }
-          Tags                  = "{% $append(${jsonencode(local.cluster_tags)}, [{'Key': 'Snapshot', 'Value': ${local.input}.snapshot}, {'Key': 'Execution', 'Value': $states.context.Execution.Name}]) %}"
-          BootstrapActions      = "{% ${local.input}.runHadoop ? [{'Name': 'fetch-dtd', 'ScriptBootstrapAction': {'Path': '${local.s3_base}' & ${local.input}.bootstrapKey, 'Args': ['${local.s3_base}' & ${local.input}.dtdKey, '${local.dtd_path}']}}] : [] %}"
-          Instances = {
-            KeepJobFlowAliveWhenNoSteps   = true
-            TerminationProtected          = false
-            Ec2SubnetIds                  = var.private_subnet_ids
-            EmrManagedMasterSecurityGroup = var.emr_security_group_ids["primary"]
-            EmrManagedSlaveSecurityGroup  = var.emr_security_group_ids["core"]
-            ServiceAccessSecurityGroup    = var.emr_security_group_ids["service_access"]
-            InstanceFleets                = local.fleets
-          }
-        }, local.managed_scaling)
-        Assign = { ClusterId = "{% $states.result.ClusterId %}" }
-        Catch  = local.terminate_catch
-        Next   = "WaitForCluster"
-      }
+      CreateClusterFixed   = local.create_cluster.fixed
+      CreateClusterManaged = local.create_cluster.managed
       WaitForCluster = {
         Type    = "Wait"
         Seconds = local.poll_seconds
@@ -568,7 +643,7 @@ locals {
       }
       Succeeded = {
         Type   = "Succeed"
-        Output = "{% {'clusterId': $ClusterId, 'snapshot': ${local.input}.snapshot, 'attempt': ${local.input}.attempt, 'ranHadoop': ${local.input}.runHadoop, 'ranSpark': ${local.input}.runSpark, 'terminated': true} %}"
+        Output = "{% {'clusterId': $ClusterId, 'snapshot': ${local.input}.snapshot, 'attempt': ${local.input}.attempt, 'capacityMode': ${local.input}.capacityMode, 'ranHadoop': ${local.input}.runHadoop, 'ranSpark': ${local.input}.runSpark, 'terminated': true} %}"
       }
       TerminateAfterFailure = {
         Type    = "Choice"
@@ -631,6 +706,10 @@ output "emr_bounds" {
     release                     = var.emr_release
     instance_type               = var.instance_type
     max_nodes                   = local.total_nodes
+    fixed_max_nodes             = local.fixed_nodes
+    managed_max_nodes           = var.spot_task_max_nodes > 0 ? local.total_nodes : 0
+    capacity_modes              = local.capacity_modes
+    hadoop_client_heap_mb       = var.hadoop_client_heap_mb
     core_nodes                  = var.core_nodes
     spot_task_max_nodes         = var.spot_task_max_nodes
     idle_timeout_seconds        = var.idle_timeout_seconds

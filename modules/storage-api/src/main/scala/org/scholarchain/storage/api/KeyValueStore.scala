@@ -126,12 +126,43 @@ enum PutCondition {
     */
   case IfAbsentOrEqual(hashAttribute: String)
 
+  /** Create, confirm an identical item, or replace a shorter-lived one (P15-WO-13; design amendment
+    * 1 of `docs/agent-runs/phase-15/work-orders/P15-WO-EV-shared-evidence-lookup.md`). Outcomes, in
+    * this order:
+    *   - no stored item: `Created`;
+    *   - the stored `hashAttribute` equals the new one (canonical compare, as `IfAbsentOrEqual`):
+    *     `Unchanged`, nothing written (the stored `expiryAttribute` is kept, even when older);
+    *   - the stored `expiryAttribute` is a number strictly less than the new item's: `Replaced`,
+    *     the stored item is overwritten (this includes an item already past its TTL that DynamoDB
+    *     has not deleted yet);
+    *   - otherwise (the stored expiry is equal, later, missing or not a number): `ConditionFailed`,
+    *     nothing written.
+    *
+    * ONE atomic conditional PutItem, `attribute_not_exists(#pk) OR (#exp < :exp AND NOT (#h =
+    * :h))`, so writers racing on one key converge on the item with the latest expiry. The new item
+    * must carry `hashAttribute` and a number `expiryAttribute`; otherwise the put is `Invalid`
+    * before any call.
+    */
+  case IfAbsentEqualOrLonger(hashAttribute: String, expiryAttribute: String)
+
   /** Optimistic state transition: `<attribute> = :expected`. The item is replaced with the new one,
     * whose `<attribute>` must be `expected + 1`. Used only for records whose contract is a state
     * machine (RunLedger steps and the RunLedger run lease, ArtifactRegistry pointers, QueryJob
     * items).
     */
   case IfVersion(attribute: String, expected: Long)
+}
+
+object PutCondition {
+
+  /** The number value of `item`'s `attribute` (an `N` that parses as a decimal), as
+    * `IfAbsentEqualOrLonger` compares it; `None` for a missing or non-number attribute.
+    */
+  def numberOf(item: Item, attribute: String): Option[BigDecimal] =
+    item.attributes.get(attribute).collect { case AttributeValue.N(n) => n }.flatMap { n =>
+      try Some(BigDecimal(n))
+      catch { case _: NumberFormatException => None }
+    }
 }
 
 /** Result of a single-item put. */
@@ -149,7 +180,8 @@ final case class BatchGetResult(items: Vector[Item], unprocessed: Vector[ItemKey
 final case class QueryPage(items: Vector[Item], next: Option[ItemKey])
 
 /** DynamoDB tables: RunLedger, EntityLinkCache, QuerySession, EvidenceBundle, ArtifactRegistry,
-  * the Spark loader tables, and the query runtime tables QueryJob and IdempotencyKey (schemas in
+  * the Spark loader tables, the query runtime tables QueryJob and IdempotencyKey, and the shared
+  * EvidenceLookup table (schemas in
   * `org.scholarchain.storage.api.schema.Tables`). `table` is the physical table name, taken from
   * configuration.
   *

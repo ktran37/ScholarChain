@@ -123,7 +123,12 @@ object DeployedStubs {
   ) =
     Resp(400, ct, s"""{"__type":"com.amazonaws.stub#$code","message":"stub $code"$extra}""")
 
-  /** The DynamoDB JSON 1.0 protocol over `store` (the expressions `DynamoKeyValueStore` sends). */
+  /** The DynamoDB JSON 1.0 protocol over `store` (the expressions `DynamoKeyValueStore` sends).
+    * PutItem maps `#v = :expected` to `IfVersion`, the `IfAbsentEqualOrLonger` expression to that
+    * condition (an equal item is a refusal carrying the stored item, a replacement returns the old
+    * item as `Attributes` under `ReturnValues = ALL_OLD`; P15-WO-14), anything else to `IfAbsent`;
+    * a refusal carries the stored item when `ReturnValuesOnConditionCheckFailure = ALL_OLD`.
+    */
   def dynamo(store: KeyValueStore, schemas: Map[String, TableSchema])(r: Req): Resp = {
     val op = r.header("x-amz-target").getOrElse("").stripPrefix("DynamoDB_20120810.")
     val b = r.json
@@ -150,19 +155,38 @@ object DeployedStubs {
               names("#v"),
               b("ExpressionAttributeValues")(":expected")("N").str.toLong
             )
+          // P15-WO-14: `IfAbsentEqualOrLonger` as `DynamoKeyValueStore` sends it
+          case Some("attribute_not_exists(#pk) OR (#exp < :exp AND NOT (#h = :h))") =>
+            PutCondition.IfAbsentEqualOrLonger(names("#h"), names("#exp"))
           case _ => PutCondition.IfAbsent
         }
+        def stored: Option[Item] =
+          ItemKey.of(schema(t), item).toOption.flatMap(k => store.get(t, k).toOption.flatten)
+        def refusedWith(old: Option[Item]) =
+          awsError(
+            "ConditionalCheckFailedException",
+            extra = old
+              .filter(_ =>
+                b.obj.get("ReturnValuesOnConditionCheckFailure").exists(_.str == "ALL_OLD")
+              )
+              .fold("")(i => s""","Item":${ujson.write(itemJson(i))}""")
+          )
+        // the item before the put (ReturnValues ALL_OLD); the stub is not atomic across this read
+        // and the put, which the tests that use it do not race
+        val before = stored
         store.put(t, item, condition) match {
-          case Right(_) => ok(ujson.Obj())
-          case Left(_: StorageError.ConditionFailed)
-              if b.obj.get("ReturnValuesOnConditionCheckFailure").exists(_.str == "ALL_OLD") =>
-            val old =
-              ItemKey.of(schema(t), item).toOption.flatMap(k => store.get(t, k).toOption.flatten)
-            awsError(
-              "ConditionalCheckFailedException",
-              extra = old.fold("")(i => s""","Item":${ujson.write(itemJson(i))}""")
-            )
-          case Left(e) => err(e)
+          // DynamoDB refuses an equal item under this expression (`NOT (#h = :h)` is false); the
+          // refusal carries the stored item, which the adapter reads as Unchanged
+          case Right(ItemPutOutcome.Unchanged)
+              if condition.isInstanceOf[PutCondition.IfAbsentEqualOrLonger] =>
+            refusedWith(before)
+          // ReturnValues ALL_OLD: the overwritten item comes back as `Attributes`
+          case Right(ItemPutOutcome.Replaced)
+              if b.obj.get("ReturnValues").exists(_.str == "ALL_OLD") && before.isDefined =>
+            ok(ujson.Obj("Attributes" -> itemJson(before.get)))
+          case Right(_)                              => ok(ujson.Obj())
+          case Left(_: StorageError.ConditionFailed) => refusedWith(stored)
+          case Left(e)                               => err(e)
         }
       case "GetItem" =>
         val t = b("TableName").str
@@ -387,12 +411,16 @@ object DeployedStubs {
     )
   }
 
+  /** The physical name of the shared `EvidenceLookup` table in the deployed stub configuration. */
+  val EvidenceLookupTable: String = "scholarchain-local-evidence-lookup"
+
   /** The local services configuration turned into a deployed one aimed at the stubs. */
   def config(storageUrl: String, anthropicUrl: String, voyageUrl: String): ScholarChainConfig = {
     val c = TestKit.config
     val dyn = c.dynamoDb.get.copy(
       queryJob = Some("scholarchain-local-query-job"),
-      idempotencyKey = Some("scholarchain-local-idempotency-key")
+      idempotencyKey = Some("scholarchain-local-idempotency-key"),
+      evidenceLookup = Some(EvidenceLookupTable)
     )
     c.copy(
       s3Vectors = c.s3Vectors.copy(dimension = Some(256), distanceMetric = Some("cosine")),
@@ -433,7 +461,8 @@ object DeployedStubs {
       .of(
         base.dynamoDb.get.physicalByLogicalId ++ Map(
           "QueryJob" -> "scholarchain-local-query-job",
-          "IdempotencyKey" -> "scholarchain-local-idempotency-key"
+          "IdempotencyKey" -> "scholarchain-local-idempotency-key",
+          "EvidenceLookup" -> EvidenceLookupTable
         )
       )
       .toOption

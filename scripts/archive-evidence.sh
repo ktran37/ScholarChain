@@ -63,11 +63,22 @@
 # (local@domain.tld, for example a budget alert subscription in a plan log or a cleanup DESTROY
 # line, or an SSO session name in an AWS CLI error log; P13-R1-02) becomes <EMAIL>. In
 # destination paths the brackets are dropped (ACCOUNT-ID, REDACTED, EMAIL). INDEX.md gives the
-# count per file and the e-mail count separately.
+# count per file and the e-mail count separately. Experiment raw output,
+# target/experiments/**/raw-run-*/, is NOT archived (P15-WO-16a, review finding 12): each file is
+# listed under Excluded with a rule naming experiments/derive/redact_raw.py, the one redaction of
+# raw experiment output, which keeps 12-digit metric values that the bare rule above would rewrite
+# (README D15). Every other experiment file (run records, command logs) is redacted as above.
+#
+# Destinations (P15-WO-06, Phase 14 final review): <category>/<source path> with every "target"
+# directory segment dropped (target/check/x -> test-reports/check/x), because .gitignore ignores
+# every target/ directory; two sources that map to one destination are refused. An --out inside
+# the repository that .gitignore ignores is refused before anything is gathered, and after the
+# archive is written every file in it is checked with git check-ignore (any ignored file fails).
 #
 # Output: the gathered files under --out, INDEX.md (source path, destination, sha256 after
 # redaction, the redaction count and the e-mail redaction count of every file; checksum-only plan
 # files; absent items; excluded files) and SHA256SUMS (every file under --out except itself,
+# including a gathered SHA256SUMS deeper in the tree,
 # shasum -a 256 format; check with `cd <out> && shasum -a 256 -c SHA256SUMS`).
 #
 # --upload (optional; not used in Phase 13, which is $0 AWS): copies --out to an S3 prefix under
@@ -147,6 +158,23 @@ if [[ "$OUT" == "${SC_REPO_ROOT}/modules/"*/target* ]]; then
   rmdir "$OUT" 2>/dev/null || true
   die "--out may not be inside a module's target/ directory"
 fi
+# P15-WO-06: an --out inside the repository must not be gitignored, or the archive could not be
+# committed (Phase 14: a target/ path segment ignored all but 6 of about 981 files).
+OUT_REL=""
+if [[ "$OUT" == "${SC_REPO_ROOT}/"* ]]; then
+  OUT_REL="${OUT#"${SC_REPO_ROOT}/"}"
+  # git check-ignore: 0 = ignored, 1 = not ignored, anything else = an error (P15-WO-06a, review
+  # finding 7: an error is never read as "not ignored").
+  ci_rc=0
+  git -C "$SC_REPO_ROOT" check-ignore -q --no-index -- "${OUT_REL}/INDEX.md" || ci_rc=$?
+  if ((ci_rc == 0)); then
+    rmdir "$OUT" 2>/dev/null || true
+    die "--out ${OUT_REL} is ignored by .gitignore; the archive could not be committed (use docs/agent-runs/<phase>/verification/evidence-<UTC>/)"
+  elif ((ci_rc != 1)); then
+    rmdir "$OUT" 2>/dev/null || true
+    die "git check-ignore failed (exit ${ci_rc}) for --out ${OUT_REL}; cannot tell whether the archive could be committed"
+  fi
+fi
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 : >"${WORK}/files.tsv"
@@ -189,6 +217,7 @@ excluded_rule() {
   b="${p##*/}"
   lb="$(printf '%s' "$b" | tr '[:upper:]' '[:lower:]')"
   if [[ -L "$p" ]]; then echo "symlink (not followed)"; return; fi
+  if is_experiment_raw "$p"; then echo "$EXPERIMENT_RAW_RULE"; return; fi
   case "/${p}/" in */.terraform/*) echo ".terraform directory"; return ;; esac
   case "$lb" in
     *.tfstate*) echo "Terraform state"; return ;;
@@ -216,6 +245,16 @@ excluded_rule() {
 # The redaction rules, in one place. Kept: 127311923021 (AWS's public ELB account) and
 # 111122223333 (the AWS documentation example account).
 readonly REDACT_ACCOUNT='s/\b(?!127311923021\b|111122223333\b)[0-9]{12}\b/<ACCOUNT-ID>/g'
+# is_experiment_raw <repo-relative source> (P15-WO-16a, review finding 12): a file of an
+# experiment's raw output directory (outputDir target/experiments/<id>/raw-run-NN,
+# experiments/README.md, at any depth below; also a raw-run-* outputDir outside target/ named by a
+# run record). The bare rule above would rewrite 12-digit metric values there (for example the
+# Hadoop counter MB_MILLIS_MAPS; README D15 keeps raw metrics), and a second, in-context copy of
+# the rules here would drift from the experiment package's. So this script does not archive raw
+# output at all: excluded_rule refuses each such file, naming experiments/derive/redact_raw.py
+# (rule experiment-redact/1), the one redaction of experiment raw output.
+is_experiment_raw() { [[ "/$1" == */raw-run-*/* && ( "$1" == target/experiments/* || "$1" != target/* ) ]]; }
+readonly EXPERIMENT_RAW_RULE="experiment raw output: not archived here; redact it with experiments/derive/redact_raw.py --raw <outputDir> --out <new dir> (rule experiment-redact/1, the one redaction for raw metrics, README D15) and commit that directory"
 # shellcheck disable=SC2016 # ${1} is perl's capture group, not a shell expansion
 readonly REDACT_UNIQUE_ID='s/\b(AROA|AIDA|AKIA|ASIA)[A-Z0-9]{12,}\b/${1}<REDACTED>/g'
 # P13-R1-02: e-mail addresses (budget alert subscriptions, SSO session names).
@@ -233,6 +272,15 @@ redact_file() {
 redact_path() {
   printf '%s' "$1" | perl -pe "${REDACT_ACCOUNT}; ${REDACT_UNIQUE_ID}; ${REDACT_EMAIL}" |
     sed -e 's/<ACCOUNT-ID>/ACCOUNT-ID/g' -e 's/<REDACTED>/REDACTED/g' -e 's/<EMAIL>/EMAIL/g'
+}
+
+# drop_target_segments <relative path>: the path without its "target" directory segments
+# (target/check/x -> check/x, modules/core/target/test-reports/x -> modules/core/test-reports/x).
+# .gitignore ignores every directory named target/, so a destination with such a segment would not
+# be committed with the archive (Phase 14 final review, HIGH finding; P15-WO-06). INDEX.md keeps the
+# real source path.
+drop_target_segments() {
+  printf '%s' "$1" | sed -E -e ':a' -e 's#(^|/)target/#\1#' -e 'ta'
 }
 
 # record_copy <source label> <destination under --out>: redacts the copied file and adds its row
@@ -253,7 +301,8 @@ add_file() {
     printf '%s\t%s\n' "$src" "$rule" >>"${WORK}/excluded.tsv"
     return 0
   fi
-  dest="${cat}/$(redact_path "$src")"
+  dest="${cat}/$(drop_target_segments "$(redact_path "$src")")"
+  [[ ! -e "${OUT}/${dest}" ]] || die "two sources map to the same destination ${dest} (the second is ${src})"
   mkdir -p "$(dirname "${OUT}/${dest}")"
   cp "$src" "${OUT}/${dest}"
   record_copy "$src" "$dest"
@@ -348,6 +397,8 @@ for r in target/experiments/*/*/run-record.json; do
   [[ -n "$od" && "$od" != target/* && "$od" != /* && "$od" != *..* ]] || continue
   if [[ -d "$od" ]]; then add_tree runs "$od"; else note_absent "experiment output (from ${r})" "$od"; fi
 done
+raw_excluded="$(grep -cF "	${EXPERIMENT_RAW_RULE}" "${WORK}/excluded.tsv" || true)"
+((raw_excluded == 0)) || note "${raw_excluded} experiment raw file(s) not archived (target/experiments/**/raw-run-*); redact them with experiments/derive/redact_raw.py"
 
 step "gather metric exports"
 if ((${#METRICS[@]} == 0)); then
@@ -403,6 +454,7 @@ EMAILS="$(awk -F '\t' '{ s += $5 } END { print s + 0 }' "${WORK}/files.tsv")"
   echo "- Created (UTC): ${ARCHIVED_AT}, by scripts/archive-evidence.sh"
   echo "- Repository HEAD: ${HEAD}; tree ${TREE} (${CHANGED} changed path(s); release/git-status.txt)"
   echo "- Files: ${FILES}; redactions: ${REDACTIONS}, of which e-mail addresses: ${EMAILS} (12-digit account IDs other than 127311923021 and 111122223333 -> <ACCOUNT-ID>; AROA, AIDA, AKIA, ASIA IDs -> <prefix><REDACTED>; e-mail addresses -> <EMAIL>)"
+  echo "- Experiment raw output (target/experiments/**/raw-run-*/): not archived (listed under Excluded); its committed form is made by experiments/derive/redact_raw.py (rule experiment-redact/1)"
   echo "- Check: \`cd <this directory> && shasum -a 256 -c SHA256SUMS\`"
   echo
   echo "## Files"
@@ -436,10 +488,23 @@ EMAILS="$(awk -F '\t' '{ s += $5 } END { print s + 0 }' "${WORK}/files.tsv")"
   fi
 } >"${OUT}/INDEX.md"
 redact_file "${OUT}/INDEX.md" >/dev/null
-(cd "$OUT" && find . -type f ! -name SHA256SUMS | sed 's#^\./##' | LC_ALL=C sort | while IFS= read -r f; do
+# Every file but the top-level SHA256SUMS itself; a gathered SHA256SUMS deeper in the tree (for
+# example package/package/<tag>/SHA256SUMS) is listed too (Phase 14 final review; P15-WO-06).
+(cd "$OUT" && find . -type f ! -path ./SHA256SUMS | sed 's#^\./##' | LC_ALL=C sort | while IFS= read -r f; do
   printf '%s  %s\n' "$(sha256_of "$f")" "$f"
 done) >"${WORK}/SHA256SUMS"
 mv "${WORK}/SHA256SUMS" "${OUT}/SHA256SUMS"
+if [[ -n "$OUT_REL" ]]; then
+  find "${SC_REPO_ROOT}/${OUT_REL}" -type f | sed "s#^${SC_REPO_ROOT}/##" >"${WORK}/archive-files.txt"
+  ci_rc=0
+  git -C "$SC_REPO_ROOT" check-ignore --no-index --stdin <"${WORK}/archive-files.txt" >"${WORK}/ignored.txt" || ci_rc=$?
+  ((ci_rc == 0 || ci_rc == 1)) ||
+    die "git check-ignore failed (exit ${ci_rc}) on the archive's files; cannot tell whether they could be committed; the archive is in ${OUT}"
+  if ((ci_rc == 0)) || [[ -s "${WORK}/ignored.txt" ]]; then
+    head -n 20 "${WORK}/ignored.txt" >&2
+    die "$(grep -c . "${WORK}/ignored.txt") file(s) of the archive are gitignored (above) and would not be committed; the archive is in ${OUT}"
+  fi
+fi
 ok "${FILES} file(s), ${REDACTIONS} redaction(s) (${EMAILS} e-mail); $(grep -c . "${WORK}/absent.txt" || true) absent item(s); $(grep -c . "${WORK}/excluded.tsv" || true) excluded file(s); ${OUT}/INDEX.md and SHA256SUMS"
 
 if [[ -n "$UPLOAD" ]]; then

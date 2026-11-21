@@ -30,6 +30,7 @@ enum DataPrefix(val segment: String) {
   * semantic-context/<index id>/<spark run>/<summary id>.json                ragBucket
   * curated/embeddings/<model id>/<dimension>/<text sha256 hex>.f32         curatedBucket
   * reports/load-rejections/<spark run>/<target>/<name>.<format>.<tag>.jsonl   reports bucket
+  * reports/load-rejections/<spark run>/<target>/<name>.<format>.withheld-by-cap.<tag>.jsonl
   * reports/load-reports/<spark run>/load-report.<tag>.json                  reports bucket
   * logs/<component>/<run>/<name>                                            logs bucket
   * }}}
@@ -285,6 +286,30 @@ object S3Layout {
         storage,
         DataPrefix.Reports,
         Vector("load-rejections", r, target.toString, s"$name.$format.$t.jsonl"),
+        folder = false
+      )
+    } yield k
+
+  /** `reports/load-rejections/<run>/<target>/<name>.<format>.withheld-by-cap.<content tag>.jsonl`
+    * (P15-WO-15): the summary lines a run's total vector cap withheld, content-addressed like the
+    * rejection files and under the same prefix (so a writer allowed to write rejections may write
+    * it); `withheld-by-cap` keeps it apart from the rejection file of the same entry.
+    */
+  def loadCapWithheld(
+      storage: StorageConfig,
+      sparkRunId: String,
+      target: LoadTarget,
+      name: String,
+      format: OutputFormat,
+      contentTag: String
+  ): Either[StorageError, ObjectKey] =
+    for {
+      r <- run(sparkRunId)
+      t <- tag(contentTag)
+      k <- build(
+        storage,
+        DataPrefix.Reports,
+        Vector("load-rejections", r, target.toString, s"$name.$format.withheld-by-cap.$t.jsonl"),
         folder = false
       )
     } yield k

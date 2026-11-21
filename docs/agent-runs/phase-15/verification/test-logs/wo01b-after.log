@@ -1,0 +1,26 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] scalafmt: Formatting 2 Scala sources (/Users/ktran/Downloads/cs441/ScholarChain/modules/hadoop)...
+[info] scalafmt: Reformatted 1 Scala sources
+[success] Total time: 1 s, completed Nov 20, 2026, 9:17:23 PM
+[info] scalafmt: Formatting 3 Scala sources (/Users/ktran/Downloads/cs441/ScholarChain/modules/hadoop)...
+[info] scalafmt: Reformatted 2 Scala sources
+[success] Total time: 0 s, completed Nov 20, 2026, 9:17:23 PM
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/hadoop/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 2 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/hadoop/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.hadoop.ExternalRowSortSpec[0m started
+[32morg.scholarchain.hadoop.ExternalRowSortSpec[0m: finished [90m2.663s[0m
+Test run [36morg.scholarchain.hadoop.ExternalRowSortSpec[0m finished: 0 failed, 0 ignored, 8 total [90m2.671s[0m
+WO01A-HEAP synthetic works.jsonl=100676314 bytes, rows=13463, {"maxHeapBytes":67108864,"peakHeapPoolsSumBytes":57036288,"pools":{"G1 Eden Space":30408704,"G1 Old Gen":21384704,"G1 Survivor Space":5242880},"sortBufferBytes":8388608,"files":[{"file":"selected-works.jsonl","lines":86,"sha256":"2678f29f049ece23a82604ab6e0d74a945ff0be14a6f680d84cb8dfebdd534f7"},{"file":"match-candidates.jsonl","lines":133,"sha256":"12d0a71e8be7a12e94e08db35862a69cb38190382e5664a26b15473be001525d"},{"file":"pair-candidates.jsonl","lines":370,"sha256":"4a77d8143fad820556485c1cd73879c1332d36aba4f83b2991795658d5fbf21c"},{"file":"works.jsonl","lines":13463,"sha256":"0c47b4e56ba57d3bac88361d1447a58a95ffe62abcdd60e39c8973fef1e36f54"}]}
+WO01A-HEAP synthetic, default buffer: {"maxHeapBytes":134217728,"peakHeapPoolsSumBytes":107553136,"pools":{"G1 Eden Space":47841312,"G1 Old Gen":52854784,"G1 Survivor Space":6857040},"sortBufferBytes":67108864,"files":[{"file":"selected-works.jsonl","lines":86,"sha256":"2678f29f049ece23a82604ab6e0d74a945ff0be14a6f680d84cb8dfebdd534f7"},{"file":"match-candidates.jsonl","lines":133,"sha256":"12d0a71e8be7a12e94e08db35862a69cb38190382e5664a26b15473be001525d"},{"file":"pair-candidates.jsonl","lines":370,"sha256":"4a77d8143fad820556485c1cd73879c1332d36aba4f83b2991795658d5fbf21c"},{"file":"works.jsonl","lines":13463,"sha256":"0c47b4e56ba57d3bac88361d1447a58a95ffe62abcdd60e39c8973fef1e36f54"}]}
+WO01A-HEAP committed samples: {"maxHeapBytes":67108864,"peakHeapPoolsSumBytes":44673536,"pools":{"G1 Eden Space":30408704,"G1 Old Gen":11119104,"G1 Survivor Space":3145728},"sortBufferBytes":67108864,"files":[{"file":"selected-works.jsonl","lines":86,"sha256":"2678f29f049ece23a82604ab6e0d74a945ff0be14a6f680d84cb8dfebdd534f7"},{"file":"match-candidates.jsonl","lines":133,"sha256":"12d0a71e8be7a12e94e08db35862a69cb38190382e5664a26b15473be001525d"},{"file":"pair-candidates.jsonl","lines":370,"sha256":"4a77d8143fad820556485c1cd73879c1332d36aba4f83b2991795658d5fbf21c"},{"file":"works.jsonl","lines":158,"sha256":"290b8626ac9ae4e8985d60bd9257e727b30617239563d39326c3ce25c0108caa"}]}
+Test run [36morg.scholarchain.hadoop.Phase4JsonlExportSpec[0m started
+[32morg.scholarchain.hadoop.Phase4JsonlExportSpec[0m: finished [90m15.953s[0m
+Test run [36morg.scholarchain.hadoop.Phase4JsonlExportSpec[0m finished: 0 failed, 0 ignored, 28 total [90m15.953s[0m
+[info] Passed: Total 36, Failed 0, Errors 0, Passed 36
+[success] Total time: 22 s, completed Nov 20, 2026, 9:17:45 PM

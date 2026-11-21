@@ -62,8 +62,8 @@ ok "dry run: prints the execution input, the task definition and the command-sha
 # P13B-B7: the command is [<family>, <args>...] for the fixed BatchMain dispatcher, for each family
 # that may run as a one-off task (P13B-B7-FOLLOW-02: each with its own BatchMain argument list).
 for fam in loader entity-resolution; do
-  fa='["--snapshot", "s:2.x_y-z", "--run-id", "run-abcdef0123456789abcdef0123456789", "--max-seconds", "1680"]'
-  want="[\"${fam}\",\"--snapshot\",\"s:2.x_y-z\",\"--run-id\",\"run-abcdef0123456789abcdef0123456789\",\"--max-seconds\",\"1680\"]"
+  fa='["--snapshot", "s2.x_y-z", "--run-id", "run-abcdef0123456789abcdef0123456789", "--max-seconds", "1680"]'
+  want="[\"${fam}\",\"--snapshot\",\"s2.x_y-z\",\"--run-id\",\"run-abcdef0123456789abcdef0123456789\",\"--max-seconds\",\"1680\"]"
   run_ok "dry run ${fam}" "${T}/dry-${fam}.out" bash scripts/run-batch-task.sh --env course --family "$fam" --args-json "$fa"
   has "${T}/dry-${fam}.out" "\"command\":${want}"
   has "${T}/dry-${fam}.out" "command-sha256: $(printf '%s' "$want" | shasum -a 256 | cut -c1-64)"
@@ -96,6 +96,40 @@ er_budget "--max-pairs 10000: capped at 100" '["--snapshot", "s", "--run-id", "r
 no_aws_calls "entity-resolution dry runs"
 ok "P13B-B7-FOLLOW-04: the entity-resolution dry run states the firewalled adjudication, the phase4-jsonl input of --run-id, exit 6 only for an absent export, the create-only output, and a call budget of min(100, --max-pairs) counted calls, up to 3 HTTP requests each at 2048 output tokens per request, input tokens on top (P13B-B7-FOLLOW-05); the loader dry run states none of it"
 
+# P15-WO-09 (human decision 2026-11-20, "bigger ER task"): the entity-resolution dry run states the
+# task size, the input limit it gives and the Fargate cost bound for --max-minutes; the loader's
+# does not. Prices: Fargate ARM $0.03238/vCPU-hour, $0.00356/GB-hour, public IPv4 $0.005/hour
+# (docs/agent-runs/phase-15/verification/public-pricing-2026-11-20.md).
+ER_SIZE_LINE="ER task size     : 1 vCPU / 8 GB (1024 CPU units, 8192 MiB), ARM64 Fargate, set by Terraform (modules/runtime batch_sizes; P15-WO-09), not overridden"
+ER_LIMIT_LINE="ER input limit   : the JVM's max heap / 8 (services-er-input-limit/1); heap at most 6144 MiB (-XX:MaxRAMPercentage=75.0 of 8192 MiB, docker/batch/Dockerfile), so at most 805306368 bytes of export read, about 780 MB as the JVM reports its heap (an estimate, not measured on the task)"
+er_cost_line() { # er_cost_line <--max-minutes> <bound in USD>
+  printf '%s' "ER task cost     : \$0.06086/hour (1 x \$0.03238/vCPU-hour + 8 x \$0.00356/GB-hour, Fargate ARM, verified 2026-11-20) + public IPv4 \$0.00500/hour = \$0.06586/hour; at most \$${2} for --max-minutes ${1} (a calculation, not a measurement), model tokens on top"
+}
+has "${T}/dry-entity-resolution.out" "$ER_SIZE_LINE"
+has "${T}/dry-entity-resolution.out" "$ER_LIMIT_LINE"
+has "${T}/dry-entity-resolution.out" "$(er_cost_line 30 0.03293)"
+for m in 11 60 120; do
+  run_ok "ER cost at --max-minutes ${m}" "${T}/er-cost.out" bash scripts/run-batch-task.sh --env course --family entity-resolution --max-minutes "$m" \
+    --args-json '["--snapshot", "s", "--run-id", "run-0123456789abcdef0123456789abcdef"]'
+  # ceil(6586 x m / 60) in units of $0.00001: 11 -> 1208 (0.01208), 60 -> 6586, 120 -> 13172
+  case "$m" in 11) want=0.01208 ;; 60) want=0.06586 ;; 120) want=0.13172 ;; esac
+  has "${T}/er-cost.out" "$(er_cost_line "$m" "$want")"
+done
+for l in "ER task size" "ER input limit" "ER task cost"; do hasnt "${T}/dry-loader.out" "$l"; done
+no_aws_calls "entity-resolution size and cost dry runs"
+# The stated size is the Terraform size, the heap percentage is the batch image's and the divisor is
+# the services rule's (read from the real repository; a change to any of them fails here).
+SCRIPT_CONSTS="$(grep -E '^readonly ER_(TASK_CPU_UNITS|TASK_MEMORY_MIB|HEAP_PERCENT|HEAP_PER_INPUT_BYTE)=' scripts/run-batch-task.sh)"
+eval "$SCRIPT_CONSTS"
+tf_er="$(sed -n 's/^    entity-resolution = { cpu = \([0-9]*\), memory = \([0-9]*\) }$/\1 \2/p' "${REAL_ROOT}/infra/terraform/modules/runtime/main.tf")"
+[[ "$tf_er" == "${ER_TASK_CPU_UNITS:-} ${ER_TASK_MEMORY_MIB:-}" ]] ||
+  fail "ER size: script '${ER_TASK_CPU_UNITS:-} ${ER_TASK_MEMORY_MIB:-}', Terraform batch_sizes '${tf_er}'"
+img_pct="$(sed -n 's/^ENV JAVA_OPTS=".*-XX:MaxRAMPercentage=\([0-9]*\)\.0 .*$/\1/p' "${REAL_ROOT}/docker/batch/Dockerfile")"
+[[ "$img_pct" == "${ER_HEAP_PERCENT:-}" ]] || fail "ER heap: script ${ER_HEAP_PERCENT:-}%, batch image '${img_pct}'%"
+svc_div="$(sed -n 's/^  val HeapPerInputByte: Long = \([0-9]*\)L$/\1/p' "${REAL_ROOT}/modules/services/src/main/scala/org/scholarchain/services/batch/EntityResolutionJob.scala")"
+[[ "$svc_div" == "${ER_HEAP_PER_INPUT_BYTE:-}" ]] || fail "ER input limit: script / ${ER_HEAP_PER_INPUT_BYTE:-}, services HeapPerInputByte '${svc_div}'"
+ok "P15-WO-09: the entity-resolution dry run states 1 vCPU / 8 GB ARM64 Fargate, the input limit max heap / 8 (at most 805306368 bytes, about 780 MB) and the cost bound ceil(\$0.06586/hour x --max-minutes); the size equals Terraform batch_sizes, the heap percentage the batch image's and the divisor the services rule's; the loader dry run states none of it"
+
 # ---------------------------------------------------------------- P13B-B7-FOLLOW-02: per-family arguments
 # The BatchMain argument lists of the P13B-B6 report, checked before any AWS call.
 reset_fake_logs
@@ -110,6 +144,17 @@ ID128="a$(printf 'b%.0s' {1..127})"
 ID129="${ID128}c"
 ok_args "loader, every argument at its upper bound (--max-seconds at the 30 min stop margin)" loader '["--snapshot", "s", "--run-id", "run-0123456789abcdef0123456789abcdef", "--max-vectors", "100000", "--max-seconds", "1680"]'
 ok_args "loader, every argument at its lower bound, any order" loader '["--max-seconds", "1", "--max-vectors", "1", "--run-id", "run-0123456789abcdef0123456789abcdef", "--snapshot", "s"]'
+# P15-WO-18: the loader's --vector-cap (storage rule vector-cap-v1) is accepted at 1..100000.
+ok_args "loader, --vector-cap at its upper bound" loader '["--snapshot", "s", "--run-id", "run-0123456789abcdef0123456789abcdef", "--max-vectors", "100000", "--vector-cap", "100000"]'
+ok_args "loader, --vector-cap at its lower bound" loader '["--vector-cap", "1", "--snapshot", "s", "--run-id", "run-0123456789abcdef0123456789abcdef"]'
+ok_args "loader, the A4 form (--max-vectors 1000 --vector-cap 1000)" loader '["--snapshot", "snapshot-2026-11-20", "--run-id", "run-0123456789abcdef0123456789abcdef", "--max-vectors", "1000", "--vector-cap", "1000"]'
+has "${T}/args-ok.out" '"--vector-cap"'
+bad_args "--vector-cap 0" loader '["--snapshot", "s", "--run-id", "run-0123456789abcdef0123456789abcdef", "--vector-cap", "0"]' "--vector-cap must be an integer within 1..100000"
+bad_args "--vector-cap 100001" loader '["--snapshot", "s", "--run-id", "run-0123456789abcdef0123456789abcdef", "--vector-cap", "100001"]' "--vector-cap must be an integer within 1..100000"
+bad_args "--vector-cap with a leading zero" loader '["--snapshot", "s", "--run-id", "run-0123456789abcdef0123456789abcdef", "--vector-cap", "01000"]' "--vector-cap must be an integer within 1..100000"
+bad_args "--vector-cap twice" loader '["--snapshot", "s", "--run-id", "run-0123456789abcdef0123456789abcdef", "--vector-cap", "5", "--vector-cap", "6"]' "--vector-cap is given more than once"
+bad_args "--vector-cap on entity-resolution" entity-resolution '["--snapshot", "s", "--run-id", "run-0123456789abcdef0123456789abcdef", "--vector-cap", "5"]' "argument 5 is not an allowed name"
+ok "P15-WO-18: the loader accepts --vector-cap 1..100000 (bounds, the A4 form, any order) and refuses 0, 100001, a leading zero, a repeat, and the flag on entity-resolution, before any AWS call"
 ok_args "loader, a 128-character snapshot" loader "[\"--snapshot\", \"${ID128}\", \"--run-id\", \"run-0123456789abcdef0123456789abcdef\"]"
 ok_args "entity-resolution, --max-pairs at its upper bound" entity-resolution '["--snapshot", "s", "--run-id", "run-0123456789abcdef0123456789abcdef", "--max-pairs", "10000", "--max-seconds", "1680"]'
 bad_args "loader without arguments" loader '[]' "--snapshot is required"
@@ -123,7 +168,16 @@ bad_args "the loader bound on entity-resolution" entity-resolution '["--snapshot
 bad_args "an embedding argument on the loader" loader '["--snapshot", "s", "--run-id", "run-0123456789abcdef0123456789abcdef", "--max-receives", "5"]' "argument 5 is not an allowed name"
 bad_args "a --name=value form" loader '["--snapshot=s", "--run-id=r"]' "argument 1 is not an allowed name"
 bad_args "a JVM option as a name" loader '["-Xmx8g", "x", "--snapshot", "s", "--run-id", "run-0123456789abcdef0123456789abcdef"]' "argument 1 is not an allowed name"
-bad_args "a flag as the value" loader '["--snapshot", "--run-id", "--run-id", "run-0123456789abcdef0123456789abcdef"]' '--snapshot must match ^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$'
+bad_args "a flag as the value" loader '["--snapshot", "--run-id", "--run-id", "run-0123456789abcdef0123456789abcdef"]' '--snapshot must match ^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$'
+# P15-WO-06: the snapshot rule is the P15-WO-01 intersection (no ":"), the same as the pipeline's.
+bad_args "a colon in the snapshot" entity-resolution '["--snapshot", "snapshot:2026-11-20", "--run-id", "run-0123456789abcdef0123456789abcdef"]' "--snapshot must match"
+if ! { grep -qF "readonly SNAPSHOT_RE='^[A-Za-z0-9][A-Za-z0-9._-]{0,127}\$'" scripts/run-bounded-pipeline.sh &&
+  grep -qF 'test("^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")' scripts/run-batch-task.sh; }; then
+  fail "the batch-task snapshot rule differs from the pipeline's"
+fi
+run_ok "the Phase 15 snapshot label" "${T}/snap15.out" bash scripts/run-batch-task.sh --env course --family entity-resolution \
+  --args-json '["--snapshot", "snapshot-2026-11-20", "--run-id", "run-0123456789abcdef0123456789abcdef"]'
+ok "P15-WO-06: run-batch-task.sh accepts snapshot-2026-11-20 and refuses a colon; its snapshot rule equals run-bounded-pipeline.sh's"
 bad_args "a path in the snapshot" loader '["--snapshot", "a/../b-XYZ", "--run-id", "run-0123456789abcdef0123456789abcdef"]' "--snapshot must match"
 hasnt "${T}/refused.out" "a/../b-XYZ"
 bad_args "an identifier starting with a dot" loader '["--snapshot", ".s", "--run-id", "run-0123456789abcdef0123456789abcdef"]' "--snapshot must match"

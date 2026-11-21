@@ -9,9 +9,12 @@ import org.scholarchain.storage.api.schema.{TableNames, TableSchema}
   * schema, non-empty key strings, key lengths (2,048 / 1,024 bytes), the 400 KB item size, at most
   * 25 distinct items and 16 MB per BatchWriteItem, at most 100 distinct keys per BatchGetItem with
   * a response of at most 16 MB (the rest comes back as `UnprocessedKeys`, not as an error), and the
-  * three put conditions. BatchWriteItem overwrites, as the service does; `mutations` counts every
-  * item created or replaced. Every read is strongly consistent, which is what the port contract
-  * requires of an adapter (`ConsistentRead = true`); eventually consistent reads are not modelled.
+  * four put conditions (`IfAbsentEqualOrLonger`, P15-WO-13: absent `Created`, equal hash
+  * `Unchanged`, another hash with a strictly earlier number expiry `Replaced`, else refused; a new
+  * item without the hash or a number expiry `Invalid`). BatchWriteItem overwrites, as the service
+  * does; `mutations` counts every item created or replaced. Every read is strongly consistent,
+  * which is what the port contract requires of an adapter (`ConsistentRead = true`); eventually
+  * consistent reads are not modelled.
   *
   * Fault injection: `transientNext(op, n)` fails the next `n` calls of `op` (`put`, `get`,
   * `batchGet`, `batchPut`, `query`) with a transient error; `permanentNext(op, n)` with a permanent
@@ -137,6 +140,24 @@ final class InMemoryKeyValueStore(schemas: Map[String, TableSchema]) extends Key
               case Some(_) => Left(StorageError.ConditionFailed(id(k), s"exists with another $h"))
               case None    => t.update(id(k), item); mutations += 1; Right(ItemPutOutcome.Created)
             }
+          case PutCondition.IfAbsentEqualOrLonger(h, exp) =>
+            val mine = PutCondition.numberOf(item, exp)
+            if (!item.attributes.contains(h))
+              Left(StorageError.Invalid(s"the new item has no $h"))
+            else if (mine.isEmpty) Left(StorageError.Invalid(s"the new $exp must be a number"))
+            else
+              existing match {
+                case None =>
+                  t.update(id(k), item); mutations += 1; Right(ItemPutOutcome.Created)
+                case Some(old) if old.attributes.get(h) == item.attributes.get(h) =>
+                  Right(ItemPutOutcome.Unchanged)
+                case Some(old) if PutCondition.numberOf(old, exp).exists(o => mine.exists(o < _)) =>
+                  t.update(id(k), item); mutations += 1; Right(ItemPutOutcome.Replaced)
+                case Some(_) =>
+                  Left(
+                    StorageError.ConditionFailed(id(k), s"exists with another $h, no earlier $exp")
+                  )
+              }
           case PutCondition.IfVersion(attr, expected) =>
             existing.flatMap(_.long(attr)) match {
               case Some(v) if v == expected =>

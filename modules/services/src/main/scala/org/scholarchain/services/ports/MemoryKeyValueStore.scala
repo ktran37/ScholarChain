@@ -12,9 +12,15 @@ import org.scholarchain.storage.api.schema.{TableNames, TableSchema, Tables}
   *
   *   - `put` with `IfAbsent`: created when the key is free, else `ConditionFailed`;
   *     `IfAbsentOrEqual(h)`: `Unchanged` when the stored `h` equals the new one, else
-  *     `ConditionFailed`; `IfVersion(a, e)`: replaced only when an item exists whose `a` is `e` and
-  *     the new item's `a` is `e + 1`, else `ConditionFailed` (absent item) or `Invalid` (a new
-  *     version that is not `e + 1`). Nothing is ever overwritten otherwise.
+  *     `ConditionFailed`; `IfAbsentEqualOrLonger(h, x)` (P15-WO-14, the storage-api semantics and
+  *     storage's fake): `Invalid` first when the new item has no `h` or no number `x` (nothing
+  *     written, even for a free key), then created when the key is free, `Unchanged` when the
+  *     stored `h` equals the new one (canonical compare; the stored `x` is kept), replaced
+  *     (`Replaced`, charged its byte growth by the capacity rule) when the stored `x` is a number
+  *     strictly less than the new one, including an item already past its TTL that no sweep has
+  *     removed yet, else `ConditionFailed`; `IfVersion(a, e)`: replaced only when an item exists
+  *     whose `a` is `e` and the new item's `a` is `e + 1`, else `ConditionFailed` (absent item) or
+  *     `Invalid` (a new version that is not `e + 1`). Nothing is ever overwritten otherwise.
   *   - Reads are strongly consistent (one lock). TTL deletion is emulated as DynamoDB does it,
   *     eventually: a table with a TTL attribute (`TableSchema.ttlAttribute`) loses every item whose
   *     TTL value (epoch seconds) is `<= now` in a sweep. A sweep runs at most once per
@@ -227,6 +233,26 @@ final class MemoryKeyValueStore(
       _ = maybeSweep()
       t = tables.getOrElseUpdate(table, mutable.TreeMap.empty)
       out <- (condition, t.get(k)) match {
+        case (PutCondition.IfAbsentEqualOrLonger(h, _), _) if !item.attributes.contains(h) =>
+          Left(StorageError.Invalid(s"the new item has no $h"))
+        case (PutCondition.IfAbsentEqualOrLonger(_, x), _)
+            if PutCondition.numberOf(item, x).isEmpty =>
+          Left(StorageError.Invalid(s"the new $x must be a number"))
+        case (PutCondition.IfAbsentEqualOrLonger(h, _), Some(old))
+            if old.attributes.get(h).map(AttributeValue.canonical) ==
+              item.attributes.get(h).map(AttributeValue.canonical) =>
+          Right(ItemPutOutcome.Unchanged)
+        case (PutCondition.IfAbsentEqualOrLonger(_, x), Some(old))
+            if PutCondition
+              .numberOf(old, x)
+              .exists(o => PutCondition.numberOf(item, x).exists(o < _)) =>
+          room(table, 0, bytesOf(item) - bytesOf(old)).flatMap { _ =>
+            if (t.contains(k)) { store(table, t, k, item); Right(ItemPutOutcome.Replaced) }
+            else // the capacity sweep removed the expired stored item: a create, charged in full
+              room(table, 1, bytesOf(item)).map { _ =>
+                store(table, t, k, item); ItemPutOutcome.Created
+              }
+          }
         case (PutCondition.IfVersion(_, _), None) =>
           Left(StorageError.ConditionFailed(table, "no item to move"))
         case (_, None) =>

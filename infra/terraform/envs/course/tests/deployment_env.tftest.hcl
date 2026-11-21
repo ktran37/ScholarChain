@@ -90,6 +90,10 @@ override_resource {
   target = module.foundation.aws_iam_role_policy_attachment.readonly
   values = {}
 }
+override_resource {
+  target = module.foundation.aws_iam_role_policy.readonly_s3vectors
+  values = {}
+}
 
 variables {
   image_tag = "0123456789abcdef0123456789abcdef01234567"
@@ -141,6 +145,14 @@ run "deployed_task_environments" {
       env["SCHOLARCHAIN_DYNAMO_DB_QUERY_JOB"] == "scholarchain-course-query-job" && env["SCHOLARCHAIN_DYNAMO_DB_IDEMPOTENCY_KEY"] == "scholarchain-course-idempotency-key"
     ])
     error_message = "P13B-R2-01 item 3: dynamoDb.queryJob and dynamoDb.idempotencyKey in every task."
+  }
+  # P15-WO-10: dynamoDb.evidenceLookup reaches the API task the same way as dynamoDb.evidenceBundle
+  # (the common env, so every task carries the name; only the API task role may use the table).
+  assert {
+    condition = alltrue([for env in concat(values(module.runtime.task_environments), [module.embedding_worker.worker_environment]) :
+      env["SCHOLARCHAIN_DYNAMO_DB_EVIDENCE_LOOKUP"] == "scholarchain-course-evidence-lookup" && env["SCHOLARCHAIN_DYNAMO_DB_EVIDENCE_BUNDLE"] == "scholarchain-course-evidence-bundle"
+    ]) && output.dynamodb_config_table_names["evidenceLookup"] == "scholarchain-course-evidence-lookup"
+    error_message = "P15-WO-10: dynamoDb.evidenceLookup = scholarchain-course-evidence-lookup in the task environments, as dynamoDb.evidenceBundle."
   }
 
   # Item 7: no deployment sets an endpoint override, a base URL, a localhost URL, an old queue name

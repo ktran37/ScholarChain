@@ -236,7 +236,8 @@ object TestKit {
       wrapStore: KeyValueStore => KeyValueStore = identity,
       tokenSource: TokenSource = tokens,
       withProbePort: Boolean = false,
-      syncWaitGraceMs: Long = 0L
+      syncWaitGraceMs: Long = 0L,
+      runtimeTables: Map[String, String] = ServiceComposition.DefaultRuntimeTables
   ): Running = {
     val log = new CapturingLog
     start(
@@ -249,7 +250,8 @@ object TestKit {
         model = model,
         wrapGraph = wrapGraph,
         wrapStore = wrapStore,
-        syncWaitGraceMs = syncWaitGraceMs
+        syncWaitGraceMs = syncWaitGraceMs,
+        runtimeTables = runtimeTables
       ),
       log,
       withProbePort

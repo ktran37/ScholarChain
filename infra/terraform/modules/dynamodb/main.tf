@@ -3,12 +3,15 @@
 #   Tables.control      RunLedger, EntityLinkCache, QuerySession, EvidenceBundle, ArtifactRegistry
 #   Tables.loaderTables 11 Spark loader tables (partition <entity id>, sort runKey)
 #   Tables.queryRuntime QueryJob (jobId), IdempotencyKey (scopedKey)
+#   EvidenceLookup      (lookupKey; P15-WO-10, ahead of its storage-api schema: P15-WO-04a item 6)
 # Key names: TableSchema.partitionKey/sortKey (all type S); TTL attribute Tables.ExpiresAt
 # ("expiresAt") on the disposable tables. config_key is the core config-v1 dynamoDb field
 # (ConfigSchema.dynamoDbTable for the 16 tables; P13B-B3 added the optional dynamoDb.queryJob and
-# dynamoDb.idempotencyKey fields for the two query runtime tables, which closes I3). All 18 flow
-# through config_table_names; setting any dynamoDb field makes the section present, so the 16
-# required names must be set too, and they are.
+# dynamoDb.idempotencyKey fields for the two query runtime tables, which closes I3; P15-WO-11 adds
+# dynamoDb.evidenceLookup). All 19 flow through config_table_names; setting any dynamoDb field
+# makes the section present, so the 16 required names must be set too, and they are. Until
+# P15-WO-11 lands, the config resolver reads only the fields it knows (env overlays are per known
+# field), so SCHOLARCHAIN_DYNAMO_DB_EVIDENCE_LOOKUP is ignored, not refused.
 #
 # PAY_PER_REQUEST: no idle cost and no capacity to size for short live windows. PITR on every table
 # without TTL (decision 8). Encryption: the default AWS-owned key (free; override O6).
@@ -42,6 +45,12 @@ locals {
     "work-topic-links"       = { hash = "edgeId", range = "runKey", ttl = null, config_key = "workTopicLinks" }
     "QueryJob"               = { hash = "jobId", range = null, ttl = "expiresAt", config_key = "queryJob" }
     "IdempotencyKey"         = { hash = "scopedKey", range = null, ttl = "expiresAt", config_key = "idempotencyKey" }
+    # P15-WO-10 (human decision 2026-11-20, "Shared lookup table"; binding names in
+    # docs/agent-runs/phase-15/work-orders/P15-WO-EV-shared-evidence-lookup.md): evidence ID ->
+    # bundle, so GET /v1/evidence/{id} works from any API task. lookupKey = a stable hash of
+    # (caller principal, evidenceId) from modules/core; item attributes bundleId, expiresAt,
+    # schemaVersion. Disposable (TTL, so no PITR); only the API task role may use it.
+    "EvidenceLookup" = { hash = "lookupKey", range = null, ttl = "expiresAt", config_key = "evidenceLookup" }
   }
 
   # RunLedger -> run-ledger; loader table IDs are already kebab-case.
@@ -98,8 +107,8 @@ resource "aws_dynamodb_table" "this" {
 output "table_names" { value = { for k, v in aws_dynamodb_table.this : k => v.name } }
 output "table_arns" { value = { for k, v in aws_dynamodb_table.this : k => v.arn } }
 
-# config-v1 dynamoDb.<field> -> physical name, for all 18 tables (16 required with the section,
-# plus the optional queryJob and idempotencyKey of P13B-B3).
+# config-v1 dynamoDb.<field> -> physical name, for all 19 tables (16 required with the section,
+# plus the optional queryJob and idempotencyKey of P13B-B3 and evidenceLookup of P15-WO-10).
 output "config_table_names" {
   value = { for k, t in local.tables : t.config_key => aws_dynamodb_table.this[k].name if t.config_key != null }
 }

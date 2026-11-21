@@ -1,0 +1,10 @@
+# P15-WO-11 domain-engineer (condensed excerpt of the final report; full text in the session transcript)
+
+STATUS: PARTIAL. Core part done and tested (`sbt core/test` 1000/0; fail-before: core test compile failed, 26 errors, on the missing API); `sbt check` red only on two frozen run-ID goldens owned by other agents.
+
+- Additive optional field `DynamoDbConfig.evidenceLookup: Option[String] = None` (`dynamoDb.evidenceLookup`, env `SCHOLARCHAIN_DYNAMO_DB_EVIDENCE_LOOKUP`), validator (table-name rule, distinct from every other name), `evidenceLookupByLogicalId`, `EvidenceLookupTable = "evidenceLookup" -> "EvidenceLookup"`. The sixteen-table views stay sixteen (the P13B-B3 pattern used for queryJob and idempotencyKey), because a required seventeenth table would break `services-local.conf`, `TableNames.of` in storage-api and positional `DynamoDbConfig(...)` calls in rag and storage tests.
+- `StableIds.evidenceLookupKey(principal, evidenceId)` = `"el-" + Hashing.hash32("evidence-lookup/v1", principal, evidenceId)`; principal hashed as given; malformed inputs refused without echoing them; `IdFormat.isEvidenceLookupKey`. Golden values from an independent Python implementation: (`course-client`, `ev-text-chunk-23dd6d0f322777cd66536531914f0de2`) -> `el-7cf5cac5e7ff209f62d2ab975e42e8ff`.
+- New tests: `EvidenceLookupKeySpec` (10), `EvidenceLookupConfigSpec` (13).
+- `sbt check` (1523 s, exit 1): `P13BRepair02DescriptorFallbackSpec` (rag) and `ContractExamplesSpec` (services) fail only on `runId`. The new field serialises as `"evidenceLookup":null`, which changes `configDigest` (`RagSettings.scala:377`) and so every query run ID derived from a serialised config. Log `scratchpad/sbt-check.log`.
+- One guard block (a Python heredoc whose test-name text matched the guard's credential-word rule), quoted verbatim in the full report; the same edits were then made with Edit.
+- Decision raised: accept the optional, additive shape. Orchestrator default: accepted; the required seventeen-table shape would be a separate coordinated breaking change, not needed for Phase 15.

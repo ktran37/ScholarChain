@@ -222,8 +222,13 @@ final class InputFixture {
   }
 
   /** A selected DBLP record without a DOI (work ID `dblp:conf/fixture/<name>`). */
-  def dblpWork(name: String, year: Int, authors: String*): InputFixture = {
-    val key = s"conf/fixture/$name"
+  def dblpWork(name: String, year: Int, authors: String*): InputFixture =
+    dblpRecord(name, s"conf/fixture/$name", year, authors*)
+
+  /** A selected DBLP record without a DOI under the given DBLP `key` (work ID `dblp:<key>`), for
+    * fixtures that must reproduce the node IDs of real DBLP records (P15-WO-17).
+    */
+  def dblpRecord(name: String, key: String, year: Int, authors: String*): InputFixture = {
     works += W(
       name,
       SourceType.DBLP,

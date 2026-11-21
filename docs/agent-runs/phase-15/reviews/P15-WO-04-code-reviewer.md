@@ -1,0 +1,11 @@
+# P15-WO-04 code review (condensed excerpt of the code-reviewer report; full text in the session transcript)
+
+VERDICT: APPROVE WITH CONDITIONS (findings 1 and 2). Lease release and batching correctness hold: `releaseHeld` (`RunLedger.scala:408-438`) releases only with `IfVersion` on this holder's lease, never a COMPLETED step or another owner's lease (owner `batch-loader-${UUID}`, `BatchMain.scala:749`); interrupt paths through `releasedWhenStopped` and `noteInterrupt`, flag restored; batching covers every index in order, nothing dropped on null, wrong count or throw, HTTP 400 falls back to one call per text, requests never span vector batches so `--max-vectors` is exact; lease bound 485,600 ms < 900 s; storage-api uses only the standard library; no build-graph change.
+
+1. MEDIUM. `LoaderRuleVersion` stays `storage-loader/10` (`LoadModel.scala:68, 248-250, 83-87`) although `embedCalls` now counts requests, `RefusalCode.INTERRUPTED` was added and a stopped run ends PARTIAL; the history bumped for such rule changes before (/7, /9). Condition: bump to `/11` with a history entry, the `BatchMainSpec` pin handled by service-engineer, or a written human acceptance.
+2. MEDIUM-LOW. `embedCalls` counts `embedAll` rounds, not provider HTTP requests (`VectorBatches.scala:~199`, `RunLoader.scala:2054`); before P15-WO-05 wires `Embedder.batching`, a 10,000-vector load would report about 200 while making 10,000. Condition: no real load before P15-WO-05; define or count precisely.
+3. LOW. A second interrupt (`fut.cancel(true)` then `pool.shutdownNow()`, `BatchMain.scala:652, 590`) during the release's DynamoDB put can still leave the lease held (old behaviour). Fix: retry the release once, or drop the redundant interrupt.
+4. LOW. Test gaps: interrupt during the Neptune phase (graph-writer lease); renewal storage error with the lease still held; fail-before output not shown.
+5. LOW. `EmbedLimits` is global though the token limit is model-specific (1M tokens for voyage-4-lite as quoted in P13B-B5; not re-fetched).
+6. INFO. A configuration-caused HTTP 400 marks every text EMBEDDING_INPUT_INVALID (pre-existing); batching makes it 1+n calls.
+7. INFO. Pre-existing lease-bound gaps (per-call retry delay, rag's own retries).

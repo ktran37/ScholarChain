@@ -33,7 +33,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 PLUGINS="${ROOT}/infra/terraform/envs/course/.terraform/providers"
-TESTED_DIRS=(envs/course modules/runtime modules/embedding-worker modules/batch-runner modules/identity modules/observability)
+TESTED_DIRS=(envs/course modules/runtime modules/dynamodb modules/embedding-worker modules/batch-runner modules/identity modules/observability modules/workflow)
 
 LOG_DIR="" BASE_REV="" BASE_TAR="" SPLIT=0
 ONLY=()

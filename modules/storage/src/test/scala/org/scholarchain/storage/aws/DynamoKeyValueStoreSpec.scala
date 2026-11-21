@@ -87,6 +87,112 @@ class DynamoKeyValueStoreSpec extends FunSuite {
     }
   }
 
+  // ---- P15-WO-13: IfAbsentEqualOrLonger ------------------------------------------------------
+
+  private val longer = PutCondition.IfAbsentEqualOrLonger("contentHash", "expiresAt")
+  private val expiringItem =
+    Item(item.attributes.updated("expiresAt", AttributeValue.N("1800000000.0")))
+  private def storedJson(hash: String, exp: String) =
+    itemJson
+      .replace("\"h1\"", s"\"$hash\"")
+      .stripSuffix("}") + s""","expiresAt":{"N":"$exp"}}"""
+
+  test(
+    "PutItem IfAbsentEqualOrLonger: one conditional PutItem, the exact expression, names and values, ALL_OLD both ways"
+  ) {
+    withStub(_ => ok("{}")) { (server, s) =>
+      assertEquals(s.put(table, expiringItem, longer), Right(ItemPutOutcome.Created))
+      assertEquals(server.requests.size, 1, "one call")
+      val r = server.requests.head
+      assertEquals(r.target, Some("DynamoDB_20120810.PutItem"))
+      val b = r.json
+      assertEquals(b("TableName").str, table)
+      assertEquals(
+        b("ConditionExpression").str,
+        "attribute_not_exists(#pk) OR (#exp < :exp AND NOT (#h = :h))"
+      )
+      assertEquals(
+        b("ExpressionAttributeNames"),
+        ujson.read("""{"#pk":"runId","#exp":"expiresAt","#h":"contentHash"}""")
+      )
+      // :exp in the form DynamoDB stores ("1800000000.0" is "1800000000"); :h the new item's hash
+      assertEquals(
+        b("ExpressionAttributeValues"),
+        ujson.read("""{":exp":{"N":"1800000000"},":h":{"S":"h1"}}""")
+      )
+      assertEquals(b("ReturnValues").str, "ALL_OLD")
+      assertEquals(b("ReturnValuesOnConditionCheckFailure").str, "ALL_OLD")
+      assertEquals(b("Item")("expiresAt")("N").str, "1800000000")
+    }
+  }
+
+  test(
+    "PutItem IfAbsentEqualOrLonger: no Attributes is Created, ALL_OLD Attributes is Replaced"
+  ) {
+    var answer = "{}"
+    withStub(_ => ok(answer)) { (_, s) =>
+      assertEquals(s.put(table, expiringItem, longer), Right(ItemPutOutcome.Created))
+      answer = """{"Attributes":{}}"""
+      assertEquals(s.put(table, expiringItem, longer), Right(ItemPutOutcome.Created))
+      answer = s"""{"Attributes":${storedJson("h0", "1700000000")}}"""
+      assertEquals(s.put(table, expiringItem, longer), Right(ItemPutOutcome.Replaced))
+    }
+  }
+
+  test(
+    "PutItem IfAbsentEqualOrLonger refused: an equal hash is Unchanged, another ConditionFailed; no Item: strongly consistent GetItem"
+  ) {
+    var refusal = s""","Item":${storedJson("h1", "1700000000")}"""
+    var getAnswer = "{}"
+    withStub { r =>
+      if (r.target.contains("DynamoDB_20120810.GetItem")) ok(getAnswer)
+      else
+        StubResponse.json(
+          400,
+          s"""{"__type":"com.amazonaws.dynamodb.v20120810#ConditionalCheckFailedException","message":"refused"$refusal}"""
+        )
+    } { (server, s) =>
+      assertEquals(s.put(table, expiringItem, longer), Right(ItemPutOutcome.Unchanged))
+      refusal = s""","Item":${storedJson("h2", "1900000000")}"""
+      assert(
+        s.put(table, expiringItem, longer)
+          .left
+          .exists(_.isInstanceOf[StorageError.ConditionFailed])
+      )
+      assertEquals(server.requests.size, 2, "no read-back when the refusal carries the item")
+      server.clear()
+      refusal = ""
+      getAnswer = s"""{"Item":${storedJson("h1", "1700000000")}}"""
+      assertEquals(s.put(table, expiringItem, longer), Right(ItemPutOutcome.Unchanged))
+      assertEquals(
+        server.requests.map(_.target),
+        Vector(Some("DynamoDB_20120810.PutItem"), Some("DynamoDB_20120810.GetItem"))
+      )
+      assertEquals(server.requests(1).json("ConsistentRead").bool, true)
+      getAnswer = "{}"
+      assert(
+        s.put(table, expiringItem, longer).left.exists(_.isInstanceOf[StorageError.Transient]),
+        "refused for an item that is not there"
+      )
+    }
+  }
+
+  test(
+    "PutItem IfAbsentEqualOrLonger: a new item without a number expiry or without the hash is Invalid, no request sent"
+  ) {
+    withStub(_ => ok("{}")) { (server, s) =>
+      Vector(
+        item,
+        Item(item.attributes.updated("expiresAt", AttributeValue.S("1800000000"))),
+        Item(item.attributes.updated("expiresAt", AttributeValue.N("tomorrow"))),
+        Item(expiringItem.attributes - "contentHash")
+      ).foreach { i =>
+        assert(s.put(table, i, longer).left.exists(_.isInstanceOf[StorageError.Invalid]), i)
+      }
+      assertEquals(server.requests.size, 0, "refused before any request")
+    }
+  }
+
   test(
     "PutItem IfVersion: #v = :expected with the expected number; the new version must be expected + 1"
   ) {

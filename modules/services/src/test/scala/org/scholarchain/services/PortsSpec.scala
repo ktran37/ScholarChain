@@ -85,6 +85,103 @@ class PortsSpec extends FunSuite {
     )
   }
 
+  test(
+    "P15-WO-14: MemoryKeyValueStore IfAbsentEqualOrLonger: Created, Unchanged, Replaced (an expired item still held too), else ConditionFailed; Invalid before any write"
+  ) {
+    var now = Instant.parse("2026-11-20T12:00:00Z")
+    // no TTL sweep after the first one: an expired item stays held, as DynamoDB deletes lazily
+    val kv = new MemoryKeyValueStore(names, () => now, sweepIntervalMs = Long.MaxValue)
+    val t = names.of(Tables.EvidenceLookup).toOption.get
+    val pk = Tables.EvidenceLookup.partitionKey.name
+    val (h, x) = (EvidenceLookupRecord.BundleId, Tables.ExpiresAt)
+    val cond = PutCondition.IfAbsentEqualOrLonger(h, x)
+    assertEquals(EvidenceLookupRecord.writeCondition, cond)
+    def item(key: String, bundle: Option[String], exp: Option[AttributeValue]) = Item(
+      Map(pk -> AttributeValue.S(key)) ++ bundle.map(h -> AttributeValue.S(_)) ++ exp.map(x -> _)
+    )
+    def n(v: Long) = Some(AttributeValue.num(v))
+    def stored(key: String) =
+      kv.get(t, ItemKey(pk -> AttributeValue.S(key), None)).toOption.flatten
+    def refused(r: Either[StorageError, ItemPutOutcome]) =
+      r.left.exists(_.isInstanceOf[StorageError.ConditionFailed])
+    def invalid(r: Either[StorageError, ItemPutOutcome]) =
+      r.left.exists(_.isInstanceOf[StorageError.Invalid])
+    val e0 = now.getEpochSecond + 100
+    // the new item must carry the hash and a number expiry: Invalid, nothing written, even absent
+    assert(invalid(kv.put(t, item("k1", None, n(e0)), cond)))
+    assert(invalid(kv.put(t, item("k1", Some("eb-1"), None), cond)))
+    assert(invalid(kv.put(t, item("k1", Some("eb-1"), Some(AttributeValue.S("soon"))), cond)))
+    assertEquals(kv.totalItems, 0)
+    // absent: Created
+    assertEquals(kv.put(t, item("k1", Some("eb-1"), n(e0)), cond), Right(ItemPutOutcome.Created))
+    // the same hash: Unchanged, nothing written, the stored (earlier) expiry kept
+    assertEquals(
+      kv.put(t, item("k1", Some("eb-1"), n(e0 + 50)), cond),
+      Right(ItemPutOutcome.Unchanged)
+    )
+    assertEquals(stored("k1").flatMap(_.long(x)), Some(e0))
+    // another hash with an equal (also in another number form) or earlier expiry: refused, kept
+    assert(refused(kv.put(t, item("k1", Some("eb-2"), n(e0)), cond)))
+    assert(
+      refused(kv.put(t, item("k1", Some("eb-2"), Some(AttributeValue.N(s"$e0.0"))), cond))
+    )
+    assert(refused(kv.put(t, item("k1", Some("eb-2"), n(e0 - 1)), cond)))
+    assertEquals(stored("k1").flatMap(_.string(h)), Some("eb-1"))
+    // another hash with a strictly later expiry: Replaced; one item, its bytes accounted once
+    val longer = item("k1", Some("eb-2"), n(e0 + 50))
+    assertEquals(kv.put(t, longer, cond), Right(ItemPutOutcome.Replaced))
+    assertEquals(stored("k1"), Some(longer))
+    assertEquals(kv.totalItems, 1)
+    assertEquals(kv.totalBytes, longer.sizeBytes + MemoryKeyValueStore.ItemOverheadBytes)
+    // past its TTL but still held (not yet swept): still returned, and replaced by a later one
+    now = Instant.ofEpochSecond(e0 + 60)
+    kv.maintain()
+    assertEquals(stored("k1").flatMap(_.long(x)), Some(e0 + 50), "the expired item is still held")
+    assertEquals(
+      kv.put(t, item("k1", Some("eb-3"), n(e0 + 500)), cond),
+      Right(ItemPutOutcome.Replaced)
+    )
+    assertEquals(stored("k1").flatMap(_.string(h)), Some("eb-3"))
+    // a stored item whose expiry is missing or not a number is never replaced
+    assert(kv.put(t, item("k2", Some("eb-1"), None), PutCondition.IfAbsent).isRight)
+    assert(
+      kv.put(t, item("k3", Some("eb-1"), Some(AttributeValue.S("x"))), PutCondition.IfAbsent)
+        .isRight
+    )
+    assert(refused(kv.put(t, item("k2", Some("eb-2"), n(e0 + 900)), cond)))
+    assert(refused(kv.put(t, item("k3", Some("eb-2"), n(e0 + 900)), cond)))
+    assertEquals(
+      Vector("k2", "k3").map(stored(_).flatMap(_.string(h))),
+      Vector.fill(2)(Some("eb-1"))
+    )
+    // capacity: a replacement is charged its byte growth; refused when it does not fit
+    val small = item("k1", Some("eb-1"), n(e0))
+    val bigger = Item(longer.attributes + ("pad" -> AttributeValue.S("x" * 100)))
+    val cap = small.sizeBytes + MemoryKeyValueStore.ItemOverheadBytes
+    val t0 = Instant.ofEpochSecond(e0 - 100)
+    val full = new MemoryKeyValueStore(names, () => t0, maxBytes = cap)
+    assertEquals(full.put(t, small, cond), Right(ItemPutOutcome.Created))
+    assertEquals(
+      full.put(t, bigger, cond),
+      Left(StorageError.LimitExceeded(MemoryKeyValueStore.CapacityLimit, t))
+    )
+    assertEquals(
+      full.get(t, ItemKey(pk -> AttributeValue.S("k1"), None)).map(_.flatMap(_.string(h))),
+      Right(Some("eb-1"))
+    )
+    assertEquals(full.put(t, longer, cond), Right(ItemPutOutcome.Replaced), "same size: fits")
+    assertEquals((full.totalItems, full.totalBytes), (1, cap))
+    // the capacity sweep (not the periodic one) removes the expired stored item itself: the put is
+    // then a create, charged in full, and the accounting stays exact
+    var at = t0
+    val swept =
+      new MemoryKeyValueStore(names, () => at, maxBytes = cap, sweepIntervalMs = Long.MaxValue)
+    assertEquals(swept.put(t, small, cond), Right(ItemPutOutcome.Created))
+    at = Instant.ofEpochSecond(e0 + 1)
+    assert(swept.put(t, bigger, cond).left.exists(_.isInstanceOf[StorageError.LimitExceeded]))
+    assertEquals((swept.totalItems, swept.totalBytes), (0, 0L))
+  }
+
   test("MemoryKeyValueStore query: one partition, sort-key prefix, order, limit and next page") {
     val kv = new MemoryKeyValueStore(names)
     val t = names.of(Tables.QuerySession).toOption.get

@@ -585,9 +585,17 @@ object BatchMain {
     }
   }
 
-  /** Stops the family thread: interrupts it, then waits at most `waitMs`; true when it stopped. */
-  private def stopFamily(pool: java.util.concurrent.ExecutorService, waitMs: Long): Boolean = {
-    pool.shutdownNow()
+  /** Waits at most `waitMs` for the family thread to stop; true when it stopped. The caller has
+    * already interrupted it once (`fut.cancel(true)`); this sends no second interrupt (`shutdown`,
+    * not `shutdownNow`; review P15-WO-04 finding 3), so a run that is releasing its leases after
+    * the first interrupt gets the whole window. A thread still running after the window is
+    * interrupted again by the caller's `finally` (`shutdownNow`), after the window.
+    */
+  private[services] def stopFamily(
+      pool: java.util.concurrent.ExecutorService,
+      waitMs: Long
+  ): Boolean = {
+    pool.shutdown()
     try pool.awaitTermination(math.max(0L, waitMs), TimeUnit.MILLISECONDS)
     catch {
       case _: InterruptedException =>
@@ -693,8 +701,15 @@ object BatchArgs {
   *
   * Arguments: `--snapshot <snapshot>` and `--run-id <spark run ID>` (required: the run folder
   * `graph/spark/<snapshot>/<run>/`, `S3Layout.sparkRun`), `--max-vectors <1..100000>` (default
-  * 10000: summaries embedded in this pass; the rest are left for the next pass) and
-  * `--max-seconds <1..86400>` (default 3600). Exit: COMPLETED 0, PARTIAL 5, REFUSED 6.
+  * 10000: the PER-PASS budget `LoadSettings.maxVectorsPerLoad`, the summaries embedded in this
+  * pass; the rest are DEFERRED to the next pass and the run is PARTIAL; not a total),
+  * `--vector-cap <1..100000>` (optional, no default; P15-WO-18, wiring of P15-WO-15: the run's
+  * opt-in TOTAL vector cap `LoadSettings.vectorCap`, rule `vector-cap-v1` of `storage-loader/12`:
+  * the first n vector candidates in manifest order are loaded and every other summary is withheld,
+  * so the vector entry can COMPLETE; every pass of a run must give the same cap; without the flag
+  * the load is unchanged) and `--max-seconds <1..86400>` (default 3600). The `batch_run` counters
+  * carry `vectorsWithheldByCap` always (0 without a cap) and `vectorCap` (the pass's cap) only when
+  * the flag is given; "no cap" is never reported as 0. Exit: COMPLETED 0, PARTIAL 5, REFUSED 6.
   */
 object LoaderFamily extends BatchFamily {
   val name = "loader"
@@ -708,9 +723,57 @@ object LoaderFamily extends BatchFamily {
       range = Some((1L, 100000L)),
       default = Some("10000")
     ),
+    ArgSpec("--vector-cap", required = false, range = Some((1L, 100000L))),
     BatchArgs.MaxSeconds
   )
   def needsModels: Boolean = true
+
+  /** The load settings of one pass (P15-WO-18): the configuration's, with the per-pass budget from
+    * `--max-vectors` and the run's total cap from `--vector-cap` (`None` when the flag is absent),
+    * checked by `LoadSettings.check`.
+    */
+  def settingsOf(
+      config: ScholarChainConfig,
+      args: Map[String, String],
+      loaderId: String
+  ): Either[String, LoadSettings] =
+    for {
+      s0 <- LoadSettings.fromConfig(config, loaderId, () => Instant.now()).left.map(_.toString)
+      settings = s0.copy(
+        maxVectorsPerLoad = args("--max-vectors").toInt,
+        vectorCap = args.get("--vector-cap").map(_.toInt)
+      )
+      _ <- LoadSettings.check(settings).left.map(_.toString)
+    } yield settings
+
+  /** The `batch_run` counters of a load report (P15-WO-18 adds the cap counters):
+    * `vectorsWithheldByCap` always (`LoadReport.vectorsWithheldByCap`, 0 without a cap) and
+    * `vectorCap` only when the pass has a cap (`cap`, the pass's `LoadSettings.vectorCap`; absent,
+    * never 0, without one).
+    */
+  def countersOf(report: LoadReport, cap: Option[Int]): Vector[(String, Double)] = {
+    val byStatus = report.entries.groupBy(_.status.toString).map((k, v) => k -> v.size)
+    Vector(
+      "entries" -> report.entries.size.toDouble,
+      "neptuneLoads" -> report.neptuneLoadIds.size.toDouble,
+      "rejectionObjects" -> report.rejectionObjects.size.toDouble,
+      "attempt" -> report.attempt.toDouble,
+      "vectorsWithheldByCap" -> report.vectorsWithheldByCap.toDouble
+    ) ++ cap.map(n => "vectorCap" -> n.toDouble).toVector ++
+      byStatus.toVector.sorted.map((k, n) => s"entries$k" -> n.toDouble)
+  }
+
+  /** The loader's inputs (P15-WO-05, wiring of P15-WO-04): the document embedder with its
+    * `embedAll` sent through rag's `BatchEmbedder.embedBatch` (`Embedder.batching`; Voyage
+    * `VoyageEmbedder.embedBatch` under `models.embeddingProvider = voyage`), so the loader embeds
+    * the summaries in bounded requests of many texts instead of one request per text; the summaries
+    * are rendered by rag's `TemplateRenderer`.
+    */
+  def loadInputs(ports: BatchPorts): LoadInputs =
+    LoadInputs(
+      embedder = ports.documentEmbedder.map(e => Embedder.batching(e, e.embedBatch)),
+      renderer = Some(TemplateRenderer)
+    )
 
   def configProblems(config: ScholarChainConfig): Vector[String] =
     Option.when(config.dynamoDb.isEmpty)("the loader needs the dynamoDb section").toVector ++
@@ -750,9 +813,7 @@ object LoaderFamily extends BatchFamily {
     val runId = args("--run-id")
     val snapshot = args("--snapshot")
     (for {
-      s0 <- LoadSettings.fromConfig(config, loaderId, () => Instant.now()).left.map(_.toString)
-      settings = s0.copy(maxVectorsPerLoad = args("--max-vectors").toInt)
-      _ <- LoadSettings.check(settings).left.map(_.toString)
+      settings <- settingsOf(config, args, loaderId)
       root <- S3Layout.sparkRun(config.storage, snapshot, runId).left.map(_.message)
     } yield (settings, root)) match {
       case Left(why) =>
@@ -764,14 +825,13 @@ object LoaderFamily extends BatchFamily {
           Sleeper.real
         ).load(
           RunLocation(root, runId, snapshot),
-          LoadInputs(embedder = ports.documentEmbedder, renderer = Some(TemplateRenderer))
+          loadInputs(ports)
         )
         val exit = report.status match {
           case RunStatus.COMPLETED => BatchExit.OK
           case RunStatus.PARTIAL   => BatchExit.INCOMPLETE
           case _                   => BatchExit.REFUSED
         }
-        val byStatus = report.entries.groupBy(_.status.toString).map((k, v) => k -> v.size)
         FamilyResult(
           exit,
           Vector(
@@ -785,12 +845,7 @@ object LoaderFamily extends BatchFamily {
             "runId" -> report.runId,
             "status" -> report.status.toString
           ),
-          Vector(
-            "entries" -> report.entries.size.toDouble,
-            "neptuneLoads" -> report.neptuneLoadIds.size.toDouble,
-            "rejectionObjects" -> report.rejectionObjects.size.toDouble,
-            "attempt" -> report.attempt.toDouble
-          ) ++ byStatus.toVector.sorted.map((k, n) => s"entries$k" -> n.toDouble),
+          countersOf(report, settings.vectorCap),
           report.refusal.map(_.take(300))
         )
     }

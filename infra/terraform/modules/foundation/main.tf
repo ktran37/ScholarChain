@@ -10,6 +10,7 @@ terraform {
 variable "name_prefix" { type = string }
 variable "account_id" { type = string }
 variable "partition" { type = string }
+variable "region" { type = string } # P15-WO-06a: limits the read-only S3 Vectors policy to this Region
 variable "budget_limit_usd" { type = number }
 variable "budget_alert_thresholds_usd" { type = list(number) }
 variable "budget_alert_emails" { type = list(string) }
@@ -179,6 +180,48 @@ resource "aws_iam_role_policy_attachment" "readonly" {
   }
 }
 
+# ------------------------------------------------------------------ read-only role: S3 Vectors metadata
+# Phase 14 follow-up (docs/agent-runs/phase-14/human-gate-deploy-full-8758b71.md): the AWS-managed
+# ReadOnlyAccess policy lacks s3vectors:ListTagsForResource, so a refreshing plan as
+# ScholarChainReadOnly failed once the vector bucket existed. The human added this inline policy by
+# hand (IAM console, 2026-11-19, same name); envs/course imports it. Read-only metadata actions
+# only (no GetVectors, QueryVectors or ListVectors: no vector data). Resource types per
+# https://docs.aws.amazon.com/service-authorization/latest/reference/list_s3vectors.html:
+# ListVectorBuckets has none ("*"); the others act on vector buckets and indexes
+# (arn:...:s3vectors:<region>:<account>:bucket/<name>[/index/<name>]), so they are limited to this
+# account's vector buckets in var.region (P15-WO-06a, review INFO a). The hand-made policy used "*"
+# for all six actions, so the
+# import plans an in-place update that narrows it (an IAM change: human security review).
+# Kept like the role: prevent_destroy, and scripts/cleanup.sh removes it from state before the
+# destroy (KEEP_ADDRESSES), so the teardown leaves it on the kept role.
+resource "aws_iam_role_policy" "readonly_s3vectors" {
+  name = "ScholarChainPlanReadS3Vectors"
+  role = aws_iam_role.readonly.name
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      { Sid = "ListVectorBuckets", Effect = "Allow", Action = ["s3vectors:ListVectorBuckets"], Resource = "*" },
+      {
+        Sid      = "ReadVectorBucketAndIndexMetadata"
+        Effect   = "Allow"
+        Action   = ["s3vectors:GetVectorBucket", "s3vectors:GetVectorBucketPolicy", "s3vectors:GetIndex", "s3vectors:ListIndexes", "s3vectors:ListTagsForResource"]
+        Resource = "arn:${var.partition}:s3vectors:${var.region}:${var.account_id}:bucket/*"
+      },
+    ]
+  })
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+output "readonly_s3vectors_policy" {
+  value = {
+    name   = aws_iam_role_policy.readonly_s3vectors.name
+    role   = aws_iam_role_policy.readonly_s3vectors.role
+    policy = aws_iam_role_policy.readonly_s3vectors.policy
+  }
+}
 output "alerts_topic_arn" { value = aws_sns_topic.alerts.arn }
 output "budget_names" { value = [for b in aws_budgets_budget.monthly : b.name] }
 output "readonly_role_arn" { value = aws_iam_role.readonly.arn }

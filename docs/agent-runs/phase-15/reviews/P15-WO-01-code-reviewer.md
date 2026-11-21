@@ -1,0 +1,26 @@
+# P15-WO-01 code review (condensed excerpt of the code-reviewer report; full text in the session transcript)
+
+VERDICT: APPROVE WITH CONDITIONS (C1-C3; findings 4-8 advisory).
+
+Holds: no algorithm change (only the manifest `variable` block, export entry points, JobSupport helpers); run ID unchanged (`--export-jsonl-root` never enters `RunConfig`; producer versions unchanged, PipelineDriver.scala:161-164); not bumping `hadoop-pipeline/2` is correct (a bump changes every run ID; `variable` is outside determinism checks, :611); check order and create-only writes as before; no probe above the export directory on `s3*`; boundaries intact; layout matches `S3Layout.curatedHadoopTable` and ER `InputTable`; EMR role grants Put/Get/List on `curated/hadoop/*`.
+
+1. MEDIUM (C1). S3 cleanup claim contradicts IAM: the EMR role's DeleteObject covers only committer temporaries, `*_$folder$` and part files (`infra/terraform/modules/workflow/main.tf:185-190`), never `*.jsonl`; the fake allows file deletes. After a failed write the partial objects stay and a same-attempt re-run is refused; recovery is a new `--attempt` (new run ID, new folder) or human cleanup. Fix README:495-499, the contract, and the fake (deny file deletes; assert "PARTIAL OUTPUT REMAINS").
+2. MEDIUM (C2). Memory unbounded: `load` keeps all four streams, `fileBytes` builds whole-file strings, `verifyExportFs` renders all four files; about 670 MB UTF-8 at 50k works (13.4 KB per selected work from the sample), 1.5-2.5 GB peak heap; `OutOfMemoryError` is not NonFatal, so no cleanup and no exit 2. Fix: bound memory (for example validate in one pass, write each stream in a second) or state and measure the heap; infra sets the client heap. Cross-WO: ER caps each input object at `MaxInputBytes` 64 MiB (`EntityResolutionJob.scala:613`, enforced :501, :509); at 50k selected-works (~130 MB) and pair-candidates (~190 MB) would be refused (exit 6).
+3. LOW (C3). Byte identity with the old implementation not proven mechanically by the specs (both paths use the refactored code). Evidence requested: new-code standalone export of the 2026-11-20 run compared with the old-code export.
+4. LOW. Cleanup can delete a file this run did not create (`targets += target` before `writer`, Phase4JsonlExport.scala:539-541 with :507-509); register a target only after `create` returns.
+5. LOW, unverified. EMRFS internal parent probes on the curated bucket are not exercised; check in the first real run.
+6. LOW. Runs completed before this change have no `variable.frameworkCounters`; collectors treat missing as "not recorded". `REDUCE_OUTPUT_RECORDS` = 0 claim is untested.
+7. LOW. Export keyed by (snapshot, runId) only; two output roots with the same `--attempt` collide (refused, safe); state it in the contract.
+8. INFO. `FakeObjectStoreFs` global mutable state; races if a second suite uses it in parallel.
+
+Guard blocks hit by the reviewer (quoted verbatim in the full report): `git -C ... diff --stat` (not on allowlist), a `grep` with `\|` (escaping), `grep -n -e ... Inputs.scala` (not on allowlist). Each was replaced by an allowed form, not reworded around.
+
+## C3 evidence (orchestrator, 2026-11-20)
+
+`cmp` of the old-code export (`target/local-pipeline/20261120T175603Z/phase4-jsonl/`, written 11:56 by the pre-change code) against the new-code standalone re-export of the same run directory (`scratchpad/wo01-reexport/`, written 12:42 by hadoop-engineer): all five files IDENTICAL. sha256: export-manifest.json 544762a6…1012, match-candidates.jsonl aa935df4…e7e4, pair-candidates.jsonl 46deef3f…92a1, selected-works.jsonl 74a6f209…ef5d, works.jsonl 0b00bdd3…8e24, the same in both folders. Caveat: 12:42 may predate the last edits before `sbt check` (13:13); the repair (WO-01a) changes the export path again, so the check is repeated on the repaired code.
+
+## Re-review of P15-WO-01a (2026-11-20)
+
+VERDICT: APPROVE. C1, C2, C3 and findings 4, 7, 8 closed (README and driver message state the IAM behaviour; `FakeObjectStoreFs.deleteAllowed` mirrors `emr_delete`, `workflow/main.tf:185-190`; bounded heap proved by child-JVM tests with an OOM control; byte identity by the orchestrator's `cmp` plus matching sizes and timestamps after the last source edit; cleanup registration after `open`, `Phase4JsonlExport.scala:686-695`; per-instance fake state). `ExternalRowSort`: same total order as the old `sortBy`, chunking-independent, exact UTF-16 round trip, truncation detected, fan-in correct, temp dir removed in `finally`. No algorithm, stream, counter or run-ID input changed.
+
+Advisory: (1) LOW the pass-2 mismatch branch (`:621-625`) is untested; (2) LOW the run-file Adler-32 trailer is not guaranteed to be verified and trailing bytes after the end marker are not rejected (`ExternalRowSort.scala:220-227`); (3) LOW cleanup gaps on SIGKILL, `close` stops at the first failed delete, the heap probe leaves a tmp dir; (4) LOW stale scaladoc (`Phase4JsonlExport.scala:31-34, 45-46`) still says partial files are removed on an object store; (5) INFO ER 64 MiB cap (with service-engineer, P15-WO-05 item 3); (6) LOW the sort and spill keys can be set on EMR only through a `*-site.xml` (core-site classification), not `-D` (relayed to infra-engineer, P15-WO-06b item 5); (7) INFO EMRFS probes and pre-change runs without `frameworkCounters` stay open by nature.

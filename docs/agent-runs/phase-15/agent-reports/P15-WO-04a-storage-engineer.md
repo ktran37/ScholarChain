@@ -1,0 +1,14 @@
+# P15-WO-04a storage-engineer (condensed excerpt of the final report; full text in the session transcript)
+
+STATUS: DONE. `sbt check` exit 0 (1522 s; 1000/101/83/232/426/349/814 (1 skipped)/326/1317/127, 0 failed; log `scratchpad/sbt-check-04a.log`, 0 `[error]` lines, "Recorded passing gate"; the Stop gate passes, checked by the orchestrator).
+
+- F1: `LoaderRuleVersion` = `storage-loader/11` with a history entry; 8 storage tests re-pinned; services `BatchMainSpec` follows the constant.
+- F2: `embedCalls` = provider requests: `Embedder.embedAllCounted` returns results plus request count (`embedAll` final, derived); default 1 per text; `Embedder.batching` 1 per batch plus 1 per text in the HTTP 400 fallback; contract-breaking answers count 1 per text sent; adapter-internal retries not counted.
+- F3: `RunLoader.releasing` clears the flag, releases, retries once if a second interrupt hit a failed first attempt, restores the flag; run lease released even if the graph-writer release throws; `releaseHeld` recognises its own stored-but-unacknowledged release.
+- F4: tests for an interrupt in the Neptune phase and a renewal storage error with the lease held (both cover existing behaviour, pass before and after).
+- F5: `EmbedLimits.forModel` exact-ID match (voyage-4-lite 1,000 inputs, 1,000,000 UTF-8 bytes; other models one text per request); effective batch size min(`embedBatchSize`, model limit); lease bound 268 calls / 485.6 s for voyage-4-lite.
+- Item 6: `Tables.EvidenceLookup` (hash `lookupKey`, TTL `expiresAt`, disposable, `GetItem(lookupKey)`, `IfAbsentOrEqual(bundleId)`) in `Tables.defined` but not in `Tables.all` or `queryRuntime` (sixteen-table views unchanged); `EvidenceLookupRecord` (`of`, `toItem`, `writeCondition`, `key`, `read`, `jobLinkViolations`; `schemaVersion` `evidence-lookup-v1`) via core's `StableIds.evidenceLookupKey`; `LiveClients.tableSchemas` takes `evidenceLookupByLogicalId`. Terraform definition matches; the P15-WO-11 key golden reproduces.
+- Fail-before: 3 of 14 new lease tests failed on the old code (second interrupt in run-lease and graph-writer release; resend after own stored release).
+- Guard blocks (quoted verbatim in the full report): a Python heredoc whose code text matched the `*.key` rule (edits then made with Edit); an `ls`/`stat` of the test marker with a redirect (dropped).
+- For service-engineer (P15-WO-05a item 4): build `TableNames` from `physicalByLogicalId ++ runtime tables ++ evidenceLookupByLogicalId` (`ServiceComposition.scala:294`, `DeployedComposition.scala:314`); write with `EvidenceLookupRecord.of` / `toItem` / `kv.put(table, item, writeCondition)` (`Created`, `Unchanged`, or `ConditionFailed`: first bundle wins); read with `key` / `kv.get` / `read(stored, principal, evidenceId, now)`; optional `jobLinkViolations`.
+- Docs follow-up: `README.md:883` and `docs/storage.md` still say `storage-loader/10` (documentation-engineer).

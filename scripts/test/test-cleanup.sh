@@ -62,11 +62,19 @@ record() { # record <destroy-count> [data-loss-acknowledged]: writes and commits
 
 # ---------------------------------------------------------------- Terraform-level protection (P12-R1-10)
 FOUNDATION="${REAL_ROOT}/infra/terraform/modules/foundation/main.tf"
-for r in 'aws_iam_role" "readonly' 'aws_iam_role_policy_attachment" "readonly'; do
+for r in 'aws_iam_role" "readonly' 'aws_iam_role_policy_attachment" "readonly' 'aws_iam_role_policy" "readonly_s3vectors'; do
   awk -v r="resource \"${r}\"" 'index($0, r) { inblock = 1 } inblock && /prevent_destroy = true/ { found = 1 } inblock && /^}/ { exit }
     END { exit !found }' "$FOUNDATION" || fail "prevent_destroy missing on ${r}"
 done
-ok "the read-only role and its attachment carry prevent_destroy = true in modules/foundation"
+ok "the read-only role, its attachment and its inline policy readonly_s3vectors carry prevent_destroy = true in modules/foundation"
+# P15-WO-06: every prevent_destroy address of modules/foundation is a KEEP address of cleanup.sh
+# (removed from state before the destroy, so the teardown keeps it in AWS).
+for a in module.foundation.aws_iam_role.readonly module.foundation.aws_iam_role_policy_attachment.readonly \
+  module.foundation.aws_iam_role_policy.readonly_s3vectors; do
+  grep -qxF "  \"${a}\"" scripts/cleanup.sh || fail "${a} is not in cleanup.sh KEEP_ADDRESSES"
+done
+[[ "$(grep -c 'prevent_destroy = true' "$FOUNDATION")" == 3 ]] || fail "modules/foundation has another prevent_destroy resource; add it to KEEP_ADDRESSES"
+ok "P15-WO-06: the three prevent_destroy addresses of modules/foundation are exactly the KEEP_ADDRESSES of cleanup.sh"
 
 # Objects in the reports bucket: three under evidence/ (one key with spaces), one under
 # log-exports/ plus a zero-byte folder marker (a key ending in "/", P13-R1-09), one elsewhere (not
@@ -97,7 +105,7 @@ ok "list mode: preview on a deleted state copy, 5 to destroy, role KEEP, real st
 # the copy (deleted with it), and it is verified before the plan.
 tf_calls | grep -Eq -- '^state rm -no-color -state=[^ ]*/preview\.tfstate -backup=[^ ]*/preview\.tfstate\.backup module\.foundation\.aws_iam_role\.readonly module\.foundation\.aws_iam_role_policy_attachment\.readonly$' ||
   fail "the copy's state rm: $(tf_calls | grep '^state rm' || true)"
-has "$out" "the state copy no longer holds the 2 read-only role address(es); its other 5 address(es) are unchanged"
+has "$out" "the state copy no longer holds the 3 read-only role address(es); its other 5 address(es) are unchanged (removed now: 2)"
 trim_l="$(line_in "$out" "the state copy no longer holds")"
 plan_l="$(line_in "$out" "Plan: 0 to add")"
 if ! { [[ -n "$trim_l" && -n "$plan_l" ]] && ((trim_l < plan_l)); }; then fail "the trim check is not before the preview plan: ${trim_l} ${plan_l}"; fi
@@ -269,7 +277,7 @@ reset_fake_logs
 out="${T}/rerun-list.out"
 run_ok "list mode, role already out of the real state" "$out" bash scripts/cleanup.sh --env course
 has "$out" "DESTROY count: 5"
-has "$out" "the state copy no longer holds the 2 read-only role address(es); its other 5 address(es) are unchanged (removed now: 0)"
+has "$out" "the state copy no longer holds the 3 read-only role address(es); its other 5 address(es) are unchanged (removed now: 0)"
 no_state_rm "list mode rerun"
 no_apply "list mode rerun"
 state_unchanged "list mode rerun"
@@ -277,8 +285,8 @@ reset_fake_logs
 out="${T}/rerun-exec.out"
 run_ok "execute, role already out of the real state (same record, destroy-count 5)" "$out" \
   bash scripts/cleanup.sh --env course --execute --approval-record "$REC"
-has "$out" "the state copy no longer holds the 2 read-only role address(es); its other 5 address(es) are unchanged (removed now: 0)"
-has "$out" "the real state no longer holds the 2 read-only role address(es); its other 5 address(es) are unchanged (removed now: 0)"
+has "$out" "the state copy no longer holds the 3 read-only role address(es); its other 5 address(es) are unchanged (removed now: 0)"
+has "$out" "the real state no longer holds the 3 read-only role address(es); its other 5 address(es) are unchanged (removed now: 0)"
 [[ "$(grep -c -F 'DESTROY count: 5' "$out")" == 2 ]] || fail "expected 'DESTROY count: 5' for the preview and the real plan"
 has "$out" "cleanup complete; ScholarChainReadOnly kept"
 no_state_rm "execute rerun"
@@ -298,7 +306,7 @@ no_plan "no-op state rm on the copy"
 state_unchanged "no-op state rm on the copy"
 reset_fake_logs
 run_refused "list mode, state rm on the copy removes too much" \
-  "the state copy changed beyond the 2 read-only role address(es)" \
+  "the state copy changed beyond the 3 read-only role address(es)" \
   env FAKE_TF_STATE_RM_EXTRA='module.network.aws_vpc.this' bash scripts/cleanup.sh --env course
 has "${T}/refused.out" "< module.network.aws_vpc.this" # expected, not found
 no_plan "over-removing state rm on the copy"
@@ -322,7 +330,7 @@ no_apply "no-op state rm on the real state"
 state_unchanged "no-op state rm on the real state"
 reset_fake_logs
 run_refused "execute, state rm on the real state removes too much" \
-  "the real state changed beyond the 2 read-only role address(es)" \
+  "the real state changed beyond the 3 read-only role address(es)" \
   env FAKE_TF_STATE_RM_EXTRA='module.network.aws_vpc.this' FAKE_TF_STATE_RM_EXTRA_ON=real bash scripts/cleanup.sh --env course --execute --approval-record "$REC_NOOP"
 has "${T}/refused.out" "nothing was destroyed"
 # P14-WO-09a finding 3: this die fires exactly when MORE than the role was lost, and says so.
@@ -374,7 +382,7 @@ apply_line="$(tf_calls | grep -n -E '^apply -input=false -no-color .*/destroy\.t
 ((preview < rm_line && rm_line < real_plan && real_plan < apply_line)) || fail "wrong order: $(tf_calls)"
 ok "execute order: preview (copy) -> count check -> state rm of the role -> real destroy plan -> apply; state empty"
 [[ "$(real_state_rm | wc -l | tr -d ' ')" == 1 ]] || fail "expected exactly one real state rm call (both addresses): $(real_state_rm)"
-has "$out" "the real state no longer holds the 2 read-only role address(es); its other 5 address(es) are unchanged"
+has "$out" "the real state no longer holds the 3 read-only role address(es); its other 5 address(es) are unchanged"
 ok "only the two read-only role addresses are removed from state (one verified state rm); they are never planned for destroy"
 
 RECOVERY_REF='see infra/terraform/README.md, section "Teardown recovery"'
@@ -405,7 +413,7 @@ no_apply "failing after-list of the real state"
 if grep -E 'readonly$' "$STATE" >/dev/null; then fail "the fake state rm did not remove the role: $(cat "$STATE")"; fi
 reset_fake_logs
 run_ok "execute rerun after the failed after-list" "${T}/rerun6.out" bash scripts/cleanup.sh --env course --execute --approval-record "$REC6"
-has "${T}/rerun6.out" "the real state no longer holds the 2 read-only role address(es); its other 5 address(es) are unchanged (removed now: 0)"
+has "${T}/rerun6.out" "the real state no longer holds the 3 read-only role address(es); its other 5 address(es) are unchanged (removed now: 0)"
 [[ -z "$(real_state_rm)" ]] || fail "the rerun made a real state rm: $(real_state_rm)"
 has "${T}/rerun6.out" "cleanup complete; ScholarChainReadOnly kept"
 ok "P14-WO-09a finding 6: a failing after-list dies before any plan (copy) or before the real destroy plan (real state, saying the role may already be out of state); the rerun passes"
@@ -420,7 +428,7 @@ cp "$STATE" "${T}/state.before"
 jq -n --arg r ScholarChainReadOnly '{"module.legacy.aws_iam_role.readonly_copy": {name: $r}}' >"${T}/before-role.json"
 reset_fake_logs
 run_refused "list mode, a ScholarChainReadOnly role under another address" \
-  "the destroy plan deletes or replaces the hand-made ScholarChainReadOnly role or its attachment (1 entries, matched by value); refusing; the real state was not changed" \
+  "the destroy plan deletes or replaces the hand-made ScholarChainReadOnly role, its policy attachment or its inline policy (1 entries, matched by value); refusing; the real state was not changed" \
   env FAKE_TF_DESTROY_BEFORE="${T}/before-role.json" bash scripts/cleanup.sh --env course
 no_apply "role under another address"
 state_unchanged "role under another address"
@@ -431,7 +439,7 @@ jq -n --arg r ScholarChainReadOnly '{"module.foundation.aws_iam_role_policy_atta
 REC_ATT="$(record 6)"
 reset_fake_logs
 run_refused "execute, an attachment to ScholarChainReadOnly in the real plan" \
-  "the destroy plan deletes or replaces the hand-made ScholarChainReadOnly role or its attachment (1 entries, matched by value); refusing; the read-only role addresses are now OUT of the real state" \
+  "the destroy plan deletes or replaces the hand-made ScholarChainReadOnly role, its policy attachment or its inline policy (1 entries, matched by value); refusing; the read-only role addresses are now OUT of the real state" \
   env FAKE_TF_DESTROY_BEFORE="${T}/before-att.json" FAKE_TF_DESTROY_BEFORE_ON=real bash scripts/cleanup.sh --env course --execute --approval-record "$REC_ATT"
 has "${T}/refused.out" "$RECOVERY_REF"
 real_plan_ran || fail "the refusal did not come from the real destroy plan: $(tf_calls)"
@@ -466,6 +474,38 @@ run_ok "list mode with a timestamped backup" "${T}/ts.out" bash scripts/cleanup.
 [[ -z "$(find "${REPO}/target/cleanup" -name '*.backup')" ]] || fail "a backup is left: $(find "${REPO}/target/cleanup" -name '*.backup')"
 state_unchanged "timestamped backup"
 ok "P14-WO-09a item 7: the preview deletes the state copy and every <copy>*.backup (also <copy>.<timestamp>.backup) it wrote"
+
+# ---------------------------------------------------------------- P15-WO-06: the inline policy is kept too
+# A state that holds the read-only role's inline policy (module.foundation.aws_iam_role_policy.
+# readonly_s3vectors, prevent_destroy): list mode removes all three addresses from the copy in one
+# state rm, so the preview plan (which the fake refuses like prevent_destroy while any of them is
+# in the planned state) destroys the other 5 only; the real state is untouched.
+reset_state
+echo 'module.foundation.aws_iam_role_policy.readonly_s3vectors' >>"$STATE"
+cp "$STATE" "${T}/state.before"
+reset_fake_logs
+out="${T}/list-inline.out"
+run_ok "list mode with the inline policy in state" "$out" bash scripts/cleanup.sh --env course
+has "$out" "DESTROY count: 5"
+has "$out" "KEEP	-	module.foundation.aws_iam_role_policy.readonly_s3vectors"
+has "$out" "the state copy no longer holds the 3 read-only role address(es); its other 5 address(es) are unchanged"
+tf_calls | grep -Eq -- '^state rm -no-color -state=[^ ]*/preview\.tfstate -backup=[^ ]*/preview\.tfstate\.backup module\.foundation\.aws_iam_role\.readonly module\.foundation\.aws_iam_role_policy_attachment\.readonly module\.foundation\.aws_iam_role_policy\.readonly_s3vectors$' ||
+  fail "the copy's state rm with the inline policy: $(tf_calls | grep '^state rm' || true)"
+if grep -F 'readonly_s3vectors' "$out" | grep -F 'DESTROY' >/dev/null; then fail "the inline policy is listed for destroy"; fi
+state_unchanged "inline policy, list mode"
+ok "P15-WO-06: list mode keeps the read-only role's inline policy (state rm of all three addresses on the copy; not in the DESTROY list)"
+# An inline policy of ScholarChainReadOnly under another address is refused by value.
+reset_state
+echo 'module.legacy.aws_iam_role_policy.copy' >>"$STATE"
+cp "$STATE" "${T}/state.before"
+jq -n --arg r ScholarChainReadOnly '{"module.legacy.aws_iam_role_policy.copy": {role: $r, name: "ScholarChainPlanReadS3Vectors"}}' >"${T}/before-inline.json"
+reset_fake_logs
+run_refused "list mode, an inline policy of ScholarChainReadOnly under another address" \
+  "the destroy plan deletes or replaces the hand-made ScholarChainReadOnly role, its policy attachment or its inline policy (1 entries, matched by value); refusing; the real state was not changed" \
+  env FAKE_TF_DESTROY_BEFORE="${T}/before-inline.json" bash scripts/cleanup.sh --env course
+no_apply "inline policy under another address"
+state_unchanged "inline policy under another address"
+ok "P15-WO-06: plan_protected_deletes also refuses deleting an inline policy (aws_iam_role_policy) of ScholarChainReadOnly, by value"
 
 # ---------------------------------------------------------------- inputs
 run_refused "no --env" "--env is required" bash scripts/cleanup.sh

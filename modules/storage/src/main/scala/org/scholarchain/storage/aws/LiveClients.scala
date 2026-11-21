@@ -152,10 +152,13 @@ object LiveClients {
     bad ++ stub
   }
 
-  /** The schema of every configured DynamoDB table, by PHYSICAL name. */
+  /** The schema of every configured DynamoDB table, by PHYSICAL name: the sixteen `config-v1`
+    * tables, the query runtime tables that are set, and the shared `EvidenceLookup` table when
+    * `dynamoDb.evidenceLookup` is set (P15-WO-04a item 6).
+    */
   def tableSchemas(config: ScholarChainConfig): Map[String, TableSchema] = {
     val physical = config.dynamoDb
-      .map(d => d.physicalByLogicalId ++ d.queryRuntimeByLogicalId)
+      .map(d => d.physicalByLogicalId ++ d.queryRuntimeByLogicalId ++ d.evidenceLookupByLogicalId)
       .getOrElse(Map.empty)
     Tables.defined.flatMap(t => physical.get(t.id).map(_ -> t)).toMap
   }

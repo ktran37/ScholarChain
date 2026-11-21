@@ -4,7 +4,7 @@
   "jobId": "job-1794744000000d5fd419e24c69715",
   "createdAt": "2026-11-15T12:00:00Z",
   "workflowVersion": "rag-workflow/11",
-  "queryRunId": "run-840b3ea831e298c77e84972888aded7a",
+  "queryRunId": "run-b92bf34fa99f4cd62556239e3063c639",
   "questionHash": "sha256:ce0b4dde401636ce5e4ed8dedf707afc44549f6ca58b7b28d34b9f7b990b673f",
   "plan": {
     "queryId": "qry-1794744000000d5fd419e24c69715",
@@ -47,7 +47,7 @@
       "sourceRecordId": "qry-1794744000000d5fd419e24c69715",
       "inputPath": "query:qry-1794744000000d5fd419e24c69715",
       "ruleVersion": "rag-workflow/11",
-      "runId": "run-840b3ea831e298c77e84972888aded7a",
+      "runId": "run-b92bf34fa99f4cd62556239e3063c639",
       "outputPath": null,
       "counters": {},
       "textHash": null
@@ -318,6 +318,6 @@
       "run-9e35908d2405e70f02d7e11b7fb56137"
     ]
   },
-  "answerHash": "sha256:f5f63d6b2745a7f24eb7705a7c9d04d8a084aab96b078927c1c3f8c40a136a46",
+  "answerHash": "sha256:848283f3b2485251ccbd0ce6fa0408d0acac445259f8467c55368d907c8c7c1c",
   "hiddenReasoning": "not recorded and not returned"
 }

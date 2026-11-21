@@ -47,6 +47,15 @@ class BatchMainSpec extends FunSuite {
     )
   }
 
+  /** P15-WO-05 item 4 (b): the loader's rule version is storage's exported `LoaderRuleVersion`
+    * (bumped by storage-engineer, P15-WO-04a), in the form `storage-loader/<n>`; no literal is
+    * pinned here.
+    */
+  private def loaderRule(reported: String): Unit = {
+    assertEquals(reported, org.scholarchain.storage.load.LoaderRuleVersion)
+    assert("^storage-loader/[1-9][0-9]*$".r.matches(reported), reported)
+  }
+
   private def at(tree: ujson.Value, path: Vector[String]): Option[ujson.Value] =
     path.foldLeft(Option(tree))((n, k) => n.flatMap(_.objOpt).flatMap(_.get(k)))
 
@@ -297,9 +306,148 @@ class BatchMainSpec extends FunSuite {
     val (exit, s, _) =
       run(Seq("loader", "--snapshot", "2026-11-01", "--run-id", Run, "--max-vectors", "50"), w)
     assertEquals(exit, BatchExit.REFUSED, s.toString)
-    assertEquals(s("provenance")("ruleVersion").str, "storage-loader/10")
+    loaderRule(s("provenance")("ruleVersion").str)
     assert(s("provenance")("inputPath").str.contains(Run), s.toString)
     assertEquals(s("provenance")("status").str, "REFUSED")
+  }
+
+  private val LoaderBase = Seq("loader", "--snapshot", "2026-11-01", "--run-id", Run)
+
+  test(
+    "P15-WO-18 (a, b): --vector-cap passes through; batch_run carries vectorsWithheldByCap and vectorCap"
+  ) {
+    for (cap <- Vector(1, 1000, 8600, 100000)) {
+      val w = new World
+      val (exit, s, _) =
+        run(LoaderBase ++ Seq("--max-vectors", "50", "--vector-cap", cap.toString), w)
+      // the run's manifest is missing: the loader ran (ports built) and refused, as without a cap
+      assertEquals(exit, BatchExit.REFUSED, s.toString)
+      assert(w.built.get, "the loader ran")
+      val counters = s("counters").obj
+      assertEquals(counters.get("vectorCap").map(_.num), Some(cap.toDouble), s.toString)
+      assertEquals(counters.get("vectorsWithheldByCap").map(_.num), Some(0.0), s.toString)
+      loaderRule(s("provenance")("ruleVersion").str)
+    }
+    // the cap is a total, the --max-vectors budget a per-pass one: neither bounds the other
+    // (50 is the least budget, LoadSettings.vectorBatchSize)
+    val (exit, s, _) = run(LoaderBase ++ Seq("--vector-cap", "100000", "--max-vectors", "50"))
+    assertEquals(exit, BatchExit.REFUSED, s.toString)
+    assertEquals(s("counters")("vectorCap").num, 100000.0)
+  }
+
+  test("P15-WO-18 (a): --vector-cap outside 1..100000, not an integer, or repeated is refused") {
+    val bad = Vector(
+      Seq("--vector-cap", "0"),
+      Seq("--vector-cap", "-1"),
+      Seq("--vector-cap", "100001"),
+      Seq("--vector-cap", "1e3"),
+      Seq("--vector-cap", "x"),
+      Seq("--vector-cap", ""),
+      Seq("--vector-cap", "99999999999999999999"),
+      Seq("--vector-cap"),
+      Seq("--vector-cap", "5", "--vector-cap", "5")
+    )
+    bad.foreach { extra =>
+      val w = new World
+      val (exit, s, log) = run(LoaderBase ++ extra, w)
+      assertEquals(exit, BatchExit.USAGE, extra.toString)
+      assertEquals(s("outcome").str, "USAGE")
+      assert(!w.built.get, s"nothing is built: $extra")
+      assert(!s.obj.contains("counters") || !s("counters").obj.contains("vectorCap"), s.toString)
+      assert(!log.all.mkString.contains("99999999999999999999"), "a value is never echoed")
+    }
+    assert(
+      run(LoaderBase ++ Seq("--vector-cap", "0"))._2("detail").str.contains("1..100000"),
+      "the refusal names the range"
+    )
+  }
+
+  test(
+    "P15-WO-18 (b): without --vector-cap the loader is unchanged; vectorCap is absent, never 0"
+  ) {
+    val w = new World
+    val (exit, s, _) = run(LoaderBase ++ Seq("--max-vectors", "50"), w)
+    assertEquals(exit, BatchExit.REFUSED, s.toString)
+    val counters = s("counters").obj
+    assert(!counters.contains("vectorCap"), s.toString)
+    assertEquals(counters.get("vectorsWithheldByCap").map(_.num), Some(0.0), s.toString)
+    loaderRule(s("provenance")("ruleVersion").str)
+    assertEquals(s("provenance")("status").str, "REFUSED")
+  }
+
+  test("P15-WO-18 (a): the parsed --vector-cap is LoadSettings.vectorCap; no flag is None") {
+    def settings(extra: String*) =
+      BatchMain
+        .parse(LoaderFamily.args, (LoaderBase.tail ++ extra).toVector)
+        .flatMap(a => LoaderFamily.settingsOf(config, a, "batch-loader-test"))
+        .fold(why => fail(why), identity)
+    val capped = settings("--max-vectors", "2000", "--vector-cap", "1000")
+    assertEquals(capped.vectorCap, Some(1000))
+    assertEquals(capped.maxVectorsPerLoad, 2000)
+    val plain = settings()
+    assertEquals(plain.vectorCap, None)
+    assertEquals(plain.maxVectorsPerLoad, 10000, "the --max-vectors default is unchanged")
+    // no default for --vector-cap: the parsed arguments carry no key without the flag
+    assert(
+      !BatchMain
+        .parse(LoaderFamily.args, LoaderBase.tail.toVector)
+        .toOption
+        .get
+        .contains(
+          "--vector-cap"
+        )
+    )
+    assertEquals(
+      LoaderFamily.args.find(_.name == "--vector-cap").map(a => (a.required, a.range, a.default)),
+      Some((false, Some((1L, 100000L)), None))
+    )
+  }
+
+  test("P15-WO-18 (b): countersOf reads the cap counters of the load report") {
+    import org.scholarchain.storage.load as sl
+    def entry(name: String, cap: Option[sl.VectorCapCounters]) =
+      sl.EntryReport("s3vectors", name, "jsonl", "v1", sl.EntryStatus.LOADED, vectorCap = cap)
+    def report(entries: Vector[sl.EntryReport]) =
+      sl.LoadReport(
+        Run,
+        sl.RunStatus.COMPLETED,
+        "dblp",
+        "dblp-2026-11",
+        "s3://in",
+        "a",
+        "b",
+        sl.LoaderRuleVersion,
+        1L,
+        entries,
+        Vector.empty,
+        Vector.empty,
+        None
+      )
+    val capCounters = sl.VectorCapCounters(10, "vector-cap-v1", 17L, 10L, 7L, 9L, Some("s3://w"))
+    val capped = LoaderFamily
+      .countersOf(
+        report(Vector(entry("graph", None), entry("profiles", Some(capCounters)))),
+        Some(10)
+      )
+      .toMap
+    assertEquals(capped.get("vectorsWithheldByCap"), Some(7.0))
+    assertEquals(capped.get("vectorCap"), Some(10.0))
+    assertEquals(capped.get("entries"), Some(2.0))
+    assertEquals(capped.get("entriesLOADED"), Some(2.0))
+    val plain = LoaderFamily.countersOf(report(Vector(entry("graph", None))), None).toMap
+    assertEquals(plain.get("vectorsWithheldByCap"), Some(0.0))
+    assertEquals(plain.get("vectorCap"), None, "no cap is absent, never 0")
+    assertEquals(
+      plain.keySet,
+      Set(
+        "entries",
+        "neptuneLoads",
+        "rejectionObjects",
+        "attempt",
+        "vectorsWithheldByCap",
+        "entriesLOADED"
+      )
+    )
   }
 
   test("dependency (exit 4): ports that cannot be built") {
@@ -567,7 +715,7 @@ class BatchMainSpec extends FunSuite {
     assertEquals(s1("provenance")("snapshot").str, "2026-11-01")
     assertEquals(s1("provenance")("runId").str, Run)
     assertEquals(s1("provenance")("inputPath").str, BatchMain.Unresolved)
-    assertEquals(s1("provenance")("ruleVersion").str, "storage-loader/10")
+    loaderRule(s1("provenance")("ruleVersion").str)
     // the ER firewall refusal
     val (e2, s2, _) =
       run(Seq("entity-resolution", "--snapshot", "2026-11-01", "--run-id", "er-run-1"))
@@ -636,5 +784,220 @@ class BatchMainSpec extends FunSuite {
     log.line("summary")
     assertEquals(log.all, Vector("a", "summary"))
     assertEquals(gate.droppedLines, 1L)
+  }
+
+  // ---- P15-WO-05 ------------------------------------------------------------------------------
+
+  /** A document embedder that counts its single and batch calls. */
+  private final class CountingEmbedder extends Embedder with BatchEmbedder {
+    val singles = new java.util.concurrent.atomic.AtomicInteger(0)
+    val batches = new java.util.concurrent.atomic.AtomicInteger(0)
+    val modelId: String = local.modelId
+    val dimension: Int = 256
+    def embed(t: String) = { singles.incrementAndGet(); local.embed(t) }
+    def embedBatch(ts: Vector[String]) = {
+      batches.incrementAndGet(); BatchEmbedder.sequential(local).embedBatch(ts)
+    }
+  }
+
+  test(
+    "P15-WO-05 item 2: the loader composition sends embedAll through the batch embedder (one embedBatch per call)"
+  ) {
+    val counting = new CountingEmbedder
+    val w = new World
+    val ports = w.ports()(config, LoaderFamily).toOption.get.copy(documentEmbedder = Some(counting))
+    val in = LoaderFamily.loadInputs(ports)
+    val e = in.embedder.getOrElse(fail("the loader has no embedder"))
+    val texts = Vector("graph retrieval", "author identity", "coauthor network")
+    val out = e.embedAll(texts)
+    assertEquals(counting.batches.get, 1, "one batch request for the three texts")
+    assertEquals(counting.singles.get, 0, "no one-text request")
+    assertEquals(out, texts.map(t => local.embed(t)), "the same vectors, in input order")
+    assertEquals(e.modelId, local.modelId)
+    assertEquals(e.dimension, 256)
+    assertEquals(in.renderer, Some(org.scholarchain.rag.embedding.TemplateRenderer))
+    // no document embedder: none is invented
+    assertEquals(LoaderFamily.loadInputs(ports.copy(documentEmbedder = None)).embedder, None)
+  }
+
+  /** A single-thread pool that records the lifecycle calls made on it. */
+  private final class RecordingPool extends java.util.concurrent.AbstractExecutorService {
+    private val inner = java.util.concurrent.Executors.newSingleThreadExecutor { r =>
+      val t = new Thread(r, "recording-pool"); t.setDaemon(true); t
+    }
+    val calls = new java.util.concurrent.ConcurrentLinkedQueue[String]()
+    def execute(r: Runnable): Unit = inner.execute(r)
+    def shutdown(): Unit = { calls.add("shutdown"); inner.shutdown() }
+    def shutdownNow(): java.util.List[Runnable] = { calls.add("shutdownNow"); inner.shutdownNow() }
+    def isShutdown: Boolean = inner.isShutdown
+    def isTerminated: Boolean = inner.isTerminated
+    def awaitTermination(t: Long, u: java.util.concurrent.TimeUnit): Boolean = {
+      calls.add("awaitTermination"); inner.awaitTermination(t, u)
+    }
+  }
+
+  /** A run that blocks until it is interrupted, then "releases" for `releaseMs`, counting every
+    * interrupt it gets while releasing (the loader's lease release, P15-WO-04).
+    */
+  private final class ReleasingRun(releaseMs: Long) {
+    val started = new java.util.concurrent.CountDownLatch(1)
+    val released = new AtomicBoolean(false)
+    val interruptsWhileReleasing = new java.util.concurrent.atomic.AtomicInteger(0)
+    // System.nanoTime of the start of the release and of the first interrupt during it (0: none)
+    val releaseStartNanos = new java.util.concurrent.atomic.AtomicLong(0L)
+    val firstInterruptNanos = new java.util.concurrent.atomic.AtomicLong(0L)
+    def body(): Unit = {
+      started.countDown()
+      try Thread.sleep(60000)
+      catch { case _: InterruptedException => () }
+      releaseStartNanos.set(System.nanoTime())
+      val end = System.nanoTime() + releaseMs * 1000000L
+      while (System.nanoTime() < end)
+        try Thread.sleep(math.max(1L, (end - System.nanoTime()) / 1000000L))
+        catch {
+          case _: InterruptedException =>
+            firstInterruptNanos.compareAndSet(0L, System.nanoTime())
+            interruptsWhileReleasing.incrementAndGet()
+        }
+      released.set(true)
+    }
+
+    /** Milliseconds from the start of the release to its first interrupt. */
+    def msToSecondInterrupt: Long =
+      (firstInterruptNanos.get - releaseStartNanos.get) / 1000000L
+  }
+
+  test(
+    "P15-WO-05a item 3: a release longer than stopWaitMs gets the whole window; shutdownNow interrupts it only after the window"
+  ) {
+    val pool = new RecordingPool
+    val releasing = new ReleasingRun(releaseMs = 3000)
+    val task: Runnable = () => releasing.body()
+    val fut = pool.submit(task)
+    assert(releasing.started.await(5, java.util.concurrent.TimeUnit.SECONDS), "the run started")
+    fut.cancel(true) // the dispatcher's one interrupt
+    val t0 = System.nanoTime()
+    val stopped = BatchMain.stopFamily(pool, 300)
+    val waitedMs = (System.nanoTime() - t0) / 1000000L
+    assert(!stopped, "the release outlives the window")
+    assert(waitedMs >= 300, s"the whole window was waited: $waitedMs ms")
+    assert(!releasing.released.get, "still releasing")
+    assertEquals(releasing.interruptsWhileReleasing.get, 0, "no interrupt inside the window")
+    assertEquals(pool.calls.toArray.toVector, Vector[AnyRef]("shutdown", "awaitTermination"))
+    // the caller's `finally` (BatchMain.execute): the second interrupt, after the window
+    pool.shutdownNow()
+    assert(waitFor(5000)(releasing.interruptsWhileReleasing.get == 1), "interrupted once more")
+    assert(releasing.msToSecondInterrupt >= 250, s"${releasing.msToSecondInterrupt} ms")
+    assertEquals(
+      pool.calls.toArray.toVector,
+      Vector[AnyRef]("shutdown", "awaitTermination", "shutdownNow")
+    )
+  }
+
+  test(
+    "P15-WO-05a item 3: a --max-seconds timeout whose release outlives stopWaitMs is TIMEOUT with familyThreadStopped 0; the second interrupt comes after the window"
+  ) {
+    val releasing = new ReleasingRun(releaseMs = 3000)
+    val family = new BatchFamily {
+      val name = "loader"
+      val args = Vector(BatchArgs.MaxSeconds)
+      def needsModels = false
+      def configProblems(c: ScholarChainConfig) = Vector.empty
+      def staticProvenance(c: Option[ScholarChainConfig], a: Map[String, String]) =
+        Vector("ruleVersion" -> "test-release/1")
+      def run(
+          c: ScholarChainConfig,
+          a: Map[String, String],
+          p: BatchPorts,
+          l: org.scholarchain.services.app.LogSink,
+          pr: BatchProgress
+      ): FamilyResult = {
+        releasing.body()
+        FamilyResult(BatchExit.INCOMPLETE, Vector.empty, Vector.empty, Some("released"))
+      }
+    }
+    val w = new World
+    val log = new CapturingLog
+    val t0 = System.nanoTime()
+    val exit = BatchMain.run(
+      Vector("loader", "--max-seconds", "1"),
+      env,
+      log,
+      Access.Stub,
+      w.ports(),
+      stopWaitMs = 300,
+      familySet = Vector(family, EmbeddingFamily, erNoFirewall)
+    )
+    val ms = (System.nanoTime() - t0) / 1000000L
+    val s = ujson.read(log.all.last)
+    assertEquals(exit, BatchExit.TIMEOUT, s.toString)
+    assertEquals(s("counters")("familyThreadStopped").num, 0.0, s.toString)
+    assert(s("detail").str.contains("had not stopped after 300 ms"), s.toString)
+    assert(ms < 3000, s"bounded by --max-seconds plus stopWaitMs, not the release: $ms ms")
+    assert(!releasing.released.get, "the summary did not wait for the release")
+    assert(waitFor(5000)(releasing.interruptsWhileReleasing.get == 1), "interrupted once more")
+    assert(releasing.msToSecondInterrupt >= 250, s"${releasing.msToSecondInterrupt} ms")
+    assert(waitFor(5000)(releasing.released.get), "the release still finishes")
+    assertEquals(log.all.last, ujson.write(s), "nothing is logged after the summary")
+  }
+
+  test(
+    "P15-WO-05 item 4 (c): stopFamily sends no second interrupt; the interrupted run gets the whole window"
+  ) {
+    val pool = new RecordingPool
+    val releasing = new ReleasingRun(releaseMs = 300)
+    val task: Runnable = () => releasing.body()
+    val fut = pool.submit(task)
+    assert(releasing.started.await(5, java.util.concurrent.TimeUnit.SECONDS), "the run started")
+    fut.cancel(true) // the dispatcher's one interrupt
+    val stopped = BatchMain.stopFamily(pool, 5000)
+    assert(stopped, "the run stopped inside the window")
+    assert(releasing.released.get, "the release finished")
+    assertEquals(releasing.interruptsWhileReleasing.get, 0, "no interrupt during the release")
+    assertEquals(pool.calls.toArray.toVector, Vector[AnyRef]("shutdown", "awaitTermination"))
+  }
+
+  test(
+    "P15-WO-05 item 4 (c): a --max-seconds timeout interrupts the run once; its release completes in StopWaitMs"
+  ) {
+    val releasing = new ReleasingRun(releaseMs = 400)
+    val family = new BatchFamily {
+      val name = "loader"
+      val args = Vector(BatchArgs.MaxSeconds)
+      def needsModels = false
+      def configProblems(c: ScholarChainConfig) = Vector.empty
+      def staticProvenance(c: Option[ScholarChainConfig], a: Map[String, String]) =
+        Vector("ruleVersion" -> "test-release/1")
+      def run(
+          c: ScholarChainConfig,
+          a: Map[String, String],
+          p: BatchPorts,
+          l: org.scholarchain.services.app.LogSink,
+          pr: BatchProgress
+      ): FamilyResult = {
+        releasing.body()
+        FamilyResult(BatchExit.INCOMPLETE, Vector.empty, Vector.empty, Some("released"))
+      }
+    }
+    val w = new World
+    val log = new CapturingLog
+    val exit = BatchMain.run(
+      Vector("loader", "--max-seconds", "1"),
+      env,
+      log,
+      Access.Stub,
+      w.ports(),
+      stopWaitMs = 5000,
+      familySet = Vector(family, EmbeddingFamily, erNoFirewall)
+    )
+    val s = ujson.read(log.all.last)
+    assertEquals(exit, BatchExit.TIMEOUT, s.toString)
+    assertEquals(s("counters")("familyThreadStopped").num, 1.0, s.toString)
+    assert(releasing.released.get, "the release finished before the summary")
+    assertEquals(
+      releasing.interruptsWhileReleasing.get,
+      0,
+      "no second interrupt during the release"
+    )
   }
 }

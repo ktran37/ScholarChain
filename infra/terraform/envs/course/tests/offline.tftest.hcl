@@ -28,6 +28,10 @@ override_resource {
   target = module.foundation.aws_iam_role_policy_attachment.readonly
   values = {}
 }
+override_resource {
+  target = module.foundation.aws_iam_role_policy.readonly_s3vectors
+  values = {}
+}
 
 variables {
   image_tag = "0123456789abcdef0123456789abcdef01234567"
@@ -67,20 +71,27 @@ run "defaults" {
     error_message = "Item 28: the ALB must be internal behind the CloudFront VPC origin by default."
   }
 
-  # P13B-R2-01 item 3: all 18 DynamoDB names flow through config_table_names, the two query
-  # runtime tables under their P13B-B3 env names.
+  # P13B-R2-01 item 3: all 19 DynamoDB names flow through config_table_names, the two query
+  # runtime tables under their P13B-B3 env names. P15-WO-10: EvidenceLookup (config key
+  # evidenceLookup) the same way as evidenceBundle.
   assert {
     condition = (
       local.config_env["SCHOLARCHAIN_DYNAMO_DB_QUERY_JOB"] == "scholarchain-course-query-job" &&
       local.config_env["SCHOLARCHAIN_DYNAMO_DB_IDEMPOTENCY_KEY"] == "scholarchain-course-idempotency-key" &&
-      length([for k in keys(local.config_env) : k if startswith(k, "SCHOLARCHAIN_DYNAMO_DB_")]) == 18 &&
+      local.config_env["SCHOLARCHAIN_DYNAMO_DB_EVIDENCE_LOOKUP"] == "scholarchain-course-evidence-lookup" &&
+      length([for k in keys(local.config_env) : k if startswith(k, "SCHOLARCHAIN_DYNAMO_DB_")]) == 19 &&
       alltrue([for k in [
         "RUN_LEDGER", "ENTITY_LINK_CACHE", "QUERY_SESSION", "EVIDENCE_BUNDLE", "ARTIFACT_REGISTRY", "RESEARCHER_METRICS",
         "RESEARCHER_RESOLUTION", "RESEARCHER_UNCERTAINTY", "COMPONENT_MEMBERSHIP", "COMMUNITY_MEMBERSHIP", "BRIDGES", "CORENESS",
-        "PATH_EVIDENCE", "EDGE_SUPPORT", "AFFILIATION_EDGES", "WORK_TOPIC_LINKS", "QUERY_JOB", "IDEMPOTENCY_KEY",
+        "PATH_EVIDENCE", "EDGE_SUPPORT", "AFFILIATION_EDGES", "WORK_TOPIC_LINKS", "QUERY_JOB", "IDEMPOTENCY_KEY", "EVIDENCE_LOOKUP",
       ] : startswith(local.config_env["SCHOLARCHAIN_DYNAMO_DB_${k}"], "scholarchain-course-")])
     )
-    error_message = "P13B-R2-01: the 16 required dynamoDb names plus queryJob and idempotencyKey must all be set."
+    error_message = "P13B-R2-01, P15-WO-10: the 16 required dynamoDb names plus queryJob, idempotencyKey and evidenceLookup must all be set."
+  }
+  # P15-WO-10: the API task's environment carries the lookup table name (names are known at plan).
+  assert {
+    condition     = contains(keys(module.runtime.task_environments["services"]), "SCHOLARCHAIN_DYNAMO_DB_EVIDENCE_LOOKUP") && contains(keys(module.runtime.task_environments["services"]), "SCHOLARCHAIN_DYNAMO_DB_EVIDENCE_BUNDLE")
+    error_message = "P15-WO-10: the services task gets SCHOLARCHAIN_DYNAMO_DB_EVIDENCE_LOOKUP, as it gets SCHOLARCHAIN_DYNAMO_DB_EVIDENCE_BUNDLE."
   }
 
   # P13B-R2-01 items 1 and 4: nothing secret-related, no provider switch and no queue URL in the
@@ -308,4 +319,47 @@ run "longer_start_cooldown_needs_a_longer_scale_in_window" {
     embedding_scale_in_minutes       = 9
   }
   expect_failures = [var.embedding_scale_in_minutes]
+}
+
+# P15-WO-06: the course values offer both EMR capacity modes from one stack (fixed 2 nodes,
+# managed 3 nodes; decision C12) and an explicit, recorded Hadoop client heap.
+run "emr_capacity_modes_and_client_heap" {
+  command = plan
+
+  assert {
+    condition = (
+      output.emr_bounds.capacity_modes == tolist(["fixed", "managed"]) &&
+      output.emr_bounds.fixed_max_nodes == 2 && output.emr_bounds.managed_max_nodes == 3 &&
+      output.emr_bounds.max_nodes == 3 && output.emr_bounds.hadoop_client_heap_mb == 3072 &&
+      output.emr_bounds.execution_timeout_seconds <= 3600
+    )
+    error_message = "emr_bounds must offer fixed (2 nodes) and managed (3 nodes), heap 3072 MiB, worst case <= 3600 s."
+  }
+}
+
+run "emr_client_heap_out_of_range_refused" {
+  command = plan
+  variables {
+    emr_hadoop_client_heap_mb = 8192
+  }
+  expect_failures = [var.emr_hadoop_client_heap_mb]
+}
+
+# Phase 14 follow-up: the read-only role's S3 Vectors policy reads metadata only.
+run "readonly_s3vectors_policy_is_metadata_only" {
+  command = plan
+
+  assert {
+    condition = (
+      module.foundation.readonly_s3vectors_policy.name == "ScholarChainPlanReadS3Vectors" &&
+      module.foundation.readonly_s3vectors_policy.role == "ScholarChainReadOnly" &&
+      toset(flatten([for s in jsondecode(module.foundation.readonly_s3vectors_policy.policy).Statement : s.Action])) == toset([
+        "s3vectors:ListVectorBuckets", "s3vectors:GetVectorBucket", "s3vectors:GetVectorBucketPolicy",
+        "s3vectors:GetIndex", "s3vectors:ListIndexes", "s3vectors:ListTagsForResource",
+      ]) &&
+      alltrue([for s in jsondecode(module.foundation.readonly_s3vectors_policy.policy).Statement : s.Effect == "Allow"]) &&
+      [for s in jsondecode(module.foundation.readonly_s3vectors_policy.policy).Statement : s.Resource if s.Sid != "ListVectorBuckets"] == ["arn:aws:s3vectors:us-east-1:111122223333:bucket/*"]
+    )
+    error_message = "ScholarChainPlanReadS3Vectors must grant exactly the six S3 Vectors metadata reads."
+  }
 }

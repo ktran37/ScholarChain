@@ -170,6 +170,46 @@ class StorageApiSpec extends FunSuite {
         s"s3://t-curated/reports/load-rejections/$run/DYNAMODB/edge-support.JSON_LINES.0123456789abcdef.jsonl"
       )
     )
+    // P15-WO-15: the withheld-by-cap list, under the rejection prefix, apart from the rejections
+    assertEquals(
+      S3Layout
+        .loadCapWithheld(
+          storage,
+          run,
+          LoadTarget.S3_VECTORS,
+          "semantic-summaries",
+          OutputFormat.JSON_LINES,
+          "0123456789abcdef"
+        )
+        .map(_.uri),
+      Right(
+        s"s3://t-curated/reports/load-rejections/$run/S3_VECTORS/semantic-summaries.JSON_LINES.withheld-by-cap.0123456789abcdef.jsonl"
+      )
+    )
+    assert(
+      invalid(
+        S3Layout.loadCapWithheld(
+          storage,
+          run,
+          LoadTarget.S3_VECTORS,
+          "semantic-summaries",
+          OutputFormat.JSON_LINES,
+          "not-a-tag"
+        )
+      )
+    )
+    assert(
+      invalid(
+        S3Layout.loadCapWithheld(
+          storage,
+          "not-a-run",
+          LoadTarget.S3_VECTORS,
+          "semantic-summaries",
+          OutputFormat.JSON_LINES,
+          "0123456789abcdef"
+        )
+      )
+    )
     assertEquals(
       S3Layout.loadReport(storage, run, "fedcba9876543210").map(_.uri),
       Right(s"s3://t-curated/reports/load-reports/$run/load-report.fedcba9876543210.json")

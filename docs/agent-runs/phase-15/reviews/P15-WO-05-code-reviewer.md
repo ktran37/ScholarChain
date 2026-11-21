@@ -1,0 +1,11 @@
+# P15-WO-05 code review (condensed excerpt of the code-reviewer report; full text in the session transcript)
+
+VERDICT: APPROVE WITH CONDITIONS (findings 1 and 2). Holds: every data file sized by HEAD before any data GET, the GET re-checks the running total, refusal is exit 6 before `resolve(...)` so no model call (`EntityResolutionJob.scala:233-244`); `resolve`, thresholds, adjudicator, `PromptV1`, the held-out firewall and the call budget are not in the diff; heap figure right (`MaxRAMPercentage=75.0`, 1,556,938,752 bytes); batch-embedder wiring at the load call site; a stuck loader cannot outlive `--max-seconds` by more than `stopWaitMs` (same bound as before), and the single interrupt makes the lease release more likely; the `LoaderRuleVersion` pin is adequate (storage suites still pin the literal); the KNOWN GAP claim is correct (only `EvidenceService.item`, `ReadServices.scala:81-105`, reads the in-process index); REST contract and error model unchanged.
+
+1. MEDIUM. The `HeapPerInputByte` doc says 5.5-6.4 while the report says 5.5-7.2; raw sweep lines are only in the transcript. Condition: save the raw sweep output durably and reconcile. (Orchestrator arithmetic from the reported table: passes give 1536m/241.7 MB = 6.44, 768m/112.7 MB = 6.91, 256m/36.2 MB = 7.17; the per-byte need rises at small heaps, consistent with a fixed overhead.)
+2. LOW-MEDIUM. The limit was calibrated on one fixed mix (1.5 candidates and 4.5 pairs per work, block size 2; `ErHeapProbe.scala:114-153, 203-223, 260-262`) and the probe's FileStore drops puts. Condition: state the assumption in the rule doc or add a candidate-heavy probe point.
+3. LOW. `EvidenceAcrossTasksSpec.scala:97-108` `.fail` passes on any failure; assert the current 404 `EVIDENCE_NOT_FOUND` on instance 2 explicitly.
+4. LOW. ER refusal tests do not assert zero model calls.
+5. LOW. No test of a release longer than `stopWaitMs` (`shutdownNow` only after the window).
+6. INFO. Refusal text changed; `scripts/README.md` still said 64 MiB (infra, P15-WO-09); `docs/entity-resolution.md:1516` still says 64 MiB (documentation-engineer).
+7. INFO. Narrowing: three files just under 64 MiB each (about 201 MB) were accepted before and are refused at 194.6 MB on the 2 GB task; with the 8 GB task (P15-WO-09) the limit is about 770 MB.

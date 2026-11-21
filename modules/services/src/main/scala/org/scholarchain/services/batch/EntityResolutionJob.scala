@@ -32,10 +32,11 @@ import org.scholarchain.storage.api.schema.{DataPrefix, S3Layout}
   * P13B-B6-ER-01) behind the production held-out firewall (professor condition 3; human decision
   * H1: no held-out evaluation in Phase 13b).
   *
-  * Arguments (unchanged since P13B-B6): `--snapshot <snapshot>` and `--run-id <Hadoop run ID>`
-  * (required; the run ID is a `run-<32 hex>` ID), `--max-pairs <1..10000>` (default 100: the
-  * adjudication call budget, capped by the shipped task policies' `llm.maxCalls`),
-  * `--max-seconds <1..86400>` (default 3600; enforced by `BatchMain`).
+  * Arguments: `--snapshot <snapshot>` and `--run-id <Hadoop run ID>` (required; the run ID is a
+  * `run-<32 hex>` ID), `--max-pairs <1..10000>` (default 100: the adjudication call budget, capped
+  * by the shipped task policies' `llm.maxCalls`), `--max-seconds <1..86400>` (default 3600;
+  * enforced by `BatchMain`), and (P15-WO-05) `--max-input-bytes <1..MaxInputBytesCeiling>`
+  * (optional: it can only LOWER the input limit, see [[EntityResolutionJob.inputLimit]]).
   *
   * Steps, in order:
   *   1. `AdjudicationFirewall.load()` (the bundled, sha-pinned artifact) through `refusal`, before
@@ -47,10 +48,14 @@ import org.scholarchain.storage.api.schema.{DataPrefix, S3Layout}
   *      the folder `curated/hadoop/<snapshot>/<run-id>/phase4-jsonl/` of `curatedBucket`
   *      (`S3Layout.curatedHadoopTable`, table `phase4-jsonl`): `export-manifest.json`,
   *      `selected-works.jsonl`, `match-candidates.jsonl` and, when the manifest lists it,
-  *      `pair-candidates.jsonl` (coauthor pairs are validated, not resolved: the CLI default). Each
-  *      object is at most `MaxInputBytes`; the manifest's `inputRunId` must be `--run-id`, its
-  *      `datasetSnapshot` `--snapshot`, and every file read must match the manifest's sha256 and
-  *      line count. Anything else is REFUSED with nothing written.
+  *      `pair-candidates.jsonl` (coauthor pairs are validated, not resolved: the CLI default). The
+  *      files read together (manifest included) are at most the input limit (P15-WO-05,
+  *      [[EntityResolutionJob.inputLimit]]: the JVM's maximum heap divided by the measured
+  *      `HeapPerInputByte`, lowered by `--max-input-bytes`); every data file is sized by HEAD
+  *      before any of them is read, so an export over the limit is refused before its bytes are in
+  *      memory. The manifest's `inputRunId` must be `--run-id`, its `datasetSnapshot` `--snapshot`,
+  *      and every file read must match the manifest's sha256 and line count. Anything else is
+  *      REFUSED with nothing written.
   *   3. `BoundedAdjudicator.firewalled(adapter.config(ResolveEntry.adjudicationConfig(...)),
   *      adapter, cache, firewall)` over the B5 `LanguageModel` (`LanguageModelAdjudicator`, which
   *      keeps the R5-02 prompt and model provenance and refuses a response from another model). The
@@ -87,7 +92,8 @@ import org.scholarchain.storage.api.schema.{DataPrefix, S3Layout}
 class EntityResolutionJob(
     firewall: () => Either[String, AdjudicationFirewall],
     clock: () => Instant = () => Instant.now(),
-    nanos: () => Long = () => System.nanoTime()
+    nanos: () => Long = () => System.nanoTime(),
+    maxHeapBytes: () => Long = () => Runtime.getRuntime.maxMemory
 ) extends BatchFamily {
   import EntityResolutionJob.*
 
@@ -97,7 +103,8 @@ class EntityResolutionJob(
     ArgSpec("--snapshot", required = true, pattern = Some(Token)),
     ArgSpec("--run-id", required = true, pattern = Some(Token)),
     ArgSpec("--max-pairs", required = false, range = Some((1L, 10000L)), default = Some("100")),
-    BatchArgs.MaxSeconds
+    BatchArgs.MaxSeconds,
+    ArgSpec("--max-input-bytes", required = false, range = Some((1L, MaxInputBytesCeiling)))
   )
   def needsModels: Boolean = true
 
@@ -224,7 +231,12 @@ class EntityResolutionJob(
               Some("no language model was built for the entity-resolution job")
             )
           case Some(lm) =>
-            readInput(config, ports.objects, snapshot, inputRun) match {
+            val limit = inputLimit(
+              (try maxHeapBytes()
+              catch { case NonFatal(_) => 0L }),
+              args.get("--max-input-bytes").flatMap(_.toLongOption)
+            )
+            readInput(config, ports.objects, snapshot, inputRun, limit) match {
               case Left((exit, why, counters)) =>
                 FamilyResult(exit, Vector.empty, counters, Some(why))
               case Right(in) =>
@@ -468,63 +480,97 @@ class EntityResolutionJob(
     }
   }
 
+  /** Step 2 (P15-WO-05): the manifest (HEAD, then GET), then a HEAD of every data file the job
+    * reads (refused when one is not listed or missing, or when the sized files together exceed
+    * `limit.bytes`), and only then the reads, in order, each checked against the running total, the
+    * manifest's sha256 and its line count. Each file's bytes are decoded and dropped before the
+    * next file is read, so nothing past the limit is read into memory.
+    */
   private def readInput(
       config: ScholarChainConfig,
       objects: ObjectStore,
       snapshot: String,
-      inputRun: String
+      inputRun: String,
+      limit: InputLimit
   ): Either[(BatchExit, String, Vector[(String, Double)]), Input] = {
+    type Failure = (BatchExit, String, Vector[(String, Double)])
     var inputBytes = 0L
-    def counters = Vector("inputBytesRead" -> inputBytes.toDouble)
-    def refused(why: String) = (BatchExit.REFUSED, s"input refused: $why", counters)
-    def read(
-        folder: ObjectKey,
-        file: String
-    ): Either[(BatchExit, String, Vector[(String, Double)]), Array[Byte]] =
-      ObjectKey
-        .of(folder.bucket, folder.key + file)
-        .left
-        .map(_ => refused(s"$file is not a key"))
-        .flatMap { key =>
-          def storage(e: StorageError) = e match {
-            case _: StorageError.NotFound  => refused(s"$file is missing")
-            case _: StorageError.Transient =>
-              (BatchExit.INCOMPLETE, s"input read failed transiently at $file", counters)
-            case other => refused(s"$file could not be read (${other.getClass.getSimpleName})")
-          }
-          (try objects.head(key)
-          catch {
-            case NonFatal(e) => Left(StorageError.Transient("head", e.getClass.getSimpleName))
-          }) match {
-            case Left(e)                                    => Left(storage(e))
-            case Right(None)                                => Left(refused(s"$file is missing"))
-            case Right(Some(m)) if m.length > MaxInputBytes =>
-              Left(refused(s"$file is larger than $MaxInputBytes bytes"))
-            case Right(Some(_)) =>
-              (try objects.get(key)
-              catch {
-                case NonFatal(e) => Left(StorageError.Transient("get", e.getClass.getSimpleName))
-              }) match {
-                case Left(e)                                    => Left(storage(e))
-                case Right(o) if o.bytes.length > MaxInputBytes =>
-                  Left(refused(s"$file is larger than $MaxInputBytes bytes"))
-                case Right(o) => inputBytes += o.bytes.length; Right(o.bytes)
-              }
-          }
-        }
+    var sized = 0L
+    def counters =
+      Vector("inputBytesRead" -> inputBytes.toDouble, "inputBytesSized" -> sized.toDouble) ++
+        limit.counters
+    def refused(why: String): Failure = (BatchExit.REFUSED, s"input refused: $why", counters)
+    def over(file: String): Failure =
+      refused(
+        s"the export files read come to more than the input limit of ${limit.bytes} bytes " +
+          s"(reached at $file; ${limit.rule})"
+      )
+    def storage(file: String)(e: StorageError): Failure = e match {
+      case _: StorageError.NotFound  => refused(s"$file is missing")
+      case _: StorageError.Transient =>
+        (BatchExit.INCOMPLETE, s"input read failed transiently at $file", counters)
+      case other => refused(s"$file could not be read (${other.getClass.getSimpleName})")
+    }
+    def keyOf(folder: ObjectKey, file: String): Either[Failure, ObjectKey] =
+      ObjectKey.of(folder.bucket, folder.key + file).left.map(_ => refused(s"$file is not a key"))
+    // HEAD: the object's length joins the sized total; over the limit is refused here, before any
+    // data file is read
+    def size(key: ObjectKey, file: String): Either[Failure, Unit] =
+      (try objects.head(key)
+      catch {
+        case NonFatal(e) => Left(StorageError.Transient("head", e.getClass.getSimpleName))
+      }) match {
+        case Left(e)        => Left(storage(file)(e))
+        case Right(None)    => Left(refused(s"$file is missing"))
+        case Right(Some(m)) =>
+          sized += math.max(0L, m.length)
+          Either.cond(sized <= limit.bytes, (), over(file))
+      }
+    // GET: a body that takes the read total over the limit is refused (the object may have grown
+    // after its HEAD)
+    def get(key: ObjectKey, file: String): Either[Failure, Array[Byte]] =
+      (try objects.get(key)
+      catch {
+        case NonFatal(e) => Left(StorageError.Transient("get", e.getClass.getSimpleName))
+      }) match {
+        case Left(e)                                               => Left(storage(file)(e))
+        case Right(o) if inputBytes + o.bytes.length > limit.bytes => Left(over(file))
+        case Right(o) => inputBytes += o.bytes.length; Right(o.bytes)
+      }
+    def text(key: ObjectKey, file: String, sha: String, lines: Long): Either[Failure, String] =
+      get(key, file).flatMap { b =>
+        if (hex(b) != sha) Left(refused(s"$file does not match the export manifest sha256"))
+        else if (b.count(_ == '\n'.toByte).toLong != lines)
+          Left(refused(s"$file does not have the line count of the export manifest"))
+        else Right(new String(b, StandardCharsets.UTF_8))
+      }
+    def each[A, B](xs: Vector[A])(f: A => Either[Failure, B]): Either[Failure, Vector[B]] =
+      xs.foldLeft[Either[Failure, Vector[B]]](Right(Vector.empty))((acc, x) =>
+        acc.flatMap(bs => f(x).map(bs :+ _))
+      )
     for {
       folder <- inputFolder(config, snapshot, inputRun).left.map(_ =>
         (BatchExit.CONFIG, "the input folder is not a valid key (--snapshot, --run-id)", counters)
       )
-      manifestBytes <- read(folder, ExportManifestFile)
+      manifestKey <- keyOf(folder, ExportManifestFile)
+      _ <- size(manifestKey, ExportManifestFile)
+      manifestBytes <- get(manifestKey, ExportManifestFile)
       manifest <- parseManifest(manifestBytes, snapshot, inputRun).left.map(refused)
-      works <- fileOf(folder, manifest, WorksFile, read, refused)
-      candidates <- fileOf(folder, manifest, CandidatesFile, read, refused)
-      pairs <-
-        if (manifest.files.contains(PairsFile))
-          fileOf(folder, manifest, PairsFile, read, refused).map(Some(_))
-        else Right(None)
+      wanted = Vector(WorksFile, CandidatesFile) ++
+        Option.when(manifest.files.contains(PairsFile))(PairsFile)
+      listed <- each(wanted)(f =>
+        manifest.files
+          .get(f)
+          .map((sha, lines) => (f, sha, lines))
+          .toRight(refused(s"the export manifest does not list $f"))
+      )
+      keyed <- each(listed)((f, sha, lines) => keyOf(folder, f).map(k => (f, k, sha, lines)))
+      _ <- each(keyed)((f, k, _, _) => size(k, f))
+      texts <- each(keyed)((f, k, sha, lines) => text(k, f, sha, lines))
     } yield {
+      val works = texts(0)
+      val candidates = texts(1)
+      val pairs = texts.lift(2)
       val uri = (f: String) => s"${folder.uri}$f"
       Input(
         folder = folder.uri,
@@ -539,37 +585,19 @@ class EntityResolutionJob(
           "inputRunId" -> manifest.inputRunId,
           "inputRunManifestSha256" -> manifest.inputRunManifestSha256,
           "exportManifestSha256" -> sha256Text(manifestBytes),
-          "inputPath" -> folder.uri
+          "inputPath" -> folder.uri,
+          "inputLimitRule" -> limit.rule
         ),
         counters = Vector(
           "inputBytesRead" -> inputBytes.toDouble,
+          "inputBytesSized" -> sized.toDouble,
           "inputWorkLines" -> manifest.files(WorksFile)._2.toDouble,
           "inputCandidateLines" -> manifest.files(CandidatesFile)._2.toDouble,
           "inputPairLines" -> pairs.fold(0.0)(_ => manifest.files(PairsFile)._2.toDouble)
-        )
+        ) ++ limit.counters
       )
     }
   }
-
-  private def fileOf(
-      folder: ObjectKey,
-      m: ExportManifest,
-      file: String,
-      read: (ObjectKey, String) => Either[(BatchExit, String, Vector[(String, Double)]), Array[
-        Byte
-      ]],
-      refused: String => (BatchExit, String, Vector[(String, Double)])
-  ): Either[(BatchExit, String, Vector[(String, Double)]), String] =
-    m.files.get(file) match {
-      case None               => Left(refused(s"the export manifest does not list $file"))
-      case Some((sha, lines)) =>
-        read(folder, file).flatMap { b =>
-          if (hex(b) != sha) Left(refused(s"$file does not match the export manifest sha256"))
-          else if (b.count(_ == '\n'.toByte).toLong != lines)
-            Left(refused(s"$file does not have the line count of the export manifest"))
-          else Right(new String(b, StandardCharsets.UTF_8))
-        }
-    }
 }
 
 /** The task's `entity-resolution` family: the bundled production firewall and the wall clock. */
@@ -586,8 +614,13 @@ object EntityResolutionJob {
     * when at least one call's derived timeout plus `ErCallTimeout.ReserveMs` of job time is left,
     * so a call started near the end still leaves the reserve for resolving and uploading
     * (`manifest.json` is written before the deadline).
+    *
+    * `/4` (P15-WO-05): the fixed 64 MiB per-object input cap is replaced by one limit on the files
+    * read together, derived from the JVM's maximum heap (`inputLimit`, `LimitRuleVersion`) and
+    * checked by HEAD before any data file is read. Matching, thresholds, adjudication, the firewall
+    * and the call budget are unchanged.
     */
-  val Version: String = "services-er-job/3"
+  val Version: String = "services-er-job/4"
 
   /** The run manifest's `llmClient` (review P13B-R10-04): `none` only for the local model without a
     * descriptor; `invalid` for `ClientDescriptor.Invalid` (a descriptor that is not valid, a client
@@ -609,8 +642,76 @@ object EntityResolutionJob {
   val PairsFile: String = "pair-candidates.jsonl"
   val ManifestFile: String = "manifest.json"
 
-  /** The largest input object read (64 MiB; the task has 2 GiB of memory). */
-  val MaxInputBytes: Long = 64L * 1024L * 1024L
+  /** The heap the in-memory resolver path needs per byte of input read (P15-WO-05), with margin.
+    * `ResolveEntry.runInMemory` (entity-resolution) takes the three files as whole strings and
+    * parses every line into core records before it resolves, so the job's peak heap grows with the
+    * input. Measured by `ErHeapProbe` (services tests) on synthetic Phase 4 exports shaped like the
+    * 2026-11-20 sample export, in a child JVM with the task's flags (`-Xmx1536m`, 75 % of the 2048
+    * MiB task, `-XX:+UseSerialGC`, one CPU); the measurement and the margin are in the P15-WO-05
+    * report. `EntityResolutionHeapSpec` re-checks the rule at a smaller heap.
+    *
+    * Measured 2026-11-20 (P15-WO-05a item 1; raw `ErHeapProbe sweep` lines filed under
+    * `docs/agent-runs/phase-15/verification/er-heap-sweep/`), sample mix, the largest size that
+    * resolved and the smallest that ended in `OutOfMemoryError` at each heap, as heap bytes per
+    * input byte (max heap / input bytes):
+    *   - `-Xmx256m` (max heap 259,522,560): 36,167,551 resolved, 40,189,465 OOM: 6.46 to 7.18;
+    *   - `-Xmx768m` (778,502,144): 120,740,817 resolved, 128,807,678 OOM: 6.04 to 6.45;
+    *   - `-Xmx1536m` (1,556,938,752; the 2 GB task): 241,744,089 resolved, 253,844,711 OOM: 6.13 to
+    *     6.44;
+    *   - `-Xmx6144m` (6,227,755,008; the 8 GB task, P15-WO-09): every size up to 1,065,320,323
+    *     resolved (5.85; no OOM point measured), the ER policy's `maxPairs` (100,000 per task)
+    *     capping the decisions above about 66,700 works.
+    *
+    * The need per byte rises at small heaps (a fixed overhead) and falls once the decision cap is
+    * reached; the need measured is at most 7.18 (at 256 MiB), so 8 keeps at least an 11 % margin at
+    * every heap measured (24 % at 1536 MiB). (The P15-WO-05 text said 5.5 to 6.4: that came from
+    * the 30,000 / 35,000-work pair at 1536 MiB only.) 8 gives 194.6 MB on the 2 GB task and 778.5
+    * MB on the 8 GB task.
+    *
+    * Mix assumption (P15-WO-05a item 2). The sample mix is the 2026-11-20 sample export's shape:
+    * 1.5 researcher-mention candidates per work, blocks of 2, about 20 % of the input bytes in
+    * `match-candidates.jsonl`. The need grows with the decisions more than with the bytes (an
+    * estimate from the two 1536 MiB brackets: about 25 KB of heap per adjudicated candidate plus
+    * 1.7 per input byte). The `candidate-heavy` probe mix (8 candidates per work, blocks of 8, 57 %
+    * of the bytes in candidates) needs 13.0 to 17.3 per byte at 1536 MiB (89,809,764 resolved,
+    * 119,764,250 OOM): on the 2 GB task the limit does NOT protect such an export, which ends in
+    * `OutOfMemoryError` (exit 3) below the limit instead of the refusal. On the 8 GB task the
+    * decision cap bounds that cost: 780,024,063 bytes (just over the 778.5 MB limit) and
+    * 870,067,727 bytes of the heavy mix resolved at `-Xmx6144m`. Not measured: `WORK` candidates (a
+    * second task with its own 100,000 cap; by the estimate both tasks at their caps with an input
+    * at the limit need about the whole 6.2 GB heap), a raised `maxPairs`, real (not synthetic)
+    * data. The probe abstains at once and counts and drops the job's puts (the output bytes are
+    * built in memory first, so they are in the measured peak).
+    */
+  val HeapPerInputByte: Long = 8L
+
+  /** The absolute ceiling of the input limit: an object is read into one byte array, whose length
+    * is at most `Int.MaxValue` less a few header words.
+    */
+  val MaxInputBytesCeiling: Long = Int.MaxValue.toLong - 8L
+
+  /** The input limit in force (P15-WO-05): `maxHeapBytes / HeapPerInputByte`, at most
+    * `MaxInputBytesCeiling`, lowered (never raised) by `--max-input-bytes`. A heap the JVM does not
+    * report (0 or less) gives limit 0, so every input is refused, never guessed.
+    */
+  final case class InputLimit(bytes: Long, maxHeapBytes: Long, argument: Option[Long]) {
+    def rule: String =
+      s"$LimitRuleVersion: max heap $maxHeapBytes bytes / $HeapPerInputByte" +
+        argument.fold("")(a => s", lowered by --max-input-bytes $a")
+    def counters: Vector[(String, Double)] = Vector(
+      "inputLimitBytes" -> bytes.toDouble,
+      "inputLimitMaxHeapBytes" -> maxHeapBytes.toDouble
+    )
+  }
+
+  val LimitRuleVersion: String = "services-er-input-limit/1"
+
+  def inputLimit(maxHeapBytes: Long, argument: Option[Long]): InputLimit = {
+    val fromHeap =
+      if (maxHeapBytes <= 0L) 0L
+      else math.min(MaxInputBytesCeiling, maxHeapBytes / HeapPerInputByte)
+    InputLimit(argument.fold(fromHeap)(a => math.min(a, fromHeap)), maxHeapBytes, argument)
+  }
 
   /** The IAM actions the job needs (for infra-engineer's entity-resolution task role), with their
     * resources. Nothing else: no DynamoDB, no S3 Vectors (no `GetIndex`), no SQS, no Neptune.

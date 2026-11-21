@@ -7,6 +7,13 @@ project/project/
 .metals/
 .scala-build/
 
+# Repository-root build/ only (anchored): local run reports and the attempt-claim ledger written by
+# scripts/run-bounded-pipeline.sh (build/bounded-run-report/, including claims/) and
+# scripts/run-bounded-spark.sh (build/bounded-spark-report/). Kept out of git so deploy.sh's
+# clean-tree check passes after a run without deleting the ledger. Archived copies under
+# docs/agent-runs/**/runs/build/ are NOT ignored (the rule is anchored to the root).
+/build/
+
 # IDE and OS
 .idea/
 .vscode/

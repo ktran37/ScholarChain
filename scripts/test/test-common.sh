@@ -145,6 +145,11 @@ make_plan "$PJ" "$SRC" '[
   {"address":"module.runtime.aws_iam_role.task[\"loader\"]","type":"aws_iam_role","change":{"actions":["delete"],"before":{"name":"scholarchain-course-loader-task"}}}]'
 lib_ok "plan_protected_deletes: the read-only role and attachment by value, not by address" \
   "[[ \$(plan_protected_deletes ${PJ}) == 2 ]]"
+make_plan "$PJ" "$SRC" '[
+  {"address":"module.foundation.aws_iam_role_policy.readonly_s3vectors","type":"aws_iam_role_policy","change":{"actions":["delete"],"before":{"role":"ScholarChainReadOnly"}}},
+  {"address":"module.identity.aws_iam_role_policy.deployer","type":"aws_iam_role_policy","change":{"actions":["delete"],"before":{"role":"scholarchain-course-deployer"}}}]'
+lib_ok "plan_protected_deletes: an inline policy of the read-only role counts, another role's does not (P15-WO-06)" \
+  "[[ \$(plan_protected_deletes ${PJ}) == 1 ]]"
 
 # ---------------------------------------------------------------- plan kind and planned outputs (item 29)
 make_plan "$PJ" "$SRC" '[

@@ -215,7 +215,9 @@ object ProcessClients {
   * from rag `ModelClients` under the provider switch, the API token from Secrets Manager
   * (`SecretsManagerTokenSource` over `LiveClients.secrets`), and the QueryJob and IdempotencyKey
   * tables from `dynamoDb.queryJob` / `dynamoDb.idempotencyKey` (`queryRuntimeByLogicalId`) instead
-  * of `ServiceComposition.DefaultRuntimeTables`.
+  * of `ServiceComposition.DefaultRuntimeTables`, and the shared `EvidenceLookup` table from
+  * `dynamoDb.evidenceLookup` (`evidenceLookupByLogicalId`, P15-WO-05a item 4) when it is set;
+  * without it `GET /v1/evidence/{evidenceId}` answers only on the task that built the answer.
   *
   * Events: every model HTTP request is one `model_call` line (`model-call-log-v2`) and every vector
   * call one `vector_call` line on the process log (`observe.Events`).
@@ -311,7 +313,10 @@ object DeployedComposition {
       models <- clients.models.toRight("model clients not built")
       spec <- EmbeddingModels.bind(config.models, config.s3Vectors, models.queryEmbedder)
       tokenId <- config.secrets.apiTokenSecretId.toRight("secrets.apiTokenSecretId is required")
-      runtimeTables = config.dynamoDb.map(_.queryRuntimeByLogicalId).getOrElse(Map.empty)
+      // the query runtime tables and, when set, the shared EvidenceLookup (P15-WO-05a item 4)
+      runtimeTables = config.dynamoDb
+        .map(d => d.queryRuntimeByLogicalId ++ d.evidenceLookupByLogicalId)
+        .getOrElse(Map.empty)
       vectors = new LoggedVectorIndex(
         clients.storage.vectors,
         log.line,

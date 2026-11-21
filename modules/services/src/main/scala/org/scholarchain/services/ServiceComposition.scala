@@ -235,12 +235,15 @@ object ServiceComposition {
   def storeHasRoom(store: MemoryKeyValueStore, s: ServiceSettings): Boolean =
     store.fill * 100.0 <= s.storeReadyFillPercent.toDouble
 
-  /** Physical names of the two query runtime tables (config-v1 has no key for them yet; recorded
-    * follow-up for domain-engineer and storage-engineer before live DynamoDB).
+  /** Local physical names of the two query runtime tables and of the shared evidence lookup
+    * (P15-WO-05a item 4) for a local composition. A deployed composition takes them from
+    * `dynamoDb.queryJob`, `dynamoDb.idempotencyKey` and `dynamoDb.evidenceLookup` instead
+    * (`DeployedComposition`); a configured `dynamoDb.evidenceLookup` replaces the local default.
     */
   val DefaultRuntimeTables: Map[String, String] = Map(
     Tables.QueryJob.id -> "scholarchain-local-query-job",
-    Tables.IdempotencyKey.id -> "scholarchain-local-idempotency-key"
+    Tables.IdempotencyKey.id -> "scholarchain-local-idempotency-key",
+    Tables.EvidenceLookup.id -> "scholarchain-local-evidence-lookup"
   )
 
   /** The environment of the local configuration: the caller's environment plus the three model
@@ -291,11 +294,16 @@ object ServiceComposition {
         "service settings: " + in.settings.graphProblems(rag.queryTimeoutMs).mkString("; ")
       )
       dynamo <- in.config.dynamoDb.toRight("config dynamoDb section is required")
-      tables <- TableNames.of(dynamo.physicalByLogicalId ++ in.runtimeTables).left.map(_.message)
+      tables <- TableNames
+        .of(dynamo.physicalByLogicalId ++ in.runtimeTables ++ dynamo.evidenceLookupByLogicalId)
+        .left
+        .map(_.message)
       jobTable <- tables.of(Tables.QueryJob).left.map(_.message)
       keyTable <- tables.of(Tables.IdempotencyKey).left.map(_.message)
       sessionTable <- tables.of(Tables.QuerySession).left.map(_.message)
       bundleTable <- tables.of(Tables.EvidenceBundle).left.map(_.message)
+      // optional (P15-WO-05a item 4): without it the evidence route uses the in-process index only
+      lookupTable = tables.of(Tables.EvidenceLookup).toOption
       retention = localRetention(in.settings, bundleTable, sessionTable)
       _ <- Either.cond(
         in.live.isDefined || retentionProblems(retention, in.settings).isEmpty,
@@ -391,10 +399,13 @@ object ServiceComposition {
         )
       val runner = new WorkflowRunner(in.settings.workers, in.settings.queueCapacity)
       val index = new EvidenceIndex(in.settings.evidenceIndexEntries)
+      val lookups =
+        new EvidenceLookups(lookupTable.map(serviceStore -> _), () => in.clock.now(), in.log)
       val queries =
-        new QueryService(runtime, jobStore, runner, index, in.syncWaitGraceMs, in.log)
+        new QueryService(runtime, jobStore, runner, index, in.syncWaitGraceMs, in.log, lookups)
       val jobs = new JobsService(jobStore)
-      val evidence = new EvidenceService(serviceStore, bundleTable, index, jobs, queries.jobIdOf)
+      val evidence =
+        new EvidenceService(serviceStore, bundleTable, index, jobs, queries.jobIdOf, lookups)
       val explain = new ExplainService(serviceStore, sessionTable, evidence, jobs, queries.jobIdOf)
       val explorer = new GraphExplorer(
         () => { val m = new DownstreamMonitor; (runtime.guardedGraph(m), m) },
@@ -436,7 +447,8 @@ object ServiceComposition {
                 Tables.QueryJob,
                 Tables.IdempotencyKey,
                 Tables.QuerySession,
-                Tables.EvidenceBundle
+                Tables.EvidenceBundle,
+                Tables.EvidenceLookup
               )
                 .flatMap(t => tables.of(t).toOption.map(p => t.id -> store.size(p).toLong))
                 .toMap

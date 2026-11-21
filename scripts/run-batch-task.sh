@@ -22,20 +22,30 @@
 #
 # Per-family arguments (P13B-B7-FOLLOW-02; BatchMain's argument lists from service-engineer's
 # P13B-B6 report, modules/services .../batch/BatchMain.scala). Arguments are `--name value` pairs,
-# each name at most once; <S> matches ^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$; <R> is a run ID and
+# each name at most once; <S> matches ^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$ (P15-WO-06: the
+# P15-WO-01 intersection of the Hadoop export segment, S3Layout and entity resolution; ":" is no
+# longer accepted, no Hadoop run can carry it); <R> is a run ID and
 # matches ^run-[0-9a-f]{32}$ (P13B-B7-FOLLOW-04: core IdFormat.isRunId, which storage-api S3Layout
 # applies to the --run-id of both families, so BatchMain refuses any other value with exit 3,
 # CONFIG, only after the task has started); a number is a plain decimal integer (no sign, no
 # leading zero) within the range shown. The script checks this BEFORE any AWS call, so a task that
 # BatchMain would refuse with exit 2 (USAGE) or, for <R>, exit 3 is never started:
-#   loader             --snapshot <S> --run-id <R> [--max-vectors 1..100000] [--max-seconds 1..86400]
-#                      (<R> is the Spark run whose graph/spark/<S>/<R>/ folder is loaded)
+#   loader             --snapshot <S> --run-id <R> [--max-vectors 1..100000] [--vector-cap 1..100000]
+#                      [--max-seconds 1..86400]
+#                      (<R> is the Spark run whose graph/spark/<S>/<R>/ folder is loaded;
+#                      --max-vectors is the per-pass vector budget, --vector-cap the run's total
+#                      vector cap, storage rule vector-cap-v1, P15-WO-15/P15-WO-18: summaries
+#                      beyond it are withheld and reported, so the load can still complete)
 #   entity-resolution  --snapshot <S> --run-id <R> [--max-pairs 1..10000] [--max-seconds 1..86400]
 #                      (--max-seconds is further capped by the stop margin below, and must be at
 #                      least 495: the run-time floor below)
 #                      Firewalled adjudication (P13B-B6-ER-01, EntityResolutionJob): <R> is the
 #                      Hadoop run whose Phase 4 JSON-lines export
-#                      curated/hadoop/<S>/<R>/phase4-jsonl/ (curated bucket) is read. If that export
+#                      curated/hadoop/<S>/<R>/phase4-jsonl/ (curated bucket) is read. The bounded
+#                      pipeline writes that export: scripts/run-bounded-pipeline.sh passes
+#                      PipelineDriver --export-jsonl-root s3://<curated>/curated/hadoop (both
+#                      engines, P15-WO-06), and its run-summary.json records the export URI and <R>
+#                      (runIds.hadoopRunId). If that export
 #                      is absent or does not match its export-manifest.json, or the bundled held-out
 #                      firewall does not load, BatchMain exits 6 (REFUSED) with nothing written and
 #                      no model call. HELD_OUT gold pairs are skipped by the firewall and never sent
@@ -47,7 +57,10 @@
 #                      to 2048 output tokens: at most calls x 3 x 2048 output tokens (614400 at
 #                      100 calls), input tokens on top. Output is create-only under
 #                      curated/entity-resolution/<S>/<erRunId>/ with manifest.json written last (a
-#                      folder without it is incomplete).
+#                      folder without it is incomplete). Task size (P15-WO-09): 1 vCPU / 8 GB ARM
+#                      Fargate (Terraform), heap about 6 GiB, so the job reads at most about 780 MB
+#                      of export (max heap / 8); the dry run prints the size and the Fargate cost
+#                      bound, $0.06586/hour with the public IPv4 x --max-minutes.
 #   embedding          REFUSED as a one-off task: it runs only as the embedding-worker service. The
 #                      one-off embedding task role cannot receive from the queue (P13B-B7, review
 #                      P13B-R3-04 b), so such a task could only fail (exit 5).
@@ -142,6 +155,22 @@ readonly ER_MIN_BATCH_MAX_SECONDS=495
 # The least --max-minutes whose appended --max-seconds (--max-minutes x 60 - STOP_MARGIN_SECONDS)
 # reaches the floor: ceil((495 + 120) / 60) = 11 (BatchMain then gets 540 s).
 readonly ER_MIN_MAX_MINUTES=$(((ER_MIN_BATCH_MAX_SECONDS + STOP_MARGIN_SECONDS + 59) / 60))
+# P15-WO-09 (human decision 2026-11-20, "bigger ER task"): the entity-resolution task size, for the
+# dry run and the record's cost lines. The task definition sets it (Terraform modules/runtime
+# batch_sizes: 1 vCPU / 8 GB; this script never overrides it); the heap is -XX:MaxRAMPercentage=75.0
+# of the task memory (docker/batch/Dockerfile) and the input limit the JVM's max heap / 8 (services
+# EntityResolutionJob.HeapPerInputByte, rule services-er-input-limit/1). test-run-batch-task.sh ties
+# all four to those files.
+readonly ER_TASK_CPU_UNITS=1024
+readonly ER_TASK_MEMORY_MIB=8192
+readonly ER_HEAP_PERCENT=75
+readonly ER_HEAP_PER_INPUT_BYTE=8
+# Public prices in units of $0.00001 (Fargate Linux/ARM us-east-1 per vCPU-hour and per GB-hour,
+# public IPv4 per hour; verified 2026-11-20, docs/agent-runs/phase-15/verification/public-pricing-2026-11-20.md).
+readonly FARGATE_ARM_VCPU_HOUR_E5=3238
+readonly FARGATE_ARM_GB_HOUR_E5=356
+readonly PUBLIC_IPV4_HOUR_E5=500
+usd_e5() { printf '%d.%05d' $(($1 / 100000)) $(($1 % 100000)); }
 
 # check_family_args <family> <compact args JSON> <appended --max-seconds> <--max-minutes>: the
 # per-family argument rules (header above; P13B-B7-FOLLOW-02, from P13B-B6 "Main classes and
@@ -155,7 +184,7 @@ check_family_args() {
   local spec why
   case "$1" in
     loader)
-      spec='{"--snapshot":{"req":true,"id":true},"--run-id":{"req":true,"run":true},"--max-vectors":{"min":1,"max":100000},"--max-seconds":{"min":1,"max":86400}}'
+      spec='{"--snapshot":{"req":true,"id":true},"--run-id":{"req":true,"run":true},"--max-vectors":{"min":1,"max":100000},"--vector-cap":{"min":1,"max":100000},"--max-seconds":{"min":1,"max":86400}}'
       ;;
     entity-resolution)
       spec='{"--snapshot":{"req":true,"id":true},"--run-id":{"req":true,"run":true},"--max-pairs":{"min":1,"max":10000},"--max-seconds":{"min":1,"max":86400}}'
@@ -173,14 +202,14 @@ check_family_args() {
         | ([$p[] | select(.n as $n | $s | has($n) | not) | .i] | first) as $unknown
         | ([$p[].n] | group_by(.) | map(select(length > 1) | .[0]) | first) as $dup
         | ([$s | to_entries[] | select(.value.req == true) | .key] - [$p[].n] | first) as $missing
-        | ([$p[] | select($s[.n].id == true and (.v | test("^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$") | not)) | .n] | first) as $badid
+        | ([$p[] | select($s[.n].id == true and (.v | test("^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$") | not)) | .n] | first) as $badid
         | ([$p[] | select($s[.n].run == true and (.v | test("^run-[0-9a-f]{32}$") | not)) | .n] | first) as $badrun
         | ([$p[] | select($s[.n].min != null and ((.v | test("^[1-9][0-9]{0,8}$") | not)
             or (.v | tonumber) < $s[.n].min or (.v | tonumber) > $s[.n].max)) | .n] | first) as $badint
         | if $unknown != null then "argument \($unknown) is not an allowed name for this family (allowed: \($s | keys_unsorted | join(", ")))"
           elif $dup != null then "\($dup) is given more than once"
           elif $missing != null then "\($missing) is required"
-          elif $badid != null then "\($badid) must match ^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          elif $badid != null then "\($badid) must match ^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
           elif $badrun != null then "\($badrun) must be a run ID matching ^run-[0-9a-f]{32}$"
           elif $badint != null then "\($badint) must be an integer within \($s[$badint].min)..\($s[$badint].max)"
           else "OK" end
@@ -290,6 +319,17 @@ if [[ "$FAMILY" == "entity-resolution" ]]; then
   ER_CALLS=$((ER_MAX_PAIRS < ER_POLICY_MAX_CALLS ? ER_MAX_PAIRS : ER_POLICY_MAX_CALLS))
   echo "  ER run-time floor: BatchMain --max-seconds at least ${ER_MIN_BATCH_MAX_SECONDS} s (one call's derived timeout of ${ER_CALL_TIMEOUT_SECONDS} s plus a 60 s reserve at requestTimeoutMs 120000, maxRetries 2; --max-minutes at least ${ER_MIN_MAX_MINUTES}; P13B-B6-REPAIR-02)"
   echo "  ER call budget   : at most ${ER_CALLS} counted Anthropic adjudication calls (min(${ER_POLICY_MAX_CALLS} llm.maxCalls, --max-pairs ${ER_MAX_PAIRS})), up to ${ER_HTTP_REQUESTS_PER_CALL} HTTP requests each (1 + maxRetries), each request with up to ${ER_MAX_OUTPUT_TOKENS} output tokens: at most $((ER_CALLS * ER_HTTP_REQUESTS_PER_CALL * ER_MAX_OUTPUT_TOKENS)) output tokens (${ER_CALLS} x ${ER_HTTP_REQUESTS_PER_CALL} x ${ER_MAX_OUTPUT_TOKENS}), input tokens on top"
+  # P15-WO-09: size, input limit and Fargate cost bound (a calculation from public prices; the
+  # task is billed per second while it runs, at most --max-minutes because the state machine stops it).
+  ER_VCPU_E5=$((FARGATE_ARM_VCPU_HOUR_E5 * ER_TASK_CPU_UNITS / 1024))
+  ER_GB_E5=$((FARGATE_ARM_GB_HOUR_E5 * ER_TASK_MEMORY_MIB / 1024))
+  ER_HOUR_E5=$((ER_VCPU_E5 + ER_GB_E5))
+  ER_HOUR_IP_E5=$((ER_HOUR_E5 + PUBLIC_IPV4_HOUR_E5))
+  ER_BOUND_E5=$(((ER_HOUR_IP_E5 * MAX_MINUTES + 59) / 60))
+  ER_HEAP_MIB=$((ER_TASK_MEMORY_MIB * ER_HEAP_PERCENT / 100))
+  echo "  ER task size     : $((ER_TASK_CPU_UNITS / 1024)) vCPU / $((ER_TASK_MEMORY_MIB / 1024)) GB (${ER_TASK_CPU_UNITS} CPU units, ${ER_TASK_MEMORY_MIB} MiB), ARM64 Fargate, set by Terraform (modules/runtime batch_sizes; P15-WO-09), not overridden"
+  echo "  ER input limit   : the JVM's max heap / ${ER_HEAP_PER_INPUT_BYTE} (services-er-input-limit/1); heap at most ${ER_HEAP_MIB} MiB (-XX:MaxRAMPercentage=${ER_HEAP_PERCENT}.0 of ${ER_TASK_MEMORY_MIB} MiB, docker/batch/Dockerfile), so at most $((ER_HEAP_MIB * 1048576 / ER_HEAP_PER_INPUT_BYTE)) bytes of export read, about 780 MB as the JVM reports its heap (an estimate, not measured on the task)"
+  echo "  ER task cost     : \$$(usd_e5 "$ER_HOUR_E5")/hour ($((ER_TASK_CPU_UNITS / 1024)) x \$$(usd_e5 "$FARGATE_ARM_VCPU_HOUR_E5")/vCPU-hour + $((ER_TASK_MEMORY_MIB / 1024)) x \$$(usd_e5 "$FARGATE_ARM_GB_HOUR_E5")/GB-hour, Fargate ARM, verified 2026-11-20) + public IPv4 \$$(usd_e5 "$PUBLIC_IPV4_HOUR_E5")/hour = \$$(usd_e5 "$ER_HOUR_IP_E5")/hour; at most \$$(usd_e5 "$ER_BOUND_E5") for --max-minutes ${MAX_MINUTES} (a calculation, not a measurement), model tokens on top"
   note "entity-resolution (P13B-B6-ER-01): firewalled adjudication, HELD_OUT gold pairs are skipped and never sent to a model; --run-id is the Hadoop run whose curated/hadoop/<snapshot>/<run-id>/phase4-jsonl/ export is read, and if that export is absent BatchMain exits 6 (REFUSED) with nothing written and no model call; output is create-only under curated/entity-resolution/<snapshot>/<erRunId>/, manifest.json last"
 fi
 

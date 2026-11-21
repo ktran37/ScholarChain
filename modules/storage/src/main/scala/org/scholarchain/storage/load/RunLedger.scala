@@ -36,7 +36,10 @@ final case class LedgerEntry(
   * the lease with `IfVersion` before each write phase, and `release` records the outcome and frees
   * the lease with `IfVersion`; a failed renew or release (another loader took over after expiry) is
   * `LEASE_LOST` and the holder stops writing. Entry and Neptune steps are written only by the lease
-  * holder.
+  * holder. On every exit of a pass that can still write (completed, partial, lease renewal failed,
+  * stopped by an interrupt) the loader frees its lease with `releaseHeld` (P15-WO-04), which never
+  * frees another holder's lease; a process that dies without that chance leaves the lease to
+  * expire.
   *
   * Every read and put (`get`, `record`, `acquire`, `renew`, `release`) is retried on transient
   * errors with `retry` (review round 11 N5), through `ConditionalPut`, so a throttled release does
@@ -266,6 +269,25 @@ final class RunLedger(
         case Some(i) => batchOf(i).map(Some(_))
       }
 
+  /** Whether any embedding batch step of the run is stored (P15-WO-15): one strongly consistent
+    * Query of the run's partition for sort keys starting with `vector-batch#`, at most one item,
+    * retried on transient errors. A batch step is written STARTED before its batch embeds anything,
+    * so `false` means no pass has started a vector batch of the run.
+    */
+  def hasBatchSteps(runId: String): Either[StorageError, Boolean] =
+    Retry
+      .run(retry, sleeper)(
+        store.query(
+          table,
+          "runId" -> AttributeValue.S(runId),
+          Some(RunLedger.VectorBatchPrefix),
+          1,
+          None
+        )
+      )
+      .result
+      .map(_.items.nonEmpty)
+
   /** Moves one embedding batch from `prior` (what `getBatch` returned) to `next`: created with
     * `IfAbsent` (version 1) when there is no prior state, else `IfVersion(prior.version)` writing
     * `prior.version + 1`. A COMPLETED batch is terminal and is never written again; a batch whose
@@ -392,16 +414,52 @@ final class RunLedger(
 
   /** Records the run outcome (`COMPLETED` or `PARTIAL`) and frees the lease. */
   def release(held: LedgerEntry, status: String, detail: String): Either[LoadRefusal, LedgerEntry] =
-    replace(
-      held,
-      held.copy(
-        status = status,
-        version = held.version + 1,
-        detail = if (detail.isEmpty) "-" else detail,
-        leaseOwner = None,
-        leaseExpiresAt = None
-      )
+    replace(held, released(held, status, detail))
+
+  /** The entry `release(held, status, detail)` writes. */
+  private def released(held: LedgerEntry, status: String, detail: String): LedgerEntry =
+    held.copy(
+      status = status,
+      version = held.version + 1,
+      detail = if (detail.isEmpty) "-" else detail,
+      leaseOwner = None,
+      leaseExpiresAt = None
     )
+
+  /** Frees the lease of `held` only while its holder still holds it (P15-WO-04): `release` with
+    * `IfVersion(held.version)`; when that condition fails (the run step changed since `held`), the
+    * run step is read again and released with `IfVersion` of the stored version only if it is not
+    * COMPLETED and names the same lease owner (`held.leaseOwner`, the holder token: the loader ID,
+    * unique per loader process); this covers a renewal this holder made that was stored but not
+    * acknowledged. A stored step that is exactly the entry this release writes (this holder's own
+    * release of `held`, stored but not acknowledged, for example when the call is sent again after
+    * an interrupt aborted it; P15-WO-04a) is returned as written, with nothing written. A step
+    * another loader holds (it took over after expiry), any other freed lease, or a COMPLETED step
+    * is left as it is and nothing is written. Returns the entry written, or `None` when the lease
+    * was not this holder's any more.
+    */
+  def releaseHeld(
+      held: LedgerEntry,
+      status: String,
+      detail: String
+  ): Either[LoadRefusal, Option[LedgerEntry]] =
+    if (held.leaseOwner.isEmpty) Right(None)
+    else
+      release(held, status, detail) match {
+        case Right(e)                                    => Right(Some(e))
+        case Left(r) if r.code != RefusalCode.LEASE_LOST => Left(r)
+        case Left(_)                                     =>
+          get(held.runId, RunLedger.RunStep).left
+            .map(LoadRefusal.storage("RunLedger", _))
+            .flatMap {
+              case Some(now) if now == released(held, status, detail) => Right(Some(now))
+              case Some(now)
+                  if now.step == RunLedger.RunStep && now.status != RunLedger.Completed &&
+                    now.leaseOwner == held.leaseOwner =>
+                release(now, status, detail).map(Some(_))
+              case _ => Right(None)
+            }
+      }
 }
 
 object RunLedger {
@@ -455,6 +513,13 @@ object RunLedger {
     * `RunContent.lines` it was computed from, so a refusal can name the entries that differ.
     */
   val ContentStep: String = "content"
+
+  /** The vector-cap binding step (P15-WO-15, `storage-loader/12`; status `Pinned`): written once by
+    * the first capped pass of a run, before any vector batch, with `pin`; contentHash =
+    * `VectorCap.bindingHash(n)`, detail = `VectorCap.describe(n)`. Absent for a run never loaded
+    * with a cap.
+    */
+  val VectorCapStep: String = "vector-cap"
 
   /** Sort-key prefix of the embedding batch steps (P8-WO-01). */
   val VectorBatchPrefix: String = "vector-batch#"

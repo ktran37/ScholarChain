@@ -42,8 +42,24 @@
 #                              approved wall-clock bound
 #   --instance-type <type>     one of the allowlist below (default m5.xlarge)
 #   --reducers <n>             reducers per job (default 2)
+#   --capacity <fixed|managed> EMR capacity mode (default fixed; P15-WO-06). fixed: primary + core,
+#                              no scaling (Experiment A). managed: workflow engine only, the state
+#                              machine's Spot task fleet and managed scaling (Experiment B).
+#                              --max-instances must equal the mode's node bound (workflow).
+#   --dblp-object <name>       DBLP input object under <inputs>/dblp/ (default
+#                              dblp-2026-11-01-sample.xml); must match
+#                              ^dblp-2026-11-01-[A-Za-z0-9._-]+\.xml$, the release the driver's
+#                              --sv dblp=2026-11-01 names (a test ties them). Staged create-only by
+#                              scripts/stage-dblp-prefix.sh.
+#   --dblp-sha256 <hex>        optional: the DBLP object's expected sha256 (64 hex). With --execute
+#                              the object's S3 SHA-256 checksum (head-object --checksum-mode ENABLED)
+#                              must equal it; it is recorded in run-summary.json either way.
 #   --approval-record <path>   human-written record; required with --execute
-#   --report-dir <dir>         local report directory (default build/bounded-run-report/<env>-<ts>)
+#   --report-dir <dir>         local report directory, an absolute path (default
+#                              <repo>/build/bounded-run-report/<env>-<ts>); a relative path is refused.
+#                              The attempt claim also goes to the fixed ledger
+#                              <repo>/build/bounded-run-report/claims/<env>/<snapshot>/attempt-<n>.json
+#                              whatever this directory is (see "used attempts" below)
 #   --execute                  actually create the cluster (cost is incurred)
 #   -h, --help
 #
@@ -55,6 +71,7 @@
 #   instance-type: m5.xlarge         (must equal --instance-type)
 #   estimated-cost-usd: 5            (the human's estimate; numeric)
 #   max-cost-usd: 10                 (the human's ceiling; numeric; estimated-cost-usd must be <= it)
+#   capacity: fixed                  (workflow engine: required, must equal --capacity)
 # The file must be a regular, non-empty, non-symlink file, tracked by git, whose canonical path is
 # inside <repo>/docs/agent-runs/ and whose basename matches ^human-gate[^/]*\.md$. Tracked is
 # required so the record is reviewable history, not an ad-hoc local file. The script holds no price
@@ -86,6 +103,14 @@
 # Environment variable NAMES (values are supplied by the caller; none is read in dry-run except to
 # report set/unset; values are never printed except non-secret resource names in execute mode):
 #   SC_ARTIFACT_BUCKET        S3 bucket name holding jar, inputs and output (from terraform output)
+#   SC_CURATED_BUCKET         curated bucket name (terraform output bucket_names.curated); both
+#                             engines. The driver gets --export-jsonl-root
+#                             s3://<SC_CURATED_BUCKET>/curated/hadoop (P15-WO-01 contract) and writes
+#                             the Phase 4 JSON-lines export to
+#                             s3://<SC_CURATED_BUCKET>/curated/hadoop/<snapshot>/<runId>/phase4-jsonl/
+#                             (four *.jsonl, export-manifest.json last), keyed by (snapshot, runId)
+#                             only; the run directory stays under <prefix>/<env>/out/attempt-<n>/.
+#                             --attempt goes into BOTH the output root and the driver's --attempt.
 #   SC_EMR_SERVICE_ROLE       EMR service role name (terraform output)
 #   SC_EMR_INSTANCE_PROFILE   EMR EC2 instance profile name (terraform output)
 #   SC_EMR_SUBNET_ID          subnet id for the cluster (terraform output)
@@ -108,15 +133,63 @@
 #             refused, and --max-minutes must cover the state machine's worst case. --env must be
 #             course and SC_S3_PREFIX bounded-run (the state machine only reads bounded-run/ keys).
 #             The approval record must also contain "engine: workflow".
+#             Staged-input checksums (P15-WO-16a, review finding 2b): with --execute every staged
+#             input (jars, bootstrap, DTD, DBLP object, OpenAlex, Crossref, each ORCID object, the
+#             Spark configuration documents) is read with head-object --checksum-mode ENABLED and
+#             must carry a whole-object ChecksumSHA256 (one PUT with --checksum-algorithm SHA256;
+#             a missing or composite checksum is refused before start-execution); run-summary.json
+#             records them as inputs.checksumsSha256 (S3 key -> base64). The approval record does
+#             not carry expected values: the chain comparison is the experiment stages' job.
 #             Workflow options: --no-hadoop (Spark only), --run-spark, --spark-jar-key <key under
-#             <prefix>/<env>/inputs/>, --spark-arg <value> (repeatable; [A-Za-z0-9._=:/,+-] only).
+#             <prefix>/<env>/inputs/> (default jars/scholarchain-spark-assembly.jar),
+#             --spark-arg <value> (repeatable; [A-Za-z0-9._=:/,+-] only).
+#             Spark step input contract (P15-WO-16, rule spark-step-inputs/1; checked before any
+#             AWS call, dry runs too). The state machine runs spark-submit --class
+#             org.scholarchain.spark.SparkAnalyticsMain <jar> <spark args> (modules/workflow
+#             spark_args_prefix; a test ties the class). The --spark-arg values are that entry
+#             point's argv and must be exactly the seven flags of AnalyticsRunner.BaseFlags
+#             (modules/spark LocalRun.scala; a test ties the list), each once, each with a value:
+#               --hadoop-run-dir     s3://<SC_ARTIFACT_BUCKET>/bounded-run/course/out/attempt-<n>/<snapshot>/<hadoop run ID>
+#                                    (the Hadoop step's run directory; <snapshot> = --snapshot)
+#               --hadoop-format      sequencefile (PipelineDriver writes SequenceFile<Text,Text> parts)
+#               --resolution-run-dir s3://<SC_CURATED_BUCKET>/curated/entity-resolution/<snapshot>/<ER run ID>
+#               --config             s3://<SC_ARTIFACT_BUCKET>/bounded-run/course/inputs/config/application.conf
+#               --spark-config       s3://<SC_ARTIFACT_BUCKET>/bounded-run/course/inputs/config/spark-analytics.conf
+#               --output-root        s3://<graph bucket>/graph/spark/<snapshot> (the loader reads
+#                                    graph/spark/<snapshot>/<Spark run ID>/)
+#               --attempt            equal to --attempt (the Spark run ID depends on it)
+#             With --execute it also checks read-only (head-object) that both configuration
+#             documents and the Hadoop run's _SUCCESS and _run-manifest.json exist. Not checked:
+#             the ER run directory (curated bucket) and the output root (graph bucket); the caller
+#             has no read permission there. A Spark-only run (--no-hadoop) does not check or claim
+#             the Hadoop output root out/attempt-<n>/ (the Hadoop step of the same attempt wrote it).
 #             Workflow environment variable NAMES (terraform output values):
 #               SC_PIPELINE_STATE_MACHINE_ARN   pipeline_state_machine_arn
 #               SC_ARTIFACT_BUCKET              bucket_names.artifact
 #               SC_EMR_INSTANCE_TYPE            emr_bounds.instance_type
-#               SC_EMR_MAX_NODES                emr_bounds.max_nodes
+#               SC_EMR_MAX_NODES                emr_bounds.max_nodes (the managed bound)
+#               SC_EMR_FIXED_NODES              emr_bounds.fixed_max_nodes (the fixed bound)
+#               SC_EMR_HADOOP_CLIENT_HEAP_MB    emr_bounds.hadoop_client_heap_mb (recorded)
 #               SC_PIPELINE_MAX_SECONDS         emr_bounds.execution_timeout_seconds
+#               SC_CURATED_BUCKET               bucket_names.curated
 #               SC_AWS_REGION                   region
+#
+# Client heap (P15-WO-06 item 3): the Hadoop step's client JVM on the primary node gets
+# HADOOP_CLIENT_OPTS=-Xmx<HADOOP_CLIENT_HEAP_MB>m -XX:+PrintCommandLineFlags (`env` inside the
+# server-side timeout, before `bash -c`). Direct engine: the constant below, equal to the course
+# Terraform default (a test ties them); workflow engine: Terraform's emr_hadoop_client_heap_mb.
+# -XX:+PrintCommandLineFlags makes the step stdout show the MaxHeapSize the JVM really got.
+#
+# After a failed or timed-out run: use a NEW --attempt. The old attempt's output root and any
+# partial phase4-jsonl objects stay (the EMR role cannot delete *.jsonl or export-manifest.json;
+# P15-WO-01 review finding 1), and this script refuses an attempt whose output root is not empty.
+# The export folder is keyed by (snapshot, runId), and the run ID changes with --attempt.
+# Step output: this script does not read the step log. The driver prints `jsonl <file> lines=<n>
+# sha256=<hex>` x4, `jsonl export: <uri>` and `complete: <run dir>/_run-manifest.json` to the step
+# stdout, which EMR writes to <LogUri><clusterId>/steps/<stepId>/stdout.gz (workflow:
+# s3://<logs bucket>/logs/emr/); the same four line counts and sha256 values are the files[] of
+# <export uri>export-manifest.json. run-summary.json records the expected export URI, the cluster ID
+# and the log prefix for an experiment collector (read-only role).
 set -euo pipefail
 
 readonly MAIN_CLASS="org.scholarchain.hadoop.PipelineDriver"
@@ -131,6 +204,16 @@ readonly ALLOWED_ENGINES=("direct" "workflow")
 readonly WORKFLOW_MAX_ATTEMPT=99 # equals the attempt bound of the state machine's Validate state (a test ties them)
 readonly WORKFLOW_MAX_SNAPSHOT_CHARS=64 # equals the snapshot bound of the Validate state (a test ties them)
 readonly WORKFLOW_MAX_ARGS=64           # equals the argument-count bound of the Validate state (a test ties them)
+readonly ALLOWED_CAPACITY=("fixed" "managed") # the Validate state's capacity_modes with Spot task nodes (a test ties them)
+# Snapshot rule: the P15-WO-01 intersection (driver export segment, S3Layout, entity resolution);
+# the workflow engine also caps the length at WORKFLOW_MAX_SNAPSHOT_CHARS.
+readonly SNAPSHOT_RE='^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$'
+readonly DBLP_RELEASE="2026-11-01" # the pinned release; the driver's --sv dblp= below
+readonly DBLP_OBJECT_RE="^dblp-${DBLP_RELEASE}-[A-Za-z0-9._-]+\\.xml$"
+readonly DEFAULT_DBLP_OBJECT="dblp-${DBLP_RELEASE}-sample.xml"
+readonly HADOOP_CLIENT_HEAP_MB=3072 # direct engine; equals emr_hadoop_client_heap_mb's default (a test ties them)
+# Same element as hadoop_client_env in infra/terraform/modules/workflow/main.tf (a test ties them).
+readonly HADOOP_CLIENT_ENV="HADOOP_CLIENT_OPTS=-Xmx${HADOOP_CLIENT_HEAP_MB}m -XX:+PrintCommandLineFlags"
 readonly POLL_SECONDS=30
 # Server-side bounds (see "Runtime bounds" above).
 readonly KILL_AFTER_SECONDS=60
@@ -149,13 +232,33 @@ readonly STEP_SCRIPT='set -euo pipefail; jar_uri="$1"; node_jar="$2"; shift 2; t
 readonly DTD_LOCAL="/home/hadoop/dblp-2023-06-28.dtd"
 readonly DTD_FILE="dblp-2023-06-28.dtd"
 
-# Input files (names under the committed bounded samples; uploaded by a human/dataset step).
-readonly DBLP_FILE="dblp-2026-11-01-sample.xml"
+# Input files (names under the committed bounded samples; uploaded by a human/dataset step). The
+# DBLP object is --dblp-object (a real prefix staged by scripts/stage-dblp-prefix.sh).
 readonly OPENALEX_WORKS_FILE="openalex-works-sample.jsonl"
 readonly OPENALEX_AUTHORS_FILE="openalex-authors-sample.jsonl"
 readonly CROSSREF_FILE="crossref-works-sample.jsonl"
 readonly ORCID_GLOB="orcid-synthetic-9999-0000-0000-00*.xml"
 readonly ORCID_PREFIX_FILTER="orcid-synthetic-9999-0000-0000-00"
+
+# Spark step inputs (P15-WO-16; rule spark-step-inputs/1; header "Spark step input contract").
+readonly SPARK_INPUTS_RULE="spark-step-inputs/1"
+# The state machine's Spark entry point (modules/workflow spark_args_prefix; a test ties them).
+readonly SPARK_MAIN_CLASS="org.scholarchain.spark.SparkAnalyticsMain"
+# AnalyticsRunner.BaseFlags (modules/spark LocalRun.scala; a test ties the set). All seven are
+# required here (AnalyticsRunner defaults --attempt to 1; this script requires it equal --attempt).
+readonly SPARK_FLAGS=(--hadoop-run-dir --hadoop-format --resolution-run-dir --config --spark-config --output-root --attempt)
+# PipelineDriver writes SequenceFile<Text, Text> parts (modules/hadoop JobSupport.scala); the
+# other PartFormat value, jsonl, is for local JSON-lines fixtures only.
+readonly SPARK_HADOOP_FORMAT="sequencefile"
+# Keys under <prefix>/<env>/inputs/ (staged by the human; scripts/README.md "Staging before
+# Experiment A"). The configuration documents are copies of the committed
+# modules/spark/src/test/resources/config/local-sample-{application,spark-analytics}.conf unless
+# the human stages others under the same keys.
+readonly SPARK_JAR_KEY_DEFAULT="jars/scholarchain-spark-assembly.jar"
+readonly SPARK_APP_CONFIG_KEY="config/application.conf"
+readonly SPARK_ANALYTICS_CONFIG_KEY="config/spark-analytics.conf"
+readonly SPARK_RUN_DIR_RE='^run-[A-Za-z0-9._-]+$'
+readonly BUCKET_NAME_RE='^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$'
 
 die() {
   echo "ERROR: $*" >&2
@@ -217,6 +320,9 @@ RUN_SPARK=0
 SPARK_JAR_KEY=""
 SPARK_ARGS=()
 STEP_TIMEOUT_GIVEN=0
+CAPACITY="fixed"
+DBLP_FILE="$DEFAULT_DBLP_OBJECT"
+DBLP_SHA256=""
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -236,6 +342,9 @@ while [[ $# -gt 0 ]]; do
     --run-spark) RUN_SPARK=1; shift ;;
     --spark-jar-key) SPARK_JAR_KEY="${2:-}"; shift 2 ;;
     --spark-arg) SPARK_ARGS+=("${2:-}"); shift 2 ;;
+    --capacity) CAPACITY="${2:-}"; shift 2 ;;
+    --dblp-object) DBLP_FILE="${2:-}"; shift 2 ;;
+    --dblp-sha256) DBLP_SHA256="${2:-}"; shift 2 ;;
     -h | --help) usage; exit 0 ;;
     *) die "unknown argument: $1 (see --help)" ;;
   esac
@@ -244,7 +353,12 @@ done
 [[ -n "$ENVIRONMENT" ]] || die "--env is required (one of: ${ALLOWED_ENVS[*]})"
 contains "$ENVIRONMENT" "${ALLOWED_ENVS[@]}" || die "unknown environment '$ENVIRONMENT' (allowed: ${ALLOWED_ENVS[*]})"
 [[ -n "$SNAPSHOT" ]] || die "--snapshot is required"
-[[ "$SNAPSHOT" =~ ^[A-Za-z0-9._-]+$ ]] || die "--snapshot may contain only letters, digits, dot, underscore, hyphen"
+[[ "$SNAPSHOT" =~ $SNAPSHOT_RE ]] ||
+  die "--snapshot must match ${SNAPSHOT_RE} (letters, digits, dot, underscore, hyphen; first a letter or digit; at most 128)"
+contains "$CAPACITY" "${ALLOWED_CAPACITY[@]}" || die "--capacity must be one of: ${ALLOWED_CAPACITY[*]}"
+[[ "$DBLP_FILE" =~ $DBLP_OBJECT_RE ]] ||
+  die "--dblp-object must match ${DBLP_OBJECT_RE} (an object of the pinned DBLP release ${DBLP_RELEASE}, the driver's --sv dblp=${DBLP_RELEASE})"
+[[ -z "$DBLP_SHA256" || "$DBLP_SHA256" =~ ^[0-9a-f]{64}$ ]] || die "--dblp-sha256 must be 64 lowercase hex characters"
 is_pos_int "$ATTEMPT" || die "--attempt must be a positive integer"
 is_pos_int "$MAX_INSTANCES" || die "--max-instances must be a positive integer"
 is_pos_int "$MAX_MINUTES" || die "--max-minutes must be a positive integer"
@@ -286,11 +400,19 @@ if ((release_major < MIN_RELEASE_MAJOR || (release_major == MIN_RELEASE_MAJOR &&
   die "SC_EMR_RELEASE ${RELEASE} is below ${MIN_RELEASE}; the server-side auto-termination bound cannot be set, refusing"
 fi
 
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 if [[ -z "$REPORT_DIR" ]]; then
-  REPORT_DIR="build/bounded-run-report/${ENVIRONMENT}-$(date -u +%Y%m%dT%H%M%SZ)"
+  # Under the repository whatever the working directory.
+  REPORT_DIR="${REPO_ROOT}/build/bounded-run-report/${ENVIRONMENT}-$(date -u +%Y%m%dT%H%M%SZ)"
 fi
+# P15-WO-06b (re-review R1): a relative report directory would depend on the working directory.
+[[ "$REPORT_DIR" == /* ]] ||
+  die "--report-dir must be an absolute path (got '${REPORT_DIR}'); the attempt claim is also written to the fixed ledger under ${REPO_ROOT}/build/bounded-run-report/claims/"
 
-readonly REQUIRED_VARS=(SC_ARTIFACT_BUCKET SC_EMR_SERVICE_ROLE SC_EMR_INSTANCE_PROFILE SC_EMR_SUBNET_ID SC_EMR_LOG_URI)
+CURATED="${SC_CURATED_BUCKET:-}"
+[[ -z "$CURATED" || "$CURATED" =~ ^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$ ]] || die "SC_CURATED_BUCKET is not an S3 bucket name"
+
+readonly REQUIRED_VARS=(SC_ARTIFACT_BUCKET SC_CURATED_BUCKET SC_EMR_SERVICE_ROLE SC_EMR_INSTANCE_PROFILE SC_EMR_SUBNET_ID SC_EMR_LOG_URI)
 
 missing=()
 for v in "${REQUIRED_VARS[@]}"; do
@@ -304,10 +426,16 @@ JAR_URI="${INPUT_BASE}/${JAR_KEY}"
 BOOTSTRAP_URI="${INPUT_BASE}/bootstrap/fetch-dtd.sh"
 DTD_URI="${INPUT_BASE}/dtd/${DTD_FILE}"
 SNAPSHOT_PREFIX_URI="${OUTPUT_ROOT}/${SNAPSHOT}/"
+DBLP_KEY="${PREFIX}/${ENVIRONMENT}/inputs/dblp/${DBLP_FILE}"
+# P15-WO-01 contract: the export root; the driver appends /<snapshot>/<runId>/phase4-jsonl/.
+EXPORT_ROOT="s3://${CURATED:-<SC_CURATED_BUCKET>}/curated/hadoop"
 
-# Driver arguments. Source versions are fixed by the committed sample provenance files.
+# Driver arguments. Source versions are fixed by the committed sample provenance files; the DBLP
+# object is a prefix of the pinned release (--sv dblp=DBLP_RELEASE). --attempt is the same number as
+# the output root's attempt-<n> (both change together; the run ID depends on it).
 DRIVER_ARGS=(
   --output-root "$OUTPUT_ROOT"
+  --export-jsonl-root "$EXPORT_ROOT"
   --snapshot "$SNAPSHOT"
   --dtd "$DTD_LOCAL"
   --dblp "${INPUT_BASE}/dblp/${DBLP_FILE}"
@@ -315,7 +443,7 @@ DRIVER_ARGS=(
   --openalex-authors "${INPUT_BASE}/openalex/${OPENALEX_AUTHORS_FILE}"
   --crossref-works "${INPUT_BASE}/crossref/${CROSSREF_FILE}"
   --orcid-xml "${INPUT_BASE}/orcid/${ORCID_GLOB}"
-  --sv dblp=2026-11-01 --sv openalex=2026-11-04 --sv crossref=2026-11-04 --sv orcid=SYNTHETIC
+  --sv "dblp=${DBLP_RELEASE}" --sv openalex=2026-11-04 --sv crossref=2026-11-04 --sv orcid=SYNTHETIC
   --reducers "$REDUCERS"
   --max-team-size 100
   --max-block-size 500
@@ -327,6 +455,7 @@ DRIVER_ARGS=(
 # driver arguments. Everything after STEP_SCRIPT is data, never parsed as shell on the master.
 STEP_ARGS=(
   timeout "--kill-after=${KILL_AFTER_SECONDS}" "$STEP_TIMEOUT_SECONDS"
+  env "$HADOOP_CLIENT_ENV"
   bash -c "$STEP_SCRIPT" "$STEP_NAME" "$JAR_URI" "$NODE_JAR" "$MAIN_CLASS" "${DRIVER_ARGS[@]}"
 )
 AUTO_TERMINATION_POLICY="IdleTimeout=${IDLE_TIMEOUT_SECONDS}"
@@ -346,8 +475,6 @@ record_value() {
   local key="$1"
   grep -E "^${key}:[[:space:]]*" "$APPROVAL_RECORD" | head -n 1 | sed -E "s/^${key}:[[:space:]]*//; s/[[:space:]]+\$//" || true
 }
-
-REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 
 check_approval_record() {
   [[ -n "$APPROVAL_RECORD" ]] || die "--approval-record is required with --execute"
@@ -388,24 +515,249 @@ check_approval_record() {
 APPROVED_COST="n/a"
 APPROVED_MAX_COST="n/a"
 
+# ---------------------------------------------------------------- DBLP input object (P15-WO-06)
+# b64_to_hex <base64>: the hex form of an S3 ChecksumSHA256 value.
+b64_to_hex() { printf '%s' "$1" | base64 --decode 2>/dev/null | od -An -tx1 | tr -d ' \n'; }
+# input_checksum <key> (P15-WO-16a, review finding 2b; workflow engine, --execute): read-only
+# head-object of one staged input with --checksum-mode ENABLED; refuses a missing object, an object
+# stored without a SHA-256 checksum, and a composite (multipart) checksum, which is not the file's
+# sha256; adds "<key>": "<base64>" to CHECKSUMS_JSON (run-summary.json inputs.checksumsSha256).
+# Staging uploads use one PUT with --checksum-algorithm SHA256 (scripts/README.md "Staging before
+# Experiment A"), so S3 stores the whole-object SHA-256.
+CHECKSUMS_JSON='{}'
+input_checksum() {
+  local head b64
+  head="$(aws s3api head-object --region "$REGION" --bucket "$BUCKET" --key "$1" --checksum-mode ENABLED --output json 2>/dev/null)" ||
+    die "missing input in S3: s3://${BUCKET}/${1} (nothing started)"
+  b64="$(jq -r '.ChecksumSHA256 // empty' <<<"$head")"
+  [[ -n "$b64" ]] ||
+    die "s3://${BUCKET}/${1} has no SHA-256 checksum in S3; restage it with one PUT and --checksum-algorithm SHA256 (scripts/README.md, Staging before Experiment A; nothing started)"
+  [[ ! "$b64" =~ -[0-9]+$ ]] ||
+    die "s3://${BUCKET}/${1} has a composite (multipart) SHA-256 checksum '${b64}', not the file's sha256; restage it with one PUT (aws s3api put-object --checksum-algorithm SHA256; nothing started)"
+  [[ "$b64" =~ ^[A-Za-z0-9+/]{43}=$ ]] || die "s3://${BUCKET}/${1} has an unexpected ChecksumSHA256 '${b64}' (nothing started)"
+  CHECKSUMS_JSON="$(jq -c --arg k "$1" --arg v "$b64" '. + {($k): $v}' <<<"$CHECKSUMS_JSON")"
+}
+DBLP_BYTES=""
+DBLP_S3_SHA256=""
+# check_dblp_object: read-only head-object of the DBLP key with its checksum; records the size and
+# the S3 SHA-256 (empty when the object was stored without one); with --dblp-sha256 the checksum
+# must exist and equal it. Uploads by scripts/stage-dblp-prefix.sh always carry a SHA-256 checksum.
+check_dblp_object() {
+  local head b64
+  head="$(aws s3api head-object --region "$REGION" --bucket "$BUCKET" --key "$DBLP_KEY" --checksum-mode ENABLED --output json 2>/dev/null)" ||
+    die "missing input in S3: s3://${BUCKET}/${DBLP_KEY} (stage it with scripts/stage-dblp-prefix.sh)"
+  DBLP_BYTES="$(jq -r '.ContentLength // empty' <<<"$head")"
+  b64="$(jq -r '.ChecksumSHA256 // empty' <<<"$head")"
+  if [[ -n "$b64" ]]; then
+    # P15-WO-06a (review finding 5): only the whole-object form (base64 of 32 bytes) is a file's
+    # sha256; a composite "<base64>-<parts>" (multipart upload) is refused, never decoded.
+    [[ ! "$b64" =~ -[0-9]+$ ]] ||
+      die "s3://${BUCKET}/${DBLP_KEY} has a composite (multipart) SHA-256 checksum '${b64}', not a whole-file sha256; restage it with scripts/stage-dblp-prefix.sh (one PUT with a full-object SHA-256)"
+    [[ "$b64" =~ ^[A-Za-z0-9+/]{43}=$ ]] || die "s3://${BUCKET}/${DBLP_KEY} has an unexpected ChecksumSHA256 '${b64}'"
+    DBLP_S3_SHA256="$(b64_to_hex "$b64")"
+    [[ "$DBLP_S3_SHA256" =~ ^[0-9a-f]{64}$ ]] || die "cannot decode the ChecksumSHA256 of s3://${BUCKET}/${DBLP_KEY}"
+  fi
+  if [[ -n "$DBLP_SHA256" ]]; then
+    [[ -n "$DBLP_S3_SHA256" ]] ||
+      die "s3://${BUCKET}/${DBLP_KEY} has no SHA-256 checksum in S3, so --dblp-sha256 cannot be verified (stage it with scripts/stage-dblp-prefix.sh)"
+    [[ "$DBLP_S3_SHA256" == "$DBLP_SHA256" ]] ||
+      die "s3://${BUCKET}/${DBLP_KEY} has sha256 ${DBLP_S3_SHA256}, not the expected --dblp-sha256 ${DBLP_SHA256}"
+  fi
+  echo "dblp input: s3://${BUCKET}/${DBLP_KEY} bytes=${DBLP_BYTES:-unknown} sha256=${DBLP_S3_SHA256:-<no S3 checksum>}"
+}
+# dblp_json: the run-summary record of the DBLP input.
+dblp_json() {
+  jq -n --arg object "$DBLP_FILE" --arg key "s3://${BUCKET}/${DBLP_KEY}" --arg release "$DBLP_RELEASE" \
+    --arg expected "$DBLP_SHA256" --arg s3 "$DBLP_S3_SHA256" --arg bytes "$DBLP_BYTES" \
+    '{object:$object, uri:$key, release:$release, expectedSha256:(if $expected == "" then null else $expected end),
+      s3Sha256:(if $s3 == "" then null else $s3 end), bytes:(if $bytes == "" then null else ($bytes | tonumber) end),
+      sha256Verified:($expected != "" and $expected == $s3)}'
+}
+# The export's sort spill (P15-WO-01a; P15-WO-06b item 5). PipelineDriver.main builds
+# `new Configuration()` and its parser refuses -D options, so scholarchain.jsonl-export.spill-dir
+# and .sort-buffer-bytes could reach it on EMR only through a *-site.xml (a core-site configuration
+# classification); HADOOP_CLIENT_OPTS cannot set the key. Neither engine sets them: the defaults
+# apply (64 MiB sort buffer; spill under the client JVM's java.io.tmpdir, /tmp unless set). Reason:
+# emr-7.x runs on AL2023 (https://docs.aws.amazon.com/linux/al2023/ug/emr.html), whose /tmp is a
+# tmpfs of up to 50% of RAM (https://docs.aws.amazon.com/linux/al2023/ug/compare-al2-al2023-tmp.html),
+# about 8 GiB on the 16 GiB m6g.xlarge primary, against an estimated ~105 MB of sort runs at 50k
+# works; the EBS root volume (15 GiB gp3 from EMR 6.15) and the 2 x 32 GiB data volumes of a
+# *.xlarge (https://docs.aws.amazon.com/emr/latest/ManagementGuide/emr-plan-storage.html) are not
+# used. The EMR docs do not name the data volumes' mount path, so a spill dir there would be an
+# unverified path whose absence fails the export after the run (a lost attempt). Recorded below.
+readonly SPILL_DIR_RECORD='{"key":"scholarchain.jsonl-export.spill-dir","setByThisScript":false,"effective":"default: java.io.tmpdir of the Hadoop client JVM on the primary (/tmp unless set; AL2023 tmpfs, up to 50% of RAM)","sortBufferBytes":"default (scholarchain.jsonl-export.sort-buffer-bytes not set; 64 MiB)","settableOnlyBy":"a *-site.xml on the cluster (core-site configuration classification); not -D, not HADOOP_CLIENT_OPTS","evidence":"declared, not observed: the driver does not print the spill directory"}'
+# export_json <run id or "">: the expected Phase 4 JSON-lines export (P15-WO-01 contract).
+export_json() {
+  jq -n --arg root "$EXPORT_ROOT" --arg snap "$SNAPSHOT" --arg run "$1" --argjson spill "$SPILL_DIR_RECORD" \
+    '{root:$root, keyedBy:["snapshot","runId"], sortSpill:$spill,
+      uri:(if $run == "" then null else "\($root)/\($snap)/\($run)/phase4-jsonl/" end),
+      manifest:(if $run == "" then null else "\($root)/\($snap)/\($run)/phase4-jsonl/export-manifest.json" end),
+      stepStdoutLines:"jsonl <file> lines=<n> sha256=<hex> (x4), then jsonl export: <uri>, then complete: <run dir>/_run-manifest.json",
+      onFailure:"partial *.jsonl objects stay (the EMR role cannot delete them); rerun with a new --attempt (new run ID, new folder) or a human cleanup"}'
+}
+
+# ---------------------------------------------------------------- used attempts (P15-WO-06a, review finding 1)
+# The export folder curated/hadoop/<S>/<runId>/ never expires, while the output root
+# <prefix>/<env>/out/attempt-<n>/ expires after 14 days, so the output-root emptiness check alone
+# would let a used attempt start again after the expiry: the cluster would be provisioned and the
+# driver would then refuse the existing export (wasted provisioning, no data loss). The callers
+# cannot read the curated bucket (the deployment role has no curated permission; widening it is a
+# human security decision), so the check reads this repository's own evidence instead: before any
+# AWS call it refuses an attempt of the same environment and snapshot that an earlier Hadoop run
+# claimed, as recorded in attempt-claim.json (written just before start-execution or
+# create-cluster) or in a run-summary.json, under <repo>/build/bounded-run-report/ or
+# <repo>/docs/agent-runs/ (committed evidence archives).
+# P15-WO-06b (re-review R1): every claim is ALSO written, create-only, to one fixed ledger path in
+# this repository, <repo>/build/bounded-run-report/claims/<env>/<snapshot>/attempt-<n>.json,
+# whatever --report-dir is, and that path is checked first; so a run whose --report-dir lies
+# outside the scanned trees is still seen (this removes review condition C4). Archived ledger
+# entries (archive-evidence.sh copies build/bounded-run-report/*) are found by the scan.
+# Limit: a run started from another clone or machine is not seen (the ledger is this checkout's).
+readonly CLAIM_FILE="attempt-claim.json"
+claim_ledger_path() { printf '%s' "${REPO_ROOT}/build/bounded-run-report/claims/${ENVIRONMENT}/${SNAPSHOT}/attempt-${ATTEMPT}.json"; }
+used_attempt_die() { # used_attempt_die <evidence path>
+  die "attempt ${ATTEMPT} of snapshot ${SNAPSHOT} (env ${ENVIRONMENT}) was already used by a Hadoop run (${1#"${REPO_ROOT}/"}); its export folder under ${EXPORT_ROOT}/${SNAPSHOT}/ never expires and the driver would refuse it after the cluster is provisioned; use a new --attempt"
+}
+check_attempt_unused() {
+  ((RUN_HADOOP == 1)) || return 0
+  local f roots=() hit="" ledger
+  ledger="$(claim_ledger_path)"
+  [[ ! -e "$ledger" ]] || used_attempt_die "$ledger"
+  for f in "${REPO_ROOT}/build/bounded-run-report" "${REPO_ROOT}/docs/agent-runs"; do [[ ! -d "$f" ]] || roots+=("$f"); done
+  ((${#roots[@]} > 0)) || return 0
+  while IFS= read -r -d '' f; do
+    if jq -e --arg e "$ENVIRONMENT" --arg s "$SNAPSHOT" --argjson a "$ATTEMPT" '
+        (.environment == $e and .datasetSnapshot == $s and .attempt == $a)
+        and ((.kind == "bounded-pipeline-attempt-claim" and .runHadoop == true)
+          or (.engine == "workflow" and .configuration.runHadoop == true) or .engine == "direct")' "$f" >/dev/null 2>&1; then
+      hit="$f"
+      break
+    fi
+  done < <(find "${roots[@]}" -type f \( -name "$CLAIM_FILE" -o -name run-summary.json -o -path '*/claims/*/attempt-*.json' \) -print0 2>/dev/null)
+  [[ -z "$hit" ]] || used_attempt_die "$hit"
+}
+write_attempt_claim() { # just before the first AWS write; a refused run before it burns no attempt
+  ((RUN_HADOOP == 1)) || return 0
+  local ledger
+  ledger="$(claim_ledger_path)"
+  mkdir -p "$(dirname "$ledger")"
+  # Create-only (noclobber): a ledger entry that appeared after check_attempt_unused (a concurrent
+  # run of the same attempt) stops this run before its first AWS write.
+  (
+    set -o noclobber
+    jq -n --arg e "$ENVIRONMENT" --arg s "$SNAPSHOT" --argjson a "$ATTEMPT" --arg engine "$ENGINE" --arg cap "$CAPACITY" \
+      --arg out "$OUTPUT_ROOT" --arg export "$EXPORT_ROOT" --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --arg report "$REPORT_DIR" \
+      --arg git "$(git -C "$REPO_ROOT" rev-parse HEAD 2>/dev/null || echo unknown)" \
+      '{kind:"bounded-pipeline-attempt-claim", environment:$e, datasetSnapshot:$s, attempt:$a, runHadoop:true, engine:$engine,
+        capacityMode:$cap, outputRoot:$out, exportRoot:$export, reportDir:$report, claimedAt:$at, gitSha:$git}' >"$ledger"
+  ) 2>/dev/null || used_attempt_die "$ledger"
+  cp "$ledger" "${REPORT_DIR}/${CLAIM_FILE}"
+}
+
+# ---------------------------------------------------------------- Spark step inputs (P15-WO-16)
+# The values the checks below accept are set in SPARK_V_* for the execute-path checks and the run
+# summary. No AWS call; dry runs too. A refusal before start-execution costs nothing, while a
+# wrong value found by SparkAnalyticsMain costs a provisioned cluster.
+SPARK_V_HADOOP_RUN_DIR="" SPARK_V_HADOOP_FORMAT="" SPARK_V_RESOLUTION_RUN_DIR="" SPARK_V_CONFIG=""
+SPARK_V_SPARK_CONFIG="" SPARK_V_OUTPUT_ROOT="" SPARK_V_ATTEMPT="" SPARK_V_HADOOP_KEY=""
+# s3_bucket_ok <bucket> <expected or "">: equal to the expected name, or a bucket name when unset.
+s3_bucket_ok() { if [[ -n "$2" ]]; then [[ "$1" == "$2" ]]; else [[ "$1" =~ $BUCKET_NAME_RE ]]; fi; }
+# spark_uri_parts <uri>: sets SPARK_URI_BUCKET and SPARK_URI_KEY (trailing "/" dropped) or fails.
+spark_uri_parts() {
+  [[ "$1" == s3://*/* ]] || return 1
+  local rest="${1#s3://}"
+  SPARK_URI_BUCKET="${rest%%/*}"
+  SPARK_URI_KEY="${rest#*/}"
+  SPARK_URI_KEY="${SPARK_URI_KEY%/}"
+  [[ -n "$SPARK_URI_KEY" && "$SPARK_URI_KEY" != *//* ]]
+}
+check_spark_step_args() {
+  local n=${#SPARK_ARGS[@]} i flag value seen=" " f known
+  ((n % 2 == 0)) || die "--spark-arg values must be flag/value pairs (${SPARK_INPUTS_RULE}): got ${n} values"
+  for ((i = 0; i < n; i += 2)); do
+    flag="${SPARK_ARGS[i]}"
+    value="${SPARK_ARGS[i + 1]}"
+    known=0
+    for f in "${SPARK_FLAGS[@]}"; do [[ "$flag" != "$f" ]] || known=1; done
+    ((known == 1)) || die "--spark-arg '${flag}' is not a flag of ${SPARK_MAIN_CLASS} (allowed: ${SPARK_FLAGS[*]})"
+    [[ "$seen" != *" ${flag} "* ]] || die "--spark-arg ${flag} is given twice"
+    seen="${seen}${flag} "
+    [[ -n "$value" && "$value" != --* ]] || die "--spark-arg ${flag} needs a value"
+    case "$flag" in
+      --hadoop-run-dir) SPARK_V_HADOOP_RUN_DIR="$value" ;;
+      --hadoop-format) SPARK_V_HADOOP_FORMAT="$value" ;;
+      --resolution-run-dir) SPARK_V_RESOLUTION_RUN_DIR="$value" ;;
+      --config) SPARK_V_CONFIG="$value" ;;
+      --spark-config) SPARK_V_SPARK_CONFIG="$value" ;;
+      --output-root) SPARK_V_OUTPUT_ROOT="$value" ;;
+      --attempt) SPARK_V_ATTEMPT="$value" ;;
+    esac
+  done
+  for f in "${SPARK_FLAGS[@]}"; do
+    [[ "$seen" == *" ${f} "* ]] || die "--spark-arg ${f} is missing (${SPARK_INPUTS_RULE} needs all of: ${SPARK_FLAGS[*]})"
+  done
+  [[ "$SPARK_V_HADOOP_FORMAT" == "$SPARK_HADOOP_FORMAT" ]] ||
+    die "--spark-arg --hadoop-format must be ${SPARK_HADOOP_FORMAT} (PipelineDriver writes SequenceFile parts), not '${SPARK_V_HADOOP_FORMAT}'"
+  [[ "$SPARK_V_ATTEMPT" == "$ATTEMPT" ]] ||
+    die "--spark-arg --attempt ${SPARK_V_ATTEMPT} differs from --attempt ${ATTEMPT} (the Spark run ID depends on it; one attempt number per run)"
+  # Hadoop run directory: <artifact>/<prefix>/<env>/out/attempt-<n>/<snapshot>/<run ID>.
+  local out_prefix="${PREFIX}/${ENVIRONMENT}/out/attempt-" rest hn hs hr
+  spark_uri_parts "$SPARK_V_HADOOP_RUN_DIR" && s3_bucket_ok "$SPARK_URI_BUCKET" "$BUCKET" && [[ "$SPARK_URI_KEY" == "${out_prefix}"* ]] ||
+    die "--spark-arg --hadoop-run-dir must be s3://${BUCKET:-<SC_ARTIFACT_BUCKET>}/${out_prefix}<n>/${SNAPSHOT}/<Hadoop run ID>, not '${SPARK_V_HADOOP_RUN_DIR}'"
+  rest="${SPARK_URI_KEY#"${out_prefix}"}"
+  hn="${rest%%/*}"
+  rest="${rest#*/}"
+  hs="${rest%%/*}"
+  hr="${rest#*/}"
+  [[ "$hn" =~ ^[1-9][0-9]?$ && "$hs" == "$SNAPSHOT" && "$hr" =~ $SPARK_RUN_DIR_RE ]] ||
+    die "--spark-arg --hadoop-run-dir must be s3://${BUCKET:-<SC_ARTIFACT_BUCKET>}/${out_prefix}<n>/${SNAPSHOT}/<Hadoop run ID> (snapshot = --snapshot), not '${SPARK_V_HADOOP_RUN_DIR}'"
+  SPARK_V_HADOOP_KEY="$SPARK_URI_KEY"
+  # Entity-resolution run directory: <curated>/curated/entity-resolution/<snapshot>/<ER run ID>.
+  local er_prefix="curated/entity-resolution/${SNAPSHOT}/"
+  spark_uri_parts "$SPARK_V_RESOLUTION_RUN_DIR" && s3_bucket_ok "$SPARK_URI_BUCKET" "$CURATED" &&
+    [[ "$SPARK_URI_KEY" == "${er_prefix}"* && "${SPARK_URI_KEY#"${er_prefix}"}" =~ $SPARK_RUN_DIR_RE ]] ||
+    die "--spark-arg --resolution-run-dir must be s3://${CURATED:-<SC_CURATED_BUCKET>}/${er_prefix}<ER run ID>, not '${SPARK_V_RESOLUTION_RUN_DIR}'"
+  # Configuration documents: the fixed keys under <prefix>/<env>/inputs/.
+  local inputs="${PREFIX}/${ENVIRONMENT}/inputs"
+  spark_uri_parts "$SPARK_V_CONFIG" && s3_bucket_ok "$SPARK_URI_BUCKET" "$BUCKET" && [[ "$SPARK_URI_KEY" == "${inputs}/${SPARK_APP_CONFIG_KEY}" ]] ||
+    die "--spark-arg --config must be s3://${BUCKET:-<SC_ARTIFACT_BUCKET>}/${inputs}/${SPARK_APP_CONFIG_KEY}, not '${SPARK_V_CONFIG}'"
+  spark_uri_parts "$SPARK_V_SPARK_CONFIG" && s3_bucket_ok "$SPARK_URI_BUCKET" "$BUCKET" && [[ "$SPARK_URI_KEY" == "${inputs}/${SPARK_ANALYTICS_CONFIG_KEY}" ]] ||
+    die "--spark-arg --spark-config must be s3://${BUCKET:-<SC_ARTIFACT_BUCKET>}/${inputs}/${SPARK_ANALYTICS_CONFIG_KEY}, not '${SPARK_V_SPARK_CONFIG}'"
+  # Output root: graph/spark/<snapshot> in the graph bucket (no variable names it; the EMR role can
+  # write only graph/spark/ there, modules/workflow emr_out).
+  spark_uri_parts "$SPARK_V_OUTPUT_ROOT" && [[ "$SPARK_URI_BUCKET" =~ $BUCKET_NAME_RE && "$SPARK_URI_KEY" == "graph/spark/${SNAPSHOT}" ]] ||
+    die "--spark-arg --output-root must be s3://<graph bucket>/graph/spark/${SNAPSHOT} (the loader reads graph/spark/<snapshot>/<Spark run ID>/), not '${SPARK_V_OUTPUT_ROOT}'"
+}
+# spark_inputs_json: the run-summary record of the Spark step inputs (provenance).
+spark_inputs_json() {
+  jq -n --arg rule "$SPARK_INPUTS_RULE" --arg cls "$SPARK_MAIN_CLASS" --arg h "$SPARK_V_HADOOP_RUN_DIR" \
+    --arg f "$SPARK_V_HADOOP_FORMAT" --arg r "$SPARK_V_RESOLUTION_RUN_DIR" --arg c "$SPARK_V_CONFIG" \
+    --arg s "$SPARK_V_SPARK_CONFIG" --arg o "$SPARK_V_OUTPUT_ROOT" --argjson a "$SPARK_V_ATTEMPT" \
+    '{rule:$rule, mainClass:$cls, hadoopRunDir:$h, hadoopFormat:$f, resolutionRunDir:$r, config:$c, sparkConfig:$s,
+      outputRoot:$o, attempt:$a,
+      checkedReadOnlyBeforeStart:["config (head-object)", "sparkConfig (head-object)", "hadoopRunDir/_SUCCESS", "hadoopRunDir/_run-manifest.json"],
+      notChecked:"resolutionRunDir (curated bucket) and outputRoot (graph bucket): the caller has no read permission there; SparkAnalyticsMain refuses a missing input or an existing run directory"}'
+}
+
 # ---------------------------------------------------------------- workflow engine (Phase 12)
 # Starts one execution of the Terraform-defined state machine; the cluster lifecycle and every
 # server-side bound live in the state machine (infra/terraform/modules/workflow). Read-only polling.
 build_workflow_input() { # prints the execution input JSON (the state machine input contract)
   local base="${PREFIX}/${ENVIRONMENT}/inputs"
   local hadoop_json='[]' spark_json='[]'
+  # capacityMode is always sent (the Validate state requires it, P15-WO-06).
   if ((RUN_HADOOP == 1)); then
     hadoop_json="$(printf '%s\0' "${DRIVER_ARGS[@]}" | jq -Rs 'split("\u0000") | .[:-1]')"
   fi
   if ((RUN_SPARK == 1)) && ((${#SPARK_ARGS[@]} > 0)); then
     spark_json="$(printf '%s\0' "${SPARK_ARGS[@]}" | jq -Rs 'split("\u0000") | .[:-1]')"
   fi
-  jq -n --arg snap "$SNAPSHOT" --argjson attempt "$ATTEMPT" \
+  jq -n --arg snap "$SNAPSHOT" --argjson attempt "$ATTEMPT" --arg capacity "$CAPACITY" \
     --argjson runHadoop "$([[ $RUN_HADOOP == 1 ]] && echo true || echo false)" \
     --argjson runSpark "$([[ $RUN_SPARK == 1 ]] && echo true || echo false)" \
     --arg hjar "${base}/${JAR_KEY}" --arg boot "${base}/bootstrap/fetch-dtd.sh" --arg dtd "${base}/dtd/${DTD_FILE}" \
     --arg sjar "${base}/${SPARK_JAR_KEY}" --argjson hargs "$hadoop_json" --argjson sargs "$spark_json" \
-    '{snapshot:$snap, attempt:$attempt, runHadoop:$runHadoop, runSpark:$runSpark}
+    '{snapshot:$snap, attempt:$attempt, capacityMode:$capacity, runHadoop:$runHadoop, runSpark:$runSpark}
      + (if $runHadoop then {hadoopJarKey:$hjar, bootstrapKey:$boot, dtdKey:$dtd, hadoopArgs:$hargs} else {} end)
      + (if $runSpark then {sparkJarKey:$sjar, sparkArgs:$sargs} else {} end)'
 }
@@ -425,7 +777,7 @@ workflow_main() {
   ((${#DRIVER_ARGS[@]} <= WORKFLOW_MAX_ARGS)) || die "more than ${WORKFLOW_MAX_ARGS} Hadoop driver arguments"
   ((RUN_HADOOP == 1 || RUN_SPARK == 1)) || die "nothing to run: --no-hadoop without --run-spark"
   if ((RUN_SPARK == 1)); then
-    [[ -n "$SPARK_JAR_KEY" ]] || die "--run-spark needs --spark-jar-key"
+    [[ -n "$SPARK_JAR_KEY" ]] || SPARK_JAR_KEY="$SPARK_JAR_KEY_DEFAULT" # P15-WO-16
     [[ "$SPARK_JAR_KEY" =~ ^[A-Za-z0-9._/=-]+\.jar$ && "$SPARK_JAR_KEY" != /* && "$SPARK_JAR_KEY" != *..* && "$SPARK_JAR_KEY" != *//* ]] ||
       die "--spark-jar-key must be a relative .jar key without '..'"
     ((${#SPARK_ARGS[@]} <= WORKFLOW_MAX_ARGS)) || die "at most ${WORKFLOW_MAX_ARGS} --spark-arg values"
@@ -443,16 +795,30 @@ workflow_main() {
   for seg in ${JAR_KEY//\// } ${SPARK_JAR_KEY//\// }; do
     [[ "$seg" != "." ]] || die "a jar key may not contain a '.' segment (the state machine refuses it)"
   done
+  ((RUN_SPARK == 0)) || check_spark_step_args # P15-WO-16, spark-step-inputs/1
   local wf_missing=() v
-  for v in SC_PIPELINE_STATE_MACHINE_ARN SC_ARTIFACT_BUCKET SC_EMR_INSTANCE_TYPE SC_EMR_MAX_NODES SC_PIPELINE_MAX_SECONDS; do
+  for v in SC_PIPELINE_STATE_MACHINE_ARN SC_ARTIFACT_BUCKET SC_CURATED_BUCKET SC_EMR_INSTANCE_TYPE SC_EMR_MAX_NODES SC_EMR_FIXED_NODES \
+    SC_EMR_HADOOP_CLIENT_HEAP_MB SC_PIPELINE_MAX_SECONDS; do
     [[ -n "${!v:-}" ]] || wf_missing+=("$v")
   done
   [[ -n "$REGION" ]] || wf_missing+=("SC_AWS_REGION")
   if ((${#wf_missing[@]} == 0)); then
     [[ "$SC_EMR_INSTANCE_TYPE" == "$INSTANCE_TYPE" ]] ||
       die "--instance-type ${INSTANCE_TYPE} differs from the state machine's ${SC_EMR_INSTANCE_TYPE} (terraform output emr_bounds)"
-    [[ "$SC_EMR_MAX_NODES" =~ ^[1-3]$ && "$SC_EMR_MAX_NODES" == "$MAX_INSTANCES" ]] ||
-      die "--max-instances ${MAX_INSTANCES} differs from the state machine's node bound ${SC_EMR_MAX_NODES}"
+    [[ "$SC_EMR_MAX_NODES" =~ ^[1-3]$ && "$SC_EMR_FIXED_NODES" =~ ^[1-3]$ ]] ||
+      die "SC_EMR_MAX_NODES and SC_EMR_FIXED_NODES must be 1..3 (terraform output emr_bounds)"
+    ((SC_EMR_FIXED_NODES <= SC_EMR_MAX_NODES)) || die "SC_EMR_FIXED_NODES ${SC_EMR_FIXED_NODES} exceeds SC_EMR_MAX_NODES ${SC_EMR_MAX_NODES}"
+    # The node bound of the chosen capacity mode (P15-WO-06): fixed = primary + core, managed = the
+    # state machine's whole bound. managed needs a Spot task fleet (max above fixed).
+    local mode_nodes="$SC_EMR_FIXED_NODES"
+    if [[ "$CAPACITY" == "managed" ]]; then
+      ((SC_EMR_MAX_NODES > SC_EMR_FIXED_NODES)) ||
+        die "--capacity managed needs Spot task nodes (emr_spot_task_max_nodes > 0): the state machine's bound ${SC_EMR_MAX_NODES} equals its fixed bound"
+      mode_nodes="$SC_EMR_MAX_NODES"
+    fi
+    [[ "$mode_nodes" == "$MAX_INSTANCES" ]] ||
+      die "--max-instances ${MAX_INSTANCES} differs from the state machine's node bound ${mode_nodes} for --capacity ${CAPACITY}"
+    [[ "$SC_EMR_HADOOP_CLIENT_HEAP_MB" =~ ^[1-9][0-9]{2,3}$ ]] || die "SC_EMR_HADOOP_CLIENT_HEAP_MB must be a number of MiB (terraform output emr_bounds.hadoop_client_heap_mb)"
     [[ "$SC_PIPELINE_MAX_SECONDS" =~ ^[1-9][0-9]*$ ]] || die "SC_PIPELINE_MAX_SECONDS must be a positive integer"
     ((SC_PIPELINE_MAX_SECONDS <= MAX_MINUTES * 60)) ||
       die "--max-minutes ${MAX_MINUTES} is below the state machine's worst case ${SC_PIPELINE_MAX_SECONDS}s"
@@ -469,26 +835,48 @@ workflow_main() {
   echo "environment      : ${ENVIRONMENT}"
   echo "dataset snapshot : ${SNAPSHOT}"
   echo "attempt          : ${ATTEMPT}"
+  echo "capacity mode    : ${CAPACITY}"
   echo "steps            : hadoop=$( ((RUN_HADOOP == 1)) && echo yes || echo no) spark=$( ((RUN_SPARK == 1)) && echo yes || echo no)"
+  if ((RUN_HADOOP == 1)); then
+    echo "dblp input       : s3://${BUCKET:-<SC_ARTIFACT_BUCKET>}/${DBLP_KEY} (expected sha256 ${DBLP_SHA256:-<not given>})"
+    echo "jsonl export     : ${EXPORT_ROOT}/${SNAPSHOT}/<runId>/phase4-jsonl/ (client heap ${SC_EMR_HADOOP_CLIENT_HEAP_MB:-<unset>} MiB)"
+  fi
+  if ((RUN_SPARK == 1)); then
+    echo "spark inputs     : ${SPARK_INPUTS_RULE} OK; ${SPARK_MAIN_CLASS} s3://${BUCKET:-<SC_ARTIFACT_BUCKET>}/${PREFIX}/${ENVIRONMENT}/inputs/${SPARK_JAR_KEY}"
+    echo "  hadoop run dir : ${SPARK_V_HADOOP_RUN_DIR} (${SPARK_V_HADOOP_FORMAT})"
+    echo "  ER run dir     : ${SPARK_V_RESOLUTION_RUN_DIR}"
+    echo "  config         : ${SPARK_V_CONFIG}"
+    echo "  spark config   : ${SPARK_V_SPARK_CONFIG}"
+    echo "  output root    : ${SPARK_V_OUTPUT_ROOT} (attempt ${SPARK_V_ATTEMPT})"
+  fi
   echo "state machine    : ${SC_PIPELINE_STATE_MACHINE_ARN:-<unset: SC_PIPELINE_STATE_MACHINE_ARN>}"
   echo "execution name   : ${exec_name}"
   echo "server-side bound: state machine (Task TimeoutSeconds, step timeout, provisioning bound, Catch -> terminateCluster, IdleTimeout); worst case ${SC_PIPELINE_MAX_SECONDS:-<unset>}s"
   echo "client-side bound: read-only polling for ${MAX_MINUTES} min; the client never creates or terminates the cluster"
-  echo "bounds           : nodes=${SC_EMR_MAX_NODES:-<unset>} (cli ${MAX_INSTANCES}), type=${SC_EMR_INSTANCE_TYPE:-<unset>} (cli ${INSTANCE_TYPE})"
+  echo "bounds           : nodes fixed=${SC_EMR_FIXED_NODES:-<unset>} managed=${SC_EMR_MAX_NODES:-<unset>} (cli ${MAX_INSTANCES}, --capacity ${CAPACITY}), type=${SC_EMR_INSTANCE_TYPE:-<unset>} (cli ${INSTANCE_TYPE})"
   if ((${#wf_missing[@]} > 0)); then echo "unset now        : ${wf_missing[*]}"; else echo "unset now        : none"; fi
   echo "execution input  :"
   jq . "$input_file"
   echo "Planned actions (in order):"
-  echo "  1. check the approval record (also 'engine: workflow'); read-only head-object for each input key"
-  echo "  2. refuse if ${OUTPUT_ROOT}/ already has any object (no delete, no overwrite)"
+  echo "  1. check the approval record (also 'engine: workflow'); read-only head-object --checksum-mode ENABLED for each staged input (refused without a whole-object SHA-256 checksum; recorded as inputs.checksumsSha256)"
+  if ((RUN_HADOOP == 1)); then
+    echo "  2. refuse if ${OUTPUT_ROOT}/ already has any object (no delete, no overwrite)"
+  else
+    echo "  2. Spark only: read-only head-object of both configuration documents and of the Hadoop run's _SUCCESS and _run-manifest.json (the Hadoop output root is not checked: its Hadoop step wrote it)"
+  fi
   echo "  3. aws stepfunctions start-execution --name ${exec_name} (the only write)"
   echo "  4. poll describe-execution every ${POLL_SECONDS}s (read-only) until it ends or ${MAX_MINUTES} min pass"
   echo "  5. on SUCCEEDED: require one run directory with _SUCCESS and _run-manifest.json (hadoop runs), copy the manifest and a run summary to ${REPORT_DIR}/"
 
+  check_workflow_record() {
+    check_approval_record
+    [[ "$(record_value engine)" == "workflow" ]] || die "record lacks 'engine: workflow'"
+    # P15-WO-06: the human approves the capacity mode (A: fixed, B: managed) by name.
+    [[ "$(record_value capacity)" == "$CAPACITY" ]] || die "record 'capacity: $(record_value capacity)' does not match --capacity ${CAPACITY}"
+  }
   if ((EXECUTE == 0)); then
     if [[ -n "$APPROVAL_RECORD" ]]; then
-      check_approval_record
-      [[ "$(record_value engine)" == "workflow" ]] || die "record lacks 'engine: workflow'"
+      check_workflow_record
       echo "approval record OK (local check): estimated-cost-usd=${APPROVED_COST} max-cost-usd=${APPROVED_MAX_COST}"
     fi
     rm -f "$input_file"
@@ -496,26 +884,56 @@ workflow_main() {
   fi
 
   ((${#wf_missing[@]} == 0)) || die "unset environment variables: ${wf_missing[*]}"
-  check_approval_record
-  [[ "$(record_value engine)" == "workflow" ]] || die "record lacks 'engine: workflow'"
+  check_workflow_record
   require_aws_cli
   mkdir -p "$REPORT_DIR"
   cp "$input_file" "${REPORT_DIR}/execution-input.json"
 
   echo "-- read-only input checks"
-  local key
-  for key in $(jq -r '[.hadoopJarKey, .bootstrapKey, .dtdKey, .sparkJarKey] | map(select(. != null)) | .[]' "$input_file"); do
-    aws s3api head-object --region "$REGION" --bucket "$BUCKET" --key "$key" >/dev/null 2>&1 ||
-      die "missing input in S3: s3://${BUCKET}/${key}"
-  done
-  local existing
-  # shellcheck disable=SC2016 # JMESPath literal
-  existing="$(aws s3api list-objects-v2 --region "$REGION" --bucket "$BUCKET" \
-    --prefix "${PREFIX}/${ENVIRONMENT}/out/attempt-${ATTEMPT}/" --max-keys 1 \
-    --query 'length(Contents || `[]`)' --output text)" || die "could not list the output prefix (AWS call failed)"
-  [[ "$existing" =~ ^[0-9]+$ ]] || die "unexpected listing result '${existing}'"
-  ((existing == 0)) || die "output prefix ${OUTPUT_ROOT}/ is not empty; use a new --attempt"
+  # P15-WO-16a (review finding 2b): every staged input is read with its S3 SHA-256 checksum
+  # (head-object --checksum-mode ENABLED); an input without a whole-object ChecksumSHA256 is
+  # refused, and the values go to run-summary.json inputs.checksumsSha256 (S3 key -> base64), which
+  # the experiment stages compare across the chain. The Hadoop run's _SUCCESS and _run-manifest.json
+  # (written by EMR, not staged) are checked for existence only.
+  local key base_inputs="${PREFIX}/${ENVIRONMENT}/inputs" staged=()
+  while IFS= read -r key; do staged+=("$key"); done < <(jq -r '[.hadoopJarKey, .bootstrapKey, .dtdKey, .sparkJarKey] | map(select(. != null)) | .[]' "$input_file")
+  if ((RUN_HADOOP == 1)); then
+    check_dblp_object
+    # P15-WO-06a (review INFO b): the other driver inputs too, as the direct engine does.
+    staged+=("$DBLP_KEY" "${base_inputs}/openalex/${OPENALEX_WORKS_FILE}" "${base_inputs}/openalex/${OPENALEX_AUTHORS_FILE}"
+      "${base_inputs}/crossref/${CROSSREF_FILE}")
+    local orcid_keys
+    orcid_keys="$(aws s3api list-objects-v2 --region "$REGION" --bucket "$BUCKET" \
+      --prefix "${base_inputs}/orcid/${ORCID_PREFIX_FILTER}" --query 'Contents[].Key' --output json)" ||
+      die "could not list ORCID inputs (AWS call failed; nothing started)"
+    jq -e 'type == "array" and length > 0 and all(type == "string")' <<<"$orcid_keys" >/dev/null 2>&1 ||
+      die "no ORCID synthetic inputs under s3://${BUCKET}/${base_inputs}/orcid/"
+    while IFS= read -r key; do staged+=("$key"); done < <(jq -r '.[]' <<<"$orcid_keys")
+  fi
+  if ((RUN_SPARK == 1)); then
+    # P15-WO-16: the Spark step's inputs that the caller can read (artifact bucket), before any write.
+    staged+=("${base_inputs}/${SPARK_APP_CONFIG_KEY}" "${base_inputs}/${SPARK_ANALYTICS_CONFIG_KEY}")
+    for key in "${SPARK_V_HADOOP_KEY}/_SUCCESS" "${SPARK_V_HADOOP_KEY}/_run-manifest.json"; do
+      aws s3api head-object --region "$REGION" --bucket "$BUCKET" --key "$key" >/dev/null 2>&1 ||
+        die "missing Spark input in S3: s3://${BUCKET}/${key} (nothing started)"
+    done
+  fi
+  CHECKSUMS_JSON='{}'
+  for key in "${staged[@]}"; do input_checksum "$key"; done
+  if ((RUN_HADOOP == 1)); then
+    # The Hadoop output root of this attempt must be empty. Not for a Spark-only run (P15-WO-16):
+    # the Hadoop step of the same attempt wrote it, and the Spark step writes only under
+    # --output-root (graph/spark/<snapshot>/); SparkAnalyticsMain refuses an existing run directory.
+    local existing
+    # shellcheck disable=SC2016 # JMESPath literal
+    existing="$(aws s3api list-objects-v2 --region "$REGION" --bucket "$BUCKET" \
+      --prefix "${PREFIX}/${ENVIRONMENT}/out/attempt-${ATTEMPT}/" --max-keys 1 \
+      --query 'length(Contents || `[]`)' --output text)" || die "could not list the output prefix (AWS call failed)"
+    [[ "$existing" =~ ^[0-9]+$ ]] || die "unexpected listing result '${existing}'"
+    ((existing == 0)) || die "output prefix ${OUTPUT_ROOT}/ is not empty; use a new --attempt (a failed attempt's output and any partial phase4-jsonl export stay; nothing is deleted)"
+  fi
 
+  write_attempt_claim
   echo "-- starting execution ${exec_name}"
   local exec_arn status="" start=$SECONDS
   exec_arn="$(aws stepfunctions start-execution --region "$REGION" --state-machine-arn "$SC_PIPELINE_STATE_MACHINE_ARN" \
@@ -532,7 +950,7 @@ workflow_main() {
     --query '{status:status, startDate:startDate, stopDate:stopDate, error:error, cause:cause, output:output}' \
     --output json >"${REPORT_DIR}/execution.json" || true
   [[ "$status" == "SUCCEEDED" ]] ||
-    die "execution ended ${status:-unknown} (or polling bound reached); evidence ${REPORT_DIR}/execution.json; cluster logs under SC_EMR_LOG_URI; the state machine terminates the cluster on every failure path"
+    die "execution ended ${status:-unknown} (or polling bound reached); evidence ${REPORT_DIR}/execution.json; cluster logs under SC_EMR_LOG_URI; the state machine terminates the cluster on every failure path; rerun only with a NEW --attempt (attempt ${ATTEMPT}'s output and any partial phase4-jsonl objects under ${EXPORT_ROOT}/${SNAPSHOT}/ stay)"
 
   local run_uri="" run_id=""
   if ((RUN_HADOOP == 1)); then
@@ -562,27 +980,43 @@ workflow_main() {
     --argjson maxSeconds "$SC_PIPELINE_MAX_SECONDS" --argjson hadoop "$( ((RUN_HADOOP == 1)) && echo true || echo false)" \
     --argjson spark "$( ((RUN_SPARK == 1)) && echo true || echo false)" --arg sparkJar "$SPARK_JAR_KEY" --arg jar "$JAR_KEY" \
     --arg outRoot "$OUTPUT_ROOT" --arg runId "$run_id" --arg runUri "$run_uri" \
-    '{engine:"workflow", environment:$env, datasetSnapshot:$snap, attempt:$attempt, executionArn:$exec,
+    --arg capacity "$CAPACITY" --argjson heap "$SC_EMR_HADOOP_CLIENT_HEAP_MB" \
+    --arg heapEvidence "declared: SC_EMR_HADOOP_CLIENT_HEAP_MB as given by the caller (terraform output emr_bounds.hadoop_client_heap_mb), not read from the deployed state machine; authoritative: the -XX:MaxHeapSize=<bytes> line at the top of the Hadoop step's stdout (outputs.stepLogs)" \
+    --argjson dblp "$( ((RUN_HADOOP == 1)) && dblp_json || echo null)" \
+    --argjson sparkInputs "$( ((RUN_SPARK == 1)) && spark_inputs_json || echo null)" \
+    --argjson checksums "$CHECKSUMS_JSON" \
+    --argjson export "$( ((RUN_HADOOP == 1)) && export_json "$run_id" || echo null)" \
+    '($out[0].output // "{}" | (try fromjson catch {}) | .clusterId // null) as $cluster |
+     {engine:"workflow", environment:$env, datasetSnapshot:$snap, attempt:$attempt, executionArn:$exec,
       approvalRecord:$record, approvedEstimatedCostUsd:$cost, execution:$out[0],
       gitSha:$git, region:$region, stateMachineArn:$sm,
       configuration:{instanceType:$type, maxNodes:$nodes, maxMinutes:$minutes, executionTimeoutSeconds:$maxSeconds,
         runHadoop:$hadoop, runSpark:$spark, hadoopJarKey:(if $hadoop then $jar else null end),
-        sparkJarKey:(if $spark then $sparkJar else null end), executionInput:"execution-input.json"},
-      runIds:{executionArn:$exec, hadoopRunId:(if $runId == "" then null else $runId end)},
+        sparkJarKey:(if $spark then $sparkJar else null end), executionInput:"execution-input.json",
+        capacityMode:$capacity, hadoopClientHeapMbDeclared:(if $hadoop then $heap else null end),
+        hadoopClientHeapEvidence:(if $hadoop then $heapEvidence else null end)},
+      inputs:{dblp:$dblp, spark:$sparkInputs, checksumsSha256:$checksums,
+        checksumsNote:"S3 key -> ChecksumSHA256 (base64 of the whole-object sha256) of every staged input, read with head-object --checksum-mode ENABLED before start-execution (P15-WO-16a)"},
+      runIds:{executionArn:$exec, hadoopRunId:(if $runId == "" then null else $runId end), emrClusterId:$cluster},
       outputs:{outputRoot:$outRoot, hadoopRunUri:(if $runUri == "" then null else $runUri end),
-        hadoopManifest:(if $runUri == "" then null else "_run-manifest.json" end)}}' >"${REPORT_DIR}/run-summary.json"
+        hadoopManifest:(if $runUri == "" then null else "_run-manifest.json" end),
+        jsonlExport:$export,
+        stepLogs:(if $cluster == null then null else "<logs bucket>/logs/emr/\($cluster)/steps/<stepId>/stdout.gz" end)}}' >"${REPORT_DIR}/run-summary.json"
   rm -f "$input_file"
   echo "OK: execution ${exec_arn} SUCCEEDED; report ${REPORT_DIR}; the state machine terminated its cluster"
   exit 0
 }
 
 contains "$ENGINE" "${ALLOWED_ENGINES[@]}" || die "unknown engine '$ENGINE' (allowed: ${ALLOWED_ENGINES[*]})"
+check_attempt_unused # both engines, dry run too; local files only, no AWS call
 if [[ "$ENGINE" == "workflow" ]]; then
   workflow_main
 fi
 if ((RUN_HADOOP == 0 || RUN_SPARK == 1)) || [[ -n "$SPARK_JAR_KEY" ]] || ((${#SPARK_ARGS[@]} > 0)); then
   die "--no-hadoop, --run-spark, --spark-jar-key and --spark-arg need --engine workflow"
 fi
+# The direct engine creates instance groups without scaling: fixed capacity only.
+[[ "$CAPACITY" == "fixed" ]] || die "--capacity ${CAPACITY} needs --engine workflow (the direct engine has fixed capacity only)"
 
 # ---------------------------------------------------------------- dry-run
 print_plan() {
@@ -604,6 +1038,9 @@ print_plan() {
   echo "jar              : ${JAR_URI}"
   echo "main class       : ${MAIN_CLASS}"
   echo "output root      : ${OUTPUT_ROOT} (driver appends /${SNAPSHOT}/<runId>/)"
+  echo "dblp input       : ${INPUT_BASE}/dblp/${DBLP_FILE} (expected sha256 ${DBLP_SHA256:-<not given>})"
+  echo "jsonl export     : ${EXPORT_ROOT}/${SNAPSHOT}/<runId>/phase4-jsonl/ (keyed by snapshot and runId)"
+  echo "client heap      : ${HADOOP_CLIENT_ENV}"
   echo "report dir       : ${REPORT_DIR}"
   echo "approval record  : ${APPROVAL_RECORD:-<none>}"
   echo "env var names    : required ${REQUIRED_VARS[*]} SC_AWS_REGION (or AWS_REGION)"
@@ -682,12 +1119,12 @@ s3_exists() { # read-only
 
 echo "-- read-only input checks"
 for uri in "$JAR_URI" "$BOOTSTRAP_URI" "$DTD_URI" \
-  "${INPUT_BASE}/dblp/${DBLP_FILE}" \
   "${INPUT_BASE}/openalex/${OPENALEX_WORKS_FILE}" \
   "${INPUT_BASE}/openalex/${OPENALEX_AUTHORS_FILE}" \
   "${INPUT_BASE}/crossref/${CROSSREF_FILE}"; do
   s3_exists "$uri" || die "missing input in S3: $uri"
 done
+check_dblp_object
 # Fail closed: a failed AWS call (AccessDenied, throttling, network) aborts; it is never read as "empty".
 # The backticks below are JMESPath literals, not shell command substitution.
 # shellcheck disable=SC2016
@@ -705,7 +1142,7 @@ existing="$(aws s3api list-objects-v2 --region "$REGION" --bucket "$BUCKET" \
   die "could not list output prefix ${OUTPUT_ROOT}/ (AWS call failed; aborting before create-cluster): $(head -c 300 "${WORK_DIR}/existing-list.err")"
 [[ "$existing" =~ ^[0-9]+$ ]] || die "unexpected listing result '${existing}' for ${OUTPUT_ROOT}/; aborting before create-cluster"
 if ((existing > 0)); then
-  die "output prefix ${OUTPUT_ROOT}/ is not empty; use a new --attempt (nothing is deleted or overwritten)"
+  die "output prefix ${OUTPUT_ROOT}/ is not empty; use a new --attempt (nothing is deleted or overwritten; a failed attempt's partial phase4-jsonl export stays too)"
 fi
 
 jar_info="$(aws s3api head-object --region "$REGION" --bucket "$BUCKET" --key "${PREFIX}/${ENVIRONMENT}/inputs/${JAR_KEY}" \
@@ -762,6 +1199,7 @@ DEADLINE_UTC="$(utc_after_minutes "$MAX_MINUTES")"
 [[ "$DEADLINE_UTC" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]] ||
   die "could not compute the bound deadline tag; aborting before create-cluster"
 
+write_attempt_claim
 echo "-- creating cluster (auto-terminates when the step ends; ${AUTO_TERMINATION_POLICY}; step timeout ${STEP_TIMEOUT_SECONDS}s)"
 # If the installed CLI does not know --auto-termination-policy it rejects the call before any
 # cluster exists, and set -e stops here (fail closed).
@@ -825,7 +1263,7 @@ fi
 STEP_STATE="$(aws emr list-steps --region "$REGION" --cluster-id "$CLUSTER_ID" --query 'Steps[0].Status.State' --output text)"
 echo "step state: ${STEP_STATE}; cluster state: ${STATE}"
 [[ "$STEP_STATE" == "COMPLETED" ]] ||
-  die "step did not complete (state ${STEP_STATE}; exit 124 or 137 in the step log means the ${STEP_TIMEOUT_SECONDS}s server-side timeout fired); see EMR logs at ${SC_EMR_LOG_URI}"
+  die "step did not complete (state ${STEP_STATE}; exit 124 or 137 in the step log means the ${STEP_TIMEOUT_SECONDS}s server-side timeout fired); see EMR logs at ${SC_EMR_LOG_URI}; rerun only with a NEW --attempt (partial output and phase4-jsonl objects stay)"
 
 echo "-- verifying outputs"
 run_prefixes="$(aws s3api list-objects-v2 --region "$REGION" --bucket "$BUCKET" \
@@ -855,7 +1293,13 @@ jq -n --arg env "$ENVIRONMENT" --arg snap "$SNAPSHOT" --arg run "$RUN_ID" --arg 
   --argjson stepTimeout "$STEP_TIMEOUT_SECONDS" --argjson killAfter "$KILL_AFTER_SECONDS" \
   --argjson idle "$IDLE_TIMEOUT_SECONDS" --arg deadline "$DEADLINE_UTC" \
   --arg git "$(git -C "$REPO_ROOT" rev-parse HEAD 2>/dev/null || echo unknown)" \
-  '{engine:"direct", gitSha:$git, environment:$env, datasetSnapshot:$snap, runId:$run, clusterId:$cluster, outputUri:$out, region:$region,
+  --argjson heap "$HADOOP_CLIENT_HEAP_MB" --argjson dblp "$(dblp_json)" --argjson export "$(export_json "$RUN_ID")" \
+  --arg logUri "$SC_EMR_LOG_URI" --argjson attempt "$ATTEMPT" \
+  '{engine:"direct", gitSha:$git, environment:$env, datasetSnapshot:$snap, attempt:$attempt, runId:$run, clusterId:$cluster, outputUri:$out, region:$region,
+    capacityMode:"fixed", hadoopClientHeapMbDeclared:$heap,
+    hadoopClientHeapEvidence:"declared: the -Xmx this script put in the step argv (HADOOP_CLIENT_ENV); authoritative: the -XX:MaxHeapSize=<bytes> line at the top of the Hadoop step stdout (stepLogs)",
+    inputs:{dblp:$dblp}, jsonlExport:$export,
+    stepLogs:"\($logUri | sub("/$"; ""))/\($cluster)/steps/<stepId>/stdout.gz",
     instanceType:$type, maxInstances:$inst, maxMinutes:$minutes, emrRelease:$release, jarObject:$jar,
     serverSideBounds:{stepTimeoutSeconds:$stepTimeout, killAfterSeconds:$killAfter,
       autoTerminationIdleTimeoutSeconds:$idle, autoTerminate:true, boundDeadlineUtc:$deadline},

@@ -1,0 +1,9 @@
+# P15-WO-07c (experiment-engineer): final repairs F1-F3 before the commit
+
+Owner: experiment-engineer. Paths: `experiments/**`, `load-tests/**`. Offline, no Scala. Input: `docs/agent-runs/phase-15/reviews/P15-WO-15-17-18-final-code-reviewer.md` findings 1, 2 (collector side), 3.
+
+1. F1: a single-stage retry works after the retry manifest is committed: the code-unchanged check between stages accepts exactly one kind of change: ADDED retry manifests of this same experiment whose command differs from the stage being retried only in `outputDir`, `--previous`, `--spark-attempt` and `--record` (state the rule in `experiments/README.md` and in the code; any other change still refuses). Test: committed A3 and A4 retry manifests are accepted; a retry manifest that changes anything else, or any change outside `experiments/p15-*/manifest.json` additions, is refused.
+2. F2, collector side (orchestrator default; the storage-side fix is not made unless the human asks): the loader summary takes `vectorsWithheldByCap` and `vectorCap` from the pass that wrote the vectors (the pass whose vector entry is LOADED with cap counters); a later ALREADY_LOADED pass reports them as "not recorded in this pass (see pass <n>)", never 0; `combine_stages.py` reports the experiment's withheld count from that pass. Test the ALREADY_LOADED resume case.
+3. F3: (a) C and F count max(written, messages accepted by SQS / sent); (b) a loader raw directory without `stage-result.json` counts its upper bound (the cap it was run with); (c) refuse when a run record exists but its raw directory is missing, and state "no `sbt clean` on the experiment day" in the README.
+
+Tests and mutants for each (fail-before by mutation); rerun `experiments/tests/run_tests.sh --mutants` and paste the real output; re-validate all manifests. Edit/Write only for file changes. Never touch the test marker. Structured report contract.

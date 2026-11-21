@@ -24,6 +24,13 @@ trait JobExecutor {
   def name: String
 
   def execute(job: Job): Either[String, Map[String, Long]]
+
+  /** Hadoop framework counters of a finished job (task counts, records, shuffle bytes, failed
+    * attempts), recorded under `variable.frameworkCounters` of the run manifest as provenance. They
+    * are never part of `counters` (the ScholarChain counter group). Empty when the executor has
+    * none (the test harness).
+    */
+  def frameworkCounters(job: Job): Map[String, Long] = Map.empty
 }
 
 object HadoopExecutor extends JobExecutor {
@@ -37,6 +44,15 @@ object HadoopExecutor extends JobExecutor {
       case scala.util.control.NonFatal(e) =>
         Left(s"job ${job.getJobName} could not run: ${e.getClass.getSimpleName}: ${e.getMessage}")
     }
+
+  /** `TaskCounter` and `JobCounter` values named in `JobSupport.FrameworkTaskCounters` and
+    * `FrameworkJobCounters` (zeros kept: zero failed attempts is evidence too), plus every non-zero
+    * `FileSystemCounter` as `fs.<NAME>`. A failure to read them gives an empty map: they are
+    * provenance only and never fail a finished job.
+    */
+  override def frameworkCounters(job: Job): Map[String, Long] =
+    try JobSupport.frameworkCounterMap(job.getCounters)
+    catch { case scala.util.control.NonFatal(_) => Map.empty }
 }
 
 /** Largest values seen across the run (maximum over reducers). */
@@ -148,6 +164,124 @@ object PipelineDriver {
       SchemaVersions.all.map(s => s"schema.${s.current.replaceFirst("-v[0-9]+$", "")}" -> s.current)
 
   def runDir(rc: RunConfig): String = s"${rc.outputRoot}/${rc.datasetSnapshot}/${rc.runId}"
+
+  private[hadoop] val FrameworkCountersNote =
+    "Hadoop TaskCounter, JobCounter and non-zero FileSystemCounter values per job as reported by " +
+      "the job runner; task counts, shuffle bytes and failed attempts depend on the cluster and " +
+      "split sizes; empty for the in-memory harness"
+
+  // ---- JSON-lines export in the same run (P15-WO-01) -------------------------------------------
+
+  /** `<exportRoot>/<snapshot>/<runId>/phase4-jsonl`: with `exportRoot` =
+    * `s3://<curated bucket>/curated/hadoop` this is the entity-resolution input folder
+    * `curated/hadoop/<snapshot>/<runId>/phase4-jsonl/` (`S3Layout.curatedHadoopTable`).
+    */
+  def exportDir(exportRoot: String, rc: RunConfig): String =
+    s"${exportRoot.reverse.dropWhile(_ == '/').reverse}/${rc.datasetSnapshot}/${rc.runId}/" +
+      Phase4JsonlExport.TableName
+
+  /** A snapshot used in an export path must be one plain S3 key segment (`S3Layout.segment` keeps
+    * it unencoded), so the folder the driver writes is the folder entity-resolution reads.
+    */
+  private val PlainSegment = "^[A-Za-z0-9._=-]+$".r
+
+  private[hadoop] def exportProblem(rc: RunConfig, exportRoot: String): Option[String] =
+    if (exportRoot.trim.isEmpty) Some("--export-jsonl-root must not be blank")
+    else if (
+      !PlainSegment.matches(rc.datasetSnapshot) || rc.datasetSnapshot == "." ||
+      rc.datasetSnapshot == ".."
+    )
+      Some(
+        s"--export-jsonl-root needs a snapshot of [A-Za-z0-9._=-] only (one plain S3 key segment); got '${rc.datasetSnapshot}'"
+      )
+    else None
+
+  /** The export written (or found, for an already complete run) by `runAndExport`. */
+  final case class ExportOutcome(
+      dir: String,
+      alreadyPresent: Boolean,
+      result: Phase4JsonlExport.ExportResult
+  )
+
+  /** `run`, then, when `exportRoot` is given, the Phase 4 JSON-lines export of the finished run
+    * into `exportDir(exportRoot, rc)` through the Hadoop `FileSystem` API (`Phase4JsonlExport.
+    * exportRunFs`: same files and bytes as the standalone command, create-only, one invalid value
+    * fails it). The export runs only after `_run-manifest.json` and `_SUCCESS` exist.
+    *
+    *   - Before any job runs, the export target must be absent or an empty directory; otherwise
+    *     nothing is run or written.
+    *   - A run that is already complete: an absent or empty target gets the export; a non-empty
+    *     target is accepted only when it holds exactly the bytes the export would write
+    *     (`verifyExportFs`, nothing written), otherwise refused.
+    *   - A failed export leaves the complete run in place; the message says so. After a failed
+    *     write the export removes the files it created where it may; on S3 the EMR role may not
+    *     delete `*.jsonl` or `export-manifest.json`, so the partial objects stay, the message says
+    *     `PARTIAL OUTPUT REMAINS` and a re-run of the same attempt is refused (the folder is
+    *     non-empty and not the export). Recovery: a new `--attempt` (a new run ID, so a new export
+    *     folder) or a human cleanup of the folder. Where everything could be removed (a local
+    *     target), re-running the same command retries the export.
+    *
+    * The export folder is keyed by (snapshot, run ID) only, not by the output root: two runs with
+    * different output roots and the same run ID (same inputs, settings and attempt) name the same
+    * folder, and the second is refused (before any job runs, the folder being non-empty; or, for a
+    * complete run, by the byte check, since the export manifest names the run directory).
+    *
+    * The export root is not part of the run ID (like the output root).
+    */
+  def runAndExport(
+      base: Configuration,
+      rc: RunConfig,
+      executor: JobExecutor,
+      exportRoot: Option[String]
+  ): Either[String, (PipelineResult, Option[ExportOutcome])] =
+    exportRoot match {
+      case None       => run(base, rc, executor).map(_ -> None)
+      case Some(root) =>
+        if (rc.problems.nonEmpty) Left(rc.problems.mkString("; "))
+        else
+          exportProblem(rc, root).toLeft(()).flatMap { _ =>
+            val target = exportDir(root, rc)
+            val runSuccess = new Path(runDir(rc), "_SUCCESS")
+            val complete =
+              try Right(runSuccess.getFileSystem(base).exists(runSuccess))
+              catch {
+                case scala.util.control.NonFatal(e) =>
+                  Left(s"cannot check ${runSuccess}: ${e.getMessage}")
+              }
+            for {
+              done <- complete
+              _ <-
+                if (done) Right(())
+                else
+                  Phase4JsonlExport
+                    .targetProblem(base, target)
+                    .map(why => s"jsonl export target refused before any job ran: $why")
+                    .toLeft(())
+              r <- run(base, rc, executor)
+              e <- exportAfter(base, r, target)
+            } yield (r, Some(e))
+          }
+    }
+
+  private def exportAfter(
+      base: Configuration,
+      r: PipelineResult,
+      target: String
+  ): Either[String, ExportOutcome] = {
+    val present = r.alreadyComplete && Phase4JsonlExport.isNonEmptyDirectory(base, target)
+    val outcome =
+      if (present)
+        Phase4JsonlExport.verifyExportFs(base, r.runDir, target).map(ExportOutcome(target, true, _))
+      else
+        Phase4JsonlExport.exportRunFs(base, r.runDir, target).map(ExportOutcome(target, false, _))
+    outcome.left.map { why =>
+      val recovery =
+        if (!why.contains("PARTIAL OUTPUT REMAINS")) ""
+        else
+          s"; recovery: re-run with a new --attempt (a new run ID, so a new export folder), or a human removes $target"
+      s"jsonl export into $target failed; the run itself is complete at ${r.runDir}: $why$recovery"
+    }
+  }
 
   // ---- run id -----------------------------------------------------------------------------------
 
@@ -290,6 +424,7 @@ object PipelineDriver {
     var millis = Map.empty[String, Long]
     var skipped = Vector.empty[(String, String)]
     var jobInputs = Map.empty[String, Vector[String]]
+    var framework = Map.empty[String, Map[String, Long]]
 
     def execute(name: String, rcJob: RunConfig, inputs: Seq[String])(
         build: Configuration => Job
@@ -314,6 +449,7 @@ object PipelineDriver {
         results :+= result
         millis += name -> (System.nanoTime() - t0) / 1000000L
         jobInputs += name -> inputs.toVector
+        framework += name -> executor.frameworkCounters(job)
       }
 
     def streamDirs(jobs: Seq[String], stream: String): Seq[String] =
@@ -382,6 +518,7 @@ object PipelineDriver {
             outputs,
             obs,
             millis,
+            framework,
             started
           )
         writeText(base, new Path(dir, "_run-manifest.json"), ujson.write(manifest, indent = 2))
@@ -401,6 +538,7 @@ object PipelineDriver {
       outputs: Vector[(String, (Vector[(String, String)], Vector[String]))],
       obs: Observed,
       millis: Map[String, Long],
+      framework: Map[String, Map[String, Long]],
       started: Long
   ): ujson.Value = {
     def counters(c: Map[String, Long]) =
@@ -488,6 +626,11 @@ object PipelineDriver {
         "elapsedMillisTotal" -> ujson.Num(((System.nanoTime() - started) / 1000000L).toDouble),
         "elapsedMillisPerJob" -> ujson.Obj.from(
           millis.toVector.sortBy(_._1).map((k, v) => k -> ujson.Num(v.toDouble))
+        ),
+        // P15-WO-01: provenance for the scale experiments; never part of `counters`.
+        "frameworkCountersNote" -> FrameworkCountersNote,
+        "frameworkCounters" -> ujson.Obj.from(
+          framework.toVector.sortBy(_._1).map((j, c) => j -> counters(c))
         )
       )
     )
@@ -513,7 +656,8 @@ object PipelineDriver {
     "max-block-size",
     "max-link-members",
     "code-version",
-    "attempt"
+    "attempt",
+    "export-jsonl-root"
   )
 
   private val Usage =
@@ -521,7 +665,9 @@ object PipelineDriver {
       "[--dblp <path>] [--openalex-works <path>] [--openalex-authors <path>] " +
       "[--crossref-works <path>] [--orcid-xml <path-or-glob>] [--sv <dataset>=<version> ...] " +
       "[--reducers N] [--max-team-size N] [--max-block-size N] [--max-link-members N] " +
-      "[--code-version <v>] [--attempt N]  (each flag at most once; only --sv for different " +
+      "[--code-version <v>] [--attempt N] [--export-jsonl-root <dir>]  (each flag at most once; " +
+      "--export-jsonl-root writes the JSON-lines export to <dir>/<snapshot>/<runId>/phase4-jsonl " +
+      "after the run; only --sv for different " +
       "datasets repeats)"
 
   private def parseSv(s: String): Either[String, (String, String)] =
@@ -629,10 +775,25 @@ object PipelineDriver {
         conf.set("fs.defaultFS", "file:///")
       }
       rc <- configFromArgs(conf, parsed)
-      r <- run(conf, rc, HadoopExecutor)
+      r <- runAndExport(
+        conf,
+        rc,
+        HadoopExecutor,
+        parsed.get("export-jsonl-root").flatMap(_.lastOption)
+      )
     } yield r
     outcome match {
-      case Right(r) =>
+      case Right((r, exported)) =>
+        exported.foreach { e =>
+          e.result.files.foreach(f =>
+            println(s"jsonl ${f.file} lines=${f.lines} sha256=${f.sha256}")
+          )
+          println(
+            (if (e.alreadyPresent) "jsonl export already present (verified): "
+             else "jsonl export: ") + e.result.manifestPath
+          )
+        }
+        // Last line stays the run manifest (scripts and the README read it).
         println(
           (if (r.alreadyComplete) "already complete: "
            else "complete: ") + r.runDir + "/_run-manifest.json"

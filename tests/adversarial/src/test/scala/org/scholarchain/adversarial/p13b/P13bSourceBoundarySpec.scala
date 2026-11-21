@@ -303,6 +303,11 @@ class P13bSourceBoundarySpec extends munit.FunSuite {
       Reviewed(
         "deployed-shape SQS URLs for BatchMain runs over injected in-memory ports (no SQS client built); Access.Deployed live factories refuse under MUnit",
         Map(aws("sqs.eu-west-1.") -> 2)
+      ),
+    "modules/spark/src/test/scala/org/scholarchain/spark/CourseCloudConfigSpec.scala" ->
+      Reviewed(
+        "a NEPTUNE_ENDPOINT render value with a made-up cluster ID (c0ffee000000), reviewed 2026-11-21: only parsed by ConfigLoader (core; HostRe check, no lookup), compared in assertions and copied into a temp-dir run manifest; spark depends only on core and builds no Neptune or other network client",
+        Map(aws("scholarchain-course-graph.cluster-c0ffee000000.us-east-1.neptune.") -> 1)
       )
   )
 

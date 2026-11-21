@@ -1,7 +1,7 @@
 package org.scholarchain.hadoop
 
 import java.nio.charset.StandardCharsets
-import java.nio.file.{Files, Path, Paths}
+import java.nio.file.{Files, Path, Paths, StandardOpenOption}
 import java.security.MessageDigest
 
 import scala.jdk.CollectionConverters.*
@@ -365,15 +365,30 @@ class Phase4JsonlExportSpec extends munit.FunSuite {
     assert(!Files.exists(out), "output must not be created")
   }
 
-  private def failing(afterWrites: Int): (Path, Array[Byte]) => Unit = {
+  /** A create-only opener, as the real one (`create(path, overwrite = false)`). */
+  private def plainOpen(p: Path): java.io.OutputStream =
+    Files.newOutputStream(p, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)
+
+  /** Files after the first `afterWrites` are created, take one byte and then fail: a truncated file
+    * is left behind, as a real I/O error can.
+    */
+  private def failing(afterWrites: Int): Path => java.io.OutputStream = {
     var n = 0
-    (p, b) => {
+    p => {
       n += 1
-      if (n > afterWrites) {
-        Files.write(p, Array[Byte](1)) // a truncated file is left behind, as a real I/O error can
-        throw new java.io.IOException("disk full (injected)")
-      }
-      Files.write(p, b); ()
+      val os = plainOpen(p)
+      if (n <= afterWrites) os
+      else
+        new java.io.FilterOutputStream(os) {
+          private var written = 0
+          override def write(b: Int): Unit = {
+            if (written >= 1) throw new java.io.IOException("disk full (injected)")
+            written += 1
+            out.write(b)
+          }
+          override def write(b: Array[Byte], off: Int, len: Int): Unit =
+            (off until off + len).foreach(i => write(b(i).toInt))
+        }
     }
   }
 
@@ -403,7 +418,7 @@ class Phase4JsonlExportSpec extends munit.FunSuite {
     val out = TestSupport.tempDir("wf-stuck").resolve("out")
     // The writer also drops a foreign file the run did not create; the directory then cannot be
     // removed (non-recursive delete) and must be reported, with the foreign file untouched.
-    val w: (Path, Array[Byte]) => Unit = (p, _) => {
+    val w: Path => java.io.OutputStream = p => {
       Files.write(p.getParent.resolve("foreign.txt"), Array[Byte](7))
       throw new java.io.IOException("boom")
     }
@@ -411,6 +426,294 @@ class Phase4JsonlExportSpec extends munit.FunSuite {
     assert(r.left.exists(_.contains("PARTIAL OUTPUT REMAINS at")), r.toString)
     assert(r.left.exists(_.contains(out.toString)), r.toString)
     assert(Files.exists(out.resolve("foreign.txt")))
+  }
+
+  /** P15-WO-01 review finding 4: a file is registered for cleanup only after its create-only open
+    * returned, so a file another writer created first is never deleted.
+    */
+  test("a file another writer created first is never deleted by the cleanup") {
+    Vector(0, 1).foreach { raceAt =>
+      val out = TestSupport.tempDir(s"wf-race-$raceAt")
+      val raced = Phase4JsonlExport.Specs(raceAt).file
+      val open: Path => java.io.OutputStream = p => {
+        if (p.getFileName.toString == raced) Files.writeString(p, "theirs")
+        plainOpen(p) // CREATE_NEW: fails, the file exists
+      }
+      val r = Phase4JsonlExport.exportRun(run, out, open)
+      assert(r.left.exists(_.contains("write failed")), r.toString)
+      assert(
+        r.left.exists(_.contains(s"PARTIAL OUTPUT REMAINS at $out")) &&
+          r.left.exists(_.contains(s"not created by this run, left alone: $raced")),
+        r.toString
+      )
+      assertEquals(Files.readString(out.resolve(raced)), "theirs")
+      // what this run did create (the files before the raced one) was removed
+      assertEquals(listNames(out), Vector(raced))
+    }
+  }
+
+  /** P15-WO-01a: the bounded sort gives the same bytes however small the buffer is. */
+  test("bounded memory: a tiny sort buffer (many spills, multi-level merge) gives the same bytes") {
+    val (reference, _) = exported()
+    val spill = TestSupport.tempDir("jsonl-spill")
+    val out = fresh("jsonl-tiny-buffer")
+    val opts = Phase4JsonlExport.SortOptions(budgetBytes = 2048L, spillDir = spill, maxFanIn = 2)
+    val r = Phase4JsonlExport.exportRun(run, out, plainOpen, Phase4JsonlExport.Specs, opts)
+    assert(r.isRight, r.toString)
+    (Phase4JsonlExport.Specs.map(_.file) :+ Phase4JsonlExport.ManifestName).foreach { n =>
+      assertEquals(
+        Files.readAllBytes(out.resolve(n)).toVector,
+        Files.readAllBytes(reference.resolve(n)).toVector,
+        n
+      )
+    }
+    assertEquals(listNames(spill), Vector.empty[String], "the spill directory is cleaned up")
+    // and through the FileSystem entry with the configuration keys, verify included
+    val conf = new Configuration()
+    conf.set("fs.defaultFS", "file:///")
+    conf.setLong(Phase4JsonlExport.SortBufferKey, 4096L)
+    conf.set(Phase4JsonlExport.SpillDirKey, spill.toString)
+    val out2 = fresh("jsonl-tiny-buffer-fs")
+    assert(Phase4JsonlExport.exportRunFs(conf, run.toString, out2.toString).isRight)
+    val v = Phase4JsonlExport.verifyExportFs(conf, run.toString, reference.toString)
+    assert(v.isRight, v.toString)
+    assertEquals(v.map(_.files), r.map(_.files))
+    assertEquals(listNames(spill), Vector.empty[String], "the spill directory is cleaned up")
+  }
+
+  test("bounded memory: the spill directory is removed also when validation fails") {
+    val copy = runWithStream("works", emptyParts = 1)
+    val conf = new Configuration()
+    conf.set("fs.defaultFS", "file:///")
+    val part = copy.resolve("works").resolve("part-r-00000")
+    Files.delete(part)
+    val w = org.apache.hadoop.io.SequenceFile.createWriter(
+      conf,
+      org.apache.hadoop.io.SequenceFile.Writer.file(new org.apache.hadoop.fs.Path(part.toUri)),
+      org.apache.hadoop.io.SequenceFile.Writer.keyClass(classOf[org.apache.hadoop.io.Text]),
+      org.apache.hadoop.io.SequenceFile.Writer.valueClass(classOf[org.apache.hadoop.io.Text])
+    )
+    // two bad rows: the error names the first in sorted order (b before c), as before
+    w.append(new org.apache.hadoop.io.Text("doi:10.1/c"), new org.apache.hadoop.io.Text("{}"))
+    w.append(new org.apache.hadoop.io.Text("doi:10.1/b"), new org.apache.hadoop.io.Text("{}"))
+    w.close()
+    val spill = TestSupport.tempDir("jsonl-spill-fail")
+    val out = fresh("jsonl-spill-fail-out")
+    val opts = Phase4JsonlExport.SortOptions(budgetBytes = 64L, spillDir = spill, maxFanIn = 2)
+    val r = Phase4JsonlExport.exportRun(copy, out, plainOpen, Phase4JsonlExport.Specs, opts)
+    assert(r.left.exists(_.contains("works: invalid WorkRecord (key doi:10.1/b:")), r.toString)
+    assert(!Files.exists(out), "nothing may be written")
+    assertEquals(listNames(spill), Vector.empty[String])
+  }
+
+  // ---- P15-WO-01b ------------------------------------------------------------------------------
+
+  /** A pass-2 tap that rewrites the rows of `file` with `alter` (and closes the real iterator). */
+  private def tapOn(
+      file: String,
+      alter: Iterator[(String, String)] => Iterator[(String, String)]
+  ): Phase4JsonlExport.Pass2Tap =
+    (spec, it) =>
+      if (spec.file != file) it
+      else
+        new ExternalRowSort.RowIterator {
+          private val inner = alter(it)
+          def hasNext: Boolean = inner.hasNext
+          def next(): (String, String) = inner.next()
+          def close(): Unit = it.close()
+        }
+
+  /** Item 1 (re-review finding 1): the write pass is checked against the validation pass. */
+  test("a write pass that differs from the validation pass fails, and no manifest is written") {
+    val changed = tapOn(
+      "works.jsonl",
+      _.zipWithIndex.map {
+        case ((k, v), 0) => (k, v + " ") // same line count, other bytes
+        case (row, _)    => row
+      }
+    )
+    val dropped = tapOn("selected-works.jsonl", _.drop(1)) // one line fewer
+    Vector("works.jsonl" -> changed, "selected-works.jsonl" -> dropped).foreach { (file, tap) =>
+      val out = TestSupport.tempDir(s"pass2-$file") // pre-existing and empty: it is kept
+      val r = Phase4JsonlExport.exportRun(
+        run,
+        out,
+        plainOpen,
+        Phase4JsonlExport.Specs,
+        Phase4JsonlExport.SortOptions(),
+        tap
+      )
+      assert(
+        r.left.exists(_.contains(s"$file: the write pass differs from the validation pass")),
+        r.toString
+      )
+      assert(
+        r.left.exists(_.contains("partial output created by this run was removed")),
+        r.toString
+      )
+      assert(!Files.exists(out.resolve(Phase4JsonlExport.ManifestName)), "no export-manifest.json")
+      assertEquals(listNames(out), Vector.empty[String])
+    }
+    // control: the identity tap exports
+    val ok = Phase4JsonlExport.exportRun(
+      run,
+      fresh("pass2-identity"),
+      plainOpen,
+      Phase4JsonlExport.Specs,
+      Phase4JsonlExport.SortOptions(),
+      Phase4JsonlExport.NoTap
+    )
+    assert(ok.isRight, ok.toString)
+  }
+
+  /** Item 3 (re-review finding 3): spill files that cannot be removed are reported by path, on
+    * success (stderr; the export itself is complete) and on failure (in the message).
+    */
+  test("spill files that cannot be removed are reported, on success and on failure") {
+    import java.nio.file.attribute.PosixFilePermissions
+    Vector(false, true).foreach { failWrite =>
+      val spill = TestSupport.tempDir(s"jsonl-spill-stuck-$failWrite")
+      var locked: Option[Path] = None
+      val lock: Phase4JsonlExport.Pass2Tap = (spec, it) => {
+        if (locked.isEmpty) {
+          val tmp = spill.resolve(listNames(spill).head) // the export's private directory
+          Files.setPosixFilePermissions(tmp, PosixFilePermissions.fromString("r-xr-xr-x"))
+          locked = Some(tmp)
+        }
+        if (failWrite) tapOn(spec.file, _.drop(1))(spec, it) else it
+      }
+      val err = new java.io.ByteArrayOutputStream
+      val r = Console.withErr(new java.io.PrintStream(err, true, "UTF-8")) {
+        Phase4JsonlExport.exportRun(
+          run,
+          fresh(s"jsonl-stuck-out-$failWrite"),
+          plainOpen,
+          Phase4JsonlExport.Specs,
+          Phase4JsonlExport.SortOptions(spillDir = spill),
+          lock
+        )
+      }
+      val stderr = err.toString("UTF-8")
+      val tmp = locked.getOrElse(fail("the tap never ran"))
+      val leftovers = listNames(tmp)
+      assertEquals(leftovers.size, Phase4JsonlExport.Specs.size, "one run file per stream remains")
+      val report = if (failWrite) r.left.getOrElse(fail(r.toString)) else stderr
+      if (!failWrite) assert(r.isRight, r.toString)
+      assert(report.contains("TEMPORARY FILES REMAIN"), report)
+      (tmp.toString +: leftovers.map(n => tmp.resolve(n).toString)).foreach { p =>
+        assert(report.contains(p), s"$p not reported in: $report")
+      }
+      Files.setPosixFilePermissions(tmp, PosixFilePermissions.fromString("rwx------"))
+      leftovers.foreach(n => Files.delete(tmp.resolve(n)))
+      Files.delete(tmp)
+    }
+  }
+
+  /** Item 3: the heap probe's child-JVM scratch directory is removed after the child ends. */
+  test("ExportHeapProbe.runChild removes its scratch directory") {
+    val parent = TestSupport.tempDir("probe-scratch")
+    val (code, _, err) = ExportHeapProbe.runChild(
+      Seq("-Xmx64m"),
+      Seq("/nonexistent/run-x", fresh("probe-out").toString, "", ""),
+      parent
+    )
+    assertEquals(code, 2, err)
+    assert(err.contains("not a directory"), err)
+    assertEquals(listNames(parent), Vector.empty[String], "no scratch directory is left")
+  }
+
+  /** P15-WO-01a peak heap: the export runs in a child JVM whose heap is SMALLER than the stream it
+    * exports (so a design that holds the stream cannot fit; the control run shows it), and records
+    * the peak heap, also with the production default sort buffer.
+    */
+  test("bounded memory: a stream larger than the child heap exports under -Xmx64m") {
+    val dir = TestSupport.tempDir("jsonl-heap")
+    val big = runWithStream("works", emptyParts = 0)
+    val conf = new Configuration()
+    conf.set("fs.defaultFS", "file:///")
+    val value = lines(exported()._1.resolve("works.jsonl")).maxBy(_.length)
+    // ~96 MiB of values: larger than the whole child heap even as compact (Latin-1) strings
+    val rows = math.max(1, (96 * 1024 * 1024) / value.length)
+    (0 until 4).foreach { p =>
+      val w = org.apache.hadoop.io.SequenceFile.createWriter(
+        conf,
+        org.apache.hadoop.io.SequenceFile.Writer.file(
+          new org.apache.hadoop.fs.Path(big.resolve("works").resolve(f"part-r-$p%05d").toUri)
+        ),
+        org.apache.hadoop.io.SequenceFile.Writer.keyClass(classOf[org.apache.hadoop.io.Text]),
+        org.apache.hadoop.io.SequenceFile.Writer.valueClass(classOf[org.apache.hadoop.io.Text])
+      )
+      val k = new org.apache.hadoop.io.Text
+      val v = new org.apache.hadoop.io.Text(value)
+      // keys interleaved across parts and descending inside each part: the merge must reorder
+      (p until rows by 4).reverse.foreach { i =>
+        k.set(f"w$i%09d")
+        w.append(k, v)
+      }
+      w.close()
+    }
+    val out = dir.resolve("out")
+    val (code, stdout, err) = ExportHeapProbe.runChild(
+      Seq("-Xmx64m"),
+      Seq(big.toString, out.toString, dir.resolve("spill").toString, "8388608")
+    )
+    assertEquals(code, 0, err.takeRight(4000))
+    val report = ujson.read(stdout.linesIterator.toVector.last)
+    val worksInfo = report("files").arr.find(_("file").str == "works.jsonl").get
+    assertEquals(worksInfo("lines").num.toInt, rows)
+    val worksBytes = Files.size(out.resolve("works.jsonl"))
+    val maxHeap = report("maxHeapBytes").num.toLong
+    assert(
+      worksBytes > maxHeap,
+      s"the stream ($worksBytes bytes UTF-8) must exceed the whole heap ($maxHeap) for this test"
+    )
+    val got = lines(out.resolve("works.jsonl"))
+    assertEquals(got.size, rows)
+    assert(got.forall(_ == value))
+    println(
+      s"WO01A-HEAP synthetic works.jsonl=$worksBytes bytes, rows=$rows, " + ujson.write(report)
+    )
+    // Control: the same input with the whole stream in ONE buffer (as the earlier design held it)
+    // runs out of memory under the same heap, so the first run's success is a real bound.
+    val (ctl, _, ctlErr) = ExportHeapProbe.runChild(
+      Seq("-Xmx64m"),
+      Seq(
+        big.toString,
+        dir.resolve("out-ctl").toString,
+        dir.resolve("spill").toString,
+        "1073741824"
+      )
+    )
+    assertEquals(ctl, 3, s"expected OutOfMemoryError: ${ctlErr.takeRight(2000)}")
+    // The production default sort buffer (64 MiB estimated) on the same input, with its peak.
+    val (dflt, dfltOut, dfltErr) = ExportHeapProbe.runChild(
+      Seq("-Xmx128m"),
+      Seq(big.toString, dir.resolve("out-default").toString, dir.resolve("spill").toString, "")
+    )
+    assertEquals(dflt, 0, dfltErr.takeRight(4000))
+    val dfltReport = ujson.read(dfltOut.linesIterator.toVector.last)
+    assertEquals(dfltReport("files"), report("files"))
+    println(s"WO01A-HEAP synthetic, default buffer: " + ujson.write(dfltReport))
+  }
+
+  test("peak heap of the export over the committed samples (default settings, child JVM)") {
+    val dir = TestSupport.tempDir("jsonl-heap-sample")
+    val out = dir.resolve("out")
+    val (code, stdout, err) = ExportHeapProbe.runChild(
+      Seq("-Xmx64m"),
+      Seq(run.toString, out.toString, "", "")
+    )
+    assertEquals(code, 0, err.takeRight(4000))
+    val report = ujson.read(stdout.linesIterator.toVector.last)
+    val (reference, _) = exported()
+    (Phase4JsonlExport.Specs.map(_.file) :+ Phase4JsonlExport.ManifestName).foreach { n =>
+      assertEquals(
+        Files.readAllBytes(out.resolve(n)).toVector,
+        Files.readAllBytes(reference.resolve(n)).toVector,
+        n
+      )
+    }
+    println(s"WO01A-HEAP committed samples: " + ujson.write(report))
   }
 
   /** P5-WO-P3-EXPORT: the all-source `works` stream is the endpoint lookup for candidate recall. */
@@ -461,7 +764,7 @@ class Phase4JsonlExportSpec extends munit.FunSuite {
   test("works.jsonl is additive: the three earlier files keep their exact bytes") {
     val legacy = fresh("jsonl-legacy")
     val full = fresh("jsonl-full")
-    val plain: (Path, Array[Byte]) => Unit = (p, b) => { Files.write(p, b); () }
+    val plain: Path => java.io.OutputStream = plainOpen
     assert(
       Phase4JsonlExport.exportRun(run, legacy, plain, Phase4JsonlExport.Specs.take(3)).isRight
     )

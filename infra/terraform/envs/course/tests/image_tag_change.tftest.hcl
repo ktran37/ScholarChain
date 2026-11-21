@@ -72,6 +72,10 @@ override_resource {
   target = module.foundation.aws_iam_role_policy_attachment.readonly
   values = {}
 }
+override_resource {
+  target = module.foundation.aws_iam_role_policy.readonly_s3vectors
+  values = {}
+}
 
 run "deploy_revision_a" {
   command = apply
