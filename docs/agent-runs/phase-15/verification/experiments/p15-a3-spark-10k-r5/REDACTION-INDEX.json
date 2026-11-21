@@ -1,0 +1,304 @@
+{
+  "files": {
+    "SHA256SUMS": {
+      "copied": true,
+      "rawSha256": "8e3600def567a62eda6b9dbfc6bc678ad76959c4c85f788797ffca64021ebf07",
+      "redactedSha256": "8e3600def567a62eda6b9dbfc6bc678ad76959c4c85f788797ffca64021ebf07",
+      "replacements": {},
+      "valueCheck": "text values equal",
+      "valueCheckPassed": true
+    },
+    "aws-calls.jsonl": {
+      "copied": true,
+      "rawSha256": "d65056f7d383e8e9f71f3d536f0b8ddce2da0cd92e4a7f4d273dc07122c29b71",
+      "redactedSha256": "f99d9f626d5d974dad7a5f4dd58f83e5585d725c9d53d4790dbf723f1ba2eade",
+      "replacements": {
+        "arn-account": 1
+      },
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "collected-summary.json": {
+      "copied": true,
+      "rawSha256": "3f69ea9f6cf2b25f8a38a6675eab1f7bc3315e70aa157af9e46a3bd5aea00153",
+      "redactedSha256": "f3683a3d1ef8dba823588455d33c05e23d63ebc6ef0fed5877bd7f088a3116ca",
+      "replacements": {
+        "arn-account": 1
+      },
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "counters.json": {
+      "copied": true,
+      "rawSha256": "ffb2bf70b80dd688abece38175fb266da5df57339045525f28e3f0da7adb6ecc",
+      "redactedSha256": "ffb2bf70b80dd688abece38175fb266da5df57339045525f28e3f0da7adb6ecc",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "emr/spark/cloudwatch-emr-metrics.json": {
+      "copied": true,
+      "rawSha256": "dc3768eff7a99023c2aefdc03fae870809bcac25af9d2370f19171a5f26d60c4",
+      "redactedSha256": "dc3768eff7a99023c2aefdc03fae870809bcac25af9d2370f19171a5f26d60c4",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "emr/spark/describe-cluster.json": {
+      "copied": true,
+      "rawSha256": "ac052f4ecb80a63072e49bc952c13bb8c5a9d140a2e7c99c2f3bd11c31cc7abd",
+      "redactedSha256": "a7c517700c9b3a30da3b958231e78a150397e69e098488a84d4372eac6a37fae",
+      "replacements": {
+        "arn-account": 1,
+        "ec2-host": 1
+      },
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "emr/spark/execution-history.json": {
+      "copied": true,
+      "rawSha256": "6819f4bf99065f583b3600d1fe9334c080587d91d450ccae2a945e566990d311",
+      "redactedSha256": "4053ac8684959ff25daadbe9d0073eea3b621cecf6f3b77dcaf2675f7fcfff8c",
+      "replacements": {
+        "arn-account": 72,
+        "ec2-host": 52
+      },
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "emr/spark/list-instance-fleets.json": {
+      "copied": true,
+      "rawSha256": "fccb7dac5f1b84de2bef3018d2e7ba28ed65de313ed25f46e8becd79cdfd92ce",
+      "redactedSha256": "fccb7dac5f1b84de2bef3018d2e7ba28ed65de313ed25f46e8becd79cdfd92ce",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "emr/spark/list-instance-groups.json": {
+      "copied": true,
+      "rawSha256": "cec286d0f045abf1ffbe06f99c6978a0863540e54cc52f323b497701bf49421b",
+      "redactedSha256": "cec286d0f045abf1ffbe06f99c6978a0863540e54cc52f323b497701bf49421b",
+      "replacements": {},
+      "valueCheck": "text values equal",
+      "valueCheckPassed": true
+    },
+    "emr/spark/list-instances.json": {
+      "copied": true,
+      "rawSha256": "47c2a6702506d12973cc5314c446ab09603860ad2223d6d1083a8897abff0dcc",
+      "redactedSha256": "1d77228e356734560e15b489864708eca740f9e7246560df01512a10f833bfa1",
+      "replacements": {
+        "ec2-host": 2,
+        "ipv4": 2
+      },
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "emr/spark/list-steps.json": {
+      "copied": true,
+      "rawSha256": "a7dcfafededf47c498c64f04c542b875a7f7a32334a23b76faa12b578eeab17a",
+      "redactedSha256": "a7dcfafededf47c498c64f04c542b875a7f7a32334a23b76faa12b578eeab17a",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "emr/spark/steps/s-086669022266O4F98WMZ/stderr.decompressed.txt": {
+      "copied": true,
+      "rawSha256": "cdd92771c43e701e2feabdd171508abf2a7578969188595273f6fe2b18ffb094",
+      "redactedSha256": "82b09262aafecc7a3b84ca304537341efb1311a7fa305f2ea7621779c59b2d41",
+      "replacements": {
+        "ec2-host": 23056,
+        "ipv4": 810,
+        "ipv4-outside-address-context": 806
+      },
+      "valueCheck": "an IPv4-like value outside an address context was replaced (806); check it",
+      "valueCheckPassed": false
+    },
+    "emr/spark/steps/s-086669022266O4F98WMZ/stderr.gz": {
+      "copied": false,
+      "rawSha256": "f5c3068af0228de92ae668e9948d5751b6422a1f6219e4693444957739674e44",
+      "reason": "compressed or binary: not redactable as text; its sha256 is kept"
+    },
+    "emr/spark/steps/s-086669022266O4F98WMZ/stdout.decompressed.txt": {
+      "copied": true,
+      "rawSha256": "20d1af16b65f2790fa8254eccce06d804115fa63a2f498ebb4b72e256b63b832",
+      "redactedSha256": "20d1af16b65f2790fa8254eccce06d804115fa63a2f498ebb4b72e256b63b832",
+      "replacements": {},
+      "valueCheck": "text values equal",
+      "valueCheckPassed": true
+    },
+    "emr/spark/steps/s-086669022266O4F98WMZ/stdout.gz": {
+      "copied": false,
+      "rawSha256": "d32ded94df6f2c57d01483e644751cb96672e2d1a03add7f804a11ebea781126",
+      "reason": "compressed or binary: not redactable as text; its sha256 is kept"
+    },
+    "previous-stage.json": {
+      "copied": true,
+      "rawSha256": "6085055286f99e89935a2328bec47bcce2df48df589b2f1242db051c08c0175c",
+      "redactedSha256": "6085055286f99e89935a2328bec47bcce2df48df589b2f1242db051c08c0175c",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "run-context.json": {
+      "copied": true,
+      "rawSha256": "6b388b686bff65165a9de45f8f738397d28bc4a6e25dfdc6e8712e329d198daa",
+      "redactedSha256": "6b388b686bff65165a9de45f8f738397d28bc4a6e25dfdc6e8712e329d198daa",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "runner/command.log": {
+      "copied": true,
+      "rawSha256": "c40951d349d52e4c11f882b467cc07b1ccea811a8fea58708cdc3cbcc026b185",
+      "redactedSha256": "32ef9da42ad9a2b4e3753ba9b5a4e6b1c49f68bab8b65f9ff52991908138fd73",
+      "replacements": {
+        "arn-account": 1
+      },
+      "valueCheck": "text values equal",
+      "valueCheckPassed": true
+    },
+    "runner/manifest.json": {
+      "copied": true,
+      "rawSha256": "7de4c4b6723cbda7695860e4d1a568713db91c2993e2594332cee03ca6ffbea0",
+      "redactedSha256": "7de4c4b6723cbda7695860e4d1a568713db91c2993e2594332cee03ca6ffbea0",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "runner/run-record.json": {
+      "copied": true,
+      "rawSha256": "ec5e0e40da7a1dc5887e1178c14e027bee6a50148feb6bf7ac1724c9463eb04f",
+      "redactedSha256": "ec5e0e40da7a1dc5887e1178c14e027bee6a50148feb6bf7ac1724c9463eb04f",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "spark/_load-manifest.json": {
+      "copied": true,
+      "rawSha256": "f43382dc15f0881e5df26911b9b22b83c475a32a02fa6551eac4cd947c3defae",
+      "redactedSha256": "f43382dc15f0881e5df26911b9b22b83c475a32a02fa6551eac4cd947c3defae",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "spark/_run-manifest.json": {
+      "copied": true,
+      "rawSha256": "33148be89953af64bf63e226181afe7cc0ee054e89a1f0dedacbee1d5c2ba96c",
+      "redactedSha256": "33148be89953af64bf63e226181afe7cc0ee054e89a1f0dedacbee1d5c2ba96c",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "spark/_spark-metrics.json": {
+      "copied": true,
+      "rawSha256": "905a38ea2d21bc4f1bc4bfc19d1d6f1be75c4088d9c154614dfa67ccce3c292c",
+      "redactedSha256": "905a38ea2d21bc4f1bc4bfc19d1d6f1be75c4088d9c154614dfa67ccce3c292c",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "stage-events.jsonl": {
+      "copied": true,
+      "rawSha256": "9e3fefa17dedcd4e559c4f63fe69599d6bdd45a5eacb5494075fa1d4cd4aebc4",
+      "redactedSha256": "794ce145e38c13fa47037e4367bafad8e71e06d8a502f90c1d7d8dfc493738f4",
+      "replacements": {
+        "arn-account": 1
+      },
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "stage-result.json": {
+      "copied": true,
+      "rawSha256": "4e5e07229be1150cda4323b3b200df3a50245be47978bd4c1a9ad1fc0cf6930e",
+      "redactedSha256": "1675d6a57a526f8c2e1bd562f8e51e3f5a0ded26ae037f8fe02efe972a4a2457",
+      "replacements": {
+        "arn-account": 7
+      },
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "stages/spark/candidates/run-f0ef773361c316dad065439b2b9875f1/_run-manifest.json": {
+      "copied": true,
+      "rawSha256": "33148be89953af64bf63e226181afe7cc0ee054e89a1f0dedacbee1d5c2ba96c",
+      "redactedSha256": "33148be89953af64bf63e226181afe7cc0ee054e89a1f0dedacbee1d5c2ba96c",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "stages/spark/command.log": {
+      "copied": true,
+      "rawSha256": "e5cce4e6d53778be6afc8447e98d91f032b18a7cf544c26898b16c337f73aded",
+      "redactedSha256": "39afa60b896cc757da4eb37df7c4a61061b700ab4b03d04d51a3ce7d91902dea",
+      "replacements": {
+        "arn-account": 3
+      },
+      "valueCheck": "text values equal",
+      "valueCheckPassed": true
+    },
+    "stages/spark/input-checksum-check.json": {
+      "copied": true,
+      "rawSha256": "4d9c5abe974efa439ecd81e4cb458b6b85f86264c2daa9584290ffdb3c9b8a53",
+      "redactedSha256": "4d9c5abe974efa439ecd81e4cb458b6b85f86264c2daa9584290ffdb3c9b8a53",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "stages/spark/report/execution-input.json": {
+      "copied": true,
+      "rawSha256": "e4c4c6ab87ee2bbe8cc5da8e1ae1bc9d3bad7dc46bd1f96a57627463344cf721",
+      "redactedSha256": "e4c4c6ab87ee2bbe8cc5da8e1ae1bc9d3bad7dc46bd1f96a57627463344cf721",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "stages/spark/report/execution.json": {
+      "copied": true,
+      "rawSha256": "e4b0c4ea84d86c7901bd8824626b4ec183361a097aaadd78d056bf4f167bcbba",
+      "redactedSha256": "e4b0c4ea84d86c7901bd8824626b4ec183361a097aaadd78d056bf4f167bcbba",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "stages/spark/report/run-summary.json": {
+      "copied": true,
+      "rawSha256": "e110851e0be4bfde46d2c70cc814450fb1fe599b9a28c8f233e4602d19f62fb9",
+      "redactedSha256": "0ebe7d63df70521326953bfb2387c535bf791ab54eaad74b2d70f94cb633b2ef",
+      "replacements": {
+        "arn-account": 3
+      },
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "stages/spark/spark-args.json": {
+      "copied": true,
+      "rawSha256": "72ec859342ca3f7f7779a679290c1b4c753fac9fb99d0c8a8f67a2fa15bed505",
+      "redactedSha256": "72ec859342ca3f7f7779a679290c1b4c753fac9fb99d0c8a8f67a2fa15bed505",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "stages/spark/spark-runs.json": {
+      "copied": true,
+      "rawSha256": "17b6072f9726b0c453fe7fa16c86af7523428b1ffb48b4963e7bcbe72f0aa0a1",
+      "redactedSha256": "17b6072f9726b0c453fe7fa16c86af7523428b1ffb48b4963e7bcbe72f0aa0a1",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "terraform-outputs-used.json": {
+      "copied": true,
+      "rawSha256": "a12eea6403574a42c9bbc9017718bbe7326448906ad6d4fd655f4fce937dab44",
+      "redactedSha256": "fc53f47ef930d2a4e09d8719dfdfbc92c57ad3da173bcd3021001b88eab2f1ed",
+      "replacements": {
+        "arn-account": 5
+      },
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    }
+  },
+  "knownAccountIdCount": 1,
+  "offlineTestRun": false,
+  "rawDirectory": "target/experiments/p15-a3-spark-10k-r5/raw-run-01",
+  "rule": "experiment-redact/3",
+  "toolOverridesPresent": []
+}

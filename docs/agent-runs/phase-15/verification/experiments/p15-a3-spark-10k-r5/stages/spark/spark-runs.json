@@ -1,0 +1,15 @@
+{
+    "CommonPrefixes": [
+        {
+            "Prefix": "graph/spark/snapshot-2026-11-20/run-48c31923fca2fa0bf9840374adfddcf4/"
+        },
+        {
+            "Prefix": "graph/spark/snapshot-2026-11-20/run-c63cd907409390e1896136c216d79bcf/"
+        },
+        {
+            "Prefix": "graph/spark/snapshot-2026-11-20/run-f0ef773361c316dad065439b2b9875f1/"
+        }
+    ],
+    "RequestCharged": null,
+    "Prefix": "graph/spark/snapshot-2026-11-20/"
+}
