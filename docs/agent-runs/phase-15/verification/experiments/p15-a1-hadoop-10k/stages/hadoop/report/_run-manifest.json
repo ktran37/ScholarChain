@@ -1,0 +1,635 @@
+{
+  "manifestSchemaVersion": "run-manifest-v1",
+  "pipelineVersion": "hadoop-pipeline/2",
+  "executor": "hadoop-job-runner",
+  "runId": "run-f404a3be51ce21883a3b5707f1ea5b05",
+  "datasetSnapshot": "snapshot-2026-11-20",
+  "codeVersion": "hadoop-pipeline/2",
+  "ruleVersions": {
+    "blocking": "hadoop-blocking/2",
+    "dblp-extract": "hadoop-dblp-extract/1",
+    "identifier-join": "hadoop-identifier-join/1",
+    "source-normalize": "hadoop-source-normalize/1",
+    "team-pair": "hadoop-team-pair/2"
+  },
+  "sourceVersions": {
+    "crossref": "2026-11-04",
+    "dblp": "2026-11-01",
+    "openalex": "2026-11-04",
+    "orcid": "SYNTHETIC"
+  },
+  "config": {
+    "maxTeamSize": 100,
+    "maxBlockSize": 500,
+    "maxLinkMembers": 1000,
+    "maxRecordBytes": 1048576,
+    "defaultReducers": 2,
+    "reducers": {}
+  },
+  "jobGraph": [
+    {
+      "job": "dblp-extract",
+      "inputs": [
+        "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/dblp/dblp-2026-11-01-head-496732.xml"
+      ],
+      "outputDir": "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-1/snapshot-2026-11-20/run-f404a3be51ce21883a3b5707f1ea5b05/dblp-extract",
+      "ruleVersion": "hadoop-dblp-extract/1",
+      "reducers": 2,
+      "counters": {
+        "ACCEPTED": 10500,
+        "CONFLICT": 7,
+        "DUPLICATE": 10406,
+        "EDITORS_NOT_AUTHORS": 117,
+        "INPUT_RECORDS": 10500,
+        "MENTIONS_EMITTED": 11515,
+        "VENUES_EMITTED": 26,
+        "WORKS_EMITTED": 10500
+      }
+    },
+    {
+      "job": "source-normalize",
+      "inputs": [
+        "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/openalex/openalex-works-sample.jsonl",
+        "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/openalex/openalex-authors-sample.jsonl",
+        "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/crossref/crossref-works-sample.jsonl",
+        "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/orcid/orcid-synthetic-9999-0000-0000-00*.xml"
+      ],
+      "outputDir": "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-1/snapshot-2026-11-20/run-f404a3be51ce21883a3b5707f1ea5b05/source-normalize",
+      "ruleVersion": "hadoop-source-normalize/1",
+      "reducers": 2,
+      "counters": {
+        "ACCEPTED": 115,
+        "AUTHOR_ENRICHMENT_EMITTED": 30,
+        "DOI_INVALID": 4,
+        "DUPLICATE": 1218,
+        "EVIDENCE_EMITTED": 452,
+        "INPUT_RECORDS": 113,
+        "INSTITUTIONS_EMITTED": 239,
+        "MENTIONS_EMITTED": 313,
+        "ROR_NORMALIZED": 448,
+        "TOPICS_EMITTED": 101,
+        "VENUES_EMITTED": 28,
+        "WORKS_EMITTED": 85,
+        "WORK_TOPIC_LINKS_EMITTED": 120
+      }
+    },
+    {
+      "job": "identifier-join",
+      "inputs": [
+        "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-1/snapshot-2026-11-20/run-f404a3be51ce21883a3b5707f1ea5b05/dblp-extract/works",
+        "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-1/snapshot-2026-11-20/run-f404a3be51ce21883a3b5707f1ea5b05/source-normalize/works",
+        "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-1/snapshot-2026-11-20/run-f404a3be51ce21883a3b5707f1ea5b05/source-normalize/institutions",
+        "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-1/snapshot-2026-11-20/run-f404a3be51ce21883a3b5707f1ea5b05/source-normalize/enrichment"
+      ],
+      "outputDir": "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-1/snapshot-2026-11-20/run-f404a3be51ce21883a3b5707f1ea5b05/identifier-join",
+      "ruleVersion": "hadoop-identifier-join/1",
+      "reducers": 2,
+      "counters": {
+        "ACCEPTED": 10854,
+        "CONFLICT": 1,
+        "IDENTIFIER_KEYS_SEEN": 10310,
+        "IDENTIFIER_KEYS_SINGLETON": 10676,
+        "IDENTIFIER_LINKS_EMITTED": 197,
+        "INPUT_RECORDS": 10854
+      }
+    },
+    {
+      "job": "team-pair",
+      "inputs": [
+        "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-1/snapshot-2026-11-20/run-f404a3be51ce21883a3b5707f1ea5b05/dblp-extract/works",
+        "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-1/snapshot-2026-11-20/run-f404a3be51ce21883a3b5707f1ea5b05/source-normalize/works"
+      ],
+      "outputDir": "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-1/snapshot-2026-11-20/run-f404a3be51ce21883a3b5707f1ea5b05/team-pair",
+      "ruleVersion": "hadoop-team-pair/2",
+      "reducers": 2,
+      "counters": {
+        "AUTHOR_PAPERS_EMITTED": 11702,
+        "CROSS_SOURCE_WORK": 32,
+        "EMITTED_PAIRS": 7250,
+        "EMPTY_TEAM": 3195,
+        "INPUT_RECORDS": 10585,
+        "SELECTED_WORKS_EMITTED": 10553,
+        "TEAMS_EMITTED": 7358
+      }
+    },
+    {
+      "job": "blocking",
+      "inputs": [
+        "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-1/snapshot-2026-11-20/run-f404a3be51ce21883a3b5707f1ea5b05/team-pair/selected-works"
+      ],
+      "outputDir": "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-1/snapshot-2026-11-20/run-f404a3be51ce21883a3b5707f1ea5b05/blocking",
+      "ruleVersion": "hadoop-blocking/2",
+      "reducers": 2,
+      "counters": {
+        "ACCEPTED": 10553,
+        "BLOCKING_KEYS_EMITTED": 54902,
+        "BLOCKS_SEEN": 31885,
+        "BLOCK_MEMBERS": 54902,
+        "BLOCK_OVERFLOW_MEMBERS": 6511,
+        "BLOCK_SINGLETON": 25941,
+        "INPUT_RECORDS": 10553,
+        "MATCH_CANDIDATES_EMITTED": 518867,
+        "MENTIONS_WITHOUT_ANY_KEY": 2,
+        "MENTIONS_WITHOUT_NAME_KEY": 2,
+        "OVERSIZED_BLOCK": 8,
+        "PAIR_DEDUP_SKIPPED": 1148
+      }
+    }
+  ],
+  "skippedJobs": [],
+  "sourceInputs": [
+    {
+      "name": "crossref-works",
+      "path": "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/crossref/crossref-works-sample.jsonl",
+      "sha256": "fff0caf73f83d782535f968a281277b46264e73ccdbe228726720ffe2b035db6"
+    },
+    {
+      "name": "dblp",
+      "path": "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/dblp/dblp-2026-11-01-head-496732.xml",
+      "sha256": "8fbededa485f1415ea13f98b7130b1c518be993d786b88a3bcb4ab3f15c61280"
+    },
+    {
+      "name": "openalex-authors",
+      "path": "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/openalex/openalex-authors-sample.jsonl",
+      "sha256": "b13000b6cc6b73b900c3a4bdd9cf2dfd0d8c41b33855f680f95f00e721d4df83"
+    },
+    {
+      "name": "openalex-works",
+      "path": "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/openalex/openalex-works-sample.jsonl",
+      "sha256": "85000b9d01ab4acd4debf793ef480c6746e9c13550d31a72c2d9cd8c04830f75"
+    },
+    {
+      "name": "orcid-xml",
+      "path": "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/orcid/orcid-synthetic-9999-0000-0000-0000.xml",
+      "sha256": "39e0da7102eabb86e3ad05d54a9866ea90a575f7019662b05c95b9d35d510900"
+    },
+    {
+      "name": "orcid-xml",
+      "path": "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/orcid/orcid-synthetic-9999-0000-0000-0019.xml",
+      "sha256": "16a4dd3a305351918b755b2ebed68770480d8720d30b2596df4a7815ddec2419"
+    },
+    {
+      "name": "orcid-xml",
+      "path": "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/orcid/orcid-synthetic-9999-0000-0000-0027.xml",
+      "sha256": "7fccf08c04cf15f445735e332f23bab035c83a062a3e3d6b5e417447f101f28e"
+    }
+  ],
+  "outputs": {
+    "works": {
+      "path": "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-1/snapshot-2026-11-20/run-f404a3be51ce21883a3b5707f1ea5b05/works",
+      "sources": [
+        "dblp-extract/works",
+        "source-normalize/works"
+      ],
+      "partFiles": 4,
+      "parts": [
+        "part-dblp-extract-works-r-00000",
+        "part-dblp-extract-works-r-00001",
+        "part-source-normalize-works-r-00000",
+        "part-source-normalize-works-r-00001"
+      ]
+    },
+    "mentions": {
+      "path": "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-1/snapshot-2026-11-20/run-f404a3be51ce21883a3b5707f1ea5b05/mentions",
+      "sources": [
+        "dblp-extract/mentions",
+        "source-normalize/mentions"
+      ],
+      "partFiles": 4,
+      "parts": [
+        "part-dblp-extract-mentions-r-00000",
+        "part-dblp-extract-mentions-r-00001",
+        "part-source-normalize-mentions-r-00000",
+        "part-source-normalize-mentions-r-00001"
+      ]
+    },
+    "selected-works": {
+      "path": "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-1/snapshot-2026-11-20/run-f404a3be51ce21883a3b5707f1ea5b05/selected-works",
+      "sources": [
+        "team-pair/selected-works"
+      ],
+      "partFiles": 2,
+      "parts": [
+        "part-team-pair-selected-works-r-00000",
+        "part-team-pair-selected-works-r-00001"
+      ]
+    },
+    "teams": {
+      "path": "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-1/snapshot-2026-11-20/run-f404a3be51ce21883a3b5707f1ea5b05/teams",
+      "sources": [
+        "team-pair/teams"
+      ],
+      "partFiles": 2,
+      "parts": [
+        "part-team-pair-teams-r-00000",
+        "part-team-pair-teams-r-00001"
+      ]
+    },
+    "author-papers": {
+      "path": "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-1/snapshot-2026-11-20/run-f404a3be51ce21883a3b5707f1ea5b05/author-papers",
+      "sources": [
+        "team-pair/author-papers"
+      ],
+      "partFiles": 2,
+      "parts": [
+        "part-team-pair-author-papers-r-00000",
+        "part-team-pair-author-papers-r-00001"
+      ]
+    },
+    "pair-candidates": {
+      "path": "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-1/snapshot-2026-11-20/run-f404a3be51ce21883a3b5707f1ea5b05/pair-candidates",
+      "sources": [
+        "team-pair/pair-candidates"
+      ],
+      "partFiles": 2,
+      "parts": [
+        "part-team-pair-pair-candidates-r-00000",
+        "part-team-pair-pair-candidates-r-00001"
+      ]
+    },
+    "match-candidates": {
+      "path": "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-1/snapshot-2026-11-20/run-f404a3be51ce21883a3b5707f1ea5b05/match-candidates",
+      "sources": [
+        "blocking/match-candidates"
+      ],
+      "partFiles": 2,
+      "parts": [
+        "part-blocking-match-candidates-r-00000",
+        "part-blocking-match-candidates-r-00001"
+      ]
+    },
+    "topics": {
+      "path": "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-1/snapshot-2026-11-20/run-f404a3be51ce21883a3b5707f1ea5b05/topics",
+      "sources": [
+        "source-normalize/topics"
+      ],
+      "partFiles": 2,
+      "parts": [
+        "part-source-normalize-topics-r-00000",
+        "part-source-normalize-topics-r-00001"
+      ]
+    },
+    "institutions": {
+      "path": "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-1/snapshot-2026-11-20/run-f404a3be51ce21883a3b5707f1ea5b05/institutions",
+      "sources": [
+        "source-normalize/institutions"
+      ],
+      "partFiles": 2,
+      "parts": [
+        "part-source-normalize-institutions-r-00000",
+        "part-source-normalize-institutions-r-00001"
+      ]
+    },
+    "identifier-links": {
+      "path": "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-1/snapshot-2026-11-20/run-f404a3be51ce21883a3b5707f1ea5b05/identifier-links",
+      "sources": [
+        "identifier-join/identifier-links"
+      ],
+      "partFiles": 2,
+      "parts": [
+        "part-identifier-join-identifier-links-r-00000",
+        "part-identifier-join-identifier-links-r-00001"
+      ]
+    },
+    "enrichment": {
+      "path": "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-1/snapshot-2026-11-20/run-f404a3be51ce21883a3b5707f1ea5b05/enrichment",
+      "sources": [
+        "source-normalize/enrichment"
+      ],
+      "partFiles": 2,
+      "parts": [
+        "part-source-normalize-enrichment-r-00000",
+        "part-source-normalize-enrichment-r-00001"
+      ]
+    },
+    "rejects": {
+      "path": "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-1/snapshot-2026-11-20/run-f404a3be51ce21883a3b5707f1ea5b05/rejects",
+      "sources": [
+        "dblp-extract/rejects",
+        "source-normalize/rejects",
+        "identifier-join/rejects",
+        "team-pair/rejects",
+        "blocking/rejects"
+      ],
+      "partFiles": 0,
+      "parts": []
+    },
+    "overflow": {
+      "path": "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-1/snapshot-2026-11-20/run-f404a3be51ce21883a3b5707f1ea5b05/overflow",
+      "sources": [
+        "blocking/block-overflow",
+        "team-pair/team-overflow"
+      ],
+      "partFiles": 2,
+      "parts": [
+        "part-blocking-block-overflow-r-00000.gz",
+        "part-blocking-block-overflow-r-00001.gz"
+      ]
+    },
+    "venues": {
+      "path": "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-1/snapshot-2026-11-20/run-f404a3be51ce21883a3b5707f1ea5b05/venues",
+      "sources": [
+        "dblp-extract/venues",
+        "source-normalize/venues"
+      ],
+      "partFiles": 4,
+      "parts": [
+        "part-dblp-extract-venues-r-00000",
+        "part-dblp-extract-venues-r-00001",
+        "part-source-normalize-venues-r-00000",
+        "part-source-normalize-venues-r-00001"
+      ]
+    },
+    "work-topic-links": {
+      "path": "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-1/snapshot-2026-11-20/run-f404a3be51ce21883a3b5707f1ea5b05/work-topic-links",
+      "sources": [
+        "source-normalize/work-topic-links"
+      ],
+      "partFiles": 2,
+      "parts": [
+        "part-source-normalize-work-topic-links-r-00000",
+        "part-source-normalize-work-topic-links-r-00001"
+      ]
+    },
+    "conflicts": {
+      "path": "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-1/snapshot-2026-11-20/run-f404a3be51ce21883a3b5707f1ea5b05/conflicts",
+      "sources": [
+        "dblp-extract/conflicts",
+        "source-normalize/conflicts",
+        "identifier-join/conflicts",
+        "team-pair/conflicts",
+        "blocking/conflicts"
+      ],
+      "partFiles": 5,
+      "parts": [
+        "part-dblp-extract-conflicts-r-00000.gz",
+        "part-dblp-extract-conflicts-r-00001.gz",
+        "part-identifier-join-conflicts-r-00000.gz",
+        "part-team-pair-conflicts-r-00000.gz",
+        "part-team-pair-conflicts-r-00001.gz"
+      ]
+    },
+    "invalid-orcid-evidence": {
+      "path": "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-1/snapshot-2026-11-20/run-f404a3be51ce21883a3b5707f1ea5b05/invalid-orcid-evidence",
+      "sources": [
+        "dblp-extract/invalid-orcid-evidence",
+        "source-normalize/invalid-orcid-evidence"
+      ],
+      "partFiles": 0,
+      "parts": []
+    },
+    "identifier-evidence": {
+      "path": "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-1/snapshot-2026-11-20/run-f404a3be51ce21883a3b5707f1ea5b05/identifier-evidence",
+      "sources": [
+        "dblp-extract/identifier-evidence",
+        "source-normalize/identifier-evidence"
+      ],
+      "partFiles": 5,
+      "parts": [
+        "part-source-normalize-identifier-evidence-m-00000.gz",
+        "part-source-normalize-identifier-evidence-m-00001.gz",
+        "part-source-normalize-identifier-evidence-m-00003.gz",
+        "part-source-normalize-identifier-evidence-m-00004.gz",
+        "part-source-normalize-identifier-evidence-m-00005.gz"
+      ]
+    }
+  },
+  "partitionCounts": {
+    "dblp-extract": 2,
+    "source-normalize": 2,
+    "identifier-join": 2,
+    "team-pair": 2,
+    "blocking": 2
+  },
+  "observed": {
+    "maxTeamSize": 17,
+    "largestPairExpansion": 136,
+    "largestEmittedPairsForOneWork": 136,
+    "largestBlockingGroup": {
+      "size": 1226,
+      "blockType": "VENUE_YEAR",
+      "blockKey": "dblp-venue:reference/bio|2009"
+    },
+    "oversizedBlocks": 8,
+    "peakBufferedMembersInOneReducer": 500
+  },
+  "variable": {
+    "note": "timings vary between runs and are excluded from determinism checks",
+    "elapsedMillisTotal": 283448,
+    "elapsedMillisPerJob": {
+      "blocking": 76242,
+      "dblp-extract": 42297,
+      "identifier-join": 56291,
+      "source-normalize": 48305,
+      "team-pair": 45678
+    },
+    "frameworkCountersNote": "Hadoop TaskCounter, JobCounter and non-zero FileSystemCounter values per job as reported by the job runner; task counts, shuffle bytes and failed attempts depend on the cluster and split sizes; empty for the in-memory harness",
+    "frameworkCounters": {
+      "blocking": {
+        "COMBINE_INPUT_RECORDS": 0,
+        "CPU_MILLISECONDS": 86530,
+        "DATA_LOCAL_MAPS": 2,
+        "FAILED_SHUFFLE": 0,
+        "GC_TIME_MILLIS": 620,
+        "MAP_INPUT_RECORDS": 10553,
+        "MAP_OUTPUT_BYTES": 16507189,
+        "MAP_OUTPUT_MATERIALIZED_BYTES": 3317950,
+        "MAP_OUTPUT_RECORDS": 54902,
+        "MB_MILLIS_MAPS": 59473536,
+        "MB_MILLIS_REDUCES": 279770400,
+        "MILLIS_MAPS": 20312,
+        "MILLIS_REDUCES": 47775,
+        "NUM_FAILED_MAPS": 0,
+        "NUM_FAILED_REDUCES": 0,
+        "NUM_KILLED_MAPS": 0,
+        "NUM_KILLED_REDUCES": 1,
+        "OTHER_LOCAL_MAPS": 0,
+        "PHYSICAL_MEMORY_BYTES": 3059793920,
+        "RACK_LOCAL_MAPS": 0,
+        "REDUCE_INPUT_GROUPS": 31885,
+        "REDUCE_INPUT_RECORDS": 54902,
+        "REDUCE_OUTPUT_RECORDS": 0,
+        "REDUCE_SHUFFLE_BYTES": 3317950,
+        "SHUFFLED_MAPS": 4,
+        "SPILLED_RECORDS": 109804,
+        "SPLIT_RAW_BYTES": 472,
+        "TOTAL_LAUNCHED_MAPS": 2,
+        "TOTAL_LAUNCHED_REDUCES": 2,
+        "VCORES_MILLIS_MAPS": 20312,
+        "VCORES_MILLIS_REDUCES": 47775,
+        "fs.FILE_BYTES_READ": 3207072,
+        "fs.FILE_BYTES_WRITTEN": 7853520,
+        "fs.HDFS_BYTES_READ": 472,
+        "fs.HDFS_READ_OPS": 2,
+        "fs.S3_BYTES_READ": 1804929,
+        "fs.S3_BYTES_WRITTEN": 28035479,
+        "fs.S3_READ_OPS": 6,
+        "fs.S3_WRITE_OPS": 12
+      },
+      "dblp-extract": {
+        "COMBINE_INPUT_RECORDS": 0,
+        "CPU_MILLISECONDS": 38100,
+        "DATA_LOCAL_MAPS": 1,
+        "FAILED_SHUFFLE": 0,
+        "GC_TIME_MILLIS": 280,
+        "MAP_INPUT_RECORDS": 10500,
+        "MAP_OUTPUT_BYTES": 22624513,
+        "MAP_OUTPUT_MATERIALIZED_BYTES": 1841709,
+        "MAP_OUTPUT_RECORDS": 20962,
+        "MB_MILLIS_MAPS": 27376800,
+        "MB_MILLIS_REDUCES": 84906144,
+        "MILLIS_MAPS": 9350,
+        "MILLIS_REDUCES": 14499,
+        "NUM_FAILED_MAPS": 0,
+        "NUM_FAILED_REDUCES": 0,
+        "NUM_KILLED_MAPS": 0,
+        "NUM_KILLED_REDUCES": 1,
+        "OTHER_LOCAL_MAPS": 0,
+        "PHYSICAL_MEMORY_BYTES": 1796050944,
+        "RACK_LOCAL_MAPS": 0,
+        "REDUCE_INPUT_GROUPS": 10526,
+        "REDUCE_INPUT_RECORDS": 20962,
+        "REDUCE_OUTPUT_RECORDS": 0,
+        "REDUCE_SHUFFLE_BYTES": 1841709,
+        "SHUFFLED_MAPS": 2,
+        "SPILLED_RECORDS": 41924,
+        "SPLIT_RAW_BYTES": 170,
+        "TOTAL_LAUNCHED_MAPS": 1,
+        "TOTAL_LAUNCHED_REDUCES": 2,
+        "VCORES_MILLIS_MAPS": 9350,
+        "VCORES_MILLIS_REDUCES": 14499,
+        "fs.FILE_BYTES_READ": 1841749,
+        "fs.FILE_BYTES_WRITTEN": 4688108,
+        "fs.HDFS_BYTES_READ": 170,
+        "fs.HDFS_READ_OPS": 1,
+        "fs.S3_BYTES_READ": 4446545,
+        "fs.S3_BYTES_WRITTEN": 2664435,
+        "fs.S3_READ_OPS": 3,
+        "fs.S3_WRITE_OPS": 16
+      },
+      "identifier-join": {
+        "COMBINE_INPUT_RECORDS": 0,
+        "CPU_MILLISECONDS": 40640,
+        "DATA_LOCAL_MAPS": 8,
+        "FAILED_SHUFFLE": 0,
+        "GC_TIME_MILLIS": 656,
+        "MAP_INPUT_RECORDS": 10854,
+        "MAP_OUTPUT_BYTES": 4225918,
+        "MAP_OUTPUT_MATERIALIZED_BYTES": 419327,
+        "MAP_OUTPUT_RECORDS": 33083,
+        "MB_MILLIS_MAPS": 155696400,
+        "MB_MILLIS_REDUCES": 56867616,
+        "MILLIS_MAPS": 53175,
+        "MILLIS_REDUCES": 9711,
+        "NUM_FAILED_MAPS": 0,
+        "NUM_FAILED_REDUCES": 0,
+        "NUM_KILLED_MAPS": 1,
+        "NUM_KILLED_REDUCES": 0,
+        "OTHER_LOCAL_MAPS": 0,
+        "PHYSICAL_MEMORY_BYTES": 5868666880,
+        "RACK_LOCAL_MAPS": 0,
+        "REDUCE_INPUT_GROUPS": 32731,
+        "REDUCE_INPUT_RECORDS": 33083,
+        "REDUCE_OUTPUT_RECORDS": 0,
+        "REDUCE_SHUFFLE_BYTES": 419327,
+        "SHUFFLED_MAPS": 16,
+        "SPILLED_RECORDS": 66166,
+        "SPLIT_RAW_BYTES": 3280,
+        "TOTAL_LAUNCHED_MAPS": 8,
+        "TOTAL_LAUNCHED_REDUCES": 2,
+        "VCORES_MILLIS_MAPS": 53175,
+        "VCORES_MILLIS_REDUCES": 9711,
+        "fs.FILE_BYTES_READ": 416449,
+        "fs.FILE_BYTES_WRITTEN": 4179238,
+        "fs.HDFS_BYTES_READ": 3280,
+        "fs.HDFS_READ_OPS": 8,
+        "fs.S3_BYTES_READ": 1844172,
+        "fs.S3_BYTES_WRITTEN": 13753,
+        "fs.S3_READ_OPS": 11,
+        "fs.S3_WRITE_OPS": 10
+      },
+      "source-normalize": {
+        "COMBINE_INPUT_RECORDS": 0,
+        "CPU_MILLISECONDS": 29200,
+        "DATA_LOCAL_MAPS": 6,
+        "FAILED_SHUFFLE": 0,
+        "GC_TIME_MILLIS": 400,
+        "MAP_INPUT_RECORDS": 113,
+        "MAP_OUTPUT_BYTES": 1392342,
+        "MAP_OUTPUT_MATERIALIZED_BYTES": 84847,
+        "MAP_OUTPUT_RECORDS": 1821,
+        "MB_MILLIS_MAPS": 112605024,
+        "MB_MILLIS_REDUCES": 57418080,
+        "MILLIS_MAPS": 38458,
+        "MILLIS_REDUCES": 9805,
+        "NUM_FAILED_MAPS": 0,
+        "NUM_FAILED_REDUCES": 0,
+        "NUM_KILLED_MAPS": 0,
+        "NUM_KILLED_REDUCES": 1,
+        "OTHER_LOCAL_MAPS": 0,
+        "PHYSICAL_MEMORY_BYTES": 4498526208,
+        "RACK_LOCAL_MAPS": 0,
+        "REDUCE_INPUT_GROUPS": 603,
+        "REDUCE_INPUT_RECORDS": 1821,
+        "REDUCE_OUTPUT_RECORDS": 0,
+        "REDUCE_SHUFFLE_BYTES": 84847,
+        "SHUFFLED_MAPS": 12,
+        "SPILLED_RECORDS": 3642,
+        "SPLIT_RAW_BYTES": 2011,
+        "TOTAL_LAUNCHED_MAPS": 6,
+        "TOTAL_LAUNCHED_REDUCES": 2,
+        "VCORES_MILLIS_MAPS": 38458,
+        "VCORES_MILLIS_REDUCES": 9805,
+        "fs.FILE_BYTES_READ": 78397,
+        "fs.FILE_BYTES_WRITTEN": 2875470,
+        "fs.HDFS_BYTES_READ": 2011,
+        "fs.HDFS_READ_OPS": 6,
+        "fs.S3_BYTES_READ": 1032286,
+        "fs.S3_BYTES_WRITTEN": 114912,
+        "fs.S3_READ_OPS": 11,
+        "fs.S3_WRITE_OPS": 38
+      },
+      "team-pair": {
+        "COMBINE_INPUT_RECORDS": 0,
+        "CPU_MILLISECONDS": 32770,
+        "DATA_LOCAL_MAPS": 4,
+        "FAILED_SHUFFLE": 0,
+        "GC_TIME_MILLIS": 357,
+        "MAP_INPUT_RECORDS": 10585,
+        "MAP_OUTPUT_BYTES": 16810415,
+        "MAP_OUTPUT_MATERIALIZED_BYTES": 1836970,
+        "MAP_OUTPUT_RECORDS": 10585,
+        "MB_MILLIS_MAPS": 65862432,
+        "MB_MILLIS_REDUCES": 94832064,
+        "MILLIS_MAPS": 22494,
+        "MILLIS_REDUCES": 16194,
+        "NUM_FAILED_MAPS": 0,
+        "NUM_FAILED_REDUCES": 0,
+        "NUM_KILLED_MAPS": 0,
+        "NUM_KILLED_REDUCES": 1,
+        "OTHER_LOCAL_MAPS": 0,
+        "PHYSICAL_MEMORY_BYTES": 3260166144,
+        "RACK_LOCAL_MAPS": 0,
+        "REDUCE_INPUT_GROUPS": 10553,
+        "REDUCE_INPUT_RECORDS": 10585,
+        "REDUCE_OUTPUT_RECORDS": 0,
+        "REDUCE_SHUFFLE_BYTES": 1836970,
+        "SHUFFLED_MAPS": 8,
+        "SPILLED_RECORDS": 21170,
+        "SPLIT_RAW_BYTES": 928,
+        "TOTAL_LAUNCHED_MAPS": 4,
+        "TOTAL_LAUNCHED_REDUCES": 2,
+        "VCORES_MILLIS_MAPS": 22494,
+        "VCORES_MILLIS_REDUCES": 16194,
+        "fs.FILE_BYTES_READ": 1825626,
+        "fs.FILE_BYTES_WRITTEN": 5672054,
+        "fs.HDFS_BYTES_READ": 928,
+        "fs.HDFS_READ_OPS": 4,
+        "fs.S3_BYTES_READ": 1821344,
+        "fs.S3_BYTES_WRITTEN": 3626895,
+        "fs.S3_READ_OPS": 8,
+        "fs.S3_WRITE_OPS": 24
+      }
+    }
+  }
+}

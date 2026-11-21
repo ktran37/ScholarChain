@@ -1,0 +1,70 @@
+{
+    "Steps": [
+        {
+            "Id": "s-08996021ZE2FLLTH2ZIW",
+            "Name": "scholarchain-pipeline-driver",
+            "Config": {
+                "Jar": "command-runner.jar",
+                "Properties": {},
+                "Args": [
+                    "timeout",
+                    "--kill-after=60",
+                    "900",
+                    "env",
+                    "HADOOP_CLIENT_OPTS=-Xmx3072m -XX:+PrintCommandLineFlags",
+                    "bash",
+                    "-c",
+                    "set -euo pipefail; jar_uri=\"$1\"; node_jar=\"$2\"; shift 2; test ! -e \"$node_jar\"; aws s3 cp \"$jar_uri\" \"$node_jar\" --only-show-errors; exec hadoop jar \"$node_jar\" \"$@\"",
+                    "scholarchain-pipeline-driver",
+                    "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/jars/scholarchain-hadoop-assembly.jar",
+                    "/home/hadoop/scholarchain-hadoop-assembly.jar",
+                    "org.scholarchain.hadoop.PipelineDriver",
+                    "--output-root",
+                    "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-1",
+                    "--export-jsonl-root",
+                    "s3://scholarchain-course-dd22322b-curated/curated/hadoop",
+                    "--snapshot",
+                    "snapshot-2026-11-20",
+                    "--dtd",
+                    "/home/hadoop/dblp-2023-06-28.dtd",
+                    "--dblp",
+                    "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/dblp/dblp-2026-11-01-head-496732.xml",
+                    "--openalex-works",
+                    "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/openalex/openalex-works-sample.jsonl",
+                    "--openalex-authors",
+                    "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/openalex/openalex-authors-sample.jsonl",
+                    "--crossref-works",
+                    "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/crossref/crossref-works-sample.jsonl",
+                    "--orcid-xml",
+                    "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/orcid/orcid-synthetic-9999-0000-0000-00*.xml",
+                    "--sv",
+                    "dblp=2026-11-01",
+                    "--sv",
+                    "openalex=2026-11-04",
+                    "--sv",
+                    "crossref=2026-11-04",
+                    "--sv",
+                    "orcid=SYNTHETIC",
+                    "--reducers",
+                    "2",
+                    "--max-team-size",
+                    "100",
+                    "--max-block-size",
+                    "500",
+                    "--attempt",
+                    "1"
+                ]
+            },
+            "ActionOnFailure": "TERMINATE_CLUSTER",
+            "Status": {
+                "State": "COMPLETED",
+                "StateChangeReason": {},
+                "Timeline": {
+                    "CreationDateTime": "2026-11-21T08:55:39.747000-06:00",
+                    "StartDateTime": "2026-11-21T08:56:03.796000-06:00",
+                    "EndDateTime": "2026-11-21T09:01:37.905000-06:00"
+                }
+            }
+        }
+    ]
+}
