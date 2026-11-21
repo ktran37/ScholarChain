@@ -1,0 +1,90 @@
+{
+  "engine": "workflow",
+  "environment": "course",
+  "datasetSnapshot": "snapshot-2026-11-20",
+  "attempt": 4,
+  "executionArn": "arn:aws:states:us-east-1:<ACCOUNT-ID>:execution:scholarchain-course-bounded-pipeline:course-snapshot-2026-11-20-a4-20261121T202457Z",
+  "approvalRecord": "docs/agent-runs/phase-15/human-gate-pipeline-p15-a-hadoop-r4.md",
+  "approvedEstimatedCostUsd": "0.25",
+  "execution": {
+    "status": "SUCCEEDED",
+    "startDate": "2026-11-21T14:25:07.936000-06:00",
+    "stopDate": "2026-11-21T14:37:47.023000-06:00",
+    "error": null,
+    "cause": null,
+    "output": "{\"clusterId\":\"j-01830172A9I377N05YO6\",\"snapshot\":\"snapshot-2026-11-20\",\"attempt\":4,\"capacityMode\":\"fixed\",\"ranHadoop\":true,\"ranSpark\":false,\"terminated\":true}"
+  },
+  "gitSha": "444fbfbc3e2e9f082a54d053f40427106f841af5",
+  "region": "us-east-1",
+  "stateMachineArn": "arn:aws:states:us-east-1:<ACCOUNT-ID>:stateMachine:scholarchain-course-bounded-pipeline",
+  "configuration": {
+    "instanceType": "m6g.xlarge",
+    "maxNodes": 2,
+    "maxMinutes": 60,
+    "executionTimeoutSeconds": 3600,
+    "runHadoop": true,
+    "runSpark": false,
+    "hadoopJarKey": "jars/scholarchain-hadoop-assembly.jar",
+    "sparkJarKey": null,
+    "executionInput": "execution-input.json",
+    "capacityMode": "fixed",
+    "hadoopClientHeapMbDeclared": 3072,
+    "hadoopClientHeapEvidence": "declared: SC_EMR_HADOOP_CLIENT_HEAP_MB as given by the caller (terraform output emr_bounds.hadoop_client_heap_mb), not read from the deployed state machine; authoritative: the -XX:MaxHeapSize=<bytes> line at the top of the Hadoop step's stdout (outputs.stepLogs)"
+  },
+  "inputs": {
+    "dblp": {
+      "object": "dblp-2026-11-01-head-496732.xml",
+      "uri": "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/dblp/dblp-2026-11-01-head-496732.xml",
+      "release": "2026-11-01",
+      "expectedSha256": "8fbededa485f1415ea13f98b7130b1c518be993d786b88a3bcb4ab3f15c61280",
+      "s3Sha256": "8fbededa485f1415ea13f98b7130b1c518be993d786b88a3bcb4ab3f15c61280",
+      "bytes": 4446033,
+      "sha256Verified": true
+    },
+    "spark": null,
+    "sparkRuntime": null,
+    "checksumsSha256": {
+      "bounded-run/course/inputs/jars/scholarchain-hadoop-assembly.jar": "TkGkuFSo2a14onSi7DjGx9LRhcwSn9+sy12asAox3vU=",
+      "bounded-run/course/inputs/bootstrap/fetch-dtd.sh": "CMnFFhVhpLtA+rksQQcSgYe8xmubYtm+/8nBP03gUHQ=",
+      "bounded-run/course/inputs/dtd/dblp-2023-06-28.dtd": "A+w1yzSkInVyoOidpAewa25Epswj4Zyrw7SbcCpfiX0=",
+      "bounded-run/course/inputs/dblp/dblp-2026-11-01-head-496732.xml": "j77e2khfFBXqE/mLcTCxxRi+mT14a4ijvLSrPxXGEoA=",
+      "bounded-run/course/inputs/openalex/openalex-works-sample.jsonl": "hQALnQGrSs1N6/eT70gMZ0bpwTVQ0xpywtnNjASDD3U=",
+      "bounded-run/course/inputs/openalex/openalex-authors-sample.jsonl": "sTAAtsxrc7kAw6S92c8t/Q2MQbM4VfaA+V8A5yHU34M=",
+      "bounded-run/course/inputs/crossref/crossref-works-sample.jsonl": "//DK9z+D14JTX5aKKBJ3tGJk5zzNviKHJnIP/isDXbY=",
+      "bounded-run/course/inputs/orcid/orcid-synthetic-9999-0000-0000-0000.xml": "OeDacQLqu4bjrQXVSphm6pCldfcBlmKwXJW5011RCQA=",
+      "bounded-run/course/inputs/orcid/orcid-synthetic-9999-0000-0000-0019.xml": "FqTdOjBTUZGLdVsuvtaHcEgNhyDTCyWW30p4Fd3sJBk=",
+      "bounded-run/course/inputs/orcid/orcid-synthetic-9999-0000-0000-0027.xml": "f8zwjATPFfRFc14zLyO6sDXIOgYqPj1rXkF0R/EB8o4="
+    },
+    "checksumsNote": "S3 key -> ChecksumSHA256 (base64 of the whole-object sha256) of every staged input, read with head-object --checksum-mode ENABLED before start-execution (P15-WO-16a)"
+  },
+  "runIds": {
+    "executionArn": "arn:aws:states:us-east-1:<ACCOUNT-ID>:execution:scholarchain-course-bounded-pipeline:course-snapshot-2026-11-20-a4-20261121T202457Z",
+    "hadoopRunId": "run-d45e79bbbbc141029d204a77133d9e61",
+    "emrClusterId": "j-01830172A9I377N05YO6"
+  },
+  "outputs": {
+    "outputRoot": "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-4",
+    "hadoopRunUri": "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-4/snapshot-2026-11-20/run-d45e79bbbbc141029d204a77133d9e61/",
+    "hadoopManifest": "_run-manifest.json",
+    "jsonlExport": {
+      "root": "s3://scholarchain-course-dd22322b-curated/curated/hadoop",
+      "keyedBy": [
+        "snapshot",
+        "runId"
+      ],
+      "sortSpill": {
+        "key": "scholarchain.jsonl-export.spill-dir",
+        "setByThisScript": false,
+        "effective": "default: java.io.tmpdir of the Hadoop client JVM on the primary (/tmp unless set; AL2023 tmpfs, up to 50% of RAM)",
+        "sortBufferBytes": "default (scholarchain.jsonl-export.sort-buffer-bytes not set; 64 MiB)",
+        "settableOnlyBy": "a *-site.xml on the cluster (core-site configuration classification); not -D, not HADOOP_CLIENT_OPTS",
+        "evidence": "declared, not observed: the driver does not print the spill directory"
+      },
+      "uri": "s3://scholarchain-course-dd22322b-curated/curated/hadoop/snapshot-2026-11-20/run-d45e79bbbbc141029d204a77133d9e61/phase4-jsonl/",
+      "manifest": "s3://scholarchain-course-dd22322b-curated/curated/hadoop/snapshot-2026-11-20/run-d45e79bbbbc141029d204a77133d9e61/phase4-jsonl/export-manifest.json",
+      "stepStdoutLines": "jsonl <file> lines=<n> sha256=<hex> (x4), then jsonl export: <uri>, then complete: <run dir>/_run-manifest.json",
+      "onFailure": "partial *.jsonl objects stay (the EMR role cannot delete them); rerun with a new --attempt (new run ID, new folder) or a human cleanup"
+    },
+    "stepLogs": "<logs bucket>/logs/emr/j-01830172A9I377N05YO6/steps/<stepId>/stdout.gz"
+  }
+}

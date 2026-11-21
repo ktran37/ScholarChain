@@ -1,0 +1,449 @@
+{
+  "collectedAt": "2026-11-21T20:38:02.829Z",
+  "collectorVersion": "experiment-pipeline-collect/2",
+  "erInputBytes": {
+    "match-candidates.jsonl": 466775447,
+    "pair-candidates.jsonl": 6268499,
+    "selected-works.jsonl": 16319625
+  },
+  "exportManifestPresent": true,
+  "hadoop": {
+    "codeVersion": "hadoop-pipeline/2",
+    "countersPerJob": {
+      "blocking": {
+        "ACCEPTED": 10553,
+        "BLOCKING_KEYS_EMITTED": 54902,
+        "BLOCKS_SEEN": 31885,
+        "BLOCK_MEMBERS": 54902,
+        "BLOCK_OVERFLOW_MEMBERS": 6511,
+        "BLOCK_SINGLETON": 25941,
+        "INPUT_RECORDS": 10553,
+        "MATCH_CANDIDATES_EMITTED": 518867,
+        "MENTIONS_WITHOUT_ANY_KEY": 2,
+        "MENTIONS_WITHOUT_NAME_KEY": 2,
+        "OVERSIZED_BLOCK": 8,
+        "PAIR_DEDUP_SKIPPED": 1148
+      },
+      "dblp-extract": {
+        "ACCEPTED": 10500,
+        "CONFLICT": 7,
+        "DUPLICATE": 10406,
+        "EDITORS_NOT_AUTHORS": 117,
+        "INPUT_RECORDS": 10500,
+        "MENTIONS_EMITTED": 11515,
+        "VENUES_EMITTED": 26,
+        "WORKS_EMITTED": 10500
+      },
+      "identifier-join": {
+        "ACCEPTED": 10854,
+        "CONFLICT": 1,
+        "IDENTIFIER_KEYS_SEEN": 10310,
+        "IDENTIFIER_KEYS_SINGLETON": 10676,
+        "IDENTIFIER_LINKS_EMITTED": 197,
+        "INPUT_RECORDS": 10854
+      },
+      "source-normalize": {
+        "ACCEPTED": 115,
+        "AUTHOR_ENRICHMENT_EMITTED": 30,
+        "DOI_INVALID": 4,
+        "DUPLICATE": 1218,
+        "EVIDENCE_EMITTED": 452,
+        "INPUT_RECORDS": 113,
+        "INSTITUTIONS_EMITTED": 239,
+        "MENTIONS_EMITTED": 313,
+        "ROR_NORMALIZED": 448,
+        "TOPICS_EMITTED": 101,
+        "VENUES_EMITTED": 28,
+        "WORKS_EMITTED": 85,
+        "WORK_TOPIC_LINKS_EMITTED": 120
+      },
+      "team-pair": {
+        "AUTHOR_PAPERS_EMITTED": 11702,
+        "CROSS_SOURCE_WORK": 32,
+        "EMITTED_PAIRS": 7250,
+        "EMPTY_TEAM": 3195,
+        "INPUT_RECORDS": 10585,
+        "SELECTED_WORKS_EMITTED": 10553,
+        "TEAMS_EMITTED": 7358
+      }
+    },
+    "datasetSnapshot": "snapshot-2026-11-20",
+    "elapsedMillisPerJob": {
+      "blocking": 76639,
+      "dblp-extract": 42827,
+      "identifier-join": 57391,
+      "source-normalize": 47551,
+      "team-pair": 46655
+    },
+    "elapsedMillisTotal": 285613,
+    "executor": "hadoop-job-runner",
+    "frameworkCountersPerJob": {
+      "blocking": {
+        "CPU_MILLISECONDS": 88910,
+        "GC_TIME_MILLIS": 623,
+        "MAP_INPUT_RECORDS": 10553,
+        "MAP_OUTPUT_MATERIALIZED_BYTES": 3317950,
+        "MAP_OUTPUT_RECORDS": 54902,
+        "MILLIS_MAPS": 20676,
+        "MILLIS_REDUCES": 47816,
+        "NUM_FAILED_MAPS": 0,
+        "NUM_FAILED_REDUCES": 0,
+        "NUM_KILLED_MAPS": 0,
+        "NUM_KILLED_REDUCES": 1,
+        "REDUCE_INPUT_RECORDS": 54902,
+        "REDUCE_SHUFFLE_BYTES": 3317950,
+        "SPILLED_RECORDS": 109804,
+        "TOTAL_LAUNCHED_MAPS": 2,
+        "TOTAL_LAUNCHED_REDUCES": 2
+      },
+      "dblp-extract": {
+        "CPU_MILLISECONDS": 38690,
+        "GC_TIME_MILLIS": 300,
+        "MAP_INPUT_RECORDS": 10500,
+        "MAP_OUTPUT_MATERIALIZED_BYTES": 1841681,
+        "MAP_OUTPUT_RECORDS": 20962,
+        "MILLIS_MAPS": 9418,
+        "MILLIS_REDUCES": 14799,
+        "NUM_FAILED_MAPS": 0,
+        "NUM_FAILED_REDUCES": 0,
+        "NUM_KILLED_MAPS": 0,
+        "NUM_KILLED_REDUCES": 1,
+        "REDUCE_INPUT_RECORDS": 20962,
+        "REDUCE_SHUFFLE_BYTES": 1841681,
+        "SPILLED_RECORDS": 41924,
+        "TOTAL_LAUNCHED_MAPS": 1,
+        "TOTAL_LAUNCHED_REDUCES": 2
+      },
+      "identifier-join": {
+        "CPU_MILLISECONDS": 41100,
+        "GC_TIME_MILLIS": 619,
+        "MAP_INPUT_RECORDS": 10854,
+        "MAP_OUTPUT_MATERIALIZED_BYTES": 419327,
+        "MAP_OUTPUT_RECORDS": 33083,
+        "MILLIS_MAPS": 54112,
+        "MILLIS_REDUCES": 10016,
+        "NUM_FAILED_MAPS": 0,
+        "NUM_FAILED_REDUCES": 0,
+        "NUM_KILLED_MAPS": 0,
+        "NUM_KILLED_REDUCES": 1,
+        "REDUCE_INPUT_RECORDS": 33083,
+        "REDUCE_SHUFFLE_BYTES": 419327,
+        "SPILLED_RECORDS": 66166,
+        "TOTAL_LAUNCHED_MAPS": 8,
+        "TOTAL_LAUNCHED_REDUCES": 2
+      },
+      "source-normalize": {
+        "CPU_MILLISECONDS": 29980,
+        "GC_TIME_MILLIS": 454,
+        "MAP_INPUT_RECORDS": 113,
+        "MAP_OUTPUT_MATERIALIZED_BYTES": 84836,
+        "MAP_OUTPUT_RECORDS": 1821,
+        "MILLIS_MAPS": 39224,
+        "MILLIS_REDUCES": 9946,
+        "NUM_FAILED_MAPS": 0,
+        "NUM_FAILED_REDUCES": 0,
+        "NUM_KILLED_MAPS": 0,
+        "NUM_KILLED_REDUCES": 1,
+        "REDUCE_INPUT_RECORDS": 1821,
+        "REDUCE_SHUFFLE_BYTES": 84836,
+        "SPILLED_RECORDS": 3642,
+        "TOTAL_LAUNCHED_MAPS": 6,
+        "TOTAL_LAUNCHED_REDUCES": 2
+      },
+      "team-pair": {
+        "CPU_MILLISECONDS": 33170,
+        "GC_TIME_MILLIS": 349,
+        "MAP_INPUT_RECORDS": 10585,
+        "MAP_OUTPUT_MATERIALIZED_BYTES": 1836963,
+        "MAP_OUTPUT_RECORDS": 10585,
+        "MILLIS_MAPS": 23727,
+        "MILLIS_REDUCES": 16102,
+        "NUM_FAILED_MAPS": 0,
+        "NUM_FAILED_REDUCES": 0,
+        "NUM_KILLED_MAPS": 0,
+        "NUM_KILLED_REDUCES": 1,
+        "REDUCE_INPUT_RECORDS": 10585,
+        "REDUCE_SHUFFLE_BYTES": 1836963,
+        "SPILLED_RECORDS": 21170,
+        "TOTAL_LAUNCHED_MAPS": 4,
+        "TOTAL_LAUNCHED_REDUCES": 2
+      }
+    },
+    "frameworkNotRecordedForJobs": [],
+    "frameworkTotals": {
+      "CPU_MILLISECONDS": 231850,
+      "GC_TIME_MILLIS": 2345,
+      "MAP_INPUT_RECORDS": 42605,
+      "MAP_OUTPUT_MATERIALIZED_BYTES": 7500757,
+      "MAP_OUTPUT_RECORDS": 121353,
+      "MILLIS_MAPS": 147157,
+      "MILLIS_REDUCES": 98679,
+      "NUM_FAILED_MAPS": 0,
+      "NUM_FAILED_REDUCES": 0,
+      "NUM_KILLED_MAPS": 0,
+      "NUM_KILLED_REDUCES": 5,
+      "REDUCE_INPUT_RECORDS": 121353,
+      "REDUCE_SHUFFLE_BYTES": 7500757,
+      "SPILLED_RECORDS": 242706,
+      "TOTAL_LAUNCHED_MAPS": 21,
+      "TOTAL_LAUNCHED_REDUCES": 10
+    },
+    "observed": {
+      "largestBlockingGroup": {
+        "blockKey": "dblp-venue:reference/bio|2009",
+        "blockType": "VENUE_YEAR",
+        "size": 1226
+      },
+      "largestEmittedPairsForOneWork": 136,
+      "largestPairExpansion": 136,
+      "maxTeamSize": 17,
+      "oversizedBlocks": 8,
+      "peakBufferedMembersInOneReducer": 500
+    },
+    "runId": "run-d45e79bbbbc141029d204a77133d9e61",
+    "summaryVersion": "experiment-summaries/1",
+    "workCounters": {
+      "ACCEPTED": {
+        "blocking": 10553,
+        "dblp-extract": 10500,
+        "identifier-join": 10854,
+        "source-normalize": 115
+      },
+      "EMITTED_PAIRS": {
+        "team-pair": 7250
+      },
+      "INPUT_RECORDS": {
+        "blocking": 10553,
+        "dblp-extract": 10500,
+        "identifier-join": 10854,
+        "source-normalize": 113,
+        "team-pair": 10585
+      },
+      "MATCH_CANDIDATES_EMITTED": {
+        "blocking": 518867
+      },
+      "MENTIONS_EMITTED": {
+        "dblp-extract": 11515,
+        "source-normalize": 313
+      },
+      "REJECTED": "not recorded",
+      "SELECTED_WORKS_EMITTED": {
+        "team-pair": 10553
+      },
+      "TEAMS_EMITTED": {
+        "team-pair": 7358
+      },
+      "WORKS_EMITTED": {
+        "dblp-extract": 10500,
+        "source-normalize": 85
+      }
+    }
+  },
+  "hadoopCluster": {
+    "capacity": {
+      "instances": [
+        {
+          "createdAt": "2026-11-21T14:25:15.453000-06:00",
+          "endedAt": "2026-11-21T14:36:14.208000-06:00",
+          "group": "if-08678452IVP5S76WFVOL",
+          "instanceId": "i-0664ecd50845e63b3",
+          "instanceType": "m6g.xlarge",
+          "market": "ON_DEMAND",
+          "readyAt": "2026-11-21T14:29:01.749000-06:00"
+        },
+        {
+          "createdAt": "2026-11-21T14:25:52.463000-06:00",
+          "endedAt": "2026-11-21T14:36:14.208000-06:00",
+          "group": "if-08678682942QZVYDO3UL",
+          "instanceId": "i-0e62d54d7e670a2c2",
+          "instanceType": "m6g.xlarge",
+          "market": "ON_DEMAND",
+          "readyAt": "2026-11-21T14:28:25.186000-06:00"
+        }
+      ],
+      "peakInstancesRunning": 2,
+      "requestedCapacityByFleet": [
+        {
+          "Id": "if-08678452IVP5S76WFVOL",
+          "InstanceFleetType": "CORE",
+          "Name": "Core",
+          "ProvisionedOnDemandCapacity": 0,
+          "ProvisionedSpotCapacity": 0,
+          "TargetOnDemandCapacity": 1,
+          "TargetSpotCapacity": 0
+        },
+        {
+          "Id": "if-08678682942QZVYDO3UL",
+          "InstanceFleetType": "MASTER",
+          "Name": "Primary",
+          "ProvisionedOnDemandCapacity": 0,
+          "ProvisionedSpotCapacity": 0,
+          "TargetOnDemandCapacity": 1,
+          "TargetSpotCapacity": 0
+        }
+      ],
+      "summaryVersion": "experiment-summaries/1",
+      "timeline": [
+        {
+          "at": "2026-11-21T14:25:15.453000-06:00",
+          "event": "requested",
+          "group": "if-08678452IVP5S76WFVOL",
+          "instancesRequestedOrRunning": 1,
+          "instancesRunning": 0,
+          "market": "ON_DEMAND"
+        },
+        {
+          "at": "2026-11-21T14:25:52.463000-06:00",
+          "event": "requested",
+          "group": "if-08678682942QZVYDO3UL",
+          "instancesRequestedOrRunning": 2,
+          "instancesRunning": 0,
+          "market": "ON_DEMAND"
+        },
+        {
+          "at": "2026-11-21T14:28:25.186000-06:00",
+          "event": "provisioned",
+          "group": "if-08678682942QZVYDO3UL",
+          "instancesRequestedOrRunning": 2,
+          "instancesRunning": 1,
+          "market": "ON_DEMAND"
+        },
+        {
+          "at": "2026-11-21T14:29:01.749000-06:00",
+          "event": "provisioned",
+          "group": "if-08678452IVP5S76WFVOL",
+          "instancesRequestedOrRunning": 2,
+          "instancesRunning": 2,
+          "market": "ON_DEMAND"
+        },
+        {
+          "at": "2026-11-21T14:36:14.208000-06:00",
+          "event": "released",
+          "group": "if-08678452IVP5S76WFVOL",
+          "instancesRequestedOrRunning": 1,
+          "instancesRunning": 1,
+          "market": "ON_DEMAND"
+        },
+        {
+          "at": "2026-11-21T14:36:14.208000-06:00",
+          "event": "released",
+          "group": "if-08678682942QZVYDO3UL",
+          "instancesRequestedOrRunning": 0,
+          "instancesRunning": 0,
+          "market": "ON_DEMAND"
+        }
+      ]
+    },
+    "clusterId": "j-01830172A9I377N05YO6",
+    "clusterTimeline": {
+      "CreationDateTime": "2026-11-21T14:25:08.152000-06:00",
+      "EndDateTime": "2026-11-21T14:37:17.170000-06:00",
+      "ReadyDateTime": "2026-11-21T14:29:23.951000-06:00"
+    },
+    "executionArn": "arn:aws:states:us-east-1:<ACCOUNT-ID>:execution:scholarchain-course-bounded-pipeline:course-snapshot-2026-11-20-a4-20261121T202457Z",
+    "executionHistory": {
+      "clusterIdFromHistory": "j-01830172A9I377",
+      "createClusterAccepted": true,
+      "createClusterStates": [
+        "CreateClusterFixed"
+      ],
+      "failures": [],
+      "statesEntered": [
+        "Init",
+        "Validate",
+        "SelectCapacity",
+        "CreateClusterFixed",
+        "WaitForCluster",
+        "DescribeCluster",
+        "ClusterReady",
+        "WaitForCluster",
+        "DescribeCluster",
+        "ClusterReady",
+        "WaitForCluster",
+        "DescribeCluster",
+        "ClusterReady",
+        "WaitForCluster",
+        "DescribeCluster",
+        "ClusterReady",
+        "WaitForCluster",
+        "DescribeCluster",
+        "ClusterReady",
+        "WaitForCluster",
+        "DescribeCluster",
+        "ClusterReady",
+        "WaitForCluster",
+        "DescribeCluster",
+        "ClusterReady",
+        "WaitForCluster",
+        "DescribeCluster",
+        "ClusterReady",
+        "WaitForCluster",
+        "DescribeCluster",
+        "ClusterReady",
+        "FirstStep",
+        "HadoopStep",
+        "AfterHadoop",
+        "TerminateOnSuccess",
+        "Succeeded"
+      ]
+    },
+    "metrics": "emr/hadoop/cloudwatch-emr-metrics.json",
+    "steps": [
+      {
+        "checks": {
+          "accessDenied": {
+            "checked": [
+              "stdout",
+              "stderr"
+            ],
+            "curatedHadoopDenied": false,
+            "lines": []
+          },
+          "stdout": {
+            "completeLine": "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-4/snapshot-2026-11-20/run-d45e79bbbbc141029d204a77133d9e61/_run-manifest.json",
+            "jsonlExportUri": "s3://scholarchain-course-dd22322b-curated/curated/hadoop/snapshot-2026-11-20/run-d45e79bbbbc141029d204a77133d9e61/phase4-jsonl/export-manifest.json",
+            "jsonlFiles": [
+              {
+                "file": "selected-works.jsonl",
+                "lines": 10553,
+                "sha256": "308a82272aae4bc052f26a6d9d5a0d66750a6ad41236fd0b8fc84e8c12887fd5"
+              },
+              {
+                "file": "match-candidates.jsonl",
+                "lines": 518867,
+                "sha256": "ad83840c69854f73b812efdb905209c595e2913e5cb4f465130cd08915f95a0b"
+              },
+              {
+                "file": "pair-candidates.jsonl",
+                "lines": 7250,
+                "sha256": "6d6d83d8ba316ca111878b945594ced8e40497d36fa5fcabc71011a7d9b3446e"
+              },
+              {
+                "file": "works.jsonl",
+                "lines": 10585,
+                "sha256": "eab2dfc99520d660e81b937aa755342def4c61ff36bddbe9aa103eb2853b57e4"
+              }
+            ],
+            "maxHeapSizeBytes": 3221225472,
+            "maxHeapSizeLine": "-XX:MaxHeapSize=3221225472"
+          },
+          "summaryVersion": "experiment-summaries/1",
+          "tempOrSpillPathsMentioned": "not recorded",
+          "temporaryFilesRemain": {
+            "found": false,
+            "lines": []
+          }
+        },
+        "name": "scholarchain-pipeline-driver",
+        "state": "COMPLETED",
+        "stepId": "s-008025136OUOF4ARZM7Q",
+        "timeline": {
+          "CreationDateTime": "2026-11-21T14:29:40.915000-06:00",
+          "EndDateTime": "2026-11-21T14:35:34.893000-06:00",
+          "StartDateTime": "2026-11-21T14:30:00.768000-06:00"
+        }
+      }
+    ]
+  },
+  "stage": "hadoop"
+}

@@ -1,0 +1,93 @@
+{
+    "InstanceFleets": [
+        {
+            "Id": "if-08678452IVP5S76WFVOL",
+            "Name": "Core",
+            "Status": {
+                "State": "TERMINATED",
+                "StateChangeReason": {
+                    "Code": "CLUSTER_TERMINATED",
+                    "Message": "Job flow terminated"
+                },
+                "Timeline": {
+                    "CreationDateTime": "2026-11-21T14:25:08.195000-06:00",
+                    "ReadyDateTime": "2026-11-21T14:29:23.926000-06:00",
+                    "EndDateTime": "2026-11-21T14:36:14.292000-06:00"
+                }
+            },
+            "InstanceFleetType": "CORE",
+            "TargetOnDemandCapacity": 1,
+            "TargetSpotCapacity": 0,
+            "ProvisionedOnDemandCapacity": 0,
+            "ProvisionedSpotCapacity": 0,
+            "InstanceTypeSpecifications": [
+                {
+                    "InstanceType": "m6g.xlarge",
+                    "WeightedCapacity": 1,
+                    "BidPriceAsPercentageOfOnDemandPrice": 100.0,
+                    "EbsBlockDevices": [
+                        {
+                            "VolumeSpecification": {
+                                "VolumeType": "gp2",
+                                "SizeInGB": 32
+                            }
+                        },
+                        {
+                            "VolumeSpecification": {
+                                "VolumeType": "gp2",
+                                "SizeInGB": 32
+                            }
+                        }
+                    ]
+                }
+            ],
+            "ResizeSpecifications": {
+                "SpotResizeSpecification": {
+                    "TimeoutDurationMinutes": 60
+                }
+            }
+        },
+        {
+            "Id": "if-08678682942QZVYDO3UL",
+            "Name": "Primary",
+            "Status": {
+                "State": "TERMINATED",
+                "StateChangeReason": {
+                    "Code": "CLUSTER_TERMINATED",
+                    "Message": "Job flow terminated"
+                },
+                "Timeline": {
+                    "CreationDateTime": "2026-11-21T14:25:08.190000-06:00",
+                    "ReadyDateTime": "2026-11-21T14:28:25.186000-06:00",
+                    "EndDateTime": "2026-11-21T14:36:14.292000-06:00"
+                }
+            },
+            "InstanceFleetType": "MASTER",
+            "TargetOnDemandCapacity": 1,
+            "TargetSpotCapacity": 0,
+            "ProvisionedOnDemandCapacity": 0,
+            "ProvisionedSpotCapacity": 0,
+            "InstanceTypeSpecifications": [
+                {
+                    "InstanceType": "m6g.xlarge",
+                    "WeightedCapacity": 1,
+                    "BidPriceAsPercentageOfOnDemandPrice": 100.0,
+                    "EbsBlockDevices": [
+                        {
+                            "VolumeSpecification": {
+                                "VolumeType": "gp2",
+                                "SizeInGB": 32
+                            }
+                        },
+                        {
+                            "VolumeSpecification": {
+                                "VolumeType": "gp2",
+                                "SizeInGB": 32
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

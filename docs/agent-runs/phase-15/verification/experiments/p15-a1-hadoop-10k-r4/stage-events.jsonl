@@ -1,0 +1,2 @@
+{"at": "2026-11-21T20:24:56.923Z", "event": "start", "script": "scripts/run-bounded-pipeline.sh", "stage": "hadoop"}
+{"at": "2026-11-21T20:38:02.829Z", "clusterId": "j-01830172A9I377N05YO6", "event": "end", "executionArn": "arn:aws:states:us-east-1:<ACCOUNT-ID>:execution:scholarchain-course-bounded-pipeline:course-snapshot-2026-11-20-a4-20261121T202457Z", "exitCode": 0, "stage": "hadoop"}

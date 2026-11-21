@@ -1,0 +1,195 @@
+{
+    "MetricDataResults": [
+        {
+            "Id": "m0",
+            "Label": "TotalUnitsRequested",
+            "Timestamps": [],
+            "Values": [],
+            "StatusCode": "Complete"
+        },
+        {
+            "Id": "m1",
+            "Label": "TotalNodesRequested",
+            "Timestamps": [],
+            "Values": [],
+            "StatusCode": "Complete"
+        },
+        {
+            "Id": "m2",
+            "Label": "TotalUnitsRunning",
+            "Timestamps": [],
+            "Values": [],
+            "StatusCode": "Complete"
+        },
+        {
+            "Id": "m3",
+            "Label": "TotalNodesRunning",
+            "Timestamps": [],
+            "Values": [],
+            "StatusCode": "Complete"
+        },
+        {
+            "Id": "m4",
+            "Label": "CoreNodesRunning",
+            "Timestamps": [
+                "2026-11-21T14:32:00-06:00"
+            ],
+            "Values": [
+                1.0
+            ],
+            "StatusCode": "Complete"
+        },
+        {
+            "Id": "m5",
+            "Label": "CoreNodesPending",
+            "Timestamps": [
+                "2026-11-21T14:32:00-06:00"
+            ],
+            "Values": [
+                0.0
+            ],
+            "StatusCode": "Complete"
+        },
+        {
+            "Id": "m6",
+            "Label": "TaskNodesRunning",
+            "Timestamps": [],
+            "Values": [],
+            "StatusCode": "Complete"
+        },
+        {
+            "Id": "m7",
+            "Label": "TaskNodesPending",
+            "Timestamps": [],
+            "Values": [],
+            "StatusCode": "Complete"
+        },
+        {
+            "Id": "m8",
+            "Label": "ContainerPending",
+            "Timestamps": [
+                "2026-11-21T14:30:00-06:00",
+                "2026-11-21T14:31:00-06:00",
+                "2026-11-21T14:32:00-06:00",
+                "2026-11-21T14:33:00-06:00",
+                "2026-11-21T14:34:00-06:00",
+                "2026-11-21T14:35:00-06:00"
+            ],
+            "Values": [
+                0.0,
+                8.0,
+                14.0,
+                4.0,
+                2.0,
+                1.0
+            ],
+            "StatusCode": "Complete"
+        },
+        {
+            "Id": "m9",
+            "Label": "ContainerAllocated",
+            "Timestamps": [
+                "2026-11-21T14:30:00-06:00",
+                "2026-11-21T14:31:00-06:00",
+                "2026-11-21T14:32:00-06:00",
+                "2026-11-21T14:33:00-06:00",
+                "2026-11-21T14:34:00-06:00",
+                "2026-11-21T14:35:00-06:00"
+            ],
+            "Values": [
+                0.0,
+                3.0,
+                3.0,
+                3.0,
+                3.0,
+                2.0
+            ],
+            "StatusCode": "Complete"
+        },
+        {
+            "Id": "m10",
+            "Label": "AppsRunning",
+            "Timestamps": [
+                "2026-11-21T14:30:00-06:00",
+                "2026-11-21T14:31:00-06:00",
+                "2026-11-21T14:32:00-06:00",
+                "2026-11-21T14:33:00-06:00",
+                "2026-11-21T14:34:00-06:00",
+                "2026-11-21T14:35:00-06:00"
+            ],
+            "Values": [
+                0.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0
+            ],
+            "StatusCode": "Complete"
+        },
+        {
+            "Id": "m11",
+            "Label": "AppsPending",
+            "Timestamps": [
+                "2026-11-21T14:30:00-06:00",
+                "2026-11-21T14:31:00-06:00",
+                "2026-11-21T14:32:00-06:00",
+                "2026-11-21T14:33:00-06:00",
+                "2026-11-21T14:34:00-06:00",
+                "2026-11-21T14:35:00-06:00"
+            ],
+            "Values": [
+                0.0,
+                1.0,
+                0.0,
+                0.0,
+                1.0,
+                0.0
+            ],
+            "StatusCode": "Complete"
+        },
+        {
+            "Id": "m12",
+            "Label": "YARNMemoryAvailablePercentage",
+            "Timestamps": [
+                "2026-11-21T14:30:00-06:00",
+                "2026-11-21T14:31:00-06:00",
+                "2026-11-21T14:32:00-06:00",
+                "2026-11-21T14:33:00-06:00",
+                "2026-11-21T14:34:00-06:00",
+                "2026-11-21T14:35:00-06:00"
+            ],
+            "Values": [
+                100.0,
+                100.0,
+                50.0,
+                50.0,
+                50.0,
+                100.0
+            ],
+            "StatusCode": "Complete"
+        },
+        {
+            "Id": "m13",
+            "Label": "IsIdle",
+            "Timestamps": [
+                "2026-11-21T14:30:00-06:00",
+                "2026-11-21T14:31:00-06:00",
+                "2026-11-21T14:32:00-06:00",
+                "2026-11-21T14:33:00-06:00",
+                "2026-11-21T14:34:00-06:00",
+                "2026-11-21T14:35:00-06:00"
+            ],
+            "Values": [
+                1.0,
+                1.0,
+                0.0,
+                0.0,
+                0.0,
+                1.0
+            ],
+            "StatusCode": "Complete"
+        }
+    ],
+    "Messages": []
+}
