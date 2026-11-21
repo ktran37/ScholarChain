@@ -1,0 +1,49 @@
+{
+  "exportManifestSchemaVersion": "jsonl-export-v1",
+  "exportVersion": "hadoop-jsonl-export/2",
+  "inputRunId": "run-f206576961cfa2f0fbbafc426157d10e",
+  "inputRunDirectory": "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-3/snapshot-2026-11-20/run-f206576961cfa2f0fbbafc426157d10e",
+  "inputRunManifestSha256": "1258b112b80e3702bce5db5b60bb9323c186653ea6a5d5c8d016f2804237b529",
+  "datasetSnapshot": "snapshot-2026-11-20",
+  "pipelineExecutor": "hadoop-job-runner",
+  "ruleVersions": {
+    "blocking": "hadoop-blocking/2",
+    "dblp-extract": "hadoop-dblp-extract/1",
+    "identifier-join": "hadoop-identifier-join/1",
+    "source-normalize": "hadoop-source-normalize/1",
+    "team-pair": "hadoop-team-pair/2"
+  },
+  "blockingRuleVersion": "hadoop-blocking/2",
+  "featureVersion": "blocking-features-v1",
+  "sort": "SequenceFile key (String.compareTo), then JSON text",
+  "files": [
+    {
+      "file": "selected-works.jsonl",
+      "sourceStream": "selected-works",
+      "contract": "WorkRecord",
+      "lines": 10553,
+      "sha256": "e21b6fc7e91b25602da7633447335a3426b296749c0394a2588b15718f43c732"
+    },
+    {
+      "file": "match-candidates.jsonl",
+      "sourceStream": "match-candidates",
+      "contract": "MatchCandidate",
+      "lines": 518867,
+      "sha256": "dc42e628a90afa968916421155498fd5d8cb646278f8defea3f261da4eea3b4a"
+    },
+    {
+      "file": "pair-candidates.jsonl",
+      "sourceStream": "pair-candidates",
+      "contract": "CoauthorPairCandidate",
+      "lines": 7250,
+      "sha256": "fbb2d8eb33c531ca005236aa63704275cc4ccbbed1f68ae04796cdaa1c503a61"
+    },
+    {
+      "file": "works.jsonl",
+      "sourceStream": "works",
+      "contract": "WorkRecord",
+      "lines": 10585,
+      "sha256": "9fb5605ac7342d37f69160463776afca354cdaef608197547fe67090c14971a7"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+-XX:ConcGCThreads=1 -XX:+ExitOnOutOfMemoryError -XX:G1ConcRefinementThreads=4 -XX:GCDrainStackTargetSize=64 -XX:+IgnoreUnrecognizedVMOptions -XX:InitialHeapSize=255817152 -XX:MarkStackSize=4194304 -XX:MaxHeapSize=3221225472 -XX:MinHeapSize=6815736 -XX:+PrintCommandLineFlags -XX:ReservedCodeCacheSize=251658240 -XX:+SegmentedCodeCache -XX:-THPStackMitigation -XX:+UseCompressedClassPointers -XX:+UseCompressedOops -XX:+UseG1GC 
+jsonl selected-works.jsonl lines=10553 sha256=e21b6fc7e91b25602da7633447335a3426b296749c0394a2588b15718f43c732
+jsonl match-candidates.jsonl lines=518867 sha256=dc42e628a90afa968916421155498fd5d8cb646278f8defea3f261da4eea3b4a
+jsonl pair-candidates.jsonl lines=7250 sha256=fbb2d8eb33c531ca005236aa63704275cc4ccbbed1f68ae04796cdaa1c503a61
+jsonl works.jsonl lines=10585 sha256=9fb5605ac7342d37f69160463776afca354cdaef608197547fe67090c14971a7
+jsonl export: s3://scholarchain-course-dd22322b-curated/curated/hadoop/snapshot-2026-11-20/run-f206576961cfa2f0fbbafc426157d10e/phase4-jsonl/export-manifest.json
+complete: s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-3/snapshot-2026-11-20/run-f206576961cfa2f0fbbafc426157d10e/_run-manifest.json

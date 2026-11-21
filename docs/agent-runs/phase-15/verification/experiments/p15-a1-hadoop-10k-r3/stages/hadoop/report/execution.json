@@ -1,0 +1,8 @@
+{
+    "status": "SUCCEEDED",
+    "startDate": "2026-11-21T11:57:44.958000-06:00",
+    "stopDate": "2026-11-21T12:11:58.394000-06:00",
+    "error": null,
+    "cause": null,
+    "output": "{\"clusterId\":\"j-0215271S6FAKXQGVCUQ\",\"snapshot\":\"snapshot-2026-11-20\",\"attempt\":3,\"capacityMode\":\"fixed\",\"ranHadoop\":true,\"ranSpark\":false,\"terminated\":true}"
+}

@@ -1,0 +1,291 @@
+{
+  "files": {
+    "SHA256SUMS": {
+      "copied": true,
+      "rawSha256": "07ad7649d71ddb909804a51076aeef837f067ff935b4949b81cb7fbb528ba28e",
+      "redactedSha256": "07ad7649d71ddb909804a51076aeef837f067ff935b4949b81cb7fbb528ba28e",
+      "replacements": {},
+      "valueCheck": "text values equal",
+      "valueCheckPassed": true
+    },
+    "aws-calls.jsonl": {
+      "copied": true,
+      "rawSha256": "9152feea29142d7f4f279529ec23c1c77d9822d5e041ebaa2bcd1a5e13a31284",
+      "redactedSha256": "c97f838b83fdb3eee8495a792a95f91291c50522d86afc44824472d9aae6abc7",
+      "replacements": {
+        "arn-account": 1
+      },
+      "valueCheck": "a numeric string differs at /args[7]",
+      "valueCheckPassed": false
+    },
+    "collected-summary.json": {
+      "copied": true,
+      "rawSha256": "f069a1817f3455670a8eabba5ad7b54845b0c77b0c42f9559251ed6db5a1e8da",
+      "redactedSha256": "f2323a14996da3a4e4401375d75631130822f9955714ddd6975917e00f509bdd",
+      "replacements": {
+        "arn-account": 1
+      },
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "counters.json": {
+      "copied": true,
+      "rawSha256": "96e4cef548c6f4510bec1e6a01d8206883adff78cf5e59325dea1f515d535a58",
+      "redactedSha256": "96e4cef548c6f4510bec1e6a01d8206883adff78cf5e59325dea1f515d535a58",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "emr/hadoop/cloudwatch-emr-metrics.json": {
+      "copied": true,
+      "rawSha256": "9648787b6a82e76c936ad1f5f93ae5ee94580bd574f67cdaf4bc0e81c0a7fb9f",
+      "redactedSha256": "9648787b6a82e76c936ad1f5f93ae5ee94580bd574f67cdaf4bc0e81c0a7fb9f",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "emr/hadoop/describe-cluster.json": {
+      "copied": true,
+      "rawSha256": "2286f4e81f6872e85ee3ea8528e97bacf035eae5bf54ed5d751543db22aac2cb",
+      "redactedSha256": "6fcd536cd5e0cce98729ad68ba0286cf15f5a550fefaf062a3cc97e9bbce83e9",
+      "replacements": {
+        "arn-account": 1,
+        "ec2-host": 1
+      },
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "emr/hadoop/execution-history.json": {
+      "copied": true,
+      "rawSha256": "1eeb1f0e4ba3579b117926f9207cff035fb98603fb351ec33cd681f0bedb4da6",
+      "redactedSha256": "2fe7cbf8e76044ad985ab00a0877030510f561fd87cfa7ce6f7bfb9d138ef033",
+      "replacements": {
+        "arn-account": 72,
+        "ec2-host": 52
+      },
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "emr/hadoop/list-instance-fleets.json": {
+      "copied": true,
+      "rawSha256": "707e2025b1c3b074c60e1bd6c01f4d7da83a97e62a0e2b1c87db2c71ed172534",
+      "redactedSha256": "707e2025b1c3b074c60e1bd6c01f4d7da83a97e62a0e2b1c87db2c71ed172534",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "emr/hadoop/list-instance-groups.json": {
+      "copied": true,
+      "rawSha256": "cec286d0f045abf1ffbe06f99c6978a0863540e54cc52f323b497701bf49421b",
+      "redactedSha256": "cec286d0f045abf1ffbe06f99c6978a0863540e54cc52f323b497701bf49421b",
+      "replacements": {},
+      "valueCheck": "text values equal",
+      "valueCheckPassed": true
+    },
+    "emr/hadoop/list-instances.json": {
+      "copied": true,
+      "rawSha256": "17927b8335bab24503beb7b5f30213ca27633a297c4a3574c0401b8c76414944",
+      "redactedSha256": "22dff862caa1bea95cd761d301f89e7a469fb8bb2e4f4f1f064c2b7e5c5352db",
+      "replacements": {
+        "ec2-host": 2,
+        "ipv4": 2
+      },
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "emr/hadoop/list-steps.json": {
+      "copied": true,
+      "rawSha256": "e4766d32de80ac56c8b90211a6fa6847ac8e2658d681c2f049b6eb75dc363162",
+      "redactedSha256": "e4766d32de80ac56c8b90211a6fa6847ac8e2658d681c2f049b6eb75dc363162",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "emr/hadoop/steps/s-044429333Z6ZR1686F7C/stderr.decompressed.txt": {
+      "copied": true,
+      "rawSha256": "2026f48039ea3901bce3945e89230b16ee2bbf859833b13b142ba48946782390",
+      "redactedSha256": "2026f48039ea3901bce3945e89230b16ee2bbf859833b13b142ba48946782390",
+      "replacements": {},
+      "valueCheck": "text values equal",
+      "valueCheckPassed": true
+    },
+    "emr/hadoop/steps/s-044429333Z6ZR1686F7C/stderr.gz": {
+      "copied": false,
+      "rawSha256": "b2a8a05f3da984007dec5ae356f71e5673e0a232c5fcb8a91dcdaeb567eaaf0f",
+      "reason": "compressed or binary: not redactable as text; its sha256 is kept"
+    },
+    "emr/hadoop/steps/s-044429333Z6ZR1686F7C/stdout.decompressed.txt": {
+      "copied": true,
+      "rawSha256": "749c405e1bfd8bbe084a5d27cc65fbe06864af771ac1a3306d4ba34fc1fdc0ce",
+      "redactedSha256": "749c405e1bfd8bbe084a5d27cc65fbe06864af771ac1a3306d4ba34fc1fdc0ce",
+      "replacements": {},
+      "valueCheck": "text values equal",
+      "valueCheckPassed": true
+    },
+    "emr/hadoop/steps/s-044429333Z6ZR1686F7C/stdout.gz": {
+      "copied": false,
+      "rawSha256": "858b244d00fd2c899280009faabebab311b740ba7ed49f87ac83dcb7fa374a89",
+      "reason": "compressed or binary: not redactable as text; its sha256 is kept"
+    },
+    "hadoop/export-manifest.head.json": {
+      "copied": true,
+      "rawSha256": "64351a9458ba616325e46a7f0f0cfea404ed94852d8b50db14508bfce2bf33d7",
+      "redactedSha256": "64351a9458ba616325e46a7f0f0cfea404ed94852d8b50db14508bfce2bf33d7",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "hadoop/export-manifest.json": {
+      "copied": true,
+      "rawSha256": "c96c4474e70b55d8f2fe46d41f8b0f0db8b58c09d9749a3821e1c0539961757f",
+      "redactedSha256": "c96c4474e70b55d8f2fe46d41f8b0f0db8b58c09d9749a3821e1c0539961757f",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "hadoop/match-candidates.jsonl.head.json": {
+      "copied": true,
+      "rawSha256": "234128fb4f8e0852f61e4a791405ecd17c0a2ddee9ed94f367152b6092555755",
+      "redactedSha256": "234128fb4f8e0852f61e4a791405ecd17c0a2ddee9ed94f367152b6092555755",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "hadoop/pair-candidates.jsonl.head.json": {
+      "copied": true,
+      "rawSha256": "7f68fe370bf3c219fd2c6d7d3df888f6c062a280c31c491a331f65c56792bbdf",
+      "redactedSha256": "7f68fe370bf3c219fd2c6d7d3df888f6c062a280c31c491a331f65c56792bbdf",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "hadoop/selected-works.jsonl.head.json": {
+      "copied": true,
+      "rawSha256": "66adccb78f923cb75cdbcc6c2dc6ea582d56604c46b58163ab47852a5fd1b5ed",
+      "redactedSha256": "66adccb78f923cb75cdbcc6c2dc6ea582d56604c46b58163ab47852a5fd1b5ed",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "run-context.json": {
+      "copied": true,
+      "rawSha256": "43d84cd1ac0fc38507be283184324901a2e6c2a3943fc4353104ff48885251ff",
+      "redactedSha256": "43d84cd1ac0fc38507be283184324901a2e6c2a3943fc4353104ff48885251ff",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "runner/command.log": {
+      "copied": true,
+      "rawSha256": "df22515a2200e6223bfe298419a8047d5a31463b05b910422cfa1d732ca1f25f",
+      "redactedSha256": "2d5a53d67a38a54751f5aadaf1413d06023167c3b08428457c3ebeafcdf50668",
+      "replacements": {
+        "arn-account": 1
+      },
+      "valueCheck": "text values equal",
+      "valueCheckPassed": true
+    },
+    "runner/manifest.json": {
+      "copied": true,
+      "rawSha256": "1cf747fe800811d513d6713bdc38bdaded73daa19af3c05948f972437aafb4de",
+      "redactedSha256": "1cf747fe800811d513d6713bdc38bdaded73daa19af3c05948f972437aafb4de",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "runner/run-record.json": {
+      "copied": true,
+      "rawSha256": "4ddcb290e0f20e1c5cb0655035827300b43fa908d545899bfe090c13352cb683",
+      "redactedSha256": "4ddcb290e0f20e1c5cb0655035827300b43fa908d545899bfe090c13352cb683",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "stage-events.jsonl": {
+      "copied": true,
+      "rawSha256": "97b19e9caaae38f0a48929264ba3de373727b2de4fa469eda1cf60667a1a485b",
+      "redactedSha256": "0363ee909d58f3368ad4aa1ff695271b0bd284c88bfd664f0409413ca9e53947",
+      "replacements": {
+        "arn-account": 1
+      },
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "stage-result.json": {
+      "copied": true,
+      "rawSha256": "f2e44f0cfb11d514a20220ca259bb814c05c6951e82b658dde2627df0780efb7",
+      "redactedSha256": "48faddbc93019eac4bb7e9ef6fdfed21374a5b431b14bbff40f088431d37db06",
+      "replacements": {
+        "arn-account": 6
+      },
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "stages/hadoop/command.log": {
+      "copied": true,
+      "rawSha256": "90375f0c2c93c501fcdba4cbb6274a62a1fd61d004b535f6b92400034fd796d7",
+      "redactedSha256": "3cd5e967486a5ea404fc3d0581ba04e2cfa68a609d7ba844697e35d94b86e47b",
+      "replacements": {
+        "arn-account": 3
+      },
+      "valueCheck": "text values equal",
+      "valueCheckPassed": true
+    },
+    "stages/hadoop/report/_run-manifest.json": {
+      "copied": true,
+      "rawSha256": "1258b112b80e3702bce5db5b60bb9323c186653ea6a5d5c8d016f2804237b529",
+      "redactedSha256": "1258b112b80e3702bce5db5b60bb9323c186653ea6a5d5c8d016f2804237b529",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "stages/hadoop/report/attempt-claim.json": {
+      "copied": true,
+      "rawSha256": "4b37364f59c93d56efbe44025140f85136ddfff3fe99689ef4fb44d92c74161e",
+      "redactedSha256": "4b37364f59c93d56efbe44025140f85136ddfff3fe99689ef4fb44d92c74161e",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "stages/hadoop/report/execution-input.json": {
+      "copied": true,
+      "rawSha256": "3bc3e46f5cd32ac5518e89d9d5fe9eba48ac54ac22d56209ca1e05e077a04c75",
+      "redactedSha256": "3bc3e46f5cd32ac5518e89d9d5fe9eba48ac54ac22d56209ca1e05e077a04c75",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "stages/hadoop/report/execution.json": {
+      "copied": true,
+      "rawSha256": "6ce2fc04fb170af2f3e1ec3e59143be00bf4999d5b229f0b84ba102d0c4a0d28",
+      "redactedSha256": "6ce2fc04fb170af2f3e1ec3e59143be00bf4999d5b229f0b84ba102d0c4a0d28",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "stages/hadoop/report/run-summary.json": {
+      "copied": true,
+      "rawSha256": "f653be96858f9cce06f984a6e993f20dca0a576cdadd59cb5852473cca4ee916",
+      "redactedSha256": "bb6cbec4ad2d9d00b500cedb2a16039a73ce82b3db6b353109c60e1f887e60fb",
+      "replacements": {
+        "arn-account": 3
+      },
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "terraform-outputs-used.json": {
+      "copied": true,
+      "rawSha256": "dd66b2ccb5eab03fea7bc9a64bdfef88e61051a4e05806a8fd94443c0f023f4d",
+      "redactedSha256": "edd9ed487b7177346b76b9931f8bc8e2ff2e99debfb45194c43d3c9a01768d4d",
+      "replacements": {
+        "arn-account": 5
+      },
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    }
+  },
+  "offlineTestRun": false,
+  "rawDirectory": "target/experiments/p15-a1-hadoop-10k-r3/raw-run-01",
+  "rule": "experiment-redact/1",
+  "toolOverridesPresent": []
+}
