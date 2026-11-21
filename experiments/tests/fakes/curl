@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""Fake curl for the offline experiment tests: answers the API routes the experiments call.
+Every POST /v1/query is appended to SC_FAKE_CURL_DIR/posts.log (O_APPEND, one line each), so a
+test counts exactly how many queries were sent. It checks that an '@<file>' header was passed and
+never reads that file. SC_FAKE_CURL_MODE: 'ok' (200 answers, default), '202' (hand-off, job
+polled), 'explain403' (explain refused)."""
+import json
+import os
+import sys
+
+argv = sys.argv[1:]
+url = argv[-1]
+method = argv[argv.index("--request") + 1]
+headers = [argv[i + 1] for i, a in enumerate(argv) if a == "--header"]
+d = os.environ["SC_FAKE_CURL_DIR"]
+mode = os.environ.get("SC_FAKE_CURL_MODE", "ok")
+path = "/" + url.split("/", 3)[3]
+status, body = 404, {"error": "fake: no route"}
+if not any(h.startswith("@") for h in headers):
+    status, body = 401, {"error": "no auth header file"}
+elif method == "POST" and path == "/v1/query":
+    data = json.loads(sys.stdin.read())
+    fd = os.open(os.path.join(d, "posts.log"), os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o644)
+    os.write(fd, (json.dumps({"question": data["question"]}) + "\n").encode())
+    os.close(fd)
+    n = sum(1 for _ in open(os.path.join(d, "posts.log")))
+    qid = "qry-fake-%04d" % n
+    if mode == "202":
+        status, body = 202, {"queryId": qid, "mode": "asynchronous", "jobId": "job-" + qid, "status": "QUEUED"}
+    else:
+        status, body = 200, {"queryId": qid, "mode": "synchronous", "claims": [{"claimId": "c1"}], "answer": {}}
+elif method == "GET" and path.startswith("/v1/jobs/") and path.endswith("/result"):
+    qid = path.split("/")[3][4:]
+    status, body = 200, {"queryId": qid, "claims": [{"claimId": "c1"}], "answer": {}}
+elif method == "GET" and path.startswith("/v1/jobs/"):
+    status, body = 200, {"jobId": path.split("/")[3], "state": "SUCCEEDED"}
+elif method == "GET" and path.endswith("/evidence"):
+    # semantic items are pointers, as in the deployed rag EvidenceBuilder (textS3Uri, no text)
+    status, body = 200, {"graphEvidence": [{"evidenceId": "ev-g1", "text": "coauthor Ada Example 0001", "workId": "dblp:x"}],
+                         "semanticContext": [{"evidenceId": "ev-s1", "sourceRecordId": "sum-1",
+                                              "textS3Uri": "s3://fake-rag/semantic-context/paper-abstract-v1/run/sum-1.json"}]}
+elif method == "GET" and path.startswith("/v1/explain/"):
+    if mode == "explain403":
+        status, body = 403, {"error": "FORBIDDEN"}
+    else:
+        status, body = 200, {"counters": {"inputTokens": 2000, "outputTokens": 400},
+                             "versions": {"graphRunId": os.environ.get("SC_FAKE_SERVED_RUN", "run-" + "c" * 32)},
+                             "stageLatencyMs": {"synthesis": 900, "semantic": 60, "planner": 300},
+                             "graphCalls": [{"elapsedMs": 25}, {"elapsedMs": 15}],
+                             "scoreComponents": {"items": [{"evidenceId": "ev-g1", "channel": "graph", "score": 1.0},
+                                                           {"evidenceId": "ev-s1", "channel": "semantic", "score": 0.6}]}}
+sys.stdout.write("HTTP/2 %d\r\ncontent-type: application/json\r\n\r\n%s\n__SC_STATUS__%d" % (status, json.dumps(body), status))

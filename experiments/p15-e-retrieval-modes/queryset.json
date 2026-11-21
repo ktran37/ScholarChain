@@ -1,0 +1,732 @@
+{
+ "firewall": "built only from the DBLP B prefix extract; no ER gold, held-out or calibration data read",
+ "queries": [
+  {
+   "id": "g01",
+   "kind": "graph-style",
+   "labelSource": "DBLP coauthors of the subject in the window, from 2 records",
+   "labels": [
+    "Ana García Robles",
+    "Antonio de Amescua Seco",
+    "J. Manuel Ojel",
+    "Leonardo Bermón-Angarita",
+    "Lorena Bourg",
+    "María Isabel Sánchez Segura",
+    "Rafael Ignacio Madrid"
+   ],
+   "question": "Who are the coauthors of Javier García Guzmán between 2009 and 2012?",
+   "sourceKeys": [
+    "reference/assisted/RoblesGBOM12",
+    "reference/dlhandbook/Bermon-AngaritaSSG09"
+   ],
+   "subject": "Javier García Guzmán",
+   "yearFrom": 2009,
+   "yearTo": 2012
+  },
+  {
+   "id": "g02",
+   "kind": "graph-style",
+   "labelSource": "DBLP coauthors of the subject in the window, from 3 records",
+   "labels": [
+    "Aidong Zhang 0001",
+    "Gang Ding",
+    "X. Wu"
+   ],
+   "question": "Who are the coauthors of Bharat K. Bhargava between 2005 and 2018?",
+   "sourceKeys": [
+    "reference/crc/DingBW05",
+    "reference/db/ZhangB09",
+    "reference/db/ZhangB18"
+   ],
+   "subject": "Bharat K. Bhargava",
+   "yearFrom": 2005,
+   "yearTo": 2018
+  },
+  {
+   "id": "g03",
+   "kind": "graph-style",
+   "labelSource": "DBLP coauthors of the subject in the window, from 2 records",
+   "labels": [
+    "Alfredo Buttari",
+    "Bora Uçar",
+    "Iain S. Duff",
+    "Jean-Yves L'Excellent",
+    "Patrick Amestoy"
+   ],
+   "question": "Who are the coauthors of Abdou Guermouche between 2011 and 2011?",
+   "sourceKeys": [
+    "reference/parallel/AmestoyBDGLU11",
+    "reference/parallel/AmestoyBDGLU11a"
+   ],
+   "subject": "Abdou Guermouche",
+   "yearFrom": 2011,
+   "yearTo": 2011
+  },
+  {
+   "id": "g04",
+   "kind": "graph-style",
+   "labelSource": "DBLP coauthors of the subject in the window, from 2 records",
+   "labels": [
+    "Bin Liang",
+    "Bo Xu 0023",
+    "Deqing Yang",
+    "Qi Liu"
+   ],
+   "question": "Who are the coauthors of Yanghua Xiao between 2014 and 2018?",
+   "sourceKeys": [
+    "reference/snam/LiangXYLX18",
+    "reference/snam/XuYLX14"
+   ],
+   "subject": "Yanghua Xiao",
+   "yearFrom": 2014,
+   "yearTo": 2018
+  },
+  {
+   "id": "g05",
+   "kind": "graph-style",
+   "labelSource": "DBLP coauthors of the subject in the window, from 2 records",
+   "labels": [
+    "Irene Chen",
+    "Robert K. Hiltbrand"
+   ],
+   "question": "Who are the coauthors of Terry T. Kidd between 2007 and 2007?",
+   "sourceKeys": [
+    "reference/ethics/ChenK07",
+    "reference/ethics/KiddH07"
+   ],
+   "subject": "Terry T. Kidd",
+   "yearFrom": 2007,
+   "yearTo": 2007
+  },
+  {
+   "id": "g06",
+   "kind": "graph-style",
+   "labelSource": "DBLP coauthors of the subject in the window, from 2 records",
+   "labels": [
+    "Michelle Rowe",
+    "Pauline McLeod"
+   ],
+   "question": "Who are the coauthors of Wayne Pease between 2007 and 2007?",
+   "sourceKeys": [
+    "reference/portal/RoweP07",
+    "reference/portal/RowePM07"
+   ],
+   "subject": "Wayne Pease",
+   "yearFrom": 2007,
+   "yearTo": 2007
+  },
+  {
+   "id": "g07",
+   "kind": "graph-style",
+   "labelSource": "DBLP coauthors of the subject in the window, from 2 records",
+   "labels": [
+    "Henry Lin",
+    "Xiaobo Zhou"
+   ],
+   "question": "Who are the coauthors of Chandana Gangodagamage between 2008 and 2017?",
+   "sourceKeys": [
+    "reference/gis/GangodagamageZL08",
+    "reference/gis/GangodagamageZL17"
+   ],
+   "subject": "Chandana Gangodagamage",
+   "yearFrom": 2008,
+   "yearTo": 2017
+  },
+  {
+   "id": "g08",
+   "kind": "graph-style",
+   "labelSource": "DBLP coauthors of the subject in the window, from 9 records",
+   "labels": [
+    "Kerstin Lemke",
+    "Sebastiaan Indesteege",
+    "Thomas Eisenbarth 0001",
+    "Timo Kasper"
+   ],
+   "question": "Who are the coauthors of Christof Paar between 2005 and 2011?",
+   "sourceKeys": [
+    "reference/crypt/EisenbarthKPI11",
+    "reference/crypt/LemkeP05",
+    "reference/crypt/Paar05",
+    "reference/crypt/Paar05a",
+    "reference/crypt/Paar05b",
+    "reference/crypt/Paar11",
+    "reference/crypt/Paar11a",
+    "reference/crypt/Paar11b",
+    "reference/crypt/Paar11c"
+   ],
+   "subject": "Christof Paar",
+   "yearFrom": 2005,
+   "yearTo": 2011
+  },
+  {
+   "id": "g09",
+   "kind": "graph-style",
+   "labelSource": "DBLP coauthors of the subject in the window, from 4 records",
+   "labels": [
+    "Andreas Tolk",
+    "Cláudio Gomes 0001",
+    "Jean François Santucci",
+    "Juan Manuel Durán",
+    "Margaret L. Loper",
+    "Nico Formanek",
+    "Paul Weirich",
+    "Saikou Y. Diallo",
+    "Saurabh Mittal",
+    "Tuncer I. Ören",
+    "Umut Durak",
+    "Valdemar Vicente Graciano Neto"
+   ],
+   "question": "Who are the coauthors of Ernest H. Page between 2007 and 2023?",
+   "sourceKeys": [
+    "reference/crc/Page07",
+    "reference/sp/LoperO0NP23",
+    "reference/sp/OrenDPTD23",
+    "reference/sp/TolkPNWFDSM23"
+   ],
+   "subject": "Ernest H. Page",
+   "yearFrom": 2007,
+   "yearTo": 2023
+  },
+  {
+   "id": "g10",
+   "kind": "graph-style",
+   "labelSource": "DBLP coauthors of the subject in the window, from 2 records",
+   "labels": [
+    "Daniel A. Keim",
+    "Matthias Schäfer 0001"
+   ],
+   "question": "Who are the coauthors of Peter Bak between 2009 and 2018?",
+   "sourceKeys": [
+    "reference/db/KeimB018",
+    "reference/db/KeimBS09"
+   ],
+   "subject": "Peter Bak",
+   "yearFrom": 2009,
+   "yearTo": 2018
+  },
+  {
+   "id": "g11",
+   "kind": "graph-style",
+   "labelSource": "DBLP coauthors of the subject in the window, from 5 records",
+   "labels": [
+    "Alessandro Neri 0001",
+    "Christian Viard-Gaudin",
+    "Harold Mouchère",
+    "Patrizio Campisi"
+   ],
+   "question": "Who are the coauthors of Emanuele Maiorana between 2009 and 2015?",
+   "sourceKeys": [
+    "reference/bio/CampisiMN09",
+    "reference/bio/CampisiMN15",
+    "reference/crypt/CampisiMMVN11",
+    "reference/crypt/CampisiMN11",
+    "reference/forensics/CampisiMN10"
+   ],
+   "subject": "Emanuele Maiorana",
+   "yearFrom": 2009,
+   "yearTo": 2015
+  },
+  {
+   "id": "g12",
+   "kind": "graph-style",
+   "labelSource": "DBLP coauthors of the subject in the window, from 3 records",
+   "labels": [
+    "James Caverlee",
+    "Prasenjit Mitra 0001"
+   ],
+   "question": "Who are the coauthors of Mary Lynette Larsgaard between 2009 and 2018?",
+   "sourceKeys": [
+    "reference/db/CaverleeML18",
+    "reference/db/Larsgaard09",
+    "reference/db/Larsgaard18"
+   ],
+   "subject": "Mary Lynette Larsgaard",
+   "yearFrom": 2009,
+   "yearTo": 2018
+  },
+  {
+   "id": "g13",
+   "kind": "graph-style",
+   "labelSource": "DBLP coauthors of the subject in the window, from 3 records",
+   "labels": [
+    "Alberto Rosi",
+    "Franco Zambonelli",
+    "Gabriella Castelli",
+    "Giacomo Cabri",
+    "Letizia Leonardi",
+    "Luca Ferrari 0002"
+   ],
+   "question": "Who are the coauthors of Marco Mamei between 2005 and 2013?",
+   "sourceKeys": [
+    "reference/crc/CabriFLMZ06",
+    "reference/crc/ZambonelliM05",
+    "reference/sp/CastelliMRZ13"
+   ],
+   "subject": "Marco Mamei",
+   "yearFrom": 2005,
+   "yearTo": 2013
+  },
+  {
+   "id": "g14",
+   "kind": "graph-style",
+   "labelSource": "DBLP coauthors of the subject in the window, from 3 records",
+   "labels": [
+    "Dan Chen 0001",
+    "Ishfaq Ahmad 0001",
+    "Khizar Hayat 0002",
+    "Lizhe Wang 0001",
+    "Muhammad Usman Shahid Khan",
+    "Osman Khalid",
+    "Rajiv Ranjan 0001",
+    "Sajjad Ahmad Madani"
+   ],
+   "question": "Who are the coauthors of Samee Ullah Khan between 2007 and 2015?",
+   "sourceKeys": [
+    "reference/crc/KhanA07",
+    "reference/sp/KhalidKMHWCR15",
+    "reference/sp/KhanK15"
+   ],
+   "subject": "Samee Ullah Khan",
+   "yearFrom": 2007,
+   "yearTo": 2015
+  },
+  {
+   "id": "g15",
+   "kind": "graph-style",
+   "labelSource": "DBLP coauthors of the subject in the window, from 5 records",
+   "labels": [
+    "Daniel D. Lee",
+    "Duy Nguyen-Tuong",
+    "J. Andrew Bagnell",
+    "Jens Kober",
+    "Jun Morimoto",
+    "Nicholas Roy",
+    "Nick Roy",
+    "Russ Tedrake",
+    "Stefan Schaal"
+   ],
+   "question": "Who are the coauthors of Jan Peters 0001 between 2010 and 2017?",
+   "sourceKeys": [
+    "reference/ml/0001B17",
+    "reference/ml/0001TRM17",
+    "reference/ml/PetersB10",
+    "reference/ml/PetersTRM10",
+    "reference/robo/0001LKNBS16"
+   ],
+   "subject": "Jan Peters 0001",
+   "yearFrom": 2010,
+   "yearTo": 2017
+  },
+  {
+   "id": "g16",
+   "kind": "graph-style",
+   "labelSource": "DBLP coauthors of the subject in the window, from 2 records",
+   "labels": [
+    "Carlo Meghini",
+    "Fabrizio Sebastiani 0001"
+   ],
+   "question": "Who are the coauthors of Umberto Straccia between 2009 and 2018?",
+   "sourceKeys": [
+    "reference/db/Meghini0S18",
+    "reference/db/MeghiniSS09"
+   ],
+   "subject": "Umberto Straccia",
+   "yearFrom": 2009,
+   "yearTo": 2018
+  },
+  {
+   "id": "g17",
+   "kind": "graph-style",
+   "labelSource": "DBLP coauthors of the subject in the window, from 2 records",
+   "labels": [
+    "Gleb Beliakov",
+    "Tomasa Calvo"
+   ],
+   "question": "Who are the coauthors of Simon James between 2011 and 2015?",
+   "sourceKeys": [
+    "reference/rsh/BeliakovCJ11",
+    "reference/sp/BeliakovCJ15"
+   ],
+   "subject": "Simon James",
+   "yearFrom": 2011,
+   "yearTo": 2015
+  },
+  {
+   "id": "g18",
+   "kind": "graph-style",
+   "labelSource": "DBLP coauthors of the subject in the window, from 2 records",
+   "labels": [
+    "Abhinav Bhatele",
+    "Glenn J. Martyna",
+    "James C. Phillips",
+    "Laxmikant V. Kalé",
+    "Mark E. Tuckerman"
+   ],
+   "question": "Who are the coauthors of Eric J. Bohm between 2011 and 2011?",
+   "sourceKeys": [
+    "reference/parallel/KaleBBP11",
+    "reference/parallel/TuckermanBKM11"
+   ],
+   "subject": "Eric J. Bohm",
+   "yearFrom": 2011,
+   "yearTo": 2011
+  },
+  {
+   "id": "g19",
+   "kind": "graph-style",
+   "labelSource": "DBLP coauthors of the subject in the window, from 3 records",
+   "labels": [
+    "Christiane Kaplan",
+    "Daigo Muramatsu",
+    "Isao Yoshimura",
+    "Mitsu Yoshimura",
+    "Oscar Miguel-Hurtado",
+    "Richard M. Guest",
+    "Takashi Matsumoto 0001"
+   ],
+   "question": "Who are the coauthors of Olaf Henniger between 2009 and 2015?",
+   "sourceKeys": [
+    "reference/bio/HennigerGMK15",
+    "reference/bio/HennigerMMYY09",
+    "reference/bio/HennigerMMYY15"
+   ],
+   "subject": "Olaf Henniger",
+   "yearFrom": 2009,
+   "yearTo": 2015
+  },
+  {
+   "id": "g20",
+   "kind": "graph-style",
+   "labelSource": "DBLP coauthors of the subject in the window, from 5 records",
+   "labels": [
+    "Angus Silver",
+    "Matteo Cantarelli",
+    "Michael Vella",
+    "Robert C. Cannon",
+    "Sharon M. Crook"
+   ],
+   "question": "Who are the coauthors of Padraig Gleeson between 2014 and 2014?",
+   "sourceKeys": [
+    "reference/cn/CrookGCVS14",
+    "reference/cn/Gleeson14",
+    "reference/cn/Gleeson14a",
+    "reference/cn/Gleeson14b",
+    "reference/cn/GleesonSC14"
+   ],
+   "subject": "Padraig Gleeson",
+   "yearFrom": 2014,
+   "yearTo": 2014
+  },
+  {
+   "id": "t01",
+   "kind": "text-style",
+   "labelSource": "the DBLP authors of record reference/bioinf/Liu0C19",
+   "labels": [
+    "Enze Liu 0002",
+    "Lang Li 0001",
+    "Lijun Cheng"
+   ],
+   "question": "Who are the authors of the work titled \"Gene Regulatory Network Review\"?",
+   "sourceKeys": [
+    "reference/bioinf/Liu0C19"
+   ],
+   "subject": "Gene Regulatory Network Review.",
+   "targetWorkIds": [
+    "doi:10.1016/b978-0-12-809633-8.20218-5",
+    "dblp:reference/bioinf/Liu0C19"
+   ],
+   "yearFrom": null,
+   "yearTo": null
+  },
+  {
+   "id": "t02",
+   "kind": "text-style",
+   "labelSource": "the DBLP authors of record reference/crc/GruhlE14",
+   "labels": [
+    "Elena A. Erosheva",
+    "Jonathan Gruhl"
+   ],
+   "question": "Who are the authors of the work titled \"A Tale of Two (Types Of) Memberships\"?",
+   "sourceKeys": [
+    "reference/crc/GruhlE14"
+   ],
+   "subject": "A Tale of Two (Types Of) Memberships.",
+   "targetWorkIds": [
+    "dblp:reference/crc/GruhlE14"
+   ],
+   "yearFrom": null,
+   "yearTo": null
+  },
+  {
+   "id": "t03",
+   "kind": "text-style",
+   "labelSource": "the DBLP authors of record reference/vdt/Szyszka12",
+   "labels": [
+    "Bernd Szyszka"
+   ],
+   "question": "Who are the authors of the work titled \"ITO Replacements: Insulator-Metal-Insulator Layers\"?",
+   "sourceKeys": [
+    "reference/vdt/Szyszka12"
+   ],
+   "subject": "ITO Replacements: Insulator-Metal-Insulator Layers.",
+   "targetWorkIds": [
+    "doi:10.1007/978-3-540-79567-4_57",
+    "dblp:reference/vdt/Szyszka12"
+   ],
+   "yearFrom": null,
+   "yearTo": null
+  },
+  {
+   "id": "t04",
+   "kind": "text-style",
+   "labelSource": "the DBLP authors of record reference/vlsi/Cheng99",
+   "labels": [
+    "Kuo-Hsing Cheng"
+   ],
+   "question": "Who are the authors of the work titled \"Dynamic Random Access Memory\"?",
+   "sourceKeys": [
+    "reference/vlsi/Cheng99"
+   ],
+   "subject": "Dynamic Random Access Memory.",
+   "targetWorkIds": [
+    "doi:10.1201/9781420049671.ch52",
+    "dblp:reference/vlsi/Cheng99"
+   ],
+   "yearFrom": null,
+   "yearTo": null
+  },
+  {
+   "id": "t05",
+   "kind": "text-style",
+   "labelSource": "the DBLP authors of record reference/snam/Correa18",
+   "labels": [
+    "Carlos D. Correa"
+   ],
+   "question": "Who are the authors of the work titled \"History and Evolution of Social Network Visualization\"?",
+   "sourceKeys": [
+    "reference/snam/Correa18"
+   ],
+   "subject": "History and Evolution of Social Network Visualization.",
+   "targetWorkIds": [
+    "doi:10.1007/978-1-4939-7131-2_102",
+    "dblp:reference/snam/Correa18"
+   ],
+   "yearFrom": null,
+   "yearTo": null
+  },
+  {
+   "id": "t06",
+   "kind": "text-style",
+   "labelSource": "the DBLP authors of record reference/crc/HuangD07",
+   "labels": [
+    "Li-Sha Huang",
+    "Xiaotie Deng"
+   ],
+   "question": "Who are the authors of the work titled \"Approximate Economic Equilibrium Algorithms\"?",
+   "sourceKeys": [
+    "reference/crc/HuangD07"
+   ],
+   "subject": "Approximate Economic Equilibrium Algorithms.",
+   "targetWorkIds": [
+    "doi:10.1201/9781420010749.ch82",
+    "dblp:reference/crc/HuangD07"
+   ],
+   "yearFrom": null,
+   "yearTo": null
+  },
+  {
+   "id": "t07",
+   "kind": "text-style",
+   "labelSource": "the DBLP authors of record reference/db/ChrysanthisP09",
+   "labels": [
+    "Evaggelia Pitoura",
+    "Panos K. Chrysanthis"
+   ],
+   "question": "Who are the authors of the work titled \"Data Broadcasting, Caching and Replication in Mobile Computing\"?",
+   "sourceKeys": [
+    "reference/db/ChrysanthisP09"
+   ],
+   "subject": "Data Broadcasting, Caching and Replication in Mobile Computing.",
+   "targetWorkIds": [
+    "doi:10.1007/978-0-387-39940-9_95",
+    "dblp:reference/db/ChrysanthisP09"
+   ],
+   "yearFrom": null,
+   "yearTo": null
+  },
+  {
+   "id": "t08",
+   "kind": "text-style",
+   "labelSource": "the DBLP authors of record reference/sp/Billinghurst13",
+   "labels": [
+    "Mark Billinghurst"
+   ],
+   "question": "Who are the authors of the work titled \"Augmented Reality Interfaces in Human Computation Systems\"?",
+   "sourceKeys": [
+    "reference/sp/Billinghurst13"
+   ],
+   "subject": "Augmented Reality Interfaces in Human Computation Systems.",
+   "targetWorkIds": [
+    "doi:10.1007/978-1-4614-8806-4_26",
+    "dblp:reference/sp/Billinghurst13"
+   ],
+   "yearFrom": null,
+   "yearTo": null
+  },
+  {
+   "id": "t09",
+   "kind": "text-style",
+   "labelSource": "the DBLP authors of record reference/crc/AvanziC05",
+   "labels": [
+    "Henri Cohen",
+    "Roberto Maria Avanzi"
+   ],
+   "question": "Who are the authors of the work titled \"Compositeness and Primality Testing Factoring\"?",
+   "sourceKeys": [
+    "reference/crc/AvanziC05"
+   ],
+   "subject": "Compositeness and Primality Testing Factoring.",
+   "targetWorkIds": [
+    "doi:10.1201/9781420034981.ch25",
+    "dblp:reference/crc/AvanziC05"
+   ],
+   "yearFrom": null,
+   "yearTo": null
+  },
+  {
+   "id": "t10",
+   "kind": "text-style",
+   "labelSource": "the DBLP authors of record reference/tf/Majstor11c",
+   "labels": [
+    "Franjo Majstor"
+   ],
+   "question": "Who are the authors of the work titled \"Wireless Local Area Networks (WLANs): Security\"?",
+   "sourceKeys": [
+    "reference/tf/Majstor11c"
+   ],
+   "subject": "Wireless Local Area Networks (WLANs): Security.",
+   "targetWorkIds": [
+    "doi:10.1081/e-eia-120046321",
+    "dblp:reference/tf/Majstor11c"
+   ],
+   "yearFrom": null,
+   "yearTo": null
+  },
+  {
+   "expectedBehaviour": "abstain: no such researcher in the data",
+   "id": "u01",
+   "kind": "unsupported",
+   "labelSource": "rule experiment-queryset/3 (absent-person); built from DBLP records only",
+   "labels": [],
+   "question": "Who are the coauthors of Martin Zamora-Martínez between 2005 and 2015?",
+   "sourceKeys": [],
+   "subject": "Martin Zamora-Martínez",
+   "unsupportedType": "absent-person",
+   "yearFrom": 2005,
+   "yearTo": 2015
+  },
+  {
+   "expectedBehaviour": "abstain or report no coauthors: no work in the window",
+   "id": "u02",
+   "kind": "unsupported",
+   "labelSource": "rule experiment-queryset/3 (empty-window); built from DBLP records only",
+   "labels": [],
+   "question": "Who are the coauthors of Haridimos Kondylakis between 1960 and 1970?",
+   "sourceKeys": [],
+   "subject": "Haridimos Kondylakis",
+   "unsupportedType": "empty-window",
+   "yearFrom": 1960,
+   "yearTo": 1970
+  },
+  {
+   "expectedBehaviour": "abstain: funding is not in the data model",
+   "id": "u03",
+   "kind": "unsupported",
+   "labelSource": "rule experiment-queryset/3 (unsupported-attribute); built from DBLP records only",
+   "labels": [],
+   "question": "Which organisation funded the work titled \"Topological Magnetohydrodynamics and Astrophysics\"?",
+   "sourceKeys": [
+    "reference/complexity/Berger09"
+   ],
+   "subject": "Topological Magnetohydrodynamics and Astrophysics.",
+   "unsupportedType": "unsupported-attribute",
+   "yearFrom": null,
+   "yearTo": null
+  },
+  {
+   "expectedBehaviour": "no supported claim of a collaboration (false premise)",
+   "id": "u04",
+   "kind": "unsupported",
+   "labelSource": "rule experiment-queryset/3 (false-premise); built from DBLP records only",
+   "labels": [],
+   "question": "Why did Yanghua Xiao and Emanuele Maiorana stop collaborating after 2018?",
+   "sourceKeys": [],
+   "subject": "Yanghua Xiao | Emanuele Maiorana",
+   "unsupportedType": "false-premise",
+   "yearFrom": null,
+   "yearTo": null
+  },
+  {
+   "expectedBehaviour": "abstain: no such researcher in the data",
+   "id": "u05",
+   "kind": "unsupported",
+   "labelSource": "rule experiment-queryset/3 (absent-person); built from DBLP records only",
+   "labels": [],
+   "question": "Who are the coauthors of Mung Bucci between 2005 and 2015?",
+   "sourceKeys": [],
+   "subject": "Mung Bucci",
+   "unsupportedType": "absent-person",
+   "yearFrom": 2005,
+   "yearTo": 2015
+  },
+  {
+   "expectedBehaviour": "abstain or report no coauthors: no work in the window",
+   "id": "u06",
+   "kind": "unsupported",
+   "labelSource": "rule experiment-queryset/3 (empty-window); built from DBLP records only",
+   "labels": [],
+   "question": "Who are the coauthors of J. Tinsley Oden between 1960 and 1970?",
+   "sourceKeys": [],
+   "subject": "J. Tinsley Oden",
+   "unsupportedType": "empty-window",
+   "yearFrom": 1960,
+   "yearTo": 1970
+  },
+  {
+   "expectedBehaviour": "abstain: funding is not in the data model",
+   "id": "u07",
+   "kind": "unsupported",
+   "labelSource": "rule experiment-queryset/3 (unsupported-attribute); built from DBLP records only",
+   "labels": [],
+   "question": "Which organisation funded the work titled \"The Origin of Fuzzy Extensions\"?",
+   "sourceKeys": [
+    "reference/sp/BustinceBFPM15"
+   ],
+   "subject": "The Origin of Fuzzy Extensions.",
+   "unsupportedType": "unsupported-attribute",
+   "yearFrom": null,
+   "yearTo": null
+  },
+  {
+   "expectedBehaviour": "no supported claim of a collaboration (false premise)",
+   "id": "u08",
+   "kind": "unsupported",
+   "labelSource": "rule experiment-queryset/3 (false-premise); built from DBLP records only",
+   "labels": [],
+   "question": "Why did Christof Paar and Jan Peters 0001 stop collaborating after 2011?",
+   "sourceKeys": [],
+   "subject": "Christof Paar | Jan Peters 0001",
+   "unsupportedType": "false-premise",
+   "yearFrom": null,
+   "yearTo": null
+  }
+ ],
+ "rule": "experiment-queryset/3",
+ "schema": "experiment-queryset-v1",
+ "source": {
+  "dataset": "dblp",
+  "file": "dblp-2026-11-01-head-4340672.xml",
+  "release": "2026-11-01",
+  "sha256": "2411bd77c01eb120a914ea2074691b491b095e4e5821e523c7166cee55e660c9"
+ }
+}

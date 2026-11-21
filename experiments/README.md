@@ -1,0 +1,297 @@
+# Phase 15 experiment package (experiments/, load-tests/)
+
+Owner: experiment-engineer (P15-WO-07, P15-WO-07a). Status: offline design for the human's manifest review. Nothing here has run against AWS. Every figure is a bound or a plan, not a result.
+
+The human's decisions of 2026-11-20 ("Apply all recommendations") are applied here:
+- C scales 0 -> 1 -> 0.
+- The human runs every `run-experiment.sh --execute`.
+- A and B run as four stage runs each.
+- E is an ablation.
+- D's cost cap is $3.00.
+- A 2-3 h live demo block runs at the end of the experiment day, with a 30% reserve.
+- `queryset.json` is committed.
+- Raw output stays in `target/`, and the redacted copy is committed.
+- Snapshots: A `snapshot-2026-11-20`, B `snapshot-2026-11-25`.
+
+## Layout
+
+| Path | What it is |
+|---|---|
+| `p15-a1-hadoop-10k` … `p15-a4-loader-10k`, `p15-b1-hadoop-50k` … `p15-b4-loader-50k` | A and B: four stage manifests each, ONE experiment per letter. |
+| `p15-c-embedding-backlog`, `p15-f-failure-recovery`, `p15-e-retrieval-modes`, `p15-d-query-load` | C, F, E and D manifests, plus their committed inputs: `chunks.jsonl` (real DBLP titles and years only, no author names) and `queryset.json` (38 questions, CC0 DBLP author names). |
+| `pipeline/stage_run.py` | One stage of A or B through its approved script, then the read-only collector (`collect_pipeline.py`). |
+| `pipeline/next_record.py` | Offline, between stages: prints the record lines for the next stage. It writes nothing and never writes a record. |
+| `pipeline/combine_stages.py` | Offline: the four stage outputs become one experiment report, with the chain and the one-experiment rule checked. |
+| `embedding/` | C (`backlog.py`) and F (`failure.py`). The only direct AWS write is SQS SendMessageBatch. |
+| `retrieval/modes.py`, `retrieval/build_queryset.py` | E: the ablation plus the frozen Phase 16 capture; the deterministic query-set builder. |
+| `../load-tests/query_load.py` | D: 1/5/10/20 clients, caps 20/40/60/80 (200 in all), cost stop rule. |
+| `derive/derive_tables.py`, `derive/redact_raw.py` | Derived CSV and SVG; the committed redacted form of a raw output. |
+| `lib/`, `tests/` | Shared library; offline tests and fakes. Run `tests/run_tests.sh --mutants`. |
+
+## Rules the code enforces
+
+- Each command runs only under `scripts/run-experiment.sh`.
+- Raw files are create-only and read-only once written. `SHA256SUMS` is written once, failed runs are sealed and kept, and `counters.json` carries `totalQueries` in every outcome.
+- AWS calls are read-only by allowlist, each with a 120 s timeout, never retried, and journalled. There are two exceptions:
+  - SQS SendMessageBatch (C, F) under the submitter profile, sent once.
+  - The approved scripts (`run-bounded-pipeline.sh`, `run-batch-task.sh`) under their own records.
+- Query caps hold exactly (permit before send). D and E pass curl a header-file path; they never read the token.
+- A value missing from the raw data is reported as `not recorded`, never 0.
+- A and B are one experiment each. `stage_run.py` refuses a stage when any of these holds:
+  - the previous stage did not SUCCEED, or its raw files fail `SHA256SUMS`, or its run record disagrees;
+  - snapshot, attempt or capacity differ from the previous stage;
+  - anything outside `docs/agent-runs/` changed since the previous stage's commit;
+  - a Terraform output the stage reads differs;
+  - the batch record does not quote the dry run's task-definition and command-sha256.
+- Run IDs come only from this chain's own recorded outputs; none is typed during a run, and none is "the only run under the snapshot" (review P15-WO-07-16 finding 1):
+  - Hadoop: the stage's `run-summary.json`;
+  - ER: the ER task's own `batch_run` summary, whose provenance `runId` is this chain's Hadoop run, then a `head-object` of its `manifest.json`;
+  - Spark: the complete run under the snapshot whose `_run-manifest.json` lists this chain's Hadoop AND ER run IDs as inputs. 0 or more than 1 match refuses.
+- Staged inputs must not change between stages (finding 2b):
+  - each EMR stage records `run-summary.json` `inputs.checksumsSha256` (P15-WO-16a);
+  - every later stage first re-reads each recorded key's S3 SHA-256 (read-only `head-object --checksum-mode ENABLED`) and refuses on any difference;
+  - a live EMR stage refuses while the approved script does not record the field yet.
+- Task-definition ARNs are among the Terraform outputs compared between stages (finding 14).
+- The 10,000-vector cap is checked before each run (finding 4; `lib/sc_vectors.py`):
+  - The check counts vectors already written by the recorded loader, C and F runs. Raw outputs under `target/experiments/` and the committed redacted copies are both counted, each run once.
+  - A count that was not recorded is replaced by the run's upper bound.
+  - C and F refuse if that count plus their own maximum passes 10,000.
+  - A loader stage passes `--vector-cap` (the run's vector total over all passes; storage-loader/12, rule `vector-cap-v1`, P15-WO-15/18) together with `--max-vectors` (the per-pass budget, at least the cap). The effective cap is min(manifest cap: A 1,000, B 8,600; 10,000 - counted).
+  - A resume of the same Spark run reuses the cap pinned by its earlier pass, and the passes of one Spark run count once in the ledger.
+  - `next_record.py` prints the effective cap for the record, and `stage_run.py` refuses if the record quotes another.
+  - The collectors read `vectorCap` (absent means no cap, never 0) and `vectorsWithheldByCap` from the loader's `batch_run` counters.
+- Test-only override variables (fake tools, redirected roots) are refused in a live run (finding 3). They are honoured only with `SC_EXPERIMENT_OFFLINE_TEST=1` and the fake region `xx-offline-1`. `combine_stages.py` and `redact_raw.py` flag a run that used them.
+- Every AWS read is on a (service, operation) allowlist. Every call names its profile with `--profile`, and other `AWS_*` variables are removed for the call (finding 11).
+- A crash after an approved script ran is labelled FAILED, never SUCCEEDED, and the stage is always sealed (finding 6). SIGTERM from the runner's timeout also seals (finding 8).
+
+## Raw output and the committed form (D15, R1)
+
+Raw output goes to `target/experiments/<id>/raw-run-01`. `target/` is gitignored, so the next clean-tree check passes. After each run, the orchestrator (or the human) writes the committed form:
+
+```bash
+python3 -I experiments/derive/redact_raw.py --raw target/experiments/<id>/raw-run-01 \
+  --runner-dir target/experiments/<id>/<UTC> --out docs/agent-runs/phase-15/verification/experiments/<id>/
+```
+
+What the redactor does:
+- It redacts identifiers IN CONTEXT only: the account ID inside an ARN, an AWS URL, an ECR host or an account key, plus hostnames, IPv4 addresses, access-key IDs, bearer tokens and e-mail addresses.
+- Every number and every timestamp is kept byte for byte. The tool checks this for each file and records the result in `REDACTION-INDEX.json`.
+- `UNREDACTED-SHA256SUMS` holds the sha256 of every unredacted raw file.
+- gzip step logs are listed with their sha256; their decompressed copies are redacted and committed.
+
+Experiment raw output is redacted ONLY by `experiments/derive/redact_raw.py` (finding 12). Do not pass it through `scripts/archive-evidence.sh`: its bare `\b[0-9]{12}\b` rule also rewrites 12-digit metric values such as `MB_MILLIS_MAPS` (shown in `tests/test_redact.py`). infra-engineer makes that script refuse experiment raw output (P15-WO-16a).
+
+Value checks per file:
+- an IPv4-like value with no address word before it is replaced but fails the check, so a human looks at it;
+- numeric strings in JSON must stay equal, except account-key values;
+- `REDACTION-INDEX.json` records the raw directory relative to the repository (finding 9).
+
+Commit rule (finding 13): after every record and every redaction, commit (by path, under `docs/agent-runs/`) before the next stage. `run-experiment.sh` needs a clean tree, and `stage_run.py` allows changes between stages only under `docs/agent-runs/`.
+
+## Who runs what, in order
+
+Deploy-engineer runs `scripts/deploy.sh` and `scripts/smoke-test.sh` (guard allowlist). The HUMAN runs every `scripts/run-experiment.sh --execute`, in their own terminal, with their own credentials:
+- write profile: `scholarchain-tf`;
+- reads: `scholarchain-readonly`;
+- SQS sends: `scholarchain-embedding-submitter` (assumes the submitter role with MFA).
+
+Every experiment record is `docs/agent-runs/phase-15/human-gate-experiment-<id>.md` with these keys:
+- `approval: experiment`
+- `experiment-id`
+- `manifest`
+- `manifest-sha256` (of the HEAD blob)
+- `git-sha`
+- `max-cost-usd` >= `costBoundUsd`
+
+`python3 -I experiments/pipeline/next_record.py --manifest <manifest>` prints these keys and the stage record's lines. Dry run first, then the same command with `--execute`:
+
+```bash
+scripts/run-experiment.sh --manifest experiments/<id>/manifest.json \
+  --approval-record docs/agent-runs/phase-15/human-gate-experiment-<id>.md            # dry run
+scripts/run-experiment.sh --manifest experiments/<id>/manifest.json \
+  --approval-record docs/agent-runs/phase-15/human-gate-experiment-<id>.md --execute  # the human
+```
+
+| # | Step | Who | Stage record (besides the experiment record) | Signed when |
+|---|---|---|---|---|
+| 0 | `scripts/deploy.sh …`, `scripts/smoke-test.sh --env course` | deploy-engineer | `human-gate-deploy-*` | before the day |
+| 0 | `scripts/stage-dblp-prefix.sh --env course --file datasets/.cache/dblp/extract/dblp-2026-11-01-head-496732.xml --object dblp-2026-11-01-head-496732.xml` (and B's `head-4340672`); upload the jars, DTD, bootstrap, samples and Spark config documents (infra README step 5, P15-WO-16) | human | `human-gate-stage-p15-a.md`, `-b.md` (`approval: stage-input`) | before A |
+| 1 | `p15-a1-hadoop-10k` | human | `human-gate-pipeline-p15-a-hadoop.md` (`approval: bounded-pipeline-run`, engine workflow, capacity fixed, max-instances 2, max-minutes 60) | before A1 |
+| 2 | `p15-a2-er-10k` | human | `human-gate-batch-p15-a-er.md` (`approval: batch-task`; task-definition and command-sha256 from `next_record.py`) | after A1 |
+| 3 | `p15-a3-spark-10k` | human | `human-gate-pipeline-p15-a-spark.md` | after A2 |
+| 4 | `p15-a4-loader-10k` | human | `human-gate-batch-p15-a-loader.md` | after A3 |
+| 5 | `p15-c-embedding-backlog` | human | none | after A |
+| 6 | `p15-f-failure-recovery` | human | none | after C has scaled to 0 |
+| 7 | `p15-b1` … `p15-b4` as A, capacity managed, max-instances 3. The orchestrator first compares A's ER input mix with `verification/er-heap-sweep/` and re-sets B's cost bounds (new B manifests and signatures if they change). | human | `human-gate-pipeline-p15-b-hadoop.md`, `-batch-p15-b-er.md`, `-pipeline-p15-b-spark.md`, `-batch-p15-b-loader.md` | each after the previous stage |
+| 8 | `p15-e-retrieval-modes`, with `SC_API_AUTH_HEADER_FILE` | human | none (the experiment record signs the query set's sha256) | after B4 |
+| 9 | `p15-d-query-load`, with `SC_API_AUTH_HEADER_FILE` | human | none | after E |
+| 10 | `combine_stages.py` for A and B; `redact_raw.py` for every run; derived tables | orchestrator, offline | none | after each run |
+| 11 | Live demo block (checklist below), recorded and narrated | human | none | end of the day |
+| 12 | Inventory before cleanup: `scripts/cleanup.sh --env course` (list mode, read-only) and `aws resourcegroupstaggingapi get-resources --region us-east-1 --profile scholarchain-readonly`; both outputs saved | human | none | after the demo |
+| 13 | Commit the grading evidence: redacted experiment copies, combined reports, the inventory before cleanup and the demo video link | orchestrator (stage by path) and human | `commit.txt` by the human | before cleanup |
+| 14 | `scripts/cleanup.sh --env course --execute --approval-record docs/agent-runs/phase-15/human-gate-cleanup-course-<date>.md` | human | `human-gate-cleanup-*` (destroy count from list mode) | that evening |
+| 15 | Inventory after cleanup (the same two commands), plus an explanation of every retained resource; committed | human, then the orchestrator | none | after cleanup |
+
+Retained after cleanup (to be explained one by one in the inventory record):
+- the hand-made `ScholarChainReadOnly` role, its attachment and its inline policy `ScholarChainPlanReadS3Vectors` (cleanup.sh `KEEP_ADDRESSES`);
+- the local Terraform state (no resources);
+- the local copies of `evidence/` and `log-exports/` under `target/cleanup/<run>/preserved/`;
+- KMS keys in their pending-deletion window and Secrets Manager entries in their recovery window, if Terraform schedules them;
+- anything else the inventory shows, each with its reason.
+
+## Retry procedure (A and B)
+
+A failed stage is kept and labelled, never rerun under the same manifest. A rerun gets:
+- a new retry manifest `experiments/<stage id>-r<N>/manifest.json` (for example `p15-a3-spark-10k-r2`);
+- the outputDir `target/experiments/<stage id>-r<N>/raw-run-01`;
+- new signatures.
+
+Retry-manifest rule (`stage_run.py` `RETRY_FREE_FLAGS`, `RETRY_SUFFIX_RE`, `retry_rule_problems`; review final finding 1, P15-WO-07c review findings 1 and 4). Between the previous stage's commit and HEAD, the only change allowed outside `docs/agent-runs/` is an ADDED `experiments/<stage id>-r<N>/manifest.json` that meets all of these:
+- it belongs to the same experiment;
+- it is compared with the CANONICAL stage manifest `<stage id>` only, which must be unchanged. So a second retry (`-r3`) of the same stage is accepted the same way as the first;
+- its command equals the canonical command (same `--experiment` and `--stage`), except `--previous`, `--previous-id`, `--spark-attempt` and `--record` and their values;
+- Region, cost, wall-clock and query bounds are unchanged;
+- its `outputDir` is new and of the form `target/experiments/<its id>/raw-run-NN` (`OUT_RE`), the form the vector ledger scans.
+
+The ledger also counts the outputDir of every runner run record, whatever its form.
+
+Example: a committed `p15-a3-spark-10k-r2` (`--spark-attempt 2`, its own record) and `p15-a4-loader-10k-r2` (`--previous` = A3-r2's output) are accepted. A modified, deleted or renamed file, any other added file, or a retry manifest that changes anything else refuses the stage.
+
+Vector-ledger inputs live under `target/`, so do not run `sbt clean` on the experiment day (review final finding 3c). If a run record names a raw output that is gone and has no committed redacted copy, the ledger refuses. A `sbt clean` that removes the run records together with the raw dirs is caught only by the committed redacted copies (the commit rule above). Loading is governed by `modules/storage/.../load/RunOrder.scala:45-70` (`mayLoad`):
+- a run may follow the current run when it IS that run (a resume);
+- otherwise its snapshot date must be strictly later;
+- a different run of the same snapshot date is refused permanently ("runs of one snapshot cannot be ordered").
+
+The graph uses this rule against the high-water mark (`GraphWriter.scala:101-116` `mayWrite`, set when a loader starts writing the graph), and the active-run pointer uses it against the active run (`ActiveRun.scala:84`).
+
+| Stage that failed | What restarts | Attempt or label | Why |
+|---|---|---|---|
+| A1 (Hadoop) | A1-A4, all with `--attempt 2` and new outputDirs. Commit all four A retry manifests (A1-A4 with `--attempt 2`) together BEFORE the A1 rerun: `--attempt` is not a free flag, so a retry manifest added after the A1 rerun is refused by the retry rule. The same holds for B (B1-B4). | same snapshot | Nothing is loaded yet. The attempt-claim ledger refuses attempt 1 again, a new attempt gives a new Hadoop run ID, and the old partial export stays (human cleanup). |
+| A2 (ER) | A2 only (new manifest, `--previous` still A1's output) | same | The rerun's ER run ID is read from its own `batch_run` summary in its own window. If the ER task refuses because its create-only output already exists, restart from A1 with `--attempt 2`. |
+| A3 (Spark) | A3 only, with `--spark-attempt 2` | same | The Spark run directory is create-only; a new Spark attempt gives a new run ID. If two complete Spark runs of this chain exist, the stage refuses and the human decides; a new snapshot is the clean way. |
+| A4 (loader) | A4 only, same Spark run (a resume) | same | `mayLoad` accepts the same run ID (`RunOrder.scala:51`), and the RunLedger resumes and skips completed batches. Wait for the 900 s lease if the failed loader did not release it. The rerun keeps the run's pinned `--vector-cap`, and the two passes count once in the vector ledger. |
+| A4 after a different Spark run already started writing the graph | A1-A4 under a NEW snapshot label strictly between A's and B's (for example `snapshot-2026-11-21`) | new label | A second run of `snapshot-2026-11-20` is refused permanently (`RunOrder.scala:55-59`). This must happen before B4 loads: once `snapshot-2026-11-25` is loaded, every A label is older and refused (`RunOrder.scala:60-64`). |
+| B, any stage | as A | labels after `snapshot-2026-11-25` for a full rerun after B's graph write | same rules |
+
+## Live window (one day)
+
+| Slot | Step | Typical | Bound |
+|---|---|---|---|
+| 08:00 | deploy and smoke | 1.5 h | - |
+| 09:30 | A1-A4 (four runs, three signatures in between) | 2 h | 4,800 + 2,700 + 4,800 + 2,700 s |
+| 11:30 | C | 0.4 h | 3,600 s |
+| 12:00 | F | 0.6 h | 3,600 s |
+| 12:45 | B1-B4 | 2.5 h | 4,800 + 3,600 + 4,800 + 3,600 s |
+| 15:15 | E | 0.5 h | 5,400 s |
+| 15:45 | D | 1 h | 7,200 s |
+| 17:00 | live demo block (recorded) | 2.5 h | 3 h |
+| 19:30 | inventory before, evidence commit, signed cleanup, inventory after | 1 h | - |
+
+The plan is 11.5 h of stack-up time with idle at $2.30, matching `docs/agent-runs/phase-15/drafts/budget-plan.md` section 3. The stop rule (budget plan section 5.4) pauses the remaining experiments and tears down if the window passes 13 h.
+
+The per-run wall-clock bounds add up to about 15 h of worst cases. So the stop rule, not the per-run bounds, is what limits the day: before each run the human checks that the run's bound fits in the time left before 13 h, and stops otherwise.
+
+## Live demo block (README "Demonstration requirements")
+
+Items 11-16 and 18-22 are shown live, recorded and narrated.
+- The `curl` commands use `-H @"$SC_API_AUTH_HEADER_FILE"`, and `BASE` is the CloudFront URL from `terraform output -raw cloudfront_url`.
+- Never use `curl -v` or `--trace` while recording: they print the request headers, the bearer token included.
+- The demo issues at most about 10 API queries (about $0.05, from the reserve).
+
+| Slot | Item | Command or console page | Expected result |
+|---|---|---|---|
+| 0:00-0:10 | 18 Deployed-resource evidence | `terraform -chdir=infra/terraform/envs/course output` (human); `target/deployments/<run>/deployment.json`; ECS console (cluster `scholarchain-course`) | Outputs match the deploy record; services image tag equals the commit; tasks running |
+| 0:10-0:30 | 14 Complete query through the API | `scripts/smoke-test.sh --env course --question "Who are the coauthors of <a g01 subject> between <y1> and <y2>?" --year-from <y1> --year-to <y2>` (deploy-engineer), or `curl -X POST "$BASE/v1/query" …` | 200, or 202 then SUCCEEDED; claims with evidence IDs from the B run |
+| 0:30-0:40 | 15 Evidence and explain endpoints | `curl "$BASE/v1/evidence/<evidenceId>"`; `curl "$BASE/v1/explain/<queryId>"` | 200; the explain record shows the plan, graph calls, fusion items, verification and model calls |
+| 0:40-0:50 | 16 Claim verification with an unsupported claim | the E question `u03` (unsupported attribute) by POST, then its explain record | Abstains, or no VERIFIED claim; `verification.abstained` and the claim statuses shown |
+| 0:50-1:05 | 11 Neptune graph query | the API's Neptune-backed route `GET /v1/graph/nodes/{nodeId}/neighbors` (`curl "$BASE/v1/graph/nodes/<researcherId>/neighbors"`; scope `graph:read`; Neptune is in private subnets and is reached only through the API); Neptune console (cluster metrics during the call) | 200 neighbours of a B researcher; the Neptune request metric moves |
+| 1:05-1:15 | 12 DynamoDB run record | DynamoDB console, "Explore items" on the run-ledger and active-run tables (`terraform output dynamodb_table_names`); read-only `aws dynamodb get-item … --profile scholarchain-readonly` | The B run COMPLETED; the active-run pointer names it |
+| 1:15-1:30 | 13 S3 Vectors query with source pointers | the query is the API's own vector retrieval: POST an E text-style question, then `curl "$BASE/v1/queries/<queryId>/evidence"` and show its `semanticContext` items (each one an S3 Vectors hit, `textS3Uri` = its `semantic-context/` source pointer, `sourceRecordId` = the summary ID; `EvidenceBuilder.scala:148-168`), plus the explain record's `scoreComponents.items` with channel `semantic` | Semantic items with pointers into `semantic-context/` of the B run |
+| 1:30-1:45 | 19 CloudWatch elasticity dashboard | CloudWatch console, dashboards `scholarchain-course-pipeline` and `scholarchain-course-runtime`, set to C's and D's windows | Queue depth and LiveTaskCount for C; ALB p95 and API task count for D |
+| 1:45-2:00 | 20 Scale-out and scale-in | C's `derive/derive_tables.py` `timeline.svg` and `aws/scaling-activities.json`; ECS console, embedding-worker events | "from 0 to 1" then "from 1 to 0", with timestamps |
+| 2:00-2:15 | 21 Failure and recovery | F `summary.json`; SQS console, DLQ `scholarchain-course-embedding-jobs-dlq` (1 message); alarm `scholarchain-course-embedding-dlq-not-empty` history | Poison message in the DLQ after 3 receives; duplicate already stored; V3 written; worker back at 0 |
+| 2:15-2:30 | 22 Resource inventory | step 12 above, live: `scripts/cleanup.sh --env course` (list mode) | PRESERVE and DESTROY lists with the count the cleanup record will quote |
+
+Shown offline (no stack needed), in the same video:
+- 1 repository structure;
+- 2 `docs/agents.md`;
+- 3 a `.claude/agents/*.md` file;
+- 4 a guard-blocked probe;
+- 5 the Stop-hook gate;
+- 6 a phase report and repair record;
+- 7 `sbt check`;
+- 8 `datasets/dataset-manifest.yaml` and the samples;
+- 9 A/B Hadoop counters (combined report);
+- 10 Spark outputs (combined report);
+- 17 reproduction scripts, agent replay instructions and a clean-checkout bounded run: shown offline, not live. The reason: a clean-checkout bounded run on the stack costs an extra EMR execution outside the approved plan. The video shows `scripts/check.sh` from a fresh clone, the README "Reproducing the agentic workflow" steps, `experiments/tests/run_tests.sh --mutants`, and the recorded A1-A4 run as the bounded run (`run-record.json`, combined report).
+
+The inventory after cleanup is recorded after step 14 and appended to the video or the report.
+
+## Cost table
+
+Estimates from public prices (budget plan; models-v3), not measurements.
+
+| Step | Expected | Cap |
+|---|---|---|
+| Deploy and smoke | 0.10 | 0.50 |
+| Stage A and B prefixes | < 0.01 | 0.05 |
+| A: a1 0.45 + a2 0.45 + a3 0.45 + a4 0.25 | 0.70 | 1.60 |
+| C (one worker) | 0.04 | 0.30 |
+| F | 0.01 | 0.10 |
+| B: b1 0.70 + b2 0.50 + b3 0.70 + b4 3.10 (provisional, re-set from A) | 2.50-4.50 | 5.00 |
+| E (38 questions, about 0.003 USD each) | 0.11 | 1.00 |
+| D (200 queries) | 0.60 | 3.00 |
+| Idle stack, 11.5 h including the demo block, at 0.20/h | 2.30 | 3.00 |
+| Sum of caps | - | 14.55 |
+| With the 30% reserve | - | 18.92 (R = 22.49) |
+
+## Evidence mapping
+
+README "Minimum acceptance criteria" (stage outputs under `target/experiments/<id>/raw-run-01`, committed redacted under `docs/agent-runs/phase-15/verification/experiments/<id>/`):
+
+| # | Criterion | Evidence |
+|---|---|---|
+| 1 | Real DBLP processed | a1/b1 `collected-summary.json` `hadoop.workCounters` (WORKS_EMITTED, SELECTED_WORKS_EMITTED) and `stages/hadoop/report/_run-manifest.json` |
+| 2 | Three more datasets linked | a1/b1 Hadoop counters (CROSS_SOURCE_WORK, IDENTIFIER_LINKS_EMITTED, AUTHOR_ENRICHMENT_EMITTED). Limitation: the enrichment inputs are bounded samples, and the ORCID input is synthetic. |
+| 3 | Hadoop MapReduce | a1/b1 `emr/hadoop/list-steps.json`, framework counters, step logs |
+| 4 | Spark consumes Hadoop output | a3/b3 `stages/spark/spark-args.json`, `spark/_run-manifest.json` |
+| 5 | Graph in Neptune | a4/b4 `loader/batch-run-events.json`; b3 `spark.coauthoredWithEdges` |
+| 6 | State in DynamoDB | a4/b4 loader counters; D `aws/api-log-evidence_lookup_write.json`, DynamoDB metrics |
+| 7 | Embeddings in S3 Vectors | a4/b4 loader counters; C/F `aws/worker-run-summaries.json`; E semantic lists; D `aws/api-log-vector_call.json` |
+| 8 | Graph plus vector RAG | E `queries.jsonl` (explain fusion items by channel), `retrieval-lists.jsonl` |
+| 9 | Evidence-backed claims | E/D `queries.jsonl` (claims, evidence); E unsupported group |
+| 10 | Terraform | not Phase 15 (Phases 12-14); `terraform-outputs-used.json` per run |
+| 11 | Automation, experiment execution | each run's `run-record.json` |
+| 12 | Elasticity | C `aws/scaling-activities.json`, `samples.jsonl`; b1/b3 capacity; D `aws/api-scaling-activities.json` |
+
+Gate items, one file each:
+
+| Gate item | File |
+|---|---|
+| Scale-out | C `aws/scaling-activities.json` ("from 0 to 1") |
+| Scale-in | C `aws/alarm-history-scholarchain-course-embedding-queue-empty.json` (ALARM, which runs the scale-in policy), cross-checked with "from 1 to 0" |
+| Synchronized timestamps | C `aws/cloudwatch-metrics.json` (one window, 60 s, UTC) |
+| Raw data preserved | each run's `UNREDACTED-SHA256SUMS` in the committed redacted copy |
+| Costs and limits stated | each `manifest.json` as quoted in `run-record.json` |
+| Failures reported | each run's `summary.json` or `stage-result.json` label (failed runs sealed and kept); F `summary.json` |
+
+Scaling-rule table:
+
+| Component | Rule as deployed | Evidence | Deviation |
+|---|---|---|---|
+| EMR | A fixed, 2 nodes; B managed scaling, primary + core + Spot task fleet (target 0, max 1), at most 3 nodes | b1/b3 capacity timelines, `cloudwatch-emr-metrics.json`, step timelines | none |
+| Embedding workers | Step scaling on SQS depth, 0 -> 1 -> 0 (max_workers 1, human decision) | C `samples.jsonl`, `aws/scaling-activities.json`, `aws/cloudwatch-metrics.json` | Step scaling, not backlog-per-task target tracking; one worker, so there is no 1 -> N step |
+| Graph retriever | in-process in the one API service; ALB RequestCountPerTarget 60, 1..3 tasks | D `aws/api-scaling-activities.json`, ECS CPU and LiveTaskCount, ALB p95, explain graph-call times | amendment 3 |
+| Vector retriever | as above | D, plus the explain `semantic` stage and `vector_call` records | amendment 3 |
+| Rank and synthesis | as above | D, plus the explain `synthesis` stage and `model_call` records | amendment 3 |
+| DynamoDB | on-demand | D metrics (consumed capacity, throttles) | none |
+| Step Functions and SQS | server-side bounds; SQS redrive, maxReceiveCount 3, to the DLQ | a1/a3 `emr/*/execution-history.json`; F samples and DLQ alarm history | none |
+
+## Reproducing the offline evidence
+
+```bash
+experiments/tests/run_tests.sh --mutants
+for m in experiments/p15-*/manifest.json; do jq -r --slurpfile schema scripts/experiment-manifest.schema.json -f scripts/lib/json-schema-subset.jq "$m"; done
+python3 -I experiments/retrieval/build_queryset.py --extract datasets/.cache/dblp/extract/dblp-2026-11-01-head-4340672.xml --out <new>
+python3 -I experiments/embedding/make_chunks.py --extract datasets/.cache/dblp/extract/dblp-2026-11-01-head-496732.xml --c-out <new> --f-out <new>
+```

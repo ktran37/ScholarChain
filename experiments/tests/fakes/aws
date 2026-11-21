@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+"""Fake AWS CLI for the offline experiment tests (never calls AWS).
+
+Responses come from SC_FAKE_AWS_DIR:
+  <service>.<operation>.<n>.json   the n-th answer (1-based) to that operation; after the last
+                                   numbered file the last one is repeated
+  <service>.<operation>.json       the answer to every call
+  head/<key with / as __>.json     s3api head-object answers by key (absent: exit 254, Not Found)
+  objects/<key with / as __>       s3api get-object bodies by key (absent: exit 254, NoSuchKey)
+send-message-batch answers Successful for every entry. Every call is appended to SC_FAKE_AWS_LOG
+as one JSON line (service, operation, argv, AWS_PROFILE, stdin size).
+"""
+import json
+import os
+import shutil
+import sys
+
+argv = sys.argv[1:]
+service, op = argv[0], argv[1]
+d = os.environ["SC_FAKE_AWS_DIR"]
+stdin = b""
+if op == "send-message-batch":
+    stdin = sys.stdin.buffer.read()
+prof = argv[argv.index("--profile") + 1] if "--profile" in argv else None
+with open(os.environ["SC_FAKE_AWS_LOG"], "a") as f:
+    f.write(json.dumps({"service": service, "operation": op, "argv": argv, "profile": prof,
+                        "envProfile": os.environ.get("AWS_PROFILE"), "envKeyPresent": "AWS_ACCESS_KEY_ID" in os.environ,
+                        "stdinBytes": len(stdin)}) + "\n")
+
+
+def flag(name):
+    return argv[argv.index(name) + 1] if name in argv else None
+
+
+def keyname(k):
+    return k.replace("/", "__")
+
+
+if op == "send-message-batch":
+    doc = json.loads(stdin.decode())
+    print(json.dumps({"Successful": [{"Id": e["Id"], "MessageId": "fake-%s" % e["Id"]} for e in doc["Entries"]],
+                      "Failed": []}))
+    sys.exit(0)
+if service == "s3api" and op == "head-object":
+    p = os.path.join(d, "head", keyname(flag("--key")) + ".json")
+    if os.path.isfile(p):
+        sys.stdout.write(open(p).read())
+        sys.exit(0)
+    sys.stderr.write("An error occurred (404) when calling the HeadObject operation: Not Found\n")
+    sys.exit(254)
+if service == "s3api" and op == "get-object":
+    key = flag("--key")
+    target = argv[argv.index("--key") + 2]
+    p = os.path.join(d, "objects", keyname(key))
+    if os.path.isfile(p):
+        shutil.copyfile(p, target)
+        print(json.dumps({"ContentLength": os.path.getsize(p)}))
+        sys.exit(0)
+    sys.stderr.write("An error occurred (NoSuchKey) when calling the GetObject operation\n")
+    sys.exit(254)
+counter = os.path.join(d, ".count.%s.%s" % (service, op))
+n = int(open(counter).read()) + 1 if os.path.exists(counter) else 1
+open(counter, "w").write(str(n))
+numbered = os.path.join(d, "%s.%s.%d.json" % (service, op, n))
+if not os.path.isfile(numbered):
+    k = n
+    while k > 1 and not os.path.isfile(os.path.join(d, "%s.%s.%d.json" % (service, op, k))):
+        k -= 1
+    numbered = os.path.join(d, "%s.%s.%d.json" % (service, op, k))
+plain = os.path.join(d, "%s.%s.json" % (service, op))
+for p in (numbered, plain):
+    if os.path.isfile(p):
+        sys.stdout.write(open(p).read())
+        sys.exit(0)
+sys.stderr.write("fake aws: no response for %s %s\n" % (service, op))
+sys.exit(254)

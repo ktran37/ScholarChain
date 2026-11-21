@@ -1,0 +1,37 @@
+#!/usr/bin/env python3
+"""Fake git for the offline tests.
+  -C <root> ls-files --error-unmatch -- <p>   and   -C <root> diff --quiet HEAD -- <p>:
+      succeed when <root>/<p> exists and is listed in <root>/.fake-tracked (one path per line);
+  -C <root> diff --name-status --no-renames <sha> HEAD -- . :(exclude)docs/agent-runs:
+      prints SC_FAKE_GIT_DIFF, plus one modified Scala file when SC_FAKE_GIT_CHANGED=1;
+  rev-parse HEAD: prints SC_FAKE_GIT_HEAD or 40 zeros;
+  show HEAD:<path>: prints <root>/<path>."""
+import os
+import sys
+
+a = sys.argv[1:]
+root = a[a.index("-C") + 1] if "-C" in a else "."
+if "rev-parse" in a:
+    print(os.environ.get("SC_FAKE_GIT_HEAD", "0" * 40))
+    sys.exit(0)
+if "show" in a:
+    spec = a[-1].split(":", 1)[1]
+    sys.stdout.write(open(os.path.join(root, spec)).read())
+    sys.exit(0)
+if "diff" in a and "--name-status" in a:
+    # the changes between two commits: SC_FAKE_GIT_DIFF ("<status>\t<path>" lines); SC_FAKE_GIT_CHANGED=1 = one code change
+    out = os.environ.get("SC_FAKE_GIT_DIFF", "")
+    if os.environ.get("SC_FAKE_GIT_CHANGED") == "1":
+        out += "M\tmodules/storage/src/main/scala/X.scala\n"
+    sys.stdout.write(out.replace("\\t", "\t"))
+    sys.exit(0)
+if "diff" in a and "HEAD" in a and a.index("HEAD") > a.index("--quiet") + 1:
+    sys.exit(1 if os.environ.get("SC_FAKE_GIT_CHANGED") == "1" else 0)
+p = a[-1]
+tracked = set()
+tf = os.path.join(root, ".fake-tracked")
+if os.path.exists(tf):
+    with open(tf) as f:
+        tracked = {x.strip() for x in f if x.strip()}
+ok = os.path.isfile(os.path.join(root, p)) and p in tracked
+sys.exit(0 if ok else 1)
