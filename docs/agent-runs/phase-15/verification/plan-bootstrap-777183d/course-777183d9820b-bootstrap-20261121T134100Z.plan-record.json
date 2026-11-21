@@ -1,0 +1,44 @@
+{
+  "schema": "plan-record-v1",
+  "environment": "course",
+  "kind": "bootstrap",
+  "planFile": "course-777183d9820b-bootstrap-20261121T134100Z.tfplan",
+  "planSha256": "37cc2af3b2bf0c40444e893b2ded27812f1160be07f7c4c5b843fa25a91f360a",
+  "gitSha": "777183d9820b6d98e507e55bebf5fed0f2c1c128",
+  "headSha": "777183d9820b6d98e507e55bebf5fed0f2c1c128",
+  "tree": "clean",
+  "targetAccount": "********8009",
+  "region": "us-east-1",
+  "callerRole": "ScholarChainReadOnly",
+  "createdAt": "2026-11-21T13:41:05Z",
+  "planLog": "course-777183d9820b-bootstrap-20261121T134100Z.plan.log",
+  "counts": {
+    "create": 4,
+    "update": 0,
+    "replace": 0,
+    "delete": 0,
+    "import": 0
+  },
+  "destructive": 0,
+  "taskDefinitionReplacements": 0,
+  "scaleDown": 0,
+  "protectedRoleDeletes": 0,
+  "iamChanges": [],
+  "statefulChanges": [
+    {
+      "address": "module.runtime.aws_ecr_repository.this[\"batch\"]",
+      "type": "aws_ecr_repository",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.runtime.aws_ecr_repository.this[\"services\"]",
+      "type": "aws_ecr_repository",
+      "actions": [
+        "create"
+      ]
+    }
+  ],
+  "applied": false
+}
