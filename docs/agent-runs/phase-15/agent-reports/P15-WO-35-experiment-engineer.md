@@ -1,0 +1,10 @@
+# P15-WO-35 experiment-engineer: loader-only retry of A4 (final report, condensed by the orchestrator)
+
+STATUS: BLOCKED (human decision). No file added; no repository change.
+
+- Conflict over `--attempt`: the retry rule (`experiments/pipeline/stage_run.py:235-282`) allows only `--previous`, `--previous-id`, `--spark-attempt` and `--record` to differ from the canonical `p15-a4-loader-10k` (`--attempt 1`); `load_previous` (`stage_run.py:373-376`) requires `--attempt` equal to the previous stage's (A3-r5: 5). A4-r5's `--attempt 5` passed only because the r5 set was committed in `a5be899` before A1-r5. The README's "A4 only" retry row works only for an attempt-1 chain.
+- Offline probe (stage_run's own `changes_since` and `retry_rule_problems` on a scratch copy; repo not written): `changes_since(4126ce1)` outside docs/agent-runs `[]`; `p15-a4-loader-10k-r6 --attempt 5` refused by the retry rule; `--attempt 1` refused by the attempt check (5 vs 1); `--attempt 6` refused by both; `p15-a4-loader-10k-r5-r1 --attempt 5` accepted by both (`RETRY_SUFFIX_RE` strips only the last `-r<N>`, so its canonical is `p15-a4-loader-10k-r5`), but this departs from the documented rule (canonical = ID without `-rN`; review P15-WO-07c finding 4).
+- Options (none chosen): (a) accept `p15-a4-loader-10k-r5-r1` (`--attempt 5`), one added file, with an explicit decision and a final-report note; (b) change the retry rule (code), which forces a full A restart; (c) full restart at attempt 6 without a rule change.
+- A fix for the key-read failure that commits anything outside `docs/agent-runs/`, or changes a Terraform output the stages read (for example the loader task definition revision), also blocks a loader-only retry.
+- Vector ledger (`experiments/lib/sc_vectors.py` unchanged): the failed A4-r5 counts as 1,000 (its `--vector-cap`; counters `{}`). Total 1,603 before and after a retry on the same Spark run (pinned cap 1,000; passes of one Spark run count once). B's effective cap 8,397, unchanged.
+- Tests: `experiments/tests/run_tests.sh` on the unchanged tree "Ran 209 tests … OK". No guard block.
