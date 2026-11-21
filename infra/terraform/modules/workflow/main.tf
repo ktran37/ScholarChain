@@ -258,6 +258,19 @@ resource "aws_iam_role_policy" "emr_ec2" {
         Resource  = [var.artifact_bucket_arn, var.raw_bucket_arn, var.curated_bucket_arn, var.graph_bucket_arn]
         Condition = { StringLike = { "s3:prefix" = ["bounded-run/*", "raw/*", "curated/hadoop/*", "curated/entity-resolution/*", "graph/spark/*"] } }
       },
+      {
+        # P15-WO-24a (code-review condition C2; security change approved by the human, 2026-11-21):
+        # S3A (the Spark step since P15-WO-24) HEADs keys that may not exist (the run-directory
+        # existence check, SaveMode.ErrorIfExists, directory probes). Without s3:ListBucket on the
+        # bucket S3 answers such a HEAD with 403, not 404, and a HEAD never carries s3:prefix, so the
+        # statement above cannot cover it. This grants ListBucket on the four project buckets the
+        # role already reads or writes, without the prefix condition: the role can list every key
+        # name in them (no object read or write beyond the statements above).
+        Sid      = "ListProjectBucketsForHeadOfMissingKeys"
+        Effect   = "Allow"
+        Action   = "s3:ListBucket"
+        Resource = [var.artifact_bucket_arn, var.raw_bucket_arn, var.curated_bucket_arn, var.graph_bucket_arn]
+      },
       { Sid = "WriteClusterLogs", Effect = "Allow", Action = "s3:PutObject", Resource = "${var.logs_bucket_arn}/logs/emr/*" },
       {
         # AWS-owned buckets an EMR 7.x private-subnet cluster reads and writes
@@ -417,9 +430,92 @@ locals {
     "env", local.hadoop_client_env,
     "bash", "-c", local.step_script, "scholarchain-pipeline-driver",
   ])
+  # Spark runtime (P15-WO-24; human decision "Fix Spark today", 2026-11-21). EMR 7.12.0's own Spark
+  # is 3.5.6 on Scala 2.12.18; the Scala 3 assembly is built against Spark's Scala 2.13 artifacts,
+  # and EMR's spark-submit failed it at the first varargs call (NoSuchMethodError
+  # scala.runtime.ScalaRunTime$.wrapRefArray returning ArraySeq, A3-r2; P15-WO-23). The step
+  # therefore runs the Apache Spark 3.5.9 for Scala 2.13 prebuilt tarball, which the human downloads,
+  # verifies against Apache's sha512 and stages under bounded-run/<env>/inputs/spark-runtime/ (no NAT:
+  # the nodes cannot download). Stated deviation: Apache Spark 3.5.9/2.13 on EMR's YARN and HDFS
+  # instead of EMR's Spark 3.5.6/2.12. The file names are fixed here and in
+  # scripts/run-bounded-pipeline.sh SPARK_RUNTIME_FILES (a test ties them).
+  spark_main_class = "org.scholarchain.spark.SparkAnalyticsMain"
+  spark_runtime = {
+    prefix     = "s3://${var.artifact_bucket_name}/bounded-run/${var.environment}/inputs/spark-runtime/"
+    tgz        = "spark-3.5.9-bin-hadoop3-scala2.13.tgz"
+    home       = "spark-3.5.9-bin-hadoop3-scala2.13"
+    hadoop_aws = "hadoop-aws-3.3.4.jar"             # = the Hadoop client (hadoop-client-api 3.3.4) in the tarball
+    sdk_bundle = "aws-java-sdk-bundle-1.12.262.jar" # hadoop-aws 3.3.4's declared SDK dependency
+    # /home/hadoop, where the Hadoop step already writes its jar (writable by the step user, shown
+    # live); write permission on /mnt for that user is not verified.
+    work = "/home/hadoop/scholarchain-spark-runtime"
+  }
+  # spark-submit settings. Without EMR's spark-defaults the Apache defaults apply, so memory is set.
+  # S3: EMRFS is EMR's Spark only, so s3:// goes to S3A (the hadoop-aws jar), and every existing s3://
+  # argument and provenance URI stays as it is. S3A authenticates with the instance profile; the
+  # regional endpoint is reached through the S3 gateway endpoint. directory.marker.retention=keep:
+  # S3A never deletes parent directory markers, so its deletes stay inside the emr_delete patterns
+  # (*/_temporary/*, part renames); bucket.probe=0: no HeadBucket call at start-up (the buckets are
+  # known to exist; one request fewer). Dynamic allocation with shuffle tracking (no external
+  # shuffle service; EMR's spark_shuffle aux service is version 3.5.6) lets Experiment B's managed
+  # scaling add executors.
+  # io.compression.codecs: Hadoop's own codecs only, so a codec class listed by EMR's core-site
+  # that the Apache client lacks cannot fail a read. timeline-service off: the 3.3.4 YARN client
+  # does not talk to EMR's timeline server.
+  spark_conf = [
+    "spark.yarn.maxAppAttempts=1",
+    "spark.dynamicAllocation.enabled=true",
+    "spark.dynamicAllocation.shuffleTracking.enabled=true",
+    "spark.shuffle.service.enabled=false",
+    "spark.hadoop.fs.s3.impl=org.apache.hadoop.fs.s3a.S3AFileSystem",
+    "spark.hadoop.fs.s3a.aws.credentials.provider=org.apache.hadoop.fs.s3a.auth.IAMInstanceCredentialsProvider",
+    "spark.hadoop.fs.s3a.endpoint=s3.${var.region}.amazonaws.com",
+    "spark.hadoop.fs.s3a.endpoint.region=${var.region}",
+    "spark.hadoop.fs.s3a.directory.marker.retention=keep",
+    "spark.hadoop.fs.s3a.bucket.probe=0",
+    "spark.hadoop.yarn.timeline-service.enabled=false",
+    "spark.hadoop.io.compression.codecs=org.apache.hadoop.io.compress.DefaultCodec,org.apache.hadoop.io.compress.GzipCodec,org.apache.hadoop.io.compress.BZip2Codec",
+  ]
+  # Constant wrapper (data passed as positional parameters, never interpolated into it):
+  #   $1 runtime prefix, $2 main class, $3 $4 $5 expected sha256 of the tarball, hadoop-aws and the
+  #   SDK bundle (execution input sparkRuntimeSha256, which scripts/run-bounded-pipeline.sh compares
+  #   with the staged objects' S3 SHA-256 before start-execution), $6 the application jar URI, then
+  #   the unchanged sparkArgs. Each file is checked with sha256sum after the copy and before use; a
+  #   mismatch exits 3 before tar and spark-submit (the step fails, the cluster terminates). The step
+  #   stdout shows each checked sha256 and spark-submit --version (Spark and Scala versions).
+  #   No "<", ">", "&" or "$${": jsonencode escapes the first three inside the JSONata expression.
+  spark_step_script = join("; ", [
+    "set -euo pipefail",
+    "rt=\"$1\"; cls=\"$2\"; app_uri=\"$6\"; work=${local.spark_runtime.work}",
+    "check() { got=\"$(sha256sum \"$1\" | cut -c 1-64)\"; if test \"$got\" != \"$2\"; then echo \"spark-runtime sha256 MISMATCH: $1 is $got, expected $2\"; exit 3; fi; echo \"spark-runtime sha256 ok: $1 $got\"; }",
+    "test ! -e \"$work\"",
+    "mkdir -p \"$work\"",
+    "aws s3 cp \"$rt\"${local.spark_runtime.tgz} \"$work\"/${local.spark_runtime.tgz} --only-show-errors",
+    "aws s3 cp \"$rt\"${local.spark_runtime.hadoop_aws} \"$work\"/${local.spark_runtime.hadoop_aws} --only-show-errors",
+    "aws s3 cp \"$rt\"${local.spark_runtime.sdk_bundle} \"$work\"/${local.spark_runtime.sdk_bundle} --only-show-errors",
+    "check \"$work\"/${local.spark_runtime.tgz} \"$3\"",
+    "check \"$work\"/${local.spark_runtime.hadoop_aws} \"$4\"",
+    "check \"$work\"/${local.spark_runtime.sdk_bundle} \"$5\"",
+    "aws s3 cp \"$app_uri\" \"$work\"/app.jar --only-show-errors",
+    "tar -xzf \"$work\"/${local.spark_runtime.tgz} -C \"$work\"",
+    "export SPARK_HOME=\"$work\"/${local.spark_runtime.home}",
+    "export SPARK_CONF_DIR=\"$SPARK_HOME\"/conf",
+    "export HADOOP_CONF_DIR=/etc/hadoop/conf",
+    "export YARN_CONF_DIR=/etc/hadoop/conf",
+    "unset SPARK_DIST_CLASSPATH",
+    "\"$SPARK_HOME\"/bin/spark-submit --version",
+    "shift 6",
+    join(" ", concat(
+      ["exec \"$SPARK_HOME\"/bin/spark-submit --master yarn --deploy-mode client --class \"$cls\""],
+      ["--driver-memory 4g --executor-memory 4g --executor-cores 2"],
+      ["--jars \"$work\"/${local.spark_runtime.hadoop_aws},\"$work\"/${local.spark_runtime.sdk_bundle}"],
+      [for c in local.spark_conf : "--conf ${c}"],
+      ["\"$work\"/app.jar \"$@\""],
+    )),
+  ])
   spark_args_prefix = jsonencode([
     "timeout", "--kill-after=${local.spark_kill}", tostring(var.spark_step_timeout_seconds),
-    "spark-submit", "--deploy-mode", "client", "--class", "org.scholarchain.spark.SparkAnalyticsMain",
+    "bash", "-c", local.spark_step_script, "scholarchain-spark-analytics", local.spark_runtime.prefix, local.spark_main_class,
   ])
 
   cluster_tags = [for k, v in merge(var.required_tags, {
@@ -480,7 +576,8 @@ locals {
   #   capacityMode one of capacity_modes ("fixed", plus "managed" when spot_task_max_nodes > 0);
   #   attempt integer 1..99; runHadoop, runSpark booleans (one true);
   #   with runHadoop: hadoopJarKey (.jar), bootstrapKey, dtdKey under bounded-run/, hadoopArgs;
-  #   with runSpark: sparkJarKey (.jar) under bounded-run/, sparkArgs.
+  #   with runSpark: sparkJarKey (.jar) under bounded-run/, sparkArgs, and sparkRuntimeSha256 (P15-WO-24:
+  #   exactly three lowercase 64-hex sha256 values: the Spark tarball, hadoop-aws, the SDK bundle).
   #   Keys are artifact-bucket keys; every segment is [A-Za-z0-9._=-]+ and never "." or "..";
   #   args are arrays of at most 64 strings (argv data, never shell text).
   validate = <<-EOT
@@ -488,12 +585,13 @@ locals {
       $in := ${local.input};
       $seg := function($k) { $type($k) = 'string' and $substring($k, 0, 12) = 'bounded-run/' and $count($split($k, '/')[$not($contains($, /^[A-Za-z0-9._=-]+$/)) or $ = '.' or $ = '..']) = 0 };
       $args := function($a) { $type($a) = 'array' and $count($a) <= 64 and $count($a[$type($) != 'string']) = 0 };
+      $sha := function($h) { $type($h) = 'array' and $count($h) = 3 and $count($h[$type($) = 'string']) = 3 and $count($h[$contains($string($), /^[0-9a-f]{64}$/)]) = 3 };
       $type($in.snapshot) = 'string' and $contains($in.snapshot, /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/)
       and $type($in.capacityMode) = 'string' and $in.capacityMode in ${jsonencode(local.capacity_modes)}
       and $type($in.attempt) = 'number' and $in.attempt >= 1 and $in.attempt <= 99 and $in.attempt = $floor($in.attempt)
       and $type($in.runHadoop) = 'boolean' and $type($in.runSpark) = 'boolean' and ($in.runHadoop or $in.runSpark)
       and ($not($in.runHadoop) or ($seg($in.hadoopJarKey) and $substring($in.hadoopJarKey, -4) = '.jar' and $seg($in.bootstrapKey) and $seg($in.dtdKey) and $args($in.hadoopArgs)))
-      and ($not($in.runSpark) or ($seg($in.sparkJarKey) and $substring($in.sparkJarKey, -4) = '.jar' and $args($in.sparkArgs)))
+      and ($not($in.runSpark) or ($seg($in.sparkJarKey) and $substring($in.sparkJarKey, -4) = '.jar' and $args($in.sparkArgs) and $sha($in.sparkRuntimeSha256)))
     ) %}
   EOT
 
@@ -632,7 +730,7 @@ locals {
             ActionOnFailure = "TERMINATE_CLUSTER"
             HadoopJarStep = {
               Jar  = "command-runner.jar"
-              Args = "{% $append(${local.spark_args_prefix}, $append(['${local.s3_base}' & ${local.input}.sparkJarKey], ${local.input}.sparkArgs)) %}"
+              Args = "{% $append(${local.spark_args_prefix}, $append(${local.input}.sparkRuntimeSha256, $append(['${local.s3_base}' & ${local.input}.sparkJarKey], ${local.input}.sparkArgs))) %}"
             }
           }
         }

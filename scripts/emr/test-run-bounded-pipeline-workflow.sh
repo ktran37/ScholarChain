@@ -38,6 +38,12 @@ SM="arn:aws:states:us-east-1:111122223333:stateMachine:scholarchain-course-bound
 WF_ENV=(SC_PIPELINE_STATE_MACHINE_ARN="$SM" SC_ARTIFACT_BUCKET=example-artifact-bucket SC_EMR_INSTANCE_TYPE=m6g.xlarge
   SC_EMR_MAX_NODES=3 SC_EMR_FIXED_NODES=2 SC_EMR_HADOOP_CLIENT_HEAP_MB=3072 SC_CURATED_BUCKET=example-curated-bucket
   SC_PIPELINE_MAX_SECONDS=3600 SC_AWS_REGION=us-east-1)
+# P15-WO-24: the human's expected sha256 of the three staged Spark-runtime files (here sha256(""),
+# which the fake S3 stores for every staged input but the DBLP object).
+EMPTY_HEX="e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+RT_KEYS=(bounded-run/course/inputs/spark-runtime/spark-3.5.9-bin-hadoop3-scala2.13.tgz bounded-run/course/inputs/spark-runtime/hadoop-aws-3.3.4.jar
+  bounded-run/course/inputs/spark-runtime/aws-java-sdk-bundle-1.12.262.jar)
+WF_ENV+=(SC_SPARK_TGZ_SHA256="$EMPTY_HEX" SC_HADOOP_AWS_SHA256="$EMPTY_HEX" SC_AWS_SDK_BUNDLE_SHA256="$EMPTY_HEX")
 WF=(--engine workflow --env course --snapshot snapshot-test --instance-type m6g.xlarge --max-instances 2 --max-minutes 60)
 
 write_record docs/agent-runs/test/human-gate-pipeline.md "approval: bounded-pipeline-run" "environment: course" \
@@ -98,7 +104,7 @@ STAGED_KEYS=(bounded-run/course/inputs/jars/scholarchain-hadoop-assembly.jar bou
   bounded-run/course/inputs/dtd/dblp-2023-06-28.dtd bounded-run/course/inputs/openalex/openalex-works-sample.jsonl
   bounded-run/course/inputs/openalex/openalex-authors-sample.jsonl bounded-run/course/inputs/crossref/crossref-works-sample.jsonl
   "${ORCID_KEYS[@]}" bounded-run/course/inputs/jars/scholarchain-spark-assembly.jar bounded-run/course/inputs/jars/spark.jar
-  bounded-run/course/inputs/config/application.conf bounded-run/course/inputs/config/spark-analytics.conf)
+  bounded-run/course/inputs/config/application.conf bounded-run/course/inputs/config/spark-analytics.conf "${RT_KEYS[@]}")
 starts() { aws_calls | grep -c '^stepfunctions start-execution ' || true; }
 
 # ---------------------------------------------------------------- positive: execute
@@ -506,11 +512,12 @@ if aws_calls | grep -F -- "--prefix bounded-run/course/out/attempt-1/" | grep -q
   fail "a Spark-only run listed the Hadoop output root: $(aws_calls)"
 fi
 start_l="$(line_in "${FAKE_DIR}/aws.log" "stepfunctions start-execution")"
-for k in bounded-run/course/inputs/jars/scholarchain-spark-assembly.jar "$APPCONF_KEY" "$SPCONF_KEY" "${RUN_DIR}_SUCCESS" "${RUN_DIR}_run-manifest.json"; do
+for k in bounded-run/course/inputs/jars/scholarchain-spark-assembly.jar "$APPCONF_KEY" "$SPCONF_KEY" "${RUN_DIR}_SUCCESS" "${RUN_DIR}_run-manifest.json" "${RT_KEYS[@]}"; do
   l="$(line_in "${FAKE_DIR}/aws.log" "s3api head-object --region us-east-1 --bucket example-artifact-bucket --key ${k}")"
   [[ -n "$l" && "$l" -lt "$start_l" ]] || fail "no head-object of ${k} before start-execution: $(aws_calls)"
 done
-jq -e '.runSpark == true and .runHadoop == false and (.sparkArgs | length) == 14' "${FAKE_DIR}/start-input.json" >/dev/null ||
+jq -e --arg h "$EMPTY_HEX" '.runSpark == true and .runHadoop == false and (.sparkArgs | length) == 14
+  and .sparkRuntimeSha256 == [$h, $h, $h]' "${FAKE_DIR}/start-input.json" >/dev/null ||
   fail "started input: $(cat "${FAKE_DIR}/start-input.json")"
 jq -e --arg h "$HRUN" --arg e "$ERUN" '.configuration.runHadoop == false and .configuration.runSpark == true
   and .configuration.sparkJarKey == "jars/scholarchain-spark-assembly.jar" and .runIds.hadoopRunId == null and .runIds.emrClusterId == "j-FAKESPARK"
@@ -519,9 +526,14 @@ jq -e --arg h "$HRUN" --arg e "$ERUN" '.configuration.runHadoop == false and .co
   and .inputs.spark.config == "s3://example-artifact-bucket/bounded-run/course/inputs/config/application.conf"
   and .inputs.spark.sparkConfig == "s3://example-artifact-bucket/bounded-run/course/inputs/config/spark-analytics.conf"
   and .inputs.spark.outputRoot == "s3://example-graph-bucket/graph/spark/snapshot-test" and .inputs.spark.attempt == 1
-  and (.inputs.spark.notChecked | test("resolutionRunDir"))' "${T}/r-spark/run-summary.json" >/dev/null ||
+  and (.inputs.spark.notChecked | test("resolutionRunDir"))
+  and .inputs.sparkRuntime.rule == "spark-runtime/1" and (.inputs.sparkRuntime.files | length) == 3
+  and ([.inputs.sparkRuntime.files[] | .expectedSha256 == $hx and .s3Sha256 == $hx and .sha256Verified == true] | all)
+  and ([.inputs.sparkRuntime.files[].key] == $rt)' --arg hx "$EMPTY_HEX" --argjson rt "$(printf '%s\n' "${RT_KEYS[@]}" | jq -R . | jq -sc .)" \
+  "${T}/r-spark/run-summary.json" >/dev/null ||
   fail "Spark-only run-summary.json: $(cat "${T}/r-spark/run-summary.json")"
 [[ ! -e "${CLAIMS}/course/snapshot-test/attempt-1.json" && ! -e "${T}/r-spark/attempt-claim.json" ]] || fail "a Spark-only run claimed the Hadoop attempt"
+ok "P15-WO-24: the Spark-only execution head-checks the three staged Spark-runtime objects before start-execution, passes the expected sha256 values as sparkRuntimeSha256 and records them (spark-runtime/1)"
 ok "P15-WO-16: a Spark-only execution with the Hadoop stage's attempt starts although out/attempt-1/ is not empty (that root is not listed), head-checks the jar, both configuration documents and the Hadoop run's _SUCCESS and _run-manifest.json before start-execution, claims no attempt, and records the Spark inputs (spark-step-inputs/1) in run-summary.json"
 for k in "$APPCONF_KEY" "$SPCONF_KEY" "${RUN_DIR}_SUCCESS" "${RUN_DIR}_run-manifest.json"; do
   fake_success
@@ -566,9 +578,12 @@ spark_sa 1
 run_ok "Spark-only execute with checksummed inputs" "${T}/wf-sums-s.out" env "${WF_ENV[@]}" bash "$SCRIPT" "${WF[@]}" --no-hadoop --run-spark "${SA[@]}" \
   --execute --approval-record "$REC" --report-dir "${T}/r-sums-s"
 jq -e --arg c "$EMPTY_B64" '.inputs.checksumsSha256 == {"bounded-run/course/inputs/jars/scholarchain-spark-assembly.jar": $c,
-  "bounded-run/course/inputs/config/application.conf": $c, "bounded-run/course/inputs/config/spark-analytics.conf": $c}' \
+  "bounded-run/course/inputs/config/application.conf": $c, "bounded-run/course/inputs/config/spark-analytics.conf": $c,
+  "bounded-run/course/inputs/spark-runtime/spark-3.5.9-bin-hadoop3-scala2.13.tgz": $c,
+  "bounded-run/course/inputs/spark-runtime/hadoop-aws-3.3.4.jar": $c,
+  "bounded-run/course/inputs/spark-runtime/aws-java-sdk-bundle-1.12.262.jar": $c}' \
   "${T}/r-sums-s/run-summary.json" >/dev/null || fail "Spark inputs.checksumsSha256: $(jq -c .inputs.checksumsSha256 "${T}/r-sums-s/run-summary.json")"
-ok "P15-WO-16a: every staged input is read with head-object --checksum-mode ENABLED before start-execution and recorded in run-summary.json inputs.checksumsSha256 (S3 key -> base64): 9 Hadoop inputs (each ORCID object), 3 Spark inputs (jar and both configuration documents; the Hadoop run's _SUCCESS and manifest are not staged inputs)"
+ok "P15-WO-16a: every staged input is read with head-object --checksum-mode ENABLED before start-execution and recorded in run-summary.json inputs.checksumsSha256 (S3 key -> base64): 9 Hadoop inputs (each ORCID object), 6 Spark inputs (jar, both configuration documents and the three Spark-runtime files; the Hadoop run's _SUCCESS and manifest are not staged inputs)"
 # Refused before start-execution: no checksum, a composite (multipart) checksum, a malformed one.
 sum_refuse() { # sum_refuse <label> <key> <ChecksumSHA256 or "none"> <message> [extra args]
   local label="$1" k="$2" c="$3" msg="$4"
@@ -594,12 +609,65 @@ sum_refuse "DTD with a malformed checksum" bounded-run/course/inputs/dtd/dblp-20
 spark_sa 1
 sum_refuse "Spark configuration without a checksum" bounded-run/course/inputs/config/spark-analytics.conf none \
   "s3://example-artifact-bucket/bounded-run/course/inputs/config/spark-analytics.conf has no SHA-256 checksum in S3" --no-hadoop --run-spark "${SA[@]}"
+sum_refuse "Spark runtime tarball without a checksum" "${RT_KEYS[0]}" none \
+  "s3://example-artifact-bucket/${RT_KEYS[0]} has no SHA-256 checksum in S3" --no-hadoop --run-spark "${SA[@]}"
+sum_refuse "hadoop-aws jar with a composite checksum" "${RT_KEYS[1]}" "${EMPTY_B64}-2" "has a composite (multipart) SHA-256 checksum" --no-hadoop --run-spark "${SA[@]}"
 ok "P15-WO-16a: a staged input without a whole-object SHA-256 checksum (none, composite, malformed; Hadoop and Spark inputs, each ORCID object, the DBLP object without --dblp-sha256) is refused before start-execution"
+
+# ---------------------------------------------------------------- P15-WO-24: Spark-runtime sha256 values
+# The S3 SHA-256 of each staged runtime file must equal the human's expected value (SC_*_SHA256),
+# before start-execution; the same values go to the state machine, whose wrapper checks the copies.
+OTHER_HEX="ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+rt_case() { # rt_case <label> <message> <env assignment>...: a Spark-only execute that is refused
+  local label="$1" msg="$2"
+  shift 2
+  fake_success
+  echo 5 >"${FAKE_DIR}/existing-count"
+  reset_fake_logs
+  spark_sa 1
+  run_refused "$label" "$msg" env "${WF_ENV[@]}" "$@" bash "$SCRIPT" "${WF[@]}" --no-hadoop --run-spark "${SA[@]}" \
+    --execute --approval-record "$REC" --report-dir "${T}/r-rt-$RANDOM"
+  [[ "$(starts)" == 0 ]] || fail "${label}: an execution was started: $(aws_calls)"
+}
+rt_case "tarball sha256 differs" "s3://example-artifact-bucket/${RT_KEYS[0]} has sha256 ${EMPTY_HEX}, not the expected SC_SPARK_TGZ_SHA256 ${OTHER_HEX} (nothing started)" \
+  SC_SPARK_TGZ_SHA256="$OTHER_HEX"
+rt_case "hadoop-aws sha256 differs" "not the expected SC_HADOOP_AWS_SHA256 ${OTHER_HEX}" SC_HADOOP_AWS_SHA256="$OTHER_HEX"
+rt_case "SDK bundle sha256 differs" "not the expected SC_AWS_SDK_BUNDLE_SHA256 ${OTHER_HEX}" SC_AWS_SDK_BUNDLE_SHA256="$OTHER_HEX"
+rt_case "SDK bundle sha256 unset" "unset environment variables: SC_AWS_SDK_BUNDLE_SHA256" SC_AWS_SDK_BUNDLE_SHA256=
+spark_sa 1
+reset_fake_logs
+run_refused "uppercase sha256" "SC_HADOOP_AWS_SHA256 must be 64 lowercase hex characters" \
+  env "${WF_ENV[@]}" SC_HADOOP_AWS_SHA256="$(tr a-f A-F <<<"$EMPTY_HEX")" bash "$SCRIPT" "${WF[@]}" --no-hadoop --run-spark "${SA[@]}"
+no_aws_calls "malformed Spark-runtime sha256 (dry run)"
+out="${T}/wf-rt-unset.out"
+run_ok "Spark dry run without the runtime sha256 values" "$out" env "${WF_ENV[@]}" SC_SPARK_TGZ_SHA256= SC_HADOOP_AWS_SHA256= SC_AWS_SDK_BUNDLE_SHA256= \
+  bash "$SCRIPT" "${WF[@]}" --no-hadoop --run-spark "${SA[@]}"
+has "$out" "unset now        : SC_SPARK_TGZ_SHA256 SC_HADOOP_AWS_SHA256 SC_AWS_SDK_BUNDLE_SHA256"
+has "$out" "spark runtime    : spark-runtime/1"
+no_aws_calls "Spark dry run without the runtime sha256 values"
+fake_success
+reset_fake_logs
+run_ok "Hadoop-only execute without the runtime sha256 values" "${T}/wf-rt-h.out" env "${WF_ENV[@]}" SC_SPARK_TGZ_SHA256= SC_HADOOP_AWS_SHA256= SC_AWS_SDK_BUNDLE_SHA256= \
+  bash "$SCRIPT" "${WF[@]}" --execute --approval-record "$REC" --dblp-sha256 "$DBLP_HEX" --report-dir "${T}/r-rt-h"
+jq -e 'has("sparkRuntimeSha256") | not' "${FAKE_DIR}/start-input.json" >/dev/null || fail "a Hadoop-only input carries sparkRuntimeSha256"
+if aws_calls | grep -F "spark-runtime/" | grep -q .; then fail "a Hadoop-only run read the Spark runtime: $(aws_calls)"; fi
+fake_success # clears the attempt claim of that Hadoop run for the cases below
+ok "P15-WO-24: a Spark-runtime object whose S3 SHA-256 differs from SC_SPARK_TGZ_SHA256, SC_HADOOP_AWS_SHA256 or SC_AWS_SDK_BUNDLE_SHA256, or an unset value, refuses --execute before start-execution; a malformed value is refused before any AWS call; a dry run lists unset values; a Hadoop-only run neither needs nor reads them"
+# Ties: the script's runtime file names are the Terraform wrapper's (modules/workflow spark_runtime).
+for f in spark-3.5.9-bin-hadoop3-scala2.13.tgz hadoop-aws-3.3.4.jar aws-java-sdk-bundle-1.12.262.jar; do
+  grep -qF "= \"${f}\"" "$TF_WORKFLOW" || fail "modules/workflow spark_runtime does not name ${f}"
+  grep -qF "inputs/spark-runtime/${f}" "${REAL_ROOT}/scripts/README.md" || fail "scripts/README.md does not document the key spark-runtime/${f}"
+done
+grep -qxF 'readonly SPARK_RUNTIME_FILES=(spark-3.5.9-bin-hadoop3-scala2.13.tgz hadoop-aws-3.3.4.jar aws-java-sdk-bundle-1.12.262.jar)' "$SCRIPT" ||
+  fail "SPARK_RUNTIME_FILES changed"
+grep -qF 'prefix     = "s3://${var.artifact_bucket_name}/bounded-run/${var.environment}/inputs/spark-runtime/"' "$TF_WORKFLOW" ||
+  fail "modules/workflow spark_runtime.prefix is not bounded-run/<env>/inputs/spark-runtime/"
+ok "P15-WO-24 ties: SPARK_RUNTIME_FILES = modules/workflow spark_runtime file names, under bounded-run/<env>/inputs/spark-runtime/, each documented in scripts/README.md"
 
 # ---------------------------------------------------------------- input contract vs the Validate state
 awk '/^  validate = <<-EOT$/ { on = 1; next } on && /^  EOT$/ { exit } on { print }' "$TF_WORKFLOW" >"${T}/validate.jsonata"
 [[ -s "${T}/validate.jsonata" ]] || fail "Validate block not found in ${TF_WORKFLOW}"
-grep -o '\$in\.[A-Za-z]*' "${T}/validate.jsonata" | sed 's/^\$in\.//' | sort -u >"${T}/validate-fields"
+grep -o '\$in\.[A-Za-z0-9]*' "${T}/validate.jsonata" | sed 's/^\$in\.//' | sort -u >"${T}/validate-fields"
 out="${T}/wf-dry-h.out"
 run_ok "hadoop dry run" "$out" env "${WF_ENV[@]}" bash "$SCRIPT" "${WF[@]}"
 sed -n '/^execution input  :$/,/^Planned actions/p' "$out" | sed '1d;$d' >"${T}/in-hadoop.json"

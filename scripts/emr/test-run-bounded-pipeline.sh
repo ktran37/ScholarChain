@@ -343,8 +343,10 @@ LOCALRUN="$ROOT/modules/spark/src/main/scala/org/scholarchain/spark/LocalRun.sca
 scala_flags="$(awk '/val BaseFlags: Set\[String\] =/ { on = 1 } on { print } on && /^    \)$/ { exit }' "$LOCALRUN" | grep -o '"--[a-z-]*"' | tr -d '"' | sort)"
 script_flags="$(sed -n 's/^readonly SPARK_FLAGS=(\(.*\))$/\1/p' "$SCRIPT" | tr ' ' '\n' | sort)"
 [[ -n "$scala_flags" && "$scala_flags" == "$script_flags" ]] || fail "SPARK_FLAGS '${script_flags}' differ from AnalyticsRunner.BaseFlags '${scala_flags}'"
-grep -qF '"spark-submit", "--deploy-mode", "client", "--class", "org.scholarchain.spark.SparkAnalyticsMain",' "$ROOT/infra/terraform/modules/workflow/main.tf" ||
+grep -qxF '  spark_main_class = "org.scholarchain.spark.SparkAnalyticsMain"' "$ROOT/infra/terraform/modules/workflow/main.tf" ||
   fail "the state machine's Spark class is not SparkAnalyticsMain"
+grep -qF '"bash", "-c", local.spark_step_script, "scholarchain-spark-analytics", local.spark_runtime.prefix, local.spark_main_class,' "$ROOT/infra/terraform/modules/workflow/main.tf" ||
+  fail "the state machine's Spark wrapper does not take spark_main_class as its class (P15-WO-24)"
 grep -qxF 'readonly SPARK_MAIN_CLASS="org.scholarchain.spark.SparkAnalyticsMain"' "$SCRIPT" || fail "SPARK_MAIN_CLASS changed"
 grep -qF 'case "sequencefile" => Right(SequenceFile)' "$ROOT/modules/spark/src/main/scala/org/scholarchain/spark/Inputs.scala" ||
   fail "PartFormat no longer parses sequencefile"

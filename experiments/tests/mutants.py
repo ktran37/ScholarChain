@@ -159,6 +159,22 @@ MUTANTS = [
      "    base.update({\"vectorsWithheldByCap\": withheld if isinstance(withheld, (int, float)) and not isinstance(withheld, bool)",
      "    base.update({\"vectorsWithheldByCap\": withheld if True",
      ["test_retry.LedgerFixesTest.test_a_null_withheld_counter_is_not_recorded"]),
+    # P15-WO-25: the staged Spark-runtime objects (bounded-run/<env>/inputs/spark-runtime/, P15-WO-24)
+    ("M62", "experiments/pipeline/stage_run.py", "        if not spark_runtime_subset(cur):", "        if False:",
+     ["test_retry_a_r3.AAttempt3ChainTest.test_a_spark_run_without_runtime_checksums_is_failed"]),
+    ("M63", "experiments/pipeline/stage_run.py", "                self.require_spark_runtime(self.last_summary)",
+     "                pass", ["test_retry_a_r3.AAttempt3ChainTest.test_a_spark_run_without_runtime_checksums_is_failed"]),
+    ("M64", "experiments/pipeline/stage_run.py",
+     "if isinstance(k, str) and k.startswith(SPARK_RUNTIME_PREFIX)}", "if isinstance(k, str)}",
+     ["test_retry_a_r3.SparkRuntimeScriptCheckTest.test_subset_matches_by_prefix_only",
+      "test_retry_a_r3.AAttempt3ChainTest.test_the_attempt3_chain_is_one_experiment_and_compares_the_runtime"]),
+    ("M65", "experiments/pipeline/stage_run.py", "            return SPARK_RUNTIME_SCRIPT_MARK in f.read()",
+     "            return True", ["test_retry_a_r3.SparkRuntimeScriptCheckTest"]),
+    ("M66", "experiments/pipeline/stage_run.py",
+     "        self.stage_checksums = cs if isinstance(cs, dict) and cs else NOT_RECORDED",
+     "        self.stage_checksums = NOT_RECORDED",
+     ["test_retry_a_r3.AAttempt3ChainTest.test_the_attempt3_chain_is_one_experiment_and_compares_the_runtime",
+      "test_retry_a_r3.AAttempt3ChainTest.test_a_spark_run_without_runtime_checksums_is_failed"]),
 ]
 
 

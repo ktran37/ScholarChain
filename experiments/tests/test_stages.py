@@ -57,7 +57,9 @@ class StageBase(unittest.TestCase):
         # staged inputs and their S3 SHA-256 checksums (P15-WO-16a run-summary inputs.checksumsSha256)
         self.hadoop_inputs = {"bounded-run/course/inputs/jars/scholarchain-hadoop-assembly.jar": "H" * 43 + "=",
                               "bounded-run/course/inputs/dblp/dblp-2026-11-01-head-496732.xml": "D" * 43 + "="}
-        self.spark_inputs = {"bounded-run/course/inputs/jars/scholarchain-spark-assembly.jar": "S" * 43 + "="}
+        # P15-WO-25: the Spark run also records the staged Spark-runtime objects (P15-WO-24 prefix)
+        self.spark_inputs = {"bounded-run/course/inputs/jars/scholarchain-spark-assembly.jar": "S" * 43 + "=",
+                             "bounded-run/course/inputs/spark-runtime/spark-3.5.9-bin-hadoop3-scala2.13.tgz": "R" * 43 + "="}
         sb.env["SC_FAKE_CHECKSUMS_HADOOP"] = json.dumps(self.hadoop_inputs)
         sb.env["SC_FAKE_CHECKSUMS_SPARK"] = json.dumps(self.spark_inputs)
         for k, v in list(self.hadoop_inputs.items()) + list(self.spark_inputs.items()):

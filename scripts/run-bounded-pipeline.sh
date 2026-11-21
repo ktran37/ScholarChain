@@ -146,7 +146,8 @@
 #             Spark step input contract (P15-WO-16, rule spark-step-inputs/1; checked before any
 #             AWS call, dry runs too). The state machine runs spark-submit --class
 #             org.scholarchain.spark.SparkAnalyticsMain <jar> <spark args> (modules/workflow
-#             spark_args_prefix; a test ties the class). The --spark-arg values are that entry
+#             spark_args_prefix and spark_main_class; a test ties the class; since P15-WO-24 the
+#             staged Apache Spark's spark-submit, header "Spark runtime"). The --spark-arg values are that entry
 #             point's argv and must be exactly the seven flags of AnalyticsRunner.BaseFlags
 #             (modules/spark LocalRun.scala; a test ties the list), each once, each with a value:
 #               --hadoop-run-dir     s3://<SC_ARTIFACT_BUCKET>/bounded-run/course/out/attempt-<n>/<snapshot>/<hadoop run ID>
@@ -163,6 +164,20 @@
 #             the ER run directory (curated bucket) and the output root (graph bucket); the caller
 #             has no read permission there. A Spark-only run (--no-hadoop) does not check or claim
 #             the Hadoop output root out/attempt-<n>/ (the Hadoop step of the same attempt wrote it).
+#             Spark runtime (P15-WO-24, rule spark-runtime/1): EMR 7.12.0's own Spark is 3.5.6 on
+#             Scala 2.12, so the state machine's Spark step runs the staged Apache Spark 3.5.9 for
+#             Scala 2.13 on YARN, with s3a for s3:// (modules/workflow spark_step_script). The three
+#             runtime files are fixed keys under <prefix>/<env>/inputs/spark-runtime/
+#             (SPARK_RUNTIME_FILES, tied to Terraform by a test), staged by the human after checking
+#             Apache's sha512 and Maven Central's sha1 (scripts/README.md, Staging before
+#             Experiment A, step 3a). With --run-spark the human's expected sha256 of each file
+#             comes from SC_SPARK_TGZ_SHA256, SC_HADOOP_AWS_SHA256 and SC_AWS_SDK_BUNDLE_SHA256
+#             (64 lowercase hex; a malformed value is refused before any AWS call, an unset one
+#             is listed by a dry run and refused by --execute). With --execute each object's S3
+#             SHA-256 (head-object --checksum-mode ENABLED) must equal its value before
+#             start-execution; the values go to the state machine as sparkRuntimeSha256, and the
+#             step's wrapper checks each copied file with sha256sum before extracting or running
+#             anything. run-summary.json records them as inputs.sparkRuntime.
 #             Workflow environment variable NAMES (terraform output values):
 #               SC_PIPELINE_STATE_MACHINE_ARN   pipeline_state_machine_arn
 #               SC_ARTIFACT_BUCKET              bucket_names.artifact
@@ -259,6 +274,14 @@ readonly SPARK_APP_CONFIG_KEY="config/application.conf"
 readonly SPARK_ANALYTICS_CONFIG_KEY="config/spark-analytics.conf"
 readonly SPARK_RUN_DIR_RE='^run-[A-Za-z0-9._-]+$'
 readonly BUCKET_NAME_RE='^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$'
+# Spark runtime (P15-WO-24; header "Spark runtime"). Keys under <prefix>/<env>/inputs/spark-runtime/;
+# the names equal modules/workflow spark_runtime (a test ties them); SPARK_RUNTIME_SHA_VARS name the
+# environment variables with the human's expected sha256 of each file, in the same order (the order
+# of the execution input sparkRuntimeSha256 and of the wrapper's $3 $4 $5).
+readonly SPARK_RUNTIME_RULE="spark-runtime/1"
+readonly SPARK_RUNTIME_DIR="spark-runtime"
+readonly SPARK_RUNTIME_FILES=(spark-3.5.9-bin-hadoop3-scala2.13.tgz hadoop-aws-3.3.4.jar aws-java-sdk-bundle-1.12.262.jar)
+readonly SPARK_RUNTIME_SHA_VARS=(SC_SPARK_TGZ_SHA256 SC_HADOOP_AWS_SHA256 SC_AWS_SDK_BUNDLE_SHA256)
 
 die() {
   echo "ERROR: $*" >&2
@@ -739,6 +762,45 @@ spark_inputs_json() {
       notChecked:"resolutionRunDir (curated bucket) and outputRoot (graph bucket): the caller has no read permission there; SparkAnalyticsMain refuses a missing input or an existing run directory"}'
 }
 
+# spark_runtime_keys: the three staged runtime keys, one per line (SPARK_RUNTIME_FILES order).
+spark_runtime_keys() {
+  local f
+  for f in "${SPARK_RUNTIME_FILES[@]}"; do echo "${PREFIX}/${ENVIRONMENT}/inputs/${SPARK_RUNTIME_DIR}/${f}"; done
+}
+# spark_runtime_sha_json: the expected values as a JSON array ("" for an unset one; dry runs only).
+spark_runtime_sha_json() {
+  local v
+  for v in "${SPARK_RUNTIME_SHA_VARS[@]}"; do printf '%s\0' "${!v:-}"; done | jq -Rs 'split("\u0000") | .[:-1]'
+}
+# check_spark_runtime_sums (--execute, after input_checksum read every staged key): each runtime
+# object's S3 SHA-256 must equal the human's expected value; nothing has started yet.
+check_spark_runtime_sums() {
+  local i key v b64 hex
+  for i in "${!SPARK_RUNTIME_FILES[@]}"; do
+    key="${PREFIX}/${ENVIRONMENT}/inputs/${SPARK_RUNTIME_DIR}/${SPARK_RUNTIME_FILES[i]}"
+    v="${SPARK_RUNTIME_SHA_VARS[i]}"
+    b64="$(jq -r --arg k "$key" '.[$k] // empty' <<<"$CHECKSUMS_JSON")"
+    hex="$(b64_to_hex "$b64")"
+    [[ "$hex" == "${!v}" ]] ||
+      die "s3://${BUCKET}/${key} has sha256 ${hex:-<none>}, not the expected ${v} ${!v} (nothing started)"
+    echo "spark runtime: s3://${BUCKET}/${key} sha256=${hex} = ${v}"
+  done
+}
+# spark_runtime_json: the run-summary record of the Spark runtime (provenance).
+spark_runtime_json() {
+  local i key v files='[]'
+  for i in "${!SPARK_RUNTIME_FILES[@]}"; do
+    key="${PREFIX}/${ENVIRONMENT}/inputs/${SPARK_RUNTIME_DIR}/${SPARK_RUNTIME_FILES[i]}"
+    v="${SPARK_RUNTIME_SHA_VARS[i]}"
+    files="$(jq -c --arg k "$key" --arg v "$v" --arg e "${!v}" --arg s "$(b64_to_hex "$(jq -r --arg k "$key" '.[$k] // empty' <<<"$CHECKSUMS_JSON")")" \
+      '. + [{key:$k, expectedFrom:$v, expectedSha256:$e, s3Sha256:$s, sha256Verified:($e == $s)}]' <<<"$files")"
+  done
+  jq -n --arg rule "$SPARK_RUNTIME_RULE" --argjson files "$files" \
+    '{rule:$rule, files:$files, runtime:"Apache Spark 3.5.9 for Scala 2.13 (prebuilt, hadoop3) with hadoop-aws 3.3.4 and aws-java-sdk-bundle 1.12.262 (s3a), on EMR YARN",
+      deviation:"Apache Spark 3.5.9/2.13 instead of EMR 7.12.0 Spark 3.5.6/2.12 (P15-WO-24)",
+      onClusterCheck:"the step wrapper checks each copied file with sha256sum against sparkRuntimeSha256 before tar and spark-submit; its stdout has one sha256 line per file and spark-submit --version"}'
+}
+
 # ---------------------------------------------------------------- workflow engine (Phase 12)
 # Starts one execution of the Terraform-defined state machine; the cluster lifecycle and every
 # server-side bound live in the state machine (infra/terraform/modules/workflow). Read-only polling.
@@ -757,9 +819,10 @@ build_workflow_input() { # prints the execution input JSON (the state machine in
     --argjson runSpark "$([[ $RUN_SPARK == 1 ]] && echo true || echo false)" \
     --arg hjar "${base}/${JAR_KEY}" --arg boot "${base}/bootstrap/fetch-dtd.sh" --arg dtd "${base}/dtd/${DTD_FILE}" \
     --arg sjar "${base}/${SPARK_JAR_KEY}" --argjson hargs "$hadoop_json" --argjson sargs "$spark_json" \
+    --argjson rtsha "$( ((RUN_SPARK == 1)) && spark_runtime_sha_json || echo '[]')" \
     '{snapshot:$snap, attempt:$attempt, capacityMode:$capacity, runHadoop:$runHadoop, runSpark:$runSpark}
      + (if $runHadoop then {hadoopJarKey:$hjar, bootstrapKey:$boot, dtdKey:$dtd, hadoopArgs:$hargs} else {} end)
-     + (if $runSpark then {sparkJarKey:$sjar, sparkArgs:$sargs} else {} end)'
+     + (if $runSpark then {sparkJarKey:$sjar, sparkArgs:$sargs, sparkRuntimeSha256:$rtsha} else {} end)'
 }
 
 workflow_main() {
@@ -796,12 +859,20 @@ workflow_main() {
     [[ "$seg" != "." ]] || die "a jar key may not contain a '.' segment (the state machine refuses it)"
   done
   ((RUN_SPARK == 0)) || check_spark_step_args # P15-WO-16, spark-step-inputs/1
+  if ((RUN_SPARK == 1)); then # P15-WO-24, spark-runtime/1: a malformed value is refused at once
+    for v in "${SPARK_RUNTIME_SHA_VARS[@]}"; do
+      [[ -z "${!v:-}" || "${!v}" =~ ^[0-9a-f]{64}$ ]] || die "${v} must be 64 lowercase hex characters (the sha256 of the staged file)"
+    done
+  fi
   local wf_missing=() v
   for v in SC_PIPELINE_STATE_MACHINE_ARN SC_ARTIFACT_BUCKET SC_CURATED_BUCKET SC_EMR_INSTANCE_TYPE SC_EMR_MAX_NODES SC_EMR_FIXED_NODES \
     SC_EMR_HADOOP_CLIENT_HEAP_MB SC_PIPELINE_MAX_SECONDS; do
     [[ -n "${!v:-}" ]] || wf_missing+=("$v")
   done
   [[ -n "$REGION" ]] || wf_missing+=("SC_AWS_REGION")
+  if ((RUN_SPARK == 1)); then
+    for v in "${SPARK_RUNTIME_SHA_VARS[@]}"; do [[ -n "${!v:-}" ]] || wf_missing+=("$v"); done
+  fi
   if ((${#wf_missing[@]} == 0)); then
     [[ "$SC_EMR_INSTANCE_TYPE" == "$INSTANCE_TYPE" ]] ||
       die "--instance-type ${INSTANCE_TYPE} differs from the state machine's ${SC_EMR_INSTANCE_TYPE} (terraform output emr_bounds)"
@@ -848,6 +919,11 @@ workflow_main() {
     echo "  config         : ${SPARK_V_CONFIG}"
     echo "  spark config   : ${SPARK_V_SPARK_CONFIG}"
     echo "  output root    : ${SPARK_V_OUTPUT_ROOT} (attempt ${SPARK_V_ATTEMPT})"
+    echo "spark runtime    : ${SPARK_RUNTIME_RULE} Apache Spark 3.5.9 for Scala 2.13 on YARN, s3a (EMR's own Spark 3.5.6 is Scala 2.12)"
+    local i
+    for i in "${!SPARK_RUNTIME_FILES[@]}"; do
+      echo "  s3://${BUCKET:-<SC_ARTIFACT_BUCKET>}/${PREFIX}/${ENVIRONMENT}/inputs/${SPARK_RUNTIME_DIR}/${SPARK_RUNTIME_FILES[i]} expected sha256 ${SPARK_RUNTIME_SHA_VARS[i]}=$(v="${SPARK_RUNTIME_SHA_VARS[i]}"; echo "${!v:-<unset>}")"
+    done
   fi
   echo "state machine    : ${SC_PIPELINE_STATE_MACHINE_ARN:-<unset: SC_PIPELINE_STATE_MACHINE_ARN>}"
   echo "execution name   : ${exec_name}"
@@ -859,6 +935,7 @@ workflow_main() {
   jq . "$input_file"
   echo "Planned actions (in order):"
   echo "  1. check the approval record (also 'engine: workflow'); read-only head-object --checksum-mode ENABLED for each staged input (refused without a whole-object SHA-256 checksum; recorded as inputs.checksumsSha256)"
+  ((RUN_SPARK == 0)) || echo "     Spark runtime: each spark-runtime/ object's S3 SHA-256 must equal ${SPARK_RUNTIME_SHA_VARS[*]} (refused otherwise; recorded as inputs.sparkRuntime)"
   if ((RUN_HADOOP == 1)); then
     echo "  2. refuse if ${OUTPUT_ROOT}/ already has any object (no delete, no overwrite)"
   else
@@ -913,6 +990,7 @@ workflow_main() {
   if ((RUN_SPARK == 1)); then
     # P15-WO-16: the Spark step's inputs that the caller can read (artifact bucket), before any write.
     staged+=("${base_inputs}/${SPARK_APP_CONFIG_KEY}" "${base_inputs}/${SPARK_ANALYTICS_CONFIG_KEY}")
+    while IFS= read -r key; do staged+=("$key"); done < <(spark_runtime_keys) # P15-WO-24
     for key in "${SPARK_V_HADOOP_KEY}/_SUCCESS" "${SPARK_V_HADOOP_KEY}/_run-manifest.json"; do
       aws s3api head-object --region "$REGION" --bucket "$BUCKET" --key "$key" >/dev/null 2>&1 ||
         die "missing Spark input in S3: s3://${BUCKET}/${key} (nothing started)"
@@ -920,6 +998,7 @@ workflow_main() {
   fi
   CHECKSUMS_JSON='{}'
   for key in "${staged[@]}"; do input_checksum "$key"; done
+  ((RUN_SPARK == 0)) || check_spark_runtime_sums # P15-WO-24, spark-runtime/1
   if ((RUN_HADOOP == 1)); then
     # The Hadoop output root of this attempt must be empty. Not for a Spark-only run (P15-WO-16):
     # the Hadoop step of the same attempt wrote it, and the Spark step writes only under
@@ -984,6 +1063,7 @@ workflow_main() {
     --arg heapEvidence "declared: SC_EMR_HADOOP_CLIENT_HEAP_MB as given by the caller (terraform output emr_bounds.hadoop_client_heap_mb), not read from the deployed state machine; authoritative: the -XX:MaxHeapSize=<bytes> line at the top of the Hadoop step's stdout (outputs.stepLogs)" \
     --argjson dblp "$( ((RUN_HADOOP == 1)) && dblp_json || echo null)" \
     --argjson sparkInputs "$( ((RUN_SPARK == 1)) && spark_inputs_json || echo null)" \
+    --argjson sparkRuntime "$( ((RUN_SPARK == 1)) && spark_runtime_json || echo null)" \
     --argjson checksums "$CHECKSUMS_JSON" \
     --argjson export "$( ((RUN_HADOOP == 1)) && export_json "$run_id" || echo null)" \
     '($out[0].output // "{}" | (try fromjson catch {}) | .clusterId // null) as $cluster |
@@ -995,7 +1075,7 @@ workflow_main() {
         sparkJarKey:(if $spark then $sparkJar else null end), executionInput:"execution-input.json",
         capacityMode:$capacity, hadoopClientHeapMbDeclared:(if $hadoop then $heap else null end),
         hadoopClientHeapEvidence:(if $hadoop then $heapEvidence else null end)},
-      inputs:{dblp:$dblp, spark:$sparkInputs, checksumsSha256:$checksums,
+      inputs:{dblp:$dblp, spark:$sparkInputs, sparkRuntime:$sparkRuntime, checksumsSha256:$checksums,
         checksumsNote:"S3 key -> ChecksumSHA256 (base64 of the whole-object sha256) of every staged input, read with head-object --checksum-mode ENABLED before start-execution (P15-WO-16a)"},
       runIds:{executionArn:$exec, hadoopRunId:(if $runId == "" then null else $runId end), emrClusterId:$cluster},
       outputs:{outputRoot:$outRoot, hadoopRunUri:(if $runUri == "" then null else $runUri end),

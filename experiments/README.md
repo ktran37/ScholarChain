@@ -50,7 +50,8 @@ The human's decisions of 2026-11-20 ("Apply all recommendations") are applied he
 - Staged inputs must not change between stages (finding 2b):
   - each EMR stage records `run-summary.json` `inputs.checksumsSha256` (P15-WO-16a);
   - every later stage first re-reads each recorded key's S3 SHA-256 (read-only `head-object --checksum-mode ENABLED`) and refuses on any difference;
-  - a live EMR stage refuses while the approved script does not record the field yet.
+  - a live EMR stage refuses while the approved script does not record the field yet;
+  - Spark runtime (P15-WO-25, `experiment-pipeline/3`): the spark stage's `inputs.checksumsSha256` must contain at least one staged Spark-runtime object under `bounded-run/course/inputs/spark-runtime/` (Apache Spark 3.5.9 for Scala 2.13, P15-WO-24; matched by prefix, the key names are the script's). Otherwise the stage is FAILED after the run. `stage-result.json` records them as `sparkRuntimeChecksums` (and each EMR stage's own map as `stageInputChecksums`). They are merged into `inputChecksums`, so the loader stage re-reads them. A live hadoop or spark stage refuses before anything runs while `scripts/run-bounded-pipeline.sh` does not name `spark-runtime/`, because the chain's spark stage would refuse later and no change is allowed between stages. A's attempt-3 restart (`p15-a1..a4-*-r3`) is committed together with P15-WO-24 before A1-r3.
 - Task-definition ARNs are among the Terraform outputs compared between stages (finding 14).
 - The 10,000-vector cap is checked before each run (finding 4; `lib/sc_vectors.py`):
   - The check counts vectors already written by the recorded loader, C and F runs. Raw outputs under `target/experiments/` and the committed redacted copies are both counted, each run once.
@@ -93,7 +94,7 @@ Commit rule (finding 13): after every record and every redaction, commit (by pat
 Deploy-engineer runs `scripts/deploy.sh` and `scripts/smoke-test.sh` (guard allowlist). The HUMAN runs every `scripts/run-experiment.sh --execute`, in their own terminal, with their own credentials:
 - write profile: `scholarchain-tf`;
 - reads: `scholarchain-readonly`;
-- SQS sends: `scholarchain-embedding-submitter` (assumes the submitter role with MFA).
+- SQS sends: `scholarchain-embedding-submitter`, which assumes the submitter role from the human's admin profile (`source_profile = scholarchain`, role `AccountFullAccessRole`). The role's trust allows only that admin role and has no MFA condition, because `aws login` sessions never carry `aws:MultiFactorAuthPresent` (human-approved security change, 2026-11-21; Terraform by infra-engineer).
 
 Every experiment record is `docs/agent-runs/phase-15/human-gate-experiment-<id>.md` with these keys:
 - `approval: experiment`

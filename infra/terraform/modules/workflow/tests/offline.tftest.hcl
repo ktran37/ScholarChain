@@ -163,6 +163,128 @@ run "snapshot_rule_and_client_heap" {
   }
 }
 
+# P15-WO-24: the Spark step runs the staged Apache Spark 3.5.9 for Scala 2.13 on YARN (EMR 7.12.0's
+# own Spark is 3.5.6 on Scala 2.12, and the Scala 3 assembly failed there with NoSuchMethodError
+# scala.runtime.ScalaRunTime$.wrapRefArray, A3-r2). Every runtime file is checked against a sha256
+# from the execution input before use; S3 goes through s3a for the existing s3:// arguments.
+run "spark_step_on_staged_apache_spark_2_13" {
+  command = plan
+
+  assert {
+    condition = (
+      slice(jsondecode(local.spark_args_prefix), 0, 5) == ["timeout", "--kill-after=120", "840", "bash", "-c"] &&
+      slice(jsondecode(local.spark_args_prefix), 6, 9) == [
+        "scholarchain-spark-analytics",
+        "s3://artifact/bounded-run/course/inputs/spark-runtime/",
+        "org.scholarchain.spark.SparkAnalyticsMain",
+      ] &&
+      length(jsondecode(local.spark_args_prefix)) == 9
+    )
+    error_message = "The Spark step must run a bash -c wrapper inside the unchanged server-side timeout (840 s, kill after 120 s), with the runtime prefix and SparkAnalyticsMain as its first parameters."
+  }
+  assert {
+    condition = alltrue([for s in [
+      "set -euo pipefail",
+      "aws s3 cp \"$rt\"spark-3.5.9-bin-hadoop3-scala2.13.tgz ",
+      "aws s3 cp \"$rt\"hadoop-aws-3.3.4.jar ",
+      "aws s3 cp \"$rt\"aws-java-sdk-bundle-1.12.262.jar ",
+      "check \"$work\"/spark-3.5.9-bin-hadoop3-scala2.13.tgz \"$3\"",
+      "check \"$work\"/hadoop-aws-3.3.4.jar \"$4\"",
+      "check \"$work\"/aws-java-sdk-bundle-1.12.262.jar \"$5\"",
+      "sha256sum",
+      "export HADOOP_CONF_DIR=/etc/hadoop/conf",
+      "exec \"$SPARK_HOME\"/bin/spark-submit --master yarn --deploy-mode client --class \"$cls\"",
+      "--jars \"$work\"/hadoop-aws-3.3.4.jar,\"$work\"/aws-java-sdk-bundle-1.12.262.jar",
+      "--conf spark.hadoop.fs.s3.impl=org.apache.hadoop.fs.s3a.S3AFileSystem",
+      "--conf spark.hadoop.fs.s3a.aws.credentials.provider=org.apache.hadoop.fs.s3a.auth.IAMInstanceCredentialsProvider",
+      "--conf spark.hadoop.fs.s3a.directory.marker.retention=keep",
+      "--conf spark.dynamicAllocation.enabled=true",
+      "--conf spark.dynamicAllocation.shuffleTracking.enabled=true",
+      "--conf spark.yarn.maxAppAttempts=1",
+      "\"$work\"/app.jar \"$@\"",
+    ] : strcontains(local.spark_step_script, s)])
+    error_message = "The Spark wrapper must fetch the three staged runtime files, check each sha256 before use, and exec the Apache spark-submit on YARN with s3a for s3://, kept directory markers and dynamic allocation with shuffle tracking."
+  }
+  # Every check comes before extraction and before spark-submit; nothing runs on a mismatch.
+  assert {
+    condition = (
+      strcontains(local.spark_step_script, "exit 3") &&
+      length(split("check \"$work\"", split("tar -xzf", local.spark_step_script)[0])) == 4 &&
+      length(split("tar -xzf", split("exec \"$SPARK_HOME\"", local.spark_step_script)[0])) == 2
+    )
+    error_message = "All three sha256 checks must precede tar and spark-submit, and a mismatch must exit."
+  }
+  # The Hadoop step script stays the constant one; the wrapper text is plain data (no "<", ">" or "&",
+  # which jsonencode would escape inside the JSONata expression).
+  assert {
+    condition = (
+      !strcontains(local.spark_step_script, "<") && !strcontains(local.spark_step_script, ">") &&
+      !strcontains(local.spark_step_script, "&") && !strcontains(local.spark_step_script, "$${")
+    )
+    error_message = "The Spark wrapper must contain no <, >, & or $${ (escaped or interpolated inside the JSONata expression)."
+  }
+  assert {
+    condition = (
+      strcontains(local.definition.States.SparkStep.Arguments.Step.HadoopJarStep.Args, "$append(${local.spark_args_prefix}, $append($states.context.Execution.Input.sparkRuntimeSha256, $append(['s3://artifact/' & $states.context.Execution.Input.sparkJarKey], $states.context.Execution.Input.sparkArgs)))") &&
+      local.definition.States.SparkStep.Arguments.Step.ActionOnFailure == "TERMINATE_CLUSTER" &&
+      local.definition.States.SparkStep.Arguments.Step.HadoopJarStep.Jar == "command-runner.jar" &&
+      local.definition.States.SparkStep.TimeoutSeconds == 840 + 120 + 120
+    )
+    error_message = "The Spark step must pass the three sha256 values, the jar URI and the unchanged sparkArgs, keep ActionOnFailure, command-runner.jar and its Task timeout."
+  }
+  assert {
+    condition = (
+      strcontains(local.validate, "$sha := function($h) { $type($h) = 'array' and $count($h) = 3 and $count($h[$type($) = 'string']) = 3 and $count($h[$contains($string($), /^[0-9a-f]{64}$/)]) = 3 }") &&
+      strcontains(local.validate, "$args($in.sparkArgs) and $sha($in.sparkRuntimeSha256)")
+    )
+    error_message = "Validate must require sparkRuntimeSha256: exactly three 64-hex strings, when runSpark."
+  }
+  # The runtime keys are under bounded-run/, which the instance role already reads.
+  assert {
+    condition     = contains(local.emr_ro, "arn:aws:s3:::artifact/bounded-run/*")
+    error_message = "The EMR instance role must read bounded-run/* (the staged Spark runtime)."
+  }
+  assert {
+    condition     = output.emr_bounds.execution_timeout_seconds == 840 + 900 + 60 + 840 + 120 + 240 + 600
+    error_message = "The execution worst case must not change."
+  }
+}
+
+# P15-WO-24a (code-review condition C2, human-approved 2026-11-21): s3:ListBucket without the prefix
+# condition on exactly the four project buckets, so a HEAD of a missing key is 404, not 403. The
+# prefix-conditioned statement (with ListBucketMultipartUploads) stays; nothing else changes.
+run "emr_role_lists_project_buckets_for_head_of_missing_keys" {
+  command = plan
+
+  assert {
+    condition = length([for s in jsondecode(aws_iam_role_policy.emr_ec2.policy).Statement : s if try(s.Sid, "") == "ListProjectBucketsForHeadOfMissingKeys" && s == {
+      Sid      = "ListProjectBucketsForHeadOfMissingKeys"
+      Effect   = "Allow"
+      Action   = "s3:ListBucket"
+      Resource = ["arn:aws:s3:::artifact", "arn:aws:s3:::raw", "arn:aws:s3:::curated", "arn:aws:s3:::graph"]
+    }]) == 1
+    error_message = "The EMR instance role must allow s3:ListBucket, with no condition, on exactly the artifact, raw, curated and graph buckets."
+  }
+  assert {
+    condition = length([for s in jsondecode(aws_iam_role_policy.emr_ec2.policy).Statement : s if try(s.Sid, "") == "ListPipelinePrefixes" && s == {
+      Sid       = "ListPipelinePrefixes"
+      Effect    = "Allow"
+      Action    = ["s3:ListBucket", "s3:ListBucketMultipartUploads"]
+      Resource  = ["arn:aws:s3:::artifact", "arn:aws:s3:::raw", "arn:aws:s3:::curated", "arn:aws:s3:::graph"]
+      Condition = { StringLike = { "s3:prefix" = ["bounded-run/*", "raw/*", "curated/hadoop/*", "curated/entity-resolution/*", "graph/spark/*"] } }
+    }]) == 1
+    error_message = "The prefix-conditioned list statement (ListBucket and ListBucketMultipartUploads) must stay unchanged."
+  }
+  assert {
+    condition = (
+      length(jsondecode(aws_iam_role_policy.emr_ec2.policy).Statement) == 10 &&
+      length([for s in jsondecode(aws_iam_role_policy.emr_ec2.policy).Statement : s if !can(s.Condition) && contains(flatten([s.Action]), "s3:ListBucket")]) == 1 &&
+      !strcontains(aws_iam_role_policy.emr_ec2.policy, "s3:*") && !strcontains(aws_iam_role_policy.emr_ec2.policy, "\"arn:aws:s3:::*\"")
+    )
+    error_message = "Exactly one unconditioned ListBucket statement is added (10 statements in all), with no s3:* action and no all-bucket resource."
+  }
+}
+
 run "client_heap_out_of_range_refused" {
   command = plan
   variables {

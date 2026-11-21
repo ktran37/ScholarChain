@@ -1,0 +1,25 @@
+SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.
+Exception in thread "main" java.lang.NoSuchMethodError: 'scala.collection.immutable.ArraySeq scala.runtime.ScalaRunTime$.wrapRefArray(java.lang.Object[])'
+	at org.scholarchain.spark.AnalyticsRunner$.<clinit>(LocalRun.scala:34)
+	at org.scholarchain.spark.SparkAnalyticsMain$.main(LocalRun.scala:287)
+	at org.scholarchain.spark.SparkAnalyticsMain.main(LocalRun.scala)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at org.apache.spark.deploy.JavaMainApplication.start(SparkApplication.scala:52)
+	at org.apache.spark.deploy.SparkSubmit.org$apache$spark$deploy$SparkSubmit$$runMain(SparkSubmit.scala:1150)
+	at org.apache.spark.deploy.SparkSubmit.doRunMain$1(SparkSubmit.scala:200)
+	at org.apache.spark.deploy.SparkSubmit.submit(SparkSubmit.scala:223)
+	at org.apache.spark.deploy.SparkSubmit.doSubmit(SparkSubmit.scala:92)
+	at org.apache.spark.deploy.SparkSubmit$$anon$2.doSubmit(SparkSubmit.scala:1246)
+	at org.apache.spark.deploy.SparkSubmit$.main(SparkSubmit.scala:1255)
+	at org.apache.spark.deploy.SparkSubmit.main(SparkSubmit.scala)
+26/11/21 16:28:19 INFO ShutdownHookManager: Shutdown hook called
+26/11/21 16:28:19 INFO ShutdownHookManager: Deleting directory /mnt/tmp/spark-3536ec80-db35-4d0e-b609-78d441e30477
+26/11/21 16:28:19 INFO MetricsSystemImpl: Stopping s3a-file-system metrics system...
+26/11/21 16:28:19 INFO MetricsSystemImpl: s3a-file-system metrics system stopped.
+26/11/21 16:28:19 INFO MetricsSystemImpl: s3a-file-system metrics system shutdown complete.
+Command exiting with ret '1'

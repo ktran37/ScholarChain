@@ -1,0 +1,29 @@
+fail-before-terraform: base = git 29e327ab8bca1b05f6429ee4065f20447b7c7a39; now = working tree of <repo>/infra/terraform; split = 1; Terraform v1.16.5
+now: 118 runs pass; not passing: 1
+now	envs/course	tests/image_tag_change.tftest.hcl	rollback_plan_to_revision_b	fail
+(split: a run that needs an earlier run's state, as in image_tag_change, is expected not to pass here and is left out of the comparisons)
+
+== variant base: runs that pass now and do not pass in base (status in base; 'absent' = the run was not reached or not listed)
+  FAILS-BEFORE  modules/embedding-worker  tests/offline.tftest.hcl  iam_split  (fail)
+  FAILS-BEFORE  modules/embedding-worker  tests/offline.tftest.hcl  submitter_human_role_wildcard_refused  (fail)
+  FAILS-BEFORE  modules/embedding-worker  tests/offline.tftest.hcl  submitter_human_role_path_accepted_and_rendered  (fail)
+  FAILS-BEFORE  modules/embedding-worker  tests/offline.tftest.hcl  submitter_human_role_path_without_leading_slash_refused  (fail)
+  FAILS-BEFORE  modules/embedding-worker  tests/offline.tftest.hcl  submitter_human_role_path_wildcard_refused  (fail)
+  FAILS-BEFORE  modules/workflow  tests/offline.tftest.hcl  spark_step_on_staged_apache_spark_2_13  (fail)
+  FAILS-BEFORE  modules/workflow  tests/offline.tftest.hcl  emr_role_lists_project_buckets_for_head_of_missing_keys  (fail)
+  total: 7 run(s) pass now and not in base
+
+== variant only:modules/workflow: runs that pass now and do not pass in only:modules/workflow (status in only:modules/workflow; 'absent' = the run was not reached or not listed)
+  FAILS-BEFORE  modules/workflow  tests/offline.tftest.hcl  spark_step_on_staged_apache_spark_2_13  (fail)
+  FAILS-BEFORE  modules/workflow  tests/offline.tftest.hcl  emr_role_lists_project_buckets_for_head_of_missing_keys  (fail)
+  total: 2 run(s) pass now and not in only:modules/workflow
+
+== variant only:modules/embedding-worker: runs that pass now and do not pass in only:modules/embedding-worker (status in only:modules/embedding-worker; 'absent' = the run was not reached or not listed)
+  FAILS-BEFORE  modules/embedding-worker  tests/offline.tftest.hcl  iam_split  (fail)
+  FAILS-BEFORE  modules/embedding-worker  tests/offline.tftest.hcl  submitter_human_role_wildcard_refused  (fail)
+  FAILS-BEFORE  modules/embedding-worker  tests/offline.tftest.hcl  submitter_human_role_path_accepted_and_rendered  (fail)
+  FAILS-BEFORE  modules/embedding-worker  tests/offline.tftest.hcl  submitter_human_role_path_without_leading_slash_refused  (fail)
+  FAILS-BEFORE  modules/embedding-worker  tests/offline.tftest.hcl  submitter_human_role_path_wildcard_refused  (fail)
+  total: 5 run(s) pass now and not in only:modules/embedding-worker
+
+logs and results.tsv in <repo>/target/p15-wo-24a-fail-before

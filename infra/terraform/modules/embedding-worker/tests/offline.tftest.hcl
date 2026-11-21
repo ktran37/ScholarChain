@@ -308,10 +308,78 @@ run "iam_split" {
     condition     = alltrue([for s in jsondecode(aws_iam_role_policy.worker.policy).Statement : !contains(flatten([s.Action]), "s3:PutObject")])
     error_message = "The worker does not write S3 (the loader is the only embedding-cache writer)."
   }
+  # P15-WO-24 (security change approved by the human, 2026-11-21): `aws login` sessions never carry
+  # aws:MultiFactorAuthPresent, so the trust names the human's admin role exactly, without the
+  # account root and without an MFA condition; the ecs-tasks statement and the session bound stay.
   assert {
-    condition     = jsondecode(aws_iam_role.submitter.assume_role_policy).Statement[1].Condition.Bool["aws:MultiFactorAuthPresent"] == "true"
-    error_message = "A human assumes the submitter role with MFA only."
+    condition = (
+      length(jsondecode(aws_iam_role.submitter.assume_role_policy).Statement) == 2 &&
+      jsondecode(aws_iam_role.submitter.assume_role_policy).Statement[1] == {
+        Sid       = "HumanAdminRole"
+        Effect    = "Allow"
+        Principal = { AWS = "arn:aws:iam::111122223333:role/managed/AccountFullAccessRole" }
+        Action    = "sts:AssumeRole"
+      }
+    )
+    error_message = "The submitter's human trust must name exactly arn:aws:iam::<account>:role/managed/AccountFullAccessRole (P15-WO-24a: the role's IAM path), with no condition."
   }
+  assert {
+    condition = (
+      !strcontains(aws_iam_role.submitter.assume_role_policy, ":root") &&
+      !strcontains(aws_iam_role.submitter.assume_role_policy, "MultiFactorAuthPresent") &&
+      !strcontains(aws_iam_role.submitter.assume_role_policy, "*")
+    )
+    error_message = "The submitter trust must not name the account root, an MFA condition or a wildcard."
+  }
+  assert {
+    condition = (
+      jsondecode(aws_iam_role.submitter.assume_role_policy).Statement[0] == {
+        Effect    = "Allow"
+        Principal = { Service = "ecs-tasks.amazonaws.com" }
+        Action    = "sts:AssumeRole"
+        Condition = { StringEquals = { "aws:SourceAccount" = "111122223333" } }
+      } &&
+      aws_iam_role.submitter.max_session_duration == 3600
+    )
+    error_message = "The ecs-tasks statement and the one-hour session bound of the submitter must not change."
+  }
+}
+
+run "submitter_human_role_wildcard_refused" {
+  command = plan
+  variables {
+    submitter_human_role_name = "*"
+  }
+  expect_failures = [var.submitter_human_role_name]
+}
+
+# P15-WO-24a: a valid IAM path is accepted and rendered into the principal ARN.
+run "submitter_human_role_path_accepted_and_rendered" {
+  command = plan
+  variables {
+    submitter_human_role_path = "/a/b-c/"
+    submitter_human_role_name = "Admin"
+  }
+  assert {
+    condition     = jsondecode(aws_iam_role.submitter.assume_role_policy).Statement[1].Principal.AWS == "arn:aws:iam::111122223333:role/a/b-c/Admin"
+    error_message = "The submitter principal must be arn:<partition>:iam::<account>:role<path><name>."
+  }
+}
+
+run "submitter_human_role_path_without_leading_slash_refused" {
+  command = plan
+  variables {
+    submitter_human_role_path = "managed/"
+  }
+  expect_failures = [var.submitter_human_role_path]
+}
+
+run "submitter_human_role_path_wildcard_refused" {
+  command = plan
+  variables {
+    submitter_human_role_path = "/*/"
+  }
+  expect_failures = [var.submitter_human_role_path]
 }
 
 run "worker_task" {

@@ -327,7 +327,63 @@ real run (Experiment A): the Hadoop step's stderr and `stdout.gz` must show no `
 `403` for the curated bucket, and `export-manifest.json` must exist. If it fails that way, the
 options (each an IAM change for the human's security review, not made here) are: allow
 `s3:ListBucket` on the curated bucket without the prefix condition, or add the parent keys
-(`curated/hadoop`, `curated/hadoop/<S>`, ...) to the GetObject resources.
+(`curated/hadoop`, `curated/hadoop/<S>`, ...) to the GetObject resources. P15-WO-24a made the
+first of these (on all four project buckets; next section).
+
+## Spark runtime on EMR and the submitter trust (P15-WO-24)
+
+**Cause.** EMR 7.12.0 ships Spark 3.5.6 on Scala 2.12.18. The Spark assembly is Scala 3, built
+against Spark 3.5.9's Scala 2.13 artifacts (`project/Versions.scala`), and bundles scala-library
+2.13. EMR's `spark-submit` put Scala 2.12 first, so A3-r2 failed at the first varargs call
+(`NoSuchMethodError: scala.runtime.ScalaRunTime$.wrapRefArray`, P15-WO-23). Scala 3 can only use
+2.13 artifacts, so EMR's own Spark cannot host the jar.
+
+**Change (human decision "Fix Spark today", 2026-11-21).** `modules/workflow` `spark_step_script`:
+the Spark step is a `bash -c` wrapper inside the unchanged `timeout --kill-after=120 840`
+(ActionOnFailure, class, jar and every argument unchanged). It copies the staged Apache Spark 3.5.9
+for Scala 2.13 tarball, `hadoop-aws-3.3.4.jar` and `aws-java-sdk-bundle-1.12.262.jar` from
+`bounded-run/course/inputs/spark-runtime/` (the nodes have no internet route), checks each with
+`sha256sum` against the execution input `sparkRuntimeSha256` (three 64-hex values; the Validate
+state requires them, and `scripts/run-bounded-pipeline.sh` compares them with each object's stored
+SHA-256 before start-execution), then runs that tarball's `spark-submit --master yarn --deploy-mode
+client` with `HADOOP_CONF_DIR=/etc/hadoop/conf`. S3 goes through s3a (`fs.s3.impl` is
+`S3AFileSystem`, so every `s3://` argument and provenance URI stays), with instance-profile
+credentials, the regional endpoint, `fs.s3a.directory.marker.retention=keep` and
+`fs.s3a.bucket.probe=0`. Dynamic allocation runs with shuffle tracking (no external shuffle
+service). Memory: driver and executors 4g, 2 cores per executor (EMR's spark-defaults are not read).
+**Stated deviation:** Apache Spark 3.5.9/2.13 on EMR's YARN and HDFS instead of EMR's Spark
+3.5.6/2.12 (EMRFS, the EMRFS S3-optimized committer and the EMR Spark history server are not used).
+
+**IAM: one EMR instance-role change (P15-WO-24a, code-review condition C2; security change
+approved by the human, 2026-11-21).** `modules/workflow` `aws_iam_role_policy.emr_ec2` gets one new
+statement, `ListProjectBucketsForHeadOfMissingKeys`: `s3:ListBucket` with no condition on exactly
+the artifact, raw, curated and graph buckets. Reason: s3a HEADs keys that may not exist (the
+run-directory existence check, `SaveMode.ErrorIfExists`, directory probes), and without
+`s3:ListBucket` S3 answers a HEAD of a missing key with 403 instead of 404. A HEAD never carries
+`s3:prefix`, so the existing prefix-conditioned statement `ListPipelinePrefixes` (`s3:ListBucket` and
+`s3:ListBucketMultipartUploads` under `bounded-run/*`, `raw/*`, `curated/hadoop/*`,
+`curated/entity-resolution/*`, `graph/spark/*`) cannot cover it; it stays unchanged. Effect: the EMR
+role can list every key name in those four buckets. It can read, write or delete no object beyond
+the existing statements. No other action or resource changes. The runtime keys are under
+`bounded-run/*`, which the role already reads. By reading of the s3a 3.3.4 request pattern, the rest
+fits the existing statements: GET needs `s3:GetObject` (granted on the input and output prefixes),
+PUT and multipart are `s3:PutObject` plus `AbortMultipartUpload`, copy (rename) is GET plus PUT, and
+deletes are bulk `DeleteObjects` of committer temporaries (`*/_temporary/*`, markers included) and
+of the two pre-rename part-name shapes, all inside `emr_delete`. With markers kept, s3a deletes no
+parent marker; with the bucket probe off it makes no HeadBucket. Not verified live.
+
+**Submitter trust (security change approved by the human, 2026-11-21).** `modules/embedding-worker`
+`aws_iam_role.submitter`: the statement that trusted the account root with
+`aws:MultiFactorAuthPresent = true` is replaced by one that names only
+`arn:aws:iam::<account>:role<submitter_human_role_path><submitter_human_role_name>`, by default
+`arn:aws:iam::<account>:role/managed/AccountFullAccessRole` (the human's admin role; its IAM path
+`/managed/` was read by the human with `aws iam get-role`, P15-WO-24a), with no condition. The path
+must match `^/([A-Za-z0-9+=,.@_-]+/)*$` and the name `^[A-Za-z0-9+=,.@_-]{1,64}$` (no wildcard). Reason: `aws login` (AWS Builder ID) sessions never carry
+`aws:MultiFactorAuthPresent`, so assuming the role failed with AccessDenied and Experiments C and F
+could not send jobs. The ecs-tasks statement, the role policy (`sqs:SendMessage` on the job queue
+only) and `max_session_duration = 3600` are unchanged. Effect: only sessions of that one role can
+assume the submitter (the root principal, which delegated to every IAM identity of the account with
+an allowing identity policy, is gone), and MFA is no longer required for them.
 
 ## Phase 15 price inputs (us-east-1)
 

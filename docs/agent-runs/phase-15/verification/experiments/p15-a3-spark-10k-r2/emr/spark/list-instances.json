@@ -1,0 +1,5 @@
+
+aws: [ERROR]: An error occurred (InvalidRequestException) when calling the ListInstances operation: Cluster id 'j-0070375H45HGUO' is not valid.
+
+Additional error details:
+ErrorCode: MalformedClusterId

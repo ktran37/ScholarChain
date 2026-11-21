@@ -1,0 +1,81 @@
+{
+  "collectedAt": "2026-11-21T16:31:09.955Z",
+  "collectorVersion": "experiment-pipeline-collect/2",
+  "spark": "not recorded",
+  "sparkCluster": {
+    "capacity": "not recorded",
+    "clusterId": "j-0070375H45HGUO",
+    "clusterTimeline": "not recorded",
+    "executionArn": "arn:aws:states:us-east-1:<ACCOUNT-ID>:execution:scholarchain-course-bounded-pipeline:course-snapshot-2026-11-20-a2-20261121T162322Z",
+    "executionHistory": {
+      "clusterIdFromHistory": "j-0070375H45HGUO",
+      "createClusterAccepted": true,
+      "createClusterStates": [
+        "CreateClusterFixed"
+      ],
+      "failures": [
+        {
+          "details": {
+            "taskFailedEventDetails": {
+              "cause": "{\"SdkHttpMetadata\":{\"AllHttpHeaders\":{\"x-amzn-RequestId\":[\"b2aa317f-eb7d-42ee-9bcb-7111551058d3\"],\"Content-Length\":[\"1402\"],\"Date\":[\"Sat, 21 Nov 2026 16:28:55 GMT\"],\"Content-Type\":[\"application/x-amz-json-1.1\"]},\"HttpHeaders\":{\"Content-Length\":\"1402\",\"Content-Type\":\"application/x-amz-json-1.1\",\"Date\":\"Sat, 21 Nov 2026 16:28:55 GMT\",\"x-amzn-RequestId\":\"b2aa317f-eb7d-42ee-9bcb-7111551058d3\"},\"HttpStatusCode\":200},\"SdkResponseMetadata\":{\"RequestId\":\"b2aa317f-eb7d-42ee-9bcb-7111551058d3\"},\"Step\":{\"ActionOnFailure\":\"TERMINATE_CLUSTER\",\"Config\":{\"Args\":[\"timeout\",\"--kill-after=120\",\"840\",\"spark-submit\",\"--deploy-mode\",\"client\",\"--class\",\"org.scholarchain.spark.SparkAnalyticsMain\",\"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/jars/scholarchain-spark-assembly.jar\",\"--hadoop-run-dir\",\"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-2/snapshot-2026-11-20/run-f197cbee329d611f8214b59bdc32dba8\",\"--hadoop-format\",\"sequencefile\",\"--resolution-run-dir\",\"s3://scholarchain-course-dd22322b-curated/curated/entity-resolution/snapshot-2026-11-20/run-0265d6c02d2312b11583d8645b1998e7\",\"--config\",\"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/config/application.conf\",\"--spark-config\",\"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/config/spark-analytics.conf\",\"--output-root\",\"s3://scholarchain-course-dd22322b-graph/graph/spark/snapshot-2026-11-20\",\"--attempt\",\"2\"],\"Jar\":\"command-runner.jar\",\"Properties\":{}},\"Id\":\"s-044551717W4C04C3EQSW\",\"Name\":\"scholarchain-spark-analytics\",\"Status\":{\"FailureDetails\":{\"LogFile\":\"s3://scholarchain-course-dd22322b-logs/logs/emr/j-0070375H45HGUOVF0AR/steps/s-044551717W4C04C3EQSW/\",\"Reason\":\"Unknown Error.\"},\"State\":\"FAILED\",\"StateChangeReason\":{},\"Timeline\":{\"CreationDateTime\":1795278479425,\"EndDateTime\":1795278500903,\"StartDateTime\":1795278494615}}},\"StepId\":\"s-044551717W4C04C3EQSW\"}",
+              "error": "States.TaskFailed",
+              "resource": "addStep.sync",
+              "resourceType": "elasticmapreduce"
+            }
+          },
+          "type": "TaskFailed"
+        },
+        {
+          "details": {
+            "executionFailedEventDetails": {
+              "cause": "{\"Error\":\"States.TaskFailed\",\"Cause\":\"{\\\"SdkHttpMetadata\\\":{\\\"AllHttpHeaders\\\":{\\\"x-amzn-RequestId\\\":[\\\"b2aa317f-eb7d-42ee-9bcb-7111551058d3\\\"],\\\"Content-Length\\\":[\\\"1402\\\"],\\\"Date\\\":[\\\"Sat, 21 Nov 2026 16:28:55 GMT\\\"],\\\"Content-Type\\\":[\\\"application/x-amz-json-1.1\\\"]},\\\"HttpHeaders\\\":{\\\"Content-Length\\\":\\\"1402\\\",\\\"Content-Type\\\":\\\"application/x-amz-json-1.1\\\",\\\"Date\\\":\\\"Sat, 21 Nov 2026 16:28:55 GMT\\\",\\\"x-amzn-RequestId\\\":\\\"b2aa317f-eb7d-42ee-9bcb-7111551058d3\\\"},\\\"HttpStatusCode\\\":200},\\\"SdkResponseMetadata\\\":{\\\"RequestId\\\":\\\"b2aa317f-eb7d-42ee-9bcb-7111551058d3\\\"},\\\"Step\\\":{\\\"ActionOnFailure\\\":\\\"TERMINATE_CLUSTER\\\",\\\"Config\\\":{\\\"Args\\\":[\\\"timeout\\\",\\\"--kill-after=120\\\",\\\"840\\\",\\\"spark-submit\\\",\\\"--deploy-mode\\\",\\\"client\\\",\\\"--class\\\",\\\"org.scholarchain.spark.SparkAnalyticsMain\\\",\\\"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/jars/scholarchain-spark-assembly.jar\\\",\\\"--hadoop-run-dir\\\",\\\"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-2/snapshot-2026-11-20/run-f197cbee329d611f8214b59bdc32dba8\\\",\\\"--hadoop-format\\\",\\\"sequencefile\\\",\\\"--resolution-run-dir\\\",\\\"s3://scholarchain-course-dd22322b-curated/curated/entity-resolution/snapshot-2026-11-20/run-0265d6c02d2312b11583d8645b1998e7\\\",\\\"--config\\\",\\\"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/config/application.conf\\\",\\\"--spark-config\\\",\\\"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/config/spark-analytics.conf\\\",\\\"--output-root\\\",\\\"s3://scholarchain-course-dd22322b-graph/graph/spark/snapshot-2026-11-20\\\",\\\"--attempt\\\",\\\"2\\\"],\\\"Jar\\\":\\\"command-runner.jar\\\",\\\"Properties\\\":{}},\\\"Id\\\":\\\"s-044551717W4C04C3EQSW\\\",\\\"Name\\\":\\\"scholarchain-spark-analytics\\\",\\\"Status\\\":{\\\"FailureDetails\\\":{\\\"LogFile\\\":\\\"s3://scholarchain-course-dd22322b-logs/logs/emr/j-0070375H45HGUOVF0AR/steps/s-044551717W4C04C3EQSW/\\\",\\\"Reason\\\":\\\"Unknown Error.\\\"},\\\"State\\\":\\\"FAILED\\\",\\\"StateChangeReason\\\":{},\\\"Timeline\\\":{\\\"CreationDateTime\\\":1795278479425,\\\"EndDateTime\\\":1795278500903,\\\"StartDateTime\\\":1795278494615}}},\\\"StepId\\\":\\\"s-044551717W4C04C3EQSW\\\"}\"}",
+              "error": "PipelineFailed"
+            }
+          },
+          "type": "ExecutionFailed"
+        }
+      ],
+      "statesEntered": [
+        "Init",
+        "Validate",
+        "SelectCapacity",
+        "CreateClusterFixed",
+        "WaitForCluster",
+        "DescribeCluster",
+        "ClusterReady",
+        "WaitForCluster",
+        "DescribeCluster",
+        "ClusterReady",
+        "WaitForCluster",
+        "DescribeCluster",
+        "ClusterReady",
+        "WaitForCluster",
+        "DescribeCluster",
+        "ClusterReady",
+        "WaitForCluster",
+        "DescribeCluster",
+        "ClusterReady",
+        "WaitForCluster",
+        "DescribeCluster",
+        "ClusterReady",
+        "WaitForCluster",
+        "DescribeCluster",
+        "ClusterReady",
+        "WaitForCluster",
+        "DescribeCluster",
+        "ClusterReady",
+        "WaitForCluster",
+        "DescribeCluster",
+        "ClusterReady",
+        "FirstStep",
+        "SparkStep",
+        "TerminateAfterFailure",
+        "TerminateCluster",
+        "Failed"
+      ]
+    },
+    "metrics": "emr/spark/cloudwatch-emr-metrics.json",
+    "steps": []
+  },
+  "stage": "spark"
+}

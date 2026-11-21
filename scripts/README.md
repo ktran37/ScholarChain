@@ -152,7 +152,7 @@ AWS_REGION=us-east-1 scripts/plan.sh --env course --review-only
 - Client heap (P15-WO-06): the Hadoop step runs its client JVM on the primary node with `HADOOP_CLIENT_OPTS=-Xmx3072m -XX:+PrintCommandLineFlags` (workflow: Terraform `emr_hadoop_client_heap_mb`; direct: the same constant, tied by a test). `run-summary.json` records it as `hadoopClientHeapMbDeclared` (workflow: copied from the caller's `SC_EMR_HADOOP_CLIENT_HEAP_MB`, not read from the deployed state machine) with `hadoopClientHeapEvidence`; the authoritative value is the `-XX:MaxHeapSize=<bytes>` line at the top of the Hadoop step's stdout, which the experiment collector reads (P15-WO-06a).
 - Export sort spill (P15-WO-06b item 5): `PipelineDriver.main` builds `new Configuration()` and its parser refuses `-D`, so `scholarchain.jsonl-export.spill-dir` and `scholarchain.jsonl-export.sort-buffer-bytes` could be set on EMR only by a `*-site.xml` (a `core-site` configuration classification), not by `-D` or `HADOOP_CLIENT_OPTS`. Neither engine sets them; the defaults apply (64 MiB sort buffer per stream; sort runs under the client JVM's `java.io.tmpdir`, `/tmp` unless set). Reason: emr-7.x runs on AL2023 (https://docs.aws.amazon.com/linux/al2023/ug/emr.html), whose `/tmp` is a tmpfs of up to 50% of RAM (https://docs.aws.amazon.com/linux/al2023/ug/compare-al2-al2023-tmp.html), about 8 GiB on the 16 GiB m6g.xlarge primary, against an estimated ~105 MB of sort runs at 50k works (P15-WO-01a estimate). The EBS root volume (15 GiB gp3 from EMR 6.15) and the default 2 x 32 GiB data volumes of a `*.xlarge` (https://docs.aws.amazon.com/emr/latest/ManagementGuide/emr-plan-storage.html) are not used; that page does not name the data volumes' mount path, so a spill directory there would be an unverified path whose absence fails the export after the run (a lost attempt). Not verified: that EMR keeps the AL2023 `/tmp` default. Both run summaries record this as `jsonlExport.sortSpill` (declared, not observed: the driver does not print the spill directory). If Experiment A shows a spill failure or memory pressure on the primary, the change is a `core-site` classification in the state machine and the direct `create-cluster` after the mount path is confirmed (a human decision).
 - Inputs (P15-WO-06a): both engines check every driver input read-only before anything starts (jar, bootstrap script, DTD, the DBLP object with its checksum, both OpenAlex files, Crossref, and at least one ORCID object). A composite (multipart) DBLP checksum is refused with a message. P15-WO-16a (review finding 2b), workflow engine with `--execute`: every staged input (jars, bootstrap, DTD, DBLP object, both OpenAlex files, Crossref, each ORCID object under the prefix, the two Spark configuration documents) is read with `head-object --checksum-mode ENABLED`. It must carry a whole-object `ChecksumSHA256`, or the run is refused before start-execution. The values are recorded as `run-summary.json` `inputs.checksumsSha256` (S3 key to base64). The direct engine (Phase 4, not used in Phase 15) is unchanged.
-- Spark step inputs (P15-WO-16, rule `spark-step-inputs/1`; workflow engine, `--run-spark`). The state machine runs `spark-submit --deploy-mode client --class org.scholarchain.spark.SparkAnalyticsMain s3://<artifact>/bounded-run/course/inputs/<--spark-jar-key> <--spark-arg values>` (`infra/terraform/modules/workflow` `spark_args_prefix`). `--spark-jar-key` defaults to `jars/scholarchain-spark-assembly.jar`. Before any AWS call (dry runs too) the `--spark-arg` values must be exactly the seven flags of `AnalyticsRunner.BaseFlags` (`modules/spark/.../LocalRun.scala`), each once with a value, in this layout:
+- Spark step inputs (P15-WO-16, rule `spark-step-inputs/1`; workflow engine, `--run-spark`). The state machine runs `spark-submit --deploy-mode client --class org.scholarchain.spark.SparkAnalyticsMain <the jar from s3://<artifact>/bounded-run/course/inputs/<--spark-jar-key>> <--spark-arg values>` (`infra/terraform/modules/workflow` `spark_args_prefix`; since P15-WO-24 the staged Apache Spark's `spark-submit` on YARN, see the Spark runtime bullet). `--spark-jar-key` defaults to `jars/scholarchain-spark-assembly.jar`. Before any AWS call (dry runs too) the `--spark-arg` values must be exactly the seven flags of `AnalyticsRunner.BaseFlags` (`modules/spark/.../LocalRun.scala`), each once with a value, in this layout:
 
   | Flag | Value | Fixed by |
   |---|---|---|
@@ -165,6 +165,7 @@ AWS_REGION=us-east-1 scripts/plan.sh --env course --review-only
   | `--attempt` | equal to `--attempt` | this script (the Spark run ID depends on it) |
 
   `<snapshot>` is `--snapshot` everywhere. With `--execute` the script also checks read-only, before start-execution, that both configuration documents and the Hadoop run's `_SUCCESS` and `_run-manifest.json` exist. Not checked: the ER run directory and the output root (the caller has no read permission in the curated and graph buckets); `SparkAnalyticsMain` refuses a missing input or an existing run directory itself, after the cluster has started. `run-summary.json` records the checked values as `inputs.spark`. A Spark-only run (`--no-hadoop`) neither checks nor claims the Hadoop output root `out/attempt-<n>/`: the Hadoop stage of the same attempt filled it (before P15-WO-16 that check refused every Spark stage run). `test-run-bounded-pipeline.sh` ties the flag set to `AnalyticsRunner.BaseFlags`, the class to `spark_args_prefix`, and `sequencefile` to the Hadoop output format. `experiments/pipeline/stage_run.py` (the A3 and B3 stage runs) builds exactly this argv.
+- Spark runtime (P15-WO-24, rule `spark-runtime/1`): the state machine's Spark step is a `bash -c` wrapper (`modules/workflow` `spark_step_script`) that copies the staged Apache Spark 3.5.9 for Scala 2.13 tarball, `hadoop-aws-3.3.4.jar` and `aws-java-sdk-bundle-1.12.262.jar` from `bounded-run/course/inputs/spark-runtime/`, checks each with `sha256sum` against the execution input `sparkRuntimeSha256`, extracts the tarball and runs its `spark-submit --master yarn --deploy-mode client --class org.scholarchain.spark.SparkAnalyticsMain` with s3a for `s3://` (instance-profile credentials, directory markers kept), dynamic allocation with shuffle tracking, and the unchanged `--spark-arg` argv, inside the unchanged server-side `timeout`. With `--run-spark` the expected values come from `SC_SPARK_TGZ_SHA256`, `SC_HADOOP_AWS_SHA256` and `SC_AWS_SDK_BUNDLE_SHA256` (64 lowercase hex; malformed: refused before any AWS call; unset: listed by a dry run, refused by `--execute`); with `--execute` each object's stored SHA-256 must equal its value before start-execution. `run-summary.json` records `inputs.sparkRuntime` and the three keys in `inputs.checksumsSha256`. Staging: "Spark runtime (step 3a)" below.
 - Used attempts (P15-WO-06a): the output root expires after 14 days but the export folder never does, so before any AWS call (dry runs too) the script refuses an `--attempt` that an earlier Hadoop run of the same environment and snapshot claimed in this repository's evidence: `attempt-claim.json` (written into the report directory just before start-execution or create-cluster, so a run refused earlier claims nothing) or a `run-summary.json`, under `build/bounded-run-report/` or `docs/agent-runs/` (committed evidence archives). The default report directory is now `<repo>/build/bounded-run-report/<env>-<UTC>/` whatever the working directory. P15-WO-06b (re-review R1): every claim is also written, create-only, to the fixed ledger `<repo>/build/bounded-run-report/claims/<env>/<snapshot>/attempt-<n>.json` whatever `--report-dir` is, and that path is checked first (archived ledger entries under `docs/agent-runs/` are found by the scan); a relative `--report-dir` is refused. So a `--report-dir` outside the scanned trees is no longer a blind spot (review condition C4). Limit: a run started from another clone or machine is not seen (the ledger is this checkout's); the authoritative check (listing `curated/hadoop/<snapshot>/` and reading each `export-manifest.json` `inputRunDirectory`) would need curated read permission for the caller, an IAM change for the human to decide.
 - Environment variables: direct `SC_ARTIFACT_BUCKET`, `SC_CURATED_BUCKET`, `SC_EMR_SERVICE_ROLE`, `SC_EMR_INSTANCE_PROFILE`, `SC_EMR_SUBNET_ID`, `SC_EMR_LOG_URI`, `SC_AWS_REGION` (or `AWS_REGION`), optional `SC_S3_PREFIX`, `SC_EMR_RELEASE`, `SC_EMR_SECURITY_CONFIG`, `SC_HADOOP_JAR_KEY`; workflow `SC_PIPELINE_STATE_MACHINE_ARN`, `SC_ARTIFACT_BUCKET`, `SC_CURATED_BUCKET` (`bucket_names.curated`), `SC_EMR_INSTANCE_TYPE`, `SC_EMR_MAX_NODES` (`emr_bounds.max_nodes`), `SC_EMR_FIXED_NODES` (`emr_bounds.fixed_max_nodes`), `SC_EMR_HADOOP_CLIENT_HEAP_MB` (`emr_bounds.hadoop_client_heap_mb`), `SC_PIPELINE_MAX_SECONDS`, `SC_AWS_REGION`.
 - Human approval: the record keys `approval: bounded-pipeline-run`, `environment`, `max-instances`, `max-minutes`, `instance-type`, `estimated-cost-usd`, `max-cost-usd` (and, for the workflow engine, `engine: workflow` and `capacity: fixed|managed`, equal to `--capacity`).
@@ -292,6 +293,7 @@ Each read-only check below is `[ "$(sum_in <key>)" = "$(b64sum <local file>)" ]`
 | 1 | Jars | `scripts/package.sh` at HEAD (writes `target/package/${SHA}/`) | none (a local build; the tag is the commit) | `(cd target/package/${SHA} && shasum -a 256 -c SHA256SUMS)` |
 | 2 | Hadoop jar | `put_in target/package/${SHA}/jars/scholarchain-hadoop-assembly-0.1.0-SNAPSHOT.jar jars/scholarchain-hadoop-assembly.jar` (key `bounded-run/course/inputs/jars/scholarchain-hadoop-assembly.jar`) | none (the pipeline records cover the run) | `sum_in` of that key equals `b64sum` of the packaged jar, whose hex sha256 is its line in `SHA256SUMS` |
 | 3 | Spark jar | `put_in target/package/${SHA}/jars/scholarchain-spark-assembly-0.1.0-SNAPSHOT.jar jars/scholarchain-spark-assembly.jar` (key `bounded-run/course/inputs/jars/scholarchain-spark-assembly.jar`, the script's `SPARK_JAR_KEY_DEFAULT`) | none (as step 2) | `sum_in jars/scholarchain-spark-assembly.jar` equals `b64sum` of the packaged Spark jar (its `SHA256SUMS` line) |
+| 3a | Spark runtime (P15-WO-24) | Download, verify and stage the three files as in "Spark runtime (step 3a)" below: keys `bounded-run/course/inputs/spark-runtime/spark-3.5.9-bin-hadoop3-scala2.13.tgz`, `bounded-run/course/inputs/spark-runtime/hadoop-aws-3.3.4.jar`, `bounded-run/course/inputs/spark-runtime/aws-java-sdk-bundle-1.12.262.jar` (the script's `SPARK_RUNTIME_FILES`; `run-bounded-pipeline.sh` and the state machine read no other names) | the human's approval of the runtime binaries (2026-11-21, logged in `docs/agent-runs/phase-15/run-status.md`) | for each key `sum_in` equals `b64sum` of the downloaded file; before A3 export `SC_SPARK_TGZ_SHA256`, `SC_HADOOP_AWS_SHA256` and `SC_AWS_SDK_BUNDLE_SHA256` (hex), which `--execute` compares with the stored SHA-256 before start-execution |
 | 4 | DTD | `put_in datasets/schemas/dblp/dblp-2023-06-28.dtd dtd/dblp-2023-06-28.dtd` | none | `sum_in dtd/dblp-2023-06-28.dtd` equals `b64sum datasets/schemas/dblp/dblp-2023-06-28.dtd` (whose MD5 is recorded in `datasets/evidence/dblp/dblp-2023-06-28.dtd.md5`) |
 | 5 | Bootstrap | `put_in scripts/emr/fetch-dtd.sh bootstrap/fetch-dtd.sh` | none | `sum_in bootstrap/fetch-dtd.sh` equals `b64sum scripts/emr/fetch-dtd.sh` |
 | 6 | Enrichment samples | `put_in datasets/samples/openalex/openalex-works-sample.jsonl openalex/openalex-works-sample.jsonl`; the same for `openalex-authors-sample.jsonl` (to `openalex/`) and `datasets/samples/crossref/crossref-works-sample.jsonl` (to `crossref/`); `for f in datasets/samples/orcid/orcid-synthetic-9999-0000-0000-00*.xml; do put_in "$f" "orcid/$(basename "$f")"; done` (three files; the driver reads `orcid/orcid-synthetic-9999-0000-0000-00*.xml`, and the pipeline checks the checksum of every object under that prefix) | none | `aws --profile scholarchain-readonly s3api list-objects-v2 --bucket "$ART" --prefix bounded-run/course/inputs/ --query 'Contents[].[Key,Size]' --output text` lists exactly the staged keys; for each, `sum_in <key>` equals `b64sum <local file>` |
@@ -301,6 +303,76 @@ Each read-only check below is `[ "$(sum_in <key>)" = "$(b64sum <local file>)" ]`
 | 10 | Final dry run | `scripts/run-experiment.sh --manifest experiments/p15-a1-hadoop-10k/manifest.json --approval-record docs/agent-runs/phase-15/human-gate-experiment-p15-a1-hadoop-10k.md` (dry run; no AWS call) | the experiment and pipeline records of the A1 manifest | the dry run passes; the stage's `--execute` then head-checks every Hadoop input before start-execution |
 
 Notes: `put_in` replaces an object that is already at the key (only the DBLP prefixes are staged create-only, by `stage-dblp-prefix.sh`, which also uploads with the SHA-256 checksum). So repeat the read-only checks of steps 2, 3 and 7 right before A1 and before B1, and compare `inputs.checksumsSha256` between the stages' run summaries. An object staged earlier with `aws s3 cp` has no SHA-256 (or a composite one) and is refused by `--execute`; restage it with `put_in`. The sha256 values in steps 8 and 9 were taken from the local extract files on 2026-11-20 and equal the A and B stage manifests. Before E and D, the header file: `scripts/write-api-auth-header.sh --env course --out ~/.scholarchain/api-auth.header --execute` (above).
+
+### Spark runtime (step 3a, P15-WO-24)
+
+Why: EMR 7.12.0's own Spark is 3.5.6 on Scala 2.12.18, and the Scala 3 assembly (built against Spark's Scala 2.13 artifacts) failed there in A3-r2 with `NoSuchMethodError: scala.runtime.ScalaRunTime$.wrapRefArray` (P15-WO-23). The Spark step now runs the Apache Spark 3.5.9 for Scala 2.13 prebuilt tarball on EMR's YARN, with S3 through s3a (`infra/terraform/modules/workflow` `spark_step_script`). The nodes have no internet route, so the human downloads and stages the files. Versions: Spark 3.5.9 is `project/Versions.scala` `spark`; its Hadoop client is 3.3.4 (`docs/graph-analytics.md`, "Test classpath": "Spark's 3.3.4 client jars"), so hadoop-aws is 3.3.4. **verify**: aws-java-sdk-bundle 1.12.262 as hadoop-aws 3.3.4's SDK (check 4 below), and the URLs (`archive.apache.org` keeps every release; `dlcdn.apache.org/spark/spark-3.5.9/` is the mirror for current releases).
+
+Download (outside the repository; public HTTPS only, no AWS call):
+
+```bash
+D="$HOME/scholarchain-spark-runtime"; mkdir -p "$D"
+A=https://archive.apache.org/dist/spark/spark-3.5.9
+M=https://repo1.maven.org/maven2
+curl -fL -o "$D/spark-3.5.9-bin-hadoop3-scala2.13.tgz"        "$A/spark-3.5.9-bin-hadoop3-scala2.13.tgz"
+curl -fL -o "$D/spark-3.5.9-bin-hadoop3-scala2.13.tgz.sha512" "$A/spark-3.5.9-bin-hadoop3-scala2.13.tgz.sha512"
+curl -fL -o "$D/hadoop-aws-3.3.4.jar"                         "$M/org/apache/hadoop/hadoop-aws/3.3.4/hadoop-aws-3.3.4.jar"
+curl -fL -o "$D/hadoop-aws-3.3.4.jar.sha1"                    "$M/org/apache/hadoop/hadoop-aws/3.3.4/hadoop-aws-3.3.4.jar.sha1"
+curl -fL -o "$D/aws-java-sdk-bundle-1.12.262.jar"             "$M/com/amazonaws/aws-java-sdk-bundle/1.12.262/aws-java-sdk-bundle-1.12.262.jar"
+curl -fL -o "$D/aws-java-sdk-bundle-1.12.262.jar.sha1"        "$M/com/amazonaws/aws-java-sdk-bundle/1.12.262/aws-java-sdk-bundle-1.12.262.jar.sha1"
+```
+
+Verify (each must print nothing except where stated, and exit 0):
+
+```bash
+# 1. Apache sha512 (the .sha512 holds "<hex>  <file>"; if it is the older multi-line GPG form, compare by eye:
+#    shasum -a 512 <file> against the hex in the .sha512 with spaces and newlines removed)
+(cd "$D" && shasum -a 512 -c spark-3.5.9-bin-hadoop3-scala2.13.tgz.sha512)          # prints "...: OK"
+# 2. Maven Central sha1
+[ "$(shasum -a 1 "$D/hadoop-aws-3.3.4.jar" | cut -c 1-40)" = "$(cut -c 1-40 "$D/hadoop-aws-3.3.4.jar.sha1")" ]
+[ "$(shasum -a 1 "$D/aws-java-sdk-bundle-1.12.262.jar" | cut -c 1-40)" = "$(cut -c 1-40 "$D/aws-java-sdk-bundle-1.12.262.jar.sha1")" ]
+# 3. the tarball's Hadoop client and Scala library (expect hadoop-client-api-3.3.4.jar and scala-library-2.13.<n>.jar; note <n>)
+tar -tzf "$D/spark-3.5.9-bin-hadoop3-scala2.13.tgz" | grep -E 'jars/(hadoop-client-api|scala-library)-'
+# 4. verify: hadoop-aws 3.3.4's SDK version (expect <aws-java-sdk.version>1.12.262</aws-java-sdk.version>)
+curl -fsL "$M/org/apache/hadoop/hadoop-project/3.3.4/hadoop-project-3.3.4.pom" | grep '<aws-java-sdk.version>'
+# Optional: the Apache signature (gpg --verify with https://downloads.apache.org/spark/KEYS and the .asc).
+```
+
+$0 local probe (before staging; no AWS, no cluster; needs java 17 on `PATH` and the packaged jar of the approved commit `374e2697f2b6b5a0a2ff6cb9b78159191e8b415d`). It runs the same entry point, `SparkAnalyticsMain`, on the staged tarball's own `scala-library` (the remaining P15-WO-23 risk: our jar bundles 2.13.18), over the committed real-minimized fixture (the Phase 6 Hadoop and resolver runs, minimized for the Phase 6 and 7 Spark tests; `modules/spark/src/test/resources/fixtures/real-minimized/SOURCE.txt`; its parts are JSON lines, hence `--hadoop-format jsonl`, while the EMR Hadoop output is SequenceFile) and the committed local sample configuration:
+
+```bash
+tar -xzf "$D/spark-3.5.9-bin-hadoop3-scala2.13.tgz" -C "$D"
+R="$(git rev-parse --show-toplevel)"; FX="$R/modules/spark/src/test/resources/fixtures/real-minimized"
+OUT="$R/target/p15-wo-24-probe/out-$(date -u +%Y%m%dT%H%M%SZ)"   # new each time: an existing run directory is refused
+"$D/spark-3.5.9-bin-hadoop3-scala2.13/bin/spark-submit" --master 'local[4]' \
+  --class org.scholarchain.spark.SparkAnalyticsMain \
+  --jars "$D/hadoop-aws-3.3.4.jar,$D/aws-java-sdk-bundle-1.12.262.jar" \
+  "$R/target/package/374e2697f2b6b5a0a2ff6cb9b78159191e8b415d/jars/scholarchain-spark-assembly-0.1.0-SNAPSHOT.jar" \
+  --hadoop-run-dir "$FX/hadoop/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650" \
+  --hadoop-format jsonl \
+  --resolution-run-dir "$FX/resolve/run-0109b636da94fba846cb97d3dc893c64" \
+  --config "$R/modules/spark/src/test/resources/config/local-sample-application.conf" \
+  --spark-config "$R/modules/spark/src/test/resources/config/local-sample-spark-analytics.conf" \
+  --output-root "$OUT" --attempt 1 2>&1 | tee "$R/target/p15-wo-24-probe.log"
+```
+
+Expected: exit 0 and a last line `complete: <OUT>/run-<id>` (with `_SUCCESS` in that directory). A `NoSuchMethodError` or `NoClassDefFoundError` naming a `scala.` class means the Spark build's `scala-library` is too old for the jar: stop, do not stage, report it (the fix would be a staged `scala-library-2.13.18.jar` placed in the tarball's `jars/`, a new runtime binary that needs its own human approval). This probe does not exercise YARN, s3a or the IAM role; the first cluster attempt does.
+
+Stage (own profile; one PUT each, so S3 stores the whole-file SHA-256; the tarball is about 400 MB and the SDK bundle about 280 MB, within the 5 GB single-PUT limit), then the read-only checks, then the values for A3:
+
+```bash
+for f in spark-3.5.9-bin-hadoop3-scala2.13.tgz hadoop-aws-3.3.4.jar aws-java-sdk-bundle-1.12.262.jar; do
+  put_in "$D/$f" "spark-runtime/$f"
+done
+for f in spark-3.5.9-bin-hadoop3-scala2.13.tgz hadoop-aws-3.3.4.jar aws-java-sdk-bundle-1.12.262.jar; do
+  [ "$(sum_in "spark-runtime/$f")" = "$(b64sum "$D/$f")" ] || echo "MISMATCH $f"
+done
+export SC_SPARK_TGZ_SHA256="$(shasum -a 256 "$D/spark-3.5.9-bin-hadoop3-scala2.13.tgz" | cut -c 1-64)"
+export SC_HADOOP_AWS_SHA256="$(shasum -a 256 "$D/hadoop-aws-3.3.4.jar" | cut -c 1-64)"
+export SC_AWS_SDK_BUNDLE_SHA256="$(shasum -a 256 "$D/aws-java-sdk-bundle-1.12.262.jar" | cut -c 1-64)"
+```
+
+The three exports must be in the environment of the A3 (and B3) stage run: `experiments/pipeline/stage_run.py` passes the caller's environment to `run-bounded-pipeline.sh` (it removes only `AWS_*` names). With `--execute` the script refuses the Spark stage when a value is unset or differs from the object's stored SHA-256, and the step's wrapper checks each copied file again on the primary node before using it. Note the three hex values for the A3 record.
 
 ## README Phase 13 work order and gate mapping
 

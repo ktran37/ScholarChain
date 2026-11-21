@@ -1,0 +1,81 @@
+ok - every one of the 20 AWS CLI calls of the execute path runs under timeout --foreground -k 30 120 (KILL 30 s after the TERM, P13-R1-10)
+ok - execute: one start-execution with the reported input, polled every 30 s until SUCCEEDED (3 polls, 2 sleeps)
+ok - the only write is start-execution; outputs checked read-only (_SUCCESS, manifest copy)
+ok - report: run-summary.json (execution, record, cost) and _run-manifest.json
+ok - item 6: run-summary.json records the commit, Region, state machine, configuration (bounds, steps, jar, input file, capacity mode, client heap), run IDs (with the EMR cluster) and output locations
+ok - P15-WO-06: the DBLP object's S3 SHA-256 is checked against --dblp-sha256 before start-execution; run-summary.json records it, the expected export URI and manifest, the cluster ID and its step-log location
+ok - P15-WO-06: the started input carries capacityMode fixed, --export-jsonl-root s3://<curated>/curated/hadoop, and the same attempt in the output root and --attempt (34 hadoopArgs <= 64)
+ok - execution FAILED: refused (execution ended FAILED)
+ok - a failed execution leaves execution.json as evidence and says to rerun with a new --attempt (P15-WO-01 review finding 1)
+ok - same attempt after a failed run: refused (is not empty; use a new --attempt (a failed attempt's output and any partial phase4-jsonl export stay; nothing is deleted))
+ok - the attempt of a failed run is refused before start-execution (a fresh --attempt is required)
+ok - two run directories: refused (expected exactly one run directory)
+ok - no _SUCCESS: refused (_SUCCESS missing under)
+ok - manifest executor: refused (manifest executor is not hadoop-job-runner)
+ok - manifest snapshot: refused (manifest datasetSnapshot differs)
+ok - output prefix not empty: refused (is not empty; use a new --attempt)
+ok - missing input: refused (missing input in S3: s3://example-artifact-bucket/bounded-run/course/inputs/dtd/dblp-2023-06-28.dtd)
+ok - record without engine: workflow: refused (record lacks 'engine: workflow')
+ok - unset variables: refused (unset environment variables: SC_PIPELINE_STATE_MACHINE_ARN)
+ok - no approval record: refused (--approval-record is required with --execute)
+ok - attempt above the state machine's bound (P12-R1-16): refused (--attempt 100 is outside the state machine's range 1..99)
+ok - attempt far above the bound: refused (outside the state machine's range 1..99)
+ok - snapshot longer than 64: refused (--snapshot is longer than the state machine's 64 characters)
+ok - a '.' key segment: refused (may not contain a '.' segment)
+ok - record without capacity: refused (record 'capacity: ' does not match --capacity fixed)
+ok - managed record, fixed run: refused (record 'capacity: managed' does not match --capacity fixed)
+ok - managed with the fixed node bound: refused (differs from the state machine's node bound 3 for --capacity managed)
+ok - fixed with the managed node bound: refused (differs from the state machine's node bound 2 for --capacity fixed)
+ok - managed without Spot task nodes: refused (--capacity managed needs Spot task nodes)
+ok - unset SC_CURATED_BUCKET on execute: refused (SC_CURATED_BUCKET)
+ok - DBLP checksum mismatch: refused (has sha256 ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad, not the expected --dblp-sha256 0000000000000000000000000000000000000000000000000000000000000000)
+ok - DBLP object without an S3 checksum: refused (has no SHA-256 checksum in S3, so --dblp-sha256 cannot be verified)
+ok - DBLP prefix not staged: refused (missing input in S3: s3://example-artifact-bucket/bounded-run/course/inputs/dblp/dblp-2026-11-01-prefix-50k.xml (stage it with scripts/stage-dblp-prefix.sh))
+ok - workflow snapshot starting with a dot: refused (--snapshot must match)
+ok - no refusal started an execution
+ok - --attempt 99 (the bound) is accepted
+ok - P15-WO-06: --capacity managed --max-instances 3 starts one execution with capacityMode managed; without --dblp-sha256 the S3 checksum is recorded, not verified
+ok - the Phase 15 snapshot label snapshot-2026-11-20 is accepted by the workflow engine
+ok - workflow: crossref input missing: refused (missing input in S3: s3://example-artifact-bucket/bounded-run/course/inputs/crossref/crossref-works-sample.jsonl)
+ok - workflow: no ORCID inputs: refused (no ORCID synthetic inputs under s3://example-artifact-bucket/bounded-run/course/inputs/orcid/)
+ok - P15-WO-06a INFO (b): the workflow engine head-checks the OpenAlex and Crossref inputs and lists the ORCID inputs before start-execution; a missing one is refused
+ok - attempt 5 again after the output root expired: refused (attempt 5 of snapshot snapshot-test (env course) was already used by a Hadoop run (build/bounded-run-report/claims/course/snapshot-test/attempt-5.json))
+ok - attempt 5, report claim only: refused ((build/bounded-run-report/course-first/attempt-claim.json))
+ok - attempt 10 again (its report dir is outside the scanned trees): refused (was already used by a Hadoop run (build/bounded-run-report/claims/course/snapshot-test/attempt-10.json))
+ok - relative --report-dir (dry run): refused (--report-dir must be an absolute path (got 'rel/report'))
+ok - relative --report-dir (execute): refused (--report-dir must be an absolute path (got './r'))
+ok - relative --report-dir (direct engine): refused (--report-dir must be an absolute path (got 'r'))
+ok - attempt 12 in an archived ledger: refused (was already used by a Hadoop run (docs/agent-runs/test/verification/evidence-y/runs/build/bounded-run-report/claims/course/snapshot-test/attempt-12.json))
+ok - P15-WO-06b R1: every claim is also written to the fixed ledger build/bounded-run-report/claims/<env>/<snapshot>/attempt-<n>.json whatever --report-dir is (a report dir outside the scanned trees is seen), archived ledger entries are found, a relative --report-dir is refused
+ok - attempt 5 again, dry run: refused (was already used by a Hadoop run)
+ok - attempt 7 recorded in an evidence archive: refused (attempt 7 of snapshot snapshot-test (env course) was already used by a Hadoop run (docs/agent-runs/test/verification/evidence-x/runs/build/bounded-run-report/course-old/run-summary.json))
+ok - attempt 8 refused before any write: refused (missing input in S3)
+ok - attempt 9, start-execution fails: refused (start-execution failed)
+ok - attempt 9 again: refused (was already used by a Hadoop run)
+ok - P15-WO-06a finding 1: an attempt claimed by an earlier Hadoop run (attempt-claim.json written just before start-execution, or a run-summary.json in build/ or docs/agent-runs/) is refused before any AWS call; other attempts, snapshots and Spark-only runs are not; a refusal before the first write claims nothing
+ok - DBLP object with a composite checksum: refused (has a composite (multipart) SHA-256 checksum 'ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0=-2', not a whole-file sha256; restage it with scripts/stage-dblp-prefix.sh)
+ok - P15-WO-06a finding 5: a composite (multipart) DBLP checksum is refused with a message before start-execution
+ok - direct: DBLP prefix not staged: refused (missing input in S3: s3://example-artifact-bucket/bounded-run/course/inputs/dblp/dblp-2026-11-01-prefix-10k.xml (stage it with scripts/stage-dblp-prefix.sh))
+ok - direct: DBLP checksum mismatch: refused (has sha256 ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad, not the expected --dblp-sha256 0000000000000000000000000000000000000000000000000000000000000000)
+ok - direct: DBLP checksum verified, then stops at the empty ORCID listing: refused (no ORCID synthetic inputs)
+ok - P15-WO-06a finding 6: the direct engine checks the DBLP object (missing, checksum mismatch, verified) with head-object --checksum-mode ENABLED before any EMR call
+ok - R2: the direct engine runs end to end against the fake EMR; its claim is written to the report dir and the ledger before create-cluster; run-summary.json carries hadoopClientHeapMbDeclared 3072, its evidence note, and the export's sort-spill record (P15-WO-06b item 5)
+ok - direct attempt 4, create-cluster fails: refused (create-cluster failed (fake))
+ok - direct attempt 4 again: refused (attempt 4 of snapshot snapshot-test (env course) was already used by a Hadoop run (build/bounded-run-report/claims/course/snapshot-test/attempt-4.json))
+ok - direct attempt 3, only a direct run-summary.json: refused (attempt 3 of snapshot snapshot-test (env course) was already used by a Hadoop run (build/bounded-run-report/course-direct-old/run-summary.json))
+ok - R2: a direct create-cluster failure keeps the claim (the attempt is used); a direct run-summary.json alone marks its attempt used (the .engine == "direct" filter), for that environment only
+ok - DBLP checksum 'ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0': refused (has an unexpected ChecksumSHA256 'ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0')
+ok - DBLP checksum 'ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0==': refused (has an unexpected ChecksumSHA256 'ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0==')
+ok - DBLP checksum 'ungWv48Bz+pBQUDeXa4i!7ADYaOWF3qctBD/YfIAFa0=': refused (has an unexpected ChecksumSHA256 'ungWv48Bz+pBQUDeXa4i!7ADYaOWF3qctBD/YfIAFa0=')
+ok - DBLP checksum 'ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0=-x': refused (has an unexpected ChecksumSHA256 'ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0=-x')
+ok - R4: malformed non-composite DBLP checksums (no padding, extra padding, a non-base64 character, a non-numeric suffix; each a corruption of the right value) are refused with a message before start-execution
+FAIL: no head-object of bounded-run/course/inputs/spark-runtime/spark-3.5.9-bin-hadoop3-scala2.13.tgz before start-execution: s3api head-object --region us-east-1 --bucket example-artifact-bucket --key bounded-run/course/out/attempt-1/snapshot-test/run-20261116T000000Z-abcdef01/_SUCCESS
+s3api head-object --region us-east-1 --bucket example-artifact-bucket --key bounded-run/course/out/attempt-1/snapshot-test/run-20261116T000000Z-abcdef01/_run-manifest.json
+s3api head-object --region us-east-1 --bucket example-artifact-bucket --key bounded-run/course/inputs/jars/scholarchain-spark-assembly.jar --checksum-mode ENABLED --output json
+s3api head-object --region us-east-1 --bucket example-artifact-bucket --key bounded-run/course/inputs/config/application.conf --checksum-mode ENABLED --output json
+s3api head-object --region us-east-1 --bucket example-artifact-bucket --key bounded-run/course/inputs/config/spark-analytics.conf --checksum-mode ENABLED --output json
+stepfunctions start-execution --region us-east-1 --state-machine-arn arn:aws:states:us-east-1:111122223333:stateMachine:scholarchain-course-bounded-pipeline --name course-snapshot-test-a1-20261121T170417Z --input file:///var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/tmp.kABKeaEPP6 --query executionArn --output text
+stepfunctions describe-execution --region us-east-1 --execution-arn arn:aws:states:us-east-1:111122223333:execution:scholarchain-course-bounded-pipeline:course-snapshot-test-a1-20261121T170417Z --query status --output text
+stepfunctions describe-execution --region us-east-1 --execution-arn arn:aws:states:us-east-1:111122223333:execution:scholarchain-course-bounded-pipeline:course-snapshot-test-a1-20261121T170417Z --query status --output text
+stepfunctions describe-execution --region us-east-1 --execution-arn arn:aws:states:us-east-1:111122223333:execution:scholarchain-course-bounded-pipeline:course-snapshot-test-a1-20261121T170417Z --query status --output text
+stepfunctions describe-execution --region us-east-1 --execution-arn arn:aws:states:us-east-1:111122223333:execution:scholarchain-course-bounded-pipeline:course-snapshot-test-a1-20261121T170417Z --query {status:status, startDate:startDate, stopDate:stopDate, error:error, cause:cause, output:output} --output json

@@ -1,0 +1,15 @@
+# P15-WO-23 spark-engineer report (condensed by the orchestrator, 2026-11-21)
+
+STATUS DONE (diagnosis and options only; nothing edited, no AWS call, no sbt, no download; no guard block).
+
+Cause confirmed: the repo records that EMR 7.12.0 ships Spark 3.5.6 on Scala 2.12.18 (`docs/graph-analytics.md:1119-1121`; the risk was raised before and never closed: `phase-06/run-status.md:60`, `phase-04/classification-remaining-conditions.md:19`, `gate-assessment-final8.md:44` D3). The module is Scala 3.3.9 with Spark 3.5.9 2.13 artifacts Provided (`project/Versions.scala:16,19`, `build.sbt:107-112`); the assembly bundles scala-library 2.13.18 (`library.properties` in the local jar). EMR's `spark-submit` (`modules/workflow/main.tf:420-423, 624-635`) puts Scala 2.12.18 first; `wrapRefArray` returns `WrappedArray` in 2.12 and `ArraySeq` in 2.13, so the first varargs call (`LocalRun.scala:34`) throws `NoSuchMethodError`. Scala 3 can only consume 2.13 artifacts, so EMR's own Spark cannot host the jar.
+
+Options:
+- (a) RECOMMENDED: Apache Spark 3.5.9 for Scala 2.13 (prebuilt tarball, about 400 MB) staged under `bounded-run/course/inputs/` (no NAT, so no bootstrap download), the Spark step changed to a `bash -c` wrapper running `$SPARK_HOME/bin/spark-submit --master yarn --deploy-mode client`, S3 via s3a (stage hadoop-aws 3.3.4 + aws-java-sdk-bundle 1.12.262, about 280 MB; `fs.s3.impl` = S3A so `s3://` paths stay; directory markers kept for the narrow `emr_delete` IAM), dynamic allocation with shuffle tracking for B's scaling. Keeps "Hadoop and Spark on EMR" with one stated deviation (Apache 3.5.9/2.13 instead of EMR 3.5.6/2.12). Owners: infra-engineer (workflow `main.tf`, tests, `run-bounded-pipeline.sh` staging/checksums), experiment-engineer (`stage_run.py` input checksums, attempt-3 manifests), human (download, verify against Apache sha512, stage, approve the new runtime binaries, apply). No Scala/build change. Effort about 3.5-5 h before A3 completes; cost small (+ the A restart). Risk medium, never run: YARN 3.4.1-amzn with the Hadoop 3.3.4 client, s3a under the IAM, scala-library 2.13.8 vs 2.13.18. $0 de-risk: a local `spark-submit --master local[4]` of the staged tarball on the Phase 6 sample.
+- (a') same tarball, `--master local[N]` on the primary: no YARN wiring, but no Spark scaling evidence for B; fallback only.
+- (b) userClassPathFirst / shading: NOT VIABLE (Scala types cross every Spark API boundary).
+- (c) local-mode Spark in a Fargate batch task: new libraries (approval records), image, IAM; 5-8 h+; breaks "Spark on EMR"; not recommended.
+- (d) local run on the human's machine, output uploaded (Phase 14 precedent): 1-2 h, low technical risk, violates the README EMR rule for A3/B3 (human-accepted deviation), and `stage_run.py` has no manual-stage path.
+- (e) EMR 8.x / Spark 4 (days), recompiling for 2.12 (not viable), own launcher on EMR's Hadoop (hours to a day, new coordinates).
+
+Recommendation: (a) with YARN, a1 S3, dynamic allocation; local probe first; timebox the first cluster attempt; fall back to (d) as a documented deviation if YARN/S3 wiring fails. Human to check cumulative spend before the A restart.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Experiments A and B, ONE stage per run (owner: experiment-engineer; rule experiment-pipeline/2).
+"""Experiments A and B, ONE stage per run (owner: experiment-engineer; rule experiment-pipeline/3).
 Run ONLY by scripts/run-experiment.sh; one manifest per stage. The four stage runs of A (and of B)
 are ONE experiment, reported together (combine_stages.py), with no code or configuration change
 between stages (README Phase 15: "Do not tune the implementation during a run and report the
@@ -22,6 +22,11 @@ Same-experiment checks (refuse with exit 3 before any script runs):
   * no file outside docs/agent-runs/ changed between the commit the previous stage ran at and HEAD
     (git diff; the human's record commits touch docs/agent-runs/ only);
   * the Terraform outputs this stage reads equal the ones the previous stage read;
+  * spark: the run-summary.json of the Spark run records the S3 SHA-256 checksum of at least one
+    staged Spark-runtime object (SPARK_RUNTIME_PREFIX, P15-WO-24/25); the loader stage re-reads
+    them with the other inputs; a live EMR stage of A or B refuses while the approved script does
+    not stage them (the spark stage of the same chain would refuse, and no change is allowed
+    between stages);
   * er and loader: the committed batch record quotes the task-definition and command-sha256 that
     run-batch-task.sh's dry run prints for exactly this command (print them first with
     pipeline/next_record.py).
@@ -50,7 +55,7 @@ import sc_summarize as S  # noqa: E402
 import sc_vectors  # noqa: E402
 import collect_pipeline  # noqa: E402
 
-PIPELINE_VERSION = "experiment-pipeline/2"
+PIPELINE_VERSION = "experiment-pipeline/3"
 STAGES = ("hadoop", "er", "spark", "loader")
 PREVIOUS = {"er": "hadoop", "spark": "er", "loader": "spark"}
 SNAPSHOT_RE = re.compile(r"^snapshot-\d{4}-\d{2}-\d{2}$")
@@ -60,6 +65,12 @@ OUT_RE = re.compile(r"^target/experiments/[a-z0-9][a-z0-9-]{0,62}/raw-run-[0-9]{
 TF_NAMES = ("bucket_names", "emr_bounds", "pipeline_state_machine_arn", "emr_log_uri", "region",
             "batch_task_definition_arns", "services_task_definition_arn")  # task definitions: review finding 14
 CHANGE_EXCLUDE = ":(exclude)docs/agent-runs"
+# P15-WO-25: the Apache Spark 3.5.9 / Scala 2.13 runtime objects staged by the human under
+# bounded-run/<env>/inputs/spark-runtime/ (P15-WO-24; the Spark step runs on them instead of EMR's own
+# Spark 3.5.6 / Scala 2.12). Matched by PREFIX: the exact key names are infra-engineer's (fixed names in
+# scripts/run-bounded-pipeline.sh). The stages always run with --env course and SC_S3_PREFIX bounded-run.
+SPARK_RUNTIME_PREFIX = "bounded-run/course/inputs/spark-runtime/"
+SPARK_RUNTIME_SCRIPT_MARK = "spark-runtime/"
 
 
 def parse_args(argv):
@@ -306,6 +317,24 @@ def script_records_checksums():
         return False
 
 
+def script_records_spark_runtime():
+    """True when the approved pipeline script stages the Spark-runtime objects (P15-WO-24): its text
+    names the spark-runtime/ input prefix. Read from the script text, before anything runs."""
+    base = os.environ.get("SC_EXPERIMENT_SCRIPTS_DIR", REPO_ROOT)
+    try:
+        with open(os.path.join(base, "scripts", "run-bounded-pipeline.sh"), "r", encoding="utf-8") as f:
+            return SPARK_RUNTIME_SCRIPT_MARK in f.read()
+    except OSError:
+        return False
+
+
+def spark_runtime_subset(checksums):
+    """The staged Spark-runtime entries (SPARK_RUNTIME_PREFIX) of an S3 key -> ChecksumSHA256 map."""
+    if not isinstance(checksums, dict):
+        return {}
+    return {k: v for k, v in sorted(checksums.items()) if isinstance(k, str) and k.startswith(SPARK_RUNTIME_PREFIX)}
+
+
 class Stage:
     def __init__(self, ctx, args):
         self.ctx, self.a, self.store = ctx, args, ctx.store
@@ -317,6 +346,10 @@ class Stage:
         self.previous_collected, self.previous_info = {}, None
         self.input_checksums, self.effective_vector_cap, self.er_events, self.checksum_check = NOT_RECORDED, None, None, NOT_RECORDED
         self.last_summary = None
+        # this EMR stage's own run-summary.json inputs.checksumsSha256 as the script wrote it, recorded
+        # whatever the exit code ("not recorded" when the script wrote no run-summary.json; today it
+        # writes one only for a SUCCEEDED execution)
+        self.stage_checksums = NOT_RECORDED
 
     def out(self, rel):
         return self.store.path(rel)
@@ -401,6 +434,18 @@ class Stage:
         merged.update(cur)
         self.input_checksums = merged
 
+    def require_spark_runtime(self, summary):
+        """The spark stage ran on the staged Spark runtime (P15-WO-24/25): its run-summary.json
+        inputs.checksumsSha256 holds at least one SPARK_RUNTIME_PREFIX key. merge_checksums put
+        them into inputChecksums, so the loader stage re-reads them like every other input."""
+        cur = ((summary or {}).get("inputs") or {}).get("checksumsSha256")
+        if self.ctx.offline_test and not (isinstance(cur, dict) and cur):
+            return  # the offline "not recorded" case of merge_checksums
+        if not spark_runtime_subset(cur):
+            raise ExperimentError("run-summary.json inputs.checksumsSha256 records no staged Spark-runtime object "
+                                  "under %s (P15-WO-24); the Spark stage cannot be tied to the runtime it ran on"
+                                  % SPARK_RUNTIME_PREFIX, 3)
+
     # -------------------------------------------------------------- stages
     def pipeline_env(self):
         b, e = self.tf["bucket_names"], self.tf["emr_bounds"]
@@ -436,6 +481,8 @@ class Stage:
             with open(os.path.join(report, "run-summary.json"), "r", encoding="utf-8") as f:
                 summary = json.load(f)
         self.last_summary = summary
+        cs = ((summary or {}).get("inputs") or {}).get("checksumsSha256")
+        self.stage_checksums = cs if isinstance(cs, dict) and cs else NOT_RECORDED
         exec_arn = (summary or {}).get("executionArn") or (m.group(1) if m else None)
         cluster = ((summary or {}).get("runIds") or {}).get("emrClusterId")
         if stage == "hadoop":
@@ -526,6 +573,10 @@ class Stage:
         if a.stage in ("hadoop", "spark") and not self.ctx.offline_test and not script_records_checksums():
             raise ExperimentError("scripts/run-bounded-pipeline.sh does not record inputs.checksumsSha256 yet "
                                   "(P15-WO-16a); refusing a live EMR stage", 3)
+        if a.stage in ("hadoop", "spark") and not self.ctx.offline_test and not script_records_spark_runtime():
+            raise ExperimentError("scripts/run-bounded-pipeline.sh does not stage the Spark runtime under %s yet "
+                                  "(P15-WO-24); refusing a live EMR stage (the chain's spark stage would refuse)"
+                                  % SPARK_RUNTIME_PREFIX, 3)
         if a.stage != "hadoop":
             self.verify_inputs_unchanged()
         if a.stage == "loader":
@@ -563,6 +614,7 @@ class Stage:
             rc = self.emr(spark_args)
             if rc == 0:
                 self.merge_checksums(self.last_summary)
+                self.require_spark_runtime(self.last_summary)
                 self.ids["sparkRunId"] = self.chain_spark_run()
         else:
             rc = self.batch()
@@ -601,6 +653,9 @@ def main():
             "failure": ("%s: %s" % (type(failure).__name__, failure)) if failure else None,
             "sparkAttempt": (args.spark_attempt or args.attempt) if args.stage == "spark" else None,
             "inputChecksums": st.input_checksums, "inputChecksumCheck": st.checksum_check,
+            "stageInputChecksums": st.stage_checksums if args.stage in ("hadoop", "spark") else None,
+            "sparkRuntimeChecksums": (spark_runtime_subset(st.stage_checksums) or NOT_RECORDED)
+            if args.stage == "spark" else None,
             "effectiveVectorCap": st.effective_vector_cap,
             "label": "FAILED STAGE (kept, not discarded)" if failure else "SUCCEEDED", "collected": collected,
             "dataset": {"object": args.dblp_object, "sha256": args.dblp_sha256, "bytes": args.dblp_bytes}

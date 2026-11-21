@@ -102,4 +102,123 @@ run_dir modules/batch-runner
 run_dir modules/identity
 run_dir modules/observability
 run_dir modules/workflow
+
+# P15-WO-24: the Spark step wrapper, rendered by terraform console from the workflow module and run
+# with a fake aws and a fake Apache Spark tarball (no AWS call, no download, no JVM). The only
+# change to the rendered text is its work directory (/home/hadoop/... -> a temporary directory).
+W="${T}/spark-wrapper"
+mkdir -p "${W}/bin" "${W}/s3" "${W}/pkg/spark-3.5.9-bin-hadoop3-scala2.13/bin" "${W}/pkg/spark-3.5.9-bin-hadoop3-scala2.13/conf"
+cat >"${T}/wf.tfvars" <<'EOF'
+name_prefix = "scholarchain-course"
+environment = "course"
+account_id = "111122223333"
+partition = "aws"
+region = "us-east-1"
+log_retention_days = 3
+required_tags = { Project = "ScholarChain" }
+private_subnet_ids = ["subnet-a"]
+emr_security_group_ids = { primary = "sg-p", core = "sg-c", service_access = "sg-s" }
+artifact_bucket_name = "artifact"
+artifact_bucket_arn = "arn:aws:s3:::artifact"
+logs_bucket_name = "logs"
+logs_bucket_arn = "arn:aws:s3:::logs"
+raw_bucket_arn = "arn:aws:s3:::raw"
+curated_bucket_arn = "arn:aws:s3:::curated"
+graph_bucket_arn = "arn:aws:s3:::graph"
+emr_release = "emr-7.12.0"
+instance_type = "m6g.xlarge"
+core_nodes = 1
+spot_task_max_nodes = 1
+idle_timeout_seconds = 600
+provision_timeout_seconds = 840
+hadoop_step_timeout_seconds = 900
+spark_step_timeout_seconds = 840
+hadoop_client_heap_mb = 3072
+EOF
+render() { echo "$1" | terraform -chdir="${T}/tf/modules/workflow" console -no-color -var-file="${T}/wf.tfvars"; }
+wrapper="$(render local.spark_step_script | jq -r .)" || { echo "FAIL: cannot render local.spark_step_script" >&2; exit 1; }
+prefix="$(render local.spark_args_prefix | jq -r .)" || { echo "FAIL: cannot render local.spark_args_prefix" >&2; exit 1; }
+[[ "$(jq -r '.[5]' <<<"$prefix")" == "$wrapper" ]] || { echo "FAIL: spark_args_prefix does not carry the wrapper as the bash -c script" >&2; exit 1; }
+readonly NODE_WORK="/home/hadoop/scholarchain-spark-runtime"
+[[ "$(grep -o "$NODE_WORK" <<<"$wrapper" | wc -l | tr -d ' ')" == 1 ]] || { echo "FAIL: the wrapper must name its work directory once" >&2; exit 1; }
+bash -n <(printf '%s\n' "$wrapper") || { echo "FAIL: the wrapper is not valid bash" >&2; exit 1; }
+# Fake aws: s3 cp s3://.../<name> <dst> copies ${W}/s3/<name>; every call is logged.
+cat >"${W}/bin/aws" <<'EOF'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >>"${WRAP_LOG}/aws.log"
+[[ "$1 $2" == "s3 cp" ]] || exit 9
+cp "${WRAP_S3}/${3##*/}" "$4"
+EOF
+# Fake spark-submit inside the fake tarball: logs its argv (one argument per line) and environment.
+cat >"${W}/pkg/spark-3.5.9-bin-hadoop3-scala2.13/bin/spark-submit" <<'EOF'
+#!/usr/bin/env bash
+{ echo "== call"; printf '%s\n' "$@"; echo "HADOOP_CONF_DIR=${HADOOP_CONF_DIR:-} YARN_CONF_DIR=${YARN_CONF_DIR:-} SPARK_DIST_CLASSPATH=${SPARK_DIST_CLASSPATH:-unset}"; echo "SPARK_CONF_DIR=${SPARK_CONF_DIR:-}"; } >>"${WRAP_LOG}/submit.log"
+EOF
+chmod +x "${W}/bin/aws" "${W}/pkg/spark-3.5.9-bin-hadoop3-scala2.13/bin/spark-submit"
+if ! command -v sha256sum >/dev/null; then
+  printf '#!/usr/bin/env bash\nexec shasum -a 256 "$@"\n' >"${W}/bin/sha256sum"
+  chmod +x "${W}/bin/sha256sum"
+fi
+tar -czf "${W}/s3/spark-3.5.9-bin-hadoop3-scala2.13.tgz" -C "${W}/pkg" spark-3.5.9-bin-hadoop3-scala2.13
+printf 'hadoop-aws' >"${W}/s3/hadoop-aws-3.3.4.jar"
+printf 'sdk-bundle' >"${W}/s3/aws-java-sdk-bundle-1.12.262.jar"
+printf 'app' >"${W}/s3/scholarchain-spark-assembly.jar"
+hex() { shasum -a 256 "$1" | cut -c 1-64; }
+H_TGZ="$(hex "${W}/s3/spark-3.5.9-bin-hadoop3-scala2.13.tgz")"
+H_AWS="$(hex "${W}/s3/hadoop-aws-3.3.4.jar")"
+H_SDK="$(hex "${W}/s3/aws-java-sdk-bundle-1.12.262.jar")"
+APP_ARGS=(--hadoop-run-dir s3://artifact/bounded-run/course/out/attempt-3/s/run-1 --hadoop-format sequencefile --attempt 3)
+run_wrapper() { # run_wrapper <case> <tgz sha> <hadoop-aws sha> <sdk sha>: exit status in WRAP_RC
+  local c="$1"
+  mkdir -p "${W}/${c}"
+  WRAP_RC=0
+  env PATH="${W}/bin:${PATH}" WRAP_LOG="${W}/${c}" WRAP_S3="${W}/s3" SPARK_DIST_CLASSPATH=/usr/lib/spark/jars/x.jar \
+    bash -c "${wrapper//"$NODE_WORK"/${W}/${c}/work}" scholarchain-spark-analytics \
+    "$(jq -r '.[7]' <<<"$prefix")" "$(jq -r '.[8]' <<<"$prefix")" "$2" "$3" "$4" \
+    s3://artifact/bounded-run/course/inputs/jars/scholarchain-spark-assembly.jar "${APP_ARGS[@]}" >"${W}/${c}/out" 2>&1 || WRAP_RC=$?
+}
+run_wrapper ok "$H_TGZ" "$H_AWS" "$H_SDK"
+[[ "$WRAP_RC" == 0 ]] || { cat "${W}/ok/out" >&2; echo "FAIL: wrapper with matching sha256 values exited ${WRAP_RC}" >&2; exit 1; }
+[[ "$(grep -c '^spark-runtime sha256 ok: ' "${W}/ok/out")" == 3 ]] || { cat "${W}/ok/out" >&2; echo "FAIL: expected three sha256 ok lines" >&2; exit 1; }
+expected_call="$(
+  echo "== call"
+  echo "--version"
+  echo "HADOOP_CONF_DIR=/etc/hadoop/conf YARN_CONF_DIR=/etc/hadoop/conf SPARK_DIST_CLASSPATH=unset"
+  echo "SPARK_CONF_DIR=${W}/ok/work/spark-3.5.9-bin-hadoop3-scala2.13/conf"
+  echo "== call"
+  printf '%s\n' --master yarn --deploy-mode client --class org.scholarchain.spark.SparkAnalyticsMain \
+    --driver-memory 4g --executor-memory 4g --executor-cores 2 \
+    --jars "${W}/ok/work/hadoop-aws-3.3.4.jar,${W}/ok/work/aws-java-sdk-bundle-1.12.262.jar"
+  for c in spark.yarn.maxAppAttempts=1 spark.dynamicAllocation.enabled=true spark.dynamicAllocation.shuffleTracking.enabled=true \
+    spark.shuffle.service.enabled=false spark.hadoop.fs.s3.impl=org.apache.hadoop.fs.s3a.S3AFileSystem \
+    spark.hadoop.fs.s3a.aws.credentials.provider=org.apache.hadoop.fs.s3a.auth.IAMInstanceCredentialsProvider \
+    spark.hadoop.fs.s3a.endpoint=s3.us-east-1.amazonaws.com spark.hadoop.fs.s3a.endpoint.region=us-east-1 \
+    spark.hadoop.fs.s3a.directory.marker.retention=keep spark.hadoop.fs.s3a.bucket.probe=0 \
+    spark.hadoop.yarn.timeline-service.enabled=false \
+    spark.hadoop.io.compression.codecs=org.apache.hadoop.io.compress.DefaultCodec,org.apache.hadoop.io.compress.GzipCodec,org.apache.hadoop.io.compress.BZip2Codec; do
+    printf '%s\n' --conf "$c"
+  done
+  printf '%s\n' "${W}/ok/work/app.jar" "${APP_ARGS[@]}"
+  echo "HADOOP_CONF_DIR=/etc/hadoop/conf YARN_CONF_DIR=/etc/hadoop/conf SPARK_DIST_CLASSPATH=unset"
+  echo "SPARK_CONF_DIR=${W}/ok/work/spark-3.5.9-bin-hadoop3-scala2.13/conf"
+)"
+diff <(printf '%s\n' "$expected_call") "${W}/ok/submit.log" >&2 || { echo "FAIL: the wrapper's spark-submit calls differ (above: < expected, > actual)" >&2; exit 1; }
+cmp -s "${W}/ok/work/app.jar" "${W}/s3/scholarchain-spark-assembly.jar" || { echo "FAIL: the application jar was not copied" >&2; exit 1; }
+echo "modules/workflow: Spark wrapper with matching sha256 values checks all three runtime files, then runs spark-submit --version and spark-submit --master yarn --deploy-mode client with SparkAnalyticsMain, the s3a jars and settings, and the unchanged application argv (P15-WO-24)"
+for bad in tgz aws sdk; do
+  case "$bad" in
+    tgz) run_wrapper "bad-${bad}" "$H_AWS" "$H_AWS" "$H_SDK" ;;
+    aws) run_wrapper "bad-${bad}" "$H_TGZ" "$H_TGZ" "$H_SDK" ;;
+    sdk) run_wrapper "bad-${bad}" "$H_TGZ" "$H_AWS" "$H_AWS" ;;
+  esac
+  [[ "$WRAP_RC" == 3 ]] || { cat "${W}/bad-${bad}/out" >&2; echo "FAIL: a ${bad} sha256 mismatch exited ${WRAP_RC}, not 3" >&2; exit 1; }
+  grep -q '^spark-runtime sha256 MISMATCH: ' "${W}/bad-${bad}/out" || { echo "FAIL: no MISMATCH line for ${bad}" >&2; exit 1; }
+  [[ ! -e "${W}/bad-${bad}/submit.log" && ! -e "${W}/bad-${bad}/work/spark-3.5.9-bin-hadoop3-scala2.13" && ! -e "${W}/bad-${bad}/work/app.jar" ]] ||
+    { echo "FAIL: a ${bad} sha256 mismatch still extracted, fetched the jar or ran spark-submit" >&2; exit 1; }
+done
+echo "modules/workflow: a sha256 mismatch of the tarball, hadoop-aws or the SDK bundle exits 3 before the jar copy, tar and spark-submit (P15-WO-24)"
+mkdir -p "${W}/again/work"
+run_wrapper again "$H_TGZ" "$H_AWS" "$H_SDK"
+[[ "$WRAP_RC" != 0 && ! -e "${W}/again/aws.log" ]] || { echo "FAIL: an existing work directory must stop the wrapper before any copy" >&2; exit 1; }
+echo "modules/workflow: an existing work directory stops the wrapper before any copy (P15-WO-24)"
 echo "PASS: ${PASS} terraform test runs (mock provider: plans, plus one apply to the mock provider in image_tag_change and one in deployment_env; no AWS call)"

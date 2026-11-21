@@ -122,6 +122,25 @@ variable "worker_live_delay_bound_seconds" {
   }
 }
 variable "alerts_topic_arn" { type = string }
+# The one human role that may assume the submitter role (P15-WO-24): the human's admin role,
+# arn:aws:iam::<account>:role/managed/AccountFullAccessRole (P15-WO-24a: the role has the IAM path
+# /managed/, read by the human with aws iam get-role). Path and name together form the exact ARN.
+variable "submitter_human_role_name" {
+  type    = string
+  default = "AccountFullAccessRole"
+  validation {
+    condition     = can(regex("^[A-Za-z0-9+=,.@_-]{1,64}$", var.submitter_human_role_name))
+    error_message = "submitter_human_role_name must be one IAM role name (no slash, no wildcard)."
+  }
+}
+variable "submitter_human_role_path" {
+  type    = string
+  default = "/managed/"
+  validation {
+    condition     = can(regex("^/([A-Za-z0-9+=,.@_-]+/)*$", var.submitter_human_role_path))
+    error_message = "submitter_human_role_path must be an IAM path: \"/\" or \"/<segment>/.../\" (no wildcard)."
+  }
+}
 variable "bedrock_statement" { type = list(any) }
 
 locals {
@@ -230,7 +249,12 @@ resource "aws_sqs_queue_policy" "dlq" {
 
 # ------------------------------------------------------------------ IAM
 # Job submitter: SendMessage on the job queue, nothing else. Assumable by a future submitter task
-# (ecs-tasks) and by a human with MFA (Phase 15 Experiment C fills the backlog).
+# (ecs-tasks) and by the human's admin role, named exactly (Phase 15 Experiments C and F fill the
+# backlog). P15-WO-24 (security change approved by the human, 2026-11-21): the former statement
+# trusted the account root with aws:MultiFactorAuthPresent = true, but the human signs in with
+# `aws login` (AWS Builder ID), whose sessions never carry that key, so every AssumeRole was
+# AccessDenied. The trust now names one role ARN and has no MFA condition; the account root, and
+# with it every other principal of the account, can no longer assume the submitter.
 resource "aws_iam_role" "submitter" {
   name = "${var.name_prefix}-embedding-job-submitter"
   assume_role_policy = jsonencode({
@@ -243,10 +267,10 @@ resource "aws_iam_role" "submitter" {
         Condition = { StringEquals = { "aws:SourceAccount" = var.account_id } }
       },
       {
+        Sid       = "HumanAdminRole"
         Effect    = "Allow"
-        Principal = { AWS = "arn:${var.partition}:iam::${var.account_id}:root" }
+        Principal = { AWS = "arn:${var.partition}:iam::${var.account_id}:role${var.submitter_human_role_path}${var.submitter_human_role_name}" }
         Action    = "sts:AssumeRole"
-        Condition = { Bool = { "aws:MultiFactorAuthPresent" = "true" } }
       },
     ]
   })
