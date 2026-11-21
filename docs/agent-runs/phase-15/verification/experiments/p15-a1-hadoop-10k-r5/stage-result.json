@@ -1,0 +1,103 @@
+{
+  "attempt": 5,
+  "capacity": "fixed",
+  "collected": {
+    "summaryFile": "collected-summary.json"
+  },
+  "dataset": {
+    "bytes": 4446033,
+    "object": "dblp-2026-11-01-head-496732.xml",
+    "sha256": "8fbededa485f1415ea13f98b7130b1c518be993d786b88a3bcb4ab3f15c61280"
+  },
+  "effectiveVectorCap": null,
+  "experiment": "a",
+  "failure": null,
+  "finishedAt": "2026-11-21T22:58:11.482Z",
+  "headSha": "1418ef0086edf693d9c8bce3be430889160cb316",
+  "ids": {
+    "erRunId": null,
+    "hadoopClusterId": "j-07568682CZ3DQPJNUU8Z",
+    "hadoopExecutionArn": "arn:aws:states:us-east-1:<ACCOUNT-ID>:execution:scholarchain-course-bounded-pipeline:course-snapshot-2026-11-20-a5-20261121T224452Z",
+    "hadoopRunId": "run-ffb7ec3c87d530292ca763cd9bc0b418",
+    "sparkClusterId": null,
+    "sparkExecutionArn": null,
+    "sparkRunId": null
+  },
+  "inputChecksumCheck": "not recorded",
+  "inputChecksums": {
+    "bounded-run/course/inputs/bootstrap/fetch-dtd.sh": "CMnFFhVhpLtA+rksQQcSgYe8xmubYtm+/8nBP03gUHQ=",
+    "bounded-run/course/inputs/crossref/crossref-works-sample.jsonl": "//DK9z+D14JTX5aKKBJ3tGJk5zzNviKHJnIP/isDXbY=",
+    "bounded-run/course/inputs/dblp/dblp-2026-11-01-head-496732.xml": "j77e2khfFBXqE/mLcTCxxRi+mT14a4ijvLSrPxXGEoA=",
+    "bounded-run/course/inputs/dtd/dblp-2023-06-28.dtd": "A+w1yzSkInVyoOidpAewa25Epswj4Zyrw7SbcCpfiX0=",
+    "bounded-run/course/inputs/jars/scholarchain-hadoop-assembly.jar": "TkGkuFSo2a14onSi7DjGx9LRhcwSn9+sy12asAox3vU=",
+    "bounded-run/course/inputs/openalex/openalex-authors-sample.jsonl": "sTAAtsxrc7kAw6S92c8t/Q2MQbM4VfaA+V8A5yHU34M=",
+    "bounded-run/course/inputs/openalex/openalex-works-sample.jsonl": "hQALnQGrSs1N6/eT70gMZ0bpwTVQ0xpywtnNjASDD3U=",
+    "bounded-run/course/inputs/orcid/orcid-synthetic-9999-0000-0000-0000.xml": "OeDacQLqu4bjrQXVSphm6pCldfcBlmKwXJW5011RCQA=",
+    "bounded-run/course/inputs/orcid/orcid-synthetic-9999-0000-0000-0019.xml": "FqTdOjBTUZGLdVsuvtaHcEgNhyDTCyWW30p4Fd3sJBk=",
+    "bounded-run/course/inputs/orcid/orcid-synthetic-9999-0000-0000-0027.xml": "f8zwjATPFfRFc14zLyO6sDXIOgYqPj1rXkF0R/EB8o4="
+  },
+  "label": "SUCCEEDED",
+  "pipelineVersion": "experiment-pipeline/3",
+  "previousStage": null,
+  "schema": "experiment-stage-result-v1",
+  "snapshot": "snapshot-2026-11-20",
+  "sparkAttempt": null,
+  "sparkRuntimeChecksums": null,
+  "stage": "hadoop",
+  "stageInputChecksums": {
+    "bounded-run/course/inputs/bootstrap/fetch-dtd.sh": "CMnFFhVhpLtA+rksQQcSgYe8xmubYtm+/8nBP03gUHQ=",
+    "bounded-run/course/inputs/crossref/crossref-works-sample.jsonl": "//DK9z+D14JTX5aKKBJ3tGJk5zzNviKHJnIP/isDXbY=",
+    "bounded-run/course/inputs/dblp/dblp-2026-11-01-head-496732.xml": "j77e2khfFBXqE/mLcTCxxRi+mT14a4ijvLSrPxXGEoA=",
+    "bounded-run/course/inputs/dtd/dblp-2023-06-28.dtd": "A+w1yzSkInVyoOidpAewa25Epswj4Zyrw7SbcCpfiX0=",
+    "bounded-run/course/inputs/jars/scholarchain-hadoop-assembly.jar": "TkGkuFSo2a14onSi7DjGx9LRhcwSn9+sy12asAox3vU=",
+    "bounded-run/course/inputs/openalex/openalex-authors-sample.jsonl": "sTAAtsxrc7kAw6S92c8t/Q2MQbM4VfaA+V8A5yHU34M=",
+    "bounded-run/course/inputs/openalex/openalex-works-sample.jsonl": "hQALnQGrSs1N6/eT70gMZ0bpwTVQ0xpywtnNjASDD3U=",
+    "bounded-run/course/inputs/orcid/orcid-synthetic-9999-0000-0000-0000.xml": "OeDacQLqu4bjrQXVSphm6pCldfcBlmKwXJW5011RCQA=",
+    "bounded-run/course/inputs/orcid/orcid-synthetic-9999-0000-0000-0019.xml": "FqTdOjBTUZGLdVsuvtaHcEgNhyDTCyWW30p4Fd3sJBk=",
+    "bounded-run/course/inputs/orcid/orcid-synthetic-9999-0000-0000-0027.xml": "f8zwjATPFfRFc14zLyO6sDXIOgYqPj1rXkF0R/EB8o4="
+  },
+  "status": "SUCCEEDED",
+  "terraformOutputs": {
+    "batch_task_definition_arns": {
+      "embedding": "arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-embedding:10",
+      "entity-resolution": "arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-entity-resolution:10",
+      "loader": "arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-loader:10"
+    },
+    "bucket_names": {
+      "artifact": "scholarchain-course-dd22322b-artifact",
+      "curated": "scholarchain-course-dd22322b-curated",
+      "graph": "scholarchain-course-dd22322b-graph",
+      "logs": "scholarchain-course-dd22322b-logs",
+      "rag": "scholarchain-course-dd22322b-rag",
+      "raw": "scholarchain-course-dd22322b-raw",
+      "reports": "scholarchain-course-dd22322b-reports"
+    },
+    "emr_bounds": {
+      "capacity_modes": [
+        "fixed",
+        "managed"
+      ],
+      "core_nodes": 1,
+      "execution_timeout_seconds": 3600,
+      "fixed_max_nodes": 2,
+      "hadoop_client_heap_mb": 3072,
+      "hadoop_step_timeout_seconds": 900,
+      "idle_timeout_seconds": 600,
+      "instance_type": "m6g.xlarge",
+      "managed_max_nodes": 3,
+      "max_nodes": 3,
+      "provision_timeout_seconds": 840,
+      "release": "emr-7.12.0",
+      "spark_step_timeout_seconds": 840,
+      "spot_task_max_nodes": 1
+    },
+    "emr_log_uri": "s3://scholarchain-course-dd22322b-logs/logs/emr/",
+    "pipeline_state_machine_arn": "arn:aws:states:us-east-1:<ACCOUNT-ID>:stateMachine:scholarchain-course-bounded-pipeline",
+    "region": "us-east-1",
+    "services_task_definition_arn": "arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-services:10"
+  },
+  "window": {
+    "end": "2026-11-21T22:58:01.882Z",
+    "start": "2026-11-21T22:44:52.516Z"
+  }
+}
