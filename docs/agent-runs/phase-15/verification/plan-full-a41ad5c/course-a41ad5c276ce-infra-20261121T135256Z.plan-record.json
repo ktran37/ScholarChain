@@ -1,0 +1,591 @@
+{
+  "schema": "plan-record-v1",
+  "environment": "course",
+  "kind": "infra",
+  "planFile": "course-a41ad5c276ce-infra-20261121T135256Z.tfplan",
+  "planSha256": "e42e76c34bdd9048e4766122879c3bf9dc8f2677108336d6dabe9f9d0216ae3b",
+  "gitSha": "a41ad5c276ce0b22d263743639c210890b813850",
+  "headSha": "a41ad5c276ce0b22d263743639c210890b813850",
+  "tree": "clean",
+  "targetAccount": "********8009",
+  "region": "us-east-1",
+  "callerRole": "ScholarChainReadOnly",
+  "createdAt": "2026-11-21T13:53:02Z",
+  "planLog": "course-a41ad5c276ce-infra-20261121T135256Z.plan.log",
+  "counts": {
+    "create": 238,
+    "update": 1,
+    "replace": 0,
+    "delete": 0,
+    "import": 3
+  },
+  "destructive": 0,
+  "taskDefinitionReplacements": 0,
+  "scaleDown": 0,
+  "protectedRoleDeletes": 0,
+  "iamChanges": [
+    {
+      "address": "module.batch_runner.aws_iam_role.sfn",
+      "type": "aws_iam_role",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.batch_runner.aws_iam_role_policy.sfn",
+      "type": "aws_iam_role_policy",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.embedding_worker.aws_iam_role.execution",
+      "type": "aws_iam_role",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.embedding_worker.aws_iam_role.submitter",
+      "type": "aws_iam_role",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.embedding_worker.aws_iam_role.worker",
+      "type": "aws_iam_role",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.embedding_worker.aws_iam_role_policy.execution",
+      "type": "aws_iam_role_policy",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.embedding_worker.aws_iam_role_policy.submitter",
+      "type": "aws_iam_role_policy",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.embedding_worker.aws_iam_role_policy.worker",
+      "type": "aws_iam_role_policy",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.foundation.aws_iam_role_policy.readonly_s3vectors",
+      "type": "aws_iam_role_policy",
+      "actions": [
+        "update"
+      ]
+    },
+    {
+      "address": "module.identity.aws_iam_role.deployer",
+      "type": "aws_iam_role",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.identity.aws_iam_role_policy.deployer",
+      "type": "aws_iam_role_policy",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.neptune.aws_iam_role.loader",
+      "type": "aws_iam_role",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.neptune.aws_iam_role_policy.loader",
+      "type": "aws_iam_role_policy",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.runtime.aws_iam_role.execution",
+      "type": "aws_iam_role",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.runtime.aws_iam_role.task[\"embedding\"]",
+      "type": "aws_iam_role",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.runtime.aws_iam_role.task[\"entity-resolution\"]",
+      "type": "aws_iam_role",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.runtime.aws_iam_role.task[\"loader\"]",
+      "type": "aws_iam_role",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.runtime.aws_iam_role.task[\"runtime\"]",
+      "type": "aws_iam_role",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.runtime.aws_iam_role_policy.execution",
+      "type": "aws_iam_role_policy",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.runtime.aws_iam_role_policy.task[\"embedding\"]",
+      "type": "aws_iam_role_policy",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.runtime.aws_iam_role_policy.task[\"entity-resolution\"]",
+      "type": "aws_iam_role_policy",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.runtime.aws_iam_role_policy.task[\"loader\"]",
+      "type": "aws_iam_role_policy",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.runtime.aws_iam_role_policy.task[\"runtime\"]",
+      "type": "aws_iam_role_policy",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.workflow.aws_iam_instance_profile.emr_ec2",
+      "type": "aws_iam_instance_profile",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.workflow.aws_iam_role.emr_ec2",
+      "type": "aws_iam_role",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.workflow.aws_iam_role.emr_service",
+      "type": "aws_iam_role",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.workflow.aws_iam_role.sfn",
+      "type": "aws_iam_role",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.workflow.aws_iam_role_policy.emr_ec2",
+      "type": "aws_iam_role_policy",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.workflow.aws_iam_role_policy.emr_service_pass",
+      "type": "aws_iam_role_policy",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.workflow.aws_iam_role_policy.sfn",
+      "type": "aws_iam_role_policy",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.workflow.aws_iam_role_policy_attachment.emr_service",
+      "type": "aws_iam_role_policy_attachment",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.workflow.aws_iam_service_linked_role.emr_cleanup",
+      "type": "aws_iam_service_linked_role",
+      "actions": [
+        "create"
+      ]
+    }
+  ],
+  "statefulChanges": [
+    {
+      "address": "module.batch_runner.aws_cloudwatch_log_group.sfn",
+      "type": "aws_cloudwatch_log_group",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.data_lake.aws_s3_bucket.this[\"artifact\"]",
+      "type": "aws_s3_bucket",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.data_lake.aws_s3_bucket.this[\"curated\"]",
+      "type": "aws_s3_bucket",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.data_lake.aws_s3_bucket.this[\"graph\"]",
+      "type": "aws_s3_bucket",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.data_lake.aws_s3_bucket.this[\"logs\"]",
+      "type": "aws_s3_bucket",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.data_lake.aws_s3_bucket.this[\"rag\"]",
+      "type": "aws_s3_bucket",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.data_lake.aws_s3_bucket.this[\"raw\"]",
+      "type": "aws_s3_bucket",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.data_lake.aws_s3_bucket.this[\"reports\"]",
+      "type": "aws_s3_bucket",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.dynamodb.aws_dynamodb_table.this[\"ArtifactRegistry\"]",
+      "type": "aws_dynamodb_table",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.dynamodb.aws_dynamodb_table.this[\"EntityLinkCache\"]",
+      "type": "aws_dynamodb_table",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.dynamodb.aws_dynamodb_table.this[\"EvidenceBundle\"]",
+      "type": "aws_dynamodb_table",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.dynamodb.aws_dynamodb_table.this[\"EvidenceLookup\"]",
+      "type": "aws_dynamodb_table",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.dynamodb.aws_dynamodb_table.this[\"IdempotencyKey\"]",
+      "type": "aws_dynamodb_table",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.dynamodb.aws_dynamodb_table.this[\"QueryJob\"]",
+      "type": "aws_dynamodb_table",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.dynamodb.aws_dynamodb_table.this[\"QuerySession\"]",
+      "type": "aws_dynamodb_table",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.dynamodb.aws_dynamodb_table.this[\"RunLedger\"]",
+      "type": "aws_dynamodb_table",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.dynamodb.aws_dynamodb_table.this[\"affiliation-edges\"]",
+      "type": "aws_dynamodb_table",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.dynamodb.aws_dynamodb_table.this[\"bridges\"]",
+      "type": "aws_dynamodb_table",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.dynamodb.aws_dynamodb_table.this[\"community-membership\"]",
+      "type": "aws_dynamodb_table",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.dynamodb.aws_dynamodb_table.this[\"component-membership\"]",
+      "type": "aws_dynamodb_table",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.dynamodb.aws_dynamodb_table.this[\"coreness\"]",
+      "type": "aws_dynamodb_table",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.dynamodb.aws_dynamodb_table.this[\"edge-support\"]",
+      "type": "aws_dynamodb_table",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.dynamodb.aws_dynamodb_table.this[\"path-evidence\"]",
+      "type": "aws_dynamodb_table",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.dynamodb.aws_dynamodb_table.this[\"researcher-metrics\"]",
+      "type": "aws_dynamodb_table",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.dynamodb.aws_dynamodb_table.this[\"researcher-resolution\"]",
+      "type": "aws_dynamodb_table",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.dynamodb.aws_dynamodb_table.this[\"researcher-uncertainty\"]",
+      "type": "aws_dynamodb_table",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.dynamodb.aws_dynamodb_table.this[\"work-topic-links\"]",
+      "type": "aws_dynamodb_table",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.embedding_worker.aws_cloudwatch_log_group.worker",
+      "type": "aws_cloudwatch_log_group",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.embedding_worker.aws_sqs_queue.dlq",
+      "type": "aws_sqs_queue",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.embedding_worker.aws_sqs_queue.jobs",
+      "type": "aws_sqs_queue",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.identity.aws_secretsmanager_secret.this[\"anthropic\"]",
+      "type": "aws_secretsmanager_secret",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.identity.aws_secretsmanager_secret.this[\"api-token\"]",
+      "type": "aws_secretsmanager_secret",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.identity.aws_secretsmanager_secret.this[\"voyage\"]",
+      "type": "aws_secretsmanager_secret",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.neptune.aws_cloudwatch_log_group.audit",
+      "type": "aws_cloudwatch_log_group",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.neptune.aws_neptune_cluster.this",
+      "type": "aws_neptune_cluster",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.neptune.aws_neptune_cluster_instance.writer",
+      "type": "aws_neptune_cluster_instance",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.observability.aws_cloudwatch_log_group.ecs_events",
+      "type": "aws_cloudwatch_log_group",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.runtime.aws_cloudwatch_log_group.this[\"embedding\"]",
+      "type": "aws_cloudwatch_log_group",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.runtime.aws_cloudwatch_log_group.this[\"entity-resolution\"]",
+      "type": "aws_cloudwatch_log_group",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.runtime.aws_cloudwatch_log_group.this[\"loader\"]",
+      "type": "aws_cloudwatch_log_group",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.runtime.aws_cloudwatch_log_group.this[\"services\"]",
+      "type": "aws_cloudwatch_log_group",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.vectors.aws_s3vectors_index.this[\"collaboration-community-v1\"]",
+      "type": "aws_s3vectors_index",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.vectors.aws_s3vectors_index.this[\"collaboration-path-v1\"]",
+      "type": "aws_s3vectors_index",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.vectors.aws_s3vectors_index.this[\"paper-abstract-v1\"]",
+      "type": "aws_s3vectors_index",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.vectors.aws_s3vectors_index.this[\"researcher-profile-v1\"]",
+      "type": "aws_s3vectors_index",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.vectors.aws_s3vectors_index.this[\"topic-institution-summary-v1\"]",
+      "type": "aws_s3vectors_index",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.vectors.aws_s3vectors_vector_bucket.this",
+      "type": "aws_s3vectors_vector_bucket",
+      "actions": [
+        "create"
+      ]
+    },
+    {
+      "address": "module.workflow.aws_cloudwatch_log_group.sfn",
+      "type": "aws_cloudwatch_log_group",
+      "actions": [
+        "create"
+      ]
+    }
+  ],
+  "applied": false
+}
