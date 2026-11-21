@@ -78,6 +78,17 @@ run "capacity_modes_with_one_spot_task_node" {
     )
     error_message = "capacityMode managed must add a Spot-only task fleet at target 0 with a 10-minute Spot resize bound."
   }
+  # P15-WO-19: Step Functions' createCluster schema rejected the definition with
+  # 'The field "AllocationStrategy" is not supported by Step Functions' (full deploy at a41ad5c).
+  # The launch timeout stays; no AllocationStrategy may appear anywhere in the definition.
+  assert {
+    condition = (
+      !strcontains(jsonencode(local.definition), "AllocationStrategy") &&
+      local.definition.States.CreateClusterManaged.Arguments.Instances.InstanceFleets[2].LaunchSpecifications.SpotSpecification == { TimeoutDurationMinutes = 10, TimeoutAction = "TERMINATE_CLUSTER" } &&
+      local.definition.States.CreateClusterManaged.Arguments.Instances.InstanceFleets[2].ResizeSpecifications.SpotResizeSpecification == { TimeoutDurationMinutes = 10 }
+    )
+    error_message = "The state machine definition must not contain AllocationStrategy (unsupported by the Step Functions createCluster integration); the Spot launch and resize timeouts stay at 10 minutes."
+  }
   # P15-WO-06a (review finding 6): decision C12, primary and core on-demand only, in both shapes.
   assert {
     condition = alltrue(flatten([for s in ["CreateClusterFixed", "CreateClusterManaged"] : [

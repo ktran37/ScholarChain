@@ -39,6 +39,8 @@
 # (TimeoutDurationMinutes 10): when Spot capacity is not provisioned within it, "the resize
 # workflow will stop provisioning of Spot instances"; the cluster keeps running on its core node
 # (https://docs.aws.amazon.com/emr/latest/APIReference/API_SpotResizingSpecification.html).
+# No AllocationStrategy is set (P15-WO-19): Step Functions' createCluster schema rejects the field;
+# the resize default on EMR 6.9.0 and later is price-capacity-optimized (same page).
 # Unverified live: API_InstanceFleetConfig says at least one target "should be greater than 0"; if
 # RunJobFlow refuses a target-0 task fleet, CreateClusterManaged fails before any cluster exists.
 #
@@ -440,17 +442,22 @@ locals {
       InstanceFleetType   = "TASK"
       TargetSpotCapacity  = 0
       InstanceTypeConfigs = [local.fleet_type]
-      # AllocationStrategy valid values are lowercase and hyphenated (P12-R1-11):
-      # https://docs.aws.amazon.com/emr/latest/APIReference/API_SpotProvisioningSpecification.html
-      # TimeoutAction applies at initial provisioning only (target 0: nothing to provision).
+      # No AllocationStrategy field anywhere (P15-WO-19): the Step Functions createCluster
+      # integration rejected the definition with SCHEMA_VALIDATION_FAILED 'The field
+      # "AllocationStrategy" is not supported by Step Functions'. Both former occurrences are
+      # removed. Launch: TimeoutAction applies at initial provisioning only, and the target is 0, so
+      # nothing is provisioned at launch
+      # (https://docs.aws.amazon.com/emr/latest/APIReference/API_SpotProvisioningSpecification.html).
       LaunchSpecifications = {
-        SpotSpecification = { TimeoutDurationMinutes = 10, TimeoutAction = "TERMINATE_CLUSTER", AllocationStrategy = "price-capacity-optimized" }
+        SpotSpecification = { TimeoutDurationMinutes = 10, TimeoutAction = "TERMINATE_CLUSTER" }
       }
       # Bounds every managed-scaling resize of this fleet: unprovisioned Spot capacity stops the
-      # resize after 10 minutes, the cluster keeps running
+      # resize after 10 minutes, the cluster keeps running. Resize allocation strategy: "If you run
+      # Amazon EMR releases 6.9.0 or higher, the default is price-capacity-optimized" (emr_release
+      # is 7.x), the value set here before
       # (https://docs.aws.amazon.com/emr/latest/APIReference/API_SpotResizingSpecification.html).
       ResizeSpecifications = {
-        SpotResizeSpecification = { TimeoutDurationMinutes = 10, AllocationStrategy = "price-capacity-optimized" }
+        SpotResizeSpecification = { TimeoutDurationMinutes = 10 }
       }
     }] : []
   )

@@ -1,0 +1,15 @@
+# P15-WO-19 code review (condensed by the orchestrator from the code-reviewer's final message, 2026-11-21)
+
+Verdict: APPROVE WITH CONDITIONS. The fix removes the only two `AllocationStrategy` fields from the rendered definition; the approved bounds are unchanged (fixed: primary 1 + core 1; managed: Spot task fleet target 0, 10-minute launch timeout with TERMINATE_CLUSTER, 10-minute resize timeout, ComputeLimits and `terraform_data.bounds` unchanged); the new assertion (`offline.tftest.hcl:84-91`) fails on the old code three ways by reading. `git log -S AllocationStrategy` finds no test, script or manifest that uses the field.
+
+Findings:
+1. MEDIUM `modules/workflow/main.tf:459-461, 465-475`: the task fleet, `LaunchSpecifications`, `ResizeSpecifications`, `TargetSpotCapacity` and `ManagedScalingPolicy` had never been sent to Step Functions before `a41ad5c` (`emr_spot_task_max_nodes` 0 until `5f9c399`); the work order's "created with it in Phase 14" is wrong, the README's account is right. Main risk `ResizeSpecifications.SpotResizeSpecification`, second `ManagedScalingPolicy` (from the reviewer's memory, not checked against docs). If rejected, keeping the 10-minute resize bound in an `elasticmapreduce:createCluster` state is impossible: a human decision (drop the bound, or move CreateClusterManaged to `aws-sdk:emr:runJobFlow` with an IAM review).
+2. LOW `infra/terraform/README.md:244-246`: "reports only the first schema error" is an inference (one diagnostic for two occurrences may also be merged messages); "have not been sent to it yet" should read "were sent at a41ad5c but are not shown to be accepted".
+3. LOW `README.md:240-243`, `main.tf:454-458`: "no effect on the Spot behaviour" is sure for launch (target 0) but unverified for resize (rests on the quoted EMR 6.9.0+ default, not checked by the reviewer; the emr-7.x restriction is in the course root, not the module).
+4-6. INFO: scope, bounds, test and README otherwise correct.
+
+Conditions: C1 the infra-engineer's real fmt, validate and test output; C2 the human decides on the read-only `aws stepfunctions validate-state-machine-definition` of the new plan's pipeline definition before the apply; if it reports `ResizeSpecifications` or `ManagedScalingPolicy`, the bound decision goes to the human first. Findings 2 and 3 are non-blocking wording fixes.
+
+Guard blocks reported by the reviewer: `git -C <repo> diff -- ...` (x3) and `git grep ... a41ad5c -- ...` are not on the reviewer allowlist; the plain `git diff` / `git log` forms were used.
+
+C1 met by the orchestrator (read from `target/check/20261121T142420Z/`): `summary.txt` terraform-fmt PASSED, terraform-init PASSED, terraform-validate PASSED ("Success! The configuration is valid."), terraform-test PASSED ("PASS: 111 terraform test runs"; workflow module 5/5 runs pass), trivy, shell-syntax, shell-lint PASSED; "PARTIAL RUN - NOT A PASS" because sbt-check and other non-Terraform steps were skipped by design. Script tests: `target/check/20261121T142458Z` ("script test files failed: 0").

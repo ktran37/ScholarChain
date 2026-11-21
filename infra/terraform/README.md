@@ -231,6 +231,21 @@ decisions: a task target of 1 at creation (brings the initial-provisioning timeo
 TERMINATE_CLUSTER could end B before it starts) or `SWITCH_TO_ON_DEMAND` (an on-demand task node,
 against decision C12).
 
+**No `AllocationStrategy` (P15-WO-19).** The full deploy at `a41ad5c` failed on
+`module.workflow.aws_sfn_state_machine.pipeline` with `SCHEMA_VALIDATION_FAILED: The field
+"AllocationStrategy" is not supported by Step Functions`. The task fleet carried the field twice
+(`LaunchSpecifications.SpotSpecification` and `ResizeSpecifications.SpotResizeSpecification`); it
+had never been sent to Step Functions before, because the Phase 14 state machine was rendered with
+`emr_spot_task_max_nodes = 0` (no task fleet). Both occurrences are removed, and the offline test
+asserts that the definition contains no `AllocationStrategy`. Effect: none on the bounds or on the
+Spot behaviour. At launch the task target is 0, so no Spot instance is allocated; for resizes, "If
+you run Amazon EMR releases 6.9.0 or higher, the default is `price-capacity-optimized`"
+(https://docs.aws.amazon.com/emr/latest/APIReference/API_SpotResizingSpecification.html), which is
+the value set before, and the course root allows emr-7.x only. Step Functions reports only the first
+schema error, and the rest of the task fleet and `ManagedScalingPolicy` have not been sent to it yet,
+so `aws stepfunctions validate-state-machine-definition` on the planned definition (read-only, it
+creates nothing and returns up to 100 diagnostics) is the check to run before apply.
+
 **Capacity evidence for B.** Managed scaling decisions are visible in the CloudWatch EMR metrics
 `TotalUnitsRequested`, `TotalNodesRequested`, `TaskNodesRequested`, `TotalUnitsRunning` and
 `TotalNodesRunning` (https://docs.aws.amazon.com/emr/latest/ManagementGuide/UsingEMR_ViewingMetrics.html),
