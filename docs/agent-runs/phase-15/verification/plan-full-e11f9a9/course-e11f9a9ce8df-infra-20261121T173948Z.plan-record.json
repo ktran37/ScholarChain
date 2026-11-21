@@ -1,0 +1,44 @@
+{
+  "schema": "plan-record-v1",
+  "environment": "course",
+  "kind": "infra",
+  "planFile": "course-e11f9a9ce8df-infra-20261121T173948Z.tfplan",
+  "planSha256": "0a9ca1a7c1fe264b6d6520e725fc2a7fdff5bf6a248a0453464496f91ada7755",
+  "gitSha": "e11f9a9ce8df50f1a051ef84901a939a39a66d60",
+  "headSha": "e11f9a9ce8df50f1a051ef84901a939a39a66d60",
+  "tree": "clean",
+  "targetAccount": "********8009",
+  "region": "us-east-1",
+  "callerRole": "ScholarChainReadOnly",
+  "createdAt": "2026-11-21T17:40:01Z",
+  "planLog": "course-e11f9a9ce8df-infra-20261121T173948Z.plan.log",
+  "counts": {
+    "create": 0,
+    "update": 6,
+    "replace": 5,
+    "delete": 0,
+    "import": 0
+  },
+  "destructive": 0,
+  "taskDefinitionReplacements": 5,
+  "scaleDown": 0,
+  "protectedRoleDeletes": 0,
+  "iamChanges": [
+    {
+      "address": "module.embedding_worker.aws_iam_role.submitter",
+      "type": "aws_iam_role",
+      "actions": [
+        "update"
+      ]
+    },
+    {
+      "address": "module.workflow.aws_iam_role_policy.emr_ec2",
+      "type": "aws_iam_role_policy",
+      "actions": [
+        "update"
+      ]
+    }
+  ],
+  "statefulChanges": [],
+  "applied": false
+}
