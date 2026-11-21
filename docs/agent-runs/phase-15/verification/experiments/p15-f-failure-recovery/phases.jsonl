@@ -1,0 +1,6 @@
+{"at": "2026-11-21T23:26:20.021Z", "entries": ["v1", "v2", "poison"], "exitCode": 0, "failed": "not recorded", "phase": "1-valid-and-poison", "successful": 3}
+{"at": "2026-11-21T23:31:04.019Z", "event": "condition-met", "phase": "2-valid-processed"}
+{"at": "2026-11-21T23:31:04.019Z", "entries": ["dup"], "exitCode": 0, "failed": "not recorded", "phase": "2-duplicate", "successful": 1}
+{"at": "2026-11-21T23:48:58.172Z", "event": "condition-met", "phase": "3-poison-in-dlq"}
+{"at": "2026-11-21T23:48:58.172Z", "entries": ["v3"], "exitCode": 0, "failed": "not recorded", "phase": "3-recovery", "successful": 1}
+{"at": "2026-11-21T23:56:51.496Z", "event": "condition-met", "phase": "4-drained"}

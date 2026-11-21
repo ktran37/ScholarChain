@@ -1,0 +1,47 @@
+{
+  "effectiveVectorCap": 1000,
+  "ledgerVersion": "experiment-vector-ledger/2",
+  "manifestVectorCap": 1000,
+  "perPassMaxVectors": 1000,
+  "projectCap": 10000,
+  "runs": [
+    {
+      "basis": "max(worker written None, messages sent 300, accepted 300)",
+      "dir": "target/experiments/p15-c-embedding-backlog-r2/raw-run-01",
+      "run": [
+        "p15-c-embedding-backlog-r2",
+        "2026-11-21T20:25:09.425Z"
+      ],
+      "vectors": 300
+    },
+    {
+      "basis": "max(worker written 300, messages sent 300, accepted 300)",
+      "dir": "target/experiments/p15-c-embedding-backlog-r3/raw-run-01",
+      "run": [
+        "p15-c-embedding-backlog-r3",
+        "2026-11-21T23:09:48.199Z"
+      ],
+      "vectors": 300
+    },
+    {
+      "basis": "upper bound: no summary.json; --count 300 minus 300 entries the AWS CLI refused before any request (exit 252 ParamValidation)",
+      "dir": "target/experiments/p15-c-embedding-backlog/raw-run-01",
+      "run": [
+        "p15-c-embedding-backlog",
+        "2026-11-21T17:56:56.841Z"
+      ],
+      "vectors": 0
+    },
+    {
+      "basis": "upper bound: no summary.json; V1, V2, V3",
+      "dir": "target/experiments/p15-f-failure-recovery/raw-run-01",
+      "run": [
+        "p15-f-failure-recovery",
+        "2026-11-21T23:26:16.522Z"
+      ],
+      "vectors": 3
+    }
+  ],
+  "sparkRunId": "run-f0ef773361c316dad065439b2b9875f1",
+  "used": 603
+}

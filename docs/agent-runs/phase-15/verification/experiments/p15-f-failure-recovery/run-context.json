@@ -1,0 +1,70 @@
+{
+  "argv": [
+    "experiments/embedding/failure.py",
+    "--chunks",
+    "experiments/p15-f-failure-recovery/chunks.jsonl",
+    "--chunks-sha256",
+    "b02259a3decaeeaf69b1600d5d4a6f31885730fe8d401c0d5393ff9466bc8fd2",
+    "--embedding-model",
+    "voyage-4-lite",
+    "--submit-profile",
+    "scholarchain-embedding-submitter",
+    "--read-profile",
+    "scholarchain-readonly",
+    "--poll-seconds",
+    "30",
+    "--reserve-seconds",
+    "600"
+  ],
+  "bounds": {
+    "costBoundUsd": 0.1,
+    "maxClients": 1,
+    "maxTotalQueries": 5,
+    "wallClockSeconds": 3600
+  },
+  "clock": "local system clock, UTC, millisecond ISO-8601 (NTP-synchronised host assumed); AWS-side series keep their own server timestamps",
+  "experimentId": "p15-f-failure-recovery",
+  "experimentRunId": "run-72306cdfaad27673dd37fd12408109db",
+  "headSha": "1048a4891d3749d17059eea380bd496e7ef87d8a",
+  "libVersion": "experiment-lib/1",
+  "offlineTestRun": false,
+  "region": "us-east-1",
+  "schema": "experiment-run-context-v1",
+  "startedAt": "2026-11-21T23:26:16.522Z",
+  "toolOverridesPresent": [],
+  "vectorLedger": {
+    "ledgerVersion": "experiment-vector-ledger/2",
+    "projectCap": 10000,
+    "runs": [
+      {
+        "basis": "max(worker written None, messages sent 300, accepted 300)",
+        "dir": "target/experiments/p15-c-embedding-backlog-r2/raw-run-01",
+        "run": [
+          "p15-c-embedding-backlog-r2",
+          "2026-11-21T20:25:09.425Z"
+        ],
+        "vectors": 300
+      },
+      {
+        "basis": "max(worker written 300, messages sent 300, accepted 300)",
+        "dir": "target/experiments/p15-c-embedding-backlog-r3/raw-run-01",
+        "run": [
+          "p15-c-embedding-backlog-r3",
+          "2026-11-21T23:09:48.199Z"
+        ],
+        "vectors": 300
+      },
+      {
+        "basis": "upper bound: no summary.json; --count 300 minus 300 entries the AWS CLI refused before any request (exit 252 ParamValidation)",
+        "dir": "target/experiments/p15-c-embedding-backlog/raw-run-01",
+        "run": [
+          "p15-c-embedding-backlog",
+          "2026-11-21T17:56:56.841Z"
+        ],
+        "vectors": 0
+      }
+    ],
+    "used": 600
+  },
+  "version": "experiment-failure-recovery/2"
+}

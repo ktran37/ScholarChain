@@ -1,0 +1,5 @@
+{
+  "schema": "experiment-counters-v1",
+  "totalQueries": 5,
+  "unit": "SQS messages"
+}

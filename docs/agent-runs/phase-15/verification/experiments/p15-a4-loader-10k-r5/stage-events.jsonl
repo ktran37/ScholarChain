@@ -1,0 +1,2 @@
+{"at": "2026-11-21T23:32:04.480Z", "commandSha256": "b3dff74a6c40e24c5550d899f7da654836f40f1681a26f55b65d6f20d25396ed", "event": "start", "script": "scripts/run-batch-task.sh", "stage": "loader", "taskDefinition": "scholarchain-course-loader:10"}
+{"at": "2026-11-21T23:33:09.736Z", "event": "end", "exitCode": 1, "stage": "loader"}

@@ -1,0 +1,8 @@
+{
+  "filesVerified": 30,
+  "outputDir": "target/experiments/p15-a3-spark-10k-r5/raw-run-01",
+  "previousHeadSha": "4126ce121e96a68ea8c9c009a6223ed3fbe7fd2b",
+  "runRecord": "target/experiments/p15-a3-spark-10k-r5/20261121T231055Z/run-record.json",
+  "runRecordSha256": "ec5e0e40da7a1dc5887e1178c14e027bee6a50148feb6bf7ac1724c9463eb04f",
+  "stageResultSha256": "4e5e07229be1150cda4323b3b200df3a50245be47978bd4c1a9ad1fc0cf6930e"
+}

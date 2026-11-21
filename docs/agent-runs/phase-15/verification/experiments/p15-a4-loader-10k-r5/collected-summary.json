@@ -1,0 +1,19 @@
+{
+  "collectedAt": "2026-11-21T23:33:09.736Z",
+  "collectorVersion": "experiment-pipeline-collect/3",
+  "loader": {
+    "batchRun": "present",
+    "capMatchesRequest": "not recorded",
+    "counters": {},
+    "durationMs": 10337,
+    "exitCode": 4,
+    "outcome": "DEPENDENCY",
+    "passWroteVectors": false,
+    "requestedVectorCap": 1000,
+    "summaryVersion": "experiment-summaries/1",
+    "vectorCap": "not recorded in this pass (no recorded pass of this run wrote vectors)",
+    "vectorsWithheldByCap": "not recorded in this pass (no recorded pass of this run wrote vectors)",
+    "withheldFromWritingPass": "not recorded"
+  },
+  "stage": "loader"
+}

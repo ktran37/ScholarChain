@@ -1,0 +1,3 @@
+2026-11-21T23:32:04.480Z loader start {"commandSha256": "b3dff74a6c40e24c5550d899f7da654836f40f1681a26f55b65d6f20d25396ed", "script": "scripts/run-batch-task.sh", "taskDefinition": "scholarchain-course-loader:10"}
+2026-11-21T23:33:09.736Z loader end {"exitCode": 1}
+2026-11-21T23:33:09.736Z ::fail:: ExperimentError: loader stage ended with exit 1 (kept and labelled; not retried)

@@ -1,0 +1,23 @@
+$ scripts/run-batch-task.sh --env course --family loader --args-json ["--snapshot", "snapshot-2026-11-20", "--run-id", "run-f0ef773361c316dad065439b2b9875f1", "--max-vectors", "1000", "--vector-cap", "1000"] --max-minutes 30 --report-dir /Users/ktran/Downloads/cs441/ScholarChain/target/experiments/p15-a4-loader-10k-r5/raw-run-01/stages/loader/report --approval-record docs/agent-runs/phase-15/human-gate-batch-p15-a-loader-r5.md --execute
+--- stdout
+::step:: check inputs
+::ok:: family loader; task definition scholarchain-course-loader:10; bound 30 min (server-side, at most 120 min)
+batch-task execution:
+  state machine    : scholarchain-course-batch-task
+  task definition  : scholarchain-course-loader:10 (image, roles, CPU, memory and network from Terraform; not overridden)
+  command          : ["loader","--snapshot","snapshot-2026-11-20","--run-id","run-f0ef773361c316dad065439b2b9875f1","--max-vectors","1000","--vector-cap","1000","--max-seconds","1680"] (BatchMain family loader, then its arguments)
+  input            : {"family":"loader","taskDefinition":"arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-loader:10","command":["loader","--snapshot","snapshot-2026-11-20","--run-id","run-f0ef773361c316dad065439b2b9875f1","--max-vectors","1000","--vector-cap","1000","--max-seconds","1680"],"maxSeconds":1800}
+  BatchMain bound  : --max-seconds 1680 s (appended: maxSeconds 1800 - 120 s stop margin)
+  record lines     : task-definition: scholarchain-course-loader:10
+                     command-sha256: b3dff74a6c40e24c5550d899f7da654836f40f1681a26f55b65d6f20d25396ed
+::step:: check approval record
+::ok:: approval record /Users/ktran/Downloads/cs441/ScholarChain/docs/agent-runs/phase-15/human-gate-batch-p15-a-loader-r5.md; execution name loader-a1-351dc7e48b77f127558e3c38f2024db4384274fd
+::step:: aws stepfunctions start-execution (loader)
+::ok:: execution loader-a1-351dc7e48b77f127558e3c38f2024db4384274fd started
+::step:: wait for the execution (server-side bound 30 min; polling every 30 s, at most 80 polls)
+  23:32:07Z status=RUNNING poll=1/80
+  23:32:38Z status=RUNNING poll=2/80
+  23:33:09Z status=FAILED poll=3/80
+
+--- stderr
+::fail:: execution FAILED: TaskFailed: exit code 4: Essential container in task exited; report /Users/ktran/Downloads/cs441/ScholarChain/target/experiments/p15-a4-loader-10k-r5/raw-run-01/stages/loader/report/batch-task.json

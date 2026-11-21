@@ -1,0 +1,12 @@
+{
+    "events": [
+        {
+            "logStreamName": "loader/loader/76df552aaf064320969a9207a90c717c",
+            "timestamp": 1795303956981,
+            "message": "{\"event\":\"batch_run\",\"schemaVersion\":\"batch-run-summary-v1\",\"codeVersion\":\"services-batch-main/3\",\"family\":\"loader\",\"outcome\":\"DEPENDENCY\",\"exitCode\":4,\"startedAt\":\"2026-11-21T23:32:26.641159556Z\",\"finishedAt\":\"2026-11-21T23:32:36.978320373Z\",\"durationMs\":10337,\"provenance\":{\"family\":\"loader\",\"snapshot\":\"snapshot-2026-11-20\",\"runId\":\"run-f0ef773361c316dad065439b2b9875f1\",\"inputPath\":\"s3://scholarchain-course-dd22322b-graph/graph/spark/snapshot-2026-11-20/run-f0ef773361c316dad065439b2b9875f1/\",\"outputPath\":\"neptune, dynamodb and s3vectors for run run-f0ef773361c316dad065439b2b9875f1\",\"ruleVersion\":\"storage-loader/12\"},\"counters\":{},\"detail\":\"model clients not built: the voyage API key was not read: secret not read (SdkClientException)\"}",
+            "ingestionTime": 1795303960803,
+            "eventId": "40036616098547064155073153544305087785848075993848545280"
+        }
+    ],
+    "searchedLogStreams": []
+}

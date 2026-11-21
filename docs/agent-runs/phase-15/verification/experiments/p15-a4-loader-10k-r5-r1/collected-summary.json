@@ -1,0 +1,36 @@
+{
+  "collectedAt": "2026-11-21T23:57:03.713Z",
+  "collectorVersion": "experiment-pipeline-collect/3",
+  "loader": {
+    "batchRun": "present",
+    "capMatchesRequest": true,
+    "counters": {
+      "attempt": 39,
+      "entries": 79,
+      "entriesLOADED": 12,
+      "entriesNOT_SELECTED": 57,
+      "entriesSUBMITTED": 10,
+      "neptuneLoads": 2,
+      "portItemsWritten": 86196,
+      "portMessagesDeleted": 0,
+      "portMessagesReceived": 0,
+      "portMessagesSent": 0,
+      "portNeptuneLoadsSubmitted": 2,
+      "portNeptuneSubmitsUnknown": 0,
+      "portObjectsCreated": 1976,
+      "portVectorsPut": 1000,
+      "rejectionObjects": 0,
+      "vectorCap": 1000,
+      "vectorsWithheldByCap": 27976
+    },
+    "durationMs": 283303,
+    "exitCode": 5,
+    "outcome": "INCOMPLETE",
+    "passWroteVectors": true,
+    "requestedVectorCap": 1000,
+    "summaryVersion": "experiment-summaries/1",
+    "vectorCap": 1000,
+    "vectorsWithheldByCap": 27976
+  },
+  "stage": "loader"
+}
