@@ -1,0 +1,56 @@
+{
+  "collectedAt": "2026-11-21T20:59:24.572Z",
+  "collectorVersion": "experiment-pipeline-collect/2",
+  "er": {
+    "batchRun": "present",
+    "decisions": 125756,
+    "decisionsPerTask": {
+      "RESEARCHER_IDENTITY": {
+        "accepted": 983,
+        "conflict": 1,
+        "input": 52882,
+        "invalid": 27126,
+        "overflow": 0,
+        "rejected": 169,
+        "unresolved": 24603
+      },
+      "WORK": {
+        "accepted": 0,
+        "conflict": 88806,
+        "input": 465985,
+        "invalid": 22,
+        "overflow": 365963,
+        "rejected": 11013,
+        "unresolved": 181
+      },
+      "llm": {
+        "LLM_CALL_BUDGET_EXHAUSTED": 24693,
+        "LLM_MALFORMED": 5,
+        "llmDecided": 95,
+        "llmFailedClosed": 5,
+        "llmSkipped": 24693
+      }
+    },
+    "durationMs": 394497,
+    "erRunId": "run-53dbf126e1f5140cd9925dda63d3dabe",
+    "exitCode": 0,
+    "inputBytes": {
+      "match-candidates.jsonl": 466775447,
+      "pair-candidates.jsonl": 6268499,
+      "selected-works.jsonl": 16319625
+    },
+    "inputBytesRead": 489365404,
+    "inputBytesTotal": 489363571,
+    "inputLimitBytes": 805306368,
+    "inputLimitMaxHeapBytes": 6442450944,
+    "inputShare": {
+      "match-candidates.jsonl": 0.953842,
+      "pair-candidates.jsonl": 0.012809,
+      "selected-works.jsonl": 0.033349
+    },
+    "outcome": "OK",
+    "peakHeapBytes": "not recorded",
+    "summaryVersion": "experiment-summaries/1"
+  },
+  "stage": "er"
+}
