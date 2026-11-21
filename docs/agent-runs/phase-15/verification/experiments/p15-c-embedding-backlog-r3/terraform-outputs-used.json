@@ -1,0 +1,9 @@
+{
+  "outputs": {
+    "ecs_cluster_name": "scholarchain-course",
+    "ecs_events_log_group_name": "/aws/events/scholarchain-course-ecs",
+    "embedding_dlq_url": "https://sqs.us-east-1.amazonaws.com/<ACCOUNT-ID>/scholarchain-course-embedding-jobs-dlq",
+    "embedding_queue_url": "https://sqs.us-east-1.amazonaws.com/<ACCOUNT-ID>/scholarchain-course-embedding-jobs",
+    "embedding_worker_service_name": "embedding-worker"
+  }
+}

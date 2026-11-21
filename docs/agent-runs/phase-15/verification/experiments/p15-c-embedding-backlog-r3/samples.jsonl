@@ -1,0 +1,21 @@
+{"at": "2026-11-21T23:09:49.996Z", "delayed": 0, "desired": 0, "dlqInFlight": 0, "dlqVisible": 0, "inFlight": 0, "note": "baseline", "pending": 0, "readErrors": [], "running": 0, "visible": 0}
+{"at": "2026-11-21T23:10:39.205Z", "delayed": 0, "desired": 0, "dlqInFlight": 0, "dlqVisible": 0, "inFlight": 0, "pending": 0, "readErrors": [], "running": 0, "visible": 300}
+{"at": "2026-11-21T23:11:10.419Z", "delayed": 0, "desired": 0, "dlqInFlight": 0, "dlqVisible": 0, "inFlight": 0, "pending": 0, "readErrors": [], "running": 0, "visible": 300}
+{"at": "2026-11-21T23:11:42.041Z", "delayed": 0, "desired": 0, "dlqInFlight": 0, "dlqVisible": 0, "inFlight": 0, "pending": 0, "readErrors": [], "running": 0, "visible": 300}
+{"at": "2026-11-21T23:12:14.013Z", "delayed": 0, "desired": 0, "dlqInFlight": 0, "dlqVisible": 0, "inFlight": 0, "pending": 0, "readErrors": [], "running": 0, "visible": 300}
+{"at": "2026-11-21T23:12:45.191Z", "delayed": 0, "desired": 0, "dlqInFlight": 0, "dlqVisible": 0, "inFlight": 0, "pending": 0, "readErrors": [], "running": 0, "visible": 300}
+{"at": "2026-11-21T23:13:16.469Z", "delayed": 0, "desired": 1, "dlqInFlight": 0, "dlqVisible": 0, "inFlight": 0, "pending": 1, "readErrors": [], "running": 0, "visible": 300}
+{"at": "2026-11-21T23:13:47.635Z", "delayed": 0, "desired": 1, "dlqInFlight": 0, "dlqVisible": 0, "inFlight": 0, "pending": 0, "readErrors": [], "running": 1, "visible": 300}
+{"at": "2026-11-21T23:14:18.805Z", "delayed": 0, "desired": 1, "dlqInFlight": 0, "dlqVisible": 0, "inFlight": 0, "pending": 0, "readErrors": [], "running": 1, "visible": 0}
+{"at": "2026-11-21T23:14:51.054Z", "delayed": 0, "desired": 1, "dlqInFlight": 0, "dlqVisible": 0, "inFlight": 0, "pending": 0, "readErrors": [], "running": 0, "visible": 0}
+{"at": "2026-11-21T23:15:22.591Z", "delayed": 0, "desired": 1, "dlqInFlight": 0, "dlqVisible": 0, "inFlight": 0, "pending": 0, "readErrors": [], "running": 1, "visible": 0}
+{"at": "2026-11-21T23:15:53.786Z", "delayed": 0, "desired": 1, "dlqInFlight": 0, "dlqVisible": 0, "inFlight": 0, "pending": 0, "readErrors": [], "running": 1, "visible": 0}
+{"at": "2026-11-21T23:16:25.382Z", "delayed": 0, "desired": 1, "dlqInFlight": 0, "dlqVisible": 0, "inFlight": 0, "pending": 0, "readErrors": [], "running": 0, "visible": 0}
+{"at": "2026-11-21T23:16:57.313Z", "delayed": 0, "desired": 1, "dlqInFlight": 0, "dlqVisible": 0, "inFlight": 0, "pending": 0, "readErrors": [], "running": 1, "visible": 0}
+{"at": "2026-11-21T23:17:28.518Z", "delayed": 0, "desired": 1, "dlqInFlight": 0, "dlqVisible": 0, "inFlight": 0, "pending": 0, "readErrors": [], "running": 1, "visible": 0}
+{"at": "2026-11-21T23:18:00.523Z", "delayed": 0, "desired": 1, "dlqInFlight": 0, "dlqVisible": 0, "inFlight": 0, "pending": 1, "readErrors": [], "running": 0, "visible": 0}
+{"at": "2026-11-21T23:18:31.727Z", "delayed": 0, "desired": 1, "dlqInFlight": 0, "dlqVisible": 0, "inFlight": 0, "pending": 0, "readErrors": [], "running": 1, "visible": 0}
+{"at": "2026-11-21T23:19:03.188Z", "delayed": 0, "desired": 1, "dlqInFlight": 0, "dlqVisible": 0, "inFlight": 0, "pending": 0, "readErrors": [], "running": 1, "visible": 0}
+{"at": "2026-11-21T23:19:34.765Z", "delayed": 0, "desired": 1, "dlqInFlight": 0, "dlqVisible": 0, "inFlight": 0, "pending": 1, "readErrors": [], "running": 0, "visible": 0}
+{"at": "2026-11-21T23:20:05.921Z", "delayed": 0, "desired": 1, "dlqInFlight": 0, "dlqVisible": 0, "inFlight": 0, "pending": 0, "readErrors": [], "running": 1, "visible": 0}
+{"at": "2026-11-21T23:20:37.297Z", "delayed": 0, "desired": 0, "dlqInFlight": 0, "dlqVisible": 0, "inFlight": 0, "pending": 0, "readErrors": [], "running": 0, "visible": 0}

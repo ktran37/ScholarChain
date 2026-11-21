@@ -1,0 +1,40 @@
+{
+    "events": [
+        {
+            "logStreamName": "embedding-worker/embedding-worker/caac37b6c3f544ecbdd8438048bf7af5",
+            "timestamp": 1795302863751,
+            "message": "{\"event\":\"batch_run\",\"schemaVersion\":\"batch-run-summary-v1\",\"codeVersion\":\"services-batch-main/3\",\"family\":\"embedding\",\"outcome\":\"OK\",\"exitCode\":0,\"startedAt\":\"2026-11-21T23:13:23.445323637Z\",\"finishedAt\":\"2026-11-21T23:14:23.748731009Z\",\"durationMs\":60303,\"provenance\":{\"family\":\"embedding\",\"sourceDataset\":\"embedding-job-v1 messages\",\"sourceVersion\":\"voyage-4-lite\",\"inputPath\":\"sqs:scholarchain-course-embedding-jobs\",\"deadLetterQueue\":\"sqs:scholarchain-course-embedding-jobs-dlq\",\"ruleVersion\":\"rag-embedding-worker/2\",\"outputPath\":\"s3vectors:collaboration-community-v1,collaboration-path-v1,paper-abstract-v1,researcher-profile-v1,topic-institution-summary-v1\",\"stoppedBy\":\"EMPTY_QUEUE\"},\"counters\":{\"receives\":34,\"receiveErrors\":0,\"received\":300,\"written\":300,\"alreadyStored\":0,\"invalid\":0,\"conflicts\":0,\"embedFailed\":0,\"embedRefused\":0,\"writeFailed\":0,\"deleteFailed\":0,\"embedRequests\":33,\"workerErrors\":0,\"portItemsWritten\":0,\"portMessagesDeleted\":300,\"portMessagesReceived\":300,\"portMessagesSent\":0,\"portNeptuneLoadsSubmitted\":0,\"portNeptuneSubmitsUnknown\":0,\"portObjectsCreated\":0,\"portVectorsPut\":300},\"detail\":null}",
+            "ingestionTime": 1795302866753,
+            "eventId": "40036591718703390765440015200586414762025097476369350656"
+        },
+        {
+            "logStreamName": "embedding-worker/embedding-worker/f6dfc915016e41b2bd5d15f4d6578b7c",
+            "timestamp": 1795302946992,
+            "message": "{\"event\":\"batch_run\",\"schemaVersion\":\"batch-run-summary-v1\",\"codeVersion\":\"services-batch-main/3\",\"family\":\"embedding\",\"outcome\":\"OK\",\"exitCode\":0,\"startedAt\":\"2026-11-21T23:15:18.094520611Z\",\"finishedAt\":\"2026-11-21T23:15:46.931627555Z\",\"durationMs\":28837,\"provenance\":{\"family\":\"embedding\",\"sourceDataset\":\"embedding-job-v1 messages\",\"sourceVersion\":\"voyage-4-lite\",\"inputPath\":\"sqs:scholarchain-course-embedding-jobs\",\"deadLetterQueue\":\"sqs:scholarchain-course-embedding-jobs-dlq\",\"ruleVersion\":\"rag-embedding-worker/2\",\"outputPath\":\"s3vectors:collaboration-community-v1,collaboration-path-v1,paper-abstract-v1,researcher-profile-v1,topic-institution-summary-v1\",\"stoppedBy\":\"EMPTY_QUEUE\"},\"counters\":{\"receives\":1,\"receiveErrors\":0,\"received\":0,\"written\":0,\"alreadyStored\":0,\"invalid\":0,\"conflicts\":0,\"embedFailed\":0,\"embedRefused\":0,\"writeFailed\":0,\"deleteFailed\":0,\"embedRequests\":0,\"workerErrors\":0,\"portItemsWritten\":0,\"portMessagesDeleted\":0,\"portMessagesReceived\":0,\"portMessagesSent\":0,\"portNeptuneLoadsSubmitted\":0,\"portNeptuneSubmitsUnknown\":0,\"portObjectsCreated\":0,\"portVectorsPut\":0},\"detail\":null}",
+            "ingestionTime": 1795302951921,
+            "eventId": "40036593575039721836327616228123303249392608465930092544"
+        },
+        {
+            "logStreamName": "embedding-worker/embedding-worker/7cb00bf0106a48f19e1358fb082c68e1",
+            "timestamp": 1795303048647,
+            "message": "{\"event\":\"batch_run\",\"schemaVersion\":\"batch-run-summary-v1\",\"codeVersion\":\"services-batch-main/3\",\"family\":\"embedding\",\"outcome\":\"OK\",\"exitCode\":0,\"startedAt\":\"2026-11-21T23:16:56.248647435Z\",\"finishedAt\":\"2026-11-21T23:17:28.551022882Z\",\"durationMs\":32303,\"provenance\":{\"family\":\"embedding\",\"sourceDataset\":\"embedding-job-v1 messages\",\"sourceVersion\":\"voyage-4-lite\",\"inputPath\":\"sqs:scholarchain-course-embedding-jobs\",\"deadLetterQueue\":\"sqs:scholarchain-course-embedding-jobs-dlq\",\"ruleVersion\":\"rag-embedding-worker/2\",\"outputPath\":\"s3vectors:collaboration-community-v1,collaboration-path-v1,paper-abstract-v1,researcher-profile-v1,topic-institution-summary-v1\",\"stoppedBy\":\"EMPTY_QUEUE\"},\"counters\":{\"receives\":1,\"receiveErrors\":0,\"received\":0,\"written\":0,\"alreadyStored\":0,\"invalid\":0,\"conflicts\":0,\"embedFailed\":0,\"embedRefused\":0,\"writeFailed\":0,\"deleteFailed\":0,\"embedRequests\":0,\"workerErrors\":0,\"portItemsWritten\":0,\"portMessagesDeleted\":0,\"portMessagesReceived\":0,\"portMessagesSent\":0,\"portNeptuneLoadsSubmitted\":0,\"portNeptuneSubmitsUnknown\":0,\"portObjectsCreated\":0,\"portVectorsPut\":0},\"detail\":null}",
+            "ingestionTime": 1795303049540,
+            "eventId": "40036595842021974992958111798950506837638217050640744448"
+        },
+        {
+            "logStreamName": "embedding-worker/embedding-worker/ad50481f8ff04008a7912e4e14bc3a56",
+            "timestamp": 1795303136093,
+            "message": "{\"event\":\"batch_run\",\"schemaVersion\":\"batch-run-summary-v1\",\"codeVersion\":\"services-batch-main/3\",\"family\":\"embedding\",\"outcome\":\"OK\",\"exitCode\":0,\"startedAt\":\"2026-11-21T23:18:22.990315043Z\",\"finishedAt\":\"2026-11-21T23:18:56.089708826Z\",\"durationMs\":33099,\"provenance\":{\"family\":\"embedding\",\"sourceDataset\":\"embedding-job-v1 messages\",\"sourceVersion\":\"voyage-4-lite\",\"inputPath\":\"sqs:scholarchain-course-embedding-jobs\",\"deadLetterQueue\":\"sqs:scholarchain-course-embedding-jobs-dlq\",\"ruleVersion\":\"rag-embedding-worker/2\",\"outputPath\":\"s3vectors:collaboration-community-v1,collaboration-path-v1,paper-abstract-v1,researcher-profile-v1,topic-institution-summary-v1\",\"stoppedBy\":\"EMPTY_QUEUE\"},\"counters\":{\"receives\":1,\"receiveErrors\":0,\"received\":0,\"written\":0,\"alreadyStored\":0,\"invalid\":0,\"conflicts\":0,\"embedFailed\":0,\"embedRefused\":0,\"writeFailed\":0,\"deleteFailed\":0,\"embedRequests\":0,\"workerErrors\":0,\"portItemsWritten\":0,\"portMessagesDeleted\":0,\"portMessagesReceived\":0,\"portMessagesSent\":0,\"portNeptuneLoadsSubmitted\":0,\"portNeptuneSubmitsUnknown\":0,\"portObjectsCreated\":0,\"portVectorsPut\":0},\"detail\":null}",
+            "ingestionTime": 1795303136341,
+            "eventId": "40036597792132939623666983138619025931731673673934110720"
+        },
+        {
+            "logStreamName": "embedding-worker/embedding-worker/3ce870158d104242bce9132e2040d97d",
+            "timestamp": 1795303221394,
+            "message": "{\"event\":\"batch_run\",\"schemaVersion\":\"batch-run-summary-v1\",\"codeVersion\":\"services-batch-main/3\",\"family\":\"embedding\",\"outcome\":\"OK\",\"exitCode\":0,\"startedAt\":\"2026-11-21T23:19:47.579352598Z\",\"finishedAt\":\"2026-11-21T23:20:21.391296390Z\",\"durationMs\":33812,\"provenance\":{\"family\":\"embedding\",\"sourceDataset\":\"embedding-job-v1 messages\",\"sourceVersion\":\"voyage-4-lite\",\"inputPath\":\"sqs:scholarchain-course-embedding-jobs\",\"deadLetterQueue\":\"sqs:scholarchain-course-embedding-jobs-dlq\",\"ruleVersion\":\"rag-embedding-worker/2\",\"outputPath\":\"s3vectors:collaboration-community-v1,collaboration-path-v1,paper-abstract-v1,researcher-profile-v1,topic-institution-summary-v1\",\"stoppedBy\":\"EMPTY_QUEUE\"},\"counters\":{\"receives\":1,\"receiveErrors\":0,\"received\":0,\"written\":0,\"alreadyStored\":0,\"invalid\":0,\"conflicts\":0,\"embedFailed\":0,\"embedRefused\":0,\"writeFailed\":0,\"deleteFailed\":0,\"embedRequests\":0,\"workerErrors\":0,\"portItemsWritten\":0,\"portMessagesDeleted\":0,\"portMessagesReceived\":0,\"portMessagesSent\":0,\"portNeptuneLoadsSubmitted\":0,\"portNeptuneSubmitsUnknown\":0,\"portObjectsCreated\":0,\"portVectorsPut\":0},\"detail\":null}",
+            "ingestionTime": 1795303225923,
+            "eventId": "40036599694408805803527667843055246334679065519051046912"
+        }
+    ],
+    "searchedLogStreams": []
+}

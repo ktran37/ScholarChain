@@ -1,0 +1,6 @@
+{
+  "messagesAcceptedBySqs": 300,
+  "schema": "experiment-counters-v1",
+  "totalQueries": 300,
+  "unit": "SQS messages (one embedding text each)"
+}

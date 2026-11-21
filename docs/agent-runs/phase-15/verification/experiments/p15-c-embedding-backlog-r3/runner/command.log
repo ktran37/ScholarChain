@@ -1,0 +1,2 @@
+2026-11-21T23:10:09.200Z sent 300 messages (300 accepted by SQS)
+2026-11-21T23:20:46.808Z ::fail:: status DRAINED_AND_SCALED_IN (needs DRAINED_AND_SCALED_IN); scaleOutEvents 1, scaleInEvents 0 (each needs > 0); stored check pass: written 300 + alreadyStored 0 vs accepted 300; worker runs counted 5, excluded (no counters) 0
