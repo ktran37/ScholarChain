@@ -195,7 +195,8 @@ expected_call="$(
     spark.hadoop.fs.s3a.endpoint=s3.us-east-1.amazonaws.com spark.hadoop.fs.s3a.endpoint.region=us-east-1 \
     spark.hadoop.fs.s3a.directory.marker.retention=keep spark.hadoop.fs.s3a.bucket.probe=0 \
     spark.hadoop.yarn.timeline-service.enabled=false \
-    spark.hadoop.io.compression.codecs=org.apache.hadoop.io.compress.DefaultCodec,org.apache.hadoop.io.compress.GzipCodec,org.apache.hadoop.io.compress.BZip2Codec; do
+    spark.hadoop.io.compression.codecs=org.apache.hadoop.io.compress.DefaultCodec,org.apache.hadoop.io.compress.GzipCodec,org.apache.hadoop.io.compress.BZip2Codec \
+    spark.hadoop.mapred.output.committer.class=org.apache.hadoop.mapred.FileOutputCommitter; do
     printf '%s\n' --conf "$c"
   done
   printf '%s\n' "${W}/ok/work/app.jar" "${APP_ARGS[@]}"

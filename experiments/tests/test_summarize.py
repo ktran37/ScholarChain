@@ -162,30 +162,30 @@ class CapacityAndScalingTest(unittest.TestCase):
         self.assertEqual(S.emr_capacity_timeline(insts)["requestedCapacityByFleet"], NOT_RECORDED)
 
     def test_scaling_events(self):
-        acts = {"ScalingActivities": [
-            {"StartTime": "2026-11-22T10:02:00Z", "StatusCode": "Successful",
-             "Description": "Setting desired count to 2.", "Cause": "alarm"},
-            {"StartTime": "2026-11-22T10:01:00Z", "StatusCode": "Successful",
-             "Description": "Setting desired count from 0 to 2."},
-            {"StartTime": "2026-11-22T10:20:00Z", "StatusCode": "Successful",
-             "Description": "Setting desired count from 2 to 0."}]}
-        s = S.scaling_events(acts)
+        # the real format (P15-WO-33): C-r2's describe-scaling-activities answer, byte for byte
+        # ("Setting desired count to N.", no "from"; StartTime with a -06:00 offset; newest first)
+        acts = helpers.load_json(os.path.join(FIX, "c-r2-scaling-activities.json"))
+        s = S.scaling_events(acts, baseline_desired=0, window=("2026-11-21T20:20:09Z", "2026-11-21T20:42:54Z"))
         self.assertEqual((s["scaleOut"], s["scaleIn"]), (1, 1))
-        self.assertEqual(s["events"][0]["kind"], "scale-out")
+        self.assertEqual([e["kind"] for e in s["events"]], ["scale-out", "scale-in"])
+        self.assertEqual(S.scaling_events(acts)["scaleOut"], 0)  # no baseline: the first "from" is not recorded
 
     def test_drain_time_and_worker_runs(self):
         samples = [{"at": "2026-11-22T10:00:30Z", "visible": 300, "inFlight": 0},
                    {"at": "2026-11-22T10:04:00Z", "visible": 0, "inFlight": 0}]
         self.assertEqual(S.drain_time(samples, "2026-11-22T10:00:00Z"), 240.0)
         self.assertEqual(S.drain_time(samples[:1], "2026-11-22T10:00:00Z"), NOT_RECORDED)
-        events = [{"timestamp": 1, "message": json.dumps({"event": "embedding_worker_run", "written": 150,
-                                                          "invalid": 1, "stoppedBy": "EMPTY_QUEUE"})},
-                  {"timestamp": 2, "message": "INFO " + json.dumps({"event": "embedding_worker_run", "written": 150,
-                                                                    "alreadyStored": 2})},
-                  {"timestamp": 3, "message": "unrelated"}]
+        # the real format (P15-WO-33): batch_run lines of family embedding (fixture provenance in
+        # test_wo33_fixes) plus C-r2's real model_call lines, which are not run summaries
+        events = (helpers.load_json(os.path.join(FIX, "embedding-batch-run-events.json"))["events"]
+                  + helpers.load_json(os.path.join(FIX, "c-r2-worker-model-call-events.json"))["events"]
+                  + [{"timestamp": 3, "message": "unrelated"}])
         w = S.worker_runs(events)
-        self.assertEqual((w["runs"], w["totals"]["written"]), (2, 300))
-        self.assertEqual(w["totals"]["alreadyStored"], NOT_RECORDED)  # one run lacks it: never counted as 0
+        self.assertEqual((w["runs"], w["runsCounted"], w["totals"]["written"]), (3, 2, 300))
+        doc = json.loads(events[2]["message"])
+        del doc["counters"]["alreadyStored"]
+        w = S.worker_runs(events[:2] + [dict(events[2], message=json.dumps(doc))])
+        self.assertEqual(w["totals"]["alreadyStored"], NOT_RECORDED)  # one counted run lacks it: never counted as 0
         self.assertEqual(S.worker_runs([])["totals"]["written"], NOT_RECORDED)
 
     def test_evidence_lookup_writes(self):

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Experiment C: embedding backlog, worker scale-out and scale-in (owner: experiment-engineer;
-rule experiment-embedding-backlog/1). Run ONLY by scripts/run-experiment.sh.
+rule experiment-embedding-backlog/2). Run ONLY by scripts/run-experiment.sh.
 
 1. Baseline (read-only): the job queue holds no visible or in-flight message and the worker's
    desired count is 0; otherwise the run refuses before sending anything (a dirty start would
@@ -17,7 +17,20 @@ rule experiment-embedding-backlog/1). Run ONLY by scripts/run-experiment.sh.
    summaries; write summary.json, counters.json (totalQueries = messages sent) and SHA256SUMS.
 
 Exit: 0 scale-out and scale-in observed and every sent message written or already stored;
-3 refused or incomplete (the run is kept and labelled).
+3 refused or incomplete (the run is kept and labelled). Before exit 3 the run prints one
+`::fail::` line with the failing values (status, scale-out and scale-in counts, the stored check).
+
+Stored check (experiment-embedding-backlog/2, P15-WO-33): over the worker's counted batch_run
+runs (sc_summarize.worker_runs), every accepted message must be written or already stored.
+"pass" or "fail" only when both totals are recorded numbers. It fails only when messages are
+missing (written + alreadyStored < accepted) or more vectors were written than messages accepted
+(written > accepted). A sum ABOVE accepted with written <= accepted is a redelivery (a message
+received again after its visibility timeout and then found already stored): it passes and is
+reported as sumAboveAccepted. When either total is "not recorded" (no counted run: none
+collected, or only runs that exited before the worker ran) the check is "not recorded" and does
+not by itself fail the run, because the missing value is a collection gap, not an observed loss
+(the queue drain, SQS NumberOfMessagesDeleted and the DLQ in the raw files stay the evidence
+then). A recorded failure fails the run (exit 3).
 """
 
 import argparse
@@ -36,7 +49,7 @@ import jobs  # noqa: E402
 import sc_vectors  # noqa: E402
 import sc_summarize as S  # noqa: E402
 
-VERSION = "experiment-embedding-backlog/1"
+VERSION = "experiment-embedding-backlog/2"  # 2: the stored check and the ::fail:: line (P15-WO-33)
 TF_NAMES = ("embedding_queue_url", "embedding_dlq_url", "ecs_cluster_name", "embedding_worker_service_name",
             "ecs_events_log_group_name")
 
@@ -120,11 +133,13 @@ def main():
         end = iso()
         collected = {}
         try:
-            collected = common.collect_after(tools, tf, ctx.started_at, end)
+            base_desired = watcher.samples[0].get("desired", NOT_RECORDED) if watcher.samples else NOT_RECORDED
+            collected = common.collect_after(tools, tf, ctx.started_at, end, baseline_desired=base_desired)
         except ExperimentError as e:
             collected = {"collectorError": str(e)}
         worker = collected.get("worker")
         totals = worker.get("totals", {}) if isinstance(worker, dict) else {}
+        stored = stored_check(totals, accepted)
         scaling = collected.get("scaling") if isinstance(collected.get("scaling"), dict) else {}
         peak = max([x["running"] for x in watcher.samples if isinstance(x.get("running"), int)] or [0])
         drain = S.drain_time(watcher.samples[1:], sent_at) if sent_at else NOT_RECORDED
@@ -138,6 +153,10 @@ def main():
                                             else NOT_RECORDED),
             "scaleOutEvents": scaling.get("scaleOut", NOT_RECORDED), "scaleInEvents": scaling.get("scaleIn", NOT_RECORDED),
             "workerTotals": totals or NOT_RECORDED,
+            "workerRunsCounted": worker.get("runsCounted", NOT_RECORDED) if isinstance(worker, dict) else NOT_RECORDED,
+            "workerRunsExcludedNoCounters": (worker.get("runsExcludedNoCounters", NOT_RECORDED) if isinstance(worker, dict)
+                                             else NOT_RECORDED),
+            "storedCheck": stored,
             "retriesObserved": ("receives beyond the first per message are not visible per message; see "
                                 "NumberOfMessagesReceived vs NumberOfMessagesDeleted in cloudwatch-metrics.json and "
                                 "the worker's invalid/embedFailed/writeFailed totals"),
@@ -151,9 +170,39 @@ def main():
         store.seal()
     if failure:
         raise failure
-    ok = (status == "DRAINED_AND_SCALED_IN" and isinstance(summary["scaleOutEvents"], int) and summary["scaleOutEvents"] > 0
-          and isinstance(summary["scaleInEvents"], int) and summary["scaleInEvents"] > 0)
+    so, si = summary["scaleOutEvents"], summary["scaleInEvents"]
+    ok = (status == "DRAINED_AND_SCALED_IN" and isinstance(so, int) and so > 0 and isinstance(si, int) and si > 0
+          and stored["result"] != "fail")
+    if not ok:
+        log("::fail:: status %s (needs DRAINED_AND_SCALED_IN); scaleOutEvents %s, scaleInEvents %s (each needs > 0); "
+            "stored check %s: written %s + alreadyStored %s vs accepted %s; worker runs counted %s, excluded (no counters) %s"
+            % (status, so, si, stored["result"], stored["written"], stored["alreadyStored"], accepted,
+               summary["workerRunsCounted"], summary["workerRunsExcludedNoCounters"]))
     return 0 if ok else 3
+
+
+def stored_check(totals, accepted):
+    """Fails only when messages are missing (written + alreadyStored < accepted) or written >
+    accepted, over the counted worker runs; a sum above accepted from redelivery passes and is
+    reported; "not recorded" (never a failure by itself) when either total is not a recorded
+    number (see the module docstring)."""
+    w = totals.get("written", NOT_RECORDED) if isinstance(totals, dict) else NOT_RECORDED
+    a = totals.get("alreadyStored", NOT_RECORDED) if isinstance(totals, dict) else NOT_RECORDED
+
+    def num(v):
+        return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+    above = NOT_RECORDED
+    if num(w) and num(a):
+        missing = w + a < accepted
+        over_written = w > accepted
+        result = "fail" if (missing or over_written) else "pass"
+        above = w + a > accepted
+    else:
+        result = NOT_RECORDED
+    return {"rule": "fail when written + alreadyStored < messagesAcceptedBySqs or written > messagesAcceptedBySqs "
+                    "(counted worker runs); a sum above accepted (redelivery) is reported, not failed",
+            "written": w, "alreadyStored": a, "accepted": accepted, "result": result, "sumAboveAccepted": above}
 
 
 if __name__ == "__main__":

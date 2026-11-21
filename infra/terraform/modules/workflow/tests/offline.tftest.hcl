@@ -250,6 +250,34 @@ run "spark_step_on_staged_apache_spark_2_13" {
   }
 }
 
+# P15-WO-32 (human decision "Fix both, restart A", 2026-11-21): A3-r4 ran every analytics job, then
+# failed on the first loader export write (RDD.saveAsTextFile, old mapred API) with
+# ClassNotFoundException org.apache.hadoop.mapred.DirectFileOutputCommitter at
+# JobConf.getOutputCommitter: HADOOP_CONF_DIR=/etc/hadoop/conf gives the Apache 3.3.4 client EMR's
+# mapred-site.xml, whose mapred.output.committer.class names EMR's own committer. The wrapper sets
+# Hadoop's own FileOutputCommitter, and no EMR-only class name is passed to spark-submit.
+run "spark_old_api_committer_is_hadoops_own" {
+  command = plan
+
+  assert {
+    condition     = contains(local.spark_conf, "spark.hadoop.mapred.output.committer.class=org.apache.hadoop.mapred.FileOutputCommitter")
+    error_message = "spark_conf must set mapred.output.committer.class to Hadoop's org.apache.hadoop.mapred.FileOutputCommitter (A3-r4: EMR's DirectFileOutputCommitter is absent from the Apache classpath)."
+  }
+  assert {
+    condition = (
+      strcontains(local.spark_step_script, " --conf spark.hadoop.mapred.output.committer.class=org.apache.hadoop.mapred.FileOutputCommitter ") &&
+      length([for c in local.spark_conf : c if startswith(c, "spark.hadoop.mapred.output.committer.class=")]) == 1
+    )
+    error_message = "spark-submit must receive exactly one mapred.output.committer.class setting, Hadoop's FileOutputCommitter."
+  }
+  assert {
+    condition = alltrue([for s in [
+      "com.amazon", "DirectFileOutputCommitter", "EmrFileSystem", "EmrOptimized", "SQLEmr", "MagicCommitProtocol",
+    ] : !strcontains(local.spark_step_script, s)])
+    error_message = "The Spark wrapper must name no EMR-only class (EMRFS, EMR committers or commit protocols); the Apache client cannot load them."
+  }
+}
+
 # P15-WO-24a (code-review condition C2, human-approved 2026-11-21): s3:ListBucket without the prefix
 # condition on exactly the four project buckets, so a HEAD of a missing key is 404, not 403. The
 # prefix-conditioned statement (with ListBucketMultipartUploads) stays; nothing else changes.

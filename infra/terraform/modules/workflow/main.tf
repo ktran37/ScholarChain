@@ -462,6 +462,13 @@ locals {
   # io.compression.codecs: Hadoop's own codecs only, so a codec class listed by EMR's core-site
   # that the Apache client lacks cannot fail a read. timeline-service off: the 3.3.4 YARN client
   # does not talk to EMR's timeline server.
+  # mapred.output.committer.class (P15-WO-32; A3-r4): the old-API writes (RDD.saveAsTextFile in
+  # LoaderExport) resolve this key in JobConf.getOutputCommitter, and EMR's mapred-site names EMR's
+  # own org.apache.hadoop.mapred.DirectFileOutputCommitter, absent from the Apache classpath
+  # (ClassNotFoundException on the first loader export write). Hadoop's own FileOutputCommitter is
+  # the JobConf default, the committer the local tests use, and the one the emr_delete patterns
+  # (*/_temporary/*) were written for; it wraps the new-API FileOutputCommitter directly, with no
+  # committer factory lookup.
   spark_conf = [
     "spark.yarn.maxAppAttempts=1",
     "spark.dynamicAllocation.enabled=true",
@@ -475,6 +482,7 @@ locals {
     "spark.hadoop.fs.s3a.bucket.probe=0",
     "spark.hadoop.yarn.timeline-service.enabled=false",
     "spark.hadoop.io.compression.codecs=org.apache.hadoop.io.compress.DefaultCodec,org.apache.hadoop.io.compress.GzipCodec,org.apache.hadoop.io.compress.BZip2Codec",
+    "spark.hadoop.mapred.output.committer.class=org.apache.hadoop.mapred.FileOutputCommitter",
   ]
   # Constant wrapper (data passed as positional parameters, never interpolated into it):
   #   $1 runtime prefix, $2 main class, $3 $4 $5 expected sha256 of the tarball, hadoop-aws and the

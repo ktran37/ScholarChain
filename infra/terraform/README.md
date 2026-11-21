@@ -354,6 +354,27 @@ service). Memory: driver and executors 4g, 2 cores per executor (EMR's spark-def
 **Stated deviation:** Apache Spark 3.5.9/2.13 on EMR's YARN and HDFS instead of EMR's Spark
 3.5.6/2.12 (EMRFS, the EMRFS S3-optimized committer and the EMR Spark history server are not used).
 
+**Old-API output committer (P15-WO-32; human decision "Fix both, restart A", 2026-11-21).**
+Cause: A3-r4 ran every analytics job and the Parquet exports, then failed on the first loader
+export write (`RDD.saveAsTextFile` in `LoaderExport.writeLines`, the old `mapred` API) with
+`ClassNotFoundException: org.apache.hadoop.mapred.DirectFileOutputCommitter` at
+`JobConf.getOutputCommitter`. With `HADOOP_CONF_DIR=/etc/hadoop/conf` the Apache 3.3.4 client reads
+EMR's `mapred-site.xml`, whose `mapred.output.committer.class` names EMR's own committer, which the
+Apache classpath does not have (stderr tail `target/experiments/p15-a3-spark-10k-r4/spark-step-stderr.tail.txt`).
+Fix: `spark_conf` adds `spark.hadoop.mapred.output.committer.class=org.apache.hadoop.mapred.FileOutputCommitter`
+(Hadoop's default, the committer the local tests use and the one `emr_delete` was written for); a
+`spark.hadoop.*` value is set on the Hadoop configuration programmatically, and 3.3.4's
+`Configuration.getProps` applies that overlay after the site resources, so it wins over
+`mapred-site.xml` (read from the 3.3.4 bytecode). Audit of the other EMR-only class names on the remaining
+writes (loader exports and `FileSystem.create` of the run files): Hadoop 3.3.4's old-API
+`FileOutputCommitter` builds the new-API `FileOutputCommitter` directly (no
+`mapreduce.outputcommitter.factory.*` lookup, read from the 3.3.4 bytecode); the Spark SQL committer
+settings (`spark.sql.sources.commitProtocolClass`, `spark.sql.parquet.output.committer.class`) are
+EMR `spark-defaults` values for EMR's Spark, which this wrapper does not read
+(`SPARK_CONF_DIR` is the tarball's), and the Parquet exports of A3-r4 succeeded with them unset;
+`fs.s3.impl` is already `S3AFileSystem`, and no `s3n://` or `s3a://` path is used. Nothing else is
+changed. Not verified live; A attempt 5 is the check.
+
 **IAM: one EMR instance-role change (P15-WO-24a, code-review condition C2; security change
 approved by the human, 2026-11-21).** `modules/workflow` `aws_iam_role_policy.emr_ec2` gets one new
 statement, `ListProjectBucketsForHeadOfMissingKeys`: `s3:ListBucket` with no condition on exactly

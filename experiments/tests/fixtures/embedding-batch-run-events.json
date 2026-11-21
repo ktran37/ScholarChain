@@ -1,0 +1,27 @@
+{
+  "_fixtureProvenance": "P15-WO-33. filter-log-events output in the AWS CLI's shape (events[].logStreamName, timestamp, message, ingestionTime, eventId; same shape as C-r2 raw-run-01/aws/worker-model-calls.json). C-r2 recorded NO batch_run line (its filter matched nothing), so the message bodies are SYNTHETIC in the real format: the envelope of BatchMain.scala:477-503 as recorded in A2-r4 raw-run-01/er/batch-run-events.json (codeVersion services-batch-main/3, nanosecond startedAt, integer durationMs), the embedding provenance and counter names of BatchMain.scala:896-967, and the DEPENDENCY failure line of BatchMain.fail (empty counters, static provenance, detail). Task IDs and times are C-r2's ECS task-state events (three of six tasks; exit codes 0, 4, 0). Counter values are synthetic; no account number, no e-mail.",
+  "events": [
+    {
+      "logStreamName": "embedding-worker/embedding-worker/8bb16ccb16b048059f70083d71396d27",
+      "timestamp": 1795293031904,
+      "message": "{\"event\":\"batch_run\",\"schemaVersion\":\"batch-run-summary-v1\",\"codeVersion\":\"services-batch-main/3\",\"family\":\"embedding\",\"outcome\":\"OK\",\"exitCode\":0,\"startedAt\":\"2026-11-21T20:29:20.512338120Z\",\"finishedAt\":\"2026-11-21T20:30:31.904117346Z\",\"durationMs\":71392,\"provenance\":{\"family\":\"embedding\",\"sourceDataset\":\"embedding-job-v1 messages\",\"sourceVersion\":\"voyage-4-lite\",\"inputPath\":\"sqs:scholarchain-course-embedding-jobs\",\"deadLetterQueue\":\"sqs:scholarchain-course-embedding-jobs-dlq\",\"outputPath\":\"s3vectors:paper-abstract-v1\",\"ruleVersion\":\"rag-embedding-worker/2\",\"stoppedBy\":\"EMPTY_QUEUE\"},\"counters\":{\"receives\":31,\"receiveErrors\":0,\"received\":300,\"written\":300,\"alreadyStored\":0,\"invalid\":0,\"conflicts\":0,\"embedFailed\":0,\"embedRefused\":0,\"writeFailed\":0,\"deleteFailed\":0,\"embedRequests\":34,\"workerErrors\":0},\"detail\":null}",
+      "ingestionTime": 1795293033904,
+      "eventId": "synthetic-8bb16ccb"
+    },
+    {
+      "logStreamName": "embedding-worker/embedding-worker/037991b6037d4af0b1f677cce8612726",
+      "timestamp": 1795293078021,
+      "message": "{\"event\":\"batch_run\",\"schemaVersion\":\"batch-run-summary-v1\",\"codeVersion\":\"services-batch-main/3\",\"family\":\"embedding\",\"outcome\":\"DEPENDENCY\",\"exitCode\":4,\"startedAt\":\"2026-11-21T20:31:16.770201933Z\",\"finishedAt\":\"2026-11-21T20:31:18.021554871Z\",\"durationMs\":1251,\"provenance\":{\"family\":\"embedding\",\"sourceDataset\":\"embedding-job-v1 messages\",\"sourceVersion\":\"voyage-4-lite\",\"inputPath\":\"sqs:scholarchain-course-embedding-jobs\",\"deadLetterQueue\":\"sqs:scholarchain-course-embedding-jobs-dlq\",\"outputPath\":\"s3vectors:paper-abstract-v1\",\"ruleVersion\":\"rag-embedding-worker/2\"},\"counters\":{},\"detail\":\"synthetic placeholder: C-r2 did not collect the real detail (P15-WO-31)\"}",
+      "ingestionTime": 1795293080021,
+      "eventId": "synthetic-037991b6"
+    },
+    {
+      "logStreamName": "embedding-worker/embedding-worker/4adc6cc613494d0abf4255937681be81",
+      "timestamp": 1795293163388,
+      "message": "{\"event\":\"batch_run\",\"schemaVersion\":\"batch-run-summary-v1\",\"codeVersion\":\"services-batch-main/3\",\"family\":\"embedding\",\"outcome\":\"OK\",\"exitCode\":0,\"startedAt\":\"2026-11-21T20:32:21.601400125Z\",\"finishedAt\":\"2026-11-21T20:32:43.388031907Z\",\"durationMs\":21787,\"provenance\":{\"family\":\"embedding\",\"sourceDataset\":\"embedding-job-v1 messages\",\"sourceVersion\":\"voyage-4-lite\",\"inputPath\":\"sqs:scholarchain-course-embedding-jobs\",\"deadLetterQueue\":\"sqs:scholarchain-course-embedding-jobs-dlq\",\"outputPath\":\"s3vectors:paper-abstract-v1\",\"ruleVersion\":\"rag-embedding-worker/2\",\"stoppedBy\":\"EMPTY_QUEUE\"},\"counters\":{\"receives\":1,\"receiveErrors\":0,\"received\":0,\"written\":0,\"alreadyStored\":0,\"invalid\":0,\"conflicts\":0,\"embedFailed\":0,\"embedRefused\":0,\"writeFailed\":0,\"deleteFailed\":0,\"embedRequests\":0,\"workerErrors\":0},\"detail\":null}",
+      "ingestionTime": 1795293165388,
+      "eventId": "synthetic-4adc6cc6"
+    }
+  ],
+  "searchedLogStreams": []
+}

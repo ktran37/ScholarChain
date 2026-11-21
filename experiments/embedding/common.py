@@ -1,5 +1,6 @@
 """Shared sampling and read-only collection for Experiments C and F (owner: experiment-engineer;
-rule experiment-embedding-collect/1).
+rule experiment-embedding-collect/2; 2: P15-WO-33, the worker's real batch_run line and the
+scaling window).
 
 Sampling (every --poll-seconds, local UTC timestamps): SQS get-queue-attributes of the job queue
 and the DLQ (visible, in flight, delayed) and ECS describe-services of the embedding worker
@@ -7,8 +8,20 @@ and the DLQ (visible, in flight, delayed) and ECS describe-services of the embed
 60 s (SQS visible, not visible, oldest age, sent, received, deleted; DLQ visible; ECS
 LiveTaskCount, CPU and memory of the worker service), describe-scaling-activities of the worker's
 scalable target, describe-alarm-history of the three scaling alarms and the DLQ alarm, the ECS
-event log group, and the worker's own log lines (embedding_worker_run summaries and model_call
+event log group, and the worker's own log lines (its batch_run summaries and model_call
 records). All read-only; each answer stored create-only.
+
+The worker writes the generic `batch_run` summary line of family `embedding` (modules/services
+BatchMain.scala:477-503, schema batch-run-summary-v1; EmbeddingWorkerReport.toJson has no
+caller), so the worker-run filter is the term filter WORKER_RUN_FILTER `"batch_run"`
+(experiment-embedding-collect/1 filtered on the term "embedding_worker_run", which the deployed
+worker never writes: C-r2 collected 0 runs, P15-WO-31). It is the term filter the ER and loader
+collectors already use (collect_pipeline.collect_logs; proven live, A2-r4 er/batch-run-events.json),
+chosen over an unverified JSON filter pattern; worker_runs keeps only lines whose `event` is
+batch_run and whose `family` is embedding.
+Scaling activities are counted only within the collection window [start - 5 min, end + 5 min]
+(describe-scaling-activities has no time filter), with `from` seeded by the baseline desired
+count.
 """
 
 import datetime
@@ -20,6 +33,8 @@ import sc_summarize as S
 ALARMS = ("scholarchain-course-embedding-start", "scholarchain-course-embedding-backlog",
           "scholarchain-course-embedding-queue-empty", "scholarchain-course-embedding-dlq-not-empty")
 WORKER_LOG_GROUP = "/scholarchain-course/embedding-worker"
+# the proven term filter of the ER and loader collectors; the family is checked by the parser
+WORKER_RUN_FILTER = '"batch_run"'
 
 
 def queue_name(url):
@@ -74,8 +89,9 @@ def _shift(ts, minutes):
     return t.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def collect_after(tools, tf, start, end, prefix="aws"):
-    """Read-only collection over [start - 5 min, end + 5 min]; returns summaries."""
+def collect_after(tools, tf, start, end, prefix="aws", baseline_desired=NOT_RECORDED):
+    """Read-only collection over [start - 5 min, end + 5 min]; returns summaries. baseline_desired is
+    the worker's desired count in the run's baseline sample (seeds the scaling events' `from`)."""
     out = {}
     s0, s1 = _shift(start, -5), _shift(end, 5)
     qn, dn = queue_name(tf["embedding_queue_url"]), queue_name(tf["embedding_dlq_url"])
@@ -105,7 +121,8 @@ def collect_after(tools, tf, start, end, prefix="aws"):
     rc, acts = tools.aws_read("application-autoscaling", "describe-scaling-activities",
                               ["--service-namespace", "ecs", "--resource-id", "service/%s/%s" % (cluster, svc)],
                               raw_rel="%s/scaling-activities.json" % prefix)
-    out["scaling"] = S.scaling_events(acts or {}) if rc == 0 else NOT_RECORDED
+    out["scaling"] = (S.scaling_events(acts or {}, baseline_desired=baseline_desired, window=(s0, s1)) if rc == 0
+                      else NOT_RECORDED)
     for a in ALARMS:
         tools.aws_read("cloudwatch", "describe-alarm-history",
                        ["--alarm-name", a, "--start-date", s0, "--end-date", s1, "--history-item-type", "StateUpdate"],
@@ -115,9 +132,9 @@ def collect_after(tools, tf, start, end, prefix="aws"):
                    raw_rel="%s/ecs-events.json" % prefix)
     rc, wl = tools.aws_read("logs", "filter-log-events", ["--log-group-name", WORKER_LOG_GROUP,
                                                           "--start-time", str(_ms(s0)), "--end-time", str(_ms(s1)),
-                                                          "--filter-pattern", '"embedding_worker_run"'],
+                                                          "--filter-pattern", WORKER_RUN_FILTER],
                             raw_rel="%s/worker-run-summaries.json" % prefix)
-    out["worker"] = S.worker_runs((wl or {}).get("events", [])) if rc == 0 else NOT_RECORDED
+    out["worker"] = S.worker_runs((wl or {}).get("events", []), not_before=start) if rc == 0 else NOT_RECORDED
     rc, ml = tools.aws_read("logs", "filter-log-events", ["--log-group-name", WORKER_LOG_GROUP,
                                                           "--start-time", str(_ms(s0)), "--end-time", str(_ms(s1)),
                                                           "--filter-pattern", '"model_call"'],

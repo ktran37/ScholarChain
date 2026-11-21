@@ -238,13 +238,19 @@ def load_manifest_summary(load_manifest, max_vectors):
 
 
 # ------------------------------------------------------------------ EMR capacity over time
+_FRACTION_RE = re.compile(r"(T\d{2}:\d{2}:\d{2})\.(\d+)")
+
+
 def _ts(v):
-    """AWS CLI timestamps: ISO-8601 strings or epoch seconds."""
+    """AWS CLI timestamps: ISO-8601 strings (any offset; a fraction of any length, cut or padded to
+    the 6 digits Python 3.9 parses, for example the JVM's nanosecond `startedAt` of a batch_run
+    line) or epoch seconds."""
     if v is None:
         return None
     if isinstance(v, (int, float)):
         return datetime.datetime.fromtimestamp(v, datetime.timezone.utc)
     s = str(v).replace("Z", "+00:00")
+    s = _FRACTION_RE.sub(lambda m: "%s.%s" % (m.group(1), (m.group(2) + "000000")[:6]), s, count=1)
     try:
         t = datetime.datetime.fromisoformat(s)
     except ValueError:
@@ -315,22 +321,60 @@ def latency_stats(values):
 
 
 # ------------------------------------------------------------------ queue and scaling timelines
-def scaling_events(activities):
-    """Scale-out and scale-in events from `application-autoscaling describe-scaling-activities`."""
-    out = []
-    pat = re.compile(r"from (\d+) to (\d+)")
+SCALING_RULE = "experiment-scaling-events/2"
+_DESIRED_RE = re.compile(r"desired count (?:from (\d+) )?to (\d+)")
+
+
+def scaling_events(activities, baseline_desired=NOT_RECORDED, window=None):
+    """Scale-out and scale-in events from `application-autoscaling describe-scaling-activities`
+    (rule experiment-scaling-events/2, P15-WO-33).
+
+    Application Auto Scaling writes "Setting desired count to N." (no "from"; C-r2 raw-run-01), so:
+    activities are ordered by their PARSED StartTime (it carries an offset, for example -06:00;
+    text order is wrong across offsets); only those whose StartTime lies in `window`
+    (start, end; ISO-8601; both ends included; None keeps every activity) are counted, because the
+    call has no time filter and returns earlier runs' activities too; `from` is the description's
+    own "from N" when present, else the `to` of the previous Successful activity in the window,
+    seeded with `baseline_desired` (the run's baseline sample); a failed activity does not move it.
+    A `from` that cannot be derived is "not recorded", and so is its kind."""
+    lo = _ts(window[0]) if window else None
+    hi = _ts(window[1]) if window else None
+    rows, excluded = [], 0
     for a in activities.get("ScalingActivities", []) or []:
-        m = pat.search(a.get("Description", "") or "")
+        t = _ts(a.get("StartTime"))
+        if window and (t is None or (lo and t < lo) or (hi and t > hi)):
+            excluded += 1
+            continue
+        rows.append((t, a))
+    rows.sort(key=lambda r: (r[0] is None, r[0] or datetime.datetime.min.replace(tzinfo=datetime.timezone.utc)))
+    base = baseline_desired if isinstance(baseline_desired, int) and not isinstance(baseline_desired, bool) else None
+    prev, prev_source = base, "baseline desired count"
+    out = []
+    for t, a in rows:
+        m = _DESIRED_RE.search(a.get("Description", "") or "")
+        to = int(m.group(2)) if m else None
+        if m and m.group(1) is not None:
+            f, source = int(m.group(1)), "description"
+        elif m and prev is not None:
+            f, source = prev, prev_source
+        else:
+            f, source = None, NOT_RECORDED
         kind = NOT_RECORDED
-        if m:
-            f, t = int(m.group(1)), int(m.group(2))
-            kind = "scale-out" if t > f else ("scale-in" if t < f else "no-change")
-        out.append({"startTime": a.get("StartTime"), "endTime": a.get("EndTime", NOT_RECORDED),
+        if f is not None and to is not None:
+            kind = "scale-out" if to > f else ("scale-in" if to < f else "no-change")
+        out.append({"startTime": a.get("StartTime"),
+                    "startTimeUtc": t.astimezone(datetime.timezone.utc).isoformat() if t else NOT_RECORDED,
+                    "endTime": a.get("EndTime", NOT_RECORDED),
                     "statusCode": a.get("StatusCode"), "description": a.get("Description"),
                     "cause": a.get("Cause", NOT_RECORDED), "kind": kind,
-                    "from": int(m.group(1)) if m else NOT_RECORDED, "to": int(m.group(2)) if m else NOT_RECORDED})
-    out.sort(key=lambda x: str(x["startTime"]))
-    return {"summaryVersion": SUMMARY_VERSION, "events": out,
+                    "from": f if f is not None else NOT_RECORDED, "fromSource": source,
+                    "to": to if to is not None else NOT_RECORDED})
+        if to is not None and a.get("StatusCode") == "Successful":
+            prev, prev_source = to, "previous activity"
+    return {"summaryVersion": SUMMARY_VERSION, "rule": SCALING_RULE, "events": out,
+            "baselineDesired": base if base is not None else NOT_RECORDED,
+            "window": {"start": window[0], "end": window[1]} if window else NOT_RECORDED,
+            "excludedOutsideWindow": excluded,
             "scaleOut": sum(1 for e in out if e["kind"] == "scale-out" and e["statusCode"] == "Successful"),
             "scaleIn": sum(1 for e in out if e["kind"] == "scale-in" and e["statusCode"] == "Successful")}
 
@@ -346,33 +390,61 @@ def drain_time(samples, sent_at, depth_key="visible", inflight_key="inFlight"):
     return NOT_RECORDED
 
 
-def worker_runs(log_events):
-    """embedding_worker_run summaries (one per worker run) from the worker's log group."""
-    import json
-    runs = []
+WORKER_RUNS_RULE = "experiment-worker-runs/2"
+WORKER_COUNTER_KEYS = ("received", "written", "alreadyStored", "invalid", "conflicts", "embedFailed", "embedRefused",
+                       "writeFailed", "deleteFailed", "embedRequests", "receives", "receiveErrors", "workerErrors")
+
+
+def worker_runs(log_events, not_before=None):
+    """The embedding worker's run summaries (rule experiment-worker-runs/2, P15-WO-33): the generic
+    `batch_run` line of family `embedding` (modules/services BatchMain.scala:477-503; schema
+    batch-run-summary-v1), one per worker task run. Counters come from `counters`
+    (EmbeddingFamily.countersOf, BatchMain.scala:915-929), `stoppedBy` from `provenance.stoppedBy`;
+    each run's outcome, exitCode and detail are kept.
+
+    A run with EMPTY counters exited before the worker ran (DEPENDENCY, CONFIG or USAGE:
+    BatchMain.fail) and has nothing to add; it is listed under excludedRuns with its detail and
+    left out of the totals (a failed start must not turn the totals into "not recorded"). So is a
+    run whose own startedAt is before `not_before` (the experiment's start: it cannot hold this
+    experiment's messages). Over the counted runs, a total is a number only when every counted run
+    reports the key (review finding 10): no counted run, or one without the key, gives
+    "not recorded", never 0."""
+    t0 = _ts(not_before) if not_before else None
+    details, counted, excluded = [], [], []
     for ev in log_events:
-        msg = ev.get("message", "")
-        i = msg.find("{")
-        if i < 0 or "embedding_worker_run" not in msg:
+        found = find_batch_runs([ev], "embedding")  # the same line parser as the ER and loader summaries
+        if not found:
             continue
-        try:
-            doc = json.loads(msg[i:])
-        except ValueError:
-            continue
-        if doc.get("event") == "embedding_worker_run":
-            doc["_logTimestamp"] = ev.get("timestamp")
-            runs.append(doc)
-    keys = ("received", "written", "alreadyStored", "invalid", "conflicts", "embedFailed", "embedRefused",
-            "writeFailed", "deleteFailed", "embedRequests", "receives", "receiveErrors", "workerErrors")
-    # a total is a number only when every run reports the key (review finding 10): no run, or a run
-    # without the key, gives "not recorded", never 0
+        doc = found[0]
+        prov = doc.get("provenance") if isinstance(doc.get("provenance"), dict) else {}
+        c = doc.get("counters") if isinstance(doc.get("counters"), dict) else {}
+        row = {"logStreamName": ev.get("logStreamName", NOT_RECORDED),
+               "logTimestamp": doc.get("_logTimestamp"), "startedAt": doc.get("startedAt", NOT_RECORDED),
+               "finishedAt": doc.get("finishedAt", NOT_RECORDED), "durationMs": doc.get("durationMs", NOT_RECORDED),
+               "outcome": doc.get("outcome", NOT_RECORDED), "exitCode": doc.get("exitCode", NOT_RECORDED),
+               "detail": doc.get("detail"), "stoppedBy": prov.get("stoppedBy", NOT_RECORDED), "counters": c}
+        details.append(row)
+        started = _ts(doc.get("startedAt"))
+        if t0 is not None and started is not None and started < t0:
+            excluded.append(dict(row, reason="started before this experiment's start (%s)" % not_before))
+        elif not c:
+            excluded.append(dict(row, reason="no counters (exit before the worker ran)"))
+        else:
+            counted.append(row)
     totals = {}
-    for k in keys:
-        vals = [r.get(k) for r in runs]
-        totals[k] = (sum(int(v) for v in vals) if runs and all(isinstance(v, (int, float)) and not isinstance(v, bool)
-                                                                 for v in vals) else NOT_RECORDED)
-    return {"summaryVersion": SUMMARY_VERSION, "runs": len(runs), "totals": totals,
-            "stoppedBy": sorted({r.get("stoppedBy", NOT_RECORDED) for r in runs})}
+    for k in WORKER_COUNTER_KEYS:
+        vals = [r["counters"].get(k) for r in counted]
+        totals[k] = (sum(int(v) for v in vals) if counted and all(isinstance(v, (int, float)) and not isinstance(v, bool)
+                                                                    for v in vals) else NOT_RECORDED)
+    outcomes = {}
+    for r in details:
+        outcomes[str(r["outcome"])] = outcomes.get(str(r["outcome"]), 0) + 1
+    return {"summaryVersion": SUMMARY_VERSION, "rule": WORKER_RUNS_RULE, "runs": len(details),
+            "runsCounted": len(counted),
+            "runsExcludedNoCounters": sum(1 for r in excluded if r["reason"].startswith("no counters")),
+            "runsStartedBeforeExperiment": sum(1 for r in excluded if r["reason"].startswith("started before")),
+            "totals": totals, "stoppedBy": sorted({str(r["stoppedBy"]) for r in counted}), "outcomes": outcomes,
+            "excludedRuns": excluded, "runDetails": details}
 
 
 EVIDENCE_LOOKUP_RULE = "services-evidence-lookup/2"

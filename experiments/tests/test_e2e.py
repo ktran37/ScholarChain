@@ -2,6 +2,7 @@
 fake aws, curl, git and approved scripts (tests/fakes/). Each command runs as a subprocess with the
 SC_EXPERIMENT_* environment that scripts/run-experiment.sh would set."""
 
+import datetime
 import hashlib
 import json
 import os
@@ -24,14 +25,49 @@ def queue_sample(sb, n, visible, inflight, desired, running, dlq=0):
                                                                "pendingCount": 0}]})
 
 
-def common_collect(sb):
+def _local(seconds):
+    """now + seconds as the AWS CLI prints a StartTime on the human's host (offset -06:00, as in C-r2)."""
+    t = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(seconds=seconds)
+    return t.astimezone(datetime.timezone(datetime.timedelta(hours=-6))).isoformat(timespec="microseconds")
+
+
+def _utc_ns(seconds):
+    t = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(seconds=seconds)
+    return t.strftime("%Y-%m-%dT%H:%M:%S.%f") + "123Z"  # the JVM's nanosecond Instant.toString
+
+
+def worker_line(written=300, already=0, received=None, counters=True, outcome="OK", code=0, detail=None):
+    """One batch_run event of family embedding in the real format (fixture provenance in
+    test_wo33_fixes), started 30 s after now, so inside the run's window."""
+    doc = json.loads(helpers.load_json(os.path.join(FIXTURES, "embedding-batch-run-events.json"))["events"][0]["message"])
+    doc.update({"startedAt": _utc_ns(30), "finishedAt": _utc_ns(90), "outcome": outcome, "exitCode": code,
+                "detail": detail})
+    if counters:
+        doc["counters"].update({"written": written, "alreadyStored": already,
+                                "received": received if received is not None else written + already})
+    else:
+        doc["counters"] = {}
+        del doc["provenance"]["stoppedBy"]
+    return {"logStreamName": "embedding-worker/embedding-worker/8bb16ccb16b048059f70083d71396d27",
+            "timestamp": 1795293031904, "message": json.dumps(doc, separators=(",", ":"))}
+
+
+def common_collect(sb, worker_events=None, scaling=True):
+    """The collection answers in the real formats (P15-WO-33): filter-log-events is called for the
+    ECS events (1), the worker's batch_run lines (2) and its model_call lines (3), in that order."""
     sb.aws("cloudwatch.get-metric-data.json", {"MetricDataResults": []})
     sb.aws("cloudwatch.describe-alarm-history.json", {"AlarmHistoryItems": []})
-    sb.aws("application-autoscaling.describe-scaling-activities.json", {"ScalingActivities": [
-        {"StartTime": "2026-11-22T10:01:00Z", "StatusCode": "Successful", "Description": "Setting desired count from 0 to 1."},
-        {"StartTime": "2026-11-22T10:15:00Z", "StatusCode": "Successful", "Description": "Setting desired count from 1 to 0."}]})
-    sb.aws("logs.filter-log-events.json", {"events": [{"timestamp": 1, "message": json.dumps(
-        {"event": "embedding_worker_run", "written": 300, "invalid": 0})}]})
+    acts = helpers.load_json(os.path.join(FIXTURES, "c-r2-scaling-activities.json"))
+    acts["ScalingActivities"][0]["StartTime"] = _local(150)  # "Setting desired count to 0."
+    acts["ScalingActivities"][1]["StartTime"] = _local(20)  # "Setting desired count to 1."
+    stale = dict(acts["ScalingActivities"][1], StartTime="2026-11-21T11:56:00.000000-06:00")  # another run's
+    acts["ScalingActivities"].append(stale)
+    sb.aws("application-autoscaling.describe-scaling-activities.json",
+           acts if scaling else {"ScalingActivities": [stale]})
+    sb.aws("logs.filter-log-events.1.json", {"events": [], "searchedLogStreams": []})
+    sb.aws("logs.filter-log-events.2.json", {"events": worker_events if worker_events is not None else [worker_line()],
+                                             "searchedLogStreams": []})
+    sb.aws("logs.filter-log-events.3.json", helpers.load_json(os.path.join(FIXTURES, "c-r2-worker-model-call-events.json")))
 
 
 class EmbeddingBacklogTest(unittest.TestCase):
@@ -61,6 +97,64 @@ class EmbeddingBacklogTest(unittest.TestCase):
         self.assertEqual((s["status"], s["messagesSent"], s["scaleOutEvents"], s["scaleInEvents"], s["peakRunningWorkers"]),
                          ("DRAINED_AND_SCALED_IN", 300, 1, 1, 1))
         self.assertEqual(sb.json("counters.json")["totalQueries"], 300)
+        # P15-WO-33: the worker's real batch_run line is collected and the stored check is applied
+        self.assertEqual((s["vectorsWrittenByThisExperiment"], s["storedCheck"]["result"], s["workerRunsCounted"]),
+                         (300, "pass", 1))
+        self.assertEqual(s["collected"]["scaling"]["excludedOutsideWindow"], 1)  # the other run's activity
+        pats = [c["argv"][c["argv"].index("--filter-pattern") + 1] for c in sb.aws_calls() if "--filter-pattern" in c["argv"]]
+        self.assertIn('"batch_run"', pats)
+        self.assertNotIn('"embedding_worker_run"', pats)
+
+    def run_drained(self):
+        sb = self.sb
+        queue_sample(sb, 1, 0, 0, 0, 0)
+        queue_sample(sb, 2, 290, 10, 1, 1)
+        queue_sample(sb, 3, 0, 0, 1, 1)
+        queue_sample(sb, 4, 0, 0, 0, 0)
+        return sb.run("experiments/embedding/backlog.py", self.args)
+
+    def test_no_scaling_seen_exits_3_with_the_failing_values(self):
+        common_collect(self.sb, scaling=False)
+        r = self.run_drained()
+        self.assertEqual(r.returncode, 3, r.stdout + r.stderr)
+        self.assertIn("::fail:: status DRAINED_AND_SCALED_IN (needs DRAINED_AND_SCALED_IN); scaleOutEvents 0, "
+                      "scaleInEvents 0 (each needs > 0)", r.stdout)
+
+    def test_a_recorded_stored_mismatch_exits_3(self):
+        common_collect(self.sb, worker_events=[worker_line(written=290, already=0)])
+        r = self.run_drained()
+        self.assertEqual(r.returncode, 3, r.stdout + r.stderr)
+        self.assertIn("stored check fail: written 290 + alreadyStored 0 vs accepted 300", r.stdout)
+        self.assertEqual(self.sb.json("summary.json")["storedCheck"]["result"], "fail")
+
+    def test_a_sum_above_accepted_from_redelivery_is_reported_not_failed(self):
+        common_collect(self.sb, worker_events=[worker_line(written=300, already=5)])
+        r = self.run_drained()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        c = self.sb.json("summary.json")["storedCheck"]
+        self.assertEqual((c["result"], c["sumAboveAccepted"], c["written"], c["alreadyStored"]), ("pass", True, 300, 5))
+
+    def test_more_written_than_accepted_exits_3(self):
+        common_collect(self.sb, worker_events=[worker_line(written=301, already=0)])
+        r = self.run_drained()
+        self.assertEqual(r.returncode, 3, r.stdout + r.stderr)
+        self.assertIn("stored check fail: written 301 + alreadyStored 0 vs accepted 300", r.stdout)
+
+    def test_already_stored_counts_toward_the_stored_check(self):
+        common_collect(self.sb, worker_events=[worker_line(written=280, already=20)])
+        r = self.run_drained()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(self.sb.json("summary.json")["storedCheck"]["result"], "pass")
+
+    def test_only_runs_without_counters_leave_the_check_not_recorded_and_do_not_fail(self):
+        common_collect(self.sb, worker_events=[worker_line(counters=False, outcome="DEPENDENCY", code=4,
+                                                           detail="synthetic: key not readable")])
+        r = self.run_drained()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        s = self.sb.json("summary.json")
+        self.assertEqual((s["storedCheck"]["result"], s["workerRunsCounted"], s["workerRunsExcludedNoCounters"]),
+                         ("not recorded", 0, 1))
+        self.assertEqual(s["collected"]["worker"]["excludedRuns"][0]["detail"], "synthetic: key not readable")
 
     def test_query_cap_below_count_is_refused_before_any_send(self):
         r = self.sb.run("experiments/embedding/backlog.py", self.args, {"SC_EXPERIMENT_MAX_TOTAL_QUERIES": "299"})

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Experiment F: one safe failure (a poison message), retry, dead-letter, idempotency and
-recovery (owner: experiment-engineer; rule experiment-failure-recovery/1). Run ONLY by
+recovery (owner: experiment-engineer; rule experiment-failure-recovery/2). Run ONLY by
 scripts/run-experiment.sh.
 
 Phases (each message counts as one query against SC_EXPERIMENT_MAX_TOTAL_QUERIES):
@@ -34,7 +34,7 @@ import common  # noqa: E402
 import jobs  # noqa: E402
 import sc_vectors  # noqa: E402
 
-VERSION = "experiment-failure-recovery/1"
+VERSION = "experiment-failure-recovery/2"  # 2: collector /2 (batch_run worker runs, scaling window; P15-WO-33)
 TF_NAMES = ("embedding_queue_url", "embedding_dlq_url", "ecs_cluster_name", "embedding_worker_service_name",
             "ecs_events_log_group_name")
 MESSAGES = 5  # V1, V2, P, D, V3
@@ -133,11 +133,13 @@ def main():
         phases.close()
         end = iso()
         try:
-            collected = common.collect_after(tools, tf, ctx.started_at, end)
+            base_desired = watcher.samples[0].get("desired", NOT_RECORDED) if watcher.samples else NOT_RECORDED
+            collected = common.collect_after(tools, tf, ctx.started_at, end, baseline_desired=base_desired)
         except ExperimentError as e:
             collected = {"collectorError": str(e)}
         last = watcher.samples[-1] if watcher.samples else {}
         worker = collected.get("worker") if isinstance(collected.get("worker"), dict) else {}
+        scaling = collected.get("scaling") if isinstance(collected.get("scaling"), dict) else {}
         summary = {
             "schema": "experiment-f-summary-v1", "version": VERSION, "status": status,
             "failure": str(failure) if failure else None, "messagesSent": budget.issued,
@@ -145,6 +147,9 @@ def main():
             "dlqVisibleAtEnd": last.get("dlqVisible", NOT_RECORDED),
             "expectedFromContract": {"written": 3, "alreadyStoredAtLeast": 1, "invalid": 3, "dlqDelta": 1},
             "observedWorkerTotals": worker.get("totals", NOT_RECORDED),
+            "workerRunsCounted": worker.get("runsCounted", NOT_RECORDED),
+            "workerRunsExcludedNoCounters": worker.get("runsExcludedNoCounters", NOT_RECORDED),
+            "scaleOutEvents": scaling.get("scaleOut", NOT_RECORDED), "scaleInEvents": scaling.get("scaleIn", NOT_RECORDED),
             "poisonLeftInDlq": "yes, by design (never deleted or redriven)",
             "endedAt": end, "collected": collected,
         }

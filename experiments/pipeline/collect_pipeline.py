@@ -1,5 +1,7 @@
 """Read-only collector for Experiments A and B (owner: experiment-engineer; rule
-experiment-pipeline-collect/1). Called by stage_run.py after its stage, also after a failure.
+experiment-pipeline-collect/3; 3: the whole EMR cluster ID from the execution history, P15-WO-33,
+after A3-r4 cut j-01212931T7C0TDBQ0NXW to 16 characters and list-steps refused it as
+MalformedClusterId). Called by stage_run.py after its stage, also after a failure.
 
 Every AWS call is a read (sc_tools.Tools.aws_read / s3_get_object) under the read-only profile.
 Raw API answers are stored create-only exactly as returned; the summaries next to them are
@@ -21,6 +23,7 @@ COMPLETE).
 import datetime
 import gzip
 import json
+import re
 
 from sc_experiment import NOT_RECORDED, iso
 import sc_summarize as S
@@ -119,9 +122,16 @@ def collect_cluster(tools, label, cluster_id, exec_arn, log_uri, window):
     return out
 
 
+# An EMR cluster ID: "j-" and upper-case letters and digits (13 characters in older IDs, 20 in
+# A3-r4's j-01212931T7C0TDBQ0NXW), not preceded by a letter, digit, "_" or "-" (so the "j-" of
+# "proj-x" is not one) and taken whole (experiment-pipeline-collect/2 cut it to 16 characters).
+CLUSTER_ID_RE = re.compile(r"(?<![A-Za-z0-9_-])j-[0-9A-Z]{8,}(?![0-9A-Za-z])")
+
+
 def summarize_execution_history(hist):
     """Task states of the pipeline state machine: which CreateCluster* state ran, whether it
-    succeeded (RunJobFlow accepted the request), failures with their error codes."""
+    succeeded (RunJobFlow accepted the request), failures with their error codes, and the cluster
+    ID (the first whole CLUSTER_ID_RE match in an event detail that names ClusterId)."""
     states, failures, cluster = [], [], None
     for ev in (hist or {}).get("events", []) or []:
         t = ev.get("type", "")
@@ -133,11 +143,9 @@ def summarize_execution_history(hist):
         for k, v in ev.items():
             if k.endswith("EventDetails") and isinstance(v, dict):
                 txt = json.dumps(v)
-                i = txt.find("j-")
-                if cluster is None and i >= 0 and "ClusterId" in txt:
-                    cand = txt[i:i + 16].split('"')[0].split("\\")[0]
-                    if len(cand) >= 8:
-                        cluster = cand
+                m = CLUSTER_ID_RE.search(txt) if cluster is None and "ClusterId" in txt else None
+                if m:
+                    cluster = m.group(0)
     create = [s for s in states if s and s.startswith("CreateCluster")]
     return {"statesEntered": states, "createClusterStates": create,
             "createClusterAccepted": bool(create) and not any("CreateCluster" in json.dumps(f) for f in failures),
@@ -155,14 +163,14 @@ def collect_logs(tools, family, window, rel):
 
 
 def collect(run, args):
-    """Read-only collection for ONE stage (rule experiment-pipeline-collect/2): only the evidence of
+    """Read-only collection for ONE stage (rule experiment-pipeline-collect/3): only the evidence of
     what this stage ran. The stage summaries are combined into one experiment report by
     combine_stages.py."""
     tools, ids, tf, store, stage = run.tools, run.ids, run.tf, run.store, args.stage
     if not tf:
         return {"note": "Terraform outputs were not read; nothing to collect"}
     b = tf.get("bucket_names", {})
-    res = {"collectorVersion": "experiment-pipeline-collect/2", "stage": stage, "collectedAt": iso()}
+    res = {"collectorVersion": "experiment-pipeline-collect/3", "stage": stage, "collectedAt": iso()}
     log_uri = tf.get("emr_log_uri")
     if stage == "hadoop":
         res["hadoopCluster"] = collect_cluster(tools, "hadoop", ids.get("hadoopClusterId"),
