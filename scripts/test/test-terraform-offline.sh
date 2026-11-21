@@ -22,6 +22,18 @@ PLUGINS="${ROOT}/infra/terraform/envs/course/.terraform/providers"
 }
 command -v terraform >/dev/null || { echo "FAIL: terraform not found" >&2; exit 1; }
 
+# P15-WO-21a: the local embedding model ID that modules/runtime gives the roles without a Voyage key
+# must be rag's EmbeddingModels.LocalHashId (read only; the Terraform tests pin the Terraform side).
+EM_SCALA="${ROOT}/modules/rag/src/main/scala/org/scholarchain/rag/embedding/EmbeddingModels.scala"
+EM_TF="${ROOT}/infra/terraform/modules/runtime/main.tf"
+em_scala="$(sed -n 's/^ *val LocalHashId: String = "\([^"]*\)".*/\1/p' "$EM_SCALA" 2>/dev/null || true)"
+em_tf="$(sed -n 's/^ *local_embedding_model *= *"\([^"]*\)".*/\1/p' "$EM_TF" 2>/dev/null || true)"
+if [[ -z "$em_scala" || "$em_scala" != "$em_tf" ]]; then
+  echo "FAIL: modules/runtime local_embedding_model (${em_tf:-missing}) differs from rag EmbeddingModels.LocalHashId (${em_scala:-missing})" >&2
+  exit 1
+fi
+echo "modules/runtime local_embedding_model = rag EmbeddingModels.LocalHashId (${em_scala})"
+
 T="$(cd "$(mktemp -d)" && pwd -P)"
 trap 'rm -rf "$T"' EXIT
 mkdir -p "${T}/tf"

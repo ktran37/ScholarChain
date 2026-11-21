@@ -1,0 +1,30 @@
+{
+  "collectedAt": "2026-11-21T15:18:11.245Z",
+  "collectorVersion": "experiment-pipeline-collect/2",
+  "er": {
+    "batchRun": "present",
+    "decisions": "not recorded",
+    "decisionsPerTask": "not recorded",
+    "durationMs": 2435,
+    "erRunId": "not recorded",
+    "exitCode": 4,
+    "inputBytes": {
+      "match-candidates.jsonl": 466775447,
+      "pair-candidates.jsonl": 6268499,
+      "selected-works.jsonl": 16319625
+    },
+    "inputBytesRead": "not recorded",
+    "inputBytesTotal": 489363571,
+    "inputLimitBytes": "not recorded",
+    "inputLimitMaxHeapBytes": "not recorded",
+    "inputShare": {
+      "match-candidates.jsonl": 0.953842,
+      "pair-candidates.jsonl": 0.012809,
+      "selected-works.jsonl": 0.033349
+    },
+    "outcome": "DEPENDENCY",
+    "peakHeapBytes": "not recorded",
+    "summaryVersion": "experiment-summaries/1"
+  },
+  "stage": "er"
+}

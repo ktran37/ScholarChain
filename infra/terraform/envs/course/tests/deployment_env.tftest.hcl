@@ -200,6 +200,26 @@ run "deployed_task_environments" {
     error_message = "P13B-R5-01: MAX_OUTPUT_TOKENS=16000 and REQUEST_TIMEOUT_MS=120000 on services and entity-resolution only."
   }
 
+  # P15-WO-21a: in every deployed task and the worker, the embedding model matches the embedding
+  # provider: provider voyage means model voyage-4-lite (course.tfvars app_config) and the Voyage
+  # key ID; otherwise the local model (rag EmbeddingModels.LocalHashId) and no Voyage key ID. A2
+  # failed on the ER task, which had voyage-4-lite under the local provider.
+  assert {
+    condition = alltrue([for t, env in merge(module.runtime.task_environments, { worker = module.embedding_worker.worker_environment }) :
+      lookup(env, "SCHOLARCHAIN_MODELS_EMBEDDING_PROVIDER", "local") == "voyage" ?
+      (lookup(env, "SCHOLARCHAIN_MODELS_EMBEDDING_MODEL", "") == "voyage-4-lite" && contains(keys(env), "SCHOLARCHAIN_SECRETS_VOYAGE_API_KEY_SECRET_ID")) :
+      (lookup(env, "SCHOLARCHAIN_MODELS_EMBEDDING_MODEL", "") == "local.scholarchain-feature-hash-v1" && !contains(keys(env), "SCHOLARCHAIN_SECRETS_VOYAGE_API_KEY_SECRET_ID"))
+    ]) && length(merge(module.runtime.task_environments, { worker = module.embedding_worker.worker_environment })) == 5
+    error_message = "P15-WO-21a: a task's embedding model does not match its embedding provider (voyage: voyage-4-lite and the Voyage key ID; local: local.scholarchain-feature-hash-v1 and no Voyage key ID)."
+  }
+  assert {
+    condition = (
+      module.runtime.task_environments["entity-resolution"]["SCHOLARCHAIN_MODELS_EMBEDDING_MODEL"] == "local.scholarchain-feature-hash-v1" &&
+      !contains(keys(module.runtime.task_environments["entity-resolution"]), "SCHOLARCHAIN_MODELS_EMBEDDING_PROVIDER")
+    )
+    error_message = "P15-WO-21a: the entity-resolution task runs the local embedding model under the local provider."
+  }
+
   # P13B-R5-07: the model-usage widget covers the log group of every task that can call a model:
   # the four task definitions and the embedding worker.
   assert {

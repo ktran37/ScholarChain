@@ -24,6 +24,18 @@ def original(mid):
     return helpers.load_json(os.path.join(helpers.EXPERIMENTS, mid, "manifest.json"))
 
 
+def canonical_ids():
+    """The committed CANONICAL p15-* manifest IDs (retry manifests excluded): the sandbox originals
+    these tests build their own retries against. Committed retry manifests (for example A's
+    attempt-2 restart, P15-WO-22) would collide with the retries a test creates."""
+    out = []
+    for mid in sorted(os.listdir(helpers.EXPERIMENTS)):
+        if mid.startswith("p15-") and not stage_run.RETRY_SUFFIX_RE.search(mid) \
+                and os.path.isfile(os.path.join(helpers.EXPERIMENTS, mid, "manifest.json")):
+            out.append(mid)
+    return out
+
+
 def retry_of(mid, suffix="r2", **changes):
     """A retry manifest of stage mid: new id and outputDir, and the given flag changes."""
     m = json.loads(json.dumps(original(mid)))
@@ -45,11 +57,10 @@ class RetryRuleTest(unittest.TestCase):
 
     def setUp(self):
         self.root = tempfile.mkdtemp(prefix="sc-exp-retry-")
-        for mid in os.listdir(helpers.EXPERIMENTS):
+        for mid in canonical_ids():
             src = os.path.join(helpers.EXPERIMENTS, mid, "manifest.json")
-            if mid.startswith("p15-") and os.path.isfile(src):
-                os.makedirs(os.path.join(self.root, "experiments", mid))
-                shutil.copyfile(src, os.path.join(self.root, "experiments", mid, "manifest.json"))
+            os.makedirs(os.path.join(self.root, "experiments", mid))
+            shutil.copyfile(src, os.path.join(self.root, "experiments", mid, "manifest.json"))
 
     def tearDown(self):
         shutil.rmtree(self.root, ignore_errors=True)
@@ -116,11 +127,10 @@ class RetryRunTest(StageBase):
         sb = self.sb
         r4 = retry_of(A4, record="docs/agent-runs/phase-15/human-gate-batch-p15-a-loader-r2.md")
         os.makedirs(os.path.join(sb.root, "experiments"), exist_ok=True)
-        for mid in os.listdir(helpers.EXPERIMENTS):
+        for mid in canonical_ids():
             src = os.path.join(helpers.EXPERIMENTS, mid, "manifest.json")
-            if mid.startswith("p15-") and os.path.isfile(src):
-                os.makedirs(os.path.join(sb.root, "experiments", mid), exist_ok=True)
-                shutil.copyfile(src, os.path.join(sb.root, "experiments", mid, "manifest.json"))
+            os.makedirs(os.path.join(sb.root, "experiments", mid), exist_ok=True)
+            shutil.copyfile(src, os.path.join(sb.root, "experiments", mid, "manifest.json"))
         os.makedirs(os.path.join(sb.root, "experiments", r4["id"]))
         with open(os.path.join(sb.root, "experiments", r4["id"], "manifest.json"), "w") as f:
             json.dump(r4, f)

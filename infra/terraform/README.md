@@ -246,6 +246,21 @@ schema error, and the rest of the task fleet and `ManagedScalingPolicy` have not
 so `aws stepfunctions validate-state-machine-definition` on the planned definition (read-only, it
 creates nothing and returns up to 100 diagnostics) is the check to run before apply.
 
+**Local embedding model for roles without the Voyage key (P15-WO-21, P15-WO-21a).** A2
+(`p15-a2-er-10k`) failed on the entity-resolution task (exit 4, DEPENDENCY, "model clients not
+built: voyage-4-lite needs models.embeddingProvider = voyage"). `app_config` sets
+`models.embeddingModel = voyage-4-lite` for every task, but the ER role reads no Voyage key, so its
+embedding provider stays `local`, and rag refuses a Voyage model under `local`
+(`EmbeddingModels.scala:218-219`); `ModelClients.build` builds an embedder for every model-using
+task. Fix: `modules/runtime` gives every role without `voyage` in `role_secrets` (today ER only)
+`SCHOLARCHAIN_MODELS_EMBEDDING_MODEL = local.scholarchain-feature-hash-v1` (rag
+`EmbeddingModels.LocalHashId`, no network, no key), merged last into `task_model_env`; the Voyage
+roles and the worker keep `voyage-4-lite`. Least privilege is unchanged: no Voyage key ID and no new
+grant on the ER task. The offline tests check that the model matches the provider in every task and
+the worker, and `scripts/test/test-terraform-offline.sh` checks the literal against `LocalHashId`.
+Expected plan effect: the ER task definition is replaced (a new revision) and the batch state
+machine that names it is updated in place.
+
 **Capacity evidence for B.** Managed scaling decisions are visible in the CloudWatch EMR metrics
 `TotalUnitsRequested`, `TotalNodesRequested`, `TaskNodesRequested`, `TotalUnitsRunning` and
 `TotalNodesRunning` (https://docs.aws.amazon.com/emr/latest/ManagementGuide/UsingEMR_ViewingMetrics.html),

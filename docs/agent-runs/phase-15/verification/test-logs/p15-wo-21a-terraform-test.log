@@ -1,0 +1,125 @@
+modules/runtime local_embedding_model = rag EmbeddingModels.LocalHashId (local.scholarchain-feature-hash-v1)
+envs/course:   run "deployed_task_environments"... pass
+envs/course:   run "deploy_revision_a"... pass
+envs/course:   run "no_drift_plan_at_revision_a"... pass
+envs/course:   run "rollback_plan_to_revision_b"... pass
+envs/course:   run "defaults"... pass
+envs/course:   run "secret_id_in_app_config_refused"... pass
+envs/course:   run "provider_switch_in_app_config_refused"... pass
+envs/course:   run "endpoint_override_in_app_config_refused"... pass
+envs/course:   run "base_url_in_app_config_refused"... pass
+envs/course:   run "localhost_queue_in_app_config_refused"... pass
+envs/course:   run "worker_command_of_another_family_refused"... pass
+envs/course:   run "worker_command_default"... pass
+envs/course:   run "worker_command_follows_the_queue_visibility_timeout"... pass
+envs/course:   run "worker_command_empty_refused"... pass
+envs/course:   run "worker_command_without_bounds_refused"... pass
+envs/course:   run "max_workers_one"... pass
+envs/course:   run "operations_limits_follow_variables"... pass
+envs/course:   run "api_min_tasks_zero_refused"... pass
+envs/course:   run "api_min_above_max_refused"... pass
+envs/course:   run "api_max_tasks_four_refused"... pass
+envs/course:   run "max_workers_four_refused"... pass
+envs/course:   run "max_workers_zero_refused"... pass
+envs/course:   run "operations_key_in_app_config_refused"... pass
+envs/course:   run "moving_worker_image_tag_refused"... pass
+envs/course:   run "deadline_above_cloudfront_timeout_refused"... pass
+envs/course:   run "slow_scale_in_cooldown_refused"... pass
+envs/course:   run "scale_in_window_below_start_cooldown_refused"... pass
+envs/course:   run "longer_start_cooldown_needs_a_longer_scale_in_window"... pass
+envs/course:   run "emr_capacity_modes_and_client_heap"... pass
+envs/course:   run "emr_client_heap_out_of_range_refused"... pass
+envs/course:   run "readonly_s3vectors_policy_is_metadata_only"... pass
+envs/course: the no-drift plan (revision A planned again after its apply) changes nothing (P12-R6-02)
+envs/course: image_tag change plans exactly the 8 changes of the rollback fixture:
+  update	module.batch_runner.aws_sfn_state_machine.batch
+  update	module.embedding_worker.aws_ecs_service.worker
+  delete,create	module.embedding_worker.aws_ecs_task_definition.worker
+  update	module.runtime.aws_ecs_service.services
+  delete,create	module.runtime.aws_ecs_task_definition.batch["embedding"]
+  delete,create	module.runtime.aws_ecs_task_definition.batch["entity-resolution"]
+  delete,create	module.runtime.aws_ecs_task_definition.batch["loader"]
+  delete,create	module.runtime.aws_ecs_task_definition.services
+modules/runtime:   run "vpc_origin_internal_alb"... pass
+modules/runtime:   run "public_alb_fallback"... pass
+modules/runtime:   run "api_scaling"... pass
+modules/runtime:   run "api_scaling_bounds_follow_variables"... pass
+modules/runtime:   run "ecr_lifecycle"... pass
+modules/runtime:   run "task_model_env"... pass
+modules/runtime:   run "task_embedding_model_matches_provider"... pass
+modules/runtime:   run "task_embedding_model_without_common_model"... pass
+modules/runtime:   run "provider_switch_in_common_env_refused"... pass
+modules/runtime:   run "model_endpoint_secret_in_common_env_refused"... pass
+modules/runtime:   run "endpoint_override_refused"... pass
+modules/runtime:   run "base_url_refused"... pass
+modules/runtime:   run "localhost_url_refused"... pass
+modules/runtime:   run "aws_endpoint_url_refused"... pass
+modules/runtime:   run "aws_endpoint_url_service_refused"... pass
+modules/runtime:   run "java_tool_options_refused"... pass
+modules/runtime:   run "java_opts_refused"... pass
+modules/runtime:   run "jdk_java_options_refused"... pass
+modules/runtime:   run "lower_case_endpoint_name_refused"... pass
+modules/runtime:   run "task_model_env_output"... pass
+modules/runtime:   run "task_environment"... pass
+modules/runtime:   run "loader_get_index"... pass
+modules/runtime:   run "task_model_limits"... pass
+modules/runtime:   run "task_model_limits_win_over_common_env"... pass
+modules/runtime:   run "task_role_s3_writes"... pass
+modules/runtime:   run "evidence_lookup_grant"... pass
+modules/runtime:   run "batch_task_sizes"... pass
+modules/runtime:   run "log_group_names_output"... pass
+modules/dynamodb:   run "evidence_lookup_table"... pass
+modules/dynamodb:   run "module_rules"... pass
+modules/dynamodb:   run "deletion_protection_outside_cleanup_mode"... pass
+modules/embedding-worker:   run "queues"... pass
+modules/embedding-worker:   run "queue_policies"... pass
+modules/embedding-worker:   run "worker_service_and_scaling"... pass
+modules/embedding-worker:   run "busy_queue_never_lowers_capacity"... pass
+modules/embedding-worker:   run "one_message_with_a_starting_worker_stays_at_one"... pass
+modules/embedding-worker:   run "start_cooldown_below_the_live_delay_bound_is_rejected"... pass
+modules/embedding-worker:   run "start_cooldown_above_the_scale_in_window_is_rejected"... pass
+modules/embedding-worker:   run "the_old_60_second_cooldown_is_rejected"... pass
+modules/embedding-worker:   run "single_worker_bound"... pass
+modules/embedding-worker:   run "iam_split"... pass
+modules/embedding-worker:   run "worker_task"... pass
+modules/embedding-worker:   run "worker_command_variable"... pass
+modules/embedding-worker:   run "worker_command_visibility_differs_from_queue_refused"... pass
+modules/embedding-worker:   run "worker_command_visibility_without_value_refused"... pass
+modules/embedding-worker:   run "worker_command_not_the_embedding_family_refused"... pass
+modules/embedding-worker:   run "worker_provider_switch_in_common_env_refused"... pass
+modules/embedding-worker:   run "worker_localhost_queue_refused"... pass
+modules/embedding-worker:   run "worker_aws_endpoint_url_refused"... pass
+modules/embedding-worker:   run "worker_aws_endpoint_url_service_refused"... pass
+modules/embedding-worker:   run "worker_java_tool_options_refused"... pass
+modules/embedding-worker:   run "worker_java_opts_refused"... pass
+modules/embedding-worker:   run "worker_jdk_java_options_refused"... pass
+modules/embedding-worker:   run "worker_model_env_other_name_refused"... pass
+modules/embedding-worker:   run "worker_model_env_endpoint_secret_refused"... pass
+modules/embedding-worker:   run "worker_model_env_empty_key_id_refused"... pass
+modules/embedding-worker:   run "worker_model_env_without_key_id_refused"... pass
+modules/batch-runner:   run "server_side_bound"... pass
+modules/batch-runner:   run "fixed_by_terraform"... pass
+modules/batch-runner:   run "sfn_role_least_privilege"... pass
+modules/batch-runner:   run "task_definition_without_revision_refused"... pass
+modules/batch-runner:   run "task_definition_of_another_family_refused"... pass
+modules/batch-runner:   run "lookup_after_run_task_error"... pass
+modules/batch-runner:   run "backstop_covers_the_lookup_path_at_the_smallest_bound"... pass
+modules/batch-runner:   run "bound_above_two_hours_refused"... pass
+modules/identity:   run "deployer_actions"... pass
+modules/identity:   run "batch_tasks_through_the_state_machine"... pass
+modules/identity:   run "scoped_image_push"... pass
+modules/identity:   run "scoped_reads"... pass
+modules/observability:   run "ecs_events_pattern"... pass
+modules/observability:   run "log_policy_source_arn"... pass
+modules/observability:   run "task_count_widgets"... pass
+modules/observability:   run "model_call_widget"... pass
+modules/observability:   run "model_call_log_groups_without_services_refused"... pass
+modules/observability:   run "vector_call_widget"... pass
+modules/observability:   run "vector_call_log_groups_without_services_refused"... pass
+modules/observability:   run "vector_call_log_groups_repeated_refused"... pass
+modules/workflow:   run "capacity_modes_with_one_spot_task_node"... pass
+modules/workflow:   run "fixed_only_without_spot_task_nodes"... pass
+modules/workflow:   run "snapshot_rule_and_client_heap"... pass
+modules/workflow:   run "client_heap_out_of_range_refused"... pass
+modules/workflow:   run "more_than_three_nodes_refused"... pass
+PASS: 113 terraform test runs (mock provider: plans, plus one apply to the mock provider in image_tag_change and one in deployment_env; no AWS call)

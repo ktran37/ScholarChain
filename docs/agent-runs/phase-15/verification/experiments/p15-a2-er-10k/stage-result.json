@@ -1,0 +1,93 @@
+{
+  "attempt": 1,
+  "capacity": "fixed",
+  "collected": {
+    "summaryFile": "collected-summary.json"
+  },
+  "dataset": "see the hadoop stage",
+  "effectiveVectorCap": null,
+  "experiment": "a",
+  "failure": "ExperimentError: er stage ended with exit 1 (kept and labelled; not retried)",
+  "finishedAt": "2026-11-21T15:18:12.180Z",
+  "headSha": "f4d37f443ad030d6d85a6a77704957d8b1dcf2e0",
+  "ids": {
+    "erRunId": null,
+    "hadoopClusterId": "j-07240481C6WYL6WGRJ2F",
+    "hadoopExecutionArn": "arn:aws:states:us-east-1:<ACCOUNT-ID>:execution:scholarchain-course-bounded-pipeline:course-snapshot-2026-11-20-a1-20261121T145126Z",
+    "hadoopRunId": "run-f404a3be51ce21883a3b5707f1ea5b05",
+    "sparkClusterId": null,
+    "sparkExecutionArn": null,
+    "sparkRunId": null
+  },
+  "inputChecksumCheck": "equal (10 inputs)",
+  "inputChecksums": {
+    "bounded-run/course/inputs/bootstrap/fetch-dtd.sh": "CMnFFhVhpLtA+rksQQcSgYe8xmubYtm+/8nBP03gUHQ=",
+    "bounded-run/course/inputs/crossref/crossref-works-sample.jsonl": "//DK9z+D14JTX5aKKBJ3tGJk5zzNviKHJnIP/isDXbY=",
+    "bounded-run/course/inputs/dblp/dblp-2026-11-01-head-496732.xml": "j77e2khfFBXqE/mLcTCxxRi+mT14a4ijvLSrPxXGEoA=",
+    "bounded-run/course/inputs/dtd/dblp-2023-06-28.dtd": "A+w1yzSkInVyoOidpAewa25Epswj4Zyrw7SbcCpfiX0=",
+    "bounded-run/course/inputs/jars/scholarchain-hadoop-assembly.jar": "TkGkuFSo2a14onSi7DjGx9LRhcwSn9+sy12asAox3vU=",
+    "bounded-run/course/inputs/openalex/openalex-authors-sample.jsonl": "sTAAtsxrc7kAw6S92c8t/Q2MQbM4VfaA+V8A5yHU34M=",
+    "bounded-run/course/inputs/openalex/openalex-works-sample.jsonl": "hQALnQGrSs1N6/eT70gMZ0bpwTVQ0xpywtnNjASDD3U=",
+    "bounded-run/course/inputs/orcid/orcid-synthetic-9999-0000-0000-0000.xml": "OeDacQLqu4bjrQXVSphm6pCldfcBlmKwXJW5011RCQA=",
+    "bounded-run/course/inputs/orcid/orcid-synthetic-9999-0000-0000-0019.xml": "FqTdOjBTUZGLdVsuvtaHcEgNhyDTCyWW30p4Fd3sJBk=",
+    "bounded-run/course/inputs/orcid/orcid-synthetic-9999-0000-0000-0027.xml": "f8zwjATPFfRFc14zLyO6sDXIOgYqPj1rXkF0R/EB8o4="
+  },
+  "label": "FAILED STAGE (kept, not discarded)",
+  "pipelineVersion": "experiment-pipeline/2",
+  "previousStage": {
+    "filesVerified": 29,
+    "outputDir": "target/experiments/p15-a1-hadoop-10k/raw-run-01",
+    "previousHeadSha": "fde0a20347e0ab6f37a7fae908c70198ffef17e8",
+    "runRecord": "target/experiments/p15-a1-hadoop-10k/20261121T145124Z/run-record.json",
+    "runRecordSha256": "881a1bb8cb4b42a2145b0e7565ae8ce8d49edfc9bf2027f37d042fdeb95b5641",
+    "stageResultSha256": "2965ae5fade7ceacfffb0e66aa94e780b81cfe35b75445d46565fe1b1dd9afec"
+  },
+  "schema": "experiment-stage-result-v1",
+  "snapshot": "snapshot-2026-11-20",
+  "sparkAttempt": null,
+  "stage": "er",
+  "status": "FAILED",
+  "terraformOutputs": {
+    "batch_task_definition_arns": {
+      "embedding": "arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-embedding:6",
+      "entity-resolution": "arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-entity-resolution:6",
+      "loader": "arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-loader:6"
+    },
+    "bucket_names": {
+      "artifact": "scholarchain-course-dd22322b-artifact",
+      "curated": "scholarchain-course-dd22322b-curated",
+      "graph": "scholarchain-course-dd22322b-graph",
+      "logs": "scholarchain-course-dd22322b-logs",
+      "rag": "scholarchain-course-dd22322b-rag",
+      "raw": "scholarchain-course-dd22322b-raw",
+      "reports": "scholarchain-course-dd22322b-reports"
+    },
+    "emr_bounds": {
+      "capacity_modes": [
+        "fixed",
+        "managed"
+      ],
+      "core_nodes": 1,
+      "execution_timeout_seconds": 3600,
+      "fixed_max_nodes": 2,
+      "hadoop_client_heap_mb": 3072,
+      "hadoop_step_timeout_seconds": 900,
+      "idle_timeout_seconds": 600,
+      "instance_type": "m6g.xlarge",
+      "managed_max_nodes": 3,
+      "max_nodes": 3,
+      "provision_timeout_seconds": 840,
+      "release": "emr-7.12.0",
+      "spark_step_timeout_seconds": 840,
+      "spot_task_max_nodes": 1
+    },
+    "emr_log_uri": "s3://scholarchain-course-dd22322b-logs/logs/emr/",
+    "pipeline_state_machine_arn": "arn:aws:states:us-east-1:<ACCOUNT-ID>:stateMachine:scholarchain-course-bounded-pipeline",
+    "region": "us-east-1",
+    "services_task_definition_arn": "arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-services:6"
+  },
+  "window": {
+    "end": "2026-11-21T15:18:11.245Z",
+    "start": "2026-11-21T15:17:05.485Z"
+  }
+}

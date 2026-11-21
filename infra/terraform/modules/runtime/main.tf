@@ -409,7 +409,7 @@ locals {
   # different provider's key per task.
   #   services          (runtime role: api-token, anthropic, voyage): llm anthropic, embedding voyage
   #   loader, embedding (voyage)                                    : embedding voyage
-  #   entity-resolution (anthropic)                                 : llm anthropic
+  #   entity-resolution (anthropic)                                 : llm anthropic, embedding model local (P15-WO-21a)
   # The embedding worker (modules/embedding-worker) is set the same way as the embedding task.
   # No task here produces embedding jobs (only the submitter role may SendMessage; the job queue
   # policy denies every other principal), so none gets the SCHOLARCHAIN_QUEUES_* URLs.
@@ -442,10 +442,26 @@ locals {
       SCHOLARCHAIN_MODELS_REQUEST_TIMEOUT_MS = "120000"
     }
   }
+  # P15-WO-21 / P15-WO-21a (human decision 2026-11-21, "Yes, fix and restart"): the embedding model
+  # follows the task's embedding provider. app_config sets models.embeddingModel = voyage-4-lite for
+  # every task (envs/course course.tfvars), but a role that reads no Voyage key keeps the default
+  # provider local (secret_provider_env above), and rag refuses voyage-4-lite under local
+  # ("needs models.embeddingProvider = voyage", modules/rag/.../embedding/EmbeddingModels.scala:218-219;
+  # ModelClients.build always builds an embedder, ModelClients.scala:310-354). A2 failed so (the ER
+  # task exited 4, DEPENDENCY). So every role without "voyage" in role_secrets (today
+  # entity-resolution only) gets the local feature-hash model, rag EmbeddingModels.LocalHashId
+  # (EmbeddingModels.scala:72; no network, no key), merged last so it wins over the common env. Least
+  # privilege is unchanged: no Voyage key ID and no new grant. scripts/test/test-terraform-offline.sh
+  # checks that this literal equals LocalHashId.
+  local_embedding_model = "local.scholarchain-feature-hash-v1"
+  task_embedding_model = { for r, names in local.role_secrets : r =>
+    contains(names, "voyage") ? {} : { SCHOLARCHAIN_MODELS_EMBEDDING_MODEL = local.local_embedding_model }
+  }
   task_model_env = { for r, names in local.role_secrets : r => merge(
     { for n in names : local.secret_env_names[n] => var.secret_arns[n] },
     merge([for n in names : local.secret_provider_env[n]]...),
-    lookup(local.task_model_limits, r, {})
+    lookup(local.task_model_limits, r, {}),
+    local.task_embedding_model[r]
   ) }
 
   # The module's own JVM options (the read-only root file system needs /tmp). P13B-R3-05: no -Daws.*

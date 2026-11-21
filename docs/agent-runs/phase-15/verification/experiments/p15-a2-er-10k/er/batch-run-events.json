@@ -1,0 +1,12 @@
+{
+    "events": [
+        {
+            "logStreamName": "entity-resolution/entity-resolution/908a0684bb114620bad41b499bcc5596",
+            "timestamp": 1795274246809,
+            "message": "{\"event\":\"batch_run\",\"schemaVersion\":\"batch-run-summary-v1\",\"codeVersion\":\"services-batch-main/3\",\"family\":\"entity-resolution\",\"outcome\":\"DEPENDENCY\",\"exitCode\":4,\"startedAt\":\"2026-11-21T15:17:24.371902113Z\",\"finishedAt\":\"2026-11-21T15:17:26.806158720Z\",\"durationMs\":2435,\"provenance\":{\"family\":\"entity-resolution\",\"snapshot\":\"snapshot-2026-11-20\",\"runId\":\"run-f404a3be51ce21883a3b5707f1ea5b05\",\"inputPath\":\"s3://scholarchain-course-dd22322b-curated/curated/hadoop/snapshot-2026-11-20/run-f404a3be51ce21883a3b5707f1ea5b05/phase4-jsonl/\",\"outputPath\":\"s3://scholarchain-course-dd22322b-curated/curated/entity-resolution/snapshot-2026-11-20/<er-run-id>/\",\"ruleVersion\":\"services-er-adjudicator/4\",\"jobVersion\":\"services-er-job/4\",\"resolverVersion\":\"er-resolve-entry/1\",\"adjudicationCallTimeoutMs\":\"435000\",\"adjudicationCallTimeoutRule\":\"services-er-call-timeout/1\"},\"counters\":{},\"detail\":\"model clients not built: voyage-4-lite needs models.embeddingProvider = voyage\"}",
+            "ingestionTime": 1795274249060,
+            "eventId": "40035953539571487636112315418477580992487419650865627136"
+        }
+    ],
+    "searchedLogStreams": []
+}

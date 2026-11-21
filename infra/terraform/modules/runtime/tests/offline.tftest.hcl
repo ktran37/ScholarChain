@@ -254,6 +254,55 @@ run "task_model_env" {
   }
 }
 
+# P15-WO-21a: the embedding model follows the embedding provider. A role that reads no Voyage key
+# (entity-resolution) gets the local feature-hash model (rag EmbeddingModels.LocalHashId), which wins
+# over a common-env voyage-4-lite; the Voyage roles carry no per-task model and keep the common one.
+run "task_embedding_model_matches_provider" {
+  command = plan
+
+  variables {
+    config_env = { SCHOLARCHAIN_MODELS_EMBEDDING_MODEL = "voyage-4-lite" }
+  }
+
+  assert {
+    condition = (
+      output.task_environments["entity-resolution"]["SCHOLARCHAIN_MODELS_EMBEDDING_MODEL"] == "local.scholarchain-feature-hash-v1" &&
+      !contains(keys(output.task_environments["entity-resolution"]), "SCHOLARCHAIN_MODELS_EMBEDDING_PROVIDER") &&
+      !contains(keys(output.task_environments["entity-resolution"]), "SCHOLARCHAIN_SECRETS_VOYAGE_API_KEY_SECRET_ID")
+    )
+    error_message = "entity-resolution: embeddingModel local.scholarchain-feature-hash-v1, no embeddingProvider and no Voyage key ID."
+  }
+  assert {
+    condition = {
+      for e in jsondecode(aws_ecs_task_definition.batch["entity-resolution"].container_definitions)[0].environment : e.name => e.value
+      if e.name == "SCHOLARCHAIN_MODELS_EMBEDDING_MODEL"
+    } == { SCHOLARCHAIN_MODELS_EMBEDDING_MODEL = "local.scholarchain-feature-hash-v1" }
+    error_message = "The entity-resolution task definition carries the local embedding model once."
+  }
+  assert {
+    condition = alltrue([for t in ["services", "loader", "embedding"] :
+    output.task_environments[t]["SCHOLARCHAIN_MODELS_EMBEDDING_MODEL"] == "voyage-4-lite"])
+    error_message = "services, loader and embedding keep the common-env embedding model voyage-4-lite."
+  }
+  assert {
+    condition = alltrue([for r in ["runtime", "loader", "embedding"] :
+    !contains(keys(output.task_model_env[r]), "SCHOLARCHAIN_MODELS_EMBEDDING_MODEL")])
+    error_message = "The Voyage roles (runtime, loader, embedding; embedding also feeds the worker) carry no per-task embedding model."
+  }
+}
+
+run "task_embedding_model_without_common_model" {
+  command = plan
+
+  assert {
+    condition = (
+      output.task_environments["entity-resolution"]["SCHOLARCHAIN_MODELS_EMBEDDING_MODEL"] == "local.scholarchain-feature-hash-v1" &&
+      alltrue([for t in ["services", "loader", "embedding"] : !contains(keys(output.task_environments[t]), "SCHOLARCHAIN_MODELS_EMBEDDING_MODEL")])
+    )
+    error_message = "Without a common embedding model, only entity-resolution carries one (the local model)."
+  }
+}
+
 run "provider_switch_in_common_env_refused" {
   command = plan
   variables {

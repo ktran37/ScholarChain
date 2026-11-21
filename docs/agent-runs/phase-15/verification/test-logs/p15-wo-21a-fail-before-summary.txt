@@ -1,0 +1,18 @@
+fail-before-terraform: base = git f4d37f443ad030d6d85a6a77704957d8b1dcf2e0; now = working tree of /Users/ktran/Downloads/cs441/ScholarChain/infra/terraform; split = 1; Terraform v1.16.5
+now: 112 runs pass; not passing: 1
+now	envs/course	tests/image_tag_change.tftest.hcl	rollback_plan_to_revision_b	fail
+(split: a run that needs an earlier run's state, as in image_tag_change, is expected not to pass here and is left out of the comparisons)
+
+== variant base: runs that pass now and do not pass in base (status in base; 'absent' = the run was not reached or not listed)
+  FAILS-BEFORE  envs/course  tests/deployment_env.tftest.hcl  deployed_task_environments  (fail)
+  FAILS-BEFORE  modules/runtime  tests/offline.tftest.hcl  task_embedding_model_matches_provider  (fail)
+  FAILS-BEFORE  modules/runtime  tests/offline.tftest.hcl  task_embedding_model_without_common_model  (fail)
+  total: 3 run(s) pass now and not in base
+
+== variant only:modules/runtime: runs that pass now and do not pass in only:modules/runtime (status in only:modules/runtime; 'absent' = the run was not reached or not listed)
+  FAILS-BEFORE  envs/course  tests/deployment_env.tftest.hcl  deployed_task_environments  (fail)
+  FAILS-BEFORE  modules/runtime  tests/offline.tftest.hcl  task_embedding_model_matches_provider  (fail)
+  FAILS-BEFORE  modules/runtime  tests/offline.tftest.hcl  task_embedding_model_without_common_model  (fail)
+  total: 3 run(s) pass now and not in only:modules/runtime
+
+logs and results.tsv in /private/tmp/claude-501/-Users-ktran-Downloads-cs441-ScholarChain/23711a56-52ff-4ef6-8bfd-9c8c83ec87c6/scratchpad/fail-before
