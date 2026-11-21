@@ -1,0 +1,13 @@
+{
+    "AcceptRanges": "bytes",
+    "LastModified": "2026-11-21T16:17:20+00:00",
+    "ContentLength": 14609,
+    "ETag": "\"bc7d98c1a77a29ae8512b8b02ab3a0f5\"",
+    "ContentType": "application/octet-stream",
+    "ServerSideEncryption": "AES256",
+    "Metadata": {
+        "sha256": "sha256:52dce287263319e82f250092e02d11e82579f7f5942ea6dfd7416bae8ed9c3ea",
+        "run-id": "run-0265d6c02d2312b11583d8645b1998e7",
+        "source-ref": "s3://scholarchain-course-dd22322b-curated/curated/hadoop/snapshot-2026-11-20/run-f197cbee329d611f8214b59bdc32dba8/phase4-jsonl/"
+    }
+}

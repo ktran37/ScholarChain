@@ -1,0 +1,2 @@
+2026-11-21T16:10:36.396Z er start {"commandSha256": "e2c342ceda1ca79f24512a04d821e485b5cb74cac259fedc5e08b53c8232fcf5", "script": "scripts/run-batch-task.sh", "taskDefinition": "scholarchain-course-entity-resolution:7"}
+2026-11-21T16:18:22.128Z er end {"exitCode": 0}
