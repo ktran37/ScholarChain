@@ -440,3 +440,38 @@ Orchestrator log. Phase prompt: `prompt.md`. Human decisions are quoted with dat
     - if the fix is loader-side, consider a loader-only rerun on B3's output (needs a human-approved, recorded departure from the chain rule, and a stage_run change);
     - tear down right after B4 completes.
   - Diagnostic dry run (human): `run-batch-task.sh --family loader` with B's arguments and `--max-minutes 15`. Task definition `scholarchain-course-loader:14`; command-sha256 `17d4d2a7…4ef6` (the appended `--max-seconds 780` differs from B4's). The orchestrator drafted `drafts/batch-p15-b-loader-diagnose-approval-proposal.md` (attempt 5, 15 min, estimate $0.10, max $3.10).
+- Human, 2026-11-22: "Commit it" (`7399653`). **B4 diagnostic pass** (`run-batch-task.sh --family loader`, record `human-gate-batch-p15-b-loader-diagnose.md`, execution `loader-a5-e98e33d2…`, `loader:14`, 22:23:58Z to 22:26:35Z):
+  - The first `--execute` failed with "NoCredentials" before any execution was created (no `--deployer-profile` given). The rerun with `--deployer-profile scholarchain-tf` started.
+  - Result: "TaskFailed: exit code 5" (INCOMPLETE), as expected for a pass that resubmits. Report `target/batch-tasks/course-loader-20261122T222358Z/batch-task.json`, redacted copy `verification/b4-diagnose/batch-task.redacted.json`.
+  - **Read-only diagnosis (allowed by that record):** a run-ledger Query on the `neptune-failure#` prefix returned 2 create-only steps (version 1), written by storage-loader/13. Redacted copy: `verification/b4-diagnose/neptune-failure-steps.redacted.json`.
+    - `neptune-failure#nodes#988a657f…`: status **LOAD_CANCELLED_DUE_TO_ERRORS** (errors LOAD_CANCELLED_DUE_TO_ERRORS, LOAD_FAILED); 1 failed feed; error log **`OUT_OF_MEMORY_ERROR` "Out of memory error. Resume load and try again."**, file `…/nodes/6262dc6663e6dacb/Researcher/part-00000.csv`, recordNum 0.
+    - `neptune-failure#relationships#96b86dde…`: **LOAD_FAILED_BECAUSE_DEPENDENCY_NOT_SATISFIED** (it depends on the nodes load); no error log.
+  - **Cause:** the Neptune instance (`db.t4g.medium`) runs out of memory while bulk-loading B's Researcher nodes file (86,395 researchers in one CSV) at `parallelism MEDIUM`. This is not a data error. A's 10k load fitted. Every RESUME pass failed the same way.
+  - This pass resubmitted both loads once more with RESUME; they will most likely fail the same way (Neptune I/O).
+  - Human decision: "Route option 1" (lower the Neptune bulk-load parallelism to LOW, storage-engineer; loader-only, so B4 alone could rerun on B3's output with a recorded departure). Options 2 (split the Researcher file, spark-engineer) and 3 (a temporarily larger Neptune instance, infra-engineer and a human apply) are fallbacks.
+- Human, 2026-11-22: "Route option 1", then "Route both".
+  - **P15-WO-50 (storage-engineer) DONE** (`agent-reports/P15-WO-50-storage-engineer.md`).
+    - Neptune bulk-load `parallelism` default MEDIUM → LOW; rule `storage-loader/14`; no loader logic change; RESUME at LOW confirmed safe by code reading.
+    - Fail-before 17 of 78 failed, pass-after 78/78, both on the final test text (`verification/test-logs/wo50-*.log`).
+    - `sbt check` exit 0 (`sbt-check-wo50.log`).
+    - **Caveat:** on a 2-vCPU instance LOW and MEDIUM probably both mean 1 thread, so LOW alone is unlikely to fix the OOM.
+    - Review: APPROVE WITH CONDITIONS (`reviews/P15-WO-50-code-reviewer.md`). C1 (hash evidence) was closed by the orchestrator: all 12 file hashes match the log headers.
+    - Open LOW follow-ups:
+      - comment wording ("every RESUME pass failed the same way" is not recorded before /13);
+      - the test-1 doc;
+      - `docs/storage.md:481, 1690, 488` (documentation-engineer).
+  - **P15-WO-51 (infra-engineer) DONE** (`agent-reports/P15-WO-51-infra-engineer.md`).
+    - `neptune_instance_class` db.t4g.medium → **db.r6g.large** (2 vCPU, 16 GiB) in `course.tfvars`; comment edits in `modules/neptune/main.tf` and `infra/terraform/README.md`.
+    - Public prices (us-east-1): $0.0930/h → $0.3287/h, so +$0.2357/h.
+    - In-place update of the writer, data kept, `apply_immediately` true; an outage of minutes during the change.
+    - Offline checks pass (`verification/test-logs/terraform-checks-wo51.log`: fmt exit 0 and validate exit 0, rerun by the orchestrator; offline suite "PASS: 124").
+    - Review: APPROVE WITH CONDITIONS (`reviews/P15-WO-51-code-reviewer.md`).
+      - C2 (raw checks) closed.
+      - Open:
+        - C1: the plan shows the writer as `update` only;
+        - C3: the deploy record names the class change, its cost and the departure from the Phase 12 t4g decision;
+        - C4: revert `course.tfvars` to db.t4g.medium after B4 and teardown (commit only), or the human accepts keeping it;
+        - C5: B's Neptune load ran on db.r6g.large, so it is not like-for-like with A (experiment-engineer, documentation-engineer).
+      - Finding 7 (the engineer used grep after a `.key` guard block on a public price file) is for the human to decide.
+  - Orchestrator note: the budget plan's Neptune rate ($0.093/h) rises by about $0.24/h while the stack runs on r6g.large.
+- Human, 2026-11-22: **"Commit, direct task"**. B4 is rerun as a direct loader task (`scripts/run-batch-task.sh --family loader` with a human batch record, on B3's Spark run `run-6754312695924b7e3721448d02a21ed1`) after the combined deploy (storage-loader/14 image and db.r6g.large). This is not a stage_run stage. **Recorded departure** from the chain rule: B's loader completion comes from a direct batch task on the same Spark run, with loader code and Neptune class changed after B3. It is to be noted in the final report, together with WO-51 C5 (not like-for-like with A).

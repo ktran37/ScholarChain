@@ -61,7 +61,13 @@ enable_management_trail = false
 
 enable_bedrock_invoke = false
 
-neptune_instance_class         = "db.t4g.medium"
+# P15-WO-51 (B4 fix, option 3): db.t4g.medium (2 vCPU, 4 GiB) -> db.r6g.large (2 vCPU, 16 GiB,
+# Graviton2; Neptune supports r6g from engine 1.1.0.0) for the B4 reload, because B's Researcher
+# nodes bulk load failed with OUT_OF_MEMORY_ERROR on db.t4g.medium. An in-place ModifyDBInstance of
+# the writer (apply_immediately; an outage while the class changes); the cluster volume is kept.
+# Public us-east-1 on-demand: $0.3287/h against $0.093/h. Teardown follows B4; if it slips, plan a
+# scale-back to db.t4g.medium.
+neptune_instance_class         = "db.r6g.large"
 neptune_engine_version         = "1.4.8.1"
 neptune_parameter_group_family = "neptune1.4"
 

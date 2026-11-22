@@ -1,5 +1,6 @@
 # Neptune (README module 7; decisions 5, 18; override O7).
-# One db.t4g.medium writer, no replicas, private subnets, encrypted (aws/rds key), IAM database
+# One writer of class var.instance_class (default db.t4g.medium; course.tfvars sets db.r6g.large
+# for the B4 reload, P15-WO-51), no replicas, private subnets, encrypted (aws/rds key), IAM database
 # authentication on, audit log to CloudWatch (3-day retention), backups 1 day in cleanup mode,
 # no final snapshot and no deletion protection in cleanup mode.
 
