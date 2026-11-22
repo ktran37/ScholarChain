@@ -1,0 +1,29 @@
+{
+  "schema": "plan-record-v1",
+  "environment": "course",
+  "kind": "infra",
+  "planFile": "course-7adf53804ac2-infra-20261122T051146Z.tfplan",
+  "planSha256": "870476de462db3ef0b15f5fee912f76cd8b8c70ab62a6757bad6a7775d5eae88",
+  "gitSha": "7adf53804ac290e1ab040b6adc49f0a366ecc904",
+  "headSha": "7adf53804ac290e1ab040b6adc49f0a366ecc904",
+  "tree": "clean",
+  "targetAccount": "********8009",
+  "region": "us-east-1",
+  "callerRole": "ScholarChainReadOnly",
+  "createdAt": "2026-11-22T05:12:02Z",
+  "planLog": "course-7adf53804ac2-infra-20261122T051146Z.plan.log",
+  "counts": {
+    "create": 0,
+    "update": 4,
+    "replace": 5,
+    "delete": 0,
+    "import": 0
+  },
+  "destructive": 0,
+  "taskDefinitionReplacements": 5,
+  "scaleDown": 0,
+  "protectedRoleDeletes": 0,
+  "iamChanges": [],
+  "statefulChanges": [],
+  "applied": false
+}
