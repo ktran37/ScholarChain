@@ -357,3 +357,16 @@ Orchestrator log. Phase prompt: `prompt.md`. Human decisions are quoted with dat
     - If r2's RESUME loads COMPLETE, an r3 pass would record them LOADED and could complete the run.
     - If they FAIL again for the same cause (for example a data error with `failOnError TRUE`), each further pass resubmits once more, repeating Neptune I/O, and still records no error text.
   - Follow-ups (not now): keep the Neptune error text in the ledger (storage-engineer); a way to read the loader status from inside the VPC (infra-engineer, human approval). Either is a code or infrastructure change, which stage_run's chain rule refuses within B attempt 8.
+- Human, 2026-11-22: "Commit and route r3" (`f12c7e0`). The human restored `stash@{0}` (orchestrator checked all three files against the reviewed sha256). P15-WO-47 (experiment-engineer) DONE (`agent-reports/P15-WO-47-experiment-engineer.md`):
+  - added `experiments/p15-b4-loader-50k-r3/manifest.json` (sha256 `d36c9cfe…2668`), which differs from r2 only in id, record (`human-gate-batch-p15-b-loader-r3.md`), outputDir, metricLocations[0] and retryReason (orchestrator diff checked);
+  - added `test_retry_b4_r3.py` and mutants M199-M212; fixed the `test_retry_b4_r1.py:5` docstring to `LoadModel.scala:517`;
+  - `run_tests.sh --mutants`: 344 tests OK, 210 of 210 mutants killed (`verification/test-logs/experiment-tests-wo47.log`).
+  - Correction to the work order: `counted()` on r2's raw directory gives 8,397 (r2 ran its script), not 0. It uses the same Spark-run key as B4, so the ledger counts it once and stays at 10,000.
+  - Review: **APPROVE WITH CONDITIONS** (`reviews/P15-WO-47-code-reviewer.md`).
+    - Condition: the same commit and run sequence as for r2 (r3 manifest alone; tests out of the tree; fresh `aws login`; keep `target/`).
+    - Finding 3 (only line 5 changed in the r1 test) was closed by the orchestrator, by diffing against the WO-46 copy in the dropped stash commit (sha256 `b07a17f0…`).
+    - Finding 4: each pass that finds a load FAILED resubmits it and repeats Neptune I/O, with no limit across passes.
+  - **Cost note for the r3 records.** The r2 batch record's $0.50 maximum assumed no Neptune resubmission, but r2 resubmitted both loads. Their Neptune I/O is not yet billed, and B4's arithmetic allowed $3.00 provisional Neptune I/O for one full load.
+    - Conservative running total: $2.55 read + B1 to B4 at most $7.72 + r2 at most $3.50 (task $0.50 + one more Neptune I/O allowance $3.00) = at most $13.77 before r3.
+    - Adding r3 at the experiment record's $4.01 gives at most $17.78, which is above the $17.50 ceiling ($25 minus the 30 % reserve). Adding r3 at a batch bound of $3.10 (task $0.10 + Neptune I/O $3.00) gives at most $16.87.
+    - These are bounds, not spend; Neptune I/O for these sizes is likely far lower. A fresh bill reading, Neptune I/O in particular, settles it before r3 is signed.
