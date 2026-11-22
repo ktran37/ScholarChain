@@ -1,0 +1,649 @@
+{
+    "events": [
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313111473,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"PLAN_QUERY\",\"promptId\":\"rag-planner-prompt-v2\",\"requestId\":\"req_011ChH9VNXtM6z7TfGryc7mh\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":1283,\"outputTokens\":95,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":1133,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":1.7580000000000002E-4,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313115305,
+            "eventId": "40036820250540578142074468815019470937273123912854470656"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313112643,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"voyage\",\"modelId\":\"voyage-4-lite\",\"task\":\"EMBED_QUERY\",\"promptId\":null,\"requestId\":\"0196deed4e6002aff7267290b87a8ad9\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":24,\"outputTokens\":0,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":175,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":null,\"estimatedCostUsd\":4.8E-7,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313115305,
+            "eventId": "40036820276632450024355297890616261316271706874851557377"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313126680,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"SYNTHESIZE_ANSWER\",\"promptId\":\"rag-synthesis-prompt-v8\",\"requestId\":\"req_011ChH9VYFXkpABnuWpMYfWF\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":7634,\"outputTokens\":3804,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":13947,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":0.0026654,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313130310,
+            "eventId": "40036820589668010376129654946492995536269564729798492162"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313129827,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"PLAN_QUERY\",\"promptId\":\"rag-planner-prompt-v2\",\"requestId\":\"req_011ChH9Wjg9j7psVxZJyDrMi\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":1287,\"outputTokens\":101,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":866,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":1.7920000000000002E-4,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313130310,
+            "eventId": "40036820659848455515905525972905900940293958389118861321"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313131284,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"voyage\",\"modelId\":\"voyage-4-lite\",\"task\":\"EMBED_QUERY\",\"promptId\":null,\"requestId\":\"3bd611234df570aa4f7201171926fce7\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":26,\"outputTokens\":0,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":106,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":null,\"estimatedCostUsd\":5.2E-7,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313135291,
+            "eventId": "40036820692340641270164643896145356034019114220515688448"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313146242,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"SYNTHESIZE_ANSWER\",\"promptId\":\"rag-synthesis-prompt-v8\",\"requestId\":\"req_011ChH9WvWH1amKciaCw69J3\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":8651,\"outputTokens\":4073,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":14741,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":0.0029016,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313150289,
+            "eventId": "40036821025915187949785704865367739963500628927501238272"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313148412,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"PLAN_QUERY\",\"promptId\":\"rag-planner-prompt-v2\",\"requestId\":\"req_011ChH9Y7Vr8HiY6ipAnLw6t\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":1283,\"outputTokens\":95,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":773,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":1.7580000000000002E-4,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313150289,
+            "eventId": "40036821074307805030597157082500248615147573395478740998"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313149035,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"voyage\",\"modelId\":\"voyage-4-lite\",\"task\":\"EMBED_QUERY\",\"promptId\":null,\"requestId\":\"9da67dbefe459d97fa709e2080adada3\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":21,\"outputTokens\":0,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":107,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":null,\"estimatedCostUsd\":4.2E-7,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313150289,
+            "eventId": "40036821088201169289281735299677001099007502613704540167"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313163553,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"SYNTHESIZE_ANSWER\",\"promptId\":\"rag-synthesis-prompt-v8\",\"requestId\":\"req_011ChH9YEkAiHoQyjR5hZyuZ\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":7640,\"outputTokens\":3620,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":14219,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":0.002574,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313165287,
+            "eventId": "40036821411963388081549322086624284000787543888895803393"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313167140,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"PLAN_QUERY\",\"promptId\":\"rag-planner-prompt-v2\",\"requestId\":\"req_011ChH9ZVUhit36vuaj1Br6c\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":1283,\"outputTokens\":95,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":802,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":1.7580000000000002E-4,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313170291,
+            "eventId": "40036821491956161108678667301362628834022056375889821700"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313167690,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"voyage\",\"modelId\":\"voyage-4-lite\",\"task\":\"EMBED_QUERY\",\"promptId\":null,\"requestId\":\"1722d372244d2df244c73b14b7481ff9\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":22,\"outputTokens\":0,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":113,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":null,\"estimatedCostUsd\":4.4E-7,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313170291,
+            "eventId": "40036821504221570967870510029207273883978655204179050501"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313178349,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"SYNTHESIZE_ANSWER\",\"promptId\":\"rag-synthesis-prompt-v8\",\"requestId\":\"req_011ChH9ZbZab9cbFLqV3dpky\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":7652,\"outputTokens\":2859,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":10583,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":0.0021947,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313180311,
+            "eventId": "40036821741925214039008422106949971241120844326081331200"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313180364,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"PLAN_QUERY\",\"promptId\":\"rag-planner-prompt-v2\",\"requestId\":\"req_011ChH9aUCLp2ZqZz99o35Jb\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":1288,\"outputTokens\":100,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":758,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":1.788E-4,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313185288,
+            "eventId": "40036821786861215614047627743161043289932224439234789376"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313181043,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"voyage\",\"modelId\":\"voyage-4-lite\",\"task\":\"EMBED_QUERY\",\"promptId\":null,\"requestId\":\"d8b2a72fdf61d71b70514c75dc1d547b\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":26,\"outputTokens\":0,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":232,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":null,\"estimatedCostUsd\":5.2E-7,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313185288,
+            "eventId": "40036821802003421603849920856263795997060461901795491841"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313193591,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"SYNTHESIZE_ANSWER\",\"promptId\":\"rag-synthesis-prompt-v8\",\"requestId\":\"req_011ChH9aamEvk8qxdcecRsFZ\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":7666,\"outputTokens\":3179,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":12444,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":0.0023561,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313195288,
+            "eventId": "40036822081833172355012180048343390912852790515112345600"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313195223,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"PLAN_QUERY\",\"promptId\":\"rag-planner-prompt-v2\",\"requestId\":\"req_011ChH9bZi1dkcchyHX2Xp2T\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":1283,\"outputTokens\":95,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":770,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":1.7580000000000002E-4,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313195288,
+            "eventId": "40036822118227988519014157015329683133814916492872384517"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313195802,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"voyage\",\"modelId\":\"voyage-4-lite\",\"task\":\"EMBED_QUERY\",\"promptId\":null,\"requestId\":\"4da37f4b27e3dda95a9e0e7bbb6a3d83\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":21,\"outputTokens\":0,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":101,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":null,\"estimatedCostUsd\":4.2E-7,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313200290,
+            "eventId": "40036822131140119988963387820325568033984204549422055424"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313205293,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"SYNTHESIZE_ANSWER\",\"promptId\":\"rag-synthesis-prompt-v8\",\"requestId\":\"req_011ChH9bgPr8Q9qkd5yyqgjm\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":8910,\"outputTokens\":2494,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":9263,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":0.002138,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313210309,
+            "eventId": "40036822342796492668217532068753674277076387846869614592"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313207371,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"PLAN_QUERY\",\"promptId\":\"rag-planner-prompt-v2\",\"requestId\":\"req_011ChH9cTjNnTrS7HacfARL8\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":1284,\"outputTokens\":96,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":731,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":1.764E-4,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313210309,
+            "eventId": "40036822389137441190764166956864896847639683056296919045"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313208768,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"voyage\",\"modelId\":\"voyage-4-lite\",\"task\":\"EMBED_QUERY\",\"promptId\":null,\"requestId\":\"f385ed2d017f65f619cf7d1ce461bb8b\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":23,\"outputTokens\":0,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":104,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":null,\"estimatedCostUsd\":4.6000000000000004E-7,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313210309,
+            "eventId": "40036822420291582233111447485590295274529444080151560198"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313220982,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"SYNTHESIZE_ANSWER\",\"promptId\":\"rag-synthesis-prompt-v8\",\"requestId\":\"req_011ChH9cdKpaAuF4Gi9U7s8e\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":7634,\"outputTokens\":3283,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":12101,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":0.0024049,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313225292,
+            "eventId": "40036822692672884087964478554420862094771270534120538112"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313222582,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"PLAN_QUERY\",\"promptId\":\"rag-planner-prompt-v2\",\"requestId\":\"req_011ChH9daRjBMXsgGbNkjDpx\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":1283,\"outputTokens\":95,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":831,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":1.7580000000000002E-4,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313225292,
+            "eventId": "40036822728354076405613475580878011331008648943689203717"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313223086,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"voyage\",\"modelId\":\"voyage-4-lite\",\"task\":\"EMBED_QUERY\",\"promptId\":null,\"requestId\":\"6d8a9f66fb67c068ec767c40c6124252\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":23,\"outputTokens\":0,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":108,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":null,\"estimatedCostUsd\":4.6000000000000004E-7,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313225292,
+            "eventId": "40036822739593651985672909644212013340423423142703333382"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313232788,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"SYNTHESIZE_ANSWER\",\"promptId\":\"rag-synthesis-prompt-v8\",\"requestId\":\"req_011ChH9dgjzJYw6KmdCF45Rr\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":7628,\"outputTokens\":2477,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":9554,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":0.0020013,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313235313,
+            "eventId": "40036822955955481901817015375505747344461809698768158720"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313234235,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"PLAN_QUERY\",\"promptId\":\"rag-planner-prompt-v2\",\"requestId\":\"req_011ChH9eS4xzrppq74scwUAY\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":1282,\"outputTokens\":94,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":865,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":1.7520000000000003E-4,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313235313,
+            "eventId": "40036822988224660204090827061307931684983988797921820677"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313234730,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"voyage\",\"modelId\":\"voyage-4-lite\",\"task\":\"EMBED_QUERY\",\"promptId\":null,\"requestId\":\"197080bc92a520f9d0ceb3fa645fc022\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":20,\"outputTokens\":0,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":105,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":null,\"estimatedCostUsd\":4.0000000000000003E-7,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313235313,
+            "eventId": "40036822999263529077363485516368112229944927743382126598"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313241218,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"SYNTHESIZE_ANSWER\",\"promptId\":\"rag-synthesis-prompt-v8\",\"requestId\":\"req_011ChH9eYJmMcodVfQoNszMJ\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":7617,\"outputTokens\":1678,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":6382,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":0.0016007,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313245313,
+            "eventId": "40036823143950763925430168470741384593281287390945542144"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313242557,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"PLAN_QUERY\",\"promptId\":\"rag-planner-prompt-v2\",\"requestId\":\"req_011ChH9f3xDDHmxyCffccpzw\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":1284,\"outputTokens\":96,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":784,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":1.764E-4,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313245313,
+            "eventId": "40036823173811461746262672857257711360357443447453319173"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313243108,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"voyage\",\"modelId\":\"voyage-4-lite\",\"task\":\"EMBED_QUERY\",\"promptId\":null,\"requestId\":\"93fa9cda92bb0e06ea40749ef5f0ed73\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":23,\"outputTokens\":0,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":111,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":null,\"estimatedCostUsd\":4.6000000000000004E-7,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313245313,
+            "eventId": "40036823186099172350653046208243892128586690637248528390"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313255569,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"SYNTHESIZE_ANSWER\",\"promptId\":\"rag-synthesis-prompt-v8\",\"requestId\":\"req_011ChH9fAAH9C8114DMy22Ct\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":8095,\"outputTokens\":3352,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":12348,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":0.0024855,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313260310,
+            "eventId": "40036823463988758269543141193050638009672171997074030592"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313257362,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"PLAN_QUERY\",\"promptId\":\"rag-planner-prompt-v2\",\"requestId\":\"req_011ChH9g9WcApmz8NrExQyP1\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":1284,\"outputTokens\":96,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":732,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":1.764E-4,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313260310,
+            "eventId": "40036823503973994410508548485824180872530684177296916485"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313257902,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"voyage\",\"modelId\":\"voyage-4-lite\",\"task\":\"EMBED_QUERY\",\"promptId\":null,\"requestId\":\"255535d23362ef7936c2a5ae7684f3d9\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":23,\"outputTokens\":0,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":104,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":null,\"estimatedCostUsd\":4.6000000000000004E-7,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313260310,
+            "eventId": "40036823516016396817715084982253468739760799390526341126"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313266378,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"SYNTHESIZE_ANSWER\",\"promptId\":\"rag-synthesis-prompt-v8\",\"requestId\":\"req_011ChH9gFGNyRsCYfRB6RfRu\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":7644,\"outputTokens\":2233,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":8401,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":0.0018809,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313270369,
+            "eventId": "40036823705037513120460646742071142966874882320344875008"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313267868,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"PLAN_QUERY\",\"promptId\":\"rag-planner-prompt-v2\",\"requestId\":\"req_011ChH9gv7F2dmzU49Ga4im5\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":1283,\"outputTokens\":95,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":814,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":1.7580000000000002E-4,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313270369,
+            "eventId": "40036823738265623466271275222959363193120940964255694853"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313268654,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"voyage\",\"modelId\":\"voyage-4-lite\",\"task\":\"EMBED_QUERY\",\"promptId\":null,\"requestId\":\"19b2453cf6a12ebe8282930dfbd1b38f\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":21,\"outputTokens\":0,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":106,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":null,\"estimatedCostUsd\":4.2E-7,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313270369,
+            "eventId": "40036823755794009192316345012206437755422553107956301830"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313280726,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"SYNTHESIZE_ANSWER\",\"promptId\":\"rag-synthesis-prompt-v8\",\"requestId\":\"req_011ChH9h3MoZZwTHdUBFZbx6\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":8110,\"outputTokens\":3274,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":11960,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":0.002448,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313285291,
+            "eventId": "40036824025008605228978027594864795825715515977020604416"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313282300,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"PLAN_QUERY\",\"promptId\":\"rag-planner-prompt-v2\",\"requestId\":\"req_011ChH9hz3AKa3mttBvJpVMD\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":1286,\"outputTokens\":98,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":752,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":1.776E-4,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313285291,
+            "eventId": "40036824060109978171465228419642016386864036987433779205"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313282850,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"voyage\",\"modelId\":\"voyage-4-lite\",\"task\":\"EMBED_QUERY\",\"promptId\":null,\"requestId\":\"abf149a814e769282d9cb80d3b21fcc8\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":24,\"outputTokens\":0,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":105,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":null,\"estimatedCostUsd\":4.8E-7,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313285291,
+            "eventId": "40036824072375388030657071147486661436820635815723008006"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313298947,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"SYNTHESIZE_ANSWER\",\"promptId\":\"rag-synthesis-prompt-v8\",\"requestId\":\"req_011ChH9i5tskiNztnkHrW84L\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":8591,\"outputTokens\":4437,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":16023,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":0.0030775999999999998,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313300309,
+            "eventId": "40036824431350483491404511874943028677885287929773424641"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313300954,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"PLAN_QUERY\",\"promptId\":\"rag-planner-prompt-v2\",\"requestId\":\"req_011ChH9jMpcr5dh5b6GNfHx9\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":1286,\"outputTokens\":98,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":743,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":1.776E-4,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313305287,
+            "eventId": "40036824476108079104855472526023212437742200801536442368"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313301478,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"voyage\",\"modelId\":\"voyage-4-lite\",\"task\":\"EMBED_QUERY\",\"promptId\":null,\"requestId\":\"71788a4d7170516292b64ae52c7dd533\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":26,\"outputTokens\":0,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":106,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":null,\"estimatedCostUsd\":5.2E-7,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313305287,
+            "eventId": "40036824487793669588885519052187928812609942230670180353"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313311565,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"SYNTHESIZE_ANSWER\",\"promptId\":\"rag-synthesis-prompt-v8\",\"requestId\":\"req_011ChH9jTcd4wnsrs7UUU9cB\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":7659,\"outputTokens\":2675,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":9998,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":0.0021034,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313315291,
+            "eventId": "40036824712741286406463914692952892016298140647433502720"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313313132,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"PLAN_QUERY\",\"promptId\":\"rag-planner-prompt-v2\",\"requestId\":\"req_011ChH9kFhnqR2eztnR7Gc9u\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":1284,\"outputTokens\":96,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":800,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":1.764E-4,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313315291,
+            "eventId": "40036824747686554132561401155739362549538123127304814597"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313313864,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"voyage\",\"modelId\":\"voyage-4-lite\",\"task\":\"EMBED_QUERY\",\"promptId\":null,\"requestId\":\"d228c4f8bce5fd3194bcaec8f0d2cf0b\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":22,\"outputTokens\":0,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":110,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":null,\"estimatedCostUsd\":4.4E-7,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313315291,
+            "eventId": "40036824764010699617885817295343508325116723749682479110"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313328397,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"SYNTHESIZE_ANSWER\",\"promptId\":\"rag-synthesis-prompt-v8\",\"requestId\":\"req_011ChH9kNekmk9o6es5YKTTP\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":8548,\"outputTokens\":3800,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":14423,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":0.0027548000000000004,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313330308,
+            "eventId": "40036825088107429588131363429436429175266397239012622337"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313331566,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"PLAN_QUERY\",\"promptId\":\"rag-planner-prompt-v2\",\"requestId\":\"req_011ChH9mchsYLVb3i9QRtU3Q\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":1285,\"outputTokens\":97,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":742,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":1.77E-4,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313335292,
+            "eventId": "40036825158778491122274908170988206596375462116905451524"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313332115,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"voyage\",\"modelId\":\"voyage-4-lite\",\"task\":\"EMBED_QUERY\",\"promptId\":null,\"requestId\":\"46475a5543f0e6685e5fc38831047a95\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":23,\"outputTokens\":0,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":111,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":null,\"estimatedCostUsd\":4.6000000000000004E-7,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313335292,
+            "eventId": "40036825171021600236268220275691315928059412583688699909"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313345732,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"SYNTHESIZE_ANSWER\",\"promptId\":\"rag-synthesis-prompt-v8\",\"requestId\":\"req_011ChH9mihnQUY4SgcWQ9LcH\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":8083,\"outputTokens\":3690,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":13499,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":0.0026533000000000004,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313350315,
+            "eventId": "40036825474690847604659715612145154460404251084574359552"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313350913,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"PLAN_QUERY\",\"promptId\":\"rag-planner-prompt-v2\",\"requestId\":\"req_011ChH9o1CkH4oKMEUCB2kB8\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":1287,\"outputTokens\":187,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":1258,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":2.222E-4,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313355289,
+            "eventId": "40036825590231008478246874114454550731913779925079425024"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313351832,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"voyage\",\"modelId\":\"voyage-4-lite\",\"task\":\"EMBED_QUERY\",\"promptId\":null,\"requestId\":\"9c43fb214b05d55df608e21e94454921\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":25,\"outputTokens\":0,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":181,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":null,\"estimatedCostUsd\":5.0E-7,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313355289,
+            "eventId": "40036825610725393315696516781525875824477624149075427329"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313360918,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"SYNTHESIZE_ANSWER\",\"promptId\":\"rag-synthesis-prompt-v8\",\"requestId\":\"req_011ChH9oBMvaZiHkhqz3rsuf\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":8629,\"outputTokens\":2246,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":8884,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":0.0019859,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313365316,
+            "eventId": "40036825813349964189545758657641520697421917425438294016"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313362436,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"PLAN_QUERY\",\"promptId\":\"rag-planner-prompt-v2\",\"requestId\":\"req_011ChH9otFKUeuA9GuuWMmLi\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":1289,\"outputTokens\":103,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":870,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":1.804E-4,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313365316,
+            "eventId": "40036825847202495400915244586492741035302130191516565509"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313363242,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"voyage\",\"modelId\":\"voyage-4-lite\",\"task\":\"EMBED_QUERY\",\"promptId\":null,\"requestId\":\"e7ea8ab60d9ebcd20a9a1221cb15bbbb\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":23,\"outputTokens\":0,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":104,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":null,\"estimatedCostUsd\":4.6000000000000004E-7,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313365316,
+            "eventId": "40036825865176896030930926838570529963056709565336780806"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313370193,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"SYNTHESIZE_ANSWER\",\"promptId\":\"rag-synthesis-prompt-v8\",\"requestId\":\"req_011ChH9p2JkVbb6khRXbX8y7\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":8691,\"outputTokens\":1851,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":6716,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":0.0017946,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313370291,
+            "eventId": "40036826020189375905917288301400008857558269918001037314"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313371438,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"PLAN_QUERY\",\"promptId\":\"rag-planner-prompt-v2\",\"requestId\":\"req_011ChH9pZUVKfXK3d1BLoTy9\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":1288,\"outputTokens\":102,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":674,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":1.798E-4,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313375290,
+            "eventId": "40036826047953803678087914118655171243617762426799390724"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313372112,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"voyage\",\"modelId\":\"voyage-4-lite\",\"task\":\"EMBED_QUERY\",\"promptId\":null,\"requestId\":\"a4416fb1706665abcee3b703225a10a3\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":25,\"outputTokens\":0,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":106,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":null,\"estimatedCostUsd\":5.0E-7,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313375290,
+            "eventId": "40036826062984505941897554116050245359382758081830191109"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313379782,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"SYNTHESIZE_ANSWER\",\"promptId\":\"rag-synthesis-prompt-v8\",\"requestId\":\"req_011ChH9pg4MsogyxUSc2Txx2\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":8906,\"outputTokens\":2102,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":7474,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":0.0019416,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313380288,
+            "eventId": "40036826234031221614627433617671267459477757599390826496"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313381997,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"PLAN_QUERY\",\"promptId\":\"rag-planner-prompt-v2\",\"requestId\":\"req_011ChH9qJCVU6SVxk5n6Wypz\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":1288,\"outputTokens\":200,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":1236,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":2.288E-4,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313385289,
+            "eventId": "40036826283427372229372763882218845919673095620235558913"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313382733,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"voyage\",\"modelId\":\"voyage-4-lite\",\"task\":\"EMBED_QUERY\",\"promptId\":null,\"requestId\":\"516c10150dfee8b6bb7a9068a0de2d0a\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":25,\"outputTokens\":0,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":100,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":null,\"estimatedCostUsd\":5.0E-7,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313385289,
+            "eventId": "40036826299840720695491302514389134568342289688637145090"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313392922,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"SYNTHESIZE_ANSWER\",\"promptId\":\"rag-synthesis-prompt-v8\",\"requestId\":\"req_011ChH9qTJgMN5J9DiP24eMU\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":8797,\"outputTokens\":2775,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":10026,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":0.0022672,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313395309,
+            "eventId": "40036826527063013523319821715609722024096836369245274112"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313395251,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"PLAN_QUERY\",\"promptId\":\"rag-planner-prompt-v2\",\"requestId\":\"req_011ChH9rFy5Us4KcxBEVQBms\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":1291,\"outputTokens\":288,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":1455,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":2.731E-4,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313395309,
+            "eventId": "40036826579001449090697643012246409881094870316673662981"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313395996,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"voyage\",\"modelId\":\"voyage-4-lite\",\"task\":\"EMBED_QUERY\",\"promptId\":null,\"requestId\":\"f51db0e71f11e5af6656c50247df513a\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":26,\"outputTokens\":0,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":109,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":null,\"estimatedCostUsd\":5.2E-7,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313400291,
+            "eventId": "40036826595615504263602957258713688401461839597943783424"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313406338,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"SYNTHESIZE_ANSWER\",\"promptId\":\"rag-synthesis-prompt-v8\",\"requestId\":\"req_011ChH9rSMumUrajzcvdoNHY\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":8646,\"outputTokens\":2753,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":10105,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":0.0022410999999999998,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313410314,
+            "eventId": "40036826826249811106806661800593008203236593030427377664"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313408253,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"PLAN_QUERY\",\"promptId\":\"rag-planner-prompt-v2\",\"requestId\":\"req_011ChH9sEfUskZWmTzdbKnVM\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":1284,\"outputTokens\":185,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":1200,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":2.209E-4,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313410314,
+            "eventId": "40036826868955738161992805116633908695358205314379874309"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313409002,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"voyage\",\"modelId\":\"voyage-4-lite\",\"task\":\"EMBED_QUERY\",\"promptId\":null,\"requestId\":\"2b36d62fbfa810220366ae55d835f1cd\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":24,\"outputTokens\":0,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":109,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":null,\"estimatedCostUsd\":4.8E-7,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313410314,
+            "eventId": "40036826885658996315692241849644161681571828082359205894"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313420371,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"SYNTHESIZE_ANSWER\",\"promptId\":\"rag-synthesis-prompt-v8\",\"requestId\":\"req_011ChH9sPdjNRmyBnVVv54VG\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":8762,\"outputTokens\":3056,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":11202,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":0.0024042,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313425306,
+            "eventId": "40036827139196168477786896363888122048283637661000400896"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313421679,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"PLAN_QUERY\",\"promptId\":\"rag-planner-prompt-v2\",\"requestId\":\"req_011ChH9tG65vG4VG6cggDU6Y\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":1289,\"outputTokens\":103,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":715,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":1.804E-4,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313425306,
+            "eventId": "40036827168365543197464951433016841548907694510822785029"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313422449,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"voyage\",\"modelId\":\"voyage-4-lite\",\"task\":\"EMBED_QUERY\",\"promptId\":null,\"requestId\":\"4b5fab159a267dcbd3a01b46312bee87\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":26,\"outputTokens\":0,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":118,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":null,\"estimatedCostUsd\":5.2E-7,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313425306,
+            "eventId": "40036827185537117000333531251999344618846932870427705350"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313430771,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"SYNTHESIZE_ANSWER\",\"promptId\":\"rag-synthesis-prompt-v8\",\"requestId\":\"req_011ChH9tPGBNN2j44WVbYnAi\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":8913,\"outputTokens\":2221,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":8138,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":0.0020018,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313435292,
+            "eventId": "40036827371123918542505377047931619448873288137239691264"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313433050,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"PLAN_QUERY\",\"promptId\":\"rag-planner-prompt-v2\",\"requestId\":\"req_011ChH9u3hjQiKf27SByUrsV\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":1293,\"outputTokens\":268,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":1454,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":2.633E-4,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313435292,
+            "eventId": "40036827421947316849956667187491521392238904009369059333"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313433769,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"voyage\",\"modelId\":\"voyage-4-lite\",\"task\":\"EMBED_QUERY\",\"promptId\":null,\"requestId\":\"fe0562139026186fe3545c0267d599fb\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":32,\"outputTokens\":0,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":108,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":null,\"estimatedCostUsd\":6.4E-7,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313435292,
+            "eventId": "40036827437981552647700185226255702830273075932168978438"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313442499,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"SYNTHESIZE_ANSWER\",\"promptId\":\"rag-synthesis-prompt-v8\",\"requestId\":\"req_011ChH9uEFykiu5gFFqtpVQN\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":9895,\"outputTokens\":2360,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":8403,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":0.0021695,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313445307,
+            "eventId": "40036827632667058230872525263970165122375513917536272384"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313445333,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"PLAN_QUERY\",\"promptId\":\"rag-planner-prompt-v2\",\"requestId\":\"req_011ChH9uwDqA13tscdQiYURg\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":1296,\"outputTokens\":244,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":1645,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":2.516E-4,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313450287,
+            "eventId": "40036827695867370123508311253103085537791480725372993536"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313447350,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"PLAN_QUERY\",\"promptId\":\"rag-planner-prompt-v2\",\"requestId\":\"req_011ChH9v6gMNnEoYskK71qHR\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":1286,\"outputTokens\":241,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":1458,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":2.491E-4,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313450287,
+            "eventId": "40036827740847973188944578129580629293723225882935492612"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313449668,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"PLAN_QUERY\",\"promptId\":\"rag-planner-prompt-v2\",\"requestId\":\"req_011ChH9vFNjCVNnMynW6B7kM\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":1296,\"outputTokens\":264,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":1738,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":2.616E-4,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313450287,
+            "eventId": "40036827792541100559138562571660424249722127853798096904"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313451757,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"PLAN_QUERY\",\"promptId\":\"rag-planner-prompt-v2\",\"requestId\":\"req_011ChH9vQxwLMhdN6KV3Pd8w\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":1302,\"outputTokens\":244,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":1599,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":2.522E-4,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313455290,
+            "eventId": "40036827839127357278869034320376612382431457965478576128"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313453926,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"PLAN_QUERY\",\"promptId\":\"rag-planner-prompt-v2\",\"requestId\":\"req_011ChH9vZmmUK528ZSTEg3gn\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":1291,\"outputTokens\":257,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":1710,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":2.5760000000000003E-4,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313455290,
+            "eventId": "40036827887497673614481955914367585315805754071950098436"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313455608,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"PLAN_QUERY\",\"promptId\":\"rag-planner-prompt-v2\",\"requestId\":\"req_011ChH9vinytab1iDpPXG8Ef\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":1289,\"outputTokens\":204,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":1264,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":2.309E-4,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313460291,
+            "eventId": "40036827925007527038410464044476220440030787969221066752"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313457923,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"PLAN_QUERY\",\"promptId\":\"rag-planner-prompt-v2\",\"requestId\":\"req_011ChH9vqvcZVq2G8wXhrVmu\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":1292,\"outputTokens\":260,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":1906,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":2.5920000000000007E-4,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313460291,
+            "eventId": "40036827976633752173008856617131408241211744855565729798"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313460148,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"PLAN_QUERY\",\"promptId\":\"rag-planner-prompt-v2\",\"requestId\":\"req_011ChH9w2ikfyJB3RMYYkS2S\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":1286,\"outputTokens\":245,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":1614,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":2.511E-4,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313460291,
+            "eventId": "40036828026252910239739493107048381397854349206372155402"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313462405,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"PLAN_QUERY\",\"promptId\":\"rag-planner-prompt-v2\",\"requestId\":\"req_011ChH9wBijmi1x1gdTUVomM\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":1285,\"outputTokens\":286,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":1760,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":2.715E-4,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313465290,
+            "eventId": "40036828076585692152823109543537976133300208273661820930"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313464503,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"PLAN_QUERY\",\"promptId\":\"rag-planner-prompt-v2\",\"requestId\":\"req_011ChH9wLwckbd4hpajYqa7L\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":1285,\"outputTokens\":279,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":1715,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":2.68E-4,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313465290,
+            "eventId": "40036828123372655579340356894479913069316470713208733702"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313465901,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"PLAN_QUERY\",\"promptId\":\"rag-planner-prompt-v2\",\"requestId\":\"req_011ChH9wWDyQTi77TgoUb7Gt\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":1288,\"outputTokens\":100,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":932,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":1.788E-4,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313470290,
+            "eventId": "40036828154549097366886168052391466921623678779923431424"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313467331,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"PLAN_QUERY\",\"promptId\":\"rag-planner-prompt-v2\",\"requestId\":\"req_011ChH9wdJsK7FctJ93nN4Hn\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":1283,\"outputTokens\":95,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":713,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":1.7580000000000002E-4,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313470290,
+            "eventId": "40036828186439163000784959144787544051510835733475426309"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313467705,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"voyage\",\"modelId\":\"voyage-4-lite\",\"task\":\"EMBED_QUERY\",\"promptId\":null,\"requestId\":\"73b0311af0c22be7288d6e3719a02aac\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":23,\"outputTokens\":0,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":108,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":null,\"estimatedCostUsd\":4.6000000000000004E-7,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313470290,
+            "eventId": "40036828194779641705035412199721902685481322936712101894"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313469908,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"PLAN_QUERY\",\"promptId\":\"rag-planner-prompt-v2\",\"requestId\":\"req_011ChH9wm2xgFX3hihVVWEfE\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":1284,\"outputTokens\":257,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":1477,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":2.5689999999999996E-4,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313470290,
+            "eventId": "40036828243908183377398374980525090040125663334386958348"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313472429,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"PLAN_QUERY\",\"promptId\":\"rag-planner-prompt-v2\",\"requestId\":\"req_011ChH9wuBLhToQ31htW8VHf\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":1287,\"outputTokens\":414,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":2091,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":3.3570000000000003E-4,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313475288,
+            "eventId": "40036828300128362022894075926379299172532656775397834752"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313474542,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"PLAN_QUERY\",\"promptId\":\"rag-planner-prompt-v2\",\"requestId\":\"req_011ChH9xAGhU51DstzktMvWy\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":1283,\"outputTokens\":95,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":679,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":1.7580000000000002E-4,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313475288,
+            "eventId": "40036828347249836627389282624444271882638644637534453765"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313475843,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"PLAN_QUERY\",\"promptId\":\"rag-planner-prompt-v2\",\"requestId\":\"req_011ChH9xFWipsymncir7YhSd\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":1283,\"outputTokens\":95,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":747,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":1.7580000000000002E-4,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313480287,
+            "eventId": "40036828376263106130677623337625458336825600324466245632"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313476290,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"voyage\",\"modelId\":\"voyage-4-lite\",\"task\":\"EMBED_QUERY\",\"promptId\":null,\"requestId\":\"4a3647ebd393bba49279af3a3f4e3431\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":23,\"outputTokens\":0,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":102,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":null,\"estimatedCostUsd\":4.6000000000000004E-7,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313480287,
+            "eventId": "40036828386231539234420811881891924404699417917639491585"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313478045,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"PLAN_QUERY\",\"promptId\":\"rag-planner-prompt-v2\",\"requestId\":\"req_011ChH9xP29vopFkD7KV7rTz\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":1291,\"outputTokens\":171,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":1186,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":2.1459999999999998E-4,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313480287,
+            "eventId": "40036828425369347057842055495287109973197292360635121671"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795313481391,
+            "message": "{\"schemaVersion\":\"model-call-log-v2\",\"event\":\"model_call\",\"provider\":\"anthropic\",\"modelId\":\"claude-haiku-5-5\",\"task\":\"PLAN_QUERY\",\"promptId\":\"rag-planner-prompt-v2\",\"requestId\":\"req_011ChH9xWMBmv2pjRwJvMPP6\",\"attempt\":1,\"httpAttempt\":1,\"inputCount\":1,\"inputTokens\":1291,\"outputTokens\":557,\"cacheCreationInputTokens\":0,\"cacheReadInputTokens\":0,\"tokenSource\":\"MODEL\",\"latencyMs\":2832,\"outcome\":\"OK\",\"httpStatus\":200,\"stopReason\":\"end_turn\",\"estimatedCostUsd\":4.0760000000000004E-4,\"priceTableVersion\":\"model-price-table/2\"}",
+            "ingestionTime": 1795313485291,
+            "eventId": "40036828499987640492125520532914972414954622134260924416"
+        }
+    ],
+    "searchedLogStreams": []
+}

@@ -1,0 +1,7 @@
+{
+  "modelCostUsdEstimate": 0.064095,
+  "schema": "experiment-counters-v1",
+  "sourceReads": 2,
+  "totalQueries": 42,
+  "unit": "POST /v1/query"
+}

@@ -1,0 +1,28 @@
+{
+    "vectors": [
+        {
+            "key": "run-f0ef773361c316dad065439b2b9875f1/sum-v1:025b07beaa78d95ee7c7eedeb6960007",
+            "metadata": {
+                "pathStatus": "ENDPOINT_NOT_IN_GRAPH",
+                "windowEnd": 2029.0,
+                "sourceDataset": "derived",
+                "summaryId": "sum-v1:025b07beaa78d95ee7c7eedeb6960007",
+                "documentType": "collaboration-path",
+                "windowStart": 2010.0,
+                "pathId": "path-v1:85b6bb2bc8c69b8b2e28447d91656af1",
+                "embeddingModel": "voyage-4-lite",
+                "templateId": "embed-collaboration-path",
+                "researcherIds": [
+                    "scid-v1:ff2ab18c5db77a9f6f8eed2928a6dcc7",
+                    "scid-v1:c93871e19bdff2fa506ef120c7ac1571"
+                ],
+                "textRef": "s3://scholarchain-course-dd22322b-rag/semantic-context/collaboration-path-v1/run-f0ef773361c316dad065439b2b9875f1/sum-v1%3A025b07beaa78d95ee7c7eedeb6960007.json",
+                "textHash": "sha256:e48b0cd3218f05fe191c52819fd10e66d4cc3a8193ce65689994829054995f3c",
+                "runId": "run-f0ef773361c316dad065439b2b9875f1",
+                "templateVersion": 1.0,
+                "sourceVersion": "snapshot-2026-11-20",
+                "schemaVersion": "semantic-context-v1"
+            }
+        }
+    ]
+}

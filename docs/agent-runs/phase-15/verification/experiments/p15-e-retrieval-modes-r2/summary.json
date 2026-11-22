@@ -1,0 +1,3228 @@
+{
+  "aggregate": {
+    "answerable": {
+      "fused": {
+        "hitRate": 0.7058823529411765,
+        "mrr": 0.7058823529411765,
+        "ndcg@10": 0.6537263626393903,
+        "ndcg@5": 0.6496364750067204,
+        "precision@10": 0.19117647058823528,
+        "precision@5": 0.37647058823529406,
+        "queries": 34,
+        "recall": 0.7058823529411765,
+        "recall@10": 0.7058823529411765,
+        "recall@5": 0.7058823529411765
+      },
+      "graph-only": {
+        "hitRate": 0.7058823529411765,
+        "mrr": 0.7058823529411765,
+        "ndcg@10": 0.654318838905701,
+        "ndcg@5": 0.654318838905701,
+        "precision@10": 0.18823529411764703,
+        "precision@5": 0.37647058823529406,
+        "queries": 34,
+        "recall": 0.7058823529411765,
+        "recall@10": 0.7058823529411765,
+        "recall@5": 0.7058823529411765
+      },
+      "vectors-only": {
+        "hitRate": 0.029411764705882353,
+        "mrr": 0.029411764705882353,
+        "ndcg@10": 0.029411764705882353,
+        "ndcg@5": 0.029411764705882353,
+        "precision@10": 0.0029411764705882353,
+        "precision@5": 0.0058823529411764705,
+        "queries": 34,
+        "recall": 0.014705882352941176,
+        "recall@10": 0.014705882352941176,
+        "recall@5": 0.014705882352941176
+      }
+    },
+    "controls": {
+      "fused": {
+        "hitRate": 1.0,
+        "mrr": 1.0,
+        "ndcg@10": 0.933311609337081,
+        "ndcg@5": 0.933311609337081,
+        "precision@10": 0.25,
+        "precision@5": 0.5,
+        "queries": 2,
+        "recall": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0
+      },
+      "graph-only": {
+        "hitRate": 1.0,
+        "mrr": 1.0,
+        "ndcg@10": 0.933311609337081,
+        "ndcg@5": 0.933311609337081,
+        "precision@10": 0.25,
+        "precision@5": 0.5,
+        "queries": 2,
+        "recall": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0
+      },
+      "vectors-only": {
+        "hitRate": 0.0,
+        "mrr": 0.0,
+        "ndcg@10": 0.0,
+        "ndcg@5": 0.0,
+        "precision@10": 0.0,
+        "precision@5": 0.0,
+        "queries": 2,
+        "recall": 0.0,
+        "recall@10": 0.0,
+        "recall@5": 0.0
+      }
+    },
+    "form:coauthors": {
+      "fused": {
+        "hitRate": 1.0,
+        "mrr": 1.0,
+        "ndcg@10": 0.9149812438040047,
+        "ndcg@5": 0.9149812438040047,
+        "precision@10": 0.24666666666666665,
+        "precision@5": 0.4933333333333333,
+        "queries": 15,
+        "recall": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0
+      },
+      "graph-only": {
+        "hitRate": 1.0,
+        "mrr": 1.0,
+        "ndcg@10": 0.9149812438040047,
+        "ndcg@5": 0.9149812438040047,
+        "precision@10": 0.24666666666666665,
+        "precision@5": 0.4933333333333333,
+        "queries": 15,
+        "recall": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0
+      },
+      "vectors-only": {
+        "hitRate": 0.0,
+        "mrr": 0.0,
+        "ndcg@10": 0.0,
+        "ndcg@5": 0.0,
+        "precision@10": 0.0,
+        "precision@5": 0.0,
+        "queries": 15,
+        "recall": 0.0,
+        "recall@10": 0.0,
+        "recall@5": 0.0
+      }
+    },
+    "form:connection": {
+      "fused": {
+        "hitRate": 1.0,
+        "mrr": 1.0,
+        "ndcg@10": 0.9446641858532454,
+        "ndcg@5": 0.9292134992409369,
+        "precision@10": 0.3111111111111111,
+        "precision@5": 0.6,
+        "queries": 9,
+        "recall": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0
+      },
+      "graph-only": {
+        "hitRate": 1.0,
+        "mrr": 1.0,
+        "ndcg@10": 0.9469024295259744,
+        "ndcg@5": 0.9469024295259744,
+        "precision@10": 0.3,
+        "precision@5": 0.6,
+        "queries": 9,
+        "recall": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0
+      },
+      "vectors-only": {
+        "hitRate": 0.1111111111111111,
+        "mrr": 0.1111111111111111,
+        "ndcg@10": 0.1111111111111111,
+        "ndcg@5": 0.1111111111111111,
+        "precision@10": 0.011111111111111112,
+        "precision@5": 0.022222222222222223,
+        "queries": 9,
+        "recall": 0.05555555555555555,
+        "recall@10": 0.05555555555555555,
+        "recall@5": 0.05555555555555555
+      }
+    },
+    "form:title": {
+      "fused": {
+        "hitRate": 0.0,
+        "mrr": 0.0,
+        "ndcg@10": 0.0,
+        "ndcg@5": 0.0,
+        "precision@10": 0.0,
+        "precision@5": 0.0,
+        "queries": 4,
+        "recall": 0.0,
+        "recall@10": 0.0,
+        "recall@5": 0.0
+      },
+      "graph-only": {
+        "hitRate": 0.0,
+        "mrr": 0.0,
+        "ndcg@10": 0.0,
+        "ndcg@5": 0.0,
+        "precision@10": 0.0,
+        "precision@5": 0.0,
+        "queries": 4,
+        "recall": 0.0,
+        "recall@10": 0.0,
+        "recall@5": 0.0
+      },
+      "vectors-only": {
+        "hitRate": 0.0,
+        "mrr": 0.0,
+        "ndcg@10": 0.0,
+        "ndcg@5": 0.0,
+        "precision@10": 0.0,
+        "precision@5": 0.0,
+        "queries": 4,
+        "recall": 0.0,
+        "recall@10": 0.0,
+        "recall@5": 0.0
+      }
+    },
+    "form:title-loaded": {
+      "fused": {
+        "hitRate": 0.0,
+        "mrr": 0.0,
+        "ndcg@10": 0.0,
+        "ndcg@5": 0.0,
+        "precision@10": 0.0,
+        "precision@5": 0.0,
+        "queries": 6,
+        "recall": 0.0,
+        "recall@10": 0.0,
+        "recall@5": 0.0
+      },
+      "graph-only": {
+        "hitRate": 0.0,
+        "mrr": 0.0,
+        "ndcg@10": 0.0,
+        "ndcg@5": 0.0,
+        "precision@10": 0.0,
+        "precision@5": 0.0,
+        "queries": 6,
+        "recall": 0.0,
+        "recall@10": 0.0,
+        "recall@5": 0.0
+      },
+      "vectors-only": {
+        "hitRate": 0.0,
+        "mrr": 0.0,
+        "ndcg@10": 0.0,
+        "ndcg@5": 0.0,
+        "precision@10": 0.0,
+        "precision@5": 0.0,
+        "queries": 6,
+        "recall": 0.0,
+        "recall@10": 0.0,
+        "recall@5": 0.0
+      }
+    },
+    "graph-style": {
+      "fused": {
+        "hitRate": 1.0,
+        "mrr": 1.0,
+        "ndcg@10": 0.9261123470724696,
+        "ndcg@5": 0.9203183395928539,
+        "precision@10": 0.2708333333333333,
+        "precision@5": 0.5333333333333332,
+        "queries": 24,
+        "recall": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0
+      },
+      "graph-only": {
+        "hitRate": 1.0,
+        "mrr": 1.0,
+        "ndcg@10": 0.926951688449743,
+        "ndcg@5": 0.926951688449743,
+        "precision@10": 0.2666666666666666,
+        "precision@5": 0.5333333333333332,
+        "queries": 24,
+        "recall": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0
+      },
+      "vectors-only": {
+        "hitRate": 0.041666666666666664,
+        "mrr": 0.041666666666666664,
+        "ndcg@10": 0.041666666666666664,
+        "ndcg@5": 0.041666666666666664,
+        "precision@10": 0.004166666666666667,
+        "precision@5": 0.008333333333333333,
+        "queries": 24,
+        "recall": 0.020833333333333332,
+        "recall@10": 0.020833333333333332,
+        "recall@5": 0.020833333333333332
+      }
+    },
+    "non-controls": {
+      "fused": {
+        "hitRate": 0.6875,
+        "mrr": 0.6875,
+        "ndcg@10": 0.6362522847207848,
+        "ndcg@5": 0.631906779111073,
+        "precision@10": 0.18749999999999997,
+        "precision@5": 0.3687499999999999,
+        "queries": 32,
+        "recall": 0.6875,
+        "recall@10": 0.6875,
+        "recall@5": 0.6875
+      },
+      "graph-only": {
+        "hitRate": 0.6875,
+        "mrr": 0.6875,
+        "ndcg@10": 0.6368817907537397,
+        "ndcg@5": 0.6368817907537397,
+        "precision@10": 0.18437499999999996,
+        "precision@5": 0.3687499999999999,
+        "queries": 32,
+        "recall": 0.6875,
+        "recall@10": 0.6875,
+        "recall@5": 0.6875
+      },
+      "vectors-only": {
+        "hitRate": 0.03125,
+        "mrr": 0.03125,
+        "ndcg@10": 0.03125,
+        "ndcg@5": 0.03125,
+        "precision@10": 0.003125,
+        "precision@5": 0.00625,
+        "queries": 32,
+        "recall": 0.015625,
+        "recall@10": 0.015625,
+        "recall@5": 0.015625
+      }
+    },
+    "text-style": {
+      "fused": {
+        "hitRate": 0.0,
+        "mrr": 0.0,
+        "ndcg@10": 0.0,
+        "ndcg@5": 0.0,
+        "precision@10": 0.0,
+        "precision@5": 0.0,
+        "queries": 10,
+        "recall": 0.0,
+        "recall@10": 0.0,
+        "recall@5": 0.0
+      },
+      "graph-only": {
+        "hitRate": 0.0,
+        "mrr": 0.0,
+        "ndcg@10": 0.0,
+        "ndcg@5": 0.0,
+        "precision@10": 0.0,
+        "precision@5": 0.0,
+        "queries": 10,
+        "recall": 0.0,
+        "recall@10": 0.0,
+        "recall@5": 0.0
+      },
+      "vectors-only": {
+        "hitRate": 0.0,
+        "mrr": 0.0,
+        "ndcg@10": 0.0,
+        "ndcg@5": 0.0,
+        "precision@10": 0.0,
+        "precision@5": 0.0,
+        "queries": 10,
+        "recall": 0.0,
+        "recall@10": 0.0,
+        "recall@5": 0.0
+      }
+    },
+    "text-style:targetLoaded": {
+      "fused": {
+        "hitRate": 0.0,
+        "mrr": 0.0,
+        "ndcg@10": 0.0,
+        "ndcg@5": 0.0,
+        "precision@10": 0.0,
+        "precision@5": 0.0,
+        "queries": 6,
+        "recall": 0.0,
+        "recall@10": 0.0,
+        "recall@5": 0.0
+      },
+      "graph-only": {
+        "hitRate": 0.0,
+        "mrr": 0.0,
+        "ndcg@10": 0.0,
+        "ndcg@5": 0.0,
+        "precision@10": 0.0,
+        "precision@5": 0.0,
+        "queries": 6,
+        "recall": 0.0,
+        "recall@10": 0.0,
+        "recall@5": 0.0
+      },
+      "vectors-only": {
+        "hitRate": 0.0,
+        "mrr": 0.0,
+        "ndcg@10": 0.0,
+        "ndcg@5": 0.0,
+        "precision@10": 0.0,
+        "precision@5": 0.0,
+        "queries": 6,
+        "recall": 0.0,
+        "recall@10": 0.0,
+        "recall@5": 0.0
+      }
+    },
+    "text-style:targetNotLoaded": {
+      "fused": {
+        "hitRate": 0.0,
+        "mrr": 0.0,
+        "ndcg@10": 0.0,
+        "ndcg@5": 0.0,
+        "precision@10": 0.0,
+        "precision@5": 0.0,
+        "queries": 4,
+        "recall": 0.0,
+        "recall@10": 0.0,
+        "recall@5": 0.0
+      },
+      "graph-only": {
+        "hitRate": 0.0,
+        "mrr": 0.0,
+        "ndcg@10": 0.0,
+        "ndcg@5": 0.0,
+        "precision@10": 0.0,
+        "precision@5": 0.0,
+        "queries": 4,
+        "recall": 0.0,
+        "recall@10": 0.0,
+        "recall@5": 0.0
+      },
+      "vectors-only": {
+        "hitRate": 0.0,
+        "mrr": 0.0,
+        "ndcg@10": 0.0,
+        "ndcg@5": 0.0,
+        "precision@10": 0.0,
+        "precision@5": 0.0,
+        "queries": 4,
+        "recall": 0.0,
+        "recall@10": 0.0,
+        "recall@5": 0.0
+      }
+    },
+    "unsupported": {
+      "abstained": 8,
+      "abstentionNotRecorded": 0,
+      "queries": 8,
+      "withClaims": 0
+    }
+  },
+  "answeredByGroup": {
+    "answerable": {
+      "abstained": 13,
+      "answered": 21,
+      "queries": 34
+    },
+    "controls": {
+      "abstained": 0,
+      "answered": 2,
+      "queries": 2
+    },
+    "form:coauthors": {
+      "abstained": 2,
+      "answered": 13,
+      "queries": 15
+    },
+    "form:connection": {
+      "abstained": 1,
+      "answered": 8,
+      "queries": 9
+    },
+    "form:title": {
+      "abstained": 4,
+      "answered": 0,
+      "queries": 4
+    },
+    "form:title-loaded": {
+      "abstained": 6,
+      "answered": 0,
+      "queries": 6
+    },
+    "graph-style": {
+      "abstained": 3,
+      "answered": 21,
+      "queries": 24
+    },
+    "non-controls": {
+      "abstained": 13,
+      "answered": 19,
+      "queries": 32
+    },
+    "text-style": {
+      "abstained": 10,
+      "answered": 0,
+      "queries": 10
+    },
+    "text-style:targetLoaded": {
+      "abstained": 6,
+      "answered": 0,
+      "queries": 6
+    },
+    "text-style:targetNotLoaded": {
+      "abstained": 4,
+      "answered": 0,
+      "queries": 4
+    }
+  },
+  "endedAt": "2026-11-22T02:12:23.675Z",
+  "expectedServedRun": "run-f0ef773361c316dad065439b2b9875f1",
+  "label": "served run is the expected Spark run",
+  "limitations": [
+    "ablation of ONE fused retrieval per question: graph-only and vectors-only are views of the fused evidence, not independent runs",
+    "vectors-only and fused scores measure retrieval over a capped SUBSET of the run's semantic summaries: 1000 of 28976 vectors loaded (3.45%), 27976 withheld by the cap (storage vector-cap-v1: the first n vector candidates in manifest order (deterministic subset)); a relevant summary that was withheld cannot be retrieved, so the vector channel is understated against a full load; text-style scores are also reported apart by targetLoaded"
+  ],
+  "method": "ablation of one fused retrieval per question (no mode switch exists)",
+  "modelCallCosts": {
+    "basis": "list-price estimate (model-price-table/2) from the call log; not a bill",
+    "estimatedCostUsd": 0.064107,
+    "isLowerBound": false,
+    "logCollectionNote": "log lines ingested after the settle delay are not in the collection; re-collect read-only with aws logs filter-log-events --log-group-name /scholarchain-course/services --filter-pattern \"model_call\" over the recorded window",
+    "logSettleSeconds": 60,
+    "missingRecords": false,
+    "outcomes": {
+      "OK": 92
+    },
+    "priceTableVersions": [
+      "model-price-table/2"
+    ],
+    "records": 92,
+    "recordsWithoutCost": 0,
+    "rule": "experiment-model-call-cost/2",
+    "scope": "every model_call line of the API log group in the collection window (other callers included)",
+    "summaryVersion": "experiment-summaries/1",
+    "workflows": 42
+  },
+  "modelCostBasis": "explain counters only for queries whose model calls all succeeded in one attempt, else the worst case (experiment-query/2); a counter estimate, not billed tokens",
+  "modelCostUsdEstimate": 0.064095,
+  "modelCostUsdFromCallLog": 0.064107,
+  "perQuery": [
+    {
+      "answer": {
+        "abstained": false,
+        "abstentionReason": null,
+        "claimStatuses": [
+          "UNSUPPORTED",
+          "VERIFIED"
+        ],
+        "claims": 3,
+        "postStatus": 202,
+        "verificationCounts": {
+          "UNSUPPORTED": 1,
+          "VERIFIED": 2
+        }
+      },
+      "channelsRecorded": true,
+      "control": true,
+      "form": "coauthors",
+      "id": "c01",
+      "kind": "graph-style",
+      "metrics": {
+        "fused": {
+          "hit": true,
+          "items": 3,
+          "mrr": 1.0,
+          "ndcg@10": 0.9197207891481876,
+          "ndcg@5": 0.9197207891481876,
+          "precision@10": 0.2,
+          "precision@5": 0.4,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "graph-only": {
+          "hit": true,
+          "items": 3,
+          "mrr": 1.0,
+          "ndcg@10": 0.9197207891481876,
+          "ndcg@5": 0.9197207891481876,
+          "precision@10": 0.2,
+          "precision@5": 0.4,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "vectors-only": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        }
+      },
+      "modelCostBasis": "explain counters",
+      "modelCostUsd": 0.0028412000000000003,
+      "servedRun": "run-f0ef773361c316dad065439b2b9875f1",
+      "stageLatencyMs": {
+        "activeRun": 8,
+        "audit": 11,
+        "coauthors": 166,
+        "coverage": 0,
+        "evidence": 1,
+        "graphCallsElapsedMsSum": 946,
+        "metrics": 9,
+        "planner": 1134,
+        "request": 0,
+        "resolver": 816,
+        "semantic": 262,
+        "synthesis": 13948,
+        "verification": 49
+      }
+    },
+    {
+      "answer": {
+        "abstained": false,
+        "abstentionReason": null,
+        "claimStatuses": [
+          "VERIFIED"
+        ],
+        "claims": 3,
+        "postStatus": 202,
+        "verificationCounts": {
+          "VERIFIED": 3
+        }
+      },
+      "channelsRecorded": true,
+      "control": true,
+      "form": "connection",
+      "id": "c02",
+      "kind": "graph-style",
+      "metrics": {
+        "fused": {
+          "hit": true,
+          "items": 5,
+          "mrr": 1.0,
+          "ndcg@10": 0.9469024295259745,
+          "ndcg@5": 0.9469024295259745,
+          "precision@10": 0.3,
+          "precision@5": 0.6,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "graph-only": {
+          "hit": true,
+          "items": 5,
+          "mrr": 1.0,
+          "ndcg@10": 0.9469024295259745,
+          "ndcg@5": 0.9469024295259745,
+          "precision@10": 0.3,
+          "precision@5": 0.6,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "vectors-only": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        }
+      },
+      "modelCostBasis": "explain counters",
+      "modelCostUsd": 0.0030808,
+      "servedRun": "run-f0ef773361c316dad065439b2b9875f1",
+      "stageLatencyMs": {
+        "activeRun": 8,
+        "audit": 12,
+        "coverage": 0,
+        "evidence": 2,
+        "graphCallsElapsedMsSum": 1279,
+        "metrics": 15,
+        "paths": 121,
+        "planner": 867,
+        "request": 0,
+        "resolver": 1211,
+        "semantic": 319,
+        "synthesis": 14742,
+        "verification": 89
+      }
+    },
+    {
+      "answer": {
+        "abstained": false,
+        "abstentionReason": null,
+        "claimStatuses": [
+          "VERIFIED"
+        ],
+        "claims": 2,
+        "postStatus": 202,
+        "verificationCounts": {
+          "VERIFIED": 2
+        }
+      },
+      "channelsRecorded": true,
+      "control": false,
+      "form": "coauthors",
+      "id": "g01",
+      "kind": "graph-style",
+      "metrics": {
+        "fused": {
+          "hit": true,
+          "items": 3,
+          "mrr": 1.0,
+          "ndcg@10": 0.9197207891481876,
+          "ndcg@5": 0.9197207891481876,
+          "precision@10": 0.2,
+          "precision@5": 0.4,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "graph-only": {
+          "hit": true,
+          "items": 3,
+          "mrr": 1.0,
+          "ndcg@10": 0.9197207891481876,
+          "ndcg@5": 0.9197207891481876,
+          "precision@10": 0.2,
+          "precision@5": 0.4,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "vectors-only": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        }
+      },
+      "modelCostBasis": "explain counters",
+      "modelCostUsd": 0.0027498,
+      "servedRun": "run-f0ef773361c316dad065439b2b9875f1",
+      "stageLatencyMs": {
+        "activeRun": 11,
+        "audit": 12,
+        "coauthors": 129,
+        "coverage": 0,
+        "evidence": 1,
+        "graphCallsElapsedMsSum": 474,
+        "metrics": 9,
+        "planner": 774,
+        "request": 0,
+        "resolver": 374,
+        "semantic": 403,
+        "synthesis": 14220,
+        "verification": 1
+      }
+    },
+    {
+      "answer": {
+        "abstained": false,
+        "abstentionReason": null,
+        "claimStatuses": [
+          "UNSUPPORTED",
+          "VERIFIED"
+        ],
+        "claims": 2,
+        "postStatus": 200,
+        "verificationCounts": {
+          "UNSUPPORTED": 1,
+          "VERIFIED": 1
+        }
+      },
+      "channelsRecorded": true,
+      "control": false,
+      "form": "coauthors",
+      "id": "g02",
+      "kind": "graph-style",
+      "metrics": {
+        "fused": {
+          "hit": true,
+          "items": 3,
+          "mrr": 1.0,
+          "ndcg@10": 0.9197207891481876,
+          "ndcg@5": 0.9197207891481876,
+          "precision@10": 0.2,
+          "precision@5": 0.4,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "graph-only": {
+          "hit": true,
+          "items": 3,
+          "mrr": 1.0,
+          "ndcg@10": 0.9197207891481876,
+          "ndcg@5": 0.9197207891481876,
+          "precision@10": 0.2,
+          "precision@5": 0.4,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "vectors-only": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        }
+      },
+      "modelCostBasis": "explain counters",
+      "modelCostUsd": 0.0023705,
+      "servedRun": "run-f0ef773361c316dad065439b2b9875f1",
+      "stageLatencyMs": {
+        "activeRun": 40,
+        "audit": 177,
+        "coauthors": 96,
+        "coverage": 0,
+        "evidence": 1,
+        "graphCallsElapsedMsSum": 395,
+        "metrics": 9,
+        "planner": 803,
+        "request": 0,
+        "resolver": 328,
+        "semantic": 186,
+        "synthesis": 10583,
+        "verification": 2
+      }
+    },
+    {
+      "answer": {
+        "abstained": true,
+        "abstentionReason": "no claim of the answer is supported by the evidence bundle",
+        "claimStatuses": [
+          "UNSUPPORTED"
+        ],
+        "claims": 0,
+        "postStatus": 200,
+        "verificationCounts": {
+          "UNSUPPORTED": 2
+        }
+      },
+      "channelsRecorded": true,
+      "control": false,
+      "form": "coauthors",
+      "id": "g03",
+      "kind": "graph-style",
+      "metrics": {
+        "fused": {
+          "hit": true,
+          "items": 3,
+          "mrr": 1.0,
+          "ndcg@10": 0.9197207891481876,
+          "ndcg@5": 0.9197207891481876,
+          "precision@10": 0.2,
+          "precision@5": 0.4,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "graph-only": {
+          "hit": true,
+          "items": 3,
+          "mrr": 1.0,
+          "ndcg@10": 0.9197207891481876,
+          "ndcg@5": 0.9197207891481876,
+          "precision@10": 0.2,
+          "precision@5": 0.4,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "vectors-only": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        }
+      },
+      "modelCostBasis": "explain counters",
+      "modelCostUsd": 0.0025349,
+      "servedRun": "run-f0ef773361c316dad065439b2b9875f1",
+      "stageLatencyMs": {
+        "activeRun": 8,
+        "audit": 63,
+        "coauthors": 102,
+        "coverage": 0,
+        "evidence": 1,
+        "graphCallsElapsedMsSum": 406,
+        "metrics": 9,
+        "planner": 759,
+        "request": 0,
+        "resolver": 334,
+        "semantic": 332,
+        "synthesis": 12445,
+        "verification": 1
+      }
+    },
+    {
+      "answer": {
+        "abstained": false,
+        "abstentionReason": null,
+        "claimStatuses": [
+          "UNSUPPORTED",
+          "VERIFIED"
+        ],
+        "claims": 2,
+        "postStatus": 200,
+        "verificationCounts": {
+          "UNSUPPORTED": 1,
+          "VERIFIED": 1
+        }
+      },
+      "channelsRecorded": true,
+      "control": false,
+      "form": "coauthors",
+      "id": "g04",
+      "kind": "graph-style",
+      "metrics": {
+        "fused": {
+          "hit": true,
+          "items": 4,
+          "mrr": 1.0,
+          "ndcg@10": 0.9197207891481876,
+          "ndcg@5": 0.9197207891481876,
+          "precision@10": 0.2,
+          "precision@5": 0.4,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "graph-only": {
+          "hit": true,
+          "items": 3,
+          "mrr": 1.0,
+          "ndcg@10": 0.9197207891481876,
+          "ndcg@5": 0.9197207891481876,
+          "precision@10": 0.2,
+          "precision@5": 0.4,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "vectors-only": {
+          "hit": false,
+          "items": 1,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        }
+      },
+      "modelCostBasis": "explain counters",
+      "modelCostUsd": 0.0023138000000000004,
+      "servedRun": "run-f0ef773361c316dad065439b2b9875f1",
+      "stageLatencyMs": {
+        "activeRun": 8,
+        "audit": 32,
+        "coauthors": 99,
+        "coverage": 0,
+        "evidence": 1,
+        "graphCallsElapsedMsSum": 437,
+        "metrics": 9,
+        "planner": 771,
+        "request": 0,
+        "resolver": 367,
+        "semantic": 325,
+        "synthesis": 9264,
+        "verification": 2
+      }
+    },
+    {
+      "answer": {
+        "abstained": false,
+        "abstentionReason": null,
+        "claimStatuses": [
+          "UNSUPPORTED",
+          "VERIFIED"
+        ],
+        "claims": 2,
+        "postStatus": 200,
+        "verificationCounts": {
+          "UNSUPPORTED": 1,
+          "VERIFIED": 1
+        }
+      },
+      "channelsRecorded": true,
+      "control": false,
+      "form": "coauthors",
+      "id": "g05",
+      "kind": "graph-style",
+      "metrics": {
+        "fused": {
+          "hit": true,
+          "items": 3,
+          "mrr": 1.0,
+          "ndcg@10": 0.9197207891481876,
+          "ndcg@5": 0.9197207891481876,
+          "precision@10": 0.2,
+          "precision@5": 0.4,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "graph-only": {
+          "hit": true,
+          "items": 3,
+          "mrr": 1.0,
+          "ndcg@10": 0.9197207891481876,
+          "ndcg@5": 0.9197207891481876,
+          "precision@10": 0.2,
+          "precision@5": 0.4,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "vectors-only": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        }
+      },
+      "modelCostBasis": "explain counters",
+      "modelCostUsd": 0.0025813,
+      "servedRun": "run-f0ef773361c316dad065439b2b9875f1",
+      "stageLatencyMs": {
+        "activeRun": 9,
+        "audit": 44,
+        "coauthors": 132,
+        "coverage": 0,
+        "evidence": 1,
+        "graphCallsElapsedMsSum": 660,
+        "metrics": 598,
+        "planner": 732,
+        "request": 0,
+        "resolver": 559,
+        "semantic": 214,
+        "synthesis": 12102,
+        "verification": 2
+      }
+    },
+    {
+      "answer": {
+        "abstained": false,
+        "abstentionReason": null,
+        "claimStatuses": [
+          "UNSUPPORTED",
+          "VERIFIED"
+        ],
+        "claims": 2,
+        "postStatus": 200,
+        "verificationCounts": {
+          "UNSUPPORTED": 1,
+          "VERIFIED": 1
+        }
+      },
+      "channelsRecorded": true,
+      "control": false,
+      "form": "coauthors",
+      "id": "g06",
+      "kind": "graph-style",
+      "metrics": {
+        "fused": {
+          "hit": true,
+          "items": 3,
+          "mrr": 1.0,
+          "ndcg@10": 0.9197207891481876,
+          "ndcg@5": 0.9197207891481876,
+          "precision@10": 0.2,
+          "precision@5": 0.4,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "graph-only": {
+          "hit": true,
+          "items": 3,
+          "mrr": 1.0,
+          "ndcg@10": 0.9197207891481876,
+          "ndcg@5": 0.9197207891481876,
+          "precision@10": 0.2,
+          "precision@5": 0.4,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "vectors-only": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        }
+      },
+      "modelCostBasis": "explain counters",
+      "modelCostUsd": 0.0021771,
+      "servedRun": "run-f0ef773361c316dad065439b2b9875f1",
+      "stageLatencyMs": {
+        "activeRun": 9,
+        "audit": 36,
+        "coauthors": 105,
+        "coverage": 0,
+        "evidence": 1,
+        "graphCallsElapsedMsSum": 350,
+        "metrics": 9,
+        "planner": 832,
+        "request": 0,
+        "resolver": 275,
+        "semantic": 256,
+        "synthesis": 9554,
+        "verification": 2
+      }
+    },
+    {
+      "answer": {
+        "abstained": true,
+        "abstentionReason": "no claim of the answer is supported by the evidence bundle",
+        "claimStatuses": [
+          "UNSUPPORTED"
+        ],
+        "claims": 0,
+        "postStatus": 200,
+        "verificationCounts": {
+          "UNSUPPORTED": 2
+        }
+      },
+      "channelsRecorded": true,
+      "control": false,
+      "form": "coauthors",
+      "id": "g07",
+      "kind": "graph-style",
+      "metrics": {
+        "fused": {
+          "hit": true,
+          "items": 3,
+          "mrr": 1.0,
+          "ndcg@10": 0.9197207891481876,
+          "ndcg@5": 0.9197207891481876,
+          "precision@10": 0.2,
+          "precision@5": 0.4,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "graph-only": {
+          "hit": true,
+          "items": 3,
+          "mrr": 1.0,
+          "ndcg@10": 0.9197207891481876,
+          "ndcg@5": 0.9197207891481876,
+          "precision@10": 0.2,
+          "precision@5": 0.4,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "vectors-only": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        }
+      },
+      "modelCostBasis": "explain counters",
+      "modelCostUsd": 0.0017759,
+      "servedRun": "run-f0ef773361c316dad065439b2b9875f1",
+      "stageLatencyMs": {
+        "activeRun": 9,
+        "audit": 34,
+        "coauthors": 90,
+        "coverage": 0,
+        "evidence": 1,
+        "graphCallsElapsedMsSum": 346,
+        "metrics": 9,
+        "planner": 866,
+        "request": 0,
+        "resolver": 287,
+        "semantic": 209,
+        "synthesis": 6383,
+        "verification": 1
+      }
+    },
+    {
+      "answer": {
+        "abstained": false,
+        "abstentionReason": null,
+        "claimStatuses": [
+          "UNSUPPORTED",
+          "VERIFIED"
+        ],
+        "claims": 3,
+        "postStatus": 200,
+        "verificationCounts": {
+          "UNSUPPORTED": 1,
+          "VERIFIED": 2
+        }
+      },
+      "channelsRecorded": true,
+      "control": false,
+      "form": "coauthors",
+      "id": "g08",
+      "kind": "graph-style",
+      "metrics": {
+        "fused": {
+          "hit": true,
+          "items": 4,
+          "mrr": 1.0,
+          "ndcg@10": 0.9060254355346823,
+          "ndcg@5": 0.9060254355346823,
+          "precision@10": 0.3,
+          "precision@5": 0.6,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "graph-only": {
+          "hit": true,
+          "items": 4,
+          "mrr": 1.0,
+          "ndcg@10": 0.9060254355346823,
+          "ndcg@5": 0.9060254355346823,
+          "precision@10": 0.3,
+          "precision@5": 0.6,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "vectors-only": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        }
+      },
+      "modelCostBasis": "explain counters",
+      "modelCostUsd": 0.0026619,
+      "servedRun": "run-f0ef773361c316dad065439b2b9875f1",
+      "stageLatencyMs": {
+        "activeRun": 8,
+        "audit": 56,
+        "coauthors": 101,
+        "coverage": 0,
+        "evidence": 2,
+        "graphCallsElapsedMsSum": 387,
+        "metrics": 9,
+        "planner": 785,
+        "request": 0,
+        "resolver": 326,
+        "semantic": 221,
+        "synthesis": 12349,
+        "verification": 2
+      }
+    },
+    {
+      "answer": {
+        "abstained": false,
+        "abstentionReason": null,
+        "claimStatuses": [
+          "UNSUPPORTED",
+          "VERIFIED"
+        ],
+        "claims": 2,
+        "postStatus": 200,
+        "verificationCounts": {
+          "UNSUPPORTED": 1,
+          "VERIFIED": 1
+        }
+      },
+      "channelsRecorded": true,
+      "control": false,
+      "form": "coauthors",
+      "id": "g09",
+      "kind": "graph-style",
+      "metrics": {
+        "fused": {
+          "hit": true,
+          "items": 3,
+          "mrr": 1.0,
+          "ndcg@10": 0.9197207891481876,
+          "ndcg@5": 0.9197207891481876,
+          "precision@10": 0.2,
+          "precision@5": 0.4,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "graph-only": {
+          "hit": true,
+          "items": 3,
+          "mrr": 1.0,
+          "ndcg@10": 0.9197207891481876,
+          "ndcg@5": 0.9197207891481876,
+          "precision@10": 0.2,
+          "precision@5": 0.4,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "vectors-only": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        }
+      },
+      "modelCostBasis": "explain counters",
+      "modelCostUsd": 0.0020572999999999998,
+      "servedRun": "run-f0ef773361c316dad065439b2b9875f1",
+      "stageLatencyMs": {
+        "activeRun": 82,
+        "audit": 48,
+        "coauthors": 97,
+        "coverage": 0,
+        "evidence": 1,
+        "graphCallsElapsedMsSum": 389,
+        "metrics": 12,
+        "planner": 733,
+        "request": 0,
+        "resolver": 323,
+        "semantic": 177,
+        "synthesis": 8402,
+        "verification": 2
+      }
+    },
+    {
+      "answer": {
+        "abstained": false,
+        "abstentionReason": null,
+        "claimStatuses": [
+          "UNSUPPORTED",
+          "VERIFIED"
+        ],
+        "claims": 3,
+        "postStatus": 200,
+        "verificationCounts": {
+          "UNSUPPORTED": 1,
+          "VERIFIED": 2
+        }
+      },
+      "channelsRecorded": true,
+      "control": false,
+      "form": "coauthors",
+      "id": "g10",
+      "kind": "graph-style",
+      "metrics": {
+        "fused": {
+          "hit": true,
+          "items": 4,
+          "mrr": 1.0,
+          "ndcg@10": 0.9060254355346823,
+          "ndcg@5": 0.9060254355346823,
+          "precision@10": 0.3,
+          "precision@5": 0.6,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "graph-only": {
+          "hit": true,
+          "items": 4,
+          "mrr": 1.0,
+          "ndcg@10": 0.9060254355346823,
+          "ndcg@5": 0.9060254355346823,
+          "precision@10": 0.3,
+          "precision@5": 0.6,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "vectors-only": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        }
+      },
+      "modelCostBasis": "explain counters",
+      "modelCostUsd": 0.0026238,
+      "servedRun": "run-f0ef773361c316dad065439b2b9875f1",
+      "stageLatencyMs": {
+        "activeRun": 9,
+        "audit": 43,
+        "coauthors": 163,
+        "coverage": 0,
+        "evidence": 1,
+        "graphCallsElapsedMsSum": 619,
+        "metrics": 12,
+        "planner": 814,
+        "request": 0,
+        "resolver": 501,
+        "semantic": 215,
+        "synthesis": 11961,
+        "verification": 3
+      }
+    },
+    {
+      "answer": {
+        "abstained": false,
+        "abstentionReason": null,
+        "claimStatuses": [
+          "VERIFIED"
+        ],
+        "claims": 4,
+        "postStatus": 202,
+        "verificationCounts": {
+          "VERIFIED": 4
+        }
+      },
+      "channelsRecorded": true,
+      "control": false,
+      "form": "coauthors",
+      "id": "g11",
+      "kind": "graph-style",
+      "metrics": {
+        "fused": {
+          "hit": true,
+          "items": 5,
+          "mrr": 1.0,
+          "ndcg@10": 0.9047172294870751,
+          "ndcg@5": 0.9047172294870751,
+          "precision@10": 0.4,
+          "precision@5": 0.8,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "graph-only": {
+          "hit": true,
+          "items": 5,
+          "mrr": 1.0,
+          "ndcg@10": 0.9047172294870751,
+          "ndcg@5": 0.9047172294870751,
+          "precision@10": 0.4,
+          "precision@5": 0.8,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "vectors-only": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        }
+      },
+      "modelCostBasis": "explain counters",
+      "modelCostUsd": 0.0032551999999999998,
+      "servedRun": "run-f0ef773361c316dad065439b2b9875f1",
+      "stageLatencyMs": {
+        "activeRun": 9,
+        "audit": 74,
+        "coauthors": 142,
+        "coverage": 0,
+        "evidence": 1,
+        "graphCallsElapsedMsSum": 374,
+        "metrics": 11,
+        "planner": 753,
+        "request": 0,
+        "resolver": 289,
+        "semantic": 176,
+        "synthesis": 16024,
+        "verification": 6
+      }
+    },
+    {
+      "answer": {
+        "abstained": false,
+        "abstentionReason": null,
+        "claimStatuses": [
+          "UNSUPPORTED",
+          "VERIFIED"
+        ],
+        "claims": 2,
+        "postStatus": 200,
+        "verificationCounts": {
+          "UNSUPPORTED": 1,
+          "VERIFIED": 1
+        }
+      },
+      "channelsRecorded": true,
+      "control": false,
+      "form": "coauthors",
+      "id": "g12",
+      "kind": "graph-style",
+      "metrics": {
+        "fused": {
+          "hit": true,
+          "items": 3,
+          "mrr": 1.0,
+          "ndcg@10": 0.9197207891481876,
+          "ndcg@5": 0.9197207891481876,
+          "precision@10": 0.2,
+          "precision@5": 0.4,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "graph-only": {
+          "hit": true,
+          "items": 3,
+          "mrr": 1.0,
+          "ndcg@10": 0.9197207891481876,
+          "ndcg@5": 0.9197207891481876,
+          "precision@10": 0.2,
+          "precision@5": 0.4,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "vectors-only": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        }
+      },
+      "modelCostBasis": "explain counters",
+      "modelCostUsd": 0.002281,
+      "servedRun": "run-f0ef773361c316dad065439b2b9875f1",
+      "stageLatencyMs": {
+        "activeRun": 9,
+        "audit": 62,
+        "coauthors": 83,
+        "coverage": 0,
+        "evidence": 1,
+        "graphCallsElapsedMsSum": 377,
+        "metrics": 10,
+        "planner": 743,
+        "request": 0,
+        "resolver": 321,
+        "semantic": 192,
+        "synthesis": 9999,
+        "verification": 2
+      }
+    },
+    {
+      "answer": {
+        "abstained": false,
+        "abstentionReason": null,
+        "claimStatuses": [
+          "VERIFIED"
+        ],
+        "claims": 4,
+        "postStatus": 202,
+        "verificationCounts": {
+          "VERIFIED": 4
+        }
+      },
+      "channelsRecorded": true,
+      "control": false,
+      "form": "coauthors",
+      "id": "g13",
+      "kind": "graph-style",
+      "metrics": {
+        "fused": {
+          "hit": true,
+          "items": 5,
+          "mrr": 1.0,
+          "ndcg@10": 0.9047172294870751,
+          "ndcg@5": 0.9047172294870751,
+          "precision@10": 0.4,
+          "precision@5": 0.8,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "graph-only": {
+          "hit": true,
+          "items": 5,
+          "mrr": 1.0,
+          "ndcg@10": 0.9047172294870751,
+          "ndcg@5": 0.9047172294870751,
+          "precision@10": 0.4,
+          "precision@5": 0.8,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "vectors-only": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        }
+      },
+      "modelCostBasis": "explain counters",
+      "modelCostUsd": 0.0029312,
+      "servedRun": "run-f0ef773361c316dad065439b2b9875f1",
+      "stageLatencyMs": {
+        "activeRun": 83,
+        "audit": 37,
+        "coauthors": 111,
+        "coverage": 0,
+        "evidence": 1,
+        "graphCallsElapsedMsSum": 562,
+        "metrics": 11,
+        "planner": 802,
+        "request": 0,
+        "resolver": 498,
+        "semantic": 216,
+        "synthesis": 14424,
+        "verification": 3
+      }
+    },
+    {
+      "answer": {
+        "abstained": false,
+        "abstentionReason": null,
+        "claimStatuses": [
+          "VERIFIED"
+        ],
+        "claims": 3,
+        "postStatus": 202,
+        "verificationCounts": {
+          "VERIFIED": 3
+        }
+      },
+      "channelsRecorded": true,
+      "control": false,
+      "form": "coauthors",
+      "id": "g14",
+      "kind": "graph-style",
+      "metrics": {
+        "fused": {
+          "hit": true,
+          "items": 4,
+          "mrr": 1.0,
+          "ndcg@10": 0.9060254355346823,
+          "ndcg@5": 0.9060254355346823,
+          "precision@10": 0.3,
+          "precision@5": 0.6,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "graph-only": {
+          "hit": true,
+          "items": 4,
+          "mrr": 1.0,
+          "ndcg@10": 0.9060254355346823,
+          "ndcg@5": 0.9060254355346823,
+          "precision@10": 0.3,
+          "precision@5": 0.6,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "vectors-only": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        }
+      },
+      "modelCostBasis": "explain counters",
+      "modelCostUsd": 0.0028303,
+      "servedRun": "run-f0ef773361c316dad065439b2b9875f1",
+      "stageLatencyMs": {
+        "activeRun": 10,
+        "audit": 94,
+        "coauthors": 110,
+        "coverage": 0,
+        "evidence": 37,
+        "graphCallsElapsedMsSum": 386,
+        "metrics": 12,
+        "planner": 743,
+        "request": 0,
+        "resolver": 313,
+        "semantic": 191,
+        "synthesis": 13500,
+        "verification": 2
+      }
+    },
+    {
+      "answer": {
+        "abstained": false,
+        "abstentionReason": null,
+        "claimStatuses": [
+          "VERIFIED"
+        ],
+        "claims": 1,
+        "postStatus": 200,
+        "verificationCounts": {
+          "VERIFIED": 1
+        }
+      },
+      "channelsRecorded": true,
+      "control": false,
+      "form": "connection",
+      "id": "p01",
+      "kind": "graph-style",
+      "metrics": {
+        "fused": {
+          "hit": true,
+          "items": 5,
+          "mrr": 1.0,
+          "ndcg@10": 0.9469024295259745,
+          "ndcg@5": 0.9469024295259745,
+          "precision@10": 0.3,
+          "precision@5": 0.6,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "graph-only": {
+          "hit": true,
+          "items": 5,
+          "mrr": 1.0,
+          "ndcg@10": 0.9469024295259745,
+          "ndcg@5": 0.9469024295259745,
+          "precision@10": 0.3,
+          "precision@5": 0.6,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "vectors-only": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        }
+      },
+      "modelCostBasis": "explain counters",
+      "modelCostUsd": 0.0022081,
+      "servedRun": "run-f0ef773361c316dad065439b2b9875f1",
+      "stageLatencyMs": {
+        "activeRun": 11,
+        "audit": 35,
+        "coverage": 0,
+        "evidence": 1,
+        "graphCallsElapsedMsSum": 651,
+        "metrics": 19,
+        "paths": 177,
+        "planner": 1259,
+        "request": 0,
+        "resolver": 538,
+        "semantic": 380,
+        "synthesis": 8885,
+        "verification": 1
+      }
+    },
+    {
+      "answer": {
+        "abstained": false,
+        "abstentionReason": null,
+        "claimStatuses": [
+          "VERIFIED"
+        ],
+        "claims": 1,
+        "postStatus": 200,
+        "verificationCounts": {
+          "VERIFIED": 1
+        }
+      },
+      "channelsRecorded": true,
+      "control": false,
+      "form": "connection",
+      "id": "p02",
+      "kind": "graph-style",
+      "metrics": {
+        "fused": {
+          "hit": true,
+          "items": 5,
+          "mrr": 1.0,
+          "ndcg@10": 0.9469024295259745,
+          "ndcg@5": 0.9469024295259745,
+          "precision@10": 0.3,
+          "precision@5": 0.6,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "graph-only": {
+          "hit": true,
+          "items": 5,
+          "mrr": 1.0,
+          "ndcg@10": 0.9469024295259745,
+          "ndcg@5": 0.9469024295259745,
+          "precision@10": 0.3,
+          "precision@5": 0.6,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "vectors-only": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        }
+      },
+      "modelCostBasis": "explain counters",
+      "modelCostUsd": 0.001975,
+      "servedRun": "run-f0ef773361c316dad065439b2b9875f1",
+      "stageLatencyMs": {
+        "activeRun": 8,
+        "audit": 40,
+        "coverage": 0,
+        "evidence": 2,
+        "graphCallsElapsedMsSum": 633,
+        "metrics": 15,
+        "paths": 118,
+        "planner": 871,
+        "request": 0,
+        "resolver": 565,
+        "semantic": 335,
+        "synthesis": 6718,
+        "verification": 1
+      }
+    },
+    {
+      "answer": {
+        "abstained": false,
+        "abstentionReason": null,
+        "claimStatuses": [
+          "UNSUPPORTED",
+          "VERIFIED"
+        ],
+        "claims": 3,
+        "postStatus": 200,
+        "verificationCounts": {
+          "UNSUPPORTED": 1,
+          "VERIFIED": 2
+        }
+      },
+      "channelsRecorded": true,
+      "control": false,
+      "form": "connection",
+      "id": "p03",
+      "kind": "graph-style",
+      "metrics": {
+        "fused": {
+          "hit": true,
+          "items": 5,
+          "mrr": 1.0,
+          "ndcg@10": 0.9469024295259745,
+          "ndcg@5": 0.9469024295259745,
+          "precision@10": 0.3,
+          "precision@5": 0.6,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "graph-only": {
+          "hit": true,
+          "items": 5,
+          "mrr": 1.0,
+          "ndcg@10": 0.9469024295259745,
+          "ndcg@5": 0.9469024295259745,
+          "precision@10": 0.3,
+          "precision@5": 0.6,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "vectors-only": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        }
+      },
+      "modelCostBasis": "explain counters",
+      "modelCostUsd": 0.0021214,
+      "servedRun": "run-f0ef773361c316dad065439b2b9875f1",
+      "stageLatencyMs": {
+        "activeRun": 7,
+        "audit": 37,
+        "coverage": 0,
+        "evidence": 1,
+        "graphCallsElapsedMsSum": 503,
+        "metrics": 15,
+        "paths": 74,
+        "planner": 675,
+        "request": 0,
+        "resolver": 476,
+        "semantic": 299,
+        "synthesis": 7475,
+        "verification": 2
+      }
+    },
+    {
+      "answer": {
+        "abstained": true,
+        "abstentionReason": "no claim of the answer is supported by the evidence bundle",
+        "claimStatuses": [
+          "UNSUPPORTED"
+        ],
+        "claims": 0,
+        "postStatus": 200,
+        "verificationCounts": {
+          "UNSUPPORTED": 3
+        }
+      },
+      "channelsRecorded": true,
+      "control": false,
+      "form": "connection",
+      "id": "p04",
+      "kind": "graph-style",
+      "metrics": {
+        "fused": {
+          "hit": true,
+          "items": 5,
+          "mrr": 1.0,
+          "ndcg@10": 0.9469024295259745,
+          "ndcg@5": 0.9469024295259745,
+          "precision@10": 0.3,
+          "precision@5": 0.6,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "graph-only": {
+          "hit": true,
+          "items": 5,
+          "mrr": 1.0,
+          "ndcg@10": 0.9469024295259745,
+          "ndcg@5": 0.9469024295259745,
+          "precision@10": 0.3,
+          "precision@5": 0.6,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "vectors-only": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        }
+      },
+      "modelCostBasis": "explain counters",
+      "modelCostUsd": 0.002496,
+      "servedRun": "run-f0ef773361c316dad065439b2b9875f1",
+      "stageLatencyMs": {
+        "activeRun": 8,
+        "audit": 104,
+        "coverage": 0,
+        "evidence": 1,
+        "graphCallsElapsedMsSum": 572,
+        "metrics": 13,
+        "paths": 101,
+        "planner": 1236,
+        "request": 0,
+        "resolver": 518,
+        "semantic": 261,
+        "synthesis": 10026,
+        "verification": 2
+      }
+    },
+    {
+      "answer": {
+        "abstained": false,
+        "abstentionReason": null,
+        "claimStatuses": [
+          "VERIFIED"
+        ],
+        "claims": 3,
+        "postStatus": 200,
+        "verificationCounts": {
+          "VERIFIED": 3
+        }
+      },
+      "channelsRecorded": true,
+      "control": false,
+      "form": "connection",
+      "id": "p05",
+      "kind": "graph-style",
+      "metrics": {
+        "fused": {
+          "hit": true,
+          "items": 5,
+          "mrr": 1.0,
+          "ndcg@10": 0.9469024295259745,
+          "ndcg@5": 0.9469024295259745,
+          "precision@10": 0.3,
+          "precision@5": 0.6,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "graph-only": {
+          "hit": true,
+          "items": 5,
+          "mrr": 1.0,
+          "ndcg@10": 0.9469024295259745,
+          "ndcg@5": 0.9469024295259745,
+          "precision@10": 0.3,
+          "precision@5": 0.6,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "vectors-only": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        }
+      },
+      "modelCostBasis": "explain counters",
+      "modelCostUsd": 0.0025142000000000003,
+      "servedRun": "run-f0ef773361c316dad065439b2b9875f1",
+      "stageLatencyMs": {
+        "activeRun": 7,
+        "audit": 81,
+        "coverage": 0,
+        "evidence": 1,
+        "graphCallsElapsedMsSum": 570,
+        "metrics": 14,
+        "paths": 103,
+        "planner": 1456,
+        "request": 0,
+        "resolver": 514,
+        "semantic": 343,
+        "synthesis": 10105,
+        "verification": 2
+      }
+    },
+    {
+      "answer": {
+        "abstained": false,
+        "abstentionReason": null,
+        "claimStatuses": [
+          "VERIFIED"
+        ],
+        "claims": 2,
+        "postStatus": 200,
+        "verificationCounts": {
+          "VERIFIED": 2
+        }
+      },
+      "channelsRecorded": true,
+      "control": false,
+      "form": "connection",
+      "id": "p06",
+      "kind": "graph-style",
+      "metrics": {
+        "fused": {
+          "hit": true,
+          "items": 5,
+          "mrr": 1.0,
+          "ndcg@10": 0.9469024295259745,
+          "ndcg@5": 0.9469024295259745,
+          "precision@10": 0.3,
+          "precision@5": 0.6,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "graph-only": {
+          "hit": true,
+          "items": 5,
+          "mrr": 1.0,
+          "ndcg@10": 0.9469024295259745,
+          "ndcg@5": 0.9469024295259745,
+          "precision@10": 0.3,
+          "precision@5": 0.6,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "vectors-only": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        }
+      },
+      "modelCostBasis": "explain counters",
+      "modelCostUsd": 0.0026251,
+      "servedRun": "run-f0ef773361c316dad065439b2b9875f1",
+      "stageLatencyMs": {
+        "activeRun": 9,
+        "audit": 54,
+        "coverage": 0,
+        "evidence": 1,
+        "graphCallsElapsedMsSum": 566,
+        "metrics": 16,
+        "paths": 75,
+        "planner": 1201,
+        "request": 0,
+        "resolver": 545,
+        "semantic": 274,
+        "synthesis": 11203,
+        "verification": 2
+      }
+    },
+    {
+      "answer": {
+        "abstained": false,
+        "abstentionReason": null,
+        "claimStatuses": [
+          "UNSUPPORTED",
+          "VERIFIED"
+        ],
+        "claims": 3,
+        "postStatus": 200,
+        "verificationCounts": {
+          "UNSUPPORTED": 1,
+          "VERIFIED": 2
+        }
+      },
+      "channelsRecorded": true,
+      "control": false,
+      "form": "connection",
+      "id": "p07",
+      "kind": "graph-style",
+      "metrics": {
+        "fused": {
+          "hit": true,
+          "items": 5,
+          "mrr": 1.0,
+          "ndcg@10": 0.9469024295259745,
+          "ndcg@5": 0.9469024295259745,
+          "precision@10": 0.3,
+          "precision@5": 0.6,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "graph-only": {
+          "hit": true,
+          "items": 5,
+          "mrr": 1.0,
+          "ndcg@10": 0.9469024295259745,
+          "ndcg@5": 0.9469024295259745,
+          "precision@10": 0.3,
+          "precision@5": 0.6,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "vectors-only": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        }
+      },
+      "modelCostBasis": "explain counters",
+      "modelCostUsd": 0.0021822,
+      "servedRun": "run-f0ef773361c316dad065439b2b9875f1",
+      "stageLatencyMs": {
+        "activeRun": 8,
+        "audit": 54,
+        "coverage": 0,
+        "evidence": 1,
+        "graphCallsElapsedMsSum": 588,
+        "metrics": 13,
+        "paths": 81,
+        "planner": 716,
+        "request": 0,
+        "resolver": 554,
+        "semantic": 298,
+        "synthesis": 8139,
+        "verification": 2
+      }
+    },
+    {
+      "answer": {
+        "abstained": false,
+        "abstentionReason": null,
+        "claimStatuses": [
+          "UNSUPPORTED",
+          "VERIFIED"
+        ],
+        "claims": 3,
+        "postStatus": 200,
+        "verificationCounts": {
+          "UNSUPPORTED": 1,
+          "VERIFIED": 2
+        }
+      },
+      "channelsRecorded": true,
+      "control": false,
+      "form": "connection",
+      "id": "p08",
+      "kind": "graph-style",
+      "metrics": {
+        "fused": {
+          "hit": true,
+          "items": 6,
+          "mrr": 1.0,
+          "ndcg@10": 0.9267582364714126,
+          "ndcg@5": 0.787702056960637,
+          "precision@10": 0.4,
+          "precision@5": 0.6,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "graph-only": {
+          "hit": true,
+          "items": 5,
+          "mrr": 1.0,
+          "ndcg@10": 0.9469024295259745,
+          "ndcg@5": 0.9469024295259745,
+          "precision@10": 0.3,
+          "precision@5": 0.6,
+          "recall": 1.0,
+          "recall@10": 1.0,
+          "recall@5": 1.0
+        },
+        "vectors-only": {
+          "hit": true,
+          "items": 1,
+          "mrr": 1.0,
+          "ndcg@10": 1.0,
+          "ndcg@5": 1.0,
+          "precision@10": 0.1,
+          "precision@5": 0.2,
+          "recall": 0.5,
+          "recall@10": 0.5,
+          "recall@5": 0.5
+        }
+      },
+      "modelCostBasis": "explain counters",
+      "modelCostUsd": 0.0024327999999999997,
+      "servedRun": "run-f0ef773361c316dad065439b2b9875f1",
+      "stageLatencyMs": {
+        "activeRun": 7,
+        "audit": 36,
+        "coverage": 0,
+        "evidence": 1,
+        "graphCallsElapsedMsSum": 549,
+        "metrics": 15,
+        "paths": 71,
+        "planner": 1455,
+        "request": 0,
+        "resolver": 522,
+        "semantic": 431,
+        "synthesis": 8404,
+        "verification": 2
+      }
+    },
+    {
+      "answer": {
+        "abstained": true,
+        "abstentionReason": "planner: no allowlisted operation matches the question",
+        "claimStatuses": [],
+        "claims": 0,
+        "postStatus": 200,
+        "verificationCounts": {}
+      },
+      "channelsRecorded": false,
+      "control": false,
+      "form": "title",
+      "id": "t01",
+      "kind": "text-style",
+      "metrics": {
+        "fused": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        },
+        "graph-only": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        },
+        "vectors-only": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        }
+      },
+      "modelCostBasis": "explain counters",
+      "modelCostUsd": 0.0002516,
+      "servedRun": "run-f0ef773361c316dad065439b2b9875f1",
+      "stageLatencyMs": {
+        "activeRun": 8,
+        "audit": 0,
+        "planner": 1646,
+        "request": 0
+      },
+      "targetLoaded": false
+    },
+    {
+      "answer": {
+        "abstained": true,
+        "abstentionReason": "planner: no allowlisted operation matches the question",
+        "claimStatuses": [],
+        "claims": 0,
+        "postStatus": 200,
+        "verificationCounts": {}
+      },
+      "channelsRecorded": false,
+      "control": false,
+      "form": "title",
+      "id": "t02",
+      "kind": "text-style",
+      "metrics": {
+        "fused": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        },
+        "graph-only": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        },
+        "vectors-only": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        }
+      },
+      "modelCostBasis": "explain counters",
+      "modelCostUsd": 0.0002491,
+      "servedRun": "run-f0ef773361c316dad065439b2b9875f1",
+      "stageLatencyMs": {
+        "activeRun": 4,
+        "audit": 0,
+        "planner": 1459,
+        "request": 0
+      },
+      "targetLoaded": false
+    },
+    {
+      "answer": {
+        "abstained": true,
+        "abstentionReason": "planner: no allowlisted operation matches the question",
+        "claimStatuses": [],
+        "claims": 0,
+        "postStatus": 200,
+        "verificationCounts": {}
+      },
+      "channelsRecorded": false,
+      "control": false,
+      "form": "title",
+      "id": "t03",
+      "kind": "text-style",
+      "metrics": {
+        "fused": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        },
+        "graph-only": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        },
+        "vectors-only": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        }
+      },
+      "modelCostBasis": "explain counters",
+      "modelCostUsd": 0.0002616,
+      "servedRun": "run-f0ef773361c316dad065439b2b9875f1",
+      "stageLatencyMs": {
+        "activeRun": 5,
+        "audit": 0,
+        "planner": 1808,
+        "request": 0
+      },
+      "targetLoaded": false
+    },
+    {
+      "answer": {
+        "abstained": true,
+        "abstentionReason": "planner: no allowlisted operation matches the question",
+        "claimStatuses": [],
+        "claims": 0,
+        "postStatus": 200,
+        "verificationCounts": {}
+      },
+      "channelsRecorded": false,
+      "control": false,
+      "form": "title",
+      "id": "t04",
+      "kind": "text-style",
+      "metrics": {
+        "fused": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        },
+        "graph-only": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        },
+        "vectors-only": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        }
+      },
+      "modelCostBasis": "explain counters",
+      "modelCostUsd": 0.0002522,
+      "servedRun": "run-f0ef773361c316dad065439b2b9875f1",
+      "stageLatencyMs": {
+        "activeRun": 7,
+        "audit": 0,
+        "planner": 1600,
+        "request": 0
+      },
+      "targetLoaded": false
+    },
+    {
+      "answer": {
+        "abstained": true,
+        "abstentionReason": "planner: no allowlisted operation matches the question",
+        "claimStatuses": [],
+        "claims": 0,
+        "postStatus": 200,
+        "verificationCounts": {}
+      },
+      "channelsRecorded": false,
+      "control": false,
+      "form": "title-loaded",
+      "id": "v01",
+      "kind": "text-style",
+      "metrics": {
+        "fused": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        },
+        "graph-only": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        },
+        "vectors-only": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        }
+      },
+      "modelCostBasis": "explain counters",
+      "modelCostUsd": 0.0002576,
+      "servedRun": "run-f0ef773361c316dad065439b2b9875f1",
+      "stageLatencyMs": {
+        "activeRun": 4,
+        "audit": 0,
+        "planner": 1711,
+        "request": 0
+      },
+      "targetLoaded": true
+    },
+    {
+      "answer": {
+        "abstained": true,
+        "abstentionReason": "planner: no allowlisted operation matches the question",
+        "claimStatuses": [],
+        "claims": 0,
+        "postStatus": 200,
+        "verificationCounts": {}
+      },
+      "channelsRecorded": false,
+      "control": false,
+      "form": "title-loaded",
+      "id": "v02",
+      "kind": "text-style",
+      "metrics": {
+        "fused": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        },
+        "graph-only": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        },
+        "vectors-only": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        }
+      },
+      "modelCostBasis": "explain counters",
+      "modelCostUsd": 0.00023090000000000003,
+      "servedRun": "run-f0ef773361c316dad065439b2b9875f1",
+      "stageLatencyMs": {
+        "activeRun": 4,
+        "audit": 0,
+        "planner": 1265,
+        "request": 0
+      },
+      "targetLoaded": true
+    },
+    {
+      "answer": {
+        "abstained": true,
+        "abstentionReason": "planner: no allowlisted operation matches the question",
+        "claimStatuses": [],
+        "claims": 0,
+        "postStatus": 200,
+        "verificationCounts": {}
+      },
+      "channelsRecorded": false,
+      "control": false,
+      "form": "title-loaded",
+      "id": "v03",
+      "kind": "text-style",
+      "metrics": {
+        "fused": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        },
+        "graph-only": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        },
+        "vectors-only": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        }
+      },
+      "modelCostBasis": "explain counters",
+      "modelCostUsd": 0.0002592,
+      "servedRun": "run-f0ef773361c316dad065439b2b9875f1",
+      "stageLatencyMs": {
+        "activeRun": 4,
+        "audit": 0,
+        "planner": 1907,
+        "request": 0
+      },
+      "targetLoaded": true
+    },
+    {
+      "answer": {
+        "abstained": true,
+        "abstentionReason": "planner: no allowlisted operation matches the question",
+        "claimStatuses": [],
+        "claims": 0,
+        "postStatus": 200,
+        "verificationCounts": {}
+      },
+      "channelsRecorded": false,
+      "control": false,
+      "form": "title-loaded",
+      "id": "v04",
+      "kind": "text-style",
+      "metrics": {
+        "fused": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        },
+        "graph-only": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        },
+        "vectors-only": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        }
+      },
+      "modelCostBasis": "explain counters",
+      "modelCostUsd": 0.0002511,
+      "servedRun": "run-f0ef773361c316dad065439b2b9875f1",
+      "stageLatencyMs": {
+        "activeRun": 4,
+        "audit": 0,
+        "planner": 1615,
+        "request": 0
+      },
+      "targetLoaded": true
+    },
+    {
+      "answer": {
+        "abstained": true,
+        "abstentionReason": "planner: no allowlisted operation matches the question",
+        "claimStatuses": [],
+        "claims": 0,
+        "postStatus": 200,
+        "verificationCounts": {}
+      },
+      "channelsRecorded": false,
+      "control": false,
+      "form": "title-loaded",
+      "id": "v05",
+      "kind": "text-style",
+      "metrics": {
+        "fused": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        },
+        "graph-only": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        },
+        "vectors-only": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        }
+      },
+      "modelCostBasis": "explain counters",
+      "modelCostUsd": 0.00027150000000000004,
+      "servedRun": "run-f0ef773361c316dad065439b2b9875f1",
+      "stageLatencyMs": {
+        "activeRun": 4,
+        "audit": 0,
+        "planner": 1761,
+        "request": 0
+      },
+      "targetLoaded": true
+    },
+    {
+      "answer": {
+        "abstained": true,
+        "abstentionReason": "planner: no allowlisted operation matches the question",
+        "claimStatuses": [],
+        "claims": 0,
+        "postStatus": 200,
+        "verificationCounts": {}
+      },
+      "channelsRecorded": false,
+      "control": false,
+      "form": "title-loaded",
+      "id": "v06",
+      "kind": "text-style",
+      "metrics": {
+        "fused": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        },
+        "graph-only": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        },
+        "vectors-only": {
+          "hit": false,
+          "items": 0,
+          "mrr": 0.0,
+          "ndcg@10": 0.0,
+          "ndcg@5": 0.0,
+          "precision@10": 0.0,
+          "precision@5": 0.0,
+          "recall": 0.0,
+          "recall@10": 0.0,
+          "recall@5": 0.0
+        }
+      },
+      "modelCostBasis": "explain counters",
+      "modelCostUsd": 0.000268,
+      "servedRun": "run-f0ef773361c316dad065439b2b9875f1",
+      "stageLatencyMs": {
+        "activeRun": 5,
+        "audit": 0,
+        "planner": 1716,
+        "request": 0
+      },
+      "targetLoaded": true
+    },
+    {
+      "answer": {
+        "abstained": true,
+        "abstentionReason": "identity: 'Wolfgang Brusilovsky' is NOT_FOUND (no researcher in the graph matches the name)",
+        "claimStatuses": [],
+        "claims": 0,
+        "postStatus": 200,
+        "verificationCounts": {}
+      },
+      "channelsRecorded": false,
+      "control": false,
+      "form": "not recorded",
+      "id": "u01",
+      "kind": "unsupported",
+      "modelCostBasis": "explain counters",
+      "modelCostUsd": 0.0001788,
+      "servedRun": "run-f0ef773361c316dad065439b2b9875f1",
+      "stageLatencyMs": {
+        "activeRun": 4,
+        "audit": 8,
+        "coverage": 0,
+        "graphCallsElapsedMsSum": 200,
+        "planner": 932,
+        "request": 0,
+        "resolver": 201
+      },
+      "unsupportedType": "absent-person"
+    },
+    {
+      "answer": {
+        "abstained": true,
+        "abstentionReason": "insufficient evidence: no stored graph fact answers the question",
+        "claimStatuses": [],
+        "claims": 0,
+        "postStatus": 200,
+        "verificationCounts": {}
+      },
+      "channelsRecorded": true,
+      "control": false,
+      "form": "not recorded",
+      "id": "u02",
+      "kind": "unsupported",
+      "modelCostBasis": "explain counters",
+      "modelCostUsd": 0.0001758,
+      "servedRun": "run-f0ef773361c316dad065439b2b9875f1",
+      "stageLatencyMs": {
+        "activeRun": 4,
+        "audit": 7,
+        "coauthors": 54,
+        "coverage": 0,
+        "evidence": 0,
+        "graphCallsElapsedMsSum": 241,
+        "metrics": 11,
+        "planner": 714,
+        "request": 0,
+        "resolver": 198,
+        "semantic": 213
+      },
+      "unsupportedType": "empty-window"
+    },
+    {
+      "answer": {
+        "abstained": true,
+        "abstentionReason": "planner: no allowlisted operation matches the question",
+        "claimStatuses": [],
+        "claims": 0,
+        "postStatus": 200,
+        "verificationCounts": {}
+      },
+      "channelsRecorded": false,
+      "control": false,
+      "form": "not recorded",
+      "id": "u03",
+      "kind": "unsupported",
+      "modelCostBasis": "explain counters",
+      "modelCostUsd": 0.0002569,
+      "servedRun": "run-f0ef773361c316dad065439b2b9875f1",
+      "stageLatencyMs": {
+        "activeRun": 87,
+        "audit": 0,
+        "planner": 1478,
+        "request": 0
+      },
+      "unsupportedType": "unsupported-attribute"
+    },
+    {
+      "answer": {
+        "abstained": true,
+        "abstentionReason": "identity: the planner did not read 'stop', and no researcher in the graph matches it; the question is not a who/which question over all researchers, so it is not answered as if the word named nobody (no researcher in the graph matches the name)",
+        "claimStatuses": [],
+        "claims": 0,
+        "postStatus": 200,
+        "verificationCounts": {}
+      },
+      "channelsRecorded": false,
+      "control": false,
+      "form": "not recorded",
+      "id": "u04",
+      "kind": "unsupported",
+      "modelCostBasis": "explain counters",
+      "modelCostUsd": 0.0003357,
+      "servedRun": "run-f0ef773361c316dad065439b2b9875f1",
+      "stageLatencyMs": {
+        "activeRun": 4,
+        "audit": 7,
+        "coverage": 415,
+        "graphCallsElapsedMsSum": 951,
+        "planner": 2092,
+        "request": 0,
+        "resolver": 561
+      },
+      "unsupportedType": "false-premise"
+    },
+    {
+      "answer": {
+        "abstained": true,
+        "abstentionReason": "identity: 'Longin Shidahara' is NOT_FOUND (no researcher in the graph matches the name)",
+        "claimStatuses": [],
+        "claims": 0,
+        "postStatus": 200,
+        "verificationCounts": {}
+      },
+      "channelsRecorded": false,
+      "control": false,
+      "form": "not recorded",
+      "id": "u05",
+      "kind": "unsupported",
+      "modelCostBasis": "explain counters",
+      "modelCostUsd": 0.0001758,
+      "servedRun": "run-f0ef773361c316dad065439b2b9875f1",
+      "stageLatencyMs": {
+        "activeRun": 4,
+        "audit": 6,
+        "coverage": 0,
+        "graphCallsElapsedMsSum": 87,
+        "planner": 680,
+        "request": 0,
+        "resolver": 87
+      },
+      "unsupportedType": "absent-person"
+    },
+    {
+      "answer": {
+        "abstained": true,
+        "abstentionReason": "insufficient evidence: no stored graph fact answers the question",
+        "claimStatuses": [],
+        "claims": 0,
+        "postStatus": 200,
+        "verificationCounts": {}
+      },
+      "channelsRecorded": true,
+      "control": false,
+      "form": "not recorded",
+      "id": "u06",
+      "kind": "unsupported",
+      "modelCostBasis": "explain counters",
+      "modelCostUsd": 0.0001758,
+      "servedRun": "run-f0ef773361c316dad065439b2b9875f1",
+      "stageLatencyMs": {
+        "activeRun": 5,
+        "audit": 7,
+        "coauthors": 66,
+        "coverage": 0,
+        "evidence": 0,
+        "graphCallsElapsedMsSum": 327,
+        "metrics": 7,
+        "planner": 748,
+        "request": 0,
+        "resolver": 269,
+        "semantic": 168
+      },
+      "unsupportedType": "empty-window"
+    },
+    {
+      "answer": {
+        "abstained": true,
+        "abstentionReason": "planner: no allowlisted operation matches the question",
+        "claimStatuses": [],
+        "claims": 0,
+        "postStatus": 200,
+        "verificationCounts": {}
+      },
+      "channelsRecorded": false,
+      "control": false,
+      "form": "not recorded",
+      "id": "u07",
+      "kind": "unsupported",
+      "modelCostBasis": "explain counters",
+      "modelCostUsd": 0.0002146,
+      "servedRun": "run-f0ef773361c316dad065439b2b9875f1",
+      "stageLatencyMs": {
+        "activeRun": 4,
+        "audit": 0,
+        "planner": 1187,
+        "request": 0
+      },
+      "unsupportedType": "unsupported-attribute"
+    },
+    {
+      "answer": {
+        "abstained": true,
+        "abstentionReason": "identity: the planner did not read 'stop', and no researcher in the graph matches it; the question is not a who/which question over all researchers, so it is not answered as if the word named nobody (no researcher in the graph matches the name)",
+        "claimStatuses": [],
+        "claims": 0,
+        "postStatus": 200,
+        "verificationCounts": {}
+      },
+      "channelsRecorded": false,
+      "control": false,
+      "form": "not recorded",
+      "id": "u08",
+      "kind": "unsupported",
+      "modelCostBasis": "explain counters",
+      "modelCostUsd": 0.0004076,
+      "servedRun": "run-f0ef773361c316dad065439b2b9875f1",
+      "stageLatencyMs": {
+        "activeRun": 4,
+        "audit": 7,
+        "coverage": 264,
+        "graphCallsElapsedMsSum": 681,
+        "planner": 2833,
+        "request": 0,
+        "resolver": 433
+      },
+      "unsupportedType": "false-premise"
+    }
+  ],
+  "phase16Capture": "queries.jsonl (raw: answer, explain, evidence); sources/ (fetched source documents); retrieval-lists.jsonl (derived per-source lists)",
+  "queriesRun": 42,
+  "queriesSettledAtWorstCase": 0,
+  "schema": "experiment-e-summary-v3",
+  "servedRunFrom": "target/experiments/p15-a4-loader-10k-r5-r2/raw-run-01",
+  "servedRunMismatches": [],
+  "servedRunVectorsByIndex": {
+    "collaboration-community-v1": 257,
+    "collaboration-path-v1": 1,
+    "paper-abstract-v1": 346,
+    "researcher-profile-v1": 396,
+    "topic-institution-summary-v1": 0
+  },
+  "sourcesFetched": 2,
+  "stoppedBy": "all queries run",
+  "targetLoadedKnown": true,
+  "vectorSubset": {
+    "cap": 1000,
+    "listedMatchesPut": true,
+    "loadedShare": 0.03451131971286582,
+    "paperAbstractVectorsListed": 346,
+    "rule": "storage vector-cap-v1: the first n vector candidates in manifest order (deterministic subset)",
+    "servedRunVectorsListed": 1000,
+    "source": "target/experiments/p15-a4-loader-10k-r5-r1/raw-run-01",
+    "sparkRunId": "run-f0ef773361c316dad065439b2b9875f1",
+    "summaryCandidates": 28976,
+    "vectorsPut": 1000,
+    "withheldByCap": 27976
+  },
+  "version": "experiment-retrieval-modes/5"
+}
