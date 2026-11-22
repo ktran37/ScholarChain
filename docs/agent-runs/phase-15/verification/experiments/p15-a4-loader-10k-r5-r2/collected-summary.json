@@ -1,0 +1,44 @@
+{
+  "collectedAt": "2026-11-22T00:05:01.170Z",
+  "collectorVersion": "experiment-pipeline-collect/3",
+  "loader": {
+    "batchRun": "present",
+    "capMatchesRequest": "not recorded",
+    "counters": {
+      "attempt": 44,
+      "entries": 79,
+      "entriesALREADY_LOADED": 12,
+      "entriesLOADED": 10,
+      "entriesNOT_SELECTED": 57,
+      "neptuneLoads": 0,
+      "portItemsWritten": 13,
+      "portMessagesDeleted": 0,
+      "portMessagesReceived": 0,
+      "portMessagesSent": 0,
+      "portNeptuneLoadsSubmitted": 0,
+      "portNeptuneSubmitsUnknown": 0,
+      "portObjectsCreated": 1,
+      "portVectorsPut": 0,
+      "rejectionObjects": 0,
+      "vectorCap": 1000,
+      "vectorsWithheldByCap": 0
+    },
+    "durationMs": 34465,
+    "exitCode": 0,
+    "outcome": "OK",
+    "passWroteVectors": false,
+    "requestedVectorCap": 1000,
+    "summaryVersion": "experiment-summaries/1",
+    "vectorCap": "not recorded in this pass (see pass 39 (target/experiments/p15-a4-loader-10k-r5-r1/raw-run-01))",
+    "vectorsWithheldByCap": "not recorded in this pass (see pass 39 (target/experiments/p15-a4-loader-10k-r5-r1/raw-run-01))",
+    "withheldFromWritingPass": {
+      "dir": "target/experiments/p15-a4-loader-10k-r5-r1/raw-run-01",
+      "finishedAt": "2026-11-21T23:57:04.658Z",
+      "pass": 39,
+      "portVectorsPut": 1000,
+      "vectorCap": 1000,
+      "vectorsWithheldByCap": 27976
+    }
+  },
+  "stage": "loader"
+}

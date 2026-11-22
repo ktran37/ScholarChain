@@ -1,0 +1,12 @@
+{
+    "events": [
+        {
+            "logStreamName": "loader/loader/1882b2c52d74468eb687b3e6232e4b18",
+            "timestamp": 1795305865531,
+            "message": "{\"event\":\"batch_run\",\"schemaVersion\":\"batch-run-summary-v1\",\"codeVersion\":\"services-batch-main/3\",\"family\":\"loader\",\"outcome\":\"OK\",\"exitCode\":0,\"startedAt\":\"2026-11-22T00:03:51.064160825Z\",\"finishedAt\":\"2026-11-22T00:04:25.529375177Z\",\"durationMs\":34465,\"provenance\":{\"family\":\"loader\",\"snapshot\":\"snapshot-2026-11-20\",\"sourceDataset\":\"derived\",\"sourceVersion\":\"snapshot-2026-11-20\",\"inputPath\":\"s3://scholarchain-course-dd22322b-graph/graph/spark/snapshot-2026-11-20/run-f0ef773361c316dad065439b2b9875f1/_load-manifest.json\",\"loadManifestSha256\":\"sha256:f43382dc15f0881e5df26911b9b22b83c475a32a02fa6551eac4cd947c3defae\",\"runManifestSha256\":\"sha256:33148be89953af64bf63e226181afe7cc0ee054e89a1f0dedacbee1d5c2ba96c\",\"ruleVersion\":\"storage-loader/12\",\"outputPath\":\"neptune, dynamodb and s3vectors for run run-f0ef773361c316dad065439b2b9875f1\",\"runId\":\"run-f0ef773361c316dad065439b2b9875f1\",\"status\":\"COMPLETED\"},\"counters\":{\"entries\":79,\"neptuneLoads\":0,\"rejectionObjects\":0,\"attempt\":44,\"vectorsWithheldByCap\":0,\"vectorCap\":1000,\"entriesALREADY_LOADED\":12,\"entriesLOADED\":10,\"entriesNOT_SELECTED\":57,\"portItemsWritten\":13,\"portMessagesDeleted\":0,\"portMessagesReceived\":0,\"portMessagesSent\":0,\"portNeptuneLoadsSubmitted\":0,\"portNeptuneSubmitsUnknown\":0,\"portObjectsCreated\":1,\"portVectorsPut\":0},\"detail\":null}",
+            "ingestionTime": 1795305865625,
+            "eventId": "40036658660634312810693952625088891404514378232079777797"
+        }
+    ],
+    "searchedLogStreams": []
+}
