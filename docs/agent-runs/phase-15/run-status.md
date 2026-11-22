@@ -429,3 +429,14 @@ Orchestrator log. Phase prompt: `prompt.md`. Human decisions are quoted with dat
     - C2: the fail-before log's footer `EXIT=0` is not sbt's exit code; the result is its "Failed 2" line.
   - This closes WO-48 review condition C2.
   - Next (B4 fix plan): step 2, re-read the bill; step 3, deploy a storage-loader/13 image plus one diagnostic run (human decisions and records).
+- Human, 2026-11-22: "Commit it" (`0e4f441`), then "Read the bill now". The bill was unchanged at $2.55 (billing lag). The human then said "i want to try fix today".
+  - Plan at `0e4f441`: `target/plans/course/course-0e4f44187883-infra-20261122T221311Z.tfplan`, sha256 `ef3adc00…fecf`. 0 create, 3 update, 5 task-definition replacements (image only), 0 delete, 0 IAM, 0 stateful.
+  - Deploy record `human-gate-deploy-repair-0e4f441.md` signed; commit `21317d8`.
+  - `deploy.sh --push-image --skip-smoke --execute`: package at `0e4f441` (services image `sha256:42ce313e…`, batch image `sha256:726ed0c3…`; jars: hadoop `ffae77af…`, spark `2497e6ca…`, services `7688eb41…`). "Apply complete! Resources: 5 added, 3 changed, 5 destroyed." Deployed revision `0e4f441` (services `:14`; loader `scholarchain-course-loader:14`). Deployment record `target/deployments/course-20261122T221546Z/deployment.json`.
+  - Spend read by the human after the deploy: **AWS $3.78** (from $1.92). Anthropic and Voyage not re-read ($0.63 and $0 last). Billed total about $4.41. The realistic total including unbilled usage is about $8 to $10.
+  - Cost plan agreed in chat (orchestrator recommendation):
+    - diagnose now on the deployed image;
+    - keep the stack up during the offline fix;
+    - if the fix is loader-side, consider a loader-only rerun on B3's output (needs a human-approved, recorded departure from the chain rule, and a stage_run change);
+    - tear down right after B4 completes.
+  - Diagnostic dry run (human): `run-batch-task.sh --family loader` with B's arguments and `--max-minutes 15`. Task definition `scholarchain-course-loader:14`; command-sha256 `17d4d2a7…4ef6` (the appended `--max-seconds 780` differs from B4's). The orchestrator drafted `drafts/batch-p15-b-loader-diagnose-approval-proposal.md` (attempt 5, 15 min, estimate $0.10, max $3.10).
