@@ -97,7 +97,7 @@ class Sandbox:
 
     def stage_dir(self, experiment_id, out_rel=None):
         """A runner-style outputDir under <root>/target/experiments/<id>/raw-run-01 (for stage runs), or the
-        manifest's outputDir out_rel (P15-WO-40b: B1 runs in raw-run-02)."""
+        manifest's outputDir out_rel (P15-WO-40c: B1 runs in raw-run-03)."""
         rel = out_rel or "target/experiments/%s/raw-run-01" % experiment_id
         d = os.path.join(self.root, *rel.split("/"))
         os.makedirs(d)

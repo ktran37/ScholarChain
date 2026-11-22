@@ -470,7 +470,7 @@ variable "emr_core_nodes" {
 }
 
 variable "emr_spot_task_max_nodes" {
-  description = "Upper bound of Spot task nodes added by managed scaling in capacityMode \"managed\" (0 = none: only capacityMode \"fixed\" is offered). capacityMode \"fixed\" never has a task fleet."
+  description = "On-demand core nodes that managed scaling may add in capacityMode \"managed\" (0 = none: only capacityMode \"fixed\" is offered). Name kept for compatibility; since P15-WO-42 there is no Spot task fleet in either mode (RunJobFlow refused a task fleet at target 0)."
   type        = number
   default     = 0
 }

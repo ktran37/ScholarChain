@@ -41,10 +41,11 @@ ER_TASK_USD_PER_HOUR = 4 * 0.03238 + 30 * 0.00356 + 0.005  # 0.24132
 LOADER_TASK_USD_PER_HOUR = 2 * 0.03238 + 16 * 0.00356 + 0.005  # 0.12672: 2 vCPU / 16 GB ARM (P15-WO-39a)
 A4_ITEMS_WRITTEN = 86196  # portItemsWritten, target/experiments/p15-a4-loader-10k-r5-r1/raw-run-01 (P15-WO-40a)
 CAPPED_RULE = "hadoop-blocking/2+blocking-candidate-cap/1"
-# P15-WO-40b: B1 attempt 1 was refused (A used the attempt-keyed Hadoop output roots 1-5); B moves to attempt 6
-# and B1 to raw-run-02 (raw-run-01 keeps the refused run)
-B_ATTEMPT = 6
-B_OUT = {"p15-b1-hadoop-50k": "target/experiments/p15-b1-hadoop-50k/raw-run-02",
+# P15-WO-40b: B1 attempt 1 was refused (A used the attempt-keyed Hadoop output roots 1-5); B moved to attempt 6
+# and B1 to raw-run-02 (raw-run-01 keeps the refused run). P15-WO-40c: B1 attempt 6 failed at CreateClusterManaged
+# after the script's attempt-6 claim; B moves to attempt 7 and B1 to raw-run-03 (raw-run-02 keeps the failed run)
+B_ATTEMPT = 7
+B_OUT = {"p15-b1-hadoop-50k": "target/experiments/p15-b1-hadoop-50k/raw-run-03",
          "p15-b2-er-50k": "target/experiments/p15-b2-er-50k/raw-run-01",
          "p15-b3-spark-50k": "target/experiments/p15-b3-spark-50k/raw-run-01",
          "p15-b4-loader-50k": "target/experiments/p15-b4-loader-50k/raw-run-01"}
@@ -311,7 +312,7 @@ class BChainTest(StageBase):
 
     def b_stage(self, i, **extra):
         mid = B[i]
-        m = load(mid)  # the manifest's outputDir (B1: raw-run-02, P15-WO-40b)
+        m = load(mid)  # the manifest's outputDir (B1: raw-run-03, P15-WO-40c)
         r = self.sb.run("experiments/pipeline/stage_run.py", m["command"][1:], self.sb.stage_env(mid, m["outputDir"], **extra))
         return r, os.path.join(self.sb.root, m["outputDir"])
 

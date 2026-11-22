@@ -20,7 +20,7 @@
     "datasetWorkElementsUpperBound": 50000,
     "datasetManifestRef": "datasets/dataset-manifest.yaml subset_rule.phase_15_prefixes.chosen[1]",
     "snapshotLabel": "snapshot-2026-11-25",
-    "attempt": 6,
+    "attempt": 7,
     "capacityMode": "managed",
     "emrNodesMin": 2,
     "emrNodesMax": 3,
@@ -30,8 +30,7 @@
     "batchMaxMinutes": 45,
     "erMaxPairs": 100,
     "experimentCostBoundUsd": 6.36,
-    "stageCostBoundScope": "one EMR cluster lifetime, the server-side bound of the Hadoop path (P15-WO-39): provisioning 840 + Hadoop Task 3,060 (step 2,880 + kill 60 + margin 120) + termination 600 = 4,500 s x 0.6050 USD per cluster-hour (3 x m6g.xlarge on demand, EC2 0.154 + EMR 0.039 each, plus gp3; the Spot task node is bounded by on demand; verification/public-pricing-2026-11-20.md) = 0.756 USD, rounded up to 0.76. The client bound --pipeline-max-minutes 150 (which must cover the 8,940 s execution worst case, Spark allowance included) would allow 150 min x 0.6050 = 1.5125 USD only if every per-state timeout and the termination failed",
-    "emrSpotTaskFleetTarget": 0,
+    "stageCostBoundScope": "one EMR cluster lifetime, the server-side bound of the Hadoop path (P15-WO-39): provisioning 840 + Hadoop Task 3,060 (step 2,880 + kill 60 + margin 120) + termination 600 = 4,500 s x 0.6050 USD per cluster-hour (managed capacity, up to 3 nodes, each bounded by m6g.xlarge on demand, EC2 0.154 + EMR 0.039 each, plus gp3; verification/public-pricing-2026-11-20.md) = 0.756 USD, rounded up to 0.76. The client bound --pipeline-max-minutes 150 (which must cover the 8,940 s execution worst case, Spark allowance included) would allow 150 min x 0.6050 = 1.5125 USD only if every per-state timeout and the termination failed",
     "snapshotOrderNote": "strictly later than A's snapshot-2026-11-20 (RunOrder)",
     "erInputLimitNote": "ER input limit min(2,147,483,639, max heap / 8): with 30,720 MiB and -XX:MaxRAMPercentage=75.0 the heap is about 22.5 GiB and heap / 8 about 3.0 GB, so the limit is the 2,147,483,639-byte ceiling; B's K = 5 input of 1,249,220,325 bytes (P15-WO-38) is about 58% of it (P15-WO-29: heap at least about 9.9 GB). An ER refusal or out-of-memory failure is a failed stage, kept and reported",
     "datasetSource": "DBLP XML release 2026-11-01 (CC0), dblp-head-extract/1 prefix, unfiltered (human decision: keep the head prefixes; skew stated as a limitation)",
@@ -53,7 +52,7 @@
     "erTaskSize": "4 vCPU / 30 GB (30,720 MiB) ARM Fargate, as set by P15-WO-39 (heap 23,040 MiB): 4 x 0.03238 + 30 x 0.00356 + 0.005 (public IPv4) = 0.24132 USD/h (the us-east-1 ARM unit prices behind the budget plan's 0.0233 USD/h for 0.5 vCPU / 2 GB and 0.06586 USD/h for 1 vCPU / 8 GB); combine_stages.py for B runs with --er-task-usd-per-hour 0.24132",
     "pipelineMaxMinutes": 150,
     "boundsToMatch": "matched to P15-WO-39 (infra-engineer, done; relayed by the orchestrator): Hadoop step timeout 2,880 s (Task 3,060 s), Spark step timeout 4,200 s (Task 4,440 s), execution worst case 840 + 2,880 + 60 + 4,200 + 120 + 2 x 120 + 600 = 8,940 s under the 9,000 s precondition cap, HARD_MAX_MINUTES 150 (workflow engine). run-bounded-pipeline.sh refuses a --max-minutes below the worst case for either stage, so B1 and B3 carry --pipeline-max-minutes 150 (149..150 fit) and their records need max-minutes >= 150. The Hadoop step bound 2,880 s compares with P15-WO-38's measured K = 5 driver time of 4.2 x A (wall 3.2 x, local) and P15-WO-28/29's uncapped estimate of 5.6 x A1's ~300 s. wallClockBoundSeconds = 60 x 150 + 1,200 = 10,200 for B1 and B3 (A's 60 x 60 + 1,200 = 4,800); --batch-max-minutes 45 for B2 and B4 (at most batch_max_task_minutes, 120), wallClockBoundSeconds 60 x 45 + 900 = 3,600. The script accepts --hadoop-max-candidates-per-member 0..250",
-    "retryReason": "P15-WO-40b, updated in place (not a retry manifest): B1 at --attempt 1 (outputDir target/experiments/p15-b1-hadoop-50k/raw-run-01, runner dir 20261122T052541Z, headSha cec8cd0, kept and labelled FAILED) was refused by scripts/run-bounded-pipeline.sh before any AWS write: 'output prefix s3://<artifact>/bounded-run/course/out/attempt-1/ is not empty; use a new --attempt'. The Hadoop output root <prefix>/<env>/out/attempt-<n>/ is keyed by the attempt only (run-bounded-pipeline.sh:490), not by snapshot, and A used attempts 1-5 on 2026-11-21 (A1 to A1-r5). No B stage ever succeeded, and a -rN retry cannot change --attempt (not a RETRY_FREE_FLAG), so B1-B4 move to --attempt 6 together and B1 to raw-run-02; stage_run.py now refuses a hadoop stage whose attempt a local Hadoop stage result or attempt claim already used"
+    "retryReason": "P15-WO-40b, updated in place (not a retry manifest): B1 at --attempt 1 (outputDir target/experiments/p15-b1-hadoop-50k/raw-run-01, runner dir 20261122T052541Z, headSha cec8cd0, kept and labelled FAILED) was refused by scripts/run-bounded-pipeline.sh before any AWS write: 'output prefix s3://<artifact>/bounded-run/course/out/attempt-1/ is not empty; use a new --attempt'. The Hadoop output root <prefix>/<env>/out/attempt-<n>/ is keyed by the attempt only (run-bounded-pipeline.sh:490), not by snapshot, and A used attempts 1-5 on 2026-11-21 (A1 to A1-r5). No B stage ever succeeded, and a -rN retry cannot change --attempt (not a RETRY_FREE_FLAG), so B1-B4 move to --attempt 6 together and B1 to raw-run-02; stage_run.py now refuses a hadoop stage whose attempt a local Hadoop stage result or attempt claim already used. P15-WO-40c, updated in place again: B1 at --attempt 6 (outputDir target/experiments/p15-b1-hadoop-50k/raw-run-02, runner dir 20261122T055022Z, headSha 431700b, kept and labelled FAILED) started execution course-snapshot-2026-11-25-a6-20261122T055025Z, which failed at the EMR CreateClusterManaged state with 'The instance fleet (SpotTask) should have a value of one or greater for either targetOnDemandCapacity or targetSpotCapacity' (an infrastructure defect in the managed cluster definition, fixed by infra-engineer in P15-WO-42): no cluster was created and no output was written, but scripts/run-bounded-pipeline.sh wrote its attempt-6 claim (build/bounded-run-report/claims/course/snapshot-2026-11-25/attempt-6.json) before start-execution, so attempt 6 is used. No B stage ever succeeded, so B1-B4 move to --attempt 7 together and B1 to raw-run-03 (raw-run-01: the attempt-1 refusal; raw-run-02: the attempt-6 failure; both kept); the B cluster's fleet layout is the one P15-WO-42 deploys (managed capacity, up to 3 nodes), recorded by the stage's EMR capacity evidence"
   },
   "command": [
     "experiments/pipeline/stage_run.py",
@@ -64,7 +63,7 @@
     "--snapshot",
     "snapshot-2026-11-25",
     "--attempt",
-    "6",
+    "7",
     "--capacity",
     "managed",
     "--max-instances",
@@ -89,11 +88,11 @@
     "5"
   ],
   "metricLocations": [
-    "target/experiments/p15-b1-hadoop-50k/raw-run-02",
+    "target/experiments/p15-b1-hadoop-50k/raw-run-03",
     "cloudwatch:AWS/ElasticMapReduce",
     "cloudwatch:AWS/States",
     "cloudwatch:/aws/vendedlogs/states/scholarchain-course-bounded-pipeline",
     "cloudwatch:scholarchain-course-pipeline"
   ],
-  "outputDir": "target/experiments/p15-b1-hadoop-50k/raw-run-02"
+  "outputDir": "target/experiments/p15-b1-hadoop-50k/raw-run-03"
 }

@@ -28,25 +28,23 @@
 # here (no input value changes a bound):
 #   fixed    primary + core only, no task fleet, no managed scaling: at most 1 + N nodes
 #            (Experiment A, minimum capacity);
-#   managed  (offered only when spot_task_max_nodes > 0) the same plus a TASK fleet (Spot only,
-#            target 0) and a managed scaling policy: compute limits apply to core and task nodes
-#            only, core is capped at N and on-demand at N, so scaling can add at most
-#            spot_task_max_nodes Spot task nodes (Experiment B). 1 + N + spot <= 3.
+#   managed  (offered only when spot_task_max_nodes > 0) the same two fleets, no task fleet, plus a
+#            managed scaling policy that grows the on-demand CORE fleet from N to
+#            N + spot_task_max_nodes units (P15-WO-42; course: core 1 -> 2, Experiment B).
+#            1 + N + spot_task_max_nodes <= 3, all on-demand.
+# The variable keeps its name spot_task_max_nodes (and emr_bounds its keys) because the course
+# tfvars, the Spark config test and the recorded Terraform outputs use it; since P15-WO-42 it is the
+# number of on-demand core nodes managed scaling may add, not a Spot task bound.
 # The Validate state refuses any other capacityMode, and "managed" when spot_task_max_nodes = 0, so
 # one deployed state machine runs A and B without an apply.
 #
-# Spot provisioning timeout: SpotSpecification.TimeoutAction applies "only during initial
-# provisioning, when the cluster is first created"
-# (https://docs.aws.amazon.com/emr/latest/APIReference/API_SpotProvisioningSpecification.html); the
-# task fleet starts at target 0, so nothing is provisioned then and TERMINATE_CLUSTER cannot fire.
-# Resizes by managed scaling are bounded by ResizeSpecifications.SpotResizeSpecification
-# (TimeoutDurationMinutes 10): when Spot capacity is not provisioned within it, "the resize
-# workflow will stop provisioning of Spot instances"; the cluster keeps running on its core node
-# (https://docs.aws.amazon.com/emr/latest/APIReference/API_SpotResizingSpecification.html).
-# No AllocationStrategy is set (P15-WO-19): Step Functions' createCluster schema rejects the field;
-# the resize default on EMR 6.9.0 and later is price-capacity-optimized (same page).
-# Unverified live: API_InstanceFleetConfig says at least one target "should be greater than 0"; if
-# RunJobFlow refuses a target-0 task fleet, CreateClusterManaged fails before any cluster exists.
+# P15-WO-42 (B1 attempt 6, the first use of the managed path): RunJobFlow refused the former
+# Spot-only task fleet at TargetSpotCapacity 0 ("should have a value of one or greater for either
+# targetOnDemandCapacity or targetSpotCapacity"), as API_InstanceFleetConfig states: "At least one of
+# TargetSpotCapacity and TargetOnDemandCapacity should be greater than 0"
+# (https://docs.aws.amazon.com/emr/latest/APIReference/API_InstanceFleetConfig.html). No fleet in
+# either shape has a zero target. No Spot instance, Spot timeout or AllocationStrategy is used
+# (P15-WO-19: Step Functions' createCluster schema rejects AllocationStrategy).
 #
 # Client heap (P15-WO-06 item 3): the Hadoop step runs its client JVM on the primary node, and the
 # Phase 4 JSON-lines export runs in it (a bounded, spilling ExternalRowSort since P15-WO-01a, not
@@ -55,8 +53,8 @@
 # the Hadoop client-JVM option variable, and -XX:+PrintCommandLineFlags so the step's stdout shows
 # the heap the JVM really got (a later -Xmx from the EMR launch scripts would win and show there).
 #
-# Spot failure handling (task nodes only): task nodes hold no HDFS blocks (core nodes are
-# on-demand), YARN re-runs containers of a reclaimed node, a step that still fails ends the cluster
+# Node failure handling: every node is on-demand (no Spot reclamation). A scaled-in core node is
+# decommissioned by YARN and HDFS first; a step that still fails ends the cluster
 # (ActionOnFailure=TERMINATE_CLUSTER and the Catch), and a re-run uses a new attempt number, so a
 # new output root; nothing is overwritten.
 #
@@ -116,7 +114,7 @@ resource "terraform_data" "bounds" {
   lifecycle {
     precondition {
       condition     = var.core_nodes >= 1 && var.spot_task_max_nodes >= 0 && local.total_nodes <= 3
-      error_message = "EMR bound: 1 primary + core (>= 1) + Spot task nodes must be at most 3."
+      error_message = "EMR bound: 1 primary + core (>= 1) + scale-out core nodes (spot_task_max_nodes) must be at most 3."
     }
     precondition {
       condition     = var.idle_timeout_seconds >= 60 && var.idle_timeout_seconds <= 3600
@@ -547,47 +545,39 @@ locals {
   }) : { Key = k, Value = v }]
 
   fleet_type = { InstanceType = var.instance_type, WeightedCapacity = 1 }
-  # capacityMode "fixed": primary and core only (no task fleet, no managed scaling policy).
+  # Both capacity modes create primary and core only (no task fleet). Every fleet has a target of
+  # at least 1: RunJobFlow refuses a fleet with neither target above 0 (B1 attempt 6, P15-WO-42).
   fixed_fleets = [
     { Name = "Primary", InstanceFleetType = "MASTER", TargetOnDemandCapacity = 1, InstanceTypeConfigs = [{ InstanceType = var.instance_type }] },
     { Name = "Core", InstanceFleetType = "CORE", TargetOnDemandCapacity = var.core_nodes, InstanceTypeConfigs = [local.fleet_type] },
   ]
-  # capacityMode "managed": the fixed fleets plus a Spot-only task fleet at target 0.
-  managed_fleets = concat(
-    local.fixed_fleets,
-    var.spot_task_max_nodes > 0 ? [{
-      Name                = "SpotTask"
-      InstanceFleetType   = "TASK"
-      TargetSpotCapacity  = 0
-      InstanceTypeConfigs = [local.fleet_type]
-      # No AllocationStrategy field anywhere (P15-WO-19): the Step Functions createCluster
-      # integration rejected the definition with SCHEMA_VALIDATION_FAILED 'The field
-      # "AllocationStrategy" is not supported by Step Functions'. Both former occurrences are
-      # removed. Launch: TimeoutAction applies at initial provisioning only, and the target is 0, so
-      # nothing is provisioned at launch
-      # (https://docs.aws.amazon.com/emr/latest/APIReference/API_SpotProvisioningSpecification.html).
-      LaunchSpecifications = {
-        SpotSpecification = { TimeoutDurationMinutes = 10, TimeoutAction = "TERMINATE_CLUSTER" }
-      }
-      # Bounds every managed-scaling resize of this fleet: unprovisioned Spot capacity stops the
-      # resize after 10 minutes, the cluster keeps running. Resize allocation strategy: "If you run
-      # Amazon EMR releases 6.9.0 or higher, the default is price-capacity-optimized" (emr_release
-      # is 7.x), the value set here before
-      # (https://docs.aws.amazon.com/emr/latest/APIReference/API_SpotResizingSpecification.html).
-      ResizeSpecifications = {
-        SpotResizeSpecification = { TimeoutDurationMinutes = 10 }
-      }
-    }] : []
-  )
+  # capacityMode "managed" (P15-WO-42): the same fleets as "fixed"; only the scaling policy differs.
+  # The former Spot-only TASK fleet at TargetSpotCapacity 0 is removed: RunJobFlow refused it with
+  # "The instance fleet (SpotTask) should have a value of one or greater for either
+  # targetOnDemandCapacity or targetSpotCapacity" (ValidationException; raw:
+  # target/experiments/p15-b1-hadoop-50k/raw-run-02/emr/hadoop/execution-history.json). With it go
+  # its SpotSpecification and SpotResizeSpecification; no Spot field remains in either shape.
+  managed_fleets = local.fixed_fleets
 
+  # Managed scaling grows the on-demand CORE fleet from core_nodes to core_nodes +
+  # spot_task_max_nodes units (course: 1 -> 2). "To scale core nodes only ... The On-Demand limit is
+  # equal to the maximum boundary. The maximum core node is equal to the maximum boundary" (Scenario
+  # 1, https://docs.aws.amazon.com/emr/latest/ManagementGuide/managed-scaling-allocation-strategy.html).
+  # The limits apply to core and task nodes only, never the primary
+  # (https://docs.aws.amazon.com/emr/latest/APIReference/API_ComputeLimits.html), so the cluster has
+  # at most 1 + core_nodes + spot_task_max_nodes = total_nodes (<= 3) nodes, all on-demand.
+  # Scale-down removes core nodes no lower than MinimumCapacityUnits; HDFS replication is 1 on a
+  # cluster provisioned with fewer than four core nodes
+  # (https://docs.aws.amazon.com/emr/latest/ReleaseGuide/emr-hdfs-config.html), and
+  # ScaleDownBehavior TERMINATE_AT_TASK_COMPLETION lets running tasks finish first.
   managed_scaling = var.spot_task_max_nodes > 0 ? {
     ManagedScalingPolicy = {
       ComputeLimits = {
         UnitType                     = "InstanceFleetUnits"
         MinimumCapacityUnits         = var.core_nodes
         MaximumCapacityUnits         = var.core_nodes + var.spot_task_max_nodes
-        MaximumCoreCapacityUnits     = var.core_nodes
-        MaximumOnDemandCapacityUnits = var.core_nodes
+        MaximumCoreCapacityUnits     = var.core_nodes + var.spot_task_max_nodes
+        MaximumOnDemandCapacityUnits = var.core_nodes + var.spot_task_max_nodes
       }
     }
   } : {}

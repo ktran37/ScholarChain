@@ -46,7 +46,8 @@
 #   --reducers <n>             reducers per job (default 2)
 #   --capacity <fixed|managed> EMR capacity mode (default fixed; P15-WO-06). fixed: primary + core,
 #                              no scaling (Experiment A). managed: workflow engine only, the state
-#                              machine's Spot task fleet and managed scaling (Experiment B).
+#                              machine's managed scaling of the on-demand core fleet (no task
+#                              fleet since P15-WO-42; Experiment B).
 #                              --max-instances must equal the mode's node bound (workflow).
 #   --dblp-object <name>       DBLP input object under <inputs>/dblp/ (default
 #                              dblp-2026-11-01-sample.xml); must match
@@ -248,7 +249,7 @@ readonly ALLOWED_ENGINES=("direct" "workflow")
 readonly WORKFLOW_MAX_ATTEMPT=99 # equals the attempt bound of the state machine's Validate state (a test ties them)
 readonly WORKFLOW_MAX_SNAPSHOT_CHARS=64 # equals the snapshot bound of the Validate state (a test ties them)
 readonly WORKFLOW_MAX_ARGS=64           # equals the argument-count bound of the Validate state (a test ties them)
-readonly ALLOWED_CAPACITY=("fixed" "managed") # the Validate state's capacity_modes with Spot task nodes (a test ties them)
+readonly ALLOWED_CAPACITY=("fixed" "managed") # the Validate state's capacity_modes with scale-out nodes (a test ties them)
 # Snapshot rule: the P15-WO-01 intersection (driver export segment, S3Layout, entity resolution);
 # the workflow engine also caps the length at WORKFLOW_MAX_SNAPSHOT_CHARS.
 readonly SNAPSHOT_RE='^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$'
@@ -931,11 +932,12 @@ workflow_main() {
       die "SC_EMR_MAX_NODES and SC_EMR_FIXED_NODES must be 1..3 (terraform output emr_bounds)"
     ((SC_EMR_FIXED_NODES <= SC_EMR_MAX_NODES)) || die "SC_EMR_FIXED_NODES ${SC_EMR_FIXED_NODES} exceeds SC_EMR_MAX_NODES ${SC_EMR_MAX_NODES}"
     # The node bound of the chosen capacity mode (P15-WO-06): fixed = primary + core, managed = the
-    # state machine's whole bound. managed needs a Spot task fleet (max above fixed).
+    # state machine's whole bound. managed needs scale-out nodes (max above fixed; P15-WO-42: core
+    # nodes added by managed scaling, counted by emr_spot_task_max_nodes, a name kept).
     local mode_nodes="$SC_EMR_FIXED_NODES"
     if [[ "$CAPACITY" == "managed" ]]; then
       ((SC_EMR_MAX_NODES > SC_EMR_FIXED_NODES)) ||
-        die "--capacity managed needs Spot task nodes (emr_spot_task_max_nodes > 0): the state machine's bound ${SC_EMR_MAX_NODES} equals its fixed bound"
+        die "--capacity managed needs scale-out nodes (emr_spot_task_max_nodes > 0): the state machine's bound ${SC_EMR_MAX_NODES} equals its fixed bound"
       mode_nodes="$SC_EMR_MAX_NODES"
     fi
     [[ "$mode_nodes" == "$MAX_INSTANCES" ]] ||

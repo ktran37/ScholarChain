@@ -200,36 +200,57 @@ a rollback plan that contains only the eight changes of
 state machine's Validate state against `capacity_modes`) selects one of two cluster shapes, both
 fixed in Terraform; no input value can change a bound. Course values (`emr_core_nodes = 1`,
 `emr_spot_task_max_nodes = 1`, m6g.xlarge, decision C12: at most 3 nodes, primary and core
-on-demand, Spot only for task nodes):
+on-demand; since P15-WO-42 no Spot instance is used at all):
 
 | `capacityMode` | State | Fleets | Scaling | Node bound (`emr_bounds`) | Experiment |
 |---|---|---|---|---|---|
 | `fixed` | `CreateClusterFixed` | primary 1 + core 1, on-demand | none | `fixed_max_nodes` 2 | A (minimum capacity) |
-| `managed` | `CreateClusterManaged` | the same plus a Spot-only task fleet at target 0 | managed scaling, InstanceFleetUnits min 1, max 2, core max 1, on-demand max 1 | `managed_max_nodes` 3 | B (managed scaling) |
+| `managed` | `CreateClusterManaged` | the same two fleets (no task fleet; P15-WO-42) | managed scaling of the core fleet, InstanceFleetUnits min 1, max 2, core max 2, on-demand max 2 | `managed_max_nodes` 3 | B (managed scaling) |
 
+`emr_spot_task_max_nodes` keeps its name (the course tfvars, the Spark course-config test and the
+recorded `terraform-outputs-used.json` files use it, and `emr_bounds` keeps its keys); since
+P15-WO-42 it is the number of on-demand core nodes managed scaling may add, not a Spot task bound.
 With `emr_spot_task_max_nodes = 0` only `fixed` is accepted (`managed_max_nodes` 0). The cluster
 carries the tag `CapacityMode`, and the execution output names it. `run-bounded-pipeline.sh
 --capacity` requires `--max-instances` equal to the mode's bound and the record line `capacity:`.
 Changing `emr_spot_task_max_nodes` from 0 to 1 adds no idle cost (no cluster exists between runs).
 
-**Spot timeouts (can B lose its cluster?).** `SpotSpecification.TimeoutAction = TERMINATE_CLUSTER`
-applies "only during initial provisioning, when the cluster is first created"
-(https://docs.aws.amazon.com/emr/latest/APIReference/API_SpotProvisioningSpecification.html). The
-task fleet starts at target 0, so nothing is provisioned then and the action cannot fire; a managed
-scaling resize is not initial provisioning. Resizes are bounded by
-`ResizeSpecifications.SpotResizeSpecification.TimeoutDurationMinutes = 10`: "If Spot Instances are
-not provisioned within this time, the resize workflow will stop provisioning of Spot instances",
-for resizes by managed scaling, by a user, or after a Spot reclamation
-(https://docs.aws.amazon.com/emr/latest/APIReference/API_SpotResizingSpecification.html). So B
-cannot lose its cluster to the Spot timeout; with no Spot capacity it runs on its core node, which
-Experiment B must then report (requested but not provisioned). Open risk (unverified live):
-API_InstanceFleetConfig says at least one of `TargetSpotCapacity` and `TargetOnDemandCapacity`
-"should be greater than 0" (https://docs.aws.amazon.com/emr/latest/APIReference/API_InstanceFleetConfig.html).
-If RunJobFlow refuses a target-0 task fleet, `CreateClusterManaged` fails before any cluster exists
-(no cost) and the execution fails; Experiment A is not affected. The alternatives are human
-decisions: a task target of 1 at creation (brings the initial-provisioning timeout back, so
-TERMINATE_CLUSTER could end B before it starts) or `SWITCH_TO_ON_DEMAND` (an on-demand task node,
-against decision C12).
+**Managed path at RunJobFlow (P15-WO-42).** B1 at attempt 6, the first use of `capacityMode
+managed`, failed in `CreateClusterManaged` before any cluster existed (no EMR cost):
+`EMR.AmazonElasticMapReduceException: The instance fleet (SpotTask) should have a value of one or
+greater for either targetOnDemandCapacity or targetSpotCapacity` (ValidationException, status 400;
+raw: `target/experiments/p15-b1-hadoop-50k/raw-run-02/emr/hadoop/execution-history.json`). This was
+the open risk recorded here before: API_InstanceFleetConfig says "At least one of
+`TargetSpotCapacity` and `TargetOnDemandCapacity` should be greater than 0"
+(https://docs.aws.amazon.com/emr/latest/APIReference/API_InstanceFleetConfig.html), and the Spot
+task fleet had `TargetSpotCapacity = 0`. Fix: the managed shape creates the same primary 1 + core 1
+fleets as `fixed` (no task fleet), and managed scaling grows the on-demand core fleet from 1 to 2
+units: `MinimumCapacityUnits` 1, `MaximumCapacityUnits` 2, `MaximumCoreCapacityUnits` 2,
+`MaximumOnDemandCapacityUnits` 2. That is EMR's "Scenario 1: Scale Core Nodes Only" ("The
+On-Demand limit is equal to the maximum boundary. The maximum core node is equal to the maximum
+boundary"; https://docs.aws.amazon.com/emr/latest/ManagementGuide/managed-scaling-allocation-strategy.html).
+The limits apply to core and task nodes only
+(https://docs.aws.amazon.com/emr/latest/APIReference/API_ComputeLimits.html), so the cluster has at
+most primary 1 + core 2 = 3 on-demand nodes. Rejected alternative: a Spot task fleet at
+`TargetSpotCapacity = 1` is valid at RunJobFlow, but the cluster then starts at its 3-node maximum
+(core 1 + task 1 = 2 units), so a scale-out could only follow a scale-in, B would not start from
+A's shape, and it brings back the initial-provisioning Spot timeout (`TERMINATE_CLUSTER` could end
+B before it starts). For instance fleets, a task fleet cannot be
+relied on to appear later (only `AddInstanceFleet` adds one; the Spot-task-group creation in
+Scenario 4 is stated for instance groups only), so omitting it means no task nodes at all.
+Scale-in: managed scaling removes core nodes no lower than the minimum (same page); HDFS replication
+is 1 on a cluster provisioned with fewer than four core nodes
+(https://docs.aws.amazon.com/emr/latest/ReleaseGuide/emr-hdfs-config.html), and the second core
+node is decommissioned (YARN and HDFS) before it is removed. Every Spot field (the task fleet's
+`SpotSpecification` and `SpotResizeSpecification`) is gone, so the Spot timeouts no longer apply.
+Experiment A's `fixed` shape is unchanged (an offline test pins its fleets). Offline tests (fail
+before, pass after): no fleet in either create state has a zero target; the managed fleets equal the
+fixed ones; the managed and fixed arguments differ only by `ManagedScalingPolicy`; the compute limits
+are exactly 1/2/2/2 and 1 + maximum = `managed_max_nodes`; the definition has no zero target and the
+managed state no Spot field. Step Functions' createCluster schema already accepted a
+`ManagedScalingPolicy` with the same five keys (the deployed state machine that B1 ran has it), but
+EMR has never received it. Unverified until a live run: that RunJobFlow accepts these limits, and
+that managed scaling actually adds the second core node during B's steps (it scales on YARN demand).
 
 **No `AllocationStrategy` (P15-WO-19).** The full deploy at `a41ad5c` failed on
 `module.workflow.aws_sfn_state_machine.pipeline` with `SCHEMA_VALIDATION_FAILED: The field
@@ -237,14 +258,13 @@ against decision C12).
 (`LaunchSpecifications.SpotSpecification` and `ResizeSpecifications.SpotResizeSpecification`); it
 had never been sent to Step Functions before, because the Phase 14 state machine was rendered with
 `emr_spot_task_max_nodes = 0` (no task fleet). Both occurrences are removed, and the offline test
-asserts that the definition contains no `AllocationStrategy`. Effect: none on the bounds or on the
-Spot behaviour. At launch the task target is 0, so no Spot instance is allocated; for resizes, "If
-you run Amazon EMR releases 6.9.0 or higher, the default is `price-capacity-optimized`"
-(https://docs.aws.amazon.com/emr/latest/APIReference/API_SpotResizingSpecification.html), which is
-the value set before, and the course root allows emr-7.x only. Step Functions reports only the first
-schema error, and the rest of the task fleet and `ManagedScalingPolicy` have not been sent to it yet,
-so `aws stepfunctions validate-state-machine-definition` on the planned definition (read-only, it
-creates nothing and returns up to 100 diagnostics) is the check to run before apply.
+asserts that the definition contains no `AllocationStrategy`. Since P15-WO-42 the task fleet itself
+is gone, so no Spot field remains. Step Functions reports only the first schema error; the deploy
+after P15-WO-19 accepted the definition, but RunJobFlow then refused the task fleet (P15-WO-42,
+above), so EMR has still never received the `ManagedScalingPolicy`. `aws stepfunctions
+validate-state-machine-definition` on the planned definition (read-only, it creates nothing and
+returns up to 100 diagnostics) is the check to run before apply; it checks the Step Functions
+schema, not EMR's RunJobFlow rules.
 
 **Local embedding model for roles without the Voyage key (P15-WO-21, P15-WO-21a).** A2
 (`p15-a2-er-10k`) failed on the entity-resolution task (exit 4, DEPENDENCY, "model clients not
@@ -262,10 +282,14 @@ Expected plan effect: the ER task definition is replaced (a new revision) and th
 machine that names it is updated in place.
 
 **Capacity evidence for B.** Managed scaling decisions are visible in the CloudWatch EMR metrics
-`TotalUnitsRequested`, `TotalNodesRequested`, `TaskNodesRequested`, `TotalUnitsRunning` and
-`TotalNodesRunning` (https://docs.aws.amazon.com/emr/latest/ManagementGuide/UsingEMR_ViewingMetrics.html),
-read by the experiment collector with the read-only role. Whether managed scaling adds the task node
-during a step of this length is not known in advance; a run without scale-out is a result to report.
+`TotalUnitsRequested`, `TotalNodesRequested`, `TotalUnitsRunning`, `TotalNodesRunning` and, since
+P15-WO-42 scales the core fleet, `CoreNodesRunning` and `CoreNodesPending`
+(https://docs.aws.amazon.com/emr/latest/ManagementGuide/UsingEMR_ViewingMetrics.html), read by the
+experiment collector with the read-only role; `list-instances` shows the second core node's launch
+and release times. B can show: core 1 -> 2 (scale-out, on-demand) under YARN demand, and 2 -> 1
+(scale-in) after it, never more than 3 nodes. Task-node metrics stay at 0. Whether managed scaling
+adds the core node during a step of this length is not known in advance; a run without scale-out is
+a result to report.
 
 **Step timeouts.** Experiment A ran with Hadoop 900 s and Spark 840 s (execution worst case 3600 s,
 the former 60-minute cap of `run-bounded-pipeline.sh`). P15-WO-39 (Experiment B at about 50k works)
@@ -280,8 +304,9 @@ unchanged. A caller's `--max-minutes` must cover 8940 s, so it is at least 149, 
 record for Experiment A (max-minutes 60) no longer authorizes any run: every run after this change
 needs a record with max-minutes >= 149. Per-stage cluster lifetime bound (provisioning + the step's
 Task timeout + termination): Hadoop only 840 + 3060 + 600 = 4500 s; Spark only 840 + 4440 + 600 =
-5880 s. Worst-case EMR cost at 3 x m6g.xlarge ($0.154 EC2 + $0.039 EMR per node-hour, Spot priced
-at its on-demand upper bound; 79 GiB gp3 per node at $0.08 per GB-month; prices verified 2026-11-20 in
+5880 s. Worst-case EMR cost at 3 x m6g.xlarge ($0.154 EC2 + $0.039 EMR per node-hour; every node
+on-demand since P15-WO-42, which is the price this bound already used for the former Spot node; 79
+GiB gp3 per node at $0.08 per GB-month; prices verified 2026-11-20 in
 `docs/agent-runs/phase-15/verification/public-pricing-2026-11-20.md`): $0.6050 per cluster-hour, so
 about $0.76 for a Hadoop-only stage, $0.99 for a Spark-only stage, and $1.60 for the backstop
 (execution timeout 8940 s plus the 600 s IdleTimeout).
@@ -458,9 +483,9 @@ computed from the rates in the same row.
 |---|---|---|---|
 | EMR m6g.xlarge, EC2 on-demand (per node) | about $0.154/hour | UNVERIFIED | https://aws.amazon.com/ec2/pricing/on-demand/ |
 | EMR uplift, m6g.xlarge (per node) | about $0.0385/hour | UNVERIFIED | https://aws.amazon.com/emr/pricing/ |
-| Spot m6g.xlarge (task node, B only) | market price, below on-demand | UNVERIFIED | https://aws.amazon.com/ec2/spot/pricing/ |
+| Spot m6g.xlarge | not used since P15-WO-42 (B scales the on-demand core fleet; no task fleet) | n/a | n/a |
 | EMR fixed mode (A): 2 nodes | about $0.385/hour plus EBS | UNVERIFIED (derived from the two rows above) | as above |
-| EMR managed mode (B): up to 3 nodes | about $0.385/hour plus the Spot node's EC2 and EMR uplift while it runs, plus EBS | UNVERIFIED (derived) | as above |
+| EMR managed mode (B): up to 3 nodes, all on-demand (P15-WO-42) | about $0.385/hour at 2 nodes, at most about $0.578/hour while the second core node runs, plus EBS | UNVERIFIED (derived) | as above |
 | Loader batch task (0.5 vCPU, 2 GB, ARM) | $0.0233/hour ($0.03238/vCPU-hour, $0.00356/GB-hour) plus its public IPv4 $0.005/hour | record ("consistent"; IPv4: AWS page) | https://aws.amazon.com/fargate/pricing/ ; https://aws.amazon.com/vpc/pricing/ |
 | Entity-resolution batch task (1 vCPU, 8 GB, ARM; P15-WO-09, human decision 2026-11-20 "bigger ER task") | $0.0609/hour (1 x $0.03238/vCPU-hour + 8 x $0.00356/GB-hour) plus its public IPv4 $0.005/hour, so $0.0659/hour; on demand only, $0 idle | rates re-verified 2026-11-20 (`docs/agent-runs/phase-15/verification/public-pricing-2026-11-20.md`); the sum is derived | https://aws.amazon.com/fargate/pricing/ ; https://aws.amazon.com/vpc/pricing/ |
 | Embedding-worker task (0.25 vCPU, 1 GB, ARM) | $0.0167/hour including its public IPv4 | record (derived, as the API task in "Cost effect of P12-WO-02b") | as above |

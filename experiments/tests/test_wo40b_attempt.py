@@ -91,9 +91,9 @@ class HadoopAttemptUsesTest(unittest.TestCase):
         self.assertEqual(stage_run.hadoop_attempt_uses(self.root, 8), [])
 
     def test_the_own_output_dir_is_excluded(self):
-        p = stage_result(self.root, "p15-b1-hadoop-50k", 6, run="raw-run-02")
-        self.assertEqual(len(stage_run.hadoop_attempt_uses(self.root, 6)), 1)
-        self.assertEqual(stage_run.hadoop_attempt_uses(self.root, 6, exclude_dir=os.path.dirname(p)), [])
+        p = stage_result(self.root, "p15-b1-hadoop-50k", B_ATTEMPT, run="raw-run-03")
+        self.assertEqual(len(stage_run.hadoop_attempt_uses(self.root, B_ATTEMPT)), 1)
+        self.assertEqual(stage_run.hadoop_attempt_uses(self.root, B_ATTEMPT, exclude_dir=os.path.dirname(p)), [])
 
     def test_the_output_root_form_is_the_scripts(self):
         self.assertEqual(stage_run.HADOOP_OUTPUT_ROOT_FORM % 6, "bounded-run/course/out/attempt-6/")
@@ -139,27 +139,27 @@ class AttemptPreflightStageTest(StageBase):
         self.assertIn("p15-a1-hadoop-10k/raw-run-01/stage-result.json", helpers.load_json(
             os.path.join(d, "stage-result.json"))["failure"])
 
-    def test_b1_at_attempt_6_after_a1_runs(self):
+    def test_b1_at_bs_attempt_after_a1_runs(self):
         deploy_p15_wo_39(self.sb)
         r, _ = self.stage(0)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         r, d = self.b1()
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         ex = [s for s in self.scripts() if s["script"] == "run-bounded-pipeline.sh" and "--execute" in s["argv"]]
-        self.assertEqual([flag(s["argv"], "--attempt") for s in ex], ["1", "6"])
-        self.assertEqual(helpers.load_json(os.path.join(d, "stage-result.json"))["attempt"], 6)
-        self.assertTrue(d.endswith(os.path.join("p15-b1-hadoop-50k", "raw-run-02")))
+        self.assertEqual([flag(s["argv"], "--attempt") for s in ex], ["1", str(B_ATTEMPT)])
+        self.assertEqual(helpers.load_json(os.path.join(d, "stage-result.json"))["attempt"], B_ATTEMPT)
+        self.assertTrue(d.endswith(os.path.join("p15-b1-hadoop-50k", "raw-run-03")))
 
-    def test_b1_is_refused_when_another_stage_or_a_claim_used_attempt_6(self):
+    def test_b1_is_refused_when_another_stage_or_a_claim_used_bs_attempt(self):
         deploy_p15_wo_39(self.sb)
-        stage_result(self.sb.root, "p15-x-hadoop", 6)
+        stage_result(self.sb.root, "p15-x-hadoop", B_ATTEMPT)
         r, d = self.b1()
-        self.assert_refused_before_anything(r, d, 6)
+        self.assert_refused_before_anything(r, d, B_ATTEMPT)
         shutil.rmtree(os.path.join(self.sb.root, "target"))
-        claim(self.sb.root, "snapshot-2026-11-20", 6)
+        claim(self.sb.root, "snapshot-2026-11-20", B_ATTEMPT)
         r, d = self.b1()
-        self.assert_refused_before_anything(r, d, 6)
-        self.assertIn("claims/course/snapshot-2026-11-20/attempt-6.json",
+        self.assert_refused_before_anything(r, d, B_ATTEMPT)
+        self.assertIn("claims/course/snapshot-2026-11-20/attempt-%d.json" % B_ATTEMPT,
                       helpers.load_json(os.path.join(d, "stage-result.json"))["failure"])
 
     def test_a_later_stage_of_the_same_attempt_is_not_refused(self):
@@ -179,20 +179,20 @@ class AttemptPreflightStageTest(StageBase):
     def test_next_record_refuses_a_used_attempt_before_printing_a_record(self):
         r = self.next_record(B[0])
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn("# attempt 6: no local hadoop stage result or attempt claim uses bounded-run/course/out/attempt-6/",
-                      r.stdout)
+        self.assertIn("# attempt %d: no local hadoop stage result or attempt claim uses bounded-run/course/out/attempt-%d/"
+                      % (B_ATTEMPT, B_ATTEMPT), r.stdout)
         self.assertIn("\nhadoop-max-candidates-per-member: 5\n", r.stdout)
-        claim(self.sb.root, "snapshot-2026-11-20", 6)
+        claim(self.sb.root, "snapshot-2026-11-20", B_ATTEMPT)
         r = self.next_record(B[0])
         self.assertNotEqual(r.returncode, 0)
         self.assertEqual(r.stdout, "")
-        self.assertIn("bounded-run/course/out/attempt-6/", r.stderr)
+        self.assertIn("bounded-run/course/out/attempt-%d/" % B_ATTEMPT, r.stderr)
         self.assertIn("use a new --attempt", r.stderr)
 
 
 class BAttemptManifestsTest(unittest.TestCase):
-    def test_b1_to_b4_are_attempt_6_and_chained_through_b1_raw_run_02(self):
-        self.assertEqual(B_ATTEMPT, 6)
+    def test_b1_to_b4_share_bs_attempt_and_are_chained_through_b1s_output_dir(self):
+        self.assertEqual(B_ATTEMPT, 7)  # P15-WO-40c (was 6, P15-WO-40b)
         prev = None
         for mid in B:
             m = load(mid)
@@ -201,7 +201,7 @@ class BAttemptManifestsTest(unittest.TestCase):
             self.assertEqual((m["outputDir"], m["metricLocations"][0]), (B_OUT[mid], B_OUT[mid]), mid)
             self.assertEqual(flag(m["command"], "--previous"), prev, mid)
             prev = m["outputDir"]
-        self.assertEqual(flag(load(B[1])["command"], "--previous"), "target/experiments/p15-b1-hadoop-50k/raw-run-02")
+        self.assertEqual(flag(load(B[1])["command"], "--previous"), "target/experiments/p15-b1-hadoop-50k/raw-run-03")
 
     def test_no_a_hadoop_manifest_uses_bs_attempt(self):
         a_attempts = set()

@@ -62,8 +62,9 @@ class ManifestTest(unittest.TestCase):
         for i in IDS:
             m = load(i)
             self.assertEqual(m["id"], i)
-            # P15-WO-40b: B1's raw-run-01 keeps its refused attempt-1 run, so B1 runs in raw-run-02
-            run = "raw-run-02" if i == "p15-b1-hadoop-50k" else "raw-run-01"
+            # P15-WO-40b/40c: B1's raw-run-01 keeps its refused attempt-1 run and raw-run-02 its failed attempt-6
+            # run, so B1 runs in raw-run-03
+            run = "raw-run-03" if i == "p15-b1-hadoop-50k" else "raw-run-01"
             self.assertEqual(m["outputDir"], "target/experiments/%s/%s" % (i, run))
             self.assertIn(m["outputDir"], m["metricLocations"])
             exe = os.path.join(REPO, m["command"][0])

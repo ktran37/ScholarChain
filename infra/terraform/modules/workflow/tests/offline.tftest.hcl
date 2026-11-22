@@ -1,7 +1,8 @@
 # Offline plan of the EMR workflow module with a mock AWS provider (no credentials, no AWS call),
 # run by scripts/test/test-terraform-offline.sh. P15-WO-06: capacity modes (fixed for Experiment A,
-# managed for Experiment B, from one state machine), the snapshot rule of the Validate state, the
-# Spot resize bound, and the Hadoop client heap in the step argv.
+# managed for Experiment B, from one state machine), the snapshot rule of the Validate state, and
+# the Hadoop client heap in the step argv. P15-WO-42: the managed shape scales the on-demand CORE
+# fleet (no task fleet; no fleet with a zero target, which RunJobFlow refused at B1 attempt 6).
 
 mock_provider "aws" {
   override_during = plan
@@ -35,7 +36,7 @@ variables {
   hadoop_client_heap_mb       = 3072
 }
 
-run "capacity_modes_with_one_spot_task_node" {
+run "capacity_modes_with_one_scale_out_node" {
   command = plan
 
   assert {
@@ -57,7 +58,7 @@ run "capacity_modes_with_one_spot_task_node" {
   }
   assert {
     condition     = strcontains(local.validate, "$in.capacityMode in [\"fixed\",\"managed\"]")
-    error_message = "Validate must accept exactly capacityMode fixed or managed when Spot task nodes are allowed."
+    error_message = "Validate must accept exactly capacityMode fixed or managed when managed scale-out nodes are allowed (spot_task_max_nodes > 0)."
   }
   # fixed: primary + core, no task fleet, no managed scaling (2 nodes).
   assert {
@@ -68,26 +69,47 @@ run "capacity_modes_with_one_spot_task_node" {
     )
     error_message = "capacityMode fixed must create primary + core only, without a managed scaling policy."
   }
-  # managed: plus a Spot-only task fleet at target 0 with a resize bound, and the scaling policy.
+  # The fixed shape (Experiment A's path) is byte-for-byte the one before P15-WO-42.
+  assert {
+    condition = jsonencode(local.definition.States.CreateClusterFixed.Arguments.Instances.InstanceFleets) == jsonencode([
+      { Name = "Primary", InstanceFleetType = "MASTER", TargetOnDemandCapacity = 1, InstanceTypeConfigs = [{ InstanceType = "m6g.xlarge" }] },
+      { Name = "Core", InstanceFleetType = "CORE", TargetOnDemandCapacity = 1, InstanceTypeConfigs = [{ InstanceType = "m6g.xlarge", WeightedCapacity = 1 }] },
+    ])
+    error_message = "capacityMode fixed must stay primary 1 + core 1, on-demand, m6g.xlarge (Experiment A's shape, unchanged by P15-WO-42)."
+  }
+  # P15-WO-42: managed creates the same two fleets as fixed (no task fleet) plus the scaling policy;
+  # managed scaling grows the on-demand CORE fleet (Scenario 1 of the EMR node allocation scenarios).
   assert {
     condition = (
-      [for f in local.definition.States.CreateClusterManaged.Arguments.Instances.InstanceFleets : f.InstanceFleetType] == ["MASTER", "CORE", "TASK"] &&
-      local.definition.States.CreateClusterManaged.Arguments.Instances.InstanceFleets[2].TargetSpotCapacity == 0 &&
-      !contains(keys(local.definition.States.CreateClusterManaged.Arguments.Instances.InstanceFleets[2]), "TargetOnDemandCapacity") &&
-      local.definition.States.CreateClusterManaged.Arguments.Instances.InstanceFleets[2].ResizeSpecifications.SpotResizeSpecification.TimeoutDurationMinutes == 10
+      [for f in local.definition.States.CreateClusterManaged.Arguments.Instances.InstanceFleets : f.InstanceFleetType] == ["MASTER", "CORE"] &&
+      jsonencode(local.definition.States.CreateClusterManaged.Arguments.Instances.InstanceFleets) == jsonencode(local.definition.States.CreateClusterFixed.Arguments.Instances.InstanceFleets) &&
+      jsonencode({ for k, v in local.definition.States.CreateClusterManaged.Arguments : k => v if k != "ManagedScalingPolicy" }) == jsonencode(local.definition.States.CreateClusterFixed.Arguments)
     )
-    error_message = "capacityMode managed must add a Spot-only task fleet at target 0 with a 10-minute Spot resize bound."
+    error_message = "capacityMode managed must create exactly the fixed fleets (primary + core, no task fleet) and differ from fixed only by ManagedScalingPolicy."
+  }
+  # P15-WO-42 regression (B1 attempt 6, CreateClusterManaged): RunJobFlow refused "The instance fleet
+  # (SpotTask) should have a value of one or greater for either targetOnDemandCapacity or
+  # targetSpotCapacity" (ValidationException). No fleet in either shape may have a zero target.
+  assert {
+    condition = alltrue(flatten([for s in ["CreateClusterFixed", "CreateClusterManaged"] : [
+      for f in local.definition.States[s].Arguments.Instances.InstanceFleets : try(f.TargetOnDemandCapacity, 0) + try(f.TargetSpotCapacity, 0) >= 1
+    ]]))
+    error_message = "Every instance fleet in CreateClusterFixed and CreateClusterManaged must have TargetOnDemandCapacity or TargetSpotCapacity of at least 1 (RunJobFlow ValidationException at B1 attempt 6)."
+  }
+  assert {
+    condition = (
+      !strcontains(jsonencode(local.definition), "\"TargetSpotCapacity\":0") &&
+      !strcontains(jsonencode(local.definition), "\"TargetOnDemandCapacity\":0") &&
+      !strcontains(jsonencode(local.definition.States.CreateClusterManaged), "Spot")
+    )
+    error_message = "The definition must contain no zero fleet target, and the managed shape no Spot field (on-demand core scaling only)."
   }
   # P15-WO-19: Step Functions' createCluster schema rejected the definition with
   # 'The field "AllocationStrategy" is not supported by Step Functions' (full deploy at a41ad5c).
-  # The launch timeout stays; no AllocationStrategy may appear anywhere in the definition.
+  # No AllocationStrategy may appear anywhere in the definition.
   assert {
-    condition = (
-      !strcontains(jsonencode(local.definition), "AllocationStrategy") &&
-      local.definition.States.CreateClusterManaged.Arguments.Instances.InstanceFleets[2].LaunchSpecifications.SpotSpecification == { TimeoutDurationMinutes = 10, TimeoutAction = "TERMINATE_CLUSTER" } &&
-      local.definition.States.CreateClusterManaged.Arguments.Instances.InstanceFleets[2].ResizeSpecifications.SpotResizeSpecification == { TimeoutDurationMinutes = 10 }
-    )
-    error_message = "The state machine definition must not contain AllocationStrategy (unsupported by the Step Functions createCluster integration); the Spot launch and resize timeouts stay at 10 minutes."
+    condition     = !strcontains(jsonencode(local.definition), "AllocationStrategy")
+    error_message = "The state machine definition must not contain AllocationStrategy (unsupported by the Step Functions createCluster integration)."
   }
   # P15-WO-06a (review finding 6): decision C12, primary and core on-demand only, in both shapes.
   assert {
@@ -98,14 +120,20 @@ run "capacity_modes_with_one_spot_task_node" {
     ]]))
     error_message = "Primary and core fleets must be on-demand only (no TargetSpotCapacity) in both capacity shapes (decision C12)."
   }
+  # P15-WO-42: core 1 -> 2 on-demand units; the core and on-demand limits equal the maximum, so only
+  # core nodes scale and only on-demand (EMR Scenario 1); primary 1 + core at most 2 = 3 nodes.
   assert {
     condition = (
-      local.definition.States.CreateClusterManaged.Arguments.ManagedScalingPolicy.ComputeLimits.MinimumCapacityUnits == 1 &&
-      local.definition.States.CreateClusterManaged.Arguments.ManagedScalingPolicy.ComputeLimits.MaximumCapacityUnits == 2 &&
-      local.definition.States.CreateClusterManaged.Arguments.ManagedScalingPolicy.ComputeLimits.MaximumCoreCapacityUnits == 1 &&
-      local.definition.States.CreateClusterManaged.Arguments.ManagedScalingPolicy.ComputeLimits.MaximumOnDemandCapacityUnits == 1
+      local.definition.States.CreateClusterManaged.Arguments.ManagedScalingPolicy.ComputeLimits == {
+        UnitType                     = "InstanceFleetUnits"
+        MinimumCapacityUnits         = 1
+        MaximumCapacityUnits         = 2
+        MaximumCoreCapacityUnits     = 2
+        MaximumOnDemandCapacityUnits = 2
+      } &&
+      1 + local.definition.States.CreateClusterManaged.Arguments.ManagedScalingPolicy.ComputeLimits.MaximumCapacityUnits == output.emr_bounds.managed_max_nodes
     )
-    error_message = "Managed scaling may add at most the one Spot task node (core and on-demand capped at 1)."
+    error_message = "Managed scaling must grow the on-demand core fleet from 1 to 2 units (min 1, max 2, core max 2, on-demand max 2), primary + max = managed_max_nodes 3."
   }
   assert {
     condition = (
@@ -126,7 +154,8 @@ run "capacity_modes_with_one_spot_task_node" {
   }
 }
 
-run "fixed_only_without_spot_task_nodes" {
+# spot_task_max_nodes (name kept; P15-WO-42: the core nodes managed scaling may add) = 0: fixed only.
+run "fixed_only_without_scale_out_nodes" {
   command = plan
   variables {
     spot_task_max_nodes = 0
@@ -134,7 +163,7 @@ run "fixed_only_without_spot_task_nodes" {
 
   assert {
     condition     = strcontains(local.validate, "$in.capacityMode in [\"fixed\"]")
-    error_message = "Without Spot task nodes Validate must accept capacityMode fixed only."
+    error_message = "Without scale-out nodes Validate must accept capacityMode fixed only."
   }
   assert {
     condition = (
@@ -142,7 +171,7 @@ run "fixed_only_without_spot_task_nodes" {
       !contains(keys(local.definition.States.CreateClusterManaged.Arguments), "ManagedScalingPolicy") &&
       output.emr_bounds.managed_max_nodes == 0 && output.emr_bounds.max_nodes == 2
     )
-    error_message = "Without Spot task nodes no state may create a task fleet or a scaling policy."
+    error_message = "Without scale-out nodes no state may create a task fleet or a scaling policy."
   }
 }
 

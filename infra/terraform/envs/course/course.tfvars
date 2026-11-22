@@ -67,8 +67,10 @@ neptune_parameter_group_family = "neptune1.4"
 
 vector_dimension = 256
 
-# P15-WO-06: 1 Spot task node offers capacityMode "managed" (Experiment B, at most 1 + 1 + 1 = 3
-# nodes, decision C12); capacityMode "fixed" (Experiment A) runs primary + core only (2 nodes).
+# P15-WO-06: emr_spot_task_max_nodes = 1 offers capacityMode "managed" (Experiment B, at most
+# 1 + 1 + 1 = 3 nodes, decision C12); capacityMode "fixed" (Experiment A) runs primary + core only
+# (2 nodes). P15-WO-42: the name is kept, but managed scaling now adds that 1 node to the on-demand
+# core fleet (core 1 -> 2); there is no Spot task fleet (RunJobFlow refused one at target 0).
 # P15-WO-39 (Experiment B at about 50,000 works): Hadoop step 900 -> 2880 s (B's jobs about 5.6 x A1's
 # 286 s, P15-WO-29, about 1,600 s, plus the client-side export; 2880 s is 1.8x the jobs estimate;
 # P15-WO-38 measured 4.2x A's driver time locally at K = 5, so 2880 s has more margin still) and

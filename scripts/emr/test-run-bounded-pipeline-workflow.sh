@@ -33,7 +33,7 @@ cd "$REPO"
 TF_WORKFLOW="${REAL_ROOT}/infra/terraform/modules/workflow/main.tf"
 SCRIPT="scripts/run-bounded-pipeline.sh"
 SM="arn:aws:states:us-east-1:111122223333:stateMachine:scholarchain-course-bounded-pipeline"
-# P15-WO-06: SC_EMR_MAX_NODES is the managed bound (3 with one Spot task node), SC_EMR_FIXED_NODES
+# P15-WO-06: SC_EMR_MAX_NODES is the managed bound (3 with one scale-out core node, P15-WO-42), SC_EMR_FIXED_NODES
 # the fixed bound (2); SC_CURATED_BUCKET names the export bucket; the client heap is recorded.
 WF_ENV=(SC_PIPELINE_STATE_MACHINE_ARN="$SM" SC_ARTIFACT_BUCKET=example-artifact-bucket SC_EMR_INSTANCE_TYPE=m6g.xlarge
   SC_EMR_MAX_NODES=3 SC_EMR_FIXED_NODES=2 SC_EMR_HADOOP_CLIENT_HEAP_MB=3072 SC_CURATED_BUCKET=example-curated-bucket
@@ -244,7 +244,7 @@ run_refused "managed with the fixed node bound" "differs from the state machine'
   env "${WF_ENV[@]}" bash "$SCRIPT" "${WF[@]}" --capacity managed --max-instances 2
 run_refused "fixed with the managed node bound" "differs from the state machine's node bound 2 for --capacity fixed" \
   env "${WF_ENV[@]}" bash "$SCRIPT" "${WF[@]}" --max-instances 3
-run_refused "managed without Spot task nodes" "--capacity managed needs Spot task nodes" \
+run_refused "managed without scale-out nodes" "--capacity managed needs scale-out nodes" \
   env "${WF_ENV[@]}" SC_EMR_MAX_NODES=2 bash "$SCRIPT" "${WF[@]}" --capacity managed --max-instances 2
 run_refused "unset SC_CURATED_BUCKET on execute" "SC_CURATED_BUCKET" env "${WF_ENV[@]}" SC_CURATED_BUCKET= bash "$SCRIPT" "${WF[@]}" --execute --approval-record "$REC"
 fake_success
@@ -785,7 +785,7 @@ tf_snap_rest="$(sed -n 's/.*\$contains(\$in\.snapshot, \/^\[A-Za-z0-9\]\[A-Za-z0
 ((tf_snap_rest <= 127)) || fail "Validate snapshot rule is looser than the P15-WO-01 intersection"
 tf_snap=$((tf_snap_rest + 1))
 grep -qF "readonly SNAPSHOT_RE='^[A-Za-z0-9][A-Za-z0-9._-]{0,127}\$'" "$SCRIPT" || fail "the script's snapshot rule is not the P15-WO-01 intersection"
-# The capacity modes the Validate state accepts (capacity_modes with Spot task nodes) equal the script's.
+# The capacity modes the Validate state accepts (capacity_modes with scale-out nodes) equal the script's.
 tf_modes="$(sed -n 's/^  capacity_modes *= var.spot_task_max_nodes > 0 ? \(\[[^]]*\]\) : \["fixed"\]$/\1/p' "$TF_WORKFLOW" | jq -c .)"
 sc_modes="$(sed -n 's/^readonly ALLOWED_CAPACITY=(\([^)]*\)).*/\1/p' "$SCRIPT" | tr ' ' '\n' | jq -sc .)"
 [[ -n "$tf_modes" && "$tf_modes" == "$sc_modes" ]] || fail "capacity modes: Terraform '${tf_modes}' vs script '${sc_modes}'"
