@@ -13,7 +13,9 @@ Prints:
     (max-cost-usd must be at least it);
   * for the stage's own record (the manifest's --record): for er and loader the batch-task lines
     (task-definition and command-sha256 from the dry run, max-minutes); for hadoop and spark the
-    bounded-pipeline-run lines. For the loader, --vector-cap is the effective run total
+    bounded-pipeline-run lines, and for a hadoop stage with --hadoop-max-candidates-per-member K > 0
+    the line "hadoop-max-candidates-per-member: K" that stage_run.py requires (P15-WO-40). For the
+    loader, --vector-cap is the effective run total
     of experiments/lib/sc_vectors.py (min(manifest cap, 10,000 - vectors already counted), or the cap
     pinned by an earlier pass of the same Spark run), the value stage_run.py will compute and check
     against this record; --max-vectors is the manifest's per-pass budget.
@@ -63,6 +65,13 @@ def main():
               "max-minutes: %s\ninstance-type: <terraform output emr_bounds.instance_type>\n"
               "estimated-cost-usd: <human>\nmax-cost-usd: <human>" % (flag(cmd, "--capacity"), flag(cmd, "--max-instances"),
                                                                       flag(cmd, "--pipeline-max-minutes") or 60))
+        k = flag(cmd, stage_run.CANDIDATE_CAP_FLAG)
+        if stage == "hadoop" and k and int(k) > 0:
+            # P15-WO-40: the human's approval of the candidate cap (a policy deviation); stage_run.py
+            # refuses the hadoop stage unless the record quotes exactly this line
+            print("%s: %s" % (stage_run.CANDIDATE_CAP_RECORD_KEY, k))
+            print("# %s %s is passed to scripts/run-bounded-pipeline.sh (a stated policy deviation; see the "
+                  "manifest's candidateCapDeviation)" % (stage_run.CANDIDATE_CAP_FLAG, k))
         return 0
     prev_root = os.path.join(stage_run.previous_root(), flag(cmd, "--previous"))
     stage_run.verify_sums(prev_root)

@@ -69,14 +69,20 @@ vector_dimension = 256
 
 # P15-WO-06: 1 Spot task node offers capacityMode "managed" (Experiment B, at most 1 + 1 + 1 = 3
 # nodes, decision C12); capacityMode "fixed" (Experiment A) runs primary + core only (2 nodes).
+# P15-WO-39 (Experiment B at about 50,000 works): Hadoop step 900 -> 2880 s (B's jobs about 5.6 x A1's
+# 286 s, P15-WO-29, about 1,600 s, plus the client-side export; 2880 s is 1.8x the jobs estimate;
+# P15-WO-38 measured 4.2x A's driver time locally at K = 5, so 2880 s has more margin still) and
+# Spark step 840 -> 4200 s (P15-WO-28's 3,600-4,200 s estimate for B3). Execution worst case
+# 3600 -> 8940 s (840 + 2880 + 60 + 4200 + 120 + 240 + 600), under the 9000 s cap
+# (run-bounded-pipeline.sh HARD_MAX_MINUTES 150). Provisioning 840 s and IdleTimeout 600 s unchanged.
 emr_release                     = "emr-7.12.0"
 emr_instance_type               = "m6g.xlarge"
 emr_core_nodes                  = 1
 emr_spot_task_max_nodes         = 1
 emr_idle_timeout_seconds        = 600
 emr_provision_timeout_seconds   = 840
-emr_hadoop_step_timeout_seconds = 900
-emr_spark_step_timeout_seconds  = 840
+emr_hadoop_step_timeout_seconds = 2880
+emr_spark_step_timeout_seconds  = 4200
 emr_hadoop_client_heap_mb       = 3072
 
 log_retention_days = 3

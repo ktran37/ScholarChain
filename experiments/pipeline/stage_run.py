@@ -29,7 +29,16 @@ Same-experiment checks (refuse with exit 3 before any script runs):
     between stages);
   * er and loader: the committed batch record quotes the task-definition and command-sha256 that
     run-batch-task.sh's dry run prints for exactly this command (print them first with
-    pipeline/next_record.py).
+    pipeline/next_record.py);
+  * hadoop with --hadoop-max-candidates-per-member K > 0 (P15-WO-40; the Hadoop job's
+    --max-candidates-per-member, P15-WO-38/39): the stage record quotes the line
+    "hadoop-max-candidates-per-member: K" (the human's re-approval of the cap, a policy deviation),
+    a live run refuses while scripts/run-bounded-pipeline.sh does not name the flag, and every run
+    refuses unless the Terraform output emr_bounds.execution_timeout_seconds is 8940 (P15-WO-39's state
+    machine deployed; P15-WO-40a). After the run, the Hadoop _run-manifest.json must record
+    ruleVersions.blocking hadoop-blocking/2+blocking-candidate-cap/1 and config.maxCandidatesPerMember
+    K, else the stage is FAILED. K = 0 (the default) passes nothing: the script's command line is
+    exactly the one without the flag, and none of these checks applies.
 
 Then the read-only collector for this stage (collect_pipeline.py), also after a failure (a failed
 stage is kept and labelled). totalQueries is 0 (no API query).
@@ -71,6 +80,16 @@ CHANGE_EXCLUDE = ":(exclude)docs/agent-runs"
 # scripts/run-bounded-pipeline.sh). The stages always run with --env course and SC_S3_PREFIX bounded-run.
 SPARK_RUNTIME_PREFIX = "bounded-run/course/inputs/spark-runtime/"
 SPARK_RUNTIME_SCRIPT_MARK = "spark-runtime/"
+# P15-WO-40: the per-member candidate cap of the Hadoop job (hadoop-engineer --max-candidates-per-member,
+# P15-WO-38), passed through scripts/run-bounded-pipeline.sh (infra-engineer, P15-WO-39). 0 = off.
+CANDIDATE_CAP_FLAG = "--hadoop-max-candidates-per-member"
+CANDIDATE_CAP_RECORD_KEY = "hadoop-max-candidates-per-member"
+# P15-WO-40a (review F3): a capped hadoop stage needs the state machine of P15-WO-39 deployed (its execution
+# worst case 840 + 2,880 + 60 + 4,200 + 120 + 2 x 120 + 600 s, Terraform output emr_bounds), and its Hadoop
+# run must record the cap (hadoop-engineer P15-WO-38: _run-manifest.json ruleVersions.blocking and
+# config.maxCandidatesPerMember)
+CANDIDATE_CAP_EXECUTION_TIMEOUT_SECONDS = 8940
+CANDIDATE_CAP_BLOCKING_RULE = "hadoop-blocking/2+blocking-candidate-cap/1"
 
 
 def parse_args(argv):
@@ -100,6 +119,9 @@ def parse_args(argv):
     p.add_argument("--vector-cap", type=int,
                    help="loader stage: the run's vector total (--vector-cap, P15-WO-15/18); the effective value is "
                         "min(this, the remaining 10,000 budget), or the cap pinned by an earlier pass of the same run")
+    p.add_argument(CANDIDATE_CAP_FLAG, type=int, default=None, dest="hadoop_max_candidates_per_member",
+                   help="hadoop stage only: K >= 0, passed to run-bounded-pipeline.sh as %s K when K > 0 "
+                        "(0 = off, the default: nothing is passed)" % CANDIDATE_CAP_FLAG)
     p.add_argument("--record", required=True, help="the approved script's human record for this stage")
     p.add_argument("--write-profile", required=True)
     p.add_argument("--read-profile", required=True)
@@ -132,6 +154,12 @@ def parse_args(argv):
             raise ExperimentError("--previous must be the outputDir of --previous-id", 2)
     if a.stage == "spark" and not (a.spark_jar_key and a.app_config_key and a.spark_config_key):
         raise ExperimentError("the spark stage needs --spark-jar-key, --app-config-key and --spark-config-key", 2)
+    if a.hadoop_max_candidates_per_member is not None:
+        if a.stage != "hadoop":
+            raise ExperimentError("%s belongs to the hadoop stage only" % CANDIDATE_CAP_FLAG, 2)
+        if a.hadoop_max_candidates_per_member < 0:
+            raise ExperimentError("%s must be an integer >= 0 (0 = off)" % CANDIDATE_CAP_FLAG, 2)
+    a.candidate_cap = (a.hadoop_max_candidates_per_member or 0) if a.stage == "hadoop" else None
     return a
 
 
@@ -328,6 +356,31 @@ def script_records_spark_runtime():
         return False
 
 
+def script_supports_candidate_cap():
+    """True when the approved pipeline script takes --hadoop-max-candidates-per-member (P15-WO-39):
+    its text names the flag. Read from the script text, before anything runs."""
+    base = os.environ.get("SC_EXPERIMENT_SCRIPTS_DIR", REPO_ROOT)
+    try:
+        with open(os.path.join(base, "scripts", "run-bounded-pipeline.sh"), "r", encoding="utf-8") as f:
+            return CANDIDATE_CAP_FLAG in f.read()
+    except OSError:
+        return False
+
+
+def candidate_cap_problems(run_manifest, k):
+    """[] when a Hadoop _run-manifest.json records the cap k (P15-WO-38), else the reasons."""
+    if not isinstance(run_manifest, dict):
+        return ["the Hadoop run wrote no readable _run-manifest.json into the report directory"]
+    out = []
+    rule = (run_manifest.get("ruleVersions") or {}).get("blocking")
+    if rule != CANDIDATE_CAP_BLOCKING_RULE:
+        out.append("ruleVersions.blocking is %r, not %r" % (rule, CANDIDATE_CAP_BLOCKING_RULE))
+    got = (run_manifest.get("config") or {}).get("maxCandidatesPerMember")
+    if not (isinstance(got, int) and not isinstance(got, bool) and got == k):
+        out.append("config.maxCandidatesPerMember is %r, not %d" % (got, k))
+    return out
+
+
 def spark_runtime_subset(checksums):
     """The staged Spark-runtime entries (SPARK_RUNTIME_PREFIX) of an S3 key -> ChecksumSHA256 map."""
     if not isinstance(checksums, dict):
@@ -346,6 +399,7 @@ class Stage:
         self.previous_collected, self.previous_info = {}, None
         self.input_checksums, self.effective_vector_cap, self.er_events, self.checksum_check = NOT_RECORDED, None, None, NOT_RECORDED
         self.last_summary = None
+        self.cap_check = None  # hadoop stage with K > 0: what its _run-manifest.json records (P15-WO-40a)
         # this EMR stage's own run-summary.json inputs.checksumsSha256 as the script wrote it, recorded
         # whatever the exit code ("not recorded" when the script wrote no run-summary.json; today it
         # writes one only for a SUCCEEDED execution)
@@ -464,6 +518,8 @@ class Stage:
                 "--instance-type", str(self.tf["emr_bounds"]["instance_type"]), "--report-dir", report]
         if spark_args is None:
             args += ["--dblp-object", a.dblp_object, "--dblp-sha256", a.dblp_sha256]
+            if a.candidate_cap > 0:  # K = 0: nothing added, the command line of A (P15-WO-40)
+                args += [CANDIDATE_CAP_FLAG, str(a.candidate_cap)]
         else:
             args += ["--no-hadoop", "--run-spark", "--spark-jar-key", a.spark_jar_key]
             for s in spark_args:
@@ -492,6 +548,25 @@ class Stage:
             self.ids["sparkExecutionArn"], self.ids["sparkClusterId"] = exec_arn, cluster
         self.event("end", exitCode=rc, executionArn=exec_arn or NOT_RECORDED, clusterId=cluster or NOT_RECORDED)
         return rc
+
+    def check_candidate_cap(self):
+        """After a capped Hadoop run: its _run-manifest.json (copied into the report directory by the
+        script) records the blocking rule with the cap and K; otherwise the stage is FAILED."""
+        try:
+            with open(self.out("stages/hadoop/report/_run-manifest.json"), "r", encoding="utf-8") as f:
+                rm = json.load(f)
+        except (OSError, ValueError):
+            rm = None
+        problems = candidate_cap_problems(rm, self.a.candidate_cap)
+        ok = isinstance(rm, dict)
+        self.cap_check = {"expectedBlockingRule": CANDIDATE_CAP_BLOCKING_RULE, "expectedK": self.a.candidate_cap,
+                          "recordedBlockingRule": ((rm.get("ruleVersions") or {}).get("blocking", NOT_RECORDED)
+                                                   if ok else NOT_RECORDED),
+                          "recordedK": (rm.get("config") or {}).get("maxCandidatesPerMember", NOT_RECORDED)
+                          if ok else NOT_RECORDED,
+                          "problems": problems}
+        if problems:
+            raise ExperimentError("hadoop stage: the run does not record the candidate cap (%s)" % "; ".join(problems), 3)
 
     def batch(self):
         a, stage = self.a, self.a.stage
@@ -568,6 +643,13 @@ class Stage:
         a = self.a
         self.tf = {n: tf_output(n) for n in TF_NAMES}
         self.store.write_json("terraform-outputs-used.json", {"outputs": self.tf})
+        if a.stage == "hadoop" and a.candidate_cap > 0:
+            got = (self.tf.get("emr_bounds") or {}).get("execution_timeout_seconds")
+            if got != CANDIDATE_CAP_EXECUTION_TIMEOUT_SECONDS:
+                raise ExperimentError("hadoop with %s %d needs the P15-WO-39 state machine deployed: Terraform output "
+                                      "emr_bounds.execution_timeout_seconds is %r, not %d; refusing before any AWS call"
+                                      % (CANDIDATE_CAP_FLAG, a.candidate_cap, got,
+                                         CANDIDATE_CAP_EXECUTION_TIMEOUT_SECONDS), 3)
         if a.stage != "hadoop":
             self.load_previous()
         if a.stage in ("hadoop", "spark") and not self.ctx.offline_test and not script_records_checksums():
@@ -589,6 +671,15 @@ class Stage:
                                                              perPassMaxVectors=a.loader_max_vectors))
         if not git_record_ready(a.record):
             raise ExperimentError("the approval record %s is not git-tracked and unmodified" % a.record, 3)
+        if a.stage == "hadoop" and a.candidate_cap > 0:
+            if not self.ctx.offline_test and not script_supports_candidate_cap():
+                raise ExperimentError("scripts/run-bounded-pipeline.sh does not take %s yet (P15-WO-39); refusing "
+                                      "a live hadoop stage with a candidate cap" % CANDIDATE_CAP_FLAG, 3)
+            if record_lines(a.record).get(CANDIDATE_CAP_RECORD_KEY) != [str(a.candidate_cap)]:
+                self.status = "RECORD_MISMATCH"
+                raise ExperimentError("hadoop: record %s does not quote '%s: %d' (the human's approval of the "
+                                      "candidate cap; print the lines with experiments/pipeline/next_record.py)"
+                                      % (a.record, CANDIDATE_CAP_RECORD_KEY, a.candidate_cap), 3)
         b = self.tf["bucket_names"]
         if a.stage == "hadoop":
             rc = self.emr()
@@ -596,6 +687,8 @@ class Stage:
                 if not (self.ids["hadoopRunId"] and RUN_ID_RE.match(self.ids["hadoopRunId"])):
                     raise ExperimentError("hadoop stage: run-summary.json has no Hadoop run ID", 3)
                 self.merge_checksums(self.last_summary)
+                if a.candidate_cap > 0:
+                    self.check_candidate_cap()
         elif a.stage == "er":
             rc = self.batch()
             if rc == 0:
@@ -657,6 +750,8 @@ def main():
             "sparkRuntimeChecksums": (spark_runtime_subset(st.stage_checksums) or NOT_RECORDED)
             if args.stage == "spark" else None,
             "effectiveVectorCap": st.effective_vector_cap,
+            "hadoopMaxCandidatesPerMember": args.candidate_cap,
+            "candidateCapCheck": st.cap_check,
             "label": "FAILED STAGE (kept, not discarded)" if failure else "SUCCEEDED", "collected": collected,
             "dataset": {"object": args.dblp_object, "sha256": args.dblp_sha256, "bytes": args.dblp_bytes}
             if args.stage == "hadoop" else "see the hadoop stage", "finishedAt": iso()})

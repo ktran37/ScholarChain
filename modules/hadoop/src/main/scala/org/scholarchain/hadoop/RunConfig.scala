@@ -45,6 +45,13 @@ import org.scholarchain.core.{IdFormat, StableIds}
   *   most members an identifier-link record lists (the identifier-join reducer keeps only the
   *   smallest `maxLinkMembers` distinct members per key, so its memory is bounded; the link says
   *   `truncated` and how many values were seen)
+  * @param maxCandidatesPerMember
+  *   per-block candidate cap `K` of the blocking job (P15-WO-38; rule
+  *   `BlockingLogic.CandidateCapVersion`): 0 (the default) is off; `K > 0` keeps, in every block of
+  *   more than `2K + 1` members, only the pairs at most `K` hash-ring steps apart. From 0 to
+  *   `BlockingLogic.MaxCandidatesPerMemberCeiling`. The property `maxCandidatesPerMember` is
+  *   written only when `K > 0`, so a run with the cap off has the same properties, configuration
+  *   digest and run ID as before the cap existed.
   */
 final case class RunConfig(
     runId: String,
@@ -59,7 +66,8 @@ final case class RunConfig(
     maxBlockSize: Int = RunConfig.DefaultMaxBlockSize,
     maxRecordBytes: Int = RunConfig.DefaultMaxRecordBytes,
     dtdPath: String = "",
-    maxLinkMembers: Int = RunConfig.DefaultMaxLinkMembers
+    maxLinkMembers: Int = RunConfig.DefaultMaxLinkMembers,
+    maxCandidatesPerMember: Int = 0
 ) {
 
   def reducersFor(job: String): Int = reducers.getOrElse(job, defaultReducers)
@@ -92,7 +100,13 @@ final case class RunConfig(
         s"maxBlockSize $maxBlockSize is above the hard ceiling ${RunConfig.MaxBlockSizeCeiling} (memory bound)"
       ),
       Option.when(maxRecordBytes < 1024)("maxRecordBytes must be at least 1024"),
-      Option.when(maxLinkMembers < 2)("maxLinkMembers must be at least 2")
+      Option.when(maxLinkMembers < 2)("maxLinkMembers must be at least 2"),
+      Option.when(maxCandidatesPerMember < 0)(
+        "maxCandidatesPerMember must be at least 0 (0 = cap off)"
+      ),
+      Option.when(maxCandidatesPerMember > BlockingLogic.MaxCandidatesPerMemberCeiling)(
+        s"maxCandidatesPerMember $maxCandidatesPerMember is above the ceiling ${BlockingLogic.MaxCandidatesPerMemberCeiling}"
+      )
     ).flatten
 
   /** Flat string properties (sorted keys on rendering); inverse of `fromProperties`. */
@@ -109,7 +123,12 @@ final case class RunConfig(
       "dtdPath" -> dtdPath,
       "maxLinkMembers" -> maxLinkMembers.toString
     )
-    base ++ sourceVersions.map((k, v) => s"sourceVersion.$k" -> v) ++
+    // written only when the cap is on: the cap-off properties (and run ID) are those of before
+    val cap =
+      if (maxCandidatesPerMember != 0)
+        Map("maxCandidatesPerMember" -> maxCandidatesPerMember.toString)
+      else Map.empty[String, String]
+    base ++ cap ++ sourceVersions.map((k, v) => s"sourceVersion.$k" -> v) ++
       inputPaths.map((k, v) => s"input.$k" -> v) ++
       reducers.map((k, v) => s"reducers.$k" -> v.toString)
   }
@@ -204,6 +223,7 @@ object RunConfig {
       mb <- int("maxBlockSize", DefaultMaxBlockSize)
       mr <- int("maxRecordBytes", DefaultMaxRecordBytes)
       ml <- int("maxLinkMembers", DefaultMaxLinkMembers)
+      mc <- int("maxCandidatesPerMember", 0)
       reducerMap <- parseReducers(sub(ReducersPrefix))
       cfg = RunConfig(
         run,
@@ -218,7 +238,8 @@ object RunConfig {
         mb,
         mr,
         props.getOrElse("dtdPath", ""),
-        ml
+        ml,
+        mc
       )
       ok <- if (cfg.problems.isEmpty) Right(cfg) else Left(cfg.problems.mkString("; "))
     } yield ok

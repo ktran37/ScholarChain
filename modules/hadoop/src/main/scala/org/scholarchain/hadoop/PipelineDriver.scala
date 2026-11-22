@@ -157,6 +157,21 @@ object PipelineDriver {
     TeamPairJob.Name -> TeamLogic.RuleVersion
   )
 
+  /** Rule versions of a run: `RuleVersions`, except that the blocking rule is
+    * `BlockingLogic.CappedRuleVersion` when the candidate cap is on (P15-WO-38). With the cap off
+    * this is `RuleVersions` itself.
+    */
+  def ruleVersionsFor(rc: RunConfig): Map[String, String] =
+    RuleVersions.updated(BlockingJob.Name, BlockingLogic.ruleVersionFor(rc.maxCandidatesPerMember))
+
+  /** Producer versions of a run's run-id digest: `ProducerVersions` with the cap off; with the cap
+    * on, `rule.blocking` is the capped rule version (the cap value itself is a configuration line).
+    */
+  private[hadoop] def producerVersionsFor(rc: RunConfig): Map[String, String] =
+    if (rc.maxCandidatesPerMember > 0)
+      ProducerVersions.updated(s"rule.${BlockingJob.Name}", BlockingLogic.CappedRuleVersion)
+    else ProducerVersions
+
   /** Built-in producer versions are independent of a caller's custom code-version label. */
   private[hadoop] val ProducerVersions: Map[String, String] =
     Map("pipeline" -> Version, "manifest" -> ManifestSchema) ++
@@ -293,7 +308,7 @@ object PipelineDriver {
       rc: RunConfig,
       attempt: Int
   ): Either[String, String] =
-    deriveRunIdForProducer(conf, rc, attempt, ProducerVersions)
+    deriveRunIdForProducer(conf, rc, attempt, producerVersionsFor(rc))
 
   private[hadoop] def deriveRunIdForProducer(
       conf: Configuration,
@@ -439,7 +454,7 @@ object PipelineDriver {
           job.getConfiguration,
           rcJob,
           name,
-          RuleVersions(name),
+          ruleVersionsFor(rc)(name),
           inputs,
           result,
           (System.nanoTime() - t0) / 1000000L,
@@ -551,7 +566,7 @@ object PipelineDriver {
       "datasetSnapshot" -> rc.datasetSnapshot,
       "codeVersion" -> rc.codeVersion,
       "ruleVersions" -> ujson.Obj.from(
-        RuleVersions.toVector.sortBy(_._1).map((k, v) => k -> ujson.Str(v))
+        ruleVersionsFor(rc).toVector.sortBy(_._1).map((k, v) => k -> ujson.Str(v))
       ),
       "sourceVersions" -> ujson.Obj.from(
         rc.sourceVersions.toVector.sortBy(_._1).map((k, v) => k -> ujson.Str(v))
@@ -560,6 +575,11 @@ object PipelineDriver {
         "maxTeamSize" -> rc.maxTeamSize,
         "maxBlockSize" -> rc.maxBlockSize,
         "maxLinkMembers" -> rc.maxLinkMembers,
+        // P15-WO-38: 0 = cap off; the rule is named only when the cap is on
+        "maxCandidatesPerMember" -> rc.maxCandidatesPerMember,
+        "candidateCapRule" -> (if (rc.maxCandidatesPerMember > 0)
+                                 ujson.Str(BlockingLogic.CandidateCapVersion)
+                               else ujson.Str("off")),
         "maxRecordBytes" -> rc.maxRecordBytes,
         "defaultReducers" -> rc.defaultReducers,
         "reducers" -> ujson.Obj.from(
@@ -574,7 +594,7 @@ object PipelineDriver {
               jobInputs.getOrElse(r.jobName, Vector.empty).map(ujson.Str(_))
             ),
             "outputDir" -> r.outputDir,
-            "ruleVersion" -> RuleVersions(r.jobName),
+            "ruleVersion" -> ruleVersionsFor(rc)(r.jobName),
             "reducers" -> rc.reducersFor(r.jobName),
             "counters" -> counters(r.counters)
           )
@@ -655,6 +675,7 @@ object PipelineDriver {
     "max-team-size",
     "max-block-size",
     "max-link-members",
+    "max-candidates-per-member",
     "code-version",
     "attempt",
     "export-jsonl-root"
@@ -665,6 +686,7 @@ object PipelineDriver {
       "[--dblp <path>] [--openalex-works <path>] [--openalex-authors <path>] " +
       "[--crossref-works <path>] [--orcid-xml <path-or-glob>] [--sv <dataset>=<version> ...] " +
       "[--reducers N] [--max-team-size N] [--max-block-size N] [--max-link-members N] " +
+      "[--max-candidates-per-member K (0 = off, the default)] " +
       "[--code-version <v>] [--attempt N] [--export-jsonl-root <dir>]  (each flag at most once; " +
       "--export-jsonl-root writes the JSON-lines export to <dir>/<snapshot>/<runId>/phase4-jsonl " +
       "after the run; only --sv for different " +
@@ -738,6 +760,7 @@ object PipelineDriver {
       maxTeam <- int("max-team-size", RunConfig.DefaultMaxTeamSize)
       maxBlock <- int("max-block-size", RunConfig.DefaultMaxBlockSize)
       maxLinks <- int("max-link-members", RunConfig.DefaultMaxLinkMembers)
+      maxCand <- int("max-candidates-per-member", 0)
       _ <- Either.cond(inputs.nonEmpty, (), "set at least one input: --dblp, --openalex-works, ...")
       tmp <- RunConfig.makeRunId("pipeline", "x", "x", "x", 1)
       code = one("code-version").getOrElse(Version)
@@ -754,7 +777,8 @@ object PipelineDriver {
         maxBlock,
         RunConfig.DefaultMaxRecordBytes,
         one("dtd").getOrElse(""),
-        maxLinks
+        maxLinks,
+        maxCand
       )
       id <- deriveRunId(conf, draft, attempt)
     } yield draft.copy(runId = id)

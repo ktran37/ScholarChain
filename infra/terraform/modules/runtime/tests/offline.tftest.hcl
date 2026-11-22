@@ -564,34 +564,57 @@ run "evidence_lookup_grant" {
   }
 }
 
-# P15-WO-09 (human decision 2026-11-20, "bigger ER task"): the entity-resolution task is 1 vCPU /
-# 8 GB, a valid Fargate size (1024 CPU units: 2 to 8 GB in 1 GB steps; Fargate task CPU and memory,
+# P15-WO-09 (human decision 2026-11-20, "bigger ER task") and P15-WO-39 (Experiment B2 at about
+# 50,000 works): the entity-resolution task is 4 vCPU / 30 GB, a valid Fargate size (4096 CPU units:
+# 8 to 30 GB in 1 GB steps; Fargate task CPU and memory,
 # https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-tasks-services.html). The JVM
-# heap follows from -XX:MaxRAMPercentage=75.0 (docker/batch/Dockerfile): about 6 GiB, so the input
-# limit maxHeap / 8 (services EntityResolutionJob) is about 780 MB. Only that family changes: the
-# loader (0.5 vCPU / 2 GB), the embedding task (0.25 vCPU / 1 GB) and the API task (the
-# service_cpu and service_memory variables) keep their sizes, on the same ARM64 platform.
+# heap follows from -XX:MaxRAMPercentage=75.0 (docker/batch/Dockerfile): 23040 MiB, so maxHeap / 8 is
+# about 3.02 GB and the input limit min(2,147,483,639, maxHeap / 8) (services EntityResolutionJob) is
+# the 2,147,483,639-byte ceiling; B2's capped input (K = 5) is 1,249,220,325 bytes (P15-WO-38,
+# measured locally). The loader changes too (P15-WO-39a, below); the embedding task (0.25 vCPU /
+# 1 GB) and the API task (the service_cpu and service_memory variables) keep their sizes, on the
+# same ARM64 platform.
 run "batch_task_sizes" {
   command = plan
   assert {
-    condition     = aws_ecs_task_definition.batch["entity-resolution"].cpu == "1024" && aws_ecs_task_definition.batch["entity-resolution"].memory == "8192"
-    error_message = "P15-WO-09: the entity-resolution task is 1 vCPU / 8 GB (cpu 1024, memory 8192)."
+    condition     = aws_ecs_task_definition.batch["entity-resolution"].cpu == "4096" && aws_ecs_task_definition.batch["entity-resolution"].memory == "30720"
+    error_message = "P15-WO-39: the entity-resolution task is 4 vCPU / 30 GB (cpu 4096, memory 30720)."
   }
   assert {
     condition = (
-      contains([for g in range(2, 9) : tostring(g * 1024)], aws_ecs_task_definition.batch["entity-resolution"].memory) &&
-      aws_ecs_task_definition.batch["entity-resolution"].cpu == "1024"
+      contains([for g in range(8, 31) : tostring(g * 1024)], aws_ecs_task_definition.batch["entity-resolution"].memory) &&
+      aws_ecs_task_definition.batch["entity-resolution"].cpu == "4096"
     )
-    error_message = "P15-WO-09: 1024 CPU units take 2 to 8 GB in 1 GB steps on Fargate."
+    error_message = "P15-WO-39: 4096 CPU units take 8 to 30 GB in 1 GB steps on Fargate."
+  }
+  # The input limit at this size: heap 75 % of 30720 MiB; heap / 8 above the 2,147,483,639-byte
+  # ceiling, so the ceiling applies, and B2's 1,249,220,325 bytes are below 60 % of it (58 %).
+  assert {
+    condition = (
+      floor(tonumber(aws_ecs_task_definition.batch["entity-resolution"].memory) * 75 / 100) == 23040 &&
+      min(2147483639, floor(23040 * 1048576 / 8)) == 2147483639 &&
+      1249220325 / 2147483639 < 0.6
+    )
+    error_message = "P15-WO-39: at 30720 MiB the ER input limit is the 2,147,483,639-byte ceiling and B2's 1,249,220,325 bytes (P15-WO-38) are below 60 % of it."
   }
   assert {
     condition = (
-      aws_ecs_task_definition.batch["loader"].cpu == "512" && aws_ecs_task_definition.batch["loader"].memory == "2048" &&
       aws_ecs_task_definition.batch["embedding"].cpu == "256" && aws_ecs_task_definition.batch["embedding"].memory == "1024" &&
       aws_ecs_task_definition.services.cpu == "256" && aws_ecs_task_definition.services.memory == "1024" &&
       length(aws_ecs_task_definition.batch) == 3
     )
-    error_message = "P15-WO-09: only the entity-resolution size changes; loader 512/2048, embedding 256/1024 and the API task (service_cpu 256, service_memory 1024 here) keep theirs."
+    error_message = "P15-WO-09/39a: the embedding task (256/1024) and the API task (service_cpu 256, service_memory 1024 here) keep their sizes."
+  }
+  # P15-WO-39a (Experiment B4): the loader is 2 vCPU / 16 GB (was 0.5 vCPU / 2 GB), a valid Fargate
+  # size (2048 CPU units: 4 to 16 GB in 1 GB steps); heap 75 % = 12288 MiB, at least 2x the
+  # estimated B4 peak of about 5.5 GB.
+  assert {
+    condition = (
+      aws_ecs_task_definition.batch["loader"].cpu == "2048" && aws_ecs_task_definition.batch["loader"].memory == "16384" &&
+      contains([for g in range(4, 17) : tostring(g * 1024)], aws_ecs_task_definition.batch["loader"].memory) &&
+      floor(tonumber(aws_ecs_task_definition.batch["loader"].memory) * 75 / 100) * 1048576 >= 2 * 5500000000
+    )
+    error_message = "P15-WO-39a: the loader task is 2 vCPU / 16 GB (cpu 2048, memory 16384), a valid Fargate size, with a heap of at least 2x the estimated 5.5 GB B4 peak."
   }
   assert {
     condition = alltrue([for td in concat([aws_ecs_task_definition.services], values(aws_ecs_task_definition.batch)) :

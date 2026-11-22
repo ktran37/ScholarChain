@@ -6,6 +6,10 @@
 #   -> poll DescribeCluster every 30 s until WAITING, bounded by provision_timeout_seconds
 #   -> Hadoop step (addStep.sync), then Spark step (addStep.sync), each optional by input
 #   -> terminateCluster.sync on success.
+# The Hadoop step has two states (P15-WO-39): HadoopStep (argv unchanged) and HadoopStepCapped
+# (the same argv plus `--max-candidates-per-member K` when the input's hadoopMaxCandidatesPerMember
+# is K > 0; Experiment B). Bounds since P15-WO-39: the execution worst case is at most
+# max_execution_seconds (9000 s; course: 8940 s with a 2880 s Hadoop and a 4200 s Spark step).
 # Every Task has TimeoutSeconds, and every failure, timeout or bad state goes to
 # TerminateAfterFailure (terminateCluster.sync with retries) before the execution fails.
 #
@@ -45,7 +49,8 @@
 # RunJobFlow refuses a target-0 task fleet, CreateClusterManaged fails before any cluster exists.
 #
 # Client heap (P15-WO-06 item 3): the Hadoop step runs its client JVM on the primary node, and the
-# Phase 4 JSON-lines export holds four streams in it (P15-WO-01 risk 1). The step argv sets
+# Phase 4 JSON-lines export runs in it (a bounded, spilling ExternalRowSort since P15-WO-01a, not
+# whole streams in memory; Phase4JsonlExport.scala "MEMORY"). The step argv sets
 # HADOOP_CLIENT_OPTS=-Xmx<hadoop_client_heap_mb>m for that one command (`env` before `bash -c`),
 # the Hadoop client-JVM option variable, and -XX:+PrintCommandLineFlags so the step's stdout shows
 # the heap the JVM really got (a later -Xmx from the EMR launch scripts would win and show there).
@@ -117,11 +122,11 @@ resource "terraform_data" "bounds" {
       condition     = var.idle_timeout_seconds >= 60 && var.idle_timeout_seconds <= 3600
       error_message = "idle_timeout_seconds must be 60..3600."
     }
-    # scripts/run-bounded-pipeline.sh caps an approved run at 60 minutes (HARD_MAX_MINUTES); the
-    # state machine's own worst case must fit inside it.
+    # scripts/run-bounded-pipeline.sh caps an approved workflow run at HARD_MAX_MINUTES (150 since
+    # P15-WO-39, was 60); the state machine's own worst case must fit inside it.
     precondition {
-      condition     = local.execution_timeout <= 3600
-      error_message = "The execution worst case (provision + steps + kills + margins + termination) must be at most 3600 s."
+      condition     = local.execution_timeout <= local.max_execution_seconds
+      error_message = "The execution worst case (provision + steps + kills + margins + termination) must be at most 9000 s (run-bounded-pipeline.sh HARD_MAX_MINUTES 150)."
     }
   }
 }
@@ -409,6 +414,15 @@ locals {
   spark_kill    = 120
   step_margin   = 120
   terminate_max = 600
+  # P15-WO-39 (Experiment B at about 50,000 works): cap of the execution worst case, equal to
+  # scripts/run-bounded-pipeline.sh HARD_MAX_MINUTES (150) x 60 (a test ties them; was 3600 s). At the
+  # course bounds (Hadoop step 2880 s, Spark step 4200 s) the worst case is 8940 s.
+  max_execution_seconds = 9000
+  # P15-WO-39 item 1: upper bound of the execution input hadoopMaxCandidatesPerMember (PipelineDriver
+  # --max-candidates-per-member, P15-WO-38). The driver runs with --max-block-size 500, so a member
+  # has at most 499 candidates and K >= 250 (2K >= 500) caps nothing. Equals
+  # scripts/run-bounded-pipeline.sh HADOOP_MAX_CANDIDATES_MAX (a test ties them).
+  max_candidates_per_member = 250
   execution_timeout = (
     var.provision_timeout_seconds + var.hadoop_step_timeout_seconds + local.hadoop_kill +
     var.spark_step_timeout_seconds + local.spark_kill + 2 * local.step_margin + local.terminate_max
@@ -583,7 +597,9 @@ locals {
   #   within the P15-WO-01 intersection ^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$);
   #   capacityMode one of capacity_modes ("fixed", plus "managed" when spot_task_max_nodes > 0);
   #   attempt integer 1..99; runHadoop, runSpark booleans (one true);
-  #   with runHadoop: hadoopJarKey (.jar), bootstrapKey, dtdKey under bounded-run/, hadoopArgs;
+  #   with runHadoop: hadoopJarKey (.jar), bootstrapKey, dtdKey under bounded-run/, hadoopArgs
+  #   (never containing --max-candidates-per-member), and optionally hadoopMaxCandidatesPerMember
+  #   (P15-WO-39: absent or an integer 0..max_candidates_per_member; 0 and absent mean off);
   #   with runSpark: sparkJarKey (.jar) under bounded-run/, sparkArgs, and sparkRuntimeSha256 (P15-WO-24:
   #   exactly three lowercase 64-hex sha256 values: the Spark tarball, hadoop-aws, the SDK bundle).
   #   Keys are artifact-bucket keys; every segment is [A-Za-z0-9._=-]+ and never "." or "..";
@@ -594,16 +610,49 @@ locals {
       $seg := function($k) { $type($k) = 'string' and $substring($k, 0, 12) = 'bounded-run/' and $count($split($k, '/')[$not($contains($, /^[A-Za-z0-9._=-]+$/)) or $ = '.' or $ = '..']) = 0 };
       $args := function($a) { $type($a) = 'array' and $count($a) <= 64 and $count($a[$type($) != 'string']) = 0 };
       $sha := function($h) { $type($h) = 'array' and $count($h) = 3 and $count($h[$type($) = 'string']) = 3 and $count($h[$contains($string($), /^[0-9a-f]{64}$/)]) = 3 };
+      $capk := function($k) { $not($exists($k)) or ($type($k) = 'number' and $k >= 0 and $k <= ${local.max_candidates_per_member} and $k = $floor($k)) };
       $type($in.snapshot) = 'string' and $contains($in.snapshot, /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/)
       and $type($in.capacityMode) = 'string' and $in.capacityMode in ${jsonencode(local.capacity_modes)}
       and $type($in.attempt) = 'number' and $in.attempt >= 1 and $in.attempt <= 99 and $in.attempt = $floor($in.attempt)
       and $type($in.runHadoop) = 'boolean' and $type($in.runSpark) = 'boolean' and ($in.runHadoop or $in.runSpark)
-      and ($not($in.runHadoop) or ($seg($in.hadoopJarKey) and $substring($in.hadoopJarKey, -4) = '.jar' and $seg($in.bootstrapKey) and $seg($in.dtdKey) and $args($in.hadoopArgs)))
+      and ($not($in.runHadoop) or ($seg($in.hadoopJarKey) and $substring($in.hadoopJarKey, -4) = '.jar' and $seg($in.bootstrapKey) and $seg($in.dtdKey) and $args($in.hadoopArgs) and $capk($in.hadoopMaxCandidatesPerMember) and $count($in.hadoopArgs[$ = '--max-candidates-per-member']) = 0))
       and ($not($in.runSpark) or ($seg($in.sparkJarKey) and $substring($in.sparkJarKey, -4) = '.jar' and $args($in.sparkArgs) and $sha($in.sparkRuntimeSha256)))
     ) %}
   EOT
 
   terminate_catch = [{ ErrorEquals = ["States.ALL"], Next = "TerminateAfterFailure", Assign = { Failure = "{% $states.errorOutput %}" } }]
+
+  # Hadoop step (P15-WO-39 item 1). Two states that differ only in the Args expression:
+  #   HadoopStep        hadoopMaxCandidatesPerMember absent or 0: the expression is the one used
+  #                     before P15-WO-39, so the driver argv is byte-identical to Experiment A's;
+  #   HadoopStepCapped  hadoopMaxCandidatesPerMember K > 0: the same argv with
+  #                     `--max-candidates-per-member K` appended after the unchanged hadoopArgs
+  #                     (PipelineDriver's flag of P15-WO-38; its parser takes each flag once, in any
+  #                     order, and the Validate state refuses the flag inside hadoopArgs).
+  # FirstStep picks one. Both run under the same server-side timeout, Task timeout and Catch.
+  hadoop_driver_head = "['${local.s3_base}' & ${local.input}.hadoopJarKey, '${local.node_jar}', 'org.scholarchain.hadoop.PipelineDriver']"
+  hadoop_step_args = {
+    uncapped = "{% $append(${local.hadoop_args_prefix}, $append(${local.hadoop_driver_head}, ${local.input}.hadoopArgs)) %}"
+    capped   = "{% $append(${local.hadoop_args_prefix}, $append(${local.hadoop_driver_head}, $append(${local.input}.hadoopArgs, ['--max-candidates-per-member', $string(${local.input}.hadoopMaxCandidatesPerMember)]))) %}"
+  }
+  hadoop_step = { for k, args in local.hadoop_step_args : k => {
+    Type           = "Task"
+    Resource       = "arn:${var.partition}:states:::elasticmapreduce:addStep.sync"
+    TimeoutSeconds = var.hadoop_step_timeout_seconds + local.hadoop_kill + local.step_margin
+    Arguments = {
+      ClusterId = "{% $ClusterId %}"
+      Step = {
+        Name            = "scholarchain-pipeline-driver"
+        ActionOnFailure = "TERMINATE_CLUSTER"
+        HadoopJarStep = {
+          Jar  = "command-runner.jar"
+          Args = args
+        }
+      }
+    }
+    Catch = local.terminate_catch
+    Next  = "AfterHadoop"
+  } }
 
   # createCluster arguments shared by both capacity shapes; only InstanceFleets and the managed
   # scaling policy differ (create_cluster below).
@@ -700,28 +749,17 @@ locals {
         Default = "WaitForCluster"
       }
       FirstStep = {
-        Type    = "Choice"
-        Choices = [{ Condition = "{% ${local.input}.runHadoop %}", Next = "HadoopStep" }]
+        Type = "Choice"
+        # P15-WO-39: an absent hadoopMaxCandidatesPerMember compares false in JSONata, so it routes
+        # like 0 to HadoopStep.
+        Choices = [
+          { Condition = "{% ${local.input}.runHadoop and ${local.input}.hadoopMaxCandidatesPerMember > 0 %}", Next = "HadoopStepCapped" },
+          { Condition = "{% ${local.input}.runHadoop %}", Next = "HadoopStep" },
+        ]
         Default = "SparkStep"
       }
-      HadoopStep = {
-        Type           = "Task"
-        Resource       = "arn:${var.partition}:states:::elasticmapreduce:addStep.sync"
-        TimeoutSeconds = var.hadoop_step_timeout_seconds + local.hadoop_kill + local.step_margin
-        Arguments = {
-          ClusterId = "{% $ClusterId %}"
-          Step = {
-            Name            = "scholarchain-pipeline-driver"
-            ActionOnFailure = "TERMINATE_CLUSTER"
-            HadoopJarStep = {
-              Jar  = "command-runner.jar"
-              Args = "{% $append(${local.hadoop_args_prefix}, $append(['${local.s3_base}' & ${local.input}.hadoopJarKey, '${local.node_jar}', 'org.scholarchain.hadoop.PipelineDriver'], ${local.input}.hadoopArgs)) %}"
-            }
-          }
-        }
-        Catch = local.terminate_catch
-        Next  = "AfterHadoop"
-      }
+      HadoopStep       = local.hadoop_step.uncapped
+      HadoopStepCapped = local.hadoop_step.capped
       AfterHadoop = {
         Type    = "Choice"
         Choices = [{ Condition = "{% ${local.input}.runSpark %}", Next = "SparkStep" }]

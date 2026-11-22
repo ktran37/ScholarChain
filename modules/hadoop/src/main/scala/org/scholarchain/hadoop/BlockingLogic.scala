@@ -27,7 +27,8 @@ final case class BlockParams(
     inputPath: String,
     maxBlockSize: Int,
     maxTeamSize: Int,
-    ruleVersion: String = BlockingLogic.RuleVersion
+    ruleVersion: String = BlockingLogic.RuleVersion,
+    maxCandidatesPerMember: Int = 0
 )
 
 /** One member of a block as shuffled (compact JSON, field names are single letters to keep the
@@ -148,7 +149,10 @@ final case class BlockStats(
   * `maxBlockSize`.
   *
   * Within the bound every pair of distinct members is a candidate (once, at the smallest common
-  * key), with the features documented on `features`. `blockSize` is the member count.
+  * key), with the features documented on `features`. `blockSize` is the member count. Exception:
+  * with the per-block candidate cap on (`maxCandidatesPerMember > 0`, rule
+  * `blocking-candidate-cap/1`, see `CandidateCapVersion`) a block of more than `2K + 1` members
+  * keeps only its hash-ring pairs.
   */
 object BlockingLogic {
 
@@ -158,6 +162,65 @@ object BlockingLogic {
     * changed with it. `FeatureVersion` is unchanged: the feature set and record shape are the same.
     */
   val RuleVersion = "hadoop-blocking/2"
+
+  /** Per-block candidate cap (P15-WO-38, proposed in P15-WO-29): `--max-candidates-per-member K`.
+    * With `K = 0` (the default) the cap is off and nothing changes: same rule version, same run ID,
+    * same output. With `K > 0` the rule version of the blocking output is `CappedRuleVersion` and
+    * every candidate records `max_candidates_per_member = K` in `provenance.counters`.
+    *
+    * Rule `blocking-candidate-cap/1` (hash ring per block): a block of `n` distinct members with
+    * `n - 1 <= 2K` is not capped (every pair, exactly as with the cap off). A larger block places
+    * its members on a ring ordered by
+    * `(sha256(blockType \u0001 blockKey \u0001 memberId), memberId)`; a pair is kept only when the
+    * two members are at most `K` ring steps apart, so every member has exactly `2K` ring neighbours
+    * in that block and the block has `n * K` ring pairs. Because the smallest-common-key rule
+    * (below) runs first, a ring pair whose smallest common key is another block is not emitted
+    * here, so a member keeps AT MOST `2K` candidates per block and a capped block emits AT MOST
+    * `n * K` pairs (on the B prefix at K = 5: 214,859 capped member-block entries x 5 = 1,074,295
+    * ring pairs at most, 774,173 candidates kept in total). The ring depends only on the block's
+    * member IDs, its type and key, and `K` (no randomness, no arrival or task order). The
+    * smallest-common-key rule is applied first and is unchanged, so `PAIR_DEDUP_SKIPPED` does not
+    * depend on `K`; a pair that the rule assigns to a capped block and that is not a ring pair
+    * there is dropped (it is not moved to another block) and counted in `CAP_CANDIDATES_DROPPED`.
+    *
+    * Counters (only when `K > 0`): `CAP_BLOCKS_CAPPED` (blocks with `n - 1 > 2K`),
+    * `CAP_MEMBERS_CAPPED` (member-block entries of those blocks: the sum of their `n`; a member in
+    * several capped blocks is counted once per block, so this is not a count of distinct members),
+    * `CAP_CANDIDATES_DROPPED` (pairs that the uncapped rule would have emitted and the cap did not)
+    * and `CAP_CANDIDATES_KEPT` (candidate lines emitted, equal to `MATCH_CANDIDATES_EMITTED`). For
+    * the same input, `CAP_CANDIDATES_KEPT + CAP_CANDIDATES_DROPPED` equals the
+    * `MATCH_CANDIDATES_EMITTED` of the uncapped run.
+    *
+    * This is a stated deviation from "every pair within the bound is a candidate": dropped pairs
+    * are not written anywhere (only counted), so recall on capped blocks is reduced by design.
+    */
+  val CandidateCapVersion = "blocking-candidate-cap/1"
+  val CappedRuleVersion = s"$RuleVersion+$CandidateCapVersion"
+
+  /** Largest accepted `maxCandidatesPerMember` (`2K` then covers the largest allowed block). */
+  val MaxCandidatesPerMemberCeiling: Int = RunConfig.MaxBlockSizeCeiling / 2
+
+  /** Provenance counter of each candidate of a capped run. */
+  val CapProvenanceCounter = "max_candidates_per_member"
+
+  /** The blocking rule version for a cap setting (`RuleVersion` when the cap is off). */
+  def ruleVersionFor(maxCandidatesPerMember: Int): String =
+    if (maxCandidatesPerMember > 0) CappedRuleVersion else RuleVersion
+
+  /** Ring position of each member (index into `members`) under rule `blocking-candidate-cap/1`. */
+  private[hadoop] def ringPositions(
+      blockType: String,
+      blockKey: String,
+      members: Vector[Member]
+  ): Array[Int] = {
+    val order = members.indices.sortBy { i =>
+      (Hashing.textHash(s"$blockType\u0001$blockKey\u0001${members(i).id}"), members(i).id)
+    }
+    val pos = new Array[Int](members.size)
+    order.zipWithIndex.foreach((i, p) => pos(i) = p)
+    pos
+  }
+
   val FeatureVersion = "blocking-features-v1"
   val Stage = "blocking"
   val ShuffleStream = "block"
@@ -526,6 +589,22 @@ object BlockingLogic {
       sink: Sink
   ): Unit = {
     val n = members.size
+    val k = p.maxCandidatesPerMember
+    val capOn = k > 0
+    // capped only when the block is larger than a full ring neighbourhood (n - 1 > 2K)
+    val capped = capOn && (n - 1).toLong > 2L * k
+    val ring: Array[Int] = if (capped) ringPositions(blockType, blockKey, members) else Array.empty
+    def onRing(i: Int, j: Int): Boolean = {
+      val d = math.abs(ring(i) - ring(j))
+      math.min(d, n - d) <= k
+    }
+    if (capped) {
+      sink.count(ScholarChainCounters.CAP_BLOCKS_CAPPED)
+      sink.count(ScholarChainCounters.CAP_MEMBERS_CAPPED, n.toLong)
+    }
+    val provCounters: Map[String, Long] =
+      if (capOn) Map("block_size" -> n.toLong, CapProvenanceCounter -> k.toLong)
+      else Map("block_size" -> n.toLong)
     if (n >= 2) {
       val kind =
         if (members.head.kind == "M") MatchCandidateKind.RESEARCHER_MENTION
@@ -538,6 +617,8 @@ object BlockingLogic {
           val common = a.keys.toSet.intersect(b.keys.toSet)
           if (common.nonEmpty && common.min != blockKey)
             sink.count(ScholarChainCounters.PAIR_DEDUP_SKIPPED)
+          else if (capped && !onRing(i, j))
+            sink.count(ScholarChainCounters.CAP_CANDIDATES_DROPPED)
           else {
             val prov = Provenance(
               SchemaVersions.MatchCandidate.current,
@@ -548,7 +629,7 @@ object BlockingLogic {
               p.ruleVersion,
               p.runId,
               None,
-              Map("block_size" -> n.toLong),
+              provCounters,
               None
             )
             MatchCandidate.canonical(
@@ -568,6 +649,7 @@ object BlockingLogic {
                   case Right(j) =>
                     sink.emit(Streams.MatchCandidates, c.candidateId, j)
                     sink.count(ScholarChainCounters.MATCH_CANDIDATES_EMITTED)
+                    if (capOn) sink.count(ScholarChainCounters.CAP_CANDIDATES_KEPT)
                   case Left(vs) => failed(sink, blockKey, p, vs)
                 }
             }

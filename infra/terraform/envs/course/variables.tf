@@ -478,8 +478,10 @@ variable "emr_spot_task_max_nodes" {
 variable "emr_hadoop_client_heap_mb" {
   description = <<-EOT
     Max heap (MiB) of the Hadoop step's client JVM on the primary node (HADOOP_CLIENT_OPTS=-Xmx<n>m;
-    P15-WO-06 item 3). The Phase 4 JSON-lines export holds four streams in it (P15-WO-01 risk 1:
-    about 670 MB of files at 50k works, estimated, heap about twice that). Default 3072: m6g.xlarge
+    P15-WO-06 item 3). The Phase 4 JSON-lines export runs in it; since P15-WO-01a it sorts each
+    stream with a bounded, spilling ExternalRowSort (Phase4JsonlExport.scala "MEMORY"), so the heap
+    does not grow with the export size (the earlier estimate, about 670 MB of files at 50k works and
+    a heap of about twice that, assumed whole streams in memory). Default 3072: m6g.xlarge
     has 16 GiB (https://docs.aws.amazon.com/ec2/latest/instancetypes/gp.html); the primary node's
     daemons have at most 8969 MiB of heap there (ResourceManager 2401, proxy server 2401, job
     history server 2401, NameNode 1766;
@@ -509,13 +511,13 @@ variable "emr_provision_timeout_seconds" {
 }
 
 variable "emr_hadoop_step_timeout_seconds" {
-  description = "Server-side `timeout` around the Hadoop step."
+  description = "Server-side `timeout` around the Hadoop step. course.tfvars sets 2880 for Experiment B (P15-WO-39); the default is the Experiment A value. The workflow module refuses an execution worst case above 9000 s."
   type        = number
   default     = 900
 }
 
 variable "emr_spark_step_timeout_seconds" {
-  description = "Server-side `timeout` around spark-submit."
+  description = "Server-side `timeout` around spark-submit. course.tfvars sets 4200 for Experiment B (P15-WO-39); the default is the Experiment A value. The workflow module refuses an execution worst case above 9000 s."
   type        = number
   default     = 840
 }

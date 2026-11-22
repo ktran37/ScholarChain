@@ -119,7 +119,9 @@ One group, enum `ScholarChainCounters` (Hadoop group name is the enum class name
 `BLOCKING_KEYS_EMITTED`, `OVERSIZED_TEAM_CONTEXT_SKIPPED`, `IDENTIFIER_LINKS_EMITTED`,
 `IDENTIFIER_KEYS_SINGLETON`, `IDENTIFIER_KEYS_SEEN`, `VENUE_UNUSABLE`, `MENTIONS_WITHOUT_NAME_KEY`,
 `MENTIONS_WITHOUT_ANY_KEY`, `NAME_KEYS_CJK_EMITTED`, `NAME_CJK_NAME_TOO_LONG`,
-`NAME_CJK_INVALID_TEXT`, `NAME_CJK_COARSE_BLOCKS_DROPPED`. The `*_EMITTED` counters of reducer-written streams equal the number of
+`NAME_CJK_INVALID_TEXT`, `NAME_CJK_COARSE_BLOCKS_DROPPED`, and (only when the candidate cap is on,
+see "Per-block candidate cap" below) `CAP_BLOCKS_CAPPED`, `CAP_MEMBERS_CAPPED`,
+`CAP_CANDIDATES_DROPPED`, `CAP_CANDIDATES_KEPT`. The `*_EMITTED` counters of reducer-written streams equal the number of
 rows in the stream. Per-job counters are in `<job>/_job-manifest.json` and in
 `_run-manifest.json`.
 
@@ -317,6 +319,56 @@ for a bump or a written acceptance; the human decided to bump.
 - `PipelineSpec` ("F7: blocking rule version ...") pins the version strings and that the old version
   derives a different run ID.
 
+### Per-block candidate cap (`--max-candidates-per-member K`, P15-WO-38)
+
+Proposed in P15-WO-29 for Experiment B (about 50,000 works), where the uncapped blocking output
+(3,967,228 candidate lines on the B prefix) is too large for the entity-resolution task. It is a
+stated policy deviation from "every pair within the bound is a candidate"; the human re-approves it
+with B's records.
+
+- Flag: `PipelineDriver --max-candidates-per-member K`, an integer from 0 to 10,000
+  (`BlockingLogic.MaxCandidatesPerMemberCeiling`). `0` is off and the default. A non-integer value is a
+  usage error; a negative value or one above the ceiling is refused before any job runs.
+- `K = 0` changes nothing: the run property `maxCandidatesPerMember` is not written, so the
+  configuration digest and run ID are those of before the cap existed, and the blocking rule version
+  stays `hadoop-blocking/2`. Shown by `CandidateCapSpec` (digests and a run ID printed by the code
+  before the change are pinned) and by a local run on the A prefix (same run ID
+  `run-f206576961cfa2f0fbbafc426157d10e` as A1-r3, same counters, byte-identical `phase4-jsonl`
+  files). The run manifest's `config` now always records `maxCandidatesPerMember` (`0`) and
+  `candidateCapRule` (`off`).
+- Rule `blocking-candidate-cap/1` (`K > 0`): a block of `n` distinct members with `n - 1 <= 2K` keeps
+  every pair. A larger block puts its members on a ring ordered by
+  `(sha256(blockType \u0001 blockKey \u0001 memberId), memberId)` and keeps a pair only when the
+  two members are at most `K` ring steps apart: every member has exactly `2K` ring neighbours in
+  that block and the block has `n * K` ring pairs. Because the smallest-common-key rule runs first
+  (next item), a ring pair whose smallest common key is another block is not emitted in this one,
+  so a member keeps AT MOST `2K` candidates per block and a capped block emits AT MOST `n * K` pairs.
+  The kept set depends only on
+  the block's type, key and member IDs and on `K`: no randomness, no arrival or task order.
+  Oversized blocks (above `maxBlockSize`) are unchanged (overflow stream, no candidates).
+- The smallest-common-key rule runs first and is unchanged, so `PAIR_DEDUP_SKIPPED` does not depend
+  on `K`. A pair assigned to a capped block that is not a ring pair there is dropped, not moved to
+  another block. Dropped pairs are counted, not written anywhere.
+- Provenance: with `K > 0` the blocking rule version is `hadoop-blocking/2+blocking-candidate-cap/1`
+  (run manifest `ruleVersions.blocking` and `jobGraph[].ruleVersion`, `_job-manifest.json`, the
+  export manifest's `blockingRuleVersion`, every candidate's `provenance.ruleVersion`); every
+  candidate also has `provenance.counters.max_candidates_per_member = K` (about 55 more bytes per
+  line); the run ID changes with `K` (config line plus the capped rule version as a producer line);
+  the run manifest's `config` has `maxCandidatesPerMember` and `candidateCapRule`.
+- Counters (only with `K > 0`): `CAP_BLOCKS_CAPPED` (blocks with `n - 1 > 2K`), `CAP_MEMBERS_CAPPED`
+  (member-block entries of those blocks, the sum of their `n`: a member in several capped blocks is
+  counted once per block, so it is not a count of distinct members), `CAP_CANDIDATES_DROPPED` (pairs the uncapped rule would have emitted),
+  `CAP_CANDIDATES_KEPT` (= `MATCH_CANDIDATES_EMITTED`). For the same input,
+  `CAP_CANDIDATES_KEPT + CAP_CANDIDATES_DROPPED` = the uncapped `MATCH_CANDIDATES_EMITTED`.
+- Measured locally on the B prefix (`dblp-2026-11-01-head-4340672.xml`, 2026-11-21, `K = 5`, attempt
+  1, run `run-884f3626447d31e42ff0e679c7ce037c`): 47,757 selected works; 774,173 candidate lines
+  (uncapped 3,967,228 = 774,173 kept + 3,193,055 dropped); 9,011 blocks capped with 214,859
+  member-block entries (so at most 214,859 x 5 = 1,074,295 ring pairs; 774,173 were kept after the
+  smallest-common-key rule);
+  `PAIR_DEDUP_SKIPPED` 3,926,863 as uncapped; all other job counters equal to the uncapped run. A
+  second run (attempt 2, 3 reducers) gave equal counters and equal export files after masking the run
+  ID and output root.
+
 ## Pre-resolution identity (read this before Phase 5 and 6)
 
 Phase 4 has no resolved researchers, but the core validators require researcher IDs
@@ -458,10 +510,12 @@ sbt "hadoop/Test/runMain org.scholarchain.hadoop.PipelineDriver --local \
   --reducers 2 --max-team-size 100 --max-block-size 500 --attempt 1"
 ```
 
-Options: `--max-link-members`, `--code-version`, `--attempt`. Arguments are parsed strictly (as
+Options: `--max-link-members`, `--max-candidates-per-member` (0 = off, the default; see "Per-block
+candidate cap"), `--code-version`, `--attempt`. Arguments are parsed strictly (as
 `Phase4JsonlExport`): the accepted flags are `--local`, `--output-root`, `--snapshot`, `--dtd`,
 `--dblp`, `--openalex-works`, `--openalex-authors`, `--crossref-works`, `--orcid-xml`, `--sv`,
-`--reducers`, `--max-team-size`, `--max-block-size`, `--max-link-members`, `--code-version`,
+`--reducers`, `--max-team-size`, `--max-block-size`, `--max-link-members`,
+`--max-candidates-per-member`, `--code-version`,
 `--attempt`, `--export-jsonl-root` (below). An unknown flag (also the `--name=value` form), a stray argument, a flag without a
 value (last, or followed by another `--` flag), a malformed `--sv` (not `<dataset>=<version>`, empty
 part), a repeated flag, or an `--sv` dataset given twice is a usage error: `usage error: <why>` and

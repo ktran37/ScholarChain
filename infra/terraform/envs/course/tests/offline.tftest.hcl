@@ -331,9 +331,19 @@ run "emr_capacity_modes_and_client_heap" {
       output.emr_bounds.capacity_modes == tolist(["fixed", "managed"]) &&
       output.emr_bounds.fixed_max_nodes == 2 && output.emr_bounds.managed_max_nodes == 3 &&
       output.emr_bounds.max_nodes == 3 && output.emr_bounds.hadoop_client_heap_mb == 3072 &&
-      output.emr_bounds.execution_timeout_seconds <= 3600
+      output.emr_bounds.execution_timeout_seconds <= 9000
     )
-    error_message = "emr_bounds must offer fixed (2 nodes) and managed (3 nodes), heap 3072 MiB, worst case <= 3600 s."
+    error_message = "emr_bounds must offer fixed (2 nodes) and managed (3 nodes), heap 3072 MiB, worst case <= 9000 s (P15-WO-39)."
+  }
+  # P15-WO-39: the Experiment B bounds (Hadoop 900 -> 2880 s, Spark 840 -> 4200 s; provisioning 840 s
+  # and idle timeout 600 s unchanged), worst case 840 + 2880 + 60 + 4200 + 120 + 240 + 600 = 8940 s.
+  assert {
+    condition = (
+      output.emr_bounds.hadoop_step_timeout_seconds == 2880 && output.emr_bounds.spark_step_timeout_seconds == 4200 &&
+      output.emr_bounds.provision_timeout_seconds == 840 && output.emr_bounds.idle_timeout_seconds == 600 &&
+      output.emr_bounds.execution_timeout_seconds == 8940 && output.emr_bounds.instance_type == "m6g.xlarge"
+    )
+    error_message = "P15-WO-39: course EMR bounds Hadoop 2880 s, Spark 4200 s, provisioning 840 s, idle 600 s, worst case 8940 s, m6g.xlarge."
   }
 }
 

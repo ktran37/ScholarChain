@@ -35,7 +35,9 @@
 #   --attempt <n>              attempt number (default 1); a new attempt gives a new output root
 #                              (workflow engine: 1..99, the state machine's input contract)
 #   --max-instances <n>        total EMR instances, 1..HARD_MAX_INSTANCES (default 2)
-#   --max-minutes <n>          wall-clock bound in minutes, 2..HARD_MAX_MINUTES (default 30; client-side)
+#   --max-minutes <n>          wall-clock bound in minutes, 2..HARD_MAX_MINUTES (150) with --engine
+#                              workflow, 2..DIRECT_HARD_MAX_MINUTES (60) with the direct engine
+#                              (default 30; client-side; P15-WO-39)
 #   --step-timeout-minutes <n> step timeout in minutes, 1..(max-minutes - 1); server-side. Default
 #                              max-minutes - PROVISIONING_ALLOWANCE_MINUTES (10) when max-minutes > 10,
 #                              else max-minutes - 1, so the server-side worst case stays near the
@@ -54,6 +56,16 @@
 #   --dblp-sha256 <hex>        optional: the DBLP object's expected sha256 (64 hex). With --execute
 #                              the object's S3 SHA-256 checksum (head-object --checksum-mode ENABLED)
 #                              must equal it; it is recorded in run-summary.json either way.
+#   --hadoop-max-candidates-per-member <K>
+#                              P15-WO-39: integer 0..HADOOP_MAX_CANDIDATES_MAX (250); default 0 = off.
+#                              Workflow engine with the Hadoop step only. K is sent as the execution
+#                              input field hadoopMaxCandidatesPerMember (always, with the Hadoop
+#                              step; recorded in execution-input.json and run-summary.json
+#                              configuration); for K > 0 the state machine (modules/workflow
+#                              HadoopStepCapped) appends `--max-candidates-per-member K` after the
+#                              unchanged hadoopArgs, the PipelineDriver flag of P15-WO-38. K = 0 runs
+#                              HadoopStep, so the driver argv (what follows the step's timeout and
+#                              env tokens) is byte-identical to Experiment A's.
 #   --approval-record <path>   human-written record; required with --execute
 #   --report-dir <dir>         local report directory, an absolute path (default
 #                              <repo>/build/bounded-run-report/<env>-<ts>); a relative path is refused.
@@ -72,6 +84,10 @@
 #   estimated-cost-usd: 5            (the human's estimate; numeric)
 #   max-cost-usd: 10                 (the human's ceiling; numeric; estimated-cost-usd must be <= it)
 #   capacity: fixed                  (workflow engine: required, must equal --capacity)
+#   hadoop-max-candidates-per-member: 5
+#                                    (workflow engine, P15-WO-39: required and equal when
+#                                    --hadoop-max-candidates-per-member is above 0; absent or 0
+#                                    otherwise)
 # The file must be a regular, non-empty, non-symlink file, tracked by git, whose canonical path is
 # inside <repo>/docs/agent-runs/ and whose basename matches ^human-gate[^/]*\.md$. Tracked is
 # required so the record is reviewable history, not an ad-hoc local file. The script holds no price
@@ -209,7 +225,20 @@ set -euo pipefail
 
 readonly MAIN_CLASS="org.scholarchain.hadoop.PipelineDriver"
 readonly HARD_MAX_INSTANCES=3
-readonly HARD_MAX_MINUTES=60
+# P15-WO-39 (Experiment B at about 50,000 works): the workflow engine's cap is 150 minutes (was 60).
+# HARD_MAX_MINUTES x 60 = modules/workflow max_execution_seconds (9000 s), the cap of the state
+# machine's worst case (8940 s at the course bounds: Hadoop step 2880 s, Spark step 4200 s; a test
+# ties them). The direct engine keeps its 60-minute cap (DIRECT_HARD_MAX_MINUTES): B runs on the
+# workflow engine only, so nothing else is widened.
+readonly HARD_MAX_MINUTES=150
+readonly DIRECT_HARD_MAX_MINUTES=60
+# P15-WO-39 item 1: the Hadoop candidate cap (P15-WO-29/38; PipelineDriver --max-candidates-per-member
+# K, a hash ring per blocking key, each member keeps min(n - 1, 2K) candidates). 0 = off, the default,
+# which leaves the Hadoop driver argv byte-identical to Experiment A's. Upper bound 250: the driver
+# runs with --max-block-size 500 (DRIVER_ARGS), so n - 1 <= 499 < 2 x 250 and a larger K caps
+# nothing. Equals the Validate state's bound (modules/workflow $capk; a test ties them).
+readonly HADOOP_MAX_CANDIDATES_MAX=250
+readonly HADOOP_CAP_FLAG="--max-candidates-per-member"
 readonly DEFAULT_INSTANCES=2
 readonly DEFAULT_MINUTES=30
 readonly DEFAULT_TYPE="m5.xlarge"
@@ -346,6 +375,7 @@ STEP_TIMEOUT_GIVEN=0
 CAPACITY="fixed"
 DBLP_FILE="$DEFAULT_DBLP_OBJECT"
 DBLP_SHA256=""
+HADOOP_MAX_CANDIDATES=0
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -368,6 +398,7 @@ while [[ $# -gt 0 ]]; do
     --capacity) CAPACITY="${2:-}"; shift 2 ;;
     --dblp-object) DBLP_FILE="${2:-}"; shift 2 ;;
     --dblp-sha256) DBLP_SHA256="${2:-}"; shift 2 ;;
+    --hadoop-max-candidates-per-member) HADOOP_MAX_CANDIDATES="${2:-}"; shift 2 ;;
     -h | --help) usage; exit 0 ;;
     *) die "unknown argument: $1 (see --help)" ;;
   esac
@@ -387,7 +418,19 @@ is_pos_int "$MAX_INSTANCES" || die "--max-instances must be a positive integer"
 is_pos_int "$MAX_MINUTES" || die "--max-minutes must be a positive integer"
 is_pos_int "$REDUCERS" || die "--reducers must be a positive integer"
 ((MAX_INSTANCES <= HARD_MAX_INSTANCES)) || die "--max-instances $MAX_INSTANCES exceeds the hard cap $HARD_MAX_INSTANCES"
-((MAX_MINUTES <= HARD_MAX_MINUTES)) || die "--max-minutes $MAX_MINUTES exceeds the hard cap $HARD_MAX_MINUTES"
+# P15-WO-39: the cap of the chosen engine (workflow 150, direct 60). An unknown --engine is refused
+# below; it gets the direct cap here, the smaller one.
+MINUTES_CAP="$DIRECT_HARD_MAX_MINUTES"
+[[ "$ENGINE" != "workflow" ]] || MINUTES_CAP="$HARD_MAX_MINUTES"
+((MAX_MINUTES <= MINUTES_CAP)) || die "--max-minutes $MAX_MINUTES exceeds the hard cap $MINUTES_CAP"
+# P15-WO-39: --hadoop-max-candidates-per-member, a plain decimal integer 0..HADOOP_MAX_CANDIDATES_MAX
+# (the length test keeps an over-long number away from arithmetic). Above 0 it needs the Hadoop
+# step and the workflow engine (the state machine appends the driver flag; checked below).
+if ! [[ "$HADOOP_MAX_CANDIDATES" =~ ^(0|[1-9][0-9]{0,2})$ ]] || ((HADOOP_MAX_CANDIDATES > HADOOP_MAX_CANDIDATES_MAX)); then
+  die "--hadoop-max-candidates-per-member must be an integer 0..${HADOOP_MAX_CANDIDATES_MAX} (0 = off; got '${HADOOP_MAX_CANDIDATES}')"
+fi
+((HADOOP_MAX_CANDIDATES == 0 || RUN_HADOOP == 1)) ||
+  die "--hadoop-max-candidates-per-member ${HADOOP_MAX_CANDIDATES} needs the Hadoop step (it is the PipelineDriver's ${HADOOP_CAP_FLAG}); remove it with --no-hadoop"
 ((MAX_MINUTES >= 2)) || die "--max-minutes must be at least 2 (the server-side step timeout must be below it)"
 if [[ -z "$STEP_TIMEOUT_MINUTES" ]]; then
   if ((MAX_MINUTES > PROVISIONING_ALLOWANCE_MINUTES)); then
@@ -820,8 +863,10 @@ build_workflow_input() { # prints the execution input JSON (the state machine in
     --arg hjar "${base}/${JAR_KEY}" --arg boot "${base}/bootstrap/fetch-dtd.sh" --arg dtd "${base}/dtd/${DTD_FILE}" \
     --arg sjar "${base}/${SPARK_JAR_KEY}" --argjson hargs "$hadoop_json" --argjson sargs "$spark_json" \
     --argjson rtsha "$( ((RUN_SPARK == 1)) && spark_runtime_sha_json || echo '[]')" \
+    --argjson capk "$HADOOP_MAX_CANDIDATES" \
     '{snapshot:$snap, attempt:$attempt, capacityMode:$capacity, runHadoop:$runHadoop, runSpark:$runSpark}
-     + (if $runHadoop then {hadoopJarKey:$hjar, bootstrapKey:$boot, dtdKey:$dtd, hadoopArgs:$hargs} else {} end)
+     + (if $runHadoop then {hadoopJarKey:$hjar, bootstrapKey:$boot, dtdKey:$dtd, hadoopArgs:$hargs,
+         hadoopMaxCandidatesPerMember:$capk} else {} end)
      + (if $runSpark then {sparkJarKey:$sjar, sparkArgs:$sargs, sparkRuntimeSha256:$rtsha} else {} end)'
 }
 
@@ -838,6 +883,12 @@ workflow_main() {
   ((${#SNAPSHOT} <= WORKFLOW_MAX_SNAPSHOT_CHARS)) ||
     die "--snapshot is longer than the state machine's ${WORKFLOW_MAX_SNAPSHOT_CHARS} characters"
   ((${#DRIVER_ARGS[@]} <= WORKFLOW_MAX_ARGS)) || die "more than ${WORKFLOW_MAX_ARGS} Hadoop driver arguments"
+  # P15-WO-39: the cap flag reaches the driver only through hadoopMaxCandidatesPerMember (the
+  # Validate state refuses it inside hadoopArgs).
+  local da
+  for da in "${DRIVER_ARGS[@]}"; do
+    [[ "$da" != "$HADOOP_CAP_FLAG" ]] || die "the driver arguments must not carry ${HADOOP_CAP_FLAG} (it is passed as hadoopMaxCandidatesPerMember)"
+  done
   ((RUN_HADOOP == 1 || RUN_SPARK == 1)) || die "nothing to run: --no-hadoop without --run-spark"
   if ((RUN_SPARK == 1)); then
     [[ -n "$SPARK_JAR_KEY" ]] || SPARK_JAR_KEY="$SPARK_JAR_KEY_DEFAULT" # P15-WO-16
@@ -911,6 +962,11 @@ workflow_main() {
   if ((RUN_HADOOP == 1)); then
     echo "dblp input       : s3://${BUCKET:-<SC_ARTIFACT_BUCKET>}/${DBLP_KEY} (expected sha256 ${DBLP_SHA256:-<not given>})"
     echo "jsonl export     : ${EXPORT_ROOT}/${SNAPSHOT}/<runId>/phase4-jsonl/ (client heap ${SC_EMR_HADOOP_CLIENT_HEAP_MB:-<unset>} MiB)"
+    if ((HADOOP_MAX_CANDIDATES == 0)); then
+      echo "candidate cap    : off (hadoopMaxCandidatesPerMember 0; the driver argv is Experiment A's)"
+    else
+      echo "candidate cap    : ${HADOOP_CAP_FLAG} ${HADOOP_MAX_CANDIDATES} (hadoopMaxCandidatesPerMember ${HADOOP_MAX_CANDIDATES}; the state machine appends it after the hadoopArgs)"
+    fi
   fi
   if ((RUN_SPARK == 1)); then
     echo "spark inputs     : ${SPARK_INPUTS_RULE} OK; ${SPARK_MAIN_CLASS} s3://${BUCKET:-<SC_ARTIFACT_BUCKET>}/${PREFIX}/${ENVIRONMENT}/inputs/${SPARK_JAR_KEY}"
@@ -950,6 +1006,17 @@ workflow_main() {
     [[ "$(record_value engine)" == "workflow" ]] || die "record lacks 'engine: workflow'"
     # P15-WO-06: the human approves the capacity mode (A: fixed, B: managed) by name.
     [[ "$(record_value capacity)" == "$CAPACITY" ]] || die "record 'capacity: $(record_value capacity)' does not match --capacity ${CAPACITY}"
+    # P15-WO-39: the candidate cap is a stated policy deviation the human re-approves by value. K > 0
+    # needs "hadoop-max-candidates-per-member: K" in the record; K = 0 accepts the key absent or 0.
+    local rk
+    rk="$(record_value hadoop-max-candidates-per-member)"
+    if ((HADOOP_MAX_CANDIDATES > 0)); then
+      [[ "$rk" == "$HADOOP_MAX_CANDIDATES" ]] ||
+        die "record 'hadoop-max-candidates-per-member: ${rk}' does not match --hadoop-max-candidates-per-member ${HADOOP_MAX_CANDIDATES} (the cap is a policy deviation the record must approve by value)"
+    else
+      [[ -z "$rk" || "$rk" == 0 ]] ||
+        die "record 'hadoop-max-candidates-per-member: ${rk}' approves a cap, but --hadoop-max-candidates-per-member is 0 (off)"
+    fi
   }
   if ((EXECUTE == 0)); then
     if [[ -n "$APPROVAL_RECORD" ]]; then
@@ -1059,7 +1126,7 @@ workflow_main() {
     --argjson maxSeconds "$SC_PIPELINE_MAX_SECONDS" --argjson hadoop "$( ((RUN_HADOOP == 1)) && echo true || echo false)" \
     --argjson spark "$( ((RUN_SPARK == 1)) && echo true || echo false)" --arg sparkJar "$SPARK_JAR_KEY" --arg jar "$JAR_KEY" \
     --arg outRoot "$OUTPUT_ROOT" --arg runId "$run_id" --arg runUri "$run_uri" \
-    --arg capacity "$CAPACITY" --argjson heap "$SC_EMR_HADOOP_CLIENT_HEAP_MB" \
+    --arg capacity "$CAPACITY" --argjson heap "$SC_EMR_HADOOP_CLIENT_HEAP_MB" --argjson capk "$HADOOP_MAX_CANDIDATES" \
     --arg heapEvidence "declared: SC_EMR_HADOOP_CLIENT_HEAP_MB as given by the caller (terraform output emr_bounds.hadoop_client_heap_mb), not read from the deployed state machine; authoritative: the -XX:MaxHeapSize=<bytes> line at the top of the Hadoop step's stdout (outputs.stepLogs)" \
     --argjson dblp "$( ((RUN_HADOOP == 1)) && dblp_json || echo null)" \
     --argjson sparkInputs "$( ((RUN_SPARK == 1)) && spark_inputs_json || echo null)" \
@@ -1074,7 +1141,8 @@ workflow_main() {
         runHadoop:$hadoop, runSpark:$spark, hadoopJarKey:(if $hadoop then $jar else null end),
         sparkJarKey:(if $spark then $sparkJar else null end), executionInput:"execution-input.json",
         capacityMode:$capacity, hadoopClientHeapMbDeclared:(if $hadoop then $heap else null end),
-        hadoopClientHeapEvidence:(if $hadoop then $heapEvidence else null end)},
+        hadoopClientHeapEvidence:(if $hadoop then $heapEvidence else null end),
+        hadoopMaxCandidatesPerMember:(if $hadoop then $capk else null end)},
       inputs:{dblp:$dblp, spark:$sparkInputs, sparkRuntime:$sparkRuntime, checksumsSha256:$checksums,
         checksumsNote:"S3 key -> ChecksumSHA256 (base64 of the whole-object sha256) of every staged input, read with head-object --checksum-mode ENABLED before start-execution (P15-WO-16a)"},
       runIds:{executionArn:$exec, hadoopRunId:(if $runId == "" then null else $runId end), emrClusterId:$cluster},
@@ -1097,6 +1165,9 @@ if ((RUN_HADOOP == 0 || RUN_SPARK == 1)) || [[ -n "$SPARK_JAR_KEY" ]] || ((${#SP
 fi
 # The direct engine creates instance groups without scaling: fixed capacity only.
 [[ "$CAPACITY" == "fixed" ]] || die "--capacity ${CAPACITY} needs --engine workflow (the direct engine has fixed capacity only)"
+# P15-WO-39: the candidate cap is plumbed through the state machine only (Experiment B runs there).
+((HADOOP_MAX_CANDIDATES == 0)) ||
+  die "--hadoop-max-candidates-per-member ${HADOOP_MAX_CANDIDATES} needs --engine workflow (the state machine appends ${HADOOP_CAP_FLAG}; the direct engine's step argv is unchanged)"
 
 # ---------------------------------------------------------------- dry-run
 print_plan() {
@@ -1105,7 +1176,7 @@ print_plan() {
   echo "environment      : ${ENVIRONMENT}"
   echo "dataset snapshot : ${SNAPSHOT}"
   echo "attempt          : ${ATTEMPT}"
-  echo "bounds           : instances<=${MAX_INSTANCES} (hard cap ${HARD_MAX_INSTANCES}), minutes<=${MAX_MINUTES} (hard cap ${HARD_MAX_MINUTES}), type=${INSTANCE_TYPE}"
+  echo "bounds           : instances<=${MAX_INSTANCES} (hard cap ${HARD_MAX_INSTANCES}), minutes<=${MAX_MINUTES} (hard cap ${DIRECT_HARD_MAX_MINUTES}), type=${INSTANCE_TYPE}"
   echo "server-side bound: step timeout ${STEP_TIMEOUT_MINUTES} min (${STEP_TIMEOUT_SECONDS}s, kill after +${KILL_AFTER_SECONDS}s; ActionOnFailure=TERMINATE_CLUSTER)"
   echo "server-side bound: --auto-termination-policy ${AUTO_TERMINATION_POLICY} (idle seconds) and --auto-terminate"
   echo "server-side bound: worst case after a lost client = provisioning + ${STEP_TIMEOUT_SECONDS}s + ${KILL_AFTER_SECONDS}s + termination (provisioning not bounded by this script)"

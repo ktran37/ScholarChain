@@ -162,6 +162,9 @@ def main():
                    for k in ("workCounters", "frameworkTotals", "frameworkNotRecordedForJobs", "elapsedMillisPerJob")},
         "firstRunChecks": [s.get("checks") for s in ((hc.get("hadoopCluster") or {}).get("steps") or [])],
         "exportManifestPresent": hc.get("exportManifestPresent", NR),
+        # P15-WO-40: the Hadoop stage's candidate cap K (0 = off); "not recorded" for a stage result
+        # written before the flag existed
+        "hadoopMaxCandidatesPerMember": by.get("hadoop", ({}, {}))[0].get("hadoopMaxCandidatesPerMember", NR),
         "er": by.get("er", ({}, {}))[1].get("er", NR),
         "spark": by.get("spark", ({}, {}))[1].get("spark", NR),
         "sparkFirstRunChecks": [s.get("checks") for s in (((by.get("spark", ({}, {}))[1]).get("sparkCluster") or {}).get("steps") or [])],

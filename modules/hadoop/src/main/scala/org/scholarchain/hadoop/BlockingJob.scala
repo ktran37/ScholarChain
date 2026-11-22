@@ -36,7 +36,8 @@ final class BlockGroupingComparator extends WritableComparator(classOf[Text], tr
   * shuffle key `block\u0001<type>\u0001<key>\u0001<memberId>\u0001<valueHash>`. Partitioner
   * `BlockPartitioner`, grouping comparator `BlockGroupingComparator`, default Text sort comparator.
   * Reduce: `BlockingLogic.reduce` with `RunConfig.maxBlockSize`; a reducer never holds more than
-  * `maxBlockSize` members. Output:
+  * `maxBlockSize` members; with `RunConfig.maxCandidatesPerMember` K > 0 a block of more than
+  * `2K + 1` members keeps only its hash-ring pairs (`BlockingLogic.CandidateCapVersion`). Output:
   * `<root>/<snapshot>/<runId>/blocking/{match-candidates,block-overflow,rejects,stats}/part-*`.
   */
 object BlockingJob {
@@ -53,7 +54,9 @@ object BlockingJob {
       rc.datasetSnapshot,
       rc.inputPaths.getOrElse("works", ""),
       rc.maxBlockSize,
-      rc.maxTeamSize
+      rc.maxTeamSize,
+      BlockingLogic.ruleVersionFor(rc.maxCandidatesPerMember),
+      rc.maxCandidatesPerMember
     )
 
   final class BlockMapper extends Mapper[Text, Text, Text, Text] {
@@ -77,7 +80,7 @@ object BlockingJob {
             SourceType.DERIVED,
             rc.datasetSnapshot,
             JobSupport.inputPath(context.getInputSplit),
-            BlockingLogic.RuleVersion,
+            p.ruleVersion,
             Name
           )
           base

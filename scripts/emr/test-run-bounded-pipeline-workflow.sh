@@ -54,6 +54,12 @@ write_record docs/agent-runs/test/human-gate-pipeline-no-capacity.md "approval: 
   "max-instances: 2" "max-minutes: 60" "instance-type: m6g.xlarge" "estimated-cost-usd: 0.40" "max-cost-usd: 1" "engine: workflow"
 write_record docs/agent-runs/test/human-gate-pipeline-managed.md "approval: bounded-pipeline-run" "environment: course" \
   "max-instances: 3" "max-minutes: 60" "instance-type: m6g.xlarge" "estimated-cost-usd: 0.60" "max-cost-usd: 1" "engine: workflow" "capacity: managed"
+# P15-WO-39: an Experiment B record (managed, 3 nodes, 150 minutes, the workflow engine's new cap).
+write_record docs/agent-runs/test/human-gate-pipeline-b.md "approval: bounded-pipeline-run" "environment: course" \
+  "max-instances: 3" "max-minutes: 150" "instance-type: m6g.xlarge" "estimated-cost-usd: 1.00" "max-cost-usd: 2" "engine: workflow" "capacity: managed" \
+  "hadoop-max-candidates-per-member: 5"
+write_record docs/agent-runs/test/human-gate-pipeline-b-nocap.md "approval: bounded-pipeline-run" "environment: course" \
+  "max-instances: 3" "max-minutes: 150" "instance-type: m6g.xlarge" "estimated-cost-usd: 1.00" "max-cost-usd: 2" "engine: workflow" "capacity: managed"
 commit_all "human: pipeline records" >/dev/null
 REC=docs/agent-runs/test/human-gate-pipeline.md
 REC_MANAGED=docs/agent-runs/test/human-gate-pipeline-managed.md
@@ -148,7 +154,7 @@ jq -e --arg sm "$SM" --arg head "$(head_of)" --arg run "s3://example-artifact-bu
   .gitSha == $head and .region == "us-east-1" and .stateMachineArn == $sm
   and (.configuration | del(.hadoopClientHeapEvidence)) == {instanceType: "m6g.xlarge", maxNodes: 2, maxMinutes: 60, executionTimeoutSeconds: 3600, runHadoop: true,
     runSpark: false, hadoopJarKey: "jars/scholarchain-hadoop-assembly.jar", sparkJarKey: null, executionInput: "execution-input.json",
-    capacityMode: "fixed", hadoopClientHeapMbDeclared: 3072}
+    capacityMode: "fixed", hadoopClientHeapMbDeclared: 3072, hadoopMaxCandidatesPerMember: 0}
   and (.configuration.hadoopClientHeapEvidence | startswith("declared: SC_EMR_HADOOP_CLIENT_HEAP_MB as given by the caller")
     and contains("authoritative: the -XX:MaxHeapSize=<bytes> line at the top of the Hadoop step'"'"'s stdout"))
   and .runIds.executionArn == .executionArn and .runIds.hadoopRunId == "run-20261116T000000Z-abcdef01" and .runIds.emrClusterId == "j-FAKE123"
@@ -663,6 +669,93 @@ grep -qxF 'readonly SPARK_RUNTIME_FILES=(spark-3.5.9-bin-hadoop3-scala2.13.tgz h
 grep -qF 'prefix     = "s3://${var.artifact_bucket_name}/bounded-run/${var.environment}/inputs/spark-runtime/"' "$TF_WORKFLOW" ||
   fail "modules/workflow spark_runtime.prefix is not bounded-run/<env>/inputs/spark-runtime/"
 ok "P15-WO-24 ties: SPARK_RUNTIME_FILES = modules/workflow spark_runtime file names, under bounded-run/<env>/inputs/spark-runtime/, each documented in scripts/README.md"
+
+# ---------------------------------------------------------------- P15-WO-39: --hadoop-max-candidates-per-member and the B bounds
+# The flag goes into the execution input as hadoopMaxCandidatesPerMember (always sent with the Hadoop
+# step; 0 = off, the default); the state machine appends --max-candidates-per-member K after the
+# hadoopArgs only when K > 0 (modules/workflow HadoopStepCapped). The hadoopArgs themselves never
+# change, so K = 0 (given or not) gives exactly the step argv of Experiment A.
+sc() { sed -n "s/^readonly $1=\([0-9]*\).*/\1/p" "$SCRIPT"; }
+B_ENV=("${WF_ENV[@]}" SC_PIPELINE_MAX_SECONDS=8940)
+B=(--engine workflow --env course --snapshot snapshot-test --instance-type m6g.xlarge --capacity managed --max-instances 3 --max-minutes 149)
+in_of() { sed -n '/^execution input  :$/,/^Planned actions/p' "$1" | sed '1d;$d'; }
+fake_success
+reset_fake_logs
+run_ok "K absent" "${T}/k-absent.out" env "${WF_ENV[@]}" bash "$SCRIPT" "${WF[@]}"
+run_ok "K 0" "${T}/k-0.out" env "${WF_ENV[@]}" bash "$SCRIPT" "${WF[@]}" --hadoop-max-candidates-per-member 0
+run_ok "K 5" "${T}/k-5.out" env "${WF_ENV[@]}" bash "$SCRIPT" "${WF[@]}" --hadoop-max-candidates-per-member 5
+in_of "${T}/k-absent.out" >"${T}/k-absent.json"
+in_of "${T}/k-0.out" >"${T}/k-0.json"
+in_of "${T}/k-5.out" >"${T}/k-5.json"
+cmp -s "${T}/k-absent.json" "${T}/k-0.json" || fail "K 0 and K absent give different execution inputs: $(diff "${T}/k-absent.json" "${T}/k-0.json")"
+jq -e '.hadoopMaxCandidatesPerMember == 0 and (.hadoopArgs | index("--max-candidates-per-member")) == null' "${T}/k-0.json" >/dev/null ||
+  fail "K 0 input: $(cat "${T}/k-0.json")"
+jq -e --slurpfile z "${T}/k-0.json" '.hadoopMaxCandidatesPerMember == 5 and .hadoopArgs == $z[0].hadoopArgs and (del(.hadoopMaxCandidatesPerMember) == ($z[0] | del(.hadoopMaxCandidatesPerMember)))' \
+  "${T}/k-5.json" >/dev/null || fail "K 5 input differs from K 0 in more than hadoopMaxCandidatesPerMember: $(cat "${T}/k-5.json")"
+has "${T}/k-0.out" "candidate cap    : off (hadoopMaxCandidatesPerMember 0; the driver argv is Experiment A's)"
+has "${T}/k-5.out" "candidate cap    : --max-candidates-per-member 5 (hadoopMaxCandidatesPerMember 5; the state machine appends it after the hadoopArgs)"
+ok "P15-WO-39: K absent and K 0 give the same execution input (hadoopMaxCandidatesPerMember 0, no flag in hadoopArgs); K 5 differs only in hadoopMaxCandidatesPerMember 5 (the hadoopArgs are identical; the state machine appends the flag)"
+for bad in -1 251 05 1.5 abc "" 99999999999999999999; do
+  run_refused "K '${bad}'" "--hadoop-max-candidates-per-member must be an integer 0..250" env "${WF_ENV[@]}" bash "$SCRIPT" "${WF[@]}" --hadoop-max-candidates-per-member "$bad"
+done
+run_ok "K 250 (the bound)" "${T}/k-250.out" env "${WF_ENV[@]}" bash "$SCRIPT" "${WF[@]}" --hadoop-max-candidates-per-member 250
+in_of "${T}/k-250.out" | jq -e '.hadoopMaxCandidatesPerMember == 250' >/dev/null || fail "K 250 input"
+spark_sa 1
+run_refused "K 5 without the Hadoop step" "--hadoop-max-candidates-per-member 5 needs the Hadoop step (it is the PipelineDriver's --max-candidates-per-member); remove it with --no-hadoop" \
+  env "${WF_ENV[@]}" bash "$SCRIPT" "${WF[@]}" --no-hadoop --run-spark "${SA[@]}" --hadoop-max-candidates-per-member 5
+run_ok "K 0 without the Hadoop step" "${T}/k-0-spark.out" env "${WF_ENV[@]}" bash "$SCRIPT" "${WF[@]}" --no-hadoop --run-spark "${SA[@]}" --hadoop-max-candidates-per-member 0
+in_of "${T}/k-0-spark.out" | jq -e 'has("hadoopMaxCandidatesPerMember") | not' >/dev/null || fail "a Spark-only input carries hadoopMaxCandidatesPerMember"
+run_refused "K 5 on the direct engine" "--hadoop-max-candidates-per-member 5 needs --engine workflow" \
+  bash "$SCRIPT" --env course --snapshot snapshot-test --instance-type m6g.xlarge --hadoop-max-candidates-per-member 5
+run_ok "K 0 on the direct engine" "${T}/k-0-direct.out" bash "$SCRIPT" --env course --snapshot snapshot-test --instance-type m6g.xlarge --hadoop-max-candidates-per-member 0
+no_aws_calls "P15-WO-39 flag dry runs"
+ok "P15-WO-39: --hadoop-max-candidates-per-member accepts integers 0..250 only (no sign, leading zero, fraction or overflow), is refused above 0 without the Hadoop step or on the direct engine, and a Spark-only input carries no cap field"
+# B at the new bounds: managed, 3 nodes, the 8940 s worst case, --max-minutes 149 (ceil(8940 / 60)).
+fake_success
+reset_fake_logs
+out="${T}/wf-b.out"
+run_ok "B1-style execute (managed, K 5, worst case 8940 s)" "$out" env "${B_ENV[@]}" bash "$SCRIPT" "${B[@]}" --hadoop-max-candidates-per-member 5 \
+  --execute --approval-record docs/agent-runs/test/human-gate-pipeline-b.md --report-dir "${T}/report-b"
+jq -e '.hadoopMaxCandidatesPerMember == 5 and .capacityMode == "managed" and (.hadoopArgs | index("--max-candidates-per-member")) == null' \
+  "${FAKE_DIR}/start-input.json" >/dev/null || fail "B started input: $(cat "${FAKE_DIR}/start-input.json")"
+cmp -s "${FAKE_DIR}/start-input.json" "${T}/report-b/execution-input.json" || fail "B: the started input differs from the reported input"
+jq -e '.configuration.hadoopMaxCandidatesPerMember == 5 and .configuration.maxMinutes == 149 and .configuration.executionTimeoutSeconds == 8940
+  and .configuration.capacityMode == "managed" and .configuration.maxNodes == 3' "${T}/report-b/run-summary.json" >/dev/null ||
+  fail "B run-summary.json: $(jq -c .configuration "${T}/report-b/run-summary.json")"
+ok "P15-WO-39: a B1-style run (managed, 3 nodes, worst case 8940 s, --max-minutes 149) starts with hadoopMaxCandidatesPerMember 5 in the execution input and records it in run-summary.json configuration"
+fake_success # clears the attempt claim of that run for the dry runs below
+reset_fake_logs
+# The record approves the cap by value: K 5 needs "hadoop-max-candidates-per-member: 5"; a record
+# with the cap refuses K 0; another K is refused.
+run_refused "K 5, record without the cap" "record 'hadoop-max-candidates-per-member: ' does not match --hadoop-max-candidates-per-member 5" \
+  env "${B_ENV[@]}" bash "$SCRIPT" "${B[@]}" --hadoop-max-candidates-per-member 5 --execute --approval-record docs/agent-runs/test/human-gate-pipeline-b-nocap.md --report-dir "${T}/r-b-nocap"
+run_refused "K 3, record approves 5" "record 'hadoop-max-candidates-per-member: 5' does not match --hadoop-max-candidates-per-member 3" \
+  env "${B_ENV[@]}" bash "$SCRIPT" "${B[@]}" --hadoop-max-candidates-per-member 3 --approval-record docs/agent-runs/test/human-gate-pipeline-b.md
+run_refused "K 0, record approves 5" "record 'hadoop-max-candidates-per-member: 5' approves a cap, but --hadoop-max-candidates-per-member is 0 (off)" \
+  env "${B_ENV[@]}" bash "$SCRIPT" "${B[@]}" --approval-record docs/agent-runs/test/human-gate-pipeline-b.md
+run_ok "K 0, record without the cap" "${T}/b-k0.out" env "${B_ENV[@]}" bash "$SCRIPT" "${B[@]}" --approval-record docs/agent-runs/test/human-gate-pipeline-b-nocap.md
+[[ "$(starts)" == 0 ]] || fail "a cap/record mismatch started an execution: $(aws_calls)"
+ok "P15-WO-39: the approval record approves the cap by value (K 5 needs 'hadoop-max-candidates-per-member: 5'; another K or K 0 with a cap line is refused before start-execution; K 0 needs no line)"
+run_refused "B with --max-minutes 148" "--max-minutes 148 is below the state machine's worst case 8940s" env "${B_ENV[@]}" bash "$SCRIPT" "${B[@]/149/148}"
+run_refused "workflow above the hard cap" "--max-minutes 151 exceeds the hard cap 150" env "${B_ENV[@]}" bash "$SCRIPT" "${B[@]/149/151}"
+run_ok "workflow at the hard cap" "${T}/wf-150.out" env "${B_ENV[@]}" bash "$SCRIPT" "${B[@]/149/150}"
+run_refused "B with an A record (max-minutes 60)" "--max-minutes 149 exceeds approved 60" env "${B_ENV[@]}" bash "$SCRIPT" "${B[@]}" --approval-record "$REC_MANAGED"
+run_refused "direct engine keeps its 60-minute cap" "--max-minutes 61 exceeds the hard cap 60" \
+  bash "$SCRIPT" --env course --snapshot snapshot-test --instance-type m6g.xlarge --max-minutes 61
+run_ok "direct engine at 60 minutes" "${T}/d-60.out" bash "$SCRIPT" --env course --snapshot snapshot-test --instance-type m6g.xlarge --max-minutes 60
+no_aws_calls "P15-WO-39 bound refusals"
+ok "P15-WO-39: the workflow engine's hard cap is 150 minutes (151 refused, 150 accepted; --max-minutes must still cover the 8940 s worst case; an A record's max-minutes 60 refuses a B run); the direct engine keeps 60"
+# Ties to modules/workflow: the bound and the flag name of HadoopStepCapped, the cap of the worst case.
+tf_k="$(sed -n 's/^  max_candidates_per_member *= \([0-9]*\).*/\1/p' "$TF_WORKFLOW")"
+[[ -n "$tf_k" && "$tf_k" == "$(sc HADOOP_MAX_CANDIDATES_MAX)" ]] || fail "K bound: Terraform '${tf_k}' vs script '$(sc HADOOP_MAX_CANDIDATES_MAX)'"
+grep -qF "['--max-candidates-per-member', \$string(" "$TF_WORKFLOW" || fail "modules/workflow HadoopStepCapped does not append --max-candidates-per-member"
+grep -qF '$k <= ${local.max_candidates_per_member} and' "$TF_WORKFLOW" || fail "the Validate state does not bound hadoopMaxCandidatesPerMember by max_candidates_per_member"
+grep -qxF 'readonly HADOOP_CAP_FLAG="--max-candidates-per-member"' "$SCRIPT" || fail "the script's driver flag name changed"
+tf_cap="$(sed -n 's/^  max_execution_seconds *= \([0-9]*\).*/\1/p' "$TF_WORKFLOW")"
+[[ -n "$tf_cap" && "$tf_cap" == $(($(sc HARD_MAX_MINUTES) * 60)) ]] || fail "worst-case cap: Terraform '${tf_cap}' vs script HARD_MAX_MINUTES $(sc HARD_MAX_MINUTES) x 60"
+grep -qF 'condition     = local.execution_timeout <= local.max_execution_seconds' "$TF_WORKFLOW" || fail "the bounds precondition no longer uses max_execution_seconds"
+[[ "$(sc DIRECT_HARD_MAX_MINUTES)" == 60 ]] || fail "DIRECT_HARD_MAX_MINUTES changed"
+ok "P15-WO-39 ties: HADOOP_MAX_CANDIDATES_MAX ${tf_k} = modules/workflow max_candidates_per_member, the Validate state's bound; HadoopStepCapped appends --max-candidates-per-member; HARD_MAX_MINUTES x 60 = modules/workflow max_execution_seconds ${tf_cap} (the precondition); the direct engine's cap stays 60"
 
 # ---------------------------------------------------------------- input contract vs the Validate state
 awk '/^  validate = <<-EOT$/ { on = 1; next } on && /^  EOT$/ { exit } on { print }' "$TF_WORKFLOW" >"${T}/validate.jsonata"

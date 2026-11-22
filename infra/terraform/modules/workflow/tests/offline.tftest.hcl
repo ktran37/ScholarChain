@@ -30,8 +30,8 @@ variables {
   spot_task_max_nodes         = 1
   idle_timeout_seconds        = 600
   provision_timeout_seconds   = 840
-  hadoop_step_timeout_seconds = 900
-  spark_step_timeout_seconds  = 840
+  hadoop_step_timeout_seconds = 2880
+  spark_step_timeout_seconds  = 4200
   hadoop_client_heap_mb       = 3072
 }
 
@@ -172,7 +172,7 @@ run "spark_step_on_staged_apache_spark_2_13" {
 
   assert {
     condition = (
-      slice(jsondecode(local.spark_args_prefix), 0, 5) == ["timeout", "--kill-after=120", "840", "bash", "-c"] &&
+      slice(jsondecode(local.spark_args_prefix), 0, 5) == ["timeout", "--kill-after=120", "4200", "bash", "-c"] &&
       slice(jsondecode(local.spark_args_prefix), 6, 9) == [
         "scholarchain-spark-analytics",
         "s3://artifact/bounded-run/course/inputs/spark-runtime/",
@@ -180,7 +180,7 @@ run "spark_step_on_staged_apache_spark_2_13" {
       ] &&
       length(jsondecode(local.spark_args_prefix)) == 9
     )
-    error_message = "The Spark step must run a bash -c wrapper inside the unchanged server-side timeout (840 s, kill after 120 s), with the runtime prefix and SparkAnalyticsMain as its first parameters."
+    error_message = "The Spark step must run a bash -c wrapper inside the server-side timeout (4200 s since P15-WO-39, kill after 120 s), with the runtime prefix and SparkAnalyticsMain as its first parameters."
   }
   assert {
     condition = alltrue([for s in [
@@ -228,7 +228,7 @@ run "spark_step_on_staged_apache_spark_2_13" {
       strcontains(local.definition.States.SparkStep.Arguments.Step.HadoopJarStep.Args, "$append(${local.spark_args_prefix}, $append($states.context.Execution.Input.sparkRuntimeSha256, $append(['s3://artifact/' & $states.context.Execution.Input.sparkJarKey], $states.context.Execution.Input.sparkArgs)))") &&
       local.definition.States.SparkStep.Arguments.Step.ActionOnFailure == "TERMINATE_CLUSTER" &&
       local.definition.States.SparkStep.Arguments.Step.HadoopJarStep.Jar == "command-runner.jar" &&
-      local.definition.States.SparkStep.TimeoutSeconds == 840 + 120 + 120
+      local.definition.States.SparkStep.TimeoutSeconds == 4200 + 120 + 120
     )
     error_message = "The Spark step must pass the three sha256 values, the jar URI and the unchanged sparkArgs, keep ActionOnFailure, command-runner.jar and its Task timeout."
   }
@@ -245,8 +245,8 @@ run "spark_step_on_staged_apache_spark_2_13" {
     error_message = "The EMR instance role must read bounded-run/* (the staged Spark runtime)."
   }
   assert {
-    condition     = output.emr_bounds.execution_timeout_seconds == 840 + 900 + 60 + 840 + 120 + 240 + 600
-    error_message = "The execution worst case must not change."
+    condition     = output.emr_bounds.execution_timeout_seconds == 840 + 2880 + 60 + 4200 + 120 + 240 + 600
+    error_message = "The execution worst case is provisioning + Hadoop + kill + Spark + kill + margins + termination (8940 s at the P15-WO-39 bounds)."
   }
 }
 
@@ -327,4 +327,95 @@ run "more_than_three_nodes_refused" {
     spot_task_max_nodes = 2
   }
   expect_failures = [terraform_data.bounds]
+}
+
+# P15-WO-39 (Experiment B at about 50,000 works; human decision "I want continue working",
+# 2026-11-22): bounds for B. Hadoop step 900 -> 2880 s (B about 5.6x A1's ~300 s of jobs, P15-WO-29),
+# Spark step 840 -> 4200 s (P15-WO-28), execution worst case 3600 -> 8940 s, under the new cap of
+# 9000 s (scripts/run-bounded-pipeline.sh HARD_MAX_MINUTES 150 for the workflow engine).
+run "b_bounds_and_execution_cap" {
+  command = plan
+
+  assert {
+    condition = (
+      slice(jsondecode(local.hadoop_args_prefix), 0, 3) == ["timeout", "--kill-after=60", "2880"] &&
+      local.definition.States.HadoopStep.TimeoutSeconds == 2880 + 60 + 120 &&
+      local.definition.States.HadoopStepCapped.TimeoutSeconds == 2880 + 60 + 120 &&
+      local.definition.States.SparkStep.TimeoutSeconds == 4200 + 120 + 120 &&
+      local.definition.TimeoutSeconds == 8940 && output.emr_bounds.execution_timeout_seconds == 8940 &&
+      local.max_execution_seconds == 9000
+    )
+    error_message = "P15-WO-39: Hadoop step 2880 s (Task 3060 s), Spark step 4200 s (Task 4440 s), execution 8940 s, cap 9000 s."
+  }
+}
+
+run "execution_worst_case_at_the_cap_accepted" {
+  command = plan
+  variables {
+    hadoop_step_timeout_seconds = 2940
+  }
+  assert {
+    condition     = output.emr_bounds.execution_timeout_seconds == 9000
+    error_message = "A worst case of exactly 9000 s is within the cap."
+  }
+}
+
+run "execution_worst_case_above_the_cap_refused" {
+  command = plan
+  variables {
+    hadoop_step_timeout_seconds = 2941
+  }
+  expect_failures = [terraform_data.bounds]
+}
+
+# P15-WO-39 item 1: the execution input field hadoopMaxCandidatesPerMember (integer 0..250, absent =
+# 0 = off) adds `--max-candidates-per-member K` after the hadoopArgs, in a second Hadoop step state.
+# K = 0 or absent runs HadoopStep, whose Args expression is unchanged from P15-WO-38's base (so the
+# driver argv is byte-identical to Experiment A's); K > 0 runs HadoopStepCapped, which differs from it
+# only in that expression.
+run "hadoop_candidate_cap_plumbing" {
+  command = plan
+
+  assert {
+    condition     = local.definition.States.HadoopStep.Arguments.Step.HadoopJarStep.Args == "{% $append(${local.hadoop_args_prefix}, $append(['s3://artifact/' & $states.context.Execution.Input.hadoopJarKey, '/home/hadoop/scholarchain-hadoop-assembly.jar', 'org.scholarchain.hadoop.PipelineDriver'], $states.context.Execution.Input.hadoopArgs)) %}"
+    error_message = "K = 0 or absent: the HadoopStep Args expression must be exactly the pre-P15-WO-39 one (byte-identical step argv)."
+  }
+  assert {
+    condition     = local.definition.States.HadoopStepCapped.Arguments.Step.HadoopJarStep.Args == "{% $append(${local.hadoop_args_prefix}, $append(['s3://artifact/' & $states.context.Execution.Input.hadoopJarKey, '/home/hadoop/scholarchain-hadoop-assembly.jar', 'org.scholarchain.hadoop.PipelineDriver'], $append($states.context.Execution.Input.hadoopArgs, ['--max-candidates-per-member', $string($states.context.Execution.Input.hadoopMaxCandidatesPerMember)]))) %}"
+    error_message = "K > 0: HadoopStepCapped must append exactly --max-candidates-per-member <K> after the hadoopArgs."
+  }
+  assert {
+    condition = (
+      { for k, v in local.definition.States.HadoopStepCapped : k => v if k != "Arguments" } == { for k, v in local.definition.States.HadoopStep : k => v if k != "Arguments" } &&
+      local.definition.States.HadoopStepCapped.Arguments.ClusterId == local.definition.States.HadoopStep.Arguments.ClusterId &&
+      { for k, v in local.definition.States.HadoopStepCapped.Arguments.Step : k => v if k != "HadoopJarStep" } == { for k, v in local.definition.States.HadoopStep.Arguments.Step : k => v if k != "HadoopJarStep" } &&
+      local.definition.States.HadoopStepCapped.Arguments.Step.HadoopJarStep.Jar == "command-runner.jar" &&
+      local.definition.States.HadoopStepCapped.Arguments.Step.Name == "scholarchain-pipeline-driver" &&
+      local.definition.States.HadoopStepCapped.Arguments.Step.ActionOnFailure == "TERMINATE_CLUSTER" &&
+      local.definition.States.HadoopStepCapped.Catch[0].Next == "TerminateAfterFailure" &&
+      local.definition.States.HadoopStepCapped.Next == "AfterHadoop"
+    )
+    error_message = "HadoopStepCapped must equal HadoopStep (timeout, Catch, Next, step name, ActionOnFailure, jar) except its Args expression."
+  }
+  assert {
+    condition = (
+      local.definition.States.FirstStep.Choices == [
+        { Condition = "{% $states.context.Execution.Input.runHadoop and $states.context.Execution.Input.hadoopMaxCandidatesPerMember > 0 %}", Next = "HadoopStepCapped" },
+        { Condition = "{% $states.context.Execution.Input.runHadoop %}", Next = "HadoopStep" },
+      ] &&
+      local.definition.States.FirstStep.Default == "SparkStep"
+    )
+    error_message = "FirstStep must route runHadoop with K > 0 to HadoopStepCapped, other runHadoop inputs to HadoopStep, the rest to SparkStep."
+  }
+  assert {
+    condition = (
+      strcontains(local.validate, "$capk := function($k) { $not($exists($k)) or ($type($k) = 'number' and $k >= 0 and $k <= 250 and $k = $floor($k)) };") &&
+      strcontains(local.validate, "$args($in.hadoopArgs) and $capk($in.hadoopMaxCandidatesPerMember) and $count($in.hadoopArgs[$ = '--max-candidates-per-member']) = 0")
+    )
+    error_message = "Validate must accept hadoopMaxCandidatesPerMember absent or an integer 0..250, and refuse --max-candidates-per-member inside hadoopArgs."
+  }
+  assert {
+    condition     = length([for s in keys(local.definition.States) : s if startswith(s, "HadoopStep")]) == 2
+    error_message = "Exactly two Hadoop step states (HadoopStep, HadoopStepCapped)."
+  }
 }

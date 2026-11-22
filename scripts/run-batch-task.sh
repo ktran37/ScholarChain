@@ -57,10 +57,11 @@
 #                      to 2048 output tokens: at most calls x 3 x 2048 output tokens (614400 at
 #                      100 calls), input tokens on top. Output is create-only under
 #                      curated/entity-resolution/<S>/<erRunId>/ with manifest.json written last (a
-#                      folder without it is incomplete). Task size (P15-WO-09): 1 vCPU / 8 GB ARM
-#                      Fargate (Terraform), heap about 6 GiB, so the job reads at most about 780 MB
-#                      of export (max heap / 8); the dry run prints the size and the Fargate cost
-#                      bound, $0.06586/hour with the public IPv4 x --max-minutes.
+#                      folder without it is incomplete). Task size (P15-WO-09, P15-WO-39): 4 vCPU /
+#                      30 GB ARM Fargate (Terraform), heap 23040 MiB, so the job reads at most
+#                      min(2147483639, max heap / 8) = 2147483639 bytes of export; the dry run
+#                      prints the size, the input limit and the Fargate cost bound, $0.24132/hour
+#                      with the public IPv4 x --max-minutes.
 #   embedding          REFUSED as a one-off task: it runs only as the embedding-worker service. The
 #                      one-off embedding task role cannot receive from the queue (P13B-B7, review
 #                      P13B-R3-04 b), so such a task could only fail (exit 5).
@@ -155,16 +156,18 @@ readonly ER_MIN_BATCH_MAX_SECONDS=495
 # The least --max-minutes whose appended --max-seconds (--max-minutes x 60 - STOP_MARGIN_SECONDS)
 # reaches the floor: ceil((495 + 120) / 60) = 11 (BatchMain then gets 540 s).
 readonly ER_MIN_MAX_MINUTES=$(((ER_MIN_BATCH_MAX_SECONDS + STOP_MARGIN_SECONDS + 59) / 60))
-# P15-WO-09 (human decision 2026-11-20, "bigger ER task"): the entity-resolution task size, for the
-# dry run and the record's cost lines. The task definition sets it (Terraform modules/runtime
-# batch_sizes: 1 vCPU / 8 GB; this script never overrides it); the heap is -XX:MaxRAMPercentage=75.0
-# of the task memory (docker/batch/Dockerfile) and the input limit the JVM's max heap / 8 (services
-# EntityResolutionJob.HeapPerInputByte, rule services-er-input-limit/1). test-run-batch-task.sh ties
-# all four to those files.
-readonly ER_TASK_CPU_UNITS=1024
-readonly ER_TASK_MEMORY_MIB=8192
+# P15-WO-09 (human decision 2026-11-20, "bigger ER task") and P15-WO-39 (B2 at about 50,000 works):
+# the entity-resolution task size, for the dry run and the record's cost lines. The task definition
+# sets it (Terraform modules/runtime batch_sizes: 4 vCPU / 30 GB since P15-WO-39, was 1 vCPU / 8 GB;
+# this script never overrides it); the heap is -XX:MaxRAMPercentage=75.0 of the task memory
+# (docker/batch/Dockerfile) and the input limit min(MaxInputBytesCeiling, the JVM's max heap / 8)
+# (services EntityResolutionJob.HeapPerInputByte and MaxInputBytesCeiling = Int.MaxValue - 8, rule
+# services-er-input-limit/1). test-run-batch-task.sh ties all five to those files.
+readonly ER_TASK_CPU_UNITS=4096
+readonly ER_TASK_MEMORY_MIB=30720
 readonly ER_HEAP_PERCENT=75
 readonly ER_HEAP_PER_INPUT_BYTE=8
+readonly ER_INPUT_CEILING_BYTES=2147483639
 # Public prices in units of $0.00001 (Fargate Linux/ARM us-east-1 per vCPU-hour and per GB-hour,
 # public IPv4 per hour; verified 2026-11-20, docs/agent-runs/phase-15/verification/public-pricing-2026-11-20.md).
 readonly FARGATE_ARM_VCPU_HOUR_E5=3238
@@ -327,8 +330,11 @@ if [[ "$FAMILY" == "entity-resolution" ]]; then
   ER_HOUR_IP_E5=$((ER_HOUR_E5 + PUBLIC_IPV4_HOUR_E5))
   ER_BOUND_E5=$(((ER_HOUR_IP_E5 * MAX_MINUTES + 59) / 60))
   ER_HEAP_MIB=$((ER_TASK_MEMORY_MIB * ER_HEAP_PERCENT / 100))
-  echo "  ER task size     : $((ER_TASK_CPU_UNITS / 1024)) vCPU / $((ER_TASK_MEMORY_MIB / 1024)) GB (${ER_TASK_CPU_UNITS} CPU units, ${ER_TASK_MEMORY_MIB} MiB), ARM64 Fargate, set by Terraform (modules/runtime batch_sizes; P15-WO-09), not overridden"
-  echo "  ER input limit   : the JVM's max heap / ${ER_HEAP_PER_INPUT_BYTE} (services-er-input-limit/1); heap at most ${ER_HEAP_MIB} MiB (-XX:MaxRAMPercentage=${ER_HEAP_PERCENT}.0 of ${ER_TASK_MEMORY_MIB} MiB, docker/batch/Dockerfile), so at most $((ER_HEAP_MIB * 1048576 / ER_HEAP_PER_INPUT_BYTE)) bytes of export read, about 780 MB as the JVM reports its heap (an estimate, not measured on the task)"
+  ER_HEAP_DIV=$((ER_HEAP_MIB * 1048576 / ER_HEAP_PER_INPUT_BYTE))
+  ER_LIMIT=$((ER_HEAP_DIV < ER_INPUT_CEILING_BYTES ? ER_HEAP_DIV : ER_INPUT_CEILING_BYTES))
+  if ((ER_LIMIT == ER_INPUT_CEILING_BYTES)); then ER_LIMIT_BY="the MaxInputBytesCeiling applies"; else ER_LIMIT_BY="max heap / ${ER_HEAP_PER_INPUT_BYTE} applies; the JVM reports a little less than its maximum heap"; fi
+  echo "  ER task size     : $((ER_TASK_CPU_UNITS / 1024)) vCPU / $((ER_TASK_MEMORY_MIB / 1024)) GB (${ER_TASK_CPU_UNITS} CPU units, ${ER_TASK_MEMORY_MIB} MiB), ARM64 Fargate, set by Terraform (modules/runtime batch_sizes; P15-WO-09, P15-WO-39), not overridden"
+  echo "  ER input limit   : min(${ER_INPUT_CEILING_BYTES}, the JVM's max heap / ${ER_HEAP_PER_INPUT_BYTE}) (services-er-input-limit/1); heap at most ${ER_HEAP_MIB} MiB (-XX:MaxRAMPercentage=${ER_HEAP_PERCENT}.0 of ${ER_TASK_MEMORY_MIB} MiB, docker/batch/Dockerfile), max heap / ${ER_HEAP_PER_INPUT_BYTE} at most ${ER_HEAP_DIV} bytes, so at most ${ER_LIMIT} bytes of export read (${ER_LIMIT_BY}; an estimate, not measured on the task)"
   echo "  ER task cost     : \$$(usd_e5 "$ER_HOUR_E5")/hour ($((ER_TASK_CPU_UNITS / 1024)) x \$$(usd_e5 "$FARGATE_ARM_VCPU_HOUR_E5")/vCPU-hour + $((ER_TASK_MEMORY_MIB / 1024)) x \$$(usd_e5 "$FARGATE_ARM_GB_HOUR_E5")/GB-hour, Fargate ARM, verified 2026-11-20) + public IPv4 \$$(usd_e5 "$PUBLIC_IPV4_HOUR_E5")/hour = \$$(usd_e5 "$ER_HOUR_IP_E5")/hour; at most \$$(usd_e5 "$ER_BOUND_E5") for --max-minutes ${MAX_MINUTES} (a calculation, not a measurement), model tokens on top"
   note "entity-resolution (P13B-B6-ER-01): firewalled adjudication, HELD_OUT gold pairs are skipped and never sent to a model; --run-id is the Hadoop run whose curated/hadoop/<snapshot>/<run-id>/phase4-jsonl/ export is read, and if that export is absent BatchMain exits 6 (REFUSED) with nothing written and no model call; output is create-only under curated/entity-resolution/<snapshot>/<erRunId>/, manifest.json last"
 fi

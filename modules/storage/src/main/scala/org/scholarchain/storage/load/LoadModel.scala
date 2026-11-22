@@ -93,7 +93,9 @@ import org.scholarchain.storage.api.schema.{TableNames, VectorIndexes}
   * a cap the vector entry loads as under `storage-loader/11`; the only additions are one RunLedger
   * read of the `vector-cap` step before the vector entry, and the report field
   * `EntryReport.vectorCap` (`null` then). Retrieval and the Neptune, DynamoDB and S3 loads are
-  * unchanged.
+  * unchanged. P15-WO-41 (no new rule version): the default and the upper bound of
+  * `LoadSettings.maxFileBytes` are 1 GiB (256 MiB before); a run with a file between the two is
+  * loaded instead of refused FILE_TOO_LARGE, and nothing a loaded run writes changes.
   */
 val LoaderRuleVersion: String = "storage-loader/12"
 
@@ -500,8 +502,12 @@ final case class RunLocation(root: ObjectKey, runId: String, snapshot: String)
   * @param clock
   *   the current time, for lease expiry and ledger `updatedAt` (tests pass a fixed clock)
   * @param maxFileBytes
-  *   largest file read into memory: every run data file (`RunFiles`) and every file of the Hadoop
-  *   enrichment export (`CuratedEnrichment`); a larger one is refused
+  *   largest file read into memory, checked against its `head` length before it is read: every run
+  *   data file (`RunFiles`) and every file of the Hadoop enrichment export (`CuratedEnrichment`); a
+  *   larger one is refused FILE_TOO_LARGE. 1 to `MaxFileBytesLimit` (1 GiB); default
+  *   `DefaultMaxFileBytes`, 1 GiB since P15-WO-41 (256 MiB before). Spark writes each loader table
+  *   as ONE part file, and Experiment B's semantic-summary JSON-lines file is estimated at about
+  *   259 to 286 MB, above the old 268,435,456 bytes
   * @param leaseSeconds
   *   how long the run lease and the graph-writer lease last without renewal; the loader renews the
   *   run lease before each write phase, and both leases before each Neptune submit and each status
@@ -551,7 +557,9 @@ final case class RunLocation(root: ObjectKey, runId: String, snapshot: String)
   * document bytes, plus the embeddings of one batch at a time (`vectorBatchSize` x `dimension` x 4
   * bytes, P8-WO-01). Whole-run memory is therefore several times the sum of the selected files plus
   * the export, and unbounded beyond the per-file cap; full scale needs streaming or set-based
-  * checks.
+  * checks. The per-file cap therefore keeps every single array within JVM limits and refuses absurd
+  * files before they are read; it does not bound the whole run, which the loader task's heap must
+  * (P15-WO-41 estimate for Experiment B: about 4 to 6 GB of a 12 GiB heap).
   */
 final case class LoadSettings(
     storage: StorageConfig,
@@ -569,7 +577,7 @@ final case class LoadSettings(
     retry: RetryPolicy = RetryPolicy.Default,
     listPageSize: Int = 1000,
     maxListPages: Int = 10000,
-    maxFileBytes: Long = 256L * 1024 * 1024,
+    maxFileBytes: Long = LoadSettings.DefaultMaxFileBytes,
     leaseSeconds: Long = 900,
     statusPolls: Int = 1,
     statusPollMillis: Long = 10000,
@@ -690,7 +698,8 @@ object LoadSettings {
     else if (s.clock == null) bad("clock", "is required")
     else if (s.listPageSize < 1 || s.listPageSize > 1000) bad("listPageSize", "must be 1..1000")
     else if (s.maxListPages < 1) bad("maxListPages", "must be at least 1")
-    else if (s.maxFileBytes < 1) bad("maxFileBytes", "must be positive")
+    else if (s.maxFileBytes < 1 || s.maxFileBytes > MaxFileBytesLimit)
+      bad("maxFileBytes", s"must be 1..$MaxFileBytesLimit")
     else if (s.leaseSeconds < 60 || s.leaseSeconds > 86400)
       bad("leaseSeconds", "must be 60..86400")
     else if (s.statusPolls < 1 || s.statusPolls > 1000) bad("statusPolls", "must be 1..1000")
@@ -728,6 +737,17 @@ object LoadSettings {
     * graph lease), one status call, and the ledger read and write that record its outcome.
     */
   val RetriedCallsPerRenewal: Int = 5
+
+  /** Upper bound of `maxFileBytes`: 1 GiB (1,073,741,824 bytes), P15-WO-41. Half the JVM array
+    * limit (about 2^31 elements), so the file's `Array[Byte]`, a growable buffer that doubles while
+    * the object is read, and the UTF-16 `char` array its text decodes to (at most one char per
+    * byte) each stay below that limit. Above it a file is refused FILE_TOO_LARGE before it is read;
+    * `check` refuses a larger setting.
+    */
+  val MaxFileBytesLimit: Long = 1L << 30
+
+  /** Default `maxFileBytes` (P15-WO-41): the limit itself, 1 GiB; 256 MiB before. */
+  val DefaultMaxFileBytes: Long = MaxFileBytesLimit
 
   /** Upper bound of `maxVectorsPerLoad`. */
   val MaxVectorsPerLoadLimit: Int = 1000000

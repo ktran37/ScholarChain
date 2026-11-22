@@ -54,7 +54,7 @@ class CRetryManifestTest(unittest.TestCase):
 
     def test_the_vector_plan_still_fits_with_attempt_1_counted_as_zero(self):
         a = int(load("p15-a4-loader-10k-r4")["resourceLimits"]["vectorCap"])
-        b = int(load("p15-b4-loader-50k")["resourceLimits"]["vectorCap"])
+        b = 8600  # B4's manifest share when C-r2 was added (P15-WO-40 later set it to 8,397: test_wo40_b_cap)
         c2 = load(RID)["resourceLimits"]["vectorBudget"]
         self.assertEqual(a + 0 + c2 + 3 + b, 9903)
         self.assertLessEqual(a + 0 + c2 + 3 + b, sc_vectors.PROJECT_CAP)

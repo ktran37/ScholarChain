@@ -1,0 +1,24 @@
+# Combined review of P15-WO-38, P15-WO-39/39a and P15-WO-40 (code-reviewer; condensed by the orchestrator)
+
+VERDICT: APPROVE WITH CONDITIONS. Commit, plan and apply may go ahead; B1 must not start until C1-C4 are met (stage_run refuses any change outside `docs/agent-runs/` between stages, so every fix lands before B1).
+
+1. HIGH (C1): B4 will probably be refused FILE_TOO_LARGE: the loader's fixed per-file limit (268,435,456 bytes, modules/storage) vs B's single semantic-summary part (about 259-286 MB, `partitions.output = 1`); stated only in the infra README, not routed. Fix before B1 (storage-engineer or spark-engineer) or the human accepts the risk. — Routed as P15-WO-41 (storage-engineer).
+2. MEDIUM (C2): B4's cost still prices the loader at 0.5 vCPU / 2 GB ($0.0283/h; test constant `test_wo40_b_cap.py:41`); at 2 vCPU / 16 GB ($0.12672/h) B4 is at least $3.49 and B at least $5.84; the ≤ $0.05 DynamoDB/S3 Vectors/S3 lump has no write arithmetic (reviewer estimate $0.2-0.7 for DynamoDB). — Routed as P15-WO-40a.
+3. MEDIUM (C3): nothing checks that the new state machine is deployed; B1 against the old one would run uncapped under the 900 s step timeout and could record K=5 for uncapped output. Procedural: apply, restage the Hadoop jar, confirm `emr_bounds.execution_timeout_seconds == 8940` before B1. Recommended code guard (K > 0 refuses unless 8940; post-run rule-version check). — Routed as P15-WO-40a.
+4. MEDIUM (C4): the cap docs say "every member keeps exactly 2K … n*K pairs", false once the smallest-common-key rule drops non-ring pairs (214,859 x 5 = up to 1,074,295 ring pairs vs 774,173 kept); `CAP_MEMBERS_CAPPED` counts member-block entries; recall at K=5 not measured — the human's B1 record accepts the loss explicitly (or entity-resolution-engineer measures gold-pair candidate recall). — Docs routed as P15-WO-38a.
+5. MEDIUM: the deployer role's 1-hour session vs B3 (> 60 min); a failed describe-execution labels B3 FAILED; check that the write profile re-assumes the role on its own, or raise `max_session_duration` (security change), or accept.
+6. LOW: "byte-identical to A" holds for the driver argv, run ID, candidates and A's stage_run command; the step timeout token (2880), execution input and run-summary keys differ; A's records cannot be replayed on the new bounds (documentation note).
+7. LOW: P15-WO-39a's expected plan omits the replaced loader task definition; both new task-definition revisions belong in the B2 and B4 records.
+8. LOW/INFO: no upper bound on K in stage_run (script refuses above 250); a stale "four streams in memory" paragraph in the infra README; IdleTimeout during the client-side export unverified; 77.6 % vs 76/78 % wording.
+
+Confirmed: A unaffected at K=0 (HadoopStep expression, routing, run ID and stage_run command pinned by tests); ring rule correct and deterministic; provenance and run-ID change with K; interface consistent end to end (ranges narrow in the right direction; the same record key read by stage_run and the script); bounds arithmetic (8,940 s ≤ 9,000 s = 150 x 60); EMR $0.6050 per cluster-hour; task sizes valid (ER input 58.2 % of the ceiling; loader heap 2x the upper estimate); B4 cap 8,397; ownership clean; no secrets or account numbers; fail-before credible. Evidence read: `sbt-check-wo38.log` (all Failed 0), target/check/20261122T040911Z (all requested steps PASSED), the experiment test log.
+
+Guard blocks (reported verbatim by the reviewer): compound/escaped greps, a pipe pattern, `grep` on a script and `git grep` not on its allowlist; not retried in another form.
+
+## Re-review of the fixes (P15-WO-41, 40a, 38a, 39b; condensed by the orchestrator)
+
+VERDICT: APPROVE WITH CONDITIONS. C1 cleared (1 GiB default reaches the deployed loader through `LoadSettings.fromConfig`; inclusive size check before reading; `storage-loader/12` kept, defensible). C2 cleared (B4 4.008 -> 4.01; B total 6.36 in all four manifests). C3 cleared (the 8,940 s Terraform output distinguishes the new state machine from the old 3,600 s; `run-bounded-pipeline.sh:1113` copies `_run-manifest.json` to the report directory; field names match `PipelineDriver.scala`). C4 docs cleared (recall loss still to be accepted in B1's record). LOWs 6-8 cleared.
+- N1 LOW, before B1: `infra/terraform/README.md` still states the old fixed 268,435,456-byte limit and FILE_TOO_LARGE, and a 3.4-5.5 GB peak (storage says 4-6 GB). Routed to infra-engineer as P15-WO-39c.
+- N2 procedural: the batch/loader image and the new task-definition revisions must be applied before B1 (stage_run compares the task-definition outputs between stages); confirm the image was built from the commit containing P15-WO-41.
+- Prior finding 5 (1-hour deployer session vs B3) still needs a human decision or acceptance.
+- Guard blocks reported verbatim by the reviewer (escaped grep patterns; `grep` on a source file not on its allowlist); reissued only in allowed forms.

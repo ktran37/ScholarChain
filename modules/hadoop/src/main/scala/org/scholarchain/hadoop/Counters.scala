@@ -27,6 +27,8 @@ enum ScholarChainCounters extends java.lang.Enum[ScholarChainCounters] {
   // H2 CJK name keys (blocking job).
   case NAME_KEYS_CJK_EMITTED, NAME_CJK_NAME_TOO_LONG, NAME_CJK_INVALID_TEXT
   case NAME_CJK_COARSE_BLOCKS_DROPPED
+  // P15-WO-38 per-block candidate cap (blocking job; only counted when the cap is on).
+  case CAP_BLOCKS_CAPPED, CAP_MEMBERS_CAPPED, CAP_CANDIDATES_DROPPED, CAP_CANDIDATES_KEPT
   // Stage B: identifier-join job.
   case IDENTIFIER_LINKS_EMITTED, IDENTIFIER_KEYS_SINGLETON, IDENTIFIER_KEYS_SEEN
 }

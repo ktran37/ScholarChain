@@ -6,7 +6,7 @@ Vector cap arithmetic (experiments/lib/sc_vectors.py counts each run once, by ex
 start time; the jobs' vector keys derive from the experiment ID, so C-r3 writes up to 300 NEW keys):
 A 1,000 + C attempt 1 0 + C-r2 300 + C-r3 300 + F 3 = 1,603 before B; with B's 8,600 that is
 10,203 > 10,000. C and F still pass their pre-flight; B's loader cap is min(8,600, 10,000 - 1,603)
-= 8,397 by the existing loader_cap rule (B's manifests are not changed). Offline: fakes only."""
+= 8,397 by the existing loader_cap rule (P15-WO-40 later set B4's manifest cap to that 8,397). Offline: fakes only."""
 
 import json
 import os
@@ -63,7 +63,9 @@ class CRetry3ManifestTest(unittest.TestCase):
         c2, c3 = load(R2)["resourceLimits"]["vectorBudget"], load(RID)["resourceLimits"]["vectorBudget"]
         before_b = a + 0 + c2 + c3 + 3
         self.assertEqual(before_b, 1603)
-        self.assertEqual(before_b + b, 10203)  # B's manifest share no longer fits in full
+        self.assertEqual(before_b + 8600, 10203)  # B's share when C-r3 was added no longer fitted in full
+        # P15-WO-40: B4's manifest cap is now exactly what the ledger leaves
+        self.assertEqual(before_b + b, sc_vectors.PROJECT_CAP)
         self.assertEqual(min(b, sc_vectors.PROJECT_CAP - before_b), 8397)
 
 

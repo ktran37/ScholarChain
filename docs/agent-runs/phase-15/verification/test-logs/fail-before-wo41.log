@@ -1,0 +1,188 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/storage/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.storage.load.FileSizeLimitSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.FileSizeLimitSpec[0m.[91mP15-WO-41: the default maxFileBytes is 1 GiB and check accepts it[0m [90m0.009s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/FileSizeLimitSpec.scala:77
+76:  test("P15-WO-41: the default maxFileBytes is 1 GiB and check accepts it") {
+[7m77:    assertEquals(settings().maxFileBytes, NewLimit)[0m
+78:    assertEquals(LoadSettings.check(settings()).map(_.maxFileBytes), Right(NewLimit))
+values are not the same
+[1m=> Obtained[0m
+268435456
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-1073741824[0m
+[92m+268435456[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.FileSizeLimitSpec.$init$$$anonfun$2[0m[1m([0m[1mFileSizeLimitSpec.scala[0m:[1m77[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.FileSizeLimitSpec[0m.[91mP15-WO-41: check refuses a maxFileBytes above 1 GiB or below 1 (CONFIGURATION)[0m [90m0.008s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/FileSizeLimitSpec.scala:84
+83:      val r = LoadSettings.check(settings().copy(maxFileBytes = n))
+[7m84:      assertEquals(r.left.map(x => (x.code, x.at)), Left((RefusalCode.CONFIGURATION, "maxFileBytes")))[0m
+85:    }
+values are not the same
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Left([0m
+[91m-  value = Tuple2([0m
+[91m-    _1 = CONFIGURATION(),[0m
+[91m-    _2 = "maxFileBytes"[0m
+[92m+Right([0m
+[92m+  value = LoadSettings([0m
+[92m+    storage = StorageConfig([0m
+[92m+      rawBucket = "test-raw",[0m
+[92m+      curatedBucket = "test-curated",[0m
+[92m+      graphBucket = "test-graph",[0m
+[92m+      ragBucket = "test-rag",[0m
+[92m+      reportsBucket = None,[0m
+[92m+      logsBucket = None[0m
+[92m+    ),[0m
+[92m+    region = "us-east-1",[0m
+[92m+    neptuneLoaderRoleArn = "arn:aws:iam::123456789012:role/test-neptune-loader",[0m
+[92m+    tables = TableNames([0m
+[92m+      physical = HashMap([0m
+[92m+        "researcher-uncertainty" -> "test-researcher-uncertainty",[0m
+[92m+        "path-evidence" -> "test-path-evidence",[0m
+[92m+        "bridges" -> "test-bridges",[0m
+[92m+        "QuerySession" -> "test-QuerySession",[0m
+[92m+        "EntityLinkCache" -> "test-EntityLinkCache",[0m
+[92m+        "edge-support" -> "test-edge-support",[0m
+[92m+        "work-topic-links" -> "test-work-topic-links",[0m
+[92m+        "EvidenceBundle" -> "test-EvidenceBundle",[0m
+[92m+        "ArtifactRegistry" -> "test-ArtifactRegistry",[0m
+[92m+        "community-membership" -> "test-community-membership",[0m
+[92m+        "affiliation-edges" -> "test-affiliation-edges",[0m
+[92m+        "coreness" -> "test-coreness",[0m
+[92m+        "researcher-resolution" -> "test-researcher-resolution",[0m
+[92m+        "researcher-metrics" -> "test-researcher-metrics",[0m
+[92m+        "RunLedger" -> "test-RunLedger",[0m
+[92m+        "component-membership" -> "test-component-membership"[0m
+[92m+      )[0m
+[92m+    ),[0m
+[92m+    vectorBucket = "test-vectors",[0m
+[92m+    vectorIndexNames = S3VectorsIndexes([0m
+[92m+      researchers = "test-researchers",[0m
+[92m+      communities = "test-communities",[0m
+[92m+      abstracts = "test-abstracts",[0m
+[92m+      paths = "test-paths",[0m
+[92m+      topicInstitutions = "test-topics"[0m
+[92m+    ),[0m
+[92m+    vectorDimension = 8,[0m
+[92m+    vectorMetric = COSINE(),[0m
+[92m+    embeddingModel = "test-embedding-model-v1",[0m
+[92m+    loaderId = "test-loader-1",[0m
+[92m+    clock = org.scholarchain.storage.load.TestKit$$$Lambda$231/0x000000c8011c2f10@58a68ebe,[0m
+[92m+    parallelism = MEDIUM(),[0m
+[92m+    retry = RetryPolicy([0m
+[92m+      maxAttempts = 5,[0m
+[92m+      baseDelayMillis = 100,[0m
+[92m+      maxDelayMillis = 5000[0m
+[92m+    ),[0m
+[92m+    listPageSize = 1000,[0m
+[92m+    maxListPages = 10000,[0m
+[92m+    maxFileBytes = 1073741825,[0m
+[92m+    leaseSeconds = 900,[0m
+[92m+    statusPolls = 1,[0m
+[92m+    statusPollMillis = 10000,[0m
+[92m+    vectorBatchSize = 50,[0m
+[92m+    maxVectorsPerLoad = 10000,[0m
+[92m+    embedBatchSize = 50,[0m
+[92m+    vectorCap = None[0m
+   )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.FileSizeLimitSpec.$init$$$anonfun$3$$anonfun$1[0m[1m([0m[1mFileSizeLimitSpec.scala[0m:[1m84[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.FileSizeLimitSpec.$init$$$anonfun$3[0m[1m([0m[1mFileSizeLimitSpec.scala[0m:[1m82[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.FileSizeLimitSpec[0m.[91mP15-WO-41: a run data file just above the old 256 MiB limit is loaded[0m [90m0.068s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/FileSizeLimitSpec.scala:91
+90:    val (r, _) = loadWithSummaryOf(OldLimit + 1)
+[7m91:    assertEquals(r.refusal, None, r.toString)[0m
+92:    assertEquals(r.status, RunStatus.COMPLETED)
+LoadReport(run-9e35908d2405e70f02d7e11b7fb56137,REFUSED,derived,snapshot-2026-11-05,s3://test-graph/graph/spark/snapshot-2026-11-05/run-9e35908d2405e70f02d7e11b7fb56137/_load-manifest.json,sha256:ddf45938c772cf68139bb7c5ba7d6d9ff3ff661ede00d1733f97493c42a1a678,sha256:f0fb67b65732883347237421895c09ce38d1dbd17c9b5b07f270afd4294a1d96,storage-loader/12,0,Vector(),Vector(),Vector(),Some(FILE_TOO_LARGE at entries[43]: s3://test-graph/graph/spark/snapshot-2026-11-05/run-9e35908d2405e70f02d7e11b7fb56137/jsonl/semantic-summaries/part-00000.jsonl has 268435457 bytes, more than 268435456),None,Vector())
+[1m=> Obtained[0m
+Some(
+  value = "FILE_TOO_LARGE at entries[43]: s3://test-graph/graph/spark/snapshot-2026-11-05/run-9e35908d2405e70f02d7e11b7fb56137/jsonl/semantic-summaries/part-00000.jsonl has 268435457 bytes, more than 268435456"
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-None[0m
+[92m+Some([0m
+[92m+  value = "FILE_TOO_LARGE at entries[43]: s3://test-graph/graph/spark/snapshot-2026-11-05/run-9e35908d2405e70f02d7e11b7fb56137/jsonl/semantic-summaries/part-00000.jsonl has 268435457 bytes, more than 268435456"[0m
+[92m+)[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.FileSizeLimitSpec.$init$$$anonfun$4[0m[1m([0m[1mFileSizeLimitSpec.scala[0m:[1m91[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.FileSizeLimitSpec[0m.[91mP15-WO-41: a run data file of exactly 1 GiB is loaded (the limit is inclusive)[0m [90m0.026s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/FileSizeLimitSpec.scala:97
+96:    val (r, _) = loadWithSummaryOf(NewLimit)
+[7m97:    assertEquals(r.refusal, None, r.toString)[0m
+98:    assertEquals(r.status, RunStatus.COMPLETED)
+LoadReport(run-9e35908d2405e70f02d7e11b7fb56137,REFUSED,derived,snapshot-2026-11-05,s3://test-graph/graph/spark/snapshot-2026-11-05/run-9e35908d2405e70f02d7e11b7fb56137/_load-manifest.json,sha256:ddf45938c772cf68139bb7c5ba7d6d9ff3ff661ede00d1733f97493c42a1a678,sha256:f0fb67b65732883347237421895c09ce38d1dbd17c9b5b07f270afd4294a1d96,storage-loader/12,0,Vector(),Vector(),Vector(),Some(FILE_TOO_LARGE at entries[43]: s3://test-graph/graph/spark/snapshot-2026-11-05/run-9e35908d2405e70f02d7e11b7fb56137/jsonl/semantic-summaries/part-00000.jsonl has 1073741824 bytes, more than 268435456),None,Vector())
+[1m=> Obtained[0m
+Some(
+  value = "FILE_TOO_LARGE at entries[43]: s3://test-graph/graph/spark/snapshot-2026-11-05/run-9e35908d2405e70f02d7e11b7fb56137/jsonl/semantic-summaries/part-00000.jsonl has 1073741824 bytes, more than 268435456"
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-None[0m
+[92m+Some([0m
+[92m+  value = "FILE_TOO_LARGE at entries[43]: s3://test-graph/graph/spark/snapshot-2026-11-05/run-9e35908d2405e70f02d7e11b7fb56137/jsonl/semantic-summaries/part-00000.jsonl has 1073741824 bytes, more than 268435456"[0m
+[92m+)[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.FileSizeLimitSpec.$init$$$anonfun$5[0m[1m([0m[1mFileSizeLimitSpec.scala[0m:[1m97[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.FileSizeLimitSpec[0m.[91mP15-WO-41: a run data file above 1 GiB is still refused FILE_TOO_LARGE before any write[0m [90m0.025s[0m munit.FailException: modules/storage/src/test/scala/org/scholarchain/storage/load/FileSizeLimitSpec.scala:108
+107:      r.refusal
+[7m108:    )[0m
+109:    assertEquals(f.mutations, 0, "a refused run writes nothing")
+Some(
+  value = "FILE_TOO_LARGE at entries[43]: s3://test-graph/graph/spark/snapshot-2026-11-05/run-9e35908d2405e70f02d7e11b7fb56137/jsonl/semantic-summaries/part-00000.jsonl has 1073741825 bytes, more than 268435456"
+)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.FileSizeLimitSpec.$init$$$anonfun$6[0m[1m([0m[1mFileSizeLimitSpec.scala[0m:[1m108[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.FileSizeLimitSpec[0m.[91mP15-WO-41: an enrichment export file just above the old 256 MiB limit is curated[0m [90m0.014s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/FileSizeLimitSpec.scala:135
+134:    val (kept, f) = keepEnrichmentOf(OldLimit + 1)
+[7m135:    assertEquals(kept.map(_.written), Right(2L), kept)[0m
+136:    assertEquals(f.objects.keys("test-curated", "curated/").size, 2)
+Left(
+  value = LoadRefusal(
+    code = FILE_TOO_LARGE(),
+    at = "s3://test-raw/emr-output/hadoop/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650/enrichment/part-source-normalize-enrichment-r-00000",
+    detail = "has 268435457 bytes, more than 268435456"
+  )
+)
+[1m=> Obtained[0m
+Left(
+  value = LoadRefusal(
+    code = FILE_TOO_LARGE(),
+    at = "s3://test-raw/emr-output/hadoop/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650/enrichment/part-source-normalize-enrichment-r-00000",
+    detail = "has 268435457 bytes, more than 268435456"
+  )
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-Right([0m
+[91m-  value = 2[0m
+[92m+Left([0m
+[92m+  value = LoadRefusal([0m
+[92m+    code = FILE_TOO_LARGE(),[0m
+[92m+    at = "s3://test-raw/emr-output/hadoop/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650/enrichment/part-source-normalize-enrichment-r-00000",[0m
+[92m+    detail = "has 268435457 bytes, more than 268435456"[0m
+[92m+  )[0m
+ )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.FileSizeLimitSpec.$init$$$anonfun$7[0m[1m([0m[1mFileSizeLimitSpec.scala[0m:[1m135[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.FileSizeLimitSpec[0m.[91mP15-WO-41: an enrichment export file above 1 GiB is still refused FILE_TOO_LARGE[0m [90m0.013s[0m munit.FailException: modules/storage/src/test/scala/org/scholarchain/storage/load/FileSizeLimitSpec.scala:142
+141:    assertEquals(kept.left.map(_.code), Left(RefusalCode.FILE_TOO_LARGE))
+[7m142:    assert(kept.left.exists(_.detail.contains(s"more than $NewLimit")), kept)[0m
+143:    assertEquals(f.objects.mutations, 0)
+Left(
+  value = LoadRefusal(
+    code = FILE_TOO_LARGE(),
+    at = "s3://test-raw/emr-output/hadoop/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650/enrichment/part-source-normalize-enrichment-r-00000",
+    detail = "has 1073741825 bytes, more than 268435456"
+  )
+)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.FileSizeLimitSpec.$init$$$anonfun$8[0m[1m([0m[1mFileSizeLimitSpec.scala[0m:[1m142[0m[1m)[0m
+[32morg.scholarchain.storage.load.FileSizeLimitSpec[0m: finished [90m0.201s[0m
+Test run [36morg.scholarchain.storage.load.FileSizeLimitSpec[0m finished: [91m7 failed[0m, 0 ignored, 8 total [90m0.205s[0m
+[error] Failed: Total 8, Failed 7, Errors 0, Passed 1
+[error] Failed tests:
+[error] 	org.scholarchain.storage.load.FileSizeLimitSpec
+[error] (storage / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 3 s, completed Nov 21, 2026, 10:17:20 PM

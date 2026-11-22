@@ -483,17 +483,34 @@ locals {
   }
 
   # P15-WO-09 (human decision 2026-11-20, "bigger ER task"): entity resolution holds the whole
-  # Phase 4 export in memory (about 5.5 to 7.2 heap bytes per input byte, P15-WO-05), so it runs at
-  # 1 vCPU / 8 GB, a valid Fargate size (1024 CPU units take 2 to 8 GB;
+  # Phase 4 export in memory (about 5.5 to 7.2 heap bytes per input byte, P15-WO-05); it ran at
+  # 1 vCPU / 8 GB for Experiment A (heap about 6 GiB, input limit about 780 MB).
+  # P15-WO-39 (Experiment B2 at about 50,000 works, K = 5 candidate cap: input 1,249,220,325 bytes,
+  # measured locally by P15-WO-38; P15-WO-29 estimated 1.23 GB; so a heap need of at least about
+  # 9.99 GB): 4 vCPU / 30 GB, a valid Fargate size (4096 CPU units take 8 to 30 GB in 1 GB steps;
   # https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-tasks-services.html). With
-  # -XX:MaxRAMPercentage=75.0 (docker/batch/Dockerfile) the heap is about 6 GiB and the services
-  # input limit maxHeap / 8 about 780 MB (was about 195 MB at 2 GB). On demand only: about $0.061
-  # per running hour on ARM ($0.03238/vCPU-hour, $0.00356/GB-hour), nothing while idle. The loader
-  # and embedding sizes are unchanged. scripts/run-batch-task.sh states this size (tied by its test).
+  # -XX:MaxRAMPercentage=75.0 (docker/batch/Dockerfile) the heap is 23040 MiB (about 24.2 GB, about
+  # 2.4x the 9.99 GB need); maxHeap / 8 is about 3.02 GB, so the services input limit
+  # min(2,147,483,639, maxHeap / 8) is the 2,147,483,639-byte ceiling and 1,249,220,325 bytes is 58 % of it.
+  # 2 vCPU / 16 GB was not chosen: heap 12288 MiB (1.3x the need), limit about 1.61 GB (77.6 %).
+  # On demand only: $0.23632 per running hour on ARM (4 x $0.03238/vCPU-hour + 30 x $0.00356/GB-hour,
+  # docs/agent-runs/phase-15/verification/public-pricing-2026-11-20.md), nothing while idle. The
+  # embedding size is unchanged. scripts/run-batch-task.sh states the ER size (tied by its test).
+  # P15-WO-39a (Experiment B4): the loader holds every selected file of the run at once (Neptune CSV,
+  # DynamoDB JSON lines, the semantic-summary JSON lines) with its parsed rows, and in the vector phase
+  # every prepared summary (modules/storage LoadSettings "Memory bound"). Estimated files read: A
+  # about 137 MB (A3-r5 record counts x the bytes per line of a local run of the same Spark code:
+  # DynamoDB about 69 MB, summaries about 57 MB, Neptune about 10 MB); B at 5x about 683 MB; held
+  # in memory at an estimated 5-8x, a peak of about 3.4-5.5 GB (storage-engineer, P15-WO-41: 4-6 GB),
+  # against a heap of 1.5 GiB at 2 GB. Per-file limit: maxFileBytes is 1 GiB since P15-WO-41 (was
+  # 256 MiB), about 3.75x B's largest loader file (the semantic-summary part, about 286 MB).
+  # 2 vCPU / 16 GB (2048 CPU units take 4 to 16 GB): heap 12 GiB (-XX:MaxRAMPercentage=75.0), 2.3x
+  # the upper estimate. $0.12172 per running hour on ARM (2 x $0.03238 + 16 x $0.00356; was $0.02331
+  # at 0.5 vCPU / 2 GB), nothing while idle. An estimate, not a measurement.
   batch_sizes = {
-    loader            = { cpu = 512, memory = 2048 }
+    loader            = { cpu = 2048, memory = 16384 }
     embedding         = { cpu = 256, memory = 1024 }
-    entity-resolution = { cpu = 1024, memory = 8192 }
+    entity-resolution = { cpu = 4096, memory = 30720 }
   }
 
   container_defaults = {

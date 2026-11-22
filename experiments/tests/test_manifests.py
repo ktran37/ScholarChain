@@ -14,7 +14,7 @@ A = ("p15-a1-hadoop-10k", "p15-a2-er-10k", "p15-a3-spark-10k", "p15-a4-loader-10
 B = ("p15-b1-hadoop-50k", "p15-b2-er-50k", "p15-b3-spark-50k", "p15-b4-loader-50k")
 IDS = A + B + ("p15-c-embedding-backlog", "p15-d-query-load", "p15-e-retrieval-modes", "p15-f-failure-recovery")
 CAPS = {"p15-a1-hadoop-10k": 0.45, "p15-a2-er-10k": 0.45, "p15-a3-spark-10k": 0.45, "p15-a4-loader-10k": 0.25,
-        "p15-b1-hadoop-50k": 0.70, "p15-b2-er-50k": 0.50, "p15-b3-spark-50k": 0.70, "p15-b4-loader-50k": 3.10,
+        "p15-b1-hadoop-50k": 0.76, "p15-b2-er-50k": 0.60, "p15-b3-spark-50k": 0.99, "p15-b4-loader-50k": 4.01,  # P15-WO-40/40a
         "p15-c-embedding-backlog": 0.3, "p15-d-query-load": 3.0, "p15-e-retrieval-modes": 1.0, "p15-f-failure-recovery": 0.1}
 
 
@@ -76,7 +76,9 @@ class ManifestTest(unittest.TestCase):
 
     def test_experiment_costs_match_the_cost_table(self):
         self.assertAlmostEqual(sum(load(i)["costBoundUsd"] for i in A), 1.60)
-        self.assertAlmostEqual(sum(load(i)["costBoundUsd"] for i in B), 5.00)
+        self.assertAlmostEqual(sum(load(i)["costBoundUsd"] for i in B), 6.36)  # P15-WO-40a (was 5.00)
+        for i in B:
+            self.assertEqual(load(i)["resourceLimits"]["experimentCostBoundUsd"], 6.36, i)
 
     def test_stages_chain_and_share_their_parameters(self):
         for stages in (A, B):
@@ -105,8 +107,10 @@ class ManifestTest(unittest.TestCase):
             self.assertGreaterEqual(int(arg(load(i), "--loader-max-vectors")), int(arg(load(i), "--vector-cap")))
         c = int(arg(load("p15-c-embedding-backlog"), "--vector-budget"))
         f = 3  # V1, V2, V3 (failure.py)
-        self.assertLessEqual(a + b + c + f, 10000)
-        self.assertEqual(a + b + c + f, 9903)
+        # P15-WO-40: the ledger counts C twice (C-r2 and C-r3, 300 each; attempt 1 sent 0), so A + 2C + F = 1,603
+        # and B's cap is exactly the rest (it was 8,600 when one C run was planned: 9,903)
+        self.assertEqual(a + 2 * c + f, 1603)
+        self.assertEqual(a + 2 * c + f + b, 10000)
 
     def test_snapshot_labels_later_than_phase14_and_b_after_a(self):
         a = arg(load("p15-a1-hadoop-10k"), "--snapshot")

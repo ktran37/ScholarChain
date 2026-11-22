@@ -267,18 +267,57 @@ machine that names it is updated in place.
 read by the experiment collector with the read-only role. Whether managed scaling adds the task node
 during a step of this length is not known in advance; a run without scale-out is a result to report.
 
-**Step timeouts.** Hadoop 900 s and Spark 840 s are unchanged. They are fixed in Terraform, and the
-execution worst case is exactly the 3600 s cap of `run-bounded-pipeline.sh` (HARD_MAX_MINUTES 60):
-840 provisioning + 900 + 60 kill + 840 + 120 kill + 2 x 120 margins + 600 termination. No measured
-evidence exists for about 50k works (the only runs so far are the local sample runs), so whether
-900 s is enough for B is unknown. Raising them needs a Terraform change, a higher script cap and a
-cost approval. Recommendation: Experiment A records the real step durations (`execution.json`,
-the step's `Status.Timeline`); the human decides the B timeouts from those numbers before B.
+**Step timeouts.** Experiment A ran with Hadoop 900 s and Spark 840 s (execution worst case 3600 s,
+the former 60-minute cap of `run-bounded-pipeline.sh`). P15-WO-39 (Experiment B at about 50k works)
+raises them in `envs/course/course.tfvars`: Hadoop 900 -> 2880 s (A1's jobs took 286 s; B is
+about 5.6x, about 1,600 s of jobs plus the client-side export, P15-WO-29) and Spark 840 -> 4200 s
+(P15-WO-28's 3,600-4,200 s estimate for B3). The execution worst case becomes 840 provisioning +
+2880 + 60 kill + 4200 + 120 kill + 2 x 120 margins + 600 termination = 8940 s, under the cap
+`max_execution_seconds` = 9000 s in `modules/workflow` (the `terraform_data.bounds` precondition),
+which equals the workflow engine's `HARD_MAX_MINUTES` 150 x 60 in `run-bounded-pipeline.sh` (a test
+ties them; the direct engine keeps 60 minutes). Provisioning (840 s) and IdleTimeout (600 s) are
+unchanged. A caller's `--max-minutes` must cover 8940 s, so it is at least 149, and an approval
+record for Experiment A (max-minutes 60) no longer authorizes any run: every run after this change
+needs a record with max-minutes >= 149. Per-stage cluster lifetime bound (provisioning + the step's
+Task timeout + termination): Hadoop only 840 + 3060 + 600 = 4500 s; Spark only 840 + 4440 + 600 =
+5880 s. Worst-case EMR cost at 3 x m6g.xlarge ($0.154 EC2 + $0.039 EMR per node-hour, Spot priced
+at its on-demand upper bound; 79 GiB gp3 per node at $0.08 per GB-month; prices verified 2026-11-20 in
+`docs/agent-runs/phase-15/verification/public-pricing-2026-11-20.md`): $0.6050 per cluster-hour, so
+about $0.76 for a Hadoop-only stage, $0.99 for a Spark-only stage, and $1.60 for the backstop
+(execution timeout 8940 s plus the 600 s IdleTimeout).
+
+**Hadoop candidate cap (P15-WO-39).** The execution input field `hadoopMaxCandidatesPerMember`
+(integer 0..250; `run-bounded-pipeline.sh --hadoop-max-candidates-per-member K`) selects the Hadoop
+step state: 0 or absent runs `HadoopStep`, whose Args expression is unchanged (the driver argv,
+after the step's `timeout` and `env` tokens, is byte-identical to Experiment A's; the timeout value
+itself is now 2880, and `execution-input.json` always carries the field); K > 0 runs
+`HadoopStepCapped`, the same state with
+`--max-candidates-per-member K` appended after the unchanged `hadoopArgs` as two separate argv
+tokens, the form the PipelineDriver of P15-WO-38 takes (position free, at most once; the
+`--name=value` form is a usage error; the driver accepts 0..10,000, this bound is stricter; omitting
+the flag and passing 0 give the same run ID). The appended tokens are not part of `hadoopArgs`, so
+the Validate state's 64-argument bound is unaffected. The Validate state refuses a non-integer, a value outside 0..250 and the flag inside
+`hadoopArgs`. 250 is the largest useful value: the driver runs with `--max-block-size 500`, so a
+member has at most 499 candidates. The JSONata expressions are checked by text only (no evaluator is
+installed); the first B1 execution is their first evaluation.
+
+**Expected plan effect (P15-WO-39 and P15-WO-39a).** Updated in place:
+`module.workflow.aws_sfn_state_machine.pipeline` (execution and step timeouts, Validate, FirstStep,
+HadoopStepCapped) and `module.batch_runner.aws_sfn_state_machine.batch` (the new task-definition
+ARNs). Replaced (a new revision each; the old revision is deregistered):
+`module.runtime.aws_ecs_task_definition.batch["entity-resolution"]` (4 vCPU / 30 GB) and
+`module.runtime.aws_ecs_task_definition.batch["loader"]` (2 vCPU / 16 GB). No change:
+`module.workflow.terraform_data.bounds` (its input is the node count, still 3). IAM changes: none
+(the batch policies name task-definition families with `:*`). Expected, not planned: no real
+`terraform plan` was run for these work orders.
 
 **Client heap of the Hadoop step.** The step runs `PipelineDriver` and the Phase 4 JSON-lines
-export in the step's client JVM on the primary node, and the export holds four streams in memory
-(P15-WO-01 risk 1 and review finding 2: about 670 MB of files at 50k works, estimated, 1.5-2.5 GB
-peak heap). The step argv sets `HADOOP_CLIENT_OPTS=-Xmx<emr_hadoop_client_heap_mb>m
+export in the step's client JVM on the primary node. Since P15-WO-01a the export does not hold a
+stream, a file or the run in memory: each stream is sorted by `ExternalRowSort`, a bounded sort
+buffer (64 MiB default) spilled as compressed run files to a temporary directory and merged, then
+written by streaming (`modules/hadoop` `Phase4JsonlExport.scala`, "MEMORY"). The earlier estimate
+(P15-WO-01 risk 1: about 670 MB of files at 50k works, 1.5-2.5 GB peak heap) assumed whole streams
+in memory and no longer applies; the heap below is a margin, not a requirement. The step argv sets `HADOOP_CLIENT_OPTS=-Xmx<emr_hadoop_client_heap_mb>m
 -XX:+PrintCommandLineFlags` with `env` inside the server-side `timeout`, for that one command.
 `HADOOP_CLIENT_OPTS` is Hadoop's documented variable for the JVM options of end-user (client)
 commands such as `hadoop jar` (Apache Hadoop "Unix Shell Guide",
@@ -716,14 +755,32 @@ PROPOSED 0-task override is withdrawn; the human answered P12-R1-04 with item 29
    `--max-minutes` even if the script is interrupted. For `entity-resolution`, `--max-minutes` is
    at least 11 and a given `--max-seconds` at least 495 (the run-time floor, P13B-B7-FOLLOW-06:
    one adjudication call's derived 435 s timeout plus a 60 s reserve, P13B-B6-REPAIR-02); the
-   script refuses a lower value before any AWS call. The entity-resolution task is 1 vCPU / 8 GB
-   (P15-WO-09; `modules/runtime` `batch_sizes`): the job holds the whole Phase 4 export in memory,
-   about 5.5 to 7.2 heap bytes per input byte (P15-WO-05), and its input limit is the JVM's maximum
-   heap / 8 (`services-er-input-limit/1`). At `-XX:MaxRAMPercentage=75.0` (`docker/batch/Dockerfile`)
-   the heap is about 6 GiB, so the limit is about 780 MB (at most 805,306,368 bytes; the JVM
-   reports a little less than its maximum heap; an estimate, not measured on the task), against
-   about 403 MB estimated for the ~50k-work export. The 2 GB task (about 1.5 GB heap, limit about
-   195 MB) resolved about 30k works and would refuse the ~50k-work export (exit 6). The dry run
+   script refuses a lower value before any AWS call. The entity-resolution task is 4 vCPU / 30 GB
+   (P15-WO-39, for B2; was 1 vCPU / 8 GB for Experiment A, P15-WO-09; `modules/runtime`
+   `batch_sizes`): the job holds the whole Phase 4 export in memory, about 5.5 to 7.2 heap bytes per
+   input byte (P15-WO-05), and its input limit is min(2,147,483,639, the JVM's maximum heap / 8)
+   (`services-er-input-limit/1`). At `-XX:MaxRAMPercentage=75.0` (`docker/batch/Dockerfile`) the
+   heap is 23040 MiB, so heap / 8 is about 3.02 GB and the 2,147,483,639-byte ceiling applies; B2's
+   input with the K = 5 candidate cap is 1,249,220,325 bytes (measured locally by P15-WO-38; P15-WO-29
+   estimated 1.23 GB), 58 % of the limit, and its heap need of at least about 9.99 GB is 0.41 of the
+   heap (not measured on the task). 2 vCPU /
+   16 GB was not chosen (heap 12288 MiB, 1.3x the need; limit about 1.61 GB, 77.6 %). Cost: $0.23632
+   per running hour (4 x $0.03238 + 30 x $0.00356) plus the public IPv4 $0.005, $0.24132 per hour.
+   Uncapped B (about 4.30 GB) exceeds the ceiling at any task size. The loader task is 2 vCPU /
+   16 GB (P15-WO-39a, for B4; was 0.5 vCPU / 2 GB): the loader holds every selected file of the run
+   at once with its parsed rows (`modules/storage` `LoadSettings`, "Memory bound"). Estimated files
+   read: A about 137 MB (A3-r5 record counts x the bytes per line of a local run of the same Spark
+   code), B at 5x about 683 MB, held at an estimated 5-8x: a peak of about 3.4-5.5 GB, against a
+   1.5 GiB heap at 2 GB; storage-engineer's own B4 estimate (P15-WO-41) is 4-6 GB. The 12 GiB heap
+   at 16 GB is 2.3x the upper estimate here and about 2.1x the 6 GB of P15-WO-41. $0.12172 per
+   running hour (2 x $0.03238 + 16 x $0.00356) plus the public IPv4 $0.005. Per-file limit: since
+   P15-WO-41 (storage-engineer) the `maxFileBytes` default and hard upper bound are 1 GiB
+   (1,073,741,824 bytes; a larger file is refused, fail-closed; it was 268,435,456 bytes). B's
+   largest loader file, the single semantic-summary JSON-lines part (Spark `partitions.output = 1`),
+   is estimated at about 259-286 MB (4.5-5x A's about 57 MB), so the limit is about 3.75x the
+   upper estimate. On the 1 vCPU / 8 GB task the
+   limit was about 780 MB (805,306,368 bytes); the 2 GB task (limit about 195 MB) resolved about 30k
+   works. The dry run
    prints the size, the hourly price and the cost bound for `--max-minutes`.
 8. Teardown: `scripts/cleanup.sh --env course` first prints the preserve list (decision D7 of
    Phase 13: the local state file, never deleted; the reports bucket prefixes `evidence/` and
