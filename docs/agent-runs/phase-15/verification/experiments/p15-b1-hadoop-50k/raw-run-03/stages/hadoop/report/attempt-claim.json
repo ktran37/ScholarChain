@@ -1,0 +1,14 @@
+{
+  "kind": "bounded-pipeline-attempt-claim",
+  "environment": "course",
+  "datasetSnapshot": "snapshot-2026-11-25",
+  "attempt": 7,
+  "runHadoop": true,
+  "engine": "workflow",
+  "capacityMode": "managed",
+  "outputRoot": "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-7",
+  "exportRoot": "s3://scholarchain-course-dd22322b-curated/curated/hadoop",
+  "reportDir": "/Users/ktran/Downloads/cs441/ScholarChain/target/experiments/p15-b1-hadoop-50k/raw-run-03/stages/hadoop/report",
+  "claimedAt": "2026-11-22T06:38:51Z",
+  "gitSha": "91a5717165b10d091e4b8f668ea466b585f0b0d1"
+}

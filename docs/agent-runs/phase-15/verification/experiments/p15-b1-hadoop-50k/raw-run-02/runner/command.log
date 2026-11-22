@@ -1,0 +1,3 @@
+2026-11-22T05:50:25.452Z hadoop start {"script": "scripts/run-bounded-pipeline.sh"}
+2026-11-22T05:50:38.221Z hadoop end {"clusterId": "not recorded", "executionArn": "arn:aws:states:us-east-1:<ACCOUNT-ID>:execution:scholarchain-course-bounded-pipeline:course-snapshot-2026-11-25-a6-20261122T055025Z", "exitCode": 1}
+2026-11-22T05:50:38.221Z ::fail:: ExperimentError: hadoop stage ended with exit 1 (kept and labelled; not retried)

@@ -1,0 +1,100 @@
+{
+    "Instances": [
+        {
+            "Id": "ci-084078517EJBDM84S5Q3",
+            "Ec2InstanceId": "i-05a975dfee46689e7",
+            "PublicDnsName": "",
+            "PrivateDnsName": "<EC2-HOST>",
+            "PrivateIpAddress": "<IPV4>",
+            "Status": {
+                "State": "TERMINATED",
+                "StateChangeReason": {
+                    "Code": "INSTANCE_FAILURE",
+                    "Message": "Instance was terminated."
+                },
+                "Timeline": {
+                    "CreationDateTime": "2026-11-22T00:38:59.922000-06:00",
+                    "ReadyDateTime": "2026-11-22T00:42:48.164000-06:00",
+                    "EndDateTime": "2026-11-22T00:54:38.270000-06:00"
+                }
+            },
+            "InstanceFleetId": "if-01303682L8BA7AM17CLO",
+            "Market": "ON_DEMAND",
+            "InstanceType": "m6g.xlarge",
+            "EbsVolumes": [
+                {
+                    "Device": "/dev/sdb",
+                    "VolumeId": "vol-0793b66778f20b973"
+                },
+                {
+                    "Device": "/dev/sdc",
+                    "VolumeId": "vol-0aab18ee87e9ff04d"
+                }
+            ]
+        },
+        {
+            "Id": "ci-0667264C7BB0QPT8K4K",
+            "Ec2InstanceId": "i-05189e1b03a53a5c9",
+            "PublicDnsName": "",
+            "PrivateDnsName": "<EC2-HOST>",
+            "PrivateIpAddress": "<IPV4>",
+            "Status": {
+                "State": "TERMINATED",
+                "StateChangeReason": {
+                    "Code": "INSTANCE_FAILURE",
+                    "Message": "Instance was terminated."
+                },
+                "Timeline": {
+                    "CreationDateTime": "2026-11-22T00:39:34.015000-06:00",
+                    "ReadyDateTime": "2026-11-22T00:42:11.527000-06:00",
+                    "EndDateTime": "2026-11-22T00:59:12.740000-06:00"
+                }
+            },
+            "InstanceFleetId": "if-06855749VQVFWWIYYJU",
+            "Market": "ON_DEMAND",
+            "InstanceType": "m6g.xlarge",
+            "EbsVolumes": [
+                {
+                    "Device": "/dev/sdb",
+                    "VolumeId": "vol-02d6615be2c9fe736"
+                },
+                {
+                    "Device": "/dev/sdc",
+                    "VolumeId": "vol-09389e8337af2c861"
+                }
+            ]
+        },
+        {
+            "Id": "ci-0299739301OT013YFV7W",
+            "Ec2InstanceId": "i-0b2cda8dcfbce383e",
+            "PublicDnsName": "",
+            "PrivateDnsName": "<EC2-HOST>",
+            "PrivateIpAddress": "<IPV4>",
+            "Status": {
+                "State": "TERMINATED",
+                "StateChangeReason": {
+                    "Code": "INSTANCE_FAILURE",
+                    "Message": "Instance was terminated."
+                },
+                "Timeline": {
+                    "CreationDateTime": "2026-11-22T00:51:02.046000-06:00",
+                    "ReadyDateTime": "2026-11-22T00:53:26.504000-06:00",
+                    "EndDateTime": "2026-11-22T00:59:12.740000-06:00"
+                }
+            },
+            "InstanceFleetId": "if-01303682L8BA7AM17CLO",
+            "Market": "ON_DEMAND",
+            "InstanceType": "m6g.xlarge",
+            "EbsVolumes": [
+                {
+                    "Device": "/dev/sdb",
+                    "VolumeId": "vol-00f58f969cf46b9e6"
+                },
+                {
+                    "Device": "/dev/sdc",
+                    "VolumeId": "vol-014680d7c9318f3f6"
+                }
+            ]
+        }
+    ]
+}

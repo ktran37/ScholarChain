@@ -1,0 +1,9 @@
+{
+    "AcceptRanges": "bytes",
+    "LastModified": "2026-11-22T06:52:47+00:00",
+    "ContentLength": 317474290,
+    "ETag": "\"c234ba2dc721b6854e0081d46290d26f-3\"",
+    "ContentType": "binary/octet-stream",
+    "ServerSideEncryption": "AES256",
+    "Metadata": {}
+}

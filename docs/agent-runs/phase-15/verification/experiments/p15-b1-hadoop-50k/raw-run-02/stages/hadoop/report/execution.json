@@ -1,0 +1,8 @@
+{
+    "status": "FAILED",
+    "startDate": "2026-11-21T23:50:36.709000-06:00",
+    "stopDate": "2026-11-21T23:50:36.982000-06:00",
+    "error": "PipelineFailed",
+    "cause": "{\"Error\":\"EMR.AmazonElasticMapReduceException\",\"Cause\":\"The instance fleet (SpotTask) should have a value of one or greater for either targetOnDemandCapacity or targetSpotCapacity. (Service: AmazonElasticMapReduce; Status Code: 400; Error Code: ValidationException; Request ID: 85b76de6-19a7-4145-bb45-86dc12b4535b; Proxy: null)\"}",
+    "output": null
+}

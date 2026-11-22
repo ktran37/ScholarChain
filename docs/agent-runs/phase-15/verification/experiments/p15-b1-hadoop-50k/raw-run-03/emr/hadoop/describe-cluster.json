@@ -1,0 +1,206 @@
+{
+    "Cluster": {
+        "Id": "j-07305501IRSX64LOOR87",
+        "Name": "scholarchain-course-snapshot-2026-11-25-a7",
+        "Status": {
+            "State": "TERMINATED",
+            "StateChangeReason": {
+                "Code": "USER_REQUEST",
+                "Message": "Terminated by user request"
+            },
+            "Timeline": {
+                "CreationDateTime": "2026-11-22T00:38:52.140000-06:00",
+                "ReadyDateTime": "2026-11-22T00:43:06.228000-06:00",
+                "EndDateTime": "2026-11-22T01:00:15.565000-06:00"
+            }
+        },
+        "Ec2InstanceAttributes": {
+            "Ec2SubnetId": "subnet-0832a9fb00c5e886d",
+            "RequestedEc2SubnetIds": [
+                "subnet-0832a9fb00c5e886d",
+                "subnet-0b0b5a0ab6dbf0b9f"
+            ],
+            "Ec2AvailabilityZone": "us-east-1a",
+            "RequestedEc2AvailabilityZones": [],
+            "IamInstanceProfile": "scholarchain-course-emr-ec2",
+            "EmrManagedMasterSecurityGroup": "sg-0d5259c24887cfbbb",
+            "EmrManagedSlaveSecurityGroup": "sg-083372add6ef9281a",
+            "ServiceAccessSecurityGroup": "sg-0000d4324ead53efd"
+        },
+        "InstanceCollectionType": "INSTANCE_FLEET",
+        "LogUri": "s3n://scholarchain-course-dd22322b-logs/logs/emr/",
+        "ReleaseLabel": "emr-7.12.0",
+        "AutoTerminate": false,
+        "TerminationProtected": false,
+        "UnhealthyNodeReplacement": true,
+        "VisibleToAllUsers": true,
+        "Applications": [
+            {
+                "Name": "Hadoop",
+                "Version": "3.4.1"
+            },
+            {
+                "Name": "Spark",
+                "Version": "3.5.6"
+            }
+        ],
+        "Tags": [
+            {
+                "Key": "Project",
+                "Value": "ScholarChain"
+            },
+            {
+                "Key": "Snapshot",
+                "Value": "snapshot-2026-11-25"
+            },
+            {
+                "Key": "Owner",
+                "Value": "scholarchain-team"
+            },
+            {
+                "Key": "Execution",
+                "Value": "course-snapshot-2026-11-25-a7-20261122T063840Z"
+            },
+            {
+                "Key": "ManagedBy",
+                "Value": "step-functions"
+            },
+            {
+                "Key": "CapacityMode",
+                "Value": "managed"
+            },
+            {
+                "Key": "ExpiresOn",
+                "Value": "2026-12-30"
+            },
+            {
+                "Key": "Environment",
+                "Value": "course"
+            },
+            {
+                "Key": "Purpose",
+                "Value": "bounded-pipeline"
+            },
+            {
+                "Key": "for-use-with-amazon-emr-managed-policies",
+                "Value": "true"
+            },
+            {
+                "Key": "Course",
+                "Value": "CS441"
+            }
+        ],
+        "ServiceRole": "scholarchain-course-emr-service",
+        "NormalizedInstanceHours": 24,
+        "MasterPublicDnsName": "<EC2-HOST>",
+        "Configurations": [],
+        "ScaleDownBehavior": "TERMINATE_AT_TASK_COMPLETION",
+        "KerberosAttributes": {},
+        "ClusterArn": "arn:aws:elasticmapreduce:us-east-1:<ACCOUNT-ID>:cluster/j-07305501IRSX64LOOR87",
+        "StepConcurrencyLevel": 1,
+        "PlacementGroups": [],
+        "OSReleaseLabel": "2023.12.20261102.0",
+        "SessionEnabled": false,
+        "BootstrapActions": [
+            {
+                "Name": "fetch-dtd",
+                "ScriptPath": "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/bootstrap/fetch-dtd.sh",
+                "Args": [
+                    "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/dtd/dblp-2023-06-28.dtd",
+                    "/home/hadoop/dblp-2023-06-28.dtd"
+                ]
+            }
+        ],
+        "InstanceFleets": [
+            {
+                "Id": "if-01303682L8BA7AM17CLO",
+                "Name": "Core",
+                "Status": {
+                    "State": "TERMINATED",
+                    "StateChangeReason": {
+                        "Code": "CLUSTER_TERMINATED",
+                        "Message": "Job flow terminated"
+                    },
+                    "Timeline": {
+                        "CreationDateTime": "2026-11-22T00:38:52.164000-06:00",
+                        "ReadyDateTime": "2026-11-22T00:43:06.209000-06:00",
+                        "EndDateTime": "2026-11-22T00:59:12.835000-06:00"
+                    }
+                },
+                "InstanceFleetType": "CORE",
+                "TargetOnDemandCapacity": 1,
+                "TargetSpotCapacity": 0,
+                "ProvisionedOnDemandCapacity": 0,
+                "ProvisionedSpotCapacity": 0,
+                "InstanceTypeSpecifications": [
+                    {
+                        "InstanceType": "m6g.xlarge",
+                        "WeightedCapacity": 1,
+                        "BidPriceAsPercentageOfOnDemandPrice": 100.0,
+                        "EbsBlockDevices": [
+                            {
+                                "VolumeSpecification": {
+                                    "VolumeType": "gp2",
+                                    "SizeInGB": 32
+                                }
+                            },
+                            {
+                                "VolumeSpecification": {
+                                    "VolumeType": "gp2",
+                                    "SizeInGB": 32
+                                }
+                            }
+                        ]
+                    }
+                ],
+                "ResizeSpecifications": {
+                    "SpotResizeSpecification": {
+                        "TimeoutDurationMinutes": 60
+                    }
+                }
+            },
+            {
+                "Id": "if-06855749VQVFWWIYYJU",
+                "Name": "Primary",
+                "Status": {
+                    "State": "TERMINATED",
+                    "StateChangeReason": {
+                        "Code": "CLUSTER_TERMINATED",
+                        "Message": "Job flow terminated"
+                    },
+                    "Timeline": {
+                        "CreationDateTime": "2026-11-22T00:38:52.161000-06:00",
+                        "ReadyDateTime": "2026-11-22T00:42:11.527000-06:00",
+                        "EndDateTime": "2026-11-22T00:59:12.835000-06:00"
+                    }
+                },
+                "InstanceFleetType": "MASTER",
+                "TargetOnDemandCapacity": 1,
+                "TargetSpotCapacity": 0,
+                "ProvisionedOnDemandCapacity": 0,
+                "ProvisionedSpotCapacity": 0,
+                "InstanceTypeSpecifications": [
+                    {
+                        "InstanceType": "m6g.xlarge",
+                        "WeightedCapacity": 1,
+                        "BidPriceAsPercentageOfOnDemandPrice": 100.0,
+                        "EbsBlockDevices": [
+                            {
+                                "VolumeSpecification": {
+                                    "VolumeType": "gp2",
+                                    "SizeInGB": 32
+                                }
+                            },
+                            {
+                                "VolumeSpecification": {
+                                    "VolumeType": "gp2",
+                                    "SizeInGB": 32
+                                }
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

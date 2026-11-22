@@ -1,0 +1,124 @@
+$ scripts/run-bounded-pipeline.sh --engine workflow --env course --snapshot snapshot-2026-11-25 --attempt 7 --capacity managed --max-instances 3 --max-minutes 150 --instance-type m6g.xlarge --report-dir /Users/ktran/Downloads/cs441/ScholarChain/target/experiments/p15-b1-hadoop-50k/raw-run-03/stages/hadoop/report --dblp-object dblp-2026-11-01-head-4340672.xml --dblp-sha256 2411bd77c01eb120a914ea2074691b491b095e4e5821e523c7166cee55e660c9 --hadoop-max-candidates-per-member 5 --approval-record docs/agent-runs/phase-15/human-gate-pipeline-p15-b-hadoop.md --execute
+--- stdout
+== run-bounded-pipeline (engine workflow): EXECUTE ==
+environment      : course
+dataset snapshot : snapshot-2026-11-25
+attempt          : 7
+capacity mode    : managed
+steps            : hadoop=yes spark=no
+dblp input       : s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/dblp/dblp-2026-11-01-head-4340672.xml (expected sha256 2411bd77c01eb120a914ea2074691b491b095e4e5821e523c7166cee55e660c9)
+jsonl export     : s3://scholarchain-course-dd22322b-curated/curated/hadoop/snapshot-2026-11-25/<runId>/phase4-jsonl/ (client heap 3072 MiB)
+candidate cap    : --max-candidates-per-member 5 (hadoopMaxCandidatesPerMember 5; the state machine appends it after the hadoopArgs)
+state machine    : arn:aws:states:us-east-1:<ACCOUNT-ID>:stateMachine:scholarchain-course-bounded-pipeline
+execution name   : course-snapshot-2026-11-25-a7-20261122T063840Z
+server-side bound: state machine (Task TimeoutSeconds, step timeout, provisioning bound, Catch -> terminateCluster, IdleTimeout); worst case 8940s
+client-side bound: read-only polling for 150 min; the client never creates or terminates the cluster
+bounds           : nodes fixed=2 managed=3 (cli 3, --capacity managed), type=m6g.xlarge (cli m6g.xlarge)
+unset now        : none
+execution input  :
+{
+  "snapshot": "snapshot-2026-11-25",
+  "attempt": 7,
+  "capacityMode": "managed",
+  "runHadoop": true,
+  "runSpark": false,
+  "hadoopJarKey": "bounded-run/course/inputs/jars/scholarchain-hadoop-assembly.jar",
+  "bootstrapKey": "bounded-run/course/inputs/bootstrap/fetch-dtd.sh",
+  "dtdKey": "bounded-run/course/inputs/dtd/dblp-2023-06-28.dtd",
+  "hadoopArgs": [
+    "--output-root",
+    "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-7",
+    "--export-jsonl-root",
+    "s3://scholarchain-course-dd22322b-curated/curated/hadoop",
+    "--snapshot",
+    "snapshot-2026-11-25",
+    "--dtd",
+    "/home/hadoop/dblp-2023-06-28.dtd",
+    "--dblp",
+    "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/dblp/dblp-2026-11-01-head-4340672.xml",
+    "--openalex-works",
+    "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/openalex/openalex-works-sample.jsonl",
+    "--openalex-authors",
+    "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/openalex/openalex-authors-sample.jsonl",
+    "--crossref-works",
+    "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/crossref/crossref-works-sample.jsonl",
+    "--orcid-xml",
+    "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/orcid/orcid-synthetic-9999-0000-0000-00*.xml",
+    "--sv",
+    "dblp=2026-11-01",
+    "--sv",
+    "openalex=2026-11-04",
+    "--sv",
+    "crossref=2026-11-04",
+    "--sv",
+    "orcid=SYNTHETIC",
+    "--reducers",
+    "2",
+    "--max-team-size",
+    "100",
+    "--max-block-size",
+    "500",
+    "--attempt",
+    "7"
+  ],
+  "hadoopMaxCandidatesPerMember": 5
+}
+Planned actions (in order):
+  1. check the approval record (also 'engine: workflow'); read-only head-object --checksum-mode ENABLED for each staged input (refused without a whole-object SHA-256 checksum; recorded as inputs.checksumsSha256)
+  2. refuse if s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-7/ already has any object (no delete, no overwrite)
+  3. aws stepfunctions start-execution --name course-snapshot-2026-11-25-a7-20261122T063840Z (the only write)
+  4. poll describe-execution every 30s (read-only) until it ends or 150 min pass
+  5. on SUCCEEDED: require one run directory with _SUCCESS and _run-manifest.json (hadoop runs), copy the manifest and a run summary to /Users/ktran/Downloads/cs441/ScholarChain/target/experiments/p15-b1-hadoop-50k/raw-run-03/stages/hadoop/report/
+-- read-only input checks
+dblp input: s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/dblp/dblp-2026-11-01-head-4340672.xml bytes=25315029 sha256=2411bd77c01eb120a914ea2074691b491b095e4e5821e523c7166cee55e660c9
+-- starting execution course-snapshot-2026-11-25-a7-20261122T063840Z
+execution: arn:aws:states:us-east-1:<ACCOUNT-ID>:execution:scholarchain-course-bounded-pipeline:course-snapshot-2026-11-25-a7-20261122T063840Z
+  06:38:52Z status=RUNNING elapsed=1s
+  06:39:23Z status=RUNNING elapsed=32s
+  06:39:54Z status=RUNNING elapsed=63s
+  06:40:25Z status=RUNNING elapsed=94s
+  06:40:55Z status=RUNNING elapsed=124s
+  06:41:26Z status=RUNNING elapsed=155s
+  06:41:57Z status=RUNNING elapsed=186s
+  06:42:28Z status=RUNNING elapsed=217s
+  06:42:59Z status=RUNNING elapsed=248s
+  06:43:29Z status=RUNNING elapsed=278s
+  06:44:00Z status=RUNNING elapsed=309s
+  06:44:31Z status=RUNNING elapsed=340s
+  06:45:02Z status=RUNNING elapsed=371s
+  06:45:33Z status=RUNNING elapsed=402s
+  06:46:03Z status=RUNNING elapsed=432s
+  06:46:34Z status=RUNNING elapsed=463s
+  06:47:05Z status=RUNNING elapsed=494s
+  06:47:36Z status=RUNNING elapsed=525s
+  06:48:06Z status=RUNNING elapsed=555s
+  06:48:37Z status=RUNNING elapsed=586s
+  06:49:08Z status=RUNNING elapsed=617s
+  06:49:39Z status=RUNNING elapsed=648s
+  06:50:10Z status=RUNNING elapsed=679s
+  06:50:41Z status=RUNNING elapsed=710s
+  06:51:11Z status=RUNNING elapsed=740s
+  06:51:42Z status=RUNNING elapsed=771s
+  06:52:13Z status=RUNNING elapsed=802s
+  06:52:44Z status=RUNNING elapsed=833s
+  06:53:14Z status=RUNNING elapsed=863s
+  06:53:45Z status=RUNNING elapsed=894s
+  06:54:16Z status=RUNNING elapsed=925s
+  06:54:47Z status=RUNNING elapsed=956s
+  06:55:17Z status=RUNNING elapsed=986s
+  06:55:48Z status=RUNNING elapsed=1017s
+  06:56:19Z status=RUNNING elapsed=1048s
+  06:56:50Z status=RUNNING elapsed=1079s
+  06:57:21Z status=RUNNING elapsed=1110s
+  06:57:52Z status=RUNNING elapsed=1141s
+  06:58:22Z status=RUNNING elapsed=1171s
+  06:58:53Z status=RUNNING elapsed=1202s
+  06:59:24Z status=RUNNING elapsed=1233s
+  06:59:55Z status=RUNNING elapsed=1264s
+  07:00:26Z status=RUNNING elapsed=1295s
+  07:00:57Z status=SUCCEEDED elapsed=1326s
+-- verifying Hadoop outputs
+hadoop run: run-7a83e0dad331461d1d7c784e9f91b3b4 (s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-7/snapshot-2026-11-25/run-7a83e0dad331461d1d7c784e9f91b3b4/)
+OK: execution arn:aws:states:us-east-1:<ACCOUNT-ID>:execution:scholarchain-course-bounded-pipeline:course-snapshot-2026-11-25-a7-20261122T063840Z SUCCEEDED; report /Users/ktran/Downloads/cs441/ScholarChain/target/experiments/p15-b1-hadoop-50k/raw-run-03/stages/hadoop/report; the state machine terminated its cluster
+
+--- stderr

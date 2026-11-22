@@ -1,0 +1,2 @@
+2026-11-22T06:38:40.745Z hadoop start {"script": "scripts/run-bounded-pipeline.sh"}
+2026-11-22T07:01:01.140Z hadoop end {"clusterId": "j-07305501IRSX64LOOR87", "executionArn": "arn:aws:states:us-east-1:<ACCOUNT-ID>:execution:scholarchain-course-bounded-pipeline:course-snapshot-2026-11-25-a7-20261122T063840Z", "exitCode": 0}

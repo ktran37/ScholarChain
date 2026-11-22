@@ -1,0 +1,2 @@
+{"at": "2026-11-22T05:25:44.265Z", "event": "start", "script": "scripts/run-bounded-pipeline.sh", "stage": "hadoop"}
+{"at": "2026-11-22T05:25:54.420Z", "clusterId": "not recorded", "event": "end", "executionArn": "not recorded", "exitCode": 1, "stage": "hadoop"}

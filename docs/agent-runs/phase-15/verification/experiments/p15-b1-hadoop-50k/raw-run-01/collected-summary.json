@@ -1,0 +1,13 @@
+{
+  "collectedAt": "2026-11-22T05:25:54.420Z",
+  "collectorVersion": "experiment-pipeline-collect/3",
+  "erInputBytes": "not recorded",
+  "exportManifestPresent": "not recorded",
+  "hadoop": "not recorded",
+  "hadoopCluster": {
+    "clusterId": "not recorded",
+    "executionArn": "not recorded",
+    "note": "no cluster ID: the execution did not create a cluster, or it is not recorded"
+  },
+  "stage": "hadoop"
+}

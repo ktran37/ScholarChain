@@ -1,0 +1,50 @@
+{
+  "collectedAt": "2026-11-22T05:50:38.221Z",
+  "collectorVersion": "experiment-pipeline-collect/3",
+  "erInputBytes": "not recorded",
+  "exportManifestPresent": "not recorded",
+  "hadoop": "not recorded",
+  "hadoopCluster": {
+    "clusterId": "not recorded",
+    "executionArn": "arn:aws:states:us-east-1:<ACCOUNT-ID>:execution:scholarchain-course-bounded-pipeline:course-snapshot-2026-11-25-a6-20261122T055025Z",
+    "executionHistory": {
+      "clusterIdFromHistory": null,
+      "createClusterAccepted": true,
+      "createClusterStates": [
+        "CreateClusterManaged"
+      ],
+      "failures": [
+        {
+          "details": {
+            "taskFailedEventDetails": {
+              "cause": "The instance fleet (SpotTask) should have a value of one or greater for either targetOnDemandCapacity or targetSpotCapacity. (Service: AmazonElasticMapReduce; Status Code: 400; Error Code: ValidationException; Request ID: 85b76de6-19a7-4145-bb45-86dc12b4535b; Proxy: null)",
+              "error": "EMR.AmazonElasticMapReduceException",
+              "resource": "createCluster",
+              "resourceType": "elasticmapreduce"
+            }
+          },
+          "type": "TaskFailed"
+        },
+        {
+          "details": {
+            "executionFailedEventDetails": {
+              "cause": "{\"Error\":\"EMR.AmazonElasticMapReduceException\",\"Cause\":\"The instance fleet (SpotTask) should have a value of one or greater for either targetOnDemandCapacity or targetSpotCapacity. (Service: AmazonElasticMapReduce; Status Code: 400; Error Code: ValidationException; Request ID: 85b76de6-19a7-4145-bb45-86dc12b4535b; Proxy: null)\"}",
+              "error": "PipelineFailed"
+            }
+          },
+          "type": "ExecutionFailed"
+        }
+      ],
+      "statesEntered": [
+        "Init",
+        "Validate",
+        "SelectCapacity",
+        "CreateClusterManaged",
+        "TerminateAfterFailure",
+        "Failed"
+      ]
+    },
+    "note": "no cluster ID: the execution did not create a cluster, or it is not recorded"
+  },
+  "stage": "hadoop"
+}

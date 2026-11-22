@@ -1,0 +1,219 @@
+{
+    "events": [
+        {
+            "timestamp": "2026-11-21T23:50:36.709000-06:00",
+            "type": "ExecutionStarted",
+            "id": 1,
+            "previousEventId": 0,
+            "executionStartedEventDetails": {
+                "input": "{\n  \"snapshot\": \"snapshot-2026-11-25\",\n  \"attempt\": 6,\n  \"capacityMode\": \"managed\",\n  \"runHadoop\": true,\n  \"runSpark\": false,\n  \"hadoopJarKey\": \"bounded-run/course/inputs/jars/scholarchain-hadoop-assembly.jar\",\n  \"bootstrapKey\": \"bounded-run/course/inputs/bootstrap/fetch-dtd.sh\",\n  \"dtdKey\": \"bounded-run/course/inputs/dtd/dblp-2023-06-28.dtd\",\n  \"hadoopArgs\": [\n    \"--output-root\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-6\",\n    \"--export-jsonl-root\",\n    \"s3://scholarchain-course-dd22322b-curated/curated/hadoop\",\n    \"--snapshot\",\n    \"snapshot-2026-11-25\",\n    \"--dtd\",\n    \"/home/hadoop/dblp-2023-06-28.dtd\",\n    \"--dblp\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/dblp/dblp-2026-11-01-head-4340672.xml\",\n    \"--openalex-works\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/openalex/openalex-works-sample.jsonl\",\n    \"--openalex-authors\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/openalex/openalex-authors-sample.jsonl\",\n    \"--crossref-works\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/crossref/crossref-works-sample.jsonl\",\n    \"--orcid-xml\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/orcid/orcid-synthetic-9999-0000-0000-00*.xml\",\n    \"--sv\",\n    \"dblp=2026-11-01\",\n    \"--sv\",\n    \"openalex=2026-11-04\",\n    \"--sv\",\n    \"crossref=2026-11-04\",\n    \"--sv\",\n    \"orcid=SYNTHETIC\",\n    \"--reducers\",\n    \"2\",\n    \"--max-team-size\",\n    \"100\",\n    \"--max-block-size\",\n    \"500\",\n    \"--attempt\",\n    \"6\"\n  ],\n  \"hadoopMaxCandidatesPerMember\": 5\n}\n",
+                "inputDetails": {
+                    "truncated": false
+                },
+                "roleArn": "arn:aws:iam::<ACCOUNT-ID>:role/scholarchain-course-pipeline-sfn"
+            }
+        },
+        {
+            "timestamp": "2026-11-21T23:50:36.733000-06:00",
+            "type": "PassStateEntered",
+            "id": 2,
+            "previousEventId": 0,
+            "stateEnteredEventDetails": {
+                "name": "Init",
+                "input": "{\n  \"snapshot\": \"snapshot-2026-11-25\",\n  \"attempt\": 6,\n  \"capacityMode\": \"managed\",\n  \"runHadoop\": true,\n  \"runSpark\": false,\n  \"hadoopJarKey\": \"bounded-run/course/inputs/jars/scholarchain-hadoop-assembly.jar\",\n  \"bootstrapKey\": \"bounded-run/course/inputs/bootstrap/fetch-dtd.sh\",\n  \"dtdKey\": \"bounded-run/course/inputs/dtd/dblp-2023-06-28.dtd\",\n  \"hadoopArgs\": [\n    \"--output-root\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-6\",\n    \"--export-jsonl-root\",\n    \"s3://scholarchain-course-dd22322b-curated/curated/hadoop\",\n    \"--snapshot\",\n    \"snapshot-2026-11-25\",\n    \"--dtd\",\n    \"/home/hadoop/dblp-2023-06-28.dtd\",\n    \"--dblp\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/dblp/dblp-2026-11-01-head-4340672.xml\",\n    \"--openalex-works\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/openalex/openalex-works-sample.jsonl\",\n    \"--openalex-authors\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/openalex/openalex-authors-sample.jsonl\",\n    \"--crossref-works\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/crossref/crossref-works-sample.jsonl\",\n    \"--orcid-xml\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/orcid/orcid-synthetic-9999-0000-0000-00*.xml\",\n    \"--sv\",\n    \"dblp=2026-11-01\",\n    \"--sv\",\n    \"openalex=2026-11-04\",\n    \"--sv\",\n    \"crossref=2026-11-04\",\n    \"--sv\",\n    \"orcid=SYNTHETIC\",\n    \"--reducers\",\n    \"2\",\n    \"--max-team-size\",\n    \"100\",\n    \"--max-block-size\",\n    \"500\",\n    \"--attempt\",\n    \"6\"\n  ],\n  \"hadoopMaxCandidatesPerMember\": 5\n}\n",
+                "inputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-21T23:50:36.733000-06:00",
+            "type": "PassStateExited",
+            "id": 3,
+            "previousEventId": 2,
+            "stateExitedEventDetails": {
+                "name": "Init",
+                "output": "{\n  \"snapshot\": \"snapshot-2026-11-25\",\n  \"attempt\": 6,\n  \"capacityMode\": \"managed\",\n  \"runHadoop\": true,\n  \"runSpark\": false,\n  \"hadoopJarKey\": \"bounded-run/course/inputs/jars/scholarchain-hadoop-assembly.jar\",\n  \"bootstrapKey\": \"bounded-run/course/inputs/bootstrap/fetch-dtd.sh\",\n  \"dtdKey\": \"bounded-run/course/inputs/dtd/dblp-2023-06-28.dtd\",\n  \"hadoopArgs\": [\n    \"--output-root\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-6\",\n    \"--export-jsonl-root\",\n    \"s3://scholarchain-course-dd22322b-curated/curated/hadoop\",\n    \"--snapshot\",\n    \"snapshot-2026-11-25\",\n    \"--dtd\",\n    \"/home/hadoop/dblp-2023-06-28.dtd\",\n    \"--dblp\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/dblp/dblp-2026-11-01-head-4340672.xml\",\n    \"--openalex-works\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/openalex/openalex-works-sample.jsonl\",\n    \"--openalex-authors\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/openalex/openalex-authors-sample.jsonl\",\n    \"--crossref-works\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/crossref/crossref-works-sample.jsonl\",\n    \"--orcid-xml\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/orcid/orcid-synthetic-9999-0000-0000-00*.xml\",\n    \"--sv\",\n    \"dblp=2026-11-01\",\n    \"--sv\",\n    \"openalex=2026-11-04\",\n    \"--sv\",\n    \"crossref=2026-11-04\",\n    \"--sv\",\n    \"orcid=SYNTHETIC\",\n    \"--reducers\",\n    \"2\",\n    \"--max-team-size\",\n    \"100\",\n    \"--max-block-size\",\n    \"500\",\n    \"--attempt\",\n    \"6\"\n  ],\n  \"hadoopMaxCandidatesPerMember\": 5\n}\n",
+                "outputDetails": {
+                    "truncated": false
+                },
+                "assignedVariables": {
+                    "ClusterId": "\"\"",
+                    "Failure": "\"\"",
+                    "Polls": "0"
+                },
+                "assignedVariablesDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-21T23:50:36.733000-06:00",
+            "type": "ChoiceStateEntered",
+            "id": 4,
+            "previousEventId": 3,
+            "stateEnteredEventDetails": {
+                "name": "Validate",
+                "input": "{\n  \"snapshot\": \"snapshot-2026-11-25\",\n  \"attempt\": 6,\n  \"capacityMode\": \"managed\",\n  \"runHadoop\": true,\n  \"runSpark\": false,\n  \"hadoopJarKey\": \"bounded-run/course/inputs/jars/scholarchain-hadoop-assembly.jar\",\n  \"bootstrapKey\": \"bounded-run/course/inputs/bootstrap/fetch-dtd.sh\",\n  \"dtdKey\": \"bounded-run/course/inputs/dtd/dblp-2023-06-28.dtd\",\n  \"hadoopArgs\": [\n    \"--output-root\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-6\",\n    \"--export-jsonl-root\",\n    \"s3://scholarchain-course-dd22322b-curated/curated/hadoop\",\n    \"--snapshot\",\n    \"snapshot-2026-11-25\",\n    \"--dtd\",\n    \"/home/hadoop/dblp-2023-06-28.dtd\",\n    \"--dblp\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/dblp/dblp-2026-11-01-head-4340672.xml\",\n    \"--openalex-works\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/openalex/openalex-works-sample.jsonl\",\n    \"--openalex-authors\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/openalex/openalex-authors-sample.jsonl\",\n    \"--crossref-works\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/crossref/crossref-works-sample.jsonl\",\n    \"--orcid-xml\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/orcid/orcid-synthetic-9999-0000-0000-00*.xml\",\n    \"--sv\",\n    \"dblp=2026-11-01\",\n    \"--sv\",\n    \"openalex=2026-11-04\",\n    \"--sv\",\n    \"crossref=2026-11-04\",\n    \"--sv\",\n    \"orcid=SYNTHETIC\",\n    \"--reducers\",\n    \"2\",\n    \"--max-team-size\",\n    \"100\",\n    \"--max-block-size\",\n    \"500\",\n    \"--attempt\",\n    \"6\"\n  ],\n  \"hadoopMaxCandidatesPerMember\": 5\n}\n",
+                "inputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-21T23:50:36.733000-06:00",
+            "type": "ChoiceStateExited",
+            "id": 5,
+            "previousEventId": 4,
+            "stateExitedEventDetails": {
+                "name": "Validate",
+                "output": "{\n  \"snapshot\": \"snapshot-2026-11-25\",\n  \"attempt\": 6,\n  \"capacityMode\": \"managed\",\n  \"runHadoop\": true,\n  \"runSpark\": false,\n  \"hadoopJarKey\": \"bounded-run/course/inputs/jars/scholarchain-hadoop-assembly.jar\",\n  \"bootstrapKey\": \"bounded-run/course/inputs/bootstrap/fetch-dtd.sh\",\n  \"dtdKey\": \"bounded-run/course/inputs/dtd/dblp-2023-06-28.dtd\",\n  \"hadoopArgs\": [\n    \"--output-root\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-6\",\n    \"--export-jsonl-root\",\n    \"s3://scholarchain-course-dd22322b-curated/curated/hadoop\",\n    \"--snapshot\",\n    \"snapshot-2026-11-25\",\n    \"--dtd\",\n    \"/home/hadoop/dblp-2023-06-28.dtd\",\n    \"--dblp\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/dblp/dblp-2026-11-01-head-4340672.xml\",\n    \"--openalex-works\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/openalex/openalex-works-sample.jsonl\",\n    \"--openalex-authors\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/openalex/openalex-authors-sample.jsonl\",\n    \"--crossref-works\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/crossref/crossref-works-sample.jsonl\",\n    \"--orcid-xml\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/orcid/orcid-synthetic-9999-0000-0000-00*.xml\",\n    \"--sv\",\n    \"dblp=2026-11-01\",\n    \"--sv\",\n    \"openalex=2026-11-04\",\n    \"--sv\",\n    \"crossref=2026-11-04\",\n    \"--sv\",\n    \"orcid=SYNTHETIC\",\n    \"--reducers\",\n    \"2\",\n    \"--max-team-size\",\n    \"100\",\n    \"--max-block-size\",\n    \"500\",\n    \"--attempt\",\n    \"6\"\n  ],\n  \"hadoopMaxCandidatesPerMember\": 5\n}\n",
+                "outputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-21T23:50:36.733000-06:00",
+            "type": "ChoiceStateEntered",
+            "id": 6,
+            "previousEventId": 5,
+            "stateEnteredEventDetails": {
+                "name": "SelectCapacity",
+                "input": "{\n  \"snapshot\": \"snapshot-2026-11-25\",\n  \"attempt\": 6,\n  \"capacityMode\": \"managed\",\n  \"runHadoop\": true,\n  \"runSpark\": false,\n  \"hadoopJarKey\": \"bounded-run/course/inputs/jars/scholarchain-hadoop-assembly.jar\",\n  \"bootstrapKey\": \"bounded-run/course/inputs/bootstrap/fetch-dtd.sh\",\n  \"dtdKey\": \"bounded-run/course/inputs/dtd/dblp-2023-06-28.dtd\",\n  \"hadoopArgs\": [\n    \"--output-root\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-6\",\n    \"--export-jsonl-root\",\n    \"s3://scholarchain-course-dd22322b-curated/curated/hadoop\",\n    \"--snapshot\",\n    \"snapshot-2026-11-25\",\n    \"--dtd\",\n    \"/home/hadoop/dblp-2023-06-28.dtd\",\n    \"--dblp\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/dblp/dblp-2026-11-01-head-4340672.xml\",\n    \"--openalex-works\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/openalex/openalex-works-sample.jsonl\",\n    \"--openalex-authors\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/openalex/openalex-authors-sample.jsonl\",\n    \"--crossref-works\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/crossref/crossref-works-sample.jsonl\",\n    \"--orcid-xml\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/orcid/orcid-synthetic-9999-0000-0000-00*.xml\",\n    \"--sv\",\n    \"dblp=2026-11-01\",\n    \"--sv\",\n    \"openalex=2026-11-04\",\n    \"--sv\",\n    \"crossref=2026-11-04\",\n    \"--sv\",\n    \"orcid=SYNTHETIC\",\n    \"--reducers\",\n    \"2\",\n    \"--max-team-size\",\n    \"100\",\n    \"--max-block-size\",\n    \"500\",\n    \"--attempt\",\n    \"6\"\n  ],\n  \"hadoopMaxCandidatesPerMember\": 5\n}\n",
+                "inputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-21T23:50:36.733000-06:00",
+            "type": "ChoiceStateExited",
+            "id": 7,
+            "previousEventId": 6,
+            "stateExitedEventDetails": {
+                "name": "SelectCapacity",
+                "output": "{\n  \"snapshot\": \"snapshot-2026-11-25\",\n  \"attempt\": 6,\n  \"capacityMode\": \"managed\",\n  \"runHadoop\": true,\n  \"runSpark\": false,\n  \"hadoopJarKey\": \"bounded-run/course/inputs/jars/scholarchain-hadoop-assembly.jar\",\n  \"bootstrapKey\": \"bounded-run/course/inputs/bootstrap/fetch-dtd.sh\",\n  \"dtdKey\": \"bounded-run/course/inputs/dtd/dblp-2023-06-28.dtd\",\n  \"hadoopArgs\": [\n    \"--output-root\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-6\",\n    \"--export-jsonl-root\",\n    \"s3://scholarchain-course-dd22322b-curated/curated/hadoop\",\n    \"--snapshot\",\n    \"snapshot-2026-11-25\",\n    \"--dtd\",\n    \"/home/hadoop/dblp-2023-06-28.dtd\",\n    \"--dblp\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/dblp/dblp-2026-11-01-head-4340672.xml\",\n    \"--openalex-works\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/openalex/openalex-works-sample.jsonl\",\n    \"--openalex-authors\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/openalex/openalex-authors-sample.jsonl\",\n    \"--crossref-works\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/crossref/crossref-works-sample.jsonl\",\n    \"--orcid-xml\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/orcid/orcid-synthetic-9999-0000-0000-00*.xml\",\n    \"--sv\",\n    \"dblp=2026-11-01\",\n    \"--sv\",\n    \"openalex=2026-11-04\",\n    \"--sv\",\n    \"crossref=2026-11-04\",\n    \"--sv\",\n    \"orcid=SYNTHETIC\",\n    \"--reducers\",\n    \"2\",\n    \"--max-team-size\",\n    \"100\",\n    \"--max-block-size\",\n    \"500\",\n    \"--attempt\",\n    \"6\"\n  ],\n  \"hadoopMaxCandidatesPerMember\": 5\n}\n",
+                "outputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-21T23:50:36.733000-06:00",
+            "type": "TaskStateEntered",
+            "id": 8,
+            "previousEventId": 7,
+            "stateEnteredEventDetails": {
+                "name": "CreateClusterManaged",
+                "input": "{\n  \"snapshot\": \"snapshot-2026-11-25\",\n  \"attempt\": 6,\n  \"capacityMode\": \"managed\",\n  \"runHadoop\": true,\n  \"runSpark\": false,\n  \"hadoopJarKey\": \"bounded-run/course/inputs/jars/scholarchain-hadoop-assembly.jar\",\n  \"bootstrapKey\": \"bounded-run/course/inputs/bootstrap/fetch-dtd.sh\",\n  \"dtdKey\": \"bounded-run/course/inputs/dtd/dblp-2023-06-28.dtd\",\n  \"hadoopArgs\": [\n    \"--output-root\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-6\",\n    \"--export-jsonl-root\",\n    \"s3://scholarchain-course-dd22322b-curated/curated/hadoop\",\n    \"--snapshot\",\n    \"snapshot-2026-11-25\",\n    \"--dtd\",\n    \"/home/hadoop/dblp-2023-06-28.dtd\",\n    \"--dblp\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/dblp/dblp-2026-11-01-head-4340672.xml\",\n    \"--openalex-works\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/openalex/openalex-works-sample.jsonl\",\n    \"--openalex-authors\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/openalex/openalex-authors-sample.jsonl\",\n    \"--crossref-works\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/crossref/crossref-works-sample.jsonl\",\n    \"--orcid-xml\",\n    \"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/orcid/orcid-synthetic-9999-0000-0000-00*.xml\",\n    \"--sv\",\n    \"dblp=2026-11-01\",\n    \"--sv\",\n    \"openalex=2026-11-04\",\n    \"--sv\",\n    \"crossref=2026-11-04\",\n    \"--sv\",\n    \"orcid=SYNTHETIC\",\n    \"--reducers\",\n    \"2\",\n    \"--max-team-size\",\n    \"100\",\n    \"--max-block-size\",\n    \"500\",\n    \"--attempt\",\n    \"6\"\n  ],\n  \"hadoopMaxCandidatesPerMember\": 5\n}\n",
+                "inputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-21T23:50:36.733000-06:00",
+            "type": "TaskScheduled",
+            "id": 9,
+            "previousEventId": 8,
+            "taskScheduledEventDetails": {
+                "resourceType": "elasticmapreduce",
+                "resource": "createCluster",
+                "region": "us-east-1",
+                "parameters": "{\"Applications\":[{\"Name\":\"Hadoop\"},{\"Name\":\"Spark\"}],\"AutoTerminationPolicy\":{\"IdleTimeout\":600},\"BootstrapActions\":[{\"Name\":\"fetch-dtd\",\"ScriptBootstrapAction\":{\"Path\":\"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/bootstrap/fetch-dtd.sh\",\"Args\":[\"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/dtd/dblp-2023-06-28.dtd\",\"/home/hadoop/dblp-2023-06-28.dtd\"]}}],\"Instances\":{\"Ec2SubnetIds\":[\"subnet-0832a9fb00c5e886d\",\"subnet-0b0b5a0ab6dbf0b9f\"],\"EmrManagedMasterSecurityGroup\":\"sg-0d5259c24887cfbbb\",\"EmrManagedSlaveSecurityGroup\":\"sg-083372add6ef9281a\",\"InstanceFleets\":[{\"InstanceFleetType\":\"MASTER\",\"InstanceTypeConfigs\":[{\"InstanceType\":\"m6g.xlarge\"}],\"Name\":\"Primary\",\"TargetOnDemandCapacity\":1},{\"InstanceFleetType\":\"CORE\",\"InstanceTypeConfigs\":[{\"InstanceType\":\"m6g.xlarge\",\"WeightedCapacity\":1}],\"Name\":\"Core\",\"TargetOnDemandCapacity\":1},{\"InstanceFleetType\":\"TASK\",\"InstanceTypeConfigs\":[{\"InstanceType\":\"m6g.xlarge\",\"WeightedCapacity\":1}],\"LaunchSpecifications\":{\"SpotSpecification\":{\"TimeoutAction\":\"TERMINATE_CLUSTER\",\"TimeoutDurationMinutes\":10}},\"Name\":\"SpotTask\",\"ResizeSpecifications\":{\"SpotResizeSpecification\":{\"TimeoutDurationMinutes\":10}},\"TargetSpotCapacity\":0}],\"KeepJobFlowAliveWhenNoSteps\":true,\"ServiceAccessSecurityGroup\":\"sg-0000d4324ead53efd\",\"TerminationProtected\":false},\"JobFlowRole\":\"scholarchain-course-emr-ec2\",\"LogUri\":\"s3://scholarchain-course-dd22322b-logs/logs/emr/\",\"ManagedScalingPolicy\":{\"ComputeLimits\":{\"MaximumCapacityUnits\":2,\"MaximumCoreCapacityUnits\":1,\"MaximumOnDemandCapacityUnits\":1,\"MinimumCapacityUnits\":1,\"UnitType\":\"InstanceFleetUnits\"}},\"Name\":\"scholarchain-course-snapshot-2026-11-25-a6\",\"ReleaseLabel\":\"emr-7.12.0\",\"ScaleDownBehavior\":\"TERMINATE_AT_TASK_COMPLETION\",\"ServiceRole\":\"scholarchain-course-emr-service\",\"StepConcurrencyLevel\":1,\"Tags\":[{\"Key\":\"Course\",\"Value\":\"CS441\"},{\"Key\":\"Environment\",\"Value\":\"course\"},{\"Key\":\"ExpiresOn\",\"Value\":\"2026-12-30\"},{\"Key\":\"ManagedBy\",\"Value\":\"step-functions\"},{\"Key\":\"Owner\",\"Value\":\"scholarchain-team\"},{\"Key\":\"Project\",\"Value\":\"ScholarChain\"},{\"Key\":\"Purpose\",\"Value\":\"bounded-pipeline\"},{\"Key\":\"for-use-with-amazon-emr-managed-policies\",\"Value\":\"true\"},{\"Key\":\"Snapshot\",\"Value\":\"snapshot-2026-11-25\"},{\"Key\":\"Execution\",\"Value\":\"course-snapshot-2026-11-25-a6-20261122T055025Z\"},{\"Key\":\"CapacityMode\",\"Value\":\"managed\"}],\"VisibleToAllUsers\":true}",
+                "timeoutInSeconds": 120
+            }
+        },
+        {
+            "timestamp": "2026-11-21T23:50:36.795000-06:00",
+            "type": "TaskStarted",
+            "id": 10,
+            "previousEventId": 9,
+            "taskStartedEventDetails": {
+                "resourceType": "elasticmapreduce",
+                "resource": "createCluster"
+            }
+        },
+        {
+            "timestamp": "2026-11-21T23:50:36.938000-06:00",
+            "type": "TaskFailed",
+            "id": 11,
+            "previousEventId": 10,
+            "taskFailedEventDetails": {
+                "resourceType": "elasticmapreduce",
+                "resource": "createCluster",
+                "error": "EMR.AmazonElasticMapReduceException",
+                "cause": "The instance fleet (SpotTask) should have a value of one or greater for either targetOnDemandCapacity or targetSpotCapacity. (Service: AmazonElasticMapReduce; Status Code: 400; Error Code: ValidationException; Request ID: 85b76de6-19a7-4145-bb45-86dc12b4535b; Proxy: null)"
+            }
+        },
+        {
+            "timestamp": "2026-11-21T23:50:36.952000-06:00",
+            "type": "TaskStateExited",
+            "id": 12,
+            "previousEventId": 11,
+            "stateExitedEventDetails": {
+                "name": "CreateClusterManaged",
+                "output": "{\"Error\":\"EMR.AmazonElasticMapReduceException\",\"Cause\":\"The instance fleet (SpotTask) should have a value of one or greater for either targetOnDemandCapacity or targetSpotCapacity. (Service: AmazonElasticMapReduce; Status Code: 400; Error Code: ValidationException; Request ID: 85b76de6-19a7-4145-bb45-86dc12b4535b; Proxy: null)\"}",
+                "outputDetails": {
+                    "truncated": false
+                },
+                "assignedVariables": {
+                    "Failure": "{\"Error\":\"EMR.AmazonElasticMapReduceException\",\"Cause\":\"The instance fleet (SpotTask) should have a value of one or greater for either targetOnDemandCapacity or targetSpotCapacity. (Service: AmazonElasticMapReduce; Status Code: 400; Error Code: ValidationException; Request ID: 85b76de6-19a7-4145-bb45-86dc12b4535b; Proxy: null)\"}"
+                },
+                "assignedVariablesDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-21T23:50:36.952000-06:00",
+            "type": "ChoiceStateEntered",
+            "id": 13,
+            "previousEventId": 12,
+            "stateEnteredEventDetails": {
+                "name": "TerminateAfterFailure",
+                "input": "{\"Error\":\"EMR.AmazonElasticMapReduceException\",\"Cause\":\"The instance fleet (SpotTask) should have a value of one or greater for either targetOnDemandCapacity or targetSpotCapacity. (Service: AmazonElasticMapReduce; Status Code: 400; Error Code: ValidationException; Request ID: 85b76de6-19a7-4145-bb45-86dc12b4535b; Proxy: null)\"}",
+                "inputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-21T23:50:36.952000-06:00",
+            "type": "ChoiceStateExited",
+            "id": 14,
+            "previousEventId": 13,
+            "stateExitedEventDetails": {
+                "name": "TerminateAfterFailure",
+                "output": "{\"Error\":\"EMR.AmazonElasticMapReduceException\",\"Cause\":\"The instance fleet (SpotTask) should have a value of one or greater for either targetOnDemandCapacity or targetSpotCapacity. (Service: AmazonElasticMapReduce; Status Code: 400; Error Code: ValidationException; Request ID: 85b76de6-19a7-4145-bb45-86dc12b4535b; Proxy: null)\"}",
+                "outputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-21T23:50:36.952000-06:00",
+            "type": "FailStateEntered",
+            "id": 15,
+            "previousEventId": 14,
+            "stateEnteredEventDetails": {
+                "name": "Failed",
+                "input": "{\"Error\":\"EMR.AmazonElasticMapReduceException\",\"Cause\":\"The instance fleet (SpotTask) should have a value of one or greater for either targetOnDemandCapacity or targetSpotCapacity. (Service: AmazonElasticMapReduce; Status Code: 400; Error Code: ValidationException; Request ID: 85b76de6-19a7-4145-bb45-86dc12b4535b; Proxy: null)\"}",
+                "inputDetails": {
+                    "truncated": false
+                }
+            }
+        },
+        {
+            "timestamp": "2026-11-21T23:50:36.982000-06:00",
+            "type": "ExecutionFailed",
+            "id": 16,
+            "previousEventId": 15,
+            "executionFailedEventDetails": {
+                "error": "PipelineFailed",
+                "cause": "{\"Error\":\"EMR.AmazonElasticMapReduceException\",\"Cause\":\"The instance fleet (SpotTask) should have a value of one or greater for either targetOnDemandCapacity or targetSpotCapacity. (Service: AmazonElasticMapReduce; Status Code: 400; Error Code: ValidationException; Request ID: 85b76de6-19a7-4145-bb45-86dc12b4535b; Proxy: null)\"}"
+            }
+        }
+    ]
+}
