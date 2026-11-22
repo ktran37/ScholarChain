@@ -19,6 +19,9 @@ Prints:
     of experiments/lib/sc_vectors.py (min(manifest cap, 10,000 - vectors already counted), or the cap
     pinned by an earlier pass of the same Spark run), the value stage_run.py will compute and check
     against this record; --max-vectors is the manifest's per-pass budget.
+  * for a hadoop stage, first: the attempt check of stage_run.py (P15-WO-40b); it exits non-zero
+    without printing any record line when a local hadoop stage result or attempt claim already used
+    the attempt's Hadoop output root bounded-run/course/out/attempt-<n>/.
 The human writes the remaining lines (attempt, estimated-cost-usd, max-cost-usd) and the checks.
 """
 
@@ -54,7 +57,19 @@ def main():
     m = json.loads(blob.decode("utf-8"))
     cmd = m["command"]
     stage = flag(cmd, "--stage")
+    attempt_note = None
+    if stage == "hadoop":
+        # P15-WO-40b: the same local check stage_run.py makes first; refuse before the human signs anything
+        n = int(flag(cmd, "--attempt"))
+        used = stage_run.hadoop_attempt_uses(stage_run.previous_root(), n)
+        if used:
+            sys.exit("attempt %d's Hadoop output root %s was already used (%s); stage_run.py would refuse this "
+                     "stage; use a new --attempt" % (n, stage_run.HADOOP_OUTPUT_ROOT_FORM % n, ", ".join(used[:3])))
+        attempt_note = ("# attempt %d: no local hadoop stage result or attempt claim uses %s (stage_run.py checks "
+                        "again; the script's S3 emptiness check is the authority)" % (n, stage_run.HADOOP_OUTPUT_ROOT_FORM % n))
     print("# %s (record lines; the human writes the rest)" % m["id"])
+    if attempt_note:
+        print(attempt_note)
     print("## docs/agent-runs/phase-15/human-gate-experiment-%s.md" % m["id"])
     print("approval: experiment\nexperiment-id: %s\nmanifest: %s\nmanifest-sha256: %s\ngit-sha: %s\n"
           "max-cost-usd: <at least %s>" % (m["id"], a.manifest, hashlib.sha256(blob).hexdigest(), head_sha(),

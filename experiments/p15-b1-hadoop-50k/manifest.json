@@ -20,7 +20,7 @@
     "datasetWorkElementsUpperBound": 50000,
     "datasetManifestRef": "datasets/dataset-manifest.yaml subset_rule.phase_15_prefixes.chosen[1]",
     "snapshotLabel": "snapshot-2026-11-25",
-    "attempt": 1,
+    "attempt": 6,
     "capacityMode": "managed",
     "emrNodesMin": 2,
     "emrNodesMax": 3,
@@ -52,7 +52,8 @@
     "candidateCapDeviation": "POLICY DEVIATION, re-approved by the human in B's records: B1 passes --hadoop-max-candidates-per-member 5 to scripts/run-bounded-pipeline.sh (the Hadoop job's --max-candidates-per-member, P15-WO-38/39): per blocking key a deterministic hash ring keeps at most min(n - 1, 2K) = 10 match candidates per member (P15-WO-29). Why: uncapped, B selects 47,757 works with 3,967,228 candidate lines and an ER input of about 4.30 GB, above the ER code ceiling of 2,147,483,639 bytes (MaxInputBytesCeiling; limit min(ceiling, heap/8)); at K = 5 (P15-WO-38 local measurement on the B prefix, rule blocking-candidate-cap/1): 774,173 candidate lines kept and 3,193,055 dropped (kept + dropped = 3,967,228), 9,011 blocks and 214,859 member-block entries capped, ER input 1,249,220,325 EMR-equivalent bytes (about 1.25 GB; P15-WO-29 had estimated 794,539 lines and about 1.23 GB); with K > 0 the blocking rule version is hadoop-blocking/2+blocking-candidate-cap/1 and the Hadoop run ID changes with K. A ran uncapped (K = 0), so B's candidate set, ER decisions and coauthorship graph are not comparable to A's one for one: a limitation of B, stated in its report. stage_run.py refuses B1 unless its record quotes 'hadoop-max-candidates-per-member: 5'",
     "erTaskSize": "4 vCPU / 30 GB (30,720 MiB) ARM Fargate, as set by P15-WO-39 (heap 23,040 MiB): 4 x 0.03238 + 30 x 0.00356 + 0.005 (public IPv4) = 0.24132 USD/h (the us-east-1 ARM unit prices behind the budget plan's 0.0233 USD/h for 0.5 vCPU / 2 GB and 0.06586 USD/h for 1 vCPU / 8 GB); combine_stages.py for B runs with --er-task-usd-per-hour 0.24132",
     "pipelineMaxMinutes": 150,
-    "boundsToMatch": "matched to P15-WO-39 (infra-engineer, done; relayed by the orchestrator): Hadoop step timeout 2,880 s (Task 3,060 s), Spark step timeout 4,200 s (Task 4,440 s), execution worst case 840 + 2,880 + 60 + 4,200 + 120 + 2 x 120 + 600 = 8,940 s under the 9,000 s precondition cap, HARD_MAX_MINUTES 150 (workflow engine). run-bounded-pipeline.sh refuses a --max-minutes below the worst case for either stage, so B1 and B3 carry --pipeline-max-minutes 150 (149..150 fit) and their records need max-minutes >= 150. The Hadoop step bound 2,880 s compares with P15-WO-38's measured K = 5 driver time of 4.2 x A (wall 3.2 x, local) and P15-WO-28/29's uncapped estimate of 5.6 x A1's ~300 s. wallClockBoundSeconds = 60 x 150 + 1,200 = 10,200 for B1 and B3 (A's 60 x 60 + 1,200 = 4,800); --batch-max-minutes 45 for B2 and B4 (at most batch_max_task_minutes, 120), wallClockBoundSeconds 60 x 45 + 900 = 3,600. The script accepts --hadoop-max-candidates-per-member 0..250"
+    "boundsToMatch": "matched to P15-WO-39 (infra-engineer, done; relayed by the orchestrator): Hadoop step timeout 2,880 s (Task 3,060 s), Spark step timeout 4,200 s (Task 4,440 s), execution worst case 840 + 2,880 + 60 + 4,200 + 120 + 2 x 120 + 600 = 8,940 s under the 9,000 s precondition cap, HARD_MAX_MINUTES 150 (workflow engine). run-bounded-pipeline.sh refuses a --max-minutes below the worst case for either stage, so B1 and B3 carry --pipeline-max-minutes 150 (149..150 fit) and their records need max-minutes >= 150. The Hadoop step bound 2,880 s compares with P15-WO-38's measured K = 5 driver time of 4.2 x A (wall 3.2 x, local) and P15-WO-28/29's uncapped estimate of 5.6 x A1's ~300 s. wallClockBoundSeconds = 60 x 150 + 1,200 = 10,200 for B1 and B3 (A's 60 x 60 + 1,200 = 4,800); --batch-max-minutes 45 for B2 and B4 (at most batch_max_task_minutes, 120), wallClockBoundSeconds 60 x 45 + 900 = 3,600. The script accepts --hadoop-max-candidates-per-member 0..250",
+    "retryReason": "P15-WO-40b, updated in place (not a retry manifest): B1 at --attempt 1 (outputDir target/experiments/p15-b1-hadoop-50k/raw-run-01, runner dir 20261122T052541Z, headSha cec8cd0, kept and labelled FAILED) was refused by scripts/run-bounded-pipeline.sh before any AWS write: 'output prefix s3://<artifact>/bounded-run/course/out/attempt-1/ is not empty; use a new --attempt'. The Hadoop output root <prefix>/<env>/out/attempt-<n>/ is keyed by the attempt only (run-bounded-pipeline.sh:490), not by snapshot, and A used attempts 1-5 on 2026-11-21 (A1 to A1-r5). No B stage ever succeeded, and a -rN retry cannot change --attempt (not a RETRY_FREE_FLAG), so B1-B4 move to --attempt 6 together and B1 to raw-run-02; stage_run.py now refuses a hadoop stage whose attempt a local Hadoop stage result or attempt claim already used"
   },
   "command": [
     "experiments/pipeline/stage_run.py",
@@ -63,7 +64,7 @@
     "--snapshot",
     "snapshot-2026-11-25",
     "--attempt",
-    "1",
+    "6",
     "--capacity",
     "managed",
     "--max-instances",
@@ -88,11 +89,11 @@
     "5"
   ],
   "metricLocations": [
-    "target/experiments/p15-b1-hadoop-50k/raw-run-01",
+    "target/experiments/p15-b1-hadoop-50k/raw-run-02",
     "cloudwatch:AWS/ElasticMapReduce",
     "cloudwatch:AWS/States",
     "cloudwatch:/aws/vendedlogs/states/scholarchain-course-bounded-pipeline",
     "cloudwatch:scholarchain-course-pipeline"
   ],
-  "outputDir": "target/experiments/p15-b1-hadoop-50k/raw-run-01"
+  "outputDir": "target/experiments/p15-b1-hadoop-50k/raw-run-02"
 }

@@ -95,25 +95,27 @@ class Sandbox:
             "SC_API_AUTH_HEADER_FILE": self.header, "SC_EXPERIMENT_PREVIOUS_ROOT": self.root,
         })
 
-    def stage_dir(self, experiment_id):
-        """A runner-style outputDir under <root>/target/experiments/<id>/raw-run-01 (for stage runs)."""
-        d = os.path.join(self.root, "target", "experiments", experiment_id, "raw-run-01")
+    def stage_dir(self, experiment_id, out_rel=None):
+        """A runner-style outputDir under <root>/target/experiments/<id>/raw-run-01 (for stage runs), or the
+        manifest's outputDir out_rel (P15-WO-40b: B1 runs in raw-run-02)."""
+        rel = out_rel or "target/experiments/%s/raw-run-01" % experiment_id
+        d = os.path.join(self.root, *rel.split("/"))
         os.makedirs(d)
         return d
 
-    def stage_env(self, experiment_id, **extra):
-        env = {"SC_EXPERIMENT_ID": experiment_id, "SC_EXPERIMENT_OUTPUT_DIR": self.stage_dir(experiment_id),
+    def stage_env(self, experiment_id, out_rel=None, **extra):
+        env = {"SC_EXPERIMENT_ID": experiment_id, "SC_EXPERIMENT_OUTPUT_DIR": self.stage_dir(experiment_id, out_rel),
                "SC_EXPERIMENT_PREVIOUS_ROOT": self.root}
         env.update(extra)
         return env
 
-    def run_record(self, experiment_id, status="SUCCEEDED"):
+    def run_record(self, experiment_id, status="SUCCEEDED", out_rel=None, stamp="20261122T100000Z"):
         """What scripts/run-experiment.sh writes after a run (target/experiments/<id>/<UTC>/run-record.json)."""
-        d = os.path.join(self.root, "target", "experiments", experiment_id, "20261122T100000Z")
+        d = os.path.join(self.root, "target", "experiments", experiment_id, stamp)
         os.makedirs(d)
         with open(os.path.join(d, "run-record.json"), "w") as f:
             json.dump({"schema": "experiment-run-v1", "experimentId": experiment_id, "status": status,
-                       "outputDir": "target/experiments/%s/raw-run-01" % experiment_id}, f)
+                       "outputDir": out_rel or "target/experiments/%s/raw-run-01" % experiment_id}, f)
 
     def aws(self, name, doc):
         with open(os.path.join(self.aws_dir, name), "w") as f:

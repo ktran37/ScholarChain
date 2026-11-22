@@ -39,6 +39,11 @@ Same-experiment checks (refuse with exit 3 before any script runs):
     ruleVersions.blocking hadoop-blocking/2+blocking-candidate-cap/1 and config.maxCandidatesPerMember
     K, else the stage is FAILED. K = 0 (the default) passes nothing: the script's command line is
     exactly the one without the flag, and none of these checks applies.
+  * hadoop (P15-WO-40b), first of all, local files only: the Hadoop output root
+    bounded-run/course/out/attempt-<n>/ is keyed by the attempt only, so the stage refuses when a
+    hadoop stage-result.json under target/experiments/*/raw-run-*/ whose script started (any
+    experiment, any snapshot, any status) or a claim build/bounded-run-report/claims/course/*/attempt-<n>.json
+    records the same attempt. The script's S3 emptiness check remains the authority.
 
 Then the read-only collector for this stage (collect_pipeline.py), also after a failure (a failed
 stage is kept and labelled). totalQueries is 0 (no API query).
@@ -90,6 +95,14 @@ CANDIDATE_CAP_RECORD_KEY = "hadoop-max-candidates-per-member"
 # config.maxCandidatesPerMember)
 CANDIDATE_CAP_EXECUTION_TIMEOUT_SECONDS = 8940
 CANDIDATE_CAP_BLOCKING_RULE = "hadoop-blocking/2+blocking-candidate-cap/1"
+# P15-WO-40b: the Hadoop output root s3://<artifact>/bounded-run/course/out/attempt-<n>/ is keyed by the
+# attempt ONLY (scripts/run-bounded-pipeline.sh OUTPUT_ROOT, :490), not by snapshot or experiment, and the
+# script refuses a non-empty one. B1 attempt 1 was refused there because A1 had used attempt 1. Local
+# evidence of a used root, read before anything else runs: a hadoop stage-result.json under
+# target/experiments/*/raw-run-*/ whose script started (window recorded), or the script's own claim
+# ledger build/bounded-run-report/claims/course/<any snapshot>/attempt-<n>.json (run-bounded-pipeline.sh:683).
+HADOOP_OUTPUT_ROOT_FORM = "bounded-run/course/out/attempt-%d/"
+ATTEMPT_CLAIM_KIND = "bounded-pipeline-attempt-claim"
 
 
 def parse_args(argv):
@@ -381,6 +394,40 @@ def candidate_cap_problems(run_manifest, k):
     return out
 
 
+def _read_json(path):
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
+
+
+def _same_int(v, n):
+    return isinstance(v, int) and not isinstance(v, bool) and v == n
+
+
+def hadoop_attempt_uses(root, attempt, exclude_dir=None):
+    """Repository-relative paths of the local evidence that attempt's Hadoop output root
+    (HADOOP_OUTPUT_ROOT_FORM) was already used; [] when none. Local files only, no AWS call. The S3
+    emptiness check of scripts/run-bounded-pipeline.sh stays the authority: this only refuses earlier."""
+    uses = []
+    skip = os.path.realpath(exclude_dir) if exclude_dir else None
+    for p in sorted(glob.glob(os.path.join(root, "target", "experiments", "*", "raw-run-*", "stage-result.json"))):
+        if skip and os.path.realpath(os.path.dirname(p)) == skip:
+            continue
+        doc = _read_json(p)
+        if (isinstance(doc, dict) and doc.get("stage") == "hadoop" and _same_int(doc.get("attempt"), attempt)
+                and isinstance(doc.get("window"), dict)):
+            uses.append(os.path.relpath(p, root).replace(os.sep, "/"))
+    for p in sorted(glob.glob(os.path.join(root, "build", "bounded-run-report", "claims", "course", "*",
+                                           "attempt-%d.json" % attempt))):
+        doc = _read_json(p)
+        if (isinstance(doc, dict) and doc.get("kind") == ATTEMPT_CLAIM_KIND and doc.get("runHadoop") is True
+                and _same_int(doc.get("attempt"), attempt)):
+            uses.append(os.path.relpath(p, root).replace(os.sep, "/"))
+    return uses
+
+
 def spark_runtime_subset(checksums):
     """The staged Spark-runtime entries (SPARK_RUNTIME_PREFIX) of an S3 key -> ChecksumSHA256 map."""
     if not isinstance(checksums, dict):
@@ -641,6 +688,13 @@ class Stage:
 
     def run(self):
         a = self.a
+        if a.stage == "hadoop":
+            used = hadoop_attempt_uses(previous_root(), a.attempt, exclude_dir=self.ctx.output_dir)
+            if used:
+                raise ExperimentError("hadoop stage: attempt %d's Hadoop output root %s is keyed by the attempt only and "
+                                      "was already used (%s); scripts/run-bounded-pipeline.sh would refuse it as not "
+                                      "empty; use a new --attempt (P15-WO-40b); nothing ran"
+                                      % (a.attempt, HADOOP_OUTPUT_ROOT_FORM % a.attempt, ", ".join(used[:3])), 3)
         self.tf = {n: tf_output(n) for n in TF_NAMES}
         self.store.write_json("terraform-outputs-used.json", {"outputs": self.tf})
         if a.stage == "hadoop" and a.candidate_cap > 0:

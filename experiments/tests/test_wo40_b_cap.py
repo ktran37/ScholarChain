@@ -41,6 +41,13 @@ ER_TASK_USD_PER_HOUR = 4 * 0.03238 + 30 * 0.00356 + 0.005  # 0.24132
 LOADER_TASK_USD_PER_HOUR = 2 * 0.03238 + 16 * 0.00356 + 0.005  # 0.12672: 2 vCPU / 16 GB ARM (P15-WO-39a)
 A4_ITEMS_WRITTEN = 86196  # portItemsWritten, target/experiments/p15-a4-loader-10k-r5-r1/raw-run-01 (P15-WO-40a)
 CAPPED_RULE = "hadoop-blocking/2+blocking-candidate-cap/1"
+# P15-WO-40b: B1 attempt 1 was refused (A used the attempt-keyed Hadoop output roots 1-5); B moves to attempt 6
+# and B1 to raw-run-02 (raw-run-01 keeps the refused run)
+B_ATTEMPT = 6
+B_OUT = {"p15-b1-hadoop-50k": "target/experiments/p15-b1-hadoop-50k/raw-run-02",
+         "p15-b2-er-50k": "target/experiments/p15-b2-er-50k/raw-run-01",
+         "p15-b3-spark-50k": "target/experiments/p15-b3-spark-50k/raw-run-01",
+         "p15-b4-loader-50k": "target/experiments/p15-b4-loader-50k/raw-run-01"}
 
 
 def path(mid):
@@ -159,10 +166,11 @@ class CandidateCapStageTest(StageBase):
         return ex[0]["argv"]
 
     def run_manifest(self, mid, extra=(), record=None, record_text="approval: bounded-pipeline-run\n"):
-        cmd = load(mid)["command"][1:] + list(extra)
+        m = load(mid)
+        cmd = m["command"][1:] + list(extra)
         self.sb.record(record or flag(cmd, "--record"), record_text)
-        r = self.sb.run("experiments/pipeline/stage_run.py", cmd, self.sb.stage_env(mid))
-        return r, os.path.join(self.sb.root, "target", "experiments", mid, "raw-run-01")
+        r = self.sb.run("experiments/pipeline/stage_run.py", cmd, self.sb.stage_env(mid, m["outputDir"]))
+        return r, os.path.join(self.sb.root, m["outputDir"])
 
     def test_k0_command_line_is_exactly_the_one_without_the_flag(self):
         r, d = self.stage(0)  # A1, the canonical manifest, no flag
@@ -303,15 +311,16 @@ class BChainTest(StageBase):
 
     def b_stage(self, i, **extra):
         mid = B[i]
-        r = self.sb.run("experiments/pipeline/stage_run.py", load(mid)["command"][1:], self.sb.stage_env(mid, **extra))
-        return r, os.path.join(self.sb.root, "target", "experiments", mid, "raw-run-01")
+        m = load(mid)  # the manifest's outputDir (B1: raw-run-02, P15-WO-40b)
+        r = self.sb.run("experiments/pipeline/stage_run.py", m["command"][1:], self.sb.stage_env(mid, m["outputDir"], **extra))
+        return r, os.path.join(self.sb.root, m["outputDir"])
 
     def b_chain(self, upto):
         dirs = []
         for i in range(upto):
             r, d = self.b_stage(i)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-            self.sb.run_record(B[i])
+            self.sb.run_record(B[i], out_rel=load(B[i])["outputDir"])
             dirs.append(d)
         return dirs
 
@@ -379,8 +388,9 @@ class BManifestsTest(unittest.TestCase):
         for mid in B:
             self.assertEqual(validate(path(mid)), (0, "OK"), mid)
             m = load(mid)
-            self.assertEqual((m["id"], m["outputDir"]), (mid, "target/experiments/%s/raw-run-01" % mid))
-            self.assertNotIn("retryOf", m["resourceLimits"])  # never run: updated in place, not retried
+            self.assertEqual((m["id"], m["outputDir"]), (mid, B_OUT[mid]))
+            self.assertEqual(m["metricLocations"][0], B_OUT[mid])
+            self.assertNotIn("retryOf", m["resourceLimits"])  # no stage ever succeeded: updated in place, not retried
             self.assertIn("bounds re-set in P15-WO-40", m["description"])
             self.assertNotIn("provisional, re-set from A", m["description"])
 
@@ -489,7 +499,7 @@ class BManifestsTest(unittest.TestCase):
     def test_stage_run_accepts_each_b_command(self):
         for mid, stage in zip(B, stage_run.STAGES):
             a = stage_run.parse_args(load(mid)["command"][1:])
-            self.assertEqual((a.stage, a.experiment, a.snapshot, a.attempt), (stage, "b", SB, 1), mid)
+            self.assertEqual((a.stage, a.experiment, a.snapshot, a.attempt), (stage, "b", SB, B_ATTEMPT), mid)
             self.assertEqual(a.candidate_cap, 5 if stage == "hadoop" else None)
 
     def test_a_change_to_a_b_manifest_between_b_stages_is_refused(self):
