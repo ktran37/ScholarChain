@@ -1,0 +1,85 @@
+{
+  "compared": 16,
+  "differences": [
+    {
+      "key": "bounded-run/course/inputs/bootstrap/fetch-dtd.sh",
+      "now": "not recorded",
+      "recorded": "CMnFFhVhpLtA+rksQQcSgYe8xmubYtm+/8nBP03gUHQ="
+    },
+    {
+      "key": "bounded-run/course/inputs/config/application.conf",
+      "now": "not recorded",
+      "recorded": "CoWPv+q2BtWMDK4mR8x9fA2ob3xnyD9MHgZcD5H0vnE="
+    },
+    {
+      "key": "bounded-run/course/inputs/config/spark-analytics.conf",
+      "now": "not recorded",
+      "recorded": "geEaAS22KKivRX3c04zrlLVHAfqdN9mCbnG0iZbm7W0="
+    },
+    {
+      "key": "bounded-run/course/inputs/crossref/crossref-works-sample.jsonl",
+      "now": "not recorded",
+      "recorded": "//DK9z+D14JTX5aKKBJ3tGJk5zzNviKHJnIP/isDXbY="
+    },
+    {
+      "key": "bounded-run/course/inputs/dblp/dblp-2026-11-01-head-4340672.xml",
+      "now": "not recorded",
+      "recorded": "JBG9d8AesSCpFOogdGkbSRsJXk5YIeUjxxZs7lXmYMk="
+    },
+    {
+      "key": "bounded-run/course/inputs/dtd/dblp-2023-06-28.dtd",
+      "now": "not recorded",
+      "recorded": "A+w1yzSkInVyoOidpAewa25Epswj4Zyrw7SbcCpfiX0="
+    },
+    {
+      "key": "bounded-run/course/inputs/jars/scholarchain-hadoop-assembly.jar",
+      "now": "not recorded",
+      "recorded": "/653rwwQEFkL7uFdRI3hZQ82A5CRAP/0m96p3Nd+CYQ="
+    },
+    {
+      "key": "bounded-run/course/inputs/jars/scholarchain-spark-assembly.jar",
+      "now": "not recorded",
+      "recorded": "JJfmylQeMkwPSyPuhz6NVeqxug/0Wf13CrU7BxbteeM="
+    },
+    {
+      "key": "bounded-run/course/inputs/openalex/openalex-authors-sample.jsonl",
+      "now": "not recorded",
+      "recorded": "sTAAtsxrc7kAw6S92c8t/Q2MQbM4VfaA+V8A5yHU34M="
+    },
+    {
+      "key": "bounded-run/course/inputs/openalex/openalex-works-sample.jsonl",
+      "now": "not recorded",
+      "recorded": "hQALnQGrSs1N6/eT70gMZ0bpwTVQ0xpywtnNjASDD3U="
+    },
+    {
+      "key": "bounded-run/course/inputs/orcid/orcid-synthetic-9999-0000-0000-0000.xml",
+      "now": "not recorded",
+      "recorded": "OeDacQLqu4bjrQXVSphm6pCldfcBlmKwXJW5011RCQA="
+    },
+    {
+      "key": "bounded-run/course/inputs/orcid/orcid-synthetic-9999-0000-0000-0019.xml",
+      "now": "not recorded",
+      "recorded": "FqTdOjBTUZGLdVsuvtaHcEgNhyDTCyWW30p4Fd3sJBk="
+    },
+    {
+      "key": "bounded-run/course/inputs/orcid/orcid-synthetic-9999-0000-0000-0027.xml",
+      "now": "not recorded",
+      "recorded": "f8zwjATPFfRFc14zLyO6sDXIOgYqPj1rXkF0R/EB8o4="
+    },
+    {
+      "key": "bounded-run/course/inputs/spark-runtime/aws-java-sdk-bundle-1.12.262.jar",
+      "now": "not recorded",
+      "recorded": "hz/nz0lRJmGZl77CHETeXZklRK6n5jL9x3rbGgkVuuU="
+    },
+    {
+      "key": "bounded-run/course/inputs/spark-runtime/hadoop-aws-3.3.4.jar",
+      "now": "not recorded",
+      "recorded": "U/muA8aBowpQqhdSS9l5CrWWsoSBhY5U79mJqCbtOko="
+    },
+    {
+      "key": "bounded-run/course/inputs/spark-runtime/spark-3.5.9-bin-hadoop3-scala2.13.tgz",
+      "now": "not recorded",
+      "recorded": "DBRFmn/q0qTi5s5DCGzz9DyufWFXXlGbZ8qaivSTZMA="
+    }
+  ]
+}

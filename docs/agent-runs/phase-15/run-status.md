@@ -297,3 +297,18 @@ Orchestrator log. Phase prompt: `prompt.md`. Human decisions are quoted with dat
   - `run_tests.sh --mutants`: 313 tests OK, 185 of 185 mutants killed (`verification/test-logs/experiment-tests-wo45.log`).
   - Review: **APPROVE WITH CONDITIONS** (`reviews/P15-WO-45-code-reviewer.md`). The facts check out and the retry rule, attempt check and ledger accept the manifest (10,000 of 10,000).
   - The condition is commit order. stage_run's chain rule allows only an added retry manifest between B3 (`3ef9398`) and the pass, and `run-experiment.sh` needs a clean tree. So the test file and the `mutants.py` change stay out of the repository until B's loader run COMPLETES, and are committed after that. Until then the committed wo45 log names a test file that is not in the repository.
+- Human, 2026-11-22: "Commit it" (`2fc9483`: the r1 manifest and the WO-45 `docs/agent-runs/` files only). The human parked the WO-45 test file and the `mutants.py` change with `git stash push -u -m "wo45 tests, restore after B loader completes" -- experiments/tests/test_retry_b4_r1.py experiments/tests/mutants.py` (`stash@{0}`; the orchestrator checked that the tree was clean). The orchestrator drafted the r1 records against `next_record.py` at `2fc9483`:
+  - batch: `loader:13`, the same command-sha256 `0be4840e…f8fe`, `attempt: 2`, 45 min, estimate $0.10, max $0.50; ledger 1,603 of 10,000, cap 8,397 pinned;
+  - experiment: manifest `10d001cb…ff6e`, max $4.01 (the manifest's `costBoundUsd`, which a retry may not change).
+
+  The human signed and copied them. Commit `d4c5855`. The dry run passed.
+- **B4-r1 (p15-b4-loader-50k-r1): exit 3, nothing ran.** Runner dir `20261122T185518Z`, started 18:55:18Z, failed 18:55:28Z; outputDir `raw-run-01`; stage result FAILED; collected "nothing ran; nothing collected".
+  - Failure text: "ExperimentError: 16 staged input(s) changed since the earlier stages (first: bounded-run/course/inputs/bootstrap/fetch-dtd.sh); the stages would not be one experiment".
+  - Orchestrator check: the cause is an expired AWS sign-in, not a changed input.
+    - All 16 calls in `aws-calls.jsonl` are `s3api head-object` on the `scholarchain-readonly` profile, each with exit 255 and "aws: [ERROR]: Your session has expired. Please reauthenticate using 'aws login'."
+    - `stages/loader/input-checksum-check.json` lists 16 differences, and every `now` value is "not recorded".
+    - `stage_run.py:513-516` counts a failed read (`rc != 0`, value `None`) as a difference. This fails closed, but the message reads as "changed".
+  - No batch task started: there are no other AWS calls, so there was no Step Functions start and no write. The r1 batch record started no execution.
+  - Because `run-experiment.sh` refuses a non-empty outputDir (line 141), the r1 manifest cannot run again. A further pass needs another added retry manifest and new records.
+  - Redacted copy `verification/experiments/p15-b4-loader-50k-r1/raw-run-01/` (`redact_raw.py`, rule `experiment-redact/3`: files 12, copied 12, value checks failed 0). No account number or e-mail in the copy.
+  - Follow-up (not now; any change to `experiments/pipeline/**` before B's loader run completes is refused by the chain rule): stage_run could report a failed read as "could not read" rather than "changed". Owner: experiment-engineer.

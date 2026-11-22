@@ -1,0 +1,6 @@
+{
+  "note": "no API query; ER model calls bounded by --er-max-pairs",
+  "schema": "experiment-counters-v1",
+  "stage": "loader",
+  "totalQueries": 0
+}
