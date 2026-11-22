@@ -1,0 +1,1468 @@
+{
+    "events": [
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795315491294,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":87,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795315495315,
+            "eventId": "40036873322322317254420567004949994015827916053936865282"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795315509053,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":64,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795315510288,
+            "eventId": "40036873718361251235125903393583602201414006558219960328"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795315509151,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":97,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795315510288,
+            "eventId": "40036873720546724264581904461454102592133545985806041097"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795315521260,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":72,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795315525287,
+            "eventId": "40036873990586447873589220100442673934062271055960211458"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795315529662,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":100,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795315530291,
+            "eventId": "40036874177957309031643515741675801693125339070143266825"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795315540821,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":64,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795315545293,
+            "eventId": "40036874426811324702046739396208957496434481631979438082"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795315553903,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":1,\"latencyMs\":77,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795315555310,
+            "eventId": "40036874718549673389224351345888830650449022649790365703"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795315567173,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":102,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795315570290,
+            "eventId": "40036875014480562173725720452177634142282753711345565700"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795315586022,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":63,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795315590288,
+            "eventId": "40036875434827308420829436071160700289807498124598837250"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795315596701,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":69,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795315600291,
+            "eventId": "40036875672976966395937960611713187095968576651496194051"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795315608072,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":100,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795315610312,
+            "eventId": "40036875926558740048429676366230591543211095482461388807"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795315804168,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":106,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795315805288,
+            "eventId": "40036880299645670499490752164530570253427471203114024964"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795315804393,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":61,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795315805288,
+            "eventId": "40036880304663338169160142371376106864773352541959618566"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795315804526,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":91,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795315805288,
+            "eventId": "40036880307629337280564715249200357395035584622255013896"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795315812479,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":62,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795315815306,
+            "eventId": "40036880484987163844478761105944520231133676589692747783"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795315818739,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":96,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795315820288,
+            "eventId": "40036880624589828787280461977981310351736823695793192970"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795315821513,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":57,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795315825291,
+            "eventId": "40036880686452095968004410578649805830779399140072095750"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795315822960,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":83,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795315825291,
+            "eventId": "40036880718721274270278222264451990171301578239225757705"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795315823060,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":99,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795315825291,
+            "eventId": "40036880720951348790131284578605561998566414389823799306"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795315836330,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":103,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795315840291,
+            "eventId": "40036881016882237574632653684918473370267009879155867655"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795315836396,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":64,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795315840291,
+            "eventId": "40036881018354086757735674812259830776261801738550575112"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795315838836,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":93,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795315840291,
+            "eventId": "40036881072767905042150395277606983361523803813142790156"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795315838931,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":95,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795315840291,
+            "eventId": "40036881074886475836010804476052876597425398156210929677"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795315844876,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":71,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795315845293,
+            "eventId": "40036881207464406041275359058529759910123556641946468358"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795315844944,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":67,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795315845293,
+            "eventId": "40036881208980856714775441432154188752663645224353136647"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795315848879,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":57,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795315850289,
+            "eventId": "40036881296734289070993443500136989313963095659977900039"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795315848942,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":63,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795315850289,
+            "eventId": "40036881298139236018500872758053739565139942434854666248"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795315856504,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":68,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795315860288,
+            "eventId": "40036881466777471209789444966434816073627667001441779714"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795315856569,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":64,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795315860288,
+            "eventId": "40036881468227019647693935470634637761349810499330506755"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795315860775,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":96,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795315865291,
+            "eventId": "40036881562023953952713736409981839450916098197858680835"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795315860839,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":63,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795315865291,
+            "eventId": "40036881563451201645419696291040125420365593334241427460"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795315862904,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":1,\"latencyMs\":90,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795315865291,
+            "eventId": "40036881609502240480385433078311383653384459844090986505"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795315863096,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":91,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795315865291,
+            "eventId": "40036881613783983558503312721486241561732945253239226378"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795315868979,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":96,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795315870290,
+            "eventId": "40036881744979267561458968669184256093600573347088433159"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795315872137,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":87,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795315875287,
+            "eventId": "40036881815405020898418676556195492821720836619469062148"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795315872201,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":63,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795315875287,
+            "eventId": "40036881816832268591124636437253778791170331755851808773"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795315875468,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":94,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795315880292,
+            "eventId": "40036881889688803154724182246701251086538911380786905089"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795315878261,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":64,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795315880292,
+            "eventId": "40036881951974784494220212681010512222045785066990206985"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795315884587,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":101,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795315885292,
+            "eventId": "40036882093049298620124934680410076176797934125453606919"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795315887150,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":1,\"latencyMs\":65,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795315890292,
+            "eventId": "40036882150206108563958921798210605448533633989855150087"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795315891318,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":90,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795315895288,
+            "eventId": "40036882243155614551434559058171524087739212624484827138"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795315896810,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":101,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795315900291,
+            "eventId": "40036882365631307181764741357533879975472578458108035076"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795315898683,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":81,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795315900291,
+            "eventId": "40036882407400602938612598501630280300142959558809354252"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795315903266,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":97,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795315905290,
+            "eventId": "40036882509604918183478444365331781557285267257460391943"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316099930,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":200,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316100305,
+            "eventId": "40036886895358671907304914108071302976096309468532965384"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316099932,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":295,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316100305,
+            "eventId": "40036886895403273397701975354354374412641606191544926217"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316100101,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":66,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316100305,
+            "eventId": "40036886899172099336253650665273910800719179286055616524"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316100131,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":97,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316100305,
+            "eventId": "40036886899841121692209569359519982348898630131235029005"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316108666,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":102,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316110309,
+            "eventId": "40036887090177981961668437884621148473131013798970195975"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316111865,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":112,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316115288,
+            "eventId": "40036887161518065851767901320413442888016607383449108492"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316113060,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":95,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316115288,
+            "eventId": "40036887188167456364011995974548626223831399383095705617"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316113152,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":91,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316115288,
+            "eventId": "40036887190219124922276813303569912304915048641645903890"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316115913,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":90,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316120288,
+            "eventId": "40036887251791482415419863803394364277183266942701862915"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316115975,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":61,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316120288,
+            "eventId": "40036887253174128617728762438169578810087465356072648708"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316124433,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":101,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316125287,
+            "eventId": "40036887441793831506900772975322179574670011714972942348"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316124500,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":67,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316125287,
+            "eventId": "40036887443287981435202324725805072698937451935873630222"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316125929,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":97,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316130289,
+            "eventId": "40036887475155746323902585201106569070635740368741662725"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316125990,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":60,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316130289,
+            "eventId": "40036887476516091781012953212740247885267290420606468102"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316127156,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":90,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316130289,
+            "eventId": "40036887502518760682499659795770895391175279936579633162"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316127222,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":65,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316130289,
+            "eventId": "40036887503990609865602680923112252797170071795974340619"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316132282,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":96,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316135288,
+            "eventId": "40036887616832380570167634025326471241009917608212365316"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316132341,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":59,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316135288,
+            "eventId": "40036887618148124536880940790677078619096170937065209861"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316135654,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":96,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316140292,
+            "eventId": "40036887692030493379612895264634708498448153350167068676"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316135719,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":64,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316140292,
+            "eventId": "40036887693480041817517385768834530186170296848055795718"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316136692,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":62,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316140292,
+            "eventId": "40036887715178666895687682085548784065457152593374740491"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316136715,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":1,\"latencyMs\":64,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316140292,
+            "eventId": "40036887715691584035253886417804105585728064908012290060"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316136906,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":100,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316140292,
+            "eventId": "40036887719951026368173235437837427775803901955654549517"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316142588,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":94,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316145287,
+            "eventId": "40036887846663860586224236134081599070560093107744276485"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316142652,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":63,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316145287,
+            "eventId": "40036887848091108278930196015139885040009588244127023110"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316146891,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":59,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316150292,
+            "eventId": "40036887942623967175501507518160362604783376261363466251"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316147320,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":59,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316150292,
+            "eventId": "40036887952190986865671144845879185743749523347429064722"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316148297,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":68,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316150292,
+            "eventId": "40036887973978814924635563655159582496126972538771931158"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316151643,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":1,\"latencyMs\":60,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316155290,
+            "eventId": "40036888048597108358919028692780399079279223175912030214"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316155694,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":96,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316160375,
+            "eventId": "40036888138937427158166583045289310906833624434538577921"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316158312,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":64,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316160375,
+            "eventId": "40036888197320778087919754429829821344627034857195307022"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316158747,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":85,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316160375,
+            "eventId": "40036888207021602249280575496397858793229072112296787985"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316163151,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":60,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316165288,
+            "eventId": "40036888305234084103609439817660439992936182662727073802"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316163837,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":92,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316165288,
+            "eventId": "40036888320532395309801447292753942727972958655829639181"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316167392,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":99,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316170287,
+            "eventId": "40036888399811544490577812566956552815358445918724882442"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316170401,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":89,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316175290,
+            "eventId": "40036888466914486792956457605886289629723774656348160001"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316175983,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":71,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316180292,
+            "eventId": "40036888591397246491154395987985232000586779568476389377"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316177792,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":57,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316180292,
+            "eventId": "40036888631739294555296293251023346355807665532794961927"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316180521,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":64,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316185288,
+            "eventId": "40036888692598028202086363810314434341292853151111380994"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316182488,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":57,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316185288,
+            "eventId": "40036888736463594007596099529715192183592180233374859271"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316182555,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":67,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316185288,
+            "eventId": "40036888737957743935897651280198085307859620454275547144"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316185233,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":87,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316185288,
+            "eventId": "40036888797679139577562660053230738842011932567291101200"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316185331,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":98,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316190291,
+            "eventId": "40036888799864612607018661127149380160461030443933564928"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316189078,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":96,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316190291,
+            "eventId": "40036888883425504865912906038483716528074441006842183689"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316189168,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":89,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316190291,
+            "eventId": "40036888885432571933780662121221931172612793542380421130"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316196711,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":65,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316200288,
+            "eventId": "40036889053647092966297152489911638094806250625514471427"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316196773,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":61,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316200288,
+            "eventId": "40036889055029739168606051124686852627710449038885257220"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316199853,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":100,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316200288,
+            "eventId": "40036889123716034380080370400616864907467402477304938519"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316199946,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":92,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316200288,
+            "eventId": "40036889125790003683543718352779686706823700097361117209"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316200907,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":60,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316205289,
+            "eventId": "40036889147221019819331647197841242486204181629222256641"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316201033,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":102,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316205289,
+            "eventId": "40036889150030913714346505713674742988557875178975789058"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316206622,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":71,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316210288,
+            "eventId": "40036889274669778628934158457761169524112458694662553606"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316206716,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":86,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316210288,
+            "eventId": "40036889276766048677596037033065527041741404676224712711"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316210107,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":1,\"latencyMs\":59,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316210288,
+            "eventId": "40036889352387875645813380106013147704291998543004303376"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316210233,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":65,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316210288,
+            "eventId": "40036889355197769540828238621846648206645692092757835793"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316213996,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":57,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316215288,
+            "eventId": "40036889439115473722898973509490368412101296295511523336"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316217248,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":93,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316220292,
+            "eventId": "40036889511637497108520559971814088908642753086094966793"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316217351,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":101,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316220292,
+            "eventId": "40036889513934473863969214155392267890725534321210949643"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316411430,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":98,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316415313,
+            "eventId": "40036893842040801249594023077268435428930105330948177925"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316411531,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":96,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316415313,
+            "eventId": "40036893844293176514645616014563542974467589843052199944"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316411618,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":86,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316415313,
+            "eventId": "40036893846233341346917780227877150464187997294072496137"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316411720,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":76,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316415313,
+            "eventId": "40036893848508017357167903788313793727998130167682498571"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316420332,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":100,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316425292,
+            "eventId": "40036894040562035006913630295283630670481033111398842368"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316421388,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":97,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316425292,
+            "eventId": "40036894064111621936561968332745349166397702861714161675"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316421935,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":1,\"latencyMs\":85,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316425292,
+            "eventId": "40036894076310129560158219191165387061536356605485449229"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316424536,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":68,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316425292,
+            "eventId": "40036894134314367821536369982299790288694744882540511253"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316432379,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":70,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316435287,
+            "eventId": "40036894309219112413612047293447582382258279339098832908"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316433068,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":66,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316435287,
+            "eventId": "40036894324584325855399646637965692272113000416719339535"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316439969,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":65,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316440291,
+            "eventId": "40036894478481768470459476943753349588088146051052797966"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316441476,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":104,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316445291,
+            "eventId": "40036894512088991484645126024092157014760317123844309007"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316442787,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":59,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316445291,
+            "eventId": "40036894541325268439918772962645483670202319058184634390"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316444415,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":91,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316445291,
+            "eventId": "40036894577630881623126627437065633018073851589920751652"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316453294,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":85,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316455293,
+            "eventId": "40036894775639198240880030322852598725154795999657000978"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316453398,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":104,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316455293,
+            "eventId": "40036894777958475741527215129572313425510225596278964244"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316453638,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":87,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316455293,
+            "eventId": "40036894783310654589174564683540885810945832357714264089"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316453730,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":91,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316455293,
+            "eventId": "40036894785362323147439382012562171892029481616264462362"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316454199,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":87,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316455293,
+            "eventId": "40036894795821372645550244265942423761901563162569277468"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316454290,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":90,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316455293,
+            "eventId": "40036894797850740458616530971822174124712564059613495325"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316460936,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":63,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316465288,
+            "eventId": "40036894946061493048051052382551760528486407308448104449"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316460998,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":60,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316465288,
+            "eventId": "40036894947444139250359951017326975061390605721818890242"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316463120,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":61,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316465288,
+            "eventId": "40036894994766320561641933323665769235950428837509333012"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316463181,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":60,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316465288,
+            "eventId": "40036894996126666018752301335299448050581978889374138389"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316470245,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":90,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316470292,
+            "eventId": "40036895153659130101172623213157411113108058226096799763"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316470339,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":93,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316475290,
+            "eventId": "40036895155755400149834501794504021339744563950416429057"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316472136,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":90,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316475290,
+            "eventId": "40036895195829839271594031579843707075693669576663236627"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316472219,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":82,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316475290,
+            "eventId": "40036895197680801123072073300591171692323483581659611156"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316472470,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":1,\"latencyMs\":60,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316475290,
+            "eventId": "40036895203278288167903259709116636978758222319660695574"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316472601,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":63,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316475290,
+            "eventId": "40036895206199685788910771340657816072475157676944130071"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316484032,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":71,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316485289,
+            "eventId": "40036895461119504153314324483640788633976335017709142037"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316484253,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":64,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316485289,
+            "eventId": "40036895466047968842189592197920182372231622910530813978"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316484471,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":92,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316485289,
+            "eventId": "40036895470909531295469268042774968955668965718834544672"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316484574,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":103,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316485289,
+            "eventId": "40036895473206508050917922226353147937751746953950527522"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316491335,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":65,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316495293,
+            "eventId": "40036895623981846338183465298370319140848810296129814532"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316493661,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":58,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316495293,
+            "eventId": "40036895675853379669965694725582399843028899159040262164"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316495428,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":1,\"latencyMs\":59,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316500289,
+            "eventId": "40036895715258796435769305822715642741636587422214651905"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316495924,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":94,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316500289,
+            "eventId": "40036895726319966054240494900917359004870174729180938248"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316502416,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":71,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316505288,
+            "eventId": "40036895871096403883101300341810934429099744189200859144"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316502897,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":65,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316505288,
+            "eventId": "40036895881823062323594530072889614918243606073577439247"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316507142,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":86,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316510287,
+            "eventId": "40036895976489725691357025314751854544575601145306546185"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316508394,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":97,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316510287,
+            "eventId": "40036896004410258679917365487954573821931349750794027025"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316510436,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":93,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316515289,
+            "eventId": "40036896049948380375316897949017345984073286589198827521"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316514504,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":66,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316515289,
+            "eventId": "40036896140667811842939472888784647917206821195527159825"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316516330,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":99,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316520287,
+            "eventId": "40036896181388972575456390751271347003074352336760668169"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316520698,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":60,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316525292,
+            "eventId": "40036896278798627602638152639550200952269254378041573380"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316523515,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":92,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316525292,
+            "eventId": "40036896341619826826898918029256319326319688740388405261"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316525674,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":64,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316530292,
+            "eventId": "40036896389767135710526533397876621553010697031319617537"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316525767,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":93,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316530292,
+            "eventId": "40036896391841105013989881350039443352366994651375796226"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316530134,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":94,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316530292,
+            "eventId": "40036896489228459295973112609125925049022389347992272911"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316530200,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":66,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316530292,
+            "eventId": "40036896490700308479076133736467282455017181207386980368"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316531603,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":58,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316535290,
+            "eventId": "40036896521988253992614598010083713519076595945972236304"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316531692,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":88,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316535290,
+            "eventId": "40036896523973020315283823469680392445342300120004493329"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316532945,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":63,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316535290,
+            "eventId": "40036896551915854049042694266024647440970697086997954582"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316533040,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":94,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316535290,
+            "eventId": "40036896554034424842903103464470540676872291430066094104"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316538864,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":66,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316540290,
+            "eventId": "40036896683913964879145452646819533628786507929301549069"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316538923,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":58,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316540290,
+            "eventId": "40036896685229708845858759412170141006872761258154393614"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316542049,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":93,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316545291,
+            "eventId": "40036896754941838336465487358656706850807464786000740362"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316542146,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":97,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316545291,
+            "eventId": "40036896757105010620722957803385671523254355852080840715"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316542930,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":88,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316545291,
+            "eventId": "40036896774588794856370966346349674649010671272769486863"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316542992,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":60,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316545291,
+            "eventId": "40036896775971441058679864981124889181914869686140272656"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316545691,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":1,\"latencyMs\":88,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316550287,
+            "eventId": "40036896836161152349514016846169489696845030440513437697"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316545899,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":64,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316550287,
+            "eventId": "40036896840799707350808386459608919097555889633757364227"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316552547,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":72,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316555288,
+            "eventId": "40036896989055061430639969110583809509901002133687304203"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316556831,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":94,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316560289,
+            "eventId": "40036897084591453861145158654969095113386733530754318350"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316556889,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":57,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316560289,
+            "eventId": "40036897085884897082659934797178166773200338498101182479"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316558043,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":95,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316560289,
+            "eventId": "40036897111619957041764273902510385659836547676002582554"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316558624,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":94,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316560289,
+            "eventId": "40036897124576690002110565947742637976245245710977204252"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316563908,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":67,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316565291,
+            "eventId": "40036897242413827631146378633664351569757152577973321739"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316569537,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":1,\"latencyMs\":102,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316570287,
+            "eventId": "40036897367944722353675256303408856715789485396342407188"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316572162,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":59,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316575289,
+            "eventId": "40036897426484178499818142055986767375780425603330408457"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316573604,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":64,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316575289,
+            "eventId": "40036897458641853076099300626081273124939362894954168339"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316574302,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":96,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316575289,
+            "eventId": "40036897474207773224673675578873204479247919226128498713"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316580925,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":99,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316585290,
+            "eventId": "40036897621905608674541992657354735626979407277608665091"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316582808,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":65,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316585290,
+            "eventId": "40036897663897911883375156032866493134376271993369788431"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316585374,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":63,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316590287,
+            "eventId": "40036897721121624062804735020088193946141690557975625729"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316586765,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":91,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316590287,
+            "eventId": "40036897752141960633960831809964378063395561412794384397"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316592485,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":72,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316595288,
+            "eventId": "40036897879702223169555996185594792650119409411843424266"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316593947,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":89,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316595288,
+            "eventId": "40036897912305912649807767218520012764731313933586792472"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316600818,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":100,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316605290,
+            "eventId": "40036898065534332908911678836103464772270426606122958853"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316603976,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":68,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316605290,
+            "eventId": "40036898135960086245871386717073263077293952242009112595"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316604048,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":71,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316605290,
+            "eventId": "40036898137565739900165591583263834792924634270439702549"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316604734,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":80,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316605290,
+            "eventId": "40036898152864051106357599058357337527961410263542267928"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316604822,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":88,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316605290,
+            "eventId": "40036898154826516683828293894812480735954466076068544538"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316610894,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":69,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316615292,
+            "eventId": "40036898290236641529306237622308817322963397269171273731"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316610954,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":59,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316615292,
+            "eventId": "40036898291574686241218075010800960419322298959530098692"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316614830,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":98,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316615292,
+            "eventId": "40036898378012374630722770307393404444107348156710191125"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316614930,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":98,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316615292,
+            "eventId": "40036898380242449150575832621546976271372184307308232726"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316615178,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":89,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316615292,
+            "eventId": "40036898385773033959811427160647834402988977960791375897"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316615238,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":59,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316615292,
+            "eventId": "40036898387111078671723264549139977499347879651150200859"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316616102,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":63,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316620292,
+            "eventId": "40036898406378922523253722949471468359669728939654578187"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316616163,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":60,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316620292,
+            "eventId": "40036898407739267980364090961105147174301278991519383564"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316622565,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":97,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316625292,
+            "eventId": "40036898550508638741357140319261449165447398474758488076"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316622659,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":93,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316625292,
+            "eventId": "40036898552604908790019018894565806683076344456320647181"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316629675,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":1,\"latencyMs\":103,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316630289,
+            "eventId": "40036898709066937102909870861621738538775743868658515985"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316629804,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":56,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316630289,
+            "eventId": "40036898711943733233520321246879846195947382502929989650"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316630023,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":78,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316630289,
+            "eventId": "40036898716827596431998527714876168497657373672739700756"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316631678,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":90,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316635288,
+            "eventId": "40036898753735329735566709020160961468103261060402446350"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316631770,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"collaboration-path-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":92,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316635288,
+            "eventId": "40036898755786998293831526349182247549186910318952644623"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316633160,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":87,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316635288,
+            "eventId": "40036898786785034119789092515916895948168132812265422872"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316639469,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":69,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316640289,
+            "eventId": "40036898927480435577318793921911588478360154210944090124"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316641536,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":101,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316645292,
+            "eventId": "40036898973576075902681591961513948751361656836622123020"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316643746,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":1,\"latencyMs\":65,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316645292,
+            "eventId": "40036899022860722791434269104307886133914535764838842395"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316644508,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":56,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316645292,
+            "eventId": "40036899039853890632714603938158103457672587232395919393"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316649908,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":63,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316650308,
+            "eventId": "40036899160277914704779968908515139235245408758179954700"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316651357,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":66,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316655292,
+            "eventId": "40036899192591694497450841846625762170951866976336543748"
+        },
+        {
+            "logStreamName": "services/services/a8d08d1451a9481186ebf24997208b2d",
+            "timestamp": 1795316652889,
+            "message": "{\"schemaVersion\":\"vector-call-log-v1\",\"event\":\"vector_call\",\"index\":\"researcher-profile-v1\",\"operation\":\"query\",\"count\":5,\"resultCount\":0,\"latencyMs\":141,\"outcome\":\"OK\"}",
+            "ingestionTime": 1795316655292,
+            "eventId": "40036899226756436141599756499458482564649156803498541073"
+        }
+    ],
+    "searchedLogStreams": []
+}

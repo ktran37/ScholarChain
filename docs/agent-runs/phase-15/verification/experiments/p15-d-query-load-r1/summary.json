@@ -1,0 +1,368 @@
+{
+  "apiAfterLastLevel": {
+    "desired": 1,
+    "running": 1
+  },
+  "apiBaseline": {
+    "at": "2026-11-22T02:44:48.106Z",
+    "desired": 1,
+    "running": 1
+  },
+  "collected": {
+    "apiScaling": {
+      "baselineDesired": 1,
+      "events": [],
+      "excludedOutsideWindow": 0,
+      "kindNotRecorded": 0,
+      "notBefore": "2026-11-22T02:44:48.106Z",
+      "preBaseline": [],
+      "preBaselineExcluded": 0,
+      "rule": "experiment-scaling-events/3",
+      "scaleIn": 0,
+      "scaleOut": 0,
+      "summaryVersion": "experiment-summaries/1",
+      "window": {
+        "end": "2026-11-22T03:09:27Z",
+        "start": "2026-11-22T02:39:45Z"
+      }
+    },
+    "evidenceLookupWrites": {
+      "answers": 154,
+      "counters": {
+        "created": {
+          "max": 0,
+          "p50": 0,
+          "sum": 0
+        },
+        "evidenceIds": {
+          "max": 6,
+          "p50": 4,
+          "sum": 628
+        },
+        "failed": {
+          "max": 0,
+          "p50": 0,
+          "sum": 0
+        },
+        "invalid": {
+          "max": 0,
+          "p50": 0,
+          "sum": 0
+        },
+        "kept": {
+          "max": 2,
+          "p50": 0,
+          "sum": 4
+        },
+        "replaced": {
+          "max": 6,
+          "p50": 4,
+          "sum": 624
+        },
+        "skipped": {
+          "max": 0,
+          "p50": 0,
+          "sum": 0
+        },
+        "unchanged": {
+          "max": 0,
+          "p50": 0,
+          "sum": 0
+        }
+      },
+      "rule": "services-evidence-lookup/2",
+      "rulesSeen": [
+        "services-evidence-lookup/2"
+      ],
+      "summaryVersion": "experiment-summaries/1"
+    },
+    "logCollectionNote": "log lines ingested after the settle delay are not in the collection; re-collect read-only with aws logs filter-log-events --log-group-name /scholarchain-course/services --filter-pattern \"model_call\" over the recorded window",
+    "logSettleSeconds": 60,
+    "modelCallCosts": {
+      "basis": "list-price estimate (model-price-table/2) from the call log; not a bill",
+      "estimatedCostUsd": 0.381754,
+      "isLowerBound": false,
+      "missingRecords": false,
+      "outcomes": {
+        "OK": 462
+      },
+      "priceTableVersions": [
+        "model-price-table/2"
+      ],
+      "records": 462,
+      "recordsWithoutCost": 0,
+      "rule": "experiment-model-call-cost/2",
+      "scope": "every model_call line of the API log group in the collection window (other callers included)",
+      "summaryVersion": "experiment-summaries/1",
+      "workflows": 154
+    },
+    "model_callRecords": 462,
+    "vector_callRecords": 209
+  },
+  "endedAt": "2026-11-22T03:04:27.816Z",
+  "knownFactors": [
+    "each answered query performs up to about 200 sequential DynamoDB PutItems (shared EvidenceLookup, services-evidence-lookup/2) before the synchronous response",
+    "one API service: graph retrieval, vector retrieval and synthesis run in-process (amendment 3)",
+    "questions cycle over the E questions of the kinds graph-style (24 in rotation)",
+    "ALBRequestCountPerTarget (the scaling metric) counts every request of the run: the POST, the job polls of a 202 hand-off and the evidence and explain reads"
+  ],
+  "modelCostBasis": "explain counters only for queries whose model calls all succeeded in one attempt, else the worst case (experiment-query/2); a counter estimate, not billed tokens",
+  "modelCostUsdEstimate": 0.381681,
+  "modelCostUsdFromCallLog": 0.381754,
+  "perLevel": {
+    "1": {
+      "answered": 10,
+      "apiTasks": {
+        "end": {
+          "desired": 1,
+          "running": 1
+        },
+        "start": {
+          "desired": 1,
+          "running": 1
+        }
+      },
+      "budgetStoppedClients": 0,
+      "endToEndMs": {
+        "count": 10,
+        "max": 18632,
+        "mean": 12905.7,
+        "p50": 12162,
+        "p95": 18632,
+        "p99": 18632
+      },
+      "errorRate": 0.0,
+      "llmSynthesisMs": {
+        "count": 10,
+        "max": 14688,
+        "mean": 10696.2,
+        "p50": 10273,
+        "p95": 14688,
+        "p99": 14688
+      },
+      "neptuneGraphCallsMs": {
+        "count": 10,
+        "max": 478,
+        "mean": 295.2,
+        "p50": 249,
+        "p95": 478,
+        "p99": 478
+      },
+      "queries": 10,
+      "statusCounts": {
+        "200": 8,
+        "202": 2
+      },
+      "synchronousMs": {
+        "count": 10,
+        "max": 15288,
+        "mean": 12247.5,
+        "p50": 12161,
+        "p95": 15288,
+        "p99": 15288
+      },
+      "throughputQueriesPerSecond": 0.07578168811288441,
+      "vectorQueryMs": {
+        "count": 10,
+        "max": 371,
+        "mean": 234.3,
+        "p50": 206,
+        "p95": 371,
+        "p99": 371
+      }
+    },
+    "10": {
+      "answered": 80,
+      "apiTasks": {
+        "end": {
+          "desired": 1,
+          "running": 1
+        },
+        "start": {
+          "desired": 1,
+          "running": 1
+        }
+      },
+      "budgetStoppedClients": 0,
+      "endToEndMs": {
+        "count": 80,
+        "max": 49654,
+        "mean": 30252.25,
+        "p50": 31018,
+        "p95": 37467,
+        "p99": 49654
+      },
+      "errorRate": 0.0,
+      "llmSynthesisMs": {
+        "count": 80,
+        "max": 29179,
+        "mean": 10904.0,
+        "p50": 10229,
+        "p95": 16036,
+        "p99": 29179
+      },
+      "neptuneGraphCallsMs": {
+        "count": 80,
+        "max": 719,
+        "mean": 317.5625,
+        "p50": 268,
+        "p95": 611,
+        "p99": 719
+      },
+      "queries": 80,
+      "statusCounts": {
+        "200": 4,
+        "202": 76
+      },
+      "synchronousMs": {
+        "count": 80,
+        "max": 15566,
+        "mean": 15008.225,
+        "p50": 15134,
+        "p95": 15507,
+        "p99": 15566
+      },
+      "throughputQueriesPerSecond": 0.31125740209009345,
+      "vectorQueryMs": {
+        "count": 80,
+        "max": 516,
+        "mean": 235.1625,
+        "p50": 209,
+        "p95": 342,
+        "p99": 516
+      }
+    },
+    "3": {
+      "answered": 24,
+      "apiTasks": {
+        "end": {
+          "desired": 1,
+          "running": 1
+        },
+        "start": {
+          "desired": 1,
+          "running": 1
+        }
+      },
+      "budgetStoppedClients": 0,
+      "endToEndMs": {
+        "count": 24,
+        "max": 24623,
+        "mean": 13181.208333333334,
+        "p50": 12081,
+        "p95": 21530,
+        "p99": 24623
+      },
+      "errorRate": 0.0,
+      "llmSynthesisMs": {
+        "count": 24,
+        "max": 18739,
+        "mean": 10877.5,
+        "p50": 10285,
+        "p95": 16427,
+        "p99": 18739
+      },
+      "neptuneGraphCallsMs": {
+        "count": 24,
+        "max": 718,
+        "mean": 404.6666666666667,
+        "p50": 377,
+        "p95": 705,
+        "p99": 718
+      },
+      "queries": 24,
+      "statusCounts": {
+        "200": 20,
+        "202": 4
+      },
+      "synchronousMs": {
+        "count": 24,
+        "max": 15313,
+        "mean": 12246.916666666666,
+        "p50": 12081,
+        "p95": 15179,
+        "p99": 15313
+      },
+      "throughputQueriesPerSecond": 0.2109074292141941,
+      "vectorQueryMs": {
+        "count": 24,
+        "max": 421,
+        "mean": 247.45833333333334,
+        "p50": 225,
+        "p95": 394,
+        "p99": 421
+      }
+    },
+    "5": {
+      "answered": 40,
+      "apiTasks": {
+        "end": {
+          "desired": 1,
+          "running": 1
+        },
+        "start": {
+          "desired": 1,
+          "running": 1
+        }
+      },
+      "budgetStoppedClients": 0,
+      "endToEndMs": {
+        "count": 40,
+        "max": 28128,
+        "mean": 15285.675,
+        "p50": 13835,
+        "p95": 21538,
+        "p99": 28128
+      },
+      "errorRate": 0.0,
+      "llmSynthesisMs": {
+        "count": 40,
+        "max": 19738,
+        "mean": 10591.25,
+        "p50": 10130,
+        "p95": 14372,
+        "p99": 19738
+      },
+      "neptuneGraphCallsMs": {
+        "count": 40,
+        "max": 681,
+        "mean": 395.025,
+        "p50": 404,
+        "p95": 659,
+        "p99": 681
+      },
+      "queries": 40,
+      "statusCounts": {
+        "200": 26,
+        "202": 14
+      },
+      "synchronousMs": {
+        "count": 40,
+        "max": 15411,
+        "mean": 13514.65,
+        "p50": 13834,
+        "p95": 15253,
+        "p99": 15411
+      },
+      "throughputQueriesPerSecond": 0.3067790500586715,
+      "vectorQueryMs": {
+        "count": 40,
+        "max": 482,
+        "mean": 260.9,
+        "p50": 256,
+        "p95": 400,
+        "p99": 482
+      }
+    }
+  },
+  "queriesSent": 154,
+  "queriesSettledAtWorstCase": 0,
+  "scaleInEvents": 0,
+  "scaleOutEvents": 0,
+  "schema": "experiment-d-summary-v1",
+  "servedRuns": [
+    "run-f0ef773361c316dad065439b2b9875f1"
+  ],
+  "stoppedBy": "all level caps used",
+  "version": "experiment-query-load/3"
+}

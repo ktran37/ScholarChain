@@ -1,0 +1,8 @@
+{"at": "2026-11-22T02:44:48.106Z", "cap": 10, "event": "start", "level": 1}
+{"at": "2026-11-22T02:47:01.645Z", "event": "end", "issued": 10, "level": 1}
+{"at": "2026-11-22T02:50:01.650Z", "cap": 24, "event": "start", "level": 3}
+{"at": "2026-11-22T02:51:56.764Z", "event": "end", "issued": 24, "level": 3}
+{"at": "2026-11-22T02:54:56.773Z", "cap": 40, "event": "start", "level": 5}
+{"at": "2026-11-22T02:57:08.578Z", "event": "end", "issued": 40, "level": 5}
+{"at": "2026-11-22T03:00:08.586Z", "cap": 80, "event": "start", "level": 10}
+{"at": "2026-11-22T03:04:27.359Z", "event": "end", "issued": 80, "level": 10}

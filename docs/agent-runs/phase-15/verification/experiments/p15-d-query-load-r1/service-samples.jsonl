@@ -1,0 +1,10 @@
+{"at": "2026-11-22T02:44:48.106Z", "desired": 1, "note": "baseline", "pending": 0, "readError": false, "running": 1}
+{"at": "2026-11-22T02:44:48.600Z", "desired": 1, "note": "level 1 start", "pending": 0, "readError": false, "running": 1}
+{"at": "2026-11-22T02:47:01.645Z", "desired": 1, "note": "level 1 end", "pending": 0, "readError": false, "running": 1}
+{"at": "2026-11-22T02:50:02.159Z", "desired": 1, "note": "level 3 start", "pending": 0, "readError": false, "running": 1}
+{"at": "2026-11-22T02:51:56.764Z", "desired": 1, "note": "level 3 end", "pending": 0, "readError": false, "running": 1}
+{"at": "2026-11-22T02:54:57.351Z", "desired": 1, "note": "level 5 start", "pending": 0, "readError": false, "running": 1}
+{"at": "2026-11-22T02:57:08.578Z", "desired": 1, "note": "level 5 end", "pending": 0, "readError": false, "running": 1}
+{"at": "2026-11-22T03:00:09.198Z", "desired": 1, "note": "level 10 start", "pending": 0, "readError": false, "running": 1}
+{"at": "2026-11-22T03:04:27.359Z", "desired": 1, "note": "level 10 end", "pending": 0, "readError": false, "running": 1}
+{"at": "2026-11-22T03:04:27.816Z", "desired": 1, "note": "after the last level", "pending": 0, "readError": false, "running": 1}
