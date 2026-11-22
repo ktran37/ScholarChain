@@ -6,6 +6,8 @@ start-execution, so attempt 6 is used. B never produced a usable stage, so B1-B4
 --attempt 7, B1 to raw-run-03 (raw-run-01 and raw-run-02 keep the two failed runs), and B2's --previous to it.
 The B manifests state the capacity neutrally ("managed capacity, up to 3 nodes"): P15-WO-42 may change the
 fleet layout, so no manifest names a Spot task fleet or a fleet target.
+P15-WO-44 moved B on to --attempt 8 (test_wo44_attempt8.py); the attempt-7 tests here replay B1 at attempt 7 in
+raw-run-03 explicitly, and the manifest test asserts that B left attempt 7 together.
 
 Offline: fakes only, no AWS, no git."""
 
@@ -45,12 +47,15 @@ def local_evidence_before_b7(root):
 
 
 class Attempt7PreflightTest(StageBase):
-    def b1(self, extra=()):
+    # P15-WO-44: the manifest is at attempt 8 (raw-run-04); attempt 7 is replayed in raw-run-03, as it ran
+    A7_OUT = "target/experiments/p15-b1-hadoop-50k/raw-run-03"
+
+    def b1(self, extra=(), out=A7_OUT):
         m = load(B[0])
         self.sb.record(flag(m["command"], "--record"), B1_RECORD_TEXT)
         r = self.sb.run("experiments/pipeline/stage_run.py", m["command"][1:] + list(extra),
-                        self.sb.stage_env(B[0], m["outputDir"]))
-        return r, os.path.join(self.sb.root, m["outputDir"])
+                        self.sb.stage_env(B[0], out))
+        return r, os.path.join(self.sb.root, out)
 
     def test_attempts_1_to_6_are_used_and_7_is_not(self):
         local_evidence_before_b7(self.sb.root)
@@ -70,7 +75,7 @@ class Attempt7PreflightTest(StageBase):
     def test_b1_at_attempt_7_runs_after_the_two_failed_b1_runs(self):
         deploy_p15_wo_39(self.sb)
         local_evidence_before_b7(self.sb.root)
-        r, d = self.b1()
+        r, d = self.b1(["--attempt", "7"])
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         ex = [s for s in self.scripts() if s["script"] == "run-bounded-pipeline.sh" and "--execute" in s["argv"]]
         self.assertEqual([flag(s["argv"], "--attempt") for s in ex], ["7"])
@@ -92,12 +97,15 @@ class Attempt7PreflightTest(StageBase):
 
 
 class BAttempt7ManifestsTest(unittest.TestCase):
-    def test_b_is_at_attempt_7_and_b1_writes_raw_run_03(self):
-        self.assertEqual(B_ATTEMPT, 7)
-        self.assertEqual(B_OUT[B[0]], "target/experiments/p15-b1-hadoop-50k/raw-run-03")
+    def test_b_left_attempt_7_together_and_b1_no_longer_writes_raw_run_03(self):
+        # P15-WO-44: was test_b_is_at_attempt_7_and_b1_writes_raw_run_03; B is at B_ATTEMPT (8) now
+        self.assertGreater(B_ATTEMPT, 7)
+        self.assertNotEqual(B_OUT[B[0]], "target/experiments/p15-b1-hadoop-50k/raw-run-03")
         for mid in B:
             m = load(mid)
-            self.assertEqual((flag(m["command"], "--attempt"), m["resourceLimits"]["attempt"]), ("7", 7), mid)
+            self.assertEqual((flag(m["command"], "--attempt"), m["resourceLimits"]["attempt"]),
+                             (str(B_ATTEMPT), B_ATTEMPT), mid)
+            self.assertNotIn("raw-run-03", m["outputDir"], mid)
         self.assertEqual(flag(load(B[1])["command"], "--previous"), B_OUT[B[0]])
 
     def test_b1_retry_reason_cites_the_attempt_6_run(self):

@@ -91,7 +91,7 @@ class HadoopAttemptUsesTest(unittest.TestCase):
         self.assertEqual(stage_run.hadoop_attempt_uses(self.root, 8), [])
 
     def test_the_own_output_dir_is_excluded(self):
-        p = stage_result(self.root, "p15-b1-hadoop-50k", B_ATTEMPT, run="raw-run-03")
+        p = stage_result(self.root, "p15-b1-hadoop-50k", B_ATTEMPT, run=B_OUT[B[0]].rsplit("/", 1)[1])
         self.assertEqual(len(stage_run.hadoop_attempt_uses(self.root, B_ATTEMPT)), 1)
         self.assertEqual(stage_run.hadoop_attempt_uses(self.root, B_ATTEMPT, exclude_dir=os.path.dirname(p)), [])
 
@@ -148,7 +148,7 @@ class AttemptPreflightStageTest(StageBase):
         ex = [s for s in self.scripts() if s["script"] == "run-bounded-pipeline.sh" and "--execute" in s["argv"]]
         self.assertEqual([flag(s["argv"], "--attempt") for s in ex], ["1", str(B_ATTEMPT)])
         self.assertEqual(helpers.load_json(os.path.join(d, "stage-result.json"))["attempt"], B_ATTEMPT)
-        self.assertTrue(d.endswith(os.path.join("p15-b1-hadoop-50k", "raw-run-03")))
+        self.assertTrue(d.endswith(os.path.join("p15-b1-hadoop-50k", "raw-run-04")))
 
     def test_b1_is_refused_when_another_stage_or_a_claim_used_bs_attempt(self):
         deploy_p15_wo_39(self.sb)
@@ -192,7 +192,7 @@ class AttemptPreflightStageTest(StageBase):
 
 class BAttemptManifestsTest(unittest.TestCase):
     def test_b1_to_b4_share_bs_attempt_and_are_chained_through_b1s_output_dir(self):
-        self.assertEqual(B_ATTEMPT, 7)  # P15-WO-40c (was 6, P15-WO-40b)
+        self.assertEqual(B_ATTEMPT, 8)  # P15-WO-44 (was 7, P15-WO-40c; 6, P15-WO-40b)
         prev = None
         for mid in B:
             m = load(mid)
@@ -201,7 +201,7 @@ class BAttemptManifestsTest(unittest.TestCase):
             self.assertEqual((m["outputDir"], m["metricLocations"][0]), (B_OUT[mid], B_OUT[mid]), mid)
             self.assertEqual(flag(m["command"], "--previous"), prev, mid)
             prev = m["outputDir"]
-        self.assertEqual(flag(load(B[1])["command"], "--previous"), "target/experiments/p15-b1-hadoop-50k/raw-run-03")
+        self.assertEqual(flag(load(B[1])["command"], "--previous"), "target/experiments/p15-b1-hadoop-50k/raw-run-04")
 
     def test_no_a_hadoop_manifest_uses_bs_attempt(self):
         a_attempts = set()
@@ -223,7 +223,8 @@ class BAttemptManifestsTest(unittest.TestCase):
                      "keyed by the attempt only", "run-bounded-pipeline.sh:490", "attempts 1-5", "--attempt 6",
                      "raw-run-02", "not a RETRY_FREE_FLAG"):
             self.assertIn(part, reason, part)
-        for mid in B[1:]:
+        # P15-WO-44: B2 states its own attempt-7 refusal (test_wo44_attempt8); B3 and B4 never ran
+        for mid in B[2:]:
             self.assertNotIn("retryReason", load(mid)["resourceLimits"], mid)
         for mid in B:
             self.assertEqual(flag(load(mid)["command"], "--snapshot"), SB, mid)

@@ -43,10 +43,13 @@ A4_ITEMS_WRITTEN = 86196  # portItemsWritten, target/experiments/p15-a4-loader-1
 CAPPED_RULE = "hadoop-blocking/2+blocking-candidate-cap/1"
 # P15-WO-40b: B1 attempt 1 was refused (A used the attempt-keyed Hadoop output roots 1-5); B moved to attempt 6
 # and B1 to raw-run-02 (raw-run-01 keeps the refused run). P15-WO-40c: B1 attempt 6 failed at CreateClusterManaged
-# after the script's attempt-6 claim; B moves to attempt 7 and B1 to raw-run-03 (raw-run-02 keeps the failed run)
-B_ATTEMPT = 7
-B_OUT = {"p15-b1-hadoop-50k": "target/experiments/p15-b1-hadoop-50k/raw-run-03",
-         "p15-b2-er-50k": "target/experiments/p15-b2-er-50k/raw-run-01",
+# after the script's attempt-6 claim; B moved to attempt 7 and B1 to raw-run-03 (raw-run-02 keeps the failed run).
+# P15-WO-44: B1 attempt 7 SUCCEEDED (raw-run-03) but B2 attempt 7 (raw-run-01) was refused (exit 6,
+# NegativeArraySizeException, fixed in P15-WO-43); the chain rule refuses to continue after the fix, so B moves to
+# attempt 8, B1 to raw-run-04 and B2 to raw-run-02 (B3 and B4 never ran: raw-run-01)
+B_ATTEMPT = 8
+B_OUT = {"p15-b1-hadoop-50k": "target/experiments/p15-b1-hadoop-50k/raw-run-04",
+         "p15-b2-er-50k": "target/experiments/p15-b2-er-50k/raw-run-02",
          "p15-b3-spark-50k": "target/experiments/p15-b3-spark-50k/raw-run-01",
          "p15-b4-loader-50k": "target/experiments/p15-b4-loader-50k/raw-run-01"}
 
@@ -312,7 +315,7 @@ class BChainTest(StageBase):
 
     def b_stage(self, i, **extra):
         mid = B[i]
-        m = load(mid)  # the manifest's outputDir (B1: raw-run-03, P15-WO-40c)
+        m = load(mid)  # the manifest's outputDir (B1: raw-run-04, B2: raw-run-02, P15-WO-44)
         r = self.sb.run("experiments/pipeline/stage_run.py", m["command"][1:], self.sb.stage_env(mid, m["outputDir"], **extra))
         return r, os.path.join(self.sb.root, m["outputDir"])
 
@@ -391,7 +394,7 @@ class BManifestsTest(unittest.TestCase):
             m = load(mid)
             self.assertEqual((m["id"], m["outputDir"]), (mid, B_OUT[mid]))
             self.assertEqual(m["metricLocations"][0], B_OUT[mid])
-            self.assertNotIn("retryOf", m["resourceLimits"])  # no stage ever succeeded: updated in place, not retried
+            self.assertNotIn("retryOf", m["resourceLimits"])  # updated in place, not retried (P15-WO-44: B restarts from B1)
             self.assertIn("bounds re-set in P15-WO-40", m["description"])
             self.assertNotIn("provisional, re-set from A", m["description"])
 
