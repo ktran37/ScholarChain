@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Experiment D: query load at stepped concurrency (owner: experiment-engineer; rule
-experiment-query-load/1). Run ONLY by scripts/run-experiment.sh.
+experiment-query-load/3). Run ONLY by scripts/run-experiment.sh.
 
 Levels (--levels "clients:queries,..."; default of the manifest 1:20,5:40,10:60,20:80): at each
 level N client threads send synchronous POST /v1/query requests (sc_query.run_query: 202 hand-off
@@ -27,6 +27,27 @@ model_call.
 
 Known factor (recorded in summary.json "knownFactors"): every answered query performs up to about
 200 sequential DynamoDB PutItems for the shared EvidenceLookup before the synchronous response.
+
+/2 (P15-WO-37, review P15-WO-32-33 finding F3 / condition C3): the API service is sampled read-only
+(ecs describe-services: desired, running, pending) once before the first level (the BASELINE), at
+the start and end of every level and after the last one (service-samples.jsonl); the scaling
+activities are counted like Experiments C and F (rule experiment-scaling-events/2): only those
+inside the collection window [start - 5 min, end + 5 min], with `from` seeded by the baseline's
+desired count. /1 counted every activity the call returned (it has no time filter, so earlier runs'
+activities too) and left the first `from` "not recorded". Clients that stop on the model budget are
+counted per level (budgetStoppedClients), because they lower that level's real concurrency.
+
+/3 (P15-WO-37a, review conditions C1 and finding 4): a query is settled at its explain counters only
+when every model call succeeded in one attempt (sc_query experiment-query/2), else at the worst
+case, because audit tokens are not billed tokens (prompts/models/models-v4.md "Cost ledger"); after
+the run the model_call log lines' estimatedCostUsd are added up (summary.json
+modelCostUsdFromCallLog, a list-price estimate from the call log, next to the counter estimate modelCostUsdEstimate).
+The scaling activities are counted from the baseline sample's time (earlier ones in the window are
+pre-baseline), and events of an underivable kind are counted (kindNotRecorded).
+P15-WO-37b: the call-log figure is a list-price estimate, "not recorded" when workflows ran but no
+model_call line was found, flagged a lower bound when a line has no cost (sc_summarize
+experiment-model-call-cost/2); the collector waits --log-settle-seconds (default 60) after the last
+query before reading CloudWatch and the log group, and records the re-collection note.
 """
 
 import argparse
@@ -44,7 +65,7 @@ from sc_tools import Api, Tools, head_sha, tf_output, REPO_ROOT  # noqa: E402
 import sc_query  # noqa: E402
 import sc_summarize as S  # noqa: E402
 
-VERSION = "experiment-query-load/1"
+VERSION = "experiment-query-load/3"  # 2: baseline sample, scaling window (P15-WO-37); 3: cost settle, call-log sum (P15-WO-37a)
 API_LOG_GROUP = "/scholarchain-course/services"
 
 
@@ -87,6 +108,8 @@ def parse(argv):
     p.add_argument("--worst-case-usd-per-query", type=float, required=True)
     p.add_argument("--model-budget-usd", type=float, required=True)
     p.add_argument("--level-gap-seconds", type=int, default=180)
+    p.add_argument("--log-settle-seconds", type=int, default=60,
+                   help="wait after the last query before reading metrics and logs (ingestion delay)")
     p.add_argument("--read-profile", required=True)
     p.add_argument("--job-max-seconds", type=int, default=420)
     p.add_argument("--kinds", default="graph-style,text-style",
@@ -94,7 +117,19 @@ def parse(argv):
     return p.parse_args(argv)
 
 
-def collect(tools, start, end, tf):
+def service_sample(tools, tf, journal, note):
+    """One read-only sample of the API service (desired, running, pending), journalled."""
+    rc, sv = tools.aws_read("ecs", "describe-services", ["--cluster", tf["ecs_cluster_name"], "--services",
+                                                          tf["ecs_service_name"]])
+    svc = (((sv or {}).get("services") or [{}])[0] or {}) if rc == 0 and isinstance(sv, dict) else {}
+    s = {"at": iso(), "note": note, "desired": svc.get("desiredCount", NOT_RECORDED),
+         "running": svc.get("runningCount", NOT_RECORDED), "pending": svc.get("pendingCount", NOT_RECORDED),
+         "readError": rc != 0}
+    journal.append(s)
+    return s
+
+
+def collect(tools, start, end, tf, baseline_desired=NOT_RECORDED, baseline_at=None, workflows=None):
     def shift(ts, m):
         import datetime
         t = datetime.datetime.strptime(ts[:19], "%Y-%m-%dT%H:%M:%S") + datetime.timedelta(minutes=m)
@@ -125,7 +160,9 @@ def collect(tools, start, end, tf):
     rc, acts = tools.aws_read("application-autoscaling", "describe-scaling-activities",
                               ["--service-namespace", "ecs", "--resource-id", "service/%s/%s" % (cl, svc)],
                               raw_rel="aws/api-scaling-activities.json")
-    out = {"apiScaling": S.scaling_events(acts or {}) if rc == 0 else NOT_RECORDED}
+    out = {"apiScaling": (S.scaling_events(acts or {}, baseline_desired=baseline_desired, window=(s0, s1),
+                                            not_before=baseline_at) if rc == 0
+                          else NOT_RECORDED)}
 
     def ms(ts):
         import datetime
@@ -141,6 +178,9 @@ def collect(tools, start, end, tf):
             out["evidenceLookupWrites"] = S.evidence_lookup_writes(events) if events is not None else NOT_RECORDED
         else:
             out["%sRecords" % name] = len(events) if events is not None else NOT_RECORDED
+        if name == "model_call":
+            out["modelCallCosts"] = (S.model_call_costs(events, workflows=workflows) if events is not None
+                                     else NOT_RECORDED)
     return out
 
 
@@ -173,6 +213,10 @@ def main():
     gate = CostGate(a.model_budget_usd, a.worst_case_usd_per_query)
     raw = store.journal("queries.jsonl")
     marks = store.journal("levels.jsonl")
+    samples = store.journal("service-samples.jsonl")
+    base = service_sample(tools, tf, samples, "baseline")
+    level_samples = {}
+    budget_stops = {}
     retrieval = {"graphLimit": a.graph_limit, "vectorLimit": a.vector_limit, "maxPathDepth": a.max_path_depth}
     counter = {"n": 0}
     lock = threading.Lock()
@@ -182,6 +226,8 @@ def main():
         while ctx.seconds_left(reserve=900) > 0:
             if not gate.reserve():
                 stopped["by"] = stopped["by"] or "model budget"
+                with lock:
+                    budget_stops[clients] = budget_stops.get(clients, 0) + 1
                 return
             if not budget.acquire(level=level_idx):
                 gate.settle(0.0)
@@ -204,11 +250,13 @@ def main():
         for li, (clients, cap) in enumerate(levels):
             budget.set_level_cap(li, cap)
             marks.append({"at": iso(), "level": clients, "event": "start", "cap": cap})
+            level_samples[clients] = {"start": service_sample(tools, tf, samples, "level %d start" % clients)}
             ts = [threading.Thread(target=client, args=(li, clients, c), daemon=True) for c in range(clients)]
             for t in ts:
                 t.start()
             for t in ts:
                 t.join()
+            level_samples[clients]["end"] = service_sample(tools, tf, samples, "level %d end" % clients)
             marks.append({"at": iso(), "level": clients, "event": "end", "issued": budget.level_issued(li)})
             log("level %d: %d queries" % (clients, budget.level_issued(li)))
             if stopped["by"] in ("model budget", "wall-clock reserve"):
@@ -218,14 +266,25 @@ def main():
     finally:
         raw.close()
         marks.close()
-        end = iso()
         try:
-            collected = collect(tools, ctx.started_at, end, tf)
+            final = service_sample(tools, tf, samples, "after the last level")
         except ExperimentError as e:
-            collected = {"collectorError": str(e)}
+            final = {"error": str(e)}
+        samples.close()
+        end = iso()
         rows = []
         with open(store.path("queries.jsonl"), "r", encoding="utf-8") as f:
             rows = [json.loads(x) for x in f if x.strip()]
+        workflows = sum(1 for r in rows if r.get("postStatus") in (200, 202))
+        sleep(a.log_settle_seconds)
+        try:
+            collected = collect(tools, ctx.started_at, end, tf, baseline_desired=base.get("desired", NOT_RECORDED),
+                                baseline_at=base.get("at") if isinstance(base.get("desired"), int) else None,
+                                workflows=workflows)
+        except ExperimentError as e:
+            collected = {"collectorError": str(e)}
+        collected["logSettleSeconds"] = a.log_settle_seconds
+        collected["logCollectionNote"] = "log lines ingested after the settle delay are not in the collection; re-collect read-only with aws logs filter-log-events --log-group-name /scholarchain-course/services --filter-pattern \"model_call\" over the recorded window"
         per_level = {}
         for clients, _ in levels:
             sel = [r for r in rows if r.get("level") == clients]
@@ -250,17 +309,34 @@ def main():
                 "vectorQueryMs": S.latency_stats([(r.get("stageLatencyMs") or {}).get("semantic") for r in sel]),
                 "neptuneGraphCallsMs": S.latency_stats([(r.get("stageLatencyMs") or {}).get("graphCallsElapsedMsSum")
                                                        for r in sel]),
+                "apiTasks": {k: {"desired": v.get("desired"), "running": v.get("running")}
+                             for k, v in level_samples.get(clients, {}).items()} or NOT_RECORDED,
+                "budgetStoppedClients": budget_stops.get(clients, 0),
             }
         store.write_json("summary.json", {
             "schema": "experiment-d-summary-v1", "version": VERSION, "queriesSent": budget.issued,
             "stoppedBy": stopped["by"] or "all level caps used", "modelCostUsdEstimate": round(gate.spent, 6),
+            "modelCostBasis": "explain counters only for queries whose model calls all succeeded in one attempt, "
+                              "else the worst case (experiment-query/2); a counter estimate, not billed tokens",
+            "modelCostUsdFromCallLog": ((collected.get("modelCallCosts") or {}).get("estimatedCostUsd", NOT_RECORDED)
+                                        if isinstance(collected.get("modelCallCosts"), dict) else NOT_RECORDED),
+            "queriesSettledAtWorstCase": sum(1 for r in rows if str(r.get("modelCostBasis", "")).startswith("worst case")),
             "perLevel": per_level, "collected": collected, "endedAt": end,
+            "apiBaseline": {"desired": base.get("desired"), "running": base.get("running"), "at": base.get("at")},
+            "apiAfterLastLevel": {"desired": final.get("desired", NOT_RECORDED), "running": final.get("running", NOT_RECORDED)},
+            "scaleOutEvents": (collected.get("apiScaling") or {}).get("scaleOut", NOT_RECORDED)
+            if isinstance(collected.get("apiScaling"), dict) else NOT_RECORDED,
+            "scaleInEvents": (collected.get("apiScaling") or {}).get("scaleIn", NOT_RECORDED)
+            if isinstance(collected.get("apiScaling"), dict) else NOT_RECORDED,
             "servedRuns": sorted({str(((r.get("explain") or {}).get("versions") or {}).get("graphRunId"))
                                   for r in rows if isinstance(r.get("explain"), dict)}),
             "knownFactors": ["each answered query performs up to about 200 sequential DynamoDB PutItems "
                              "(shared EvidenceLookup, services-evidence-lookup/2) before the synchronous response",
                              "one API service: graph retrieval, vector retrieval and synthesis run in-process "
-                             "(amendment 3)", "questions cycle over the answerable E questions (graph-style and text-style, 30)"]})
+                             "(amendment 3)", "questions cycle over the E questions of the kinds %s (%d in rotation)"
+                             % (",".join(sorted(kinds)), len(questions)),
+                             "ALBRequestCountPerTarget (the scaling metric) counts every request of the run: the POST, "
+                             "the job polls of a 202 hand-off and the evidence and explain reads"]})
         write_counters(store, budget.issued, {"unit": "POST /v1/query"})
         tools.close()
         store.seal()

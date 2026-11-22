@@ -289,7 +289,9 @@ class RetrievalModesTest(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertEqual(sb.posts(), 38)
             s = sb.json("summary.json")
-            self.assertEqual(s["label"], "served run is B's Spark run")
+            self.assertEqual(s["label"], "served run is the expected Spark run")  # /4 wording (P15-WO-37)
+            self.assertEqual(s["vectorSubset"], "not recorded")  # the original manifest names no --vector-cap-from
+            self.assertEqual(len(s["limitations"]), 1)
             self.assertEqual(set(s["aggregate"]["answerable"]), {"graph-only", "vectors-only", "fused"})
             self.assertEqual(s["aggregate"]["answerable"]["fused"]["queries"], 30)
             self.assertEqual(s["aggregate"]["unsupported"]["queries"], 8)

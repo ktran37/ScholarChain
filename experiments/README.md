@@ -24,7 +24,9 @@ The human's decisions of 2026-11-20 ("Apply all recommendations") are applied he
 | `pipeline/combine_stages.py` | Offline: the four stage outputs become one experiment report, with the chain and the one-experiment rule checked. |
 | `embedding/` | C (`backlog.py`) and F (`failure.py`). The only direct AWS write is SQS SendMessageBatch. |
 | `retrieval/modes.py`, `retrieval/build_queryset.py` | E: the ablation plus the frozen Phase 16 capture; the deterministic query-set builder. |
-| `../load-tests/query_load.py` | D: 1/5/10/20 clients, caps 20/40/60/80 (200 in all), cost stop rule. |
+| `../load-tests/query_load.py` | D: 1/5/10/20 clients, caps 20/40/60/80 (200 in all), cost stop rule. Collector /2 (P15-WO-37): a baseline sample of the API service before the first level, samples at each level's start and end, scaling activities counted inside the window [start - 5 min, end + 5 min] from the baseline's desired count (review P15-WO-32-33 F3/C3). /3 (P15-WO-37a): the window counts from the baseline sample's time (earlier activities listed as pre-baseline), underivable kinds counted (`kindNotRecorded`); a query settles at its explain counters only when every model call succeeded in one attempt, else at the worst case (`lib/sc_query.py` experiment-query/2, models-v4 "Cost ledger"), and the model_call log lines' `estimatedCostUsd` are summed (`modelCostUsdFromCallLog`). E (modes.py /5) does the same. |
+| `p15-e-retrieval-modes-r1`, `p15-d-query-load-r1` | E and D on A's data (B was not run; P15-WO-37). The originals were never run and stay unchanged. `p15-e-retrieval-modes-r1/queryset.json` is rule `experiment-queryset/4` over A's staged DBLP extract and enrichment samples: 24 named-researcher questions (2 smoke controls, 14 coauthor, 8 connection; one window each; every name SAFE: its surname occurs once in A's data), 4 title questions (expected to abstain), 8 unsupported (abstention by design). E-r1 serves A's Spark run (`--served-run-from` A4-r5-r2) and records the capped vector subset (`--vector-cap-from` A4-r5-r1: 1,000 of 28,976). D-r1: 1/3/5/10 clients, caps 10/24/40/80 (154). |
+| `p15-e-retrieval-modes-r2` | E to run (P15-WO-37c; E-r1 is not run): rule `experiment-queryset/5` = rule /4's 36 questions plus 6 title questions (v01-v06) whose work has a paper-abstract vector of A's run, from the human's read-only listing `target/experiments/vector-listing-paper-abstract-v1.json` (sha256 `b40e8031…9384c`, pinned, not committed); the derived work IDs are in `loaded-work-ids.json`. 42 queries, model budget 0.66, cost bound 0.68 (3 worst-case settles tolerated). |
 | `derive/derive_tables.py`, `derive/redact_raw.py` | Derived CSV and SVG; the committed redacted form of a raw output. |
 | `lib/`, `tests/` | Shared library; offline tests and fakes. Run `tests/run_tests.sh --mutants`. |
 
@@ -127,8 +129,8 @@ scripts/run-experiment.sh --manifest experiments/<id>/manifest.json \
 | 5 | `p15-c-embedding-backlog` | human | none | after A |
 | 6 | `p15-f-failure-recovery` | human | none | after C has scaled to 0 |
 | 7 | `p15-b1` … `p15-b4` as A, capacity managed, max-instances 3. The orchestrator first compares A's ER input mix with `verification/er-heap-sweep/` and re-sets B's cost bounds (new B manifests and signatures if they change). | human | `human-gate-pipeline-p15-b-hadoop.md`, `-batch-p15-b-er.md`, `-pipeline-p15-b-spark.md`, `-batch-p15-b-loader.md` | each after the previous stage |
-| 8 | `p15-e-retrieval-modes`, with `SC_API_AUTH_HEADER_FILE` | human | none (the experiment record signs the query set's sha256) | after B4 |
-| 9 | `p15-d-query-load`, with `SC_API_AUTH_HEADER_FILE` | human | none | after E |
+| 8 | `p15-e-retrieval-modes`, with `SC_API_AUTH_HEADER_FILE` (on A's data instead: `p15-e-retrieval-modes-r2`, after A4-r5-r2; E-r1 is not run) | human | none (the experiment record signs the query set's sha256) | after B4 |
+| 9 | `p15-d-query-load`, with `SC_API_AUTH_HEADER_FILE` (on A's data instead: `p15-d-query-load-r1`) | human | none | after E; start D-r1 at least 10 minutes after E-r2 ends (E's window ends 5 min after its last query, D's starts 5 min before its first), so the collection windows ([start - 5 min, end + 5 min]) and their model_call lines do not overlap (P15-WO-37b) |
 | 10 | `combine_stages.py` for A and B; `redact_raw.py` for every run; derived tables | orchestrator, offline | none | after each run |
 | 11 | Live demo block (checklist below), recorded and narrated | human | none | end of the day |
 | 12 | Inventory before cleanup: `scripts/cleanup.sh --env course` (list mode, read-only) and `aws resourcegroupstaggingapi get-resources --region us-east-1 --profile scholarchain-readonly`; both outputs saved | human | none | after the demo |
@@ -235,7 +237,7 @@ The inventory after cleanup is recorded after step 14 and appended to the video 
 
 ## Cost table
 
-Estimates from public prices (budget plan; models-v3), not measurements.
+Estimates from public prices (budget plan; models-v3, price table model-price-table/2, unchanged in models-v4), not measurements.
 
 | Step | Expected | Cap |
 |---|---|---|
@@ -299,5 +301,8 @@ Scaling-rule table:
 experiments/tests/run_tests.sh --mutants
 for m in experiments/p15-*/manifest.json; do jq -r --slurpfile schema scripts/experiment-manifest.schema.json -f scripts/lib/json-schema-subset.jq "$m"; done
 python3 -I experiments/retrieval/build_queryset.py --extract datasets/.cache/dblp/extract/dblp-2026-11-01-head-4340672.xml --out <new>
+python3 -I experiments/retrieval/build_queryset.py --rule experiment-queryset/4 --extract datasets/.cache/dblp/extract/dblp-2026-11-01-head-496732.xml --enrichment-dir datasets/samples --out <new>
+# rule /5 (rule /4 plus title questions whose work has a vector of A's run) needs a read-only paper-abstract-v1 list-vectors output captured by the human:
+python3 -I experiments/retrieval/build_queryset.py --rule experiment-queryset/5 --extract datasets/.cache/dblp/extract/dblp-2026-11-01-head-496732.xml --enrichment-dir datasets/samples --loaded-vectors <listing.json> --loaded-vectors-sha256 <sha256> --out <new>
 python3 -I experiments/embedding/make_chunks.py --extract datasets/.cache/dblp/extract/dblp-2026-11-01-head-496732.xml --c-out <new> --f-out <new>
 ```

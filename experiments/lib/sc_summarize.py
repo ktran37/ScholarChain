@@ -321,13 +321,19 @@ def latency_stats(values):
 
 
 # ------------------------------------------------------------------ queue and scaling timelines
-SCALING_RULE = "experiment-scaling-events/2"
+SCALING_RULE = "experiment-scaling-events/3"
 _DESIRED_RE = re.compile(r"desired count (?:from (\d+) )?to (\d+)")
 
 
-def scaling_events(activities, baseline_desired=NOT_RECORDED, window=None):
+def scaling_events(activities, baseline_desired=NOT_RECORDED, window=None, not_before=None):
     """Scale-out and scale-in events from `application-autoscaling describe-scaling-activities`
-    (rule experiment-scaling-events/2, P15-WO-33).
+    (rule experiment-scaling-events/3; /2 P15-WO-33; /3 P15-WO-37a, review finding 4).
+
+    /3: with `not_before` (the baseline sample's time) the counted window starts at the baseline:
+    an activity inside `window` but before it is listed apart (preBaseline, preBaselineExcluded) and
+    never seeds or moves `from`, because the baseline desired count already reflects it. Events
+    whose kind cannot be derived are counted (kindNotRecorded) instead of disappearing into the
+    scale-out and scale-in counts. Without `not_before` the counts equal /2's.
 
     Application Auto Scaling writes "Setting desired count to N." (no "from"; C-r2 raw-run-01), so:
     activities are ordered by their PARSED StartTime (it carries an offset, for example -06:00;
@@ -339,11 +345,16 @@ def scaling_events(activities, baseline_desired=NOT_RECORDED, window=None):
     A `from` that cannot be derived is "not recorded", and so is its kind."""
     lo = _ts(window[0]) if window else None
     hi = _ts(window[1]) if window else None
-    rows, excluded = [], 0
+    nb = _ts(not_before) if not_before else None
+    rows, excluded, pre = [], 0, []
     for a in activities.get("ScalingActivities", []) or []:
         t = _ts(a.get("StartTime"))
         if window and (t is None or (lo and t < lo) or (hi and t > hi)):
             excluded += 1
+            continue
+        if nb is not None and (t is None or t < nb):
+            pre.append({"startTime": a.get("StartTime"), "statusCode": a.get("StatusCode"),
+                        "description": a.get("Description")})
             continue
         rows.append((t, a))
     rows.sort(key=lambda r: (r[0] is None, r[0] or datetime.datetime.min.replace(tzinfo=datetime.timezone.utc)))
@@ -375,6 +386,9 @@ def scaling_events(activities, baseline_desired=NOT_RECORDED, window=None):
             "baselineDesired": base if base is not None else NOT_RECORDED,
             "window": {"start": window[0], "end": window[1]} if window else NOT_RECORDED,
             "excludedOutsideWindow": excluded,
+            "notBefore": not_before if not_before else NOT_RECORDED,
+            "preBaselineExcluded": len(pre), "preBaseline": pre,
+            "kindNotRecorded": sum(1 for e in out if e["kind"] == NOT_RECORDED),
             "scaleOut": sum(1 for e in out if e["kind"] == "scale-out" and e["statusCode"] == "Successful"),
             "scaleIn": sum(1 for e in out if e["kind"] == "scale-in" and e["statusCode"] == "Successful")}
 
@@ -481,6 +495,50 @@ def evidence_lookup_writes(log_events):
                        else NOT_RECORDED)
     return {"summaryVersion": SUMMARY_VERSION, "rule": EVIDENCE_LOOKUP_RULE, "answers": len(per), "counters": counters,
             "rulesSeen": sorted({str(d.get("rule")) for d in per})}
+
+
+MODEL_CALL_COST_RULE = "experiment-model-call-cost/2"
+
+
+def model_call_costs(log_events, model_ids=None, workflows=None):
+    """A list-price estimate from the call log (prompts/models/models-v4.md "Cost ledger", price
+    table model-price-table/2; rule experiment-model-call-cost/2): the sum of estimatedCostUsd over
+    the `model_call` lines
+    (model-call-log-v2, one per provider HTTP request, failed and retried ones included) of the
+    collection window, with the record count, the records without a cost (Bedrock or an absent
+    field), outcomes and price-table versions. Every line of the log group in the window is counted,
+    also requests of other callers in that window (stated, not filtered). /2 (P15-WO-37b N2): with
+    `workflows` (queries whose POST started a workflow) > 0 and no record found, the sum is "not
+    recorded" (missing lines, not a zero cost); with records lacking a cost the sum is flagged a
+    lower bound."""
+    import json
+    recs = []
+    for ev in log_events:
+        msg = ev.get("message", "")
+        i = msg.find("{")
+        if i < 0 or "model_call" not in msg:
+            continue
+        try:
+            doc = json.loads(msg[i:])
+        except ValueError:
+            continue
+        if doc.get("event") == "model_call" and (model_ids is None or doc.get("modelId") in model_ids):
+            recs.append(doc)
+    costs = [d.get("estimatedCostUsd") for d in recs]
+    nums = [c for c in costs if isinstance(c, (int, float)) and not isinstance(c, bool)]
+    outcomes = {}
+    for d in recs:
+        k = str(d.get("outcome"))
+        outcomes[k] = outcomes.get(k, 0) + 1
+    missing = not recs and isinstance(workflows, int) and workflows > 0
+    return {"summaryVersion": SUMMARY_VERSION, "rule": MODEL_CALL_COST_RULE, "records": len(recs),
+            "estimatedCostUsd": NOT_RECORDED if missing else (round(sum(nums), 6) if recs else 0.0),
+            "missingRecords": missing, "workflows": workflows if workflows is not None else NOT_RECORDED,
+            "isLowerBound": len(costs) != len(nums),
+            "basis": "list-price estimate (model-price-table/2) from the call log; not a bill",
+            "recordsWithoutCost": len(costs) - len(nums), "outcomes": outcomes,
+            "priceTableVersions": sorted({str(d.get("priceTableVersion")) for d in recs}),
+            "scope": "every model_call line of the API log group in the collection window (other callers included)"}
 
 
 def pick_er_run(batch_runs, hadoop_run_id):

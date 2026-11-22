@@ -91,8 +91,66 @@ class ModelCostTest(unittest.TestCase):
             self.assertEqual(sc_query.model_cost_usd({"postStatus": status}, 0.11)[0], 0.11, status)
         for status in (400, 401, 403, 422, 429):
             self.assertEqual(sc_query.model_cost_usd({"postStatus": status}, 0.11)[0], 0.0, status)
-        rec = {"postStatus": 200, "explain": {"counters": {"inputTokens": 1000000, "outputTokens": 0}}}
+        ok = {"stage": "planner", "attempts": 1, "succeeded": True}
+        rec = {"postStatus": 200, "explain": {"counters": {"inputTokens": 1000000, "outputTokens": 0, "modelRetries": 0},
+                                              "models": [ok]}}
         self.assertAlmostEqual(sc_query.model_cost_usd(rec, 0.11)[0], 0.10)
+
+    def test_only_clean_model_calls_settle_at_the_counters(self):
+        """experiment-query/2 (P15-WO-37a C1): audit tokens are not billed tokens (models-v4 Cost ledger)."""
+        import sc_query
+        ok = {"stage": "planner", "attempts": 1, "succeeded": True}
+        base = {"counters": {"inputTokens": 1000, "outputTokens": 100, "modelRetries": 0}, "models": [ok]}
+        for change, reason in (({"models": [ok, dict(ok, attempts=2)]}, "attempts"),
+                               ({"models": [dict(ok, succeeded=False)]}, "did not succeed"),
+                               ({"models": None}, "not recorded"),
+                               ({"plannerFailure": "planner: x", "models": [dict(ok, stage="synthesis")]},
+                                "planner failure without a planner record"),
+                               ({"counters": {"inputTokens": 1000, "outputTokens": 100, "modelRetries": 1}}, "retries"),
+                               ({"counters": {"inputTokens": 1000}}, "token counters missing")):
+            ex = dict(base, **change)
+            usd, basis = sc_query.model_cost_usd({"postStatus": 200, "explain": ex}, 0.11)
+            self.assertEqual(usd, 0.11, reason)
+            self.assertIn(reason, basis)
+        usd, basis = sc_query.model_cost_usd({"postStatus": 200, "explain": base}, 0.11)
+        self.assertAlmostEqual(usd, 1000 * 0.10 / 1e6 + 100 * 0.50 / 1e6)
+        self.assertEqual(basis, "explain counters")
+        self.assertEqual(sc_query.model_cost_usd({"postStatus": 429, "explain": {"models": None}}, 0.11)[0], 0.0)
+
+    def test_a_rejected_plan_after_a_one_attempt_planner_call_settles_at_the_counters(self):
+        """P15-WO-37b N1: plannerFailure is also set when the planner call succeeded and only the plan was
+        rejected (rag QueryPlanner.build); a failed planner call shows as succeeded false."""
+        import sc_query
+        ex = {"counters": {"inputTokens": 1269, "outputTokens": 182, "modelRetries": 0},
+              "models": [{"stage": "planner", "attempts": 1, "succeeded": True}],
+              "plannerFailure": "planner: no allowlisted operation matches the question"}
+        usd, basis = sc_query.model_cost_usd({"postStatus": 200, "explain": ex}, 0.11)
+        self.assertEqual(basis, "explain counters")
+        self.assertAlmostEqual(usd, 1269 * 0.10 / 1e6 + 182 * 0.50 / 1e6)
+        ex["models"][0]["succeeded"] = False
+        self.assertEqual(sc_query.model_cost_usd({"postStatus": 200, "explain": ex}, 0.11)[0], 0.11)
+
+
+class ModelCallCostsTest(unittest.TestCase):
+    """sc_summarize experiment-model-call-cost/2 (P15-WO-37b N2)."""
+
+    def line(self, cost):
+        import json as j
+        return {"message": j.dumps({"event": "model_call", "modelId": "claude-haiku-5-5", "outcome": "OK",
+                                    "estimatedCostUsd": cost, "priceTableVersion": "model-price-table/2"})}
+
+    def test_no_line_while_workflows_ran_is_not_recorded_not_zero(self):
+        import sc_summarize as S
+        c = S.model_call_costs([], workflows=3)
+        self.assertEqual((c["estimatedCostUsd"], c["missingRecords"]), ("not recorded", True))
+        self.assertEqual(S.model_call_costs([], workflows=0)["estimatedCostUsd"], 0.0)
+        self.assertIn("list-price estimate", c["basis"])
+
+    def test_a_line_without_a_cost_makes_the_sum_a_lower_bound(self):
+        import sc_summarize as S
+        c = S.model_call_costs([self.line(0.002), self.line(None)], workflows=1)
+        self.assertEqual((c["estimatedCostUsd"], c["isLowerBound"], c["recordsWithoutCost"]), (0.002, True, 1))
+        self.assertIs(S.model_call_costs([self.line(0.002)], workflows=1)["isLowerBound"], False)
 
 
 @unittest.skipUnless(os.path.isfile(EXTRACT), "the gitignored dataset cache is not present")

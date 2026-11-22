@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Experiment E: graph-only vs S3-Vectors-only vs fused retrieval on the frozen, labeled query set,
 plus the raw capture Phase 16 needs offline (owner: experiment-engineer; rule
-experiment-retrieval-modes/3). Run ONLY by scripts/run-experiment.sh.
+experiment-retrieval-modes/5). Run ONLY by scripts/run-experiment.sh.
 
 The deployed API has NO retrieval-mode switch (docs/rest-api.md section 6). Human decision
 2026-11-20: the ablation. Each question runs ONCE in the deployed fused workflow (with synthesis),
@@ -28,9 +28,32 @@ Per text-style question, targetLoaded says whether a vector of its work exists i
 (read-only s3vectors list-vectors of the paper-abstract index, metadata workId and runId; review
 finding 5b; "not recorded" when the listing is not readable).
 
-Served-run check (review finding 5c): every explain record's versions.graphRunId must be B's Spark
-run (--served-run-from: B's loader stage output). The first answered question with another run
-stops E (label SERVED_RUN_MISMATCH); every record carries servedRunMatches.
+Served-run check (review finding 5c): every explain record's versions.graphRunId must be the Spark
+run of the loader stage named by --served-run-from (B's in the original manifest; A's attempt-5
+resume pass in p15-e-retrieval-modes-r1). The first answered question with another run stops E
+(label SERVED_RUN_MISMATCH); every record carries servedRunMatches.
+
+Vector subset (/4, P15-WO-37): a capped load holds a deterministic SUBSET of the run's semantic
+summaries (storage vector-cap-v1: the first n candidates in manifest order). With
+--vector-cap-from (the loader pass that wrote the vectors) E records the cap, the vectors put, the
+vectors withheld by the cap and the loaded share (summary.json "vectorSubset"), lists every
+configured vector index read-only (served-run vectors per index), reports text-style metrics apart
+for questions whose target work has a vector (targetLoaded true) and for those without, and states
+the limitation in summary.json "limitations": vectors-only and fused scores measure retrieval over
+the loaded subset, not over all summaries. Rows carry the question form (coauthors, connection,
+title) and the controls (the smoke-test questions) are aggregated apart as well.
+
+/5 (P15-WO-37a): the cost gate settles a query at the worst case unless every model call succeeded in
+one attempt (sc_query experiment-query/2; audit tokens are not billed tokens, prompts/models/
+models-v4.md "Cost ledger"), and after the run the model_call log lines of the API log group are
+added up (summary.json modelCostUsdFromCallLog, a list-price estimate from the call log, next to the counter estimate).
+--vector-cap-from must name a pass of the SAME Spark run as --served-run-from (its
+stage-result.json ids.sparkRunId), and the served-run vectors listed over every index are compared
+with the vectors put (vectorSubset.listedMatchesPut); a share that is not recorded is reported, not
+formatted.
+P15-WO-37b: the call-log figure follows sc_summarize experiment-model-call-cost/2 (a list-price
+estimate; "not recorded" when workflows ran but no line was found; flagged a lower bound when a line
+has no cost), read after --log-settle-seconds (default 60), with the re-collection note.
 
 Metrics (derived; recomputable from the raw files): Recall@5/10, precision@5/10, MRR, nDCG@5/10
 (binary gain; ideal over the retrieved list), label recall; unsupported questions: abstained,
@@ -56,11 +79,11 @@ sys.path.insert(0, os.path.join(HERE, "..", "lib"))
 sys.path.insert(0, os.path.join(HERE, "..", "pipeline"))
 
 from sc_experiment import (Context, ExperimentError, QueryBudget, iso, log,  # noqa: E402
-                           main_wrapper, sha256_file, write_counters, NOT_RECORDED)
+                           main_wrapper, sha256_file, sleep, write_counters, NOT_RECORDED)
 from sc_tools import Api, Tools, head_sha, tf_output, REPO_ROOT  # noqa: E402
 import sc_query  # noqa: E402
 
-VERSION = "experiment-retrieval-modes/3"
+VERSION = "experiment-retrieval-modes/5"  # 4: vector subset, forms, controls (P15-WO-37); 5: P15-WO-37a
 MODES = (("graph-only", {"graph"}), ("vectors-only", {"semantic"}), ("fused", {"graph", "semantic"}))
 KS = (5, 10)
 PAPER_INDEX = "paper-abstract-v1"
@@ -188,21 +211,79 @@ def expected_served_run(rel):
     return res["ids"]["sparkRunId"]
 
 
-def loaded_work_ids(tools, tf, run_id):
-    """Work IDs with a vector of run_id in the paper-abstract index, or None when not readable."""
+def served_vectors(tools, run_id):
+    """({index: served-run vector count or "not recorded"}, paper-abstract work IDs or None): one
+    read-only list-vectors per configured index (raw kept); None/"not recorded" when unreadable."""
     try:
         bucket = tf_output("vector_bucket_name")
-        index = (tf_output("vector_index_names") or {}).get(PAPER_INDEX)
+        names = tf_output("vector_index_names") or {}
     except ExperimentError:
-        return None
-    if not bucket or not index:
-        return None
-    rc, doc = tools.aws_read("s3vectors", "list-vectors", ["--vector-bucket-name", bucket, "--index-name", index,
-                                                           "--return-metadata"], raw_rel="aws/paper-abstract-vectors.json")
-    if rc != 0 or not isinstance(doc, dict):
-        return None
-    return {(v.get("metadata") or {}).get("workId") for v in doc.get("vectors", []) or []
-            if (v.get("metadata") or {}).get("runId") == run_id}
+        return {}, None
+    if not bucket or not isinstance(names, dict):
+        return {}, None
+    counts, works = {}, None
+    for key in sorted(names):
+        rc, doc = tools.aws_read("s3vectors", "list-vectors", ["--vector-bucket-name", bucket, "--index-name", names[key],
+                                                               "--return-metadata"],
+                                 raw_rel="aws/%s-vectors.json" % (key.replace("-v1", "") if key == PAPER_INDEX else key))
+        if rc != 0 or not isinstance(doc, dict):
+            counts[key] = NOT_RECORDED
+            continue
+        mine = [v for v in doc.get("vectors", []) or [] if (v.get("metadata") or {}).get("runId") == run_id]
+        counts[key] = len(mine)
+        if key == PAPER_INDEX:
+            works = {(v.get("metadata") or {}).get("workId") for v in mine}
+    return counts, works
+
+
+def loaded_work_ids(tools, tf, run_id):
+    """Work IDs with a vector of run_id in the paper-abstract index, or None when not readable."""
+    return served_vectors(tools, run_id)[1]
+
+
+def vector_subset(rel, expected_run=None):
+    """The cap counters of the loader pass that wrote the vectors (--vector-cap-from), verified
+    against its SHA256SUMS: {cap, vectorsPut, withheldByCap, summaryCandidates, loadedShare, source}.
+    The pass must belong to expected_run (its stage-result.json ids.sparkRunId)."""
+    import stage_run
+    root = os.path.join(stage_run.previous_root(), rel)
+    stage_run.verify_sums(root)
+    if expected_run is not None:
+        try:
+            with open(os.path.join(root, "stage-result.json"), "r", encoding="utf-8") as f:
+                run = ((json.load(f) or {}).get("ids") or {}).get("sparkRunId")
+        except (OSError, ValueError):
+            run = None
+        if run != expected_run:
+            raise ExperimentError("--vector-cap-from belongs to Spark run %s, not the served run %s" % (run, expected_run), 3)
+    with open(os.path.join(root, "collected-summary.json"), "r", encoding="utf-8") as f:
+        ld = (json.load(f) or {}).get("loader") or {}
+    cap, withheld = ld.get("vectorCap"), ld.get("vectorsWithheldByCap")
+    put = (ld.get("counters") or {}).get("portVectorsPut")
+    if not all(isinstance(v, int) and not isinstance(v, bool) for v in (cap, withheld, put)) or not ld.get("passWroteVectors"):
+        raise ExperimentError("--vector-cap-from is not the loader pass that wrote the vectors (no cap counters)", 3)
+    total = put + withheld
+    return {"cap": cap, "vectorsPut": put, "withheldByCap": withheld, "summaryCandidates": total,
+            "loadedShare": (put / total) if total else NOT_RECORDED, "source": rel, "sparkRunId": expected_run,
+            "rule": "storage vector-cap-v1: the first n vector candidates in manifest order (deterministic subset)"}
+
+
+API_LOG_GROUP = "/scholarchain-course/services"
+
+
+def collect_call_log(tools, start, end, workflows=None):
+    """The model_call lines of the API log group over [start - 5 min, end + 5 min] (read-only, raw
+    kept), summed by sc_summarize.model_call_costs."""
+    import datetime
+    import sc_summarize as S
+
+    def ms(ts, m):
+        t = datetime.datetime.strptime(ts[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=datetime.timezone.utc)
+        return str(int((t + datetime.timedelta(minutes=m)).timestamp() * 1000))
+    rc, doc = tools.aws_read("logs", "filter-log-events", ["--log-group-name", API_LOG_GROUP, "--start-time", ms(start, -5),
+                                                           "--end-time", ms(end, 5), "--filter-pattern", '"model_call"'],
+                             raw_rel="aws/api-log-model_call.json")
+    return S.model_call_costs((doc or {}).get("events", []), workflows=workflows) if rc == 0 else NOT_RECORDED
 
 
 def parse(argv):
@@ -215,10 +296,14 @@ def parse(argv):
     p.add_argument("--worst-case-usd-per-query", type=float, required=True)
     p.add_argument("--model-budget-usd", type=float, required=True)
     p.add_argument("--job-max-seconds", type=int, default=420)
-    p.add_argument("--served-run-from", required=True, help="outputDir of B's loader stage")
+    p.add_argument("--served-run-from", required=True, help="outputDir of the SUCCEEDED loader stage whose Spark run is served")
+    p.add_argument("--vector-cap-from", default=None,
+                   help="outputDir of the loader pass that wrote the vectors (records the capped subset)")
     p.add_argument("--read-profile", required=True)
     p.add_argument("--max-source-fetches-per-query", type=int, default=20)
     p.add_argument("--max-source-fetches", type=int, default=400)
+    p.add_argument("--log-settle-seconds", type=int, default=60,
+                   help="wait after the last query before reading the model_call lines (ingestion delay)")
     return p.parse_args(argv)
 
 
@@ -237,9 +322,11 @@ def main():
     if a.model_budget_usd > ctx.cost_bound_usd:
         raise ExperimentError("--model-budget-usd is above costBoundUsd", 2)
     expected = expected_served_run(a.served_run_from)
+    subset = vector_subset(a.vector_cap_from, expected) if a.vector_cap_from else NOT_RECORDED
     tf = {"bucket_names": tf_output("bucket_names"), "cloudfront_url": tf_output("cloudfront_url")}
     api = Api(tf["cloudfront_url"], os.environ.get("SC_API_AUTH_HEADER_FILE", ""))
     ctx.record_start(sys.argv, {"version": VERSION, "headSha": head_sha(), "expectedServedRun": expected,
+                                "vectorSubset": subset,
                                 "queryset": {"path": a.queryset, "sha256": a.queryset_sha256, "queries": len(queries),
                                              "rule": qs.get("rule"), "firewall": qs.get("firewall")}})
     store = ctx.store
@@ -249,9 +336,9 @@ def main():
     lists_j = store.journal("retrieval-lists.jsonl")
     retrieval = {"graphLimit": a.graph_limit, "vectorLimit": a.vector_limit, "maxPathDepth": a.max_path_depth}
     spent, rows, stop, fetched, sources = 0.0, [], None, 0, {}
-    loaded = None
+    loaded, by_index = None, {}
     try:
-        loaded = loaded_work_ids(tools, tf, expected)
+        by_index, loaded = served_vectors(tools, expected)
         for i, q in enumerate(queries, 1):
             if ctx.seconds_left(reserve=a.job_max_seconds + 300) <= 0:
                 stop = "wall-clock reserve"
@@ -294,7 +381,8 @@ def main():
             raw.append(rec)
             lists = retrieval_lists(rec, q, sources)
             lists_j.append({"id": q["id"], "kind": q["kind"], "lists": lists})
-            row = {"id": q["id"], "kind": q["kind"], "answer": answer_behaviour(rec), "servedRun": got,
+            row = {"id": q["id"], "kind": q["kind"], "form": q.get("form", NOT_RECORDED), "control": bool(q.get("control")),
+                   "answer": answer_behaviour(rec), "servedRun": got, "modelCostUsd": usd, "modelCostBasis": basis,
                    "stageLatencyMs": sc_query.stage_latencies(rec), "channelsRecorded": any(lists.values())}
             if q["kind"] == "text-style":
                 row["targetLoaded"] = (bool(set(q.get("targetWorkIds") or []) & loaded) if loaded is not None
@@ -306,14 +394,23 @@ def main():
             rows.append(row)
             log("%s status=%s served=%s" % (q["id"], rec.get("postStatus"), got))
             if got != NOT_RECORDED and got != expected:
-                stop = "SERVED_RUN_MISMATCH: the API serves %s, not B's Spark run %s" % (got, expected)
+                stop = "SERVED_RUN_MISMATCH: the API serves %s, not the expected Spark run %s" % (got, expected)
                 break
     finally:
         raw.close()
         lists_j.close()
-        agg = {}
-        for kind in ("graph-style", "text-style", "answerable"):
-            sel = [r for r in rows if r["kind"] != "unsupported" and (kind == "answerable" or r["kind"] == kind)]
+        agg, answered = {}, {}
+        groups = [("graph-style", lambda r: r["kind"] == "graph-style"), ("text-style", lambda r: r["kind"] == "text-style"),
+                  ("answerable", lambda r: True)]
+        forms = sorted({r["form"] for r in rows if r["kind"] != "unsupported" and r["form"] != NOT_RECORDED})
+        groups += [("form:%s" % f, (lambda f: lambda r: r["form"] == f)(f)) for f in forms]
+        if any(r["control"] for r in rows):
+            groups += [("controls", lambda r: r["control"]), ("non-controls", lambda r: not r["control"])]
+        if any(r["kind"] == "text-style" for r in rows):
+            groups += [("text-style:targetLoaded", lambda r: r["kind"] == "text-style" and r.get("targetLoaded") is True),
+                       ("text-style:targetNotLoaded", lambda r: r["kind"] == "text-style" and r.get("targetLoaded") is False)]
+        for kind, keep in groups:
+            sel = [r for r in rows if r["kind"] != "unsupported" and keep(r)]
             agg[kind] = {}
             for mode, _ in MODES:
                 vals = [r["metrics"][mode] for r in sel]
@@ -322,20 +419,60 @@ def main():
                     xs = [v[key] for v in vals if isinstance(v[key], (int, float)) and not isinstance(v[key], bool)]
                     agg[kind][mode][key] = (sum(xs) / len(xs)) if xs else NOT_RECORDED
                 agg[kind][mode]["hitRate"] = (sum(1 for v in vals if v["hit"]) / len(vals)) if vals else NOT_RECORDED
+            answered[kind] = {"queries": len(sel), "answered": sum(1 for r in sel if r["answer"]["abstained"] is False),
+                              "abstained": sum(1 for r in sel if r["answer"]["abstained"] is True)}
         uns = [r for r in rows if r["kind"] == "unsupported"]
         agg["unsupported"] = {"queries": len(uns),
                               "abstained": sum(1 for r in uns if r["answer"]["abstained"] is True),
                               "withClaims": sum(1 for r in uns if isinstance(r["answer"]["claims"], int) and r["answer"]["claims"] > 0),
                               "abstentionNotRecorded": sum(1 for r in uns if r["answer"]["abstained"] == NOT_RECORDED)}
         mismatch = [r["id"] for r in rows if r["servedRun"] not in (expected, NOT_RECORDED)]
+        limits = ["ablation of ONE fused retrieval per question: graph-only and vectors-only are views of the fused "
+                  "evidence, not independent runs"]
+        if isinstance(subset, dict):
+            share = subset.get("loadedShare")
+            share_text = ("%.2f%%" % (100.0 * share)) if isinstance(share, (int, float)) else "share not recorded"
+            listed = [v for v in by_index.values()]
+            total = sum(listed) if listed and all(isinstance(v, int) for v in listed) else NOT_RECORDED
+            subset["servedRunVectorsListed"] = total
+            subset["listedMatchesPut"] = (total == subset["vectorsPut"]) if isinstance(total, int) else NOT_RECORDED
+            subset["paperAbstractVectorsListed"] = by_index.get(PAPER_INDEX, NOT_RECORDED)
+            limits.append("vectors-only and fused scores measure retrieval over a capped SUBSET of the run's semantic "
+                          "summaries: %d of %d vectors loaded (%s), %d withheld by the cap (%s); a relevant summary "
+                          "that was withheld cannot be retrieved, so the vector channel is understated against a full "
+                          "load; text-style scores are also reported apart by targetLoaded"
+                          % (subset["vectorsPut"], subset["summaryCandidates"], share_text,
+                             subset["withheldByCap"], subset["rule"]))
+            if subset["listedMatchesPut"] is False:
+                limits.append("the served-run vectors listed over every index (%d) differ from the vectors put (%d)"
+                              % (total, subset["vectorsPut"]))
+        calllog = NOT_RECORDED
+        ended = iso()
+        sleep(a.log_settle_seconds)
+        try:
+            calllog = collect_call_log(tools, ctx.started_at, ended,
+                                       workflows=sum(1 for r in rows if r["answer"]["postStatus"] in (200, 202)))
+        except ExperimentError as e:
+            calllog = {"collectorError": str(e)}
+        if isinstance(calllog, dict):
+            calllog["logSettleSeconds"] = a.log_settle_seconds
+            calllog["logCollectionNote"] = "log lines ingested after the settle delay are not in the collection; re-collect read-only with aws logs filter-log-events --log-group-name /scholarchain-course/services --filter-pattern \"model_call\" over the recorded window"
         store.write_json("summary.json", {
             "schema": "experiment-e-summary-v3", "version": VERSION,
             "method": "ablation of one fused retrieval per question (no mode switch exists)",
-            "label": "SERVED_RUN_MISMATCH" if mismatch else "served run is B's Spark run",
-            "expectedServedRun": expected, "servedRunMismatches": mismatch,
+            "label": "SERVED_RUN_MISMATCH" if mismatch else "served run is the expected Spark run",
+            "expectedServedRun": expected, "servedRunFrom": a.served_run_from, "servedRunMismatches": mismatch,
+            "vectorSubset": subset, "servedRunVectorsByIndex": by_index, "limitations": limits,
             "targetLoadedKnown": loaded is not None, "sourcesFetched": fetched,
             "queriesRun": budget.issued, "stoppedBy": stop or "all queries run",
-            "modelCostUsdEstimate": round(spent, 6), "perQuery": rows, "aggregate": agg,
+            "modelCostUsdEstimate": round(spent, 6),
+            "modelCostBasis": "explain counters only for queries whose model calls all succeeded in one attempt, "
+                              "else the worst case (experiment-query/2); a counter estimate, not billed tokens",
+            "modelCostUsdFromCallLog": (calllog.get("estimatedCostUsd", NOT_RECORDED) if isinstance(calllog, dict)
+                                        else NOT_RECORDED),
+            "modelCallCosts": calllog,
+            "queriesSettledAtWorstCase": sum(1 for r in rows if str(r.get("modelCostBasis", "")).startswith("worst case")),
+            "perQuery": rows, "aggregate": agg, "answeredByGroup": answered,
             "phase16Capture": "queries.jsonl (raw: answer, explain, evidence); sources/ (fetched source documents); "
                               "retrieval-lists.jsonl (derived per-source lists)", "endedAt": iso()})
         write_counters(store, budget.issued, {"unit": "POST /v1/query", "modelCostUsdEstimate": round(spent, 6),

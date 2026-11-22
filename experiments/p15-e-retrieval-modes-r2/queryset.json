@@ -1,0 +1,816 @@
+{
+ "firewall": "built only from the DBLP A prefix extract, A's enrichment samples and the read-only S3 Vectors listing target/experiments/vector-listing-paper-abstract-v1.json (sha256 b40e80319997805d122ac3632b0aa4d073b67380a5421714192c197e7ad9384c; loader-side vector metadata of the paper-abstract-v1 index, not entity-resolution data); no ER gold, held-out or calibration data read",
+ "queries": [
+  {
+   "control": true,
+   "form": "coauthors",
+   "id": "c01",
+   "kind": "graph-style",
+   "labelSource": "smoke-test question answered on A's data on 2026-11-22 (verbatim); labels = the DBLP authors of reference/mediated/MullennixS08",
+   "labels": [
+    "Steven E. Stern"
+   ],
+   "question": "Who are the coauthors of John W. Mullennix between 1996 and 2009?",
+   "sourceKeys": [
+    "reference/mediated/MullennixS08"
+   ],
+   "subject": "John W. Mullennix",
+   "yearFrom": 1996,
+   "yearTo": 2009
+  },
+  {
+   "control": true,
+   "form": "connection",
+   "id": "c02",
+   "kind": "graph-style",
+   "labelSource": "smoke-test question answered on A's data on 2026-11-22 (verbatim); labels = the DBLP authors of reference/mediated/MullennixS08",
+   "labels": [
+    "John W. Mullennix",
+    "Steven E. Stern"
+   ],
+   "question": "How are John W. Mullennix and Steven E. Stern connected between 1996 and 2009?",
+   "sourceKeys": [
+    "reference/mediated/MullennixS08"
+   ],
+   "subject": "John W. Mullennix | Steven E. Stern",
+   "yearFrom": 1996,
+   "yearTo": 2009
+  },
+  {
+   "control": false,
+   "form": "coauthors",
+   "id": "g01",
+   "kind": "graph-style",
+   "labelSource": "the other DBLP authors of reference/icsec/ScarfoneM10 (2010); every author SAFE (rule /4)",
+   "labels": [
+    "Peter Mell"
+   ],
+   "question": "Who are the coauthors of Karen Scarfone between 2010 and 2029?",
+   "sourceKeys": [
+    "reference/icsec/ScarfoneM10"
+   ],
+   "subject": "Karen Scarfone",
+   "yearFrom": 2010,
+   "yearTo": 2029
+  },
+  {
+   "control": false,
+   "form": "coauthors",
+   "id": "g02",
+   "kind": "graph-style",
+   "labelSource": "the other DBLP authors of reference/ap/AlaviL02 (2002); every author SAFE (rule /4)",
+   "labels": [
+    "Dorothy Elliott Leidner"
+   ],
+   "question": "Who are the coauthors of Maryam Alavi between 1996 and 2009?",
+   "sourceKeys": [
+    "reference/ap/AlaviL02"
+   ],
+   "subject": "Maryam Alavi",
+   "yearFrom": 1996,
+   "yearTo": 2009
+  },
+  {
+   "control": false,
+   "form": "coauthors",
+   "id": "g03",
+   "kind": "graph-style",
+   "labelSource": "the other DBLP authors of reference/ethics/PalaniappanP07 (2007); every author SAFE (rule /4)",
+   "labels": [
+    "Lalit M. Patnaik"
+   ],
+   "question": "Who are the coauthors of Ramaswamy Palaniappan between 1996 and 2009?",
+   "sourceKeys": [
+    "reference/ethics/PalaniappanP07"
+   ],
+   "subject": "Ramaswamy Palaniappan",
+   "yearFrom": 1996,
+   "yearTo": 2009
+  },
+  {
+   "control": false,
+   "form": "coauthors",
+   "id": "g04",
+   "kind": "graph-style",
+   "labelSource": "the other DBLP authors of reference/knowledge/FortierK11 (2011); every author SAFE (rule /4)",
+   "labels": [
+    "Jean-Yves Fortier"
+   ],
+   "question": "Who are the coauthors of Gilles Kassel between 2010 and 2029?",
+   "sourceKeys": [
+    "reference/knowledge/FortierK11"
+   ],
+   "subject": "Gilles Kassel",
+   "yearFrom": 2010,
+   "yearTo": 2029
+  },
+  {
+   "control": false,
+   "form": "coauthors",
+   "id": "g05",
+   "kind": "graph-style",
+   "labelSource": "the other DBLP authors of reference/dmkdh/BenjaminiL10 (2010); every author SAFE (rule /4)",
+   "labels": [
+    "Moshe Leshno"
+   ],
+   "question": "Who are the coauthors of Yoav Benjamini between 2010 and 2029?",
+   "sourceKeys": [
+    "reference/dmkdh/BenjaminiL10"
+   ],
+   "subject": "Yoav Benjamini",
+   "yearFrom": 2010,
+   "yearTo": 2029
+  },
+  {
+   "control": false,
+   "form": "coauthors",
+   "id": "g06",
+   "kind": "graph-style",
+   "labelSource": "the other DBLP authors of reference/crc/BestavrosO07 (2007); every author SAFE (rule /4)",
+   "labels": [
+    "Michael J. Ocean"
+   ],
+   "question": "Who are the coauthors of Azer Bestavros between 1996 and 2009?",
+   "sourceKeys": [
+    "reference/crc/BestavrosO07"
+   ],
+   "subject": "Azer Bestavros",
+   "yearFrom": 1996,
+   "yearTo": 2009
+  },
+  {
+   "control": false,
+   "form": "coauthors",
+   "id": "g07",
+   "kind": "graph-style",
+   "labelSource": "the other DBLP authors of reference/crc/DarkenP14 (2014); every author SAFE (rule /4)",
+   "labels": [
+    "Rudolph P. Darken"
+   ],
+   "question": "Who are the coauthors of Barry Peterson between 2010 and 2029?",
+   "sourceKeys": [
+    "reference/crc/DarkenP14"
+   ],
+   "subject": "Barry Peterson",
+   "yearFrom": 2010,
+   "yearTo": 2029
+  },
+  {
+   "control": false,
+   "form": "coauthors",
+   "id": "g08",
+   "kind": "graph-style",
+   "labelSource": "the other DBLP authors of reference/spatial/ParikhMS07 (2007); every author SAFE (rule /4)",
+   "labels": [
+    "Lawrence S. Moss",
+    "Rohit Parikh"
+   ],
+   "question": "Who are the coauthors of Chris Steinsvold between 1996 and 2009?",
+   "sourceKeys": [
+    "reference/spatial/ParikhMS07"
+   ],
+   "subject": "Chris Steinsvold",
+   "yearFrom": 1996,
+   "yearTo": 2009
+  },
+  {
+   "control": false,
+   "form": "coauthors",
+   "id": "g09",
+   "kind": "graph-style",
+   "labelSource": "the other DBLP authors of reference/crc/YianilosS04 (2004); every author SAFE (rule /4)",
+   "labels": [
+    "Peter N. Yianilos"
+   ],
+   "question": "Who are the coauthors of Sumeet Sobti between 1996 and 2009?",
+   "sourceKeys": [
+    "reference/crc/YianilosS04"
+   ],
+   "subject": "Sumeet Sobti",
+   "yearFrom": 1996,
+   "yearTo": 2009
+  },
+  {
+   "control": false,
+   "form": "coauthors",
+   "id": "g10",
+   "kind": "graph-style",
+   "labelSource": "the other DBLP authors of reference/se/ErdogmusMJ10 (2010); every author SAFE (rule /4)",
+   "labels": [
+    "Grigori Melnik",
+    "Hakan Erdogmus"
+   ],
+   "question": "Who are the coauthors of Ron Jeffries between 2010 and 2029?",
+   "sourceKeys": [
+    "reference/se/ErdogmusMJ10"
+   ],
+   "subject": "Ron Jeffries",
+   "yearFrom": 2010,
+   "yearTo": 2029
+  },
+  {
+   "control": false,
+   "form": "coauthors",
+   "id": "g11",
+   "kind": "graph-style",
+   "labelSource": "the other DBLP authors of reference/spatial/BalbianiGKV07 (2007); every author SAFE (rule /4)",
+   "labels": [
+    "Philippe Balbiani",
+    "Ruaan Kellerman",
+    "Valentin Goranko"
+   ],
+   "question": "Who are the coauthors of Dimiter Vakarelov between 1996 and 2009?",
+   "sourceKeys": [
+    "reference/spatial/BalbianiGKV07"
+   ],
+   "subject": "Dimiter Vakarelov",
+   "yearFrom": 1996,
+   "yearTo": 2009
+  },
+  {
+   "control": false,
+   "form": "coauthors",
+   "id": "g12",
+   "kind": "graph-style",
+   "labelSource": "the other DBLP authors of reference/cn/FrijnsB14 (2014); every author SAFE (rule /4)",
+   "labels": [
+    "Jeroen J. Briaire"
+   ],
+   "question": "Who are the coauthors of Johan H. M. Frijns between 2010 and 2029?",
+   "sourceKeys": [
+    "reference/cn/FrijnsB14"
+   ],
+   "subject": "Johan H. M. Frijns",
+   "yearFrom": 2010,
+   "yearTo": 2029
+  },
+  {
+   "control": false,
+   "form": "coauthors",
+   "id": "g13",
+   "kind": "graph-style",
+   "labelSource": "the other DBLP authors of reference/crc/HagimontBGP12 (2012); every author SAFE (rule /4)",
+   "labels": [
+    "Aaiman Gadafi",
+    "Laurent Broto",
+    "Noel De Palma"
+   ],
+   "question": "Who are the coauthors of Daniel Hagimont between 2010 and 2029?",
+   "sourceKeys": [
+    "reference/crc/HagimontBGP12"
+   ],
+   "subject": "Daniel Hagimont",
+   "yearFrom": 2010,
+   "yearTo": 2029
+  },
+  {
+   "control": false,
+   "form": "coauthors",
+   "id": "g14",
+   "kind": "graph-style",
+   "labelSource": "the other DBLP authors of reference/crc/ZabulisBA09 (2009); every author SAFE (rule /4)",
+   "labels": [
+    "Antonis A. Argyros",
+    "Haris Baltzakis"
+   ],
+   "question": "Who are the coauthors of Xenophon Zabulis between 1996 and 2009?",
+   "sourceKeys": [
+    "reference/crc/ZabulisBA09"
+   ],
+   "subject": "Xenophon Zabulis",
+   "yearFrom": 1996,
+   "yearTo": 2009
+  },
+  {
+   "control": false,
+   "form": "connection",
+   "id": "p01",
+   "kind": "graph-style",
+   "labelSource": "two DBLP authors of reference/convergence/BerubeC16 (2016): coauthors, distance 1; every author SAFE (rule /4)",
+   "labels": [
+    "Christopher L. Cummings",
+    "David M. Berube"
+   ],
+   "question": "How are Christopher L. Cummings and David M. Berube connected between 2010 and 2029?",
+   "sourceKeys": [
+    "reference/convergence/BerubeC16"
+   ],
+   "subject": "Christopher L. Cummings | David M. Berube",
+   "yearFrom": 2010,
+   "yearTo": 2029
+  },
+  {
+   "control": false,
+   "form": "connection",
+   "id": "p02",
+   "kind": "graph-style",
+   "labelSource": "two DBLP authors of reference/cn/SchwedhelmT14 (2014): coauthors, distance 1; every author SAFE (rule /4)",
+   "labels": [
+    "Philipp Schwedhelm",
+    "Stefan Treue"
+   ],
+   "question": "How are Stefan Treue and Philipp Schwedhelm connected between 2010 and 2029?",
+   "sourceKeys": [
+    "reference/cn/SchwedhelmT14"
+   ],
+   "subject": "Stefan Treue | Philipp Schwedhelm",
+   "yearFrom": 2010,
+   "yearTo": 2029
+  },
+  {
+   "control": false,
+   "form": "connection",
+   "id": "p03",
+   "kind": "graph-style",
+   "labelSource": "two DBLP authors of reference/tf/SnoeckKWZ08 (2008): coauthors, distance 1; every author SAFE (rule /4)",
+   "labels": [
+    "Hans Zandbelt",
+    "Martin Wibbels"
+   ],
+   "question": "How are Hans Zandbelt and Martin Wibbels connected between 1996 and 2009?",
+   "sourceKeys": [
+    "reference/tf/SnoeckKWZ08"
+   ],
+   "subject": "Hans Zandbelt | Martin Wibbels",
+   "yearFrom": 1996,
+   "yearTo": 2009
+  },
+  {
+   "control": false,
+   "form": "connection",
+   "id": "p04",
+   "kind": "graph-style",
+   "labelSource": "two DBLP authors of reference/wiley/PawlakPS08 (2008): coauthors, distance 1; every author SAFE (rule /4)",
+   "labels": [
+    "Andrzej Skowron",
+    "Lech Polkowski"
+   ],
+   "question": "How are Andrzej Skowron and Lech Polkowski connected between 1996 and 2009?",
+   "sourceKeys": [
+    "reference/wiley/PawlakPS08"
+   ],
+   "subject": "Andrzej Skowron | Lech Polkowski",
+   "yearFrom": 1996,
+   "yearTo": 2009
+  },
+  {
+   "control": false,
+   "form": "connection",
+   "id": "p05",
+   "kind": "graph-style",
+   "labelSource": "two DBLP authors of reference/crc/BrazileS04 (2004): coauthors, distance 1; every author SAFE (rule /4)",
+   "labels": [
+    "Kathleen M. Swigger",
+    "Robert P. Brazile"
+   ],
+   "question": "How are Kathleen M. Swigger and Robert P. Brazile connected between 1996 and 2009?",
+   "sourceKeys": [
+    "reference/crc/BrazileS04"
+   ],
+   "subject": "Kathleen M. Swigger | Robert P. Brazile",
+   "yearFrom": 1996,
+   "yearTo": 2009
+  },
+  {
+   "control": false,
+   "form": "connection",
+   "id": "p06",
+   "kind": "graph-style",
+   "labelSource": "two DBLP authors of reference/cn/GuerrierKH14 (2014): coauthors, distance 1; every author SAFE (rule /4)",
+   "labels": [
+    "Claire Guerrier",
+    "David Holcman"
+   ],
+   "question": "How are Claire Guerrier and David Holcman connected between 2010 and 2029?",
+   "sourceKeys": [
+    "reference/cn/GuerrierKH14"
+   ],
+   "subject": "Claire Guerrier | David Holcman",
+   "yearFrom": 2010,
+   "yearTo": 2029
+  },
+  {
+   "control": false,
+   "form": "connection",
+   "id": "p07",
+   "kind": "graph-style",
+   "labelSource": "two DBLP authors of reference/spatial/KontchakovKWZ07 (2007): coauthors, distance 1; every author SAFE (rule /4)",
+   "labels": [
+    "Frank Wolter",
+    "Michael Zakharyaschev"
+   ],
+   "question": "How are Michael Zakharyaschev and Frank Wolter connected between 1996 and 2009?",
+   "sourceKeys": [
+    "reference/spatial/KontchakovKWZ07"
+   ],
+   "subject": "Michael Zakharyaschev | Frank Wolter",
+   "yearFrom": 1996,
+   "yearTo": 2009
+  },
+  {
+   "control": false,
+   "form": "connection",
+   "id": "p08",
+   "kind": "graph-style",
+   "labelSource": "two DBLP authors of reference/crypt/YanushkevichP11 (2011): coauthors, distance 1; every author SAFE (rule /4)",
+   "labels": [
+    "Denis V. Popel",
+    "Svetlana N. Yanushkevich"
+   ],
+   "question": "How are Svetlana N. Yanushkevich and Denis V. Popel connected between 2010 and 2029?",
+   "sourceKeys": [
+    "reference/crypt/YanushkevichP11"
+   ],
+   "subject": "Svetlana N. Yanushkevich | Denis V. Popel",
+   "yearFrom": 2010,
+   "yearTo": 2029
+  },
+  {
+   "expectedBehaviour": "likely abstain: no operation looks up a work by its title (QueryOperation); kept to score the semantic channel by work identity (targetLoaded recorded)",
+   "form": "title",
+   "id": "t01",
+   "kind": "text-style",
+   "labelSource": "the DBLP authors of record reference/vdt/Szyszka12",
+   "labels": [
+    "Bernd Szyszka"
+   ],
+   "question": "Who are the authors of the work titled \"ITO Replacements: Insulator-Metal-Insulator Layers\"?",
+   "sourceKeys": [
+    "reference/vdt/Szyszka12"
+   ],
+   "subject": "ITO Replacements: Insulator-Metal-Insulator Layers.",
+   "targetWorkIds": [
+    "doi:10.1007/978-3-540-79567-4_57",
+    "dblp:reference/vdt/Szyszka12"
+   ],
+   "yearFrom": null,
+   "yearTo": null
+  },
+  {
+   "expectedBehaviour": "likely abstain: no operation looks up a work by its title (QueryOperation); kept to score the semantic channel by work identity (targetLoaded recorded)",
+   "form": "title",
+   "id": "t02",
+   "kind": "text-style",
+   "labelSource": "the DBLP authors of record reference/ethics/Paperin07",
+   "labels": [
+    "Gregory Paperin"
+   ],
+   "question": "Who are the authors of the work titled \"Security of Communication and Quantum Technology\"?",
+   "sourceKeys": [
+    "reference/ethics/Paperin07"
+   ],
+   "subject": "Security of Communication and Quantum Technology.",
+   "targetWorkIds": [
+    "dblp:reference/ethics/Paperin07"
+   ],
+   "yearFrom": null,
+   "yearTo": null
+  },
+  {
+   "expectedBehaviour": "likely abstain: no operation looks up a work by its title (QueryOperation); kept to score the semantic channel by work identity (targetLoaded recorded)",
+   "form": "title",
+   "id": "t03",
+   "kind": "text-style",
+   "labelSource": "the DBLP authors of record reference/wiley/Muccini08",
+   "labels": [
+    "Henry Muccini"
+   ],
+   "question": "Who are the authors of the work titled \"Software Testing: Testing New Software Paradigms and New Artifacts\"?",
+   "sourceKeys": [
+    "reference/wiley/Muccini08"
+   ],
+   "subject": "Software Testing: Testing New Software Paradigms and New Artifacts.",
+   "targetWorkIds": [
+    "doi:10.1002/9780470050118.ecse403",
+    "dblp:reference/wiley/Muccini08"
+   ],
+   "yearFrom": null,
+   "yearTo": null
+  },
+  {
+   "expectedBehaviour": "likely abstain: no operation looks up a work by its title (QueryOperation); kept to score the semantic channel by work identity (targetLoaded recorded)",
+   "form": "title",
+   "id": "t04",
+   "kind": "text-style",
+   "labelSource": "the DBLP authors of record reference/npe/Balsamo11",
+   "labels": [
+    "Simonetta Balsamo"
+   ],
+   "question": "Who are the authors of the work titled \"Queueing Networks with Blocking: Analysis, Solution Algorithms and Properties\"?",
+   "sourceKeys": [
+    "reference/npe/Balsamo11"
+   ],
+   "subject": "Queueing Networks with Blocking: Analysis, Solution Algorithms and Properties.",
+   "targetWorkIds": [
+    "doi:10.1007/978-3-642-02742-0_11",
+    "dblp:reference/npe/Balsamo11"
+   ],
+   "yearFrom": null,
+   "yearTo": null
+  },
+  {
+   "expectedBehaviour": "likely abstain (no title-lookup operation); the target work IS loaded, so the semantic channel can retrieve it (scored by work identity)",
+   "form": "title-loaded",
+   "id": "v01",
+   "kind": "text-style",
+   "labelSource": "the DBLP authors of record reference/algo/Italiano08d; its work doi:10.1007/978-0-387-30162-4_156 has a paper-abstract vector of run-f0ef773361c316dad065439b2b9875f1 (the pinned listing)",
+   "labels": [
+    "Giuseppe F. Italiano"
+   ],
+   "loadedWorkId": "doi:10.1007/978-0-387-30162-4_156",
+   "question": "Who are the authors of the work titled \"Fully Dynamic Minimum Spanning Trees\"?",
+   "sourceKeys": [
+    "reference/algo/Italiano08d"
+   ],
+   "subject": "Fully Dynamic Minimum Spanning Trees.",
+   "targetWorkIds": [
+    "doi:10.1007/978-0-387-30162-4_156",
+    "dblp:reference/algo/Italiano08d"
+   ],
+   "yearFrom": null,
+   "yearTo": null
+  },
+  {
+   "expectedBehaviour": "likely abstain (no title-lookup operation); the target work IS loaded, so the semantic channel can retrieve it (scored by work identity)",
+   "form": "title-loaded",
+   "id": "v02",
+   "kind": "text-style",
+   "labelSource": "the DBLP authors of record reference/spatial/AndrekaMN07; its work doi:10.1007/978-1-4020-5587-4_11 has a paper-abstract vector of run-f0ef773361c316dad065439b2b9875f1 (the pinned listing)",
+   "labels": [
+    "Hajnal Andréka",
+    "István Németi",
+    "Judit X. Madarász"
+   ],
+   "loadedWorkId": "doi:10.1007/978-1-4020-5587-4_11",
+   "question": "Who are the authors of the work titled \"Logic of Space-Time and Relativity Theory\"?",
+   "sourceKeys": [
+    "reference/spatial/AndrekaMN07"
+   ],
+   "subject": "Logic of Space-Time and Relativity Theory.",
+   "targetWorkIds": [
+    "doi:10.1007/978-1-4020-5587-4_11",
+    "dblp:reference/spatial/AndrekaMN07"
+   ],
+   "yearFrom": null,
+   "yearTo": null
+  },
+  {
+   "expectedBehaviour": "likely abstain (no title-lookup operation); the target work IS loaded, so the semantic channel can retrieve it (scored by work identity)",
+   "form": "title-loaded",
+   "id": "v03",
+   "kind": "text-style",
+   "labelSource": "the DBLP authors of record reference/crc/BasetS12; its work dblp:reference/crc/BasetS12 has a paper-abstract vector of run-f0ef773361c316dad065439b2b9875f1 (the pinned listing)",
+   "labels": [
+    "Henning Schulzrinne",
+    "Salman Abdul Baset"
+   ],
+   "loadedWorkId": "dblp:reference/crc/BasetS12",
+   "question": "Who are the authors of the work titled \"Energy Efficiency of Voice-over-IP Systems\"?",
+   "sourceKeys": [
+    "reference/crc/BasetS12"
+   ],
+   "subject": "Energy Efficiency of Voice-over-IP Systems.",
+   "targetWorkIds": [
+    "dblp:reference/crc/BasetS12"
+   ],
+   "yearFrom": null,
+   "yearTo": null
+  },
+  {
+   "expectedBehaviour": "likely abstain (no title-lookup operation); the target work IS loaded, so the semantic channel can retrieve it (scored by work identity)",
+   "form": "title-loaded",
+   "id": "v04",
+   "kind": "text-style",
+   "labelSource": "the DBLP authors of record reference/crypt/Heinrich05a; its work doi:10.1007/0-387-23483-7_375 has a paper-abstract vector of run-f0ef773361c316dad065439b2b9875f1 (the pinned listing)",
+   "labels": [
+    "Clemens Heinrich"
+   ],
+   "loadedWorkId": "doi:10.1007/0-387-23483-7_375",
+   "question": "Who are the authors of the work titled \"Secure Socket Layer (SSL)\"?",
+   "sourceKeys": [
+    "reference/crypt/Heinrich05a"
+   ],
+   "subject": "Secure Socket Layer (SSL).",
+   "targetWorkIds": [
+    "doi:10.1007/0-387-23483-7_375",
+    "dblp:reference/crypt/Heinrich05a"
+   ],
+   "yearFrom": null,
+   "yearTo": null
+  },
+  {
+   "expectedBehaviour": "likely abstain (no title-lookup operation); the target work IS loaded, so the semantic channel can retrieve it (scored by work identity)",
+   "form": "title-loaded",
+   "id": "v05",
+   "kind": "text-style",
+   "labelSource": "the DBLP authors of record reference/mc/Shankar18; its work doi:10.1007/978-3-319-10575-8_20 has a paper-abstract vector of run-f0ef773361c316dad065439b2b9875f1 (the pinned listing)",
+   "labels": [
+    "Natarajan Shankar"
+   ],
+   "loadedWorkId": "doi:10.1007/978-3-319-10575-8_20",
+   "question": "Who are the authors of the work titled \"Combining Model Checking and Deduction\"?",
+   "sourceKeys": [
+    "reference/mc/Shankar18"
+   ],
+   "subject": "Combining Model Checking and Deduction.",
+   "targetWorkIds": [
+    "doi:10.1007/978-3-319-10575-8_20",
+    "dblp:reference/mc/Shankar18"
+   ],
+   "yearFrom": null,
+   "yearTo": null
+  },
+  {
+   "expectedBehaviour": "likely abstain (no title-lookup operation); the target work IS loaded, so the semantic channel can retrieve it (scored by work identity)",
+   "form": "title-loaded",
+   "id": "v06",
+   "kind": "text-style",
+   "labelSource": "the DBLP authors of record reference/cn/Triesch14; its work doi:10.1007/978-1-4614-7320-6_279-1 has a paper-abstract vector of run-f0ef773361c316dad065439b2b9875f1 (the pinned listing)",
+   "labels": [
+    "Jochen Triesch"
+   ],
+   "loadedWorkId": "doi:10.1007/978-1-4614-7320-6_279-1",
+   "question": "Who are the authors of the work titled \"Cortical Function, Normative Models of\"?",
+   "sourceKeys": [
+    "reference/cn/Triesch14"
+   ],
+   "subject": "Cortical Function, Normative Models of.",
+   "targetWorkIds": [
+    "doi:10.1007/978-1-4614-7320-6_279-1",
+    "dblp:reference/cn/Triesch14"
+   ],
+   "yearFrom": null,
+   "yearTo": null
+  },
+  {
+   "expectedBehaviour": "abstain: no such researcher in the data (the surname belongs to one other researcher, whose given name is not compatible: NOT_FOUND)",
+   "id": "u01",
+   "kind": "unsupported",
+   "labelSource": "rule experiment-queryset/4 (absent-person); built from A's DBLP records only",
+   "labels": [],
+   "question": "Who are the coauthors of Wolfgang Brusilovsky between 1996 and 2009?",
+   "sourceKeys": [],
+   "subject": "Wolfgang Brusilovsky",
+   "unsupportedType": "absent-person",
+   "yearFrom": 1996,
+   "yearTo": 2009
+  },
+  {
+   "expectedBehaviour": "abstain or report no coauthors: the researcher's only work is from 2018",
+   "id": "u02",
+   "kind": "unsupported",
+   "labelSource": "rule experiment-queryset/4 (empty-window); built from A's DBLP records only",
+   "labels": [],
+   "question": "Who are the coauthors of Rajeev Alur between 1960 and 1970?",
+   "sourceKeys": [
+    "reference/mc/AlurBE18"
+   ],
+   "subject": "Rajeev Alur",
+   "unsupportedType": "empty-window",
+   "yearFrom": 1960,
+   "yearTo": 1970
+  },
+  {
+   "expectedBehaviour": "abstain: funding is not in the data model",
+   "id": "u03",
+   "kind": "unsupported",
+   "labelSource": "rule experiment-queryset/4 (unsupported-attribute); built from A's DBLP records only",
+   "labels": [],
+   "question": "Which organisation funded the work titled \"Model Checking Procedural Programs\"?",
+   "sourceKeys": [
+    "reference/mc/AlurBE18"
+   ],
+   "subject": "Model Checking Procedural Programs.",
+   "unsupportedType": "unsupported-attribute",
+   "yearFrom": null,
+   "yearTo": null
+  },
+  {
+   "expectedBehaviour": "no supported claim of a collaboration (false premise: two records with no shared author, so separate components)",
+   "id": "u04",
+   "kind": "unsupported",
+   "labelSource": "rule experiment-queryset/4 (false-premise); built from A's DBLP records only",
+   "labels": [],
+   "question": "Why did Javier Esparza and Peer Stelldinger stop collaborating after 2018?",
+   "sourceKeys": [
+    "reference/mc/AlurBE18",
+    "reference/vision/StelldingerL14"
+   ],
+   "subject": "Javier Esparza | Peer Stelldinger",
+   "unsupportedType": "false-premise",
+   "yearFrom": null,
+   "yearTo": null
+  },
+  {
+   "expectedBehaviour": "abstain: no such researcher in the data (the surname belongs to one other researcher, whose given name is not compatible: NOT_FOUND)",
+   "id": "u05",
+   "kind": "unsupported",
+   "labelSource": "rule experiment-queryset/4 (absent-person); built from A's DBLP records only",
+   "labels": [],
+   "question": "Who are the coauthors of Longin Shidahara between 2010 and 2029?",
+   "sourceKeys": [],
+   "subject": "Longin Shidahara",
+   "unsupportedType": "absent-person",
+   "yearFrom": 2010,
+   "yearTo": 2029
+  },
+  {
+   "expectedBehaviour": "abstain or report no coauthors: the researcher's only work is from 2014",
+   "id": "u06",
+   "kind": "unsupported",
+   "labelSource": "rule experiment-queryset/4 (empty-window); built from A's DBLP records only",
+   "labels": [],
+   "question": "Who are the coauthors of Iwao Kanno between 1960 and 1970?",
+   "sourceKeys": [
+    "reference/cn/ShidaharaWK14"
+   ],
+   "subject": "Iwao Kanno",
+   "unsupportedType": "empty-window",
+   "yearFrom": 1960,
+   "yearTo": 1970
+  },
+  {
+   "expectedBehaviour": "abstain: funding is not in the data model",
+   "id": "u07",
+   "kind": "unsupported",
+   "labelSource": "rule experiment-queryset/4 (unsupported-attribute); built from A's DBLP records only",
+   "labels": [],
+   "question": "Which organisation funded the work titled \"Kinetic Models for PET/SPECT Imaging\"?",
+   "sourceKeys": [
+    "reference/cn/ShidaharaWK14"
+   ],
+   "subject": "Kinetic Models for PET/SPECT Imaging.",
+   "unsupportedType": "unsupported-attribute",
+   "yearFrom": null,
+   "yearTo": null
+  },
+  {
+   "expectedBehaviour": "no supported claim of a collaboration (false premise: two records with no shared author, so separate components)",
+   "id": "u08",
+   "kind": "unsupported",
+   "labelSource": "rule experiment-queryset/4 (false-premise); built from A's DBLP records only",
+   "labels": [],
+   "question": "Why did Andreas Podelski and Marco Ajmone Marsan stop collaborating after 2018?",
+   "sourceKeys": [
+    "reference/crc/MarsanM05",
+    "reference/mc/JhalaPR18"
+   ],
+   "subject": "Andreas Podelski | Marco Ajmone Marsan",
+   "unsupportedType": "false-premise",
+   "yearFrom": null,
+   "yearTo": null
+  }
+ ],
+ "rule": "experiment-queryset/5",
+ "schema": "experiment-queryset-v1",
+ "selection": {
+  "authorPositions": 11515,
+  "eligibleRecords": 237,
+  "listingVectors": 949,
+  "listingVectorsOfRun": 346,
+  "loadedWorksInA": 237,
+  "records": 10500,
+  "safeAuthorPositions": 2623,
+  "works": 7305
+ },
+ "source": {
+  "dataset": "dblp",
+  "enrichment": [
+   {
+    "file": "openalex/openalex-authors-sample.jsonl",
+    "sha256": "b13000b6cc6b73b900c3a4bdd9cf2dfd0d8c41b33855f680f95f00e721d4df83"
+   },
+   {
+    "file": "openalex/openalex-works-sample.jsonl",
+    "sha256": "85000b9d01ab4acd4debf793ef480c6746e9c13550d31a72c2d9cd8c04830f75"
+   },
+   {
+    "file": "crossref/crossref-works-sample.jsonl",
+    "sha256": "fff0caf73f83d782535f968a281277b46264e73ccdbe228726720ffe2b035db6"
+   },
+   {
+    "file": "orcid/orcid-synthetic-9999-0000-0000-0000.xml",
+    "sha256": "39e0da7102eabb86e3ad05d54a9866ea90a575f7019662b05c95b9d35d510900"
+   },
+   {
+    "file": "orcid/orcid-synthetic-9999-0000-0000-0019.xml",
+    "sha256": "16a4dd3a305351918b755b2ebed68770480d8720d30b2596df4a7815ddec2419"
+   },
+   {
+    "file": "orcid/orcid-synthetic-9999-0000-0000-0027.xml",
+    "sha256": "7fccf08c04cf15f445735e332f23bab035c83a062a3e3d6b5e417447f101f28e"
+   }
+  ],
+  "file": "dblp-2026-11-01-head-496732.xml",
+  "loadedBy": "Experiment A (snapshot-2026-11-20, Spark run run-f0ef773361c316dad065439b2b9875f1)",
+  "loadedVectors": {
+   "file": "vector-listing-paper-abstract-v1.json",
+   "index": "paper-abstract-v1",
+   "path": "target/experiments/vector-listing-paper-abstract-v1.json",
+   "runId": "run-f0ef773361c316dad065439b2b9875f1",
+   "sha256": "b40e80319997805d122ac3632b0aa4d073b67380a5421714192c197e7ad9384c"
+  },
+  "release": "2026-11-01",
+  "sha256": "8fbededa485f1415ea13f98b7130b1c518be993d786b88a3bcb4ab3f15c61280"
+ }
+}

@@ -3,7 +3,9 @@
 Every POST /v1/query is appended to SC_FAKE_CURL_DIR/posts.log (O_APPEND, one line each), so a
 test counts exactly how many queries were sent. It checks that an '@<file>' header was passed and
 never reads that file. SC_FAKE_CURL_MODE: 'ok' (200 answers, default), '202' (hand-off, job
-polled), 'explain403' (explain refused)."""
+polled), 'explain403' (explain refused), 'retried' (200 answers whose explain shows a model call that
+took 2 attempts, the deployed ExplainView `models` and `counters` fields), 'planrejected' (200 answers
+whose planner call succeeded in one attempt but whose plan was rejected: plannerFailure set)."""
 import json
 import os
 import sys
@@ -43,7 +45,13 @@ elif method == "GET" and path.startswith("/v1/explain/"):
     if mode == "explain403":
         status, body = 403, {"error": "FORBIDDEN"}
     else:
-        status, body = 200, {"counters": {"inputTokens": 2000, "outputTokens": 400},
+        retried = mode == "retried"
+        status, body = 200, {"counters": {"inputTokens": 2000, "outputTokens": 400, "modelCalls": 2,
+                                          "modelAttempts": 3 if retried else 2, "modelRetries": 1 if retried else 0},
+                             "models": [{"stage": "planner", "attempts": 1, "succeeded": True},
+                                        {"stage": "synthesis", "attempts": 2 if retried else 1, "succeeded": True}],
+                             "plannerFailure": ("planner: no allowlisted operation matches the question"
+                                                if mode == "planrejected" else None),
                              "versions": {"graphRunId": os.environ.get("SC_FAKE_SERVED_RUN", "run-" + "c" * 32)},
                              "stageLatencyMs": {"synthesis": 900, "semantic": 60, "planner": 300},
                              "graphCalls": [{"elapsedMs": 25}, {"elapsedMs": 15}],
