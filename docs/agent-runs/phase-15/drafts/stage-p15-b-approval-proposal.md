@@ -16,5 +16,5 @@ One create-only upload by `scripts/stage-dblp-prefix.sh` (staging step 9, `scrip
 - [x] Cost: one S3 PUT of 25 MB, below $0.01. The object expires 14 days after upload.
 - [x] I run the dry run first and check its record lines equal the three lines above; then `--approval-record docs/agent-runs/phase-15/human-gate-stage-p15-b.md --execute` with my own credentials.
 
-Approved by:
-Date:
+Approved by: Kim Ngan Tran
+Date:2026-11-21
