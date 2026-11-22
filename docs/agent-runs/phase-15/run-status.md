@@ -324,3 +324,36 @@ Orchestrator log. Phase prompt: `prompt.md`. Human decisions are quoted with dat
   - Finding 2 (LOW): r1's retryReason and the `test_retry_b4_r1.py:5` docstring cite `LoadModel.scala:511`; the pending-load text is at :517. The r1 manifest is frozen. r2 cites :517. The docstring is fixed when the tests are committed.
   - Finding 3 (LOW, pre-existing): `sc_vectors.py:59` does not read B's nested redacted copies (`verification/experiments/<id>/raw-run-01/`), so B4's 8,397 is counted only from `target/experiments/p15-b4-loader-50k/raw-run-01`. **Precondition for r2: keep `target/experiments/**` (no `sbt clean`).** Follow-up for experiment-engineer after B's loader completes.
   - Finding 6 (INFO): the r1 batch record (`attempt: 2`) started no execution. Following the one-attempt-number-per-record precedent, the r2 batch record carries `attempt: 3`; the human decides.
+- Human, 2026-11-22: "Commit it" (`e10a978`). The human stashed the three test files (`stash@{0}`, "wo45+wo46 tests, restore after B loader completes"; tree checked clean). The orchestrator drafted the r2 records against `next_record.py` at `e10a978`:
+  - batch: `loader:13`, the same command-sha256 `0be4840e…f8fe`, `attempt: 3`, 45 min, estimate $0.10, max $0.50;
+  - experiment: manifest `f25a11e1…7917`, max $4.01.
+
+  The human signed and copied them. Commit `e49e2bf`. The human ran `aws login --profile scholarchain`, and the dry run passed.
+- **B4-r2 (p15-b4-loader-50k-r2): exit 3, loader pass still PARTIAL.** Runner dir `20261122T193045Z`, 19:30:45Z, 171 s; outputDir `raw-run-01`; stage result FAILED (kept).
+  - The input-checksum check passed this time (16 compared, 0 differences), so the fresh session fixed r1's failure.
+  - Batch task (`loader:13`, record `human-gate-batch-p15-b-loader-r2.md`): "TaskFailed: exit code 5: Essential container in task exited"; stage script exit 1.
+  - batch_run outcome INCOMPLETE (exit 5), 81,647 ms, provenance status PARTIAL.
+  - Counters: entries 79 (ALREADY_LOADED 12, SUBMITTED 10, NOT_SELECTED 57); **portNeptuneLoadsSubmitted 2**; portItemsWritten 21; portObjectsCreated 0; portVectorsPut 0 (cap already reached; the ledger stays at 10,000).
+  - **Differs from A's resume.** A4-r5-r2 found its pending entries LOADED and submitted 0 Neptune loads. B4-r2 found the same 10 entries still not loaded about 3 h after B4 ended, and it submitted 2 Neptune loads again, the same number B4 submitted.
+    - By code reading (`LoadModel.scala` header, `storage-loader/6` to `/10`), the loader resubmits a folder only after its load is FAILED or not accepted. So B4's two loads probably failed. Not confirmed: the local evidence holds only the task summary, not the per-load status.
+    - The per-load detail is in the loader's load report in S3, `reports/load-reports/run-6754312695924b7e3721448d02a21ed1/load-report.<tag>.json` (`S3Layout.scala:317-334`; the reports prefix defaults to the curated bucket, `S3Layout.scala:85`).
+    - Cost note: each resubmission repeats Neptune bulk-load I/O, the uncertain part of B4's bound.
+  - Redacted copy `verification/experiments/p15-b4-loader-50k-r2/raw-run-01/` (`redact_raw.py`, rule `experiment-redact/3`: files 19, copied 19, value checks failed 0). No account number or e-mail in the copy.
+  - Next: a human decision. Either read the load report first (read-only) to see why the loads did not complete, or run another pass (r3: a new added retry manifest and new records).
+- Human, 2026-11-22: "Yes, read it". Read-only diagnosis by the orchestrator (profile `scholarchain-readonly`). Raw outputs are kept in the session scratchpad, outside the repository, because they hold the account number.
+  - **Load report.** `s3://…-reports/reports/load-reports/` has a folder for A's run only. B's run has none, because the loader writes a load report only when a load COMPLETES (`RunLoader.scala:2404-2416`). (`…-curated` and `…-graph` have no `reports/load-reports/` objects.)
+  - **Loader log.** The r2 stream `loader/loader/26ed283f…` (`/scholarchain-course/loader`) has 6 events: 5 vector-index `describe` calls and the `batch_run` summary (detail null). No per-load lines.
+  - **Run ledger** (`scholarchain-course-run-ledger`, Query on runId `run-6754312695924b7e3721448d02a21ed1`; 185 steps):
+    - `content` PINNED; 11 DynamoDB entries and the S3 Vectors entry COMPLETED (15:51Z to 16:17Z, in B4); `vector-cap` PINNED; 168 `vector-batch#` steps;
+    - `run` PARTIAL (version 196), with all 10 Neptune entries SUBMITTED.
+    - `neptune#nodes` and `neptune#relationships` are both at **version 3**, status SUBMITTED, updatedAt 19:32:41Z (r2). New load IDs `dc9aa44e…` (nodes) and `255e1861…` (relationships, depending on the nodes load); mode **RESUME**, `failOnError TRUE`, parallelism MEDIUM, queueRequest TRUE.
+    - There are no `neptune-submit#` attempt steps, which are written only for an unknown or not-accepted submit.
+  - **Reading, by code** (`RunLoader.scala:1608-1623`, `1571-1588`):
+    - A ledger step that is SUBMITTED is polled. A FAILED status is recorded (`Neptune FAILED: <errors>`) and the folder is resubmitted once with RESUME.
+    - Version 3 and the 2 submits in r2 match this sequence: B4 submitted (v1), r2 found it FAILED (v2) and resubmitted (v3). So **both of B4's Neptune loads FAILED** between 16:18Z and 19:31Z; the relationships load depends on the nodes load.
+    - The failure text was overwritten by the resubmission in the same item, and nothing else reachable keeps it. Neptune's own loader status API (`/loader/<id>?errors=true`) is reachable only inside the VPC.
+  - Each pass polls Neptune **once** (`LoadModel.scala:582-583`: `statusPolls` 1, 10 s; deployed value not checked). So no pass sees how its own submit ends; the next pass does.
+  - What happens next is not known yet:
+    - If r2's RESUME loads COMPLETE, an r3 pass would record them LOADED and could complete the run.
+    - If they FAIL again for the same cause (for example a data error with `failOnError TRUE`), each further pass resubmits once more, repeating Neptune I/O, and still records no error text.
+  - Follow-ups (not now): keep the Neptune error text in the ledger (storage-engineer); a way to read the loader status from inside the VPC (infra-engineer, human approval). Either is a code or infrastructure change, which stage_run's chain rule refuses within B attempt 8.
