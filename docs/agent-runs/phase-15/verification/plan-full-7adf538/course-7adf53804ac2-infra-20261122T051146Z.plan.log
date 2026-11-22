@@ -54,7 +54,7 @@ module.runtime.aws_ecr_lifecycle_policy.this["services"]: Refreshing state... [i
 module.runtime.aws_ecr_lifecycle_policy.this["batch"]: Refreshing state... [id=scholarchain-course/batch]
 module.embedding_worker.aws_sqs_queue.jobs: Refreshing state... [id=https://sqs.us-east-1.amazonaws.com/<account-redacted>/scholarchain-course-embedding-jobs]
 module.runtime.aws_ecs_cluster_capacity_providers.this: Refreshing state... [id=scholarchain-course]
-module.foundation.aws_sns_topic_subscription.email["queenno67@gmail.com"]: Refreshing state... [id=arn:aws:sns:us-east-1:<account-redacted>:scholarchain-course-alerts:c5d2c50d-ef90-4268-82c2-73559d3b9bb4]
+module.foundation.aws_sns_topic_subscription.email["<email-redacted>"]: Refreshing state... [id=arn:aws:sns:us-east-1:<account-redacted>:scholarchain-course-alerts:c5d2c50d-ef90-4268-82c2-73559d3b9bb4]
 module.workflow.aws_iam_instance_profile.emr_ec2: Refreshing state... [id=scholarchain-course-emr-ec2]
 module.network.aws_default_security_group.this: Refreshing state... [id=sg-040a74902dc77bb88]
 module.network.aws_route_table.public: Refreshing state... [id=rtb-05390441733e60708]
