@@ -1,0 +1,125 @@
+$ scripts/run-bounded-pipeline.sh --engine workflow --env course --snapshot snapshot-2026-11-25 --attempt 8 --capacity managed --max-instances 3 --max-minutes 150 --instance-type m6g.xlarge --report-dir /Users/ktran/Downloads/cs441/ScholarChain/target/experiments/p15-b3-spark-50k/raw-run-01/stages/spark/report --no-hadoop --run-spark --spark-jar-key jars/scholarchain-spark-assembly.jar --spark-arg --hadoop-run-dir --spark-arg s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-8/snapshot-2026-11-25/run-fb73e366d857909a7316b4b8b876963d --spark-arg --hadoop-format --spark-arg sequencefile --spark-arg --resolution-run-dir --spark-arg s3://scholarchain-course-dd22322b-curated/curated/entity-resolution/snapshot-2026-11-25/run-70320120dbbc82d5f01fe64f4132241a --spark-arg --config --spark-arg s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/config/application.conf --spark-arg --spark-config --spark-arg s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/config/spark-analytics.conf --spark-arg --output-root --spark-arg s3://scholarchain-course-dd22322b-graph/graph/spark/snapshot-2026-11-25 --spark-arg --attempt --spark-arg 8 --approval-record docs/agent-runs/phase-15/human-gate-pipeline-p15-b-spark.md --execute
+--- stdout
+== run-bounded-pipeline (engine workflow): EXECUTE ==
+environment      : course
+dataset snapshot : snapshot-2026-11-25
+attempt          : 8
+capacity mode    : managed
+steps            : hadoop=no spark=yes
+spark inputs     : spark-step-inputs/1 OK; org.scholarchain.spark.SparkAnalyticsMain s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/jars/scholarchain-spark-assembly.jar
+  hadoop run dir : s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-8/snapshot-2026-11-25/run-fb73e366d857909a7316b4b8b876963d (sequencefile)
+  ER run dir     : s3://scholarchain-course-dd22322b-curated/curated/entity-resolution/snapshot-2026-11-25/run-70320120dbbc82d5f01fe64f4132241a
+  config         : s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/config/application.conf
+  spark config   : s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/config/spark-analytics.conf
+  output root    : s3://scholarchain-course-dd22322b-graph/graph/spark/snapshot-2026-11-25 (attempt 8)
+spark runtime    : spark-runtime/1 Apache Spark 3.5.9 for Scala 2.13 on YARN, s3a (EMR's own Spark 3.5.6 is Scala 2.12)
+  s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/spark-runtime/spark-3.5.9-bin-hadoop3-scala2.13.tgz expected sha256 SC_SPARK_TGZ_SHA256=0c14459a7fead2a4e2e6ce43086cf3f43cae7d61575e519b67ca9a8af49364c0
+  s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/spark-runtime/hadoop-aws-3.3.4.jar expected sha256 SC_HADOOP_AWS_SHA256=53f9ae03c681a30a50aa17524bd9790ab596b28481858e54efd989a826ed3a4a
+  s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/spark-runtime/aws-java-sdk-bundle-1.12.262.jar expected sha256 SC_AWS_SDK_BUNDLE_SHA256=873fe7cf495126619997bec21c44de5d992544aea7e632fdc77adb1a0915bae5
+state machine    : arn:aws:states:us-east-1:<ACCOUNT-ID>:stateMachine:scholarchain-course-bounded-pipeline
+execution name   : course-snapshot-2026-11-25-a8-20261122T144347Z
+server-side bound: state machine (Task TimeoutSeconds, step timeout, provisioning bound, Catch -> terminateCluster, IdleTimeout); worst case 8940s
+client-side bound: read-only polling for 150 min; the client never creates or terminates the cluster
+bounds           : nodes fixed=2 managed=3 (cli 3, --capacity managed), type=m6g.xlarge (cli m6g.xlarge)
+unset now        : none
+execution input  :
+{
+  "snapshot": "snapshot-2026-11-25",
+  "attempt": 8,
+  "capacityMode": "managed",
+  "runHadoop": false,
+  "runSpark": true,
+  "sparkJarKey": "bounded-run/course/inputs/jars/scholarchain-spark-assembly.jar",
+  "sparkArgs": [
+    "--hadoop-run-dir",
+    "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-8/snapshot-2026-11-25/run-fb73e366d857909a7316b4b8b876963d",
+    "--hadoop-format",
+    "sequencefile",
+    "--resolution-run-dir",
+    "s3://scholarchain-course-dd22322b-curated/curated/entity-resolution/snapshot-2026-11-25/run-70320120dbbc82d5f01fe64f4132241a",
+    "--config",
+    "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/config/application.conf",
+    "--spark-config",
+    "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/config/spark-analytics.conf",
+    "--output-root",
+    "s3://scholarchain-course-dd22322b-graph/graph/spark/snapshot-2026-11-25",
+    "--attempt",
+    "8"
+  ],
+  "sparkRuntimeSha256": [
+    "0c14459a7fead2a4e2e6ce43086cf3f43cae7d61575e519b67ca9a8af49364c0",
+    "53f9ae03c681a30a50aa17524bd9790ab596b28481858e54efd989a826ed3a4a",
+    "873fe7cf495126619997bec21c44de5d992544aea7e632fdc77adb1a0915bae5"
+  ]
+}
+Planned actions (in order):
+  1. check the approval record (also 'engine: workflow'); read-only head-object --checksum-mode ENABLED for each staged input (refused without a whole-object SHA-256 checksum; recorded as inputs.checksumsSha256)
+     Spark runtime: each spark-runtime/ object's S3 SHA-256 must equal SC_SPARK_TGZ_SHA256 SC_HADOOP_AWS_SHA256 SC_AWS_SDK_BUNDLE_SHA256 (refused otherwise; recorded as inputs.sparkRuntime)
+  2. Spark only: read-only head-object of both configuration documents and of the Hadoop run's _SUCCESS and _run-manifest.json (the Hadoop output root is not checked: its Hadoop step wrote it)
+  3. aws stepfunctions start-execution --name course-snapshot-2026-11-25-a8-20261122T144347Z (the only write)
+  4. poll describe-execution every 30s (read-only) until it ends or 150 min pass
+  5. on SUCCEEDED: require one run directory with _SUCCESS and _run-manifest.json (hadoop runs), copy the manifest and a run summary to /Users/ktran/Downloads/cs441/ScholarChain/target/experiments/p15-b3-spark-50k/raw-run-01/stages/spark/report/
+-- read-only input checks
+spark runtime: s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/spark-runtime/spark-3.5.9-bin-hadoop3-scala2.13.tgz sha256=0c14459a7fead2a4e2e6ce43086cf3f43cae7d61575e519b67ca9a8af49364c0 = SC_SPARK_TGZ_SHA256
+spark runtime: s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/spark-runtime/hadoop-aws-3.3.4.jar sha256=53f9ae03c681a30a50aa17524bd9790ab596b28481858e54efd989a826ed3a4a = SC_HADOOP_AWS_SHA256
+spark runtime: s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/spark-runtime/aws-java-sdk-bundle-1.12.262.jar sha256=873fe7cf495126619997bec21c44de5d992544aea7e632fdc77adb1a0915bae5 = SC_AWS_SDK_BUNDLE_SHA256
+-- starting execution course-snapshot-2026-11-25-a8-20261122T144347Z
+execution: arn:aws:states:us-east-1:<ACCOUNT-ID>:execution:scholarchain-course-bounded-pipeline:course-snapshot-2026-11-25-a8-20261122T144347Z
+  14:43:55Z status=RUNNING elapsed=2s
+  14:44:26Z status=RUNNING elapsed=33s
+  14:44:56Z status=RUNNING elapsed=63s
+  14:45:27Z status=RUNNING elapsed=94s
+  14:45:58Z status=RUNNING elapsed=125s
+  14:46:29Z status=RUNNING elapsed=156s
+  14:47:00Z status=RUNNING elapsed=187s
+  14:47:30Z status=RUNNING elapsed=217s
+  14:48:01Z status=RUNNING elapsed=248s
+  14:48:32Z status=RUNNING elapsed=279s
+  14:49:03Z status=RUNNING elapsed=310s
+  14:49:33Z status=RUNNING elapsed=340s
+  14:50:04Z status=RUNNING elapsed=371s
+  14:50:35Z status=RUNNING elapsed=402s
+  14:51:06Z status=RUNNING elapsed=433s
+  14:51:36Z status=RUNNING elapsed=463s
+  14:52:07Z status=RUNNING elapsed=494s
+  14:52:38Z status=RUNNING elapsed=525s
+  14:53:09Z status=RUNNING elapsed=556s
+  14:53:40Z status=RUNNING elapsed=587s
+  14:54:10Z status=RUNNING elapsed=617s
+  14:54:41Z status=RUNNING elapsed=648s
+  14:55:12Z status=RUNNING elapsed=679s
+  14:55:43Z status=RUNNING elapsed=710s
+  14:56:14Z status=RUNNING elapsed=741s
+  14:56:44Z status=RUNNING elapsed=771s
+  14:57:15Z status=RUNNING elapsed=802s
+  14:57:46Z status=RUNNING elapsed=833s
+  14:58:17Z status=RUNNING elapsed=864s
+  14:58:47Z status=RUNNING elapsed=894s
+  14:59:18Z status=RUNNING elapsed=925s
+  14:59:49Z status=RUNNING elapsed=956s
+  15:00:20Z status=RUNNING elapsed=987s
+  15:00:50Z status=RUNNING elapsed=1017s
+  15:01:21Z status=RUNNING elapsed=1048s
+  15:01:52Z status=RUNNING elapsed=1079s
+  15:02:23Z status=RUNNING elapsed=1110s
+  15:02:53Z status=RUNNING elapsed=1140s
+  15:03:25Z status=RUNNING elapsed=1172s
+  15:03:55Z status=RUNNING elapsed=1202s
+  15:04:26Z status=RUNNING elapsed=1233s
+  15:04:57Z status=RUNNING elapsed=1264s
+  15:05:28Z status=RUNNING elapsed=1295s
+  15:05:58Z status=RUNNING elapsed=1325s
+  15:06:29Z status=RUNNING elapsed=1356s
+  15:07:00Z status=RUNNING elapsed=1387s
+  15:07:31Z status=RUNNING elapsed=1418s
+  15:08:01Z status=RUNNING elapsed=1448s
+  15:08:32Z status=RUNNING elapsed=1479s
+  15:09:03Z status=RUNNING elapsed=1510s
+  15:09:34Z status=RUNNING elapsed=1541s
+  15:10:04Z status=RUNNING elapsed=1571s
+  15:10:35Z status=RUNNING elapsed=1602s
+  15:11:06Z status=RUNNING elapsed=1633s
+  15:11:37Z status=SUCCEEDED elapsed=1664s
+OK: execution arn:aws:states:us-east-1:<ACCOUNT-ID>:execution:scholarchain-course-bounded-pipeline:course-snapshot-2026-11-25-a8-20261122T144347Z SUCCEEDED; report /Users/ktran/Downloads/cs441/ScholarChain/target/experiments/p15-b3-spark-50k/raw-run-01/stages/spark/report; the state machine terminated its cluster
+
+--- stderr

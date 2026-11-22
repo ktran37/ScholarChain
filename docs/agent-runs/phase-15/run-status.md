@@ -258,3 +258,21 @@ Orchestrator log. Phase prompt: `prompt.md`. Human decisions are quoted with dat
   - Model: 100 counted calls (91 decided, 9 malformed and failed closed); 23,440 skipped at LLM_CALL_BUDGET_EXHAUSTED. Rule `services-er-adjudicator/4`, model `claude-haiku-5-5`, firewall `adjudication-firewall/1`.
   - Redacted copy `verification/experiments/p15-b2-er-50k/raw-run-02/` (`redact_raw.py`, rule `experiment-redact/3`: files 19, copied 19, value checks failed 0); no account number or e-mail in the copy.
   - Next: B3 (Spark).
+- Human, 2026-11-22: "Commit it" (`42ac30d`). The orchestrator drafted the first B3 records against `next_record.py` at `42ac30d`: pipeline managed, max-instances 3, max-minutes 150, m6g.xlarge, estimate $0.45, max $0.99, with the three Spark runtime sha256 values; experiment manifest `1210b501…93e5`. The human signed and copied them. Commit `3ef9398`.
+- **B3 (p15-b3-spark-50k) attempt 8 SUCCEEDED** (fresh `aws login --profile scholarchain`, the three `SC_*_SHA256` exports, dry run, then `--execute` by the human in tab 0). Runner dir `20261122T144340Z`, window 14:43:47Z to 15:11:38Z, 1,685 s; outputDir `raw-run-01`.
+  - Previous stage: B2 `raw-run-02` verified (15 files); input checksum check equal (10 inputs); Spark runtime checksums recorded for the three staged files.
+  - Spark cluster `j-01483212Y15PT5XRTHL0`, execution `course-snapshot-2026-11-25-a8-20261122T144347Z`, Spark run `run-6754312695924b7e3721448d02a21ed1`, on Hadoop run `run-fb73e366…` and ER run `run-70320120…`.
+  - Step `scholarchain-spark-analytics` COMPLETED, 14:48:45Z to 15:07:21Z (1,116 s, under the 4,200 s step bound).
+  - **EMR managed scaling observed** (from `emr/spark/list-instances.json`, -06:00 converted):
+    - core node 1 requested 14:44:02Z, primary 14:44:36Z; cluster ready 14:48:09Z;
+    - **scale-out: a second core node requested 14:50:54Z, ready 14:53:20Z**; the driver log registers executor 3 at 14:53:28Z and executor 4 at 14:54:31Z;
+    - no scale-in before the end: all nodes released 15:09:22Z; cluster ended 15:10:25Z (about 26.5 min of cluster time).
+  - Output:
+    - COAUTHORED_WITH edges 280,150;
+    - Researcher 86,395; Work 47,757; AUTHORED 120,440; PUBLISHED_IN 28,066; Venue 89; Topic 101; Institution 239; AFFILIATED_WITH 0;
+    - researcher-metrics 86,575; edge-support 368,768; path-evidence 9;
+    - semantic summaries 164,071 against the loader cap 8,397, so B4 is expected to withhold 155,674 and COMPLETE with a deterministic subset.
+  - Redacted copy `verification/experiments/p15-b3-spark-50k/raw-run-01/` (`redact_raw.py`, rule `experiment-redact/3`: files 34, copied 32, 2 gzip kept by sha256). **value checks failed 1**, exit 1. The failing file is the Spark step `stderr.decompressed.txt`: "an IPv4-like value outside an address context was replaced (1370); check it".
+    - Orchestrator check (fail closed, as designed): every one of the 1,370 is a cluster node address in a context the rule does not list. 1,369 are `MapOutputTrackerMasterEndpoint … for shuffle <n> to 10.40.x.x:<port>`; the others are `Start Jetty <ip>:4040`, `ResourceManager at <host>/<ip>:8032`, `ApplicationMaster host: <ip>` and `Registered executor … (<ip>:<port>)`. All are in 10.40.0.0/16. The replacements are correct, and no metric or timestamp was changed. The other 31 files pass.
+  - Scan: the literal account number appears 0 times in the copy. The pattern `[0-9]{8}8009` matches 2 lines in that stderr, inside a longer Spark write-job ID (`job_20261122150…_3410`, 40-42 characters). These are substrings of a timestamp-and-counter digit run, not the account number. No e-mail.
+  - Next: B4 (loader).

@@ -1,0 +1,106 @@
+{
+  "engine": "workflow",
+  "environment": "course",
+  "datasetSnapshot": "snapshot-2026-11-25",
+  "attempt": 8,
+  "executionArn": "arn:aws:states:us-east-1:<ACCOUNT-ID>:execution:scholarchain-course-bounded-pipeline:course-snapshot-2026-11-25-a8-20261122T144347Z",
+  "approvalRecord": "docs/agent-runs/phase-15/human-gate-pipeline-p15-b-spark.md",
+  "approvedEstimatedCostUsd": "0.45",
+  "execution": {
+    "status": "SUCCEEDED",
+    "startDate": "2026-11-22T08:43:54.575000-06:00",
+    "stopDate": "2026-11-22T09:11:08.890000-06:00",
+    "error": null,
+    "cause": null,
+    "output": "{\"clusterId\":\"j-01483212Y15PT5XRTHL0\",\"snapshot\":\"snapshot-2026-11-25\",\"attempt\":8,\"capacityMode\":\"managed\",\"ranHadoop\":false,\"ranSpark\":true,\"terminated\":true}"
+  },
+  "gitSha": "3ef9398f61e2e3d0b7f40ff95b08408f283095c9",
+  "region": "us-east-1",
+  "stateMachineArn": "arn:aws:states:us-east-1:<ACCOUNT-ID>:stateMachine:scholarchain-course-bounded-pipeline",
+  "configuration": {
+    "instanceType": "m6g.xlarge",
+    "maxNodes": 3,
+    "maxMinutes": 150,
+    "executionTimeoutSeconds": 8940,
+    "runHadoop": false,
+    "runSpark": true,
+    "hadoopJarKey": null,
+    "sparkJarKey": "jars/scholarchain-spark-assembly.jar",
+    "executionInput": "execution-input.json",
+    "capacityMode": "managed",
+    "hadoopClientHeapMbDeclared": null,
+    "hadoopClientHeapEvidence": null,
+    "hadoopMaxCandidatesPerMember": null
+  },
+  "inputs": {
+    "dblp": null,
+    "spark": {
+      "rule": "spark-step-inputs/1",
+      "mainClass": "org.scholarchain.spark.SparkAnalyticsMain",
+      "hadoopRunDir": "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-8/snapshot-2026-11-25/run-fb73e366d857909a7316b4b8b876963d",
+      "hadoopFormat": "sequencefile",
+      "resolutionRunDir": "s3://scholarchain-course-dd22322b-curated/curated/entity-resolution/snapshot-2026-11-25/run-70320120dbbc82d5f01fe64f4132241a",
+      "config": "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/config/application.conf",
+      "sparkConfig": "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/config/spark-analytics.conf",
+      "outputRoot": "s3://scholarchain-course-dd22322b-graph/graph/spark/snapshot-2026-11-25",
+      "attempt": 8,
+      "checkedReadOnlyBeforeStart": [
+        "config (head-object)",
+        "sparkConfig (head-object)",
+        "hadoopRunDir/_SUCCESS",
+        "hadoopRunDir/_run-manifest.json"
+      ],
+      "notChecked": "resolutionRunDir (curated bucket) and outputRoot (graph bucket): the caller has no read permission there; SparkAnalyticsMain refuses a missing input or an existing run directory"
+    },
+    "sparkRuntime": {
+      "rule": "spark-runtime/1",
+      "files": [
+        {
+          "key": "bounded-run/course/inputs/spark-runtime/spark-3.5.9-bin-hadoop3-scala2.13.tgz",
+          "expectedFrom": "SC_SPARK_TGZ_SHA256",
+          "expectedSha256": "0c14459a7fead2a4e2e6ce43086cf3f43cae7d61575e519b67ca9a8af49364c0",
+          "s3Sha256": "0c14459a7fead2a4e2e6ce43086cf3f43cae7d61575e519b67ca9a8af49364c0",
+          "sha256Verified": true
+        },
+        {
+          "key": "bounded-run/course/inputs/spark-runtime/hadoop-aws-3.3.4.jar",
+          "expectedFrom": "SC_HADOOP_AWS_SHA256",
+          "expectedSha256": "53f9ae03c681a30a50aa17524bd9790ab596b28481858e54efd989a826ed3a4a",
+          "s3Sha256": "53f9ae03c681a30a50aa17524bd9790ab596b28481858e54efd989a826ed3a4a",
+          "sha256Verified": true
+        },
+        {
+          "key": "bounded-run/course/inputs/spark-runtime/aws-java-sdk-bundle-1.12.262.jar",
+          "expectedFrom": "SC_AWS_SDK_BUNDLE_SHA256",
+          "expectedSha256": "873fe7cf495126619997bec21c44de5d992544aea7e632fdc77adb1a0915bae5",
+          "s3Sha256": "873fe7cf495126619997bec21c44de5d992544aea7e632fdc77adb1a0915bae5",
+          "sha256Verified": true
+        }
+      ],
+      "runtime": "Apache Spark 3.5.9 for Scala 2.13 (prebuilt, hadoop3) with hadoop-aws 3.3.4 and aws-java-sdk-bundle 1.12.262 (s3a), on EMR YARN",
+      "deviation": "Apache Spark 3.5.9/2.13 instead of EMR 7.12.0 Spark 3.5.6/2.12 (P15-WO-24)",
+      "onClusterCheck": "the step wrapper checks each copied file with sha256sum against sparkRuntimeSha256 before tar and spark-submit; its stdout has one sha256 line per file and spark-submit --version"
+    },
+    "checksumsSha256": {
+      "bounded-run/course/inputs/jars/scholarchain-spark-assembly.jar": "JJfmylQeMkwPSyPuhz6NVeqxug/0Wf13CrU7BxbteeM=",
+      "bounded-run/course/inputs/config/application.conf": "CoWPv+q2BtWMDK4mR8x9fA2ob3xnyD9MHgZcD5H0vnE=",
+      "bounded-run/course/inputs/config/spark-analytics.conf": "geEaAS22KKivRX3c04zrlLVHAfqdN9mCbnG0iZbm7W0=",
+      "bounded-run/course/inputs/spark-runtime/spark-3.5.9-bin-hadoop3-scala2.13.tgz": "DBRFmn/q0qTi5s5DCGzz9DyufWFXXlGbZ8qaivSTZMA=",
+      "bounded-run/course/inputs/spark-runtime/hadoop-aws-3.3.4.jar": "U/muA8aBowpQqhdSS9l5CrWWsoSBhY5U79mJqCbtOko=",
+      "bounded-run/course/inputs/spark-runtime/aws-java-sdk-bundle-1.12.262.jar": "hz/nz0lRJmGZl77CHETeXZklRK6n5jL9x3rbGgkVuuU="
+    },
+    "checksumsNote": "S3 key -> ChecksumSHA256 (base64 of the whole-object sha256) of every staged input, read with head-object --checksum-mode ENABLED before start-execution (P15-WO-16a)"
+  },
+  "runIds": {
+    "executionArn": "arn:aws:states:us-east-1:<ACCOUNT-ID>:execution:scholarchain-course-bounded-pipeline:course-snapshot-2026-11-25-a8-20261122T144347Z",
+    "hadoopRunId": null,
+    "emrClusterId": "j-01483212Y15PT5XRTHL0"
+  },
+  "outputs": {
+    "outputRoot": "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-8",
+    "hadoopRunUri": null,
+    "hadoopManifest": null,
+    "jsonlExport": null,
+    "stepLogs": "<logs bucket>/logs/emr/j-01483212Y15PT5XRTHL0/steps/<stepId>/stdout.gz"
+  }
+}

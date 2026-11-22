@@ -1,0 +1,15 @@
+
+aws: [ERROR]: An error occurred (ParamValidation): argument operation: Found invalid choice 'list-instance-groups'
+
+Maybe you meant:
+
+  * list-instances
+  * add-instance-groups
+  * modify-instance-groups
+
+usage: aws [options] <command> <subcommand> [<subcommand> ...] [parameters]
+To see help text, you can run:
+
+  aws help
+  aws <command> help
+  aws <command> <subcommand> help
