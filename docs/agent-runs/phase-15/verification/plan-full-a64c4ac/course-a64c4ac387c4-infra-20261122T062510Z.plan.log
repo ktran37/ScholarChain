@@ -1,0 +1,855 @@
+module.workflow.terraform_data.bounds: Refreshing state... [id=7d531110-f950-3b57-b430-ac6e3c75e499]
+module.runtime.data.aws_cloudfront_cache_policy.disabled: Reading...
+module.runtime.aws_cloudwatch_log_group.this["loader"]: Refreshing state... [id=/scholarchain-course/loader]
+module.runtime.aws_ecs_cluster.this: Refreshing state... [id=arn:aws:ecs:us-east-1:<account-redacted>:cluster/scholarchain-course]
+data.aws_caller_identity.current: Reading...
+module.runtime.aws_cloudwatch_log_group.this["entity-resolution"]: Refreshing state... [id=/scholarchain-course/entity-resolution]
+module.runtime.aws_cloudwatch_log_group.this["embedding"]: Refreshing state... [id=/scholarchain-course/embedding]
+module.runtime.aws_cloudwatch_log_group.this["services"]: Refreshing state... [id=/scholarchain-course/services]
+module.embedding_worker.aws_cloudwatch_log_group.worker: Refreshing state... [id=/scholarchain-course/embedding-worker]
+module.neptune.aws_neptune_cluster_parameter_group.this: Refreshing state... [id=scholarchain-course-neptune-cluster]
+module.network.aws_vpc.this: Refreshing state... [id=vpc-0961045b6838b8011]
+data.aws_caller_identity.current: Read complete after 0s [id=<account-redacted>]
+module.dynamodb.aws_dynamodb_table.this["QueryJob"]: Refreshing state... [id=scholarchain-course-query-job]
+module.dynamodb.aws_dynamodb_table.this["IdempotencyKey"]: Refreshing state... [id=scholarchain-course-idempotency-key]
+module.dynamodb.aws_dynamodb_table.this["path-evidence"]: Refreshing state... [id=scholarchain-course-path-evidence]
+module.runtime.data.aws_cloudfront_cache_policy.disabled: Read complete after 0s [id=4135ea2d-6df8-44a3-9df3-4b5a84be39ad]
+module.dynamodb.aws_dynamodb_table.this["component-membership"]: Refreshing state... [id=scholarchain-course-component-membership]
+module.dynamodb.aws_dynamodb_table.this["ArtifactRegistry"]: Refreshing state... [id=scholarchain-course-artifact-registry]
+module.dynamodb.aws_dynamodb_table.this["coreness"]: Refreshing state... [id=scholarchain-course-coreness]
+module.dynamodb.aws_dynamodb_table.this["EvidenceLookup"]: Refreshing state... [id=scholarchain-course-evidence-lookup]
+module.dynamodb.aws_dynamodb_table.this["edge-support"]: Refreshing state... [id=scholarchain-course-edge-support]
+module.dynamodb.aws_dynamodb_table.this["affiliation-edges"]: Refreshing state... [id=scholarchain-course-affiliation-edges]
+module.dynamodb.aws_dynamodb_table.this["bridges"]: Refreshing state... [id=scholarchain-course-bridges]
+module.workflow.aws_iam_service_linked_role.emr_cleanup: Refreshing state... [id=arn:aws:iam::<account-redacted>:role/aws-service-role/elasticmapreduce.amazonaws.com/AWSServiceRoleForEMRCleanup]
+module.dynamodb.aws_dynamodb_table.this["work-topic-links"]: Refreshing state... [id=scholarchain-course-work-topic-links]
+module.dynamodb.aws_dynamodb_table.this["EntityLinkCache"]: Refreshing state... [id=scholarchain-course-entity-link-cache]
+module.dynamodb.aws_dynamodb_table.this["community-membership"]: Refreshing state... [id=scholarchain-course-community-membership]
+module.dynamodb.aws_dynamodb_table.this["researcher-metrics"]: Refreshing state... [id=scholarchain-course-researcher-metrics]
+module.dynamodb.aws_dynamodb_table.this["researcher-uncertainty"]: Refreshing state... [id=scholarchain-course-researcher-uncertainty]
+module.dynamodb.aws_dynamodb_table.this["researcher-resolution"]: Refreshing state... [id=scholarchain-course-researcher-resolution]
+module.dynamodb.aws_dynamodb_table.this["EvidenceBundle"]: Refreshing state... [id=scholarchain-course-evidence-bundle]
+module.runtime.aws_ecr_repository.this["services"]: Refreshing state... [id=scholarchain-course/services]
+module.runtime.aws_ecr_repository.this["batch"]: Refreshing state... [id=scholarchain-course/batch]
+module.dynamodb.aws_dynamodb_table.this["RunLedger"]: Refreshing state... [id=scholarchain-course-run-ledger]
+module.dynamodb.aws_dynamodb_table.this["QuerySession"]: Refreshing state... [id=scholarchain-course-query-session]
+module.runtime.data.aws_cloudfront_origin_request_policy.all_viewer_except_host: Reading...
+module.data_lake.data.aws_elb_service_account.this: Reading...
+module.data_lake.data.aws_elb_service_account.this: Read complete after 0s [id=127311923021]
+module.identity.aws_secretsmanager_secret.this["anthropic"]: Refreshing state... [id=arn:aws:secretsmanager:us-east-1:<account-redacted>:secret:scholarchain-course/anthropic-5tARcY]
+module.identity.aws_secretsmanager_secret.this["api-token"]: Refreshing state... [id=arn:aws:secretsmanager:us-east-1:<account-redacted>:secret:scholarchain-course/api-token-Yi86jS]
+module.identity.aws_secretsmanager_secret.this["voyage"]: Refreshing state... [id=arn:aws:secretsmanager:us-east-1:<account-redacted>:secret:scholarchain-course/voyage-Yi86jS]
+module.workflow.aws_cloudwatch_log_group.sfn: Refreshing state... [id=/aws/vendedlogs/states/scholarchain-course-bounded-pipeline]
+module.runtime.data.aws_cloudfront_origin_request_policy.all_viewer_except_host: Read complete after 0s [id=b689b0a8-53d0-40ab-baf2-68738e2966ac]
+module.observability.aws_cloudwatch_log_group.ecs_events: Refreshing state... [id=/aws/events/scholarchain-course-ecs]
+module.batch_runner.aws_cloudwatch_log_group.sfn: Refreshing state... [id=/aws/vendedlogs/states/scholarchain-course-batch-task]
+module.neptune.aws_neptune_parameter_group.this: Refreshing state... [id=scholarchain-course-neptune-instance]
+module.workflow.aws_iam_role.emr_ec2: Refreshing state... [id=scholarchain-course-emr-ec2]
+data.aws_partition.current: Reading...
+data.aws_partition.current: Read complete after 0s [id=aws]
+module.neptune.aws_cloudwatch_log_group.audit: Refreshing state... [id=/aws/neptune/scholarchain-course-graph/audit]
+module.embedding_worker.aws_sqs_queue.dlq: Refreshing state... [id=https://sqs.us-east-1.amazonaws.com/<account-redacted>/scholarchain-course-embedding-jobs-dlq]
+module.foundation.aws_sns_topic.alerts: Refreshing state... [id=arn:aws:sns:us-east-1:<account-redacted>:scholarchain-course-alerts]
+module.runtime.aws_ecs_cluster_capacity_providers.this: Refreshing state... [id=scholarchain-course]
+module.network.aws_route_table.public: Refreshing state... [id=rtb-05390441733e60708]
+module.network.aws_default_security_group.this: Refreshing state... [id=sg-040a74902dc77bb88]
+module.network.aws_internet_gateway.this: Refreshing state... [id=igw-05a0300f9c85475a3]
+module.network.aws_subnet.public[0]: Refreshing state... [id=subnet-056588869dab628e7]
+module.network.aws_subnet.public[1]: Refreshing state... [id=subnet-07db725a79d1e291f]
+module.network.aws_route_table.private: Refreshing state... [id=rtb-0e254d7dd08a0dc27]
+module.network.aws_subnet.private[0]: Refreshing state... [id=subnet-0832a9fb00c5e886d]
+module.network.aws_subnet.private[1]: Refreshing state... [id=subnet-0b0b5a0ab6dbf0b9f]
+module.network.aws_security_group.this["neptune"]: Refreshing state... [id=sg-0ec56fccaa2069c6b]
+module.network.aws_security_group.this["alb"]: Refreshing state... [id=sg-0d0371a09d098feb2]
+module.network.aws_security_group.this["emr_core"]: Refreshing state... [id=sg-083372add6ef9281a]
+module.network.aws_security_group.this["batch_neptune"]: Refreshing state... [id=sg-074989e7c4c1719a2]
+module.network.aws_security_group.this["emr_service_access"]: Refreshing state... [id=sg-0000d4324ead53efd]
+module.network.aws_security_group.this["service"]: Refreshing state... [id=sg-0e4e33f0e45d64b91]
+module.network.aws_security_group.this["embedding_worker"]: Refreshing state... [id=sg-03ce3a4e4d0e16987]
+module.network.aws_security_group.this["emr_primary"]: Refreshing state... [id=sg-0d5259c24887cfbbb]
+module.network.aws_security_group.this["batch_internet"]: Refreshing state... [id=sg-04765e8aeb0b0dd6a]
+module.runtime.aws_ecr_lifecycle_policy.this["batch"]: Refreshing state... [id=scholarchain-course/batch]
+module.runtime.aws_ecr_lifecycle_policy.this["services"]: Refreshing state... [id=scholarchain-course/services]
+module.embedding_worker.aws_sqs_queue.jobs: Refreshing state... [id=https://sqs.us-east-1.amazonaws.com/<account-redacted>/scholarchain-course-embedding-jobs]
+module.workflow.aws_iam_instance_profile.emr_ec2: Refreshing state... [id=scholarchain-course-emr-ec2]
+module.network.aws_route.public_internet: Refreshing state... [id=r-rtb-05390441733e607081080289494]
+module.foundation.aws_sns_topic_subscription.email["queenno67@gmail.com"]: Refreshing state... [id=arn:aws:sns:us-east-1:<account-redacted>:scholarchain-course-alerts:c5d2c50d-ef90-4268-82c2-73559d3b9bb4]
+module.network.aws_vpc_endpoint.s3: Refreshing state... [id=vpce-0b76486ce821cff91]
+module.network.aws_vpc_endpoint.dynamodb: Refreshing state... [id=vpce-03df25cbe79c0fcc3]
+module.network.aws_route_table_association.public[0]: Refreshing state... [id=rtbassoc-063a51e35835241da]
+module.network.aws_route_table_association.public[1]: Refreshing state... [id=rtbassoc-04099b7abe02d37f3]
+module.foundation.data.aws_iam_policy_document.alerts: Reading...
+module.foundation.data.aws_iam_policy_document.alerts: Read complete after 0s [id=1094040252]
+module.runtime.data.aws_iam_policy_document.ecs_tasks_trust: Reading...
+module.runtime.data.aws_iam_policy_document.ecs_tasks_trust: Read complete after 0s [id=3631344351]
+module.workflow.aws_iam_role.emr_service: Refreshing state... [id=scholarchain-course-emr-service]
+module.workflow.aws_iam_role.sfn: Refreshing state... [id=scholarchain-course-pipeline-sfn]
+module.neptune.aws_iam_role.loader: Refreshing state... [id=scholarchain-course-neptune-bulk-loader]
+module.runtime.aws_lb_target_group.services: Refreshing state... [id=arn:aws:elasticloadbalancing:us-east-1:<account-redacted>:targetgroup/scholarchain-course-svc/b73e39d1a1ea5c31]
+module.network.aws_route_table_association.private[1]: Refreshing state... [id=rtbassoc-010a54d716874eec2]
+module.network.aws_route_table_association.private[0]: Refreshing state... [id=rtbassoc-0f35c69caec96e1c5]
+module.embedding_worker.aws_sqs_queue_redrive_allow_policy.dlq: Refreshing state... [id=https://sqs.us-east-1.amazonaws.com/<account-redacted>/scholarchain-course-embedding-jobs-dlq]
+module.embedding_worker.aws_iam_role.submitter: Refreshing state... [id=scholarchain-course-embedding-job-submitter]
+module.identity.data.aws_iam_policy_document.deployer_trust: Reading...
+module.identity.data.aws_iam_policy_document.deployer_trust: Read complete after 0s [id=3536162092]
+module.foundation.aws_iam_role.readonly: Refreshing state... [id=ScholarChainReadOnly]
+module.foundation.aws_sns_topic_policy.alerts: Refreshing state... [id=arn:aws:sns:us-east-1:<account-redacted>:scholarchain-course-alerts]
+module.embedding_worker.aws_iam_role.execution: Refreshing state... [id=scholarchain-course-embedding-worker-execution]
+module.embedding_worker.aws_iam_role.worker: Refreshing state... [id=scholarchain-course-embedding-worker-task]
+module.runtime.aws_iam_role.execution: Refreshing state... [id=scholarchain-course-ecs-execution]
+module.runtime.aws_iam_role.task["runtime"]: Refreshing state... [id=scholarchain-course-runtime-task]
+module.runtime.aws_iam_role.task["embedding"]: Refreshing state... [id=scholarchain-course-embedding-task]
+module.runtime.aws_iam_role.task["entity-resolution"]: Refreshing state... [id=scholarchain-course-entity-resolution-task]
+module.runtime.aws_iam_role.task["loader"]: Refreshing state... [id=scholarchain-course-loader-task]
+module.vectors.aws_s3vectors_vector_bucket.this: Refreshing state...
+module.embedding_worker.aws_cloudwatch_metric_alarm.dlq: Refreshing state... [id=scholarchain-course-embedding-dlq-not-empty]
+module.batch_runner.aws_iam_role.sfn: Refreshing state... [id=scholarchain-course-batch-task-sfn]
+module.identity.aws_iam_role.deployer: Refreshing state... [id=scholarchain-course-deployer]
+module.foundation.aws_budgets_budget.monthly["cost-before-credits"]: Refreshing state... [id=<account-redacted>:scholarchain-course-cost-before-credits]
+module.foundation.aws_budgets_budget.monthly["charges-after-credits"]: Refreshing state... [id=<account-redacted>:scholarchain-course-charges-after-credits]
+module.workflow.aws_iam_role_policy_attachment.emr_service: Refreshing state... [id=scholarchain-course-emr-service/arn:aws:iam::aws:policy/service-role/AmazonEMRServicePolicy_v2]
+module.workflow.aws_iam_role_policy.emr_service_pass: Refreshing state... [id=scholarchain-course-emr-service:pass-scholarchain-instance-role]
+module.workflow.aws_iam_role_policy.sfn: Refreshing state... [id=scholarchain-course-pipeline-sfn:bounded-emr-pipeline]
+module.foundation.aws_iam_role_policy.readonly_s3vectors: Refreshing state... [id=ScholarChainReadOnly:ScholarChainPlanReadS3Vectors]
+module.foundation.aws_iam_role_policy_attachment.readonly: Refreshing state... [id=ScholarChainReadOnly/arn:aws:iam::aws:policy/ReadOnlyAccess]
+module.embedding_worker.aws_iam_role_policy.submitter: Refreshing state... [id=scholarchain-course-embedding-job-submitter:send-embedding-jobs]
+module.data_lake.aws_s3_bucket.this["rag"]: Refreshing state... [id=scholarchain-course-dd22322b-rag]
+module.data_lake.aws_s3_bucket.this["raw"]: Refreshing state... [id=scholarchain-course-dd22322b-raw]
+module.data_lake.aws_s3_bucket.this["graph"]: Refreshing state... [id=scholarchain-course-dd22322b-graph]
+module.data_lake.aws_s3_bucket.this["curated"]: Refreshing state... [id=scholarchain-course-dd22322b-curated]
+module.data_lake.aws_s3_bucket.this["reports"]: Refreshing state... [id=scholarchain-course-dd22322b-reports]
+module.data_lake.aws_s3_bucket.this["artifact"]: Refreshing state... [id=scholarchain-course-dd22322b-artifact]
+module.data_lake.aws_s3_bucket.this["logs"]: Refreshing state... [id=scholarchain-course-dd22322b-logs]
+module.embedding_worker.aws_iam_role_policy.execution: Refreshing state... [id=scholarchain-course-embedding-worker-execution:pull-image-write-logs]
+module.neptune.aws_neptune_subnet_group.this: Refreshing state... [id=scholarchain-course-neptune]
+module.embedding_worker.aws_sqs_queue_policy.jobs: Refreshing state... [id=https://sqs.us-east-1.amazonaws.com/<account-redacted>/scholarchain-course-embedding-jobs]
+module.embedding_worker.aws_sqs_queue_policy.dlq: Refreshing state... [id=https://sqs.us-east-1.amazonaws.com/<account-redacted>/scholarchain-course-embedding-jobs-dlq]
+module.runtime.aws_iam_role_policy.execution: Refreshing state... [id=scholarchain-course-ecs-execution:pull-images-write-logs]
+module.observability.aws_cloudwatch_event_rule.ecs: Refreshing state... [id=scholarchain-course-ecs-events]
+module.network.aws_vpc_security_group_ingress_rule.service_probe_from_alb: Refreshing state... [id=sgr-0c2ce43f1cdea8129]
+module.network.aws_vpc_security_group_ingress_rule.service_from_alb: Refreshing state... [id=sgr-08c70f1ff9112f16d]
+module.network.aws_vpc_security_group_ingress_rule.alb_from_cloudfront: Refreshing state... [id=sgr-0fbf61a5c3f11241c]
+module.network.aws_vpc_security_group_egress_rule.emr_to_service_access["core_9443"]: Refreshing state... [id=sgr-041f4e36c7e7a5f73]
+module.network.aws_vpc_security_group_egress_rule.emr_to_service_access["primary_9443"]: Refreshing state... [id=sgr-00279693ae2794b5f]
+module.network.aws_vpc_security_group_egress_rule.emr_to_service_access["core_443"]: Refreshing state... [id=sgr-01c379f6d29488f74]
+module.network.aws_vpc_security_group_egress_rule.emr_to_service_access["primary_443"]: Refreshing state... [id=sgr-02a382b17aa5c255b]
+module.network.aws_vpc_security_group_ingress_rule.neptune_from["batch_neptune"]: Refreshing state... [id=sgr-0aa28bfa53e18bf39]
+module.network.aws_vpc_security_group_ingress_rule.neptune_from["service"]: Refreshing state... [id=sgr-0da5837884a53d797]
+module.network.aws_vpc_security_group_ingress_rule.emr_intra["core_from_primary"]: Refreshing state... [id=sgr-0a849db4b75378646]
+module.network.aws_vpc_security_group_ingress_rule.emr_intra["primary_from_primary"]: Refreshing state... [id=sgr-0b6370a401d92f2a1]
+module.network.aws_vpc_security_group_ingress_rule.emr_intra["core_from_core"]: Refreshing state... [id=sgr-01c2180acdb1e4495]
+module.network.aws_vpc_security_group_ingress_rule.emr_intra["primary_from_core"]: Refreshing state... [id=sgr-0a8e451cb6bd72802]
+module.network.aws_vpc_security_group_egress_rule.alb_to_probe: Refreshing state... [id=sgr-03042e69d193fb877]
+module.network.aws_vpc_security_group_ingress_rule.service_access_from_primary: Refreshing state... [id=sgr-02f18a21c0b8f7048]
+module.network.aws_vpc_security_group_egress_rule.alb_to_service: Refreshing state... [id=sgr-04fc4a5db01be6517]
+module.network.aws_vpc_security_group_ingress_rule.emr_from_service_access["emr_core"]: Refreshing state... [id=sgr-0f18de8040f2ccacb]
+module.network.aws_vpc_security_group_ingress_rule.emr_from_service_access["emr_primary"]: Refreshing state... [id=sgr-099618e069b035d21]
+module.network.aws_vpc_security_group_egress_rule.service_access_to_nodes["emr_primary"]: Refreshing state... [id=sgr-095beb00b1b4c14f4]
+module.network.aws_vpc_security_group_egress_rule.service_access_to_nodes["emr_core"]: Refreshing state... [id=sgr-09ddfb4a5626fc048]
+module.network.aws_vpc_security_group_egress_rule.https_out["batch_internet"]: Refreshing state... [id=sgr-06afaee241a013dfe]
+module.network.aws_vpc_security_group_egress_rule.https_out["service"]: Refreshing state... [id=sgr-046da92fbc985a2d6]
+module.network.aws_vpc_security_group_egress_rule.https_out["embedding_worker"]: Refreshing state... [id=sgr-0996b9ee0f0fb4f2c]
+module.network.aws_vpc_security_group_egress_rule.https_out["batch_neptune"]: Refreshing state... [id=sgr-0b87c4cd1e2f2698c]
+module.network.aws_vpc_security_group_egress_rule.to_neptune["batch_neptune"]: Refreshing state... [id=sgr-09719d737ce60bea9]
+module.network.aws_vpc_security_group_egress_rule.to_neptune["service"]: Refreshing state... [id=sgr-02d6b2028bba918e4]
+module.network.aws_vpc_security_group_egress_rule.emr_intra["primary_to_primary"]: Refreshing state... [id=sgr-03ceacf3b2e2a45f5]
+module.network.aws_vpc_security_group_egress_rule.emr_intra["core_to_core"]: Refreshing state... [id=sgr-04d1faa8925ce7dad]
+module.network.aws_vpc_security_group_egress_rule.emr_intra["core_to_primary"]: Refreshing state... [id=sgr-0bf860890b3eafe13]
+module.network.aws_vpc_security_group_egress_rule.emr_intra["primary_to_core"]: Refreshing state... [id=sgr-005120ba6266d58b0]
+module.vectors.aws_s3vectors_index.this["paper-abstract-v1"]: Refreshing state...
+module.vectors.aws_s3vectors_index.this["topic-institution-summary-v1"]: Refreshing state...
+module.vectors.aws_s3vectors_index.this["collaboration-community-v1"]: Refreshing state...
+module.vectors.aws_s3vectors_index.this["researcher-profile-v1"]: Refreshing state...
+module.vectors.aws_s3vectors_index.this["collaboration-path-v1"]: Refreshing state...
+module.network.aws_vpc_security_group_egress_rule.neptune_to_s3: Refreshing state... [id=sgr-098c9f39a67e19d88]
+module.network.aws_vpc_security_group_egress_rule.emr_to_s3["emr_primary"]: Refreshing state... [id=sgr-0245e49279a613a62]
+module.network.aws_vpc_security_group_egress_rule.emr_to_s3["emr_core"]: Refreshing state... [id=sgr-0fc0dfa22479d5347]
+module.data_lake.data.aws_iam_policy_document.logs: Reading...
+module.data_lake.data.aws_iam_policy_document.logs: Read complete after 0s [id=3062502947]
+module.data_lake.aws_s3_bucket_versioning.this["graph"]: Refreshing state... [id=scholarchain-course-dd22322b-graph]
+module.data_lake.aws_s3_bucket_versioning.this["logs"]: Refreshing state... [id=scholarchain-course-dd22322b-logs]
+module.data_lake.aws_s3_bucket_versioning.this["artifact"]: Refreshing state... [id=scholarchain-course-dd22322b-artifact]
+module.data_lake.aws_s3_bucket_versioning.this["curated"]: Refreshing state... [id=scholarchain-course-dd22322b-curated]
+module.data_lake.aws_s3_bucket_versioning.this["raw"]: Refreshing state... [id=scholarchain-course-dd22322b-raw]
+module.data_lake.aws_s3_bucket_versioning.this["reports"]: Refreshing state... [id=scholarchain-course-dd22322b-reports]
+module.data_lake.aws_s3_bucket_versioning.this["rag"]: Refreshing state... [id=scholarchain-course-dd22322b-rag]
+module.data_lake.aws_s3_bucket_ownership_controls.this["rag"]: Refreshing state... [id=scholarchain-course-dd22322b-rag]
+module.data_lake.aws_s3_bucket_ownership_controls.this["raw"]: Refreshing state... [id=scholarchain-course-dd22322b-raw]
+module.data_lake.aws_s3_bucket_ownership_controls.this["logs"]: Refreshing state... [id=scholarchain-course-dd22322b-logs]
+module.data_lake.aws_s3_bucket_ownership_controls.this["artifact"]: Refreshing state... [id=scholarchain-course-dd22322b-artifact]
+module.data_lake.aws_s3_bucket_ownership_controls.this["reports"]: Refreshing state... [id=scholarchain-course-dd22322b-reports]
+module.data_lake.aws_s3_bucket_ownership_controls.this["curated"]: Refreshing state... [id=scholarchain-course-dd22322b-curated]
+module.data_lake.data.aws_iam_policy_document.tls["graph"]: Reading...
+module.data_lake.data.aws_iam_policy_document.tls["graph"]: Read complete after 0s [id=2842748581]
+module.data_lake.data.aws_iam_policy_document.tls["curated"]: Reading...
+module.data_lake.data.aws_iam_policy_document.tls["curated"]: Read complete after 0s [id=787162204]
+module.data_lake.data.aws_iam_policy_document.tls["artifact"]: Reading...
+module.data_lake.data.aws_iam_policy_document.tls["artifact"]: Read complete after 0s [id=3037182306]
+module.data_lake.data.aws_iam_policy_document.tls["raw"]: Reading...
+module.data_lake.aws_s3_bucket_ownership_controls.this["graph"]: Refreshing state... [id=scholarchain-course-dd22322b-graph]
+module.data_lake.data.aws_iam_policy_document.tls["raw"]: Read complete after 0s [id=4093706722]
+module.data_lake.data.aws_iam_policy_document.tls["rag"]: Reading...
+module.data_lake.data.aws_iam_policy_document.tls["rag"]: Read complete after 0s [id=1396325490]
+module.data_lake.data.aws_iam_policy_document.tls["reports"]: Reading...
+module.data_lake.data.aws_iam_policy_document.tls["reports"]: Read complete after 0s [id=2841354818]
+module.data_lake.aws_s3_bucket_server_side_encryption_configuration.this["reports"]: Refreshing state... [id=scholarchain-course-dd22322b-reports]
+module.data_lake.aws_s3_bucket_server_side_encryption_configuration.this["rag"]: Refreshing state... [id=scholarchain-course-dd22322b-rag]
+module.data_lake.aws_s3_bucket_server_side_encryption_configuration.this["artifact"]: Refreshing state... [id=scholarchain-course-dd22322b-artifact]
+module.data_lake.aws_s3_bucket_server_side_encryption_configuration.this["graph"]: Refreshing state... [id=scholarchain-course-dd22322b-graph]
+module.data_lake.aws_s3_bucket_server_side_encryption_configuration.this["raw"]: Refreshing state... [id=scholarchain-course-dd22322b-raw]
+module.data_lake.aws_s3_bucket_server_side_encryption_configuration.this["curated"]: Refreshing state... [id=scholarchain-course-dd22322b-curated]
+module.data_lake.aws_s3_bucket_server_side_encryption_configuration.this["logs"]: Refreshing state... [id=scholarchain-course-dd22322b-logs]
+module.data_lake.aws_s3_bucket_public_access_block.this["graph"]: Refreshing state... [id=scholarchain-course-dd22322b-graph]
+module.data_lake.aws_s3_bucket_public_access_block.this["curated"]: Refreshing state... [id=scholarchain-course-dd22322b-curated]
+module.data_lake.aws_s3_bucket_public_access_block.this["logs"]: Refreshing state... [id=scholarchain-course-dd22322b-logs]
+module.data_lake.aws_s3_bucket_public_access_block.this["rag"]: Refreshing state... [id=scholarchain-course-dd22322b-rag]
+module.data_lake.aws_s3_bucket_public_access_block.this["raw"]: Refreshing state... [id=scholarchain-course-dd22322b-raw]
+module.data_lake.aws_s3_bucket_public_access_block.this["reports"]: Refreshing state... [id=scholarchain-course-dd22322b-reports]
+module.data_lake.aws_s3_bucket_public_access_block.this["artifact"]: Refreshing state... [id=scholarchain-course-dd22322b-artifact]
+module.observability.aws_cloudwatch_log_resource_policy.ecs_events: Refreshing state... [id=scholarchain-course-ecs-events]
+module.observability.aws_cloudwatch_event_target.ecs_logs: Refreshing state... [id=scholarchain-course-ecs-events-terraform-9qGKhQIiBO0FcEfxfiNSlXmsqn]
+module.data_lake.aws_s3_bucket_policy.logs: Refreshing state... [id=scholarchain-course-dd22322b-logs]
+module.data_lake.aws_s3_bucket_policy.tls["graph"]: Refreshing state... [id=scholarchain-course-dd22322b-graph]
+module.data_lake.aws_s3_bucket_policy.tls["artifact"]: Refreshing state... [id=scholarchain-course-dd22322b-artifact]
+module.data_lake.aws_s3_bucket_policy.tls["reports"]: Refreshing state... [id=scholarchain-course-dd22322b-reports]
+module.data_lake.aws_s3_bucket_policy.tls["rag"]: Refreshing state... [id=scholarchain-course-dd22322b-rag]
+module.data_lake.aws_s3_bucket_policy.tls["raw"]: Refreshing state... [id=scholarchain-course-dd22322b-raw]
+module.data_lake.aws_s3_bucket_policy.tls["curated"]: Refreshing state... [id=scholarchain-course-dd22322b-curated]
+module.neptune.aws_iam_role_policy.loader: Refreshing state... [id=scholarchain-course-neptune-bulk-loader:read-neptune-staging]
+module.data_lake.aws_s3_bucket_logging.this["curated"]: Refreshing state... [id=scholarchain-course-dd22322b-curated]
+module.data_lake.aws_s3_bucket_logging.this["reports"]: Refreshing state... [id=scholarchain-course-dd22322b-reports]
+module.data_lake.aws_s3_bucket_logging.this["raw"]: Refreshing state... [id=scholarchain-course-dd22322b-raw]
+module.data_lake.aws_s3_bucket_logging.this["artifact"]: Refreshing state... [id=scholarchain-course-dd22322b-artifact]
+module.data_lake.aws_s3_bucket_logging.this["rag"]: Refreshing state... [id=scholarchain-course-dd22322b-rag]
+module.data_lake.aws_s3_bucket_logging.this["graph"]: Refreshing state... [id=scholarchain-course-dd22322b-graph]
+module.embedding_worker.aws_iam_role_policy.worker: Refreshing state... [id=scholarchain-course-embedding-worker-task:embedding-worker-least-privilege]
+module.neptune.aws_neptune_cluster.this: Refreshing state... [id=scholarchain-course-graph]
+module.network.aws_flow_log.this: Refreshing state... [id=fl-016805714952d68c8]
+module.runtime.aws_lb.this: Refreshing state... [id=arn:aws:elasticloadbalancing:us-east-1:<account-redacted>:loadbalancer/app/scholarchain-course-alb/3058bfd407753f86]
+module.workflow.aws_iam_role_policy.emr_ec2: Refreshing state... [id=scholarchain-course-emr-ec2:bounded-pipeline-data]
+module.workflow.aws_sfn_state_machine.pipeline: Refreshing state... [id=arn:aws:states:us-east-1:<account-redacted>:stateMachine:scholarchain-course-bounded-pipeline]
+module.runtime.aws_lb_listener.http: Refreshing state... [id=arn:aws:elasticloadbalancing:us-east-1:<account-redacted>:listener/app/scholarchain-course-alb/3058bfd407753f86/dc4b6596cd6fa4c5]
+module.runtime.aws_cloudfront_vpc_origin.alb[0]: Refreshing state... [id=vo_9MssYMvYvP5EwJHGfP36z9]
+module.neptune.aws_neptune_cluster_instance.writer: Refreshing state... [id=scholarchain-course-graph-1]
+module.runtime.aws_iam_role_policy.task["loader"]: Refreshing state... [id=scholarchain-course-loader-task:loader-least-privilege]
+module.runtime.aws_iam_role_policy.task["embedding"]: Refreshing state... [id=scholarchain-course-embedding-task:embedding-least-privilege]
+module.runtime.aws_iam_role_policy.task["runtime"]: Refreshing state... [id=scholarchain-course-runtime-task:runtime-least-privilege]
+module.runtime.aws_iam_role_policy.task["entity-resolution"]: Refreshing state... [id=scholarchain-course-entity-resolution-task:entity-resolution-least-privilege]
+module.observability.aws_cloudwatch_dashboard.data: Refreshing state... [id=scholarchain-course-data]
+module.runtime.aws_cloudfront_distribution.this: Refreshing state... [id=E14JV4K1AXGBUV]
+module.embedding_worker.aws_ecs_task_definition.worker: Refreshing state... [id=scholarchain-course-embedding-worker]
+module.runtime.aws_ecs_task_definition.batch["loader"]: Refreshing state... [id=scholarchain-course-loader]
+module.runtime.aws_ecs_task_definition.batch["entity-resolution"]: Refreshing state... [id=scholarchain-course-entity-resolution]
+module.runtime.aws_ecs_task_definition.batch["embedding"]: Refreshing state... [id=scholarchain-course-embedding]
+module.runtime.aws_ecs_task_definition.services: Refreshing state... [id=scholarchain-course-services]
+module.data_lake.aws_s3_bucket_lifecycle_configuration.this["logs"]: Refreshing state... [id=scholarchain-course-dd22322b-logs]
+module.data_lake.aws_s3_bucket_lifecycle_configuration.this["rag"]: Refreshing state... [id=scholarchain-course-dd22322b-rag]
+module.data_lake.aws_s3_bucket_lifecycle_configuration.this["reports"]: Refreshing state... [id=scholarchain-course-dd22322b-reports]
+module.data_lake.aws_s3_bucket_lifecycle_configuration.this["curated"]: Refreshing state... [id=scholarchain-course-dd22322b-curated]
+module.data_lake.aws_s3_bucket_lifecycle_configuration.this["artifact"]: Refreshing state... [id=scholarchain-course-dd22322b-artifact]
+module.data_lake.aws_s3_bucket_lifecycle_configuration.this["raw"]: Refreshing state... [id=scholarchain-course-dd22322b-raw]
+module.data_lake.aws_s3_bucket_lifecycle_configuration.this["graph"]: Refreshing state... [id=scholarchain-course-dd22322b-graph]
+module.embedding_worker.aws_ecs_service.worker: Refreshing state... [id=arn:aws:ecs:us-east-1:<account-redacted>:service/scholarchain-course/embedding-worker]
+module.runtime.aws_ecs_service.services: Refreshing state... [id=arn:aws:ecs:us-east-1:<account-redacted>:service/scholarchain-course/services]
+module.embedding_worker.aws_appautoscaling_target.worker: Refreshing state... [id=service/scholarchain-course/embedding-worker]
+module.runtime.aws_appautoscaling_target.services: Refreshing state... [id=service/scholarchain-course/services]
+module.batch_runner.aws_iam_role_policy.sfn: Refreshing state... [id=scholarchain-course-batch-task-sfn:bounded-batch-task]
+module.observability.aws_cloudwatch_dashboard.pipeline: Refreshing state... [id=scholarchain-course-pipeline]
+module.batch_runner.aws_sfn_state_machine.batch: Refreshing state... [id=arn:aws:states:us-east-1:<account-redacted>:stateMachine:scholarchain-course-batch-task]
+module.observability.aws_cloudwatch_metric_alarm.this["ecs-cpu"]: Refreshing state... [id=scholarchain-course-ecs-cpu]
+module.observability.aws_cloudwatch_metric_alarm.this["pipeline-failed"]: Refreshing state... [id=scholarchain-course-pipeline-failed]
+module.observability.aws_cloudwatch_metric_alarm.this["neptune-cpu"]: Refreshing state... [id=scholarchain-course-neptune-cpu]
+module.observability.aws_cloudwatch_metric_alarm.this["api-5xx"]: Refreshing state... [id=scholarchain-course-api-5xx]
+module.observability.aws_cloudwatch_metric_alarm.this["api-latency-p95"]: Refreshing state... [id=scholarchain-course-api-latency-p95]
+module.observability.aws_cloudwatch_metric_alarm.this["api-unhealthy-targets"]: Refreshing state... [id=scholarchain-course-api-unhealthy-targets]
+module.observability.aws_cloudwatch_metric_alarm.this["pipeline-timed-out"]: Refreshing state... [id=scholarchain-course-pipeline-timed-out]
+module.observability.aws_cloudwatch_metric_alarm.this["ecs-memory"]: Refreshing state... [id=scholarchain-course-ecs-memory]
+module.embedding_worker.aws_appautoscaling_policy.backlog: Refreshing state... [id=scholarchain-course-embedding-worker-backlog]
+module.embedding_worker.aws_appautoscaling_policy.start: Refreshing state... [id=scholarchain-course-embedding-worker-start]
+module.embedding_worker.aws_appautoscaling_policy.scale_in: Refreshing state... [id=scholarchain-course-embedding-worker-scale-in]
+module.observability.aws_cloudwatch_dashboard.runtime: Refreshing state... [id=scholarchain-course-runtime]
+module.runtime.aws_appautoscaling_policy.requests: Refreshing state... [id=scholarchain-course-services-alb-requests]
+module.embedding_worker.aws_cloudwatch_metric_alarm.backlog: Refreshing state... [id=scholarchain-course-embedding-backlog]
+module.embedding_worker.aws_cloudwatch_metric_alarm.start: Refreshing state... [id=scholarchain-course-embedding-start]
+module.identity.aws_iam_role_policy.deployer: Refreshing state... [id=scholarchain-course-deployer:deployment-non-terraform-steps]
+module.embedding_worker.aws_cloudwatch_metric_alarm.empty: Refreshing state... [id=scholarchain-course-embedding-queue-empty]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  ~ update in-place
+-/+ destroy and then create replacement
+
+Terraform will perform the following actions:
+
+  # module.batch_runner.aws_sfn_state_machine.batch will be updated in-place
+  ~ resource "aws_sfn_state_machine" "batch" {
+      ~ definition                = jsonencode(
+            {
+              - Comment        = "ScholarChain one-off batch task with a server-side bound; stops every task whose ARN it knows"
+              - QueryLanguage  = "JSONata"
+              - StartAt        = "Init"
+              - States         = {
+                  - DescribeTask     = {
+                      - Arguments      = {
+                          - Cluster = "arn:aws:ecs:us-east-1:<account-redacted>:cluster/scholarchain-course"
+                          - Tasks   = "{% [$TaskArn] %}"
+                        }
+                      - Assign         = {
+                          - ExitCode      = "{% $exists($states.result.Tasks[0].Containers[0].ExitCode) ? $states.result.Tasks[0].Containers[0].ExitCode : -1 %}"
+                          - LastStatus    = "{% $exists($states.result.Tasks[0].LastStatus) ? $states.result.Tasks[0].LastStatus : 'UNKNOWN' %}"
+                          - StoppedReason = "{% $exists($states.result.Tasks[0].StoppedReason) ? $states.result.Tasks[0].StoppedReason : '' %}"
+                        }
+                      - Catch          = [
+                          - {
+                              - Assign      = {
+                                  - Failure = "{% $states.errorOutput %}"
+                                }
+                              - ErrorEquals = [
+                                  - "States.ALL",
+                                ]
+                              - Next        = "StopTask"
+                            },
+                        ]
+                      - Next           = "TaskDone"
+                      - Resource       = "arn:aws:states:::aws-sdk:ecs:describeTasks"
+                      - Retry          = [
+                          - {
+                              - BackoffRate     = 2
+                              - ErrorEquals     = [
+                                  - "States.ALL",
+                                ]
+                              - IntervalSeconds = 5
+                              - MaxAttempts     = 3
+                            },
+                        ]
+                      - TimeoutSeconds = 30
+                      - Type           = "Task"
+                    }
+                  - FindStartedTask  = {
+                      - Arguments      = {
+                          - Cluster   = "arn:aws:ecs:us-east-1:<account-redacted>:cluster/scholarchain-course"
+                          - StartedBy = "{% $states.context.Execution.Name %}"
+                        }
+                      - Assign         = {
+                          - Lookups = "{% $Lookups + 1 %}"
+                          - TaskArn = "{% $exists($states.result.TaskArns[0]) ? $states.result.TaskArns[0] : '' %}"
+                        }
+                      - Catch          = [
+                          - {
+                              - Assign      = {
+                                  - Lookups = "{% $Lookups + 1 %}"
+                                }
+                              - ErrorEquals = [
+                                  - "States.ALL",
+                                ]
+                              - Next        = "StopIfStarted"
+                            },
+                        ]
+                      - Next           = "StopIfStarted"
+                      - Resource       = "arn:aws:states:::aws-sdk:ecs:listTasks"
+                      - Retry          = [
+                          - {
+                              - BackoffRate     = 2
+                              - ErrorEquals     = [
+                                  - "States.ALL",
+                                ]
+                              - IntervalSeconds = 5
+                              - MaxAttempts     = 3
+                            },
+                        ]
+                      - TimeoutSeconds = 30
+                      - Type           = "Task"
+                    }
+                  - Init             = {
+                      - Assign = {
+                          - Deadline      = 0
+                          - ExitCode      = -1
+                          - Failure       = ""
+                          - LastStatus    = ""
+                          - Lookups       = 0
+                          - StoppedReason = ""
+                          - TaskArn       = ""
+                        }
+                      - Next   = "Validate"
+                      - Type   = "Pass"
+                    }
+                  - InvalidInput     = {
+                      - Cause = "The execution input does not match the batch task input contract; no task was started."
+                      - Error = "InvalidInput"
+                      - Type  = "Fail"
+                    }
+                  - RunTask          = {
+                      - Arguments      = {
+                          - Cluster              = "arn:aws:ecs:us-east-1:<account-redacted>:cluster/scholarchain-course"
+                          - Count                = 1
+                          - LaunchType           = "FARGATE"
+                          - NetworkConfiguration = "{% $lookup({\"embedding\":{\"container\":\"embedding\",\"network\":{\"AwsvpcConfiguration\":{\"AssignPublicIp\":\"ENABLED\",\"SecurityGroups\":[\"sg-04765e8aeb0b0dd6a\"],\"Subnets\":[\"subnet-056588869dab628e7\",\"subnet-07db725a79d1e291f\"]}},\"taskDefinition\":\"arn:aws:ecs:us-east-1:<account-redacted>:task-definition/scholarchain-course-embedding:11\"},\"entity-resolution\":{\"container\":\"entity-resolution\",\"network\":{\"AwsvpcConfiguration\":{\"AssignPublicIp\":\"ENABLED\",\"SecurityGroups\":[\"sg-04765e8aeb0b0dd6a\"],\"Subnets\":[\"subnet-056588869dab628e7\",\"subnet-07db725a79d1e291f\"]}},\"taskDefinition\":\"arn:aws:ecs:us-east-1:<account-redacted>:task-definition/scholarchain-course-entity-resolution:11\"},\"loader\":{\"container\":\"loader\",\"network\":{\"AwsvpcConfiguration\":{\"AssignPublicIp\":\"ENABLED\",\"SecurityGroups\":[\"sg-074989e7c4c1719a2\"],\"Subnets\":[\"subnet-056588869dab628e7\",\"subnet-07db725a79d1e291f\"]}},\"taskDefinition\":\"arn:aws:ecs:us-east-1:<account-redacted>:task-definition/scholarchain-course-loader:11\"}}, $states.context.Execution.Input.family).network %}"
+                          - Overrides            = "{% {'ContainerOverrides': [{'Name': $lookup({\"embedding\":{\"container\":\"embedding\",\"network\":{\"AwsvpcConfiguration\":{\"AssignPublicIp\":\"ENABLED\",\"SecurityGroups\":[\"sg-04765e8aeb0b0dd6a\"],\"Subnets\":[\"subnet-056588869dab628e7\",\"subnet-07db725a79d1e291f\"]}},\"taskDefinition\":\"arn:aws:ecs:us-east-1:<account-redacted>:task-definition/scholarchain-course-embedding:11\"},\"entity-resolution\":{\"container\":\"entity-resolution\",\"network\":{\"AwsvpcConfiguration\":{\"AssignPublicIp\":\"ENABLED\",\"SecurityGroups\":[\"sg-04765e8aeb0b0dd6a\"],\"Subnets\":[\"subnet-056588869dab628e7\",\"subnet-07db725a79d1e291f\"]}},\"taskDefinition\":\"arn:aws:ecs:us-east-1:<account-redacted>:task-definition/scholarchain-course-entity-resolution:11\"},\"loader\":{\"container\":\"loader\",\"network\":{\"AwsvpcConfiguration\":{\"AssignPublicIp\":\"ENABLED\",\"SecurityGroups\":[\"sg-074989e7c4c1719a2\"],\"Subnets\":[\"subnet-056588869dab628e7\",\"subnet-07db725a79d1e291f\"]}},\"taskDefinition\":\"arn:aws:ecs:us-east-1:<account-redacted>:task-definition/scholarchain-course-loader:11\"}}, $states.context.Execution.Input.family).container, 'Command': $states.context.Execution.Input.command}]} %}"
+                          - StartedBy            = "{% $states.context.Execution.Name %}"
+                          - TaskDefinition       = "{% $lookup({\"embedding\":{\"container\":\"embedding\",\"network\":{\"AwsvpcConfiguration\":{\"AssignPublicIp\":\"ENABLED\",\"SecurityGroups\":[\"sg-04765e8aeb0b0dd6a\"],\"Subnets\":[\"subnet-056588869dab628e7\",\"subnet-07db725a79d1e291f\"]}},\"taskDefinition\":\"arn:aws:ecs:us-east-1:<account-redacted>:task-definition/scholarchain-course-embedding:11\"},\"entity-resolution\":{\"container\":\"entity-resolution\",\"network\":{\"AwsvpcConfiguration\":{\"AssignPublicIp\":\"ENABLED\",\"SecurityGroups\":[\"sg-04765e8aeb0b0dd6a\"],\"Subnets\":[\"subnet-056588869dab628e7\",\"subnet-07db725a79d1e291f\"]}},\"taskDefinition\":\"arn:aws:ecs:us-east-1:<account-redacted>:task-definition/scholarchain-course-entity-resolution:11\"},\"loader\":{\"container\":\"loader\",\"network\":{\"AwsvpcConfiguration\":{\"AssignPublicIp\":\"ENABLED\",\"SecurityGroups\":[\"sg-074989e7c4c1719a2\"],\"Subnets\":[\"subnet-056588869dab628e7\",\"subnet-07db725a79d1e291f\"]}},\"taskDefinition\":\"arn:aws:ecs:us-east-1:<account-redacted>:task-definition/scholarchain-course-loader:11\"}}, $states.context.Execution.Input.family).taskDefinition %}"
+                        }
+                      - Assign         = {
+                          - Deadline = "{% $millis() + $states.context.Execution.Input.maxSeconds * 1000 %}"
+                          - Failure  = "{% $exists($states.result.Failures) ? $string($states.result.Failures) : '' %}"
+                          - TaskArn  = "{% $exists($states.result.Tasks[0].TaskArn) ? $states.result.Tasks[0].TaskArn : '' %}"
+                        }
+                      - Catch          = [
+                          - {
+                              - Assign      = {
+                                  - Failure = "{% $states.errorOutput %}"
+                                }
+                              - ErrorEquals = [
+                                  - "States.ALL",
+                                ]
+                              - Next        = "FindStartedTask"
+                            },
+                        ]
+                      - Next           = "Started"
+                      - Resource       = "arn:aws:states:::aws-sdk:ecs:runTask"
+                      - TimeoutSeconds = 60
+                      - Type           = "Task"
+                    }
+                  - RunTaskFailed    = {
+                      - Cause = "{% 'no task was found after the RunTask error; if one started, find it by startedBy = ' & $states.context.Execution.Name & ' and stop it by hand: ' & $string($Failure) %}"
+                      - Error = "RunTaskFailed"
+                      - Type  = "Fail"
+                    }
+                  - Started          = {
+                      - Choices = [
+                          - {
+                              - Condition = "{% $TaskArn != '' %}"
+                              - Next      = "WaitForTask"
+                            },
+                        ]
+                      - Default = "RunTaskFailed"
+                      - Type    = "Choice"
+                    }
+                  - StopFailed       = {
+                      - Cause = "{% 'stop the task by hand (aws ecs stop-task) and check it: ' & $TaskArn %}"
+                      - Error = "StopTaskFailed"
+                      - Type  = "Fail"
+                    }
+                  - StopIfStarted    = {
+                      - Choices = [
+                          - {
+                              - Condition = "{% $TaskArn != '' %}"
+                              - Next      = "StopTask"
+                            },
+                          - {
+                              - Condition = "{% $Lookups < 4 %}"
+                              - Next      = "WaitBeforeLookup"
+                            },
+                        ]
+                      - Default = "RunTaskFailed"
+                      - Type    = "Choice"
+                    }
+                  - StopTask         = {
+                      - Arguments      = {
+                          - Cluster = "arn:aws:ecs:us-east-1:<account-redacted>:cluster/scholarchain-course"
+                          - Reason  = "{% 'scholarchain batch-task bound: ' & $states.context.Execution.Name %}"
+                          - Task    = "{% $TaskArn %}"
+                        }
+                      - Catch          = [
+                          - {
+                              - ErrorEquals = [
+                                  - "States.ALL",
+                                ]
+                              - Next        = "StopFailed"
+                            },
+                        ]
+                      - Next           = "Stopped"
+                      - Resource       = "arn:aws:states:::aws-sdk:ecs:stopTask"
+                      - Retry          = [
+                          - {
+                              - BackoffRate     = 2
+                              - ErrorEquals     = [
+                                  - "States.ALL",
+                                ]
+                              - IntervalSeconds = 5
+                              - MaxAttempts     = 4
+                            },
+                        ]
+                      - TimeoutSeconds = 30
+                      - Type           = "Task"
+                    }
+                  - Stopped          = {
+                      - Cause = "{% $string($Failure) %}"
+                      - Error = "BatchTaskStopped"
+                      - Type  = "Fail"
+                    }
+                  - Succeeded        = {
+                      - Output = "{% {'taskArn': $TaskArn, 'exitCode': $ExitCode, 'stoppedReason': $StoppedReason, 'family': $states.context.Execution.Input.family} %}"
+                      - Type   = "Succeed"
+                    }
+                  - TaskDone         = {
+                      - Choices = [
+                          - {
+                              - Condition = "{% $LastStatus = 'STOPPED' and $ExitCode = 0 %}"
+                              - Next      = "Succeeded"
+                            },
+                          - {
+                              - Condition = "{% $LastStatus = 'STOPPED' %}"
+                              - Next      = "TaskFailed"
+                            },
+                          - {
+                              - Assign    = {
+                                  - Failure = "{% 'bound reached: ' & $string($states.context.Execution.Input.maxSeconds) & ' s after RunTask' %}"
+                                }
+                              - Condition = "{% $millis() >= $Deadline %}"
+                              - Next      = "StopTask"
+                            },
+                        ]
+                      - Default = "WaitForTask"
+                      - Type    = "Choice"
+                    }
+                  - TaskFailed       = {
+                      - Cause = "{% 'exit code ' & $string($ExitCode) & ': ' & $StoppedReason %}"
+                      - Error = "TaskFailed"
+                      - Type  = "Fail"
+                    }
+                  - Validate         = {
+                      - Choices = [
+                          - {
+                              - Condition = <<-EOT
+                                    {% (
+                                      $in := $states.context.Execution.Input;
+                                      $t := {"embedding":{"container":"embedding","network":{"AwsvpcConfiguration":{"AssignPublicIp":"ENABLED","SecurityGroups":["sg-04765e8aeb0b0dd6a"],"Subnets":["subnet-056588869dab628e7","subnet-07db725a79d1e291f"]}},"taskDefinition":"arn:aws:ecs:us-east-1:<account-redacted>:task-definition/scholarchain-course-embedding:11"},"entity-resolution":{"container":"entity-resolution","network":{"AwsvpcConfiguration":{"AssignPublicIp":"ENABLED","SecurityGroups":["sg-04765e8aeb0b0dd6a"],"Subnets":["subnet-056588869dab628e7","subnet-07db725a79d1e291f"]}},"taskDefinition":"arn:aws:ecs:us-east-1:<account-redacted>:task-definition/scholarchain-course-entity-resolution:11"},"loader":{"container":"loader","network":{"AwsvpcConfiguration":{"AssignPublicIp":"ENABLED","SecurityGroups":["sg-074989e7c4c1719a2"],"Subnets":["subnet-056588869dab628e7","subnet-07db725a79d1e291f"]}},"taskDefinition":"arn:aws:ecs:us-east-1:<account-redacted>:task-definition/scholarchain-course-loader:11"}};
+                                      $count($keys($in)) = 4
+                                      and $type($in.family) = 'string' and $in.family in $keys($t)
+                                      and $type($in.taskDefinition) = 'string' and $in.taskDefinition = $lookup($t, $in.family).taskDefinition
+                                      and $type($in.command) = 'array' and $count($in.command) >= 1 and $count($in.command) <= 64
+                                      and $count($in.command[$type($) != 'string' or $length($) < 1 or $length($) > 1024]) = 0
+                                      and $in.command[0] = $in.family
+                                      and $type($in.maxSeconds) = 'number' and $in.maxSeconds = $floor($in.maxSeconds)
+                                      and $in.maxSeconds >= 60 and $in.maxSeconds <= 7200
+                                    ) %}
+                                EOT
+                              - Next      = "RunTask"
+                            },
+                        ]
+                      - Default = "InvalidInput"
+                      - Type    = "Choice"
+                    }
+                  - WaitBeforeLookup = {
+                      - Next    = "FindStartedTask"
+                      - Seconds = 15
+                      - Type    = "Wait"
+                    }
+                  - WaitForTask      = {
+                      - Next    = "DescribeTask"
+                      - Seconds = 30
+                      - Type    = "Wait"
+                    }
+                }
+              - TimeoutSeconds = 7800
+            }
+        ) -> (known after apply)
+        id                        = "arn:aws:states:us-east-1:<account-redacted>:stateMachine:scholarchain-course-batch-task"
+        name                      = "scholarchain-course-batch-task"
+        tags                      = {}
+        # (12 unchanged attributes hidden)
+
+        # (3 unchanged blocks hidden)
+    }
+
+  # module.embedding_worker.aws_ecs_service.worker will be updated in-place
+  ~ resource "aws_ecs_service" "worker" {
+        id                                 = "arn:aws:ecs:us-east-1:<account-redacted>:service/scholarchain-course/embedding-worker"
+        name                               = "embedding-worker"
+        tags                               = {}
+      ~ task_definition                    = "arn:aws:ecs:us-east-1:<account-redacted>:task-definition/scholarchain-course-embedding-worker:11" -> (known after apply)
+        # (18 unchanged attributes hidden)
+
+        # (5 unchanged blocks hidden)
+    }
+
+  # module.embedding_worker.aws_ecs_task_definition.worker must be replaced
+-/+ resource "aws_ecs_task_definition" "worker" {
+      ~ arn                      = "arn:aws:ecs:us-east-1:<account-redacted>:task-definition/scholarchain-course-embedding-worker:11" -> (known after apply)
+      ~ arn_without_revision     = "arn:aws:ecs:us-east-1:<account-redacted>:task-definition/scholarchain-course-embedding-worker" -> (known after apply)
+      ~ container_definitions    = jsonencode(
+          ~ [
+              ~ {
+                  ~ image                  = "<account-redacted>.dkr.ecr.us-east-1.amazonaws.com/scholarchain-course/batch:7adf53804ac290e1ab040b6adc49f0a366ecc904" -> "<account-redacted>.dkr.ecr.us-east-1.amazonaws.com/scholarchain-course/batch:a64c4ac387c4ed623ad1632fff97bb78b2373583"
+                    name                   = "embedding-worker"
+                  - portMappings           = []
+                  - systemControls         = []
+                  - volumesFrom            = []
+                    # (8 unchanged attributes hidden)
+                },
+            ] # forces replacement
+        )
+      ~ enable_fault_injection   = false -> (known after apply)
+      ~ id                       = "scholarchain-course-embedding-worker" -> (known after apply)
+      ~ revision                 = 11 -> (known after apply)
+      - tags                     = {} -> null
+        # (13 unchanged attributes hidden)
+
+      - volume {
+          - configure_at_launch = false -> null
+          - name                = "tmp" -> null
+            # (1 unchanged attribute hidden)
+        }
+      + volume {
+          + configure_at_launch = (known after apply)
+          + name                = "tmp"
+            # (1 unchanged attribute hidden)
+        }
+
+        # (1 unchanged block hidden)
+    }
+
+  # module.runtime.aws_ecs_service.services will be updated in-place
+  ~ resource "aws_ecs_service" "services" {
+        id                                 = "arn:aws:ecs:us-east-1:<account-redacted>:service/scholarchain-course/services"
+        name                               = "services"
+        tags                               = {}
+      ~ task_definition                    = "arn:aws:ecs:us-east-1:<account-redacted>:task-definition/scholarchain-course-services:11" -> (known after apply)
+        # (18 unchanged attributes hidden)
+
+        # (6 unchanged blocks hidden)
+    }
+
+  # module.runtime.aws_ecs_task_definition.batch["embedding"] must be replaced
+-/+ resource "aws_ecs_task_definition" "batch" {
+      ~ arn                      = "arn:aws:ecs:us-east-1:<account-redacted>:task-definition/scholarchain-course-embedding:11" -> (known after apply)
+      ~ arn_without_revision     = "arn:aws:ecs:us-east-1:<account-redacted>:task-definition/scholarchain-course-embedding" -> (known after apply)
+      ~ container_definitions    = jsonencode(
+          ~ [
+              ~ {
+                  ~ image                  = "<account-redacted>.dkr.ecr.us-east-1.amazonaws.com/scholarchain-course/batch:7adf53804ac290e1ab040b6adc49f0a366ecc904" -> "<account-redacted>.dkr.ecr.us-east-1.amazonaws.com/scholarchain-course/batch:a64c4ac387c4ed623ad1632fff97bb78b2373583"
+                    name                   = "embedding"
+                  - portMappings           = []
+                  - systemControls         = []
+                  - volumesFrom            = []
+                    # (6 unchanged attributes hidden)
+                },
+            ] # forces replacement
+        )
+      ~ enable_fault_injection   = false -> (known after apply)
+      ~ id                       = "scholarchain-course-embedding" -> (known after apply)
+      ~ revision                 = 11 -> (known after apply)
+      - tags                     = {} -> null
+        # (13 unchanged attributes hidden)
+
+      - volume {
+          - configure_at_launch = false -> null
+          - name                = "tmp" -> null
+            # (1 unchanged attribute hidden)
+        }
+      + volume {
+          + configure_at_launch = (known after apply)
+          + name                = "tmp"
+            # (1 unchanged attribute hidden)
+        }
+
+        # (1 unchanged block hidden)
+    }
+
+  # module.runtime.aws_ecs_task_definition.batch["entity-resolution"] must be replaced
+-/+ resource "aws_ecs_task_definition" "batch" {
+      ~ arn                      = "arn:aws:ecs:us-east-1:<account-redacted>:task-definition/scholarchain-course-entity-resolution:11" -> (known after apply)
+      ~ arn_without_revision     = "arn:aws:ecs:us-east-1:<account-redacted>:task-definition/scholarchain-course-entity-resolution" -> (known after apply)
+      ~ container_definitions    = jsonencode(
+          ~ [
+              ~ {
+                  ~ image                  = "<account-redacted>.dkr.ecr.us-east-1.amazonaws.com/scholarchain-course/batch:7adf53804ac290e1ab040b6adc49f0a366ecc904" -> "<account-redacted>.dkr.ecr.us-east-1.amazonaws.com/scholarchain-course/batch:a64c4ac387c4ed623ad1632fff97bb78b2373583"
+                    name                   = "entity-resolution"
+                  - portMappings           = []
+                  - systemControls         = []
+                  - volumesFrom            = []
+                    # (6 unchanged attributes hidden)
+                },
+            ] # forces replacement
+        )
+      ~ enable_fault_injection   = false -> (known after apply)
+      ~ id                       = "scholarchain-course-entity-resolution" -> (known after apply)
+      ~ revision                 = 11 -> (known after apply)
+      - tags                     = {} -> null
+        # (13 unchanged attributes hidden)
+
+      - volume {
+          - configure_at_launch = false -> null
+          - name                = "tmp" -> null
+            # (1 unchanged attribute hidden)
+        }
+      + volume {
+          + configure_at_launch = (known after apply)
+          + name                = "tmp"
+            # (1 unchanged attribute hidden)
+        }
+
+        # (1 unchanged block hidden)
+    }
+
+  # module.runtime.aws_ecs_task_definition.batch["loader"] must be replaced
+-/+ resource "aws_ecs_task_definition" "batch" {
+      ~ arn                      = "arn:aws:ecs:us-east-1:<account-redacted>:task-definition/scholarchain-course-loader:11" -> (known after apply)
+      ~ arn_without_revision     = "arn:aws:ecs:us-east-1:<account-redacted>:task-definition/scholarchain-course-loader" -> (known after apply)
+      ~ container_definitions    = jsonencode(
+          ~ [
+              ~ {
+                  ~ image                  = "<account-redacted>.dkr.ecr.us-east-1.amazonaws.com/scholarchain-course/batch:7adf53804ac290e1ab040b6adc49f0a366ecc904" -> "<account-redacted>.dkr.ecr.us-east-1.amazonaws.com/scholarchain-course/batch:a64c4ac387c4ed623ad1632fff97bb78b2373583"
+                    name                   = "loader"
+                  - portMappings           = []
+                  - systemControls         = []
+                  - volumesFrom            = []
+                    # (6 unchanged attributes hidden)
+                },
+            ] # forces replacement
+        )
+      ~ enable_fault_injection   = false -> (known after apply)
+      ~ id                       = "scholarchain-course-loader" -> (known after apply)
+      ~ revision                 = 11 -> (known after apply)
+      - tags                     = {} -> null
+        # (13 unchanged attributes hidden)
+
+      - volume {
+          - configure_at_launch = false -> null
+          - name                = "tmp" -> null
+            # (1 unchanged attribute hidden)
+        }
+      + volume {
+          + configure_at_launch = (known after apply)
+          + name                = "tmp"
+            # (1 unchanged attribute hidden)
+        }
+
+        # (1 unchanged block hidden)
+    }
+
+  # module.runtime.aws_ecs_task_definition.services must be replaced
+-/+ resource "aws_ecs_task_definition" "services" {
+      ~ arn                      = "arn:aws:ecs:us-east-1:<account-redacted>:task-definition/scholarchain-course-services:11" -> (known after apply)
+      ~ arn_without_revision     = "arn:aws:ecs:us-east-1:<account-redacted>:task-definition/scholarchain-course-services" -> (known after apply)
+      ~ container_definitions    = jsonencode(
+          ~ [
+              ~ {
+                  ~ image                  = "<account-redacted>.dkr.ecr.us-east-1.amazonaws.com/scholarchain-course/services:7adf53804ac290e1ab040b6adc49f0a366ecc904" -> "<account-redacted>.dkr.ecr.us-east-1.amazonaws.com/scholarchain-course/services:a64c4ac387c4ed623ad1632fff97bb78b2373583"
+                    name                   = "services"
+                  ~ portMappings           = [
+                      ~ {
+                          - hostPort      = 8080
+                            name          = "http"
+                            # (2 unchanged attributes hidden)
+                        },
+                      ~ {
+                          - hostPort      = 8081
+                            name          = "probe"
+                            # (2 unchanged attributes hidden)
+                        },
+                    ]
+                  - systemControls         = []
+                  - volumesFrom            = []
+                    # (7 unchanged attributes hidden)
+                },
+            ] # forces replacement
+        )
+      ~ enable_fault_injection   = false -> (known after apply)
+      ~ id                       = "scholarchain-course-services" -> (known after apply)
+      ~ revision                 = 11 -> (known after apply)
+      - tags                     = {} -> null
+        # (13 unchanged attributes hidden)
+
+      - volume {
+          - configure_at_launch = false -> null
+          - name                = "tmp" -> null
+            # (1 unchanged attribute hidden)
+        }
+      + volume {
+          + configure_at_launch = (known after apply)
+          + name                = "tmp"
+            # (1 unchanged attribute hidden)
+        }
+
+        # (1 unchanged block hidden)
+    }
+
+  # module.workflow.aws_sfn_state_machine.pipeline will be updated in-place
+  ~ resource "aws_sfn_state_machine" "pipeline" {
+      ~ definition                = jsonencode(
+          ~ {
+              ~ States         = {
+                  ~ CreateClusterManaged  = {
+                      ~ Arguments      = {
+                          ~ Instances             = {
+                              ~ InstanceFleets                = [
+                                    # (1 unchanged element hidden)
+                                    {
+                                        InstanceFleetType      = "CORE"
+                                        InstanceTypeConfigs    = [
+                                            {
+                                                InstanceType     = "m6g.xlarge"
+                                                WeightedCapacity = 1
+                                            },
+                                        ]
+                                        Name                   = "Core"
+                                        TargetOnDemandCapacity = 1
+                                    },
+                                  - {
+                                      - InstanceFleetType    = "TASK"
+                                      - InstanceTypeConfigs  = [
+                                          - {
+                                              - InstanceType     = "m6g.xlarge"
+                                              - WeightedCapacity = 1
+                                            },
+                                        ]
+                                      - LaunchSpecifications = {
+                                          - SpotSpecification = {
+                                              - TimeoutAction          = "TERMINATE_CLUSTER"
+                                              - TimeoutDurationMinutes = 10
+                                            }
+                                        }
+                                      - Name                 = "SpotTask"
+                                      - ResizeSpecifications = {
+                                          - SpotResizeSpecification = {
+                                              - TimeoutDurationMinutes = 10
+                                            }
+                                        }
+                                      - TargetSpotCapacity   = 0
+                                    },
+                                ]
+                                # (6 unchanged attributes hidden)
+                            }
+                          ~ ManagedScalingPolicy  = {
+                              ~ ComputeLimits = {
+                                  ~ MaximumCoreCapacityUnits     = 1 -> 2
+                                  ~ MaximumOnDemandCapacityUnits = 1 -> 2
+                                    # (3 unchanged attributes hidden)
+                                }
+                            }
+                            # (12 unchanged attributes hidden)
+                        }
+                        # (6 unchanged attributes hidden)
+                    }
+                    # (19 unchanged attributes hidden)
+                }
+                # (4 unchanged attributes hidden)
+            }
+        )
+        id                        = "arn:aws:states:us-east-1:<account-redacted>:stateMachine:scholarchain-course-bounded-pipeline"
+        name                      = "scholarchain-course-bounded-pipeline"
+        tags                      = {}
+        # (12 unchanged attributes hidden)
+
+        # (3 unchanged blocks hidden)
+    }
+
+Plan: 5 to add, 4 to change, 5 to destroy.
+
+Changes to Outputs:
+  ~ batch_task_definition_arns       = {
+      ~ embedding         = "arn:aws:ecs:us-east-1:<account-redacted>:task-definition/scholarchain-course-embedding:11" -> (known after apply)
+      ~ entity-resolution = "arn:aws:ecs:us-east-1:<account-redacted>:task-definition/scholarchain-course-entity-resolution:11" -> (known after apply)
+      ~ loader            = "arn:aws:ecs:us-east-1:<account-redacted>:task-definition/scholarchain-course-loader:11" -> (known after apply)
+    }
+  ~ image_tag                        = "7adf53804ac290e1ab040b6adc49f0a366ecc904" -> "a64c4ac387c4ed623ad1632fff97bb78b2373583"
+  ~ services_task_definition_arn     = "arn:aws:ecs:us-east-1:<account-redacted>:task-definition/scholarchain-course-services:11" -> (known after apply)
+
+─────────────────────────────────────────────────────────────────────────────
+
+Saved the plan to:
+/Users/ktran/Downloads/cs441/ScholarChain/target/plans/course/course-a64c4ac387c4-infra-20261122T062510Z.tfplan
+
+To perform exactly these actions, run the following command to apply:
+    terraform apply "/Users/ktran/Downloads/cs441/ScholarChain/target/plans/course/course-a64c4ac387c4-infra-20261122T062510Z.tfplan"
