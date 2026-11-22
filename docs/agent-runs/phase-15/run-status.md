@@ -396,3 +396,10 @@ Orchestrator log. Phase prompt: `prompt.md`. Human decisions are quoted with dat
     - commit this evidence;
     - restore the stashed WO-45 to WO-47 tests and commit them (B's loader will not COMPLETE in attempt 8, so the chain rule no longer constrains them);
     - follow-ups for the write-up: why the Neptune loads fail (storage-engineer: keep the error text; infra-engineer: a way to read loader status inside the VPC), the ledger reading B's nested copies, and stage_run's "changed" message for a failed read.
+- Human, 2026-11-22: "Commit it" (`119f8da`), then `git stash pop` and "Popped, commit tests". The orchestrator checked that the four restored files match the WO-47 reviewed sha256 values:
+  - `test_retry_b4_r1.py` `4ec35a1b…`;
+  - `test_retry_b4_r2.py` `129dd627…`;
+  - `test_retry_b4_r3.py` `6969d50b…`;
+  - `mutants.py` `80c3a08f…`.
+
+  It reran `experiments/tests/run_tests.sh --mutants` at HEAD `119f8da`: 344 tests OK, mutants 210, killed 210, problems 0, exit 0 (`verification/test-logs/experiment-tests-b-tests-commit.log`). The tests were committed by path after B's loader stage ended under the stop rule. B attempt 8 runs no further stage, so the chain rule no longer applies to them. The wo45, wo46 and wo47 logs now name files that are in the repository.
