@@ -1,0 +1,8 @@
+{
+  "filesVerified": 29,
+  "outputDir": "target/experiments/p15-b1-hadoop-50k/raw-run-04",
+  "previousHeadSha": "6c0aa6c384fb437dd79ffa0fbdd2b8f40c3e572d",
+  "runRecord": "target/experiments/p15-b1-hadoop-50k/20261122T084139Z/run-record.json",
+  "runRecordSha256": "f37b65a9200f6cadb177834d56415f31b70142674b96914165863a48a65132a5",
+  "stageResultSha256": "62e02aa3ddfaf2a4faad6cd69a59130be23f12843a6cacee62c856f5a9eb99b9"
+}

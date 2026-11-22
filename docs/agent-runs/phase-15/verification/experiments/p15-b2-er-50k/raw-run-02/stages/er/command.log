@@ -1,0 +1,48 @@
+$ scripts/run-batch-task.sh --env course --family entity-resolution --args-json ["--snapshot", "snapshot-2026-11-25", "--run-id", "run-fb73e366d857909a7316b4b8b876963d", "--max-pairs", "100"] --max-minutes 45 --report-dir /Users/ktran/Downloads/cs441/ScholarChain/target/experiments/p15-b2-er-50k/raw-run-02/stages/er/report --approval-record docs/agent-runs/phase-15/human-gate-batch-p15-b-er.md --execute
+--- stdout
+::step:: check inputs
+::ok:: family entity-resolution; task definition scholarchain-course-entity-resolution:13; bound 45 min (server-side, at most 120 min)
+batch-task execution:
+  state machine    : scholarchain-course-batch-task
+  task definition  : scholarchain-course-entity-resolution:13 (image, roles, CPU, memory and network from Terraform; not overridden)
+  command          : ["entity-resolution","--snapshot","snapshot-2026-11-25","--run-id","run-fb73e366d857909a7316b4b8b876963d","--max-pairs","100","--max-seconds","2580"] (BatchMain family entity-resolution, then its arguments)
+  input            : {"family":"entity-resolution","taskDefinition":"arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-entity-resolution:13","command":["entity-resolution","--snapshot","snapshot-2026-11-25","--run-id","run-fb73e366d857909a7316b4b8b876963d","--max-pairs","100","--max-seconds","2580"],"maxSeconds":2700}
+  BatchMain bound  : --max-seconds 2580 s (appended: maxSeconds 2700 - 120 s stop margin)
+  record lines     : task-definition: scholarchain-course-entity-resolution:13
+                     command-sha256: 6f8c0eedc6b20c2f8d93b0cde1b27bcc87bb8ece9c390ffb9a046a2108e9e743
+  ER run-time floor: BatchMain --max-seconds at least 495 s (one call's derived timeout of 435 s plus a 60 s reserve at requestTimeoutMs 120000, maxRetries 2; --max-minutes at least 11; P13B-B6-REPAIR-02)
+  ER call budget   : at most 100 counted Anthropic adjudication calls (min(100 llm.maxCalls, --max-pairs 100)), up to 3 HTTP requests each (1 + maxRetries), each request with up to 2048 output tokens: at most 614400 output tokens (100 x 3 x 2048), input tokens on top
+  ER task size     : 4 vCPU / 30 GB (4096 CPU units, 30720 MiB), ARM64 Fargate, set by Terraform (modules/runtime batch_sizes; P15-WO-09, P15-WO-39), not overridden
+  ER input limit   : min(2147483639, the JVM's max heap / 8) (services-er-input-limit/1); heap at most 23040 MiB (-XX:MaxRAMPercentage=75.0 of 30720 MiB, docker/batch/Dockerfile), max heap / 8 at most 3019898880 bytes, so at most 2147483639 bytes of export read (the MaxInputBytesCeiling applies; an estimate, not measured on the task)
+  ER task cost     : $0.23632/hour (4 x $0.03238/vCPU-hour + 30 x $0.00356/GB-hour, Fargate ARM, verified 2026-11-20) + public IPv4 $0.00500/hour = $0.24132/hour; at most $0.18099 for --max-minutes 45 (a calculation, not a measurement), model tokens on top
+::note:: entity-resolution (P13B-B6-ER-01): firewalled adjudication, HELD_OUT gold pairs are skipped and never sent to a model; --run-id is the Hadoop run whose curated/hadoop/<snapshot>/<run-id>/phase4-jsonl/ export is read, and if that export is absent BatchMain exits 6 (REFUSED) with nothing written and no model call; output is create-only under curated/entity-resolution/<snapshot>/<erRunId>/, manifest.json last
+::step:: check approval record
+::ok:: approval record /Users/ktran/Downloads/cs441/ScholarChain/docs/agent-runs/phase-15/human-gate-batch-p15-b-er.md; execution name entity-resolution-a1-c15735ea5154b74eecc983b9211a8578a02cd48f
+::step:: aws stepfunctions start-execution (entity-resolution)
+::ok:: execution entity-resolution-a1-c15735ea5154b74eecc983b9211a8578a02cd48f started
+::step:: wait for the execution (server-side bound 45 min; polling every 30 s, at most 110 polls)
+  12:58:03Z status=RUNNING poll=1/110
+  12:58:33Z status=RUNNING poll=2/110
+  12:59:04Z status=RUNNING poll=3/110
+  12:59:35Z status=RUNNING poll=4/110
+  13:00:06Z status=RUNNING poll=5/110
+  13:00:36Z status=RUNNING poll=6/110
+  13:01:07Z status=RUNNING poll=7/110
+  13:01:38Z status=RUNNING poll=8/110
+  13:02:09Z status=RUNNING poll=9/110
+  13:02:40Z status=RUNNING poll=10/110
+  13:03:10Z status=RUNNING poll=11/110
+  13:03:41Z status=RUNNING poll=12/110
+  13:04:12Z status=RUNNING poll=13/110
+  13:04:43Z status=RUNNING poll=14/110
+  13:05:13Z status=RUNNING poll=15/110
+  13:05:44Z status=RUNNING poll=16/110
+  13:06:15Z status=RUNNING poll=17/110
+  13:06:46Z status=RUNNING poll=18/110
+  13:07:16Z status=RUNNING poll=19/110
+  13:07:47Z status=RUNNING poll=20/110
+  13:08:18Z status=RUNNING poll=21/110
+  13:08:49Z status=SUCCEEDED poll=22/110
+::ok:: task finished with exit code 0; report /Users/ktran/Downloads/cs441/ScholarChain/target/experiments/p15-b2-er-50k/raw-run-02/stages/er/report/batch-task.json
+
+--- stderr

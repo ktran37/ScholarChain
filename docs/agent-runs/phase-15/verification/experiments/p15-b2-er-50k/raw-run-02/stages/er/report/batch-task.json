@@ -1,0 +1,30 @@
+{
+  "environment": "course",
+  "family": "entity-resolution",
+  "taskDefinition": "arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-entity-resolution:13",
+  "command": [
+    "entity-resolution",
+    "--snapshot",
+    "snapshot-2026-11-25",
+    "--run-id",
+    "run-fb73e366d857909a7316b4b8b876963d",
+    "--max-pairs",
+    "100",
+    "--max-seconds",
+    "2580"
+  ],
+  "commandSha256": "6f8c0eedc6b20c2f8d93b0cde1b27bcc87bb8ece9c390ffb9a046a2108e9e743",
+  "executionArn": "arn:aws:states:us-east-1:<ACCOUNT-ID>:execution:scholarchain-course-batch-task:entity-resolution-a1-c15735ea5154b74eecc983b9211a8578a02cd48f",
+  "status": "SUCCEEDED",
+  "maxSeconds": 2700,
+  "output": {
+    "taskArn": "arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task/scholarchain-course/dc0a9af78a5c4217b9d563bdcafe9ed7",
+    "exitCode": 0,
+    "stoppedReason": "Essential container in task exited",
+    "family": "entity-resolution"
+  },
+  "error": null,
+  "cause": null,
+  "approvalRecord": "docs/agent-runs/phase-15/human-gate-batch-p15-b-er.md",
+  "finishedAt": "2026-11-22T13:08:50Z"
+}
