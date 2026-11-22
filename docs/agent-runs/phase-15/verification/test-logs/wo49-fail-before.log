@@ -1,0 +1,37 @@
+# P15-WO-49 fail-before | command: sbt -batch services/testOnly org.scholarchain.services.BatchMainSpec | HEAD: 50a41fd | BatchMain.scala unchanged: yes | started UTC: 2026-11-22T21:30:49Z
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/test-classes ...
+[info] done compiling
+{"event":"neptune_load_failed","schema":"neptune-load-failure-v1","ruleVersion":"storage-loader/13","runId":"run-9e35908d2405e70f02d7e11b7fb56137","kind":"nodes","loadId":"load-0001","setHash":"sha256:f3c3c4cfb6f182ecb918044c218aa45016c4a45e877788e0bc90c516c6c71b38","status":"LOAD_FAILED","inputPath":"s3://scholarchain-local-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/nodes/f3c3c4cfb6f182ec/","ledgerStep":"neptune-failure#nodes#load-0001","recorded":true,"nextAction":"RESUBMIT_RESUME","observedBy":"poll","errorLogs":0,"failedFeeds":0,"truncated":false,"summary":"LOAD_FAILED","detail":null,"errors":["LOAD_FAILED"]}
+{"event":"neptune_load_failed","schema":"neptune-load-failure-v1","ruleVersion":"storage-loader/13","runId":"run-9e35908d2405e70f02d7e11b7fb56137","kind":"nodes","loadId":"load-0001","setHash":"sha256:f3c3c4cfb6f182ecb918044c218aa45016c4a45e877788e0bc90c516c6c71b38","status":"LOAD_FAILED","inputPath":"s3://scholarchain-local-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/nodes/f3c3c4cfb6f182ec/","ledgerStep":"neptune-failure#nodes#load-0001","recorded":true,"nextAction":"RESUBMIT_RESUME","observedBy":"poll","errorLogs":0,"failedFeeds":0,"truncated":false,"summary":"LOAD_FAILED","detail":null,"errors":["LOAD_FAILED"]}
+Test run [36morg.scholarchain.services.BatchMainSpec[0m started
+[91m==> X [0m[91morg.scholarchain.services.BatchMainSpec[0m.[91mP15-WO-49: a neptune_load_failed line goes through the run's log, before the one batch_run line[0m [90m0.61s[0m munit.ComparisonFailException: modules/services/src/test/scala/org/scholarchain/services/BatchMainSpec.scala:1179
+1178:    val runs = events.indices.filter(events(_).contains("batch_run"))
+[7m1179:    assertEquals(failed.size, 1, lines.mkString("\n"))[0m
+1180:    assertEquals(runs, Vector(lines.size - 1), "one batch_run, the last line")
+{"event":"batch_run","schemaVersion":"batch-run-summary-v1","codeVersion":"services-batch-main/3","family":"loader","outcome":"INCOMPLETE","exitCode":5,"startedAt":"2026-11-22T21:31:04.837185Z","finishedAt":"2026-11-22T21:31:05.381659Z","durationMs":544,"provenance":{"family":"loader","snapshot":"snapshot-2026-11-05","sourceDataset":"derived","sourceVersion":"snapshot-2026-11-05","inputPath":"s3://scholarchain-local-graph/graph/spark/snapshot-2026-11-05/run-9e35908d2405e70f02d7e11b7fb56137/_load-manifest.json","loadManifestSha256":"sha256:ddf45938c772cf68139bb7c5ba7d6d9ff3ff661ede00d1733f97493c42a1a678","runManifestSha256":"sha256:f0fb67b65732883347237421895c09ce38d1dbd17c9b5b07f270afd4294a1d96","ruleVersion":"storage-loader/13","outputPath":"neptune, dynamodb and s3vectors for run run-9e35908d2405e70f02d7e11b7fb56137","runId":"run-9e35908d2405e70f02d7e11b7fb56137","status":"PARTIAL"},"counters":{"entries":79,"neptuneLoads":3,"rejectionObjects":0,"attempt":28,"vectorsWithheldByCap":0,"entriesLOADED":20,"entriesNOT_SELECTED":57,"entriesWITHHELD":2,"portItemsWritten":2017,"portMessagesDeleted":0,"portMessagesReceived":0,"portMessagesSent":0,"portNeptuneLoadsSubmitted":3,"portNeptuneSubmitsUnknown":0,"portObjectsCreated":734,"portVectorsPut":368},"detail":null}
+[1m=> Obtained[0m
+0
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-1[0m
+[92m+0[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.BatchMainSpec.$init$$$anonfun$30[0m[1m([0m[1mBatchMainSpec.scala[0m:[1m1179[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.services.BatchMainSpec[0m.[91mP15-WO-49: a neptune_load_failed line after the gate is closed is dropped and counted; batch_run stays last[0m [90m20.338s[0m munit.FailException: modules/services/src/test/scala/org/scholarchain/services/BatchMainSpec.scala:1253 the late event reached the gate
+1252:      kv.release.set(true)
+[7m1253:      assert(waitFor(20000)(gate.get.droppedLines >= 1L), "the late event reached the gate")[0m
+1254:      assert(kv.written.get, "the failure step was written")
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.services.BatchMainSpec.$init$$$anonfun$31[0m[1m([0m[1mBatchMainSpec.scala[0m:[1m1253[0m[1m)[0m
+[32morg.scholarchain.services.BatchMainSpec[0m: finished [90m30.794s[0m
+Test run [36morg.scholarchain.services.BatchMainSpec[0m finished: [91m2 failed[0m, 0 ignored, 30 total [90m30.799s[0m
+[error] Failed: Total 30, Failed 2, Errors 0, Passed 28
+[error] Failed tests:
+[error] 	org.scholarchain.services.BatchMainSpec
+[error] (services / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 34 s, completed Nov 22, 2026, 3:31:25 PM
+# finished UTC: 2026-11-22T21:31:25Z EXIT=0

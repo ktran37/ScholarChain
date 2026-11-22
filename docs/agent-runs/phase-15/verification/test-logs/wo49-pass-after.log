@@ -1,0 +1,16 @@
+# P15-WO-49 pass-after | command: sbt -batch services/testOnly org.scholarchain.services.BatchMainSpec | HEAD: 50a41fd | started UTC: 2026-11-22T21:31:55Z
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/services/target/scala-3.3.9/classes ...
+[info] done compiling
+P15-WO-49 PROVENANCE test=event-before-summary source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 input=../storage/src/test/resources/fixtures/p7-wo-02b/run-9e35908d2405e70f02d7e11b7fb56137 rule=storage-loader/13 code=services-batch-main/3 output=in-memory fakes only counters=lines=2 events=1 submits=3 dropped=0 exit=5
+P15-WO-49 PROVENANCE test=late-event-dropped source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 input=../storage/src/test/resources/fixtures/p7-wo-02b/run-9e35908d2405e70f02d7e11b7fb56137 rule=storage-loader/13 code=services-batch-main/3 output=in-memory fakes only counters=lines=1 dropped=1 exit=8
+Test run [36morg.scholarchain.services.BatchMainSpec[0m started
+[32morg.scholarchain.services.BatchMainSpec[0m: finished [90m10.83s[0m
+Test run [36morg.scholarchain.services.BatchMainSpec[0m finished: 0 failed, 0 ignored, 30 total [90m10.834s[0m
+[info] Passed: Total 30, Failed 0, Errors 0, Passed 30
+[success] Total time: 14 s, completed Nov 22, 2026, 3:32:11 PM
+# finished UTC: 2026-11-22T21:32:11Z EXIT=0

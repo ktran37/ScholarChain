@@ -297,9 +297,9 @@ object BatchProgress {
 }
 
 /** A log sink that can be closed (review P13B-R7-04): the family's lines (`model_call`,
-  * `vector_call`) pass while it is open; once `close` returns, nothing more passes, so the
-  * dispatcher's summary written after it is the last line. A line being written when `close` is
-  * called finishes first.
+  * `vector_call`, the loader's `neptune_load_failed`) pass while it is open; once `close` returns,
+  * nothing more passes, so the dispatcher's summary written after it is the last line. A line being
+  * written when `close` is called finishes first.
   */
 final class GatedLog(underlying: LogSink) extends LogSink {
   private var open = true
@@ -334,7 +334,8 @@ final class GatedLog(underlying: LogSink) extends LogSink {
   *   - The last line on standard error is ONE `batch_run` JSON summary (`batch-run-summary-v1`):
   *     family, exit class and code, start and end time, provenance (source dataset and version,
   *     input path, code and rule version, output path) and counters. Model calls are `model_call`
-  *     lines and vector calls `vector_call` lines on the same log.
+  *     lines and vector calls `vector_call` lines on the same log, as are the loader's
+  *     `neptune_load_failed` lines (P15-WO-49, `LoaderFamily.loadEvents`).
   *   - Review P13B-R7-04: once the arguments parse, every outcome (TIMEOUT 7 and INTERNAL 8
   *     included) carries the family's static provenance (`BatchFamily.staticProvenance`), and every
   *     run that started carries a counter snapshot (`BatchProgress`: the port counters and the
@@ -802,6 +803,14 @@ object LoaderFamily extends BatchFamily {
     )
   }
 
+  /** The loader's structured log lines (storage `LoadEvents`, P15-WO-48: `neptune_load_failed`) on
+    * the run's log (P15-WO-49, review P15-WO-48 finding 2). The dispatcher passes its `GatedLog`,
+    * so a line the loader writes after the gate is closed (a thread that outlived `StopWaitMs`) is
+    * dropped and counted, and the `batch_run` summary stays the last line; before, the line went to
+    * standard error directly (`LoadEvents.stderr`, the storage default).
+    */
+  def loadEvents(log: LogSink): LoadEvents = (json: String) => log.line(json)
+
   def run(
       config: ScholarChainConfig,
       args: Map[String, String],
@@ -822,7 +831,8 @@ object LoaderFamily extends BatchFamily {
         val report = new RunLoader(
           LoadPorts(ports.objects, ports.keyValues, ports.bulkLoader, ports.vectors),
           settings,
-          Sleeper.real
+          Sleeper.real,
+          loadEvents(log)
         ).load(
           RunLocation(root, runId, snapshot),
           loadInputs(ports)

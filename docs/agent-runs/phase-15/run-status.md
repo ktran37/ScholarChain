@@ -419,3 +419,13 @@ Orchestrator log. Phase prompt: `prompt.md`. Human decisions are quoted with dat
     - Realistic total so far: about $8 to $11.
     - Worst case using every bound: about $21.70, which is over the $17.50 reserve line and under the $25 cap.
     - Each further hour up adds about $0.14 to $0.20.
+- Human, 2026-11-22: "Commit and route C2" (`50a41fd`). P15-WO-49 (service-engineer) DONE (`agent-reports/P15-WO-49-service-engineer.md`).
+  - `LoaderFamily.run` now passes the run's GatedLog to RunLoader as its `LoadEvents`, so `neptune_load_failed` lines cannot print after the final `batch_run`. Two BatchMainSpec tests were added.
+  - Evidence:
+    - Fail-before 2 of 30 failed (`verification/test-logs/wo49-fail-before.log`); pass-after 30/30 (`wo49-pass-after.log`). The orchestrator copied both from the engineer's scratchpad; neither contains the account number or an e-mail.
+    - `sbt check` exit 0, 21:33Z to 21:59Z (`sbt-check-wo49.log`); every module Failed 0; services 257 tests.
+  - Review: **APPROVE WITH CONDITIONS** (`reviews/P15-WO-49-code-reviewer.md`). Both conditions are evidence labels, closed by orchestrator annotation:
+    - C1: the two short logs predate the final file text. By the engineer's report, the later edits were `scalafmtOnly` reformatting (line wrapping only); the tested text is the one in `sbt-check-wo49.log`.
+    - C2: the fail-before log's footer `EXIT=0` is not sbt's exit code; the result is its "Failed 2" line.
+  - This closes WO-48 review condition C2.
+  - Next (B4 fix plan): step 2, re-read the bill; step 3, deploy a storage-loader/13 image plus one diagnostic run (human decisions and records).

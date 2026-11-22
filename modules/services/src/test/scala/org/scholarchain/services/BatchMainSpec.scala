@@ -1000,4 +1000,278 @@ class BatchMainSpec extends FunSuite {
       "no second interrupt during the release"
     )
   }
+
+  // ---- P15-WO-49 (review P15-WO-48 finding 2, condition C2) ------------------------------------
+  //
+  // The loader's `neptune_load_failed` lines (storage `LoadEvents`, P15-WO-48) go through the run's
+  // gated log, as `model_call` and `vector_call` lines do, so the one `batch_run` summary stays the
+  // last line. Before P15-WO-49 `LoaderFamily.run` built the `RunLoader` without the log and the
+  // line went to standard error directly, outside the gate: test 1 saw no event on the log and test
+  // 2 counted no dropped line. Fakes only (in-memory stores and a fake bulk loader over the Phase 7
+  // sample run, storage's fixture read in place); no AWS call.
+
+  /** The Phase 7 sample run (P7-WO-02b), storage's loader fixture, read in place (read only; tests
+    * run with the module directory as working directory, `TestKit.moduleFile`).
+    */
+  private val SampleRun = "run-9e35908d2405e70f02d7e11b7fb56137"
+  private val SampleSnapshot = "snapshot-2026-11-05"
+  private val SampleDir = s"../storage/src/test/resources/fixtures/p7-wo-02b/$SampleRun"
+
+  private lazy val sampleFiles: Map[String, Array[Byte]] = {
+    import scala.jdk.CollectionConverters.*
+    val root = TestKit.moduleFile(SampleDir)
+    val walk = java.nio.file.Files.walk(root)
+    try
+      walk
+        .iterator()
+        .asScala
+        .filter(java.nio.file.Files.isRegularFile(_))
+        .map(p =>
+          root.relativize(p).toString.replace('\\', '/') -> java.nio.file.Files.readAllBytes(p)
+        )
+        .toMap
+    finally walk.close()
+  }
+
+  /** An object store holding the sample run under the configured run folder, with Spark's hidden
+    * `.crc` marker next to every part file and `_SUCCESS` (the fixture copy leaves them out).
+    */
+  private def sampleObjects(): MemoryObjectStore = {
+    val store = new MemoryObjectStore
+    val root = org.scholarchain.storage.api.schema.S3Layout
+      .sparkRun(config.storage, SampleSnapshot, SampleRun)
+      .fold(e => fail(e.message), identity)
+    def put(key: String, b: Array[Byte]): Unit = {
+      val k = ObjectKey.of(root.bucket, key).fold(e => fail(e.message), identity)
+      store
+        .putIfAbsent(
+          k,
+          b,
+          ObjectMeta(org.scholarchain.storage.load.RunFiles.sha256(b), b.length.toLong)
+        )
+        .fold(e => fail(e.message), _ => ())
+    }
+    assert(sampleFiles.contains("_load-manifest.json"), s"the sample run is at $SampleDir")
+    sampleFiles.foreach { (rel, b) =>
+      put(root.key + rel, b)
+      val slash = rel.lastIndexOf('/')
+      if (slash > 0)
+        put(
+          root.key + rel.substring(0, slash + 1) + "." + rel.substring(slash + 1) + ".crc",
+          Array[Byte](1, 2, 3, 4, 5, 6, 7, 8)
+        )
+    }
+    store
+  }
+
+  /** A bulk loader whose first load (`load-0001`, the nodes set) is FAILED and every later one
+    * COMPLETED, so the loader records one failure and resubmits it once with RESUME.
+    */
+  private final class FirstLoadFails extends GraphBulkLoader {
+    private var requests = Vector.empty[GraphLoadRequest]
+    private def id(i: Int) = f"load-${i + 1}%04d"
+    def submitted: Vector[GraphLoadRequest] = synchronized(requests)
+    def submit(r: GraphLoadRequest) = synchronized {
+      requests :+= r; Right(id(requests.size - 1))
+    }
+    def status(loadId: String) = synchronized {
+      requests.indices.find(id(_) == loadId) match {
+        case None    => Left(StorageError.NotFound(loadId))
+        case Some(0) =>
+          Right(
+            GraphLoadStatus(
+              loadId,
+              GraphLoadState.FAILED,
+              0L,
+              Vector("LOAD_FAILED"),
+              Some(requests(0).source)
+            )
+          )
+        case Some(i) =>
+          Right(
+            GraphLoadStatus(
+              loadId,
+              GraphLoadState.COMPLETED,
+              1L,
+              Vector.empty,
+              Some(requests(i).source)
+            )
+          )
+      }
+    }
+    override def listLoads(limit: Int) =
+      synchronized(Right(requests.indices.reverse.map(id).toVector.take(limit)))
+  }
+
+  /** A key-value store that holds the put of a `neptune-failure#` RunLedger step (P15-WO-48's
+    * create-only failure record, written inside the loader's `failed()`) until `release` is set,
+    * ignoring interrupts: the loader thread outlives the dispatcher's bounded wait, as in the
+    * finding's scenario (a DynamoDB put blocked past `StopWaitMs`).
+    */
+  private final class HoldFailureStep(inner: KeyValueStore) extends KeyValueStore {
+    val reached = new java.util.concurrent.CountDownLatch(1)
+    val release = new AtomicBoolean(false)
+    val written = new AtomicBoolean(false)
+    private def isFailureStep(i: Item) =
+      i.string("step")
+        .exists(_.startsWith(org.scholarchain.storage.load.RunLedger.NeptuneFailurePrefix))
+    def put(t: String, i: Item, c: PutCondition) =
+      if (!isFailureStep(i)) inner.put(t, i, c)
+      else {
+        reached.countDown()
+        while (!release.get)
+          try Thread.sleep(20)
+          catch { case _: InterruptedException => () }
+        val r = inner.put(t, i, c)
+        if (r.isRight) written.set(true)
+        r
+      }
+    def get(t: String, k: ItemKey) = inner.get(t, k)
+    def batchGet(t: String, ks: Vector[ItemKey]) = inner.batchGet(t, ks)
+    def batchPut(t: String, is: Vector[Item]) = inner.batchPut(t, is)
+    def query(
+        t: String,
+        partition: (String, AttributeValue),
+        sortPrefix: Option[String],
+        limit: Int,
+        startAfter: Option[ItemKey]
+    ) = inner.query(t, partition, sortPrefix, limit, startAfter)
+  }
+
+  private val SampleLoader =
+    Vector("loader", "--snapshot", SampleSnapshot, "--run-id", SampleRun)
+
+  /** The test's ports over `kv` and `graph`; the run's `GatedLog` is kept in `gate`. */
+  private def samplePorts(
+      w: World,
+      objects: ObjectStore,
+      kv: KeyValueStore,
+      graph: GraphBulkLoader,
+      gate: java.util.concurrent.atomic.AtomicReference[GatedLog]
+  ): (ScholarChainConfig, BatchFamily, org.scholarchain.services.app.LogSink) => Either[
+    String,
+    BatchPorts
+  ] = (_, _, l) => {
+    l match {
+      case g: GatedLog => gate.set(g)
+      case _           => ()
+    }
+    Right(BatchPorts(objects, kv, w.vectors, graph, w.queue, Some(embedder)))
+  }
+
+  private def eventOf(line: String): Option[String] =
+    scala.util.Try(ujson.read(line)).toOption.flatMap(_.objOpt).flatMap(_.get("event")).map(_.str)
+
+  test(
+    "P15-WO-49: a neptune_load_failed line goes through the run's log, before the one batch_run line"
+  ) {
+    val w = new World
+    val graph = new FirstLoadFails
+    val gate = new java.util.concurrent.atomic.AtomicReference[GatedLog]()
+    val log = new CapturingLog
+    val exit = BatchMain.run(
+      SampleLoader,
+      env,
+      log,
+      Access.Stub,
+      familySet = Vector(LoaderFamily, EmbeddingFamily, erNoFirewall),
+      gatedPorts = samplePorts(w, sampleObjects(), new MemoryKeyValueStore(w.tables), graph, gate)
+    )
+    val lines = log.all
+    val events = lines.map(eventOf)
+    val failed = events.indices.filter(events(_).contains("neptune_load_failed"))
+    val runs = events.indices.filter(events(_).contains("batch_run"))
+    assertEquals(failed.size, 1, lines.mkString("\n"))
+    assertEquals(runs, Vector(lines.size - 1), "one batch_run, the last line")
+    assert(failed.head < runs.head, "the event comes before the summary")
+    val e = ujson.read(lines(failed.head))
+    assertEquals(e("runId").str, SampleRun)
+    assertEquals((e("kind").str, e("loadId").str), ("nodes", "load-0001"))
+    assertEquals(e("ledgerStep").str, "neptune-failure#nodes#load-0001")
+    assertEquals(e("recorded").bool, true)
+    assertEquals(e("nextAction").str, "RESUBMIT_RESUME")
+    assertEquals(e("ruleVersion").str, org.scholarchain.storage.load.LoaderRuleVersion)
+    assertEquals(
+      graph.submitted.map(_.mode),
+      Vector(LoadMode.NEW, LoadMode.RESUME, LoadMode.NEW),
+      "the failed nodes load is resubmitted once"
+    )
+    assertEquals(gate.get.droppedLines, 0L, "nothing is dropped on the normal path")
+    val s = ujson.read(lines.last)
+    assertEquals(s("provenance")("runId").str, SampleRun)
+    assertEquals(s("counters")("portNeptuneLoadsSubmitted").num, 3.0, s.toString)
+    println(
+      s"P15-WO-49 PROVENANCE test=event-before-summary source=dblp-derived Phase 7 sample run " +
+        s"$SampleRun input=$SampleDir rule=${org.scholarchain.storage.load.LoaderRuleVersion} " +
+        s"code=${BatchMain.CodeVersion} output=in-memory fakes only counters=lines=${lines.size} " +
+        s"events=${failed.size} submits=${graph.submitted.size} dropped=${gate.get.droppedLines} " +
+        s"exit=${exit.code}"
+    )
+  }
+
+  test(
+    "P15-WO-49: a neptune_load_failed line after the gate is closed is dropped and counted; batch_run stays last"
+  ) {
+    val w = new World
+    val graph = new FirstLoadFails
+    val kv = new HoldFailureStep(new MemoryKeyValueStore(w.tables))
+    val objects = sampleObjects()
+    val gate = new java.util.concurrent.atomic.AtomicReference[GatedLog]()
+    val log = new CapturingLog
+    val exit = new java.util.concurrent.atomic.AtomicReference[BatchExit]()
+    // the dispatcher runs on its own thread so the test can stop it while the loader thread is
+    // held in the failure step's put: interrupting the dispatcher ends the run (exit 8) through the
+    // same bounded wait, gate close and summary as a --max-seconds timeout, at a known point
+    val dispatcher = new Thread(
+      () =>
+        exit.set(
+          BatchMain.run(
+            SampleLoader,
+            env,
+            log,
+            Access.Stub,
+            stopWaitMs = 200,
+            familySet = Vector(LoaderFamily, EmbeddingFamily, erNoFirewall),
+            gatedPorts = samplePorts(w, objects, kv, graph, gate)
+          )
+        ),
+      "p15-wo-49-dispatcher"
+    )
+    try {
+      dispatcher.start()
+      assert(
+        kv.reached.await(30, java.util.concurrent.TimeUnit.SECONDS),
+        s"the loader reached the failure step's put (dispatcher alive ${dispatcher.isAlive}, " +
+          s"submits ${graph.submitted.size}): ${log.all.mkString("\n")}"
+      )
+      dispatcher.interrupt()
+      dispatcher.join(30000)
+      assert(!dispatcher.isAlive, "the dispatcher returned")
+      assertEquals(exit.get, BatchExit.INTERNAL)
+      val atSummary = log.all
+      val s = ujson.read(atSummary.last)
+      assertEquals(s("event").str, "batch_run")
+      assertEquals(s("counters")("familyThreadStopped").num, 0.0, "the loader thread outlived it")
+      assertEquals(gate.get.droppedLines, 0L)
+      // the loader thread goes on: the failure step is written and its event line is refused
+      kv.release.set(true)
+      assert(waitFor(20000)(gate.get.droppedLines >= 1L), "the late event reached the gate")
+      assert(kv.written.get, "the failure step was written")
+      assertEquals(gate.get.droppedLines, 1L)
+      val after = log.all
+      assertEquals(after, atSummary, "nothing is logged after the summary")
+      assertEquals(after.map(eventOf).count(_.contains("batch_run")), 1)
+      assertEquals(after.map(eventOf).count(_.contains("neptune_load_failed")), 0)
+      assertEquals(eventOf(after.last), Some("batch_run"))
+      println(
+        s"P15-WO-49 PROVENANCE test=late-event-dropped source=dblp-derived Phase 7 sample run " +
+          s"$SampleRun input=$SampleDir rule=${org.scholarchain.storage.load.LoaderRuleVersion} " +
+          s"code=${BatchMain.CodeVersion} output=in-memory fakes only counters=lines=${after.size} " +
+          s"dropped=${gate.get.droppedLines} exit=${exit.get.code}"
+      )
+    } finally {
+      kv.release.set(true)
+      dispatcher.interrupt()
+    }
+  }
 }
