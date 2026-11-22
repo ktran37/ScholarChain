@@ -291,3 +291,9 @@ Orchestrator log. Phase prompt: `prompt.md`. Human decisions are quoted with dat
   - Cost note: DynamoDB items are 975,287, against the 430,980 the manifest's cost arithmetic allowed. At 2 write units per item and $0.625 per million that is at most $1.22, against $0.539 planned. The loader bound of $4.01 still holds unless Neptune I/O exceeds about $2.30; to be read on the bill.
   - Redacted copy `verification/experiments/p15-b4-loader-50k/raw-run-01/` (`redact_raw.py`, rule `experiment-redact/3`: files 19, copied 19, value checks failed 0); no account number or e-mail in the copy.
   - Next: one resume pass (`p15-b4-loader-50k-r1`), which needs an added retry manifest from experiment-engineer (as P15-WO-35b did for A) and new signed records. This is not a B restart.
+- Human, 2026-11-22: "Commit and route" (`32a7f27`). P15-WO-45 (experiment-engineer) DONE:
+  - added `experiments/p15-b4-loader-50k-r1/manifest.json` (sha256 `10d001cb…ff6e`), which differs from B4 only in id, record, outputDir, metricLocations[0], retryOf and retryReason;
+  - added `experiments/tests/test_retry_b4_r1.py` and mutants M175-M187;
+  - `run_tests.sh --mutants`: 313 tests OK, 185 of 185 mutants killed (`verification/test-logs/experiment-tests-wo45.log`).
+  - Review: **APPROVE WITH CONDITIONS** (`reviews/P15-WO-45-code-reviewer.md`). The facts check out and the retry rule, attempt check and ledger accept the manifest (10,000 of 10,000).
+  - The condition is commit order. stage_run's chain rule allows only an added retry manifest between B3 (`3ef9398`) and the pass, and `run-experiment.sh` needs a clean tree. So the test file and the `mutants.py` change stay out of the repository until B's loader run COMPLETES, and are committed after that. Until then the committed wo45 log names a test file that is not in the repository.
