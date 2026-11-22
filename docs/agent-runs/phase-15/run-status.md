@@ -380,3 +380,19 @@ Orchestrator log. Phase prompt: `prompt.md`. Human decisions are quoted with dat
     - the r3 batch bound of $3.10 ($13.77 + $3.10 = $16.87);
     - the stop rule;
     - the bounds being upper bounds, not spend (spend read so far: $2.55).
+- Human, 2026-11-22: "Commit as is" (`0529d74`). `aws login`, dry run passed, `--execute`.
+- **B4-r3 (p15-b4-loader-50k-r3): exit 3, loader pass PARTIAL, same shape as r2.** Runner dir `20261122T200651Z`, 170 s; outputDir `raw-run-01`; stage result FAILED (kept).
+  - Input-checksum check: 16 compared, 0 differences.
+  - Batch task `loader:13` (record `human-gate-batch-p15-b-loader-r3.md`): "TaskFailed: exit code 5: Essential container in task exited"; script exit 1.
+  - batch_run outcome INCOMPLETE (exit 5), 80,652 ms.
+  - Counters: entries ALREADY_LOADED 12, SUBMITTED 10, NOT_SELECTED 57; **portNeptuneLoadsSubmitted 2** (again); portItemsWritten 21; portVectorsPut 0. The ledger stays at 10,000.
+  - Reading, by code (`RunLoader.scala:1571-1623`), as for r2: r3 found r2's RESUME loads FAILED and resubmitted both once more. It was not checked in the ledger this time (no further AWS read was asked for). The failure text is again not retained.
+  - **Stop rule applies** (r3 batch record): no r4. B is reported with its loader stage partial.
+    - Loaded: DynamoDB (11 entries), S3 Vectors (8,397) and S3 objects.
+    - Not loaded: the Neptune graph (10 entries; nodes and relationships).
+    - The loads r3 submitted at about 20:08Z may still run, and fail, in Neptune and add Neptune I/O. Nothing further polls them.
+  - Redacted copy `verification/experiments/p15-b4-loader-50k-r3/raw-run-01/` (`redact_raw.py`, rule `experiment-redact/3`: files 19, copied 19, value checks failed 0). No account number or e-mail in the copy.
+  - Next:
+    - commit this evidence;
+    - restore the stashed WO-45 to WO-47 tests and commit them (B's loader will not COMPLETE in attempt 8, so the chain rule no longer constrains them);
+    - follow-ups for the write-up: why the Neptune loads fail (storage-engineer: keep the error text; infra-engineer: a way to read loader status inside the VPC), the ledger reading B's nested copies, and stage_run's "changed" message for a failed read.
