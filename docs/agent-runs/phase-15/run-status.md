@@ -370,3 +370,13 @@ Orchestrator log. Phase prompt: `prompt.md`. Human decisions are quoted with dat
     - Conservative running total: $2.55 read + B1 to B4 at most $7.72 + r2 at most $3.50 (task $0.50 + one more Neptune I/O allowance $3.00) = at most $13.77 before r3.
     - Adding r3 at the experiment record's $4.01 gives at most $17.78, which is above the $17.50 ceiling ($25 minus the 30 % reserve). Adding r3 at a batch bound of $3.10 (task $0.10 + Neptune I/O $3.00) gives at most $16.87.
     - These are bounds, not spend; Neptune I/O for these sizes is likely far lower. A fresh bill reading, Neptune I/O in particular, settles it before r3 is signed.
+- Human, 2026-11-22: "Commit it" (`0dc8b94`). The human stashed the four test changes (`stash@{0}`, "wo45-47 tests, restore after B loader completes"; the orchestrator checked that the tree was clean).
+  - The orchestrator drafted the r3 records against `next_record.py` at `0dc8b94`:
+    - batch: `loader:13`, the same command-sha256 `0be4840e…f8fe`, `attempt: 4`, 45 min, estimate $0.30, max $3.10 (task $0.095 + one more Neptune I/O allowance $3.00), with a stop rule (if r3 finds the loads FAILED again, no r4; B is reported with its loader stage partial);
+    - experiment: manifest `d36c9cfe…2668`, max $4.01.
+  - The human signed and copied both.
+  - Spend read by the human again ("cost the same"): AWS $1.92, Anthropic $0.63, Voyage $0, total $2.55, unchanged since the reading after B4-r1. AWS billing lags up to about 24 h, so B4's and r2's Neptune I/O is most likely not billed yet.
+  - **Recorded human decision: "Commit as is."** The signed experiment record `human-gate-experiment-p15-b4-loader-50k-r3.md` keeps its running-cost box **unticked**, knowingly. On conservative bounds, $13.77 before r3 + the experiment bound $4.01 = $17.78, which is above the $17.50 ceiling. The human relies on:
+    - the r3 batch bound of $3.10 ($13.77 + $3.10 = $16.87);
+    - the stop rule;
+    - the bounds being upper bounds, not spend (spend read so far: $2.55).
