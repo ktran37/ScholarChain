@@ -629,7 +629,17 @@ that has no repository, label file or approval record. `CalibrationInputs` canno
   unless MUnit is on the class path), marked `synthetic` with a TEST-ONLY descriptor, and refused for the frozen
   manifest text, the bundled artifact text, a re-hashed copy that names the frozen manifest, and any entry whose pair
   ID or endpoint key is a real gold pair.
-- **In-memory resolver entry** (`run/ResolveEntry.scala`, `er-resolve-entry/1`): `ResolveEntry.runInMemory(src:
+- **Large texts** (`run/LargeText.scala`, `er-large-text/1`; P15-WO-43, `er-resolve-entry/2`). On JDK 17,
+  `String.getBytes(UTF_8)` of a String with any char above U+00FF allocates `new byte[length * 3]`, which wraps
+  negative past 715,827,882 chars (`NegativeArraySizeException`). Experiment B2 hit it in `ResolveEntry.prepare`
+  hashing `match-candidates.jsonl` (about 813 M chars). The input hashes (`ResolveEntry.prepare`), the output hashes
+  (`Resolver` manifest `outputs[].sha256`) and the output bytes (`ResolveEntry.files`, `Outputs.write`) are now
+  encoded at most 1,048,576 chars per call, never splitting a surrogate pair, so every value is identical to the
+  whole-text call. An output text over 2,147,483,639 UTF-8 bytes is refused by name (`LargeText.TooLarge`). A run
+  that throws is refused with the root cause's class, message and frames (at most 300 chars), not only the class
+  name. Tests: `LargeTextSpec`, `LargeInputOverflowSpec` (its size test needs a 3 GiB test heap and is skipped,
+  with a message, below that).
+- **In-memory resolver entry** (`run/ResolveEntry.scala`, `er-resolve-entry/2`): `ResolveEntry.runInMemory(src:
   ResolveSource, decidedAt, adjudicator, llmPolicyOverride): Either[String, InMemoryRun]` over a
   `ResolveSource.Queue(text, name)` or `ResolveSource.Phase4(works, matchCandidates, pairCandidates,
   includeCoauthorPairs, name)`; `InMemoryRun.files` are the exact bytes `Outputs.write` writes under

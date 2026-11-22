@@ -50,6 +50,9 @@ class IndependenceSpec extends munit.FunSuite {
     "policy/Policy.scala",
     "resolve/Pipelines.scala",
     "run/Intake.scala",
+    // P15-WO-43: chunked UTF-8 encoding and text hash; imports only java.* and core.Hashing, no
+    // review (label) code
+    "run/LargeText.scala",
     "run/Outputs.scala",
     "run/Phase4Intake.scala",
     "run/ResolveCli.scala",

@@ -50,7 +50,7 @@ object Outputs {
           out.files.foreach { (p, c) =>
             val target = tmp.resolve(p)
             Files.createDirectories(target.getParent)
-            Files.write(target, c.getBytes(StandardCharsets.UTF_8))
+            Files.write(target, LargeText.utf8Bytes(c)) // P15-WO-43: chunked, same bytes
           }
           Files.move(tmp, runDir, StandardCopyOption.ATOMIC_MOVE)
         } catch {

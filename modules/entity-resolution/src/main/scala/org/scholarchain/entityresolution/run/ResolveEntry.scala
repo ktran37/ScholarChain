@@ -41,7 +41,7 @@ final case class PreparedInput(
 
 /** One output file of a run: its path inside the run directory and its exact bytes (UTF-8). */
 final case class OutputFile(path: String, bytes: Array[Byte]) {
-  def sha256: String = Hashing.textHash(new String(bytes, StandardCharsets.UTF_8))
+  def sha256: String = LargeText.textHash(new String(bytes, StandardCharsets.UTF_8))
 }
 
 /** A run resolved in memory: `files` are exactly the files `Outputs.write` writes under
@@ -61,7 +61,11 @@ final case class InMemoryRun(
   * bytes on both paths.
   */
 object ResolveEntry {
-  val Version = "er-resolve-entry/1"
+
+  /** `/2` (P15-WO-43): input hashes and output bytes are chunked ([[LargeText]]; same values), and
+    * the refusal detail of a run that threw names the root cause and its frames.
+    */
+  val Version = "er-resolve-entry/2"
 
   /** The input digest rule of the command line (`ResolveCli`, round 15 F8): the text hash of the
     * queue; for Phase 4 the text hash of the Phase 4 intake version, the three export hashes and
@@ -69,7 +73,7 @@ object ResolveEntry {
     */
   def prepare(src: ResolveSource): PreparedInput = src match {
     case ResolveSource.Queue(text, name) =>
-      PreparedInput(text, name, None, Hashing.textHash(text))
+      PreparedInput(text, name, None, inputTextHash(text))
     case p: ResolveSource.Phase4 =>
       val pairs = p.pairCandidates.getOrElse("")
       val r = Phase4Intake.build(
@@ -81,9 +85,9 @@ object ResolveEntry {
       val digest = Hashing.textHash(
         Vector(
           Phase4Intake.Version,
-          Hashing.textHash(p.works),
-          Hashing.textHash(p.matchCandidates),
-          Hashing.textHash(pairs),
+          inputTextHash(p.works),
+          inputTextHash(p.matchCandidates),
+          inputTextHash(pairs),
           p.includeCoauthorPairs.toString
         ).mkString("\n")
       )
@@ -150,7 +154,55 @@ object ResolveEntry {
   def files(out: ResolveOutput): Vector[OutputFile] =
     out.files.toVector
       .sortBy(_._1)
-      .map((p, c) => OutputFile(p, c.getBytes(StandardCharsets.UTF_8)))
+      .map((p, c) => OutputFile(p, outputBytes(c)))
+
+  /** The text hash of one whole input text: `Hashing.textHash`, computed chunk by chunk
+    * ([[LargeText]], P15-WO-43), so an input past 715,827,882 chars does not overflow the JDK's
+    * UTF-8 buffer size.
+    */
+  private[entityresolution] def inputTextHash(text: String): String = LargeText.textHash(text)
+
+  /** The UTF-8 bytes of one output text: `getBytes(UTF_8)`, encoded chunk by chunk ([[LargeText]],
+    * P15-WO-43); a text that does not fit one array is refused by name.
+    */
+  private[entityresolution] def outputBytes(text: String): Array[Byte] = LargeText.utf8Bytes(text)
+
+  /** The longest refusal detail (the services batch job keeps 300 chars of it). */
+  val MaxFailureDetailChars: Int = 300
+
+  /** The refusal detail of a run that threw (P15-WO-43): the exception's simple class name, the
+    * root cause's class name and message, the frame that threw and the first ScholarChain frame
+    * below it, on one line, at most [[MaxFailureDetailChars]] chars. The message is shortened first
+    * so that the frames are kept.
+    */
+  private[entityresolution] def failureDetail(e: Throwable): String = {
+    def clean(s: String): String = s.map(c => if (c.isControl) ' ' else c)
+    def frame(f: StackTraceElement): String =
+      clean(
+        s"${f.getClassName}.${f.getMethodName}(${Option(f.getFileName).getOrElse("?")}:${f.getLineNumber})"
+      ).take(110)
+    def ours(f: StackTraceElement): Boolean = f.getClassName.startsWith("org.scholarchain.")
+    var root = e
+    var depth = 0
+    while (root.getCause != null && (root.getCause ne root) && depth < 20) {
+      root = root.getCause
+      depth += 1
+    }
+    def name(t: Throwable): String = t.getClass.getSimpleName
+    val head = if (root eq e) name(e) else s"${name(e)}; root cause ${name(root)}"
+    val st = Option(root.getStackTrace).fold(Vector.empty[StackTraceElement])(_.toVector)
+    val where = st.headOption.fold("") { f0 =>
+      val below = if (ours(f0)) None else st.drop(1).find(ours)
+      s" at ${frame(f0)}" + below.fold("")(f => s" <- ${frame(f)}")
+    }
+    val prefix = s"in-memory resolution failed: $head"
+    val room = MaxFailureDetailChars - prefix.length - where.length - 2
+    val msg = Option(root.getMessage).map(clean).filter(_.nonEmpty) match {
+      case Some(m) if room > 0 => ": " + m.take(math.min(room, 120))
+      case _                   => ""
+    }
+    (prefix + msg + where).take(MaxFailureDetailChars)
+  }
 
   val UnfirewalledRefusal: String =
     "refused: an adjudicator on the in-memory resolver path must run behind the held-out firewall (BoundedAdjudicator.firewalled with AdjudicationFirewall.load()); HELD_OUT pairs are never adjudicated outside the named held-out evaluation path"
@@ -184,6 +236,6 @@ object ResolveEntry {
           out
         )
     }.toEither.left
-      .map(e => s"in-memory resolution failed: ${e.getClass.getSimpleName}")
+      .map(failureDetail)
       .flatten
 }

@@ -1,0 +1,39 @@
+Exception in thread "main" java.lang.NegativeArraySizeException: -1735285111
+	at java.base/java.lang.String.encodeUTF8_UTF16(String.java:1288)
+	at java.base/java.lang.String.encodeUTF8(String.java:1264)
+	at java.base/java.lang.String.encode(String.java:835)
+	at java.base/java.lang.String.getBytes(String.java:1788)
+	at org.scholarchain.core.Hashing$.textHash(Hashing.scala:49)
+	at org.scholarchain.entityresolution.run.ResolveEntry$.prepare(ResolveEntry.scala:85)
+	at org.scholarchain.entityresolution.run.ResolveCli$.$anonfun$8$$anonfun$2$$anonfun$1$$anonfun$2$$anonfun$3(ResolveCli.scala:162)
+	at scala.util.Either.map(Either.scala:390)
+	at org.scholarchain.entityresolution.run.ResolveCli$.$anonfun$8$$anonfun$2$$anonfun$1$$anonfun$2(ResolveCli.scala:155)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at org.scholarchain.entityresolution.run.ResolveCli$.$anonfun$8$$anonfun$2$$anonfun$1(ResolveCli.scala:153)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at org.scholarchain.entityresolution.run.ResolveCli$.$anonfun$8$$anonfun$2(ResolveCli.scala:152)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at org.scholarchain.entityresolution.run.ResolveCli$.$anonfun$8(ResolveCli.scala:149)
+	at scala.util.Either.flatMap(Either.scala:360)
+	at org.scholarchain.entityresolution.run.ResolveCli$.resolve(ResolveCli.scala:148)
+	at org.scholarchain.entityresolution.run.ResolveCli$.exec(ResolveCli.scala:124)
+	at org.scholarchain.entityresolution.run.ResolveCli$.main(ResolveCli.scala:58)
+	at org.scholarchain.entityresolution.run.ResolveCli.main(ResolveCli.scala)
+       50.19 real        65.96 user        19.98 sys
+          8050720768  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             5033407  page reclaims
+                   3  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                  12  signals received
+               12591  voluntary context switches
+              318972  involuntary context switches
+       1151973151079  instructions retired
+        343745121049  cycles elapsed
+         17808176448  peak memory footprint

@@ -116,7 +116,8 @@ object Resolver {
 
   private def n(x: Long): ujson.Value = ujson.Num(x.toDouble)
 
-  private def sha(s: String) = Hashing.textHash(s)
+  // P15-WO-43: chunked, so an output text past 715,827,882 chars does not overflow (same hash)
+  private def sha(s: String) = LargeText.textHash(s)
 
   private def lines(xs: Seq[String]): String = if (xs.isEmpty) "" else xs.mkString("", "\n", "\n")
 

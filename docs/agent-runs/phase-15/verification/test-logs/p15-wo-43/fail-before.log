@@ -1,0 +1,49 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/entity-resolution/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 1 Scala source to /Users/ktran/Downloads/cs441/ScholarChain/modules/entity-resolution/target/scala-3.3.9/test-classes ...
+[info] done compiling
+Test run [36morg.scholarchain.entityresolution.LargeInputOverflowSpec[0m started
+[91m==> X [0m[91morg.scholarchain.entityresolution.LargeInputOverflowSpec[0m.[91ma non-Latin-1 input text past the bound: Hashing.textHash throws, the resolver input hash and output bytes do not[0m [90m2.1s[0m java.lang.NegativeArraySizeException: -2147483647
+[90m    at [0m[90mjava.lang.String.encodeUTF8_UTF16[0m[90m([0m[90mString.java[0m:[90m1288[0m[90m)[0m
+[90m    at [0m[90mjava.lang.String.encodeUTF8[0m[90m([0m[90mString.java[0m:[90m1264[0m[90m)[0m
+[90m    at [0m[90mjava.lang.String.encode[0m[90m([0m[90mString.java[0m:[90m835[0m[90m)[0m
+[90m    at [0m[90mjava.lang.String.getBytes[0m[90m([0m[90mString.java[0m:[90m1788[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.core.Hashing$.textHash[0m[1m([0m[1mHashing.scala[0m:[1m49[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.entityresolution.run.ResolveEntry$.inputTextHash[0m[1m([0m[1mResolveEntry.scala[0m:[1m156[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.entityresolution.LargeInputOverflowSpec.$init$$$anonfun$2[0m[1m([0m[1mLargeInputOverflowSpec.scala[0m:[1m60[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.entityresolution.LargeInputOverflowSpec[0m.[91mthe refusal detail names the exception, its message and where it was thrown[0m [90m0.011s[0m munit.ComparisonFailException: modules/entity-resolution/src/test/scala/org/scholarchain/entityresolution/LargeInputOverflowSpec.scala:87
+86:        " <- org.scholarchain.core.Hashing$.textHash(Hashing.scala:49)"
+[7m87:    )[0m
+88:  }
+values are not the same
+[1m=> Obtained[0m
+in-memory resolution failed: NegativeArraySizeException
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-in-memory resolution failed: NegativeArraySizeException: -1735285111 at java.lang.String.encodeUTF8_UTF16(String.java:1288) <- org.scholarchain.core.Hashing$.textHash(Hashing.scala:49)[0m
+[92m+in-memory resolution failed: NegativeArraySizeException[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.entityresolution.LargeInputOverflowSpec.$init$$$anonfun$3[0m[1m([0m[1mLargeInputOverflowSpec.scala[0m:[1m87[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.entityresolution.LargeInputOverflowSpec[0m.[91mthe refusal detail names the root cause, stays on one line and fits the job's 300 chars[0m [90m0.001s[0m munit.FailException: modules/entity-resolution/src/test/scala/org/scholarchain/entityresolution/LargeInputOverflowSpec.scala:98 in-memory resolution failed: RuntimeException
+97:    val d = ResolveEntry.failureDetail(outer)
+[7m98:    assert(d.startsWith("in-memory resolution failed: RuntimeException; root cause IllegalStateException: line one line two x"), d)[0m
+99:    assert(d.endsWith(" at org.scholarchain.entityresolution.run.X.f(X.scala:7)"), d)
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.entityresolution.LargeInputOverflowSpec.$init$$$anonfun$4[0m[1m([0m[1mLargeInputOverflowSpec.scala[0m:[1m98[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.entityresolution.LargeInputOverflowSpec[0m.[91mrunInMemory reports the thrown exception with its frame, not only its class name[0m [90m0.032s[0m munit.FailException: modules/entity-resolution/src/test/scala/org/scholarchain/entityresolution/LargeInputOverflowSpec.scala:111 in-memory resolution failed: NullPointerException
+110:    assert(d.startsWith("in-memory resolution failed: NullPointerException"), d)
+[7m111:    assert(d.contains("org.scholarchain.entityresolution.run.ResolveEntry$.prepare(ResolveEntry.scala:"), d)[0m
+112:  }
+[90m    at [0m[90mmunit.FunSuite.assert[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.entityresolution.LargeInputOverflowSpec.$init$$$anonfun$5[0m[1m([0m[1mLargeInputOverflowSpec.scala[0m:[1m111[0m[1m)[0m
+[32morg.scholarchain.entityresolution.LargeInputOverflowSpec[0m: finished [90m2.161s[0m
+Test run [36morg.scholarchain.entityresolution.LargeInputOverflowSpec[0m finished: [91m4 failed[0m, 0 ignored, 6 total [90m2.165s[0m
+[error] Failed: Total 6, Failed 4, Errors 0, Passed 2
+[error] Failed tests:
+[error] 	org.scholarchain.entityresolution.LargeInputOverflowSpec
+[error] (entityResolution / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 5 s, completed Nov 22, 2026, 1:21:56 AM
