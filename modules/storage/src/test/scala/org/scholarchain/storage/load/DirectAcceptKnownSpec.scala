@@ -88,7 +88,7 @@ class DirectAcceptKnownSpec extends FunSuite {
       !r2.neptuneSubmitAttempts.exists(_.outcome == SubmitOutcome.RECONCILED),
       r2.neptuneSubmitAttempts.toString
     )
-    assertEquals(r2.ruleVersion, "storage-loader/12")
+    assertEquals(r2.ruleVersion, "storage-loader/13")
     assertEquals(noted1, Some(Vector("load-0001", "load-0002")))
   }
 
@@ -167,7 +167,7 @@ class DirectAcceptKnownSpec extends FunSuite {
       record(f, attempt1).flatMap(_.checkedThrough),
       Some(Vector("load-0003", "load-0002", "load-0001"))
     )
-    assertEquals(r3.ruleVersion, "storage-loader/12")
+    assertEquals(r3.ruleVersion, "storage-loader/13")
     // The repair: the next pass noted load-0001 (held by the Neptune step, owned by no attempt
     // record) in #1 before it scanned anything, then load-0002 as returned directly.
     assertEquals(noted2, Some(Vector("load-0001", "load-0002")))

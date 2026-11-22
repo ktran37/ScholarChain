@@ -403,3 +403,19 @@ Orchestrator log. Phase prompt: `prompt.md`. Human decisions are quoted with dat
   - `mutants.py` `80c3a08f…`.
 
   It reran `experiments/tests/run_tests.sh --mutants` at HEAD `119f8da`: 344 tests OK, mutants 210, killed 210, problems 0, exit 0 (`verification/test-logs/experiment-tests-b-tests-commit.log`). The tests were committed by path after B's loader stage ended under the stop rule. B attempt 8 runs no further stage, so the chain rule no longer applies to them. The wo45, wo46 and wo47 logs now name files that are in the repository.
+- Human, 2026-11-22: "I want to fix B4", then "Route step 1" (plan: 1 diagnose offline; 2 re-read the bill; 3 deploy plus one diagnostic run; 4 fix the cause; 5 B attempt 9).
+  - P15-WO-48 (storage-engineer) DONE (`agent-reports/P15-WO-48-storage-engineer.md`; the first hand-back was an interim note, and the final report came on the orchestrator's follow-up).
+    - A FAILED Neptune load's cause is now kept in a create-only ledger step `neptune-failure#<kind>#<loadId>`, with bounded detail from `details=true&errors=true`.
+    - One `neptune_load_failed` event is logged per failure.
+    - An optional `resubmitFailedLoads` switch (default true) is added; no CLI flag.
+    - Rule version `storage-loader/13`.
+  - `sbt check` exit 0, 20:36Z to 21:03Z (`verification/test-logs/sbt-check-wo48.log`): NeptuneFailureSpec 10/10, NeptuneGraphSpec 8/8, every module Failed 0, 0 `[error]` lines.
+  - Mutation check: 7 of 10 new tests fail when the failure write is skipped.
+  - Review: **APPROVE WITH CONDITIONS** (`reviews/P15-WO-48-code-reviewer.md`).
+    - C1 (evidence) was closed by the orchestrator from the log.
+    - C2: before step 3, either service-engineer routes the event through the GatedLog (finding 2), or the human accepts that knowingly.
+    - LOW follow-ups: tests for `RunLedger.create` and one branch; event building inside `emit`'s try; redaction of `neptune_load_failed` lines (experiment-engineer).
+  - **Cost correction (orchestrator).** The earlier running totals left out the live stack's hourly cost. The full stack has been up since 2026-11-21T14:03Z (about 31 h by 21:00Z on 11-22) at about $0.14 to $0.20/h (budget plan), which is roughly $4.30 to $6.20 in all; the last ~24 h, about $3.40 to $4.80, may not be billed yet.
+    - Realistic total so far: about $8 to $11.
+    - Worst case using every bound: about $21.70, which is over the $17.50 reserve line and under the $25 cap.
+    - Each further hour up adds about $0.14 to $0.20.

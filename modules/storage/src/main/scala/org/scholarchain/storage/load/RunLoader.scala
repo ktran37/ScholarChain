@@ -2,6 +2,8 @@ package org.scholarchain.storage.load
 
 import java.nio.charset.StandardCharsets
 
+import scala.util.control.NonFatal
+
 import org.scholarchain.core.*
 import org.scholarchain.storage.api.*
 import org.scholarchain.storage.api.schema.{
@@ -90,10 +92,64 @@ final case class LoadInputs(
   *      completion"), reported in `LoadReport.activation`.
   *
   * Every RunLedger and ArtifactRegistry call is retried on transient errors (round 11 N5).
+  *
+  * `events` (P15-WO-48) takes the loader's structured log lines: one `neptune_load_failed` line per
+  * FAILED Neptune load it records (`NeptuneFailure.event`). The default writes to standard error,
+  * as the batch dispatcher writes its `batch_run` summary; a sink that throws is ignored.
   */
-final class RunLoader(ports: LoadPorts, settings: LoadSettings, sleeper: Sleeper) {
+final class RunLoader(
+    ports: LoadPorts,
+    settings: LoadSettings,
+    sleeper: Sleeper,
+    events: LoadEvents = LoadEvents.stderr
+) {
 
   private type R[A] = Either[LoadRefusal, A]
+
+  private def now(): String = settings.clock().toString
+  private val ResubmitAction = NeptuneFailure.ResubmitAction
+  private val NoAction = NeptuneFailure.NoAction
+
+  private def emit(line: String): Unit =
+    try events.line(line)
+    catch { case NonFatal(_) => () }
+
+  /** P15-WO-48: creates the failure step of `rec` (`RunLedger.create`, never written again).
+    * `Right(true)` when written now, `Right(false)` when an earlier call recorded it, `Left` on a
+    * ledger error.
+    */
+  private def recordFailure(
+      ledger: RunLedger,
+      rec: NeptuneFailureRecord
+  ): Either[String, Boolean] =
+    ledger
+      .create(
+        rec.runId,
+        RunLedger.neptuneFailureStep(rec.kind, rec.loadId),
+        RunLedger.Failed,
+        rec.setHash,
+        NeptuneFailure.json(rec),
+        Some(rec.loadId)
+      )
+      .left
+      .map(e => s"ledger: ${e.message}")
+      .map(_.isDefined)
+
+  /** The `neptune_load_failed` line of `rec`, written unless an earlier call recorded it. */
+  private def logFailure(
+      rec: NeptuneFailureRecord,
+      written: Either[String, Boolean],
+      nextAction: String
+  ): Unit =
+    if (written != Right(false))
+      emit(
+        NeptuneFailure.event(
+          rec,
+          RunLedger.neptuneFailureStep(rec.kind, rec.loadId),
+          written.map(_ => ()),
+          nextAction
+        )
+      )
 
   private def traverse[A, B](xs: Vector[A])(f: A => R[B]): R[Vector[B]] =
     xs.foldLeft[R[Vector[B]]](Right(Vector.empty))((acc, x) => acc.flatMap(bs => f(x).map(bs :+ _)))
@@ -1021,6 +1077,10 @@ final class RunLoader(ports: LoadPorts, settings: LoadSettings, sleeper: Sleeper
   /** Neptune for one staged set (review round 8 finding 1): a stored load ID is polled, never taken
     * as done; LOADED only when Neptune reports COMPLETED; a FAILED load reopens the step and is
     * resubmitted once per pass with RESUME on the same folder; a new set is submitted with NEW.
+    * From `storage-loader/13` (P15-WO-48) a FAILED load is first recorded in its create-only
+    * `neptune-failure#<kind>#<loadId>` step with Neptune's bounded error detail and logged
+    * (`neptune_load_failed`); a failure that cannot be recorded is not resubmitted, and with
+    * `LoadSettings.resubmitFailedLoads` off none is.
     *
     * `hold` renews the run lease and the graph-writer lease; it runs before every submit and every
     * status poll (review round 11 N3). When it fails, nothing more is submitted, polled or recorded
@@ -1545,6 +1605,59 @@ final class RunLoader(ports: LoadPorts, settings: LoadSettings, sleeper: Sleeper
       var outcome: Option[KindOutcome] = None
       var last = "not polled"
 
+      /** P15-WO-48 (`storage-loader/13`): the failure is recorded in its own create-only step
+        * first; only then does the Neptune step move to FAILED, the `neptune_load_failed` line go
+        * out, and the folder get resubmitted (once, RESUME, unless `resubmitFailedLoads` is off).
+        * When the failure cannot be recorded, the Neptune step keeps the load SUBMITTED and nothing
+        * is resubmitted, so the next pass reads Neptune's detail again.
+        */
+      def failed(s: GraphLoadStatus): KindOutcome = {
+        val rec = NeptuneFailure
+          .record(runId, kind, set.setHash, s, Some(set.folder.uri), "poll", now())
+          .copy(loadId = id)
+        val summary = NeptuneFailure.summary(rec)
+        val fstep = RunLedger.neptuneFailureStep(kind, id)
+        val again = !resubmitted && settings.resubmitFailedLoads
+        recordFailure(ledger, rec) match {
+          case Left(why) =>
+            logFailure(rec, Left(why), NoAction)
+            KindOutcome.Failed(
+              s"load $id FAILED: $summary; not resubmitted: the failure is not recorded in " +
+                s"$fstep: $why"
+            )
+          case Right(written) =>
+            ledger
+              .record(
+                runId,
+                step,
+                RunLedger.Failed,
+                set.setHash,
+                s"Neptune FAILED: $summary; failure recorded in $fstep",
+                Some(id)
+              ) match {
+              case Left(e) =>
+                logFailure(rec, Right(written), NoAction)
+                KindOutcome.Failed(s"ledger: ${e.message}")
+              case Right(_) =>
+                logFailure(rec, Right(written), if (again) ResubmitAction else NoAction)
+                if (resubmitted)
+                  KindOutcome.Failed(
+                    s"load $id FAILED after a resubmission: $summary (RunLedger $fstep)"
+                  )
+                else if (!again)
+                  KindOutcome.Failed(
+                    s"load $id FAILED: $summary (RunLedger $fstep); not resubmitted: " +
+                      "resubmitFailedLoads is off"
+                  )
+                else
+                  submit(
+                    LoadMode.RESUME,
+                    s"resubmitted after load $id FAILED: $summary (RunLedger $fstep)"
+                  )
+            }
+        }
+      }
+
       def pollOnce(): Unit =
         Retry.run(settings.retry, sleeper)(ports.graph.status(id)).result match {
           case Left(e) if e.retryable => last = s"status unavailable: ${e.message}"
@@ -1568,27 +1681,8 @@ final class RunLoader(ports: LoadPorts, settings: LoadSettings, sleeper: Sleeper
                       _ => KindOutcome.Loaded(Some(id), before = false)
                     )
                 )
-              case GraphLoadState.FAILED =>
-                val errors = if (s.errors.isEmpty) "no error detail" else s.errors.mkString("; ")
-                outcome = Some(
-                  ledger
-                    .record(
-                      runId,
-                      step,
-                      RunLedger.Failed,
-                      set.setHash,
-                      s"Neptune FAILED: $errors",
-                      Some(id)
-                    )
-                    .fold(
-                      e => KindOutcome.Failed(s"ledger: ${e.message}"),
-                      _ =>
-                        if (resubmitted)
-                          KindOutcome.Failed(s"load $id FAILED after a resubmission: $errors")
-                        else submit(LoadMode.RESUME, s"resubmitted after load $id FAILED: $errors")
-                    )
-                )
-              case other => last = other.toString
+              case GraphLoadState.FAILED => outcome = Some(failed(s))
+              case other                 => last = other.toString
             }
         }
 
@@ -1605,6 +1699,44 @@ final class RunLoader(ports: LoadPorts, settings: LoadSettings, sleeper: Sleeper
       outcome.getOrElse(KindOutcome.Pending(id, (if (note.isEmpty) "" else note + "; ") + last))
     }
 
+    /** The Neptune step is already FAILED (an earlier pass recorded it and did not resubmit, or a
+      * ledger written before `storage-loader/13`). P15-WO-48: before the RESUME resubmit, which
+      * overwrites the step, its failure is kept in the create-only failure step: a no-op when the
+      * pass that recorded FAILED already wrote it (`storage-loader/13`), else from the step's
+      * stored text. With `resubmitFailedLoads` off nothing is resubmitted.
+      */
+    def failedBefore(e: LedgerEntry): KindOutcome = {
+      val id = e.loadId.get
+      val fstep = RunLedger.neptuneFailureStep(kind, id)
+      val again = settings.resubmitFailedLoads
+      val kept: Either[String, Unit] = ledger.get(runId, fstep) match {
+        case Left(err)      => Left(s"ledger: ${err.message}")
+        case Right(Some(_)) => Right(())
+        case Right(None)    =>
+          hold() match {
+            case Some(stop) => Left(s"not recorded: $stop")
+            case None       =>
+              val rec = NeptuneFailure.fromStep(runId, kind, e, Some(set.folder.uri), now())
+              val written = recordFailure(ledger, rec)
+              logFailure(rec, written, if (written.isRight && again) ResubmitAction else NoAction)
+              written.map(_ => ())
+          }
+      }
+      kept match {
+        case Left(why) =>
+          KindOutcome.Failed(
+            s"load $id FAILED earlier; not resubmitted: the failure is not recorded in $fstep: $why"
+          )
+        case Right(()) if !again =>
+          KindOutcome.Failed(
+            s"load $id FAILED earlier (RunLedger $fstep); not resubmitted: resubmitFailedLoads " +
+              "is off"
+          )
+        case Right(()) =>
+          submit(LoadMode.RESUME, s"resubmitted after load $id FAILED (RunLedger $fstep)")
+      }
+    }
+
     // P13B-R4-04: the held load ID is noted first (`noteHeld`); a failure stops the set.
     val outcome = prior.left.map(_.message).flatMap(p => noteHeld().map(_ => p)) match {
       case Left(why) => KindOutcome.Failed(why)
@@ -1615,9 +1747,8 @@ final class RunLoader(ports: LoadPorts, settings: LoadSettings, sleeper: Sleeper
         e.status match {
           case RunLedger.Loaded    => KindOutcome.Loaded(e.loadId, before = true)
           case RunLedger.Submitted => poll(e.loadId.get, resubmitted = false, "")
-          case RunLedger.Failed    =>
-            submit(LoadMode.RESUME, s"resubmitted after load ${e.loadId.get} FAILED")
-          case _ => submit(LoadMode.NEW, "")
+          case RunLedger.Failed    => failedBefore(e)
+          case _                   => submit(LoadMode.NEW, "")
         }
       case Right(_) => submit(LoadMode.NEW, "")
     }
@@ -1818,21 +1949,31 @@ final class RunLoader(ports: LoadPorts, settings: LoadSettings, sleeper: Sleeper
                     }
                 }
               val reconciled = all.collect {
-                case (n, e, Some(r)) if e.status == SubmitOutcome.RECONCILED.toString => (n, r)
-              } ++ found.map(lf => (lf.step, lf.rec))
+                case (n, e, Some(r)) if e.status == SubmitOutcome.RECONCILED.toString =>
+                  (n, e.contentHash, r)
+              } ++ found.map(lf => (lf.step, lf.entry.contentHash, lf.rec))
               reconciled
-                .flatMap((n, r) => r.attempt.loadIds.map(id => (id, n, r)))
+                .flatMap((n, h, r) => r.attempt.loadIds.map(id => (id, n, h, r)))
                 .distinctBy(_._1)
                 .filterNot(x => ofRecord(x._1))
-                .foreach((id, n, r) => pollLate(id, n, r, problem))
+                .foreach((id, n, h, r) => pollLate(id, n, h, r, problem))
           }
       }
     }
 
     /** Polls one late load (not a set's load of record) until COMPLETED or FAILED, at most
-      * `statusPolls` times, and notes the result on its reported attempt.
+      * `statusPolls` times, and notes the result on its reported attempt. A FAILED late load is
+      * recorded once in its create-only failure step and logged (P15-WO-48, `hash` its attempt
+      * step's set hash); a ledger error there is noted and logged but, as before, does not keep the
+      * run PARTIAL (the load is not the load of record of any set).
       */
-    def pollLate(id: String, n: String, r: SubmitAttemptRecord, problem: String => Unit): Unit = {
+    def pollLate(
+        id: String,
+        n: String,
+        hash: String,
+        r: SubmitAttemptRecord,
+        problem: String => Unit
+    ): Unit = {
       var end: Option[Either[String, GraphLoadStatus]] = None
       var last = "not polled"
       var i = 1
@@ -1857,8 +1998,17 @@ final class RunLoader(ports: LoadPorts, settings: LoadSettings, sleeper: Sleeper
         case Some(Right(s)) if s.state == GraphLoadState.COMPLETED =>
           s"polled: Neptune COMPLETED, ${s.recordsLoaded} records"
         case Some(Right(s)) =>
-          val errors = if (s.errors.isEmpty) "no error detail" else s.errors.mkString("; ")
-          s"polled: Neptune FAILED: $errors (not the load of record of any set)"
+          val rec = NeptuneFailure
+            .record(runId, r.attempt.kind, hash, s, Some(r.attempt.source), "late-sweep", now())
+            .copy(loadId = id)
+          val written = recordFailure(ledger, rec)
+          logFailure(rec, written, NoAction)
+          val where = written.fold(
+            why => s"; not recorded: $why",
+            _ => s"; RunLedger ${RunLedger.neptuneFailureStep(rec.kind, id)}"
+          )
+          s"polled: Neptune FAILED: ${NeptuneFailure.summary(rec)}$where (not the load of record " +
+            "of any set)"
         case Some(Left(why)) => problem(s"$what: $why"); s"polled: $why"
         case None => problem(s"$what not complete: $last"); s"polled: not complete: $last"
       }

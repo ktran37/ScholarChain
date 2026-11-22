@@ -96,8 +96,29 @@ import org.scholarchain.storage.api.schema.{TableNames, VectorIndexes}
   * unchanged. P15-WO-41 (no new rule version): the default and the upper bound of
   * `LoadSettings.maxFileBytes` are 1 GiB (256 MiB before); a run with a file between the two is
   * loaded instead of refused FILE_TOO_LARGE, and nothing a loaded run writes changes.
+  * `storage-loader/13` (P15-WO-48, Experiment B attempt 8 loader passes B4 to B4-r3: the cause of
+  * the FAILED Neptune loads was lost): the Neptune status call asks for Neptune's error detail
+  * (`GET /loader/{loadId}?details=true&errors=true&page=1&errorsPerPage=10`,
+  * load-api-reference-status-requests.html), and a FAILED status carries it bounded
+  * (`GraphLoadStatus.failure`, `GraphLoadErrorDetail`: the overall status and counters, at most 10
+  * failed feeds and 10 error logs with `errorCode`, `errorMessage`, `fileName` and `recordNum`, at
+  * most 300 characters per text). Every FAILED load the loader sees (a set's load of record, a late
+  * load polled by the final sweep, or a Neptune step already FAILED) is first recorded in its own
+  * RunLedger step `neptune-failure#<kind>#<loadId>` (status FAILED, `NeptuneFailureRecord` JSON
+  * `neptune-load-failure-v1`), created once with `IfAbsent` and never written again, so the RESUME
+  * resubmit that reuses the `neptune#<kind>` step, and every later pass, leave it as it is; only
+  * then does the Neptune step move to FAILED (its detail now names the failure step) and the folder
+  * get resubmitted. A failure that cannot be recorded is not resubmitted: the Neptune step keeps
+  * the load SUBMITTED and the next pass reads Neptune again. One `neptune_load_failed` JSON line
+  * per newly recorded (or unrecordable) failure goes to the loader's log (`LoadEvents`, standard
+  * error by default, as the `batch_run` summary), and the entry report's detail carries the bounded
+  * summary. The opt-in `LoadSettings.resubmitFailedLoads = false` (default `true`, no CLI flag)
+  * polls and records without resubmitting a FAILED load. Schema: additive only, the failure steps
+  * are new sort keys and `GraphLoadStatus.failure` defaults to `None`; older ledgers read
+  * unchanged. A COMPLETED load writes what it wrote under `storage-loader/12`, apart from the rule
+  * version recorded in each item and report.
   */
-val LoaderRuleVersion: String = "storage-loader/12"
+val LoaderRuleVersion: String = "storage-loader/13"
 
 /** Why a run or one of its entries is refused. A refusal stops before any write of that scope. */
 enum RefusalCode {
@@ -549,6 +570,13 @@ final case class RunLocation(root: ObjectKey, runId: String, snapshot: String)
   *   embedded or written), and the vector entry COMPLETEs when the subset is loaded. The cap is
   *   bound to the run by its first capped pass (RunLedger step `vector-cap`); every later pass must
   *   give the same cap
+  * @param resubmitFailedLoads
+  *   (P15-WO-48, `storage-loader/13`) whether a Neptune load found FAILED is resubmitted once with
+  *   RESUME in the same pass. `true` (the default) is the behaviour of every earlier rule. `false`
+  *   is a diagnosis-only pass for the FAILED loads: each is polled and recorded (failure step, the
+  *   Neptune step FAILED, the `neptune_load_failed` line) and nothing is resubmitted for it, so the
+  *   set is FAILED and the run PARTIAL; a set with no stored load, or with a new staged set, is
+  *   still submitted NEW. No CLI flag sets it (wiring is a services change)
   *
   * Memory bound (review round 8 finding 6 and its round 11 omission; a condition before Part B and
   * any full-scale load): each file is at most `maxFileBytes`, but a load holds at once every
@@ -584,7 +612,8 @@ final case class LoadSettings(
     vectorBatchSize: Int = 50,
     maxVectorsPerLoad: Int = 10000,
     embedBatchSize: Int = 50,
-    vectorCap: Option[Int] = None
+    vectorCap: Option[Int] = None,
+    resubmitFailedLoads: Boolean = true
 )
 
 object LoadSettings {

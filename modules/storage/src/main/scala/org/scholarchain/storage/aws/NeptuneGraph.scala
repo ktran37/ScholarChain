@@ -81,8 +81,12 @@ final class NeptuneGraphQuery(client: NeptunedataClient) extends GraphQuery {
   * `LOAD_IN_PROGRESS` IN_PROGRESS, `LOAD_COMPLETED` COMPLETED, every other status FAILED (so an
   * unknown status is never success). `recordsLoaded` is `overallStatus.totalRecords`, `source` is
   * `overallStatus.fullUri`, `errors` are the status and each failed feed's status for a FAILED
-  * load. `listLoads` keeps the order Neptune returns (documented as most recent first; see
-  * `ServiceLimits` and the Phase 12 carry-over for the live check).
+  * load. From P15-WO-48 the status call asks for `details=true&errors=true&page=1&errorsPerPage=10`
+  * (load-api-reference-status-requests.html), and a FAILED load also carries `failure`, the bounded
+  * `GraphLoadErrorDetail` (counters, failed feeds, error logs); every other state carries `None`,
+  * so a COMPLETED status reads exactly as before. `listLoads` keeps the order Neptune returns
+  * (documented as most recent first; see `ServiceLimits` and the Phase 12 carry-over for the live
+  * check).
   */
 final class NeptuneBulkLoader(client: NeptunedataClient) extends GraphBulkLoader {
 
@@ -115,42 +119,42 @@ final class NeptuneBulkLoader(client: NeptunedataClient) extends GraphBulkLoader
     if (loadId == null || loadId.isEmpty) Left(StorageError.Invalid("a load ID is required"))
     else
       AwsErrors.plain("neptunedata.GetLoaderJobStatus", s"load $loadId") {
+        // P15-WO-48: `details=true` adds `failedFeeds`, `errors=true` the first error page
+        // (`page` 1, `errorsPerPage` = the bound), load-api-reference-status-requests.html.
         val r =
-          client.getLoaderJobStatus(GetLoaderJobStatusRequest.builder().loadId(loadId).build())
+          client.getLoaderJobStatus(
+            GetLoaderJobStatusRequest
+              .builder()
+              .loadId(loadId)
+              .details(true)
+              .errors(true)
+              .page(1)
+              .errorsPerPage(GraphLoadErrorDetail.MaxErrorLogs)
+              .build()
+          )
         val payload =
           Option(r.payload()).filter(_.isMap).map(_.asMap().asScala.toMap).getOrElse(Map.empty)
-        val overall = payload
-          .get("overallStatus")
-          .filter(_.isMap)
-          .map(_.asMap().asScala.toMap)
-          .getOrElse(Map.empty)
-        def text(m: Map[String, Document], k: String): Option[String] =
-          m.get(k).filter(_.isString).map(_.asString())
-        text(overall, "status") match {
+        val overall = NeptuneGraph.obj(payload, "overallStatus")
+        NeptuneGraph.text(overall, "status") match {
           case None =>
             Left(
               StorageError.Transient("neptunedata.GetLoaderJobStatus", "answer without a status")
             )
           case Some(st) =>
             val state = NeptuneGraph.state(st)
-            val feeds = payload
-              .get("failedFeeds")
-              .filter(_.isList)
-              .map(_.asList().asScala.toVector)
-              .getOrElse(Vector.empty)
-              .flatMap(f => if (f.isMap) text(f.asMap().asScala.toMap, "status") else None)
-            val records = overall
-              .get("totalRecords")
-              .filter(_.isNumber)
-              .map(_.asNumber().longValue())
-              .getOrElse(0L)
+            val feedDocs = NeptuneGraph.list(payload, "failedFeeds").filter(_.isMap)
+            val feeds =
+              feedDocs.flatMap(f => NeptuneGraph.text(f.asMap().asScala.toMap, "status").toVector)
+            val records = NeptuneGraph.number(overall, "totalRecords")
+            val failed = state == GraphLoadState.FAILED
             Right(
               GraphLoadStatus(
                 loadId,
                 state,
                 records,
-                if (state == GraphLoadState.FAILED) (st +: feeds).distinct else Vector.empty,
-                text(overall, "fullUri")
+                if (failed) (st +: feeds).distinct else Vector.empty,
+                NeptuneGraph.text(overall, "fullUri"),
+                Option.when(failed)(NeptuneGraph.failure(st, overall, feedDocs, payload))
               )
             )
         }
@@ -182,6 +186,76 @@ object NeptuneGraph {
     case "LOAD_IN_PROGRESS"                   => GraphLoadState.IN_PROGRESS
     case "LOAD_COMPLETED"                     => GraphLoadState.COMPLETED
     case _                                    => GraphLoadState.FAILED
+  }
+
+  private[aws] def obj(m: Map[String, Document], k: String): Map[String, Document] =
+    m.get(k).filter(d => d != null && d.isMap).map(_.asMap().asScala.toMap).getOrElse(Map.empty)
+
+  private[aws] def list(m: Map[String, Document], k: String): Vector[Document] =
+    m.get(k)
+      .filter(d => d != null && d.isList)
+      .map(_.asList().asScala.toVector)
+      .getOrElse(Vector.empty)
+      .filter(_ != null)
+
+  private[aws] def text(m: Map[String, Document], k: String): Option[String] =
+    m.get(k).filter(d => d != null && d.isString).map(_.asString())
+
+  /** A number field as a whole number (a fractional one is truncated); 0 when absent. */
+  private[aws] def number(m: Map[String, Document], k: String): Long =
+    m.get(k).filter(d => d != null && d.isNumber).map(_.asNumber().longValue()).getOrElse(0L)
+
+  private def numberOpt(m: Map[String, Document], k: String): Option[Long] =
+    m.get(k).filter(d => d != null && d.isNumber).map(_.asNumber().longValue())
+
+  /** The bounded error detail of a FAILED load (P15-WO-48) from a `details=true&errors=true` status
+    * payload (load-api-reference-status-response.html): `overallStatus` counters, the `failedFeeds`
+    * and `errors.errorLogs` (`errorCode`, `errorMessage`, `fileName`, `recordNum`) with
+    * `errors.startIndex` and `errors.endIndex`. Absent fields read as empty or 0; nothing beyond
+    * the bound of `GraphLoadErrorDetail` is kept.
+    */
+  def failure(
+      status: String,
+      overall: Map[String, Document],
+      feedDocs: Vector[Document],
+      payload: Map[String, Document]
+  ): GraphLoadErrorDetail = {
+    val feeds = feedDocs.map { d =>
+      val f = d.asMap().asScala.toMap
+      GraphLoadFeed(
+        text(f, "fullUri").getOrElse(""),
+        text(f, "status").getOrElse(""),
+        number(f, "totalRecords"),
+        number(f, "parsingErrors"),
+        number(f, "datatypeMismatchErrors"),
+        number(f, "insertErrors")
+      )
+    }
+    val errors = obj(payload, "errors")
+    val logs = list(errors, "errorLogs").filter(_.isMap).map { d =>
+      val l = d.asMap().asScala.toMap
+      GraphLoadErrorLog(
+        text(l, "errorCode").getOrElse(""),
+        text(l, "errorMessage").getOrElse(""),
+        text(l, "fileName").getOrElse(""),
+        number(l, "recordNum")
+      )
+    }
+    GraphLoadErrorDetail.bounded(
+      GraphLoadErrorDetail(
+        status,
+        number(overall, "totalRecords"),
+        number(overall, "parsingErrors"),
+        number(overall, "datatypeMismatchErrors"),
+        number(overall, "insertErrors"),
+        feeds,
+        feeds.size,
+        logs,
+        numberOpt(errors, "startIndex"),
+        numberOpt(errors, "endIndex"),
+        truncated = false
+      )
+    )
   }
 
   private val IntegerText = "^-?[0-9]+$".r

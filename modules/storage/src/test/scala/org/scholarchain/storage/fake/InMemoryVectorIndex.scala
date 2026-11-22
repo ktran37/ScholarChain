@@ -175,7 +175,8 @@ final class RecordingGraphBulkLoader(objects: InMemoryObjectStore) extends Graph
       request: GraphLoadRequest,
       files: Set[String],
       var state: GraphLoadState,
-      var errors: Vector[String]
+      var errors: Vector[String],
+      var failure: Option[GraphLoadErrorDetail] = None
   )
 
   var requests: Vector[GraphLoadRequest] = Vector.empty
@@ -188,6 +189,12 @@ final class RecordingGraphBulkLoader(objects: InMemoryObjectStore) extends Graph
 
   def transientNext(n: Int): Unit = failNextSubmits = n
   def failNextLoads(n: Int): Unit = failNextLoadCount = n
+
+  /** P15-WO-48: the error detail a FAILED job reports in `status` (`failure`), as the Neptune
+    * adapter reads it from `details=true&errors=true`; a function of the job's load ID. `None` (the
+    * default) reports none, as before.
+    */
+  var failureDetail: String => Option[GraphLoadErrorDetail] = _ => None
 
   /** P11-REPAIR-06: the next `n` submits matching `when` are ACCEPTED (the job exists and runs) but
     * their response is lost: the caller gets `Transient`, as on a timeout after Neptune took the
@@ -243,7 +250,8 @@ final class RecordingGraphBulkLoader(objects: InMemoryObjectStore) extends Graph
   }
 
   def fail(loadId: String): Unit = jobs.find(_.id == loadId).foreach { j =>
-    j.state = GraphLoadState.FAILED; j.errors = Vector("LOAD_FAILED")
+    j.state = GraphLoadState.FAILED; j.errors = Vector("LOAD_FAILED");
+    j.failure = failureDetail(j.id)
   }
 
   private def filesUnder(source: String): Set[String] = {
@@ -256,6 +264,7 @@ final class RecordingGraphBulkLoader(objects: InMemoryObjectStore) extends Graph
   private def start(j: Job): Unit =
     if (failNextLoadCount > 0) {
       failNextLoadCount -= 1; j.state = GraphLoadState.FAILED; j.errors = Vector("LOAD_FAILED")
+      j.failure = failureDetail(j.id)
     } else {
       j.state = initialState
       if (initialState == GraphLoadState.COMPLETED) loaded ++= j.files
@@ -342,7 +351,8 @@ final class RecordingGraphBulkLoader(objects: InMemoryObjectStore) extends Graph
             j.state,
             if (j.state == GraphLoadState.COMPLETED) j.files.size.toLong else 0L,
             j.errors,
-            Some(j.request.source)
+            Some(j.request.source),
+            if (j.state == GraphLoadState.FAILED) j.failure else None
           )
         )
       case None => Left(StorageError.NotFound(loadId))

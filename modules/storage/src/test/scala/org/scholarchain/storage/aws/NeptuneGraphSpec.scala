@@ -158,6 +158,93 @@ class NeptuneGraphSpec extends FunSuite {
   }
 
   test(
+    "P15-WO-48 GetLoaderJobStatus: asks details=true&errors=true&page=1&errorsPerPage=10; a " +
+      "FAILED load carries its bounded error detail"
+  ) {
+    // The documented detailed response (load-api-reference-error-logs-examples.html), with 12 error
+    // logs and a long message so that the bound shows.
+    val long = "m" * 1000
+    val logs = (1 to 12)
+      .map(i =>
+        s"""{"errorCode":"PARSING_ERROR","errorMessage":"${
+            if (i == 2) long else "Expected '<', found: |"
+          }","fileName":"s3://bucket/key","recordNum":$i}"""
+      )
+      .mkString(",")
+    val failed =
+      s"""{"status":"200 OK","payload":{"failedFeeds":[{"datatypeMismatchErrors":0,"fullUri":"s3://bucket/key","insertErrors":0,"parsingErrors":5,"retryNumber":0,"runNumber":1,"status":"LOAD_FAILED","totalDuplicates":0,"totalRecords":5,"totalTimeSpent":3.0}],"feedCount":[{"LOAD_FAILED":1}],"overallStatus":{"datatypeMismatchErrors":0,"fullUri":"s3://bucket/key","insertErrors":0,"parsingErrors":5,"retryNumber":0,"runNumber":1,"status":"LOAD_FAILED","totalDuplicates":0,"totalRecords":5,"totalTimeSpent":3.0},"errors":{"endIndex":12,"errorLogs":[$logs],"loadId":"0a237328-afd5-4574-a0bc-c29ce5f54802","startIndex":1}}}"""
+    var body = failed
+    withStub(_ => ok(body)) { (server, c) =>
+      val s = c.bulkLoader.status("0a237328-afd5-4574-a0bc-c29ce5f54802").toOption.get
+      val r = server.requests.head
+      assertEquals((r.method, r.path), ("GET", "/loader/0a237328-afd5-4574-a0bc-c29ce5f54802"))
+      assertEquals(
+        Vector("details", "errors", "page", "errorsPerPage").map(r.query.get),
+        Vector(Some("true"), Some("true"), Some("1"), Some("10"))
+      )
+      assertEquals(s.state, GraphLoadState.FAILED)
+      assertEquals(s.errors, Vector("LOAD_FAILED"))
+      val d = s.failure.get
+      assertEquals(
+        (d.status, d.totalRecords, d.parsingErrors, d.datatypeMismatchErrors, d.insertErrors),
+        ("LOAD_FAILED", 5L, 5L, 0L, 0L)
+      )
+      assertEquals(
+        d.failedFeeds,
+        Vector(GraphLoadFeed("s3://bucket/key", "LOAD_FAILED", 5L, 5L, 0L, 0L))
+      )
+      assertEquals(d.failedFeedsTotal, 1)
+      assertEquals((d.errorStartIndex, d.errorEndIndex), (Some(1L), Some(12L)))
+      assertEquals(d.errorLogs.size, GraphLoadErrorDetail.MaxErrorLogs, "12 sent, 10 kept")
+      assertEquals(
+        d.errorLogs.head,
+        GraphLoadErrorLog("PARSING_ERROR", "Expected '<', found: |", "s3://bucket/key", 1L)
+      )
+      assertEquals(d.errorLogs(1).errorMessage.length, GraphLoadErrorDetail.MaxTextChars)
+      assert(d.truncated)
+      // A COMPLETED load (also asked with details and errors) carries no failure, as before.
+      body =
+        """{"status":"200 OK","payload":{"feedCount":[{"LOAD_COMPLETED":1}],"overallStatus":{"fullUri":"s3://t-graph/x/","status":"LOAD_COMPLETED","totalRecords":42}}}"""
+      assertEquals(
+        c.bulkLoader.status("load-0002"),
+        Right(
+          GraphLoadStatus(
+            "load-0002",
+            GraphLoadState.COMPLETED,
+            42L,
+            Vector.empty,
+            Some("s3://t-graph/x/"),
+            None
+          )
+        )
+      )
+      // A FAILED status without the detailed objects still carries the overall status.
+      body =
+        """{"status":"200 OK","payload":{"overallStatus":{"status":"LOAD_DATA_DEADLOCK","totalRecords":7}}}"""
+      val bare = c.bulkLoader.status("load-0003").toOption.get
+      assertEquals(bare.errors, Vector("LOAD_DATA_DEADLOCK"))
+      assertEquals(
+        bare.failure,
+        Some(
+          GraphLoadErrorDetail(
+            "LOAD_DATA_DEADLOCK",
+            7L,
+            0L,
+            0L,
+            0L,
+            Vector.empty,
+            0,
+            Vector.empty,
+            None,
+            None,
+            truncated = false
+          )
+        )
+      )
+    }
+  }
+
+  test(
     "ListLoaderJobs: GET /loader?limit=<n>&includeQueuedLoads=true; order kept; limit checked first"
   ) {
     withStub(_ =>

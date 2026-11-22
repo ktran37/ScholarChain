@@ -66,6 +66,11 @@ final case class LedgerEntry(
   * `neptune-submit#<kind>#<nnn>` step, and the Neptune step moves to `SUBMIT_UNKNOWN` until the
   * attempt is reconciled (`SubmitReconcile`), so no load Neptune may have accepted goes unrecorded.
   *
+  * Neptune failures (P15-WO-48, `storage-loader/13`): every FAILED load the loader sees is recorded
+  * in its own `neptune-failure#<kind>#<loadId>` step (`create`, `IfAbsent`, never written again)
+  * before the Neptune step moves on and before any resubmission, so the error detail survives the
+  * RESUME resubmit that reuses the `neptune#<kind>` step. Older ledgers simply have no such steps.
+  *
   * Residual (review round 8 finding 2C): after a human repair of the graph, a Neptune step still
   * says LOADED and is not resubmitted; the repair runbook resets the run's ledger steps by hand.
   */
@@ -161,6 +166,38 @@ final class RunLedger(
         put(e, PutCondition.IfVersion(Tables.Version, old.version)).map(_ => (e, true))
     }
   }
+
+  /** Creates a step that is never written again (P15-WO-48, the `neptune-failure#...` steps): when
+    * no step is stored, it is written with `IfAbsent` (version 1) and returned as `Some`; when one
+    * is stored already (written earlier, or a lost creation race), nothing is written and `None` is
+    * returned, whatever it holds. No other method writes such a step.
+    */
+  def create(
+      runId: String,
+      step: String,
+      status: String,
+      contentHash: String,
+      detail: String,
+      loadId: Option[String]
+  ): Either[StorageError, Option[LedgerEntry]] =
+    get(runId, step).flatMap {
+      case Some(_) => Right(None)
+      case None    =>
+        val e = LedgerEntry(
+          runId,
+          step,
+          status,
+          1L,
+          contentHash,
+          if (detail.isEmpty) "-" else detail,
+          loadId
+        )
+        put(e, PutCondition.IfAbsent) match {
+          case Right(_)                                 => Right(Some(e))
+          case Left(StorageError.ConditionFailed(_, _)) => Right(None)
+          case Left(err)                                => Left(err)
+        }
+    }
 
   /** Pins a content hash to a step of a run (repair 05; the `content` step): the step is created
     * with `IfAbsent` and status `PINNED` and is never changed afterwards. Returns `None` when the
@@ -508,6 +545,17 @@ object RunLedger {
   val NeptuneSubmitPrefix: String = "neptune-submit#"
   val MaxSubmitAttemptSteps: Int = 999
   def neptuneSubmitStep(kind: String, n: Int): String = f"$NeptuneSubmitPrefix$kind#$n%03d"
+
+  /** Sort-key prefix of the Neptune failure steps (P15-WO-48, `storage-loader/13`): one step per
+    * FAILED load, keyed by its load ID, created once with `create` (`IfAbsent`) and never written
+    * again; status `FAILED`, `loadId` the failed load, `contentHash` its staged set hash, `detail`
+    * a `NeptuneFailureRecord` JSON. Keyed by load ID (not numbered) so that recording the same
+    * failure again, in a later pass or by the late sweep, is a no-op without a scan or a numbering
+    * race. A run's failures are listed with a Query on this prefix.
+    */
+  val NeptuneFailurePrefix: String = "neptune-failure#"
+  def neptuneFailureStep(kind: String, loadId: String): String =
+    s"$NeptuneFailurePrefix$kind#$loadId"
 
   /** The content-binding step (`Pinned`): contentHash = `RunContent.hash`, detail = the
     * `RunContent.lines` it was computed from, so a refusal can name the entries that differ.

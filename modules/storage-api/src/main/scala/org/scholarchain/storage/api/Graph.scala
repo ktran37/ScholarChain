@@ -136,14 +136,134 @@ enum GraphLoadState {
   *   the job's S3 source folder (`overallStatus.fullUri`), when the adapter reports it; `None` from
   *   an adapter that does not (the default, so existing callers compile unchanged). The storage
   *   loader needs it to attribute a load found by `GraphBulkLoader.listLoads` to a staged folder.
+  * @param failure
+  *   (P15-WO-48) Neptune's own error detail of a FAILED load, bounded (`GraphLoadErrorDetail`);
+  *   `None` for every other state and from an adapter that does not report it (the default, so
+  *   existing callers compile unchanged). `errors` stays the short status list.
   */
 final case class GraphLoadStatus(
     loadId: String,
     state: GraphLoadState,
     recordsLoaded: Long,
     errors: Vector[String],
-    source: Option[String] = None
+    source: Option[String] = None,
+    failure: Option[GraphLoadErrorDetail] = None
 )
+
+/** One entry of `payload.errors.errorLogs` of a Neptune loader Get-Status response
+  * (load-api-reference-status-response.html, "errorLogs response object": `errorCode`,
+  * `errorMessage`, `fileName`, `recordNum`; `recordNum` is 0 when not applicable or not known).
+  */
+final case class GraphLoadErrorLog(
+    errorCode: String,
+    errorMessage: String,
+    fileName: String,
+    recordNum: Long
+)
+
+/** One entry of `payload.failedFeeds` (returned with `details=true`; same fields as
+  * `overallStatus`, load-api-reference-status-response.html): the feed's `fullUri`, `status`,
+  * `totalRecords`, `parsingErrors`, `datatypeMismatchErrors` and `insertErrors`.
+  */
+final case class GraphLoadFeed(
+    fullUri: String,
+    status: String,
+    totalRecords: Long,
+    parsingErrors: Long,
+    datatypeMismatchErrors: Long,
+    insertErrors: Long
+)
+
+/** The error detail of a FAILED bulk load, as `GET /loader/{loadId}?details=true&errors=true`
+  * returns it (load-api-reference-status-requests.html: `details`, `errors`, `page`,
+  * `errorsPerPage`; load-api-reference-status-response.html and
+  * load-api-reference-error-logs-examples.html for the fields), always BOUNDED
+  * (`GraphLoadErrorDetail.bounded`): at most `MaxFailedFeeds` feeds, `MaxErrorLogs` error logs and
+  * `MaxTextChars` characters per text field.
+  *
+  * @param status
+  *   `overallStatus.status` (for example `LOAD_FAILED`, `LOAD_DATA_DEADLOCK`)
+  * @param totalRecords
+  *   `overallStatus.totalRecords`; `parsingErrors`, `datatypeMismatchErrors` and `insertErrors`
+  *   likewise (0 when absent)
+  * @param failedFeeds
+  *   the first failed feeds, in Neptune's order
+  * @param failedFeedsTotal
+  *   how many failed feeds Neptune listed, before the bound
+  * @param errorLogs
+  *   the first error logs of the first error page (`errors.errorLogs`)
+  * @param errorStartIndex
+  *   `errors.startIndex`, when the errors object was returned; `errorEndIndex` likewise
+  * @param truncated
+  *   true when a list or a text was cut by the bound
+  */
+final case class GraphLoadErrorDetail(
+    status: String,
+    totalRecords: Long,
+    parsingErrors: Long,
+    datatypeMismatchErrors: Long,
+    insertErrors: Long,
+    failedFeeds: Vector[GraphLoadFeed],
+    failedFeedsTotal: Int,
+    errorLogs: Vector[GraphLoadErrorLog],
+    errorStartIndex: Option[Long],
+    errorEndIndex: Option[Long],
+    truncated: Boolean
+)
+
+object GraphLoadErrorDetail {
+
+  /** Error logs kept, and the `errorsPerPage` an adapter asks for (Neptune's default is 10). */
+  val MaxErrorLogs: Int = 10
+
+  /** Failed feeds kept. */
+  val MaxFailedFeeds: Int = 10
+
+  /** Characters kept per text field (a cut text ends with `...`). */
+  val MaxTextChars: Int = 300
+
+  /** Upper bound of all text a bounded detail holds: the status, two texts per feed and three per
+    * error log, each at most `MaxTextChars` (15,300 characters with the values above).
+    */
+  val MaxDetailChars: Int = (1 + 2 * MaxFailedFeeds + 3 * MaxErrorLogs) * MaxTextChars
+
+  private val Ellipsis = "..."
+
+  /** `s` cut to `MaxTextChars` characters (`null` reads as empty); whether it was cut. */
+  def clip(s: String): (String, Boolean) = {
+    val t = Option(s).getOrElse("")
+    if (t.length <= MaxTextChars) (t, false)
+    else (t.take(MaxTextChars - Ellipsis.length) + Ellipsis, true)
+  }
+
+  /** `d` within the bounds; `truncated` is set when anything was cut. Idempotent. */
+  def bounded(d: GraphLoadErrorDetail): GraphLoadErrorDetail = {
+    var cut = d.truncated
+    def c(s: String): String = { val (t, was) = clip(s); cut = cut || was; t }
+    val feedsIn = Option(d.failedFeeds).getOrElse(Vector.empty).filter(_ != null)
+    val logsIn = Option(d.errorLogs).getOrElse(Vector.empty).filter(_ != null)
+    if (feedsIn.size > MaxFailedFeeds || logsIn.size > MaxErrorLogs) cut = true
+    val feeds =
+      feedsIn.take(MaxFailedFeeds).map(f => f.copy(fullUri = c(f.fullUri), status = c(f.status)))
+    val logs = logsIn
+      .take(MaxErrorLogs)
+      .map(l =>
+        l.copy(
+          errorCode = c(l.errorCode),
+          errorMessage = c(l.errorMessage),
+          fileName = c(l.fileName)
+        )
+      )
+    val status = c(d.status)
+    d.copy(
+      status = status,
+      failedFeeds = feeds,
+      failedFeedsTotal = math.max(d.failedFeedsTotal, feedsIn.size),
+      errorLogs = logs,
+      truncated = cut
+    )
+  }
+}
 
 /** The Neptune bulk loader. Loading needs the loader role, never the runtime query credentials.
   *
@@ -160,7 +280,9 @@ trait GraphBulkLoader {
     */
   def submit(request: GraphLoadRequest): Either[StorageError, String]
 
-  /** The current state of one job (`NotFound` for an unknown ID). */
+  /** The current state of one job (`NotFound` for an unknown ID). For a FAILED job an adapter that
+    * can read Neptune's error detail returns it bounded in `GraphLoadStatus.failure` (P15-WO-48).
+    */
   def status(loadId: String): Either[StorageError, GraphLoadStatus]
 
   /** The IDs of the most recent load jobs, MOST RECENT FIRST, at most `limit` (1 to

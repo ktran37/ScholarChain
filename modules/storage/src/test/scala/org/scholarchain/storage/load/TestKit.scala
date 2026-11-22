@@ -319,12 +319,16 @@ object TestKit {
     (header +: rows).mkString("", "\n", "\n")
   )
 
+  /** A loader over the fakes. Its log lines (P15-WO-48 `neptune_load_failed`) are dropped unless
+    * `events` is given; `NeptuneFailureSpec` records them.
+    */
   def loader(
       f: Fakes,
       s: LoadSettings = settings(),
-      sleeper: Sleeper = new RecordingSleeper
+      sleeper: Sleeper = new RecordingSleeper,
+      events: LoadEvents = LoadEvents.none
   ): RunLoader =
-    new RunLoader(f.ports, s, sleeper)
+    new RunLoader(f.ports, s, sleeper, events)
 
   /** Everything the real sample needs to complete: the embedder and the Hadoop export to curate. */
   val fullInputs: LoadInputs =
