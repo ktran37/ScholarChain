@@ -1,0 +1,27 @@
+{
+  "environment": "course",
+  "family": "loader",
+  "taskDefinition": "arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-loader:14",
+  "command": [
+    "loader",
+    "--snapshot",
+    "snapshot-2026-11-25",
+    "--run-id",
+    "run-6754312695924b7e3721448d02a21ed1",
+    "--max-vectors",
+    "8397",
+    "--vector-cap",
+    "8397",
+    "--max-seconds",
+    "780"
+  ],
+  "commandSha256": "17d4d2a7e02afc25bb20f3b958cefc7f93908f4a1a552ab5a0fec908fc434ef6",
+  "executionArn": "arn:aws:states:us-east-1:<ACCOUNT-ID>:execution:scholarchain-course-batch-task:loader-a5-e98e33d27847c810d121199f8c00b173725fe312",
+  "status": "FAILED",
+  "maxSeconds": 900,
+  "output": null,
+  "error": "TaskFailed",
+  "cause": "exit code 5: Essential container in task exited",
+  "approvalRecord": "docs/agent-runs/phase-15/human-gate-batch-p15-b-loader-diagnose.md",
+  "finishedAt": "2026-11-22T22:26:36Z"
+}

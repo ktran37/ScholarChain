@@ -113,7 +113,7 @@ class NeptuneLateAcceptanceSpec extends FunSuite {
     assertEquals(summary(r), expected)
     assertEquals(storedReports(f).map(summary), Vector(expected))
     assertEquals(stepStatus(f, "neptune-submit#nodes#002"), None)
-    assertEquals(r.ruleVersion, "storage-loader/13")
+    assertEquals(r.ruleVersion, "storage-loader/14")
   }
 
   test("late acceptance after the retry bound: the next pass adopts it instead of submitting") {

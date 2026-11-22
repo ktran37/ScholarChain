@@ -116,9 +116,23 @@ import org.scholarchain.storage.api.schema.{TableNames, VectorIndexes}
   * polls and records without resubmitting a FAILED load. Schema: additive only, the failure steps
   * are new sort keys and `GraphLoadStatus.failure` defaults to `None`; older ledgers read
   * unchanged. A COMPLETED load writes what it wrote under `storage-loader/12`, apart from the rule
-  * version recorded in each item and report.
+  * version recorded in each item and report. `storage-loader/14` (P15-WO-50, the B4 diagnosis
+  * recorded by `storage-loader/13`: Experiment B's nodes load was `LOAD_CANCELLED_DUE_TO_ERRORS`
+  * with `OUT_OF_MEMORY_ERROR` on `nodes/<set>/Researcher/part-00000.csv`, 86,395 rows, on a
+  * `db.t4g.medium` instance, and its relationships load failed on the dependency): the default
+  * bulk-load `parallelism` (`LoadSettings.parallelism`) is LOW instead of MEDIUM, to run fewer
+  * loader threads (load-api-reference-load.html: LOW is the vCPUs divided by 8, MEDIUM divided by
+  * 2; how a fraction is rounded is not documented, so on a 2-vCPU instance both may be one thread,
+  * see `NeptuneLoad.request`). Every new request, NEW or RESUME, carries it, including the RESUME
+  * resubmit of a set first submitted at MEDIUM. Nothing else changes: the set hash and the set
+  * folder depend only on the staged files, so a set submitted at MEDIUM is the same set at LOW; the
+  * request stored in a Neptune step or a submit attempt is only a record of what was sent (no scan,
+  * reconciliation or equality check reads its `parallelism`), so a load adopted from an attempt
+  * step keeps the request Neptune ran; and the `neptune-failure#` steps are create-only as before.
+  * Schema: none changed. A COMPLETED load is not submitted again and writes what it wrote under
+  * `storage-loader/13`, apart from the rule version recorded in each item and report.
   */
-val LoaderRuleVersion: String = "storage-loader/13"
+val LoaderRuleVersion: String = "storage-loader/14"
 
 /** Why a run or one of its entries is refused. A refusal stops before any write of that scope. */
 enum RefusalCode {
@@ -522,6 +536,10 @@ final case class RunLocation(root: ObjectKey, runId: String, snapshot: String)
   *   root)
   * @param clock
   *   the current time, for lease expiry and ledger `updatedAt` (tests pass a fixed clock)
+  * @param parallelism
+  *   the Neptune bulk-load `parallelism` of every request (`NeptuneLoad.request`). Default LOW
+  *   since P15-WO-50 (`storage-loader/14`; MEDIUM before): Experiment B's nodes load ran out of
+  *   memory (`OUT_OF_MEMORY_ERROR`) on `db.t4g.medium` at MEDIUM. Not set from configuration
   * @param maxFileBytes
   *   largest file read into memory, checked against its `head` length before it is read: every run
   *   data file (`RunFiles`) and every file of the Hadoop enrichment export (`CuratedEnrichment`); a
@@ -601,7 +619,7 @@ final case class LoadSettings(
     embeddingModel: String,
     loaderId: String,
     clock: () => Instant,
-    parallelism: LoadParallelism = LoadParallelism.MEDIUM,
+    parallelism: LoadParallelism = LoadParallelism.LOW,
     retry: RetryPolicy = RetryPolicy.Default,
     listPageSize: Int = 1000,
     maxListPages: Int = 10000,

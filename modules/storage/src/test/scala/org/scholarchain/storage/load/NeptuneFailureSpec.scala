@@ -97,7 +97,7 @@ class NeptuneFailureSpec extends FunSuite {
     assertEquals(item.long(Tables.Version), Some(1L))
     assertEquals(item.string("loadId"), Some("load-0001"))
     assertEquals(item.string(Tables.ContentHash), nodes.string(Tables.ContentHash))
-    assertEquals(item.string("ruleVersion"), Some("storage-loader/13"))
+    assertEquals(item.string("ruleVersion"), Some("storage-loader/14"))
     val rec = record(item)
     assertEquals(rec.schema, "neptune-load-failure-v1")
     assertEquals((rec.runId, rec.kind, rec.loadId), (RunId, "nodes", "load-0001"))
@@ -475,6 +475,6 @@ class NeptuneFailureSpec extends FunSuite {
       Contracts.parse[NeptuneFailureRecord](extra.render())(using NeptuneFailureRecord.rw).isLeft
     )
     assertEquals(rec.source, Some("s3://b/x/"))
-    assertEquals(rec.ruleVersion, "storage-loader/13")
+    assertEquals(rec.ruleVersion, "storage-loader/14")
   }
 }

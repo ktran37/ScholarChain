@@ -425,8 +425,25 @@ object NeptuneLoad {
     *     (review round 8 finding 2);
     *   - `failOnError` TRUE: every row was already validated, so any loader error stops the load
     *     instead of loading a partial graph;
-    *   - `parallelism` from settings, MEDIUM by default (openCypher loads can hit
-    *     LOAD_DATA_DEADLOCK at HIGH);
+    *   - `parallelism` from settings, LOW by default since `storage-loader/14` (P15-WO-50; MEDIUM
+    *     before, chosen because openCypher loads can hit LOAD_DATA_DEADLOCK at HIGH, the API
+    *     default). Reason: Experiment B's nodes load was cancelled with `OUT_OF_MEMORY_ERROR` ("Out
+    *     of memory error. Resume load and try again.") on a `db.t4g.medium` instance at MEDIUM, on
+    *     a nodes file of about 86k rows (`Researcher/part-00000.csv`, 86,395 rows), and every
+    *     RESUME pass at MEDIUM failed the same way. Public AWS documentation: the `parallelism`
+    *     parameter (https://docs.aws.amazon.com/neptune/latest/userguide/
+    *     load-api-reference-load.html) sets the loader's thread count, LOW the vCPUs divided by 8
+    *     and MEDIUM the vCPUs divided by 2, and says a lower setting is the fix for
+    *     LOAD_DATA_DEADLOCK; `OUT_OF_MEMORY_ERROR` is a documented `errorLogs` `errorCode`
+    *     (load-api-reference-status-response.html), but no public page read for P15-WO-50 states
+    *     its cause or that a lower `parallelism` fixes it, so fewer concurrent loader threads using
+    *     less memory is this rule's inference, to be confirmed by the next load. Limit: the page
+    *     does not say how a fraction of a thread is rounded, so on an instance with few vCPUs (a
+    *     `db.t4g.medium` is taken to have 2; instance-types.html calls t3 and t4g "very
+    *     constrained" and names no count) MEDIUM (2 / 2) and LOW (2 / 8) may both run one thread,
+    *     and LOW may then not lower the loader's memory use there. The RESUME of a set first
+    *     submitted at MEDIUM is sent at LOW: RESUME "only tries to process failed files" of the
+    *     same source (the same page), and the set hash and folder do not depend on it;
     *   - `userProvidedEdgeIds` TRUE: every relationship file carries `:ID`, so a failed load can
     *     resume and duplicate relationships are detected;
     *   - `updateSingleCardinalityProperties` TRUE (human decision "Latest run wins", review round 8

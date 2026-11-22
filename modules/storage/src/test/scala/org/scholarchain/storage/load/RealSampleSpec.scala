@@ -176,7 +176,7 @@ class RealSampleSpec extends FunSuite {
       assertEquals(q.format, "opencypher")
       assertEquals(q.mode, LoadMode.NEW)
       assertEquals(q.failOnError, true)
-      assertEquals(q.parallelism, LoadParallelism.MEDIUM)
+      assertEquals(q.parallelism, LoadParallelism.LOW)
       assertEquals(q.userProvidedEdgeIds, true)
       assertEquals(q.updateSingleCardinalityProperties, true)
       assertEquals(q.queueRequest, true)

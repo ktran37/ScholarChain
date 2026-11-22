@@ -43,7 +43,7 @@ class SerializationSpec extends FunSuite {
       json,
       "{\"source\":\"s3://test-graph/graph/neptune-load/" + RunId + "/relationships/0123456789abcdef/\",\"format\":\"opencypher\"," +
         "\"iamRoleArn\":\"" + RoleArn + "\",\"region\":\"us-east-1\",\"mode\":\"NEW\",\"failOnError\":\"TRUE\"," +
-        "\"parallelism\":\"MEDIUM\",\"updateSingleCardinalityProperties\":\"TRUE\",\"userProvidedEdgeIds\":\"TRUE\"," +
+        "\"parallelism\":\"LOW\",\"updateSingleCardinalityProperties\":\"TRUE\",\"userProvidedEdgeIds\":\"TRUE\"," +
         "\"queueRequest\":\"TRUE\",\"dependencies\":[\"load-0001\"]}"
     )
     assertEquals(NeptuneLoad.requestFromJson(json), Right(r))

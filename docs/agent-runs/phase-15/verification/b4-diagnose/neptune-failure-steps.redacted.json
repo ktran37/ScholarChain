@@ -1,0 +1,93 @@
+[
+  {
+    "step": "neptune-failure#nodes#988a657f-0558-42b0-ad71-b86e31f8192d",
+    "version": "1",
+    "status": "FAILED",
+    "loadId": "988a657f-0558-42b0-ad71-b86e31f8192d",
+    "contentHash": "sha256:6262dc6663e6dacb1f163347653f429f8c602b46e66acd9139370f49b1e55330",
+    "ruleVersion": "storage-loader/13",
+    "updatedAt": "2026-11-22T22:25:41.169391329Z",
+    "record": {
+      "schema": "neptune-load-failure-v1",
+      "runId": "run-6754312695924b7e3721448d02a21ed1",
+      "kind": "nodes",
+      "loadId": "988a657f-0558-42b0-ad71-b86e31f8192d",
+      "setHash": "sha256:6262dc6663e6dacb1f163347653f429f8c602b46e66acd9139370f49b1e55330",
+      "source": "s3://scholarchain-course-dd22322b-graph/graph/neptune-load/run-6754312695924b7e3721448d02a21ed1/nodes/6262dc6663e6dacb/",
+      "status": "LOAD_CANCELLED_DUE_TO_ERRORS",
+      "errors": [
+        "LOAD_CANCELLED_DUE_TO_ERRORS",
+        "LOAD_FAILED"
+      ],
+      "detail": {
+        "status": "LOAD_CANCELLED_DUE_TO_ERRORS",
+        "totalRecords": 61752,
+        "parsingErrors": 0,
+        "datatypeMismatchErrors": 0,
+        "insertErrors": 2,
+        "failedFeeds": [
+          {
+            "fullUri": "s3://scholarchain-course-dd22322b-graph/graph/neptune-load/run-6754312695924b7e3721448d02a21ed1/nodes/6262dc6663e6dacb/Researcher/part-00000.csv",
+            "status": "LOAD_FAILED",
+            "totalRecords": 61752,
+            "parsingErrors": 0,
+            "datatypeMismatchErrors": 0,
+            "insertErrors": 2
+          }
+        ],
+        "failedFeedsTotal": 1,
+        "errorLogs": [
+          {
+            "errorCode": "OUT_OF_MEMORY_ERROR",
+            "errorMessage": "Out of memory error. Resume load and try again.",
+            "fileName": "s3://scholarchain-course-dd22322b-graph/graph/neptune-load/run-6754312695924b7e3721448d02a21ed1/nodes/6262dc6663e6dacb/Researcher/part-00000.csv",
+            "recordNum": 0
+          }
+        ],
+        "errorStartIndex": 1,
+        "errorEndIndex": 1,
+        "truncated": false
+      },
+      "observedBy": "poll",
+      "recordedAt": "2026-11-22T22:25:41.154816608Z",
+      "ruleVersion": "storage-loader/13"
+    }
+  },
+  {
+    "step": "neptune-failure#relationships#96b86dde-d7da-4db4-90cf-436dcaa1036b",
+    "version": "1",
+    "status": "FAILED",
+    "loadId": "96b86dde-d7da-4db4-90cf-436dcaa1036b",
+    "contentHash": "sha256:3a2cc1db5e8eac5b1746684dd93a9ac90b116c43ed2706c2fcef8efc464410be",
+    "ruleVersion": "storage-loader/13",
+    "updatedAt": "2026-11-22T22:25:41.454287044Z",
+    "record": {
+      "schema": "neptune-load-failure-v1",
+      "runId": "run-6754312695924b7e3721448d02a21ed1",
+      "kind": "relationships",
+      "loadId": "96b86dde-d7da-4db4-90cf-436dcaa1036b",
+      "setHash": "sha256:3a2cc1db5e8eac5b1746684dd93a9ac90b116c43ed2706c2fcef8efc464410be",
+      "source": "s3://scholarchain-course-dd22322b-graph/graph/neptune-load/run-6754312695924b7e3721448d02a21ed1/relationships/3a2cc1db5e8eac5b/",
+      "status": "LOAD_FAILED_BECAUSE_DEPENDENCY_NOT_SATISFIED",
+      "errors": [
+        "LOAD_FAILED_BECAUSE_DEPENDENCY_NOT_SATISFIED"
+      ],
+      "detail": {
+        "status": "LOAD_FAILED_BECAUSE_DEPENDENCY_NOT_SATISFIED",
+        "totalRecords": 0,
+        "parsingErrors": 0,
+        "datatypeMismatchErrors": 0,
+        "insertErrors": 0,
+        "failedFeeds": [],
+        "failedFeedsTotal": 0,
+        "errorLogs": [],
+        "errorStartIndex": 0,
+        "errorEndIndex": 0,
+        "truncated": false
+      },
+      "observedBy": "poll",
+      "recordedAt": "2026-11-22T22:25:41.448235787Z",
+      "ruleVersion": "storage-loader/13"
+    }
+  }
+]
