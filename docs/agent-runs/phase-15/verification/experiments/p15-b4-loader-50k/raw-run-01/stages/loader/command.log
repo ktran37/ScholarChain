@@ -1,0 +1,80 @@
+$ scripts/run-batch-task.sh --env course --family loader --args-json ["--snapshot", "snapshot-2026-11-25", "--run-id", "run-6754312695924b7e3721448d02a21ed1", "--max-vectors", "8397", "--vector-cap", "8397"] --max-minutes 45 --report-dir /Users/ktran/Downloads/cs441/ScholarChain/target/experiments/p15-b4-loader-50k/raw-run-01/stages/loader/report --approval-record docs/agent-runs/phase-15/human-gate-batch-p15-b-loader.md --execute
+--- stdout
+::step:: check inputs
+::ok:: family loader; task definition scholarchain-course-loader:13; bound 45 min (server-side, at most 120 min)
+batch-task execution:
+  state machine    : scholarchain-course-batch-task
+  task definition  : scholarchain-course-loader:13 (image, roles, CPU, memory and network from Terraform; not overridden)
+  command          : ["loader","--snapshot","snapshot-2026-11-25","--run-id","run-6754312695924b7e3721448d02a21ed1","--max-vectors","8397","--vector-cap","8397","--max-seconds","2580"] (BatchMain family loader, then its arguments)
+  input            : {"family":"loader","taskDefinition":"arn:aws:ecs:us-east-1:<ACCOUNT-ID>:task-definition/scholarchain-course-loader:13","command":["loader","--snapshot","snapshot-2026-11-25","--run-id","run-6754312695924b7e3721448d02a21ed1","--max-vectors","8397","--vector-cap","8397","--max-seconds","2580"],"maxSeconds":2700}
+  BatchMain bound  : --max-seconds 2580 s (appended: maxSeconds 2700 - 120 s stop margin)
+  record lines     : task-definition: scholarchain-course-loader:13
+                     command-sha256: 0be4840eed879781cf7c88b90075aeeec25b4fac16e84eaddb06f81d525df8fe
+::step:: check approval record
+::ok:: approval record /Users/ktran/Downloads/cs441/ScholarChain/docs/agent-runs/phase-15/human-gate-batch-p15-b-loader.md; execution name loader-a1-315298312b485e31ba56befc18f75a918ae2c2e6
+::step:: aws stepfunctions start-execution (loader)
+::ok:: execution loader-a1-315298312b485e31ba56befc18f75a918ae2c2e6 started
+::step:: wait for the execution (server-side bound 45 min; polling every 30 s, at most 110 polls)
+  15:48:25Z status=RUNNING poll=1/110
+  15:48:55Z status=RUNNING poll=2/110
+  15:49:26Z status=RUNNING poll=3/110
+  15:49:57Z status=RUNNING poll=4/110
+  15:50:28Z status=RUNNING poll=5/110
+  15:50:58Z status=RUNNING poll=6/110
+  15:51:29Z status=RUNNING poll=7/110
+  15:52:00Z status=RUNNING poll=8/110
+  15:52:32Z status=RUNNING poll=9/110
+  15:53:03Z status=RUNNING poll=10/110
+  15:53:34Z status=RUNNING poll=11/110
+  15:54:05Z status=RUNNING poll=12/110
+  15:54:37Z status=RUNNING poll=13/110
+  15:55:07Z status=RUNNING poll=14/110
+  15:55:38Z status=RUNNING poll=15/110
+  15:56:09Z status=RUNNING poll=16/110
+  15:56:40Z status=RUNNING poll=17/110
+  15:57:10Z status=RUNNING poll=18/110
+  15:57:41Z status=RUNNING poll=19/110
+  15:58:12Z status=RUNNING poll=20/110
+  15:58:43Z status=RUNNING poll=21/110
+  15:59:14Z status=RUNNING poll=22/110
+  15:59:45Z status=RUNNING poll=23/110
+  16:00:16Z status=RUNNING poll=24/110
+  16:00:47Z status=RUNNING poll=25/110
+  16:01:18Z status=RUNNING poll=26/110
+  16:01:48Z status=RUNNING poll=27/110
+  16:02:19Z status=RUNNING poll=28/110
+  16:02:50Z status=RUNNING poll=29/110
+  16:03:21Z status=RUNNING poll=30/110
+  16:03:52Z status=RUNNING poll=31/110
+  16:04:22Z status=RUNNING poll=32/110
+  16:04:53Z status=RUNNING poll=33/110
+  16:05:24Z status=RUNNING poll=34/110
+  16:05:55Z status=RUNNING poll=35/110
+  16:06:25Z status=RUNNING poll=36/110
+  16:06:57Z status=RUNNING poll=37/110
+  16:07:28Z status=RUNNING poll=38/110
+  16:07:59Z status=RUNNING poll=39/110
+  16:08:30Z status=RUNNING poll=40/110
+  16:09:01Z status=RUNNING poll=41/110
+  16:09:32Z status=RUNNING poll=42/110
+  16:10:03Z status=RUNNING poll=43/110
+  16:10:34Z status=RUNNING poll=44/110
+  16:11:05Z status=RUNNING poll=45/110
+  16:11:37Z status=RUNNING poll=46/110
+  16:12:08Z status=RUNNING poll=47/110
+  16:12:39Z status=RUNNING poll=48/110
+  16:13:09Z status=RUNNING poll=49/110
+  16:13:40Z status=RUNNING poll=50/110
+  16:14:11Z status=RUNNING poll=51/110
+  16:14:42Z status=RUNNING poll=52/110
+  16:15:12Z status=RUNNING poll=53/110
+  16:15:43Z status=RUNNING poll=54/110
+  16:16:14Z status=RUNNING poll=55/110
+  16:16:45Z status=RUNNING poll=56/110
+  16:17:15Z status=RUNNING poll=57/110
+  16:17:46Z status=RUNNING poll=58/110
+  16:18:17Z status=RUNNING poll=59/110
+  16:18:48Z status=FAILED poll=60/110
+
+--- stderr
+::fail:: execution FAILED: TaskFailed: exit code 5: Essential container in task exited; report /Users/ktran/Downloads/cs441/ScholarChain/target/experiments/p15-b4-loader-50k/raw-run-01/stages/loader/report/batch-task.json

@@ -276,3 +276,18 @@ Orchestrator log. Phase prompt: `prompt.md`. Human decisions are quoted with dat
     - Orchestrator check (fail closed, as designed): every one of the 1,370 is a cluster node address in a context the rule does not list. 1,369 are `MapOutputTrackerMasterEndpoint … for shuffle <n> to 10.40.x.x:<port>`; the others are `Start Jetty <ip>:4040`, `ResourceManager at <host>/<ip>:8032`, `ApplicationMaster host: <ip>` and `Registered executor … (<ip>:<port>)`. All are in 10.40.0.0/16. The replacements are correct, and no metric or timestamp was changed. The other 31 files pass.
   - Scan: the literal account number appears 0 times in the copy. The pattern `[0-9]{8}8009` matches 2 lines in that stderr, inside a longer Spark write-job ID (`job_20261122150…_3410`, 40-42 characters). These are substrings of a timestamp-and-counter digit run, not the account number. No e-mail.
   - Next: B4 (loader).
+- Human, 2026-11-22: "Commit it" (`bc93ac0`). The orchestrator drafted the B4 records against `next_record.py` at `bc93ac0`: batch `loader:13`, command-sha256 `0be4840e…f8fe`, `attempt: 1`, 45 min, estimate $1.00, max $4.01, vector cap 8,397 (ledger 1,603 of 10,000); experiment manifest `9c78b9e7…84f2`. The human signed and copied them. Commit `98c5cd3`.
+- **B4 (p15-b4-loader-50k) attempt 8: exit 3, loader pass PARTIAL** (dry run then `--execute` by the human). Runner dir `20261122T154808Z`, window 15:48:21Z to 16:18:49Z; outputDir `raw-run-01`; stage result FAILED, labelled "FAILED STAGE (kept, not discarded)".
+  - Batch execution `loader-a1-315298312b48…` (task definition `loader:13`): "TaskFailed: exit code 5: Essential container in task exited".
+  - batch_run outcome INCOMPLETE (exit 5), 1,737,429 ms (about 29 min, under the 45-minute bound). The Voyage key read worked.
+  - Counters:
+    - portVectorsPut 8,397 (the cap; vectorsWithheldByCap 155,674; capMatchesRequest true);
+    - portItemsWritten 975,287 (DynamoDB);
+    - portObjectsCreated 15,407;
+    - Neptune loads submitted 2;
+    - entries 79: LOADED 12, SUBMITTED 10, NOT_SELECTED 57.
+  - This is the same shape as A4-r5-r1: Neptune loads were still pending when the pass ended, and per `LoadModel.scala:511` "a pending load leaves the run PARTIAL; the next pass asks again".
+  - Vector ledger: 1,603 before B4, plus B4's cap 8,397 = 10,000 of 10,000. A resume pass writes no further vectors.
+  - Cost note: DynamoDB items are 975,287, against the 430,980 the manifest's cost arithmetic allowed. At 2 write units per item and $0.625 per million that is at most $1.22, against $0.539 planned. The loader bound of $4.01 still holds unless Neptune I/O exceeds about $2.30; to be read on the bill.
+  - Redacted copy `verification/experiments/p15-b4-loader-50k/raw-run-01/` (`redact_raw.py`, rule `experiment-redact/3`: files 19, copied 19, value checks failed 0); no account number or e-mail in the copy.
+  - Next: one resume pass (`p15-b4-loader-50k-r1`), which needs an added retry manifest from experiment-engineer (as P15-WO-35b did for A) and new signed records. This is not a B restart.
