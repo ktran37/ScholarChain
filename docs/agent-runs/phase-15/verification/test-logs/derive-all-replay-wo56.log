@@ -1,0 +1,10 @@
+# derive_all replay | orchestrator | HEAD: 862c02c | UTC: 2026-11-23T04:23:14Z | out: <scratchpad>/derived-replay-20261123T042314Z (outside the repository)
+## command: python3 -I experiments/derive/derive_all.py --list experiments/derive/final-runs.json --out <scratchpad dir>
+derived set: 34 files, 12 steps, combine chain problems: none; INDEX.json and SHA256SUMS written
+# exit: 0
+## diff -r <scratchpad dir> docs/agent-runs/phase-15/verification/derived
+IDENTICAL (diff -r empty)
+# exit: 0
+## sha256 of the committed INDEX.json and SHA256SUMS
+b4e9caedabd2364cfde5a46c806aa3abdc58b7388de9d44549ecafe0e81ffaa6  docs/agent-runs/phase-15/verification/derived/INDEX.json
+43b417b6615084eb1f823ae001645b6b79d55ee0ffb60f0fb626eedca7e05847  docs/agent-runs/phase-15/verification/derived/SHA256SUMS

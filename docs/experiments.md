@@ -1,0 +1,668 @@
+# Phase 15 experiments: results, costs, failures and limitations
+
+Phase 15 ran the data pipeline and the elasticity experiments A to F of the README Phase 15 work order on the
+live course stack in us-east-1, from 2026-11-21 to 2026-11-23 (UTC). This page summarises the recorded
+evidence. It adds no new measurement. Every number cites a committed source: the orchestrator's log [rs], the
+derived set [idx], a redacted raw copy under [xcopies], an experiment manifest, an approval record or a review.
+A value that no source records is written "not recorded".
+
+Written by `documentation-engineer` under work order P15-WO-56 [wo56]. All times are UTC. Account numbers are
+masked in every cited copy; none appears here.
+
+Contents: 1 Scope and method; 2 Results A to F; 3 Elasticity; 4 Costs; 5 Failures and attempts;
+6 Limitations; 7 Cleanup; 8 Sources.
+
+## 1. Scope and method
+
+### 1.1 The six experiments
+
+| Experiment | What it measures (README Phase 15) | Final run(s) reported here |
+|---|---|---|
+| A, Hadoop and Spark baseline | the bounded corpus at minimum EMR capacity (fixed, 2 nodes) | the attempt-5 chain A1-r5, A2-r5, A3-r5, A4-r5-r2 |
+| B, Hadoop and Spark burst | a larger input under EMR managed scaling (up to 3 nodes) | the attempt-8 chain B1, B2, B3, B4-r3 (B4 FAILED), plus a separate B4 fix outside the experiment |
+| C, embedding backlog | SQS queue depth, embedding-worker tasks, throughput, retries, drain time | C-r2 and C-r3 |
+| D, query load | latency, throughput, errors and resources at 1, 3, 5 and 10 clients | D-r1 |
+| E, retrieval modes | graph-only, vectors-only and fused retrieval | E-r2 |
+| F, failure and recovery | retry, dead-letter, idempotency, recovery after a poison message | F |
+
+The derived set holds exactly these runs, plus B1 attempt 7 (whose chain stopped at B2), as listed in the committed
+run list [fr] ("runSelection"). Every other attempt is kept under `target/` and listed in section 5.
+
+### 1.2 Data and environment
+
+- Region: us-east-1 (every manifest's `region`; [rs] lines 89 and 93).
+- Snapshots: A `snapshot-2026-11-20`, B `snapshot-2026-11-25` (human decision, [rs] line 50, item 9).
+- DBLP input: head prefixes of the 2026-11-01 DBLP release, staged create-only with a SHA-256 read-back.
+  A: `dblp-2026-11-01-head-496732.xml`, 4,446,033 bytes ([rs] lines 103-104). B: `dblp-2026-11-01-head-4340672.xml`,
+  25,315,029 bytes ([rs] lines 224-225).
+- Scales: about 10,500 works for A and about 50,000 works for B ([rs] lines 80 and 154). The professor approved about
+  10k and 50k works instead of 100k, and at most 10,000 real vectors [prof].
+- Enrichment inputs: the OpenAlex works and authors samples, the Crossref sample and three synthetic ORCID files
+  ([rs] line 102; the staged object names are in the `inputChecksums` of [ca]).
+- Code: A ran on deployed revision `a5be899` ([rs] lines 173 and 189). B1 to B4-r3 ran on `3bdbe31` ([rs] line 246).
+  The B4 fix ran on `c7886db` ([rs] lines 479-486). The commit at HEAD for each stage is in `headShas` of [ca] and
+  [cb].
+
+### 1.3 Run machinery
+
+- Each experiment stage is one committed JSON manifest under `experiments/p15-*/manifest.json`, run once with
+  `scripts/run-experiment.sh` [re]. The script runs a dry run by default. With `--execute` it refuses a dirty tree, a
+  manifest not committed at HEAD, a non-empty output directory, or an approval record that does not match.
+- A and B stages are chained by `experiments/pipeline/stage_run.py` [sr]. The chain rule refuses a stage when code
+  or staged inputs changed after the earlier stages, so the four stages are one experiment ([ca] and [cb],
+  "oneExperiment").
+- The human ran every `--execute`, each under a human-written record `docs/agent-runs/phase-15/human-gate-*.md`
+  (experiment, pipeline, batch, deploy and cleanup records). Agents only drafted them under `drafts/` ([rs] line 50,
+  item 2; line 90).
+- Raw output stays in gitignored `target/experiments/`. Redacted copies, with account numbers masked and metric values
+  kept, are committed under [xcopies] ([rs] line 50, item 8; lines 51 and 109).
+
+### 1.4 How to regenerate the derived set
+
+The derived tables and plots under [derived] come from the raw directories in ONE offline command (standard library
+only, no AWS call; [da] header). The `--out` directory must be new:
+
+```bash
+python3 -I experiments/derive/derive_all.py --list experiments/derive/final-runs.json --out <new dir>
+diff -r <new dir> docs/agent-runs/phase-15/verification/derived
+```
+
+It needs the raw directories under `target/experiments/`, which exist only in the checkout that ran the experiments.
+They are gitignored and not committed. The orchestrator replayed the command at 2026-11-23T04:23:14Z, at HEAD
+`862c02c`, into a directory outside the repository [replay]. The log records "derived set: 34 files, 12 steps,
+combine chain problems: none; INDEX.json and SHA256SUMS written" and exit 0. The `diff -r` against the committed set
+printed "IDENTICAL (diff -r empty)", exit 0. The committed `INDEX.json` sha256 is `b4e9caed…`.
+
+The set holds 34 files plus `INDEX.json` and `SHA256SUMS` ([rs] line 553). Its account check reports "passed" over
+34 files [idx]. The cost figures in it are estimates from public prices, not the bill ([rs] line 557).
+
+## 2. Results per experiment
+
+### 2.1 Experiment A: Hadoop and Spark baseline (about 10,500 works, fixed 2-node EMR)
+
+Combined A [ca]: chainProblems none; all four stages SUCCEEDED; estimated cost **$0.1695** (an estimate from public
+prices, section 4.2).
+
+| Stage | Run | Window (UTC) | Key numbers |
+|---|---|---|---|
+| A1 Hadoop | `p15-a1-hadoop-10k-r5`, cluster `j-07568682CZ3DQPJNUU8Z`, Hadoop run `run-ffb7ec3c87d530292ca763cd9bc0b418` | 2026-11-21 22:44:52 to 22:58:01 | dblp-extract INPUT_RECORDS 10,500 and WORKS_EMITTED 10,500; SELECTED_WORKS_EMITTED 10,553; EMITTED_PAIRS 7,250; MATCH_CANDIDATES_EMITTED 518,867; launched maps 21, reduces 10; NUM_FAILED_MAPS 0, NUM_FAILED_REDUCES 0, NUM_KILLED_REDUCES 5; REDUCE_SHUFFLE_BYTES 7,500,563; SPILLED_RECORDS 242,706; CPU_MILLISECONDS 229,460 |
+| A2 ER | `p15-a2-er-10k-r5`, ER run `run-80b09d73f99c855f28fc436be1a48500` | 2026-11-21 23:01:42 to 23:09:32 | outcome OK, exit 0, 378,735 ms; input 489,365,404 bytes read (limit 805,306,368); decisions 125,756 (RESEARCHER_IDENTITY: accepted 983, rejected 169, unresolved 24,603, conflict 1, invalid 27,126; WORK: conflict 88,806, overflow 365,963, rejected 11,013, unresolved 181, invalid 22); model: 91 decided, 9 failed closed (malformed), 24,693 skipped (call budget exhausted) |
+| A3 Spark | `p15-a3-spark-10k-r5`, cluster `j-02257072JQWVZEFAESD7`, Spark run `run-f0ef773361c316dad065439b2b9875f1` | 2026-11-21 23:11:02 to 23:27:13 | Researcher 11,090; Work 10,553; AUTHORED 11,702; PUBLISHED_IN 10,514; COAUTHORED_WITH 6,893; HAS_TOPIC 120; researcher-metrics 11,271; edge-support 7,250; semantic summaries 28,976 |
+| A4 loader | `p15-a4-loader-10k-r5-r2` (the third loader pass) | 2026-11-22 00:03:23 to 00:05:01 | outcome OK, exit 0, 34,465 ms; entries 79: LOADED 10, ALREADY_LOADED 12, NOT_SELECTED 57. The earlier pass r5-r1 wrote 1,000 vectors (the cap) and withheld 27,976 summaries |
+
+Sources: [ca] (`windows`, `hadoop`, `er`, `spark`, `loader`, `ids`). Hadoop job times (ms) in [ca]: dblp-extract
+43,022; source-normalize 47,951; identifier-join 57,406; team-pair 44,158; blocking 76,757. The runner durations
+were 801 s (A1-r5), 480 s (A2-r5), 989 s (A3-r5) and 113 s (A4-r5-r2) ([rs] lines 175, 177, 180 and 189). A1's
+counters were identical in all five attempts ([rs] lines 122, 144, 163 and 175).
+
+Failures inside A: the loader took three passes on one code version. A4-r5 failed at start-up (loader task exit 4,
+DEPENDENCY: the Voyage key was not read; runner exit 3). A4-r5-r1 ended PARTIAL (loader task exit 5, INCOMPLETE:
+Neptune loads still pending; runner exit 3). A4-r5-r2 COMPLETED ([rs] lines
+181, 187 and 189). The r5-r1 pass wrote 86,196 DynamoDB items and 1,976 S3 objects ([rs] line 187). The earlier
+attempt chains are in section 5.
+
+EMR capacity, fixed at 2 on-demand m6g.xlarge nodes, with no scaling: [A1-r5 capacity table](agent-runs/phase-15/verification/derived/runs/p15-a1-hadoop-10k-r5_raw-run-01/capacity.csv),
+[A3-r5 capacity table](agent-runs/phase-15/verification/derived/runs/p15-a3-spark-10k-r5_raw-run-01/capacity.csv).
+
+![A1-r5 EMR capacity over time](agent-runs/phase-15/verification/derived/runs/p15-a1-hadoop-10k-r5_raw-run-01/capacity.svg)
+![A3-r5 EMR capacity over time](agent-runs/phase-15/verification/derived/runs/p15-a3-spark-10k-r5_raw-run-01/capacity.svg)
+
+### 2.2 Experiment B: Hadoop and Spark burst (about 50,000 works, managed EMR up to 3 nodes)
+
+**As designed (attempt 8): B1, B2 and B3 SUCCEEDED; B4 FAILED.** Combined B [cb]: chainProblems none; stage status
+hadoop, er and spark SUCCEEDED, loader FAILED ("FAILED STAGE (kept, not discarded)"); estimated cost **$0.4083**
+(section 4.2).
+
+| Stage | Run | Window (UTC) | Key numbers |
+|---|---|---|---|
+| B1 Hadoop | `p15-b1-hadoop-50k` raw-run-04, cluster `j-0744500PEJZB105IG3T`, Hadoop run `run-fb73e366d857909a7316b4b8b876963d` | 2026-11-22 08:41:42 to 09:03:03 | dblp-extract INPUT_RECORDS 50,000, REJECTED 2,295, WORKS_EMITTED 47,704; SELECTED_WORKS_EMITTED 47,757; EMITTED_PAIRS 370,176; MATCH_CANDIDATES_EMITTED 774,173 under the candidate cap K=5 (3,193,055 dropped, [rs] line 249); launched maps 21, reduces 10; failed maps and reduces 0; REDUCE_SHUFFLE_BYTES 80,128,409; SPILLED_RECORDS 3,953,968; CPU_MILLISECONDS 467,110 |
+| B2 ER | `p15-b2-er-50k` raw-run-02, ER run `run-70320120dbbc82d5f01fe64f4132241a` | 2026-11-22 12:58:00 to 13:08:50 | outcome OK, exit 0, 561,264 ms; input 1,249,222,210 bytes read (limit 2,147,483,639); decisions 155,402 (RESEARCHER_IDENTITY: accepted 68,587, rejected 898, conflict 7,502, unresolved 23,013, invalid 264,810, overflow 353,955; WORK: accepted 113, rejected 8,329, conflict 46,505, unresolved 455, invalid 6); model: 91 decided, 9 failed closed (malformed), 23,440 skipped (call budget exhausted) |
+| B3 Spark | `p15-b3-spark-50k` raw-run-01, cluster `j-01483212Y15PT5XRTHL0`, Spark run `run-6754312695924b7e3721448d02a21ed1` | 2026-11-22 14:43:47 to 15:11:38 | Researcher 86,395; Work 47,757; AUTHORED 120,440; PUBLISHED_IN 28,066; COAUTHORED_WITH 280,150; HAS_TOPIC 120; researcher-metrics 86,575; edge-support 368,768; semantic summaries 164,071. Spark step 14:48:45 to 15:07:21, 1,116 s ([rs] line 265) |
+| B4 loader | `p15-b4-loader-50k` and its resume passes r1 to r3 | B4 2026-11-22 15:48:21 to 16:18:49; r3 20:07:03 to 20:09:40 | **FAILED.** B4: loader task exit 5 INCOMPLETE (runner exit 3), vectors 8,397 (the cap), 155,674 withheld, DynamoDB items 975,287, S3 objects 15,407, 2 Neptune loads submitted ([rs] lines 280-288). r1: runner exit 3, no task started (expired sign-in). r2 and r3: loader task exit 5 INCOMPLETE (PARTIAL; runner exit 3), each resubmitted the 2 Neptune loads. The stop rule of the r3 record ended the stage ([rs] lines 305, 332-336 and 384-390) |
+
+Sources: [cb] unless cited otherwise. Hadoop job times (ms) in [cb]: dblp-extract 71,290; source-normalize 48,951;
+identifier-join 67,439; team-pair 74,976; blocking 161,007.
+
+**Why B4 failed.** The B4 passes kept no Neptune error text. The storage-loader/13 diagnostic pass, a direct batch
+task outside the experiment, recorded it in create-only ledger steps [b4d]. The nodes load ended
+`LOAD_CANCELLED_DUE_TO_ERRORS`, with error log `OUT_OF_MEMORY_ERROR` "Out of memory error. Resume load and try
+again." on `Researcher/part-00000.csv`. The relationships load ended `LOAD_FAILED_BECAUSE_DEPENDENCY_NOT_SATISFIED`.
+Cause recorded in the run log: the Neptune instance `db.t4g.medium` ran out of memory bulk-loading B's 86,395
+Researcher rows at parallelism MEDIUM. It was not a data error ([rs] lines 443-449).
+
+**The B4 fix: a SEPARATE follow-up run, not part of Experiment B.** After B3, the loader code changed to
+storage-loader/13 (failure detail kept) and then storage-loader/14 (Neptune bulk-load parallelism LOW). The Neptune
+writer also changed from `db.t4g.medium` to `db.r6g.large`, through a reviewed plan and a signed deploy record
+([rs] lines 453-466 and 479-486). Two direct loader tasks (`scripts/run-batch-task.sh --family loader` [rbt], task
+definition `loader:15`) then ran on B3's unchanged Spark run `run-6754312695924b7e3721448d02a21ed1` [b4r]:
+
+- Rerun pass 1, 2026-11-23 00:16:25 to 00:19:01: loader task exit 5 (INCOMPLETE, as expected for a pass that resubmits). It
+  resubmitted both loads with RESUME at parallelism LOW ([rs] lines 488-492).
+- Rerun pass 2, 2026-11-23 00:37:21 to 00:39:57: loader task exit 0. Ledger: `neptune#nodes` LOADED ("Neptune COMPLETED, 455790
+  records"), `neptune#relationships` LOADED ("Neptune COMPLETED, 4158154 records"), `run` **COMPLETED** at
+  00:39:18 ([b4r] `ledger-after-pass-2.redacted.json`; [rs] lines 494-501). Neptune's "records" count property
+  values as well as nodes and edges ([rs] line 501).
+
+**Recorded departure.** This is a departure from the README rule "Do not tune the implementation during a run and
+report the result as one experiment". The human approved it knowingly ("Commit, direct task", [rs] line 477):
+
+- B's loader completion came from direct batch tasks, not a `stage_run.py` stage;
+- the loader code (storage-loader/13 and /14) and the Neptune instance class changed after B3;
+- **B's Neptune load is therefore not like-for-like with A's**: B loaded on `db.r6g.large`, A on `db.t4g.medium`
+  ([rs] lines 503-506; review condition C5 in [r51]).
+
+Experiment B as designed is reported as FAILED at B4. The completed load is reported only as the separate fix.
+
+**EMR managed capacity over time.** Times are from the derived capacity tables (UTC; `atRaw` keeps the raw value).
+Managed limits: InstanceFleetUnits min 1, max 2, core and on-demand max 2, so 1 primary plus 1 to 2 core nodes
+([rs] line 235).
+
+- B1 attempt 7 (raw-run-03; its chain stopped at B2, section 5): requested 1 then 2 (06:38:59, 06:39:34),
+  running 2 at 06:42:48. **Scale-out 2 to 3**: requested 06:51:02.046, running 3 at 06:53:26.504. **Scale-in**: one
+  core node released 06:54:38.270, back to 2. All released 06:59:12.740
+  ([table](agent-runs/phase-15/verification/derived/runs/p15-b1-hadoop-50k_raw-run-03/capacity.csv)).
+- B1 attempt 8 (raw-run-04): running 2 at 08:45:49. **Scale-out 2 to 3**: requested 08:53:57.677, running 3 at
+  08:56:24.520. **Scale-in**: one node released 08:58:36.631, back to 2. All released 09:01:32.218
+  ([table](agent-runs/phase-15/verification/derived/runs/p15-b1-hadoop-50k_raw-run-04/capacity.csv)).
+- B3: running 2 at 14:47:51. **Scale-out 2 to 3**: requested 14:50:54.403, running 3 at 14:53:20.296. **No scale-in
+  before the end**: all three released at 15:09:22.315
+  ([table](agent-runs/phase-15/verification/derived/runs/p15-b3-spark-50k_raw-run-01/capacity.csv)).
+
+![B1 attempt 7 EMR capacity over time](agent-runs/phase-15/verification/derived/runs/p15-b1-hadoop-50k_raw-run-03/capacity.svg)
+![B1 attempt 8 EMR capacity over time](agent-runs/phase-15/verification/derived/runs/p15-b1-hadoop-50k_raw-run-04/capacity.svg)
+![B3 EMR capacity over time](agent-runs/phase-15/verification/derived/runs/p15-b3-spark-50k_raw-run-01/capacity.svg)
+
+### 2.3 Scale comparison: A vs B
+
+Every number in this section comes from the combined summaries [ca] (A) and [cb] (B), unless another source is
+cited. B ÷ A is computed from those numbers and rounded to 2 decimals. B ran with the Hadoop candidate cap K=5 per
+block member (rule `blocking-candidate-cap/1`, [cb] `hadoopMaxCandidatesPerMember` 5). A ran with no cap
+(`hadoopMaxCandidatesPerMember` "not recorded" in [ca]; A's attempts predate the cap, [rs] lines 210-211).
+
+**Data size**
+
+| Measure (field) | A | B | B ÷ A |
+|---|---|---|---|
+| Works extracted (`hadoop.workCounters.WORKS_EMITTED.dblp-extract`) | 10,500 | 47,704 | 4.54 |
+| Match candidates (`MATCH_CANDIDATES_EMITTED.blocking`) | 518,867 | 774,173 (cap K=5) | 1.49 |
+| ER input bytes (sum of `er.inputBytes`) | 489,363,571 | 1,249,220,325 | 2.55 |
+| of which `match-candidates.jsonl` | 466,775,447 | 812,970,409 | 1.74 |
+| of which `pair-candidates.jsonl` | 6,268,499 | 317,474,290 | 50.65 |
+| of which `selected-works.jsonl` | 16,319,625 | 118,775,626 | 7.28 |
+| ER decisions (`er.decisions`) | 125,756 | 155,402 | 1.24 |
+| Coauthor edges (`spark.coauthoredWithEdges`) | 6,893 | 280,150 | 40.64 |
+| Semantic summaries (`spark.semanticSummaries`) | 28,976 | 164,071 | 5.66 |
+
+**Time per stage** (`windows`, end minus start, in seconds)
+
+| Stage | A | B | B ÷ A |
+|---|---|---|---|
+| Hadoop | 789.4 | 1,280.8 | 1.62 |
+| ER | 469.3 | 650.2 | 1.39 |
+| Spark | 970.5 | 1,670.3 | 1.72 |
+
+The ER job alone (`er.durationMs`) took 378,735 ms for A and 561,264 ms for B (1.48). **The loader windows are left
+out.** The final loader stage in each chain is a short resume pass, not a full load: A4-r5-r2 [ca] and B4-r3 [cb].
+The full loads ran in earlier passes (A4-r5-r1; B4, then the separate fix, section 2.2), so the two windows do not
+compare loads.
+
+**EMR capacity**
+
+- A: fixed capacity, at most 2 nodes (`capacity.*.peakInstancesRunning` 2 for Hadoop and Spark in [ca]; the
+  [A1-r5](agent-runs/phase-15/verification/derived/runs/p15-a1-hadoop-10k-r5_raw-run-01/capacity.csv) and
+  [A3-r5](agent-runs/phase-15/verification/derived/runs/p15-a3-spark-10k-r5_raw-run-01/capacity.csv) tables).
+- B: managed scaling, 2 to 3 nodes in both stages (peak 3 in [cb]). The
+  [B1 attempt 8](agent-runs/phase-15/verification/derived/runs/p15-b1-hadoop-50k_raw-run-04/capacity.csv) and
+  [B3](agent-runs/phase-15/verification/derived/runs/p15-b3-spark-50k_raw-run-01/capacity.csv) tables give the times;
+  [rs] lines 249 and 266-269 record the same events. EMR instance-hours (`costNotes`): Hadoop 0.358 (A) and 0.718
+  (B), 2.01; Spark 0.471 (A) and 1.143 (B), 2.43.
+
+**Neptune**
+
+- A fitted on `db.t4g.medium`. Its loader run COMPLETED, with 10 entries LOADED in the final pass ([ca]
+  `loader.counters`; [rs] line 189).
+- B ran out of memory on `db.t4g.medium`. The nodes load ended `LOAD_CANCELLED_DUE_TO_ERRORS` with
+  `OUT_OF_MEMORY_ERROR` on the Researcher file [b4d]. B loaded only after the move to `db.r6g.large` (and loader
+  parallelism LOW): `neptune#nodes` and `neptune#relationships` LOADED, `run` COMPLETED [b4r]. The run log puts the
+  Researcher file at 86,395 rows ([rs] line 449; [cb] `spark.entries`, Researcher 86,395 against A's 11,090).
+
+**Estimated cost** (`costEstimateUsd`, **EMR and task time only**, at public prices; no Neptune I/O, DynamoDB, S3,
+model or Voyage cost, section 4.2): A $0.1695, B $0.4083, B ÷ A 2.41.
+
+**Observations.** Each one holds only as far as the numbers above support it.
+
+1. **About 4.5 times the data took about 1.4 to 1.7 times the time per stage.** Works grew 4.54 times; the stage
+   windows grew 1.39 (ER), 1.62 (Hadoop) and 1.72 (Spark) times. Two recorded factors fit this. Managed scaling
+   added a third node in both of B's EMR stages (capacity tables). Each window also carries fixed overhead: from the
+   first instance request to 2 running instances took 3 min 46 s in A1-r5 (22:45:10.952 to 22:48:57.361) and 3 min
+   48 s in B1 attempt 8 (08:42:02.041 to 08:45:49.566). The tables do not separate the effect of each factor.
+2. **The graph grew faster than the data.** Coauthor edges grew 40.64 times against 4.54 times the works. B's works
+   have far more coauthor pairs per work than A's (Hadoop `EMITTED_PAIRS` 7,250 in A and 370,176 in B).
+3. **Neptune was the scaling limit in attempt 8.** It was the only stage of the attempt-8 chain that failed at B's
+   size (OUT_OF_MEMORY on `db.t4g.medium`), and it needed a larger instance class. It was not the only limit B hit
+   overall. The ER input limit was the reason for the K=5 cap ([rs] lines 152 and 162), and an ER overflow had to be
+   fixed after B2 attempt 7 ([rs] lines 238 and 241).
+4. **The K=5 cap kept ER growth to about 1.2 to 1.5 times, in candidates and decisions.** Match candidates grew 1.49
+   times and ER decisions 1.24 times. **The ER input bytes grew 2.55 times**, because the uncapped pair-candidates
+   file grew 50.65 times and selected works 7.28 times. The ER job time grew 1.48 times. Without the cap, B's local
+   measurement had 3,967,228 match-candidate lines and an ER input of about 4.30 GB ([rs] line 162).
+
+**Confounders recorded in the run log:**
+
+- Dataset skew: both prefixes are `reference/` and `data/` records, with no conference or journal papers ([rs] line
+  79). B is a longer head prefix of the same file, not a random sample, so its mix can differ from A's (for example,
+  the coauthor pairs above).
+- Different settings: B had the candidate cap (A did not) and a larger ER task (4 vCPU / 30 GB against A's 1 vCPU /
+  8 GB; [rs] lines 108 and 212). B also used managed instead of fixed EMR capacity, and a later code revision
+  (`3bdbe31` against `a5be899`, with the cap and the ER overflow fix; [rs] lines 189 and 246).
+- B's Neptune load ran on a different instance class and loader version, so the load is not like-for-like (section
+  2.2).
+- The windows include cluster start-up and polling, not only job time ([cb] `costNotes`: "the window includes
+  polling" for the task windows).
+
+### 2.4 Experiment C: embedding backlog (300 messages, worker 0 to 1 to 0)
+
+Both runs sent 300 messages, all 300 accepted by SQS. Both ended with status `DRAINED_AND_SCALED_IN` and both runner
+exits were 3. Neither exit was a scaling failure; each came from a collector defect.
+
+| Measure | C-r2 | C-r3 | Source |
+|---|---|---|---|
+| Window | 2026-11-21 20:25:12 (first send) to 20:37:54 | 2026-11-21 23:09:51 (first send) to 23:20:38 | [c2] and [c3] `firstSendAt`, `endedAt` |
+| Peak queue depth (visible) | 300 | 300 | timeline tables below |
+| Desired / running workers, peak | 1 / 1 | 1 / 1 | timelines; `peakRunningWorkers` |
+| Throughput | 1.028 messages/s | 1.124 messages/s | `throughputMessagesPerSecond` |
+| Drain time | 291.866 s | 267.007 s | `drainSeconds` |
+| Retries | none visible: SQS sent 300, received 300, deleted 300 (sums over the window); DLQ 0 | same (300 / 300 / 300); DLQ 0; worker embedFailed, writeFailed and invalid 0 | `aws/cloudwatch-metrics.json` of each copy; [c3] `workerTotals` |
+| Vectors written | not recorded by the collector | 300 (5 worker runs, stored check pass) | [c2], [c3] |
+| Scale-out (desired 0 to 1) | 20:28:54.633 to 20:29:28.621, Successful | 23:12:54.682 to 23:13:27.627, Successful | [c2], [c3] `collected.scaling.events` (raw times are -06:00) |
+| Scale-in (desired 1 to 0) | 20:37:08.154 to 20:37:39.013, Successful | 23:20:08.165 to 23:20:41.037, Successful | same; C-r3's end time and status from the read-only recheck [c3re] |
+| Why exit 3 | the collector filtered for a log event name the worker does not write and parsed the scaling text in the wrong format, so it counted 0 worker runs and 0 scale events [wo31] | the scale-in activity was still InProgress when the collector read it, and only Successful activities are counted ([rs] lines 178-179) | |
+
+Notes. While desired was 1, running alternated between 1 and 0: the worker exits on an empty queue (`stoppedBy`
+EMPTY_QUEUE in [c3]) and ECS starts it again. In C-r2, 1 of 6 embedding-worker tasks exited 4 (DEPENDENCY, a
+start-up key read) ([rs] line 181). The embedding worker's maximum is 1 task, by gate decision P13B-R6-01
+(`infra/terraform/envs/course/variables.tf`, `max_workers`). So C shows 0 to 1 to 0, never more than one worker.
+
+Tables and plots: [C-r2 timeline](agent-runs/phase-15/verification/derived/runs/p15-c-embedding-backlog-r2_raw-run-01/timeline.csv),
+[C-r3 timeline](agent-runs/phase-15/verification/derived/runs/p15-c-embedding-backlog-r3_raw-run-01/timeline.csv).
+
+![C-r2 queue depth and workers](agent-runs/phase-15/verification/derived/runs/p15-c-embedding-backlog-r2_raw-run-01/timeline.svg)
+![C-r3 queue depth and workers](agent-runs/phase-15/verification/derived/runs/p15-c-embedding-backlog-r3_raw-run-01/timeline.svg)
+
+### 2.5 Experiment D: query load (1, 3, 5 and 10 clients)
+
+Run `p15-d-query-load-r1`, 2026-11-22 02:44:45 to about 03:05:33 (runner, [rs] line 208). The load ended at
+03:04:27.816 ([dsum] `endedAt`). The run was on A's served Spark run `run-f0ef773361c316dad065439b2b9875f1` [dsum].
+Result: 154 of 154 queries, stoppedBy "all level caps used", 0 settled at the worst case.
+
+| Clients | Queries | Answered | Error rate | p50 / p95 / p99 end-to-end (ms) | Throughput (q/s) | 200 / 202 | LLM synthesis p50 / p95 (ms) | Vector query p50 / p95 (ms) | Neptune graph calls p50 / p95 (ms) |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 10 | 10 | 0.0 | 12,162 / 18,632 / 18,632 | 0.0758 | 8 / 2 | 10,273 / 14,688 | 206 / 371 | 249 / 478 |
+| 3 | 24 | 24 | 0.0 | 12,081 / 21,530 / 24,623 | 0.2109 | 20 / 4 | 10,285 / 16,427 | 225 / 394 | 377 / 705 |
+| 5 | 40 | 40 | 0.0 | 13,835 / 21,538 / 28,128 | 0.3068 | 26 / 14 | 10,130 / 14,372 | 256 / 400 | 404 / 659 |
+| 10 | 80 | 80 | 0.0 | 31,018 / 37,467 / 49,654 | 0.3113 | 4 / 76 | 10,229 / 16,036 | 209 / 342 | 268 / 611 |
+
+Source: [levels.csv](agent-runs/phase-15/verification/derived/runs/p15-d-query-load-r1_raw-run-01/levels.csv) (all
+columns) and [dsum] `perLevel` (status counts and p50 values). Throughput is rounded to 4 decimals from levels.csv.
+
+Resources in the run window ([dcw], one-minute data points; [rs] line 208): ECS CPU max 33 %, memory max 28 %;
+Neptune CPU max 22 %; ALB target 4xx and 5xx: no data points (0); DynamoDB WriteThrottleEvents: no data points
+(0). Highest one-minute consumed write capacity: evidence-bundle 166, query-job 156, query-session 128,
+evidence-lookup 83. ECS LiveTaskCount max 1.
+
+- **Adjusted for budget.** The README suggests levels "such as 1, 10, 50, and 100 concurrent clients, adjusted for
+  budget". D used 1, 3, 5 and 10, a deviation the human accepted in the D record (review condition C2). Each in-flight
+  query reserves the $0.11 worst case. The service holds at most 3 tasks x 4 workflows, so 50 or 100 clients would
+  mostly measure queueing [rd]; [mD] `concurrencyChoice`.
+- **The API did not scale out.** Desired and running stayed at 1 from the baseline to after the last level, with 0
+  scaling activities in the window ([dsum] `apiBaseline`, `apiAfterLastLevel`, `collected.apiScaling`). The
+  scaling rule is ALB request count per target, target 60 per task per minute, 1 to 3 tasks ([mD] `apiScaling`).
+  ALB RequestCount peaked at 174 per minute during the 10-client level. That level lasted about 4.3 minutes. The run
+  log's reading is that the target-tracking alarm, which needs several consecutive breaching minutes, most likely
+  had not acted yet. **This is not verified**: no alarm history was collected ([rs] line 208).
+- Known confounders recorded by the D collector ([dsum] `knownFactors`). Each answered query performs up to about
+  200 sequential DynamoDB PutItems (the shared evidence lookup, `services-evidence-lookup/2`) before the synchronous
+  response. The scaling metric (ALB request count per target) counts every request of the run: the POST, the job
+  polls of a 202 hand-off, and the evidence and explain reads. Graph retrieval, vector retrieval and synthesis run
+  in-process in one service.
+- Throughput flattened between 5 and 10 clients while p50 latency more than doubled, which matches queueing at one
+  task ([rs] line 208; levels.csv).
+- Model cost: $0.381681 (explain counters) and $0.381754 (call-log list-price estimate) [dsum]. Neither is a bill.
+
+![D latency per level](agent-runs/phase-15/verification/derived/runs/p15-d-query-load-r1_raw-run-01/levels-latency.svg)
+![D throughput per level](agent-runs/phase-15/verification/derived/runs/p15-d-query-load-r1_raw-run-01/levels-throughput.svg)
+
+### 2.6 Experiment E: retrieval modes (graph-only, vectors-only, fused)
+
+Run `p15-e-retrieval-modes-r2`, 2026-11-22 02:05:04 to 02:12:23 ([rs] line 207; [esum] `endedAt`). 42 of 42
+queries; stoppedBy "all queries run"; 0 settled at the worst case. Served run `run-f0ef773361c316dad065439b2b9875f1`.
+Vector subset: 1,000 of 28,976 summaries loaded (3.45 %), 346 of them paper-abstract vectors [esum]. Method:
+an ablation of ONE fused retrieval per question. Graph-only and vectors-only are views of the fused evidence, not
+independent runs ([esum] `method`, `limitations`).
+
+Retrieval quality ([modes.csv](agent-runs/phase-15/verification/derived/runs/p15-e-retrieval-modes-r2_raw-run-01/modes.csv), values rounded to 3 decimals):
+
+| Query kind (n) | Mode | Hit rate | MRR | nDCG@10 |
+|---|---|---|---|---|
+| graph-style (24) | graph-only | 1.000 | 1.000 | 0.927 |
+| graph-style (24) | vectors-only | 0.042 | 0.042 | 0.042 |
+| graph-style (24) | fused | 1.000 | 1.000 | 0.926 |
+| answerable (34) | graph-only | 0.706 | 0.706 | 0.654 |
+| answerable (34) | vectors-only | 0.029 | 0.029 | 0.029 |
+| answerable (34) | fused | 0.706 | 0.706 | 0.654 |
+| text-style (10) | every mode | 0.000 | 0.000 | 0.000 |
+
+Answers and abstentions ([answers.csv](agent-runs/phase-15/verification/derived/runs/p15-e-retrieval-modes-r2_raw-run-01/answers.csv)):
+
+| Group | Queries | Answered | Abstained |
+|---|---|---|---|
+| controls | 2 | 2 | 0 |
+| coauthor questions | 15 | 13 | 2 |
+| connection questions | 9 | 8 | 1 |
+| title questions | 4 | 0 | 4 |
+| title questions whose target has a loaded vector | 6 | 0 | 6 |
+| unsupported (questions designed to have no supported answer) | 8 | 0 with claims | 8 |
+
+All 8 unsupported questions abstained, as intended. The 10 text-style questions abstain because there is no
+title-lookup operation ([rs] line 207). Model cost: $0.064095 (counters) and $0.064107 (call-log estimate) [esum].
+**OpenSearch was not built** (Phase 12 human gate: "no OpenSearch" [p12gate]), so there is no fourth mode.
+
+![E retrieval modes](agent-runs/phase-15/verification/derived/runs/p15-e-retrieval-modes-r2_raw-run-01/modes.svg)
+
+### 2.7 Experiment F: failure and recovery (poison message)
+
+Run `p15-f-failure-recovery`, exit 0, 2026-11-21 23:26:16 to 23:56:51 ([rs] line 186; [fsum] `endedAt`). Status
+`POISON_DEAD_LETTERED_AND_RECOVERED` [fsum].
+
+- Messages: 5 sent. v1, v2 and a poison message at 23:26:20; a duplicate at 23:31:04; the corrected message v3 at
+  23:48:58, after the poison reached the dead-letter queue [fph].
+- **Retry:** the poison was refused before any model call each time it was received. Worker `invalid` is 3, and SQS
+  received 7 against 5 sent ([fsum] `observedWorkerTotals`; [fcw] sums). It became visible again after each
+  visibility timeout (visible 1 at 23:36:50, 23:42:03 and 23:48:23 in the
+  [F timeline](agent-runs/phase-15/verification/derived/runs/p15-f-failure-recovery_raw-run-01/timeline.csv)).
+- **Dead letter:** after maxReceiveCount 3 (`infra/terraform/modules/embedding-worker/main.tf`), the DLQ went from 0
+  to 1, first seen at 23:48:55. The poison was left there by design ([fsum] `dlqVisibleBaseline`, `dlqVisibleAtEnd`,
+  `poisonLeftInDlq`).
+- **Idempotency:** the duplicate was not written again (`alreadyStored` 1).
+- **Recovery:** v1, v2 and v3 were written (`written` 3); embedRequests 2; every failure counter 0; queue drained at
+  23:56:51 [fph].
+- Scaling: scale-out 23:30:15.925 to 23:30:51.778 (start alarm, desired 0 to 1); scale-in 23:56:08.175 to
+  23:56:43.984 (queue-empty alarm, desired 1 to 0); both Successful. 18 worker runs counted [fsum].
+- Every expectation of the contract was met: written 3, invalid 3, alreadyStored at least 1, DLQ delta 1
+  ([fsum] `expectedFromContract`).
+
+![F queue, dead-letter queue and workers](agent-runs/phase-15/verification/derived/runs/p15-f-failure-recovery_raw-run-01/timeline.svg)
+
+## 3. Elasticity: the README scaling table against what was built and shown
+
+| README component | Rule built | Evidence shown |
+|---|---|---|
+| EMR | A: fixed, 2 on-demand m6g.xlarge nodes (baseline). B: EMR managed scaling, primary 1 plus core 1 to 2 (InstanceFleetUnits min 1, max 2) ([rs] line 235) | Capacity over time, section 2.2: B1 attempt 7, B1 attempt 8 and B3 each scaled out 2 to 3; B1 attempts 7 and 8 also scaled in to 2 before the end. Durations in [ca] and [cb] `windows`. Pending work (YARN) is not in the derived set; it is only in the raw EMR CloudWatch exports (section 6, item 16) |
+| Embedding workers | ECS step scaling on SQS `ApproximateNumberOfMessagesVisible`: start alarm (0 to 1), backlog alarm (to `max_workers`), queue-empty alarm (to 0); `max_workers` 1 (`infra/terraform/modules/embedding-worker/main.tf`; `envs/course/variables.tf`) | Queue depth, desired and running tasks, drain time: section 2.4 (C-r2, C-r3) and 2.7 (F). Peak 1 worker |
+| Graph retriever, vector retriever, rank and synthesis services | **One** ECS service `services` (graph retrieval, vector retrieval and synthesis in-process), 1 to 3 tasks, target tracking on ALB request count per target (target 60), scale-out cooldown 60 s, scale-in 120 s ([mD] `apiScaling`; `envs/course/course.tfvars` `api_min_tasks`, `api_max_tasks`, `api_requests_per_target`); alarm `api-latency-p95` on ALB TargetResponseTime p95 (`infra/terraform/modules/observability/main.tf`) | Section 2.5: task count 1 throughout D (**never scaled out**), CPU, memory, p95 and LLM latency per level, vector and Neptune latency, 0 errors. No separate retriever services exist |
+| DynamoDB | On-demand (`billing_mode = "PAY_PER_REQUEST"`, `infra/terraform/modules/dynamodb/main.tf`) | D: 0 write throttles, consumed write capacity per minute (section 2.5). B4 wrote 975,287 items ([rs] line 285) |
+| Step Functions and SQS | Step Functions Retry on task states (`modules/batch-runner/main.tf`, `modules/workflow/main.tf`); SQS dead-letter queue, maxReceiveCount 3 | Execution states of every stage in [rs] (for example A2 "TaskFailed: exit code 4", B4 "TaskFailed: exit code 5"); F: poison received 3 times, DLQ 0 to 1 (section 2.7) |
+
+Every scale event shown (UTC):
+
+| Run | Component | Scale-out | Scale-in |
+|---|---|---|---|
+| B1 attempt 7 | EMR | 2 to 3 nodes: requested 2026-11-22 06:51:02.046, running 06:53:26.504 | 3 to 2: 06:54:38.270; then 0 at 06:59:12.740 (termination) |
+| B1 attempt 8 | EMR | 2 to 3: requested 08:53:57.677, running 08:56:24.520 | 3 to 2: 08:58:36.631; then 0 at 09:01:32.218 (termination) |
+| B3 | EMR | 2 to 3: requested 14:50:54.403, running 14:53:20.296 | none before termination (all released 15:09:22.315) |
+| C-r2 | embedding worker | 0 to 1: 2026-11-21 20:28:54.633 | 1 to 0: 20:37:08.154 |
+| C-r3 | embedding worker | 0 to 1: 23:12:54.682 | 1 to 0: 23:20:08.165 (Successful at 23:20:41.037, recheck) |
+| F | embedding worker | 0 to 1: 23:30:15.925 | 1 to 0: 23:56:08.175 |
+| D-r1 | API service | none | none |
+
+The gate asks for at least one scale-out and one scale-in event. EMR (B1 attempts 7 and 8) and the embedding worker
+(C-r2, C-r3 and F) each show both. All timestamps above are UTC. The derived tables convert every raw value and keep
+the original in `atRaw` ([idx]; per-run `provenance.json`).
+
+## 4. Costs and limits
+
+### 4.1 Billed amounts (read by the human)
+
+| Read | AWS | Anthropic | Voyage | Source |
+|---|---|---|---|---|
+| 2026-11-20 | $0.44 | $0.01 | $0 | [rs] line 30 |
+| 2026-11-21 (twice) | $0.44 | $0.01 | $0 | [rs] lines 69 and 86 |
+| 2026-11-22 about 00:35 | $0.49 | $0.11 | $0 | [rs] line 197 |
+| 2026-11-22 (before the B deploy) | not re-read | $0.39 | not re-read | [rs] line 222 |
+| 2026-11-22 about 06:40 | $1.19 | $0.60 | $0 | [rs] line 236 |
+| 2026-11-22, after B4-r1 | $1.92 | $0.63 | $0 | [rs] line 315 |
+| 2026-11-22, after the `0e4f441` deploy | $3.78 | not re-read | not re-read | [rs] line 436 |
+| **2026-11-23, for this write-up** | **$3.78** | **$0.63** | **$0** | human decision in [wo56] |
+
+**Billed total read on 2026-11-23: $3.78 + $0.63 + $0 = $4.41.** This is a **lower bound**. AWS billing lags by up
+to about 24 hours ([rs] lines 197, 316 and 436). The last reading may not include the final day's usage: the B4 fix
+on `db.r6g.large`, the reruns and the hours up to the teardown. There is no final total here. A final figure needs a
+later bill reading.
+
+The run log also recorded the orchestrator's own estimate on 2026-11-22, including unbilled usage: "about $8 to
+$10" ([rs] line 436). That is an estimate, not a bill.
+
+### 4.2 Derived per-experiment estimates (public prices)
+
+| Combined experiment | Estimate | What it covers | Source |
+|---|---|---|---|
+| A (attempt 5 chain) | $0.1695 | Hadoop 0.358 EMR instance-hours and Spark 0.471, each x $0.193; ER task window 0.130 h x $0.06586; loader task window 0.027 h x $0.02830 | [ca] `costNotes` |
+| B (attempt 8 chain) | $0.4083 | Hadoop 0.718 EMR instance-hours and Spark 1.143, each x $0.193; ER task window 0.181 h x $0.24132; loader task window 0.044 h x $0.12672 | [cb] `costNotes` |
+
+Not estimated there: Anthropic (ER adjudication), Voyage, Neptune I/O, S3, DynamoDB and CloudWatch ([ca], [cb]).
+The estimates cover only the stage runs in each chain. A's loader line is the final pass A4-r5-r2. B's loader line
+is B4-r3 only, not B4's 29-minute pass, r1, r2, the diagnostic pass or the two rerun passes. Earlier failed attempts,
+the idle stack hours and the deploys are not in them. Prices are quoted from the manifests ([fr] `argsSources`) and
+the public price notes [price].
+
+Model-call estimates from the D and E collectors (list-price estimates, not bills): D $0.381754, E $0.064107 from the
+call logs ([dsum], [esum] `modelCallCosts`).
+
+### 4.3 Cap, alerts, bounds and stack hours
+
+- **Course cap: $25 cumulative**, including Phases 12 to 14, AWS usage covered by credits, Anthropic and Voyage
+  ([budget] line 7, professor approval condition 5). The run log's ceiling with the 30 % reserve was $17.50
+  ([rs] line 317).
+- **Budget alerts:** AWS budget $25 with alert thresholds $13, $19 and $22 (`budget_alert_thresholds_usd`, in the
+  full plan at `a41ad5c`, [rs] line 93).
+- **Cost bounds in the approval records** (`max-cost-usd`; each equals the manifest's `costBoundUsd` unless noted):
+
+  | Run | Record bound |
+  |---|---|
+  | A1-r5, A2-r5, A3-r5 | $0.45 each |
+  | A4-r5, A4-r5-r1, A4-r5-r2 | $0.25 each |
+  | B1 | $0.76 (B's total bound over B1 to B4: $6.36) |
+  | B2 / B3 | $0.60 / $0.99 |
+  | B4, B4-r1, B4-r2, B4-r3 | $4.01 each (experiment records). Batch records: B4 $4.01; r1 and r2 $0.50; r3 $3.10 |
+  | B4 diagnostic pass; rerun passes 1 and 2 (batch records) | $3.10 each |
+  | C, C-r2, C-r3 | $0.30 each |
+  | D-r1 | $2.50 |
+  | E-r2 | $0.68 |
+  | F | $0.10 |
+
+  Sources: the `human-gate-experiment-*.md` and `human-gate-batch-*.md` records under `docs/agent-runs/phase-15/`.
+  The B4-r3 experiment record was signed with its running-cost box left **unticked**, a decision the human recorded
+  ("Commit as is."). On conservative bounds, $13.77 + $4.01 = $17.78 is above the $17.50 line ([rs] lines 379-382).
+- **Stack hours:** the idle stack costs about $0.14 to $0.20 per hour on `db.t4g.medium` ([budget] line 19;
+  [rs] line 418), and about $0.55 per hour with the Neptune writer on `db.r6g.large` ([rs] line 508). The r6g.large
+  class adds $0.2357 per hour at public prices ([rs] line 465). The full stack was up from 2026-11-21 14:03 ([rs]
+  line 418) to the teardown on 2026-11-23, about 00:47 to 01:05 ([rs] line 512).
+
+## 5. Failures and attempts
+
+Nothing below was discarded. Each raw directory is kept under `target/`, and each redacted copy is under [xcopies]
+unless noted ([fr] `runSelection`).
+
+**Experiment A** (any code change outside `docs/agent-runs/` restarts the chain from A1 at a new attempt number):
+
+- A1 (attempt 1), 2026-11-21 14:51 to 15:05: SUCCEEDED ([rs] line 107).
+- A2 (attempt 1), 15:16 to 15:18: FAILED. ER task exit 4 DEPENDENCY; runner exit 3. "model clients not built: voyage-4-lite needs
+  models.embeddingProvider = voyage": the ER task had no embedding provider ([rs] lines 112-113). Fixed in Terraform
+  (P15-WO-21a), so A restarted at attempt 2.
+- A1-r2 SUCCEEDED and A2-r2 SUCCEEDED ([rs] lines 122 and 124).
+- A3-r2, 16:23 to 16:31: FAILED. `NoSuchMethodError` in `ScalaRuntime.wrapRefArray`: the Scala 2.13 jar ran on EMR's
+  Scala 2.12 Spark ([rs] lines 126-127 and 129). Fixed by a staged Apache Spark 3.5.9 for Scala 2.13 (P15-WO-24),
+  so A restarted at attempt 3.
+- A1-r3 and A2-r3 SUCCEEDED ([rs] lines 144 and 148).
+- A3-r3, 18:41 to 18:55: FAILED. "Wrong FS": the pass-through copy opened a curated-bucket file with the
+  graph-bucket S3A FileSystem ([rs] line 150). Fixed in the Spark module (P15-WO-26), so A restarted at attempt 4.
+- A1-r4 and A2-r4 SUCCEEDED ([rs] lines 163 and 165).
+- A3-r4, 21:04 to 21:19: FAILED. `ClassNotFoundException` for EMR's `DirectFileOutputCommitter` on the Apache Spark
+  classpath ([rs] lines 166-167). Fixed by a committer setting (P15-WO-32), so A restarted at attempt 5.
+- A1-r5, A2-r5 and A3-r5 SUCCEEDED ([rs] lines 175, 177 and 180).
+- A4-r5, 23:31: FAILED. Loader task exit 4 DEPENDENCY; runner exit 3. The Voyage key was not read (`SdkClientException`); judged intermittent
+  ([rs] lines 181 and 183).
+- A4-r5-r1, 23:50 to 23:57: runner exit 3; loader task exit 5, INCOMPLETE (PARTIAL: Neptune loads pending) ([rs] line 187). **Naming departure:**
+  the retry is named `p15-a4-loader-10k-r5-r1` with `--attempt 5`. This departs from the documented canonical-ID
+  retry rule. The human accepted it knowingly ("Yes, r5-r1 retry", [rs] line 184).
+- A4-r5-r2, 2026-11-22 00:03 to 00:05: SUCCEEDED; the run is COMPLETED ([rs] line 189).
+
+**Experiment B.** B's attempt numbers start at 6. The Hadoop output root is keyed by attempt number alone, and
+Experiment A had used attempts 1 to 5 under `out/attempt-<n>/`, so B1 attempt 1 was refused ([rs] lines 226-227).
+B then used attempt numbers A never used: 6, then 7 and 8 after each fix.
+
+- B1 attempt 1, 2026-11-22 05:25: FAILED before any AWS write. The attempt-keyed output prefix `out/attempt-1/` had
+  already been used by A ([rs] line 226).
+- B1 attempt 6, 05:50: FAILED in 2 s, no cluster. EMR refused a Spot task fleet with target 0 (ValidationException)
+  ([rs] line 228). Fixed by P15-WO-42.
+- B1 attempt 7, 06:38 to 07:00: SUCCEEDED, with scale-out and scale-in ([rs] line 237).
+- B2 attempt 7, 07:07: FAILED. ER task exit 6 REFUSED (runner exit 3), `NegativeArraySizeException`. A 32-bit overflow in UTF-8 encoding of
+  the 813 M-character candidates file ([rs] lines 238 and 241; no redacted copy, [fr]). Fixed by P15-WO-43, so B
+  restarted at attempt 8.
+- B1, B2 and B3 attempt 8 SUCCEEDED ([rs] lines 249, 251 and 262).
+- B4, 15:48 to 16:18: runner exit 3; loader task exit 5, INCOMPLETE (PARTIAL) (both Neptune loads later found FAILED) ([rs] lines 280-293 and 353).
+- B4-r1, 18:55: runner exit 3; no task started. All 16 input reads failed on an expired AWS sign-in, which the check reported as
+  "changed" inputs ([rs] lines 305-311).
+- B4-r2, 19:30: runner exit 3; loader task exit 5, INCOMPLETE (PARTIAL). It found B4's loads FAILED and resubmitted them ([rs] lines 332-353).
+- B4-r3, 20:06: runner exit 3; loader task exit 5, INCOMPLETE (PARTIAL), same shape. The record's stop rule applied: no r4 ([rs] lines 384-390).
+- Outside the experiment (direct batch tasks, no runner): the first `--execute` of the B4 diagnostic pass was
+  refused with "NoCredentials" before any execution was created, because no `--deployer-profile` was given ([rs]
+  line 444). The rerun of the diagnostic pass, 22:23 to 22:26, loader task exit 5 (INCOMPLETE), recorded the OOM
+  cause ([rs] lines 443-449). Rerun pass 1, 2026-11-23 00:16 to 00:19, loader task exit 5 (INCOMPLETE), resubmitted at LOW on db.r6g.large. Rerun pass 2,
+  00:37 to 00:39, loader task exit 0, COMPLETED (section 2.2).
+
+**Experiment C:**
+
+- C attempt 1, 2026-11-21 17:56: FAILED. Every `send-message-batch` exited 252 (ParamValidation, input through
+  `/dev/stdin`), so 0 of 300 messages were accepted. The runner was cut off, so there is no run record ([rs] lines
+  145 and 147). Redacted copy made with `--no-raw-sums` ([rs] line 545).
+- C-r2: runner exit 3, a collector defect (section 2.4). C-r3: runner exit 3, a collector timing race (section 2.4).
+
+**D, E and F:** D-r1, E-r2 and F SUCCEEDED. The manifests `p15-d-query-load`, `p15-e-retrieval-modes` and
+`p15-e-retrieval-modes-r1` were never run ([fr]).
+
+**Around the experiments** (not experiment runs):
+
+- The first full apply failed: "The field \"AllocationStrategy\" is not supported by Step Functions" ([rs] line 95).
+- The smoke test after A4 had a 504 and five abstentions before it passed at 2026-11-22 00:26:14 ([rs] lines
+  190-195).
+
+## 6. Limitations
+
+Each item is checked against the cited evidence.
+
+1. **Dataset skew.** Both DBLP prefixes are head prefixes of `reference/` and `data/` records, with no conference or
+   journal papers. The human kept them and stated the skew as a limitation ([rs] line 79).
+2. **Enrichment inputs are bounded samples.** OpenAlex and Crossref are samples; **the ORCID input is three synthetic
+   files** (`orcid-synthetic-9999-0000-0000-*.xml` in [ca] `inputChecksums`; [rs] line 102).
+3. **Hadoop candidate cap K=5 in B.** B's ER input would not fit without it. The cap kept 774,173 match candidates
+   and dropped 3,193,055 (rule `blocking-candidate-cap/1`) ([rs] lines 211 and 249). A ran uncapped. ER also hit its
+   per-task caps: A's WORK task overflow 365,963 [ca], and B's RESEARCHER_IDENTITY overflow 353,955 [cb]. A's
+   blocking job counted 8 oversized blocks and 6,511 block-overflow members ([rs] line 107).
+4. **ER model calls that failed closed.** Adjudication was capped at 100 provider calls. A2-r5 had 91 decided and 9
+   malformed, failed closed; B2 had 91 and 9. 24,693 (A) and 23,440 (B) candidates were skipped at the call budget
+   ([ca], [cb] `er.decisionsPerTask.llm`). Model decisions vary between runs: A2-r2 to A2-r5 failed closed 5, 7, 5
+   and 9 ([rs] lines 124, 148, 165 and 177).
+5. **DynamoDB writes above the planned arithmetic.** B4 wrote 975,287 items against the 430,980 the manifest's cost
+   arithmetic allowed. At most $1.22 against $0.539 planned ([rs] line 291).
+6. **Vector cap.** At most 10,000 real vectors in all [prof]. A loaded 1,000 of 28,976 summaries (27,976 withheld).
+   B loaded 8,397 of 164,071 (155,674 withheld). The vector ledger then stood at 10,000 of 10,000 ([ca], [cb]
+   `vectorsWithheldByCap`; [rs] line 290). E's vector scores measure this subset only [esum].
+7. **D's levels and no API scale-out.** D ran 1, 3, 5 and 10 clients, not 50 or 100. The API never scaled out, and why
+   is not verified (section 2.5).
+8. **The retrievers are one ECS service.** Graph retrieval, vector retrieval and synthesis run in-process in one
+   service, not separate services ([mD] `apiScaling`, "amendment 3").
+9. **OpenSearch was not built** [p12gate]; E has no fourth mode.
+10. **The B4 departure and the Neptune class difference.** B's load completed only through direct batch tasks after
+    loader and Neptune changes, on `db.r6g.large`, while A loaded on `db.t4g.medium`. Not like-for-like (section
+    2.2).
+11. **Loader resumes and `statusPolls = 1`.** Each loader pass polls Neptune once (`statusPolls: Int = 1`,
+    `modules/storage/src/main/scala/org/scholarchain/storage/load/LoadModel.scala` line 635). A pass therefore never
+    sees its own Neptune load finish, and the next pass records it. A needed three passes and B's fix two ([rs] lines
+    187-189, 355 and 488-499).
+12. **E's abstentions.** 13 of 34 answerable questions abstained, including all 10 text-style questions. There is no
+    title-lookup operation (section 2.6).
+13. **The before-cleanup `get-resources` inventory was missed.** It cannot be made after the fact. The signed
+    242-address destroy list and the apply stand in for it [inv].
+14. **The demo video is still to be recorded.** It needs a redeploy, and the human deferred it ("do demo later",
+    [wo56]; [rs] line 567).
+15. **Graph size against the README minimum.** The README recommends at least 1,000,000 graph edges in the scale
+    experiment, "subject to course budget". B's Neptune edge files hold 428,776 rows: AUTHORED 120,440 +
+    PUBLISHED_IN 28,066 + COAUTHORED_WITH 280,150 + HAS_TOPIC 120 + AFFILIATED_WITH 0, the PARQUET entries of [cb]
+    `spark.entries`. The professor approved reduced work counts [prof].
+16. **EMR pending work (YARN) is not in the derived set.** The README asks for pending work alongside EMR capacity.
+    The derived tables and plots show capacity and duration only (section 3). The redacted raw copies do hold the
+    EMR CloudWatch export (`emr/<stage>/cloudwatch-emr-metrics.json`, one-minute points, raw times in -06:00), but
+    no table or plot is derived from it. Its highest `ContainerPending` points are A1-r5 12, A3-r5 16, B1 attempt 7
+    14, B1 attempt 8 12 and B3 32 (read from those files under [xcopies] for this page; not derived or checked by a
+    tool).
+17. **One embedding worker.** `max_workers` is 1 (gate decision P13B-R6-01), so C and F show 0 to 1 to 0 only
+    (section 2.4).
+
+## 7. Cleanup and inventory
+
+- **Teardown:** under the signed record `human-gate-cleanup-course-2026-11-23.md` (environment `course`,
+  destroy-count 242), the human ran `scripts/cleanup.sh --env course --execute`, about 2026-11-23 00:47 to 01:05.
+  Result: "Apply complete! Resources: 0 added, 0 changed, 242 destroyed." and "cleanup complete; ScholarChainReadOnly
+  kept" ([rs] lines 511-517). The first `--execute` stopped at the record check before any change, because the
+  record was not yet committed ([rs] line 511).
+- Destroyed with their data: Neptune (no final snapshot), the 7 S3 buckets, S3 Vectors, DynamoDB, the stored API
+  tokens, ECR, the log groups and the budgets ([rs] line 516).
+- **Inventory after cleanup** [inv]: Terraform state 0 resources; `cleanup.sh` list mode "nothing is deployed in
+  course"; `get-resources` 92 tagged entries, each explained, none billable (75 INACTIVE task definitions, 12
+  terminated EMR clusters, 2 deleted ECS services, the INACTIVE ECS cluster, 2 stale gateway endpoint entries); 0
+  active EMR clusters; no VPC endpoints. **No live billable resource remains.** The `ScholarChainReadOnly` role is
+  kept on purpose.
+- After the teardown, `course.tfvars` was reverted to `db.t4g.medium` as a commit only (P15-WO-52;
+  `infra/terraform/envs/course/course.tfvars` line 68).
+
+## 8. Sources
+
+[rs]: agent-runs/phase-15/run-status.md
+[wo56]: agent-runs/phase-15/work-orders/P15-WO-56.md
+[derived]: agent-runs/phase-15/verification/derived/
+[replay]: agent-runs/phase-15/verification/test-logs/derive-all-replay-wo56.log
+[idx]: agent-runs/phase-15/verification/derived/INDEX.json
+[ca]: agent-runs/phase-15/verification/derived/combined/combined-a/experiment-summary.json
+[cb]: agent-runs/phase-15/verification/derived/combined/combined-b/experiment-summary.json
+[xcopies]: agent-runs/phase-15/verification/experiments/
+[c2]: agent-runs/phase-15/verification/experiments/p15-c-embedding-backlog-r2/raw-run-01/summary.json
+[c3]: agent-runs/phase-15/verification/experiments/p15-c-embedding-backlog-r3/summary.json
+[c3re]: agent-runs/phase-15/verification/experiments/p15-c-embedding-backlog-r3-recheck/scaling-activities-recheck.json
+[dsum]: agent-runs/phase-15/verification/experiments/p15-d-query-load-r1/summary.json
+[dcw]: agent-runs/phase-15/verification/experiments/p15-d-query-load-r1/aws/cloudwatch-metrics.json
+[esum]: agent-runs/phase-15/verification/experiments/p15-e-retrieval-modes-r2/summary.json
+[fsum]: agent-runs/phase-15/verification/experiments/p15-f-failure-recovery/summary.json
+[fph]: agent-runs/phase-15/verification/experiments/p15-f-failure-recovery/phases.jsonl
+[fcw]: agent-runs/phase-15/verification/experiments/p15-f-failure-recovery/aws/cloudwatch-metrics.json
+[b4d]: agent-runs/phase-15/verification/b4-diagnose/neptune-failure-steps.redacted.json
+[b4r]: agent-runs/phase-15/verification/b4-rerun/
+[inv]: agent-runs/phase-15/verification/inventory-after-cleanup/README.md
+[price]: agent-runs/phase-15/verification/public-pricing-2026-11-20.md
+[budget]: agent-runs/phase-15/drafts/budget-plan.md
+[rd]: agent-runs/phase-15/human-gate-experiment-p15-d-query-load-r1.md
+[r51]: agent-runs/phase-15/reviews/P15-WO-51-code-reviewer.md
+[wo31]: agent-runs/phase-15/agent-reports/P15-WO-31-experiment-engineer.md
+[prof]: agent-runs/phase-13b/human-gate-professor-approval-2026-11-17.md
+[p12gate]: agent-runs/phase-12/human-gate.md
+[mD]: ../experiments/p15-d-query-load-r1/manifest.json
+[fr]: ../experiments/derive/final-runs.json
+[da]: ../experiments/derive/derive_all.py
+[sr]: ../experiments/pipeline/stage_run.py
+[re]: ../scripts/run-experiment.sh
+[rbt]: ../scripts/run-batch-task.sh
+
+Source list: [rs] run log; [wo56] this work order; [derived] [idx] [ca] [cb] [replay] derived set and its replay log; [xcopies] [c2] [c3] [c3re]
+[dsum] [dcw] [esum] [fsum] [fph] [fcw] redacted raw copies; [b4d] [b4r] B4 diagnosis and fix; [inv] inventory;
+[price] [budget] prices and budget plan; [rd] D approval record; [r51] [wo31] review and report; [prof] [p12gate]
+earlier human decisions; [mD] [fr] [da] [sr] [re] [rbt] manifests and scripts.

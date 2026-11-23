@@ -1,5 +1,11 @@
 # Storage adapters and loading (Phase 7, with the Phase 8 vector changes)
 
+**Phase 15 note (`documentation-engineer`, 2026-11-23, P15-WO-56).** The loader rule version is now
+`storage-loader/14` ([model] line 142), and the paragraph below is history: the loader ran live in Phase 15 on the
+course stack. The `/11` to `/14` changes are in the "Loader rule version" row of section 5.1. The live loads,
+including Experiment B's Neptune out-of-memory failure and its fix, are in [experiments.md](experiments.md),
+sections 2.1 and 2.2.
+
 **Phase 13b Part B status (P13B-B4, -B4-REPAIR-01 and -B4-REPAIR-02, storage side; uncommitted working tree).**
 The live AWS adapters now exist: S3, DynamoDB, S3 Vectors, Neptune (openCypher queries and the bulk loader), SQS and
 Secrets Manager, built by one factory `LiveClients` over the configuration, plus two new `storageApi` ports,
@@ -478,14 +484,14 @@ N3 and README fields "Settings"):
 | IDs | user-provided `:ID` on nodes and edges; `userProvidedEdgeIds` TRUE | Explicit relationship IDs let a failed load resume and detect duplicates ([limits]); [05a] M11 |
 | `mode` | NEW for a new staging folder; RESUME only to retry a FAILED load of the same folder; never AUTO | [s03] finding 2; [graph] `LoadMode` doc. Replaces Part A's AUTO ([r8] finding 2) |
 | `failOnError` | TRUE | [05a] |
-| `parallelism` | MEDIUM | openCypher loads can hit `LOAD_DATA_DEADLOCK`, fixed by lowering parallelism (the default is HIGH) ([limits]) |
+| `parallelism` | LOW since `storage-loader/14` (P15-WO-50; MEDIUM before) | openCypher loads can hit `LOAD_DATA_DEADLOCK`, fixed by lowering parallelism (the default is HIGH) ([limits]). Lowered to LOW after Experiment B's nodes load ran out of memory (`OUT_OF_MEMORY_ERROR`) on `db.t4g.medium` at MEDIUM; LOW and MEDIUM may both mean one thread on a 2-vCPU instance, and B's load completed at LOW on `db.r6g.large` ([model] lines 119 to 133, 546 to 549 and 629; [p15s50]; [experiments.md](experiments.md) section 2.2) |
 | `updateSingleCardinalityProperties` | TRUE | Kept by the human's "Latest run wins" decision (section 5.4) |
 | Requests | one load per kind (nodes, relationships); relationships wait on a pending nodes load and are not submitted if nodes failed | [s03] finding 1; 64-job queue limit ([limits]) |
 | Status polls | `statusPolls` default 1, wait `statusPollMillis` | [s03] finding 1, ASSUMPTIONS 8 |
 | Run lease | `leaseSeconds` default 900 (allowed 60 to 86400) | [s03] ASSUMPTIONS 8 |
 | Poll-versus-lease check | settings refused when `statusPollMillis + 5 x retry.maxTotalDelayMillis + 30 s >= leaseSeconds` | [s04] N3; see the round 12 finding 1 condition below |
 | Credential | IAM role (`iamRoleArn`); config key `neptune.loaderRoleArn` | `iamRoleArn` is recommended, access keys are deprecated ([limits]); [01e] |
-| Loader rule version | `storage-loader/10` (Phase 13b, P13B-B4, finding P11-R4-01: a load ID that a submit returns directly while the folder has a NOT_ACCEPTED attempt is recorded in that attempt's optional `acceptedAfter` and is the run's own for every later scan; section 16.2; P13B-B4-REPAIR-01 kept `/10`, because no record shape changed); was `storage-loader/9` (Phase 11, P11-REPAIR-22, finding P11-R3-01: the late-acceptance scan takes the load IDs of every attempt step of the run, RECONCILED ones included, as the run's own; no schema change; section 5.3.1); was `storage-loader/8` after P11-REPAIR-20 (continuation of finding P11-R2-01: every load listing checked against the open attempts of every folder, a final sweep after the pass's last submit, every late load polled, the attempt record's optional `checkedThrough`), `storage-loader/7` after P11-REPAIR-17 (P11-R2-01: late-acceptance check before each submit of a folder, superseded `SUBMIT_UNKNOWN` reconciled against its own folder), `storage-loader/6` after P11-REPAIR-06 (finding P11-R1-07: unknown-outcome Neptune submits recorded and reconciled before any retry, `SUBMIT_UNKNOWN`, `neptune-submit#<kind>#<nnn>`, `neptuneSubmitAttempts`), `storage-loader/5` after Phase 8 (P8-WO-01: embedding batches, renderer, embedding reuse, four new metadata keys), `storage-loader/4` after repair 05 and `storage-loader/3` after repair 04 | [p13b4] FILES MODIFIED and ASSUMPTIONS 1; [p13b4r1] P13B-R4-04; [model] lines 59 to 67 (P13B-B10-DOCS); [p11s22] RULE VERSION; [p11s20] VERSION; [p11s17] VERSION; [p11s06] DESIGN; [model] lines 17 to 60 [were 17 to 54] (Phase 11); [p8s01] "Phase 7 behaviour changed" item 1; [s05] DESIGN; [s04] README fields "Load report" |
+| Loader rule version | `storage-loader/14` (Phase 15, P15-WO-50: the default Neptune bulk-load `parallelism` is LOW instead of MEDIUM; no schema change); was `storage-loader/13` (P15-WO-48: a FAILED Neptune load's error detail is kept in a create-only RunLedger step `neptune-failure#<kind>#<loadId>`, one `neptune_load_failed` log line per failure; the opt-in is `resubmitFailedLoads = false`, a diagnosis-only pass that polls and records a FAILED load without resubmitting it, while the default `true` resubmits it once with RESUME; no CLI flag; additive schema only ([model] lines 115-116 and 598-604)); `storage-loader/12` (P15-WO-15: an opt-in total vector cap of a run, rule `vector-cap-v1`, the rest recorded `WITHHELD_BY_CAP`, so a capped run COMPLETEs); `storage-loader/11` (P15-WO-04 with P15-WO-04a: batched embedding requests, `embedCalls` counts provider requests, `RefusalCode.INTERRUPTED`); was `storage-loader/10` (Phase 13b, P13B-B4, finding P11-R4-01: a load ID that a submit returns directly while the folder has a NOT_ACCEPTED attempt is recorded in that attempt's optional `acceptedAfter` and is the run's own for every later scan; section 16.2; P13B-B4-REPAIR-01 kept `/10`, because no record shape changed); was `storage-loader/9` (Phase 11, P11-REPAIR-22, finding P11-R3-01: the late-acceptance scan takes the load IDs of every attempt step of the run, RECONCILED ones included, as the run's own; no schema change; section 5.3.1); was `storage-loader/8` after P11-REPAIR-20 (continuation of finding P11-R2-01: every load listing checked against the open attempts of every folder, a final sweep after the pass's last submit, every late load polled, the attempt record's optional `checkedThrough`), `storage-loader/7` after P11-REPAIR-17 (P11-R2-01: late-acceptance check before each submit of a folder, superseded `SUBMIT_UNKNOWN` reconciled against its own folder), `storage-loader/6` after P11-REPAIR-06 (finding P11-R1-07: unknown-outcome Neptune submits recorded and reconciled before any retry, `SUBMIT_UNKNOWN`, `neptune-submit#<kind>#<nnn>`, `neptuneSubmitAttempts`), `storage-loader/5` after Phase 8 (P8-WO-01: embedding batches, renderer, embedding reuse, four new metadata keys), `storage-loader/4` after repair 05 and `storage-loader/3` after repair 04 | [model] lines 68 to 142 (the `/11` to `/14` notes and `LoaderRuleVersion`, Phase 15); [p15s50]; [p15s48]; [p15s15]; [p15s04]; [p13b4] FILES MODIFIED and ASSUMPTIONS 1; [p13b4r1] P13B-R4-04; [model] lines 59 to 67 (P13B-B10-DOCS); [p11s22] RULE VERSION; [p11s20] VERSION; [p11s17] VERSION; [p11s06] DESIGN; [model] lines 17 to 60 [were 17 to 54] (Phase 11); [p8s01] "Phase 7 behaviour changed" item 1; [s05] DESIGN; [s04] README fields "Load report" |
 
 The loader builds its settings from config-v1 (`LoadSettings.fromConfig(cfg, loaderId, clock)`). A missing
 `neptune.loaderRoleArn` is a CONFIGURATION refusal at that key, never a fallback; the role-ARN rule is core's,
@@ -1687,7 +1693,7 @@ From [05a] "Idempotency", as changed by repair 03 and repair 04 ([s03] and [s04]
    resubmitted with RESUME; a new set is a new folder loaded with NEW (sections 5.2, 5.3).
 5. Items and vectors are read first: absent written, identical unchanged, different rejected.
 6. Objects are create-only (If-None-Match); rejection files and the load report are content-addressed.
-7. Neptune user-provided `:ID`s, mode NEW or RESUME (never AUTO), failOnError TRUE, parallelism MEDIUM,
+7. Neptune user-provided `:ID`s, mode NEW or RESUME (never AUTO), failOnError TRUE, parallelism LOW (MEDIUM before `storage-loader/14`),
    updateSingleCardinalityProperties TRUE.
 8. Unchanged ledger state writes nothing. A resume of an incomplete run writes the lease and ledger steps.
 9. Embeddings are computed only for a vector step that is not COMPLETED ([s04]). Since Phase 8 they are also
@@ -2477,7 +2483,8 @@ grep -c 'accepted late: found in the final load listing of the pass: load-0001; 
 ```
 
 **Phase 13b note (P13B-B10-DOCS, 2026-11-18).** The first expected line of the block above no longer holds:
-P13B-B4 raised the rule version to `storage-loader/10`, which is now at `LoadModel.scala` line 67, and
+P13B-B4 raised the rule version to `storage-loader/10`, which was then at `LoadModel.scala` line 67 (historical;
+since Phase 15 `LoaderRuleVersion` is `storage-loader/14`, at line 142), and
 `neptuneSubmitAttempts` moved to line 384. The Phase 11 block is kept as history; the current lines are replayed in
 section 16.5. The other lines of this block were not replayed in this pass.
 
@@ -2724,6 +2731,10 @@ grep -n -E "Passed: Total 69,|Passed: Total 323|Total time: 1421|Recorded passin
 [vi]: ../modules/storage-api/src/main/scala/org/scholarchain/storage/api/schema/VectorIndexes.scala
 [layout]: ../modules/storage-api/src/main/scala/org/scholarchain/storage/api/schema/S3Layout.scala
 [model]: ../modules/storage/src/main/scala/org/scholarchain/storage/load/LoadModel.scala
+[p15s04]: agent-runs/phase-15/agent-reports/P15-WO-04-storage-engineer.md
+[p15s15]: agent-runs/phase-15/agent-reports/P15-WO-15-storage-engineer.md
+[p15s48]: agent-runs/phase-15/agent-reports/P15-WO-48-storage-engineer.md
+[p15s50]: agent-runs/phase-15/agent-reports/P15-WO-50-storage-engineer.md
 [loader]: ../modules/storage/src/main/scala/org/scholarchain/storage/load/RunLoader.scala
 [vload]: ../modules/storage/src/main/scala/org/scholarchain/storage/load/VectorLoad.scala
 [vbatch]: ../modules/storage/src/main/scala/org/scholarchain/storage/load/VectorBatches.scala
