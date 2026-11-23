@@ -475,3 +475,13 @@ Orchestrator log. Phase prompt: `prompt.md`. Human decisions are quoted with dat
       - Finding 7 (the engineer used grep after a `.key` guard block on a public price file) is for the human to decide.
   - Orchestrator note: the budget plan's Neptune rate ($0.093/h) rises by about $0.24/h while the stack runs on r6g.large.
 - Human, 2026-11-22: **"Commit, direct task"**. B4 is rerun as a direct loader task (`scripts/run-batch-task.sh --family loader` with a human batch record, on B3's Spark run `run-6754312695924b7e3721448d02a21ed1`) after the combined deploy (storage-loader/14 image and db.r6g.large). This is not a stage_run stage. **Recorded departure** from the chain rule: B's loader completion comes from a direct batch task on the same Spark run, with loader code and Neptune class changed after B3. It is to be noted in the final report, together with WO-51 C5 (not like-for-like with A).
+- Human, 2026-11-22: "Commit it" (`b0a4c0d`). Plan at `c7886db`: `target/plans/course/course-c7886db7bb0b-infra-20261122T235906Z.tfplan`, sha256 `9f35b9d9…0889`.
+  - Plan contents: 0 create, 4 update, 5 task-definition replacements, 0 delete, 0 IAM. 1 stateful update: `module.neptune.aws_neptune_cluster_instance.writer`, `instance_class` "db.t4g.medium" -> "db.r6g.large", 25 attributes unchanged. WO-51 C1 met.
+  - Deploy record `human-gate-deploy-repair-c7886db.md` (meets WO-51 C3).
+  - `deploy.sh --push-image --skip-smoke --execute`:
+    - images: services `sha256:9c5cbaab…`, batch `sha256:43f26813…`;
+    - jars: hadoop `ffae77af…` and spark `2497e6ca…`, both unchanged; services `d7420472…`;
+    - "Apply complete"; deployed revision `c7886db` (services `:15`, loader `scholarchain-course-loader:15`);
+    - the Neptune writer modify finished inside the apply;
+    - deployment record `target/deployments/course-20261123T000103Z/deployment.json`.
+  - Next: B4 rerun pass 1 (direct loader task, `drafts/batch-p15-b-loader-rerun-1-approval-proposal.md`, attempt 6, `loader:15`). Pass 2 follows about 20 to 40 minutes later, to record the loads LOADED.
