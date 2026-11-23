@@ -1,0 +1,338 @@
+# P15-WO-55 before log (experiment-engineer)
+# started (UTC): 2026-11-23T03:03:14Z
+# HEAD: c4e653066e9efd0a1e80aad3ee57fa686e57d51e
+# command: experiments/tests/wo55_logs.sh before <this log>, which runs
+#   (cd experiments/tests && SC_EXPERIMENT_LIB_DIR=<copy>/experiments/lib SC_EXPERIMENT_TEST_SCRIPTS_ROOT=<copy> PYTHONDONTWRITEBYTECODE=1 python3 -W default -m unittest test_wo55 -v)
+# copy: a fresh copy of experiments/ and load-tests/ under /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/ (removed after the run)
+# code under test: the copy, with these production files replaced by their HEAD versions:
+#   111e77fc55eae98f826cd0bf8f6fa79b515c27b058cecafbc1f7595296363a76  experiments/derive/derive_tables.py (HEAD)
+#   fc771c15c01a7ab7f8451bb673b11e6f6ab28d77be17a28ce13a85f3a0fb36d4  experiments/derive/redact_raw.py (HEAD)
+#   bacbf36e092ed9a440b48f61b276692306f54e395b2a6c9ddc02509402b04c92  experiments/pipeline/combine_stages.py (HEAD)
+# and these production files (added by P15-WO-55, absent at HEAD) removed from the copy:
+#   experiments/derive/derived_output.py
+#   experiments/derive/derive_all.py
+#   experiments/derive/final-runs.json
+# tests: the FINAL working-tree text, run from experiments/tests/:
+#   7542580275ba3318be1387df093a1aa5cc6f95d356ed5cee8abb03a99c7e980a  experiments/derive/derive_tables.py (final)
+#   2d523a15096fc56d190a1ed92a74071478aa008693da14fe5e1a1d83d0759279  experiments/derive/redact_raw.py (final)
+#   6a646fd1fd448e75a8012d5e5e6de2e1f9a5c17ea69c97a9803e06e57d70ac81  experiments/pipeline/combine_stages.py (final)
+#   6b5ef260c57e7dd2d53f18d814abd03c4d09a14c86b47e4c99a34397eed6526b  experiments/derive/derived_output.py (final)
+#   4cd3c0ea0d04273867bd7e95be8b9212258169f224ec4c6d7282831665fa809b  experiments/derive/derive_all.py (final)
+#   010c16972e01070b89194b4b68d0f8b966b335219fffe4118ff348730dbb9eb3  experiments/derive/final-runs.json (final)
+#   af32b7f544cab60d5814f21dec17a66a678d9f49ddef1482543b2cf431eb9fcb  experiments/tests/test_wo55.py (final)
+#   7b2376abf45985d47082fd05e272cd5fe9bf5ff26877a380fdec418cc3232410  experiments/tests/wo55_logs.sh (final)
+#   7663e4a18b8bc12832ae5ecab74bc3641ac209a1dba5a7e56ae936c6dcd11944  experiments/tests/mutants.py (final)
+#   e59029fca7c84ae8a48bb43ab1092b236c626de6ebd250dda2d9488ab838deca  experiments/tests/test_wo53.py (final)
+#   f4ece6aae8ea1a6bf8376c7d6271139dd9910b3887f900846128a5ba23e068e3  experiments/README.md (final)
+# ---- output ----
+test_summary_is_masked_and_utc_with_counts (test_wo55.CombineV2Test) ... FAIL
+test_list_names_the_final_runs (test_wo55.CommittedListTest) ... ERROR
+test_an_account_known_from_another_run_fails_closed (test_wo55.DeriveAllTest)
+Run cap holds ACCT2 bare (no context there); a stage directory holds it in an ARN. derive_tables ... FAIL
+test_args_that_are_not_the_quoted_args_are_refused (test_wo55.DeriveAllTest) ... FAIL
+test_non_empty_out_and_paths_outside_the_root_are_refused (test_wo55.DeriveAllTest) ... FAIL
+test_one_command_regenerates_identical_bytes_with_a_complete_index (test_wo55.DeriveAllTest) ... FAIL
+test_raw_directories_are_not_modified (test_wo55.DeriveAllTest) ... FAIL
+test_a_raw_input_that_differs_from_the_raw_sums_is_refused (test_wo55.DeriveTablesV2Test) ... FAIL
+test_a_timestamp_without_a_zone_is_refused (test_wo55.DeriveTablesV2Test) ... FAIL
+test_account_ids_are_masked_in_every_output_and_a_metric_stays (test_wo55.DeriveTablesV2Test) ... FAIL
+test_capacity_times_are_utc_with_the_raw_value_kept_and_plotted (test_wo55.DeriveTablesV2Test) ... FAIL
+test_d_latency_and_throughput_plots_by_clients (test_wo55.DeriveTablesV2Test) ... FAIL
+test_e_v3_modes_csv_answers_csv_and_plot (test_wo55.DeriveTablesV2Test) ... ERROR
+test_the_run_record_status_is_in_provenance_and_must_name_this_raw (test_wo55.DeriveTablesV2Test) ... FAIL
+test_the_same_raw_gives_the_same_bytes_and_a_relative_raw_directory (test_wo55.DeriveTablesV2Test) ... FAIL
+test_timeline_times_are_utc (test_wo55.DeriveTablesV2Test) ... FAIL
+test_masking_replaces_account_ids_in_context_and_known_ids_only (test_wo55.DerivedOutputUnitTest) ... ERROR
+test_the_check_fails_closed_and_never_prints_the_value (test_wo55.DerivedOutputUnitTest) ... ERROR
+test_utc_conversion_keeps_the_instant_and_the_fraction (test_wo55.DerivedOutputUnitTest) ... ERROR
+test_a_raw_file_that_changes_during_redaction_is_refused_before_the_index (test_wo55.RedactNoRawSumsTest) ... usage: redact_raw.py [-h] --raw RAW --out OUT [--runner-dir RUNNER_DIR]
+                     [--allow-offline-test-run]
+redact_raw.py: error: unrecognized arguments: --no-raw-sums
+FAIL
+test_default_mode_index_has_no_note (test_wo55.RedactNoRawSumsTest) ... ok
+test_default_mode_without_sums_still_stops_and_writes_nothing (test_wo55.RedactNoRawSumsTest) ... ok
+test_flag_refuses_a_sealed_raw_dir (test_wo55.RedactNoRawSumsTest) ... FAIL
+test_flag_refuses_a_symlink (test_wo55.RedactNoRawSumsTest) ... FAIL
+test_flag_refuses_an_out_inside_the_raw_dir (test_wo55.RedactNoRawSumsTest) ... FAIL
+test_unsealed_raw_is_redacted_with_the_note_and_the_raw_dir_is_unchanged (test_wo55.RedactNoRawSumsTest) ... FAIL
+test_value_checks_still_fail_closed_in_the_flag_mode (test_wo55.RedactNoRawSumsTest) ... FAIL
+
+======================================================================
+ERROR: test_list_names_the_final_runs (test_wo55.CommittedListTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ktran/Downloads/cs441/ScholarChain/experiments/tests/test_wo55.py", line 597, in test_list_names_the_final_runs
+    doc = helpers.load_json(os.path.join(DERIVE, "final-runs.json"))
+  File "/Users/ktran/Downloads/cs441/ScholarChain/experiments/tests/helpers.py", line 48, in load_json
+    with open(path) as f:
+FileNotFoundError: [Errno 2] No such file or directory: '/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T//sc-wo55-before-GHmYcF/experiments/derive/final-runs.json'
+
+======================================================================
+ERROR: test_e_v3_modes_csv_answers_csv_and_plot (test_wo55.DeriveTablesV2Test)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ktran/Downloads/cs441/ScholarChain/experiments/tests/test_wo55.py", line 384, in test_e_v3_modes_csv_answers_csv_and_plot
+    rows = self.read(out, "modes.csv").splitlines()
+  File "/Users/ktran/Downloads/cs441/ScholarChain/experiments/tests/test_wo55.py", line 294, in read
+    return helpers.read_bytes(os.path.join(out, rel)).decode()
+  File "/Users/ktran/Downloads/cs441/ScholarChain/experiments/tests/helpers.py", line 53, in read_bytes
+    with open(path, "rb") as f:
+FileNotFoundError: [Errno 2] No such file or directory: '/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/sc-exp-wo55-z1mx_vfe/out/modes.csv'
+
+======================================================================
+ERROR: test_masking_replaces_account_ids_in_context_and_known_ids_only (test_wo55.DerivedOutputUnitTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ktran/Downloads/cs441/ScholarChain/experiments/tests/test_wo55.py", line 239, in setUp
+    self.D = derive_module("derived_output")
+  File "/Users/ktran/Downloads/cs441/ScholarChain/experiments/tests/test_wo55.py", line 35, in derive_module
+    return importlib.import_module(name)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/importlib/__init__.py", line 127, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+  File "<frozen importlib._bootstrap>", line 1030, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1007, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 984, in _find_and_load_unlocked
+ModuleNotFoundError: No module named 'derived_output'
+
+======================================================================
+ERROR: test_the_check_fails_closed_and_never_prints_the_value (test_wo55.DerivedOutputUnitTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ktran/Downloads/cs441/ScholarChain/experiments/tests/test_wo55.py", line 239, in setUp
+    self.D = derive_module("derived_output")
+  File "/Users/ktran/Downloads/cs441/ScholarChain/experiments/tests/test_wo55.py", line 35, in derive_module
+    return importlib.import_module(name)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/importlib/__init__.py", line 127, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+  File "<frozen importlib._bootstrap>", line 1030, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1007, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 984, in _find_and_load_unlocked
+ModuleNotFoundError: No module named 'derived_output'
+
+======================================================================
+ERROR: test_utc_conversion_keeps_the_instant_and_the_fraction (test_wo55.DerivedOutputUnitTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ktran/Downloads/cs441/ScholarChain/experiments/tests/test_wo55.py", line 239, in setUp
+    self.D = derive_module("derived_output")
+  File "/Users/ktran/Downloads/cs441/ScholarChain/experiments/tests/test_wo55.py", line 35, in derive_module
+    return importlib.import_module(name)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/importlib/__init__.py", line 127, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+  File "<frozen importlib._bootstrap>", line 1030, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1007, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 984, in _find_and_load_unlocked
+ModuleNotFoundError: No module named 'derived_output'
+
+======================================================================
+FAIL: test_summary_is_masked_and_utc_with_counts (test_wo55.CombineV2Test)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ktran/Downloads/cs441/ScholarChain/experiments/tests/test_wo55.py", line 457, in test_summary_is_masked_and_utc_with_counts
+    self.assertNotIn(ACCT, text)
+AssertionError: '123456789012' unexpectedly found in '{\n  "capacity": {\n    "hadoop": {\n      "instances": [],\n      "peakInstancesRunning": 1,\n      "timeline": [\n        {\n          "at": "2026-11-21T20:30:00.500000-06:00",\n          "event": "requested",\n          "group": "if-CORE1",\n          "instancesRequestedOrRunning": 1,\n          "instancesRunning": 0,\n          "market": "ON_DEMAND"\n        },\n        {\n          "at": "2026-11-21T20:33:10.250000-06:00",\n          "event": "provisioned",\n          "group": "if-CORE1",\n          "instancesRequestedOrRunning": 1,\n          "instancesRunning": 1,\n          "market": "ON_DEMAND"\n        },\n        {\n          "at": "2026-11-22T02:40:00Z",\n          "event": "released",\n          "group": "if-CORE1",\n          "instancesRequestedOrRunning": 0,\n          "instancesRunning": 0,\n          "market": "ON_DEMAND"\n        }\n      ]\n    },\n    "spark": "not recorded"\n  },\n  "chainProblems": [],\n  "costEstimateUsd": 0.0094,\n  "costNotes": [\n    "hadoop EMR instance-hours 0.000 x 0.193 USD",\n    "er task window 0.100 h x 0.06586 USD (upper bound: the window includes polling)",\n    "loader task window 0.100 h x 0.02830 USD (upper bound: the window includes polling)",\n    "not estimated here: Anthropic (ER adjudication), Voyage, Neptune I/O, S3, DynamoDB, CloudWatch; see the provider consoles and the model-call logs"\n  ],\n  "er": "not recorded",\n  "experiment": "x",\n  "exportManifestPresent": "not recorded",\n  "firstRunChecks": [],\n  "hadoop": {\n    "elapsedMillisPerJob": "not recorded",\n    "frameworkNotRecordedForJobs": "not recorded",\n    "frameworkTotals": "not recorded",\n    "workCounters": {\n      "MB_MILLIS_MAPS": 987654321098\n    }\n  },\n  "hadoopMaxCandidatesPerMember": "not recorded",\n  "headShas": {\n    "er": null,\n    "hadoop": null,\n    "loader": null,\n    "spark": null\n  },\n  "ids": {\n    "hadoopExecutionArn": "arn:aws:states:us-east-1:123456789012:execution:sm:x"\n  },\n  "inputChecksums": "not recorded",\n  "inputs": {\n    "target/experiments/p15-x1/raw-run-01": {\n      "sha256sumsSha256": "e25c4a208c024617cb155bcb57ec3d32ad9f4889e1cd4c967f8b073af0b67802",\n      "stageResultSha256": "8cc1094db9d7a5bd41a22768cdc303d09494fc24608b7f670cab67b5e545e686"\n    },\n    "target/experiments/p15-x2/raw-run-01": {\n      "sha256sumsSha256": "b20a825a88b15c87ab081995d1b8e7e66f4ab29c5cfeb443293030febfe6863b",\n      "stageResultSha256": "5d8daff7e190f491a61418333b9a8980110fce3b668e7723d4bd71a9818e63d6"\n    },\n    "target/experiments/p15-x3/raw-run-01": {\n      "sha256sumsSha256": "6d92ef56e4ecff3a8a8fd77bdb6b8a61ba92b2c865f63f4d2e39c757d707175c",\n      "stageResultSha256": "9a24588ee5f0a02522ee916345307a70557c334e0bf624cd80ec6a94be5d7c7a"\n    },\n    "target/experiments/p15-x4/raw-run-01": {\n      "sha256sumsSha256": "c8e8c5c3e10adf7435a496c1578ea1e2eb08ae81c5c100560abd71297fcfa565",\n      "stageResultSha256": "c27df2bd8621a98a441a26c3078e299ba841cc66d23b8c37d20886fca00359f9"\n    }\n  },\n  "labels": {\n    "er": null,\n    "hadoop": null,\n    "loader": null,\n    "spark": null\n  },\n  "loader": "not recorded",\n  "offlineTestRuns": [],\n  "oneExperiment": "the four stages are one experiment, reported together; no code or configuration change between stages (checked by stage_run.py and here)",\n  "rule": "experiment-combine/1",\n  "schema": "experiment-combined-v1",\n  "spark": "not recorded",\n  "sparkFirstRunChecks": [],\n  "stageStatus": {\n    "er": "SUCCEEDED",\n    "hadoop": "SUCCEEDED",\n    "loader": "SUCCEEDED",\n    "spark": "SUCCEEDED"\n  },\n  "vectorsWithheldByCap": {\n    "from": "not recorded",\n    "value": "not recorded"\n  },\n  "windows": {\n    "er": {\n      "end": "2026-11-21T20:06:00Z",\n      "start": "2026-11-21T20:00:00Z"\n    },\n    "hadoop": {\n      "end": "2026-11-21T20:06:00Z",\n      "start": "2026-11-21T20:00:00Z"\n    },\n    "loader": {\n      "end": "2026-11-21T20:06:00Z",\n      "start": "2026-11-21T20:00:00Z"\n    },\n    "spark": {\n      "end": "2026-11-21T20:06:00Z",\n      "start": "2026-11-21T20:00:00Z"\n    }\n  }\n}\n'
+
+======================================================================
+FAIL: test_an_account_known_from_another_run_fails_closed (test_wo55.DeriveAllTest)
+Run cap holds ACCT2 bare (no context there); a stage directory holds it in an ARN. derive_tables
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ktran/Downloads/cs441/ScholarChain/experiments/tests/test_wo55.py", line 556, in test_an_account_known_from_another_run_fails_closed
+    self.assertEqual(r.returncode, 3, r.stdout + r.stderr)
+AssertionError: 2 != 3 : /Library/Developer/CommandLineTools/usr/bin/python3: can't open file '/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T//sc-wo55-before-GHmYcF/experiments/derive/derive_all.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_args_that_are_not_the_quoted_args_are_refused (test_wo55.DeriveAllTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ktran/Downloads/cs441/ScholarChain/experiments/tests/test_wo55.py", line 584, in test_args_that_are_not_the_quoted_args_are_refused
+    self.assertIn("are not exactly the args of argsSources", r.stderr)
+AssertionError: 'are not exactly the args of argsSources' not found in "/Library/Developer/CommandLineTools/usr/bin/python3: can't open file '/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T//sc-wo55-before-GHmYcF/experiments/derive/derive_all.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_non_empty_out_and_paths_outside_the_root_are_refused (test_wo55.DeriveAllTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ktran/Downloads/cs441/ScholarChain/experiments/tests/test_wo55.py", line 566, in test_non_empty_out_and_paths_outside_the_root_are_refused
+    self.assertIn("--out exists and is not empty", r.stderr)
+AssertionError: '--out exists and is not empty' not found in "/Library/Developer/CommandLineTools/usr/bin/python3: can't open file '/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T//sc-wo55-before-GHmYcF/experiments/derive/derive_all.py': [Errno 2] No such file or directory\n"
+
+======================================================================
+FAIL: test_one_command_regenerates_identical_bytes_with_a_complete_index (test_wo55.DeriveAllTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ktran/Downloads/cs441/ScholarChain/experiments/tests/test_wo55.py", line 506, in test_one_command_regenerates_identical_bytes_with_a_complete_index
+    self.assertEqual((r1.returncode, r2.returncode), (0, 0), r1.stderr + r2.stderr)
+AssertionError: Tuples differ: (2, 2) != (0, 0)
+
+First differing element 0:
+2
+0
+
+- (2, 2)
++ (0, 0) : /Library/Developer/CommandLineTools/usr/bin/python3: can't open file '/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T//sc-wo55-before-GHmYcF/experiments/derive/derive_all.py': [Errno 2] No such file or directory
+/Library/Developer/CommandLineTools/usr/bin/python3: can't open file '/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T//sc-wo55-before-GHmYcF/experiments/derive/derive_all.py': [Errno 2] No such file or directory
+
+
+======================================================================
+FAIL: test_raw_directories_are_not_modified (test_wo55.DeriveAllTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ktran/Downloads/cs441/ScholarChain/experiments/tests/test_wo55.py", line 589, in test_raw_directories_are_not_modified
+    self.assertEqual(self.run_all(os.path.join(self.tmp, "o")).returncode, 0)
+AssertionError: 2 != 0
+
+======================================================================
+FAIL: test_a_raw_input_that_differs_from_the_raw_sums_is_refused (test_wo55.DeriveTablesV2Test)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ktran/Downloads/cs441/ScholarChain/experiments/tests/test_wo55.py", line 361, in test_a_raw_input_that_differs_from_the_raw_sums_is_refused
+    self.assertNotEqual(r.returncode, 0)
+AssertionError: 0 == 0
+
+======================================================================
+FAIL: test_a_timestamp_without_a_zone_is_refused (test_wo55.DeriveTablesV2Test)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ktran/Downloads/cs441/ScholarChain/experiments/tests/test_wo55.py", line 352, in test_a_timestamp_without_a_zone_is_refused
+    self.assertEqual(r.returncode, 2)
+AssertionError: 0 != 2
+
+======================================================================
+FAIL: test_account_ids_are_masked_in_every_output_and_a_metric_stays (test_wo55.DeriveTablesV2Test)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ktran/Downloads/cs441/ScholarChain/experiments/tests/test_wo55.py", line 340, in test_account_ids_are_masked_in_every_output_and_a_metric_stays
+    self.assertNotIn(ACCT.encode(), data, rel)
+AssertionError: b'123456789012' unexpectedly found in b'cluster,at,event,group,market,requestedOrRunning,running\nhadoopCluster,2026-11-21T20:30:00.500000-06:00,requested,arn:aws:elasticmapreduce:us-east-1:123456789012:fleet/if-1,ON_DEMAND,1,0\nhadoopCluster,2026-11-21T20:33:10.250000-06:00,provisioned,arn:aws:elasticmapreduce:us-east-1:123456789012:fleet/if-1,ON_DEMAND,1,1\nhadoopCluster,2026-11-22T02:40:00Z,released,arn:aws:elasticmapreduce:us-east-1:123456789012:fleet/if-1,ON_DEMAND,0,0\n' : capacity.csv
+
+======================================================================
+FAIL: test_capacity_times_are_utc_with_the_raw_value_kept_and_plotted (test_wo55.DeriveTablesV2Test)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ktran/Downloads/cs441/ScholarChain/experiments/tests/test_wo55.py", line 302, in test_capacity_times_are_utc_with_the_raw_value_kept_and_plotted
+    self.assertEqual(rows[0], "cluster,at,atRaw,event,group,market,requestedOrRunning,running,provisionedCumulative")
+AssertionError: 'cluster,at,event,group,market,requestedOrRunning,running' != 'cluster,at,atRaw,event,group,market,requestedOrRunni[28 chars]tive'
+- cluster,at,event,group,market,requestedOrRunning,running
++ cluster,at,atRaw,event,group,market,requestedOrRunning,running,provisionedCumulative
+?           ++++++                                              ++++++++++++++++++++++
+
+
+======================================================================
+FAIL: test_d_latency_and_throughput_plots_by_clients (test_wo55.DeriveTablesV2Test)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ktran/Downloads/cs441/ScholarChain/experiments/tests/test_wo55.py", line 368, in test_d_latency_and_throughput_plots_by_clients
+    self.assertEqual(sorted(os.listdir(out)), ["levels-latency.svg", "levels-throughput.svg", "levels.csv",
+AssertionError: Lists differ: ['levels.csv', 'provenance.json'] != ['levels-latency.svg', 'levels-throughput.svg', 'levels.csv', 'provenance.json']
+
+First differing element 0:
+'levels.csv'
+'levels-latency.svg'
+
+Second list contains 2 additional elements.
+First extra element 2:
+'levels.csv'
+
+- ['levels.csv', 'provenance.json']
++ ['levels-latency.svg', 'levels-throughput.svg', 'levels.csv', 'provenance.json']
+
+======================================================================
+FAIL: test_the_run_record_status_is_in_provenance_and_must_name_this_raw (test_wo55.DeriveTablesV2Test)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ktran/Downloads/cs441/ScholarChain/experiments/tests/test_wo55.py", line 406, in test_the_run_record_status_is_in_provenance_and_must_name_this_raw
+    self.assertEqual(r.returncode, 0, r.stderr)
+AssertionError: 2 != 0 : usage: derive_tables.py [-h] --raw RAW --out OUT
+derive_tables.py: error: unrecognized arguments: --run-record runner/run-record.json
+
+
+======================================================================
+FAIL: test_the_same_raw_gives_the_same_bytes_and_a_relative_raw_directory (test_wo55.DeriveTablesV2Test)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ktran/Downloads/cs441/ScholarChain/experiments/tests/test_wo55.py", line 424, in test_the_same_raw_gives_the_same_bytes_and_a_relative_raw_directory
+    self.assertEqual(json.loads(self.read(os.path.join(self.tmp, "o1"), "provenance.json"))["rawDirectory"], "raw")
+AssertionError: '/private/var/folders/p0/0plyd50937qcqd5d7[36 chars]/raw' != 'raw'
+- /private/var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/sc-exp-wo55-4o9qp9t7/raw
++ raw
+
+
+======================================================================
+FAIL: test_timeline_times_are_utc (test_wo55.DeriveTablesV2Test)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ktran/Downloads/cs441/ScholarChain/experiments/tests/test_wo55.py", line 327, in test_timeline_times_are_utc
+    self.assertEqual([x.split(",")[0] for x in rows[1:]], ["2026-11-21T22:10:00.100Z", "2026-11-21T22:11:00.100Z"])
+AssertionError: Lists differ: ['2026-11-21T23:10:00.100+01:00', '2026-11-21T22:11:00.100Z'] != ['2026-11-21T22:10:00.100Z', '2026-11-21T22:11:00.100Z']
+
+First differing element 0:
+'2026-11-21T23:10:00.100+01:00'
+'2026-11-21T22:10:00.100Z'
+
+- ['2026-11-21T23:10:00.100+01:00', '2026-11-21T22:11:00.100Z']
+?               ^          ^^^^^^
+
++ ['2026-11-21T22:10:00.100Z', '2026-11-21T22:11:00.100Z']
+?               ^          ^
+
+
+======================================================================
+FAIL: test_a_raw_file_that_changes_during_redaction_is_refused_before_the_index (test_wo55.RedactNoRawSumsTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ktran/Downloads/cs441/ScholarChain/experiments/tests/test_wo55.py", line 232, in test_a_raw_file_that_changes_during_redaction_is_refused_before_the_index
+    self.assertIn("changed while it was redacted", str(cm.exception.code))
+AssertionError: 'changed while it was redacted' not found in '2'
+
+======================================================================
+FAIL: test_flag_refuses_a_sealed_raw_dir (test_wo55.RedactNoRawSumsTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ktran/Downloads/cs441/ScholarChain/experiments/tests/test_wo55.py", line 189, in test_flag_refuses_a_sealed_raw_dir
+    self.assertIn("use the default mode", r.stderr)
+AssertionError: 'use the default mode' not found in 'usage: redact_raw.py [-h] --raw RAW --out OUT [--runner-dir RUNNER_DIR]\n                     [--allow-offline-test-run]\nredact_raw.py: error: unrecognized arguments: --no-raw-sums\n'
+
+======================================================================
+FAIL: test_flag_refuses_a_symlink (test_wo55.RedactNoRawSumsTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ktran/Downloads/cs441/ScholarChain/experiments/tests/test_wo55.py", line 203, in test_flag_refuses_a_symlink
+    self.assertIn("not a regular file", r.stderr)
+AssertionError: 'not a regular file' not found in 'usage: redact_raw.py [-h] --raw RAW --out OUT [--runner-dir RUNNER_DIR]\n                     [--allow-offline-test-run]\nredact_raw.py: error: unrecognized arguments: --no-raw-sums\n'
+
+======================================================================
+FAIL: test_flag_refuses_an_out_inside_the_raw_dir (test_wo55.RedactNoRawSumsTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ktran/Downloads/cs441/ScholarChain/experiments/tests/test_wo55.py", line 196, in test_flag_refuses_an_out_inside_the_raw_dir
+    self.assertIn("inside --raw", r.stderr)
+AssertionError: 'inside --raw' not found in 'usage: redact_raw.py [-h] --raw RAW --out OUT [--runner-dir RUNNER_DIR]\n                     [--allow-offline-test-run]\nredact_raw.py: error: unrecognized arguments: --no-raw-sums\n'
+
+======================================================================
+FAIL: test_unsealed_raw_is_redacted_with_the_note_and_the_raw_dir_is_unchanged (test_wo55.RedactNoRawSumsTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ktran/Downloads/cs441/ScholarChain/experiments/tests/test_wo55.py", line 156, in test_unsealed_raw_is_redacted_with_the_note_and_the_raw_dir_is_unchanged
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : usage: redact_raw.py [-h] --raw RAW --out OUT [--runner-dir RUNNER_DIR]
+                     [--allow-offline-test-run]
+redact_raw.py: error: unrecognized arguments: --no-raw-sums
+
+
+======================================================================
+FAIL: test_value_checks_still_fail_closed_in_the_flag_mode (test_wo55.RedactNoRawSumsTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ktran/Downloads/cs441/ScholarChain/experiments/tests/test_wo55.py", line 208, in test_value_checks_still_fail_closed_in_the_flag_mode
+    self.assertEqual(r.returncode, 1)
+AssertionError: 2 != 1
+
+----------------------------------------------------------------------
+Ran 27 tests in 1.446s
+
+FAILED (failures=20, errors=5)
+# ---- end ----
+# finished (UTC): 2026-11-23T03:03:15Z
+# exit code: 1

@@ -1,0 +1,55 @@
+# P15-WO-55 after log (experiment-engineer)
+# started (UTC): 2026-11-23T03:03:16Z
+# HEAD: c4e653066e9efd0a1e80aad3ee57fa686e57d51e
+# command: experiments/tests/wo55_logs.sh after <this log>, which runs
+#   (cd experiments/tests && SC_EXPERIMENT_LIB_DIR=<copy>/experiments/lib SC_EXPERIMENT_TEST_SCRIPTS_ROOT=<copy> PYTHONDONTWRITEBYTECODE=1 python3 -W default -m unittest test_wo55 -v)
+# copy: a fresh copy of experiments/ and load-tests/ under /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/ (removed after the run)
+# code under test and tests: the FINAL working-tree text (the copy equals the working tree):
+#   7542580275ba3318be1387df093a1aa5cc6f95d356ed5cee8abb03a99c7e980a  experiments/derive/derive_tables.py (final)
+#   2d523a15096fc56d190a1ed92a74071478aa008693da14fe5e1a1d83d0759279  experiments/derive/redact_raw.py (final)
+#   6a646fd1fd448e75a8012d5e5e6de2e1f9a5c17ea69c97a9803e06e57d70ac81  experiments/pipeline/combine_stages.py (final)
+#   6b5ef260c57e7dd2d53f18d814abd03c4d09a14c86b47e4c99a34397eed6526b  experiments/derive/derived_output.py (final)
+#   4cd3c0ea0d04273867bd7e95be8b9212258169f224ec4c6d7282831665fa809b  experiments/derive/derive_all.py (final)
+#   010c16972e01070b89194b4b68d0f8b966b335219fffe4118ff348730dbb9eb3  experiments/derive/final-runs.json (final)
+#   af32b7f544cab60d5814f21dec17a66a678d9f49ddef1482543b2cf431eb9fcb  experiments/tests/test_wo55.py (final)
+#   7b2376abf45985d47082fd05e272cd5fe9bf5ff26877a380fdec418cc3232410  experiments/tests/wo55_logs.sh (final)
+#   7663e4a18b8bc12832ae5ecab74bc3641ac209a1dba5a7e56ae936c6dcd11944  experiments/tests/mutants.py (final)
+#   e59029fca7c84ae8a48bb43ab1092b236c626de6ebd250dda2d9488ab838deca  experiments/tests/test_wo53.py (final)
+#   f4ece6aae8ea1a6bf8376c7d6271139dd9910b3887f900846128a5ba23e068e3  experiments/README.md (final)
+# ---- output ----
+test_summary_is_masked_and_utc_with_counts (test_wo55.CombineV2Test) ... ok
+test_list_names_the_final_runs (test_wo55.CommittedListTest) ... ok
+test_an_account_known_from_another_run_fails_closed (test_wo55.DeriveAllTest)
+Run cap holds ACCT2 bare (no context there); a stage directory holds it in an ARN. derive_tables ... ok
+test_args_that_are_not_the_quoted_args_are_refused (test_wo55.DeriveAllTest) ... ok
+test_non_empty_out_and_paths_outside_the_root_are_refused (test_wo55.DeriveAllTest) ... ok
+test_one_command_regenerates_identical_bytes_with_a_complete_index (test_wo55.DeriveAllTest) ... ok
+test_raw_directories_are_not_modified (test_wo55.DeriveAllTest) ... ok
+test_a_raw_input_that_differs_from_the_raw_sums_is_refused (test_wo55.DeriveTablesV2Test) ... ok
+test_a_timestamp_without_a_zone_is_refused (test_wo55.DeriveTablesV2Test) ... ok
+test_account_ids_are_masked_in_every_output_and_a_metric_stays (test_wo55.DeriveTablesV2Test) ... ok
+test_capacity_times_are_utc_with_the_raw_value_kept_and_plotted (test_wo55.DeriveTablesV2Test) ... ok
+test_d_latency_and_throughput_plots_by_clients (test_wo55.DeriveTablesV2Test) ... ok
+test_e_v3_modes_csv_answers_csv_and_plot (test_wo55.DeriveTablesV2Test) ... ok
+test_the_run_record_status_is_in_provenance_and_must_name_this_raw (test_wo55.DeriveTablesV2Test) ... ok
+test_the_same_raw_gives_the_same_bytes_and_a_relative_raw_directory (test_wo55.DeriveTablesV2Test) ... ok
+test_timeline_times_are_utc (test_wo55.DeriveTablesV2Test) ... ok
+test_masking_replaces_account_ids_in_context_and_known_ids_only (test_wo55.DerivedOutputUnitTest) ... ok
+test_the_check_fails_closed_and_never_prints_the_value (test_wo55.DerivedOutputUnitTest) ... ok
+test_utc_conversion_keeps_the_instant_and_the_fraction (test_wo55.DerivedOutputUnitTest) ... ok
+test_a_raw_file_that_changes_during_redaction_is_refused_before_the_index (test_wo55.RedactNoRawSumsTest) ... ok
+test_default_mode_index_has_no_note (test_wo55.RedactNoRawSumsTest) ... ok
+test_default_mode_without_sums_still_stops_and_writes_nothing (test_wo55.RedactNoRawSumsTest) ... ok
+test_flag_refuses_a_sealed_raw_dir (test_wo55.RedactNoRawSumsTest) ... ok
+test_flag_refuses_a_symlink (test_wo55.RedactNoRawSumsTest) ... ok
+test_flag_refuses_an_out_inside_the_raw_dir (test_wo55.RedactNoRawSumsTest) ... ok
+test_unsealed_raw_is_redacted_with_the_note_and_the_raw_dir_is_unchanged (test_wo55.RedactNoRawSumsTest) ... ok
+test_value_checks_still_fail_closed_in_the_flag_mode (test_wo55.RedactNoRawSumsTest) ... ok
+
+----------------------------------------------------------------------
+Ran 27 tests in 4.715s
+
+OK
+# ---- end ----
+# finished (UTC): 2026-11-23T03:03:20Z
+# exit code: 0

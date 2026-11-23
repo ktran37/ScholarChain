@@ -1,0 +1,112 @@
+{
+  "schema": "experiment-derive-final-runs-v1",
+  "note": "The final Phase 15 runs whose derived tables and plots form the derived set (P15-WO-55). Read by experiments/derive/derive_all.py. Paths are relative to the repository root; raw directories are under target/ (gitignored) and are never written. Every run keeps the status its run record gives (FAILED runs are derived and labelled, not dropped). The attempts NOT in the derived set are listed in runSelection with where each is recorded.",
+  "combined": [
+    {
+      "name": "combined-a",
+      "experiment": "A (10k): A1-r5, A2-r5, A3-r5, A4-r5-r2",
+      "stageDirs": [
+        "target/experiments/p15-a1-hadoop-10k-r5/raw-run-01",
+        "target/experiments/p15-a2-er-10k-r5/raw-run-01",
+        "target/experiments/p15-a3-spark-10k-r5/raw-run-01",
+        "target/experiments/p15-a4-loader-10k-r5-r2/raw-run-01"
+      ],
+      "args": ["--emr-node-usd-per-hour", "0.193", "--er-task-usd-per-hour", "0.06586"],
+      "argsSources": [
+        {"args": ["--emr-node-usd-per-hour", "0.193"], "manifest": "experiments/p15-a1-hadoop-10k-r5/manifest.json",
+         "line": 33, "field": "stageCostBoundScope", "quote": "one EMR execution (<= 2 nodes x 60 min x 0.193 USD)"},
+        {"args": ["--er-task-usd-per-hour", "0.06586"], "manifest": "experiments/p15-a2-er-10k-r5/manifest.json",
+         "line": 33, "field": "stageCostBoundScope", "quote": "the ER task (<= 30 min x 0.06586 USD/h)"}
+      ],
+      "defaultsUsed": "--loader-task-usd-per-hour: combine_stages.py default 0.0283; the A4 manifest (experiments/p15-a4-loader-10k-r5-r2/manifest.json:33) states no loader price"
+    },
+    {
+      "name": "combined-b",
+      "experiment": "B (50k) attempt 8: B1 raw-run-04, B2 raw-run-02, B3 raw-run-01, B4-r3 raw-run-01",
+      "stageDirs": [
+        "target/experiments/p15-b1-hadoop-50k/raw-run-04",
+        "target/experiments/p15-b2-er-50k/raw-run-02",
+        "target/experiments/p15-b3-spark-50k/raw-run-01",
+        "target/experiments/p15-b4-loader-50k-r3/raw-run-01"
+      ],
+      "args": ["--er-task-usd-per-hour", "0.24132", "--loader-task-usd-per-hour", "0.12672"],
+      "argsSources": [
+        {"args": ["--er-task-usd-per-hour", "0.24132"], "manifest": "experiments/p15-b2-er-50k/manifest.json",
+         "line": 52, "field": "erTaskSize", "quote": "combine_stages.py for B runs with --er-task-usd-per-hour 0.24132"},
+        {"args": ["--loader-task-usd-per-hour", "0.12672"], "manifest": "experiments/p15-b4-loader-50k-r3/manifest.json",
+         "line": 33, "field": "stageCostBoundScope",
+         "quote": "the loader task <= 45 min x 0.12672 USD/h (2 vCPU / 16 GB ARM, P15-WO-39a: 2 x 0.03238 + 16 x 0.00356 + 0.005 public IPv4)"}
+      ],
+      "defaultsUsed": "--emr-node-usd-per-hour: combine_stages.py default 0.193, equal to the B manifests' per-node price (experiments/p15-b1-hadoop-50k/manifest.json:33: m6g.xlarge on demand, EC2 0.154 + EMR 0.039 each)"
+    }
+  ],
+  "runs": [
+    {"name": "p15-a1-hadoop-10k-r5_raw-run-01", "raw": "target/experiments/p15-a1-hadoop-10k-r5/raw-run-01",
+     "runnerDir": "target/experiments/p15-a1-hadoop-10k-r5/20261121T224450Z"},
+    {"name": "p15-a3-spark-10k-r5_raw-run-01", "raw": "target/experiments/p15-a3-spark-10k-r5/raw-run-01",
+     "runnerDir": "target/experiments/p15-a3-spark-10k-r5/20261121T231055Z"},
+    {"name": "p15-b1-hadoop-50k_raw-run-03", "raw": "target/experiments/p15-b1-hadoop-50k/raw-run-03",
+     "runnerDir": "target/experiments/p15-b1-hadoop-50k/20261122T063838Z"},
+    {"name": "p15-b1-hadoop-50k_raw-run-04", "raw": "target/experiments/p15-b1-hadoop-50k/raw-run-04",
+     "runnerDir": "target/experiments/p15-b1-hadoop-50k/20261122T084139Z"},
+    {"name": "p15-b3-spark-50k_raw-run-01", "raw": "target/experiments/p15-b3-spark-50k/raw-run-01",
+     "runnerDir": "target/experiments/p15-b3-spark-50k/20261122T144340Z"},
+    {"name": "p15-c-embedding-backlog-r3_raw-run-01", "raw": "target/experiments/p15-c-embedding-backlog-r3/raw-run-01",
+     "runnerDir": "target/experiments/p15-c-embedding-backlog-r3/20261121T230948Z"},
+    {"name": "p15-c-embedding-backlog-r2_raw-run-01", "raw": "target/experiments/p15-c-embedding-backlog-r2/raw-run-01",
+     "runnerDir": "target/experiments/p15-c-embedding-backlog-r2/20261121T202509Z"},
+    {"name": "p15-f-failure-recovery_raw-run-01", "raw": "target/experiments/p15-f-failure-recovery/raw-run-01",
+     "runnerDir": "target/experiments/p15-f-failure-recovery/20261121T232616Z"},
+    {"name": "p15-d-query-load-r1_raw-run-01", "raw": "target/experiments/p15-d-query-load-r1/raw-run-01",
+     "runnerDir": "target/experiments/p15-d-query-load-r1/20261122T024445Z"},
+    {"name": "p15-e-retrieval-modes-r2_raw-run-01", "raw": "target/experiments/p15-e-retrieval-modes-r2/raw-run-01",
+     "runnerDir": "target/experiments/p15-e-retrieval-modes-r2/20261122T020504Z"}
+  ],
+  "runSelection": {
+    "rule": "The derived set holds the final A chain (r5), the B attempt-8 chain, B1 attempt 7 (raw-run-03, whose chain was refused at B2), C-r2, C-r3, F, D-r1 and E-r2. Every other attempt is listed here with its label and where it is recorded; none is deleted, and each raw directory is kept under target/.",
+    "notInDerivedSet": [
+      {"attempt": "C attempt 1 (p15-c-embedding-backlog)", "raw": "target/experiments/p15-c-embedding-backlog/raw-run-01",
+       "label": "FAILED: the runner was cut off, so there is no run-record.json and no SHA256SUMS; 0 of 300 messages accepted",
+       "recordedIn": ["docs/agent-runs/phase-15/run-status.md",
+                      "docs/agent-runs/phase-15/verification/experiments/p15-c-embedding-backlog/raw-run-01/ (redacted copy made with redact_raw.py --no-raw-sums, P15-WO-55; written by the orchestrator)"]},
+      {"attempt": "A3-r3 and A3-r4 (p15-a3-spark-10k-r3, -r4)",
+       "raw": "target/experiments/p15-a3-spark-10k-r3/raw-run-01, target/experiments/p15-a3-spark-10k-r4/raw-run-01",
+       "label": "FAILED: the Spark stage ended with exit 1",
+       "recordedIn": ["docs/agent-runs/phase-15/run-status.md",
+                      "docs/agent-runs/phase-15/verification/experiments/p15-a3-spark-10k-r3/raw-run-01/",
+                      "docs/agent-runs/phase-15/verification/experiments/p15-a3-spark-10k-r4/raw-run-01/"]},
+      {"attempt": "earlier A attempts: A1, A1-r2 to A1-r4, A2, A2-r2 to A2-r4, A3-r2, A4-r5, A4-r5-r1",
+       "raw": "target/experiments/<id>/raw-run-01",
+       "label": "superseded by the r5 chain (A4-r5-r2 is the final loader pass); each keeps its own run-record status",
+       "recordedIn": ["docs/agent-runs/phase-15/run-status.md", "docs/agent-runs/phase-15/verification/experiments/<id>/"]},
+      {"attempt": "B1 attempt 1 (p15-b1-hadoop-50k raw-run-01)", "raw": "target/experiments/p15-b1-hadoop-50k/raw-run-01",
+       "label": "FAILED before any AWS write (the attempt-keyed output root was already used by A)",
+       "recordedIn": ["docs/agent-runs/phase-15/run-status.md",
+                      "docs/agent-runs/phase-15/verification/experiments/p15-b1-hadoop-50k/raw-run-01/"]},
+      {"attempt": "B1 attempt 6 (p15-b1-hadoop-50k raw-run-02)", "raw": "target/experiments/p15-b1-hadoop-50k/raw-run-02",
+       "label": "FAILED at the EMR CreateClusterManaged state; no cluster",
+       "recordedIn": ["docs/agent-runs/phase-15/run-status.md",
+                      "docs/agent-runs/phase-15/verification/experiments/p15-b1-hadoop-50k/raw-run-02/"]},
+      {"attempt": "B2 attempt 7 (p15-b2-er-50k raw-run-01)", "raw": "target/experiments/p15-b2-er-50k/raw-run-01",
+       "label": "FAILED: the ER task refused the run (exit 6, NegativeArraySizeException)",
+       "recordedIn": ["docs/agent-runs/phase-15/run-status.md",
+                      "experiments/README.md (the P15-WO-44 paragraph); no redacted copy under verification/experiments/"]},
+      {"attempt": "B4, B4-r1 and B4-r2 (p15-b4-loader-50k, -r1, -r2)",
+       "raw": "target/experiments/p15-b4-loader-50k/raw-run-01, target/experiments/p15-b4-loader-50k-r1/raw-run-01, target/experiments/p15-b4-loader-50k-r2/raw-run-01",
+       "label": "FAILED, exit 3 (B4 and B4-r2: loader pass PARTIAL; B4-r1: nothing ran); B4-r3 is the stage in combined-b",
+       "recordedIn": ["docs/agent-runs/phase-15/run-status.md",
+                      "docs/agent-runs/phase-15/verification/experiments/p15-b4-loader-50k/raw-run-01/",
+                      "docs/agent-runs/phase-15/verification/experiments/p15-b4-loader-50k-r1/raw-run-01/",
+                      "docs/agent-runs/phase-15/verification/experiments/p15-b4-loader-50k-r2/raw-run-01/"]},
+      {"attempt": "B4 diagnostic pass and B4 rerun passes 1 and 2",
+       "raw": "none: direct batch tasks (run-batch-task.sh), not run-experiment.sh runs, so there is no raw-run directory",
+       "label": "diagnostic pass and rerun pass 1: exit 5 (INCOMPLETE, as expected for a pass that resubmits); rerun pass 2 SUCCEEDED (exit 0)",
+       "recordedIn": ["docs/agent-runs/phase-15/run-status.md", "docs/agent-runs/phase-15/verification/b4-diagnose/",
+                      "docs/agent-runs/phase-15/verification/b4-rerun/"]},
+      {"attempt": "p15-d-query-load, p15-e-retrieval-modes and p15-e-retrieval-modes-r1",
+       "raw": "none: never run",
+       "label": "not run (D-r1 and E-r2 replace them)",
+       "recordedIn": ["experiments/README.md (layout table)"]}
+    ]
+  }
+}

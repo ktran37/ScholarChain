@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Offline: combines the four stage runs of Experiment A (or B) into ONE experiment report
-(owner: experiment-engineer; rule experiment-combine/1). The stages are one experiment
+(owner: experiment-engineer; rule experiment-combine/2). The stages are one experiment
 (README Phase 15); this script checks that they form one unbroken chain and writes a derived
 summary into a NEW directory. It reads only raw stage outputs and never changes them.
 
@@ -14,6 +14,13 @@ previousStage.outputDir is the stage before it; experiment, snapshot, attempt an
 run IDs carried forward agree. Cost estimate (a calculation from public prices, not a bill):
 EMR instance-hours from list-instances timelines x the node price, batch task minutes x the task
 price; model, Voyage, Neptune I/O, S3 and DynamoDB are listed as not estimated here.
+
+Rule 2 (P15-WO-55; derive/derived_output.py experiment-derived-output/1): the summary is derived
+output, so every full timestamp string in it is rewritten to UTC (`...Z`; the raw values stay in the
+stage directories, whose sha256 is in `inputs`) and every AWS account ID is masked as
+`<ACCOUNT-ID>` (the redact_raw.py account patterns plus every known account ID of the stage
+directories). The check fails closed: a timestamp without a zone (exit 2) or an account ID left
+after masking (exit 3) writes nothing. `derivedOutput` in the summary records the counts.
 """
 
 import argparse
@@ -22,6 +29,9 @@ import hashlib
 import json
 import os
 import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "derive"))
+import derived_output as D  # noqa: E402
 
 ORDER = ("hadoop", "er", "spark", "loader")
 NR = "not recorded"
@@ -148,7 +158,7 @@ def main():
             notes.append("%s task window %.3f h x %.5f USD (upper bound: the window includes polling)" % (label, h, price))
     hc = by.get("hadoop", ({}, {}))[1]
     summary = {
-        "schema": "experiment-combined-v1", "rule": "experiment-combine/1",
+        "schema": "experiment-combined-v1", "rule": "experiment-combine/2",
         "oneExperiment": "the four stages are one experiment, reported together; no code or configuration change "
                          "between stages (checked by stage_run.py and here)",
         "experiment": stages[0][1].get("experiment") if stages else NR,
@@ -176,10 +186,25 @@ def main():
             "provider consoles and the model-call logs"],
         "inputs": inputs,
     }
+    try:
+        summary, converted = D.normalize_json(summary)
+        known = D.known_accounts_in_dirs(a.stage_dir)
+        _, masked, known = D.mask_accounts(json.dumps(summary, indent=2, sort_keys=True), known, "experiment-summary.json")
+        summary["derivedOutput"] = {"rule": D.RULE, "timestampsConvertedToUtc": converted, "accountIdsMasked": masked,
+                                    "knownAccountIdCount": len(known)}
+        text, again, _ = D.mask_accounts(json.dumps(summary, indent=2, sort_keys=True) + "\n", known, "experiment-summary.json")
+        if again != masked:
+            raise D.AccountIdLeak("experiment-summary.json: masking is not stable (%d, then %d)" % (masked, again))
+    except ValueError as e:
+        print("::fail:: %s; nothing written" % e, file=sys.stderr)
+        return 2
+    except D.AccountIdLeak as e:
+        print("::fail:: %s; nothing written" % e, file=sys.stderr)
+        return 3
     os.makedirs(a.out, exist_ok=True)
     fd = os.open(os.path.join(a.out, "experiment-summary.json"), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
     with os.fdopen(fd, "w") as f:
-        f.write(json.dumps(summary, indent=2, sort_keys=True) + "\n")
+        f.write(text)
     print("chain problems: %d; stages %s; cost estimate %.4f USD" % (len(problems), summary["stageStatus"], cost))
     return 1 if problems else 0
 

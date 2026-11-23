@@ -293,8 +293,9 @@ class NestedRedactedCopyLedgerTest(unittest.TestCase):
 
     def test_the_committed_copies_alone_count_b4(self):
         """The repository's committed redacted copies only (as after a full `sbt clean`), linked into a sandbox:
-        B4's nested copy is counted at its cap 8,397. 9,700 = A 1,000 + B 8,397 + C-r3 300 + F 3; C-r2's 300 has no
-        committed redacted copy (target/ only), so it is not in this sum."""
+        B4's nested copy is counted at its cap 8,397. 9,700 = A 1,000 + B 8,397 + C-r3 300 + F 3; C-r2's 300 counts
+        only when its redacted copy exists (P15-WO-55: the orchestrator wrote it under verification/, not yet
+        committed when this was written), so the sum is 9,700 without it and 10,000 with it."""
         os.makedirs(os.path.join(self.root, "docs", "agent-runs", "phase-15", "verification"))
         os.symlink(os.path.join(helpers.REPO, VERIFICATION), os.path.join(self.root, VERIFICATION))
         led = sc_vectors.ledger(self.root)
@@ -303,7 +304,8 @@ class NestedRedactedCopyLedgerTest(unittest.TestCase):
         self.assertTrue(by_run[("loader-run", B_SPARK_RUN)]["dir"].startswith(
             os.path.join(VERIFICATION, "p15-b4-loader-50k")) and "raw-run-" in by_run[("loader-run", B_SPARK_RUN)]["dir"])
         self.assertEqual(by_run[("loader-run", A_SPARK_RUN)]["vectors"], 1000)
-        self.assertEqual(led["used"], 9700)
+        c_r2 = os.path.isdir(os.path.join(helpers.REPO, VERIFICATION, "p15-c-embedding-backlog-r2"))
+        self.assertEqual(led["used"], 9700 + (300 if c_r2 else 0))
 
 
 # ----------------------------------------------------------------------------------------------- item 3

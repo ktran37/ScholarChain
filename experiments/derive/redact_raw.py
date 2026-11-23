@@ -20,6 +20,17 @@ IDs were known, never their value.
 
 Usage: python3 -I experiments/derive/redact_raw.py --raw <outputDir> --out <new dir>
        [--runner-dir target/experiments/<id>/<UTC>]   (run-record.json, command.log, manifest.json)
+       [--no-raw-sums]
+
+--no-raw-sums (P15-WO-55; explicit, never the default): for a raw directory that has NO SHA256SUMS
+because the runner was cut off before it sealed the directory (C attempt 1). The sha256 of every
+regular file under --raw is computed at redaction time instead of being checked against the raw
+SHA256SUMS, and REDACTION-INDEX.json records `rawSha256Sums`: "raw SHA256SUMS absent (runner cut
+off); sums computed at redaction time". Every value check is the same. The mode refuses: a raw
+directory that HAS a SHA256SUMS (use the default mode), a symlink or other non-regular file under
+--raw, an --out inside --raw, and a raw file that changes while it is redacted (sums taken again
+before the index is written). It never writes into the raw directory. Without the flag, a missing
+SHA256SUMS stops the run as before (FileNotFoundError).
 
 Writes into --out (create-only; refuses a non-empty --out):
   <same relative paths>       redacted copies of every text file (gzip and binary files are NOT
@@ -169,6 +180,35 @@ def value_check(raw, red, is_json, counts=None, accounts=()):
     return True, "text values equal"
 
 
+NO_RAW_SUMS_NOTE = "raw SHA256SUMS absent (runner cut off); sums computed at redaction time"
+
+
+def unsealed_sources(raw, out):
+    """--no-raw-sums: (relative path, bytes) of every regular file under raw, sorted; refuses a raw
+    directory with a SHA256SUMS, a symlink or other non-regular entry, and an --out inside --raw."""
+    raw_real, out_real = os.path.realpath(raw), os.path.realpath(out)
+    if out_real == raw_real or out_real.startswith(raw_real + os.sep):
+        sys.exit("--no-raw-sums: --out is inside --raw: refusing (nothing is written into a raw directory)")
+    if os.path.lexists(os.path.join(raw, "SHA256SUMS")):
+        sys.exit("--no-raw-sums: %s has a SHA256SUMS; use the default mode, which checks it" % raw)
+    found = []
+    for d, dirs, files in os.walk(raw):
+        for n in dirs:
+            if os.path.islink(os.path.join(d, n)):
+                sys.exit("--no-raw-sums: %s is a symlink: refusing" % os.path.relpath(os.path.join(d, n), raw))
+        dirs.sort()
+        for n in files:
+            p = os.path.join(d, n)
+            if os.path.islink(p) or not os.path.isfile(p):
+                sys.exit("--no-raw-sums: %s is not a regular file: refusing" % os.path.relpath(p, raw))
+            found.append(os.path.relpath(p, raw).replace(os.sep, "/"))
+    out = []
+    for rel in sorted(found):
+        with open(os.path.join(raw, rel), "rb") as f:
+            out.append((rel, f.read()))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw", required=True)
@@ -176,25 +216,32 @@ def main():
     ap.add_argument("--runner-dir")
     ap.add_argument("--allow-offline-test-run", action="store_true",
                     help="write the copy of an offline test run anyway (it is still flagged in REDACTION-INDEX.json)")
+    ap.add_argument("--no-raw-sums", action="store_true",
+                    help="the raw directory has no SHA256SUMS because the runner was cut off: hash every raw file "
+                         "at redaction time and record that in REDACTION-INDEX.json (see the module docstring)")
     a = ap.parse_args()
     if os.path.exists(a.out) and os.listdir(a.out):
         sys.exit("--out exists and is not empty; redacted output is written to a new directory")
     sums_path = os.path.join(a.raw, "SHA256SUMS")
-    raw_sums = {}
-    with open(sums_path) as f:
-        for line in f:
-            h, _, rel = line.rstrip("\n").partition("  ")
-            raw_sums[rel] = h
-    sources = []
-    for rel, h in sorted(raw_sums.items()):
-        p = os.path.join(a.raw, rel)
-        with open(p, "rb") as f:
-            data = f.read()
-        if sha(data) != h:
-            sys.exit("raw file %s differs from SHA256SUMS: refusing" % rel)
-        sources.append((rel, data))
-    with open(sums_path, "rb") as f:
-        sources.append(("SHA256SUMS", f.read()))
+    if a.no_raw_sums:
+        sources = unsealed_sources(a.raw, a.out)
+    else:
+        raw_sums = {}
+        with open(sums_path) as f:
+            for line in f:
+                h, _, rel = line.rstrip("\n").partition("  ")
+                raw_sums[rel] = h
+        sources = []
+        for rel, h in sorted(raw_sums.items()):
+            p = os.path.join(a.raw, rel)
+            with open(p, "rb") as f:
+                data = f.read()
+            if sha(data) != h:
+                sys.exit("raw file %s differs from SHA256SUMS: refusing" % rel)
+            sources.append((rel, data))
+        with open(sums_path, "rb") as f:
+            sources.append(("SHA256SUMS", f.read()))
+    raw_count = len(sources)
     if a.runner_dir:
         for name in sorted(os.listdir(a.runner_dir)):
             p = os.path.join(a.runner_dir, name)
@@ -239,17 +286,24 @@ def main():
         write(rel, out)
         entry.update({"copied": True, "redactedSha256": sha(out), "replacements": counts, "valueCheck": why, "valueCheckPassed": ok})
         index[rel] = entry
+    if a.no_raw_sums:
+        now = unsealed_sources(a.raw, a.out)
+        if [(r, sha(d)) for r, d in now] != [(r, sha(d)) for r, d in sources[:raw_count]]:
+            sys.exit("--no-raw-sums: the raw directory changed while it was redacted: refusing (no index written)")
     unredacted = "".join("%s  %s\n" % (index[r]["rawSha256"], r) for r in sorted(index))
     write("UNREDACTED-SHA256SUMS", unredacted.encode())
     raw_real = os.path.realpath(a.raw)
     raw_dir = (os.path.relpath(raw_real, REPO) if raw_real.startswith(REPO + os.sep)
                else "<outside the repository>/" + os.path.basename(raw_real))
-    write("REDACTION-INDEX.json", (json.dumps({"rule": RULE, "rawDirectory": raw_dir, "files": index,
-                                               "knownAccountIdCount": len(accounts),
-                                               "offlineTestRun": offline, "toolOverridesPresent": overrides},
-                                              indent=2, sort_keys=True) + "\n").encode())
+    doc = {"rule": RULE, "rawDirectory": raw_dir, "files": index, "knownAccountIdCount": len(accounts),
+           "offlineTestRun": offline, "toolOverridesPresent": overrides}
+    if a.no_raw_sums:
+        doc["rawSha256Sums"] = NO_RAW_SUMS_NOTE
+    write("REDACTION-INDEX.json", (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode())
     write("REDACTED-SHA256SUMS", "".join("%s  %s\n" % (written[r], r) for r in sorted(written)).encode())
     print("files %d; copied %d; value checks failed %d" % (len(index), sum(1 for e in index.values() if e.get("copied")), failed))
+    if a.no_raw_sums:
+        print("NOTE: %s" % NO_RAW_SUMS_NOTE)
     if offline or overrides:
         print("FLAG: this raw output comes from an OFFLINE TEST run (overrides: %s); it is not experiment evidence"
               % (", ".join(overrides) or "none"))
