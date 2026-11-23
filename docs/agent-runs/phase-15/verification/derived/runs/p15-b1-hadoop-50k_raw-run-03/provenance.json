@@ -2,11 +2,112 @@
   "accountIdsMasked": {
     "capacity.csv": 0,
     "capacity.svg": 0,
+    "emr-cpu.csv": 0,
+    "emr-cpu.svg": 0,
     "emr-metrics.csv": 0,
     "emr-metrics.svg": 0
   },
-  "deriveVersion": "experiment-derive/3",
+  "deriveVersion": "experiment-derive/4",
   "derivedOutputRule": "experiment-derived-output/1",
+  "emrCpu": {
+    "collectedAfterRun": true,
+    "collectedAtUtc": "2026-11-23T20:27:28Z",
+    "instanceCount": 3,
+    "instances": {
+      "i-05189e1b03a53a5c9": {
+        "cluster": "hadoopCluster",
+        "instanceFleetId": "if-06855749VQVFWWIYYJU",
+        "role": "MASTER",
+        "stats": {
+          "Average": {
+            "firstMaxAt": "2026-11-22T06:40:00Z",
+            "max": 20.77888430565935,
+            "points": 4,
+            "requestedPeriodSeconds": 60,
+            "statusCode": "Complete"
+          },
+          "Maximum": {
+            "firstMaxAt": "2026-11-22T06:40:00Z",
+            "max": 50.32833333333333,
+            "points": 4,
+            "requestedPeriodSeconds": 60,
+            "statusCode": "Complete"
+          }
+        }
+      },
+      "i-05a975dfee46689e7": {
+        "cluster": "hadoopCluster",
+        "instanceFleetId": "if-01303682L8BA7AM17CLO",
+        "role": "CORE",
+        "stats": {
+          "Average": {
+            "firstMaxAt": "2026-11-22T06:45:00Z",
+            "max": 54.74898084401607,
+            "points": 4,
+            "requestedPeriodSeconds": 60,
+            "statusCode": "Complete"
+          },
+          "Maximum": {
+            "firstMaxAt": "2026-11-22T06:45:00Z",
+            "max": 64.68666666666667,
+            "points": 4,
+            "requestedPeriodSeconds": 60,
+            "statusCode": "Complete"
+          }
+        }
+      },
+      "i-0b2cda8dcfbce383e": {
+        "cluster": "hadoopCluster",
+        "instanceFleetId": "if-01303682L8BA7AM17CLO",
+        "role": "CORE",
+        "stats": {
+          "Average": {
+            "firstMaxAt": "2026-11-22T06:50:00Z",
+            "max": 14.247409518450375,
+            "points": 2,
+            "requestedPeriodSeconds": 60,
+            "statusCode": "Complete"
+          },
+          "Maximum": {
+            "firstMaxAt": "2026-11-22T06:50:00Z",
+            "max": 28.116666666666667,
+            "points": 2,
+            "requestedPeriodSeconds": 60,
+            "statusCode": "Complete"
+          }
+        }
+      }
+    },
+    "messages": [],
+    "observedPointSpacingSeconds": 300,
+    "outputs": [
+      "emr-cpu.csv",
+      "emr-cpu.svg"
+    ],
+    "pointCount": 20,
+    "requestedWindow": {
+      "end": "2026-11-22T07:04:12Z",
+      "start": "2026-11-22T06:33:59Z"
+    },
+    "resolutionNote": "the instances had basic monitoring, so CloudWatch returned 5-minute data points although Period 60 was requested",
+    "rolesFrom": [
+      "emr/hadoop/list-instances.json",
+      "emr/hadoop/list-instance-fleets.json"
+    ],
+    "source": {
+      "collection": "docs/agent-runs/phase-15/verification/post-run/emr-ec2-cpu",
+      "collectionSha256Sums": "verified for every input used",
+      "inputsSha256": {
+        "collection.json": "9de567414031b2ec3284b1fb90a00052b6720abe14241d4c7b97506685b140d1",
+        "p15-b1-hadoop-50k_raw-run-03/request.json": "bd973ce9049dfe1c819b6c11118a28dc28d4aba9fc18046dafe67d164094c000",
+        "p15-b1-hadoop-50k_raw-run-03/response.json": "ee58b198479926d83b0c21f7c00b47a34bc5d57adffdda3f868405f100d14748",
+        "p15-b1-hadoop-50k_raw-run-03/stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "run": "p15-b1-hadoop-50k_raw-run-03",
+      "stderrBytes": 0
+    },
+    "timestamps": "CloudWatch timestamps are period starts: a point or peak time covers the period that begins then (points 300 s apart here, 5-minute periods)"
+  },
   "emrMetrics": {
     "hadoopCluster": {
       "labelCount": 14,
@@ -111,6 +212,8 @@
   "outputs": [
     "capacity.csv",
     "capacity.svg",
+    "emr-cpu.csv",
+    "emr-cpu.svg",
     "emr-metrics.csv",
     "emr-metrics.svg",
     "provenance.json"
@@ -118,7 +221,9 @@
   "rawDirectory": "target/experiments/p15-b1-hadoop-50k/raw-run-03",
   "rawInputsSha256": {
     "collected-summary.json": "10bdf873faa9aa2a77bf1d33200bd5ac6cc5603b30be9c3faaf69c87f5b93ca3",
-    "emr/hadoop/cloudwatch-emr-metrics.json": "54dc2ffaf42860c51b1159a82013e040b053917bd6325be7faf946deb059ad23"
+    "emr/hadoop/cloudwatch-emr-metrics.json": "54dc2ffaf42860c51b1159a82013e040b053917bd6325be7faf946deb059ad23",
+    "emr/hadoop/list-instance-fleets.json": "f143817b036df894f57b21798c4bcc99c684d8ce7fba8b51fbcf8ffe2bc9b0e2",
+    "emr/hadoop/list-instances.json": "613a82640e6bd114cf17f4b2d1cfe0550213928b061abd6432df7550a76563d5"
   },
   "rawSha256Sums": "verified for every input used",
   "runRecord": {
@@ -129,7 +234,8 @@
   },
   "timestampsConvertedToUtc": {
     "capacity.csv": 9,
+    "emr-cpu.csv": 20,
     "emr-metrics.csv": 126
   },
-  "timezone": "every timestamp in these outputs is UTC (...Z); capacity.csv and emr-metrics.csv atRaw hold the raw value"
+  "timezone": "every timestamp in these outputs is UTC (...Z); capacity.csv, emr-metrics.csv and emr-cpu.csv atRaw hold the raw value"
 }

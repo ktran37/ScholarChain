@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The whole derived set of the final experiment runs, from raw data, in ONE command (owner:
-experiment-engineer; rule experiment-derive-all/2, P15-WO-55 and P15-WO-57). Offline; standard library only; no
+experiment-engineer; rule experiment-derive-all/3, P15-WO-55, P15-WO-57 and P15-WO-59). Offline; standard library only; no
 AWS call. The runs come from a committed list file (default experiments/derive/final-runs.json),
 not from paths in prose.
 
@@ -10,8 +10,9 @@ Usage (from the repository root):
 Writes into --out (create-only; a non-empty --out is refused):
   combined/<name>/experiment-summary.json   pipeline/combine_stages.py (experiment-combine/2) per
                                             combined entry, with the entry's extra arguments
-  runs/<name>/...                           derive/derive_tables.py (experiment-derive/3) per run;
-                                            for an EMR run this includes emr-metrics.csv and .svg
+  runs/<name>/...                           derive/derive_tables.py (experiment-derive/4) per run;
+                                            for an EMR run this includes emr-metrics.csv and .svg, and
+                                            with postRunDir emr-cpu.csv and .svg
   INDEX.json                                every file with its sha256, size, source run(s) and run
                                             status (runStatus: the run record's status; for a combined
                                             summary, per stage directory); per step the command, exit
@@ -25,13 +26,23 @@ Checks (fail closed: exit 2 or 3 and no INDEX.json, so an output without INDEX.j
 list paths are relative and inside the repository; a tool exits with an unexpected code (exit 2);
 an AWS account ID found in context in any listed raw directory, or any account pattern, appears in
 any output file (exit 3); a full timestamp that is not UTC appears in any JSON or CSV output
-(the atRaw column of capacity.csv and emr-metrics.csv excepted; exit 2); a run's expectOutputs
+(the atRaw column of capacity.csv, emr-metrics.csv and emr-cpu.csv excepted; exit 2); a run's expectOutputs
 (optional in the list) names an output derive_tables.py did not write, or a provenance.json has a
 deriveVersion other than rules.derive (exit 2). Exit 1: written, but a combined chain reported problems
 (combine_stages exit 1; the summary lists them). Exit 0: written and clean.
 
 experiment-derive-all/2 (P15-WO-57): rules.derive is experiment-derive/3, the run entries may name
 expectOutputs (checked, and copied into the step), and "timezone" names emr-metrics.csv atRaw.
+
+experiment-derive-all/3 (P15-WO-59): rules.derive is experiment-derive/4. A run entry may name
+postRunDir, a run directory of a post-run collection (<collection>/<run name>; the last part must
+be the entry's name), passed to derive_tables.py as --post-run. The run's provenance.json must then
+carry emrCpu with collectedAfterRun true and a UTC collectedAtUtc (else exit 2). In INDEX.json the
+step gains a second source (the post-run directory with collectedAfterRun, collectedAtUtc and the
+sha256 of the collection's SHA256SUMS), every file derived from it (emr-cpu.csv, emr-cpu.svg and the
+run's provenance.json) lists both sources and a postRunSource marked collectedAfterRun, and
+postRunCollections lists each collection. --out inside a post-run collection is refused, and the
+account sweep includes every post-run collection. Every other entry is unchanged.
 
 Reproducible: the same list, tools and raw data give the same bytes (no clock, no absolute path,
 no host name; every listing is sorted). Compare two outputs with `diff -r`.
@@ -52,8 +63,8 @@ if HERE not in sys.path:
     sys.path.insert(0, HERE)
 import derived_output as D  # noqa: E402
 
-RULE = "experiment-derive-all/2"
-DERIVE_RULE = "experiment-derive/3"  # the rule of derive_tables.py (DERIVE_VERSION there)
+RULE = "experiment-derive-all/3"
+DERIVE_RULE = "experiment-derive/4"  # the rule of derive_tables.py (DERIVE_VERSION there)
 EXPERIMENTS = os.path.dirname(HERE)
 REPO = os.path.realpath(os.path.dirname(EXPERIMENTS))
 TOOLS = {"experiments/derive/derive_all.py": os.path.join(HERE, "derive_all.py"),
@@ -109,6 +120,10 @@ def load_list(path, root):
         rel_path(r.get("raw"), root, "raw directory")
         if r.get("runnerDir") is not None:
             rel_path(r["runnerDir"], root, "runner directory")
+        if r.get("postRunDir") is not None:
+            rel_path(r["postRunDir"], root, "post-run directory")
+            if r["postRunDir"].rstrip("/").split("/")[-1] != r["name"]:
+                raise Refusal("run %s: postRunDir %r does not end in the run's name" % (r["name"], r["postRunDir"]))
         exp = r.get("expectOutputs", [])
         if not isinstance(exp, list) or not all(isinstance(x, str) and NAME_RE.match(x) for x in exp):
             raise Refusal("run %s: expectOutputs must be a list of output file names" % r.get("name"))
@@ -193,8 +208,14 @@ def main():
             full = os.path.realpath(os.path.join(root, d))
             if out == full or out.startswith(full + os.sep):
                 raise Refusal("--out is inside the raw directory %s" % d)
+        post_colls = sorted({os.path.dirname(r["postRunDir"].rstrip("/")) for r in lst.get("runs", []) if r.get("postRunDir")})
+        for d in post_colls:
+            full = os.path.realpath(os.path.join(root, d))
+            if out == full or out.startswith(full + os.sep):
+                raise Refusal("--out is inside the post-run collection %s" % d)
         os.makedirs(out, exist_ok=True)
         steps, sources, statuses, worst = [], {}, {}, 0
+        post_files, collections = {}, {}
         for c in lst.get("combined", []):
             rel_out = "combined/%s" % c["name"]
             argv = ["experiments/pipeline/combine_stages.py"] + sum([["--stage-dir", d] for d in c["stageDirs"]], []) \
@@ -217,13 +238,15 @@ def main():
             rel_out = "runs/%s" % r["name"]
             status = run_status(root, r)
             rr = ["--run-record", r["runnerDir"] + "/run-record.json"] if "runRecordSha256" in status else []
+            rr += ["--post-run", r["postRunDir"]] if r.get("postRunDir") else []
             argv = ["experiments/derive/derive_tables.py", "--raw", r["raw"], "--out", "<out>/" + rel_out] + rr
             rc, so, se = run_tool([TOOLS["experiments/derive/derive_tables.py"], "--raw", r["raw"], "--out",
                                    os.path.join(out, rel_out)] + rr, root)
             if rc != 0:
                 raise Refusal("derive_tables.py for %s exited %d: %s" % (r["name"], rc, se.strip()[-400:]))
             with open(os.path.join(out, rel_out, "provenance.json")) as f:
-                got = json.load(f).get("deriveVersion")
+                prov = json.load(f)
+            got = prov.get("deriveVersion")
             if got != DERIVE_RULE:
                 raise Refusal("%s: derive_tables.py wrote deriveVersion %r, not %s" % (r["name"], got, DERIVE_RULE))
             missing = [x for x in r.get("expectOutputs", []) if x not in so.splitlines()]
@@ -234,10 +257,26 @@ def main():
                     "sources": [{"dir": r["raw"], "rawSha256SumsSha256": raw_sums_sha(root, r["raw"])}]}
             if "expectOutputs" in r:
                 step["expectOutputs"] = {"names": list(r["expectOutputs"]), "result": "all written"}
+            if r.get("postRunDir"):
+                cpu = prov.get("emrCpu") if isinstance(prov.get("emrCpu"), dict) else {}
+                at = cpu.get("collectedAtUtc")
+                if cpu.get("collectedAfterRun") is not True or not D.is_timestamp(at) or not at.endswith("Z"):
+                    raise Refusal("%s: provenance.json does not carry emrCpu with collectedAfterRun true and a UTC "
+                                  "collectedAtUtc from %s" % (r["name"], r["postRunDir"]))
+                coll = os.path.dirname(r["postRunDir"].rstrip("/"))
+                post = {"dir": r["postRunDir"], "collectedAfterRun": True, "collectedAtUtc": at}
+                step["sources"].append(dict(post, collectionSha256SumsSha256=raw_sums_sha(root, coll)))
+                for name in list(cpu.get("outputs", [])) + ["provenance.json"]:
+                    post_files["%s/%s" % (rel_out, name)] = post
+                c = collections.setdefault(coll, {"collectedAfterRun": True, "collectedAtUtc": at, "runs": [],
+                                                  "sha256SumsSha256": raw_sums_sha(root, coll),
+                                                  "collectionJsonSha256": (cpu.get("source") or {}).get(
+                                                      "inputsSha256", {}).get("collection.json", "not recorded")})
+                c["runs"].append(r["name"])
             steps.append(step)
             sources[rel_out] = [r["raw"]]
             statuses[rel_out] = status["status"]
-        known = D.known_accounts_in_dirs([os.path.join(root, d) for d in raw_dirs])
+        known = D.known_accounts_in_dirs([os.path.join(root, d) for d in raw_dirs + post_colls])
         files = []
         for d, dirs, names in os.walk(out):
             dirs.sort()
@@ -253,6 +292,9 @@ def main():
                 top = "/".join(rel.split("/")[:2])
                 files.append({"path": rel, "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data),
                               "sources": sources.get(top, []), "runStatus": statuses.get(top, "not recorded")})
+                if rel in post_files:  # derived (in part) from a post-run collection: both sources, marked
+                    files[-1]["sources"] = sources.get(top, []) + [post_files[rel]["dir"]]
+                    files[-1]["postRunSource"] = post_files[rel]
         files.sort(key=lambda f: f["path"])
         index = {"schema": "experiment-derived-set-index-v1", "rule": RULE,
                  "regenerate": "python3 -I experiments/derive/derive_all.py --list %s --out <new directory>"
@@ -264,11 +306,13 @@ def main():
                           "sha256": sha_file(a.list)},
                  "tools": {k: sha_file(v) for k, v in sorted(TOOLS.items())},
                  "rules": {"derive": DERIVE_RULE, "combine": "experiment-combine/2", "derivedOutput": D.RULE},
-                 "timezone": "every timestamp in the derived files is UTC (...Z); the atRaw column of capacity.csv "
-                             "and emr-metrics.csv holds the raw value",
+                 "timezone": "every timestamp in the derived files is UTC (...Z); the atRaw column of capacity.csv, "
+                             "emr-metrics.csv and emr-cpu.csv holds the raw value",
                  "accountCheck": {"knownAccountIdCount": len(known), "filesChecked": len(files), "result": "passed"},
                  "runSelection": lst.get("runSelection", "not given in the list file"),
                  "steps": steps, "files": files}
+        if collections:
+            index["postRunCollections"] = collections
         text = json.dumps(index, indent=2, sort_keys=True) + "\n"
         D.assert_masked(text, known, "INDEX.json")
         with open(os.path.join(out, "INDEX.json"), "x") as f:

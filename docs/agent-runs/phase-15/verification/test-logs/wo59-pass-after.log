@@ -1,0 +1,43 @@
+# P15-WO-59 after log (experiment-engineer)
+# started (UTC): 2026-11-23T21:20:00Z
+# HEAD: 17b63be1b67c77b7a5312ba2f8311d0525e25475
+# command: experiments/tests/wo59_logs.sh after <this log>, which runs
+#   (cd experiments/tests && SC_EXPERIMENT_LIB_DIR=<copy>/experiments/lib SC_EXPERIMENT_TEST_SCRIPTS_ROOT=<copy> PYTHONDONTWRITEBYTECODE=1 python3 -W default -m unittest test_wo59 -v)
+# copy: a fresh copy of experiments/ and load-tests/ under $TMPDIR (removed after the run)
+# code under test and tests: the FINAL working-tree text (the copy equals the working tree):
+#   c39e93ad4ca03f672770e6f49685e5d238f611e9e6ea07b7445374fd86292d37  experiments/derive/derive_tables.py (final)
+#   e0065602b9a186945647dccb49d36ee0302b83dd3266b930671e77589102e936  experiments/derive/derive_all.py (final)
+#   fd483d06f167d22c30ac5bb07a69043a88431be48b83a9034d22edb64b470d47  experiments/derive/final-runs.json (final)
+#   18f834025a7ed5cb448c403709d1cfeeec7e2e35e8d7f3d8b068c05074a9175a  experiments/tests/test_wo59.py (final)
+#   5fdfc84c3103788098e9b8005c3bce2d459bc14417d58657c5ad2b641a365ee1  experiments/tests/wo59_logs.sh (final)
+#   fb4897394ecdfb95deb77ba7ebc1e596221beb856899e9fee210e66101ec552e  experiments/tests/test_wo57.py (final)
+#   94caa3c10333a57a8585e0544f5b7eaff78376ec6faae0b19d016510882d6865  experiments/tests/test_wo55.py (final)
+#   ac9c95488e99ff7fd0411c0465e4539d902818cdf079959c38a822dcc049d67f  experiments/tests/mutants.py (final)
+#   c7940e166ac19eb94703966c0a25b2583f97a73308403cf6fd7d2e3d55d5067e  experiments/README.md (final)
+# ---- output ----
+test_every_emr_run_names_its_post_run_dir_and_expects_emr_cpu (test_wo59.CommittedListV3Test) ... ok
+test_a_post_run_dir_not_named_for_the_run_or_an_out_inside_the_collection_is_refused (test_wo59.DeriveAllV3Test) ... ok
+test_a_provenance_without_collected_after_the_run_is_refused (test_wo59.DeriveAllV3Test)
+A copy of the tools whose derive_tables.py does not write emrCpu into provenance.json. ... ok
+test_post_run_files_are_in_the_index_marked_collected_after_the_run (test_wo59.DeriveAllV3Test) ... ok
+test_a_post_run_input_that_differs_from_or_is_missing_in_the_sums_is_refused (test_wo59.DeriveTablesV4Test) ... ok
+test_an_account_id_known_from_the_collection_is_masked (test_wo59.DeriveTablesV4Test) ... ok
+test_an_extra_listed_file_in_the_collection_is_accepted_and_not_an_input (test_wo59.DeriveTablesV4Test) ... ok
+test_emr_cpu_csv_is_utc_with_the_raw_value_kept_and_every_point_written (test_wo59.DeriveTablesV4Test) ... ok
+test_experiment_derive_3_outputs_keep_their_bytes (test_wo59.DeriveTablesV4Test)
+GOLDEN_V3: the sha256 of every output that experiment-derive/3 (HEAD 17b63be, derive_tables.py) ... ok
+test_out_inside_the_post_run_collection_is_refused (test_wo59.DeriveTablesV4Test) ... ok
+test_peak_per_instance_and_stat_is_the_first_maximum_in_utc (test_wo59.DeriveTablesV4Test) ... ok
+test_provenance_carries_collected_after_the_run_and_the_checked_sums (test_wo59.DeriveTablesV4Test) ... ok
+test_refusals_exit_2_and_write_nothing (test_wo59.DeriveTablesV4Test) ... ok
+test_roles_come_from_the_raw_fleets (test_wo59.DeriveTablesV4Test) ... ok
+test_svg_names_the_role_and_draws_average_solid_and_maximum_dashed (test_wo59.DeriveTablesV4Test) ... ok
+test_without_post_run_the_outputs_and_provenance_stay_as_before (test_wo59.DeriveTablesV4Test) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 9.466s
+
+OK
+# ---- end ----
+# finished (UTC): 2026-11-23T21:20:10Z
+# exit code: 0

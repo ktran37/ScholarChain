@@ -1,0 +1,115 @@
+{
+ "MetricDataQueries": [
+  {
+   "Id": "m0a",
+   "Label": "i-05a975dfee46689e7 Average",
+   "MetricStat": {
+    "Metric": {
+     "Namespace": "AWS/EC2",
+     "MetricName": "CPUUtilization",
+     "Dimensions": [
+      {
+       "Name": "InstanceId",
+       "Value": "i-05a975dfee46689e7"
+      }
+     ]
+    },
+    "Period": 60,
+    "Stat": "Average"
+   }
+  },
+  {
+   "Id": "m0m",
+   "Label": "i-05a975dfee46689e7 Maximum",
+   "MetricStat": {
+    "Metric": {
+     "Namespace": "AWS/EC2",
+     "MetricName": "CPUUtilization",
+     "Dimensions": [
+      {
+       "Name": "InstanceId",
+       "Value": "i-05a975dfee46689e7"
+      }
+     ]
+    },
+    "Period": 60,
+    "Stat": "Maximum"
+   }
+  },
+  {
+   "Id": "m1a",
+   "Label": "i-05189e1b03a53a5c9 Average",
+   "MetricStat": {
+    "Metric": {
+     "Namespace": "AWS/EC2",
+     "MetricName": "CPUUtilization",
+     "Dimensions": [
+      {
+       "Name": "InstanceId",
+       "Value": "i-05189e1b03a53a5c9"
+      }
+     ]
+    },
+    "Period": 60,
+    "Stat": "Average"
+   }
+  },
+  {
+   "Id": "m1m",
+   "Label": "i-05189e1b03a53a5c9 Maximum",
+   "MetricStat": {
+    "Metric": {
+     "Namespace": "AWS/EC2",
+     "MetricName": "CPUUtilization",
+     "Dimensions": [
+      {
+       "Name": "InstanceId",
+       "Value": "i-05189e1b03a53a5c9"
+      }
+     ]
+    },
+    "Period": 60,
+    "Stat": "Maximum"
+   }
+  },
+  {
+   "Id": "m2a",
+   "Label": "i-0b2cda8dcfbce383e Average",
+   "MetricStat": {
+    "Metric": {
+     "Namespace": "AWS/EC2",
+     "MetricName": "CPUUtilization",
+     "Dimensions": [
+      {
+       "Name": "InstanceId",
+       "Value": "i-0b2cda8dcfbce383e"
+      }
+     ]
+    },
+    "Period": 60,
+    "Stat": "Average"
+   }
+  },
+  {
+   "Id": "m2m",
+   "Label": "i-0b2cda8dcfbce383e Maximum",
+   "MetricStat": {
+    "Metric": {
+     "Namespace": "AWS/EC2",
+     "MetricName": "CPUUtilization",
+     "Dimensions": [
+      {
+       "Name": "InstanceId",
+       "Value": "i-0b2cda8dcfbce383e"
+      }
+     ]
+    },
+    "Period": 60,
+    "Stat": "Maximum"
+   }
+  }
+ ],
+ "StartTime": "2026-11-22T06:33:59Z",
+ "EndTime": "2026-11-22T07:04:12Z",
+ "ScanBy": "TimestampAscending"
+}

@@ -312,7 +312,7 @@ class DeriveTablesV2Test(Tmp):
         self.assertIn("seconds after 2026-11-22T02:30:00.500000Z", svg)
         self.assertNotIn("-06:00", svg)
         prov = json.loads(self.read(out, "provenance.json"))
-        self.assertEqual(prov["deriveVersion"], "experiment-derive/3")  # raised by P15-WO-57 (emr-metrics.csv/.svg)
+        self.assertEqual(prov["deriveVersion"], "experiment-derive/4")  # raised by P15-WO-57 and P15-WO-59 (emr-cpu.csv/.svg)
         self.assertEqual(prov["timestampsConvertedToUtc"], {"capacity.csv": 2})
         self.assertEqual(prov["rawSha256Sums"], "verified for every input used")
 

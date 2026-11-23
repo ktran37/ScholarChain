@@ -38,6 +38,8 @@ Every verdict ended as APPROVE, or as APPROVE WITH CONDITIONS with each conditio
 | `P15-WO-56-code-reviewer.md` | Phase 15 results report | APPROVE WITH CONDITIONS (commit set; closed) |
 | `P15-WO-57-code-reviewer.md` | EMR pending work in the derived set (experiment-derive/3) | APPROVE WITH CONDITIONS (condition 1: state "CloudWatch Maximum per 60 s"; routed to P15-WO-58) |
 | `P15-WO-58-code-reviewer.md` | `docs/experiments.md` for EMR pending work | APPROVE WITH CONDITIONS, then **APPROVE** on re-check (commit set condition) |
+| `P15-WO-59-code-reviewer.md` (post-gate) | EMR CPU from the post-run collection (experiment-derive/4) | APPROVE WITH CONDITIONS; 9 findings repaired in round 1; re-check APPROVE WITH CONDITIONS (commit-time C1 to C3) |
+| `P15-WO-60-code-reviewer.md` (post-gate) | `docs/experiments.md` for EMR CPU | APPROVE WITH CONDITIONS; 5 findings repaired in round 1; re-check APPROVE WITH CONDITIONS (commit set) |
 
 ## How conditions were closed
 

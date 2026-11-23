@@ -4,7 +4,7 @@
     "levels-throughput.svg": 0,
     "levels.csv": 0
   },
-  "deriveVersion": "experiment-derive/3",
+  "deriveVersion": "experiment-derive/4",
   "derivedOutputRule": "experiment-derived-output/1",
   "knownAccountIdCount": 0,
   "outputs": [

@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Derived tables and plots from RAW experiment output (owner: experiment-engineer; rule
-experiment-derive/3). Offline; standard library only; reads only the raw directory given and writes
-only into a NEW --out directory (create-only), so derived files can be regenerated at any time and
-never touch the raw files. The same raw directory gives the same bytes (no clock, no absolute path).
+experiment-derive/4). Offline; standard library only; reads only the raw directory given (and, with
+--post-run, one run directory of a post-run collection) and writes only into a NEW --out directory
+(create-only), so derived files can be regenerated at any time and never touch the raw files. The
+same inputs give the same bytes (no clock, no absolute path).
 
 Usage: python3 -I experiments/derive/derive_tables.py --raw <outputDir of one run> --out <new dir>
        [--run-record target/experiments/<id>/<UTC>/run-record.json]
+       [--post-run <collection>/<run name>]   (a run directory of a post-run collection, P15-WO-59)
 
 Writes, depending on what the raw directory holds:
   provenance.json        the raw directory (as given when relative, else repository-relative), the
@@ -36,6 +38,21 @@ Writes, depending on what the raw directory holds:
                          AppsPending, CoreNodesPending, TaskNodesPending), capacity (TotalUnitsRequested,
                          TotalUnitsRunning, CoreNodesRunning) and YARN memory available (percent); a
                          label with 0 points is named in the legend as "(0 points)"
+  emr-cpu.csv            A/B with --post-run: EC2 CPUUtilization per EMR instance from the post-run
+                         collection's <run>/response.json (GetMetricData output; one Average and one
+                         Maximum series per instance, labelled "<instance id> <Stat>"): one row per
+                         instance, stat and timestamp (cluster, instanceId, role, stat, at in UTC,
+                         atRaw, value); every point is written. The role (MASTER or CORE) is the
+                         InstanceFleetType of the instance's fleet in the raw emr/<cluster>/
+                         list-instances.json and list-instance-fleets.json. provenance.json (emrCpu)
+                         records the collection's input sha256 (checked against its SHA256SUMS; other
+                         files the collection lists are not inputs and are not checked here),
+                         collectedAfterRun and collectedAtUtc (from collection.json), the resolution
+                         note, that a CloudWatch timestamp is the start of its period (with the
+                         observed point spacing), and per instance and stat the point count, maximum
+                         and first UTC time of that maximum (a period start)
+  emr-cpu.svg            A/B with --post-run: CPU percent over UTC time per cluster, one colour per
+                         instance (legend: role, instance id, stat), Average solid, Maximum dashed
 
 Experiment-derive/2 (P15-WO-55): every timestamp in the output is UTC (`...Z`; capacity.csv keeps
 the raw value in atRaw); a timestamp without a zone is refused (exit 2). Every output is masked
@@ -48,6 +65,23 @@ except for a raw directory with EMR metrics, whose provenance.json also lists th
 metrics input, its counters (emrMetrics) and names emr-metrics.csv atRaw in "timezone". A metrics
 file whose labels repeat, or whose Timestamps and Values are not equal-length lists of numbers, is
 refused (exit 2), as is a timestamp without a zone.
+
+Experiment-derive/4 (P15-WO-59): adds emr-cpu.csv and emr-cpu.svg from a post-run collection
+(--post-run). The outputs of experiment-derive/3 are unchanged byte for byte, and provenance.json
+changes only in deriveVersion when --post-run is not given. With --post-run, provenance.json also
+lists the new outputs, the raw role inputs, emrCpu, and names emr-cpu.csv atRaw in "timezone".
+Refused with exit 2 and nothing written: a post-run input that is missing from or differs from the
+collection's SHA256SUMS; a collection.json without collectedAfterRun true, a UTC collectedAtUtc,
+or this run in "runs"; an instance in the response that is not in the raw list-instances.json, or
+the reverse (both lists are named); an instance whose role is not resolvable; a label that is
+missing, repeated or not "<instance id> Average|Maximum", or an instance without both stats; a
+response or request label that the other lacks; Timestamps and Values that do not pair; a repeated
+timestamp in one series; a value that is not a finite number (NaN and Infinity included, review
+finding 3 of P15-WO-57 for this input; an integer too large for a float included); a NextToken
+(a page not collected). Repair 1 (P15-WO-59 review): also refused with exit 2: a series StatusCode
+other than "Complete"; a query that is not AWS/EC2 CPUUtilization or whose Label names another
+instance than its InstanceId dimension; a non-empty stderr.txt; a role other than MASTER or CORE; a
+malformed SHA256SUMS line; and an input whose top level or MetricStat is not an object.
 """
 
 import argparse
@@ -57,6 +91,7 @@ import io
 import json
 import math
 import os
+import re
 import sys
 from xml.sax.saxutils import escape
 
@@ -65,7 +100,7 @@ if HERE not in sys.path:
     sys.path.insert(0, HERE)
 import derived_output as D  # noqa: E402
 
-DERIVE_VERSION = "experiment-derive/3"
+DERIVE_VERSION = "experiment-derive/4"
 REPO = os.path.realpath(os.path.join(HERE, "..", ".."))
 MODE_ORDER = ("graph-only", "vectors-only", "fused")
 E_METRICS = ("mrr", "recall@5", "recall@10", "precision@5", "precision@10", "ndcg@5", "ndcg@10")
@@ -78,6 +113,13 @@ EMR_PANELS = (("pending work", "count (containers, applications, nodes)",
               ("YARN memory", "percent available", ("YARNMemoryAvailablePercentage",)))
 TZ_NOTE = "every timestamp in these outputs is UTC (...Z); capacity.csv atRaw holds the raw value"
 TZ_NOTE_EMR = "every timestamp in these outputs is UTC (...Z); capacity.csv and emr-metrics.csv atRaw hold the raw value"
+TZ_NOTE_CPU = ("every timestamp in these outputs is UTC (...Z); capacity.csv, emr-metrics.csv and emr-cpu.csv atRaw "
+               "hold the raw value")
+PERIOD_NOTE = "CloudWatch timestamps are period starts: a point or peak time covers the period that begins then (%s)"
+CPU_LABEL_RE = re.compile(r"^(i-[0-9a-f]{8,17}) (Average|Maximum)$")
+CPU_STATS = ("Average", "Maximum")
+ROLES = ("MASTER", "CORE")  # the EMR runs have a primary and a core fleet only; any other type is refused
+CPU_PANEL_H = 405  # one chart (340) and the four note lines of emr-cpu.svg
 
 
 def sha(path):
@@ -87,6 +129,17 @@ def sha(path):
 
 def num(v):
     return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def finite(v):
+    """A number that is neither NaN nor infinite (json.load reads NaN, Infinity and 1e400 as floats); an
+    integer too large for a float (a 400-digit JSON integer) is not accepted either."""
+    if not num(v):
+        return False
+    try:
+        return math.isfinite(v)
+    except OverflowError:
+        return False
 
 
 class Out:
@@ -143,17 +196,19 @@ def fmt(v):
     return ("%.6g" % v) if isinstance(v, float) else str(v)
 
 
-def chart(title, xlabel, ylabel, series, step=False, markers=False, W=760, H=340, y0=0, xspan=None):
+def chart(title, xlabel, ylabel, series, step=False, markers=False, W=760, H=340, y0=0, xspan=None, R=190,
+          styles=None):
     """One line chart as SVG elements, origin at (0, y0). series: [(label, [(x, y), ...])], x and y
     numbers >= 0; the axes start at 0. step=True draws a step line (the value holds until the next
     point). xspan: the x axis length to use instead of this chart's largest x (a time axis shared by
-    several panels)."""
+    several panels). R: the right margin (the legend). styles: per series (colour, stroke width,
+    dashed) instead of the default colour, falling width and every second series dashed."""
     pts = [p for _, ps in series for p in ps]
     xmax = (xspan if xspan is not None else max([x for x, _ in pts] or [1])) or 1
     ymax = max([y for _, y in pts] or [1]) or 1
     xs, ys = nice_step(xmax), nice_step(ymax)
     xtop, ytop = math.ceil(xmax / xs - 1e-9) * xs or xs, math.ceil(ymax / ys - 1e-9) * ys or ys
-    L, R, T, B = 64, 190, 34, 46
+    L, T, B = 64, 34, 46
     px = lambda x: L + x / xtop * (W - L - R)  # noqa: E731
     py = lambda y: y0 + (H - B) - y / ytop * (H - B - T)  # noqa: E731
     out = ['<text x="%d" y="%d" font-weight="bold">%s</text>' % (L, y0 + 18, escape(title)),
@@ -175,7 +230,9 @@ def chart(title, xlabel, ylabel, series, step=False, markers=False, W=760, H=340
     out.append('<text x="14" y="%.1f" transform="rotate(-90 14 %.1f)" text-anchor="middle">%s</text>'
                % (y0 + (H - B + T) / 2, y0 + (H - B + T) / 2, escape(ylabel)))
     for i, (label, ps) in enumerate(series):
-        c = COLOURS[i % len(COLOURS)]
+        c = COLOURS[i % len(COLOURS)] if styles is None else styles[i][0]
+        width = max(1.2, 3.5 - 1.0 * i) if styles is None else styles[i][1]
+        dashed = i % 2 if styles is None else styles[i][2]
         line = []
         for j, (x, y) in enumerate(ps):
             if step and j:
@@ -183,7 +240,7 @@ def chart(title, xlabel, ylabel, series, step=False, markers=False, W=760, H=340
             line.append("%.1f,%.1f" % (px(x), py(y)))
         if line:  # widths fall and every second series is dashed, so overlapping series stay visible
             out.append('<polyline fill="none" stroke="%s" stroke-width="%.1f"%s points="%s"/>'
-                       % (c, max(1.2, 3.5 - 1.0 * i), ' stroke-dasharray="7,4"' if i % 2 else "", " ".join(line)))
+                       % (c, width, ' stroke-dasharray="7,4"' if dashed else "", " ".join(line)))
         if markers:
             out.extend('<circle cx="%.1f" cy="%.1f" r="3" fill="%s"/>' % (px(x), py(y), c) for x, y in ps)
         out.append('<text x="%d" y="%d" fill="%s">%s</text>' % (W - R + 14, y0 + T + 14 + 16 * i, c, escape(label)))
@@ -401,6 +458,238 @@ def emr_metrics(sources, out, conv):
     return prov
 
 
+def spacing_text(spacing):
+    if spacing is None:
+        return "no series has two points"
+    return "points %s s apart here" % spacing + (", 5-minute periods" if spacing == 300 else "")
+
+
+def read_sums(path):
+    """{relative path: sha256} of a SHA256SUMS file ("<sha256>  <path>" lines; a leading "./" is dropped)."""
+    sums = {}
+    with open(path) as f:
+        for line in f:
+            if not line.strip():
+                continue
+            h, sep, rel = line.rstrip("\n").partition("  ")
+            if not sep or not rel or not re.match(r"^[0-9a-f]{64}$", h):
+                raise ValueError("%s: a line is not '<sha256>  <path>'" % os.path.basename(path))
+            sums[rel[2:] if rel.startswith("./") else rel] = h
+    return sums
+
+
+def load_post_run(arg):
+    """One run directory of a post-run collection (<collection>/<run>): checks every input against the
+    collection's SHA256SUMS and collection.json's flags; returns the parsed inputs and their provenance."""
+    run_dir = os.path.realpath(arg)
+    coll, run = os.path.dirname(run_dir), os.path.basename(run_dir)
+    lab = raw_label(arg)
+    coll_lab = os.path.dirname(lab) if not lab.startswith("<outside") else "<outside the repository>/" + os.path.basename(coll)
+    if not os.path.isdir(run_dir) or not os.path.isfile(os.path.join(coll, "SHA256SUMS")):
+        raise ValueError("post-run input %s: a run directory in a collection with a SHA256SUMS is required" % lab)
+    sums = read_sums(os.path.join(coll, "SHA256SUMS"))
+    used = {}
+    for rel in ("collection.json", run + "/request.json", run + "/response.json", run + "/stderr.txt"):
+        p = os.path.join(coll, *rel.split("/"))
+        if not os.path.isfile(p):
+            raise ValueError("post-run input %s/%s is missing" % (coll_lab, rel))
+        h = sha(p)
+        if rel not in sums:
+            raise ValueError("post-run input %s/%s is not listed in the collection's SHA256SUMS: refusing" % (coll_lab, rel))
+        if sums[rel] != h:
+            raise ValueError("post-run input %s/%s differs from the collection's SHA256SUMS: refusing" % (coll_lab, rel))
+        used[rel] = h
+    stderr_bytes = os.path.getsize(os.path.join(run_dir, "stderr.txt"))
+    if stderr_bytes:
+        raise ValueError("post-run input %s/%s/stderr.txt is not empty (%d bytes): the collection command reported an "
+                         "error; refusing" % (coll_lab, run, stderr_bytes))
+    docs = {}
+    for name in ("collection.json", run + "/request.json", run + "/response.json"):
+        with open(os.path.join(coll, *name.split("/"))) as f:
+            docs[name] = json.load(f)
+    c = docs["collection.json"]
+    if not isinstance(c, dict) or c.get("collectedAfterRun") is not True:
+        raise ValueError("%s/collection.json does not state collectedAfterRun: true" % coll_lab)
+    at = c.get("collectedAtUtc")
+    if not D.is_timestamp(at) or not at.endswith("Z"):
+        raise ValueError("%s/collection.json collectedAtUtc %r is not a UTC timestamp" % (coll_lab, at))
+    if run not in (c.get("runs") or []):
+        raise ValueError("%s/collection.json does not list the run %s" % (coll_lab, run))
+    return {"run": run, "request": docs[run + "/request.json"], "response": docs[run + "/response.json"],
+            "requestRel": run + "/request.json", "responseRel": run + "/response.json",
+            "prov": {"source": {"collection": coll_lab, "run": run, "inputsSha256": used,
+                                "collectionSha256Sums": "verified for every input used",
+                                "stderrBytes": stderr_bytes},
+                     "collectedAfterRun": True, "collectedAtUtc": at,
+                     "resolutionNote": c.get("resolutionNote", "not recorded")}}
+
+
+def cpu_roles(raw, use):
+    """{EC2 instance id: (cluster, role, fleet id)} from every raw emr/<cluster>/list-instances.json and
+    list-instance-fleets.json (inputs checked against the raw SHA256SUMS by use); the files used."""
+    roles, files = {}, []
+    emr = os.path.join(raw, "emr")
+    for sub in sorted(os.listdir(emr)) if os.path.isdir(emr) else []:
+        li_rel, lf_rel = "emr/%s/list-instances.json" % sub, "emr/%s/list-instance-fleets.json" % sub
+        li_p = use(li_rel)
+        if not li_p:
+            continue
+        lf_p = use(lf_rel)
+        if not lf_p:
+            raise ValueError("%s exists but %s does not: the roles cannot be resolved" % (li_rel, lf_rel))
+        files += [li_rel, lf_rel]
+        with open(li_p) as f:
+            li = json.load(f)
+        with open(lf_p) as f:
+            lf = json.load(f)
+        insts = li.get("Instances") if isinstance(li, dict) else None
+        if not isinstance(insts, list):
+            raise ValueError("%s: no Instances list" % li_rel)
+        fl = lf.get("InstanceFleets") if isinstance(lf, dict) else None
+        if not isinstance(fl, list):
+            raise ValueError("%s: no InstanceFleets list" % lf_rel)
+        fleets = {x["Id"]: x.get("InstanceFleetType") for x in fl if isinstance(x, dict) and isinstance(x.get("Id"), str)}
+        for i in insts:
+            iid = i.get("Ec2InstanceId") if isinstance(i, dict) else None
+            if not isinstance(iid, str) or iid in roles:
+                raise ValueError("%s: an Ec2InstanceId is missing or repeated: %r" % (li_rel, iid))
+            fid = i.get("InstanceFleetId")
+            role = fleets.get(fid) if isinstance(fid, str) else None
+            if role not in ROLES:
+                raise ValueError("%s: the role of %s is not resolvable from %s (fleet %r, type %r)"
+                                 % (li_rel, iid, lf_rel, i.get("InstanceFleetId"), role))
+            roles[iid] = (sub + "Cluster", role, i["InstanceFleetId"])
+    if not files:
+        raise ValueError("--post-run: the raw directory has no emr/<cluster>/list-instances.json; the roles cannot be resolved")
+    return roles, files
+
+
+def emr_cpu(pr, roles, role_files, out, conv):
+    """Writes emr-cpu.csv (every instance, stat and point) and emr-cpu.svg from one post-run run
+    directory; returns provenance.json's emrCpu."""
+    req_rel, rel = pr["requestRel"], pr["responseRel"]
+    queries = pr["request"].get("MetricDataQueries") if isinstance(pr["request"], dict) else None
+    if not isinstance(queries, list):
+        raise ValueError("%s: no MetricDataQueries list" % req_rel)
+    period = {}
+    for q in queries:
+        qid = q.get("Id") if isinstance(q, dict) else q
+        stat = q.get("MetricStat") if isinstance(q, dict) else None
+        stat = stat if isinstance(stat, dict) else {}
+        metric = stat.get("Metric") if isinstance(stat.get("Metric"), dict) else {}
+        dl = metric.get("Dimensions") if isinstance(metric.get("Dimensions"), list) else []
+        dims = {d.get("Name"): d.get("Value") for d in dl if isinstance(d, dict) and isinstance(d.get("Name"), str)}
+        if metric.get("Namespace") != "AWS/EC2":
+            raise ValueError("%s: query %r: Namespace %r is not AWS/EC2" % (req_rel, qid, metric.get("Namespace")))
+        if metric.get("MetricName") != "CPUUtilization":
+            raise ValueError("%s: query %r: MetricName %r is not CPUUtilization" % (req_rel, qid, metric.get("MetricName")))
+        label = "%s %s" % (dims.get("InstanceId"), stat.get("Stat"))
+        if q.get("Label") != label:
+            raise ValueError("%s: query %r: Label %r is not '<InstanceId dimension> <Stat>' (%r)"
+                             % (req_rel, qid, q.get("Label"), label))
+        if label in period:
+            raise ValueError("%s: query %r: Label %r is repeated" % (req_rel, qid, label))
+        period[label] = stat.get("Period", "not recorded")
+    doc = pr["response"]
+    results = doc.get("MetricDataResults") if isinstance(doc, dict) else None
+    if not isinstance(results, list):
+        raise ValueError("%s: no MetricDataResults list" % rel)
+    if doc.get("NextToken"):
+        raise ValueError("%s: NextToken is set, so a page of the response was not collected" % rel)
+    series = {}
+    for r in results:
+        label = r.get("Label") if isinstance(r, dict) else None
+        m = CPU_LABEL_RE.match(label) if isinstance(label, str) else None
+        if not m or m.groups() in series:
+            raise ValueError("%s: a label is missing, repeated or not '<instance id> Average|Maximum': %r" % (rel, label))
+        ts, vs = r.get("Timestamps"), r.get("Values")
+        if not isinstance(ts, list) or not isinstance(vs, list) or len(ts) != len(vs):
+            raise ValueError("%s: %s: Timestamps and Values are not paired lists (%s timestamps, %s values)"
+                             % (rel, label, len(ts) if isinstance(ts, list) else "no", len(vs) if isinstance(vs, list) else "no"))
+        bad = [v for v in vs if not finite(v)]
+        if bad:
+            raise ValueError("%s: %s: a value is not a finite number: %r" % (rel, label, bad[0] if not isinstance(
+                bad[0], int) or abs(bad[0]) < 10 ** 30 else "an integer of %d digits" % len(str(abs(bad[0])))))
+        if r.get("StatusCode") != "Complete":
+            raise ValueError("%s: %s: StatusCode %r is not Complete (the series may be partial)"
+                             % (rel, label, r.get("StatusCode")))
+        points = sorted([(D.utc_seconds(t), D.to_utc(t), t, v) for t, v in zip(ts, vs)], key=lambda p: p[0])
+        if len({p[0] for p in points}) != len(points):
+            raise ValueError("%s: %s: a timestamp is repeated" % (rel, label))
+        series[m.groups()] = (r, points)
+    got = {iid for iid, _ in series}
+    extra, absent = sorted(got - set(roles)), sorted(set(roles) - got)
+    if extra or absent:
+        raise ValueError("%s: instances in the response but not in %s: %s; in list-instances.json but not in the response: %s"
+                         % (rel, ", ".join(f for f in role_files if f.endswith("list-instances.json")),
+                            ", ".join(extra) or "none", ", ".join(absent) or "none"))
+    for iid in sorted(got):
+        for s in CPU_STATS:
+            if (iid, s) not in series:
+                raise ValueError("%s: %s has no %s series" % (rel, iid, s))
+    labels = {"%s %s" % k for k in series}
+    if labels != set(period):
+        raise ValueError("%s and %s do not hold the same labels: only in the response: %s; only in the request: %s"
+                         % (rel, req_rel, ", ".join(sorted(labels - set(period))) or "none",
+                            ", ".join(sorted(set(period) - labels)) or "none"))
+    order = sorted(got, key=lambda i: (roles[i][0], ROLES.index(roles[i][1]), i))
+    gaps = [b[0] - a[0] for _, points in series.values() for a, b in zip(points, points[1:])]
+    spacing = int(min(gaps)) if gaps and min(gaps) == int(min(gaps)) else (min(gaps) if gaps else None)
+    rows, n, insts, parts = [], 0, {}, []
+    for iid in order:
+        cluster, role, fleet = roles[iid]
+        stats = {}
+        for s in CPU_STATS:
+            r, points = series[(iid, s)]
+            for _, at, at_raw, v in points:
+                n += at != at_raw
+                rows.append([cluster, iid, role, s, at, at_raw, v])
+            top = max(points, key=lambda p: p[3]) if points else None  # the first point (in time) with the maximum
+            stats[s] = {"points": len(points), "max": top[3] if top else "not recorded",
+                        "firstMaxAt": top[1] if top else "not recorded", "statusCode": r.get("StatusCode", "not recorded"),
+                        "requestedPeriodSeconds": period["%s %s" % (iid, s)]}
+        insts[iid] = {"cluster": cluster, "role": role, "instanceFleetId": fleet, "stats": stats}
+    out.add("emr-cpu.csv", csv_text(["cluster", "instanceId", "role", "stat", "at", "atRaw", "value"], rows))
+    conv["emr-cpu.csv"] = n
+    k = 0
+    for cluster in sorted({roles[i][0] for i in order}):
+        ids = [i for i in order if roles[i][0] == cluster]
+        allp = [p for i in ids for s in CPU_STATS for p in series[(i, s)][1]]
+        if not allp:
+            continue  # no point at all: the CSV and provenance.json say so; there is nothing to plot
+        first = min(allp, key=lambda p: p[0])
+        span = max(p[0] for p in allp) - first[0]
+        drawn, styles = [], []
+        for j, iid in enumerate(ids):
+            for s in CPU_STATS:
+                drawn.append(("%s %s %s" % (roles[iid][1], iid, s), [(p[0] - first[0], p[3]) for p in series[(iid, s)][1]]))
+                styles.append((COLOURS[j % len(COLOURS)], 2.4 if s == "Average" else 1.4, s == "Maximum"))
+        y0 = CPU_PANEL_H * k
+        parts += chart("EMR EC2 CPUUtilization, %s (x: seconds after %s)" % (cluster, first[1]),
+                       "seconds after the first CloudWatch point (UTC)", "CPU utilization (percent)", drawn,
+                       markers=True, W=900, y0=y0, xspan=span, R=300, styles=styles)
+        notes = ("solid line: Average; dashed line: Maximum; one colour per instance; role from the raw "
+                 "list-instance-fleets.json",
+                 PERIOD_NOTE % spacing_text(spacing),
+                 "collected after the run: collectedAtUtc %s (post-run collection %s)"
+                 % (pr["prov"]["collectedAtUtc"], pr["prov"]["source"]["collection"]),
+                 "resolution: %s" % pr["prov"]["resolutionNote"])
+        parts += ['<text x="64" y="%d" font-size="10">%s</text>' % (y0 + 352 + 13 * i, escape(t)) for i, t in enumerate(notes)]
+        k += 1
+    if parts:
+        out.add("emr-cpu.svg", svg(parts, 900, CPU_PANEL_H * k))
+    prov = dict(pr["prov"])
+    win = pr["request"]
+    prov.update({"timestamps": PERIOD_NOTE % spacing_text(spacing),
+                 "observedPointSpacingSeconds": spacing if spacing is not None else "not recorded (no series has two points)",
+                 "rolesFrom": role_files, "instances": insts, "instanceCount": len(insts), "pointCount": len(rows),
+                 "requestedWindow": {x: D.to_utc(win[k2]) if D.is_timestamp(win.get(k2)) else "not recorded"
+                                     for x, k2 in (("start", "StartTime"), ("end", "EndTime"))},
+                 "messages": doc.get("Messages", "not recorded"),
+                 "outputs": sorted(x for x in ("emr-cpu.csv", "emr-cpu.svg") if x in [nm for nm, _ in out.pending])})
+    return prov
+
+
 def raw_label(arg):
     if not os.path.isabs(arg) and ".." not in arg.split(os.sep):
         return os.path.normpath(arg)
@@ -413,11 +702,18 @@ def main():
     p.add_argument("--raw", required=True)
     p.add_argument("--out", required=True)
     p.add_argument("--run-record", help="the run's run-record.json; its status goes into provenance.json")
+    p.add_argument("--post-run", help="a run directory of a post-run collection (<collection>/<run>; emr-cpu.csv/.svg)")
     a = p.parse_args()
     raw = os.path.realpath(a.raw)
     out_real = os.path.realpath(a.out)
     if out_real == raw or out_real.startswith(raw + os.sep):
         sys.exit("--out is inside --raw; derived output is never written into a raw directory")
+    known_dirs = [raw]
+    if a.post_run:
+        coll = os.path.dirname(os.path.realpath(a.post_run))
+        if out_real == coll or out_real.startswith(coll + os.sep):
+            sys.exit("--out is inside the post-run collection; derived output is never written there")
+        known_dirs.append(coll)  # the whole collection: collection.json may name an account in context
     sums = None
     if os.path.isfile(os.path.join(raw, "SHA256SUMS")):
         sums = {}
@@ -434,7 +730,7 @@ def main():
             sys.exit("the run record names outputDir %r, not --raw: refusing" % od)
         run_record = {"status": rec.get("status", "not recorded"), "exitCode": rec.get("exitCode", "not recorded"),
                       "from": raw_label(a.run_record), "sha256": sha(a.run_record)}
-    out = Out(a.out, D.known_accounts_in_dirs([raw]))
+    out = Out(a.out, D.known_accounts_in_dirs(known_dirs))
     used, conv, unlisted = {}, {}, []
 
     def use(name):
@@ -476,6 +772,11 @@ def main():
                     with open(metrics_p) as f:
                         emr_sources.append((sub + "Cluster", rel, json.load(f)))
         emr_prov = emr_metrics(emr_sources, out, conv) if emr_sources else None
+        cpu_prov = None
+        if a.post_run:
+            pr = load_post_run(a.post_run)
+            roles, role_files = cpu_roles(raw, use)
+            cpu_prov = emr_cpu(pr, roles, role_files, out, conv)
         prov = {"deriveVersion": DERIVE_VERSION, "derivedOutputRule": D.RULE, "rawDirectory": raw_label(a.raw),
                 "rawSha256Sums": "verified for every input used" if sums is not None and not unlisted else
                 ("absent (inputs hashed at derive time)" if sums is None else
@@ -486,6 +787,9 @@ def main():
                 "knownAccountIdCount": len(out.known)}
         if emr_prov is not None:
             prov["emrMetrics"] = emr_prov
+        if cpu_prov is not None:
+            prov["timezone"] = TZ_NOTE_CPU
+            prov["emrCpu"] = cpu_prov
         out.add("provenance.json", json.dumps(prov, indent=2, sort_keys=True) + "\n")
     except ValueError as e:
         print("::fail:: %s" % e, file=sys.stderr)

@@ -44,6 +44,7 @@ Each code change that touched Scala or the build was gated by one full `sbt chec
 | WO-54 `emit` and tests | `wo54-fail-before.log` (2 of 10 failed; a mutation section shows the create→record mutant killed) | `wo54-pass-after.log` (25 of 25) |
 | WO-55 derived output | `wo55-fail-before.log` (20 failures, 5 errors) | `wo55-pass-after.log` (27 OK) |
 | WO-57 EMR pending work | `wo57-fail-before.log` (14 tests, failures=6, errors=7) | `wo57-pass-after.log` (14 OK) |
+| WO-59 EMR CPU, post-gate | `wo59-fail-before.log` (16 tests, 15 failing, failures=60 with subtests) | `wo59-pass-after.log` (16 OK) |
 
 ## Experiment suite (`experiments/tests/run_tests.sh --mutants`)
 
@@ -60,7 +61,8 @@ Each code change that touched Scala or the build was gated by one full `sbt chec
 | `experiment-tests-b-tests-commit.log` | 344 | 210 / 210 |
 | `experiment-tests-wo53.log` | 363 | 219 / 219 |
 | `experiment-tests-wo55.log` | 390 | 250 / 250 |
-| `experiment-tests-wo57.log` | **404** | **269 / 269** |
+| `experiment-tests-wo57.log` | 404 | 269 / 269 |
+| `experiment-tests-wo59.log` (post-gate) | **420** | **329 / 329** |
 
 ## Terraform (offline)
 
@@ -75,3 +77,5 @@ Each code change that touched Scala or the build was gated by one full `sbt chec
 `derive-all-replay-wo56.log`: the orchestrator replayed `derive_all.py` into a directory outside the repository, at HEAD `862c02c` and 2026-11-23T04:23:14Z. The result was "34 files, 12 steps, combine chain problems: none", exit 0, and `diff -r` against `verification/derived/` was empty. The INDEX.json sha256 is `b4e9caed…` (experiment-derive/2).
 
 `derive-all-final-wo57.log`: after P15-WO-57 (experiment-derive/3) and its review, the orchestrator generated the final set at 2026-11-23T05:58:40Z. The result was "44 files, 12 steps, combine chain problems: none", exit 0. `diff -r` against the reviewed trial was empty, `shasum -c` reported 0 failures, and the INDEX.json sha256 is `f977e799…`. This set replaced `verification/derived/`; the 34 experiment-derive/2 data files are byte-identical.
+
+`derive-all-final-wo59.log` (post-gate, P15-WO-59, experiment-derive/4): the orchestrator generated the set at 2026-11-23T21:33Z. It wrote 56 files (54 indexed), exit 0. `diff -r` against the reviewed trial was empty, `shasum -c` reported 0 failures, and the INDEX.json sha256 is `d68055a2…`. It replaced `verification/derived/`, where the 34 existing data files are byte-identical and 10 `emr-cpu` files are new. The gate record cites the earlier set, `f977e799…`.

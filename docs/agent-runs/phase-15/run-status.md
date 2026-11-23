@@ -575,3 +575,20 @@ Orchestrator log. Phase prompt: `prompt.md`. Human decisions are quoted with dat
   - Gap recorded: the before-cleanup `get-resources` (plan row 12) was not run. The signed 242-address destroy list and the apply stand in for it.
 - Human, 2026-11-23: "Route #2" (EMR pending work, README EMR row). **P15-WO-57** (experiment-engineer): `emr-metrics.csv` and `.svg` plus `provenance.emrMetrics` for the 5 EMR runs, rule experiment-derive/3. Fail-before 6 failures and 7 errors; pass-after 14 OK; suite 404 OK, 269 of 269 mutants killed. Review: **APPROVE WITH CONDITIONS** (`reviews/P15-WO-57-code-reviewer.md`); condition 1 says the values are the CloudWatch Maximum per 60 s period. The orchestrator verified the 8 file hashes against the logs, then generated the final set (`verification/test-logs/derive-all-final-wo57.log`): 44 files, chain problems none, identical to the reviewed trial, INDEX.json `f977e799…`. It replaced `verification/derived/`, where the 34 old data files are byte-identical. ContainerPending peaks: A1-r5 12, A3-r5 16, B1 attempt 7 14, B1 attempt 8 12, B3 32. AppsPending is 0 throughout in A3-r5 and B3. **P15-WO-58** (documentation-engineer) updates `docs/experiments.md`. All of this is uncommitted.
 - **P15-WO-58** (documentation-engineer): `docs/experiments.md` §1.4, §2.2, §3 and §6 item 16 (resolved) updated for EMR pending work (sha256 `9f776b2e…`). Review: APPROVE WITH CONDITIONS, then **APPROVE** on re-check (`reviews/P15-WO-58-code-reviewer.md`). Condition: one commit carries it with the WO-57 changes, the regenerated derived set and their evidence. Uncommitted.
+- **Post-gate EMR CPU (2026-11-23).** The gate was signed at `294d968`.
+  - Human: "Fetch the EMR CPU metrics read-only". The orchestrator ran `GetMetricData` for `AWS/EC2 CPUUtilization` on the read-only profile for all 13 instances of the 5 EMR runs. Three loops failed first on an expired session; the human then ran `aws login --profile scholarchain`, and the next loop exited 0 for all five, at 20:27:28Z.
+  - The data is 5-minute basic monitoring. It is saved in `verification/post-run/emr-ec2-cpu/`: `collection.json` (flagged collected after the run), `build_requests.py` and `SHA256SUMS` (17 entries).
+  - Human: "Yes, route it", then "Continue, post-gate evidence commit".
+  - **P15-WO-59** (experiment-engineer) adds `emr-cpu.csv`, `emr-cpu.svg` and `provenance.emrCpu`, under experiment-derive/4 and derive-all/3.
+    - The review gave APPROVE WITH CONDITIONS with 9 findings: MEDIUM, a StatusCode refusal and request binding; LOW, refusals and the timestamp meaning; and the `collection.json` records, fixed by the orchestrator. Repair round 1 fixed them all.
+    - Re-check: APPROVE WITH CONDITIONS, commit-time only.
+    - Suite: 420 OK, 329 of 329 mutants killed.
+  - The orchestrator confirmed the hashes against the log headers, then generated the final set (`derive-all-final-wo59.log`): 56 files, identical to the trial, INDEX `d68055a2…`. It replaced `verification/derived/`.
+  - Peaks:
+    - B3 original CORE: 70.840 % average and 88.978 % maximum, at 14:50Z.
+    - Nodes added by scale-out: 14.247 % (B1 attempt 7), 8.864 % (B1 attempt 8) and 22.641 % (B3).
+  - **P15-WO-60** (documentation-engineer) updates `docs/experiments.md`.
+  - Unrelated dirty files, not this session's and kept out of the commit:
+    - edits to `phase-01/report.md`, `phase-14/agent-report.md` and `phase-15/agent-report.md`;
+    - new phase-00 to phase-13 reports and `phase-16/`.
+- P15-WO-60: `docs/experiments.md` updated for EMR CPU (sha256 `330b4b25…`). Review: APPROVE WITH CONDITIONS; repair round 1 fixed findings 1 (an unsupported replay paragraph removed), 2, 3, 5 and 6. Re-check: APPROVE WITH CONDITIONS, commit set only. Ready for the post-gate evidence commit.

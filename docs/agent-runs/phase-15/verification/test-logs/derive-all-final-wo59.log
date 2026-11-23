@@ -1,0 +1,17 @@
+# derive_all final generation for P15-WO-59 (orchestrator)
+# UTC: 2026-11-23T21:33:23Z  HEAD: 17b63be (P15-WO-59 changes uncommitted; tool sha256 below)
+# c39e93ad4ca03f672770e6f49685e5d238f611e9e6ea07b7445374fd86292d37  experiments/derive/derive_tables.py
+# e0065602b9a186945647dccb49d36ee0302b83dd3266b930671e77589102e936  experiments/derive/derive_all.py
+# fd483d06f167d22c30ac5bb07a69043a88431be48b83a9034d22edb64b470d47  experiments/derive/final-runs.json
+# 943a844d6899fdc334d6b6ca5596903be637aee17568cc49feebc68f769e8e30  docs/agent-runs/phase-15/verification/post-run/emr-ec2-cpu/SHA256SUMS
+# command: python3 -I experiments/derive/derive_all.py --list experiments/derive/final-runs.json --out target/derived/phase-15-final-wo59-20261123T213323Z
+derived set: 54 files, 12 steps, combine chain problems: none; INDEX.json and SHA256SUMS written
+exit=0
+# diff -r against the reviewed trial target/derived/phase-15-wo59r1-20261123T212318Z:
+(no differences)
+# shasum -c failures in output:
+0
+# INDEX.json sha256:
+d68055a2071cd8b59b1131b69c1d04e55913863eb3f8b2f6ca35c2365dbe766d  target/derived/phase-15-final-wo59-20261123T213323Z/INDEX.json
+# file count:
+      56

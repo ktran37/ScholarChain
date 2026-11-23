@@ -1,0 +1,79 @@
+{
+ "MetricDataQueries": [
+  {
+   "Id": "m0a",
+   "Label": "i-09e3e29f69420b8e6 Average",
+   "MetricStat": {
+    "Metric": {
+     "Namespace": "AWS/EC2",
+     "MetricName": "CPUUtilization",
+     "Dimensions": [
+      {
+       "Name": "InstanceId",
+       "Value": "i-09e3e29f69420b8e6"
+      }
+     ]
+    },
+    "Period": 60,
+    "Stat": "Average"
+   }
+  },
+  {
+   "Id": "m0m",
+   "Label": "i-09e3e29f69420b8e6 Maximum",
+   "MetricStat": {
+    "Metric": {
+     "Namespace": "AWS/EC2",
+     "MetricName": "CPUUtilization",
+     "Dimensions": [
+      {
+       "Name": "InstanceId",
+       "Value": "i-09e3e29f69420b8e6"
+      }
+     ]
+    },
+    "Period": 60,
+    "Stat": "Maximum"
+   }
+  },
+  {
+   "Id": "m1a",
+   "Label": "i-0af10f8a4aa8ba66e Average",
+   "MetricStat": {
+    "Metric": {
+     "Namespace": "AWS/EC2",
+     "MetricName": "CPUUtilization",
+     "Dimensions": [
+      {
+       "Name": "InstanceId",
+       "Value": "i-0af10f8a4aa8ba66e"
+      }
+     ]
+    },
+    "Period": 60,
+    "Stat": "Average"
+   }
+  },
+  {
+   "Id": "m1m",
+   "Label": "i-0af10f8a4aa8ba66e Maximum",
+   "MetricStat": {
+    "Metric": {
+     "Namespace": "AWS/EC2",
+     "MetricName": "CPUUtilization",
+     "Dimensions": [
+      {
+       "Name": "InstanceId",
+       "Value": "i-0af10f8a4aa8ba66e"
+      }
+     ]
+    },
+    "Period": 60,
+    "Stat": "Maximum"
+   }
+  }
+ ],
+ "StartTime": "2026-11-21T23:06:18Z",
+ "EndTime": "2026-11-21T23:30:43Z",
+ "ScanBy": "TimestampAscending"
+}

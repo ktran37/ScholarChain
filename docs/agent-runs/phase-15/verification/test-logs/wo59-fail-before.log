@@ -1,0 +1,566 @@
+# P15-WO-59 before log (experiment-engineer)
+# started (UTC): 2026-11-23T21:19:51Z
+# HEAD: 17b63be1b67c77b7a5312ba2f8311d0525e25475
+# command: experiments/tests/wo59_logs.sh before <this log>, which runs
+#   (cd experiments/tests && SC_EXPERIMENT_LIB_DIR=<copy>/experiments/lib SC_EXPERIMENT_TEST_SCRIPTS_ROOT=<copy> PYTHONDONTWRITEBYTECODE=1 python3 -W default -m unittest test_wo59 -v)
+# copy: a fresh copy of experiments/ and load-tests/ under $TMPDIR (removed after the run)
+# code under test: the copy, with these production files replaced by their HEAD versions:
+#   10a99f5fc43647eadfcd3b389e9ee6161828374419e515331bb5f3bbd3f0b626  experiments/derive/derive_tables.py (HEAD)
+#   9aef1e97af016634957b7a15a0c8d14fdc8b6ce8c4ed170562e7fa1dc5df508e  experiments/derive/derive_all.py (HEAD)
+#   bdf65d19c08463986fe6c35b2486f332c269e508bdcad13d50024e839a25e4b9  experiments/derive/final-runs.json (HEAD)
+# (P15-WO-59 adds no production file; nothing is removed from the copy)
+# tests: the FINAL working-tree text, run from experiments/tests/:
+#   c39e93ad4ca03f672770e6f49685e5d238f611e9e6ea07b7445374fd86292d37  experiments/derive/derive_tables.py (final)
+#   e0065602b9a186945647dccb49d36ee0302b83dd3266b930671e77589102e936  experiments/derive/derive_all.py (final)
+#   fd483d06f167d22c30ac5bb07a69043a88431be48b83a9034d22edb64b470d47  experiments/derive/final-runs.json (final)
+#   18f834025a7ed5cb448c403709d1cfeeec7e2e35e8d7f3d8b068c05074a9175a  experiments/tests/test_wo59.py (final)
+#   5fdfc84c3103788098e9b8005c3bce2d459bc14417d58657c5ad2b641a365ee1  experiments/tests/wo59_logs.sh (final)
+#   fb4897394ecdfb95deb77ba7ebc1e596221beb856899e9fee210e66101ec552e  experiments/tests/test_wo57.py (final)
+#   94caa3c10333a57a8585e0544f5b7eaff78376ec6faae0b19d016510882d6865  experiments/tests/test_wo55.py (final)
+#   ac9c95488e99ff7fd0411c0465e4539d902818cdf079959c38a822dcc049d67f  experiments/tests/mutants.py (final)
+#   c7940e166ac19eb94703966c0a25b2583f97a73308403cf6fd7d2e3d55d5067e  experiments/README.md (final)
+# ---- output ----
+test_every_emr_run_names_its_post_run_dir_and_expects_emr_cpu (test_wo59.CommittedListV3Test) ... FAIL
+test_a_post_run_dir_not_named_for_the_run_or_an_out_inside_the_collection_is_refused (test_wo59.DeriveAllV3Test) ... FAIL
+test_a_provenance_without_collected_after_the_run_is_refused (test_wo59.DeriveAllV3Test)
+A copy of the tools whose derive_tables.py does not write emrCpu into provenance.json. ... FAIL
+test_post_run_files_are_in_the_index_marked_collected_after_the_run (test_wo59.DeriveAllV3Test) ... FAIL
+test_a_post_run_input_that_differs_from_or_is_missing_in_the_sums_is_refused (test_wo59.DeriveTablesV4Test) ... test_an_account_id_known_from_the_collection_is_masked (test_wo59.DeriveTablesV4Test) ... FAIL
+test_an_extra_listed_file_in_the_collection_is_accepted_and_not_an_input (test_wo59.DeriveTablesV4Test) ... FAIL
+test_emr_cpu_csv_is_utc_with_the_raw_value_kept_and_every_point_written (test_wo59.DeriveTablesV4Test) ... FAIL
+test_experiment_derive_3_outputs_keep_their_bytes (test_wo59.DeriveTablesV4Test)
+GOLDEN_V3: the sha256 of every output that experiment-derive/3 (HEAD 17b63be, derive_tables.py) ... ok
+test_out_inside_the_post_run_collection_is_refused (test_wo59.DeriveTablesV4Test) ... FAIL
+test_peak_per_instance_and_stat_is_the_first_maximum_in_utc (test_wo59.DeriveTablesV4Test) ... FAIL
+test_provenance_carries_collected_after_the_run_and_the_checked_sums (test_wo59.DeriveTablesV4Test) ... FAIL
+test_refusals_exit_2_and_write_nothing (test_wo59.DeriveTablesV4Test) ... test_roles_come_from_the_raw_fleets (test_wo59.DeriveTablesV4Test) ... FAIL
+test_svg_names_the_role_and_draws_average_solid_and_maximum_dashed (test_wo59.DeriveTablesV4Test) ... FAIL
+test_without_post_run_the_outputs_and_provenance_stay_as_before (test_wo59.DeriveTablesV4Test) ... FAIL
+
+======================================================================
+FAIL: test_every_emr_run_names_its_post_run_dir_and_expects_emr_cpu (test_wo59.CommittedListV3Test)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 623, in test_every_emr_run_names_its_post_run_dir_and_expects_emr_cpu
+    self.assertEqual([r["name"] for r in doc["runs"] if "postRunDir" in r], emr)
+AssertionError: Lists differ: [] != ['p15-a1-hadoop-10k-r5_raw-run-01', 'p15-a[117 chars]-01']
+
+Second list contains 5 additional elements.
+First extra element 0:
+'p15-a1-hadoop-10k-r5_raw-run-01'
+
+- []
++ ['p15-a1-hadoop-10k-r5_raw-run-01',
++  'p15-a3-spark-10k-r5_raw-run-01',
++  'p15-b1-hadoop-50k_raw-run-03',
++  'p15-b1-hadoop-50k_raw-run-04',
++  'p15-b3-spark-50k_raw-run-01']
+
+======================================================================
+FAIL: test_a_post_run_dir_not_named_for_the_run_or_an_out_inside_the_collection_is_refused (test_wo59.DeriveAllV3Test)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 586, in test_a_post_run_dir_not_named_for_the_run_or_an_out_inside_the_collection_is_refused
+    self.assertIn("does not end in the run's name", r.stderr)
+AssertionError: "does not end in the run's name" not found in '::fail:: p15-emr_raw-run-01: expected outputs not written by derive_tables.py: emr-cpu.csv, emr-cpu.svg; no INDEX.json written\n'
+
+======================================================================
+FAIL: test_a_provenance_without_collected_after_the_run_is_refused (test_wo59.DeriveAllV3Test)
+A copy of the tools whose derive_tables.py does not write emrCpu into provenance.json.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 607, in test_a_provenance_without_collected_after_the_run_is_refused
+    self.assertEqual(src.count('            prov["emrCpu"] = cpu_prov\n'), 1)
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_post_run_files_are_in_the_index_marked_collected_after_the_run (test_wo59.DeriveAllV3Test)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 541, in test_post_run_files_are_in_the_index_marked_collected_after_the_run
+    self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+AssertionError: 2 != 0 : ::fail:: p15-emr_raw-run-01: expected outputs not written by derive_tables.py: emr-cpu.csv, emr-cpu.svg; no INDEX.json written
+
+
+======================================================================
+FAIL: test_a_post_run_input_that_differs_from_or_is_missing_in_the_sums_is_refused (test_wo59.DeriveTablesV4Test) [changed]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 448, in test_a_post_run_input_that_differs_from_or_is_missing_in_the_sums_is_refused
+    self.assertIn("%s the collection's SHA256SUMS" % how, r.stderr, name)
+AssertionError: "differs from the collection's SHA256SUMS" not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-r4ria8cq/post-changed/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n' : changed
+
+======================================================================
+FAIL: test_a_post_run_input_that_differs_from_or_is_missing_in_the_sums_is_refused (test_wo59.DeriveTablesV4Test) [collection]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 448, in test_a_post_run_input_that_differs_from_or_is_missing_in_the_sums_is_refused
+    self.assertIn("%s the collection's SHA256SUMS" % how, r.stderr, name)
+AssertionError: "differs from the collection's SHA256SUMS" not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-r4ria8cq/post-collection/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n' : collection
+
+======================================================================
+FAIL: test_a_post_run_input_that_differs_from_or_is_missing_in_the_sums_is_refused (test_wo59.DeriveTablesV4Test) [stderr]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 448, in test_a_post_run_input_that_differs_from_or_is_missing_in_the_sums_is_refused
+    self.assertIn("%s the collection's SHA256SUMS" % how, r.stderr, name)
+AssertionError: "differs from the collection's SHA256SUMS" not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-r4ria8cq/post-stderr/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n' : stderr
+
+======================================================================
+FAIL: test_a_post_run_input_that_differs_from_or_is_missing_in_the_sums_is_refused (test_wo59.DeriveTablesV4Test) [unlisted]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 448, in test_a_post_run_input_that_differs_from_or_is_missing_in_the_sums_is_refused
+    self.assertIn("%s the collection's SHA256SUMS" % how, r.stderr, name)
+AssertionError: "is not listed in the collection's SHA256SUMS" not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-r4ria8cq/post-unlisted/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n' : unlisted
+
+======================================================================
+FAIL: test_an_account_id_known_from_the_collection_is_masked (test_wo59.DeriveTablesV4Test)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 491, in test_an_account_id_known_from_the_collection_is_masked
+    self.assertEqual(r.returncode, 0, r.stderr)
+AssertionError: 2 != 0 : usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]
+derive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-d36vwvug/post-run/emr-ec2-cpu/p15-x-hadoop_raw-run-01
+
+
+======================================================================
+FAIL: test_an_extra_listed_file_in_the_collection_is_accepted_and_not_an_input (test_wo59.DeriveTablesV4Test)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 481, in test_an_extra_listed_file_in_the_collection_is_accepted_and_not_an_input
+    self.assertEqual(r.returncode, 0, r.stderr)
+AssertionError: 2 != 0 : usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]
+derive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-apa3n4ov/post-run/emr-ec2-cpu/p15-x-hadoop_raw-run-01
+
+
+======================================================================
+FAIL: test_emr_cpu_csv_is_utc_with_the_raw_value_kept_and_every_point_written (test_wo59.DeriveTablesV4Test)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 205, in test_emr_cpu_csv_is_utc_with_the_raw_value_kept_and_every_point_written
+    self.assertEqual(r.returncode, 0, r.stderr)
+AssertionError: 2 != 0 : usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]
+derive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-ces1m1ep/post-run/emr-ec2-cpu/p15-x-hadoop_raw-run-01
+
+
+======================================================================
+FAIL: test_out_inside_the_post_run_collection_is_refused (test_wo59.DeriveTablesV4Test)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 505, in test_out_inside_the_post_run_collection_is_refused
+    self.assertIn("--out is inside the post-run collection", r.stderr)
+AssertionError: '--out is inside the post-run collection' not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-msmzkvc5/post-run/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n'
+
+======================================================================
+FAIL: test_peak_per_instance_and_stat_is_the_first_maximum_in_utc (test_wo59.DeriveTablesV4Test)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 275, in test_peak_per_instance_and_stat_is_the_first_maximum_in_utc
+    self.assertEqual(r.returncode, 0, r.stderr)
+AssertionError: 2 != 0 : usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]
+derive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-5bvovw9i/post-run/emr-ec2-cpu/p15-x-hadoop_raw-run-01
+
+
+======================================================================
+FAIL: test_provenance_carries_collected_after_the_run_and_the_checked_sums (test_wo59.DeriveTablesV4Test)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 243, in test_provenance_carries_collected_after_the_run_and_the_checked_sums
+    self.assertEqual(r.returncode, 0, r.stderr)
+AssertionError: 2 != 0 : usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]
+derive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-kqoxvnbh/post-run/emr-ec2-cpu/p15-x-hadoop_raw-run-01
+
+
+======================================================================
+FAIL: test_refusals_exit_2_and_write_nothing (test_wo59.DeriveTablesV4Test) [unpaired]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 428, in test_refusals_exit_2_and_write_nothing
+    self.assertIn(msg, r.stderr, name)
+AssertionError: 'are not paired lists' not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-p6e75d48/post-unpaired/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n' : unpaired
+
+======================================================================
+FAIL: test_refusals_exit_2_and_write_nothing (test_wo59.DeriveTablesV4Test) [nan]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 428, in test_refusals_exit_2_and_write_nothing
+    self.assertIn(msg, r.stderr, name)
+AssertionError: 'is not a finite number: nan' not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-p6e75d48/post-nan/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n' : nan
+
+======================================================================
+FAIL: test_refusals_exit_2_and_write_nothing (test_wo59.DeriveTablesV4Test) [inf]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 428, in test_refusals_exit_2_and_write_nothing
+    self.assertIn(msg, r.stderr, name)
+AssertionError: 'is not a finite number: inf' not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-p6e75d48/post-inf/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n' : inf
+
+======================================================================
+FAIL: test_refusals_exit_2_and_write_nothing (test_wo59.DeriveTablesV4Test) [ninf]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 428, in test_refusals_exit_2_and_write_nothing
+    self.assertIn(msg, r.stderr, name)
+AssertionError: 'is not a finite number: -inf' not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-p6e75d48/post-ninf/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n' : ninf
+
+======================================================================
+FAIL: test_refusals_exit_2_and_write_nothing (test_wo59.DeriveTablesV4Test) [e400]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 428, in test_refusals_exit_2_and_write_nothing
+    self.assertIn(msg, r.stderr, name)
+AssertionError: 'not a finite number' not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-p6e75d48/post-e400/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n' : e400
+
+======================================================================
+FAIL: test_refusals_exit_2_and_write_nothing (test_wo59.DeriveTablesV4Test) [string]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 428, in test_refusals_exit_2_and_write_nothing
+    self.assertIn(msg, r.stderr, name)
+AssertionError: "is not a finite number: '10.0'" not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-p6e75d48/post-string/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n' : string
+
+======================================================================
+FAIL: test_refusals_exit_2_and_write_nothing (test_wo59.DeriveTablesV4Test) [bool]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 428, in test_refusals_exit_2_and_write_nothing
+    self.assertIn(msg, r.stderr, name)
+AssertionError: 'is not a finite number: True' not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-p6e75d48/post-bool/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n' : bool
+
+======================================================================
+FAIL: test_refusals_exit_2_and_write_nothing (test_wo59.DeriveTablesV4Test) [null]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 428, in test_refusals_exit_2_and_write_nothing
+    self.assertIn(msg, r.stderr, name)
+AssertionError: 'is not a finite number: None' not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-p6e75d48/post-null/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n' : null
+
+======================================================================
+FAIL: test_refusals_exit_2_and_write_nothing (test_wo59.DeriveTablesV4Test) [absent-from-response]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 428, in test_refusals_exit_2_and_write_nothing
+    self.assertIn(msg, r.stderr, name)
+AssertionError: 'in list-instances.json but not in the response: i-0ccccccccccccccc3' not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-p6e75d48/post-absent-from-response/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n' : absent-from-response
+
+======================================================================
+FAIL: test_refusals_exit_2_and_write_nothing (test_wo59.DeriveTablesV4Test) [absent-from-list]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 428, in test_refusals_exit_2_and_write_nothing
+    self.assertIn(msg, r.stderr, name)
+AssertionError: 'in the response but not in emr/hadoop/list-instances.json: i-0ccccccccccccccc3' not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-p6e75d48/post-absent-from-list/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n' : absent-from-list
+
+======================================================================
+FAIL: test_refusals_exit_2_and_write_nothing (test_wo59.DeriveTablesV4Test) [listed-more]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 428, in test_refusals_exit_2_and_write_nothing
+    self.assertIn(msg, r.stderr, name)
+AssertionError: 'in list-instances.json but not in the response: i-0ddddddddddddddd4' not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-p6e75d48/post-listed-more/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n' : listed-more
+
+======================================================================
+FAIL: test_refusals_exit_2_and_write_nothing (test_wo59.DeriveTablesV4Test) [role]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 428, in test_refusals_exit_2_and_write_nothing
+    self.assertIn(msg, r.stderr, name)
+AssertionError: 'is not resolvable' not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-p6e75d48/post-role/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n' : role
+
+======================================================================
+FAIL: test_refusals_exit_2_and_write_nothing (test_wo59.DeriveTablesV4Test) [repeat-label]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 428, in test_refusals_exit_2_and_write_nothing
+    self.assertIn(msg, r.stderr, name)
+AssertionError: 'missing, repeated or not' not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-p6e75d48/post-repeat-label/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n' : repeat-label
+
+======================================================================
+FAIL: test_refusals_exit_2_and_write_nothing (test_wo59.DeriveTablesV4Test) [bad-label]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 428, in test_refusals_exit_2_and_write_nothing
+    self.assertIn(msg, r.stderr, name)
+AssertionError: 'missing, repeated or not' not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-p6e75d48/post-bad-label/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n' : bad-label
+
+======================================================================
+FAIL: test_refusals_exit_2_and_write_nothing (test_wo59.DeriveTablesV4Test) [one-stat]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 428, in test_refusals_exit_2_and_write_nothing
+    self.assertIn(msg, r.stderr, name)
+AssertionError: 'i-0aaaaaaaaaaaaaaa1 has no Maximum series' not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-p6e75d48/post-one-stat/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n' : one-stat
+
+======================================================================
+FAIL: test_refusals_exit_2_and_write_nothing (test_wo59.DeriveTablesV4Test) [request]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 428, in test_refusals_exit_2_and_write_nothing
+    self.assertIn(msg, r.stderr, name)
+AssertionError: 'do not hold the same labels' not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-p6e75d48/post-request/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n' : request
+
+======================================================================
+FAIL: test_refusals_exit_2_and_write_nothing (test_wo59.DeriveTablesV4Test) [repeat-ts]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 428, in test_refusals_exit_2_and_write_nothing
+    self.assertIn(msg, r.stderr, name)
+AssertionError: 'a timestamp is repeated' not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-p6e75d48/post-repeat-ts/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n' : repeat-ts
+
+======================================================================
+FAIL: test_refusals_exit_2_and_write_nothing (test_wo59.DeriveTablesV4Test) [no-zone]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 428, in test_refusals_exit_2_and_write_nothing
+    self.assertIn(msg, r.stderr, name)
+AssertionError: 'without a zone' not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-p6e75d48/post-no-zone/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n' : no-zone
+
+======================================================================
+FAIL: test_refusals_exit_2_and_write_nothing (test_wo59.DeriveTablesV4Test) [next-token]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 428, in test_refusals_exit_2_and_write_nothing
+    self.assertIn(msg, r.stderr, name)
+AssertionError: 'NextToken is set' not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-p6e75d48/post-next-token/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n' : next-token
+
+======================================================================
+FAIL: test_refusals_exit_2_and_write_nothing (test_wo59.DeriveTablesV4Test) [after-false]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 428, in test_refusals_exit_2_and_write_nothing
+    self.assertIn(msg, r.stderr, name)
+AssertionError: 'does not state collectedAfterRun: true' not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-p6e75d48/post-after-false/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n' : after-false
+
+======================================================================
+FAIL: test_refusals_exit_2_and_write_nothing (test_wo59.DeriveTablesV4Test) [at-local]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 428, in test_refusals_exit_2_and_write_nothing
+    self.assertIn(msg, r.stderr, name)
+AssertionError: 'is not a UTC timestamp' not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-p6e75d48/post-at-local/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n' : at-local
+
+======================================================================
+FAIL: test_refusals_exit_2_and_write_nothing (test_wo59.DeriveTablesV4Test) [other-run]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 428, in test_refusals_exit_2_and_write_nothing
+    self.assertIn(msg, r.stderr, name)
+AssertionError: 'does not list the run p15-x-hadoop_raw-run-01' not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-p6e75d48/post-other-run/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n' : other-run
+
+======================================================================
+FAIL: test_refusals_exit_2_and_write_nothing (test_wo59.DeriveTablesV4Test) [status-partial]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 428, in test_refusals_exit_2_and_write_nothing
+    self.assertIn(msg, r.stderr, name)
+AssertionError: "StatusCode 'PartialData' is not Complete" not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-p6e75d48/post-status-partial/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n' : status-partial
+
+======================================================================
+FAIL: test_refusals_exit_2_and_write_nothing (test_wo59.DeriveTablesV4Test) [status-forbidden]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 428, in test_refusals_exit_2_and_write_nothing
+    self.assertIn(msg, r.stderr, name)
+AssertionError: "StatusCode 'Forbidden' is not Complete" not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-p6e75d48/post-status-forbidden/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n' : status-forbidden
+
+======================================================================
+FAIL: test_refusals_exit_2_and_write_nothing (test_wo59.DeriveTablesV4Test) [status-absent]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 428, in test_refusals_exit_2_and_write_nothing
+    self.assertIn(msg, r.stderr, name)
+AssertionError: 'StatusCode None is not Complete' not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-p6e75d48/post-status-absent/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n' : status-absent
+
+======================================================================
+FAIL: test_refusals_exit_2_and_write_nothing (test_wo59.DeriveTablesV4Test) [namespace]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 428, in test_refusals_exit_2_and_write_nothing
+    self.assertIn(msg, r.stderr, name)
+AssertionError: "Namespace 'AWS/ElasticMapReduce' is not AWS/EC2" not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-p6e75d48/post-namespace/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n' : namespace
+
+======================================================================
+FAIL: test_refusals_exit_2_and_write_nothing (test_wo59.DeriveTablesV4Test) [metric-name]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 428, in test_refusals_exit_2_and_write_nothing
+    self.assertIn(msg, r.stderr, name)
+AssertionError: "MetricName 'NetworkIn' is not CPUUtilization" not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-p6e75d48/post-metric-name/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n' : metric-name
+
+======================================================================
+FAIL: test_refusals_exit_2_and_write_nothing (test_wo59.DeriveTablesV4Test) [label-dimension]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 428, in test_refusals_exit_2_and_write_nothing
+    self.assertIn(msg, r.stderr, name)
+AssertionError: "is not '<InstanceId dimension> <Stat>'" not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-p6e75d48/post-label-dimension/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n' : label-dimension
+
+======================================================================
+FAIL: test_refusals_exit_2_and_write_nothing (test_wo59.DeriveTablesV4Test) [request-repeat]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 428, in test_refusals_exit_2_and_write_nothing
+    self.assertIn(msg, r.stderr, name)
+AssertionError: 'is repeated' not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-p6e75d48/post-request-repeat/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n' : request-repeat
+
+======================================================================
+FAIL: test_refusals_exit_2_and_write_nothing (test_wo59.DeriveTablesV4Test) [huge-int]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 428, in test_refusals_exit_2_and_write_nothing
+    self.assertIn(msg, r.stderr, name)
+AssertionError: "is not a finite number: 'an integer of 400 digits'" not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-p6e75d48/post-huge-int/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n' : huge-int
+
+======================================================================
+FAIL: test_refusals_exit_2_and_write_nothing (test_wo59.DeriveTablesV4Test) [stderr]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 428, in test_refusals_exit_2_and_write_nothing
+    self.assertIn(msg, r.stderr, name)
+AssertionError: 'stderr.txt is not empty (33 bytes)' not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-p6e75d48/post-stderr/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n' : stderr
+
+======================================================================
+FAIL: test_refusals_exit_2_and_write_nothing (test_wo59.DeriveTablesV4Test) [task-role]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 428, in test_refusals_exit_2_and_write_nothing
+    self.assertIn(msg, r.stderr, name)
+AssertionError: 'is not resolvable' not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-p6e75d48/post-task-role/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n' : task-role
+
+======================================================================
+FAIL: test_refusals_exit_2_and_write_nothing (test_wo59.DeriveTablesV4Test) [sums-line]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 428, in test_refusals_exit_2_and_write_nothing
+    self.assertIn(msg, r.stderr, name)
+AssertionError: "SHA256SUMS: a line is not '<sha256>  <path>'" not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-p6e75d48/post-sums-line/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n' : sums-line
+
+======================================================================
+FAIL: test_refusals_exit_2_and_write_nothing (test_wo59.DeriveTablesV4Test) [run-file]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 428, in test_refusals_exit_2_and_write_nothing
+    self.assertIn(msg, r.stderr, name)
+AssertionError: 'p15-x-hadoop_raw-run-01/request.json is missing' not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-p6e75d48/post-run-file/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n' : run-file
+
+======================================================================
+FAIL: test_refusals_exit_2_and_write_nothing (test_wo59.DeriveTablesV4Test) [no-fleets]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 428, in test_refusals_exit_2_and_write_nothing
+    self.assertIn(msg, r.stderr, name)
+AssertionError: 'emr/hadoop/list-instances.json exists but emr/hadoop/list-instance-fleets.json does not' not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-p6e75d48/post-no-fleets/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n' : no-fleets
+
+======================================================================
+FAIL: test_refusals_exit_2_and_write_nothing (test_wo59.DeriveTablesV4Test) [no-instances-list]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 428, in test_refusals_exit_2_and_write_nothing
+    self.assertIn(msg, r.stderr, name)
+AssertionError: 'emr/hadoop/list-instances.json: no Instances list' not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-p6e75d48/post-no-instances-list/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n' : no-instances-list
+
+======================================================================
+FAIL: test_refusals_exit_2_and_write_nothing (test_wo59.DeriveTablesV4Test) [instances-top]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 428, in test_refusals_exit_2_and_write_nothing
+    self.assertIn(msg, r.stderr, name)
+AssertionError: 'emr/hadoop/list-instances.json: no Instances list' not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-p6e75d48/post-instances-top/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n' : instances-top
+
+======================================================================
+FAIL: test_refusals_exit_2_and_write_nothing (test_wo59.DeriveTablesV4Test) [fleets-top]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 428, in test_refusals_exit_2_and_write_nothing
+    self.assertIn(msg, r.stderr, name)
+AssertionError: 'emr/hadoop/list-instance-fleets.json: no InstanceFleets list' not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-p6e75d48/post-fleets-top/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n' : fleets-top
+
+======================================================================
+FAIL: test_refusals_exit_2_and_write_nothing (test_wo59.DeriveTablesV4Test) [repeat-instance]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 428, in test_refusals_exit_2_and_write_nothing
+    self.assertIn(msg, r.stderr, name)
+AssertionError: "an Ec2InstanceId is missing or repeated: 'i-0aaaaaaaaaaaaaaa1'" not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-p6e75d48/post-repeat-instance/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n' : repeat-instance
+
+======================================================================
+FAIL: test_refusals_exit_2_and_write_nothing (test_wo59.DeriveTablesV4Test) [no-list-instances]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 428, in test_refusals_exit_2_and_write_nothing
+    self.assertIn(msg, r.stderr, name)
+AssertionError: 'the raw directory has no emr/<cluster>/list-instances.json' not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-p6e75d48/post-no-list-instances/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n' : no-list-instances
+
+======================================================================
+FAIL: test_refusals_exit_2_and_write_nothing (test_wo59.DeriveTablesV4Test) [response-top]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 428, in test_refusals_exit_2_and_write_nothing
+    self.assertIn(msg, r.stderr, name)
+AssertionError: 'no MetricDataResults list' not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-p6e75d48/post-response-top/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n' : response-top
+
+======================================================================
+FAIL: test_refusals_exit_2_and_write_nothing (test_wo59.DeriveTablesV4Test) [request-top]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 428, in test_refusals_exit_2_and_write_nothing
+    self.assertIn(msg, r.stderr, name)
+AssertionError: 'no MetricDataQueries list' not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-p6e75d48/post-request-top/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n' : request-top
+
+======================================================================
+FAIL: test_refusals_exit_2_and_write_nothing (test_wo59.DeriveTablesV4Test) [metricstat]
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 428, in test_refusals_exit_2_and_write_nothing
+    self.assertIn(msg, r.stderr, name)
+AssertionError: 'Namespace None is not AWS/EC2' not found in 'usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]\nderive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-p6e75d48/post-metricstat/emr-ec2-cpu/p15-x-hadoop_raw-run-01\n' : metricstat
+
+======================================================================
+FAIL: test_roles_come_from_the_raw_fleets (test_wo59.DeriveTablesV4Test)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 231, in test_roles_come_from_the_raw_fleets
+    self.assertEqual(r.returncode, 0, r.stderr)
+AssertionError: 2 != 0 : usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]
+derive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-znr24yxd/post-run/emr-ec2-cpu/p15-x-hadoop_raw-run-01
+
+
+======================================================================
+FAIL: test_svg_names_the_role_and_draws_average_solid_and_maximum_dashed (test_wo59.DeriveTablesV4Test)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 287, in test_svg_names_the_role_and_draws_average_solid_and_maximum_dashed
+    self.assertEqual(r.returncode, 0, r.stderr)
+AssertionError: 2 != 0 : usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]
+derive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-oqokld5j/post-run/emr-ec2-cpu/p15-x-hadoop_raw-run-01
+
+
+======================================================================
+FAIL: test_without_post_run_the_outputs_and_provenance_stay_as_before (test_wo59.DeriveTablesV4Test)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/experiments/tests/test_wo59.py", line 456, in test_without_post_run_the_outputs_and_provenance_stay_as_before
+    self.assertEqual((r1.returncode, r2.returncode), (0, 0), r1.stderr + r2.stderr)
+AssertionError: Tuples differ: (2, 0) != (0, 0)
+
+First differing element 0:
+2
+0
+
+- (2, 0)
+?  ^
+
++ (0, 0)
+?  ^
+ : usage: derive_tables.py [-h] --raw RAW --out OUT [--run-record RUN_RECORD]
+derive_tables.py: error: unrecognized arguments: --post-run <tmpdir>/sc-exp-wo55-2a88p830/post-run/emr-ec2-cpu/p15-x-hadoop_raw-run-01
+
+
+----------------------------------------------------------------------
+Ran 16 tests in 8.443s
+
+FAILED (failures=60)
+# ---- end ----
+# finished (UTC): 2026-11-23T21:20:00Z
+# exit code: 1

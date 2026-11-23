@@ -1,6 +1,6 @@
 {
   "accountCheck": {
-    "filesChecked": 44,
+    "filesChecked": 54,
     "knownAccountIdCount": 1,
     "result": "passed"
   },
@@ -58,6 +58,36 @@
       ]
     },
     {
+      "bytes": 1382,
+      "path": "runs/p15-a1-hadoop-10k-r5_raw-run-01/emr-cpu.csv",
+      "postRunSource": {
+        "collectedAfterRun": true,
+        "collectedAtUtc": "2026-11-23T20:27:28Z",
+        "dir": "docs/agent-runs/phase-15/verification/post-run/emr-ec2-cpu/p15-a1-hadoop-10k-r5_raw-run-01"
+      },
+      "runStatus": "SUCCEEDED",
+      "sha256": "77cf14dc75c61ad84096af97012ecc453dc6eaa2bb0e428af1d1d7ca63b2f9f7",
+      "sources": [
+        "target/experiments/p15-a1-hadoop-10k-r5/raw-run-01",
+        "docs/agent-runs/phase-15/verification/post-run/emr-ec2-cpu/p15-a1-hadoop-10k-r5_raw-run-01"
+      ]
+    },
+    {
+      "bytes": 3784,
+      "path": "runs/p15-a1-hadoop-10k-r5_raw-run-01/emr-cpu.svg",
+      "postRunSource": {
+        "collectedAfterRun": true,
+        "collectedAtUtc": "2026-11-23T20:27:28Z",
+        "dir": "docs/agent-runs/phase-15/verification/post-run/emr-ec2-cpu/p15-a1-hadoop-10k-r5_raw-run-01"
+      },
+      "runStatus": "SUCCEEDED",
+      "sha256": "3e47bf49391d71eabdcca61412d337310c063953b0ca391192761ae12e497b1c",
+      "sources": [
+        "target/experiments/p15-a1-hadoop-10k-r5/raw-run-01",
+        "docs/agent-runs/phase-15/verification/post-run/emr-ec2-cpu/p15-a1-hadoop-10k-r5_raw-run-01"
+      ]
+    },
+    {
       "bytes": 3124,
       "path": "runs/p15-a1-hadoop-10k-r5_raw-run-01/emr-metrics.csv",
       "runStatus": "SUCCEEDED",
@@ -76,12 +106,18 @@
       ]
     },
     {
-      "bytes": 3999,
+      "bytes": 7160,
       "path": "runs/p15-a1-hadoop-10k-r5_raw-run-01/provenance.json",
+      "postRunSource": {
+        "collectedAfterRun": true,
+        "collectedAtUtc": "2026-11-23T20:27:28Z",
+        "dir": "docs/agent-runs/phase-15/verification/post-run/emr-ec2-cpu/p15-a1-hadoop-10k-r5_raw-run-01"
+      },
       "runStatus": "SUCCEEDED",
-      "sha256": "ccccf40a97550c47b684f31f38b39d36f5167407a8fe7fd252d458c34f73320d",
+      "sha256": "d0f29479252000578e12ae0943b23ad132b5819850c2c7fae82a56252642a65e",
       "sources": [
-        "target/experiments/p15-a1-hadoop-10k-r5/raw-run-01"
+        "target/experiments/p15-a1-hadoop-10k-r5/raw-run-01",
+        "docs/agent-runs/phase-15/verification/post-run/emr-ec2-cpu/p15-a1-hadoop-10k-r5_raw-run-01"
       ]
     },
     {
@@ -103,6 +139,36 @@
       ]
     },
     {
+      "bytes": 1388,
+      "path": "runs/p15-a3-spark-10k-r5_raw-run-01/emr-cpu.csv",
+      "postRunSource": {
+        "collectedAfterRun": true,
+        "collectedAtUtc": "2026-11-23T20:27:28Z",
+        "dir": "docs/agent-runs/phase-15/verification/post-run/emr-ec2-cpu/p15-a3-spark-10k-r5_raw-run-01"
+      },
+      "runStatus": "SUCCEEDED",
+      "sha256": "8ed1b9be8b6daba2ca443d4af58bd701873cb53e19f6995c78d0c119d7f01721",
+      "sources": [
+        "target/experiments/p15-a3-spark-10k-r5/raw-run-01",
+        "docs/agent-runs/phase-15/verification/post-run/emr-ec2-cpu/p15-a3-spark-10k-r5_raw-run-01"
+      ]
+    },
+    {
+      "bytes": 3900,
+      "path": "runs/p15-a3-spark-10k-r5_raw-run-01/emr-cpu.svg",
+      "postRunSource": {
+        "collectedAfterRun": true,
+        "collectedAtUtc": "2026-11-23T20:27:28Z",
+        "dir": "docs/agent-runs/phase-15/verification/post-run/emr-ec2-cpu/p15-a3-spark-10k-r5_raw-run-01"
+      },
+      "runStatus": "SUCCEEDED",
+      "sha256": "b0f4ae28f6d86b79ed44af951a0e1e01f9dac148655571641dd58c3200d93ed4",
+      "sources": [
+        "target/experiments/p15-a3-spark-10k-r5/raw-run-01",
+        "docs/agent-runs/phase-15/verification/post-run/emr-ec2-cpu/p15-a3-spark-10k-r5_raw-run-01"
+      ]
+    },
+    {
       "bytes": 5262,
       "path": "runs/p15-a3-spark-10k-r5_raw-run-01/emr-metrics.csv",
       "runStatus": "SUCCEEDED",
@@ -121,12 +187,18 @@
       ]
     },
     {
-      "bytes": 4000,
+      "bytes": 7149,
       "path": "runs/p15-a3-spark-10k-r5_raw-run-01/provenance.json",
+      "postRunSource": {
+        "collectedAfterRun": true,
+        "collectedAtUtc": "2026-11-23T20:27:28Z",
+        "dir": "docs/agent-runs/phase-15/verification/post-run/emr-ec2-cpu/p15-a3-spark-10k-r5_raw-run-01"
+      },
       "runStatus": "SUCCEEDED",
-      "sha256": "769cc8e4e02413630d1545b131b521b74463a78fe49cd1499ffebdac6ff2570a",
+      "sha256": "c13c6e1cd4c8d1e9e331aa8081c630f3b92b031f99bf448a67f416335986913f",
       "sources": [
-        "target/experiments/p15-a3-spark-10k-r5/raw-run-01"
+        "target/experiments/p15-a3-spark-10k-r5/raw-run-01",
+        "docs/agent-runs/phase-15/verification/post-run/emr-ec2-cpu/p15-a3-spark-10k-r5_raw-run-01"
       ]
     },
     {
@@ -148,6 +220,36 @@
       ]
     },
     {
+      "bytes": 2298,
+      "path": "runs/p15-b1-hadoop-50k_raw-run-03/emr-cpu.csv",
+      "postRunSource": {
+        "collectedAfterRun": true,
+        "collectedAtUtc": "2026-11-23T20:27:28Z",
+        "dir": "docs/agent-runs/phase-15/verification/post-run/emr-ec2-cpu/p15-b1-hadoop-50k_raw-run-03"
+      },
+      "runStatus": "SUCCEEDED",
+      "sha256": "95a13466722fd5d30bc2170e8398d23899316f93aec722144be0bc9672563b6c",
+      "sources": [
+        "target/experiments/p15-b1-hadoop-50k/raw-run-03",
+        "docs/agent-runs/phase-15/verification/post-run/emr-ec2-cpu/p15-b1-hadoop-50k_raw-run-03"
+      ]
+    },
+    {
+      "bytes": 4875,
+      "path": "runs/p15-b1-hadoop-50k_raw-run-03/emr-cpu.svg",
+      "postRunSource": {
+        "collectedAfterRun": true,
+        "collectedAtUtc": "2026-11-23T20:27:28Z",
+        "dir": "docs/agent-runs/phase-15/verification/post-run/emr-ec2-cpu/p15-b1-hadoop-50k_raw-run-03"
+      },
+      "runStatus": "SUCCEEDED",
+      "sha256": "78d07211e1153584f8a0798149fdd73b78aa232fe98448e52ffac7ed07b2e0db",
+      "sources": [
+        "target/experiments/p15-b1-hadoop-50k/raw-run-03",
+        "docs/agent-runs/phase-15/verification/post-run/emr-ec2-cpu/p15-b1-hadoop-50k_raw-run-03"
+      ]
+    },
+    {
       "bytes": 10369,
       "path": "runs/p15-b1-hadoop-50k_raw-run-03/emr-metrics.csv",
       "runStatus": "SUCCEEDED",
@@ -166,12 +268,18 @@
       ]
     },
     {
-      "bytes": 3937,
+      "bytes": 7724,
       "path": "runs/p15-b1-hadoop-50k_raw-run-03/provenance.json",
+      "postRunSource": {
+        "collectedAfterRun": true,
+        "collectedAtUtc": "2026-11-23T20:27:28Z",
+        "dir": "docs/agent-runs/phase-15/verification/post-run/emr-ec2-cpu/p15-b1-hadoop-50k_raw-run-03"
+      },
       "runStatus": "SUCCEEDED",
-      "sha256": "3a61e59d0dedfdd7243b59953a00fbefa675dbcc976d38853eae1dba1b11b980",
+      "sha256": "481b3b44688ce1d6bde67ce6e9d99ccb578eb18da174843280289ee46862c12f",
       "sources": [
-        "target/experiments/p15-b1-hadoop-50k/raw-run-03"
+        "target/experiments/p15-b1-hadoop-50k/raw-run-03",
+        "docs/agent-runs/phase-15/verification/post-run/emr-ec2-cpu/p15-b1-hadoop-50k_raw-run-03"
       ]
     },
     {
@@ -193,6 +301,36 @@
       ]
     },
     {
+      "bytes": 2764,
+      "path": "runs/p15-b1-hadoop-50k_raw-run-04/emr-cpu.csv",
+      "postRunSource": {
+        "collectedAfterRun": true,
+        "collectedAtUtc": "2026-11-23T20:27:28Z",
+        "dir": "docs/agent-runs/phase-15/verification/post-run/emr-ec2-cpu/p15-b1-hadoop-50k_raw-run-04"
+      },
+      "runStatus": "SUCCEEDED",
+      "sha256": "f9b8bf8f4c70fa05e2feb17040dcaefa913004ed437686a52b3e968f62e1f715",
+      "sources": [
+        "target/experiments/p15-b1-hadoop-50k/raw-run-04",
+        "docs/agent-runs/phase-15/verification/post-run/emr-ec2-cpu/p15-b1-hadoop-50k_raw-run-04"
+      ]
+    },
+    {
+      "bytes": 5131,
+      "path": "runs/p15-b1-hadoop-50k_raw-run-04/emr-cpu.svg",
+      "postRunSource": {
+        "collectedAfterRun": true,
+        "collectedAtUtc": "2026-11-23T20:27:28Z",
+        "dir": "docs/agent-runs/phase-15/verification/post-run/emr-ec2-cpu/p15-b1-hadoop-50k_raw-run-04"
+      },
+      "runStatus": "SUCCEEDED",
+      "sha256": "41503eab5e2be9efb1822578392a9599a7cae38f5b25d9b990a8bda8ac3f6853",
+      "sources": [
+        "target/experiments/p15-b1-hadoop-50k/raw-run-04",
+        "docs/agent-runs/phase-15/verification/post-run/emr-ec2-cpu/p15-b1-hadoop-50k_raw-run-04"
+      ]
+    },
+    {
       "bytes": 10370,
       "path": "runs/p15-b1-hadoop-50k_raw-run-04/emr-metrics.csv",
       "runStatus": "SUCCEEDED",
@@ -211,12 +349,18 @@
       ]
     },
     {
-      "bytes": 3937,
+      "bytes": 7723,
       "path": "runs/p15-b1-hadoop-50k_raw-run-04/provenance.json",
+      "postRunSource": {
+        "collectedAfterRun": true,
+        "collectedAtUtc": "2026-11-23T20:27:28Z",
+        "dir": "docs/agent-runs/phase-15/verification/post-run/emr-ec2-cpu/p15-b1-hadoop-50k_raw-run-04"
+      },
       "runStatus": "SUCCEEDED",
-      "sha256": "f95e96e20537c26ac521c7879740255dfdcc9db7934e1c5bf7fc6b88d67ed476",
+      "sha256": "0aaaec6bca2a91dcde518b264db4e2c69c5ab95cbece00a86962da46d414deac",
       "sources": [
-        "target/experiments/p15-b1-hadoop-50k/raw-run-04"
+        "target/experiments/p15-b1-hadoop-50k/raw-run-04",
+        "docs/agent-runs/phase-15/verification/post-run/emr-ec2-cpu/p15-b1-hadoop-50k_raw-run-04"
       ]
     },
     {
@@ -238,6 +382,36 @@
       ]
     },
     {
+      "bytes": 3376,
+      "path": "runs/p15-b3-spark-50k_raw-run-01/emr-cpu.csv",
+      "postRunSource": {
+        "collectedAfterRun": true,
+        "collectedAtUtc": "2026-11-23T20:27:28Z",
+        "dir": "docs/agent-runs/phase-15/verification/post-run/emr-ec2-cpu/p15-b3-spark-50k_raw-run-01"
+      },
+      "runStatus": "SUCCEEDED",
+      "sha256": "76d6307b2a85d838c6c34891b7c521d173d6ac31c1bc4611ba964bf5c8c840d0",
+      "sources": [
+        "target/experiments/p15-b3-spark-50k/raw-run-01",
+        "docs/agent-runs/phase-15/verification/post-run/emr-ec2-cpu/p15-b3-spark-50k_raw-run-01"
+      ]
+    },
+    {
+      "bytes": 5391,
+      "path": "runs/p15-b3-spark-50k_raw-run-01/emr-cpu.svg",
+      "postRunSource": {
+        "collectedAfterRun": true,
+        "collectedAtUtc": "2026-11-23T20:27:28Z",
+        "dir": "docs/agent-runs/phase-15/verification/post-run/emr-ec2-cpu/p15-b3-spark-50k_raw-run-01"
+      },
+      "runStatus": "SUCCEEDED",
+      "sha256": "841c50f1dee1d77ae08896ac28a093d9a6065143a8f39e5b8178d63aa722a83f",
+      "sources": [
+        "target/experiments/p15-b3-spark-50k/raw-run-01",
+        "docs/agent-runs/phase-15/verification/post-run/emr-ec2-cpu/p15-b3-spark-50k_raw-run-01"
+      ]
+    },
+    {
       "bytes": 14526,
       "path": "runs/p15-b3-spark-50k_raw-run-01/emr-metrics.csv",
       "runStatus": "SUCCEEDED",
@@ -256,19 +430,25 @@
       ]
     },
     {
-      "bytes": 3932,
+      "bytes": 7707,
       "path": "runs/p15-b3-spark-50k_raw-run-01/provenance.json",
+      "postRunSource": {
+        "collectedAfterRun": true,
+        "collectedAtUtc": "2026-11-23T20:27:28Z",
+        "dir": "docs/agent-runs/phase-15/verification/post-run/emr-ec2-cpu/p15-b3-spark-50k_raw-run-01"
+      },
       "runStatus": "SUCCEEDED",
-      "sha256": "ef465ae2d619e0e7ec53b9ff7d9aa34be26f856f9e20a594f3291cdc2b30bfb2",
+      "sha256": "753c746bb58c160b014f0c3dc34647ebfbda87aee2b8bb7540b63d978caba435",
       "sources": [
-        "target/experiments/p15-b3-spark-50k/raw-run-01"
+        "target/experiments/p15-b3-spark-50k/raw-run-01",
+        "docs/agent-runs/phase-15/verification/post-run/emr-ec2-cpu/p15-b3-spark-50k_raw-run-01"
       ]
     },
     {
       "bytes": 1020,
       "path": "runs/p15-c-embedding-backlog-r2_raw-run-01/provenance.json",
       "runStatus": "FAILED",
-      "sha256": "80b0e4be91f2603cac1655bfae934dca8c9d9cb72b360d2c364491fef4fae2dc",
+      "sha256": "1c3a3a7c50ddf80afd24d7c4c396ef0b50b7d6fbb542d3dc22feb70eae276933",
       "sources": [
         "target/experiments/p15-c-embedding-backlog-r2/raw-run-01"
       ]
@@ -295,7 +475,7 @@
       "bytes": 1020,
       "path": "runs/p15-c-embedding-backlog-r3_raw-run-01/provenance.json",
       "runStatus": "FAILED",
-      "sha256": "c61c5a6fbb457a413c49803888a313295143dae81e1ef42cd182997259fb1bc4",
+      "sha256": "9dff12e614e806de08e98ab2263787fabd3510834de1f6c0513eaf03e956d821",
       "sources": [
         "target/experiments/p15-c-embedding-backlog-r3/raw-run-01"
       ]
@@ -349,7 +529,7 @@
       "bytes": 964,
       "path": "runs/p15-d-query-load-r1_raw-run-01/provenance.json",
       "runStatus": "SUCCEEDED",
-      "sha256": "569911e077577209cda0660d94538f24427dfa6fdf303495761692d9539f253a",
+      "sha256": "d277b663ea6db8427c76bc36bd3c88e8faebd9c68dbbe25160beb139b6fca624",
       "sources": [
         "target/experiments/p15-d-query-load-r1/raw-run-01"
       ]
@@ -385,7 +565,7 @@
       "bytes": 934,
       "path": "runs/p15-e-retrieval-modes-r2_raw-run-01/provenance.json",
       "runStatus": "SUCCEEDED",
-      "sha256": "2a23ef64b8e8b3680e93bf47acd106bab9f4a22ee3ea00fb01bdb8d99396e133",
+      "sha256": "8e9ffc14b37c0d41d8c8cb5097614b8ba5b231e30566bdc7e39c62f19f46cc16",
       "sources": [
         "target/experiments/p15-e-retrieval-modes-r2/raw-run-01"
       ]
@@ -394,7 +574,7 @@
       "bytes": 1015,
       "path": "runs/p15-f-failure-recovery_raw-run-01/provenance.json",
       "runStatus": "SUCCEEDED",
-      "sha256": "8ea3daea57dc03423f12b92643ff8a9a7c2c9611a5ec93c785996b46a6d44bed",
+      "sha256": "b74e22369a8d51e9c5e458d7d0632ac7b2de4fd4bdb7f702af2e003a754df2aa",
       "sources": [
         "target/experiments/p15-f-failure-recovery/raw-run-01"
       ]
@@ -420,13 +600,28 @@
   ],
   "list": {
     "path": "experiments/derive/final-runs.json",
-    "sha256": "bdf65d19c08463986fe6c35b2486f332c269e508bdcad13d50024e839a25e4b9"
+    "sha256": "fd483d06f167d22c30ac5bb07a69043a88431be48b83a9034d22edb64b470d47"
+  },
+  "postRunCollections": {
+    "docs/agent-runs/phase-15/verification/post-run/emr-ec2-cpu": {
+      "collectedAfterRun": true,
+      "collectedAtUtc": "2026-11-23T20:27:28Z",
+      "collectionJsonSha256": "9de567414031b2ec3284b1fb90a00052b6720abe14241d4c7b97506685b140d1",
+      "runs": [
+        "p15-a1-hadoop-10k-r5_raw-run-01",
+        "p15-a3-spark-10k-r5_raw-run-01",
+        "p15-b1-hadoop-50k_raw-run-03",
+        "p15-b1-hadoop-50k_raw-run-04",
+        "p15-b3-spark-50k_raw-run-01"
+      ],
+      "sha256SumsSha256": "943a844d6899fdc334d6b6ca5596903be637aee17568cc49feebc68f769e8e30"
+    }
   },
   "regenerate": "python3 -I experiments/derive/derive_all.py --list experiments/derive/final-runs.json --out <new directory>",
-  "rule": "experiment-derive-all/2",
+  "rule": "experiment-derive-all/3",
   "rules": {
     "combine": "experiment-combine/2",
-    "derive": "experiment-derive/3",
+    "derive": "experiment-derive/4",
     "derivedOutput": "experiment-derived-output/1"
   },
   "runSelection": {
@@ -716,13 +911,17 @@
         "--out",
         "<out>/runs/p15-a1-hadoop-10k-r5_raw-run-01",
         "--run-record",
-        "target/experiments/p15-a1-hadoop-10k-r5/20261121T224450Z/run-record.json"
+        "target/experiments/p15-a1-hadoop-10k-r5/20261121T224450Z/run-record.json",
+        "--post-run",
+        "docs/agent-runs/phase-15/verification/post-run/emr-ec2-cpu/p15-a1-hadoop-10k-r5_raw-run-01"
       ],
       "exitCode": 0,
       "expectOutputs": {
         "names": [
           "capacity.csv",
           "capacity.svg",
+          "emr-cpu.csv",
+          "emr-cpu.svg",
           "emr-metrics.csv",
           "emr-metrics.svg",
           "provenance.json"
@@ -741,11 +940,19 @@
         {
           "dir": "target/experiments/p15-a1-hadoop-10k-r5/raw-run-01",
           "rawSha256SumsSha256": "5020c0d9d8b4b8c2d9b78cc304375fa9bef418967d1e2a61fc8a62edec49c467"
+        },
+        {
+          "collectedAfterRun": true,
+          "collectedAtUtc": "2026-11-23T20:27:28Z",
+          "collectionSha256SumsSha256": "943a844d6899fdc334d6b6ca5596903be637aee17568cc49feebc68f769e8e30",
+          "dir": "docs/agent-runs/phase-15/verification/post-run/emr-ec2-cpu/p15-a1-hadoop-10k-r5_raw-run-01"
         }
       ],
       "stdout": [
         "capacity.csv",
         "capacity.svg",
+        "emr-cpu.csv",
+        "emr-cpu.svg",
         "emr-metrics.csv",
         "emr-metrics.svg",
         "provenance.json"
@@ -761,13 +968,17 @@
         "--out",
         "<out>/runs/p15-a3-spark-10k-r5_raw-run-01",
         "--run-record",
-        "target/experiments/p15-a3-spark-10k-r5/20261121T231055Z/run-record.json"
+        "target/experiments/p15-a3-spark-10k-r5/20261121T231055Z/run-record.json",
+        "--post-run",
+        "docs/agent-runs/phase-15/verification/post-run/emr-ec2-cpu/p15-a3-spark-10k-r5_raw-run-01"
       ],
       "exitCode": 0,
       "expectOutputs": {
         "names": [
           "capacity.csv",
           "capacity.svg",
+          "emr-cpu.csv",
+          "emr-cpu.svg",
           "emr-metrics.csv",
           "emr-metrics.svg",
           "provenance.json"
@@ -786,11 +997,19 @@
         {
           "dir": "target/experiments/p15-a3-spark-10k-r5/raw-run-01",
           "rawSha256SumsSha256": "8e3600def567a62eda6b9dbfc6bc678ad76959c4c85f788797ffca64021ebf07"
+        },
+        {
+          "collectedAfterRun": true,
+          "collectedAtUtc": "2026-11-23T20:27:28Z",
+          "collectionSha256SumsSha256": "943a844d6899fdc334d6b6ca5596903be637aee17568cc49feebc68f769e8e30",
+          "dir": "docs/agent-runs/phase-15/verification/post-run/emr-ec2-cpu/p15-a3-spark-10k-r5_raw-run-01"
         }
       ],
       "stdout": [
         "capacity.csv",
         "capacity.svg",
+        "emr-cpu.csv",
+        "emr-cpu.svg",
         "emr-metrics.csv",
         "emr-metrics.svg",
         "provenance.json"
@@ -806,13 +1025,17 @@
         "--out",
         "<out>/runs/p15-b1-hadoop-50k_raw-run-03",
         "--run-record",
-        "target/experiments/p15-b1-hadoop-50k/20261122T063838Z/run-record.json"
+        "target/experiments/p15-b1-hadoop-50k/20261122T063838Z/run-record.json",
+        "--post-run",
+        "docs/agent-runs/phase-15/verification/post-run/emr-ec2-cpu/p15-b1-hadoop-50k_raw-run-03"
       ],
       "exitCode": 0,
       "expectOutputs": {
         "names": [
           "capacity.csv",
           "capacity.svg",
+          "emr-cpu.csv",
+          "emr-cpu.svg",
           "emr-metrics.csv",
           "emr-metrics.svg",
           "provenance.json"
@@ -831,11 +1054,19 @@
         {
           "dir": "target/experiments/p15-b1-hadoop-50k/raw-run-03",
           "rawSha256SumsSha256": "5d1ed9d77948952b72ccd3347614257242b8267ea88e0680f7b61c98b1affac5"
+        },
+        {
+          "collectedAfterRun": true,
+          "collectedAtUtc": "2026-11-23T20:27:28Z",
+          "collectionSha256SumsSha256": "943a844d6899fdc334d6b6ca5596903be637aee17568cc49feebc68f769e8e30",
+          "dir": "docs/agent-runs/phase-15/verification/post-run/emr-ec2-cpu/p15-b1-hadoop-50k_raw-run-03"
         }
       ],
       "stdout": [
         "capacity.csv",
         "capacity.svg",
+        "emr-cpu.csv",
+        "emr-cpu.svg",
         "emr-metrics.csv",
         "emr-metrics.svg",
         "provenance.json"
@@ -851,13 +1082,17 @@
         "--out",
         "<out>/runs/p15-b1-hadoop-50k_raw-run-04",
         "--run-record",
-        "target/experiments/p15-b1-hadoop-50k/20261122T084139Z/run-record.json"
+        "target/experiments/p15-b1-hadoop-50k/20261122T084139Z/run-record.json",
+        "--post-run",
+        "docs/agent-runs/phase-15/verification/post-run/emr-ec2-cpu/p15-b1-hadoop-50k_raw-run-04"
       ],
       "exitCode": 0,
       "expectOutputs": {
         "names": [
           "capacity.csv",
           "capacity.svg",
+          "emr-cpu.csv",
+          "emr-cpu.svg",
           "emr-metrics.csv",
           "emr-metrics.svg",
           "provenance.json"
@@ -876,11 +1111,19 @@
         {
           "dir": "target/experiments/p15-b1-hadoop-50k/raw-run-04",
           "rawSha256SumsSha256": "595b594a83095a2267b0701dfa496831ab62c71448794209fe1209503fad8f58"
+        },
+        {
+          "collectedAfterRun": true,
+          "collectedAtUtc": "2026-11-23T20:27:28Z",
+          "collectionSha256SumsSha256": "943a844d6899fdc334d6b6ca5596903be637aee17568cc49feebc68f769e8e30",
+          "dir": "docs/agent-runs/phase-15/verification/post-run/emr-ec2-cpu/p15-b1-hadoop-50k_raw-run-04"
         }
       ],
       "stdout": [
         "capacity.csv",
         "capacity.svg",
+        "emr-cpu.csv",
+        "emr-cpu.svg",
         "emr-metrics.csv",
         "emr-metrics.svg",
         "provenance.json"
@@ -896,13 +1139,17 @@
         "--out",
         "<out>/runs/p15-b3-spark-50k_raw-run-01",
         "--run-record",
-        "target/experiments/p15-b3-spark-50k/20261122T144340Z/run-record.json"
+        "target/experiments/p15-b3-spark-50k/20261122T144340Z/run-record.json",
+        "--post-run",
+        "docs/agent-runs/phase-15/verification/post-run/emr-ec2-cpu/p15-b3-spark-50k_raw-run-01"
       ],
       "exitCode": 0,
       "expectOutputs": {
         "names": [
           "capacity.csv",
           "capacity.svg",
+          "emr-cpu.csv",
+          "emr-cpu.svg",
           "emr-metrics.csv",
           "emr-metrics.svg",
           "provenance.json"
@@ -921,11 +1168,19 @@
         {
           "dir": "target/experiments/p15-b3-spark-50k/raw-run-01",
           "rawSha256SumsSha256": "26c03db23e07f3d711462effdbcaa6203180282b3fb06dafdd23f0bd4a7aca49"
+        },
+        {
+          "collectedAfterRun": true,
+          "collectedAtUtc": "2026-11-23T20:27:28Z",
+          "collectionSha256SumsSha256": "943a844d6899fdc334d6b6ca5596903be637aee17568cc49feebc68f769e8e30",
+          "dir": "docs/agent-runs/phase-15/verification/post-run/emr-ec2-cpu/p15-b3-spark-50k_raw-run-01"
         }
       ],
       "stdout": [
         "capacity.csv",
         "capacity.svg",
+        "emr-cpu.csv",
+        "emr-cpu.svg",
         "emr-metrics.csv",
         "emr-metrics.svg",
         "provenance.json"
@@ -1099,10 +1354,10 @@
       ]
     }
   ],
-  "timezone": "every timestamp in the derived files is UTC (...Z); the atRaw column of capacity.csv and emr-metrics.csv holds the raw value",
+  "timezone": "every timestamp in the derived files is UTC (...Z); the atRaw column of capacity.csv, emr-metrics.csv and emr-cpu.csv holds the raw value",
   "tools": {
-    "experiments/derive/derive_all.py": "9aef1e97af016634957b7a15a0c8d14fdc8b6ce8c4ed170562e7fa1dc5df508e",
-    "experiments/derive/derive_tables.py": "10a99f5fc43647eadfcd3b389e9ee6161828374419e515331bb5f3bbd3f0b626",
+    "experiments/derive/derive_all.py": "e0065602b9a186945647dccb49d36ee0302b83dd3266b930671e77589102e936",
+    "experiments/derive/derive_tables.py": "c39e93ad4ca03f672770e6f49685e5d238f611e9e6ea07b7445374fd86292d37",
     "experiments/derive/derived_output.py": "6b5ef260c57e7dd2d53f18d814abd03c4d09a14c86b47e4c99a34397eed6526b",
     "experiments/derive/redact_raw.py": "2d523a15096fc56d190a1ed92a74071478aa008693da14fe5e1a1d83d0759279",
     "experiments/pipeline/combine_stages.py": "6a646fd1fd448e75a8012d5e5e6de2e1f9a5c17ea69c97a9803e06e57d70ac81"

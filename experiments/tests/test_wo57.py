@@ -19,6 +19,7 @@ from test_wo55 import ALL, D_SUMMARY, DERIVE, E_SUMMARY, TABLES, Tmp, capacity_d
 
 # experiment-derive/2 (HEAD 4e3e902) outputs for the synthetic raw directories of
 # test_experiment_derive_2_outputs_keep_their_bytes; provenance.json with "experiment-derive/2" read as /3
+# (P15-WO-59 raised the rule to experiment-derive/4; the test reads any deriveVersion as /3)
 GOLDEN_V2 = {
     "raw-cap/capacity.csv": "31b8861b951b45922265cd41dbb0d4fb7ca03376fa5bba90101368749543a825",
     "raw-cap/capacity.svg": "0d6312d71cd61c5369eec6d5b16c93bb221a207589cfcb3835287e7dc90c10c4",
@@ -130,7 +131,7 @@ class DeriveTablesV3Test(Tmp):
                               ["2026-11-22T08:49:00Z", "2026-11-22T08:49:00Z"]])
         prov = json.loads(self.read(out, "provenance.json"))
         self.assertEqual(prov["timestampsConvertedToUtc"]["emr-metrics.csv"], sum(POINTS.values()) - 1)
-        self.assertEqual(prov["deriveVersion"], "experiment-derive/3")
+        self.assertEqual(prov["deriveVersion"], "experiment-derive/4")  # raised by P15-WO-59
         self.assertIn("emr-metrics.csv atRaw", prov["timezone"])
 
     def test_every_label_is_written_and_every_label_is_in_provenance_with_its_count(self):
@@ -226,6 +227,9 @@ class DeriveTablesV3Test(Tmp):
             r = self.derive(name, "o-" + name, cwd=self.tmp)
             self.assertEqual(r.returncode, 0, r.stderr)
             for rel, data in tree_bytes(os.path.join(self.tmp, "o-" + name)).items():
+                if rel == "provenance.json":  # P15-WO-59: the version string alone is read as /3
+                    data = re.sub(rb'"deriveVersion": "experiment-derive/\d+"', b'"deriveVersion": "experiment-derive/3"',
+                                  data)
                 got["%s/%s" % (name, rel)] = hashlib.sha256(data).hexdigest()
         self.assertEqual(got, GOLDEN_V2)
 
@@ -305,8 +309,8 @@ class DeriveAllV2Test(Tmp):
             self.assertEqual(listed[rel]["sha256"], hashlib.sha256(t[rel]).hexdigest(), rel)
             self.assertEqual(listed[rel]["runStatus"], "SUCCEEDED", rel)
         self.assertNotIn("runs/p15-cap_raw-run-01/emr-metrics.csv", listed)
-        self.assertEqual(idx["rule"], "experiment-derive-all/2")
-        self.assertEqual(idx["rules"]["derive"], "experiment-derive/3")
+        self.assertEqual(idx["rule"], "experiment-derive-all/3")  # raised by P15-WO-59
+        self.assertEqual(idx["rules"]["derive"], "experiment-derive/4")
         self.assertIn("emr-metrics.csv", idx["timezone"])
         steps = {s["name"]: s for s in idx["steps"]}
         self.assertEqual(steps["p15-emr_raw-run-01"]["expectOutputs"],
@@ -340,13 +344,13 @@ class DeriveAllV2Test(Tmp):
                             ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
         p = os.path.join(root, "experiments", "derive", "derive_tables.py")
         src = helpers.read_bytes(p).decode()
-        self.assertEqual(src.count('DERIVE_VERSION = "experiment-derive/3"'), 1)
-        write(root, "experiments/derive/derive_tables.py", src.replace('DERIVE_VERSION = "experiment-derive/3"',
+        self.assertEqual(src.count('DERIVE_VERSION = "experiment-derive/4"'), 1)  # raised by P15-WO-59
+        write(root, "experiments/derive/derive_tables.py", src.replace('DERIVE_VERSION = "experiment-derive/4"',
                                                                        'DERIVE_VERSION = "experiment-derive/9"'))
         out = os.path.join(self.tmp, "o")
         r = self.run_all(self.doc, out, root=root, tool=os.path.join(root, "experiments", "derive", "derive_all.py"))
         self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
-        self.assertIn("wrote deriveVersion 'experiment-derive/9', not experiment-derive/3", r.stderr)
+        self.assertIn("wrote deriveVersion 'experiment-derive/9', not experiment-derive/4", r.stderr)
         self.assertFalse(os.path.exists(os.path.join(out, "INDEX.json")))
 
 
@@ -360,9 +364,9 @@ class CommittedListV2Test(unittest.TestCase):
                                "p15-b1-hadoop-50k_raw-run-03", "p15-b1-hadoop-50k_raw-run-04",
                                "p15-b3-spark-50k_raw-run-01"])
         for r in doc["runs"]:
-            if "expectOutputs" in r:
-                self.assertEqual(r["expectOutputs"], ["capacity.csv", "capacity.svg", "emr-metrics.csv",
-                                                      "emr-metrics.svg", "provenance.json"], r["name"])
+            if "expectOutputs" in r:  # P15-WO-59 added emr-cpu.csv and emr-cpu.svg (test_wo59.CommittedListV3Test)
+                self.assertTrue({"capacity.csv", "capacity.svg", "emr-metrics.csv", "emr-metrics.svg",
+                                 "provenance.json"} <= set(r["expectOutputs"]), r["name"])
         self.assertEqual(len(doc["runs"]), 10)
         self.assertEqual([c["name"] for c in doc["combined"]], ["combined-a", "combined-b"])
 

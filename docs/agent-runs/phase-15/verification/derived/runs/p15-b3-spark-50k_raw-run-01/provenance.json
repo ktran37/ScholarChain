@@ -2,11 +2,112 @@
   "accountIdsMasked": {
     "capacity.csv": 0,
     "capacity.svg": 0,
+    "emr-cpu.csv": 0,
+    "emr-cpu.svg": 0,
     "emr-metrics.csv": 0,
     "emr-metrics.svg": 0
   },
-  "deriveVersion": "experiment-derive/3",
+  "deriveVersion": "experiment-derive/4",
   "derivedOutputRule": "experiment-derived-output/1",
+  "emrCpu": {
+    "collectedAfterRun": true,
+    "collectedAtUtc": "2026-11-23T20:27:28Z",
+    "instanceCount": 3,
+    "instances": {
+      "i-048d8cd2d8d330149": {
+        "cluster": "sparkCluster",
+        "instanceFleetId": "if-0866255OMUMNNNDOS83",
+        "role": "CORE",
+        "stats": {
+          "Average": {
+            "firstMaxAt": "2026-11-22T15:00:00Z",
+            "max": 22.640622744370823,
+            "points": 4,
+            "requestedPeriodSeconds": 60,
+            "statusCode": "Complete"
+          },
+          "Maximum": {
+            "firstMaxAt": "2026-11-22T14:55:00Z",
+            "max": 53.87410209829836,
+            "points": 4,
+            "requestedPeriodSeconds": 60,
+            "statusCode": "Complete"
+          }
+        }
+      },
+      "i-09553a43c7ee605cc": {
+        "cluster": "sparkCluster",
+        "instanceFleetId": "if-0866255OMUMNNNDOS83",
+        "role": "CORE",
+        "stats": {
+          "Average": {
+            "firstMaxAt": "2026-11-22T14:50:00Z",
+            "max": 70.84037658944067,
+            "points": 6,
+            "requestedPeriodSeconds": 60,
+            "statusCode": "Complete"
+          },
+          "Maximum": {
+            "firstMaxAt": "2026-11-22T14:50:00Z",
+            "max": 88.97833333333334,
+            "points": 6,
+            "requestedPeriodSeconds": 60,
+            "statusCode": "Complete"
+          }
+        }
+      },
+      "i-0dabcbd46899afa6a": {
+        "cluster": "sparkCluster",
+        "instanceFleetId": "if-07052171N7HQOVPD65DC",
+        "role": "MASTER",
+        "stats": {
+          "Average": {
+            "firstMaxAt": "2026-11-22T14:45:00Z",
+            "max": 22.086425437252288,
+            "points": 5,
+            "requestedPeriodSeconds": 60,
+            "statusCode": "Complete"
+          },
+          "Maximum": {
+            "firstMaxAt": "2026-11-22T14:45:00Z",
+            "max": 46.03973598239883,
+            "points": 5,
+            "requestedPeriodSeconds": 60,
+            "statusCode": "Complete"
+          }
+        }
+      }
+    },
+    "messages": [],
+    "observedPointSpacingSeconds": 300,
+    "outputs": [
+      "emr-cpu.csv",
+      "emr-cpu.svg"
+    ],
+    "pointCount": 30,
+    "requestedWindow": {
+      "end": "2026-11-22T15:14:22Z",
+      "start": "2026-11-22T14:39:02Z"
+    },
+    "resolutionNote": "the instances had basic monitoring, so CloudWatch returned 5-minute data points although Period 60 was requested",
+    "rolesFrom": [
+      "emr/spark/list-instances.json",
+      "emr/spark/list-instance-fleets.json"
+    ],
+    "source": {
+      "collection": "docs/agent-runs/phase-15/verification/post-run/emr-ec2-cpu",
+      "collectionSha256Sums": "verified for every input used",
+      "inputsSha256": {
+        "collection.json": "9de567414031b2ec3284b1fb90a00052b6720abe14241d4c7b97506685b140d1",
+        "p15-b3-spark-50k_raw-run-01/request.json": "49d0f8f63370768e30f5dfc63a50cdebd407518722add4d0113ec064c19e4d0e",
+        "p15-b3-spark-50k_raw-run-01/response.json": "f25ab8bce3f3afe61e8b7b142994b611fae726423ae422a00798893bd8d83870",
+        "p15-b3-spark-50k_raw-run-01/stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "run": "p15-b3-spark-50k_raw-run-01",
+      "stderrBytes": 0
+    },
+    "timestamps": "CloudWatch timestamps are period starts: a point or peak time covers the period that begins then (points 300 s apart here, 5-minute periods)"
+  },
   "emrMetrics": {
     "sparkCluster": {
       "labelCount": 14,
@@ -111,6 +212,8 @@
   "outputs": [
     "capacity.csv",
     "capacity.svg",
+    "emr-cpu.csv",
+    "emr-cpu.svg",
     "emr-metrics.csv",
     "emr-metrics.svg",
     "provenance.json"
@@ -118,7 +221,9 @@
   "rawDirectory": "target/experiments/p15-b3-spark-50k/raw-run-01",
   "rawInputsSha256": {
     "collected-summary.json": "82cbe5fe30041d791575858b75a61648d2fad50a5be40ea952b9d0d9466c4d5d",
-    "emr/spark/cloudwatch-emr-metrics.json": "9cf626aef7de681642fd20c4b9cc1ea45fe3cd42e4c869b906e1a05bf4316cc2"
+    "emr/spark/cloudwatch-emr-metrics.json": "9cf626aef7de681642fd20c4b9cc1ea45fe3cd42e4c869b906e1a05bf4316cc2",
+    "emr/spark/list-instance-fleets.json": "c71be5f93f636376314178e7f6a7689242a74b45af30b2ab89391fe693794c5c",
+    "emr/spark/list-instances.json": "9afe64490280a5fae8dd81e309663ed913e2e0450f360910508678991a7c2ae3"
   },
   "rawSha256Sums": "verified for every input used",
   "runRecord": {
@@ -129,7 +234,8 @@
   },
   "timestampsConvertedToUtc": {
     "capacity.csv": 9,
+    "emr-cpu.csv": 30,
     "emr-metrics.csv": 176
   },
-  "timezone": "every timestamp in these outputs is UTC (...Z); capacity.csv and emr-metrics.csv atRaw hold the raw value"
+  "timezone": "every timestamp in these outputs is UTC (...Z); capacity.csv, emr-metrics.csv and emr-cpu.csv atRaw hold the raw value"
 }

@@ -1,0 +1,21 @@
+{
+ "schema": "post-run-collection-v1",
+ "what": "EC2 CPUUtilization (AWS/EC2, per InstanceId; Stat Average and Maximum; Period 60 requested) for every instance of the five EMR runs in the Phase 15 derived set",
+ "collectedAtUtc": "2026-11-23T20:27:28Z",
+ "collectedAfterRun": true,
+ "why": "the run-time collector queried only AWS/ElasticMapReduce, which has no CPU metric; human decision 2026-11-23 'Fetch the EMR CPU metrics read-only'",
+ "command": "for each <run>: aws --profile scholarchain-readonly --region us-east-1 cloudwatch get-metric-data --cli-input-json file://<run>/request.json --output json > <run>/response.json 2> <run>/stderr.txt",
+ "access": "read-only role (profile scholarchain-readonly); GetMetricData only",
+ "requestBuiltFrom": "each run's raw emr/<hadoop|spark>/list-instances.json: every Ec2InstanceId; window = first instance creation - 5 min to last instance end + 5 min (UTC)",
+ "resolutionNote": "the instances had basic monitoring, so CloudWatch returned 5-minute data points although Period 60 was requested",
+ "runs": [
+  "p15-a1-hadoop-10k-r5_raw-run-01",
+  "p15-a3-spark-10k-r5_raw-run-01",
+  "p15-b1-hadoop-50k_raw-run-03",
+  "p15-b1-hadoop-50k_raw-run-04",
+  "p15-b3-spark-50k_raw-run-01"
+ ],
+ "exitCodes": "0 for all five, as printed by the collection loop (\"<run> exit=0\") in the orchestrator session; not saved as a separate file. Supporting files: each stderr.txt is empty.",
+ "requestBuilder": "build_requests.py (python3 -I, run from the repository root; it reads target/experiments/<run>/raw-run-NN/emr/<sub>/list-instances.json). Saved after the collection from the orchestrator's inline script; re-running a copy with only its output directory changed reproduced all five request.json files byte for byte (2026-11-23, P15-WO-59 review finding 8).",
+ "earlierAttempts": "three earlier loops the same day failed with 'Your session has expired' (exit 255) and wrote empty response.json files, which the successful loop overwrote; this is recorded from the orchestrator session and cannot be checked from these files"
+}
