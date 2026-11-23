@@ -94,4 +94,4 @@ Also produced: raw data, plots (11 SVG), a results summary and a limitations sec
 - One commit, staged by path: this record (`human-gate.md`), `agent-report.md`, `review-report.md`, `test-report.md`, `repair-01.md`, `repair-02.md`, `repair-03.md` and `drafts/gate-record-proposal.md`, and the uncommitted P15-WO-57 and P15-WO-58 files (`experiments/**`, `docs/experiments.md`, the regenerated `verification/derived/`, their work orders, reports, review and logs).
 - Then I record the hash in `docs/agent-runs/phase-15/commit.txt`.
 
-Accepted commit:
+Accepted commit: 294d968
