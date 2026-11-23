@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The whole derived set of the final experiment runs, from raw data, in ONE command (owner:
-experiment-engineer; rule experiment-derive-all/1, P15-WO-55). Offline; standard library only; no
+experiment-engineer; rule experiment-derive-all/2, P15-WO-55 and P15-WO-57). Offline; standard library only; no
 AWS call. The runs come from a committed list file (default experiments/derive/final-runs.json),
 not from paths in prose.
 
@@ -10,7 +10,8 @@ Usage (from the repository root):
 Writes into --out (create-only; a non-empty --out is refused):
   combined/<name>/experiment-summary.json   pipeline/combine_stages.py (experiment-combine/2) per
                                             combined entry, with the entry's extra arguments
-  runs/<name>/...                           derive/derive_tables.py (experiment-derive/2) per run
+  runs/<name>/...                           derive/derive_tables.py (experiment-derive/3) per run;
+                                            for an EMR run this includes emr-metrics.csv and .svg
   INDEX.json                                every file with its sha256, size, source run(s) and run
                                             status (runStatus: the run record's status; for a combined
                                             summary, per stage directory); per step the command, exit
@@ -24,8 +25,13 @@ Checks (fail closed: exit 2 or 3 and no INDEX.json, so an output without INDEX.j
 list paths are relative and inside the repository; a tool exits with an unexpected code (exit 2);
 an AWS account ID found in context in any listed raw directory, or any account pattern, appears in
 any output file (exit 3); a full timestamp that is not UTC appears in any JSON or CSV output
-(capacity.csv atRaw excepted; exit 2). Exit 1: written, but a combined chain reported problems
+(the atRaw column of capacity.csv and emr-metrics.csv excepted; exit 2); a run's expectOutputs
+(optional in the list) names an output derive_tables.py did not write, or a provenance.json has a
+deriveVersion other than rules.derive (exit 2). Exit 1: written, but a combined chain reported problems
 (combine_stages exit 1; the summary lists them). Exit 0: written and clean.
+
+experiment-derive-all/2 (P15-WO-57): rules.derive is experiment-derive/3, the run entries may name
+expectOutputs (checked, and copied into the step), and "timezone" names emr-metrics.csv atRaw.
 
 Reproducible: the same list, tools and raw data give the same bytes (no clock, no absolute path,
 no host name; every listing is sorted). Compare two outputs with `diff -r`.
@@ -46,7 +52,8 @@ if HERE not in sys.path:
     sys.path.insert(0, HERE)
 import derived_output as D  # noqa: E402
 
-RULE = "experiment-derive-all/1"
+RULE = "experiment-derive-all/2"
+DERIVE_RULE = "experiment-derive/3"  # the rule of derive_tables.py (DERIVE_VERSION there)
 EXPERIMENTS = os.path.dirname(HERE)
 REPO = os.path.realpath(os.path.dirname(EXPERIMENTS))
 TOOLS = {"experiments/derive/derive_all.py": os.path.join(HERE, "derive_all.py"),
@@ -102,6 +109,9 @@ def load_list(path, root):
         rel_path(r.get("raw"), root, "raw directory")
         if r.get("runnerDir") is not None:
             rel_path(r["runnerDir"], root, "runner directory")
+        exp = r.get("expectOutputs", [])
+        if not isinstance(exp, list) or not all(isinstance(x, str) and NAME_RE.match(x) for x in exp):
+            raise Refusal("run %s: expectOutputs must be a list of output file names" % r.get("name"))
     return doc
 
 
@@ -212,9 +222,19 @@ def main():
                                    os.path.join(out, rel_out)] + rr, root)
             if rc != 0:
                 raise Refusal("derive_tables.py for %s exited %d: %s" % (r["name"], rc, se.strip()[-400:]))
-            steps.append({"name": r["name"], "kind": "derive", "command": ["python3", "-I"] + argv, "exitCode": rc,
-                          "stdout": so.splitlines(), "runRecord": status,
-                          "sources": [{"dir": r["raw"], "rawSha256SumsSha256": raw_sums_sha(root, r["raw"])}]})
+            with open(os.path.join(out, rel_out, "provenance.json")) as f:
+                got = json.load(f).get("deriveVersion")
+            if got != DERIVE_RULE:
+                raise Refusal("%s: derive_tables.py wrote deriveVersion %r, not %s" % (r["name"], got, DERIVE_RULE))
+            missing = [x for x in r.get("expectOutputs", []) if x not in so.splitlines()]
+            if missing:
+                raise Refusal("%s: expected outputs not written by derive_tables.py: %s" % (r["name"], ", ".join(missing)))
+            step = {"name": r["name"], "kind": "derive", "command": ["python3", "-I"] + argv, "exitCode": rc,
+                    "stdout": so.splitlines(), "runRecord": status,
+                    "sources": [{"dir": r["raw"], "rawSha256SumsSha256": raw_sums_sha(root, r["raw"])}]}
+            if "expectOutputs" in r:
+                step["expectOutputs"] = {"names": list(r["expectOutputs"]), "result": "all written"}
+            steps.append(step)
             sources[rel_out] = [r["raw"]]
             statuses[rel_out] = status["status"]
         known = D.known_accounts_in_dirs([os.path.join(root, d) for d in raw_dirs])
@@ -243,8 +263,9 @@ def main():
                                    else "<outside the root>/" + os.path.basename(a.list)),
                           "sha256": sha_file(a.list)},
                  "tools": {k: sha_file(v) for k, v in sorted(TOOLS.items())},
-                 "rules": {"derive": "experiment-derive/2", "combine": "experiment-combine/2", "derivedOutput": D.RULE},
-                 "timezone": "every timestamp in the derived files is UTC (...Z); capacity.csv atRaw holds the raw value",
+                 "rules": {"derive": DERIVE_RULE, "combine": "experiment-combine/2", "derivedOutput": D.RULE},
+                 "timezone": "every timestamp in the derived files is UTC (...Z); the atRaw column of capacity.csv "
+                             "and emr-metrics.csv holds the raw value",
                  "accountCheck": {"knownAccountIdCount": len(known), "filesChecked": len(files), "result": "passed"},
                  "runSelection": lst.get("runSelection", "not given in the list file"),
                  "steps": steps, "files": files}

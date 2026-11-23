@@ -3,7 +3,7 @@
     "timeline.csv": 0,
     "timeline.svg": 0
   },
-  "deriveVersion": "experiment-derive/2",
+  "deriveVersion": "experiment-derive/3",
   "derivedOutputRule": "experiment-derived-output/1",
   "knownAccountIdCount": 1,
   "outputs": [

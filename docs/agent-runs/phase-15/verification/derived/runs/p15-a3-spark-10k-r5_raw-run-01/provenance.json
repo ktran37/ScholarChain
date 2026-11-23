@@ -1,19 +1,126 @@
 {
   "accountIdsMasked": {
     "capacity.csv": 0,
-    "capacity.svg": 0
+    "capacity.svg": 0,
+    "emr-metrics.csv": 0,
+    "emr-metrics.svg": 0
   },
-  "deriveVersion": "experiment-derive/2",
+  "deriveVersion": "experiment-derive/3",
   "derivedOutputRule": "experiment-derived-output/1",
+  "emrMetrics": {
+    "sparkCluster": {
+      "labelCount": 14,
+      "labels": {
+        "AppsPending": {
+          "firstMaxAt": "2026-11-21T23:16:00Z",
+          "max": 0.0,
+          "points": 10,
+          "statusCode": "Complete"
+        },
+        "AppsRunning": {
+          "firstMaxAt": "2026-11-21T23:17:00Z",
+          "max": 1.0,
+          "points": 10,
+          "statusCode": "Complete"
+        },
+        "ContainerAllocated": {
+          "firstMaxAt": "2026-11-21T23:17:00Z",
+          "max": 3.0,
+          "points": 10,
+          "statusCode": "Complete"
+        },
+        "ContainerPending": {
+          "firstMaxAt": "2026-11-21T23:17:00Z",
+          "max": 16.0,
+          "points": 10,
+          "statusCode": "Complete"
+        },
+        "CoreNodesPending": {
+          "firstMaxAt": "2026-11-21T23:18:00Z",
+          "max": 0.0,
+          "points": 2,
+          "statusCode": "Complete"
+        },
+        "CoreNodesRunning": {
+          "firstMaxAt": "2026-11-21T23:18:00Z",
+          "max": 1.0,
+          "points": 2,
+          "statusCode": "Complete"
+        },
+        "IsIdle": {
+          "firstMaxAt": "2026-11-21T23:16:00Z",
+          "max": 1.0,
+          "points": 10,
+          "statusCode": "Complete"
+        },
+        "TaskNodesPending": {
+          "firstMaxAt": "not recorded",
+          "max": "not recorded",
+          "points": 0,
+          "statusCode": "Complete"
+        },
+        "TaskNodesRunning": {
+          "firstMaxAt": "not recorded",
+          "max": "not recorded",
+          "points": 0,
+          "statusCode": "Complete"
+        },
+        "TotalNodesRequested": {
+          "firstMaxAt": "not recorded",
+          "max": "not recorded",
+          "points": 0,
+          "statusCode": "Complete"
+        },
+        "TotalNodesRunning": {
+          "firstMaxAt": "not recorded",
+          "max": "not recorded",
+          "points": 0,
+          "statusCode": "Complete"
+        },
+        "TotalUnitsRequested": {
+          "firstMaxAt": "not recorded",
+          "max": "not recorded",
+          "points": 0,
+          "statusCode": "Complete"
+        },
+        "TotalUnitsRunning": {
+          "firstMaxAt": "not recorded",
+          "max": "not recorded",
+          "points": 0,
+          "statusCode": "Complete"
+        },
+        "YARNMemoryAvailablePercentage": {
+          "firstMaxAt": "2026-11-21T23:16:00Z",
+          "max": 100.0,
+          "points": 10,
+          "statusCode": "Complete"
+        }
+      },
+      "labelsWithNoPoints": [
+        "TotalUnitsRequested",
+        "TotalNodesRequested",
+        "TotalUnitsRunning",
+        "TotalNodesRunning",
+        "TaskNodesRunning",
+        "TaskNodesPending"
+      ],
+      "messages": [],
+      "pointCount": 64,
+      "source": "emr/spark/cloudwatch-emr-metrics.json"
+    }
+  },
   "knownAccountIdCount": 1,
   "outputs": [
     "capacity.csv",
     "capacity.svg",
+    "emr-metrics.csv",
+    "emr-metrics.svg",
     "provenance.json"
   ],
   "rawDirectory": "target/experiments/p15-a3-spark-10k-r5/raw-run-01",
   "rawInputsSha256": {
-    "collected-summary.json": "3f69ea9f6cf2b25f8a38a6675eab1f7bc3315e70aa157af9e46a3bd5aea00153"
+    "collected-summary.json": "3f69ea9f6cf2b25f8a38a6675eab1f7bc3315e70aa157af9e46a3bd5aea00153",
+    "emr/spark/cloudwatch-emr-metrics.json": "dc3768eff7a99023c2aefdc03fae870809bcac25af9d2370f19171a5f26d60c4"
   },
   "rawSha256Sums": "verified for every input used",
   "runRecord": {
@@ -23,7 +130,8 @@
     "status": "SUCCEEDED"
   },
   "timestampsConvertedToUtc": {
-    "capacity.csv": 6
+    "capacity.csv": 6,
+    "emr-metrics.csv": 64
   },
-  "timezone": "every timestamp in these outputs is UTC (...Z); capacity.csv atRaw holds the raw value"
+  "timezone": "every timestamp in these outputs is UTC (...Z); capacity.csv and emr-metrics.csv atRaw hold the raw value"
 }

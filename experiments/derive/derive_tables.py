@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Derived tables and plots from RAW experiment output (owner: experiment-engineer; rule
-experiment-derive/2). Offline; standard library only; reads only the raw directory given and writes
+experiment-derive/3). Offline; standard library only; reads only the raw directory given and writes
 only into a NEW --out directory (create-only), so derived files can be regenerated at any time and
 never touch the raw files. The same raw directory gives the same bytes (no clock, no absolute path).
 
@@ -27,11 +27,27 @@ Writes, depending on what the raw directory holds:
   modes.svg              E: mean recall and hit rate per query group and mode
   capacity.csv/.svg      A/B: EMR instances over time from collected-summary.json: requested or
                          running, running (provisioned and not released), provisioned (cumulative)
+  emr-metrics.csv        A/B: every CloudWatch EMR metric in emr/<cluster>/cloudwatch-emr-metrics.json
+                         (GetMetricData output): one row per label and timestamp (cluster, label, at
+                         in UTC, atRaw, value); every label is written, and provenance.json
+                         (emrMetrics) lists every label with its point count (0 included), status
+                         code, maximum and the first UTC time of that maximum
+  emr-metrics.svg        A/B: per cluster, on one shared UTC time axis: pending work (ContainerPending,
+                         AppsPending, CoreNodesPending, TaskNodesPending), capacity (TotalUnitsRequested,
+                         TotalUnitsRunning, CoreNodesRunning) and YARN memory available (percent); a
+                         label with 0 points is named in the legend as "(0 points)"
 
 Experiment-derive/2 (P15-WO-55): every timestamp in the output is UTC (`...Z`; capacity.csv keeps
 the raw value in atRaw); a timestamp without a zone is refused (exit 2). Every output is masked
 for AWS account IDs and checked fail closed (derived_output.py; exit 3, the output is not written).
 A raw input that differs from the raw SHA256SUMS is refused (exit 1).
+
+Experiment-derive/3 (P15-WO-57): adds emr-metrics.csv and emr-metrics.svg. The outputs of
+experiment-derive/2 are unchanged byte for byte; provenance.json changes only in deriveVersion,
+except for a raw directory with EMR metrics, whose provenance.json also lists the new outputs, the
+metrics input, its counters (emrMetrics) and names emr-metrics.csv atRaw in "timezone". A metrics
+file whose labels repeat, or whose Timestamps and Values are not equal-length lists of numbers, is
+refused (exit 2), as is a timestamp without a zone.
 """
 
 import argparse
@@ -49,11 +65,19 @@ if HERE not in sys.path:
     sys.path.insert(0, HERE)
 import derived_output as D  # noqa: E402
 
-DERIVE_VERSION = "experiment-derive/2"
+DERIVE_VERSION = "experiment-derive/3"
 REPO = os.path.realpath(os.path.join(HERE, "..", ".."))
 MODE_ORDER = ("graph-only", "vectors-only", "fused")
 E_METRICS = ("mrr", "recall@5", "recall@10", "precision@5", "precision@10", "ndcg@5", "ndcg@10")
 COLOURS = ["#1f77b4", "#d62728", "#2ca02c", "#9467bd", "#ff7f0e", "#8c564b"]
+EMR_METRICS_FILE = "cloudwatch-emr-metrics.json"
+# the panels of emr-metrics.svg: (name, y unit, labels); every label is in emr-metrics.csv either way
+EMR_PANELS = (("pending work", "count (containers, applications, nodes)",
+               ("ContainerPending", "AppsPending", "CoreNodesPending", "TaskNodesPending")),
+              ("capacity", "units or nodes", ("TotalUnitsRequested", "TotalUnitsRunning", "CoreNodesRunning")),
+              ("YARN memory", "percent available", ("YARNMemoryAvailablePercentage",)))
+TZ_NOTE = "every timestamp in these outputs is UTC (...Z); capacity.csv atRaw holds the raw value"
+TZ_NOTE_EMR = "every timestamp in these outputs is UTC (...Z); capacity.csv and emr-metrics.csv atRaw hold the raw value"
 
 
 def sha(path):
@@ -119,12 +143,13 @@ def fmt(v):
     return ("%.6g" % v) if isinstance(v, float) else str(v)
 
 
-def chart(title, xlabel, ylabel, series, step=False, markers=False, W=760, H=340, y0=0):
+def chart(title, xlabel, ylabel, series, step=False, markers=False, W=760, H=340, y0=0, xspan=None):
     """One line chart as SVG elements, origin at (0, y0). series: [(label, [(x, y), ...])], x and y
     numbers >= 0; the axes start at 0. step=True draws a step line (the value holds until the next
-    point)."""
+    point). xspan: the x axis length to use instead of this chart's largest x (a time axis shared by
+    several panels)."""
     pts = [p for _, ps in series for p in ps]
-    xmax = max([x for x, _ in pts] or [1]) or 1
+    xmax = (xspan if xspan is not None else max([x for x, _ in pts] or [1])) or 1
     ymax = max([y for _, y in pts] or [1]) or 1
     xs, ys = nice_step(xmax), nice_step(ymax)
     xtop, ytop = math.ceil(xmax / xs - 1e-9) * xs or xs, math.ceil(ymax / ys - 1e-9) * ys or ys
@@ -326,6 +351,56 @@ def capacity(c, out, conv):
         out.add("capacity.svg", svg(parts, 760, 340 * len(panels)))
 
 
+def emr_metrics(sources, out, conv):
+    """sources: [(cluster, raw-relative path, parsed GetMetricData output)]. Writes emr-metrics.csv
+    (every label, every point) and emr-metrics.svg; returns the provenance counters per cluster."""
+    rows, n, prov, parts, k = [], 0, {}, [], 0
+    for cluster, rel, doc in sources:
+        results = doc.get("MetricDataResults") if isinstance(doc, dict) else None
+        if not isinstance(results, list):
+            raise ValueError("%s: no MetricDataResults list" % rel)
+        series, labels = {}, {}
+        for r in results:
+            label = r.get("Label") if isinstance(r, dict) else None
+            if not isinstance(label, str) or not label or label in labels:
+                raise ValueError("%s: a metric label is missing or repeated: %r" % (rel, label))
+            ts, vs = r.get("Timestamps"), r.get("Values")
+            if not isinstance(ts, list) or not isinstance(vs, list) or len(ts) != len(vs) or not all(num(v) for v in vs):
+                raise ValueError("%s: %s: Timestamps and Values are not equal-length lists of numbers" % (rel, label))
+            pts = sorted(((D.utc_seconds(t), D.to_utc(t), t, v) for t, v in zip(ts, vs)), key=lambda p: p[0])
+            for _, at, at_raw, v in pts:
+                n += at != at_raw
+                rows.append([cluster, label, at, at_raw, v])
+            series[label] = pts
+            peak = max(pts, key=lambda p: p[3]) if pts else None  # the first point (in time) with the maximum
+            labels[label] = {"points": len(pts), "statusCode": r.get("StatusCode", "not recorded"),
+                             "max": peak[3] if peak else "not recorded",
+                             "firstMaxAt": peak[1] if peak else "not recorded"}
+        prov[cluster] = {"source": rel, "labels": labels, "labelCount": len(labels),
+                         "pointCount": sum(x["points"] for x in labels.values()),
+                         "labelsWithNoPoints": [lb for lb in labels if labels[lb]["points"] == 0],
+                         "messages": doc.get("Messages", "not recorded")}
+        first = min((p for ps in series.values() for p in ps), key=lambda p: p[0], default=None)
+        if first is None:
+            continue  # no point at all: the CSV and provenance.json say so; there is nothing to plot
+        span = max(p[0] for ps in series.values() for p in ps) - first[0]
+        for name, unit, wanted in EMR_PANELS:
+            panel = []
+            for lb in wanted:
+                ps = series.get(lb)
+                legend = lb if ps else ("%s (0 points)" % lb if ps is not None else "%s (not in the raw file)" % lb)
+                panel.append((legend, [(p[0] - first[0], p[3]) for p in ps or []]))
+            parts += chart("EMR %s, %s (x: seconds after %s)" % (name, cluster, first[1]),
+                           "seconds after the first CloudWatch point (UTC; shared by the panels)", unit, panel,
+                           markers=True, y0=340 * k, xspan=span)
+            k += 1
+    out.add("emr-metrics.csv", csv_text(["cluster", "label", "at", "atRaw", "value"], rows))
+    conv["emr-metrics.csv"] = n
+    if parts:
+        out.add("emr-metrics.svg", svg(parts, 760, 340 * k))
+    return prov
+
+
 def raw_label(arg):
     if not os.path.isabs(arg) and ".." not in arg.split(os.sep):
         return os.path.normpath(arg)
@@ -392,14 +467,25 @@ def main():
         if coll_p:
             with open(coll_p) as f:
                 capacity(json.load(f), out, conv)
+        emr_sources = []
+        if os.path.isdir(os.path.join(raw, "emr")):
+            for sub in sorted(os.listdir(os.path.join(raw, "emr"))):
+                rel = "emr/%s/%s" % (sub, EMR_METRICS_FILE)
+                metrics_p = use(rel)
+                if metrics_p:
+                    with open(metrics_p) as f:
+                        emr_sources.append((sub + "Cluster", rel, json.load(f)))
+        emr_prov = emr_metrics(emr_sources, out, conv) if emr_sources else None
         prov = {"deriveVersion": DERIVE_VERSION, "derivedOutputRule": D.RULE, "rawDirectory": raw_label(a.raw),
                 "rawSha256Sums": "verified for every input used" if sums is not None and not unlisted else
                 ("absent (inputs hashed at derive time)" if sums is None else
                  "inputs not listed in the raw SHA256SUMS: %s" % ", ".join(unlisted)),
                 "rawInputsSha256": used, "runRecord": run_record, "outputs": sorted([n for n, _ in out.pending] + ["provenance.json"]),
-                "timezone": "every timestamp in these outputs is UTC (...Z); capacity.csv atRaw holds the raw value",
+                "timezone": TZ_NOTE_EMR if emr_prov is not None else TZ_NOTE,
                 "timestampsConvertedToUtc": conv, "accountIdsMasked": dict(out.masked),
                 "knownAccountIdCount": len(out.known)}
+        if emr_prov is not None:
+            prov["emrMetrics"] = emr_prov
         out.add("provenance.json", json.dumps(prov, indent=2, sort_keys=True) + "\n")
     except ValueError as e:
         print("::fail:: %s" % e, file=sys.stderr)

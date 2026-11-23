@@ -1,0 +1,40 @@
+# P15-WO-57 after log (experiment-engineer)
+# started (UTC): 2026-11-23T05:44:29Z
+# HEAD: 4e3e9026b42af73737992b7532a7baf11216b02e
+# command: experiments/tests/wo57_logs.sh after <this log>, which runs
+#   (cd experiments/tests && SC_EXPERIMENT_LIB_DIR=<copy>/experiments/lib SC_EXPERIMENT_TEST_SCRIPTS_ROOT=<copy> PYTHONDONTWRITEBYTECODE=1 python3 -W default -m unittest test_wo57 -v)
+# copy: a fresh copy of experiments/ and load-tests/ under /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/ (removed after the run)
+# code under test and tests: the FINAL working-tree text (the copy equals the working tree):
+#   10a99f5fc43647eadfcd3b389e9ee6161828374419e515331bb5f3bbd3f0b626  experiments/derive/derive_tables.py (final)
+#   9aef1e97af016634957b7a15a0c8d14fdc8b6ce8c4ed170562e7fa1dc5df508e  experiments/derive/derive_all.py (final)
+#   bdf65d19c08463986fe6c35b2486f332c269e508bdcad13d50024e839a25e4b9  experiments/derive/final-runs.json (final)
+#   9df5f4c9b6736931eae9a5154886e6d396286249c9ed877ae0ca32475c52687c  experiments/tests/test_wo57.py (final)
+#   c4e9bbdfd7e4b260f62ce2e7355f06a859b1083d2499109b4a27ff9a2d476bf6  experiments/tests/wo57_logs.sh (final)
+#   ab654e7ff7a0eb305728038975d67416231262a1576190d8d37c4d5243b14370  experiments/tests/test_wo55.py (final)
+#   957920e0976462235fc3f91305fc9b1d95f91a87ba30f980b8f17d58f4edf953  experiments/tests/mutants.py (final)
+#   2ad1b68d06b337f5333dffba28991f67519d62281db79758f7a2b13c2f9602ca  experiments/README.md (final)
+# ---- output ----
+test_every_emr_run_expects_emr_metrics_and_no_run_is_added (test_wo57.CommittedListV2Test) ... ok
+test_a_derive_version_other_than_the_index_rule_is_refused (test_wo57.DeriveAllV2Test)
+A copy of the tools whose derive_tables.py states another rule version. ... ok
+test_an_expected_output_that_is_not_written_is_refused (test_wo57.DeriveAllV2Test) ... ok
+test_the_new_files_are_in_the_set_and_in_the_index_with_source_and_sha256 (test_wo57.DeriveAllV2Test) ... ok
+test_a_label_with_no_points_is_recorded_not_dropped (test_wo57.DeriveTablesV3Test) ... ok
+test_a_metrics_file_that_differs_from_the_raw_sums_is_refused (test_wo57.DeriveTablesV3Test) ... ok
+test_a_spark_cluster_and_the_same_raw_gives_the_same_bytes (test_wo57.DeriveTablesV3Test) ... ok
+test_emr_metrics_csv_times_are_utc_with_the_raw_value_kept (test_wo57.DeriveTablesV3Test) ... ok
+test_every_label_is_written_and_every_label_is_in_provenance_with_its_count (test_wo57.DeriveTablesV3Test) ... ok
+test_existing_outputs_are_byte_identical_and_a_raw_without_emr_metrics_keeps_its_provenance (test_wo57.DeriveTablesV3Test) ... ok
+test_experiment_derive_2_outputs_keep_their_bytes (test_wo57.DeriveTablesV3Test)
+GOLDEN_V2: the sha256 of every output that experiment-derive/2 (HEAD 4e3e902, ... ok
+test_metrics_that_do_not_pair_or_repeat_a_label_or_lack_a_zone_are_refused (test_wo57.DeriveTablesV3Test) ... ok
+test_peak_is_the_maximum_at_its_first_utc_time (test_wo57.DeriveTablesV3Test) ... ok
+test_the_pending_panel_is_present_on_a_time_axis_shared_with_capacity (test_wo57.DeriveTablesV3Test) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 3.180s
+
+OK
+# ---- end ----
+# finished (UTC): 2026-11-23T05:44:32Z
+# exit code: 0

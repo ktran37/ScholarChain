@@ -1,0 +1,16 @@
+# derive_all final generation for P15-WO-57 (orchestrator)
+# UTC: 2026-11-23T05:58:40Z  HEAD: 4e3e902 (P15-WO-57 changes uncommitted; tool sha256 below)
+# 10a99f5fc43647eadfcd3b389e9ee6161828374419e515331bb5f3bbd3f0b626  experiments/derive/derive_tables.py
+# 9aef1e97af016634957b7a15a0c8d14fdc8b6ce8c4ed170562e7fa1dc5df508e  experiments/derive/derive_all.py
+# bdf65d19c08463986fe6c35b2486f332c269e508bdcad13d50024e839a25e4b9  experiments/derive/final-runs.json
+# command: python3 -I experiments/derive/derive_all.py --list experiments/derive/final-runs.json --out target/derived/phase-15-final-wo57-20261123T055840Z
+derived set: 44 files, 12 steps, combine chain problems: none; INDEX.json and SHA256SUMS written
+exit=0
+# diff -r against the reviewed trial target/derived/phase-15-wo57-20261123T054453Z:
+(no differences)
+# shasum -c in output:
+0
+# INDEX.json sha256:
+f977e7996292eb9b728ab5d13e175fe3dba1ded6d632a966b59ba56be7a272e2  target/derived/phase-15-final-wo57-20261123T055840Z/INDEX.json
+# file count:
+      46

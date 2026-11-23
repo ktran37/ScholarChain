@@ -1,6 +1,6 @@
 {
   "schema": "experiment-derive-final-runs-v1",
-  "note": "The final Phase 15 runs whose derived tables and plots form the derived set (P15-WO-55). Read by experiments/derive/derive_all.py. Paths are relative to the repository root; raw directories are under target/ (gitignored) and are never written. Every run keeps the status its run record gives (FAILED runs are derived and labelled, not dropped). The attempts NOT in the derived set are listed in runSelection with where each is recorded.",
+  "note": "The final Phase 15 runs whose derived tables and plots form the derived set (P15-WO-55). Read by experiments/derive/derive_all.py. Paths are relative to the repository root; raw directories are under target/ (gitignored) and are never written. Every run keeps the status its run record gives (FAILED runs are derived and labelled, not dropped). The attempts NOT in the derived set are listed in runSelection with where each is recorded. expectOutputs (P15-WO-57) names the outputs derive_all.py requires derive_tables.py to write for an EMR run, emr-metrics.csv and emr-metrics.svg included.",
   "combined": [
     {
       "name": "combined-a",
@@ -42,15 +42,20 @@
   ],
   "runs": [
     {"name": "p15-a1-hadoop-10k-r5_raw-run-01", "raw": "target/experiments/p15-a1-hadoop-10k-r5/raw-run-01",
-     "runnerDir": "target/experiments/p15-a1-hadoop-10k-r5/20261121T224450Z"},
+     "runnerDir": "target/experiments/p15-a1-hadoop-10k-r5/20261121T224450Z",
+     "expectOutputs": ["capacity.csv", "capacity.svg", "emr-metrics.csv", "emr-metrics.svg", "provenance.json"]},
     {"name": "p15-a3-spark-10k-r5_raw-run-01", "raw": "target/experiments/p15-a3-spark-10k-r5/raw-run-01",
-     "runnerDir": "target/experiments/p15-a3-spark-10k-r5/20261121T231055Z"},
+     "runnerDir": "target/experiments/p15-a3-spark-10k-r5/20261121T231055Z",
+     "expectOutputs": ["capacity.csv", "capacity.svg", "emr-metrics.csv", "emr-metrics.svg", "provenance.json"]},
     {"name": "p15-b1-hadoop-50k_raw-run-03", "raw": "target/experiments/p15-b1-hadoop-50k/raw-run-03",
-     "runnerDir": "target/experiments/p15-b1-hadoop-50k/20261122T063838Z"},
+     "runnerDir": "target/experiments/p15-b1-hadoop-50k/20261122T063838Z",
+     "expectOutputs": ["capacity.csv", "capacity.svg", "emr-metrics.csv", "emr-metrics.svg", "provenance.json"]},
     {"name": "p15-b1-hadoop-50k_raw-run-04", "raw": "target/experiments/p15-b1-hadoop-50k/raw-run-04",
-     "runnerDir": "target/experiments/p15-b1-hadoop-50k/20261122T084139Z"},
+     "runnerDir": "target/experiments/p15-b1-hadoop-50k/20261122T084139Z",
+     "expectOutputs": ["capacity.csv", "capacity.svg", "emr-metrics.csv", "emr-metrics.svg", "provenance.json"]},
     {"name": "p15-b3-spark-50k_raw-run-01", "raw": "target/experiments/p15-b3-spark-50k/raw-run-01",
-     "runnerDir": "target/experiments/p15-b3-spark-50k/20261122T144340Z"},
+     "runnerDir": "target/experiments/p15-b3-spark-50k/20261122T144340Z",
+     "expectOutputs": ["capacity.csv", "capacity.svg", "emr-metrics.csv", "emr-metrics.svg", "provenance.json"]},
     {"name": "p15-c-embedding-backlog-r3_raw-run-01", "raw": "target/experiments/p15-c-embedding-backlog-r3/raw-run-01",
      "runnerDir": "target/experiments/p15-c-embedding-backlog-r3/20261121T230948Z"},
     {"name": "p15-c-embedding-backlog-r2_raw-run-01", "raw": "target/experiments/p15-c-embedding-backlog-r2/raw-run-01",

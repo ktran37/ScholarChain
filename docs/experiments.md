@@ -6,7 +6,8 @@ evidence. It adds no new measurement. Every number cites a committed source: the
 derived set [idx], a redacted raw copy under [xcopies], an experiment manifest, an approval record or a review.
 A value that no source records is written "not recorded".
 
-Written by `documentation-engineer` under work order P15-WO-56 [wo56]. All times are UTC. Account numbers are
+Written by `documentation-engineer` under work order P15-WO-56 [wo56] and updated for the EMR pending-work
+outputs under P15-WO-58 [wo58]. All times are UTC. Account numbers are
 masked in every cited copy; none appears here.
 
 Contents: 1 Scope and method; 2 Results A to F; 3 Elasticity; 4 Costs; 5 Failures and attempts;
@@ -68,13 +69,24 @@ diff -r <new dir> docs/agent-runs/phase-15/verification/derived
 ```
 
 It needs the raw directories under `target/experiments/`, which exist only in the checkout that ran the experiments.
-They are gitignored and not committed. The orchestrator replayed the command at 2026-11-23T04:23:14Z, at HEAD
-`862c02c`, into a directory outside the repository [replay]. The log records "derived set: 34 files, 12 steps,
-combine chain problems: none; INDEX.json and SHA256SUMS written" and exit 0. The `diff -r` against the committed set
-printed "IDENTICAL (diff -r empty)", exit 0. The committed `INDEX.json` sha256 is `b4e9caed…`.
+They are gitignored and not committed.
 
-The set holds 34 files plus `INDEX.json` and `SHA256SUMS` ([rs] line 553). Its account check reports "passed" over
-34 files [idx]. The cost figures in it are estimates from public prices, not the bill ([rs] line 557).
+**Current set (P15-WO-57).** The set was regenerated after P15-WO-57 added the EMR pending-work outputs [wo57]. It
+was made under rule `experiment-derive/3`, with `derive_all` rule `experiment-derive-all/2` ([idx] `rules.derive`
+and `rule`). The orchestrator ran the final generation at 2026-11-23T05:58:40Z, at HEAD `4e3e902`, with the
+P15-WO-57 changes uncommitted; the tool sha256 values are in the log header [final57]. The log records "derived
+set: 44 files, 12 steps, combine chain problems: none; INDEX.json and SHA256SUMS written" and exit 0. The `diff -r`
+against the reviewed trial printed "(no differences)". The `INDEX.json` sha256 is `f977e799…` ([final57]). The set
+holds 44 files plus `INDEX.json` and `SHA256SUMS`. Its account check reports "passed" over 44 files [idx]
+(`accountCheck.filesChecked` 44). The cost figures in it are estimates from public prices, not the bill ([rs]
+line 557).
+
+**History (P15-WO-56).** Before P15-WO-57, the set was the `experiment-derive/2` set committed at `78c4609` (the
+only commit of the derived `INDEX.json` in `git log`) and replayed at HEAD `862c02c`. It held 34 files plus
+`INDEX.json` and `SHA256SUMS` ([rs] line 553), and its `INDEX.json` sha256 was `b4e9caed…`. The
+orchestrator replayed the command at 2026-11-23T04:23:14Z, at HEAD `862c02c`, into a directory outside the
+repository [replay]. The log records "derived set: 34 files, 12 steps, combine chain problems: none; INDEX.json and
+SHA256SUMS written" and exit 0. The `diff -r` against that committed set printed "IDENTICAL (diff -r empty)", exit 0.
 
 ## 2. Results per experiment
 
@@ -171,6 +183,13 @@ Managed limits: InstanceFleetUnits min 1, max 2, core and on-demand max 2, so 1 
 ![B1 attempt 7 EMR capacity over time](agent-runs/phase-15/verification/derived/runs/p15-b1-hadoop-50k_raw-run-03/capacity.svg)
 ![B1 attempt 8 EMR capacity over time](agent-runs/phase-15/verification/derived/runs/p15-b1-hadoop-50k_raw-run-04/capacity.svg)
 ![B3 EMR capacity over time](agent-runs/phase-15/verification/derived/runs/p15-b3-spark-50k_raw-run-01/capacity.svg)
+
+EMR pending work for the same runs (YARN ContainerPending and AppsPending, CloudWatch Maximum per 60 s,
+`experiments/pipeline/collect_pipeline.py` lines 111-114 [cp]) is plotted in
+[B1 attempt 7](agent-runs/phase-15/verification/derived/runs/p15-b1-hadoop-50k_raw-run-03/emr-metrics.svg),
+[B1 attempt 8](agent-runs/phase-15/verification/derived/runs/p15-b1-hadoop-50k_raw-run-04/emr-metrics.svg) and
+[B3](agent-runs/phase-15/verification/derived/runs/p15-b3-spark-50k_raw-run-01/emr-metrics.svg); peaks are in
+section 6, item 16.
 
 ### 2.3 Scale comparison: A vs B
 
@@ -397,7 +416,7 @@ Run `p15-f-failure-recovery`, exit 0, 2026-11-21 23:26:16 to 23:56:51 ([rs] line
 
 | README component | Rule built | Evidence shown |
 |---|---|---|
-| EMR | A: fixed, 2 on-demand m6g.xlarge nodes (baseline). B: EMR managed scaling, primary 1 plus core 1 to 2 (InstanceFleetUnits min 1, max 2) ([rs] line 235) | Capacity over time, section 2.2: B1 attempt 7, B1 attempt 8 and B3 each scaled out 2 to 3; B1 attempts 7 and 8 also scaled in to 2 before the end. Durations in [ca] and [cb] `windows`. Pending work (YARN) is not in the derived set; it is only in the raw EMR CloudWatch exports (section 6, item 16) |
+| EMR | A: fixed, 2 on-demand m6g.xlarge nodes (baseline). B: EMR managed scaling, primary 1 plus core 1 to 2 (InstanceFleetUnits min 1, max 2) ([rs] line 235) | Capacity over time, section 2.2: B1 attempt 7, B1 attempt 8 and B3 each scaled out 2 to 3; B1 attempts 7 and 8 also scaled in to 2 before the end. Durations in [ca] and [cb] `windows`. Pending work (YARN `ContainerPending`, `AppsPending`; CloudWatch Maximum per 60 s period, `experiments/pipeline/collect_pipeline.py` lines 111-114) is derived per EMR run (P15-WO-57; section 6, item 16): A1-r5 [csv](agent-runs/phase-15/verification/derived/runs/p15-a1-hadoop-10k-r5_raw-run-01/emr-metrics.csv), [svg](agent-runs/phase-15/verification/derived/runs/p15-a1-hadoop-10k-r5_raw-run-01/emr-metrics.svg); A3-r5 [csv](agent-runs/phase-15/verification/derived/runs/p15-a3-spark-10k-r5_raw-run-01/emr-metrics.csv), [svg](agent-runs/phase-15/verification/derived/runs/p15-a3-spark-10k-r5_raw-run-01/emr-metrics.svg); B1 raw-run-03 [csv](agent-runs/phase-15/verification/derived/runs/p15-b1-hadoop-50k_raw-run-03/emr-metrics.csv), [svg](agent-runs/phase-15/verification/derived/runs/p15-b1-hadoop-50k_raw-run-03/emr-metrics.svg); B1 raw-run-04 [csv](agent-runs/phase-15/verification/derived/runs/p15-b1-hadoop-50k_raw-run-04/emr-metrics.csv), [svg](agent-runs/phase-15/verification/derived/runs/p15-b1-hadoop-50k_raw-run-04/emr-metrics.svg); B3 [csv](agent-runs/phase-15/verification/derived/runs/p15-b3-spark-50k_raw-run-01/emr-metrics.csv), [svg](agent-runs/phase-15/verification/derived/runs/p15-b3-spark-50k_raw-run-01/emr-metrics.svg) |
 | Embedding workers | ECS step scaling on SQS `ApproximateNumberOfMessagesVisible`: start alarm (0 to 1), backlog alarm (to `max_workers`), queue-empty alarm (to 0); `max_workers` 1 (`infra/terraform/modules/embedding-worker/main.tf`; `envs/course/variables.tf`) | Queue depth, desired and running tasks, drain time: section 2.4 (C-r2, C-r3) and 2.7 (F). Peak 1 worker |
 | Graph retriever, vector retriever, rank and synthesis services | **One** ECS service `services` (graph retrieval, vector retrieval and synthesis in-process), 1 to 3 tasks, target tracking on ALB request count per target (target 60), scale-out cooldown 60 s, scale-in 120 s ([mD] `apiScaling`; `envs/course/course.tfvars` `api_min_tasks`, `api_max_tasks`, `api_requests_per_target`); alarm `api-latency-p95` on ALB TargetResponseTime p95 (`infra/terraform/modules/observability/main.tf`) | Section 2.5: task count 1 throughout D (**never scaled out**), CPU, memory, p95 and LLM latency per level, vector and Neptune latency, 0 errors. No separate retriever services exist |
 | DynamoDB | On-demand (`billing_mode = "PAY_PER_REQUEST"`, `infra/terraform/modules/dynamodb/main.tf`) | D: 0 write throttles, consumed write capacity per minute (section 2.5). B4 wrote 975,287 items ([rs] line 285) |
@@ -600,12 +619,37 @@ Each item is checked against the cited evidence.
     experiment, "subject to course budget". B's Neptune edge files hold 428,776 rows: AUTHORED 120,440 +
     PUBLISHED_IN 28,066 + COAUTHORED_WITH 280,150 + HAS_TOPIC 120 + AFFILIATED_WITH 0, the PARQUET entries of [cb]
     `spark.entries`. The professor approved reduced work counts [prof].
-16. **EMR pending work (YARN) is not in the derived set.** The README asks for pending work alongside EMR capacity.
-    The derived tables and plots show capacity and duration only (section 3). The redacted raw copies do hold the
-    EMR CloudWatch export (`emr/<stage>/cloudwatch-emr-metrics.json`, one-minute points, raw times in -06:00), but
-    no table or plot is derived from it. Its highest `ContainerPending` points are A1-r5 12, A3-r5 16, B1 attempt 7
-    14, B1 attempt 8 12 and B3 32 (read from those files under [xcopies] for this page; not derived or checked by a
-    tool).
+16. **EMR pending work (YARN): resolved by P15-WO-57.** The item is kept so the numbering stays. Before P15-WO-57 the
+    derived set showed EMR capacity and duration only, and pending work was only in the raw EMR CloudWatch exports
+    (`emr/<hadoop|spark>/cloudwatch-emr-metrics.json`, raw times in -06:00). P15-WO-57 (rule `experiment-derive/3`)
+    now derives, for each of the five EMR runs, `emr-metrics.csv` (every label and point, `at` in UTC, raw value in
+    `atRaw`), `emr-metrics.svg` (pending work, capacity and YARN memory on one UTC axis) and `emrMetrics` in
+    `provenance.json` (per label: points, max and first time of the max) [wo57]. Links are in section 3. code-reviewer
+    approved with conditions [r57].
+    - **What the values are.** Each point is the CloudWatch **Maximum per 60 s period** (`GetMetricData` with
+      `"Period": 60` and `"Stat": "Maximum"`, `experiments/pipeline/collect_pipeline.py` lines 111-114 [cp]). A point
+      is the highest value seen in that minute. It is not a level sampled at that instant and not an average ([r57]
+      finding 1).
+    - **Peaks** (UTC; `emrMetrics` `max` and `firstMaxAt` in each run's `provenance.json`):
+
+      | Run | ContainerPending peak | AppsPending |
+      |---|---|---|
+      | A1-r5 [pA1] | 12 at 2026-11-21T22:52:00Z | peak 1 at 22:51:00Z |
+      | A3-r5 [pA3] | 16 at 2026-11-21T23:17:00Z | **0 throughout** (10 points, all 0) |
+      | B1 attempt 7, raw-run-03 [pB1a7] | 14 at 2026-11-22T06:46:00Z | peak 1 at 06:45:00Z |
+      | B1 attempt 8, raw-run-04 [pB1a8] | 12 at 2026-11-22T08:49:00Z | peak 1 at 08:48:00Z |
+      | B3 [pB3] | 32 at 2026-11-22T14:49:00Z | **0 throughout** (21 points, all 0) |
+
+      For A3-r5 and B3, AppsPending has no peak time. `firstMaxAt` there is only the first point's time, because
+      the series is 0 throughout ([r57] finding 2).
+    - **Labels with 0 points.** In all five runs: TotalNodesRequested, TotalNodesRunning, TaskNodesRunning and
+      TaskNodesPending. A1-r5 and A3-r5 also have no points for TotalUnitsRequested and TotalUnitsRunning
+      (`emrMetrics` in [pA1] to [pB3]; [wo57]). The plot legend names a plotted label with no points "(0 points)"
+      ([ereadme]); TotalNodesRequested, TotalNodesRunning and TaskNodesRunning are not plotted (none of the five
+      `emr-metrics.svg` files names them).
+    - These peaks match the values read by hand from the raw copies in the P15-WO-56 text of this item (A1-r5 12,
+      A3-r5 16, B1 attempt 7 14, B1 attempt 8 12, B3 32). They are now derived by
+      `experiments/derive/derive_tables.py`, which reads the raw files through its SHA256SUMS check [wo57].
 17. **One embedding worker.** `max_workers` is 1 (gate decision P13B-R6-01), so C and F show 0 to 1 to 0 only
     (section 2.4).
 
@@ -661,8 +705,23 @@ Each item is checked against the cited evidence.
 [sr]: ../experiments/pipeline/stage_run.py
 [re]: ../scripts/run-experiment.sh
 [rbt]: ../scripts/run-batch-task.sh
+[wo58]: agent-runs/phase-15/work-orders/P15-WO-58.md
+[wo57]: agent-runs/phase-15/agent-reports/P15-WO-57-experiment-engineer.md
+[r57]: agent-runs/phase-15/reviews/P15-WO-57-code-reviewer.md
+[final57]: agent-runs/phase-15/verification/test-logs/derive-all-final-wo57.log
+[pA1]: agent-runs/phase-15/verification/derived/runs/p15-a1-hadoop-10k-r5_raw-run-01/provenance.json
+[pA3]: agent-runs/phase-15/verification/derived/runs/p15-a3-spark-10k-r5_raw-run-01/provenance.json
+[pB1a7]: agent-runs/phase-15/verification/derived/runs/p15-b1-hadoop-50k_raw-run-03/provenance.json
+[pB1a8]: agent-runs/phase-15/verification/derived/runs/p15-b1-hadoop-50k_raw-run-04/provenance.json
+[pB3]: agent-runs/phase-15/verification/derived/runs/p15-b3-spark-50k_raw-run-01/provenance.json
+[cp]: ../experiments/pipeline/collect_pipeline.py
+[ereadme]: ../experiments/README.md
 
-Source list: [rs] run log; [wo56] this work order; [derived] [idx] [ca] [cb] [replay] derived set and its replay log; [xcopies] [c2] [c3] [c3re]
+Source list: [rs] run log; [wo56] this work order; [wo58] the work order for the P15-WO-57 update; [derived] [idx]
+[ca] [cb] [replay] [final57] derived set, its WO-56 replay log and its WO-57 final generation log; [pA1] [pA3]
+[pB1a7] [pB1a8] [pB3] EMR run provenance (`emrMetrics`), next to each run's `emr-metrics.csv` and `emr-metrics.svg`
+(linked in section 3); [xcopies] [c2] [c3] [c3re]
 [dsum] [dcw] [esum] [fsum] [fph] [fcw] redacted raw copies; [b4d] [b4r] B4 diagnosis and fix; [inv] inventory;
-[price] [budget] prices and budget plan; [rd] D approval record; [r51] [wo31] review and report; [prof] [p12gate]
-earlier human decisions; [mD] [fr] [da] [sr] [re] [rbt] manifests and scripts.
+[price] [budget] prices and budget plan; [rd] D approval record; [r51] [wo31] [wo57] [r57] reviews and reports;
+[prof] [p12gate] earlier human decisions; [mD] [fr] [da] [sr] [re] [rbt] [cp] [ereadme] manifests, scripts and
+the experiments README.

@@ -1,6 +1,6 @@
 {
   "accountCheck": {
-    "filesChecked": 34,
+    "filesChecked": 44,
     "knownAccountIdCount": 1,
     "result": "passed"
   },
@@ -58,10 +58,28 @@
       ]
     },
     {
-      "bytes": 932,
+      "bytes": 3124,
+      "path": "runs/p15-a1-hadoop-10k-r5_raw-run-01/emr-metrics.csv",
+      "runStatus": "SUCCEEDED",
+      "sha256": "c0f8afa66426ba1ff17a532eb8ce316ffc31ecb3b7d547899207b8f073e12ec1",
+      "sources": [
+        "target/experiments/p15-a1-hadoop-10k-r5/raw-run-01"
+      ]
+    },
+    {
+      "bytes": 7359,
+      "path": "runs/p15-a1-hadoop-10k-r5_raw-run-01/emr-metrics.svg",
+      "runStatus": "SUCCEEDED",
+      "sha256": "d2a5e9b2eddecd312289d62bcc39f36e33a830f557804404dedaf1665f150784",
+      "sources": [
+        "target/experiments/p15-a1-hadoop-10k-r5/raw-run-01"
+      ]
+    },
+    {
+      "bytes": 3999,
       "path": "runs/p15-a1-hadoop-10k-r5_raw-run-01/provenance.json",
       "runStatus": "SUCCEEDED",
-      "sha256": "3b05ac57407324136c6024648f77266104a021c10f41bff095463ec06e71f03e",
+      "sha256": "ccccf40a97550c47b684f31f38b39d36f5167407a8fe7fd252d458c34f73320d",
       "sources": [
         "target/experiments/p15-a1-hadoop-10k-r5/raw-run-01"
       ]
@@ -85,10 +103,28 @@
       ]
     },
     {
-      "bytes": 930,
+      "bytes": 5262,
+      "path": "runs/p15-a3-spark-10k-r5_raw-run-01/emr-metrics.csv",
+      "runStatus": "SUCCEEDED",
+      "sha256": "e438c965112837849f0eef6aad3b4c5b0b492b6fe45a7ee6f1a71c52593eb526",
+      "sources": [
+        "target/experiments/p15-a3-spark-10k-r5/raw-run-01"
+      ]
+    },
+    {
+      "bytes": 8144,
+      "path": "runs/p15-a3-spark-10k-r5_raw-run-01/emr-metrics.svg",
+      "runStatus": "SUCCEEDED",
+      "sha256": "dc89023f2f8663aab26ae9663a1254bc74b54ae981a3180a137b6731f8c8baea",
+      "sources": [
+        "target/experiments/p15-a3-spark-10k-r5/raw-run-01"
+      ]
+    },
+    {
+      "bytes": 4000,
       "path": "runs/p15-a3-spark-10k-r5_raw-run-01/provenance.json",
       "runStatus": "SUCCEEDED",
-      "sha256": "5cba2c8e6896440d9975c097c8d3851cc3be37cde56d4033d0b6a5a0f3a399b3",
+      "sha256": "769cc8e4e02413630d1545b131b521b74463a78fe49cd1499ffebdac6ff2570a",
       "sources": [
         "target/experiments/p15-a3-spark-10k-r5/raw-run-01"
       ]
@@ -112,10 +148,28 @@
       ]
     },
     {
-      "bytes": 926,
+      "bytes": 10369,
+      "path": "runs/p15-b1-hadoop-50k_raw-run-03/emr-metrics.csv",
+      "runStatus": "SUCCEEDED",
+      "sha256": "6221f4ec5b8fe159cf7e08c2f6bf57c9bbf2af7216361024811eae5df3590e44",
+      "sources": [
+        "target/experiments/p15-b1-hadoop-50k/raw-run-03"
+      ]
+    },
+    {
+      "bytes": 11847,
+      "path": "runs/p15-b1-hadoop-50k_raw-run-03/emr-metrics.svg",
+      "runStatus": "SUCCEEDED",
+      "sha256": "388dcf1a81237dfdfebac3a905acf982b74ee2289504f13710b08f26cd7742c8",
+      "sources": [
+        "target/experiments/p15-b1-hadoop-50k/raw-run-03"
+      ]
+    },
+    {
+      "bytes": 3937,
       "path": "runs/p15-b1-hadoop-50k_raw-run-03/provenance.json",
       "runStatus": "SUCCEEDED",
-      "sha256": "974b4da1738610e552ac9eb1d1f79d97995ce3b48e73ffcc938640d4b475126e",
+      "sha256": "3a61e59d0dedfdd7243b59953a00fbefa675dbcc976d38853eae1dba1b11b980",
       "sources": [
         "target/experiments/p15-b1-hadoop-50k/raw-run-03"
       ]
@@ -139,10 +193,28 @@
       ]
     },
     {
-      "bytes": 926,
+      "bytes": 10370,
+      "path": "runs/p15-b1-hadoop-50k_raw-run-04/emr-metrics.csv",
+      "runStatus": "SUCCEEDED",
+      "sha256": "61ff64ca77f7cb91ade66dadb47e53f53f8f610876b3a03b67191ac9e420f551",
+      "sources": [
+        "target/experiments/p15-b1-hadoop-50k/raw-run-04"
+      ]
+    },
+    {
+      "bytes": 12082,
+      "path": "runs/p15-b1-hadoop-50k_raw-run-04/emr-metrics.svg",
+      "runStatus": "SUCCEEDED",
+      "sha256": "961f4125e38bfa1452767cd5ba2447c5c642400248cb257e3843082d11b85c31",
+      "sources": [
+        "target/experiments/p15-b1-hadoop-50k/raw-run-04"
+      ]
+    },
+    {
+      "bytes": 3937,
       "path": "runs/p15-b1-hadoop-50k_raw-run-04/provenance.json",
       "runStatus": "SUCCEEDED",
-      "sha256": "73e6580caf04d84a113748cb3b84457b786017133d75d4ab61a5eff38e345623",
+      "sha256": "f95e96e20537c26ac521c7879740255dfdcc9db7934e1c5bf7fc6b88d67ed476",
       "sources": [
         "target/experiments/p15-b1-hadoop-50k/raw-run-04"
       ]
@@ -166,10 +238,28 @@
       ]
     },
     {
-      "bytes": 924,
+      "bytes": 14526,
+      "path": "runs/p15-b3-spark-50k_raw-run-01/emr-metrics.csv",
+      "runStatus": "SUCCEEDED",
+      "sha256": "fb596cf06b82767b94711d098a46da0e82bf9e3e150b64c18f7f6f6254d447bc",
+      "sources": [
+        "target/experiments/p15-b3-spark-50k/raw-run-01"
+      ]
+    },
+    {
+      "bytes": 14043,
+      "path": "runs/p15-b3-spark-50k_raw-run-01/emr-metrics.svg",
+      "runStatus": "SUCCEEDED",
+      "sha256": "4fa6bd5fb7e9e1c667b9d2fc0b311eb92e954551d7559abe2b1b09363aad160f",
+      "sources": [
+        "target/experiments/p15-b3-spark-50k/raw-run-01"
+      ]
+    },
+    {
+      "bytes": 3932,
       "path": "runs/p15-b3-spark-50k_raw-run-01/provenance.json",
       "runStatus": "SUCCEEDED",
-      "sha256": "9468e4d46614bf28dd7de27397fdf5b94a76254c6470b1d98bbe477afd9a74a1",
+      "sha256": "ef465ae2d619e0e7ec53b9ff7d9aa34be26f856f9e20a594f3291cdc2b30bfb2",
       "sources": [
         "target/experiments/p15-b3-spark-50k/raw-run-01"
       ]
@@ -178,7 +268,7 @@
       "bytes": 1020,
       "path": "runs/p15-c-embedding-backlog-r2_raw-run-01/provenance.json",
       "runStatus": "FAILED",
-      "sha256": "a3e514baa21c35df8612bea56a70e311ea7394cf964daed7da842641053cbebe",
+      "sha256": "80b0e4be91f2603cac1655bfae934dca8c9d9cb72b360d2c364491fef4fae2dc",
       "sources": [
         "target/experiments/p15-c-embedding-backlog-r2/raw-run-01"
       ]
@@ -205,7 +295,7 @@
       "bytes": 1020,
       "path": "runs/p15-c-embedding-backlog-r3_raw-run-01/provenance.json",
       "runStatus": "FAILED",
-      "sha256": "f86e5629455b88168ccfa6dc612ad32137e87178dd43af14fd063e1319d31823",
+      "sha256": "c61c5a6fbb457a413c49803888a313295143dae81e1ef42cd182997259fb1bc4",
       "sources": [
         "target/experiments/p15-c-embedding-backlog-r3/raw-run-01"
       ]
@@ -259,7 +349,7 @@
       "bytes": 964,
       "path": "runs/p15-d-query-load-r1_raw-run-01/provenance.json",
       "runStatus": "SUCCEEDED",
-      "sha256": "0375ab7a235e20250dac2559f4d86c7a98c2a4566a6819a4c2a3ef8abf2866fe",
+      "sha256": "569911e077577209cda0660d94538f24427dfa6fdf303495761692d9539f253a",
       "sources": [
         "target/experiments/p15-d-query-load-r1/raw-run-01"
       ]
@@ -295,7 +385,7 @@
       "bytes": 934,
       "path": "runs/p15-e-retrieval-modes-r2_raw-run-01/provenance.json",
       "runStatus": "SUCCEEDED",
-      "sha256": "e1f953f6cc99240291c40a49597d36ccf100f95b755259bae94e8e6886e2c35c",
+      "sha256": "2a23ef64b8e8b3680e93bf47acd106bab9f4a22ee3ea00fb01bdb8d99396e133",
       "sources": [
         "target/experiments/p15-e-retrieval-modes-r2/raw-run-01"
       ]
@@ -304,7 +394,7 @@
       "bytes": 1015,
       "path": "runs/p15-f-failure-recovery_raw-run-01/provenance.json",
       "runStatus": "SUCCEEDED",
-      "sha256": "72360e835e69615edaa5d5bf3b28da9b821b72caf19359b09d16fff13eeb43d1",
+      "sha256": "8ea3daea57dc03423f12b92643ff8a9a7c2c9611a5ec93c785996b46a6d44bed",
       "sources": [
         "target/experiments/p15-f-failure-recovery/raw-run-01"
       ]
@@ -330,13 +420,13 @@
   ],
   "list": {
     "path": "experiments/derive/final-runs.json",
-    "sha256": "010c16972e01070b89194b4b68d0f8b966b335219fffe4118ff348730dbb9eb3"
+    "sha256": "bdf65d19c08463986fe6c35b2486f332c269e508bdcad13d50024e839a25e4b9"
   },
   "regenerate": "python3 -I experiments/derive/derive_all.py --list experiments/derive/final-runs.json --out <new directory>",
-  "rule": "experiment-derive-all/1",
+  "rule": "experiment-derive-all/2",
   "rules": {
     "combine": "experiment-combine/2",
-    "derive": "experiment-derive/2",
+    "derive": "experiment-derive/3",
     "derivedOutput": "experiment-derived-output/1"
   },
   "runSelection": {
@@ -629,6 +719,16 @@
         "target/experiments/p15-a1-hadoop-10k-r5/20261121T224450Z/run-record.json"
       ],
       "exitCode": 0,
+      "expectOutputs": {
+        "names": [
+          "capacity.csv",
+          "capacity.svg",
+          "emr-metrics.csv",
+          "emr-metrics.svg",
+          "provenance.json"
+        ],
+        "result": "all written"
+      },
       "kind": "derive",
       "name": "p15-a1-hadoop-10k-r5_raw-run-01",
       "runRecord": {
@@ -646,6 +746,8 @@
       "stdout": [
         "capacity.csv",
         "capacity.svg",
+        "emr-metrics.csv",
+        "emr-metrics.svg",
         "provenance.json"
       ]
     },
@@ -662,6 +764,16 @@
         "target/experiments/p15-a3-spark-10k-r5/20261121T231055Z/run-record.json"
       ],
       "exitCode": 0,
+      "expectOutputs": {
+        "names": [
+          "capacity.csv",
+          "capacity.svg",
+          "emr-metrics.csv",
+          "emr-metrics.svg",
+          "provenance.json"
+        ],
+        "result": "all written"
+      },
       "kind": "derive",
       "name": "p15-a3-spark-10k-r5_raw-run-01",
       "runRecord": {
@@ -679,6 +791,8 @@
       "stdout": [
         "capacity.csv",
         "capacity.svg",
+        "emr-metrics.csv",
+        "emr-metrics.svg",
         "provenance.json"
       ]
     },
@@ -695,6 +809,16 @@
         "target/experiments/p15-b1-hadoop-50k/20261122T063838Z/run-record.json"
       ],
       "exitCode": 0,
+      "expectOutputs": {
+        "names": [
+          "capacity.csv",
+          "capacity.svg",
+          "emr-metrics.csv",
+          "emr-metrics.svg",
+          "provenance.json"
+        ],
+        "result": "all written"
+      },
       "kind": "derive",
       "name": "p15-b1-hadoop-50k_raw-run-03",
       "runRecord": {
@@ -712,6 +836,8 @@
       "stdout": [
         "capacity.csv",
         "capacity.svg",
+        "emr-metrics.csv",
+        "emr-metrics.svg",
         "provenance.json"
       ]
     },
@@ -728,6 +854,16 @@
         "target/experiments/p15-b1-hadoop-50k/20261122T084139Z/run-record.json"
       ],
       "exitCode": 0,
+      "expectOutputs": {
+        "names": [
+          "capacity.csv",
+          "capacity.svg",
+          "emr-metrics.csv",
+          "emr-metrics.svg",
+          "provenance.json"
+        ],
+        "result": "all written"
+      },
       "kind": "derive",
       "name": "p15-b1-hadoop-50k_raw-run-04",
       "runRecord": {
@@ -745,6 +881,8 @@
       "stdout": [
         "capacity.csv",
         "capacity.svg",
+        "emr-metrics.csv",
+        "emr-metrics.svg",
         "provenance.json"
       ]
     },
@@ -761,6 +899,16 @@
         "target/experiments/p15-b3-spark-50k/20261122T144340Z/run-record.json"
       ],
       "exitCode": 0,
+      "expectOutputs": {
+        "names": [
+          "capacity.csv",
+          "capacity.svg",
+          "emr-metrics.csv",
+          "emr-metrics.svg",
+          "provenance.json"
+        ],
+        "result": "all written"
+      },
       "kind": "derive",
       "name": "p15-b3-spark-50k_raw-run-01",
       "runRecord": {
@@ -778,6 +926,8 @@
       "stdout": [
         "capacity.csv",
         "capacity.svg",
+        "emr-metrics.csv",
+        "emr-metrics.svg",
         "provenance.json"
       ]
     },
@@ -949,10 +1099,10 @@
       ]
     }
   ],
-  "timezone": "every timestamp in the derived files is UTC (...Z); capacity.csv atRaw holds the raw value",
+  "timezone": "every timestamp in the derived files is UTC (...Z); the atRaw column of capacity.csv and emr-metrics.csv holds the raw value",
   "tools": {
-    "experiments/derive/derive_all.py": "4cd3c0ea0d04273867bd7e95be8b9212258169f224ec4c6d7282831665fa809b",
-    "experiments/derive/derive_tables.py": "7542580275ba3318be1387df093a1aa5cc6f95d356ed5cee8abb03a99c7e980a",
+    "experiments/derive/derive_all.py": "9aef1e97af016634957b7a15a0c8d14fdc8b6ce8c4ed170562e7fa1dc5df508e",
+    "experiments/derive/derive_tables.py": "10a99f5fc43647eadfcd3b389e9ee6161828374419e515331bb5f3bbd3f0b626",
     "experiments/derive/derived_output.py": "6b5ef260c57e7dd2d53f18d814abd03c4d09a14c86b47e4c99a34397eed6526b",
     "experiments/derive/redact_raw.py": "2d523a15096fc56d190a1ed92a74071478aa008693da14fe5e1a1d83d0759279",
     "experiments/pipeline/combine_stages.py": "6a646fd1fd448e75a8012d5e5e6de2e1f9a5c17ea69c97a9803e06e57d70ac81"
