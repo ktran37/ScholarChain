@@ -508,3 +508,14 @@ Orchestrator log. Phase prompt: `prompt.md`. Human decisions are quoted with dat
     - teardown with `scripts/cleanup.sh` under a signed record. The r6g.large stack costs about $0.55/h.
     - after teardown, revert `course.tfvars` to db.t4g.medium as a commit only (WO-51 C4);
     - then the write-up (documentation-engineer).
+- Human, 2026-11-23: "Commit it" (`4986f8a`, cleanup record `human-gate-cleanup-course-2026-11-23.md`, destroy-count 242). The first `--execute` stopped at the record check before any change ("approval record is not tracked by git"), because it ran before the commit.
+- **TEARDOWN COMPLETE**, 2026-11-23, about 00:47Z to 01:05Z. The human ran `scripts/cleanup.sh --env course --execute` with `AWS_PROFILE=scholarchain-tf`; run directory `target/cleanup/course-20261123T004646Z/`.
+  - "Apply complete! Resources: 0 added, 0 changed, 242 destroyed."
+  - "cleanup complete; ScholarChainReadOnly kept"
+  - Preserved: `infra/terraform/envs/course/terraform.tfstate` (no resources), plus the run directory with `preserved/`.
+  - Destroyed with their data: Neptune (writer db.r6g.large, no final snapshot), the 7 S3 buckets, S3 Vectors, DynamoDB, the three stored API tokens (no recovery window), ECR, the log groups, the budgets and the rest of the stack.
+  - The AWS stack now costs nothing apart from billing lag.
+  - Next:
+    - P15-WO-52: revert `course.tfvars` to db.t4g.medium (WO-51 C4; infra-engineer; commit only).
+    - Re-read the bill once it catches up.
+    - The write-up (documentation-engineer), with the departures and limitations.
