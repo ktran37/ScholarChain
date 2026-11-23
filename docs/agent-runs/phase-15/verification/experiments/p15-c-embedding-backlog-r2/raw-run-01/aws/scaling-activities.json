@@ -1,0 +1,28 @@
+{
+    "ScalingActivities": [
+        {
+            "ActivityId": "40585296-6b22-47fc-ba5c-1a4e44b8b393",
+            "ServiceNamespace": "ecs",
+            "ResourceId": "service/scholarchain-course/embedding-worker",
+            "ScalableDimension": "ecs:service:DesiredCount",
+            "Description": "Setting desired count to 0.",
+            "Cause": "monitor alarm scholarchain-course-embedding-queue-empty in state ALARM triggered policy scholarchain-course-embedding-worker-scale-in",
+            "StartTime": "2026-11-21T14:37:08.154000-06:00",
+            "EndTime": "2026-11-21T14:37:39.013000-06:00",
+            "StatusCode": "Successful",
+            "StatusMessage": "Successfully set desired count to 0. Change successfully fulfilled by ecs."
+        },
+        {
+            "ActivityId": "260d00ac-2952-41f8-a477-e4348ce5cf88",
+            "ServiceNamespace": "ecs",
+            "ResourceId": "service/scholarchain-course/embedding-worker",
+            "ScalableDimension": "ecs:service:DesiredCount",
+            "Description": "Setting desired count to 1.",
+            "Cause": "monitor alarm scholarchain-course-embedding-backlog in state ALARM triggered policy scholarchain-course-embedding-worker-backlog",
+            "StartTime": "2026-11-21T14:28:54.633000-06:00",
+            "EndTime": "2026-11-21T14:29:28.621000-06:00",
+            "StatusCode": "Successful",
+            "StatusMessage": "Successfully set desired count to 1. Change successfully fulfilled by ecs."
+        }
+    ]
+}

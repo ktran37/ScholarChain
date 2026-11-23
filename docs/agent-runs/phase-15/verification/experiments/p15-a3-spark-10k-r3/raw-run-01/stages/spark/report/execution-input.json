@@ -1,0 +1,29 @@
+{
+  "snapshot": "snapshot-2026-11-20",
+  "attempt": 3,
+  "capacityMode": "fixed",
+  "runHadoop": false,
+  "runSpark": true,
+  "sparkJarKey": "bounded-run/course/inputs/jars/scholarchain-spark-assembly.jar",
+  "sparkArgs": [
+    "--hadoop-run-dir",
+    "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-3/snapshot-2026-11-20/run-f206576961cfa2f0fbbafc426157d10e",
+    "--hadoop-format",
+    "sequencefile",
+    "--resolution-run-dir",
+    "s3://scholarchain-course-dd22322b-curated/curated/entity-resolution/snapshot-2026-11-20/run-e06d31b74485315db4f459296a87d30f",
+    "--config",
+    "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/config/application.conf",
+    "--spark-config",
+    "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/config/spark-analytics.conf",
+    "--output-root",
+    "s3://scholarchain-course-dd22322b-graph/graph/spark/snapshot-2026-11-20",
+    "--attempt",
+    "3"
+  ],
+  "sparkRuntimeSha256": [
+    "0c14459a7fead2a4e2e6ce43086cf3f43cae7d61575e519b67ca9a8af49364c0",
+    "53f9ae03c681a30a50aa17524bd9790ab596b28481858e54efd989a826ed3a4a",
+    "873fe7cf495126619997bec21c44de5d992544aea7e632fdc77adb1a0915bae5"
+  ]
+}

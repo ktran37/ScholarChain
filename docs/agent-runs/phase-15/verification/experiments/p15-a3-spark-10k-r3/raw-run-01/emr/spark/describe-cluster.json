@@ -1,0 +1,5 @@
+
+aws: [ERROR]: An error occurred (InvalidRequestException) when calling the DescribeCluster operation: Cluster id 'j-07623241AVFG17' is not valid.
+
+Additional error details:
+ErrorCode: MalformedClusterId

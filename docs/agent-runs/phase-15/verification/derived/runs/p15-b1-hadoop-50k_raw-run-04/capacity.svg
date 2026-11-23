@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="340" font-family="sans-serif" font-size="11">
+<rect width="760" height="340" fill="white"/>
+<text x="64" y="18" font-weight="bold">EMR capacity: hadoopCluster (x: seconds after 2026-11-22T08:42:02.041000Z)</text>
+<line x1="64" y1="294.0" x2="570.0" y2="294.0" stroke="black"/>
+<line x1="64" y1="294.0" x2="64" y2="34.0" stroke="black"/>
+<line x1="64.0" y1="294.0" x2="64.0" y2="298.0" stroke="black"/>
+<text x="64.0" y="310.0" text-anchor="middle">0</text>
+<line x1="165.2" y1="294.0" x2="165.2" y2="298.0" stroke="black"/>
+<text x="165.2" y="310.0" text-anchor="middle">250</text>
+<line x1="266.4" y1="294.0" x2="266.4" y2="298.0" stroke="black"/>
+<text x="266.4" y="310.0" text-anchor="middle">500</text>
+<line x1="367.6" y1="294.0" x2="367.6" y2="298.0" stroke="black"/>
+<text x="367.6" y="310.0" text-anchor="middle">750</text>
+<line x1="468.8" y1="294.0" x2="468.8" y2="298.0" stroke="black"/>
+<text x="468.8" y="310.0" text-anchor="middle">1000</text>
+<line x1="570.0" y1="294.0" x2="570.0" y2="298.0" stroke="black"/>
+<text x="570.0" y="310.0" text-anchor="middle">1250</text>
+<line x1="64" y1="294.0" x2="570.0" y2="294.0" stroke="#dddddd"/>
+<text x="58" y="298.0" text-anchor="end">0</text>
+<line x1="64" y1="207.3" x2="570.0" y2="207.3" stroke="#dddddd"/>
+<text x="58" y="211.3" text-anchor="end">1</text>
+<line x1="64" y1="120.7" x2="570.0" y2="120.7" stroke="#dddddd"/>
+<text x="58" y="124.7" text-anchor="end">2</text>
+<line x1="64" y1="34.0" x2="570.0" y2="34.0" stroke="#dddddd"/>
+<text x="58" y="38.0" text-anchor="end">3</text>
+<text x="317.0" y="332.0" text-anchor="middle">seconds after the first instance event (UTC)</text>
+<text x="14" y="164.0" transform="rotate(-90 14 164.0)" text-anchor="middle">instances</text>
+<polyline fill="none" stroke="#1f77b4" stroke-width="3.5" points="64.0,207.3 77.5,207.3 77.5,120.7 141.3,120.7 141.3,120.7 156.1,120.7 156.1,120.7 353.7,120.7 353.7,34.0 413.1,34.0 413.1,34.0 466.6,34.0 466.6,120.7 537.7,120.7 537.7,207.3 537.7,207.3 537.7,294.0"/>
+<text x="584" y="48" fill="#1f77b4">requested or running</text>
+<polyline fill="none" stroke="#d62728" stroke-width="2.5" stroke-dasharray="7,4" points="64.0,294.0 77.5,294.0 77.5,294.0 141.3,294.0 141.3,207.3 156.1,207.3 156.1,120.7 353.7,120.7 353.7,120.7 413.1,120.7 413.1,34.0 466.6,34.0 466.6,34.0 537.7,34.0 537.7,34.0 537.7,34.0 537.7,34.0"/>
+<text x="584" y="64" fill="#d62728">provisioned (cumulative)</text>
+<polyline fill="none" stroke="#2ca02c" stroke-width="1.5" points="64.0,294.0 77.5,294.0 77.5,294.0 141.3,294.0 141.3,207.3 156.1,207.3 156.1,120.7 353.7,120.7 353.7,120.7 413.1,120.7 413.1,34.0 466.6,34.0 466.6,120.7 537.7,120.7 537.7,207.3 537.7,207.3 537.7,294.0"/>
+<text x="584" y="80" fill="#2ca02c">running (provisioned, not released)</text>
+</svg>

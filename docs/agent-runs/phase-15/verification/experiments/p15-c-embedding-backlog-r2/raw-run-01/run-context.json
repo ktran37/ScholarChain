@@ -1,0 +1,61 @@
+{
+  "argv": [
+    "experiments/embedding/backlog.py",
+    "--chunks",
+    "experiments/p15-c-embedding-backlog/chunks.jsonl",
+    "--chunks-sha256",
+    "20c027ebadfb867fe67302f01c861bcdf3623c5b80aefe4f062002f472e75575",
+    "--count",
+    "300",
+    "--vector-budget",
+    "300",
+    "--embedding-model",
+    "voyage-4-lite",
+    "--submit-profile",
+    "scholarchain-embedding-submitter",
+    "--read-profile",
+    "scholarchain-readonly",
+    "--poll-seconds",
+    "30",
+    "--reserve-seconds",
+    "600"
+  ],
+  "bounds": {
+    "costBoundUsd": 0.3,
+    "maxClients": 1,
+    "maxTotalQueries": 300,
+    "wallClockSeconds": 3600
+  },
+  "chunks": {
+    "path": "experiments/p15-c-embedding-backlog/chunks.jsonl",
+    "sha256": "20c027ebadfb867fe67302f01c861bcdf3623c5b80aefe4f062002f472e75575",
+    "used": 300
+  },
+  "clock": "local system clock, UTC, millisecond ISO-8601 (NTP-synchronised host assumed); AWS-side series keep their own server timestamps",
+  "experimentId": "p15-c-embedding-backlog-r2",
+  "experimentRunId": "run-91f112b26af686659d0fb30d0931ee58",
+  "headSha": "444fbfbc3e2e9f082a54d053f40427106f841af5",
+  "libVersion": "experiment-lib/1",
+  "offlineTestRun": false,
+  "region": "us-east-1",
+  "schema": "experiment-run-context-v1",
+  "startedAt": "2026-11-21T20:25:09.425Z",
+  "toolOverridesPresent": [],
+  "vectorLedger": {
+    "ledgerVersion": "experiment-vector-ledger/2",
+    "projectCap": 10000,
+    "runs": [
+      {
+        "basis": "upper bound: no summary.json; --count 300 minus 300 entries the AWS CLI refused before any request (exit 252 ParamValidation)",
+        "dir": "target/experiments/p15-c-embedding-backlog/raw-run-01",
+        "run": [
+          "p15-c-embedding-backlog",
+          "2026-11-21T17:56:56.841Z"
+        ],
+        "vectors": 0
+      }
+    ],
+    "used": 0
+  },
+  "version": "experiment-embedding-backlog/1"
+}

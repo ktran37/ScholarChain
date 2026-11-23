@@ -1,0 +1,8 @@
+{
+  "filesVerified": 15,
+  "outputDir": "target/experiments/p15-a2-er-10k-r4/raw-run-01",
+  "previousHeadSha": "0a728bd7be8fb4d05a1cb82ff1f8596b366e94e3",
+  "runRecord": "target/experiments/p15-a2-er-10k-r4/20261121T205127Z/run-record.json",
+  "runRecordSha256": "17e15b1d6bd3424b766a8c254b15f3deb58cfb084f605bf08f08af44b0225370",
+  "stageResultSha256": "aecd645c3f4197330b8c5fdebcee0db70bfd191f93bcff07938a54ca3f81c921"
+}

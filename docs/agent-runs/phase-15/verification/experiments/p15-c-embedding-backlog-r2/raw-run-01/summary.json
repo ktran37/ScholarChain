@@ -1,0 +1,83 @@
+{
+  "collected": {
+    "modelCallRecords": 34,
+    "scaling": {
+      "events": [
+        {
+          "cause": "monitor alarm scholarchain-course-embedding-backlog in state ALARM triggered policy scholarchain-course-embedding-worker-backlog",
+          "description": "Setting desired count to 1.",
+          "endTime": "2026-11-21T14:29:28.621000-06:00",
+          "from": "not recorded",
+          "kind": "not recorded",
+          "startTime": "2026-11-21T14:28:54.633000-06:00",
+          "statusCode": "Successful",
+          "to": "not recorded"
+        },
+        {
+          "cause": "monitor alarm scholarchain-course-embedding-queue-empty in state ALARM triggered policy scholarchain-course-embedding-worker-scale-in",
+          "description": "Setting desired count to 0.",
+          "endTime": "2026-11-21T14:37:39.013000-06:00",
+          "from": "not recorded",
+          "kind": "not recorded",
+          "startTime": "2026-11-21T14:37:08.154000-06:00",
+          "statusCode": "Successful",
+          "to": "not recorded"
+        }
+      ],
+      "scaleIn": 0,
+      "scaleOut": 0,
+      "summaryVersion": "experiment-summaries/1"
+    },
+    "worker": {
+      "runs": 0,
+      "stoppedBy": [],
+      "summaryVersion": "experiment-summaries/1",
+      "totals": {
+        "alreadyStored": "not recorded",
+        "conflicts": "not recorded",
+        "deleteFailed": "not recorded",
+        "embedFailed": "not recorded",
+        "embedRefused": "not recorded",
+        "embedRequests": "not recorded",
+        "invalid": "not recorded",
+        "receiveErrors": "not recorded",
+        "received": "not recorded",
+        "receives": "not recorded",
+        "workerErrors": "not recorded",
+        "writeFailed": "not recorded",
+        "written": "not recorded"
+      }
+    }
+  },
+  "drainSeconds": 291.866,
+  "endedAt": "2026-11-21T20:37:54.353Z",
+  "failure": null,
+  "firstSendAt": "2026-11-21T20:25:12.351Z",
+  "messagesAcceptedBySqs": 300,
+  "messagesSent": 300,
+  "peakRunningWorkers": 1,
+  "retriesObserved": "receives beyond the first per message are not visible per message; see NumberOfMessagesReceived vs NumberOfMessagesDeleted in cloudwatch-metrics.json and the worker's invalid/embedFailed/writeFailed totals",
+  "scaleInEvents": 0,
+  "scaleOutEvents": 0,
+  "schema": "experiment-c-summary-v1",
+  "status": "DRAINED_AND_SCALED_IN",
+  "throughputMessagesPerSecond": 1.028,
+  "vectorBudget": 300,
+  "vectorsWrittenByThisExperiment": "not recorded",
+  "version": "experiment-embedding-backlog/1",
+  "workerTotals": {
+    "alreadyStored": "not recorded",
+    "conflicts": "not recorded",
+    "deleteFailed": "not recorded",
+    "embedFailed": "not recorded",
+    "embedRefused": "not recorded",
+    "embedRequests": "not recorded",
+    "invalid": "not recorded",
+    "receiveErrors": "not recorded",
+    "received": "not recorded",
+    "receives": "not recorded",
+    "workerErrors": "not recorded",
+    "writeFailed": "not recorded",
+    "written": "not recorded"
+  }
+}

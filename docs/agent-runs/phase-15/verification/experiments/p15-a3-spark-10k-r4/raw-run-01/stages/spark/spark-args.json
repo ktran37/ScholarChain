@@ -1,0 +1,18 @@
+{
+  "sparkArgs": [
+    "--hadoop-run-dir",
+    "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-4/snapshot-2026-11-20/run-d45e79bbbbc141029d204a77133d9e61",
+    "--hadoop-format",
+    "sequencefile",
+    "--resolution-run-dir",
+    "s3://scholarchain-course-dd22322b-curated/curated/entity-resolution/snapshot-2026-11-20/run-53dbf126e1f5140cd9925dda63d3dabe",
+    "--config",
+    "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/config/application.conf",
+    "--spark-config",
+    "s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/config/spark-analytics.conf",
+    "--output-root",
+    "s3://scholarchain-course-dd22322b-graph/graph/spark/snapshot-2026-11-20",
+    "--attempt",
+    "4"
+  ]
+}

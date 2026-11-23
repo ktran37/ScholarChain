@@ -1,0 +1,30 @@
+{
+  "accountIdsMasked": {
+    "timeline.csv": 0,
+    "timeline.svg": 0
+  },
+  "deriveVersion": "experiment-derive/2",
+  "derivedOutputRule": "experiment-derived-output/1",
+  "knownAccountIdCount": 1,
+  "outputs": [
+    "provenance.json",
+    "timeline.csv",
+    "timeline.svg"
+  ],
+  "rawDirectory": "target/experiments/p15-c-embedding-backlog-r3/raw-run-01",
+  "rawInputsSha256": {
+    "samples.jsonl": "16a2a1886f9adbbc913a54bd4bd9e9e45e1fbedbae2bdf83c60639fa8cf068c9",
+    "summary.json": "bf635f41cc4c2c50bfee61ffbe59ee95adce032a4be6d026fae384f22d3f2047"
+  },
+  "rawSha256Sums": "verified for every input used",
+  "runRecord": {
+    "exitCode": 3,
+    "from": "target/experiments/p15-c-embedding-backlog-r3/20261121T230948Z/run-record.json",
+    "sha256": "b5f29958f8f1ec4d9933950d8517a93972ad37a9d5e939c4f7bc1bec6a87399b",
+    "status": "FAILED"
+  },
+  "timestampsConvertedToUtc": {
+    "timeline.csv": 0
+  },
+  "timezone": "every timestamp in these outputs is UTC (...Z); capacity.csv atRaw holds the raw value"
+}

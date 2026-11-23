@@ -1,0 +1,29 @@
+{
+  "accountIdsMasked": {
+    "capacity.csv": 0,
+    "capacity.svg": 0
+  },
+  "deriveVersion": "experiment-derive/2",
+  "derivedOutputRule": "experiment-derived-output/1",
+  "knownAccountIdCount": 1,
+  "outputs": [
+    "capacity.csv",
+    "capacity.svg",
+    "provenance.json"
+  ],
+  "rawDirectory": "target/experiments/p15-b1-hadoop-50k/raw-run-04",
+  "rawInputsSha256": {
+    "collected-summary.json": "62e494b99a721c47f47371f5c063746d9af914561290b07d41f7bb2d998e40d8"
+  },
+  "rawSha256Sums": "verified for every input used",
+  "runRecord": {
+    "exitCode": 0,
+    "from": "target/experiments/p15-b1-hadoop-50k/20261122T084139Z/run-record.json",
+    "sha256": "f37b65a9200f6cadb177834d56415f31b70142674b96914165863a48a65132a5",
+    "status": "SUCCEEDED"
+  },
+  "timestampsConvertedToUtc": {
+    "capacity.csv": 9
+  },
+  "timezone": "every timestamp in these outputs is UTC (...Z); capacity.csv atRaw holds the raw value"
+}

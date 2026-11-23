@@ -1,0 +1,2 @@
+{"at": "2026-11-21T21:05:03.188Z", "event": "start", "script": "scripts/run-bounded-pipeline.sh", "stage": "spark"}
+{"at": "2026-11-21T21:19:33.730Z", "clusterId": "not recorded", "event": "end", "executionArn": "arn:aws:states:us-east-1:<ACCOUNT-ID>:execution:scholarchain-course-bounded-pipeline:course-snapshot-2026-11-20-a4-20261121T210503Z", "exitCode": 1, "stage": "spark"}

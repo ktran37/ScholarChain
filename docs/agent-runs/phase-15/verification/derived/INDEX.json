@@ -1,0 +1,960 @@
+{
+  "accountCheck": {
+    "filesChecked": 34,
+    "knownAccountIdCount": 1,
+    "result": "passed"
+  },
+  "files": [
+    {
+      "bytes": 31770,
+      "path": "combined/combined-a/experiment-summary.json",
+      "runStatus": {
+        "target/experiments/p15-a1-hadoop-10k-r5/raw-run-01": "SUCCEEDED",
+        "target/experiments/p15-a2-er-10k-r5/raw-run-01": "SUCCEEDED",
+        "target/experiments/p15-a3-spark-10k-r5/raw-run-01": "SUCCEEDED",
+        "target/experiments/p15-a4-loader-10k-r5-r2/raw-run-01": "SUCCEEDED"
+      },
+      "sha256": "aa0eee612a5aa93d1f16d23eb4d87f8477f8b3dc5b556e9665aac5b1bfcb60b7",
+      "sources": [
+        "target/experiments/p15-a1-hadoop-10k-r5/raw-run-01",
+        "target/experiments/p15-a2-er-10k-r5/raw-run-01",
+        "target/experiments/p15-a3-spark-10k-r5/raw-run-01",
+        "target/experiments/p15-a4-loader-10k-r5-r2/raw-run-01"
+      ]
+    },
+    {
+      "bytes": 34060,
+      "path": "combined/combined-b/experiment-summary.json",
+      "runStatus": {
+        "target/experiments/p15-b1-hadoop-50k/raw-run-04": "SUCCEEDED",
+        "target/experiments/p15-b2-er-50k/raw-run-02": "SUCCEEDED",
+        "target/experiments/p15-b3-spark-50k/raw-run-01": "SUCCEEDED",
+        "target/experiments/p15-b4-loader-50k-r3/raw-run-01": "FAILED"
+      },
+      "sha256": "b3c68cbb2321291c2c3d24953c67aee6c950b41cf429b00270ff60698b2b40d0",
+      "sources": [
+        "target/experiments/p15-b1-hadoop-50k/raw-run-04",
+        "target/experiments/p15-b2-er-50k/raw-run-02",
+        "target/experiments/p15-b3-spark-50k/raw-run-01",
+        "target/experiments/p15-b4-loader-50k-r3/raw-run-01"
+      ]
+    },
+    {
+      "bytes": 834,
+      "path": "runs/p15-a1-hadoop-10k-r5_raw-run-01/capacity.csv",
+      "runStatus": "SUCCEEDED",
+      "sha256": "1ca71a7fcb3a392281e7d43a3f68548dd4f61e4574cf240abf35c530f80b2c2b",
+      "sources": [
+        "target/experiments/p15-a1-hadoop-10k-r5/raw-run-01"
+      ]
+    },
+    {
+      "bytes": 2611,
+      "path": "runs/p15-a1-hadoop-10k-r5_raw-run-01/capacity.svg",
+      "runStatus": "SUCCEEDED",
+      "sha256": "d45b36d9ddbc9fb69588d05564a3a78de5af209119182c16835ff9253b5e4196",
+      "sources": [
+        "target/experiments/p15-a1-hadoop-10k-r5/raw-run-01"
+      ]
+    },
+    {
+      "bytes": 932,
+      "path": "runs/p15-a1-hadoop-10k-r5_raw-run-01/provenance.json",
+      "runStatus": "SUCCEEDED",
+      "sha256": "3b05ac57407324136c6024648f77266104a021c10f41bff095463ec06e71f03e",
+      "sources": [
+        "target/experiments/p15-a1-hadoop-10k-r5/raw-run-01"
+      ]
+    },
+    {
+      "bytes": 831,
+      "path": "runs/p15-a3-spark-10k-r5_raw-run-01/capacity.csv",
+      "runStatus": "SUCCEEDED",
+      "sha256": "e37198a37a3ba016d11c89e545463980ec0561bb76e32a30624df03490fafefa",
+      "sources": [
+        "target/experiments/p15-a3-spark-10k-r5/raw-run-01"
+      ]
+    },
+    {
+      "bytes": 2736,
+      "path": "runs/p15-a3-spark-10k-r5_raw-run-01/capacity.svg",
+      "runStatus": "SUCCEEDED",
+      "sha256": "b0e36c41d7646128d034a3e72c41d67b2c6ee99f48a4c3aa9f2844cc4a8b7fa8",
+      "sources": [
+        "target/experiments/p15-a3-spark-10k-r5/raw-run-01"
+      ]
+    },
+    {
+      "bytes": 930,
+      "path": "runs/p15-a3-spark-10k-r5_raw-run-01/provenance.json",
+      "runStatus": "SUCCEEDED",
+      "sha256": "5cba2c8e6896440d9975c097c8d3851cc3be37cde56d4033d0b6a5a0f3a399b3",
+      "sources": [
+        "target/experiments/p15-a3-spark-10k-r5/raw-run-01"
+      ]
+    },
+    {
+      "bytes": 1210,
+      "path": "runs/p15-b1-hadoop-50k_raw-run-03/capacity.csv",
+      "runStatus": "SUCCEEDED",
+      "sha256": "d8b8c525a868f03edf3973e42b9bde1bf3f6b675d9bacb28c2fb2028c926bfde",
+      "sources": [
+        "target/experiments/p15-b1-hadoop-50k/raw-run-03"
+      ]
+    },
+    {
+      "bytes": 2836,
+      "path": "runs/p15-b1-hadoop-50k_raw-run-03/capacity.svg",
+      "runStatus": "SUCCEEDED",
+      "sha256": "031cfb83c7d74a58dba96dc8fc6b0a548b2158c58dfdaf45b27caf083e699ccd",
+      "sources": [
+        "target/experiments/p15-b1-hadoop-50k/raw-run-03"
+      ]
+    },
+    {
+      "bytes": 926,
+      "path": "runs/p15-b1-hadoop-50k_raw-run-03/provenance.json",
+      "runStatus": "SUCCEEDED",
+      "sha256": "974b4da1738610e552ac9eb1d1f79d97995ce3b48e73ffcc938640d4b475126e",
+      "sources": [
+        "target/experiments/p15-b1-hadoop-50k/raw-run-03"
+      ]
+    },
+    {
+      "bytes": 1213,
+      "path": "runs/p15-b1-hadoop-50k_raw-run-04/capacity.csv",
+      "runStatus": "SUCCEEDED",
+      "sha256": "63c00045d87f88f11b34d7909ebbfb78ac5644b3b3c70f675b670e482f3eff31",
+      "sources": [
+        "target/experiments/p15-b1-hadoop-50k/raw-run-04"
+      ]
+    },
+    {
+      "bytes": 2836,
+      "path": "runs/p15-b1-hadoop-50k_raw-run-04/capacity.svg",
+      "runStatus": "SUCCEEDED",
+      "sha256": "c3b8ae406a12a1379a729f00516d5a05de9bd3d166872ae5911d0ce1e1bbfd47",
+      "sources": [
+        "target/experiments/p15-b1-hadoop-50k/raw-run-04"
+      ]
+    },
+    {
+      "bytes": 926,
+      "path": "runs/p15-b1-hadoop-50k_raw-run-04/provenance.json",
+      "runStatus": "SUCCEEDED",
+      "sha256": "73e6580caf04d84a113748cb3b84457b786017133d75d4ab61a5eff38e345623",
+      "sources": [
+        "target/experiments/p15-b1-hadoop-50k/raw-run-04"
+      ]
+    },
+    {
+      "bytes": 1198,
+      "path": "runs/p15-b3-spark-50k_raw-run-01/capacity.csv",
+      "runStatus": "SUCCEEDED",
+      "sha256": "3114666af633c90a8e4705770998b7c421989622fc190f532a13009447c89ffd",
+      "sources": [
+        "target/experiments/p15-b3-spark-50k/raw-run-01"
+      ]
+    },
+    {
+      "bytes": 2711,
+      "path": "runs/p15-b3-spark-50k_raw-run-01/capacity.svg",
+      "runStatus": "SUCCEEDED",
+      "sha256": "d3d839b5de699fc111cad2f88969baf23308791d9fb474ab7b6652c158859dbb",
+      "sources": [
+        "target/experiments/p15-b3-spark-50k/raw-run-01"
+      ]
+    },
+    {
+      "bytes": 924,
+      "path": "runs/p15-b3-spark-50k_raw-run-01/provenance.json",
+      "runStatus": "SUCCEEDED",
+      "sha256": "9468e4d46614bf28dd7de27397fdf5b94a76254c6470b1d98bbe477afd9a74a1",
+      "sources": [
+        "target/experiments/p15-b3-spark-50k/raw-run-01"
+      ]
+    },
+    {
+      "bytes": 1020,
+      "path": "runs/p15-c-embedding-backlog-r2_raw-run-01/provenance.json",
+      "runStatus": "FAILED",
+      "sha256": "a3e514baa21c35df8612bea56a70e311ea7394cf964daed7da842641053cbebe",
+      "sources": [
+        "target/experiments/p15-c-embedding-backlog-r2/raw-run-01"
+      ]
+    },
+    {
+      "bytes": 997,
+      "path": "runs/p15-c-embedding-backlog-r2_raw-run-01/timeline.csv",
+      "runStatus": "FAILED",
+      "sha256": "7c8fe96ed785476b83746c589c52056ff09e9b7b79364993f90d09399d30b31c",
+      "sources": [
+        "target/experiments/p15-c-embedding-backlog-r2/raw-run-01"
+      ]
+    },
+    {
+      "bytes": 7702,
+      "path": "runs/p15-c-embedding-backlog-r2_raw-run-01/timeline.svg",
+      "runStatus": "FAILED",
+      "sha256": "40e0019af54c7d4b3809975892aae97ff80ff0c9f75a10992fd13d0187956fb2",
+      "sources": [
+        "target/experiments/p15-c-embedding-backlog-r2/raw-run-01"
+      ]
+    },
+    {
+      "bytes": 1020,
+      "path": "runs/p15-c-embedding-backlog-r3_raw-run-01/provenance.json",
+      "runStatus": "FAILED",
+      "sha256": "f86e5629455b88168ccfa6dc612ad32137e87178dd43af14fd063e1319d31823",
+      "sources": [
+        "target/experiments/p15-c-embedding-backlog-r3/raw-run-01"
+      ]
+    },
+    {
+      "bytes": 846,
+      "path": "runs/p15-c-embedding-backlog-r3_raw-run-01/timeline.csv",
+      "runStatus": "FAILED",
+      "sha256": "3dec9efeec5733598f0f475256804d6707aae6d1dfc246d88bd7afb7c8df0ce7",
+      "sources": [
+        "target/experiments/p15-c-embedding-backlog-r3/raw-run-01"
+      ]
+    },
+    {
+      "bytes": 7128,
+      "path": "runs/p15-c-embedding-backlog-r3_raw-run-01/timeline.svg",
+      "runStatus": "FAILED",
+      "sha256": "b8e5cc0ad88248461f06b3e6dd03c62cc2ece26d2dcede02802873f908f0aa41",
+      "sources": [
+        "target/experiments/p15-c-embedding-backlog-r3/raw-run-01"
+      ]
+    },
+    {
+      "bytes": 3144,
+      "path": "runs/p15-d-query-load-r1_raw-run-01/levels-latency.svg",
+      "runStatus": "SUCCEEDED",
+      "sha256": "6261a23c5e73185df6f2fed3fc839f8cea50a3b99555898b536dccaa1260ad6a",
+      "sources": [
+        "target/experiments/p15-d-query-load-r1/raw-run-01"
+      ]
+    },
+    {
+      "bytes": 2249,
+      "path": "runs/p15-d-query-load-r1_raw-run-01/levels-throughput.svg",
+      "runStatus": "SUCCEEDED",
+      "sha256": "3dcf680b3c56f278ff0b1966e6a45c93a60723282b91691569b735ce1d4fcb50",
+      "sources": [
+        "target/experiments/p15-d-query-load-r1/raw-run-01"
+      ]
+    },
+    {
+      "bytes": 356,
+      "path": "runs/p15-d-query-load-r1_raw-run-01/levels.csv",
+      "runStatus": "SUCCEEDED",
+      "sha256": "8bbe36691f2883b0a48ffd3a27951eb97985babb044dd3b756016e12987dccc0",
+      "sources": [
+        "target/experiments/p15-d-query-load-r1/raw-run-01"
+      ]
+    },
+    {
+      "bytes": 964,
+      "path": "runs/p15-d-query-load-r1_raw-run-01/provenance.json",
+      "runStatus": "SUCCEEDED",
+      "sha256": "0375ab7a235e20250dac2559f4d86c7a98c2a4566a6819a4c2a3ef8abf2866fe",
+      "sources": [
+        "target/experiments/p15-d-query-load-r1/raw-run-01"
+      ]
+    },
+    {
+      "bytes": 359,
+      "path": "runs/p15-e-retrieval-modes-r2_raw-run-01/answers.csv",
+      "runStatus": "SUCCEEDED",
+      "sha256": "56bc84f819aee7bfd49da949bb4a4338ca1dc6ada5aa9c48a97d85b9df4f835d",
+      "sources": [
+        "target/experiments/p15-e-retrieval-modes-r2/raw-run-01"
+      ]
+    },
+    {
+      "bytes": 3491,
+      "path": "runs/p15-e-retrieval-modes-r2_raw-run-01/modes.csv",
+      "runStatus": "SUCCEEDED",
+      "sha256": "ef2c07fd6165906369264c1fb4dd2ae7afad835c78e949ed0985ed024bce12fe",
+      "sources": [
+        "target/experiments/p15-e-retrieval-modes-r2/raw-run-01"
+      ]
+    },
+    {
+      "bytes": 9279,
+      "path": "runs/p15-e-retrieval-modes-r2_raw-run-01/modes.svg",
+      "runStatus": "SUCCEEDED",
+      "sha256": "e025380ba67cccb7a50e374bc71d0a617e38b4368d452864a481fc9e22746a8e",
+      "sources": [
+        "target/experiments/p15-e-retrieval-modes-r2/raw-run-01"
+      ]
+    },
+    {
+      "bytes": 934,
+      "path": "runs/p15-e-retrieval-modes-r2_raw-run-01/provenance.json",
+      "runStatus": "SUCCEEDED",
+      "sha256": "e1f953f6cc99240291c40a49597d36ccf100f95b755259bae94e8e6886e2c35c",
+      "sources": [
+        "target/experiments/p15-e-retrieval-modes-r2/raw-run-01"
+      ]
+    },
+    {
+      "bytes": 1015,
+      "path": "runs/p15-f-failure-recovery_raw-run-01/provenance.json",
+      "runStatus": "SUCCEEDED",
+      "sha256": "72360e835e69615edaa5d5bf3b28da9b821b72caf19359b09d16fff13eeb43d1",
+      "sources": [
+        "target/experiments/p15-f-failure-recovery/raw-run-01"
+      ]
+    },
+    {
+      "bytes": 2238,
+      "path": "runs/p15-f-failure-recovery_raw-run-01/timeline.csv",
+      "runStatus": "SUCCEEDED",
+      "sha256": "10611dbc57f4ceefe05a7ef2f5820858910105cfd99fde3a5d6be45d550709ea",
+      "sources": [
+        "target/experiments/p15-f-failure-recovery/raw-run-01"
+      ]
+    },
+    {
+      "bytes": 12562,
+      "path": "runs/p15-f-failure-recovery_raw-run-01/timeline.svg",
+      "runStatus": "SUCCEEDED",
+      "sha256": "2fbee601c0ee9bfdd5b32f3180b1be765ecf211d297d811c651bd5471c4c8540",
+      "sources": [
+        "target/experiments/p15-f-failure-recovery/raw-run-01"
+      ]
+    }
+  ],
+  "list": {
+    "path": "experiments/derive/final-runs.json",
+    "sha256": "010c16972e01070b89194b4b68d0f8b966b335219fffe4118ff348730dbb9eb3"
+  },
+  "regenerate": "python3 -I experiments/derive/derive_all.py --list experiments/derive/final-runs.json --out <new directory>",
+  "rule": "experiment-derive-all/1",
+  "rules": {
+    "combine": "experiment-combine/2",
+    "derive": "experiment-derive/2",
+    "derivedOutput": "experiment-derived-output/1"
+  },
+  "runSelection": {
+    "notInDerivedSet": [
+      {
+        "attempt": "C attempt 1 (p15-c-embedding-backlog)",
+        "label": "FAILED: the runner was cut off, so there is no run-record.json and no SHA256SUMS; 0 of 300 messages accepted",
+        "raw": "target/experiments/p15-c-embedding-backlog/raw-run-01",
+        "recordedIn": [
+          "docs/agent-runs/phase-15/run-status.md",
+          "docs/agent-runs/phase-15/verification/experiments/p15-c-embedding-backlog/raw-run-01/ (redacted copy made with redact_raw.py --no-raw-sums, P15-WO-55; written by the orchestrator)"
+        ]
+      },
+      {
+        "attempt": "A3-r3 and A3-r4 (p15-a3-spark-10k-r3, -r4)",
+        "label": "FAILED: the Spark stage ended with exit 1",
+        "raw": "target/experiments/p15-a3-spark-10k-r3/raw-run-01, target/experiments/p15-a3-spark-10k-r4/raw-run-01",
+        "recordedIn": [
+          "docs/agent-runs/phase-15/run-status.md",
+          "docs/agent-runs/phase-15/verification/experiments/p15-a3-spark-10k-r3/raw-run-01/",
+          "docs/agent-runs/phase-15/verification/experiments/p15-a3-spark-10k-r4/raw-run-01/"
+        ]
+      },
+      {
+        "attempt": "earlier A attempts: A1, A1-r2 to A1-r4, A2, A2-r2 to A2-r4, A3-r2, A4-r5, A4-r5-r1",
+        "label": "superseded by the r5 chain (A4-r5-r2 is the final loader pass); each keeps its own run-record status",
+        "raw": "target/experiments/<id>/raw-run-01",
+        "recordedIn": [
+          "docs/agent-runs/phase-15/run-status.md",
+          "docs/agent-runs/phase-15/verification/experiments/<id>/"
+        ]
+      },
+      {
+        "attempt": "B1 attempt 1 (p15-b1-hadoop-50k raw-run-01)",
+        "label": "FAILED before any AWS write (the attempt-keyed output root was already used by A)",
+        "raw": "target/experiments/p15-b1-hadoop-50k/raw-run-01",
+        "recordedIn": [
+          "docs/agent-runs/phase-15/run-status.md",
+          "docs/agent-runs/phase-15/verification/experiments/p15-b1-hadoop-50k/raw-run-01/"
+        ]
+      },
+      {
+        "attempt": "B1 attempt 6 (p15-b1-hadoop-50k raw-run-02)",
+        "label": "FAILED at the EMR CreateClusterManaged state; no cluster",
+        "raw": "target/experiments/p15-b1-hadoop-50k/raw-run-02",
+        "recordedIn": [
+          "docs/agent-runs/phase-15/run-status.md",
+          "docs/agent-runs/phase-15/verification/experiments/p15-b1-hadoop-50k/raw-run-02/"
+        ]
+      },
+      {
+        "attempt": "B2 attempt 7 (p15-b2-er-50k raw-run-01)",
+        "label": "FAILED: the ER task refused the run (exit 6, NegativeArraySizeException)",
+        "raw": "target/experiments/p15-b2-er-50k/raw-run-01",
+        "recordedIn": [
+          "docs/agent-runs/phase-15/run-status.md",
+          "experiments/README.md (the P15-WO-44 paragraph); no redacted copy under verification/experiments/"
+        ]
+      },
+      {
+        "attempt": "B4, B4-r1 and B4-r2 (p15-b4-loader-50k, -r1, -r2)",
+        "label": "FAILED, exit 3 (B4 and B4-r2: loader pass PARTIAL; B4-r1: nothing ran); B4-r3 is the stage in combined-b",
+        "raw": "target/experiments/p15-b4-loader-50k/raw-run-01, target/experiments/p15-b4-loader-50k-r1/raw-run-01, target/experiments/p15-b4-loader-50k-r2/raw-run-01",
+        "recordedIn": [
+          "docs/agent-runs/phase-15/run-status.md",
+          "docs/agent-runs/phase-15/verification/experiments/p15-b4-loader-50k/raw-run-01/",
+          "docs/agent-runs/phase-15/verification/experiments/p15-b4-loader-50k-r1/raw-run-01/",
+          "docs/agent-runs/phase-15/verification/experiments/p15-b4-loader-50k-r2/raw-run-01/"
+        ]
+      },
+      {
+        "attempt": "B4 diagnostic pass and B4 rerun passes 1 and 2",
+        "label": "diagnostic pass and rerun pass 1: exit 5 (INCOMPLETE, as expected for a pass that resubmits); rerun pass 2 SUCCEEDED (exit 0)",
+        "raw": "none: direct batch tasks (run-batch-task.sh), not run-experiment.sh runs, so there is no raw-run directory",
+        "recordedIn": [
+          "docs/agent-runs/phase-15/run-status.md",
+          "docs/agent-runs/phase-15/verification/b4-diagnose/",
+          "docs/agent-runs/phase-15/verification/b4-rerun/"
+        ]
+      },
+      {
+        "attempt": "p15-d-query-load, p15-e-retrieval-modes and p15-e-retrieval-modes-r1",
+        "label": "not run (D-r1 and E-r2 replace them)",
+        "raw": "none: never run",
+        "recordedIn": [
+          "experiments/README.md (layout table)"
+        ]
+      }
+    ],
+    "rule": "The derived set holds the final A chain (r5), the B attempt-8 chain, B1 attempt 7 (raw-run-03, whose chain was refused at B2), C-r2, C-r3, F, D-r1 and E-r2. Every other attempt is listed here with its label and where it is recorded; none is deleted, and each raw directory is kept under target/."
+  },
+  "schema": "experiment-derived-set-index-v1",
+  "steps": [
+    {
+      "argsSources": [
+        {
+          "args": [
+            "--emr-node-usd-per-hour",
+            "0.193"
+          ],
+          "field": "stageCostBoundScope",
+          "line": 33,
+          "manifest": "experiments/p15-a1-hadoop-10k-r5/manifest.json",
+          "quote": "one EMR execution (<= 2 nodes x 60 min x 0.193 USD)"
+        },
+        {
+          "args": [
+            "--er-task-usd-per-hour",
+            "0.06586"
+          ],
+          "field": "stageCostBoundScope",
+          "line": 33,
+          "manifest": "experiments/p15-a2-er-10k-r5/manifest.json",
+          "quote": "the ER task (<= 30 min x 0.06586 USD/h)"
+        }
+      ],
+      "command": [
+        "python3",
+        "-I",
+        "experiments/pipeline/combine_stages.py",
+        "--stage-dir",
+        "target/experiments/p15-a1-hadoop-10k-r5/raw-run-01",
+        "--stage-dir",
+        "target/experiments/p15-a2-er-10k-r5/raw-run-01",
+        "--stage-dir",
+        "target/experiments/p15-a3-spark-10k-r5/raw-run-01",
+        "--stage-dir",
+        "target/experiments/p15-a4-loader-10k-r5-r2/raw-run-01",
+        "--out",
+        "<out>/combined/combined-a",
+        "--emr-node-usd-per-hour",
+        "0.193",
+        "--er-task-usd-per-hour",
+        "0.06586"
+      ],
+      "defaultsUsed": "--loader-task-usd-per-hour: combine_stages.py default 0.0283; the A4 manifest (experiments/p15-a4-loader-10k-r5-r2/manifest.json:33) states no loader price",
+      "exitCode": 0,
+      "experiment": "A (10k): A1-r5, A2-r5, A3-r5, A4-r5-r2",
+      "kind": "combine",
+      "name": "combined-a",
+      "sources": [
+        {
+          "dir": "target/experiments/p15-a1-hadoop-10k-r5/raw-run-01",
+          "rawSha256SumsSha256": "5020c0d9d8b4b8c2d9b78cc304375fa9bef418967d1e2a61fc8a62edec49c467",
+          "runRecord": {
+            "exitCode": 0,
+            "from": "target/experiments/p15-a1-hadoop-10k-r5/20261121T224450Z/run-record.json",
+            "runRecordSha256": "1e888dfaa4939d2c50b5eb28646862b1bec79e72ca27320f9a77056b19bf7986",
+            "status": "SUCCEEDED"
+          }
+        },
+        {
+          "dir": "target/experiments/p15-a2-er-10k-r5/raw-run-01",
+          "rawSha256SumsSha256": "c1f490221ec67c211d15de73c856b6c2ea82eb152da1d71c877a494bb2a2c68e",
+          "runRecord": {
+            "exitCode": 0,
+            "from": "target/experiments/p15-a2-er-10k-r5/20261121T230134Z/run-record.json",
+            "runRecordSha256": "2ca906a70bc5d8c78868cf7a6b4fd6fc8d23279f0d111c62ed59232d250b5948",
+            "status": "SUCCEEDED"
+          }
+        },
+        {
+          "dir": "target/experiments/p15-a3-spark-10k-r5/raw-run-01",
+          "rawSha256SumsSha256": "8e3600def567a62eda6b9dbfc6bc678ad76959c4c85f788797ffca64021ebf07",
+          "runRecord": {
+            "exitCode": 0,
+            "from": "target/experiments/p15-a3-spark-10k-r5/20261121T231055Z/run-record.json",
+            "runRecordSha256": "ec5e0e40da7a1dc5887e1178c14e027bee6a50148feb6bf7ac1724c9463eb04f",
+            "status": "SUCCEEDED"
+          }
+        },
+        {
+          "dir": "target/experiments/p15-a4-loader-10k-r5-r2/raw-run-01",
+          "rawSha256SumsSha256": "91f48fa861277098a0b4d858bba71c0014e633869ec4343be35cafb5b78356f5",
+          "runRecord": {
+            "exitCode": 0,
+            "from": "target/experiments/p15-a4-loader-10k-r5-r2/20261122T000309Z/run-record.json",
+            "runRecordSha256": "7c03494e02d9b110e2bfccba31bdf4f64422c8b80006df01129c503306016661",
+            "status": "SUCCEEDED"
+          }
+        }
+      ],
+      "stdout": [
+        "chain problems: 0; stages {'hadoop': 'SUCCEEDED', 'er': 'SUCCEEDED', 'spark': 'SUCCEEDED', 'loader': 'SUCCEEDED'}; cost estimate 0.1695 USD"
+      ]
+    },
+    {
+      "argsSources": [
+        {
+          "args": [
+            "--er-task-usd-per-hour",
+            "0.24132"
+          ],
+          "field": "erTaskSize",
+          "line": 52,
+          "manifest": "experiments/p15-b2-er-50k/manifest.json",
+          "quote": "combine_stages.py for B runs with --er-task-usd-per-hour 0.24132"
+        },
+        {
+          "args": [
+            "--loader-task-usd-per-hour",
+            "0.12672"
+          ],
+          "field": "stageCostBoundScope",
+          "line": 33,
+          "manifest": "experiments/p15-b4-loader-50k-r3/manifest.json",
+          "quote": "the loader task <= 45 min x 0.12672 USD/h (2 vCPU / 16 GB ARM, P15-WO-39a: 2 x 0.03238 + 16 x 0.00356 + 0.005 public IPv4)"
+        }
+      ],
+      "command": [
+        "python3",
+        "-I",
+        "experiments/pipeline/combine_stages.py",
+        "--stage-dir",
+        "target/experiments/p15-b1-hadoop-50k/raw-run-04",
+        "--stage-dir",
+        "target/experiments/p15-b2-er-50k/raw-run-02",
+        "--stage-dir",
+        "target/experiments/p15-b3-spark-50k/raw-run-01",
+        "--stage-dir",
+        "target/experiments/p15-b4-loader-50k-r3/raw-run-01",
+        "--out",
+        "<out>/combined/combined-b",
+        "--er-task-usd-per-hour",
+        "0.24132",
+        "--loader-task-usd-per-hour",
+        "0.12672"
+      ],
+      "defaultsUsed": "--emr-node-usd-per-hour: combine_stages.py default 0.193, equal to the B manifests' per-node price (experiments/p15-b1-hadoop-50k/manifest.json:33: m6g.xlarge on demand, EC2 0.154 + EMR 0.039 each)",
+      "exitCode": 0,
+      "experiment": "B (50k) attempt 8: B1 raw-run-04, B2 raw-run-02, B3 raw-run-01, B4-r3 raw-run-01",
+      "kind": "combine",
+      "name": "combined-b",
+      "sources": [
+        {
+          "dir": "target/experiments/p15-b1-hadoop-50k/raw-run-04",
+          "rawSha256SumsSha256": "595b594a83095a2267b0701dfa496831ab62c71448794209fe1209503fad8f58",
+          "runRecord": {
+            "exitCode": 0,
+            "from": "target/experiments/p15-b1-hadoop-50k/20261122T084139Z/run-record.json",
+            "runRecordSha256": "f37b65a9200f6cadb177834d56415f31b70142674b96914165863a48a65132a5",
+            "status": "SUCCEEDED"
+          }
+        },
+        {
+          "dir": "target/experiments/p15-b2-er-50k/raw-run-02",
+          "rawSha256SumsSha256": "cdb260053cd6811a3e649a8f3e49799fa1b4abefacccf64a0bed9603d34f8569",
+          "runRecord": {
+            "exitCode": 0,
+            "from": "target/experiments/p15-b2-er-50k/20261122T125750Z/run-record.json",
+            "runRecordSha256": "b941c8039fdf4c6680278282f4e2827351996ee550abe56818c87cd3b4a3157e",
+            "status": "SUCCEEDED"
+          }
+        },
+        {
+          "dir": "target/experiments/p15-b3-spark-50k/raw-run-01",
+          "rawSha256SumsSha256": "26c03db23e07f3d711462effdbcaa6203180282b3fb06dafdd23f0bd4a7aca49",
+          "runRecord": {
+            "exitCode": 0,
+            "from": "target/experiments/p15-b3-spark-50k/20261122T144340Z/run-record.json",
+            "runRecordSha256": "56127aadc31a3035eccb56384e732f349ac384438afb80ad706e0e528c4f6956",
+            "status": "SUCCEEDED"
+          }
+        },
+        {
+          "dir": "target/experiments/p15-b4-loader-50k-r3/raw-run-01",
+          "rawSha256SumsSha256": "126dc6b93f9f4ca0e09aa49628dd89afce3506259d8fce565340d3f9d23fa187",
+          "runRecord": {
+            "exitCode": 3,
+            "from": "target/experiments/p15-b4-loader-50k-r3/20261122T200651Z/run-record.json",
+            "runRecordSha256": "ce8386a818f044987ebe6b83c2a31b5af4c9611f1147b7e60557ee0a559960c3",
+            "status": "FAILED"
+          }
+        }
+      ],
+      "stdout": [
+        "chain problems: 0; stages {'hadoop': 'SUCCEEDED', 'er': 'SUCCEEDED', 'spark': 'SUCCEEDED', 'loader': 'FAILED'}; cost estimate 0.4083 USD"
+      ]
+    },
+    {
+      "command": [
+        "python3",
+        "-I",
+        "experiments/derive/derive_tables.py",
+        "--raw",
+        "target/experiments/p15-a1-hadoop-10k-r5/raw-run-01",
+        "--out",
+        "<out>/runs/p15-a1-hadoop-10k-r5_raw-run-01",
+        "--run-record",
+        "target/experiments/p15-a1-hadoop-10k-r5/20261121T224450Z/run-record.json"
+      ],
+      "exitCode": 0,
+      "kind": "derive",
+      "name": "p15-a1-hadoop-10k-r5_raw-run-01",
+      "runRecord": {
+        "exitCode": 0,
+        "from": "target/experiments/p15-a1-hadoop-10k-r5/20261121T224450Z/run-record.json",
+        "runRecordSha256": "1e888dfaa4939d2c50b5eb28646862b1bec79e72ca27320f9a77056b19bf7986",
+        "status": "SUCCEEDED"
+      },
+      "sources": [
+        {
+          "dir": "target/experiments/p15-a1-hadoop-10k-r5/raw-run-01",
+          "rawSha256SumsSha256": "5020c0d9d8b4b8c2d9b78cc304375fa9bef418967d1e2a61fc8a62edec49c467"
+        }
+      ],
+      "stdout": [
+        "capacity.csv",
+        "capacity.svg",
+        "provenance.json"
+      ]
+    },
+    {
+      "command": [
+        "python3",
+        "-I",
+        "experiments/derive/derive_tables.py",
+        "--raw",
+        "target/experiments/p15-a3-spark-10k-r5/raw-run-01",
+        "--out",
+        "<out>/runs/p15-a3-spark-10k-r5_raw-run-01",
+        "--run-record",
+        "target/experiments/p15-a3-spark-10k-r5/20261121T231055Z/run-record.json"
+      ],
+      "exitCode": 0,
+      "kind": "derive",
+      "name": "p15-a3-spark-10k-r5_raw-run-01",
+      "runRecord": {
+        "exitCode": 0,
+        "from": "target/experiments/p15-a3-spark-10k-r5/20261121T231055Z/run-record.json",
+        "runRecordSha256": "ec5e0e40da7a1dc5887e1178c14e027bee6a50148feb6bf7ac1724c9463eb04f",
+        "status": "SUCCEEDED"
+      },
+      "sources": [
+        {
+          "dir": "target/experiments/p15-a3-spark-10k-r5/raw-run-01",
+          "rawSha256SumsSha256": "8e3600def567a62eda6b9dbfc6bc678ad76959c4c85f788797ffca64021ebf07"
+        }
+      ],
+      "stdout": [
+        "capacity.csv",
+        "capacity.svg",
+        "provenance.json"
+      ]
+    },
+    {
+      "command": [
+        "python3",
+        "-I",
+        "experiments/derive/derive_tables.py",
+        "--raw",
+        "target/experiments/p15-b1-hadoop-50k/raw-run-03",
+        "--out",
+        "<out>/runs/p15-b1-hadoop-50k_raw-run-03",
+        "--run-record",
+        "target/experiments/p15-b1-hadoop-50k/20261122T063838Z/run-record.json"
+      ],
+      "exitCode": 0,
+      "kind": "derive",
+      "name": "p15-b1-hadoop-50k_raw-run-03",
+      "runRecord": {
+        "exitCode": 0,
+        "from": "target/experiments/p15-b1-hadoop-50k/20261122T063838Z/run-record.json",
+        "runRecordSha256": "a3204650ebbb69c56d1948c8f129101edac21cf4b81c0f519e06c59e6e40a4a4",
+        "status": "SUCCEEDED"
+      },
+      "sources": [
+        {
+          "dir": "target/experiments/p15-b1-hadoop-50k/raw-run-03",
+          "rawSha256SumsSha256": "5d1ed9d77948952b72ccd3347614257242b8267ea88e0680f7b61c98b1affac5"
+        }
+      ],
+      "stdout": [
+        "capacity.csv",
+        "capacity.svg",
+        "provenance.json"
+      ]
+    },
+    {
+      "command": [
+        "python3",
+        "-I",
+        "experiments/derive/derive_tables.py",
+        "--raw",
+        "target/experiments/p15-b1-hadoop-50k/raw-run-04",
+        "--out",
+        "<out>/runs/p15-b1-hadoop-50k_raw-run-04",
+        "--run-record",
+        "target/experiments/p15-b1-hadoop-50k/20261122T084139Z/run-record.json"
+      ],
+      "exitCode": 0,
+      "kind": "derive",
+      "name": "p15-b1-hadoop-50k_raw-run-04",
+      "runRecord": {
+        "exitCode": 0,
+        "from": "target/experiments/p15-b1-hadoop-50k/20261122T084139Z/run-record.json",
+        "runRecordSha256": "f37b65a9200f6cadb177834d56415f31b70142674b96914165863a48a65132a5",
+        "status": "SUCCEEDED"
+      },
+      "sources": [
+        {
+          "dir": "target/experiments/p15-b1-hadoop-50k/raw-run-04",
+          "rawSha256SumsSha256": "595b594a83095a2267b0701dfa496831ab62c71448794209fe1209503fad8f58"
+        }
+      ],
+      "stdout": [
+        "capacity.csv",
+        "capacity.svg",
+        "provenance.json"
+      ]
+    },
+    {
+      "command": [
+        "python3",
+        "-I",
+        "experiments/derive/derive_tables.py",
+        "--raw",
+        "target/experiments/p15-b3-spark-50k/raw-run-01",
+        "--out",
+        "<out>/runs/p15-b3-spark-50k_raw-run-01",
+        "--run-record",
+        "target/experiments/p15-b3-spark-50k/20261122T144340Z/run-record.json"
+      ],
+      "exitCode": 0,
+      "kind": "derive",
+      "name": "p15-b3-spark-50k_raw-run-01",
+      "runRecord": {
+        "exitCode": 0,
+        "from": "target/experiments/p15-b3-spark-50k/20261122T144340Z/run-record.json",
+        "runRecordSha256": "56127aadc31a3035eccb56384e732f349ac384438afb80ad706e0e528c4f6956",
+        "status": "SUCCEEDED"
+      },
+      "sources": [
+        {
+          "dir": "target/experiments/p15-b3-spark-50k/raw-run-01",
+          "rawSha256SumsSha256": "26c03db23e07f3d711462effdbcaa6203180282b3fb06dafdd23f0bd4a7aca49"
+        }
+      ],
+      "stdout": [
+        "capacity.csv",
+        "capacity.svg",
+        "provenance.json"
+      ]
+    },
+    {
+      "command": [
+        "python3",
+        "-I",
+        "experiments/derive/derive_tables.py",
+        "--raw",
+        "target/experiments/p15-c-embedding-backlog-r3/raw-run-01",
+        "--out",
+        "<out>/runs/p15-c-embedding-backlog-r3_raw-run-01",
+        "--run-record",
+        "target/experiments/p15-c-embedding-backlog-r3/20261121T230948Z/run-record.json"
+      ],
+      "exitCode": 0,
+      "kind": "derive",
+      "name": "p15-c-embedding-backlog-r3_raw-run-01",
+      "runRecord": {
+        "exitCode": 3,
+        "from": "target/experiments/p15-c-embedding-backlog-r3/20261121T230948Z/run-record.json",
+        "runRecordSha256": "b5f29958f8f1ec4d9933950d8517a93972ad37a9d5e939c4f7bc1bec6a87399b",
+        "status": "FAILED"
+      },
+      "sources": [
+        {
+          "dir": "target/experiments/p15-c-embedding-backlog-r3/raw-run-01",
+          "rawSha256SumsSha256": "d9cf24507b77ec43b72c9ab721bfd4f64321bbc50c808f2ce6565d7d1442c551"
+        }
+      ],
+      "stdout": [
+        "provenance.json",
+        "timeline.csv",
+        "timeline.svg"
+      ]
+    },
+    {
+      "command": [
+        "python3",
+        "-I",
+        "experiments/derive/derive_tables.py",
+        "--raw",
+        "target/experiments/p15-c-embedding-backlog-r2/raw-run-01",
+        "--out",
+        "<out>/runs/p15-c-embedding-backlog-r2_raw-run-01",
+        "--run-record",
+        "target/experiments/p15-c-embedding-backlog-r2/20261121T202509Z/run-record.json"
+      ],
+      "exitCode": 0,
+      "kind": "derive",
+      "name": "p15-c-embedding-backlog-r2_raw-run-01",
+      "runRecord": {
+        "exitCode": 3,
+        "from": "target/experiments/p15-c-embedding-backlog-r2/20261121T202509Z/run-record.json",
+        "runRecordSha256": "6b16785bc9db4425337bedc252b4bed449e1db0faee594471269fbd71b0958a8",
+        "status": "FAILED"
+      },
+      "sources": [
+        {
+          "dir": "target/experiments/p15-c-embedding-backlog-r2/raw-run-01",
+          "rawSha256SumsSha256": "5c964e11acd6624ce2888b0f26e1668ef4aa44e9e21a03b51a96eef121cfe70c"
+        }
+      ],
+      "stdout": [
+        "provenance.json",
+        "timeline.csv",
+        "timeline.svg"
+      ]
+    },
+    {
+      "command": [
+        "python3",
+        "-I",
+        "experiments/derive/derive_tables.py",
+        "--raw",
+        "target/experiments/p15-f-failure-recovery/raw-run-01",
+        "--out",
+        "<out>/runs/p15-f-failure-recovery_raw-run-01",
+        "--run-record",
+        "target/experiments/p15-f-failure-recovery/20261121T232616Z/run-record.json"
+      ],
+      "exitCode": 0,
+      "kind": "derive",
+      "name": "p15-f-failure-recovery_raw-run-01",
+      "runRecord": {
+        "exitCode": 0,
+        "from": "target/experiments/p15-f-failure-recovery/20261121T232616Z/run-record.json",
+        "runRecordSha256": "2dcd7939a91875a006fd9f6fce26451449267be99e95f4d3e73df43cd0d4a30d",
+        "status": "SUCCEEDED"
+      },
+      "sources": [
+        {
+          "dir": "target/experiments/p15-f-failure-recovery/raw-run-01",
+          "rawSha256SumsSha256": "02b420468e4635c9bd450927e61a42c8bf1002968fe619c99149c36135b21612"
+        }
+      ],
+      "stdout": [
+        "provenance.json",
+        "timeline.csv",
+        "timeline.svg"
+      ]
+    },
+    {
+      "command": [
+        "python3",
+        "-I",
+        "experiments/derive/derive_tables.py",
+        "--raw",
+        "target/experiments/p15-d-query-load-r1/raw-run-01",
+        "--out",
+        "<out>/runs/p15-d-query-load-r1_raw-run-01",
+        "--run-record",
+        "target/experiments/p15-d-query-load-r1/20261122T024445Z/run-record.json"
+      ],
+      "exitCode": 0,
+      "kind": "derive",
+      "name": "p15-d-query-load-r1_raw-run-01",
+      "runRecord": {
+        "exitCode": 0,
+        "from": "target/experiments/p15-d-query-load-r1/20261122T024445Z/run-record.json",
+        "runRecordSha256": "f7c1293bc16149081ad1b604a9c89152a5fa3b0a54719f362fd193e0fc85ae3b",
+        "status": "SUCCEEDED"
+      },
+      "sources": [
+        {
+          "dir": "target/experiments/p15-d-query-load-r1/raw-run-01",
+          "rawSha256SumsSha256": "effded16cc46e6329ed7565d2cf07132ae6c42d8dcf64dc66b7687ac2ad6bb18"
+        }
+      ],
+      "stdout": [
+        "levels-latency.svg",
+        "levels-throughput.svg",
+        "levels.csv",
+        "provenance.json"
+      ]
+    },
+    {
+      "command": [
+        "python3",
+        "-I",
+        "experiments/derive/derive_tables.py",
+        "--raw",
+        "target/experiments/p15-e-retrieval-modes-r2/raw-run-01",
+        "--out",
+        "<out>/runs/p15-e-retrieval-modes-r2_raw-run-01",
+        "--run-record",
+        "target/experiments/p15-e-retrieval-modes-r2/20261122T020504Z/run-record.json"
+      ],
+      "exitCode": 0,
+      "kind": "derive",
+      "name": "p15-e-retrieval-modes-r2_raw-run-01",
+      "runRecord": {
+        "exitCode": 0,
+        "from": "target/experiments/p15-e-retrieval-modes-r2/20261122T020504Z/run-record.json",
+        "runRecordSha256": "63c2f2667fe1778b40f84d6b785f37b5b4b453fbd40db7100fe827cb933cc295",
+        "status": "SUCCEEDED"
+      },
+      "sources": [
+        {
+          "dir": "target/experiments/p15-e-retrieval-modes-r2/raw-run-01",
+          "rawSha256SumsSha256": "dcb87c6711fe72aaa2b7a95372e184d71484e7e995e6d6c45d8dde41de9fff1b"
+        }
+      ],
+      "stdout": [
+        "answers.csv",
+        "modes.csv",
+        "modes.svg",
+        "provenance.json"
+      ]
+    }
+  ],
+  "timezone": "every timestamp in the derived files is UTC (...Z); capacity.csv atRaw holds the raw value",
+  "tools": {
+    "experiments/derive/derive_all.py": "4cd3c0ea0d04273867bd7e95be8b9212258169f224ec4c6d7282831665fa809b",
+    "experiments/derive/derive_tables.py": "7542580275ba3318be1387df093a1aa5cc6f95d356ed5cee8abb03a99c7e980a",
+    "experiments/derive/derived_output.py": "6b5ef260c57e7dd2d53f18d814abd03c4d09a14c86b47e4c99a34397eed6526b",
+    "experiments/derive/redact_raw.py": "2d523a15096fc56d190a1ed92a74071478aa008693da14fe5e1a1d83d0759279",
+    "experiments/pipeline/combine_stages.py": "6a646fd1fd448e75a8012d5e5e6de2e1f9a5c17ea69c97a9803e06e57d70ac81"
+  }
+}

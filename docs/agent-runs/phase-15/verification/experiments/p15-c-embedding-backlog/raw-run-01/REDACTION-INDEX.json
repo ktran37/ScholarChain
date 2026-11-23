@@ -1,0 +1,70 @@
+{
+  "files": {
+    "aws-calls.jsonl": {
+      "copied": true,
+      "rawSha256": "0b26b3960216003d73fb74177f38439a203cf2d91da4e23ee3aa31d210c95655",
+      "redactedSha256": "4ce29235c602168c0f2163fcd746990e07e5693935210ab9a217f968962390b8",
+      "replacements": {
+        "url-account": 112
+      },
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "run-context.json": {
+      "copied": true,
+      "rawSha256": "da7f9d4aa31990a34539ca18e05e359ec5bec46925e9475ab83acd5f9000c829",
+      "redactedSha256": "da7f9d4aa31990a34539ca18e05e359ec5bec46925e9475ab83acd5f9000c829",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "runner/command.log": {
+      "copied": true,
+      "rawSha256": "7e4762877fe5d54cd249f656e51038d4ea6a43b3995f078ed6a3e08e61da1a1e",
+      "redactedSha256": "7e4762877fe5d54cd249f656e51038d4ea6a43b3995f078ed6a3e08e61da1a1e",
+      "replacements": {},
+      "valueCheck": "text values equal",
+      "valueCheckPassed": true
+    },
+    "runner/manifest.json": {
+      "copied": true,
+      "rawSha256": "f6e7c70a3186be11bddd4604c37fecbe071e7756f2e1a18cdc40bd77df53895f",
+      "redactedSha256": "f6e7c70a3186be11bddd4604c37fecbe071e7756f2e1a18cdc40bd77df53895f",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "samples.jsonl": {
+      "copied": true,
+      "rawSha256": "7c32b51afb96e9a6a741a845109a6c019c1d0f6b5c2c743b2cdefe5f268862c4",
+      "redactedSha256": "7c32b51afb96e9a6a741a845109a6c019c1d0f6b5c2c743b2cdefe5f268862c4",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "sent.jsonl": {
+      "copied": true,
+      "rawSha256": "48bcf28fe37ecacc69385c4cdee83f2e12fa72253d297df30e9d1ab683f60f9c",
+      "redactedSha256": "48bcf28fe37ecacc69385c4cdee83f2e12fa72253d297df30e9d1ab683f60f9c",
+      "replacements": {},
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    },
+    "terraform-outputs-used.json": {
+      "copied": true,
+      "rawSha256": "d5d9529ddd148aa55306d0705400f893dfc99b323cb410d2649a7da1973cf6ab",
+      "redactedSha256": "6a823ed4274c1b1df15bdea530170ed8579cc08cbea0728696bcc5f733c429fa",
+      "replacements": {
+        "url-account": 2
+      },
+      "valueCheck": "json values equal",
+      "valueCheckPassed": true
+    }
+  },
+  "knownAccountIdCount": 1,
+  "offlineTestRun": false,
+  "rawDirectory": "target/experiments/p15-c-embedding-backlog/raw-run-01",
+  "rawSha256Sums": "raw SHA256SUMS absent (runner cut off); sums computed at redaction time",
+  "rule": "experiment-redact/3",
+  "toolOverridesPresent": []
+}

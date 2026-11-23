@@ -1,0 +1,81 @@
+{
+  "collectedAt": "2026-11-21T21:19:33.730Z",
+  "collectorVersion": "experiment-pipeline-collect/2",
+  "spark": "not recorded",
+  "sparkCluster": {
+    "capacity": "not recorded",
+    "clusterId": "j-01212931T7C0TD",
+    "clusterTimeline": "not recorded",
+    "executionArn": "arn:aws:states:us-east-1:<ACCOUNT-ID>:execution:scholarchain-course-bounded-pipeline:course-snapshot-2026-11-20-a4-20261121T210503Z",
+    "executionHistory": {
+      "clusterIdFromHistory": "j-01212931T7C0TD",
+      "createClusterAccepted": true,
+      "createClusterStates": [
+        "CreateClusterFixed"
+      ],
+      "failures": [
+        {
+          "details": {
+            "taskFailedEventDetails": {
+              "cause": "{\"SdkHttpMetadata\":{\"AllHttpHeaders\":{\"x-amzn-RequestId\":[\"0af515a7-37b3-4152-bae2-d29b88ee096a\"],\"Content-Length\":[\"3987\"],\"Date\":[\"Sat, 21 Nov 2026 21:17:21 GMT\"],\"Content-Type\":[\"application/x-amz-json-1.1\"]},\"HttpHeaders\":{\"Content-Length\":\"3987\",\"Content-Type\":\"application/x-amz-json-1.1\",\"Date\":\"Sat, 21 Nov 2026 21:17:21 GMT\",\"x-amzn-RequestId\":\"0af515a7-37b3-4152-bae2-d29b88ee096a\"},\"HttpStatusCode\":200},\"SdkResponseMetadata\":{\"RequestId\":\"0af515a7-37b3-4152-bae2-d29b88ee096a\"},\"Step\":{\"ActionOnFailure\":\"TERMINATE_CLUSTER\",\"Config\":{\"Args\":[\"timeout\",\"--kill-after=120\",\"840\",\"bash\",\"-c\",\"set -euo pipefail; rt=\\\"$1\\\"; cls=\\\"$2\\\"; app_uri=\\\"$6\\\"; work=/home/hadoop/scholarchain-spark-runtime; check() { got=\\\"$(sha256sum \\\"$1\\\" | cut -c 1-64)\\\"; if test \\\"$got\\\" != \\\"$2\\\"; then echo \\\"spark-runtime sha256 MISMATCH: $1 is $got, expected $2\\\"; exit 3; fi; echo \\\"spark-runtime sha256 ok: $1 $got\\\"; }; test ! -e \\\"$work\\\"; mkdir -p \\\"$work\\\"; aws s3 cp \\\"$rt\\\"spark-3.5.9-bin-hadoop3-scala2.13.tgz \\\"$work\\\"/spark-3.5.9-bin-hadoop3-scala2.13.tgz --only-show-errors; aws s3 cp \\\"$rt\\\"hadoop-aws-3.3.4.jar \\\"$work\\\"/hadoop-aws-3.3.4.jar --only-show-errors; aws s3 cp \\\"$rt\\\"aws-java-sdk-bundle-1.12.262.jar \\\"$work\\\"/aws-java-sdk-bundle-1.12.262.jar --only-show-errors; check \\\"$work\\\"/spark-3.5.9-bin-hadoop3-scala2.13.tgz \\\"$3\\\"; check \\\"$work\\\"/hadoop-aws-3.3.4.jar \\\"$4\\\"; check \\\"$work\\\"/aws-java-sdk-bundle-1.12.262.jar \\\"$5\\\"; aws s3 cp \\\"$app_uri\\\" \\\"$work\\\"/app.jar --only-show-errors; tar -xzf \\\"$work\\\"/spark-3.5.9-bin-hadoop3-scala2.13.tgz -C \\\"$work\\\"; export SPARK_HOME=\\\"$work\\\"/spark-3.5.9-bin-hadoop3-scala2.13; export SPARK_CONF_DIR=\\\"$SPARK_HOME\\\"/conf; export HADOOP_CONF_DIR=/etc/hadoop/conf; export YARN_CONF_DIR=/etc/hadoop/conf; unset SPARK_DIST_CLASSPATH; \\\"$SPARK_HOME\\\"/bin/spark-submit --version; shift 6; exec \\\"$SPARK_HOME\\\"/bin/spark-submit --master yarn --deploy-mode client --class \\\"$cls\\\" --driver-memory 4g --executor-memory 4g --executor-cores 2 --jars \\\"$work\\\"/hadoop-aws-3.3.4.jar,\\\"$work\\\"/aws-java-sdk-bundle-1.12.262.jar --conf spark.yarn.maxAppAttempts=1 --conf spark.dynamicAllocation.enabled=true --conf spark.dynamicAllocation.shuffleTracking.enabled=true --conf spark.shuffle.service.enabled=false --conf spark.hadoop.fs.s3.impl=org.apache.hadoop.fs.s3a.S3AFileSystem --conf spark.hadoop.fs.s3a.aws.credentials.provider=org.apache.hadoop.fs.s3a.auth.IAMInstanceCredentialsProvider --conf spark.hadoop.fs.s3a.endpoint=s3.us-east-1.amazonaws.com --conf spark.hadoop.fs.s3a.endpoint.region=us-east-1 --conf spark.hadoop.fs.s3a.directory.marker.retention=keep --conf spark.hadoop.fs.s3a.bucket.probe=0 --conf spark.hadoop.yarn.timeline-service.enabled=false --conf spark.hadoop.io.compression.codecs=org.apache.hadoop.io.compress.DefaultCodec,org.apache.hadoop.io.compress.GzipCodec,org.apache.hadoop.io.compress.BZip2Codec \\\"$work\\\"/app.jar \\\"$@\\\"\",\"scholarchain-spark-analytics\",\"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/spark-runtime/\",\"org.scholarchain.spark.SparkAnalyticsMain\",\"0c14459a7fead2a4e2e6ce43086cf3f43cae7d61575e519b67ca9a8af49364c0\",\"53f9ae03c681a30a50aa17524bd9790ab596b28481858e54efd989a826ed3a4a\",\"873fe7cf495126619997bec21c44de5d992544aea7e632fdc77adb1a0915bae5\",\"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/jars/scholarchain-spark-assembly.jar\",\"--hadoop-run-dir\",\"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-4/snapshot-2026-11-20/run-d45e79bbbbc141029d204a77133d9e61\",\"--hadoop-format\",\"sequencefile\",\"--resolution-run-dir\",\"s3://scholarchain-course-dd22322b-curated/curated/entity-resolution/snapshot-2026-11-20/run-53dbf126e1f5140cd9925dda63d3dabe\",\"--config\",\"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/config/application.conf\",\"--spark-config\",\"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/config/spark-analytics.conf\",\"--output-root\",\"s3://scholarchain-course-dd22322b-graph/graph/spark/snapshot-2026-11-20\",\"--attempt\",\"4\"],\"Jar\":\"command-runner.jar\",\"Properties\":{}},\"Id\":\"s-09734671537PFN31ZTS4\",\"Name\":\"scholarchain-spark-analytics\",\"Status\":{\"FailureDetails\":{\"LogFile\":\"s3://scholarchain-course-dd22322b-logs/logs/emr/j-01212931T7C0TDBQ0NXW/steps/s-09734671537PFN31ZTS4/\",\"Reason\":\"Unknown Error.\"},\"State\":\"FAILED\",\"StateChangeReason\":{},\"Timeline\":{\"CreationDateTime\":1795295382899,\"EndDateTime\":1795295801221,\"StartDateTime\":1795295402899}}},\"StepId\":\"s-09734671537PFN31ZTS4\"}",
+              "error": "States.TaskFailed",
+              "resource": "addStep.sync",
+              "resourceType": "elasticmapreduce"
+            }
+          },
+          "type": "TaskFailed"
+        },
+        {
+          "details": {
+            "executionFailedEventDetails": {
+              "cause": "{\"Error\":\"States.TaskFailed\",\"Cause\":\"{\\\"SdkHttpMetadata\\\":{\\\"AllHttpHeaders\\\":{\\\"x-amzn-RequestId\\\":[\\\"0af515a7-37b3-4152-bae2-d29b88ee096a\\\"],\\\"Content-Length\\\":[\\\"3987\\\"],\\\"Date\\\":[\\\"Sat, 21 Nov 2026 21:17:21 GMT\\\"],\\\"Content-Type\\\":[\\\"application/x-amz-json-1.1\\\"]},\\\"HttpHeaders\\\":{\\\"Content-Length\\\":\\\"3987\\\",\\\"Content-Type\\\":\\\"application/x-amz-json-1.1\\\",\\\"Date\\\":\\\"Sat, 21 Nov 2026 21:17:21 GMT\\\",\\\"x-amzn-RequestId\\\":\\\"0af515a7-37b3-4152-bae2-d29b88ee096a\\\"},\\\"HttpStatusCode\\\":200},\\\"SdkResponseMetadata\\\":{\\\"RequestId\\\":\\\"0af515a7-37b3-4152-bae2-d29b88ee096a\\\"},\\\"Step\\\":{\\\"ActionOnFailure\\\":\\\"TERMINATE_CLUSTER\\\",\\\"Config\\\":{\\\"Args\\\":[\\\"timeout\\\",\\\"--kill-after=120\\\",\\\"840\\\",\\\"bash\\\",\\\"-c\\\",\\\"set -euo pipefail; rt=\\\\\\\"$1\\\\\\\"; cls=\\\\\\\"$2\\\\\\\"; app_uri=\\\\\\\"$6\\\\\\\"; work=/home/hadoop/scholarchain-spark-runtime; check() { got=\\\\\\\"$(sha256sum \\\\\\\"$1\\\\\\\" | cut -c 1-64)\\\\\\\"; if test \\\\\\\"$got\\\\\\\" != \\\\\\\"$2\\\\\\\"; then echo \\\\\\\"spark-runtime sha256 MISMATCH: $1 is $got, expected $2\\\\\\\"; exit 3; fi; echo \\\\\\\"spark-runtime sha256 ok: $1 $got\\\\\\\"; }; test ! -e \\\\\\\"$work\\\\\\\"; mkdir -p \\\\\\\"$work\\\\\\\"; aws s3 cp \\\\\\\"$rt\\\\\\\"spark-3.5.9-bin-hadoop3-scala2.13.tgz \\\\\\\"$work\\\\\\\"/spark-3.5.9-bin-hadoop3-scala2.13.tgz --only-show-errors; aws s3 cp \\\\\\\"$rt\\\\\\\"hadoop-aws-3.3.4.jar \\\\\\\"$work\\\\\\\"/hadoop-aws-3.3.4.jar --only-show-errors; aws s3 cp \\\\\\\"$rt\\\\\\\"aws-java-sdk-bundle-1.12.262.jar \\\\\\\"$work\\\\\\\"/aws-java-sdk-bundle-1.12.262.jar --only-show-errors; check \\\\\\\"$work\\\\\\\"/spark-3.5.9-bin-hadoop3-scala2.13.tgz \\\\\\\"$3\\\\\\\"; check \\\\\\\"$work\\\\\\\"/hadoop-aws-3.3.4.jar \\\\\\\"$4\\\\\\\"; check \\\\\\\"$work\\\\\\\"/aws-java-sdk-bundle-1.12.262.jar \\\\\\\"$5\\\\\\\"; aws s3 cp \\\\\\\"$app_uri\\\\\\\" \\\\\\\"$work\\\\\\\"/app.jar --only-show-errors; tar -xzf \\\\\\\"$work\\\\\\\"/spark-3.5.9-bin-hadoop3-scala2.13.tgz -C \\\\\\\"$work\\\\\\\"; export SPARK_HOME=\\\\\\\"$work\\\\\\\"/spark-3.5.9-bin-hadoop3-scala2.13; export SPARK_CONF_DIR=\\\\\\\"$SPARK_HOME\\\\\\\"/conf; export HADOOP_CONF_DIR=/etc/hadoop/conf; export YARN_CONF_DIR=/etc/hadoop/conf; unset SPARK_DIST_CLASSPATH; \\\\\\\"$SPARK_HOME\\\\\\\"/bin/spark-submit --version; shift 6; exec \\\\\\\"$SPARK_HOME\\\\\\\"/bin/spark-submit --master yarn --deploy-mode client --class \\\\\\\"$cls\\\\\\\" --driver-memory 4g --executor-memory 4g --executor-cores 2 --jars \\\\\\\"$work\\\\\\\"/hadoop-aws-3.3.4.jar,\\\\\\\"$work\\\\\\\"/aws-java-sdk-bundle-1.12.262.jar --conf spark.yarn.maxAppAttempts=1 --conf spark.dynamicAllocation.enabled=true --conf spark.dynamicAllocation.shuffleTracking.enabled=true --conf spark.shuffle.service.enabled=false --conf spark.hadoop.fs.s3.impl=org.apache.hadoop.fs.s3a.S3AFileSystem --conf spark.hadoop.fs.s3a.aws.credentials.provider=org.apache.hadoop.fs.s3a.auth.IAMInstanceCredentialsProvider --conf spark.hadoop.fs.s3a.endpoint=s3.us-east-1.amazonaws.com --conf spark.hadoop.fs.s3a.endpoint.region=us-east-1 --conf spark.hadoop.fs.s3a.directory.marker.retention=keep --conf spark.hadoop.fs.s3a.bucket.probe=0 --conf spark.hadoop.yarn.timeline-service.enabled=false --conf spark.hadoop.io.compression.codecs=org.apache.hadoop.io.compress.DefaultCodec,org.apache.hadoop.io.compress.GzipCodec,org.apache.hadoop.io.compress.BZip2Codec \\\\\\\"$work\\\\\\\"/app.jar \\\\\\\"$@\\\\\\\"\\\",\\\"scholarchain-spark-analytics\\\",\\\"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/spark-runtime/\\\",\\\"org.scholarchain.spark.SparkAnalyticsMain\\\",\\\"0c14459a7fead2a4e2e6ce43086cf3f43cae7d61575e519b67ca9a8af49364c0\\\",\\\"53f9ae03c681a30a50aa17524bd9790ab596b28481858e54efd989a826ed3a4a\\\",\\\"873fe7cf495126619997bec21c44de5d992544aea7e632fdc77adb1a0915bae5\\\",\\\"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/jars/scholarchain-spark-assembly.jar\\\",\\\"--hadoop-run-dir\\\",\\\"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/out/attempt-4/snapshot-2026-11-20/run-d45e79bbbbc141029d204a77133d9e61\\\",\\\"--hadoop-format\\\",\\\"sequencefile\\\",\\\"--resolution-run-dir\\\",\\\"s3://scholarchain-course-dd22322b-curated/curated/entity-resolution/snapshot-2026-11-20/run-53dbf126e1f5140cd9925dda63d3dabe\\\",\\\"--config\\\",\\\"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/config/application.conf\\\",\\\"--spark-config\\\",\\\"s3://scholarchain-course-dd22322b-artifact/bounded-run/course/inputs/config/spark-analytics.conf\\\",\\\"--output-root\\\",\\\"s3://scholarchain-course-dd22322b-graph/graph/spark/snapshot-2026-11-20\\\",\\\"--attempt\\\",\\\"4\\\"],\\\"Jar\\\":\\\"command-runner.jar\\\",\\\"Properties\\\":{}},\\\"Id\\\":\\\"s-09734671537PFN31ZTS4\\\",\\\"Name\\\":\\\"scholarchain-spark-analytics\\\",\\\"Status\\\":{\\\"FailureDetails\\\":{\\\"LogFile\\\":\\\"s3://scholarchain-course-dd22322b-logs/logs/emr/j-01212931T7C0TDBQ0NXW/steps/s-09734671537PFN31ZTS4/\\\",\\\"Reason\\\":\\\"Unknown Error.\\\"},\\\"State\\\":\\\"FAILED\\\",\\\"StateChangeReason\\\":{},\\\"Timeline\\\":{\\\"CreationDateTime\\\":1795295382899,\\\"EndDateTime\\\":1795295801221,\\\"StartDateTime\\\":1795295402899}}},\\\"StepId\\\":\\\"s-09734671537PFN31ZTS4\\\"}\"}",
+              "error": "PipelineFailed"
+            }
+          },
+          "type": "ExecutionFailed"
+        }
+      ],
+      "statesEntered": [
+        "Init",
+        "Validate",
+        "SelectCapacity",
+        "CreateClusterFixed",
+        "WaitForCluster",
+        "DescribeCluster",
+        "ClusterReady",
+        "WaitForCluster",
+        "DescribeCluster",
+        "ClusterReady",
+        "WaitForCluster",
+        "DescribeCluster",
+        "ClusterReady",
+        "WaitForCluster",
+        "DescribeCluster",
+        "ClusterReady",
+        "WaitForCluster",
+        "DescribeCluster",
+        "ClusterReady",
+        "WaitForCluster",
+        "DescribeCluster",
+        "ClusterReady",
+        "WaitForCluster",
+        "DescribeCluster",
+        "ClusterReady",
+        "WaitForCluster",
+        "DescribeCluster",
+        "ClusterReady",
+        "WaitForCluster",
+        "DescribeCluster",
+        "ClusterReady",
+        "FirstStep",
+        "SparkStep",
+        "TerminateAfterFailure",
+        "TerminateCluster",
+        "Failed"
+      ]
+    },
+    "metrics": "emr/spark/cloudwatch-emr-metrics.json",
+    "steps": []
+  },
+  "stage": "spark"
+}
