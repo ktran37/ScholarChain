@@ -31,7 +31,7 @@ WORK ORDER: README "Phase 15: run the data pipeline and elasticity experiments" 
 - **The B4 diagnosis and fix:** P15-WO-48 to P15-WO-52.
 - **Follow-ups and evidence:** P15-WO-53 to P15-WO-55.
 - **The write-up:** P15-WO-56.
-- **EMR pending work, after the write-up:** P15-WO-57 (experiment-engineer: `emr-metrics.csv` and `.svg`, experiment-derive/3) and P15-WO-58 (documentation-engineer: `docs/experiments.md`). Both are uncommitted at the time of writing, so they are not in the git-derived file lists below.
+- **EMR pending work, after the write-up:** P15-WO-57 (experiment-engineer: `emr-metrics.csv` and `.svg`, experiment-derive/3) and P15-WO-58 (documentation-engineer: `docs/experiments.md`). Both were uncommitted when this report was first written; they were committed later in `294d968`. Their two new files, `experiments/tests/test_wo57.py` and `experiments/tests/wo57_logs.sh`, were added to FILES CREATED on 2026-11-23. Every other file that `294d968` changed outside `docs/agent-runs/` is already listed below.
 
 The file lists below are derived from git: every file changed by a commit whose subject starts with `phase-15` (108 commits, `5f9c399` to `4e3e902`), excluding the evidence under `docs/agent-runs/phase-15/`, which is described in "Main areas changed" at the end. Each work order's report lists its own files with sha256.
 
@@ -140,6 +140,8 @@ FILES CREATED:
 - `experiments/tests/test_wo37c_e_r2.py`
 - `experiments/tests/test_wo40_b_cap.py`
 - `experiments/tests/test_wo40b_attempt.py`
+- `experiments/tests/test_wo57.py` (P15-WO-57, committed in `294d968`)
+- `experiments/tests/wo57_logs.sh` (P15-WO-57, committed in `294d968`)
 - `experiments/tests/test_wo40c_attempt7.py`
 - `experiments/tests/test_wo44_attempt8.py`
 - `experiments/tests/test_wo53.py`
