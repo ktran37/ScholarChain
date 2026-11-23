@@ -95,13 +95,18 @@ final case class LoadInputs(
   *
   * `events` (P15-WO-48) takes the loader's structured log lines: one `neptune_load_failed` line per
   * FAILED Neptune load it records (`NeptuneFailure.event`). The default writes to standard error,
-  * as the batch dispatcher writes its `batch_run` summary; a sink that throws is ignored.
+  * as the batch dispatcher writes its `batch_run` summary; a sink that throws is ignored. The line
+  * is built inside the same guard (P15-WO-54, review P15-WO-48 finding 3): a non-fatal exception
+  * while it is built drops that line only, so it cannot escape the pass after the failure step is
+  * recorded. `failureEvent` builds the line; the default is `NeptuneFailure.event`, and tests pass
+  * one that throws.
   */
 final class RunLoader(
     ports: LoadPorts,
     settings: LoadSettings,
     sleeper: Sleeper,
-    events: LoadEvents = LoadEvents.stderr
+    events: LoadEvents = LoadEvents.stderr,
+    failureEvent: RunLoader.FailureEvent = NeptuneFailure.event
 ) {
 
   private type R[A] = Either[LoadRefusal, A]
@@ -110,7 +115,10 @@ final class RunLoader(
   private val ResubmitAction = NeptuneFailure.ResubmitAction
   private val NoAction = NeptuneFailure.NoAction
 
-  private def emit(line: String): Unit =
+  /** Writes the line `line` builds; `line` is by name, so building it runs inside the try and an
+    * exception there (P15-WO-54) is dropped like one from the sink.
+    */
+  private def emit(line: => String): Unit =
     try events.line(line)
     catch { case NonFatal(_) => () }
 
@@ -143,7 +151,7 @@ final class RunLoader(
   ): Unit =
     if (written != Right(false))
       emit(
-        NeptuneFailure.event(
+        failureEvent(
           rec,
           RunLedger.neptuneFailureStep(rec.kind, rec.loadId),
           written.map(_ => ()),
@@ -2599,6 +2607,11 @@ final class RunLoader(
 }
 
 object RunLoader {
+
+  /** Builds one `neptune_load_failed` line from the record, the ledger step, whether it was
+    * recorded and the next action (`NeptuneFailure.event`, P15-WO-54).
+    */
+  type FailureEvent = (NeptuneFailureRecord, String, Either[String, Unit], String) => String
 
   /** `op` with the thread's interrupt flag cleared, the flag set again afterwards when it was set
     * (P15-WO-04): a lease release after the dispatcher's `--max-seconds` interrupt must reach the

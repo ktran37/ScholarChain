@@ -519,3 +519,21 @@ Orchestrator log. Phase prompt: `prompt.md`. Human decisions are quoted with dat
     - P15-WO-52: revert `course.tfvars` to db.t4g.medium (WO-51 C4; infra-engineer; commit only).
     - Re-read the bill once it catches up.
     - The write-up (documentation-engineer), with the departures and limitations.
+- Human, 2026-11-23: "Commit, fix small ones" (`45b644d`). Two follow-up batches ran in parallel:
+  - **P15-WO-53 (experiment-engineer) DONE** (`agent-reports/P15-WO-53-experiment-engineer.md`):
+    - stage_run reports a failed read as "could not be read" (fail-closed, exit 3; experiment-pipeline/4);
+    - the vector ledger reads flat and nested redacted copies with no double count (experiment-vector-ledger/3);
+    - a citation test checks the B4 retryReason line citations by content.
+    - 363 tests OK, 219/219 mutants killed. Fail-before 12+2 failures, pass-after OK (`verification/test-logs/wo53-*.log`, `experiment-tests-wo53.log`).
+    - Review: APPROVE WITH CONDITIONS (`reviews/P15-WO-53-code-reviewer.md`). C1-C3 were closed by the orchestrator in `wo53-orchestrator-evidence.log`: 10/10 sha256 OK; real ledger `used 10000` at ledger /3; `test_wo53` 19/19 OK on the final WO-54 text.
+  - **P15-WO-54 (storage-engineer) DONE** (`agent-reports/P15-WO-54-storage-engineer.md`):
+    - `emit` builds the line inside its try, with a `failureEvent` test seam;
+    - the comments state only what was recorded, with the B4 outcome and the instance-class caveat;
+    - new RunLedgerCreateSpec and NeptuneFailureEdgeSpec (10 tests); the WO-48 surviving mutant is now killed;
+    - no rule bump (still storage-loader/14).
+    - `sbt check` exit 0, 01:18:48Z to 01:45:45Z (`sbt-check-wo54.log`; storage 414 tests).
+    - Review: APPROVE WITH CONDITIONS (`reviews/P15-WO-54-code-reviewer.md`). C1 closed: 6/6 sha256 OK (`wo54-orchestrator-evidence.log`).
+  - Optional LOW follow-ups left open:
+    - WO-54 findings 1 and 3: citation and wording in comments;
+    - WO-52 findings 1 and 2: tfvars comment source, wrap;
+    - `docs/storage.md` still says MEDIUM (documentation-engineer, with the write-up).

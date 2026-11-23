@@ -1,0 +1,159 @@
+# P15-WO-54 storage-engineer fail-before | command: sbt -batch "storage/testOnly org.scholarchain.storage.load.RunLedgerCreateSpec org.scholarchain.storage.load.NeptuneFailureEdgeSpec" | HEAD: 45b644d
+# main sources: NeptuneLoad.scala and LoadModel.scala at HEAD (their P15-WO-54 change is comment-only);
+#   RunLoader.scala = the FINAL P15-WO-54 text with the one behaviour change undone: emit's parameter is by value
+#   (the line is built before the try, as at HEAD); the failureEvent test seam is kept so the final tests compile.
+#   diff final -> fail-before variant:
+#     121c121
+#     <   private def emit(line: => String): Unit =
+#     ---
+#     >   private def emit(line: String): Unit =
+# main files used (sha256):
+#   250326986f2f23cee054d7a0b346c5d9e4700329c4be895c5b616c2101474a42  modules/storage/src/main/scala/org/scholarchain/storage/load/RunLoader.scala
+#   5a8f06f27d323e78649679b719eda82ababe909e69d81532383984bfc6163a03  modules/storage/src/main/scala/org/scholarchain/storage/load/NeptuneLoad.scala
+#   4c1ed1a3654df45fd776b1607c11dff8d6ba0b08bd2fb566b859fa1fb31feb8c  modules/storage/src/main/scala/org/scholarchain/storage/load/LoadModel.scala
+# test files (FINAL text, sha256):
+#   182f54df68f9688841e4466bef846e6306aef7a845c37aa7b55ff04618eca393  modules/storage/src/test/scala/org/scholarchain/storage/load/RunLedgerCreateSpec.scala
+#   1062486082fa09281a4b157deb82dab2c1af49325f8f88a2bec4fb894f5ce283  modules/storage/src/test/scala/org/scholarchain/storage/load/NeptuneFailureEdgeSpec.scala
+# expected: only the two NeptuneFailureEdgeSpec tests whose line builder throws fail; the other 8 tests pin existing behaviour and pass.
+# started UTC: 2026-11-23T01:17:25Z
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 3 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/storage/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 2 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/storage/target/scala-3.3.9/test-classes ...
+[info] done compiling
+P15-WO-54 PROVENANCE test=create-second-different source=synthetic RunLedger items (run run-9e35908d2405e70f02d7e11b7fb56137) rule=storage-loader/14 output=in-memory key-value store only counters=items=1 version=1 mutations=1 puts=1
+P15-WO-54 PROVENANCE test=create-race source=synthetic RunLedger items (run run-9e35908d2405e70f02d7e11b7fb56137) rule=storage-loader/14 output=in-memory key-value store only counters=items=1 version=1 mutations=0 puts=1
+P15-WO-54 PROVENANCE test=create-own-retry source=synthetic RunLedger items (run run-9e35908d2405e70f02d7e11b7fb56137) rule=storage-loader/14 output=in-memory key-value store only counters=items=1 version=1 mutations=1 puts=2
+Test run [36morg.scholarchain.storage.load.RunLedgerCreateSpec[0m started
+[32morg.scholarchain.storage.load.RunLedgerCreateSpec[0m: finished [90m0.039s[0m
+Test run [36morg.scholarchain.storage.load.RunLedgerCreateSpec[0m finished: 0 failed, 0 ignored, 5 total [90m0.045s[0m
+P15-WO-54 PROVENANCE test=neptune-step-record-failed source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/14 output=in-memory fakes only counters=submits=3 failureSteps=1 events=1 status=COMPLETED
+P15-WO-54 PROVENANCE test=sink-throws source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/14 output=in-memory fakes only counters=submits=3 failureSteps=1 events=1 status=COMPLETED
+P15-WO-54 PROVENANCE test=completed-no-line source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/14 output=in-memory fakes only counters=submits=2 failureSteps=0 events=0 status=COMPLETED
+Test run [36morg.scholarchain.storage.load.NeptuneFailureEdgeSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.NeptuneFailureEdgeSpec[0m.[91mbuilding the neptune_load_failed line throws after the failure step is recorded: the exception does not escape the pass, and the ledger is the one a working builder writes[0m [90m0.1s[0m java.lang.IllegalStateException: cannot build the line of load-0001
+[1m    at [0m[1morg.scholarchain.storage.load.NeptuneFailureEdgeSpec.$init$$$anonfun$3$$anonfun$1[0m[1m([0m[1mNeptuneFailureEdgeSpec.scala[0m:[1m212[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RunLoader.logFailure[0m[1m([0m[1mRunLoader.scala[0m:[1m158[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RunLoader.failed$1[0m[1m([0m[1mRunLoader.scala[0m:[1m1650[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RunLoader.pollOnce$1[0m[1m([0m[1mRunLoader.scala[0m:[1m1692[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RunLoader.poll$1[0m[1m([0m[1mRunLoader.scala[0m:[1m1703[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RunLoader.submit$1[0m[1m([0m[1mRunLoader.scala[0m:[1m1518[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RunLoader.neptuneSet[0m[1m([0m[1mRunLoader.scala[0m:[1m1761[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RunLoader.stageAndLoad$1$$anonfun$4[0m[1m([0m[1mRunLoader.scala[0m:[1m2064[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RunLoader.stageAndLoad$1[0m[1m([0m[1mRunLoader.scala[0m:[1m2053[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RunLoader.neptunePhase$1[0m[1m([0m[1mRunLoader.scala[0m:[1m1879[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RunLoader.write[0m[1m([0m[1mRunLoader.scala[0m:[1m2098[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RunLoader.loadRun$$anonfun$5[0m[1m([0m[1mRunLoader.scala[0m:[1m740[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RunLoader.releasedWhenStopped[0m[1m([0m[1mRunLoader.scala[0m:[1m2534[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RunLoader.loadRun[0m[1m([0m[1mRunLoader.scala[0m:[1m761[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RunLoader.load[0m[1m([0m[1mRunLoader.scala[0m:[1m222[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.NeptuneFailureEdgeSpec.$init$$$anonfun$4[0m[1m([0m[1mNeptuneFailureEdgeSpec.scala[0m:[1m223[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.NeptuneFailureEdgeSpec[0m.[91mbuilding the line throws when the failure cannot be recorded: the pass ends PARTIAL with nothing resubmitted, not with the exception[0m [90m0.1s[0m java.lang.IllegalStateException: cannot build the line of load-0001
+[1m    at [0m[1morg.scholarchain.storage.load.NeptuneFailureEdgeSpec.$init$$$anonfun$3$$anonfun$1[0m[1m([0m[1mNeptuneFailureEdgeSpec.scala[0m:[1m212[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RunLoader.logFailure[0m[1m([0m[1mRunLoader.scala[0m:[1m158[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RunLoader.failed$1[0m[1m([0m[1mRunLoader.scala[0m:[1m1631[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RunLoader.pollOnce$1[0m[1m([0m[1mRunLoader.scala[0m:[1m1692[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RunLoader.poll$1[0m[1m([0m[1mRunLoader.scala[0m:[1m1703[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RunLoader.submit$1[0m[1m([0m[1mRunLoader.scala[0m:[1m1518[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RunLoader.neptuneSet[0m[1m([0m[1mRunLoader.scala[0m:[1m1761[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RunLoader.stageAndLoad$1$$anonfun$4[0m[1m([0m[1mRunLoader.scala[0m:[1m2064[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RunLoader.stageAndLoad$1[0m[1m([0m[1mRunLoader.scala[0m:[1m2053[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RunLoader.neptunePhase$1[0m[1m([0m[1mRunLoader.scala[0m:[1m1879[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RunLoader.write[0m[1m([0m[1mRunLoader.scala[0m:[1m2098[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RunLoader.loadRun$$anonfun$5[0m[1m([0m[1mRunLoader.scala[0m:[1m740[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RunLoader.releasedWhenStopped[0m[1m([0m[1mRunLoader.scala[0m:[1m2534[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RunLoader.loadRun[0m[1m([0m[1mRunLoader.scala[0m:[1m761[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RunLoader.load[0m[1m([0m[1mRunLoader.scala[0m:[1m222[0m[1m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.NeptuneFailureEdgeSpec.$init$$$anonfun$5[0m[1m([0m[1mNeptuneFailureEdgeSpec.scala[0m:[1m259[0m[1m)[0m
+[32morg.scholarchain.storage.load.NeptuneFailureEdgeSpec[0m: finished [90m1.66s[0m
+Test run [36morg.scholarchain.storage.load.NeptuneFailureEdgeSpec[0m finished: [91m2 failed[0m, 0 ignored, 5 total [90m1.66s[0m
+[error] Failed: Total 10, Failed 2, Errors 0, Passed 8
+[error] Failed tests:
+[error] 	org.scholarchain.storage.load.NeptuneFailureEdgeSpec
+[error] (storage / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 8 s, completed Nov 22, 2026, 7:17:35 PM
+# finished UTC: 2026-11-23T01:17:35Z | sbt exit code: 1
+
+# ==== P15-WO-54 one-off mutation run (review P15-WO-48 finding 1) ====
+# mutant: in RunLoader.recordFailure, ledger.create replaced by ledger.record; .map(_.isDefined) replaced by .map(_._2)
+#   (record returns (entry, written), so the second edit is needed only to compile). command: sbt -batch "storage/testOnly org.scholarchain.storage.load.RunLedgerCreateSpec org.scholarchain.storage.load.NeptuneFailureEdgeSpec org.scholarchain.storage.load.NeptuneFailureSpec org.scholarchain.storage.load.NeptuneParallelismSpec" | HEAD: 45b644d
+#   diff final -> mutant:
+#     134c134
+#     <       .create(
+#     ---
+#     >       .record(
+#     144c144
+#     <       .map(_.isDefined)
+#     ---
+#     >       .map(_._2)
+# RunLoader.scala sha256 before the mutation (FINAL text): a6d3b08a4940a461788b0b31683fe4f50f8e17caaca0e6c9055a979ff01b6716
+# mutant RunLoader.scala sha256: 5e6e85c6917ebd68f074d5869139c18e4b2432bfd9a0afc4dca8c2f8435821c7
+# other main files: FINAL text (NeptuneLoad.scala, LoadModel.scala as in pass-after); test files: FINAL text (sha256 as above;
+#   NeptuneFailureSpec 42fbcd9d5ec80c5161c35b66aed2fec670eb817b87d7d9ee6ec3ed6ab2cb4b7a, NeptuneParallelismSpec 156761282148f66f5cd00267900449f4a0a1720e7ec834947a6377cde0253967)
+# started UTC: 2026-11-23T01:17:54Z
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-build from plugins.sbt...
+[info] loading project definition from /Users/ktran/Downloads/cs441/ScholarChain/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:/Users/ktran/Downloads/cs441/ScholarChain/)
+[info] compiling 3 Scala sources to /Users/ktran/Downloads/cs441/ScholarChain/modules/storage/target/scala-3.3.9/classes ...
+[info] done compiling
+P15-WO-54 PROVENANCE test=create-second-different source=synthetic RunLedger items (run run-9e35908d2405e70f02d7e11b7fb56137) rule=storage-loader/14 output=in-memory key-value store only counters=items=1 version=1 mutations=1 puts=1
+P15-WO-54 PROVENANCE test=create-race source=synthetic RunLedger items (run run-9e35908d2405e70f02d7e11b7fb56137) rule=storage-loader/14 output=in-memory key-value store only counters=items=1 version=1 mutations=0 puts=1
+P15-WO-54 PROVENANCE test=create-own-retry source=synthetic RunLedger items (run run-9e35908d2405e70f02d7e11b7fb56137) rule=storage-loader/14 output=in-memory key-value store only counters=items=1 version=1 mutations=1 puts=2
+Test run [36morg.scholarchain.storage.load.RunLedgerCreateSpec[0m started
+[32morg.scholarchain.storage.load.RunLedgerCreateSpec[0m: finished [90m0.042s[0m
+Test run [36morg.scholarchain.storage.load.RunLedgerCreateSpec[0m finished: 0 failed, 0 ignored, 5 total [90m0.048s[0m
+P15-WO-54 PROVENANCE test=neptune-step-record-failed source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/14 output=in-memory fakes only counters=submits=3 failureSteps=1 events=2 status=COMPLETED
+P15-WO-54 PROVENANCE test=sink-throws source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/14 output=in-memory fakes only counters=submits=3 failureSteps=1 events=1 status=COMPLETED
+P15-WO-54 PROVENANCE test=event-build-throws source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/14 output=in-memory fakes only counters=submits=3 failureSteps=1 events=0 status=COMPLETED
+P15-WO-54 PROVENANCE test=event-build-throws-unrecorded source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/14 output=in-memory fakes only counters=submits=1 failureSteps=0 events=0 status=PARTIAL
+P15-WO-54 PROVENANCE test=completed-no-line source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/14 output=in-memory fakes only counters=submits=2 failureSteps=0 events=0 status=COMPLETED
+Test run [36morg.scholarchain.storage.load.NeptuneFailureEdgeSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.NeptuneFailureEdgeSpec[0m.[91mfailure step written but the neptune#nodes FAILED record fails: not resubmitted; the next pass keeps the failure step at version 1 and logs nothing more[0m [90m0.798s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/NeptuneFailureEdgeSpec.scala:162
+161:    )
+[7m162:    assertEquals(failureItems(f), after1, "the failure step is exactly as pass 1 wrote it")[0m
+163:    assertEquals(record(failureItems(f).head).recordedAt, Now.toString)
+the failure step is exactly as pass 1 wrote it
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+       "version" -> N(
+[91m-        value = "1"[0m
+[92m+        value = "2"[0m
+       ),
+       "detail" -> S(
+[91m-        value = "{\"schema\":\"neptune-load-failure-v1\",\"runId\":\"run-9e35908d2405e70f02d7e11b7fb56137\",\"kind\":\"nodes\",\"loadId\":\"load-0001\",\"setHash\":\"sha256:f3c3c4cfb6f182ecb918044c218aa45016c4a45e877788e0bc90c516c6c71b38\",\"source\":\"s3://test-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/nodes/f3c3c4cfb6f182ec/\",\"status\":\"LOAD_FAILED\",\"errors\":[\"LOAD_FAILED\"],\"detail\":{\"status\":\"LOAD_FAILED\",\"totalRecords\":40,\"parsingErrors\":0,\"datatypeMismatchErrors\":0,\"insertErrors\":2,\"failedFeeds\":[{\"fullUri\":\"s3://test-graph/x/w.csv\",\"status\":\"LOAD_FAILED\",\"totalRecords\":10,\"parsingErrors\":0,\"datatypeMismatchErrors\":0,\"insertErrors\":2}],\"failedFeedsTotal\":1,\"errorLogs\":[{\"errorCode\":\"OUT_OF_MEMORY_ERROR\",\"errorMessage\":\"Out of memory error. (load-0001)\",\"fileName\":\"w.csv\",\"recordNum\":0}],\"errorStartIndex\":1,\"errorEndIndex\":1,\"truncated\":false},\"observedBy\":\"poll\",\"recordedAt\":\"2026-11-12T00:00:00Z\",\"ruleVersion\":\"storage-loader/14\"}"[0m
+[92m+        value = "{\"schema\":\"neptune-load-failure-v1\",\"runId\":\"run-9e35908d2405e70f02d7e11b7fb56137\",\"kind\":\"nodes\",\"loadId\":\"load-0001\",\"setHash\":\"sha256:f3c3c4cfb6f182ecb918044c218aa45016c4a45e877788e0bc90c516c6c71b38\",\"source\":\"s3://test-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/nodes/f3c3c4cfb6f182ec/\",\"status\":\"LOAD_FAILED\",\"errors\":[\"LOAD_FAILED\"],\"detail\":{\"status\":\"LOAD_FAILED\",\"totalRecords\":40,\"parsingErrors\":0,\"datatypeMismatchErrors\":0,\"insertErrors\":2,\"failedFeeds\":[{\"fullUri\":\"s3://test-graph/x/w.csv\",\"status\":\"LOAD_FAILED\",\"totalRecords\":10,\"parsingErrors\":0,\"datatypeMismatchErrors\":0,\"insertErrors\":2}],\"failedFeedsTotal\":1,\"errorLogs\":[{\"errorCode\":\"OUT_OF_MEMORY_ERROR\",\"errorMessage\":\"Out of memory error. (load-0001)\",\"fileName\":\"w.csv\",\"recordNum\":0}],\"errorStartIndex\":1,\"errorEndIndex\":1,\"truncated\":false},\"observedBy\":\"poll\",\"recordedAt\":\"2026-11-12T00:10:00Z\",\"ruleVersion\":\"storage-loader/14\"}"[0m
+       ),
+       "updatedAt" -> S(
+[91m-        value = "2026-11-12T00:00:00Z"[0m
+[92m+        value = "2026-11-12T00:10:00Z"[0m
+       ),
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.NeptuneFailureEdgeSpec.$init$$$anonfun$1[0m[1m([0m[1mNeptuneFailureEdgeSpec.scala[0m:[1m162[0m[1m)[0m
+[32morg.scholarchain.storage.load.NeptuneFailureEdgeSpec[0m: finished [90m2.201s[0m
+Test run [36morg.scholarchain.storage.load.NeptuneFailureEdgeSpec[0m finished: [91m1 failed[0m, 0 ignored, 5 total [90m2.201s[0m
+P15-WO-48 PROVENANCE test=failed-detail-kept source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 rule=storage-loader/14 output=in-memory fakes only counters=submits=3 failureSteps=1 events=1
+Test run [36morg.scholarchain.storage.load.NeptuneFailureSpec[0m started
+[32morg.scholarchain.storage.load.NeptuneFailureSpec[0m: finished [90m1.561s[0m
+Test run [36morg.scholarchain.storage.load.NeptuneFailureSpec[0m finished: 0 failed, 0 ignored, 10 total [90m1.561s[0m
+P15-WO-50 PROVENANCE test=new-request-low source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/14 output=in-memory fakes only counters=submits=2 low=2 medium=0 failureSteps=0 status=PARTIAL
+P15-WO-50 PROVENANCE test=medium-failed-resume-low source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/14 output=in-memory fakes only counters=submits=4 low=2 medium=2 failureSteps=2 status=COMPLETED
+P15-WO-50 PROVENANCE test=medium-failed-step-resume-low source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/14 output=in-memory fakes only counters=submits=3 low=2 medium=1 failureSteps=1 status=COMPLETED
+P15-WO-50 PROVENANCE test=late-medium-adopted source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/14 output=in-memory fakes only counters=submits=2 low=1 medium=1 failureSteps=0 status=PARTIAL
+P15-WO-50 PROVENANCE test=completed-unchanged source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/14 output=in-memory fakes only counters=submits=2 low=0 medium=2 failureSteps=0 status=COMPLETED
+Test run [36morg.scholarchain.storage.load.NeptuneParallelismSpec[0m started
+[32morg.scholarchain.storage.load.NeptuneParallelismSpec[0m: finished [90m0.959s[0m
+Test run [36morg.scholarchain.storage.load.NeptuneParallelismSpec[0m finished: 0 failed, 0 ignored, 5 total [90m0.959s[0m
+[error] Failed: Total 25, Failed 1, Errors 0, Passed 24
+[error] Failed tests:
+[error] 	org.scholarchain.storage.load.NeptuneFailureEdgeSpec
+[error] (storage / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 11 s, completed Nov 22, 2026, 7:18:06 PM
+# finished UTC: 2026-11-23T01:18:06Z | sbt exit code: 1
+# restored: RunLoader.scala copied back from the saved FINAL text; sha256 after restore: a6d3b08a4940a461788b0b31683fe4f50f8e17caaca0e6c9055a979ff01b6716; equal to before: yes

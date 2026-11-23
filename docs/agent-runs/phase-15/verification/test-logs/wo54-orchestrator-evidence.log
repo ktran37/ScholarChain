@@ -1,0 +1,8 @@
+# P15-WO-54 review condition C1 | orchestrator | HEAD: 45b644d | UTC: 2026-11-23T01:52:05Z
+## shasum -a 256 of the 6 storage files compared with the sbt-check-wo54.log header
+OK   b2111ec6e4239cc8c385626b300b16410a8bbde8378d1368d084e675c93d3886  modules/storage/src/main/scala/org/scholarchain/storage/load/LoadModel.scala
+OK   2629816a2ec7ee2ad070ab2564c7d5082641493731f2c19351fe346d25646682  modules/storage/src/main/scala/org/scholarchain/storage/load/NeptuneLoad.scala
+OK   a6d3b08a4940a461788b0b31683fe4f50f8e17caaca0e6c9055a979ff01b6716  modules/storage/src/main/scala/org/scholarchain/storage/load/RunLoader.scala
+OK   156761282148f66f5cd00267900449f4a0a1720e7ec834947a6377cde0253967  modules/storage/src/test/scala/org/scholarchain/storage/load/NeptuneParallelismSpec.scala
+OK   1062486082fa09281a4b157deb82dab2c1af49325f8f88a2bec4fb894f5ce283  modules/storage/src/test/scala/org/scholarchain/storage/load/NeptuneFailureEdgeSpec.scala
+OK   182f54df68f9688841e4466bef846e6306aef7a845c37aa7b55ff04618eca393  modules/storage/src/test/scala/org/scholarchain/storage/load/RunLedgerCreateSpec.scala

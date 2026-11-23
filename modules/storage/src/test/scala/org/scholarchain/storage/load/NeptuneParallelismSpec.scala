@@ -9,18 +9,26 @@ import org.scholarchain.storage.api.schema.*
 import TestKit.*
 
 /** P15-WO-50 (`storage-loader/14`): the Neptune bulk-load `parallelism` default is LOW, not MEDIUM.
-  * Experiment B's nodes load (86,395 researchers in `Researcher/part-00000.csv`) was cancelled with
-  * `OUT_OF_MEMORY_ERROR` on `db.t4g.medium` at MEDIUM, and every RESUME pass failed the same way
+  * Experiment B's nodes load (86,395 researchers in `Researcher/part-00000.csv`) FAILED on
+  * `db.t4g.medium` at MEDIUM. The earlier passes are known only to have FAILED: their cause was not
+  * recorded before `storage-loader/13`. The `/13` diagnostic pass recorded
+  * `LOAD_CANCELLED_DUE_TO_ERRORS` with one `OUT_OF_MEMORY_ERROR` error log
   * (`docs/agent-runs/phase-15/verification/b4-diagnose/neptune-failure-steps.redacted.json`).
+  * Outcome (P15-WO-54): B4 then completed at LOW on `db.r6g.large`
+  * (`docs/agent-runs/phase-15/verification/b4-rerun/`); the instance class changed at the same
+  * time, so that run does not show which change was needed.
   *
   * The run ledger of Experiment B already holds Neptune steps, submit attempts and failure steps
   * written at MEDIUM, so these tests start from a ledger that a MEDIUM pass left and run the next
   * pass with the default settings. They show that a changed parallelism is not a different set (the
   * set hash and the folder depend only on the staged files), refuses nothing, submits each folder
-  * once, and keeps every `neptune-failure#` step. Under `storage-loader/13` the first four tests
-  * fail because a request it sends carries MEDIUM (in the fourth, the relationships request; the
-  * nodes load adopted from its attempt step keeps MEDIUM under both rules). The last fails only on
-  * the recorded rule version: a COMPLETED load is not changed by this rule.
+  * once, and keeps every `neptune-failure#` step. Under `storage-loader/13` the first test fails at
+  * its first assertion, the settings default (`assertEquals(settings().parallelism,
+  * LoadParallelism.LOW)`, line 100 when P15-WO-50 was reviewed), before any request is sent; the
+  * second, third and fourth fail because a request they send carries MEDIUM (in the fourth, the
+  * relationships request; the nodes load adopted from its attempt step keeps MEDIUM under both
+  * rules). The last fails only on the recorded rule version: a COMPLETED load is not changed by
+  * this rule.
   *
   * Fakes only (in-memory object store, key-value store and bulk loader, the Phase 7 sample run); no
   * AWS call.

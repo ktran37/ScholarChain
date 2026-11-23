@@ -130,7 +130,14 @@ import org.scholarchain.storage.api.schema.{TableNames, VectorIndexes}
   * reconciliation or equality check reads its `parallelism`), so a load adopted from an attempt
   * step keeps the request Neptune ran; and the `neptune-failure#` steps are create-only as before.
   * Schema: none changed. A COMPLETED load is not submitted again and writes what it wrote under
-  * `storage-loader/13`, apart from the rule version recorded in each item and report.
+  * `storage-loader/13`, apart from the rule version recorded in each item and report. P15-WO-54 (no
+  * new rule version, as P15-WO-41): the `neptune_load_failed` line is now built inside the guard
+  * that already ignored a throwing sink (`RunLoader` `emit`), so a non-fatal exception while it is
+  * built drops that line and the pass goes on. Before, it ended the pass as a crash after the
+  * failure step (and, on the main path, the FAILED Neptune step) was written, the leases kept until
+  * they expired, and the next pass went on from the same ledger. No input is known to throw there.
+  * No item, record, report field or request that a pass writes changes, and a COMPLETED load builds
+  * no such line.
   */
 val LoaderRuleVersion: String = "storage-loader/14"
 
