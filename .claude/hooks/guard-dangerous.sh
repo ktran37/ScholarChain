@@ -118,8 +118,8 @@ check_bash() {
     'destructive or overwriting S3 command (rm, rb, mv, sync --delete, recursive removal)' \
     'Raw, curated, and result data are the project'"'"'s evidence; S3 deletion is not recoverable without versioning.' \
     'Use lifecycle rules in Terraform or escalate to the human. Cleanup is run by the human via scripts/cleanup.sh.'
-  rule '\baws\b.*[[:space:]]dynamodb[[:space:]]+(batch-write-item|update-table|restore-[a-z-]+|import-table)' \
-    'DynamoDB bulk write/overwrite/table-mutating CLI command' 'It can overwrite or remove run and audit state.' 'Use storage-engineer adapters through a bounded, reviewed load; escalate table changes to Terraform.'
+  rule '\baws\b.*[[:space:]]dynamodb[[:space:]]+(delete-table|delete-item|delete-backup|batch-write-item|update-table|restore-[a-z-]+|import-table)' \
+    'DynamoDB delete, bulk write/overwrite or table-mutating CLI command' 'It can overwrite or remove run and audit state.' 'Use storage-engineer adapters through a bounded, reviewed load; escalate table changes to Terraform.'
   rule '\baws\b.*[[:space:]]kms[[:space:]]+(schedule-key-deletion|disable-key[a-z-]*|put-key-policy|decrypt|re-encrypt|generate-data-key[a-z-]*)' \
     'KMS key deletion/disable/policy/decrypt command' 'It can make data permanently unreadable or expose plaintext.' 'Key changes are Terraform plus human security review.'
   rule '\baws\b.*[[:space:]]emr[[:space:]]+(terminate-clusters|create-cluster|run-job-flow|add-instance-groups|modify-instance-(groups|fleet)|put-managed-scaling-policy|set-termination-protection|add-steps)|\baws\b.*--(instance-count|target-on-demand-capacity|target-spot-capacity)[[:space:]=]+[0-9]{2,}' \
