@@ -257,7 +257,8 @@ class AAttempt3ChainTest(AttemptParams, StageBase):
         self.assertIsNone(ld["sparkRuntimeChecksums"])
         h = helpers.load_json(os.path.join(dirs[0], "stage-result.json"))
         self.assertEqual(h["stageInputChecksums"], self.hadoop_inputs)
-        self.assertEqual(h["pipelineVersion"], "experiment-pipeline/3")
+        # the version of the code under test: /3 when A ran (its committed evidence keeps /3), /4 since P15-WO-53
+        self.assertEqual(h["pipelineVersion"], "experiment-pipeline/4")
 
     def test_a_code_change_after_a1_r3_refuses_the_next_stage(self):
         self.chain3(1)

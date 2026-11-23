@@ -3,9 +3,12 @@ experiment-vector-ledger/1; review P15-WO-07-16 finding 4).
 
 Before every loader stage and before C and F, vectors already written by earlier Phase 15 runs are
 counted from their recorded outputs: raw outputs under <root>/target/experiments/*/raw-run-*/ and
-the committed redacted copies under <root>/docs/agent-runs/phase-15/verification/experiments/.
-A run is counted once (key: experiment ID and start time from run-context.json, which redaction
-keeps). Counting is conservative: when a run's written count is not recorded, its upper bound is
+the committed redacted copies under <root>/docs/agent-runs/phase-15/verification/experiments/, in
+both layouts (ledger /3, P15-WO-53): A, C, D, E and F keep one copy's files directly in <id>/ (flat);
+B keeps them under <id>/raw-run-NN/ (nested), one per raw run. A run is counted once (key:
+experiment ID and start time from run-context.json, which redaction keeps; a loader pass by its Spark
+run, or by experiment ID and start time when no Spark run is recorded), so a raw dir and its redacted
+copy never count twice. Counting is conservative: when a run's written count is not recorded, its upper bound is
 counted instead:
   loader stage  counted per Spark run (P15-WO-18): the loader's --vector-cap is the TOTAL of the
                 run's vectors over all passes (storage LoadSettings.vectorCap, rule vector-cap-v1,
@@ -28,7 +31,8 @@ import os
 
 from sc_experiment import ExperimentError
 
-LEDGER_VERSION = "experiment-vector-ledger/2"  # 2: C sends refused by the CLI before any request
+LEDGER_VERSION = "experiment-vector-ledger/3"  # 2: C sends refused by the CLI before any request; 3: B's nested
+# redacted copies (<id>/raw-run-NN/) are read, and a missing raw dir is excused only by ITS copy (P15-WO-53)
 PROJECT_CAP = 10000
 MIN_LOADER_CAP = 50  # LoadSettings.vectorBatchSize: --max-vectors must be at least one batch
 
@@ -51,15 +55,32 @@ def ledger_root():
     return os.environ.get("SC_EXPERIMENT_PREVIOUS_ROOT", os.path.realpath(os.path.join(here, "..", "..")))
 
 
-def run_dirs(root):
-    """Every recorded run output: target/experiments/*/raw-run-*, the committed redacted copies, and
-    the outputDir of every runner run record (target/experiments/*/*/run-record.json), whatever its
-    form (review P15-WO-07c finding 1)."""
-    pats = [os.path.join(root, "target", "experiments", "*", "raw-run-*"),
-            os.path.join(root, "docs", "agent-runs", "phase-15", "verification", "experiments", "*")]
+def redacted_root(root):
+    return os.path.join(root, "docs", "agent-runs", "phase-15", "verification", "experiments")
+
+
+def _nested(d):
+    """The raw-run-NN directories of a nested (B-layout) redacted copy <id>/raw-run-NN/; [] for a flat one."""
+    return [x for x in sorted(glob.glob(os.path.join(d, "raw-run-*"))) if os.path.isdir(x)]
+
+
+def redacted_dirs(root):
+    """The committed redacted copies, one directory per copied run: <id>/ when flat (A, C, D, E, F),
+    each <id>/raw-run-NN/ when nested (B); an <id>/ that holds raw-run-NN/ directories is a container,
+    not a run (P15-WO-46 review finding 3, P15-WO-53)."""
     out = []
-    for pat in pats:
-        out.extend(d for d in sorted(glob.glob(pat)) if os.path.isdir(d))
+    for d in sorted(glob.glob(os.path.join(redacted_root(root), "*"))):
+        if os.path.isdir(d):
+            out.extend(_nested(d) or [d])
+    return out
+
+
+def run_dirs(root):
+    """Every recorded run output: target/experiments/*/raw-run-*, the committed redacted copies (flat
+    and nested, redacted_dirs), and the outputDir of every runner run record
+    (target/experiments/*/*/run-record.json), whatever its form (review P15-WO-07c finding 1)."""
+    out = [d for d in sorted(glob.glob(os.path.join(root, "target", "experiments", "*", "raw-run-*"))) if os.path.isdir(d)]
+    out.extend(redacted_dirs(root))
     for p in sorted(glob.glob(os.path.join(root, "target", "experiments", "*", "*", "run-record.json"))):
         od = (_load(p) or {}).get("outputDir")
         if od and not os.path.isabs(od) and ".." not in od.split("/"):
@@ -155,9 +176,23 @@ def counted(d):
     return None
 
 
+def has_redacted_copy(root, eid, od):
+    """The committed redacted copy of the run record's outputDir od exists: <id>/<basename of od>/ in the
+    nested layout (B), or a flat <id>/ (A, C, D, E, F; it holds no raw-run-NN/). A nested copy of
+    ANOTHER raw run of the same experiment does not excuse od (P15-WO-53)."""
+    if not eid or "/" in eid or eid in (".", ".."):
+        return False
+    d = os.path.join(redacted_root(root), eid)
+    if not os.path.isdir(d):
+        return False
+    if _nested(d):
+        return os.path.isdir(os.path.join(d, os.path.basename(od.rstrip("/"))))
+    return True
+
+
 def missing_raw_dirs(root):
     """Run records (scripts/run-experiment.sh, target/experiments/<id>/<UTC>/run-record.json) whose
-    outputDir is missing and whose experiment has no committed redacted copy (finding F3c: an
+    outputDir is missing and that have no committed redacted copy (has_redacted_copy; finding F3c: an
     `sbt clean` deletes target/). The ledger refuses then: it cannot count what it cannot see."""
     out = []
     for p in sorted(glob.glob(os.path.join(root, "target", "experiments", "*", "*", "run-record.json"))):
@@ -165,7 +200,7 @@ def missing_raw_dirs(root):
         od, eid = rr.get("outputDir"), rr.get("experimentId")
         if not od or os.path.isdir(os.path.join(root, od)):
             continue
-        if eid and os.path.isdir(os.path.join(root, "docs", "agent-runs", "phase-15", "verification", "experiments", eid)):
+        if has_redacted_copy(root, eid, od):
             continue
         out.append(od)
     return out
@@ -191,6 +226,10 @@ def ledger(root, exclude_spark_run=None, exclude_dir=None):
             if key[1] == exclude_spark_run and exclude_spark_run:
                 continue
             k = key if key[1] else ("loader-dir", d)
+            ctx = _load(os.path.join(d, "run-context.json")) or {}
+            if not key[1] and ctx.get("experimentId") and ctx.get("startedAt"):
+                # no Spark run recorded: the pass itself, so its raw dir and its redacted copy count once
+                k = ("loader-pass", ctx["experimentId"], ctx["startedAt"])
             if k not in best or n > best[k][0]:
                 best[k] = (n, d, basis)
             continue

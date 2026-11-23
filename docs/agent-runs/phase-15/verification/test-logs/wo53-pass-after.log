@@ -1,0 +1,46 @@
+# P15-WO-53 after log (experiment-engineer)
+# started (UTC): 2026-11-23T01:23:28Z
+# HEAD: 45b644d1dc52575d2b9748290a5a6b36a126c5c7
+# command: experiments/tests/wo53_logs.sh after <this log>, which runs
+#   (cd experiments/tests && SC_EXPERIMENT_LIB_DIR=<copy>/experiments/lib SC_EXPERIMENT_TEST_SCRIPTS_ROOT=<copy> PYTHONDONTWRITEBYTECODE=1 python3 -W default -m unittest test_wo53 -v)
+# copy: a fresh copy of experiments/ and load-tests/ under /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/ (removed after the run)
+# code under test, tests and fakes: the FINAL working-tree text (the copy equals the working tree):
+#   2696a88284401fdb2c1617d33f6b52b12a6bb15c68bea4a461c01d4b953c1e6e  experiments/pipeline/stage_run.py (final)
+#   f813bcb82e8cb4eb5cf327f38fc82053910e00177324f1d41bdb6da1f67b6d0c  experiments/lib/sc_vectors.py (final)
+#   78a2ad3f049e3e968000dfca34156bff23073b29e21e4311a4c4ec86bc0ccfc7  experiments/lib/sc_tools.py (final)
+#   d36baa0efcfb577a2f7526c0eb46b5e2115d76e757ff4ce97a5c95a7aeaa7aa4  experiments/tests/test_wo53.py (final)
+#   603bb4198224b36bd4c6f4b8195bfc9d9ff4df5b92d57bcda88b0967929f08a9  experiments/tests/wo53_logs.sh (final)
+#   cb066cbeb6e44ce5fa821c8c01a2ca4f74551cc49b0fd81446dc7202c70cdbc5  experiments/tests/fakes/aws (final)
+#   14b66514261f6227c5e712c4c9c5869dfdc304c2e0f6a68eea7d2d9d3241d8f4  experiments/tests/mutants.py (final)
+#   813cbea21f9ad156109183d356fe922ffa9899a4ee9810fb2c87bcc91b03da63  experiments/tests/test_retry_a_r3.py (final)
+#   30227e5819a239b0160dc7bac9e45e44c7ba20b3663a1137689235f0255469f1  experiments/tests/test_retry_c_r2.py (final)
+#   eb84bc10811ce5798f4af0072f3c18819b77ba740be2f5edf6f38227435bdd76  experiments/README.md (final)
+# ---- output ----
+test_each_citation_as_it_stands_in_the_working_tree (test_wo53.CitationTest) ... ok
+test_each_citation_held_its_text_when_written (test_wo53.CitationTest) ... ok
+test_every_line_citation_of_the_b4_retry_manifests_is_in_the_table (test_wo53.CitationTest) ... ok
+test_the_manifests_are_the_ones_committed_by_their_adding_commit (test_wo53.CitationTest) ... ok
+test_a_container_of_nested_copies_is_not_itself_a_run (test_wo53.NestedRedactedCopyLedgerTest) ... ok
+test_a_flat_copy_still_excuses_its_experiment (test_wo53.NestedRedactedCopyLedgerTest) ... ok
+test_a_loader_pass_without_a_spark_run_and_its_copy_count_once (test_wo53.NestedRedactedCopyLedgerTest) ... ok
+test_a_missing_raw_dir_is_excused_only_by_its_own_nested_copy (test_wo53.NestedRedactedCopyLedgerTest) ... ok
+test_a_nested_copy_is_counted_when_its_raw_dir_is_gone (test_wo53.NestedRedactedCopyLedgerTest) ... ok
+test_a_raw_dir_and_its_nested_copy_count_once (test_wo53.NestedRedactedCopyLedgerTest) ... ok
+test_flat_and_nested_copies_are_both_read_and_each_run_counts_once (test_wo53.NestedRedactedCopyLedgerTest) ... ok
+test_the_committed_copies_alone_count_b4 (test_wo53.NestedRedactedCopyLedgerTest)
+The repository's committed redacted copies only (as after a full `sbt clean`), linked into a sandbox: ... ok
+test_the_r1_reads_are_unreadable_not_changed (test_wo53.R1ReplayTest) ... ok
+test_a_changed_input_is_still_a_difference_and_nothing_is_unreadable (test_wo53.UnreadableInputTest) ... ok
+test_a_not_found_read_is_unreadable_with_its_exit_code (test_wo53.UnreadableInputTest) ... ok
+test_equal_inputs_pass_with_nothing_unreadable (test_wo53.UnreadableInputTest) ... ok
+test_failed_reads_are_refused_as_unreadable_not_as_changed (test_wo53.UnreadableInputTest) ... ok
+test_one_unreadable_and_one_changed_are_both_reported_apart (test_wo53.UnreadableInputTest) ... ok
+test_output_that_is_not_json_is_unreadable (test_wo53.UnreadableInputTest) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 4.894s
+
+OK
+# ---- end ----
+# finished (UTC): 2026-11-23T01:23:33Z
+# exit code: 0

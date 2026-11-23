@@ -71,6 +71,7 @@ class Tools:
         self.journal = store.journal(journal_name)
         self.calls = 0
         self.failures = 0
+        self.last_call = None
 
     def close(self):
         self.journal.close()
@@ -94,11 +95,14 @@ class Tools:
         self.calls += 1
         if rc != 0:
             self.failures += 1
+        # the journalled exit code and stderr head of the latest call, for a caller of aws_read that must
+        # say WHY a read failed (stage_run's input-checksum check, P15-WO-53); the same text as the journal
+        self.last_call = {"exitCode": rc, "stderrHead": err.decode("utf-8", "replace")[:600]}
         self.journal.append({
             "at": at, "service": service, "operation": op, "kind": kind,
             "args": [a for a in args], "profile": profile or "(caller default)",
             "exitCode": rc, "elapsedMs": int((time.monotonic() - started) * 1000),
-            "stderrHead": err.decode("utf-8", "replace")[:600],
+            "stderrHead": self.last_call["stderrHead"],
         })
         return rc, out, err
 

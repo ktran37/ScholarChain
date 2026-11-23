@@ -1,0 +1,618 @@
+# command: experiments/tests/run_tests.sh --mutants | HEAD: 45b644d1dc52575d2b9748290a5a6b36a126c5c7 | dirty:  M experiments/README.md; M experiments/lib/sc_tools.py; M experiments/lib/sc_vectors.py; M experiments/pipeline/stage_run.py; M experiments/tests/fakes/aws; M experiments/tests/mutants.py; M experiments/tests/test_retry_a_r3.py; M experiments/tests/test_retry_c_r2.py; M modules/storage/src/main/scala/org/scholarchain/storage/load/LoadModel.scala; M modules/storage/src/main/scala/org/scholarchain/storage/load/NeptuneLoad.scala; M modules/storage/src/main/scala/org/scholarchain/storage/load/RunLoader.scala; M modules/storage/src/test/scala/org/scholarchain/storage/load/NeptuneParallelismSpec.scala;?? docs/agent-runs/phase-15/verification/test-logs/experiment-tests-wo53.log;?? docs/agent-runs/phase-15/verification/test-logs/sbt-check-wo54.log;?? docs/agent-runs/phase-15/verification/test-logs/wo53-fail-before.log;?? docs/agent-runs/phase-15/verification/test-logs/wo53-pass-after.log;?? docs/agent-runs/phase-15/verification/test-logs/wo54-fail-before.log;?? docs/agent-runs/phase-15/verification/test-logs/wo54-pass-after.log;?? docs/agent-runs/phase-15/work-orders/P15-WO-53.md;?? docs/agent-runs/phase-15/work-orders/P15-WO-54.md;?? experiments/tests/test_wo53.py;?? experiments/tests/wo53_logs.sh;?? modules/storage/src/test/scala/org/scholarchain/storage/load/NeptuneFailureEdgeSpec.scala;?? modules/storage/src/test/scala/org/scholarchain/storage/load/RunLedgerCreateSpec.scala; | UTC: 2026-11-23T01:23:40Z
+# files (sha256, final):
+#   2696a88284401fdb2c1617d33f6b52b12a6bb15c68bea4a461c01d4b953c1e6e  experiments/pipeline/stage_run.py
+#   f813bcb82e8cb4eb5cf327f38fc82053910e00177324f1d41bdb6da1f67b6d0c  experiments/lib/sc_vectors.py
+#   78a2ad3f049e3e968000dfca34156bff23073b29e21e4311a4c4ec86bc0ccfc7  experiments/lib/sc_tools.py
+#   d36baa0efcfb577a2f7526c0eb46b5e2115d76e757ff4ce97a5c95a7aeaa7aa4  experiments/tests/test_wo53.py
+#   603bb4198224b36bd4c6f4b8195bfc9d9ff4df5b92d57bcda88b0967929f08a9  experiments/tests/wo53_logs.sh
+#   cb066cbeb6e44ce5fa821c8c01a2ca4f74551cc49b0fd81446dc7202c70cdbc5  experiments/tests/fakes/aws
+#   14b66514261f6227c5e712c4c9c5869dfdc304c2e0f6a68eea7d2d9d3241d8f4  experiments/tests/mutants.py
+#   813cbea21f9ad156109183d356fe922ffa9899a4ee9810fb2c87bcc91b03da63  experiments/tests/test_retry_a_r3.py
+#   30227e5819a239b0160dc7bac9e45e44c7ba20b3663a1137689235f0255469f1  experiments/tests/test_retry_c_r2.py
+#   eb84bc10811ce5798f4af0072f3c18819b77ba740be2f5edf6f38227435bdd76  experiments/README.md
+::step:: unit and end-to-end tests (python3 -m unittest discover)
+test_tables_and_plot_from_raw_c_output (test_derive.DeriveTest) ... ok
+test_a_recorded_stored_mismatch_exits_3 (test_e2e.EmbeddingBacklogTest) ... ok
+test_a_sum_above_accepted_from_redelivery_is_reported_not_failed (test_e2e.EmbeddingBacklogTest) ... ok
+test_already_stored_counts_toward_the_stored_check (test_e2e.EmbeddingBacklogTest) ... ok
+test_dirty_baseline_refuses_and_sends_nothing (test_e2e.EmbeddingBacklogTest) ... ok
+test_more_written_than_accepted_exits_3 (test_e2e.EmbeddingBacklogTest) ... ok
+test_no_scaling_seen_exits_3_with_the_failing_values (test_e2e.EmbeddingBacklogTest) ... ok
+test_only_runs_without_counters_leave_the_check_not_recorded_and_do_not_fail (test_e2e.EmbeddingBacklogTest) ... ok
+test_query_cap_below_count_is_refused_before_any_send (test_e2e.EmbeddingBacklogTest) ... ok
+test_sends_exactly_count_messages_and_sees_scale_out_and_in (test_e2e.EmbeddingBacklogTest) ... ok
+test_vector_cap_preflight_refuses_before_any_send (test_e2e.EmbeddingBacklogTest) ... ok
+test_poison_dead_lettered_duplicate_and_recovery (test_e2e.FailureRecoveryTest) ... ok
+test_cost_stop_rule_stops_without_explain (test_e2e.QueryLoadTest) ... ok
+test_level_and_total_caps_hold_exactly (test_e2e.QueryLoadTest) ... ok
+test_levels_above_total_cap_refused_before_any_request (test_e2e.QueryLoadTest) ... ok
+test_more_clients_than_max_clients_refused (test_e2e.QueryLoadTest) ... ok
+test_another_served_run_stops_e_after_the_first_answer (test_e2e.RetrievalModesTest) ... ok
+test_query_set_larger_than_cap_is_refused (test_e2e.RetrievalModesTest) ... ok
+test_runs_frozen_set_once_each_and_scores_three_views (test_e2e.RetrievalModesTest) ... ok
+test_tampered_query_set_is_refused (test_e2e.RetrievalModesTest) ... ok
+test_c_and_f_chunks_are_disjoint_and_carry_no_author_field (test_jobs.JobsTest) ... ok
+test_chunks_sha_mismatch_is_refused (test_jobs.JobsTest) ... ok
+test_every_c_job_is_accepted_by_the_worker_rules (test_jobs.JobsTest) ... ok
+test_experiment_run_id_is_never_a_served_run_and_is_stable (test_jobs.JobsTest) ... ok
+test_poison_is_refused_by_text_hash_only (test_jobs.JobsTest) ... ok
+test_header_file_must_be_outside_the_repository_and_mode_600 (test_lib.ApiHeaderFileTest) ... ok
+test_context_records_tool_overrides (test_lib.CountersAndContextTest) ... ok
+test_context_refuses_without_runner_variables (test_lib.CountersAndContextTest) ... ok
+test_counters_json_has_integer_total_queries (test_lib.CountersAndContextTest) ... ok
+test_counters_refuse_bad_values (test_lib.CountersAndContextTest) ... ok
+test_live_run_without_overrides_is_accepted (test_lib.CountersAndContextTest) ... ok
+test_offline_sentinel_needs_the_offline_region_and_vice_versa (test_lib.CountersAndContextTest) ... ok
+test_overrides_in_a_live_run_are_refused (test_lib.CountersAndContextTest) ... ok
+test_cap_is_never_exceeded_under_concurrency (test_lib.QueryBudgetTest) ... ok
+test_level_caps_and_total_cap_both_hold (test_lib.QueryBudgetTest) ... ok
+test_zero_cap_sends_nothing (test_lib.QueryBudgetTest) ... ok
+test_create_only_refuses_a_file_written_by_someone_else (test_lib.RawStoreTest) ... ok
+test_create_only_refuses_an_existing_file (test_lib.RawStoreTest) ... ok
+test_journal_is_create_only_and_read_only_after_close (test_lib.RawStoreTest) ... ok
+test_path_traversal_and_absolute_paths_refused (test_lib.RawStoreTest) ... ok
+test_seal_writes_sha256sums_once_and_refuses_later_writes (test_lib.RawStoreTest) ... ok
+test_written_files_are_read_only (test_lib.RawStoreTest) ... ok
+test_mutating_aws_operations_are_refused_before_any_call (test_lib.ToolPolicyTest) ... ok
+test_only_approved_scripts_run (test_lib.ToolPolicyTest) ... ok
+test_read_calls_use_the_read_profile_and_are_journalled (test_lib.ToolPolicyTest) ... ok
+test_send_input_comes_from_a_private_temp_file_that_is_removed (test_lib.ToolPolicyTest)
+P15-WO-27: Experiment C raw-run-01 sent 0 of 300 (exit 252, "Invalid JSON received" for ... ok
+test_send_requires_profile_and_at_most_ten_entries (test_lib.ToolPolicyTest) ... ok
+test_the_fake_cli_refuses_dev_stdin_like_the_real_one (test_lib.ToolPolicyTest) ... ok
+test_all_twelve_validate_against_the_runner_schema (test_manifests.ManifestTest) ... ok
+test_committed_inputs_match_their_quoted_sha256 (test_manifests.ManifestTest) ... ok
+test_cost_bounds_match_the_proposed_cost_table (test_manifests.ManifestTest) ... ok
+test_dataset_pins_match_the_dataset_manifest (test_manifests.ManifestTest) ... ok
+test_experiment_costs_match_the_cost_table (test_manifests.ManifestTest) ... ok
+test_ids_paths_output_dirs_and_commands (test_manifests.ManifestTest) ... ok
+test_query_caps (test_manifests.ManifestTest) ... ok
+test_query_set_firewall_and_composition (test_manifests.ManifestTest) ... ok
+test_snapshot_labels_later_than_phase14_and_b_after_a (test_manifests.ManifestTest) ... ok
+test_stages_chain_and_share_their_parameters (test_manifests.ManifestTest) ... ok
+test_validator_rejects_a_broken_manifest (test_manifests.ManifestTest) ... ok
+test_vector_cap_shares_add_up_to_at_most_10000 (test_manifests.ManifestTest) ... ok
+test_a_bare_twelve_digit_rule_would_change_metric_values (test_redact.RedactTest)
+Reference finding for infra-engineer: the archive script's bare rule rewrites metrics. ... ok
+test_a_changed_numeric_string_fails_the_check (test_redact.RedactTest) ... ok
+test_changed_raw_file_is_refused (test_redact.RedactTest) ... ok
+test_identifiers_go_and_every_number_and_timestamp_stays (test_redact.RedactTest) ... ok
+test_ipv4_like_value_outside_an_address_context_fails_the_check (test_redact.RedactTest) ... ok
+test_json_lines_with_a_number_and_text_at_one_path_pass_for_an_identical_copy (test_redact.RedactTest)
+P15-WO-27: experiment-redact/1 reported "a numeric string differs at /args[7]" for a ... ok
+test_non_empty_out_is_refused (test_redact.RedactTest) ... ok
+test_raw_directory_is_not_an_absolute_home_path_and_offline_runs_are_flagged (test_redact.RedactTest) ... ok
+test_unredacted_sha256_of_every_raw_file_is_recorded (test_redact.RedactTest) ... ok
+test_a_pointer_without_its_source_document_matches_nothing (test_retrieval.MetricsTest) ... ok
+test_answer_behaviour_for_unsupported_questions (test_retrieval.MetricsTest) ... ok
+test_per_source_lists_keep_fused_order_and_relevance (test_retrieval.MetricsTest) ... ok
+test_recall_precision_mrr_ndcg (test_retrieval.MetricsTest) ... ok
+test_text_style_relevance_is_by_work_identity_not_by_name (test_retrieval.MetricsTest) ... ok
+test_a_line_without_a_cost_makes_the_sum_a_lower_bound (test_retrieval.ModelCallCostsTest) ... ok
+test_no_line_while_workflows_ran_is_not_recorded_not_zero (test_retrieval.ModelCallCostsTest) ... ok
+test_a_rejected_plan_after_a_one_attempt_planner_call_settles_at_the_counters (test_retrieval.ModelCostTest)
+P15-WO-37b N1: plannerFailure is also set when the planner call succeeded and only the plan was ... ok
+test_only_clean_model_calls_settle_at_the_counters (test_retrieval.ModelCostTest)
+experiment-query/2 (P15-WO-37a C1): audit tokens are not billed tokens (models-v4 Cost ledger). ... ok
+test_timeouts_and_server_errors_are_charged_the_worst_case (test_retrieval.ModelCostTest) ... ok
+test_rebuild_is_byte_identical_and_absent_people_are_absent (test_retrieval.QuerySetRuleTest) ... ok
+test_a_loader_dir_without_stage_result_counts_the_cap_it_ran_with (test_retry.LedgerFixesTest) ... ok
+test_a_null_withheld_counter_is_not_recorded (test_retry.LedgerFixesTest) ... ok
+test_a_run_record_outputdir_of_any_form_is_counted (test_retry.LedgerFixesTest) ... ok
+test_a_run_record_without_its_raw_dir_refuses (test_retry.LedgerFixesTest) ... ok
+test_c_and_f_count_max_of_written_and_accepted (test_retry.LedgerFixesTest) ... ok
+test_c_counts_messages_sent_and_runs_without_summary_count_their_upper_bound (test_retry.LedgerFixesTest) ... ok
+test_c_sends_that_may_have_reached_sqs_still_count (test_retry.LedgerFixesTest) ... ok
+test_c_sends_the_cli_refused_before_any_request_count_zero (test_retry.LedgerFixesTest)
+P15-WO-27: C attempt 1 was killed without a summary after 30 sends that all exited 252 ... ok
+test_a_retry_outputdir_outside_the_ledger_form_is_refused (test_retry.RetryRuleTest) ... ok
+test_a_retry_that_changes_anything_else_is_refused (test_retry.RetryRuleTest) ... ok
+test_a_second_retry_is_compared_with_the_canonical_manifest (test_retry.RetryRuleTest) ... ok
+test_added_a3_and_a4_retries_are_accepted (test_retry.RetryRuleTest) ... ok
+test_other_changes_are_refused (test_retry.RetryRuleTest) ... ok
+test_a4_retry_resumes_and_reports_withheld_from_the_writing_pass (test_retry.RetryRunTest) ... ok
+test_a_retry_with_another_change_in_the_diff_is_refused (test_retry.RetryRunTest) ... ok
+test_added_between_stages_each_would_be_refused (test_retry_a_r2.ARestartManifestsTest)
+Why the four are committed together BEFORE the A1 rerun: --attempt is not a free retry ... ok
+test_each_differs_from_its_canonical_only_by_attempt_record_and_chain (test_retry_a_r2.ARestartManifestsTest) ... ok
+test_records_are_new_one_per_stage_and_of_the_stage_kind (test_retry_a_r2.ARestartManifestsTest) ... ok
+test_stage_run_accepts_each_command (test_retry_a_r2.ARestartManifestsTest) ... ok
+test_the_chain_reads_only_the_r2_outputs (test_retry_a_r2.ARestartManifestsTest) ... ok
+test_the_four_validate_against_the_runner_schema (test_retry_a_r2.ARestartManifestsTest) ... ok
+test_the_vector_cap_share_is_unchanged (test_retry_a_r2.ARestartManifestsTest) ... ok
+test_a_code_change_after_a1_r3_refuses_the_next_stage (test_retry_a_r3.AAttempt3ChainTest) ... ok
+test_a_failed_spark_execution_is_labelled_and_records_what_the_script_wrote (test_retry_a_r3.AAttempt3ChainTest) ... ok
+test_a_runtime_object_changed_after_the_spark_stage_refuses_the_loader (test_retry_a_r3.AAttempt3ChainTest) ... ok
+test_a_spark_run_without_runtime_checksums_is_failed (test_retry_a_r3.AAttempt3ChainTest) ... ok
+test_the_attempt3_chain_is_one_experiment_and_compares_the_runtime (test_retry_a_r3.AAttempt3ChainTest) ... ok
+test_added_between_stages_each_would_be_refused (test_retry_a_r3.AAttempt3ManifestsTest)
+Why the four are committed (with P15-WO-24) BEFORE the A1-r3 run: --attempt is not a free ... ok
+test_bounds_and_the_vector_cap_share_are_unchanged (test_retry_a_r3.AAttempt3ManifestsTest) ... ok
+test_each_differs_from_its_canonical_only_by_attempt_record_and_chain (test_retry_a_r3.AAttempt3ManifestsTest) ... ok
+test_records_are_new_one_per_stage_and_of_the_stage_kind (test_retry_a_r3.AAttempt3ManifestsTest) ... ok
+test_stage_run_accepts_each_command (test_retry_a_r3.AAttempt3ManifestsTest) ... ok
+test_the_chain_reads_only_the_r3_outputs (test_retry_a_r3.AAttempt3ManifestsTest) ... ok
+test_the_four_validate_against_the_runner_schema (test_retry_a_r3.AAttempt3ManifestsTest) ... ok
+test_the_r2_manifests_are_untouched_by_the_restart (test_retry_a_r3.AAttempt3ManifestsTest) ... ok
+test_absent_script_or_prefix_is_false_and_the_prefix_is_true (test_retry_a_r3.SparkRuntimeScriptCheckTest) ... ok
+test_subset_matches_by_prefix_only (test_retry_a_r3.SparkRuntimeScriptCheckTest) ... ok
+test_a_code_change_after_a1_r3_refuses_the_next_stage (test_retry_a_r4.AAttempt4ChainTest) ... ok
+test_a_failed_spark_execution_is_labelled_and_records_what_the_script_wrote (test_retry_a_r4.AAttempt4ChainTest) ... ok
+test_a_runtime_object_changed_after_the_spark_stage_refuses_the_loader (test_retry_a_r4.AAttempt4ChainTest) ... ok
+test_a_spark_run_without_runtime_checksums_is_failed (test_retry_a_r4.AAttempt4ChainTest) ... ok
+test_the_attempt3_chain_is_one_experiment_and_compares_the_runtime (test_retry_a_r4.AAttempt4ChainTest) ... ok
+test_added_between_stages_each_would_be_refused (test_retry_a_r4.AAttempt4ManifestsTest)
+Why the four are committed (with P15-WO-24) BEFORE the A1-r3 run: --attempt is not a free ... ok
+test_bounds_and_the_vector_cap_share_are_unchanged (test_retry_a_r4.AAttempt4ManifestsTest) ... ok
+test_each_differs_from_its_canonical_only_by_attempt_record_and_chain (test_retry_a_r4.AAttempt4ManifestsTest) ... ok
+test_records_are_new_one_per_stage_and_of_the_stage_kind (test_retry_a_r4.AAttempt4ManifestsTest) ... ok
+test_stage_run_accepts_each_command (test_retry_a_r4.AAttempt4ManifestsTest) ... ok
+test_the_chain_reads_only_the_r3_outputs (test_retry_a_r4.AAttempt4ManifestsTest) ... ok
+test_the_four_validate_against_the_runner_schema (test_retry_a_r4.AAttempt4ManifestsTest) ... ok
+test_the_r2_manifests_are_untouched_by_the_restart (test_retry_a_r4.AAttempt4ManifestsTest) ... ok
+test_the_r4_records_are_the_named_ones (test_retry_a_r4.AAttempt4ManifestsTest) ... ok
+test_the_retry_reason_names_the_a3_r3_failure_and_its_fix (test_retry_a_r4.AAttempt4ManifestsTest) ... ok
+test_a_code_change_after_a1_r3_refuses_the_next_stage (test_retry_a_r5.AAttempt5ChainTest) ... ok
+test_a_failed_spark_execution_is_labelled_and_records_what_the_script_wrote (test_retry_a_r5.AAttempt5ChainTest) ... ok
+test_a_runtime_object_changed_after_the_spark_stage_refuses_the_loader (test_retry_a_r5.AAttempt5ChainTest) ... ok
+test_a_spark_run_without_runtime_checksums_is_failed (test_retry_a_r5.AAttempt5ChainTest) ... ok
+test_the_attempt3_chain_is_one_experiment_and_compares_the_runtime (test_retry_a_r5.AAttempt5ChainTest) ... ok
+test_added_between_stages_each_would_be_refused (test_retry_a_r5.AAttempt5ManifestsTest)
+Why the four are committed (with P15-WO-24) BEFORE the A1-r3 run: --attempt is not a free ... ok
+test_bounds_and_the_vector_cap_share_are_unchanged (test_retry_a_r5.AAttempt5ManifestsTest) ... ok
+test_each_differs_from_its_canonical_only_by_attempt_record_and_chain (test_retry_a_r5.AAttempt5ManifestsTest) ... ok
+test_each_r5_differs_from_its_r4_only_by_attempt_record_chain_and_reason (test_retry_a_r5.AAttempt5ManifestsTest) ... ok
+test_records_are_new_one_per_stage_and_of_the_stage_kind (test_retry_a_r5.AAttempt5ManifestsTest) ... ok
+test_stage_run_accepts_each_command (test_retry_a_r5.AAttempt5ManifestsTest) ... ok
+test_the_chain_reads_only_the_r3_outputs (test_retry_a_r5.AAttempt5ManifestsTest) ... ok
+test_the_four_validate_against_the_runner_schema (test_retry_a_r5.AAttempt5ManifestsTest) ... ok
+test_the_r2_manifests_are_untouched_by_the_restart (test_retry_a_r5.AAttempt5ManifestsTest) ... ok
+test_the_r5_records_are_the_named_ones (test_retry_a_r5.AAttempt5ManifestsTest) ... ok
+test_the_retry_reason_names_the_a3_r4_failure_and_its_fixes (test_retry_a_r5.AAttempt5ManifestsTest) ... ok
+test_a_cap_above_the_pinned_one_or_another_spark_run_is_refused (test_retry_b4_r1.B4R1LedgerTest) ... ok
+test_b4_brings_the_ledger_to_10000_and_r1_reuses_its_pinned_cap (test_retry_b4_r1.B4R1LedgerTest) ... ok
+test_the_r1_pass_is_not_counted_again (test_retry_b4_r1.B4R1LedgerTest) ... ok
+test_everything_else_is_b4s (test_retry_b4_r1.B4R1ManifestTest) ... ok
+test_it_validates_and_differs_from_b4_only_in_the_retry_fields (test_retry_b4_r1.B4R1ManifestTest) ... ok
+test_the_b4_manifest_is_the_one_that_ran (test_retry_b4_r1.B4R1ManifestTest) ... ok
+test_the_retry_fields (test_retry_b4_r1.B4R1ManifestTest) ... ok
+test_the_retry_reason_states_the_b4_pass (test_retry_b4_r1.B4R1ManifestTest) ... ok
+test_r1_is_refused_before_its_script_when_the_tests_are_committed_with_it (test_retry_b4_r1.B4R1PassTest) ... ok
+test_r1_resumes_the_same_spark_run_with_b3_as_previous_and_writes_no_new_ledger_count (test_retry_b4_r1.B4R1PassTest) ... ok
+test_r1_with_another_attempt_is_refused_by_the_attempt_check (test_retry_b4_r1.B4R1PassTest) ... ok
+test_attempt_and_previous_match_b3 (test_retry_b4_r1.B4R1RetryRuleTest) ... ok
+test_the_retry_rule_accepts_the_added_r1_manifest (test_retry_b4_r1.B4R1RetryRuleTest) ... ok
+test_the_retry_rule_refuses_it_with_any_other_change_since_b3 (test_retry_b4_r1.B4R1RetryRuleTest) ... ok
+test_r1_counts_nothing_and_r2_reuses_the_pinned_cap (test_retry_b4_r2.B4R2LedgerTest) ... ok
+test_the_r2_pass_is_not_counted_again (test_retry_b4_r2.B4R2LedgerTest) ... ok
+test_everything_else_is_r1s_and_b4s (test_retry_b4_r2.B4R2ManifestTest) ... ok
+test_it_validates_and_differs_from_r1_only_in_the_retry_fields (test_retry_b4_r2.B4R2ManifestTest) ... ok
+test_the_b4_and_r1_manifests_are_the_ones_that_ran (test_retry_b4_r2.B4R2ManifestTest) ... ok
+test_the_r1_facts_match_its_committed_evidence (test_retry_b4_r2.B4R2ManifestTest) ... ok
+test_the_retry_fields (test_retry_b4_r2.B4R2ManifestTest) ... ok
+test_the_retry_reason_states_the_b4_and_r1_passes (test_retry_b4_r2.B4R2ManifestTest) ... ok
+test_r2_is_refused_before_its_script_when_the_tests_are_committed_with_it (test_retry_b4_r2.B4R2PassTest) ... ok
+test_r2_resumes_the_same_spark_run_with_b3_as_previous_and_writes_no_new_ledger_count (test_retry_b4_r2.B4R2PassTest) ... ok
+test_r2_with_another_attempt_is_refused_by_the_attempt_check (test_retry_b4_r2.B4R2PassTest) ... ok
+test_attempt_and_previous_match_b3 (test_retry_b4_r2.B4R2RetryRuleTest) ... ok
+test_the_retry_rule_accepts_the_chain_that_adds_r1_and_r2 (test_retry_b4_r2.B4R2RetryRuleTest) ... ok
+test_the_retry_rule_refuses_it_with_any_other_change_since_b3 (test_retry_b4_r2.B4R2RetryRuleTest) ... ok
+test_r2_is_counted_once_with_b4_and_r3_reuses_the_pinned_cap (test_retry_b4_r3.B4R3LedgerTest) ... ok
+test_the_r3_pass_is_not_counted_again (test_retry_b4_r3.B4R3LedgerTest) ... ok
+test_everything_else_is_r2s_and_b4s (test_retry_b4_r3.B4R3ManifestTest) ... ok
+test_it_validates_and_differs_from_r2_only_in_the_retry_fields (test_retry_b4_r3.B4R3ManifestTest) ... ok
+test_the_b4_and_r1_facts_are_r2s_verbatim (test_retry_b4_r3.B4R3ManifestTest) ... ok
+test_the_b4_r1_and_r2_manifests_are_the_ones_that_ran (test_retry_b4_r3.B4R3ManifestTest) ... ok
+test_the_r2_facts_match_its_committed_evidence (test_retry_b4_r3.B4R3ManifestTest) ... ok
+test_the_retry_fields (test_retry_b4_r3.B4R3ManifestTest) ... ok
+test_the_retry_reason_states_the_r2_pass_and_the_diagnosis (test_retry_b4_r3.B4R3ManifestTest) ... ok
+test_r3_ending_incomplete_again_is_kept_and_still_counts_nothing_new (test_retry_b4_r3.B4R3PassTest) ... ok
+test_r3_is_refused_before_its_script_when_the_tests_are_committed_with_it (test_retry_b4_r3.B4R3PassTest) ... ok
+test_r3_resumes_the_same_spark_run_with_b3_as_previous_and_writes_no_new_ledger_count (test_retry_b4_r3.B4R3PassTest) ... ok
+test_r3_with_another_attempt_is_refused_by_the_attempt_check (test_retry_b4_r3.B4R3PassTest) ... ok
+test_attempt_and_previous_match_b3 (test_retry_b4_r3.B4R3RetryRuleTest) ... ok
+test_the_retry_rule_accepts_the_chain_that_adds_r1_r2_and_r3 (test_retry_b4_r3.B4R3RetryRuleTest) ... ok
+test_the_retry_rule_refuses_an_r3_output_dir_that_is_not_new_and_its_own (test_retry_b4_r3.B4R3RetryRuleTest) ... ok
+test_the_retry_rule_refuses_it_with_any_other_change_since_b3 (test_retry_b4_r3.B4R3RetryRuleTest) ... ok
+test_it_differs_from_the_canonical_only_by_id_outputdir_and_retry_text (test_retry_c_r2.CRetryManifestTest) ... ok
+test_it_validates_against_the_runner_schema (test_retry_c_r2.CRetryManifestTest) ... ok
+test_the_vector_plan_still_fits_with_attempt_1_counted_as_zero (test_retry_c_r2.CRetryManifestTest) ... ok
+test_the_retry_sends_300_and_its_ledger_counts_attempt_1_as_zero (test_retry_c_r2.CRetryRunTest) ... ok
+test_two_c_runs_and_a_and_f_leave_8397_for_b (test_retry_c_r3.CRetry3LedgerTest) ... ok
+test_it_differs_from_r2_only_by_id_outputdir_and_retry_text (test_retry_c_r3.CRetry3ManifestTest) ... ok
+test_it_validates_against_the_runner_schema (test_retry_c_r3.CRetry3ManifestTest) ... ok
+test_the_cap_arithmetic_with_c_r3_counted (test_retry_c_r3.CRetry3ManifestTest) ... ok
+test_the_retry_sends_300_and_the_ledger_counts_c_r2 (test_retry_c_r3.CRetry3RunTest) ... ok
+test_a_crash_after_the_script_ran_is_failed_and_sealed (test_stages.ChainTest) ... ok
+test_a_rerun_of_the_same_spark_run_reuses_its_pinned_cap (test_stages.ChainTest) ... ok
+test_er_without_its_own_summary_is_failed_not_guessed (test_stages.ChainTest) ... ok
+test_loader_cap_comes_from_the_remaining_vector_budget (test_stages.ChainTest) ... ok
+test_missing_checksums_are_not_recorded_offline (test_stages.ChainTest) ... ok
+test_no_vector_budget_left_refuses_the_loader (test_stages.ChainTest) ... ok
+test_second_er_and_spark_runs_under_one_snapshot_pick_this_chain (test_stages.ChainTest) ... ok
+test_staged_input_changed_between_stages_is_refused (test_stages.ChainTest) ... ok
+test_an_already_loaded_pass_never_reports_zero_withheld (test_stages.LoaderSummaryTest) ... ok
+test_capped_load_counters (test_stages.LoaderSummaryTest) ... ok
+test_combine_reports_a_broken_chain (test_stages.StageTest) ... ok
+test_er_refuses_a_record_with_another_command (test_stages.StageTest) ... ok
+test_er_refuses_when_code_changed_since_previous_stage (test_stages.StageTest) ... ok
+test_er_refuses_when_previous_raw_file_changed (test_stages.StageTest) ... ok
+test_er_refuses_without_a_succeeded_run_record (test_stages.StageTest) ... ok
+test_failed_hadoop_stage_is_kept_and_blocks_the_next_stage (test_stages.StageTest) ... ok
+test_four_stages_form_one_experiment (test_stages.StageTest) ... ok
+test_next_record_prints_the_lines_the_stage_checks (test_stages.StageTest) ... ok
+test_terraform_output_change_between_stages_is_refused (test_stages.StageTest) ... ok
+test_untracked_record_refuses_before_any_script (test_stages.StageTest) ... ok
+test_capacity_timeline_from_list_instances (test_summarize.CapacityAndScalingTest) ... ok
+test_chain_run_pickers (test_summarize.CapacityAndScalingTest) ... ok
+test_drain_time_and_worker_runs (test_summarize.CapacityAndScalingTest) ... ok
+test_evidence_lookup_writes (test_summarize.CapacityAndScalingTest) ... ok
+test_percentiles (test_summarize.CapacityAndScalingTest) ... ok
+test_scaling_events (test_summarize.CapacityAndScalingTest) ... ok
+test_input_mix_and_decisions_per_task (test_summarize.ErSummaryTest) ... ok
+test_no_batch_run_and_missing_size (test_summarize.ErSummaryTest) ... ok
+test_actual_work_counts_come_from_the_job_counters (test_summarize.HadoopSummaryTest) ... ok
+test_missing_framework_counters_are_not_recorded_never_zero (test_summarize.HadoopSummaryTest) ... ok
+test_one_job_without_framework_counters_is_listed_and_left_out_of_totals (test_summarize.HadoopSummaryTest) ... ok
+test_missing_entries_are_not_recorded (test_summarize.LoadManifestTest) ... ok
+test_recorded_spark_load_manifest (test_summarize.LoadManifestTest) ... ok
+test_access_denied_under_curated_hadoop (test_summarize.StepLogTest) ... ok
+test_heap_export_and_clean_stderr (test_summarize.StepLogTest) ... ok
+test_logs_not_fetched_are_not_recorded (test_summarize.StepLogTest) ... ok
+test_marker_in_stdout_only_is_not_counted_as_stderr (test_summarize.StepLogTest) ... ok
+test_missing_heap_line_is_not_recorded (test_summarize.StepLogTest) ... ok
+test_temporary_files_remain_found_in_stderr (test_summarize.StepLogTest) ... ok
+test_a_j_dash_inside_another_word_is_not_a_cluster_id (test_wo33_fixes.ClusterIdTest) ... ok
+test_the_whole_cluster_id_is_kept (test_wo33_fixes.ClusterIdTest) ... ok
+test_the_worker_filter_matches_the_deployed_batch_run_line_and_scaling_gets_the_window (test_wo33_fixes.CollectAfterTest) ... ok
+test_a_bare_json_number_equal_to_the_account_fails_closed (test_wo33_fixes.RedactEscapedAccountTest) ... ok
+test_an_escaped_account_field_alone_makes_the_account_known (test_wo33_fixes.RedactEscapedAccountTest) ... ok
+test_the_account_goes_from_escaped_account_fields_and_known_account_runs (test_wo33_fixes.RedactEscapedAccountTest) ... ok
+test_a_failed_activity_does_not_move_the_derived_count (test_wo33_fixes.ScalingEventsTest) ... ok
+test_activities_outside_the_window_are_left_out (test_wo33_fixes.ScalingEventsTest) ... ok
+test_an_explicit_from_wins_and_no_baseline_leaves_the_first_unknown (test_wo33_fixes.ScalingEventsTest) ... ok
+test_c_r2_activities_count_one_scale_out_and_one_scale_in (test_wo33_fixes.ScalingEventsTest) ... ok
+test_the_order_is_by_parsed_time_not_by_text (test_wo33_fixes.ScalingEventsTest) ... ok
+test_a_counted_run_without_a_key_is_not_recorded_never_zero (test_wo33_fixes.WorkerRunsTest) ... ok
+test_a_run_that_started_before_the_experiment_is_listed_apart (test_wo33_fixes.WorkerRunsTest) ... ok
+test_an_excluded_run_does_not_turn_the_totals_into_not_recorded (test_wo33_fixes.WorkerRunsTest) ... ok
+test_only_empty_counter_runs_give_not_recorded_totals (test_wo33_fixes.WorkerRunsTest) ... ok
+test_other_families_and_the_old_invented_line_are_not_worker_runs (test_wo33_fixes.WorkerRunsTest) ... ok
+test_real_format_batch_run_lines_are_read_from_counters_and_provenance (test_wo33_fixes.WorkerRunsTest) ... ok
+test_a_rejected_plan_after_a_clean_planner_call_settles_at_the_counters (test_wo37_d_e_on_a.DCollectorScalingWindowTest) ... ok
+test_activities_before_the_baseline_are_listed_apart_and_never_seed_from (test_wo37_d_e_on_a.DCollectorScalingWindowTest) ... ok
+test_an_unreadable_service_leaves_the_baseline_not_recorded (test_wo37_d_e_on_a.DCollectorScalingWindowTest) ... ok
+test_clean_model_calls_settle_at_the_counters (test_wo37_d_e_on_a.DCollectorScalingWindowTest) ... ok
+test_clients_stopped_by_the_model_budget_are_counted_per_level (test_wo37_d_e_on_a.DCollectorScalingWindowTest) ... ok
+test_d_r1_rotates_only_the_24_graph_style_questions (test_wo37_d_e_on_a.DCollectorScalingWindowTest) ... ok
+test_events_of_an_underivable_kind_are_counted (test_wo37_d_e_on_a.DCollectorScalingWindowTest) ... ok
+test_logs_are_read_after_the_settle_delay_and_the_note_is_recorded (test_wo37_d_e_on_a.DCollectorScalingWindowTest) ... ok
+test_retried_model_calls_settle_at_the_worst_case_and_the_call_log_is_summed (test_wo37_d_e_on_a.DCollectorScalingWindowTest) ... ok
+test_scaling_is_counted_in_the_window_from_the_baseline (test_wo37_d_e_on_a.DCollectorScalingWindowTest) ... ok
+test_the_service_is_sampled_before_the_first_level_and_around_each_level (test_wo37_d_e_on_a.DCollectorScalingWindowTest) ... ok
+test_a_share_that_is_not_recorded_is_reported_not_formatted (test_wo37_d_e_on_a.ERetrievalOnATest) ... ok
+test_a_vector_cap_pass_of_another_spark_run_is_refused_before_any_query (test_wo37_d_e_on_a.ERetrievalOnATest) ... ok
+test_a_vector_cap_source_that_wrote_no_vectors_is_refused_before_any_query (test_wo37_d_e_on_a.ERetrievalOnATest) ... ok
+test_another_served_run_stops_e_r1 (test_wo37_d_e_on_a.ERetrievalOnATest) ... ok
+test_e_r1_records_the_vector_subset_forms_and_controls (test_wo37_d_e_on_a.ERetrievalOnATest) ... ok
+test_e_settles_retried_queries_at_the_worst_case (test_wo37_d_e_on_a.ERetrievalOnATest) ... ok
+test_listed_vectors_are_compared_with_the_vectors_put (test_wo37_d_e_on_a.ERetrievalOnATest) ... ok
+test_rebuild_is_byte_identical_and_every_named_person_is_unique_in_a (test_wo37_d_e_on_a.QuerySetRule4OnATest) ... ok
+test_a_changed_enrichment_sample_is_refused (test_wo37_d_e_on_a.QuerySetRule4SyntheticTest) ... ok
+test_only_records_whose_every_author_is_safe_are_used (test_wo37_d_e_on_a.QuerySetRule4SyntheticTest) ... ok
+test_the_fold_matches_the_rag_name_fold (test_wo37_d_e_on_a.QuerySetRule4SyntheticTest) ... ok
+test_a_listing_that_is_not_the_pinned_one_is_refused (test_wo37_d_e_on_a.QuerySetRule5SyntheticTest) ... ok
+test_only_loaded_works_of_the_served_run_not_used_by_rule_4 (test_wo37_d_e_on_a.QuerySetRule5SyntheticTest) ... ok
+test_both_validate_against_the_runner_schema (test_wo37_d_e_on_a.R1ManifestsTest) ... ok
+test_ids_outputs_and_retry_of_the_unrun_originals (test_wo37_d_e_on_a.R1ManifestsTest) ... ok
+test_levels_caps_and_the_proposed_bound (test_wo37_d_e_on_a.R1ManifestsTest) ... ok
+test_query_set_and_served_run_come_from_a (test_wo37_d_e_on_a.R1ManifestsTest) ... ok
+test_command_differs_from_r1_only_in_the_query_set_and_the_budget (test_wo37c_e_r2.ER2ManifestTest) ... ok
+test_headroom_of_three_worst_case_settles_and_the_bound (test_wo37c_e_r2.ER2ManifestTest) ... ok
+test_query_set_is_rule_5_over_rule_4_unchanged (test_wo37c_e_r2.ER2ManifestTest) ... ok
+test_schema_ids_and_retry_of_the_unrun_r1 (test_wo37c_e_r2.ER2ManifestTest) ... ok
+test_rebuild_is_byte_identical_and_the_derived_list_matches_the_listing (test_wo37c_e_r2.ER2RebuildTest) ... ok
+test_e_r2_runs_42_and_scores_the_loaded_titles_apart (test_wo37c_e_r2.ER2RunTest) ... ok
+test_a_combined_a_chain_reports_k0 (test_wo40_b_cap.BChainTest) ... ok
+test_a_later_vector_run_lowers_the_cap_and_the_8397_record_no_longer_matches (test_wo40_b_cap.BChainTest) ... ok
+test_the_b_chain_is_one_experiment_with_k5_and_the_8397_cap (test_wo40_b_cap.BChainTest) ... ok
+test_a_change_to_a_b_manifest_between_b_stages_is_refused (test_wo40_b_cap.BManifestsTest) ... ok
+test_b4_cap_is_what_the_ledger_leaves_and_the_chain_shares_the_budget (test_wo40_b_cap.BManifestsTest) ... ok
+test_bounds_to_match_p15_wo_39 (test_wo40_b_cap.BManifestsTest) ... ok
+test_cost_bounds_follow_their_arithmetic (test_wo40_b_cap.BManifestsTest) ... ok
+test_only_b1_passes_k5_and_every_b_manifest_states_the_deviation (test_wo40_b_cap.BManifestsTest) ... ok
+test_stage_run_accepts_each_b_command (test_wo40_b_cap.BManifestsTest) ... ok
+test_the_four_validate_and_are_updated_in_place (test_wo40_b_cap.BManifestsTest) ... ok
+test_a_negative_or_non_integer_k_is_refused (test_wo40_b_cap.CandidateCapArgsTest) ... ok
+test_default_is_off_and_an_explicit_zero_is_off (test_wo40_b_cap.CandidateCapArgsTest) ... ok
+test_the_flag_belongs_to_the_hadoop_stage_only (test_wo40_b_cap.CandidateCapArgsTest) ... ok
+test_the_flag_is_not_a_free_retry_flag (test_wo40_b_cap.CandidateCapArgsTest) ... ok
+test_the_run_manifest_must_record_the_capped_rule_and_k (test_wo40_b_cap.CandidateCapProblemsTest) ... ok
+test_absent_script_or_flag_is_false_and_the_flag_is_true (test_wo40_b_cap.CandidateCapScriptCheckTest) ... ok
+test_a_flag_on_a_later_stage_is_refused_before_anything_runs (test_wo40_b_cap.CandidateCapStageTest) ... ok
+test_a_k0_stage_needs_neither_check (test_wo40_b_cap.CandidateCapStageTest) ... ok
+test_an_explicit_zero_passes_nothing (test_wo40_b_cap.CandidateCapStageTest) ... ok
+test_b1_passes_k5_to_the_script_and_records_it (test_wo40_b_cap.CandidateCapStageTest) ... ok
+test_b1_refuses_before_any_aws_call_while_the_p15_wo_39_state_machine_is_not_deployed (test_wo40_b_cap.CandidateCapStageTest) ... ok
+test_b1_refuses_before_any_script_when_the_record_does_not_quote_k (test_wo40_b_cap.CandidateCapStageTest) ... ok
+test_b1_whose_run_does_not_record_the_cap_is_failed (test_wo40_b_cap.CandidateCapStageTest) ... ok
+test_k0_command_line_is_exactly_the_one_without_the_flag (test_wo40_b_cap.CandidateCapStageTest) ... ok
+test_k0_is_recorded_as_0 (test_wo40_b_cap.CandidateCapStageTest) ... ok
+test_a_later_stage_of_the_same_attempt_is_not_refused (test_wo40b_attempt.AttemptPreflightStageTest) ... ok
+test_b1_at_attempt_1_after_a1_is_refused_before_any_script (test_wo40b_attempt.AttemptPreflightStageTest) ... ok
+test_b1_at_bs_attempt_after_a1_runs (test_wo40b_attempt.AttemptPreflightStageTest) ... ok
+test_b1_is_refused_when_another_stage_or_a_claim_used_bs_attempt (test_wo40b_attempt.AttemptPreflightStageTest) ... ok
+test_next_record_refuses_a_used_attempt_before_printing_a_record (test_wo40b_attempt.AttemptPreflightStageTest) ... ok
+test_b1_states_why_it_moved_and_b_snapshot_is_unchanged (test_wo40b_attempt.BAttemptManifestsTest) ... ok
+test_b1_to_b4_share_bs_attempt_and_are_chained_through_b1s_output_dir (test_wo40b_attempt.BAttemptManifestsTest) ... ok
+test_no_a_hadoop_manifest_uses_bs_attempt (test_wo40b_attempt.BAttemptManifestsTest) ... ok
+test_a_claim_of_any_snapshot_counts_and_must_be_a_claim (test_wo40b_attempt.HadoopAttemptUsesTest) ... ok
+test_a_started_hadoop_stage_of_any_experiment_or_snapshot_counts (test_wo40b_attempt.HadoopAttemptUsesTest) ... ok
+test_the_output_root_form_is_the_scripts (test_wo40b_attempt.HadoopAttemptUsesTest) ... ok
+test_the_own_output_dir_is_excluded (test_wo40b_attempt.HadoopAttemptUsesTest) ... ok
+test_what_does_not_count (test_wo40b_attempt.HadoopAttemptUsesTest) ... ok
+test_attempts_1_to_6_are_used_and_7_is_not (test_wo40c_attempt7.Attempt7PreflightTest) ... ok
+test_b1_at_attempt_6_is_refused_before_any_script (test_wo40c_attempt7.Attempt7PreflightTest) ... ok
+test_b1_at_attempt_7_runs_after_the_two_failed_b1_runs (test_wo40c_attempt7.Attempt7PreflightTest) ... ok
+test_the_attempt_6_claim_alone_burns_attempt_6 (test_wo40c_attempt7.Attempt7PreflightTest) ... ok
+test_b1_retry_reason_cites_the_attempt_6_run (test_wo40c_attempt7.BAttempt7ManifestsTest) ... ok
+test_b_left_attempt_7_together_and_b1_no_longer_writes_raw_run_03 (test_wo40c_attempt7.BAttempt7ManifestsTest) ... ok
+test_capacity_is_stated_neutrally (test_wo40c_attempt7.BAttempt7ManifestsTest) ... ok
+test_attempts_1_to_7_are_used_and_8_is_not (test_wo44_attempt8.Attempt8PreflightTest) ... ok
+test_b1_at_attempt_7_is_refused_before_any_script (test_wo44_attempt8.Attempt8PreflightTest) ... ok
+test_b1_at_attempt_8_runs_after_the_three_b1_runs_and_the_b2_refusal (test_wo44_attempt8.Attempt8PreflightTest) ... ok
+test_b1_retry_reason_appends_the_attempt_7_account (test_wo44_attempt8.BAttempt8ManifestsTest) ... ok
+test_b2_retry_reason_states_its_attempt_7_refusal (test_wo44_attempt8.BAttempt8ManifestsTest) ... ok
+test_b_is_at_attempt_8_and_chained_through_the_new_output_dirs (test_wo44_attempt8.BAttempt8ManifestsTest) ... ok
+test_no_other_value_changed (test_wo44_attempt8.BAttempt8ManifestsTest) ... ok
+test_each_citation_as_it_stands_in_the_working_tree (test_wo53.CitationTest) ... ok
+test_each_citation_held_its_text_when_written (test_wo53.CitationTest) ... ok
+test_every_line_citation_of_the_b4_retry_manifests_is_in_the_table (test_wo53.CitationTest) ... ok
+test_the_manifests_are_the_ones_committed_by_their_adding_commit (test_wo53.CitationTest) ... ok
+test_a_container_of_nested_copies_is_not_itself_a_run (test_wo53.NestedRedactedCopyLedgerTest) ... ok
+test_a_flat_copy_still_excuses_its_experiment (test_wo53.NestedRedactedCopyLedgerTest) ... ok
+test_a_loader_pass_without_a_spark_run_and_its_copy_count_once (test_wo53.NestedRedactedCopyLedgerTest) ... ok
+test_a_missing_raw_dir_is_excused_only_by_its_own_nested_copy (test_wo53.NestedRedactedCopyLedgerTest) ... ok
+test_a_nested_copy_is_counted_when_its_raw_dir_is_gone (test_wo53.NestedRedactedCopyLedgerTest) ... ok
+test_a_raw_dir_and_its_nested_copy_count_once (test_wo53.NestedRedactedCopyLedgerTest) ... ok
+test_flat_and_nested_copies_are_both_read_and_each_run_counts_once (test_wo53.NestedRedactedCopyLedgerTest) ... ok
+test_the_committed_copies_alone_count_b4 (test_wo53.NestedRedactedCopyLedgerTest)
+The repository's committed redacted copies only (as after a full `sbt clean`), linked into a sandbox: ... ok
+test_the_r1_reads_are_unreadable_not_changed (test_wo53.R1ReplayTest) ... ok
+test_a_changed_input_is_still_a_difference_and_nothing_is_unreadable (test_wo53.UnreadableInputTest) ... ok
+test_a_not_found_read_is_unreadable_with_its_exit_code (test_wo53.UnreadableInputTest) ... ok
+test_equal_inputs_pass_with_nothing_unreadable (test_wo53.UnreadableInputTest) ... ok
+test_failed_reads_are_refused_as_unreadable_not_as_changed (test_wo53.UnreadableInputTest) ... ok
+test_one_unreadable_and_one_changed_are_both_reported_apart (test_wo53.UnreadableInputTest) ... ok
+test_output_that_is_not_json_is_unreadable (test_wo53.UnreadableInputTest) ... ok
+
+----------------------------------------------------------------------
+Ran 363 tests in 145.466s
+
+OK
+::ok:: experiment tests passed
+::step:: mutation runs (fail-before)
+baseline: exit 0 (OK)
+M1: KILLED experiments/lib/sc_experiment.py | 'if self.issued >= self.max_total:' -> 'if False:' | test_lib.QueryBudgetTest | FAILED (failures=3)
+M2: KILLED experiments/lib/sc_experiment.py | 'if cap is not None and self._level.get(level, 0) >= cap:' -> 'if False:' | test_lib.QueryBudgetTest.test_level_caps_and_total_cap_both_hold | FAILED (failures=1)
+M3: KILLED experiments/lib/sc_experiment.py | 'os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644' -> 'os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o644' | test_lib.RawStoreTest | FAILED (failures=1, errors=2)
+M4: KILLED experiments/lib/sc_experiment.py | 'self._sealed = True' -> 'pass' | test_lib.RawStoreTest.test_seal_writes_sha256sums_once_and_refuses_later_writes | FAILED (failures=1)
+M5: KILLED experiments/lib/sc_summarize.py | 'framework[name] = NOT_RECORDED' -> 'framework[name] = {k: 0 for k in FRAMEWORK_KEYS}' | test_summarize.HadoopSummaryTest test_stages.StageTest.test_four_stages_form_one_experiment | FAILED (failures=3)
+M6: KILLED experiments/lib/sc_summarize.py | 'if TEMP_FILES_MARKER in line]' -> 'if False]' | test_summarize.StepLogTest test_stages.StageTest.test_four_stages_form_one_experiment | FAILED (failures=2)
+M7: KILLED experiments/lib/sc_summarize.py | 'enumerate(stderr_text.splitlines(), 1) if TEMP_FILES_MARKER' -> "enumerate((stdout_text or '').splitlines(), 1) if TEMP_FILES_MARKER" | test_summarize.StepLogTest | FAILED (failures=2)
+M8: KILLED experiments/lib/sc_tools.py | 'if (service, op) not in READ_ALLOW:' -> 'if False:' | test_lib.ToolPolicyTest.test_mutating_aws_operations_are_refused_before_any_call | FAILED (failures=1)
+M10: KILLED experiments/lib/sc_experiment.py | 'if not isinstance(total_queries, int) or total_queries < 0:' -> 'if False:' | test_lib.CountersAndContextTest.test_counters_refuse_bad_values | FAILED (failures=1)
+M11: KILLED load-tests/query_load.py | 'if not budget.acquire(level=level_idx):' -> 'if not budget.acquire():' | test_e2e.QueryLoadTest.test_level_and_total_caps_hold_exactly | FAILED (failures=1)
+M12: KILLED load-tests/query_load.py | 'if sum(q for _, q in levels) > ctx.max_total_queries:' -> 'if False:' | test_e2e.QueryLoadTest.test_levels_above_total_cap_refused_before_any_request | FAILED (failures=1)
+M13: KILLED experiments/embedding/backlog.py | 'if a.count > ctx.max_total_queries:' -> 'if False:' | test_e2e.EmbeddingBacklogTest.test_query_cap_below_count_is_refused_before_any_send | FAILED (failures=1)
+M14: KILLED load-tests/query_load.py | 'if not gate.reserve():' -> 'if False:' | test_e2e.QueryLoadTest.test_cost_stop_rule_stops_without_explain | FAILED (failures=1)
+M15: KILLED experiments/pipeline/stage_run.py | 'if lines.get(k) != [want]:' -> 'if False:' | test_stages.StageTest.test_er_refuses_a_record_with_another_command | FAILED (failures=1)
+M16: KILLED experiments/pipeline/stage_run.py | 'if not git_record_ready(a.record):' -> 'if False:' | test_stages.StageTest.test_untracked_record_refuses_before_any_script | FAILED (failures=1)
+M17: KILLED experiments/pipeline/stage_run.py | 'if not os.path.isfile(fp) or sha256_file(fp) != h:' -> 'if False:' | test_stages.StageTest.test_er_refuses_when_previous_raw_file_changed | FAILED (failures=1)
+M18: KILLED experiments/pipeline/stage_run.py | 'if not unchanged_since(prev["headSha"], a.experiment, previous_root()):' -> 'if False:' | test_stages.StageTest.test_er_refuses_when_code_changed_since_previous_stage | FAILED (failures=1)
+M19: KILLED experiments/pipeline/stage_run.py | 'if self.tf.get(k) != v:' -> 'if False:' | test_stages.StageTest.test_terraform_output_change_between_stages_is_refused | FAILED (failures=1)
+M20: KILLED experiments/pipeline/stage_run.py | 'if rr.get("status") != "SUCCEEDED":' -> 'if False:' | test_stages.StageTest.test_er_refuses_without_a_succeeded_run_record | FAILED (failures=1)
+M21: KILLED experiments/derive/redact_raw.py | '("ipv4",' -> '("bare12", re.compile(r"\\b\\d{12}\\b"), "<ACCOUNT-ID>"),\n    ("ipv4",' | test_redact.RedactTest.test_identifiers_go_and_every_number_and_timestamp_stays | FAILED (failures=1)
+M22: KILLED experiments/retrieval/modes.py | 'm["mrr"] = 1.0 / (first + 1) if first is not None else 0.0' -> 'm["mrr"] = 1.0 / max(first, 1) if first is not None else 0.0' | test_retrieval.MetricsTest | FAILED (failures=1)
+M23: KILLED load-tests/query_load.py | 'questions = [q for q in json.load(f)["queries"] if q["kind"] in kinds]' -> 'questions = list(json.load(f)["queries"])' | test_e2e.QueryLoadTest.test_level_and_total_caps_hold_exactly | FAILED (failures=1)
+M24: KILLED experiments/retrieval/modes.py | 'if len(queries) > ctx.max_total_queries:' -> 'if False:' | test_e2e.RetrievalModesTest.test_query_set_larger_than_cap_is_refused | FAILED (failures=1)
+M25: KILLED experiments/pipeline/combine_stages.py | 'if not prev or not os.path.realpath(d0).endswith(prev):' -> 'if False:' | test_stages.StageTest.test_combine_reports_a_broken_chain | FAILED (failures=1)
+M26: KILLED experiments/lib/sc_summarize.py | 'else NOT_RECORDED,' -> 'else 0,' | test_stages.LoaderSummaryTest | FAILED (failures=1)
+M27: KILLED experiments/lib/sc_experiment.py | 'if present and not offline:' -> 'if False:' | test_lib.CountersAndContextTest.test_overrides_in_a_live_run_are_refused | FAILED (failures=1)
+M28: KILLED experiments/lib/sc_tools.py | 'env = scrubbed_env({"AWS_PAGER": "", "AWS_MAX_ATTEMPTS": "1" if kind == "write" else "3"})' -> 'env = dict(os.environ)' | test_lib.ToolPolicyTest.test_read_calls_use_the_read_profile_and_are_journalled | FAILED (failures=1)
+M29: KILLED experiments/lib/sc_summarize.py | 'if (b.get("provenance") or {}).get("runId") == hadoop_run_id and' -> 'if True and' | test_summarize.CapacityAndScalingTest.test_chain_run_pickers test_stages.ChainTest.test_second_er_and_spark_runs_under_one_snapshot_pick_this_chain | FAILED (failures=2)
+M30: KILLED experiments/lib/sc_summarize.py | 'return hadoop_run_id in ins and er_run_id in ins' -> 'return True' | test_stages.ChainTest.test_second_er_and_spark_runs_under_one_snapshot_pick_this_chain | FAILED (failures=1)
+M31: KILLED experiments/pipeline/stage_run.py | 'if got != want:' -> 'if False:' | test_stages.ChainTest.test_staged_input_changed_between_stages_is_refused | FAILED (failures=1)
+M32: KILLED experiments/lib/sc_vectors.py | 'if led["used"] + this_run_max > PROJECT_CAP:' -> 'if False:' | test_e2e.EmbeddingBacklogTest.test_vector_cap_preflight_refuses_before_any_send | FAILED (failures=1)
+M33: KILLED experiments/lib/sc_vectors.py | 'eff = min(manifest_cap, PROJECT_CAP - led["used"])' -> 'eff = manifest_cap' | test_stages.ChainTest.test_loader_cap_comes_from_the_remaining_vector_budget | FAILED (failures=1)
+M34: KILLED experiments/pipeline/stage_run.py | 'except Exception as e:  # review finding 6' -> 'except ExperimentError as e:  # review finding 6' | test_stages.ChainTest.test_a_crash_after_the_script_ran_is_failed_and_sealed | FAILED (failures=1)
+M35: KILLED experiments/lib/sc_query.py | 'if rec.get("postStatus") in (400, 401, 403, 404, 409, 413, 415, 422, 429):' -> 'if rec.get("postStatus") in (0, 500, 502, 503, 504, 400, 401, 403, 404, 409, 413, 415, 422, 429):' | test_retrieval.ModelCostTest | FAILED (failures=1)
+M36: KILLED experiments/lib/sc_summarize.py | 'totals[k] = (sum(int(v) for v in vals) if counted and all(' -> 'totals[k] = (sum(int(v or 0) for v in vals) if True or all(' | test_summarize.CapacityAndScalingTest.test_drain_time_and_worker_runs | FAILED (failures=1)
+M37: KILLED experiments/retrieval/modes.py | 'if got != NOT_RECORDED and got != expected:' -> 'if False:' | test_e2e.RetrievalModesTest.test_another_served_run_stops_e_after_the_first_answer | FAILED (failures=1)
+M38: KILLED experiments/retrieval/modes.py | 'if q.get("kind") == "text-style":' -> 'if False:' | test_retrieval.MetricsTest.test_text_style_relevance_is_by_work_identity_not_by_name | FAILED (failures=1)
+M39: KILLED experiments/derive/redact_raw.py | 'if kind == "ipv4" and not ADDRESS_HINT.search(' -> 'if False and not ADDRESS_HINT.search(' | test_redact.RedactTest.test_ipv4_like_value_outside_an_address_context_fails_the_check | FAILED (failures=1)
+M40: KILLED experiments/derive/redact_raw.py | 'if sb.get((i, p)) != v:' -> 'if False:' | test_redact.RedactTest.test_a_changed_numeric_string_fails_the_check | FAILED (failures=1)
+M41: KILLED experiments/pipeline/combine_stages.py | 'if offline and not a.allow_offline_test_run:' -> 'if False:' | test_stages.StageTest.test_four_stages_form_one_experiment | FAILED (failures=1)
+M42: KILLED experiments/lib/sc_summarize.py | 'EVIDENCE_LOOKUP_COUNTERS = ("created", "unchanged", "replaced",' -> 'EVIDENCE_LOOKUP_COUNTERS = ("created", "unchanged",' | test_summarize.CapacityAndScalingTest.test_evidence_lookup_writes | FAILED (errors=1)
+M43: KILLED experiments/retrieval/modes.py | 'if tools.s3_get_object(b, k, rel) == 0:' -> 'if False:' | test_e2e.RetrievalModesTest.test_runs_frozen_set_once_each_and_scores_three_views | FAILED (failures=1)
+M44: KILLED experiments/lib/sc_vectors.py | 'if pinned is not None:' -> 'if False:' | test_stages.ChainTest.test_a_rerun_of_the_same_spark_run_reuses_its_pinned_cap | FAILED (failures=1)
+M45: KILLED experiments/lib/sc_vectors.py | 'k = key if key[1] else ("loader-dir", d)' -> 'k = ("loader-dir", d)' | test_stages.ChainTest.test_a_rerun_of_the_same_spark_run_reuses_its_pinned_cap | FAILED (failures=1)
+M46: KILLED experiments/pipeline/stage_run.py | '"--max-vectors", str(a.loader_max_vectors), "--vector-cap", str(vector_cap)]' -> '"--max-vectors", str(a.loader_max_vectors)]' | test_stages.StageTest.test_four_stages_form_one_experiment | FAILED (failures=1)
+M47: KILLED experiments/lib/sc_summarize.py | '"vectorCap": cap if cap is not None else "absent (the load ran without a cap)",' -> '"vectorCap": cap if cap is not None else 0,' | test_stages.LoaderSummaryTest | FAILED (failures=1)
+M48: KILLED experiments/pipeline/stage_run.py | 'if _strip_flags(cmd) != _strip_flags(o.get("command") or []):' -> 'if False:' | test_retry.RetryRuleTest.test_a_retry_that_changes_anything_else_is_refused | FAILED (failures=1)
+M49: KILLED experiments/pipeline/stage_run.py | 'if status != "A":' -> 'if False:' | test_retry.RetryRuleTest.test_other_changes_are_refused | FAILED (failures=1)
+M51: KILLED experiments/lib/sc_summarize.py | 'if not wrote:' -> 'if False:' | test_stages.LoaderSummaryTest.test_an_already_loaded_pass_never_reports_zero_withheld test_retry.RetryRunTest.test_a4_retry_resumes_and_reports_withheld_from_the_writing_pass | FAILED (failures=1, errors=1)
+M52: KILLED experiments/pipeline/combine_stages.py | 'w = loader.get("withheldFromWritingPass")' -> 'w = None' | test_retry.RetryRunTest.test_a4_retry_resumes_and_reports_withheld_from_the_writing_pass | FAILED (failures=1)
+M53: KILLED experiments/lib/sc_vectors.py | 'n = max(int(w or 0), min(int(sent if sent is not None else 3), 3))' -> 'n = int(w) if w is not None else 3' | test_retry.LedgerFixesTest.test_c_and_f_count_max_of_written_and_accepted | FAILED (failures=1)
+M54: KILLED experiments/lib/sc_vectors.py | 'if res is None and "--stage" in argv' -> 'if False and "--stage" in argv' | test_retry.LedgerFixesTest.test_a_loader_dir_without_stage_result_counts_the_cap_it_ran_with | FAILED (failures=1)
+M55: KILLED experiments/lib/sc_vectors.py | 'if lost:' -> 'if False:' | test_retry.LedgerFixesTest.test_a_run_record_without_its_raw_dir_refuses | FAILED (failures=1)
+M56: KILLED experiments/pipeline/stage_run.py | 'if out == o.get("outputDir") or not OUT_RE.match(out) or not out.startswith(' -> 'if out == o.get("outputDir") or not out.startswith(' | test_retry.RetryRuleTest.test_a_retry_outputdir_outside_the_ledger_form_is_refused | FAILED (failures=1)
+M57: KILLED experiments/lib/sc_vectors.py | 'if os.path.isdir(d) and all(' -> 'if False and all(' | test_retry.LedgerFixesTest.test_a_run_record_outputdir_of_any_form_is_counted | FAILED (failures=1)
+M58: KILLED experiments/pipeline/stage_run.py | 'same = [o for o in originals if o.get("id") == canonical and' -> 'same = [o for o in originals if' | test_retry.RetryRuleTest.test_a_second_retry_is_compared_with_the_canonical_manifest | FAILED (failures=1)
+M59: KILLED experiments/lib/sc_vectors.py | 'if not summ and prog == "backlog.py":' -> 'if False:' | test_retry.LedgerFixesTest.test_c_counts_messages_sent_and_runs_without_summary_count_their_upper_bound | FAILED (failures=1)
+M60: KILLED experiments/lib/sc_vectors.py | 'n = max(int(w or 0), int(sent or 0), int(acc or 0))' -> 'n = max(int(w or 0), int(acc or 0))' | test_retry.LedgerFixesTest.test_c_counts_messages_sent_and_runs_without_summary_count_their_upper_bound | FAILED (failures=1)
+M61: KILLED experiments/lib/sc_summarize.py | 'base.update({"vectorsWithheldByCap": withheld if isinstance(withheld, (int, float)) and not isinstance(withheld, bool)' -> 'base.update({"vectorsWithheldByCap": withheld if True' | test_retry.LedgerFixesTest.test_a_null_withheld_counter_is_not_recorded | FAILED (failures=1)
+M62: KILLED experiments/pipeline/stage_run.py | 'if not spark_runtime_subset(cur):' -> 'if False:' | test_retry_a_r3.AAttempt3ChainTest.test_a_spark_run_without_runtime_checksums_is_failed | FAILED (failures=1)
+M63: KILLED experiments/pipeline/stage_run.py | 'self.require_spark_runtime(self.last_summary)' -> 'pass' | test_retry_a_r3.AAttempt3ChainTest.test_a_spark_run_without_runtime_checksums_is_failed | FAILED (failures=1)
+M64: KILLED experiments/pipeline/stage_run.py | 'if isinstance(k, str) and k.startswith(SPARK_RUNTIME_PREFIX)}' -> 'if isinstance(k, str)}' | test_retry_a_r3.SparkRuntimeScriptCheckTest.test_subset_matches_by_prefix_only test_retry_a_r3.AAttempt3ChainTest.test_the_attempt3_chain_is_one_experiment_and_compares_the_runtime | FAILED (failures=2)
+M65: KILLED experiments/pipeline/stage_run.py | 'return SPARK_RUNTIME_SCRIPT_MARK in f.read()' -> 'return True' | test_retry_a_r3.SparkRuntimeScriptCheckTest | FAILED (failures=1)
+M66: KILLED experiments/pipeline/stage_run.py | 'self.stage_checksums = cs if isinstance(cs, dict) and cs else NOT_RECORDED' -> 'self.stage_checksums = NOT_RECORDED' | test_retry_a_r3.AAttempt3ChainTest.test_the_attempt3_chain_is_one_experiment_and_compares_the_runtime test_retry_a_r3.AAttempt3ChainTest.test_a_spark_run_without_runtime_checksums_is_failed | FAILED (failures=2)
+M67: KILLED experiments/lib/sc_tools.py | '["--cli-input-json", "file://" + path]' -> '["--cli-input-json", "file:///dev/stdin"]' | test_lib.ToolPolicyTest.test_send_input_comes_from_a_private_temp_file_that_is_removed test_e2e.EmbeddingBacklogTest.test_sends_exactly_count_messages_and_sees_scale_out_and_in test_e2e.FailureRecoveryTest | FAILED (failures=3)
+M68: KILLED experiments/lib/sc_tools.py | 'getattr(os, "O_NOFOLLOW", 0), 0o600)' -> 'getattr(os, "O_NOFOLLOW", 0), 0o644)' | test_lib.ToolPolicyTest.test_send_input_comes_from_a_private_temp_file_that_is_removed | FAILED (failures=1)
+M69: KILLED experiments/lib/sc_tools.py | 'shutil.rmtree(tmp_dir, ignore_errors=True)' -> 'pass' | test_lib.ToolPolicyTest.test_send_input_comes_from_a_private_temp_file_that_is_removed | FAILED (failures=1)
+M70: KILLED experiments/derive/redact_raw.py | 'sb = {(i, p): v for i, d in enumerate(rb) for p, v in _leaves(d)}' -> 'sb = {(0, p): v for i, d in enumerate(rb) for p, v in _leaves(d)}' | test_redact.RedactTest.test_json_lines_with_a_number_and_text_at_one_path_pass_for_an_identical_copy | FAILED (failures=1)
+M71: KILLED experiments/derive/redact_raw.py | 'if len(ra) != len(rb):' -> 'if False:' | test_redact.RedactTest.test_json_lines_with_a_number_and_text_at_one_path_pass_for_an_identical_copy | FAILED (failures=1)
+M72: KILLED experiments/p15-a2-er-10k-r4/manifest.json | '"target/experiments/p15-a1-hadoop-10k-r4/raw-run-01",' -> '"target/experiments/p15-a1-hadoop-10k-r3/raw-run-01",' | test_retry_a_r4.AAttempt4ManifestsTest.test_the_chain_reads_only_the_r3_outputs | FAILED (failures=1)
+M73: KILLED experiments/p15-a3-spark-10k-r4/manifest.json | '"4",' -> '"3",' | test_retry_a_r4.AAttempt4ManifestsTest test_retry_a_r4.AAttempt4ChainTest | FAILED (failures=6)
+M74: KILLED experiments/lib/sc_vectors.py | 'refused = min(never_sent(d), cnt)' -> 'refused = 0' | test_retry.LedgerFixesTest.test_c_sends_the_cli_refused_before_any_request_count_zero test_retry_c_r2.CRetryRunTest | FAILED (failures=2)
+M75: KILLED experiments/lib/sc_vectors.py | 'if len(rows) > len(sends):' -> 'if False:' | test_retry.LedgerFixesTest.test_c_sends_that_may_have_reached_sqs_still_count | FAILED (failures=1)
+M76: KILLED experiments/lib/sc_vectors.py | 'and "ParamValidation" in str(call.get("stderrHead") or "") and isinstance(' -> 'and isinstance(' | test_retry.LedgerFixesTest.test_c_sends_that_may_have_reached_sqs_still_count | FAILED (failures=1)
+M77: KILLED experiments/p15-c-embedding-backlog-r2/manifest.json | '"outputDir": "target/experiments/p15-c-embedding-backlog-r2/raw-run-01"' -> '"outputDir": "target/experiments/p15-c-embedding-backlog/raw-run-01"' | test_retry_c_r2.CRetryManifestTest | FAILED (failures=1)
+M78: KILLED experiments/lib/sc_summarize.py | 'elif not c:' -> 'elif False:' | test_wo33_fixes.WorkerRunsTest.test_an_excluded_run_does_not_turn_the_totals_into_not_recorded | FAILED (failures=1)
+M79: KILLED experiments/lib/sc_summarize.py | 'if t0 is not None and started is not None and started < t0:' -> 'if False:' | test_wo33_fixes.WorkerRunsTest.test_a_run_that_started_before_the_experiment_is_listed_apart | FAILED (failures=1)
+M80: KILLED experiments/lib/sc_summarize.py | 'if window and (t is None or (lo and t < lo) or (hi and t > hi)):' -> 'if False:' | test_wo33_fixes.ScalingEventsTest.test_activities_outside_the_window_are_left_out test_e2e.EmbeddingBacklogTest.test_sends_exactly_count_messages_and_sees_scale_out_and_in | FAILED (failures=2)
+M81: KILLED experiments/lib/sc_summarize.py | 'elif m and prev is not None:' -> 'elif False:' | test_wo33_fixes.ScalingEventsTest.test_c_r2_activities_count_one_scale_out_and_one_scale_in test_e2e.EmbeddingBacklogTest.test_sends_exactly_count_messages_and_sees_scale_out_and_in | FAILED (failures=2)
+M82: KILLED experiments/lib/sc_summarize.py | 'rows.sort(key=lambda r: (r[0] is None,' -> "rows.sort(key=lambda r: (str(r[1].get('StartTime'))," | test_wo33_fixes.ScalingEventsTest.test_the_order_is_by_parsed_time_not_by_text | FAILED (failures=1)
+M83: KILLED experiments/lib/sc_summarize.py | 'if to is not None and a.get("StatusCode") == "Successful":' -> 'if to is not None:' | test_wo33_fixes.ScalingEventsTest.test_a_failed_activity_does_not_move_the_derived_count | FAILED (failures=1)
+M84: KILLED experiments/embedding/common.py | 'WORKER_RUN_FILTER = \'"batch_run"\'' -> 'WORKER_RUN_FILTER = \'"embedding_worker_run"\'' | test_wo33_fixes.CollectAfterTest test_e2e.EmbeddingBacklogTest.test_sends_exactly_count_messages_and_sees_scale_out_and_in | FAILED (failures=2)
+M85: KILLED experiments/embedding/backlog.py | 'and stored["result"] != "fail")' -> ')' | test_e2e.EmbeddingBacklogTest.test_a_recorded_stored_mismatch_exits_3 | FAILED (failures=1)
+M86: KILLED experiments/embedding/backlog.py | 'if not ok:' -> 'if False:' | test_e2e.EmbeddingBacklogTest.test_no_scaling_seen_exits_3_with_the_failing_values | FAILED (failures=1)
+M87: KILLED experiments/embedding/backlog.py | 'missing = w + a < accepted' -> 'missing = w < accepted' | test_e2e.EmbeddingBacklogTest.test_already_stored_counts_toward_the_stored_check | FAILED (failures=1)
+M94: KILLED experiments/embedding/backlog.py | 'result = "fail" if (missing or over_written) else "pass"' -> 'result = "fail" if (w + a != accepted) else "pass"' | test_e2e.EmbeddingBacklogTest.test_a_sum_above_accepted_from_redelivery_is_reported_not_failed | FAILED (failures=1)
+M95: KILLED experiments/embedding/backlog.py | 'over_written = w > accepted' -> 'over_written = False' | test_e2e.EmbeddingBacklogTest.test_more_written_than_accepted_exits_3 | FAILED (failures=1)
+M96: KILLED experiments/lib/sc_summarize.py | 'if doc.get("event") == "batch_run" and doc.get("family") == family:' -> 'if doc.get("event") == "batch_run":' | test_wo33_fixes.CollectAfterTest test_wo33_fixes.WorkerRunsTest.test_other_families_and_the_old_invented_line_are_not_worker_runs | FAILED (failures=2)
+M88: KILLED experiments/derive/redact_raw.py | 'known = [("known-account-id",' -> 'known = [] and [("known-account-id",' | test_wo33_fixes.RedactEscapedAccountTest.test_the_account_goes_from_escaped_account_fields_and_known_account_runs | FAILED (failures=1)
+M89: KILLED experiments/derive/redact_raw.py | '\\\\*"\\s*:\\s*\\\\*")\'' -> '"\\s*:\\s*")\'' | test_wo33_fixes.RedactEscapedAccountTest.test_an_escaped_account_field_alone_makes_the_account_known | FAILED (failures=1)
+M90: KILLED experiments/derive/redact_raw.py | 'r"(?<!\\d)%s(?!\\d)" % re.escape(a)' -> 'r"%s" % re.escape(a)' | test_wo33_fixes.RedactEscapedAccountTest.test_the_account_goes_from_escaped_account_fields_and_known_account_runs | FAILED (failures=1)
+M91: KILLED experiments/pipeline/collect_pipeline.py | 'j-[0-9A-Z]{8,}(?![0-9A-Za-z])' -> 'j-[0-9A-Z]{8,14}(?![0-9A-Za-z])' | test_wo33_fixes.ClusterIdTest.test_the_whole_cluster_id_is_kept | FAILED (failures=1)
+M92: KILLED experiments/p15-a2-er-10k-r5/manifest.json | '"target/experiments/p15-a1-hadoop-10k-r5/raw-run-01",' -> '"target/experiments/p15-a1-hadoop-10k-r4/raw-run-01",' | test_retry_a_r5.AAttempt5ManifestsTest.test_the_chain_reads_only_the_r3_outputs | FAILED (failures=1)
+M93: KILLED experiments/p15-c-embedding-backlog-r3/manifest.json | '"outputDir": "target/experiments/p15-c-embedding-backlog-r3/raw-run-01"' -> '"outputDir": "target/experiments/p15-c-embedding-backlog-r2/raw-run-01"' | test_retry_c_r3.CRetry3ManifestTest | FAILED (failures=1)
+M97: KILLED load-tests/query_load.py | 'S.scaling_events(acts or {}, baseline_desired=baseline_desired, window=(s0, s1),\n                                            not_before=baseline_at)' -> 'S.scaling_events(acts or {})' | test_wo37_d_e_on_a.DCollectorScalingWindowTest.test_scaling_is_counted_in_the_window_from_the_baseline | FAILED (failures=1)
+M98: KILLED load-tests/query_load.py | 'baseline_desired=base.get("desired", NOT_RECORDED),' -> 'baseline_desired=NOT_RECORDED,' | test_wo37_d_e_on_a.DCollectorScalingWindowTest.test_scaling_is_counted_in_the_window_from_the_baseline | FAILED (failures=1)
+M99: KILLED load-tests/query_load.py | 'base = service_sample(tools, tf, samples, "baseline")' -> 'base = {}' | test_wo37_d_e_on_a.DCollectorScalingWindowTest.test_the_service_is_sampled_before_the_first_level_and_around_each_level | FAILED (failures=1)
+M100: KILLED load-tests/query_load.py | 'budget_stops[clients] = budget_stops.get(clients, 0) + 1' -> 'pass' | test_wo37_d_e_on_a.DCollectorScalingWindowTest.test_clients_stopped_by_the_model_budget_are_counted_per_level | FAILED (failures=1)
+M101: KILLED experiments/retrieval/modes.py | 'or not ld.get("passWroteVectors"):' -> ':' | test_wo37_d_e_on_a.ERetrievalOnATest.test_a_vector_cap_source_that_wrote_no_vectors_is_refused_before_any_query | FAILED (failures=1)
+M102: KILLED experiments/retrieval/modes.py | 'limits.append("vectors-only and fused scores measure retrieval over a capped SUBSET' -> '("vectors-only and fused scores measure retrieval over a capped SUBSET' | test_wo37_d_e_on_a.ERetrievalOnATest.test_e_r1_records_the_vector_subset_forms_and_controls | FAILED (failures=1)
+M103: KILLED experiments/retrieval/modes.py | 'if (v.get("metadata") or {}).get("runId") == run_id]' -> ']' | test_wo37_d_e_on_a.ERetrievalOnATest.test_e_r1_records_the_vector_subset_forms_and_controls | FAILED (failures=1)
+M104: KILLED experiments/retrieval/build_queryset.py | 'and counts.get(toks[-1], 0) == 1' -> '' | test_wo37_d_e_on_a.QuerySetRule4SyntheticTest.test_only_records_whose_every_author_is_safe_are_used | FAILED (failures=1)
+M105: KILLED experiments/retrieval/build_queryset.py | 'and toks[-1] not in words)' -> ')' | test_wo37_d_e_on_a.QuerySetRule4SyntheticTest.test_only_records_whose_every_author_is_safe_are_used | FAILED (failures=1)
+M106: KILLED experiments/retrieval/build_queryset.py | 'PERSON_RE = re.compile(r"<(?:author|editor)[^>]*>(.*?)</(?:author|editor)>")' -> 'PERSON_RE = re.compile(r"<(?:author)[^>]*>(.*?)</(?:author)>")' | test_wo37_d_e_on_a.QuerySetRule4SyntheticTest.test_only_records_whose_every_author_is_safe_are_used | FAILED (failures=1)
+M107: KILLED experiments/retrieval/build_queryset.py | 'if hashlib.sha256(data).hexdigest() != want:' -> 'if False:' | test_wo37_d_e_on_a.QuerySetRule4SyntheticTest.test_a_changed_enrichment_sample_is_refused | FAILED (failures=1)
+M108: KILLED experiments/lib/sc_query.py | 'why = counters_clean(ex)' -> 'why = None' | test_retrieval.ModelCostTest.test_only_clean_model_calls_settle_at_the_counters test_wo37_d_e_on_a.DCollectorScalingWindowTest.test_retried_model_calls_settle_at_the_worst_case_and_the_call_log_is_summed | FAILED (failures=2)
+M109: KILLED experiments/lib/sc_query.py | 'if m.get("attempts") != 1:' -> 'if False:' | test_retrieval.ModelCostTest.test_only_clean_model_calls_settle_at_the_counters test_wo37_d_e_on_a.DCollectorScalingWindowTest.test_retried_model_calls_settle_at_the_worst_case_and_the_call_log_is_summed test_wo37_d_e_on_a.ERetrievalOnATest.test_e_settles_retried_queries_at_the_worst_case | FAILED (failures=1)
+M110: KILLED load-tests/query_load.py | 'out["modelCallCosts"] = (S.model_call_costs(events, workflows=workflows) if events is not None' -> 'out["modelCallCosts"] = (NOT_RECORDED if True' | test_wo37_d_e_on_a.DCollectorScalingWindowTest.test_retried_model_calls_settle_at_the_worst_case_and_the_call_log_is_summed | FAILED (errors=1)
+M111: KILLED experiments/lib/sc_summarize.py | 'if nb is not None and (t is None or t < nb):' -> 'if False:' | test_wo37_d_e_on_a.DCollectorScalingWindowTest.test_activities_before_the_baseline_are_listed_apart_and_never_seed_from | FAILED (failures=1)
+M112: KILLED experiments/lib/sc_summarize.py | '"kindNotRecorded": sum(1 for e in out if e["kind"] == NOT_RECORDED),' -> '"kindNotRecorded": 0,' | test_wo37_d_e_on_a.DCollectorScalingWindowTest.test_events_of_an_underivable_kind_are_counted | FAILED (failures=1)
+M113: KILLED load-tests/query_load.py | 'not_before=baseline_at)' -> 'not_before=None)' | test_wo37_d_e_on_a.DCollectorScalingWindowTest.test_activities_before_the_baseline_are_listed_apart_and_never_seed_from | FAILED (failures=1)
+M114: KILLED experiments/retrieval/modes.py | 'if run != expected_run:' -> 'if False:' | test_wo37_d_e_on_a.ERetrievalOnATest.test_a_vector_cap_pass_of_another_spark_run_is_refused_before_any_query | FAILED (failures=1)
+M115: KILLED experiments/retrieval/modes.py | 'subset["listedMatchesPut"] = (total == subset["vectorsPut"]) if isinstance(total, int) else NOT_RECORDED' -> 'subset["listedMatchesPut"] = True' | test_wo37_d_e_on_a.ERetrievalOnATest.test_listed_vectors_are_compared_with_the_vectors_put | FAILED (failures=1)
+M116: KILLED experiments/retrieval/modes.py | 'share_text = ("%.2f%%" % (100.0 * share)) if isinstance(share, (int, float)) else "share not recorded"' -> 'share_text = "%.2f%%" % (100.0 * share)' | test_wo37_d_e_on_a.ERetrievalOnATest.test_a_share_that_is_not_recorded_is_reported_not_formatted | FAILED (failures=1)
+M117: KILLED experiments/retrieval/build_queryset.py | 'if (v.get("metadata") or {}).get("runId") == run_id}' -> '}' | test_wo37_d_e_on_a.QuerySetRule5SyntheticTest.test_only_loaded_works_of_the_served_run_not_used_by_rule_4 | FAILED (failures=1)
+M118: KILLED experiments/retrieval/build_queryset.py | 'if w["type"] in TYPES and w["authors"] and w["key"] not in used_keys:' -> 'if w["type"] in TYPES and w["authors"]:' | test_wo37_d_e_on_a.QuerySetRule5SyntheticTest.test_only_loaded_works_of_the_served_run_not_used_by_rule_4 | FAILED (failures=1)
+M119: KILLED experiments/retrieval/build_queryset.py | 'if hashlib.sha256(data).hexdigest() != listing_sha256:' -> 'if False:' | test_wo37_d_e_on_a.QuerySetRule5SyntheticTest.test_a_listing_that_is_not_the_pinned_one_is_refused | FAILED (failures=1)
+M120: KILLED experiments/retrieval/modes.py | 'calllog = collect_call_log(tools, ctx.started_at, ended,' -> 'calllog = NOT_RECORDED or collect_call_log(tools, ctx.started_at, ended,' | test_wo37_d_e_on_a.ERetrievalOnATest.test_e_settles_retried_queries_at_the_worst_case | FAILED (errors=1)
+M121: KILLED experiments/lib/sc_query.py | 'if ex.get("plannerFailure") and not any(isinstance(m, dict) and m.get("stage") == "planner" for m in models):' -> 'if ex.get("plannerFailure"):' | test_retrieval.ModelCostTest.test_a_rejected_plan_after_a_one_attempt_planner_call_settles_at_the_counters test_wo37_d_e_on_a.DCollectorScalingWindowTest.test_a_rejected_plan_after_a_clean_planner_call_settles_at_the_counters | FAILED (failures=2)
+M122: KILLED experiments/lib/sc_summarize.py | 'missing = not recs and isinstance(workflows, int) and workflows > 0' -> 'missing = False' | test_retrieval.ModelCallCostsTest test_wo37_d_e_on_a.DCollectorScalingWindowTest.test_clean_model_calls_settle_at_the_counters | FAILED (failures=2)
+M123: KILLED experiments/lib/sc_summarize.py | '"isLowerBound": len(costs) != len(nums),' -> '"isLowerBound": False,' | test_retrieval.ModelCallCostsTest.test_a_line_without_a_cost_makes_the_sum_a_lower_bound | FAILED (failures=1)
+M124: KILLED load-tests/query_load.py | 'sleep(a.log_settle_seconds)' -> 'pass' | test_wo37_d_e_on_a.DCollectorScalingWindowTest.test_logs_are_read_after_the_settle_delay_and_the_note_is_recorded | FAILED (failures=1)
+M125: KILLED experiments/p15-e-retrieval-modes-r2/manifest.json | '"0.66",' -> '"0.55",' | test_wo37c_e_r2.ER2ManifestTest.test_headroom_of_three_worst_case_settles_and_the_bound | FAILED (failures=1)
+M126: KILLED experiments/retrieval/build_queryset.py | 'text = text + loaded' -> 'text = text' | test_wo37c_e_r2.ER2RebuildTest | FAILED (failures=1)
+M127: KILLED experiments/retrieval/build_queryset.py | 'firewall = ("built only from the DBLP A prefix extract, A\'s enrichment samples and the read-only S3 Vectors "' -> 'firewall = firewall or ("built only from the DBLP A prefix extract, A\'s enrichment samples and the read-only S3 Vectors "' | test_wo37c_e_r2.ER2RebuildTest | FAILED (failures=1)
+M128: KILLED experiments/pipeline/stage_run.py | 'args += [CANDIDATE_CAP_FLAG, str(a.candidate_cap)]' -> 'pass' | test_wo40_b_cap.CandidateCapStageTest.test_b1_passes_k5_to_the_script_and_records_it test_wo40_b_cap.BChainTest.test_the_b_chain_is_one_experiment_with_k5_and_the_8397_cap | FAILED (failures=1, errors=1)
+M129: KILLED experiments/pipeline/stage_run.py | 'if a.candidate_cap > 0:  # K = 0' -> 'if True:  # K = 0' | test_wo40_b_cap.CandidateCapStageTest.test_k0_command_line_is_exactly_the_one_without_the_flag test_wo40_b_cap.CandidateCapStageTest.test_an_explicit_zero_passes_nothing | FAILED (failures=2)
+M130: KILLED experiments/pipeline/stage_run.py | 'raise ExperimentError("%s belongs to the hadoop stage only" % CANDIDATE_CAP_FLAG, 2)' -> 'pass' | test_wo40_b_cap.CandidateCapArgsTest.test_the_flag_belongs_to_the_hadoop_stage_only test_wo40_b_cap.CandidateCapStageTest.test_a_flag_on_a_later_stage_is_refused_before_anything_runs | FAILED (failures=2)
+M131: KILLED experiments/pipeline/stage_run.py | 'if a.hadoop_max_candidates_per_member < 0:' -> 'if False:' | test_wo40_b_cap.CandidateCapArgsTest.test_a_negative_or_non_integer_k_is_refused | FAILED (failures=1)
+M132: KILLED experiments/pipeline/stage_run.py | 'if record_lines(a.record).get(CANDIDATE_CAP_RECORD_KEY) != [str(a.candidate_cap)]:' -> 'if False:' | test_wo40_b_cap.CandidateCapStageTest.test_b1_refuses_before_any_script_when_the_record_does_not_quote_k | FAILED (failures=1)
+M133: KILLED experiments/pipeline/stage_run.py | 'return CANDIDATE_CAP_FLAG in f.read()' -> 'return True' | test_wo40_b_cap.CandidateCapScriptCheckTest | FAILED (failures=1)
+M134: KILLED experiments/pipeline/stage_run.py | '"hadoopMaxCandidatesPerMember": args.candidate_cap,' -> '"hadoopMaxCandidatesPerMember": None,' | test_wo40_b_cap.CandidateCapStageTest.test_b1_passes_k5_to_the_script_and_records_it test_wo40_b_cap.CandidateCapStageTest.test_k0_is_recorded_as_0 | FAILED (failures=2)
+M135: KILLED experiments/pipeline/combine_stages.py | '"hadoopMaxCandidatesPerMember": by.get("hadoop", ({}, {}))[0].get("hadoopMaxCandidatesPerMember", NR),' -> '"hadoopMaxCandidatesPerMember": NR,' | test_wo40_b_cap.BChainTest.test_the_b_chain_is_one_experiment_with_k5_and_the_8397_cap test_wo40_b_cap.BChainTest.test_a_combined_a_chain_reports_k0 | FAILED (failures=2)
+M136: KILLED experiments/pipeline/next_record.py | 'print("%s: %s" % (stage_run.CANDIDATE_CAP_RECORD_KEY, k))' -> 'pass' | test_wo40_b_cap.BChainTest.test_the_b_chain_is_one_experiment_with_k5_and_the_8397_cap | FAILED (failures=1)
+M137: KILLED experiments/p15-b1-hadoop-50k/manifest.json | '"--hadoop-max-candidates-per-member",\n    "5"' -> '"--hadoop-max-candidates-per-member",\n    "0"' | test_wo40_b_cap.BManifestsTest.test_only_b1_passes_k5_and_every_b_manifest_states_the_deviation test_wo40_b_cap.CandidateCapStageTest.test_b1_passes_k5_to_the_script_and_records_it | FAILED (failures=1, errors=1)
+M138: KILLED experiments/p15-b4-loader-50k/manifest.json | '"--vector-cap",\n    "8397"' -> '"--vector-cap",\n    "8600"' | test_wo40_b_cap.BManifestsTest.test_b4_cap_is_what_the_ledger_leaves_and_the_chain_shares_the_budget test_wo40_b_cap.BChainTest.test_the_b_chain_is_one_experiment_with_k5_and_the_8397_cap | FAILED (failures=2)
+M139: KILLED experiments/p15-b3-spark-50k/manifest.json | '"--pipeline-max-minutes",\n    "150"' -> '"--pipeline-max-minutes",\n    "60"' | test_wo40_b_cap.BManifestsTest.test_bounds_to_match_p15_wo_39 | FAILED (failures=1)
+M140: KILLED experiments/p15-b2-er-50k/manifest.json | '"costBoundUsd": 0.6,' -> '"costBoundUsd": 0.5,' | test_wo40_b_cap.BManifestsTest.test_cost_bounds_follow_their_arithmetic | FAILED (failures=1)
+M141: KILLED experiments/pipeline/stage_run.py | 'if got != CANDIDATE_CAP_EXECUTION_TIMEOUT_SECONDS:' -> 'if False:' | test_wo40_b_cap.CandidateCapStageTest.test_b1_refuses_before_any_aws_call_while_the_p15_wo_39_state_machine_is_not_deployed | FAILED (failures=1)
+M142: KILLED experiments/pipeline/stage_run.py | 'self.check_candidate_cap()' -> 'pass' | test_wo40_b_cap.CandidateCapStageTest.test_b1_whose_run_does_not_record_the_cap_is_failed | FAILED (failures=1)
+M143: KILLED experiments/pipeline/stage_run.py | 'if rule != CANDIDATE_CAP_BLOCKING_RULE:' -> 'if False:' | test_wo40_b_cap.CandidateCapProblemsTest test_wo40_b_cap.CandidateCapStageTest.test_b1_whose_run_does_not_record_the_cap_is_failed | FAILED (failures=2)
+M144: KILLED experiments/pipeline/stage_run.py | 'isinstance(got, bool) and got == k):' -> 'isinstance(got, bool)):' | test_wo40_b_cap.CandidateCapProblemsTest | FAILED (failures=1)
+M145: KILLED experiments/pipeline/stage_run.py | 'if problems:\n            raise ExperimentError("hadoop stage: the run' -> 'if False:\n            raise ExperimentError("hadoop stage: the run' | test_wo40_b_cap.CandidateCapStageTest.test_b1_whose_run_does_not_record_the_cap_is_failed | FAILED (failures=1)
+M146: KILLED experiments/p15-b4-loader-50k/manifest.json | '"costBoundUsd": 4.01,' -> '"costBoundUsd": 3.45,' | test_wo40_b_cap.BManifestsTest.test_cost_bounds_follow_their_arithmetic test_manifests.ManifestTest | FAILED (failures=1)
+M147: KILLED experiments/pipeline/stage_run.py | 'if used:\n                raise ExperimentError("hadoop stage: attempt' -> 'if False:\n                raise ExperimentError("hadoop stage: attempt' | test_wo40b_attempt.AttemptPreflightStageTest.test_b1_at_attempt_1_after_a1_is_refused_before_any_script test_wo40b_attempt.AttemptPreflightStageTest.test_b1_is_refused_when_another_stage_or_a_claim_used_bs_attempt | FAILED (failures=2)
+M148: KILLED experiments/pipeline/stage_run.py | 'and isinstance(doc.get("window"), dict)):' -> '):' | test_wo40b_attempt.HadoopAttemptUsesTest.test_what_does_not_count | FAILED (failures=1)
+M149: KILLED experiments/pipeline/stage_run.py | '"attempt-%d.json" % attempt))):' -> '"attempt-%d.json" % (attempt + 100)))):' | test_wo40b_attempt.HadoopAttemptUsesTest.test_a_claim_of_any_snapshot_counts_and_must_be_a_claim test_wo40b_attempt.AttemptPreflightStageTest.test_b1_is_refused_when_another_stage_or_a_claim_used_bs_attempt | FAILED (failures=2)
+M150: KILLED experiments/pipeline/stage_run.py | 'doc.get("stage") == "hadoop" and _same_int' -> 'doc.get("stage") in ("hadoop", "spark") and _same_int' | test_wo40b_attempt.HadoopAttemptUsesTest.test_what_does_not_count | FAILED (failures=1)
+M151: KILLED experiments/pipeline/stage_run.py | 'return isinstance(v, int) and not isinstance(v, bool) and v == n' -> 'return v == n' | test_wo40b_attempt.HadoopAttemptUsesTest.test_what_does_not_count | FAILED (failures=1)
+M152: KILLED experiments/pipeline/stage_run.py | 'if skip and os.path.realpath(os.path.dirname(p)) == skip:' -> 'if False:' | test_wo40b_attempt.HadoopAttemptUsesTest.test_the_own_output_dir_is_excluded | FAILED (failures=1)
+M153: KILLED experiments/pipeline/next_record.py | 'if used:\n            sys.exit(' -> 'if False:\n            sys.exit(' | test_wo40b_attempt.AttemptPreflightStageTest.test_next_record_refuses_a_used_attempt_before_printing_a_record | FAILED (failures=1)
+M154: KILLED experiments/p15-b1-hadoop-50k/manifest.json | '"--attempt",\n    "8"' -> '"--attempt",\n    "1"' | test_wo40b_attempt.BAttemptManifestsTest.test_b1_to_b4_share_bs_attempt_and_are_chained_through_b1s_output_dir test_wo40_b_cap.BManifestsTest.test_stage_run_accepts_each_b_command | FAILED (failures=2)
+M155: KILLED experiments/p15-b2-er-50k/manifest.json | '"target/experiments/p15-b1-hadoop-50k/raw-run-04",\n    "--previous-id"' -> '"target/experiments/p15-b1-hadoop-50k/raw-run-03",\n    "--previous-id"' | test_wo40b_attempt.BAttemptManifestsTest.test_b1_to_b4_share_bs_attempt_and_are_chained_through_b1s_output_dir test_wo40_b_cap.BChainTest.test_the_b_chain_is_one_experiment_with_k5_and_the_8397_cap | FAILED (failures=2)
+M156: KILLED experiments/p15-b1-hadoop-50k/manifest.json | '"outputDir": "target/experiments/p15-b1-hadoop-50k/raw-run-04"' -> '"outputDir": "target/experiments/p15-b1-hadoop-50k/raw-run-03"' | test_wo40b_attempt.BAttemptManifestsTest.test_b1_to_b4_share_bs_attempt_and_are_chained_through_b1s_output_dir test_wo40_b_cap.BManifestsTest.test_the_four_validate_and_are_updated_in_place test_manifests.ManifestTest | FAILED (failures=2)
+M157: KILLED experiments/p15-b3-spark-50k/manifest.json | '"--attempt",\n    "8"' -> '"--attempt",\n    "7"' | test_wo40c_attempt7.BAttempt7ManifestsTest.test_b_left_attempt_7_together_and_b1_no_longer_writes_raw_run_03 test_wo40b_attempt.BAttemptManifestsTest.test_b1_to_b4_share_bs_attempt_and_are_chained_through_b1s_output_dir | FAILED (failures=2)
+M158: KILLED experiments/p15-b4-loader-50k/manifest.json | '"attempt": 8,' -> '"attempt": 7,' | test_wo40c_attempt7.BAttempt7ManifestsTest.test_b_left_attempt_7_together_and_b1_no_longer_writes_raw_run_03 test_wo44_attempt8.BAttempt8ManifestsTest.test_b_is_at_attempt_8_and_chained_through_the_new_output_dirs | FAILED (failures=2)
+M159: KILLED experiments/p15-b1-hadoop-50k/manifest.json | '"target/experiments/p15-b1-hadoop-50k/raw-run-04",\n    "cloudwatch' -> '"target/experiments/p15-b1-hadoop-50k/raw-run-03",\n    "cloudwatch' | test_wo40b_attempt.BAttemptManifestsTest.test_b1_to_b4_share_bs_attempt_and_are_chained_through_b1s_output_dir test_wo40_b_cap.BManifestsTest.test_the_four_validate_and_are_updated_in_place | FAILED (failures=2)
+M160: KILLED experiments/p15-b1-hadoop-50k/manifest.json | 'runner dir 20261122T055022Z' -> 'runner dir 20261122T055000Z' | test_wo40c_attempt7.BAttempt7ManifestsTest.test_b1_retry_reason_cites_the_attempt_6_run | FAILED (failures=1)
+M161: KILLED experiments/p15-b1-hadoop-50k/manifest.json | 'execution course-snapshot-2026-11-25-a6-20261122T055025Z' -> 'execution course-snapshot-2026-11-25-a6' | test_wo40c_attempt7.BAttempt7ManifestsTest.test_b1_retry_reason_cites_the_attempt_6_run | FAILED (failures=1)
+M162: KILLED experiments/p15-b2-er-50k/manifest.json | 'EMR managed scaling (managed capacity, up to 3 nodes;' -> 'EMR managed scaling (primary + core + Spot task fleet at target 0, at most 3 nodes;' | test_wo40c_attempt7.BAttempt7ManifestsTest.test_capacity_is_stated_neutrally | FAILED (failures=1)
+M163: KILLED experiments/p15-b3-spark-50k/manifest.json | '"capacityMode": "managed",' -> '"capacityMode": "managed",\n    "emrSpotTaskFleetTarget": 0,' | test_wo40c_attempt7.BAttempt7ManifestsTest.test_capacity_is_stated_neutrally | FAILED (failures=1)
+M164: KILLED experiments/p15-b1-hadoop-50k/manifest.json | 'plus gp3; verification/public-pricing-2026-11-20.md' -> 'plus gp3; the Spot task node is bounded by on demand; verification/public-pricing-2026-11-20.md' | test_wo40c_attempt7.BAttempt7ManifestsTest.test_capacity_is_stated_neutrally | FAILED (failures=1)
+M165: KILLED experiments/pipeline/stage_run.py | '"attempt-%d.json" % attempt))):' -> '"attempt-%d.json" % (attempt + 100)))):' | test_wo40c_attempt7.Attempt7PreflightTest.test_the_attempt_6_claim_alone_burns_attempt_6 test_wo40c_attempt7.Attempt7PreflightTest.test_attempts_1_to_6_are_used_and_7_is_not | FAILED (failures=2)
+M166: KILLED experiments/p15-b2-er-50k/manifest.json | '"outputDir": "target/experiments/p15-b2-er-50k/raw-run-02"' -> '"outputDir": "target/experiments/p15-b2-er-50k/raw-run-01"' | test_wo44_attempt8.BAttempt8ManifestsTest.test_b_is_at_attempt_8_and_chained_through_the_new_output_dirs test_manifests.ManifestTest | FAILED (failures=1)
+M167: KILLED experiments/p15-b3-spark-50k/manifest.json | '"target/experiments/p15-b2-er-50k/raw-run-02",\n    "--previous-id"' -> '"target/experiments/p15-b2-er-50k/raw-run-01",\n    "--previous-id"' | test_wo44_attempt8.BAttempt8ManifestsTest.test_b_is_at_attempt_8_and_chained_through_the_new_output_dirs test_wo40_b_cap.BChainTest.test_the_b_chain_is_one_experiment_with_k5_and_the_8397_cap | FAILED (failures=2)
+M168: KILLED experiments/p15-b2-er-50k/manifest.json | '"attempt": 8,' -> '"attempt": 7,' | test_wo44_attempt8.BAttempt8ManifestsTest.test_b_is_at_attempt_8_and_chained_through_the_new_output_dirs | FAILED (failures=1)
+M169: KILLED experiments/p15-b1-hadoop-50k/manifest.json | 'runner dir 20261122T063838Z, headSha 91a5717' -> 'runner dir 20261122T063800Z, headSha 91a5717' | test_wo44_attempt8.BAttempt8ManifestsTest.test_b1_retry_reason_appends_the_attempt_7_account | FAILED (failures=1)
+M170: KILLED experiments/p15-b2-er-50k/manifest.json | 'entity-resolution:12 exited 6 with' -> 'entity-resolution:12 exited 1 with' | test_wo44_attempt8.BAttempt8ManifestsTest.test_b2_retry_reason_states_its_attempt_7_refusal | FAILED (failures=1)
+M171: KILLED experiments/pipeline/stage_run.py | 'isinstance(doc, dict) and doc.get("stage") == "hadoop" and' -> 'isinstance(doc, dict) and doc.get("stage") in ("hadoop", "er") and' | test_wo44_attempt8.Attempt8PreflightTest.test_attempts_1_to_7_are_used_and_8_is_not | FAILED (failures=1)
+M172: KILLED experiments/p15-b4-loader-50k/manifest.json | '"--vector-cap",\n    "8397"' -> '"--vector-cap",\n    "8400"' | test_wo44_attempt8.BAttempt8ManifestsTest.test_no_other_value_changed | FAILED (failures=1)
+M173: KILLED experiments/p15-b1-hadoop-50k/manifest.json | '"--hadoop-max-candidates-per-member",\n    "5"' -> '"--hadoop-max-candidates-per-member",\n    "6"' | test_wo44_attempt8.BAttempt8ManifestsTest.test_no_other_value_changed | FAILED (failures=1)
+M174: KILLED experiments/p15-b3-spark-50k/manifest.json | '"--pipeline-max-minutes",\n    "150"' -> '"--pipeline-max-minutes",\n    "149"' | test_wo44_attempt8.BAttempt8ManifestsTest.test_no_other_value_changed | FAILED (failures=1)
+M175: KILLED experiments/p15-b4-loader-50k-r1/manifest.json | '"--attempt",\n    "8"' -> '"--attempt",\n    "9"' | test_retry_b4_r1.B4R1ManifestTest.test_everything_else_is_b4s test_retry_b4_r1.B4R1RetryRuleTest.test_the_retry_rule_accepts_the_added_r1_manifest | FAILED (failures=2)
+M176: KILLED experiments/p15-b4-loader-50k-r1/manifest.json | '"--vector-cap",\n    "8397"' -> '"--vector-cap",\n    "8396"' | test_retry_b4_r1.B4R1ManifestTest.test_everything_else_is_b4s test_retry_b4_r1.B4R1RetryRuleTest.test_the_retry_rule_accepts_the_added_r1_manifest | FAILED (failures=2)
+M177: KILLED experiments/p15-b4-loader-50k-r1/manifest.json | '"retryOf": "p15-b4-loader-50k"' -> '"retryOf": "p15-b4-loader-50k-r0"' | test_retry_b4_r1.B4R1ManifestTest.test_the_retry_fields | FAILED (failures=1)
+M178: KILLED experiments/p15-b4-loader-50k-r1/manifest.json | '"outputDir": "target/experiments/p15-b4-loader-50k-r1/raw-run-01"' -> '"outputDir": "target/experiments/p15-b4-loader-50k/raw-run-02"' | test_retry_b4_r1.B4R1RetryRuleTest.test_the_retry_rule_accepts_the_added_r1_manifest test_retry_b4_r1.B4R1ManifestTest.test_the_retry_fields | FAILED (failures=2)
+M179: KILLED experiments/p15-b4-loader-50k-r1/manifest.json | '"docs/agent-runs/phase-15/human-gate-batch-p15-b-loader-r1.md",\n    "--write-profile"' -> '"docs/agent-runs/phase-15/approval-batch-p15-b-loader-r1.md",\n    "--write-profile"' | test_retry_b4_r1.B4R1RetryRuleTest.test_attempt_and_previous_match_b3 test_retry_b4_r1.B4R1ManifestTest.test_the_retry_fields | FAILED (failures=1, errors=1)
+M180: KILLED experiments/p15-b4-loader-50k-r1/manifest.json | 'SUBMITTED 10 still pending' -> 'SUBMITTED 0 still pending' | test_retry_b4_r1.B4R1ManifestTest.test_the_retry_reason_states_the_b4_pass | FAILED (failures=1)
+M181: KILLED experiments/p15-b4-loader-50k-r1/manifest.json | '"costBoundUsd": 4.01,' -> '"costBoundUsd": 4.02,' | test_retry_b4_r1.B4R1RetryRuleTest.test_the_retry_rule_accepts_the_added_r1_manifest test_retry_b4_r1.B4R1ManifestTest.test_everything_else_is_b4s | FAILED (failures=2)
+M182: KILLED experiments/p15-b4-loader-50k-r1/manifest.json | '"target/experiments/p15-b3-spark-50k/raw-run-01",\n    "--previous-id"' -> '"target/experiments/p15-b3-spark-50k/raw-run-02",\n    "--previous-id"' | test_retry_b4_r1.B4R1ManifestTest.test_everything_else_is_b4s test_retry_b4_r1.B4R1PassTest.test_r1_resumes_the_same_spark_run_with_b3_as_previous_and_writes_no_new_ledger_count | FAILED (failures=2)
+M183: KILLED experiments/p15-b4-loader-50k/manifest.json | '"loaderMaxVectors": 8397,' -> '"loaderMaxVectors": 8398,' | test_retry_b4_r1.B4R1ManifestTest.test_the_b4_manifest_is_the_one_that_ran test_retry_b4_r1.B4R1ManifestTest.test_it_validates_and_differs_from_b4_only_in_the_retry_fields | FAILED (failures=2)
+M184: KILLED experiments/lib/sc_vectors.py | 'if key[1] == exclude_spark_run and exclude_spark_run:' -> 'if False:' | test_retry_b4_r1.B4R1LedgerTest.test_b4_brings_the_ledger_to_10000_and_r1_reuses_its_pinned_cap test_retry_b4_r1.B4R1PassTest.test_r1_resumes_the_same_spark_run_with_b3_as_previous_and_writes_no_new_ledger_count | FAILED (failures=1, errors=1)
+M185: KILLED experiments/lib/sc_vectors.py | 'k = key if key[1] else ("loader-dir", d)' -> 'k = ("loader-dir", d)' | test_retry_b4_r1.B4R1LedgerTest.test_the_r1_pass_is_not_counted_again | FAILED (failures=1)
+M186: KILLED experiments/pipeline/stage_run.py | 'if prev.get(k) != mine:' -> 'if False:' | test_retry_b4_r1.B4R1PassTest.test_r1_with_another_attempt_is_refused_by_the_attempt_check | FAILED (failures=1)
+M187: KILLED experiments/p15-b4-loader-50k-r1/manifest.json | '"--batch-max-minutes",\n    "45"' -> '"--batch-max-minutes",\n    "44"' | test_retry_b4_r1.B4R1RetryRuleTest.test_the_retry_rule_accepts_the_added_r1_manifest test_retry_b4_r1.B4R1ManifestTest.test_everything_else_is_b4s | FAILED (failures=2)
+M188: KILLED experiments/p15-b4-loader-50k-r2/manifest.json | '"--attempt",\n    "8"' -> '"--attempt",\n    "9"' | test_retry_b4_r2.B4R2ManifestTest.test_everything_else_is_r1s_and_b4s test_retry_b4_r2.B4R2RetryRuleTest.test_the_retry_rule_accepts_the_chain_that_adds_r1_and_r2 | FAILED (failures=2)
+M189: KILLED experiments/p15-b4-loader-50k-r2/manifest.json | '"retryOf": "p15-b4-loader-50k"' -> '"retryOf": "p15-b4-loader-50k-r1"' | test_retry_b4_r2.B4R2ManifestTest.test_the_retry_fields | FAILED (failures=1)
+M190: KILLED experiments/p15-b4-loader-50k-r2/manifest.json | '"outputDir": "target/experiments/p15-b4-loader-50k-r2/raw-run-01"' -> '"outputDir": "target/experiments/p15-b4-loader-50k-r1/raw-run-01"' | test_retry_b4_r2.B4R2RetryRuleTest.test_the_retry_rule_accepts_the_chain_that_adds_r1_and_r2 test_retry_b4_r2.B4R2ManifestTest.test_the_retry_fields | FAILED (failures=2)
+M191: KILLED experiments/p15-b4-loader-50k-r2/manifest.json | '"docs/agent-runs/phase-15/human-gate-batch-p15-b-loader-r2.md",\n    "--write-profile"' -> '"docs/agent-runs/phase-15/human-gate-batch-p15-b-loader-r1.md",\n    "--write-profile"' | test_retry_b4_r2.B4R2RetryRuleTest.test_attempt_and_previous_match_b3 test_retry_b4_r2.B4R2ManifestTest.test_the_retry_fields test_retry_b4_r2.B4R2PassTest.test_r2_resumes_the_same_spark_run_with_b3_as_previous_and_writes_no_new_ledger_count | FAILED (failures=3)
+M192: KILLED experiments/p15-b4-loader-50k-r2/manifest.json | '"id": "p15-b4-loader-50k-r2"' -> '"id": "p15-b4-loader-50k"' | test_retry_b4_r2.B4R2RetryRuleTest.test_the_retry_rule_accepts_the_chain_that_adds_r1_and_r2 test_retry_b4_r2.B4R2ManifestTest.test_the_retry_fields | FAILED (failures=2)
+M193: KILLED experiments/p15-b4-loader-50k-r2/manifest.json | 'all 16 s3api head-object reads' -> 'all 15 s3api head-object reads' | test_retry_b4_r2.B4R2ManifestTest.test_the_retry_reason_states_the_b4_and_r1_passes | FAILED (failures=1)
+M194: KILLED experiments/p15-b4-loader-50k-r2/manifest.json | '"--vector-cap",\n    "8397"' -> '"--vector-cap",\n    "8396"' | test_retry_b4_r2.B4R2ManifestTest.test_everything_else_is_r1s_and_b4s test_retry_b4_r2.B4R2RetryRuleTest.test_the_retry_rule_accepts_the_chain_that_adds_r1_and_r2 | FAILED (failures=2)
+M195: KILLED experiments/p15-b4-loader-50k-r1/manifest.json | '"loaderMaxVectors": 8397,' -> '"loaderMaxVectors": 8398,' | test_retry_b4_r2.B4R2ManifestTest.test_the_b4_and_r1_manifests_are_the_ones_that_ran test_retry_b4_r2.B4R2ManifestTest.test_it_validates_and_differs_from_r1_only_in_the_retry_fields | FAILED (failures=2)
+M196: KILLED experiments/lib/sc_vectors.py | 'if not res.get("window") or res.get("window") == "not recorded":' -> 'if False:' | test_retry_b4_r2.B4R2LedgerTest.test_r1_counts_nothing_and_r2_reuses_the_pinned_cap test_retry_b4_r2.B4R2PassTest.test_r2_resumes_the_same_spark_run_with_b3_as_previous_and_writes_no_new_ledger_count | FAILED (failures=2)
+M197: KILLED experiments/pipeline/stage_run.py | 'if status != "A":' -> 'if False:' | test_retry_b4_r2.B4R2RetryRuleTest.test_the_retry_rule_refuses_it_with_any_other_change_since_b3 | FAILED (failures=1)
+M198: KILLED experiments/pipeline/stage_run.py | 'RETRY_SUFFIX_RE = re.compile(r"-r[0-9]+$")' -> 'RETRY_SUFFIX_RE = re.compile(r"-r1$")' | test_retry_b4_r2.B4R2RetryRuleTest.test_the_retry_rule_accepts_the_chain_that_adds_r1_and_r2 test_retry_b4_r2.B4R2PassTest.test_r2_resumes_the_same_spark_run_with_b3_as_previous_and_writes_no_new_ledger_count | FAILED (failures=2)
+M199: KILLED experiments/p15-b4-loader-50k-r3/manifest.json | '"--attempt",\n    "8"' -> '"--attempt",\n    "9"' | test_retry_b4_r3.B4R3ManifestTest.test_everything_else_is_r2s_and_b4s test_retry_b4_r3.B4R3RetryRuleTest.test_the_retry_rule_accepts_the_chain_that_adds_r1_r2_and_r3 | FAILED (failures=2)
+M200: KILLED experiments/p15-b4-loader-50k-r3/manifest.json | '"retryOf": "p15-b4-loader-50k"' -> '"retryOf": "p15-b4-loader-50k-r2"' | test_retry_b4_r3.B4R3ManifestTest.test_the_retry_fields | FAILED (failures=1)
+M201: KILLED experiments/p15-b4-loader-50k-r3/manifest.json | '"outputDir": "target/experiments/p15-b4-loader-50k-r3/raw-run-01"' -> '"outputDir": "target/experiments/p15-b4-loader-50k-r2/raw-run-01"' | test_retry_b4_r3.B4R3RetryRuleTest.test_the_retry_rule_accepts_the_chain_that_adds_r1_r2_and_r3 test_retry_b4_r3.B4R3ManifestTest.test_the_retry_fields | FAILED (failures=2)
+M202: KILLED experiments/p15-b4-loader-50k-r3/manifest.json | '"docs/agent-runs/phase-15/human-gate-batch-p15-b-loader-r3.md",\n    "--write-profile"' -> '"docs/agent-runs/phase-15/human-gate-batch-p15-b-loader-r2.md",\n    "--write-profile"' | test_retry_b4_r3.B4R3RetryRuleTest.test_attempt_and_previous_match_b3 test_retry_b4_r3.B4R3ManifestTest.test_the_retry_fields test_retry_b4_r3.B4R3PassTest.test_r3_resumes_the_same_spark_run_with_b3_as_previous_and_writes_no_new_ledger_count | FAILED (failures=3)
+M203: KILLED experiments/p15-b4-loader-50k-r3/manifest.json | '"id": "p15-b4-loader-50k-r3"' -> '"id": "p15-b4-loader-50k-r2"' | test_retry_b4_r3.B4R3RetryRuleTest.test_the_retry_rule_accepts_the_chain_that_adds_r1_r2_and_r3 test_retry_b4_r3.B4R3ManifestTest.test_the_retry_fields | FAILED (failures=2)
+M204: KILLED experiments/p15-b4-loader-50k-r3/manifest.json | 'portNeptuneLoadsSubmitted 2' -> 'portNeptuneLoadsSubmitted 0' | test_retry_b4_r3.B4R3ManifestTest.test_the_retry_reason_states_the_r2_pass_and_the_diagnosis | FAILED (failures=1)
+M205: KILLED experiments/p15-b4-loader-50k-r3/manifest.json | 'A READING FROM THE RUN LEDGER AND FROM CODE, NOT AN OBSERVED LOAD STATUS (' -> '(' | test_retry_b4_r3.B4R3ManifestTest.test_the_retry_reason_states_the_r2_pass_and_the_diagnosis | FAILED (failures=1)
+M206: KILLED experiments/p15-b4-loader-50k-r3/manifest.json | 'vectorsWithheldByCap 155674' -> 'vectorsWithheldByCap 155675' | test_retry_b4_r3.B4R3ManifestTest.test_the_b4_and_r1_facts_are_r2s_verbatim | FAILED (failures=1)
+M207: KILLED experiments/p15-b4-loader-50k-r3/manifest.json | '"--vector-cap",\n    "8397"' -> '"--vector-cap",\n    "8396"' | test_retry_b4_r3.B4R3ManifestTest.test_everything_else_is_r2s_and_b4s test_retry_b4_r3.B4R3RetryRuleTest.test_the_retry_rule_accepts_the_chain_that_adds_r1_r2_and_r3 | FAILED (failures=2)
+M208: KILLED experiments/p15-b4-loader-50k-r3/manifest.json | '"costBoundUsd": 4.01,' -> '"costBoundUsd": 4.02,' | test_retry_b4_r3.B4R3RetryRuleTest.test_the_retry_rule_accepts_the_chain_that_adds_r1_r2_and_r3 test_retry_b4_r3.B4R3ManifestTest.test_everything_else_is_r2s_and_b4s | FAILED (failures=2)
+M209: KILLED experiments/p15-b4-loader-50k-r2/manifest.json | '"loaderMaxVectors": 8397,' -> '"loaderMaxVectors": 8398,' | test_retry_b4_r3.B4R3ManifestTest.test_the_b4_r1_and_r2_manifests_are_the_ones_that_ran test_retry_b4_r3.B4R3ManifestTest.test_it_validates_and_differs_from_r2_only_in_the_retry_fields | FAILED (failures=2)
+M210: KILLED experiments/lib/sc_vectors.py | 'run = ("loader-run", (res.get("ids") or {}).get("sparkRunId"))' -> 'run = key' | test_retry_b4_r3.B4R3LedgerTest.test_r2_is_counted_once_with_b4_and_r3_reuses_the_pinned_cap test_retry_b4_r3.B4R3PassTest.test_r3_resumes_the_same_spark_run_with_b3_as_previous_and_writes_no_new_ledger_count | FAILED (failures=2)
+M211: KILLED experiments/lib/sc_vectors.py | 'if put and put > 0 and _num(counters.get("vectorCap")) is not None:' -> 'if put is not None and _num(counters.get("vectorCap")) is not None:' | test_retry_b4_r3.B4R3LedgerTest.test_r2_is_counted_once_with_b4_and_r3_reuses_the_pinned_cap test_retry_b4_r3.B4R3PassTest.test_r3_resumes_the_same_spark_run_with_b3_as_previous_and_writes_no_new_ledger_count | FAILED (failures=1)
+M212: KILLED experiments/pipeline/stage_run.py | 'or not out.startswith("target/experiments/%s/" % mid):' -> ':' | test_retry_b4_r3.B4R3RetryRuleTest.test_the_retry_rule_refuses_an_r3_output_dir_that_is_not_new_and_its_own | FAILED (failures=1)
+M213: KILLED experiments/pipeline/stage_run.py | 'if rc != 0 or not isinstance(h, dict):' -> 'if False:' | test_wo53.UnreadableInputTest.test_failed_reads_are_refused_as_unreadable_not_as_changed test_wo53.R1ReplayTest.test_the_r1_reads_are_unreadable_not_changed | FAILED (failures=2)
+M214: KILLED experiments/pipeline/stage_run.py | 'if unreadable:\n            problems.append(' -> 'if False:\n            problems.append(' | test_wo53.UnreadableInputTest.test_failed_reads_are_refused_as_unreadable_not_as_changed test_wo53.R1ReplayTest.test_the_r1_reads_are_unreadable_not_changed | FAILED (failures=2)
+M215: KILLED experiments/pipeline/stage_run.py | '"exitCode": rc, "stderrHead": why})' -> '"exitCode": rc, "stderrHead": None})' | test_wo53.UnreadableInputTest.test_failed_reads_are_refused_as_unreadable_not_as_changed | FAILED (failures=1)
+M216: KILLED experiments/lib/sc_tools.py | '"stderrHead": err.decode("utf-8", "replace")[:600]}' -> '"stderrHead": ""}' | test_wo53.UnreadableInputTest.test_failed_reads_are_refused_as_unreadable_not_as_changed | FAILED (failures=1)
+M217: KILLED experiments/lib/sc_vectors.py | 'out.extend(_nested(d) or [d])' -> 'out.append(d)' | test_wo53.NestedRedactedCopyLedgerTest.test_a_nested_copy_is_counted_when_its_raw_dir_is_gone test_wo53.NestedRedactedCopyLedgerTest.test_the_committed_copies_alone_count_b4 | FAILED (failures=1, errors=1)
+M218: KILLED experiments/lib/sc_vectors.py | 'return os.path.isdir(os.path.join(d, os.path.basename(od.rstrip("/"))))' -> 'return True' | test_wo53.NestedRedactedCopyLedgerTest.test_a_missing_raw_dir_is_excused_only_by_its_own_nested_copy | FAILED (failures=1)
+M219: KILLED experiments/lib/sc_vectors.py | 'k = ("loader-pass", ctx["experimentId"], ctx["startedAt"])' -> 'k = ("loader-dir", d)' | test_wo53.NestedRedactedCopyLedgerTest.test_a_loader_pass_without_a_spark_run_and_its_copy_count_once | FAILED (failures=1)
+M220: KILLED experiments/p15-b4-loader-50k-r3/manifest.json | '(RunLoader.scala:1617: a SUBMITTED step is polled)' -> '(RunLoader.scala:1618: a SUBMITTED step is polled)' | test_wo53.CitationTest.test_every_line_citation_of_the_b4_retry_manifests_is_in_the_table test_wo53.CitationTest.test_the_manifests_are_the_ones_committed_by_their_adding_commit | FAILED (failures=2)
+M221: KILLED experiments/pipeline/stage_run.py | 'got = (h or {}).get("ChecksumSHA256")' -> 'got = (h or {}).get("ChecksumSHA256") if rc == 0 else None' | test_wo53.CitationTest.test_each_citation_as_it_stands_in_the_working_tree | FAILED (failures=1)
+mutants: 219; killed: 219; problems (baseline failures, survivors, not applied): 0
+::ok:: every mutant killed
+# finished UTC: 2026-11-23T01:30:39Z
+# exit: 0

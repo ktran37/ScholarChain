@@ -6,6 +6,8 @@ Responses come from SC_FAKE_AWS_DIR:
                                    numbered file the last one is repeated
   <service>.<operation>.json       the answer to every call
   head/<key with / as __>.json     s3api head-object answers by key (absent: exit 254, Not Found)
+  head/<key with / as __>.error.json  {"exitCode": n, "stderr": "..."}: that head-object read FAILS with
+                                   that exit code and stderr (checked first; P15-WO-53, B4-r1's expired session)
   objects/<key with / as __>       s3api get-object bodies by key (absent: exit 254, NoSuchKey)
 send-message-batch answers Successful for every entry. Like the AWS CLI v2 on macOS (Experiment C
 raw-run-01, P15-WO-27) it refuses --cli-input-json file:///dev/stdin (exit 252, "Invalid JSON
@@ -71,6 +73,11 @@ if op == "send-message-batch":
                       "Failed": []}))
     sys.exit(0)
 if service == "s3api" and op == "head-object":
+    p = os.path.join(d, "head", keyname(flag("--key")) + ".error.json")
+    if os.path.isfile(p):
+        e = json.load(open(p))
+        sys.stderr.write(e["stderr"])
+        sys.exit(int(e["exitCode"]))
     p = os.path.join(d, "head", keyname(flag("--key")) + ".json")
     if os.path.isfile(p):
         sys.stdout.write(open(p).read())

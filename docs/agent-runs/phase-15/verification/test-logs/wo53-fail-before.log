@@ -1,0 +1,184 @@
+# P15-WO-53 before log (experiment-engineer)
+# started (UTC): 2026-11-23T01:23:06Z
+# HEAD: 45b644d1dc52575d2b9748290a5a6b36a126c5c7
+# command: experiments/tests/wo53_logs.sh before <this log>, which runs
+#   (cd experiments/tests && SC_EXPERIMENT_LIB_DIR=<copy>/experiments/lib SC_EXPERIMENT_TEST_SCRIPTS_ROOT=<copy> PYTHONDONTWRITEBYTECODE=1 python3 -W default -m unittest test_wo53 -v)
+# copy: a fresh copy of experiments/ and load-tests/ under /var/folders/p0/0plyd50937qcqd5d72yrx1n00000gn/T/ (removed after the run)
+# code under test: the copy, with these production files replaced by their HEAD versions:
+#   8e942982f51122b7f39b39bdab9a311bc5e3abb823a294eef44e13eabe6959ee  experiments/pipeline/stage_run.py (HEAD)
+#   607d77f11592b077e4e301ef9861638725e336c27f14c888d2c84566792375ce  experiments/lib/sc_vectors.py (HEAD)
+#   036e222361af14c2961657d29b8c7820c86f4b0aae7cb05eea871befffdbdde8  experiments/lib/sc_tools.py (HEAD)
+# tests and fakes: the FINAL working-tree text, run from experiments/tests/:
+#   2696a88284401fdb2c1617d33f6b52b12a6bb15c68bea4a461c01d4b953c1e6e  experiments/pipeline/stage_run.py (final)
+#   f813bcb82e8cb4eb5cf327f38fc82053910e00177324f1d41bdb6da1f67b6d0c  experiments/lib/sc_vectors.py (final)
+#   78a2ad3f049e3e968000dfca34156bff23073b29e21e4311a4c4ec86bc0ccfc7  experiments/lib/sc_tools.py (final)
+#   d36baa0efcfb577a2f7526c0eb46b5e2115d76e757ff4ce97a5c95a7aeaa7aa4  experiments/tests/test_wo53.py (final)
+#   603bb4198224b36bd4c6f4b8195bfc9d9ff4df5b92d57bcda88b0967929f08a9  experiments/tests/wo53_logs.sh (final)
+#   cb066cbeb6e44ce5fa821c8c01a2ca4f74551cc49b0fd81446dc7202c70cdbc5  experiments/tests/fakes/aws (final)
+#   14b66514261f6227c5e712c4c9c5869dfdc304c2e0f6a68eea7d2d9d3241d8f4  experiments/tests/mutants.py (final)
+#   813cbea21f9ad156109183d356fe922ffa9899a4ee9810fb2c87bcc91b03da63  experiments/tests/test_retry_a_r3.py (final)
+#   30227e5819a239b0160dc7bac9e45e44c7ba20b3663a1137689235f0255469f1  experiments/tests/test_retry_c_r2.py (final)
+#   eb84bc10811ce5798f4af0072f3c18819b77ba740be2f5edf6f38227435bdd76  experiments/README.md (final)
+# ---- output ----
+test_each_citation_as_it_stands_in_the_working_tree (test_wo53.CitationTest) ... FAIL
+test_each_citation_held_its_text_when_written (test_wo53.CitationTest) ... ok
+test_every_line_citation_of_the_b4_retry_manifests_is_in_the_table (test_wo53.CitationTest) ... ok
+test_the_manifests_are_the_ones_committed_by_their_adding_commit (test_wo53.CitationTest) ... ok
+test_a_container_of_nested_copies_is_not_itself_a_run (test_wo53.NestedRedactedCopyLedgerTest) ... FAIL
+test_a_flat_copy_still_excuses_its_experiment (test_wo53.NestedRedactedCopyLedgerTest) ... ok
+test_a_loader_pass_without_a_spark_run_and_its_copy_count_once (test_wo53.NestedRedactedCopyLedgerTest) ... FAIL
+test_a_missing_raw_dir_is_excused_only_by_its_own_nested_copy (test_wo53.NestedRedactedCopyLedgerTest) ... FAIL
+test_a_nested_copy_is_counted_when_its_raw_dir_is_gone (test_wo53.NestedRedactedCopyLedgerTest) ... FAIL
+test_a_raw_dir_and_its_nested_copy_count_once (test_wo53.NestedRedactedCopyLedgerTest) ... ok
+test_flat_and_nested_copies_are_both_read_and_each_run_counts_once (test_wo53.NestedRedactedCopyLedgerTest) ... FAIL
+test_the_committed_copies_alone_count_b4 (test_wo53.NestedRedactedCopyLedgerTest)
+The repository's committed redacted copies only (as after a full `sbt clean`), linked into a sandbox: ... ERROR
+test_the_r1_reads_are_unreadable_not_changed (test_wo53.R1ReplayTest) ... FAIL
+test_a_changed_input_is_still_a_difference_and_nothing_is_unreadable (test_wo53.UnreadableInputTest) ... ERROR
+test_a_not_found_read_is_unreadable_with_its_exit_code (test_wo53.UnreadableInputTest) ... FAIL
+test_equal_inputs_pass_with_nothing_unreadable (test_wo53.UnreadableInputTest) ... FAIL
+test_failed_reads_are_refused_as_unreadable_not_as_changed (test_wo53.UnreadableInputTest) ... FAIL
+test_one_unreadable_and_one_changed_are_both_reported_apart (test_wo53.UnreadableInputTest) ... FAIL
+test_output_that_is_not_json_is_unreadable (test_wo53.UnreadableInputTest) ... FAIL
+
+======================================================================
+ERROR: test_the_committed_copies_alone_count_b4 (test_wo53.NestedRedactedCopyLedgerTest)
+The repository's committed redacted copies only (as after a full `sbt clean`), linked into a sandbox:
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ktran/Downloads/cs441/ScholarChain/experiments/tests/test_wo53.py", line 302, in test_the_committed_copies_alone_count_b4
+    self.assertEqual(by_run[("loader-run", B_SPARK_RUN)]["vectors"], 8397)
+KeyError: ('loader-run', 'run-6754312695924b7e3721448d02a21ed1')
+
+======================================================================
+ERROR: test_a_changed_input_is_still_a_difference_and_nothing_is_unreadable (test_wo53.UnreadableInputTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ktran/Downloads/cs441/ScholarChain/experiments/tests/test_wo53.py", line 147, in test_a_changed_input_is_still_a_difference_and_nothing_is_unreadable
+    self.assertEqual((chk["compared"], chk["read"], len(chk["differences"]), chk["unreadable"]), (2, 2, 1, []))
+KeyError: 'read'
+
+======================================================================
+FAIL: test_each_citation_as_it_stands_in_the_working_tree (test_wo53.CitationTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ktran/Downloads/cs441/ScholarChain/experiments/tests/test_wo53.py", line 426, in test_each_citation_as_it_stands_in_the_working_tree
+    self.assertFalse(all(t in cited for t in then), "%s is listed %s but its lines hold the cited text" % (cite, status))
+AssertionError: True is not false : stage_run.py:513-516 is listed removed but its lines hold the cited text
+
+======================================================================
+FAIL: test_a_container_of_nested_copies_is_not_itself_a_run (test_wo53.NestedRedactedCopyLedgerTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ktran/Downloads/cs441/ScholarChain/experiments/tests/test_wo53.py", line 267, in test_a_container_of_nested_copies_is_not_itself_a_run
+    self.assertEqual(dirs, [os.path.join(VERIFICATION, "p15-b4-loader-50k", "raw-run-01")])
+AssertionError: Lists differ: ['doc[14 chars]hase-15/verification/experiments/p15-b4-loader-50k'] != ['doc[14 chars]hase-15/verification/experiments/p15-b4-loader-50k/raw-run-01']
+
+First differing element 0:
+'docs/agent-runs/phase-15/verification/experiments/p15-b4-loader-50k'
+'docs/agent-runs/phase-15/verification/experiments/p15-b4-loader-50k/raw-run-01'
+
+- ['docs/agent-runs/phase-15/verification/experiments/p15-b4-loader-50k']
++ ['docs/agent-runs/phase-15/verification/experiments/p15-b4-loader-50k/raw-run-01']
+?                                                                      +++++++++++
+
+
+======================================================================
+FAIL: test_a_loader_pass_without_a_spark_run_and_its_copy_count_once (test_wo53.NestedRedactedCopyLedgerTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ktran/Downloads/cs441/ScholarChain/experiments/tests/test_wo53.py", line 291, in test_a_loader_pass_without_a_spark_run_and_its_copy_count_once
+    self.assertEqual(led["used"], 500)
+AssertionError: 1000 != 500
+
+======================================================================
+FAIL: test_a_missing_raw_dir_is_excused_only_by_its_own_nested_copy (test_wo53.NestedRedactedCopyLedgerTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ktran/Downloads/cs441/ScholarChain/experiments/tests/test_wo53.py", line 272, in test_a_missing_raw_dir_is_excused_only_by_its_own_nested_copy
+    self.assertEqual(sc_vectors.missing_raw_dirs(self.root), ["target/experiments/p15-b4-loader-50k/raw-run-01"])
+AssertionError: Lists differ: [] != ['target/experiments/p15-b4-loader-50k/raw-run-01']
+
+Second list contains 1 additional elements.
+First extra element 0:
+'target/experiments/p15-b4-loader-50k/raw-run-01'
+
+- []
++ ['target/experiments/p15-b4-loader-50k/raw-run-01']
+
+======================================================================
+FAIL: test_a_nested_copy_is_counted_when_its_raw_dir_is_gone (test_wo53.NestedRedactedCopyLedgerTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ktran/Downloads/cs441/ScholarChain/experiments/tests/test_wo53.py", line 240, in test_a_nested_copy_is_counted_when_its_raw_dir_is_gone
+    self.assertEqual(led["used"], 8397)
+AssertionError: 0 != 8397
+
+======================================================================
+FAIL: test_flat_and_nested_copies_are_both_read_and_each_run_counts_once (test_wo53.NestedRedactedCopyLedgerTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ktran/Downloads/cs441/ScholarChain/experiments/tests/test_wo53.py", line 259, in test_flat_and_nested_copies_are_both_read_and_each_run_counts_once
+    self.assertEqual(led["used"], 8400)
+AssertionError: 3 != 8400
+
+======================================================================
+FAIL: test_the_r1_reads_are_unreadable_not_changed (test_wo53.R1ReplayTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ktran/Downloads/cs441/ScholarChain/experiments/tests/test_wo53.py", line 183, in test_the_r1_reads_are_unreadable_not_changed
+    self.assertEqual(msg, "16 staged input(s) could not be read (first: bounded-run/course/inputs/bootstrap/fetch-dtd.sh; "
+AssertionError: '16 staged input(s) changed since the ear[105 chars]ment' != "16 staged input(s) could not be read (fi[182 chars]ison"
+- 16 staged input(s) changed since the earlier stages (first: bounded-run/course/inputs/bootstrap/fetch-dtd.sh); the stages would not be one experiment
++ 16 staged input(s) could not be read (first: bounded-run/course/inputs/bootstrap/fetch-dtd.sh; aws: [ERROR]: Your session has expired. Please reauthenticate using 'aws login'.); refusing: an unread checksum is not a comparison
+
+
+======================================================================
+FAIL: test_a_not_found_read_is_unreadable_with_its_exit_code (test_wo53.UnreadableInputTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ktran/Downloads/cs441/ScholarChain/experiments/tests/test_wo53.py", line 111, in test_a_not_found_read_is_unreadable_with_its_exit_code
+    self.assertIn("1 staged input(s) could not be read (first: %s; An error occurred (404)" % self.keys()[1],
+AssertionError: '1 staged input(s) could not be read (first: bounded-run/course/inputs/jars/scholarchain-hadoop-assembly.jar; An error occurred (404)' not found in '2026-11-23T01:23:08.399Z ::fail:: ExperimentError: 1 staged input(s) changed since the earlier stages (first: bounded-run/course/inputs/jars/scholarchain-hadoop-assembly.jar); the stages would not be one experiment\n'
+
+======================================================================
+FAIL: test_equal_inputs_pass_with_nothing_unreadable (test_wo53.UnreadableInputTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ktran/Downloads/cs441/ScholarChain/experiments/tests/test_wo53.py", line 152, in test_equal_inputs_pass_with_nothing_unreadable
+    self.assertEqual(chk, {"compared": 2, "read": 2, "differences": [], "unreadable": []})
+AssertionError: {'compared': 2, 'differences': []} != {'compared': 2, 'read': 2, 'differences': [], 'unreadable': []}
+- {'compared': 2, 'differences': []}
++ {'compared': 2, 'differences': [], 'read': 2, 'unreadable': []}
+
+======================================================================
+FAIL: test_failed_reads_are_refused_as_unreadable_not_as_changed (test_wo53.UnreadableInputTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ktran/Downloads/cs441/ScholarChain/experiments/tests/test_wo53.py", line 94, in test_failed_reads_are_refused_as_unreadable_not_as_changed
+    self.assertIn("2 staged input(s) could not be read (first: %s; aws: [ERROR]: %s); refusing" % (self.keys()[0], EXPIRED),
+AssertionError: "2 staged input(s) could not be read (first: bounded-run/course/inputs/dblp/dblp-2026-11-01-head-496732.xml; aws: [ERROR]: Your session has expired. Please reauthenticate using 'aws login'.); refusing" not found in '2026-11-23T01:23:10.021Z ::fail:: ExperimentError: 2 staged input(s) changed since the earlier stages (first: bounded-run/course/inputs/dblp/dblp-2026-11-01-head-496732.xml); the stages would not be one experiment\n'
+
+======================================================================
+FAIL: test_one_unreadable_and_one_changed_are_both_reported_apart (test_wo53.UnreadableInputTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ktran/Downloads/cs441/ScholarChain/experiments/tests/test_wo53.py", line 132, in test_one_unreadable_and_one_changed_are_both_reported_apart
+    self.assertIn("1 staged input(s) could not be read (first: %s;" % bad, out)
+AssertionError: '1 staged input(s) could not be read (first: bounded-run/course/inputs/dblp/dblp-2026-11-01-head-496732.xml;' not found in '2026-11-23T01:23:10.767Z ::fail:: ExperimentError: 2 staged input(s) changed since the earlier stages (first: bounded-run/course/inputs/dblp/dblp-2026-11-01-head-496732.xml); the stages would not be one experiment\n'
+
+======================================================================
+FAIL: test_output_that_is_not_json_is_unreadable (test_wo53.UnreadableInputTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/ktran/Downloads/cs441/ScholarChain/experiments/tests/test_wo53.py", line 121, in test_output_that_is_not_json_is_unreadable
+    self.assertIn("1 staged input(s) could not be read", r.stdout + r.stderr)
+AssertionError: '1 staged input(s) could not be read' not found in '2026-11-23T01:23:11.520Z ::fail:: ExperimentError: 1 staged input(s) changed since the earlier stages (first: bounded-run/course/inputs/dblp/dblp-2026-11-01-head-496732.xml); the stages would not be one experiment\n'
+
+----------------------------------------------------------------------
+Ran 19 tests in 4.799s
+
+FAILED (failures=12, errors=2)
+# ---- end ----
+# finished (UTC): 2026-11-23T01:23:11Z
+# exit code: 1

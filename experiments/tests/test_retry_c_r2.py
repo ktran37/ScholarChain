@@ -96,7 +96,8 @@ class CRetryRunTest(unittest.TestCase):
         s = sb.json("summary.json")
         self.assertEqual((s["messagesSent"], s["messagesAcceptedBySqs"]), (300, 300))
         led = sb.json("run-context.json")["vectorLedger"]
-        self.assertEqual((led["used"], led["ledgerVersion"]), (0, "experiment-vector-ledger/2"))
+        # the version of the code under test: /2 when C-r2 ran, /3 since P15-WO-53 (nested redacted copies read)
+        self.assertEqual((led["used"], led["ledgerVersion"]), (0, "experiment-vector-ledger/3"))
         self.assertEqual(led["runs"][0]["run"], [CID, "2026-11-21T17:56:56.841Z"])
 
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Experiments A and B, ONE stage per run (owner: experiment-engineer; rule experiment-pipeline/3).
+"""Experiments A and B, ONE stage per run (owner: experiment-engineer; rule experiment-pipeline/4).
 Run ONLY by scripts/run-experiment.sh; one manifest per stage. The four stage runs of A (and of B)
 are ONE experiment, reported together (combine_stages.py), with no code or configuration change
 between stages (README Phase 15: "Do not tune the implementation during a run and report the
@@ -22,6 +22,11 @@ Same-experiment checks (refuse with exit 3 before any script runs):
   * no file outside docs/agent-runs/ changed between the commit the previous stage ran at and HEAD
     (git diff; the human's record commits touch docs/agent-runs/ only);
   * the Terraform outputs this stage reads equal the ones the previous stage read;
+  * every staged input the earlier stages recorded still has its S3 SHA-256 (head-object
+    --checksum-mode ENABLED). A read that fails is refused as "could not be read" and listed under
+    "unreadable" in stages/<stage>/input-checksum-check.json; a checksum that differs is refused as
+    "changed" and listed under "differences" (experiment-pipeline/4, P15-WO-53; before it, a failed
+    read was counted as a difference, as in B4-r1);
   * spark: the run-summary.json of the Spark run records the S3 SHA-256 checksum of at least one
     staged Spark-runtime object (SPARK_RUNTIME_PREFIX, P15-WO-24/25); the loader stage re-reads
     them with the other inputs; a live EMR stage of A or B refuses while the approved script does
@@ -69,7 +74,7 @@ import sc_summarize as S  # noqa: E402
 import sc_vectors  # noqa: E402
 import collect_pipeline  # noqa: E402
 
-PIPELINE_VERSION = "experiment-pipeline/3"
+PIPELINE_VERSION = "experiment-pipeline/4"  # 4: an unreadable staged input is refused as unreadable, not as changed (P15-WO-53)
 STAGES = ("hadoop", "er", "spark", "loader")
 PREVIOUS = {"er": "hadoop", "spark": "er", "loader": "spark"}
 SNAPSHOT_RE = re.compile(r"^snapshot-\d{4}-\d{2}-\d{2}$")
@@ -435,6 +440,15 @@ def spark_runtime_subset(checksums):
     return {k: v for k, v in sorted(checksums.items()) if isinstance(k, str) and k.startswith(SPARK_RUNTIME_PREFIX)}
 
 
+def _err_head(entry):
+    """The first non-empty stderr line of an unreadable input-checksum read (at most 200 characters), or its
+    exit code when the read printed nothing (P15-WO-53)."""
+    for line in str(entry.get("stderrHead") or "").splitlines():
+        if line.strip():
+            return line.strip()[:200]
+    return "exit %s, no stderr" % entry.get("exitCode")
+
+
 class Stage:
     def __init__(self, ctx, args):
         self.ctx, self.a, self.store = ctx, args, ctx.store
@@ -508,16 +522,32 @@ class Stage:
             self.checksum_check = NOT_RECORDED
             return
         bucket = self.tf["bucket_names"]["artifact"]
-        diffs = []
+        # P15-WO-53 (experiment-pipeline/4): a read that FAILED (exit code != 0, or output that is not a JSON
+        # object) is "unreadable", not a difference: it says nothing about the object (B4-r1: 16 reads failed
+        # on an expired session and were reported as 16 changed inputs). Both refuse; neither ever passes.
+        diffs, unreadable = [], []
         for key, want in sorted(prev.items()):
             rc, h = self.tools.aws_read("s3api", "head-object", ["--bucket", bucket, "--key", key, "--checksum-mode", "ENABLED"])
-            got = (h or {}).get("ChecksumSHA256") if rc == 0 else None
+            if rc != 0 or not isinstance(h, dict):
+                call = getattr(self.tools, "last_call", None) or {}
+                why = call.get("stderrHead") if rc != 0 else "head-object output is not a JSON object"
+                unreadable.append({"key": key, "recorded": want, "exitCode": rc, "stderrHead": why})
+                continue
+            got = (h or {}).get("ChecksumSHA256")
             if got != want:
                 diffs.append({"key": key, "recorded": want, "now": got or NOT_RECORDED})
-        self.store.write_json("stages/%s/input-checksum-check.json" % self.a.stage, {"compared": len(prev), "differences": diffs})
+        self.store.write_json("stages/%s/input-checksum-check.json" % self.a.stage,
+                              {"compared": len(prev), "read": len(prev) - len(unreadable), "differences": diffs,
+                               "unreadable": unreadable})
+        problems = []
+        if unreadable:
+            problems.append("%d staged input(s) could not be read (first: %s; %s); refusing: an unread checksum is "
+                            "not a comparison" % (len(unreadable), unreadable[0]["key"], _err_head(unreadable[0])))
         if diffs:
-            raise ExperimentError("%d staged input(s) changed since the earlier stages (first: %s); the stages would "
-                                  "not be one experiment" % (len(diffs), diffs[0]["key"]), 3)
+            problems.append("%d staged input(s) changed since the earlier stages (first: %s); the stages would "
+                            "not be one experiment" % (len(diffs), diffs[0]["key"]))
+        if problems:
+            raise ExperimentError("; ".join(problems), 3)
         self.checksum_check = "equal (%d inputs)" % len(prev)
 
     def merge_checksums(self, summary):
