@@ -485,3 +485,9 @@ Orchestrator log. Phase prompt: `prompt.md`. Human decisions are quoted with dat
     - the Neptune writer modify finished inside the apply;
     - deployment record `target/deployments/course-20261123T000103Z/deployment.json`.
   - Next: B4 rerun pass 1 (direct loader task, `drafts/batch-p15-b-loader-rerun-1-approval-proposal.md`, attempt 6, `loader:15`). Pass 2 follows about 20 to 40 minutes later, to record the loads LOADED.
+- Human, 2026-11-22/23: "commit it" (`fd7562d`). **B4 rerun pass 1** (direct loader task, record `human-gate-batch-p15-b-loader-rerun-1.md`, execution `loader-a6-d9efd615…`, `loader:15`, 00:16:25Z to 00:19:01Z): "TaskFailed: exit code 5" (INCOMPLETE), as expected. Report `target/batch-tasks/course-loader-20261123T001625Z/batch-task.json`.
+  - Read-only ledger read (allowed by the record):
+    - `neptune#nodes` and `neptune#relationships` are SUBMITTED, version 9, updatedAt 00:18:11Z and 00:18:12Z, request **parallelism LOW**. So both were resubmitted with RESUME on db.r6g.large.
+    - New create-only failure steps for the diagnostic pass's loads: `neptune-failure#nodes#3652c5e4…` (LOAD_FAILED, no error log) and `neptune-failure#relationships#be811ef8…` (LOAD_FAILED_BECAUSE_DEPENDENCY_NOT_SATISFIED). This is consistent with their cancellation by the instance-class change.
+    - The OOM records `988a657f…` and `96b86dde…` from 22:25Z are unchanged (version 1).
+  - Next: rerun pass 2 after 00:38Z (`drafts/batch-p15-b-loader-rerun-2-approval-proposal.md`, attempt 7) to record the loads.
