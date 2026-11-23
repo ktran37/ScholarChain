@@ -566,3 +566,10 @@ Orchestrator log. Phase prompt: `prompt.md`. Human decisions are quoted with dat
     - the after-cleanup inventory (the before-cleanup `get-resources` was missed);
     - the demo video (needs a redeploy; human decision pending);
     - the Phase 15 gate.
+- Human, 2026-11-23: "Inventory first". **Inventory after cleanup DONE** (`verification/inventory-after-cleanup/`, README with the evidence and an explanation of every entry):
+  - local Terraform state: 0 resources;
+  - `cleanup.sh` list mode: "nothing is deployed in course";
+  - `get-resources`: 92 tagged entries (75 INACTIVE ECS task definitions, 12 terminated EMR clusters, 2 deleted ECS services, the INACTIVE ECS cluster, 2 stale gateway VPC endpoint entries);
+  - status checks: ECS cluster INACTIVE, 0 active EMR clusters, no VPC endpoints.
+  - **No live billable resource remains.** The `ScholarChainReadOnly` role is kept on purpose.
+  - Gap recorded: the before-cleanup `get-resources` (plan row 12) was not run. The signed 242-address destroy list and the apply stand in for it.

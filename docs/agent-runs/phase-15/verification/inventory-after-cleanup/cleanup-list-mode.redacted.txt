@@ -1,0 +1,13 @@
+::step:: check inputs
+::ok:: no Terraform environment inputs (TF_VAR_*, TF_CLI_ARGS*, TF_WORKSPACE, TF_CLI_CONFIG_FILE, TERRAFORM_CONFIG, TF_DATA_DIR)
+::ok:: no gitignored override or auto-loaded variable file under infra/terraform
+::ok:: Terraform workspace default
+[31m╷[0m[0m
+[31m│[0m [0m[1m[31mError: [0m[0m[1mOutput "image_tag" not found[0m
+[31m│[0m [0m
+[31m│[0m [0m[0mThe output variable requested could not be found in the state file. If you
+[31m│[0m [0mrecently added this to your configuration, be sure to run `terraform
+[31m│[0m [0mapply`, since the state won't be updated with new output variables until
+[31m│[0m [0mthat command is run.
+[31m╵[0m[0m
+::fail:: no image_tag output: nothing is deployed in course
