@@ -1,0 +1,74 @@
+[
+  {
+    "step": "content",
+    "version": "1",
+    "status": "PINNED",
+    "loadId": null,
+    "updatedAt": "2026-11-22T15:50:04.058670383Z",
+    "detail": "DYNAMODB/affiliation-edges/JSON_LINES\tsha256:c2bef73712b55e9639b5e13fa2ae9936fa36f32bdd8e5c77b368a4b14cf7da8c\nDYNAMODB/bridges/JSON_LINES\tsha256:81f4520ea1ebc33fc68568e3a5a3f457110ed661fd59e874c8789144149be5a1\nDYNAMODB/community-membership/JSON_LINES\tsha256:0111fc895fa99fdf1ace376ba7aa9e17405043b2fe3d7d1f7793827d5214d2ff\nDYNAMODB/component-membership/JSON_LINES\tsha256:e6928dce4f19a12aefe1ce22fe503957873564f4fe503334b83b9af0500f752a\nDYNAMODB/coreness/JSON_LINES\tsha256:92b78ec47d8ce313ba2650c3baa91b6c5eba392ae00edfdb709d020879df4ba1\nDYNAMODB/edge-support/JSON_LINES\tsha256:a92dd1698c213fc3ca9815294d7cf3d7a45611ba691a80f05aa20b018b575701\nDYNAMODB/path-evidence/JSON_LINES\tsha256:558596bc72832b53d4960adf8761c82171b2b21a4fc48cf8508db13477610da3\nDYNAMODB/researcher-metrics/JSON_LINES\tsha256:09c82bd0770f199345972bf7dd284a97fae230083ef78821fde8256426b977bf\nDYNAMODB/researcher-resolution/JSON_LINES\tsha256:2fc8299d0563cbac03daefec5992e871ce07cf4a9d1612043b09717bde2f3f26\nDYNAMODB/researcher-uncertainty/JSON_LINES\tsha256:0f3cbd919fedb0670963eb5963fc0b7975d3c871e522256345f3611b038d363d\nDYNAMODB/work-topic-links/JSON_LINES\tsha256:7a7363ed4c1a6cdd17930145ede6f7cb42a7ce6575d41c0011a7cf22d9965a76\nNEPTUNE/AFFILIATED_WITH/CSV\tsha256:d4293b99c47e5a4cfde6a814f355550124582e08d5018725c83b89b1333d838c\nNEPTUNE/AUTHORED/CSV\tsha256:96f294f0fa33a5f63ff665230e881ca978fda9cac9f37694281df2a370de3349\nNEPTUNE/COAUTHORED_WITH/CSV\tsha256:cc2bd4a28d1de4d41813ec7d4523910980cbdd0f43e0c7d9f691e0bda7899502\nNEPTUNE/HAS_TOPIC/CSV\tsha256:8874ea9454f2a7667cfc15fe304b82d90cbae551d50992c4baf32318433c7e73\nNEPTUNE/Institution/CSV\tsha256:1e7952586c7bfd664a5a89d2be766498fe7dabdd242e5afc8ea3a94f9d5b99ea\nNEPTUNE/PUBLISHED_IN/CSV\tsha256:ec980ba6f5f48a47c8b85ae61e246c1cb0d1e17a2996147e0b176972752204f8\nNEPTUNE/Researcher/CSV\tsha256:9aa44b28f554e6940aec50fcf808978b84e854f35fbc3f4970452de1008575b5\nNEPTUNE/Topic/CSV\tsha256:eb5c07ec0740b95ba02962024d7a4622f142e9a7ea7a1231347e9c99a887f72f\nNEPTUNE/Venue/CSV\tsha256:07876975e26f8c890747671b13ee99c8297200c3dedbba5d37e46c7a3e11ba6f\nNEPTUNE/Work/CSV\tsha256:4a80eccdeef7df587bc26c63e65e885be6581b78d6f37e64794ce26eb1fdd5d5\nS3/resolution-conflict-decisions/JSON_LINES\tsha256:9765d3fef9fddc5639a339cabc4b22295fe113f00e1f2ca670710f281e4aaa33\nS3/resolution-non-linked-links/JSON_LINES\tsha256:83cbcb189667fcddccae0ca80025fb7b4e37fa10cc5faf3b5d8d3b74314c7a9a\nS3/resolution-unresolved-decisions/JSON_LINES\tsha256:49574902aa1ca56048e06b6e746a7486d5ef3c066c080ff81c838411b51828f9\nS3_VECTORS/semantic-summaries/JSON_LINES\tsha256:83329dcadb5c7412a8def2554bec4daccf730a605ec6240d3080f9adcfa40f06"
+  },
+  {
+    "step": "neptune#nodes",
+    "version": "10",
+    "status": "LOADED",
+    "loadId": "5a49182c-19ad-4dcb-9410-f1f02979b7d2",
+    "updatedAt": "2026-11-23T00:39:18.258562566Z",
+    "detail": "Neptune COMPLETED, 455790 records"
+  },
+  {
+    "step": "neptune#relationships",
+    "version": "10",
+    "status": "LOADED",
+    "loadId": "ccd2831c-9f77-45e0-b71e-033657c2cf0e",
+    "updatedAt": "2026-11-23T00:39:18.326057397Z",
+    "detail": "Neptune COMPLETED, 4158154 records"
+  },
+  {
+    "step": "neptune-failure#nodes#3652c5e4-c655-4527-a26b-f4356d84d01a",
+    "version": "1",
+    "status": "FAILED",
+    "loadId": "3652c5e4-c655-4527-a26b-f4356d84d01a",
+    "updatedAt": "2026-11-23T00:18:11.320178836Z",
+    "detail": "{\"schema\":\"neptune-load-failure-v1\",\"runId\":\"run-6754312695924b7e3721448d02a21ed1\",\"kind\":\"nodes\",\"loadId\":\"3652c5e4-c655-4527-a26b-f4356d84d01a\",\"setHash\":\"sha256:6262dc6663e6dacb1f163347653f429f8c602b46e66acd9139370f49b1e55330\",\"source\":\"s3://scholarchain-course-dd22322b-graph/graph/neptune-load/run-6754312695924b7e3721448d02a21ed1/nodes/6262dc6663e6dacb/\",\"status\":\"LOAD_FAILED\",\"errors\":[\"LOAD_FAILED\"],\"detail\":{\"status\":\"LOAD_FAILED\",\"totalRecords\":581200,\"parsingErrors\":0,\"datatypeMismatchErrors\":0,\"insertErrors\":2,\"failedFeeds\":[{\"fullUri\":\"s3://scholarchain-course-dd22322b-graph/graph/neptune-load/run-6754312695924b7e3721448d02a21ed1/nodes/6262dc6663e6dacb/Work/part-00000.csv\",\"status\":\"LOAD_FAILED\",\"totalRecords\":61971,\"parsingErrors\":0,\"datatypeMismatchErrors\":0,\"insertErrors\":2}],\"failedFeedsTotal\":1,\"errorLogs\":[],\"errorStartIndex\":0,\"errorEndIndex\":0,\"truncated\":false},\"observedBy\":\"poll\",\"recordedAt\":\"2026-11-23T00:18:11.306696885Z\",\"ruleVersion\":\"storage-loader/14\"}"
+  },
+  {
+    "step": "neptune-failure#nodes#988a657f-0558-42b0-ad71-b86e31f8192d",
+    "version": "1",
+    "status": "FAILED",
+    "loadId": "988a657f-0558-42b0-ad71-b86e31f8192d",
+    "updatedAt": "2026-11-22T22:25:41.169391329Z",
+    "detail": "{\"schema\":\"neptune-load-failure-v1\",\"runId\":\"run-6754312695924b7e3721448d02a21ed1\",\"kind\":\"nodes\",\"loadId\":\"988a657f-0558-42b0-ad71-b86e31f8192d\",\"setHash\":\"sha256:6262dc6663e6dacb1f163347653f429f8c602b46e66acd9139370f49b1e55330\",\"source\":\"s3://scholarchain-course-dd22322b-graph/graph/neptune-load/run-6754312695924b7e3721448d02a21ed1/nodes/6262dc6663e6dacb/\",\"status\":\"LOAD_CANCELLED_DUE_TO_ERRORS\",\"errors\":[\"LOAD_CANCELLED_DUE_TO_ERRORS\",\"LOAD_FAILED\"],\"detail\":{\"status\":\"LOAD_CANCELLED_DUE_TO_ERRORS\",\"totalRecords\":61752,\"parsingErrors\":0,\"datatypeMismatchErrors\":0,\"insertErrors\":2,\"failedFeeds\":[{\"fullUri\":\"s3://scholarchain-course-dd22322b-graph/graph/neptune-load/run-6754312695924b7e3721448d02a21ed1/nodes/6262dc6663e6dacb/Researcher/part-00000.csv\",\"status\":\"LOAD_FAILED\",\"totalRecords\":61752,\"parsingErrors\":0,\"datatypeMismatchErrors\":0,\"insertErrors\":2}],\"failedFeedsTotal\":1,\"errorLogs\":[{\"errorCode\":\"OUT_OF_MEMORY_ERROR\",\"errorMessage\":\"Out of memory error. Resume load and try again.\",\"fileName\":\"s3://scholarchain-course-dd22322b-graph/graph/neptune-load/run-6754312695924b7e3721448d02a21ed1/nodes/6262dc6663e6dacb/Researcher/part-00000.csv\",\"recordNum\":0}],\"errorStartIndex\":1,\"errorEndIndex\":1,\"truncated\":false},\"observedBy\":\"poll\",\"recordedAt\":\"2026-11-22T22:25:41.154816608Z\",\"ruleVersion\":\"storage-loader/13\"}"
+  },
+  {
+    "step": "neptune-failure#relationships#96b86dde-d7da-4db4-90cf-436dcaa1036b",
+    "version": "1",
+    "status": "FAILED",
+    "loadId": "96b86dde-d7da-4db4-90cf-436dcaa1036b",
+    "updatedAt": "2026-11-22T22:25:41.454287044Z",
+    "detail": "{\"schema\":\"neptune-load-failure-v1\",\"runId\":\"run-6754312695924b7e3721448d02a21ed1\",\"kind\":\"relationships\",\"loadId\":\"96b86dde-d7da-4db4-90cf-436dcaa1036b\",\"setHash\":\"sha256:3a2cc1db5e8eac5b1746684dd93a9ac90b116c43ed2706c2fcef8efc464410be\",\"source\":\"s3://scholarchain-course-dd22322b-graph/graph/neptune-load/run-6754312695924b7e3721448d02a21ed1/relationships/3a2cc1db5e8eac5b/\",\"status\":\"LOAD_FAILED_BECAUSE_DEPENDENCY_NOT_SATISFIED\",\"errors\":[\"LOAD_FAILED_BECAUSE_DEPENDENCY_NOT_SATISFIED\"],\"detail\":{\"status\":\"LOAD_FAILED_BECAUSE_DEPENDENCY_NOT_SATISFIED\",\"totalRecords\":0,\"parsingErrors\":0,\"datatypeMismatchErrors\":0,\"insertErrors\":0,\"failedFeeds\":[],\"failedFeedsTotal\":0,\"errorLogs\":[],\"errorStartIndex\":0,\"errorEndIndex\":0,\"truncated\":false},\"observedBy\":\"poll\",\"recordedAt\":\"2026-11-22T22:25:41.448235787Z\",\"ruleVersion\":\"storage-loader/13\"}"
+  },
+  {
+    "step": "neptune-failure#relationships#be811ef8-9dd6-4b3a-a611-2b3f807dc941",
+    "version": "1",
+    "status": "FAILED",
+    "loadId": "be811ef8-9dd6-4b3a-a611-2b3f807dc941",
+    "updatedAt": "2026-11-23T00:18:11.938945071Z",
+    "detail": "{\"schema\":\"neptune-load-failure-v1\",\"runId\":\"run-6754312695924b7e3721448d02a21ed1\",\"kind\":\"relationships\",\"loadId\":\"be811ef8-9dd6-4b3a-a611-2b3f807dc941\",\"setHash\":\"sha256:3a2cc1db5e8eac5b1746684dd93a9ac90b116c43ed2706c2fcef8efc464410be\",\"source\":\"s3://scholarchain-course-dd22322b-graph/graph/neptune-load/run-6754312695924b7e3721448d02a21ed1/relationships/3a2cc1db5e8eac5b/\",\"status\":\"LOAD_FAILED_BECAUSE_DEPENDENCY_NOT_SATISFIED\",\"errors\":[\"LOAD_FAILED_BECAUSE_DEPENDENCY_NOT_SATISFIED\"],\"detail\":{\"status\":\"LOAD_FAILED_BECAUSE_DEPENDENCY_NOT_SATISFIED\",\"totalRecords\":0,\"parsingErrors\":0,\"datatypeMismatchErrors\":0,\"insertErrors\":0,\"failedFeeds\":[],\"failedFeedsTotal\":0,\"errorLogs\":[],\"errorStartIndex\":0,\"errorEndIndex\":0,\"truncated\":false},\"observedBy\":\"poll\",\"recordedAt\":\"2026-11-23T00:18:11.933570539Z\",\"ruleVersion\":\"storage-loader/14\"}"
+  },
+  {
+    "step": "run",
+    "version": "228",
+    "status": "COMPLETED",
+    "loadId": null,
+    "updatedAt": "2026-11-23T00:39:18.557408993Z",
+    "detail": "-"
+  },
+  {
+    "step": "vector-cap",
+    "version": "1",
+    "status": "PINNED",
+    "loadId": null,
+    "updatedAt": "2026-11-22T16:00:51.998744848Z",
+    "detail": "vector cap 8397 (vector-cap-v1: the first 8397 vector candidates in manifest order)"
+  }
+]

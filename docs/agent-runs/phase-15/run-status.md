@@ -491,3 +491,20 @@ Orchestrator log. Phase prompt: `prompt.md`. Human decisions are quoted with dat
     - New create-only failure steps for the diagnostic pass's loads: `neptune-failure#nodes#3652c5e4…` (LOAD_FAILED, no error log) and `neptune-failure#relationships#be811ef8…` (LOAD_FAILED_BECAUSE_DEPENDENCY_NOT_SATISFIED). This is consistent with their cancellation by the instance-class change.
     - The OOM records `988a657f…` and `96b86dde…` from 22:25Z are unchanged (version 1).
   - Next: rerun pass 2 after 00:38Z (`drafts/batch-p15-b-loader-rerun-2-approval-proposal.md`, attempt 7) to record the loads.
+- Human, 2026-11-23: "Commit it" (`0b8f415`). **B4 rerun pass 2: SUCCEEDED, exit code 0.** Direct loader task, record `human-gate-batch-p15-b-loader-rerun-2.md`, execution `loader-a7-c30754a8…`, `loader:15`, 00:37:21Z to 00:39:57Z. Report `target/batch-tasks/course-loader-20261123T003721Z/batch-task.json`.
+  - Read-only ledger read (allowed by the record):
+    - `neptune#nodes` **LOADED** (v10, "Neptune COMPLETED, 455790 records");
+    - `neptune#relationships` **LOADED** (v10, "Neptune COMPLETED, 4158154 records");
+    - **`run` COMPLETED** (v228, 00:39:18Z).
+  - **Experiment B's Spark run `run-6754312695924b7e3721448d02a21ed1` is fully loaded**: Neptune graph, DynamoDB tables and S3 Vectors (8,397, the cap).
+  - **The B4 fix worked:** storage-loader/14 with `parallelism LOW`, on the Neptune writer **db.r6g.large** (16 GiB). The out-of-memory failure on db.t4g.medium is resolved.
+  - Neptune "records" count property values as well as nodes and edges, so they are larger than the node and edge counts.
+  - Redacted evidence in `verification/b4-rerun/`: pass-1 and pass-2 batch-task reports, and the ledger after pass 2. They contain no account number and no e-mail.
+  - **Recorded departures for the final report:**
+    - B's loader completion came from direct batch tasks (human "Commit, direct task"), not a stage_run stage;
+    - the loader code (storage-loader/13 and /14) and the Neptune class changed after B3;
+    - B's Neptune load ran on db.r6g.large and A's on db.t4g.medium, so they are not like-for-like (WO-51 C5).
+  - Next:
+    - teardown with `scripts/cleanup.sh` under a signed record. The r6g.large stack costs about $0.55/h.
+    - after teardown, revert `course.tfvars` to db.t4g.medium as a commit only (WO-51 C4);
+    - then the write-up (documentation-engineer).
