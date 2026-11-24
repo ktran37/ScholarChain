@@ -62,3 +62,5 @@ Date:2026-11-24
 ## Commit
 - One commit, staged by path: the frozen results, `docs/evaluation.md` and its README link, the phase reports, `er_field_compare.py` and its test, and this record.
 - Then I record the hash in `docs/agent-runs/phase-16/commit.txt`.
+
+Accepted commit: 7ab9d62f6e8e36aae00f28733ad5eadd902adc38
