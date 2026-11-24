@@ -60,6 +60,10 @@ class Determinism(helpers.World):
                 with open(f, "wb") as fh:
                     fh.write(data.replace(p0.encode(), rp.encode()))
         os.remove(os.path.join(rp, "SHA256SUMS"))
+        with open(os.path.join(rp, "manifest.json"), "w") as fh:   # a completed replay (P16-WO-03b)
+            fh.write('{"status": "SUCCEEDED"}\n')
+        with open(os.path.join(rp, "logs", "stages.jsonl"), "w") as fh:
+            fh.write('{"stage":"hadoop","exit":0}\n{"stage":"spark-b","exit":0}\n')
         if mutate:
             mutate(rp)
         lines = []
@@ -102,6 +106,41 @@ class Determinism(helpers.World):
         self.assertFalse(r["runIds"]["er/raw/"]["equal"])
         self.assertIn("pairedBy", r["runIds"]["er/raw/"])
         self.assertEqual(r["missingInReplay"], [])
+
+    def test_an_incomplete_replay_is_refused(self):
+        """P16-WO-03b: the determinism steps of p16-evaluation exited 0 on replays without a Spark stage."""
+        def put(rel, text):
+            def mutate(rp):
+                with open(os.path.join(rp, rel), "w") as fh:
+                    fh.write(text)
+            return mutate
+
+        def gone(rel):
+            return lambda rp: os.remove(os.path.join(rp, rel))
+
+        def no_digests(rp):
+            for dp, _, fns in os.walk(os.path.join(rp, "spark/b-local-checkpoint")):
+                for fn in fns:
+                    if fn == "_table-digests.json":
+                        os.remove(os.path.join(dp, fn))
+        cases = [
+            (put("manifest.json", '{"status": "FAILED"}\n'), "FAILED"),
+            (put("manifest.json", "{}\n"), "SUCCEEDED"),
+            (gone("manifest.json"), "manifest.json"),
+            (gone("logs/stages.jsonl"), "stages.jsonl"),
+            (put("logs/stages.jsonl", '{"stage":"hadoop","exit":0}\n'), "Spark stage"),
+            (put("logs/stages.jsonl", '{"stage":"spark-b","exit":1}\n'), "Spark stage"),
+            (no_digests, "_table-digests.json"),
+        ]
+        for mutate, why in cases:
+            rp = self.make_replay(mutate)
+            p = subprocess.run([sys.executable, "-I", os.path.join(helpers.SUITE, "determinism_compare.py"), "replay", "--manifest",
+                                self.manifest, "--root", self.root, "--replay", rp, "--out", os.path.join(self.root, "cmp")],
+                               capture_output=True, text=True)
+            self.assertEqual(p.returncode, 2, (why, p.stdout, p.stderr))
+            self.assertIn(why, p.stderr)
+            self.assertFalse(os.path.exists(os.path.join(self.root, "cmp")))
+            shutil.rmtree(rp)
 
     def test_a_replay_file_failing_its_sum_is_refused(self):
         rp = self.make_replay()

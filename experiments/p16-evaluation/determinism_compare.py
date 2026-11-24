@@ -19,6 +19,9 @@ Mode `replay` (P0 root versus one replay root made by replay_local_10k.sh, same 
   * Spark logical equality: `_table-digests.json` per table, recordCount and recordDigest
     (order-independent record digests, msum-v1); this is the Spark job's own determinism
     criterion (Parquet bytes may differ between JVMs).
+  * A replay that did not complete is refused (exit 2, nothing written; P16-WO-03b): its manifest.json
+    status must be SUCCEEDED, its logs/stages.jsonl must hold one spark-b stage with exit 0 (both
+    verified against its SHA256SUMS), and it must hold one Spark `_table-digests.json`.
   A difference is a RESULT (exit 0), never hidden; exit 2 is an input or integrity error.
 
 Mode `tree` (for example `derive_all.py` regenerated output versus the committed derived set):
@@ -101,13 +104,33 @@ def run_dirs(sums, prefix):
     return sorted(out)
 
 
-def replay_compare(m, root, p0_root, rp_root, repo):
-    inp = L.Inputs(m, root)
-    p0_sums = inp.p0_sums()
+def complete_replay_sums(rp_root):
+    """The SHA256SUMS of a COMPLETED replay; refuses any other (see the module text)."""
+    name = os.path.basename(rp_root)
     rp_sums_path = os.path.join(rp_root, "SHA256SUMS")
     if not os.path.isfile(rp_sums_path):
         raise L.SuiteError("replay root has no SHA256SUMS (the replay did not seal)")
-    rp_sums = L.read_sums(rp_sums_path)
+    sums = L.read_sums(rp_sums_path)
+    marks = ("manifest.json", "logs/stages.jsonl")
+    for rel in marks:
+        if rel not in sums or verify_tree(rp_root, {rel: sums[rel]}):
+            raise L.SuiteError("replay %s: %s is missing or fails its SHA256SUMS; not compared" % (name, rel))
+    status = L.load_json(os.path.join(rp_root, marks[0])).get("status")
+    if status != "SUCCEEDED":
+        raise L.SuiteError("replay %s: manifest status is %s, not SUCCEEDED; not compared" % (name, status))
+    spark = [s.get("exit") for s in L.load_jsonl(os.path.join(rp_root, marks[1])) if s.get("stage") == "spark-b"]
+    if spark != [0]:
+        raise L.SuiteError("replay %s: no completed Spark stage (spark-b exits: %s); not compared" % (name, spark))
+    digests = [r for r in sums if r.startswith("spark/b-local-checkpoint/") and r.endswith("/_table-digests.json")]
+    if len(digests) != 1:
+        raise L.SuiteError("replay %s: %d Spark _table-digests.json, expected 1; not compared" % (name, len(digests)))
+    return sums
+
+
+def replay_compare(m, root, p0_root, rp_root, repo):
+    inp = L.Inputs(m, root)
+    p0_sums = inp.p0_sums()
+    rp_sums = complete_replay_sums(rp_root)
     a = {r: h for r, h in p0_sums.items() if compared(r)}
     b_raw = {r: h for r, h in rp_sums.items() if compared(r)}
     bad = verify_tree(p0_root, a) + ["replay:" + x for x in verify_tree(rp_root, b_raw)]

@@ -7,7 +7,8 @@
 # No AWS, no model call, no network: every input is a local file pinned by sha256 in the suite
 # manifest; the resolver runs with no adjudicator (rule path); AWS_* variables are removed.
 # P0's files do not hold its command lines (logs/*.start hold only the UTC start time). The
-# source of every flag (replay rule p16-replay/2; round 2 of P16-WO-01):
+# source of every flag (replay rule p16-replay/3; flags as p16-replay/2,
+# round 2 of P16-WO-01; /3, P16-WO-03b: the diff fix, the P0 pin and opens check, the seal and the stage locale):
 #   [R] the P0 record: docs/agent-runs/phase-16/agent-reports/P16-WO-P0-experiment-engineer.md
 #       (stages 1, 2 and 3b, COMMANDS RUN) and docs/agent-runs/phase-16/run-status.md (the
 #       P16-WO-P0 entry):
@@ -79,8 +80,11 @@ OA_WORKS="$(check_pin replay.openalexWorks)"; OA_AUTHORS="$(check_pin replay.ope
 CROSSREF="$(check_pin replay.crossrefWorks)"
 ORCID0="$(check_pin replay.orcid0)"; ORCID1="$(check_pin replay.orcid1)"; ORCID2="$(check_pin replay.orcid2)"
 APP_CONF="$(check_pin replay.sparkAppConfig)"; SPARK_CONF="$(check_pin replay.sparkAnalyticsConfig)"
-OPENS_FILE="$(python3 -I -c 'import json,sys; m=json.load(open(sys.argv[1])); print(m["p0"]["root"]+"/logs/spark-jvm-opens.txt")' "$manifest")"
-[[ -f "$OPENS_FILE" ]] || die "P0 file $OPENS_FILE is missing"
+p0_pin() { python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["p0"][sys.argv[2]])' "$manifest" "$1"; }
+P0_ROOT="$(p0_pin root)"; p0_sha="$(p0_pin sha256sumsSha256)"
+[[ -f "$P0_ROOT/SHA256SUMS" && "$(shasum -a 256 "$P0_ROOT/SHA256SUMS" | cut -d' ' -f1)" == "$p0_sha" ]] || die "the P0 SHA256SUMS is missing or differs from the manifest's $p0_sha"
+(cd "$P0_ROOT" && grep '  \./logs/spark-jvm-opens\.txt$' SHA256SUMS | shasum -a 256 -c - >/dev/null 2>&1) || die "P0 file logs/spark-jvm-opens.txt is missing or differs from P0's SHA256SUMS"
+OPENS_FILE="$P0_ROOT/logs/spark-jvm-opens.txt"
 ORCID_GLOB="$(dirname "$ORCID0")/orcid-synthetic-9999-*.xml"
 SNAPSHOT="snapshot-2026-11-20"; ATTEMPT=5; DECIDED_AT="2026-11-21T23:02:19Z"
 # [R] the P0 record's export line: sbt -batch "export hadoop/Compile/fullClasspath" ... (P0 report
@@ -110,20 +114,31 @@ if [[ "$dry" == 1 ]]; then echo "::ok:: dry run: preconditions hold; nothing wri
 mkdir -p "$OUT/logs" "$OUT/classpath" "$OUT/hadoop" "$OUT/er" "$OUT/spark/config" "$OUT/spark/checkpoints"
 status="SUCCEEDED"
 stage_json="$OUT/logs/stages.jsonl"
+# The stages run under a UTF-8 locale (Java 17 takes its default charset from it: US-ASCII under
+# LC_ALL=C, UTF-8 with no locale variable; P0's own locale is not recorded); the shell tools of this script keep LC_ALL=C.
+STAGE_LC_ALL="en_US.UTF-8"
 run_stage() { # name, command...
   local name="$1"; shift
   local t0 t1 rc
   t0="$(date -u +%Y-%m-%dT%H:%M:%SZ)"; echo "$t0" > "$OUT/logs/$name.start"
-  set +e; "$@" > "$OUT/logs/$name.stdout" 2> "$OUT/logs/$name.stderr"; rc=$?; set -e
+  set +e; LC_ALL="$STAGE_LC_ALL" "$@" > "$OUT/logs/$name.stdout" 2> "$OUT/logs/$name.stderr"; rc=$?; set -e
   t1="$(date -u +%Y-%m-%dT%H:%M:%SZ)"; echo "$rc" > "$OUT/logs/$name.exit"
   printf '{"stage":"%s","startedAtUtc":"%s","endedAtUtc":"%s","exit":%d}\n' "$name" "$t0" "$t1" "$rc" >> "$stage_json"
   return "$rc"
 }
-seal() {
+replay_manifest() {
+  printf '{"schemaVersion":"p16-replay-manifest/1","replayRule":"p16-replay/3","script":"experiments/p16-evaluation/replay_local_10k.sh","commitSha":"%s","outRoot":"%s","status":"%s","awsCalls":"none","modelCalls":"none","costBoundUsd":0,"attempt":%d,"snapshot":"%s","decidedAt":"%s","locale":"shell LC_ALL=%s; stages LC_ALL=%s"}\n' \
+    "$head_sha" "$out_root" "$1" "$ATTEMPT" "$SNAPSHOT" "$DECIDED_AT" "$LC_ALL" "$STAGE_LC_ALL" > "$OUT/manifest.json"
+}
+seal() { # a failing shasum leaves the root labelled FAILED with SHA256SUMS.partial and no SHA256SUMS
   local st="$1"
-  printf '{"schemaVersion":"p16-replay-manifest/1","replayRule":"p16-replay/2","script":"experiments/p16-evaluation/replay_local_10k.sh","commitSha":"%s","outRoot":"%s","status":"%s","awsCalls":"none","modelCalls":"none","costBoundUsd":0,"attempt":%d,"snapshot":"%s","decidedAt":"%s"}\n' \
-    "$head_sha" "$out_root" "$st" "$ATTEMPT" "$SNAPSHOT" "$DECIDED_AT" > "$OUT/manifest.json"
-  (cd "$OUT" && find . -type f ! -name SHA256SUMS | LC_ALL=C sort | while IFS= read -r f; do shasum -a 256 "$f"; done > SHA256SUMS)
+  replay_manifest "$st"
+  if ! (cd "$OUT" && find . -type f ! -path ./SHA256SUMS.partial | LC_ALL=C sort | while IFS= read -r f; do shasum -a 256 "$f" || exit 1; done > SHA256SUMS.partial && mv SHA256SUMS.partial SHA256SUMS); then
+    replay_manifest FAILED
+    chmod -R a-w "$OUT"
+    echo "::error:: a shasum failed; $out_root is labelled FAILED and NOT sealed" >&2
+    exit 1
+  fi
   chmod -R a-w "$OUT"
   echo "::done:: replay $st; sealed $out_root/SHA256SUMS"
 }
@@ -140,7 +155,6 @@ rm "$OUT/logs/classpaths.txt"
 # classpath/{hadoop,er,spark}.cp (path-normalized, order-insensitive; P0 files verified against P0's
 # SHA256SUMS). A difference stops the replay before any pipeline stage: the root is sealed FAILED,
 # with the comparison in logs/classpath-check.json.
-P0_ROOT="$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["p0"]["root"])' "$manifest")"
 run_stage classpath-check python3 -I "$here/classpath_check.py" --p0-sums "$repo/$P0_ROOT/SHA256SUMS" --p0-root "$repo/$P0_ROOT" \
   --out "$OUT/logs/classpath-check.json" \
   --pair "hadoop=$repo/$P0_ROOT/classpath/hadoop.cp,$OUT/classpath/hadoop.cp" \
@@ -159,7 +173,11 @@ erun="$(cd "$OUT/er/raw" && ls -d run-* | head -1)"
 
 derived="$OUT/spark/config/spark-analytics.local-checkpoint.conf"
 sed "s#^\\([[:space:]]*checkpointDir[[:space:]]*=[[:space:]]*\\).*#\\1\"$OUT/spark/checkpoints\"#" "$SPARK_CONF" > "$derived"
-set +e; diff "$SPARK_CONF" "$derived" > "$OUT/spark/config/derivation.diff"; set -e
+# diff exits 1 when the files differ (expected: one changed line), 2 or more on an error. `|| rc=$?` and
+# not `set +e`: an ERR trap fires under `set +e` too (P16-WO-03b; both replays of p16-evaluation stopped here).
+diff_rc=0
+diff "$SPARK_CONF" "$derived" > "$OUT/spark/config/derivation.diff" || diff_rc=$?
+[[ "$diff_rc" == 1 ]] || { echo "::error:: the config derivation's diff exited $diff_rc (expected 1)" >&2; false; }
 [[ "$(grep -c '^[<>]' "$OUT/spark/config/derivation.diff")" == 2 ]] || { echo "::error:: the config derivation changed more than checkpointDir" >&2; false; }
 read -r -a OPENS < "$OPENS_FILE"
 run_stage spark-b java -Xmx8g "${OPENS[@]}" -cp "$(cat "$OUT/classpath/spark.cp")" org.scholarchain.spark.LocalRun \

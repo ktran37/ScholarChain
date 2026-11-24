@@ -1,4 +1,4 @@
-"""The committed suite.json and the two experiment manifests; refusals of the shell commands.
+"""The committed suite.json and the three experiment manifests; refusals of the shell commands.
 Runs only argument refusals of the shell scripts (nothing heavy, no sbt, no AWS)."""
 
 import json
@@ -14,6 +14,7 @@ import p16lib as L
 SUITE_JSON = os.path.join(helpers.SUITE, "suite.json")
 EVAL = os.path.join(helpers.SUITE, "p16-evaluation.manifest.json")
 HELD = os.path.join(helpers.SUITE, "p16-er-held-out.manifest.json")
+REPLAY = os.path.join(helpers.SUITE, "p16-replay.manifest.json")
 
 
 def load(p):
@@ -37,10 +38,24 @@ class Manifests(unittest.TestCase):
             self.assertEqual(rl["goldSplitManifestSha256"], s["erGoldSet"]["splitManifest"]["sha256"])
             self.assertEqual(rl["goldSplitVersion"], "entity-work-grouped-split/7")
 
-    def test_both_validate_against_the_runner_schema(self):
+    def test_the_replay_manifest_binds_the_same_suite(self):
+        m, ev = load(REPLAY), load(EVAL)
+        self.assertEqual(m["command"], ev["command"] + ["--only", "replays"])
+        for k in ("suiteSha256", "p0Sha256sums", "localReplays", "awsCalls", "modelCalls"):
+            self.assertEqual(m["resourceLimits"][k], ev["resourceLimits"][k])
+        self.assertEqual((m["id"], m["costBoundUsd"], m["region"]), ("p16-replay", ev["costBoundUsd"], ev["region"]))
+        self.assertTrue(all(x.startswith(m["outputDir"] + "/") for x in m["metricLocations"]))
+        self.assertIn("FAILED", m["description"])
+        # P16-WO-03b round 2, F1 and F2: the limit is stated before the run; no replay-versus-replay step
+        self.assertIn("resourceLimits.knownLimit", m["description"])
+        for x in ("sparkLogicalEqual is expected to be false", "recordCountEqual", "EQUAL_NORMALIZED"):
+            self.assertIn(x, m["resourceLimits"]["knownLimit"])
+        self.assertNotIn("1-vs-2", json.dumps(m))
+
+    def test_all_validate_against_the_runner_schema(self):
         if shutil.which("jq") is None:
             self.skipTest("jq not installed")
-        for p in (EVAL, HELD):
+        for p in (EVAL, HELD, REPLAY):
             out = subprocess.run(["jq", "-r", "--slurpfile", "schema", os.path.join(helpers.REPO, "scripts/experiment-manifest.schema.json"),
                                   "-f", os.path.join(helpers.REPO, "scripts/lib/json-schema-subset.jq"), p], capture_output=True, text=True)
             self.assertEqual(out.stdout.strip(), "OK", out.stdout + out.stderr)
