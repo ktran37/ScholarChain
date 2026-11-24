@@ -1,0 +1,11 @@
+{
+  "schema": "er-held-out-llm-evaluation-claim-v1",
+  "tool": "er-held-out-llm-evaluation/1",
+  "configSha256": "e075b239239e42f22e85f3c5c5a81c920c62dce68064d44a4617132493cf7c71",
+  "configVersion": "p16-held-out-llm/1",
+  "evaluationApprovalRecordPath": "docs/agent-runs/phase-16/human-gate-experiment-p16-er-held-out.md",
+  "evaluationApprovalRecordSha256": "b8d619ec9f869dfb9c29c98302e76c50cf0a137a505729d4bf877ddee85ede26",
+  "splitManifestSha256": "bcba715715503e9084e695b9f9628c678a2e03d241ea37ed8c9c02d6235d9c90",
+  "claimedAt": "2026-11-24T13:09:28.854425Z",
+  "rule": "created (create-new only) after every check passed and before the first provider call; while it exists the evaluation-only LLM run is refused. It is never deleted by any tool; a further run is a new human decision."
+}
