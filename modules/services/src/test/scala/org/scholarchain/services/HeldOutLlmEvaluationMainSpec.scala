@@ -5,7 +5,6 @@ import java.util.concurrent.atomic.AtomicInteger
 
 import munit.FunSuite
 
-import org.scholarchain.core.ScholarPickler
 import org.scholarchain.core.config.*
 import org.scholarchain.entityresolution.review.{EvaluationProvider, HeldOutLlmEvaluation}
 import org.scholarchain.rag.clients.{CallOutcome, ClientAccess, ModelCallLog, ModelCallSink}
@@ -22,14 +21,15 @@ import org.scholarchain.services.er.{
 import org.scholarchain.storage.api.{Redacted, SecretError, SecretReader}
 
 /** P16-WO-01d: the services entry of the evaluation-only held-out LLM run
-  * (`HeldOutLlmEvaluationMain`).
+  * (`HeldOutLlmEvaluationMain`), over the MINIMAL environment of round 2 (the variable names are
+  * written out literally here, so a rename fails this spec).
   *
   * Doubles only: the language model is a local function or a rag client built with
   * `ClientAccess.Stub` that is never called; the key is the synthetic `DeployedStubs.AnthropicKey`
-  * from an in-memory reader; the evaluation is a recording function, except in one test that calls
-  * the real `HeldOutLlmEvaluation.run` with no flags (it refuses on the missing flags before
-  * reading any file). No split manifest, label file or HELD_OUT pair is read; no model, network or
-  * AWS call; no credential.
+  * from an in-memory reader; the evaluation and the precheck are recording functions, except in the
+  * tests that call the real `HeldOutLlmEvaluation.run` or `precheck` with no flags (both refuse on
+  * the missing flags before reading any file). No split manifest, label file or HELD_OUT pair is
+  * read; no model, network or AWS call; no credential.
   */
 class HeldOutLlmEvaluationMainSpec extends FunSuite {
 
@@ -40,52 +40,18 @@ class HeldOutLlmEvaluationMainSpec extends FunSuite {
   private lazy val frozen: HeldOutLlmEvaluation.FrozenConfig =
     HeldOutLlmEvaluation.FrozenConfig.bundled.fold(e => fail(e), identity)
 
-  /** The model settings of the deployed course entity-resolution task (Terraform
-    * `infra/terraform/modules/runtime/main.tf` `task_model_limits`: 16000 tokens, 120000 ms;
-    * `maxRetries` not set, so the default 2), with Anthropic Haiku 5.5 and the local embedder.
-    */
-  private val deployed: ScholarChainConfig = {
-    val c = TestKit.config
-    c.copy(
-      models = c.models.copy(
-        llmProvider = ModelsConfig.Anthropic,
-        embeddingProvider = ModelsConfig.Local,
-        synthesisModel = Haiku,
-        verificationModel = Haiku,
-        maxOutputTokens = 16000,
-        requestTimeoutMs = 120000,
-        maxRetries = ModelsConfig.DefaultMaxRetries,
-        anthropic = AnthropicModelConfig(Haiku, AnthropicModelConfig.DefaultBaseUrl)
-      ),
-      secrets = SecretsConfig(anthropicApiKeySecretId = Some(DeployedStubs.AnthropicSecretId))
-    )
-  }
-
-  private def at(tree: ujson.Value, path: Vector[String]): Option[ujson.Value] =
-    path.foldLeft(Option(tree))((n, k) => n.flatMap(_.objOpt).flatMap(_.get(k)))
-
-  /** `cfg` as a `SCHOLARCHAIN_*` environment (the form `ConfigLoader.fromEnvironment` reads). */
-  private def envOf(cfg: ScholarChainConfig): Map[String, String] = {
-    val tree = ujson.read(ScholarPickler.write(cfg))
-    ConfigSchema.fields
-      .filter(_.envOverridable)
-      .flatMap(f =>
-        at(tree, f.path).filter(_ != ujson.Null).map { v =>
-          f.envName -> ((f.kind, v) match {
-            case (FieldKind.Windows, ujson.Arr(ws)) =>
-              ws.map(w => s"${w("startYear").num.toInt}-${w("endYear").num.toInt}").mkString(",")
-            case (FieldKind.ResearcherPairs, ujson.Arr(ps)) =>
-              ps.map(p => s"${p("sourceId").str}|${p("targetId").str}").mkString(",")
-            case (_, ujson.Str(s)) => s
-            case (_, ujson.Num(n)) => if (n.isWhole) n.toLong.toString else n.toString
-            case (_, other)        => ujson.write(other)
-          })
-        }
-      )
-      .toMap
-  }
-
-  private lazy val env: Map[String, String] = envOf(deployed)
+  /** The minimal environment (round 2), with the synthetic key ID. */
+  private val env: Map[String, String] = Map(
+    "SCHOLARCHAIN_MODELS_LLM_PROVIDER" -> "anthropic",
+    "SCHOLARCHAIN_MODELS_ANTHROPIC_MODEL_ID" -> Haiku,
+    "SCHOLARCHAIN_MODELS_SYNTHESIS_MODEL" -> Haiku,
+    "SCHOLARCHAIN_MODELS_VERIFICATION_MODEL" -> Haiku,
+    "SCHOLARCHAIN_MODELS_REQUEST_TIMEOUT_MS" -> "120000",
+    "SCHOLARCHAIN_MODELS_MAX_RETRIES" -> "2",
+    "SCHOLARCHAIN_MODELS_MAX_OUTPUT_TOKENS" -> "16000",
+    "SCHOLARCHAIN_APPLICATION_REGION" -> "us-east-1",
+    "SCHOLARCHAIN_SECRETS_ANTHROPIC_API_KEY_SECRET_ID" -> DeployedStubs.AnthropicSecretId
+  )
 
   private val flags = Vector(
     "--queue",
@@ -141,8 +107,36 @@ class HeldOutLlmEvaluationMainSpec extends FunSuite {
     }
   }
 
-  /** A precheck double that passes (the real one reads the frozen split; never in these tests). */
+  /** A precheck double that passes and counts (the real one reads the frozen split). */
+  final class PreDouble {
+    val calls = new AtomicInteger(0)
+    val precheck: HeldOutLlmEvaluationMain.Precheck = _ => { calls.incrementAndGet(); Right(()) }
+  }
   private val passes: HeldOutLlmEvaluationMain.Precheck = _ => Right(())
+
+  /** A stubbed rag client factory over an in-memory reader that counts and records its reads. The
+    * stub needs a local base URL; the client is built but never called.
+    */
+  final class CountingStub {
+    val reads = new AtomicInteger(0)
+    val built = new AtomicInteger(0)
+    @volatile var asked: Vector[String] = Vector.empty
+    private val reader: SecretReader = (id: String) => {
+      reads.incrementAndGet(); asked :+= id
+      if (id == DeployedStubs.AnthropicSecretId) Right(Redacted.of(DeployedStubs.AnthropicKey).get)
+      else Left(SecretError.NotFound)
+    }
+    @volatile var seen: ScholarChainConfig = null
+    val factory: HeldOutLlmEvaluationMain.Clients = (cfg, sink) => {
+      built.incrementAndGet(); seen = cfg
+      val local = cfg.copy(models =
+        cfg.models.copy(anthropic = cfg.models.anthropic.copy(baseUrl = "http://127.0.0.1:9"))
+      )
+      ModelClients
+        .build(local, reader, ClientAccess.Stub(), sink)
+        .map(m => HeldOutLlmEvaluationMain.Built(m.languageModel, () => m.close()))
+    }
+  }
 
   private def runWith(
       args: Vector[String],
@@ -175,12 +169,27 @@ class HeldOutLlmEvaluationMainSpec extends FunSuite {
     s
   }
 
-  private def refusedBeforeAnything(r: (Int, Lines, ClientsDouble, EvalDouble), code: Int) = {
-    val (c, log, cl, ev) = r
-    assertEquals(c, code)
-    assertEquals(cl.built.get, 0, "no client built, no key read")
+  /** `e` is refused with exit 3 before the precheck, any client and any key read. */
+  private def refusedConfig(e: Map[String, String]): ujson.Value = {
+    val stub = new CountingStub
+    val pre = new PreDouble
+    val ev = new EvalDouble
+    val log = new Lines
+    val code = HeldOutLlmEvaluationMain.run(
+      Vector(Cmd) ++ flags,
+      e,
+      log,
+      stub.factory,
+      ev.evaluate,
+      () => Clock,
+      precheck = pre.precheck
+    )
+    assertEquals(code, 3, log.lines.toString)
+    assertEquals(pre.calls.get, 0, "the precheck is not reached")
+    assertEquals(stub.built.get, 0, "no client built")
+    assertEquals(stub.reads.get, 0, "no key read")
     assertEquals(ev.calls.get, 0, "the evaluation never ran")
-    log
+    assertSummary(log, "CONFIG", 3)
   }
 
   // ---- the frozen values ------------------------------------------------------------------------
@@ -194,14 +203,43 @@ class HeldOutLlmEvaluationMainSpec extends FunSuite {
     assertEquals(frozen.sha256, HeldOutLlmEvaluation.PinnedConfigSha256)
   }
 
-  test("the derived call timeout at the deployed course config is 435000 ms (the frozen value)") {
-    val loaded = ConfigLoader.fromEnvironment(env).fold(v => fail(v.toString), identity)
-    assertEquals(loaded.models.requestTimeoutMs, 120000)
-    assertEquals(loaded.models.maxRetries, 2)
-    val b = ErCallTimeout.derive(loaded.models).fold(fail(_), identity)
+  test("the minimal environment composes the model settings; they derive the frozen 435000 ms") {
+    val stub = new CountingStub
+    val log = new Lines
+    assertEquals(
+      HeldOutLlmEvaluationMain
+        .run(
+          Vector(Cmd) ++ flags,
+          env,
+          log,
+          stub.factory,
+          new EvalDouble().evaluate,
+          () => Clock,
+          passes
+        ),
+      0,
+      log.lines.toString
+    )
+    val c = stub.seen
+    assertEquals(c.models.llmProvider, ModelsConfig.Anthropic)
+    assertEquals(c.models.embeddingProvider, ModelsConfig.Local)
+    assertEquals(
+      (c.models.anthropic.modelId, c.models.synthesisModel, c.models.verificationModel),
+      (Haiku, Haiku, Haiku)
+    )
+    assertEquals(c.models.anthropic.baseUrl, AnthropicModelConfig.DefaultBaseUrl)
+    assertEquals((c.models.requestTimeoutMs, c.models.maxRetries), (120000, 2))
+    assertEquals(c.models.maxOutputTokens, 16000)
+    assertEquals(c.application.region, "us-east-1")
+    assertEquals(
+      c.secrets,
+      SecretsConfig(anthropicApiKeySecretId = Some(DeployedStubs.AnthropicSecretId))
+    )
+    assert(c.awsEndpoints.overrides.isEmpty, "no endpoint override")
+    val b = ErCallTimeout.derive(c.models).fold(fail(_), identity)
     assertEquals(b.callTimeoutMs, 435000)
     assertEquals(b.callTimeoutMs, frozen.timeoutMillis)
-    assertEquals(HeldOutLlmEvaluationMain.configProblems(loaded, frozen), Vector.empty)
+    assertEquals(HeldOutLlmEvaluationMain.configProblems(c, frozen), Vector.empty)
   }
 
   // ---- refusals before any call -----------------------------------------------------------------
@@ -216,71 +254,109 @@ class HeldOutLlmEvaluationMainSpec extends FunSuite {
         Vector("--evaluate-held-out-llm")
       )
     ) {
-      val log = refusedBeforeAnything(runWith(a, e = Map.empty), 2)
+      val (c, log, cl, ev) = runWith(a, e = Map.empty)
+      assertEquals(c, 2)
+      assertEquals(cl.built.get, 0)
+      assertEquals(ev.calls.get, 0)
       assertEquals(log.lines.size, 1, "the summary only")
       val s = assertSummary(log, "USAGE", 2)
       assert(s("detail").str.contains(Cmd), s.toString)
     }
   }
 
-  test("a missing Anthropic key ID is refused before any client is built or any key is read") {
-    val cfg = deployed.copy(secrets = SecretsConfig())
-    val log = refusedBeforeAnything(runWith(Vector(Cmd) ++ flags, e = envOf(cfg)), 3)
-    val s = assertSummary(log, "CONFIG", 3)
-    assert(s("detail").str.contains("anthropicApiKeySecretId"), s.toString)
-    val p = HeldOutLlmEvaluationMain.configProblems(cfg, frozen)
-    assert(p.exists(_.contains("secrets.anthropicApiKeySecretId is required")), p.toString)
-  }
-
-  test("a non-Anthropic provider (bedrock, local) is refused before any call") {
-    val bedrock = deployed.copy(models =
-      deployed.models.copy(
-        llmProvider = ModelsConfig.Bedrock,
-        bedrock = BedrockModelConfig(modelId = Some(Haiku))
-      )
-    )
-    val local = deployed.copy(models = deployed.models.copy(llmProvider = ModelsConfig.Local))
-    for (cfg <- Vector(bedrock, local)) {
-      val (c, log, cl, ev) = runWith(Vector(Cmd) ++ flags, e = envOf(cfg))
-      assertEquals(c, 3, log.lines.toString)
-      assertEquals(cl.built.get, 0)
-      assertEquals(ev.calls.get, 0)
-      assertSummary(log, "CONFIG", 3)
-    }
-    val p = HeldOutLlmEvaluationMain.configProblems(bedrock, frozen)
-    assert(p.exists(_.contains("models.llmProvider must be anthropic")), p.toString)
-  }
-
-  test("another model, a Voyage embedder or another timeout is refused before any call") {
-    val other = deployed.copy(models =
-      deployed.models.copy(
-        synthesisModel = "claude-sonnet-5",
-        verificationModel = "claude-sonnet-5",
-        anthropic = AnthropicModelConfig("claude-sonnet-5", AnthropicModelConfig.DefaultBaseUrl)
-      )
-    )
-    val voyage = deployed.copy(
-      models = deployed.models.copy(embeddingProvider = ModelsConfig.Voyage),
-      secrets = deployed.secrets.copy(voyageApiKeySecretId = Some(DeployedStubs.VoyageSecretId))
-    )
-    val shortTimeout = deployed.copy(models = deployed.models.copy(requestTimeoutMs = 30000))
+  test("a missing or empty Anthropic key ID is exit 3 with no key read") {
     for (
-      (cfg, why) <- Vector(
-        other -> "models.anthropic.modelId must be the frozen model claude-haiku-5-5",
-        voyage -> "models.embeddingProvider must be local",
-        shortTimeout -> "is not the frozen 435000 ms"
+      e <- Vector(
+        env - "SCHOLARCHAIN_SECRETS_ANTHROPIC_API_KEY_SECRET_ID",
+        env.updated("SCHOLARCHAIN_SECRETS_ANTHROPIC_API_KEY_SECRET_ID", " ")
       )
     ) {
-      val log = refusedBeforeAnything(runWith(Vector(Cmd) ++ flags, e = envOf(cfg)), 3)
-      assertSummary(log, "CONFIG", 3)
-      val p = HeldOutLlmEvaluationMain.configProblems(cfg, frozen)
-      assert(p.exists(_.contains(why)), p.toString)
+      val s = refusedConfig(e)
+      assert(
+        s("detail").str.contains("SCHOLARCHAIN_SECRETS_ANTHROPIC_API_KEY_SECRET_ID is required"),
+        s.toString
+      )
     }
   }
 
-  test("an environment that does not load is refused (exit 3) before any client is built") {
-    val log = refusedBeforeAnything(runWith(Vector(Cmd) ++ flags, e = Map.empty), 3)
-    assertSummary(log, "CONFIG", 3)
+  test("a non-Anthropic provider (bedrock, local) is exit 3 with no key read") {
+    for (p <- Vector("bedrock", "local")) {
+      val s = refusedConfig(env.updated("SCHOLARCHAIN_MODELS_LLM_PROVIDER", p))
+      assert(
+        s("detail").str.contains("SCHOLARCHAIN_MODELS_LLM_PROVIDER must be anthropic"),
+        s.toString
+      )
+    }
+  }
+
+  test("each required variable, missing or wrong, is exit 3 with no key read") {
+    val wrong = Vector(
+      "SCHOLARCHAIN_MODELS_ANTHROPIC_MODEL_ID" -> "claude-sonnet-5",
+      "SCHOLARCHAIN_MODELS_SYNTHESIS_MODEL" -> "claude-sonnet-5",
+      "SCHOLARCHAIN_MODELS_VERIFICATION_MODEL" -> "claude-sonnet-5",
+      "SCHOLARCHAIN_MODELS_REQUEST_TIMEOUT_MS" -> "30000",
+      "SCHOLARCHAIN_MODELS_MAX_RETRIES" -> "3",
+      "SCHOLARCHAIN_MODELS_MAX_OUTPUT_TOKENS" -> "1024",
+      "SCHOLARCHAIN_APPLICATION_REGION" -> "eu-west-1"
+    )
+    for ((k, v) <- wrong) {
+      val s = refusedConfig(env.updated(k, v))
+      assert(s("detail").str.contains(s"$k must be"), s.toString)
+      val m = refusedConfig(env - k)
+      assert(m("detail").str.contains(s"$k is required"), m.toString)
+    }
+    val s = refusedConfig(env.updated("SCHOLARCHAIN_MODELS_EMBEDDING_PROVIDER", "voyage"))
+    assert(
+      s("detail").str.contains("SCHOLARCHAIN_MODELS_EMBEDDING_PROVIDER must be local"),
+      s.toString
+    )
+  }
+
+  test("a storage, queue, endpoint or other secret value that would be ignored is exit 3") {
+    val extra = Vector(
+      "SCHOLARCHAIN_NEPTUNE_ENDPOINT" -> "graph.example.invalid",
+      "SCHOLARCHAIN_STORAGE_RAW_BUCKET" -> "example-raw",
+      "SCHOLARCHAIN_QUEUES_EMBEDDING_QUEUE_URL" -> "https://sqs.example.invalid/q",
+      "SCHOLARCHAIN_AWS_ENDPOINTS_S3" -> "https://s3.example.invalid",
+      // the default value, taken at run time (no live host literal in test sources, R5-11)
+      "SCHOLARCHAIN_MODELS_ANTHROPIC_BASE_URL" -> AnthropicModelConfig.DefaultBaseUrl,
+      "SCHOLARCHAIN_SECRETS_VOYAGE_API_KEY_SECRET_ID" -> DeployedStubs.VoyageSecretId,
+      "SCHOLARCHAIN_DYNAMO_DB_RUN_LEDGER" -> "example-ledger"
+    )
+    for ((k, v) <- extra) {
+      val s = refusedConfig(env.updated(k, v))
+      val d = s("detail").str
+      assert(d.contains("set but not read by this entry") && d.contains(k), d)
+      assert(!d.contains(v), "only names are printed, never values")
+    }
+    // the whole Phase 15-style environment (every config-v1 field set) is refused as well
+    val full = env ++ ConfigSchema.fields.map(f => f.envName -> "x").toMap ++ env
+    refusedConfig(full)
+  }
+
+  test("the key ID may be a secret name or an ARN in the Region; anything else is exit 3") {
+    val ok = Vector(
+      "scholarchain-course/anthropic",
+      "arn:aws:secretsmanager:us-east-1:000000000000:secret:scholarchain-course/anthropic-AbCdEf"
+    )
+    for (id <- ok) {
+      val pre = new PreDouble
+      val (c, log, _, _) =
+        runWith(
+          Vector(Cmd) ++ flags,
+          e = env.updated("SCHOLARCHAIN_SECRETS_ANTHROPIC_API_KEY_SECRET_ID", id),
+          pre = pre.precheck
+        )
+      assertEquals(c, 0, log.lines.toString)
+      assertEquals(pre.calls.get, 1)
+    }
+    for (
+      id <- Vector(
+        "arn:aws:secretsmanager:eu-west-1:000000000000:secret:scholarchain-course/anthropic-AbCdEf",
+        "arn:aws:s3:::bucket",
+        "has space"
+      )
+    ) refusedConfig(env.updated("SCHOLARCHAIN_SECRETS_ANTHROPIC_API_KEY_SECRET_ID", id))
   }
 
   test("a client failure is exit 4 and the evaluation never runs") {
@@ -300,7 +376,7 @@ class HeldOutLlmEvaluationMainSpec extends FunSuite {
     assertSummary(log, "DEPENDENCY", 4)
   }
 
-  test("the deployed client factory is refused under the test framework (no AWS call in tests)") {
+  test("the deployed clients make no AWS call in tests: exit 4, no evaluation") {
     val log = new Lines
     val ev = new EvalDouble
     val code = HeldOutLlmEvaluationMain.run(
@@ -314,8 +390,7 @@ class HeldOutLlmEvaluationMainSpec extends FunSuite {
     )
     assertEquals(code, 4)
     assertEquals(ev.calls.get, 0)
-    val s = assertSummary(log, "DEPENDENCY", 4)
-    assert(s("detail").str.contains("test framework"), s.toString)
+    assertSummary(log, "DEPENDENCY", 4)
   }
 
   // ---- the composition ---------------------------------------------------------------------------
@@ -353,6 +428,7 @@ class HeldOutLlmEvaluationMainSpec extends FunSuite {
     assertEquals(pv("modelId").str, Haiku)
     assertEquals(pv("promptVersion").str, frozen.promptVersion)
     assertEquals(pv("adjudicationCallTimeoutMs").str, "435000")
+    assertEquals(pv("region").str, "us-east-1")
     assertEquals(pv("--queue").str, "fx/queue.jsonl")
     assertEquals(pv("--out-dir").str, "<absolute>", "no absolute path is printed")
     assertEquals(s("counters")("modelCallsStarted").num, 0.0)
@@ -401,9 +477,8 @@ class HeldOutLlmEvaluationMainSpec extends FunSuite {
       None,
       PriceTable.Version
     )
-    val ev = new EvalDouble(during = _ => {
-      clients.sink.record(record); clients.sink.record(record)
-    })
+    val ev =
+      new EvalDouble(during = _ => { clients.sink.record(record); clients.sink.record(record) })
     val (code, log, _, _) = runWith(Vector(Cmd) ++ flags, clients = clients, eval = ev)
     assertEquals(code, 0)
     assertEquals(log.lines.size, 3, log.lines.toString)
@@ -414,23 +489,10 @@ class HeldOutLlmEvaluationMainSpec extends FunSuite {
     assertEquals(log.lines.size, 3, "nothing passes after the summary")
   }
 
-  test("over a stubbed rag client: only the Anthropic key ID is read and the key is never logged") {
-    val reads = new AtomicInteger(0)
-    var asked = Vector.empty[String]
-    val secrets: SecretReader = (id: String) => {
-      reads.incrementAndGet(); asked :+= id
-      if (id == DeployedStubs.AnthropicSecretId) Right(Redacted.of(DeployedStubs.AnthropicKey).get)
-      else Left(SecretError.NotFound)
-    }
-    // stub access needs a local base URL; the client is built but never called
-    val stubbed: HeldOutLlmEvaluationMain.Clients = (cfg, sink) => {
-      val local = cfg.copy(models =
-        cfg.models.copy(anthropic = cfg.models.anthropic.copy(baseUrl = "http://127.0.0.1:9"))
-      )
-      ModelClients
-        .build(local, secrets, ClientAccess.Stub(), sink)
-        .map(m => HeldOutLlmEvaluationMain.Built(m.languageModel, () => m.close()))
-    }
+  test(
+    "over a stubbed rag client: the key is read once, only from the Anthropic ID, never logged"
+  ) {
+    val stub = new CountingStub
     val log = new Lines
     val ev = new EvalDouble
     val code =
@@ -438,14 +500,14 @@ class HeldOutLlmEvaluationMainSpec extends FunSuite {
         Vector(Cmd) ++ flags,
         env,
         log,
-        stubbed,
+        stub.factory,
         ev.evaluate,
         () => Clock,
         precheck = passes
       )
     assertEquals(code, 0, log.lines.toString)
-    assertEquals(reads.get, 1)
-    assertEquals(asked, Vector(DeployedStubs.AnthropicSecretId))
+    assertEquals(stub.reads.get, 1)
+    assertEquals(stub.asked, Vector(DeployedStubs.AnthropicSecretId))
     assertEquals(ev.provider.modelId, Haiku)
     assertEquals(ev.provider.callTimeoutMillis, 435000)
     assert(log.lines.forall(!_.contains(DeployedStubs.AnthropicKey)), "the key is never logged")
@@ -455,26 +517,6 @@ class HeldOutLlmEvaluationMainSpec extends FunSuite {
   }
 
   // ---- review A, F2: the precheck before any client or key ------------------------------------
-
-  /** A stubbed rag client factory over an in-memory reader that counts its reads. */
-  final class CountingStub {
-    val reads = new AtomicInteger(0)
-    val built = new AtomicInteger(0)
-    private val reader: SecretReader = (id: String) => {
-      reads.incrementAndGet()
-      if (id == DeployedStubs.AnthropicSecretId) Right(Redacted.of(DeployedStubs.AnthropicKey).get)
-      else Left(SecretError.NotFound)
-    }
-    val factory: HeldOutLlmEvaluationMain.Clients = (cfg, sink) => {
-      built.incrementAndGet()
-      val local = cfg.copy(models =
-        cfg.models.copy(anthropic = cfg.models.anthropic.copy(baseUrl = "http://127.0.0.1:9"))
-      )
-      ModelClients
-        .build(local, reader, ClientAccess.Stub(), sink)
-        .map(m => HeldOutLlmEvaluationMain.Built(m.languageModel, () => m.close()))
-    }
-  }
 
   test("F2: a refused precheck is exit 1 with its message; no client is built, no key is read") {
     val stub = new CountingStub
@@ -531,7 +573,7 @@ class HeldOutLlmEvaluationMainSpec extends FunSuite {
     assertEquals(go(Vector(Cmd) ++ flags, env, pre)._1, 0)
     assertEquals(order.toArray.toVector, Vector[AnyRef]("precheck", "clients", "evaluate"))
     order.clear()
-    val noKey = envOf(deployed.copy(secrets = SecretsConfig()))
+    val noKey = env - "SCHOLARCHAIN_SECRETS_ANTHROPIC_API_KEY_SECRET_ID"
     assertEquals(go(Vector(Cmd) ++ flags, noKey, pre)._1, 3)
     assert(order.isEmpty, "a configuration refusal comes first; the precheck is not reached")
     assertEquals(go(Vector("evaluate-held-out") ++ flags, env, pre)._1, 2)
@@ -563,14 +605,15 @@ class HeldOutLlmEvaluationMainSpec extends FunSuite {
     assert(s("detail").str.contains("precheck refused"), s.toString)
   }
 
-  test("F1: the usage text names the bgCopyClasspath setting; the code version is /2") {
+  test("F1 and round 2: the usage text names the setting and the minimal environment") {
+    val u = HeldOutLlmEvaluationMain.usage
     assertEquals(HeldOutLlmEvaluationMain.SbtSetting, "set ThisBuild / bgCopyClasspath := false")
-    assert(
-      HeldOutLlmEvaluationMain.usage.contains("\"set ThisBuild / bgCopyClasspath := false\""),
-      HeldOutLlmEvaluationMain.usage
-    )
-    assert(HeldOutLlmEvaluationMain.usage.contains("services/runMain"))
-    assertEquals(HeldOutLlmEvaluationMain.CodeVersion, "services-er-held-out-llm-main/2")
+    assert(u.contains("\"set ThisBuild / bgCopyClasspath := false\""), u)
+    assert(u.contains("services/runMain"), u)
+    for ((k, v) <- env - "SCHOLARCHAIN_SECRETS_ANTHROPIC_API_KEY_SECRET_ID")
+      assert(u.contains(s"$k=$v"), s"$k in $u")
+    assert(u.contains("SCHOLARCHAIN_SECRETS_ANTHROPIC_API_KEY_SECRET_ID=<secret name or ARN>"), u)
+    assertEquals(HeldOutLlmEvaluationMain.CodeVersion, "services-er-held-out-llm-main/4")
   }
 
   test("through the real evaluation entry (precheck passed by a double): no flags is exit 2") {

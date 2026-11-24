@@ -211,31 +211,9 @@ object LiveClients {
       val q = Duration.ofMillis(config.neptune.queryTimeoutMs.toLong).plusSeconds(5)
       if (q.compareTo(MinSocketTimeout) > 0) q else MinSocketTimeout
     }
-    val http: SdkHttpClient =
-      UrlConnectionHttpClient
-        .builder()
-        .connectionTimeout(ConnectTimeout)
-        .socketTimeout(socket)
-        .build()
-    val credentials: AwsCredentialsProvider = access match {
-      case AwsAccess.Deployed       => DefaultCredentialsProvider.builder().build()
-      case AwsAccess.Stub(identity) =>
-        StaticCredentialsProvider.create(
-          AwsBasicCredentials.create(identity.keyId, StubIdentity.signingText(identity))
-        )
-    }
-    val emptyProfile = ProfileFile
-      .builder()
-      .content(new ByteArrayInputStream(Array.emptyByteArray))
-      .`type`(ProfileFile.Type.CONFIGURATION)
-      .build()
-    val overrideConfig = ClientOverrideConfiguration
-      .builder()
-      .retryStrategy(AwsRetryStrategy.doNotRetry())
-      .apiCallTimeout(socket.plus(ConnectTimeout).plusSeconds(5))
-      .defaultProfileFile(emptyProfile)
-      .defaultProfileName("default")
-      .build()
+    val http = httpClient(socket)
+    val credentials = credentialsFor(access)
+    val overrideConfig = overrideConfiguration(socket)
     val region = Region.of(config.application.region)
     val e = config.awsEndpoints
 
@@ -265,10 +243,7 @@ object LiveClients {
       val secrets =
         configure(SecretsManagerClient.builder().httpClient(http), e.secretsManager).build()
       built :+= secrets
-      val extra: Vector[AutoCloseable] = Vector(http) ++ (credentials match {
-        case c: AutoCloseable if access == AwsAccess.Deployed => Vector(c)
-        case _                                                => Vector.empty
-      })
+      val extra: Vector[AutoCloseable] = Vector(http) ++ ownedCredentials(credentials, access)
       val metric =
         config.s3Vectors.distanceMetric
           .flatMap(DistanceMetric.fromConfig)
@@ -295,6 +270,142 @@ object LiveClients {
     } catch {
       case NonFatal(t) =>
         (built :+ http).foreach(c =>
+          try c.close()
+          catch { case NonFatal(_) => () }
+        )
+        throw t
+    }
+  }
+
+  /** The one HTTP client of a factory: `UrlConnectionHttpClient` with `ConnectTimeout` and the
+    * given socket timeout.
+    */
+  private def httpClient(socket: Duration): SdkHttpClient =
+    UrlConnectionHttpClient
+      .builder()
+      .connectionTimeout(ConnectTimeout)
+      .socketTimeout(socket)
+      .build()
+
+  /** `DefaultCredentialsProvider` (deployed; it resolves nothing until the first signed request) or
+    * a `StaticCredentialsProvider` of the synthetic stub identity.
+    */
+  private def credentialsFor(access: AwsAccess): AwsCredentialsProvider = access match {
+    case AwsAccess.Deployed       => DefaultCredentialsProvider.builder().build()
+    case AwsAccess.Stub(identity) =>
+      StaticCredentialsProvider.create(
+        AwsBasicCredentials.create(identity.keyId, StubIdentity.signingText(identity))
+      )
+  }
+
+  /** The provider to close with the clients: the deployed one only. */
+  private def ownedCredentials(
+      credentials: AwsCredentialsProvider,
+      access: AwsAccess
+  ): Vector[AutoCloseable] = credentials match {
+    case c: AutoCloseable if access == AwsAccess.Deployed => Vector(c)
+    case _                                                => Vector.empty
+  }
+
+  /** SDK retries off, an API call timeout above the socket timeout, and an empty in-memory profile
+    * file (no `~/.aws` file is read for client settings).
+    */
+  private def overrideConfiguration(socket: Duration): ClientOverrideConfiguration = {
+    val emptyProfile = ProfileFile
+      .builder()
+      .content(new ByteArrayInputStream(Array.emptyByteArray))
+      .`type`(ProfileFile.Type.CONFIGURATION)
+      .build()
+    ClientOverrideConfiguration
+      .builder()
+      .retryStrategy(AwsRetryStrategy.doNotRetry())
+      .apiCallTimeout(socket.plus(ConnectTimeout).plusSeconds(5))
+      .defaultProfileFile(emptyProfile)
+      .defaultProfileName("default")
+      .build()
+  }
+
+  /** An AWS region name such as `us-east-1` (the `application.region` rule of `ConfigValidator`).
+    */
+  private val RegionName = "^[a-z]{2}(?:-[a-z]+)+-[0-9]$".r
+
+  /** The deployed reader-only factory (P16-WO-01e): one Secrets Manager client in `region` and
+    * nothing else, for a run that reads the Anthropic key from Secrets Manager with no deployed
+    * stack. It takes no endpoint override and needs no Neptune, S3, DynamoDB, S3 Vectors or SQS
+    * setting. The client is configured as `build` configures its clients: one
+    * `UrlConnectionHttpClient` (socket timeout `MinSocketTimeout`), `DefaultCredentialsProvider`,
+    * SDK retries off, an empty profile file, the regional endpoint. Building it makes no AWS call
+    * (the provider resolves on the first read). Refused, with nothing built, for a null, blank or
+    * malformed `region`, and while a test framework is on the class path.
+    */
+  def secretReader(region: String): Either[StorageError, LiveSecretReader] =
+    buildSecretReader(region, AwsAccess.Deployed, None)
+
+  /** The offline-test twin of `secretReader`: the same client, signed with the synthetic
+    * `identity`, aimed at `endpoint`, which must be an `http://127.0.0.1` or `http://localhost`
+    * URL.
+    */
+  def stubbedSecretReader(
+      region: String,
+      endpoint: String,
+      identity: StubIdentity = StubIdentity.Default
+  ): Either[StorageError, LiveSecretReader] =
+    buildSecretReader(region, AwsAccess.Stub(identity), Some(endpoint))
+
+  private def buildSecretReader(
+      region: String,
+      access: AwsAccess,
+      endpoint: Option[String]
+  ): Either[StorageError, LiveSecretReader] =
+    if (region == null || !RegionName.matches(region))
+      Left(StorageError.Invalid("region must be an AWS region name such as us-east-1"))
+    else if (endpoint.exists(u => u == null || !LocalUrl.matches(u)))
+      Left(
+        StorageError.Invalid(
+          "the Secrets Manager endpoint must be http://127.0.0.1 or http://localhost for a " +
+            "stubbed reader"
+        )
+      )
+    else if (access == AwsAccess.Deployed && testFrameworkPresent)
+      Left(
+        StorageError.Invalid(
+          "the deployed Secrets Manager reader is refused while a test framework is on the class " +
+            "path; tests use LiveClients.stubbedSecretReader with a local endpoint"
+        )
+      )
+    else
+      try Right(createSecretReader(Region.of(region), access, endpoint))
+      catch {
+        case NonFatal(e) =>
+          Left(
+            StorageError.Invalid(s"Secrets Manager reader not built: ${e.getClass.getSimpleName}")
+          )
+      }
+
+  private def createSecretReader(
+      region: Region,
+      access: AwsAccess,
+      endpoint: Option[String]
+  ): LiveSecretReader = {
+    val http = httpClient(MinSocketTimeout)
+    val credentials = credentialsFor(access)
+    try {
+      val b = SecretsManagerClient
+        .builder()
+        .httpClient(http)
+        .region(region)
+        .credentialsProvider(credentials)
+        .overrideConfiguration(overrideConfiguration(MinSocketTimeout))
+      endpoint.foreach(u => b.endpointOverride(URI.create(u)))
+      val client = b.build()
+      new LiveSecretReader(
+        new SecretsManagerReader(client),
+        Vector(client.serviceName()),
+        Vector[AutoCloseable](client, http) ++ ownedCredentials(credentials, access)
+      )
+    } catch {
+      case NonFatal(t) =>
+        (Vector[AutoCloseable](http) ++ ownedCredentials(credentials, access)).foreach(c =>
           try c.close()
           catch { case NonFatal(_) => () }
         )

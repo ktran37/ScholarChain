@@ -13,7 +13,7 @@
   "network": "none (local Coursier cache)",
   "localReplays": 2,
   "suiteRuns": 2,
-  "suiteSha256": "ac2fe879b6ca992e538e0517d635c3b4a3f6c580eae88c34a1fa408e66facf80",
+  "suiteSha256": "3a730617400d20048bdf315ab937b696c355797d04bbb4efa05f9a89a1f9b17a",
   "p0Sha256sums": "c8d65123fa05b880dc53ab46055c7087c0e6bef3d3a6a6d93079d7c33ee7d069",
   "factoryScanDigestSha256": "fd71ca07769758fdf89529b865e3258a2c2713b9ef0af37607940445110210dc",
   "bootstrap": "seed 16016, 10000 resamples",
@@ -31,7 +31,7 @@
   "--suite",
   "experiments/p16-evaluation/suite.json",
   "--suite-sha256",
-  "ac2fe879b6ca992e538e0517d635c3b4a3f6c580eae88c34a1fa408e66facf80"
+  "3a730617400d20048bdf315ab937b696c355797d04bbb4efa05f9a89a1f9b17a"
  ],
  "metricLocations": [
   "target/experiments/p16-evaluation/raw-run-01/suite-run-01",

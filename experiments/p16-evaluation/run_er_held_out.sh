@@ -22,10 +22,16 @@
 # Refuses (exit 2, nothing run) when: SC_EXPERIMENT_OUTPUT_DIR is not an existing empty directory
 # under target/; <outputDir>/held-out exists; the once-only claim
 # docs/agent-runs/phase-16/verification/er-held-out-llm/run-claim.json exists; another sbt runs;
-# SCHOLARCHAIN_MODELS_LLM_PROVIDER is not anthropic; SCHOLARCHAIN_SECRETS_ANTHROPIC_API_KEY_SECRET_ID
-# is unset or empty; SCHOLARCHAIN_MODELS_EMBEDDING_PROVIDER is set to anything but local; any
-# SCHOLARCHAIN_AWS_ENDPOINTS_* variable is set; SC_EXPERIMENT_MAX_TOTAL_QUERIES is not 114.
-# It prints variable NAMES only, never a value, and never prints a credential.
+# SC_EXPERIMENT_MAX_TOTAL_QUERIES is not 114; ANY SCHOLARCHAIN_* variable is already set (the
+# wrapper sets the entry's allowlist itself, see check_env and build_env below); AWS_PROFILE or
+# AWS_ACCESS_KEY_ID is unset (the human exports short-lived environment values with
+# `aws configure export-credentials --profile <own apply profile> --format env`, see below); any
+# AWS_ENDPOINT_URL* variable is set; held_out_env.py refuses (a source disagrees).
+# Before the run it writes held-out-env.json (rule p16-held-out-env/2: the key-store NAME and the
+# ten non-secret NAME=VALUE lines, the sources' sha256); never a key or an access value.
+# The entry runs under `env` with exactly the ten allowlisted SCHOLARCHAIN_* values added.
+# It prints variable NAMES only (the --print-env values are non-secret: model IDs, limits, the
+# region and the key-store NAME), never a key value.
 #
 # After the run (never retried): sbt.stdout and sbt.stderr; held-out-run.json with the entry's exit
 # code (the summary line's exitCode, since sbt runMain is not forked; else sbt's own exit code),
@@ -36,9 +42,10 @@
 # Exit: the entry's exit code (0 written; 1 refused; 2 usage or input; 3 config; 4 dependency;
 # 8 internal), or 2 when this wrapper refuses.
 #
-#   experiments/p16-evaluation/run_er_held_out.sh [--print-command]
+#   experiments/p16-evaluation/run_er_held_out.sh [--print-command | --print-env]
 #     --print-command  print the argv that would run and exit 0 (no check of the environment,
 #                      nothing run, nothing written)
+#     --print-env      print the ten SCHOLARCHAIN_* NAME=VALUE lines the entry would get and exit 0
 set -uo pipefail
 export LC_ALL=C
 
@@ -49,13 +56,38 @@ CLAIM="docs/agent-runs/phase-16/verification/er-held-out-llm/run-claim.json"
 RECORD="docs/agent-runs/phase-16/human-gate-experiment-p16-er-held-out.md"
 MAX_CALLS=114
 
-print=0
+print=0 print_env=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --print-command) print=1; shift ;;
+    --print-env) print_env=1; shift ;;
     *) die "unknown argument: $1" ;;
   esac
 done
+
+# The entry's environment (follow-up of WO-01d round 2): HeldOutLlmEvaluationMain refuses (exit 3)
+# any SCHOLARCHAIN_* outside its allowlist, so the wrapper refuses any SCHOLARCHAIN_* it inherits
+# (names only) and sets exactly the allowlist, derived by held_out_env.py from the frozen config and
+# course.tfvars (fail closed on a disagreement). None of these values is a key: the key is read by
+# the entry from Secrets Manager with the human's exported short-lived environment values.
+check_env() {
+  local preset
+  preset="$(env | sed -n 's/^\(SCHOLARCHAIN_[A-Za-z0-9_]*\)=.*/\1/p' | LC_ALL=C sort | tr '\n' ' ')"
+  [[ -z "$preset" ]] || die "SCHOLARCHAIN_* variable(s) set in the environment: ${preset}(names only); unset them, the wrapper sets the allowlist itself"
+}
+ENVS=()
+build_env() {
+  local lines
+  lines="$(python3 -I "$here/held_out_env.py")" || die "the held-out environment could not be derived (held_out_env.py refused)"
+  ENVS=()
+  while IFS= read -r l; do [[ -n "$l" ]] && ENVS+=("$l"); done <<< "$lines"
+  [[ "${#ENVS[@]}" == 10 ]] || die "expected 10 allowlisted variables, got ${#ENVS[@]}"
+}
+if [[ "$print_env" == 1 ]]; then
+  build_env
+  printf '%s\n' "${ENVS[@]}"
+  exit 0
+fi
 
 entry_argv() { # $1 = repository-relative --out-dir
   # review A finding 1: the setting comes first; without it sbt runs from target/bg-jobs/... and the
@@ -77,20 +109,27 @@ held="$out_rel/held-out"
 [[ ! -e "$held" ]] || die "$held exists; the entry writes a new directory only"
 [[ ! -e "$CLAIM" ]] || die "the once-only claim $CLAIM exists: the held-out evaluation already ran (Phase 13b H1); refused"
 [[ "${SC_EXPERIMENT_MAX_TOTAL_QUERIES:-}" == "$MAX_CALLS" ]] || die "SC_EXPERIMENT_MAX_TOTAL_QUERIES must be $MAX_CALLS (the manifest's model-call bound)"
-[[ "${SCHOLARCHAIN_MODELS_LLM_PROVIDER:-}" == "anthropic" ]] || die "SCHOLARCHAIN_MODELS_LLM_PROVIDER must be anthropic"
-[[ -n "${SCHOLARCHAIN_SECRETS_ANTHROPIC_API_KEY_SECRET_ID:-}" ]] || die "SCHOLARCHAIN_SECRETS_ANTHROPIC_API_KEY_SECRET_ID is unset or empty (the WO-01c Secrets Manager entry)"
-if [[ -n "${SCHOLARCHAIN_MODELS_EMBEDDING_PROVIDER+x}" && "${SCHOLARCHAIN_MODELS_EMBEDDING_PROVIDER}" != "local" ]]; then
-  die "SCHOLARCHAIN_MODELS_EMBEDDING_PROVIDER must be unset or local (the Anthropic key is the only key read)"
-fi
-endpoints="$(env | sed -n 's/^\(SCHOLARCHAIN_AWS_ENDPOINTS_[A-Za-z0-9_]*\)=.*/\1/p' | tr '\n' ' ')"
-[[ -z "$endpoints" ]] || die "endpoint override variable(s) set: ${endpoints}(names only); unset them"
+check_env
+[[ -n "${AWS_PROFILE:-}" ]] || die "AWS_PROFILE is unset or empty (the human's own apply profile)"
+# Review C finding 1: the Java SDK of this build has no sts, sso or signin module, so it cannot
+# resolve an assume-role or `aws login` profile; the human exports short-lived environment values
+# (aws configure export-credentials --profile <own apply profile> --format env) from a principal
+# allowed secretsmanager:GetSecretValue on scholarchain-course/anthropic (ScholarChainReadOnly is
+# not). Environment values take precedence over AWS_PROFILE. Checked by NAME only; never printed.
+[[ -n "${AWS_ACCESS_KEY_ID:-}" ]] || die "AWS_ACCESS_KEY_ID is unset or empty: export the short-lived environment values first (aws configure export-credentials --profile <own apply profile> --format env)"
+# Review C finding 3: no inherited endpoint override (names only)
+endpoint_vars="$(env | sed -n 's/^\(AWS_ENDPOINT_URL[A-Za-z0-9_]*\)=.*/\1/p' | LC_ALL=C sort | tr '\n' ' ')"
+[[ -z "$endpoint_vars" ]] || die "endpoint override variable(s) set: ${endpoint_vars}(names only); unset them"
 if pgrep -f sbt-launch >/dev/null 2>&1; then die "another sbt is running; wait for it"; fi
+build_env
+# Review C finding 5: provenance of the environment, written before the run (non-secret values only)
+python3 -I "$here/held_out_env.py" --provenance > "$OUT/held-out-env.json" || die "could not write the environment provenance"
 
 ARGV=()
 while IFS= read -r a; do ARGV+=("$a"); done < <(entry_argv "$held")
 started="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-echo "::step:: held-out LLM evaluation (once; started $started)"
-"${ARGV[@]}" > "$OUT/sbt.stdout" 2> "$OUT/sbt.stderr" < /dev/null
+echo "::step:: held-out LLM evaluation (once; started $started; SCHOLARCHAIN_* names set: ${#ENVS[@]})"
+env "${ENVS[@]}" "${ARGV[@]}" > "$OUT/sbt.stdout" 2> "$OUT/sbt.stderr" < /dev/null
 sbt_rc=$?
 ended="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 

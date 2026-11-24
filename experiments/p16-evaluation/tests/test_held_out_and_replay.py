@@ -23,6 +23,7 @@ FAKE_SBT = r'''#!/usr/bin/env bash
 arg="$3"
 out="${arg##*--out-dir }"
 mkdir -p "$out"
+env | grep '^SCHOLARCHAIN_' | LC_ALL=C sort > "$out/fake-env.txt"
 printf '{"inputs":{"llmEvaluation":{"providerCalls":%s}},"results":{}}\n' "${FAKE_CALLS}" > "$out/held-out-evaluation-report.json"
 echo '[info] running'
 echo '{"event":"model_call","outcome":"OK"}' >&2
@@ -31,10 +32,29 @@ exit 1
 '''
 
 
+EXPECTED_ENV = [
+    "SCHOLARCHAIN_APPLICATION_REGION=us-east-1",
+    "SCHOLARCHAIN_MODELS_ANTHROPIC_MODEL_ID=claude-haiku-5-5",
+    "SCHOLARCHAIN_MODELS_EMBEDDING_PROVIDER=local",
+    "SCHOLARCHAIN_MODELS_LLM_PROVIDER=anthropic",
+    "SCHOLARCHAIN_MODELS_MAX_OUTPUT_TOKENS=16000",
+    "SCHOLARCHAIN_MODELS_MAX_RETRIES=2",
+    "SCHOLARCHAIN_MODELS_REQUEST_TIMEOUT_MS=120000",
+    "SCHOLARCHAIN_MODELS_SYNTHESIS_MODEL=claude-haiku-5-5",
+    "SCHOLARCHAIN_MODELS_VERIFICATION_MODEL=claude-haiku-5-5",
+    "SCHOLARCHAIN_SECRETS_ANTHROPIC_API_KEY_SECRET_ID=scholarchain-course/anthropic",
+]
+
+
+# a stand-in value (not an AWS key format) that must never appear in any output of the wrapper
+FAKE_KEY_ID = "test-fake-key-id-value"
+
+
 def good_env(out, bindir=None):
-    e = {k: v for k, v in os.environ.items() if not k.startswith("SCHOLARCHAIN_")}
-    e.update({"SC_EXPERIMENT_OUTPUT_DIR": out, "SC_EXPERIMENT_MAX_TOTAL_QUERIES": "114",
-              "SCHOLARCHAIN_MODELS_LLM_PROVIDER": "anthropic", "SCHOLARCHAIN_SECRETS_ANTHROPIC_API_KEY_SECRET_ID": "test-entry-id"})
+    """The human supplies only AWS_PROFILE (follow-up of WO-01d round 2); no SCHOLARCHAIN_* at all."""
+    e = {k: v for k, v in os.environ.items() if not k.startswith(("SCHOLARCHAIN_", "AWS_"))}
+    e.update({"SC_EXPERIMENT_OUTPUT_DIR": out, "SC_EXPERIMENT_MAX_TOTAL_QUERIES": "114", "AWS_PROFILE": "test-profile-name",
+              "AWS_ACCESS_KEY_ID": FAKE_KEY_ID})
     if bindir:
         e["PATH"] = bindir + os.pathsep + e.get("PATH", "")
     return e
@@ -56,25 +76,47 @@ class HeldOutWrapper(unittest.TestCase):
         shutil.rmtree(self.tmp)
 
     def run_w(self, env):
-        return subprocess.run([WRAPPER], capture_output=True, text=True, env=env, cwd=helpers.REPO)
+        # Safety (follow-up 2): a refusal test must never reach a REAL sbt. When the caller gives no
+        # fake sbt, a tripwire sbt is put first on PATH; it records the call and exits 97.
+        if not env.get("PATH", "").startswith(os.path.join(self.tmp, "bin")):
+            trip = os.path.join(self.tmp, "tripwire")
+            os.makedirs(trip, exist_ok=True)
+            t = os.path.join(trip, "sbt")
+            with open(t, "w") as fh:
+                fh.write("#!/usr/bin/env bash\necho tripwire > \"%s/tripwire-called\"\nexit 97\n" % self.tmp)
+            os.chmod(t, stat.S_IRWXU)
+            env = dict(env, PATH=trip + os.pathsep + env.get("PATH", ""))
+        p = subprocess.run([WRAPPER], capture_output=True, text=True, env=env, cwd=helpers.REPO)
+        self.assertFalse(os.path.exists(os.path.join(self.tmp, "tripwire-called")), "the wrapper reached sbt in a refusal test")
+        return p
 
     def test_refusals_print_names_only(self):
         cases = [
             ({"SC_EXPERIMENT_OUTPUT_DIR": ""}, "SC_EXPERIMENT_OUTPUT_DIR"),
             ({"SC_EXPERIMENT_MAX_TOTAL_QUERIES": "200"}, "SC_EXPERIMENT_MAX_TOTAL_QUERIES"),
-            ({"SCHOLARCHAIN_MODELS_LLM_PROVIDER": "none"}, "SCHOLARCHAIN_MODELS_LLM_PROVIDER"),
-            ({"SCHOLARCHAIN_SECRETS_ANTHROPIC_API_KEY_SECRET_ID": ""}, "SCHOLARCHAIN_SECRETS_ANTHROPIC_API_KEY_SECRET_ID"),
-            ({"SCHOLARCHAIN_MODELS_EMBEDDING_PROVIDER": "voyage"}, "SCHOLARCHAIN_MODELS_EMBEDDING_PROVIDER"),
+            ({"AWS_PROFILE": None}, "AWS_PROFILE"),
+            ({"SCHOLARCHAIN_MODELS_LLM_PROVIDER": "test-entry-id"}, "SCHOLARCHAIN_MODELS_LLM_PROVIDER"),
+            ({"SCHOLARCHAIN_SECRETS_ANTHROPIC_API_KEY_SECRET_ID": "test-entry-id"}, "SCHOLARCHAIN_SECRETS_ANTHROPIC_API_KEY_SECRET_ID"),
             ({"SCHOLARCHAIN_AWS_ENDPOINTS_S3": "http://fake-endpoint-value"}, "SCHOLARCHAIN_AWS_ENDPOINTS_S3"),
+            # review C finding 1: exported short-lived environment values are required
+            ({"AWS_ACCESS_KEY_ID": None}, "AWS_ACCESS_KEY_ID"),
+            # review C finding 3: no inherited endpoint override
+            ({"AWS_ENDPOINT_URL": "http://fake-endpoint-value"}, "AWS_ENDPOINT_URL"),
+            ({"AWS_ENDPOINT_URL_SECRETS_MANAGER": "http://fake-endpoint-value"}, "AWS_ENDPOINT_URL_SECRETS_MANAGER"),
         ]
         for extra, name in cases:
             env = good_env(self.out)
-            env.update(extra)
+            for k, v in extra.items():
+                if v is None:
+                    env.pop(k, None)
+                else:
+                    env[k] = v
             p = self.run_w(env)
             self.assertEqual(p.returncode, 2, (extra, p.stderr))
             self.assertIn(name, p.stderr)
             self.assertNotIn("test-entry-id", p.stdout + p.stderr)
             self.assertNotIn("fake-endpoint-value", p.stdout + p.stderr)
+            self.assertNotIn(FAKE_KEY_ID, p.stdout + p.stderr)
             self.assertEqual(os.listdir(self.out), [])
 
     def test_a_non_empty_output_or_an_existing_claim_is_refused(self):
@@ -107,6 +149,21 @@ class HeldOutWrapper(unittest.TestCase):
         self.assertEqual((run["sbtExitCode"], run["entryExitCode"], run["entryExitCodeSource"]), (1, 0, "summary line exitCode"))
         self.assertEqual((run["modelCallsStarted"], run["reportProviderCalls"], run["modelCallCap"]), (37, 37, 114))
         self.assertEqual(run["status"], "SUCCEEDED")
+        with open(os.path.join(self.out, "held-out", "fake-env.txt")) as fh:
+            self.assertEqual(fh.read().split("\n")[:-1], EXPECTED_ENV)
+        # review C finding 5: provenance of the environment, written before the run, no key material
+        with open(os.path.join(self.out, "held-out-env.json")) as fh:
+            prov = json.load(fh)
+        self.assertEqual(prov["rule"], "p16-held-out-env/2")
+        self.assertEqual(prov["keyStoreName"], "scholarchain-course/anthropic")
+        self.assertEqual(sorted(prov["envLines"]), EXPECTED_ENV)
+        self.assertEqual(sorted(prov["readFromFiles"]), ["SCHOLARCHAIN_APPLICATION_REGION", "SCHOLARCHAIN_MODELS_ANTHROPIC_MODEL_ID",
+                                                          "SCHOLARCHAIN_MODELS_SYNTHESIS_MODEL", "SCHOLARCHAIN_MODELS_VERIFICATION_MODEL"])
+        self.assertLess(prov["writtenAtUtc"], run["startedAtUtc"] + "~")
+        for dp, _, fns in os.walk(self.out):
+            for fn in fns:
+                with open(os.path.join(dp, fn), "rb") as fh:
+                    self.assertNotIn(FAKE_KEY_ID.encode(), fh.read(), fn)
         with open(os.path.join(self.out, "counters.json")) as fh:
             self.assertEqual(json.load(fh)["totalQueries"], 37)
         self.assertTrue(os.path.isfile(os.path.join(self.out, "SHA256SUMS")))
@@ -117,6 +174,54 @@ class HeldOutWrapper(unittest.TestCase):
         self.assertEqual(p.returncode, 3)
         self.assertEqual(run["status"], "FAILED")
         self.assertFalse(run["retried"])
+
+
+class HeldOutPrintEnv(unittest.TestCase):
+    def test_print_env_is_exactly_the_allowlist(self):
+        e = {k: v for k, v in os.environ.items() if not k.startswith("SCHOLARCHAIN_")}
+        p = subprocess.run([WRAPPER, "--print-env"], capture_output=True, text=True, env=e)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertEqual(sorted(p.stdout.split("\n")[:-1]), EXPECTED_ENV)
+
+
+class HeldOutEnvDerivation(unittest.TestCase):
+    """held_out_env.py derives the allowlisted values from the frozen config and course.tfvars and
+    fails closed when a source disagrees."""
+
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+        with open(os.path.join(helpers.REPO, "modules/entity-resolution/src/main/resources/evaluation/held-out-llm-evaluation-p16.json")) as fh:
+            self.cfg = json.load(fh)
+        with open(os.path.join(helpers.REPO, "infra/terraform/envs/course/course.tfvars")) as fh:
+            self.tf = fh.read()
+
+    def tearDown(self):
+        shutil.rmtree(self.d)
+
+    def run_env(self, cfg, tf):
+        c, t = os.path.join(self.d, "c.json"), os.path.join(self.d, "c.tfvars")
+        with open(c, "w") as fh:
+            json.dump(cfg, fh)
+        with open(t, "w") as fh:
+            fh.write(tf)
+        return subprocess.run([sys.executable, "-I", os.path.join(helpers.SUITE, "held_out_env.py"), "--config", c, "--tfvars", t],
+                              capture_output=True, text=True)
+
+    def test_the_committed_sources_give_the_allowlist(self):
+        p = subprocess.run([sys.executable, "-I", os.path.join(helpers.SUITE, "held_out_env.py")], capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertEqual(sorted(p.stdout.split("\n")[:-1]), EXPECTED_ENV)
+
+    def test_disagreeing_sources_fail_closed(self):
+        bad = dict(self.cfg, model={"modelId": "another-model"})
+        self.assertEqual(self.run_env(bad, self.tf).returncode, 2)
+        bad = json.loads(json.dumps(self.cfg))
+        bad["adjudication"]["timeoutMillis"] = 1
+        self.assertEqual(self.run_env(bad, self.tf).returncode, 2)
+        self.assertEqual(self.run_env(self.cfg, self.tf.replace('region      = "us-east-1"', 'region      = "eu-west-1"')).returncode, 2)
+        self.assertEqual(self.run_env(self.cfg, self.tf.replace('"models.synthesisModel"                   = "claude-haiku-5-5"',
+                                                                '"models.synthesisModel"                   = "x"')).returncode, 2)
+        self.assertEqual(self.run_env(self.cfg, self.tf).returncode, 0)
 
 
 class ReplayFlags(unittest.TestCase):
