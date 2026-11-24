@@ -293,7 +293,7 @@ object SplitV7Cli {
       args: Vector[String],
       check: String => Option[String],
       now: Instant = Instant.now()
-  ): Int = runWith(cmd, args, check, now, productionRoot)
+  ): Int = runWith(cmd, args, check, now, productionRoot, HeldOutLlmEvaluation.gitClaimTracked)
 
   /** TEST-ONLY entry: the approval root is a temporary directory under `java.io.tmpdir`
     * (`StratifiedSplit.ApprovalRoot.forTests`); no command line reaches it, and a manifest frozen
@@ -304,15 +304,18 @@ object SplitV7Cli {
       args: Vector[String],
       check: String => Option[String],
       testRoot: Path,
-      now: Instant = Instant.now()
-  ): Int = runWith(cmd, args, check, now, StratifiedSplit.ApprovalRoot.forTests(testRoot))
+      now: Instant = Instant.now(),
+      claimTracked: HeldOutLlmEvaluation.ClaimTrackedCheck = (_, _) => Right(false)
+  ): Int =
+    runWith(cmd, args, check, now, StratifiedSplit.ApprovalRoot.forTests(testRoot), claimTracked)
 
   private def runWith(
       cmd: String,
       args: Vector[String],
       check: String => Option[String],
       now: Instant,
-      approvalRoot: Either[String, StratifiedSplit.ApprovalRoot]
+      approvalRoot: Either[String, StratifiedSplit.ApprovalRoot],
+      claimTracked: HeldOutLlmEvaluation.ClaimTrackedCheck
   ): Int = {
     val (vf, bf) = Flags(cmd)
     CliArgs.parse(args, vf, bf) match {
@@ -321,7 +324,7 @@ object SplitV7Cli {
         val missing = Required(cmd).filterNot(o.contains)
         if (missing.nonEmpty) { System.err.println(s"$cmd: missing ${missing.mkString(", ")}"); 2 }
         else {
-          val ctx = Ctx(check, now, approvalRoot)
+          val ctx = Ctx(check, now, approvalRoot, claimTracked)
           val r: R[Vector[String]] = cmd match {
             case "dry-run-split-v7"     => dryRun(o, ctx)
             case "check-split-v7"       => checkSplit(o, ctx)
@@ -343,7 +346,8 @@ object SplitV7Cli {
   private final case class Ctx(
       check: String => Option[String],
       now: Instant,
-      approvalRoot: Either[String, StratifiedSplit.ApprovalRoot]
+      approvalRoot: Either[String, StratifiedSplit.ApprovalRoot],
+      claimTracked: HeldOutLlmEvaluation.ClaimTrackedCheck = HeldOutLlmEvaluation.gitClaimTracked
   ) {
     def today: LocalDate = LocalDate.ofInstant(now, ZoneOffset.UTC)
 
@@ -950,7 +954,24 @@ object SplitV7Cli {
 
   // ---- evaluate-held-out -----------------------------------------------------------------------
 
-  private def evaluateHeldOut(o: Map[String, String], ctx: Ctx): R[Vector[String]] = {
+  /** What `evaluate-held-out` and `evaluate-held-out-llm` have verified before a run is read. */
+  private final case class HeldOutPrep(
+      st: String,
+      m: ujson.Value,
+      in: SplitInputs,
+      rec: StratifiedSplit.ApprovalRecord,
+      vs: StratifiedSplit.VerifiedSplit,
+      after: Option[(Vector[Label], String, String)],
+      root: Path,
+      outDir: Path
+  )
+
+  /** The shared checks of both held-out commands, in this order: the FROZEN status (a DRY_RUN is
+    * refused before anything else is read or written), the corrections flag pair, the run and
+    * output directory flags, the inputs, the split approval record, the FULL split verification and
+    * the replayed corrections.
+    */
+  private def heldOutPrepare(o: Map[String, String], ctx: Ctx, cmd: String): R[HeldOutPrep] = {
     val corrected = Vector("--corrected-labels", "--corrections-provenance").filter(o.contains)
     for {
       // the status is checked first: a DRY_RUN is refused before anything else is read or written
@@ -960,7 +981,7 @@ object SplitV7Cli {
         case Some(StratifiedSplit.StatusDryRun) => Left(refuse(StratifiedSplit.DryRunRefusal))
         case Some(StratifiedSplit.StatusFrozen) => Right(())
         case _                                  =>
-          Left(refuse(s"evaluate-held-out reads only a FROZEN ${StratifiedSplit.Version} manifest"))
+          Left(refuse(s"$cmd reads only a FROZEN ${StratifiedSplit.Version} manifest"))
       }
       _ <- Either.cond(
         corrected.isEmpty || corrected.size == 2,
@@ -970,7 +991,7 @@ object SplitV7Cli {
       // P13B-A3c (test-engineer A3b RISK 6): an empty --run-dir would name the working directory;
       // it is refused here, before any directory is walked
       _ <- Either.cond(
-        o("--run-dir").nonEmpty,
+        !o.contains("--run-dir") || o("--run-dir").nonEmpty,
         (),
         input("--run-dir is empty: name the run directory")
       )
@@ -1020,9 +1041,48 @@ object SplitV7Cli {
                       )
                     )
                   } yield Some((cl, sha(ct), sha(pt)))): R[Option[(Vector[Label], String, String)]]
-      runFiles <- Try(Paths.get(o("--run-dir"))).toEither.left
-        .map(_ => input("--run-dir is not a valid path"))
-        .flatMap(p => EvaluateCli.runFiles(p).left.map(input))
+    } yield HeldOutPrep(st, m, in, rec, vs, after, root, outDir)
+  }
+
+  /** The model adjudication result of a final decision (P16-WO-01b), from the run's
+    * `adjudication/adjudications.jsonl` (keyed by the decision the model was asked about). A
+    * decision on the LLM path is `accept` or `reject` by its (origin) outcome.
+    */
+  private def llmResultOf(
+      d: org.scholarchain.core.ResolutionDecision,
+      adjudications: Map[String, ujson.Value]
+  ): Option[String] = {
+    import org.scholarchain.core.{MatchOutcome, ResolutionPath}
+    val (origin, chain) = EvaluationTool.originPath(d)
+    if (origin == ResolutionPath.LLM_ADJUDICATED) {
+      val o =
+        if (!chain) Some(d.outcome)
+        else
+          d.rulesFired
+            .find(_.startsWith("chain-conflict.from="))
+            .flatMap(r => Try(MatchOutcome.valueOf(r.dropWhile(_ != '/').drop(1))).toOption)
+      o.map(x => if (x == MatchOutcome.ACCEPTED) "accept" else "reject")
+    } else
+      adjudications.get(d.decisionId).map { a =>
+        val result = a("result").str
+        a.obj.get("code").flatMap(_.strOpt).fold(result)(c => s"$result:$c")
+      }
+  }
+
+  /** The shared second half: the run's decisions joined to the labels, the bindings checked, the
+    * report built by `build` and written with `extraFiles`; `fresh` refuses any existing file.
+    */
+  /** The deterministic checks of a run's files against the verified inputs: the run reads, was made
+    * from the queue, holds a valid HELD_OUT policy binding, and its adjudication records read
+    * (keyed by decision ID). Shared by the report step and, on a rule-only run, the LLM precheck.
+    */
+  private def runChecks(
+      prep: HeldOutPrep,
+      runFiles: Map[String, String]
+  ): R[(EvaluationTool.LoadedRun, Map[String, ujson.Value])] = {
+    val in = prep.in
+    val vs = prep.vs
+    for {
       run <- EvaluationTool.loadRun(runFiles).left.map(refuse)
       runInput = run.manifest("input")("sha256").str.stripPrefix("sha256:")
       _ <- Either.cond(
@@ -1041,6 +1101,33 @@ object SplitV7Cli {
         (),
         refuse("HELD_OUT binding INVALID:\n" + binding.warnings.mkString("\n"))
       )
+      adjudications <- Try(
+        runFiles
+          .get("adjudication/adjudications.jsonl")
+          .toVector
+          .flatMap(_.linesIterator.filter(_.trim.nonEmpty))
+          .map(l => SafeJson.parse(l))
+          .map(a => a("decisionId").str -> a)
+          .toMap
+      ).toEither.left.map(_ => refuse("the run's adjudication records are not readable")): R[
+        Map[String, ujson.Value]
+      ]
+    } yield (run, adjudications)
+  }
+
+  private def heldOutReport(
+      o: Map[String, String],
+      prep: HeldOutPrep,
+      runFiles: Map[String, String],
+      extraInputs: Vector[(String, ujson.Value)],
+      build: (Vector[HeldOutReport.Row], Option[Vector[HeldOutReport.Row]], ujson.Obj) => ujson.Obj,
+      extraFiles: Vector[(Path, String)],
+      fresh: Boolean
+  ): R[(ujson.Obj, String, String)] = {
+    val HeldOutPrep(st, m, in, rec, vs, after, _, outDir) = prep
+    for {
+      checked <- runChecks(prep, runFiles)
+      (run, adjudications) = checked
       report = {
         val decisions = run.decisions.groupBy(_.provenance.sourceRecordId)
         val leak = m("assignments").arr.map(r => r("pairId").str -> r("leakFree").bool).toMap
@@ -1052,9 +1139,9 @@ object SplitV7Cli {
             // of its task; more than one decision, or one of another task, is an ambiguous join,
             // counted and listed in the report (never folded into noDecision)
             val ds = decisions.getOrElse(l.pairId, Seq.empty)
-            val (outcome, ambiguous) = ds match {
+            val (decision, ambiguous) = ds match {
               case Seq()                                             => (None, None)
-              case Seq(d) if d.task == EvaluationTool.taskOf(l.task) => (Some(d.outcome), None)
+              case Seq(d) if d.task == EvaluationTool.taskOf(l.task) => (Some(d), None)
               case Seq(_) => (None, Some(HeldOutReport.WrongTaskDecision))
               case _      => (None, Some(HeldOutReport.MultipleDecisions))
             }
@@ -1063,12 +1150,15 @@ object SplitV7Cli {
               l.task,
               split(l.pairId),
               l.value,
-              outcome,
+              decision.map(_.outcome),
               leak.getOrElse(l.pairId, false),
               disputed.contains(l.pairId),
               Some(l.reviewer),
               Some(l.adjudicationStatus),
-              ambiguous
+              ambiguous,
+              decision.map(d => EvaluationTool.originPath(d)._1),
+              decision.flatMap(d => llmResultOf(d, adjudications)),
+              decision
             )
           }
         }
@@ -1094,25 +1184,549 @@ object SplitV7Cli {
           inputs("correctionsProvenanceSha256") = pSha
           inputs("correctionsReplayed") = true
         }
+        extraInputs.foreach((k, v) => inputs(k) = v)
         val evaluated = after.fold(rows(in.labels))(x => rows(x._1))
         val before = after.map(_ => rows(in.labels))
-        HeldOutReport.build(evaluated, before, inputs)
+        build(evaluated, before, inputs)
       }
       jsonText = ujson.write(report, indent = 2) + "\n"
       md = HeldOutReport.markdown(report)
       _ <- writeFiles(
-        Vector(outDir.resolve(ReportFile) -> jsonText, outDir.resolve(ReportMarkdown) -> md),
+        Vector(outDir.resolve(ReportFile) -> jsonText, outDir.resolve(ReportMarkdown) -> md) ++
+          extraFiles,
+        fresh = fresh
+      )
+    } yield (report, jsonText, md)
+  }
+
+  private def heldOutLines(
+      o: Map[String, String],
+      root: Path,
+      report: ujson.Obj,
+      jsonText: String,
+      md: String
+  ): Vector[String] = {
+    val aj = report("ambiguousJoins")("HELD_OUT")
+    def n(k: String) = Task.values.toVector.map(t => aj(t.toString)(k).num.toLong).sum
+    Vector(
+      s"held-out evaluation written to ${recorded(o("--out-dir"), root)}",
+      s"sha256 ${sha(jsonText)}  $ReportFile",
+      s"sha256 ${sha(md)}  $ReportMarkdown",
+      s"HELD_OUT ambiguous joins: ${n("total")} (${HeldOutReport.MultipleDecisions} ${n(HeldOutReport.MultipleDecisions)}, ${HeldOutReport.WrongTaskDecision} ${n(HeldOutReport.WrongTaskDecision)}); never scored, listed in the report"
+    )
+  }
+
+  private def evaluateHeldOut(o: Map[String, String], ctx: Ctx): R[Vector[String]] =
+    for {
+      prep <- heldOutPrepare(o, ctx, "evaluate-held-out")
+      // P16-WO-01b review A, F4: once the evaluation-only LLM run has claimed the single held-out
+      // run, the plain command is refused too (a second held-out evaluation needs a human record)
+      _ <- Either.cond(
+        !Files.exists(
+          prep.root.resolve(HeldOutLlmEvaluation.ClaimPath),
+          java.nio.file.LinkOption.NOFOLLOW_LINKS
+        ),
+        (),
+        refuse(
+          s"the single held-out run has been claimed (${HeldOutLlmEvaluation.ClaimPath} exists); evaluate-held-out does not run again without a new human record"
+        )
+      )
+      // review A re-review, N1: a claim committed in HEAD refuses too, even when it is absent from
+      // the working tree or the index
+      _ <- ctx.claimTracked(prep.root, HeldOutLlmEvaluation.ClaimPath) match {
+        case Right(false) => Right(())
+        case Right(true)  =>
+          Left(
+            refuse(
+              s"the single held-out run has been claimed (${HeldOutLlmEvaluation.ClaimPath} is tracked by git); evaluate-held-out does not run again without a new human record"
+            )
+          )
+        case Left(e) => Left(refuse(s"the claim path cannot be checked: $e"))
+      }
+      runFiles <- Try(Paths.get(o("--run-dir"))).toEither.left
+        .map(_ => input("--run-dir is not a valid path"))
+        .flatMap(p => EvaluateCli.runFiles(p).left.map(input))
+      r <- heldOutReport(
+        o,
+        prep,
+        runFiles,
+        Vector.empty,
+        HeldOutReport.build,
+        Vector.empty,
         fresh = false
       )
-    } yield {
-      val aj = report("ambiguousJoins")("HELD_OUT")
-      def n(k: String) = Task.values.toVector.map(t => aj(t.toString)(k).num.toLong).sum
-      Vector(
-        s"held-out evaluation written to ${recorded(o("--out-dir"), root)}",
-        s"sha256 ${sha(jsonText)}  $ReportFile",
-        s"sha256 ${sha(md)}  $ReportMarkdown",
-        s"HELD_OUT ambiguous joins: ${n("total")} (${HeldOutReport.MultipleDecisions} ${n(HeldOutReport.MultipleDecisions)}, ${HeldOutReport.WrongTaskDecision} ${n(HeldOutReport.WrongTaskDecision)}); never scored, listed in the report"
-      )
+    } yield heldOutLines(o, prep.root, r._1, r._2, r._3)
+
+  // ---- evaluate-held-out-llm (P16-WO-01b, evaluation only) -------------------------------------
+
+  private val LlmFlags: Set[String] =
+    Flags("evaluate-held-out")._1 - "--run-dir" + "--evaluation-approval-record"
+  private val LlmRequired: Vector[String] =
+    Required("evaluate-held-out").filterNot(_ == "--run-dir") :+ "--evaluation-approval-record"
+
+  /** What the LLM precheck verified (everything before the claim). */
+  private final case class LlmPre(
+      cfg: HeldOutLlmEvaluation.FrozenConfig,
+      prep: HeldOutPrep,
+      gate: HeldOutLlmEvaluation.HeldOutOnlyGate,
+      rec: StratifiedSplit.ApprovalRecord,
+      queueName: String
+  )
+
+  private def parseLlm(args: Vector[String]): R[Map[String, String]] =
+    CliArgs.parse(args, LlmFlags).left.map(e => input(s"usage error: $e")).flatMap { o =>
+      val missing = LlmRequired.filterNot(o.contains)
+      Either.cond(missing.isEmpty, o, input(s"missing ${missing.mkString(", ")}"))
     }
+
+  /** Entry of `evaluate-held-out-llm` (see `HeldOutLlmEvaluation`). `production` selects the
+    * production cross-checks (the bundled firewall must name the same HELD_OUT pairs). Exit codes
+    * as the other commands: 0 written, 1 refused (every check, the approval record, the claim, a
+    * failed run after the claim), 2 a usage or input error.
+    */
+  private[review] def runHeldOutLlm(
+      args: Vector[String],
+      provider: EvaluationProvider,
+      check: String => Option[String],
+      now: Instant,
+      approvalRoot: Either[String, StratifiedSplit.ApprovalRoot],
+      config: Either[String, HeldOutLlmEvaluation.FrozenConfig],
+      tracked: HeldOutLlmEvaluation.TrackedCheck,
+      claimTracked: HeldOutLlmEvaluation.ClaimTrackedCheck,
+      production: Boolean
+  ): Int = {
+    val cmd = HeldOutLlmEvaluation.Command
+    parseLlm(args).flatMap(o =>
+      heldOutLlm(
+        o,
+        Ctx(check, now, approvalRoot, claimTracked),
+        provider,
+        config,
+        tracked,
+        claimTracked,
+        production
+      )
+    ) match {
+      case Left(f) =>
+        f.message.linesIterator.foreach(l => System.err.println(s"$cmd: $l")); f.code
+      case Right(lines) => lines.foreach(println); 0
+    }
+  }
+
+  /** Review A, F2: the provider-free precheck of `evaluate-held-out-llm` (see
+    * `HeldOutLlmEvaluation.precheck`). Writes nothing.
+    */
+  private[review] def precheckHeldOutLlm(
+      args: Vector[String],
+      check: String => Option[String],
+      now: Instant,
+      approvalRoot: Either[String, StratifiedSplit.ApprovalRoot],
+      config: Either[String, HeldOutLlmEvaluation.FrozenConfig],
+      tracked: HeldOutLlmEvaluation.TrackedCheck,
+      claimTracked: HeldOutLlmEvaluation.ClaimTrackedCheck,
+      production: Boolean
+  ): Either[String, Unit] =
+    parseLlm(args)
+      .flatMap(o =>
+        llmPrecheck(
+          o,
+          Ctx(check, now, approvalRoot, claimTracked),
+          config,
+          tracked,
+          claimTracked,
+          production
+        )
+      )
+      .map(_ => ())
+      .left
+      .map(f => s"${HeldOutLlmEvaluation.Command} precheck refused: ${f.message}")
+
+  /** TEST-ONLY entry of `evaluate-held-out-llm`: a TEST-ONLY root, a synthetic config, injected git
+    * checks; the production cross-checks are off (the TEST-ONLY split is not the frozen one).
+    */
+  private[review] def runHeldOutLlmForTests(
+      args: Vector[String],
+      provider: EvaluationProvider,
+      check: String => Option[String],
+      testRoot: Path,
+      config: HeldOutLlmEvaluation.FrozenConfig,
+      tracked: HeldOutLlmEvaluation.TrackedCheck,
+      now: Instant = Instant.now(),
+      claimTracked: HeldOutLlmEvaluation.ClaimTrackedCheck = (_, _) => Right(false)
+  ): Int =
+    if (!config.synthetic) {
+      System.err.println(
+        s"${HeldOutLlmEvaluation.Command}: the TEST-ONLY entry takes a synthetic config only"
+      )
+      1
+    } else
+      runHeldOutLlm(
+        args,
+        provider,
+        check,
+        now,
+        StratifiedSplit.ApprovalRoot.forTests(testRoot),
+        Right(config),
+        tracked,
+        claimTracked,
+        production = false
+      )
+
+  /** TEST-ONLY precheck (see [[runHeldOutLlmForTests]]). */
+  private[review] def precheckHeldOutLlmForTests(
+      args: Vector[String],
+      check: String => Option[String],
+      testRoot: Path,
+      config: HeldOutLlmEvaluation.FrozenConfig,
+      tracked: HeldOutLlmEvaluation.TrackedCheck,
+      claimTracked: HeldOutLlmEvaluation.ClaimTrackedCheck
+  ): Either[String, Unit] =
+    if (!config.synthetic) Left("the TEST-ONLY precheck takes a synthetic config only")
+    else
+      precheckHeldOutLlm(
+        args,
+        check,
+        Instant.now(),
+        StratifiedSplit.ApprovalRoot.forTests(testRoot),
+        Right(config),
+        tracked,
+        claimTracked,
+        production = false
+      )
+
+  /** Every check before the claim, with no provider (review A, F2 and F3). */
+  private def llmPrecheck(
+      o: Map[String, String],
+      ctx: Ctx,
+      configE: Either[String, HeldOutLlmEvaluation.FrozenConfig],
+      tracked: HeldOutLlmEvaluation.TrackedCheck,
+      claimTracked: HeldOutLlmEvaluation.ClaimTrackedCheck,
+      production: Boolean
+  ): R[LlmPre] = {
+    import org.scholarchain.entityresolution.run.{ResolveEntry, ResolveSource, Resolver}
+    val E = HeldOutLlmEvaluation
+    for {
+      cfg <- configE.left.map(refuse)
+      prep <- heldOutPrepare(o, ctx, E.Command)
+      HeldOutPrep(st, _, in, _, vs, _, root, outDir) = prep
+      // the frozen config binds the split manifest file, the queue, the HELD_OUT count and policies
+      _ <- Either.cond(
+        sha(st) == cfg.splitManifestFileSha256,
+        (),
+        refuse(
+          s"the split manifest file sha256 ${sha(st)} is not the one the evaluation config freezes (${cfg.splitManifestFileSha256})"
+        )
+      )
+      _ <- Either.cond(
+        sha(in.queueText) == cfg.queueSha256,
+        (),
+        refuse(
+          s"the queue sha256 ${sha(in.queueText)} is not the one the evaluation config freezes"
+        )
+      )
+      heldN = vs.split.count(_._2 == Split.HELD_OUT)
+      _ <- Either.cond(
+        heldN == cfg.heldOutPairs,
+        (),
+        refuse(
+          s"the verified split has $heldN HELD_OUT pairs, the evaluation config freezes ${cfg.heldOutPairs}"
+        )
+      )
+      _ <- Either.cond(
+        cfg.maxCalls <= cfg.heldOutPairs,
+        (),
+        refuse(
+          s"the config's maxCalls ${cfg.maxCalls} exceeds the HELD_OUT pair count ${cfg.heldOutPairs}"
+        )
+      )
+      _ <- E.policyProblem(cfg).map(p => refuse(p)).toLeft(())
+      gate <- E.gateOf(in.queueText, vs.split).left.map(refuse)
+      _ <- Either.cond(
+        gate.heldOutPairs == heldN,
+        (),
+        refuse("the evaluation gate does not hold every HELD_OUT pair")
+      )
+      _ <-
+        if (!production) Right(())
+        else
+          AdjudicationFirewall
+            .load()
+            .flatMap(fw => E.firewallAgrees(in.queueText, vs.split, fw))
+            .left
+            .map(e => refuse(s"production firewall cross-check: $e"))
+      // the human's evaluation approval record: canonical path, approval line, committed in HEAD
+      rec <- ctx.approvalRoot
+        .flatMap(r =>
+          StratifiedSplit.ApprovalRecord.loadAt(
+            r,
+            o("--evaluation-approval-record"),
+            E.ApprovalRecordPath,
+            s"the human evaluation approval record ${E.ApprovalRecordPath} does not exist; the held-out LLM evaluation does not run without it"
+          )
+        )
+        .left
+        .map(refuse)
+      _ <- E.approvalProblem(rec.text, cfg.sha256).map(refuse).toLeft(())
+      _ <- tracked(root, E.ApprovalRecordPath).left.map(refuse)
+      // the claim: absent in the working tree and not tracked in HEAD (review A, F4)
+      _ <- Either.cond(
+        !Files.exists(root.resolve(cfg.claimPath), java.nio.file.LinkOption.NOFOLLOW_LINKS),
+        (),
+        refuse(
+          s"the single held-out LLM evaluation has already run (claim ${cfg.claimPath} exists)"
+        )
+      )
+      _ <- claimTracked(root, cfg.claimPath) match {
+        case Right(false) => Right(())
+        case Right(true)  =>
+          Left(
+            refuse(
+              s"the claim path ${cfg.claimPath} is tracked by git: the single held-out LLM evaluation has already run (the claim was committed)"
+            )
+          )
+        case Left(e) => Left(refuse(s"the claim path cannot be checked: $e"))
+      }
+      // nothing may be in the way of the outputs
+      _ <- Either.cond(
+        !Files.exists(outDir.resolve(ReportFile)) && !Files.exists(
+          outDir.resolve(ReportMarkdown)
+        ) && !Files.exists(outDir.resolve("run")) && !Files.exists(outDir.resolve(E.FailureFile)),
+        (),
+        refuse(
+          s"--out-dir already holds a report, a run directory or a failure record; ${E.Command} writes new files only"
+        )
+      )
+      queueName = recorded(o("--queue"), root)
+      // review A, F3: the deterministic run checks (run input, policy binding, adjudication records)
+      // on a rule-only in-memory run with no adjudicator, so they cannot fail after the claim
+      dry <- Try(
+        Resolver.run(
+          ResolveEntry.input(
+            ResolveEntry.prepare(ResolveSource.Queue(in.queueText, queueName)),
+            cfg.decidedAt,
+            None,
+            llmPolicyOverride = true
+          )
+        )
+      ).toEither.left
+        .map(e => s"the rule-only check run threw ${e.getClass.getSimpleName}")
+        .flatten
+        .left
+        .map(e => refuse(s"precheck: $e"))
+      _ <- runChecks(prep, dry.files).left.map(f =>
+        f.copy(message = s"precheck (rule-only run): ${f.message}")
+      )
+    } yield LlmPre(cfg, prep, gate, rec, queueName)
+  }
+
+  private def heldOutLlm(
+      o: Map[String, String],
+      ctx: Ctx,
+      provider: EvaluationProvider,
+      configE: Either[String, HeldOutLlmEvaluation.FrozenConfig],
+      tracked: HeldOutLlmEvaluation.TrackedCheck,
+      claimTracked: HeldOutLlmEvaluation.ClaimTrackedCheck,
+      production: Boolean
+  ): R[Vector[String]] = {
+    import org.scholarchain.entityresolution.adjudicate.{
+      BoundedAdjudicator,
+      InMemoryAdjudicationCache
+    }
+    import org.scholarchain.entityresolution.run.{ResolveEntry, ResolveSource, Resolver}
+    val E = HeldOutLlmEvaluation
+    for {
+      cfg0 <- configE.left.map(refuse)
+      _ <- E.providerProblem(provider, cfg0).map(p => refuse(s"provider refused: $p")).toLeft(())
+      pre <- llmPrecheck(o, ctx, configE, tracked, claimTracked, production)
+      LlmPre(cfg, prep, gate, rec, queueName) = pre
+      root = prep.root
+      outDir = prep.outDir
+      // the once-only claim: after every check, before the first provider call
+      claimSha <- E
+        .claim(root, cfg.claimPath, E.claimText(cfg, rec.sha256, prep.vs.manifestSha256, ctx.now))
+        .left
+        .map(refuse)
+      adj = BoundedAdjudicator.firewalled(
+        cfg.adjudicationConfig,
+        provider.adjudicator,
+        new InMemoryAdjudicationCache,
+        gate
+      )
+      lines <- {
+        // review A, F3: from here every failure keeps what was paid for and is labelled FAILED
+        var runId: Option[String] = None
+        var runFilesWritten = false
+        val post: R[Vector[String]] = for {
+          out <- {
+            val r =
+              try
+                Try(
+                  Resolver.run(
+                    ResolveEntry.input(
+                      ResolveEntry.prepare(ResolveSource.Queue(prep.in.queueText, queueName)),
+                      cfg.decidedAt,
+                      Some(adj),
+                      llmPolicyOverride = true
+                    )
+                  )
+                ).toEither.left.map(e => s"the resolver threw ${e.getClass.getSimpleName}").flatten
+              finally adj.close()
+            r.left.map(e => refuse(s"the resolver run failed: $e"))
+          }
+          runRel = s"run/${out.runId}"
+          _ = runId = Some(out.runId)
+          // the run files (decisions and every verdict) are written first, before any report check
+          _ <- writeFiles(
+            out.files.toVector.sortBy(_._1).map((p, c) => outDir.resolve(runRel).resolve(p) -> c),
+            fresh = true
+          )
+          _ = runFilesWritten = true
+          _ <- Either.cond(
+            adj.callCount <= cfg.maxCalls,
+            (),
+            refuse(s"the run made ${adj.callCount} calls, more than maxCalls ${cfg.maxCalls}")
+          )
+          llmInputs = llmInputsOf(cfg, rec, claimSha, gate, provider, adj, runRel)
+          r <- heldOutReport(
+            o,
+            prep,
+            out.files,
+            Vector("llmEvaluation" -> llmInputs),
+            (rows, before, inputs) => {
+              val rep = HeldOutReport.buildWithPaths(rows, before, inputs)
+              rep("llmConsistency") = E.consistency(rep, adj.callCount)
+              rep
+            },
+            Vector.empty,
+            fresh = true
+          )
+        } yield heldOutLines(o, root, r._1, r._2, r._3) ++ Vector(
+          s"evaluation-only LLM run ${out.runId}: ${adj.callCount} provider call(s) of at most ${cfg.maxCalls}; claim ${cfg.claimPath} sha256 $claimSha; config sha256 ${cfg.sha256}",
+          s"provider calls consistent with the report: ${r._1("llmConsistency")("consistent").bool} (sent + sentExcludedUnsureOrDisputed ${r._1("llmConsistency")("sentPlusExcluded")}, providerCalls ${adj.callCount})",
+          s"run files under ${recorded(outDir.resolve(runRel).toString, root)}"
+        )
+        post.left.map { f =>
+          val written =
+            recordFailure(
+              root,
+              outDir,
+              cfg,
+              claimSha,
+              runId,
+              runFilesWritten,
+              adj,
+              f.message,
+              ctx.now
+            )
+          f.copy(
+            code = 1,
+            message =
+              s"after the claim (the single run is used): ${E.redactPaths(f.message, root, outDir)}\n$written"
+          )
+        }
+      }
+    } yield lines
+  }
+
+  private def llmInputsOf(
+      cfg: HeldOutLlmEvaluation.FrozenConfig,
+      rec: StratifiedSplit.ApprovalRecord,
+      claimSha: String,
+      gate: HeldOutLlmEvaluation.HeldOutOnlyGate,
+      provider: EvaluationProvider,
+      adj: org.scholarchain.entityresolution.adjudicate.BoundedAdjudicator,
+      runRel: String
+  ): ujson.Obj =
+    ujson.Obj(
+      "tool" -> HeldOutLlmEvaluation.Version,
+      "configSha256" -> cfg.sha256,
+      "configVersion" -> cfg.configVersion,
+      "configStatus" -> cfg.status,
+      "synthetic" -> cfg.synthetic,
+      "modelId" -> cfg.modelId,
+      "promptVersion" -> cfg.promptVersion,
+      "erPromptVersion" -> cfg.erPromptVersion,
+      "maxCalls" -> cfg.maxCalls,
+      "maxFieldChars" -> cfg.maxFieldChars,
+      "maxPromptChars" -> cfg.maxPromptChars,
+      "timeoutMillis" -> cfg.timeoutMillis,
+      "decidedAt" -> cfg.decidedAt,
+      "policies" -> ujson.Obj.from(ResolutionTask.values.toVector.map { t =>
+        val p = cfg.policies(t)
+        t.toString -> (ujson.Obj(
+          "resource" -> p.resource,
+          "hash" -> p.hash,
+          "accept" -> p.accept,
+          "reject" -> p.reject
+        ): ujson.Value)
+      }),
+      "evaluationApprovalRecordPath" -> rec.path,
+      "evaluationApprovalRecordSha256" -> rec.sha256,
+      "claimPath" -> cfg.claimPath,
+      "claimSha256" -> claimSha,
+      "gate" -> gate.descriptor,
+      "provider" -> Try(provider.adjudicator.describe).getOrElse("unknown"),
+      "adjudicatorDescriptor" -> adj.describe,
+      "providerCalls" -> adj.callCount,
+      "adjudicationCounts" -> ujson.Obj.from(
+        adj.counts.toVector.sorted.map((k, v) => k -> (ujson.Num(v.toDouble): ujson.Value))
+      ),
+      "runDirectory" -> runRel,
+      "sentPairs" -> "HELD_OUT gold pairs whose rule-path decision is UNRESOLVED (no identifier conflict, not cross-script guarded), at most maxCalls; every other pair is skipped by the evaluation gate before any prompt, cache read or call",
+      "noTuning" -> "evaluation only: no output of this run feeds calibration, a threshold, a prompt or a policy"
+    )
+
+  /** Review A, F3: the failure record of a run that failed after its claim, written create-new into
+    * `--out-dir` and beside the claim (best effort; the outcome is returned as text). It names the
+    * claim, the run ID, whether the run files were written, the provider calls and the reason.
+    */
+  private def recordFailure(
+      root: Path,
+      outDir: Path,
+      cfg: HeldOutLlmEvaluation.FrozenConfig,
+      claimSha: String,
+      runId: Option[String],
+      runFilesWritten: Boolean,
+      adj: org.scholarchain.entityresolution.adjudicate.BoundedAdjudicator,
+      reason: String,
+      now: Instant
+  ): String = {
+    val E = HeldOutLlmEvaluation
+    val text = ujson.write(
+      ujson.Obj(
+        "schema" -> E.FailureSchema,
+        "tool" -> E.Version,
+        "status" -> "FAILED",
+        "configSha256" -> cfg.sha256,
+        "claimPath" -> cfg.claimPath,
+        "claimSha256" -> claimSha,
+        "runId" -> runId.fold[ujson.Value](ujson.Null)(ujson.Str(_)),
+        "runFilesWritten" -> runFilesWritten,
+        "runDirectory" -> runId.fold[ujson.Value](ujson.Null)(id => ujson.Str(s"run/$id")),
+        "providerCalls" -> adj.callCount,
+        "adjudicationCounts" -> ujson.Obj.from(
+          adj.counts.toVector.sorted.map((k, v) => k -> (ujson.Num(v.toDouble): ujson.Value))
+        ),
+        "reason" -> E.redactPaths(reason, root, outDir).take(2000),
+        "recordedAt" -> now.toString,
+        "rule" -> "the single held-out LLM run failed after its claim; the claim stays, the run files (when written) hold every verdict that was paid for, and no further run is made without a new human decision"
+      ),
+      indent = 2
+    ) + "\n"
+    def put(p: Path, shown: String): String =
+      Try {
+        Files.createDirectories(p.getParent)
+        Files.write(
+          p,
+          text.getBytes(StandardCharsets.UTF_8),
+          java.nio.file.StandardOpenOption.CREATE_NEW
+        )
+        s"failure recorded at $shown"
+      }.getOrElse(s"the failure record could not be written at $shown")
+    // review A re-review, N2: the record locations are printed without any absolute path
+    Vector(
+      put(outDir.resolve(E.FailureFile), s"--out-dir/${E.FailureFile}"),
+      put(root.resolve(E.failedClaimPath(cfg.claimPath)), E.failedClaimPath(cfg.claimPath))
+    ).mkString("; ")
   }
 }

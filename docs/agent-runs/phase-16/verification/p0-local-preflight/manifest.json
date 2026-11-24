@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "experiment-manifest-v1",
+  "id": "p16-wo-p0-local-preflight",
+  "workOrder": "P16-WO-P0",
+  "hypothesis": "On the exact Phase 15 Experiment A input, the current HEAD reproduces Phase 15 A1/A2/A3 deterministic outputs locally (Hadoop counters, run ID and JSONL export sha256 equal; ER rule-path counts equal except the LLM-decided slice; Spark table row counts equal); the local service smoke passes.",
+  "commitSha": "ee922ceacdd98f315e27c3639f8f55757b14dc41",
+  "treeClean": true,
+  "baselineCommits": {"A1": "1418ef0086edf693d9c8bce3be430889160cb316", "A3": "1048a4891d3749d17059eea380bd496e7ef87d8a"},
+  "dataset": {"path": "datasets/.cache/dblp/extract/dblp-2026-11-01-head-496732.xml", "release": "dblp 2026-11-01", "sha256": "8fbededa485f1415ea13f98b7130b1c518be993d786b88a3bcb4ab3f15c61280", "bytes": 4446033},
+  "environment": {"host": "local macOS 27.2.1 arm64", "java": "openjdk version 17.0.20.1 2026-08-18", "cpus": 12, "memBytes": 25769803776, "hadoopFramework": "local (PipelineDriver --local)", "sparkMaster": "local[*]"},
+  "costBoundUsd": 0,
+  "awsCalls": "none",
+  "modelCalls": "none",
+  "stageTimeoutSeconds": 2700,
+  "outputRoot": "target/p16-local-preflight",
+  "createdAt": "2026-11-24T01:09:57Z"
+}

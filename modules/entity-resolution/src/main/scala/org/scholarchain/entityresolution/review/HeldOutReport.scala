@@ -1,6 +1,6 @@
 package org.scholarchain.entityresolution.review
 
-import org.scholarchain.core.MatchOutcome
+import org.scholarchain.core.{MatchOutcome, ResolutionDecision, ResolutionPath}
 import org.scholarchain.entityresolution.eval.{Confusion, StratumMetrics}
 
 /** Report format of the /7 held-out evaluation (P13B-A1 D4, Phase 13b decision 7, professor
@@ -35,6 +35,15 @@ object HeldOutReport {
   val Version = "er-held-out-report/2"
   val SchemaVersion = "held-out-report-v2"
 
+  /** `/3` (P16-WO-01b, Phase 16 D2b): the `/2` report plus `byPath` (the cells per matching path,
+    * per partition and task) and, in the `LLM_ADJUDICATED` cell, `adjudicationOutcomes` (every pair
+    * sent to the model, abstention and fail-closed counted as their own outcomes). Built only by
+    * [[buildWithPaths]], which the evaluation-only `evaluate-held-out-llm` command uses;
+    * `evaluate-held-out` keeps writing `/2` ([[build]]), byte for byte unchanged.
+    */
+  val PathsVersion = "er-held-out-report/3"
+  val PathsSchemaVersion = "held-out-report-v3"
+
   /** [[Row.ambiguousJoin]] values. */
   val MultipleDecisions = "multipleDecisions"
   val WrongTaskDecision = "wrongTaskDecision"
@@ -64,7 +73,12 @@ object HeldOutReport {
     * only the reviewer statement of the limitations paragraph and are never printed per pair.
     * `ambiguousJoin` is [[MultipleDecisions]] or [[WrongTaskDecision]] when the run has decisions
     * for the pair but not exactly one of its task (then `outcome` is None and the pair is counted
-    * under `ambiguousJoin`, not `noDecision`).
+    * under `ambiguousJoin`, not `noDecision`). `path` is the matching path that produced the
+    * decision (the origin path of a chain-converted conflict, as `EvaluationTool.originPath`), None
+    * without a decision; `llm` is the model adjudication result of the pair when it reached the
+    * model stage (`accept`, `reject`, `abstain`, `FAILED_CLOSED:<code>`, `SKIPPED:<code>` or
+    * `DECISION_BUILD_FAILED`); `decision` is the run decision the pair was scored from. All three
+    * are read only by [[buildWithPaths]] (P16-WO-01b).
     */
   final case class Row(
       pairId: String,
@@ -76,7 +90,10 @@ object HeldOutReport {
       disputed: Boolean = false,
       reviewer: Option[String] = None,
       adjudicationStatus: Option[String] = None,
-      ambiguousJoin: Option[String] = None
+      ambiguousJoin: Option[String] = None,
+      path: Option[ResolutionPath] = None,
+      llm: Option[String] = None,
+      decision: Option[ResolutionDecision] = None
   )
 
   private def round6(x: Double): Double =
@@ -339,6 +356,162 @@ object HeldOutReport {
     )
   }
 
+  /** The model adjudication outcomes of `rows` (P16-WO-01b): every decisive pair whose `llm` is
+    * set, by result kind and gold label; fail-closed and skipped pairs also by code. A pair that
+    * the model was asked about counts under `sent` (accept, reject, abstain, failedClosed and
+    * decisionBuildFailed); a skipped pair was not sent.
+    */
+  def adjudicationOutcomes(rows: Seq[Row]): ujson.Obj = {
+    val decisive = rows.filter(r => r.gold != LabelValue.UNSURE && !r.disputed && r.llm.isDefined)
+    def kindOf(r: Row): String = r.llm.get match {
+      case "accept"                                   => "accept"
+      case "reject"                                   => "reject"
+      case "abstain"                                  => "abstain"
+      case x if x.startsWith("FAILED_CLOSED")         => "failedClosed"
+      case x if x.startsWith("SKIPPED")               => "skipped"
+      case x if x.startsWith("DECISION_BUILD_FAILED") => "decisionBuildFailed"
+      case _                                          => "other"
+    }
+    def code(r: Row): String = r.llm.get.dropWhile(_ != ':').drop(1)
+    def bucket(rs: Seq[Row], withCodes: Boolean): ujson.Obj = {
+      val o = ujson.Obj(
+        "total" -> num(rs.size),
+        "MATCH" -> num(rs.count(_.gold == LabelValue.MATCH)),
+        "NON_MATCH" -> num(rs.count(_.gold == LabelValue.NON_MATCH))
+      )
+      if (withCodes)
+        o("byCode") = ujson.Obj.from(
+          rs.groupBy(code).toVector.sortBy(_._1).map((c, v) => c -> (num(v.size): ujson.Value))
+        )
+      o
+    }
+    val by = decisive.groupBy(kindOf)
+    def of(k: String) = by.getOrElse(k, Seq.empty)
+    val sentKinds = Vector("accept", "reject", "abstain", "failedClosed", "decisionBuildFailed")
+    val excludedSent = rows.filter(r =>
+      (r.gold == LabelValue.UNSURE || r.disputed) && r.llm.isDefined && sentKinds.contains(
+        kindOf(r)
+      )
+    )
+    ujson.Obj(
+      "sent" -> bucket(sentKinds.flatMap(of), withCodes = false),
+      "sentExcludedUnsureOrDisputed" -> num(excludedSent.size),
+      "accept" -> bucket(of("accept"), withCodes = false),
+      "reject" -> bucket(of("reject"), withCodes = false),
+      "abstain" -> bucket(of("abstain"), withCodes = false),
+      "failedClosed" -> bucket(of("failedClosed"), withCodes = true),
+      "decisionBuildFailed" -> bucket(of("decisionBuildFailed"), withCodes = false),
+      "skipped" -> bucket(of("skipped"), withCodes = true),
+      "other" -> bucket(of("other"), withCodes = false),
+      "note" -> "decisive pairs (UNSURE and DISPUTED excluded) that reached the model stage; sent = asked (accept, reject, abstain, failedClosed, decisionBuildFailed); sentExcludedUnsureOrDisputed = pairs the model was also asked about whose label is UNSURE or DISPUTED (never scored); abstain, failedClosed and decisionBuildFailed leave the rule decision (UNRESOLVED) in place and are scored on the rule path; skipped pairs were never sent"
+    )
+  }
+
+  /** `byPath` (P16-WO-01b): per partition and task, the [[cell]] of the rows of each matching path;
+    * the `LLM_ADJUDICATED` cell also holds [[adjudicationOutcomes]] of every row of that partition
+    * and task.
+    */
+  def byPath(rows: Seq[Row]): ujson.Obj =
+    ujson.Obj.from(Partitions.map { sp =>
+      sp.toString -> (ujson.Obj.from(Task.values.toVector.map { t =>
+        val rs = rows.filter(r => r.task == t && r.split == sp)
+        t.toString -> (ujson.Obj.from(ResolutionPath.values.toVector.map { pa =>
+          val c = cell(rs.filter(_.path.contains(pa)))
+          if (pa == ResolutionPath.LLM_ADJUDICATED)
+            c("adjudicationOutcomes") = adjudicationOutcomes(rs)
+          pa.toString -> (c: ujson.Value)
+        }): ujson.Value)
+      }): ujson.Value)
+    })
+
+  private def round6opt(x: Option[Double]): ujson.Value =
+    x.filterNot(d => d.isNaN || d.isInfinite)
+      .fold[ujson.Value](ujson.Null)(d => ujson.Num(round6(d)))
+
+  /** One listed error: the pair, its label, the decision it was scored from and that decision's
+    * features (name, status, value, missing reason), score, thresholds, rules and reason codes.
+    */
+  private def errorEntry(r: Row): ujson.Obj = {
+    val d = r.decision
+    ujson.Obj(
+      "pairId" -> r.pairId,
+      "task" -> r.task.toString,
+      "gold" -> r.gold.toString,
+      "outcome" -> r.outcome.fold[ujson.Value](ujson.Null)(o => ujson.Str(o.toString)),
+      "path" -> r.path.fold[ujson.Value](ujson.Null)(p => ujson.Str(p.toString)),
+      "llm" -> r.llm.fold[ujson.Value](ujson.Null)(ujson.Str(_)),
+      "leakFree" -> r.leakFree,
+      "decisionId" -> d.fold[ujson.Value](ujson.Null)(x => ujson.Str(x.decisionId)),
+      "decisionPath" -> d.fold[ujson.Value](ujson.Null)(x => ujson.Str(x.path.toString)),
+      "score" -> round6opt(d.flatMap(_.score)),
+      "thresholds" -> d
+        .flatMap(_.thresholds)
+        .fold[ujson.Value](ujson.Null)(t =>
+          ujson.Obj("accept" -> round6(t.accept), "reject" -> round6(t.reject))
+        ),
+      "evidence" -> ujson.Arr.from(d.toVector.flatMap(_.evidence).map { e =>
+        ujson.Obj(
+          "feature" -> e.feature,
+          "status" -> e.status.toString,
+          "value" -> round6opt(e.value),
+          "missingReason" -> e.missingReason.fold[ujson.Value](ujson.Null)(ujson.Str(_))
+        ): ujson.Value
+      }),
+      "rulesFired" -> ujson.Arr.from(d.toVector.flatMap(_.rulesFired).map(ujson.Str(_))),
+      "reasonCodes" -> ujson.Arr.from(d.toVector.flatMap(_.reasonCodes).map(ujson.Str(_))),
+      "modelVersion" -> d.flatMap(_.modelVersion).fold[ujson.Value](ujson.Null)(ujson.Str(_)),
+      "promptVersion" -> d.flatMap(_.promptVersion).fold[ujson.Value](ujson.Null)(ujson.Str(_))
+    )
+  }
+
+  /** The HELD_OUT error listing (P16-WO-01b, Phase 16 D2 error analysis): every decisive HELD_OUT
+    * pair (UNSURE and DISPUTED excluded, as in the cells) that is a false match (NON_MATCH,
+    * ACCEPTED), a false non-match (MATCH, REJECTED) or a missed match (MATCH, UNRESOLVED or
+    * CONFLICT), sorted by task and pair ID, with [[errorEntry]]. The counts equal the HELD_OUT
+    * cells' fp, fn and unresolvedMatch + conflictMatch. No cause class is assigned here (that is
+    * the error analysis, outside this tool).
+    */
+  def heldOutErrors(rows: Seq[Row]): ujson.Obj = {
+    import MatchOutcome.*
+    val d = rows
+      .filter(r => r.split == Split.HELD_OUT && r.gold != LabelValue.UNSURE && !r.disputed)
+      .sortBy(r => (r.task.toString, r.pairId))
+    def list(f: Row => Boolean) = ujson.Arr.from(d.filter(f).map(errorEntry(_): ujson.Value))
+    val m = (r: Row) => r.gold == LabelValue.MATCH
+    ujson.Obj(
+      "rule" -> "decisive HELD_OUT pairs (UNSURE and DISPUTED labels excluded): falseMatches = NON_MATCH scored ACCEPTED; falseNonMatches = MATCH scored REJECTED; missedMatches = MATCH scored UNRESOLVED or CONFLICT; each with the decision it was scored from (features, score, thresholds, rules, reason codes, path). Pairs with no decision or an ambiguous join are counted in their cell, not listed. No cause class is assigned.",
+      "falseMatches" -> list(r => !m(r) && r.outcome.contains(ACCEPTED)),
+      "falseNonMatches" -> list(r => m(r) && r.outcome.contains(REJECTED)),
+      "missedMatches" -> list(r =>
+        m(r) && (r.outcome.contains(UNRESOLVED) || r.outcome.contains(CONFLICT))
+      )
+    )
+  }
+
+  /** The `/3` report ([[PathsVersion]]): [[build]] with `byPath` and its definitions. Every `/2`
+    * section is the same value as in [[build]] of the same rows.
+    */
+  def buildWithPaths(
+      rows: Vector[Row],
+      before: Option[Vector[Row]],
+      inputs: ujson.Obj
+  ): ujson.Obj = {
+    val base = build(rows, before, inputs)
+    val sorted = rows.sortBy(r => (r.task.toString, r.pairId))
+    val out = ujson.Obj.from(base.value.toSeq.map {
+      case ("reportSchemaVersion", _) => "reportSchemaVersion" -> ujson.Str(PathsSchemaVersion)
+      case ("tool", _)                => "tool" -> ujson.Str(PathsVersion)
+      case kv                         => kv
+    })
+    out("definitions")("byPath") =
+      "the cells of the pairs whose decision came from each matching path (a chain-converted conflict counts under the path of the decision it replaced); a pair with no decision has no path and is in no byPath cell; the LLM_ADJUDICATED cell scores the model's ACCEPT and REJECT verdicts, and its adjudicationOutcomes count every pair that reached the model stage"
+    out("byPath") = byPath(sorted)
+    out("definitions")("heldOutErrors") =
+      "every decisive HELD_OUT false match, false non-match and missed match, with the decision it was scored from"
+    out("heldOutErrors") = heldOutErrors(sorted)
+    out
+  }
+
   private def fmt(v: ujson.Value): String = v match {
     case ujson.Null   => "n/a"
     case ujson.Num(x) => BigDecimal(x).setScale(4, BigDecimal.RoundingMode.HALF_EVEN).toString
@@ -406,6 +579,48 @@ object HeldOutReport {
           .mkString(", ")
       )
     line()
+    if (r.obj.contains("byPath")) {
+      line("## Metrics by matching path")
+      line()
+      line(Header)
+      for (sp <- Partitions; t <- Task.values.toVector; pa <- ResolutionPath.values.toVector)
+        line(cellLine(s"$sp $t $pa", r("byPath")(sp.toString)(t.toString)(pa.toString)))
+      line()
+      line("## HELD_OUT errors")
+      line()
+      val he = r("heldOutErrors")
+      line(s"${he("rule").str}")
+      line()
+      for (k <- Vector("falseMatches", "falseNonMatches", "missedMatches")) {
+        line(s"### $k (${he(k).arr.size})")
+        line()
+        he(k).arr.foreach { e =>
+          val feats = e("evidence").arr
+            .map(x =>
+              s"${x("feature").str}=${if (x("value").isNull) x("status").str else fmt(x("value"))}"
+            )
+            .mkString(", ")
+          line(
+            s"- `${e("pairId").str}` ${e("task").str} gold ${e("gold").str}, ${e("outcome").str} on ${e("path") match {
+                case ujson.Str(p) => p; case _ => "n/a"
+              }}, score ${fmt(e("score"))}; ${feats}"
+          )
+        }
+        line()
+      }
+      line("## LLM adjudication outcomes")
+      line()
+      for (sp <- Partitions; t <- Task.values.toVector) {
+        val o = r("byPath")(sp.toString)(t.toString)("LLM_ADJUDICATED")("adjudicationOutcomes")
+        def n(k: String) = o(k)("total").num.toLong
+        def codes(k: String) =
+          o(k)("byCode").obj.map((c, v) => s"$c ${v.num.toLong}").mkString(", ")
+        line(
+          s"- $sp $t: sent ${n("sent")} (accept ${n("accept")}, reject ${n("reject")}, abstain ${n("abstain")}, failed closed ${n("failedClosed")} [${codes("failedClosed")}], decision build failed ${n("decisionBuildFailed")}); skipped ${n("skipped")} [${codes("skipped")}]"
+        )
+      }
+      line()
+    }
     if (!r("beforeAndAfterCorrections").isNull) {
       val ba = r("beforeAndAfterCorrections")
       line("## Before and after label corrections")

@@ -6,6 +6,32 @@
 #   scripts/cleanup.sh --env course                       # list mode (default): read-only
 #   scripts/cleanup.sh --env course --execute \
 #     --approval-record docs/agent-runs/<phase>/human-gate-cleanup-<...>.md
+#   scripts/cleanup.sh --env course --anthropic-secret    # targeted list mode (P16-WO-01c)
+#   scripts/cleanup.sh --env course --anthropic-secret --execute \
+#     --approval-record docs/agent-runs/<phase>/human-gate-cleanup-<...>.md
+#
+# Targeted teardown of the Anthropic secret (--anthropic-secret; P16-WO-01c, phase-16 prompt.md
+# D2b). For the one Phase 16 window in which only that entry was applied (plan.sh
+# --anthropic-secret). It refuses unless the state holds exactly
+# module.identity.aws_secretsmanager_secret.this["anthropic"] (lib/common.sh
+# SC_ANTHROPIC_SECRET_ADDR) and nothing else; a state holding anything else is the full cleanup's
+# (without --anthropic-secret). An empty state is "nothing to do" (exit 0, nothing changed), so a
+# rerun after a finished teardown is harmless. ScholarChainReadOnly is not in that state (the
+# targeted plan never imports it), so no state rm is made and the role stays in AWS untouched.
+#   List mode: prints the preserve list (the local state file, this run's logs), then
+#   `terraform plan -destroy -target=<that address>` (shown in full; no apply), the DESTROY line
+#   and its count (1), and the entry's recovery window, which must be 0 days.
+#   --execute: the record must say approval: cleanup, environment, destroy-count: 1,
+#   data-loss-acknowledged: yes and scope: anthropic-secret (a full-cleanup record, which has no
+#   scope line, is refused here, and a record with a scope line is refused by the full cleanup);
+#   then the same targeted destroy plan, saved and checked (exactly that address, delete only,
+#   recovery_window_in_days = 0, not the read-only role), applied, and the state must be empty
+#   afterwards. The secret is encrypted with the AWS-managed key aws/secretsmanager: no customer
+#   KMS key exists, so there is no KMS pending-deletion window (AWS-managed keys are never
+#   scheduled for deletion). With recovery_window_in_days = 0 (course.tfvars cleanup_mode = true)
+#   the provider deletes the entry with ForceDeleteWithoutRecovery: no recovery window, the stored
+#   key cannot be restored, and the name can be created again. THIS DESTROYS THE STORED KEY.
+#   No S3, EMR, ECS or Step Functions call is made in this mode (none of them exists).
 #
 # The hand-made ScholarChainReadOnly role and its policy attachment carry prevent_destroy in
 # Terraform (modules/foundation), so no destroy plan can include them: a plain `terraform destroy`
@@ -102,11 +128,13 @@ usage() { sed -n '2,/^set -euo pipefail/p' "${BASH_SOURCE[0]}" | sed '$d' | sed 
 ENVIRONMENT=""
 RECORD=""
 EXECUTE=0
+ANTHROPIC_SECRET=0
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --env) ENVIRONMENT="${2:-}"; shift 2 ;;
     --approval-record) RECORD="${2:-}"; shift 2 ;;
+    --anthropic-secret) ANTHROPIC_SECRET=1; shift ;;
     --execute) EXECUTE=1; shift ;;
     -h | --help) usage; exit 0 ;;
     *) die "unknown argument: $1 (see --help)" ;;
@@ -148,13 +176,121 @@ fi
 mkdir -p "$OUT"
 tf_init "$ROOT" "${OUT}/init.log"
 require_default_workspace "$ROOT"
-IMAGE_TAG="$(tf_output "$ROOT" image_tag | jq -r .)" || die "no image_tag output: nothing is deployed in ${ENVIRONMENT}"
-is_sha "$IMAGE_TAG" || die "unexpected image_tag output"
-[[ -f "$STATE" ]] || die "no local state at ${STATE}"
 
-if ((EXECUTE == 1)); then
+# refuse_full <message> (P16-WO-01c review finding 4): the full cleanup's refusal when an output
+# it needs is missing. A targeted apply (plan.sh --anthropic-secret) writes only the outputs that
+# depend on variables or on that entry (region, image_tag, secret_arns, ...), so the full cleanup
+# on such a state stops at the first missing output (bucket_names), before any change; this names
+# the right command then. The state list goes to a file, never into a pipe (P14-WO-09).
+refuse_full() {
+  local list="${OUT}/full-cleanup-state.txt"
+  if terraform -chdir="$ROOT" state list >"$list" 2>/dev/null && [[ "$(cat "$list")" == "$SC_ANTHROPIC_SECRET_ADDR" ]]; then
+    die "the state holds only ${SC_ANTHROPIC_SECRET_ADDR}; the full cleanup does not remove it ($1); nothing was changed; run scripts/cleanup.sh --env ${ENVIRONMENT} --anthropic-secret"
+  fi
+  die "$1"
+}
+
+# ------------------------------------------------------------------ targeted: the Anthropic secret
+# P16-WO-01c (see the header). Every step stops on failure; nothing is changed before the apply.
+# Defined here, called below once the shared helpers (state_addresses, refuse_protected) exist.
+anthropic_secret_cleanup() {
+  local state_now plan="${OUT}/anthropic-secret.destroy.tfplan" rc tag n addrs window
+  [[ -f "$STATE" ]] || die "no local state at ${STATE}"
+  if ((EXECUTE == 1)); then
+    step "check approval record (scope: anthropic-secret)"
+    check_record_file "$RECORD"
+    [[ "$(record_value "$SC_RECORD_CANON" approval)" == "cleanup" ]] || die "record lacks 'approval: cleanup'"
+    [[ "$(record_value "$SC_RECORD_CANON" environment)" == "$ENVIRONMENT" ]] || die "record environment differs"
+    [[ "$(record_value "$SC_RECORD_CANON" scope)" == "anthropic-secret" ]] ||
+      die "record scope is not anthropic-secret (a full-cleanup record cannot remove the Anthropic secret alone)"
+    [[ "$(record_value "$SC_RECORD_CANON" data-loss-acknowledged)" == "yes" ]] || die "record lacks data-loss-acknowledged: yes"
+    [[ "$(record_value "$SC_RECORD_CANON" destroy-count)" == 1 ]] || die "record destroy-count must be 1 for --anthropic-secret"
+  fi
+
+  step "preserve list"
+  echo "---- preserve list: kept by cleanup; this script never removes these ----"
+  printf 'PRESERVE\tlocal-state\t%s (and terraform.tfstate.backup): never deleted; holds no resources after cleanup\n' "${STATE#"${SC_REPO_ROOT}/"}"
+  printf 'PRESERVE\trun-logs\t%s/ (init, plan and apply logs, the destroy list)\n' "${OUT#"${SC_REPO_ROOT}/"}"
+  printf 'PRESERVE\tiam-role\t%s (in AWS; not in this state, not touched)\n' "$SC_READONLY_ROLE"
+  echo "--------------------------------------------------------------------------"
+
+  step "check the state holds only the Anthropic secret"
+  state_addresses "${OUT}/state-before.txt" "" "nothing was changed"
+  state_now="$(cat "${OUT}/state-before.txt")"
+  if [[ -z "$state_now" ]]; then
+    ok "the state holds no resources: nothing to do (nothing was changed)"
+    exit 0
+  fi
+  if [[ "$state_now" != "$SC_ANTHROPIC_SECRET_ADDR" ]]; then
+    sed 's/^/  /' "${OUT}/state-before.txt" >&2
+    die "the state holds resources other than ${SC_ANTHROPIC_SECRET_ADDR} (above); --anthropic-secret removes that entry only; use the full cleanup (without --anthropic-secret); nothing was changed"
+  fi
+  ok "the state holds ${SC_ANTHROPIC_SECRET_ADDR} only"
+
+  step "terraform plan -destroy -target (the Anthropic secret only)"
+  # image_tag is a required variable; a destroy of this entry does not read it (HEAD is passed).
+  tag="$(head_sha)"
+  set +e
+  tf_plan_t -chdir="$ROOT" plan -destroy -input=false -lock=false -refresh=true -no-color \
+    "-var-file=${TFVARS}" "-var=image_tag=${tag}" "-target=${SC_ANTHROPIC_SECRET_ADDR}" "-out=${plan}" 2>&1 | tee "${OUT}/anthropic-secret.plan.log"
+  rc=${PIPESTATUS[0]}
+  set -e
+  ((rc == 0)) || die "terraform plan -destroy failed (exit ${rc}); nothing was changed"
+  terraform -chdir="$ROOT" show -json "$plan" >"${plan}.json" || die "terraform show -json of the destroy plan failed; nothing was changed"
+  echo "---- resources destroyed by cleanup --anthropic-secret ----"
+  jq -r --arg st "^(${STATEFUL_TYPES})$" '.resource_changes[]? | select(.change.actions != ["no-op"] and .change.actions != ["read"])
+    | "\(if .change.actions == ["delete"] then "DESTROY" else "UNEXPECTED(\(.change.actions | join(",")))" end)\t\(if (.type | test($st)) then "stateful" else "-" end)\t\(.type)\t\(.address)"' "${plan}.json"
+  n="$(jq '[.resource_changes[]? | select(.change.actions != ["no-op"] and .change.actions != ["read"])] | length' "${plan}.json")"
+  addrs="$(jq -r '[.resource_changes[]? | select(.change.actions == ["delete"]) | .address] | .[]' "${plan}.json")"
+  echo "DESTROY count: ${n}"
+  echo "-----------------------------------------------------------"
+  [[ "$n" == 1 && "$addrs" == "$SC_ANTHROPIC_SECRET_ADDR" ]] ||
+    die "the targeted destroy plan changes ${n} resource(s), not exactly the delete of ${SC_ANTHROPIC_SECRET_ADDR}; nothing was changed"
+  refuse_protected "${plan}.json" "nothing was changed"
+  window="$(jq -r --arg a "$SC_ANTHROPIC_SECRET_ADDR" '.resource_changes[] | select(.address == $a) | .change.before.recovery_window_in_days | tostring' "${plan}.json")"
+  [[ "$window" == 0 ]] ||
+    die "the Anthropic secret has recovery_window_in_days = ${window}, not 0: the delete would schedule it for deletion with a ${window}-day window; plan and apply cleanup_mode = true first (plan.sh --anthropic-secret); nothing was changed"
+  echo "recovery window: 0 days (ForceDeleteWithoutRecovery; the stored key cannot be restored); KMS: AWS-managed key aws/secretsmanager (no pending-deletion window)"
+
+  if ((EXECUTE == 0)); then
+    ok "nothing changed. To remove it, a human writes the approval record with destroy-count: 1 and scope: anthropic-secret and runs --anthropic-secret --execute"
+    exit 0
+  fi
+
+  step "terraform apply (targeted destroy plan)"
+  set +e
+  terraform -chdir="$ROOT" apply -input=false -no-color "$plan" 2>&1 | tee "${OUT}/anthropic-secret.apply.log"
+  rc=${PIPESTATUS[0]}
+  set -e
+  ((rc == 0)) || die "destroy of ${SC_ANTHROPIC_SECRET_ADDR} failed (exit ${rc}); check terraform state list and rerun with the same record; ${RECOVERY}"
+
+  step "remaining state"
+  state_addresses "${OUT}/remaining.state.txt" "" "the destroy plan was applied; whether the entry remains is unknown; ${RECOVERY}"
+  if [[ -s "${OUT}/remaining.state.txt" ]]; then
+    cat "${OUT}/remaining.state.txt"
+    die "resources remain in state after cleanup --anthropic-secret (listed above); ${RECOVERY}"
+  fi
+  [[ -f "$STATE" ]] || die "the local state file ${STATE} is missing after the destroy (preserve item 1)"
+  echo "preserved: ${STATE#"${SC_REPO_ROOT}/"} (no resources), ${OUT#"${SC_REPO_ROOT}/"}/"
+  ok "cleanup --anthropic-secret complete: state empty; ScholarChainReadOnly untouched"
+  exit 0
+}
+
+IMAGE_TAG=""
+if ((ANTHROPIC_SECRET == 0)); then
+  IMAGE_TAG="$(tf_output "$ROOT" image_tag | jq -r .)" || refuse_full "no image_tag output: nothing is deployed in ${ENVIRONMENT}"
+  is_sha "$IMAGE_TAG" || die "unexpected image_tag output"
+  [[ -f "$STATE" ]] || die "no local state at ${STATE}"
+fi
+
+if ((EXECUTE == 1 && ANTHROPIC_SECRET == 0)); then
   step "check approval record"
   check_record_file "$RECORD"
+  # P16-WO-01c: a record with a scope line (scope: anthropic-secret) approves the targeted
+  # teardown only, never the full one.
+  if grep -qE '^scope:' "$SC_RECORD_CANON"; then
+    die "record has a scope line ($(record_value "$SC_RECORD_CANON" scope)); it approves a targeted teardown (--anthropic-secret), not the full cleanup"
+  fi
   [[ "$(record_value "$SC_RECORD_CANON" approval)" == "cleanup" ]] || die "record lacks 'approval: cleanup'"
   [[ "$(record_value "$SC_RECORD_CANON" environment)" == "$ENVIRONMENT" ]] || die "record environment differs"
   [[ "$(record_value "$SC_RECORD_CANON" data-loss-acknowledged)" == "yes" ]] || die "record lacks data-loss-acknowledged: yes"
@@ -348,9 +484,12 @@ preview_destroy() {
   refuse_protected "${OUT}/preview.destroy.tfplan.json" "the real state was not changed"
 }
 
+# P16-WO-01c: the targeted teardown ends here (it exits); it reads no output and lists no S3 prefix.
+((ANTHROPIC_SECRET == 0)) || anthropic_secret_cleanup
+
 # ------------------------------------------------------------------ preserve list (decision D7)
-REGION="$(tf_output "$ROOT" region | jq -r .)" || die "no region output"
-REPORTS_BUCKET="$(tf_output "$ROOT" bucket_names | jq -r '.reports // empty')" || die "no bucket_names output"
+REGION="$(tf_output "$ROOT" region | jq -r .)" || refuse_full "no region output"
+REPORTS_BUCKET="$(tf_output "$ROOT" bucket_names | jq -r '.reports // empty')" || refuse_full "no bucket_names output"
 [[ -n "$REPORTS_BUCKET" ]] || die "the bucket_names output has no reports bucket"
 PRESERVED_DIR="${OUT}/preserved"
 

@@ -37,6 +37,15 @@
 #      image, P13B-B7). The repository URLs come from the reviewed plan's planned outputs; if the
 #      repositories are not in state the full plan cannot name them and deploy.sh refuses ("apply
 #      the bootstrap plan first").
+#   Anthropic secret only (P16-WO-01c; phase-16 prompt.md D2b): a plan from plan.sh
+#   --anthropic-secret, recognised by its content (lib/common.sh plan_kind: every change is
+#   module.identity.aws_secretsmanager_secret.this["anthropic"]). deploy.sh applies it like the
+#   bootstrap plan: no image, no push, no revision check, no smoke test (--push-image and the
+#   --smoke-* options are refused), under the same record checks as every plan (git-sha,
+#   plan-sha256, allow-destructive, allow-scale-down, cost bounds). It also refuses the plan
+#   unless it creates or updates that one resource only, imports nothing and keeps
+#   recovery_window_in_days = 0 (lib/common.sh anthropic_secret_plan_check). The key VALUE is put
+#   in place afterwards by the human (put-secret-value from a local file), never by this script.
 #
 # With --execute, in order:
 #   1. refuses a dirty source tree or a gitignored Terraform override or auto.tfvars file under
@@ -243,6 +252,11 @@ REPO_URL=""
 BATCH_REPO_URL=""
 if [[ "$KIND" == "bootstrap" ]]; then
   ((PUSH_IMAGE == 0)) || die "--push-image goes with the full plan; apply this bootstrap plan first, then plan.sh without --bootstrap"
+elif [[ "$KIND" == "anthropic-secret" ]]; then
+  # P16-WO-01c: the key entry only; nothing to build, push, read back or smoke-test.
+  ((PUSH_IMAGE == 0)) || die "--push-image goes with the full plan; an anthropic-secret plan creates no service and runs no image"
+  ((${#SMOKE_ARGS[@]} == 0)) || die "the --smoke-* options go with the full plan; an anthropic-secret plan has no service to smoke-test"
+  anthropic_secret_plan_check "$PLAN_JSON"
 else
   # Item 29: the images must exist before the service and the task definitions are created or
   # updated (P13B-B7: the batch task definitions and the embedding worker run the batch image).
@@ -349,6 +363,9 @@ if ((EXECUTE == 0)); then
     echo "  2. terraform apply ${PLAN_FILE}"
     echo "  3. wait for ECS services-stable and verify the running revision is ${SOURCE_SHA}"
     ((SKIP_SMOKE == 1)) || echo "  4. scripts/smoke-test.sh --env ${ENVIRONMENT}${SMOKE_ARGS[*]:+ ${SMOKE_ARGS[*]}} through the CloudFront URL"
+  elif [[ "$KIND" == "anthropic-secret" ]]; then
+    echo "  1. terraform apply ${PLAN_FILE} (anthropic-secret: the metadata of ${SC_ANTHROPIC_SECRET_ADDR} only; no image, no service, no smoke test)"
+    echo "  then the human puts the key in place outside Terraform (put-secret-value from a local file; this script never handles it)"
   else
     echo "  1. terraform apply ${PLAN_FILE} (bootstrap: ECR repositories and lifecycle policies only)"
   fi
@@ -431,6 +448,9 @@ rc=${PIPESTATUS[0]}
 set -e
 ((rc == 0)) || die "terraform apply failed (exit ${rc}); see ${REPORT_DIR}/apply.log"
 ok "applied (${KIND} plan)"
+if [[ "$KIND" == "anthropic-secret" ]]; then
+  note "the entry $(jq -r --arg a "$SC_ANTHROPIC_SECRET_ADDR" '.resource_changes[] | select(.address == $a) | .change.after.name' "$PLAN_JSON") exists with no value; the human puts the key in place now (put-secret-value from a local file), and removes the entry the same day with scripts/cleanup.sh --env ${ENVIRONMENT} --anthropic-secret"
+fi
 
 TASK_DEF="n/a"
 if [[ "$KIND" == "full" ]]; then

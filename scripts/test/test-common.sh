@@ -166,6 +166,41 @@ lib_ok "plan_output: the planned services repository URL" \
   "[[ \$(plan_output ${PJ} ecr_repository_urls | jq -r .services) == 111122223333.dkr.ecr.us-east-1.amazonaws.com/scholarchain-course/services ]]"
 make_plan "$PJ" "$SRC" '[{"address":"x","type":"aws_s3_bucket","change":{"actions":["no-op"]}}]'
 lib_ok "plan_kind: no change -> none" "[[ \$(plan_kind ${PJ}) == none ]]"
+# P16-WO-01c: the Anthropic key entry alone (plan.sh --anthropic-secret) is its own kind; with any
+# other change or an import of another address it is a full plan (and deploy.sh needs the images).
+make_plan "$PJ" "$SRC" '[
+  {"address":"module.identity.aws_secretsmanager_secret.this[\"anthropic\"]","type":"aws_secretsmanager_secret","change":{"actions":["create"]}},
+  {"address":"module.foundation.aws_iam_role.readonly","type":"aws_iam_role","change":{"actions":["no-op"]}}]' no
+lib_ok "plan_kind: the Anthropic secret only -> anthropic-secret" "[[ \$(plan_kind ${PJ}) == anthropic-secret ]]"
+make_plan "$PJ" "$SRC" '[
+  {"address":"module.identity.aws_secretsmanager_secret.this[\"anthropic\"]","type":"aws_secretsmanager_secret","change":{"actions":["create"]}},
+  {"address":"module.foundation.aws_iam_role.readonly","type":"aws_iam_role","change":{"actions":["no-op"],"importing":{"id":"ScholarChainReadOnly"}}}]' no
+lib_ok "plan_kind: the Anthropic secret plus an import of the read-only role -> full" "[[ \$(plan_kind ${PJ}) == full ]]"
+make_plan "$PJ" "$SRC" '[
+  {"address":"module.identity.aws_secretsmanager_secret.this[\"voyage\"]","type":"aws_secretsmanager_secret","change":{"actions":["create"]}}]' no
+lib_ok "plan_kind: another secret -> full" "[[ \$(plan_kind ${PJ}) == full ]]"
+# Review finding 1: the kind also needs a prior state with no managed resource but that entry.
+# prior_state as `terraform show -json` writes it (nested child modules; data sources not counted).
+with_prior() { # with_prior <prior addresses JSON array>: adds .prior_state to ${PJ}
+  jq --argjson p "$1" '. + {prior_state: {values: {root_module: {resources: [{address: "data.aws_partition.current", mode: "data"}],
+    child_modules: [{address: "module.identity", resources: [$p[] | {address: ., mode: "managed"}],
+      child_modules: [{address: "module.identity.module.x", resources: [{address: "data.x.y", mode: "data"}]}]}]}}}}' "$PJ" >"${PJ}.tmp"
+  mv "${PJ}.tmp" "$PJ"
+}
+ANTH_ONLY='[{"address":"module.identity.aws_secretsmanager_secret.this[\"anthropic\"]","type":"aws_secretsmanager_secret","change":{"actions":["update"]}}]'
+make_plan "$PJ" "$SRC" "$ANTH_ONLY"
+with_prior '["module.identity.aws_secretsmanager_secret.this[\"anthropic\"]","module.identity.aws_iam_role.deployer","module.runtime.aws_ecs_service.services"]'
+lib_ok "plan_kind: an untargeted plan whose only change is the Anthropic entry, on a deployed state -> full (review finding 1)" \
+  "[[ \$(plan_kind ${PJ}) == full ]]"
+make_plan "$PJ" "$SRC" "$ANTH_ONLY"
+with_prior '["module.identity.aws_secretsmanager_secret.this[\"anthropic\"]"]'
+lib_ok "plan_kind: an update of the Anthropic entry when the state holds only it (data sources aside) -> anthropic-secret" \
+  "[[ \$(plan_kind ${PJ}) == anthropic-secret ]]"
+make_plan "$PJ" "$SRC" "$ANTH_ONLY"
+with_prior '["module.identity.aws_secretsmanager_secret.this[\"anthropic\"]","module.foundation.aws_iam_role.readonly"]'
+lib_refused "anthropic_secret_plan_check: a prior state with another resource is refused (review finding 1)" \
+  "the state already holds resources other than module.identity.aws_secretsmanager_secret.this[\"anthropic\"]" \
+  "jq '.resource_changes[0].change.after = {recovery_window_in_days: 0}' ${PJ} >${PJ}.c && anthropic_secret_plan_check ${PJ}.c"
 
 # ---------------------------------------------------------------- caller role (read-only sts call)
 lib_ok "require_caller_role: assumed ScholarChainReadOnly" 'out=$(require_caller_role ScholarChainReadOnly); [[ "$out" == "::ok:: caller role ScholarChainReadOnly" ]]'

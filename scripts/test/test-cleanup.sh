@@ -507,6 +507,137 @@ no_apply "inline policy under another address"
 state_unchanged "inline policy under another address"
 ok "P15-WO-06: plan_protected_deletes also refuses deleting an inline policy (aws_iam_role_policy) of ScholarChainReadOnly, by value"
 
+# ---------------------------------------------------------------- P16-WO-01c: --anthropic-secret
+# The targeted teardown of the one Phase 16 entry. The state holds only that address, with the
+# root outputs a real targeted apply writes (review finding 4: region, environment, image_tag,
+# secret_arns; no bucket, runtime or workflow output); the targeted mode reads none of them and
+# makes no S3, EMR, ECS or Step Functions call. The fake plan -destroy deletes
+# every address of the state file (one here) and ignores -target; the -target argument is checked
+# in the call log.
+ANTH_ADDR='module.identity.aws_secretsmanager_secret.this["anthropic"]'
+anth_record() { # anth_record <destroy-count> [scope] [data-loss-acknowledged]: writes and commits; prints the path
+  local n rel lines
+  n=$(($(cat "${T}/n") + 1))
+  echo "$n" >"${T}/n"
+  rel="docs/agent-runs/test/human-gate-cleanup-${n}.md"
+  lines=("approval: cleanup" "environment: course" "destroy-count: $1" "data-loss-acknowledged: ${3:-yes}")
+  [[ "${2:-anthropic-secret}" == none ]] || lines+=("scope: ${2:-anthropic-secret}")
+  write_record "$rel" "${lines[@]}"
+  commit_all "human: cleanup record ${n}" >/dev/null
+  printf '%s' "$rel"
+}
+# A scoped record never drives the full teardown.
+reset_state
+reset_fake_logs
+REC_SCOPED="$(anth_record 5)"
+run_refused "full cleanup with a scope: anthropic-secret record" \
+  "record has a scope line (anthropic-secret); it approves a targeted teardown (--anthropic-secret), not the full cleanup" \
+  bash scripts/cleanup.sh --env course --execute --approval-record "$REC_SCOPED"
+state_unchanged "full cleanup with a scoped record"
+no_apply "full cleanup with a scoped record"
+ok "P16-WO-01c: the full cleanup refuses a record with a scope line, before any plan; the state is unchanged"
+
+mv "${FAKE_DIR}/outputs.json" "${T}/outputs.saved.json"
+# Review finding 4: the outputs a real targeted apply writes (those that depend only on variables or
+# on the entry; none of the data lake, runtime or workflow outputs).
+jq -n '{region: "us-east-1", environment: "course", image_tag: "0123456789abcdef0123456789abcdef01234567",
+  secret_arns: {anthropic: "arn:aws:secretsmanager:us-east-1:111122223333:secret:scholarchain-course/anthropic-AbCdEf"},
+  api_token_secret_arn: null}' >"${FAKE_DIR}/outputs.json"
+printf '%s\n' "$ANTH_ADDR" >"$STATE"
+cp "$STATE" "${T}/state.before"
+# Review finding 4: the FULL cleanup on that state refuses before any change, and names --anthropic-secret.
+reset_fake_logs
+run_refused "full cleanup (list mode) on a state that holds only the Anthropic entry" \
+  "the state holds only ${ANTH_ADDR}; the full cleanup does not remove it (no bucket_names output); nothing was changed; run scripts/cleanup.sh --env course --anthropic-secret" \
+  bash scripts/cleanup.sh --env course
+REC_FULL1="$(anth_record 1 none)"
+run_refused "full cleanup --execute on a state that holds only the Anthropic entry" \
+  "the state holds only ${ANTH_ADDR}; the full cleanup does not remove it (no bucket_names output); nothing was changed" \
+  bash scripts/cleanup.sh --env course --execute --approval-record "$REC_FULL1"
+state_unchanged "full cleanup on the Anthropic-only state"
+no_apply "full cleanup on the Anthropic-only state"
+if tf_calls | grep -E '^(plan|state rm) ' >/dev/null; then fail "the full cleanup planned or removed state on the Anthropic-only state: $(tf_calls)"; fi
+if aws_calls | grep -v '^sts get-caller-identity' >/dev/null; then fail "the full cleanup made AWS calls other than the identity check: $(aws_calls)"; fi
+ok "P16-WO-01c review finding 4: the full cleanup (list and --execute) on a state holding only the Anthropic entry, with the outputs a targeted apply writes, refuses before any plan, state rm, S3 or other AWS call, and names --anthropic-secret"
+jq -n --arg a "$ANTH_ADDR" '{($a): {name: "scholarchain-course/anthropic", recovery_window_in_days: 0}}' >"${T}/before-anth.json"
+export FAKE_TF_DESTROY_BEFORE="${T}/before-anth.json"
+reset_fake_logs
+out="${T}/anth-list.out"
+run_ok "list mode --anthropic-secret" "$out" bash scripts/cleanup.sh --env course --anthropic-secret
+has "$out" "PRESERVE	local-state	infra/terraform/envs/course/terraform.tfstate"
+has "$out" "PRESERVE	iam-role	ScholarChainReadOnly (in AWS; not in this state, not touched)"
+has "$out" "the state holds ${ANTH_ADDR} only"
+has "$out" "DESTROY	stateful	aws_secretsmanager_secret	${ANTH_ADDR}"
+has "$out" "DESTROY count: 1"
+has "$out" "recovery window: 0 days (ForceDeleteWithoutRecovery; the stored key cannot be restored); KMS: AWS-managed key aws/secretsmanager (no pending-deletion window)"
+has "$out" "a human writes the approval record with destroy-count: 1 and scope: anthropic-secret"
+tf_calls | grep -F -- "plan -destroy -input=false -lock=false -refresh=true -no-color -var-file=${ROOT}/course.tfvars -var=image_tag=$(head_of) -target=${ANTH_ADDR} -out=" >/dev/null ||
+  fail "targeted destroy plan arguments: $(tf_calls)"
+if tf_calls | grep -E '^(state rm|output) ' >/dev/null; then fail "list mode --anthropic-secret ran state rm or read an output: $(tf_calls)"; fi
+no_aws_calls "list mode --anthropic-secret"
+no_apply "list mode --anthropic-secret"
+state_unchanged "list mode --anthropic-secret"
+ok "P16-WO-01c: list mode --anthropic-secret plans -destroy -target=${ANTH_ADDR} on the real state (no state rm, no output, no AWS call), lists 1 DESTROY with a 0-day recovery window, applies nothing"
+# Refusals in list mode: another resource in state, a recovery window other than 0.
+printf '%s\n' "$ANTH_ADDR" 'module.foundation.aws_iam_role.readonly' >"$STATE"
+cp "$STATE" "${T}/state.before"
+reset_fake_logs
+run_refused "--anthropic-secret with the read-only role in state" \
+  "the state holds resources other than ${ANTH_ADDR} (above); --anthropic-secret removes that entry only; use the full cleanup" \
+  bash scripts/cleanup.sh --env course --anthropic-secret
+if tf_calls | grep -E '^plan ' >/dev/null; then fail "planned with another resource in state"; fi
+state_unchanged "--anthropic-secret with the read-only role in state"
+printf '%s\n' "$ANTH_ADDR" 'module.data_lake.aws_s3_bucket.this["raw"]' >"$STATE"
+run_refused "--anthropic-secret with a bucket in state" "the state holds resources other than ${ANTH_ADDR}" bash scripts/cleanup.sh --env course --anthropic-secret
+printf '%s\n' "$ANTH_ADDR" >"$STATE"
+cp "$STATE" "${T}/state.before"
+jq -n --arg a "$ANTH_ADDR" '{($a): {name: "scholarchain-course/anthropic", recovery_window_in_days: 7}}' >"${T}/before-anth-7.json"
+run_refused "--anthropic-secret with a 7-day recovery window" "the Anthropic secret has recovery_window_in_days = 7, not 0" \
+  env FAKE_TF_DESTROY_BEFORE="${T}/before-anth-7.json" bash scripts/cleanup.sh --env course --anthropic-secret
+state_unchanged "--anthropic-secret with a 7-day recovery window"
+ok "P16-WO-01c: --anthropic-secret refuses a state holding anything else (before any plan) and a recovery window other than 0; nothing is changed"
+# Execute: record checks, then the targeted destroy; the state is empty afterwards.
+reset_fake_logs
+REC_FULL="$(anth_record 1 none)"
+run_refused "--anthropic-secret --execute with a full-cleanup record" "approval record must contain exactly one 'scope:' line (found 0)" \
+  bash scripts/cleanup.sh --env course --anthropic-secret --execute --approval-record "$REC_FULL"
+REC_OTHER="$(anth_record 1 full)"
+run_refused "--anthropic-secret --execute with another scope" "record scope is not anthropic-secret" \
+  bash scripts/cleanup.sh --env course --anthropic-secret --execute --approval-record "$REC_OTHER"
+REC_TWO="$(anth_record 2)"
+run_refused "--anthropic-secret --execute with destroy-count 2" "record destroy-count must be 1 for --anthropic-secret" \
+  bash scripts/cleanup.sh --env course --anthropic-secret --execute --approval-record "$REC_TWO"
+REC_NOACK="$(anth_record 1 anthropic-secret no)"
+run_refused "--anthropic-secret --execute without data-loss-acknowledged" "record lacks data-loss-acknowledged: yes" \
+  bash scripts/cleanup.sh --env course --anthropic-secret --execute --approval-record "$REC_NOACK"
+run_refused "--anthropic-secret --execute without a record" "--approval-record is required" bash scripts/cleanup.sh --env course --anthropic-secret --execute
+echo "arn:aws:sts::111122223333:assumed-role/ScholarChainReadOnly/someone" >"${FAKE_DIR}/caller-arn"
+REC_ANTH="$(anth_record 1)"
+run_refused "--anthropic-secret --execute as the read-only role" "Terraform would run as the ScholarChainReadOnly role, which cannot apply" \
+  bash scripts/cleanup.sh --env course --anthropic-secret --execute --approval-record "$REC_ANTH"
+echo "$HUMAN_ARN" >"${FAKE_DIR}/caller-arn"
+no_apply "--anthropic-secret record refusals"
+state_unchanged "--anthropic-secret record refusals"
+ok "P16-WO-01c: --anthropic-secret --execute refuses a record without scope: anthropic-secret, with another scope, destroy-count other than 1, no data-loss acknowledgement, no record, and the read-only role as caller; nothing is changed"
+reset_fake_logs
+out="${T}/anth-exec.out"
+run_ok "--anthropic-secret --execute" "$out" bash scripts/cleanup.sh --env course --anthropic-secret --execute --approval-record "$REC_ANTH"
+has "$out" "cleanup --anthropic-secret complete: state empty; ScholarChainReadOnly untouched"
+[[ -f "$STATE" && ! -s "$STATE" ]] || fail "the state after --anthropic-secret --execute: $(cat "$STATE" 2>/dev/null || echo missing)"
+[[ "$(aws_calls)" == "sts get-caller-identity --query Arn --output text" ]] || fail "--anthropic-secret --execute AWS calls: $(aws_calls)"
+grep -E '^terraform apply .*/anthropic-secret\.destroy\.tfplan$' "${FAKE_DIR}/events.log" >/dev/null || fail "the targeted destroy plan was not applied: $(cat "${FAKE_DIR}/events.log")"
+if tf_calls | grep -E '^state rm ' >/dev/null; then fail "--anthropic-secret --execute ran a state rm: $(tf_calls)"; fi
+ok "P16-WO-01c: --anthropic-secret --execute applies the targeted destroy plan; the state file stays and is empty; the only AWS call is the identity check; no state rm"
+reset_fake_logs
+out="${T}/anth-again.out"
+run_ok "--anthropic-secret --execute again (empty state)" "$out" bash scripts/cleanup.sh --env course --anthropic-secret --execute --approval-record "$REC_ANTH"
+has "$out" "the state holds no resources: nothing to do (nothing was changed)"
+no_apply "--anthropic-secret on an empty state"
+if tf_calls | grep -E '^plan ' >/dev/null; then fail "planned on an empty state"; fi
+ok "P16-WO-01c: a rerun on the empty state changes nothing and exits 0 (idempotent)"
+unset FAKE_TF_DESTROY_BEFORE
+mv "${T}/outputs.saved.json" "${FAKE_DIR}/outputs.json"
+
 # ---------------------------------------------------------------- inputs
 run_refused "no --env" "--env is required" bash scripts/cleanup.sh
 run_refused "unknown env" "unknown environment 'dev'" bash scripts/cleanup.sh --env dev

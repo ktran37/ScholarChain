@@ -1,0 +1,194 @@
+{
+ "code": {
+  "experiments/p16-evaluation/freeze_p0.py": "76743d22ed3915f83d74493d6373d7704cb969fb2d8db0864f180cc0e518791d",
+  "experiments/p16-evaluation/p16lib.py": "e5e441079d231fd027d608d9174c25c7e6fcec4f386dc646032d06cfa479f929"
+ },
+ "credentialScan": {
+  "hits": 0,
+  "patterns": [
+   "anthropicKey",
+   "awsAccessKeyId",
+   "bearerToken",
+   "pemPrivateKey"
+  ]
+ },
+ "files": {
+  "hadoop/compare-phase15.json": {
+   "decodeErrors": "none",
+   "frozenSha256": "8c67a40f68cc016c8e8755ce9725d87d4cba396c12e11df6aae679d9b9c574a2",
+   "rawBytes": 17643,
+   "rawSha256": "8c67a40f68cc016c8e8755ce9725d87d4cba396c12e11df6aae679d9b9c574a2",
+   "redactions": {},
+   "trim": null
+  },
+  "logs/er-raw.stderr": {
+   "decodeErrors": "none",
+   "frozenSha256": "4bbaf1f0b1d3aebe0efc48aa84a8904acfccf371990f7f03570f1ad8d18dbeea",
+   "rawBytes": 777,
+   "rawSha256": "4bbaf1f0b1d3aebe0efc48aa84a8904acfccf371990f7f03570f1ad8d18dbeea",
+   "redactions": {},
+   "trim": null
+  },
+  "logs/er-raw.stdout": {
+   "decodeErrors": "none",
+   "frozenSha256": "65d156a2a176b9855cc340e67606b112f3fb5da6ecae92ca582dfccf466319e9",
+   "rawBytes": 509,
+   "rawSha256": "6f0022f20aa5b39fdc89c4867bf2039e0a89838e0566844d8ac4e828b401d29f",
+   "redactions": {
+    "repoRoot": 1
+   },
+   "trim": null
+  },
+  "logs/hadoop.stderr": {
+   "decodeErrors": "none",
+   "frozenSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rawBytes": 0,
+   "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "redactions": {},
+   "trim": null
+  },
+  "logs/hadoop.stdout": {
+   "decodeErrors": "none",
+   "frozenSha256": "4c12efc5891a53cb0084366023cd9d3e19048cb943d65cdc8572968e3112c174",
+   "rawBytes": 792,
+   "rawSha256": "1569cfb1d326a8744ae93c7f5dc028fb32300d82bd9a098a07c53cd7d0bc552b",
+   "redactions": {
+    "repoRoot": 2
+   },
+   "trim": null
+  },
+  "logs/smoke.out": {
+   "decodeErrors": "none",
+   "frozenSha256": "029efbe0f79894300d089fd4b308886e705590843a959661fe5fdcecf49f835f",
+   "rawBytes": 3124,
+   "rawSha256": "ca76141abf1a46a0508bd0d00f504fbfff3b7de6d21b7886fcec60d71c52f5fa",
+   "redactions": {
+    "ipv4LikeKept": 4,
+    "repoRoot": 4
+   },
+   "trim": null
+  },
+  "logs/spark-a.stderr": {
+   "decodeErrors": "none",
+   "frozenSha256": "83eb393f4af66336a529e87fa849121fd1bf3e4272c9c2c6327cf3649d520735",
+   "rawBytes": 1474,
+   "rawSha256": "83eb393f4af66336a529e87fa849121fd1bf3e4272c9c2c6327cf3649d520735",
+   "redactions": {},
+   "trim": null
+  },
+  "logs/spark-a.stdout": {
+   "decodeErrors": "none",
+   "frozenSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rawBytes": 0,
+   "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "redactions": {},
+   "trim": null
+  },
+  "logs/spark-a2.stderr": {
+   "decodeErrors": "none",
+   "frozenSha256": "454f73e9a0028ffa0308e287fb590f620d037bcead9245cedd4f0a518f4c9c4f",
+   "rawBytes": 1495617,
+   "rawSha256": "84b84638ab1b517db1f0d71492f96a1d4b1ab6d8afa3391ef24233b90cf51087",
+   "redactions": {
+    "hostName": 1,
+    "ipv4LikeKept": 3,
+    "privateIpv4": 3570,
+    "repoRoot": 361,
+    "tmpDir": 2,
+    "userName": 4
+   },
+   "trim": {
+    "linesKept": 400,
+    "linesOmitted": 12270,
+    "linesTotal": 12670,
+    "rule": "p16-trim/1"
+   }
+  },
+  "logs/spark-a2.stdout": {
+   "decodeErrors": "none",
+   "frozenSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "rawBytes": 0,
+   "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "redactions": {},
+   "trim": null
+  },
+  "logs/spark-b.stderr": {
+   "decodeErrors": "none",
+   "frozenSha256": "5c80cd58779eb63f5528e8afa6ccc7518019f4b73c2943cdfa7b2c94a336a59d",
+   "rawBytes": 7297104,
+   "rawSha256": "43e1a68d560d9eed182a2ec2c1d60fb765302439da178f551ddba3ed34be9229",
+   "redactions": {
+    "hostName": 1,
+    "ipv4LikeKept": 3,
+    "privateIpv4": 16573,
+    "repoRoot": 732,
+    "tmpDir": 2,
+    "userName": 4
+   },
+   "trim": {
+    "linesKept": 400,
+    "linesOmitted": 73413,
+    "linesTotal": 73813,
+    "rule": "p16-trim/1"
+   }
+  },
+  "logs/spark-b.stdout": {
+   "decodeErrors": "none",
+   "frozenSha256": "1a907ca8b06544773b4e671c7eefbd5267a8ae78a7559a6ad64429c243db770f",
+   "rawBytes": 141,
+   "rawSha256": "0dee409e652661ec331419a2f20e53cd09aa69e3a1817aa59e9b5407fd0bffae",
+   "redactions": {
+    "repoRoot": 1
+   },
+   "trim": null
+  },
+  "manifest.json": {
+   "decodeErrors": "none",
+   "frozenSha256": "a506753a2b5683121efff72ba0e1ad08f3725d944d6a7f7e24797a5aff981cec",
+   "rawBytes": 1244,
+   "rawSha256": "a506753a2b5683121efff72ba0e1ad08f3725d944d6a7f7e24797a5aff981cec",
+   "redactions": {
+    "ipv4LikeKept": 1
+   },
+   "trim": null
+  },
+  "spark/compare-phase15.json": {
+   "decodeErrors": "none",
+   "frozenSha256": "faf7149fd0eaba7b83d07c9fc7f083a935ec482e8fab27d4602252eaefe4e9cb",
+   "rawBytes": 289619,
+   "rawSha256": "c03b83e0989c8d4df7e99849c2d788f27a0d11dcd20ac9df203c153b51b27bf5",
+   "redactions": {
+    "repoRoot": 26
+   },
+   "trim": null
+  },
+  "spark/config/derivation.diff": {
+   "decodeErrors": "none",
+   "frozenSha256": "14c4bf60eb3472eb218fe05a48d358449b11355e25d7c48c40d4328ec48f17a5",
+   "rawBytes": 192,
+   "rawSha256": "e91830f5df367361918b7599084c478fc28b67b401e0672c295ecb64cc381971",
+   "redactions": {
+    "repoRoot": 1
+   },
+   "trim": null
+  },
+  "stage-times.json": {
+   "decodeErrors": "none",
+   "frozenSha256": "791c020c20c9ec6f82e59108d4e4839bd9e976f8a3f003eff75cf151658ecb3f",
+   "rawBytes": 1024,
+   "rawSha256": "791c020c20c9ec6f82e59108d4e4839bd9e976f8a3f003eff75cf151658ecb3f",
+   "redactions": {},
+   "trim": null
+  }
+ },
+ "redactionRule": "p16-redact/1 (experiments/p16-evaluation/p16lib.py redact())",
+ "rule": "p16-freeze-p0/1",
+ "sha256sumsCopiedByteForByte": true,
+ "source": {
+  "allP0FilesVerified": true,
+  "filesInP0": 1281,
+  "p0Root": "target/p16-local-preflight",
+  "sha256sumsSha256": "c8d65123fa05b880dc53ab46055c7087c0e6bef3d3a6a6d93079d7c33ee7d069"
+ },
+ "trimRule": "p16-trim/1"
+}

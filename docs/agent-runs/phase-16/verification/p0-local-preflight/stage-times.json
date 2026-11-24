@@ -1,0 +1,41 @@
+{
+ "schema": "p16-local-preflight-stage-times/1",
+ "stages": {
+  "hadoop": {
+   "stage": "1 hadoop PipelineDriver --local",
+   "startedAtUtc": "2026-11-24T01:10:37Z",
+   "exit": 0,
+   "wallSeconds": 35
+  },
+  "er-raw": {
+   "stage": "2 entity-resolution ResolveCli (rule path)",
+   "startedAtUtc": "2026-11-24T01:13:46Z",
+   "exit": 0,
+   "wallSeconds": 32
+  },
+  "spark-a": {
+   "stage": "3a spark LocalRun (course config verbatim) - INVOCATION ERROR, superseded",
+   "startedAtUtc": "2026-11-24T01:15:25Z",
+   "exit": 1,
+   "wallSeconds": 0
+  },
+  "spark-a2": {
+   "stage": "3a spark LocalRun (course config verbatim)",
+   "startedAtUtc": "2026-11-24T01:15:35Z",
+   "exit": 1,
+   "wallSeconds": 15
+  },
+  "spark-b": {
+   "stage": "3b spark LocalRun (course config, checkpointDir local)",
+   "startedAtUtc": "2026-11-24T01:16:18Z",
+   "exit": 0,
+   "wallSeconds": 62
+  },
+  "smoke": {
+   "stage": "4 scripts/test/smoke-local.sh --build",
+   "startedAtUtc": "2026-11-24T01:18:20Z",
+   "exit": 0,
+   "wallSeconds": 8
+  }
+ }
+}

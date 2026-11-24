@@ -76,6 +76,76 @@ ok "--bootstrap plans only the ECR repositories and their lifecycle policies (it
 if tf_calls | grep -q -- 'runtime_service_enabled'; then fail "the removed runtime_service_enabled variable is still passed"; fi
 ok "no plan passes the removed 0-task switch (runtime_service_enabled)"
 
+# ---------------------------------------------------------------- P16-WO-01c: --anthropic-secret
+# One -target, the Anthropic key entry; the plan must create (or update in place) exactly that
+# resource, import nothing and keep recovery_window_in_days = 0. The fake terraform ignores
+# -target, so each case writes the plan the real Terraform would make (or a wrong one).
+ANTH_ADDR='module.identity.aws_secretsmanager_secret.this["anthropic"]'
+anth_changes() { # anth_changes <actions JSON> <recovery window> [importing JSON]: one change of the entry
+  jq -n --arg a "$ANTH_ADDR" --argjson act "$1" --argjson w "$2" --argjson imp "${3:-null}" \
+    '[{address: $a, type: "aws_secretsmanager_secret", change: ({actions: $act, before: null,
+       after: {name: "scholarchain-course/anthropic", recovery_window_in_days: $w}}
+       + (if $imp == null then {} else {importing: $imp} end))}]'
+}
+anth_changes '["create"]' 0 >"${FAKE_DIR}/plan-changes.json"
+reset_fake_logs
+run_ok "plan --anthropic-secret" "$out" "${P[@]}" --anthropic-secret
+anth_file="$(sed -n 's/^plan file  : //p' "$out")"
+[[ -f "$anth_file" && "$anth_file" == "${T}/plans/course-${HEAD_SHA:0:12}-anthropic-secret-"*.tfplan ]] || fail "anthropic-secret plan file: ${anth_file}"
+tf_calls | grep -qxF -- "plan -input=false -lock=false -refresh=true -no-color -var-file=${REPO}/infra/terraform/envs/course/course.tfvars -var=image_tag=${HEAD_SHA} -out=${anth_file} -target=${ANTH_ADDR}" ||
+  fail "--anthropic-secret plan arguments: $(tf_calls)"
+if tf_calls | grep -F -- '-target=module.runtime' >/dev/null; then fail "--anthropic-secret also targets the ECR repositories"; fi
+has "$out" "anthropic-secret plan: create ${ANTH_ADDR} only (recovery window 0 days, AWS-managed key aws/secretsmanager)"
+has "$out" "the teardown is scripts/cleanup.sh --env course --anthropic-secret"
+jq -e --arg a "$ANTH_ADDR" '.kind == "anthropic-secret" and .counts == {create: 1, update: 0, replace: 0, delete: 0, import: 0}
+  and .destructive == 0 and .iamChanges == [] and .statefulChanges == [{address: $a, type: "aws_secretsmanager_secret", actions: ["create"]}]
+  and .applied == false' "${anth_file%.tfplan}.plan-record.json" >/dev/null || fail "anthropic-secret plan record: $(cat "${anth_file%.tfplan}.plan-record.json")"
+[[ "$(aws_calls)" == "sts get-caller-identity --query Arn --output text" ]] || fail "AWS calls: $(aws_calls)"
+no_apply "plan --anthropic-secret"
+ok "P16-WO-01c: --anthropic-secret plans with exactly -target=${ANTH_ADDR}, checks the plan, records kind anthropic-secret (1 create, stateful); only sts is called, nothing is applied"
+# Wrong plans are refused after the plan is shown (the plan file stays for reading; no record says it is good).
+jq -s 'add' <(anth_changes '["create"]' 0) <(echo '[{"address":"module.foundation.aws_iam_role.readonly","type":"aws_iam_role",
+  "change":{"actions":["no-op"],"before":{},"after":{},"importing":{"id":"ScholarChainReadOnly"}}}]') >"${FAKE_DIR}/plan-changes.json"
+run_refused "--anthropic-secret plan that also imports the read-only role" \
+  "the anthropic-secret plan changes or imports resources other than ${ANTH_ADDR} (above); refusing" "${P[@]}" --anthropic-secret
+has "${T}/refused.out" "  no-op	module.foundation.aws_iam_role.readonly"
+jq -s 'add' <(anth_changes '["create"]' 0) <(echo '[{"address":"module.runtime.aws_ecr_repository.this[\"services\"]","type":"aws_ecr_repository",
+  "change":{"actions":["create"],"before":null,"after":{}}}]') >"${FAKE_DIR}/plan-changes.json"
+run_refused "--anthropic-secret plan with another resource" "changes or imports resources other than ${ANTH_ADDR}" "${P[@]}" --anthropic-secret
+anth_changes '["create"]' 7 >"${FAKE_DIR}/plan-changes.json"
+run_refused "--anthropic-secret plan with a 7-day recovery window" "would have recovery_window_in_days = 7, not 0" "${P[@]}" --anthropic-secret
+anth_changes '["delete","create"]' 0 >"${FAKE_DIR}/plan-changes.json"
+run_refused "--anthropic-secret plan that replaces the entry" "would delete,create ${ANTH_ADDR}; only create or an in-place update is allowed" "${P[@]}" --anthropic-secret
+anth_changes '["no-op"]' 0 '{"id":"scholarchain-course/anthropic"}' >"${FAKE_DIR}/plan-changes.json"
+run_refused "--anthropic-secret plan that imports the entry" "the anthropic-secret plan imports ${ANTH_ADDR}; refusing" "${P[@]}" --anthropic-secret
+echo '[]' >"${FAKE_DIR}/plan-changes.json"
+run_refused "--anthropic-secret plan that changes nothing" "the anthropic-secret plan has 0 change(s), expected exactly 1" "${P[@]}" --anthropic-secret
+rm "${FAKE_DIR}/plan-changes.json"
+run_refused "--anthropic-secret with --bootstrap" "--anthropic-secret and --bootstrap cannot be combined" "${P[@]}" --anthropic-secret --bootstrap
+run_refused "--anthropic-secret with --destroy" "--anthropic-secret and --destroy cannot be combined (the teardown is scripts/cleanup.sh --anthropic-secret)" \
+  "${P[@]}" --anthropic-secret --destroy
+ok "P16-WO-01c: an anthropic-secret plan with an import, another resource, a recovery window other than 0, a replace, an import of the entry or no change is refused; so are --bootstrap and --destroy with it"
+# Review finding 5: an in-place update of the entry, when the state holds only it, is accepted.
+prior_state() { # prior_state <managed addresses JSON array>: the fake plan's .prior_state
+  jq -n --argjson p "$1" '{values: {root_module: {child_modules: [{address: "module.identity",
+    resources: [$p[] | {address: ., mode: "managed"}]}]}}}' >"${FAKE_DIR}/prior-state.json"
+}
+prior_state "[\"${ANTH_ADDR//\"/\\\"}\"]"
+anth_changes '["update"]' 0 >"${FAKE_DIR}/plan-changes.json"
+reset_fake_logs
+run_ok "plan --anthropic-secret, in-place update" "$out" "${P[@]}" --anthropic-secret
+has "$out" "anthropic-secret plan: update ${ANTH_ADDR} only (recovery window 0 days, AWS-managed key aws/secretsmanager)"
+jq -e '.kind == "anthropic-secret" and .counts.update == 1 and .counts.create == 0' "$(sed -n 's/^plan record: //p' "$out")" >/dev/null ||
+  fail "update plan record"
+ok "P16-WO-01c review finding 5: an in-place update of the Anthropic entry (state holds only it) is a valid anthropic-secret plan"
+# Review finding 1: on a state that holds anything else, --anthropic-secret is refused.
+prior_state "[\"${ANTH_ADDR//\"/\\\"}\", \"module.runtime.aws_ecs_service.services\"]"
+run_refused "plan --anthropic-secret on a deployed state" \
+  "the state already holds resources other than ${ANTH_ADDR} (first 20 above); --anthropic-secret is only for an otherwise empty state" "${P[@]}" --anthropic-secret
+has "${T}/refused.out" "  module.runtime.aws_ecs_service.services"
+rm "${FAKE_DIR}/prior-state.json" "${FAKE_DIR}/plan-changes.json"
+ok "P16-WO-01c review finding 1: plan.sh --anthropic-secret refuses a prior state with any other managed resource"
+
 # ---------------------------------------------------------------- notes on dangerous plans
 echo '[{"address":"x.sg","type":"aws_security_group","change":{"actions":["delete","create"],"before":{},"after":{}}},
   {"address":"module.foundation.aws_iam_role.readonly","type":"aws_iam_role","change":{"actions":["delete"],"before":{"name":"ScholarChainReadOnly"}}},

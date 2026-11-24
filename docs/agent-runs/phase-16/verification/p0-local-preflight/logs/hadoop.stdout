@@ -1,0 +1,6 @@
+jsonl selected-works.jsonl lines=10553 sha256=5356d29d85916e285a5d559cefc7e501c113105ad3657fcb0541498d6ace8cee
+jsonl match-candidates.jsonl lines=518867 sha256=9f98fefb7d2440af54f7013b8d02af72a609da1884693708eabaad4bd224d893
+jsonl pair-candidates.jsonl lines=7250 sha256=0dff93efb7b2212fd7758049c4c0a3f927abeae2e139589b7c3ea90e07e6a4a2
+jsonl works.jsonl lines=10585 sha256=2cd38b972d9d3f03533f92f7ca1ad53f4523edeec8c59f51a2a43a5002a0f9e0
+jsonl export: <REPO>/target/p16-local-preflight/hadoop/export/snapshot-2026-11-20/run-ffb7ec3c87d530292ca763cd9bc0b418/phase4-jsonl/export-manifest.json
+complete: <REPO>/target/p16-local-preflight/hadoop/out/snapshot-2026-11-20/run-ffb7ec3c87d530292ca763cd9bc0b418/_run-manifest.json

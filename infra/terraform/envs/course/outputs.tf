@@ -32,7 +32,10 @@ output "image_tag" { value = var.image_tag }
 output "cloudfront_url" { value = "https://${module.runtime.cloudfront_domain_name}" }
 output "alb_dns_name" { value = module.runtime.alb_dns_name }
 output "alb_internal" { value = module.runtime.alb_internal }
-output "api_token_secret_arn" { value = module.identity.secret_arns["api-token"] } # smoke-test.sh (item 21)
+# smoke-test.sh (item 21). lookup, not an index (P16-WO-01c): a plan targeted at the Anthropic secret
+# only (plan.sh --anthropic-secret) still evaluates this output, and its secret_arns then holds the
+# "anthropic" key alone, so an index fails the plan ("Invalid index"). A full plan always has the key.
+output "api_token_secret_arn" { value = lookup(module.identity.secret_arns, "api-token", null) }
 
 # Embedding backlog (item 23).
 output "embedding_queue_url" { value = module.embedding_worker.queue_url }

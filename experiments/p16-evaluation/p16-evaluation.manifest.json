@@ -1,0 +1,46 @@
+{
+ "schemaVersion": "experiment-manifest-v1",
+ "id": "p16-evaluation",
+ "description": "Phase 16 offline evaluation suite (groups 1-7 of the README Phase 16 work order except the held-out ER run): retrieval, answer quality, graph correctness, performance and elasticity, factory metrics and reproducibility, measured on the frozen Phase 15 outputs and local runs with the definitions of experiments/p16-evaluation/suite.json (pinned by sha256 in the command). NO AWS call and NO model call: region is required by the schema and unused; costBoundUsd is the schema minimum, the expected cost is 0. Benchmark: E query set experiment-queryset/5 and ER split /7 (resourceLimits, by sha256). Commit: the record's git-sha; start, end and run IDs: the run record.",
+ "region": "us-east-1",
+ "costBoundUsd": 0.01,
+ "wallClockBoundSeconds": 10800,
+ "maxTotalQueries": 1,
+ "resourceLimits": {
+  "maxClients": 1,
+  "awsCalls": "none",
+  "modelCalls": "none",
+  "network": "none (local Coursier cache)",
+  "localReplays": 2,
+  "suiteRuns": 2,
+  "suiteSha256": "ac2fe879b6ca992e538e0517d635c3b4a3f6c580eae88c34a1fa408e66facf80",
+  "p0Sha256sums": "c8d65123fa05b880dc53ab46055c7087c0e6bef3d3a6a6d93079d7c33ee7d069",
+  "factoryScanDigestSha256": "fd71ca07769758fdf89529b865e3258a2c2713b9ef0af37607940445110210dc",
+  "bootstrap": "seed 16016, 10000 resamples",
+  "benchmarkQuerySetRule": "experiment-queryset/5",
+  "benchmarkQuerySetSha256": "3bb3126e5ea319f8eb79b32786159b2c5b6f2b7fd2b033257d1ef0230a0ec5e5",
+  "goldSplitVersion": "entity-work-grouped-split/7",
+  "goldSplitManifestSha256": "5425fc499d638387281773fa46fef554b6629f51bd5da253d441d4c13dbf52bb",
+  "goldSplitManifestSha256Field": "bcba715715503e9084e695b9f9628c678a2e03d241ea37ed8c9c02d6235d9c90",
+  "goldLabelsSha256": "b02dc5e4cca0688aa16cd0fa0b190fe683acb61fd3f9e819d29e86fb24d21d16",
+  "goldRule2LabelsSha256": "41c321917d6560a131c9838515002faac461e575f530cc04b525d5e97e87ec11",
+  "goldQueueSha256": "33532e28d658b3068037e0a90242784e4ded067a187518283c2a02124366bc2e"
+ },
+ "command": [
+  "experiments/p16-evaluation/run_p16_evaluation.sh",
+  "--suite",
+  "experiments/p16-evaluation/suite.json",
+  "--suite-sha256",
+  "ac2fe879b6ca992e538e0517d635c3b4a3f6c580eae88c34a1fa408e66facf80"
+ ],
+ "metricLocations": [
+  "target/experiments/p16-evaluation/raw-run-01/suite-run-01",
+  "target/experiments/p16-evaluation/raw-run-01/suite-run-02",
+  "target/experiments/p16-evaluation/raw-run-01/determinism-replay-1",
+  "target/experiments/p16-evaluation/raw-run-01/determinism-replay-2",
+  "target/experiments/p16-evaluation/raw-run-01/derive-regenerated-compare",
+  "target/experiments/p16-evaluation/raw-run-01/logs",
+  "target/experiments/p16-evaluation/raw-run-01/steps.jsonl"
+ ],
+ "outputDir": "target/experiments/p16-evaluation/raw-run-01"
+}

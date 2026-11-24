@@ -2,7 +2,7 @@
 # plan.sh - non-destructive Terraform plan for one ScholarChain environment (owner: infra-engineer).
 #
 # Usage:
-#   scripts/plan.sh --env course [--image-tag <40-hex sha>] [--bootstrap] [--destroy]
+#   scripts/plan.sh --env course [--image-tag <40-hex sha>] [--bootstrap | --anthropic-secret] [--destroy]
 #                   [--review-only] [--var-file <extra tfvars>] [--out-dir <dir>]
 #
 # Dirty tree (P12-R2-03): a saved plan carries its own copy of the configuration, so a plan made
@@ -30,7 +30,12 @@
 #      image_tag (default: HEAD), saved to a plan file. --bootstrap plans ONLY the two ECR
 #      repositories and their lifecycle policies (-target), the first step of the deploy order
 #      (item 29: the API starts with api_min_tasks = 1, so its image must exist before the service
-#      is created; README "Deploy order"). The destroy mode is --destroy. --destroy fails while the hand-made
+#      is created; README "Deploy order"). --anthropic-secret (P16-WO-01c; phase-16 prompt.md D2b)
+#      plans ONLY the Anthropic API key entry, -target=module.identity.aws_secretsmanager_secret
+#      .this["anthropic"] (lib/common.sh SC_ANTHROPIC_SECRET_ADDR), for the one Phase 16 window in
+#      which nothing else is deployed; the plan is refused unless it creates (or updates in place)
+#      that one resource, imports nothing and keeps recovery_window_in_days = 0. Its teardown is
+#      scripts/cleanup.sh --anthropic-secret. The destroy mode is --destroy. --destroy fails while the hand-made
 #      ScholarChainReadOnly role is in state (prevent_destroy, modules/foundation); the teardown
 #      preview is scripts/cleanup.sh list mode, which plans without that role;
 #   4. prints the FULL plan (terraform show) and keeps it in a log, then prints a summary: counts,
@@ -62,6 +67,7 @@ usage() { sed -n '2,/^set -euo pipefail/p' "${BASH_SOURCE[0]}" | sed '$d' | sed 
 ENVIRONMENT=""
 IMAGE_TAG=""
 BOOTSTRAP=0
+ANTHROPIC_SECRET=0
 DESTROY=0
 REVIEW_ONLY=0
 EXTRA_VAR_FILE=""
@@ -72,6 +78,7 @@ while [[ $# -gt 0 ]]; do
     --env) ENVIRONMENT="${2:-}"; shift 2 ;;
     --image-tag) IMAGE_TAG="${2:-}"; shift 2 ;;
     --bootstrap) BOOTSTRAP=1; shift ;;
+    --anthropic-secret) ANTHROPIC_SECRET=1; shift ;;
     --destroy) DESTROY=1; shift ;;
     --review-only) REVIEW_ONLY=1; shift ;;
     --var-file) EXTRA_VAR_FILE="${2:-}"; shift 2 ;;
@@ -93,6 +100,11 @@ if [[ -n "$EXTRA_VAR_FILE" ]]; then
   EXTRA_VAR_FILE="$(resolve_local_var_file "$EXTRA_VAR_FILE")"
 fi
 ((BOOTSTRAP == 0 || DESTROY == 0)) || die "--bootstrap and --destroy cannot be combined"
+((ANTHROPIC_SECRET == 0 || BOOTSTRAP == 0)) || die "--anthropic-secret and --bootstrap cannot be combined"
+# The teardown of the Anthropic secret is scripts/cleanup.sh --anthropic-secret (list mode, then
+# --execute under a signed record), not a destroy plan for deploy.sh.
+((ANTHROPIC_SECRET == 0 || DESTROY == 0)) ||
+  die "--anthropic-secret and --destroy cannot be combined (the teardown is scripts/cleanup.sh --anthropic-secret)"
 [[ -n "$OUT_DIR" ]] || OUT_DIR="${SC_REPO_ROOT}/target/plans/${ENVIRONMENT}"
 mkdir -p "$OUT_DIR"
 OUT_DIR="$(cd "$OUT_DIR" && pwd -P)"
@@ -115,6 +127,7 @@ fi
 
 KIND="infra"
 ((BOOTSTRAP == 1)) && KIND="bootstrap"
+((ANTHROPIC_SECRET == 1)) && KIND="anthropic-secret"
 ((DESTROY == 1)) && KIND="destroy"
 ((REVIEW_ONLY == 1)) && KIND="${KIND}-review"
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
@@ -147,6 +160,13 @@ plan_args=(plan -input=false -lock=false -refresh=true -no-color
 # Bootstrap: only the repositories (and their lifecycle policies), so the image can be pushed
 # before any plan creates the API service. -target is meant for exceptional cases; this is one.
 ((BOOTSTRAP == 1)) && plan_args+=("-target=module.runtime.aws_ecr_repository.this" "-target=module.runtime.aws_ecr_lifecycle_policy.this")
+# Anthropic secret (P16-WO-01c, D2b): one -target, the key entry itself. Nothing else is needed: it
+# uses the AWS-managed key aws/secretsmanager (no customer KMS key or alias to create), has no
+# resource policy and no version (the human puts the value in place after the apply), and its only
+# inputs are variables (name_prefix, cleanup_mode). The read-only role's import blocks (main.tf)
+# are not targeted, so they are not planned
+# (infra/terraform/envs/course/tests/anthropic_secret_target.tftest.hcl).
+((ANTHROPIC_SECRET == 1)) && plan_args+=("-target=${SC_ANTHROPIC_SECRET_ADDR}")
 ((DESTROY == 1)) && plan_args+=(-destroy)
 ((REVIEW_ONLY == 1)) && plan_args+=("-var=plan_review_only=true")
 # The plan output is never hidden: it goes to the terminal and to the log.
@@ -161,6 +181,7 @@ terraform -chdir="$ROOT" show -json "$PLAN_FILE" >"$PLAN_JSON"
 plan_summary "$PLAN_JSON"
 plan_scale_down "$PLAN_JSON"
 plan_sensitive_changes "$PLAN_JSON"
+((ANTHROPIC_SECRET == 0)) || anthropic_secret_plan_check "$PLAN_JSON"
 PROTECTED="$(plan_protected_deletes "$PLAN_JSON")"
 PLAN_SHA="$(sha256_of "$PLAN_FILE")"
 REGION="$(jq -r '.variables.region.value // "unknown"' "$PLAN_JSON")"
@@ -196,6 +217,9 @@ if ((DESTROY == 0 && SC_PLAN_DESTRUCTIVE > 0)); then
 fi
 if ((DESTROY == 0 && PROTECTED > 0)); then
   note "this plan deletes or replaces the hand-made ${SC_READONLY_ROLE} role; deploy.sh refuses it under any record"
+fi
+if ((ANTHROPIC_SECRET == 1)); then
+  note "anthropic-secret plan: deploy.sh applies it with no image, no push and no smoke test; the human then puts the key in place outside Terraform; the teardown is scripts/cleanup.sh --env ${ENVIRONMENT} --anthropic-secret"
 fi
 if ((REVIEW_ONLY == 1)); then
   note "REVIEW-ONLY plan (tree ${TREE_STATE}; plan_review_only = true): it can be read, and deploy.sh refuses it"

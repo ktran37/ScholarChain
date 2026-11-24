@@ -828,6 +828,10 @@ object ReviewCli {
       // P13B-A1: the /7 split, the calibration firewall, label corrections, held-out evaluation
       case Some(cmd) if SplitV7Cli.Commands.contains(cmd) =>
         SplitV7Cli.run(cmd, args.drop(1), reviewerCheck)
+      // P16-WO-01b: the evaluation-only LLM command needs a model provider, which only the services
+      // composition supplies (HeldOutLlmEvaluation.run); here it is refused, nothing read or written
+      case Some(HeldOutLlmEvaluation.Command) =>
+        System.err.println(HeldOutLlmEvaluation.NoProviderRefusal); 1
       case Some(cmd) if CommandFlags.contains(cmd) =>
         val (valueFlags, boolFlags) = CommandFlags(cmd)
         CliArgs.parse(args.drop(1), valueFlags, boolFlags) match {

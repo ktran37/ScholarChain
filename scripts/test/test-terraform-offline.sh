@@ -7,7 +7,8 @@
 #
 # Tested directories: envs/course (root plan: variable validations, operations env, envName;
 # tests/deployment_env.tftest.hcl applies to the mock provider and checks every task's environment,
-# P13B-R2-01),
+# P13B-R2-01; tests/anthropic_secret_target.tftest.hcl plans plan.sh --anthropic-secret's target,
+# P16-WO-01c),
 # modules/identity (the deployment role), modules/observability (events pattern, task counts),
 # modules/runtime, modules/dynamodb (the tables; P15-WO-10 EvidenceLookup), modules/embedding-worker,
 # modules/batch-runner (the batch-task state machine,
@@ -95,6 +96,32 @@ if ! diff <(jq -r '.[] | "\(.change.actions | join(","))\t\(.address)"' "$FIXTUR
 fi
 echo "envs/course: image_tag change plans exactly the $(jq length "$FIXTURE") changes of the rollback fixture:"
 jq -r '.[] | "  \(.change.actions | join(","))\t\(.address)"' "$FIXTURE"
+
+# P16-WO-01c: plan.sh --anthropic-secret. The HCL target of tests/anthropic_secret_target.tftest.hcl
+# must be lib/common.sh SC_ANTHROPIC_SECRET_ADDR (the -target plan.sh passes), and the targeted plan
+# must be exactly ONE create of that address: no import (the read-only role's import blocks are not
+# targeted), no other resource, recovery_window_in_days = 0, no kms_key_id (AWS-managed key).
+ANTH_ADDR="$(sed -n "s/^readonly SC_ANTHROPIC_SECRET_ADDR='\(.*\)'\$/\1/p" "${ROOT}/scripts/lib/common.sh")"
+ANTH_TEST="${ROOT}/infra/terraform/envs/course/tests/anthropic_secret_target.tftest.hcl"
+[[ -n "$ANTH_ADDR" ]] || { echo "FAIL: no SC_ANTHROPIC_SECRET_ADDR in scripts/lib/common.sh" >&2; exit 1; }
+grep -qxF "    target = [${ANTH_ADDR}]" "$ANTH_TEST" ||
+  { echo "FAIL: ${ANTH_TEST#"${ROOT}/"} does not target ${ANTH_ADDR} (plan.sh's -target)" >&2; exit 1; }
+terraform -chdir="${T}/tf/envs/course" test -json -verbose -var-file=course.tfvars -filter=tests/anthropic_secret_target.tftest.hcl \
+  >"${T}/anth.json" 2>&1 || { tail -n 40 "${T}/anth.json" >&2; echo "FAIL: anthropic_secret_target test" >&2; exit 1; }
+jq -s --arg run anthropic_secret_plan -f "${ROOT}/scripts/test/normalize-plan-changes.jq" "${T}/anth.json" >"${T}/anth-plan.json" ||
+  { echo "FAIL: no plan for run anthropic_secret_plan in tests/anthropic_secret_target.tftest.hcl" >&2; exit 1; }
+anth_got="$(jq -c '[.[] | {address, actions: .change.actions, importing: (.change.importing // null)}]' "${T}/anth-plan.json")"
+anth_want="$(jq -cn --arg a "$ANTH_ADDR" '[{address: $a, actions: ["create"], importing: null}]')"
+if [[ "$anth_got" != "$anth_want" ]]; then
+  jq -r '.[] | "  \(.change.actions | join(","))\t\(.address)\(if .change.importing then " (import)" else "" end)"' "${T}/anth-plan.json" >&2
+  echo "FAIL: the --anthropic-secret target plans more or other than one create of ${ANTH_ADDR} (above)" >&2
+  exit 1
+fi
+anth_vals="$(jq -s -c --arg a "$ANTH_ADDR" '[.[] | select(.type == "test_plan" and .["@testrun"] == "anthropic_secret_plan")][0].test_plan.resource_changes[]
+  | select(.address == $a) | .change.after | [.name, .recovery_window_in_days, .kms_key_id]' "${T}/anth.json")"
+[[ "$anth_vals" == '["scholarchain-course/anthropic",0,null]' ]] ||
+  { echo "FAIL: the targeted entry's name, recovery window and key are ${anth_vals}, expected [\"scholarchain-course/anthropic\",0,null]" >&2; exit 1; }
+echo "envs/course: plan.sh --anthropic-secret (-target=${ANTH_ADDR}) plans exactly 1 create, no import, name scholarchain-course/anthropic, recovery window 0 days, AWS-managed key (P16-WO-01c)"
 run_dir modules/runtime
 run_dir modules/dynamodb
 run_dir modules/embedding-worker

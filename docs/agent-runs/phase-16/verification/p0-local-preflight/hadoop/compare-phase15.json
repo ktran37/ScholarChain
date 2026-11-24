@@ -1,0 +1,852 @@
+[
+ {
+  "item": "runId",
+  "phase15": "run-ffb7ec3c87d530292ca763cd9bc0b418",
+  "local": "run-ffb7ec3c87d530292ca763cd9bc0b418",
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "pipelineVersion",
+  "phase15": "hadoop-pipeline/2",
+  "local": "hadoop-pipeline/2",
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "codeVersion",
+  "phase15": "hadoop-pipeline/2",
+  "local": "hadoop-pipeline/2",
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "datasetSnapshot",
+  "phase15": "snapshot-2026-11-20",
+  "local": "snapshot-2026-11-20",
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "ruleVersions",
+  "phase15": {
+   "blocking": "hadoop-blocking/2",
+   "dblp-extract": "hadoop-dblp-extract/1",
+   "identifier-join": "hadoop-identifier-join/1",
+   "source-normalize": "hadoop-source-normalize/1",
+   "team-pair": "hadoop-team-pair/2"
+  },
+  "local": {
+   "blocking": "hadoop-blocking/2",
+   "dblp-extract": "hadoop-dblp-extract/1",
+   "identifier-join": "hadoop-identifier-join/1",
+   "source-normalize": "hadoop-source-normalize/1",
+   "team-pair": "hadoop-team-pair/2"
+  },
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "sourceVersions",
+  "phase15": {
+   "crossref": "2026-11-04",
+   "dblp": "2026-11-01",
+   "openalex": "2026-11-04",
+   "orcid": "SYNTHETIC"
+  },
+  "local": {
+   "crossref": "2026-11-04",
+   "dblp": "2026-11-01",
+   "openalex": "2026-11-04",
+   "orcid": "SYNTHETIC"
+  },
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "config",
+  "phase15": {
+   "maxTeamSize": 100,
+   "maxBlockSize": 500,
+   "maxLinkMembers": 1000,
+   "maxRecordBytes": 1048576,
+   "defaultReducers": 2,
+   "reducers": {}
+  },
+  "local": {
+   "maxTeamSize": 100,
+   "maxBlockSize": 500,
+   "maxLinkMembers": 1000,
+   "maxCandidatesPerMember": 0,
+   "candidateCapRule": "off",
+   "maxRecordBytes": 1048576,
+   "defaultReducers": 2,
+   "reducers": {}
+  },
+  "result": "DIFFERENT",
+  "note": ""
+ },
+ {
+  "item": "partitionCounts",
+  "phase15": {
+   "dblp-extract": 2,
+   "source-normalize": 2,
+   "identifier-join": 2,
+   "team-pair": 2,
+   "blocking": 2
+  },
+  "local": {
+   "dblp-extract": 2,
+   "source-normalize": 2,
+   "identifier-join": 2,
+   "team-pair": 2,
+   "blocking": 2
+  },
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "observed",
+  "phase15": {
+   "maxTeamSize": 17,
+   "largestPairExpansion": 136,
+   "largestEmittedPairsForOneWork": 136,
+   "largestBlockingGroup": {
+    "size": 1226,
+    "blockType": "VENUE_YEAR",
+    "blockKey": "dblp-venue:reference/bio|2009"
+   },
+   "oversizedBlocks": 8,
+   "peakBufferedMembersInOneReducer": 500
+  },
+  "local": {
+   "maxTeamSize": 17,
+   "largestPairExpansion": 136,
+   "largestEmittedPairsForOneWork": 136,
+   "largestBlockingGroup": {
+    "size": 1226,
+    "blockType": "VENUE_YEAR",
+    "blockKey": "dblp-venue:reference/bio|2009"
+   },
+   "oversizedBlocks": 8,
+   "peakBufferedMembersInOneReducer": 500
+  },
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "skippedJobs",
+  "phase15": [],
+  "local": [],
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "executor",
+  "phase15": "hadoop-job-runner",
+  "local": "hadoop-job-runner",
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "jobGraph.order",
+  "phase15": [
+   "dblp-extract",
+   "source-normalize",
+   "identifier-join",
+   "team-pair",
+   "blocking"
+  ],
+  "local": [
+   "dblp-extract",
+   "source-normalize",
+   "identifier-join",
+   "team-pair",
+   "blocking"
+  ],
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "dblp-extract.ACCEPTED",
+  "phase15": 10500,
+  "local": 10500,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "dblp-extract.CONFLICT",
+  "phase15": 7,
+  "local": 7,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "dblp-extract.DUPLICATE",
+  "phase15": 10406,
+  "local": 10406,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "dblp-extract.EDITORS_NOT_AUTHORS",
+  "phase15": 117,
+  "local": 117,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "dblp-extract.INPUT_RECORDS",
+  "phase15": 10500,
+  "local": 10500,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "dblp-extract.MENTIONS_EMITTED",
+  "phase15": 11515,
+  "local": 11515,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "dblp-extract.VENUES_EMITTED",
+  "phase15": 26,
+  "local": 26,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "dblp-extract.WORKS_EMITTED",
+  "phase15": 10500,
+  "local": 10500,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "dblp-extract.reducers",
+  "phase15": 2,
+  "local": 2,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "source-normalize.ACCEPTED",
+  "phase15": 115,
+  "local": 115,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "source-normalize.AUTHOR_ENRICHMENT_EMITTED",
+  "phase15": 30,
+  "local": 30,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "source-normalize.DOI_INVALID",
+  "phase15": 4,
+  "local": 4,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "source-normalize.DUPLICATE",
+  "phase15": 1218,
+  "local": 1218,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "source-normalize.EVIDENCE_EMITTED",
+  "phase15": 452,
+  "local": 452,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "source-normalize.INPUT_RECORDS",
+  "phase15": 113,
+  "local": 113,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "source-normalize.INSTITUTIONS_EMITTED",
+  "phase15": 239,
+  "local": 239,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "source-normalize.MENTIONS_EMITTED",
+  "phase15": 313,
+  "local": 313,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "source-normalize.ROR_NORMALIZED",
+  "phase15": 448,
+  "local": 448,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "source-normalize.TOPICS_EMITTED",
+  "phase15": 101,
+  "local": 101,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "source-normalize.VENUES_EMITTED",
+  "phase15": 28,
+  "local": 28,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "source-normalize.WORKS_EMITTED",
+  "phase15": 85,
+  "local": 85,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "source-normalize.WORK_TOPIC_LINKS_EMITTED",
+  "phase15": 120,
+  "local": 120,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "source-normalize.reducers",
+  "phase15": 2,
+  "local": 2,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "identifier-join.ACCEPTED",
+  "phase15": 10854,
+  "local": 10854,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "identifier-join.CONFLICT",
+  "phase15": 1,
+  "local": 1,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "identifier-join.IDENTIFIER_KEYS_SEEN",
+  "phase15": 10310,
+  "local": 10310,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "identifier-join.IDENTIFIER_KEYS_SINGLETON",
+  "phase15": 10676,
+  "local": 10676,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "identifier-join.IDENTIFIER_LINKS_EMITTED",
+  "phase15": 197,
+  "local": 197,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "identifier-join.INPUT_RECORDS",
+  "phase15": 10854,
+  "local": 10854,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "identifier-join.reducers",
+  "phase15": 2,
+  "local": 2,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "team-pair.AUTHOR_PAPERS_EMITTED",
+  "phase15": 11702,
+  "local": 11702,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "team-pair.CROSS_SOURCE_WORK",
+  "phase15": 32,
+  "local": 32,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "team-pair.EMITTED_PAIRS",
+  "phase15": 7250,
+  "local": 7250,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "team-pair.EMPTY_TEAM",
+  "phase15": 3195,
+  "local": 3195,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "team-pair.INPUT_RECORDS",
+  "phase15": 10585,
+  "local": 10585,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "team-pair.SELECTED_WORKS_EMITTED",
+  "phase15": 10553,
+  "local": 10553,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "team-pair.TEAMS_EMITTED",
+  "phase15": 7358,
+  "local": 7358,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "team-pair.reducers",
+  "phase15": 2,
+  "local": 2,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "blocking.ACCEPTED",
+  "phase15": 10553,
+  "local": 10553,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "blocking.BLOCKING_KEYS_EMITTED",
+  "phase15": 54902,
+  "local": 54902,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "blocking.BLOCKS_SEEN",
+  "phase15": 31885,
+  "local": 31885,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "blocking.BLOCK_MEMBERS",
+  "phase15": 54902,
+  "local": 54902,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "blocking.BLOCK_OVERFLOW_MEMBERS",
+  "phase15": 6511,
+  "local": 6511,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "blocking.BLOCK_SINGLETON",
+  "phase15": 25941,
+  "local": 25941,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "blocking.INPUT_RECORDS",
+  "phase15": 10553,
+  "local": 10553,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "blocking.MATCH_CANDIDATES_EMITTED",
+  "phase15": 518867,
+  "local": 518867,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "blocking.MENTIONS_WITHOUT_ANY_KEY",
+  "phase15": 2,
+  "local": 2,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "blocking.MENTIONS_WITHOUT_NAME_KEY",
+  "phase15": 2,
+  "local": 2,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "blocking.OVERSIZED_BLOCK",
+  "phase15": 8,
+  "local": 8,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "blocking.PAIR_DEDUP_SKIPPED",
+  "phase15": 1148,
+  "local": 1148,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "blocking.reducers",
+  "phase15": 2,
+  "local": 2,
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "outputs.works.parts",
+  "phase15": [
+   "part-dblp-extract-works-r-00000",
+   "part-dblp-extract-works-r-00001",
+   "part-source-normalize-works-r-00000",
+   "part-source-normalize-works-r-00001"
+  ],
+  "local": [
+   "part-dblp-extract-works-r-00000",
+   "part-dblp-extract-works-r-00001",
+   "part-source-normalize-works-r-00000",
+   "part-source-normalize-works-r-00001"
+  ],
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "outputs.mentions.parts",
+  "phase15": [
+   "part-dblp-extract-mentions-r-00000",
+   "part-dblp-extract-mentions-r-00001",
+   "part-source-normalize-mentions-r-00000",
+   "part-source-normalize-mentions-r-00001"
+  ],
+  "local": [
+   "part-dblp-extract-mentions-r-00000",
+   "part-dblp-extract-mentions-r-00001",
+   "part-source-normalize-mentions-r-00000",
+   "part-source-normalize-mentions-r-00001"
+  ],
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "outputs.selected-works.parts",
+  "phase15": [
+   "part-team-pair-selected-works-r-00000",
+   "part-team-pair-selected-works-r-00001"
+  ],
+  "local": [
+   "part-team-pair-selected-works-r-00000",
+   "part-team-pair-selected-works-r-00001"
+  ],
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "outputs.teams.parts",
+  "phase15": [
+   "part-team-pair-teams-r-00000",
+   "part-team-pair-teams-r-00001"
+  ],
+  "local": [
+   "part-team-pair-teams-r-00000",
+   "part-team-pair-teams-r-00001"
+  ],
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "outputs.author-papers.parts",
+  "phase15": [
+   "part-team-pair-author-papers-r-00000",
+   "part-team-pair-author-papers-r-00001"
+  ],
+  "local": [
+   "part-team-pair-author-papers-r-00000",
+   "part-team-pair-author-papers-r-00001"
+  ],
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "outputs.pair-candidates.parts",
+  "phase15": [
+   "part-team-pair-pair-candidates-r-00000",
+   "part-team-pair-pair-candidates-r-00001"
+  ],
+  "local": [
+   "part-team-pair-pair-candidates-r-00000",
+   "part-team-pair-pair-candidates-r-00001"
+  ],
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "outputs.match-candidates.parts",
+  "phase15": [
+   "part-blocking-match-candidates-r-00000",
+   "part-blocking-match-candidates-r-00001"
+  ],
+  "local": [
+   "part-blocking-match-candidates-r-00000",
+   "part-blocking-match-candidates-r-00001"
+  ],
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "outputs.topics.parts",
+  "phase15": [
+   "part-source-normalize-topics-r-00000",
+   "part-source-normalize-topics-r-00001"
+  ],
+  "local": [
+   "part-source-normalize-topics-r-00000",
+   "part-source-normalize-topics-r-00001"
+  ],
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "outputs.institutions.parts",
+  "phase15": [
+   "part-source-normalize-institutions-r-00000",
+   "part-source-normalize-institutions-r-00001"
+  ],
+  "local": [
+   "part-source-normalize-institutions-r-00000",
+   "part-source-normalize-institutions-r-00001"
+  ],
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "outputs.identifier-links.parts",
+  "phase15": [
+   "part-identifier-join-identifier-links-r-00000",
+   "part-identifier-join-identifier-links-r-00001"
+  ],
+  "local": [
+   "part-identifier-join-identifier-links-r-00000",
+   "part-identifier-join-identifier-links-r-00001"
+  ],
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "outputs.enrichment.parts",
+  "phase15": [
+   "part-source-normalize-enrichment-r-00000",
+   "part-source-normalize-enrichment-r-00001"
+  ],
+  "local": [
+   "part-source-normalize-enrichment-r-00000",
+   "part-source-normalize-enrichment-r-00001"
+  ],
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "outputs.rejects.parts",
+  "phase15": [],
+  "local": [],
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "outputs.overflow.parts",
+  "phase15": [
+   "part-blocking-block-overflow-r-00000.gz",
+   "part-blocking-block-overflow-r-00001.gz"
+  ],
+  "local": [
+   "part-blocking-block-overflow-r-00000.gz",
+   "part-blocking-block-overflow-r-00001.gz"
+  ],
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "outputs.venues.parts",
+  "phase15": [
+   "part-dblp-extract-venues-r-00000",
+   "part-dblp-extract-venues-r-00001",
+   "part-source-normalize-venues-r-00000",
+   "part-source-normalize-venues-r-00001"
+  ],
+  "local": [
+   "part-dblp-extract-venues-r-00000",
+   "part-dblp-extract-venues-r-00001",
+   "part-source-normalize-venues-r-00000",
+   "part-source-normalize-venues-r-00001"
+  ],
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "outputs.work-topic-links.parts",
+  "phase15": [
+   "part-source-normalize-work-topic-links-r-00000",
+   "part-source-normalize-work-topic-links-r-00001"
+  ],
+  "local": [
+   "part-source-normalize-work-topic-links-r-00000",
+   "part-source-normalize-work-topic-links-r-00001"
+  ],
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "outputs.conflicts.parts",
+  "phase15": [
+   "part-dblp-extract-conflicts-r-00000.gz",
+   "part-dblp-extract-conflicts-r-00001.gz",
+   "part-identifier-join-conflicts-r-00000.gz",
+   "part-team-pair-conflicts-r-00000.gz",
+   "part-team-pair-conflicts-r-00001.gz"
+  ],
+  "local": [
+   "part-dblp-extract-conflicts-r-00000.gz",
+   "part-dblp-extract-conflicts-r-00001.gz",
+   "part-identifier-join-conflicts-r-00000.gz",
+   "part-team-pair-conflicts-r-00000.gz",
+   "part-team-pair-conflicts-r-00001.gz"
+  ],
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "outputs.invalid-orcid-evidence.parts",
+  "phase15": [],
+  "local": [],
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "outputs.identifier-evidence.parts",
+  "phase15": [
+   "part-source-normalize-identifier-evidence-m-00000.gz",
+   "part-source-normalize-identifier-evidence-m-00001.gz",
+   "part-source-normalize-identifier-evidence-m-00003.gz",
+   "part-source-normalize-identifier-evidence-m-00004.gz",
+   "part-source-normalize-identifier-evidence-m-00005.gz"
+  ],
+  "local": [
+   "part-source-normalize-identifier-evidence-m-00000.gz",
+   "part-source-normalize-identifier-evidence-m-00001.gz",
+   "part-source-normalize-identifier-evidence-m-00003.gz",
+   "part-source-normalize-identifier-evidence-m-00004.gz",
+   "part-source-normalize-identifier-evidence-m-00005.gz"
+  ],
+  "result": "EQUAL",
+  "note": ""
+ },
+ {
+  "item": "sourceInputs.sha256",
+  "phase15": [
+   [
+    "crossref-works",
+    "crossref-works-sample.jsonl",
+    "fff0caf73f83d782535f968a281277b46264e73ccdbe228726720ffe2b035db6"
+   ],
+   [
+    "dblp",
+    "dblp-2026-11-01-head-496732.xml",
+    "8fbededa485f1415ea13f98b7130b1c518be993d786b88a3bcb4ab3f15c61280"
+   ],
+   [
+    "openalex-authors",
+    "openalex-authors-sample.jsonl",
+    "b13000b6cc6b73b900c3a4bdd9cf2dfd0d8c41b33855f680f95f00e721d4df83"
+   ],
+   [
+    "openalex-works",
+    "openalex-works-sample.jsonl",
+    "85000b9d01ab4acd4debf793ef480c6746e9c13550d31a72c2d9cd8c04830f75"
+   ],
+   [
+    "orcid-xml",
+    "orcid-synthetic-9999-0000-0000-0000.xml",
+    "39e0da7102eabb86e3ad05d54a9866ea90a575f7019662b05c95b9d35d510900"
+   ],
+   [
+    "orcid-xml",
+    "orcid-synthetic-9999-0000-0000-0019.xml",
+    "16a4dd3a305351918b755b2ebed68770480d8720d30b2596df4a7815ddec2419"
+   ],
+   [
+    "orcid-xml",
+    "orcid-synthetic-9999-0000-0000-0027.xml",
+    "7fccf08c04cf15f445735e332f23bab035c83a062a3e3d6b5e417447f101f28e"
+   ]
+  ],
+  "local": [
+   [
+    "crossref-works",
+    "crossref-works-sample.jsonl",
+    "fff0caf73f83d782535f968a281277b46264e73ccdbe228726720ffe2b035db6"
+   ],
+   [
+    "dblp",
+    "dblp-2026-11-01-head-496732.xml",
+    "8fbededa485f1415ea13f98b7130b1c518be993d786b88a3bcb4ab3f15c61280"
+   ],
+   [
+    "openalex-authors",
+    "openalex-authors-sample.jsonl",
+    "b13000b6cc6b73b900c3a4bdd9cf2dfd0d8c41b33855f680f95f00e721d4df83"
+   ],
+   [
+    "openalex-works",
+    "openalex-works-sample.jsonl",
+    "85000b9d01ab4acd4debf793ef480c6746e9c13550d31a72c2d9cd8c04830f75"
+   ],
+   [
+    "orcid-xml",
+    "orcid-synthetic-9999-0000-0000-0000.xml",
+    "39e0da7102eabb86e3ad05d54a9866ea90a575f7019662b05c95b9d35d510900"
+   ],
+   [
+    "orcid-xml",
+    "orcid-synthetic-9999-0000-0000-0019.xml",
+    "16a4dd3a305351918b755b2ebed68770480d8720d30b2596df4a7815ddec2419"
+   ],
+   [
+    "orcid-xml",
+    "orcid-synthetic-9999-0000-0000-0027.xml",
+    "7fccf08c04cf15f445735e332f23bab035c83a062a3e3d6b5e417447f101f28e"
+   ]
+  ],
+  "result": "EQUAL",
+  "note": ""
+ }
+]

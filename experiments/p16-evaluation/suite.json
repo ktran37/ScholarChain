@@ -1,0 +1,760 @@
+{
+ "schema": "p16-evaluation-manifest/1",
+ "suiteId": "p16-evaluation",
+ "suiteVersion": "p16-evaluation/1",
+ "status": "PROPOSED: built by P16-WO-01; not approved. Run only as the experiment p16-evaluation (p16-evaluation.manifest.json, whose command quotes this file's sha256) through scripts/run-experiment.sh after the human's record (D9). The held-out run is the separate experiment p16-er-held-out (the WO-01b/WO-01d entry, run once by the human).",
+ "owner": "experiment-engineer",
+ "workOrder": "P16-WO-01 (build); P16-WO-03 (the one run)",
+ "authority": "docs/agent-runs/phase-16/prompt.md D1-D12 and D9b; docs/agent-runs/phase-16/work-orders/P16-WO-01-experiment-engineer.md",
+ "hypothesis": "A measurement suite, not a hypothesis test: it measures groups 1-7 of the README Phase 16 work order on the frozen Phase 15 outputs and local runs, with definitions fixed here before any count or metric is computed. Nothing in the suite is a pass criterion for the system.",
+ "builtOnCommit": "ee922ceacdd98f315e27c3639f8f55757b14dc41",
+ "builtBy": "experiments/p16-evaluation/build_manifest.py (rule p16-manifest-build/2)",
+ "commitShaRule": "the run records git HEAD (run.json commitSha); it must be the commit the human's evaluation record names (commit 1 of D12)",
+ "environment": {
+  "host": "local macOS arm64 (the human's machine)",
+  "python": "python3 3.9 or later, standard library only, run with -I",
+  "java": "openjdk 17 (replays only)",
+  "sbt": "sbt 1.12 (replays and the fresh-clone check only)",
+  "network": "none; sbt must resolve from the local Coursier cache (a download is a deviation to report)"
+ },
+ "costBoundUsd": 0,
+ "awsCalls": "none",
+ "modelCalls": "none by this suite. D2b (the held-out LLM row) is governed by WO-01b, WO-01c and their own human records; this suite only copies the held-out report",
+ "experiments": {
+  "p16-evaluation": {
+   "manifest": "experiments/p16-evaluation/p16-evaluation.manifest.json",
+   "record": "docs/agent-runs/phase-16/human-gate-experiment-p16-evaluation.md",
+   "runs": "experiment-engineer (scripts/run-experiment.sh --execute) in WO-03",
+   "binding": "its command passes --suite-sha256 <sha256 of this file>; run_suite.py and run_p16_evaluation.sh refuse any other suite file"
+  },
+  "p16-er-held-out": {
+   "manifest": "experiments/p16-evaluation/p16-er-held-out.manifest.json",
+   "record": "docs/agent-runs/phase-16/human-gate-experiment-p16-er-held-out.md",
+   "runs": "the human (--execute; Secrets Manager read with the human's profile); experiment-engineer does the dry run, collects with er_summary.py --held-out-report and freezes",
+   "command": "sbt -batch \"set ThisBuild / bgCopyClasspath := false\" \"services/runMain org.scholarchain.services.er.HeldOutLlmEvaluationMain evaluate-held-out-llm --queue modules/entity-resolution/review-queue/review-queue.jsonl --labels docs/agent-runs/phase-05/verification/rule2-evaluation/combined-labels-283.csv --rule2-labels docs/agent-runs/phase-05/verification/rule2-evaluation/rule2-labels-approved.csv --split-manifest docs/agent-runs/phase-13b/verification/split-manifest-v7.json --approval-record docs/agent-runs/phase-13b/human-gate-er-split-v7.md --evaluation-approval-record docs/agent-runs/phase-16/human-gate-experiment-p16-er-held-out.md --out-dir target/experiments/p16-er-held-out/raw-run-01/held-out\"",
+   "requiredEnvironment": "required: SCHOLARCHAIN_MODELS_LLM_PROVIDER (= anthropic), SCHOLARCHAIN_SECRETS_ANTHROPIC_API_KEY_SECRET_ID (the WO-01c entry), SCHOLARCHAIN_SERVICES_MODE (= deployed) and the other SCHOLARCHAIN_* values of the Phase 15 entity-resolution task (infra/terraform/modules/runtime batch_env entity-resolution: config_env of envs/course, SCHOLARCHAIN_MODELS_MAX_OUTPUT_TOKENS, SCHOLARCHAIN_MODELS_REQUEST_TIMEOUT_MS, SCHOLARCHAIN_MODELS_EMBEDDING_MODEL); SCHOLARCHAIN_MODELS_EMBEDDING_PROVIDER unset or local; no SCHOLARCHAIN_AWS_ENDPOINTS_*; AWS access from the human's profile (exported short-lived session values if the Java SDK does not read aws login). Names only; no value here"
+  },
+  "rule": "records are human-written (guarded names); scripts/run-experiment.sh checks them; agents never write them"
+ },
+ "benchmark": {
+  "eQuerySet": {
+   "path": "experiments/p15-e-retrieval-modes-r2/queryset.json",
+   "sha256": "3bb3126e5ea319f8eb79b32786159b2c5b6f2b7fd2b033257d1ef0230a0ec5e5",
+   "rule": "experiment-queryset/5",
+   "schema": "experiment-queryset-v1",
+   "queries": 42,
+   "kinds": {
+    "graph-style": 24,
+    "text-style": 10,
+    "unsupported": 8
+   },
+   "labelRule": "labels are the DBLP authors of the source records named in each question's sourceKeys (coauthors form: the other authors of the record; connection form: the two subjects named in the question; text-style: scored by target work ID); built by experiments/retrieval/build_queryset.py (rule experiment-queryset/5) from A's DBLP prefix extract, A's six enrichment samples (datasets/samples, pinned by sha256) and the human's read-only S3 Vectors listing of the paper-abstract-v1 index (target/experiments/vector-listing-paper-abstract-v1.json, sha256 b40e8031...9384c, loader-side vector metadata); no ER gold, held-out or calibration data read (the query set's own firewall field)",
+   "selectionEffects": [
+    "rule experiment-queryset/4: only researchers whose name is SAFE (ASCII given and surname, no DBLP homonym digits, a surname that occurs in no other person element of A's extract and in no word of the enrichment samples), i.e. names the deployed resolver can resolve alone; eligible records lie inside one configured window (1996-2009 or 2010-2029) with 2..6 distinct authors, every author SAFE; records ordered by sha256(key)",
+    "rule experiment-queryset/4: only the question forms that passed the 2026-11-22 smoke test (coauthors, connection), each inside one window; the smoke-test record reference/mediated/MullennixS08 is kept apart as the two controls c01 (coauthors) and c02 (connection), verbatim",
+    "rule experiment-queryset/4: connection questions (p01-p08, c02) label the two subjects named in the question, so retrieval relevance is near-true by construction (reported apart, review B finding 2)",
+    "rule experiment-queryset/4: 4 title questions (t01-t04) expected to abstain (no title-lookup operation); 8 designed-unsupported questions (abstention by design)",
+    "rule experiment-queryset/5: rule /4's 36 questions plus 6 title questions (v01-v06) whose target work has a paper-abstract vector of A's run (from the S3 Vectors listing; only 1,000 of the run's summaries were loaded, the capped subset), also expected to abstain",
+    "consequence for WO-04: the set measures researchers that resolve unambiguously and the forms that already worked; it says nothing about ambiguous names, other forms or works without a loaded vector"
+   ],
+   "independentReview": "code-reviewer reviews the label rule (WO-02); the human checks all 42 labels against their sourceKeys before signing (D4)"
+  },
+  "erGoldSet": {
+   "splitVersion": "entity-work-grouped-split/7",
+   "labelledPairs": 283,
+   "heldOutPairs": 114,
+   "leakFreeHeldOutPairs": 77,
+   "splitManifest": {
+    "path": "docs/agent-runs/phase-13b/verification/split-manifest-v7.json",
+    "sha256": "5425fc499d638387281773fa46fef554b6629f51bd5da253d441d4c13dbf52bb",
+    "manifestSha256Field": "bcba715715503e9084e695b9f9628c678a2e03d241ea37ed8c9c02d6235d9c90",
+    "status": "FROZEN"
+   },
+   "labels": {
+    "path": "docs/agent-runs/phase-05/verification/rule2-evaluation/combined-labels-283.csv",
+    "sha256": "b02dc5e4cca0688aa16cd0fa0b190fe683acb61fd3f9e819d29e86fb24d21d16"
+   },
+   "rule2Labels": {
+    "path": "docs/agent-runs/phase-05/verification/rule2-evaluation/rule2-labels-approved.csv",
+    "sha256": "41c321917d6560a131c9838515002faac461e575f530cc04b525d5e97e87ec11"
+   },
+   "queue": {
+    "path": "modules/entity-resolution/review-queue/review-queue.jsonl",
+    "sha256": "33532e28d658b3068037e0a90242784e4ded067a187518283c2a02124366bc2e"
+   },
+   "approvalRecord": {
+    "path": "docs/agent-runs/phase-13b/human-gate-er-split-v7.md",
+    "sha256": "439596a8924967e67826f0c4ea3753dd38c94945abc9d388ec0856daec71aad5"
+   },
+   "firewall": "this suite never parses a label file: verify-inputs hashes the pins and er_summary.py copies the held-out report. Only evaluate-held-out reads held-out labels, once (Phase 13b H1)"
+  }
+ },
+ "statistics": {
+  "bootstrap": {
+   "rule": "p16-bootstrap/1",
+   "method": "percentile bootstrap over queries",
+   "resamples": 10000,
+   "seed": 16016,
+   "prng": "splitmix64 (p16lib.SplitMix64), indices by rejection sampling",
+   "confidence": 0.95
+  },
+  "wilson": {
+   "rule": "p16-wilson/1",
+   "z": 1.959963984540054,
+   "formula": "centre = (p + z^2/2n)/(1 + z^2/n); half = z/(1 + z^2/n) sqrt(p(1-p)/n + z^2/4n^2); clamped to [0, 1]; none for n = 0 (as HeldOutReport)",
+   "caveat": "units cluster (claims within questions, pairs within components), so the intervals are optimistic"
+  },
+  "percentile": {
+   "rule": "p16-percentile/1",
+   "method": "nearest rank: value[ceil(p/100 n) - 1] of the sorted values"
+  },
+  "repeatedRuns": "spread (min, max, mean, number of runs) where repeats exist: C-r2 and C-r3 (C attempt 1 has no summary), B1 attempts 7 and 8, the two extra local replays; a single run is labelled one run"
+ },
+ "p0": {
+  "root": "target/p16-local-preflight",
+  "sha256sumsSha256": "c8d65123fa05b880dc53ab46055c7087c0e6bef3d3a6a6d93079d7c33ee7d069",
+  "workOrder": "P16-WO-P0 (2026-11-23, no AWS)",
+  "readOnly": true,
+  "sparkRunDir": "spark/b-local-checkpoint/run-1312cff6955d76b0bd27baf2978f972d",
+  "erManifest": "er/raw/run-3727afd746e0bad33a0196df9d19b626/manifest.json",
+  "hadoopRunDir": "hadoop/out/snapshot-2026-11-20/run-ffb7ec3c87d530292ca763cd9bc0b418",
+  "freeze": {
+   "out": "docs/agent-runs/phase-16/verification/p0-local-preflight",
+   "files": [
+    "manifest.json",
+    "hadoop/compare-phase15.json",
+    "spark/compare-phase15.json",
+    "stage-times.json",
+    "spark/config/derivation.diff"
+   ],
+   "extraLogs": [
+    "logs/smoke.out"
+   ],
+   "command": "python3 -I experiments/p16-evaluation/freeze_p0.py --manifest experiments/p16-evaluation/suite.json --out docs/agent-runs/phase-16/verification/p0-local-preflight",
+   "rule": "p16-freeze-p0/1 (redaction p16-redact/1, trim p16-trim/1)"
+  }
+ },
+ "inputs": {
+  "a1r5.collected": {
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-a1-hadoop-10k-r5/collected-summary.json",
+   "sha256": "d55e94f277ba106b48dbacc536a16f390d64e8e2b35655cbb100df64095e27ed",
+   "bytes": 14166
+  },
+  "a1r5.runRecord": {
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-a1-hadoop-10k-r5/runner/run-record.json",
+   "sha256": "1e888dfaa4939d2c50b5eb28646862b1bec79e72ca27320f9a77056b19bf7986",
+   "bytes": 5930
+  },
+  "a2r5.collected": {
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-a2-er-10k-r5/collected-summary.json",
+   "sha256": "36872776bb417f832e8a5db2bf9ec881ded99fe316f16aa5baabb442d30df345",
+   "bytes": 1463
+  },
+  "a3r5.collected": {
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-a3-spark-10k-r5/collected-summary.json",
+   "sha256": "f3683a3d1ef8dba823588455d33c05e23d63ebc6ef0fed5877bd7f088a3116ca",
+   "bytes": 19173
+  },
+  "a3r5.runManifest": {
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-a3-spark-10k-r5/spark/_run-manifest.json",
+   "sha256": "33148be89953af64bf63e226181afe7cc0ee054e89a1f0dedacbee1d5c2ba96c",
+   "bytes": 123987
+  },
+  "a3r5.runRecord": {
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-a3-spark-10k-r5/runner/run-record.json",
+   "sha256": "ec5e0e40da7a1dc5887e1178c14e027bee6a50148feb6bf7ac1724c9463eb04f",
+   "bytes": 6586
+  },
+  "b1r3.collected": {
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-b1-hadoop-50k/raw-run-03/collected-summary.json",
+   "sha256": "a7504aae19d84146b3a0ad18671c4538f4f873e82badaf76707ddfea99315c79",
+   "bytes": 15665
+  },
+  "b1r3.runRecord": {
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-b1-hadoop-50k/raw-run-03/runner/run-record.json",
+   "sha256": "a3204650ebbb69c56d1948c8f129101edac21cf4b81c0f519e06c59e6e40a4a4",
+   "bytes": 11363
+  },
+  "b1r4.collected": {
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-b1-hadoop-50k/raw-run-04/collected-summary.json",
+   "sha256": "fde3ef12a0c59400ec4bad717694036a02ab862e3846b7283f14b087ed5b60e8",
+   "bytes": 15668
+  },
+  "b1r4.runRecord": {
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-b1-hadoop-50k/raw-run-04/runner/run-record.json",
+   "sha256": "f37b65a9200f6cadb177834d56415f31b70142674b96914165863a48a65132a5",
+   "bytes": 12901
+  },
+  "b2.collected": {
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-b2-er-50k/raw-run-02/collected-summary.json",
+   "sha256": "0ab6ebbcb7a301b681db2b1478dbd1d1fd52986d19d34d99b4cb8fda1ab08b7a",
+   "bytes": 1475
+  },
+  "b3.collected": {
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-b3-spark-50k/raw-run-01/collected-summary.json",
+   "sha256": "4faae025cb79d91cfbb0c1878bfa8b424c4c5c56ad46efd762ed8ea3f517009c",
+   "bytes": 20340
+  },
+  "b3.runManifest": {
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-b3-spark-50k/raw-run-01/spark/_run-manifest.json",
+   "sha256": "d37b64420621fa894d9519f942d467e45064362b9db6e5d816f9d36e97739ff6",
+   "bytes": 139572
+  },
+  "b3.runRecord": {
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-b3-spark-50k/raw-run-01/runner/run-record.json",
+   "sha256": "56127aadc31a3035eccb56384e732f349ac384438afb80ad706e0e528c4f6956",
+   "bytes": 9536
+  },
+  "c1.sent": {
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-c-embedding-backlog/raw-run-01/sent.jsonl",
+   "sha256": "48bcf28fe37ecacc69385c4cdee83f2e12fa72253d297df30e9d1ab683f60f9c",
+   "bytes": 5940
+  },
+  "c2.runRecord": {
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-c-embedding-backlog-r2/raw-run-01/runner/run-record.json",
+   "sha256": "6b16785bc9db4425337bedc252b4bed449e1db0faee594471269fbd71b0958a8",
+   "bytes": 4707
+  },
+  "c2.summary": {
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-c-embedding-backlog-r2/raw-run-01/summary.json",
+   "sha256": "2150e9890027ee94e0f42ced688bd8d1ba631f3d61b1f24a7cb68f1b0e11b5e2",
+   "bytes": 2996
+  },
+  "c3.recheck": {
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-c-embedding-backlog-r3-recheck/scaling-activities-recheck.json",
+   "sha256": "2690fbe45569d06eb97cf6abb1681b3c5077fb2d59b0cd8c534d32e6b565bb50",
+   "bytes": 2998
+  },
+  "c3.runRecord": {
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-c-embedding-backlog-r3/runner/run-record.json",
+   "sha256": "b5f29958f8f1ec4d9933950d8517a93972ad37a9d5e939c4f7bc1bec6a87399b",
+   "bytes": 5403
+  },
+  "c3.summary": {
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-c-embedding-backlog-r3/summary.json",
+   "sha256": "bf635f41cc4c2c50bfee61ffbe59ee95adce032a4be6d026fae384f22d3f2047",
+   "bytes": 9408
+  },
+  "combinedA.summary": {
+   "path": "docs/agent-runs/phase-15/verification/derived/combined/combined-a/experiment-summary.json",
+   "sha256": "aa0eee612a5aa93d1f16d23eb4d87f8477f8b3dc5b556e9665aac5b1bfcb60b7",
+   "bytes": 31770
+  },
+  "combinedB.summary": {
+   "path": "docs/agent-runs/phase-15/verification/derived/combined/combined-b/experiment-summary.json",
+   "sha256": "b3c68cbb2321291c2c3d24953c67aee6c950b41cf429b00270ff60698b2b40d0",
+   "bytes": 34060
+  },
+  "d.levels": {
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-d-query-load-r1/levels.jsonl",
+   "sha256": "f15561af7a6bf1d15e8b5a54d09d08e0411300fe045a54f0fc9b8faccef5618c",
+   "bytes": 614
+  },
+  "d.queries": {
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-d-query-load-r1/queries.jsonl",
+   "sha256": "9b0fcfd8ea964c0614bc6dbcec03ac7cfebdb7bf038074bf005a37afbb9cdc96",
+   "bytes": 2330511
+  },
+  "d.runRecord": {
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-d-query-load-r1/runner/run-record.json",
+   "sha256": "f7c1293bc16149081ad1b604a9c89152a5fa3b0a54719f362fd193e0fc85ae3b",
+   "bytes": 8705
+  },
+  "d.summary": {
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-d-query-load-r1/summary.json",
+   "sha256": "9428eacdfbf75f753f7c392ac1b894dce290320adde2d3a39ca81c7be6246f69",
+   "bytes": 8782
+  },
+  "dblp.extract": {
+   "path": "datasets/.cache/dblp/extract/dblp-2026-11-01-head-496732.xml",
+   "sha256": "8fbededa485f1415ea13f98b7130b1c518be993d786b88a3bcb4ab3f15c61280",
+   "bytes": 4446033
+  },
+  "derive.committedIndex": {
+   "path": "docs/agent-runs/phase-15/verification/derived/INDEX.json",
+   "sha256": "d68055a2071cd8b59b1131b69c1d04e55913863eb3f8b2f6ca35c2365dbe766d",
+   "bytes": 51468
+  },
+  "derive.committedSums": {
+   "path": "docs/agent-runs/phase-15/verification/derived/SHA256SUMS",
+   "sha256": "edf07668ee68bf0e940a6e8656feaa6946ee973b6f26e7d24bc15a2a13bd0353",
+   "bytes": 6362
+  },
+  "derive.finalRuns": {
+   "path": "experiments/derive/final-runs.json",
+   "sha256": "fd483d06f167d22c30ac5bb07a69043a88431be48b83a9034d22edb64b470d47",
+   "bytes": 11293
+  },
+  "e.queries": {
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-e-retrieval-modes-r2/queries.jsonl",
+   "sha256": "7aed178d527543da8a9302943b28e41e15bd5698e1c2d462f68c47b3061aace8",
+   "bytes": 550989
+  },
+  "e.querySet": {
+   "path": "experiments/p15-e-retrieval-modes-r2/queryset.json",
+   "sha256": "3bb3126e5ea319f8eb79b32786159b2c5b6f2b7fd2b033257d1ef0230a0ec5e5",
+   "bytes": 27148
+  },
+  "e.retrievalLists": {
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-e-retrieval-modes-r2/retrieval-lists.jsonl",
+   "sha256": "5aebf914a8d2c93ae27f7e0e4ecb48447f13e9024951fe3c6598d07439001531",
+   "bytes": 42732
+  },
+  "e.runRecord": {
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-e-retrieval-modes-r2/runner/run-record.json",
+   "sha256": "63c2f2667fe1778b40f84d6b785f37b5b4b453fbd40db7100fe827cb933cc295",
+   "bytes": 9730
+  },
+  "e.summary": {
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-e-retrieval-modes-r2/summary.json",
+   "sha256": "fb0370f12a6aadd2a34749bc8e41b6077c311b073a706fd3e6d672c39de5a4c4",
+   "bytes": 83450
+  },
+  "f.phases": {
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-f-failure-recovery/phases.jsonl",
+   "sha256": "a72051469355d89ddf847f48bcd6dbf8f3e622df8bd0a569f442897903ad63a2",
+   "bytes": 694
+  },
+  "f.runRecord": {
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-f-failure-recovery/runner/run-record.json",
+   "sha256": "2dcd7939a91875a006fd9f6fce26451449267be99e95f4d3e73df43cd0d4a30d",
+   "bytes": 3436
+  },
+  "f.summary": {
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-f-failure-recovery/summary.json",
+   "sha256": "3475cff9f51faf806c6972e3a9aa3d945b65b11e41304e1014379a95ba09a872",
+   "bytes": 23785
+  },
+  "replay.crossrefWorks": {
+   "path": "datasets/samples/crossref/crossref-works-sample.jsonl",
+   "sha256": "fff0caf73f83d782535f968a281277b46264e73ccdbe228726720ffe2b035db6",
+   "bytes": 204832
+  },
+  "replay.dblp": {
+   "path": "datasets/.cache/dblp/extract/dblp-2026-11-01-head-496732.xml",
+   "sha256": "8fbededa485f1415ea13f98b7130b1c518be993d786b88a3bcb4ab3f15c61280",
+   "bytes": 4446033
+  },
+  "replay.dtd": {
+   "path": "datasets/schemas/dblp/dblp-2023-06-28.dtd",
+   "sha256": "03ec35cb34a4227572a0e89da407b06b6e44a6cc23e19cabc3b49b702a5f897d",
+   "bytes": 13134
+  },
+  "replay.openalexAuthors": {
+   "path": "datasets/samples/openalex/openalex-authors-sample.jsonl",
+   "sha256": "b13000b6cc6b73b900c3a4bdd9cf2dfd0d8c41b33855f680f95f00e721d4df83",
+   "bytes": 278932
+  },
+  "replay.openalexWorks": {
+   "path": "datasets/samples/openalex/openalex-works-sample.jsonl",
+   "sha256": "85000b9d01ab4acd4debf793ef480c6746e9c13550d31a72c2d9cd8c04830f75",
+   "bytes": 528307
+  },
+  "replay.orcid0": {
+   "path": "datasets/samples/orcid/orcid-synthetic-9999-0000-0000-0000.xml",
+   "sha256": "39e0da7102eabb86e3ad05d54a9866ea90a575f7019662b05c95b9d35d510900",
+   "bytes": 7696
+  },
+  "replay.orcid1": {
+   "path": "datasets/samples/orcid/orcid-synthetic-9999-0000-0000-0019.xml",
+   "sha256": "16a4dd3a305351918b755b2ebed68770480d8720d30b2596df4a7815ddec2419",
+   "bytes": 6361
+  },
+  "replay.orcid2": {
+   "path": "datasets/samples/orcid/orcid-synthetic-9999-0000-0000-0027.xml",
+   "sha256": "7fccf08c04cf15f445735e332f23bab035c83a062a3e3d6b5e417447f101f28e",
+   "bytes": 6158
+  },
+  "replay.sparkAnalyticsConfig": {
+   "path": "modules/spark/conf/course/spark-analytics.conf",
+   "sha256": "81e11a012db628a8af457ddcd38ceb94b54701fa9d37d9826e71b48996e6ed6d",
+   "bytes": 7695
+  },
+  "replay.sparkAppConfig": {
+   "path": "target/spark-config/application.conf",
+   "sha256": "0a858fbfeab606d58c0cae2647cc7d7c0da86f7c67c83f4c1e065c0f91f4be71",
+   "bytes": 6760,
+   "note": "gitignored, generated before Phase 16; the file P0's Spark run read as --config (its _run-manifest input config-v1); present only in this working tree, so a replay from a fresh clone refuses"
+  },
+  "e.source.12e84274627aab7945fe089f": {
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-e-retrieval-modes-r2/sources/12e84274627aab7945fe089f.json",
+   "sha256": "c63848902b665180133a2403588d0bbaf71b32ce91b0c7d252e77a9552a2acf8",
+   "bytes": 2880
+  },
+  "e.source.567b72ab090b02284f60cb00": {
+   "path": "docs/agent-runs/phase-15/verification/experiments/p15-e-retrieval-modes-r2/sources/567b72ab090b02284f60cb00.json",
+   "sha256": "5fa84c3596d80e0f48f3b3979a344b94a9c097f3d712720de88b71768320d3c5",
+   "bytes": 2883
+  }
+ },
+ "groups": {
+  "1-entity-resolution": {
+   "decision": "D2, D2b",
+   "script": "experiments/p16-evaluation/er_summary.py (rule p16-er/2)",
+   "reportBinding": "er_summary.py refuses (exit 2) a held-out report that is not tool er-held-out-report/3 with reportSchemaVersion held-out-report-v3, whose inputs do not name the frozen split manifest by a pinned sha256, or that lacks the top-level byPath or heldOutErrors section (review B finding 6)",
+   "metrics": [
+    {
+     "id": "precision, recall, recallEndToEnd, F1, confusion (TP, FP, TN, FN, UNRESOLVED, CONFLICT)",
+     "definition": "as the held-out report defines them (er-held-out-report/3 `definitions`), per task and partition, HELD_OUT and the leak-free HELD_OUT subset, with the report's Wilson 95 % intervals; COPIED, never recomputed",
+     "input": "held-out-evaluation-report.json of the ONE held-out run (experiment p16-er-held-out), bound by its sha256",
+     "output": "1-entity-resolution/er-summary.json heldOut"
+    },
+    {
+     "id": "metrics by matching path (byPath), with the LLM row (D2b)",
+     "definition": "copied from the held-out report's top-level byPath section (er-held-out-report/3; llmRowPresent says whether an LLM_ADJUDICATED cell exists)",
+     "input": "the held-out report",
+     "output": "er-summary.json heldOut.byPath"
+    },
+    {
+     "id": "error analysis",
+     "definition": "every held-out false match, false non-match and missed match, copied from the report's top-level heldOutErrors; the cause class is assigned from the listed features by the human or documentation-engineer (rubric), not by this suite; this suite never joins labels itself",
+     "input": "the held-out report",
+     "output": "er-summary.json heldOut.heldOutErrors"
+    },
+    {
+     "id": "coverage, unresolved rate, conflict rate, invalid share, overflow share",
+     "definition": "per task: decided = accepted + rejected + unresolved + conflict; coverage = (accepted + rejected) / decided; unresolved rate = unresolved / decided; conflict rate = conflict / decided; invalid share = invalid / input; overflow share = overflow / input; Wilson intervals",
+     "input": "a2r5.collected, b2.collected, P0 ER manifest counters",
+     "output": "er-summary.json coverage"
+    },
+    {
+     "id": "decisions by path on production data",
+     "definition": "P0 byPathOutcome counters (outcome counts per resolution path on the 10k data; NOT gold metrics)",
+     "input": "P0 ER manifest",
+     "output": "er-summary.json decisionsByPathProduction"
+    },
+    {
+     "id": "LLM abstention",
+     "definition": "A2-r5 and B2 llm counters (llmDecided, llmFailedClosed, llmSkipped and reasons) and the abstention and fail-closed tests by name; their pass/fail from the fresh-clone sbt clean check",
+     "input": "a2r5.collected, b2.collected, test sources",
+     "output": "er-summary.json coverage.*.llm, abstentionTests"
+    }
+   ],
+   "abstentionTestDirs": [
+    "modules/entity-resolution/src/test/scala",
+    "modules/services/src/test/scala"
+   ],
+   "wo03Commands": {
+    "status": "WIRED (round 2): the single entry of P16-WO-01b and WO-01d is both the resolver run on the gold review queue and the one held-out evaluation; plain evaluate-held-out must NOT also run",
+    "experiment": "p16-er-held-out (p16-er-held-out.manifest.json; command experiments/p16-evaluation/run_er_held_out.sh, run once by the human)",
+    "entry": "sbt -batch \"set ThisBuild / bgCopyClasspath := false\" \"services/runMain org.scholarchain.services.er.HeldOutLlmEvaluationMain evaluate-held-out-llm --queue modules/entity-resolution/review-queue/review-queue.jsonl --labels docs/agent-runs/phase-05/verification/rule2-evaluation/combined-labels-283.csv --rule2-labels docs/agent-runs/phase-05/verification/rule2-evaluation/rule2-labels-approved.csv --split-manifest docs/agent-runs/phase-13b/verification/split-manifest-v7.json --approval-record docs/agent-runs/phase-13b/human-gate-er-split-v7.md --evaluation-approval-record docs/agent-runs/phase-16/human-gate-experiment-p16-er-held-out.md --out-dir target/experiments/p16-er-held-out/raw-run-01/held-out\"",
+    "splitManifest": "docs/agent-runs/phase-13b/verification/split-manifest-v7.json",
+    "splitApprovalRecord": "docs/agent-runs/phase-13b/human-gate-er-split-v7.md",
+    "outputs": "<outputDir>/held-out/held-out-evaluation-report.json and .md (er-held-out-report/3: byPath incl. the LLM row, heldOutErrors), <outputDir>/held-out/run/<runId>/ (adjudication/adjudications.jsonl), and the once-only claim docs/agent-runs/phase-16/verification/er-held-out-llm/run-claim.json (frozen and committed in WO-03)",
+    "exitCodes": "entry 2 usage, 3 config, 4 dependency, 8 internal; the evaluation's 0 written, 1 refused, 2 usage or input pass through; sbt runMain is not forked, so the wrapper takes the exit code from the last held_out_llm_evaluation_run summary line (exitCode), else sbt's own",
+    "modelCalls": "counters.modelCallsStarted of the summary line -> counters.json totalQueries; report inputs.llmEvaluation.providerCalls recorded beside it in held-out-run.json",
+    "collect": "python3 -I experiments/p16-evaluation/er_summary.py --manifest experiments/p16-evaluation/suite.json --held-out-report target/experiments/p16-er-held-out/raw-run-01/held-out/held-out-evaluation-report.json --out target/experiments/p16-er-held-out/collected-er-summary"
+   }
+  },
+  "2-graph-correctness": {
+   "decision": "D3",
+   "script": "experiments/p16-evaluation/graph_correctness.py (rule p16-graph/1; evidence checks p16-evidence-check/2)",
+   "sparkTestDir": "modules/spark/src/test/scala",
+   "metrics": [
+    {
+     "id": "referential integrity",
+     "definition": "per edge label: edges whose :START_ID and :END_ID are nodes of the expected labels / edges (AUTHORED Researcher->Work, COAUTHORED_WITH Researcher->Researcher, PUBLISHED_IN Work->Venue, HAS_TOPIC Work->Topic, AFFILIATED_WITH Researcher->Institution); edge-support rows whose edgeId, workId, researcherA and researcherB resolve / rows",
+     "input": "P0 neptune/*/part-*.csv and jsonl/edge-support",
+     "output": "2-graph-correctness/graph-correctness.json referentialIntegrity"
+    },
+    {
+     "id": "duplicate rate",
+     "definition": "repeated :ID / rows per label; repeated unordered COAUTHORED_WITH endpoint pairs per window / edges; Work groups sharing (normalizedTitle, year) as an indicator only",
+     "input": "P0 neptune CSV",
+     "output": "duplicateRate"
+    },
+    {
+     "id": "orphan rate",
+     "definition": "nodes without their defining relation / nodes: Researcher and Work without AUTHORED, Venue without PUBLISHED_IN, Topic without HAS_TOPIC, Institution without AFFILIATED_WITH",
+     "input": "P0 neptune CSV",
+     "output": "orphanRate"
+    },
+    {
+     "id": "coauthor-edge support rate",
+     "definition": "COAUTHORED_WITH edges with (a) edge-support rows, (b) distinct support works = jointPublicationCount, (c) both endpoints AUTHORED every support work, (d) support work years in the window / edges; each condition also alone",
+     "input": "P0 neptune CSV, jsonl/edge-support",
+     "output": "coauthorEdgeSupport"
+    },
+    {
+     "id": "Phase 15 counters",
+     "definition": "invariantsChecked and invariantFailures of the A3-r5, B3 and P0 Spark run manifests; P0 versus A3-r5 equality rows",
+     "input": "a3r5.runManifest, b3.runManifest, P0 _run-manifest.json, P0 spark/compare-phase15.json",
+     "output": "phase15Counters, p0VersusA3r5"
+    },
+    {
+     "id": "known small-graph tests (degree, component, path, community, bridge, k-core)",
+     "definition": "test(...) names in the Spark module tests matching each category's keyword pattern, cited by file, line and name; pass/fail from the WO-03 fresh-clone sbt clean check",
+     "input": "modules/spark/src/test/scala at the run commit",
+     "output": "knownSmallGraphTests"
+    },
+    {
+     "id": "sampled provenance audit",
+     "definition": "20 distinct evidence items of the answered E-r2 bundles with the smallest sha256('p16-provenance-sample/1|' + evidenceId); each traced to local graph rows, work IDs, DBLP keys and the pinned DBLP extract (record found; researcher display names without homonym suffix among the record's authors; record year = Work year); humanVerdict left for the human",
+     "input": "e.queries, P0 graph, dblp.extract",
+     "output": "provenanceAudit, provenance-audit-sheet.csv"
+    }
+   ]
+  },
+  "3-retrieval": {
+   "decision": "D4",
+   "script": "experiments/p16-evaluation/retrieval_metrics.py (rule p16-retrieval/2)",
+   "metrics": [
+    {
+     "id": "Recall@K (K = 1, 3, 5, 10) and recall over the whole list",
+     "definition": "|union of labelsMatched over the top K| / |labels|; scored queries = the labelled questions (34); an empty list scores 0",
+     "input": "e.retrievalLists, e.querySet",
+     "output": "3-retrieval/retrieval-metrics.json"
+    },
+    {
+     "id": "Precision@K",
+     "definition": "relevant items in the top K / K (K always the denominator); the labels are binary, which supports it",
+     "input": "e.retrievalLists",
+     "output": "retrieval-metrics.json"
+    },
+    {
+     "id": "MRR",
+     "definition": "mean of 1 / rank of the first relevant item (0 when none)",
+     "input": "e.retrievalLists",
+     "output": "retrieval-metrics.json"
+    },
+    {
+     "id": "nDCG",
+     "definition": "graded nDCG: NOT APPLICABLE (no graded labels). binaryNdcg@K is a labelled extra: binary gain, ideal over min(K, relevant items retrieved)",
+     "output": "retrieval-metrics.json gradedNdcg, binaryNdcg@K"
+    },
+    {
+     "id": "modes",
+     "definition": "graph-only (channel graph), vectors-only (channel semantic), fused (all, fused order): three views of ONE fused retrieval (ablation)"
+    },
+    {
+     "id": "strata",
+     "definition": "headline: headline-all (labelled questions without the connection form), graph-style-coauthors, coauthors-without-controls, text-style; apart: connection (p01-p08 and c02; labels = the two subjects named in the question, relevance a substring match, so near-true by construction: reported as 'the subjects' evidence was retrieved'); labelled POOLED figures with the connection questions included (all, graph-style), never the headline (review B finding 2)"
+    },
+    {
+     "id": "intervals",
+     "definition": "p16-bootstrap/1 over scored queries"
+    },
+    {
+     "id": "relevance consistency",
+     "definition": "each frozen relevant flag re-derived from queries.jsonl, the fetched sources and the labels by the experiment-retrieval-modes/5 rule; disagreements reported; the frozen flag is scored"
+    },
+    {
+     "id": "OpenSearch comparison",
+     "definition": "MISSING: OpenSearch was not built (optional)"
+    }
+   ]
+  },
+  "4-answer-quality": {
+   "decision": "D5",
+   "script": "experiments/p16-evaluation/answer_quality.py (rule p16-answer-quality/2)",
+   "metrics": [
+    {
+     "id": "claim support rate",
+     "definition": "returned claims VERIFIED / returned claims; and verifier claims VERIFIED / verifier claims (abstained answers included); Wilson intervals",
+     "input": "e.queries",
+     "output": "4-answer-quality/answer-quality.json"
+    },
+    {
+     "id": "contradiction rate",
+     "definition": "verifier claims CONFLICTING / verifier claims"
+    },
+    {
+     "id": "coauthor-edge validity",
+     "definition": "COAUTHOR_EDGE items cited by VERIFIED returned claims valid by p16-evidence-check/2 against the P0 graph (edge exists, endpoints, window, joint count, support set, works exist, both authored, years in window) / such items with a verdict; also over all edge items of answered bundles; items whose endpoints are absent locally (the 9 model-adjudicated pairs) counted apart"
+    },
+    {
+     "id": "graph-path validity",
+     "definition": "GRAPH_PATH items: hops exist, endpoints and windows match, chain continuous from source to target, distance = hops, hop works valid; a path with a hop missing locally and an endpoint absent from the local graph (the 9 model-adjudicated pairs) is counted apart as notInLocalGraph, as are identity and metric items of an absent researcher (review B finding 8)"
+    },
+    {
+     "id": "supporting-publication validity",
+     "definition": "distinct (question, work, people) triples cited through edge, path and metric items of VERIFIED claims where the work is a local Work node AUTHORED by every named researcher / triples"
+    },
+    {
+     "id": "identifier accuracy",
+     "definition": "identifiers in VERIFIED returned claim texts found in the text of the evidence the claim cites / identifiers; researcher, edge and work identifiers that exist in the P0 graph: found / (checked - absentLocally), where researcher and coauthor-edge IDs absent locally (the 9 model-adjudicated pairs) are counted apart and a work ID not found is a miss (review B finding 8)"
+    },
+    {
+     "id": "numerical accuracy",
+     "definition": "numbers in VERIFIED returned claim texts (identifiers removed) equal to, or rounding at the claim's decimals to, a number of the cited evidence / numbers"
+    },
+    {
+     "id": "abstention quality",
+     "definition": "designed-unsupported questions (8) that abstained or returned no VERIFIED claim / 8; false abstentions (headline) = labelled graph-style questions not expected to abstain that abstained / such questions; the 10 designed 'likely abstain' title questions reported apart; all 34 labelled as a labelled extra (review B finding 4)"
+    },
+    {
+     "id": "human rating rubric",
+     "definition": "human-rating-sheet.csv: one row per answered question, usefulness 1-5 and clarity 1-5, empty for the human; no LLM judge"
+    }
+   ]
+  },
+  "5-performance-elasticity": {
+   "decision": "D6",
+   "script": "experiments/p16-evaluation/performance.py (rule p16-performance/2)",
+   "metrics": [
+    {
+     "id": "throughput, p50, p95, p99, errors (D-r1 by client level)",
+     "definition": "answered = postStatus 200 (synchronous: D-r1 records no resultStatus and no jobState for it) or postStatus 202 with resultStatus 200 and jobState SUCCEEDED (a missing jobState is not success; review B finding 7); answeredSynchronous and answeredHandedOff reported; errors = queries - answered; throughput = answered / level wall seconds (levels.jsonl); end-to-end latency percentiles p16-percentile/1 over answered queries with p16-bootstrap/1 intervals; p99 = max when n < 100; stage latencies p50 and p95",
+     "input": "d.queries, d.levels, d.summary",
+     "output": "5-performance-elasticity/performance.json queryLoad, query-load-levels.csv"
+    },
+    {
+     "id": "scaling delay",
+     "definition": "embedding worker (C-r2, C-r3, F): first scale-out start - first send; scale-out activity duration; first worker start - first send; drain seconds; scale-in start - end of the last worker run that received messages. EMR (A1-r5, A3-r5, B1 attempts 7 and 8, B3): per instance readyAt - createdAt, initial capacity ready, scale-out instances, released events. API service: scale-out and scale-in counts in D-r1 (none: documented limitation)",
+     "input": "c2.*, c3.*, f.*, a1r5.*, a3r5.*, b1r3.*, b1r4.*, b3.*, d.summary"
+    },
+    {
+     "id": "recovery time",
+     "definition": "F: poison to dead letter = 3-poison-in-dlq condition - 1-valid-and-poison send; recovery = 4-drained condition - 3-recovery send; DLQ delta; worker totals against the contract",
+     "input": "f.summary, f.phases"
+    },
+    {
+     "id": "estimated cost",
+     "definition": "combined A and B costEstimateUsd and their parsed costNotes components; D-r1 and E-r2 model-call list-price estimates; C and F not estimated (bounds shown); largest cost drivers = components sorted by USD; the Phase 15 billed figure quoted from the human, not raw data",
+     "input": "combinedA.summary, combinedB.summary, d.summary, e.summary, c2/c3/f run records"
+    },
+    {
+     "id": "variability",
+     "definition": "bootstrap over queries (D); spread across C-r2/C-r3 and the two B1 attempts; single runs labelled one run"
+    }
+   ]
+  },
+  "6-agentic-factory": {
+   "decision": "D7",
+   "script": "experiments/p16-evaluation/factory_metrics.py (rule p16-factory/2)",
+   "metrics": [
+    {
+     "id": "M1-M8",
+     "definition": "see factoryCountingRules",
+     "input": "docs/agent-runs/phase-00 .. phase-15 (scan set pinned by scanDigestSha256)",
+     "output": "6-agentic-factory/factory-metrics.json, factory-matches.jsonl, factory-units.jsonl, human-rewrite-sheet.csv"
+    }
+   ]
+  },
+  "7-reproducibility": {
+   "decision": "D8",
+   "metrics": [
+    {
+     "id": "clean-checkout build",
+     "definition": "git clone of the repository at the signed commit into a new scratch directory, then `sbt clean check` and `scripts/check.sh` there; exit codes and full logs kept"
+    },
+    {
+     "id": "replay of the bounded pipeline (local)",
+     "definition": "replay_local_10k.sh twice (target/p16-replay-1, target/p16-replay-2); determinism_compare.py replay of each against P0 (rule p16-determinism/1: EQUAL_RAW, EQUAL_NORMALIZED, EQUAL_MASKED, DIFFERENT, missing, extra; run IDs; Spark table digests)",
+     "input": "replay.*, P0"
+    },
+    {
+     "id": "deployment from an approved plan",
+     "definition": "cited, not repeated: the Phase 15 deploy records (plan sha256 and git-sha binding) under docs/agent-runs/phase-15/; no Phase 16 deployment (D1)"
+    },
+    {
+     "id": "regenerate tables and plots",
+     "definition": "derive_all.py --list experiments/derive/final-runs.json --out target/derived/p16-regenerated, then determinism_compare.py tree against docs/agent-runs/phase-15/verification/derived (byte for byte); and this suite run twice (run-01, run-02) and tree-compared",
+     "input": "derive.finalRuns, derive.committedIndex, derive.committedSums"
+    },
+    {
+     "id": "limitation",
+     "definition": "no new AWS replay or deployment in Phase 16 (D1); the AWS evidence for both is Phase 15's"
+    }
+   ]
+  }
+ },
+ "factoryCountingRules": {
+  "rule": "p16-factory/2",
+  "phases": [
+   "phase-00",
+   "phase-01",
+   "phase-02",
+   "phase-03",
+   "phase-04",
+   "phase-05",
+   "phase-06",
+   "phase-07",
+   "phase-08",
+   "phase-09",
+   "phase-10",
+   "phase-11",
+   "phase-12",
+   "phase-13",
+   "phase-13b",
+   "phase-14",
+   "phase-15"
+  ],
+  "excludedSubtrees": [
+   "verification",
+   "drafts",
+   "work-orders"
+  ],
+  "scanDigestSha256": "fd71ca07769758fdf89529b865e3258a2c2713b9ef0af37607940445110210dc",
+  "scanFiles": 679,
+  "scanDigestRule": "sha256 over the sorted lines 'repository-relative path NUL sha256 LF' of every scanned file (Markdown files of the listed phase directories outside the top-level verification/, drafts/ and work-orders/ subtrees, plus human record files)",
+  "rulesText": "R0 report units. Report files: `agent-reports/**/*.md` and top-level `*report*.md` of a phase.\n     A unit starts at each line holding a STATUS field (`STATUS:` after markup, value DONE,\n     PARTIAL, BLOCKED, DECLINED, COMPLETE or FAILED) and ends before the next one. Owner: the\n     first known agent name in the unit's first OWNER field (searched from the STATUS line to the\n     end of the unit), else the first known agent name in the file name, else `unattributed`.\n     A unit is a REPAIR when its file name, with every agent name removed, matches R_REPAIR\n     (repair, rework, fix, correction, follow, pass2-9, roundN, attempt-2..9, review2) or its WORK ORDER field matches\n     R_REPAIR_WO; a FOLLOW-UP when it is not a repair and its file name names a lettered work order\n     (wo-12b, WO-04a); else FIRST-PASS.\n  M1 first-pass acceptance by agent. A first-pass unit of agent A in phase P is NOT accepted when\n     a repair or follow-up unit of A in P names the same work-order number, or names no work-order\n     number at all (phase-level fallback, conservative). strictRate = accepted / first-pass units.\n     linkedOnlyRate drops the fallback. Review verdicts are counted apart per review file (first\n     VERDICT line: REQUEST CHANGES / CHANGES REQUIRED / REJECT, APPROVE WITH CONDITIONS, APPROVE).\n  M2 BLOCKED-ON events: report units (agent reports and reviews) whose first BLOCKED-ON OWNER or\n     BLOCKED-ON EVIDENCE field value does not start with none, n/a, nothing or a dash.\n  M3 ownership violations caught: distinct lines matching R_OWN and R_CATCH, plus report units\n     with STATUS DECLINED.\n  M4 reviewer findings: in `reviews/**/*.md` and top-level `review*.md`, a line whose text after\n     leading markup is an optional finding ID containing a digit followed by a severity token\n     (CRITICAL, BLOCKER, HIGH, MAJOR, MEDIUM, LOW, MINOR, NIT, INFO) as its first word; the first\n     severity token counts; a repeated (ID, severity) in one file counts once. Normalised:\n     critical (CRITICAL, BLOCKER), high (HIGH, MAJOR), medium, low (LOW, MINOR), info (NIT, INFO).\n  M5 repair iterations per phase: repair units, follow-up units, review files, and the highest\n     review round number in review file names (round-NN, roundNN, rN).\n  M6 manual interventions: guarded human-written records (human-gate*.md, ratification*.md,\n     commit.txt, anywhere in the phase directory) plus run-status.md bullet lines matching R_HUMAN.\n  M7 tests or hooks that prevented an unsafe action: distinct lines matching R_HOOK (hook) or\n     R_TEST (test).\n  M8 agent-generated artifacts that required substantial human rewrite: NOT derivable from the\n     record; an empty sheet for the human.",
+  "patterns": {
+   "STATUS_RE": "\\bSTATUS\\W{0,3}:\\W{0,3}(DONE|PARTIAL|BLOCKED|DECLINED|COMPLETE|FAILED)\\b",
+   "OWNER_RE": "\\bOWNER\\W{0,3}:\\W{0,3}(.*)",
+   "WO_FIELD_RE": "\\bWORK ORDER\\W{0,3}:\\W{0,3}(.*)",
+   "BLOCKED_RE": "\\bBLOCKED-ON (OWNER|EVIDENCE)\\W{0,3}:\\W{0,3}(.*)",
+   "NONE_RE": "^\\W*(none|n/a|nothing|-|—)",
+   "R_REPAIR": "(?i)(repair|rework|fix|correction|follow|pass[-_]?[2-9]|round[-_]?\\d|attempt-[2-9]|review2)",
+   "R_REPAIR_WO": "(?i)\\b(repair|rework|re-?run|fix(es)? (for|of)|review finding|finding \\d|round \\d)",
+   "R_LETTERED": "(?i)wo-?\\d+[a-z](?![a-z])",
+   "R_WONUM": "(?i)\\bwo-?0*(\\d+)",
+   "R_OWN": "(?i)(ownership|territory|one[- ]writer|outside (its|my|their|the agent's|her|his) (territory|paths|ownership|scope)|not (its|my|their) (artifact|path|file|territory)|owner(ship)? (violation|fence|boundary)|cross[- ]boundary|path fence|write[- ]territory)",
+   "R_CATCH": "(?i)(declin|block|refus|violat|denied|\\bdeny|caught|flagged|stopp|rejected)",
+   "R_HOOK": "(?i)(guard-dangerous|PreToolUse|hook error|BLOCKED by \\.claude/hooks|stop hook|verify-tests-ran|guard (blocked|denied|refused)|blocked by the guard|the guard blocked|hook blocked)",
+   "R_TEST": "(?i)((tests?|specs?|sbt check)\\s+(caught|prevented|refused|blocked)|fail-before\\b.*\\b(caught|prevent))",
+   "R_HUMAN": "(?i)(\\bhuman:|\\b(the )?human\\b[^.]{0,60}\\b(said|chose|decided|approved|accepted|ratified|signed|wrote|asked|answered|confirmed|ruled|applied|ran|put|added|recorded|committed|rejected|requested)\\b)",
+   "R_HUMAN_FILE": "(?i)^(human-gate.*\\.md|ratification.*\\.md|commit\\.txt)$",
+   "FINDING_RE": "^(?:\\(?(?P<id>[A-Za-z0-9-]*\\d[A-Za-z0-9.'-]*)\\)?[.:)]?\\s+)?\\**\\(?(?P<sev>CRITICAL|BLOCKER|HIGH|MAJOR|MEDIUM|LOW|MINOR|NIT|INFO)\\b",
+   "VERDICT_RE": "(?i)\\bverdict\\W{0,3}:?\\W{0,3}(.*)",
+   "ROUND_RE": "(?i)(?:round[-_]?0*(\\d+)|(?<![a-z0-9])r0*(\\d+)(?![0-9]))"
+  },
+  "agents": [
+   "factory-engineer",
+   "build-engineer",
+   "domain-engineer",
+   "dataset-engineer",
+   "hadoop-engineer",
+   "entity-resolution-engineer",
+   "spark-engineer",
+   "storage-engineer",
+   "rag-engineer",
+   "service-engineer",
+   "test-engineer",
+   "code-reviewer",
+   "infra-engineer",
+   "deploy-engineer",
+   "experiment-engineer",
+   "documentation-engineer",
+   "incident-responder",
+   "dependency-updater"
+  ],
+  "severityMap": {
+   "CRITICAL": "critical",
+   "BLOCKER": "critical",
+   "HIGH": "high",
+   "MAJOR": "high",
+   "MEDIUM": "medium",
+   "LOW": "low",
+   "MINOR": "low",
+   "NIT": "info",
+   "INFO": "info"
+  },
+  "spotCheck": "the human spot-checks the counts against factory-matches.jsonl at the gate and supplies M8"
+ },
+ "redaction": {
+  "rule": "p16-redact/1",
+  "where": "experiments/p16-evaluation/p16lib.py redact(); used by freeze_p0.py and for every quoted line in factory-matches.jsonl"
+ },
+ "outputs": {
+  "root": "target/p16-evaluation/<run>/ (new directories only; files read-only; SHA256SUMS per group, RUN-SHA256SUMS per run)",
+  "frozen": "WO-03 freezes the small outputs, redacted, under docs/agent-runs/phase-16/verification/ with checksums before any conclusion (D9b)"
+ },
+ "wo03RunOrder": [
+  "p16-er-held-out (human): scripts/run-experiment.sh --manifest experiments/p16-evaluation/p16-er-held-out.manifest.json --approval-record docs/agent-runs/phase-16/human-gate-experiment-p16-er-held-out.md (dry run by experiment-engineer; --execute by the human; once)",
+  "collect: python3 -I experiments/p16-evaluation/er_summary.py --manifest experiments/p16-evaluation/suite.json --held-out-report target/experiments/p16-er-held-out/raw-run-01/held-out/held-out-evaluation-report.json --out target/experiments/p16-er-held-out/collected-er-summary; freeze the run claim docs/agent-runs/phase-16/verification/er-held-out-llm/run-claim.json (WO-03)",
+  "p16-evaluation (experiment-engineer): scripts/run-experiment.sh --manifest experiments/p16-evaluation/p16-evaluation.manifest.json --approval-record docs/agent-runs/phase-16/human-gate-experiment-p16-evaluation.md, dry run then --execute once; the command (run_p16_evaluation.sh) runs: verify-inputs; the suite twice and their tree comparison; two local replays and their comparison with P0; derive_all regeneration and its comparison with the committed derived set; a fresh clone at HEAD with sbt clean check and scripts/check.sh",
+  "freeze the small outputs (redacted, with checksums) under docs/agent-runs/phase-16/verification/ (WO-03), before any conclusion"
+ ],
+ "tests": "experiments/p16-evaluation/tests/run_tests.sh (offline; fixtures under experiments/p16-evaluation/tests/fixtures/)"
+}

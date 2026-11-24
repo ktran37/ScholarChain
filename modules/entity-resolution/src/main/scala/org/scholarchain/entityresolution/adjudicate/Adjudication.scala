@@ -301,6 +301,18 @@ trait AdjudicationGate {
 
   /** A stable descriptor of the gate (code version and artifact sha256), recorded in the run. */
   def descriptor: String
+
+  /** P16-WO-01b: true for a gate that ADMITS held-out gold pairs (the evaluation-only gate of the
+    * single held-out run, `review.HeldOutLlmEvaluation`). An adjudicator behind such a gate is NOT
+    * [[BoundedAdjudicator.firewalled]], so every production entry that requires the firewall (for
+    * example `run.ResolveEntry.runInMemory`) refuses it. The held-out firewall keeps the default.
+    */
+  def evaluationOnly: Boolean = false
+
+  /** The skip code recorded for a pair this gate refuses (default
+    * [[BoundedAdjudicator.HeldOutFirewallCode]]; the evaluation-only gate names its own).
+    */
+  def refusalCode: String = BoundedAdjudicator.HeldOutFirewallCode
 }
 
 object BoundedAdjudicator {
@@ -348,12 +360,23 @@ final class BoundedAdjudicator(
   def describe: String =
     provider.describe + gate.fold("")(g => "+firewall=" + Try(g.descriptor).getOrElse("unknown"))
 
-  /** True when this adjudicator runs behind an [[AdjudicationGate]]. */
-  def firewalled: Boolean = gate.isDefined
+  /** True when this adjudicator runs behind an [[AdjudicationGate]] that is not evaluation-only
+    * (P16-WO-01b: a gate that admits held-out pairs, or whose flag cannot be read, is not the
+    * firewall).
+    */
+  def firewalled: Boolean = gate.exists(g => !Try(g.evaluationOnly).getOrElse(true))
   def callCount: Int = calls
 
   private def gated(c: AdjudicationCandidate): Boolean =
     gate.exists(g => Try(g.refuses(c.task, c.leftId, c.rightId)).getOrElse(true))
+
+  /** The skip code of a gated pair: the gate's own code, the firewall code when it cannot be read.
+    */
+  private def gateCode: String =
+    gate
+      .flatMap(g => Try(g.refusalCode).toOption)
+      .filter(c => c != null && c.nonEmpty)
+      .getOrElse(BoundedAdjudicator.HeldOutFirewallCode)
   def counts: Map[String, Long] = counters.toMap
 
   private def bump(k: String): Unit = counters.update(k, counters.getOrElse(k, 0L) + 1)
@@ -361,7 +384,7 @@ final class BoundedAdjudicator(
   def adjudicate(c: AdjudicationCandidate, idc: IdComparison): AdjudicationOutcome = {
     val out =
       if (!cfg.enabled) AdjudicationOutcome.Skipped("LLM_DISABLED")
-      else if (gated(c)) AdjudicationOutcome.Skipped(BoundedAdjudicator.HeldOutFirewallCode)
+      else if (gated(c)) AdjudicationOutcome.Skipped(gateCode)
       else if (idc.verdict == IdVerdict.CONFLICT)
         AdjudicationOutcome.Skipped("AUTHORITATIVE_CONFLICT")
       else {

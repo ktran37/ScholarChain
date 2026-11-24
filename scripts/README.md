@@ -85,7 +85,7 @@ AWS_REGION=us-east-1 scripts/plan.sh --env course --review-only
 ### plan.sh
 
 - Purpose: a non-destructive Terraform plan for one environment, saved to a file, shown in full and summarised. It never applies (README work order item 3).
-- Command line: `scripts/plan.sh --env course [--image-tag <40-hex>] [--bootstrap] [--destroy] [--review-only] [--var-file <x>.local.tfvars] [--out-dir <dir>]`
+- Command line: `scripts/plan.sh --env course [--image-tag <40-hex>] [--bootstrap | --anthropic-secret] [--destroy] [--review-only] [--var-file <x>.local.tfvars] [--out-dir <dir>]`. `--anthropic-secret` (P16-WO-01c, Phase 16 D2b) plans only `module.identity.aws_secretsmanager_secret.this["anthropic"]` (kind `anthropic-secret`); `deploy.sh` applies it with no image, push or smoke test, and `cleanup.sh --anthropic-secret` removes it.
 - Environment variables: the caller's standard AWS environment (`AWS_PROFILE` or exported session variables, `AWS_REGION`). Refused: `TF_VAR_*`, `TF_CLI_ARGS*`, `TF_WORKSPACE`, `TF_CLI_CONFIG_FILE`, `TERRAFORM_CONFIG`, `TF_DATA_DIR`.
 - Human approval: none to plan. The caller must be the `ScholarChainReadOnly` role.
 - Evidence: `target/plans/<env>/<env>-<sha12>-<kind>-<UTC>.tfplan`, `.plan.json`, `.plan.log` (full plan text), `.init.log`, and `.plan-record.json` (schema `plan-record-v1`: plan file and sha256, git-sha, HEAD, tree state, target account masked to `********<last 4>`, Region, counts of create, update, replace, delete and import, destructive and scale-down counts, IAM changes and stateful-resource changes with addresses and actions, `applied: false`).
@@ -252,7 +252,7 @@ AWS_REGION=us-east-1 scripts/plan.sh --env course --review-only
 ### cleanup.sh
 
 - Purpose: explicit course-environment teardown, run by a human only. List mode by default.
-- Command line: `scripts/cleanup.sh --env course` (list mode); `scripts/cleanup.sh --env course --execute --approval-record docs/agent-runs/<phase>/human-gate-cleanup-<...>.md`.
+- Command line: `scripts/cleanup.sh --env course` (list mode); `scripts/cleanup.sh --env course --execute --approval-record docs/agent-runs/<phase>/human-gate-cleanup-<...>.md`. Targeted (P16-WO-01c): `scripts/cleanup.sh --env course --anthropic-secret [--execute --approval-record <record with scope: anthropic-secret and destroy-count: 1>]` removes only the Anthropic key entry, refuses a state holding anything else, requires its recovery window to be 0 days (ForceDeleteWithoutRecovery) and leaves the state empty; a record with a `scope:` line is refused by the full cleanup.
 - Human approval: the Phase 12 record (`approval: cleanup`, `environment`, the destroy count it signed, and the other keys in `--help`).
 - Kept (decision D7): the local Terraform state; `s3://<reports bucket>/evidence/` and `log-exports/` (downloaded to `target/cleanup/<run>/preserved/` and counted before any change; the count reads the JSON key list, so keys with spaces count once, and folder markers, keys ending in `/`, count neither as objects nor as files, P13-R1-09); the run's own logs; the hand-made read-only role, its ReadOnlyAccess attachment and (P15-WO-06) its inline policy `ScholarChainPlanReadS3Vectors` (the three `KEEP_ADDRESSES`, removed from state only; `lib/common.sh` `plan_protected_deletes` refuses a plan deleting any of them, by value).
 - Removed: exactly the DESTROY list printed by list mode.

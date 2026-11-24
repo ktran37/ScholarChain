@@ -394,14 +394,73 @@ plan_protected_deletes() {
           or (.type == "aws_iam_role_policy" and .change.before.role == $r))] | length' "$1"
 }
 
+# The Anthropic API key entry (P16-WO-01c; docs/agent-runs/phase-16/prompt.md D2b): the one
+# Terraform address of the targeted plan kind plan.sh --anthropic-secret, deploy.sh's
+# "anthropic-secret" kind and cleanup.sh --anthropic-secret. Metadata only (modules/identity): the
+# value is put in place by the human after the apply, outside Terraform. It is encrypted with the
+# AWS-managed key aws/secretsmanager, so no customer KMS key, alias or key policy exists to target,
+# and it has no resource policy. The ID the evaluation run reads is its name,
+# scholarchain-<env>/anthropic.
+readonly SC_ANTHROPIC_SECRET_ADDR='module.identity.aws_secretsmanager_secret.this["anthropic"]'
+
+# The managed-resource addresses of a plan's prior state (`terraform show -json` .prior_state, the
+# refreshed state the plan was made against), every module level; data sources are left out. An
+# absent prior state (an empty state) gives []. P16-WO-01c review finding 1.
+readonly SC_PRIOR_MANAGED_JQ='def mods: ., (.child_modules[]? | mods);
+  [(.prior_state.values.root_module? // {}) | mods | .resources[]? | select(.mode == "managed") | .address]'
+
 # plan_kind <plan json>: "bootstrap" when every change creates or updates only the ECR
-# repositories and their lifecycle policies (plan.sh --bootstrap), "none" when nothing changes,
-# otherwise "full". Item 29 deploy order: bootstrap first, then the full plan with the image pushed.
+# repositories and their lifecycle policies (plan.sh --bootstrap), "anthropic-secret" when every
+# change or import is of SC_ANTHROPIC_SECRET_ADDR AND the prior state holds no managed resource
+# other than that address (plan.sh --anthropic-secret against the otherwise empty Phase 16
+# state), "none" when nothing changes, otherwise "full". P16-WO-01c review finding 1: an
+# untargeted plan of a deployed environment whose only change is to the Anthropic entry is "full",
+# so deploy.sh keeps the image, services-stable, revision and smoke checks for it. Item 29 deploy
+# order: bootstrap first, then the full plan with the image pushed.
 plan_kind() {
-  jq -r '[.resource_changes[]? | select(.change.actions != ["no-op"] and .change.actions != ["read"]) | .type] as $t
+  jq -r --arg a "$SC_ANTHROPIC_SECRET_ADDR" "${SC_PRIOR_MANAGED_JQ}"' as $prior
+    | [.resource_changes[]? | select(.change.actions != ["no-op"] and .change.actions != ["read"]) | .type] as $t
+    | [.resource_changes[]? | select((.change.actions != ["no-op"] and .change.actions != ["read"]) or .change.importing != null)
+        | .address] as $all
     | if ($t | length) == 0 then "none"
+      elif ($all | all(. == $a)) and ($prior | all(. == $a)) then "anthropic-secret"
       elif ($t | all(. == "aws_ecr_repository" or . == "aws_ecr_lifecycle_policy")) then "bootstrap"
       else "full" end' "$1"
+}
+
+# anthropic_secret_plan_check <plan json> (P16-WO-01c): dies unless the plan changes exactly one
+# resource, SC_ANTHROPIC_SECRET_ADDR, creates it or updates it in place, imports nothing, and
+# keeps recovery_window_in_days = 0 (course.tfvars cleanup_mode = true), so that the teardown
+# deletes it with no recovery window (ForceDeleteWithoutRecovery, as in Phase 15). Every other
+# changed or imported address is printed. Prints nothing secret (the plan holds no value).
+anthropic_secret_plan_check() {
+  local json="$1" sel other n actions importing window
+  sel='[.resource_changes[]? | select((.change.actions != ["no-op"] and .change.actions != ["read"]) or .change.importing != null)]'
+  other="$(jq -r --arg a "$SC_ANTHROPIC_SECRET_ADDR" "${sel} | map(select(.address != \$a)) | .[] | \"\\(.change.actions | join(\",\"))\\t\\(.address)\"" "$json")" ||
+    die "cannot read the plan $json"
+  if [[ -n "$other" ]]; then
+    printf '%s\n' "$other" | sed 's/^/  /' >&2
+    die "the anthropic-secret plan changes or imports resources other than ${SC_ANTHROPIC_SECRET_ADDR} (above); refusing"
+  fi
+  n="$(jq "${sel} | length" "$json")"
+  [[ "$n" == 1 ]] || die "the anthropic-secret plan has ${n} change(s), expected exactly 1 (${SC_ANTHROPIC_SECRET_ADDR})"
+  # Review finding 1: the kind is for the otherwise empty Phase 16 state. A targeted plan of a
+  # deployed environment would be classed "full" by plan_kind, so it is refused here, early.
+  other="$(jq -r --arg a "$SC_ANTHROPIC_SECRET_ADDR" "${SC_PRIOR_MANAGED_JQ} | map(select(. != \$a)) | .[]" "$json")" ||
+    die "cannot read the prior state of the plan $json"
+  if [[ -n "$other" ]]; then
+    printf '%s\n' "$other" | head -n 20 | sed 's/^/  /' >&2
+    die "the state already holds resources other than ${SC_ANTHROPIC_SECRET_ADDR} (first 20 above); --anthropic-secret is only for an otherwise empty state; plan the environment without it"
+  fi
+  importing="$(jq -r "${sel}[0].change.importing // empty" "$json")"
+  [[ -z "$importing" ]] || die "the anthropic-secret plan imports ${SC_ANTHROPIC_SECRET_ADDR}; refusing"
+  actions="$(jq -r "${sel}[0].change.actions | join(\",\")" "$json")"
+  [[ "$actions" == "create" || "$actions" == "update" ]] ||
+    die "the anthropic-secret plan would ${actions} ${SC_ANTHROPIC_SECRET_ADDR}; only create or an in-place update is allowed (removal is scripts/cleanup.sh --anthropic-secret)"
+  window="$(jq -r "${sel}[0].change.after.recovery_window_in_days | tostring" "$json")"
+  [[ "$window" == 0 ]] ||
+    die "the Anthropic secret would have recovery_window_in_days = ${window}, not 0 (course.tfvars cleanup_mode = true); the teardown could not delete it without a recovery window"
+  ok "anthropic-secret plan: ${actions} ${SC_ANTHROPIC_SECRET_ADDR} only (recovery window 0 days, AWS-managed key aws/secretsmanager)"
 }
 
 # plan_output <plan json> <jq path under the output value>: a planned root output value, empty

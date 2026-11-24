@@ -590,4 +590,99 @@ printf '%s:%s\n' "$REPO_URL" "$OTHER" >"${FAKE_DIR}/live-image"
 run_refused "service runs another image" "is not tagged ${SRC}" bash scripts/deploy.sh --env course --plan-file "${PLANS}/service.tfplan" \
   --approval-record "$REC" --skip-smoke --report-dir "${T}/r4" --execute
 
+# ---------------------------------------------------------------- P16-WO-01c: anthropic-secret plan
+# A plan of plan.sh --anthropic-secret: applied like the bootstrap plan (no image, no push, no
+# revision check, no smoke test) under the same record checks; the plan must create exactly the
+# Anthropic key entry with recovery_window_in_days = 0. The repositories are not in state (no URL).
+ANTH_ADDR='module.identity.aws_secretsmanager_secret.this["anthropic"]'
+anth_rc() { # anth_rc <actions JSON> <recovery window>
+  jq -cn --arg a "$ANTH_ADDR" --argjson act "$1" --argjson w "$2" \
+    '[{address: $a, type: "aws_secretsmanager_secret", change: {actions: $act, before: (if $act == ["create"] then null else {} end),
+       after: (if $act == ["delete"] then null else {name: "scholarchain-course/anthropic", recovery_window_in_days: $w} end)}}]'
+}
+make_plan "${PLANS}/anthropic.tfplan" "$SRC" "$(anth_rc '["create"]' 0)" no
+REC="$(record "$SRC" "${PLANS}/anthropic.tfplan")"
+reset_fake_logs
+out="${T}/anth-dry.out"
+run_ok "anthropic-secret dry run" "$out" bash scripts/deploy.sh --env course --plan-file "${PLANS}/anthropic.tfplan" --approval-record "$REC"
+has "$out" "anthropic-secret plan for ${SRC}"
+has "$out" "anthropic-secret plan: create ${ANTH_ADDR} only (recovery window 0 days, AWS-managed key aws/secretsmanager)"
+has "$out" "1. terraform apply ${PLANS}/anthropic.tfplan (anthropic-secret: the metadata of ${ANTH_ADDR} only; no image, no service, no smoke test)"
+no_aws_calls "anthropic-secret dry run"
+no_apply "anthropic-secret dry run"
+ok "P16-WO-01c: an anthropic-secret plan is recognised by its content; the dry run names the one entry, makes no AWS call and applies nothing"
+reset_fake_logs
+out="${T}/anth-exec.out"
+run_ok "anthropic-secret execute" "$out" bash scripts/deploy.sh --env course --plan-file "${PLANS}/anthropic.tfplan" --approval-record "$REC" \
+  --report-dir "${T}/anth" --execute
+has "$out" "applied (anthropic-secret plan)"
+has "$out" "the entry scholarchain-course/anthropic exists with no value; the human puts the key in place now"
+hasnt "$out" "smoke test"
+[[ ! -s "${FAKE_DIR}/docker.log" && ! -s "${FAKE_DIR}/sbt.log" ]] || fail "the anthropic-secret deploy built or pushed an image"
+[[ "$(aws_calls)" == "$STS_CALL" ]] || fail "anthropic-secret execute AWS calls (only the identity check is expected): $(aws_calls)"
+grep -qxF "terraform apply ${PLANS}/anthropic.tfplan" "${FAKE_DIR}/events.log" || fail "the reviewed anthropic-secret plan was not applied: $(cat "${FAKE_DIR}/events.log")"
+jq -e --arg s "$SRC" '.planKind == "anthropic-secret" and .gitSha == $s and .smoke == null and .imageDigest == "n/a" and .taskDefinition == "n/a"' \
+  "${T}/anth/deployment.json" >/dev/null || fail "anthropic-secret deployment.json: $(cat "${T}/anth/deployment.json")"
+ok "P16-WO-01c: --execute applies the reviewed anthropic-secret plan with no image, no ECR, ECS or Secrets Manager call and no smoke test, and records planKind anthropic-secret"
+run_refused "--push-image with the anthropic-secret plan" "--push-image goes with the full plan; an anthropic-secret plan creates no service and runs no image" \
+  bash scripts/deploy.sh --env course --plan-file "${PLANS}/anthropic.tfplan" --approval-record "$REC" --push-image
+run_refused "--smoke-question with the anthropic-secret plan" "the --smoke-* options go with the full plan; an anthropic-secret plan has no service to smoke-test" \
+  bash scripts/deploy.sh --env course --plan-file "${PLANS}/anthropic.tfplan" --approval-record "$REC" --smoke-question "Who collaborates with whom?"
+# The same record checks as every plan: plan sha256, git-sha, cost bounds.
+make_plan "${PLANS}/anthropic-other.tfplan" "$SRC" "$(anth_rc '["create"]' 0)" no
+echo '{"padding": true}' >>"${PLANS}/anthropic-other.tfplan"
+run_refused "anthropic-secret plan that is not the reviewed file" "record plan-sha256 differs from the plan file" \
+  bash scripts/deploy.sh --env course --plan-file "${PLANS}/anthropic-other.tfplan" --approval-record "$REC"
+REC_COST="$(record "$SRC" "${PLANS}/anthropic.tfplan" no no 2.00 1.00)"
+run_refused "anthropic-secret plan over its cost bound" "estimated-cost-usd 2.00 exceeds max-cost-usd 1.00" \
+  bash scripts/deploy.sh --env course --plan-file "${PLANS}/anthropic.tfplan" --approval-record "$REC_COST"
+make_plan "${PLANS}/anthropic-window.tfplan" "$SRC" "$(anth_rc '["create"]' 7)" no
+REC_W="$(record "$SRC" "${PLANS}/anthropic-window.tfplan")"
+reset_fake_logs
+run_refused "anthropic-secret plan with a 7-day recovery window" "would have recovery_window_in_days = 7, not 0" \
+  bash scripts/deploy.sh --env course --plan-file "${PLANS}/anthropic-window.tfplan" --approval-record "$REC_W" --execute
+no_apply "anthropic-secret plan with a 7-day recovery window"
+make_plan "${PLANS}/anthropic-delete.tfplan" "$SRC" "$(anth_rc '["delete"]' 0)" no
+REC_D="$(record "$SRC" "${PLANS}/anthropic-delete.tfplan")"
+run_refused "anthropic-secret delete under allow-destructive: no" "the plan deletes or replaces 1 resource(s) and the record says allow-destructive: no" \
+  bash scripts/deploy.sh --env course --plan-file "${PLANS}/anthropic-delete.tfplan" --approval-record "$REC_D" --execute
+REC_D="$(record "$SRC" "${PLANS}/anthropic-delete.tfplan" yes)"
+reset_fake_logs
+run_refused "anthropic-secret delete under allow-destructive: yes" "only create or an in-place update is allowed (removal is scripts/cleanup.sh --anthropic-secret)" \
+  bash scripts/deploy.sh --env course --plan-file "${PLANS}/anthropic-delete.tfplan" --approval-record "$REC_D" --execute
+no_apply "anthropic-secret delete"
+ok "P16-WO-01c: an anthropic-secret plan is refused with --push-image or a smoke option, when it is not the reviewed file, over its cost bound, with a recovery window other than 0, or when it deletes the entry (allow-destructive no or yes)"
+# prior_plan <plan file> <prior managed addresses JSON array>: adds .prior_state (terraform show -json shape).
+prior_plan() {
+  jq --argjson p "$2" '. + {prior_state: {values: {root_module: {child_modules: [{address: "module.x",
+    resources: [$p[] | {address: ., mode: "managed"}]}]}}}}' "$1" >"$1.tmp" && mv "$1.tmp" "$1"
+}
+# Review finding 1: an UNTARGETED plan of a deployed environment whose only change is an update of
+# the Anthropic entry is a full plan: the image, services-stable, revision and smoke checks stay.
+make_plan "${PLANS}/anthropic-on-deployed.tfplan" "$SRC" "$(anth_rc '["update"]' 0)"
+prior_plan "${PLANS}/anthropic-on-deployed.tfplan" "[\"${ANTH_ADDR//\"/\\\"}\", \"module.runtime.aws_ecs_service.services\", \"module.runtime.aws_ecr_repository.this[\\\"services\\\"]\"]"
+REC_DEP="$(record "$SRC" "${PLANS}/anthropic-on-deployed.tfplan")"
+reset_fake_logs
+out="${T}/anth-deployed.out"
+run_ok "Anthropic-entry-only plan of a deployed environment (dry run)" "$out" \
+  bash scripts/deploy.sh --env course --plan-file "${PLANS}/anthropic-on-deployed.tfplan" --approval-record "$REC_DEP"
+has "$out" "full plan for ${SRC}"
+has "$out" "require <services repository>:${SRC} and <batch repository>:${SRC} to exist in ECR (read-only); refuse otherwise"
+has "$out" "scripts/smoke-test.sh --env course"
+hasnt "$out" "anthropic-secret"
+ok "P16-WO-01c review finding 1: an untargeted plan whose only change is the Anthropic entry, on a deployed state, is a full plan (image check, revision check and smoke test kept)"
+# Review finding 5: an in-place update of the entry (the state holds only it) is applied as the anthropic-secret kind.
+make_plan "${PLANS}/anthropic-update.tfplan" "$SRC" "$(anth_rc '["update"]' 0)" no
+prior_plan "${PLANS}/anthropic-update.tfplan" "[\"${ANTH_ADDR//\"/\\\"}\"]"
+REC_UPD="$(record "$SRC" "${PLANS}/anthropic-update.tfplan")"
+reset_fake_logs
+out="${T}/anth-update.out"
+run_ok "anthropic-secret in-place update, execute" "$out" bash scripts/deploy.sh --env course --plan-file "${PLANS}/anthropic-update.tfplan" \
+  --approval-record "$REC_UPD" --report-dir "${T}/anth-upd" --execute
+has "$out" "anthropic-secret plan: update ${ANTH_ADDR} only (recovery window 0 days, AWS-managed key aws/secretsmanager)"
+has "$out" "applied (anthropic-secret plan)"
+[[ "$(aws_calls)" == "$STS_CALL" ]] || fail "anthropic-secret update AWS calls: $(aws_calls)"
+[[ "$(jq -r .planKind "${T}/anth-upd/deployment.json")" == anthropic-secret ]] || fail "update deployment.json planKind"
+ok "P16-WO-01c review finding 5: an in-place update of the Anthropic entry (state holds only it) is applied as anthropic-secret, no image or smoke test"
+
 echo "PASS: ${PASS} checks (scripts/deploy.sh; offline, fakes only)"

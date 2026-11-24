@@ -1,0 +1,401 @@
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/11/23 19:15:35 WARN Utils: Your hostname, <HOST> resolves to a loopback address: 127.0.0.1; using <PRIVATE-IPV4> instead (on interface en0)
+26/11/23 19:15:35 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+26/11/23 19:15:35 INFO SparkContext: Running Spark version 3.5.9
+26/11/23 19:15:35 INFO SparkContext: OS info Mac OS X, 27.2.1, aarch64
+26/11/23 19:15:35 INFO SparkContext: Java version 17.0.20.1
+26/11/23 19:15:35 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/11/23 19:15:35 INFO ResourceUtils: ==============================================================
+26/11/23 19:15:35 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/11/23 19:15:35 INFO ResourceUtils: ==============================================================
+26/11/23 19:15:35 INFO SparkContext: Submitted application: scholarchain-phase6
+26/11/23 19:15:35 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/11/23 19:15:35 INFO ResourceProfile: Limiting resource is cpu
+26/11/23 19:15:35 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/11/23 19:15:35 INFO SecurityManager: Changing view acls to: <USER>
+26/11/23 19:15:35 INFO SecurityManager: Changing modify acls to: <USER>
+26/11/23 19:15:35 INFO SecurityManager: Changing view acls groups to: 
+26/11/23 19:15:35 INFO SecurityManager: Changing modify acls groups to: 
+26/11/23 19:15:35 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: <USER>; groups with view permissions: EMPTY; users with modify permissions: <USER>; groups with modify permissions: EMPTY
+26/11/23 19:15:36 INFO Utils: Successfully started service 'sparkDriver' on port 53530.
+26/11/23 19:15:36 INFO SparkEnv: Registering MapOutputTracker
+26/11/23 19:15:36 INFO SparkEnv: Registering BlockManagerMaster
+26/11/23 19:15:36 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/11/23 19:15:36 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/11/23 19:15:36 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/11/23 19:15:36 INFO DiskBlockManager: Created local directory at /private<TMPDIR>/T/blockmgr-148edcaa-49d9-4231-a0eb-2d9473210aa3
+26/11/23 19:15:36 INFO MemoryStore: MemoryStore started with capacity 4.6 GiB
+26/11/23 19:15:36 INFO SparkEnv: Registering OutputCommitCoordinator
+26/11/23 19:15:36 INFO Executor: Starting executor ID driver on host <PRIVATE-IPV4>
+26/11/23 19:15:36 INFO Executor: OS info Mac OS X, 27.2.1, aarch64
+26/11/23 19:15:36 INFO Executor: Java version 17.0.20.1
+26/11/23 19:15:36 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/11/23 19:15:36 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@45bf6f39 for default.
+26/11/23 19:15:36 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 53531.
+26/11/23 19:15:36 INFO NettyBlockTransferService: Server created on <PRIVATE-IPV4>:53531
+26/11/23 19:15:36 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/11/23 19:15:36 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, <PRIVATE-IPV4>, 53531, None)
+26/11/23 19:15:36 INFO BlockManagerMasterEndpoint: Registering block manager <PRIVATE-IPV4>:53531 with 4.6 GiB RAM, BlockManagerId(driver, <PRIVATE-IPV4>, 53531, None)
+26/11/23 19:15:36 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, <PRIVATE-IPV4>, 53531, None)
+26/11/23 19:15:36 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, <PRIVATE-IPV4>, 53531, None)
+26/11/23 19:15:36 INFO SharedState: Setting hive.metastore.warehouse.dir ('null') to the value of spark.sql.warehouse.dir.
+26/11/23 19:15:36 INFO SharedState: Warehouse path is 'file:<REPO>/spark-warehouse'.
+26/11/23 19:15:36 INFO MemoryStore: Block broadcast_0 stored as values in memory (estimated size 221.7 KiB, free 4.6 GiB)
+26/11/23 19:15:36 INFO MemoryStore: Block broadcast_0_piece0 stored as bytes in memory (estimated size 32.7 KiB, free 4.6 GiB)
+26/11/23 19:15:36 INFO BlockManagerInfo: Added broadcast_0_piece0 in memory on <PRIVATE-IPV4>:53531 (size: 32.7 KiB, free: 4.6 GiB)
+26/11/23 19:15:36 INFO SparkContext: Created broadcast 0 from sequenceFile at Inputs.scala:73
+26/11/23 19:15:36 INFO MemoryStore: Block broadcast_1 stored as values in memory (estimated size 221.7 KiB, free 4.6 GiB)
+26/11/23 19:15:36 INFO MemoryStore: Block broadcast_1_piece0 stored as bytes in memory (estimated size 32.7 KiB, free 4.6 GiB)
+26/11/23 19:15:36 INFO BlockManagerInfo: Added broadcast_1_piece0 in memory on <PRIVATE-IPV4>:53531 (size: 32.7 KiB, free: 4.6 GiB)
+26/11/23 19:15:36 INFO SparkContext: Created broadcast 1 from sequenceFile at Inputs.scala:73
+26/11/23 19:15:36 INFO MemoryStore: Block broadcast_2 stored as values in memory (estimated size 221.7 KiB, free 4.6 GiB)
+26/11/23 19:15:36 INFO MemoryStore: Block broadcast_2_piece0 stored as bytes in memory (estimated size 32.7 KiB, free 4.6 GiB)
+26/11/23 19:15:36 INFO BlockManagerInfo: Added broadcast_2_piece0 in memory on <PRIVATE-IPV4>:53531 (size: 32.7 KiB, free: 4.6 GiB)
+26/11/23 19:15:36 INFO SparkContext: Created broadcast 2 from sequenceFile at Inputs.scala:73
+26/11/23 19:15:36 INFO MemoryStore: Block broadcast_3 stored as values in memory (estimated size 221.7 KiB, free 4.6 GiB)
+26/11/23 19:15:36 INFO MemoryStore: Block broadcast_3_piece0 stored as bytes in memory (estimated size 32.7 KiB, free 4.6 GiB)
+26/11/23 19:15:36 INFO BlockManagerInfo: Added broadcast_3_piece0 in memory on <PRIVATE-IPV4>:53531 (size: 32.7 KiB, free: 4.6 GiB)
+26/11/23 19:15:36 INFO SparkContext: Created broadcast 3 from sequenceFile at Inputs.scala:73
+26/11/23 19:15:36 INFO MemoryStore: Block broadcast_4 stored as values in memory (estimated size 221.7 KiB, free 4.6 GiB)
+26/11/23 19:15:36 INFO MemoryStore: Block broadcast_4_piece0 stored as bytes in memory (estimated size 32.7 KiB, free 4.6 GiB)
+26/11/23 19:15:36 INFO BlockManagerInfo: Added broadcast_4_piece0 in memory on <PRIVATE-IPV4>:53531 (size: 32.7 KiB, free: 4.6 GiB)
+26/11/23 19:15:36 INFO SparkContext: Created broadcast 4 from sequenceFile at Inputs.scala:73
+26/11/23 19:15:36 INFO MemoryStore: Block broadcast_5 stored as values in memory (estimated size 221.7 KiB, free 4.6 GiB)
+26/11/23 19:15:36 INFO MemoryStore: Block broadcast_5_piece0 stored as bytes in memory (estimated size 32.7 KiB, free 4.6 GiB)
+26/11/23 19:15:36 INFO BlockManagerInfo: Added broadcast_5_piece0 in memory on <PRIVATE-IPV4>:53531 (size: 32.7 KiB, free: 4.6 GiB)
+26/11/23 19:15:36 INFO SparkContext: Created broadcast 5 from sequenceFile at Inputs.scala:73
+26/11/23 19:15:36 INFO MemoryStore: Block broadcast_6 stored as values in memory (estimated size 221.7 KiB, free 4.6 GiB)
+26/11/23 19:15:36 INFO MemoryStore: Block broadcast_6_piece0 stored as bytes in memory (estimated size 32.7 KiB, free 4.6 GiB)
+26/11/23 19:15:36 INFO BlockManagerInfo: Added broadcast_6_piece0 in memory on <PRIVATE-IPV4>:53531 (size: 32.7 KiB, free: 4.6 GiB)
+26/11/23 19:15:36 INFO SparkContext: Created broadcast 6 from sequenceFile at Inputs.scala:73
+26/11/23 19:15:36 INFO MemoryStore: Block broadcast_7 stored as values in memory (estimated size 221.7 KiB, free 4.6 GiB)
+26/11/23 19:15:36 INFO MemoryStore: Block broadcast_7_piece0 stored as bytes in memory (estimated size 32.7 KiB, free 4.6 GiB)
+26/11/23 19:15:36 INFO BlockManagerInfo: Added broadcast_7_piece0 in memory on <PRIVATE-IPV4>:53531 (size: 32.7 KiB, free: 4.6 GiB)
+26/11/23 19:15:36 INFO SparkContext: Created broadcast 7 from textFile at Inputs.scala:238
+26/11/23 19:15:36 INFO MemoryStore: Block broadcast_8 stored as values in memory (estimated size 221.7 KiB, free 4.6 GiB)
+26/11/23 19:15:36 INFO MemoryStore: Block broadcast_8_piece0 stored as bytes in memory (estimated size 32.7 KiB, free 4.6 GiB)
+26/11/23 19:15:36 INFO BlockManagerInfo: Added broadcast_8_piece0 in memory on <PRIVATE-IPV4>:53531 (size: 32.7 KiB, free: 4.6 GiB)
+26/11/23 19:15:36 INFO SparkContext: Created broadcast 8 from textFile at Inputs.scala:238
+26/11/23 19:15:36 INFO MemoryStore: Block broadcast_9 stored as values in memory (estimated size 221.7 KiB, free 4.6 GiB)
+26/11/23 19:15:36 INFO MemoryStore: Block broadcast_9_piece0 stored as bytes in memory (estimated size 32.7 KiB, free 4.6 GiB)
+26/11/23 19:15:36 INFO BlockManagerInfo: Added broadcast_9_piece0 in memory on <PRIVATE-IPV4>:53531 (size: 32.7 KiB, free: 4.6 GiB)
+26/11/23 19:15:36 INFO SparkContext: Created broadcast 9 from textFile at Inputs.scala:238
+26/11/23 19:15:37 INFO FileInputFormat: Total input files to process : 1
+26/11/23 19:15:37 INFO FileInputFormat: Total input files to process : 1
+26/11/23 19:15:37 INFO FileInputFormat: Total input files to process : 2
+26/11/23 19:15:37 INFO FileInputFormat: Total input files to process : 4
+26/11/23 19:15:37 INFO FileInputFormat: Total input files to process : 2
+26/11/23 19:15:37 INFO FileInputFormat: Total input files to process : 2
+26/11/23 19:15:37 INFO FileInputFormat: Total input files to process : 4
+26/11/23 19:15:37 INFO FileInputFormat: Total input files to process : 2
+26/11/23 19:15:37 INFO FileInputFormat: Total input files to process : 2
+26/11/23 19:15:37 INFO FileInputFormat: Total input files to process : 8
+26/11/23 19:15:37 INFO SparkContext: Starting job: takeOrdered at SparkSupport.scala:321
+26/11/23 19:15:37 INFO DAGScheduler: Registering RDD 60 (distinct at Pipeline.scala:93) as input to shuffle 0
+26/11/23 19:15:37 INFO DAGScheduler: Got job 0 (takeOrdered at SparkSupport.scala:321) with 8 output partitions
+26/11/23 19:15:37 INFO DAGScheduler: Final stage: ResultStage 1 (takeOrdered at SparkSupport.scala:321)
+26/11/23 19:15:37 INFO DAGScheduler: Parents of final stage: List(ShuffleMapStage 0)
+26/11/23 19:15:37 INFO DAGScheduler: Missing parents: List(ShuffleMapStage 0)
+26/11/23 19:15:37 INFO DAGScheduler: Submitting ShuffleMapStage 0 (MapPartitionsRDD[60] at distinct at Pipeline.scala:93), which has no missing parents
+26/11/23 19:15:37 INFO MemoryStore: Block broadcast_10 stored as values in memory (estimated size 9.3 KiB, free 4.6 GiB)
+26/11/23 19:15:37 INFO MemoryStore: Block broadcast_10_piece0 stored as bytes in memory (estimated size 4.9 KiB, free 4.6 GiB)
+26/11/23 19:15:37 INFO BlockManagerInfo: Added broadcast_10_piece0 in memory on <PRIVATE-IPV4>:53531 (size: 4.9 KiB, free: 4.6 GiB)
+26/11/23 19:15:37 INFO SparkContext: Created broadcast 10 from broadcast at DAGScheduler.scala:1611
+26/11/23 19:15:37 INFO DAGScheduler: Submitting 8 missing tasks from ShuffleMapStage 0 (MapPartitionsRDD[60] at distinct at Pipeline.scala:93) (first 15 tasks are for partitions Vector(0, 1, 2, 3, 4, 5, 6, 7))
+26/11/23 19:15:37 INFO TaskSchedulerImpl: Adding task set 0.0 with 8 tasks resource profile 0
+26/11/23 19:15:37 INFO TaskSetManager: Starting task 0.0 in stage 0.0 (TID 0) (<PRIVATE-IPV4>, executor driver, partition 0, PROCESS_LOCAL, 9258 bytes) 
+26/11/23 19:15:37 INFO TaskSetManager: Starting task 1.0 in stage 0.0 (TID 1) (<PRIVATE-IPV4>, executor driver, partition 1, PROCESS_LOCAL, 9258 bytes) 
+26/11/23 19:15:37 INFO TaskSetManager: Starting task 2.0 in stage 0.0 (TID 2) (<PRIVATE-IPV4>, executor driver, partition 2, PROCESS_LOCAL, 9258 bytes) 
+26/11/23 19:15:37 INFO TaskSetManager: Starting task 3.0 in stage 0.0 (TID 3) (<PRIVATE-IPV4>, executor driver, partition 3, PROCESS_LOCAL, 9258 bytes) 
+26/11/23 19:15:37 INFO TaskSetManager: Starting task 4.0 in stage 0.0 (TID 4) (<PRIVATE-IPV4>, executor driver, partition 4, PROCESS_LOCAL, 9258 bytes) 
+26/11/23 19:15:37 INFO TaskSetManager: Starting task 5.0 in stage 0.0 (TID 5) (<PRIVATE-IPV4>, executor driver, partition 5, PROCESS_LOCAL, 9258 bytes) 
+26/11/23 19:15:37 INFO TaskSetManager: Starting task 6.0 in stage 0.0 (TID 6) (<PRIVATE-IPV4>, executor driver, partition 6, PROCESS_LOCAL, 9258 bytes) 
+26/11/23 19:15:37 INFO TaskSetManager: Starting task 7.0 in stage 0.0 (TID 7) (<PRIVATE-IPV4>, executor driver, partition 7, PROCESS_LOCAL, 9258 bytes) 
+26/11/23 19:15:37 INFO Executor: Running task 2.0 in stage 0.0 (TID 2)
+26/11/23 19:15:37 INFO Executor: Running task 4.0 in stage 0.0 (TID 4)
+26/11/23 19:15:37 INFO Executor: Running task 3.0 in stage 0.0 (TID 3)
+26/11/23 19:15:37 INFO Executor: Running task 1.0 in stage 0.0 (TID 1)
+26/11/23 19:15:37 INFO Executor: Running task 0.0 in stage 0.0 (TID 0)
+26/11/23 19:15:37 INFO Executor: Running task 5.0 in stage 0.0 (TID 5)
+26/11/23 19:15:37 INFO Executor: Running task 6.0 in stage 0.0 (TID 6)
+26/11/23 19:15:37 INFO Executor: Running task 7.0 in stage 0.0 (TID 7)
+26/11/23 19:15:37 INFO HadoopRDD: Input split: file:<REPO>/target/p16-local-preflight/er/raw/run-3727afd746e0bad33a0196df9d19b626/links/task=RESEARCHER_IDENTITY/canonical-links.jsonl:11052678+1578960
+26/11/23 19:15:37 INFO HadoopRDD: Input split: file:<REPO>/target/p16-local-preflight/er/raw/run-3727afd746e0bad33a0196df9d19b626/links/task=RESEARCHER_IDENTITY/canonical-links.jsonl:0+1578954
+26/11/23 19:15:37 INFO HadoopRDD: Input split: file:<REPO>/target/p16-local-preflight/er/raw/run-3727afd746e0bad33a0196df9d19b626/links/task=RESEARCHER_IDENTITY/canonical-links.jsonl:3157908+1578954
+26/11/23 19:15:37 INFO HadoopRDD: Input split: file:<REPO>/target/p16-local-preflight/er/raw/run-3727afd746e0bad33a0196df9d19b626/links/task=RESEARCHER_IDENTITY/canonical-links.jsonl:9473724+1578954
+26/11/23 19:15:37 INFO HadoopRDD: Input split: file:<REPO>/target/p16-local-preflight/er/raw/run-3727afd746e0bad33a0196df9d19b626/links/task=RESEARCHER_IDENTITY/canonical-links.jsonl:1578954+1578954
+26/11/23 19:15:37 INFO HadoopRDD: Input split: file:<REPO>/target/p16-local-preflight/er/raw/run-3727afd746e0bad33a0196df9d19b626/links/task=RESEARCHER_IDENTITY/canonical-links.jsonl:6315816+1578954
+26/11/23 19:15:37 INFO HadoopRDD: Input split: file:<REPO>/target/p16-local-preflight/er/raw/run-3727afd746e0bad33a0196df9d19b626/links/task=RESEARCHER_IDENTITY/canonical-links.jsonl:7894770+1578954
+26/11/23 19:15:37 INFO HadoopRDD: Input split: file:<REPO>/target/p16-local-preflight/er/raw/run-3727afd746e0bad33a0196df9d19b626/links/task=RESEARCHER_IDENTITY/canonical-links.jsonl:4736862+1578954
+26/11/23 19:15:37 INFO Executor: Finished task 0.0 in stage 0.0 (TID 0). 1395 bytes result sent to driver
+26/11/23 19:15:37 INFO Executor: Finished task 4.0 in stage 0.0 (TID 4). 1438 bytes result sent to driver
+26/11/23 19:15:37 INFO Executor: Finished task 7.0 in stage 0.0 (TID 7). 1395 bytes result sent to driver
+26/11/23 19:15:37 INFO Executor: Finished task 1.0 in stage 0.0 (TID 1). 1395 bytes result sent to driver
+26/11/23 19:15:37 INFO Executor: Finished task 5.0 in stage 0.0 (TID 5). 1438 bytes result sent to driver
+26/11/23 19:15:37 INFO Executor: Finished task 3.0 in stage 0.0 (TID 3). 1438 bytes result sent to driver
+26/11/23 19:15:37 INFO Executor: Finished task 2.0 in stage 0.0 (TID 2). 1395 bytes result sent to driver
+26/11/23 19:15:37 INFO Executor: Finished task 6.0 in stage 0.0 (TID 6). 1395 bytes result sent to driver
+26/11/23 19:15:37 INFO TaskSetManager: Finished task 0.0 in stage 0.0 (TID 0) in 320 ms on <PRIVATE-IPV4> (executor driver) (1/8)
+26/11/23 19:15:37 INFO TaskSetManager: Finished task 5.0 in stage 0.0 (TID 5) in 314 ms on <PRIVATE-IPV4> (executor driver) (2/8)
+26/11/23 19:15:37 INFO TaskSetManager: Finished task 2.0 in stage 0.0 (TID 2) in 315 ms on <PRIVATE-IPV4> (executor driver) (3/8)
+26/11/23 19:15:37 INFO TaskSetManager: Finished task 1.0 in stage 0.0 (TID 1) in 315 ms on <PRIVATE-IPV4> (executor driver) (4/8)
+26/11/23 19:15:37 INFO TaskSetManager: Finished task 7.0 in stage 0.0 (TID 7) in 315 ms on <PRIVATE-IPV4> (executor driver) (5/8)
+26/11/23 19:15:37 INFO TaskSetManager: Finished task 4.0 in stage 0.0 (TID 4) in 316 ms on <PRIVATE-IPV4> (executor driver) (6/8)
+26/11/23 19:15:37 INFO TaskSetManager: Finished task 3.0 in stage 0.0 (TID 3) in 316 ms on <PRIVATE-IPV4> (executor driver) (7/8)
+26/11/23 19:15:37 INFO TaskSetManager: Finished task 6.0 in stage 0.0 (TID 6) in 315 ms on <PRIVATE-IPV4> (executor driver) (8/8)
+26/11/23 19:15:37 INFO TaskSchedulerImpl: Removed TaskSet 0.0, whose tasks have all completed, from pool 
+26/11/23 19:15:37 INFO DAGScheduler: ShuffleMapStage 0 (distinct at Pipeline.scala:93) finished in 0.346 s
+26/11/23 19:15:37 INFO DAGScheduler: looking for newly runnable stages
+26/11/23 19:15:37 INFO DAGScheduler: running: HashSet()
+26/11/23 19:15:37 INFO DAGScheduler: waiting: HashSet(ResultStage 1)
+26/11/23 19:15:37 INFO DAGScheduler: failed: HashSet()
+26/11/23 19:15:37 INFO DAGScheduler: Submitting ResultStage 1 (MapPartitionsRDD[63] at takeOrdered at SparkSupport.scala:321), which has no missing parents
+26/11/23 19:15:37 INFO MemoryStore: Block broadcast_11 stored as values in memory (estimated size 7.1 KiB, free 4.6 GiB)
+26/11/23 19:15:37 INFO MemoryStore: Block broadcast_11_piece0 stored as bytes in memory (estimated size 3.7 KiB, free 4.6 GiB)
+26/11/23 19:15:37 INFO BlockManagerInfo: Added broadcast_11_piece0 in memory on <PRIVATE-IPV4>:53531 (size: 3.7 KiB, free: 4.6 GiB)
+26/11/23 19:15:37 INFO SparkContext: Created broadcast 11 from broadcast at DAGScheduler.scala:1611
+26/11/23 19:15:37 INFO DAGScheduler: Submitting 8 missing tasks from ResultStage 1 (MapPartitionsRDD[63] at takeOrdered at SparkSupport.scala:321) (first 15 tasks are for partitions Vector(0, 1, 2, 3, 4, 5, 6, 7))
+26/11/23 19:15:37 INFO TaskSchedulerImpl: Adding task set 1.0 with 8 tasks resource profile 0
+26/11/23 19:15:37 INFO TaskSetManager: Starting task 7.0 in stage 1.0 (TID 8) (<PRIVATE-IPV4>, executor driver, partition 7, NODE_LOCAL, 8897 bytes) 
+26/11/23 19:15:37 INFO TaskSetManager: Starting task 0.0 in stage 1.0 (TID 9) (<PRIVATE-IPV4>, executor driver, partition 0, PROCESS_LOCAL, 8897 bytes) 
+26/11/23 19:15:37 INFO TaskSetManager: Starting task 1.0 in stage 1.0 (TID 10) (<PRIVATE-IPV4>, executor driver, partition 1, PROCESS_LOCAL, 8897 bytes) 
+26/11/23 19:15:37 INFO TaskSetManager: Starting task 2.0 in stage 1.0 (TID 11) (<PRIVATE-IPV4>, executor driver, partition 2, PROCESS_LOCAL, 8897 bytes) 
+26/11/23 19:15:37 INFO TaskSetManager: Starting task 3.0 in stage 1.0 (TID 12) (<PRIVATE-IPV4>, executor driver, partition 3, PROCESS_LOCAL, 8897 bytes) 
+26/11/23 19:15:37 INFO TaskSetManager: Starting task 4.0 in stage 1.0 (TID 13) (<PRIVATE-IPV4>, executor driver, partition 4, PROCESS_LOCAL, 8897 bytes) 
+26/11/23 19:15:37 INFO TaskSetManager: Starting task 5.0 in stage 1.0 (TID 14) (<PRIVATE-IPV4>, executor driver, partition 5, PROCESS_LOCAL, 8897 bytes) 
+26/11/23 19:15:37 INFO TaskSetManager: Starting task 6.0 in stage 1.0 (TID 15) (<PRIVATE-IPV4>, executor driver, partition 6, PROCESS_LOCAL, 8897 bytes) 
+26/11/23 19:15:37 INFO Executor: Running task 1.0 in stage 1.0 (TID 10)
+26/11/23 19:15:37 INFO Executor: Running task 7.0 in stage 1.0 (TID 8)
+26/11/23 19:15:37 INFO Executor: Running task 0.0 in stage 1.0 (TID 9)
+26/11/23 19:15:37 INFO Executor: Running task 3.0 in stage 1.0 (TID 12)
+26/11/23 19:15:37 INFO Executor: Running task 5.0 in stage 1.0 (TID 14)
+26/11/23 19:15:37 INFO Executor: Running task 4.0 in stage 1.0 (TID 13)
+26/11/23 19:15:37 INFO Executor: Running task 6.0 in stage 1.0 (TID 15)
+26/11/23 19:15:37 INFO Executor: Running task 2.0 in stage 1.0 (TID 11)
+26/11/23 19:15:37 INFO ShuffleBlockFetcherIterator: Getting 0 (0.0 B) non-empty blocks including 0 (0.0 B) local and 0 (0.0 B) host-local and 0 (0.0 B) push-merged-local and 0 (0.0 B) remote blocks
+26/11/23 19:15:37 INFO ShuffleBlockFetcherIterator: Getting 0 (0.0 B) non-empty blocks including 0 (0.0 B) local and 0 (0.0 B) host-local and 0 (0.0 B) push-merged-local and 0 (0.0 B) remote blocks
+26/11/23 19:15:37 INFO ShuffleBlockFetcherIterator: Getting 0 (0.0 B) non-empty blocks including 0 (0.0 B) local and 0 (0.0 B) host-local and 0 (0.0 B) push-merged-local and 0 (0.0 B) remote blocks
+26/11/23 19:15:37 INFO ShuffleBlockFetcherIterator: Getting 0 (0.0 B) non-empty blocks including 0 (0.0 B) local and 0 (0.0 B) host-local and 0 (0.0 B) push-merged-local and 0 (0.0 B) remote blocks
+26/11/23 19:15:37 INFO ShuffleBlockFetcherIterator: Getting 0 (0.0 B) non-empty blocks including 0 (0.0 B) local and 0 (0.0 B) host-local and 0 (0.0 B) push-merged-local and 0 (0.0 B) remote blocks
+26/11/23 19:15:37 INFO ShuffleBlockFetcherIterator: Getting 0 (0.0 B) non-empty blocks including 0 (0.0 B) local and 0 (0.0 B) host-local and 0 (0.0 B) push-merged-local and 0 (0.0 B) remote blocks
+26/11/23 19:15:37 INFO ShuffleBlockFetcherIterator: Getting 0 (0.0 B) non-empty blocks including 0 (0.0 B) local and 0 (0.0 B) host-local and 0 (0.0 B) push-merged-local and 0 (0.0 B) remote blocks
+26/11/23 19:15:37 INFO ShuffleBlockFetcherIterator: Getting 8 (640.0 B) non-empty blocks including 8 (640.0 B) local and 0 (0.0 B) host-local and 0 (0.0 B) push-merged-local and 0 (0.0 B) remote blocks
+26/11/23 19:15:37 INFO ShuffleBlockFetcherIterator: Started 0 remote fetches in 3 ms
+26/11/23 19:15:37 INFO ShuffleBlockFetcherIterator: Started 0 remote fetches in 3 ms
+26/11/23 19:15:37 INFO ShuffleBlockFetcherIterator: Started 0 remote fetches in 4 ms
+26/11/23 19:15:37 INFO ShuffleBlockFetcherIterator: Started 0 remote fetches in 4 ms
+26/11/23 19:15:37 INFO ShuffleBlockFetcherIterator: Started 0 remote fetches in 4 ms
+26/11/23 19:15:37 INFO ShuffleBlockFetcherIterator: Started 0 remote fetches in 4 ms
+26/11/23 19:15:37 INFO ShuffleBlockFetcherIterator: Started 0 remote fetches in 4 ms
+26/11/23 19:15:37 INFO ShuffleBlockFetcherIterator: Started 0 remote fetches in 4 ms
+26/11/23 19:15:37 INFO Executor: Finished task 5.0 in stage 1.0 (TID 14). 1902 bytes result sent to driver
+26/11/23 19:15:37 INFO TaskSetManager: Finished task 5.0 in stage 1.0 (TID 14) in 23 ms on <PRIVATE-IPV4> (executor driver) (1/8)
+26/11/23 19:15:37 INFO Executor: Finished task 3.0 in stage 1.0 (TID 12). 1902 bytes result sent to driver
+26/11/23 19:15:37 INFO Executor: Finished task 6.0 in stage 1.0 (TID 15). 1902 bytes result sent to driver
+26/11/23 19:15:37 INFO Executor: Finished task 2.0 in stage 1.0 (TID 11). 1902 bytes result sent to driver
+26/11/23 19:15:37 INFO Executor: Finished task 1.0 in stage 1.0 (TID 10). 1902 bytes result sent to driver
+26/11/23 19:15:37 INFO Executor: Finished task 4.0 in stage 1.0 (TID 13). 1902 bytes result sent to driver
+26/11/23 19:15:37 INFO Executor: Finished task 0.0 in stage 1.0 (TID 9). 1881 bytes result sent to driver
+26/11/23 19:15:37 INFO TaskSetManager: Finished task 3.0 in stage 1.0 (TID 12) in 23 ms on <PRIVATE-IPV4> (executor driver) (2/8)
+26/11/23 19:15:37 INFO TaskSetManager: Finished task 6.0 in stage 1.0 (TID 15) in 24 ms on <PRIVATE-IPV4> (executor driver) (3/8)
+[... 12270 lines omitted by p16-trim/1; raw file sha256 84b84638ab1b517db1f0d71492f96a1d4b1ab6d8afa3391ef24233b90cf51087, 1495617 bytes ...]
+26/11/23 19:15:50 INFO TaskSetManager: Finished task 1.0 in stage 2127.0 (TID 1403) in 2 ms on <PRIVATE-IPV4> (executor driver) (5/8)
+26/11/23 19:15:50 INFO TaskSetManager: Finished task 0.0 in stage 2127.0 (TID 1402) in 2 ms on <PRIVATE-IPV4> (executor driver) (6/8)
+26/11/23 19:15:50 INFO ShuffleBlockFetcherIterator: Getting 8 (1824.0 B) non-empty blocks including 8 (1824.0 B) local and 0 (0.0 B) host-local and 0 (0.0 B) push-merged-local and 0 (0.0 B) remote blocks
+26/11/23 19:15:50 INFO ShuffleBlockFetcherIterator: Started 0 remote fetches in 0 ms
+26/11/23 19:15:50 INFO ShuffleBlockFetcherIterator: Getting 8 (2008.0 B) non-empty blocks including 8 (2008.0 B) local and 0 (0.0 B) host-local and 0 (0.0 B) push-merged-local and 0 (0.0 B) remote blocks
+26/11/23 19:15:50 INFO ShuffleBlockFetcherIterator: Started 0 remote fetches in 0 ms
+26/11/23 19:15:50 INFO Executor: Finished task 7.0 in stage 2127.0 (TID 1401). 1793 bytes result sent to driver
+26/11/23 19:15:50 INFO Executor: Finished task 5.0 in stage 2127.0 (TID 1400). 1793 bytes result sent to driver
+26/11/23 19:15:50 INFO TaskSetManager: Finished task 7.0 in stage 2127.0 (TID 1401) in 3 ms on <PRIVATE-IPV4> (executor driver) (7/8)
+26/11/23 19:15:50 INFO TaskSetManager: Finished task 5.0 in stage 2127.0 (TID 1400) in 3 ms on <PRIVATE-IPV4> (executor driver) (8/8)
+26/11/23 19:15:50 INFO TaskSchedulerImpl: Removed TaskSet 2127.0, whose tasks have all completed, from pool 
+26/11/23 19:15:50 INFO DAGScheduler: ResultStage 2127 (count at SparkSupport.scala:311) finished in 0.003 s
+26/11/23 19:15:50 INFO DAGScheduler: Job 101 is finished. Cancelling potential speculative or zombie tasks for this job
+26/11/23 19:15:50 INFO TaskSchedulerImpl: Killing all running tasks in stage 2127: Stage finished
+26/11/23 19:15:50 INFO DAGScheduler: Job 101 finished: count at SparkSupport.scala:311, took 0.014705 s
+26/11/23 19:15:50 INFO SparkContext: Starting job: count at SparkSupport.scala:311
+26/11/23 19:15:50 INFO DAGScheduler: Registering RDD 365 (map at SparkSupport.scala:328) as input to shuffle 78
+26/11/23 19:15:50 INFO DAGScheduler: Got job 102 (count at SparkSupport.scala:311) with 4 output partitions
+26/11/23 19:15:50 INFO DAGScheduler: Final stage: ResultStage 2173 (count at SparkSupport.scala:311)
+26/11/23 19:15:50 INFO DAGScheduler: Parents of final stage: List(ShuffleMapStage 2172)
+26/11/23 19:15:50 INFO DAGScheduler: Missing parents: List(ShuffleMapStage 2172)
+26/11/23 19:15:50 INFO DAGScheduler: Submitting ShuffleMapStage 2172 (MapPartitionsRDD[365] at map at SparkSupport.scala:328), which has no missing parents
+26/11/23 19:15:50 INFO MemoryStore: Block broadcast_190 stored as values in memory (estimated size 12.6 KiB, free 4.5 GiB)
+26/11/23 19:15:50 INFO MemoryStore: Block broadcast_190_piece0 stored as bytes in memory (estimated size 6.3 KiB, free 4.5 GiB)
+26/11/23 19:15:50 INFO BlockManagerInfo: Added broadcast_190_piece0 in memory on <PRIVATE-IPV4>:53531 (size: 6.3 KiB, free: 4.5 GiB)
+26/11/23 19:15:50 INFO SparkContext: Created broadcast 190 from broadcast at DAGScheduler.scala:1611
+26/11/23 19:15:50 INFO DAGScheduler: Submitting 8 missing tasks from ShuffleMapStage 2172 (MapPartitionsRDD[365] at map at SparkSupport.scala:328) (first 15 tasks are for partitions Vector(0, 1, 2, 3, 4, 5, 6, 7))
+26/11/23 19:15:50 INFO TaskSchedulerImpl: Adding task set 2172.0 with 8 tasks resource profile 0
+26/11/23 19:15:50 INFO TaskSetManager: Starting task 0.0 in stage 2172.0 (TID 1408) (<PRIVATE-IPV4>, executor driver, partition 0, PROCESS_LOCAL, 9125 bytes) 
+26/11/23 19:15:50 INFO TaskSetManager: Starting task 1.0 in stage 2172.0 (TID 1409) (<PRIVATE-IPV4>, executor driver, partition 1, PROCESS_LOCAL, 9125 bytes) 
+26/11/23 19:15:50 INFO TaskSetManager: Starting task 2.0 in stage 2172.0 (TID 1410) (<PRIVATE-IPV4>, executor driver, partition 2, PROCESS_LOCAL, 9125 bytes) 
+26/11/23 19:15:50 INFO TaskSetManager: Starting task 3.0 in stage 2172.0 (TID 1411) (<PRIVATE-IPV4>, executor driver, partition 3, PROCESS_LOCAL, 9125 bytes) 
+26/11/23 19:15:50 INFO TaskSetManager: Starting task 4.0 in stage 2172.0 (TID 1412) (<PRIVATE-IPV4>, executor driver, partition 4, PROCESS_LOCAL, 9125 bytes) 
+26/11/23 19:15:50 INFO TaskSetManager: Starting task 5.0 in stage 2172.0 (TID 1413) (<PRIVATE-IPV4>, executor driver, partition 5, PROCESS_LOCAL, 9125 bytes) 
+26/11/23 19:15:50 INFO TaskSetManager: Starting task 6.0 in stage 2172.0 (TID 1414) (<PRIVATE-IPV4>, executor driver, partition 6, PROCESS_LOCAL, 9125 bytes) 
+26/11/23 19:15:50 INFO TaskSetManager: Starting task 7.0 in stage 2172.0 (TID 1415) (<PRIVATE-IPV4>, executor driver, partition 7, PROCESS_LOCAL, 9125 bytes) 
+26/11/23 19:15:50 INFO Executor: Running task 2.0 in stage 2172.0 (TID 1410)
+26/11/23 19:15:50 INFO Executor: Running task 4.0 in stage 2172.0 (TID 1412)
+26/11/23 19:15:50 INFO Executor: Running task 0.0 in stage 2172.0 (TID 1408)
+26/11/23 19:15:50 INFO Executor: Running task 6.0 in stage 2172.0 (TID 1414)
+26/11/23 19:15:50 INFO Executor: Running task 3.0 in stage 2172.0 (TID 1411)
+26/11/23 19:15:50 INFO Executor: Running task 1.0 in stage 2172.0 (TID 1409)
+26/11/23 19:15:50 INFO Executor: Running task 7.0 in stage 2172.0 (TID 1415)
+26/11/23 19:15:50 INFO Executor: Running task 5.0 in stage 2172.0 (TID 1413)
+26/11/23 19:15:50 INFO BlockManager: Found block rdd_339_7 locally
+26/11/23 19:15:50 INFO BlockManager: Found block rdd_339_3 locally
+26/11/23 19:15:50 INFO BlockManager: Found block rdd_339_4 locally
+26/11/23 19:15:50 INFO BlockManager: Found block rdd_339_2 locally
+26/11/23 19:15:50 INFO BlockManager: Found block rdd_339_1 locally
+26/11/23 19:15:50 INFO BlockManager: Found block rdd_339_6 locally
+26/11/23 19:15:50 INFO BlockManager: Found block rdd_339_5 locally
+26/11/23 19:15:50 INFO BlockManager: Found block rdd_339_0 locally
+26/11/23 19:15:50 INFO Executor: Finished task 1.0 in stage 2172.0 (TID 1409). 1305 bytes result sent to driver
+26/11/23 19:15:50 INFO TaskSetManager: Finished task 1.0 in stage 2172.0 (TID 1409) in 7 ms on <PRIVATE-IPV4> (executor driver) (1/8)
+26/11/23 19:15:50 INFO Executor: Finished task 4.0 in stage 2172.0 (TID 1412). 1305 bytes result sent to driver
+26/11/23 19:15:50 INFO TaskSetManager: Finished task 4.0 in stage 2172.0 (TID 1412) in 7 ms on <PRIVATE-IPV4> (executor driver) (2/8)
+26/11/23 19:15:50 INFO Executor: Finished task 3.0 in stage 2172.0 (TID 1411). 1305 bytes result sent to driver
+26/11/23 19:15:50 INFO TaskSetManager: Finished task 3.0 in stage 2172.0 (TID 1411) in 7 ms on <PRIVATE-IPV4> (executor driver) (3/8)
+26/11/23 19:15:50 INFO Executor: Finished task 0.0 in stage 2172.0 (TID 1408). 1305 bytes result sent to driver
+26/11/23 19:15:50 INFO TaskSetManager: Finished task 0.0 in stage 2172.0 (TID 1408) in 7 ms on <PRIVATE-IPV4> (executor driver) (4/8)
+26/11/23 19:15:50 INFO Executor: Finished task 6.0 in stage 2172.0 (TID 1414). 1305 bytes result sent to driver
+26/11/23 19:15:50 INFO TaskSetManager: Finished task 6.0 in stage 2172.0 (TID 1414) in 8 ms on <PRIVATE-IPV4> (executor driver) (5/8)
+26/11/23 19:15:50 INFO Executor: Finished task 5.0 in stage 2172.0 (TID 1413). 1305 bytes result sent to driver
+26/11/23 19:15:50 INFO TaskSetManager: Finished task 5.0 in stage 2172.0 (TID 1413) in 8 ms on <PRIVATE-IPV4> (executor driver) (6/8)
+26/11/23 19:15:50 INFO Executor: Finished task 7.0 in stage 2172.0 (TID 1415). 1305 bytes result sent to driver
+26/11/23 19:15:50 INFO TaskSetManager: Finished task 7.0 in stage 2172.0 (TID 1415) in 8 ms on <PRIVATE-IPV4> (executor driver) (7/8)
+26/11/23 19:15:50 INFO Executor: Finished task 2.0 in stage 2172.0 (TID 1410). 1305 bytes result sent to driver
+26/11/23 19:15:50 INFO TaskSetManager: Finished task 2.0 in stage 2172.0 (TID 1410) in 9 ms on <PRIVATE-IPV4> (executor driver) (8/8)
+26/11/23 19:15:50 INFO TaskSchedulerImpl: Removed TaskSet 2172.0, whose tasks have all completed, from pool 
+26/11/23 19:15:50 INFO DAGScheduler: ShuffleMapStage 2172 (map at SparkSupport.scala:328) finished in 0.010 s
+26/11/23 19:15:50 INFO DAGScheduler: looking for newly runnable stages
+26/11/23 19:15:50 INFO DAGScheduler: running: HashSet()
+26/11/23 19:15:50 INFO DAGScheduler: waiting: HashSet(ResultStage 2173)
+26/11/23 19:15:50 INFO DAGScheduler: failed: HashSet()
+26/11/23 19:15:50 INFO DAGScheduler: Submitting ResultStage 2173 (ShuffledRDD[366] at reduceByKey at SparkSupport.scala:328), which has no missing parents
+26/11/23 19:15:50 INFO MemoryStore: Block broadcast_191 stored as values in memory (estimated size 5.1 KiB, free 4.5 GiB)
+26/11/23 19:15:50 INFO MemoryStore: Block broadcast_191_piece0 stored as bytes in memory (estimated size 3.0 KiB, free 4.5 GiB)
+26/11/23 19:15:50 INFO BlockManagerInfo: Added broadcast_191_piece0 in memory on <PRIVATE-IPV4>:53531 (size: 3.0 KiB, free: 4.5 GiB)
+26/11/23 19:15:50 INFO SparkContext: Created broadcast 191 from broadcast at DAGScheduler.scala:1611
+26/11/23 19:15:50 INFO DAGScheduler: Submitting 4 missing tasks from ResultStage 2173 (ShuffledRDD[366] at reduceByKey at SparkSupport.scala:328) (first 15 tasks are for partitions Vector(0, 1, 2, 3))
+26/11/23 19:15:50 INFO TaskSchedulerImpl: Adding task set 2173.0 with 4 tasks resource profile 0
+26/11/23 19:15:50 INFO TaskSetManager: Starting task 1.0 in stage 2173.0 (TID 1416) (<PRIVATE-IPV4>, executor driver, partition 1, NODE_LOCAL, 8897 bytes) 
+26/11/23 19:15:50 INFO TaskSetManager: Starting task 3.0 in stage 2173.0 (TID 1417) (<PRIVATE-IPV4>, executor driver, partition 3, NODE_LOCAL, 8897 bytes) 
+26/11/23 19:15:50 INFO TaskSetManager: Starting task 0.0 in stage 2173.0 (TID 1418) (<PRIVATE-IPV4>, executor driver, partition 0, PROCESS_LOCAL, 8897 bytes) 
+26/11/23 19:15:50 INFO TaskSetManager: Starting task 2.0 in stage 2173.0 (TID 1419) (<PRIVATE-IPV4>, executor driver, partition 2, PROCESS_LOCAL, 8897 bytes) 
+26/11/23 19:15:50 INFO Executor: Running task 1.0 in stage 2173.0 (TID 1416)
+26/11/23 19:15:50 INFO Executor: Running task 2.0 in stage 2173.0 (TID 1419)
+26/11/23 19:15:50 INFO Executor: Running task 0.0 in stage 2173.0 (TID 1418)
+26/11/23 19:15:50 INFO Executor: Running task 3.0 in stage 2173.0 (TID 1417)
+26/11/23 19:15:50 INFO ShuffleBlockFetcherIterator: Getting 0 (0.0 B) non-empty blocks including 0 (0.0 B) local and 0 (0.0 B) host-local and 0 (0.0 B) push-merged-local and 0 (0.0 B) remote blocks
+26/11/23 19:15:50 INFO ShuffleBlockFetcherIterator: Started 0 remote fetches in 0 ms
+26/11/23 19:15:50 INFO ShuffleBlockFetcherIterator: Getting 8 (704.0 B) non-empty blocks including 8 (704.0 B) local and 0 (0.0 B) host-local and 0 (0.0 B) push-merged-local and 0 (0.0 B) remote blocks
+26/11/23 19:15:50 INFO ShuffleBlockFetcherIterator: Getting 0 (0.0 B) non-empty blocks including 0 (0.0 B) local and 0 (0.0 B) host-local and 0 (0.0 B) push-merged-local and 0 (0.0 B) remote blocks
+26/11/23 19:15:50 INFO ShuffleBlockFetcherIterator: Getting 8 (848.0 B) non-empty blocks including 8 (848.0 B) local and 0 (0.0 B) host-local and 0 (0.0 B) push-merged-local and 0 (0.0 B) remote blocks
+26/11/23 19:15:50 INFO ShuffleBlockFetcherIterator: Started 0 remote fetches in 0 ms
+26/11/23 19:15:50 INFO ShuffleBlockFetcherIterator: Started 0 remote fetches in 0 ms
+26/11/23 19:15:50 INFO MemoryStore: Block rdd_366_2 stored as values in memory (estimated size 16.0 B, free 4.5 GiB)
+26/11/23 19:15:50 INFO ShuffleBlockFetcherIterator: Started 0 remote fetches in 0 ms
+26/11/23 19:15:50 INFO MemoryStore: Block rdd_366_0 stored as values in memory (estimated size 16.0 B, free 4.5 GiB)
+26/11/23 19:15:50 INFO BlockManagerInfo: Added rdd_366_2 in memory on <PRIVATE-IPV4>:53531 (size: 16.0 B, free: 4.5 GiB)
+26/11/23 19:15:50 INFO BlockManagerInfo: Added rdd_366_0 in memory on <PRIVATE-IPV4>:53531 (size: 16.0 B, free: 4.5 GiB)
+26/11/23 19:15:50 INFO Executor: Finished task 2.0 in stage 2173.0 (TID 1419). 1750 bytes result sent to driver
+26/11/23 19:15:50 INFO Executor: Finished task 0.0 in stage 2173.0 (TID 1418). 1750 bytes result sent to driver
+26/11/23 19:15:50 INFO TaskSetManager: Finished task 2.0 in stage 2173.0 (TID 1419) in 0 ms on <PRIVATE-IPV4> (executor driver) (1/4)
+26/11/23 19:15:50 INFO TaskSetManager: Finished task 0.0 in stage 2173.0 (TID 1418) in 0 ms on <PRIVATE-IPV4> (executor driver) (2/4)
+26/11/23 19:15:50 INFO MemoryStore: Block rdd_366_3 stored as values in memory (estimated size 144.0 B, free 4.5 GiB)
+26/11/23 19:15:50 INFO BlockManagerInfo: Added rdd_366_3 in memory on <PRIVATE-IPV4>:53531 (size: 144.0 B, free: 4.5 GiB)
+26/11/23 19:15:50 INFO MemoryStore: Block rdd_366_1 stored as values in memory (estimated size 264.0 B, free 4.5 GiB)
+26/11/23 19:15:50 INFO BlockManagerInfo: Added rdd_366_1 in memory on <PRIVATE-IPV4>:53531 (size: 264.0 B, free: 4.5 GiB)
+26/11/23 19:15:50 INFO Executor: Finished task 3.0 in stage 2173.0 (TID 1417). 1793 bytes result sent to driver
+26/11/23 19:15:50 INFO Executor: Finished task 1.0 in stage 2173.0 (TID 1416). 1793 bytes result sent to driver
+26/11/23 19:15:50 INFO TaskSetManager: Finished task 3.0 in stage 2173.0 (TID 1417) in 2 ms on <PRIVATE-IPV4> (executor driver) (3/4)
+26/11/23 19:15:50 INFO TaskSetManager: Finished task 1.0 in stage 2173.0 (TID 1416) in 2 ms on <PRIVATE-IPV4> (executor driver) (4/4)
+26/11/23 19:15:50 INFO TaskSchedulerImpl: Removed TaskSet 2173.0, whose tasks have all completed, from pool 
+26/11/23 19:15:50 INFO DAGScheduler: ResultStage 2173 (count at SparkSupport.scala:311) finished in 0.003 s
+26/11/23 19:15:50 INFO DAGScheduler: Job 102 is finished. Cancelling potential speculative or zombie tasks for this job
+26/11/23 19:15:50 INFO TaskSchedulerImpl: Killing all running tasks in stage 2173: Stage finished
+26/11/23 19:15:50 INFO DAGScheduler: Job 102 finished: count at SparkSupport.scala:311, took 0.013754 s
+26/11/23 19:15:50 INFO SparkContext: Starting job: take at SparkSupport.scala:360
+26/11/23 19:15:50 INFO DAGScheduler: Got job 103 (take at SparkSupport.scala:360) with 1 output partitions
+26/11/23 19:15:50 INFO DAGScheduler: Final stage: ResultStage 2219 (take at SparkSupport.scala:360)
+26/11/23 19:15:50 INFO DAGScheduler: Parents of final stage: List(ShuffleMapStage 2218)
+26/11/23 19:15:50 INFO DAGScheduler: Missing parents: List()
+26/11/23 19:15:50 INFO DAGScheduler: Submitting ResultStage 2219 (ShuffledRDD[366] at reduceByKey at SparkSupport.scala:328), which has no missing parents
+26/11/23 19:15:50 INFO MemoryStore: Block broadcast_192 stored as values in memory (estimated size 5.3 KiB, free 4.5 GiB)
+26/11/23 19:15:50 INFO MemoryStore: Block broadcast_192_piece0 stored as bytes in memory (estimated size 3.1 KiB, free 4.5 GiB)
+26/11/23 19:15:50 INFO BlockManagerInfo: Added broadcast_192_piece0 in memory on <PRIVATE-IPV4>:53531 (size: 3.1 KiB, free: 4.5 GiB)
+26/11/23 19:15:50 INFO SparkContext: Created broadcast 192 from broadcast at DAGScheduler.scala:1611
+26/11/23 19:15:50 INFO DAGScheduler: Submitting 1 missing tasks from ResultStage 2219 (ShuffledRDD[366] at reduceByKey at SparkSupport.scala:328) (first 15 tasks are for partitions Vector(0))
+26/11/23 19:15:50 INFO TaskSchedulerImpl: Adding task set 2219.0 with 1 tasks resource profile 0
+26/11/23 19:15:50 INFO TaskSetManager: Starting task 0.0 in stage 2219.0 (TID 1420) (<PRIVATE-IPV4>, executor driver, partition 0, PROCESS_LOCAL, 8897 bytes) 
+26/11/23 19:15:50 INFO Executor: Running task 0.0 in stage 2219.0 (TID 1420)
+26/11/23 19:15:50 INFO BlockManager: Found block rdd_366_0 locally
+26/11/23 19:15:50 INFO Executor: Finished task 0.0 in stage 2219.0 (TID 1420). 891 bytes result sent to driver
+26/11/23 19:15:50 INFO TaskSetManager: Finished task 0.0 in stage 2219.0 (TID 1420) in 0 ms on <PRIVATE-IPV4> (executor driver) (1/1)
+26/11/23 19:15:50 INFO TaskSchedulerImpl: Removed TaskSet 2219.0, whose tasks have all completed, from pool 
+26/11/23 19:15:50 INFO DAGScheduler: ResultStage 2219 (take at SparkSupport.scala:360) finished in 0.001 s
+26/11/23 19:15:50 INFO DAGScheduler: Job 103 is finished. Cancelling potential speculative or zombie tasks for this job
+26/11/23 19:15:50 INFO TaskSchedulerImpl: Killing all running tasks in stage 2219: Stage finished
+26/11/23 19:15:50 INFO DAGScheduler: Job 103 finished: take at SparkSupport.scala:360, took 0.001806 s
+26/11/23 19:15:50 INFO SparkContext: Starting job: take at SparkSupport.scala:360
+26/11/23 19:15:50 INFO DAGScheduler: Got job 104 (take at SparkSupport.scala:360) with 3 output partitions
+26/11/23 19:15:50 INFO DAGScheduler: Final stage: ResultStage 2265 (take at SparkSupport.scala:360)
+26/11/23 19:15:50 INFO DAGScheduler: Parents of final stage: List(ShuffleMapStage 2264)
+26/11/23 19:15:50 INFO DAGScheduler: Missing parents: List()
+26/11/23 19:15:50 INFO DAGScheduler: Submitting ResultStage 2265 (ShuffledRDD[366] at reduceByKey at SparkSupport.scala:328), which has no missing parents
+26/11/23 19:15:50 INFO MemoryStore: Block broadcast_193 stored as values in memory (estimated size 5.3 KiB, free 4.5 GiB)
+26/11/23 19:15:50 INFO MemoryStore: Block broadcast_193_piece0 stored as bytes in memory (estimated size 3.1 KiB, free 4.5 GiB)
+26/11/23 19:15:50 INFO BlockManagerInfo: Added broadcast_193_piece0 in memory on <PRIVATE-IPV4>:53531 (size: 3.1 KiB, free: 4.5 GiB)
+26/11/23 19:15:50 INFO SparkContext: Created broadcast 193 from broadcast at DAGScheduler.scala:1611
+26/11/23 19:15:50 INFO DAGScheduler: Submitting 3 missing tasks from ResultStage 2265 (ShuffledRDD[366] at reduceByKey at SparkSupport.scala:328) (first 15 tasks are for partitions Vector(1, 2, 3))
+26/11/23 19:15:50 INFO TaskSchedulerImpl: Adding task set 2265.0 with 3 tasks resource profile 0
+26/11/23 19:15:50 INFO TaskSetManager: Starting task 0.0 in stage 2265.0 (TID 1421) (<PRIVATE-IPV4>, executor driver, partition 1, PROCESS_LOCAL, 8897 bytes) 
+26/11/23 19:15:50 INFO TaskSetManager: Starting task 1.0 in stage 2265.0 (TID 1422) (<PRIVATE-IPV4>, executor driver, partition 2, PROCESS_LOCAL, 8897 bytes) 
+26/11/23 19:15:50 INFO TaskSetManager: Starting task 2.0 in stage 2265.0 (TID 1423) (<PRIVATE-IPV4>, executor driver, partition 3, PROCESS_LOCAL, 8897 bytes) 
+26/11/23 19:15:50 INFO Executor: Running task 0.0 in stage 2265.0 (TID 1421)
+26/11/23 19:15:50 INFO Executor: Running task 2.0 in stage 2265.0 (TID 1423)
+26/11/23 19:15:50 INFO Executor: Running task 1.0 in stage 2265.0 (TID 1422)
+26/11/23 19:15:50 INFO BlockManager: Found block rdd_366_1 locally
+26/11/23 19:15:50 INFO BlockManager: Found block rdd_366_2 locally
+26/11/23 19:15:50 INFO BlockManager: Found block rdd_366_3 locally
+26/11/23 19:15:50 INFO Executor: Finished task 0.0 in stage 2265.0 (TID 1421). 1168 bytes result sent to driver
+26/11/23 19:15:50 INFO Executor: Finished task 1.0 in stage 2265.0 (TID 1422). 891 bytes result sent to driver
+26/11/23 19:15:50 INFO Executor: Finished task 2.0 in stage 2265.0 (TID 1423). 1111 bytes result sent to driver
+26/11/23 19:15:50 INFO TaskSetManager: Finished task 1.0 in stage 2265.0 (TID 1422) in 0 ms on <PRIVATE-IPV4> (executor driver) (1/3)
+26/11/23 19:15:50 INFO TaskSetManager: Finished task 0.0 in stage 2265.0 (TID 1421) in 0 ms on <PRIVATE-IPV4> (executor driver) (2/3)
+26/11/23 19:15:50 INFO TaskSetManager: Finished task 2.0 in stage 2265.0 (TID 1423) in 0 ms on <PRIVATE-IPV4> (executor driver) (3/3)
+26/11/23 19:15:50 INFO TaskSchedulerImpl: Removed TaskSet 2265.0, whose tasks have all completed, from pool 
+26/11/23 19:15:50 INFO DAGScheduler: ResultStage 2265 (take at SparkSupport.scala:360) finished in 0.001 s
+26/11/23 19:15:50 INFO DAGScheduler: Job 104 is finished. Cancelling potential speculative or zombie tasks for this job
+26/11/23 19:15:50 INFO TaskSchedulerImpl: Killing all running tasks in stage 2265: Stage finished
+26/11/23 19:15:50 INFO DAGScheduler: Job 104 finished: take at SparkSupport.scala:360, took 0.001821 s
+26/11/23 19:15:50 INFO ShuffledRDD: Removing RDD 366 from persistence list
+26/11/23 19:15:50 INFO BlockManager: Removing RDD 366
+26/11/23 19:15:50 WARN FileSystem: Failed to initialize fileystem hdfs:/user/hadoop/scholarchain/spark-checkpoints/e65fcd91-662e-4a63-b3b8-0739a7a8ea93: java.io.IOException: Incomplete HDFS URI, no host: hdfs:/user/hadoop/scholarchain/spark-checkpoints/e65fcd91-662e-4a63-b3b8-0739a7a8ea93
+26/11/23 19:15:50 INFO SparkContext: SparkContext is stopping with exitCode 0.
+26/11/23 19:15:50 INFO MapOutputTrackerMasterEndpoint: MapOutputTrackerMasterEndpoint stopped!
+26/11/23 19:15:50 INFO MemoryStore: MemoryStore cleared
+26/11/23 19:15:50 INFO BlockManager: BlockManager stopped
+26/11/23 19:15:50 INFO BlockManagerMaster: BlockManagerMaster stopped
+26/11/23 19:15:50 INFO OutputCommitCoordinator$OutputCommitCoordinatorEndpoint: OutputCommitCoordinator stopped!
+26/11/23 19:15:50 INFO SparkContext: Successfully stopped SparkContext
+Exception in thread "main" java.io.IOException: Incomplete HDFS URI, no host: hdfs:/user/hadoop/scholarchain/spark-checkpoints/e65fcd91-662e-4a63-b3b8-0739a7a8ea93
+	at org.apache.hadoop.hdfs.DistributedFileSystem.initialize(DistributedFileSystem.java:184)
+	at org.apache.hadoop.fs.FileSystem.createFileSystem(FileSystem.java:3469)
+	at org.apache.hadoop.fs.FileSystem.access$300(FileSystem.java:174)
+	at org.apache.hadoop.fs.FileSystem$Cache.getInternal(FileSystem.java:3574)
+	at org.apache.hadoop.fs.FileSystem$Cache.get(FileSystem.java:3521)
+	at org.apache.hadoop.fs.FileSystem.get(FileSystem.java:540)
+	at org.apache.hadoop.fs.Path.getFileSystem(Path.java:365)
+	at org.apache.spark.SparkContext.$anonfun$setCheckpointDir$2(SparkContext.scala:2692)
+	at scala.Option.map(Option.scala:242)
+	at org.apache.spark.SparkContext.setCheckpointDir(SparkContext.scala:2690)
+	at org.scholarchain.spark.GraphAnalytics$.run(Pipeline.scala:212)
+	at org.scholarchain.spark.AnalyticsRunner$.execute(LocalRun.scala:117)
+	at org.scholarchain.spark.LocalRun$.run(LocalRun.scala:261)
+	at org.scholarchain.spark.LocalRun$.main(LocalRun.scala:248)
+	at org.scholarchain.spark.LocalRun.main(LocalRun.scala)
+26/11/23 19:15:50 INFO ShutdownHookManager: Shutdown hook called
+26/11/23 19:15:50 INFO ShutdownHookManager: Deleting directory /private<TMPDIR>/T/spark-96a87493-005f-4762-b57c-2dcd86be52ce

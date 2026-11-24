@@ -10,7 +10,10 @@
 #                             normal plan: resource_changes from $FAKE_DIR/plan-changes-<tag>.json
 #                             when -var=image_tag=<tag> and that file exists, else from
 #                             $FAKE_DIR/plan-changes.json ([] when absent); variables from
-#                             -var=image_tag / runtime_service_enabled
+#                             -var=image_tag / runtime_service_enabled; .prior_state from
+#                             $FAKE_DIR/prior-state.json when it exists (the shape of
+#                             `terraform show -json`: {values: {root_module: {resources: [...]}}};
+#                             P16-WO-01c review finding 1), else no prior_state (an empty state)
 #                             -destroy: one delete per address in the state file (default
 #                             <chdir>/terraform.tfstate, or -state=<file>); refuses like
 #                             prevent_destroy while the read-only role is in that state
@@ -121,6 +124,9 @@ case "$cmd" in
                   cpu_architecture: {value: "ARM64"}, region: {value: "us-east-1"}},
       planned_values: {outputs: {}},
       resource_changes: $rc}' >"$out"
+    if ((destroy == 0)) && [[ -f "${FAKE_DIR}/prior-state.json" ]]; then
+      jq --slurpfile p "${FAKE_DIR}/prior-state.json" '. + {prior_state: $p[0]}' "$out" >"${out}.tmp" && mv "${out}.tmp" "$out"
+    fi
     echo "Plan: $(jq '[.resource_changes[] | select(.change.actions | index("create"))] | length' "$out") to add, $(jq '[.resource_changes[] | select(.change.actions == ["update"])] | length' "$out") to change, $(jq '[.resource_changes[] | select(.change.actions | index("delete"))] | length' "$out") to destroy. (fake)"
     ;;
   show)

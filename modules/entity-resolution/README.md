@@ -729,6 +729,54 @@ TEST-ONLY labels first). It has no diagnostic mode and no batch-manifest or thre
 of the retired `evaluate` that it does not carry (by-path breakdown, guard breakout, candidate-generation coverage,
 error listings, predictions file, label counts, INVALID marking) are proved on the library (`EvaluationTool.evaluate`).
 
+#### Evaluation-only LLM path of the single held-out run (P16-WO-01b, Phase 16 D2b)
+
+`review/HeldOutLlmEvaluation.scala`, command `evaluate-held-out-llm`, reached ONLY through
+`HeldOutLlmEvaluation.run(args, EvaluationProvider(adjudicator, modelId, promptVersion, callTimeoutMillis))`, which a
+services main supplies with its model-backed adjudicator (entity-resolution builds no provider and reads no key).
+`ReviewCli evaluate-held-out-llm` is refused (exit 1); the command is not in `SplitV7Cli.Commands`. Flags: those of
+`evaluate-held-out` without `--run-dir`, plus `--evaluation-approval-record`. Order of checks, all before any provider
+call: the provider names equal the frozen config; the shared `evaluate-held-out` checks (FROZEN status, inputs, split
+approval record, FULL split verification, replayed corrections); the split manifest file sha256, queue sha256, HELD_OUT
+count (114) and task policies (hash and thresholds) equal the config; `maxCalls <= HELD_OUT count`; the evaluation gate
+holds every HELD_OUT pair and (production) agrees with the bundled firewall; the human record at the canonical path
+`docs/agent-runs/phase-16/human-gate-experiment-p16-er-held-out.md` holds exactly the line
+`APPROVED held-out LLM evaluation config sha256: <config sha256>` and is tracked by git and equal to HEAD (`git ls-files
+--error-unmatch`, `git diff --quiet HEAD`); the output directory holds no report or `run/`. Then the once-only claim
+`docs/agent-runs/phase-16/verification/er-held-out-llm/run-claim.json` is created (create-new; an existing claim
+refuses the run: a second run needs a new human decision), the queue is resolved with a bounded adjudicator behind the
+`HeldOutOnlyGate` (`evaluationOnly`: HELD_OUT gold pairs only; every other pair is skipped with
+`NOT_HELD_OUT_EVALUATION_GATE`), and `er-held-out-report/3` (`HeldOutReport.buildWithPaths`: the `/2` sections plus
+`byPath` per partition, task and matching path, and in the `LLM_ADJUDICATED` cell `adjudicationOutcomes`: sent,
+accept, reject, abstain, failedClosed and skipped by code; and `heldOutErrors`: every decisive HELD_OUT false match,
+false non-match and missed match (UNRESOLVED or CONFLICT on a MATCH label) with the decision it was scored from:
+features, score, thresholds, rules, reason codes and path; no cause class is assigned) is written with the run files
+under `--out-dir/run/<runId>/`.
+
+Repair round 1 (code-reviewer review A):
+
+- F2: `HeldOutLlmEvaluation.precheck(args): Either[String, Unit]` runs every pre-claim check with no provider (a
+  services composition calls it before it builds any model client, so a refused run never reads the key).
+- F3: the run checks (run input, policy binding, adjudication records) also run on a rule-only in-memory run before
+  the claim. After the claim, `run/<runId>/**` is written as soon as the resolver returns, before any report step. A
+  failure after the claim writes `held-out-llm-evaluation.FAILED.json` into `--out-dir` and `run-claim.FAILED.json`
+  beside the claim (both create-new; status FAILED, run ID, provider calls, counts, reason); the claim stays.
+- F4: the run is refused when the claim path is tracked by git (`git ls-files --error-unmatch`; any git failure
+  refuses), and plain `evaluate-held-out` is refused while the claim exists.
+- F6: the record must be committed in HEAD (`git cat-file -e HEAD:<path>`), not only staged; the report records
+  `llmConsistency` (`sent + sentExcludedUnsureOrDisputed == providerCalls`, `consistent` false on a mismatch, which is
+  also printed).
+
+Frozen config: `src/main/resources/evaluation/held-out-llm-evaluation-p16.json`, sha256
+`e075b239239e42f22e85f3c5c5a81c920c62dce68064d44a4617132493cf7c71` (`HeldOutLlmEvaluation.PinnedConfigSha256`):
+model `claude-haiku-5-5`, prompt `rag-er-adjudication-prompt-v1@sha256:0c72e55b…3978`, candidate prompt
+`adjudication-prompt/1`, maxCalls 114, maxFieldChars 200, maxPromptChars 6000, timeout 435000 ms, policies
+`researcher-identity-policy-2` and `work-policy-2` (accept 0.8, reject 0.3, hashes pinned), decidedAt
+`2026-11-06T00:00:00Z`. Firewall: an adjudicator behind the evaluation gate is not `BoundedAdjudicator.firewalled`, so
+`ResolveEntry.runInMemory` (the services batch path) refuses it; the held-out firewall is unchanged everywhere else.
+`evaluate-held-out` keeps writing `/2`, byte for byte unchanged. Tested on TEST-ONLY splits with local doubles only
+(`HeldOutLlmEvaluationSpec`).
+
 ### Split design `entity-work-grouped-split/6`
 
 P5-WO-42 (split version /5 -> /6, metadata and provenance ONLY). The manifest adds the field

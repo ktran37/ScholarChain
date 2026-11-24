@@ -914,10 +914,11 @@ object StratifiedSplit {
   }
 
   /** A loaded human approval record. Built only by [[ApprovalRecord.load]], which accepts the
-    * canonical repository path only; `path` is therefore always [[ApprovalRecordPath]].
-    * `codeLocation` and `rootAnchor` are the relative code location and the anchor kind of the
-    * [[ApprovalRoot]] it was loaded from (P13B-A3c, human decision H2: no absolute root path is
-    * carried).
+    * canonical repository path only; `path` is therefore always [[ApprovalRecordPath]] (or, for a
+    * record loaded by `ApprovalRecord.loadAt` (P16-WO-01b), the canonical path it was given; the
+    * split verification refuses any `path` other than [[ApprovalRecordPath]]). `codeLocation` and
+    * `rootAnchor` are the relative code location and the anchor kind of the [[ApprovalRoot]] it was
+    * loaded from (P13B-A3c, human decision H2: no absolute root path is carried).
     */
   final class ApprovalRecord private[StratifiedSplit] (
       val path: String,
@@ -942,6 +943,23 @@ object StratifiedSplit {
       * throws.
       */
     def load(approvalRoot: ApprovalRoot, requested: String): Either[String, ApprovalRecord] =
+      loadAt(
+        approvalRoot,
+        requested,
+        ApprovalRecordPath,
+        s"the human approval record $ApprovalRecordPath does not exist; the split cannot be frozen or evaluated without it"
+      )
+
+    /** [[load]] for another canonical record path `canonicalPath` (P16-WO-01b: the evaluation
+      * approval record of `HeldOutLlmEvaluation`), with the same rules; `missing` is the text of a
+      * record that does not exist. The loaded record's `path` is `canonicalPath`.
+      */
+    private[review] def loadAt(
+        approvalRoot: ApprovalRoot,
+        requested: String,
+        canonicalPath: String,
+        missing: String
+    ): Either[String, ApprovalRecord] =
       scala.util
         .Try {
           import java.nio.file.{Files, LinkOption, Paths}
@@ -949,13 +967,13 @@ object StratifiedSplit {
           val g = Paths.get(requested)
           val p = (if (g.isAbsolute) g else rootN.resolve(g)).normalize
           val canonical =
-            s"only the canonical record $ApprovalRecordPath (relative to the anchored repository root) is accepted"
+            s"only the canonical record $canonicalPath (relative to the anchored repository root) is accepted"
           if (!p.startsWith(rootN))
             Left(s"the approval record $requested is outside the repository root; $canonical")
           else {
             val rel = rootN.relativize(p)
             val relText = (0 until rel.getNameCount).map(rel.getName(_).toString).mkString("/")
-            if (relText != ApprovalRecordPath)
+            if (relText != canonicalPath)
               Left(
                 s"the approval record $requested is not at the canonical path ($relText); $canonical"
               )
@@ -968,11 +986,9 @@ object StratifiedSplit {
                   s"the approval record path holds a symbolic link (${link.get}); a symbolic link anywhere below the repository root is refused"
                 )
               else if (!Files.exists(p, LinkOption.NOFOLLOW_LINKS))
-                Left(
-                  s"the human approval record $ApprovalRecordPath does not exist; the split cannot be frozen or evaluated without it"
-                )
+                Left(missing)
               else if (!Files.isRegularFile(p, LinkOption.NOFOLLOW_LINKS))
-                Left(s"the approval record $ApprovalRecordPath is not a regular file")
+                Left(s"the approval record $canonicalPath is not a regular file")
               else if (
                 scala.util
                   .Try(
@@ -982,13 +998,13 @@ object StratifiedSplit {
                   .exists(_ > 1)
               )
                 Left(
-                  s"the approval record $ApprovalRecordPath has more than one hard link; refused"
+                  s"the approval record $canonicalPath has more than one hard link; refused"
                 )
               else {
                 val bytes = Files.readAllBytes(p)
                 Right(
                   new ApprovalRecord(
-                    ApprovalRecordPath,
+                    canonicalPath,
                     hex(MessageDigest.getInstance("SHA-256").digest(bytes)),
                     new String(bytes, StandardCharsets.UTF_8),
                     approvalRoot.codeLocation,

@@ -1,0 +1,50 @@
+{
+  "schema": "er-held-out-llm-evaluation-config-v1",
+  "configVersion": "p16-held-out-llm/1",
+  "status": "FROZEN",
+  "purpose": "EVALUATION ONLY (Phase 16 D2b): the single held-out run of the FROZEN entity-work-grouped-split/7 sends the HELD_OUT gold pairs that the rule path leaves UNRESOLVED to the model adjudicator. No output of this run feeds calibration, a threshold, a prompt or a policy; nothing is tuned afterwards.",
+  "approvalRecordPath": "docs/agent-runs/phase-16/human-gate-experiment-p16-er-held-out.md",
+  "claimPath": "docs/agent-runs/phase-16/verification/er-held-out-llm/run-claim.json",
+  "split": {
+    "version": "entity-work-grouped-split/7",
+    "manifestPath": "docs/agent-runs/phase-13b/verification/split-manifest-v7.json",
+    "manifestFileSha256": "5425fc499d638387281773fa46fef554b6629f51bd5da253d441d4c13dbf52bb",
+    "heldOutPairs": 114
+  },
+  "queue": {
+    "path": "modules/entity-resolution/review-queue/review-queue.jsonl",
+    "sha256": "33532e28d658b3068037e0a90242784e4ded067a187518283c2a02124366bc2e"
+  },
+  "firewallArtifactSha256": "5d9c8052983b1b6d9bd477fbd36f66707eeda0cbd7b9f87d2d4ca7218a032caf",
+  "model": {
+    "modelId": "claude-haiku-5-5"
+  },
+  "prompt": {
+    "promptVersion": "rag-er-adjudication-prompt-v1@sha256:0c72e55b62a45b9d9fc5d03a4936516f33315c4b7ec23e0b18fee9db00703978",
+    "erPromptVersion": "adjudication-prompt/1"
+  },
+  "adjudication": {
+    "maxCalls": 114,
+    "maxFieldChars": 200,
+    "maxPromptChars": 6000,
+    "timeoutMillis": 435000,
+    "policyVersion": "per-task"
+  },
+  "policies": {
+    "RESEARCHER_IDENTITY": {
+      "resource": "policy/researcher-identity-policy-2.json",
+      "hash": "sha256:aa734903d4e0701c0cfd032ecb30aa1ee0214f2c0017dcfdf93b9cfeadefe73b",
+      "accept": 0.8,
+      "reject": 0.3
+    },
+    "WORK": {
+      "resource": "policy/work-policy-2.json",
+      "hash": "sha256:94a7f09704c140bbaa49f0b4ea843fb54da6f6edd96385aef975e23eac51b635",
+      "accept": 0.8,
+      "reject": 0.3
+    }
+  },
+  "decidedAt": "2026-11-06T00:00:00Z",
+  "sentPairs": "only HELD_OUT gold pairs of the frozen split (matched by the orientation-free endpoint key) whose rule-path decision is UNRESOLVED, with no authoritative identifier conflict and not held by the cross-script guard; every other pair is skipped with code NOT_HELD_OUT_EVALUATION_GATE before any prompt, cache read or provider call",
+  "provenance": "model ID, prompt version and call timeout are the Phase 15 production values recorded by the services entity-resolution job (modelVersion, promptVersion, adjudicationCallTimeoutMs in docs/agent-runs/phase-15/verification/experiments/p15-a2-er-10k-r4/er/batch-run-events.json); field and prompt bounds are the strictest values of the two shipped task policies; maxCalls is the HELD_OUT pair count"
+}
