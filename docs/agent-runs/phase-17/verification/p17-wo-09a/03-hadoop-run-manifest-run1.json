@@ -1,0 +1,606 @@
+{
+  "manifestSchemaVersion": "run-manifest-v1",
+  "pipelineVersion": "hadoop-pipeline/2",
+  "executor": "hadoop-job-runner",
+  "runId": "run-b0a79192d40ed5333bdd078e11be8650",
+  "datasetSnapshot": "snapshot-2026-11-05",
+  "codeVersion": "hadoop-pipeline/2",
+  "ruleVersions": {
+    "blocking": "hadoop-blocking/2",
+    "dblp-extract": "hadoop-dblp-extract/1",
+    "identifier-join": "hadoop-identifier-join/1",
+    "source-normalize": "hadoop-source-normalize/1",
+    "team-pair": "hadoop-team-pair/2"
+  },
+  "sourceVersions": {
+    "crossref": "2026-11-04",
+    "dblp": "2026-11-01",
+    "openalex": "2026-11-04",
+    "orcid": "SYNTHETIC"
+  },
+  "config": {
+    "maxTeamSize": 100,
+    "maxBlockSize": 500,
+    "maxLinkMembers": 1000,
+    "maxCandidatesPerMember": 0,
+    "candidateCapRule": "off",
+    "maxRecordBytes": 1048576,
+    "defaultReducers": 2,
+    "reducers": {}
+  },
+  "jobGraph": [
+    {
+      "job": "dblp-extract",
+      "inputs": [
+        "../../datasets/samples/dblp/dblp-2026-11-01-sample.xml"
+      ],
+      "outputDir": "<OUTPUT_ROOT>/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650/dblp-extract",
+      "ruleVersion": "hadoop-dblp-extract/1",
+      "reducers": 2,
+      "counters": {
+        "ACCEPTED": 73,
+        "CONFLICT": 1,
+        "DBLPNOTE_STUB": 3,
+        "DUPLICATE": 49,
+        "EDITORS_NOT_AUTHORS": 25,
+        "EVIDENCE_EMITTED": 2,
+        "INPUT_RECORDS": 76,
+        "MENTIONS_EMITTED": 187,
+        "REJECTED": 3,
+        "VENUES_EMITTED": 5,
+        "WORKS_EMITTED": 73
+      }
+    },
+    {
+      "job": "source-normalize",
+      "inputs": [
+        "../../datasets/samples/openalex/openalex-works-sample.jsonl",
+        "../../datasets/samples/openalex/openalex-authors-sample.jsonl",
+        "../../datasets/samples/crossref/crossref-works-sample.jsonl",
+        "../../datasets/samples/orcid/orcid-synthetic-9999-0000-0000-00*.xml"
+      ],
+      "outputDir": "<OUTPUT_ROOT>/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650/source-normalize",
+      "ruleVersion": "hadoop-source-normalize/1",
+      "reducers": 2,
+      "counters": {
+        "ACCEPTED": 115,
+        "AUTHOR_ENRICHMENT_EMITTED": 30,
+        "DOI_INVALID": 4,
+        "DUPLICATE": 1218,
+        "EVIDENCE_EMITTED": 452,
+        "INPUT_RECORDS": 113,
+        "INSTITUTIONS_EMITTED": 239,
+        "MENTIONS_EMITTED": 313,
+        "ROR_NORMALIZED": 448,
+        "TOPICS_EMITTED": 101,
+        "VENUES_EMITTED": 28,
+        "WORKS_EMITTED": 85,
+        "WORK_TOPIC_LINKS_EMITTED": 120
+      }
+    },
+    {
+      "job": "identifier-join",
+      "inputs": [
+        "<OUTPUT_ROOT>/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650/dblp-extract/works",
+        "<OUTPUT_ROOT>/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650/source-normalize/works",
+        "<OUTPUT_ROOT>/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650/source-normalize/institutions",
+        "<OUTPUT_ROOT>/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650/source-normalize/enrichment"
+      ],
+      "outputDir": "<OUTPUT_ROOT>/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650/identifier-join",
+      "ruleVersion": "hadoop-identifier-join/1",
+      "reducers": 2,
+      "counters": {
+        "ACCEPTED": 427,
+        "CONFLICT": 2,
+        "IDENTIFIER_KEYS_SEEN": 710,
+        "IDENTIFIER_KEYS_SINGLETON": 742,
+        "IDENTIFIER_LINKS_EMITTED": 121,
+        "INPUT_RECORDS": 427
+      }
+    },
+    {
+      "job": "team-pair",
+      "inputs": [
+        "<OUTPUT_ROOT>/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650/dblp-extract/works",
+        "<OUTPUT_ROOT>/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650/source-normalize/works"
+      ],
+      "outputDir": "<OUTPUT_ROOT>/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650/team-pair",
+      "ruleVersion": "hadoop-team-pair/2",
+      "reducers": 2,
+      "counters": {
+        "AUTHOR_PAPERS_EMITTED": 220,
+        "CROSS_SOURCE_WORK": 40,
+        "EMITTED_PAIRS": 370,
+        "EMPTY_TEAM": 14,
+        "INPUT_RECORDS": 158,
+        "SELECTED_WORKS_EMITTED": 86,
+        "TEAMS_EMITTED": 72
+      }
+    },
+    {
+      "job": "blocking",
+      "inputs": [
+        "<OUTPUT_ROOT>/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650/team-pair/selected-works"
+      ],
+      "outputDir": "<OUTPUT_ROOT>/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650/blocking",
+      "ruleVersion": "hadoop-blocking/2",
+      "reducers": 2,
+      "counters": {
+        "ACCEPTED": 86,
+        "BLOCKING_KEYS_EMITTED": 1446,
+        "BLOCKS_SEEN": 1278,
+        "BLOCK_MEMBERS": 1446,
+        "BLOCK_SINGLETON": 1124,
+        "INPUT_RECORDS": 86,
+        "MATCH_CANDIDATES_EMITTED": 133,
+        "PAIR_DEDUP_SKIPPED": 52
+      }
+    }
+  ],
+  "skippedJobs": [],
+  "sourceInputs": [
+    {
+      "name": "crossref-works",
+      "path": "file:<WO09A>/main-clone/datasets/samples/crossref/crossref-works-sample.jsonl",
+      "sha256": "fff0caf73f83d782535f968a281277b46264e73ccdbe228726720ffe2b035db6"
+    },
+    {
+      "name": "dblp",
+      "path": "file:<WO09A>/main-clone/datasets/samples/dblp/dblp-2026-11-01-sample.xml",
+      "sha256": "7c74327ae5b507746a8ce5cb5a5cb0795540ce21228063bc68aa50f1cc4a27e8"
+    },
+    {
+      "name": "openalex-authors",
+      "path": "file:<WO09A>/main-clone/datasets/samples/openalex/openalex-authors-sample.jsonl",
+      "sha256": "b13000b6cc6b73b900c3a4bdd9cf2dfd0d8c41b33855f680f95f00e721d4df83"
+    },
+    {
+      "name": "openalex-works",
+      "path": "file:<WO09A>/main-clone/datasets/samples/openalex/openalex-works-sample.jsonl",
+      "sha256": "85000b9d01ab4acd4debf793ef480c6746e9c13550d31a72c2d9cd8c04830f75"
+    },
+    {
+      "name": "orcid-xml",
+      "path": "file:<WO09A>/main-clone/datasets/samples/orcid/orcid-synthetic-9999-0000-0000-0000.xml",
+      "sha256": "39e0da7102eabb86e3ad05d54a9866ea90a575f7019662b05c95b9d35d510900"
+    },
+    {
+      "name": "orcid-xml",
+      "path": "file:<WO09A>/main-clone/datasets/samples/orcid/orcid-synthetic-9999-0000-0000-0019.xml",
+      "sha256": "16a4dd3a305351918b755b2ebed68770480d8720d30b2596df4a7815ddec2419"
+    },
+    {
+      "name": "orcid-xml",
+      "path": "file:<WO09A>/main-clone/datasets/samples/orcid/orcid-synthetic-9999-0000-0000-0027.xml",
+      "sha256": "7fccf08c04cf15f445735e332f23bab035c83a062a3e3d6b5e417447f101f28e"
+    }
+  ],
+  "outputs": {
+    "works": {
+      "path": "<OUTPUT_ROOT>/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650/works",
+      "sources": [
+        "dblp-extract/works",
+        "source-normalize/works"
+      ],
+      "partFiles": 4,
+      "parts": [
+        "part-dblp-extract-works-r-00000",
+        "part-dblp-extract-works-r-00001",
+        "part-source-normalize-works-r-00000",
+        "part-source-normalize-works-r-00001"
+      ]
+    },
+    "mentions": {
+      "path": "<OUTPUT_ROOT>/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650/mentions",
+      "sources": [
+        "dblp-extract/mentions",
+        "source-normalize/mentions"
+      ],
+      "partFiles": 4,
+      "parts": [
+        "part-dblp-extract-mentions-r-00000",
+        "part-dblp-extract-mentions-r-00001",
+        "part-source-normalize-mentions-r-00000",
+        "part-source-normalize-mentions-r-00001"
+      ]
+    },
+    "selected-works": {
+      "path": "<OUTPUT_ROOT>/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650/selected-works",
+      "sources": [
+        "team-pair/selected-works"
+      ],
+      "partFiles": 2,
+      "parts": [
+        "part-team-pair-selected-works-r-00000",
+        "part-team-pair-selected-works-r-00001"
+      ]
+    },
+    "teams": {
+      "path": "<OUTPUT_ROOT>/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650/teams",
+      "sources": [
+        "team-pair/teams"
+      ],
+      "partFiles": 2,
+      "parts": [
+        "part-team-pair-teams-r-00000",
+        "part-team-pair-teams-r-00001"
+      ]
+    },
+    "author-papers": {
+      "path": "<OUTPUT_ROOT>/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650/author-papers",
+      "sources": [
+        "team-pair/author-papers"
+      ],
+      "partFiles": 2,
+      "parts": [
+        "part-team-pair-author-papers-r-00000",
+        "part-team-pair-author-papers-r-00001"
+      ]
+    },
+    "pair-candidates": {
+      "path": "<OUTPUT_ROOT>/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650/pair-candidates",
+      "sources": [
+        "team-pair/pair-candidates"
+      ],
+      "partFiles": 2,
+      "parts": [
+        "part-team-pair-pair-candidates-r-00000",
+        "part-team-pair-pair-candidates-r-00001"
+      ]
+    },
+    "match-candidates": {
+      "path": "<OUTPUT_ROOT>/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650/match-candidates",
+      "sources": [
+        "blocking/match-candidates"
+      ],
+      "partFiles": 2,
+      "parts": [
+        "part-blocking-match-candidates-r-00000",
+        "part-blocking-match-candidates-r-00001"
+      ]
+    },
+    "topics": {
+      "path": "<OUTPUT_ROOT>/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650/topics",
+      "sources": [
+        "source-normalize/topics"
+      ],
+      "partFiles": 2,
+      "parts": [
+        "part-source-normalize-topics-r-00000",
+        "part-source-normalize-topics-r-00001"
+      ]
+    },
+    "institutions": {
+      "path": "<OUTPUT_ROOT>/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650/institutions",
+      "sources": [
+        "source-normalize/institutions"
+      ],
+      "partFiles": 2,
+      "parts": [
+        "part-source-normalize-institutions-r-00000",
+        "part-source-normalize-institutions-r-00001"
+      ]
+    },
+    "identifier-links": {
+      "path": "<OUTPUT_ROOT>/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650/identifier-links",
+      "sources": [
+        "identifier-join/identifier-links"
+      ],
+      "partFiles": 2,
+      "parts": [
+        "part-identifier-join-identifier-links-r-00000",
+        "part-identifier-join-identifier-links-r-00001"
+      ]
+    },
+    "enrichment": {
+      "path": "<OUTPUT_ROOT>/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650/enrichment",
+      "sources": [
+        "source-normalize/enrichment"
+      ],
+      "partFiles": 2,
+      "parts": [
+        "part-source-normalize-enrichment-r-00000",
+        "part-source-normalize-enrichment-r-00001"
+      ]
+    },
+    "rejects": {
+      "path": "<OUTPUT_ROOT>/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650/rejects",
+      "sources": [
+        "dblp-extract/rejects",
+        "source-normalize/rejects",
+        "identifier-join/rejects",
+        "team-pair/rejects",
+        "blocking/rejects"
+      ],
+      "partFiles": 1,
+      "parts": [
+        "part-dblp-extract-rejects-m-00000.gz"
+      ]
+    },
+    "overflow": {
+      "path": "<OUTPUT_ROOT>/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650/overflow",
+      "sources": [
+        "blocking/block-overflow",
+        "team-pair/team-overflow"
+      ],
+      "partFiles": 0,
+      "parts": []
+    },
+    "venues": {
+      "path": "<OUTPUT_ROOT>/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650/venues",
+      "sources": [
+        "dblp-extract/venues",
+        "source-normalize/venues"
+      ],
+      "partFiles": 4,
+      "parts": [
+        "part-dblp-extract-venues-r-00000",
+        "part-dblp-extract-venues-r-00001",
+        "part-source-normalize-venues-r-00000",
+        "part-source-normalize-venues-r-00001"
+      ]
+    },
+    "work-topic-links": {
+      "path": "<OUTPUT_ROOT>/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650/work-topic-links",
+      "sources": [
+        "source-normalize/work-topic-links"
+      ],
+      "partFiles": 2,
+      "parts": [
+        "part-source-normalize-work-topic-links-r-00000",
+        "part-source-normalize-work-topic-links-r-00001"
+      ]
+    },
+    "conflicts": {
+      "path": "<OUTPUT_ROOT>/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650/conflicts",
+      "sources": [
+        "dblp-extract/conflicts",
+        "source-normalize/conflicts",
+        "identifier-join/conflicts",
+        "team-pair/conflicts",
+        "blocking/conflicts"
+      ],
+      "partFiles": 5,
+      "parts": [
+        "part-dblp-extract-conflicts-r-00001.gz",
+        "part-identifier-join-conflicts-r-00000.gz",
+        "part-identifier-join-conflicts-r-00001.gz",
+        "part-team-pair-conflicts-r-00000.gz",
+        "part-team-pair-conflicts-r-00001.gz"
+      ]
+    },
+    "invalid-orcid-evidence": {
+      "path": "<OUTPUT_ROOT>/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650/invalid-orcid-evidence",
+      "sources": [
+        "dblp-extract/invalid-orcid-evidence",
+        "source-normalize/invalid-orcid-evidence"
+      ],
+      "partFiles": 0,
+      "parts": []
+    },
+    "identifier-evidence": {
+      "path": "<OUTPUT_ROOT>/snapshot-2026-11-05/run-b0a79192d40ed5333bdd078e11be8650/identifier-evidence",
+      "sources": [
+        "dblp-extract/identifier-evidence",
+        "source-normalize/identifier-evidence"
+      ],
+      "partFiles": 6,
+      "parts": [
+        "part-dblp-extract-identifier-evidence-m-00000.gz",
+        "part-source-normalize-identifier-evidence-m-00000.gz",
+        "part-source-normalize-identifier-evidence-m-00001.gz",
+        "part-source-normalize-identifier-evidence-m-00003.gz",
+        "part-source-normalize-identifier-evidence-m-00004.gz",
+        "part-source-normalize-identifier-evidence-m-00005.gz"
+      ]
+    }
+  },
+  "partitionCounts": {
+    "dblp-extract": 2,
+    "source-normalize": 2,
+    "identifier-join": 2,
+    "team-pair": 2,
+    "blocking": 2
+  },
+  "observed": {
+    "maxTeamSize": 9,
+    "largestPairExpansion": 36,
+    "largestEmittedPairsForOneWork": 36,
+    "largestBlockingGroup": {
+      "size": 4,
+      "blockType": "NAME_INITIALS",
+      "blockKey": "borriello|g"
+    },
+    "oversizedBlocks": 0,
+    "peakBufferedMembersInOneReducer": 4
+  },
+  "variable": {
+    "note": "timings vary between runs and are excluded from determinism checks",
+    "elapsedMillisTotal": 6493,
+    "elapsedMillisPerJob": {
+      "blocking": 1127,
+      "dblp-extract": 1298,
+      "identifier-join": 1176,
+      "source-normalize": 1164,
+      "team-pair": 1142
+    },
+    "frameworkCountersNote": "Hadoop TaskCounter, JobCounter and non-zero FileSystemCounter values per job as reported by the job runner; task counts, shuffle bytes and failed attempts depend on the cluster and split sizes; empty for the in-memory harness",
+    "frameworkCounters": {
+      "blocking": {
+        "COMBINE_INPUT_RECORDS": 0,
+        "CPU_MILLISECONDS": 0,
+        "DATA_LOCAL_MAPS": 0,
+        "FAILED_SHUFFLE": 0,
+        "GC_TIME_MILLIS": 0,
+        "MAP_INPUT_RECORDS": 86,
+        "MAP_OUTPUT_BYTES": 503864,
+        "MAP_OUTPUT_MATERIALIZED_BYTES": 89936,
+        "MAP_OUTPUT_RECORDS": 1446,
+        "MB_MILLIS_MAPS": 0,
+        "MB_MILLIS_REDUCES": 0,
+        "MILLIS_MAPS": 0,
+        "MILLIS_REDUCES": 0,
+        "NUM_FAILED_MAPS": 0,
+        "NUM_FAILED_REDUCES": 0,
+        "NUM_KILLED_MAPS": 0,
+        "NUM_KILLED_REDUCES": 0,
+        "OTHER_LOCAL_MAPS": 0,
+        "PHYSICAL_MEMORY_BYTES": 0,
+        "RACK_LOCAL_MAPS": 0,
+        "REDUCE_INPUT_GROUPS": 1278,
+        "REDUCE_INPUT_RECORDS": 1446,
+        "REDUCE_OUTPUT_RECORDS": 0,
+        "REDUCE_SHUFFLE_BYTES": 89936,
+        "SHUFFLED_MAPS": 4,
+        "SPILLED_RECORDS": 2892,
+        "SPLIT_RAW_BYTES": 596,
+        "TOTAL_LAUNCHED_MAPS": 0,
+        "TOTAL_LAUNCHED_REDUCES": 0,
+        "VCORES_MILLIS_MAPS": 0,
+        "VCORES_MILLIS_REDUCES": 0,
+        "fs.FILE_BYTES_READ": 37715886,
+        "fs.FILE_BYTES_WRITTEN": 34443298
+      },
+      "dblp-extract": {
+        "COMBINE_INPUT_RECORDS": 0,
+        "CPU_MILLISECONDS": 0,
+        "DATA_LOCAL_MAPS": 0,
+        "FAILED_SHUFFLE": 0,
+        "GC_TIME_MILLIS": 5,
+        "MAP_INPUT_RECORDS": 76,
+        "MAP_OUTPUT_BYTES": 238841,
+        "MAP_OUTPUT_MATERIALIZED_BYTES": 25222,
+        "MAP_OUTPUT_RECORDS": 129,
+        "MB_MILLIS_MAPS": 0,
+        "MB_MILLIS_REDUCES": 0,
+        "MILLIS_MAPS": 0,
+        "MILLIS_REDUCES": 0,
+        "NUM_FAILED_MAPS": 0,
+        "NUM_FAILED_REDUCES": 0,
+        "NUM_KILLED_MAPS": 0,
+        "NUM_KILLED_REDUCES": 0,
+        "OTHER_LOCAL_MAPS": 0,
+        "PHYSICAL_MEMORY_BYTES": 0,
+        "RACK_LOCAL_MAPS": 0,
+        "REDUCE_INPUT_GROUPS": 78,
+        "REDUCE_INPUT_RECORDS": 129,
+        "REDUCE_OUTPUT_RECORDS": 0,
+        "REDUCE_SHUFFLE_BYTES": 25222,
+        "SHUFFLED_MAPS": 2,
+        "SPILLED_RECORDS": 258,
+        "SPLIT_RAW_BYTES": 250,
+        "TOTAL_LAUNCHED_MAPS": 0,
+        "TOTAL_LAUNCHED_REDUCES": 0,
+        "VCORES_MILLIS_MAPS": 0,
+        "VCORES_MILLIS_REDUCES": 0,
+        "fs.FILE_BYTES_READ": 6633211,
+        "fs.FILE_BYTES_WRITTEN": 4880170
+      },
+      "identifier-join": {
+        "COMBINE_INPUT_RECORDS": 0,
+        "CPU_MILLISECONDS": 0,
+        "DATA_LOCAL_MAPS": 0,
+        "FAILED_SHUFFLE": 0,
+        "GC_TIME_MILLIS": 12,
+        "MAP_INPUT_RECORDS": 427,
+        "MAP_OUTPUT_BYTES": 187789,
+        "MAP_OUTPUT_MATERIALIZED_BYTES": 34060,
+        "MAP_OUTPUT_RECORDS": 1583,
+        "MB_MILLIS_MAPS": 0,
+        "MB_MILLIS_REDUCES": 0,
+        "MILLIS_MAPS": 0,
+        "MILLIS_REDUCES": 0,
+        "NUM_FAILED_MAPS": 0,
+        "NUM_FAILED_REDUCES": 0,
+        "NUM_KILLED_MAPS": 0,
+        "NUM_KILLED_REDUCES": 0,
+        "OTHER_LOCAL_MAPS": 0,
+        "PHYSICAL_MEMORY_BYTES": 0,
+        "RACK_LOCAL_MAPS": 0,
+        "REDUCE_INPUT_GROUPS": 1277,
+        "REDUCE_INPUT_RECORDS": 1583,
+        "REDUCE_OUTPUT_RECORDS": 0,
+        "REDUCE_SHUFFLE_BYTES": 34060,
+        "SHUFFLED_MAPS": 16,
+        "SPILLED_RECORDS": 3166,
+        "SPLIT_RAW_BYTES": 3776,
+        "TOTAL_LAUNCHED_MAPS": 0,
+        "TOTAL_LAUNCHED_REDUCES": 0,
+        "VCORES_MILLIS_MAPS": 0,
+        "VCORES_MILLIS_REDUCES": 0,
+        "fs.FILE_BYTES_READ": 67603729,
+        "fs.FILE_BYTES_WRITTEN": 51240577
+      },
+      "source-normalize": {
+        "COMBINE_INPUT_RECORDS": 0,
+        "CPU_MILLISECONDS": 0,
+        "DATA_LOCAL_MAPS": 0,
+        "FAILED_SHUFFLE": 0,
+        "GC_TIME_MILLIS": 9,
+        "MAP_INPUT_RECORDS": 113,
+        "MAP_OUTPUT_BYTES": 1571598,
+        "MAP_OUTPUT_MATERIALIZED_BYTES": 87227,
+        "MAP_OUTPUT_RECORDS": 1821,
+        "MB_MILLIS_MAPS": 0,
+        "MB_MILLIS_REDUCES": 0,
+        "MILLIS_MAPS": 0,
+        "MILLIS_REDUCES": 0,
+        "NUM_FAILED_MAPS": 0,
+        "NUM_FAILED_REDUCES": 0,
+        "NUM_KILLED_MAPS": 0,
+        "NUM_KILLED_REDUCES": 0,
+        "OTHER_LOCAL_MAPS": 0,
+        "PHYSICAL_MEMORY_BYTES": 0,
+        "RACK_LOCAL_MAPS": 0,
+        "REDUCE_INPUT_GROUPS": 603,
+        "REDUCE_INPUT_RECORDS": 1821,
+        "REDUCE_OUTPUT_RECORDS": 0,
+        "REDUCE_SHUFFLE_BYTES": 87227,
+        "SHUFFLED_MAPS": 12,
+        "SPILLED_RECORDS": 3642,
+        "SPLIT_RAW_BYTES": 2521,
+        "TOTAL_LAUNCHED_MAPS": 0,
+        "TOTAL_LAUNCHED_REDUCES": 0,
+        "VCORES_MILLIS_MAPS": 0,
+        "VCORES_MILLIS_REDUCES": 0,
+        "fs.FILE_BYTES_READ": 34568655,
+        "fs.FILE_BYTES_WRITTEN": 26818223
+      },
+      "team-pair": {
+        "COMBINE_INPUT_RECORDS": 0,
+        "CPU_MILLISECONDS": 0,
+        "DATA_LOCAL_MAPS": 0,
+        "FAILED_SHUFFLE": 0,
+        "GC_TIME_MILLIS": 3,
+        "MAP_INPUT_RECORDS": 158,
+        "MAP_OUTPUT_BYTES": 534747,
+        "MAP_OUTPUT_MATERIALIZED_BYTES": 64063,
+        "MAP_OUTPUT_RECORDS": 158,
+        "MB_MILLIS_MAPS": 0,
+        "MB_MILLIS_REDUCES": 0,
+        "MILLIS_MAPS": 0,
+        "MILLIS_REDUCES": 0,
+        "NUM_FAILED_MAPS": 0,
+        "NUM_FAILED_REDUCES": 0,
+        "NUM_KILLED_MAPS": 0,
+        "NUM_KILLED_REDUCES": 0,
+        "OTHER_LOCAL_MAPS": 0,
+        "PHYSICAL_MEMORY_BYTES": 0,
+        "RACK_LOCAL_MAPS": 0,
+        "REDUCE_INPUT_GROUPS": 86,
+        "REDUCE_INPUT_RECORDS": 158,
+        "REDUCE_OUTPUT_RECORDS": 0,
+        "REDUCE_SHUFFLE_BYTES": 64063,
+        "SHUFFLED_MAPS": 8,
+        "SPILLED_RECORDS": 316,
+        "SPLIT_RAW_BYTES": 1176,
+        "TOTAL_LAUNCHED_MAPS": 0,
+        "TOTAL_LAUNCHED_REDUCES": 0,
+        "VCORES_MILLIS_MAPS": 0,
+        "VCORES_MILLIS_REDUCES": 0,
+        "fs.FILE_BYTES_READ": 48562388,
+        "fs.FILE_BYTES_WRITTEN": 40899397
+      }
+    }
+  }
+}

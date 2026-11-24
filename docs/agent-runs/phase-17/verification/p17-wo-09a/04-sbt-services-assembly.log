@@ -1,0 +1,11 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project main-clone-build from plugins.sbt...
+[info] loading project definition from <WO09A>/main-clone/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:<WO09A>/main-clone/)
+[info] 85 file(s) merged using strategy 'Rename' (Run the task at debug level to see the details)
+[info] 7 file(s) merged using strategy 'Concat' (Run the task at debug level to see the details)
+[info] 137 file(s) merged using strategy 'Discard' (Run the task at debug level to see the details)
+[info] Built: <WO09A>/main-clone/modules/services/target/scala-3.3.9/scholarchain-services-assembly-0.1.0-SNAPSHOT.jar
+[info] Jar hash: 9d1c0c7ea4c9c51d97d9e64269f027706a4099f3
+[success] Total time: 3 s, completed Nov 24, 2026, 2:02:28 PM

@@ -1,0 +1,21 @@
+::step:: check inputs
+::step:: check source tree
+::ok:: clean source tree; commit ad262f332d734371e0abcd71cdd08a37ca2d874f (HEAD ad262f332d734371e0abcd71cdd08a37ca2d874f)
+::step:: record tool versions
+::ok:: sbt 1.12.15; openjdk version "17.0.20.1" 2026-08-18; docker client 29.1.3, server 29.1.3
+::step:: sbt assembly (hadoop, sparkAnalytics, services)
+::ok:: hadoop: jars/scholarchain-hadoop-assembly-0.1.0-SNAPSHOT.jar 12676737 bytes sha256 5e6a1a213266e7e67af629822069c611f2a6af112c5aad8d33b49fbdebe05093
+::ok:: sparkAnalytics: jars/scholarchain-spark-assembly-0.1.0-SNAPSHOT.jar 12767244 bytes sha256 a630d62ed145b7318113fcc66e1a25241d8c2d2a0716eb039eab8b447e38b470
+::ok:: services: jars/scholarchain-services-assembly-0.1.0-SNAPSHOT.jar 40729847 bytes sha256 2283b5df1289e19040332017b1e1dd2c191cdb8add55f5272e5f34c360458d4c
+::step:: docker build scholarchain-services:ad262f332d734371e0abcd71cdd08a37ca2d874f (linux/arm64)
+::ok:: image scholarchain-services:ad262f332d734371e0abcd71cdd08a37ca2d874f sha256:433ade75d7118c20bea9c7fcdd8f70599ea54c11144b2c6cda7142719f96f093
+::step:: docker build scholarchain-batch:ad262f332d734371e0abcd71cdd08a37ca2d874f (linux/arm64; the same services jar)
+::ok:: image scholarchain-batch:ad262f332d734371e0abcd71cdd08a37ca2d874f sha256:38b96c17933b37a0a9953065da16511f76bce8c33738f3ca41c9dd034decbefa
+::step:: write manifest
+::ok:: manifest <WO09A>/package-clone/target/package/ad262f332d734371e0abcd71cdd08a37ca2d874f/manifest.json
+package dir : <WO09A>/package-clone/target/package/ad262f332d734371e0abcd71cdd08a37ca2d874f
+manifest    : <WO09A>/package-clone/target/package/ad262f332d734371e0abcd71cdd08a37ca2d874f/manifest.json
+image       : scholarchain-services:ad262f332d734371e0abcd71cdd08a37ca2d874f sha256:433ade75d7118c20bea9c7fcdd8f70599ea54c11144b2c6cda7142719f96f093
+batch image : scholarchain-batch:ad262f332d734371e0abcd71cdd08a37ca2d874f sha256:38b96c17933b37a0a9953065da16511f76bce8c33738f3ca41c9dd034decbefa
+commit      : ad262f332d734371e0abcd71cdd08a37ca2d874f (dirty false)
+::ok:: package built; nothing was pushed

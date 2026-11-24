@@ -1,0 +1,17 @@
+==> X org.scholarchain.storage.load.DirectAcceptKnownSpec.P11-R4-01: a load returned directly while an older attempt of the folder is NOT_ACCEPTED is the run's own and is never recorded as a late load of that attempt
+==> X org.scholarchain.storage.load.DirectAcceptKnownSpec.P13B-R4-04: a failed note write is repaired by the next pass before any scan, so a FAILED load, RESUME and a failed final listing do not bring back the misattribution
+==> X org.scholarchain.storage.load.LateKnownLoadSpec.P11-R3-01 before a submit: the pre-submit listing of a RESUME does not record a load held only by a RECONCILED attempt step as a late load of an older NOT_ACCEPTED attempt
+==> X org.scholarchain.storage.load.LateKnownLoadSpec.P11-R3-01 final sweep: a load recorded only in a RECONCILED attempt step is not taken for a late load of an older NOT_ACCEPTED attempt of the same folder
+==> X org.scholarchain.storage.load.LateScanSpec.a late load of the folder found already FAILED before its resubmit is not adopted
+==> X org.scholarchain.storage.load.NeptuneFailureSpec.a FAILED load with error logs keeps its detail after the RESUME resubmit
+==> X org.scholarchain.storage.load.NeptuneFailureSpec.codec: a failure record round-trips; an unknown field is refused
+==> X org.scholarchain.storage.load.NeptuneLateAcceptanceSpec.late acceptance within one pass: found before the resubmit, recorded, reported, polled
+==> X org.scholarchain.storage.load.NeptuneLateSweepSpec.R19-b1 late=1 after=2: a late nodes load registered after the nodes resubmit is found in the listing before the relationships submit, recorded, reported and polled
+==> X org.scholarchain.storage.load.NeptuneParallelismSpec.P15-WO-50: a MEDIUM load found FAILED (out of memory) is resubmitted once with RESUME at LOW under the same set hash, and its failure step is kept
+==> X org.scholarchain.storage.load.NeptuneParallelismSpec.P15-WO-50: a MEDIUM submit Neptune accepted late is adopted by the LOW pass, not submitted again, and recorded with the request it was sent with
+==> X org.scholarchain.storage.load.NeptuneParallelismSpec.P15-WO-50: a Neptune step left FAILED by a MEDIUM pass is resubmitted with RESUME at LOW, and the failure step it already has is not written again
+==> X org.scholarchain.storage.load.NeptuneParallelismSpec.P15-WO-50: a load submitted at MEDIUM that Neptune reports COMPLETED is LOADED, never submitted at LOW, and stays as it was
+==> X org.scholarchain.storage.load.NeptuneParallelismSpec.P15-WO-50: a new bulk-load request carries parallelism LOW
+==> X org.scholarchain.storage.load.NeptuneSubmitOutcomeSpec.the lost-response attempt is in the ledger and in the stored load report
+==> X org.scholarchain.storage.load.RealSampleSpec.real sample: Neptune requests are NEW loads of set folders that hold only the validated part files
+==> X org.scholarchain.storage.load.SerializationSpec.a Neptune load request renders the API body and reads back unchanged

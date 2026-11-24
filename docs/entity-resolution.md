@@ -1527,7 +1527,7 @@ check 14.7). Section 8 above still describes the doubles.
   (B6-ER-01).
 - **No producer stages the input yet.** Nothing writes `curated/hadoop/<S>/<R>/phase4-jsonl/` to S3 today, so a live
   run today ends REFUSED (exit 6) at no model cost; who stages it is UNASSIGNED (review P13B-R9-05, a human gate
-  item) (B6-ER-01 RISKS; `infra/terraform/README.md` batch image row).
+  item) (B6-ER-01 RISKS; `infra/terraform/README.md` batch image row). **Note, 2026-11-24 (P17-WO-01c): superseded by Phase 15.** The Hadoop step now writes that export (`--export-jsonl-root`, `scripts/run-bounded-pipeline.sh`; `modules/hadoop/README.md`), and A2-r5 and B2 read it on AWS and ended OK ([`experiments.md`](experiments.md) sections 2.1 and 2.2). The paragraph above is Phase 13b history.
 - **IAM** (no change to the role): `s3:GetObject` on `curated/hadoop/*` and `curated/entity-resolution/*`,
   `s3:PutObject` on `curated/entity-resolution/*`, `s3:ListBucket` on those prefixes, `secretsmanager:GetSecretValue`
   on the Anthropic secret only, Bedrock only when that provider is chosen; no DynamoDB, S3 Vectors, SQS or Neptune

@@ -1,0 +1,358 @@
+[info] welcome to sbt 1.12.15 (Homebrew Java 17.0.20.1)
+[info] loading settings for project scholarchain-replay-build from plugins.sbt...
+[info] loading project definition from <WO09A>/scholarchain-replay/project
+[info] compiling 4 Scala sources to <WO09A>/scholarchain-replay/project/target/scala-2.12/sbt-1.0/classes ...
+[info] done compiling
+[info] loading settings for project root from build.sbt...
+[info] set current project to scholarchain (in build file:<WO09A>/scholarchain-replay/)
+[info] compiling 34 Scala sources to <WO09A>/scholarchain-replay/modules/core/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 18 Scala sources to <WO09A>/scholarchain-replay/modules/storage-api/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 29 Scala sources to <WO09A>/scholarchain-replay/modules/storage/target/scala-3.3.9/classes ...
+[info] done compiling
+[info] compiling 44 Scala sources to <WO09A>/scholarchain-replay/modules/storage/target/scala-3.3.9/test-classes ...
+[info] done compiling
+P15-WO-50 PROVENANCE test=medium-failed-resume-low source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/13 output=in-memory fakes only counters=submits=4 low=0 medium=4 failureSteps=2 status=COMPLETED
+P15-WO-50 PROVENANCE test=medium-failed-step-resume-low source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/13 output=in-memory fakes only counters=submits=3 low=0 medium=3 failureSteps=1 status=COMPLETED
+P15-WO-50 PROVENANCE test=late-medium-adopted source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/13 output=in-memory fakes only counters=submits=2 low=0 medium=2 failureSteps=0 status=PARTIAL
+Test run [36morg.scholarchain.storage.load.NeptuneParallelismSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.NeptuneParallelismSpec[0m.[91mP15-WO-50: a new bulk-load request carries parallelism LOW[0m [90m0.017s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/NeptuneParallelismSpec.scala:100
+99:   test("P15-WO-50: a new bulk-load request carries parallelism LOW") {
+[7m100:    assertEquals(settings().parallelism, LoadParallelism.LOW)[0m
+101:    assertEquals(LoaderRuleVersion, "storage-loader/14")
+values are not the same
+[1m=> Obtained[0m
+MEDIUM()
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-LOW()[0m
+[92m+MEDIUM()[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.NeptuneParallelismSpec.$init$$$anonfun$1[0m[1m([0m[1mNeptuneParallelismSpec.scala[0m:[1m100[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.NeptuneParallelismSpec[0m.[91mP15-WO-50: a MEDIUM load found FAILED (out of memory) is resubmitted once with RESUME at LOW under the same set hash, and its failure step is kept[0m [90m0.749s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/NeptuneParallelismSpec.scala:149
+148:    assertEquals(again.map(_.mode), Vector(LoadMode.RESUME, LoadMode.RESUME), summary(f))
+[7m149:    assertEquals(again.map(_.parallelism), Vector.fill(2)(LoadParallelism.LOW))[0m
+150:    assertEquals(again.map(_.source), sources)
+values are not the same
+[1m=> Obtained[0m
+Vector(
+  MEDIUM(),
+  MEDIUM()
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+ Vector(
+[91m-  LOW(),[0m
+[91m-  LOW()[0m
+[92m+  MEDIUM(),[0m
+[92m+  MEDIUM()[0m
+ )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.NeptuneParallelismSpec.$init$$$anonfun$2[0m[1m([0m[1mNeptuneParallelismSpec.scala[0m:[1m149[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.NeptuneParallelismSpec[0m.[91mP15-WO-50: a Neptune step left FAILED by a MEDIUM pass is resubmitted with RESUME at LOW, and the failure step it already has is not written again[0m [90m0.331s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/NeptuneParallelismSpec.scala:218
+217:      summary(f)
+[7m218:    )[0m
+219:    assertEquals(f.graph.requests(1).source, f.graph.requests(0).source)
+NEW/MEDIUM s3://test-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/nodes/f3c3c4cfb6f182ec/
+RESUME/MEDIUM s3://test-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/nodes/f3c3c4cfb6f182ec/
+NEW/MEDIUM s3://test-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/relationships/fc4f4eaa259cb1dd/
+[1m=> Obtained[0m
+Vector(
+  Tuple2(
+    _1 = RESUME(),
+    _2 = MEDIUM()
+  ),
+  Tuple2(
+    _1 = NEW(),
+    _2 = MEDIUM()
+  )
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+     _1 = RESUME(),
+[91m-    _2 = LOW()[0m
+[92m+    _2 = MEDIUM()[0m
+   ),
+     _1 = NEW(),
+[91m-    _2 = LOW()[0m
+[92m+    _2 = MEDIUM()[0m
+   )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.NeptuneParallelismSpec.$init$$$anonfun$3[0m[1m([0m[1mNeptuneParallelismSpec.scala[0m:[1m218[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.NeptuneParallelismSpec[0m.[91mP15-WO-50: a MEDIUM submit Neptune accepted late is adopted by the LOW pass, not submitted again, and recorded with the request it was sent with[0m [90m0.268s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/NeptuneParallelismSpec.scala:270
+269:      summary(f)
+[7m270:    )[0m
+271:    val nodes2 = step(f, "nodes")
+NEW/MEDIUM s3://test-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/nodes/f3c3c4cfb6f182ec/
+NEW/MEDIUM s3://test-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/relationships/fc4f4eaa259cb1dd/
+[1m=> Obtained[0m
+Vector(
+  Tuple2(
+    _1 = NEW(),
+    _2 = MEDIUM()
+  ),
+  Tuple2(
+    _1 = NEW(),
+    _2 = MEDIUM()
+  )
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+     _1 = NEW(),
+[91m-    _2 = LOW()[0m
+[92m+    _2 = MEDIUM()[0m
+   )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.NeptuneParallelismSpec.$init$$$anonfun$4[0m[1m([0m[1mNeptuneParallelismSpec.scala[0m:[1m270[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.NeptuneParallelismSpec[0m.[91mP15-WO-50: a load submitted at MEDIUM that Neptune reports COMPLETED is LOADED, never submitted at LOW, and stays as it was[0m [90m0.223s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/NeptuneParallelismSpec.scala:310
+309:    assertEquals(r2.status, RunStatus.PARTIAL)
+[7m310:    assertEquals(r2.ruleVersion, "storage-loader/14")[0m
+311:    assertEquals(f.graph.requests, requests, "nothing submitted")
+values are not the same
+[1m=> Obtained[0m
+storage-loader/13
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-storage-loader/14[0m
+[92m+storage-loader/13[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.NeptuneParallelismSpec.$init$$$anonfun$5[0m[1m([0m[1mNeptuneParallelismSpec.scala[0m:[1m310[0m[1m)[0m
+[32morg.scholarchain.storage.load.NeptuneParallelismSpec[0m: finished [90m1.596s[0m
+Test run [36morg.scholarchain.storage.load.NeptuneParallelismSpec[0m finished: [91m5 failed[0m, 0 ignored, 5 total [90m1.602s[0m
+Test run [36morg.scholarchain.storage.load.RealSampleSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.RealSampleSpec[0m.[91mreal sample: Neptune requests are NEW loads of set folders that hold only the validated part files[0m [90m0.127s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/RealSampleSpec.scala:179
+178:      assertEquals(q.failOnError, true)
+[7m179:      assertEquals(q.parallelism, LoadParallelism.LOW)[0m
+180:      assertEquals(q.userProvidedEdgeIds, true)
+values are not the same
+[1m=> Obtained[0m
+MEDIUM()
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-LOW()[0m
+[92m+MEDIUM()[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RealSampleSpec.$init$$$anonfun$6$$anonfun$9[0m[1m([0m[1mRealSampleSpec.scala[0m:[1m179[0m[1m)[0m
+[90m    at [0m[90mscala.collection.immutable.Vector.foreach[0m[90m([0m[90mVector.scala[0m:[90m2125[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.RealSampleSpec.$init$$$anonfun$6[0m[1m([0m[1mRealSampleSpec.scala[0m:[1m175[0m[1m)[0m
+[32morg.scholarchain.storage.load.RealSampleSpec[0m: finished [90m2.114s[0m
+Test run [36morg.scholarchain.storage.load.RealSampleSpec[0m finished: [91m1 failed[0m, 0 ignored, 18 total [90m2.114s[0m
+Test run [36morg.scholarchain.storage.load.SerializationSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.SerializationSpec[0m.[91ma Neptune load request renders the API body and reads back unchanged[0m [90m0.001s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/SerializationSpec.scala:48
+47:        "\"queueRequest\":\"TRUE\",\"dependencies\":[\"load-0001\"]}"
+[7m48:    )[0m
+49:    assertEquals(NeptuneLoad.requestFromJson(json), Right(r))
+values are not the same
+[1m=> Obtained[0m
+{"source":"s3://test-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/relationships/0123456789abcdef/","format":"opencypher","iamRoleArn":"arn:aws:iam::123456789012:role/test-neptune-loader","region":"us-east-1","mode":"NEW","failOnError":"TRUE","parallelism":"MEDIUM","updateSingleCardinalityProperties":"TRUE","userProvidedEdgeIds":"TRUE","queueRequest":"TRUE","dependencies":["load-0001"]}
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-{"source":"s3://test-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/relationships/0123456789abcdef/","format":"opencypher","iamRoleArn":"arn:aws:iam::123456789012:role/test-neptune-loader","region":"us-east-1","mode":"NEW","failOnError":"TRUE","parallelism":"LOW","updateSingleCardinalityProperties":"TRUE","userProvidedEdgeIds":"TRUE","queueRequest":"TRUE","dependencies":["load-0001"]}[0m
+[92m+{"source":"s3://test-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/relationships/0123456789abcdef/","format":"opencypher","iamRoleArn":"arn:aws:iam::123456789012:role/test-neptune-loader","region":"us-east-1","mode":"NEW","failOnError":"TRUE","parallelism":"MEDIUM","updateSingleCardinalityProperties":"TRUE","userProvidedEdgeIds":"TRUE","queueRequest":"TRUE","dependencies":["load-0001"]}[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.SerializationSpec.$init$$$anonfun$2[0m[1m([0m[1mSerializationSpec.scala[0m:[1m48[0m[1m)[0m
+[32morg.scholarchain.storage.load.SerializationSpec[0m: finished [90m0.388s[0m
+Test run [36morg.scholarchain.storage.load.SerializationSpec[0m finished: [91m1 failed[0m, 0 ignored, 4 total [90m0.388s[0m
+Test run [36morg.scholarchain.storage.load.NeptuneFailureSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.NeptuneFailureSpec[0m.[91ma FAILED load with error logs keeps its detail after the RESUME resubmit[0m [90m0.116s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/NeptuneFailureSpec.scala:100
+99:     assertEquals(item.string(Tables.ContentHash), nodes.string(Tables.ContentHash))
+[7m100:    assertEquals(item.string("ruleVersion"), Some("storage-loader/14"))[0m
+101:    val rec = record(item)
+values are not the same
+[1m=> Obtained[0m
+Some(
+  value = "storage-loader/13"
+)
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+ Some(
+[91m-  value = "storage-loader/14"[0m
+[92m+  value = "storage-loader/13"[0m
+ )
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.NeptuneFailureSpec.$init$$$anonfun$1[0m[1m([0m[1mNeptuneFailureSpec.scala[0m:[1m100[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.NeptuneFailureSpec[0m.[91mcodec: a failure record round-trips; an unknown field is refused[0m [90m0.001s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/NeptuneFailureSpec.scala:478
+477:    assertEquals(rec.source, Some("s3://b/x/"))
+[7m478:    assertEquals(rec.ruleVersion, "storage-loader/14")[0m
+479:  }
+values are not the same
+[1m=> Obtained[0m
+storage-loader/13
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-storage-loader/14[0m
+[92m+storage-loader/13[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.NeptuneFailureSpec.$init$$$anonfun$10[0m[1m([0m[1mNeptuneFailureSpec.scala[0m:[1m478[0m[1m)[0m
+[32morg.scholarchain.storage.load.NeptuneFailureSpec[0m: finished [90m1.299s[0m
+Test run [36morg.scholarchain.storage.load.NeptuneFailureSpec[0m finished: [91m2 failed[0m, 0 ignored, 10 total [90m1.299s[0m
+{"event":"neptune_load_failed","schema":"neptune-load-failure-v1","ruleVersion":"storage-loader/13","runId":"run-9e35908d2405e70f02d7e11b7fb56137","kind":"nodes","loadId":"load-0001","setHash":"sha256:f3c3c4cfb6f182ecb918044c218aa45016c4a45e877788e0bc90c516c6c71b38","status":"LOAD_FAILED","inputPath":"s3://test-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/nodes/f3c3c4cfb6f182ec/","ledgerStep":"neptune-failure#nodes#load-0001","recorded":true,"nextAction":"RESUBMIT_RESUME","observedBy":"poll","errorLogs":0,"failedFeeds":0,"truncated":false,"summary":"LOAD_FAILED","detail":null,"errors":["LOAD_FAILED"]}
+P11-R4-01 PROVENANCE source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/13 output=in-memory fakes only counters=passes=PARTIAL,COMPLETED submitsAccepted=3 listings=6
+{"event":"neptune_load_failed","schema":"neptune-load-failure-v1","ruleVersion":"storage-loader/13","runId":"run-9e35908d2405e70f02d7e11b7fb56137","kind":"nodes","loadId":"load-0001","setHash":"sha256:f3c3c4cfb6f182ecb918044c218aa45016c4a45e877788e0bc90c516c6c71b38","status":"LOAD_FAILED","inputPath":"s3://test-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/nodes/f3c3c4cfb6f182ec/","ledgerStep":"neptune-failure#nodes#load-0001","recorded":true,"nextAction":"RESUBMIT_RESUME","observedBy":"poll","errorLogs":0,"failedFeeds":0,"truncated":false,"summary":"LOAD_FAILED","detail":null,"errors":["LOAD_FAILED"]}
+P13B-R4-04 PROVENANCE source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/13 output=in-memory fakes only counters=passes=PARTIAL,PARTIAL,COMPLETED submitsAccepted=3 listings=6 ledgerFaults=5
+{"event":"neptune_load_failed","schema":"neptune-load-failure-v1","ruleVersion":"storage-loader/13","runId":"run-9e35908d2405e70f02d7e11b7fb56137","kind":"nodes","loadId":"load-0001","setHash":"sha256:f3c3c4cfb6f182ecb918044c218aa45016c4a45e877788e0bc90c516c6c71b38","status":"LOAD_FAILED","inputPath":"s3://test-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/nodes/f3c3c4cfb6f182ec/","ledgerStep":"neptune-failure#nodes#load-0001","recorded":true,"nextAction":"RESUBMIT_RESUME","observedBy":"poll","errorLogs":0,"failedFeeds":0,"truncated":false,"summary":"LOAD_FAILED","detail":null,"errors":["LOAD_FAILED"]}
+Test run [36morg.scholarchain.storage.load.DirectAcceptKnownSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.DirectAcceptKnownSpec[0m.[91mP11-R4-01: a load returned directly while an older attempt of the folder is NOT_ACCEPTED is the run's own and is never recorded as a late load of that attempt[0m [90m0.18s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/DirectAcceptKnownSpec.scala:91
+90:    )
+[7m91:    assertEquals(r2.ruleVersion, "storage-loader/14")[0m
+92:    assertEquals(noted1, Some(Vector("load-0001", "load-0002")))
+values are not the same
+[1m=> Obtained[0m
+storage-loader/13
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-storage-loader/14[0m
+[92m+storage-loader/13[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.DirectAcceptKnownSpec.$init$$$anonfun$1[0m[1m([0m[1mDirectAcceptKnownSpec.scala[0m:[1m91[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.DirectAcceptKnownSpec[0m.[91mP13B-R4-04: a failed note write is repaired by the next pass before any scan, so a FAILED load, RESUME and a failed final listing do not bring back the misattribution[0m [90m0.212s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/DirectAcceptKnownSpec.scala:170
+169:    )
+[7m170:    assertEquals(r3.ruleVersion, "storage-loader/14")[0m
+171:    // The repair: the next pass noted load-0001 (held by the Neptune step, owned by no attempt
+values are not the same
+[1m=> Obtained[0m
+storage-loader/13
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-storage-loader/14[0m
+[92m+storage-loader/13[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.DirectAcceptKnownSpec.$init$$$anonfun$2[0m[1m([0m[1mDirectAcceptKnownSpec.scala[0m:[1m170[0m[1m)[0m
+[32morg.scholarchain.storage.load.DirectAcceptKnownSpec[0m: finished [90m0.548s[0m
+Test run [36morg.scholarchain.storage.load.DirectAcceptKnownSpec[0m finished: [91m2 failed[0m, 0 ignored, 4 total [90m0.548s[0m
+{"event":"neptune_load_failed","schema":"neptune-load-failure-v1","ruleVersion":"storage-loader/13","runId":"run-9e35908d2405e70f02d7e11b7fb56137","kind":"nodes","loadId":"load-0001","setHash":"sha256:f3c3c4cfb6f182ecb918044c218aa45016c4a45e877788e0bc90c516c6c71b38","status":"LOAD_FAILED","inputPath":"s3://test-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/nodes/f3c3c4cfb6f182ec/","ledgerStep":"neptune-failure#nodes#load-0001","recorded":true,"nextAction":"RESUBMIT_RESUME","observedBy":"poll","errorLogs":0,"failedFeeds":0,"truncated":false,"summary":"LOAD_FAILED","detail":null,"errors":["LOAD_FAILED"]}
+P11-REPAIR-22 PROVENANCE test=p11-r3-01-final-sweep source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/13 output=in-memory fakes only counters=passes=PARTIAL,COMPLETED submitsAccepted=3 attemptSteps=2 loadsClaimedTwice=0 listings=7
+{"event":"neptune_load_failed","schema":"neptune-load-failure-v1","ruleVersion":"storage-loader/13","runId":"run-9e35908d2405e70f02d7e11b7fb56137","kind":"nodes","loadId":"load-0001","setHash":"sha256:f3c3c4cfb6f182ecb918044c218aa45016c4a45e877788e0bc90c516c6c71b38","status":"LOAD_FAILED","inputPath":"s3://test-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/nodes/f3c3c4cfb6f182ec/","ledgerStep":"neptune-failure#nodes#load-0001","recorded":true,"nextAction":"RESUBMIT_RESUME","observedBy":"poll","errorLogs":0,"failedFeeds":0,"truncated":false,"summary":"LOAD_FAILED","detail":null,"errors":["LOAD_FAILED"]}
+{"event":"neptune_load_failed","schema":"neptune-load-failure-v1","ruleVersion":"storage-loader/13","runId":"run-9e35908d2405e70f02d7e11b7fb56137","kind":"nodes","loadId":"load-0002","setHash":"sha256:f3c3c4cfb6f182ecb918044c218aa45016c4a45e877788e0bc90c516c6c71b38","status":"LOAD_FAILED","inputPath":"s3://test-graph/graph/neptune-load/run-9e35908d2405e70f02d7e11b7fb56137/nodes/f3c3c4cfb6f182ec/","ledgerStep":"neptune-failure#nodes#load-0002","recorded":true,"nextAction":"NONE","observedBy":"poll","errorLogs":0,"failedFeeds":0,"truncated":false,"summary":"LOAD_FAILED","detail":null,"errors":["LOAD_FAILED"]}
+P11-REPAIR-22 PROVENANCE test=p11-r3-01-before-submit source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/13 output=in-memory fakes only counters=passes=PARTIAL,COMPLETED submitsAccepted=4 attemptSteps=2 loadsClaimedTwice=0 listings=8
+Test run [36morg.scholarchain.storage.load.LateKnownLoadSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.LateKnownLoadSpec[0m.[91mP11-R3-01 final sweep: a load recorded only in a RECONCILED attempt step is not taken for a late load of an older NOT_ACCEPTED attempt of the same folder[0m [90m0.17s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/LateKnownLoadSpec.scala:140
+139:    )
+[7m140:    assertEquals(r2.ruleVersion, "storage-loader/14")[0m
+141:  }
+values are not the same
+[1m=> Obtained[0m
+storage-loader/13
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-storage-loader/14[0m
+[92m+storage-loader/13[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.LateKnownLoadSpec.$init$$$anonfun$2[0m[1m([0m[1mLateKnownLoadSpec.scala[0m:[1m140[0m[1m)[0m
+[91m==> X [0m[91morg.scholarchain.storage.load.LateKnownLoadSpec[0m.[91mP11-R3-01 before a submit: the pre-submit listing of a RESUME does not record a load held only by a RECONCILED attempt step as a late load of an older NOT_ACCEPTED attempt[0m [90m0.162s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/LateKnownLoadSpec.scala:167
+166:    )
+[7m167:    assertEquals(r2.ruleVersion, "storage-loader/14")[0m
+168:  }
+values are not the same
+[1m=> Obtained[0m
+storage-loader/13
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-storage-loader/14[0m
+[92m+storage-loader/13[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.LateKnownLoadSpec.$init$$$anonfun$3[0m[1m([0m[1mLateKnownLoadSpec.scala[0m:[1m167[0m[1m)[0m
+[32morg.scholarchain.storage.load.LateKnownLoadSpec[0m: finished [90m0.332s[0m
+Test run [36morg.scholarchain.storage.load.LateKnownLoadSpec[0m finished: [91m2 failed[0m, 0 ignored, 2 total [90m0.332s[0m
+P11-REPAIR-20 PROVENANCE test=late-load-failed-not-adopted source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 rule=storage-loader/13 output=in-memory fakes only counters=passes=COMPLETED submitsAccepted=3 reported=3 accepted=3
+Test run [36morg.scholarchain.storage.load.LateScanSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.LateScanSpec[0m.[91ma late load of the folder found already FAILED before its resubmit is not adopted[0m [90m0.103s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/LateScanSpec.scala:213
+212:    assert(late.head.detail.contains("polled: Neptune FAILED"), late.head.detail)
+[7m213:    assertEquals(r.ruleVersion, "storage-loader/14")[0m
+214:  }
+values are not the same
+[1m=> Obtained[0m
+storage-loader/13
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-storage-loader/14[0m
+[92m+storage-loader/13[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.LateScanSpec.$init$$$anonfun$7[0m[1m([0m[1mLateScanSpec.scala[0m:[1m213[0m[1m)[0m
+[32morg.scholarchain.storage.load.LateScanSpec[0m: finished [90m0.106s[0m
+Test run [36morg.scholarchain.storage.load.LateScanSpec[0m finished: [91m1 failed[0m, 0 ignored, 7 total [90m0.106s[0m
+P11-REPAIR-17 PROVENANCE test=late-in-pass source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/13 output=in-memory fakes only counters=submitsAccepted=2 folders=2 maxSubmitsPerFolder=1 lateInFlight=0 unreportedAcceptedLoads=0 listings=4
+P11-REPAIR-17 PROVENANCE test=late-across-passes source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/13 output=in-memory fakes only counters=submitsAccepted=2 folders=2 maxSubmitsPerFolder=1 lateInFlight=0 unreportedAcceptedLoads=0 listings=14
+P11-REPAIR-17 PROVENANCE test=late-check-unavailable source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/13 output=in-memory fakes only counters=submitsAccepted=2 folders=2 maxSubmitsPerFolder=1 lateInFlight=0 unreportedAcceptedLoads=0 listings=4
+P11-REPAIR-17 PROVENANCE test=superseded-unknown-reconciled source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/13 output=in-memory fakes only counters=submitsAccepted=3 folders=3 maxSubmitsPerFolder=1 lateInFlight=0 unreportedAcceptedLoads=0 listings=2
+P11-REPAIR-17 PROVENANCE test=superseded-unknown-refused-then-reconciled source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/13 output=in-memory fakes only counters=submitsAccepted=3 folders=3 maxSubmitsPerFolder=1 lateInFlight=0 unreportedAcceptedLoads=0 listings=2
+Test run [36morg.scholarchain.storage.load.NeptuneLateAcceptanceSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.NeptuneLateAcceptanceSpec[0m.[91mlate acceptance within one pass: found before the resubmit, recorded, reported, polled[0m [90m0.103s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/NeptuneLateAcceptanceSpec.scala:116
+115:    assertEquals(stepStatus(f, "neptune-submit#nodes#002"), None)
+[7m116:    assertEquals(r.ruleVersion, "storage-loader/14")[0m
+117:  }
+values are not the same
+[1m=> Obtained[0m
+storage-loader/13
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-storage-loader/14[0m
+[92m+storage-loader/13[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.NeptuneLateAcceptanceSpec.$init$$$anonfun$1[0m[1m([0m[1mNeptuneLateAcceptanceSpec.scala[0m:[1m116[0m[1m)[0m
+[32morg.scholarchain.storage.load.NeptuneLateAcceptanceSpec[0m: finished [90m0.866s[0m
+Test run [36morg.scholarchain.storage.load.NeptuneLateAcceptanceSpec[0m finished: [91m1 failed[0m, 0 ignored, 6 total [90m0.867s[0m
+P11-REPAIR-06 15c-mirror: submits=2 folders=2 maxSubmitsPerFolder=1 loadIdsReported=2 unreportedAcceptedLoads=0
+Test run [36morg.scholarchain.storage.load.NeptuneSubmitOutcomeSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.NeptuneSubmitOutcomeSpec[0m.[91mthe lost-response attempt is in the ledger and in the stored load report[0m [90m0.1s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/NeptuneSubmitOutcomeSpec.scala:157
+156:    assertEquals(stepStatus(f, "neptune-submit#relationships#001"), None)
+[7m157:    assertEquals(r.ruleVersion, "storage-loader/14")[0m
+158:  }
+values are not the same
+[1m=> Obtained[0m
+storage-loader/13
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-storage-loader/14[0m
+[92m+storage-loader/13[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.NeptuneSubmitOutcomeSpec.$init$$$anonfun$5[0m[1m([0m[1mNeptuneSubmitOutcomeSpec.scala[0m:[1m157[0m[1m)[0m
+[32morg.scholarchain.storage.load.NeptuneSubmitOutcomeSpec[0m: finished [90m1.232s[0m
+Test run [36morg.scholarchain.storage.load.NeptuneSubmitOutcomeSpec[0m finished: [91m1 failed[0m, 0 ignored, 15 total [90m1.233s[0m
+P11-REPAIR-20 PROVENANCE test=r19b1-late1-after2 source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/13 output=in-memory fakes only counters=passes=COMPLETED submitsAccepted=3 folders=2 lateInFlight=0 unreportedAcceptedLoads=0 unpolledAcceptedLoads=0 listings=4
+P11-REPAIR-20 PROVENANCE test=r19b1-late1-after3 source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/13 output=in-memory fakes only counters=passes=COMPLETED submitsAccepted=3 folders=2 lateInFlight=0 unreportedAcceptedLoads=0 unpolledAcceptedLoads=0 listings=5
+P11-REPAIR-20 PROVENANCE test=r19b1-late2-after2 source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/13 output=in-memory fakes only counters=passes=COMPLETED submitsAccepted=3 folders=2 lateInFlight=0 unreportedAcceptedLoads=0 unpolledAcceptedLoads=0 listings=6
+P11-REPAIR-20 PROVENANCE test=r19b1-late1-after4-residual source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/13 output=in-memory fakes only counters=passes=COMPLETED submitsAccepted=2 folders=2 lateInFlight=1 unreportedAcceptedLoads=0 unpolledAcceptedLoads=0 listings=5
+P11-REPAIR-20 PROVENANCE test=final-listing-unavailable source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/13 output=in-memory fakes only counters=passes=PARTIAL,COMPLETED submitsAccepted=2 folders=2 lateInFlight=0 unreportedAcceptedLoads=0 unpolledAcceptedLoads=0 listings=5
+P11-REPAIR-20 PROVENANCE test=late-load-still-running source=dblp-derived Phase 7 sample run run-9e35908d2405e70f02d7e11b7fb56137 (TestKit.realFiles) rule=storage-loader/13 output=in-memory fakes only counters=passes=PARTIAL,COMPLETED submitsAccepted=3 folders=2 lateInFlight=0 unreportedAcceptedLoads=0 unpolledAcceptedLoads=0 listings=5
+P11-REPAIR-20 PROVENANCE grid late=1 after=0 rule=storage-loader/13 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=2 unreported=0 unpolled=0 inFlightAfterRun=0 listings=3
+P11-REPAIR-20 PROVENANCE grid late=1 after=1 rule=storage-loader/13 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=2 unreported=0 unpolled=0 inFlightAfterRun=0 listings=4
+P11-REPAIR-20 PROVENANCE grid late=1 after=2 rule=storage-loader/13 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=3 unreported=0 unpolled=0 inFlightAfterRun=0 listings=4
+P11-REPAIR-20 PROVENANCE grid late=1 after=3 rule=storage-loader/13 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=3 unreported=0 unpolled=0 inFlightAfterRun=0 listings=5
+P11-REPAIR-20 PROVENANCE grid late=1 after=4 rule=storage-loader/13 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=2 unreported=0 unpolled=0 inFlightAfterRun=1 listings=5
+P11-REPAIR-20 PROVENANCE grid late=1 after=5 rule=storage-loader/13 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=2 unreported=0 unpolled=0 inFlightAfterRun=1 listings=5
+P11-REPAIR-20 PROVENANCE grid late=1 after=6 rule=storage-loader/13 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=2 unreported=0 unpolled=0 inFlightAfterRun=1 listings=5
+P11-REPAIR-20 PROVENANCE grid late=1 after=7 rule=storage-loader/13 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=2 unreported=0 unpolled=0 inFlightAfterRun=1 listings=5
+P11-REPAIR-20 PROVENANCE grid late=1 after=8 rule=storage-loader/13 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=2 unreported=0 unpolled=0 inFlightAfterRun=1 listings=5
+P11-REPAIR-20 PROVENANCE grid late=1 after=9 rule=storage-loader/13 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=2 unreported=0 unpolled=0 inFlightAfterRun=1 listings=5
+P11-REPAIR-20 PROVENANCE grid late=1 after=10 rule=storage-loader/13 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=2 unreported=0 unpolled=0 inFlightAfterRun=1 listings=5
+P11-REPAIR-20 PROVENANCE grid late=1 after=11 rule=storage-loader/13 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=2 unreported=0 unpolled=0 inFlightAfterRun=1 listings=5
+P11-REPAIR-20 PROVENANCE grid late=1 after=12 rule=storage-loader/13 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=2 unreported=0 unpolled=0 inFlightAfterRun=1 listings=5
+P11-REPAIR-20 PROVENANCE grid late=2 after=0 rule=storage-loader/13 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=2 unreported=0 unpolled=0 inFlightAfterRun=0 listings=3
+P11-REPAIR-20 PROVENANCE grid late=2 after=1 rule=storage-loader/13 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=2 unreported=0 unpolled=0 inFlightAfterRun=0 listings=4
+P11-REPAIR-20 PROVENANCE grid late=2 after=2 rule=storage-loader/13 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=3 unreported=0 unpolled=0 inFlightAfterRun=0 listings=6
+P11-REPAIR-20 PROVENANCE grid late=2 after=3 rule=storage-loader/13 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=3 unreported=0 unpolled=0 inFlightAfterRun=0 listings=7
+P11-REPAIR-20 PROVENANCE grid late=2 after=4 rule=storage-loader/13 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=3 unreported=0 unpolled=0 inFlightAfterRun=1 listings=7
+P11-REPAIR-20 PROVENANCE grid late=2 after=5 rule=storage-loader/13 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=3 unreported=0 unpolled=0 inFlightAfterRun=1 listings=7
+P11-REPAIR-20 PROVENANCE grid late=2 after=6 rule=storage-loader/13 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=2 unreported=0 unpolled=0 inFlightAfterRun=2 listings=7
+P11-REPAIR-20 PROVENANCE grid late=2 after=7 rule=storage-loader/13 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=2 unreported=0 unpolled=0 inFlightAfterRun=2 listings=7
+P11-REPAIR-20 PROVENANCE grid late=2 after=8 rule=storage-loader/13 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=2 unreported=0 unpolled=0 inFlightAfterRun=2 listings=7
+P11-REPAIR-20 PROVENANCE grid late=2 after=9 rule=storage-loader/13 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=2 unreported=0 unpolled=0 inFlightAfterRun=2 listings=7
+P11-REPAIR-20 PROVENANCE grid late=2 after=10 rule=storage-loader/13 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=2 unreported=0 unpolled=0 inFlightAfterRun=2 listings=7
+P11-REPAIR-20 PROVENANCE grid late=2 after=11 rule=storage-loader/13 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=2 unreported=0 unpolled=0 inFlightAfterRun=2 listings=7
+P11-REPAIR-20 PROVENANCE grid late=2 after=12 rule=storage-loader/13 source=Phase 7 sample run-9e35908d2405e70f02d7e11b7fb56137 passes=COMPLETED registeredByFinalListing=2 unreported=0 unpolled=0 inFlightAfterRun=2 listings=7
+P11-REPAIR-20 PROVENANCE grid summary: cases=26 bad=0 casesWithLoadAfterFinalListing=18
+Test run [36morg.scholarchain.storage.load.NeptuneLateSweepSpec[0m started
+[91m==> X [0m[91morg.scholarchain.storage.load.NeptuneLateSweepSpec[0m.[91mR19-b1 late=1 after=2: a late nodes load registered after the nodes resubmit is found in the listing before the relationships submit, recorded, reported and polled[0m [90m0.099s[0m munit.ComparisonFailException: modules/storage/src/test/scala/org/scholarchain/storage/load/NeptuneLateSweepSpec.scala:120
+119:    assertEquals(storedReports(f).map(summary), Vector(expected))
+[7m120:    assertEquals(r.ruleVersion, "storage-loader/14")[0m
+121:  }
+values are not the same
+[1m=> Obtained[0m
+storage-loader/13
+[1m=> Diff[0m ([91m- expected[0m, [92m+ obtained[0m)
+[91m-storage-loader/14[0m
+[92m+storage-loader/13[0m
+[90m    at [0m[90mmunit.FunSuite.assertEquals[0m[90m([0m[90mFunSuite.scala[0m:[90m12[0m[90m)[0m
+[1m    at [0m[1morg.scholarchain.storage.load.NeptuneLateSweepSpec.$init$$$anonfun$2[0m[1m([0m[1mNeptuneLateSweepSpec.scala[0m:[1m120[0m[1m)[0m
+[32morg.scholarchain.storage.load.NeptuneLateSweepSpec[0m: finished [90m3.209s[0m
+Test run [36morg.scholarchain.storage.load.NeptuneLateSweepSpec[0m finished: [91m1 failed[0m, 0 ignored, 7 total [90m3.209s[0m
+[error] Failed: Total 78, Failed 17, Errors 0, Passed 61
+[error] Failed tests:
+[error] 	org.scholarchain.storage.load.LateScanSpec
+[error] 	org.scholarchain.storage.load.LateKnownLoadSpec
+[error] 	org.scholarchain.storage.load.NeptuneLateAcceptanceSpec
+[error] 	org.scholarchain.storage.load.NeptuneSubmitOutcomeSpec
+[error] 	org.scholarchain.storage.load.DirectAcceptKnownSpec
+[error] 	org.scholarchain.storage.load.NeptuneLateSweepSpec
+[error] 	org.scholarchain.storage.load.NeptuneFailureSpec
+[error] 	org.scholarchain.storage.load.SerializationSpec
+[error] 	org.scholarchain.storage.load.RealSampleSpec
+[error] 	org.scholarchain.storage.load.NeptuneParallelismSpec
+[error] (storage / Test / testOnly) sbt.TestsFailedException: Tests unsuccessful
+[error] Total time: 36 s, completed Nov 24, 2026, 2:09:47 PM

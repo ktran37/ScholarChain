@@ -1,0 +1,6 @@
+openalex 40 crossref 40 in both 32 distinct 48
+datasets/.cache/dblp/extract/dblp-2026-11-01-head-4340672.xml 2411bd77c01eb120a914ea2074691b491b095e4e5821e523c7166cee55e660c9 DOIs 55218 overlap: openalex 0 crossref 0 either 0
+datasets/.cache/dblp/extract/dblp-2026-11-01-head-470210.xml 706505ad633797f9e6f09fa215f02c88adb1657dc56bb3498a4171db2a9bd8f0 DOIs 9317 overlap: openalex 0 crossref 0 either 0
+datasets/.cache/dblp/extract/dblp-2026-11-01-head-496732.xml 8fbededa485f1415ea13f98b7130b1c518be993d786b88a3bcb4ab3f15c61280 DOIs 9664 overlap: openalex 0 crossref 0 either 0
+datasets/.cache/dblp/extract/dblp-2026-11-01-head-7804478.xml d277d6a394bded38a8108d780e7e69ce2e4bbf8aacdfbb2f493aac9b499827c1 DOIs 87538 overlap: openalex 32 crossref 40 either 40
+datasets/samples/dblp/dblp-2026-11-01-sample.xml 7c74327ae5b507746a8ce5cb5a5cb0795540ce21228063bc68aa50f1cc4a27e8 DOIs 69 overlap: openalex 32 crossref 40 either 40

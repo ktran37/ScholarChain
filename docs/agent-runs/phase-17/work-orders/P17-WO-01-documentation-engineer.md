@@ -1,0 +1,6 @@
+# P17-WO-01 documentation-engineer: architecture and data lineage
+
+Files: `docs/architecture.md`, `docs/data-lineage.md`. Common rules: `P17-COMMON-rules.md`.
+
+- `docs/architecture.md`: build-time architecture (orchestrator, subagents, hooks, gates) and runtime architecture (batch path and query path), each with a Mermaid diagram; the module graph as it is in `build.sbt` (and the known difference from `CLAUDE.md`, gate item G1 of `docs/agent-runs/phase-13b/human-gate-part-b.md`); deployed AWS topology from `infra/terraform/**`; why each major technology is used (an argument, not a product list); trace, run and query IDs and observability; what scales and on which signal, and what was measured.
+- `docs/data-lineage.md`: source dataset, Hadoop output, entity resolution, Spark output, stores, evidence, answer. Use one real traced example from archived evidence. For each Hadoop job that exists, one contract table with every item README "Detailed Hadoop requirements" lists, mapped to the README's J01-J09 names (say which were merged or renamed), with code links; for each Spark job every item README "Detailed Spark requirements" lists. Link `modules/hadoop/README.md` and `docs/graph-analytics.md` for depth. Partitioning, schemas, versions, provenance fields, idempotency and reject handling must be explained.

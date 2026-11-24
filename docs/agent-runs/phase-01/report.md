@@ -2,6 +2,8 @@
 
 Assembled by the orchestrator from the agent's hand-back. This is the agent's own claim; the orchestrator did not re-run its validation. Status: PROPOSED, awaiting human ratification.
 
+On 2026-11-24 the orchestrator added the labels COMMANDS RUN, TEST RESULTS, VALIDATION RESULTS, ASSUMPTIONS and RISKS, so that the report names every required field. Those lines are marked "orchestrator addendum" and restate what this report already listed; the agent's own text is unchanged.
+
 ```text
 STATUS: COMPLETE (proposal; not effective until human ratification and session restart)
 OWNER: factory-engineer
@@ -46,6 +48,13 @@ Dangerous-command guard, test-stop hook, Scala formatter, secret-read denial, te
 
 ## Validation (agent's claim)
 
+Orchestrator addendum, 2026-11-24 (the three labelled lines):
+
+COMMANDS RUN: `jq .`, `bash -n`, `.claude/hooks/validate-agent-files.sh --all`, shellcheck, and 61 synthetic hook inputs fed to the guard on stdin (each listed below).
+TEST RESULTS: the report lists no sbt build. The hook tests are listed below: 61 of 61 guard inputs matched the expected exit code.
+VALIDATION RESULTS: as listed below (the agent's claim; not re-run by the orchestrator).
+
+Agent's list:
 - `jq .` parses `.claude/settings.json` and `.mcp.json`.
 - `bash -n` passes on all 4 hooks; all are executable.
 - `.claude/hooks/validate-agent-files.sh --all` passes for 18 agents; negative tests on a scratch copy failed as intended.
@@ -58,6 +67,11 @@ Dangerous-command guard, test-stop hook, Scala formatter, secret-read denial, te
 ## Assumptions and risks
 
 See "Open items for the human" in `human-gate.md`.
+
+Orchestrator addendum, 2026-11-24:
+
+ASSUMPTIONS: see "Open items for the human" in `human-gate.md`.
+RISKS: see "Open items for the human" in `human-gate.md`, and the "Not tested" item above.
 
 ```text
 MANUAL ACTION REQUIRED: human review of the diff; ratification decision; commit; session restart; probes

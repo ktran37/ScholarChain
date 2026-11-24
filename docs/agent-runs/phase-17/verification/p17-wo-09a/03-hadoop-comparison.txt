@@ -1,0 +1,84 @@
+decoded SequenceFile lines (all part-* files), run 1 / run 2:
+    4531
+    4531
+byte-identical lines without masking:
+no
+sha256 after masking only the output root (run 1, run 2):
+0d7fa834f8fdf0c752687198b39b4d0190b99f8c27d28474c342e873165f51ba  -
+0d7fa834f8fdf0c752687198b39b4d0190b99f8c27d28474c342e873165f51ba  -
+manifest diff after masking the output root (lines, then content):
+419,423c419,423
+<       "blocking": 1127,
+<       "dblp-extract": 1298,
+<       "identifier-join": 1176,
+<       "source-normalize": 1164,
+<       "team-pair": 1142
+---
+>       "blocking": 1119,
+>       "dblp-extract": 1274,
+>       "identifier-join": 1207,
+>       "source-normalize": 1162,
+>       "team-pair": 1160
+425c425
+<     "elapsedMillisTotal": 6493,
+---
+>     "elapsedMillisTotal": 6522,
+432c432
+<         "GC_TIME_MILLIS": 0,
+---
+>         "GC_TIME_MILLIS": 1,
+460c460
+<         "fs.FILE_BYTES_WRITTEN": 34443298
+---
+>         "fs.FILE_BYTES_WRITTEN": 34461521
+495c495
+<         "fs.FILE_BYTES_WRITTEN": 4880170
+---
+>         "fs.FILE_BYTES_WRITTEN": 4887046
+502c502
+<         "GC_TIME_MILLIS": 12,
+---
+>         "GC_TIME_MILLIS": 10,
+530c530
+<         "fs.FILE_BYTES_WRITTEN": 51240577
+---
+>         "fs.FILE_BYTES_WRITTEN": 51263497
+537c537
+<         "GC_TIME_MILLIS": 9,
+---
+>         "GC_TIME_MILLIS": 7,
+565c565
+<         "fs.FILE_BYTES_WRITTEN": 26818223
+---
+>         "fs.FILE_BYTES_WRITTEN": 26836559
+600c600
+<         "fs.FILE_BYTES_WRITTEN": 40899397
+---
+>         "fs.FILE_BYTES_WRITTEN": 40913143
+decoded lines per top-level output directory (run 1 count, run 2 count):
+_SUCCESS 0 0
+_run-manifest.json 0 0
+author-papers 220 220
+blocking 137 137
+conflicts 36 36
+dblp-extract 272 272
+enrichment 30 30
+identifier-evidence 40 40
+identifier-join 125 125
+identifier-links 121 121
+institutions 239 239
+match-candidates 133 133
+mentions 500 500
+pair-candidates 370 370
+rejects 2 2
+selected-works 86 86
+source-normalize 955 955
+team-pair 781 781
+teams 72 72
+topics 101 101
+venues 33 33
+work-topic-links 120 120
+works 158 158
+file count run 1 / run 2 (non-crc):
+     106
+     106

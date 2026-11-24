@@ -1,0 +1,8 @@
+# P17-WO-06c and P17-WO-05c documentation-engineer: replay labels (review A finding 6, 15)
+
+Evidence: `docs/agent-runs/phase-17/verification/p17-wo-09a/` and `docs/agent-runs/phase-17/agent-reports/P17-WO-09a-test-engineer.md`. Common rules: `P17-COMMON-rules.md`. Read the evidence files you cite.
+
+- **WO-06c, `README.md` only.** Replace the "not replayed" statements that the replay covers (sbt fmt, Test/compile, local Hadoop command, services/assembly, hand-started service and every curl line, replay-exercise testOnly steps, package.sh) with the measured result and a link; keep "not replayed" for the GitHub clone, the model step and the `run-experiment.sh` dry run. Fix the five "fails or differs as printed" items of the report (expected last line, placeholders, second terminal and `AUTH`, trailing `#` comments under interactive zsh, clone source), so that a block pastes cleanly in zsh and bash. Say the replay used `ad262f3` code and the README text of that hour. Leave D14, D17, D18, tag and video for WO-10 and the human. Say in one place that the local bridge answer is weak (ten researchers tied at score 0).
+- **WO-05c, `docs/demo-script.md` and `reports/final/final-report.md`.** Item 17 (Command G1) and item 14 labels and expected output from the replay; drop the fallback if the replay shows G1 works; the same zsh and token cautions where the script prints the same commands. In the report, the local ranking and bridge answers may be cited again only as local fixture results with the archived response files and the weakness stated; do not add them if section 2 reads well without them.
+
+Finish with the report contract.

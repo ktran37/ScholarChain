@@ -300,8 +300,8 @@ Sources: [host], [router], [paths], [httptypes].
 - **Paths.** A path is split on `/` before it is percent-decoded. An encoded slash therefore stays inside one ID
   (`orcid%3A0000-0001-5024-6613`; `UnitSpec` "path decoding is strict ..."). Decoding is strict UTF-8, and a
   malformed `%` escape is a 400. A trailing slash does not create a different route.
-- **Query parameters.** Every route except `/neighbors` refuses query parameters with 400 `INVALID_PARAMETER`
-  ([routes] `noQuery`).
+- **Query parameters.** Every `/v1` route except `/neighbors` refuses query parameters with 400 `INVALID_PARAMETER`
+  ([routes] `noQuery`). The probes and `/metrics` ignore them (corrected 2026-11-24, P17-WO-03c; code reading).
 - **Request and trace IDs.** The host keeps a client `X-Request-Id` when it is 1 to 128 characters of
   `[A-Za-z0-9._:-]`. Otherwise it generates `req-<32 hex>`. The trace ID comes from a valid W3C `traceparent`
   (its 32-hex trace ID, all-zero refused), else from a valid `X-Trace-Id` of the form `trace-<32 hex>`, else it is
@@ -386,7 +386,7 @@ It refuses a token shorter than 32 characters. The local caller is `local-develo
 does"). This procedure was **not replayed** for this document, because starting the service needs sbt or a built
 jar (section 18; BLOCKED-ON EVIDENCE in the report).
 
-**Deployed Secrets Manager reference: a stub.** The reference is core's `SecretsConfig.apiTokenSecretId:
+**Deployed Secrets Manager reference: a stub.** (Note, 2026-11-24, P17-WO-03c: this passage, through "BLOCKED-ON OWNER" below, describes Phase 10. The stub was replaced by a real source in Phase 13b Part B, section 21.6, and the deployed service authenticated with it on 2026-11-22: [`smoke-after-a4`](agent-runs/phase-15/verification/smoke-after-a4/course-20261122T002614Z/).) The reference is core's `SecretsConfig.apiTokenSecretId:
 Option[String] = None`. Its config key is `secrets.apiTokenSecretId` and its environment variable is
 `SCHOLARCHAIN_SECRETS_API_TOKEN_SECRET_ID` ([configmodel] lines 272 to 294; [r01] "Contract"). It holds a
 Secrets Manager secret name or ARN, never a value. The validator accepts a name `^[A-Za-z0-9/_+=.@-]{1,512}$` or

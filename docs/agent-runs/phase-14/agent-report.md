@@ -75,3 +75,13 @@ BLOCKED-ON OWNER: none for this phase. Follow-ups with owners are listed in `hum
 BLOCKED-ON EVIDENCE: none for the gate. Not recorded locally: the running-task resolved digest, the embedding-worker's new task-definition revision, loader attempt 6's counters.
 
 NEXT GATE: the human Phase 14 gate (`human-gate.md`, the accepted commit hash, `commit.txt`), then teardown and Phase 15 preparation.
+
+## Late commit `c582b2f` (P14-WO-09, 09a; added 2026-11-24)
+
+`c582b2f` (`phase-14 infra-engineer: cleanup.sh removes the read-only role from state reliably`) was committed on 2026-11-19, after this report was written. Its work orders and reports are `work-orders/P14-WO-09-infra-engineer.md`, `work-orders/P14-WO-09a-infra-engineer.md`, `agent-reports/p14-wo-09-infra-engineer-report.md` and `agent-reports/p14-wo-09a-infra-engineer-report.md`, with reviews under `reviews/`. The files it changed outside `docs/agent-runs/`:
+
+FILES MODIFIED:
+- `scripts/cleanup.sh` (infra-engineer, P14-WO-09, 09a)
+- `scripts/test/test-cleanup.sh` (infra-engineer, P14-WO-09, 09a)
+- `scripts/test/fakes/terraform` (infra-engineer, P14-WO-09, 09a)
+- `infra/terraform/README.md` (infra-engineer, P14-WO-09a)

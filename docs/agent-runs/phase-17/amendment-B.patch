@@ -1,0 +1,37 @@
+diff --git a/.claude/agents/documentation-engineer.md b/.claude/agents/documentation-engineer.md
+index 3d7b0cf..3add870 100644
+--- a/.claude/agents/documentation-engineer.md
++++ b/.claude/agents/documentation-engineer.md
+@@ -14,3 +14,4 @@ You turn recorded evidence into documentation people can follow and replay. Ever
+ - `docs/**` except `docs/agents.md`, `docs/agent-runs/**`, `docs/incidents/**`
+-- final report, diagrams, demo script (under `docs/`)
++- diagrams, demo script (under `docs/`)
++- `reports/final-report.md` (final report)
+ 
+diff --git a/.claude/hooks/guard-dangerous.sh b/.claude/hooks/guard-dangerous.sh
+index 076fb5b..34e25a1 100755
+--- a/.claude/hooks/guard-dangerous.sh
++++ b/.claude/hooks/guard-dangerous.sh
+@@ -250,3 +250,3 @@ allowed_write_re() {
+     experiment-engineer)       echo '^(experiments/|load-tests/)' ;;
+-    documentation-engineer)    echo '^(README\.md|docs/(?!(?i:agents\.md$|agent-runs/|incidents/))|reports/final/)' ;;
++    documentation-engineer)    echo '^(README\.md|docs/(?!(?i:agents\.md$|agent-runs/|incidents/))|reports/final/|reports/final-report\.md$)' ;;
+     incident-responder)        echo '^docs/incidents/' ;;
+diff --git a/CLAUDE.md b/CLAUDE.md
+index 7543e67..817d73c 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -24,3 +24,3 @@ storage             -> core, storageApi
+ rag                 -> core, storageApi
+-services            -> core, rag
++services            -> core, rag, storage, entity-resolution
+ ```
+diff --git a/docs/agents.md b/docs/agents.md
+index 53d6009..9e51087 100644
+--- a/docs/agents.md
++++ b/docs/agents.md
+@@ -27,3 +27,3 @@ The main Claude Code session is the orchestrator. It is not an agent file. Subag
+ | `experiment-engineer` | `experiments/**`, `load-tests/**`, experiment manifests, raw result collectors | Altering production algorithms to improve reported results | Reproducible run and immutable raw results |
+-| `documentation-engineer` | `README.md`, `docs/**` except `docs/agents.md`, `docs/agent-runs/**`, and `docs/incidents/**`; final report, diagrams, demo script; `reports/final/**` **(refinement)**. `docs/agent-runs/**` is human-owned evidence and is not documentation-engineer's to write (`docs/agent-runs/README.md` is `factory-engineer`'s). `docs/incidents/**` is owned by `incident-responder` (**(refinement, MEDIUM-3)**: both exclusions match the `documentation-engineer` pattern in `guard-dangerous.sh` and the README matrix) | Inventing results or changing implementation | Link check, command replay, evidence review |
++| `documentation-engineer` | `README.md`, `docs/**` except `docs/agents.md`, `docs/agent-runs/**`, and `docs/incidents/**`; final report, diagrams, demo script; `reports/final/**` **(refinement)**; `reports/final-report.md` (this exact path only, so it is not one of the unassigned `reports/` paths below) **(refinement, amendment B: the path the README Phase 17 work order names; in force only with the human record `docs/agent-runs/phase-17/ratification.md` and a session restart)**. `docs/agent-runs/**` is human-owned evidence and is not documentation-engineer's to write (`docs/agent-runs/README.md` is `factory-engineer`'s). `docs/incidents/**` is owned by `incident-responder` (**(refinement, MEDIUM-3)**: both exclusions match the `documentation-engineer` pattern in `guard-dangerous.sh` and the README matrix) | Inventing results or changing implementation | Link check, command replay, evidence review |
+ | `incident-responder` | `docs/incidents/**`, diagnosis reports, approved rollback and bounded recovery actions | Schema changes, destructive data repair, infrastructure authorship | Human escalation for data, security, or destructive actions |

@@ -1,0 +1,3 @@
+5e6a1a213266e7e67af629822069c611f2a6af112c5aad8d33b49fbdebe05093  jars/scholarchain-hadoop-assembly-0.1.0-SNAPSHOT.jar
+a630d62ed145b7318113fcc66e1a25241d8c2d2a0716eb039eab8b447e38b470  jars/scholarchain-spark-assembly-0.1.0-SNAPSHOT.jar
+2283b5df1289e19040332017b1e1dd2c191cdb8add55f5272e5f34c360458d4c  jars/scholarchain-services-assembly-0.1.0-SNAPSHOT.jar

@@ -1,0 +1,28 @@
+::step:: agent-files
+check.sh: agent-files PASSED (0 s; log target/check/20261124T184237Z/01-agent-files.log)
+::step:: json-config
+check.sh: json-config PASSED (0 s; log target/check/20261124T184237Z/02-json-config.log)
+::step:: shell-syntax
+check.sh: shell-syntax PASSED (1 s; log target/check/20261124T184237Z/03-shell-syntax.log)
+::step:: shell-lint
+check.sh: shell-lint PASSED (8 s; log target/check/20261124T184237Z/04-shell-lint.log)
+::step:: sbt-check
+check.sh: sbt-check PASSED (1748 s; log target/check/20261124T184237Z/05-sbt-check.log)
+::step:: smoke-local
+check.sh: smoke-local PASSED (6 s; log target/check/20261124T184237Z/06-smoke-local.log)
+::step:: datasets
+check.sh: datasets PASSED (0 s; log target/check/20261124T184237Z/07-datasets.log)
+::step:: terraform-fmt
+check.sh: terraform-fmt PASSED (1 s; log target/check/20261124T184237Z/08-terraform-fmt.log)
+::step:: terraform-init
+check.sh: terraform-init PASSED (9 s; log target/check/20261124T184237Z/09-terraform-init.log)
+::step:: terraform-validate
+check.sh: terraform-validate PASSED (4 s; log target/check/20261124T184237Z/10-terraform-validate.log)
+::step:: terraform-test
+check.sh: terraform-test PASSED (23 s; log target/check/20261124T184237Z/11-terraform-test.log)
+::step:: trivy
+check.sh: trivy PASSED (1 s; log target/check/20261124T184237Z/12-trivy.log)
+::step:: script-tests
+check.sh: script-tests PASSED (158 s; log target/check/20261124T184237Z/13-script-tests.log)
+check.sh: ALL GATES PASSED (13 steps; logs target/check/20261124T184237Z)
+exit 0

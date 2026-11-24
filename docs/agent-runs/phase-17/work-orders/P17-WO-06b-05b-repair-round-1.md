@@ -1,0 +1,7 @@
+# P17-WO-06b and P17-WO-05b documentation-engineer: repair round 1
+
+Source: `docs/agent-runs/phase-17/reviews/P17-WO-08-code-reviewer-A.md` (REQUEST CHANGES). Common rules: `P17-COMMON-rules.md`. Check each finding against its evidence before changing text; if you disagree, say so in the report instead of editing. Text only, no new result.
+
+- **WO-06b (author of `README.md`): `README.md` and `docs/evaluation.md`.** Findings 1 (:20, :248), 2 (D05 partial, :20, limitation, linkage counts), 3 (one README line; `docs/evaluation.md` sections 9 and 11; the condition of phase-13b Part A G1 (a) was not implemented; the earlier refused launch; define leak-free), 4 (:242), 5 (one results row, one limitation), 7 (:223, :244), 12 (:218), 17 (`docs/evaluation.md`), 20 (align with the demo script's replay), 21 (one sentence), 22 (Phase 14 teardown). Finding 6 and 13 labels wait for P17-WO-09a and P17-WO-10: leave them.
+- **WO-05b (author of the report): `reports/final/final-report.md` and `docs/demo-script.md`.** Findings 1 (:122), 2 (:66, limitation, counts), 3 (section 8 or 22, 23), 4 (:173, section 23), 7 (:289, :410), 8, 9, 10, 11 (remove the uncited local ranking and bridge claims unless P17-WO-09a's archived output is already in `docs/agent-runs/phase-17/verification/`; say "not archived" nowhere as support), 12, 15 (make the local clean-checkout bounded run the filmed item), 16, 18, 19, and 20 (demo side).
+- Do not edit any other file. Both agents finish with the report contract and a per-finding table (fixed, disagreed, waits).

@@ -142,6 +142,8 @@ FILES CREATED:
 - `experiments/tests/test_wo40b_attempt.py`
 - `experiments/tests/test_wo57.py` (P15-WO-57, committed in `294d968`)
 - `experiments/tests/wo57_logs.sh` (P15-WO-57, committed in `294d968`)
+- `experiments/tests/test_wo59.py` (P15-WO-59, committed after the gate in `38e4e22`; listed here on 2026-11-24)
+- `experiments/tests/wo59_logs.sh` (P15-WO-59, committed after the gate in `38e4e22`; listed here on 2026-11-24)
 - `experiments/tests/test_wo40c_attempt7.py`
 - `experiments/tests/test_wo44_attempt8.py`
 - `experiments/tests/test_wo53.py`

@@ -2,6 +2,8 @@
 
 This page reports the Phase 16 evaluation required by the README ("Phase 16", groups 1 to 7). It was written after the raw output was frozen, and it adds no measurement of its own. Numbers come from six places only: the frozen Phase 16 output [frozen], the local preflight [p0], the human rating sheet [sheet], the Phase 15 frozen and derived files [p15x] [p15d], the records that approved the runs, and one **post-hoc** comparison of ER files [er-fields], marked as post hoc wherever it is used. Two counts in section 13 (commands 5 and 7) were also made after the suite, so they are post-hoc counts like that comparison.
 
+**Added after the Phase 16 gate (2026-11-24, P17-WO-06b, review P17-WO-08 A findings 3 and 17).** The definition of leak-free (section 1.2), the timed EMR releases (section 6.1, from [p15d]), item 14 of section 9, item 13 of section 11 and the first missing-data line of section 12. They add no measurement. Their extra sources are the two Phase 13b human records [g13a] and [split7] and the review [r13b7]. No evaluation was rerun.
+
 Each group has two parts. **Measured facts** holds numbers and names the file and field each came from. **Interpretation** is opinion about those numbers and introduces none. Names in square brackets are defined in section 14. Field names such as `byPath.HELD_OUT` are JSON paths. Percentages are rounded to two decimals except where shown, intervals to four decimals at most. All times are UTC.
 
 ## 1. How to read this page
@@ -24,6 +26,8 @@ The freeze is [frozen], with `FROZEN-SHA256SUMS` (sha256 `224c5a9549b50bcc0e8b2d
 |---|---|---|
 | E query set | `experiment-queryset/5`, sha256 `3bb3126e…a0ec5e5` | 42 questions: 24 graph-style, 10 text-style, 8 unsupported by design. 34 are labelled |
 | ER split | `entity-work-grouped-split/7`, FROZEN, manifest sha256 `5425fc49…f52bb` | 283 labelled pairs, 114 held out, 77 of those leak-free |
+
+**Leak-free** means "HELD_OUT pairs none of whose group keys appears on a CALIBRATION pair (from the frozen split manifest)" ([held-report], `definitions.leakFree`). Group keys are entity and work keys.
 
 Source: [suite], `benchmark.eQuerySet` and `benchmark.erGoldSet`. The E labels are the DBLP authors of each question's source record, produced by a fixed rule and not by any model output. code-reviewer reviewed the rule and found that gate 1 holds [review-b]. The human's record states that all 42 labels were checked against their source keys and are correct [rec-eval].
 
@@ -246,7 +250,7 @@ Both runs sent 300 messages with one worker at peak. Spread over 2 runs: first s
 | B1 attempt 8 | 3 | 227.525 | 146.843 | 3 | 1,290 |
 | B3 | 3 | 228.411 | 145.893 | 3 | 1,685 |
 
-All five runs SUCCEEDED. The released events equal all instances of each run, and the file records no scale-in delay, so they show that instances ended, not a timed scale-in. Over the two B1 attempts (2 runs), scale-out provisioning was 144.458 to 146.843 s and stage wall time 1,290 to 1,350 s. Source: `emr.runs` and `emr.spreadAcrossB1Attempts`. Plots: [B1 attempt 7](agent-runs/phase-15/verification/derived/runs/p15-b1-hadoop-50k_raw-run-03/capacity.svg), [B1 attempt 8](agent-runs/phase-15/verification/derived/runs/p15-b1-hadoop-50k_raw-run-04/capacity.svg), [B3](agent-runs/phase-15/verification/derived/runs/p15-b3-spark-50k_raw-run-01/capacity.svg).
+All five runs SUCCEEDED. The released events equal all instances of each run, and the file records no scale-in delay, so they show that instances ended, not a timed scale-in. The derived capacity tables do hold timed releases that the suite did not turn into a delay: running 2 at 06:54:38.270 in B1 attempt 7 (all released 06:59:12.740) and at 08:58:36.631 in B1 attempt 8 (all released 09:01:32.218), 2026-11-22, `capacity.csv` of each run in [p15d]; B3 has no release before its end. Over the two B1 attempts (2 runs), scale-out provisioning was 144.458 to 146.843 s and stage wall time 1,290 to 1,350 s. Source: `emr.runs` and `emr.spreadAcrossB1Attempts`. Plots: [B1 attempt 7](agent-runs/phase-15/verification/derived/runs/p15-b1-hadoop-50k_raw-run-03/capacity.svg), [B1 attempt 8](agent-runs/phase-15/verification/derived/runs/p15-b1-hadoop-50k_raw-run-04/capacity.svg), [B3](agent-runs/phase-15/verification/derived/runs/p15-b3-spark-50k_raw-run-01/capacity.svg).
 
 **Recovery (F, one run).** The poison message reached the dead-letter queue after 1,358.151 s. The recovery message drained 473.324 s after it was sent. Valid messages were processed 283.998 s after the send. The worker totals match the contract (written 3, invalid 3, already stored 1, DLQ delta 1). Scale-in started 352.888 s after the last work, and that activity is Successful. Source: `recovery`. Plot: [F](agent-runs/phase-15/verification/derived/runs/p15-f-failure-recovery_raw-run-01/timeline.svg).
 
@@ -267,7 +271,7 @@ Largest drivers: D-r1 model calls 0.381754, B Spark EMR 0.220599, B Hadoop EMR 0
 ### 6.2 Interpretation
 
 - Between 5 and 10 clients throughput is nearly flat while the median latency more than doubles, so the one API task is the likely limit. Synthesis is the longest recorded stage, but its median does not grow with clients; time spent waiting or handed off is not recorded as a stage, so this is a reading and not a measurement.
-- Worker elasticity is shown only as one worker going from 0 to 1 and back to 0; F's scale-in completed. EMR added one instance in B1 and B3, and its instances were released at the end; no timed scale-in is recorded. The API tier's elasticity is not shown, and nothing here should be read as if it were.
+- Worker elasticity is shown only as one worker going from 0 to 1 and back to 0; F's scale-in completed. EMR added one instance in B1 and B3, and the added capacity was released before the end in B1 and at the end in B3. The suite's own file records no timed scale-in; the release times come from the Phase 15 capacity tables (section 6.1), and [experiments.md](experiments.md) section 3 counts them as scale-in events. The API tier's elasticity is not shown, and nothing here should be read as if it were.
 - No error was seen. The upper bounds in the table show how little the smaller levels can exclude.
 
 ## 7. Group 6: the agentic software factory
@@ -412,6 +416,7 @@ Each item is also in its section. None was removed.
 11. The recheck row for C-r3 in the performance output has negative delays and is not used (section 6.1).
 12. The held-out run manifest still carries the text that no real model was called (section 2.1).
 13. The factory counts include lines that only mention a guard, and 65 report units have no readable owner (section 7.1).
+14. **A human condition on the held-out run was not met.** The Phase 13b Part A gate (G1 (a), and condition 2) required two additions to the report before the run: per-source cells (24 rule-2 hard negatives apart from the 6 other identity negatives) and the fixed caveat sentence of the split record's D-B (a) ([g13a]). The report that ran, `er-held-out-report/3`, has neither: its `/3` added `byPath` and `heldOutErrors`. A search of the Markdown records under `docs/agent-runs/phase-16/` for "G1 (a)", "per-source" and "D-B (a)" finds nothing: no record of it being raised was found. The run is not repeated. Section 11, item 13, says what can and cannot be inferred.
 
 ## 10. Uncertainty
 
@@ -433,6 +438,12 @@ Each item is also in its section. None was removed.
 10. **A post-hoc measurement.** The ER field comparison ([er-fields]) was defined after the replay comparison was seen, outside the fixed suite, with its field list chosen then. It covers ER files of three local runs on one machine, and its `provenance.sourceVersion` field depends on an input hash that differs (section 8).
 11. **The system's own verifier.** The claim-support and contradiction rates come from the verifier that is part of the system, and all 19 unsupported claims failed one wording-binding rule. They are not judgements of truth by an independent source, and the removed claims' text is not kept, so their truth cannot be judged.
 12. **Synthetic ORCID records.** The measured graph holds a few synthetic ORCID works (section 3.1), and their effect on the orphan rates was not computed.
+13. **Hard negatives and the independence of the held-out set.**
+    - *Caveat the report omits (D-B (a), [split7]).* Hard-negative and other negative results are on all held-out pairs, and every held-out identity hard negative shares a name or work key with calibration pairs: 0 of the 24 are leak-free, so the leak-free subset measures matches only.
+    - *Per-source cells.* Not reported (section 9, item 14). The one safe inference: the report has 0 false matches over all 30 identity negatives, so 0 over the 24 hard negatives among them. How the 24 divide into rejected, unresolved and conflict is not reported.
+    - *Earlier exposure.* The committed Phase 5 evaluation reports already contained per-pair outcomes for 92 of the 114 held-out pairs; they were not to inform any threshold or prompt decision ([g13a] condition 5; [r13b7] item 9). That rests on routing discipline, not on a mechanism.
+    - *Labels.* All 283 labels have adjudication status SINGLE_REVIEWER (no label was reviewed a second time), the pairs are clustered, and they were chosen by queue rules, not sampled at random from DBLP ([held-report], `limitations`). The figures describe this gold set, not a population.
+    - *"Ran once."* One scored run exists. A test launched the real command once earlier, at about 04:27 local, and it was refused before any claim (section 2.1).
 
 ## 12. Cost summary and missing data
 
@@ -442,6 +453,7 @@ Each item is also in its section. None was removed.
 
 **Missing data.**
 
+- Held-out identity cells per negative source (24 rule-2 hard negatives, 6 others): required by a human condition, not implemented (section 9, item 14).
 - OpenSearch comparison (not built). Graded nDCG (no graded labels). API scale-out (never triggered).
 - No new AWS replay or deployment in Phase 16; the AWS evidence is Phase 15's (decision D1).
 - The inventory before the Phase 16 cleanup: no account-wide inventory was run before it, and the Terraform state lists and the after-checks stand in for it ([inventory] "Gap").
@@ -480,6 +492,7 @@ The derived plots are regenerated with `python3 -I experiments/derive/derive_all
 | [rec-held], [rec-eval], [rec-replay] | [held-out](agent-runs/phase-16/human-gate-experiment-p16-er-held-out.md), [evaluation](agent-runs/phase-16/human-gate-experiment-p16-evaluation.md), [replay](agent-runs/phase-16/human-gate-experiment-p16-replay.md) |
 | [e-queries], [e-lists] | [`queries.jsonl`](agent-runs/phase-15/verification/experiments/p15-e-retrieval-modes-r2/queries.jsonl), [`retrieval-lists.jsonl`](agent-runs/phase-15/verification/experiments/p15-e-retrieval-modes-r2/retrieval-lists.jsonl) |
 | [review-c] | [Review C](agent-runs/phase-16/reviews/P16-WO-02-code-reviewer-C.md) |
+| [g13a], [split7], [r13b7] | [Phase 13b Part A gate](agent-runs/phase-13b/human-gate-part-a.md), [split `/7` approval](agent-runs/phase-13b/human-gate-er-split-v7.md), [final Part A review](agent-runs/phase-13b/reviews/round-07-p13b-a4-final-code-reviewer.md) |
 | [rec-clean] | [cleanup record](agent-runs/phase-16/human-gate-cleanup-anthropic-secret.md) |
 | [rec-deploy] | [deploy record](agent-runs/phase-16/human-gate-deploy-anthropic-secret-dbd4633.md) |
 | [inventory] | [inventory](agent-runs/phase-16/verification/inventory-cleanup/README.md) |
